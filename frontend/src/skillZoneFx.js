@@ -102,6 +102,8 @@
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
     if(!SUPPORTED.has(skill)&&!z.echo)return false;
+    // The crescent rides on the dash: nothing shows until the slash goes off.
+    if(skill==='crescent'&&warning)return true;
     ctx.save();
     const color=style(z,tint),ink=a=>`rgba(${color},${a})`;
     const ghost=opts=>{
@@ -188,14 +190,23 @@
     }
     if(z.echo&&z.echoLead!==false)drawEchoCaster(ctx,z,t,ink,ghost,reduced);
     if(skill==='crescent'&&z.kind==='cone'){
+      // A blade arc swept across the real hit cone: the bright head travels
+      // from one edge to the other in 0.2s, leaving a thinning crescent behind.
       ctx.rotate(z.angle||0);
-      const reach=z.length||440,half=(z.spread||1.75)/2;
-      const tipX=Math.cos(half)*reach,tipY=Math.sin(half)*reach;
-      ctx.beginPath();ctx.moveTo(tipX,-tipY);ctx.arc(0,0,reach,-half,half);
-      ctx.quadraticCurveTo(reach*.9,0,tipX,-tipY);ctx.closePath();
-      ctx.fillStyle=ink(.42);ctx.fill();ctx.strokeStyle='rgba(220,255,255,.95)';ctx.lineWidth=3;ctx.stroke();
-      if(!reduced){arc(ctx,reach*.94,-half,half,ink(.55),2);}
-      paintArt?.(ctx,'crescent',reach*.76,0,Math.min(reach*.45,150),Math.PI/2,.75);
+      const reach=z.length||220,half=(z.spread||1.9)/2,sweep=reduced?1:clamp(t.active/200);
+      const head=-half+2*half*sweep,tail=Math.max(-half,head-1.5);
+      const outer=reach,inner=reach*.62;
+      const steps=10;
+      for(let i=0;i<steps;i++){
+        const a0=tail+(head-tail)*i/steps,a1=tail+(head-tail)*(i+1)/steps,k=(i+1)/steps;
+        const thick=inner+(outer-inner)*(1-.55*k);
+        ctx.beginPath();ctx.arc(0,0,outer,a0,a1);ctx.arc(0,0,thick,a1,a0,true);ctx.closePath();
+        ctx.fillStyle=ink(.12+.38*k);ctx.fill();
+      }
+      arc(ctx,outer-2,tail,head,'rgba(225,255,255,.95)',3);
+      arc(ctx,outer*.86,tail+(head-tail)*.4,head,ink(.6),1.5);
+      const hx=Math.cos(head)*outer,hy=Math.sin(head)*outer;
+      ctx.beginPath();ctx.arc(hx,hy,5,0,TAU);ctx.fillStyle='rgba(240,255,255,.95)';ctx.fill();
       ctx.restore();return true;
     }
     if(z.kind==='line'){
@@ -374,35 +385,34 @@
     }
     ctx.restore();return true;
   }
-  // 검벽: a continuous wind curtain studded with a palisade of blades. It rises
-  // from the middle outward, then wind lines keep flowing along it.
+  // 검벽: one continuous, gently bowed wind wall (no separate blades). Thick
+  // soft layers make the body; streaks flow along it and wisps rise off it.
   function wall(ctx,length,width,left,reduced,age){
     age=age||0;
-    const grow=reduced?1:clamp(age/220),L=length*grow,x0=(length-L)/2,h=width+50,flow=reduced?0:age/110;
-    ctx.save();ctx.globalAlpha*=clamp(left/220);
-    const g=ctx.createLinearGradient&&ctx.createLinearGradient(0,-h/2,0,h/2);
-    if(g&&g.addColorStop){g.addColorStop(0,'rgba(140,210,255,0)');g.addColorStop(.5,'rgba(175,232,255,.34)');g.addColorStop(1,'rgba(140,210,255,0)');}
-    ctx.fillStyle=g&&g.addColorStop?g:'rgba(175,232,255,.16)';ctx.fillRect(x0,-h/2,L,h);
-    for(let k=0;k<4;k++){
-      const off=(k-1.5)*h*.2;
+    const grow=reduced?1:clamp(age/220),L=length*grow,x0=(length-L)/2,h=width+44,flow=reduced?0:age/90,bow=length*.08;
+    const yAt=u=>-bow*Math.sin(Math.PI*u);
+    const curve=(off,from,to)=>{
       ctx.beginPath();
-      for(let i=0;i<=28;i++){const x=x0+L*i/28,y=off+Math.sin(i*.8-flow*(k%2?1.3:1)+k*1.7)*h*.07;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
-      ctx.strokeStyle=`rgba(220,246,255,${k===1||k===2?.6:.32})`;ctx.lineWidth=k===1||k===2?2:1.2;ctx.stroke();
+      for(let i=0;i<=32;i++){const u=from+(to-from)*i/32,x=x0+L*u,y=yAt(u)+off;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+    };
+    ctx.save();ctx.globalAlpha*=clamp(left/240);ctx.lineCap='round';ctx.lineJoin='round';
+    // Body: stacked soft strokes along the bow read as one solid curtain.
+    [[h,'rgba(120,200,255,.12)'],[h*.72,'rgba(150,220,255,.18)'],[h*.46,'rgba(185,235,255,.26)'],[h*.2,'rgba(225,248,255,.5)']]
+      .forEach(([w,c])=>{curve(0,0,1);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();});
+    // Edges.
+    curve(-h*.42,0,1);ctx.strokeStyle='rgba(210,245,255,.55)';ctx.lineWidth=1.5;ctx.stroke();
+    curve(h*.42,0,1);ctx.strokeStyle='rgba(210,245,255,.35)';ctx.lineWidth=1;ctx.stroke();
+    // Wind streaks travelling along the wall.
+    for(let k=0;k<6;k++){
+      const off=(k/5-.5)*h*.7,len=.18+.08*(k%3),start=((flow*.09+k*.37)%(1+len))-len;
+      const a=Math.max(0,start),b=Math.min(1,start+len);
+      if(b<=a)continue;
+      curve(off+Math.sin(flow+k)*3,a,b);ctx.strokeStyle=`rgba(240,252,255,${.35+.1*(k%2)})`;ctx.lineWidth=k%2?2:1.2;ctx.stroke();
     }
-    line(ctx,x0,0,x0+L,0,'rgba(200,240,255,.55)',3);
-    const count=Math.max(4,Math.floor(L/15));
-    for(let i=0;i<=count;i++){
-      const sway=reduced?0:Math.sin(flow*1.4+i*.9)*.09;
-      sword(ctx,x0+i*L/count,0,sway,width+30,i%2?'rgba(205,238,255,.78)':'rgba(232,250,255,.92)');
-    }
-    if(!reduced)for(let i=0;i<10;i++){
-      const u=((i*.137+age/900)%1),x=x0+L*((i*.61)%1),y=h*.5-u*h;
-      ctx.fillStyle=`rgba(230,250,255,${.7*(1-u)})`;ctx.fillRect(x-1.5,y-1.5,3,3);
-    }
-    for(const x of [x0,x0+L]){
-      const glow=ctx.createRadialGradient&&ctx.createRadialGradient(x,0,0,x,0,h*.45);
-      if(glow&&glow.addColorStop){glow.addColorStop(0,'rgba(220,248,255,.55)');glow.addColorStop(1,'rgba(220,248,255,0)');}
-      ctx.fillStyle=glow&&glow.addColorStop?glow:'rgba(220,248,255,.2)';ctx.beginPath();ctx.arc(x,0,h*.45,0,TAU);ctx.fill();
+    // Wisps lifting off the face.
+    if(!reduced)for(let i=0;i<14;i++){
+      const u=(i*.0731+.03)%1,rise=((age/700+i*.29)%1),x=x0+L*u,y=yAt(u)-h*.45*rise;
+      ctx.fillStyle=`rgba(235,250,255,${.55*(1-rise)})`;ctx.beginPath();ctx.arc(x,y,1.6+1.2*(1-rise),0,TAU);ctx.fill();
     }
     ctx.restore();
   }

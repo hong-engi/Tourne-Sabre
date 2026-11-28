@@ -25,8 +25,6 @@ function hit(o){o.t='hit';return o;}
 
 const NEW_SKILLS = [
   // Q: precise strikes
-  {id:'crescent',code:'Q04',line:'Q',name:'초승달 베기',cooldown:4500,duration:0,description:'앞쪽으로 커다란 초승달 검기를 휘둘러 공격력의 140% 피해를 준다 · 사거리 440, 맞은 적은 2초 동안 50% 느려진다.',
-    fx:[hit({shape:'cone',at:'self',len:440,spread:100*R,power:1.4,status:{slow:[.5,2000]}})]},
   {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,charges:3,duration:0,description:'가까운 적을 향해 X자 검흔을 긋는다 · 최대 3회 충전, 3.5초마다 1회 회복. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절한다.',
     fx:[hit({shape:'line',at:'self',len:280,w:60,off:81,side:99,angle:-45*R,power:1.1}),hit({shape:'line',at:'self',len:280,w:60,off:81,side:-99,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,charges:3,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏜다 · 검마다 공격력의 50% 피해를 주고 적을 밀쳐낸다. 최대 3회 충전, 4초마다 1회 회복.',
@@ -46,22 +44,14 @@ const NEW_SPELLS = [
     fx:[{t:'shots',r:120,ms:2000,max:4}]},
   {id:'bladeVeil',code:'W03',line:'D',name:'검막',cooldown:12000,duration:4000,description:'4초 동안 최대 체력의 18%만큼 피해를 대신 막아 주는 보호막을 두르고, 그동안 검이 15% 더 빨리 돈다.',
     spin:[1.15,4000],fx:[{t:'shield',pct:.18,ms:4000,src:'veil'}]},
-  {id:'decoy',code:'D04',line:'D',name:'미끼',cooldown:20000,duration:2500,description:'2.5초 동안 그 자리에 미끼를 둔다. 주변의 일반 적은 나 대신 미끼를 쫓아간다(보스는 속지 않음).',fx:[{t:'decoy',ms:2500,r:220}]},
-  {id:'markShot',code:'D05',line:'D',name:'눈표',cooldown:18000,duration:0,description:'앞쪽으로 표식 화살을 쏜다. 처음 맞은 적은 공격력의 60% 피해를 입고 1.5초 동안 40% 느려진다. 3초 안에 다시 누르면 그 적 앞까지 돌진한다.',
+  {id:'decoy',code:'D04',line:'D',name:'미끼',cooldown:20000,duration:0,description:'그 자리에 미끼를 세운다 · 주변의 적은 보스까지 나 대신 미끼를 쫓아가 공격한다. 미끼 체력은 내 최대 체력의 2배이고, 부서질 때까지 남는다(한 번에 하나). 도망칠 틈을 만들 때 쓴다.',fx:[{t:'decoy',r:260,hp:2}]},
+  {id:'markShot',code:'D05',line:'D',name:'눈표',cooldown:18000,duration:0,description:'앞쪽으로 표식 화살을 쏜다. 처음 맞은 적은 공격력의 60% 피해를 입고 1.5초 동안 40% 느려진다. 3초 안에 다시 누르면 그 적 앞까지 무적 상태로 돌진하고, 도착한 곳 주변 적에게 공격력의 100% 피해를 주며 밀쳐낸다.',
     recast:3000,fx:[hit({shape:'line',at:'self',len:500,w:60,power:.6,first:true,status:{slow:[.6,1500]},mark:{ms:3000,tag:'eye'}})]},
-  {id:'anchor',code:'D06',line:'D',name:'귀환 닻',cooldown:20000,duration:4000,description:'그 자리에 닻을 내리고 앞으로 짧게 순간 이동한다. 4초 안에 다시 누르면 닻 위치로 돌아온다. 들어갔다 빠지기용.',
-    move:{kind:'blink',dist:180},recast:4000,fx:[]},
-  {id:'warBanner',code:'D10',line:'D',name:'전투 깃발',cooldown:25000,duration:5000,description:'5초 동안 깃발을 꽂는다. 깃발 주변(반경 200)에 있으면 주는 피해와 이동 속도가 15%씩 오른다.',banner:{r:200,ms:5000},fx:[{t:'banner',r:200,ms:5000,dmg:.15}]},
-  {id:'twinGate',code:'D12',line:'D',name:'쌍문',cooldown:30000,duration:6000,description:'지금 위치와 앞쪽에 문 두 개를 6초 동안 연다. 문에 닿으면 반대쪽 문으로 이동한다(한 번 쓰면 3초 뒤 다시 사용 가능).',move:{kind:'gate',dist:320,ms:6000},fx:[]},
-  {id:'bloodFuel',code:'F07',line:'F',name:'피의 연료',cooldown:24000,duration:6000,description:'6초 동안 직접 주는 피해가 10% 오르고, 준 피해의 15%만큼 체력을 회복한다.',fx:[{t:'buff',dmg:.1,ms:6000,steal:.15}]},
-  {id:'freezeWave',code:'F08',line:'F',name:'동결 파동',cooldown:24000,duration:0,description:'주변(반경 260) 적을 0.75초 동안 얼려 움직이지 못하게 하고, 그 뒤 2초 동안 45% 느리게 만든다.',
-    fx:[hit({shape:'circle',at:'self',r:260,power:0,status:{root:750,slow:[.55,2750]},tag:'freeze'})]},
-  {id:'oath',code:'F09',line:'F',name:'불굴의 맹세',cooldown:30000,duration:1000,description:'1초 동안 어떤 공격을 받아도 체력이 1 아래로 내려가지 않는다. 죽기 직전의 순간에 쓴다.',fx:[{t:'undying',ms:1000}]},
-  {id:'emberBloom',code:'F10',line:'F',name:'잿불 꽃',cooldown:24000,duration:0,description:'주변(반경 250)에 불꽃을 터뜨려 공격력의 160% 피해를 주고, 3초 동안 불태워 매초 35% 피해를 준다.',
-    fx:[hit({shape:'circle',at:'self',r:250,power:1.6,status:{burn:[.35,3000]},tag:'ember'})]},
+  {id:'bloodFuel',code:'F07',line:'F',name:'피의 연료',cooldown:24000,duration:6000,description:'6초 동안 직접 주는 피해가 50% 오르고, 준 피해의 15%만큼 체력을 회복한다. 강한 적을 몰아칠 때 쓴다.',fx:[{t:'buff',dmg:.5,ms:6000,steal:.15}]},
+  {id:'freezeWave',code:'F08',line:'F',name:'동결 파동',cooldown:24000,duration:0,description:'주변(반경 260) 적을 2초 동안 얼려 움직이지 못하게 하고 그 뒤 4초 동안 50% 느리게 만든다 · 주변의 적 투사체도 모두 지운다. 포위당했을 때 쓴다.',
+    fx:[hit({shape:'circle',at:'self',r:260,power:0,status:{root:2000,slow:[.5,6000]},tag:'freeze'}),{t:'clearShots',r:700}]},
+  {id:'oath',code:'F09',line:'F',name:'불굴의 맹세',cooldown:150000,duration:10000,pveOnly:true,description:'10초 동안 어떤 공격을 받아도 체력이 1 아래로 내려가지 않고, 끝나면 즉시 최대 체력의 50%를 회복한다. PvE에서만 쓸 수 있다. 위험한 보스 패턴을 버틸 때 쓴다.',fx:[{t:'undying',ms:10000,heal:.5}]},
   {id:'lifeAnchor',code:'F11',line:'F',name:'생명의 닻',cooldown:34000,duration:6000,description:'6초 동안 생명의 닻을 내린다. 그 사이에 죽을 피해를 받으면 닻 위치로 돌아가 최대 체력 20%로 살아나고, 0.5초 동안 무적이 된다.',fx:[{t:'anchor',ms:6000}]},
-  {id:'secondDawn',code:'F12',line:'F',name:'두 번째 새벽',cooldown:40000,duration:4000,description:'즉시 최대 체력의 20%를 회복하고, 20% 보호막(4초)을 얻으며, 걸려 있던 둔화를 풀고, 4초 동안 이동 속도가 20% 오른다.',
-    speed:[1.2,4000],cleanse:300,fx:[{t:'heal',pct:.2},{t:'shield',pct:.2,ms:4000,src:'dawn'}]},
 ];
 // Codes of the original 16 abilities, for exclusive augments.
 const CODES={Q01:'reverse',Q02:'thrust',Q03:'boomerang',W01:'giant',E01:'accel',E02:'dash',R01:'twinBlade',R02:'turret',R03:'slam',
@@ -80,7 +70,6 @@ const EXCLUSIVE = [
   X('Q01','역회전 잔상','gold','역회전 베기가 끝나면 잔상 검이 한 바퀴 더 돌아 주변 적에게 공격력의 80% 피해를 준다.'),
   X('Q02','꿰맨 상처','gold','찌르기의 끝부분(앞쪽 30%)으로 맞힌 적은 3초 동안 피를 흘려 매초 공격력의 45% 피해를 받는다.'),
   X('Q03','손끝 조종','gold','돌아오는 부메랑이 적을 맞힐 때마다 부메랑 대기시간이 0.25초 줄어든다(한 번 던질 때 최대 1초).'),
-  X('Q04','이지러진 달','silver','초승달 베기 양 끝에서 뒤쪽으로 작은 검풍 두 개가 함께 나가 각각 공격력의 60% 피해를 준다. 등 뒤의 적도 함께 벤다.',{patch:{addFx:[hit({shape:'cone',at:'self',len:150,spread:40*R,angle:Math.PI-55*R,power:.6,tag:'wane'}),hit({shape:'cone',at:'self',len:150,spread:40*R,angle:-Math.PI+55*R,power:.6,tag:'wane'})]}}),
   X('Q05','정확한 교점','gold','십자 검흔의 교차점에 맞은 적은 기절이 0.6초 더 이어져 총 1.6초 동안 움직이지 못한다.'),
   X('Q07','마지막 바늘','gold','바늘비의 마지막 5번째 검이 공격력의 150% 피해를 준다. 앞의 4개 중 3개 이상 맞은 적은 0.5초 기절한다.',{patch:{setTag:{needle4:{power:1.5}}}}),
   {id:'horizon',code:'X-Q08-H',tree:'skill',name:'지평선 절단',tier:'gold',requires:'iaido',exclusive:true,description:'발도의 검선이 600까지 길어지고 폭이 120으로 넓어진다 · 피해 500%와 3초 기절은 그대로 적용한다.',patch:{setT:{hit:{len:600,w:120}}}},
@@ -98,12 +87,9 @@ const EXCLUSIVE = [
   X('R03','중심 타격','gold','내려찍기의 한가운데(반경 70) 맞은 적은 피해를 60% 더 받는다.'),
   X('D01','접힌 출발점','gold','점멸로 떠난 자리에 1초 동안 검 흔적이 남아, 닿은 적에게 공격력의 100% 피해를 준다.'),
   X('D02','긴 보폭','silver','유체화 지속시간이 1.2초 늘어난다.'),
-  X('D03','정밀 강타','gold','강타가 체력 40% 이하인 적에게 피해를 40% 더 준다. 강타로 적을 처치하면 대기시간 3초를 돌려받는다.'),
-  X('D04','가짜의 최후','gold','미끼가 사라질 때 폭발하여 주변 적에게 공격력의 180% 피해를 주고 1초 동안 30% 느리게 만든다.',{patch:{addFx:[hit({shape:'circle',at:'self',r:180,delay:2500,power:1.8,status:{slow:[.7,1000]},tag:'fake'})]}}),
+  X('D03','정밀 벼락','gold','벼락이 체력 40% 이하인 적에게 피해를 40% 더 준다. 벼락으로 적을 처치하면 대기시간 3초를 돌려받는다.'),
+  X('D04','가짜의 최후','gold','미끼가 부서질 때 폭발하여 주변 적에게 공격력의 180% 피해를 주고 1초 동안 30% 느리게 만든다.'),
   X('D05','눈길 개척','gold','눈표로 돌진한 길에 2초 동안 냉기가 남아, 그 위의 적이 40% 느려진다.'),
-  X('D06','닻의 파문','gold','귀환 닻으로 돌아올 때 닻 주변 적에게 공격력의 160% 피해를 준다.'),
-  X('D10','들고 가는 깃발','prismatic','전투 깃발이 한 자리에 꽂히지 않고 나를 따라다닌다.',{patch:{follow:true}}),
-  X('D12','문지기','prismatic','쌍문 근처에 적이 처음 다가오면 공격력의 120% 피해를 준다.'),
   X('F01','남겨 둔 약','silver','회복으로 최대 체력을 넘친 양의 절반을 3초 보호막으로 바꾼다(최대 최대 체력의 12%).'),
   X('F02','방벽 파편','gold','방벽 보호막이 적의 공격으로 깨지면 가까운 적 4명에게 공격력의 80% 피해를 준다.'),
   X('F03','탈진 고리','gold','탈진에 걸린 적 주변에 2초 동안 장판이 생겨, 근처의 다른 적도 35% 느려진다.'),
@@ -111,16 +97,12 @@ const EXCLUSIVE = [
   X('F07','불완전 연소','gold','피의 연료 지속시간이 1초 늘어난다.',{patch:{setT:{buff:{ms:7000}}}}),
   X('F08','빙판 깨기','gold','동결 파동에 얼어붙은 적을 처음 검으로 벨 때 공격력의 120% 피해를 더 준다.'),
   X('F09','맹세의 값','prismatic','불굴의 맹세로 죽음을 버텨 냈다면, 맹세가 끝날 때 최대 체력의 12%를 회복한다.'),
-  X('F10','잿불 번식','gold','잿불 꽃의 화상으로 죽은 적의 불이 주변 적 2명에게 옮겨붙는다.'),
   X('F11','튼튼한 닻줄','prismatic','생명의 닻으로 살아난 뒤 2초 동안 최대 체력 15% 보호막을 얻는다.'),
-  X('F12','동틀 무렵','prismatic','두 번째 새벽의 보호막이 끝까지 남아 있으면, 남은 양의 절반만큼 체력을 회복한다(최대 10%).'),
 ];
 function C(n,name,tier,a,b,description){return {id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};}
 const COMBOS = [
-  C(1,'역방향 초승달','gold','Q01','Q04','역회전 베기를 쓴 뒤 1초 안에 초승달 베기를 쓰면 반대쪽(뒤)에도 초승달이 하나 더 나가 공격력의 100% 피해를 준다.'),
   C(2,'성벽 포대','gold','W08','R02','내 검 포탑이 검벽 가까이 있으면 포탑의 검이 25% 길어진다.'),
   C(5,'눈표 처형식','gold','D05','Q02','눈표로 돌진한 뒤 1초 안에 찌르기로 그 적을 맞히면 공격력의 120% 피해를 더 준다.'),
-  C(11,'닻에 맺힌 서리','prismatic','D06','F08','동결 파동이 내 위치뿐 아니라 귀환 닻 위치에서도 함께 퍼진다.'),
 ];
 function U(id,code,name,tier,tree,description,extra){const a={id:id,code:code,tree:tree,name:name,tier:tier,description:description};if(extra)Object.keys(extra).forEach(function(k){a[k]=extra[k];});return a;}
 const COMMONS = [
@@ -190,6 +172,14 @@ const MOVED = [
     {preview:{fx:[hit({shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000})]}}),
   U('kingsMarch','U-P10','검왕의 행진','prismatic','storm','18초마다 7초 동안 작은 검 5개가 내 주위를 넓게 돌며, 닿은 적에게 공격력의 65% 피해를 준다. 가만히 있어도 주변을 지켜 준다.',
     {preview:{blades:{count:5,r:230,w:26,h:60,power:.65,ms:7000,speed:1.8},fx:[]}}),
+  U('crescent','X-E02-Q','초승달 검기','gold','lance','돌진 베기가 끝날 때 앞쪽으로 초승달 검기를 크게 휘두른다 · 공격력의 140% 피해를 주고, 맞은 적은 2초 동안 50% 느려진다. 돌진으로 파고든 뒤 앞쪽 무리를 한 번에 벤다.',
+    {requires:'dash',exclusive:true,preview:{fx:[hit({shape:'cone',at:'dest',len:220,spread:110*R,power:1.4,status:{slow:[.5,2000]}})]}}),
+  U('warBanner','U-G20','전투 깃발','gold','titan','15초마다 발밑에 5초 동안 전투 깃발이 저절로 꽂힌다 · 깃발 주변(반경 200)에 있으면 주는 피해와 이동 속도가 15%씩 오른다.',
+    {preview:{fx:[{t:'banner',r:200,ms:5000,dmg:.15}]}}),
+  U('emberBloom','X-F04-E','잿불 꽃','prismatic','storm','점화를 쓰면 주변(반경 250)에 불꽃이 터져 공격력의 160% 피해를 주고, 3초 동안 불태워 매초 35% 피해를 준다.',
+    {requires:'ignite',exclusive:true,preview:{fx:[hit({shape:'circle',at:'self',r:250,power:1.6,status:{burn:[.35,3000]},tag:'ember'})]}}),
+  U('secondDawn','X-F01-D','두 번째 새벽','gold','resolve','회복을 쓰면 최대 체력 20% 보호막(4초)을 얻고, 걸려 있던 둔화가 풀리며, 4초 동안 이동 속도가 20% 오른다. 위기에서 빠져나올 때 좋다.',
+    {requires:'heal',exclusive:true}),
 ];
 function T(id,code,name,description){return {id:id,code:code,tree:'skill',name:name,tier:'transcendent',description:description};}
 const TRANSCENDENT = [

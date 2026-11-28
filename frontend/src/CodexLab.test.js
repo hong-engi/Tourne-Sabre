@@ -73,10 +73,10 @@ test('scenarios equip the needed kit and build the trigger situation', () => {
     expect(item(id).fx).toBeTruthy();
   }
   const echo=scenarioFor(item('echoArt'));
-  expect(echo.loadout).toContain('crescent');
+  expect(echo.loadout).toContain('crossScar');
   expect(echo.autoCodes).toEqual(['KeyQ']);
   const ts=scenarioFor(item('timeSplitter'));
-  expect(ts.loadout).toContain('crescent');
+  expect(ts.loadout).toContain('crossScar');
   expect(ts.autoCodes).toEqual(['KeyQ']);
 });
 
@@ -143,7 +143,7 @@ test('training setup and stats start folded so the memo box stays in view, and r
 });
 
 test('stackable augments let the user adjust stacks in the Lab sidebar and non-stackable ones hide it', async () => {
-  window.history.replaceState(null, '', '/?lab&tab=augment&item=vitality');
+  window.history.replaceState(null, '', '/?lab&tab=augment&item=armor');
   const {unmount}=render(<CodexLab section="augment" />);
   await waitFor(() => expect(steps.length).toBeGreaterThan(0));
   const group=screen.getByRole('group', {name: '증강 스택'});
@@ -152,30 +152,27 @@ test('stackable augments let the user adjust stacks in the Lab sidebar and non-s
   expect(group).toHaveTextContent('1 / 3');
   expect(dec).toBeDisabled();
   expect(inc).not.toBeDisabled();
-  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality']);
-  expect(steps[steps.length-1].body.setup.hpmax).toBe(200);
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['armor']);
 
   steps=[];
   fireEvent.click(inc);
   await waitFor(() => expect(steps.length).toBeGreaterThan(0));
   expect(group).toHaveTextContent('2 / 3');
   expect(dec).not.toBeDisabled();
-  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality', 'vitality']);
-  expect(steps[steps.length-1].body.setup.hpmax).toBe(250);
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['armor', 'armor']);
 
   steps=[];
   fireEvent.click(inc);
   await waitFor(() => expect(steps.length).toBeGreaterThan(0));
   expect(group).toHaveTextContent('3 / 3');
   expect(inc).toBeDisabled();
-  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality', 'vitality', 'vitality']);
-  expect(steps[steps.length-1].body.setup.hpmax).toBe(300);
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['armor', 'armor', 'armor']);
 
   steps=[];
   fireEvent.click(dec);
   await waitFor(() => expect(steps.length).toBeGreaterThan(0));
   expect(group).toHaveTextContent('2 / 3');
-  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality', 'vitality']);
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['armor', 'armor']);
 
   unmount();
   window.history.replaceState(null, '', '/?lab&tab=augment&item=berserk');

@@ -5,10 +5,10 @@
 // Rough preview sketches for the original abilities (no fx data in gameRules).
 const L=o=>Object.assign({t:'hit',shape:'line',at:'self'},o),O=o=>Object.assign({t:'hit',shape:'circle',at:'self'},o);
 const ORIGINAL={
-  reverse:{classicReverse:true,spin:[-20/3,300],fx:[]}, giant:{length:[1.6,3000],fx:[]}, accel:{spin:[2.6,3000],fx:[]},
+  reverse:{classicReverse:true,spin:[-20/3,300],fx:[]}, giant:{length:[1.6,3000],fx:[]}, accel:{spin:[2.5,3000],fx:[]},
   thrust:{fx:[L({len:230,w:40})]}, dash:{move:{kind:'dash',dist:320,ms:260},fx:[{t:'hit',shape:'cone',at:'dest',len:150,spread:1.6}]},
   twinBlade:{twin:true,fx:[]}, turret:{turret:true,fx:[]}, boomerang:{fx:[L({len:300,w:50}),L({len:300,w:50,delay:450})]},
-  slam:{fx:[O({r:260,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'blink',dist:200},fx:[]}, ghost:{speed:[1.45,2500],phase:2500,fx:[]},
+  slam:{fx:[O({r:260,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'dash',dist:210,ms:180},fx:[{t:'hit',shape:'line',at:'origin',len:250,w:110,power:0}]}, ghost:{speed:[1.45,6000],phase:6000,fx:[]},
   heal:{fx:[{t:'heal'}]}, barrier:{fx:[{t:'shield'}]}, exhaust:{fx:[O({r:200,power:0,status:{slow:[.4,3000]}})]},
   smite:{fx:[{t:'hit',shape:'circle',at:'nearest',r:60}]}, ignite:{fire:true,fx:[]},
 };
@@ -28,8 +28,8 @@ function catalog(r){
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:60,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};
     if(a.id==='xR02')return {previewSkill:'turret',fx:Object.assign({},ORIGINAL.turret,{fx:[{t:'hit',shape:'line',at:'point',off:160,angle:Math.PI,len:160,w:70,delay:900,last:300}]})};
     if(a.id==='echoArt'||a.id==='timeSplitter'){
-      const base=spec('crescent');
-      return {previewSkill:'crescent',fx:Object.assign({},base,{fx:base.fx.concat(base.fx.map(f=>Object.assign({},f,{delay:(f.delay||0)+600,echo:a.id,echoLead:true})))})};
+      const base=spec('crossScar');
+      return {previewSkill:'crossScar',fx:Object.assign({},base,{fx:base.fx.concat(base.fx.map(f=>Object.assign({},f,{delay:(f.delay||0)+600,echo:a.id,echoLead:true})))})};
     }
     if(a.id==='frostMail')return {previewSkill:'frostMail',fx:{fx:[{t:'shield',pct:.12,ms:3000},O({r:150,last:3000,power:0,status:{slow:[.65,600]}})]}};
     if(a.id==='bloodSeal')return {previewSkill:'bloodSeal',fx:{fx:[O({at:'nearest',r:30,tag:'seal'})]}};

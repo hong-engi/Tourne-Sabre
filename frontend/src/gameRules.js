@@ -33,17 +33,16 @@ const DEFAULT_STACK = 3;
 // brought that D/F spell.
 const AUGMENTS = [
   // Silver: big, simple boosts and the build-defining tricks.
-  {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:3,description:'검 회전 속도 +30% (최대 3회, 합산)'},
-  {id:'haste',tree:'storm',name:'바람의 호흡',tier:'silver',stack:true,max:3,description:'Q W E R 재사용 대기시간 -10% (최대 3회, 합산)'},
-  {id:'top',tree:'storm',name:'팽이',tier:'silver',description:'2초간 멈춰 서면 검 회전 +80%까지 증가 · 움직이면 1초에 걸쳐 풀린다'},
-  {id:'cyclone',tree:'storm',name:'회오리 베기',tier:'silver',requires:'reverse',description:'역회전 베기로 휘두르는 한 바퀴 동안 검이 2.5배로 길어진다'},
-  {id:'length',tree:'titan',name:'장검',tier:'silver',stack:true,max:3,description:'검 길이 +15% (최대 3회, 합산)'},
-  {id:'duration',tree:'titan',name:'거인의 호흡',tier:'silver',stack:true,max:2,requires:'giant',description:'거대 검 지속시간 +1초 (최대 2회)'},
-  {id:'reach',tree:'lance',name:'긴 창끝',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 사거리 +25% (최대 2회)'},
-  {id:'pierce',tree:'lance',name:'예리한 일격',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 피해 +25% (최대 2회)'},
-  {id:'runner',tree:'lance',name:'질주 칼날',tier:'silver',description:'빠르게 달릴수록 검이 길어진다 (최대 +40%)'},
-  {id:'vitality',tree:'resolve',name:'강인함',tier:'silver',stack:true,max:3,description:'최대 체력 +50 (증가량만큼 회복, 최대 3회)'},
-  {id:'fleet',tree:'resolve',name:'가벼운 발',tier:'silver',stack:true,max:3,description:'이동 속도 +10% (최대 3회, 합산)'},
+  {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:99,description:'검 회전 속도 +30% (횟수 제한 없음, 합산)'},
+  {id:'haste',tree:'storm',name:'바람의 호흡',tier:'silver',stack:true,max:99,description:'Q W E R 재사용 대기시간 ×0.9 (횟수 제한 없음, 곱연산 · 쿨다운 감소 합계 최대 60%)'},
+  {id:'top',tree:'storm',name:'팽이',tier:'silver',description:'1초 동안 움직이지 않으면 검 회전과 검 피해가 +80%까지 오른다 · 움직이면 5초에 걸쳐 풀린다'},
+  {id:'cyclone',tree:'storm',name:'회오리 베기',tier:'silver',requires:'reverse',description:'역회전 베기로 휘두르는 한 바퀴 동안 검이 부드럽게 늘어나 최대 2.5배가 되었다가 다시 돌아온다'},
+  {id:'length',tree:'titan',name:'장검',tier:'silver',stack:true,max:99,description:'검 길이 +30% (횟수 제한 없음, 합산 · 상시 검 길이는 최대 2.8배)'},
+  {id:'duration',tree:'titan',name:'거인의 호흡',tier:'silver',requires:'giant',description:'거대 검 지속시간 +1초 · 대기시간 -1초'},
+  {id:'reach',tree:'lance',name:'긴 창끝',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 사거리 +75% (찌르는 시간은 그대로) · 찌르기 대기시간 ×0.9 (최대 2회, 대기시간은 곱연산)'},
+  {id:'pierce',tree:'lance',name:'예리한 일격',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 사거리 +50% (찌르는 시간은 그대로) · 찌르기 대기시간 ×0.9 (최대 2회, 대기시간은 곱연산)'},
+  {id:'runner',tree:'lance',name:'질주 칼날',tier:'silver',description:'느릴수록 검이 길어진다 · 멈춰 있으면 +50%, 가장 빠를 때는 +30%'},
+  {id:'fleet',tree:'resolve',name:'가벼운 발',tier:'silver',stack:true,max:99,description:'이동 속도 +25% (횟수 제한 없음, 합산)'},
   {id:'armor',tree:'resolve',name:'단단한 피부',tier:'silver',stack:true,max:3,description:'받는 피해 ×0.9 (최대 3회)'},
   {id:'harvest',tree:'resolve',name:'수확의 칼날',tier:'silver',description:'검에 닿은 경험치 결정도 주워 담는다'},
   {id:'longThrow',tree:'storm',name:'먼 비행',tier:'silver',stack:true,max:2,requires:'boomerang',description:'부메랑 비거리 +25% · 칼날 크기 +15% (최대 2회)'},
@@ -105,25 +104,25 @@ const AUGMENTS = [
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:900,duration:300,description:'검이 0.3초 만에 반대 방향으로 한 바퀴를 휘두른다'},
-  {id:'giant',name:'거대 검',cooldown:8000,duration:3000,description:'3초간 검이 크고 길어지고 적을 밀쳐낸다 · 피해 ×1.4'},
-  {id:'accel',name:'회전 가속',cooldown:8000,duration:3000,description:'3초간 검 회전 속도 ×2.6'},
+  {id:'giant',name:'거대 검',cooldown:8000,duration:3000,description:'3초간 검이 65% 길어지고 적을 밀쳐낸다 · 피해 ×1.5 (다른 길이 증가와 곱해진다)'},
+  {id:'accel',name:'회전 가속',cooldown:8000,duration:3000,description:'3초간 검 회전 속도 ×2.5 (다른 회전 증가와 곱해진다)'},
   {id:'thrust',name:'찌르기',cooldown:3500,duration:350,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격한다 · 각각 피해 ×2.4, 적중 시 2초 기절'},
   {id:'dash',name:'돌진 베기',cooldown:6000,duration:260,distance:320,invulnerable:660,description:'이동 방향으로 320만큼 돌진하며 크게 벤다 · 피해 ×1.8, 적을 날려 보낸다. 돌진 중과 종료 후 0.4초 동안 무적'},
   {id:'twinBlade',name:'쌍검',cooldown:8000,duration:3000,description:'3초간 같은 크기의 검이 하나 더 돈다'},
   {id:'turret',name:'검 포탑',cooldown:12000,duration:6000,description:'6초간 스킬과 증강 효과를 함께 쓰는 분신 포탑(피해 80%)을 세운다'},
   {id:'boomerang',name:'부메랑',cooldown:3500,duration:900,distance:320,description:'검 하나를 이동 방향으로 던진다 · 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어든다'},
-  {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,description:'반경 260의 땅을 내리쳐 공격력 250% 피해를 준다 · 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만든다'},
+  {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,description:'주변 땅을 내리쳐 공격력 250% 피해를 준다 · 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만든다'},
 ].concat(BOOK.NEW_SKILLS);
 const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];
 // D/F summoner-style spells. Players bring two.
 const SPELLS = [
-  {id:'blink',name:'점멸',cooldown:12000,duration:0,distance:210,description:'이동 방향으로 순간이동'},
-  {id:'ghost',name:'유체화',cooldown:18000,duration:2500,description:'2.5초간 이동 속도 ×1.45 · 적을 통과하고 몸 충돌 피해를 받지 않는다'},
-  {id:'heal',name:'회복',cooldown:25000,duration:0,amount:.3,description:'최대 체력의 30% 회복'},
-  {id:'ignite',name:'점화',cooldown:20000,duration:5000,description:'5초간 검에 불이 붙는다 · 벤 적은 3초간 불타며 매초 공격력 40% 피해'},
-  {id:'barrier',name:'방벽',cooldown:22000,duration:3000,amount:.25,description:'3초간 최대 체력 25%만큼 피해를 막는 보호막'},
+  {id:'blink',name:'점멸',cooldown:12000,duration:180,distance:210,description:'이동 방향으로 210만큼 순식간에 돌진한다 · 지나가는 길의 적을 크게 밀쳐내고 날아오는 투사체를 되돌려 보낸다. 돌진하는 동안 무적'},
+  {id:'ghost',name:'유체화',cooldown:20000,duration:6000,description:'6초간 이동 속도 ×1.45 · 적을 통과하고 몸 충돌 피해를 받지 않는다'},
+  {id:'heal',name:'회복',cooldown:25000,duration:5000,amount:.3,description:'5초 동안 최대 체력의 30%를 서서히 회복한다 (매초 6%)'},
+  {id:'ignite',name:'점화',cooldown:20000,duration:7000,description:'7초간 검에 불이 붙는다 · 벤 적은 3초간 불타며 매초 공격력 40% 피해'},
+  {id:'barrier',name:'방벽',cooldown:30000,duration:10000,amount:.5,description:'10초간 최대 체력 50%만큼 피해를 막는 보호막'},
   {id:'exhaust',name:'탈진',cooldown:20000,duration:3000,radius:300,description:'주변 적을 3초간 60% 느리게 하고, 그 적이 주는 피해를 40% 줄인다'},
-  {id:'smite',name:'강타',cooldown:15000,duration:0,radius:400,description:'가장 가까운 적에게 벼락 (50 + 레벨×10 고정 피해)'},
+  {id:'smite',name:'벼락',cooldown:15000,duration:0,radius:400,description:'가장 가까운 적에게 큰 벼락 (50 + 레벨×10 고정 피해) · 그 주변 적 3 + 레벨÷5명에게도 40% 피해가 튄다'},
 ].concat(BOOK.NEW_SPELLS);
 // Spell pairs that cannot be brought together.
 const SPELL_CONFLICTS = [];
@@ -172,7 +171,7 @@ function available(a,owned,loadout) {
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));
 }
-const MOVERS=['dash','blink','anchor','twinGate','markShot'];
+const MOVERS=['dash','blink','markShot'];
 function canChoose(owned,level,id,offer) {
   owned=owned || [];
   const a=AUGMENTS.find(a=>a.id===id);
@@ -246,11 +245,11 @@ function modifiers(owned) {
   const n=id=>{const a=AUGMENTS.find(a=>a.id===id);return Math.min(rank(owned,id),a?stackMax(a):0);},has=id=>n(id)>0;
   const own={};(owned||[]).forEach(id=>{own[id]=true;});
   return {own, spin:1+.3*n('spin'),
-    hasteCooldown:Math.max(1-CAPS.cooldownReduction,1-.1*n('haste')-(has('perpetual')?.3:0)-(has('timeSplitter')?.15:0)),
-    length:Math.min(CAPS.length,(1+.15*n('length'))*(has('colossus')?1.6:1)*(has('titanForm')?2:1)), width:has('titanForm')?1.5:1,
-    giantDuration:3000+1000*n('duration'), dashInvulnerable:660+(has('hookStep')||has('chainRush')?400:0), fortressLength:has('fortress')?1.3:1, reach:1+.25*n('reach'), pierce:1+.25*n('pierce'),
-    maxHealth:50*n('vitality')+100*n('colossus'), healthScale:has('glassCannon')?.75:1,
-    movement:(1+.1*n('fleet'))*(has('titanForm')?.85:1),
+    hasteCooldown:Math.max(1-CAPS.cooldownReduction,.9**n('haste')*(has('perpetual')?.7:1)*(has('timeSplitter')?.85:1)),
+    length:Math.min(CAPS.length,(1+.3*n('length'))*(has('colossus')?1.6:1)*(has('titanForm')?2:1)), width:has('titanForm')?1.5:1,
+    giantDuration:3000+1000*n('duration'), giantCooldownCut:1000*n('duration'), thrustCooldown:.9**(n('reach')+n('pierce')), dashInvulnerable:660+(has('hookStep')||has('chainRush')?400:0), fortressLength:has('fortress')?1.3:1, reach:1+.75*n('reach')+.5*n('pierce'), pierce:1,
+    maxHealth:100*n('colossus'), healthScale:has('glassCannon')?.75:1,
+    movement:(1+.25*n('fleet'))*(has('titanForm')?.85:1),
     damageTaken:Math.max(1-CAPS.damageReduction,.9**n('armor')), thornsPower:has('thorns')?1.5:0,
     lightningChance:has('lightning')?.3:0, corpseBomb:has('corpseBomb')?.15:0, orbs:has('orb')?6:0,
     vampireHeal:8*n('vampire'), longThrow:1+.25*n('longThrow'), throwSize:1+.15*n('longThrow'),

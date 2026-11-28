@@ -6,7 +6,6 @@ test('normal levels grow stats; only milestone levels grant augmentation choices
   expect(p.lv).toBe(3);expect(p.hpmax).toBe(121);expect(p.hp).toBe(121);expect(p.r).toBe(25);
   expect(stats(3,[]).damage).toBeCloseTo(12.1);
   expect(stats(10,[]).hpmax).toBe(236);expect(stats(10,[]).damage).toBeCloseTo(23.5795);
-  expect(stats(3,['vitality']).hpmax).toBe(171);
   expect([40,99,100,180,400].map(levelForXp)).toEqual([2,2,3,4,6]);
   expect([1,2,3,6].map(xpForLevel)).toEqual([0,40,100,400]);
   expect([2,3,5,6,15,18].map(offerCount)).toEqual([0,1,1,2,5,6]);
@@ -28,7 +27,7 @@ test('augments across three rarities; offers come from one rarity and only offer
 test('giant, rotation and reach augmentations modify the real weapon envelope',()=>{
   const p=new Player('test');p.skills=createSkills();p.augments=['length','spin','reach','duration'];
   activate(p,'KeyW',0);activate(p,'KeyR',0);updateWeapon(p,175,1/60);
-  expect(p.sw_h).toBeCloseTo(165*1.15);expect(p.sw_r).toBeCloseTo(15+165*1.15/2+155*1.25);
+  expect(p.sw_h).toBeCloseTo(165*1.3);expect(p.sw_r).toBeCloseTo(15+165*1.3/2+155*1.75);
   expect(p.skills.until.giant).toBe(4000);expect(p.sw_speed).toBeCloseTo(Math.PI*1.3);
 });
 test('twin thrust supports three charges then sequential recharge',()=>{
@@ -48,7 +47,6 @@ test('shield absorption and immortal are real defenses; last stand triggers once
   expect(survived.hp).toBe(1);expect(survived.reviveUsed).toBe(true);
   expect(resolveDamage({...p,...survived},50,2000).hp).toBe(1);
   expect(resolveDamage({...p,...survived},50,4000).hp).toBe(0);
-  expect(modifiers(['vitality','vitality']).maxHealth).toBe(100);
 });
 
 test('arena XP pickups are sparse and mostly small', () => {

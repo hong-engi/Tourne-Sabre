@@ -607,7 +607,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     const left=d.left-elapsed;
     if(left<0)continue;
     const [x,y]=screen(d.x,d.y);
-    const fade=Math.min(1,left/220),prog=Math.max(0,Math.min(1,left/2500));
+    const fade=Math.min(1,left/220),prog=d.hpmax?Math.max(0,Math.min(1,(d.hp||0)/d.hpmax)):Math.max(0,Math.min(1,left/2500));
     const jitter=reduced?0:(Math.sin(time/55)*1.4);
     ctx.save();ctx.translate(x+jitter,y);ctx.globalAlpha*=.82*fade;
     if(!reduced){
@@ -1048,6 +1048,19 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
     circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.45)',2);
   }
+  if(e.exhausted){
+    // 탈진: a sagging violet shackle ring with drips falling off it.
+    const r=e.r+9,sag=reduced?0:Math.sin(time/260)*2;
+    ctx.save();
+    ctx.strokeStyle='rgba(176,126,240,.85)';ctx.lineWidth=2.5;ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.ellipse(0,e.r*.55+sag,r,r*.38,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    for(let i=0;i<3;i++){
+      const k=reduced?.4:((time/900+i/3)%1),x=(i-1)*r*.55;
+      ctx.fillStyle=`rgba(190,150,255,${.8*(1-k)})`;
+      ctx.beginPath();ctx.arc(x,-e.r*.9+k*e.r*1.6,2.4,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
   if(e.type==='spitter'&&e.phase==='aim'){
     const lineLen=Math.hypot(size.width,size.height)+200;
     const rgb=e.charged?'255,95,85':'155,224,127';
@@ -1148,7 +1161,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
   else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
   else if(e.burnUntil>Date.now())ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${reduced?1.1:1.1+.2*Math.sin(time/80)})`;
-  else if(e.exhaustUntil>Date.now())ctx.filter='grayscale(.7) brightness(.8)';
+  else if(e.exhausted||e.exhaustUntil>Date.now())ctx.filter='grayscale(.7) brightness(.8)';
   // Tall, thin imported art (a long spear, a raised banner) is drawn larger so
   // the body stays readable; the collision radius is unchanged.
   const drawn=e.r*(SPRITE_SCALE[art]||1);
@@ -1214,7 +1227,14 @@ function feedback(ctx,camera,width,height,time,reduced){
         const duration=fx.type==='shockwave'?450:650;
         if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?110:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
       }
-      const RINGS={slam:[170,'#e6c87f',450],aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450],heal:[50,'#a8f0a0',600],ghost:[44,'#9eeaff',500],blink:[30,'#b6e4ff',350]};
+      if(fx.type==='slam'&&elapsed<500){
+        // The whole hit area (radius 260) flashes at once; a fast ring snaps to its edge.
+        const t=elapsed/500,snap=Math.min(1,elapsed/140);
+        circle(ctx,x,y,260,`rgba(230,200,127,${.22*(1-t)})`,`rgba(245,220,150,${.9*(1-t)})`,3*(1-t)+1);
+        circle(ctx,x,y,260*snap,null,`rgba(255,240,200,${.8*(1-t)})`,5*(1-snap)+1);
+        for(let i=0;i<8;i++){const a=(fx.seed||0)+i*TAU/8;ctx.strokeStyle=`rgba(200,160,90,${.7*(1-t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*30,y+Math.sin(a)*30);ctx.lineTo(x+Math.cos(a+.12)*150*snap,y+Math.sin(a+.12)*150*snap);ctx.lineTo(x+Math.cos(a-.05)*250*snap,y+Math.sin(a-.05)*250*snap);ctx.stroke();}
+      }
+      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450],heal:[50,'#a8f0a0',600],ghost:[44,'#9eeaff',500],blink:[30,'#b6e4ff',350]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='bomb'&&elapsed<550){

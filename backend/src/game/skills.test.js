@@ -102,7 +102,7 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
 });
 
 test('turret skills use 80% damage, including thrust, dash and copied blades',()=>{
- for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',11],[{},'turret-1/twin',8],[{},'turret-1/boomerang',12]]) {
+ for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',12],[{},'turret-1/twin',8],[{},'turret-1/boomerang',12]]) {
   const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],skillState});
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   q.poses=[{blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:999}];
@@ -169,28 +169,21 @@ test('slam reaches farther, interrupts a charger, and applies three seconds of h
  a.step([q],1050);assert.equal(e.phase,'recover');assert.ok(e.x>240,'charge follows the knockback');
 });
 
-test('crescent covers twice its previous reach and slows each target by 50 percent for two seconds',()=>{
- const a=new EnemyArena(()=>0),q=p({loadout:['crescent','giant','accel','thrust']});a.nextSpawn=Infinity;a.lastTime=1000;
- const e=a.spawn(q,'charger',1000,{x:400,y:0});e.hp=500;
- a.attack({...q,bursts:[{kind:'cast',id:'crescent',x:0,y:0,ox:0,oy:0,dx:1,dy:0}]},1000);
- a.step([q],1050);assert.equal(e.hp,486);assert.equal(e.skSlow,.5);assert.equal(e.skSlowUntil,3050);
-});
-
 test('turret main swords inherit tip and main-hit augment hooks and keep their own cast buffs',()=>{
  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','giant','accel'],augments:['tip','frostlet']});
  const e=a.spawn(q,'charger',1000,{x:900,y:110});e.hp=500;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState:{giant:true}};
  const hit=a.attack({...q,poses:[pose]},1000).hits.find(h=>h.id===e.id);
- assert.equal(hit.damage,16);assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
+ assert.equal(hit.damage,17);assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
 });
 
 test('turret copies cast expansion skills with their exclusive augments at the turret position',()=>{
- const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','crescent','giant','accel'],augments:['xQ04']});a.nextSpawn=Infinity;a.lastTime=1000;
+ const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','iaido','giant','accel'],augments:['horizon']});a.nextSpawn=Infinity;a.lastTime=1000;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
- const burst={kind:'cast',id:'crescent',x:900,y:0,ox:900,oy:0,dx:1,dy:0,source:'turret-1'};
+ const burst={kind:'cast',id:'iaido',x:900,y:0,ox:900,oy:0,dx:1,dy:0,source:'turret-1'};
  a.attack({...q,poses:[pose],bursts:[burst]},1000);
- const zones=a.zones.filter(z=>z.skill==='crescent');
- assert.ok(zones.length>=2,'exclusive augment adds its second crescent');
+ const zones=a.zones.filter(z=>z.skill==='iaido');
+ assert.ok(zones.length>=1&&zones.every(z=>z.len===600),'exclusive augment patches the slash');
  assert.ok(zones.every(z=>z.x===900&&z.base===8),'all effects originate at the turret and deal 80%');
  const count=a.zones.length;a.attack({...q,poses:[pose],bursts:[burst]},1050);assert.equal(a.zones.length,count,'turret cooldown enforced');
 });

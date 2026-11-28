@@ -24,7 +24,7 @@ export const SITUATIONS={
 
 // Hand-picked situations, on top of what the description implies.
 const OVERRIDES={
-  crescent:{crowd:true},slam:{crowd:true},bloodSeal:{lowHp:.6},frostMail:{crowd:true},mirrorShield:{shooters:true},
+  slam:{crowd:true},bloodSeal:{lowHp:.6},frostMail:{crowd:true},mirrorShield:{shooters:true},
   berserk:{lowHp:.45},brink:{lowHp:.28},chrono:{lowHp:.3,crowd:true},
   causalKnot:{nearDeath:true},guillotine:{enemyLowHp:.1},xD03:{enemyLowHp:.35},
   crisisSplit:{bigHit:true},breather:{frozen:true},top:{frozen:true},
@@ -35,7 +35,8 @@ const OVERRIDES={
   wildfire:{crowd:true},tempest:{crowd:true},corpseBomb:{crowd:true},chainReaction:{crowd:true},
   devourerStar:{crowd:true,far:true},reach:{far:true},longThrow:{far:true},momentum:{far:true},
   scarCollector:{spells:['ignite'],enemyLowHp:.5},kindling:{frozen:true},
-  echoArt:{skills:['crescent']},timeSplitter:{skills:['crescent']},
+  echoArt:{skills:['crossScar']},timeSplitter:{skills:['crossScar']},
+  crescent:{crowd:true},emberBloom:{crowd:true},secondDawn:{bigHit:true},warBanner:{crowd:true},decoy:{crowd:true,boss:true},freezeWave:{crowd:true,shooters:true},blink:{crowd:true,shooters:true},smite:{crowd:true},exhaust:{crowd:true},
 };
 
 function fromDescription(text=''){

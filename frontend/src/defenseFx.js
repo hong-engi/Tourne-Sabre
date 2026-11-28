@@ -33,9 +33,12 @@ export function drawDefenseFx(ctx,player,now,reduced){
       ctx.beginPath();ctx.arc(0,0,r+state.age*.07,0,Math.PI*2);ctx.stroke();
       ctx.globalAlpha=1;
     }
-    ctx.fillStyle=state.parry?'#fff1a0':'#c4efff';
-    ctx.font='bold 12px sans-serif';ctx.textAlign='center';
-    ctx.fillText(state.label,0,-r-10-i*15);
+    // No text: the counter window shows as four bright blade glints circling.
+    if(state.parry){
+      const turn=reduced?0:state.age/120;
+      ctx.lineWidth=3;ctx.strokeStyle='#fffbe0';
+      for(let k=0;k<4;k++){const a=turn+k*Math.PI/2;ctx.beginPath();ctx.arc(0,0,r+6,a-.25,a+.25);ctx.stroke();}
+    }
     ctx.restore();
   });
 }

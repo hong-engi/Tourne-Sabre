@@ -102,31 +102,31 @@ test('codex training ground carries the kit and respawns its pack', ()=>{
 
 test('codex step casts expansion skills through the real skill engine', ()=>{
   const lab=new EnemyLab({random:seeded(13)});
-  const setup={loadout:['crescent','reverse','giant','accel'],spells:['blink','heal'],augments:[],pack:2,frozen:true};
-  lab.codexStep('crescent',1000,{x:0,y:0,hp:150,setup});
-  const res=lab.codexStep('crescent',1100,{x:0,y:0,hp:150,setup,bursts:[{kind:'cast',id:'crescent',x:0,y:0,ox:0,oy:0,dx:0,dy:-1}]});
-  assert.ok(res.skillZones.length>0,'crescent leaves a skill zone to draw');
-  const sim=lab.sims.get('codex:crescent');
+  const setup={loadout:['crossScar','reverse','giant','accel'],spells:['blink','heal'],augments:[],pack:2,frozen:true};
+  lab.codexStep('crossScar',1000,{x:0,y:0,hp:150,setup});
+  const res=lab.codexStep('crossScar',1100,{x:0,y:0,hp:150,setup,bursts:[{kind:'cast',id:'crossScar',x:0,y:0,ox:0,oy:0,dx:0,dy:-1}]});
+  assert.ok(res.skillZones.length>0,'crossScar leaves a skill zone to draw');
+  const sim=lab.sims.get('codex:crossScar');
   sim.arena.enemies.forEach(e=>{e.hp=e.hpmax=500;});
   const home=sim.arena.enemies.map(e=>[e.x,e.y]);
-  lab.codexStep('crescent',1600,{x:0,y:0,hp:150,setup});
+  lab.codexStep('crossScar',1600,{x:0,y:0,hp:150,setup});
   assert.deepStrictEqual(sim.arena.enemies.map(e=>[e.x,e.y]),home,'frozen targets stay put');
 });
 
 test('Lab accepts repeated skill casts and burst effects without server cooldowns', ()=>{
   const lab=new EnemyLab({random:seeded(13)});
-  const setup={loadout:['crescent','slam','giant','accel'],spells:['blink','heal'],augments:['blinkStrike'],pack:2,frozen:true};
+  const setup={loadout:['crossScar','slam','giant','accel'],spells:['blink','heal'],augments:['blinkStrike'],pack:2,frozen:true};
   const input={x:0,y:0,hp:150,setup,bursts:[
-    {kind:'cast',id:'crescent',x:0,y:0,ox:0,oy:0,dx:0,dy:-1},
+    {kind:'cast',id:'crossScar',x:0,y:0,ox:0,oy:0,dx:0,dy:-1},
     {kind:'slam',x:0,y:0},
     {kind:'blinkStrike',x:0,y:0},
   ]};
-  lab.codexStep('crescent',1000,{...input,bursts:[]});
+  lab.codexStep('crossScar',1000,{...input,bursts:[]});
   for(const now of [1100,1200,1300]){
-    const result=lab.codexStep('crescent',now,input);
-    const sim=lab.sims.get('codex:crescent');
-    assert.strictEqual(sim.arena.attackState.get('lab-dummy').sk.castAt.crescent,now);
-    assert.ok(result.skillZones.some(z=>z.skill==='crescent'));
+    const result=lab.codexStep('crossScar',now,input);
+    const sim=lab.sims.get('codex:crossScar');
+    assert.strictEqual(sim.arena.attackState.get('lab-dummy').sk.castAt.crossScar,now);
+    assert.ok(result.skillZones.some(z=>z.skill==='crossScar'));
     for(const kind of ['slam','blinkStrike'])assert.ok(result.attackHits.some(h=>h.burst===kind),`${kind} at ${now}`);
   }
   assert.strictEqual(lab.reset('spinner',1000).arena.noCooldown,true,'enemy tab also bypasses server cooldowns');
@@ -135,12 +135,12 @@ test('Lab accepts repeated skill casts and burst effects without server cooldown
 test('normal arenas enforce skill cooldowns even if the player submits noCooldown', ()=>{
   const {EnemyArena}=require('./enemies');
   const arena=new EnemyArena(seeded(13));
-  const player={_id:'player',x:0,y:0,r:25,hp:150,lv:5,loadout:['crescent','slam','giant','accel'],augments:[],noCooldown:true};
+  const player={_id:'player',x:0,y:0,r:25,hp:150,lv:5,loadout:['iaido','slam','giant','accel'],augments:[],noCooldown:true};
   const state=arena.combatState('player',5),mod=require('../../../frontend/src/gameRules').modifiers([]);
-  const burst={kind:'cast',id:'crescent',x:0,y:0,dx:0,dy:-1};
+  const burst={kind:'cast',id:'iaido',x:0,y:0,dx:0,dy:-1};
   arena.castSkill(player,state,mod,burst,1000);
   arena.castSkill(player,state,mod,burst,1100);
-  assert.strictEqual(state.sk.castAt.crescent,1000);
+  assert.strictEqual(state.sk.castAt.iaido,1000);
 });
 
 test('skill feedback writes keep the shared file shape and older verdicts', ()=>{

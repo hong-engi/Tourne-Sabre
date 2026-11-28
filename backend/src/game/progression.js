@@ -190,10 +190,7 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
       p.shieldUntil = Math.max(p.shieldUntil || 0, now + 3000);
     }
   }
-  if (spellId === 'heal') {
-    p.hp = Math.min(p.hpmax, p.hp + Math.round(p.hpmax * healAmount));
-    return p;
-  }
+  // Heal now restores over 5s: the arena's skill engine ticks it out.
   if (spellId === 'barrier') {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
     p.shield = Math.max(active, Math.round(p.hpmax * spell.amount));

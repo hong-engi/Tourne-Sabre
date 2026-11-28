@@ -155,12 +155,8 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
       if(id==='ignite')addEffect('ignite',me.pos,'점화');
       if(id==='exhaust')addEffect('exhaust',me.pos,'탈진');
       if(id==='barrier')addEffect('shield',me.pos,'방벽');
-      if(id==='heal'){
-        const mod=rules.modifiers(me.augments),before=me.hp;
-        me.hp=Math.min(me.hpmax,me.hp+Math.round(me.hpmax*.3*mod.healScale));
-        addEffect('heal',me.pos,`+${me.hp-before}`);lockHp(me);
-      }
-      if(['ignite','exhaust','smite'].includes(id))pendingSpells.current.push(id);
+      if(id==='heal')addEffect('heal',me.pos,'회복');
+      if(['ignite','exhaust','smite','heal'].includes(id))pendingSpells.current.push(id);
       return id;
     };
     meRef.current.cast=cast;

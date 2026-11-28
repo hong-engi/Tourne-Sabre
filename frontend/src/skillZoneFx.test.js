@@ -44,11 +44,11 @@ test('unknown skills retain their fallback range renderer',()=>{
 });
 test('attack sprites appear after the warning and disappear when the zone expires',()=>{
   const c=canvas(),paintArt=jest.fn(()=>true);
-  const zone={skill:'crescent',kind:'cone',length:260,spread:1.2,angle:0,age:40,armIn:160,left:340};
+  const zone={skill:'phoenix',kind:'line',length:300,width:50,angle:0,age:40,armIn:160,left:340};
   fx.draw(c.ctx,zone,{paintArt});
   expect(paintArt).not.toHaveBeenCalled();
   fx.draw(c.ctx,{...zone,age:230,armIn:-30,left:150},{paintArt});
-  expect(paintArt).toHaveBeenCalledWith(c.ctx,'crescent',expect.any(Number),0,expect.any(Number),Math.PI/2,.75);
+  expect(paintArt).toHaveBeenCalledWith(c.ctx,'phoenix',expect.any(Number),0,expect.any(Number),Math.PI/2,.9);
   fx.draw(c.ctx,{...zone,armIn:-180,left:0},{paintArt});
   expect(paintArt).toHaveBeenCalledTimes(1);
 });
@@ -60,7 +60,8 @@ test('afterimage, echo, fold, decoy and turret-recall zones draw with balanced s
     {skill:'afterimage',tag:'echo2',kind:'circle',r:100,age:300,armIn:700,left:950},
     {skill:'afterimage',tag:'echo2',kind:'circle',r:100,age:800,armIn:200,left:450},
     {skill:'afterimage',tag:'echo2',kind:'circle',r:100,age:1050,armIn:-50,left:200},
-    {skill:'crescent',echo:'echoArt',echoLead:true,kind:'cone',length:220,spread:1.7,angle:0,age:300,armIn:300,left:550,castX:0,castY:0,x:0,y:0},
+    {skill:'crescent',kind:'cone',length:220,spread:1.9,angle:0,age:300,armIn:-40,left:160},
+    {skill:'crossScar',echo:'echoArt',echoLead:true,kind:'line',length:280,width:60,angle:0,age:300,armIn:300,left:550,castX:0,castY:0,x:0,y:0},
     {skill:'crossScar',echo:'timeSplitter',echoLead:true,kind:'line',length:280,width:60,angle:.3,age:650,armIn:-50,left:200,castX:0,castY:0,x:0,y:0},
     {skill:'execCircle',echo:'timeSplitter',echoLead:false,kind:'circle',r:190,age:400,armIn:500,left:750},
     {skill:'decoy',tag:'fake',kind:'circle',r:180,age:2000,armIn:500,left:750},

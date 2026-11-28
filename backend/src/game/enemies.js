@@ -119,6 +119,7 @@ function bladePoses(player,arena) {
     if(q.skillState&&typeof q.skillState==='object'){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
+      if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
     }
     if(kit.includes('thrust')&&Number.isSafeInteger(q.thrustToken)&&q.thrustToken>0&&['out','return'].includes(q.thrustPhase)){pose.thrustToken=q.thrustToken;pose.thrustPhase=q.thrustPhase;}
     const placed=Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(turret?(blade.includes('/')?2200:1500):700);
@@ -478,7 +479,7 @@ class EnemyArena {
     if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,lastHitAt:-Infinity,accent:new Map(),stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0,aftershockUntil:0};states.set(id,state);}
     return state;
   }
-  // Server half of the D/F spells (heal and barrier live in progression).
+  // Server half of the D/F spells (barrier lives in progression).
   castSpell(player,spellId,now) {
     const id=String(player._id),spell=SPELLS.find(s=>s.id===spellId);
     if (!spell) return;
@@ -490,11 +491,17 @@ class EnemyArena {
         .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
       if (target) {
         this.playerInfo.set(id,{augments:player.augments||[],lv:player.lv||1});
-        const low=modifiers(player.augments).own.xD03&&target.hp<=target.hpmax*.4?1.4:1;
-        this.damageEnemy(target,Math.round((50+10*(player.lv||1))*low),id,{flags:{smite:true}},now);
+        const lv=player.lv||1,full=50+10*lv;
+        const low=e=>modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*.4?1.4:1;
+        // The bolt forks to 3 + level/5 enemies around the first target.
+        const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<260+e.r)
+          .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,3+Math.floor(lv/5));
+        this.damageEnemy(target,Math.round(full*low(target)),id,{flags:{smite:true}},now);
+        for (const e of forks) this.damageEnemy(e,Math.round(full*.4*low(e)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
         this.enemies=this.enemies.filter(e=>e.hp>0);
       }
     }
+    this.spellHooks(player,spellId,now);
   }
   chronoSlow(x,y,players) {
     for (const p of players) {
@@ -959,7 +966,7 @@ class EnemyArena {
       }
     }
     this.projectiles=this.projectiles.filter(s=>now<s.until&&Math.abs(s.x)<3000&&Math.abs(s.y)<3000);
-    return damage;
+    return this.decoyDamage(damage,now);
   }
   resolveContacts(players,now){
     const result=this.physics.resolve(players,this.enemies,now);
@@ -1021,9 +1028,11 @@ class EnemyArena {
       const skill={...(pose.skillState||player.skillState||{}),...(pose.thrustPhase?{thrust:true}:{})};
       const localY=Math.sin(pose.sw_angle)*dx+Math.cos(pose.sw_angle)*dy;
       const tip=caster && localY < -player.r-pose.sw_r-pose.sw_h*.15;
-      let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.4 : 1):pose.power;
+      let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.5 : 1):pose.power;
+      // 팽이: standing still winds up to +80% blade damage.
+      if (caster&&mod.top) factor*=1+.8*Math.max(0,Math.min(1,Number(skill.top)||0));
       // Copies of the player's sword (twin, turret) share the giant bonus.
-      if (!caster && skill.giant && /^(twin|storm)/.test(blade.split('/').pop())) factor*=1.4;
+      if (!caster && skill.giant && /^(twin|storm)/.test(blade.split('/').pop())) factor*=1.5;
       if (mod.tip && tip) factor*=1.4;
       const reverseState=turret?(state.turretReverse||(state.turretReverse=new Map())):null;
       if(reverseState&&!reverseState.has(blade))reverseState.set(blade,{token:null,charges:0});
@@ -1241,6 +1250,7 @@ class EnemyArena {
       const interval=e.type==='splitter'?SPLITTER_HOP_MS:MITE_HOP_MS;
       row.hopProgress=wire(Math.max(0,Math.min(1,(now-e.nextHop+interval)/Math.min(420,interval))));
     }
+    if (now<(e.exhaustUntil||0)) row.exhausted=true;
     if (e.type==='bomber'&&e.phase==='fuse') {row.fuseLeft=Math.round(Math.max(0,e.phaseUntil-now));row.fuseTotal=BOMB_FUSE_MS;}
     if (e.type==='shellback'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
     if (e.type==='flea'&&e.phase==='leap'&&e.phaseUntil>e.leapStart) {
@@ -1274,7 +1284,7 @@ class EnemyArena {
         age:Math.round(now-z.born),every:z.every,tag:z.tag,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),
         echo:z.echo||null,...(z.echo?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;}),
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now))})),
-      decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now)})),
+      decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax})),
       physics:Object.fromEntries(this.physicsLedger||[])};
   }
 }

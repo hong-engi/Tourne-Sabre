@@ -49,7 +49,7 @@ export function activateSkill(code) {
   if (['heal','barrier','ignite','exhaust','smite'].includes(cast)) {
     const current=player,before=current.hp;
     map.castSpell(current,cast).then(()=>{
-      if (cast==='heal') addEffect('heal',current.pos,`+${Math.max(0,current.hp-before)}`);
+      if (cast==='heal') addEffect('heal',current.pos,'회복');void before;
       if (cast==='barrier') addEffect('shield',current.pos,'방벽');
     }).catch(err=>console.warn('Spell:',err.message));
   }

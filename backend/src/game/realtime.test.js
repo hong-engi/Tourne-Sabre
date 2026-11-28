@@ -78,7 +78,9 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   const dmg = progression.damageSync('p1', 30, 1000);
   assert.equal(dmg.before.hp - dmg.after.hp, 30);
   const healed = progression.castSpellSync('p1', 'heal', runtime.arena, 2000);
-  assert.ok(healed.hp > dmg.after.hp);
+  // Heal restores over five seconds through the arena's skill engine.
+  const hot = [...runtime.arena.attackState.values()].map(st => st.sk && st.sk.hot).find(Boolean);
+  assert.ok(healed && hot && hot.left === 5, 'heal-over-time started');
 });
 
 test('runtime tick broadcasts pvp arena:state and isolated pve arena:state per socket', () => {

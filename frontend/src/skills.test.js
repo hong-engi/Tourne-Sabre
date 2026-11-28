@@ -90,10 +90,10 @@ test('turret stands where it was placed, twin blade mirrors the sword, boomerang
   updateWeapon(p,950,.02);expect(blade('boomerang')).toBeUndefined();
   updateWeapon(p,6100,.02);expect(blade('turret')).toBeUndefined();expect(blade('twin')).toBeUndefined();
 });
-test('haste stops at three copies (-30%)',()=>{
+test('haste multiplies cooldowns by 0.9 per copy and stops at the 60% cap',()=>{
   const p=loadoutPlayer(['slam','dash','turret','boomerang']);p.augments=Array(30).fill('haste');
   const bar=skillSnapshot(p,0);
-  expect(bar[0].cooldown).toBeCloseTo(9000*.7);expect(bar[0].cooldown).toBeGreaterThan(0);
+  expect(bar[0].cooldown).toBeCloseTo(9000*.4);expect(bar[0].cooldown).toBeGreaterThan(0);
 });
 test('extra swords share the circle evenly instead of overlapping',()=>{
   const p=loadoutPlayer(['twinBlade','giant','accel','thrust']);p.augments=['doubleEdge'];
@@ -134,7 +134,7 @@ test('turrets cast twin blade and boomerang from their own fixed position',()=>{
 });
 
 test('two turrets copy slam, expire independently and never recursively summon',()=>{
-  const p=loadoutPlayer(['turret','slam','reverse','accel']);p.augments=['turretTwin','aftershock','haste','haste','haste'];
+  const p=loadoutPlayer(['turret','slam','reverse','accel']);p.augments=['turretTwin','aftershock','haste','haste','haste','haste'];
   p.pos.x=500;activate(p,'KeyQ',0);p.pos.x=700;activate(p,'KeyQ',8400);
   expect(p.skills.turrets).toHaveLength(2);
   expect(p.skills.turrets.every(t=>t.copy.skills.turrets.length===0)).toBe(true);
@@ -172,18 +172,18 @@ test('noCooldown skips skill and spell cooldowns while preserving thrust duratio
   expect(activate(p,'KeyR',520)).toBe('turretRecall');
   expect(activate(p,'KeyR',540)).toBe('turret');
 
-  const exp=loadoutPlayer(['crescent','reverse','giant','accel']);
+  const exp=loadoutPlayer(['iaido','reverse','giant','accel']);
   exp.noCooldown=true;
-  expect(activate(exp,'KeyQ',1000)).toBe('crescent');
-  expect(activate(exp,'KeyQ',1010)).toBe('crescent');
+  expect(activate(exp,'KeyQ',1000)).toBe('iaido');
+  expect(activate(exp,'KeyQ',1010)).toBe('iaido');
 });
 
-test('haste lasts three seconds and spin augments add thirty percent up to three copies',()=>{
+test('haste lasts three seconds and spin augments add thirty percent per copy',()=>{
   const p=player();activate(p,'KeyE',100);
   updateWeapon(p,3099,0);expect(p.combatState.fast).toBe(true);
   updateWeapon(p,3100,0);expect(p.combatState.fast).toBe(false);
   p.augments=['spin','spin','spin','spin'];
-  updateWeapon(p,3200,0);expect(p.sw_speed).toBeCloseTo(Math.PI*1.9);
+  updateWeapon(p,3200,0);expect(p.sw_speed).toBeCloseTo(Math.PI*2.2);
 });
 
 test('feedback timings, dash safety, thrust leg metadata and the thrown sword match actual blades',()=>{

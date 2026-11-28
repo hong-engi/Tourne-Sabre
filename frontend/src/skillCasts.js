@@ -67,6 +67,7 @@ function applyBuffs(player,spec,now){
 export function castBook(player,id,now){
   const s=player.skills,spec=specFor(id,player.augments);
   if(!spec)return false;
+  if(spec.pveOnly&&player.mode==='pvp')return false;
   const b=bookState(s),mod=modifiers(player.augments),isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
   const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:1);
   // Recast inside the window instead of a new cast.
@@ -78,7 +79,6 @@ export function castBook(player,id,now){
       const dx=b.mark.x-from.x,dy=b.mark.y-from.y,d=Math.hypot(dx,dy)||1,go=Math.max(0,d-70);
       teleport(player,from.x+dx/d*go,from.y+dy/d*go);
     }
-    if(id==='anchor'&&b.anchor){teleport(player,b.anchor.x,b.anchor.y);b.anchor=null;}
     pushBurst(player,'recast',id,extra,from);
     return true;
   }
@@ -108,7 +108,6 @@ export function castBook(player,id,now){
   (isQ?s.until:s.spellUntil)[id]=now+(spec.duration||0);
   s.castAt[id]=now;
   applyBuffs(player,spec,now);
-  if(id==='anchor')b.anchor=from;
   if(spec.recast)b.recast[id]={until:now+spec.recast,left:spec.recasts||1};
   if(id==='iaido'||id==='swordWall')b.recast[id]=spec.recast?b.recast[id]:null;
   const extra={};
@@ -122,8 +121,12 @@ export function castBook(player,id,now){
 const CAST_HOOKS=['xQ01','xE02','xR02','magnetLeap','chainRush','xD01','xF03','combo1','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
 export function castClassic(player,id,now,from){
   const own=modifiers(player.augments).own;
-  if(id!=='dash'&&!CAST_HOOKS.some(k=>own[k]))return;
+  if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
   pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction}:{},from);
+}
+// A straight dash along the facing (점멸).
+export function startDash(player,dist,ms,now){
+  bookState(player.skills).moves={dir:facing(player.skills),dist,done:0,start:now,ms:ms||150};
 }
 // Turn to face the nearest living enemy within range (갈고리 발걸음).
 export function aimNearest(player,range){
@@ -240,6 +243,9 @@ export function applyBookResult(player,result,now){
   if(f.nebula)b.nebulaUntil=now+f.nebula;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
   if(f.kingsMarch)b.blades.kingsMarch={count:5,r:230,w:26,h:60,power:.65,until:now+f.kingsMarch,speed:1.8,angle:0};
+  if(f.banner&&Number.isFinite(f.banner.x))b.banner={x:f.banner.x,y:f.banner.y,r:f.banner.r,until:now+f.banner.ms,follow:false};
+  // 두 번째 새벽 (회복 증강): faster feet and the slow is lifted.
+  if(f.dawn){b.buffs.push({speed:1.2,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+300);}
   if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:1.25,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
   if(f.outStep)b.outStepUntil=now+f.outStep;

@@ -15,7 +15,8 @@ test('parry cast immediately shows the counter window, then guard, and can resta
   const ctx={save:jest.fn(),restore:jest.fn(),beginPath:jest.fn(),arc:jest.fn(),fill:jest.fn(),stroke:jest.fn(),fillText:jest.fn()};
   for(const reduced of [false,true]){
     drawDefenseFx(ctx,p,1800,reduced);
-    expect(ctx.fillText).toHaveBeenCalledWith('받아치기 · 반격 준비',0,expect.any(Number));
+    expect(ctx.fillText).not.toHaveBeenCalled();
+    expect(ctx.arc).toHaveBeenCalled();
   }
 });
 

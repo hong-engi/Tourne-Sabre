@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
 const {modifiers,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
-const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,bookWeapon,bookBlades}=require('./skillCasts');
+const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades}=require('./skillCasts');
 // Q W E R hold any four different skills from SKILL_DEFS; D and F hold the
 // two spells the player brought. Skill state is keyed by skill id, so an
 // augment such as "찌르기 피해" follows the skill to whichever key it sits on.
@@ -36,7 +36,11 @@ export function spellFor(player,code) {
   if (slot<0) return null;
   return SPELLS.find(s=>s.id===(player.spells||DEFAULT_SPELLS)[slot]) || null;
 }
-function cooldownOf(player,id) {return player.noCooldown?0:skillDef(id).cooldown*modifiers(player.augments).hasteCooldown;}
+function cooldownOf(player,id) {
+  if (player.noCooldown) return 0;
+  const mod=modifiers(player.augments);
+  return skillDef(id).cooldown*mod.hasteCooldown*(id==='thrust'?mod.thrustCooldown:1)-(id==='giant'?mod.giantCooldownCut:0);
+}
 function durationOf(player,id) {
   const mod=modifiers(player.augments);
   if (id==='reverse') return Q_SPIN_MS;
@@ -71,11 +75,12 @@ function castSpell(player,spell,now) {
   s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?1200:0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
-    const from={x:player.pos.x,y:player.pos.y};
-    player.pos.x+=s.facing.x*spell.distance;player.pos.y+=s.facing.y*spell.distance;
-    if (player.bound) player.bound();
-    s.lastBlink={from,to:{x:player.pos.x,y:player.pos.y},at:now};
-    if (mod.blinkStrike) s.bursts.push({kind:'blinkStrike',x:player.pos.x,y:player.pos.y});
+    // 점멸 is a fast invulnerable dash; the server shoves the path and bounces shots.
+    const from={x:player.pos.x,y:player.pos.y},to={x:from.x+s.facing.x*spell.distance,y:from.y+s.facing.y*spell.distance};
+    startDash(player,spell.distance,spell.duration,now);
+    s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+80);
+    s.lastBlink={from,to,at:now};
+    if (mod.blinkStrike) s.bursts.push({kind:'blinkStrike',x:to.x,y:to.y});
     if (mod.mirror) spawnClone(player,from,now);
   }
   return true;
@@ -169,18 +174,19 @@ export function updateWeapon(player,now,dt) {
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top: standing still winds the blade up to triple speed; moving unwinds it.
-  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<20?dt/2:-dt))):0;
+  // Top: 1s without moving winds blade spin and damage up to +80%; moving unwinds over 5s.
+  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<20?dt:-dt/5))):0;
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
   const spinBoost=(1+.8*s.topCharge)*(1+.35*s.bloodlust.length)*book.spin;
   let length=mod.length*book.length;
-  if (mod.runner) length*=1+.4*Math.min(1,speed/420);
-  if (mod.cyclone && whirl) length*=2.5;
+  if (mod.runner) length*=1.5-.2*Math.min(1,speed/420);
+  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse||now))/Q_SPIN_MS)));
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
-  player.attackMultiplier=thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.4:1;
+  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*(1+.8*s.topCharge);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(Q_SPIN_MS/1000):Math.PI*(fast?2.6:1)*s.direction*mod.spin*spinBoost)*spinSlow;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(Q_SPIN_MS/1000):Math.PI*(fast?2.5:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*155*mod.reach;
@@ -204,7 +210,7 @@ export function updateWeapon(player,now,dt) {
     s.events.push({type:'aftershock',x:s.aftershock.x,y:s.aftershock.y});
     s.aftershock=null;
   }
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.

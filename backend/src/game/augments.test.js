@@ -62,12 +62,13 @@ test('thorns no longer cuts damage and hits back with 150% of attack power',()=>
 test('stacked augments add up, stop at their max and respect shared caps',()=>{
  const {modifiers,canChoose}=require('../../../frontend/src/gameRules');
  const many=n=>Array(n).fill('haste');
- assert.ok(Math.abs(modifiers(many(3)).hasteCooldown-.7)<1e-9);
- assert.ok(Math.abs(modifiers(many(40)).hasteCooldown-.7)<1e-9,'extra copies beyond max do nothing');
- assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-.4)<1e-9,'60% cooldown cap');
+ assert.ok(Math.abs(modifiers(many(3)).hasteCooldown-.729)<1e-9,'each copy multiplies by 0.9');
+ assert.ok(Math.abs(modifiers(many(40)).hasteCooldown-.4)<1e-9,'60% cooldown cap');
+ assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-.729*.7)<1e-9,'perpetual multiplies too');
  assert.equal(modifiers(['titanForm','colossus','length','length','length']).length,2.8,'length cap');
  assert.equal(canChoose(Array(2).fill('length'),18,'length',{tier:'silver',options:['length']}),true);
- assert.equal(canChoose(Array(3).fill('length'),18,'length',{tier:'silver',options:['length']}),false,'stack max 3');
+ assert.equal(canChoose(Array(3).fill('length'),18,'length',{tier:'silver',options:['length']}),true,'length stacks to 99');
+ assert.equal(canChoose(Array(2).fill('reach'),18,'reach',{tier:'silver',options:['reach']}),false,'reach stack max 2');
  assert.equal(canChoose(['tip'],6,'tip',{tier:'gold',options:['tip']}),false,'unique augments stay single');
 });
 test('blink-only augments are offered only to players who brought blink',()=>{

@@ -9,21 +9,21 @@ const foe=(a,player,x,y,hp=1000)=>{const e=a.spawn(player,'charger',0,{x,y});e.x
 const cast=(id,extra={})=>({kind:'cast',id,x:0,y:0,ox:0,oy:0,dx:0,dy:-1,...extra});
 
 test('the expansion keeps 7 book skills, 13 book spells and unique augment ids',()=>{
- assert.equal(rules.SKILLS.length,16);assert.equal(rules.SPELLS.length,20);
- assert.equal(rules.AUGMENTS.length,157);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,157);
- for (const id of ['thornCloak','sanctuary','timeShell','fortress','hookStep','afterimage','chainRush','magnetLeap','retreatGust','beatWalk','stormTrail','bladeRain','gravityWell','phoenix','execCircle','timeGarden','kingsMarch'])
+ assert.equal(rules.SKILLS.length,15);assert.equal(rules.SPELLS.length,15);
+ assert.equal(rules.AUGMENTS.length,152);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,152);
+ for (const id of ['thornCloak','sanctuary','timeShell','fortress','hookStep','afterimage','chainRush','magnetLeap','retreatGust','beatWalk','stormTrail','bladeRain','gravityWell','phoenix','execCircle','timeGarden','kingsMarch','crescent','warBanner','emberBloom','secondDawn'])
   {assert.ok(!rules.SKILLS.some(s=>s.id===id),id+' is no longer a skill');assert.ok(rules.AUGMENTS.some(a=>a.id===id),id+' is an augment');}
  for (const a of rules.AUGMENTS.filter(a=>a.exclusive)) for (const id of [].concat(a.requires||a.requiresAll)) assert.ok(rules.SKILLS.concat(rules.SPELLS).some(s=>s.id===id),a.id);
 });
-test('crescent hits a cone in front once the server accepts the cast; cooldown is enforced',()=>{
- const a=arena(),p=pl(['crescent','giant','accel','thrust']);
- const front=foe(a,p,0,-150),behind=foe(a,p,0,150);
- a.attack({...p,bursts:[cast('crescent')]},1000);a.step([p],1050);
- assert.equal(front.hpmax-front.hp,14);assert.equal(behind.hp,1000);
- a.attack({...p,bursts:[cast('crescent')]},1500);a.step([p],1550);
- assert.equal(front.hpmax-front.hp,14,'still cooling down');
- const other=pl(['reverse','giant','accel','thrust']),c=arena(),x=foe(c,other,0,-150);
- c.attack({...other,bursts:[cast('crescent')]},1000);c.step([other],1050);assert.equal(x.hp,1000,'not in the kit');
+test('crescent rides on dash: a cone at the dash end, only when owned',()=>{
+ const a=arena(),p=pl(['dash','giant','accel','thrust'],['crescent']);
+ const front=foe(a,p,0,-450),behind=foe(a,p,0,300);front.fixed=behind.fixed=true;
+ a.attack({...p,bursts:[cast('dash')]},1000);
+ const cone=a.zones.find(z=>z.skill==='crescent');assert.ok(cone,'crescent zone');
+ a.step([{...p,x:0,y:-320}],1300);
+ assert.ok(front.hp<1000,'cut in front of the dash end');assert.equal(behind.hp,1000);
+ const b=arena(),q=pl(['dash','giant','accel','thrust']);b.attack({...q,bursts:[cast('dash')]},1000);
+ assert.ok(!b.zones.some(z=>z.skill==='crescent'),'not owned');
 });
 test('delayed areas arm on time, ticking areas tick, and statuses slow or root enemies',()=>{
  const a=arena(),p=pl(['iaido','giant','accel','thrust'],[],['blink','freezeWave']);
@@ -45,27 +45,29 @@ test('parry stance cuts damage by 90%, counters early hits, and oath keeps 1 hea
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],2200)[0].amount,99);
 });
 test('shields and heals come back on the attack response',()=>{
- const a=arena(),p=pl(['crescent','giant','accel','thrust'],[],['bladeVeil','secondDawn']);
- const r=a.attack({...p,bursts:[cast('bladeVeil'),cast('secondDawn')]},1000);
- assert.ok(r.shield>=18);assert.equal(r.hpCost,0);assert.equal(r.heal,20);
+ const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['secondDawn'],['bladeVeil','heal']);
+ a.attack(p,900);a.castSpell(p,'heal',1000);
+ const r=a.attack({...p,bursts:[cast('bladeVeil')]},1000);
+ assert.ok(r.shield>=18);assert.equal(r.hpCost,0);assert.equal(r.flags.dawn>0||r.flags.dawn===true,true,'second dawn rides on heal');
+ let healed=r.heal||0;for (let t=2000;t<=6000;t+=1000) healed+=a.attack(p,t).heal||0;
+ assert.equal(healed,30,'heal is 30% over five seconds');
 });
 test('king\'s march blades are only accepted while the periodic augment is active, with server power',()=>{
- const a=arena(),p=pl(['crescent','giant','accel','thrust'],['kingsMarch']);const e=foe(a,p,100,0);e.fixed=true;
+ const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['kingsMarch']);const e=foe(a,p,100,0);e.fixed=true;
  const blade={blade:'sk-kingsMarch-0',sw_angle:-Math.PI/2,sw_r:40,sw_w:22,sw_h:50};
  a.attack({...p,poses:[blade]},1000);assert.equal(e.hp,1000,'not started');
  a.step([p],1100);e.x=100;e.y=0;
  const r=a.attack({...p,poses:[blade]},1400);assert.ok(r.hits.some(h=>h.blade==='sk-kingsMarch-0'&&h.damage===7));
  assert.equal(r.flags.kingsMarch,7000);
- const other=arena(),q=pl(['crescent','giant','accel','thrust']),f=foe(other,q,100,0);f.fixed=true;
+ const other=arena(),q=pl(['crossScar','giant','accel','thrust']),f=foe(other,q,100,0);f.fixed=true;
  other.step([q],1100);f.x=100;f.y=0;other.attack({...q,poses:[blade]},1400);assert.equal(f.hp,1000,'not owned');
 });
 test('exclusive and combo augments need their skills equipped; transcendent odds increase at level 15',()=>{
- const kit={skills:['crescent','reverse','accel','thrust'],spells:['blink','heal']};
+ const kit={skills:['crossScar','reverse','accel','thrust'],spells:['blink','heal']};
  const pick=id=>rules.AUGMENTS.find(a=>a.id===id);
  const open=(id,k=kit)=>{let seen=false;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for (let i=0;i<300&&!seen;i++){const o=rules.rollOffer([],rnd,k,{},20);seen=!!(o&&o.options.includes(id));}return seen;};
- assert.ok(open('xQ04'));assert.ok(open('combo1'));
- assert.ok(!open('combo1',{skills:['crescent','giant','accel','thrust'],spells:['blink','heal']}),'needs both');
+ assert.ok(open('xQ01'));assert.ok(!open('xQ01',{skills:['crossScar','giant','accel','thrust'],spells:['blink','heal']}),'needs reverse');
  assert.equal(rules.tierOdds({},{level:14,owned:[]}).transcendent,1);
  assert.equal(rules.tierOdds({},{level:15,owned:[]}).transcendent,2);
  assert.equal(rules.tierOdds({transcendent:20},{level:15,owned:[]}).transcendent,10);
@@ -77,12 +79,13 @@ test('exclusive and combo augments need their skills equipped; transcendent odds
  assert.ok(!secondT.options.includes('causalKnot'));
  assert.ok(pick('rainbowKing').tier==='transcendent');
 });
-test('patched specs: X-Q04 adds back cones without mutating the table',()=>{
- assert.equal(rules.specFor('crescent',['xQ04']).fx.length,3);
- assert.equal(rules.specFor('crescent',[]).fx.length,1,'tables are not mutated');
+test('patched specs do not mutate the table',()=>{
+ const base=JSON.stringify(rules.specFor('crossScar',[]));
+ for (const a of rules.AUGMENTS.filter(a=>a.patch)) rules.specFor([].concat(a.requires||a.requiresAll)[0],[a.id]);
+ assert.equal(JSON.stringify(rules.specFor('crossScar',[])),base);
 });
 test('life anchor and causal knot save lethal hits once and move the player back',()=>{
- const a=arena(),p=pl(['crescent','giant','accel','thrust'],['causalKnot'],['blink','lifeAnchor']);
+ const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['causalKnot'],['blink','lifeAnchor']);
  a.attack({...p,bursts:[cast('lifeAnchor')]},1000);
  const out=a.shapeIncoming([{...p,x:300,y:0}],[{id:'p',amount:999,source:'x'}],1500);
  assert.equal(out[0].amount,80,'down to 20%');assert.ok(a.playerCorrections.some(c=>c.dx===-300));
@@ -160,14 +163,15 @@ test('sword wall cuts and knocks back enemies that touch it, once per half secon
 });
 test('spell and skill hooks: time shell on heal, fortress shield on giant, phoenix on boomerang, storm trail on ghost',()=>{
  const a=arena(),p=pl(['giant','boomerang','accel','thrust'],['timeShell','fortress','phoenix','stormTrail'],['ghost','heal']);
- const r=a.attack({...p,bursts:[cast('heal'),cast('giant'),cast('boomerang'),cast('ghost')]},1000);
+ a.attack(p,900);a.castSpell(p,'heal',1000);
+ const r=a.attack({...p,bursts:[cast('giant'),cast('boomerang'),cast('ghost')]},1000);
  assert.ok(r.shield>=25,'fortress shield');
  assert.equal(a.zones.filter(z=>z.skill==='phoenix').length,3);
  const state=a.attackState.get('p');assert.ok(state.sk.record&&state.sk.record.until===4000,'time shell');
  assert.ok(state.sk.trail&&state.sk.trail.until>1000,'storm trail');
 });
 test('periodic augments: gravity well waits for a target, sanctuary and time garden open at the player',()=>{
- const a=arena(),p=pl(['crescent','giant','accel','thrust'],['gravityWell','sanctuary','timeGarden']);
+ const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['gravityWell','sanctuary','timeGarden']);
  a.attack(p,900);a.step([p],1000);
  assert.ok(!a.zones.some(z=>z.skill==='gravityWell'),'no enemy in range');
  assert.ok(a.zones.some(z=>z.sanctum),'sanctuary');assert.ok(a.zones.some(z=>z.skill==='timeGarden'),'garden');
@@ -176,7 +180,7 @@ test('periodic augments: gravity well waits for a target, sanctuary and time gar
  const r=a.attack(p,1200);assert.equal(r.flags.garden.r,220);
 });
 test('thorn cloak trims damage and hits back the nearest attacker',()=>{
- const a=arena(),p=pl(['crescent','giant','accel','thrust'],['thornCloak']);const e=foe(a,p,80,0);a.attack(p,900);
+ const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['thornCloak']);const e=foe(a,p,80,0);a.attack(p,900);
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1000)[0].amount,36);
  assert.equal(1000-e.hp,6);
  a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1200);assert.equal(1000-e.hp,6,'0.5s apart');
