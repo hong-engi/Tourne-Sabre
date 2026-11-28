@@ -115,6 +115,10 @@ test('spell keys cast by physical code even with Korean characters (ㅇ on KeyD)
   fireEvent.click(screen.getByLabelText('자동 시전'));
   fireEvent.keyDown(window, {key: 'ㅇ', code: 'KeyD'});
   expect(addEffect).toHaveBeenCalledWith('blink', expect.anything(), '');
+  fireEvent.keyUp(window, {key: 'ㅇ', code: 'KeyD'});
+  addEffect.mockClear();
+  fireEvent.keyDown(window, {key: 'ㅇ', code: 'KeyD'});
+  expect(addEffect).toHaveBeenCalledWith('blink', expect.anything(), '');
   fireEvent.keyDown(window, {key: 'Escape', code: 'Escape'});
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
@@ -134,4 +138,46 @@ test('training setup and stats start folded so the memo box stays in view, and r
   unmount();
   render(<CodexLab section="augment" />);
   await waitFor(() => expect(screen.getByRole('dialog').querySelector('details.lab-fold').open).toBe(true));
+});
+
+test('stackable augments let the user adjust stacks in the Lab sidebar and non-stackable ones hide it', async () => {
+  window.history.replaceState(null, '', '/?lab&tab=augment&item=vitality');
+  const {unmount}=render(<CodexLab section="augment" />);
+  await waitFor(() => expect(steps.length).toBeGreaterThan(0));
+  const group=screen.getByRole('group', {name: '증강 스택'});
+  const dec=screen.getByRole('button', {name: '스택 감소'});
+  const inc=screen.getByRole('button', {name: '스택 증가'});
+  expect(group).toHaveTextContent('1 / 3');
+  expect(dec).toBeDisabled();
+  expect(inc).not.toBeDisabled();
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality']);
+  expect(steps[steps.length-1].body.setup.hpmax).toBe(200);
+
+  steps=[];
+  fireEvent.click(inc);
+  await waitFor(() => expect(steps.length).toBeGreaterThan(0));
+  expect(group).toHaveTextContent('2 / 3');
+  expect(dec).not.toBeDisabled();
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality', 'vitality']);
+  expect(steps[steps.length-1].body.setup.hpmax).toBe(250);
+
+  steps=[];
+  fireEvent.click(inc);
+  await waitFor(() => expect(steps.length).toBeGreaterThan(0));
+  expect(group).toHaveTextContent('3 / 3');
+  expect(inc).toBeDisabled();
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality', 'vitality', 'vitality']);
+  expect(steps[steps.length-1].body.setup.hpmax).toBe(300);
+
+  steps=[];
+  fireEvent.click(dec);
+  await waitFor(() => expect(steps.length).toBeGreaterThan(0));
+  expect(group).toHaveTextContent('2 / 3');
+  expect(steps[steps.length-1].body.setup.augments).toEqual(['vitality', 'vitality']);
+
+  unmount();
+  window.history.replaceState(null, '', '/?lab&tab=augment&item=berserk');
+  render(<CodexLab section="augment" />);
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+  expect(screen.queryByRole('group', {name: '증강 스택'})).not.toBeInTheDocument();
 });

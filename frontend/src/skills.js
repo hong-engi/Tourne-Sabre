@@ -33,7 +33,7 @@ export function spellFor(player,code) {
   if (slot<0) return null;
   return SPELLS.find(s=>s.id===(player.spells||DEFAULT_SPELLS)[slot]) || null;
 }
-function cooldownOf(player,id) {return skillDef(id).cooldown*modifiers(player.augments).hasteCooldown;}
+function cooldownOf(player,id) {return player.noCooldown?0:skillDef(id).cooldown*modifiers(player.augments).hasteCooldown;}
 function durationOf(player,id) {
   const mod=modifiers(player.augments);
   if (id==='reverse') return Q_SPIN_MS;
@@ -43,6 +43,7 @@ function durationOf(player,id) {
 }
 function recharge(player,now) {
   const s=player.skills,max=modifiers(player.augments).thrustCharges,cooldown=cooldownOf(player,'thrust');
+  if (player.noCooldown || cooldown<=0) {s.charges=max;s.cooldowns.thrust=0;return;}
   if (s.charges<max && now>=(s.cooldowns.thrust || 0)) {
     const count=1+Math.floor((now-(s.cooldowns.thrust || 0))/cooldown);
     s.charges=Math.min(max,s.charges+count);
@@ -62,8 +63,8 @@ function castSpell(player,spell,now) {
   const s=player.skills,mod=modifiers(player.augments);
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
-  if (now<(s.spellCooldowns[spell.id]||0)) return false;
-  s.spellCooldowns[spell.id]=now+spell.cooldown;
+  if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
+  s.spellCooldowns[spell.id]=player.noCooldown?0:now+spell.cooldown;
   s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?1200:0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
@@ -89,15 +90,18 @@ export function activate(player,code,now) {
   if (specFor(id)) return castBook(player,id,now)?id:false;
   recharge(player,now);
   // X-R02: pressing the turret key while one stands calls it back.
-  if (id==='turret' && now<(s.cooldowns.turret||0)) return recallTurret(player,now)?'turretRecall':false;
+  if (id==='turret' && (now<(s.cooldowns.turret||0) || player.noCooldown)) {
+    if (recallTurret(player,now)) return 'turretRecall';
+    if (!player.noCooldown) return false;
+  }
   if (id==='thrust') {
     if(!s.charges || now<(s.until.thrust || 0))return false;
     if(s.charges===mod.thrustCharges)s.cooldowns.thrust=now+cooldownOf(player,'thrust');
     s.charges--;
     s.thrustAngle=player.sw_angle;
   } else {
-    if(now<(s.cooldowns[id] || 0))return false;
-    s.cooldowns[id]=now+cooldownOf(player,id);
+    if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
+    s.cooldowns[id]=player.noCooldown?0:now+cooldownOf(player,id);
   }
   if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+1500;
   castClassic(player,id,now,at);
@@ -109,7 +113,7 @@ export function activate(player,code,now) {
   if (id==='turret') {
     s.turretSeq=(s.turretSeq+1)%1000;
     const copy={pos:{...at},r:player.r,hp:player.hp,augments:player.augments,loadout:player.loadout,spells:player.spells,
-      sw_angle:player.sw_angle,speed:{x:0,y:0},skills:createSkills(),stationary:true};
+      sw_angle:player.sw_angle,speed:{x:0,y:0},skills:createSkills(),stationary:true,noCooldown:!!player.noCooldown};
     copy.skills.direction=s.direction;
     // Ongoing weapon buffs also apply when a turret is placed mid-cast.
     for (const buff of ['giant','accel','twinBlade','reverse']) {
@@ -268,7 +272,7 @@ export function skillSnapshot(player,now) {
     if (!spell) return null;
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
-    return {code:slot.code,key:slot.key,id:spell.id,name:spell.name,icon:spell.id,spell:spell.id,cooldown:spell.cooldown,duration:spell.duration,
+    return {code:slot.code,key:slot.key,id:spell.id,name:spell.name,icon:spell.id,spell:spell.id,cooldown:player.noCooldown?0:spell.cooldown,duration:spell.duration,
       remaining,rechargeRemaining:remaining,activeRemaining,active:activeRemaining>0,
       state:activeRemaining>0?'active':remaining>0?'cooldown':'ready'};
   }).filter(Boolean);

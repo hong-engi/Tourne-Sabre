@@ -455,7 +455,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
   ctx.fillStyle = own ? '#a5ead0' : '#efa184'; ctx.fillRect(-24, height / 2 + 12, health * 48, 3);
   ctx.restore();
 }
-const BOMB_RADIUS=115;
+const BOMB_RADIUS=155;
 const HEALTH_COLORS={charger:'#e0ab77',stalker:'#b99adc',bomber:'#f08a5d',spitter:'#8fd07a',splitter:'#6cc4cf',mite:'#6cc4cf'};
 // Every enemy attack uses the same warning language: a dashed warm outline
 // whose fill rises as the strike approaches, then a solid flash while it can
@@ -773,7 +773,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
 }
 const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78']};
 const SPRITE_SCALE={lancer:2.55,banner:2.1,bannerFlag:2.2,flea:1.3,shellback:1.1,hound:1.45,swordsaint:1.4};
-const FACED=new Set(['shellback','magnet','crab','segment','cannon']);
+const FACED=new Set(['shellback','lancer','magnet','crab','segment','cannon']);
 // Bosses get a named health bar at the top of the screen.
 function bossBar(ctx,size){
   const boss=renderEnemies.find(e=>e.tier==='boss'&&e.hp>0);
@@ -786,25 +786,7 @@ function bossBar(ctx,size){
   ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,size.width/2,y-8);ctx.restore();
 }
 function enemyPose(enemy) {return enemy;}
-// Countdown ring for an attack windup: fills clockwise and turns pale just
-// before the hit. The bomber keeps its own blast-radius timer.
-export function warnProgress(e,time){
-  if(!(e.phaseTotal>0))return null;
-  const left=Number.isFinite(e.phaseEndAt)?e.phaseEndAt-time:e.phaseLeft;
-  if(!Number.isFinite(left))return null;
-  return 1-Math.max(0,Math.min(1,left/e.phaseTotal));
-}
-function drawWarnGauge(ctx,e,time){
-  if(e.type==='bomber')return;
-  const progress=warnProgress(e,time);
-  if(progress===null)return;
-  const r=e.r+9;
-  ctx.save();ctx.lineCap='round';ctx.lineWidth=3;
-  ctx.strokeStyle='#ffc3a133';ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
-  ctx.strokeStyle=progress>.75?'#fff2c6':'#ff945e';
-  ctx.beginPath();ctx.arc(0,0,r,-Math.PI/2,-Math.PI/2+TAU*progress);ctx.stroke();
-  ctx.restore();
-}
+const enemyArtKey = e => e.type==='decoy'?'masker':e.type==='bannerFlag'?'banner':e.type==='gatekeeper'&&e.twinB?'gatekeeperB':e.type;
 function drawEnemy(ctx, raw, me, size, time, reduced) {
   const e = enemyPose(raw, time);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
@@ -814,7 +796,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     return;
   }
   enemySprites();
-  if(!sprites[e.type])sprites[e.type]=createEnemySprite(e.type);
+  const art = enemyArtKey(e);
+  if(!sprites[art]){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
   // Support links: mender thread, banner aura, herald beacon.
   if(e.linkId){
     const t=renderEnemies.find(o=>o.id===e.linkId);
@@ -861,25 +844,21 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   if(e.type==='herald'&&e.phase==='signal'){ctx.fillStyle='#ff6a3a55';ctx.fillRect(x-4,y-160,8,160-e.r);}
   ctx.save(); ctx.translate(x,y);
   const lane=chargeTelegraph(e);
-  if(lane && lane.length>.5 && e.phase==='windup'){
+  // Windup: red arrow to the endpoint. Charge: the remaining lane stays visible in pale gold.
+  if(lane && lane.length>.5){
+    const windup=e.phase==='windup';
     ctx.save(); ctx.rotate(lane.angle);
     arrowPath(ctx,lane.length+e.r,e.r*1.8);
-    ctx.fillStyle = '#f18b6b28';
+    ctx.fillStyle = windup ? '#f18b6b28' : '#ffd28818';
     ctx.fill();
-    ctx.strokeStyle = '#ffb28b'; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = windup ? '#ffb28b' : '#f4da9c'; ctx.lineWidth = 1.6;
     ctx.setLineDash([8,7]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }
   if(e.type==='bomber'&&e.phase==='fuse'){
-    // Blast radius border fills clockwise as a countdown timer until detonation.
+    // Blast radius indicator pulses until detonation.
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
-    const total=Math.max(1,e.fuseTotal||900),left=Math.max(0,Math.min(total,e.fuseLeft??total));
-    const progress=1-left/total;
-    circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.3)',1.5);
-    ctx.save();
-    ctx.strokeStyle=progress>.75?'#fff2c6':'#ff945e';ctx.lineWidth=4;ctx.lineCap='round';
-    ctx.beginPath();ctx.arc(0,0,BOMB_RADIUS,-Math.PI/2,-Math.PI/2+TAU*progress);ctx.stroke();
-    ctx.restore();
+    circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.45)',2);
   }
   if(e.type==='spitter'&&e.phase==='aim'){
     const lineLen=Math.hypot(size.width,size.height)+200;
@@ -912,7 +891,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }
   if(e.type==='lancer'&&!e.unarmed){
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
-    sprite(ctx,'lancerSpear',e.r*.55,-78,28,84);
+    sprite(ctx,'lancerSpear',-14,-74,28,84);
     ctx.restore();
   }
   if(e.type==='lantern'&&e.phase==='closed'){
@@ -969,29 +948,17 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
   else if(e.burnUntil>Date.now())ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${reduced?1.1:1.1+.2*Math.sin(time/80)})`;
   else if(e.exhaustUntil>Date.now())ctx.filter='grayscale(.7) brightness(.8)';
-  const art=e.type==='decoy'?'masker':e.type==='bannerFlag'?'banner':e.type==='gatekeeper'&&e.twinB?'gatekeeperB':e.type;
   // Tall, thin imported art (a long spear, a raised banner) is drawn larger so
   // the body stays readable; the collision radius is unchanged.
   const drawn=e.r*(SPRITE_SCALE[art]||1);
   sprite(ctx,sprites[art] ? art : 'enemy',-drawn,-drawn,drawn*2,drawn*2); ctx.restore();ctx.globalAlpha=1;
-  if (['windup','fuse','signal','pull','record','mend','reverse','waveWindup','slamWindup','dashWindup'].includes(e.phase)) {ctx.fillStyle = '#ffc3a1'; ctx.font = 'bold 18px monospace'; ctx.textAlign='center'; ctx.fillText('!',0,-e.r-9);}
-  drawWarnGauge(ctx,e,time);
   if (e.type==='decoy'&&e.revealed) {ctx.fillStyle='#c9b6f0';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText('?',0,-e.r-8);}
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
   if(e.type!=='lantern'&&(e.armor>1||e.phase==='core'))circle(ctx,0,0,e.r+5,null,'#ffd88a99',2);
-  if(e.type==='egg'&&e.hatchLeft!=null){
-    const total=Math.max(1,e.hatchTotal||2200),left=Math.max(0,e.hatchLeft),prog=1-Math.min(1,left/total);
-    ctx.save();
-    ctx.strokeStyle='#ffd488';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(0,0,e.r+5,-Math.PI/2,-Math.PI/2+TAU*prog);ctx.stroke();
-    ctx.fillStyle='#ffe8b8';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.shadowColor='#050b10';ctx.shadowBlur=3;
-    ctx.fillText(`${(left/1000).toFixed(1)}s`,0,-e.r-8);
-    ctx.restore();
-  }
   if(e.type!=='segment'&&e.type!=='decoy'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
     // Keep tall equipment sprites clear of the health bar.
-    const barY=e.type==='lancer'||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
+    const barY=e.type==='lancer'||e.type==='banner'||e.type==='bannerFlag'?Math.max(e.r+12,drawn+4):e.r+12;
     ctx.fillStyle = '#071018'; ctx.fillRect(-w/2,barY,w,5);
     ctx.fillStyle = e.tier==='elite'?'#e6c87f':e.part?'#9aa7b8':HEALTH_COLORS[e.type] || '#b99adc'; ctx.fillRect(-w/2,barY,w*Math.max(0,e.hp/e.hpmax),5);
   }
@@ -1299,15 +1266,15 @@ export function drawLabPortrait(ctx,info,size,onReady){
   if(!info)return;
   enemySprites();
   const type=info.type;
-  if(!sprites[type]&&type!=='spinner')sprites[type]=createEnemySprite(type);
-  const needed=type==='spinner'?[sprites.enemy,sprites.sabre]:[sprites[type]||sprites.enemy];
+  const art=enemyArtKey({type});
+  if(!sprites[art]&&type!=='spinner'){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
+  const needed=type==='spinner'?[sprites.enemy,sprites.sabre]:[sprites[art]||sprites.enemy];
   if(onReady){
     for(const img of needed){
       if(img&&img.complete===false)img.addEventListener('load',onReady,{once:true});
     }
   }
   const r=info.r||24;
-  const art=type==='decoy'?'masker':type;
   const extent=type==='spinner'?Math.max(r*2,115):r*(SPRITE_SCALE[art]||1)*1.35;
   const zoom=Math.min(1.35,Math.max(.38,(Math.min(size.width,size.height)*.36)/Math.max(16,extent)));
   const world={width:size.width/zoom,height:size.height/zoom};

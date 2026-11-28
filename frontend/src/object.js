@@ -1,4 +1,4 @@
-const {levelForXp, stats}=require('./gameRules');
+const {levelForXp, stats, rollPickupXp}=require('./gameRules');
 var mapSize = 3000;
 function getRandomId(){
     var letters = 'HONGENGIisworkingreallyhard'
@@ -208,7 +208,7 @@ class Item{
     init(pos){
         this.pos = pos; 
         this.color = getRandomColor();
-        this.xp = Math.floor(Math.random() * 16)+1;
+        this.xp = rollPickupXp();
         this.r = Math.floor(Math.random() * 10)+3;
     }
 

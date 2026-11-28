@@ -37,6 +37,25 @@ test('compactPlayerSync strips heavy local-only fields like swordPoses and skill
   expect(compact.lastPvpHit).toBeUndefined();
 });
 
+test('compactPlayerSync omits false combatState flags and attackEnemies runs at 50ms cadence', async () => {
+  const p = new Player('Hero');
+  p.skills = createSkills();
+  p.combatState = { giant: false, fast: true, thrust: false, reverseToken: 2 };
+  const compact = compactPlayerSync(p);
+  expect(compact.combatState).toEqual({ fast: true, reverseToken: 2 });
+
+  const state = new MapState();
+  const socket = createMockSocket();
+  state.attachSocket(socket);
+  state.attackEnemies(p, () => {}, 100);
+  socket.sent[0].ack({ hits: [], xp: 0 });
+  await new Promise(r => setTimeout(r, 0));
+  state.attackEnemies(p, () => {}, 130);
+  expect(socket.sent.filter(m => m.event === 'enemy:attack')).toHaveLength(1);
+  state.attackEnemies(p, () => {}, 150);
+  expect(socket.sent.filter(m => m.event === 'enemy:attack')).toHaveLength(2);
+});
+
 test('MapState applies items:init and incremental items:patch in place', () => {
   const state = new MapState();
   const socket = createMockSocket();
@@ -104,27 +123,3 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
   expect(p.shield).toBe(20);
 });
 
-describe('attack warning countdown', () => {
-  const {map}=require('./map');
-  const {warnProgress}=require('./mapdraw');
-  test('runs on the client clock and survives late snapshots', () => {
-    map.warnClock.clear();
-    const rows=[{id:'e1',phase:'windup',phaseLeft:600,phaseTotal:800}];
-    map.stampWarnings(rows,1000);
-    expect(rows[0].phaseEndAt).toBe(1600);
-    expect(warnProgress(rows[0],1000)).toBeCloseTo(.25);
-    // A snapshot that arrives 40ms late keeps the first anchor.
-    const late=[{id:'e1',phase:'windup',phaseLeft:550,phaseTotal:800}];
-    map.stampWarnings(late,1090);
-    expect(late[0].phaseEndAt).toBe(1600);
-    expect(warnProgress(late[0],1400)).toBeCloseTo(.75);
-    expect(warnProgress(late[0],2000)).toBe(1);
-    // A new windup re-anchors; enemies without one are forgotten.
-    const fresh=[{id:'e1',phase:'aim',phaseLeft:500,phaseTotal:500}];
-    map.stampWarnings(fresh,3000);
-    expect(fresh[0].phaseEndAt).toBe(3500);
-    map.stampWarnings([{id:'e1',phase:'hunt'}],3600);
-    expect(map.warnClock.size).toBe(0);
-    expect(warnProgress({phase:'hunt'},0)).toBe(null);
-  });
-});

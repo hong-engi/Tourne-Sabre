@@ -8,13 +8,18 @@ test('all three archetypes spawn near an active player and stop when the room em
   assert.ok(arena.enemies.every(e=>Math.hypot(e.x,e.y)<700));
   arena.step([],1100); assert.equal(arena.enemies.length,0);
 });
-test('charger telegraphs, locks its aim, charges, then recovers',()=>{
+test('charger telegraphs, locks its aim, charges, then coasts into recovery',()=>{
   const arena=new EnemyArena(()=>0); const p=player();
   const e=arena.spawn(p,'charger'); e.x=250; e.y=0; arena.nextSpawn=Infinity;
   arena.step([p],1000); assert.equal(e.phase,'windup'); assert.equal(Math.abs(e.vx),0);
   p.y=200; arena.step([p],1900);
   assert.equal(e.phase,'charge'); assert.equal(e.aimY,0); assert.ok(e.vx<0);
-  for(let now=1950;now<=2850;now+=50)arena.step([p],now); assert.equal(e.phase,'recover'); assert.equal(Math.abs(e.vx),0);
+  for(let now=1950;now<=2850;now+=50)arena.step([p],now);
+  assert.equal(e.phase,'recover');
+  const coast=Math.hypot(e.vx,e.vy);
+  assert.ok(coast>0,'carries residual momentum into recovery');
+  for(let now=2900;now<=3600;now+=50)arena.step([p],now);
+  assert.ok(Math.hypot(e.vx,e.vy)<coast,'coasts down smoothly');
 });
 test('weapon attacks apply cooldown, award XP once, and remove dead enemies',()=>{
   const arena=new EnemyArena(()=>0); const p=player(); const e=arena.spawn(p,'stalker');
@@ -42,15 +47,20 @@ test('charge destination stays fixed, remaining distance shrinks, and movement c
   arena.step([p],1000);
   const end={x:e.chargeEndX,y:e.chargeEndY};
   assert.equal(Math.round(Math.hypot(end.x-e.x,end.y-e.y)),286);
+  // The client draws the windup arrow from the endpoint, so the snapshot must carry it.
+  const row=arena.snapshot(1000).find(r=>r.id===e.id);
+  assert.equal(row.phase,'windup');assert.ok(Number.isFinite(row.chargeEndX)&&Number.isFinite(row.chargeEndY));
   let previous=286;
-  for(const now of [1900,2000,2100,2200,2300,2400,2500,2600,2700,2800]){
+  for(const now of [1900,2000,2100,2200,2300,2400,2500,2600]){
     arena.step([p],now);
     assert.equal(e.chargeEndX,end.x);assert.equal(e.chargeEndY,end.y);
     const distance=Math.hypot(end.x-e.x,end.y-e.y);
     assert.ok(distance<=previous);assert.ok(e.x>=end.x);
     previous=distance;
   }
-  assert.equal(e.phase,'recover');assert.equal(e.x,end.x);assert.equal(e.y,end.y);
+  arena.step([p],2700);
+  assert.equal(e.phase,'recover');
+  assert.ok(e.x<=end.x,'coasts smoothly past endpoint with inertia');
 });
 test('AI snapshots never expose monster name fields, including legacy state',()=>{
   const arena=new EnemyArena(()=>0);const e=arena.spawn(player(),'spinner');
@@ -141,19 +151,29 @@ test('a bomber cut down by the sword blows up its neighbours for the killer',()=
   const r=arena.attack({...p},1000);
   assert.ok(r.hits.some(h=>h.burst==='bomb'));assert.ok(r.xp>=b.xp);assert.ok(other.hp<other.hpmax);
 });
-test('spitter aims, fires a shot that hurts; a blade swats it, parry sends it back',()=>{
+test('spitter aims, fires shots that cannot be blocked by blades; normal shots need parry to be swatted',()=>{
+  const arena0=new EnemyArena(()=>0),p0={...player(),augments:['parry']};arena0.nextSpawn=Infinity;arena0.startedAt=0;
+  const s=arena0.spawn(p0,'spitter',0);s.x=300;s.y=0;s.nextShot=0;
+  arena0.step([p0],1000);assert.equal(s.phase,'aim');
+  s.x=300;s.y=0;arena0.step([p0],1600);
+  assert.equal(arena0.projectiles.length,1);const spit=arena0.projectiles[0];
+  spit.x=0;spit.y=-110;
+  const r0=arena0.attack({...p0},1700);
+  assert.ok(!r0.hits.some(h=>h.deflect),'spitter shots cannot be blocked or parried');
+  assert.equal(arena0.projectiles.length,1);
   for(const parry of [false,true]){
     const arena=new EnemyArena(()=>0),p={...player(),augments:parry?['parry']:[]};arena.nextSpawn=Infinity;arena.startedAt=0;
-    const s=arena.spawn(p,'spitter',0);s.x=300;s.y=0;s.nextShot=0;
-    arena.step([p],1000);assert.equal(s.phase,'aim');
-    s.x=300;s.y=0;arena.step([p],1600);
-    assert.equal(arena.projectiles.length,1);const shot=arena.projectiles[0];
-    shot.x=0;shot.y=-110;
+    const foe=arena.spawn(p,'lantern',0);foe.x=300;foe.y=0;
+    const shot={id:'s-def',owner:'enemy',sourceId:foe.id,sourceType:'lantern',x:0,y:-110,vx:-100,vy:0,r:9,damage:11,until:9e9};
+    arena.projectiles.push(shot);
     const r=arena.attack({...p},1700);
+    if(!parry){
+      assert.ok(!r.hits.some(h=>h.deflect),'without an augment a blade cannot remove a shot');
+      assert.equal(arena.projectiles.length,1);assert.equal(shot.owner,'enemy');continue;
+    }
     assert.ok(r.hits.some(h=>h.deflect));
-    if(!parry){assert.equal(arena.projectiles.length,0);continue;}
-    assert.equal(shot.owner,'player');shot.x=s.x-30;shot.y=s.y;shot.vx=100;shot.vy=0;
-    arena.step([p],1750);assert.ok(s.hp<s.hpmax,'reflected shot hits the spitter');
+    assert.equal(shot.owner,'player');shot.x=foe.x-30;shot.y=foe.y;shot.vx=100;shot.vy=0;
+    arena.step([p],1750);assert.ok(foe.hp<foe.hpmax,'reflected shot hits the enemy');
   }
   const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;arena.startedAt=0;
   arena.projectiles.push({id:'s-x',owner:'enemy',sourceId:'ai-9',x:5,y:0,vx:0,vy:0,r:9,damage:14,until:9e9});
@@ -279,7 +299,7 @@ test('spitter tracks player while aiming and fires a faster red shot every 3rd a
     const proj=arena.projectiles.at(-1);
     const spd=Math.hypot(proj.vx,proj.vy);
     if(shot<3){assert.ok(spd<300);assert.equal(proj.kind,undefined);}
-    else{assert.ok(spd>400,'3rd shot is faster');assert.equal(proj.kind,'spitRed');assert.equal(proj.damage,24);}
+    else{assert.ok(spd>400,'3rd shot is faster');assert.equal(proj.kind,'spitRed');assert.equal(proj.damage,34);}
     arena.projectiles=[];t+=3000;
   }
 });
@@ -304,7 +324,7 @@ test('charging charger knocks the player back strongly without being pushed itse
   assert.equal(c.pushVx||0,0,'charger is not pushed back');
 });
 
-test('charger gains speed then brakes smoothly into the marked endpoint',()=>{
+test('charger gains speed then coasts smoothly into recovery',()=>{
   const a=new EnemyArena(()=>0),p=player();a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
   const e=a.spawn(p,'charger',1000,{x:300,y:0});
   a.step([p],1050);
@@ -312,9 +332,9 @@ test('charger gains speed then brakes smoothly into the marked endpoint',()=>{
   const speeds=[];
   for(let t=1900;t<=2800;t+=50){a.step([p],t);speeds.push(Math.hypot(e.vx,e.vy));}
   assert.ok(speeds[0]>0&&speeds[0]<speeds[5],'accelerates after windup');
-  assert.ok(speeds[12]>0&&speeds[12]<speeds[8],'brakes before recovery');
+  assert.ok(speeds[12]>0&&speeds[12]<speeds[8],'decelerates before recovery');
   assert.equal(e.phase,'recover');
-  assert.equal(e.x,e.chargeEndX);assert.equal(e.y,e.chargeEndY);
+  assert.ok(Math.hypot(e.vx,e.vy)>0,'coasts with inertia instead of snapping to zero');
 });
 
 test('spinner closes the old dead zone and brings its short blade into range',()=>{
@@ -350,4 +370,56 @@ test('splitters coast farther between longer hops and expose synchronized bounce
   assert.equal(e.nextHop,first,'one long coast rather than another early hop');
   assert.ok(from-e.x>55,'coasts farther than the previous short hop');
   assert.ok(Math.hypot(e.vx,e.vy)>20,'retains momentum between hops');
+});
+
+test('fusing bomber stays fixed with no contact damage or knockback',()=>{
+  const a=new EnemyArena(()=>0),p=player();a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+  const b=a.spawn(p,'bomber',1000,{x:40,y:0});
+  const events=a.step([p],1050);
+  assert.equal(b.phase,'fuse');
+  assert.equal(b.fixed,true);
+  assert.equal(events.length,0,'no contact damage while fusing');
+  assert.equal(a.playerCorrections.length,0,'no knockback on player');
+  const bx=b.x,by=b.y;
+  a.burst(p,a.combatState(String(p._id),1),{hasteCooldown:1,own:{}},10,{kind:'slam',x:p.x,y:p.y},1100);
+  a.step([p],1150);
+  assert.equal(b.x,bx);assert.equal(b.y,by,'fusing bomber is not knocked back');
+});
+
+test('splitter mites dash away from the player and are invulnerable while scattering',()=>{
+  const a=new EnemyArena(()=>0),p=player();a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+  const s=a.spawn(p,'splitter',1000,{x:0,y:-110});s.hp=1;
+  a.attack({...p},1000);
+  const mites=a.enemies.filter(e=>e.type==='mite');
+  assert.ok(mites.length>=3);
+  assert.ok(mites.every(m=>m.aimY<0),'mites scatter away from player');
+  const hpBefore=mites[0].hp;
+  a.damageEnemy(mites[0],100,'human',{},1100);
+  assert.equal(mites[0].hp,hpBefore,'invulnerable while dashing away');
+  a.damageEnemy(mites[0],100,'human',{},1400);
+  assert.equal(mites[0].hp,0,'vulnerable once dash ends');
+});
+
+test('spinner backs away when blade is opposite and approaches within 1/3 turn',()=>{
+  const a=new EnemyArena(()=>0),p=player();a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+  const e=a.spawn(p,'spinner',1000,{x:145,y:0});
+  e.angle=Math.PI; // blade points +y while player is at -x (opposite side)
+  a.step([p],1050);
+  assert.ok(e.vx>0,'backs off when blade is on the opposite side');
+  e.angle=0; // blade within 1/3 turn of sweeping player
+  e.moveVx=0;e.moveVy=0;
+  a.step([p],1100);
+  assert.ok(e.vx<0,'approaches when blade is about to sweep player');
+});
+
+test('stalker pack size grows with threat level',()=>{
+  const a=new EnemyArena(()=>0);a.startedAt=0;a.nextSpawn=0;
+  const p={...player(),lv:20}; // high threat level
+  a.step([p],100); // initial wave
+  a.enemies=a.enemies.filter(e=>e.type!=='stalker');
+  a.pickType=()=>'stalker';
+  a.nextSpawn=200;
+  a.step([p],200);
+  const count=a.enemies.filter(e=>e.type==='stalker').length;
+  assert.ok(count>5,`expected >5 stalkers at high threat, got ${count}`);
 });

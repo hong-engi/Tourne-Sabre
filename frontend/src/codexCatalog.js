@@ -43,6 +43,7 @@ function catalog(r){
       const needs=[].concat(a.requiresAll||a.requires||[]);
       const pv=previewOf(a,needs);
       return {id:a.id,section:'augment',kind:'증강',name:a.name,tier:a.tier,
+        maxStack:r.stackMax(a),
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
         group:TIER_NAMES[a.tier]+' 증강',

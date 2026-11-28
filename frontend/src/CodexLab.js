@@ -9,8 +9,8 @@ import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput} from './input';
-import {activate, addKills, skillSnapshot} from './skills';
-import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY} from './LabStage';
+import {activate, addKills, skillFor, skillSnapshot, spellFor} from './skills';
+import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
@@ -99,10 +99,15 @@ function FeedbackEditor({id,entry,onSave}){
 function initialOptions(sc){
   return {auto:sc.autoCodes.length>0,lowHp:sc.hpRatio<1,hpRatio:sc.hpRatio<1?sc.hpRatio:.3,
     enemyLow:sc.setup.enemyHp<1,enemyHp:sc.setup.enemyHp<1?sc.setup.enemyHp:.3,
-    crowd:sc.setup.pack>4,boss:sc.setup.boss,far:sc.setup.far,frozen:sc.setup.frozen,levelUp:sc.levelUp};
+    crowd:sc.setup.pack>4,boss:sc.setup.boss,far:sc.setup.far,frozen:sc.setup.frozen,levelUp:sc.levelUp,stack:1};
 }
-function setupFrom(sc,o){
-  return {...sc.setup,pack:o.crowd?7:4,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen};
+function setupFrom(sc,o,item){
+  const maxStack=item?.section==='augment'?(item.maxStack||1):1;
+  const count=Math.max(1,Math.min(maxStack,o.stack||1));
+  const augments=maxStack>1?Array(count).fill(item.id):sc.setup.augments;
+  const mod=rules.modifiers(augments);
+  const hpmax=Math.round((sc.setup.hpmax+mod.maxHealth)*mod.healthScale);
+  return {...sc.setup,augments,hpmax,pack:o.crowd?7:4,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen};
 }
 
 function nearestEnemy(me,enemies){
@@ -123,7 +128,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
   const keysRef=useRef({});
   const pendingSpells=useRef([]);
   const key=`codex:${item.id}`;
-  const setup=useMemo(()=>setupFrom(scenario,opts),[scenario,opts]);
+  const setup=useMemo(()=>setupFrom(scenario,opts,item),[scenario,opts,item]);
   const setupKey=JSON.stringify(setup);
   const optsRef=useRef(opts);optsRef.current=opts;
   const lockHp=me=>{
@@ -134,7 +139,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
 
   // Fresh knight with this item's kit whenever the setup or run changes.
   useEffect(()=>{
-    const me=makeLabPlayer(scenario);
+    const me=makeLabPlayer(setup);
     me.lv=setup.lv;me.hpmax=setup.hpmax;me.hp=setup.hpmax;lockHp(me);
     meRef.current=me;
     resetEffects();pendingSpells.current=[];
@@ -156,6 +161,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
         addEffect('heal',me.pos,`+${me.hp-before}`);lockHp(me);
       }
       if(['ignite','exhaust','smite'].includes(id))pendingSpells.current.push(id);
+      return id;
     };
     meRef.current.cast=cast;
     const input=bindGameInput(window,()=>true,cast);
@@ -174,10 +180,17 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
         const enemies=entry?.scene?.enemies||[];
         if(o.auto)for(const code of scenario.autoCodes){
           if(started<(nextTry[code]||0))continue;
-          nextTry[code]=started+AUTO_EVERY;
           const target=nearestEnemy(me,enemies);
           if(target){const dx=target.x-me.pos.x,dy=target.y-me.pos.y,l=Math.hypot(dx,dy)||1;me.skills.facing={x:dx/l,y:dy/l};}
-          me.cast(code);
+          const castId=me.cast(code);
+          let wait=AUTO_EVERY;
+          if(castId){
+            const def=skillFor(me,code)||spellFor(me,code);
+            const spec=def&&rules.specFor(def.id,me.augments);
+            const hasRecast=!!(spec&&spec.recast)||(def?.id==='turret'&&rules.modifiers(me.augments).own.xR02);
+            wait=hasRecast?900:Math.max(1000,((spec?.duration??def?.duration)||0)+350);
+          }
+          nextTry[code]=started+wait;
         }
         if(o.levelUp&&started>=nextLevel){
           nextLevel=started+LEVEL_UP_EVERY;me.lv+=1;
@@ -188,7 +201,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           const body={x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
             sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
             poses:me.swordPoses.splice(0),bursts:me.skills.bursts.splice(0),skillState:skillSnapshot(me,started),
-            hp:me.hp,setup,spellCasts:pendingSpells.current.splice(0)};
+            hp:me.hp,setup,spellCasts:pendingSpells.current.splice(0),session:LAB_SESSION};
           const res=await fetch(`${API}/codex/${item.id}/step`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
           if(!res.ok)throw new Error('step failed');
           const scene=await res.json(),at=performance.now();
@@ -234,10 +247,12 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
   },[onClose,onStep,canStep]);
 
   const restart=()=>{
-    fetch(`${API}/codex/${item.id}/reset`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({setup})}).catch(()=>{});
+    fetch(`${API}/codex/${item.id}/reset`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({setup,session:LAB_SESSION})}).catch(()=>{});
     setRun(r=>r+1);
   };
   const toggle=k=>e=>setOpts(o=>({...o,[k]:e.target.checked}));
+  const maxStack=item.section==='augment'?(item.maxStack||1):1;
+  const setStack=fn=>setOpts(o=>({...o,stack:Math.max(1,Math.min(maxStack,fn(o.stack||1)))}));
   const keyHint=['방향키 이동',
     ...scenario.loadout.map((id,i)=>`${SKILL_CODES[i].slice(3)} ${nameOf(id)}`),
     ...scenario.spells.map((id,i)=>`${SPELL_CODES[i].slice(3)} ${nameOf(id)}`)].join(' · ');
@@ -268,6 +283,14 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
       <aside className="lab-sidebar">
         <p className="lab-summary">{item.description}</p>
         {item.meta&&<p className="lab-hint">{item.meta}</p>}
+        {maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
+          <span>스택</span>
+          <div className="codex-stack-controls">
+            <button type="button" className="lab-ghost" onClick={()=>setStack(s=>s-1)} disabled={opts.stack<=1} aria-label="스택 감소">−</button>
+            <span className="codex-stack-val">{opts.stack} / {maxStack}</span>
+            <button type="button" className="lab-ghost" onClick={()=>setStack(s=>s+1)} disabled={opts.stack>=maxStack} aria-label="스택 증가">+</button>
+          </div>
+        </div>}
         <LabFold id="codex-situation" title={`훈련장 상황${scenario.situations.length?` · ${scenario.situations.length}개 적용`:''}`}>
         <section className="codex-situation" aria-label="발동 상황">
           <p className="lab-hint">{needs?`필요 스킬 ${needs}을(를) 장착했습니다. `:''}

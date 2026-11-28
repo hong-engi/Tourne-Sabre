@@ -154,3 +154,28 @@ test('two turrets copy slam, expire independently and never recursively summon',
   expect(p.skills.turrets.every(t=>t.copy.skills.direction===p.skills.direction)).toBe(true);
   expect(p.skills.turrets.every(t=>t.copy.sw_speed===p.sw_speed)).toBe(true);
 });
+
+test('noCooldown skips skill and spell cooldowns while preserving thrust duration, turret recall and expansion casts',()=>{
+  const p=loadoutPlayer(['reverse','giant','thrust','turret'],['blink','heal']);
+  p.noCooldown=true;
+  expect(activate(p,'KeyQ',0)).toBe('reverse');
+  expect(activate(p,'KeyQ',10)).toBe('reverse');
+  expect(activate(p,'KeyW',10)).toBe('giant');
+  expect(activate(p,'KeyW',20)).toBe('giant');
+  expect(activate(p,'KeyE',20)).toBe('thrust');
+  expect(activate(p,'KeyE',50)).toBe(false);
+  expect(activate(p,'KeyE',400)).toBe('thrust');
+  expect(Number.isNaN(p.skills.charges)).toBe(false);
+  expect(activate(p,'KeyD',400)).toBe('blink');
+  expect(activate(p,'KeyD',410)).toBe('blink');
+
+  p.augments=['xR02'];
+  expect(activate(p,'KeyR',500)).toBe('turret');
+  expect(activate(p,'KeyR',520)).toBe('turretRecall');
+  expect(activate(p,'KeyR',540)).toBe('turret');
+
+  const exp=loadoutPlayer(['crescent','reverse','giant','accel']);
+  exp.noCooldown=true;
+  expect(activate(exp,'KeyQ',1000)).toBe('crescent');
+  expect(activate(exp,'KeyQ',1010)).toBe('crescent');
+});

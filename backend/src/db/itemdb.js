@@ -6,9 +6,8 @@ let onChange = null;
 function toRow(item) {
   return {
     _id: String(item.id ?? item._id),
-    x: Number(item.pos?.x ?? item.x) || 0,
-    y: Number(item.pos?.y ?? item.y) || 0,
-    color: item.color,
+    x: Math.round(Number(item.pos?.x ?? item.x) || 0),
+    y: Math.round(Number(item.pos?.y ?? item.y) || 0),
     xp: Number(item.xp) || 1,
     r: Number(item.r) || 5,
   };
@@ -39,9 +38,8 @@ function updateSync(item, { notify = true } = {}) {
   const existing = items.get(id);
   const row = {
     _id: id,
-    x: Number(item.pos?.x ?? item.x) || 0,
-    y: Number(item.pos?.y ?? item.y) || 0,
-    color: item.color ?? existing?.color ?? '#FFFFFF',
+    x: Math.round(Number(item.pos?.x ?? item.x) || 0),
+    y: Math.round(Number(item.pos?.y ?? item.y) || 0),
     xp: Number(item.xp) || existing?.xp || 1,
     r: Number(item.r) || existing?.r || 5,
   };

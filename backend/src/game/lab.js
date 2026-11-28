@@ -15,6 +15,8 @@ const SWORD={sw_r:65,sw_w:40,sw_h:100};
 const SERVER_SPELLS=new Set(['ignite','exhaust','smite']);
 const codexIds=()=>new Set([...rules.SKILLS,...rules.SPELLS,...rules.AUGMENTS].map(x=>x.id));
 const num=(v,lo,hi,d)=>Number.isFinite(Number(v))?Math.max(lo,Math.min(hi,Number(v))):d;
+const cleanSession=s=>typeof s==='string'&&s.trim()?s.trim().slice(0,64):'';
+const simKey=(base,session)=>{const sid=cleanSession(session);return sid?`${sid}:${base}`:base;};
 // Codex training setup, sanitised: kit, augments and the trigger situation.
 function cleanSetup(setup={}) {
   const augIds=new Set(rules.AUGMENTS.map(a=>a.id));
@@ -33,7 +35,7 @@ class EnemyLab {
     return Object.entries(TYPES).filter(([,s])=>s.tier!=='part').map(([type,s])=>({type,tier:s.tier||'normal',unlock:Number.isFinite(s.unlock)?s.unlock:null,
       r:s.r,hp:s.hp,speed:s.speed,xp:s.xp,contact:s.contact}));
   }
-  reset(type,now=Date.now()) {
+  reset(type,now=Date.now(),session='') {
     if (!TYPES[type]) throw new Error(`unknown enemy type ${type}`);
     const arena=new EnemyArena(this.random);
     // Only the chosen enemy: no random spawns, no elite/boss encounters.
@@ -41,7 +43,7 @@ class EnemyLab {
     for (let l=1;l<=200;l++) arena.encounters.add(l);
     const dummy={_id:'lab-dummy',name:'dummy',x:0,y:0,r:25,hp:100,hpmax:100,lv:5,augments:[],sw_angle:0,...SWORD};
     const sim={type,arena,dummy,clock:now,last:now,seen:now,angle:0,hits:0,damage:0};
-    this.sims.set(type,sim);
+    this.sims.set(simKey(type,session),sim);
     this.spawnSubject(sim,now);
     return sim;
   }
@@ -68,9 +70,9 @@ class EnemyLab {
     sim.arena.spawn(sim.dummy,sim.type,now,{x:d,y:-40});
   }
   // Advance a type's simulation to `now` (bounded steps) and return its state.
-  step(type,now=Date.now(),{attack=false,move=true}={}) {
-    let sim=this.sims.get(type);
-    if (!sim) sim=this.reset(type,now);
+  step(type,now=Date.now(),{attack=false,move=true,session=''}={}) {
+    let sim=this.sims.get(simKey(type,session));
+    if (!sim) sim=this.reset(type,now,session);
     const {arena,dummy}=sim;
     sim.seen=now;
     // A tab that stopped polling resumes from now instead of replaying.
@@ -106,14 +108,14 @@ class EnemyLab {
   }
   // Playable lab step: the user directly controls the knight and fights the spawned enemy.
   stepPlay(type,now=Date.now(),input={}) {
-    let sim=this.sims.get(type);
-    if (!sim) sim=this.reset(type,now);
+    let sim=this.sims.get(simKey(type,input.session));
+    if (!sim) sim=this.reset(type,now,input.session);
     return this.play(sim,now,input);
   }
   // Skill/spell/augment codex: a private training ground where the knight
   // carries the chosen kit and augments, against a respawning pack set up so
   // the effect's trigger (kills, low health, getting hit, a boss…) happens.
-  codexReset(id,setup={},now=Date.now()) {
+  codexReset(id,setup={},now=Date.now(),session='') {
     if (!codexIds().has(id)) throw new Error(`unknown codex id ${id}`);
     const clean=cleanSetup(setup);
     const arena=new EnemyArena(this.random);
@@ -122,14 +124,14 @@ class EnemyLab {
     const dummy={_id:'lab-dummy',name:'dummy',x:0,y:0,r:25,hp:clean.hpmax,hpmax:clean.hpmax,lv:clean.lv,
       loadout:clean.loadout,spells:clean.spells,augments:clean.augments,sw_angle:0,...SWORD};
     const sim={type:`codex:${id}`,codex:clean,setupKey:JSON.stringify(clean),arena,dummy,clock:now,last:now,seen:now,angle:0,hits:0,damage:0};
-    this.sims.set(sim.type,sim);
+    this.sims.set(simKey(sim.type,session),sim);
     this.spawnPack(sim,now);
     return sim;
   }
   codexStep(id,now=Date.now(),input={}) {
     const key=`codex:${id}`;
-    let sim=this.sims.get(key);
-    if (!sim||(input.setup&&JSON.stringify(cleanSetup(input.setup))!==sim.setupKey)) sim=this.codexReset(id,input.setup||{},now);
+    let sim=this.sims.get(simKey(key,input.session));
+    if (!sim||(input.setup&&JSON.stringify(cleanSetup(input.setup))!==sim.setupKey)) sim=this.codexReset(id,input.setup||{},now,input.session);
     return this.play(sim,now,input);
   }
   spawnPack(sim,now,only=null) {

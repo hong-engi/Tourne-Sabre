@@ -14,16 +14,16 @@ const PUSH_DRAG=5,MOVE_RECOVERY=4;
 // Every THREAT_STEP_MS of a running room raises the threat level by one:
 // tougher, harder-hitting, slightly faster enemies that spawn more often.
 const THREAT_STEP_MS=40000;
-const BOMB_RADIUS=115,BOMB_TRIGGER=40,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=460;
+const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=460;
 const STALKER_RANGE=520,STALKER_RAMP_RATE=38,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
-const SPLITTER_HOP_MS=950,SPLITTER_DRAG=1.9,SPLITTER_BURST=3.6;
+const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const CHARGER_RUN_SECONDS=.9;
 const TYPES = {
   spinner:  {r:24,hp:30,speed:62, xp:55,contact:13,unlock:1,mass:1.0},
   charger:  {r:29,hp:45,speed:38, xp:80,contact:13,unlock:1,mass:1.8},
   stalker:  {r:17,hp:20,speed:120,xp:35,contact:9, unlock:1,mass:.65},
-  bomber:   {r:20,hp:24,speed:210,xp:45,contact:8, unlock:1,mass:.8},
+  bomber:   {r:20,hp:24,speed:265,xp:45,contact:0, unlock:1,mass:.8},
   spitter:  {r:21,hp:30,speed:72, xp:50,contact:8, unlock:1,mass:.9},
   splitter: {r:30,hp:55,speed:48, xp:40,contact:12,unlock:1,mass:1.8},
   mite:     {r:13,hp:12,speed:185,xp:12,contact:6, unlock:Infinity,mass:.5},
@@ -152,23 +152,7 @@ const SERVER_ONLY=new Set(['name','level','xp','power','contact','seed','path','
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','summonerId','heat','sparkAt','featherAt',
-  'gliding','attach','clawing','runEndX','runEndY','running']);
-// Attack warnings carry their remaining and total time so the client can run
-// the countdown gauge on its own clock.
-const WARN_PHASES=new Set(['windup','fuse','signal','pull','record','mend','reverse','waveWindup','slamWindup','dashWindup','aim']);
-const warnWindows=new WeakMap();
-function warnWindow(e,now) {
-  if (!WARN_PHASES.has(e.phase)||!(e.phaseUntil>now)) {warnWindows.delete(e);return null;}
-  const left=e.phaseUntil-now,seen=warnWindows.get(e);
-  if (seen&&seen.phase===e.phase&&left<=seen.left+60) {
-    // Same window: a room pause pushed phaseUntil later, so grow the total with it.
-    seen.total+=e.phaseUntil-seen.until;seen.until=e.phaseUntil;seen.left=left;
-    return seen;
-  }
-  const fresh={phase:e.phase,until:e.phaseUntil,left,total:left};
-  warnWindows.set(e,fresh);
-  return fresh;
-}
+  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
@@ -326,7 +310,7 @@ class EnemyArena {
   // The single place enemies take damage, so every kill (sword, thorns,
   // explosions, reflected shots) splits, explodes and pays XP the same way.
   damageEnemy(e,amount,credit,info={},now=this.lastTime ?? 0) {
-    if (!e || e.hp<=0 || amount<=0) return;
+    if (!e || e.hp<=0 || amount<=0 || now<(e.invulnUntil||0)) return;
     // Centipede segments share the head's health; one blade pass that crosses
     // several segments still lands only once.
     if (TYPES[e.type].sharesHp) {
@@ -381,11 +365,17 @@ class EnemyArena {
     if (mod && mod.wildfire && e.burnUntil>now) for (const other of this.enemies)
       if (other!==e && other.hp>0 && !(other.burnUntil>now) && Math.hypot(other.x-e.x,other.y-e.y)<140) this.burn(other,e.burnBy,e.burnDamage,now);
     if (e.type==='splitter') {
-      const count=3+(this.random()<.5?1:0),baseA=this.random()*Math.PI*2;
+      const count=3+(this.random()<.5?1:0);
+      let awayA;
+      if (info.nx||info.ny) awayA=Math.atan2(info.ny,info.nx);
+      else if (this.lastPlayers.length) {
+        const nearest=this.lastPlayers.reduce((b,p)=>Math.hypot(p.x-e.x,p.y-e.y)<Math.hypot(b.x-e.x,b.y-e.y)?p:b);
+        awayA=Math.atan2(e.y-nearest.y,e.x-nearest.x);
+      } else awayA=this.random()*Math.PI*2;
       for (let i=0;i<count;i++) {
-        const a=baseA+i*Math.PI*2/count,cx=Math.cos(a),sy=Math.sin(a);
+        const a=awayA+(i-(count-1)/2)*0.55,cx=Math.cos(a),sy=Math.sin(a);
         const mite=this.spawn(null,'mite',now,{x:e.x+cx*18,y:e.y+sy*18});
-        mite.phase='dash';mite.phaseUntil=now+240;mite.aimX=cx;mite.aimY=sy;
+        mite.phase='dash';mite.phaseUntil=now+320;mite.invulnUntil=now+320;mite.aimX=cx;mite.aimY=sy;
       }
     }
     // Augment blasts never start a fresh blast, except chainReaction's one
@@ -481,7 +471,7 @@ class EnemyArena {
     if (allPaused) {
       // Everyone is choosing an augment: freeze the room, including its clock.
       const shift=dt*1000;
-      this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
+      this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
       this.projectiles.forEach(s=>{s.until+=shift;if (s.returnAt) s.returnAt+=shift;if (s.landAt) s.landAt+=shift;if (s.pauseAt) s.pauseAt+=shift;if (s.launchAt) s.launchAt+=shift;});
       this.hazards.forEach(h=>{h.armAt+=shift;h.until+=shift;h.born+=shift;});
       this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
@@ -546,8 +536,9 @@ class EnemyArena {
           for (let i=0;i<pack;i++) {
             const picked=this.pickType(spawnLevel);
             if (picked==='stalker') {
-              const swarm=this.random()<.12?10:3+Math.floor(this.random()*3);
-              const limit=Math.min(swarm,Math.max(3,cap-this.enemies.filter(e=>!e.part).length+(swarm===10?6:0)));
+              const baseSwarm=Math.min(10,2+spawnLevel);
+              const swarm=this.random()<.12?Math.min(14,baseSwarm+5):baseSwarm+Math.floor(this.random()*2);
+              const limit=Math.min(swarm,Math.max(baseSwarm,cap-this.enemies.filter(e=>!e.part).length+Math.min(6,spawnLevel)));
               const lead=this.spawn(player,'stalker',now,undefined,spawnLevel);
               for (let k=1;k<limit;k++) {
                 const a=k*2.399963,d=28+k*7;
@@ -632,9 +623,12 @@ class EnemyArena {
         e.vy = (ny + nx * flank) / norm * speed;
       } else if (e.type === 'bomber') {
         if (e.phase === 'fuse' && now >= e.phaseUntil) {damage.push(...this.explode(e,now,{hurtPlayers:true,players}));return;}
-        if (e.phase === 'hunt' && dist < BOMB_TRIGGER+e.r) {e.phase='fuse';e.phaseUntil=now+BOMB_FUSE_MS;}
-        const speed=e.phase==='fuse'?0:base;
-        e.vx=nx*speed;e.vy=ny*speed;
+        if (e.phase === 'hunt' && dist < BOMB_TRIGGER+e.r) {
+          e.phase='fuse';e.phaseUntil=now+BOMB_FUSE_MS;
+          e.fixed=true;e.passThrough=true;e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
+        }
+        if (e.phase==='fuse') {e.vx=0;e.vy=0;}
+        else {e.vx=nx*base;e.vy=ny*base;}
       } else if (e.type === 'spitter') {
         // Always track the player's angle, including while aiming.
         e.aimX=nx;e.aimY=ny;
@@ -643,7 +637,7 @@ class EnemyArena {
         if (e.phase === 'aim' && now >= e.phaseUntil) {
           const speed=charged?SPIT_FAST_SPEED:SPIT_SPEED;
           this.projectiles.push({id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
-            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?24:14)*e.power,now),until:now+2600});
+            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?34:14)*e.power,now),until:now+2600});
           e.shotCount=(e.shotCount||0)+1;
           e.charged=e.shotCount%3===2;
           e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS;
@@ -694,14 +688,27 @@ class EnemyArena {
           }
         }
       } else if (e.type === 'spinner') {
-        // Aim the blade's next sweep at the player, rather than retreating
-        // before the shorter sword can reach. Match its world-space geometry.
-        const ahead=e.angle+.25*e.angularVelocity;
-        const reach=e.r+42,tx=p.x+Math.sin(ahead)*reach,ty=p.y+Math.cos(ahead)*reach;
-        const ex=tx-e.x,ey=ty-e.y,d=Math.hypot(ex,ey)||1;
-        const speed=base*Math.min(1,d/30),ease=1-Math.exp(-5*dt);
-        e.moveVx=(e.moveVx||0)+(ex/d*speed-(e.moveVx||0))*ease;
-        e.moveVy=(e.moveVy||0)+(ey/d*speed-(e.moveVy||0))*ease;
+        // Approach when the spinning blade is within ~1/3 turn of sweeping the player;
+        // otherwise back off so the spinner stays safer while its blade is away.
+        const TAU=Math.PI*2;
+        const bladeAngle=-Math.PI/2-e.angle;
+        const toPlayer=Math.atan2(dy,dx);
+        const remaining=((bladeAngle-toPlayer)%TAU+TAU)%TAU;
+        let vx,vy;
+        if (remaining<=TAU/3 || remaining>=TAU-0.35) {
+          const ahead=e.angle+.25*e.angularVelocity;
+          const reach=e.r+42,tx=p.x+Math.sin(ahead)*reach,ty=p.y+Math.cos(ahead)*reach;
+          const ex=tx-e.x,ey=ty-e.y,d=Math.hypot(ex,ey)||1;
+          const speed=base*Math.min(1,d/30);
+          vx=ex/d*speed;vy=ey/d*speed;
+        } else {
+          const radial=Math.max(-1,Math.min(1,(dist-210)/60));
+          const strafe=Math.sin(now/1400+Number(e.id.slice(3)))*.45;
+          vx=(nx*radial-ny*strafe)*base;vy=(ny*radial+nx*strafe)*base;
+        }
+        const ease=1-Math.exp(-5*dt);
+        e.moveVx=(e.moveVx||0)+(vx-(e.moveVx||0))*ease;
+        e.moveVy=(e.moveVy||0)+(vy-(e.moveVy||0))*ease;
         e.vx=e.moveVx;e.vy=e.moveVy;
       } else {
         const radial = dist < 150 ? -.4 : 1;
@@ -730,16 +737,23 @@ class EnemyArena {
       // Integrate the decaying impulse over the whole tick; keep the velocity
       // at the tick's end in snapshots for client interpolation/extrapolation.
       const pushStep=(1-decay)/PUSH_DRAG;
-      if(e.type==='charger'&&e.phase==='charge'){
+      if(e.type==='bomber'&&e.phase==='fuse'){
+        e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
+      }else if(e.type==='charger'&&e.phase==='charge'){
         if(e.chargeElapsed==null){e.chargeElapsed=0;e.chargeFromX=e.x;e.chargeFromY=e.y;}
         e.chargeElapsed+=dt*slow;
-        const u=Math.min(1,e.chargeElapsed/CHARGER_RUN_SECONDS),progress=u*u*(3-2*u);
+        const u=Math.min(1,e.chargeElapsed/CHARGER_RUN_SECONDS);
+        // Accelerate out of windup, decelerate slightly, then coast into recover.
+        const progress=u*u*(2.2-1.2*u);
         const dx=e.chargeEndX-e.chargeFromX,dy=e.chargeEndY-e.chargeFromY;
-        // Smooth acceleration and braking preserve the advertised endpoint.
         e.x=e.chargeFromX+dx*progress;e.y=e.chargeFromY+dy*progress;
-        const rate=6*u*(1-u)/CHARGER_RUN_SECONDS*slow;
+        const rate=(4.4*u-3.6*u*u)/CHARGER_RUN_SECONDS*slow;
         e.vx=dx*rate;e.vy=dy*rate;
-        if(u>=1){e.x=e.chargeEndX;e.y=e.chargeEndY;e.phase='recover';e.phaseUntil=now+1100;e.vx=0;e.vy=0;}
+        if(u>=1){
+          e.x=e.chargeEndX;e.y=e.chargeEndY;e.phase='recover';e.phaseUntil=now+1100;
+          e.pushVx=e.aimX*240*slow;e.pushVy=e.aimY*240*slow;
+          e.vx=0;e.vy=0;
+        }
       }else{
         e.x = Math.max(-2950, Math.min(2950, e.x + e.vx * dt + pushX*pushStep));
         e.y = Math.max(-2950, Math.min(2950, e.y + e.vy * dt + pushY*pushStep));
@@ -797,18 +811,34 @@ class EnemyArena {
     const damage=[];
     for (const s of this.projectiles) {
       const slow=s.owner==='enemy'?this.chronoSlow(s.x,s.y,players):1;
-      // Ease through zero velocity when the boomerang starts its return.
+      // Ease through zero velocity when the boomerang starts its return, then curve smoothly toward its owner.
       if(s.kind==='sickle'&&s.returnAt&&now>=s.returnAt){
-        s.returnStart=s.returnAt;s.returnAt=0;s.outVx=s.vx;s.outVy=s.vy;
+        s.returnStart=s.returnAt;s.returnAt=0;s.outVx=s.vx;s.outVy=s.vy;s.outSpeed=Math.hypot(s.vx,s.vy)||340;
       }
       if(s.returnStart!=null){
-        const t=Math.min(1,Math.max(0,(now-s.returnStart)/400)),k=t*t*(3-2*t);
-        const factor=1-(1+(s.returnSpeed||1))*k;
-        s.vx=s.outVx*factor;s.vy=s.outVy*factor;
-        if(factor<0&&!s.returning){s.returning=true;s.hitIds=[];}
+        const t=Math.min(1,Math.max(0,(now-s.returnStart)/550)),k=t*t*(3-2*t);
+        const src=this.byId(s.sourceId);
+        if(t<0.45){
+          const dec=1-t/0.45;
+          const easeDec=dec*dec*(3-2*dec);
+          s.vx=s.outVx*easeDec;s.vy=s.outVy*easeDec;
+        }else{
+          if(!s.returning){s.returning=true;s.hitIds=[];}
+          const acc=(t-0.45)/0.55;
+          const easeAcc=acc*acc*(3-2*acc);
+          const spd=(s.outSpeed||340)*(s.returnSpeed||1.4)*easeAcc;
+          if(src){
+            const dx=src.x-s.x,dy=src.y-s.y,d=Math.hypot(dx,dy)||1;
+            s.vx=dx/d*spd;s.vy=dy/d*spd;
+          }else{
+            const d=Math.hypot(s.outVx,s.outVy)||1;
+            s.vx=-s.outVx/d*spd;s.vy=-s.outVy/d*spd;
+          }
+        }
+        if(s.returning&&src&&Math.hypot(src.x-s.x,src.y-s.y)<src.r+s.r+8){s.until=0;continue;}
       }
       s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;
-      if (s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
+      if (s.kind!=='sickle'&&s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
       // A roller wheel pauses, telegraphs a new arrow toward the nearest player, and rolls again.
       if (s.owner==='enemy'&&s.pauseAt&&now>=s.pauseAt) {
         s.pauseAt=0;s.vx=0;s.vy=0;
@@ -938,7 +968,7 @@ class EnemyArena {
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,4)
           .forEach(o=>this.damageEnemy(o,Math.round(base*1.4),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now));
       }
-      const invMass=TYPES[e.type].fixed?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
+      const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       if (mod.knockback && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*700*invMass;e.pushVy=(e.pushVy||0)+dy/distance*700*invMass;e.staggerUntil=now+250;}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}
@@ -983,9 +1013,11 @@ class EnemyArena {
         else if (now-state.touching.get(key)>=REHIT_MS) {pose=poses[poses.length-1];state.touching.set(key,now);}
         if (pose) strike(e,pose,blade);
       }
-      // Blades swat enemy shots out of the air; with parry they fly back.
+      // Without an augment a blade cannot remove enemy shots; only parry
+      // (반사) sends them back. A batted wheel is built to be knocked away.
       for (const s of this.projectiles) {
-        if (s.owner!=='enemy' || s.until<=now || (s.kind==='spitRed'||s.kind==='sickle')) continue;
+        if (s.owner!=='enemy' || s.until<=now || s.kind==='spitRed' || s.kind==='sickle' || s.sourceType==='spitter:shot') continue;
+        if (!s.batted && !mod.parry) continue;
         if (!poses.some(q=>swordHits({...player,...q,x:q.x??player.x,y:q.y??player.y},s))) continue;
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
         if (s.batted) {
@@ -993,8 +1025,7 @@ class EnemyArena {
           const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy)||1;
           Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*400,vy:dy/d*400,damage:Math.round(base*2.5),until:now+1500,hitIds:[],batted:false});
         }
-        else if (mod.parry) Object.assign(s,{owner:'player',sourceId:id,vx:-s.vx*1.3,vy:-s.vy*1.3,damage:Math.round(base*3),until:now+2000,hitIds:[]});
-        else s.until=0;
+        else Object.assign(s,{owner:'player',sourceId:id,vx:-s.vx*1.3,vy:-s.vy*1.3,damage:Math.round(base*3),until:now+2000,hitIds:[]});
       }
     }
     for (const burst of Array.isArray(player.bursts)?player.bursts.slice(0,12):[]) {
@@ -1068,20 +1099,19 @@ class EnemyArena {
       if (distance>=spec.radius+e.r) continue;
       const center=burst.kind==='slam'&&mod.own.xR03&&distance<70+e.r?1.6:1;
       this.damageEnemy(e,Math.round(base*spec.power*scale*center),id,{flags:{shock:true}},now);
-      if (spec.push && e.hp>0 && !TYPES[e.type].fixed) {const n=distance||1,invM=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);e.pushVx=(e.pushVx||0)+dx/n*spec.push*invM;e.pushVy=(e.pushVy||0)+dy/n*spec.push*invM;e.staggerUntil=now+300;}
+      if (spec.push && e.hp>0 && !(TYPES[e.type].fixed||e.fixed)) {const n=distance||1,invM=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);e.pushVx=(e.pushVx||0)+dx/n*spec.push*invM;e.pushVy=(e.pushVy||0)+dy/n*spec.push*invM;e.staggerUntil=now+300;}
     }
   }
   snapshot(now=this.lastTime??0) {return this.enemies.map(e => {
     const row={};
     // false/null read the same as missing on the client, so they are not sent.
     for (const k in e) if (!SERVER_ONLY.has(k)&&e[k]!==false&&e[k]!=null) row[k]=wire(e[k]);
-    if (e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
+    // The charger's endpoint draws the windup arrow and the lane during the dash.
+    if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
     if (row.armor===1) delete row.armor;
     if (row.angularVelocity===2.7) delete row.angularVelocity;
     if (row.aimX===0&&row.aimY===0) {delete row.aimX;delete row.aimY;}
     if (row.tier==='normal') delete row.tier;
-    const warn=warnWindow(e,now);
-    if (warn) {row.phaseLeft=Math.round(warn.left);row.phaseTotal=Math.max(1,Math.round(warn.total));}
     if ((e.type==='splitter'||e.type==='mite')&&e.nextHop) {
       const interval=e.type==='splitter'?SPLITTER_HOP_MS:MITE_HOP_MS;
       row.hopProgress=wire(Math.max(0,Math.min(1,(now-e.nextHop+interval)/Math.min(420,interval))));

@@ -19,7 +19,7 @@ const TIERS = [
 ];
 const BASE_ODDS = {silver:40,gold:45,prismatic:15,transcendent:0};
 // From level 15: prismatic starts at 20, gold at 43, transcendent at 2 (+1 per
-// offer without one, up to 10). One transcendent per run.
+// offer without one, up to 10).
 const LATE_LEVEL = 15, LATE_ODDS = {gold:43,prismatic:20,transcendent:2};
 const PITY_STEP = {gold:10,prismatic:5};
 // Each of the three cards in an offer can be rerolled once.
@@ -68,7 +68,7 @@ const AUGMENTS = [
   {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',description:'3초 동안 검을 맞히지 않았다면 다음 본체 검 적중 피해 +50%'},
   {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',description:'경험치 결정을 줍는 반경 +35%'},
   {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'6초간 피해를 받지 않으면 초당 최대 체력 1% 회복'},
-  {id:'parry',tree:'resolve',name:'반사',tier:'silver',description:'검으로 쳐낸 투사체가 되돌아가 적을 꿰뚫는다 (공격력 300%)'},
+  {id:'parry',tree:'resolve',name:'반사',tier:'silver',description:'검으로 적 투사체를 쳐낼 수 있게 되고, 쳐낸 투사체는 되돌아가 적을 꿰뚫는다 (공격력 300%)'},
 
   // Gold: what used to be the rarest tier.
   {id:'tempest',tree:'storm',name:'태풍',tier:'gold',requires:'accel',description:'회전 가속 중 주변 적을 끌어당긴다'},
@@ -155,10 +155,19 @@ function levelForXp(xp) {
   while (level>1 && xpForLevel(level)>xp) level--;
   return level;
 }
+// Arena XP pickups: fewer on the map, and mostly small chips so early levels
+// come at a slower pace. Weights: chip 1-3 (60%), gem 4-7 (28%),
+// cluster 8-11 (10%), crown 12-16 (2%). Average about 3.9 XP per pickup.
+const PICKUP_COUNT=400;
+const PICKUP_XP_TABLE=[[0.60,1,3],[0.88,4,7],[0.98,8,11],[1,12,16]];
+function rollPickupXp(rand=Math.random) {
+  const r=rand();
+  const row=PICKUP_XP_TABLE.find(t=>r<t[0])||PICKUP_XP_TABLE[PICKUP_XP_TABLE.length-1];
+  return row[1]+Math.floor(rand()*(row[2]-row[1]+1));
+}
 function offerCount(level) {return Math.floor(level/3);}
 function available(a,owned,loadout) {
   const kit=kitOf(loadout);
-  if (a.tier==='transcendent' && (owned||[]).some(id=>{const o=AUGMENTS.find(x=>x.id===id);return o&&o.tier==='transcendent';})) return false;
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));
@@ -170,14 +179,12 @@ function canChoose(owned,level,id,offer) {
   if (!a || owned.length>=offerCount(level) || rank(owned,id)>=stackMax(a)) return false;
   return !!offer && (offer.options || []).includes(id);
 }
-// `late` is {level, owned}: transcendent odds only from LATE_LEVEL and only
-// while the player owns none; once owned its base share goes to prismatic.
+// `late` is {level, owned}: transcendent odds apply from LATE_LEVEL.
 function tierOdds(pity,late) {
   const lv=(late&&late.level)||0,isLate=lv>=LATE_LEVEL;
-  const ownsT=!!(late&&late.owned&&late.owned.some(id=>{const a=AUGMENTS.find(x=>x.id===id);return a&&a.tier==='transcendent';}));
   const base=isLate?LATE_ODDS:BASE_ODDS;
-  const transcendent=isLate&&!ownsT?Math.min(10,LATE_ODDS.transcendent+((pity&&pity.transcendent)||0)):0;
-  const prismatic=Math.min(100-transcendent,Math.min(45,base.prismatic+PITY_STEP.prismatic*((pity&&pity.prismatic)||0))+(isLate&&ownsT?LATE_ODDS.transcendent:0));
+  const transcendent=isLate?Math.min(10,LATE_ODDS.transcendent+((pity&&pity.transcendent)||0)):0;
+  const prismatic=Math.min(100-transcendent,Math.min(45,base.prismatic+PITY_STEP.prismatic*((pity&&pity.prismatic)||0)));
   const gold=Math.min(100-prismatic-transcendent,base.gold+PITY_STEP.gold*((pity&&pity.gold)||0));
   return {silver:100-prismatic-gold-transcendent,gold,prismatic,transcendent};
 }
@@ -296,4 +303,4 @@ const BOSS_PVE_FREE_MS = 30000;
 function levelToThreat(lv){
   return Math.max(1,Math.ceil((Number(lv)||1)/2));
 }
-module.exports={specFor:BOOK.specFor,CODES:BOOK.CODES,LATE_LEVEL,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,levelToThreat,TREES,TIERS,BASE_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,offerCount,canChoose,modifiers,stats,resolveDamage};
+module.exports={specFor:BOOK.specFor,CODES:BOOK.CODES,LATE_LEVEL,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,levelToThreat,TREES,TIERS,BASE_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage};

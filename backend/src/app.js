@@ -12,6 +12,7 @@ const playerdb = require('./db/playerdb');
 const progression = require('./game/progression');
 const runtime = require('./game/runtime');
 const { playLog } = require('./game/playLog');
+const { PICKUP_COUNT } = require('../../frontend/src/gameRules');
 
 // A dropped socket (network blip, Render instance swap) keeps its player for a
 // short grace period so the reconnecting client can reclaim it.
@@ -259,14 +260,14 @@ function boot() {
   }
 
   playerdb.clear();
-  itemdb.seed(1000, () => GameObject.Item.randomItem());
+  itemdb.seed(PICKUP_COUNT, () => GameObject.Item.randomItem());
 
   const { server, io } = createServer();
   runtime.start(io);
 
   const port = Number(process.env.PORT) || 8080;
   server.listen(port, () => {
-    console.log(`Listening on port ${port} (in-memory store ready, 1000 items seeded)`);
+    console.log(`Listening on port ${port} (in-memory store ready, ${PICKUP_COUNT} items seeded)`);
   });
   return { server, io };
 }

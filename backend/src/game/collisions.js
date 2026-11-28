@@ -29,8 +29,8 @@ class CollisionWorld{
       ...enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:'enemy',source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
     const ignore=(a,b)=>a.kind!==b.kind&&(a.kind==='enemy'?a:b).source.passThrough;
     const contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore});
-    // Pass-through chargers still hit whoever they overlap.
-    for(const p of bodies)if(p.kind==='player')for(const e of bodies)if(e.kind==='enemy'&&e.source.passThrough&&!e.source.airborne){
+    // Pass-through chargers still hit whoever they overlap (fusing bombers do not).
+    for(const p of bodies)if(p.kind==='player')for(const e of bodies)if(e.kind==='enemy'&&e.source.passThrough&&!e.source.airborne&&!(e.source.type==='bomber'&&e.source.phase==='fuse')){
       const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
       if(d<p.r+e.r)contacts.push({pair:[p.id,e.id].sort().join('|'),a:p,b:e,nx:d?dx/d:0,ny:d?dy/d:0});
     }
@@ -38,7 +38,9 @@ class CollisionWorld{
     for(const c of contacts){
       const hit=playerEnemy(c);
       if(!hit||hit.player.source.choosingAugment)continue;
-      const {player,enemy,nx,ny}=hit,charging=enemy.source.phase==='charge',bashing=enemy.source.type==='shellback'&&enemy.source.phase==='active',lunging=enemy.source.type==='leech'&&enemy.source.phase==='lunge';
+      const {player,enemy,nx,ny}=hit;
+      if(enemy.source.type==='bomber'&&enemy.source.phase==='fuse')continue;
+      const charging=enemy.source.phase==='charge',bashing=enemy.source.type==='shellback'&&enemy.source.phase==='active',lunging=enemy.source.type==='leech'&&enemy.source.phase==='lunge';
       const contactDmg=bashing?Math.round(16*(enemy.source.power||1)):charging?Math.round(CHARGE_DAMAGE*(enemy.source.power||1)):lunging?Math.round(12*(enemy.source.power||1)):enemy.source.contact??13;
       events.push({id:player.id,sourceId:enemy.id,amount:contactDmg});
       if(now<(this.cooldowns.get(c.pair)||0))continue;

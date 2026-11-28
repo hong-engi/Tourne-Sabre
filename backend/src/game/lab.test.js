@@ -92,6 +92,11 @@ test('codex training ground carries the kit and respawns its pack', ()=>{
   assert.notStrictEqual(next,sim);
   assert.strictEqual(next.dummy.hp,30);
   assert.ok(next.arena.enemies.some(e=>e.type==='swordsaint'));
+  // Increasing augment stacks rebuilds the sim with all stacked copies.
+  lab.codexStep('vampire',3500,{x:0,y:0,hp:150,setup:{...setup,augments:['vampire','vampire','vampire']}});
+  const stacked=lab.sims.get('codex:vampire');
+  assert.notStrictEqual(stacked,next);
+  assert.deepStrictEqual(stacked.dummy.augments,['vampire','vampire','vampire']);
   assert.throws(()=>lab.codexStep('nope',4000,{}));
 });
 
@@ -119,4 +124,28 @@ test('skill feedback writes keep the shared file shape and older verdicts', ()=>
   all=readFeedback(file);
   assert.ok(!all.vampire);
   assert.throws(()=>writeFeedback('nope',{text:'x'},file));
+});
+
+test('sessions isolate concurrent lab tabs so far-apart players do not teleport shared enemies', ()=>{
+  const lab=new EnemyLab({random:seeded(19)});
+  let a,b;
+  for (let k=0;k<35;k++) {
+    const t=1000+k*33;
+    a=lab.stepPlay('charger',t,{x:0,y:0,session:'tab-a'});
+    b=lab.stepPlay('charger',t+10,{x:2200,y:2000,session:'tab-b'});
+  }
+  assert.ok(a.enemies[0]&&Math.hypot(a.enemies[0].x,a.enemies[0].y)<500,'tab-a charger stays near (0,0)');
+  assert.ok(['windup','charge'].includes(a.enemies[0].phase),'tab-a charger winds up and charges normally');
+  assert.ok(b.enemies[0]&&Math.hypot(b.enemies[0].x-2200,b.enemies[0].y-2000)<700,'tab-b charger stays near (2200,2000)');
+
+  const beforeB=lab.sims.get('tab-b:charger');
+  lab.reset('charger',3000,'tab-a');
+  assert.strictEqual(lab.sims.get('tab-b:charger'),beforeB,'resetting tab-a leaves tab-b untouched');
+
+  const setup={loadout:['thrust','reverse','giant','accel'],spells:['blink','heal'],augments:[]};
+  const ca=lab.codexStep('thrust',1000,{x:0,y:0,hp:150,setup,session:'tab-a'});
+  const cb=lab.codexStep('thrust',1000,{x:2200,y:2000,hp:150,setup,session:'tab-b'});
+  assert.notStrictEqual(lab.sims.get('tab-a:codex:thrust'),lab.sims.get('tab-b:codex:thrust'));
+  assert.ok(ca.enemies.every(e=>Math.hypot(e.x,e.y)<700));
+  assert.ok(cb.enemies.every(e=>Math.hypot(e.x-2200,e.y-2000)<700));
 });

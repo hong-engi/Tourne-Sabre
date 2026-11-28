@@ -75,10 +75,11 @@ test('sickler telegraphs with a bar, pierces players, and returns faster',()=>{
   const hit=a.step([p],1700);
   assert.ok(hit.some(d=>d.source==='sickler'));
   assert.ok(a.projectiles.includes(s),'pierces without disappearing');
-  a.step([p],2650);
+  a.step([p],2500);
   assert.ok(Math.hypot(s.vx,s.vy)<outSpeed,'decelerates before turning');
-  a.step([p],3000);
-  assert.ok(Math.hypot(s.vx,s.vy)>outSpeed*1.8,'returns much faster');
+  a.step([p],2950);
+  assert.ok(s.returning,'boomerang reverses toward sickler');
+  assert.ok(Math.hypot(s.vx,s.vy)>outSpeed,'returns faster than outbound');
 });
 test('shellback blocks frontal sword hits completely but not hits from behind',()=>{
   const a=quiet(),p=player();

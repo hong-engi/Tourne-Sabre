@@ -9,7 +9,7 @@ router.get('/types',(req,res)=>res.json(lab.types()));
 router.get('/state',(req,res)=>{
   try {
     const types=String(req.query.types||'').split(',').filter(Boolean).slice(0,60);
-    const opts={attack:req.query.attack==='1',move:req.query.still!=='1'},now=Date.now();
+    const opts={attack:req.query.attack==='1',move:req.query.still!=='1',session:typeof req.query.session==='string'?req.query.session:''},now=Date.now();
     res.json(Object.fromEntries(types.map(t=>[t,lab.step(t,now,opts)])));
   } catch (err) {res.status(400).json({error:err.message});}
 });
@@ -17,7 +17,7 @@ router.post('/step/:type',(req,res)=>{
   try {res.json(lab.stepPlay(req.params.type,Date.now(),req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.post('/reset/:type',(req,res)=>{
-  try {lab.reset(req.params.type);res.json({ok:true});} catch (err) {res.status(400).json({error:err.message});}
+  try {lab.reset(req.params.type,Date.now(),(req.body&&req.body.session)||req.query.session||'');res.json({ok:true});} catch (err) {res.status(400).json({error:err.message});}
 });
 router.get('/notes',(req,res)=>res.json(readNotes()));
 router.put('/notes/:type',(req,res)=>{
@@ -29,7 +29,7 @@ router.post('/codex/:id/step',(req,res)=>{
   try {res.json(lab.codexStep(req.params.id,Date.now(),req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.post('/codex/:id/reset',(req,res)=>{
-  try {lab.codexReset(req.params.id,(req.body||{}).setup||{});res.json({ok:true});} catch (err) {res.status(400).json({error:err.message});}
+  try {lab.codexReset(req.params.id,(req.body||{}).setup||{},Date.now(),(req.body&&req.body.session)||req.query.session||'');res.json({ok:true});} catch (err) {res.status(400).json({error:err.message});}
 });
 router.get('/feedback',(req,res)=>res.json(readFeedback()));
 router.put('/feedback/:id',(req,res)=>{

@@ -1,12 +1,12 @@
 // drawLabScene draws the codex training ground: server skill zones, walls,
 // decoys and the knight's detached blades, without touching the game map.
-import {drawLabScene, addEffect, resetEffects} from './mapdraw';
+import {drawLabScene, drawLabPortrait, addEffect, resetEffects} from './mapdraw';
 const skillZoneFx=require('./skillZoneFx');
 
 function fakeContext(){
   const calls=[];
   const ctx=new Proxy({calls},{
-    get:(t,k)=>k in t?t[k]:(...args)=>{calls.push(k);return k==='measureText'?{width:10}:k==='createLinearGradient'||k==='createRadialGradient'?{addColorStop(){}}:undefined;},
+    get:(t,k)=>k in t?t[k]:(...args)=>{calls.push(k);return k==='measureText'?{width:10}:k==='getTransform'?{a:1,b:0,c:0,d:1,e:0,f:0}:k==='createLinearGradient'||k==='createRadialGradient'?{addColorStop(){}}:undefined;},
     set:(t,k,v)=>{t[k]=v;return true;},
   });
   return ctx;
@@ -53,4 +53,19 @@ test('lab scenes draw mirror clones, workshop dolls, reverse afterimage, echo zo
     walls:[],decoys:[{id:'d1',owner:'lab-dummy',x:60,y:40,left:1500}]};
   expect(()=>drawLabScene(ctx,scene,{width:640,height:420},3300,{at:3300,player})).not.toThrow();
   expect(ctx.calls.length).toBeGreaterThan(80);
+});
+
+test('lab scenes and portraits render bannerFlag, decoy, twinB gatekeeper and unknown types without throwing', () => {
+  resetEffects();
+  const ctx=fakeContext();
+  const getContextSpy=jest.spyOn(HTMLCanvasElement.prototype,'getContext').mockImplementation(()=>fakeContext());
+  const scene={type:'codex:enemies',dummy:{x:0,y:0,r:25,sw_angle:0,sw_r:65,sw_w:40,sw_h:100},enemies:[
+    {id:'e1',type:'bannerFlag',tier:'part',x:0,y:0,r:16,hp:20,hpmax:20,vx:0,vy:0},
+    {id:'e2',type:'decoy',tier:'part',x:60,y:0,r:19,hp:1,hpmax:1,vx:0,vy:0,revealed:true},
+    {id:'e3',type:'gatekeeper',tier:'elite',twinB:true,x:-60,y:0,r:28,hp:110,hpmax:110,vx:0,vy:0},
+    {id:'e4',type:'unknownPart',tier:'part',x:0,y:60,r:16,hp:10,hpmax:10,vx:0,vy:0},
+  ],projectiles:[],hazards:[]};
+  expect(()=>drawLabScene(ctx,scene,{width:640,height:420},1000)).not.toThrow();
+  expect(()=>drawLabPortrait(ctx,{type:'bannerFlag',r:16,hp:20},{width:160,height:160})).not.toThrow();
+  getContextSpy.mockRestore();
 });

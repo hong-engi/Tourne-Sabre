@@ -112,6 +112,7 @@ const ART={
   cannon:[['#2a2a2a','#505050','#909090','#e05040'],g=>{ellipse(g,8,10,4.5,4.5,1);rect(g,6,1,4,9,2);rect(g,6,1,4,1,0);}],
 };
 ART.decoy=ART.masker;
+ART.bannerFlag=ART.banner;
 export const NEW_ENEMY_ART=Object.keys(ART);
 function proceduralSprite(type){
   const [tones,paint]=ART[type],g=grid(16);
@@ -129,6 +130,7 @@ function proceduralSprite(type){
 export function createEnemySprite(type) {
   if (!masks[type] && ART[type]) return proceduralSprite(type);
   const rows = masks[type];
+  if (!rows) return null;
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(...rows.map(row => row.length)); canvas.height = rows.length;
   const ctx = canvas.getContext('2d');

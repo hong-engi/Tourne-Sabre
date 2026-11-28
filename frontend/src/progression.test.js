@@ -48,3 +48,13 @@ test('shield absorption and immortal are real defenses; last stand triggers once
   expect(resolveDamage({...p,...survived},50,4000).hp).toBe(0);
   expect(modifiers(['vitality','vitality']).maxHealth).toBe(100);
 });
+
+test('arena XP pickups are sparse and mostly small', () => {
+  const {PICKUP_COUNT,rollPickupXp}=require('./gameRules');
+  expect(PICKUP_COUNT).toBeLessThan(1000);
+  expect(rollPickupXp(()=>0)).toBe(1);
+  expect(rollPickupXp(()=>0.999)).toBe(16);
+  let sum=0;const n=5000;
+  for(let i=0;i<n;i++){const v=rollPickupXp();expect(v).toBeGreaterThanOrEqual(1);expect(v).toBeLessThanOrEqual(16);sum+=v;}
+  expect(sum/n).toBeLessThan(5);
+});

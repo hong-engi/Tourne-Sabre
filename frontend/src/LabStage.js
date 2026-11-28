@@ -12,6 +12,7 @@ const {modifiers}=require('./gameRules');
 
 export const POLL_MS=33;
 export const INTERP_DELAY=90;
+export const LAB_SESSION=`lab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
 const DEFAULT_HINT='방향키 이동 · Q 역회전 · W 가속 · E 찌르기 · R 거대화 · D/F 주문 · ⌘+방향키 적 전환';
 
 export function makeLabPlayer(kit={}){
@@ -21,6 +22,7 @@ export function makeLabPlayer(kit={}){
   if(kit.spells)me.spells=[...kit.spells];
   me.augments=[...(kit.augments||[])];
   me.lv=5;me.hp=150;me.hpmax=150;
+  me.noCooldown=true;
   me.skills=createSkills();
   me.swordPoses=[];
   me.blades=[];

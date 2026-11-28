@@ -63,7 +63,12 @@ test('exclusive and combo augments need their skills equipped; transcendent wait
  assert.equal(rules.tierOdds({},{level:14,owned:[]}).transcendent,0);
  assert.equal(rules.tierOdds({},{level:15,owned:[]}).transcendent,2);
  assert.equal(rules.tierOdds({transcendent:20},{level:15,owned:[]}).transcendent,10);
- assert.equal(rules.tierOdds({},{level:20,owned:['causalKnot']}).transcendent,0,'one per run');
+ const ownedOdds=rules.tierOdds({},{level:20,owned:['causalKnot']});
+ assert.equal(ownedOdds.transcendent,2);
+ assert.equal(ownedOdds.prismatic,20);
+ const secondT=rules.rollOffer(['causalKnot'],()=>0.99,kit,{},20);
+ assert.equal(secondT.tier,'transcendent');
+ assert.ok(!secondT.options.includes('causalKnot'));
  assert.ok(pick('rainbowKing').tier==='transcendent');
 });
 test('patched specs: X-Q12 adds side lines, X-W04 drops the slow',()=>{

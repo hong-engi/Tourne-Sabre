@@ -11,7 +11,8 @@
 .lab-tabs button,.lab-ghost{background:#13232b;color:#c9d4cc;border:1px solid #22363f;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
 .lab-tabs button.on{background:#c4eca6;color:#10201a;border-color:#c4eca6}
 .lab-tabs em{font-style:normal;opacity:.6;margin-left:6px;font-size:12px}
-.lab-ghost:hover,.lab-tabs button:hover:not(.on){border-color:#3f6253}
+.lab-ghost:hover:not(:disabled),.lab-tabs button:hover:not(.on){border-color:#3f6253}
+.lab-ghost:disabled{opacity:.4;cursor:default}
 .lab-search{background:#13232b;border:1px solid #22363f;color:#e4e9df;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;min-width:200px}
 .lab button:focus-visible,.lab input:focus-visible,.lab select:focus-visible,.lab textarea:focus-visible{outline:2px solid #c4eca6;outline-offset:2px}
 .lab-error{background:#3a1a18;border:1px solid #8a3a30;color:#ffd0c4;padding:10px 12px;border-radius:6px}
@@ -119,3 +120,7 @@
 .lab-fold-body{padding:0 10px 10px}
 .lab-fold-body>.codex-situation,.lab-fold-body>.lab-patterns{border:0;padding:0;margin:0;background:none}
 .lab-sidebar>.lab-note{min-height:240px}
+.codex-stack{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0c171d;border:1px solid #1d2e36;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;color:#c9d4cc}
+.codex-stack-controls{display:flex;align-items:center;gap:6px}
+.codex-stack-controls .lab-ghost{padding:2px 9px;line-height:1.3}
+.codex-stack-val{min-width:34px;text-align:center;font-variant-numeric:tabular-nums;color:#e4e9df}

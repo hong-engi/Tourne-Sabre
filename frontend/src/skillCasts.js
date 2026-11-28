@@ -70,7 +70,7 @@ export function castBook(player,id,now){
   const s=player.skills,spec=specFor(id,player.augments);
   if(!spec||player.stationary)return false;
   const b=bookState(s),mod=modifiers(player.augments),isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
-  const cooldown=spec.cooldown*(isQ?mod.hasteCooldown:1);
+  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:1);
   // Recast inside the window instead of a new cast.
   const r=b.recast[id];
   if(r&&now<r.until&&r.left>0){
@@ -88,19 +88,22 @@ export function castBook(player,id,now){
   // Charges (spare blink): refill one at a time.
   if(spec.charges){
     const max=spec.charges;
-    if(b.charges[id]===undefined)b.charges[id]=max;
-    while(b.charges[id]<max&&now>=(b.chargeAt[id]||0)&&b.chargeAt[id]){b.charges[id]++;b.chargeAt[id]=b.charges[id]<max?b.chargeAt[id]+cooldown:0;}
-    if(b.charges[id]<=0)return false;
-    b.charges[id]--;
-    if(!b.chargeAt[id])b.chargeAt[id]=now+cooldown;
-    cds[id]=b.charges[id]>0?0:b.chargeAt[id];
+    if(player.noCooldown){b.charges[id]=max;b.chargeAt[id]=0;cds[id]=0;}
+    else{
+      if(b.charges[id]===undefined)b.charges[id]=max;
+      while(b.charges[id]<max&&now>=(b.chargeAt[id]||0)&&b.chargeAt[id]){b.charges[id]++;b.chargeAt[id]=b.charges[id]<max?b.chargeAt[id]+cooldown:0;}
+      if(b.charges[id]<=0)return false;
+      b.charges[id]--;
+      if(!b.chargeAt[id])b.chargeAt[id]=now+cooldown;
+      cds[id]=b.charges[id]>0?0:b.chargeAt[id];
+    }
     // X-D09: the last charge gives a shield (server) and refills faster.
   } else {
-    if(now<(cds[id]||0))return false;
+    if(!player.noCooldown&&now<(cds[id]||0))return false;
   }
   const from={x:player.pos.x,y:player.pos.y};
   if(!startMove(player,spec.move,now))return false;
-  if(!spec.charges)cds[id]=now+cooldown;
+  if(!spec.charges)cds[id]=player.noCooldown?0:now+cooldown;
   (isQ?s.until:s.spellUntil)[id]=now+(spec.duration||0);
   s.castAt[id]=now;
   applyBuffs(player,spec,now);

@@ -8,7 +8,7 @@ import {mergeShots} from './map';
 import {bindGameInput} from './input';
 import {activate, skillSnapshot} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
-import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY} from './LabStage';
+import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import CodexLab from './CodexLab';
 import './EnemyLab.css';
 
@@ -110,7 +110,7 @@ export default function EnemyLab(){
             const body={
               x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
               sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
-              poses,bursts,skillState:skillSnapshot(me,started),
+              poses,bursts,skillState:skillSnapshot(me,started),session:LAB_SESSION,
             };
             const res=await fetch(`${API}/step/${selected}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
             scene=await res.json();at=performance.now();
@@ -126,7 +126,7 @@ export default function EnemyLab(){
               if(me.hp<=0)me.hp=me.hpmax;
             }
           }else{
-            const params=new URLSearchParams({types:selected,attack:attack?'1':'0',still:still?'1':'0'});
+            const params=new URLSearchParams({types:selected,attack:attack?'1':'0',still:still?'1':'0',session:LAB_SESSION});
             const data=await fetch(`${API}/state?${params}`).then(r=>r.json());
             at=performance.now();
             if(stop)return;
@@ -207,7 +207,7 @@ export default function EnemyLab(){
     const entry=scenes.current[type];
     if(entry){entry.enemyMotion.clear();entry.dummyMotion.clear();entry.projectiles={list:[],at:0};entry.seenBlasts?.clear();entry.resetCamera=true;}
     if(playable){meRef.current=makeLabPlayer();resetEffects();}
-    return fetch(`${API}/reset/${type}`,{method:'POST'});
+    return fetch(`${API}/reset/${type}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:LAB_SESSION})});
   };
 
   const stepSelected=delta=>{
