@@ -219,13 +219,15 @@ function tick(now = Date.now()) {
     for (const socket of ioRef.sockets.sockets.values()) {
       const pid = socket.data && socket.data.pid;
       const me = pid && playerdb.get(pid);
-      if (!me || me.hp <= 0) continue;
-      if (me.mode === 'pve') {
+      if (!me) continue;
+      // A dead player gets no more arena frames, but must still receive the
+      // final hp=0 record below, or the client never learns it died.
+      if (me.hp > 0 && me.mode === 'pve') {
         const pveState = arenaFor(me._id).state(now);
         pveState.mode = 'pve';
         pveState.players = [progression.playerPublic(me, now)];
         (socket.volatile || socket).emit('arena:state', filterStateForPlayer(pveState, me));
-      } else {
+      } else if (me.hp > 0) {
         if (!pvpShared) {
           pvpShared = pvpArena.state(now);
           pvpShared.mode = 'pvp';

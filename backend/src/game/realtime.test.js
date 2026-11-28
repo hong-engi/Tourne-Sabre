@@ -117,6 +117,26 @@ test('runtime tick broadcasts pvp arena:state and isolated pve arena:state per s
   assert.equal(mesAfter[1].payload.hp, 80);
 });
 
+test('a player killed on the server still receives the final hp=0 record', () => {
+  const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
+  runtime.initPlayerMode(p, 'pve', 1000);
+  const emitted = [];
+  const fakeSocket = { data: { pid: 'p1' }, emit(event, payload) { emitted.push({ event, payload }); } };
+  runtime.setIo({ engine: { clientsCount: 1 }, sockets: { sockets: new Map([['s1', fakeSocket]]) } });
+  runtime.tick(1000);
+  progression.damageSync('p1', 9999, 1020);
+  assert.ok(playerdb.get('p1').hp <= 0);
+  const before = emitted.length;
+  runtime.tick(1050);
+  const after = emitted.slice(before);
+  assert.equal(after.filter(e => e.event === 'arena:state').length, 0, 'no more arena frames once dead');
+  const mes = after.filter(e => e.event === 'arena:me');
+  assert.equal(mes.length, 1);
+  assert.equal(mes[0].payload.hp, 0);
+  runtime.tick(1100);
+  assert.equal(emitted.length, before + 1, 'the death record is sent once');
+});
+
 test('enemy snapshots leave server-only AI fields behind and round floats', () => {
   const { EnemyArena, SERVER_ONLY } = require('./enemies');
   const a = new EnemyArena(() => 0.37);
