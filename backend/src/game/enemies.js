@@ -31,7 +31,6 @@ const TYPES = {
 };
 // Client-triggered area attacks. The server owns radius, damage and cooldown.
 const BURSTS = {
-  nova:{radius:300,power:7},
   blinkStrike:{radius:140,power:2.5},
   slam:{radius:260,power:2.5,push:1800},
   aftershock:{radius:170,power:1.5,push:600},
@@ -831,7 +830,7 @@ class EnemyArena {
       players.forEach(target=>{
         const pull=modifiers(target.augments);
         const distance=Math.hypot(target.x-e.x,target.y-e.y);
-        if (pull.tempest && target.skillState?.fast && distance>30 && distance<260) {e.x+=(target.x-e.x)/distance*85*dt;e.y+=(target.y-e.y)/distance*85*dt;}
+        if (pull.tempest && target.skillState?.fast && distance>30 && distance<300) {e.x+=(target.x-e.x)/distance*160*dt;e.y+=(target.y-e.y)/distance*160*dt;}
         // Gravity: a constant pull toward the player.
         if (pull.gravity && distance>target.r+e.r+10 && distance<320) {e.x+=(target.x-e.x)/distance*75*dt;e.y+=(target.y-e.y)/distance*75*dt;}
       });
@@ -1011,7 +1010,8 @@ class EnemyArena {
     const base=stats(player.lv,player.augments).damage*mod.damageScale*bossMult;
     // Riposte: for 1s after a halved hit, sword hits deal +200%.
     const riposte=mod.riposte && now<(state.riposteUntil||0);
-    const berserk=mod.berserk && player.hp<=(player.hpmax||100)/2;
+    // Berserk: x1.5 at 60% health or less, x2.5 at 30%, x4 at 10%.
+    const berserk=!mod.berserk?1:player.hp<=(player.hpmax||100)*.1?4:player.hp<=(player.hpmax||100)*.3?2.5:player.hp<=(player.hpmax||100)*.6?1.5:1;
     const brink=mod.brink && player.hp<=(player.hpmax||100)*.3;
     // First beat: the first main-blade hit after 3s without one.
     let firstBeat=mod.firstBeat && now-state.lastHitAt>=3000;
@@ -1040,9 +1040,11 @@ class EnemyArena {
       const reverse=reverseState?reverseState.get(blade):state;
       if(mod.reverse&&Number.isFinite(skill.reverseToken)&&reverse.token!==skill.reverseToken){reverse.token=skill.reverseToken;reverse.charges=5;}
       if (main && reverse.charges>0) {factor*=2;reverse.charges--;}
-      if (berserk) factor*=1.5;
+      factor*=berserk;
       if (brink) factor*=1.35;
-      if (main && firstBeat) {factor*=1.5;firstBeat=false;}
+      // First beat: the first hit after 3s quiet opens a 2s +200% window.
+      if (main && firstBeat) {state.firstBeatUntil=now+2000;firstBeat=false;}
+      if (main && now<(state.firstBeatUntil||0)) factor*=3;
       if (mod.critEdge && this.random()<.2) factor*=1.5;
       if (main) state.lastHitAt=now;
       if (riposte && main) factor*=3;
@@ -1079,8 +1081,7 @@ class EnemyArena {
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,3);
         for (const o of targets) this.damageEnemy(o,Math.max(1,Math.round(base*.6)),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
       }
-      if (caster && mod.quake && skill.giant && tip && now>=state.quakeAt) {
-        state.quakeAt=now+600;
+      if (caster && mod.quake && skill.giant && tip) {
         this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,damage:0,shockwave:true});
         this.enemies.forEach(other=>{
           if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<110) this.damageEnemy(other,Math.round(damage*.6),id,{flags:{shock:true}},now);
@@ -1183,16 +1184,16 @@ class EnemyArena {
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,...(orbs?{orbs:orbs.up.slice()}:{})};
   }
-  // Breather: 1% max health per second once 6s pass without being hurt.
+  // Breather: 2% max health per second once 5s pass without being hurt.
   breathe(id,player,state,mod,now) {
     if (!mod.breather) return 0;
-    const calm=now-(this.lastHurt.get(id) ?? -Infinity)>=6000;
+    const calm=now-(this.lastHurt.get(id) ?? -Infinity)>=5000;
     if (!calm) {state.regenAt=0;return 0;}
     if (!state.regenAt) {state.regenAt=now;return 0;}
     const seconds=Math.floor((now-state.regenAt)/1000);
     if (seconds<1) return 0;
     state.regenAt+=seconds*1000;
-    return Math.round((player.hpmax||100)*.01*Math.min(seconds,5));
+    return Math.round((player.hpmax||100)*.02*Math.min(seconds,5));
   }
   burst(player,state,mod,base,burst,now) {
     const spec=BURSTS[burst&&burst.kind];
@@ -1218,7 +1219,6 @@ class EnemyArena {
       if (now>=castState.aftershockUntil) return;
       castState.aftershockUntil=0;
     } else if (!mod[burst.kind]) return;
-    if (burst.kind==='nova') {if ((player.lv||1)<=state.novaLevel) return;state.novaLevel=player.lv;}
     if (burst.kind==='blinkStrike') {
       if (!this.noCooldown&&now<(state.burstAt.blinkStrike||0)) return;
       state.burstAt.blinkStrike=now+SPELLS.find(s=>s.id==='blink').cooldown*.8;

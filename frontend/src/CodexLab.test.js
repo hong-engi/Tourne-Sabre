@@ -67,7 +67,6 @@ test('scenarios equip the needed kit and build the trigger situation', () => {
   expect(scenarioFor(item('swordWall')).setup.pack).toBe(7);
   expect(scenarioFor(item('timeShell')).spells[0]).toBe('heal');
   expect(scenarioFor(item('afterimage')).loadout[0]).toBe('dash');
-  expect(scenarioFor(item('nova')).levelUp).toBe(true);
   expect(scenarioFor(item('scarCollector')).spells).toContain('ignite');
   for(const id of ['mirror','xD01','echoArt','timeSplitter','workshopHeart','causalKnot','bladeRain','kingsMarch','afterimage','phoenix']){
     expect(item(id).fx).toBeTruthy();

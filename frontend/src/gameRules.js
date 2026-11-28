@@ -62,19 +62,18 @@ const AUGMENTS = [
   {id:'turretTwin',tree:'titan',name:'포병대',tier:'silver',requires:'turret',description:'검 포탑을 2번까지 충전해 연달아 세울 수 있다 · 지속시간 +3초'},
   {id:'aftershock',tree:'titan',name:'여진',tier:'silver',requires:'slam',description:'내려찍기 0.6초 뒤 같은 자리에 여진이 한 번 더 터진다 (공격력 150%)'},
   {id:'wildfire',tree:'storm',name:'들불',tier:'silver',requires:'ignite',description:'불타는 적이 죽으면 주변 220 안의 가까운 적 둘에게 불이 옮겨 붙는다'},
-  {id:'frenzy',tree:'storm',name:'칼춤',tier:'silver',requires:'twinBlade',description:'쌍검이 떠 있는 동안 처치할 때마다 쌍검 지속시간 +0.5초 (한 번 시전에 최대 +4초)'},
-  {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',description:'3초 동안 검을 맞히지 않았다면 다음 본체 검 적중 피해 +50%'},
-  {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',description:'경험치 결정을 줍는 반경 +35%'},
-  {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'6초간 피해를 받지 않으면 초당 최대 체력 1% 회복'},
+  {id:'frenzy',tree:'storm',name:'칼춤',tier:'silver',requires:'twinBlade',description:'쌍검을 시전하는 동안 처치 시 지속시간이 0.5초 증가합니다.'},
+  {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',description:'3초 동안 검을 맞히지 않으면 검이 크게 커진다 · 그 상태로 맞히면 2초 동안 검 피해 +200%'},
+  {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',description:'경험치 결정이 두 배 거리에서 자석처럼 끌려온다 · 얻는 경험치 +25%'},
+  {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'5초간 피해를 받지 않으면 초당 최대 체력 2% 회복'},
 
   // Gold: what used to be the rarest tier.
-  {id:'tempest',tree:'storm',name:'태풍',tier:'gold',requires:'accel',description:'회전 가속 중 주변 적을 끌어당긴다'},
-  {id:'nova',tree:'storm',name:'레벨업 폭발',tier:'gold',description:'주변 적에게 공격력 700% 피해'},
-  {id:'quake',tree:'titan',name:'지각 붕괴',tier:'gold',requires:'giant',description:'거대 검 중 검 끝 적중 시 충격파 (0.6초 간격)'},
-  {id:'colossus',tree:'titan',name:'거상',tier:'gold',description:'검 길이 ×1.6 · 최대 체력 +100'},
-  {id:'glassCannon',tree:'titan',name:'유리 대포',tier:'gold',description:'최대 체력 ×0.75 · 모든 검 피해 ×1.55'},
-  {id:'twin',tree:'lance',name:'쌍아',tier:'gold',requires:'thrust',description:'찌르기를 최대 3회 충전'},
-  {id:'berserk',tree:'lance',name:'광전사',tier:'gold',description:'체력 50% 이하일 때 검 피해 ×1.5'},
+  {id:'tempest',tree:'storm',name:'태풍',tier:'prismatic',requires:'accel',description:'회전 가속 동안 주변 적을 끌어당기고 무적이 된다 · 대신 회전 가속 지속시간 -1초'},
+  {id:'quake',tree:'titan',name:'지각 붕괴',tier:'gold',requires:'giant',description:'거대 검 동안 검 끝으로 맞히면 그 자리에 충격파가 터져, 반경 110 안의 다른 적에게 그 타격 피해의 60%를 준다'},
+  {id:'colossus',tree:'titan',name:'거상',tier:'gold',description:'최대 체력 +50% · 검 길이 ×1.6 (다른 길이 증가와 곱해진다)'},
+  {id:'glassCannon',tree:'titan',name:'유리 대포',tier:'gold',description:'최대 체력의 25%가 영구히 빈칸으로 남는다 (75%까지만 찬다, 앞으로 늘어나는 체력도 마찬가지) · 모든 검 피해 ×1.5'},
+  {id:'twin',tree:'lance',name:'쌍아',tier:'gold',requires:'thrust',description:'찌르기를 최대 3회 충전 · 찌르기 대기시간 -10%'},
+  {id:'berserk',tree:'lance',name:'광전사',tier:'gold',description:'체력 60% 이하일 때 검 피해 ×1.5, 30% 이하일 때 ×2.5, 10% 이하일 때 ×4'},
   {id:'mirror',tree:'lance',name:'분신',tier:'gold',requires:['blink','thrust','dash'],description:'점멸·찌르기·돌진 베기 뒤 그 자리에 2초간 검을 휘두르는 분신이 남는다 (피해 80%)'},
   {id:'immortal',tree:'resolve',name:'불사',tier:'gold',description:'한 판에 한 번 치명상 생존 · 체력 1 · 2초 무적'},
   {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',description:'구슬 6개가 몸 주위를 돈다. 적에 닿으면 공격력 70% 피해를 주고, 날아오는 투사체에 닿으면 막아 준다. 닿은 구슬은 사라지고 1.5초마다 하나씩 다시 생긴다'},
@@ -246,15 +245,15 @@ function modifiers(owned) {
   return {own, spin:1+.3*n('spin'),
     hasteCooldown:Math.max(1-CAPS.cooldownReduction,.9**n('haste')*(has('perpetual')?.7:1)*(has('timeSplitter')?.85:1)),
     length:Math.min(CAPS.length,(1+.3*n('length'))*(has('colossus')?1.6:1)*(has('titanForm')?2:1)), width:has('titanForm')?1.5:1,
-    giantDuration:3000+1000*n('duration'), giantCooldownCut:1000*n('duration'), thrustCooldown:.9**(n('reach')+n('pierce')), dashInvulnerable:660+(has('hookStep')||has('chainRush')?400:0), fortressLength:has('fortress')?1.3:1, reach:1+.75*n('reach')+.5*n('pierce'), pierce:1,
-    maxHealth:100*n('colossus'), healthScale:has('glassCannon')?.75:1,
+    giantDuration:3000+1000*n('duration'), giantCooldownCut:1000*n('duration'), thrustCooldown:.9**(n('reach')+n('pierce')+n('twin')), dashInvulnerable:660+(has('hookStep')||has('chainRush')?400:0), fortressLength:has('fortress')?1.3:1, reach:1+.75*n('reach')+.5*n('pierce'), pierce:1,
+    hpScale:has('colossus')?1.5:1, hpCapRatio:has('glassCannon')?.75:1,
     movement:(1+.25*n('fleet'))*(has('titanForm')?.85:1),
     damageTaken:Math.max(1-CAPS.damageReduction,.9**n('armor')), thornsPower:has('thorns')?1.5:0,
     lightningChance:has('lightning')?.3:0, corpseBomb:has('corpseBomb')?.15:0, orbs:has('orb')?6:0,
     vampireHeal:8*n('vampire'), longThrow:1+.25*n('longThrow'), throwSize:1+.15*n('longThrow'), boomerangCooldown:.9**n('longThrow'),
-    momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**n('momentum'), xpScale:has('harvest')?1.25:1, contactTaken:has('thorns')?.2:1,
-    damageScale:(has('glassCannon')?1.55:1)*(has('titanForm')?1.5:1)*(has('debt')?1.25:1),
-    healScale:has('debt')?.8:1, pickupRange:has('scent')?1.35:1,
+    momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**n('momentum'), xpScale:(has('harvest')?1.25:1)*(has('scent')?1.25:1), contactTaken:has('thorns')?.2:1,
+    damageScale:(has('glassCannon')?1.5:1)*(has('titanForm')?1.5:1)*(has('debt')?1.25:1),
+    healScale:has('debt')?.8:1, magnet:has('scent'),
     thrustCharges:has('twin')?3:1,
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
     tip:has('tip'),quake:has('quake'),pursuit:has('pursuit'),execute:has('execute'),
@@ -264,14 +263,16 @@ function modifiers(owned) {
     lightning:has('lightning'),orb:has('orb'),bloodlust:has('bloodlust'),doubleEdge:has('doubleEdge'),
     guillotine:has('guillotine'),riposte:has('riposte'),blinkStrike:has('blinkStrike'),parry:has('parry'),
     turretTwin:has('turretTwin'),aftershock:has('aftershock'),wildfire:has('wildfire'),frenzy:has('frenzy'),
-    nova:has('nova'),glassCannon:has('glassCannon'),mirror:has('mirror'),chrono:has('chrono'),
+    glassCannon:has('glassCannon'),mirror:has('mirror'),chrono:has('chrono'),
     bladeStorm:has('bladeStorm'),stormLord:has('stormLord'),perpetual:has('perpetual'),titanForm:has('titanForm'),
     chainReaction:has('chainReaction'),firstBeat:has('firstBeat'),breather:has('breather'),accent:has('accent'),critEdge:has('critEdge'),stormMath:has('stormMath'),brink:has('brink'),guardians:has('guardians'),vampLord:has('vampLord'),gravity:has('gravity')};
 }
+// 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
+function hpCap(hpmax,owned) {return Math.round((hpmax||100)*modifiers(owned).hpCapRatio);}
 function stats(level,owned) {
   const mod=modifiers(owned);
   const growth=1.1**(Math.max(1,level||1)-1);
-  return {hpmax:Math.round((100*growth+mod.maxHealth)*mod.healthScale), damage:10*growth};
+  return {hpmax:Math.round(100*growth*mod.hpScale), damage:10*growth};
 }
 function resolveDamage(p,amount,now) {
   let shield=p.shieldUntil>now ? p.shield || 0 : 0;
@@ -302,4 +303,4 @@ const BOSS_PVE_FREE_MS = 30000;
 function levelToThreat(lv){
   return Math.max(1,Math.ceil((Number(lv)||1)/2));
 }
-module.exports={specFor:BOOK.specFor,CODES:BOOK.CODES,LATE_LEVEL,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,levelToThreat,TREES,TIERS,BASE_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage};
+module.exports={hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,LATE_LEVEL,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,levelToThreat,TREES,TIERS,BASE_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage};

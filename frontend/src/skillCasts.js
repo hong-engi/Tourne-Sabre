@@ -118,7 +118,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xQ01','xE02','xR02','magnetLeap','chainRush','xD01','xF03','combo1','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
+const CAST_HOOKS=['xQ01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','combo1','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
 export function castClassic(player,id,now,from){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;

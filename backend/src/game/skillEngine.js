@@ -159,6 +159,11 @@ const methods={
   },
   // Hooks for the original abilities' exclusive augments and the combos.
   castHooks(ctx,skill,spec){
+    // 태풍: invulnerable for the whole (1s shorter) spin-up.
+    if (skill==='accel'&&ctx.mod.own.tempest&&!ctx.source) {
+      const accel=SKILLS.find(s=>s.id==='accel'),until=ctx.now+(accel?accel.duration:3000)-1000;
+      this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
+    }
     const {mod,sk,now}=ctx,own=mod.own,f=(o)=>this.addZone(ctx,skill,o);
     if (skill==='reverse'&&own.xQ01) {
       const z=f({shape:'circle',at:'self',follow:true,r:170,delay:300,last:300,power:.8,tag:'afterSpin'});

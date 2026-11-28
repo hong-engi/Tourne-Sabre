@@ -106,7 +106,7 @@ function setupFrom(sc,o,item){
   const count=Math.max(1,Math.min(maxStack,o.stack||1));
   const augments=maxStack>1?Array(count).fill(item.id):sc.setup.augments;
   const mod=rules.modifiers(augments);
-  const hpmax=Math.round((sc.setup.hpmax+mod.maxHealth)*mod.healthScale);
+  const hpmax=Math.round(sc.setup.hpmax*mod.hpScale);
   return {...sc.setup,augments,hpmax,pack:o.crowd?7:4,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen,shooters:o.shooters};
 }
 
@@ -134,13 +134,13 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
   const lockHp=me=>{
     const o=optsRef.current;
     if(o.lowHp){const cap=Math.max(1,Math.round(me.hpmax*o.hpRatio));if(me.hp>cap||me.hp<=0)me.hp=cap;}
-    else if(me.hp<=0)me.hp=me.hpmax;
+    else if(me.hp<=0)me.hp=rules.hpCap(me.hpmax,me.augments);
   };
 
   // Fresh knight with this item's kit whenever the setup or run changes.
   useEffect(()=>{
     const me=makeLabPlayer(setup);
-    me.lv=setup.lv;me.hpmax=setup.hpmax;me.hp=setup.hpmax;lockHp(me);
+    me.lv=setup.lv;me.hpmax=setup.hpmax;me.hp=rules.hpCap(setup.hpmax,me.augments||setup.augments);lockHp(me);
     meRef.current=me;
     resetEffects();pendingSpells.current=[];
     delete scenes.current[key];
@@ -191,7 +191,6 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
         if(o.levelUp&&started>=nextLevel){
           nextLevel=started+LEVEL_UP_EVERY;me.lv+=1;
           addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`);
-          if(rules.modifiers(me.augments).nova){me.skills.bursts.push({kind:'nova',x:me.pos.x,y:me.pos.y});addEffect('nova',me.pos,'');}
         }
         try{
           const body={x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
@@ -212,7 +211,8 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           if(me.shieldUntil<at)me.shield=0;
           const shieldGain=(result.shieldGained||0)+(result.shieldAdd||0);
           if(shieldGain>0||result.shield>0){me.shield=Math.min(me.hpmax*.6,Math.max(me.shield||0,result.shield||0)+shieldGain);me.shieldUntil=at+(result.shieldMs||5000);}
-          if(result.heal>0){me.hp=Math.min(me.hpmax,me.hp+result.heal);addEffect('heal',me.pos,`+${result.heal}`);}
+          if(result.hits.some(h=>h.damage>0))me.skills.lastHitAt=at;
+          if(result.heal>0){me.hp=Math.min(rules.hpCap(me.hpmax,me.augments),me.hp+result.heal);addEffect('heal',me.pos,`+${result.heal}`);}
           if(result.hpCost>0)me.hp=Math.max(1,me.hp-result.hpCost);
           if(result.shieldGained||result.shield||result.shieldAdd)addEffect('shield',me.pos,'보호막');
           for(const c of scene.corrections||[]){me.pos.x+=c.dx||0;me.pos.y+=c.dy||0;me.speed.x+=(c.dvx||0)/30;me.speed.y+=(c.dvy||0)/30;}

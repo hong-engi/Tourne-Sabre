@@ -398,7 +398,7 @@
     ctx.save();ctx.globalAlpha*=clamp(left/240);ctx.lineCap='round';ctx.lineJoin='round';
     // Body: stacked soft strokes along the bow read as one solid curtain.
     [[h,'rgba(120,200,255,.12)'],[h*.72,'rgba(150,220,255,.18)'],[h*.46,'rgba(185,235,255,.26)'],[h*.2,'rgba(225,248,255,.5)']]
-      .forEach(([w,c])=>{curve(0,0,1);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();});
+      .forEach(layer=>{curve(0,0,1);ctx.strokeStyle=layer[1];ctx.lineWidth=layer[0];ctx.stroke();});
     // Edges.
     curve(-h*.42,0,1);ctx.strokeStyle='rgba(210,245,255,.55)';ctx.lineWidth=1.5;ctx.stroke();
     curve(h*.42,0,1);ctx.strokeStyle='rgba(210,245,255,.35)';ctx.lineWidth=1;ctx.stroke();

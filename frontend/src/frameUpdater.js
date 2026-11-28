@@ -16,8 +16,6 @@ export function gainXp(me,xp,now=performance.now()){
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).
-    const nova=!!modifiers(me.augments).nova;
-    if(nova){me.skills.bursts.push({kind:'nova',x:me.pos.x,y:me.pos.y});addEffect('nova',me.pos,'');}
   }
   if(offerCount(me.lv)<=offers||me.mode==='pvp')return;
   // Opening the picker covers the arena, so leave the visual cue time to read.
@@ -107,6 +105,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
     if(result.hits.some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
     applyBookResult(me,result,performance.now());
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
+    if(count)me.skills.lastHitAt=performance.now();
     chainRefund(me,count,performance.now());
     executeRefund(me,result.thrustKills,performance.now());
     addKills(me,kills,performance.now());
@@ -115,7 +114,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
     if(result.shieldGained)addEffect('shield',me.pos,'보호막');
     if(result.bossKill)addEffect('level',me.pos,'보스 처치 버프!');
   },now);
-  const pickupScale=mod.pickupRange,harvest=!!mod.harvest;
+  const magnet=!!mod.magnet,harvest=!!mod.harvest;
   let bladeReach=0;
   if(harvest){
     for(const b of me.blades){
@@ -123,10 +122,13 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
       if(reach>bladeReach)bladeReach=reach;
     }
   }
-  const maxItemCheck=Math.max((me.r+14)*pickupScale,bladeReach+14);
+  const maxItemCheck=Math.max((me.r+14)*(magnet?2:1),bladeReach+14);
   for(const row of map.itemList){
     if(Math.abs(row.x-me.pos.x)>maxItemCheck||Math.abs(row.y-me.pos.y)>maxItemCheck)continue;
-    const touching=Math.hypot(row.x-me.pos.x,row.y-me.pos.y)<=(me.r+row.r)*pickupScale||
+    // 경험의 향기: crystals within twice the pickup reach fly to the player.
+    const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=me.r+row.r;
+    if(magnet&&gap>reach&&gap<=reach*2){const step=Math.min(gap-reach*.9,640*dt);row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;}
+    const touching=Math.hypot(row.x-me.pos.x,row.y-me.pos.y)<=reach||
       (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:row.x,y:row.y,r:row.r})));
     if(touching&&!map.pendingItems.has(row._id)){
       const item=Item.schemaItem(row);

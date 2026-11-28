@@ -325,6 +325,18 @@ const paintOrb=(ctx,w,h,radius)=>{circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
+  // Tip augments: the outer 20% of the blade glows so the sweet spot reads.
+  if(p.combatState?.tipGlow){
+    const pulse=reduced?.7:.6+.25*Math.sin(time/110),d=p.r+p.sw_r+p.sw_h*.4;
+    ctx.save();ctx.rotate(-p.sw_angle);ctx.translate(0,-d);
+    ctx.globalCompositeOperation='lighter';
+    if(!reduced){ctx.shadowColor='#ffe9a0';ctx.shadowBlur=14;}
+    ctx.beginPath();ctx.ellipse(0,0,Math.max(6,p.sw_w*.45),p.sw_h*.11,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,236,160,${.38*pulse})`;ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,0,Math.max(3,p.sw_w*.18),p.sw_h*.08,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,235,${.55*pulse})`;ctx.fill();
+    ctx.restore();
+  }
 }
 // The doubleEdge back blade and orbs travel with the player.
 function extraBlades(ctx,p,time,reduced){
@@ -489,6 +501,13 @@ function actor(ctx, p, own, x, y, time, reduced) {
   ctx.shadowBlur=0;
   const health = Math.max(0, Math.min(1, p.hp / p.hpmax));
   ctx.fillStyle = '#061018'; ctx.fillRect(-27, height / 2 + 10, 54, 7);
+  // 유리 대포: the locked part of the bar stays hatched and empty.
+  const capRatio=p.hpCapRatio||1;
+  if(capRatio<1){
+    const x0=-24+capRatio*48,w=(1-capRatio)*48;
+    ctx.fillStyle='#2a1a22';ctx.fillRect(x0,height/2+12,w,3);
+    ctx.fillStyle='#5a3442';for(let i=0;i<w;i+=4)ctx.fillRect(x0+i,height/2+12,1.5,3);
+  }
   ctx.fillStyle = own ? '#a5ead0' : '#efa184'; ctx.fillRect(-24, height / 2 + 12, health * 48, 3);
   // Shield sits right after the health, pushed back inside the bar when full.
   const shieldFrac=Math.max(0,Math.min(1,(p.shield||0)/p.hpmax));

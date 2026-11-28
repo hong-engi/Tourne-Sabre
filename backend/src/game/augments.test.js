@@ -80,15 +80,12 @@ test('blink-only augments are offered only to players who brought blink',()=>{
  let seed=3;const random=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let i=0;i<200;i++)assert.ok(!(rollOffer([],random,['ghost','heal'])?.options||[]).includes('blinkStrike'));
 });
-test('extra blades need their augment, and nova fires once per level',()=>{
+test('extra blades need their augment; nova bursts are gone',()=>{
  const a=new EnemyArena(()=>0),player=p();const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=0;e.y=110;
  const back={blade:'back',sw_angle:Math.PI,sw_r:40,sw_w:30,sw_h:60,power:.6};
  assert.equal(a.attack({...player,poses:[back]},1000).hits.length,0,'no doubleEdge');
  assert.equal(a.attack({...player,augments:['doubleEdge'],poses:[back]},1200).hits[0].damage,6);
- const nova={...player,augments:['nova'],lv:2,sw_angle:Math.PI,bursts:[{kind:'nova',x:0,y:0}]};
- assert.ok(a.attack(nova,1400).hits.some(h=>h.burst==='nova'));
- assert.ok(!a.attack(nova,1600).hits.some(h=>h.burst==='nova'),'same level again');
- assert.ok(!a.attack({...player,sw_angle:Math.PI,lv:3,bursts:[{kind:'nova',x:0,y:0}]},1800).hits.some(h=>h.burst),'needs nova');
+ assert.ok(!a.attack({...player,augments:['nova'],sw_angle:Math.PI,lv:3,bursts:[{kind:'nova',x:0,y:0}]},1800).hits.some(h=>h.burst),'nova was removed');
 });
 test('revised augments: corpse bomb cap, no chained corpse bombs, riposte window, vampire kill cap',()=>{
  const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),sw_angle:0,augments:['corpseBomb']};
@@ -109,7 +106,8 @@ test('new augments: first beat, accent, debt, storm math, breather',()=>{
   const e=a.spawn(pl,'charger');e.hp=e.hpmax=5000;e.x=0;e.y=-90;
   return {a,pl,e,swing:{...pl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]}};};
  let t=mk(['firstBeat']);
- assert.equal(t.a.attack(t.swing,5000).hits[0].damage,15);assert.equal(t.a.attack(t.swing,5250).hits[0].damage,10);
+ assert.equal(t.a.attack(t.swing,5000).hits[0].damage,30,'first hit after 3s: +200%');assert.equal(t.a.attack(t.swing,5250).hits[0].damage,30,'2s window');
+ assert.equal(t.a.attack(t.swing,7300).hits[0].damage,10,'window over');
  t=mk(['accent']);t.a.attack(t.swing,1000);t.a.attack(t.swing,1250);
  assert.ok(t.a.attack(t.swing,1500).hits.some(h=>h.aug==='accent'&&h.damage===12));
  t=mk(['debt']);assert.equal(t.a.attack(t.swing,1000).hits[0].damage,13);
@@ -117,12 +115,13 @@ test('new augments: first beat, accent, debt, storm math, breather',()=>{
  let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===14)||bolt;
  assert.ok(bolt);
  t=mk(['breather']);t.a.lastHurt.set('p',0);t.a.attack(t.swing,6000);
- assert.equal(t.a.attack(t.swing,8100).heal,2);
+ assert.equal(t.a.attack(t.swing,8100).heal,4,'2% per second after 5s calm');
 });
 test('new augments are offered and capped like the rest',()=>{
  const {AUGMENTS,modifiers}=require('../../../frontend/src/gameRules');
  for(const id of ['firstBeat','scent','breather','accent','critEdge','debt','stormMath','brink'])assert.ok(AUGMENTS.some(a=>a.id===id),id);
- assert.equal(modifiers(['scent']).pickupRange,1.35);assert.equal(modifiers(['debt']).healScale,.8);
+ assert.equal(modifiers(['scent']).magnet,true);assert.equal(modifiers(['scent','harvest']).xpScale,1.5625);
+ assert.equal(modifiers(['twin']).thrustCooldown,.9);assert.equal(modifiers(['debt']).healScale,.8);
 });
 
 test('wildfire jumps to the two nearest enemies within 220',()=>{
@@ -133,4 +132,19 @@ test('wildfire jumps to the two nearest enemies within 220',()=>{
  a.burn(dead,'p',5,1000);dead.hp=1;a.damageEnemy(dead,10,'p',{},1000);
  assert.ok(n1.burnUntil>1000&&n2.burnUntil>1000,'two nearest catch fire');
  assert.ok(!(n3.burnUntil>1000),'only two');assert.ok(!(far.burnUntil>1000),'out of range');
+});
+
+test('berserk tiers, glass cannon empty bar, colossus +50% health, tempest invulnerability',()=>{
+ const rules=require('../../../frontend/src/gameRules');
+ assert.equal(rules.stats(1,['colossus']).hpmax,150);
+ assert.equal(rules.stats(1,['glassCannon']).hpmax,100,'max health is unchanged');
+ assert.equal(rules.hpCap(100,['glassCannon']),75,'but only 75% can fill');
+ assert.equal(rules.hpCap(200,['glassCannon']),150,'growth keeps the same empty share');
+ const hit=hp=>{const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),hp,hpmax:100,augments:['berserk']};
+  const e=a.spawn(pl,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
+  return a.attack({...pl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000).hits[0].damage;};
+ assert.equal(hit(70),10);assert.equal(hit(60),15);assert.equal(hit(30),25);assert.equal(hit(10),40);
+ const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),loadout:['accel','giant','thrust','reverse'],augments:['tempest']};
+ a.attack({...pl,bursts:[{kind:'cast',id:'accel',x:0,y:0,ox:0,oy:0,dx:0,dy:-1}]},1000);
+ assert.equal(a.invulnerableUntil.get('p'),3000,'invulnerable for the 2s spin-up');
 });

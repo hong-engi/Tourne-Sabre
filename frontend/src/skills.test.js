@@ -213,10 +213,11 @@ test('artillery stocks two turret charges that refill one at a time',()=>{
 test('execute refunds 3s per thrust kill and rolls overflow into the next charge',()=>{
   const p=loadoutPlayer(['thrust','giant','accel','reverse']);p.augments=['execute','twin'];
   for(const t of [0,400,800]){updateWeapon(p,t,1/60);expect(activate(p,'KeyQ',t)).toBe('thrust');}
-  expect(p.skills.charges).toBe(0);expect(p.skills.cooldowns.thrust).toBe(3500);
+  expect(p.skills.charges).toBe(0);expect(p.skills.cooldowns.thrust).toBe(3150);
   executeRefund(p,2,900);
-  expect(p.skills.charges).toBe(1);
-  expect(p.skills.cooldowns.thrust).toBe(1000);
+  // 3150 - 6000 = -2850: two charges come back and 450ms carry into the third.
+  expect(p.skills.charges).toBe(2);
+  expect(p.skills.cooldowns.thrust).toBe(3450);
 });
 test('chain trims at most 80% of what is left after the spin-up ends',()=>{
   const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['chain'];

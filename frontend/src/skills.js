@@ -45,6 +45,7 @@ function durationOf(player,id) {
   const mod=modifiers(player.augments);
   if (id==='reverse') return Q_SPIN_MS;
   if (id==='giant') return mod.giantDuration;
+  if (id==='accel') return skillDef(id).duration-(mod.own.tempest?1000:0);
   if (id==='turret') return skillDef(id).duration+(mod.turretTwin?3000:0);
   return skillDef(id).duration;
 }
@@ -160,6 +161,8 @@ export function activate(player,code,now) {
   if (id==='twinBlade') s.frenzyBonus=0;
   if (id==='reverse') {s.direction*=-1;s.reverseToken++;}
   if (id==='dash') s.dashInvulnerableUntil=now+mod.dashInvulnerable;
+  // 태풍: the whole spin-up is invulnerable.
+  if (id==='accel' && mod.own.tempest) s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,s.until.accel);
   if (id==='dash') s.dash={dir:{...s.facing},dist:skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing)};
   if (id==='turret') {
     s.turretSeq=(s.turretSeq+1)%1000;
@@ -194,7 +197,7 @@ export function addKills(player,count,now) {
   if (!s || !count) return;
   for (const t of s.turrets) if (t.until>now) addKills(t.copy,count,now);
   // Frenzy: kills while the twin blade is out keep it out longer.
-  if (mod.frenzy && now<(s.until.twinBlade||0)) {const add=Math.min(500*count,4000-(s.frenzyBonus||0));if(add>0){s.until.twinBlade+=add;s.frenzyBonus=(s.frenzyBonus||0)+add;}}
+  if (mod.frenzy && now<(s.until.twinBlade||0)) s.until.twinBlade+=500*count;
   if (!mod.bloodlust) return;
   // Every kill while the streak lasts refreshes all stacks.
   const stacks=Math.min(5,s.bloodlust.filter(t=>t>now).length+count);
@@ -217,6 +220,9 @@ export function updateWeapon(player,now,dt) {
   const spinBoost=(1+.8*s.topCharge)*(1+.35*s.bloodlust.length)*book.spin;
   let length=mod.length*book.length;
   if (mod.runner) length*=1.5-.2*Math.min(1,speed/420);
+  // 첫 박자: 3s without a hit swells the blade until the next hit lands.
+  const primed=mod.firstBeat&&now-(s.lastHitAt||0)>=3000;
+  if (primed) length*=1.5;
   if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse||now))/Q_SPIN_MS)));
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
   player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*(1+.8*s.topCharge);
@@ -245,7 +251,8 @@ export function updateWeapon(player,now,dt) {
     s.events.push({type:'aftershock',x:s.aftershock.x,y:s.aftershock.y});
     s.aftershock=null;
   }
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0};
+  player.hpCapRatio=mod.hpCapRatio;
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,tipGlow:!!(mod.tip||mod.quake||mod.own.xQ02||mod.own.tipWatch)};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.

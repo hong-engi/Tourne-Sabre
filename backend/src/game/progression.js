@@ -119,7 +119,7 @@ function syncSync(body) {
   p.choosingAugment = p.mode !== 'pvp' && !!body.augmentMenuOpen && !playerdb.listLiving().some(o => o._id !== p._id && o.mode === p.mode);
   p.xp = xp;
   p.lv = lv;
-  p.hp = Math.min(hpmax, p.hp + Math.max(0, hpmax - p.hpmax));
+  p.hp = Math.min(rules.hpCap(hpmax, p.augments), p.hp + Math.max(0, hpmax - p.hpmax));
   p.hpmax = hpmax;
   return ensureOfferSync(p._id);
 }
@@ -138,8 +138,8 @@ function chooseSync(id, augment) {
   const hpmax = rules.stats(p.lv, p.augments).hpmax;
   p.hpmax = hpmax;
   p.augmentOffer = null;
-  // Max health can drop (glass cannon); never let a pick kill the player.
-  p.hp = Math.max(1, Math.min(hpmax, p.hp + hpmax - prevHpmax));
+  // Glass cannon locks part of the bar; never let a pick kill the player.
+  p.hp = Math.max(1, Math.min(rules.hpCap(hpmax, p.augments), p.hp + hpmax - prevHpmax));
   return ensureOfferSync(id);
 }
 
@@ -183,7 +183,7 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   const healAmount = spell.amount * mod.healScale * (mod.brink && p.hp <= (p.hpmax || 100) * 0.3 ? 1.25 : 1);
   // X-F01: half of the overheal becomes a 3s shield (up to 12% max health).
   if (spellId === 'heal' && mod.own.xF01) {
-    const over = Math.max(0, p.hp + Math.round(p.hpmax * healAmount) - p.hpmax);
+    const over = Math.max(0, p.hp + Math.round(p.hpmax * healAmount) - rules.hpCap(p.hpmax, p.augments));
     const bonus = Math.min(Math.round(over * 0.5), Math.round(p.hpmax * 0.12));
     if (bonus > 0) {
       p.shield = Math.max(p.shieldUntil > now ? p.shield || 0 : 0, bonus);
@@ -208,7 +208,7 @@ function pickupHealSync(id, now = Date.now()) {
   if (!p || p.hp <= 0 || !rules.modifiers(p.augments).absorb) return;
   healTimes.set(id, now);
   if (healTimes.size > 1000) healTimes.clear();
-  p.hp = Math.min(p.hpmax, p.hp + Math.max(1, Math.round(2 * rules.modifiers(p.augments).healScale)));
+  p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + Math.max(1, Math.round(2 * rules.modifiers(p.augments).healScale)));
 }
 
 function applyAttackOutcome(id, result, now = Date.now()) {
@@ -216,7 +216,7 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if (!p || !result) return null;
   if(result.dashInvulnerableUntil>now)p.invulnerableUntil=Math.max(p.invulnerableUntil||0,result.dashInvulnerableUntil);
   if (result.heal && p.hp > 0) {
-    p.hp = Math.min(p.hpmax, p.hp + result.heal);
+    p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + result.heal);
   }
   // Expansion skills: blood costs never kill; shields keep the larger value
   // (60% max health cap), refills add onto the current shield.
@@ -241,8 +241,8 @@ function applyAttackOutcome(id, result, now = Date.now()) {
 function applyBossKillReward(id, now = Date.now()) {
   const p = playerdb.get(id);
   if (!p || p.hp <= 0) return null;
-  const missing = Math.max(0, (p.hpmax || 100) - p.hp);
-  p.hp = Math.min(p.hpmax || 100, p.hp + Math.round(missing * 0.5));
+  const cap = rules.hpCap(p.hpmax, p.augments), missing = Math.max(0, cap - p.hp);
+  p.hp = Math.min(cap, p.hp + Math.round(missing * 0.5));
   const bonus = Math.round((p.hpmax || 100) * 0.5);
   const activeShield = p.shieldUntil > now ? p.shield || 0 : 0;
   p.shield = Math.max(activeShield, bonus);
