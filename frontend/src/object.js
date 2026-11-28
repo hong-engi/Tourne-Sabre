@@ -153,7 +153,7 @@ class Player{
     move(dt=1/30){
         const step=dt*30;
         this.pos.move(this.speed.x*step,this.speed.y*step);
-        const damping=Math.pow(14/15,step);
+        const damping=Math.pow(4/5,step);
         this.speed.x*=damping; this.speed.y*=damping;
         this.bound();
     }

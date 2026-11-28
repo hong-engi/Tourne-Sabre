@@ -14,7 +14,7 @@ const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
 // Every THREAT_STEP_MS of a running room raises the threat level by one:
 // tougher, harder-hitting, slightly faster enemies that spawn more often.
 const THREAT_STEP_MS=40000;
-const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=460;
+const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
 const STALKER_RANGE=520,STALKER_RAMP_RATE=38,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
@@ -249,6 +249,7 @@ class EnemyArena {
           continue;
         }
         h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`});
+        if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
         if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
         if (h.once) h.until=0;
       }
@@ -914,8 +915,12 @@ class EnemyArena {
         if (s.rollsLeft>0) s.pauseAt=now+700;
         else s.until=Math.min(s.until,now+800);
       }
-      // Pillars and debris stop enemy shots.
-      if (s.owner==='enemy'&&this.enemies.some(e=>e.hp>0&&TYPES[e.type].blocksShots&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.r)) {s.until=0;continue;}
+      // Pillars and debris stop enemy shots (debris takes damage from blocked cannonballs/shots).
+      const blocker=s.owner==='enemy'&&this.enemies.find(e=>e.hp>0&&TYPES[e.type].blocksShots&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.r);
+      if (blocker) {
+        if (blocker.type==='debris'||s.kind==='cannonball') blocker.hp-=Math.max(1,Math.round(s.damage||10));
+        s.until=0;continue;
+      }
       // Seeds and frost orbs that land unswatted become hazards where they land.
       if (s.land&&s.owner==='enemy'&&s.until>0&&now+50>=s.until) {
         const l=s.land,src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType};

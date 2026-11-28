@@ -474,6 +474,20 @@ function arrowPath(ctx,length,width){
   ctx.lineTo(0,hw);
   ctx.closePath();
 }
+function ringArcs(ctx,h,radius){
+  const gaps=h.gapCount||1,step=TAU/gaps;
+  ctx.beginPath();
+  if(h.gapSize>0){
+    for(let g=0;g<gaps;g++){
+      const a0=(h.gapAngle||0)+g*step+h.gapSize/2,a1=(h.gapAngle||0)+(g+1)*step-h.gapSize/2;
+      if(a1<=a0)continue;
+      ctx.moveTo(Math.cos(a0)*radius,Math.sin(a0)*radius);
+      ctx.arc(0,0,radius,a0,a1);
+    }
+  }else{
+    ctx.arc(0,0,radius,0,TAU);
+  }
+}
 function hazardShape(ctx,h,radius){
   ctx.beginPath();
   if(h.kind==='circle')ctx.arc(0,0,h.r,0,TAU);
@@ -680,7 +694,20 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
         ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
         ctx.strokeStyle=`rgba(${h.harmful?'255,178,139':tint},.9)`;ctx.lineWidth=1.8;ctx.strokeRect(0,-h.width/2,h.length,h.width);ctx.setLineDash([]);
         ctx.restore();
-      }else{
+      }else if(h.kind==='ring'){
+        ringArcs(ctx,h,radius);
+        ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
+        ctx.strokeStyle=`rgba(${h.harmful?'255,178,139':tint},${.55+.4*k})`;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+        ringArcs(ctx,h,h.to);ctx.strokeStyle=`rgba(${tint},.25)`;ctx.lineWidth=1;ctx.stroke();
+      }else if(h.kind==='ring'){
+      const pulse=reduced?.5:.5+.5*Math.sin(time/70);
+      if(radius>10){
+        ringArcs(ctx,h,radius-8);
+        ctx.strokeStyle=`rgba(${tint},${.28+.1*pulse})`;ctx.lineWidth=1.5;ctx.stroke();
+      }
+      ringArcs(ctx,h,radius);
+      ctx.strokeStyle=h.harmful?`rgba(255,235,205,${.88+.1*pulse})`:`rgba(${tint},.85)`;ctx.lineWidth=h.harmful?3:2;ctx.stroke();
+    }else{
         hazardShape(ctx,h,radius);
         ctx.fillStyle=`rgba(${tint},${h.harmful?.06+.22*k:.05+.08*k})`;ctx.fill();
         ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
@@ -774,6 +801,14 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       const pulse=reduced?.5:.5+.5*Math.sin(time/55);
       circle(ctx,0,0,h.r,`rgba(255,150,80,${.28+.18*pulse})`,'#ffd699',3);
       circle(ctx,0,0,h.r*(.65+.25*pulse),null,'rgba(255,230,180,.7)',2);
+    }else if(h.kind==='ring'){
+      const pulse=reduced?.5:.5+.5*Math.sin(time/70);
+      if(radius>10){
+        ringArcs(ctx,h,radius-8);
+        ctx.strokeStyle=`rgba(${tint},${.28+.1*pulse})`;ctx.lineWidth=1.5;ctx.stroke();
+      }
+      ringArcs(ctx,h,radius);
+      ctx.strokeStyle=h.harmful?`rgba(255,235,205,${.88+.1*pulse})`:`rgba(${tint},.85)`;ctx.lineWidth=h.harmful?3:2;ctx.stroke();
     }else{
       const pulse=reduced?.5:.5+.5*Math.sin(time/70);
       hazardShape(ctx,h,radius);
@@ -807,7 +842,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     ctx.restore();
   }
 }
-const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78']};
+const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228']};
 const SPRITE_SCALE={lancer:2.55,banner:2.1,bannerFlag:2.2,flea:1.3,shellback:1.1,hound:1.45,swordsaint:1.4,balloon:1.35,balloonPart:1.35};
 const FACED=new Set(['shellback','lancer','magnet','crab','segment','cannon']);
 // Bosses get a named health bar at the top of the screen.
@@ -951,16 +986,10 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     trailed(ctx,e.id,e.angle,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paintSabre);
     if(e.sword.dual)trailed(ctx,`${e.id}:2`,e.angle+Math.PI,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paintSabre);
   }
-  if(e.type==='gatekeeper'){
-    if(e.enraged){
-      const g=ctx.createRadialGradient(0,0,e.r*.4,0,0,e.r+14);
-      g.addColorStop(0,'rgba(255,110,60,0)');g.addColorStop(.65,'rgba(255,90,45,.28)');g.addColorStop(1,'rgba(255,70,30,0)');
-      circle(ctx,0,0,e.r+14,g);
-    }else if(e.role==='guard'){
-      const g=ctx.createRadialGradient(0,0,e.r*.45,0,0,e.r+12);
-      g.addColorStop(0,'rgba(120,195,255,.04)');g.addColorStop(.75,'rgba(130,200,255,.28)');g.addColorStop(1,'rgba(130,200,255,0)');
-      circle(ctx,0,0,e.r+12,g,'rgba(170,220,255,.55)',1.8);
-    }
+  if(e.type==='gatekeeper'&&e.role==='guard'){
+    const g=ctx.createRadialGradient(0,0,e.r*.45,0,0,e.r+12);
+    g.addColorStop(0,'rgba(120,195,255,.04)');g.addColorStop(.75,'rgba(130,200,255,.28)');g.addColorStop(1,'rgba(130,200,255,0)');
+    circle(ctx,0,0,e.r+12,g);
   }
   if(e.type==='lancer'&&!e.unarmed){
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
@@ -1039,10 +1068,17 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   // Tall, thin imported art (a long spear, a raised banner) is drawn larger so
   // the body stays readable; the collision radius is unchanged.
   const drawn=e.r*(SPRITE_SCALE[art]||1);
-  sprite(ctx,sprites[art] ? art : 'enemy',-drawn,-drawn,drawn*2,drawn*2); ctx.restore();ctx.globalAlpha=1;
+  if(e.type==='drum'){
+    const beat=reduced?1:1+.08*Math.sin(time/110+(e.seed||0));
+    circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);
+    circle(ctx,0,0,e.r*.62*beat,'#f2dfb0','#c68a3c',1.5);
+  }else{
+    sprite(ctx,sprites[art] ? art : 'enemy',-drawn,-drawn,drawn*2,drawn*2);
+  }
+  ctx.restore();ctx.globalAlpha=1;
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
   if(e.type!=='lantern'&&(e.armor>1||e.phase==='core'))circle(ctx,0,0,e.r+5,null,'#ffd88a99',2);
-  if(e.type!=='segment'&&e.type!=='balloonPart'&&e.tier!=='boss'){
+  if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
     // Keep tall equipment sprites clear of the health bar.
     const barY=e.type==='banner'||e.type==='bannerFlag'?Math.max(e.r+12,drawn+4):e.r+12;

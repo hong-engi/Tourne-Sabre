@@ -67,7 +67,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
   if(length){
     dx/=length;dy/=length;
     const movement=mod.movement*(me.skills.pursuitUntil>now?1.6:1)*(now<(me.skills.spellUntil.ghost||0)?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed||1);
-    me.addSpeed(dx*dt*30*movement,dy*dt*30*movement);me.skills.facing={x:dx,y:dy};
+    me.addSpeed(dx*dt*30*3.6*movement,dy*dt*30*3.6*movement);me.skills.facing={x:dx,y:dy};
   }
   me.move(dt);
   if(forces.px||forces.py)me.pos.move(forces.px*dt,forces.py*dt);

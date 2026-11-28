@@ -110,7 +110,7 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           if(len){
             dx/=len;dy/=len;
             const move=mod.movement*(me.skills.pursuitUntil>time?1.6:1)*(time<(me.skills.spellUntil.ghost||0)?1.45:1)*forces.slow*(me.skillSpeed||1);
-            me.addSpeed(dx*dt*30*move,dy*dt*30*move);
+            me.addSpeed(dx*dt*30*3.6*move,dy*dt*30*3.6*move);
             me.skills.facing={x:dx,y:dy};
           }
           me.move(dt);
