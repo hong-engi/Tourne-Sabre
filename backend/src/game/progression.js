@@ -230,9 +230,9 @@ function applyAttackOutcome(id, result, now = Date.now()) {
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + (result.shieldMs || (active ? 0 : 2000)));
   }
   if (result.shieldGained) {
-    // Spoils stacks up to 80 but never shrinks a bigger shield (barrier).
+    // Spoils stacks up to 25% max health but never shrinks a bigger shield (barrier).
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    p.shield = Math.max(active, Math.min(80, active + result.shieldGained));
+    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * 0.25), active + result.shieldGained));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + 5000);
   }
   return p;

@@ -62,7 +62,7 @@ const methods={
         if(c.left===d.charges)c.next=now+cooldown;
         c.left--;
       }
-      const gap=d.cooldown*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(d.charges?0:1);
+      const gap=d.cooldown*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(d.charges||(spellId==='turret'&&mod.turretTwin)?0:1);
       if (!this.noCooldown&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
       sk.castAt[spellId]=now;sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);}
@@ -596,6 +596,8 @@ const methods={
         }
       }
       for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,p)<z.r) dr=1-(1-dr)*(1-z.sanctum.dr);
+      // 반격: every 5s a hit lands at half strength and opens a 1s +200% window.
+      if (mod.riposte&&amount>0&&now>=(state.riposteAt||0)) {dr=1-(1-dr)*.5;state.riposteAt=now+5000;state.riposteUntil=now+1000;}
       // 가시 외투: always-on 10% guard and a 60% return hit on the nearest attacker.
       if (own.thornCloak) {
         dr=1-(1-dr)*.9;

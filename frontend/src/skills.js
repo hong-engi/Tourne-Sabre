@@ -39,7 +39,7 @@ export function spellFor(player,code) {
 function cooldownOf(player,id) {
   if (player.noCooldown) return 0;
   const mod=modifiers(player.augments);
-  return skillDef(id).cooldown*mod.hasteCooldown*(id==='thrust'?mod.thrustCooldown:1)-(id==='giant'?mod.giantCooldownCut:0);
+  return skillDef(id).cooldown*mod.hasteCooldown*(id==='thrust'?mod.thrustCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:1)-(id==='giant'?mod.giantCooldownCut:0);
 }
 function durationOf(player,id) {
   const mod=modifiers(player.augments);
@@ -56,6 +56,32 @@ function recharge(player,now) {
     s.charges=Math.min(max,s.charges+count);
     if(s.charges<max)s.cooldowns.thrust+=count*cooldown;
   }
+}
+const TURRET_CHARGES=2;
+function turretCharges(player,now) {
+  const s=player.skills,cooldown=cooldownOf(player,'turret');
+  const c=s.turretStock||(s.turretStock={left:TURRET_CHARGES,next:0});
+  if (c.left<TURRET_CHARGES && now>=c.next) {
+    const count=1+Math.floor((now-c.next)/cooldown);
+    c.left=Math.min(TURRET_CHARGES,c.left+count);c.next+=count*cooldown;
+  }
+  return c;
+}
+// 처형: each thrust kill takes 3s off the thrust cooldown; with spare charges
+// the overflow rolls into the next charge.
+export function executeRefund(player,kills,now) {
+  const s=player.skills,mod=modifiers(player.augments);
+  if (!s || !mod.execute || !kills || s.charges>=mod.thrustCharges) return;
+  s.cooldowns.thrust=(s.cooldowns.thrust||now)-3000*kills;
+  recharge(player,now);
+}
+// 연쇄: each hit trims the spin-up cooldown, within its 80% budget.
+export function chainRefund(player,hits,now) {
+  const s=player.skills,mod=modifiers(player.augments);
+  if (!s || !mod.chain || !hits) return;
+  const cut=Math.min(hits*300,s.chainBudget||0);
+  if (cut<=0) return;
+  s.chainBudget-=cut;s.cooldowns.accel=Math.max(now,(s.cooldowns.accel||0)-cut);
 }
 function spawnClone(player,at,now) {
   const s=player.skills;
@@ -101,6 +127,9 @@ export function activate(player,code,now) {
     return id;
   }
   recharge(player,now);
+  // 포병대: the turret keeps two charges; only an empty stock means "cooling down".
+  const turretStock=id==='turret'&&mod.turretTwin&&!player.noCooldown?turretCharges(player,now):null;
+  if (turretStock) s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
   // X-R02: pressing the turret key while one stands calls it back.
   if (id==='turret' && (now<(s.cooldowns.turret||0) || player.noCooldown)) {
     if (leapToTurret(player,now)) return 'turretLeap';
@@ -115,8 +144,14 @@ export function activate(player,code,now) {
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
     s.cooldowns[id]=player.noCooldown?0:now+cooldownOf(player,id);
+    if (turretStock) {
+      if (turretStock.left===TURRET_CHARGES) turretStock.next=now+cooldownOf(player,'turret');
+      turretStock.left--;s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
+    }
   }
-  if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+1500;
+  // 연쇄: hits can shave at most 80% off what is left once the spin ends.
+  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel')-durationOf(player,'accel'));
+  if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+3000;
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,400);
   castClassic(player,id,now,at);
@@ -161,9 +196,9 @@ export function addKills(player,count,now) {
   // Frenzy: kills while the twin blade is out keep it out longer.
   if (mod.frenzy && now<(s.until.twinBlade||0)) {const add=Math.min(500*count,4000-(s.frenzyBonus||0));if(add>0){s.until.twinBlade+=add;s.frenzyBonus=(s.frenzyBonus||0)+add;}}
   if (!mod.bloodlust) return;
-  s.bloodlust=s.bloodlust.filter(t=>t>now);
-  for (let i=0;i<count;i++) s.bloodlust.push(now+4000);
-  s.bloodlust=s.bloodlust.slice(-5);
+  // Every kill while the streak lasts refreshes all stacks.
+  const stacks=Math.min(5,s.bloodlust.filter(t=>t>now).length+count);
+  s.bloodlust=Array(stacks).fill(now+4000);
 }
 export function updateWeapon(player,now,dt) {
   const s=player.skills,mod=modifiers(player.augments);
@@ -217,7 +252,7 @@ export function updateWeapon(player,now,dt) {
   const around=[];
   if (twin) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
   if (mod.bladeStorm) for (let i=0;i<2;i++) around.push({blade:`storm-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
-  if (mod.doubleEdge) around.push({blade:'back',sw_r:40,sw_w:player.sw_w*.8,sw_h:player.sw_h*.6,power:.8});
+  if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r,sw_w:player.sw_w*.5,sw_h:player.sw_h,power:.6});
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
   s.orbAngle=(s.orbAngle+dt*2.4*s.direction)%(Math.PI*2);
   // The server says which orb slots are up; popped ones leave a gap.

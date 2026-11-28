@@ -38,7 +38,7 @@ const BURSTS = {
 };
 // The server owns each extra blade's damage share; the client only says
 // which blade drew which pose.
-const BLADE_POWER={back:.8,orb:.7,clone:.8,twin:1,storm:1,guard:.8,turret:.8,boomerang:1.5};
+const BLADE_POWER={back:.6,orb:.7,clone:.8,twin:1,storm:1,guard:.8,turret:.8,boomerang:1.5};
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BURN_MS=3000,EXHAUST_SLOW=.4,EXHAUST_DAMAGE=.6;
@@ -195,7 +195,6 @@ class EnemyArena {
     this.invulnerableUntil = new Map();
     this.sourceImmunity = new Map();
     this.lastHurt = new Map();
-    this.thornsAt = new Map();
     this.rewards = new Map();
     this.attackState = new Map();
     this.playerInfo = new Map();
@@ -384,8 +383,11 @@ class EnemyArena {
     const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
     // A bomber cut down before its fuse runs out is defused: no blast.
     this.onSkillKill(e,credit,killer,mod,now,info.flags);
-    if (mod && mod.wildfire && e.burnUntil>now) for (const other of this.enemies)
-      if (other!==e && other.hp>0 && !(other.burnUntil>now) && Math.hypot(other.x-e.x,other.y-e.y)<140) this.burn(other,e.burnBy,e.burnDamage,now);
+    // 들불: the fire jumps to the two nearest enemies within 220.
+    if (mod && mod.wildfire && e.burnUntil>now) this.enemies
+      .filter(o=>o!==e&&o.hp>0&&!(o.burnUntil>now)&&Math.hypot(o.x-e.x,o.y-e.y)<220+o.r)
+      .sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,2)
+      .forEach(o=>this.burn(o,e.burnBy,e.burnDamage,now));
     if (e.type==='splitter') {
       const count=3+(this.random()<.5?1:0);
       let awayA;
@@ -976,11 +978,11 @@ class EnemyArena {
       if(!(event.amount>0)||!this.tryHit(event.id,event.sourceId,now))continue;
       const player=players.find(p=>String(p._id)===event.id),e=this.enemies.find(e=>e.id===event.sourceId);
       if(e&&e.type==='stalker')e.ramp=0;
-      damage.push({id:event.id,amount:e?this.outgoing(e,event.amount,now):event.amount,source:e?`${e.type}:contact`:'contact'});
       const mod=player&&modifiers(player.augments);
-      // Thorns hit back with a multiple of the player's own attack power.
-      const thornsKey=`${event.id}|${e&&e.id}`;
-      if(mod&&mod.thorns&&e&&now>=(this.thornsAt.get(thornsKey)||0)&&this.thornsAt.set(thornsKey,now+1000))this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments).damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
+      // Thorns: body hits are cut by 80% and every bump hits back.
+      const raw=e?this.outgoing(e,event.amount,now):event.amount;
+      damage.push({id:event.id,amount:mod?Math.max(1,Math.round(raw*mod.contactTaken)):raw,source:e?`${e.type}:contact`:'contact'});
+      if(mod&&mod.thorns&&e)this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments).damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
     }
     this.enemies=this.enemies.filter(e=>e.hp>0);
     return damage;
@@ -1007,10 +1009,8 @@ class EnemyArena {
     if (mod.reverse && skill.reverseToken!==state.token) {state.token=skill.reverseToken;state.charges=5;}
     const bossMult=(player.bossBuffUntil||0)>now?1.25:1;
     const base=stats(player.lv,player.augments).damage*mod.damageScale*bossMult;
-    // Riposte: the first main-blade hit within 3s of being hurt doubles, once
-    // per hurt and at most every 3s.
-    const hurtAt=this.lastHurt.get(id);
-    let riposte=mod.riposte && hurtAt!==undefined && now-hurtAt<3000 && state.riposteHurt!==hurtAt && now>=state.riposteAt;
+    // Riposte: for 1s after a halved hit, sword hits deal +200%.
+    const riposte=mod.riposte && now<(state.riposteUntil||0);
     const berserk=mod.berserk && player.hp<=(player.hpmax||100)/2;
     const brink=mod.brink && player.hp<=(player.hpmax||100)*.3;
     // First beat: the first main-blade hit after 3s without one.
@@ -1027,24 +1027,25 @@ class EnemyArena {
       const turret=/^turret-\d+$/.test(blade),main=blade==='main'||turret,caster=main;
       const skill={...(pose.skillState||player.skillState||{}),...(pose.thrustPhase?{thrust:true}:{})};
       const localY=Math.sin(pose.sw_angle)*dx+Math.cos(pose.sw_angle)*dy;
-      const tip=caster && localY < -player.r-pose.sw_r-pose.sw_h*.15;
+      // The tip is the outer 20% of the blade.
+      const tip=caster && localY < -player.r-pose.sw_r-pose.sw_h*.3;
       let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.5 : 1):pose.power;
       // 팽이: standing still winds up to +80% blade damage.
       if (caster&&mod.top) factor*=1+.8*Math.max(0,Math.min(1,Number(skill.top)||0));
       // Copies of the player's sword (twin, turret) share the giant bonus.
       if (!caster && skill.giant && /^(twin|storm)/.test(blade.split('/').pop())) factor*=1.5;
-      if (mod.tip && tip) factor*=1.4;
+      if (mod.tip && tip) factor*=2;
       const reverseState=turret?(state.turretReverse||(state.turretReverse=new Map())):null;
       if(reverseState&&!reverseState.has(blade))reverseState.set(blade,{token:null,charges:0});
       const reverse=reverseState?reverseState.get(blade):state;
       if(mod.reverse&&Number.isFinite(skill.reverseToken)&&reverse.token!==skill.reverseToken){reverse.token=skill.reverseToken;reverse.charges=5;}
-      if (main && reverse.charges>0) {factor*=1.6;reverse.charges--;}
+      if (main && reverse.charges>0) {factor*=2;reverse.charges--;}
       if (berserk) factor*=1.5;
       if (brink) factor*=1.35;
       if (main && firstBeat) {factor*=1.5;firstBeat=false;}
       if (mod.critEdge && this.random()<.2) factor*=1.5;
       if (main) state.lastHitAt=now;
-      if (riposte && main) {factor*=2;riposte=false;state.riposteHurt=hurtAt;state.riposteAt=now+3000;}
+      if (riposte && main) factor*=3;
       const hook={now,main,tip,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       factor*=this.strikeHooks(player,state,mod,e,hook);
       let damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?.8:1))));
@@ -1067,7 +1068,7 @@ class EnemyArena {
           .forEach(o=>this.damageEnemy(o,Math.round(base*1.4),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now));
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
-      if (mod.knockback && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*700*invMass;e.pushVy=(e.pushVy||0)+dy/distance*700*invMass;e.staggerUntil=now+250;}
+      if (mod.knockback && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*560*invMass;e.pushVy=(e.pushVy||0)+dy/distance*560*invMass;e.staggerUntil=now+250;}
       if (main && skill.giant && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*500*invMass;e.pushVy=(e.pushVy||0)+dy/distance*500*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}
@@ -1177,7 +1178,7 @@ class EnemyArena {
       // Self-targeted sustain belongs to the real knight, not an invulnerable copy.
       extra.heal+=turretResults[source].heal||0;
     }
-    return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? kills*20 : 0,
+    return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*.05*(player.hpmax||100)) : 0,
       heal:Math.round((mod.vampireHeal*Math.min(kills,5)+lord+this.breathe(id,player,state,mod,now))*healFactor(player,mod))+extra.heal,
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,...(orbs?{orbs:orbs.up.slice()}:{})};

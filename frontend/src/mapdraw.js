@@ -465,7 +465,15 @@ function actor(ctx, p, own, x, y, time, reduced) {
   if(flashed)ctx.filter='none';
   if(stealthed||ghost)ctx.globalAlpha=1;
   if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
-  if(p.shield>0)circle(ctx,0,0,p.r+12,null,'#a4c9f0aa',2);
+  // Shield: a soft bubble that pulses slowly while any shield is up.
+  if(p.shield>0){
+    const pulse=reduced?0:Math.sin(time/260)*.5+.5;
+    ctx.save();ctx.beginPath();ctx.arc(0,0,p.r+13+pulse*1.5,0,Math.PI*2);
+    ctx.fillStyle=`rgba(170,210,255,${.1+pulse*.06})`;ctx.fill();
+    ctx.strokeStyle=`rgba(200,230,255,${.65+pulse*.25})`;ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,p.r+13,-2.4,-1.5);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.restore();
+  }
   if(own)drawDefenseFx(ctx,p,time,reduced);
   // Ignite: the player's blades burn.
   if(own&&!stealthed&&p.combatState?.ignite&&!reduced){ctx.shadowColor='#ff7a2a';ctx.shadowBlur=14+4*Math.sin(time/70);}
@@ -482,6 +490,13 @@ function actor(ctx, p, own, x, y, time, reduced) {
   const health = Math.max(0, Math.min(1, p.hp / p.hpmax));
   ctx.fillStyle = '#061018'; ctx.fillRect(-27, height / 2 + 10, 54, 7);
   ctx.fillStyle = own ? '#a5ead0' : '#efa184'; ctx.fillRect(-24, height / 2 + 12, health * 48, 3);
+  // Shield sits right after the health, pushed back inside the bar when full.
+  const shieldFrac=Math.max(0,Math.min(1,(p.shield||0)/p.hpmax));
+  if(shieldFrac>0){
+    const start=Math.min(health,1-shieldFrac);
+    ctx.fillStyle='#eaf5ff';ctx.fillRect(-24+start*48,height/2+11,shieldFrac*48,5);
+    ctx.fillStyle='#8fc2f5';ctx.fillRect(-24+start*48,height/2+15,shieldFrac*48,1);
+  }
   ctx.restore();
 }
 const BOMB_RADIUS=155;

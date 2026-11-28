@@ -2,7 +2,7 @@ import {Player,Item} from './object';
 import {map} from './map';
 import {death} from './canvas';
 import {addEffect} from './mapdraw';
-import {updateWeapon,addKills,bladeTouches} from './skills';
+import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund} from './skills';
 const {modifiers,offerCount}=require('./gameRules');
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
@@ -12,7 +12,7 @@ export const LEVEL_UP_MENU_DELAY=800;
 export const NOVA_MENU_DELAY=LEVEL_UP_MENU_DELAY;
 export function gainXp(me,xp,now=performance.now()){
   const before=me.lv,offers=offerCount(before);
-  me.xpup(xp);
+  me.xpup(Math.round(xp*modifiers(me.augments).xpScale));
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).
@@ -66,7 +66,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
   me.hazardSlow=forces.slow;
   if(length){
     dx/=length;dy/=length;
-    const movement=mod.movement*(me.skills.pursuitUntil>now?1.6:1)*(now<(me.skills.spellUntil.ghost||0)?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1);
+    const movement=mod.movement*(me.skills.pursuitUntil>now?2:1)*(now<(me.skills.spellUntil.ghost||0)?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1);
     me.addSpeed(dx*dt*30*3.6*movement,dy*dt*30*3.6*movement);me.skills.facing={x:dx,y:dy};
   }
   const preparing=now<(me.skills.until.iaido||0);
@@ -107,9 +107,8 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
     if(result.hits.some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
     applyBookResult(me,result,performance.now());
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
-    const cooldowns=me.skills.cooldowns;
-    if(mod.chain)cooldowns.accel=Math.max(performance.now(),(cooldowns.accel||0)-count*300);
-    if(mod.execute&&result.thrustKills)cooldowns.thrust=Math.max(performance.now(),(cooldowns.thrust||0)-1000);
+    chainRefund(me,count,performance.now());
+    executeRefund(me,result.thrustKills,performance.now());
     addKills(me,kills,performance.now());
     if(result.xp){addEffect('pickup',me.pos,`+${result.xp} XP`);gainXp(me,result.xp);}
     if(result.heal)addEffect('heal',me.pos,`+${result.heal}`);

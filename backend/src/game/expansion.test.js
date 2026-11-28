@@ -10,7 +10,7 @@ const cast=(id,extra={})=>({kind:'cast',id,x:0,y:0,ox:0,oy:0,dx:0,dy:-1,...extra
 
 test('the expansion keeps 7 book skills, 13 book spells and unique augment ids',()=>{
  assert.equal(rules.SKILLS.length,15);assert.equal(rules.SPELLS.length,15);
- assert.equal(rules.AUGMENTS.length,152);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,152);
+ assert.equal(rules.AUGMENTS.length,151);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,151);
  for (const id of ['thornCloak','sanctuary','timeShell','fortress','hookStep','afterimage','chainRush','magnetLeap','retreatGust','beatWalk','stormTrail','bladeRain','gravityWell','phoenix','execCircle','timeGarden','kingsMarch','crescent','warBanner','emberBloom','secondDawn'])
   {assert.ok(!rules.SKILLS.some(s=>s.id===id),id+' is no longer a skill');assert.ok(rules.AUGMENTS.some(a=>a.id===id),id+' is an augment');}
  for (const a of rules.AUGMENTS.filter(a=>a.exclusive)) for (const id of [].concat(a.requires||a.requiresAll)) assert.ok(rules.SKILLS.concat(rules.SPELLS).some(s=>s.id===id),a.id);

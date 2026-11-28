@@ -9,7 +9,7 @@ import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput} from './input';
-import {activate, addKills, skillFor, spellFor} from './skills';
+import {activate, addKills, chainRefund, executeRefund, skillFor, spellFor} from './skills';
 import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
 const rules=require('./gameRules');
@@ -207,6 +207,11 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           const result={...(scene.attack||{}),hits:scene.attackHits||[]};
           applyBookResult(me,result,at);
           addKills(me,result.hits.filter(h=>h.killed).length,at);
+          chainRefund(me,result.hits.filter(h=>h.damage>0).length,at);
+          executeRefund(me,result.thrustKills,at);
+          if(me.shieldUntil<at)me.shield=0;
+          const shieldGain=(result.shieldGained||0)+(result.shieldAdd||0);
+          if(shieldGain>0||result.shield>0){me.shield=Math.min(me.hpmax*.6,Math.max(me.shield||0,result.shield||0)+shieldGain);me.shieldUntil=at+(result.shieldMs||5000);}
           if(result.heal>0){me.hp=Math.min(me.hpmax,me.hp+result.heal);addEffect('heal',me.pos,`+${result.heal}`);}
           if(result.hpCost>0)me.hp=Math.max(1,me.hp-result.hpCost);
           if(result.shieldGained||result.shield||result.shieldAdd)addEffect('shield',me.pos,'보호막');

@@ -4,19 +4,19 @@ const {canChoose,resolveDamage}=require('../../../frontend/src/gameRules');
 const p=()=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,augments:[]});
 test('tip and knockback affect server-confirmed damage and enemy position',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['tip','knockback']};const e=a.spawn(player,'charger');e.x=0;e.y=-130;
- const r=a.attack(player,1000);assert.equal(r.hits[0].damage,14);assert.ok(e.pushVy<0&&e.staggerUntil>1000);
+ const r=a.attack(player,1000);assert.equal(r.hits[0].damage,20,'tip +100%');assert.ok(e.pushVy<0&&e.staggerUntil>1000);
 });
 test('reversal bonus applies to five hits; a new Q token refreshes it',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['reverse'],skillState:{reverseToken:1}};const e=a.spawn(player,'charger');e.hp=500;e.x=0;e.y=-90;
  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
- for(let i=0;i<5;i++)assert.equal(a.attack(swing,1000+i*250).hits[0].damage,16);
+ for(let i=0;i<5;i++)assert.equal(a.attack(swing,1000+i*250).hits[0].damage,20);
  assert.equal(a.attack(swing,2300).hits[0].damage,10);
- swing.skillState.reverseToken=2;assert.equal(a.attack(swing,2600).hits[0].damage,16);
+ swing.skillState.reverseToken=2;assert.equal(a.attack(swing,2600).hits[0].damage,20);
 });
 test('shockwave hits nearby targets and loot grants shield on confirmed kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['quake','spoils'],skillState:{giant:true}};
  const e=a.spawn(player,'stalker'),other=a.spawn(player,'stalker');e.x=0;e.y=-130;e.hp=1;other.x=65;other.y=-130;
- const r=a.attack(player,1000);assert.equal(r.shieldGained,20);assert.ok(r.hits.some(h=>h.shock));assert.ok(r.hits.some(h=>h.shockwave));
+ const r=a.attack(player,1000);assert.equal(r.shieldGained,5,'5% of max health');assert.ok(r.hits.some(h=>h.shock));assert.ok(r.hits.some(h=>h.shockwave));
 });
 test('selection keeps the room but pauses attacks and AI against that player',()=>{
  const a=new EnemyArena(()=>0),player=p();a.step([player],1000);const before=a.snapshot();
@@ -48,12 +48,16 @@ test('offers are one rarity, three distinct choices, and only offered augments c
  assert.equal(canChoose([],2,'thorns',offer),false,'no milestone yet');
  assert.equal(canChoose(['armor','armor'],6,'armor',{tier:'silver',options:['armor']}),false,'max rank');
 });
-test('thorns no longer cuts damage and hits back with 150% of attack power',()=>{
+test('thorns cut body hits by 80% and hit back with 150% of attack power',()=>{
+ const bare=new EnemyArena(()=>0),plain={...p()};bare.nextSpawn=Infinity;
+ const b=bare.spawn(plain,'charger');b.hp=b.hpmax=500;b.x=50;b.y=0;
+ const full=bare.step([plain],1000)[0].amount;
  for(const lv of [1,11]){
   const a=new EnemyArena(()=>0),player={...p(),lv,augments:['thorns']};a.nextSpawn=Infinity;
   const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=50;e.y=0;
   const events=a.step([player],1000);
   assert.equal(events.length,1);assert.equal(e.hp,500-Math.round(10*1.1**(lv-1)*1.5));
+  if(lv===1)assert.equal(events[0].amount,Math.max(1,Math.round(full*.2)),'80% less body damage');
   assert.equal(resolveDamage({...player,hp:100},events[0].amount,1000).hp,100-events[0].amount);
   const r=a.attack({...player,sw_angle:Math.PI},1100);
   assert.ok(r.hits.some(h=>h.thorns&&h.damage===Math.round(10*1.1**(lv-1)*1.5)));
@@ -80,13 +84,13 @@ test('extra blades need their augment, and nova fires once per level',()=>{
  const a=new EnemyArena(()=>0),player=p();const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=0;e.y=110;
  const back={blade:'back',sw_angle:Math.PI,sw_r:40,sw_w:30,sw_h:60,power:.6};
  assert.equal(a.attack({...player,poses:[back]},1000).hits.length,0,'no doubleEdge');
- assert.equal(a.attack({...player,augments:['doubleEdge'],poses:[back]},1200).hits[0].damage,8);
+ assert.equal(a.attack({...player,augments:['doubleEdge'],poses:[back]},1200).hits[0].damage,6);
  const nova={...player,augments:['nova'],lv:2,sw_angle:Math.PI,bursts:[{kind:'nova',x:0,y:0}]};
  assert.ok(a.attack(nova,1400).hits.some(h=>h.burst==='nova'));
  assert.ok(!a.attack(nova,1600).hits.some(h=>h.burst==='nova'),'same level again');
  assert.ok(!a.attack({...player,sw_angle:Math.PI,lv:3,bursts:[{kind:'nova',x:0,y:0}]},1800).hits.some(h=>h.burst),'needs nova');
 });
-test('revised augments: corpse bomb cap, no chained corpse bombs, riposte once, vampire kill cap',()=>{
+test('revised augments: corpse bomb cap, no chained corpse bombs, riposte window, vampire kill cap',()=>{
  const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),sw_angle:0,augments:['corpseBomb']};
  const first=a.spawn(pl,'stalker'),near=a.spawn(pl,'stalker'),far=a.spawn(pl,'stalker');
  first.x=0;first.y=-110;first.hp=1;first.hpmax=10000;near.x=0;near.y=-200;near.hp=near.hpmax=1000;far.x=0;far.y=-300;far.hp=far.hpmax=1000;
@@ -94,8 +98,11 @@ test('revised augments: corpse bomb cap, no chained corpse bombs, riposte once, 
  const b=new EnemyArena(()=>0);b.nextSpawn=Infinity;const rp={...p(),augments:['riposte']};
  const e=b.spawn(rp,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
  const swing={...rp,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
- b.lastHurt.set(String(rp._id),900);
- assert.equal(b.attack(swing,1000).hits[0].damage,20);assert.equal(b.attack(swing,1250).hits[0].damage,10,'only the first hit doubles');
+ b.attack(rp,900);
+ assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],1000)[0].amount,20,'half damage');
+ assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],2000)[0].amount,40,'once per 5s');
+ assert.equal(b.attack(swing,1500).hits[0].damage,30);assert.equal(b.attack(swing,1750).hits[0].damage,30,'every hit in the window');
+ assert.equal(b.attack(swing,2100).hits[0].damage,10,'window closed');
 });
 test('new augments: first beat, accent, debt, storm math, breather',()=>{
  const mk=augments=>{const a=new EnemyArena(()=>.99);a.nextSpawn=Infinity;const pl={...p(),augments,hpmax:100};
@@ -116,4 +123,14 @@ test('new augments are offered and capped like the rest',()=>{
  const {AUGMENTS,modifiers}=require('../../../frontend/src/gameRules');
  for(const id of ['firstBeat','scent','breather','accent','critEdge','debt','stormMath','brink'])assert.ok(AUGMENTS.some(a=>a.id===id),id);
  assert.equal(modifiers(['scent']).pickupRange,1.35);assert.equal(modifiers(['debt']).healScale,.8);
+});
+
+test('wildfire jumps to the two nearest enemies within 220',()=>{
+ const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),augments:['wildfire']};
+ a.playerInfo.set('p',{augments:pl.augments,lv:1});
+ const dead=a.spawn(pl,'charger'),n1=a.spawn(pl,'charger'),n2=a.spawn(pl,'charger'),n3=a.spawn(pl,'charger'),far=a.spawn(pl,'charger');
+ [[dead,0,-500],[n1,100,-500],[n2,-150,-500],[n3,0,-300],[far,600,-500]].forEach(([e,x,y])=>{e.x=x;e.y=y;e.hp=e.hpmax=500;});
+ a.burn(dead,'p',5,1000);dead.hp=1;a.damageEnemy(dead,10,'p',{},1000);
+ assert.ok(n1.burnUntil>1000&&n2.burnUntil>1000,'two nearest catch fire');
+ assert.ok(!(n3.burnUntil>1000),'only two');assert.ok(!(far.burnUntil>1000),'out of range');
 });

@@ -3,15 +3,15 @@ import AugmentPicker from './AugmentPicker';
 
 test('shows the offered rarity with three cards, picks one, and rerolls a single card once',async()=>{
   const choose=jest.fn(()=>Promise.resolve()),reroll=jest.fn(()=>Promise.resolve());
-  const hud={lv:3,augments:[],augmentOffer:{tier:'silver',options:['thorns','tip','vampire'],rerolled:[false,true,false]}};
+  const hud={lv:3,augments:[],augmentOffer:{tier:'silver',options:['spoils','tip','vampire'],rerolled:[false,true,false]}};
   render(<AugmentPicker hud={hud} onChoose={choose} onReroll={reroll} onClose={jest.fn()}/>);
   expect(screen.getByRole('dialog')).toHaveTextContent('실버');
   const cards=screen.getAllByRole('button',{name:/실버/});
-  expect(cards).toHaveLength(3);expect(cards[0]).toHaveTextContent('가시 갑옷');
+  expect(cards).toHaveLength(3);expect(cards[0]).toHaveTextContent('전리품');
   fireEvent.click(cards[0]);
-  await waitFor(()=>expect(choose).toHaveBeenCalledWith('thorns'));
+  await waitFor(()=>expect(choose).toHaveBeenCalledWith('spoils'));
   expect(screen.getAllByRole('button',{name:/다시 뽑기/})).toHaveLength(3);
-  expect(screen.getByRole('button',{name:'균열 · 다시 뽑기 사용함'})).toBeDisabled();
+  expect(screen.getByRole('button',{name:'칼끝 일격 · 다시 뽑기 사용함'})).toBeDisabled();
   fireEvent.click(screen.getByRole('button',{name:'흡혈 다시 뽑기'}));
   await waitFor(()=>expect(reroll).toHaveBeenCalledWith(2));
   expect(screen.queryByText(/다음 확률/)).not.toBeInTheDocument();
@@ -28,7 +28,7 @@ test('arrow keys held for movement do not scroll the panel',()=>{
   ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].forEach(key=>expect(fireEvent.keyDown(close,{key,code:key})).toBe(false));
 });
 test('while choosing, owned augments collapse into chips with stack counts',()=>{
-  const hud={lv:6,augments:['armor'],augmentOffer:{tier:'silver',options:['thorns','tip','vampire'],rerolled:[]}};
+  const hud={lv:6,augments:['armor'],augmentOffer:{tier:'silver',options:['spoils','tip','vampire'],rerolled:[]}};
   render(<AugmentPicker hud={hud} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
   const owned=screen.getByRole('region',{name:'보유 증강'});
   expect(owned.querySelectorAll('.augment-chip')).toHaveLength(1);

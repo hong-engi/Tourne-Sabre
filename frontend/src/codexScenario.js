@@ -36,7 +36,7 @@ const OVERRIDES={
   devourerStar:{crowd:true,far:true},reach:{far:true},longThrow:{far:true},momentum:{far:true},
   scarCollector:{spells:['ignite'],enemyLowHp:.5},kindling:{frozen:true},
   echoArt:{skills:['crossScar']},timeSplitter:{skills:['crossScar']},
-  crescent:{crowd:true},emberBloom:{crowd:true},secondDawn:{bigHit:true},warBanner:{crowd:true},decoy:{crowd:true,boss:true},freezeWave:{crowd:true,shooters:true},blink:{crowd:true,shooters:true},smite:{crowd:true},exhaust:{crowd:true},
+  crescent:{crowd:true},emberBloom:{crowd:true},secondDawn:{bigHit:true},warBanner:{crowd:true},decoy:{crowd:true,boss:true},thorns:{crowd:true},riposte:{crowd:true},spoils:{crowd:true},vampire:{crowd:true},bloodlust:{crowd:true},chain:{crowd:true},execute:{crowd:true},freezeWave:{crowd:true,shooters:true},blink:{crowd:true,shooters:true},smite:{crowd:true},exhaust:{crowd:true},
 };
 
 function fromDescription(text=''){

@@ -16,7 +16,7 @@ test('augments across three rarities; offers come from one rarity and only offer
   const kit=new Set([...SKILLS,...SPELLS].map(s=>s.id));
   AUGMENTS.filter(a=>a.requires).forEach(a=>[].concat(a.requires).forEach(id=>expect(kit.has(id)).toBe(true)));
   expect(new Set(AUGMENTS.map(a=>a.tier))).toEqual(new Set(['silver','gold','prismatic','transcendent']));
-  expect(AUGMENTS.find(a=>a.id==='thorns')).toMatchObject({tree:'resolve',tier:'silver'});
+  expect(AUGMENTS.find(a=>a.id==='thorns')).toMatchObject({tree:'resolve',tier:'gold'});
   const offer=rollOffer([],()=>.5);
   expect(offer.options).toHaveLength(3);
   expect(offer.options.every(id=>AUGMENTS.find(a=>a.id===id).tier===offer.tier)).toBe(true);

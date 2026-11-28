@@ -171,10 +171,10 @@ test('slam reaches farther, interrupts a charger, and applies three seconds of h
 
 test('turret main swords inherit tip and main-hit augment hooks and keep their own cast buffs',()=>{
  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','giant','accel'],augments:['tip','frostlet']});
- const e=a.spawn(q,'charger',1000,{x:900,y:110});e.hp=500;
+ const e=a.spawn(q,'charger',1000,{x:900,y:130});e.hp=500;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState:{giant:true}};
  const hit=a.attack({...q,poses:[pose]},1000).hits.find(h=>h.id===e.id);
- assert.equal(hit.damage,17);assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
+ assert.equal(hit.damage,24,'80% x giant 1.5 x tip 2');assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
 });
 
 test('turret copies cast expansion skills with their exclusive augments at the turret position',()=>{

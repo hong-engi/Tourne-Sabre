@@ -1,5 +1,5 @@
 import {Player} from './object';
-import {createSkills, activate, updateWeapon, skillSnapshot} from './skills';
+import {createSkills, activate, updateWeapon, skillSnapshot, addKills, chainRefund, executeRefund} from './skills';
 function player() {const p = new Player('test'); p.skills = createSkills(); return p;}
 test('reversal persists, cooldown prevents repeated toggles', () => {
   const p = player();
@@ -201,4 +201,35 @@ test('feedback timings, dash safety, thrust leg metadata and the thrown sword ma
  updateWeapon(p,4400,0);expect(p.blades.some(b=>b.blade==='twin')).toBe(false);
  expect(skillSnapshot(p,4400).find(s=>s.id==='twinBlade').cooldown).toBe(8000);
  expect(skillSnapshot(p,4400).find(s=>s.id==='boomerang').cooldown).toBe(3500);
+});
+
+test('artillery stocks two turret charges that refill one at a time',()=>{
+  const p=loadoutPlayer(['turret','slam','reverse','accel']);p.augments=['turretTwin'];
+  expect(activate(p,'KeyQ',0)).toBe('turret');
+  expect(activate(p,'KeyQ',100)).toBe('turret');
+  expect(p.skills.turrets).toHaveLength(2);
+  expect(activate(p,'KeyQ',200)).not.toBe('turret');
+});
+test('execute refunds 3s per thrust kill and rolls overflow into the next charge',()=>{
+  const p=loadoutPlayer(['thrust','giant','accel','reverse']);p.augments=['execute','twin'];
+  for(const t of [0,400,800]){updateWeapon(p,t,1/60);expect(activate(p,'KeyQ',t)).toBe('thrust');}
+  expect(p.skills.charges).toBe(0);expect(p.skills.cooldowns.thrust).toBe(3500);
+  executeRefund(p,2,900);
+  expect(p.skills.charges).toBe(1);
+  expect(p.skills.cooldowns.thrust).toBe(1000);
+});
+test('chain trims at most 80% of what is left after the spin-up ends',()=>{
+  const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['chain'];
+  expect(activate(p,'KeyQ',0)).toBe('accel');
+  expect(p.skills.chainBudget).toBeCloseTo(.8*5000);
+  const full=p.skills.cooldowns.accel,budget=p.skills.chainBudget;
+  expect(budget).toBeGreaterThan(0);
+  chainRefund(p,1000,100);
+  expect(full-p.skills.cooldowns.accel).toBeCloseTo(budget);
+  chainRefund(p,5,200);expect(full-p.skills.cooldowns.accel).toBeCloseTo(budget);
+});
+test('bloodlust kills refresh every stack while the streak lasts',()=>{
+  const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['bloodlust'];
+  addKills(p,2,0);addKills(p,1,3500);
+  expect(p.skills.bloodlust).toEqual([7500,7500,7500]);
 });
