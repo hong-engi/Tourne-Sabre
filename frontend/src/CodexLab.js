@@ -9,7 +9,7 @@ import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput} from './input';
-import {activate, addKills, skillFor, skillSnapshot, spellFor} from './skills';
+import {activate, addKills, skillFor, spellFor} from './skills';
 import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
 const rules=require('./gameRules');
@@ -200,7 +200,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
         try{
           const body={x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
             sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
-            poses:me.swordPoses.splice(0),bursts:me.skills.bursts.splice(0),skillState:skillSnapshot(me,started),
+            poses:me.swordPoses.splice(0),bursts:me.skills.bursts.splice(0),skillState:me.combatState,
             hp:me.hp,setup,spellCasts:pendingSpells.current.splice(0),session:LAB_SESSION};
           const res=await fetch(`${API}/codex/${item.id}/step`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
           if(!res.ok)throw new Error('step failed');

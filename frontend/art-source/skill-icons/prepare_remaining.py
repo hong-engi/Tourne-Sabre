@@ -61,6 +61,18 @@ def sharpen_sword_wall(image, edits):
         image.putpixel((x, y), color)
         edits.append([x, y, list(before), list(color)])
 
+def restore_banner_pole(image, edits):
+    # Two colored pixels keep the narrow pole continuous after nearest sampling.
+    gold = (202, 137, 27, 255)
+    if image.size != (46, 46) or image.getpixel((11, 29)) != gold:
+        return
+    for y in [13, *range(16, 44)]:
+        for x in (10, 11):
+            before = image.getpixel((x, y))
+            if before[3] and before[:3] in {(11, 18, 32), (130, 65, 31), (104, 4, 17), (27, 7, 20)}:
+                image.putpixel((x, y), gold)
+                edits.append([x, y, list(before), list(gold)])
+
 def make_icon(name, process):
     source_path = HERE / 'sources' / f'{name}.png'
     source = Image.open(source_path).convert('RGBA')
@@ -88,6 +100,8 @@ def make_icon(name, process):
     edits = cleanup(frame)
     if name == 'swordWall':
         sharpen_sword_wall(frame, edits)
+    if name == 'warBanner':
+        restore_banner_pole(frame, edits)
     output = filename(name)
     colors = len({p[:3] for p in frame.getdata() if p[3]})
     box = frame.getbbox()

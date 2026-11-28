@@ -42,6 +42,16 @@ test('all skill hit effects handle charging, impact, fade and reduced motion wit
 test('unknown skills retain their fallback range renderer',()=>{
   const c=canvas();expect(fx.draw(c.ctx,{skill:'futureSkill',left:100})).toBe(false);expect(c.draws()).toBe(0);
 });
+test('attack sprites appear after the warning and disappear when the zone expires',()=>{
+  const c=canvas(),paintArt=jest.fn(()=>true);
+  const zone={skill:'crescent',kind:'cone',length:260,spread:1.2,angle:0,age:40,armIn:160,left:340};
+  fx.draw(c.ctx,zone,{paintArt});
+  expect(paintArt).not.toHaveBeenCalled();
+  fx.draw(c.ctx,{...zone,age:230,armIn:-30,left:150},{paintArt});
+  expect(paintArt).toHaveBeenCalledWith(c.ctx,'crescent',expect.any(Number),0,expect.any(Number),Math.PI/2,.75);
+  fx.draw(c.ctx,{...zone,armIn:-180,left:0},{paintArt});
+  expect(paintArt).toHaveBeenCalledTimes(1);
+});
 test('afterimage, echo, fold, decoy and turret-recall zones draw with balanced save/restore and finite geometry',()=>{
   const cases=[
     {skill:'blink',tag:'fold',kind:'circle',r:60,age:150,armIn:-150,left:850,every:200},

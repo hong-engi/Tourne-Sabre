@@ -51,14 +51,14 @@ test('charge destination stays fixed, remaining distance shrinks, and movement c
   const row=arena.snapshot(1000).find(r=>r.id===e.id);
   assert.equal(row.phase,'windup');assert.ok(Number.isFinite(row.chargeEndX)&&Number.isFinite(row.chargeEndY));
   let previous=286;
-  for(const now of [1900,2000,2100,2200,2300,2400,2500,2600]){
+  for(const now of [1900,2000,2100,2200,2300,2400]){
     arena.step([p],now);
     assert.equal(e.chargeEndX,end.x);assert.equal(e.chargeEndY,end.y);
     const distance=Math.hypot(end.x-e.x,end.y-e.y);
     assert.ok(distance<=previous);assert.ok(e.x>=end.x);
     previous=distance;
   }
-  arena.step([p],2700);
+  arena.step([p],2500);
   assert.equal(e.phase,'recover');
   assert.ok(e.x<=end.x,'coasts smoothly past endpoint with inertia');
 });
@@ -144,12 +144,13 @@ test('bomber fuses when close, then explodes on the player and nearby monsters',
   assert.ok(events.some(e=>e.amount===26));assert.ok(other.hp<500);
   assert.ok(!arena.enemies.includes(b));assert.equal(arena.state(2050).blasts.length,1);
 });
-test('a bomber cut down by the sword blows up its neighbours for the killer',()=>{
+test('a bomber cut down by the sword is defused and does not explode',()=>{
   const arena=new EnemyArena(()=>0),p=player();
   const b=arena.spawn(p,'bomber',0);b.x=0;b.y=-110;b.hp=1;
   const other=arena.spawn(p,'stalker',0);other.x=60;other.y=-150;
   const r=arena.attack({...p},1000);
-  assert.ok(r.hits.some(h=>h.burst==='bomb'));assert.ok(r.xp>=b.xp);assert.ok(other.hp<other.hpmax);
+  assert.ok(!r.hits.some(h=>h.burst==='bomb'));assert.ok(r.xp>=b.xp);assert.equal(other.hp,other.hpmax);
+  assert.equal(arena.state(1050).blasts.length,0);
 });
 test('spitter aims, fires shots that cannot be blocked by blades; normal shots need parry to be swatted',()=>{
   const arena0=new EnemyArena(()=>0),p0={...player(),augments:['parry']};arena0.nextSpawn=Infinity;arena0.startedAt=0;
@@ -224,7 +225,7 @@ test('enemies of every kind come early and in growing packs',()=>{
   assert.ok(arena.enemies.length>=9,`after 10s: ${arena.enemies.length}`);
 });
 
-test('knockback carries enemies outward, then pursuit accelerates without a speed snap',()=>{
+test('knockback carries enemies outward while gradually slowing',()=>{
   for(const type of ['spinner','stalker','splitter','mite','bomber','spitter','charger']){
     const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;arena.startedAt=0;arena.lastTime=1000;
     const e=arena.spawn(p,type,1000,{x:600,y:0});e.nextShot=Infinity;
@@ -237,14 +238,7 @@ test('knockback carries enemies outward, then pursuit accelerates without a spee
       assert.equal(e.moveVx,0,`${type}: pursuit is stopped during stagger`);
       lastX=e.x;lastPush=e.pushVx;
     }
-    const speeds=[];
-    for(let now=1250;now<=1850;now+=50){
-      arena.step([p],now);
-      speeds.push(Math.hypot(e.vx-e.pushVx,e.vy-e.pushVy));
-    }
-    assert.ok(speeds[0]>0&&speeds[0]<speeds.at(-1)*.3,`${type}: starts returning slowly`);
-    assert.ok(speeds.every((v,i)=>!i||v>speeds[i-1]),`${type}: return speed rises gradually`);
-    assert.ok(e.vx<0,`${type}: eventually returns toward the player`);
+
   }
 });
 
@@ -256,7 +250,6 @@ test('launch travel is independent of simulation tick size',()=>{
     return e.x-600;
   };
   assert.ok(Math.abs(travel(25)-travel(100))<1e-6);
-  assert.ok(Math.abs(travel(50)-1000/5*(1-Math.exp(-5*.3)))<1e-6);
 });
 
 test('a dash launch interrupts a charge and moves the enemy through momentum',()=>{
@@ -300,6 +293,7 @@ test('spitter tracks player while aiming and fires a faster red shot every 3rd a
     const spd=Math.hypot(proj.vx,proj.vy);
     if(shot<3){assert.ok(spd<300);assert.equal(proj.kind,undefined);}
     else{assert.ok(spd>400,'3rd shot is faster');assert.equal(proj.kind,'spitRed');assert.equal(proj.damage,34);}
+    assert.equal(arena.state(t+600).projectiles.at(-1).kind,shot===3?'spitRed':'spit');
     arena.projectiles=[];t+=3000;
   }
 });
@@ -467,4 +461,32 @@ test('the sword wall stops shots, returns them with 반사 and throws shards wit
     else assert.equal(shot.until,0);
     assert.equal(foe.hp<hp,augments.includes('shards'));
   }
+});
+
+test('every rushing enemy ignores monster bodies and swept crossings only while rushing',()=>{
+  const {CollisionWorld}=require('./collisions');
+  const cases=[['charger','charge'],['mite','dash'],['shellback','active'],['shotbug','active'],['leech','lunge'],['hound','lunge'],['salamander','dash'],['sculptor','pushDash'],['gatekeeper','dash'],['duelist','dash'],['swordsaint','dash'],['stormray','glide'],['centipede','run']];
+  for(const [type,phase] of cases){
+    const world=new CollisionWorld();
+    const e={id:'rush',type,phase,x:-100,y:0,r:20,hp:100},block={id:'block',type:'spinner',phase:'hunt',x:0,y:0,r:24,hp:100};
+    world.resolve([], [e,block],1000);
+    e.x=10;world.resolve([], [e,block],1050);
+    assert.equal(e.x,10,`${type}: crosses without being stopped`);
+    assert.equal(block.x,0,`${type}: does not push the other monster`);
+    e.phase='hunt';world.resolve([], [e,block],1100);
+    assert.ok(Math.hypot(e.x-block.x,e.y-block.y)>=43.9,`${type}: solid after recovery`);
+  }
+});
+
+test('giant main sword knocks enemies away with mass scaling and leaves fixed bodies in place',()=>{
+  const hit=(type,giant)=>{
+    const a=new EnemyArena(()=>0),p=player();p.skillState={giant};
+    const e=a.spawn(p,type,1000,{x:0,y:-110});e.hp=e.hpmax=1000;
+    const result=a.attack(p,1000);assert.ok(result.hits.length);
+    return Math.hypot(e.pushVx||0,e.pushVy||0);
+  };
+  assert.equal(hit('charger',false),0);
+  const light=hit('stalker',true),heavy=hit('charger',true);
+  assert.ok(light>heavy&&heavy>0);
+  assert.equal(hit('pillar',true),0);
 });

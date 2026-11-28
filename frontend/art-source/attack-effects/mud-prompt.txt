@@ -1,0 +1,1 @@
+Single isolated transparent Tourne-Sabre projectile pixel sprite: a broad squat lumpy ochre mud clod with angled chunks, no satellites. Shape readable at 16 pixels, strong ink outline #101823, distinct light-mid-shadow clusters, medieval arcade pixel art, no gradient, glow, words or disconnected sparks. Centered, leading end up. Exactly one object.

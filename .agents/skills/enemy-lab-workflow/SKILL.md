@@ -13,8 +13,8 @@ Follow this procedure when applying enemy fix notes or adding/updating enemies i
 
 1. Read `ENEMY_NOTES.json` at the repository root (`{type: {text, status, updatedAt}}`, where `status` is `note`, `todo`, or `done`).
 2. Identify every `todo` entry and any `note` entry that clearly requests a change.
-3. For `/lab-check` or an explicit completed-note cleanup request, follow `../lab-check/SKILL.md`: verify and remove previously completed entries, while keeping newly applied entries for review.
-4. **Never delete or rewrite the user's `text` without authorization. An explicit cleanup request authorizes removal of verified completed entries.**
+3. For `/lab-check` or any Lab memo check/fix request, follow `../lab-check/SKILL.md`: delete verified completed `done` entries, including entries completed during this run. Do not leave completed memos for a later cleanup.
+4. **Preserve unresolved user text and concurrent edits. A Lab memo check/fix request authorizes deletion of verified completed enemy memos without separate confirmation.**
 
 ## 2. Apply Changes
 
@@ -28,7 +28,7 @@ Follow this procedure when applying enemy fix notes or adding/updating enemies i
 
 ## 3. Update Status, Tests, & Play Build
 
-1. Update `ENEMY_NOTES.json` by setting **only** the applied entries' `status` to `"done"` while keeping the user's `text` untouched.
+1. After implementation and verification, delete the completed `done` entries from `ENEMY_NOTES.json`, including those completed now. Re-read the file before writing and preserve entries edited by the user during the run.
 2. Run backend tests: `npm test --prefix backend` (note: use `ENEMY_NOTES_FILE` env override in tests rather than touching root `ENEMY_NOTES.json`).
 3. Run frontend tests: `CI=true npm test --prefix frontend -- --watchAll=false`
 4. Rebuild the `:3001` play build: `npm run build --prefix frontend`

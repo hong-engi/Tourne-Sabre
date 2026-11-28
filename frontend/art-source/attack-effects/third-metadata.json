@@ -1,0 +1,29 @@
+{
+  "crescent": {
+    "force_step": 30.479166666666668,
+    "size": [
+      50,
+      21
+    ],
+    "colors": 13,
+    "edits": []
+  },
+  "phoenix": {
+    "force_step": 31.333333333333332,
+    "size": [
+      22,
+      48
+    ],
+    "colors": 12,
+    "edits": []
+  },
+  "impact": {
+    "force_step": 17.916666666666668,
+    "size": [
+      50,
+      50
+    ],
+    "colors": 8,
+    "edits": []
+  }
+}

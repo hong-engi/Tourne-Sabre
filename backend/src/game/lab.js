@@ -38,6 +38,7 @@ class EnemyLab {
   reset(type,now=Date.now(),session='') {
     if (!TYPES[type]) throw new Error(`unknown enemy type ${type}`);
     const arena=new EnemyArena(this.random);
+    arena.noCooldown=true;
     // Only the chosen enemy: no random spawns, no elite/boss encounters.
     arena.nextSpawn=Infinity;arena.startedAt=now;arena.lastTime=now;
     for (let l=1;l<=200;l++) arena.encounters.add(l);
@@ -119,6 +120,7 @@ class EnemyLab {
     if (!codexIds().has(id)) throw new Error(`unknown codex id ${id}`);
     const clean=cleanSetup(setup);
     const arena=new EnemyArena(this.random);
+    arena.noCooldown=true;
     arena.nextSpawn=Infinity;arena.startedAt=now;arena.lastTime=now;
     for (let l=1;l<=200;l++) arena.encounters.add(l);
     const dummy={_id:'lab-dummy',name:'dummy',x:0,y:0,r:25,hp:clean.hpmax,hpmax:clean.hpmax,lv:clean.lv,

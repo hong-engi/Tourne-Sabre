@@ -66,11 +66,13 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
   me.hazardSlow=forces.slow;
   if(length){
     dx/=length;dy/=length;
-    const movement=mod.movement*(me.skills.pursuitUntil>now?1.6:1)*(now<(me.skills.spellUntil.ghost||0)?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed||1);
+    const movement=mod.movement*(me.skills.pursuitUntil>now?1.6:1)*(now<(me.skills.spellUntil.ghost||0)?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1);
     me.addSpeed(dx*dt*30*3.6*movement,dy*dt*30*3.6*movement);me.skills.facing={x:dx,y:dy};
   }
-  me.move(dt);
-  if(forces.px||forces.py)me.pos.move(forces.px*dt,forces.py*dt);
+  const preparing=now<(me.skills.until.iaido||0);
+  if(preparing){me.speed.x=0;me.speed.y=0;}
+  else me.move(dt);
+  if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
   me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
   // Ghost/stealth walks through bodies; otherwise slide around them locally.
   if(!ghost){
@@ -89,7 +91,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
   me.swordPoses=me.swordPoses||[];
   for(const blade of me.blades){
     me.swordPoses.push({
-      blade:blade.blade,
+      blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,
       x:r2(blade.x??me.pos.x),
       y:r2(blade.y??me.pos.y),
       sw_angle:r2(blade.sw_angle),

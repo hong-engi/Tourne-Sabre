@@ -58,11 +58,30 @@ import sabreUrl from './assets/pixel/sabre.png';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_PICKUPS, getXpPickup} from './xpPickups';
 import floorUrl from './assets/pixel/floor.png';
+import sickleShotUrl from './assets/pixel/effects/sickle.png';
+import wheelShotUrl from './assets/pixel/effects/wheel.png';
+import seedShotUrl from './assets/pixel/effects/seed.png';
+import glassShotUrl from './assets/pixel/effects/glass.png';
+import featherShotUrl from './assets/pixel/effects/feather.png';
+import spitShotUrl from './assets/pixel/effects/spit.png';
+import spitRedShotUrl from './assets/pixel/effects/spit-red.png';
+import lanternShotUrl from './assets/pixel/effects/lantern.png';
+import mudShotUrl from './assets/pixel/effects/mud.png';
+import frostShotUrl from './assets/pixel/effects/frost.png';
+import sparkShotUrl from './assets/pixel/effects/spark.png';
+import cannonballShotUrl from './assets/pixel/effects/cannonball.png';
+import potionGreenShotUrl from './assets/pixel/effects/potion-green.png';
+import potionRedShotUrl from './assets/pixel/effects/potion-red.png';
+import potionBlueShotUrl from './assets/pixel/effects/potion-blue.png';
+import crescentUrl from './assets/pixel/effects/crescent.png';
+import phoenixUrl from './assets/pixel/effects/phoenix.png';
+import impactUrl from './assets/pixel/effects/impact.png';
 import {createEnemySprite,NEW_ENEMY_ART} from './enemyArt';
 import {ENEMY_NAMES} from './enemyNames';
 import {LEVEL_UP_DURATION,drawLevelUpAura} from './levelUpEffect';
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
+const {drawDefenseFx}=require('./defenseFx');
 const {chargeTelegraph}=require('./gameRules');
 const {separateBodies}=require('./bodyPhysics');
 const {ringRadius}=require('./hazardGeometry');
@@ -85,6 +104,12 @@ Object.entries({
   rootcrown: rootcrownUrl, stormray: stormrayUrl, centipede: centipedeUrl,
   segment: segmentUrl, egg: eggUrl, pillar: pillarUrl, debris: debrisUrl, balloonPart: balloonPartUrl,
   stake: stakeUrl, knot: knotUrl, resobell: resobellUrl, cannon: cannonUrl,
+  sickleShot: sickleShotUrl, wheelShot: wheelShotUrl, seedShot: seedShotUrl,
+  glassShot: glassShotUrl, featherShot: featherShotUrl,
+  spitShot: spitShotUrl, spitRedShot: spitRedShotUrl, lanternShot: lanternShotUrl,
+  mudShot: mudShotUrl, frostShot: frostShotUrl, sparkShot: sparkShotUrl, cannonballShot: cannonballShotUrl,
+  potionGreenShot: potionGreenShotUrl, potionRedShot: potionRedShotUrl, potionBlueShot: potionBlueShotUrl,
+  crescent: crescentUrl, phoenix: phoenixUrl, impact: impactUrl,
   ...Object.fromEntries(XP_PICKUPS.map(tier => [tier.key, tier.url])),
 }).forEach(([key, url]) => {
   const img = new Image();
@@ -298,6 +323,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint){
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
 const paintOrb=(ctx,w,h,radius)=>{circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
+  if(p.combatState?.mainHidden)return;
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
 }
 // The doubleEdge back blade and orbs travel with the player.
@@ -438,7 +464,9 @@ function actor(ctx, p, own, x, y, time, reduced) {
   } else sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height);
   if(flashed)ctx.filter='none';
   if(stealthed||ghost)ctx.globalAlpha=1;
+  if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
   if(p.shield>0)circle(ctx,0,0,p.r+12,null,'#a4c9f0aa',2);
+  if(own)drawDefenseFx(ctx,p,time,reduced);
   // Ignite: the player's blades burn.
   if(own&&!stealthed&&p.combatState?.ignite&&!reduced){ctx.shadowColor='#ff7a2a';ctx.shadowBlur=14+4*Math.sin(time/70);}
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
@@ -509,6 +537,18 @@ function hazardShape(ctx,h,radius){
 // never read as enemy warnings. Support fields (sanctuary, banner) are green.
 // `me` centres the view; `hero` owns the zones (the Lab passes its own
 // camera, zone list and knight).
+function paintEffectArt(ctx,key,x,y,size,angle,alpha) {
+  const image=sprites[key];
+  if(!image?.complete||!image.naturalWidth)return false;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.globalAlpha*=alpha;
+  sprite(ctx,key,-size/2,-size/2,size,size);
+  ctx.restore();
+  return true;
+}
+
 function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   const sz=source||{list:[]},elapsed=Math.max(0,time-(sz.at||time));
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
@@ -531,7 +571,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       ctx.restore();continue;
     }
     ctx.save();ctx.translate(x,y);
-    if(skillZoneFx.draw(ctx,z,{tint,reduced,paintGhost:(c,opts={})=>{
+    if(skillZoneFx.draw(ctx,z,{tint,reduced,paintArt:paintEffectArt,paintGhost:(c,opts={})=>{
       const mode=opts.mode||'echo';
       const styles={
         echo:{filter:'hue-rotate(140deg) saturate(2.1) brightness(1.45)',glow:'#6ef7e8',chroma:true},
@@ -560,7 +600,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     if(w.left-elapsed<0)continue;
     const [x,y]=screen(w.x,w.y);
     ctx.save();ctx.translate(x,y);ctx.rotate(w.angle);
-    skillZoneFx.wall(ctx,w.length,w.width,w.left-elapsed,reduced);
+    skillZoneFx.wall(ctx,w.length,w.width,w.left-elapsed,reduced,(w.age||0)+elapsed);
     ctx.restore();
   }
   for(const d of sz.decoys||[]){
@@ -846,13 +886,52 @@ const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],se
 const SPRITE_SCALE={lancer:2.55,banner:2.1,bannerFlag:2.2,flea:1.3,shellback:1.1,hound:1.45,swordsaint:1.4,balloon:1.35,balloonPart:1.35};
 const FACED=new Set(['shellback','lancer','magnet','crab','segment','cannon']);
 // Bosses get a named health bar at the top of the screen.
+const PROJECTILE_ART = {
+  sickle: 'sickleShot', wheel: 'wheelShot', seed: 'seedShot',
+  glass: 'glassShot', feather: 'featherShot',
+  spit: 'spitShot', spitRed: 'spitRedShot', lantern: 'lanternShot', mud: 'mudShot',
+  frost: 'frostShot', spark: 'sparkShot', cannonball: 'cannonballShot',
+  potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
+};
+function drawProjectile(ctx,shot,x,y,time,reduced,halo) {
+  const direction=Math.atan2(shot.vy||0,shot.vx||0)+Math.PI/2;
+  const r=shot.r||8, mine=shot.owner==='player';
+  const art=PROJECTILE_ART[shot.kind];
+  const image=sprites[art];
+  const ready=image?.complete&&image.naturalWidth>0;
+  if(shot.kind==='spear'||shot.kind==='sabreWave'||ready){
+    ctx.save();
+    ctx.translate(x,y);
+    const spinning=shot.kind==='wheel'||shot.kind==='sickle';
+    ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
+    if(mine||shot.kind==='sabreWave'){
+      ctx.shadowColor='#ffe4a4';
+      ctx.shadowBlur=reduced?0:8;
+    }
+    if(shot.kind==='spear')sprite(ctx,'lancerSpear',-14,-42,28,84);
+    else if(shot.kind==='sabreWave')sprite(ctx,'sabre',-24,-62,48,124);
+    else {
+      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:1);
+      sprite(ctx,art,-half,-half,half*2,half*2);
+    }
+    ctx.restore();
+    if(mine&&ready)circle(ctx,x,y,r+2,null,'#ffe4a488',1);
+    return;
+  }
+  const [fill,edge]=mine?['#ffe4a4','#fff6d8']:(SHOT_COLORS[shot.kind]||['#9be07f','#2f5a2a']);
+  if(halo)circle(ctx,x,y,r+4,fill+'33');
+  circle(ctx,x,y,r,fill,edge,2);
+}
+
 function bossBar(ctx,size,me){
   const boss=renderEnemies.find(e=>e.tier==='boss'&&e.hp>0);
   if(!boss)return;
+  const group=renderEnemies.filter(e=>e.hp>0&&(e.id===boss.id||(boss.type==='gatekeeper'&&e.id===boss.pairId)));
+  const health=group.reduce((n,e)=>n+e.hp,0),maximum=boss.hpmax*(boss.type==='gatekeeper'?2:1);
   const w=Math.min(520,size.width-80),x=(size.width-w)/2,y=86;
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
-  ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,boss.hp/boss.hpmax),8);
+  ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,health/maximum),8);
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f3e2c8';ctx.shadowColor='#050b10';ctx.shadowBlur=4;
   ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,size.width/2,y-8);
   if(me&&me.pos){
@@ -896,6 +975,11 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
       circle(ctx,tx,ty,(t.r||20)+7,'rgba(156,240,184,.14)','#9cf0b8',2);
       ctx.restore();
     }
+  }
+  if(e.sealLeft>0){
+    circle(ctx,x,y,e.r+8,'#d82e5833','#ff7199dd',2);
+    ctx.save();ctx.strokeStyle='#ffd1df';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,y-e.r-22);ctx.lineTo(x+6,y-e.r-14);ctx.lineTo(x,y-e.r-7);ctx.lineTo(x-6,y-e.r-14);ctx.closePath();ctx.stroke();ctx.restore();
   }
   if(e.type==='gatekeeper'&&e.pairId&&!e.twinB){
     const twin=renderEnemies.find(o=>o.id===e.pairId);
@@ -1121,7 +1205,7 @@ function feedback(ctx,camera,width,height,time,reduced){
           ctx.strokeStyle=i%3===0?'#fff9e4':color;ctx.lineWidth=i%3===0?2.6:1.4;
           ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*(8*(1-age)+2),py+Math.sin(a)*(8*(1-age)+2));ctx.stroke();
         }
-        if(elapsed<100){
+        if(elapsed<100&&!paintEffectArt(ctx,'impact',x,y,42,fx.seed,1-elapsed/130)){
           ctx.save();ctx.translate(x,y);ctx.rotate(fx.seed);
           ctx.fillStyle='#fff6d8';ctx.fillRect(-23,-1.5,46,3);ctx.fillRect(-1,-14,2,28);ctx.restore();
         }
@@ -1166,7 +1250,11 @@ function feedback(ctx,camera,width,height,time,reduced){
         ctx.stroke();circle(ctx,x,y,30*(1-f)+10,null,'#fff1a8',3*f);
       }
       if(fx.type==='burn'&&elapsed<300){for(let i=0;i<4;i++){const a=fx.seed+i*1.7;circle(ctx,x+Math.cos(a)*10,y-elapsed/12-i*4,2.5,'#ff8a3d');}}
-      if(fx.type==='deflect'&&elapsed<250){ctx.save();ctx.translate(x,y);ctx.rotate(fx.seed);ctx.fillStyle='#fff6d8';ctx.fillRect(-14,-1.5,28,3);ctx.restore();}
+      if(fx.type==='deflect'&&elapsed<250){
+        if(!paintEffectArt(ctx,'impact',x,y,32,fx.seed,1-elapsed/250)){
+          ctx.save();ctx.translate(x,y);ctx.rotate(fx.seed);ctx.fillStyle='#fff6d8';ctx.fillRect(-14,-1.5,28,3);ctx.restore();
+        }
+      }
       if(fx.type==='pickup'&&elapsed<500){
         const age=elapsed/500;
         for(let i=0;i<5;i++){const a=fx.seed+i/5*TAU,r=(1-age)*20;circle(ctx,x+Math.cos(a)*r,y+Math.sin(a)*r,1.8,color);}
@@ -1209,24 +1297,7 @@ function drawWorld(ctx, me, size, time, reduced) {
     renderEnemies.forEach(e => drawEnemy(ctx, e, me, size, time, reduced));
     for(const shot of map.projectiles?.list||[]){
       const at=shotAt(shot,time),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
-      if(shot.kind==='spear'){
-        ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx)+Math.PI/2);
-        sprite(ctx,'lancerSpear',-14,-42,28,84);
-        ctx.restore();
-        continue;
-      }
-      if(shot.kind==='sabreWave'){
-        ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx)+Math.PI/2);
-        ctx.shadowColor='#ffe4a4';ctx.shadowBlur=12;
-        sprite(ctx,'sabre',-24,-62,48,124);
-        ctx.restore();
-        continue;
-      }
-      const mine=shot.owner==='player',kind=SHOT_COLORS[shot.kind];
-      const fill=mine?'#ffe4a4':kind?kind[0]:'#9be07f',edge=mine?'#fff6d8':kind?kind[1]:'#2f5a2a';
-      circle(ctx,x,y,(shot.r||8)+4,fill+'33');
-      circle(ctx,x,y,shot.r||8,fill,edge,2);
-      if(shot.kind==='wheel'||shot.kind==='sickle'){ctx.save();ctx.translate(x,y);ctx.rotate(reduced?0:time/80);ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-(shot.r||8),0);ctx.lineTo(shot.r||8,0);ctx.stroke();ctx.restore();}
+      drawProjectile(ctx,shot,x,y,time,reduced,true);
     }
     drawDetachedBlades(ctx,me,me.pos,size,time,reduced);
     effects.forEach(fx=>{
@@ -1360,21 +1431,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
     const pos=projectiles?shotAt(shot,renderTime):{x:shot.x+shot.vx*ahead,y:shot.y+shot.vy*ahead};
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
-    if(shot.kind==='spear'){
-      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx)+Math.PI/2);
-      sprite(ctx,'lancerSpear',-14,-42,28,84);
-      ctx.restore();
-      continue;
-    }
-    if(shot.kind==='sabreWave'){
-      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx)+Math.PI/2);
-      ctx.shadowColor='#ffe4a4';ctx.shadowBlur=12;
-      sprite(ctx,'sabre',-24,-62,48,124);
-      ctx.restore();
-      continue;
-    }
-    const mine=shot.owner==='player',kind=SHOT_COLORS[shot.kind];
-    circle(ctx,x,y,shot.r||8,mine?'#ffe4a4':kind?kind[0]:'#9be07f',mine?'#fff6d8':kind?kind[1]:'#2f5a2a',2);
+    drawProjectile(ctx,shot,x,y,time,fxReduced,false);
   }
   feedback(ctx,{x:cx,y:cy},world.width,world.height,time,fxReduced);
   effects.forEach(fx=>{
@@ -1391,7 +1448,9 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   ctx.restore();
   renderEnemies=saved;
   const boss=enemies.find(e=>e.tier==='boss'&&e.hp>0);
-  if(boss){ctx.fillStyle='#3a1a18';ctx.fillRect(8,8,size.width-16,5);ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(8,8,(size.width-16)*Math.max(0,boss.hp/boss.hpmax),5);}
+  const bossHealth=boss&&enemies.filter(e=>e.hp>0&&(e.id===boss.id||(boss.type==='gatekeeper'&&e.id===boss.pairId))).reduce((n,e)=>n+e.hp,0);
+  const bossMaximum=boss&&boss.hpmax*(boss.type==='gatekeeper'?2:1);
+  if(boss){ctx.fillStyle='#3a1a18';ctx.fillRect(8,8,size.width-16,5);ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(8,8,(size.width-16)*Math.max(0,bossHealth/bossMaximum),5);}
 }
 // Static portrait for the Enemy Lab grid (drawn once; no animation loop or polling).
 export function drawLabPortrait(ctx,info,size,onReady){

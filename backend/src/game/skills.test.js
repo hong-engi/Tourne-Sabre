@@ -4,16 +4,16 @@ const rules=require('../../../frontend/src/gameRules');
 const p=(extra={})=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,augments:[],...extra});
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 
-test('every offer starts at 40/45/15 and raises gold/prismatic odds until they appear',()=>{
- assert.deepEqual(rules.tierOdds({gold:0,prismatic:0}),{silver:40,gold:45,prismatic:15,transcendent:0});
+test('every early offer starts at 39/45/15/1 and raises gold/prismatic odds until they appear',()=>{
+ assert.deepEqual(rules.tierOdds({gold:0,prismatic:0}),{silver:39,gold:45,prismatic:15,transcendent:1});
  let pity={gold:0,prismatic:0};
- pity=rules.nextPity(pity,'silver');assert.deepEqual(rules.tierOdds(pity),{silver:25,gold:55,prismatic:20,transcendent:0});
+ pity=rules.nextPity(pity,'silver');assert.deepEqual(rules.tierOdds(pity),{silver:24,gold:55,prismatic:20,transcendent:1});
  pity=rules.nextPity(pity,'gold');assert.deepEqual(pity,{gold:0,prismatic:2,transcendent:0});
- assert.deepEqual(rules.tierOdds(pity),{silver:30,gold:45,prismatic:25,transcendent:0});
+ assert.deepEqual(rules.tierOdds(pity),{silver:29,gold:45,prismatic:25,transcendent:1});
  assert.deepEqual(rules.nextPity(pity,'prismatic'),{gold:0,prismatic:0,transcendent:0});
  const odds=rules.tierOdds({gold:20,prismatic:30});assert.equal(odds.silver+odds.gold+odds.prismatic+odds.transcendent,100);assert.ok(odds.silver>=0&&odds.gold>=0);
  // The odds are actually used, from the very first offer.
- const random=seeded(9),seen={silver:0,gold:0,prismatic:0};
+ const random=seeded(9),seen={silver:0,gold:0,prismatic:0,transcendent:0};
  for(let i=0;i<3000;i++)seen[rules.rollOffer([],random,undefined,{gold:0,prismatic:0}).tier]++;
  assert.ok(seen.prismatic>330&&seen.prismatic<570,`prismatic ${seen.prismatic}`);
  assert.ok(seen.gold>1200&&seen.gold<1500,`gold ${seen.gold}`);
@@ -98,11 +98,11 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  // Vampire lord heals 8% of sword damage.
  const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:41,augments:['vampLord']});
  const target=d.spawn(vamp,'charger');target.hp=target.hpmax=5000;target.x=0;target.y=-110;
- assert.equal(d.attack(vamp,1000).heal,4);
+ assert.equal(d.attack(vamp,1000).heal,10);
 });
 
 test('turret skills use 80% damage, including thrust, dash and copied blades',()=>{
- for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',11],[{},'turret-1/twin',8],[{},'turret-1/boomerang',10]]) {
+ for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',11],[{},'turret-1/twin',8],[{},'turret-1/boomerang',12]]) {
   const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],skillState});
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   q.poses=[{blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:999}];
@@ -119,9 +119,9 @@ test('turret skills use 80% damage, including thrust, dash and copied blades',()
 test('two turrets slam and aftershock independently at their origins with server cooldowns',()=>{
  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','slam','thrust','dash'],augments:['aftershock','turretTwin']});
  const pose=(id,x)=>({blade:`turret-${id}`,x,y:0,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
- q.poses=[pose(1,900),pose(2,1200)];
- const foes=[100,1000,1300].map(x=>{const e=a.spawn(q,'stalker');e.x=x;e.y=0;e.hp=e.hpmax=500;return e;});
- const bursts=[{kind:'slam',x:0,y:0},{kind:'slam',x:900,y:0,source:'turret-1'},{kind:'slam',x:1200,y:0,source:'turret-2'}];
+ q.poses=[pose(1,900),pose(2,1400)];
+ const foes=[100,1000,1500].map(x=>{const e=a.spawn(q,'stalker');e.x=x;e.y=0;e.hp=e.hpmax=500;return e;});
+ const bursts=[{kind:'slam',x:0,y:0},{kind:'slam',x:900,y:0,source:'turret-1'},{kind:'slam',x:1400,y:0,source:'turret-2'}];
  a.attack({...q,bursts},1000);assert.deepEqual(foes.map(e=>e.hp),[475,480,480]);
  a.attack({...q,bursts},1200);assert.deepEqual(foes.map(e=>e.hp),[475,480,480],'repeats blocked per caster');
  const after=bursts.map(b=>({...b,kind:'aftershock'}));
@@ -131,4 +131,66 @@ test('two turrets slam and aftershock independently at their origins with server
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-3',x:900,y:0}]},1000).hits.length,0,'missing turret');
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-1',x:1000,y:0}]},1200).hits.length,0,'incorrect origin');
  assert.ok(b.attack({...q,bursts:[bursts[1]]},1400).hits.some(h=>h.burst==='slam'),'invalid burst did not spend cooldown');
+});
+
+test('thrust hits the same tip target once on each leg, even in a batched packet after the skill ends',()=>{
+ const a=new EnemyArena(()=>0),q=p({sw_angle:Math.PI,loadout:['thrust','giant','accel','dash']});
+ const e=a.spawn(q,'charger',1000,{x:0,y:290});e.hp=e.hpmax=500;
+ const pose=leg=>({blade:'main',sw_angle:Math.PI,sw_r:220,sw_w:40,sw_h:100,thrustToken:1,thrustPhase:leg});
+ const result=a.attack({...q,poses:[pose('out'),pose('return')]},1000);
+ assert.deepEqual(result.hits.filter(h=>h.id===e.id).map(h=>h.damage),[24,24]);
+ assert.equal(e.hp,452);assert.equal(e.stunUntil,3000);
+ assert.equal(a.attack({...q,poses:[pose('out'),pose('return')]},1100).hits.length,0,'each leg hits at most once');
+ a.nextSpawn=Infinity;a.lastTime=1000;a.step([q],1150);assert.equal(e.y,290,'stun stops the charging AI');
+});
+
+test('a missed thrust leg does not consume its hit before the blade reaches the enemy',()=>{
+ const a=new EnemyArena(()=>0),q=p({loadout:['thrust','giant','accel','dash']});
+ const e=a.spawn(q,'charger',1000,{x:0,y:290});e.hp=500;
+ const pose={blade:'main',sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,thrustToken:1,thrustPhase:'out'};
+ assert.equal(a.attack({...q,poses:[pose]},1000).hits.length,0);
+ assert.equal(a.attack({...q,poses:[{...pose,sw_r:220}]},1050).hits.filter(h=>h.id===e.id).length,1);
+});
+
+test('dash grants server immunity through the dash and 400ms afterward, without accepting immediate recasts',()=>{
+ const a=new EnemyArena(()=>0),q=p({loadout:['dash','giant','accel','thrust']});
+ const cast={kind:'cast',id:'dash',x:0,y:0,ox:0,oy:0,dx:1,dy:0};
+ a.attack({...q,bursts:[cast]},1000);
+ assert.equal(a.tryHit(q._id,'enemy',1659),false);
+ a.attack({...q,bursts:[cast]},1500);
+ assert.equal(a.tryHit(q._id,'enemy',1661),true);
+});
+
+test('slam reaches farther, interrupts a charger, and applies three seconds of half-speed movement',()=>{
+ const a=new EnemyArena(()=>0),q=p({loadout:['slam','giant','accel','thrust']});a.nextSpawn=Infinity;a.lastTime=1000;
+ const e=a.spawn(q,'charger',1000,{x:240,y:0});e.hp=500;e.phase='charge';e.phaseUntil=2000;e.aimX=-1;e.aimY=0;e.chargeEndX=-46;e.chargeEndY=0;
+ a.attack({...q,sw_angle:Math.PI,bursts:[{kind:'slam',x:0,y:0}]},1000);
+ assert.equal(e.hp,475);assert.equal(e.skSlow,.5);assert.equal(e.skSlowUntil,4000);assert.ok(e.pushVx>=1000);
+ a.step([q],1050);assert.equal(e.phase,'recover');assert.ok(e.x>240,'charge follows the knockback');
+});
+
+test('crescent covers twice its previous reach and slows each target by 50 percent for two seconds',()=>{
+ const a=new EnemyArena(()=>0),q=p({loadout:['crescent','giant','accel','thrust']});a.nextSpawn=Infinity;a.lastTime=1000;
+ const e=a.spawn(q,'charger',1000,{x:400,y:0});e.hp=500;
+ a.attack({...q,bursts:[{kind:'cast',id:'crescent',x:0,y:0,ox:0,oy:0,dx:1,dy:0}]},1000);
+ a.step([q],1050);assert.equal(e.hp,486);assert.equal(e.skSlow,.5);assert.equal(e.skSlowUntil,3050);
+});
+
+test('turret main swords inherit tip and main-hit augment hooks and keep their own cast buffs',()=>{
+ const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','giant','accel'],augments:['tip','frostlet']});
+ const e=a.spawn(q,'charger',1000,{x:900,y:110});e.hp=500;
+ const pose={blade:'turret-1',x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState:{giant:true}};
+ const hit=a.attack({...q,poses:[pose]},1000).hits.find(h=>h.id===e.id);
+ assert.equal(hit.damage,16);assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
+});
+
+test('turret copies cast expansion skills with their exclusive augments at the turret position',()=>{
+ const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','crescent','giant','accel'],augments:['xQ04']});a.nextSpawn=Infinity;a.lastTime=1000;
+ const pose={blade:'turret-1',x:900,y:0,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
+ const burst={kind:'cast',id:'crescent',x:900,y:0,ox:900,oy:0,dx:1,dy:0,source:'turret-1'};
+ a.attack({...q,poses:[pose],bursts:[burst]},1000);
+ const zones=a.zones.filter(z=>z.skill==='crescent');
+ assert.ok(zones.length>=2,'exclusive augment adds its second crescent');
+ assert.ok(zones.every(z=>z.x===900&&z.base===8),'all effects originate at the turret and deal 80%');
+ const count=a.zones.length;a.attack({...q,poses:[pose],bursts:[burst]},1050);assert.equal(a.zones.length,count,'turret cooldown enforced');
 });

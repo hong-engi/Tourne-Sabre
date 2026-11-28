@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
 const {modifiers,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
-const {castBook,castClassic,recallTurret,bookWeapon,bookBlades}=require('./skillCasts');
+const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,bookWeapon,bookBlades}=require('./skillCasts');
 // Q W E R hold any four different skills from SKILL_DEFS; D and F hold the
 // two spells the player brought. Skill state is keyed by skill id, so an
 // augment such as "찌르기 피해" follows the skill to whichever key it sits on.
@@ -18,6 +18,9 @@ export const SKILLS = DEFAULT_SKILLS.map((id,i)=>({...skillDef(id),...SKILL_KEYS
 // Q_SPIN_MS, then the blade keeps turning that way at its normal speed.
 export const Q_SPIN_MS=300;
 export const CLONE_MS=2000;
+// Keep the blade's inner end a fixed gap off the body, so a longer blade only reaches farther out.
+export const BLADE_GAP=15;
+export const bladeOrbit=h=>BLADE_GAP+h/2;
 export function createSkills() {
   return {direction:1,facing:{x:0,y:-1},cooldowns:{},until:{},charges:1,reverseToken:0,pursuitUntil:0,thrustAngle:0,castAt:{},
     spellCooldowns:{},spellUntil:{},topCharge:0,bloodlust:[],clones:[],cloneSeq:0,orbAngle:0,bursts:[],events:[],
@@ -87,10 +90,15 @@ export function activate(player,code,now) {
   const skill=skillFor(player,code),mod=modifiers(player.augments);
   if (!skill) return false;
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
-  if (specFor(id)) return castBook(player,id,now)?id:false;
+  if (specFor(id)){
+    if(!castBook(player,id,now))return false;
+    for(const t of s.turrets)if(t.until>now){t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};activate(t.copy,code,now);}
+    return id;
+  }
   recharge(player,now);
   // X-R02: pressing the turret key while one stands calls it back.
   if (id==='turret' && (now<(s.cooldowns.turret||0) || player.noCooldown)) {
+    if (leapToTurret(player,now)) return 'turretLeap';
     if (recallTurret(player,now)) return 'turretRecall';
     if (!player.noCooldown) return false;
   }
@@ -98,21 +106,24 @@ export function activate(player,code,now) {
     if(!s.charges || now<(s.until.thrust || 0))return false;
     if(s.charges===mod.thrustCharges)s.cooldowns.thrust=now+cooldownOf(player,'thrust');
     s.charges--;
-    s.thrustAngle=player.sw_angle;
+    s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
     s.cooldowns[id]=player.noCooldown?0:now+cooldownOf(player,id);
   }
   if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+1500;
+  // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
+  if (id==='dash' && mod.own.hookStep) aimNearest(player,400);
   castClassic(player,id,now,at);
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id);
   if (id==='twinBlade') s.frenzyBonus=0;
   if (id==='reverse') {s.direction*=-1;s.reverseToken++;}
+  if (id==='dash') s.dashInvulnerableUntil=now+mod.dashInvulnerable;
   if (id==='dash') s.dash={dir:{...s.facing},dist:skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing)};
   if (id==='turret') {
     s.turretSeq=(s.turretSeq+1)%1000;
-    const copy={pos:{...at},r:player.r,hp:player.hp,augments:player.augments,loadout:player.loadout,spells:player.spells,
+    const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,
       sw_angle:player.sw_angle,speed:{x:0,y:0},skills:createSkills(),stationary:true,noCooldown:!!player.noCooldown};
     copy.skills.direction=s.direction;
     // Ongoing weapon buffs also apply when a turret is placed mid-cast.
@@ -154,6 +165,7 @@ export function updateWeapon(player,now,dt) {
   recharge(player,now);
   const on=id=>now<(s.until[id] || 0);
   const giant=on('giant'),fast=on('accel'),thrust=on('thrust'),whirl=on('reverse'),dashing=on('dash')&&!!s.dash,twin=on('twinBlade');
+  const dashInvulnerable=now<(s.dashInvulnerableUntil||0);
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top: standing still winds the blade up to triple speed; moving unwinds it.
@@ -165,7 +177,7 @@ export function updateWeapon(player,now,dt) {
   let length=mod.length*book.length;
   if (mod.runner) length*=1+.4*Math.min(1,speed/420);
   if (mod.cyclone && whirl) length*=2.5;
-  player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165:100)*length;player.sw_r=65;
+  player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
   player.attackMultiplier=thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.4:1;
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(Q_SPIN_MS/1000):Math.PI*(fast?2.6:1)*s.direction*mod.spin*spinBoost)*spinSlow;
@@ -192,9 +204,9 @@ export function updateWeapon(player,now,dt) {
     s.events.push({type:'aftershock',x:s.aftershock.x,y:s.aftershock.y});
     s.aftershock=null;
   }
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable};
   // Every blade drawn this frame; the server re-checks each one's hits.
-  const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1}];
+  const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
   if (twin) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
@@ -209,7 +221,7 @@ export function updateWeapon(player,now,dt) {
   s.clones=s.clones.filter(c=>c.until>now);
   for (const c of s.clones) {
     c.angle=(c.angle-Math.PI*2*s.direction*dt)%(Math.PI*2);
-    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:65,sw_w:40,sw_h:100*mod.length,power:.8,
+    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:bladeOrbit(100*mod.length),sw_w:40,sw_h:100*mod.length,power:.8,
       born:c.born,until:c.until,duration:CLONE_MS,faceLeft:!!c.faceLeft,spinDir:c.direction});
   }
   s.turrets=s.turrets.filter(t=>t.until>now);
@@ -238,10 +250,17 @@ export function updateWeapon(player,now,dt) {
       const k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?b.from:player.pos;
       b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
       blades.push({blade:'boomerang',x:base.x+(b.apex.x-base.x)*k,y:base.y+(b.apex.y-base.y)*k,sw_angle:b.angle,
-        sw_r:-(player.r||25),sw_w:40*mod.throwSize,sw_h:100*mod.throwSize,power:1.2});
+        sw_r:-(player.r||25),sw_w:40*mod.throwSize,sw_h:100*mod.throwSize,power:1.5});
     }
   }
+  // The thrown sword leaves one slot empty until it returns.
+  if(s.boomerang){
+    const extra=blades.findIndex(b=>/^(twin|storm-|back)/.test(b.blade));
+    blades.splice(extra>=0?extra:blades.findIndex(b=>b.blade==='main'),1);
+  }
   bookBlades(player,now,dt,blades);
+  player.combatState.boomerang=!!s.boomerang;
+  player.combatState.mainHidden=!blades.some(b=>b.blade==='main');
   player.blades=blades;
 }
 // Same rectangle test the server uses, for client-only checks (harvest).

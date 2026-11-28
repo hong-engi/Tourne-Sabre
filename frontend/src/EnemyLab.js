@@ -6,7 +6,7 @@ import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput} from './input';
-import {activate, skillSnapshot} from './skills';
+import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import CodexLab from './CodexLab';
@@ -110,7 +110,7 @@ export default function EnemyLab(){
             const body={
               x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
               sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
-              poses,bursts,skillState:skillSnapshot(me,started),session:LAB_SESSION,
+              poses,bursts,skillState:me.combatState,session:LAB_SESSION,
             };
             const res=await fetch(`${API}/step/${selected}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
             scene=await res.json();at=performance.now();

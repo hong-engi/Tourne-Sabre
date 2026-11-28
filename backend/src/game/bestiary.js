@@ -37,10 +37,10 @@ const SPECS={
   masker:    {r:19,hp:55,speed:60,xp:60,contact:10,unlock:5},
   // Elites
   warden:    {r:34,hp:150,speed:68,xp:300,contact:16,tier:'elite',mass:3},
-  gatekeeper:{r:28,hp:110,speed:74,xp:180,contact:14,tier:'elite',mass:2.5},
   duelist:   {r:32,hp:130,speed:60,xp:280,contact:12,tier:'elite'},
   alchemist: {r:24,hp:140,speed:45,xp:280,contact:10,tier:'elite'},
   // Bosses
+  gatekeeper:{r:28,hp:260,speed:74,xp:750,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:520,speed:42,xp:1500,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:560,speed:0, xp:1700,contact:16,tier:'boss',mass:60,fixed:true},
   forge:     {r:42,hp:560,speed:35,xp:1600,contact:18,tier:'boss',mass:6},
@@ -66,8 +66,8 @@ const SPECS={
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt'];
-const ELITES=['warden','gatekeeper','duelist','alchemist'];
-const BOSSES=['swordsaint','forge','maestro','rootcrown','stormray','crab','centipede'];
+const ELITES=['warden','duelist','alchemist'];
+const BOSSES=['swordsaint','forge','maestro','rootcrown','stormray','crab','centipede','gatekeeper'];
 // Elite at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
 function encounterFor(level){
   if (level>=5 && level%5===0) return {tier:'boss',type:BOSSES[(level/5-1)%BOSSES.length]};
@@ -1142,9 +1142,7 @@ function onDamage(A,e,amount,info,now){
 // Returning true keeps the enemy alive (it changes form instead).
 function onLethal(A,e,overkill,now){
   if (e.type==='skeleton'&&!e.reassembled&&e.phase!=='core') {
-    const core=60-overkill;
-    if (core<=0) return false;
-    e.phase='core';e.phaseUntil=now+2200;e.hp=core;e.hpmax=60;e.r=14;e.contact=0;A.cancelHazards(e.id);stop(e);
+    e.phase='core';e.phaseUntil=now+2200;e.invulnUntil=now+500;e.hp=e.hpmax=60;e.r=14;e.contact=0;A.cancelHazards(e.id);stop(e);
     return true;
   }
   return false;

@@ -64,10 +64,12 @@ test('scenarios equip the needed kit and build the trigger situation', () => {
   const blink=scenarioFor(item('blink'));
   expect(blink.spells[0]).toBe('blink');
   expect(blink.autoCodes).toEqual(['KeyD']);
-  expect(scenarioFor(item('xE04')).setup.boss).toBe(true);
+  expect(scenarioFor(item('swordWall')).setup.pack).toBe(7);
+  expect(scenarioFor(item('timeShell')).spells[0]).toBe('heal');
+  expect(scenarioFor(item('afterimage')).loadout[0]).toBe('dash');
   expect(scenarioFor(item('nova')).levelUp).toBe(true);
   expect(scenarioFor(item('scarCollector')).spells).toContain('ignite');
-  for(const id of ['mirror','xD01','echoArt','timeSplitter','workshopHeart','causalKnot']){
+  for(const id of ['mirror','xD01','echoArt','timeSplitter','workshopHeart','causalKnot','bladeRain','kingsMarch','afterimage','phoenix']){
     expect(item(id).fx).toBeTruthy();
   }
   const echo=scenarioFor(item('echoArt'));

@@ -43,10 +43,10 @@
       case 'heal':case 'hot':if(t<1400){ctx.fillStyle='rgba(120,230,140,'+(1-t/1400)+')';ctx.font='bold 13px sans-serif';ctx.fillText('+',x+8,y-6-t/60);ctx.fillText('+',x-14,y-2-t/80);}break;
       case 'cost':if(t<700){ctx.fillStyle='rgba(230,60,80,'+(1-t/700)+')';ctx.font='bold 12px sans-serif';ctx.fillText('−',x+8,y-4-t/50);}break;
       case 'buff':ring(9+k*4,'rgba(255,110,90,'+(1-k)+')');break;
-      case 'shots':ring((f.r||120)*.24,'rgba(180,220,255,.7)',[2,3]);break;
+      case 'shots':{ctx.translate(x,y);ctx.scale(SC,SC);zoneFx.draw(ctx,{skill:'mirrorShield',kind:'circle',r:f.r||120,age:t,armIn:-t,left:ms-t},{reduced:reduce});break;}
       case 'sanctum':case 'banner':{ctx.translate(x,y);ctx.scale(SC,SC);
         zoneFx.draw(ctx,{skill:f.t==='banner'?'warBanner':'sanctuary',kind:'circle',r:f.r||160,age:t,armIn:-t,left:ms-t},{reduced:reduce,tint:'140,220,150'});break;}
-      case 'wall':{const pwx=P(me.x,me.y-(f.off||120)),wx=pwx[0],wy=pwx[1];ctx.translate(wx-(f.len||220)*SC/2,wy);ctx.scale(SC,SC);zoneFx.wall(ctx,f.len||220,30,ms-t,reduce);break;}
+      case 'wall':{const pwx=P(me.x,me.y-(f.off||120)),wx=pwx[0],wy=pwx[1];ctx.translate(wx-(f.len||220)*SC/2,wy);ctx.scale(SC,SC);zoneFx.wall(ctx,f.len||220,30,ms-t,reduce,t);break;}
       case 'decoy':{
         const wave=(t%900)/900;
         if(!reduce){ctx.strokeStyle='rgba(143,208,255,'+(0.55*(1-wave))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,7+wave*11,0,7);ctx.stroke();}
@@ -82,7 +82,7 @@
       if(on&&t-st<200)flash=Math.max(flash,1-(t-st)/200);
       if((on&&f.status&&f.status.slow)||(f.status&&f.status.root))slow=slow||on;
       const col=f.status&&(f.status.slow||f.status.root)&&!f.power?'120,200,255':f.status&&f.status.burn?'255,140,60':f.status&&f.status.bleed?'230,60,80':'255,235,170';
-      ctx.save();const pcx=P(c.x,c.y),cx=pcx[0],cy=pcx[1];ctx.translate(cx,cy);
+      ctx.save();const flight=f.flight&&t>=0?Math.min(f.flight.range,t/1000*f.flight.speed):0;const pcx=P(c.x,c.y-flight),cx=pcx[0],cy=pcx[1];ctx.translate(cx,cy);
       ctx.save();ctx.scale(SC,SC);
       const rendered=zoneFx.draw(ctx,{skill:item.id==='xQ01'?'reverse':item.previewSkill||item.id,
         tag:f.tag,kind:f.shape,angle:-Math.PI/2+(f.angle||0),r:f.r,length:f.len,width:f.w,spread:f.spread,

@@ -45,7 +45,7 @@ const methods={
   },
   icd(sk,key,ms,now){if (now<(sk.icd[key]||0)) return false;sk.icd[key]=now+ms;return true;},
   // ----- casting -----
-  castSkill(player,state,mod,burst,now){
+  castSkill(player,state,mod,burst,now,scale=1){
     const id=String(player._id),sk=this.sk(state),kit=kitFor(player),spellId=burst.id;
     if (typeof spellId!=='string'||!kit.includes(spellId)) return;
     const d=def(spellId);if (!d) return;
@@ -53,19 +53,32 @@ const methods={
     if (near(burst,player)>420) return;
     const recast=burst.kind==='recast';
     if (!recast) {
+      if(d.charges&&!this.noCooldown){
+        const charges=sk.charges||(sk.charges={}),cooldown=d.cooldown*(QWER.has(spellId)?mod.hasteCooldown:1);
+        const c=charges[spellId]||(charges[spellId]={left:d.charges,next:0});
+        if(c.left<d.charges&&now>=c.next){const n=1+Math.floor((now-c.next)/cooldown);c.left=Math.min(d.charges,c.left+n);c.next+=n*cooldown;}
+        if(!c.left)return;
+        if(c.left===d.charges)c.next=now+cooldown;
+        c.left--;
+      }
       const gap=d.cooldown*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(d.charges?0:1);
-      if (now-(sk.castAt[spellId]??-Infinity)<gap) return;
+      if (!this.noCooldown&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
       sk.castAt[spellId]=now;sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);}
       sk.lastCastAt=now;
     }
     const len=Math.hypot(burst.dx,burst.dy)||1,dx=burst.dx/len,dy=burst.dy/len;
     const origin=[burst.ox,burst.oy].every(Number.isFinite)&&Math.hypot(burst.ox-player.x,burst.oy-player.y)<700?{x:burst.ox,y:burst.oy}:{x:burst.x,y:burst.y};
-    const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,base:this.skillBase(player,mod,sk,now)};
+    const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,base:this.skillBase(player,mod,sk,now)*scale};
     if (sk.tipBuffUntil>now) {ctx.base*=1.35;sk.tipBuffUntil=0;}
     if (recast) return this.recastSkill(ctx,spellId);
     const spec=specFor(spellId,player.augments);
     if (spec) for (const f of spec.fx) this.applyFx(ctx,spellId,f,spec);
+    if(spellId==='dash'&&scale===1){
+      const until=now+mod.dashInvulnerable;
+      this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
+      player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);sk.dashInvulnerableUntil=until;
+    }
     this.castHooks(ctx,spellId,spec);
     this.castAugments(ctx,spellId,spec);
   },
@@ -89,8 +102,8 @@ const methods={
     const delay=f.delay||0,ticks=f.ticks||1,every=f.every||0;
     const z=Object.assign({id:`z-${++this.sequence}`,owner:ctx.id,skill,tag:f.tag,shape:f.shape,x:at.x,y:at.y,angle,len:f.len,w:f.w,r:f.r,spread:f.spread,ring:f.ring,
       born:ctx.now,armAt:ctx.now+delay,nextAt:ctx.now+delay,every,ticksLeft:ticks,until:ctx.now+Math.max(delay+every*(ticks-1)+250,f.last?delay+f.last:0),
-      power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow,drift:f.drift,dirX:ctx.dx,dirY:ctx.dy,
-      once:f.once,hitIds:new Set(),warn:f.warn,target:at.target},extra||{});
+      power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:ctx.dx,dirY:ctx.dy,
+      flight:f.flight?{range:f.flight.range,speed:f.flight.speed,traveled:0}:null,push:f.push,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,target:at.target},extra||{});
     this.zones.push(z);
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
@@ -105,10 +118,15 @@ const methods={
     if (f.t==='parry') {sk.parry={until:now+f.ms,power:f.power,r:f.r,slow:f.slow,base:ctx.base};return;}
     if (f.t==='buff') {sk.buffs.push({dmg:f.dmg,steal:f.steal||0,until:now+f.ms});sk.buffs=sk.buffs.filter(b=>b.until>now);return;}
     if (f.t==='cost') {sk.hpCost=(sk.hpCost||0)+Math.floor((player.hp||0)*f.pct);return;}
-    if (f.t==='shots') {sk.shots.push({r:f.r,until:now+f.ms,left:f.max,skill});return;}
+    if (f.t==='shots') {
+      const guard={r:f.r,until:now+f.ms,left:f.max,skill};sk.shots.push(guard);
+      if(skill==='mirrorShield')guard.zone=this.addZone(ctx,skill,{shape:'circle',at:'self',follow:true,r:f.r,power:0,last:f.ms});
+      return;
+    }
     if (f.t==='wall') {
       const cx=ctx.pos.x+ctx.dx*f.off,cy=ctx.pos.y+ctx.dy*f.off,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2;
-      this.walls.push({id:`w-${++this.sequence}`,owner:ctx.id,x:cx-Math.cos(angle)*f.len/2,y:cy-Math.sin(angle)*f.len/2,cx,cy,angle,len:f.len,w:30,until:now+f.ms,nx:ctx.dx,ny:ctx.dy});
+      this.walls.push({id:`w-${++this.sequence}`,owner:ctx.id,x:cx-Math.cos(angle)*f.len/2,y:cy-Math.sin(angle)*f.len/2,cx,cy,angle,len:f.len,w:30,born:now,until:now+f.ms,nx:ctx.dx,ny:ctx.dy,
+        power:f.power||0,push:f.push||0,base:ctx.base,hitAt:new Map()});
       return;
     }
     if (f.t==='sanctum') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()});return;}
@@ -142,17 +160,13 @@ const methods={
       z.spinDirection=ctx.burst.spinDirection===-1?-1:1;
       z.bladeAngle=Number.isFinite(ctx.burst.bladeAngle)?ctx.burst.bladeAngle:ctx.player.sw_angle||0;
     }
-    if (skill==='dash'&&own.xE02) f({shape:'circle',at:'point',off:230*mod.momentum,r:130,delay:260,power:1,status:{slow:[.6,1000]}});
+    if (skill==='dash'&&own.xE02) f({shape:'circle',at:'point',off:320*mod.momentum,r:130,delay:260,power:1,status:{slow:[.6,1000]}});
     if (skill==='blink'&&own.xD01) f({shape:'circle',at:'origin',r:60,ticks:5,every:200,once:true,power:1,last:1000,tag:'fold'});
     if (skill==='exhaust'&&own.xF03) {
       const t=this.enemies.filter(e=>e.hp>0&&near(e,ctx.pos)<300).sort((a,b)=>near(a,ctx.pos)-near(b,ctx.pos))[0];
       if (t) this.zones.push(Object.assign(f({shape:'circle',at:'self',r:180,ticks:4,every:500,power:0,status:{slow:[.65,600]},last:2000})||{},{x:t.x,y:t.y}));
     }
     if (skill==='crescent'&&own.combo1&&now-(sk.castAt.reverse??-Infinity)<1000) f({shape:'cone',at:'self',len:220,spread:100*Math.PI/180,angle:Math.PI,power:1});
-    if (skill==='retreatGust'&&own.combo4&&now-(sk.parryAt||-Infinity)<2000) {
-      const z=this.zones.filter(z=>z.owner===ctx.id&&z.skill==='retreatGust'&&z.born===now&&z.power>0);
-      z.forEach(z=>{z.power*=1.6;});sk.parryAt=0;
-    }
     if (skill==='freezeWave'&&own.combo11&&Number.isFinite(ctx.burst.ax)&&Number.isFinite(ctx.burst.ay)) {
       const z=f({shape:'circle',at:'self',r:160,power:0,status:{root:750,slow:[.55,2750]},tag:'freeze2'});
       if (z) {z.x=ctx.burst.ax;z.y=ctx.burst.ay;}
@@ -160,17 +174,77 @@ const methods={
     if (skill==='rewind'&&own.combo10&&this.icd(sk,'combo10',12000,now)) {
       for (const z of this.zones) if (z.sanctum&&z.owner===ctx.id&&now<z.until&&near(z,ctx.pos)<z.r) z.until+=2000;
     }
-    if (skill==='bloodPact') sk.pactUntil=now+4000,sk.pactShield=0;
     if (skill==='bladeVeil') sk.veilUntil=now+4000;
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
-    if (skill==='chainRush') {sk.rushHit=false;sk.rushStep=0;}
-    if (skill==='iaido') {sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),hit:false};}
+    if (skill==='iaido') {sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),len:mod.own.horizon?600:320,w:mod.own.horizon?120:110,hit:false};}
     if (spec&&spec.blades) {sk.activeUntil=sk.activeUntil||{};sk.activeUntil[skill]=now+spec.blades.ms;}
     if (skill==='giant') {sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giant=now+mod.giantDuration;}
+    this.movedAugmentHooks(ctx,skill);
     // Shield sources whose breaking or expiry triggers something.
     if (skill==='barrier') {sk.shieldSrc='barrier';sk.shieldSrcUntil=now+3000;}
     if (spec&&spec.after) sk.afterSpeed=spec.after;
+  },
+  // Former skills that now ride on another ability's cast (skillBook MOVED).
+  movedAugmentHooks(ctx,skill){
+    const {mod,sk,now,player}=ctx,own=mod.own,h=H(player),add=(id,o)=>this.addZone(ctx,id,o);
+    if (skill==='turret') sk.leapt=false;
+    if (skill==='dash') {
+      const reach=320*mod.momentum;
+      if (own.hookStep) add('hookStep',{shape:'circle',at:'nearest',range:420,r:60,delay:200,power:.8,tag:'hook'});
+      if (own.afterimage) add('afterimage',{shape:'circle',at:'origin',r:100,delay:600,power:1,tag:'echo'});
+      if (own.retreatGust) {
+        const z=add('retreatGust',{shape:'cone',at:'point',off:reach,len:460,spread:50*Math.PI/180,delay:260,power:1.8,tag:'gust'});
+        if (z) {z.autoAim=450;z.followOwner=true;}
+      }
+      if (own.beatWalk) sk.beat={until:now+1200+260,power:.5,ids:new Set()};
+    }
+    if (skill==='giant'&&own.fortress) this.giveShield(ctx,.25*h,mod.giantDuration,'fortress');
+    if (skill==='heal'&&own.timeShell) sk.record={until:now+3000,taken:0,share:.3,max:.2,base:ctx.base};
+    if (skill==='turret'&&own.turretWell) {
+      add('turretWell',{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000});
+      add('turretWell',{shape:'circle',at:'self',r:240,delay:3000,power:2.2,tag:'wellEnd'});
+    }
+    if (skill==='ghost'&&own.stormTrail) {
+      const ghost=def('ghost'),ms=((ghost&&ghost.duration)||2500)+(own.xD02?1200:0);
+      sk.trail={until:now+ms,r:55,last:2000,power:.9,base:ctx.base,lx:null,ly:null};
+    }
+    if (skill==='boomerang'&&own.phoenix) for (const k of [-1,0,1])
+      add('phoenix',{shape:'line',at:'self',len:360,w:60,angle:k*20*Math.PI/180,power:1.5,status:{burn:[.4,3000]},tag:'phoenix'});
+  },
+  // Periodic augments (frost mail, blood seal and the former area skills).
+  periodicAugments(p,id,sk,mod,now){
+    const own=mod.own,every=ms=>this.noCooldown?Math.min(ms,4000):ms;
+    const ctxFor=(at)=>({player:p,id,state:this.combatState(id,p.lv||1),sk,mod,now,dx:0,dy:-1,pos:at||{x:p.x,y:p.y},origin:{x:p.x,y:p.y},base:this.skillBase(p,mod,sk,now)});
+    const nearest=range=>this.enemies.filter(e=>e.hp>0&&near(e,p)<range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
+    // Targeted ones wait for an enemy in range instead of firing into nothing.
+    const aimed=(key,ms,range,fn)=>{
+      if (!own[key]||now<(sk.icd[key]||0)) return;
+      const t=nearest(range);if (!t) return;
+      sk.icd[key]=now+every(ms);fn(ctxFor({x:t.x,y:t.y}));
+    };
+    const timed=(key,ms,fn)=>{if (own[key]&&now>=(sk.icd[key]||0)) {sk.icd[key]=now+every(ms);fn(ctxFor());}};
+    if(own.frostMail&&this.icd(sk,'frostMail',every(14000),now)){
+      const ctx=ctxFor();
+      this.giveShield(ctx,.12*H(p),3000,'frost');
+      this.addZone(ctx,'frostMail',{shape:'circle',at:'self',follow:true,r:150,ticks:6,every:500,power:0,status:{slow:[.65,600]},tag:'frost',last:3000});
+    }
+    if(own.bloodSeal&&now>=(sk.icd.bloodSeal||0)){
+      const target=nearest(400);
+      if(target){sk.icd.bloodSeal=now+every(6000);target.seal={by:id,until:now+4000,need:1,hits:0,power:1.2,base:this.skillBase(p,mod,sk,now),heal:.04};}
+    }
+    timed('sanctuary',12000,ctx=>this.applyFx(ctx,'sanctuary',{t:'sanctum',r:160,ms:5000,heal:.03,dr:.15}));
+    aimed('bladeRain',10000,500,ctx=>this.addZone(ctx,'bladeRain',{shape:'circle',at:'self',r:180,delay:300,ticks:8,every:500,power:.55,status:{slow:[.6,700]},tag:'rain',last:4000}));
+    aimed('gravityWell',12000,500,ctx=>{
+      this.addZone(ctx,'gravityWell',{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000});
+      this.addZone(ctx,'gravityWell',{shape:'circle',at:'self',r:240,delay:3000,power:2.2,tag:'wellEnd'});
+    });
+    aimed('execCircle',12000,450,ctx=>this.addZone(ctx,'execCircle',{shape:'circle',at:'self',r:190,delay:900,power:4.2,low:[.3,1.5],warn:true}));
+    timed('timeGarden',20000,ctx=>{
+      this.addZone(ctx,'timeGarden',{shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000});
+      sk.flags.garden={x:p.x,y:p.y,r:220,ms:5000};
+    });
+    timed('kingsMarch',18000,()=>{sk.activeUntil=sk.activeUntil||{};sk.activeUntil.kingsMarch=now+7000;sk.flags.kingsMarch=7000;});
   },
   recastSkill(ctx,skill){
     const {sk,now,mod}=ctx,own=mod.own,cast=sk.castAt[skill]??-Infinity,f=(o)=>this.addZone(ctx,skill,o);
@@ -178,8 +252,8 @@ const methods={
     const within=ms=>now-cast<ms;
     if (skill==='iaido'&&own.xQ08&&n<1&&within(2000)&&sk.iaido&&sk.iaido.hit) {
       sk.recasts[skill]=1;
-      this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'line',x:sk.iaido.x+Math.cos(sk.iaido.angle)*320,y:sk.iaido.y+Math.sin(sk.iaido.angle)*320,
-        angle:sk.iaido.angle+Math.PI,len:320,w:110,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+250,power:1.5,base:ctx.base,hitIds:new Set()});
+      this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'line',x:sk.iaido.x+Math.cos(sk.iaido.angle)*sk.iaido.len,y:sk.iaido.y+Math.sin(sk.iaido.angle)*sk.iaido.len,
+        angle:sk.iaido.angle+Math.PI,len:sk.iaido.len,w:sk.iaido.w,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+250,power:1.5,base:ctx.base,hitIds:new Set()});
     }
     if (skill==='swordWall'&&own.xW08&&n<1&&within(3000)) {
       sk.recasts[skill]=1;
@@ -189,11 +263,6 @@ const methods={
         for (const s of [1,-1]) this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:w.cx+w.nx*60*s,y:w.cy+w.ny*60*s,r:120,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:1.2,base:ctx.base,hitIds:new Set()});
       }
     }
-    if (skill==='chainRush'&&sk.rushHit&&within(2000*(n+1))&&n<(own.xE08?2:1)) {
-      sk.recasts[skill]=n+1;sk.rushHit=false;
-      f({shape:'line',at:'origin',len:n?140:180,w:80,power:n?.9:1.1});
-    }
-    if (skill==='beatWalk'&&within(3000)&&n<1) {sk.recasts[skill]=1;sk.beat={until:now+700,power:.6,used:false,hits:(sk.beat&&sk.beat.hits)||0,second:true};}
     if (skill==='markShot'&&within(3000)&&n<1) {
       sk.recasts[skill]=1;sk.eyeDashAt=now;
       if (own.xD05) f({shape:'line',at:'origin',len:Math.max(10,near(ctx.origin,ctx.pos)),w:60,ticks:4,every:500,power:0,status:{slow:[.6,600]},last:2000,tag:'snowPath'});
@@ -202,12 +271,18 @@ const methods={
       sk.recasts[skill]=1;
       if (own.xD06) f({shape:'circle',at:'self',r:150,power:1.6,tag:'ripple'});
     }
-    if (skill==='turret'&&own.xR02&&n<1&&within(9000)&&Number.isFinite(ctx.burst.tx)&&Number.isFinite(ctx.burst.ty)) {
+    // 자력 도약: one leap onto the standing turret, landing with a shove.
+    if (skill==='turret'&&ctx.burst.leap&&own.magnetLeap&&!sk.leapt&&within(9000)) {
+      sk.leapt=true;
+      const z=this.addZone(ctx,'magnetLeap',{shape:'circle',at:'self',r:140,power:1.2,push:520,tag:'land'});
+      if (z) z.pushOut=true;
+      return;
+    }
+    if (skill==='turret'&&own.xR02&&!ctx.burst.leap&&n<1&&within(9000)&&Number.isFinite(ctx.burst.tx)&&Number.isFinite(ctx.burst.ty)) {
       sk.recasts[skill]=1;
       const tx=ctx.burst.tx,ty=ctx.burst.ty,angle=Math.atan2(ctx.pos.y-ty,ctx.pos.x-tx),len=Math.hypot(ctx.pos.x-tx,ctx.pos.y-ty);
       if (len<1500) this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'line',x:tx,y:ty,angle,len,w:70,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:1.4,base:ctx.base,hitIds:new Set()});
     }
-    if (skill==='bladeRain'&&own.xR06) for (const z of this.zones) if (z.owner===ctx.id&&z.tag==='rain') z.drift=0;
   },
   // Common/transcendent augments that react to any cast.
   castAugments(ctx,skill,spec){
@@ -249,21 +324,57 @@ const methods={
     const byId=new Map(players.map(p=>[String(p._id),p]));
     for (const z of this.zones) {
       const owner=byId.get(z.owner);
+      if(z.flight&&!z.landed){
+        const flight=z.flight,step=Math.min(flight.range-flight.traveled,flight.speed*dt);
+        let travel=step;
+        for(const e of this.enemies){
+          if(!(e.hp>0))continue;
+          const dx=z.x-e.x,dy=z.y-e.y,r=(z.r||0)+(e.r||0);
+          const b=dx*z.dirX+dy*z.dirY,c=dx*dx+dy*dy-r*r,disc=b*b-c;
+          if(c<=0){travel=0;break;}
+          if(disc>=0){const t=-b-Math.sqrt(disc);if(t>=0&&t<=travel)travel=t;}
+        }
+        z.x+=z.dirX*travel;z.y+=z.dirY*travel;flight.traveled+=travel;
+        if(travel<step||flight.traveled>=flight.range){z.landed=true;z.nextAt=now;z.until=now+1200;}
+        else continue;
+      }
       if (z.follow&&owner) {z.x=owner.x;z.y=owner.y;}
       if (z.drift) {z.x+=z.dirX*z.drift*dt;z.y+=z.dirY*z.drift*dt;}
       if (!(z.ticksLeft>0)||now<z.nextAt) continue;
+      // Auto-aimed strikes (후퇴 검풍) pick their target when they go off.
+      if (z.autoAim&&!z.aimed) {
+        z.aimed=true;
+        if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
+        const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-z.x,e.y-z.y)<z.autoAim+e.r).sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
+        if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x);
+      }
       z.ticksLeft--;z.nextAt+=z.every||0;
       this.fireZone(z,owner,now);
     }
+    for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&z.landed&&now>=z.until){
+      const owner=byId.get(z.owner);
+      if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:100,power:1.8,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
+    }
     this.zones=this.zones.filter(z=>now<z.until);
-    // Walls shove non-boss enemies out and eat enemy shots.
+    // Walls cut and knock back whatever touches them, hold non-boss enemies
+    // out and eat enemy shots.
     for (const w of this.walls) {
       if (now>=w.until) continue;
       const h={kind:'line',x:w.x,y:w.y,angle:w.angle,length:w.len,width:w.w};
       for (const e of this.enemies) {
-        if (!(e.hp>0)||e.tier==='boss'||!hazardTouches(h,e.x,e.y,e.r,0)) continue;
+        if (!(e.hp>0)||!hazardTouches(h,e.x,e.y,e.r,0)) continue;
         const side=Math.sign((e.x-w.cx)*w.nx+(e.y-w.cy)*w.ny)||1;
-        e.x+=w.nx*side*(e.r+w.w/2)*.25;e.y+=w.ny*side*(e.r+w.w/2)*.25;e.pushVx=(e.pushVx||0)*.2;e.pushVy=(e.pushVy||0)*.2;
+        if (w.power>0&&now>=(w.hitAt.get(e.id)||0)) {
+          w.hitAt.set(e.id,now+500);
+          this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
+          if (e.hp>0&&!e.fixed&&w.push) {
+            const mass=Math.max(.5,e.mass||1),k=w.push*(e.tier==='boss'?.35:1)/mass;
+            e.pushVx=w.nx*side*k;e.pushVy=w.ny*side*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+          }
+        }
+        if (e.tier==='boss'||!(e.hp>0)) continue;
+        e.x+=w.nx*side*(e.r+w.w/2)*.25;e.y+=w.ny*side*(e.r+w.w/2)*.25;
+        if (!w.push) {e.pushVx=(e.pushVx||0)*.2;e.pushVy=(e.pushVy||0)*.2;}
       }
       // 반짝이는 파편 and 반사 work on the wall too.
       const owner=byId.get(w.owner),wmod=owner?modifiers(owner.augments):null;
@@ -293,9 +404,9 @@ const methods={
           }
         }
       }
+      for(const g of sk.shots)if(g.zone&&(g.left<=0||now>=g.until))g.zone.until=now;
       sk.shots=sk.shots.filter(g=>now<g.until&&g.left>0);
-      if (mod.own.xR11) for (const z of this.zones) if (z.owner===id&&z.tag==='garden'&&now<z.until)
-        for (const s of this.projectiles) if (s.owner==='enemy'&&!s.slowedBy&&Math.hypot(s.x-z.x,s.y-z.y)<z.r) {s.vx*=.65;s.vy*=.65;s.slowedBy=z.id;}
+      this.periodicAugments(p,id,sk,mod,now);
       // T-06 devourer star pulses.
       if (mod.own.devourerStar&&this.icd(sk,'star',2000,now)) {
         const base=this.skillBase(p,mod,sk,now);
@@ -327,9 +438,9 @@ const methods={
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,e.hp);
         this.damageEnemy(e,amount,z.owner,{flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{})},now);
         if (sk&&z.skill==='iaido'&&sk.iaido) sk.iaido.hit=true;
-        if (sk&&z.skill==='chainRush') sk.rushHit=true;
       }
       if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
+      if(z.push&&e.hp>0&&!e.fixed){const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1,dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle),mass=Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+dx*z.push/mass;e.pushVy=(e.pushVy||0)+dy*z.push/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       if (z.mark) this.applyMark(e,z.mark,z.owner,now,z.base);
       if (z.pull&&e.tier!=='boss') {
         const d=Math.hypot(z.x-e.x,z.y-e.y)||1;
@@ -338,10 +449,10 @@ const methods={
         if (sk) sk.balanceReady=true;
       }
     }
-    // Q05: both scars → root (X-Q05).
-    if (mod&&mod.own.xQ05&&z.skill==='crossScar') for (const e of list) {
-      e.crossHits=(e.crossCast===z.born?e.crossHits:0)+1;e.crossCast=z.born;
-      if (e.crossHits>=2) this.applyStatus(e,{root:600},now,z.owner,z.base);
+    // The two actual X strokes share a cast timestamp and caster.
+    if (z.skill==='crossScar') for (const e of list) {
+      const key=z.owner+':'+(z.source||'main')+':'+z.born;e.crossHits=(e.crossCast===key?e.crossHits:0)+1;e.crossCast=key;
+      if(e.crossHits===2)e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?1600:1000));
     }
     // Q07: three of the first four needles → stun (X-Q07).
     if (mod&&mod.own.xQ07&&z.skill==='needleRain') for (const e of list) {
@@ -399,12 +510,11 @@ const methods={
       if (!p||!state) {out.push(ev);continue;}
       const sk=this.sk(state),mod=modifiers(p.augments),own=mod.own,id=String(ev.id),h=H(p);
       let amount=ev.amount;
-      // W02 parry window: block completely and counter.
+      // During the opening half-second, every received attack produces a counter.
       if (sk.parry&&now<sk.parry.until) {
-        sk.parry.until=0;sk.parryAt=now;
+        sk.parryAt=now;
         const pr=sk.parry;
         this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set()});
-        continue;
       }
       let dr=0;
       for (const g of sk.guards) if (now<g.until) {
@@ -413,13 +523,20 @@ const methods={
           const e=this.enemies.find(x=>ev.source&&x.hp>0&&near(x,p)<200);
           if (e&&now>=(g.thornAt||0)) {
             g.thornAt=now+500;this.damageEnemy(e,Math.round(this.skillBase(p,mod,sk,now)*g.thorns),id,{flags:{thorns:true}},now);
-            g.count++;if (own.xW09&&g.count%5===0&&(g.extended||0)<2000) {g.until+=500;g.extended=(g.extended||0)+500;}
+            g.count++;
           }
         }
       }
       for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,p)<z.r) dr=1-(1-dr)*(1-z.sanctum.dr);
+      // 가시 외투: always-on 10% guard and a 60% return hit on the nearest attacker.
+      if (own.thornCloak) {
+        dr=1-(1-dr)*.9;
+        const e=this.enemies.filter(x=>x.hp>0&&near(x,p)<220+x.r).sort((a,b)=>near(a,p)-near(b,p))[0];
+        if (e&&this.icd(sk,'thornCloak',500,now)) this.damageEnemy(e,Math.round(this.skillBase(p,mod,sk,now)*.6),id,{flags:{thorns:true,skill:'thornCloak'}},now);
+      }
       if (own.toughen&&now<(sk.toughUntil||0)) dr=1-(1-dr)*.92;
-      dr=Math.min(rules.CAPS.damageReduction,dr);
+      const cap=sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)?.9:rules.CAPS.damageReduction;
+      dr=Math.min(cap,dr);
       amount=amount*(1-dr);
       if (own.crisisSplit&&amount>=.15*h&&this.icd(sk,'crisis',8000,now)) amount*=.75;
       if (own.toughen&&this.icd(sk,'toughen',5000,now)) sk.toughUntil=now+2000;
@@ -450,11 +567,6 @@ const methods={
       }
       const hpLoss=Math.max(0,amount-shield);
       if (sk.record&&now<sk.record.until) sk.record.taken+=hpLoss;
-      if (own.xW10) for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,p)<z.r) {
-        z.lost=(z.lost||0)+hpLoss;
-        while (z.lost>=.1*h&&(z.bells||0)<3) {z.lost-=.1*h;z.bells=(z.bells||0)+1;
-          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'sanctuary',shape:'circle',x:z.x,y:z.y,r:160,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:1.2,base:this.skillBase(p,mod,sk,now),hitIds:new Set(),aug:true});}
-      }
       if (own.escape&&(p.hp||0)-hpLoss<.35*h&&(p.hp||0)>=.35*h&&this.icd(sk,'escape',20000,now))
         for (const e of this.enemies) if (e.hp>0&&near(e,p)<200+e.r) {
           this.applyStatus(e,{slow:[.3,1000]},now,id,0);
@@ -473,8 +585,9 @@ const methods={
     for (const z of this.zones) if (z.banner&&z.owner===id&&now<z.until&&near(z,player)<z.r) factor+=z.banner;
     if (e.exposedUntil>now) factor*=1.15;
     if (e.wireBy===id&&e.wireUntil>now) factor*=1.15;
-    if (ctx.main&&sk.beat&&now<sk.beat.until&&!sk.beat.used) {ctx.extra+=sk.beat.power;sk.beat.used=true;sk.beat.hits++;
-      if (own.xE11&&sk.beat.second&&sk.beat.hits>=2) sk.refunds.push({id:'beatWalk',ms:2000});}
+    if (ctx.main&&sk.beat&&now<sk.beat.until&&sk.beat.ids&&!sk.beat.ids.has(e.id)) {sk.beat.ids.add(e.id);ctx.extra+=sk.beat.power;}
+    // 연쇄 돌입: a dash that connects comes straight back (once per 4s).
+    if (own.chainRush&&ctx.main&&ctx.skill.dash&&this.icd(sk,'chainRush',4000,now)) sk.refunds.push({id:'dash',ms:60000});
     if (own.weakSpot&&this.random()<.15) {factor*=1.5;e.exposedUntil=now+3000;}
     if (own.balance&&sk.balanceReady&&this.icd(sk,'balance',2000,now)) {sk.balanceReady=false;ctx.extra+=.4;}
     if (own.healToHarm&&sk.harmReady&&ctx.main) {sk.harmReady=false;ctx.extra+=2.5;}
@@ -500,18 +613,15 @@ const methods={
       if (own.turnEconomy&&new Set(sk.distinct.map(d=>d.id)).size>=5&&this.icd(sk,'turn',4000,now)) {sk.distinct=[];sk.refunds.push({longest:true,ms:1000});}
       if (own.outStep&&this.icd(sk,'outStep',2000,now)) sk.flags.outStep=1000;
     }
-    // Q11 seal: three direct hits pop it.
+    // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {
       const s=e.seal;e.seal=null;
       ctx.after.push(()=>{
         const amount=Math.round(s.base*s.power);
         this.damageEnemy(e,amount,id,{flags:{skill:'bloodSeal'}},now);
-        if (own.xQ11) this.enemies.filter(o=>o!==e&&o.hp>0&&near(o,e)<120+o.r).forEach(o=>this.damageEnemy(o,Math.round(s.base),id,{flags:{aug:'seal'}},now));
-        if (own.combo9&&now<(sk.pactUntil||0)) {const add=Math.min(.2*amount,.15*H(player)-(sk.pactShield||0));if (add>0){sk.pactShield=(sk.pactShield||0)+add;sk.shieldAdd=(sk.shieldAdd||0)+add;}}
+        if(s.heal)this.giveHeal({sk,player,mod,now},H(player)*s.heal);
       });
     }
-    // R10 X: stored damage on survivors.
-    if (e.stay&&e.stay.by===id&&e.stay.until>now) e.stay.stored+=ctx.base*.2;
     return factor;
   },
   // Everything a /enemy/attack response carries for the expansion.
@@ -528,7 +638,6 @@ const methods={
     if (sk.record&&now>=sk.record.until) {
       const r=sk.record;sk.record=null;
       const back=Math.min(r.taken*r.share,r.max*h)*mod.healScale;heal+=Math.round(back);
-      if (own.xW11&&back>0) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'timeShell',shape:'circle',x:player.x,y:player.y,r:180,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:1,base:Math.min(back*2,3*r.base),hitIds:new Set(),aug:true});
     }
     if (sk.oathUntil&&now>=sk.oathUntil) {if (sk.oathSaved&&own.xF09) heal+=Math.round(.12*h);sk.oathUntil=0;}
     if (own.tidy&&this.icd(sk,'tidy',8000,now)) heal+=Math.round(.02*h*mod.healScale);
@@ -543,14 +652,13 @@ const methods={
     const steal=sk.buffs.filter(b=>b.until>now).reduce((m,b)=>Math.max(m,b.steal),0);
     if (steal&&sk.dealt) heal+=Math.min(Math.round(sk.dealt*steal),Math.round(.1*h));
     sk.dealt=0;
-    // W06 X / F12 X: shield left at expiry turns into health.
+    // F12 X: shield left at expiry turns into health.
     if (sk.shieldSrc&&now>=sk.shieldSrcUntil) {
       const left=player.shieldUntil>now-200?player.shield||0:0;
-      if (sk.shieldSrc==='pact'&&own.xW06) heal+=Math.round(left*.7);
       if (sk.shieldSrc==='dawn'&&own.xF12) heal+=Math.min(Math.round(left*.5),Math.round(.1*h));
       sk.shieldSrc=null;
     }
-    // X-W04 speed after iron stance, X-D07, etc. are client flags.
+    // Movement after-effects and X-D07 are client flags.
     if (heal>0) {
       if (own.healToHarm&&this.icd(sk,'harm',5000,now)) sk.harmReady=true;
       if (own.dawnForge) sk.forge=Math.min(4*this.skillBase(player,mod,sk,now),(sk.forge||0)+heal*2);
@@ -565,8 +673,7 @@ const methods={
     const sk=this.sk(state),t=sk.trail;if (!t||now>=t.until) return;
     if (t.lx!==null&&Math.hypot(player.x-t.lx,player.y-t.ly)<60) return;
     t.lx=player.x;t.ly=player.y;
-    const crossed=modifiers(player.augments).own.xE12;
-    this.zones.push({id:`z-${++this.sequence}`,owner:String(player._id),skill:'stormTrail',shape:'circle',x:player.x,y:player.y,r:t.r,born:now,armAt:now,nextAt:now,every:1000,ticksLeft:2,until:now+t.last,power:t.power*(crossed?1:1),base:t.base,hitIds:new Set()});
+    this.zones.push({id:`z-${++this.sequence}`,owner:String(player._id),skill:'stormTrail',shape:'circle',x:player.x,y:player.y,r:t.r,born:now,armAt:now,nextAt:now,every:1000,ticksLeft:2,until:now+t.last,power:t.power,base:t.base,hitIds:new Set()});
   },
   onSkillKill(e,credit,killer,mod,now,flags){
     if (!mod||!killer) return;
@@ -578,16 +685,15 @@ const methods={
       this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:240,born:now,armAt:now+1000,nextAt:now+1000,ticksLeft:1,until:now+1300,power:3.5,base:stats(killer.lv||1,killer.augments).damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
     if (own.xD03&&flags&&flags.smite) sk.refunds.push({id:'smite',ms:3000});
   },
-  skillBladeAllowed(blade,player,mod){
+  skillBladeAllowed(blade,player,mod,castState){
     const m=/^sk-([a-zA-Z]+)-\d+$/.exec(blade);if (!m) return null;
-    const kind=m[1],state=this.attackState.get(String(player._id)),sk=state&&state.sk,now=this.lastTime??0,own=mod.own;
+    const kind=m[1],state=castState||this.attackState.get(String(player._id)),sk=state&&state.sk,now=this.lastTime??0,own=mod.own;
     const active=id=>sk&&sk.activeUntil&&now<(sk.activeUntil[id]||0)+500;
-    if (kind==='kingsMarch') return active(kind)?SK_BLADES[kind].power*(kind==='kingsMarch'&&own.xR12?1.8:1):0;
+    if (kind==='kingsMarch') return own.kingsMarch&&active(kind)?SK_BLADES[kind].power:0;
     if (kind==='giantBack') return own.xW01&&active('giant')?.65:0;
     if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?.45:0;
     if (kind==='rainbow') return own.rainbowKing?.6:0;
     if (kind==='heart') return own.workshopHeart?.55:0;
-    if (kind==='gate') return own.combo12?.35:0;
     return 0;
   },
 };

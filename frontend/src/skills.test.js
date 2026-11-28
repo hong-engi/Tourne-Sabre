@@ -40,7 +40,7 @@ test('HUD snapshots distinguish instant cast, cooldown, and ready with augmented
   expect(skillSnapshot(p,1000)[0].state).toBe('ready');
   p.augments=['haste','duration'];activate(p,'KeyE',1200);activate(p,'KeyW',1200);
   const bar=skillSnapshot(p,1300);
-  expect(bar[2].cooldown).toBe(6300);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
+  expect(bar[2].cooldown).toBe(7200);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
 });
 test('Q whips one full turn in the reversed direction, then keeps the normal speed',()=>{
   const {Player}=require('./object');const {createSkills,activate,updateWeapon,Q_SPIN_MS}=require('./skills');
@@ -80,7 +80,7 @@ test('turret stands where it was placed, twin blade mirrors the sword, boomerang
   p.pos.x=400;updateWeapon(p,450,.02);
   const blade=name=>p.blades.find(b=>b.blade.startsWith(name));
   expect(blade('turret')).toMatchObject({x:50,y:60});
-  expect(blade('twin').sw_angle).toBeCloseTo(p.sw_angle+Math.PI);
+  expect(blade('twin')).toBeUndefined(); // The thrown sword leaves this slot empty.
   // At the apex the boomerang is where it was thrown toward, not dragged along with the player.
   expect(blade('boomerang').x).toBeCloseTo(50);expect(blade('boomerang').y).toBeCloseTo(60-320);
   p.pos.x=50;updateWeapon(p,150,.02);p.pos.x=400;updateWeapon(p,200,.02);
@@ -125,11 +125,9 @@ test('turrets cast twin blade and boomerang from their own fixed position',()=>{
   activate(p,'KeyW',100);activate(p,'KeyE',100);activate(p,'KeyR',100);
   updateWeapon(p,230,.02);
   expect(p.blades.find(b=>b.blade==='turret-1')).toMatchObject({x:50,y:60});
-  const twin=p.blades.find(b=>b.blade==='turret-1/twin');
-  expect(twin).toMatchObject({x:50,y:60,power:.8});
-  expect(twin.sw_angle-p.blades.find(b=>b.blade==='turret-1').sw_angle).toBeCloseTo(Math.PI);
+  expect(p.blades.find(b=>b.blade==='turret-1/twin')).toBeUndefined();
   updateWeapon(p,550,.02);
-  expect(p.blades.find(b=>b.blade==='turret-1/boomerang')).toMatchObject({x:370,y:60,power:.96});
+  expect(p.blades.find(b=>b.blade==='turret-1/boomerang')).toMatchObject({x:370,y:60,power:1.2000000000000002});
   updateWeapon(p,990,.02);
   expect(p.blades.find(b=>b.blade==='turret-1/boomerang').x).toBeLessThan(80);
   updateWeapon(p,6100,.02);expect(p.blades.some(b=>b.blade.startsWith('turret-'))).toBe(false);
@@ -178,4 +176,29 @@ test('noCooldown skips skill and spell cooldowns while preserving thrust duratio
   exp.noCooldown=true;
   expect(activate(exp,'KeyQ',1000)).toBe('crescent');
   expect(activate(exp,'KeyQ',1010)).toBe('crescent');
+});
+
+test('haste lasts three seconds and spin augments add thirty percent up to three copies',()=>{
+  const p=player();activate(p,'KeyE',100);
+  updateWeapon(p,3099,0);expect(p.combatState.fast).toBe(true);
+  updateWeapon(p,3100,0);expect(p.combatState.fast).toBe(false);
+  p.augments=['spin','spin','spin','spin'];
+  updateWeapon(p,3200,0);expect(p.sw_speed).toBeCloseTo(Math.PI*1.9);
+});
+
+test('feedback timings, dash safety, thrust leg metadata and the thrown sword match actual blades',()=>{
+ const p=loadoutPlayer(['dash','thrust','boomerang','twinBlade']);
+ activate(p,'KeyQ',0);updateWeapon(p,250,.01);expect(p.pos.y).toBeLessThan(-315);expect(p.combatState.dashInvulnerable).toBe(true);
+ updateWeapon(p,659,0);expect(p.combatState.dashInvulnerable).toBe(true);
+ updateWeapon(p,660,0);expect(p.combatState.dashInvulnerable).toBe(false);
+ activate(p,'KeyW',1000);updateWeapon(p,1100,0);expect(p.blades[0]).toMatchObject({thrustToken:1,thrustPhase:'out'});
+ updateWeapon(p,1200,0);expect(p.blades[0]).toMatchObject({thrustToken:1,thrustPhase:'return'});
+ activate(p,'KeyR',1400);updateWeapon(p,1401,0);expect(p.blades.filter(b=>!b.blade.startsWith('orb'))).toHaveLength(2);
+ activate(p,'KeyE',1500);updateWeapon(p,1600,0);expect(p.blades.filter(b=>!b.blade.startsWith('orb'))).toHaveLength(2);
+ expect(p.blades.filter(b=>b.blade==='main'||b.blade==='twin')).toHaveLength(1);
+ expect(p.blades.find(b=>b.blade==='boomerang').power).toBe(1.5);
+ updateWeapon(p,2400,0);expect(p.blades.some(b=>b.blade==='boomerang')).toBe(false);expect(p.blades.some(b=>b.blade==='twin')).toBe(true);
+ updateWeapon(p,4400,0);expect(p.blades.some(b=>b.blade==='twin')).toBe(false);
+ expect(skillSnapshot(p,4400).find(s=>s.id==='twinBlade').cooldown).toBe(8000);
+ expect(skillSnapshot(p,4400).find(s=>s.id==='boomerang').cooldown).toBe(3500);
 });

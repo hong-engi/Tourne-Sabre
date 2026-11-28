@@ -66,8 +66,8 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(synced.y, 5, 'unacked physics dy preserved');
   assert.equal(synced.vx, 4, 'unacked physics dvx/30 preserved');
   assert.equal(synced.lv, 3);
-  assert.equal(synced.hpmax, 120);
-  assert.equal(synced.hp, 120);
+  assert.equal(synced.hpmax, 121);
+  assert.equal(synced.hp, 121);
   assert.ok(synced.augmentOffer && synced.augmentOffer.options.length === 3);
 
   const firstOption = synced.augmentOffer.options[0];

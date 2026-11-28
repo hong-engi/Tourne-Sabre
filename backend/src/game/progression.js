@@ -217,6 +217,7 @@ function pickupHealSync(id, now = Date.now()) {
 function applyAttackOutcome(id, result, now = Date.now()) {
   const p = playerdb.get(id);
   if (!p || !result) return null;
+  if(result.dashInvulnerableUntil>now)p.invulnerableUntil=Math.max(p.invulnerableUntil||0,result.dashInvulnerableUntil);
   if (result.heal && p.hp > 0) {
     p.hp = Math.min(p.hpmax, p.hp + result.heal);
   }

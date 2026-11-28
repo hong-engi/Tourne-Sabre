@@ -53,10 +53,10 @@ test('thorns no longer cuts damage and hits back with 150% of attack power',()=>
   const a=new EnemyArena(()=>0),player={...p(),lv,augments:['thorns']};a.nextSpawn=Infinity;
   const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=50;e.y=0;
   const events=a.step([player],1000);
-  assert.equal(events.length,1);assert.equal(e.hp,500-Math.round((10+lv-1)*1.5));
+  assert.equal(events.length,1);assert.equal(e.hp,500-Math.round(10*1.1**(lv-1)*1.5));
   assert.equal(resolveDamage({...player,hp:100},events[0].amount,1000).hp,100-events[0].amount);
   const r=a.attack({...player,sw_angle:Math.PI},1100);
-  assert.ok(r.hits.some(h=>h.thorns&&h.damage===Math.round((10+lv-1)*1.5)));
+  assert.ok(r.hits.some(h=>h.thorns&&h.damage===Math.round(10*1.1**(lv-1)*1.5)));
  }
 });
 test('stacked augments add up, stop at their max and respect shared caps',()=>{

@@ -130,7 +130,7 @@ class Player{
     }
 
     trytohit(enemy){
-        if(enemy.id === this.id)return false;
+        if(enemy.id === this.id||this.combatState?.mainHidden)return false;
         const dx = enemy.pos.x - this.pos.x, dy = enemy.pos.y - this.pos.y;
         const c = Math.cos(this.sw_angle), s = Math.sin(this.sw_angle);
         const x = c * dx - s * dy, y = s * dx + c * dy;

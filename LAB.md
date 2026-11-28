@@ -43,7 +43,8 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 - The knight moves locally with the real client skill code (`skills.js`, `skillCasts.js`). Each poll sends sword poses and cast bursts, and the server's `skillEngine.js` owns damage, zones, statuses, heals and shields, exactly as in the game.
 - **Codex training ground.** The knight carries the item in its kit: a skill sits on Q, a spell on D, and an augment comes with the skill it requires.
   - Dead pack members respawn after 0.9 s, so kill effects keep firing.
-  - **자동 시전** presses the item's key at the nearest enemy every 350 ms. Keys that are still on cooldown do nothing.
+  - **No cooldowns in the Lab:** both the client knight and the private server arena bypass skill/spell cooldowns, including charges and cast-triggered bursts. Normal game arenas keep their cooldown checks.
+  - **자동 시전** presses the item's key at the nearest enemy every 350 ms. Movement and recast sequences still follow the skill's normal behavior.
   - Classic spells: heal and barrier are applied on the client. Ignite, exhaust and smite go to the server as `spellCasts`.
 
 ## Trigger situations (`codexScenario.js`)
@@ -86,12 +87,12 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 - **Enemy notes ready:** follow [.agents/skills/enemy-lab-workflow/SKILL.md](.agents/skills/enemy-lab-workflow/SKILL.md).
   - Apply every `todo` entry (and any `note` that clearly asks for a change) to `bestiary.js`/`enemies.js` and the art in `mapdraw.js`/`enemyArt.js`.
   - Update the tests and `ENEMIES.md`, then rebuild the :3001 play build.
-  - Set only those entries to `done`, keeping the user's text.
-  - `/lab-check` (또는 `$lab-check`) runs [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md).
+  - 구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 남겨 두지 않고 삭제한다. 미완료·미검증 메모와 작업 중 사용자가 변경한 메모는 보존한다.
+  - `/lab-check`, `$lab-check`, 또는 일반적인 Lab 메모 확인·수정 요청은 완료 메모 정리까지 포함하며, 별도 확인 없이 수행한다. Follow [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md).
 - **Skill feedback ready:** follow [.agents/skills/feedback-workflow/SKILL.md](.agents/skills/feedback-workflow/SKILL.md).
   - Apply each text. If it removes something, also remove the augments and combos that depend on it.
   - Update the tests and `AUGMENT.md`, then rebuild the :3001 play build.
-- Never delete or rewrite the user's text in either file without asking. To record that feedback was handled, tell the user instead of editing their entries.
+- Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Never delete or rewrite `tools/feedback/feedback.json` without explicit authorization; report handled skill/spell/augment feedback instead.
 - **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically. Check it there before calling it done.
 - **New skill, spell or augment:** it appears in its tab automatically. Describe it in friendly Korean (what it does → numbers → when to use it), and check its effect in the training ground.
 

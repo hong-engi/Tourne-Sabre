@@ -17,7 +17,7 @@ const TIERS = [
   {id:'prismatic',name:'프리즘',color:'#d6a2ff'},
   {id:'transcendent',name:'초월',color:'#ffffff'},
 ];
-const BASE_ODDS = {silver:40,gold:45,prismatic:15,transcendent:0};
+const BASE_ODDS = {silver:39,gold:45,prismatic:15,transcendent:1};
 // From level 15: prismatic starts at 20, gold at 43, transcendent at 2 (+1 per
 // offer without one, up to 10).
 const LATE_LEVEL = 15, LATE_ODDS = {gold:43,prismatic:20,transcendent:2};
@@ -33,7 +33,7 @@ const DEFAULT_STACK = 3;
 // brought that D/F spell.
 const AUGMENTS = [
   // Silver: big, simple boosts and the build-defining tricks.
-  {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:3,description:'검 회전 속도 +20% (최대 3회, 합산)'},
+  {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:3,description:'검 회전 속도 +30% (최대 3회, 합산)'},
   {id:'haste',tree:'storm',name:'바람의 호흡',tier:'silver',stack:true,max:3,description:'Q W E R 재사용 대기시간 -10% (최대 3회, 합산)'},
   {id:'top',tree:'storm',name:'팽이',tier:'silver',description:'2초간 멈춰 서면 검 회전 +80%까지 증가 · 움직이면 1초에 걸쳐 풀린다'},
   {id:'cyclone',tree:'storm',name:'회오리 베기',tier:'silver',requires:'reverse',description:'역회전 베기로 휘두르는 한 바퀴 동안 검이 2.5배로 길어진다'},
@@ -105,14 +105,14 @@ const AUGMENTS = [
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:900,duration:300,description:'검이 0.3초 만에 반대 방향으로 한 바퀴를 휘두른다'},
-  {id:'giant',name:'거대 검',cooldown:8000,duration:3000,description:'3초간 검이 크고 길어진다 · 피해 ×1.4'},
-  {id:'accel',name:'회전 가속',cooldown:7000,duration:2400,description:'2.4초간 검 회전 속도 ×2.6'},
-  {id:'thrust',name:'찌르기',cooldown:3500,duration:350,description:'검을 멈추고 그 방향으로 길게 찔러 넣는다 · 피해 ×2.4'},
-  {id:'dash',name:'돌진 베기',cooldown:6000,duration:260,distance:230,description:'이동 방향으로 돌진하며 앞쪽을 크게 벤다 · 피해 ×1.8, 맞은 적을 멀리 날려 보낸다'},
-  {id:'twinBlade',name:'쌍검',cooldown:14000,duration:6000,description:'6초간 같은 크기의 검이 하나 더 돈다'},
-  {id:'turret',name:'검 포탑',cooldown:12000,duration:6000,description:'6초간 스킬을 함께 쓰는 분신 포탑을 세운다 · 돌진은 제자리 베기 (피해 80%)'},
-  {id:'boomerang',name:'부메랑',cooldown:5000,duration:900,distance:320,description:'회전하는 칼날을 이동 방향으로 던진다 (피해 120%)'},
-  {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:170,description:'주변 땅을 내리쳐 공격력 250% 피해를 주고 적을 밀쳐낸다'},
+  {id:'giant',name:'거대 검',cooldown:8000,duration:3000,description:'3초간 검이 크고 길어지고 적을 밀쳐낸다 · 피해 ×1.4'},
+  {id:'accel',name:'회전 가속',cooldown:8000,duration:3000,description:'3초간 검 회전 속도 ×2.6'},
+  {id:'thrust',name:'찌르기',cooldown:3500,duration:350,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격한다 · 각각 피해 ×2.4, 적중 시 2초 기절'},
+  {id:'dash',name:'돌진 베기',cooldown:6000,duration:260,distance:320,invulnerable:660,description:'이동 방향으로 320만큼 돌진하며 크게 벤다 · 피해 ×1.8, 적을 날려 보낸다. 돌진 중과 종료 후 0.4초 동안 무적'},
+  {id:'twinBlade',name:'쌍검',cooldown:8000,duration:3000,description:'3초간 같은 크기의 검이 하나 더 돈다'},
+  {id:'turret',name:'검 포탑',cooldown:12000,duration:6000,description:'6초간 스킬과 증강 효과를 함께 쓰는 분신 포탑(피해 80%)을 세운다'},
+  {id:'boomerang',name:'부메랑',cooldown:3500,duration:900,distance:320,description:'검 하나를 이동 방향으로 던진다 · 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어든다'},
+  {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,description:'반경 260의 땅을 내리쳐 공격력 250% 피해를 준다 · 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만든다'},
 ].concat(BOOK.NEW_SKILLS);
 const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];
 // D/F summoner-style spells. Players bring two.
@@ -172,18 +172,18 @@ function available(a,owned,loadout) {
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));
 }
-const MOVERS=['dash','blink','hookStep','afterimage','chainRush','magnetLeap','retreatGust','beatWalk','anchor','twinGate','markShot'];
+const MOVERS=['dash','blink','anchor','twinGate','markShot'];
 function canChoose(owned,level,id,offer) {
   owned=owned || [];
   const a=AUGMENTS.find(a=>a.id===id);
   if (!a || owned.length>=offerCount(level) || rank(owned,id)>=stackMax(a)) return false;
   return !!offer && (offer.options || []).includes(id);
 }
-// `late` is {level, owned}: transcendent odds apply from LATE_LEVEL.
+// `late` is {level, owned}: early transcendent odds are half the late base rate.
 function tierOdds(pity,late) {
   const lv=(late&&late.level)||0,isLate=lv>=LATE_LEVEL;
   const base=isLate?LATE_ODDS:BASE_ODDS;
-  const transcendent=isLate?Math.min(10,LATE_ODDS.transcendent+((pity&&pity.transcendent)||0)):0;
+  const transcendent=isLate?Math.min(10,LATE_ODDS.transcendent+((pity&&pity.transcendent)||0)):BASE_ODDS.transcendent;
   const prismatic=Math.min(100-transcendent,Math.min(45,base.prismatic+PITY_STEP.prismatic*((pity&&pity.prismatic)||0)));
   const gold=Math.min(100-prismatic-transcendent,base.gold+PITY_STEP.gold*((pity&&pity.gold)||0));
   return {silver:100-prismatic-gold-transcendent,gold,prismatic,transcendent};
@@ -245,10 +245,10 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
 function modifiers(owned) {
   const n=id=>{const a=AUGMENTS.find(a=>a.id===id);return Math.min(rank(owned,id),a?stackMax(a):0);},has=id=>n(id)>0;
   const own={};(owned||[]).forEach(id=>{own[id]=true;});
-  return {own, spin:1+.2*n('spin'),
+  return {own, spin:1+.3*n('spin'),
     hasteCooldown:Math.max(1-CAPS.cooldownReduction,1-.1*n('haste')-(has('perpetual')?.3:0)-(has('timeSplitter')?.15:0)),
     length:Math.min(CAPS.length,(1+.15*n('length'))*(has('colossus')?1.6:1)*(has('titanForm')?2:1)), width:has('titanForm')?1.5:1,
-    giantDuration:3000+1000*n('duration'), reach:1+.25*n('reach'), pierce:1+.25*n('pierce'),
+    giantDuration:3000+1000*n('duration'), dashInvulnerable:660+(has('hookStep')||has('chainRush')?400:0), fortressLength:has('fortress')?1.3:1, reach:1+.25*n('reach'), pierce:1+.25*n('pierce'),
     maxHealth:50*n('vitality')+100*n('colossus'), healthScale:has('glassCannon')?.75:1,
     movement:(1+.1*n('fleet'))*(has('titanForm')?.85:1),
     damageTaken:Math.max(1-CAPS.damageReduction,.9**n('armor')), thornsPower:has('thorns')?1.5:0,
@@ -272,7 +272,8 @@ function modifiers(owned) {
 }
 function stats(level,owned) {
   const mod=modifiers(owned);
-  return {hpmax:Math.round((100+(level-1)*10+mod.maxHealth)*mod.healthScale), damage:10+(level-1)};
+  const growth=1.1**(Math.max(1,level||1)-1);
+  return {hpmax:Math.round((100*growth+mod.maxHealth)*mod.healthScale), damage:10*growth};
 }
 function resolveDamage(p,amount,now) {
   let shield=p.shieldUntil>now ? p.shield || 0 : 0;

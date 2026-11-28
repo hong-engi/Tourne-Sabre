@@ -1,0 +1,31 @@
+import {makeLabPlayer} from './LabStage';
+import {activate} from './skills';
+import {defenseState,drawDefenseFx} from './defenseFx';
+const rules=require('./gameRules');
+
+test('parry cast immediately shows the counter window, then guard, and can restart without cooldown',()=>{
+  const p=makeLabPlayer({loadout:['parryStance','reverse','giant','accel']});
+  expect(activate(p,'KeyQ',1000)).toBe('parryStance');
+  expect(defenseState(p,1000)).toEqual([expect.objectContaining({id:'parryStance',parry:true})]);
+  expect(defenseState(p,1400)[0].parry).toBe(true);
+  expect(defenseState(p,1600)[0]).toMatchObject({parry:false,label:'피해 감소'});
+  expect(defenseState(p,2050)).toEqual([]);
+  expect(activate(p,'KeyQ',1800)).toBe('parryStance');
+  expect(defenseState(p,1800)[0].parry).toBe(true);
+  const ctx={save:jest.fn(),restore:jest.fn(),beginPath:jest.fn(),arc:jest.fn(),fill:jest.fn(),stroke:jest.fn(),fillText:jest.fn()};
+  for(const reduced of [false,true]){
+    drawDefenseFx(ctx,p,1800,reduced);
+    expect(ctx.fillText).toHaveBeenCalledWith('받아치기 · 반격 준비',0,expect.any(Number));
+  }
+});
+
+const defensive=rules.SKILLS.concat(rules.SPELLS).filter(s=>rules.specFor(s.id)?.fx.some(f=>['guard','parry','shield','record','undying'].includes(f.t))).map(s=>s.id);
+test.each(defensive)('%s visibly activates and repeats before its normal cooldown',id=>{
+  const isSkill=rules.SKILLS.some(s=>s.id===id);
+  const p=makeLabPlayer(isSkill?{loadout:[id,'reverse','giant','accel']}:{spells:[id,'blink']});
+  const key=isSkill?'KeyQ':'KeyD';
+  for(const now of [1000,1100]){
+    expect(activate(p,key,now)).toBe(id);
+    expect(defenseState(p,now)[0]).toMatchObject({id,age:0,label:expect.any(String)});
+  }
+});

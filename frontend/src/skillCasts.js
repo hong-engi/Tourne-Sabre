@@ -39,10 +39,8 @@ function startMove(player,move,now){
   }
   if(move.kind==='turret'){
     const t=(s.turrets||[]).filter(t=>t.until>now&&Math.hypot(t.x-at.x,t.y-at.y)<move.range).sort((a,c)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(c.x-at.x,c.y-at.y))[0];
-    if(t){
-      teleport(player,t.x,t.y);
-      if(modifiers(player.augments).own.xE09){t.x=at.x;t.y=at.y;t.until+=1000;}
-    } else teleport(player,at.x+f.x*move.dist,at.y+f.y*move.dist);
+    if(t)teleport(player,t.x,t.y);
+    else teleport(player,at.x+f.x*move.dist,at.y+f.y*move.dist);
     return true;
   }
   if(move.kind==='rewind'){
@@ -68,7 +66,7 @@ function applyBuffs(player,spec,now){
 // Cast an expansion skill or spell. Returns true when it went off.
 export function castBook(player,id,now){
   const s=player.skills,spec=specFor(id,player.augments);
-  if(!spec||player.stationary)return false;
+  if(!spec)return false;
   const b=bookState(s),mod=modifiers(player.augments),isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
   const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:1);
   // Recast inside the window instead of a new cast.
@@ -76,7 +74,6 @@ export function castBook(player,id,now){
   if(r&&now<r.until&&r.left>0){
     r.left--;
     const from={x:player.pos.x,y:player.pos.y},extra={};
-    if(id==='chainRush'||id==='beatWalk'){b.moves={dir:facing(s),dist:id==='chainRush'&&r.left===0&&(spec.recasts||1)>1?140:spec.move.dist,done:0,start:now,ms:150};}
     if(id==='markShot'&&b.mark&&now-b.mark.at<3000){
       const dx=b.mark.x-from.x,dy=b.mark.y-from.y,d=Math.hypot(dx,dy)||1,go=Math.max(0,d-70);
       teleport(player,from.x+dx/d*go,from.y+dy/d*go);
@@ -102,6 +99,10 @@ export function castBook(player,id,now){
     if(!player.noCooldown&&now<(cds[id]||0))return false;
   }
   const from={x:player.pos.x,y:player.pos.y};
+  if(id==='crossScar'){
+    const target=nearestEnemy(player,420);
+    if(target){const dx=target.x-player.pos.x,dy=target.y-player.pos.y,d=Math.hypot(dx,dy)||1;s.facing={x:dx/d,y:dy/d};}
+  }
   if(!startMove(player,spec.move,now))return false;
   if(!spec.charges)cds[id]=player.noCooldown?0:now+cooldown;
   (isQ?s.until:s.spellUntil)[id]=now+(spec.duration||0);
@@ -109,7 +110,7 @@ export function castBook(player,id,now){
   applyBuffs(player,spec,now);
   if(id==='anchor')b.anchor=from;
   if(spec.recast)b.recast[id]={until:now+spec.recast,left:spec.recasts||1};
-  if(id==='iaido'||id==='swordWall'||id==='chainRush')b.recast[id]=spec.recast?b.recast[id]:null;
+  if(id==='iaido'||id==='swordWall')b.recast[id]=spec.recast?b.recast[id]:null;
   const extra={};
   if(id==='freezeWave'&&b.anchor)Object.assign(extra,{ax:b.anchor.x,ay:b.anchor.y});
   pushBurst(player,'cast',id,extra,from);
@@ -118,12 +119,29 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xQ01','xE02','xD01','xF03','combo1','combo4','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
+const CAST_HOOKS=['xQ01','xE02','xR02','magnetLeap','chainRush','xD01','xF03','combo1','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
 export function castClassic(player,id,now,from){
-  if(player.stationary)return;
   const own=modifiers(player.augments).own;
-  if(!CAST_HOOKS.some(k=>own[k]))return;
+  if(id!=='dash'&&!CAST_HOOKS.some(k=>own[k]))return;
   pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction}:{},from);
+}
+// Turn to face the nearest living enemy within range (갈고리 발걸음).
+export function aimNearest(player,range){
+  const t=nearestEnemy(player,range);if(!t)return null;
+  const dx=t.x-player.pos.x,dy=t.y-player.pos.y,d=Math.hypot(dx,dy)||1;
+  player.skills.facing={x:dx/d,y:dy/d};return t;
+}
+// 자력 도약: pressing the turret key while one stands leaps onto it (once per turret).
+export function leapToTurret(player,now){
+  const s=player.skills,mod=modifiers(player.augments);
+  if(!mod.own.magnetLeap||player.stationary)return false;
+  const b=bookState(s),t=(s.turrets||[]).filter(t=>t.until>now).slice(-1)[0];
+  if(!t||b.leapt===t.id)return false;
+  b.leapt=t.id;
+  const from={x:player.pos.x,y:player.pos.y};
+  teleport(player,t.x,t.y);
+  pushBurst(player,'recast','turret',{leap:true},from);
+  return true;
 }
 export function recallTurret(player,now){
   const s=player.skills,mod=modifiers(player.augments);
@@ -147,7 +165,7 @@ export function bookWeapon(player,now,dt){
   }
   b.buffs=b.buffs.filter(x=>x.until>now);
   let speed=1,spin=1,length=1;
-  for(const x of b.buffs){if(x.speed)speed*=x.speed;if(x.spin)spin=Math.max(spin,x.spin);if(x.length)length=Math.max(length,x.length);}
+  for(const x of b.buffs){if(x.speed!==undefined)speed*=x.speed;if(x.spin)spin=Math.max(spin,x.spin);if(x.length)length=Math.max(length,x.length);}
   // W12: losing the fortress shield ends the longer blade.
   if(b.fortressUntil>now&&now-b.fortressAt>400&&!(player.shield>0)){b.fortressUntil=0;b.buffs=b.buffs.filter(x=>!x.length);length=1;}
   if(b.after&&now>=b.after.at&&now<b.after.at+b.after.ms)speed*=b.after.mult;
@@ -165,7 +183,6 @@ export function bookWeapon(player,now,dt){
     const g=b.gates;
     for(const [from,to] of [[g.a,g.b],[g.b,g.a]])if(Math.hypot(player.pos.x-from.x,player.pos.y-from.y)<32){
       teleport(player,to.x,to.y);g.reuseAt=now+3000;
-      if(mod.own.combo12&&now<((b.blades.kingsMarch||{}).until||0))b.gateBlades={x:from.x,y:from.y,until:now+1500};
       break;
     }
   }
@@ -209,6 +226,10 @@ export function applyBookResult(player,result,now){
   const s=player.skills;if(!s||!result)return;
   const b=bookState(s),mod=modifiers(player.augments);
   const longest=()=>{let best=null;for(const id of (player.loadout||[]))if((s.cooldowns[id]||0)>now&&(!best||s.cooldowns[id]>s.cooldowns[best]))best=id;return best;};
+  for(const t of s.turrets||[]){
+    const ownResult=result.turrets&&result.turrets[`turret-${t.id}`];
+    if(ownResult)applyBookResult(t.copy,ownResult,now);
+  }
   for(const r of result.refunds||[]){
     const id=r.longest?longest():r.id;if(!id)continue;
     const cds=QWER.has(id)?s.cooldowns:s.spellCooldowns,left=Math.max(0,(cds[id]||0)-now);
@@ -217,6 +238,9 @@ export function applyBookResult(player,result,now){
   if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
   const f=result.flags||{};
   if(f.nebula)b.nebulaUntil=now+f.nebula;
+  // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
+  if(f.kingsMarch)b.blades.kingsMarch={count:5,r:230,w:26,h:60,power:.65,until:now+f.kingsMarch,speed:1.8,angle:0};
+  if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:1.25,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
   if(f.outStep)b.outStepUntil=now+f.outStep;
   if(f.knotUsed)b.knotUsed=true;

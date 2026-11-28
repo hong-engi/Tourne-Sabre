@@ -5,7 +5,7 @@
   const SUPPORTED=new Set(['crescent','crossScar','needleRain','iaido','horizon','sawThrow','bloodSeal',
       'afterimage','chainRush','magnetLeap','retreatGust','stormTrail','bladeRain','gravityWell',
       'phoenix','execCircle','timeGarden','frostMail','freezeWave','emberBloom','sanctuary','warBanner','markShot',
-      'blink','decoy','turret']);
+      'blink','decoy','turret','mirrorShield']);
   const clamp=n=>Math.max(0,Math.min(1,n));
   function timing(z) {
     const active=-z.armIn,duration=Math.max(1,z.left-z.armIn);
@@ -98,7 +98,7 @@
   }
   // Returns false for an unknown zone so the existing range display remains
   // available for new skills. Range cues use the server hitbox; rain falls toward points inside it.
-  function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost}={}) {
+  function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt}={}) {
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
     if(!SUPPORTED.has(skill)&&!z.echo)return false;
@@ -187,6 +187,17 @@
       ctx.restore();return true;
     }
     if(z.echo&&z.echoLead!==false)drawEchoCaster(ctx,z,t,ink,ghost,reduced);
+    if(skill==='crescent'&&z.kind==='cone'){
+      ctx.rotate(z.angle||0);
+      const reach=z.length||440,half=(z.spread||1.75)/2;
+      const tipX=Math.cos(half)*reach,tipY=Math.sin(half)*reach;
+      ctx.beginPath();ctx.moveTo(tipX,-tipY);ctx.arc(0,0,reach,-half,half);
+      ctx.quadraticCurveTo(reach*.9,0,tipX,-tipY);ctx.closePath();
+      ctx.fillStyle=ink(.42);ctx.fill();ctx.strokeStyle='rgba(220,255,255,.95)';ctx.lineWidth=3;ctx.stroke();
+      if(!reduced){arc(ctx,reach*.94,-half,half,ink(.55),2);}
+      paintArt?.(ctx,'crescent',reach*.76,0,Math.min(reach*.45,150),Math.PI/2,.75);
+      ctx.restore();return true;
+    }
     if(z.kind==='line'){
       ctx.rotate(z.angle||0);
       const len=z.length,w=z.width,travel=reduced?len*.65:len*clamp(t.active/180);
@@ -194,6 +205,13 @@
         const reach=reduced?len:len*clamp((t.active+80)/220);
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(reach*.5,-w*.5,reach,0);ctx.quadraticCurveTo(reach*.5,w*.5,0,0);ctx.fillStyle=ink(.3);ctx.fill();
         for(let i=-1;i<=1;i++)line(ctx,Math.max(0,reach-len*.55),i*w*.15,reach-8,0,ink(i===0?.95:.5),i===0?5:2);
+        paintArt?.(ctx,'phoenix',Math.max(0,reach-22),0,Math.min(w,54),Math.PI/2,.9);
+      }else if(skill==='crossScar'){
+        const fade=1-t.progress;
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len*.5,-w*.32);ctx.lineTo(len,0);ctx.lineTo(len*.5,w*.32);ctx.closePath();
+        ctx.fillStyle=ink(.35*fade);ctx.fill();
+        line(ctx,0,0,len,0,'rgba(235,255,255,.95)',Math.max(2,7*fade));
+        line(ctx,len*.36,-w*.2,len*.64,w*.2,ink(.8*fade),2);
       }else if(skill==='needleRain'||skill==='markShot'){
         line(ctx,Math.max(0,travel-100),0,travel,0,ink(.4),3);
         const bladeLength=Math.min(65,len*.2);
@@ -237,7 +255,7 @@
         const a=i*2.39996,d=r*Math.sqrt((i+.5)/11)*.85,x=Math.cos(a)*d,y=Math.sin(a)*d;
         const phase=reduced?.8:((t.active+i*71)%500)/500,drop=(1-phase)*75;
         ctx.save();ctx.globalAlpha*=Math.sin(Math.PI*phase);
-        sword(ctx,x,y-drop,Math.PI,38,ink(.9));
+        if(!paintArt?.(ctx,'sabre',x,y-drop,38,Math.PI,.9))sword(ctx,x,y-drop,Math.PI,38,ink(.9));
         ctx.translate(x,y);ctx.scale(1,.35);arc(ctx,5+phase*13,0,TAU,ink(.5),2);ctx.restore();
       }
     }else if(skill==='gravityWell'&&z.tag!=='wellEnd'){
@@ -266,6 +284,11 @@
       }else{
         line(ctx,-14,0,14,0,ink(.75),5);line(ctx,0,-14,0,14,ink(.75),5);
       }
+    }else if(skill==='mirrorShield'){
+      arc(ctx,r,0,TAU,'rgba(160,220,255,.3)',7);
+      arc(ctx,r,0,TAU,'rgba(225,245,255,.9)',2);
+      const turn=reduced?0:t.active/900;
+      for(let i=0;i<4;i++){const a=i*TAU/4+turn;arc(ctx,r*.9,a-.22,a+.22,'rgba(195,235,255,.95)',5);}
     }else if(skill==='frostMail'||skill==='freezeWave'){
       if(z.tag==='icicle'){
         for(let i=0;i<12;i++){
@@ -282,6 +305,7 @@
       arc(ctx,r*.8,0,TAU,ink(.8),2);ctx.rotate(Math.PI/4);ctx.strokeStyle=ink(.8);ctx.lineWidth=2;ctx.strokeRect(-r*.42,-r*.42,r*.84,r*.84);
     }else if(skill==='stormTrail'){
       for(let i=0;i<3;i++)arc(ctx,r*(.4+i*.22),i*2+(reduced?0:t.active/300),i*2+(reduced?0:t.active/300)+Math.PI,ink(.6),2);
+      paintArt?.(ctx,'crescent',0,0,r*.85,reduced?0:t.active/300,.6);
     }else if(skill==='blink'){
       // X-D01 folded origin: spatial warp slit + twin orbiting spectral blades + departure ghost.
       const life=clamp(z.left/1000);
@@ -350,12 +374,36 @@
     }
     ctx.restore();return true;
   }
-  function wall(ctx,length,width,left){
-    ctx.save();ctx.globalAlpha*=clamp(left/180);
-    ctx.fillStyle='rgba(180,220,255,.09)';ctx.fillRect(0,-width/2,length,width);
-    line(ctx,0,0,length,0,'rgba(180,220,255,.4)',3);
-    const count=Math.max(2,Math.floor(length/28));
-    for(let i=0;i<=count;i++)sword(ctx,i*length/count,0,0,width+36,'rgba(210,240,255,.85)');
+  // 검벽: a continuous wind curtain studded with a palisade of blades. It rises
+  // from the middle outward, then wind lines keep flowing along it.
+  function wall(ctx,length,width,left,reduced,age){
+    age=age||0;
+    const grow=reduced?1:clamp(age/220),L=length*grow,x0=(length-L)/2,h=width+50,flow=reduced?0:age/110;
+    ctx.save();ctx.globalAlpha*=clamp(left/220);
+    const g=ctx.createLinearGradient&&ctx.createLinearGradient(0,-h/2,0,h/2);
+    if(g&&g.addColorStop){g.addColorStop(0,'rgba(140,210,255,0)');g.addColorStop(.5,'rgba(175,232,255,.34)');g.addColorStop(1,'rgba(140,210,255,0)');}
+    ctx.fillStyle=g&&g.addColorStop?g:'rgba(175,232,255,.16)';ctx.fillRect(x0,-h/2,L,h);
+    for(let k=0;k<4;k++){
+      const off=(k-1.5)*h*.2;
+      ctx.beginPath();
+      for(let i=0;i<=28;i++){const x=x0+L*i/28,y=off+Math.sin(i*.8-flow*(k%2?1.3:1)+k*1.7)*h*.07;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+      ctx.strokeStyle=`rgba(220,246,255,${k===1||k===2?.6:.32})`;ctx.lineWidth=k===1||k===2?2:1.2;ctx.stroke();
+    }
+    line(ctx,x0,0,x0+L,0,'rgba(200,240,255,.55)',3);
+    const count=Math.max(4,Math.floor(L/15));
+    for(let i=0;i<=count;i++){
+      const sway=reduced?0:Math.sin(flow*1.4+i*.9)*.09;
+      sword(ctx,x0+i*L/count,0,sway,width+30,i%2?'rgba(205,238,255,.78)':'rgba(232,250,255,.92)');
+    }
+    if(!reduced)for(let i=0;i<10;i++){
+      const u=((i*.137+age/900)%1),x=x0+L*((i*.61)%1),y=h*.5-u*h;
+      ctx.fillStyle=`rgba(230,250,255,${.7*(1-u)})`;ctx.fillRect(x-1.5,y-1.5,3,3);
+    }
+    for(const x of [x0,x0+L]){
+      const glow=ctx.createRadialGradient&&ctx.createRadialGradient(x,0,0,x,0,h*.45);
+      if(glow&&glow.addColorStop){glow.addColorStop(0,'rgba(220,248,255,.55)');glow.addColorStop(1,'rgba(220,248,255,0)');}
+      ctx.fillStyle=glow&&glow.addColorStop?glow:'rgba(220,248,255,.2)';ctx.beginPath();ctx.arc(x,0,h*.45,0,TAU);ctx.fill();
+    }
     ctx.restore();
   }
   const api={timing,draw,wall};

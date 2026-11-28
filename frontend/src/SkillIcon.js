@@ -35,6 +35,29 @@ import thornCloak from './assets/pixel/skills/thorn-cloak.png';
 import sanctuary from './assets/pixel/skills/sanctuary.png';
 import timeShell from './assets/pixel/skills/time-shell.png';
 import fortress from './assets/pixel/skills/fortress.png';
+import hookStep from './assets/pixel/skills/hook-step.png';
+import afterimage from './assets/pixel/skills/afterimage.png';
+import chainRush from './assets/pixel/skills/chain-rush.png';
+import magnetLeap from './assets/pixel/skills/magnet-leap.png';
+import retreatGust from './assets/pixel/skills/retreat-gust.png';
+import beatWalk from './assets/pixel/skills/beat-walk.png';
+import stormTrail from './assets/pixel/skills/storm-trail.png';
+import bladeRain from './assets/pixel/skills/blade-rain.png';
+import gravityWell from './assets/pixel/skills/gravity-well.png';
+import phoenix from './assets/pixel/skills/phoenix.png';
+import execCircle from './assets/pixel/skills/exec-circle.png';
+import timeGarden from './assets/pixel/skills/time-garden.png';
+import kingsMarch from './assets/pixel/skills/kings-march.png';
+import markShot from './assets/pixel/skills/mark-shot.png';
+import anchor from './assets/pixel/skills/anchor.png';
+import warBanner from './assets/pixel/skills/war-banner.png';
+import twinGate from './assets/pixel/skills/twin-gate.png';
+import bloodFuel from './assets/pixel/skills/blood-fuel.png';
+import freezeWave from './assets/pixel/skills/freeze-wave.png';
+import oath from './assets/pixel/skills/oath.png';
+import emberBloom from './assets/pixel/skills/ember-bloom.png';
+import lifeAnchor from './assets/pixel/skills/life-anchor.png';
+import secondDawn from './assets/pixel/skills/second-dawn.png';
 const {SKILLS:SKILL_DEFS,SPELLS:SPELL_DEFS}=require('./gameRules');
 const ALL_DEFS=SKILL_DEFS.concat(SPELL_DEFS);
 
@@ -42,7 +65,10 @@ const ALL_DEFS=SKILL_DEFS.concat(SPELL_DEFS);
 const ICONS = {reverse,giant,accel,thrust,dash,twinBlade,turret,boomerang,slam,
   blink,ghost,heal,ignite,barrier,exhaust,smite,crescent,decoy,
   crossScar,needleRain,iaido,sawThrow,bloodSeal,horizon,parryStance,bladeVeil,ironStance,frostMail,bloodPact,
-  mirrorShield,swordWall,thornCloak,sanctuary,timeShell,fortress};
+  mirrorShield,swordWall,thornCloak,sanctuary,timeShell,fortress,
+  hookStep,afterimage,chainRush,magnetLeap,retreatGust,beatWalk,stormTrail,
+  bladeRain,gravityWell,phoenix,execCircle,timeGarden,kingsMarch,
+  markShot,anchor,warBanner,twinGate,bloodFuel,freezeWave,oath,emberBloom,lifeAnchor,secondDawn};
 const DEFAULT_KEYS = {KeyQ:'reverse',KeyW:'giant',KeyE:'accel',KeyR:'thrust'};
 export default function SkillIcon({id,code}) {
   const image=useRef(null);
