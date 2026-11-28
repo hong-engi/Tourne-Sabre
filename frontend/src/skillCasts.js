@@ -170,8 +170,11 @@ export function bookWeapon(player,now,dt){
     }
   }
   // T-04: every 8s a pair of small dolls for 3s.
-  if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+8000;b.blades.heart={count:2,r:110,w:30,h:64,power:.55,born:now,duration:3000,until:now+3000,speed:1.6};}
-  if(b.nebulaUntil>now)b.blades.nebula={count:2,r:95,w:20,h:46,power:.45,until:b.nebulaUntil,speed:2.6};
+  if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+8000;b.blades.heart={count:2,r:110,w:30,h:64,power:.55,born:now,duration:3000,until:now+3000,speed:1.6,angle:0};}
+  if(b.nebulaUntil>now){
+    if(!b.blades.nebula)b.blades.nebula={count:2,r:95,w:20,h:46,power:.45,until:b.nebulaUntil,speed:2.6,angle:0};
+    else b.blades.nebula.until=b.nebulaUntil;
+  }
   if(mod.own.rainbowKing)b.blades.rainbow={count:3,r:0,w:34,h:80,power:.6,until:now+1000,speed:0,rainbow:true};
   const phase=now<b.phaseUntil;
   const cleanse=now<b.cleanseUntil;
@@ -183,7 +186,7 @@ export function bookBlades(player,now,dt,blades){
   for(const kind of Object.keys(b.blades)){
     const o=b.blades[kind];
     if(!(o.until>now)){delete b.blades[kind];continue;}
-    o.angle=(o.angle+dt*(o.speed||2)*(s.direction||1))%(Math.PI*2);
+    o.angle=((o.angle||0)+dt*(o.speed||2)*(s.direction||1))%(Math.PI*2);
     for(let i=0;i<o.count;i++){
       if(o.rainbow){
         // T-01: three rainbow swords share the circle with the main one.
@@ -211,6 +214,7 @@ export function applyBookResult(player,result,now){
     const cds=QWER.has(id)?s.cooldowns:s.spellCooldowns,left=Math.max(0,(cds[id]||0)-now);
     cds[id]=now+Math.max(0,left-(r.ms||left*(r.pct||0)));
   }
+  if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
   const f=result.flags||{};
   if(f.nebula)b.nebulaUntil=now+f.nebula;
   if(f.dance)b.danceUntil=now+f.dance;

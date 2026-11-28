@@ -265,7 +265,16 @@ const methods={
         const side=Math.sign((e.x-w.cx)*w.nx+(e.y-w.cy)*w.ny)||1;
         e.x+=w.nx*side*(e.r+w.w/2)*.25;e.y+=w.ny*side*(e.r+w.w/2)*.25;e.pushVx=(e.pushVx||0)*.2;e.pushVy=(e.pushVy||0)*.2;
       }
-      for (const s of this.projectiles) if (s.owner==='enemy'&&hazardTouches(h,s.x,s.y,s.r||8,0)) s.until=0;
+      // 반짝이는 파편 and 반사 work on the wall too.
+      const owner=byId.get(w.owner),wmod=owner?modifiers(owner.augments):null;
+      const wstate=owner?this.attackState.get(w.owner):null,wbase=wmod&&wstate&&wstate.sk?this.skillBase(owner,wmod,wstate.sk,now):0;
+      for (const s of this.projectiles) {
+        if (s.owner!=='enemy'||s.until<=now||!hazardTouches(h,s.x,s.y,s.r||8,0)) continue;
+        if (!wbase) {s.until=0;continue;}
+        if (wmod.own.shards) this.shatterShot(s,w.owner,wbase,now);
+        const side=Math.sign((s.x-w.cx)*w.nx+(s.y-w.cy)*w.ny)||1;
+        this.swatShot(s,w.owner,owner,wmod,wbase,now,{x:w.nx*side,y:w.ny*side});
+      }
     }
     this.walls=this.walls.filter(w=>now<w.until);
     this.decoys=this.decoys.filter(d=>now<d.until);

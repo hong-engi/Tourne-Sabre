@@ -116,6 +116,7 @@ export default function EnemyLab(){
             scene=await res.json();at=performance.now();
             if(stop)return;
             (scene.attackHits||[]).forEach(showLabHit);
+            if((scene.attackHits||[]).some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
             for(const c of scene.corrections||[]){
               me.pos.x+=c.dx||0;me.pos.y+=c.dy||0;
               me.speed.x+=(c.dvx||0)/30;me.speed.y+=(c.dvy||0)/30;

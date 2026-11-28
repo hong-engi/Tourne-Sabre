@@ -167,7 +167,8 @@ export function updateWeapon(player,now,dt) {
   if (mod.cyclone && whirl) length*=2.5;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165:100)*length;player.sw_r=65;
   player.attackMultiplier=thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.4:1;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(Q_SPIN_MS/1000):Math.PI*(fast?2.6:1)*s.direction*mod.spin*spinBoost)*(player.hazardSlow||1);
+  const spinSlow=1-(1-(player.hazardSlow||1))*.6;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(Q_SPIN_MS/1000):Math.PI*(fast?2.6:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*155*mod.reach;
@@ -201,7 +202,8 @@ export function updateWeapon(player,now,dt) {
   if (mod.doubleEdge) around.push({blade:'back',sw_r:40,sw_w:player.sw_w*.8,sw_h:player.sw_h*.6,power:.8});
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
   s.orbAngle=(s.orbAngle+dt*2.4*s.direction)%(Math.PI*2);
-  for (let i=0;i<mod.orbs;i++) blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+i*Math.PI*2/mod.orbs,sw_r:52,sw_w:22,sw_h:22,power:.7});
+  // The server says which orb slots are up; popped ones leave a gap.
+  for (let i=0;i<mod.orbs;i++) if (!(s.orbsUp&&s.orbsUp[i]===false)) blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+i*Math.PI*2/mod.orbs,sw_r:52,sw_w:22,sw_h:22,power:.7});
   // Guardians: two swords on a wide ring, turning against the main sword.
   if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:150,sw_w:34,sw_h:80*mod.length,power:.8});
   s.clones=s.clones.filter(c=>c.until>now);

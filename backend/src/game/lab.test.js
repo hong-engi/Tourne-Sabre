@@ -143,8 +143,12 @@ test('sessions isolate concurrent lab tabs so far-apart players do not teleport 
   assert.strictEqual(lab.sims.get('tab-b:charger'),beforeB,'resetting tab-a leaves tab-b untouched');
 
   const setup={loadout:['thrust','reverse','giant','accel'],spells:['blink','heal'],augments:[]};
-  const ca=lab.codexStep('thrust',1000,{x:0,y:0,hp:150,setup,session:'tab-a'});
-  const cb=lab.codexStep('thrust',1000,{x:2200,y:2000,hp:150,setup,session:'tab-b'});
+  lab.codexStep('thrust',1000,{x:0,y:0,hp:150,setup,session:'tab-a'});
+  lab.codexStep('thrust',1000,{x:2200,y:2000,hp:150,setup,session:'tab-b'});
+  const ca=lab.codexStep('thrust',1100,{x:0,y:0,hp:150,setup,session:'tab-a'});
+  const cb=lab.codexStep('thrust',1100,{x:2200,y:2000,hp:150,setup,session:'tab-b'});
+  assert.strictEqual(ca.dummy.x,0);
+  assert.strictEqual(cb.dummy.x,2200);
   assert.notStrictEqual(lab.sims.get('tab-a:codex:thrust'),lab.sims.get('tab-b:codex:thrust'));
   assert.ok(ca.enemies.every(e=>Math.hypot(e.x,e.y)<700));
   assert.ok(cb.enemies.every(e=>Math.hypot(e.x-2200,e.y-2000)<700));

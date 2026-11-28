@@ -25,7 +25,7 @@ function cleanSetup(setup={}) {
     augments:(Array.isArray(setup.augments)?setup.augments:[]).filter(id=>augIds.has(id)).slice(0,12),
     lv:Math.round(num(setup.lv,1,30,10)),hpmax:Math.round(num(setup.hpmax,30,400,150)),
     pack:Math.round(num(setup.pack,1,8,4)),enemyHp:num(setup.enemyHp,.05,1,1),
-    boss:!!setup.boss,far:!!setup.far,frozen:!!setup.frozen,
+    boss:!!setup.boss,far:!!setup.far,frozen:!!setup.frozen,shooters:!!setup.shooters,
   };
 }
 
@@ -135,11 +135,11 @@ class EnemyLab {
     return this.play(sim,now,input);
   }
   spawnPack(sim,now,only=null) {
-    const {pack,enemyHp,boss,far,frozen}=sim.codex;
+    const {pack,enemyHp,boss,far,frozen,shooters}=sim.codex;
     const slots=[];
     for (let i=0;i<pack;i++) {
       const a=-Math.PI/2+(i-(pack-1)/2)*.62,d=far&&i%2===1?520:230+(i%3)*45;
-      slots.push({slot:i,type:i%3===2?'charger':'spinner',x:Math.cos(a)*d,y:Math.sin(a)*d});
+      slots.push({slot:i,type:shooters&&i%2===0?'lantern':i%3===2?'charger':'spinner',x:Math.cos(a)*d,y:Math.sin(a)*d});
     }
     if (boss) slots.push({slot:pack,type:'swordsaint',x:0,y:-380,boss:true});
     for (const s of slots) {

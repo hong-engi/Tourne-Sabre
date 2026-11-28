@@ -42,6 +42,7 @@ function hitEffect(hit){
   if(hit.burn)return addEffect(hit.killed?'kill':'burn',hit,hit.killed?'처치':`${hit.damage}`);
   if(hit.deflect&&!hit.damage)return addEffect('deflect',hit,'');
   if(hit.lightning)addEffect('lightning',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
+  if(hit.shard)addEffect('shard',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shockwave)return addEffect('shockwave',hit,'');
   addEffect(hit.killed?'kill':'impact',hit,hit.killed?'처치':`${hit.damage}`);
 }
@@ -101,6 +102,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
   map.sync(me,now);
   map.attackEnemies(me,result=>{
     result.hits.forEach(hitEffect);
+    if(result.hits.some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
     applyBookResult(me,result,performance.now());
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
     const cooldowns=me.skills.cooldowns;

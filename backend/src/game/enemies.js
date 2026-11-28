@@ -10,7 +10,7 @@ const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
 const REHIT_MS=900;
 // Keep launch momentum separate from AI steering. Returning to pursuit takes
 // roughly half a second after stagger, instead of resuming at full speed.
-const PUSH_DRAG=5,MOVE_RECOVERY=4;
+const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
 // Every THREAT_STEP_MS of a running room raises the threat level by one:
 // tougher, harder-hitting, slightly faster enemies that spawn more often.
 const THREAT_STEP_MS=40000;
@@ -20,7 +20,7 @@ const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const CHARGER_RUN_SECONDS=.9;
 const TYPES = {
-  spinner:  {r:24,hp:30,speed:62, xp:55,contact:13,unlock:1,mass:1.0},
+  spinner:  {r:24,hp:30,speed:88, xp:55,contact:13,unlock:1,mass:1.0},
   charger:  {r:29,hp:45,speed:38, xp:80,contact:13,unlock:1,mass:1.8},
   stalker:  {r:17,hp:20,speed:120,xp:35,contact:9, unlock:1,mass:.65},
   bomber:   {r:20,hp:24,speed:265,xp:45,contact:0, unlock:1,mass:.8},
@@ -71,6 +71,12 @@ function swordHits(p, enemy) {
 // attack requests. A blade is the main sword, the doubleEdge back blade, an
 // orb, or a mirror clone; only blades the player's augments allow are kept.
 const POSE_FIELDS=['sw_angle','sw_r','sw_w','sw_h'];
+const ORB_REGEN_MS=1500,SHARD_RANGE=320;
+// Slot of a guardian orb blade (orb-3, turret-1/orb-3), or -1.
+function orbIndex(blade) {
+  const m=/(?:^|\/)orb-(\d+)$/.exec(blade);
+  return m?Number(m[1]):-1;
+}
 function bladeAllowed(blade,mod,kit=[]) {
   const copy=/^turret-\d+\/(.+)$/.exec(blade);
   if (copy) return kit.includes('turret') && copy[1]!=='main' && !copy[1].startsWith('turret') && bladeAllowed(copy[1],mod,kit);
@@ -151,8 +157,8 @@ const SERVER_ONLY=new Set(['name','level','xp','power','contact','seed','path','
   'staggerUntil','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
-  'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','summonerId','heat','sparkAt','featherAt',
-  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil']);
+  'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','summonerId','sparkAt','featherAt',
+  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
@@ -200,7 +206,13 @@ class EnemyArena {
     const now=this.lastTime??0;
     this.hazards=this.hazards.filter(h=>h.sourceId!==sourceId||(which?!which(h):h.armAt<=now&&!h.marker));
   }
-  addShot(e,shot){const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...shot};this.projectiles.push(s);return s;}
+  addShot(e,shot){
+    const now=this.lastTime??0;
+    const finite=shot.land||shot.returnAt||shot.pauseAt||shot.kind==='spear'||shot.kind==='sabreWave';
+    const until=finite?shot.until:Math.max(shot.until||0,now+18000);
+    const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...shot,until};
+    this.projectiles.push(s);return s;
+  }
   spawnPart(parent,type,at,now){
     const part=this.spawn(null,type,now,at);
     part.parentId=parent.id;part.part=true;part.xp=0;part.power=parent.power;
@@ -236,7 +248,6 @@ class EnemyArena {
           damage.push({id,amount:h.damage,source:`${h.sourceType}:poison`});
           continue;
         }
-        if (!this.tryHit(id,h.tick?h.id:h.sourceId,now)) continue;
         h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`});
         if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
         if (h.once) h.until=0;
@@ -413,6 +424,44 @@ class EnemyArena {
   burn(e,by,damage,now) {
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
     e.burnUntil=now+BURN_MS;e.burnBy=by;e.burnDamage=Math.max(1,damage);
+  }
+  // Guardian orbs: six slots; a popped one comes back every ORB_REGEN_MS.
+  orbState(state,mod,now) {
+    if (!mod.orbs) {state.orbs=null;return null;}
+    let o=state.orbs;
+    if (!o||o.up.length!==mod.orbs) o=state.orbs={up:Array(mod.orbs).fill(true),nextAt:0};
+    const down=o.up.indexOf(false);
+    if (down>=0&&now>=o.nextAt) {o.up[down]=true;o.nextAt=now+ORB_REGEN_MS;}
+    return o;
+  }
+  popOrb(state,orbs,index,blade,now) {
+    if (!orbs.up.includes(false)) orbs.nextAt=now+ORB_REGEN_MS;
+    orbs.up[index]=false;
+    for (const key of state.touching.keys()) if (orbIndex(key.split('|')[0])===index) state.touching.delete(key);
+  }
+  // An enemy shot stopped by the player: 반사 sends it back, otherwise it is gone.
+  swatShot(s,id,origin,mod,base,now,normal) {
+    this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+    if (!mod.parry) {s.until=0;return;}
+    if (s.batted) {
+      // A batted wheel flies away from the player, whatever the blade's spin.
+      const dx=s.x-origin.x,dy=s.y-origin.y,d=Math.hypot(dx,dy)||1;
+      Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*400,vy:dy/d*400,damage:Math.round(base*2.5),until:now+1500,hitIds:[],batted:false});
+      return;
+    }
+    let vx=-s.vx,vy=-s.vy;
+    if (normal) {const dot=s.vx*normal.x+s.vy*normal.y;vx=s.vx-2*dot*normal.x;vy=s.vy-2*dot*normal.y;}
+    Object.assign(s,{owner:'player',sourceId:id,vx:vx*1.3,vy:vy*1.3,damage:Math.round(base*3),until:now+2000,hitIds:[]});
+  }
+  // 반짝이는 파편: a shot meeting the player's sword throws shards at the two
+  // nearest enemies, once per shot.
+  shatterShot(s,id,base,now) {
+    if (s.shardedBy===id) return;
+    s.shardedBy=id;
+    const at={x:s.x,y:s.y};
+    this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-at.x,e.y-at.y)<SHARD_RANGE+e.r)
+      .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,2)
+      .forEach(e=>this.damageEnemy(e,Math.max(1,Math.round(base*.8)),id,{flags:{aug:'shards',shard:true,fromX:at.x,fromY:at.y}},now));
   }
   combatState(id,lv=1) {
     let state=this.attackState.get(id);
@@ -637,7 +686,7 @@ class EnemyArena {
         if (e.phase === 'aim' && now >= e.phaseUntil) {
           const speed=charged?SPIT_FAST_SPEED:SPIT_SPEED;
           this.projectiles.push({id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
-            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?34:14)*e.power,now),until:now+2600});
+            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?34:14)*e.power,now),until:now+18000});
           e.shotCount=(e.shotCount||0)+1;
           e.charged=e.shotCount%3===2;
           e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS;
@@ -706,7 +755,7 @@ class EnemyArena {
           const strafe=Math.sin(now/1400+Number(e.id.slice(3)))*.45;
           vx=(nx*radial-ny*strafe)*base;vy=(ny*radial+nx*strafe)*base;
         }
-        const ease=1-Math.exp(-5*dt);
+        const ease=1-Math.exp(-10*dt);
         e.moveVx=(e.moveVx||0)+(vx-(e.moveVx||0))*ease;
         e.moveVy=(e.moveVy||0)+(vy-(e.moveVy||0))*ease;
         e.vx=e.moveVx;e.vy=e.moveVy;
@@ -769,6 +818,7 @@ class EnemyArena {
     });
     for (const e of this.enemies) if (e.hp>0&&e.parentId) bestiary.followParent(this,e,now);
     for (const e of this.enemies) if (e.hp>0) bestiary.recordPath(e);
+    if (this.pendingPillarDamage&&this.pendingPillarDamage.length) {damage.push(...this.pendingPillarDamage);this.pendingPillarDamage=[];}
     damage.push(...this.stepProjectiles(players,now,dt));
     damage.push(...this.stepHazards(players,now));
     damage.push(...this.stepBleeds(players,now));
@@ -799,7 +849,7 @@ class EnemyArena {
       if(e.type==='spinner'&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,sw_r:42,sw_w:22,sw_h:70},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,e.contact,now),source:'spinner:blade'});
       }
-      if(e.sword&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...e.sword},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
+      if(e.sword&&(swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...e.sword},{x:target.x,y:target.y,r:target.r})||(e.sword.dual&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle+Math.PI,...e.sword},{x:target.x,y:target.y,r:target.r})))&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,22*(e.power||1),now),source:`${e.type}:blade`});
       }
     }));
@@ -835,13 +885,23 @@ class EnemyArena {
             s.vx=-s.outVx/d*spd;s.vy=-s.outVy/d*spd;
           }
         }
-        if(s.returning&&src&&Math.hypot(src.x-s.x,src.y-s.y)<src.r+s.r+8){s.until=0;continue;}
+        if(s.returning&&src&&Math.hypot(src.x-s.x,src.y-s.y)<12){s.until=0;continue;}
+      }
+      if (s.owner==='enemy'&&s.homing>0&&players.length) {
+        const target=players.reduce((b,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?p:b);
+        const curA=Math.atan2(s.vy,s.vx),wantA=Math.atan2(target.y-s.y,target.x-s.x),spd=Math.hypot(s.vx,s.vy)||240;
+        const diff=Math.atan2(Math.sin(wantA-curA),Math.cos(wantA-curA));
+        const nextA=curA+Math.max(-s.homing*dt,Math.min(s.homing*dt,diff));
+        s.vx=Math.cos(nextA)*spd;s.vy=Math.sin(nextA)*spd;
       }
       s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;
+      if (s.rollDrag&&!s.pauseAt&&!s.launchAt||s.rollDrag&&s.pauseAt) {
+        const drag=Math.exp(-1.5*dt);s.vx*=drag;s.vy*=drag;
+      }
       if (s.kind!=='sickle'&&s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
       // A roller wheel pauses, telegraphs a new arrow toward the nearest player, and rolls again.
       if (s.owner==='enemy'&&s.pauseAt&&now>=s.pauseAt) {
-        s.pauseAt=0;s.vx=0;s.vy=0;
+        s.pauseAt=0;
         const target=players.reduce((best,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(best.x-s.x,best.y-s.y)?p:best);
         const dx=target.x-s.x,dy=target.y-s.y,d=Math.hypot(dx,dy)||1;
         s.reaimX=dx/d;s.reaimY=dy/d;s.launchAt=now+450;
@@ -849,7 +909,7 @@ class EnemyArena {
         this.addHazard(src,{kind:'line',x:s.x,y:s.y,angle:Math.atan2(dy,dx),length:240,width:34,armAt:now+450,until:now+450,damage:0,telegraph:true,arrow:true});
       }
       if (s.owner==='enemy'&&s.launchAt&&now>=s.launchAt) {
-        s.launchAt=0;s.vx=s.reaimX*320;s.vy=s.reaimY*320;s.hitIds=[];
+        s.launchAt=0;s.vx=s.reaimX*380;s.vy=s.reaimY*380;s.hitIds=[];
         s.rollsLeft=(s.rollsLeft||1)-1;
         if (s.rollsLeft>0) s.pauseAt=now+700;
         else s.until=Math.min(s.until,now+800);
@@ -868,7 +928,7 @@ class EnemyArena {
           if (Math.hypot(p.x-s.x,p.y-s.y)>=(p.r||25)+s.r) continue;
           const id=String(p._id);
           if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
-          if (this.tryHit(id,s.sourceId,now)) {
+          if (this.tryHit(id,s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.sourceId,now)) {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot'});
             if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
           }
@@ -993,7 +1053,12 @@ class EnemyArena {
       const diff=Math.abs(entry.t-(now-100));
       if (diff<bestDiff) {bestDiff=diff;histPos=entry.pos;}
     }
+    const orbs=this.orbState(state,mod,now);
     for (const [blade,poses] of blades) {
+      // Guardian orbs (and turret copies of them) pop on their first contact.
+      const orb=orbIndex(blade);
+      if (orb>=0&&!(orbs&&orbs.up[orb])) continue;
+      let popped=false;
       // One hit per pass: an enemy is struck when this blade enters it, not
       // again while it stays inside the blade.
       for (const e of [...this.enemies]) {
@@ -1011,21 +1076,24 @@ class EnemyArena {
         if (!touching) state.touching.delete(key);
         else if (pose||!state.touching.has(key)) state.touching.set(key,now);
         else if (now-state.touching.get(key)>=REHIT_MS) {pose=poses[poses.length-1];state.touching.set(key,now);}
-        if (pose) strike(e,pose,blade);
+        if (pose) {strike(e,pose,blade);if (orb>=0) {popped=true;break;}}
       }
-      // Without an augment a blade cannot remove enemy shots; only parry
-      // (반사) sends them back. A batted wheel is built to be knocked away.
+      if (popped) {this.popOrb(state,orbs,orb,blade,now);continue;}
+      // Swords alone cannot stop enemy shots: 반사 sends them back, 반짝이는
+      // 파편 throws shards off them, and an orb eats one (or returns it with 반사).
+      if (orb<0&&!mod.parry&&!mod.own.shards&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
       for (const s of this.projectiles) {
-        if (s.owner!=='enemy' || s.until<=now || s.kind==='spitRed' || s.kind==='sickle' || s.sourceType==='spitter:shot') continue;
-        if (!s.batted && !mod.parry) continue;
+        if (s.owner!=='enemy' || s.until<=now) continue;
+        const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
+        if (orb<0&&!mod.parry&&!mod.own.shards&&!s.swattable) continue;
+        if (orb>=0&&sturdy) continue;
+        if (orb<0&&sturdy&&(!mod.own.shards||s.shardedBy===id)) continue;
+        if (orb<0&&!mod.parry&&!s.swattable&&s.shardedBy===id) continue;
         if (!poses.some(q=>swordHits({...player,...q,x:q.x??player.x,y:q.y??player.y},s))) continue;
-        this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-        if (s.batted) {
-          // A batted wheel flies away from the player, whatever the blade's spin.
-          const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy)||1;
-          Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*400,vy:dy/d*400,damage:Math.round(base*2.5),until:now+1500,hitIds:[],batted:false});
-        }
-        else Object.assign(s,{owner:'player',sourceId:id,vx:-s.vx*1.3,vy:-s.vy*1.3,damage:Math.round(base*3),until:now+2000,hitIds:[]});
+        if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,blade,now);break;}
+        if (s.swattable&&!mod.parry&&!mod.own.shards) {s.until=0;this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
+        if (mod.own.shards) this.shatterShot(s,id,base,now);
+        if (mod.parry&&!sturdy) this.swatShot(s,id,player,mod,base,now);
       }
     }
     for (const burst of Array.isArray(player.bursts)?player.bursts.slice(0,12):[]) {
@@ -1049,7 +1117,8 @@ class EnemyArena {
     const extra=this.attackExtras(player,state,mod,result,now);
     return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? kills*20 : 0,
       heal:Math.round((mod.vampireHeal*Math.min(kills,5)+lord+this.breathe(id,player,state,mod,now))*healFactor(player,mod))+extra.heal,
-      shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[]};
+      shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],
+      ...(orbs?{orbs:orbs.up.slice()}:{})};
   }
   // Breather: 1% max health per second once 6s pass without being hurt.
   breathe(id,player,state,mod,now) {
@@ -1124,6 +1193,12 @@ class EnemyArena {
       row.leapDir=e.vx<0?-1:1;
     }
     if (e.type==='egg'&&e.hatchAt) {row.hatchLeft=Math.round(Math.max(0,e.hatchAt-now));row.hatchTotal=2200;}
+    if (e.type==='lantern'&&e.phase==='closed'&&e.phaseUntil) {row.shieldLeft=Math.round(Math.max(0,e.phaseUntil-now));row.shieldTotal=2200;}
+    if (e.type==='leech'&&e.phase==='lunge') row.lunging=true;
+    if (e.type==='swordsaint'&&e.phase==='slamWindup'&&e.phaseUntil>e.slamStart) {
+      const t=Math.max(0,Math.min(1,(now-e.slamStart)/(e.phaseUntil-e.slamStart)));
+      row.slamArc=wire(Math.sin(t*Math.PI));
+    }
     if (e.type==='shroom'&&e.tpAt&&now-e.tpAt<450) {
       row.tpFromX=wire(e.tpFromX);row.tpFromY=wire(e.tpFromY);row.tpProgress=wire((now-e.tpAt)/450);
     }
@@ -1135,7 +1210,7 @@ class EnemyArena {
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
         from:h.from,to:h.to,band:h.band,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),
-        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,bomb:!!h.bomb,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
+        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
       blasts:this.blasts.map(({id,x,y,r})=>({id,x:wire(x),y:wire(y),r:wire(r)})),threat:this.threat(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,

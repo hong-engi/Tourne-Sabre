@@ -99,7 +99,7 @@ function FeedbackEditor({id,entry,onSave}){
 function initialOptions(sc){
   return {auto:sc.autoCodes.length>0,lowHp:sc.hpRatio<1,hpRatio:sc.hpRatio<1?sc.hpRatio:.3,
     enemyLow:sc.setup.enemyHp<1,enemyHp:sc.setup.enemyHp<1?sc.setup.enemyHp:.3,
-    crowd:sc.setup.pack>4,boss:sc.setup.boss,far:sc.setup.far,frozen:sc.setup.frozen,levelUp:sc.levelUp,stack:1};
+    crowd:sc.setup.pack>4,boss:sc.setup.boss,far:sc.setup.far,frozen:sc.setup.frozen,shooters:!!sc.setup.shooters,levelUp:sc.levelUp,stack:1};
 }
 function setupFrom(sc,o,item){
   const maxStack=item?.section==='augment'?(item.maxStack||1):1;
@@ -107,7 +107,7 @@ function setupFrom(sc,o,item){
   const augments=maxStack>1?Array(count).fill(item.id):sc.setup.augments;
   const mod=rules.modifiers(augments);
   const hpmax=Math.round((sc.setup.hpmax+mod.maxHealth)*mod.healthScale);
-  return {...sc.setup,augments,hpmax,pack:o.crowd?7:4,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen};
+  return {...sc.setup,augments,hpmax,pack:o.crowd?7:4,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen,shooters:o.shooters};
 }
 
 function nearestEnemy(me,enemies){
@@ -303,6 +303,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
             <label><input type="checkbox" checked={opts.boss} onChange={toggle('boss')}/> 보스</label>
             <label><input type="checkbox" checked={opts.far} onChange={toggle('far')}/> 멀리 있는 적</label>
             <label><input type="checkbox" checked={opts.frozen} onChange={toggle('frozen')}/> 적 고정</label>
+            <label><input type="checkbox" checked={opts.shooters} onChange={toggle('shooters')}/> 투사체 쏘는 적</label>
             <label><input type="checkbox" checked={opts.levelUp} onChange={toggle('levelUp')}/> 레벨업 연출</label>
           </div>
         </section>

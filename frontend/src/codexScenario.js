@@ -19,6 +19,7 @@ export const SITUATIONS={
   frozen:'적 고정(허수아비)',
   levelUp:'3초마다 레벨업',
   bigHit:'큰 피해를 받도록 최대 체력 낮춤',
+  shooters:'투사체 쏘는 적 섞기',
 };
 
 // Hand-picked situations, on top of what the description implies.
@@ -42,6 +43,7 @@ function fromDescription(text=''){
   if(/(\d+)마리|여러 적|주변 적 최대/.test(text))s.crowd=true;
   if(/보스|정예/.test(text))s.boss=true;
   if(/멈춰|가만히/.test(text))s.frozen=true;
+  if(/투사체/.test(text))s.shooters=true;
   return s;
 }
 
@@ -60,7 +62,7 @@ export function scenarioFor(item){
     ...castSpells.map(id=>SPELL_CODES[spells.indexOf(id)]),
   ].filter(Boolean);
   const situations=[];
-  const setup={loadout,spells,augments:item.section==='augment'?[item.id]:[],lv:10,hpmax:150,pack:4,enemyHp:1,boss:false,far:false,frozen:false};
+  const setup={loadout,spells,augments:item.section==='augment'?[item.id]:[],lv:10,hpmax:150,pack:4,enemyHp:1,boss:false,far:false,frozen:false,shooters:false};
   let hpRatio=1;
   if(extra.lowHp){hpRatio=extra.lowHp;situations.push(`${SITUATIONS.lowHp} (${Math.round(hpRatio*100)}%)`);}
   if(extra.nearDeath){hpRatio=.06;situations.push(SITUATIONS.nearDeath);}
@@ -69,6 +71,7 @@ export function scenarioFor(item){
   if(extra.boss){setup.boss=true;situations.push(SITUATIONS.boss);}
   if(extra.far){setup.far=true;situations.push(SITUATIONS.far);}
   if(extra.frozen){setup.frozen=true;situations.push(SITUATIONS.frozen);}
+  if(extra.shooters){setup.shooters=true;situations.push(SITUATIONS.shooters);}
   if(extra.bigHit){setup.hpmax=60;situations.push(SITUATIONS.bigHit);}
   if(extra.levelUp)situations.push(SITUATIONS.levelUp);
   if(extra.spells)situations.push(`${extra.spells.map(id=>SPELLS.find(s=>s.id===id)?.name||id).join('·')} 주문 자동 시전`);

@@ -40,8 +40,8 @@ class CollisionWorld{
       if(!hit||hit.player.source.choosingAugment)continue;
       const {player,enemy,nx,ny}=hit;
       if(enemy.source.type==='bomber'&&enemy.source.phase==='fuse')continue;
-      const charging=enemy.source.phase==='charge',bashing=enemy.source.type==='shellback'&&enemy.source.phase==='active',lunging=enemy.source.type==='leech'&&enemy.source.phase==='lunge';
-      const contactDmg=bashing?Math.round(16*(enemy.source.power||1)):charging?Math.round(CHARGE_DAMAGE*(enemy.source.power||1)):lunging?Math.round(12*(enemy.source.power||1)):enemy.source.contact??13;
+      const charging=enemy.source.phase==='charge',bashing=enemy.source.type==='shellback'&&enemy.source.phase==='active',lunging=enemy.source.type==='leech'&&enemy.source.phase==='lunge',enragedGate=enemy.source.type==='gatekeeper'&&enemy.source.enraged;
+      const contactDmg=bashing?Math.round(16*(enemy.source.power||1)):charging?Math.round(CHARGE_DAMAGE*(enemy.source.power||1)):lunging?Math.round(12*(enemy.source.power||1)):enragedGate?Math.round(28*(enemy.source.power||1)):enemy.source.contact??13;
       events.push({id:player.id,sourceId:enemy.id,amount:contactDmg});
       if(now<(this.cooldowns.get(c.pair)||0))continue;
       this.cooldowns.set(c.pair,now+600);
@@ -51,7 +51,7 @@ class CollisionWorld{
         const bx=-nx*.45+enemy.source.aimX,by=-ny*.45+enemy.source.aimY,bl=Math.hypot(bx,by);
         if(bl>1e-5){kx=bx/bl;ky=by/bl;}
       }
-      const knock=charging?CHARGE_KNOCKBACK:(lunging||bashing)?460:CONTACT_KNOCKBACK*Math.min(1.6,Math.max(.65,Math.sqrt(mass)));
+      const knock=charging?CHARGE_KNOCKBACK:(lunging||bashing)?460:enragedGate?480:CONTACT_KNOCKBACK*Math.min(1.6,Math.max(.65,Math.sqrt(mass)));
       corrections.push({id:player.id,dx:0,dy:0,dvx:kx*knock,dvy:ky*knock});
       if(!charging&&!bashing&&!enemy.source.fixed){
         const push=ENEMY_PUSHBACK/Math.max(.6,mass);

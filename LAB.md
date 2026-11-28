@@ -61,6 +61,7 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 | `frozen` | enemies stay where they spawn (training dummies) |
 | `levelUp` | a level-up every 3 s (nova bursts with it) |
 | `bigHit` | maximum health 60, so single hits are large |
+| `shooters` | every other pack member is a `lantern` that shoots (any description mentioning 투사체 turns it on) |
 | `spells: [...]` | puts these spells on the bar and auto-casts them |
 
 **When adding or changing a skill, spell or augment:**

@@ -40,6 +40,9 @@ function hazardForces(list,x,y,r){
       // Multiple magnets never add up.
       var dx=h.x-x,dy=h.y-y,d=Math.hypot(dx,dy)||1;pulled=true;
       px+=dx/d*(h.force||150);py+=dy/d*(h.force||150);
+    } else if (h.effect==='push') {
+      var rx=x-h.x,ry=y-h.y,rd=Math.hypot(rx,ry)||1;
+      px+=rx/rd*(h.force||300);py+=ry/rd*(h.force||300);
     } else if (h.effect==='wind') {px+=Math.cos(h.angle)*(h.force||200);py+=Math.sin(h.angle)*(h.force||200);}
   }
   return {slow:slow,px:px,py:py};

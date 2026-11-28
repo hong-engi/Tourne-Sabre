@@ -423,3 +423,48 @@ test('stalker pack size grows with threat level',()=>{
   const count=a.enemies.filter(e=>e.type==='stalker').length;
   assert.ok(count>5,`expected >5 stalkers at high threat, got ${count}`);
 });
+
+const shotAt=(id,x,y)=>({id,owner:'enemy',sourceId:'test-enemy',sourceType:'lantern',x,y,vx:-100,vy:0,r:9,damage:11,until:9e9});
+const quietArena=()=>{const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;a.startedAt=0;return a;};
+test('guardian orbs eat a shot, pop, and come back one slot every 1.5s',()=>{
+  const a=quietArena(),p={...player(),augments:['orb']};
+  const shot=shotAt('s-orb',0,-77);a.projectiles.push(shot);
+  const orb0={blade:'orb-0',sw_angle:0,sw_r:52,sw_w:22,sw_h:22};
+  const r=a.attack({...p,sw_angle:Math.PI,poses:[orb0]},1000);
+  assert.equal(r.orbs.length,6);assert.equal(r.orbs[0],false);assert.ok(r.orbs.slice(1).every(Boolean));
+  assert.ok(r.hits.some(h=>h.deflect));assert.equal(a.projectiles.length,0,'the shot is gone without 반사');
+  // A popped orb no longer hits.
+  const foe=a.spawn(p,'stalker',1000);foe.x=0;foe.y=-77;const hp=foe.hp;
+  a.attack({...p,sw_angle:Math.PI,poses:[orb0]},1200);assert.equal(foe.hp,hp);
+  assert.equal(a.attack({...p,sw_angle:Math.PI,poses:[]},2400).orbs[0],false,'still down before 1.5s');
+  const back=a.attack({...p,sw_angle:Math.PI,poses:[orb0]},2600);
+  assert.ok(foe.hp<hp,'the slot is back after 1.5s and strikes again');assert.equal(back.orbs[0],false,'popping on that enemy');
+});
+test('an orb returns a shot with 반사',()=>{
+  const a=quietArena(),p={...player(),augments:['orb','parry']};
+  const shot=shotAt('s-orb2',0,-77);a.projectiles.push(shot);
+  a.attack({...p,sw_angle:Math.PI,poses:[{blade:'orb-0',sw_angle:0,sw_r:52,sw_w:22,sw_h:22}]},1000);
+  assert.equal(shot.owner,'player');assert.ok(shot.vx>0);
+});
+test('반짝이는 파편 throws shards once per shot without stopping it',()=>{
+  const a=quietArena(),p={...player(),augments:['shards']};
+  const foe=a.spawn(p,'lantern',0);foe.x=200;foe.y=-110;const hp=foe.hp;
+  const shot=shotAt('s-shard',0,-110);a.projectiles.push(shot);
+  const r=a.attack({...p},1000);
+  assert.ok(r.hits.some(h=>h.shard&&h.damage>0));assert.ok(foe.hp<hp);
+  assert.equal(shot.owner,'enemy');assert.ok(shot.until>1000,'the shot keeps flying');
+  const after=foe.hp;a.attack({...p},1100);assert.equal(foe.hp,after,'one burst per shot');
+});
+test('the sword wall stops shots, returns them with 반사 and throws shards with 반짝이는 파편',()=>{
+  for (const augments of [[],['parry'],['shards']]) {
+    const a=quietArena(),p={...player(),augments};
+    const foe=a.spawn(p,'lantern',0);foe.x=300;foe.y=0;const hp=foe.hp;
+    a.sk(a.combatState('human',1));
+    a.walls.push({id:'w-1',owner:'human',x:100,y:-60,cx:100,cy:0,angle:Math.PI/2,len:120,w:30,until:9e9,nx:1,ny:0});
+    const shot={...shotAt('s-wall',110,0),vx:-200};a.projectiles.push(shot);
+    a.stepSkills([p],1000,.05);
+    if (augments.includes('parry')) {assert.equal(shot.owner,'player');assert.ok(shot.vx>0);}
+    else assert.equal(shot.until,0);
+    assert.equal(foe.hp<hp,augments.includes('shards'));
+  }
+});

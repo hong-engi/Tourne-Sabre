@@ -94,9 +94,9 @@ test('skeleton falls to a core first; finishing the core is the only kill that p
   const a=quiet(),p=player();
   const e=a.spawn(p,'skeleton',1000,{x:300,y:0});
   a.damageEnemy(e,e.hp+3,'human',{});
-  assert.equal(e.phase,'core');assert.equal(e.hp,9);
+  assert.equal(e.phase,'core');assert.equal(e.hp,21);
   assert.equal(a.reward('human').xp,0);
-  a.damageEnemy(e,9,'human',{});
+  a.damageEnemy(e,21,'human',{});
   assert.equal(a.reward('human').xp,e.xp);assert.equal(a.reward('human').kills,1);
 });
 test('skeleton reassembles at half health if the core is left alone',()=>{
@@ -136,12 +136,14 @@ test('seeds become traps where they land unless swatted, and frost slows without
   const frost=a.hazards.find(h=>h.sourceId===s.id);
   assert.equal(frost.effect,'slow');assert.equal(frost.damage,0);
 });
-test('a batted wheel flies away from the player and hurts enemies, not the player',()=>{
-  const a=quiet(),p=player();
-  const roller=a.spawn(p,'roller',1000,{x:600,y:0});
-  const shot=a.addShot(roller,{kind:'wheel',x:0,y:-110,vx:0,vy:200,r:18,damage:15,until:5000,batted:true});
-  a.attack(p,1000);
-  assert.equal(shot.owner,'player');assert.ok(shot.vy<0&&Math.abs(shot.vx)<1e-9);
+test('roller wheel cannot be batted or blocked even with parry',()=>{
+  for (const augments of [[],['parry']]) {
+    const a=quiet(),p={...player(),augments};
+    const roller=a.spawn(p,'roller',1000,{x:600,y:0});
+    const shot=a.addShot(roller,{kind:'wheel',x:0,y:-110,vx:0,vy:200,r:18,damage:15,until:5000,unblockable:true});
+    a.attack(p,1000);
+    assert.equal(shot.owner,'enemy');assert.equal(shot.vy,200);
+  }
 });
 test('centipede segments share the head health, once per blade pass',()=>{
   const a=quiet(),p=player();
@@ -173,4 +175,154 @@ test('shellback moves faster and bashes with its body only after the warning',()
   const events=[];
   for(let t=1800;t<=2150;t+=50)events.push(...a.step([p],t));
   assert.ok(events.some(d=>d.amount===16),'actual body impact deals bash damage');
+});
+
+test('mender continuously heals up to 3 allies without cooldown',()=>{
+  const a=quiet(),p=player();
+  const m=a.spawn(p,'mender',1000,{x:200,y:0});m.nextAttack=0;
+  const allies=[1,2,3,4].map(i=>{const al=a.spawn(p,'lancer',1000,{x:220+i*20,y:0});al.hp=10;return al;});
+  a.step([p],1050);
+  assert.equal(m.linkIds.length,3);
+  assert.ok(allies.slice(0,3).every(al=>al.hp>10));
+});
+
+test('broodmother lays 2-3 eggs at once and seeder traps bypass i-frames',()=>{
+  const a=quiet(),p=player();
+  const b=a.spawn(p,'brood',1000,{x:200,y:0});b.nextAttack=0;
+  a.step([p],1050);a.step([p],1700);
+  const eggs=a.enemies.filter(e=>e.type==='egg');
+  assert.ok(eggs.length>=2&&eggs.length<=3);
+  a.addHazard(b,{kind:'circle',x:p.x,y:p.y,r:40,armAt:1700,until:3000,damage:14,once:true,trap:true,noIframes:true});
+  a.addHazard(b,{kind:'circle',x:p.x,y:p.y,r:40,armAt:1700,until:3000,damage:14,once:true,trap:true,noIframes:true});
+  const hits=a.step([p],1750).filter(d=>d.amount===14);
+  assert.equal(hits.length,2,'two traps trigger without i-frames blocking the second');
+});
+
+test('leech is invulnerable while lunging and hits even if player moves away; sickler hits twice on return',()=>{
+  const a=quiet(),p=player();
+  const l=a.spawn(p,'leech',1000,{x:30,y:0});
+  l.phase='lunge';l.phaseUntil=1300;l.aimX=-1;l.aimY=0;l.invulnUntil=1300;l.passThrough=true;
+  a.damageEnemy(l,50,'human',{},1020);
+  assert.equal(l.hp,l.hpmax,'leech is invulnerable during lunge');
+  const dmg=a.step([p],1030);
+  assert.ok(dmg.some(d=>d.source==='leech:contact'));
+  assert.ok(a.playerCorrections.length>0,'player is knocked back');
+
+  const s=a.spawn(p,'sickler',2000,{x:200,y:0});
+  const shot=a.addShot(s,{kind:'sickle',x:0,y:0,vx:-200,vy:0,r:11,damage:13,until:5000,pierce:true});
+  assert.equal(a.step([p],2050).filter(d=>d.source==='sickler').length,1);
+  shot.returning=true;shot.hitIds=[];shot.x=0;shot.y=0;
+  assert.equal(a.step([p],3000).filter(d=>d.source==='sickler').length,1,'returning boomerang deals second hit within SOURCE_IFRAMES');
+});
+
+test('balloon pops balloons when porter is hit and regrows up to 5; snail slows 50% with telegraph',()=>{
+  const a=quiet(),p=player();
+  const b=a.spawn(p,'balloon',1000,{x:200,y:0});
+  assert.equal(a.enemies.filter(o=>o.parentId===b.id).length,2);
+  a.damageEnemy(b,10,'human',{},1050);
+  assert.equal(b.hp,b.hpmax,'porter hp stays intact while balloons absorb hit');
+  assert.equal(a.enemies.filter(o=>o.hp>0&&o.parentId===b.id).length,1,'one balloon popped');
+  for(let t=1100;t<=14000;t+=3000)a.step([p],t);
+  assert.equal(a.enemies.filter(o=>o.hp>0&&o.parentId===b.id).length,5,'regrows up to 5 balloons');
+
+  const s=a.spawn(p,'snail',14000,{x:200,y:0});s.nextAttack=0;s.nextSpecial=Infinity;
+  a.step([p],14050);
+  const trail=a.hazards.find(h=>h.sourceId===s.id&&h.effect==='slow');
+  assert.equal(trail.force,0.5);
+  s.nextSpecial=0;a.step([p],14100);
+  assert.equal(s.phase,'windup');
+  assert.ok(a.hazards.some(h=>h.sourceId===s.id&&h.telegraph));
+});
+
+test('masker spawns 2 invulnerable decoys sharing HP and all 3 fire shots',()=>{
+  const a=quiet(),p=player();
+  const m=a.spawn(p,'masker',1000,{x:240,y:0});
+  a.step([p],1050);
+  const decoys=a.enemies.filter(o=>o.parentId===m.id&&o.type==='decoy');
+  assert.equal(decoys.length,2);
+  a.damageEnemy(decoys[0],50,'human',{},1100);
+  assert.equal(decoys[0].hp,m.hp,'decoy is invulnerable and shares masker hp');
+  m.nextAttack=0;decoys.forEach(d=>d.nextAttack=0);
+  a.step([p],1200);a.step([p],1700);
+  assert.ok(a.projectiles.length>=2,'masker and decoys fire straight projectiles');
+});
+
+test('warden warns before planting up to 5 permanent stakes; gatekeeper closer twin deflects spin',()=>{
+  const a=quiet(),p=player();
+  const w=a.spawn(p,'warden',1000,{x:300,y:0});w.regrowAt=0;
+  a.step([p],1050);
+  assert.ok(a.hazards.some(h=>h.sourceId===w.id&&h.damage>0),'warning slam before stake');
+  a.step([p],1800);
+  assert.equal(a.enemies.filter(o=>o.parentId===w.id&&o.type==='stake').length,1);
+
+  const g1=a.spawn(p,'gatekeeper',2000,{x:100,y:0});
+  const g2=a.enemies.find(o=>o.id===g1.pairId);
+  g2.x=300;g2.y=0;g1.roleCheckAt=0;g2.roleCheckAt=0;
+  a.step([p],2050);
+  assert.equal(g1.role,'guard','closer twin guards');
+  assert.equal(g2.role,'attack','farther twin attacks');
+  const g1StartHp=g1.hp;
+  g1.x=0;g1.y=-110;
+  const r=a.attack(p,2100);
+  assert.equal(g1.hp,g1StartHp,'blue shield blocks all damage');
+  assert.ok(r.hits.some(h=>h.deflectSpin),'blue shield reverses sword spin');
+});
+
+test('duelist cycles through 4 sword techniques without record phase',()=>{
+  const a=quiet(),p=player();
+  const d=a.spawn(p,'duelist',1000,{x:200,y:0});d.nextAttack=0;
+  a.step([p],1050);
+  assert.equal(d.phase,'windup');assert.equal(d.armor,1);
+  assert.ok(a.hazards.some(h=>h.sourceId===d.id&&h.sweep),'tech 0: crescent sweep');
+  d.phase='hunt';d.nextAttack=0;a.hazards=[];
+  a.step([p],1100);
+  assert.ok(a.hazards.some(h=>h.sourceId===d.id&&h.arrow),'tech 1: iai dash');
+  a.step([p],1700);
+  assert.equal(d.phase,'dash');
+  d.phase='hunt';d.nextAttack=0;a.hazards=[];
+  a.step([p],1750);a.step([p],2350);
+  assert.equal(a.projectiles.filter(s=>s.kind==='sabreWave').length,3,'tech 2: 3-way blade waves');
+  d.phase='hunt';d.nextAttack=0;a.hazards=[];
+  a.step([p],2400);
+  assert.ok(a.hazards.some(h=>h.sourceId===d.id&&h.kind==='ring'),'tech 3: full-moon ring');
+});
+
+test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; rootcrown has 60-deg wave, push, and knot root lines',()=>{
+  const a=quiet(),p=player();
+  const al=a.spawn(p,'alchemist',1000,{x:250,y:0});al.nextSpecial=0;al.nextAttack=Infinity;
+  for(let t=1050;t<=1900;t+=120)a.step([p],t);
+  assert.equal(a.projectiles.length,6,'alchemist fires 6-potion burst');
+
+  const ss=a.spawn(p,'swordsaint',2000,{x:200,y:0});
+  ss.hp=Math.round(ss.hpmax*.4);
+  a.step([p],2050);
+  assert.equal(ss.sword.dual,true,'enraged swordsaint wields dual blades');
+  assert.ok(Math.abs(ss.angularVelocity)>=2.4,'faster blade rotation');
+
+  const rc=a.spawn(p,'rootcrown',3000,{x:300,y:0});rc.nextAttack=0;rc.nextSpecial=Infinity;
+  a.step([p],3050);
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.blast).length,21,'pattern 0: 3x7 60-deg wave');
+  rc.nextAttack=3100;a.hazards=[];
+  a.step([p],3100);
+  assert.ok(a.hazards.some(h=>h.sourceId===rc.id&&h.effect==='push'),'pattern 1: push wave');
+  const knot=a.enemies.find(o=>o.parentId===rc.id&&o.type==='knot');
+  knot.nextAttack=0;a.step([p],3150);
+  assert.ok(a.hazards.some(h=>h.sourceId===knot.id&&h.effect==='slow'),'knot fires rooting line');
+});
+
+test('forge exposes heat and faster patterns; stormray fires 7 swattable homing feathers and infinite standard shots',()=>{
+  const a=quiet(),p=player();
+  const f=a.spawn(p,'forge',1000,{x:200,y:0});f.nextAttack=0;
+  a.step([p],1050);
+  assert.equal(a.snapshot(1050).find(e=>e.id===f.id).heat,1,'heat exposed in snapshot');
+
+  const sr=a.spawn(p,'stormray',2000,{x:250,y:0});
+  sr.pattern=1;sr.nextAttack=0;
+  a.step([p],2050);a.step([p],2700);
+  const feathers=a.projectiles.filter(s=>s.kind==='feather');
+  assert.equal(feathers.length,7,'7-way feather burst');
+  assert.ok(feathers[0].until>=20000,'standard shots live to arena edge');
+  feathers[0].x=0;feathers[0].y=-110;
+  const r=a.attack(p,2750);
+  assert.ok(r.hits.some(h=>h.deflect),'homing feathers can be swatted by sword');
 });

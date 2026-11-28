@@ -68,7 +68,6 @@ const AUGMENTS = [
   {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',description:'3초 동안 검을 맞히지 않았다면 다음 본체 검 적중 피해 +50%'},
   {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',description:'경험치 결정을 줍는 반경 +35%'},
   {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'6초간 피해를 받지 않으면 초당 최대 체력 1% 회복'},
-  {id:'parry',tree:'resolve',name:'반사',tier:'silver',description:'검으로 적 투사체를 쳐낼 수 있게 되고, 쳐낸 투사체는 되돌아가 적을 꿰뚫는다 (공격력 300%)'},
 
   // Gold: what used to be the rarest tier.
   {id:'tempest',tree:'storm',name:'태풍',tier:'gold',requires:'accel',description:'회전 가속 중 주변 적을 끌어당긴다'},
@@ -80,7 +79,7 @@ const AUGMENTS = [
   {id:'berserk',tree:'lance',name:'광전사',tier:'gold',description:'체력 50% 이하일 때 검 피해 ×1.5'},
   {id:'mirror',tree:'lance',name:'분신',tier:'gold',requires:['blink','thrust','dash'],description:'점멸·찌르기·돌진 베기 뒤 그 자리에 2초간 검을 휘두르는 분신이 남는다 (피해 80%)'},
   {id:'immortal',tree:'resolve',name:'불사',tier:'gold',description:'한 판에 한 번 치명상 생존 · 체력 1 · 2초 무적'},
-  {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',stack:true,max:2,description:'반대로 도는 구슬이 주위를 돌며 적과 투사체를 친다 (피해 70%, 최대 2회)'},
+  {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',description:'구슬 6개가 몸 주위를 돈다. 적에 닿으면 공격력 70% 피해를 주고, 날아오는 투사체에 닿으면 막아 준다. 닿은 구슬은 사라지고 1.5초마다 하나씩 다시 생긴다'},
   {id:'corpseBomb',tree:'titan',name:'시체 폭발',tier:'gold',description:'처치한 적이 터지며 주변 적에게 그 적 최대 체력의 15% 피해 (최대 공격력 300%, 폭발 처치는 다시 터지지 않음)'},
   {id:'guillotine',tree:'lance',name:'단두대',tier:'gold',description:'체력이 12% 이하인 적은 검에 닿는 즉시 처치'},
   {id:'blinkStrike',tree:'lance',name:'착지 충격',tier:'gold',requires:'blink',description:'점멸 도착 지점 반경 140에 충격파 (공격력 250%)'},
@@ -90,6 +89,7 @@ const AUGMENTS = [
   {id:'chrono',tree:'resolve',name:'시간 왜곡',tier:'gold',description:'체력 35% 이하일 때 주변 적과 투사체가 60% 느려진다'},
 
   // Prismatic: run-changing.
+  {id:'parry',tree:'resolve',name:'반사',tier:'prismatic',description:'검으로 적 투사체를 되받아쳐 날려 보낸다. 되돌아간 투사체는 적을 꿰뚫으며 공격력 300% 피해를 준다. 수호 구슬과 검벽에 막힌 투사체도 되돌아간다'},
   {id:'lightning',tree:'storm',name:'연쇄 번개',tier:'prismatic',description:'검 적중 시 30% 확률로 가까운 적 3명에게 번개 (공격력 60%, 0.6초 간격)'},
   {id:'bladeStorm',tree:'storm',name:'검의 폭풍',tier:'prismatic',description:'같은 크기의 검 2자루가 더 생긴다'},
   {id:'stormLord',tree:'storm',name:'뇌신',tier:'prismatic',description:'2초마다 가까운 적 3명에게 벼락 (공격력 150%)'},
@@ -252,7 +252,7 @@ function modifiers(owned) {
     maxHealth:50*n('vitality')+100*n('colossus'), healthScale:has('glassCannon')?.75:1,
     movement:(1+.1*n('fleet'))*(has('titanForm')?.85:1),
     damageTaken:Math.max(1-CAPS.damageReduction,.9**n('armor')), thornsPower:has('thorns')?1.5:0,
-    lightningChance:has('lightning')?.3:0, corpseBomb:has('corpseBomb')?.15:0, orbs:n('orb'),
+    lightningChance:has('lightning')?.3:0, corpseBomb:has('corpseBomb')?.15:0, orbs:has('orb')?6:0,
     vampireHeal:8*n('vampire'), longThrow:1+.25*n('longThrow'), throwSize:1+.15*n('longThrow'),
     momentum:1+.2*n('momentum'), momentumDamage:1+.2*n('momentum'),
     damageScale:(has('glassCannon')?1.55:1)*(has('titanForm')?1.5:1)*(has('debt')?1.25:1),
