@@ -44,12 +44,12 @@ const SPECS={
   shotbug:   {r:20,hp:45,speed:60,xp:27,contact:8, unlock:18},
   leech:     {r:15,hp:24,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
   // Elites
-  warden:    {r:34,hp:220,speed:68,xp:75,contact:16,tier:'elite',mass:3},
-  duelist:   {r:32,hp:235,speed:60,xp:80,contact:12,tier:'elite'},
-  alchemist: {r:24,hp:215,speed:45,xp:75,contact:10,tier:'elite'},
+  warden:    {r:34,hp:190,speed:68,xp:75,contact:16,tier:'elite',mass:3},
+  duelist:   {r:32,hp:200,speed:60,xp:80,contact:12,tier:'elite'},
+  alchemist: {r:24,hp:185,speed:45,xp:75,contact:10,tier:'elite'},
   // Bosses
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
-  swordsaint:{r:40,hp:590,speed:42,xp:155,contact:18,tier:'boss',mass:6},
+  swordsaint:{r:40,hp:500,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
   forge:     {r:42,hp:560,speed:35,xp:155,contact:18,tier:'boss',mass:6},
   stormray:  {r:40,hp:550,speed:70,xp:160,contact:16,tier:'boss',mass:5},
@@ -73,7 +73,7 @@ const SPECS={
 };
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
-  'leapAt','leapStart','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt'];
+  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt'];
 const ELITES=['duelist','warden','alchemist'];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 // Elite at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
@@ -85,7 +85,12 @@ function encounterFor(level){
 
 function phase(e,name,ms,now){e.phase=name;e.phaseUntil=now+ms;}
 function stop(e){e.vx=0;e.vy=0;}
-function chase(e,c,k=1){e.vx=c.nx*c.base*k;e.vy=c.ny*c.base*k;}
+// Each chaser curves in from its own side while far, so same-type packs fan
+// out around the player instead of arriving in one clump.
+function chase(e,c,k=1){
+  const f=c.dist>170?Math.sin((e.seed||0)*2.399963)*.55*Math.min(1,(c.dist-170)/200):0,n=Math.hypot(1,f);
+  e.vx=(c.nx-c.ny*f)/n*c.base*k;e.vy=(c.ny+c.nx*f)/n*c.base*k;
+}
 function keepRange(e,c,want,band=80,strafe=.6){
   const radial=clamp((c.dist-want)/band,-1,1),s=Math.sin(c.now/1500+e.seed)*strafe;
   e.vx=(c.nx*radial-c.ny*s)*c.base;e.vy=(c.ny*radial+c.nx*s)*c.base;
@@ -99,17 +104,28 @@ function turnToward(e,c,rate){
 }
 function dmg(A,e,base,now){return A.outgoing(e,base*(e.power||1),now);}
 // The windup → (active) → recover → hunt loop shared by most attackers.
+// A pack of one type reaches range on the same tick; each enemy reacts after
+// its own short delay and cools down a little differently, so their attacks
+// arrive staggered instead of as one volley.
+const REACT_SPREAD_MS=650,COOLDOWN_JITTER=.35;
+function reacted(A,e,now,inRange){
+  if (!inRange) {e.reactAt=null;return false;}
+  if (e.reactAt==null) e.reactAt=now+A.random()*(A.reactSpread??REACT_SPREAD_MS);
+  if (now<e.reactAt) return false;
+  e.reactAt=null;return true;
+}
 function cycle(A,e,c,o){
   const now=c.now;
   if (e.phase==='windup'&&now>=e.phaseUntil) {o.strike&&o.strike();if (o.active) phase(e,'active',o.active,now);else phase(e,'recover',o.recover,now);}
   else if (e.phase==='active'&&now>=e.phaseUntil) phase(e,'recover',o.recover,now);
-  else if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+(o.cooldown||0);}
-  if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&o.ready()) {
+  else if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+(o.cooldown||0)*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
+  if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,o.ready())) {
     phase(e,'windup',o.windup,now);e.targetId=String(c.p._id);o.start&&o.start();
   }
   return e.phase;
 }
 
+const SAINT_RUSH_RANGE=380,SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_SPEED=1500,SAINT_RUSH_WINDUP=380,SAINT_RUSH_COOLDOWN=3200,SAINT_RUSH_FOLLOWUP=300;
 const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
   shellback(A,e,c){
@@ -716,7 +732,24 @@ const AI={
     e.blade=e.blade||{r:70,dir:1,speed:2.5};
     if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
     if (!e.phaseUntil) phase(e,'slow',3600*rest,now);
-    if (e.phase==='dash') {
+    // Gap closer: when the player gets far away, a short telegraph and then a
+    // harmless high-speed rush (sandevistan afterimages on the client) that
+    // stops short of the player and goes straight into the next pattern.
+    if ((e.phase==='slow'||e.phase==='fast')&&c.dist>SAINT_RUSH_RANGE&&now>=(e.rushReady||0)) {
+      aimAt(e,c);e.targetId=String(c.p._id);e.rushReady=now+SAINT_RUSH_COOLDOWN*rest;
+      phase(e,'rushWindup',SAINT_RUSH_WINDUP,now);
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(SAINT_RUSH_MAX,c.dist-SAINT_RUSH_STOP),width:e.r*2,armAt:now+SAINT_RUSH_WINDUP,until:now+SAINT_RUSH_WINDUP,damage:0,telegraph:true,arrow:true});
+    }
+    if (e.phase==='rushWindup'&&now>=e.phaseUntil) {
+      aimAt(e,c);e.rushLeft=Math.max(0,Math.min(SAINT_RUSH_MAX,c.dist-SAINT_RUSH_STOP));
+      phase(e,'rush',Math.ceil(e.rushLeft/SAINT_RUSH_SPEED*1000)+80,now);
+    }
+    if (e.phase==='rush') {
+      const step=Math.min(e.rushLeft,SAINT_RUSH_SPEED*c.dt);e.rushLeft-=step;
+      e.vx=e.aimX*SAINT_RUSH_SPEED;e.vy=e.aimY*SAINT_RUSH_SPEED;
+      if (e.rushLeft<=0||now>=e.phaseUntil) {stop(e);phase(e,'slow',SAINT_RUSH_FOLLOWUP,now);}
+    } else if (e.phase==='rushWindup') stop(e);
+    else if (e.phase==='dash') {
       e.vx=e.aimX*720;e.vy=e.aimY*720;
       if (now>=e.phaseUntil) phase(e,'recover',1000*rest,now);
     } else if (now>=e.phaseUntil) {
@@ -778,7 +811,7 @@ const AI={
       e.angle=(e.angle||0)+turn*Math.min(1,c.dt*12);
     }else e.angle=(e.angle||0)+c.dt*e.angularVelocity;
     e.sword=e.bladeAway?null:{sw_r:e.blade.r,sw_w:28,sw_h:enraged?185:155,dual:enraged,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
-    if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash') stop(e);
+    if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash'&&e.phase!=='rush') stop(e);
   },
   // 31 Forgemaster: fast patterns build heat (0-3); at three it vents, then cools exposed.
   forge(A,e,c){
@@ -1191,4 +1224,4 @@ function onPartKilled(A,parent,part,now){
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
 }
-module.exports={SPECS,AI,TIME_FIELDS,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff};
+module.exports={SPECS,AI,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff};

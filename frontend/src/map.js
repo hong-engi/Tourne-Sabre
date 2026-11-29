@@ -111,7 +111,7 @@ class MapState {
     this.syncPending=false;this.attackPending=false;this.nextSync=0;this.nextAttack=0;
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
     this.enemyPending=false;this.nextEnemy=0;this.nextItems=0;
-    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
+    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.socket=null;this.activePlayer=null;this.clockOffset=0;
   }
   serverNow(){
@@ -119,7 +119,7 @@ class MapState {
   }
   reset(){
     this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();this.nextEnemy=0;this.nextItems=0;
-    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
+    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.attackPending=false;this.syncPending=false;this.enemyPending=false;
   }
   setActivePlayer(player){
@@ -163,8 +163,13 @@ class MapState {
     this.projectiles=mergeShots(this.projectiles,payload.projectiles||[],at);
     if(payload.threat)this.threat={...payload.threat,at};
     this.hazards={list:payload.hazards||[],at};
+    this.bossRing=payload.bossRing||null;
     this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],at};
+    // Keep the client-side position of orbs already being pulled toward the player.
+    const pulled=new Map();
+    for(const o of this.orbs)if(o.pulled)pulled.set(o.id,o);
     this.orbs=Array.isArray(payload.orbs)?payload.orbs:[];
+    if(pulled.size)for(const o of this.orbs){const prev=pulled.get(o.id);if(prev){o.x=prev.x;o.y=prev.y;o.pulled=true;o.pullSpeed=prev.pullSpeed;}}
     if(this.pendingOrbs.size){
       const live=new Set(this.orbs.map(o=>o.id));
       for(const id of this.pendingOrbs)if(!live.has(id))this.pendingOrbs.delete(id);
@@ -323,6 +328,9 @@ class MapState {
     }
     const row=(await api.post(`/player/${player.id}/spell`,{spell})).data;
     if(row)this.applyRecord(player,row);return row;
+  }
+  async sendMemo(player,text,ctx){
+    return (await api.post(`/player/${player.id}/memo`,{text,ctx})).data;
   }
   async rerollAugment(player,index){
     if(this.hasLiveSocket()){

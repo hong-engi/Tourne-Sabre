@@ -12,6 +12,8 @@ const REHIT_MS=900;
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
 const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
+// PvE boss arena: the field closes from 1100 to 560 around player and boss.
+const BOSS_RING_R=560,BOSS_RING_FROM=1100,BOSS_RING_SHRINK_MS=3500;
 const STALKER_RANGE=520,STALKER_RAMP_RATE=38,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
@@ -46,7 +48,8 @@ const firstLevelForThreat=level=>Math.max(1,2*level-1);
 // while attack power scales alongside player max HP (+16% per threat).
 function threatScale(level) {
   const n=Math.max(0,level-1);
-  return {hp:1+.2*n,power:1+.16*n,speed:Math.min(1.35,1+.03*n)};
+  // Elites and bosses gain HP more slowly so milestone fights stay 25-40s.
+  return {hp:1+.2*n,eliteHp:1+.1*n,power:1+.16*n,speed:Math.min(1.35,1+.03*n)};
 }
 
 function enemyXp(spec,threat) {
@@ -385,7 +388,7 @@ class EnemyArena {
         if(this.enemies.every(e=>Math.hypot(e.x-spawnX,e.y-spawnY)>e.r+spec.r+8))break;
       }
     }
-    const hp=Math.round(spec.hp*scale.hp);
+    const hp=Math.round(spec.hp*(spec.tier==='elite'||spec.tier==='boss'?scale.eliteHp:scale.hp));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
       vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level),
@@ -621,7 +624,7 @@ class EnemyArena {
     for (const [key,until] of this.sourceImmunity) if (until<=now || !alive.has(key.split('|')[0])) this.sourceImmunity.delete(key);
     if (!living.length) {
       this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];this.orbs=[];
-      this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];
+      this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
       this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.attackState.clear();this.physics.clear();
       return [];
@@ -660,7 +663,9 @@ class EnemyArena {
           this.encounters.add(m);
           const player = players[Math.floor(this.random()*players.length)];
           const a=this.random()*Math.PI*2,d=encounter.tier==='boss'?520:460;
-          this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},m);
+          const foe=this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},m);
+          // Boss fights close the field into a ring around player and boss.
+          if (encounter.tier==='boss') this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
         }
       }
     } else {
@@ -769,7 +774,7 @@ class EnemyArena {
           e.chargeElapsed=0;e.chargeFromX=e.x;e.chargeFromY=e.y;
         }
         else if (e.phase === 'recover' && now >= e.phaseUntil) e.phase = 'hunt';
-        if (e.phase === 'hunt' && dist < 430) {
+        if (e.phase === 'hunt' && bestiary.reacted(this, e, now, dist < 430)) {
           e.phase = 'windup'; e.phaseUntil = now + 850; e.aimX = nx; e.aimY = ny;
         }
         if(e.phase==='windup'){
@@ -809,7 +814,7 @@ class EnemyArena {
             vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?34:14)*e.power,now),until:now+18000});
           e.shotCount=(e.shotCount||0)+1;
           e.charged=e.shotCount%3===2;
-          e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS;
+          e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS*(1+this.random()*.35*(this.cooldownJitter??1));
         }
         if (e.phase === 'hunt' && now >= e.nextShot && dist < 560) {e.phase='aim';e.phaseUntil=now+SPIT_AIM_MS;}
         // Hold a firing distance and circle, steering smoothly: the wanted
@@ -1112,8 +1117,26 @@ class EnemyArena {
     const resolved=this.decoyDamage(damage,now);
     return orbEvents.length?resolved.concat(orbEvents):resolved;
   }
+  bossRingRadius(now){
+    const g=this.bossRing;if (!g) return 0;
+    const t=Math.min(1,Math.max(0,(now-g.born)/g.shrinkMs));
+    return g.from+(g.r-g.from)*t*(2-t);
+  }
+  // Ends with the boss; otherwise holds every movable enemy inside the ring.
+  // Players are held on their own clients (movement is client-side).
+  updateBossRing(now){
+    const g=this.bossRing;if (!g) return;
+    if (!this.enemies.some(e=>e.id===g.bossId&&e.hp>0)) {this.bossRing=null;return;}
+    const R=this.bossRingRadius(now);
+    for (const e of this.enemies) {
+      if (e.hp<=0||e.fixed||(TYPES[e.type]&&TYPES[e.type].fixed)) continue;
+      const dx=e.x-g.x,dy=e.y-g.y,d=Math.hypot(dx,dy),lim=Math.max(0,R-e.r);
+      if (d>lim&&d>0) {e.x=g.x+dx/d*lim;e.y=g.y+dy/d*lim;}
+    }
+  }
   resolveContacts(players,now){
     const result=this.physics.resolve(players,this.enemies,now);
+    this.updateBossRing(now);
     this.playerCorrections=result.corrections;
     const damage=[];
     for(const event of result.events){
@@ -1497,7 +1520,8 @@ class EnemyArena {
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
       decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax})),
       orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
-      physics:Object.fromEntries(this.physicsLedger||[])};
+      physics:Object.fromEntries(this.physicsLedger||[]),
+      ...(this.bossRing?{bossRing:{x:wire(this.bossRing.x),y:wire(this.bossRing.y),r:wire(this.bossRingRadius(now)),to:this.bossRing.r}}:{})};
   }
 }
 require('./skillEngine').install(EnemyArena);

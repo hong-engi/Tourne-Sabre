@@ -4,7 +4,7 @@ const {EnemyArena,TYPES,threatScale,spawnPlan}=require('./enemies');
 const {SPECS,AI,encounterFor}=require('./bestiary');
 const {stats,xpForLevel}=require('../../../frontend/src/gameRules');
 const player=(o={})=>({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,...o});
-const quiet=()=>{const a=new EnemyArena(()=>.3);a.nextSpawn=Infinity;a.startedAt=0;a.lastTime=1000;a.encounters=new Set([3,5,8,10,13,15]);return a;};
+const quiet=()=>{const a=new EnemyArena(()=>.3);a.reactSpread=0;a.cooldownJitter=0;a.nextSpawn=Infinity;a.startedAt=0;a.lastTime=1000;a.encounters=new Set([3,5,8,10,13,15]);return a;};
 
 test('every new type spawns, acts and survives a long simulated fight without errors',()=>{
   for (const type of Object.keys(SPECS).filter(t=>SPECS[t].tier!=='part')) {
@@ -416,4 +416,59 @@ test('twin gatekeepers are a boss encounter and award the PvP boss buff only aft
   assert.deepEqual(a.bossKills,[p._id]);
   assert.equal(a.reward(p._id).xp,165);
   assert.equal(a.nextPvpBossAt,121200);
+});
+
+test('a same-type pack reaching range together winds up at staggered times',()=>{
+  let seq=0;const rolls=[.05,.5,.95];
+  const a=new EnemyArena(()=>rolls[(seq++)%3]);a.nextSpawn=Infinity;a.startedAt=0;a.lastTime=1000;a.encounters=new Set([3,5,8,10,13,15]);
+  const p=player(),pack=[0,1,2].map(i=>{const e=a.spawn(p,'lancer',1000,{x:200,y:-60+i*60});e.nextAttack=0;return e;});
+  const started={};
+  for (let t=1020;t<1800;t+=20) {a.step([p],t);for (const e of pack) if (e.phase==='windup'&&started[e.id]==null) started[e.id]=t;}
+  const times=Object.values(started).sort((x,y)=>x-y);
+  assert.equal(times.length,3);
+  assert.ok(times[2]-times[0]>=300,`windups spread out: ${times}`);
+});
+test('far chasers curve in from their own side instead of a straight line',()=>{
+  const a=quiet(),p=player(),dirs=new Set();
+  for (let i=0;i<4;i++) {
+    const e=a.spawn(p,'shellback',1000,{x:600,y:0});e.x=600;e.y=0;
+    a.step([p],1020+i);dirs.add(Math.sign(Math.round(e.vy)));
+  }
+  assert.ok(dirs.has(1)&&dirs.has(-1),'packs fan out to both sides');
+});
+test('elites and bosses gain HP at half the regular rate',()=>{
+  const a=quiet(),p=player();
+  assert.equal(a.spawn(p,'swordsaint',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.swordsaint.hp*1.4));
+  assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*1.7));
+  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*1.8));
+});
+test('swordsaint rushes harmlessly toward a far player and stops short of them',()=>{
+  const a=quiet(),p=player();
+  const e=a.spawn(p,'swordsaint',1000,{x:900,y:0},5);
+  a.step([p],1050);
+  assert.equal(e.phase,'rushWindup');
+  assert.ok(a.hazards.some(h=>h.sourceId===e.id&&h.arrow&&h.telegraph&&!(h.damage>0)),'dashed arrow telegraph');
+  let t=1050,rushed=false;
+  while (t<2600) {t+=20;a.step([p],t);if (e.phase==='rush') {rushed=true;assert.ok(e.sword.harmless,'blade is harmless while rushing');}}
+  assert.ok(rushed);
+  const d=Math.hypot(e.x-p.x,e.y-p.y);
+  assert.ok(d>100&&d<260,`stops near the player: ${d}`);
+  assert.equal(p.hp,100,'the rush itself deals no damage');
+  // Close by, no rush.
+  const b=quiet(),near=b.spawn(p,'swordsaint',1000,{x:200,y:0},5);b.step([p],1050);
+  assert.notEqual(near.phase,'rushWindup');
+});
+test('a PvE boss closes the field into a ring that holds enemies until the boss dies',()=>{
+  const a=new EnemyArena(()=>.4),p=player();
+  a.reactSpread=0;a.step([p],0);a.nextSpawn=Infinity;
+  a.step([p],200001);
+  const boss=a.enemies.find(e=>e.type==='swordsaint');
+  assert.ok(boss&&a.bossRing,'ring opens with the boss');
+  const ring=a.state(200001).bossRing;assert.ok(ring.r>1000&&ring.to===560);
+  const far=a.spawn(p,'stalker',200001,{x:a.bossRing.x+1500,y:a.bossRing.y});far.x=a.bossRing.x+1500;far.y=a.bossRing.y;
+  a.step([p],205000);
+  assert.ok(Math.hypot(far.x-a.bossRing.x,far.y-a.bossRing.y)<=560,'held inside');
+  assert.equal(a.state(205000).bossRing.r,560);
+  boss.hp=0;a.step([p],205100);
+  assert.equal(a.bossRing,null);assert.equal(a.state(205100).bossRing,undefined);
 });

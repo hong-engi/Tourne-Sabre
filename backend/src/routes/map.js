@@ -26,6 +26,18 @@ router.post('/player/:id/spell', (req, res) => {
   }
 });
 
+// Playtest memo from the pause screen (typed or dictated). Dev only.
+router.post('/player/:id/memo', (req, res) => {
+  if (process.env.NODE_ENV === 'production') return res.status(403).json({ error: 'Memos are disabled in production' });
+  const body = req.body || {};
+  const ctx = body.ctx && typeof body.ctx === 'object' ? body.ctx : {};
+  const pick = {};
+  for (const k of ['mode', 'threat', 'lv', 'hp', 'hpmax', 'combatSec', 'voice']) if (ctx[k] !== undefined) pick[k] = ctx[k];
+  const row = playLog.memo(req.params.id, body.text, pick);
+  if (!row) return res.status(400).json({ error: 'Empty memo' });
+  res.json({ ok: true, t: row.t });
+});
+
 router.post('/augment/reroll', (req, res) => {
   try {
     res.json(progression.rerollSync(req.body.id, req.body.index));

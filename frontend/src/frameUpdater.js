@@ -3,6 +3,7 @@ import {map} from './map';
 import {death} from './canvas';
 import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund} from './skills';
+const KILL_ORB_PULL=130,KILL_ORB_REACH_BONUS=8;
 const {modifiers,offerCount}=require('./gameRules');
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
@@ -45,6 +46,18 @@ function hitEffect(hit){
   if(hit.shockwave)return addEffect('shockwave',hit,'');
   addEffect(hit.killed?'kill':'impact',hit,hit.killed?'처치':`${hit.damage}`);
 }
+// PvE boss fights close the field into a ring (server sends its centre and
+// current radius); movement is client-side, so the player is held here.
+export function holdInBossRing(me,ring){
+  if(!ring||!(ring.r>0))return false;
+  const dx=me.pos.x-ring.x,dy=me.pos.y-ring.y,d=Math.hypot(dx,dy),lim=Math.max(0,ring.r-me.r);
+  if(d<=lim||d===0)return false;
+  me.pos.x=ring.x+dx/d*lim;me.pos.y=ring.y+dy/d*lim;
+  // Drop the outward part of the velocity so the player slides along the wall.
+  const nx=dx/d,ny=dy/d,out=me.speed.x*nx+me.speed.y*ny;
+  if(out>0){me.speed.x-=out*nx;me.speed.y-=out*ny;}
+  return true;
+}
 export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,move=null){
   if(!me)return;
   if(me.dead()){map.kill(me);death(myref);return;}
@@ -76,6 +89,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
   if(preparing){me.speed.x=0;me.speed.y=0;}
   else me.move(dt);
   if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
+  holdInBossRing(me,map.bossRing);
   me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
   // Ghost/stealth walks through bodies; otherwise slide around them locally.
   if(!ghost){
@@ -134,11 +148,18 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     }
   }
   const maxItemCheck=Math.max((me.r+14)*(magnet?2:1),bladeReach+14);
+  // Kill drops are pulled in from KILL_ORB_PULL past the pickup reach (doubled by 경험의 향기),
+  // speeding up as they close in.
+  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*(magnet?2:1);
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
-    if(Math.abs(orb.x-me.pos.x)>maxItemCheck||Math.abs(orb.y-me.pos.y)>maxItemCheck)continue;
-    const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6);
-    if(magnet&&gap>reach&&gap<=reach*2){const step=Math.min(gap-reach*.9,640*dt);orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;}
+    if(Math.abs(orb.x-me.pos.x)>orbPull+20||Math.abs(orb.y-me.pos.y)>orbPull+20)continue;
+    const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
+    if(gap>reach&&gap<=orbPull+(orb.r||6)){
+      orb.pullSpeed=Math.min(1400,(orb.pullSpeed||320)+2200*dt);
+      const step=Math.min(gap-reach*.9,orb.pullSpeed*dt);
+      orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;orb.pulled=true;
+    }
     const touching=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=reach||
       (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})));
     if(touching){

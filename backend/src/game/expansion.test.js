@@ -4,7 +4,7 @@ const rules=require('../../../frontend/src/gameRules');
 // Far away from any spawn ring; a bare test player with a custom loadout.
 const pl=(loadout,augments=[],spells=['blink','heal'])=>({_id:'p',x:0,y:0,r:25,hp:100,hpmax:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,
   augments,loadout,spells,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:1,sw_h:1}]});
-const arena=()=>{const a=new EnemyArena(()=>.5);a.nextSpawn=Infinity;a.startedAt=0;return a;};
+const arena=()=>{const a=new EnemyArena(()=>.5);a.reactSpread=0;a.cooldownJitter=0;a.nextSpawn=Infinity;a.startedAt=0;return a;};
 const foe=(a,player,x,y,hp=1000)=>{const e=a.spawn(player,'charger',0,{x,y});e.x=x;e.y=y;e.hp=e.hpmax=hp;return e;};
 const cast=(id,extra={})=>({kind:'cast',id,x:0,y:0,ox:0,oy:0,dx:0,dy:-1,...extra});
 

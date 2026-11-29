@@ -465,3 +465,13 @@ button.augment-card:disabled { cursor: default; opacity: .6; }
   .lobby-rules { margin-top: 12px; padding-top: 10px; }
 }
 
+.pause-memo { max-width: 520px; }
+.pause-memo-text { box-sizing: border-box; width: 100%; margin-top: 12px; padding: 10px; resize: vertical; font: 14px/1.5 system-ui, sans-serif; color: #e2eee0; background: #0b171d; border: 1px solid #78978388; }
+.pause-memo-text:focus { outline: 2px solid #c9b46a88; }
+.pause-memo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.pause-memo-actions .mode-switch-btn { padding: 8px 12px; font-size: 12px; }
+.pause-memo-resume { margin-left: auto; }
+.pause-memo-mic.listening { border-color: #e0605f; color: #ffb3ad; }
+.pause-memo-hint, .pause-memo-auto, .pause-memo-status { font: 12px system-ui, sans-serif; color: #a9bdb0; }
+.pause-memo-auto { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
+.pause-memo-status { margin: 8px 0 0; }

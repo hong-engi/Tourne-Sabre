@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,toggleManualPause,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,toggleManualPause,sendPlaytestMemo,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
+import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
 import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
 import {Textbox} from './textbox';
@@ -28,6 +29,7 @@ export default function App() {
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState('');
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
+  const [voiceMemo, setVoiceMemo] = useState(false);
   const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
   const [touchOverride, setTouchOverride] = useState(null);
   const touchMode = touchOverride !== null ? touchOverride : detectedTouch;
@@ -93,9 +95,15 @@ export default function App() {
   useEffect(() => {
     if (!active || !hud || isPvp || hud.augmentMenuOpen) return;
     const onKeyDown = e => {
-      if (e.key === 'Escape' || e.code === 'Escape') {
+      if ((e.key === 'Escape' || e.code === 'Escape') && !e.defaultPrevented) {
         e.preventDefault();
+        setVoiceMemo(false);
         toggleManualPause();
+      } else if (e.code === VOICE_MEMO_CODE && !e.defaultPrevented && !e.repeat && !hud.manualPaused) {
+        // Voice memo shortcut: pause and start dictation right away.
+        e.preventDefault();
+        setVoiceMemo(true);
+        setManualPause(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -173,17 +181,7 @@ export default function App() {
     </section>}
     {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
     {active && hud && !isPvp && !hud.augmentMenuOpen && manualPaused && (
-      <div className="augment-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
-        <div className="augment-panel" style={{maxWidth:360,textAlign:'center'}}>
-          <div className="augment-header" style={{display:'block'}}>
-            <h2>일시정지</h2>
-            <p>ESC 키를 누르면 다시 시작합니다.</p>
-          </div>
-          <button type="button" className="mode-switch-btn" style={{marginTop:14,padding:'10px 20px',fontSize:14}} onClick={()=>setManualPause(false)}>
-            계속하기 (ESC)
-          </button>
-        </div>
-      </div>
+      <PauseMemo listen={voiceMemo} onSave={sendPlaytestMemo} onResume={()=>{setVoiceMemo(false);setManualPause(false);}}/>
     )}
   </main>;
 }

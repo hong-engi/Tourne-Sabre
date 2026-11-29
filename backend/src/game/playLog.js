@@ -148,10 +148,28 @@ class PlayLogger {
     this.event(s,now,'spell',{spell:spellId,hp:s.last.hp,hpmax:s.last.hpmax});
   }
 
+  // Playtest memo written from the pause screen. It goes into the run's
+  // timeline and is appended to memos.jsonl at once, so it survives even if
+  // the run log is never written.
+  memo(id,text,ctx={},now=Date.now()) {
+    const body=String(text||'').trim().slice(0,4000);
+    if (!body) return null;
+    const s=this.get(id);
+    const t=s?round((now-s.startedAt)/1000):null;
+    const context={lv:s?s.last.lv:undefined,hp:s?s.last.hp:undefined,hpmax:s?s.last.hpmax:undefined,augments:s?s.last.augments:undefined,...ctx};
+    if (s) {s.memos=(s.memos||0)+1;this.event(s,now,'memo',{text:body,...context});}
+    const row={at:new Date(now).toISOString(),player:String(id),name:s?s.name:'',runStartedAt:s?new Date(s.startedAt).toISOString():null,t,text:body,...context};
+    if (this.enabled) {
+      try {this.write(path.join(this.dir,'memos.jsonl'),JSON.stringify(row)+'\n',true);}
+      catch (err) {console.error('Play memo write failed:',err.message);}
+    }
+    return row;
+  }
+
   summary(s,now,reason) {
     const sec=Math.max(.001,((s.diedAt||now)-s.startedAt)/1000),t=s.totals;
     return {id:s.id,name:s.name,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(s.diedAt||now).toISOString(),
-      durationSec:round(sec),died:!!s.diedAt,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
+      durationSec:round(sec),died:!!s.diedAt,memos:s.memos||0,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
       loadout:s.loadout,spells:s.spells,augments:s.last.augments,
       kills:t.kills,killsPerMin:round(t.kills/sec*60,2),damageDealt:t.dealt,avgDps:round(t.dealt/sec),peakDps:round(s.peak.dps),
       damageTaken:t.taken,rawDamageTaken:t.rawTaken,shieldAbsorbed:t.absorbed,hitsTaken:t.hitsTaken,takenPerMin:round(t.taken/sec*60),

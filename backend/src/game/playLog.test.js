@@ -63,3 +63,17 @@ test('very short runs without samples are not written, and logging can be disabl
   off.tick([player()], new EnemyArena(), 2000);
   assert.equal(off.sessions.size, 0);
 });
+
+test('pause memos go into the run timeline and memos.jsonl right away', () => {
+  const out = memory(), log = new PlayLogger({dir:'/logs', write:out.write});
+  const p = player({lv:3});
+  log.start(p, 0);
+  assert.equal(log.memo(p._id, '   ', {}, 1000), null);
+  const row = log.memo(p._id, ' 돌진병이 너무 겹쳐요 ', {threat:4, voice:true}, 12500);
+  assert.equal(row.text, '돌진병이 너무 겹쳐요'); assert.equal(row.t, 12.5); assert.equal(row.threat, 4);
+  const lines = out.files['/logs/memos.jsonl'].trim().split('\n').map(JSON.parse);
+  assert.equal(lines.length, 1); assert.equal(lines[0].voice, true); assert.equal(lines[0].lv, 3);
+  assert.equal(log.get(p._id).events.filter(e=>e.type==='memo').length, 1);
+  log.tick([p], new EnemyArena(()=>0), 13000);
+  assert.equal(log.end(p._id, 'kill', 20000).memos, 1);
+});

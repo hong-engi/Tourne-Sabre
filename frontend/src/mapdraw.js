@@ -280,6 +280,7 @@ let recentRecoilByTarget = new Map();
 let recentFlashIds = new Set();
 let frameWallNow = 0;
 const crystalPhaseCache = new Map();
+const KILL_ORB_HEIGHT = 38;
 const enemyHealth = new Map();
 const seenShieldBreaks = new Map();
 function syncFrameLookups(enemies, time) {
@@ -340,7 +341,7 @@ function circle(ctx, x, y, r, fill, stroke, width = 1) {
   if (fill) {ctx.fillStyle = fill; ctx.fill();}
   if (stroke) {ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke();}
 }
-function crystal(ctx, x, y, value, time, reduced, seed) {
+function crystal(ctx, x, y, value, time, reduced, seed, forcedKey, forcedHeight) {
   // Phase belongs to the item, never its camera-relative screen position.
   let phase = crystalPhaseCache.get(seed);
   if (phase === undefined) {
@@ -351,7 +352,7 @@ function crystal(ctx, x, y, value, time, reduced, seed) {
     if (crystalPhaseCache.size >= 2048) crystalPhaseCache.clear();
     crystalPhaseCache.set(seed, phase);
   }
-  const pickup = getXpPickup(value);
+  const pickup = forcedKey ? {key: forcedKey, height: forcedHeight} : getXpPickup(value);
   const height = pickup.height;
   const image = sprites[pickup.key];
   const width = height * (image.naturalWidth / image.naturalHeight || 1);
@@ -1340,8 +1341,51 @@ function bossBar(ctx,size,me,zoom=1){
 }
 function enemyPose(enemy) {return enemy;}
 const enemyArtKey = e => e.type==='decoy'?'masker':e.type==='gatekeeper'&&e.twinB?'gatekeeperB':e.type;
+// Boss arena wall: the field outside is dimmed and the edge is a solid line
+// (a real boundary, so a ring is allowed by EFFECT_DESIGN.md).
+let ringDrawnR=0;
+function drawBossRing(ctx,me,size,time,reduced,ring){
+  if(!ring||!(ring.r>0)){ringDrawnR=0;return;}
+  ringDrawnR=ringDrawnR?ringDrawnR+(ring.r-ringDrawnR)*.18:ring.r;
+  const x=size.width/2+ring.x-me.pos.x,y=size.height/2+ring.y-me.pos.y,r=ringDrawnR;
+  ctx.save();
+  ctx.beginPath();ctx.rect(-50,-50,size.width+100,size.height+100);ctx.arc(x,y,r,0,Math.PI*2,true);
+  ctx.fillStyle='rgba(4,9,13,.58)';ctx.fill();
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.strokeStyle='rgba(216,106,79,.9)';ctx.lineWidth=4;ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,r-9,0,Math.PI*2);
+  ctx.strokeStyle=`rgba(255,170,130,${reduced?.3:.22+.12*Math.sin(time/300)})`;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.restore();
+}
+// Swordsaint gap-close rush: sandevistan-style afterimages, a short trail of
+// body silhouettes cycling cyan → magenta → lime that fade within 0.5s.
+const RUSH_TRAIL_MS=520,RUSH_COLORS=['#5ef2ff','#ff5ee8','#a6ff6e'];
+const rushTrails=new Map();
+function drawRushTrail(ctx,e,me,size,time,reduced){
+  let trail=rushTrails.get(e.id);
+  if(e.phase==='rush'){
+    if(!trail)rushTrails.set(e.id,trail=[]);
+    const last=trail[trail.length-1];
+    if(!last||time-last.t>=28)trail.push({x:e.x,y:e.y,t:time});
+  }
+  if(!trail)return;
+  while(trail.length&&time-trail[0].t>RUSH_TRAIL_MS)trail.shift();
+  if(!trail.length){rushTrails.delete(e.id);return;}
+  if(reduced)return;
+  const drawn=enemySpriteExtent('swordsaint',e.r);
+  ctx.save();
+  trail.forEach((p,i)=>{
+    const age=(time-p.t)/RUSH_TRAIL_MS;
+    if(age<.04)return;
+    ctx.globalAlpha=Math.max(0,(1-age))*.55;
+    const sx=size.width/2+p.x-me.pos.x,sy=size.height/2+p.y-me.pos.y;
+    spriteSilhouette(ctx,'swordsaint',sx-drawn,sy-drawn,drawn*2,drawn*2,RUSH_COLORS[i%RUSH_COLORS.length]);
+  });
+  ctx.restore();
+}
 function drawEnemy(ctx, raw, me, size, time, reduced) {
   const e = enemyPose(raw, time);
+  if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
   if (x < -400 || x > size.width+400 || y < -400 || y > size.height+400) return;
   if (e.type === 'spinner') {
@@ -1742,7 +1786,8 @@ function drawWorld(ctx, me, size, time, reduced) {
         ctx.fillText(`+${orb.xp} XP`, x, y + r + 16);
         ctx.restore();
       } else {
-        crystal(ctx, x, y, orb.xp, time, reduced, orb.id);
+        // Kill drops always use the small chip art, drawn at the old crown size.
+        crystal(ctx, x, y, orb.xp, time, reduced, orb.id, 'xp-chip', KILL_ORB_HEIGHT);
       }
     });
     const liveIds = new Set();
@@ -1763,6 +1808,7 @@ function drawWorld(ctx, me, size, time, reduced) {
       }
     });
     enemyHealth.forEach((_, id) => {if (!liveIds.has(id)) enemyHealth.delete(id);});
+    drawBossRing(ctx,me,size,time,reduced,map.bossRing);
     drawHazards(ctx,me,size,time,reduced);
     drawSkillZones(ctx,me,size,time,reduced);
     drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced));

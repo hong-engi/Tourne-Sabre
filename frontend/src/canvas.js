@@ -107,6 +107,11 @@ export async function chooseAugment(id) {
   current.augmentPaused=current.augmentMenuOpen&&!map.sharedArena(current.id);
   addEffect('level',current.pos,'증강 획득');
 }
+export async function sendPlaytestMemo(text,ctx={}) {
+  if(!player)throw new Error('플레이 중이 아닙니다');
+  const threat=map.threat||{};
+  return map.sendMemo(player,text,{...ctx,mode:player.mode||'pve',threat:threat.level,combatSec:Math.round((threat.elapsed||0)/1000),lv:player.lv,hp:Math.round(player.hp),hpmax:player.hpmax});
+}
 export async function rerollAugment(index) {
   if(player)await map.rerollAugment(player,index);
 }
