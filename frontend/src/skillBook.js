@@ -26,7 +26,7 @@ function hit(o){o.t='hit';return o;}
 const NEW_SKILLS = [
   // Q: precise strikes
   {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,charges:3,duration:0,description:'가까운 적을 향해 X자 검흔을 긋는다 · 최대 3회 충전, 3.5초마다 1회 회복. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절한다.',
-    fx:[hit({shape:'line',at:'self',len:280,w:60,off:81,side:99,angle:-45*R,power:1.1}),hit({shape:'line',at:'self',len:280,w:60,off:81,side:-99,angle:45*R,power:1.1})]},
+    fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,charges:3,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏜다 · 검마다 공격력의 50% 피해를 주고 적을 밀쳐낸다. 최대 3회 충전, 4초마다 1회 회복.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
   {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 0.6초 동안 준비한 뒤 앞쪽을 크게 벤다 · 공격력의 500% 피해, 맞은 적은 3초 기절. 대기시간 8초.',
@@ -42,7 +42,7 @@ const NEW_SKILLS = [
 const NEW_SPELLS = [
   {id:'mirrorShield',code:'W07',line:'D',name:'거울 방패',cooldown:13000,duration:2000,description:'2초 동안 내 주변으로 날아오는 적의 투사체를 최대 4개까지 지워 준다. 원거리 적이 많을 때 쓴다.',
     fx:[{t:'shots',r:120,ms:2000,max:4}]},
-  {id:'bladeVeil',code:'W03',line:'D',name:'검막',cooldown:12000,duration:4000,description:'4초 동안 최대 체력의 18%만큼 피해를 대신 막아 주는 보호막을 두르고, 그동안 검이 15% 더 빨리 돈다.',
+  {id:'bladeVeil',code:'W03',line:'D',name:'검막',cooldown:12000,duration:4000,description:'4초 동안 최대 체력의 18%만큼 피해를 대신 막아 주는 보호막을 두르고, 그동안 검이 15% 더 빨리 돈다 · 보호막이 깨질 때 남는 초과 피해는 체력으로 넘어오지 않는다.',
     spin:[1.15,4000],fx:[{t:'shield',pct:.18,ms:4000,src:'veil'}]},
   {id:'decoy',code:'D04',line:'D',name:'미끼',cooldown:20000,duration:0,description:'그 자리에 미끼를 세운다 · 주변의 적은 보스까지 나 대신 미끼를 쫓아가 공격한다. 미끼 체력은 내 최대 체력의 2배이고, 부서질 때까지 남는다(한 번에 하나). 도망칠 틈을 만들 때 쓴다.',fx:[{t:'decoy',r:260,hp:2}]},
   {id:'markShot',code:'D05',line:'D',name:'눈표',cooldown:18000,duration:0,description:'앞쪽으로 표식 화살을 쏜다. 처음 맞은 적은 공격력의 60% 피해를 입고 1.5초 동안 40% 느려진다. 3초 안에 다시 누르면 그 적 앞까지 무적 상태로 돌진하고, 도착한 곳 주변 적에게 공격력의 100% 피해를 주며 밀쳐낸다.',
@@ -67,26 +67,25 @@ function X(code,name,tier,description,extra){
   return a;
 }
 const EXCLUSIVE = [
-  X('Q01','역회전 잔상','gold','역회전 베기가 끝나면 잔상 검이 한 바퀴 더 돌아 주변 적에게 공격력의 80% 피해를 준다.'),
-  X('Q02','꿰맨 상처','gold','찌르기의 끝부분(앞쪽 30%)으로 맞힌 적은 3초 동안 피를 흘려 매초 공격력의 45% 피해를 받는다.'),
-  X('Q03','손끝 조종','gold','돌아오는 부메랑이 적을 맞힐 때마다 부메랑 대기시간이 0.25초 줄어든다(한 번 던질 때 최대 1초).'),
-  X('Q05','정확한 교점','gold','십자 검흔의 교차점에 맞은 적은 기절이 0.6초 더 이어져 총 1.6초 동안 움직이지 못한다.'),
-  X('Q07','마지막 바늘','gold','바늘비의 마지막 5번째 검이 공격력의 150% 피해를 준다. 앞의 4개 중 3개 이상 맞은 적은 0.5초 기절한다.',{patch:{setTag:{needle4:{power:1.5}}}}),
-  {id:'horizon',code:'X-Q08-H',tree:'skill',name:'지평선 절단',tier:'gold',requires:'iaido',exclusive:true,description:'발도의 검선이 600까지 길어지고 폭이 120으로 넓어진다 · 피해 500%와 3초 기절은 그대로 적용한다.',patch:{setT:{hit:{len:600,w:120}}}},
-  X('Q08','납도','gold','발도로 적을 맞히면 2초 안에 한 번 더 눌러 같은 길을 공격력의 150%로 다시 벨 수 있다.',{patch:{recast:2000}}),
-  X('Q10','이빨의 왕','prismatic','톱날이 사라질 때 머물던 자리에서 폭발하여 주변 적에게 공격력의 180% 피해를 준다.'),
-  X('W01','거인의 뒷날','gold','거대 검을 쓰는 동안 반대편에 조금 작은 검(길이 70%)이 하나 더 생겨 공격력의 65% 피해를 준다.'),
-  X('W02','완벽한 박자','gold','받아치기의 반격이 공격력의 240%로 강해지고, 반격 맞은 적은 1초 동안 40% 느려진다.',{patch:{setT:{parry:{power:2.4,slow:[.6,1000]}}}}),
-  X('W03','깨지는 칼집','silver','검막 보호막이 적의 공격으로 깨지면 파편이 터져 주변 적에게 공격력의 100% 피해를 준다.'),
-  X('W07','오목 거울','prismatic','거울 방패가 투사체를 하나 지울 때마다 가까운 적에게 공격력의 80% 피해를 돌려준다.'),
-  X('W08','문 있는 검벽','gold','검벽을 세운 뒤 3초 안에 다시 누르면 벽을 거두면서 벽 앞뒤로 공격력의 120% 피해를 준다.',{patch:{recast:3000}}),
-  X('E01','삼박자 가속','gold','회전 가속 중 서로 다른 적 3명을 맞히면 가속이 0.8초 더 이어진다(한 번만).'),
-  X('E02','급정거','gold','돌진 베기가 끝난 자리 주변에 공격력의 100% 피해를 주고 1초 동안 40% 느리게 만든다.'),
-  X('R01','엇박 쌍검','gold','쌍검의 추가 검이 반대 방향으로 돌고, 적을 처음 맞힐 때 150% 피해를 준다.'),
-  X('R02','회수 명령','gold','검 포탑 스킬을 다시 누르면 포탑이 나에게 날아오며 지나는 길의 적에게 공격력의 140% 피해를 준다.'),
-  X('R03','중심 타격','gold','내려찍기의 한가운데(반경 70) 맞은 적은 피해를 60% 더 받는다.'),
-  X('D01','접힌 출발점','gold','점멸로 떠난 자리에 1초 동안 검 흔적이 남아, 닿은 적에게 공격력의 100% 피해를 준다.'),
-  X('D02','긴 보폭','silver','유체화 지속시간이 1.2초 늘어난다.'),
+  X('Q01','역회전 잔상','gold','역회전 베기가 끝나면 잔상 검이 한 바퀴 더 돌아 주변 적에게 피해를 준다 · 역회전 베기 대기시간 -10%.'),
+  X('Q02','꿰맨 상처','gold','찌르기에 맞은 적은 3초 동안 피를 흘려 매초 공격력의 45% 피해를 받는다 · 찌르기 대기시간 -10%.'),
+  X('Q03','손끝 조종','gold','돌아오는 부메랑이 적을 맞힐 때마다 부메랑 대기시간이 0.25초 줄어든다(초과분은 다음 대기시간에 이어서 적용된다).'),
+  X('Q05','정확한 교점','gold','십자 검흔에 맞은 적에게 0.6초 기절이 추가된다(교차점에 맞지 않아도 적용된다).'),
+  X('Q07','마지막 바늘','gold','바늘비의 검에 맞을 때마다 적이 0.5초 기절한다(맞을수록 기절이 이어진다) · 마지막 5번째 검은 붉은색으로 날아가 공격력의 300% 피해를 준다 · 바늘비 대기시간 -10%.',{patch:{setTag:{needle4:{power:3,red:true}},cooldownMult:.9}}),
+  {id:'horizon',code:'X-Q08-H',tree:'skill',name:'지평선 절단',tier:'gold',requires:'iaido',exclusive:true,description:'발도의 검선이 600까지 길어지고 폭이 120으로 넓어진다 · 피해 500%와 3초 기절은 그대로 적용한다 · 발도 대기시간 -20%.',patch:{setT:{hit:{len:600,w:120}},cooldownMult:.8}},
+  X('Q08','납도','gold','발도로 적을 맞히면 잠시 뒤 같은 길을 저절로 한 번 더 베어 공격력의 150% 피해를 준다 · 발도 대기시간 -20%.',{patch:{cooldownMult:.8}}),
+  X('Q10','이빨의 왕','prismatic','톱날이 머무는 동안 주변 적을 끌어당기고, 사라질 때 더 넓은 범위(반경 160)로 폭발해 공격력의 180% 피해를 준다 · 톱날 투척 대기시간 -20%.',{patch:{setTag:{saw:{pull:90}},cooldownMult:.8}}),
+  X('W01','거인의 뒷날','gold','거대 검을 쓰는 동안 반대편에 길이 70%의 검이 하나 더 생겨 공격력의 200% 피해를 준다 · 거대 검 대기시간 -20%.'),
+  X('W02','완벽한 박자','gold','받아치기의 반격 범위가 넓어지고(반경 230) 공격력의 300%로 강해지며, 맞은 적은 1초 동안 40% 느려진다 · 받아치기 대기시간 -20%.',{patch:{setT:{parry:{power:3,r:230,slow:[.6,1000]}},cooldownMult:.8}}),
+  X('W03','깨지는 칼집','silver','검막 보호막이 깨지면 파편 3개가 터져 주변 적에게 공격력의 100% 피해를 주고 크게 밀쳐낸다 · 검막 대기시간 -10%.',{patch:{cooldownMult:.9}}),
+  X('W07','오목 거울','prismatic','거울 방패가 넓어지고(반경 180) 3초 동안 투사체를 횟수 제한 없이 막아 주며 대기시간이 20% 줄어든다 · 막은 투사체는 가까운 적에게 공격력의 200% 피해로 되돌려 보내고, 막을 때마다 최대 체력의 3%를 회복한다.',{patch:{setT:{shots:{r:180,ms:3000,max:99}},cooldownMult:.8}}),
+  X('W08','불타는 검벽','gold','검벽에 불꽃이 붙어, 벽에 닿은 적은 3초 동안 불타며 매초 공격력의 60% 피해를 받는다 · 검벽 대기시간 -20%.',{patch:{cooldownMult:.8}}),
+  X('E02','급정거','gold','돌진 베기 동안 검이 40% 더 커지고, 넓어진 베기 부채꼴 범위 전체에 공격력의 100% 추가 피해와 1초 동안 40% 둔화를 준다 · 돌진 베기 대기시간 -20%.'),
+  X('R01','엇박 쌍검','gold','쌍검의 추가 검이 본체 검과 반대 방향으로 돈다 · 쌍검을 켠 동안 추가 검에 처음 맞은 적은 공격력의 150% 피해를 받는다 · 쌍검 대기시간 -20%.'),
+  X('R02','회수 명령','gold','검 포탑 스킬을 다시 누르면 포탑이 내 자리로 날아오며 지나간 길의 적에게 공격력의 140% 피해를 준다 · 포탑은 사라지지 않고 남은 지속시간 동안 계속 싸운다 · 검 포탑 대기시간 -10%.'),
+  X('R03','중심 타격','gold','내려찍기의 한가운데(반경 70)에 맞은 적은 피해를 60% 더 받는다 · 내려찍기 대기시간 -30%.'),
+  X('D01','접힌 출발점','gold','점멸로 떠난 자리에 1초 동안 넓은 검 흔적(반경 110)이 남아 닿은 적에게 공격력의 100% 피해를 준다 · 점멸 대기시간 -30%.'),
+  X('D02','긴 보폭','silver','유체화 지속시간이 10% 늘어나고, 유체화 대기시간이 10% 줄어든다.'),
   X('D03','정밀 벼락','gold','벼락이 체력 40% 이하인 적에게 피해를 40% 더 준다. 벼락으로 적을 처치하면 대기시간 3초를 돌려받는다.'),
   X('D04','가짜의 최후','gold','미끼가 부서질 때 폭발하여 주변 적에게 공격력의 180% 피해를 주고 1초 동안 30% 느리게 만든다.'),
   X('D05','눈길 개척','gold','눈표로 돌진한 길에 2초 동안 냉기가 남아, 그 위의 적이 40% 느려진다.'),
@@ -129,7 +128,7 @@ const COMMONS = [
   U('echoArt','U-P01','메아리 검술','prismatic','storm','8초마다, 다음에 쓰는 공격 스킬이 0.6초 뒤 같은 자리에서 45% 위력으로 한 번 더 터진다.'),
   U('nebula','U-P02','칼날 성운','prismatic','storm','검으로 8번 맞힐 때마다 3초 동안 작은 위성 검 2개가 내 주위를 돌며 공격력의 45% 피해를 준다.'),
   U('healToHarm','U-P03','회복의 반대편','prismatic','resolve','체력을 회복한 뒤 다음 검 적중에 공격력의 250% 피해가 더해진다(5초에 한 번).'),
-  U('weakSpot','U-P04','선명한 약점','prismatic','lance','검 적중이 15% 확률로 치명타(피해 1.5배)가 된다. 치명타를 맞은 적은 3초 동안 모든 피해를 15% 더 받는다.'),
+  U('weakSpot','U-P04','선명한 약점','prismatic','lance','검 적중의 치명타 확률이 15% 오른다(치명타는 피해 2배). 치명타를 맞은 적은 3초 동안 모든 피해를 15% 더 받는다.'),
   U('doom','U-P07','지연된 파국','prismatic','titan','10초마다, 다음에 처치한 적의 자리에서 1초 뒤 큰 폭발이 일어나 주변에 공격력의 350% 피해를 준다.'),
   U('fourBreaths','U-P08','네 가지 호흡','prismatic','storm','장착한 QWER 4개를 6초 안에 모두 쓰면, 대기시간이 가장 많이 남은 스킬의 남은 시간이 40% 줄어든다(12초에 한 번).'),
 ];
@@ -210,6 +209,7 @@ function specFor(id,owned){
     if (p.setTag) Object.keys(p.setTag).forEach(function(tag){spec.fx.forEach(function(f){if(f.tag===tag)Object.assign(f,p.setTag[tag]);});});
     if (p.setT) Object.keys(p.setT).forEach(function(t){spec.fx.forEach(function(f){if(f.t===t)Object.assign(f,p.setT[t]);});});
     if (p.blades) Object.assign(spec.blades,p.blades);
+    if (p.cooldownMult) spec.cooldown=Math.round(spec.cooldown*p.cooldownMult);
     ['recast','recasts','follow','after'].forEach(function(k){if(p[k]!==undefined)spec[k]=p[k];});
     if (p.speed===null) delete spec.speed;
   });

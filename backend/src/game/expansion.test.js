@@ -10,7 +10,7 @@ const cast=(id,extra={})=>({kind:'cast',id,x:0,y:0,ox:0,oy:0,dx:0,dy:-1,...extra
 
 test('the expansion keeps 7 book skills, 13 book spells and unique augment ids',()=>{
  assert.equal(rules.SKILLS.length,15);assert.equal(rules.SPELLS.length,15);
- assert.equal(rules.AUGMENTS.length,150);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,150);
+ assert.equal(rules.AUGMENTS.length,161);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,161);
  for (const id of ['thornCloak','sanctuary','timeShell','fortress','hookStep','afterimage','chainRush','magnetLeap','retreatGust','beatWalk','stormTrail','bladeRain','gravityWell','phoenix','execCircle','timeGarden','kingsMarch','crescent','warBanner','emberBloom','secondDawn'])
   {assert.ok(!rules.SKILLS.some(s=>s.id===id),id+' is no longer a skill');assert.ok(rules.AUGMENTS.some(a=>a.id===id),id+' is an augment');}
  for (const a of rules.AUGMENTS.filter(a=>a.exclusive)) for (const id of [].concat(a.requires||a.requiresAll)) assert.ok(rules.SKILLS.concat(rules.SPELLS).some(s=>s.id===id),a.id);
@@ -101,7 +101,23 @@ test('reverse echo retains the original blade direction and starts after the rea
  const z=a.zones.find(z=>z.tag==='afterSpin');
  assert.equal(z.armAt,1300);assert.equal(z.until,1600);
  assert.equal(z.bladeAngle,1.2);assert.equal(z.spinDirection,-1);
- assert.equal(z.power,.8);assert.equal(z.ticksLeft,1);
+ assert.equal(z.power,1);assert.equal(z.ticksLeft,1);
+});
+
+test('lab feedback batch: crossScar aim, xQ05/xQ07/xQ08/xQ10, xW01/xW02/xW03/xW07/xW08, xR01, bladeVeil',()=>{
+ const a=arena(),p=pl(['crossScar','needleRain','iaido','sawThrow'],['xQ05','xQ07','xQ08','xQ10']);
+ const target=foe(a,p,200,200,2000);target.fixed=true;
+ a.attack({...p,bursts:[cast('crossScar')]},1000);
+ a.step([p],1010);
+ assert.ok(target.stunUntil>=1600,'xQ05 stuns even on single stroke');
+ a.attack({...p,bursts:[cast('iaido',{dx:1,dy:1})]},2000);
+ a.step([p],2650);
+ assert.ok(a.zones.some(z=>z.skill==='iaido'&&z.sheath),'xQ08 auto-sheaths on hit');
+ const b=arena(),q=pl(['swordWall','parryStance','reverse','giant'],['xW01','xW03','xW07','xW08'],['mirrorShield','bladeVeil']);
+ q.hp=100;q.hpmax=100;q.shield=18;q.shieldUntil=5000;
+ b.attack({...q,bursts:[cast('bladeVeil')]},1000);
+ const inc=b.shapeIncoming([q],[{id:'p',amount:90,source:'x'}],1100);
+ assert.equal(inc[0].amount,18,'bladeVeil blocks excess damage on break');
 });
 
 test('skill area snapshots retain charge age and tick spacing for deterministic effects',()=>{

@@ -100,7 +100,7 @@ export function castBook(player,id,now){
   }
   const from={x:player.pos.x,y:player.pos.y};
   if(id==='crossScar'){
-    const target=nearestEnemy(player,420);
+    const target=nearestEnemy(player,460);
     if(target){const dx=target.x-player.pos.x,dy=target.y-player.pos.y,d=Math.hypot(dx,dy)||1;s.facing={x:dx/d,y:dy/d};}
   }
   if(!startMove(player,spec.move,now))return false;
@@ -118,11 +118,11 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xQ01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','combo1','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
+const CAST_HOOKS=['xQ01','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','combo1','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
 export function castClassic(player,id,now,from){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
-  pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction}:{},from);
+  pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction,reverseDur:player.skills.reverseDur}:{},from);
 }
 // A straight dash along the facing (점멸).
 export function startDash(player,dist,ms,now){
@@ -151,8 +151,10 @@ export function recallTurret(player,now){
   if(!mod.own.xR02||player.stationary)return false;
   const b=bookState(s),t=(s.turrets||[]).filter(t=>t.until>now).slice(-1)[0];
   if(!t||b.recalled===t.id)return false;
-  b.recalled=t.id;t.until=now;
-  pushBurst(player,'recast','turret',{tx:t.x,ty:t.y});
+  b.recalled=t.id;
+  const tx=t.x,ty=t.y;
+  t.x=player.pos.x;t.y=player.pos.y;t.copy.pos.x=t.x;t.copy.pos.y=t.y;
+  pushBurst(player,'recast','turret',{tx,ty});
   return true;
 }
 // Per-frame: moves, buffs, gates, history; returns multipliers for the
@@ -219,8 +221,8 @@ export function bookBlades(player,now,dt,blades){
         ...(kind==='heart'?{born:o.born,until:o.until,duration:o.duration||3000,doll:true}:{})});
     }
   }
-  // X-W01: a back blade while giant.
-  if(mod.own.xW01&&now<(s.until.giant||0))blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h*.7,power:.65});
+  // X-W01: a 70%-length back blade while giant.
+  if(mod.own.xW01&&now<(s.until.giant||0))blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:15+player.sw_h*.35,sw_w:player.sw_w,sw_h:player.sw_h*.7,power:2});
   if(b.gateBlades&&now<b.gateBlades.until)for(let i=0;i<5;i++)
     blades.push({blade:`sk-gate-${i}`,x:b.gateBlades.x,y:b.gateBlades.y,sw_angle:now/150+i*Math.PI*2/5,sw_r:10,sw_w:20,sw_h:46,power:.35});
 }
@@ -250,14 +252,16 @@ export function applyBookResult(player,result,now){
   if(f.dance)b.danceUntil=now+f.dance;
   if(f.outStep)b.outStepUntil=now+f.outStep;
   if(f.knotUsed)b.knotUsed=true;
-  if(f.accelPlus&&now<(s.until.accel||0))s.until.accel+=f.accelPlus;
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
-  // X-Q03: boomerang hits on the way back shave its cooldown.
+  // X-Q03: boomerang hits on the way back shave its cooldown; excess carries to the next cast.
   if(mod.own.xQ03&&s.boomerang){
     const back=(result.hits||[]).filter(h=>h.blade==='boomerang'&&h.damage>0).length;
-    if(back&&now-s.boomerang.start>450){const give=Math.min(back*250,1000-(b.boomerangRefund||0));if(give>0){s.cooldowns.boomerang-=give;b.boomerangRefund=(b.boomerangRefund||0)+give;}}
+    if(back&&now-s.boomerang.start>450){
+      const give=back*250,left=Math.max(0,(s.cooldowns.boomerang||now)-now);
+      if(give<=left)s.cooldowns.boomerang-=give;
+      else{s.cooldowns.boomerang=now;b.boomerangCarry=(b.boomerangCarry||0)+(give-left);}
+    }
   }
-  if(!s.boomerang)b.boomerangRefund=0;
   // X-E03: sidestepping through a body refunds a second.
   void MOVERS;
 }

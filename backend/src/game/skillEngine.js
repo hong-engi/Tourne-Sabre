@@ -16,7 +16,7 @@ const H=p=>p.hpmax||100;
 const SUMMON_POWER={turret:1.35};
 // Extra blades the client may draw for the expansion. Power is server-owned.
 const SK_BLADES={
-  kingsMarch:{power:.65},giantBack:{power:.65},
+  kingsMarch:{power:.65},giantBack:{power:2},
   nebula:{power:.45},rainbow:{power:.6},heart:{power:.55},gate:{power:.35},
 };
 
@@ -53,16 +53,18 @@ const methods={
     if (near(burst,player)>420) return;
     const recast=burst.kind==='recast';
     if (d.pveOnly&&this.mode==='pvp') return;
+    const spec=specFor(spellId,player.augments);
+    const baseCd=spec?spec.cooldown:d.cooldown;
     if (!recast) {
       if(d.charges&&!this.noCooldown){
-        const charges=sk.charges||(sk.charges={}),cooldown=d.cooldown*(QWER.has(spellId)?mod.hasteCooldown:1);
+        const charges=sk.charges||(sk.charges={}),cooldown=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1);
         const c=charges[spellId]||(charges[spellId]={left:d.charges,next:0});
         if(c.left<d.charges&&now>=c.next){const n=1+Math.floor((now-c.next)/cooldown);c.left=Math.min(d.charges,c.left+n);c.next+=n*cooldown;}
         if(!c.left)return;
         if(c.left===d.charges)c.next=now+cooldown;
         c.left--;
       }
-      const gap=d.cooldown*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(d.charges||(spellId==='turret'&&mod.turretTwin)?0:1);
+      const gap=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(d.charges||(spellId==='turret'&&mod.turretTwin)?0:1);
       if (!this.noCooldown&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
       sk.castAt[spellId]=now;sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);}
@@ -73,7 +75,6 @@ const methods={
     const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,base:this.skillBase(player,mod,sk,now)*scale};
     if (sk.tipBuffUntil>now) {ctx.base*=1.35;sk.tipBuffUntil=0;}
     if (recast) return this.recastSkill(ctx,spellId);
-    const spec=specFor(spellId,player.augments);
     if (spec) for (const f of spec.fx) this.applyFx(ctx,spellId,f,spec);
     if(spellId==='dash'&&scale===1){
       const until=now+mod.dashInvulnerable;
@@ -94,17 +95,26 @@ const methods={
       if (!t) return null;
       return {x:t.x,y:t.y,target:t};
     }
+    if (f.at==='nearestPoint') {
+      if (!ctx._nearestPoint) {
+        const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-pos.x,e.y-pos.y)<(f.range||460)+e.r)
+          .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y))[0];
+        ctx._nearestPoint=t?{x:t.x,y:t.y}:{x:pos.x+dx*(f.off||160),y:pos.y+dy*(f.off||160)};
+      }
+      x=ctx._nearestPoint.x;y=ctx._nearestPoint.y;
+    }
     if (f.side) {x+=-dy*f.side;y+=dx*f.side;}
     return {x,y};
   },
   addZone(ctx,skill,f,extra){
     const at=this.zoneAt(ctx,f);if (!at) return null;
     const angle=Math.atan2(ctx.dy,ctx.dx)+(f.angle||0);
+    if (f.centered&&f.len) {at.x-=Math.cos(angle)*f.len/2;at.y-=Math.sin(angle)*f.len/2;}
     const delay=f.delay||0,ticks=f.ticks||1,every=f.every||0;
     const z=Object.assign({id:`z-${++this.sequence}`,owner:ctx.id,skill,tag:f.tag,shape:f.shape,x:at.x,y:at.y,angle,len:f.len,w:f.w,r:f.r,spread:f.spread,ring:f.ring,
       born:ctx.now,armAt:ctx.now+delay,nextAt:ctx.now+delay,every,ticksLeft:ticks,until:ctx.now+Math.max(delay+every*(ticks-1)+250,f.last?delay+f.last:0),
       power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:ctx.dx,dirY:ctx.dy,
-      flight:f.flight?{range:f.flight.range,speed:f.flight.speed,traveled:0}:null,push:f.push,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,target:at.target},extra||{});
+      flight:f.flight?{range:f.flight.range,speed:f.flight.speed,traveled:0}:null,push:f.push,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,target:at.target},extra||{});
     this.zones.push(z);
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
@@ -127,7 +137,7 @@ const methods={
     if (f.t==='wall') {
       const cx=ctx.pos.x+ctx.dx*f.off,cy=ctx.pos.y+ctx.dy*f.off,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2;
       this.walls.push({id:`w-${++this.sequence}`,owner:ctx.id,x:cx-Math.cos(angle)*f.len/2,y:cy-Math.sin(angle)*f.len/2,cx,cy,angle,len:f.len,w:30,born:now,until:now+f.ms,nx:ctx.dx,ny:ctx.dy,
-        power:f.power||0,push:f.push||0,base:ctx.base,hitAt:new Map()});
+        power:f.power||0,push:f.push||0,base:ctx.base,burn:!!ctx.mod.own.xW08,hitAt:new Map()});
       return;
     }
     if (f.t==='sanctum') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()});return;}
@@ -153,9 +163,8 @@ const methods={
     if (src) {sk.shieldSrc=src;sk.shieldSrcUntil=ctx.now+ms;sk.shieldSrcAmount=amount;}
   },
   giveHeal(ctx,amount){
-    const mod=ctx.mod,p=ctx.player;
-    const factor=mod.healScale*(mod.brink&&p.hp<=H(p)*.3?1.25:1);
-    ctx.sk.pendingHeal=(ctx.sk.pendingHeal||0)+Math.round(amount*factor);
+    const mod=ctx.mod;
+    ctx.sk.pendingHeal=(ctx.sk.pendingHeal||0)+Math.round(amount*mod.healScale);
   },
   // Hooks for the original abilities' exclusive augments and the combos.
   castHooks(ctx,skill,spec){
@@ -166,14 +175,18 @@ const methods={
     }
     const {mod,sk,now}=ctx,own=mod.own,f=(o)=>this.addZone(ctx,skill,o);
     if (skill==='reverse'&&own.xQ01) {
-      const z=f({shape:'circle',at:'self',follow:true,r:170,delay:300,last:300,power:.8,tag:'afterSpin'});
+      const revMs=Number.isFinite(ctx.burst.reverseDur)?Math.max(60,Math.min(400,ctx.burst.reverseDur)):300;
+      const z=f({shape:'circle',at:'self',follow:true,r:170,delay:revMs,last:revMs,power:1,tag:'afterSpin'});
       // The report is sent before the real blade reverses. The echo keeps
       // that original direction and starts from the completed turn's angle.
       z.spinDirection=ctx.burst.spinDirection===-1?-1:1;
       z.bladeAngle=Number.isFinite(ctx.burst.bladeAngle)?ctx.burst.bladeAngle:ctx.player.sw_angle||0;
     }
-    if (skill==='dash'&&own.xE02) f({shape:'circle',at:'point',off:320*mod.momentum,r:130,delay:260,power:1,status:{slow:[.6,1000]}});
-    if (skill==='blink'&&own.xD01) f({shape:'circle',at:'origin',r:60,ticks:5,every:200,once:true,power:1,last:1000,tag:'fold'});
+    if (skill==='dash'&&own.xE02) {
+      const z=f({shape:'cone',at:'self',len:Math.round(240*mod.length),spread:160*Math.PI/180,delay:120,power:1,status:{slow:[.6,1000]},tag:'e02'});
+      if (z) z.followOwner=true;
+    }
+    if (skill==='blink'&&own.xD01) f({shape:'circle',at:'origin',r:110,ticks:5,every:200,once:true,power:1,last:1000,tag:'fold'});
     if (skill==='exhaust'&&own.xF03) {
       const t=this.enemies.filter(e=>e.hp>0&&near(e,ctx.pos)<300).sort((a,b)=>near(a,ctx.pos)-near(b,ctx.pos))[0];
       if (t) this.zones.push(Object.assign(f({shape:'circle',at:'self',r:180,ticks:4,every:500,power:0,status:{slow:[.65,600]},last:2000})||{},{x:t.x,y:t.y}));
@@ -225,7 +238,7 @@ const methods={
       add('turretWell',{shape:'circle',at:'self',r:240,delay:3000,power:2.2,tag:'wellEnd'});
     }
     if (skill==='ghost'&&own.stormTrail) {
-      const ghost=def('ghost'),ms=((ghost&&ghost.duration)||2500)+(own.xD02?1200:0);
+      const ghost=def('ghost'),dur=(ghost&&ghost.duration)||6000,ms=dur+(own.xD02?Math.round(dur*.1):0);
       sk.trail={until:now+ms,r:55,last:2000,power:.9,base:ctx.base,lx:null,ly:null};
     }
     if (skill==='boomerang'&&own.phoenix) for (const k of [-1,0,1])
@@ -274,7 +287,7 @@ const methods={
     const id=String(player._id),mod=modifiers(player.augments),own=mod.own,state=this.combatState(id,player.lv||1),sk=this.sk(state),h=H(player);
     const ctx={player,id,state,sk,mod,now,dx:0,dy:-1,pos:{x:player.x,y:player.y},origin:{x:player.x,y:player.y},burst:{},base:this.skillBase(player,mod,sk,now)};
     if (spellId==='heal') {
-      const d=def('heal'),ticks=Math.max(1,Math.round((d.duration||5000)/1000)),pct=(d.amount||.3)/ticks*(mod.brink&&player.hp<=h*.3?1.25:1);
+      const d=def('heal'),ticks=Math.max(1,Math.round((d.duration||5000)/1000)),pct=(d.amount||.3)/ticks;
       sk.hot={pct,last:pct,left:ticks,nextAt:now+1000,skill:'heal'};
       if (own.timeShell) sk.record={until:now+3000,taken:0,share:.3,max:.2,base:ctx.base};
       if (own.secondDawn) {this.giveShield(ctx,.2*h,4000,'dawn');sk.flags.dawn=4000;}
@@ -305,19 +318,6 @@ const methods={
     const {sk,now,mod}=ctx,own=mod.own,cast=sk.castAt[skill]??-Infinity,f=(o)=>this.addZone(ctx,skill,o);
     const n=(sk.recasts[skill]||0);
     const within=ms=>now-cast<ms;
-    if (skill==='iaido'&&own.xQ08&&n<1&&within(2000)&&sk.iaido&&sk.iaido.hit) {
-      sk.recasts[skill]=1;
-      this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'line',x:sk.iaido.x+Math.cos(sk.iaido.angle)*sk.iaido.len,y:sk.iaido.y+Math.sin(sk.iaido.angle)*sk.iaido.len,
-        angle:sk.iaido.angle+Math.PI,len:sk.iaido.len,w:sk.iaido.w,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+250,power:1.5,base:ctx.base,hitIds:new Set()});
-    }
-    if (skill==='swordWall'&&own.xW08&&n<1&&within(3000)) {
-      sk.recasts[skill]=1;
-      const w=this.walls.find(w=>w.owner===ctx.id&&now<w.until);
-      if (w) {
-        w.until=now;
-        for (const s of [1,-1]) this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:w.cx+w.nx*60*s,y:w.cy+w.ny*60*s,r:120,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:1.2,base:ctx.base,hitIds:new Set()});
-      }
-    }
     if (skill==='markShot'&&within(3000)&&n<1) {
       sk.recasts[skill]=1;sk.eyeDashAt=now;
       // The dash is invulnerable and lands with a shove.
@@ -401,13 +401,13 @@ const methods={
         if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
         const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-z.x,e.y-z.y)<z.autoAim+e.r).sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
         if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x);
-      }
+      } else if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
       z.ticksLeft--;z.nextAt+=z.every||0;
       this.fireZone(z,owner,now);
     }
     for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&z.landed&&now>=z.until){
       const owner=byId.get(z.owner);
-      if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:100,power:1.8,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
+      if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:160,power:1.8,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
     }
     this.zones=this.zones.filter(z=>now<z.until);
     // Walls cut and knock back whatever touches them, hold non-boss enemies
@@ -421,6 +421,7 @@ const methods={
         if (w.power>0&&now>=(w.hitAt.get(e.id)||0)) {
           w.hitAt.set(e.id,now+500);
           this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
+          if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[.6,3000]},now,w.owner,w.base);
           if (e.hp>0&&!e.fixed&&w.push) {
             const mass=Math.max(.5,e.mass||1),k=w.push*(e.tier==='boss'?.35:1)/mass;
             e.pushVx=w.nx*side*k;e.pushVy=w.ny*side*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
@@ -462,11 +463,16 @@ const methods={
         if (now>=g.until||g.left<=0) continue;
         for (const s of this.projectiles) {
           if (g.left<=0||s.owner!=='enemy'||s.until<=now||Math.hypot(s.x-p.x,s.y-p.y)>g.r+(s.r||8)) continue;
-          s.until=0;g.left--;
+          g.left--;
           if (mod.own.xW07&&g.skill==='mirrorShield') {
-            const t=this.enemies.filter(e=>e.hp>0).sort((a,b)=>near(a,p)-near(b,p))[0];
-            if (t&&near(t,p)<500) this.damageEnemy(t,Math.round(this.skillBase(p,mod,sk,now)*.8),id,{flags:{aug:'mirror'}},now);
-          }
+            const t=this.enemies.filter(e=>e.hp>0).sort((a,b)=>near(a,s)-near(b,s))[0];
+            const spd=Math.max(450,Math.hypot(s.vx||0,s.vy||0)*1.5);
+            let vx=-(s.vx||0)*1.5,vy=-(s.vy||0)*1.5;
+            if (t&&near(t,s)<700) {const d=near(t,s)||1;vx=(t.x-s.x)/d*spd;vy=(t.y-s.y)/d*spd;}
+            Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*2),until:now+2000,hitIds:[]});
+            this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+            this.giveHeal({sk,player:p,mod,now},H(p)*.03);
+          } else s.until=0;
         }
       }
       for(const g of sk.shots)if(g.zone&&(g.left<=0||now>=g.until))g.zone.until=now;
@@ -509,7 +515,14 @@ const methods={
         const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?1.15:1)*(e.wireBy===z.owner&&e.wireUntil>now?1.15:1)));
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,e.hp);
         this.damageEnemy(e,amount,z.owner,{flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{})},now);
-        if (sk&&z.skill==='iaido'&&sk.iaido) sk.iaido.hit=true;
+        if (sk&&z.skill==='iaido'&&sk.iaido&&!z.copy&&!z.sheath) {
+          sk.iaido.hit=true;
+          if (mod&&mod.own.xQ08&&!sk.iaido.sheathed) {
+            sk.iaido.sheathed=true;
+            this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'iaido',shape:'line',x:sk.iaido.x+Math.cos(sk.iaido.angle)*sk.iaido.len,y:sk.iaido.y+Math.sin(sk.iaido.angle)*sk.iaido.len,
+              angle:sk.iaido.angle+Math.PI,len:sk.iaido.len,w:sk.iaido.w,born:now,armAt:now+350,nextAt:now+350,every:0,ticksLeft:1,until:now+600,power:1.5,base:z.base,hitIds:new Set(),sheath:true,warn:true});
+          }
+        }
       }
       if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
       if(z.push&&e.hp>0&&!e.fixed){const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1;let dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle);const mass=Math.max(.5,e.mass||1);
@@ -525,12 +538,13 @@ const methods={
     // The two actual X strokes share a cast timestamp and caster.
     if (z.skill==='crossScar') for (const e of list) {
       const key=z.owner+':'+(z.source||'main')+':'+z.born;e.crossHits=(e.crossCast===key?e.crossHits:0)+1;e.crossCast=key;
-      if(e.crossHits===2)e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?1600:1000));
+      if (e.crossHits===1&&mod&&mod.own.xQ05) e.stunUntil=Math.max(e.stunUntil||0,now+600);
+      if (e.crossHits===2) e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?1600:1000));
     }
-    // Q07: three of the first four needles → stun (X-Q07).
+    // Q07: X-Q07 stacks 0.5s stun on every needle hit.
     if (mod&&mod.own.xQ07&&z.skill==='needleRain') for (const e of list) {
-      if (z.tag==='needle4') {if ((e.needleCast===z.born?e.needles:0)>=3) this.applyStatus(e,{stun:500},now,z.owner,z.base);}
-      else {e.needles=(e.needleCast===z.born?e.needles:0)+1;e.needleCast=z.born;}
+      if (e.tier==='boss') this.applyStatus(e,{slow:[.7,500]},now,z.owner,z.base);
+      else e.stunUntil=Math.max(now,e.stunUntil||0)+500;
     }
   },
   applyStatus(e,st,now,by,base){
@@ -610,6 +624,7 @@ const methods={
         if (e&&this.icd(sk,'thornCloak',500,now)) this.damageEnemy(e,Math.round(this.skillBase(p,mod,sk,now)*.6),id,{flags:{thorns:true,skill:'thornCloak'}},now);
       }
       if (own.toughen&&now<(sk.toughUntil||0)) dr=1-(1-dr)*.92;
+      if (mod.brink&&(p.hp||0)<=h*.3) dr=1-(1-dr)*.6;
       const cap=sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)?.9:rules.CAPS.damageReduction;
       dr=Math.min(cap,dr);
       amount=amount*(1-dr);
@@ -617,6 +632,8 @@ const methods={
       if (own.toughen&&this.icd(sk,'toughen',5000,now)) sk.toughUntil=now+2000;
       amount=Math.round(amount);
       const shield=p.shieldUntil>now?p.shield||0:0;
+      // 검막: damage breaking the veil shield never spills into HP.
+      if (shield>0&&amount>shield&&sk.shieldSrc==='veil'&&now<sk.shieldSrcUntil) amount=shield;
       const lethal=amount>=(p.hp||0)+shield;
       // Survival order: oath, life anchor, causal knot (immortal stays in resolveDamage).
       if (lethal&&now<sk.undyingUntil) {amount=Math.max(0,(p.hp||1)-1+shield);sk.oathSaved=true;}
@@ -636,7 +653,13 @@ const methods={
       // Shield breaks (W03 X, F02 X).
       if (shield>0&&amount>=shield&&sk.shieldSrc&&now<sk.shieldSrcUntil) {
         const base=this.skillBase(p,mod,sk,now);
-        if (sk.shieldSrc==='veil'&&own.xW03) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',shape:'circle',x:p.x,y:p.y,r:150,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:1,base,hitIds:new Set(),aug:true});
+        if (sk.shieldSrc==='veil'&&own.xW03) {
+          const targets=this.enemies.filter(e=>e.hp>0).sort((a,b)=>near(a,p)-near(b,p)).slice(0,3);
+          for (let i=0;i<3;i++) {
+            const t=targets[i],angle=t?Math.atan2(t.y-p.y,t.x-p.x):i*Math.PI*2/3;
+            this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',tag:'veilShard',shape:'line',x:p.x,y:p.y,angle,len:200,w:60,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:1,push:1100,base,hitIds:new Set(),aug:true});
+          }
+        }
         if (sk.shieldSrc==='barrier'&&own.xF02) this.enemies.filter(e=>e.hp>0&&near(e,p)<400).sort((a,b)=>near(a,p)-near(b,p)).slice(0,4).forEach(e=>this.damageEnemy(e,Math.round(base*.8),id,{flags:{aug:'barrierShard'}},now));
         sk.shieldSrc=null;
       }
@@ -663,19 +686,17 @@ const methods={
     if (ctx.main&&sk.beat&&now<sk.beat.until&&sk.beat.ids&&!sk.beat.ids.has(e.id)) {sk.beat.ids.add(e.id);ctx.extra+=sk.beat.power;}
     // 연쇄 돌입: a dash that connects comes straight back (once per 4s).
     if (own.chainRush&&ctx.main&&ctx.skill.dash&&this.icd(sk,'chainRush',4000,now)) sk.refunds.push({id:'dash',ms:60000});
-    if (own.weakSpot&&this.random()<.15) {factor*=1.5;e.exposedUntil=now+3000;}
+    // weakSpot's crit chance joins the shared crit roll in enemies.js attack().
     if (own.balance&&sk.balanceReady&&this.icd(sk,'balance',2000,now)) {sk.balanceReady=false;ctx.extra+=.4;}
     if (own.healToHarm&&sk.harmReady&&ctx.main) {sk.harmReady=false;ctx.extra+=2.5;}
     if (own.frostlet&&ctx.main&&this.icd(sk,'frostlet',2000,now)) this.applyStatus(e,{slow:[.8,800]},now,id,0);
     if (own.combo5&&ctx.main&&ctx.thrust&&now-(sk.eyeDashAt||-Infinity)<1000&&e.combo5!==sk.eyeDashAt) {e.combo5=sk.eyeDashAt;ctx.extra+=1.2;}
     if (own.xF08&&ctx.main&&e.rootedBy===id&&e.rootedUntil>now&&!e.iceBroken) {e.iceBroken=true;ctx.extra+=1.2;}
-    if (own.xQ02&&ctx.main&&ctx.thrust&&ctx.tip) this.bleed(e,id,Math.round(ctx.base*.45),now,3000);
+    if (own.xQ02&&ctx.main&&ctx.thrust) this.bleed(e,id,Math.round(ctx.base*.45),now,3000);
     if (own.glance&&ctx.main&&ctx.inner&&this.icd(sk,'glance',4000,now)) this.giveShield({sk,player,now},.04*H(player),2000);
     if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=5) {sk.tipHits=0;sk.tipBuffUntil=now+4000;}
     if (own.kindling) {const k=e.kindle&&e.kindle.by===id?e.kindle:{by:id,n:0,at:0};k.n++;if (k.n>=4&&now>=k.at){k.n=0;k.at=now+4000;this.burn(e,id,Math.max(1,Math.round(ctx.base*.2)),now);}e.kindle=k;}
     if (own.xF04&&e.burnUntil>now&&state.igniteUntil>now) {const r=e.reignite&&e.reignite.by===id?e.reignite:{by:id,n:0,done:false};r.n++;if (r.n>=3&&!r.done){r.done=true;ctx.after.push(()=>this.damageEnemy(e,Math.round(ctx.base),id,{flags:{aug:'reignite'}},now));}e.reignite=r;}
-    if (own.xE01&&ctx.skill.fast&&!sk.accelDone) {sk.accelSet=sk.accelSet||new Set();sk.accelSet.add(e.id);if (sk.accelSet.size>=3){sk.accelDone=true;sk.flags.accelPlus=800;}}
-    if (!ctx.skill.fast) {sk.accelDone=false;sk.accelSet=null;}
     if (ctx.main) {
       sk.hits++;
       if (own.nebula&&sk.hits%8===0&&this.icd(sk,'nebula',5000,now)) {sk.nebulaUntil=now+3000;sk.flags.nebula=3000;}

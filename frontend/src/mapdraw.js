@@ -82,7 +82,38 @@ import {LEVEL_UP_DURATION,drawLevelUpAura} from './levelUpEffect';
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
 const {drawDefenseFx}=require('./defenseFx');
-const {chargeTelegraph}=require('./gameRules');
+const {chargeTelegraph,modifiers}=require('./gameRules');
+// Colour of a shot the player sent back (반사): its owner's colour.
+function shotTint(shot,me){
+  if(shot.owner!=='player')return null;
+  const owner=shot.by&&me&&shot.by!==String(me.id)?(map.playerList||[]).find(p=>String(p._id)===shot.by):null;
+  return (owner&&owner.color)||(me&&me.color)||null;
+}
+// 시간 왜곡: the slowing field (radius 380) around a low-health owner.
+const CHRONO_RADIUS=380;
+function drawChronoField(ctx,p,x,y,time,reduced){
+  if(!p||!(p.hp>0)||p.hp>(p.hpmax||100)*.35||!modifiers(p.augments).chrono)return;
+  const pulse=reduced?.5:.5+.5*Math.sin(time/420);
+  ctx.save();
+  ctx.fillStyle=`rgba(150,130,255,${.06+.03*pulse})`;
+  ctx.strokeStyle=`rgba(185,170,255,${.35+.25*pulse})`;ctx.lineWidth=2;
+  if(ctx.setLineDash)ctx.setLineDash([10,8]);ctx.lineDashOffset=reduced?0:-time/60;
+  ctx.beginPath();ctx.arc(x,y,CHRONO_RADIUS,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.restore();
+}
+// 중력장: 320px slow/crush field + 110px inner ring keeping foes on the blade arc.
+function drawGravityField(ctx,p,x,y,time,reduced){
+  if(!p||!(p.hp>0)||!modifiers(p.augments).gravity)return;
+  const pulse=reduced?.5:.5+.5*Math.sin(time/500);
+  ctx.save();
+  ctx.fillStyle=`rgba(130,190,255,${.04+.025*pulse})`;
+  ctx.strokeStyle=`rgba(160,210,255,${.28+.18*pulse})`;ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.arc(x,y,320,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.strokeStyle=`rgba(195,175,255,${.25+.15*pulse})`;ctx.lineWidth=1.5;
+  if(ctx.setLineDash)ctx.setLineDash([6,6]);ctx.lineDashOffset=reduced?0:time/50;
+  ctx.beginPath();ctx.arc(x,y,110,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
 const {separateBodies}=require('./bodyPhysics');
 const {ringRadius}=require('./hazardGeometry');
 const {bookVisuals}=require('./skillCasts');
@@ -140,13 +171,17 @@ function sprite(ctx, key, x, y, width, height) {
   const dpr = Math.hypot(transform.a, transform.b);
   const w = Math.max(1, Math.round(width * dpr));
   const h = Math.max(1, Math.round(height * dpr));
-  const cacheKey = `${key}:${w}:${h}`;
+  // A CSS filter on the live canvas is re-run on every draw (the mirror clone's
+  // trail drew dozens of filtered blades a frame), so bake it into the cache.
+  const filter = typeof ctx.filter === 'string' && ctx.filter !== 'none' ? ctx.filter : '';
+  const cacheKey = `${key}:${w}:${h}:${filter}`;
   let prepared = scaledSprites.get(cacheKey);
   if (!prepared) {
     prepared = document.createElement('canvas');
     prepared.width = w; prepared.height = h;
     const buffer = prepared.getContext('2d');
     buffer.imageSmoothingEnabled = false;
+    if (filter) buffer.filter = filter;
     buffer.drawImage(img, 0, 0, w, h);
     if (scaledSprites.size >= 256) scaledSprites.delete(scaledSprites.keys().next().value);
     scaledSprites.set(cacheKey, prepared);
@@ -154,6 +189,7 @@ function sprite(ctx, key, x, y, width, height) {
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
+  if (filter) ctx.filter = 'none';
   ctx.drawImage(prepared, x, y, width, height);
   ctx.restore();
 }
@@ -634,7 +670,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     if(w.left-elapsed<0)continue;
     const [x,y]=screen(w.x,w.y);
     ctx.save();ctx.translate(x,y);ctx.rotate(w.angle);
-    skillZoneFx.wall(ctx,w.length,w.width,w.left-elapsed,reduced,(w.age||0)+elapsed);
+    skillZoneFx.wall(ctx,w.length,w.width,w.left-elapsed,reduced,(w.age||0)+elapsed,w.burn);
     ctx.restore();
   }
   for(const d of sz.decoys||[]){
@@ -716,7 +752,6 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
       }
       ctx.save();
       ctx.filter='hue-rotate(155deg) saturate(2) brightness(1.45)';
-      if(!reduced){ctx.shadowColor='#6ce2ff';ctx.shadowBlur=10;}
       trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:190,alpha:.42},paintSabre);
       ctx.restore();
       ctx.restore();continue;
@@ -927,7 +962,7 @@ const PROJECTILE_ART = {
   frost: 'frostShot', spark: 'sparkShot', cannonball: 'cannonballShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
-function drawProjectile(ctx,shot,x,y,time,reduced,halo) {
+function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   const direction=Math.atan2(shot.vy||0,shot.vx||0)+Math.PI/2;
   const r=shot.r||8, mine=shot.owner==='player';
   const art=PROJECTILE_ART[shot.kind];
@@ -939,7 +974,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo) {
     const spinning=shot.kind==='wheel'||shot.kind==='sickle';
     ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
     if(mine||shot.kind==='sabreWave'){
-      ctx.shadowColor='#ffe4a4';
+      ctx.shadowColor=mine&&tint?tint:'#ffe4a4';
       ctx.shadowBlur=reduced?0:8;
     }
     if(shot.kind==='spear')sprite(ctx,'lancerSpear',-14,-42,28,84);
@@ -947,12 +982,14 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo) {
     else {
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:1);
       sprite(ctx,art,-half,-half,half*2,half*2);
+      // A returned shot takes on its owner's colour.
+      if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint);}
     }
     ctx.restore();
-    if(mine&&ready)circle(ctx,x,y,r+2,null,'#ffe4a488',1);
+    if(mine&&ready)circle(ctx,x,y,r+2,null,tint||'#ffe4a488',1.5);
     return;
   }
-  const [fill,edge]=mine?['#ffe4a4','#fff6d8']:(SHOT_COLORS[shot.kind]||['#9be07f','#2f5a2a']);
+  const [fill,edge]=mine?[tint||'#ffe4a4','#fff6d8']:(SHOT_COLORS[shot.kind]||['#9be07f','#2f5a2a']);
   if(halo)circle(ctx,x,y,r+4,fill+'33');
   circle(ctx,x,y,r,fill,edge,2);
 }
@@ -1266,9 +1303,13 @@ function feedback(ctx,camera,width,height,time,reduced){
         const t=elapsed/500,snap=Math.min(1,elapsed/140);
         circle(ctx,x,y,260,`rgba(230,200,127,${.22*(1-t)})`,`rgba(245,220,150,${.9*(1-t)})`,3*(1-t)+1);
         circle(ctx,x,y,260*snap,null,`rgba(255,240,200,${.8*(1-t)})`,5*(1-snap)+1);
+        if(fx.center){
+          circle(ctx,x,y,70,`rgba(255,195,90,${.38*(1-t)})`,`rgba(255,225,130,${.95*(1-t)})`,4*(1-t)+1);
+          circle(ctx,x,y,70*snap,null,`rgba(255,250,210,${.95*(1-t)})`,5*(1-snap)+1);
+        }
         for(let i=0;i<8;i++){const a=(fx.seed||0)+i*TAU/8;ctx.strokeStyle=`rgba(200,160,90,${.7*(1-t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*30,y+Math.sin(a)*30);ctx.lineTo(x+Math.cos(a+.12)*150*snap,y+Math.sin(a+.12)*150*snap);ctx.lineTo(x+Math.cos(a-.05)*250*snap,y+Math.sin(a-.05)*250*snap);ctx.stroke();}
       }
-      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450],heal:[50,'#a8f0a0',600],ghost:[44,'#9eeaff',500],blink:[30,'#b6e4ff',350]};
+      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],crit:[120,'#ff6b6b',380],quake:[160,'#e6c87f',450],heal:[50,'#a8f0a0',600],ghost:[44,'#9eeaff',500],blink:[30,'#b6e4ff',350]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='bomb'&&elapsed<550){
@@ -1351,8 +1392,10 @@ function drawWorld(ctx, me, size, time, reduced) {
     renderEnemies.forEach(e => drawEnemy(ctx, e, me, size, time, reduced));
     for(const shot of map.projectiles?.list||[]){
       const at=shotAt(shot,time),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
-      drawProjectile(ctx,shot,x,y,time,reduced,true);
+      drawProjectile(ctx,shot,x,y,time,reduced,true,shotTint(shot,me));
     }
+    drawChronoField(ctx,me,width/2,height/2,time,reduced);
+    drawGravityField(ctx,me,width/2,height/2,time,reduced);
     drawDetachedBlades(ctx,me,me.pos,size,time,reduced);
     effects.forEach(fx=>{
       if(fx.type!=='levelUp')return;
@@ -1472,6 +1515,8 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   const dx=world.width/2+d.x-cx,dy=world.height/2+d.y-cy;
   const hero=player?player:{id:`lab-dummy-${scene.type}`,pos:{x:d.x,y:d.y},r:d.r,hp:1,hpmax:1,speed:{x:(d.vx||0)/30,y:(d.vy||0)/30},sw_angle:d.sw_angle,sw_r:d.sw_r,sw_w:d.sw_w,sw_h:d.sw_h,blades:[]};
   if(player){
+    drawChronoField(ctx,player,world.width/2+player.pos.x-cx,world.height/2+player.pos.y-cy,time,fxReduced);
+    drawGravityField(ctx,player,world.width/2+player.pos.x-cx,world.height/2+player.pos.y-cy,time,fxReduced);
     drawDetachedBlades(ctx,player,{x:cx,y:cy},world,time,fxReduced);
     effects.forEach(fx=>{
       if(fx.type!=='levelUp')return;
@@ -1485,7 +1530,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
     const pos=projectiles?shotAt(shot,renderTime):{x:shot.x+shot.vx*ahead,y:shot.y+shot.vy*ahead};
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
-    drawProjectile(ctx,shot,x,y,time,fxReduced,false);
+    drawProjectile(ctx,shot,x,y,time,fxReduced,false,shotTint(shot,player));
   }
   feedback(ctx,{x:cx,y:cy},world.width,world.height,time,fxReduced);
   effects.forEach(fx=>{

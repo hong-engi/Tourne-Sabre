@@ -36,14 +36,22 @@ export function spellFor(player,code) {
   if (slot<0) return null;
   return SPELLS.find(s=>s.id===(player.spells||DEFAULT_SPELLS)[slot]) || null;
 }
+function reverseSpinMs(player,now) {
+  const s=player.skills,mod=modifiers(player.augments);
+  const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
+  const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?1.6:1);
+  const rate=mod.spin*(1+.8*(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2.5:1);
+  return Math.max(60,Math.round(Q_SPIN_MS/Math.max(1,rate)));
+}
 function cooldownOf(player,id) {
   if (player.noCooldown) return 0;
   const mod=modifiers(player.augments);
-  return skillDef(id).cooldown*mod.hasteCooldown*(id==='thrust'?mod.thrustCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:1)-(id==='giant'?mod.giantCooldownCut:0);
+  const perSkill=id==='reverse'?mod.reverseCooldown:id==='thrust'?mod.thrustCooldown:id==='giant'?mod.giantCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:id==='twinBlade'?mod.twinBladeCooldown:id==='turret'?mod.turretCooldown:id==='slam'?mod.slamCooldown:1;
+  return skillDef(id).cooldown*mod.hasteCooldown*perSkill-(id==='giant'?mod.giantCooldownCut:0);
 }
-function durationOf(player,id) {
+function durationOf(player,id,now) {
   const mod=modifiers(player.augments);
-  if (id==='reverse') return Q_SPIN_MS;
+  if (id==='reverse') return reverseSpinMs(player,now);
   if (id==='giant') return mod.giantDuration;
   if (id==='accel') return skillDef(id).duration-(mod.own.tempest?1000:0);
   if (id==='turret') return skillDef(id).duration+(mod.turretTwin?3000:0);
@@ -98,8 +106,8 @@ function castSpell(player,spell,now) {
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
-  s.spellCooldowns[spell.id]=player.noCooldown?0:now+spell.cooldown;
-  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?1200:0);
+  s.spellCooldowns[spell.id]=player.noCooldown?0:now+spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1);
+  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?Math.round(spell.duration*.1):0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
     // 점멸 is a fast invulnerable dash; the server shoves the path and bounces shots.
@@ -151,15 +159,20 @@ export function activate(player,code,now) {
     }
   }
   // 연쇄: hits can shave at most 80% off what is left once the spin ends.
-  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel')-durationOf(player,'accel'));
+  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel')-durationOf(player,'accel',now));
   if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+3000;
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,400);
+  if (id==='reverse') s.reverseDur=reverseSpinMs(player,now);
   castClassic(player,id,now,at);
   s.castAt[id]=now;
-  s.until[id]=now+durationOf(player,id);
-  if (id==='twinBlade') s.frenzyBonus=0;
+  s.until[id]=now+durationOf(player,id,now);
+  if (id==='twinBlade') {s.frenzyBonus=0;s.twinAngle=player.sw_angle+Math.PI;s.twinToken=(s.twinToken||0)+1;}
   if (id==='reverse') {s.direction*=-1;s.reverseToken++;}
+  if (id==='boomerang'&&s.book&&s.book.boomerangCarry>0&&!player.noCooldown) {
+    const use=Math.min(s.book.boomerangCarry,s.cooldowns.boomerang-now);
+    s.cooldowns.boomerang-=use;s.book.boomerangCarry-=use;
+  }
   if (id==='dash') s.dashInvulnerableUntil=now+mod.dashInvulnerable;
   // 태풍: the whole spin-up is invulnerable.
   if (id==='accel' && mod.own.tempest) s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,s.until.accel);
@@ -223,11 +236,13 @@ export function updateWeapon(player,now,dt) {
   // 첫 박자: 3s without a hit swells the blade until the next hit lands.
   const primed=mod.firstBeat&&now-(s.lastHitAt||0)>=3000;
   if (primed) length*=1.5;
-  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse||now))/Q_SPIN_MS)));
+  const revMs=s.reverseDur||Q_SPIN_MS;
+  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse||now))/revMs)));
+  if (dashing && mod.own.xE02) length*=1.4;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
   player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*(1+.8*s.topCharge);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(Q_SPIN_MS/1000):Math.PI*(fast?2.5:1)*s.direction*mod.spin*spinBoost)*spinSlow;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?2.5:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*155*mod.reach;
@@ -252,20 +267,26 @@ export function updateWeapon(player,now,dt) {
     s.aftershock=null;
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,tipGlow:!!(mod.tip||mod.quake||mod.own.xQ02||mod.own.tipWatch)};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
-  if (twin) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
-  if (mod.bladeStorm) for (let i=0;i<2;i++) around.push({blade:`storm-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
+  if (twin && !mod.own.xR01) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
+  for (let i=0;i<mod.extraBlades;i++) around.push({blade:`storm-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
   if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r,sw_w:player.sw_w*.5,sw_h:player.sw_h,power:.6});
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
+  if (twin && mod.own.xR01) {
+    s.twinAngle=((s.twinAngle??player.sw_angle+Math.PI)+player.sw_speed*dt)%(Math.PI*2);
+    blades.push({blade:'twin',sw_angle:s.twinAngle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,twinToken:s.twinToken});
+  }
   s.orbAngle=(s.orbAngle+dt*2.4*s.direction)%(Math.PI*2);
   // The server says which orb slots are up; popped ones leave a gap.
-  for (let i=0;i<mod.orbs;i++) if (!(s.orbsUp&&s.orbsUp[i]===false)) blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+i*Math.PI*2/mod.orbs,sw_r:52,sw_w:22,sw_h:22,power:.7});
+  // The orbs still up spread out evenly again (5 left -> 72 degrees apart).
+  const orbsUp=[];for (let i=0;i<mod.orbs;i++) if (!(s.orbsUp&&s.orbsUp[i]===false)) orbsUp.push(i);
+  orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:52,sw_w:22,sw_h:22,power:.7}));
   // Guardians: two swords on a wide ring, turning against the main sword.
-  if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:150,sw_w:34,sw_h:80*mod.length,power:.8});
+  if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:150,sw_w:34,sw_h:80*mod.length,power:1});
   s.clones=s.clones.filter(c=>c.until>now);
   for (const c of s.clones) {
     c.angle=(c.angle-Math.PI*2*s.direction*dt)%(Math.PI*2);
@@ -326,8 +347,8 @@ export function skillSnapshot(player,now) {
   recharge(player,now);
   const state=player.skills,mod=modifiers(player.augments);
   const skills=SKILL_KEYS.map(slot=>{
-    const spec=skillFor(player,slot.code);
-    const cooldown=cooldownOf(player,spec.id),duration=durationOf(player,spec.id);
+    const spec=skillFor(player,slot.code),patched=specFor(spec.id,player.augments);
+    const cooldown=patched?cooldownOf(player,spec.id)*(patched.cooldown/spec.cooldown):cooldownOf(player,spec.id),duration=durationOf(player,spec.id,now);
     const activeRemaining=Math.max(0,(state.until[spec.id]||0)-now);
     const rechargeRemaining=Math.max(0,(state.cooldowns[spec.id]||0)-now);
     const remaining=spec.id==='thrust'&&state.charges?0:rechargeRemaining;
@@ -339,9 +360,11 @@ export function skillSnapshot(player,now) {
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);
     if (!spell) return null;
+    const patched=specFor(spell.id,player.augments);
+    const cd=patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1);
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
-    return {code:slot.code,key:slot.key,id:spell.id,name:spell.name,icon:spell.id,spell:spell.id,cooldown:player.noCooldown?0:spell.cooldown,duration:spell.duration,
+    return {code:slot.code,key:slot.key,id:spell.id,name:spell.name,icon:spell.id,spell:spell.id,cooldown:player.noCooldown?0:cd,duration:spell.duration,
       remaining,rechargeRemaining:remaining,activeRemaining,active:activeRemaining>0,
       state:activeRemaining>0?'active':remaining>0?'cooldown':'ready'};
   }).filter(Boolean);

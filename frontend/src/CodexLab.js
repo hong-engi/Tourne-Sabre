@@ -104,7 +104,7 @@ function initialOptions(sc){
 function setupFrom(sc,o,item){
   const maxStack=item?.section==='augment'?(item.maxStack||1):1;
   const count=Math.max(1,Math.min(maxStack,o.stack||1));
-  const augments=maxStack>1?Array(count).fill(item.id):sc.setup.augments;
+  const augments=maxStack>1?sc.setup.augments.filter(id=>id!==item.id).concat(Array(count).fill(item.id)):sc.setup.augments;
   const mod=rules.modifiers(augments);
   const hpmax=Math.round(sc.setup.hpmax*mod.hpScale);
   return {...sc.setup,augments,hpmax,pack:o.crowd?7:4,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen,shooters:o.shooters};

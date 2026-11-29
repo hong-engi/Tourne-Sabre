@@ -29,6 +29,11 @@ const OVERRIDES={
   causalKnot:{nearDeath:true},guillotine:{enemyLowHp:.1},xD03:{enemyLowHp:.35},
   crisisSplit:{bigHit:true},breather:{frozen:true},top:{frozen:true},
   nova:{levelUp:true,crowd:true},
+  // Augments that build on another augment carry it into the training ground.
+  orbPrism:{augments:['orb'],shooters:true},orb:{shooters:true},parry:{shooters:true},
+  critTip:{augments:['critEdge'],frozen:true},heavyCrit:{augments:['critEdge']},critHeal:{augments:['critEdge'],lowHp:.5},
+  critChain:{augments:['critEdge'],crowd:true},critShock:{augments:['critEdge']},critStreak:{augments:['critEdge']},
+  critBurst:{augments:['critEdge'],crowd:true},critExecute:{enemyLowHp:.45},
   swordWall:{crowd:true,shooters:true},thornCloak:{crowd:true},sanctuary:{lowHp:.6,crowd:true},timeShell:{crowd:true,bigHit:true},
   bladeRain:{crowd:true},gravityWell:{crowd:true,far:true},turretWell:{crowd:true,far:true},hookStep:{far:true},retreatGust:{far:true},
   timeGarden:{crowd:true},kingsMarch:{crowd:true},magnetLeap:{crowd:true},
@@ -67,7 +72,7 @@ export function scenarioFor(item){
     ...castSpells.map(id=>SPELL_CODES[spells.indexOf(id)]),
   ].filter(Boolean);
   const situations=[];
-  const setup={loadout,spells,augments:item.section==='augment'?[item.id]:[],lv:10,hpmax:150,pack:4,enemyHp:1,boss:false,far:false,frozen:false,shooters:false};
+  const setup={loadout,spells,augments:item.section==='augment'?(extra.augments||[]).concat([item.id]):[],lv:10,hpmax:150,pack:4,enemyHp:1,boss:false,far:false,frozen:false,shooters:false};
   let hpRatio=1;
   if(extra.lowHp){hpRatio=extra.lowHp;situations.push(`${SITUATIONS.lowHp} (${Math.round(hpRatio*100)}%)`);}
   if(extra.nearDeath){hpRatio=.06;situations.push(SITUATIONS.nearDeath);}

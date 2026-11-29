@@ -85,20 +85,21 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  const e=a.spawn(p(),'charger');e.hp=e.hpmax=500;e.x=0;e.y=110;
  assert.equal(a.attack(p({sw_angle:0,poses:[storm]}),1000).hits.length,0,'needs bladeStorm');
  assert.equal(a.attack(p({sw_angle:0,augments:['bladeStorm'],poses:[storm]}),1200).hits[0].damage,10);
- // Storm lord strikes the three nearest every two seconds.
+ // Storm lord strikes the three nearest every 1.5 seconds.
  const b=new EnemyArena(()=>0);b.nextSpawn=Infinity;b.startedAt=0;const lord=p({augments:['stormLord']});
  const foes=[0,1,2,3].map(i=>{const f=b.spawn(lord,'charger');f.hp=f.hpmax=500;f.x=100+i*60;f.y=0;return f;});
  b.step([lord],1000);assert.deepEqual(foes.map(f=>f.hp),[485,485,485,500]);
  b.step([lord],1500);assert.equal(foes[0].hp,485,'cooldown');
- // Chain reaction: a kill explodes (180%); its kills explode once more at 90%, then stop.
+ b.step([lord],2500);assert.equal(foes[0].hp,470,'fires again at 1.5s');
+ // Chain reaction: a kill explodes (200%); its kills explode once more at 100%, then stop.
  const c=new EnemyArena(()=>0);c.nextSpawn=Infinity;const boom=p({sw_angle:0,augments:['chainReaction']});
  const first=c.spawn(boom,'stalker'),second=c.spawn(boom,'stalker'),third=c.spawn(boom,'stalker');
  first.x=0;first.y=-110;first.hp=1;second.x=0;second.y=-220;second.hp=5;third.x=0;third.y=-330;third.hp=500;third.hpmax=500;
- const r=c.attack(boom,1000);assert.equal(second.hp,0);assert.equal(third.hp,491);assert.ok(r.xp>=first.xp+second.xp);
- // Vampire lord heals 8% of sword damage.
+ const r=c.attack(boom,1000);assert.equal(second.hp,0);assert.equal(third.hp,490);assert.ok(r.xp>=first.xp+second.xp);
+ // Vampire lord heals 5% of sword damage (uncapped).
  const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:41,augments:['vampLord']});
  const target=d.spawn(vamp,'charger');target.hp=target.hpmax=5000;target.x=0;target.y=-110;
- assert.equal(d.attack(vamp,1000).heal,10);
+ assert.equal(d.attack(vamp,1000).heal,23);
 });
 
 test('turret skills use 80% damage, including thrust, dash and copied blades',()=>{

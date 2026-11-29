@@ -25,7 +25,7 @@ function catalog(r){
   const spec=(id,owned)=>r.specFor(id,owned||[])||ORIGINAL[id]||null;
   const previewOf=(a,needs)=>{
     if(a.id==='mirror')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
-    if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:60,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};
+    if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};
     if(a.id==='xR02')return {previewSkill:'turret',fx:Object.assign({},ORIGINAL.turret,{fx:[{t:'hit',shape:'line',at:'point',off:160,angle:Math.PI,len:160,w:70,delay:900,last:300}]})};
     if(a.id==='echoArt'||a.id==='timeSplitter'){
       const base=spec('crossScar');

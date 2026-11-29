@@ -215,6 +215,11 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   const p = playerdb.get(id);
   if (!p || !result) return null;
   if(result.dashInvulnerableUntil>now)p.invulnerableUntil=Math.max(p.invulnerableUntil||0,result.dashInvulnerableUntil);
+  // 불사: once the 2s invulnerability ends, restore 30% max health.
+  if (p.reviveHealAt && now >= p.reviveHealAt) {
+    if (p.hp > 0) p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + Math.round((p.hpmax || 100) * 0.3 * rules.modifiers(p.augments).healScale));
+    p.reviveHealAt = 0;
+  }
   if (result.heal && p.hp > 0) {
     p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + result.heal);
   }

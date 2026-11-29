@@ -34,7 +34,7 @@ const DEFAULT_STACK = 3;
 const AUGMENTS = [
   // Silver: big, simple boosts and the build-defining tricks.
   {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:99,description:'검 회전 속도 +30% (횟수 제한 없음, 합산)'},
-  {id:'haste',tree:'storm',name:'바람의 호흡',tier:'silver',stack:true,max:99,description:'Q W E R 재사용 대기시간 ×0.9 (횟수 제한 없음, 곱연산 · 쿨다운 감소 합계 최대 60%)'},
+  {id:'haste',tree:'storm',name:'바람의 호흡',tier:'silver',stack:true,max:99,description:'Q W E R 재사용 대기시간 ×0.9 (횟수 제한 없음, 곱연산)'},
   {id:'top',tree:'storm',name:'팽이',tier:'silver',description:'1초 동안 움직이지 않으면 검 회전과 검 피해가 +80%까지 오른다 · 움직이면 5초에 걸쳐 풀린다'},
   {id:'cyclone',tree:'storm',name:'회오리 베기',tier:'silver',requires:'reverse',description:'역회전 베기로 휘두르는 한 바퀴 동안 검이 부드럽게 늘어나 최대 2.5배가 되었다가 다시 돌아온다'},
   {id:'length',tree:'titan',name:'장검',tier:'silver',stack:true,max:99,description:'검 길이 +30% (횟수 제한 없음, 합산 · 상시 검 길이는 최대 2.8배)'},
@@ -65,6 +65,11 @@ const AUGMENTS = [
   {id:'frenzy',tree:'storm',name:'칼춤',tier:'silver',requires:'twinBlade',description:'쌍검을 시전하는 동안 처치 시 지속시간이 0.5초 증가합니다.'},
   {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',description:'3초 동안 검을 맞히지 않으면 검이 크게 커진다 · 그 상태로 맞히면 2초 동안 검 피해 +200%'},
   {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',description:'경험치 결정이 두 배 거리에서 자석처럼 끌려온다 · 얻는 경험치 +25%'},
+  {id:'critEdge',tree:'lance',name:'치명 검식',tier:'silver',description:'검 적중이 20% 확률로 치명타가 되어 피해가 2배가 된다 (번개·폭발 같은 추가 피해는 제외). 치명타 증강의 시작점으로 좋다'},
+  {id:'keenEye',tree:'lance',name:'날카로운 눈',tier:'silver',stack:true,max:3,description:'치명타 확률이 10% 오른다 (최대 3장, 합산). 치명타 증강을 모을 때 고른다'},
+  {id:'heavyCrit',tree:'titan',name:'급소 가격',tier:'silver',stack:true,max:2,description:'치명타 피해가 기본 2배에서 한 장마다 +0.5배 늘어난다 (최대 2장, 3배). 치명타 확률이 있을 때 고른다'},
+  {id:'critTip',tree:'lance',name:'칼끝 급소',tier:'silver',description:'칼날 끝 20% 부분으로 맞히면 치명타 확률이 30% 더 오른다. 검 끝으로 노리는 습관이 있다면 좋다'},
+  {id:'critThrust',tree:'lance',name:'정밀 찌르기',tier:'silver',requires:'thrust',description:'찌르기 적중은 언제나 치명타가 된다. 찌르기를 주력으로 쓸 때 고른다'},
   {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'5초간 피해를 받지 않으면 초당 최대 체력 2% 회복'},
 
   // Gold: what used to be the rarest tier.
@@ -75,33 +80,40 @@ const AUGMENTS = [
   {id:'twin',tree:'lance',name:'쌍아',tier:'gold',requires:'thrust',description:'찌르기를 최대 3회 충전 · 찌르기 대기시간 -10%'},
   {id:'berserk',tree:'lance',name:'광전사',tier:'gold',description:'체력 60% 이하일 때 검 피해 ×1.5, 30% 이하일 때 ×2.5, 10% 이하일 때 ×4'},
   {id:'mirror',tree:'lance',name:'분신',tier:'gold',requires:['blink','thrust','dash'],description:'점멸·찌르기·돌진 베기 뒤 그 자리에 2초간 검을 휘두르는 분신이 남는다 (피해 80%)'},
-  {id:'immortal',tree:'resolve',name:'불사',tier:'gold',description:'한 판에 한 번 치명상 생존 · 체력 1 · 2초 무적'},
-  {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',description:'구슬 6개가 몸 주위를 돈다. 적에 닿으면 공격력 70% 피해를 주고, 날아오는 투사체에 닿으면 막아 준다. 닿은 구슬은 사라지고 1.5초마다 하나씩 다시 생긴다'},
-  {id:'corpseBomb',tree:'titan',name:'시체 폭발',tier:'gold',description:'처치한 적이 터지며 주변 적에게 그 적 최대 체력의 15% 피해 (최대 공격력 300%, 폭발 처치는 다시 터지지 않음)'},
-  {id:'guillotine',tree:'lance',name:'단두대',tier:'gold',description:'체력이 12% 이하인 적은 검에 닿는 즉시 처치'},
-  {id:'blinkStrike',tree:'lance',name:'착지 충격',tier:'gold',requires:'blink',description:'점멸 도착 지점 반경 140에 충격파 (공격력 250%)'},
-  {id:'accent',tree:'lance',name:'세 번째 악센트',tier:'gold',description:'같은 적을 검으로 3번 맞히면 공격력 120% 추가 피해 (대상당 3초 간격)'},
-  {id:'critEdge',tree:'lance',name:'치명 검식',tier:'gold',description:'검 적중이 20% 확률로 치명타 (피해 ×1.5) · 번개·폭발 등 추가 피해는 제외'},
-  {id:'debt',tree:'titan',name:'빚진 힘',tier:'gold',description:'모든 검 피해 ×1.25 · 모든 회복량 -20%'},
-  {id:'chrono',tree:'resolve',name:'시간 왜곡',tier:'gold',description:'체력 35% 이하일 때 주변 적과 투사체가 60% 느려진다'},
+  {id:'immortal',tree:'resolve',name:'불사',tier:'gold',description:'한 판에 한 번 치명상을 버틴다 · 체력 1로 2초 동안 무적이 된 뒤 최대 체력 30%를 회복한다'},
+  {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',description:'구슬 6개가 몸 주위를 돈다. 적에 닿으면 공격력 70% 피해를 주고, 날아오는 투사체에 닿으면 막아 준다. 닿은 구슬은 사라지고 1.5초마다 하나씩 다시 생긴다. 남은 구슬은 다시 고르게 퍼져 돈다'},
+  {id:'corpseBomb',tree:'titan',name:'시체 폭발',tier:'gold',description:'처치한 적이 터지며 반경 120 안의 적에게 공격력 200% 피해 (폭발로 죽은 적은 다시 터지지 않음)'},
+  {id:'guillotine',tree:'lance',name:'단두대',tier:'gold',description:'체력이 20% 이하인 적은 검에 닿는 즉시 처치 · 검에 맞아 20% 아래로 떨어진 적도 바로 처치 (보스 제외)'},
+  {id:'blinkStrike',tree:'lance',name:'착지 충격',tier:'gold',requires:'blink',description:'점멸 도착 지점 반경 140에 충격파 (공격력 250%)가 터지며 적을 밀쳐낸다 · 점멸 대기시간 -20%'},
+  {id:'debt',tree:'titan',name:'빚진 힘',tier:'gold',description:'모든 피해 ×1.5 · 모든 회복량 -50%'},
+  {id:'critHeal',tree:'resolve',name:'피의 치명',tier:'gold',description:'치명타를 낼 때마다 최대 체력 1%를 회복한다 (초당 최대 5%). 치명타 확률을 높였다면 든든한 회복원이 된다'},
+  {id:'critChain',tree:'storm',name:'치명 연쇄',tier:'gold',description:'치명타가 나면 그 피해의 50%가 가까운 다른 적 하나(거리 200 안)에게 튄다. 적이 몰려 있을 때 좋다'},
+  {id:'critExecute',tree:'lance',name:'확인 사살',tier:'gold',description:'체력이 50% 이하인 적에게는 치명타 확률이 25% 더 오른다. 다친 적을 빨리 정리하고 싶을 때 고른다'},
+  {id:'critShock',tree:'titan',name:'치명 충격',tier:'gold',description:'치명타 맞은 적은 크게 밀려나고 0.5초 기절한다. 가까이 붙는 적이 귀찮을 때 고른다'},
+  {id:'critStreak',tree:'storm',name:'몰아치기',tier:'gold',description:'치명타가 나면 1.5초 동안 치명타 확률이 30% 더 오른다. 치명타가 치명타를 부르는 증강이다'},
+  {id:'extraBlade',tree:'storm',name:'추가 검',tier:'gold',description:'같은 크기의 검 1자루가 더 생겨 함께 돈다. 검의 폭풍과 함께 고르면 검이 모두 합쳐진다'},
+  {id:'chrono',tree:'resolve',name:'시간 왜곡',tier:'gold',description:'체력 35% 이하일 때 주변 380 안의 적과 투사체가 60% 느려진다 (범위가 바닥에 표시된다)'},
 
   // Prismatic: run-changing.
-  {id:'parry',tree:'resolve',name:'반사',tier:'prismatic',description:'검으로 적 투사체를 되받아쳐 날려 보낸다. 되돌아간 투사체는 적을 꿰뚫으며 공격력 300% 피해를 준다. 수호 구슬과 검벽에 막힌 투사체도 되돌아간다'},
-  {id:'lightning',tree:'storm',name:'연쇄 번개',tier:'prismatic',description:'검 적중 시 30% 확률로 가까운 적 3명에게 번개 (공격력 60%, 0.6초 간격)'},
+  {id:'parry',tree:'resolve',name:'반사',tier:'prismatic',description:'검으로 적 투사체를 되받아쳐 날려 보낸다 · 되돌아간 투사체는 내 공격력의 150% 피해를 준다'},
+  {id:'orbPrism',tree:'storm',name:'구슬 성좌',tier:'prismatic',needsAugment:'orb',description:'수호 구슬이 12개로 늘어나고 0.75초마다 하나씩 다시 생긴다. 수호 구슬을 가지고 있을 때만 나온다 · 투사체를 쏘는 적이 많을 때 특히 좋다'},
+  {id:'critBurst',tree:'titan',name:'치명 폭발',tier:'prismatic',description:'치명타가 난 자리에서 폭발이 일어나 반경 120 안의 다른 적에게 공격력 100% 피해를 준다 (0.2초 간격). 치명타 빌드의 마무리'},
+  {id:'critLord',tree:'lance',name:'필살',tier:'prismatic',description:'치명타 확률 +15% · 치명타 피해가 1.5배 더 커진다 (기본 2배 → 3배). 치명타 빌드를 완성할 때 고른다'},
+  {id:'lightning',tree:'storm',name:'연쇄 번개',tier:'prismatic',description:'검 적중 시 30% 확률로 가까운 적 3명에게 번개 (공격력 60%)'},
   {id:'bladeStorm',tree:'storm',name:'검의 폭풍',tier:'prismatic',description:'같은 크기의 검 2자루가 더 생긴다'},
-  {id:'stormLord',tree:'storm',name:'뇌신',tier:'prismatic',description:'2초마다 가까운 적 3명에게 벼락 (공격력 150%)'},
-  {id:'perpetual',tree:'storm',name:'영구 기관',tier:'prismatic',description:'Q W E R 재사용 대기시간 -30% (쿨다운 감소 합계 최대 60%)'},
-  {id:'titanForm',tree:'titan',name:'거인화',tier:'prismatic',description:'검 길이 ×2 · 굵기 ×1.5 · 모든 검 피해 ×1.5 · 이동 속도 ×0.85'},
-  {id:'chainReaction',tree:'titan',name:'연쇄 폭발',tier:'prismatic',description:'처치한 적이 폭발해 주변에 공격력 180% 피해 · 그 폭발로 죽은 적은 90% 폭발 1회 (이후 전파 없음)'},
-  {id:'stormMath',tree:'storm',name:'폭풍의 계산',tier:'prismatic',description:'검 적중 10회마다 가까운 적 4명에게 벼락 (공격력 140%, 3초 간격)'},
-  {id:'brink',tree:'resolve',name:'삶과 죽음의 경계',tier:'prismatic',description:'체력 30% 이하일 때 검 피해 ×1.35 · 회복량 +25%'},
-  {id:'guardians',tree:'lance',name:'수호 검진',tier:'prismatic',description:'검 2자루가 넓은 원을 그리며 주위를 지킨다 (피해 80%)'},
-  {id:'vampLord',tree:'resolve',name:'흡혈 군주',tier:'prismatic',description:'검으로 준 피해의 8%만큼 체력 회복 (초당 최대 체력 10%)'},
-  {id:'gravity',tree:'resolve',name:'중력장',tier:'prismatic',description:'주변 320 안의 적을 계속 끌어당긴다'},
+  {id:'stormLord',tree:'storm',name:'뇌신',tier:'prismatic',description:'1.5초마다 가까운 적 3명에게 벼락 (공격력 150%)'},
+  {id:'perpetual',tree:'storm',name:'영구 기관',tier:'prismatic',description:'Q W E R 재사용 대기시간 -30% (다른 대기시간 감소와 곱연산)'},
+  {id:'titanForm',tree:'titan',name:'거인화',tier:'prismatic',description:'검 길이 ×2 · 굵기 ×1.5 · 모든 검 피해 ×2 · 이동 속도 ×0.85'},
+  {id:'chainReaction',tree:'titan',name:'연쇄 폭발',tier:'prismatic',description:'적을 처치하면 그 자리가 폭발해 주변 적에게 공격력의 200% 피해를 준다. 그 폭발로 쓰러진 적은 한 번 더 폭발해 주변에 공격력의 100% 피해를 준다.'},
+  {id:'stormMath',tree:'storm',name:'폭풍의 계산',tier:'prismatic',description:'검으로 10번 맞힐 때마다 가까운 적 4명에게 벼락이 떨어져 공격력의 140% 피해를 준다'},
+  {id:'brink',tree:'resolve',name:'삶과 죽음의 경계',tier:'prismatic',description:'체력이 30% 이하일 때 검 피해가 2배가 되고, 받는 피해가 40% 줄어들며, 검으로 준 피해의 20%만큼 체력을 회복한다'},
+  {id:'guardians',tree:'lance',name:'수호 검진',tier:'prismatic',description:'검 2자루가 넓은 원을 그리며 주위를 지킨다 (피해 100%)'},
+  {id:'vampLord',tree:'resolve',name:'흡혈 군주',tier:'prismatic',description:'검으로 준 피해의 5%만큼 체력을 회복한다'},
+  {id:'gravity',tree:'resolve',name:'중력장',tier:'prismatic',description:'주변 320 안에 중력장이 펼쳐져 적을 40% 느리게 만들고, 1초마다 공격력의 80% 피해를 준다 · 일반 적은 내 몸에 부딪히지 않도록 검이 닿는 거리에 붙잡아 둔다. 몰려드는 적을 안전하게 갈아 버릴 때 좋다'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
-  {id:'reverse',name:'역회전 베기',cooldown:900,duration:300,description:'검이 0.3초 만에 반대 방향으로 한 바퀴를 휘두른다'},
+  {id:'reverse',name:'역회전 베기',cooldown:900,duration:300,description:'검이 0.3초 만에 반대 방향으로 한 바퀴를 휘두른다 (검 회전 속도가 빨라질수록 이 시간도 비례해서 짧아진다)'},
   {id:'giant',name:'거대 검',cooldown:8000,duration:3000,description:'3초간 검이 65% 길어지고 적을 밀쳐낸다 · 피해 ×1.5 (다른 길이 증가와 곱해진다)'},
   {id:'accel',name:'회전 가속',cooldown:8000,duration:3000,description:'3초간 검 회전 속도 ×2.5 (다른 회전 증가와 곱해진다)'},
   {id:'thrust',name:'찌르기',cooldown:3500,duration:350,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격한다 · 각각 피해 ×2.4, 적중 시 2초 기절'},
@@ -166,6 +178,7 @@ function offerCount(level) {return Math.floor(level/3);}
 function available(a,owned,loadout) {
   const kit=kitOf(loadout);
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
+  if (a.needsAugment && !(owned||[]).includes(a.needsAugment)) return false;
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));
 }
@@ -243,18 +256,23 @@ function modifiers(owned) {
   const n=id=>{const a=AUGMENTS.find(a=>a.id===id);return Math.min(rank(owned,id),a?stackMax(a):0);},has=id=>n(id)>0;
   const own={};(owned||[]).forEach(id=>{own[id]=true;});
   return {own, spin:1+.3*n('spin'),
-    hasteCooldown:Math.max(1-CAPS.cooldownReduction,.9**n('haste')*(has('perpetual')?.7:1)*(has('timeSplitter')?.85:1)),
+    hasteCooldown:.9**n('haste')*(has('perpetual')?.7:1)*(has('timeSplitter')?.85:1),
     length:Math.min(CAPS.length,(1+.3*n('length'))*(has('colossus')?1.6:1)*(has('titanForm')?2:1)), width:has('titanForm')?1.5:1,
-    giantDuration:3000+1000*n('duration'), giantCooldownCut:1000*n('duration'), thrustCooldown:.9**(n('reach')+n('pierce')+n('twin')), dashInvulnerable:660+(has('hookStep')||has('chainRush')?400:0), fortressLength:has('fortress')?1.3:1, reach:1+.75*n('reach')+.5*n('pierce'), pierce:1,
+    giantDuration:3000+1000*n('duration'), giantCooldownCut:1000*n('duration'),
+    reverseCooldown:has('xQ01')?.9:1, thrustCooldown:.9**(n('reach')+n('pierce')+n('twin')+n('xQ02')), giantCooldown:has('xW01')?.8:1,
+    twinBladeCooldown:has('xR01')?.8:1, turretCooldown:has('xR02')?.9:1, slamCooldown:has('xR03')?.7:1,
+    dashInvulnerable:660+(has('hookStep')||has('chainRush')?400:0), fortressLength:has('fortress')?1.3:1, reach:1+.75*n('reach')+.5*n('pierce'), pierce:1,
     hpScale:has('colossus')?1.5:1, hpCapRatio:has('glassCannon')?.75:1,
     movement:(1+.25*n('fleet'))*(has('titanForm')?.85:1),
     damageTaken:Math.max(1-CAPS.damageReduction,.9**n('armor')), thornsPower:has('thorns')?1.5:0,
-    lightningChance:has('lightning')?.3:0, corpseBomb:has('corpseBomb')?.15:0, orbs:has('orb')?6:0,
+    lightningChance:has('lightning')?.3:0, corpseBomb:has('corpseBomb')?2:0, orbs:has('orb')?(has('orbPrism')?12:6):0, orbRegen:has('orbPrism')?750:1500,
+    critChance:.2*n('critEdge')+.1*n('keenEye')+(has('critLord')?.15:0), critDamage:(2+.5*n('heavyCrit'))*(has('critLord')?1.5:1),
+    blinkCooldown:(has('blinkStrike')?.8:1)*(has('xD01')?.7:1), ghostCooldown:has('xD02')?.9:1,
     vampireHeal:8*n('vampire'), longThrow:1+.25*n('longThrow'), throwSize:1+.15*n('longThrow'), boomerangCooldown:.9**n('longThrow'),
-    momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**n('momentum'), xpScale:(has('harvest')?1.25:1)*(has('scent')?1.25:1), contactTaken:has('thorns')?.2:1,
-    damageScale:(has('glassCannon')?1.5:1)*(has('titanForm')?1.5:1)*(has('debt')?1.25:1),
-    healScale:has('debt')?.8:1, magnet:has('scent'),
-    thrustCharges:has('twin')?3:1,
+    momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**n('momentum')*(has('xE02')?.8:1), xpScale:(has('harvest')?1.25:1)*(has('scent')?1.25:1), contactTaken:has('thorns')?.2:1,
+    damageScale:(has('glassCannon')?1.5:1)*(has('titanForm')?2:1)*(has('debt')?1.5:1),
+    healScale:has('debt')?.5:1, magnet:has('scent'),
+    thrustCharges:has('twin')?3:1, extraBlades:(has('extraBlade')?1:0)+(has('bladeStorm')?2:0),
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
     tip:has('tip'),quake:has('quake'),pursuit:has('pursuit'),execute:has('execute'),
     twin:has('twin'),spoils:has('spoils'),immortal:has('immortal'),
@@ -265,7 +283,7 @@ function modifiers(owned) {
     turretTwin:has('turretTwin'),aftershock:has('aftershock'),wildfire:has('wildfire'),frenzy:has('frenzy'),
     glassCannon:has('glassCannon'),mirror:has('mirror'),chrono:has('chrono'),
     bladeStorm:has('bladeStorm'),stormLord:has('stormLord'),perpetual:has('perpetual'),titanForm:has('titanForm'),
-    chainReaction:has('chainReaction'),firstBeat:has('firstBeat'),breather:has('breather'),accent:has('accent'),critEdge:has('critEdge'),stormMath:has('stormMath'),brink:has('brink'),guardians:has('guardians'),vampLord:has('vampLord'),gravity:has('gravity')};
+    chainReaction:has('chainReaction'),firstBeat:has('firstBeat'),breather:has('breather'),critEdge:has('critEdge'),stormMath:has('stormMath'),brink:has('brink'),guardians:has('guardians'),vampLord:has('vampLord'),gravity:has('gravity')};
 }
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
 function hpCap(hpmax,owned) {return Math.round((hpmax||100)*modifiers(owned).hpCapRatio);}
@@ -280,8 +298,10 @@ function resolveDamage(p,amount,now) {
   amount=Math.round(amount*modifiers(p.augments).damageTaken);
   const absorbed=Math.min(shield,amount); shield-=absorbed;
   let hp=p.hp-(amount-absorbed), reviveUsed=!!p.reviveUsed, invulnerableUntil=p.invulnerableUntil || 0;
-  if (hp<=0 && modifiers(p.augments).immortal && !reviveUsed) {hp=1;reviveUsed=true;invulnerableUntil=now+2000;}
-  return {hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil};
+  let reviveHealAt;
+  if (hp<=0 && modifiers(p.augments).immortal && !reviveUsed) {hp=1;reviveUsed=true;invulnerableUntil=now+2000;reviveHealAt=now+2000;}
+  // 불사: after the 2s invulnerability the arena heals 30% (see settleRevive).
+  return reviveHealAt?{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil,reviveHealAt}:{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil};
 }
 const CHARGE={speed:520,duration:550,distance:286};
 function chargeDestination(x,y,dx,dy){

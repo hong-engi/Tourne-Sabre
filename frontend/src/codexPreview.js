@@ -27,7 +27,7 @@
   function anchorPos(f,me,end){
     if(f.at==='origin')return {x:0,y:0};
     if(f.at==='dest')return end;
-    if(f.at==='nearest')return {x:FOES[0][0],y:FOES[0][1]};
+    if(f.at==='nearest'||f.at==='nearestPoint')return {x:FOES[0][0],y:FOES[0][1]};
     if(f.at==='point'||f.at==='front')return {x:me.x,y:me.y-(f.off||f.len||250)};
     return me;}
   function drawSword(ctx,x,y,a,len,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';
@@ -84,9 +84,10 @@
       const col=f.status&&(f.status.slow||f.status.root)&&!f.power?'120,200,255':f.status&&f.status.burn?'255,140,60':f.status&&f.status.bleed?'230,60,80':'255,235,170';
       ctx.save();const flight=f.flight&&t>=0?Math.min(f.flight.range,t/1000*f.flight.speed):0;const pcx=P(c.x,c.y-flight),cx=pcx[0],cy=pcx[1];ctx.translate(cx,cy);
       ctx.save();ctx.scale(SC,SC);
+      if(f.centered&&f.len){const a=-Math.PI/2+(f.angle||0);ctx.translate(-Math.cos(a)*f.len/2,-Math.sin(a)*f.len/2);}
       const rendered=zoneFx.draw(ctx,{skill:item.id==='xQ01'?'reverse':item.previewSkill||item.id,
         tag:f.tag,kind:f.shape,angle:-Math.PI/2+(f.angle||0),r:f.r,length:f.len,width:f.w,spread:f.spread,
-        age:t,armIn:st-t,left:st+live-t,every:f.every,warn:f.warn,echo:f.echo,echoLead:f.echoLead!==false,castX:0,castY:0},{reduced:reduce,tint:'120,230,220'});
+        age:t,armIn:st-t,left:st+live-t,every:f.every,warn:f.warn,red:!!f.red,echo:f.echo,echoLead:f.echoLead!==false,castX:0,castY:0},{reduced:reduce,tint:'120,230,220'});
       ctx.restore();if(rendered){ctx.restore();return;}
       ctx.rotate(f.angle||0);
       ctx.beginPath();

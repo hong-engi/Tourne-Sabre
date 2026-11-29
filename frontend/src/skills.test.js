@@ -90,10 +90,10 @@ test('turret stands where it was placed, twin blade mirrors the sword, boomerang
   updateWeapon(p,950,.02);expect(blade('boomerang')).toBeUndefined();
   updateWeapon(p,6100,.02);expect(blade('turret')).toBeUndefined();expect(blade('twin')).toBeUndefined();
 });
-test('haste multiplies cooldowns by 0.9 per copy and stops at the 60% cap',()=>{
+test('haste multiplies cooldowns by 0.9 per copy without a 60% cap',()=>{
   const p=loadoutPlayer(['slam','dash','turret','boomerang']);p.augments=Array(30).fill('haste');
   const bar=skillSnapshot(p,0);
-  expect(bar[0].cooldown).toBeCloseTo(9000*.4);expect(bar[0].cooldown).toBeGreaterThan(0);
+  expect(bar[0].cooldown).toBeCloseTo(9000*.9**30);expect(bar[0].cooldown).toBeGreaterThan(0);
 });
 test('extra swords share the circle evenly instead of overlapping',()=>{
   const p=loadoutPlayer(['twinBlade','giant','accel','thrust']);p.augments=['doubleEdge'];
@@ -233,4 +233,18 @@ test('bloodlust kills refresh every stack while the streak lasts',()=>{
   const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['bloodlust'];
   addKills(p,2,0);addKills(p,1,3500);
   expect(p.skills.bloodlust).toEqual([7500,7500,7500]);
+});
+
+test('reverse scales with spin speed, xR01 spins opposite, xR02 keeps turret alive',()=>{
+  const p=loadoutPlayer(['reverse','twinBlade','turret','giant']);
+  p.augments=['spin','spin','spin','spin','xR01','xR02'];
+  expect(activate(p,'KeyQ',1000)).toBe('reverse');
+  expect(p.skills.until.reverse).toBe(1000+Math.round(300/2.2));
+  expect(activate(p,'KeyW',2000)).toBe('twinBlade');
+  updateWeapon(p,2050,.05);
+  const twin=p.blades.find(b=>b.blade==='twin');
+  expect(twin).toBeDefined();expect(twin.twinToken).toBe(1);
+  expect(activate(p,'KeyE',3000)).toBe('turret');
+  expect(activate(p,'KeyE',3100)).toBe('turretRecall');
+  expect(p.skills.turrets[0].until).toBeGreaterThan(3100);
 });
