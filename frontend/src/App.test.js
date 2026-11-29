@@ -1,6 +1,6 @@
 import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import App from './App';
-import {makePlayer, activateSkill} from './canvas';
+import {makePlayer, activateSkill, setManualPause, sendPlaytestMemo, captureScreenshot} from './canvas';
 import {DEFAULT_SKILLS, DEFAULT_SPELLS} from './gameRules';
 const defaults = {skills: DEFAULT_SKILLS, spells: DEFAULT_SPELLS};
 
@@ -9,18 +9,20 @@ jest.mock('./canvas', () => {
   return {
     __esModule: true,
     default: function MockCanvas({onStatus, myref}) {
-      React.useEffect(() => {onStatus({name: 'Sabre', hp: 80, hpmax: 108, xp: 90, lv: 2}, true);}, [onStatus]);
+      React.useEffect(() => {onStatus({name: 'Sabre', hp: 80, hpmax: 108, xp: 90, lv: 2, ...(global.mockHudExtra || {})}, true);}, [onStatus]);
       return <button onClick={() => myref.current.appearThis({lv: 3, xp: 210})}>Simulate death</button>;
     },
     makePlayer: jest.fn(() => Promise.resolve()),
     activateSkill: jest.fn(),
     setManualPause: jest.fn(),
     toggleManualPause: jest.fn(),
+    captureScreenshot: jest.fn(() => 'data:image/jpeg;base64,AAAA'),
+    sendPlaytestMemo: jest.fn(() => Promise.resolve({ok: true, t: 5, screenshot: 'shots/x.jpg'})),
     switchMode: jest.fn(() => Promise.resolve()),
   };
 });
 
-afterEach(() => {jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
+afterEach(() => {delete global.mockHudExtra;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
 
 test('a blank name joins with a random adjective+noun nickname and allows re-entry', async () => {
   jest.spyOn(Math,'random').mockReturnValue(0);
@@ -52,4 +54,34 @@ test('keeps the join form available when the backend rejects entry and supports 
   expect(makePlayer).toHaveBeenCalledWith('Sabre', defaults, 'pvp');
   expect(await screen.findByRole('alert')).toHaveTextContent('unavailable');
   expect(screen.getByRole('button', {name: /enter the arena/i})).toBeEnabled();
+});
+
+test('T (ㅅ) opens a memo with a screenshot on the augment screen without changing the pause', async () => {
+  global.mockHudExtra = {augmentMenuOpen: true, augments: [], augmentOffer: null};
+  captureScreenshot.mockReturnValue('data:image/jpeg;base64,AAAA');
+  sendPlaytestMemo.mockResolvedValue({ok: true, t: 5});
+  render(<App/>);
+  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+  await waitFor(() => expect(screen.getByRole('dialog', {name: /증강/})).toBeInTheDocument());
+  fireEvent.keyDown(document.body, {key: 'ㅅ', code: 'KeyT'});
+  const dialog = await screen.findByRole('dialog', {name: '플레이 메모'});
+  expect(dialog).toBeInTheDocument();
+  expect(setManualPause).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('플레이테스트 메모'), {target: {value: '증강이 너무 약함'}});
+  fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
+  await waitFor(() => expect(screen.queryByRole('dialog', {name: '플레이 메모'})).not.toBeInTheDocument());
+  expect(sendPlaytestMemo).toHaveBeenCalledWith('증강이 너무 약함', expect.objectContaining({screen: 'augment', screenshot: 'data:image/jpeg;base64,AAAA', voice: false}));
+  expect(setManualPause).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog', {name: /증강/})).toBeInTheDocument();
+});
+
+test('T during PvE play pauses and resumes after the memo', async () => {
+  render(<App/>);
+  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+  await waitFor(() => expect(screen.getByRole('region', {name:'전투 스킬'})).toBeInTheDocument());
+  fireEvent.keyDown(document.body, {key: 'ㅅ', code: 'KeyT'});
+  expect(await screen.findByRole('dialog', {name: '일시정지'})).toBeInTheDocument();
+  expect(setManualPause).toHaveBeenCalledWith(true);
+  fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
+  await waitFor(() => expect(setManualPause).toHaveBeenCalledWith(false));
 });

@@ -77,3 +77,13 @@ test('pause memos go into the run timeline and memos.jsonl right away', () => {
   log.tick([p], new EnemyArena(()=>0), 13000);
   assert.equal(log.end(p._id, 'kill', 20000).memos, 1);
 });
+
+test('memo screenshots are written to shots/ and linked from the memo row', () => {
+  const out = memory(), log = new PlayLogger({dir:'/logs', write:out.write});
+  const data = Buffer.from([0xff, 0xd8, 0xff]);
+  const row = log.memo('abcdef123456', '증강 화면 메모', {screen:'augment'}, Date.UTC(2026, 10, 30), {ext:'jpg', data});
+  assert.equal(row.screenshot, 'shots/2026-11-30T00-00-00-000Z_abcdef12.jpg');
+  assert.ok('/logs/' + row.screenshot in out.files);
+  assert.equal(JSON.parse(out.files['/logs/memos.jsonl'].trim()).screenshot, row.screenshot);
+  assert.equal(log.memo('x', 'no shot', {}, 1).screenshot, undefined);
+});

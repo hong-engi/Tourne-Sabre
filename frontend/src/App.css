@@ -475,3 +475,6 @@ button.augment-card:disabled { cursor: default; opacity: .6; }
 .pause-memo-hint, .pause-memo-auto, .pause-memo-status { font: 12px system-ui, sans-serif; color: #a9bdb0; }
 .pause-memo-auto { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
 .pause-memo-status { margin: 8px 0 0; }
+.pause-memo-overlay { z-index: 11; }
+.pause-memo-shot { display: flex; gap: 8px; align-items: center; margin-top: 10px; font: 12px system-ui, sans-serif; color: #a9bdb0; }
+.pause-memo-shot img { width: 96px; height: auto; border: 1px solid #ffffff33; border-radius: 3px; }

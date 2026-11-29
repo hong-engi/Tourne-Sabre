@@ -147,3 +147,19 @@ test('ESC-opened dictation does not auto-finish', () => {
     jest.useRealTimers();
   }
 });
+
+test('the screenshot taken when the memo opened is attached unless unchecked', async () => {
+  const onSave = jest.fn().mockResolvedValue({ok: true, t: 3, screenshot: 'shots/a.jpg'});
+  const shot = 'data:image/jpeg;base64,AAAA';
+  render(<PauseMemo paused={false} context={{screen: 'augment', offer: ['a', 'b'], screenshot: shot}} onSave={onSave} onResume={jest.fn()}/>);
+  expect(screen.getByRole('dialog', {name: '플레이 메모'})).toBeInTheDocument();
+  const box = screen.getByLabelText('플레이테스트 메모');
+  fireEvent.change(box, {target: {value: '첫 메모'}});
+  fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
+  await waitFor(() => expect(onSave).toHaveBeenCalledWith('첫 메모', {screen: 'augment', offer: ['a', 'b'], voice: false, screenshot: shot}));
+  expect(await screen.findByRole('status')).toHaveTextContent('스크린샷 포함');
+  fireEvent.click(screen.getByLabelText(/스크린샷 첨부/));
+  fireEvent.change(box, {target: {value: '둘째 메모'}});
+  fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
+  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith('둘째 메모', {screen: 'augment', offer: ['a', 'b'], voice: false}));
+});

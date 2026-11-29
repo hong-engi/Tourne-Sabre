@@ -27,12 +27,14 @@ const VOICE_ERRORS = {
   network: '음성 인식 서버에 연결하지 못했습니다.',
 };
 
-export default function PauseMemo({onSave, onResume, listen = false}) {
+export default function PauseMemo({onSave, onResume, listen = false, paused = true, context}) {
   const [text, setText] = useState('');
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);
   const [status, setStatus] = useState('');
   const [autoVoice, setAutoVoice] = useState(loadAutoVoice);
+  const screenshot = context && context.screenshot;
+  const [withShot, setWithShot] = useState(true);
   const recRef = useRef(null);
   const usedVoice = useRef(false);
   const textRef = useRef(null);
@@ -102,16 +104,17 @@ export default function PauseMemo({onSave, onResume, listen = false}) {
     if (!body) return false;
     const voice = usedVoice.current;
     setText(''); setInterim(''); usedVoice.current = false;
+    const {screenshot: shot, ...extra} = context || {};
     try {
-      const res = await onSave(body, {voice});
-      setStatus(`저장됨${res && res.t != null ? ` · 전투 ${Math.round(res.t)}초` : ''}`);
+      const res = await onSave(body, {...extra, voice, ...(shot && withShot ? {screenshot: shot} : {})});
+      setStatus(`저장됨${res && res.t != null ? ` · 전투 ${Math.round(res.t)}초` : ''}${res && res.screenshot ? ' · 스크린샷 포함' : ''}`);
       return true;
     } catch (err) {
       setText(body);
       setStatus(`저장 실패: ${(err && err.message) || err}`);
       return false;
     }
-  }, [onSave]);
+  }, [onSave, context, withShot]);
 
   // Saving before resuming must not lose the draft if the request fails.
   const resume = useCallback(async () => {
@@ -149,11 +152,11 @@ export default function PauseMemo({onSave, onResume, listen = false}) {
     try { window.localStorage.setItem(AUTO_VOICE_KEY, on ? '1' : '0'); } catch (err) {}
   };
 
-  return <div className="augment-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
+  return <div className="augment-overlay pause-memo-overlay" role="dialog" aria-modal="true" aria-label={paused ? '일시정지' : '플레이 메모'}>
     <div className="augment-panel pause-memo">
       <div className="augment-header" style={{display:'block'}}>
-        <h2>일시정지</h2>
-        <p>떠오른 피드백을 적거나 말하세요. ESC를 누르면 저장하고 다시 시작합니다.{Recognition ? ' 플레이 중 T 키를 누르면 바로 음성 메모를 시작하고, 말이 끝나면 저절로 저장하고 이어서 합니다. 다시 T를 누르면 바로 끝냅니다.' : ''}</p>
+        <h2>{paused ? '일시정지' : '플레이테스트 메모'}</h2>
+        <p>떠오른 피드백을 적거나 말하세요. ESC를 누르면 저장하고 {paused ? '다시 시작합니다' : '닫습니다'}.{context && context.screen === 'pvp' ? ' PvP에서는 게임이 멈추지 않습니다.' : ''}{Recognition ? ' 게임 중 어디서든 T 키를 누르면 바로 음성 메모를 시작하고, 말이 끝나면 저절로 저장하고 이어서 합니다. 다시 T를 누르면 바로 끝냅니다.' : ''}</p>
       </div>
       <textarea
         ref={textRef}
@@ -176,6 +179,10 @@ export default function PauseMemo({onSave, onResume, listen = false}) {
         <button type="button" className="mode-switch-btn" onClick={save}>저장 (⌘/Ctrl+Enter)</button>
         <button type="button" className="mode-switch-btn pause-memo-resume" onClick={resume}>계속하기 (ESC)</button>
       </div>
+      {screenshot && <label className="pause-memo-shot">
+        <input type="checkbox" checked={withShot} onChange={e => setWithShot(e.target.checked)}/>
+        <img src={screenshot} alt="메모를 연 순간의 게임 화면"/> 스크린샷 첨부
+      </label>}
       {Recognition && <label className="pause-memo-auto">
         <input type="checkbox" checked={autoVoice} onChange={toggleAutoVoice}/> 일시정지하면 바로 듣기
       </label>}

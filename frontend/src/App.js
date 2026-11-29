@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,toggleManualPause,sendPlaytestMemo,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
 import SkillBar from './SkillBar';
@@ -29,7 +29,8 @@ export default function App() {
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState('');
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
-  const [voiceMemo, setVoiceMemo] = useState(false);
+  // Open memo: {listen, paused, context: {screen, offer, screenshot}}.
+  const [memo, setMemo] = useState(null);
   const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
   const [touchOverride, setTouchOverride] = useState(null);
   const touchMode = touchOverride !== null ? touchOverride : detectedTouch;
@@ -92,23 +93,41 @@ export default function App() {
   const skillPaused = (hud && hud.augmentMenuOpen && !hud.augmentLive) || manualPaused || stealthLeft > 0;
   const movePaused = !!(hud && ((hud.augmentMenuOpen && !hud.augmentLive) || manualPaused));
 
+  const augmentOpen = !!(hud && !isPvp && hud.augmentMenuOpen);
+  const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp);
+
+  const openMemo = useCallback((listen, pause, screen) => {
+    const context = {screen, screenshot: captureScreenshot() || undefined};
+    if (screen === 'augment' && hud && hud.augmentOffer) context.offer = hud.augmentOffer.options;
+    setMemo({listen, paused: pause, context});
+    if (pause) setManualPause(true);
+  }, [hud]);
+
+  const closeMemo = useCallback(() => {
+    const paused = memo ? memo.paused : true;
+    setMemo(null);
+    if (paused) setManualPause(false);
+  }, [memo]);
+
   useEffect(() => {
-    if (!active || !hud || isPvp || hud.augmentMenuOpen) return;
+    if (!active || !hud) return;
     const onKeyDown = e => {
-      if ((e.key === 'Escape' || e.code === 'Escape') && !e.defaultPrevented) {
+      if (e.defaultPrevented || memoShown) return;
+      if (e.key === 'Escape' || e.code === 'Escape') {
+        if (isPvp || augmentOpen) return;
         e.preventDefault();
-        setVoiceMemo(false);
-        toggleManualPause();
-      } else if (e.code === VOICE_MEMO_CODE && !e.defaultPrevented && !e.repeat && !hud.manualPaused) {
-        // Voice memo shortcut: pause and start dictation right away.
+        openMemo(false, true, 'pause');
+      } else if (e.code === VOICE_MEMO_CODE && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey
+        && !(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]'))) {
+        // Voice memo shortcut, everywhere in a run: dictate right away. PvE play
+        // pauses; the augment screen is already paused; PvP keeps running.
         e.preventDefault();
-        setVoiceMemo(true);
-        setManualPause(true);
+        openMemo(true, !isPvp && !augmentOpen, isPvp ? 'pvp' : augmentOpen ? 'augment' : 'play');
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, hud, isPvp]);
+  }, [active, hud, isPvp, augmentOpen, memoShown, openMemo]);
 
   async function handleModeSwitch(target) {
     if (switching) return;
@@ -180,8 +199,8 @@ export default function App() {
       </div>
     </section>}
     {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
-    {active && hud && !isPvp && !hud.augmentMenuOpen && manualPaused && (
-      <PauseMemo listen={voiceMemo} onSave={sendPlaytestMemo} onResume={()=>{setVoiceMemo(false);setManualPause(false);}}/>
+    {active && hud && memoShown && (
+      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} onSave={sendPlaytestMemo} onResume={closeMemo}/>
     )}
   </main>;
 }
