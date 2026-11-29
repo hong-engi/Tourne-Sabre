@@ -22,7 +22,7 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
   const app = express();
 
   app.use(cors());
-  app.use(bodyParser.json());
+  app.use(bodyParser.json({ limit: '8mb' })); // memo screenshots
   app.use(bodyParser.urlencoded({ extended: true }));
 
   app.use('/map', mapRouter);

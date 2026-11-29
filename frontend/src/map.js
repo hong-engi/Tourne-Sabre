@@ -329,8 +329,8 @@ class MapState {
     const row=(await api.post(`/player/${player.id}/spell`,{spell})).data;
     if(row)this.applyRecord(player,row);return row;
   }
-  async sendMemo(player,text,ctx){
-    return (await api.post(`/player/${player.id}/memo`,{text,ctx})).data;
+  async sendMemo(player,text,ctx,screenshot){
+    return (await api.post(`/player/${player.id}/memo`,screenshot?{text,ctx,screenshot}:{text,ctx})).data;
   }
   async rerollAugment(player,index){
     if(this.hasLiveSocket()){

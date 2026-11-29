@@ -97,15 +97,17 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  const first=c.spawn(boom,'stalker'),second=c.spawn(boom,'stalker'),third=c.spawn(boom,'stalker');
  first.x=0;first.y=-110;first.hp=1;second.x=0;second.y=-220;second.hp=5;third.x=0;third.y=-330;third.hp=500;third.hpmax=500;
  const r=c.attack(boom,1000);assert.equal(second.hp,0);assert.equal(third.hp,490);assert.ok(c.orbs.reduce((s,o)=>s+o.xp,0)>=first.xp+second.xp);
- // Vampire lord heals 5% of sword damage (uncapped).
+ // Vampire lord heals 2% of all damage dealt (uncapped).
  const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:41,augments:['vampLord']});
  const target=d.spawn(vamp,'charger');target.hp=target.hpmax=5000;target.x=0;target.y=-110;
- assert.equal(d.attack(vamp,1000).heal,Math.round(rules.stats(vamp.lv,[]).damage*.05));
+ assert.equal(d.attack(vamp,1000).heal,Math.round(rules.stats(vamp.lv,[]).damage*.02));
+ // Non-sword damage (skills, procs) credited to the knight counts too.
+ d.damageEnemy(target,1000,String(vamp._id));assert.equal(d.attack({...vamp,sw_angle:Math.PI},1100).heal,20);
 });
 
 test('turret skills use 80% damage, including thrust, dash and copied blades',()=>{
  for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',12],[{},'turret-1/twin',8],[{},'turret-1/boomerang',12]]) {
-  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],skillState});
+  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],augments:['turretCommand'],skillState});
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   q.poses=[{blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:999}];
   assert.equal(a.attack(q,1000).hits.find(h=>h.id===e.id).damage,expected,blade);
@@ -118,8 +120,24 @@ test('turret skills use 80% damage, including thrust, dash and copied blades',()
  }
 });
 
+test('without 분신 지휘 a turret only swings its own sword',()=>{
+ const pose=(blade,extra={})=>({blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,...extra});
+ const hitOf=(blade,extra)=>{
+  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','giant','twinBlade','slam']});a.nextSpawn=Infinity;
+  const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
+  return a.attack({...q,poses:[pose(blade,extra)]},1000).hits.find(h=>h.id===e.id);
+ };
+ assert.equal(hitOf('turret-1').damage,8,'plain 80% sword');
+ assert.equal(hitOf('turret-1',{skillState:{giant:true}}).damage,8,'skill states are ignored');
+ assert.equal(hitOf('turret-1/twin'),undefined,'copied blades need 분신 지휘');
+ const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','slam']});a.nextSpawn=Infinity;
+ const e=a.spawn(q,'stalker');e.x=1000;e.y=0;e.hp=e.hpmax=500;
+ a.attack({...q,poses:[pose('turret-1')],bursts:[{kind:'slam',x:900,y:0,source:'turret-1'}]},1000);
+ assert.equal(e.hp,500,'turret slams need 분신 지휘');
+});
+
 test('two turrets slam and aftershock independently at their origins with server cooldowns',()=>{
- const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','slam','thrust','dash'],augments:['aftershock','turretTwin']});
+ const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','slam','thrust','dash'],augments:['aftershock','turretTwin','turretCommand']});
  const pose=(id,x)=>({blade:`turret-${id}`,x,y:0,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
  q.poses=[pose(1,900),pose(2,1400)];
  const foes=[100,1000,1500].map(x=>{const e=a.spawn(q,'stalker');e.x=x;e.y=0;e.hp=e.hpmax=500;return e;});
@@ -172,7 +190,7 @@ test('slam reaches farther, interrupts a charger, and applies three seconds of h
 });
 
 test('turret main swords inherit tip and main-hit augment hooks and keep their own cast buffs',()=>{
- const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','giant','accel'],augments:['tip','frostlet']});
+ const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','giant','accel'],augments:['tip','frostlet','turretCommand']});
  const e=a.spawn(q,'charger',1000,{x:900,y:130});e.hp=500;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState:{giant:true}};
  const hit=a.attack({...q,poses:[pose]},1000).hits.find(h=>h.id===e.id);
@@ -180,7 +198,7 @@ test('turret main swords inherit tip and main-hit augment hooks and keep their o
 });
 
 test('turret copies cast expansion skills with their exclusive augments at the turret position',()=>{
- const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','iaido','giant','accel'],augments:['horizon']});a.nextSpawn=Infinity;a.lastTime=1000;
+ const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','iaido','giant','accel'],augments:['horizon','turretCommand']});a.nextSpawn=Infinity;a.lastTime=1000;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
  const burst={kind:'cast',id:'iaido',x:900,y:0,ox:900,oy:0,dx:1,dy:0,source:'turret-1'};
  a.attack({...q,poses:[pose],bursts:[burst]},1000);

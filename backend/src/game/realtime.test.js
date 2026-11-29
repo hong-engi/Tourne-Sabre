@@ -50,7 +50,11 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(p.physicsSeq, 1);
 
   // Client syncs old position with ack.x=0 and enough XP for the first milestone offer.
-  const synced = progression.syncSync({
+  // Fix the offer roll so the first option is a silver card that leaves incoming damage alone.
+  const random = Math.random;
+  Math.random = () => 0;
+  let synced;
+  try { synced = progression.syncSync({
     id: 'p1',
     pos: { x: 12, y: 20 },
     speed: { x: 1, y: 0 },
@@ -61,7 +65,7 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
     sw_speed: 0.1,
     xp: 230,
     physicsAck: { seq: 0, x: 0, y: 0, vx: 0, vy: 0 },
-  });
+  }); } finally { Math.random = random; }
   assert.equal(synced.x, 52, 'unacked physics dx preserved');
   assert.equal(synced.y, 5, 'unacked physics dy preserved');
   assert.equal(synced.vx, 4, 'unacked physics dvx/30 preserved');

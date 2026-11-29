@@ -24,7 +24,7 @@ test('every new type spawns, acts and survives a long simulated fight without er
 test('normal types unlock by threat level; elites and bosses arrive at milestones',()=>{
   let seed=7;const a=new EnemyArena(()=>(seed=(seed*16807)%2147483647)/2147483647);
   const early=new Set(),late=new Set();
-  for (let i=0;i<400;i++) {early.add(a.pickType(1));late.add(a.pickType(15));}
+  for (let i=0;i<400;i++) {early.add(a.pickType(1));late.add(a.pickType(20));}
   assert.ok(!early.has('magnet')&&late.has('magnet'));
   assert.ok(!late.has('warden')&&!late.has('swordsaint')&&!late.has('egg'));
   assert.deepEqual(encounterFor(3),{tier:'elite',type:'duelist'});

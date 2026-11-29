@@ -570,13 +570,17 @@ function actor(ctx, p, own, x, y, time, reduced) {
   const bossBuff=own?(p.bossBuffUntil||0)>sNow:!!p.bossBuff;
   const poisoned=own?(p.poisonUntil||0)>sNow||!!p.poisoned:!!p.poisoned;
   const ghost=own&&p.combatState?.ghost;
+  // 유체화 leaves a soft blue trail of body silhouettes along the path it moved.
+  if(own){ctx.save();ctx.translate(-p.pos.x,-p.pos.y);
+    silhouetteTrail(ctx,`ghost:${p.id}`,!!ghost,p.pos,'knight',width,height,{x:0,y:-step},time,reduced,{ms:420,colors:['#8fe6ff'],alpha:.4,minGap:6});
+    ctx.restore();}
   if(stealthed){
     ctx.save();
     ctx.setLineDash([5,4]);
     circle(ctx,0,0,p.r+11,'#6ee7ff18','#7eeeffcc',2);
     ctx.restore();
     ctx.globalAlpha*=.42;
-  } else if(ghost){circle(ctx,0,0,p.r+8,'#7fe3ff22','#9eeaffaa',1.5);ctx.globalAlpha=.5;}
+  } else if(ghost)ctx.globalAlpha=.5;
   if(bossBuff){
     const pulse=reduced?0:Math.sin(time/160)*2;
     circle(ctx,0,0,p.r+14+pulse,'#ffd87a12','#ffd87acc',2);
@@ -1360,28 +1364,34 @@ function drawBossRing(ctx,me,size,time,reduced,ring){
 // Swordsaint gap-close rush: sandevistan-style afterimages, a short trail of
 // body silhouettes cycling cyan → magenta → lime that fade within 0.5s.
 const RUSH_TRAIL_MS=520,RUSH_COLORS=['#5ef2ff','#ff5ee8','#a6ff6e'];
-const rushTrails=new Map();
-function drawRushTrail(ctx,e,me,size,time,reduced){
-  let trail=rushTrails.get(e.id);
-  if(e.phase==='rush'){
-    if(!trail)rushTrails.set(e.id,trail=[]);
+// Body-silhouette afterimages shared by the swordsaint rush and the player's
+// 유체화: while `active`, sample the actor's world position; each sample fades out.
+const silhouetteTrails=new Map();
+function silhouetteTrail(ctx,key,active,pos,art,drawW,drawH,origin,time,reduced,{ms,colors,alpha,minGap=0}){
+  let trail=silhouetteTrails.get(key);
+  if(active){
+    if(!trail)silhouetteTrails.set(key,trail=[]);
     const last=trail[trail.length-1];
-    if(!last||time-last.t>=28)trail.push({x:e.x,y:e.y,t:time});
+    if(!last||(time-last.t>=28&&Math.hypot(pos.x-last.x,pos.y-last.y)>=minGap))trail.push({x:pos.x,y:pos.y,t:time});
   }
   if(!trail)return;
-  while(trail.length&&time-trail[0].t>RUSH_TRAIL_MS)trail.shift();
-  if(!trail.length){rushTrails.delete(e.id);return;}
+  while(trail.length&&time-trail[0].t>ms)trail.shift();
+  if(!trail.length){silhouetteTrails.delete(key);return;}
   if(reduced)return;
-  const drawn=enemySpriteExtent('swordsaint',e.r);
   ctx.save();
   trail.forEach((p,i)=>{
-    const age=(time-p.t)/RUSH_TRAIL_MS;
+    const age=(time-p.t)/ms;
     if(age<.04)return;
-    ctx.globalAlpha=Math.max(0,(1-age))*.55;
-    const sx=size.width/2+p.x-me.pos.x,sy=size.height/2+p.y-me.pos.y;
-    spriteSilhouette(ctx,'swordsaint',sx-drawn,sy-drawn,drawn*2,drawn*2,RUSH_COLORS[i%RUSH_COLORS.length]);
+    ctx.globalAlpha=Math.max(0,(1-age))*alpha;
+    const sx=origin.x+p.x,sy=origin.y+p.y;
+    spriteSilhouette(ctx,art,sx-drawW/2,sy-drawH/2,drawW,drawH,colors[i%colors.length]);
   });
   ctx.restore();
+}
+function drawRushTrail(ctx,e,me,size,time,reduced){
+  const drawn=enemySpriteExtent('swordsaint',e.r);
+  silhouetteTrail(ctx,e.id,e.phase==='rush',e,'swordsaint',drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
+    {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
 }
 function drawEnemy(ctx, raw, me, size, time, reduced) {
   const e = enemyPose(raw, time);
@@ -1466,18 +1476,14 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }
   ctx.save(); ctx.translate(x,y);
   const lane=chargeTelegraph(e);
-  // Windup: red arrow to the endpoint. Charge: the remaining lane stays visible in pale gold.
-  if(lane && lane.length>.5){
-    const windup=e.phase==='windup';
+  // Windup only: red arrow to the endpoint. The charge itself draws no lane (the arrow already showed it).
+  if(lane && lane.length>.5 && e.phase==='windup'){
     ctx.save(); ctx.rotate(lane.angle);
-    if (windup) arrowPath(ctx,lane.length+e.r,e.r*1.8);
-    else { ctx.beginPath(); ctx.rect(0,-e.r*.9,lane.length+e.r,e.r*1.8); }
-    ctx.fillStyle = windup ? 'rgba(255,95,78,.18)' : 'rgba(255,80,64,.24)';
-    ctx.fill();
-    if (windup) { ctx.setLineDash([8,7]); ctx.lineDashOffset = reduced ? 0 : -time/40; }
-    ctx.strokeStyle = windup ? '#ff9b87' : '#ff6b57'; ctx.lineWidth = windup ? 1.8 : 2.2;
-    ctx.stroke();
-    if (windup) ctx.setLineDash([]);
+    arrowPath(ctx,lane.length+e.r,e.r*1.8);
+    ctx.fillStyle='rgba(255,95,78,.18)';ctx.fill();
+    ctx.setLineDash([8,7]); ctx.lineDashOffset = reduced ? 0 : -time/40;
+    ctx.strokeStyle='#ff9b87'; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
   }
   if(e.type==='bomber'&&e.phase==='fuse'){

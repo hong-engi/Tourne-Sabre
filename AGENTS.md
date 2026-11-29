@@ -51,6 +51,17 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 - 실제 적용 코드에서 같은 항목에 더하는 보너스는 `+30%`, 별도로 곱하는 배율은 `×1.3배`로 표기한다. 감소 배율도 `×0.9배`처럼 쓴다. 치명타 확률처럼 이미 퍼센트로 표시한 값에 더하는 양은 `+10%p`, 배율에 더하는 양은 `+0.5배`로 쓴다.
 - 발동 확률, 체력 조건, 공격력이나 최대 체력에 비례하는 피해량·회복량·보호막은 `30% 확률`, `최대 체력의 5%`처럼 비율을 그대로 쓴다. 표기만으로 계산 방식을 알 수 있으면 ‘합산’, ‘곱연산’이라는 설명은 생략한다. 효과를 이해하는 데 필요한 발동 조건, 부가 효과, 지속시간, 재사용 대기시간과 실제 상한은 남긴다.
 
+## Subagent Orchestration
+
+The user wants subagents used by default in this project (this counts as their explicit request). The main session orchestrates: it owns judgment, design, effect/pixel-art decisions, and edits to shared hot files. Definitions live in `~/.claude/agents/`.
+
+- `explorer` (Haiku): locating code across many files, e.g. mapping each playtest/Lab memo to its `file:line`. Use it instead of reading widely in the main session.
+- `implementer` (Sonnet): a well-scoped change whose files no other in-flight work touches (e.g. a backend-only feature, `PauseMemo.js` + `playLog.js`). Brief it with goal, files, constraints, and done criteria.
+- `test-runner` (Sonnet): running backend/frontend suites after changes and summarizing failures.
+- Never let two agents edit the same file at once. Changes to `mapdraw.js`, `gameRules.js`, `skills.js`, effects, and pixel art stay in the main session unless they are the only work in flight.
+- Small tasks (a handful of tool calls) stay in the main session; delegating them costs more than it saves.
+- Check a subagent's report against the actual diff/test output before telling the user it is done.
+
 ## Coding Style & Naming Conventions
 
 Use JavaScript, ES module imports in the frontend, and CommonJS in the backend. Match adjacent code: indentation currently varies between two and four spaces. Use PascalCase for components/classes and camelCase for functions/variables; preserve existing API field names such as `sw_angle`. Keep changes focused. Frontend ESLint extends `react-app` and `react-app/jest`; no standalone formatter is configured.
@@ -62,6 +73,8 @@ Use Jest and React Testing Library, placing `*.test.js` files beside source file
 ## Commit & Pull Request Guidelines
 
 Work directly on `main` by default for almost all tasks. Create a new branch only after receiving the user's explicit permission; do not create branches automatically for task isolation or routine workflows. If working on `main` is impractical, explain why and ask for permission before creating a branch.
+
+**큰 변화가 끝나면 무조건 커밋하고 `origin`에 푸시한다** (사용자의 상시 요청이므로 별도 확인 없이 수행). 큰 변화란 기능 추가·밸런스 조정·Lab 메모 반영·여러 파일에 걸친 수정처럼 한 단위로 완료·검증된 작업을 말한다. 테스트가 실패하면 푸시하지 말고 먼저 알린다. 한두 줄 오타 수정 같은 작은 변경은 다음 큰 변화와 함께 푸시해도 된다. 푸시 전에 `git status`로 의도하지 않은 파일(시크릿, `.env.local`, 추적 중인 `backend/node_modules/` 등)이 섞이지 않았는지 확인한다.
 
 History uses short, informal subjects such as `kill added`; no strict convention is established. Write descriptive subjects. PRs should explain behavior changes, link relevant issues, list validation performed, and include screenshots for UI changes.
 

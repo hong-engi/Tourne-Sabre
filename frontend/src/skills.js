@@ -133,7 +133,7 @@ export function activate(player,code,now) {
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
-    for(const t of s.turrets)if(t.until>now){t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};activate(t.copy,code,now);}
+    if(mod.own.turretCommand)for(const t of s.turrets)if(t.until>now){t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};activate(t.copy,code,now);}
     return id;
   }
   recharge(player,now);
@@ -184,8 +184,8 @@ export function activate(player,code,now) {
     const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,
       sw_angle:player.sw_angle,speed:{x:0,y:0},skills:createSkills(),stationary:true,noCooldown:!!player.noCooldown};
     copy.skills.direction=s.direction;
-    // Ongoing weapon buffs also apply when a turret is placed mid-cast.
-    for (const buff of ['giant','accel','twinBlade','reverse']) {
+    // 분신 지휘: ongoing weapon buffs also apply when a turret is placed mid-cast.
+    if (mod.own.turretCommand) for (const buff of ['giant','accel','twinBlade','reverse']) {
       copy.skills.until[buff]=s.until[buff];copy.skills.castAt[buff]=s.castAt[buff];
     }
     s.turrets.push({id:s.turretSeq,x:at.x,y:at.y,born:now,duration:s.until.turret-now,until:s.until.turret,copy});
@@ -199,8 +199,8 @@ export function activate(player,code,now) {
     s.bursts.push({kind:'slam',...at});
     if (mod.aftershock) s.aftershock={at:now+600,...at};
   }
-  // A turret is a stationary copy of the skill caster, excluding recursive summons.
-  if (id!=='turret') for (const t of s.turrets) {
+  // 분신 지휘: the turret copies the caster's skills, excluding recursive summons.
+  if (id!=='turret' && mod.own.turretCommand) for (const t of s.turrets) {
     if (t.until<=now) continue;
     t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};
     activate(t.copy,code,now);
@@ -304,12 +304,14 @@ export function updateWeapon(player,now,dt) {
     updateWeapon(copy,now,dt);
     // Dash reproduces the slash without moving the installed base.
     copy.pos.x=t.x;copy.pos.y=t.y;
-    for (const blade of copy.blades) blades.push({...blade,
+    // Without 분신 지휘 the turret swings only its own sword.
+    const command=mod.own.turretCommand;
+    for (const blade of copy.blades) if (command||blade.blade==='main') blades.push({...blade,
       blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
       x:blade.x??t.x,y:blade.y??t.y,power:blade.power*.8,
       ...(blade.blade==='main'?{born:t.born,until:t.until,duration:t.duration}:{})});
-    for (const burst of copy.skills.bursts.splice(0)) s.bursts.push({...burst,source:`turret-${t.id}`});
-    s.events.push(...copy.skills.events.splice(0));
+    const bursts=copy.skills.bursts.splice(0),events=copy.skills.events.splice(0);
+    if (command) {for (const burst of bursts) s.bursts.push({...burst,source:`turret-${t.id}`});s.events.push(...events);}
   }
 
   // Boomerang: a spinning blade centred on its own position flies out in world

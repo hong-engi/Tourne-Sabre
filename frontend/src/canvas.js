@@ -107,10 +107,26 @@ export async function chooseAugment(id) {
   current.augmentPaused=current.augmentMenuOpen&&!map.sharedArena(current.id);
   addEffect('level',current.pos,'증강 획득');
 }
-export async function sendPlaytestMemo(text,ctx={}) {
+// JPEG of the game canvas for playtest memos (long side capped at 1600px).
+export function captureScreenshot(maxSide=1600) {
+  try {
+    const src=typeof document!=='undefined'&&document.getElementById('gameboard');
+    if(!src||!src.width||!src.height)return null;
+    const k=Math.min(1,maxSide/Math.max(src.width,src.height));
+    const out=document.createElement('canvas');
+    out.width=Math.round(src.width*k);out.height=Math.round(src.height*k);
+    const c=out.getContext('2d');
+    if(!c)return null;
+    c.fillStyle='#000';c.fillRect(0,0,out.width,out.height);
+    c.drawImage(src,0,0,out.width,out.height);
+    const url=out.toDataURL('image/jpeg',.82);
+    return /^data:image\/jpeg;base64,/.test(url)?url:null;
+  } catch(err) {return null;}
+}
+export async function sendPlaytestMemo(text,{screenshot,...ctx}={}) {
   if(!player)throw new Error('플레이 중이 아닙니다');
   const threat=map.threat||{};
-  return map.sendMemo(player,text,{...ctx,mode:player.mode||'pve',threat:threat.level,combatSec:Math.round((threat.elapsed||0)/1000),lv:player.lv,hp:Math.round(player.hp),hpmax:player.hpmax});
+  return map.sendMemo(player,text,{...ctx,mode:player.mode||'pve',threat:threat.level,combatSec:Math.round((threat.elapsed||0)/1000),lv:player.lv,hp:Math.round(player.hp),hpmax:player.hpmax},screenshot);
 }
 export async function rerollAugment(index) {
   if(player)await map.rerollAugment(player,index);

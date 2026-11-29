@@ -24,7 +24,7 @@ const TYPES = {
   stalker:  {r:17,hp:32,speed:120,xp:18,contact:9, unlock:1,mass:.65},
   bomber:   {r:20,hp:26,speed:265,xp:18,contact:0, unlock:6,mass:.8},
   spitter:  {r:21,hp:45,speed:72, xp:24,contact:8, unlock:1,mass:.9},
-  splitter: {r:30,hp:55,speed:48, xp:24,contact:12,unlock:9,mass:1.8,splitXp:8},
+  splitter: {r:30,hp:55,speed:48, xp:24,contact:12,unlock:13,mass:1.8,splitXp:8},
   mite:     {r:13,hp:14,speed:185,xp:0, contact:6, unlock:Infinity,mass:.5},
   ...bestiary.SPECS,
 };
@@ -89,7 +89,7 @@ function orbIndex(blade) {
 }
 function bladeAllowed(blade,mod,kit=[]) {
   const copy=/^turret-\d+\/(.+)$/.exec(blade);
-  if (copy) return kit.includes('turret') && copy[1]!=='main' && !copy[1].startsWith('turret') && bladeAllowed(copy[1],mod,kit);
+  if (copy) return kit.includes('turret') && mod.own.turretCommand && copy[1]!=='main' && !copy[1].startsWith('turret') && bladeAllowed(copy[1],mod,kit);
   if (blade==='main') return true;
   if (blade==='back') return mod.doubleEdge;
   if (/^orb-\d+$/.test(blade)) return Number(blade.slice(4))<mod.orbs;
@@ -111,7 +111,7 @@ function bladePoses(player,arena) {
     // Expansion blades (sk-<kind>-n): the skill engine owns their power.
     const summon=/^turret-\d+\/(sk-.+)$/.exec(blade);
     if (blade.startsWith('sk-')||summon) {
-      if(summon&&!kit.includes('turret'))continue;
+      if(summon&&(!kit.includes('turret')||!mod.own.turretCommand))continue;
       const ownerState=arena&&arena.attackState.get(String(player._id));
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?.8:1);
@@ -129,7 +129,8 @@ function bladePoses(player,arena) {
     const turret=blade.startsWith('turret-'),local=blade.includes('/')?blade.split('/')[1]:blade;
     const kind=local.split('-')[0];
     const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:turret?.8*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0};
-    if(q.skillState&&typeof q.skillState==='object'){
+    // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
+    if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
@@ -211,6 +212,7 @@ class EnemyArena {
     this.sourceImmunity = new Map();
     this.lastHurt = new Map();
     this.rewards = new Map();
+    this.dealtBy = new Map();
     this.attackState = new Map();
     this.playerInfo = new Map();
     this.physics=new CollisionWorld();this.playerCorrections=[];this.skillInit();
@@ -435,6 +437,8 @@ class EnemyArena {
       if (r) r.hits.push({id:e.id,x:e.x,y:e.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:false,...info.flags});
       return;
     }
+    // Every point of damage a player lands, for vampLord and brink.
+    if (credit) this.dealtBy.set(credit,(this.dealtBy.get(credit)||0)+Math.min(amount,e.hp));
     e.hp=Math.max(0,e.hp-amount);
     const r=this.reward(credit),hit=info.hitTarget||e;
     if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
@@ -620,6 +624,7 @@ class EnemyArena {
     for (const id of this.lastAttack.keys()) if (!alive.has(id)) {this.lastAttack.delete(id);this.attackState.delete(id);}
     for (const id of this.invulnerableUntil.keys()) if (!alive.has(id)) this.invulnerableUntil.delete(id);
     for (const id of this.rewards.keys()) if (!living.some(p=>String(p._id)===id)) this.rewards.delete(id);
+    for (const id of this.dealtBy.keys()) if (!alive.has(id)) this.dealtBy.delete(id);
     for (const id of this.playerInfo.keys()) if (!living.some(p=>String(p._id)===id)) this.playerInfo.delete(id);
     for (const [key,until] of this.sourceImmunity) if (until<=now || !alive.has(key.split('|')[0])) this.sourceImmunity.delete(key);
     if (!living.length) {
@@ -1232,7 +1237,6 @@ class EnemyArena {
       let damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?.8:1))));
       // 단두대: at or below 20% (or knocked below it by this hit) dies; bosses are exempt.
       if (mod.guillotine && TYPES[e.type].tier!=='boss' && e.hp-damage<=e.hpmax*.2) damage=Math.max(damage,e.hp);
-      state.dealt=(state.dealt||0)+Math.min(damage,e.hp);
       const at={x:e.x,y:e.y};
       const flags=main?{}:{blade};if (crit) flags.crit=true;
       this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,flags},now);
@@ -1356,7 +1360,7 @@ class EnemyArena {
     for (const burst of Array.isArray(player.bursts)?player.bursts.slice(0,12):[]) {
       if (burst&&(burst.kind==='cast'||burst.kind==='recast')){
         if(burst.source!==undefined){
-          if(!/^turret-\d+$/.test(burst.source)||!kitFor(player).includes('turret'))continue;
+          if(!/^turret-\d+$/.test(burst.source)||!kitFor(player).includes('turret')||!mod.own.turretCommand)continue;
           const poses=blades.get(burst.source),origin=poses&&poses[poses.length-1];
           if(!origin||Math.hypot(burst.x-origin.x,burst.y-origin.y)>420)continue;
           const copy={...player,x:origin.x,y:origin.y,skillState:origin.skillState||{}};
@@ -1370,10 +1374,10 @@ class EnemyArena {
     this.projectiles=this.projectiles.filter(s=>s.until>now);
     const result=this.rewards.get(id)||{hits:[],xp:0,kills:0,thrustKills:0};this.rewards.delete(id);
     const kills=result.kills;
-    // Sword damage this request, for vampLord and brink.
-    const dealt=(state.dealt||0)+[...turretStates.values()].reduce((n,s)=>n+(s.dealt||0),0);state.dealt=0;for(const s of turretStates.values())s.dealt=0;
-    const lord=mod.vampLord?Math.round(dealt*.05):0;
-    const brinkHeal=brink?Math.round(dealt*.2):0;
+    // All damage landed since the last request (sword, skills, procs), for vampLord and brink.
+    const dealt=this.dealtBy.get(id)||0;this.dealtBy.delete(id);
+    const lord=mod.vampLord?Math.round(dealt*.02):0;
+    const brinkHeal=brink?Math.round(dealt*.05):0;
     let critHeal=0;
     if (state.critHeal) {
       critHeal=Math.round(state.critHeal);
@@ -1434,7 +1438,7 @@ class EnemyArena {
     const source=burst.source;
     let castState=state,origin=player,scale=1;
     if (source!==undefined) {
-      if (!/^turret-\d+$/.test(source) || !kitFor(player).includes('turret') || !['slam','aftershock'].includes(burst.kind)) return;
+      if (!/^turret-\d+$/.test(source) || !kitFor(player).includes('turret') || !mod.own.turretCommand || !['slam','aftershock'].includes(burst.kind)) return;
       const poses=bladePoses(player).get(source);
       if (!poses || !poses.length) return;
       origin=poses[poses.length-1];scale=.8;

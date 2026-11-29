@@ -40,7 +40,7 @@ test('HUD snapshots distinguish instant cast, cooldown, and ready with augmented
   expect(skillSnapshot(p,1000)[0].state).toBe('ready');
   p.augments=['haste','duration'];activate(p,'KeyE',1200);activate(p,'KeyW',1200);
   const bar=skillSnapshot(p,1300);
-  expect(bar[2].cooldown).toBe(7200);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
+  expect(bar[2].cooldown).toBe(4500);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
 });
 test('Q whips one full turn in the reversed direction, then keeps the normal speed',()=>{
   const {Player}=require('./object');const {createSkills,activate,updateWeapon,Q_SPIN_MS}=require('./skills');
@@ -140,14 +140,14 @@ test('extra swords share the circle evenly instead of overlapping',()=>{
   expect(angle('twin')).toBeCloseTo(Math.PI*2/3);expect(angle('back')).toBeCloseTo(Math.PI*4/3);
 });
 test('turrets copy the player sword, including giant size',()=>{
-  const p=loadoutPlayer(['turret','giant','accel','thrust']);
+  const p=loadoutPlayer(['turret','giant','accel','thrust']);p.augments=['turretCommand'];
   activate(p,'KeyQ',0);activate(p,'KeyW',0);updateWeapon(p,100,.02);
   const t=p.blades.find(b=>b.blade.startsWith('turret'));
   expect(t.sw_h).toBe(p.sw_h);expect(t.sw_w).toBe(58);
 });
 
 test('turret thrust locks its own sword angle and extends with the player',()=>{
-  const p=loadoutPlayer(['turret','thrust','giant','accel']);
+  const p=loadoutPlayer(['turret','thrust','giant','accel']);p.augments=['turretCommand'];
   activate(p,'KeyQ',0);updateWeapon(p,100,.1);
   const angle=p.blades.find(b=>b.blade==='turret-1').sw_angle;
   p.sw_angle=2;activate(p,'KeyW',100);updateWeapon(p,275,.02);
@@ -156,8 +156,18 @@ test('turret thrust locks its own sword angle and extends with the player',()=>{
   updateWeapon(p,500,.02);expect(p.blades.find(b=>b.blade==='turret-1').sw_r).toBe(65);
 });
 
+test('without 분신 지휘 a turret swings only its own sword and copies no skills',()=>{
+  const p=loadoutPlayer(['turret','twinBlade','giant','slam']);
+  p.pos.x=50;p.pos.y=60;activate(p,'KeyQ',0);
+  p.pos.x=800;activate(p,'KeyW',100);activate(p,'KeyE',100);activate(p,'KeyR',100);updateWeapon(p,150,.02);
+  const own=p.blades.filter(b=>b.blade.startsWith('turret'));
+  expect(own.map(b=>b.blade)).toEqual(['turret-1']);
+  expect(own[0].sw_h).toBe(p.skills.turrets[0].copy.sw_h);
+  expect(p.skills.turrets[0].copy.skills.until.giant||0).toBe(0);
+  expect(p.skills.bursts.filter(b=>b.source)).toHaveLength(0);
+});
 test('turrets cast twin blade and boomerang from their own fixed position',()=>{
-  const p=loadoutPlayer(['turret','twinBlade','boomerang','dash']);
+  const p=loadoutPlayer(['turret','twinBlade','boomerang','dash']);p.augments=['turretCommand'];
   p.pos.x=50;p.pos.y=60;activate(p,'KeyQ',0);
   p.pos.x=800;p.skills.facing={x:1,y:0};
   activate(p,'KeyW',100);activate(p,'KeyE',100);activate(p,'KeyR',100);
@@ -172,7 +182,7 @@ test('turrets cast twin blade and boomerang from their own fixed position',()=>{
 });
 
 test('two turrets copy slam, expire independently and never recursively summon',()=>{
-  const p=loadoutPlayer(['turret','slam','reverse','accel']);p.augments=['turretTwin','aftershock','haste','haste','haste','haste'];
+  const p=loadoutPlayer(['turret','slam','reverse','accel']);p.augments=['turretTwin','aftershock','turretCommand','haste','haste','haste','haste'];
   p.pos.x=500;activate(p,'KeyQ',0);p.pos.x=700;activate(p,'KeyQ',8400);
   expect(p.skills.turrets).toHaveLength(2);
   expect(p.skills.turrets.every(t=>t.copy.skills.turrets.length===0)).toBe(true);
@@ -237,8 +247,8 @@ test('feedback timings, dash safety, thrust leg metadata and the thrown sword ma
  expect(p.blades.find(b=>b.blade==='boomerang').power).toBe(1.5);
  updateWeapon(p,2400,0);expect(p.blades.some(b=>b.blade==='boomerang')).toBe(false);expect(p.blades.some(b=>b.blade==='twin')).toBe(true);
  updateWeapon(p,4400,0);expect(p.blades.some(b=>b.blade==='twin')).toBe(false);
- expect(skillSnapshot(p,4400).find(s=>s.id==='twinBlade').cooldown).toBe(8000);
- expect(skillSnapshot(p,4400).find(s=>s.id==='boomerang').cooldown).toBe(3500);
+ expect(skillSnapshot(p,4400).find(s=>s.id==='twinBlade').cooldown).toBe(5000);
+ expect(skillSnapshot(p,4400).find(s=>s.id==='boomerang').cooldown).toBe(2500);
 });
 
 test('artillery stocks two turret charges that refill one at a time',()=>{
@@ -251,16 +261,18 @@ test('artillery stocks two turret charges that refill one at a time',()=>{
 test('execute refunds 3s per thrust kill and rolls overflow into the next charge',()=>{
   const p=loadoutPlayer(['thrust','giant','accel','reverse']);p.augments=['execute','twin'];
   for(const t of [0,400,800]){updateWeapon(p,t,1/60);expect(activate(p,'KeyQ',t)).toBe('thrust');}
-  expect(p.skills.charges).toBe(0);expect(p.skills.cooldowns.thrust).toBe(3150);
-  executeRefund(p,2,900);
-  // 3150 - 6000 = -2850: two charges come back and 450ms carry into the third.
-  expect(p.skills.charges).toBe(2);
-  expect(p.skills.cooldowns.thrust).toBe(3450);
+  // Cooldown 3000 ×0.9 (execute) ×0.8 (twin) = 2160ms, starting when the 350ms thrust ends.
+  expect(p.skills.charges).toBe(0);expect(p.skills.cooldowns.thrust).toBeCloseTo(2510);
+  executeRefund(p,1,900);
+  // 2510 - 3000 = -490: one charge comes back and the 1390ms overflow carries into the next.
+  expect(p.skills.charges).toBe(1);
+  expect(p.skills.cooldowns.thrust).toBeCloseTo(1670);
 });
 test('chain trims at most 80% of what is left after the spin-up ends',()=>{
   const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['chain'];
   expect(activate(p,'KeyQ',0)).toBe('accel');
-  expect(p.skills.chainBudget).toBeCloseTo(.8*5000);
+  // 연쇄 itself cuts the 5000ms cooldown to 4500ms.
+  expect(p.skills.chainBudget).toBeCloseTo(.8*4500);
   const full=p.skills.cooldowns.accel,budget=p.skills.chainBudget;
   expect(budget).toBeGreaterThan(0);
   chainRefund(p,1000,100);

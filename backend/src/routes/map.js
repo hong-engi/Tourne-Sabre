@@ -32,10 +32,14 @@ router.post('/player/:id/memo', (req, res) => {
   const body = req.body || {};
   const ctx = body.ctx && typeof body.ctx === 'object' ? body.ctx : {};
   const pick = {};
-  for (const k of ['mode', 'threat', 'lv', 'hp', 'hpmax', 'combatSec', 'voice']) if (ctx[k] !== undefined) pick[k] = ctx[k];
-  const row = playLog.memo(req.params.id, body.text, pick);
+  for (const k of ['mode', 'threat', 'lv', 'hp', 'hpmax', 'combatSec', 'voice', 'screen', 'offer']) if (ctx[k] !== undefined) pick[k] = ctx[k];
+  // Screenshot of the game canvas taken when the memo opened (data URL).
+  let shot = null;
+  const m = typeof body.screenshot === 'string' && /^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(body.screenshot);
+  if (m) shot = { ext: m[1] === 'png' ? 'png' : 'jpg', data: Buffer.from(m[2], 'base64') };
+  const row = playLog.memo(req.params.id, body.text, pick, Date.now(), shot);
   if (!row) return res.status(400).json({ error: 'Empty memo' });
-  res.json({ ok: true, t: row.t });
+  res.json({ ok: true, t: row.t, screenshot: row.screenshot || null });
 });
 
 router.post('/augment/reroll', (req, res) => {

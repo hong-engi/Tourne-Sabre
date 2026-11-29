@@ -151,12 +151,20 @@ class PlayLogger {
   // Playtest memo written from the pause screen. It goes into the run's
   // timeline and is appended to memos.jsonl at once, so it survives even if
   // the run log is never written.
-  memo(id,text,ctx={},now=Date.now()) {
+  // An optional screenshot ({ext, data: Buffer}) is written to shots/ and the
+  // memo keeps its path relative to the log dir.
+  memo(id,text,ctx={},now=Date.now(),shot=null) {
     const body=String(text||'').trim().slice(0,4000);
     if (!body) return null;
     const s=this.get(id);
     const t=s?round((now-s.startedAt)/1000):null;
     const context={lv:s?s.last.lv:undefined,hp:s?s.last.hp:undefined,hpmax:s?s.last.hpmax:undefined,augments:s?s.last.augments:undefined,...ctx};
+    if (shot && shot.data && shot.data.length && this.enabled) {
+      const stamp=new Date(now).toISOString().replace(/[:.]/g,'-');
+      const rel=`shots/${stamp}_${String(id).replace(/[^\w-]+/g,'_').slice(0,8)}.${shot.ext==='png'?'png':'jpg'}`;
+      try {this.write(path.join(this.dir,rel),shot.data);context.screenshot=rel;}
+      catch (err) {console.error('Play memo screenshot write failed:',err.message);}
+    }
     if (s) {s.memos=(s.memos||0)+1;this.event(s,now,'memo',{text:body,...context});}
     const row={at:new Date(now).toISOString(),player:String(id),name:s?s.name:'',runStartedAt:s?new Date(s.startedAt).toISOString():null,t,text:body,...context};
     if (this.enabled) {

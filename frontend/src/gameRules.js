@@ -72,6 +72,7 @@ const AUGMENTS = [
   {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'5초 동안 피해를 받지 않았을 때의 체력 재생에 ×3배가 적용됩니다. 매초 최대 체력의 4.5%를 회복합니다.'},
 
   // Gold: what used to be the rarest tier.
+  {id:'turretCommand',tree:'titan',name:'분신 지휘',tier:'prismatic',requires:'turret',description:'검 포탑이 내가 쓰는 스킬을 따라 쓰고, 증강으로 얻은 추가 검도 함께 휘두릅니다.'},
   {id:'tempest',tree:'storm',name:'태풍',tier:'prismatic',requires:'accel',description:'회전 가속을 쓰는 동안 무적이 되고 주변 적을 검 범위까지 끌어당겨 돌진을 끊습니다. 지속시간이 1초 줄어들고 재사용 대기시간은 ×0.7배가 됩니다.'},
   {id:'quake',tree:'titan',name:'지각 붕괴',tier:'gold',requires:'giant',description:'거대 검을 켠 동안 검 끝으로 적을 맞히면 충격파가 터져 반경 110 안의 다른 적에게 적중 피해의 60%를 줍니다. 거대 검의 재사용 대기시간은 ×0.8배가 됩니다.'},
   {id:'colossus',tree:'titan',name:'거상',tier:'gold',description:'최대 체력에 ×1.5배, 검 길이에 ×1.3배가 적용됩니다.'},
@@ -105,9 +106,9 @@ const AUGMENTS = [
   {id:'titanForm',tree:'titan',name:'거인화',tier:'prismatic',description:'검 길이와 굵기에 ×1.5배, 모든 검 피해에 ×2배, 이동 속도에 ×0.85배가 적용됩니다.'},
   {id:'chainReaction',tree:'titan',name:'연쇄 폭발',tier:'prismatic',description:'적을 처치하면 그 자리가 폭발해 주변 적에게 공격력의 200% 피해를 준다. 그 폭발로 쓰러진 적은 한 번 더 폭발해 주변에 공격력의 100% 피해를 준다.'},
   {id:'stormMath',tree:'storm',name:'폭풍의 계산',tier:'prismatic',description:'검으로 10번 맞힐 때마다 가까운 적 4명에게 벼락이 떨어져 공격력의 140% 피해를 준다'},
-  {id:'brink',tree:'resolve',name:'삶과 죽음의 경계',tier:'prismatic',description:'체력이 30% 이하일 때 검 피해에 ×2배, 받는 피해에 ×0.6배가 적용됩니다. 검으로 준 피해의 20%만큼 체력을 회복합니다.'},
+  {id:'brink',tree:'resolve',name:'삶과 죽음의 경계',tier:'prismatic',description:'체력이 30% 이하일 때 검 피해에 ×2배, 받는 피해에 ×0.6배가 적용됩니다. 주는 모든 피해의 5%만큼 체력을 회복합니다.'},
   {id:'guardians',tree:'lance',name:'수호 검진',tier:'prismatic',description:'검 2자루가 넓은 원을 그리며 주위를 지킨다 (피해 100%)'},
-  {id:'vampLord',tree:'resolve',name:'흡혈 군주',tier:'prismatic',description:'검으로 준 피해의 5%만큼 체력을 회복한다 · 회복으로 최대 체력을 넘친 양의 절반을 3초 보호막으로 바꾼다(최대 최대 체력의 12%)'},
+  {id:'vampLord',tree:'resolve',name:'흡혈 군주',tier:'prismatic',description:'주는 모든 피해의 2%만큼 체력을 회복합니다. 회복으로 최대 체력을 넘친 양의 절반은 3초 동안 보호막이 됩니다(최대 체력의 12%까지).'},
   {id:'gravity',tree:'resolve',name:'중력장',tier:'prismatic',description:'주변 320 안의 적 이동 속도에 ×0.6배가 적용되고, 1초마다 공격력의 80%에 해당하는 피해를 줍니다. 일반 적은 검이 닿는 거리에서 붙잡아 몸에 부딪히지 않게 합니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Q W E R skills. Any four different ones can sit on the four keys.
@@ -118,7 +119,7 @@ const SKILLS = [
   {id:'thrust',name:'찌르기',cooldown:3000,duration:350,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격한다 · 각각 피해 ×2.4, 적중 시 2초 기절'},
   {id:'dash',name:'돌진 베기',cooldown:5500,duration:260,distance:320,invulnerable:660,description:'이동 방향으로 320만큼 돌진하며 크게 벤다 · 피해 ×1.8, 적을 날려 보낸다. 돌진 중과 종료 후 0.4초 동안 무적'},
   {id:'twinBlade',name:'쌍검',cooldown:5000,duration:3000,description:'3초간 같은 크기의 검이 하나 더 돈다'},
-  {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,description:'6초간 스킬과 증강 효과를 함께 쓰는 분신 포탑(피해 80%)을 세운다'},
+  {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,description:'6초간 제자리에서 검을 휘두르는 분신 포탑(피해 80%)을 세운다'},
   {id:'boomerang',name:'부메랑',cooldown:2500,duration:900,distance:320,description:'검 하나를 이동 방향으로 던진다 · 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어든다'},
   {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,description:'주변 땅을 내리쳐 공격력 250% 피해를 준다 · 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만든다'},
 ].concat(BOOK.NEW_SKILLS);

@@ -143,7 +143,7 @@ test('new augments are offered and capped like the rest',()=>{
  assert.ok(!AUGMENTS.some(a=>a.id==='xF09'),'xF09 was removed');
  assert.ok(!AUGMENTS.some(a=>a.id==='spoilsOrb'),'spoilsOrb was removed');
  assert.equal(modifiers(['scent']).magnet,true);assert.equal(modifiers(['scent','harvest']).xpScale,1.5);
- assert.equal(modifiers(['twin']).thrustCooldown,.9);assert.equal(modifiers(['debt']).healScale,.5);
+ assert.equal(modifiers(['twin']).thrustCooldown,.8);assert.equal(modifiers(['debt']).healScale,.5);
  assert.equal(modifiers(['extraBlade','bladeStorm']).extraBlades,3);
 });
 
@@ -190,7 +190,7 @@ test('crit augments, guillotine, orbPrism, immortal, brink and gravity rework',(
  const br=new EnemyArena(()=>.99);br.nextSpawn=Infinity;const bpl={...p(),hp:20,hpmax:100,augments:['brink']};
  const be=br.spawn(bpl,'charger');be.hp=be.hpmax=500;be.x=0;be.y=-90;
  const bres=br.attack({...bpl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
- assert.equal(bres.hits[0].damage,20);assert.equal(bres.heal,4);
+ assert.equal(bres.hits[0].damage,20);assert.equal(bres.heal,1,'5% of all damage dealt');
  assert.equal(br.shapeIncoming([bpl],[{id:'p',amount:50,source:'x'}],1000)[0].amount,30);
  const gr=new EnemyArena(()=>.99);gr.nextSpawn=Infinity;const grpl={...p(),augments:['gravity']};
  const gf=gr.spawn(grpl,'charger');gf.hp=gf.hpmax=500;gf.x=200;gf.y=0;
