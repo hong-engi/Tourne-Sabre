@@ -8,6 +8,9 @@ test('shows the offered rarity with three cards, picks one, and rerolls a single
   expect(screen.getByRole('dialog')).toHaveTextContent('실버');
   const cards=screen.getAllByRole('button',{name:/실버/});
   expect(cards).toHaveLength(3);expect(cards[0]).toHaveTextContent('전리품');
+  expect(cards[2].querySelector('.augment-card-rank')).toHaveTextContent('최대 3회 선택');
+  expect(cards[2].querySelector('.augment-card-description')).not.toHaveTextContent(/최대 3[회장]/);
+  expect(cards[0].querySelector('.augment-card-rank')).toBeNull();
   fireEvent.click(cards[0]);
   await waitFor(()=>expect(choose).toHaveBeenCalledWith('spoils'));
   expect(screen.getAllByRole('button',{name:/다시 뽑기/})).toHaveLength(3);
@@ -28,10 +31,12 @@ test('arrow keys held for movement do not scroll the panel',()=>{
   ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].forEach(key=>expect(fireEvent.keyDown(close,{key,code:key})).toBe(false));
 });
 test('while choosing, owned augments collapse into chips with stack counts',()=>{
-  const hud={lv:6,augments:['armor'],augmentOffer:{tier:'silver',options:['spoils','tip','vampire'],rerolled:[]}};
+  const hud={lv:6,augments:['armor'],augmentOffer:{tier:'silver',options:['armor','tip','vampire'],rerolled:[]}};
   render(<AugmentPicker hud={hud} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
   const owned=screen.getByRole('region',{name:'보유 증강'});
   expect(owned.querySelectorAll('.augment-chip')).toHaveLength(1);
+  expect(owned.querySelector('.augment-chip')).toHaveTextContent('1/3회');
+  expect(screen.getByRole('button',{name:/실버 단단한 피부/})).toHaveTextContent('1/3회 선택');
   fireEvent.mouseEnter(owned.querySelector('.augment-chip'));
   expect(owned).toHaveTextContent('단단한 피부');
 });

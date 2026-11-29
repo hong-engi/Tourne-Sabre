@@ -227,3 +227,242 @@ button.augment-card:disabled { cursor: default; opacity: .6; }
   .augment-transcendent::before, .augment-transcendent::after { animation:none; }
   .augment-transcendent::after { opacity:.5; }
 }
+
+/* Mobile touch play: canvas prevents scroll/zoom gestures, left joystick & right skill pad. */
+.arena-canvas { touch-action: none; }
+.lobby-rules { flex-wrap: wrap; align-items: center; gap: 8px; }
+.control-mode-toggle { padding: 3px 8px; border: 1px solid #56736880; background: #0c171c; color: #b7c8be; font: 600 9px 'SFMono-Regular', Consolas, monospace; letter-spacing: .5px; cursor: pointer; }
+.control-mode-toggle[aria-pressed="true"] { border-color: #82d9ba; color: #a8f0d4; background: #142c33; }
+.control-toggle-btn { font-size: 10px; padding: 5px 8px; }
+.control-toggle-on { border-color: #82d9baaa; color: #a8f0d4; background: #132c33eb; }
+
+.touch-ui .mode-hud { top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+.touch-ui .experience-dock {
+  top: calc(10px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  right: auto;
+  bottom: auto;
+  width: min(240px, 46vw);
+  z-index: 6;
+}
+.touch-ui .threat-hud { margin-bottom: 3px; font-size: 10px; }
+.touch-ui .experience-label { margin-bottom: 4px; font-size: 11px; gap: 6px; flex-wrap: wrap; }
+.touch-ui .augment-open { margin-left: 6px; padding: 3px 8px; font-size: 10px; }
+.touch-ui .experience-track { height: 10px; padding: 2px; }
+
+.touch-controls { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.touch-joystick-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(46vw, 340px);
+  height: min(64dvh, 320px);
+  pointer-events: auto;
+  touch-action: none;
+}
+.touch-joystick-base {
+  position: absolute;
+  left: calc(24px + env(safe-area-inset-left));
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0e202866 0%, #0b181f88 70%, #82d9ba22 100%);
+  border: 2px solid #82d9ba55;
+  box-shadow: 0 4px 18px #050b1080, inset 0 0 18px #82d9ba14;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: border-color .12s, box-shadow .12s;
+}
+.touch-joystick-active .touch-joystick-base {
+  border-color: #a8f0d4cc;
+  box-shadow: 0 0 22px #82d9ba33, inset 0 0 22px #82d9ba24;
+}
+.touch-joystick-disabled .touch-joystick-base { opacity: .4; }
+.touch-joystick-cross {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px dashed #82d9ba33;
+  pointer-events: none;
+}
+.touch-joystick-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c8f7e4, #5cb89b 75%);
+  border: 2px solid #e6fff4;
+  box-shadow: 0 4px 12px #050b10aa;
+  will-change: transform;
+  pointer-events: none;
+}
+.touch-joystick-active .touch-joystick-knob {
+  box-shadow: 0 0 16px #82d9baaa, 0 4px 12px #050b10aa;
+}
+
+.touch-skill-pad {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.touch-skill-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.touch-skill-btn {
+  --state-color: #82d9ba;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 4px 2px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--state-color);
+  background: #10232ad9;
+  color: #e2f0e5;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+.touch-skill-btn.skill-spell { --state-color: #9fd8ff; width: 52px; height: 52px; border-radius: 50%; }
+.touch-skill-btn.skill-ready { box-shadow: 0 4px 12px #050b1088, inset 0 0 14px #82d9ba1a; }
+.touch-skill-btn.skill-ready:active { transform: scale(.93); background: #264943ee; }
+.touch-skill-btn.skill-active { --state-color: #ffe095; background: #604a22eb; box-shadow: 0 0 16px #f0c36a66; }
+.touch-skill-btn.skill-cooldown { --state-color: #758da7; background: #0a121be0; border-color: #3b4a5c; color: #8794a4; }
+.touch-skill-btn.skill-paused { --state-color: #718079; background: #142027dd; border-color: #46574e; color: #8c9a92; }
+.touch-skill-autocast { opacity: .9; border-style: dashed; }
+.touch-skill-auto {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: #071018cc;
+  color: #ffd87a;
+  font: 700 7px/1 system-ui, sans-serif;
+  letter-spacing: 0;
+  z-index: 2;
+}
+.touch-skill-btn.skill-spell .touch-skill-auto { top: 2px; left: 50%; transform: translateX(-50%); }
+.touch-skill-charges {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font: bold 9px/1 monospace;
+  color: #ffe8a3;
+  z-index: 2;
+}
+.touch-skill-visual { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
+.touch-skill-visual .skill-icon { width: 24px; height: 24px; margin: 0; }
+.touch-skill-btn.skill-spell .touch-skill-visual { width: 28px; height: 28px; }
+.touch-skill-btn.skill-spell .touch-skill-visual .skill-icon { width: 28px; height: 28px; }
+.touch-skill-btn.skill-cooldown .skill-icon { opacity: .28; }
+.touch-skill-btn.skill-paused .skill-icon { opacity: .45; }
+.touch-skill-count, .touch-skill-active-time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: bold 14px/1 monospace;
+  color: #f4f7fc;
+  text-shadow: 0 1px 3px #000, 1px 0 #071018, -1px 0 #071018;
+}
+.touch-skill-active-time { font-size: 10px; color: #fff2be; }
+.touch-skill-name {
+  display: block;
+  max-width: 100%;
+  margin-top: 1px;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.touch-skill-btn.skill-spell .touch-skill-name { display: none; }
+.touch-skill-btn .skill-timer-track { bottom: 2px; left: 5px; right: 5px; height: 2px; }
+.touch-skill-btn.skill-spell .skill-timer-track { left: 11px; right: 11px; bottom: 5px; }
+
+/* Lobby per-slot auto-cast toggles aligned 1:1 beneath Loadout slots, plus desktop SkillBar badge. */
+.autocast-group { margin-top: 8px; }
+.autocast-label { color: #8ca196; font: 9px 'SFMono-Regular', Consolas, monospace; letter-spacing: 1.2px; margin-bottom: 5px; }
+.autocast-label span { color: #677f76; letter-spacing: .2px; }
+.autocast-row { display: flex; gap: 5px; }
+.join-form .autocast-toggle {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 2px;
+  justify-content: center;
+  border: 1px solid #48625970;
+  background: #0a1419;
+  color: #768f86;
+  box-shadow: none;
+  font: 600 10px/1.1 system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.join-form .autocast-toggle.autocast-spell:nth-child(5) { margin-left: 8px; }
+.join-form .autocast-toggle:hover:enabled { background: #14262d; border-color: #82d9ba88; color: #cfe2d8; transform: none; }
+.join-form .autocast-toggle.autocast-on {
+  border-color: #ffd87acc;
+  background: #2b2615;
+  color: #ffe39a;
+}
+.join-form .autocast-toggle.autocast-spell.autocast-on {
+  border-color: #9fd8ffcc;
+  background: #142b38;
+  color: #bfe6ff;
+}
+.skill-auto-badge {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 4px;
+  background: #071018cc;
+  border: 1px solid #ffd87a88;
+  color: #ffe39a;
+  font: 700 8px/1.1 system-ui, sans-serif;
+}
+
+@media(max-width: 410px), (max-height: 430px) {
+  .touch-joystick-base { width: 100px; height: 100px; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .touch-joystick-knob { width: 40px; height: 40px; }
+  .touch-skill-pad {
+    gap: 5px;
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .touch-skill-row { gap: 5px; }
+  .touch-skill-btn { width: 42px; height: 42px; padding: 3px 2px 5px; }
+  .touch-skill-btn.skill-spell { width: 46px; height: 46px; }
+  .touch-skill-visual { width: 23px; height: 23px; }
+  .touch-skill-visual .skill-icon { width: 22px; height: 22px; }
+  .touch-skill-btn.skill-spell .touch-skill-visual { width: 24px; height: 24px; }
+  .touch-skill-btn.skill-spell .touch-skill-visual .skill-icon { width: 24px; height: 24px; }
+  .touch-skill-name { font-size: 7.5px; }
+  .touch-ui .mode-hud-row { gap: 4px; }
+  .touch-ui .mode-badge, .touch-ui .mode-switch-btn { padding: 4px 7px; font-size: 10px; }
+}
+@media(max-height: 500px) {
+  .lobby-layer { padding: 12px; }
+  .lobby-card { width: min(520px, 100%); padding: 16px 22px; }
+  .lobby-emblem { display: none; }
+  h1 { font-size: 26px; }
+  .loadout { margin-top: 10px; }
+  .lobby-rules { margin-top: 12px; padding-top: 10px; }
+}
+

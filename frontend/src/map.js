@@ -216,9 +216,10 @@ class MapState {
   applyRecord(player,row){
     this.applyPhysics(player,{seq:row.physicsSeq,x:row.physicsX,y:row.physicsY,vx:row.physicsVx,vy:row.physicsVy});
     if((row.augments||[]).length>=(player.augments||[]).length){
-      const twinBefore=modifiers(player.augments).twin;
+      const previousMax=modifiers(player.augments).thrustCharges;
       player.augments=row.augments||[];
-      if(!twinBefore&&modifiers(player.augments).twin)player.skills.charges+=modifiers(player.augments).thrustCharges-1;
+      const max=modifiers(player.augments).thrustCharges;
+      if(player.skills&&max!==previousMax)player.skills.charges=Math.min(max,player.skills.charges+Math.max(0,max-previousMax));
     }
     const nextHpmax=stats(player.lv,player.augments).hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the

@@ -2,7 +2,7 @@ import React from 'react';
 import {SKILLS} from './skills';
 import SkillIcon from './SkillIcon';
 
-export default function SkillBar({skills,onActivate,paused}){
+export default function SkillBar({skills,onActivate,paused,autoCast}){
   const list=skills&&skills.length?skills:SKILLS;
   return <section className="skill-bar" aria-label="전투 스킬">{list.map(spec=>{
     const skill=skills && skills.find(s=>s.code===spec.code);
@@ -17,8 +17,10 @@ export default function SkillBar({skills,onActivate,paused}){
     const progress=state==='active'?Math.max(0,Math.min(1,activeRemaining/(duration||1))):state==='cooldown'?1-remaining/cooldown:skill && skill.charges!==undefined && recharge>0?1-recharge/cooldown:1;
     const blocked=paused||remaining>0||((spec.id||spec.icon)==='thrust' && active);
     const timer=state==='active'?`${(activeRemaining/1000).toFixed(1)}s`:state==='cooldown'?`${(remaining/1000).toFixed(1)}`:null;
-    return <button key={spec.code} className={`skill-slot skill-${state}${spec.spell?' skill-spell':''}`} data-state={state} onClick={()=>onActivate(spec.code)} disabled={blocked} aria-label={`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code}`} title={`${spec.name} · 재사용 ${(cooldown/1000).toFixed(1)}초`}>
+    const isAuto=Boolean(autoCast&&autoCast[spec.code]);
+    return <button key={spec.code} className={`skill-slot skill-${state}${spec.spell?' skill-spell':''}${isAuto?' skill-autocast':''}`} data-state={state} onClick={()=>onActivate(spec.code)} disabled={blocked} aria-label={`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code}`} title={`${spec.name} · 재사용 ${(cooldown/1000).toFixed(1)}초`}>
       <kbd>{spec.key}</kbd><span className="skill-state-mark" aria-hidden="true">{state==='ready'?'✓':state==='active'?'●':state==='paused'?'Ⅱ':'◷'}</span>
+      {isAuto && <span className="skill-auto-badge">자동</span>}
       <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{state==='cooldown'&&<span className="skill-cooldown-count">{timer}</span>}</span>
       <span className="skill-name">{spec.name}</span>
       <span id={`skill-status-${spec.code}`} className="skill-state-label">{label}</span>

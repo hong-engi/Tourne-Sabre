@@ -103,6 +103,7 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           const ghost=time<(me.skills.spellUntil.ghost||0)||!!me.combatState?.ghost;
           const mod=modifiers(me.augments);
           const forces=ghost?{slow:1,px:0,py:0}:hazardForces((entry.scene.hazards||[]).map(h=>({...h,armIn:h.armIn-elapsed,left:h.left-elapsed})),me.pos.x,me.pos.y,me.r);
+          if(me.cleansing){forces.slow=1;forces.px=0;forces.py=0;}
           me.hazardSlow=forces.slow;
           let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
           let dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);

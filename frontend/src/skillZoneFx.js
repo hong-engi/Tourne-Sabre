@@ -419,6 +419,25 @@
     }
     ctx.restore();
   }
-  const api={timing,draw,wall};
+  function topAura(ctx,radius,charge,angle,reduced=false){
+    if(!(charge>0))return;
+    const foot=radius*.65,rx=radius*1.5,ry=radius*.55;
+    ctx.save();
+    ctx.lineCap='round';
+    ctx.beginPath();ctx.ellipse(0,foot,rx,ry,0,0,TAU);
+    ctx.fillStyle=`rgba(100,234,200,${.14*charge})`;ctx.fill();
+    ctx.strokeStyle=`rgba(105,234,204,${.28*charge})`;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,foot,rx,ry,0,-Math.PI/2,-Math.PI/2+TAU*charge);
+    ctx.strokeStyle=`rgba(185,255,232,${.38+.54*charge})`;ctx.lineWidth=1+1.8*charge;ctx.stroke();
+    if(!reduced){
+      for(let i=0;i<3;i++){
+        const start=-angle+i*TAU/3;
+        ctx.beginPath();ctx.ellipse(0,foot-8,rx+5,ry+5,0,start,start+.3+.6*charge);
+        ctx.strokeStyle=`rgba(147,255,222,${.8*charge})`;ctx.lineWidth=2.5;ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  const api={timing,draw,wall,topAura};
   if(typeof module!=='undefined')module.exports=api;else window.skillZoneFx=api;
 }());

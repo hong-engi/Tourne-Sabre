@@ -1,7 +1,6 @@
 const playerdb = require('../db/playerdb');
 const rules = require('../../../frontend/src/gameRules');
 
-const healTimes = new Map();
 const spellTimes = new Map();
 const kit = p => ({ skills: p.loadout, spells: p.spells });
 const clampCoord = v => Math.max(-2975, Math.min(2975, v));
@@ -34,6 +33,7 @@ function playerPublic(p, now = Date.now()) {
     color: p.color,
     mode: p.mode || 'pve',
     bossBuff: (p.bossBuffUntil || 0) > now,
+    invulnerable: (p.invulnerableUntil || 0) > now,
   };
 }
 
@@ -182,18 +182,7 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   if (spellTimes.size > 2000) {
     for (const [k, until] of spellTimes) if (until < now) spellTimes.delete(k);
   }
-  const mod = rules.modifiers(p.augments);
-  const healAmount = spell.amount * mod.healScale * (mod.brink && p.hp <= (p.hpmax || 100) * 0.3 ? 1.25 : 1);
-  // X-F01: half of the overheal becomes a 3s shield (up to 12% max health).
-  if (spellId === 'heal' && mod.own.xF01) {
-    const over = Math.max(0, p.hp + Math.round(p.hpmax * healAmount) - rules.hpCap(p.hpmax, p.augments));
-    const bonus = Math.min(Math.round(over * 0.5), Math.round(p.hpmax * 0.12));
-    if (bonus > 0) {
-      p.shield = Math.max(p.shieldUntil > now ? p.shield || 0 : 0, bonus);
-      p.shieldUntil = Math.max(p.shieldUntil || 0, now + 3000);
-    }
-  }
-  // Heal now restores over 5s: the arena's skill engine ticks it out.
+  // Heal restores over 5s: the arena's skill engine ticks it out.
   if (spellId === 'barrier') {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
     p.shield = Math.max(active, Math.round(p.hpmax * spell.amount));
@@ -204,27 +193,29 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   return p;
 }
 
-function pickupHealSync(id, now = Date.now()) {
-  if (!id) return;
-  if (now - (healTimes.get(id) || 0) < 400) return;
-  const p = playerdb.get(id);
-  if (!p || p.hp <= 0 || !rules.modifiers(p.augments).absorb) return;
-  healTimes.set(id, now);
-  if (healTimes.size > 1000) healTimes.clear();
-  p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + Math.max(1, Math.round(2 * rules.modifiers(p.augments).healScale)));
-}
-
 function applyAttackOutcome(id, result, now = Date.now()) {
   const p = playerdb.get(id);
   if (!p || !result) return null;
   if(result.dashInvulnerableUntil>now)p.invulnerableUntil=Math.max(p.invulnerableUntil||0,result.dashInvulnerableUntil);
-  // 불사: once the 2s invulnerability ends, restore 30% max health.
+  // 불사: once the 5s invulnerability ends, restore 30% max health.
   if (p.reviveHealAt && now >= p.reviveHealAt) {
     if (p.hp > 0) p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + Math.round((p.hpmax || 100) * 0.3 * rules.modifiers(p.augments).healScale));
     p.reviveHealAt = 0;
   }
   if (result.heal && p.hp > 0) {
-    p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + result.heal);
+    const cap = rules.hpCap(p.hpmax, p.augments);
+    const over = Math.max(0, p.hp + result.heal - cap);
+    p.hp = Math.min(cap, p.hp + result.heal);
+    // 흡혈 군주: half of overheal becomes a 3s shield (stacking up to 12% max HP).
+    if (over > 0 && rules.modifiers(p.augments).vampLord) {
+      const bonus = Math.round(over * 0.5);
+      if (bonus > 0) {
+        const active = p.shieldUntil > now ? p.shield || 0 : 0;
+        const maxOver = Math.round((p.hpmax || 100) * 0.12);
+        p.shield = Math.max(active, Math.min(maxOver, active + bonus));
+        p.shieldUntil = Math.max(p.shieldUntil || 0, now + 3000);
+      }
+    }
   }
   // Expansion skills: blood costs never kill; shields keep the larger value
   // (60% max health cap), refills add onto the current shield.
@@ -261,7 +252,6 @@ function applyBossKillReward(id, now = Date.now()) {
 }
 
 function clearTimers() {
-  healTimes.clear();
   spellTimes.clear();
 }
 
@@ -272,7 +262,6 @@ async function ensureOffer(id) { return ensureOfferSync(id); }
 async function choose(id, augment) { return chooseSync(id, augment); }
 async function reroll(id, index) { return rerollSync(id, index); }
 async function castSpell(id, spellId, arena) { return castSpellSync(id, spellId, arena); }
-async function pickupHeal(id) { return pickupHealSync(id); }
 
 module.exports = {
   damage,
@@ -287,8 +276,6 @@ module.exports = {
   ensureOfferSync,
   castSpell,
   castSpellSync,
-  pickupHeal,
-  pickupHealSync,
   applyAttackOutcome,
   applyBossKillReward,
   isStealthed,

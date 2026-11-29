@@ -49,7 +49,7 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   playerdb.applyPhysicsCorrection({ id: 'p1', dx: 40, dy: -15, dvx: 90, dvy: 0 });
   assert.equal(p.physicsSeq, 1);
 
-  // Client syncs old position with ack.x=0 and enough XP for Lv 3 (100 XP -> milestone offer).
+  // Client syncs old position with ack.x=0 and enough XP for the first milestone offer.
   const synced = progression.syncSync({
     id: 'p1',
     pos: { x: 12, y: 20 },
@@ -59,15 +59,15 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
     sw_w: 40,
     sw_h: 100,
     sw_speed: 0.1,
-    xp: 100,
+    xp: 160,
     physicsAck: { seq: 0, x: 0, y: 0, vx: 0, vy: 0 },
   });
   assert.equal(synced.x, 52, 'unacked physics dx preserved');
   assert.equal(synced.y, 5, 'unacked physics dy preserved');
   assert.equal(synced.vx, 4, 'unacked physics dvx/30 preserved');
   assert.equal(synced.lv, 3);
-  assert.equal(synced.hpmax, 121);
-  assert.equal(synced.hp, 121);
+  assert.equal(synced.hpmax, 116);
+  assert.equal(synced.hp, 116);
   assert.ok(synced.augmentOffer && synced.augmentOffer.options.length === 3);
 
   const firstOption = synced.augmentOffer.options[0];

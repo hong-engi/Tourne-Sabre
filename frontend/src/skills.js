@@ -40,21 +40,22 @@ function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?1.6:1);
-  const rate=mod.spin*(1+.8*(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2.5:1);
+  const rate=mod.spin*(1+(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2.5:1);
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(1,rate)));
 }
 function cooldownOf(player,id) {
   if (player.noCooldown) return 0;
   const mod=modifiers(player.augments);
-  const perSkill=id==='reverse'?mod.reverseCooldown:id==='thrust'?mod.thrustCooldown:id==='giant'?mod.giantCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:id==='twinBlade'?mod.twinBladeCooldown:id==='turret'?mod.turretCooldown:id==='slam'?mod.slamCooldown:1;
+  const perSkill=id==='reverse'?mod.reverseCooldown:id==='thrust'?mod.thrustCooldown:id==='giant'?mod.giantCooldown:id==='accel'?mod.accelCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:id==='twinBlade'?mod.twinBladeCooldown:id==='turret'?mod.turretCooldown:id==='slam'?mod.slamCooldown:1;
   return skillDef(id).cooldown*mod.hasteCooldown*perSkill-(id==='giant'?mod.giantCooldownCut:0);
 }
 function durationOf(player,id,now) {
-  const mod=modifiers(player.augments);
+  const mod=modifiers(player.augments),ts=mod.own.timeSplitter?1.5:1;
   if (id==='reverse') return reverseSpinMs(player,now);
-  if (id==='giant') return mod.giantDuration;
-  if (id==='accel') return skillDef(id).duration-(mod.own.tempest?1000:0);
-  if (id==='turret') return skillDef(id).duration+(mod.turretTwin?3000:0);
+  if (id==='giant') return Math.round(mod.giantDuration*ts);
+  if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?1000:0))*ts);
+  if (id==='twinBlade') return Math.round(skillDef(id).duration*ts);
+  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?3000:0))*ts);
   return skillDef(id).duration;
 }
 function recharge(player,now) {
@@ -145,21 +146,22 @@ export function activate(player,code,now) {
     if (recallTurret(player,now)) return 'turretRecall';
     if (!player.noCooldown) return false;
   }
+  const dur=durationOf(player,id,now);
   if (id==='thrust') {
     if(!s.charges || now<(s.until.thrust || 0))return false;
-    if(s.charges===mod.thrustCharges)s.cooldowns.thrust=now+cooldownOf(player,'thrust');
+    if(s.charges===mod.thrustCharges)s.cooldowns.thrust=now+dur+cooldownOf(player,'thrust');
     s.charges--;
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
-    s.cooldowns[id]=player.noCooldown?0:now+cooldownOf(player,id);
+    s.cooldowns[id]=player.noCooldown?0:now+dur+cooldownOf(player,id);
     if (turretStock) {
-      if (turretStock.left===TURRET_CHARGES) turretStock.next=now+cooldownOf(player,'turret');
+      if (turretStock.left===TURRET_CHARGES) turretStock.next=now+dur+cooldownOf(player,'turret');
       turretStock.left--;s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
     }
   }
   // 연쇄: hits can shave at most 80% off what is left once the spin ends.
-  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel')-durationOf(player,'accel',now));
+  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel'));
   if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+3000;
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,400);
@@ -210,7 +212,7 @@ export function addKills(player,count,now) {
   if (!s || !count) return;
   for (const t of s.turrets) if (t.until>now) addKills(t.copy,count,now);
   // Frenzy: kills while the twin blade is out keep it out longer.
-  if (mod.frenzy && now<(s.until.twinBlade||0)) s.until.twinBlade+=500*count;
+  if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=500*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=500*count;}
   if (!mod.bloodlust) return;
   // Every kill while the streak lasts refreshes all stacks.
   const stacks=Math.min(5,s.bloodlust.filter(t=>t>now).length+count);
@@ -224,23 +226,24 @@ export function updateWeapon(player,now,dt) {
   const dashInvulnerable=now<(s.dashInvulnerableUntil||0);
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
-  // Top: standing still winds the blade up to triple speed; moving unwinds it.
-  // Top: 1s without moving winds blade spin and damage up to +80%; moving unwinds over 5s.
+  // Top charges in 1s at rest and drains over 5s while moving.
   s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<20?dt:-dt/5))):0;
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
-  const spinBoost=(1+.8*s.topCharge)*(1+.35*s.bloodlust.length)*book.spin;
+  const topBoost=1+s.topCharge;
+  const spinBoost=topBoost*(1+.35*s.bloodlust.length)*book.spin;
   let length=mod.length*book.length;
-  if (mod.runner) length*=1.5-.2*Math.min(1,speed/420);
+  if (mod.runner) length*=1.15+.35*(1-Math.min(1,speed/420));
   // 첫 박자: 3s without a hit swells the blade until the next hit lands.
   const primed=mod.firstBeat&&now-(s.lastHitAt||0)>=3000;
   if (primed) length*=1.5;
   const revMs=s.reverseDur||Q_SPIN_MS;
-  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse||now))/revMs)));
+  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs)));
   if (dashing && mod.own.xE02) length*=1.4;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
-  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*(1+.8*s.topCharge);
+  const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
+  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*topBoost*cycloneDamage;
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?2.5:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
@@ -267,7 +270,7 @@ export function updateWeapon(player,now,dt) {
     s.aftershock=null;
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
@@ -369,4 +372,20 @@ export function skillSnapshot(player,now) {
       state:activeRemaining>0?'active':remaining>0?'cooldown':'ready'};
   }).filter(Boolean);
   return [...skills,...spells];
+}
+export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
+  if (!player || player.hp<=0 || player.augmentPaused || !autoCast) return [];
+  const snap=skillSnapshot(player,now);
+  const codes=[];
+  for (const item of snap) {
+    if (!autoCast[item.code]) continue;
+    if (item.remaining>0) continue;
+    const spec=specFor(item.id,player.augments);
+    if (spec && spec.pveOnly && player.mode==='pvp') continue;
+    if (item.id==='thrust' && item.active) continue;
+    if (spec && spec.charges && item.active) continue;
+    if (now-(lastAutoCastAt[item.code]||0)<250) continue;
+    codes.push(item.code);
+  }
+  return codes;
 }

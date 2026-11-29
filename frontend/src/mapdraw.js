@@ -175,9 +175,36 @@ Object.entries({
 // those prepared sprites at display resolution so rotation does not re-sample
 // a tiny source or quantize the entire world onto a coarse pixel grid.
 const scaledSprites = new Map();
+let enemySpritesReady = false;
 function enemySprites() {
+  if (enemySpritesReady) return;
+  enemySpritesReady = true;
   if (!sprites.charger) sprites.charger = createEnemySprite("charger");
   for (const type of ['stalker','bomber','spitter','splitter','mite',...NEW_ENEMY_ART]) if (!sprites[type]) sprites[type] = createEnemySprite(type);
+}
+function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1) {
+  const img = sprites[key];
+  if (!img || img.complete === false || !(img.naturalWidth || img.width)) return null;
+  const sourceW = (img.naturalWidth || img.width) / frames;
+  const sourceH = img.naturalHeight || img.height;
+  const transform = ctx.getTransform();
+  const dpr = Math.hypot(transform.a, transform.b);
+  const w = Math.max(1, Math.round(width * dpr));
+  const h = Math.max(1, Math.round(height * dpr));
+  const cacheKey = `${key}:${frame}:${w}:${h}:${filter}`;
+  let prepared = scaledSprites.get(cacheKey);
+  if (!prepared) {
+    prepared = document.createElement('canvas');
+    prepared.width = w; prepared.height = h;
+    const buffer = prepared.getContext('2d');
+    buffer.imageSmoothingEnabled = false;
+    if (filter) buffer.filter = filter;
+    if (frames > 1) buffer.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
+    else buffer.drawImage(img, 0, 0, w, h);
+    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
+    scaledSprites.set(cacheKey, prepared);
+  }
+  return prepared;
 }
 function sprite(ctx, key, x, y, width, height, frame=0, frames=1) {
   const img = sprites[key];
@@ -191,32 +218,23 @@ function sprite(ctx, key, x, y, width, height, frame=0, frames=1) {
     x += (width - fittedW) / 2; y += (height - fittedH) / 2;
     width = fittedW; height = fittedH;
   }
-  const transform = ctx.getTransform();
-  const dpr = Math.hypot(transform.a, transform.b);
-  const w = Math.max(1, Math.round(width * dpr));
-  const h = Math.max(1, Math.round(height * dpr));
   // A CSS filter on the live canvas is re-run on every draw (the mirror clone's
   // trail drew dozens of filtered blades a frame), so bake it into the cache.
   const filter = typeof ctx.filter === 'string' && ctx.filter !== 'none' ? ctx.filter : '';
-  const cacheKey = `${key}:${frame}:${w}:${h}:${filter}`;
-  let prepared = scaledSprites.get(cacheKey);
-  if (!prepared) {
-    prepared = document.createElement('canvas');
-    prepared.width = w; prepared.height = h;
-    const buffer = prepared.getContext('2d');
-    buffer.imageSmoothingEnabled = false;
-    if (filter) buffer.filter = filter;
-    if(frames>1)buffer.drawImage(img,frame*sourceW,0,sourceW,sourceH,0,0,w,h);
-    else buffer.drawImage(img, 0, 0, w, h);
-    if (scaledSprites.size >= 256) scaledSprites.delete(scaledSprites.keys().next().value);
-    scaledSprites.set(cacheKey, prepared);
+  const prepared = getPreparedSprite(ctx, key, width, height, filter, frame, frames);
+  if (!prepared) return;
+  if (filter) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.filter = 'none';
+    ctx.drawImage(prepared, x, y, width, height);
+    ctx.restore();
+  } else {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(prepared, x, y, width, height);
   }
-  ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  if (filter) ctx.filter = 'none';
-  ctx.drawImage(prepared, x, y, width, height);
-  ctx.restore();
 }
 function spriteSilhouette(ctx, key, x, y, width, height, fill) {
   const img = sprites[key];
@@ -243,14 +261,12 @@ function spriteSilhouette(ctx, key, x, y, width, height, fill) {
     buffer.globalCompositeOperation = 'source-in';
     buffer.fillStyle = fill;
     buffer.fillRect(0, 0, w, h);
-    if (scaledSprites.size >= 256) scaledSprites.delete(scaledSprites.keys().next().value);
+    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
     scaledSprites.set(cacheKey, prepared);
   }
-  ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(prepared, x, y, width, height);
-  ctx.restore();
   return true;
 }
 
@@ -259,14 +275,39 @@ let effects = [];
 let lastPlayer = null;
 let renderPlayers=[];
 let renderEnemies=[];
+let renderEnemyById = new Map();
+let recentRecoilByTarget = new Map();
+let recentFlashIds = new Set();
+let frameWallNow = 0;
+const crystalPhaseCache = new Map();
 const enemyHealth = new Map();
 const seenShieldBreaks = new Map();
+function syncFrameLookups(enemies, time) {
+  frameWallNow = Date.now();
+  renderEnemyById.clear();
+  for (let i = 0; i < enemies.length; i++) renderEnemyById.set(enemies[i].id, enemies[i]);
+  recentRecoilByTarget.clear();
+  recentFlashIds.clear();
+  for (let i = 0; i < effects.length; i++) {
+    const fx = effects[i];
+    if (time - fx.born >= 150 || fx.targetId == null) continue;
+    recentFlashIds.add(fx.targetId);
+    if ((fx.type === 'impact' || fx.type === 'kill') && !recentRecoilByTarget.has(fx.targetId)) {
+      recentRecoilByTarget.set(fx.targetId, fx);
+    }
+  }
+}
 export function resetEffects() {
   effects = [];
   trails.clear();
   lastPlayer = null;
   enemyHealth.clear();
+<<<<<<< HEAD
   seenShieldBreaks.clear();
+=======
+  recentRecoilByTarget.clear();
+  recentFlashIds.clear();
+>>>>>>> 4d6528fcbcb09c09e594f9a0bdca018ed443dd05
 }
 export function addEffect(type, pos, text = '', born = performance.now()) {
   // Rapid XP rewards can cross several levels; keep one level-up burst active.
@@ -304,9 +345,15 @@ function circle(ctx, x, y, r, fill, stroke, width = 1) {
 }
 function crystal(ctx, x, y, value, time, reduced, seed) {
   // Phase belongs to the item, never its camera-relative screen position.
-  let hash = 0;
-  for (const char of String(seed)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  const phase = hash / 0xffffffff * TAU;
+  let phase = crystalPhaseCache.get(seed);
+  if (phase === undefined) {
+    let hash = 0;
+    const str = String(seed);
+    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    phase = hash / 0xffffffff * TAU;
+    if (crystalPhaseCache.size >= 2048) crystalPhaseCache.clear();
+    crystalPhaseCache.set(seed, phase);
+  }
   const pickup = getXpPickup(value);
   const height = pickup.height;
   const image = sprites[pickup.key];
@@ -320,9 +367,14 @@ function floor(ctx, width, height, camera, time, reduced) {
   ctx.fillStyle = '#111e24'; ctx.fillRect(0, 0, width, height);
   const left = camera.x - width / 2, top = camera.y - height / 2;
   const tileSize = 192;
-  for (let x = Math.floor(left / tileSize) * tileSize; x < left + width; x += tileSize) {
-    for (let y = Math.floor(top / tileSize) * tileSize; y < top + height; y += tileSize) {
-      sprite(ctx, 'floor', x - left, y - top, tileSize, tileSize);
+  const preparedFloor = getPreparedSprite(ctx, 'floor', tileSize, tileSize, '');
+  if (preparedFloor) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    for (let x = Math.floor(left / tileSize) * tileSize; x < left + width; x += tileSize) {
+      for (let y = Math.floor(top / tileSize) * tileSize; y < top + height; y += tileSize) {
+        ctx.drawImage(preparedFloor, x - left, y - top, tileSize, tileSize);
+      }
     }
   }
   ctx.fillStyle = '#0b172342'; ctx.fillRect(0, 0, width, height);
@@ -387,7 +439,9 @@ const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
 const paintOrb=(ctx,w,h,radius)=>{circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
+  if(p.combatState?.rainbow){ctx.save();ctx.filter=`hue-rotate(${(time/8)%360}deg) saturate(2.2) brightness(1.2)`;}
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
+  if(p.combatState?.rainbow)ctx.restore();
   // Tip augments: the outer 20% of the blade glows so the sweet spot reads.
   if(p.combatState?.tipGlow){
     const pulse=reduced?.7:.6+.25*Math.sin(time/110),d=p.r+p.sw_r+p.sw_h*.4;
@@ -439,10 +493,11 @@ function extraBlades(ctx,p,time,reduced){
       ctx.restore();
       continue;
     }
-    // T-01 rainbow swords: each blade a different hue.
-    if(b.rainbow){ctx.save();ctx.filter=`hue-rotate(${(Number(b.blade.slice(-1))*120+time/8)%360}deg) saturate(2.2) brightness(1.2)`;}
+    // T-01 rainbow swords: all swords shimmer with rainbow hues (quantized for sprite cache hits).
+    const isRainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
+    if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},orb?paintOrb:paintSabre);
-    if(b.rainbow)ctx.restore();
+    if(isRainbow)ctx.restore();
   }
 }
 function drawSpectralKnight(ctx,{r=25,faceLeft=false,filter='none',glow=null,alpha=1,chroma=false,scanlines=false,sword=null,reduced=false}={}){
@@ -527,6 +582,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
     const pulse=reduced?0:Math.sin(time/160)*2;
     circle(ctx,0,0,p.r+14+pulse,'#ffd87a12','#ffd87acc',2);
   }
+  if(p.combatState?.top>0)skillZoneFx.topAura(ctx,p.r,p.combatState.top,p.sw_angle,reduced);
   if(flashed)ctx.filter='brightness(2.8) saturate(.3)';
   const flipThresh=own?.5:25;
   let faceLeft=actorFacing.get(p.id)||false;
@@ -539,7 +595,25 @@ function actor(ctx, p, own, x, y, time, reduced) {
   } else sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height);
   if(flashed)ctx.filter='none';
   if(stealthed||ghost)ctx.globalAlpha=1;
-  if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
+  const invulnLeft=own?Math.max(0,(p.invulnerableUntil||0)-sNow):0;
+  const invuln=invulnLeft>0||!!p.invulnerable;
+  if(invuln){
+    const pulse=reduced?0:Math.sin(time/110)*.5+.5;
+    const rad=p.r+14+pulse*2;
+    ctx.save();
+    ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,238,160,${.16+pulse*.1})`;ctx.fill();
+    ctx.strokeStyle=`rgba(255,244,186,${.75+pulse*.25})`;ctx.lineWidth=3;ctx.stroke();
+    const spin=reduced?0:time/260;
+    ctx.strokeStyle='#fffbe0';ctx.lineWidth=2.5;
+    for(let k=0;k<4;k++){const a=spin+k*Math.PI/2;ctx.beginPath();ctx.arc(0,0,rad+4,a-.32,a+.32);ctx.stroke();}
+    if(invulnLeft>500){
+      const frac=Math.min(1,invulnLeft/5000);
+      ctx.beginPath();ctx.arc(0,0,rad+8,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);
+      ctx.strokeStyle='rgba(255,214,92,.9)';ctx.lineWidth=2;ctx.stroke();
+    }
+    ctx.restore();
+  }else if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
   // Shield: a soft bubble that pulses slowly while any shield is up.
   if(p.shield>0){
     const pulse=reduced?0:Math.sin(time/260)*.5+.5;
@@ -1150,21 +1224,22 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   circle(ctx,x,y,r,fill,edge,2);
 }
 
-function bossBar(ctx,size,me){
+function bossBar(ctx,size,me,zoom=1){
   const boss=renderEnemies.find(e=>e.tier==='boss'&&e.hp>0);
   if(!boss)return;
   const group=renderEnemies.filter(e=>e.hp>0&&(e.id===boss.id||(boss.type==='gatekeeper'&&e.id===boss.pairId)));
   const health=group.reduce((n,e)=>n+e.hp,0),maximum=boss.hpmax*(boss.type==='gatekeeper'?2:1);
-  const w=Math.min(520,size.width-80),x=(size.width-w)/2,y=86;
+  const w=Math.min(520,size.width-48),x=(size.width-w)/2,y=(size.width<640||size.height<520)?74:86;
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
   ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,health/maximum),8);
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f3e2c8';ctx.shadowColor='#050b10';ctx.shadowBlur=4;
   ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,size.width/2,y-8);
   if(me&&me.pos){
-    const sx=size.width/2+boss.x-me.pos.x,sy=size.height/2+boss.y-me.pos.y,pad=38;
+    const dx=(boss.x-me.pos.x)*zoom,dy=(boss.y-me.pos.y)*zoom;
+    const sx=size.width/2+dx,sy=size.height/2+dy,pad=38;
     if(sx<0||sx>size.width||sy<0||sy>size.height){
-      const dx=boss.x-me.pos.x,dy=boss.y-me.pos.y,a=Math.atan2(dy,dx);
+      const a=Math.atan2(dy,dx);
       const tx=Math.max(pad,Math.min(size.width-pad,size.width/2+dx));
       const ty=Math.max(pad,Math.min(size.height-pad,size.height/2+dy));
       ctx.save();ctx.translate(tx,ty);ctx.rotate(a);
@@ -1192,7 +1267,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   const menderLinks=e.linkIds||(e.linkId?[e.linkId]:[]);
   if(menderLinks.length){
     for(const tid of menderLinks){
-      const t=renderEnemies.find(o=>o.id===tid);
+      const t=renderEnemyById.get(tid);
       if(!t)continue;
       const tx=size.width/2+t.x-me.pos.x,ty=size.height/2+t.y-me.pos.y;
       ctx.save();
@@ -1209,7 +1284,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.beginPath();ctx.moveTo(x,y-e.r-22);ctx.lineTo(x+6,y-e.r-14);ctx.lineTo(x,y-e.r-7);ctx.lineTo(x-6,y-e.r-14);ctx.closePath();ctx.stroke();ctx.restore();
   }
   if(e.type==='gatekeeper'&&e.pairId&&!e.twinB){
-    const twin=renderEnemies.find(o=>o.id===e.pairId);
+    const twin=renderEnemyById.get(e.pairId);
     if(twin){
       ctx.save();ctx.strokeStyle='#9ec6ff66';ctx.setLineDash([6,6]);ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(size.width/2+twin.x-me.pos.x,size.height/2+twin.y-me.pos.y);ctx.stroke();
@@ -1221,7 +1296,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     circle(ctx,x,y,220,`rgba(244,184,106,${.05+.04*pulse})`,`rgba(244,184,106,${.35+.2*pulse})`,2);
   }
   if(e.type==='balloonPart'&&e.parentId){
-    const p=renderEnemies.find(o=>o.id===e.parentId);
+    const p=renderEnemyById.get(e.parentId);
     if(p){
       const px=size.width/2+p.x-me.pos.x,py=size.height/2+p.y-me.pos.y;
       ctx.save();ctx.strokeStyle='#d6c9b4cc';ctx.lineWidth=1.6;
@@ -1299,7 +1374,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.strokeStyle=grad;ctx.lineWidth=e.charged?2.4:1.8;ctx.setLineDash([7,7]);
     ctx.beginPath();ctx.moveTo(e.r+4,0);ctx.lineTo(lineLen,0);ctx.stroke();ctx.setLineDash([]);ctx.restore();
   }
-  const recoil=effects.find(fx=>fx.targetId===e.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
+  const recoil=recentRecoilByTarget.get(e.id);
   if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
   const airborne=e.airborne||e.type==='balloonPart'||(e.type==='swordsaint'&&(e.slamArc||0)>0);
   const leapArc=e.type==='flea'?(e.leapArc||0):e.type==='swordsaint'?(e.slamArc||0):0;
@@ -1382,14 +1457,23 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }else{
     ctx.rotate(direction + Math.PI/2);
   }
-  if(!reduced && effects.some(fx=>fx.targetId===e.id&&time-fx.born<150))ctx.filter='brightness(2.8) saturate(.3)';
+  const nowWall=frameWallNow||Date.now();
+  if(!reduced && recentFlashIds.has(e.id))ctx.filter='brightness(2.8) saturate(.3)';
   else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter='brightness(2.2)';
   else if(e.type==='spitter'&&e.charged)ctx.filter='hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
   else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
+<<<<<<< HEAD
   else if(e.burnUntil>Date.now())ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${reduced?1.1:1.1+.2*Math.sin(time/80)})`;
   else if(e.exhausted||e.exhaustUntil>Date.now())ctx.filter='grayscale(.7) brightness(.8)';
   const drawn=enemySpriteExtent(art,e.r);
+=======
+  else if(e.burnUntil>nowWall){const b=reduced?'1.10':(1.1+.15*Math.round(Math.sin(time/80)*2)/2).toFixed(2);ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${b})`;}
+  else if(e.exhausted||e.exhaustUntil>nowWall)ctx.filter='grayscale(.7) brightness(.8)';
+  // Tall, thin imported art (a long spear, a raised banner) is drawn larger so
+  // the body stays readable; the collision radius is unchanged.
+  const drawn=e.r*(SPRITE_SCALE[art]||1);
+>>>>>>> 4d6528fcbcb09c09e594f9a0bdca018ed443dd05
   if(e.type==='drum'){
     const beat=reduced?1:1+.08*Math.sin(time/110+(e.seed||0));
     circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);
@@ -1600,46 +1684,71 @@ function drawWorld(ctx, me, size, time, reduced) {
 
 }
 
+export function arenaZoom(size) {
+  if (!size || !size.width || !size.height) return 1;
+  return Math.max(0.55, Math.min(1, size.width / 860, size.height / 600));
+}
+
 // Draw directly at the device resolution configured by Canvas. Text, effects,
 // camera motion and blade transforms are never downsampled with the assets.
 export default function draw(ctx, me, size, time, reduced) {
   if (!size.width || !size.height) return;
   renderPlayers=map.playerMotion.sample(time);renderEnemies=map.enemyMotion.sample(time);
+  const zoom = arenaZoom(size);
+  const world = zoom === 1 ? size : {width: size.width / zoom, height: size.height / zoom, dpr: size.dpr};
   if(me){
     // Interpolation may otherwise visually merge bodies even when the server's
     // newer positions are separated. Keep this correction cosmetic and keep
     // the local camera/player anchored; no collision damage is decided here.
-    const visual=[{id:me.id,x:me.pos.x,y:me.pos.y,r:me.r,fixed:true},
-      ...renderEnemies.filter(e=>e.hp>0&&!e.passThrough),...renderPlayers.filter(p=>p._id!==me.id&&p.hp>0)];
-    separateBodies(visual,{impulses:false,iterations:30});
+    const halfW = world.width / 2 + 250, halfH = world.height / 2 + 250;
+    const mx = me.pos.x, my = me.pos.y;
+    const visual=[{id:me.id,x:mx,y:my,r:me.r,fixed:true}];
+    for(let i=0;i<renderEnemies.length;i++){
+      const e=renderEnemies[i];
+      if(e.hp>0&&!e.passThrough&&Math.abs(e.x-mx)<=halfW&&Math.abs(e.y-my)<=halfH)visual.push(e);
+    }
+    for(let i=0;i<renderPlayers.length;i++){
+      const p=renderPlayers[i];
+      if(p._id!==me.id&&p.hp>0&&Math.abs(p.x-mx)<=halfW&&Math.abs(p.y-my)<=halfH)visual.push(p);
+    }
+    separateBodies(visual,{impulses:false,iterations:8});
   }
+  syncFrameLookups(renderEnemies, time);
   ctx.save();
   if(!reduced){
     const recent=effects.filter(fx=>['impact','kill','hurt','shockwave'].includes(fx.type)&&time-fx.born<150);
     if(recent.length){const fx=recent[recent.length-1],fade=1-(time-fx.born)/150,force=fx.type==='hurt'?3:fx.type==='kill'?2.5:1.2;ctx.translate(Math.sin(time*.13)*force*fade,Math.cos(time*.17)*force*fade);}
   }
-  drawWorld(ctx, me, size, time, reduced);
+  if (zoom !== 1) ctx.scale(zoom, zoom);
+  drawWorld(ctx, me, world, time, reduced);
   if (!me) {ctx.restore();return;}
   // Names and feedback stay at readable screen resolution, independent of art scale.
-  nameplate(ctx, me, true, size.width / 2, size.height / 2);
+  nameplate(ctx, me, true, world.width / 2, world.height / 2);
   renderPlayers.forEach(row => {
     if (row._id === me.id) return;
-    const x = size.width / 2 + row.x - me.pos.x, y = size.height / 2 + row.y - me.pos.y;
-    if (x > -100 && x < size.width + 100 && y > -100 && y < size.height + 100) nameplate(ctx, Player.schemaPlayer(row), false, x, y);
+    const x = world.width / 2 + row.x - me.pos.x, y = world.height / 2 + row.y - me.pos.y;
+    if (x > -100 && x < world.width + 100 && y > -100 && y < world.height + 100) nameplate(ctx, Player.schemaPlayer(row), false, x, y);
   });
+  ctx.textAlign='center';
   effects.forEach(fx => {
-    if(fx.type==='levelUp')return;
+    if(fx.type==='levelUp'||!fx.text)return;
     const t = Math.max(0, time - fx.born) / 1000;
-    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t);
-    const impact=['impact','kill','hurt'].includes(fx.type);
-    ctx.font=impact?'bold 18px system-ui, sans-serif':fx.type==='level'?'bold 20px system-ui, sans-serif':'12px system-ui, sans-serif';ctx.textAlign='center';ctx.shadowColor='#071018';ctx.shadowBlur=4;
+    const alpha = Math.max(0, 1 - t);
+    if(alpha<=0.01)return;
+    const tx = Math.round(world.width / 2 + fx.x - me.pos.x);
+    const ty = Math.round(world.height / 2 + fx.y - me.pos.y - 54 - (reduced ? 0 : t * 30));
+    if(tx<-80||tx>world.width+80||ty<-80||ty>world.height+80)return;
+    const impact=fx.type==='impact'||fx.type==='kill'||fx.type==='hurt';
+    ctx.globalAlpha = alpha;
+    ctx.font=fx.type==='burn'?'bold 13px system-ui, sans-serif':impact?'bold 18px system-ui, sans-serif':fx.type==='level'?'bold 20px system-ui, sans-serif':'12px system-ui, sans-serif';
+    ctx.fillStyle='#071018';
+    ctx.fillText(fx.text, tx, ty + 1.5);
     ctx.fillStyle=fx.type==='hurt'?'#ff9b87':fx.type==='kill'?'#fff0b8':fx.type==='burn'?'#ff9a52':'#e6c87f';
-    if(fx.type==='burn')ctx.font='bold 13px system-ui, sans-serif';
-    ctx.fillText(fx.text, Math.round(size.width / 2 + fx.x - me.pos.x), Math.round(size.height / 2 + fx.y - me.pos.y - 54 - (reduced ? 0 : t * 30)));
-    ctx.restore();
+    ctx.fillText(fx.text, tx, ty);
   });
-  bossBar(ctx,size,me);
+  ctx.globalAlpha = 1;
   ctx.restore();
+  bossBar(ctx,size,me,zoom);
 }
 
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.
@@ -1674,6 +1783,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   }
   const me={id:'lab-camera',pos:{x:cx,y:cy}};
   const saved=renderEnemies;renderEnemies=enemies;
+  syncFrameLookups(enemies, time);
   ctx.save();ctx.scale(zoom,zoom);
   // Floor grid batched into a single path so dozens of thumbnails stay fast.
   ctx.strokeStyle='#1c2f37';ctx.lineWidth=1/zoom;ctx.beginPath();
@@ -1706,16 +1816,21 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     drawProjectile(ctx,shot,x,y,time,fxReduced,false,shotTint(shot,player));
   }
   feedback(ctx,{x:cx,y:cy},world.width,world.height,time,fxReduced);
+  ctx.textAlign='center';
   effects.forEach(fx=>{
-    if(fx.type==='levelUp')return;
+    if(fx.type==='levelUp'||!fx.text)return;
     const t=Math.max(0,time-fx.born)/1000;
-    ctx.save();ctx.globalAlpha=Math.max(0,1-t);
-    const impact=['impact','kill','hurt'].includes(fx.type);
-    ctx.font=impact?'bold 18px system-ui, sans-serif':'bold 13px system-ui, sans-serif';ctx.textAlign='center';ctx.shadowColor='#071018';ctx.shadowBlur=4;
+    const alpha=Math.max(0,1-t);
+    if(alpha<=0.01)return;
+    const tx=Math.round(world.width/2+fx.x-cx),ty=Math.round(world.height/2+fx.y-cy-44-(fxReduced?0:t*28));
+    const impact=fx.type==='impact'||fx.type==='kill'||fx.type==='hurt';
+    ctx.globalAlpha=alpha;
+    ctx.font=impact?'bold 18px system-ui, sans-serif':'bold 13px system-ui, sans-serif';
+    ctx.fillStyle='#071018';ctx.fillText(fx.text,tx,ty+1.5);
     ctx.fillStyle=fx.type==='hurt'?'#ff9b87':fx.type==='kill'?'#fff0b8':fx.type==='shield'?'#b8dcff':'#e6c87f';
-    ctx.fillText(fx.text,Math.round(world.width/2+fx.x-cx),Math.round(world.height/2+fx.y-cy-44-(fxReduced?0:t*28)));
-    ctx.restore();
+    ctx.fillText(fx.text,tx,ty);
   });
+  ctx.globalAlpha=1;
   trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
   ctx.restore();
   renderEnemies=saved;
@@ -1750,6 +1865,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
   ctx.stroke();
   const dummyEnemy={id:`portrait-${type}`,type,tier:info.tier||'normal',x:0,y:0,r,hp:info.hp||100,hpmax:info.hp||100,vx:0,vy:0,angle:.5,facing:-Math.PI/2,phase:'hunt'};
   const saved=renderEnemies;renderEnemies=[dummyEnemy];
+  syncFrameLookups(renderEnemies, 0);
   drawEnemy(ctx,dummyEnemy,me,world,0,true);
   renderEnemies=saved;
   ctx.restore();

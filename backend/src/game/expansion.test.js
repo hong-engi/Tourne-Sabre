@@ -10,7 +10,7 @@ const cast=(id,extra={})=>({kind:'cast',id,x:0,y:0,ox:0,oy:0,dx:0,dy:-1,...extra
 
 test('the expansion keeps 7 book skills, 13 book spells and unique augment ids',()=>{
  assert.equal(rules.SKILLS.length,15);assert.equal(rules.SPELLS.length,15);
- assert.equal(rules.AUGMENTS.length,161);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,161);
+ assert.equal(rules.AUGMENTS.length,158);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,158);
  for (const id of ['thornCloak','sanctuary','timeShell','fortress','hookStep','afterimage','chainRush','magnetLeap','retreatGust','beatWalk','stormTrail','bladeRain','gravityWell','phoenix','execCircle','timeGarden','kingsMarch','crescent','warBanner','emberBloom','secondDawn'])
   {assert.ok(!rules.SKILLS.some(s=>s.id===id),id+' is no longer a skill');assert.ok(rules.AUGMENTS.some(a=>a.id===id),id+' is an augment');}
  for (const a of rules.AUGMENTS.filter(a=>a.exclusive)) for (const id of [].concat(a.requires||a.requiresAll)) assert.ok(rules.SKILLS.concat(rules.SPELLS).some(s=>s.id===id),a.id);
@@ -210,4 +210,102 @@ test('magnet leap lands once per turret with a shove',()=>{
  a.step([p],1520);assert.equal(1000-e.hp,12);assert.ok(e.pushVx>100,'pushed outward');
  a.attack({...p,bursts:[{kind:'recast',id:'turret',leap:true,x:0,y:0,ox:200,oy:0,dx:0,dy:-1}]},1800);
  assert.equal(a.zones.filter(z=>z.skill==='magnetLeap').length,1,'once per turret');
+});
+test('xW01 giantBack deals 200% attack power at full 70% scaled length',()=>{
+ const a=arena(),p=pl(['giant','accel','reverse','thrust'],['xW01','colossus']);
+ p.sw_h=264;
+ const e=foe(a,p,0,200);e.fixed=true;
+ a.attack({...p,bursts:[cast('giant')]},1000);
+ const back={blade:'sk-giantBack-0',sw_angle:Math.PI,sw_r:15+264*.35,sw_w:58,sw_h:264*.7,power:2};
+ const r=a.attack({...p,poses:[back]},1100);
+ assert.ok(r.hits.some(h=>h.blade==='sk-giantBack-0'&&h.damage===20),'200% base damage at scaled length');
+});
+test('endlessDance refunds 2s from all equipped QWER skills',()=>{
+ const a=arena(),p=pl(['reverse','giant','accel','thrust'],['endlessDance']);
+ a.attack({...p,bursts:[cast('reverse')]},1000);
+ a.attack({...p,bursts:[cast('giant')]},1500);
+ const r=a.attack({...p,bursts:[cast('accel')]},2000);
+ assert.ok(r.refunds.some(x=>x.allSkills&&x.ms===2000),'refunds all equipped skills by 2s');
+ assert.equal(r.flags.dance,4000);
+ const sk=a.attackState.get('p').sk;
+ assert.equal(sk.castAt.giant,-500,'server castAt shifted by 2s');
+ assert.equal(sk.castAt.accel,0,'server castAt shifted by 2s');
+});
+test('xW07 reflects 400% damage with -30% cooldown and no heal',()=>{
+ const spec=rules.specFor('mirrorShield',['xW07']);
+ assert.equal(spec.cooldown,Math.round(13000*.7));
+ const a=arena(),p=pl(['reverse','giant','accel','thrust'],['xW07'],['mirrorShield','heal']);
+ const e=foe(a,p,200,0);e.fixed=true;
+ a.attack({...p,bursts:[cast('mirrorShield')]},1000);
+ const s=a.addShot(e,{kind:'orb',x:60,y:0,vx:-100,vy:0,r:8,damage:10,until:5000});
+ a.step([p],1050);
+ assert.equal(s.owner,'player');assert.equal(s.damage,40,'400% of base 10');
+ assert.equal(a.attack(p,1100).heal,0,'no heal on reflect');
+});
+test('healToHarm grants 300% damage for 2s on non-vampire heal only, with no 5s ICD',()=>{
+ const a=arena(),p=pl(['reverse','giant','accel','thrust'],['healToHarm','vampire'],['blink','heal']);
+ p.hp=50;
+ a.lastHurt.set('p',1000);
+ const e1=foe(a,p,0,-90,1);
+ a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
+ const e2=foe(a,p,0,-90,500);
+ assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1200).hits[0].damage,10,'vampire kill heal does not trigger healToHarm');
+ a.castSpell(p,'heal',2000);
+ a.lastHurt.set('p',3000);
+ a.attack(p,3000); // first HoT tick heals -> activates 2s 300% buff
+ assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},3500).hits[0].damage,30,'300% damage during 2s window');
+ a.lastHurt.set('p',4000);
+ a.attack(p,4000); // second HoT tick refreshes window with no 5s ICD
+ assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},4500).hits[0].damage,30,'refreshed without 5s ICD');
+ // Drain remaining HoT ticks and check expiration >2s after the final tick.
+ a.attackState.get('p').sk.hot=null;
+ a.lastHurt.set('p',6500);
+ assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},6500).hits[0].damage,10,'expired after 2s');
+});
+test('sanctuary 30% DR, timeShell 50% uncapped, secondDawn cleanses bleeds, bloodSeal 3 targets/8s, scarCollector silver 2%, tidy 0.5%/s',()=>{
+ const a=arena(),p=pl(['reverse','giant','accel','thrust'],['sanctuary','timeShell','secondDawn','bloodSeal','scarCollector','tidy'],['blink','heal']);
+ p.hp=100;p.hpmax=200;
+ assert.equal(rules.AUGMENTS.find(x=>x.id==='scarCollector').tier,'silver');
+ const foes=[foe(a,p,80,0),foe(a,p,120,0),foe(a,p,160,0),foe(a,p,200,0)];
+ a.attack(p,900);a.step([p],1000);
+ assert.equal(foes.filter(f=>f.seal&&f.seal.until>1000).length,3,'bloodSeal marks up to 3 nearest enemies');
+ assert.equal(a.attackState.get('p').sk.icd.bloodSeal,9000,'bloodSeal 8s cooldown');
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:100,source:'x'}],1100)[0].amount,70,'sanctuary 30% DR');
+ a.applyBleed('p',5,1100);a.applyDot('p','salamander:burn',5,500,2000,1100);
+ assert.ok(a.bleeds.size>=2);
+ a.castSpell(p,'heal',1200);
+ assert.equal(a.bleeds.size,0,'secondDawn cleanses all player DoTs/bleeds/burns');
+ a.shapeIncoming([p],[{id:'p',amount:180,source:'x'}],1500);
+ const rec=a.attack(p,4300);
+ assert.ok(rec.heal>=63,'timeShell returns 50% of damage taken without 20% maxHP cap');
+ const tArena=arena(),tp=pl(['reverse','giant','accel','thrust'],['tidy']);tp.hp=200;tp.hpmax=200;
+ assert.equal(tArena.attack(tp,1000).heal,1,'tidy heals 0.5% max HP per second (200 * 0.5% = 1)');
+});
+test('vampLord converts half of overheal into a 3s shield up to 12% max HP',()=>{
+ const playerdb=require('../db/playerdb');
+ const progression=require('./progression');
+ playerdb.clear();
+ const added=playerdb.addSync({name:'vl',mode:'pve',loadout:['reverse','giant','accel','thrust'],spells:['blink','heal']});
+ const row=playerdb.get(added._id);
+ row.augments=['vampLord'];row.hpmax=200;row.hp=195;
+ progression.applyAttackOutcome(added._id,{heal:25},1000);
+ assert.equal(row.hp,200);
+ assert.equal(row.shield,10,'half of 20 overheal');
+ assert.equal(row.shieldUntil,4000,'3s shield');
+ progression.applyAttackOutcome(added._id,{heal:100},1500);
+ assert.equal(row.shield,24,'capped at 12% of 200');
+ playerdb.clear();
+});
+test('rainbowKing adds 2 full-size blades and triggers a random effect every 77 hits across all swords',()=>{
+ const {modifiers}=rules;
+ assert.equal(modifiers(['rainbowKing']).extraBlades,2);
+ const a=arena(),p=pl(['reverse','giant','accel','thrust'],['rainbowKing']);
+ const e=foe(a,p,0,-90,10000);e.fixed=true;
+ const poses=[{blade:'storm-0',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,power:1}];
+ let procs=0;
+ for(let i=0;i<77;i++){
+  const r=a.attack({...p,poses},1000+i*1000);
+  if(r.flags.rainbowProc){procs++;assert.ok(r.flags.rainbowProc>=1&&r.flags.rainbowProc<=5);}
+ }
+ assert.ok(procs>=1,'77th hit triggers one of 5 random effects');
 });

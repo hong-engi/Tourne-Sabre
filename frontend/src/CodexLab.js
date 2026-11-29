@@ -221,12 +221,46 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           const shieldGain=(result.shieldGained||0)+(result.shieldAdd||0);
           if(shieldGain>0||result.shield>0){me.shield=Math.min(me.hpmax*.6,Math.max(me.shield||0,result.shield||0)+shieldGain);me.shieldUntil=at+(result.shieldMs||5000);}
           if(result.hits.some(h=>h.damage>0))me.skills.lastHitAt=at;
-          if(result.heal>0){me.hp=Math.min(rules.hpCap(me.hpmax,me.augments),me.hp+result.heal);addEffect('heal',me.pos,`+${result.heal}`);}
+          if(me.reviveHealAt&&Date.now()>=me.reviveHealAt){
+            me.reviveHealAt=0;
+            const revHeal=Math.round(me.hpmax*.3*rules.modifiers(me.augments).healScale);
+            me.hp=Math.min(rules.hpCap(me.hpmax,me.augments),me.hp+revHeal);
+            addEffect('heal',me.pos,`+${revHeal}`);
+          }
+          if(result.heal>0){
+            const cap=rules.hpCap(me.hpmax,me.augments);
+            const over=Math.max(0,me.hp+result.heal-cap);
+            me.hp=Math.min(cap,me.hp+result.heal);
+            addEffect('heal',me.pos,`+${result.heal}`);
+            if(over>0&&rules.modifiers(me.augments).vampLord){
+              const bonus=Math.round(over*.5);
+              if(bonus>0){
+                const active=me.shieldUntil>at?me.shield||0:0;
+                const maxOver=Math.round(me.hpmax*.12);
+                me.shield=Math.max(active,Math.min(maxOver,active+bonus));
+                me.shieldUntil=Math.max(me.shieldUntil||0,at+3000);
+                addEffect('shield',me.pos,'보호막');
+              }
+            }
+          }
           if(result.hpCost>0)me.hp=Math.max(1,me.hp-result.hpCost);
           if(result.shieldGained||result.shield||result.shieldAdd)addEffect('shield',me.pos,'보호막');
           for(const c of scene.corrections||[]){me.pos.x+=c.dx||0;me.pos.y+=c.dy||0;me.speed.x+=(c.dvx||0)/30;me.speed.y+=(c.dvy||0)/30;}
+<<<<<<< HEAD
           if(incoming.shieldBroken)addEffect('shieldBreak',{...me.pos,r:me.r});
           if(incoming.damage>0){addEffect('hurt',me.pos,`−${incoming.damage}`);me.hp-=incoming.damage;}
+=======
+          if(scene.damageTaken>0){
+            const nowMs=Date.now();
+            if((me.invulnerableUntil||0)>nowMs){/* invulnerable */}
+            else{
+              const change=rules.resolveDamage({hp:me.hp,hpmax:me.hpmax,shield:me.shieldUntil>at?me.shield:0,shieldUntil:me.shieldUntil>at?nowMs+1000:0,augments:me.augments,reviveUsed:me.reviveUsed,invulnerableUntil:me.invulnerableUntil||0},scene.damageTaken,nowMs);
+              addEffect('hurt',me.pos,`−${scene.damageTaken}`);
+              me.hp=change.hp;me.shield=change.shield;me.reviveUsed=change.reviveUsed;me.invulnerableUntil=change.invulnerableUntil;
+              if(change.reviveHealAt){me.reviveHealAt=change.reviveHealAt;addEffect('shield',me.pos,'불사 무적');}
+            }
+          }
+>>>>>>> 4d6528fcbcb09c09e594f9a0bdca018ed443dd05
           lockHp(me);
           let next=scenes.current[key];
           if(!next){next={enemyMotion:new MotionBuffer(INTERP_DELAY),dummyMotion:new MotionBuffer(INTERP_DELAY),projectiles:{list:[],at:0},seenBlasts:new Set()};scenes.current[key]=next;}
@@ -397,7 +431,7 @@ export default function CodexLab({section}){
                   {feedback[i.id]&&<i className="lab-dot" title="피드백 있음"/>}
                   <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
                 </span>
-                <span className="lab-card-sub codex-meta">{i.id}{i.meta?` · ${i.meta}`:''}</span>
+                <span className="lab-card-sub codex-meta">{i.id}{i.meta?` · ${i.meta}`:''}{i.maxStack>1?` · 최대 ${i.maxStack}회 선택`:''}</span>
                 <span className="lab-card-sub codex-desc">{i.description}</span>
                 {feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
               </span>

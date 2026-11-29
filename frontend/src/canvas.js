@@ -5,15 +5,27 @@ import {map} from './map';
 import frameUpdate from './frameUpdater';
 import socketIOClient from 'socket.io-client';
 import {bindGameInput} from './input';
-import {createSkills, activate, skillSnapshot} from './skills';
+import {createSkills, activate, skillSnapshot, nextAutoCastCodes} from './skills';
 import {API_ORIGIN} from './apiConfig';
 const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS}=require('./gameRules');
 
 const socket = socketIOClient(API_ORIGIN, {transports: ['websocket']});
 map.attachSocket(socket);
 let player = null;
+const joystickMove = {x: 0, y: 0};
+let autoCast = {};
+let lastAutoCastAt = {};
+export function setAutoCast(next = {}) {
+  autoCast = next && typeof next === 'object' ? {...next} : {};
+}
+export function setJoystickMove(x = 0, y = 0) {
+  joystickMove.x = Number.isFinite(x) ? x : 0;
+  joystickMove.y = Number.isFinite(y) ? y : 0;
+}
 const isStealthed = p => Boolean(p && (p.stealthUntil || 0) > map.serverNow());
 const makePlayer = async (name, loadout={skills:DEFAULT_SKILLS,spells:DEFAULT_SPELLS}, mode='pve') => {
+  setJoystickMove(0, 0);
+  lastAutoCastAt = {};
   const next = new Player(name);
   next.loadout = [...loadout.skills];
   next.spells = [...loadout.spells];
@@ -30,6 +42,8 @@ const makePlayer = async (name, loadout={skills:DEFAULT_SKILLS,spells:DEFAULT_SP
 function death(myref) {
   const result = player && {lv: player.lv, xp: player.xp};
   player = null;
+  lastAutoCastAt = {};
+  setJoystickMove(0, 0);
   map.setActivePlayer(null);
   resetEffects();
   myref.current.appearThis(result);
@@ -53,6 +67,15 @@ export function activateSkill(code) {
       if (cast==='barrier') addEffect('shield',current.pos,'방벽');
     }).catch(err=>console.warn('Spell:',err.message));
   }
+}
+export function runAutoCast(now = performance.now(), targetPlayer = player, castFn = activateSkill, mapAuto = autoCast) {
+  if (!targetPlayer || isStealthed(targetPlayer)) return [];
+  const castCodes = nextAutoCastCodes(targetPlayer, mapAuto, now, lastAutoCastAt);
+  for (const code of castCodes) {
+    lastAutoCastAt[code] = now;
+    castFn(code);
+  }
+  return castCodes;
 }
 export function setAugmentMenu(open) {
   if(!player)return;
@@ -92,6 +115,8 @@ export default function Canvas({myref, onStatus}) {
       canvas.height = Math.round(size.height * size.dpr);
     };
     const input = bindGameInput(window, () => !!player && !player.augmentPaused, activateSkill);
+    const clearJoystick = () => setJoystickMove(0, 0);
+    window.addEventListener('blur', clearJoystick);
     resize();
     window.addEventListener('resize', resize);
     const status = setInterval(() => {
@@ -112,7 +137,10 @@ export default function Canvas({myref, onStatus}) {
     const render = time => {
       const dt=previousTime===undefined?1/60:Math.min(1/30,Math.max(0,(time-previousTime)/1000));
       previousTime=time;
-      if(player)frameUpdate(player,input.keys,myref,time,dt);
+      if(player){
+        runAutoCast(performance.now());
+        frameUpdate(player,input.keys,myref,time,dt,joystickMove);
+      }
       ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
       draw(ctx, player, size, time, reducedMotion.matches);
       animation = window.requestAnimationFrame(render);
@@ -122,9 +150,11 @@ export default function Canvas({myref, onStatus}) {
       cancelAnimationFrame(animation);
       clearInterval(status);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('blur', clearJoystick);
+      setJoystickMove(0, 0);
       input.dispose();
     };
   }, [myref, onStatus]);
-  return <canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys to move and Q W E R for skills, including with a Korean keyboard."/>;
+  return <canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move and Q W E R D F for skills."/>;
 }
 export {makePlayer, death};

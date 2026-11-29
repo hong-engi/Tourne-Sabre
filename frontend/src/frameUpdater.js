@@ -44,7 +44,7 @@ function hitEffect(hit){
   if(hit.shockwave)return addEffect('shockwave',hit,'');
   addEffect(hit.killed?'kill':'impact',hit,hit.killed?'처치':`${hit.damage}`);
 }
-export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30){
+export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,move=null){
   if(!me)return;
   if(me.dead()){map.kill(me);death(myref);return;}
   if(updateAugmentMenu(me,now,!!(map.sharedArena&&map.sharedArena(me.id)))){map.sync(me,now);return;}
@@ -55,17 +55,21 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
   const ghost=stealthed||now<(me.skills.spellUntil.ghost||0)||!!me.combatState?.ghost;
   setWorld(map.enemyList);
   let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft),dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
-  const length=Math.hypot(dx,dy);
+  let length=Math.hypot(dx,dy),power=1;
+  if(!length&&move){
+    const mx=move.x||0,my=move.y||0,mLen=Math.hypot(mx,my);
+    if(mLen>0){dx=mx;dy=my;length=mLen;power=Math.min(1,mLen);}
+  }
   // Frost trails, magnet pulls and wind lanes act on the local body; the
   // server only decides damage. Hazard timing is relative to the last poll.
   const elapsed=now-(map.hazards.at||now);
   const forces=ghost?{slow:1,px:0,py:0}:hazardForces((map.hazards.list||[]).map(h=>({...h,armIn:h.armIn-elapsed,left:h.left-elapsed})),me.pos.x,me.pos.y,me.r);
-  if(me.cleansing)forces.slow=1;
+  if(me.cleansing){forces.slow=1;forces.px=0;forces.py=0;}
   me.hazardSlow=forces.slow;
   if(length){
     dx/=length;dy/=length;
     const movement=mod.movement*(me.skills.pursuitUntil>now?2:1)*(now<(me.skills.spellUntil.ghost||0)?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1);
-    me.addSpeed(dx*dt*30*3.6*movement,dy*dt*30*3.6*movement);me.skills.facing={x:dx,y:dy};
+    me.addSpeed(dx*dt*30*3.6*movement*power,dy*dt*30*3.6*movement*power);me.skills.facing={x:dx,y:dy};
   }
   const preparing=now<(me.skills.until.iaido||0);
   if(preparing){me.speed.x=0;me.speed.y=0;}

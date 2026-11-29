@@ -2,12 +2,13 @@ import {AUGMENTS,SKILLS,SPELLS,canChoose,offerCount,modifiers,stats,resolveDamag
 import {Player} from './object';
 import {createSkills,activate,updateWeapon} from './skills';
 test('normal levels grow stats; only milestone levels grant augmentation choices',()=>{
-  const p=new Player('test');p.xpup(100);
-  expect(p.lv).toBe(3);expect(p.hpmax).toBe(121);expect(p.hp).toBe(121);expect(p.r).toBe(25);
-  expect(stats(3,[]).damage).toBeCloseTo(12.1);
-  expect(stats(10,[]).hpmax).toBe(236);expect(stats(10,[]).damage).toBeCloseTo(23.5795);
-  expect([40,99,100,180,400].map(levelForXp)).toEqual([2,2,3,4,6]);
-  expect([1,2,3,6].map(xpForLevel)).toEqual([0,40,100,400]);
+  const p=new Player('test');p.xpup(160);
+  expect(p.lv).toBe(3);expect(p.hpmax).toBe(116);expect(p.hp).toBe(116);expect(p.r).toBe(25);
+  expect(stats(3,[]).damage).toBeCloseTo(11.6);
+  expect(stats(10,[]).hpmax).toBe(172);expect(stats(10,[]).damage).toBeCloseTo(17.2);
+  expect([69,70,159,160,400,550].map(levelForXp)).toEqual([1,2,2,3,5,6]);
+  expect([1,2,3,5,6,9].map(xpForLevel)).toEqual([0,70,160,400,550,1120]);
+  expect(modifiers(['harvest','scent']).xpScale).toBe(1.5);
   expect([2,3,5,6,15,18].map(offerCount)).toEqual([0,1,1,2,5,6]);
 });
 test('augments across three rarities; offers come from one rarity and only offered picks are valid',()=>{
@@ -45,8 +46,8 @@ test('shield absorption and immortal are real defenses; last stand triggers once
   expect(resolveDamage(p,15,1000).hp).toBe(7);
   const survived=resolveDamage(p,50,1000);
   expect(survived.hp).toBe(1);expect(survived.reviveUsed).toBe(true);
-  expect(resolveDamage({...p,...survived},50,2000).hp).toBe(1);
-  expect(resolveDamage({...p,...survived},50,4000).hp).toBe(0);
+  expect(resolveDamage({...p,...survived},50,4000).hp).toBe(1);
+  expect(resolveDamage({...p,...survived},50,6000).hp).toBe(0);
 });
 
 test('arena XP pickups are sparse and mostly small', () => {

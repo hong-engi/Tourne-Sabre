@@ -1,7 +1,9 @@
 * { box-sizing: border-box; }
-html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+html, body, #root { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
 body { font-family: 'Avenir Next', 'Segoe UI', sans-serif; background: #10191d; color: #e9efec; -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; }
 button, a, input { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #a8ecce; outline-offset: 5px; }
 ::selection { background: #b8e8a0; color: #13251e; }
+.game-shell { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.game-shell input, .game-shell textarea, .game-shell select { user-select: text; -webkit-user-select: text; }

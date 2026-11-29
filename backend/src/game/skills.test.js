@@ -99,7 +99,7 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  // Vampire lord heals 5% of sword damage (uncapped).
  const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:41,augments:['vampLord']});
  const target=d.spawn(vamp,'charger');target.hp=target.hpmax=5000;target.x=0;target.y=-110;
- assert.equal(d.attack(vamp,1000).heal,23);
+ assert.equal(d.attack(vamp,1000).heal,Math.round(rules.stats(vamp.lv,[]).damage*.05));
 });
 
 test('turret skills use 80% damage, including thrust, dash and copied blades',()=>{

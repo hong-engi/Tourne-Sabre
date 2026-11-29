@@ -9,7 +9,7 @@ jest.mock('./canvas', () => {
   return {
     __esModule: true,
     default: function MockCanvas({onStatus, myref}) {
-      React.useEffect(() => {onStatus({name: 'Sabre', hp: 80, hpmax: 125, xp: 60, lv: 2}, true);}, [onStatus]);
+      React.useEffect(() => {onStatus({name: 'Sabre', hp: 80, hpmax: 108, xp: 90, lv: 2}, true);}, [onStatus]);
       return <button onClick={() => myref.current.appearThis({lv: 3, xp: 210})}>Simulate death</button>;
     },
     makePlayer: jest.fn(() => Promise.resolve()),
@@ -35,7 +35,7 @@ test('a blank name joins with a random adjective+noun nickname and allows re-ent
   expect(activateSkill).toHaveBeenCalledWith('KeyQ');
   expect(screen.queryByRole('progressbar', {name: 'Health'})).not.toBeInTheDocument();
   expect(screen.queryByRole('region', {name: 'Player status'})).not.toBeInTheDocument();
-  expect(screen.getByRole('progressbar', {name: 'Experience'})).toHaveAttribute('aria-valuemax', '100');
+  expect(screen.getByRole('progressbar', {name: 'Experience'})).toHaveAttribute('aria-valuemax', '160');
   fireEvent.click(screen.getByRole('button', {name: 'Simulate death'}));
   expect(screen.getByRole('status')).toHaveTextContent('Level 3 · 210 XP');
   expect(screen.getByLabelText('CHOOSE YOUR NAME')).toBeInTheDocument();

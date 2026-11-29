@@ -2,7 +2,17 @@
 export class MotionBuffer {
   constructor(delay=120){this.delay=delay;this.frames=[];}
   clear(){this.frames=[];}
-  push(rows,time){this.frames.push({rows:rows.map(r=>({...r})),time});if(this.frames.length>12)this.frames.shift();}
+  push(rows,time){
+    const copied=new Array(rows.length);
+    const byId=new Map();
+    for(let i=0;i<rows.length;i++){
+      const copy={...rows[i]};
+      copied[i]=copy;
+      byId.set(copy.id||copy._id,copy);
+    }
+    this.frames.push({rows:copied,byId,time});
+    if(this.frames.length>12)this.frames.shift();
+  }
   sample(now){
     if(!this.frames.length)return [];
     const target=now-this.delay;
@@ -23,7 +33,7 @@ export class MotionBuffer {
       });
     }
     const t=Math.max(0,Math.min(1,(target-a.time)/(b.time-a.time || 1)));
-    const next=new Map(b.rows.map(r=>[r.id||r._id,r]));
+    const next=b.byId;
     return a.rows.map(r=>{
       const n=next.get(r.id||r._id);if(!n)return r;
       const out={...r,x:r.x+(n.x-r.x)*t,y:r.y+(n.y-r.y)*t};

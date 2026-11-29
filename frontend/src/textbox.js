@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
-import {makePlayer} from './canvas';
-import Loadout,{loadLoadout,saveLoadout} from './Loadout';
+import {makePlayer, setAutoCast as setCanvasAutoCast} from './canvas';
+import Loadout,{loadLoadout,saveLoadout,loadAutoCast,saveAutoCast,defAt} from './Loadout';
+import {SLOTS} from './skills';
 
 const adjectives=['fluffy','sleepy','tiny','brave','happy','cozy','sunny','bouncy','gentle','lucky','speedy','curious','frosty','mellow','fuzzy','golden','sneaky','clever','silly','cosmic'];
 const nouns=['bunny','fox','otter','panda','tiger','badger','raven','gecko','koala','kitten','puppy','turtle','falcon','robin','hedgehog','ferret','hamster','sparrow','capybara','penguin'];
@@ -8,19 +9,31 @@ function randomNickname(){
   return adjectives[Math.floor(Math.random()*adjectives.length)]+nouns[Math.floor(Math.random()*nouns.length)];
 }
 
-export function Textbox({onJoin, disabled}) {
+export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoCastChange}) {
   const [name, setName] = useState('');
   const [mode, setMode] = useState('pve');
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
   // QWER skills and D/F spells, remembered between visits.
   const [loadout, setLoadout] = useState(loadLoadout);
+  const [localAutoCast, setLocalAutoCast] = useState(loadAutoCast);
+  const autoCast = controlledAutoCast || localAutoCast;
   function change(next) {setLoadout(next);saveLoadout(next);}
+  function toggleAutoCast(code) {
+    const next = {...autoCast, [code]: !autoCast[code]};
+    if (onAutoCastChange) onAutoCastChange(next);
+    else {
+      setLocalAutoCast(next);
+      saveAutoCast(next);
+    }
+    if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
+  }
   async function submit(event) {
     event.preventDefault();
     if (joining || disabled) return;
     setJoining(true);
     setError('');
+    if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(autoCast);
     try {
       await makePlayer(name.trim() || randomNickname(), loadout, mode);
       setJoining(false);
@@ -44,6 +57,28 @@ export function Textbox({onJoin, disabled}) {
       </button>
     </div>
     <Loadout loadout={loadout} onChange={change} disabled={joining}/>
+    <div className="autocast-group">
+      <div className="autocast-label" id="autocast-label">AUTO-CAST <span>· 타이머마다 자동 시전 (수동은 우측 배치)</span></div>
+      <div className="autocast-row" role="group" aria-labelledby="autocast-label">
+        {SLOTS.map((slot, i) => {
+          const def = defAt(loadout, i);
+          const on = !!(autoCast && autoCast[slot.code]);
+          return (
+            <button
+              type="button"
+              key={slot.code}
+              className={`autocast-toggle${slot.spell ? ' autocast-spell' : ''}${on ? ' autocast-on' : ''}`}
+              aria-pressed={on}
+              aria-label={`${slot.key} ${def ? def.name : slot.key} 자동 시전`}
+              disabled={joining}
+              onClick={() => toggleAutoCast(slot.code)}
+            >
+              {on ? '자동' : '수동'}
+            </button>
+          );
+        })}
+      </div>
+    </div>
     <button type="submit" disabled={disabled || joining}>{joining ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}<span aria-hidden="true">↗</span></button>
     {error && <p className="join-error" role="alert">{error}</p>}
   </form>;

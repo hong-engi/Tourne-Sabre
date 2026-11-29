@@ -5,7 +5,9 @@ import SkillIcon from './SkillIcon';
 const {SKILLS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,validSkills,validSpells}=require('./gameRules');
 
 const STORAGE_KEY='tourne-sabre-loadout';
+const AUTOCAST_KEY='tourne-sabre-autocast';
 export const DEFAULT_LOADOUT={skills:DEFAULT_SKILLS,spells:DEFAULT_SPELLS};
+export const DEFAULT_AUTOCAST={KeyQ:false,KeyW:false,KeyE:false,KeyR:false,KeyD:false,KeyF:false};
 export function loadLoadout() {
   try {
     const saved=JSON.parse(window.localStorage.getItem(STORAGE_KEY)||'null');
@@ -14,6 +16,19 @@ export function loadLoadout() {
 }
 export function saveLoadout(loadout) {
   try {window.localStorage.setItem(STORAGE_KEY,JSON.stringify(loadout));} catch (err) {/* private mode */}
+}
+export function loadAutoCast() {
+  try {
+    const saved=JSON.parse(window.localStorage.getItem(AUTOCAST_KEY)||'null');
+    const next={...DEFAULT_AUTOCAST};
+    if (saved && typeof saved==='object') {
+      for (const slot of SLOTS) next[slot.code]=!!saved[slot.code];
+    }
+    return next;
+  } catch (err) {return {...DEFAULT_AUTOCAST};}
+}
+export function saveAutoCast(autoCast) {
+  try {window.localStorage.setItem(AUTOCAST_KEY,JSON.stringify(autoCast));} catch (err) {/* private mode */}
 }
 // Put `id` in slot `slot` (0-3 skills, 4-5 spells). If it already sits in
 // another slot of the same row, the two trade places.
@@ -24,7 +39,7 @@ export function swapInto(loadout,slot,id) {
   list[index]=id;
   return spell?{...loadout,spells:list}:{...loadout,skills:list};
 }
-const defAt=(loadout,slot)=>slot>=4?SPELLS.find(s=>s.id===loadout.spells[slot-4]):SKILLS.find(s=>s.id===loadout.skills[slot]);
+export const defAt=(loadout,slot)=>slot>=4?SPELLS.find(s=>s.id===loadout.spells[slot-4]):SKILLS.find(s=>s.id===loadout.skills[slot]);
 
 function SkillPicker({slot,loadout,onPick,onClose}) {
   const panel=useRef(null);

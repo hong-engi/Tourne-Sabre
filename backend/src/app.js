@@ -168,11 +168,6 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
       // Broadcast to other clients; the picker already applied it optimistically.
       const row = itemdb.updateSync(payload, { notify: false });
       socket.broadcast.emit('items:patch', [row]);
-      try {
-        progression.pickupHealSync(payload.playerId);
-      } catch (err) {
-        console.error(err.message);
-      }
     });
 
     socket.on('player:damage', payload => {

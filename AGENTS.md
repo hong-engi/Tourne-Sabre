@@ -30,7 +30,7 @@ Run commands from the repository root:
 - `npm test --prefix frontend`: run Jest in watch mode.
 - `CI=true npm test --prefix frontend -- --watchAll=false`: run frontend tests once.
 
-The backend has no build step. Run `npm test --prefix backend` for its Node.js AI/combat tests (`backend/src/game/multiplayer.test.js` binds and connects to a local Socket.IO test server `127.0.0.1:0`; if loopback socket connections fail inside a sandbox, re-run outside the sandbox).
+The backend has no build step. Run `npm test --prefix backend` for its Node.js AI/combat tests.
 
 ## Lab (도감): enemies, skills, spells, augments
 
@@ -39,24 +39,19 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 - Enemy notes → `ENEMY_NOTES.json`; skill/spell/augment feedback → `tools/feedback/feedback.json` (the standalone page `node tools/feedback/server.js` on `:3002` shares it).
 - When the user says enemy notes or feedback are ready, follow LAB.md and the linked skills ([enemy-lab-workflow](.agents/skills/enemy-lab-workflow/SKILL.md), [feedback-workflow](.agents/skills/feedback-workflow/SKILL.md)). Preserve unresolved user text. Completed enemy memos are removed under the cleanup rule below; skill/spell/augment feedback text still requires explicit authorization before deletion or rewriting.
 - `/lab-check`, `$lab-check`, 또는 “Lab 메모 확인·수정” 요청은 [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md)를 실행한다. 모든 Lab 메모를 확인·반영하고, **구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 `done`으로 남겨 두지 말고 삭제한다.** 미완료 메모와 작업 중 사용자가 변경한 메모는 원문을 보존한다. 이 완료 메모 정리는 별도 확인 없이 수행한다.
-- New enemies, skills, spells and augments must be checked in their Lab tab before they count as done. Describe new skills and augments in friendly Korean sentences (what it does and exact numbers only — no usage advice or filler).
+- New enemies, skills, spells and augments must be checked in their Lab tab before they count as done.
+
+### Skill, spell and augment descriptions
+
+- 플레이어에게 보여 주는 설명은 칼바람 아수라장 툴팁처럼 짧고 자연스러운 한국어 문장으로 쓴다. 조건부 효과는 발동 조건부터 쓰고, 효과와 수치를 한 문장에 담는다.
+- 앞 문장에서 쉽게 알 수 있는 결과, 화면에 이미 표시된 중첩 가능 여부, 막연한 활용 조언은 뺀다. “다시 선택하면 같은 양만큼 더 빨라집니다”처럼 같은 효과를 반복해서 설명하지 않는다.
+- 증강을 고를 수 있는 최대 횟수는 효과 설명에서 빼고, 카드의 중첩 표시에서 `최대 2회 선택`처럼 보여 준다. 이미 고른 횟수가 있으면 `1/2회`처럼 현재 횟수와 한도를 함께 표시한다.
+- 실제 적용 코드에서 같은 항목에 더하는 보너스는 `+30%`, 별도로 곱하는 배율은 `×1.3배`로 표기한다. 감소 배율도 `×0.9배`처럼 쓴다. 치명타 확률처럼 이미 퍼센트로 표시한 값에 더하는 양은 `+10%p`, 배율에 더하는 양은 `+0.5배`로 쓴다.
+- 발동 확률, 체력 조건, 공격력이나 최대 체력에 비례하는 피해량·회복량·보호막은 `30% 확률`, `최대 체력의 5%`처럼 비율을 그대로 쓴다. 표기만으로 계산 방식을 알 수 있으면 ‘합산’, ‘곱연산’이라는 설명은 생략한다. 효과를 이해하는 데 필요한 발동 조건, 부가 효과, 지속시간, 재사용 대기시간과 실제 상한은 남긴다.
 
 ## Coding Style & Naming Conventions
 
 Use JavaScript, ES module imports in the frontend, and CommonJS in the backend. Match adjacent code: indentation currently varies between two and four spaces. Use PascalCase for components/classes and camelCase for functions/variables; preserve existing API field names such as `sw_angle`. Keep changes focused. Frontend ESLint extends `react-app` and `react-app/jest`; no standalone formatter is configured.
-
-## Writing Copy & Code Comments (AI Anti-Patterns)
-
-LLM이 문구·주석을 작성할 때 흔히 나타나는 저신호 군더더기(AI slop)를 금지한다.
-
-- **인게임 설명·UI 문구**:
-  - 효과·수치·발동 조건만 건조하고 명확하게 적는다.
-  - **불필요한 플레이 조언·감상 금지**: "~할 때 쓴다", "~에 좋다", "~할 때 고른다", "~할 때 든든하다", "빌드의 마무리", "가만히 있어도 ~" 등 사용 상황 추천·평가·요약 사족을 덧붙이지 않는다.
-  - **괄호(`()`)·부연 남용 금지**: 이미 드러난 내용을 괄호나 대시(`—`)로 재설명하거나 사족을 달지 않는다. 괄호는 쿨다운·상한·반경·예외처럼 필수 규칙 수치를 짧게 표기할 때만 쓴다.
-- **코드 주석**:
-  - **뻔한 동작 해설(Captain Obvious) 금지**: 코드만 읽으면 알 수 있는 줄 단위 번역(`// Increment i`, `// Initialize ...`)을 쓰지 않는다.
-  - **변경 이력형 주석(Changelog Noise) 금지**: `// Added ...`, `// 수정됨` 같은 작업 기록성 주석을 남기지 않는다.
-  - **What이 아니라 Why만**: 코드가 *어떻게*를 설명하고, 주석은 코드만 보고 알 수 없는 설계 의도·제약·예외 이유만 짧게 적는다.
 
 ## Testing Guidelines
 

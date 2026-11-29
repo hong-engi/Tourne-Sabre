@@ -37,6 +37,25 @@ test('compactPlayerSync strips heavy local-only fields like swordPoses and skill
   expect(compact.lastPvpHit).toBeUndefined();
 });
 
+test('an augment snapshot grants new thrust charges without resetting the active cooldown', () => {
+  const state = new MapState();
+  const p = new Player('Hero');
+  p.skills = createSkills();
+  p.skills.charges = 0;
+  p.skills.cooldowns.thrust = 5000;
+  const apply = augments => state.applyRecord(p, { augments, hp: 100 });
+
+  apply(['reach']);
+  expect(p.skills.charges).toBe(1);
+  apply(['reach']);
+  expect(p.skills.charges).toBe(1);
+  apply(['reach', 'reach', 'pierce', 'twin']);
+  expect(p.skills.charges).toBe(5);
+  expect(p.skills.cooldowns.thrust).toBe(5000);
+  apply(['reach']);
+  expect(p.skills.charges).toBe(5);
+});
+
 test('compactPlayerSync omits false combatState flags and attackEnemies runs at 50ms cadence', async () => {
   const p = new Player('Hero');
   p.skills = createSkills();
@@ -81,10 +100,10 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
   p.skills = createSkills();
   state.setActivePlayer(p);
 
-  // Local level-up to Lv 2 (hp: 110, hpmax: 110).
-  p.xpup(40);
+  // Local level-up to Lv 2 (hp: 108, hpmax: 108).
+  p.xpup(70);
   expect(p.lv).toBe(2);
-  expect(p.hp).toBe(110);
+  expect(p.hp).toBe(108);
 
   // In-flight arena:state still from Lv 1 (hp: 100, hpmax: 100) must not drop HP to 100.
   socket.trigger('arena:state', {
@@ -96,7 +115,7 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
     threat: { level: 1, elapsed: 5000 },
     me: { _id: p.id, lv: 1, hp: 100, hpmax: 100, augments: [], shield: 0, shieldUntil: 0, physicsSeq: 0 },
   });
-  expect(p.hp).toBe(110);
+  expect(p.hp).toBe(108);
   expect(state.enemyList).toHaveLength(1);
   expect(state.playerList).toHaveLength(1);
 
@@ -115,11 +134,11 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
   atk.ack({
     hits: [{ id: 'e1', damage: 12, killed: false }],
     xp: 0,
-    record: { _id: p.id, lv: 2, hp: 108, hpmax: 110, augments: [], shield: 20, shieldUntil: Date.now() + 5000, physicsSeq: 0 },
+    record: { _id: p.id, lv: 2, hp: 106, hpmax: 108, augments: [], shield: 20, shieldUntil: Date.now() + 5000, physicsSeq: 0 },
   });
   await Promise.resolve();
   expect(received.hits).toHaveLength(1);
-  expect(p.hp).toBe(108);
+  expect(p.hp).toBe(106);
   expect(p.shield).toBe(20);
 });
 

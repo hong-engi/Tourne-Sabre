@@ -1,5 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react';
-const {TREES,TIERS,AUGMENTS,rank,offerCount}=require('./gameRules');
+const {TREES,TIERS,AUGMENTS,rank,stackMax,offerCount}=require('./gameRules');
 
 const find=id=>AUGMENTS.find(a=>a.id===id);
 const treeOf=a=>TREES.find(t=>t.id===a.tree);
@@ -7,12 +7,13 @@ const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
 
 function AugmentCard({augment,owned,disabled,onClick}){
   const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
+  const max=stackMax(augment);
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
     <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span>{tier.name}</span></span>
     <span className="augment-card-name">{augment.name}</span>
     <span className="augment-card-description">{augment.description}</span>
-    {augment.stack&&<span className="augment-card-rank">{onClick?(count?`중첩 · ${count}개 보유 중`:'중첩 가능'):`×${count}`}</span>}
+    {max>1&&<span className="augment-card-rank">{count?`${count}/${max}회 선택`:`최대 ${max}회 선택`}</span>}
   </Tag>;
 }
 
@@ -22,16 +23,19 @@ function OwnedAugments({owned,compact}){
   const [hover,setHover]=useState(null);
   const list=[...new Set(owned)].map(find).filter(Boolean);
   const style=a=>({'--tier-color':tierOf(a.tier).color,'--tree-color':treeOf(a).color});
-  const count=a=>a.stack&&rank(owned,a.id)>1?<span className="augment-owned-count">×{rank(owned,a.id)}</span>:null;
+  const count=a=>{
+    const max=stackMax(a);
+    return max>1?<span className="augment-owned-count">{rank(owned,a.id)}/{max}회</span>:null;
+  };
   // While choosing, owned augments shrink to one-line chips; details show on hover.
   if(compact){
     const shown=hover&&find(hover);
     return <section className="augment-owned-list" aria-label="보유 증강" onMouseLeave={()=>setHover(null)}>
       <h3>보유 증강 <span>{owned.length}</span></h3>
       <ul className="augment-chips">{list.map(a=>
-        <li key={a.id} className="augment-chip" style={style(a)} title={a.description} onMouseEnter={()=>setHover(a.id)}>
+        <li key={a.id} className="augment-chip" style={style(a)} title={a.description} onMouseEnter={()=>setHover(a.id)} onClick={()=>setHover(cur=>cur===a.id?null:a.id)}>
           <span className="augment-chip-dot"/>{a.name}{count(a)}</li>)}</ul>
-      <p className="augment-chip-detail">{shown?<><b>{shown.name}</b> {shown.description}</>:'증강에 마우스를 올리면 효과가 보여요'}</p>
+      <p className="augment-chip-detail">{shown?<><b>{shown.name}</b> {shown.description}</>:'증강을 누르거나 마우스를 올리면 효과가 보여요'}</p>
     </section>;
   }
   const groups=TREES.map(t=>({tree:t,items:list.filter(a=>a.tree===t.id)})).filter(g=>g.items.length);
