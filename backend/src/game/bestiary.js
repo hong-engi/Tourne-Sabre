@@ -12,29 +12,37 @@ const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // (pieces and summons that belong to another enemy: no XP, no kill effects).
 // unlock: first threat level at which a normal type joins the spawn pool.
 const SPECS={
-  shellback: {r:26,hp:55,speed:85,xp:31,contact:12,unlock:2,mass:1.6},
-  lancer:    {r:20,hp:45,speed:55,xp:26,contact:9, unlock:1},
-  sickler:   {r:19,hp:43,speed:70,xp:26,contact:8, unlock:2},
-  flea:      {r:16,hp:32,speed:80,xp:19,contact:8, unlock:1,mass:.7},
-  shroom:    {r:24,hp:45,speed:35,xp:26,contact:10,unlock:3},
-  lantern:   {r:22,hp:39,speed:95,xp:25,contact:8, unlock:3},
+  // Threat 2-3 (Swordsaint prep): spinner, lancer, sickler
+  lancer:    {r:20,hp:45,speed:55,xp:26,contact:9, unlock:2},
+  sickler:   {r:19,hp:43,speed:70,xp:26,contact:8, unlock:3},
+  // Threat 6-7 (Forge prep): bomber, roller, salamander, balloon
+  roller:    {r:22,hp:54,speed:50,xp:29,contact:9, unlock:6},
+  salamander:{r:22,hp:55,speed:55,xp:31,contact:10,unlock:7},
+  balloon:   {r:25,hp:75,speed:70,xp:37,contact:6, unlock:7},
+  // Threat 8-9 (Rootcrown prep): seeder, shroom, splitter, brood
+  shroom:    {r:24,hp:45,speed:35,xp:26,contact:10,unlock:8},
+  seeder:    {r:21,hp:45,speed:45,xp:26,contact:8, unlock:8},
+  brood:     {r:23,hp:66,speed:40,xp:34,contact:10,unlock:9},
+  // Threat 11-12 (Gatekeeper prep): shellback, banner, magnet, skeleton
+  shellback: {r:26,hp:55,speed:85,xp:31,contact:12,unlock:11,mass:1.6},
+  banner:    {r:18,hp:34,speed:65,xp:20,contact:6, unlock:11},
+  magnet:    {r:30,hp:85,speed:30,xp:38,contact:14,unlock:12,mass:2.4},
+  skeleton:  {r:23,hp:55,speed:68,xp:30,contact:12,unlock:12},
+  // Threat 13-14 (Maestro prep): bell, masker, herald, lantern
+  bell:      {r:26,hp:58,speed:30,xp:31,contact:10,unlock:13,mass:2},
+  masker:    {r:19,hp:62,speed:60,xp:32,contact:10,unlock:13},
+  herald:    {r:18,hp:43,speed:60,xp:28,contact:6, unlock:14},
+  lantern:   {r:22,hp:39,speed:95,xp:25,contact:8, unlock:14},
+  // Threat 16 (Stormray prep): flea, hound (+ leech summon)
+  flea:      {r:16,hp:32,speed:80,xp:19,contact:8, unlock:16,mass:.7},
+  hound:     {r:19,hp:43,speed:185,xp:24,contact:11,unlock:16},
+  // Threat 17 (Crab prep): sculptor, snail, mender
+  sculptor:  {r:21,hp:63,speed:40,xp:34,contact:8, unlock:17},
+  snail:     {r:22,hp:64,speed:32,xp:32,contact:9, unlock:17,mass:1.6},
+  mender:    {r:19,hp:35,speed:78,xp:25,contact:6, unlock:17},
+  // Threat 18 (Centipede prep): shotbug
+  shotbug:   {r:20,hp:45,speed:60,xp:27,contact:8, unlock:18},
   leech:     {r:15,hp:24,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
-  bell:      {r:26,hp:58,speed:30,xp:31,contact:10,unlock:4,mass:2},
-  banner:    {r:18,hp:34,speed:65,xp:20,contact:6, unlock:2},
-  mender:    {r:19,hp:35,speed:78,xp:25,contact:6, unlock:4},
-  brood:     {r:23,hp:66,speed:40,xp:34,contact:10,unlock:4},
-  magnet:    {r:30,hp:85,speed:30,xp:38,contact:14,unlock:5,mass:2.4},
-  seeder:    {r:21,hp:45,speed:45,xp:26,contact:8, unlock:3},
-  roller:    {r:22,hp:54,speed:50,xp:29,contact:9, unlock:2},
-  shotbug:   {r:20,hp:45,speed:60,xp:27,contact:8, unlock:3},
-  hound:     {r:19,hp:43,speed:185,xp:24,contact:11,unlock:3},
-  skeleton:  {r:23,hp:55,speed:68,xp:30,contact:12,unlock:4},
-  salamander:{r:22,hp:55,speed:55,xp:31,contact:10,unlock:4},
-  sculptor:  {r:21,hp:63,speed:40,xp:34,contact:8, unlock:5},
-  herald:    {r:18,hp:43,speed:60,xp:28,contact:6, unlock:3},
-  balloon:   {r:25,hp:75,speed:70,xp:37,contact:6, unlock:5},
-  snail:     {r:22,hp:64,speed:32,xp:32,contact:9, unlock:3,mass:1.6},
-  masker:    {r:19,hp:62,speed:60,xp:32,contact:10,unlock:5},
   // Elites
   warden:    {r:34,hp:220,speed:68,xp:75,contact:16,tier:'elite',mass:3},
   duelist:   {r:32,hp:235,speed:60,xp:80,contact:12,tier:'elite'},
@@ -47,9 +55,9 @@ const SPECS={
   stormray:  {r:40,hp:550,speed:70,xp:160,contact:16,tier:'boss',mass:5},
   maestro:   {r:36,hp:550,speed:45,xp:160,contact:14,tier:'boss',mass:5},
   crab:      {r:46,hp:590,speed:30,xp:165,contact:18,tier:'boss',mass:8},
-  centipede: {r:30,hp:610,speed:115,xp:165,contact:16,tier:'boss',mass:6},
+  centipede: {r:30,hp:2000,speed:115,xp:165,contact:16,tier:'boss',mass:6},
   // Parts and summons
-  egg:       {r:12,hp:8, speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
+  egg:       {r:12,hp:66,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   pillar:    {r:26,hp:25,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
   balloonPart:{r:15,hp:1,speed:0,xp:0,contact:0,tier:'part',passThrough:true},
   decoy:     {r:19,hp:1, speed:60,xp:0,contact:0,tier:'part'},
@@ -57,17 +65,17 @@ const SPECS={
   knot:      {r:22,hp:60,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   resobell:  {r:16,hp:30,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   cannon:    {r:16,hp:70,speed:0,xp:0,contact:0,tier:'part',passThrough:true},
-  debris:    {r:24,hp:45,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
+  debris:    {r:28,hp:45,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
   drum:      {r:18,hp:1, speed:0,xp:0,contact:0,tier:'part',passThrough:true},
-  segment:   {r:24,hp:1, speed:0,xp:0,contact:14,tier:'part',passThrough:true,sharesHp:true},
+  segment:   {r:30,hp:1, speed:0,xp:0,contact:14,tier:'part',passThrough:true,sharesHp:true},
   bannerFlag:{r:16,hp:60,speed:0,xp:0,contact:0, tier:'part',mass:60,fixed:true},
   forgeTurret:{r:16,hp:35,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
 };
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt'];
-const ELITES=['warden','duelist','alchemist'];
-const BOSSES=['swordsaint','forge','maestro','rootcrown','stormray','crab','centipede','gatekeeper'];
+const ELITES=['duelist','warden','alchemist'];
+const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 // Elite at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
 function encounterFor(level){
   if (level>=5 && level%5===0) return {tier:'boss',type:BOSSES[(level/5-1)%BOSSES.length]};
@@ -126,8 +134,8 @@ const AI={
     cycle(A,e,c,{windup:600,active:1850,recover:500,cooldown:1200,ready:()=>c.dist<420,
       start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:24,armAt:c.now+600,until:c.now+600,damage:0,telegraph:true,bar:true});},
       strike:()=>A.addShot(e,{kind:'sickle',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:11,
-        damage:dmg(A,e,13,c.now),until:c.now+2200,returnAt:c.now+750,returnSpeed:1.4,pierce:true})});
-    e.unarmed=e.phase==='active';
+        damage:dmg(A,e,13,c.now),until:c.now+4500,returnAt:c.now+750,returnSpeed:1.4,pierce:true})});
+    e.unarmed=e.phase==='active'||(A.projectiles||[]).some(s=>s.kind==='sickle'&&s.sourceId===e.id&&s.until>c.now);
     if (e.phase==='hunt') {keepRange(e,c,320,90);aimAt(e,c);} else stop(e);
   },
   // 04 Flea: marks the landing spot, leaps there smoothly, sits stunned after landing.
@@ -499,7 +507,10 @@ const AI={
     if (!e.regrowAt) e.regrowAt=now+3000;
     if (now>=e.regrowAt) {
       e.regrowAt=now+3000;
-      if (balloons<5) A.spawnPart(e,'balloonPart',{x:e.x,y:e.y-e.r-16},now);
+      if (balloons<5) {
+        const b=A.spawnPart(e,'balloonPart',{x:e.x,y:e.y-e.r-16},now);
+        b.side=list.filter(o=>o.side===-1).length<=list.filter(o=>o.side===1).length?-1:1;
+      }
     }
     e.speedScale=(e.baseSpeedScale||1)*(balloons?1+.2*balloons:.6);
     e.passThrough=balloons>0;e.airborne=balloons>0;
@@ -512,6 +523,7 @@ const AI={
     }
     if (balloons) keepRange(e,c,180,80,.8);else chase(e,c);
   },
+  balloonPart(){},
   // 29 Frost snail: leaves a wide frost trail (50% move slow, 30% spin slow) and telegraphs before lobbing frost orbs.
   snail(A,e,c){
     const now=c.now;
@@ -600,7 +612,7 @@ const AI={
           const other=stakes.length>=2&&A.random()<.6?stakes[Math.floor(A.random()*stakes.length)]:e;
           const s2=other===s1?e:other;
           const dx=s2.x-s1.x,dy=s2.y-s1.y;
-          A.addHazard(e,{kind:'line',x:s1.x,y:s1.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:42,armAt:now+750,until:now+1750,damage:dmg(A,e,8,now),tick:true,tickMs:250,chain:true,anchorId:s1.id});
+          A.addHazard(e,{kind:'line',x:s1.x,y:s1.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:42,armAt:now+750,until:now+1750,damage:dmg(A,e,4,now),tick:true,tickMs:400,chain:true,anchorId:s1.id});
         }
       }});
     if (e.phase==='hunt') keepRange(e,c,200,90,.55);else stop(e);
@@ -692,8 +704,8 @@ const AI={
       const a=Math.atan2(c.ny,c.nx)+(A.random()-.5)*1.1,spd=220+A.random()*110;
       A.addShot(e,{kind,x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:10,damage:dmg(A,e,12,now),until:now+2400});
     }
-    cycle(A,e,c,{windup:850,active:700,recover:1200,cooldown:3000,ready:()=>c.dist<420,
-      start:()=>{e.brewDamage=0;A.addHazard(e,{kind:'ring',x:c.p.x,y:c.p.y,from:300,to:30,band:20,gapAngle:A.random()*TAU,gapSize:50*DEG,armAt:now+850,until:now+1550,damage:dmg(A,e,16,now),art:'potionSplash'});}});
+    cycle(A,e,c,{windup:850,active:450,recover:1200,cooldown:3000,ready:()=>c.dist<460,
+      start:()=>{e.brewDamage=0;A.addHazard(e,{kind:'ring',x:c.p.x,y:c.p.y,from:360,to:25,band:24,gapAngle:A.random()*TAU,gapSize:34*DEG,armAt:now+850,until:now+1300,damage:dmg(A,e,16,now),art:'potionSplash'});}});
     e.brewing=e.phase==='windup';
     if (e.phase==='hunt') keepRange(e,c,300,90,.6);else stop(e);
   },
@@ -977,7 +989,7 @@ const AI={
   // 34 Crab fortress: two breakable cannons, debris cover, a claw sweep.
   crab(A,e,c){
     const now=c.now,enraged=e.hp<e.hpmax*.5;
-    if (!e.armed) {e.armed=true;for (const side of [-1,1]) {const g=A.spawnPart(e,'cannon',{x:e.x,y:e.y},now);g.attach={angle:side*Math.PI/2,dist:40};}}
+    if (!e.armed) {e.armed=true;for (const side of [-1,1]) {const g=A.spawnPart(e,'cannon',{x:e.x,y:e.y},now);g.attach={angle:side*Math.PI/2,dist:60};}}
     const cannons=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='cannon');
     e.armor=e.phase==='exposed'?1.5:1;
     if (e.cannonVolleyAt&&now>=e.cannonVolleyAt) {
@@ -1084,16 +1096,21 @@ const AI={
     else stop(e);
   },
 };
-const CENTIPEDE_HEAD_GAP=40,CENTIPEDE_SEG_GAP=34,CENTIPEDE_MAX_BEND=0.52;
+const CENTIPEDE_HEAD_GAP=46,CENTIPEDE_SEG_GAP=42,CENTIPEDE_MAX_BEND=0.52;
 // Parts that follow their parent each tick (after the parent moved).
 function followParent(A,e,now,dt=0.05){
   const parent=A.byId(e.parentId);
   if (!parent) return;
   if (e.type==='balloonPart') {
-    const list=A.enemies.filter(o=>o.hp>0&&o.parentId===parent.id&&o.type==='balloonPart');
-    const idx=Math.max(0,list.indexOf(e)),n=Math.max(1,list.length);
-    const spread=(idx-(n-1)/2)*22;
-    e.x=parent.x+spread;e.y=parent.y-parent.r-16-Math.abs(idx-(n-1)/2)*4;e.vx=parent.vx;e.vy=parent.vy;
+    const side=e.side||-1;
+    const same=A.enemies.filter(o=>o.hp>0&&o.parentId===parent.id&&o.type==='balloonPart'&&(o.side||-1)===side);
+    const idx=Math.max(0,same.indexOf(e)),n=Math.max(1,same.length);
+    const hx=parent.x+side*parent.r*.85,hy=parent.y-parent.r*.25;
+    let dx=(idx-(n-1)/2)*14,dy=-18-(idx%2)*6;
+    const maxDist=32,d=Math.hypot(dx,dy);
+    if (d>maxDist) {dx=dx/d*maxDist;dy=dy/d*maxDist;}
+    if (dy>-14) dy=-14;
+    e.x=hx+dx;e.y=hy+dy;e.vx=parent.vx;e.vy=parent.vy;
   } else if (e.type==='decoy') {
     e.hp=parent.hp;e.hpmax=parent.hpmax;
   } else if (e.type==='cannon') {
@@ -1140,7 +1157,7 @@ function onSpawn(A,e,player,now){
 }
 // Damage hooks: return the amount that actually lands.
 function onDamage(A,e,amount,info,now){
-  if (e.type==='decoy'||e.type==='drum') return 0;
+  if (e.type==='decoy'||e.type==='drum'||e.type==='balloonPart') return 0;
   if (e.type==='gatekeeper'&&e.role==='guard'&&amount>0) {info.flags={...(info.flags||{}),blocked:true,deflectSpin:true};return 0;}
   if (e.type==='balloon'&&amount>0) {
     const part=A.enemies.find(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart');

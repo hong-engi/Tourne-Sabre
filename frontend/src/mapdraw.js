@@ -23,7 +23,7 @@ import gatekeeperUrl from './assets/pixel/gatekeeper.png';
 import gatekeeperBUrl from './assets/pixel/gatekeeper-b.png';
 import duelistUrl from './assets/pixel/duelist.png';
 import alchemistUrl from './assets/pixel/alchemist.png';
-import sicklerUrl from './assets/pixel/sickler.png';
+import sicklerUrl from './assets/pixel/sickler-body.png';
 import shroomUrl from './assets/pixel/shroom.png';
 import lanternUrl from './assets/pixel/lantern.png';
 import leechUrl from './assets/pixel/leech.png';
@@ -567,6 +567,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
   const sNow=map.serverNow?map.serverNow():Date.now();
   const stealthed=own&&(p.stealthUntil||0)>sNow;
   const bossBuff=own?(p.bossBuffUntil||0)>sNow:!!p.bossBuff;
+  const poisoned=own?(p.poisonUntil||0)>sNow||!!p.poisoned:!!p.poisoned;
   const ghost=own&&p.combatState?.ghost;
   if(stealthed){
     ctx.save();
@@ -581,6 +582,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
   }
   if(p.combatState?.top>0)skillZoneFx.topAura(ctx,p.r,p.combatState.top,p.sw_angle,reduced);
   if(flashed)ctx.filter='brightness(2.8) saturate(.3)';
+  else if(poisoned)ctx.filter='sepia(.7) saturate(2.5) hue-rotate(235deg) brightness(1.05)';
   const flipThresh=own?.5:25;
   let faceLeft=actorFacing.get(p.id)||false;
   if(p.fixedFacing)faceLeft=false;
@@ -590,7 +592,14 @@ function actor(ctx, p, own, x, y, time, reduced) {
   if (faceLeft) {
     ctx.save(); ctx.scale(-1, 1); sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height); ctx.restore();
   } else sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height);
-  if(flashed)ctx.filter='none';
+  if(flashed||poisoned)ctx.filter='none';
+  if(poisoned&&!reduced){
+    for(let i=0;i<5;i++){
+      const cycle=((time/750+i*.21)%1);
+      const a=i*1.25+.4,d=p.r*(.45+(i%2)*.35);
+      circle(ctx,Math.cos(a)*d,Math.sin(a)*d*.7-cycle*18,2+cycle*1.8,`rgba(210,165,245,${(1-cycle)*.7})`);
+    }
+  }
   if(stealthed||ghost)ctx.globalAlpha=1;
   const invulnLeft=own?Math.max(0,(p.invulnerableUntil||0)-sNow):0;
   const invuln=invulnLeft>0||!!p.invulnerable;
@@ -890,7 +899,16 @@ function drawHazardArt(ctx,h,reduced){
     const fade=Math.min(1,h.left/130);
     ctx.save();ctx.globalAlpha=fade;
     if(h.art==='gatekeeperSlam'){
-      sprite(ctx,'impact',-h.r,-h.r,h.r*2,h.r*2);
+      const p=Math.min(1,Math.max(0,-h.armIn/160));
+      const grad=ctx.createRadialGradient(0,0,h.r*.15,0,0,h.r);
+      grad.addColorStop(0,'rgba(216,243,255,.48)');grad.addColorStop(.65,'rgba(126,194,230,.24)');grad.addColorStop(1,'rgba(48,69,84,0)');
+      circle(ctx,0,0,h.r,grad,'#9ac7dd',2.5);
+      circle(ctx,0,0,h.r*(.35+.65*p),null,'#edf9ff',2);
+      ctx.strokeStyle='#9ac7dd';ctx.lineWidth=2;
+      for(let i=0;i<8;i++){
+        const a=i*TAU/8+(i%2?.12:-.1);
+        ctx.beginPath();ctx.moveTo(Math.cos(a)*h.r*.18,Math.sin(a)*h.r*.18);ctx.lineTo(Math.cos(a)*h.r*.92,Math.sin(a)*h.r*.92);ctx.stroke();
+      }
     }else{
       ctx.rotate(h.angle||0);
       for(let i=0;i<8;i++){
@@ -898,7 +916,8 @@ function drawHazardArt(ctx,h,reduced){
         ctx.fillStyle='#304554';ctx.fillRect(x,-h.width/2,w,h.width);
         ctx.fillStyle='#9ac7dd';ctx.fillRect(x,y-3,w,6);
         ctx.fillStyle='#edf9ff';ctx.fillRect(x,y-1,w,2);
-        sprite(ctx,'impact',x-h.width*.6,-h.width*.6,h.width*1.2,h.width*1.2);
+        ctx.fillStyle='#d8f3ff';
+        ctx.beginPath();ctx.moveTo(x+w*.5,y-h.width*.35);ctx.lineTo(x+w*.5+6,y);ctx.lineTo(x+w*.5,y+h.width*.35);ctx.lineTo(x+w*.5-6,y);ctx.closePath();ctx.fill();
       }
     }
     ctx.restore();return true;
@@ -918,7 +937,7 @@ function drawHazardArt(ctx,h,reduced){
     const span=h.length/count;
     for(let i=0;i<count;i++)sprite(ctx,h.art,i*span,-h.width/2,span,h.width);
   }else{
-    const size=h.r*(h.art==='seedTrap'?1.35:bog||reduced||frames>1?2:1.8+.2*Math.min(1,-h.armIn/65));
+    const size=h.r*(h.art==='seedTrap'?2:bog||reduced||frames>1?2:1.8+.2*Math.min(1,-h.armIn/65));
     sprite(ctx,key,-size/2,-size/2,size,size,frame,frames);
   }
   ctx.restore();
@@ -1156,18 +1175,20 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
   }
 }
 const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228']};
-const SPRITE_SCALE={lancer:2.55,banner:2.1,shellback:1.1,swordsaint:1.4,balloon:1.35};
-// [base collision diameter, visible canvas long edge]. Detailed imports need
-// their native pixels preserved; coarse mask sprites keep their existing scale.
+const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
+// [base collision diameter, visible canvas long edge]. Keeps hitbox-to-visual
+// hierarchy (small < medium ≈ knight < large < elite < boss) without crushing
+// detailed imports or blowing up small pack enemies.
 const SPRITE_SIZE={
-  charger:[58,80],stalker:[34,82.5],sickler:[38,62.5],flea:[32,66],
-  shroom:[48,62.5],lantern:[44,62.5],leech:[30,50],bell:[52,62.5],
-  mender:[38,62.5],brood:[46,62.5],seeder:[42,62.5],roller:[44,62.5],
-  shotbug:[40,56.25],hound:[38,82.5],skeleton:[46,60],salamander:[44,62.5],
-  sculptor:[42,62.5],herald:[36,62.5],snail:[44,62.5],masker:[38,62.5],
-  alchemist:[48,75],gatekeeper:[56,75],gatekeeperB:[56,75],
+  charger:[72,84],lancer:[40,132],sickler:[38,72],flea:[32,44],
+  shroom:[48,56],lantern:[44,52],leech:[30,40],bell:[52,60],
+  mender:[38,50],brood:[46,54],seeder:[42,50],roller:[44,52],
+  shotbug:[40,48],hound:[38,56],skeleton:[46,54],salamander:[44,52],
+  sculptor:[42,50],herald:[36,48],snail:[44,52],masker:[38,50],
+  warden:[68,84],duelist:[64,78],alchemist:[48,75],
+  gatekeeper:[56,75],gatekeeperB:[56,75],swordsaint:[80,125],crab:[92,125],
   rootcrown:[96,125],forge:[84,125],stormray:[80,125],maestro:[72,125],centipede:[60,125],
-  egg:[24,38],balloonPart:[30,51.3],stake:[28,47.5],resobell:[32,47.5],cannon:[32,72],bannerFlag:[32,75.6],
+  egg:[24,38],balloonPart:[30,48],stake:[28,44],resobell:[32,44],cannon:[32,54],bannerFlag:[32,66],segment:[48,58],
 };
 function enemySpriteExtent(art,r){
   const size=SPRITE_SIZE[art];
@@ -1204,10 +1225,10 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
       ctx.shadowColor=mine&&tint?tint:'#ffe4a4';
       ctx.shadowBlur=reduced?0:8;
     }
-    if(shot.kind==='spear')sprite(ctx,'lancerSpear',-14,-42,28,84);
+    if(shot.kind==='spear')sprite(ctx,'lancerSpear',-15,-45,30,90);
     else if(shot.kind==='sabreWave')sprite(ctx,'sabre',-24,-62,48,124);
     else {
-      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:1);
+      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?4:1);
       sprite(ctx,art,-half,-half,half*2,half*2);
       // A returned shot takes on its owner's colour.
       if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint);}
@@ -1296,8 +1317,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     const p=renderEnemyById.get(e.parentId);
     if(p){
       const px=size.width/2+p.x-me.pos.x,py=size.height/2+p.y-me.pos.y;
+      const hx=px+(e.side||(x<px?-1:1))*p.r*.85,hy=py-p.r*.25;
       ctx.save();ctx.strokeStyle='#d6c9b4cc';ctx.lineWidth=1.6;
-      ctx.beginPath();ctx.moveTo(x,y+e.r*.4);ctx.quadraticCurveTo((x+px)/2,(y+py)/2+6,px,py-p.r*.3);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,y+e.r*.4);ctx.quadraticCurveTo((x+hx)/2,(y+hy)/2+6,hx,hy);ctx.stroke();
       ctx.restore();
     }
   }
@@ -1336,10 +1358,10 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.save(); ctx.rotate(lane.angle);
     if (windup) arrowPath(ctx,lane.length+e.r,e.r*1.8);
     else { ctx.beginPath(); ctx.rect(0,-e.r*.9,lane.length+e.r,e.r*1.8); }
-    ctx.fillStyle = windup ? '#f18b6b28' : '#ffd28818';
+    ctx.fillStyle = windup ? 'rgba(255,95,78,.18)' : 'rgba(255,80,64,.24)';
     ctx.fill();
-    ctx.strokeStyle = windup ? '#ffb28b' : '#f4da9c'; ctx.lineWidth = 1.6;
-    ctx.setLineDash([8,7]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = windup ? '#ff9b87' : '#ff6b57'; ctx.lineWidth = windup ? 1.8 : 2.2;
+    ctx.stroke();
     ctx.restore();
   }
   if(e.type==='bomber'&&e.phase==='fuse'){
@@ -1389,7 +1411,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }
   if(e.type==='lancer'&&!e.unarmed){
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
-    sprite(ctx,'lancerSpear',-14,-74,28,84);
+    sprite(ctx,'lancerSpear',-15,-82,30,90);
     ctx.restore();
   }
   if(e.type==='lantern'&&e.phase==='closed'){
@@ -1399,7 +1421,22 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.beginPath();ctx.arc(0,0,e.r+8,-Math.PI/2,-Math.PI/2+TAU*frac);ctx.stroke();ctx.restore();
   }
   if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
-    circle(ctx,0,0,e.r+7,'rgba(180,225,255,.22)','#b4e4ff',3);
+    ctx.save();
+    ctx.rotate((e.facing??Math.atan2(e.vy||0,e.vx||0))+Math.PI/2);
+    const p=3,rx=Math.round((e.r+3)/p),ry=Math.round((e.r+7)/p);
+    ctx.fillStyle='rgba(158,226,255,0.22)';
+    for(let gy=-ry;gy<=ry;gy++)for(let gx=-rx;gx<=rx;gx++){
+      const d=(gx*gx)/(rx*rx)+(gy*gy)/(ry*ry);
+      if(d<=1&&d>=0.52)ctx.fillRect(gx*p-p/2,gy*p-p/2,p,p);
+    }
+    for(let gy=-ry;gy<=ry;gy++)for(let gx=-rx;gx<=rx;gx++){
+      const d=(gx*gx)/(rx*rx)+(gy*gy)/(ry*ry);
+      if(d<=1.08&&d>=0.74){
+        ctx.fillStyle=(gx+gy)%2===0?'#e8f8ff':'#7ed4ff';
+        ctx.fillRect(gx*p-p/2,gy*p-p/2,p,p);
+      }
+    }
+    ctx.restore();
   }
   if(e.type==='forge'&&(e.heat||0)>0){
     const h=Math.min(3,e.heat||0);
@@ -1443,7 +1480,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     const faceLeft=e.leapDir?e.leapDir<0:(e.phase==='windup'&&Number.isFinite(e.aimX))?e.aimX<0:(e.vx||0)<-1;
     if(leapArc>0)ctx.rotate((faceLeft?-1:1)*leapArc*.22);
     ctx.scale(faceLeft?-zScale:zScale,zScale);
-  }else if(e.type==='shroom'||e.type==='banner'||e.type==='bannerFlag'||e.type==='mender'||e.type==='sculptor'||e.type==='herald'||e.type==='balloon'||e.type==='balloonPart'||e.type==='masker'||e.type==='decoy'||e.type==='warden'||e.type==='gatekeeper'||e.type==='duelist'||e.type==='alchemist'||e.type==='swordsaint'||e.type==='maestro'){
+  }else if(e.type==='shroom'||e.type==='sickler'||e.type==='banner'||e.type==='bannerFlag'||e.type==='mender'||e.type==='sculptor'||e.type==='herald'||e.type==='balloon'||e.type==='balloonPart'||e.type==='masker'||e.type==='decoy'||e.type==='warden'||e.type==='gatekeeper'||e.type==='duelist'||e.type==='alchemist'||e.type==='swordsaint'||e.type==='maestro'){
     const sway=reduced?0:(e.type==='balloonPart'?Math.sin(time/260+(e.side||1))*.12:moving?Math.sin(time/160)*.08:0);
     ctx.rotate(sway);
     if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.4){const s=.5+e.tpProgress/.4*.5;ctx.scale(s,s);}
@@ -1468,7 +1505,23 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);
     circle(ctx,0,0,e.r*.62*beat,'#f2dfb0','#c68a3c',1.5);
   }else{
-    sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.25:0),-drawn,drawn*2,drawn*2);
+    sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.36:0),-drawn,drawn*2,drawn*2);
+    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.02,-drawn*.56,drawn*.96,drawn*.96);
+    if(e.type==='duelist'){
+      let swA=direction+(reduced?0:Math.sin(time/220)*.1);
+      if(e.phase==='windup'){
+        swA=e.tech===1?direction+Math.PI*.82:e.tech===0?direction-1.25:direction-.85;
+      }else if(e.phase==='dash'){
+        swA=direction;
+      }else if(e.phase==='recover'&&e.tech===0){
+        swA=direction+1.15;
+      }
+      ctx.save();
+      ctx.rotate(swA);
+      ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
+      paintSabre(ctx,22,68,e.r+18);
+      ctx.restore();
+    }
   }
   ctx.restore();ctx.globalAlpha=1;
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
@@ -1502,7 +1555,6 @@ function feedback(ctx,camera,width,height,time,reduced){
   effects.forEach(fx=>{
     const elapsed=Math.max(0,time-fx.born),t=elapsed/1000;
     const x=width/2+fx.x-camera.x,y=height/2+fx.y-camera.y;
-    const impact=['impact','kill','hurt'].includes(fx.type);
     const color=fx.type==='hurt'?'#ff9b87':fx.type==='shield'?'#b0d3fc':fx.type==='level'?'#c4eca6':'#ffe4a4';
     ctx.save();ctx.globalAlpha=Math.max(0,1-t);
     if(fx.type==='shieldBreak'&&elapsed<320){
@@ -1518,20 +1570,6 @@ function feedback(ctx,camera,width,height,time,reduced){
       }
     }
     if(!reduced){
-      if(impact && elapsed<330){
-        const age=elapsed/330, count=fx.type==='kill'?18:10;
-        ctx.globalAlpha=1-age;
-        for(let i=0;i<count;i++){
-          const a=fx.seed+i/count*TAU,travel=age*(fx.type==='kill'?85:45)*(1+(i%3)*.22);
-          const px=x+Math.cos(a)*travel,py=y+Math.sin(a)*travel+age*age*18;
-          ctx.strokeStyle=i%3===0?'#fff9e4':color;ctx.lineWidth=i%3===0?2.6:1.4;
-          ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*(8*(1-age)+2),py+Math.sin(a)*(8*(1-age)+2));ctx.stroke();
-        }
-        if(elapsed<100&&!paintEffectArt(ctx,'impact',x,y,42,fx.seed,1-elapsed/130)){
-          ctx.save();ctx.translate(x,y);ctx.rotate(fx.seed);
-          ctx.fillStyle='#fff6d8';ctx.fillRect(-23,-1.5,46,3);ctx.fillRect(-1,-14,2,28);ctx.restore();
-        }
-      }
       if(['kill','level','shockwave','shield'].includes(fx.type)){
         const duration=fx.type==='shockwave'?450:650;
         if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?110:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
@@ -1617,6 +1655,40 @@ function drawWorld(ctx, me, size, time, reduced) {
       const x = width / 2 + item.x - me.pos.x, y = height / 2 + item.y - me.pos.y;
       if (x > -30 && x < width + 30 && y > -30 && y < height + 30) crystal(ctx, x, y, item.xp, time, reduced, item._id);
     });
+    (map.orbs || []).forEach(orb => {
+      const x = width / 2 + orb.x - me.pos.x, y = height / 2 + orb.y - me.pos.y;
+      const pad = (orb.r || 10) + 40;
+      if (x < -pad || x > width + pad || y < -pad || y > height + pad) return;
+      if (orb.kind === 'capture') {
+        const r = orb.r || 58;
+        const pct = Math.max(0, Math.min(1, orb.progress || 0));
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = orb.holder ? 'rgba(141, 216, 207, 0.16)' : 'rgba(240, 195, 106, 0.1)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = orb.holder ? 'rgba(141, 216, 207, 0.8)' : 'rgba(240, 195, 106, 0.55)';
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (pct > 0) {
+          ctx.beginPath();
+          ctx.arc(x, y, r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#8dd8cf';
+          ctx.stroke();
+        }
+        crystal(ctx, x, y, orb.xp, time, reduced, orb.id);
+        ctx.font = '700 12px "Pretendard Variable", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8e6b4';
+        ctx.fillText(`+${orb.xp} XP`, x, y + r + 16);
+        ctx.restore();
+      } else {
+        crystal(ctx, x, y, orb.xp, time, reduced, orb.id);
+      }
+    });
     const liveIds = new Set();
     renderPlayers.forEach(row => {
       if (row._id === me.id) return;
@@ -1624,6 +1696,7 @@ function drawWorld(ctx, me, size, time, reduced) {
       if (enemyHealth.has(row._id) && row.hp < enemyHealth.get(row._id)) addEffect('impact', {id:row._id,x: row.x, y: row.y}, `−${Math.ceil(enemyHealth.get(row._id) - row.hp)}`);
       enemyHealth.set(row._id, row.hp);
       const p = Player.schemaPlayer(row);
+      p.poisoned = !!row.poisoned;
       showShieldBreak(p.id,row.shieldBreakAt,p.pos,p.r,sNow,time);
       const x = width / 2 + p.pos.x - me.pos.x, y = height / 2 + p.pos.y - me.pos.y;
       if (x > -200 && x < width + 200 && y > -200 && y < height + 200) actor(ctx, p, false, x, y, time, reduced);
