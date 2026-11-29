@@ -924,20 +924,31 @@ function drawHazardArt(ctx,h,reduced){
   }
   const {key,frame,frames}=hazardSprite(h,reduced),image=sprites[key];
   if(!image?.complete||!image.naturalWidth||h.kind==='cone'||h.kind==='ring'||h.art==='windWisp')return false;
-  const bog=h.art==='rootBog';
+  const bog=h.art==='rootBog',trap=h.art==='seedTrap';
   const line=h.kind==='line',fire=h.art==='forgeSlam'||h.art==='forgeFlame',rhythm=h.art==='rhythmBar';
   const fade=bog?Math.min(1,h.left/500):line&&!rhythm?Math.min(1,h.left/(fire?120:220)):.8+.2*Math.min(1,h.left/80);
   ctx.save();ctx.globalAlpha=fade;
-  hazardShape(ctx,h,0);
-  ctx.fillStyle=bog?'#657b282c':fire?'#ff78223d':rhythm?'#825ba04d':'#ab5c272c';ctx.fill();
-  ctx.strokeStyle=bog?'#a7b46e94':fire?'#ffd09bc9':rhythm?'#e4bcf2be':'#f0c385be';ctx.lineWidth=bog?1:1.5;ctx.stroke();
+  if(!trap){
+    hazardShape(ctx,h,0);
+    ctx.fillStyle=bog?'#657b282c':fire?'#ff78223d':rhythm?'#825ba04d':'#ab5c272c';ctx.fill();
+    ctx.strokeStyle=bog?'#a7b46e94':fire?'#ffd09bc9':rhythm?'#e4bcf2be':'#f0c385be';ctx.lineWidth=bog?1:1.5;ctx.stroke();
+  }
   ctx.rotate(h.angle||0);
   if(line){
     const count=Math.ceil(h.length/(rhythm?200:h.width*3));
     const span=h.length/count;
     for(let i=0;i<count;i++)sprite(ctx,h.art,i*span,-h.width/2,span,h.width);
+  }else if(trap){
+    const age=Math.max(0,-h.armIn);
+    const pop=reduced||age>=220?1:age<120?.35+(age/120)*.85:1.2-((age-120)/100)*.2;
+    if(!reduced&&age<220){
+      const k=age/220;
+      circle(ctx,0,0,h.r*(.4+.65*k),null,`rgba(205,230,120,${(.75*(1-k)).toFixed(2)})`,2.2);
+    }
+    const size=h.r*2*pop;
+    sprite(ctx,key,-size/2,-size/2,size,size,frame,frames);
   }else{
-    const size=h.r*(h.art==='seedTrap'?2:bog||reduced||frames>1?2:1.8+.2*Math.min(1,-h.armIn/65));
+    const size=h.r*(bog||reduced||frames>1?2:1.8+.2*Math.min(1,-h.armIn/65));
     sprite(ctx,key,-size/2,-size/2,size,size,frame,frames);
   }
   ctx.restore();
@@ -1104,13 +1115,41 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     }else if(h.kind==='cone'&&h.sweep){
       const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
       const a0=h.angle-h.spread/2,a1=h.angle+h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
+      const slashTint=h.redSabre?'255,65,65':tint;
       hazardShape(ctx,h,radius);
-      ctx.fillStyle=`rgba(${tint},.08)`;ctx.fill();
-      ctx.strokeStyle=`rgba(${tint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
+      ctx.fillStyle=`rgba(${slashTint},.08)`;ctx.fill();
+      ctx.strokeStyle=`rgba(${slashTint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
       ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
-      ctx.fillStyle=`rgba(${tint},.45)`;ctx.fill();
-      ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
+      ctx.fillStyle=`rgba(${slashTint},.45)`;ctx.fill();
+      if(h.redSabre){
+        ctx.save();
+        ctx.rotate(cur+Math.PI/2);
+        ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
+        paintSabre(ctx,34,h.length*.72,h.length*.56);
+        ctx.restore();
+      }else{
+        ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
+      }
+    }else if(h.kind==='line'&&h.redSabre){
+      const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
+      const fade=Math.min(1,h.left/160);
+      ctx.save();
+      ctx.globalAlpha*=fade;
+      ctx.rotate(h.angle);
+      const reach=h.length*Math.min(1,f*1.3);
+      const grad=ctx.createLinearGradient(0,0,reach,0);
+      grad.addColorStop(0,'rgba(255,60,60,.08)');
+      grad.addColorStop(1,'rgba(255,95,95,.48)');
+      ctx.fillStyle=grad;ctx.fillRect(0,-h.width/2,reach,h.width);
+      ctx.strokeStyle='rgba(255,140,130,.75)';ctx.lineWidth=1.5;ctx.strokeRect(0,-h.width/2,h.length,h.width);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha*=fade;
+      ctx.rotate(h.angle+Math.PI/2);
+      ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
+      paintSabre(ctx,32,110,40+f*Math.max(0,h.length-85));
+      ctx.restore();
     }else if(h.style==='fire'&&(h.kind==='circle'||h.kind==='cone')){
       const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
       const rad=h.kind==='circle'?h.r:h.length;
@@ -1226,7 +1265,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
       ctx.shadowBlur=reduced?0:8;
     }
     if(shot.kind==='spear')sprite(ctx,'lancerSpear',-15,-45,30,90);
-    else if(shot.kind==='sabreWave')sprite(ctx,'sabre',-24,-62,48,124);
+    else if(shot.kind==='sabreWave'){if(shot.red)ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';sprite(ctx,'sabre',-24,-62,48,124);}
     else {
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?4:1);
       sprite(ctx,art,-half,-half,half*2,half*2);
@@ -1270,6 +1309,29 @@ function bossBar(ctx,size,me,zoom=1){
 }
 function enemyPose(enemy) {return enemy;}
 const enemyArtKey = e => e.type==='decoy'?'masker':e.type==='gatekeeper'&&e.twinB?'gatekeeperB':e.type;
+let leechShieldCache=null;
+function getLeechShield(){
+  const img=sprites.leech;
+  if(!img?.complete||!img.naturalWidth)return null;
+  if(leechShieldCache)return leechShieldCache;
+  const w=img.naturalWidth,h=img.naturalHeight,pad=3,cw=w+pad*2,ch=h+pad*2;
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;
+  const g=c.getContext('2d');g.drawImage(img,pad,pad);
+  const src=g.getImageData(0,0,cw,ch).data,out=g.createImageData(cw,ch),d=out.data;
+  const has=(x,y)=>x>=0&&y>=0&&x<cw&&y<ch&&src[(y*cw+x)*4+3]>40;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
+    const i=(y*cw+x)*4;
+    if(has(x,y)){d[i]=180;d[i+1]=232;d[i+2]=255;d[i+3]=55;continue;}
+    let minD=9;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+      if(dx*dx+dy*dy<=5&&has(x+dx,y+dy))minD=Math.min(minD,Math.hypot(dx,dy));
+    }
+    if(minD<=1.5){d[i]=232;d[i+1]=248;d[i+2]=255;d[i+3]=245;}
+    else if(minD<=2.5){d[i]=110;d[i+1]=200;d[i+2]=255;d[i+3]=215;}
+  }
+  g.putImageData(out,0,0);
+  return(leechShieldCache={canvas:c,pad,w,h});
+}
 function drawEnemy(ctx, raw, me, size, time, reduced) {
   const e = enemyPose(raw, time);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
@@ -1420,24 +1482,6 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.save();ctx.strokeStyle='#9ee2ff';ctx.lineWidth=3.5;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(0,0,e.r+8,-Math.PI/2,-Math.PI/2+TAU*frac);ctx.stroke();ctx.restore();
   }
-  if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
-    ctx.save();
-    ctx.rotate((e.facing??Math.atan2(e.vy||0,e.vx||0))+Math.PI/2);
-    const p=3,rx=Math.round((e.r+3)/p),ry=Math.round((e.r+7)/p);
-    ctx.fillStyle='rgba(158,226,255,0.22)';
-    for(let gy=-ry;gy<=ry;gy++)for(let gx=-rx;gx<=rx;gx++){
-      const d=(gx*gx)/(rx*rx)+(gy*gy)/(ry*ry);
-      if(d<=1&&d>=0.52)ctx.fillRect(gx*p-p/2,gy*p-p/2,p,p);
-    }
-    for(let gy=-ry;gy<=ry;gy++)for(let gx=-rx;gx<=rx;gx++){
-      const d=(gx*gx)/(rx*rx)+(gy*gy)/(ry*ry);
-      if(d<=1.08&&d>=0.74){
-        ctx.fillStyle=(gx+gy)%2===0?'#e8f8ff':'#7ed4ff';
-        ctx.fillRect(gx*p-p/2,gy*p-p/2,p,p);
-      }
-    }
-    ctx.restore();
-  }
   if(e.type==='forge'&&(e.heat||0)>0){
     const h=Math.min(3,e.heat||0);
     const g=ctx.createRadialGradient(0,0,e.r*.4,0,0,e.r+12);
@@ -1505,23 +1549,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);
     circle(ctx,0,0,e.r*.62*beat,'#f2dfb0','#c68a3c',1.5);
   }else{
-    sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.36:0),-drawn,drawn*2,drawn*2);
-    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.02,-drawn*.56,drawn*.96,drawn*.96);
-    if(e.type==='duelist'){
-      let swA=direction+(reduced?0:Math.sin(time/220)*.1);
-      if(e.phase==='windup'){
-        swA=e.tech===1?direction+Math.PI*.82:e.tech===0?direction-1.25:direction-.85;
-      }else if(e.phase==='dash'){
-        swA=direction;
-      }else if(e.phase==='recover'&&e.tech===0){
-        swA=direction+1.15;
+    sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.22:0),-drawn,drawn*2,drawn*2);
+    if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
+      const sh=getLeechShield();
+      if(sh){
+        const px=drawn*2*(sh.pad/sh.w),py=drawn*2*(sh.pad/sh.h);
+        ctx.drawImage(sh.canvas,-drawn-px,-drawn-py,drawn*2+px*2,drawn*2+py*2);
       }
-      ctx.save();
-      ctx.rotate(swA);
-      ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
-      paintSabre(ctx,22,68,e.r+18);
-      ctx.restore();
     }
+    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.02,-drawn*.56,drawn*.96,drawn*.96);
   }
   ctx.restore();ctx.globalAlpha=1;
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).

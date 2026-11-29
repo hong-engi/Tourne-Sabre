@@ -666,7 +666,7 @@ const AI={
       if (e.tech===2) {
         for (const off of [-22,0,22]) {
           const a=e.facing+off*DEG;
-          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+14),y:e.y+Math.sin(a)*(e.r+14),vx:Math.cos(a)*440,vy:Math.sin(a)*440,r:11,damage:dmg(A,e,16,now),until:now+1200});
+          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+14),y:e.y+Math.sin(a)*(e.r+14),vx:Math.cos(a)*440,vy:Math.sin(a)*440,r:11,damage:dmg(A,e,16,now),until:now+1200,red:true});
         }
       }
       phase(e,'recover',650,now);stop(e);return;
@@ -677,10 +677,10 @@ const AI={
       e.tech=tech;aimAt(e,c);e.targetId=String(c.p._id);
       if (tech===0) {
         phase(e,'windup',550,now);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:180,spread:130*DEG,armAt:now+550,until:now+900,damage:dmg(A,e,16,now),sweep:true});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:180,spread:130*DEG,armAt:now+550,until:now+900,damage:dmg(A,e,16,now),sweep:true,redSabre:true});
       } else if (tech===1) {
         phase(e,'windup',550,now);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:300,width:46,armAt:now+550,until:now+970,damage:dmg(A,e,20,now),arrow:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:300,width:46,armAt:now+550,until:now+970,damage:dmg(A,e,20,now),arrow:true,redSabre:true});
       } else {
         phase(e,'windup',550,now);
         for (const off of [-22,0,22]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:18,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});

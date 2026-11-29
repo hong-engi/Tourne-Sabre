@@ -1,4 +1,4 @@
-const {modifiers,stats,hpCap,chargeDestination,levelToThreat,xpForLevel,SPELLS,SKILLS,kitOf}=require('../../../frontend/src/gameRules');
+const {modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,xpForLevel,SPELLS,SKILLS,kitOf}=require('../../../frontend/src/gameRules');
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
@@ -17,12 +17,12 @@ const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const CHARGER_RUN_SECONDS=.7;
 const TYPES = {
-  spinner:  {r:24,hp:45,speed:88, xp:24,contact:13,unlock:1,mass:1.0},
-  charger:  {r:29,hp:55,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
+  spinner:  {r:24,hp:45,speed:88, xp:24,contact:13,unlock:2,mass:1.0},
+  charger:  {r:36,hp:55,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
   stalker:  {r:17,hp:32,speed:120,xp:18,contact:9, unlock:1,mass:.65},
-  bomber:   {r:20,hp:26,speed:265,xp:18,contact:0, unlock:1,mass:.8},
+  bomber:   {r:20,hp:26,speed:265,xp:18,contact:0, unlock:6,mass:.8},
   spitter:  {r:21,hp:45,speed:72, xp:24,contact:8, unlock:1,mass:.9},
-  splitter: {r:30,hp:55,speed:48, xp:24,contact:12,unlock:1,mass:1.8,splitXp:8},
+  splitter: {r:30,hp:55,speed:48, xp:24,contact:12,unlock:9,mass:1.8,splitXp:8},
   mite:     {r:13,hp:14,speed:185,xp:0, contact:6, unlock:Infinity,mass:.5},
   ...bestiary.SPECS,
 };
@@ -42,12 +42,11 @@ const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
 
 const firstLevelForThreat=level=>Math.max(1,2*level-1);
 
-// Scale HP with the basic sword's rounded damage at the start of the threat.
-// Damage can keep growing while movement stays capped for readable telegraphs.
+// Scale enemy HP gently (+20% per threat) so player augment power spikes still feel strong,
+// while attack power scales alongside player max HP (+16% per threat).
 function threatScale(level) {
   const n=Math.max(0,level-1);
-  const hit=Math.round(stats(firstLevelForThreat(level),[]).damage);
-  return {hp:hit/10,power:1+.18*n,speed:Math.min(1.35,1+.03*n)};
+  return {hp:1+.2*n,power:1+.16*n,speed:Math.min(1.35,1+.03*n)};
 }
 
 function enemyXp(spec,threat) {
@@ -61,7 +60,8 @@ function enemyXp(spec,threat) {
 // Spawning cadence for a threat level (also used by tests and ENEMIES.md).
 function spawnPlan(level,players=1){
   const n=Math.max(0,level-1);
-  return {cap:Math.min(48,7+players*3+2*n),interval:Math.max(260,1100-75*n),pack:1+Math.floor(level/3)};
+  const pack=level<=2?1:level<=6?2:3;
+  return {cap:Math.min(44,6+players*2+2*n),interval:1000,pack};
 }
 // Transform a circle into the sword's local coordinates, then test against
 // its actual rectangular envelope. This is also used by client-side players.
@@ -197,6 +197,8 @@ class EnemyArena {
     this.enemies = [];
     this.projectiles = [];
     this.blasts = [];
+    this.orbs = [];
+    this.nextCaptureOrbAt = 0;
     this.sequence = 0;
     this.lastTime = null;
     this.nextSpawn = 0;
@@ -211,6 +213,69 @@ class EnemyArena {
     this.physics=new CollisionWorld();this.playerCorrections=[];this.skillInit();
     this.hazards=[];this.trails=new Map();this.bleeds=new Map();this.lastPlayers=[];this.encounters=new Set();this.attackSerial=0;
     this.posHistory=[];
+  }
+  dropOrb(x,y,xp) {
+    if (!(xp>0)) return null;
+    if (this.orbs.length>=250) {
+      const ref=this.lastPlayers[0]||{x:0,y:0};
+      let far=this.orbs[0],farD=-1;
+      for (const o of this.orbs) {
+        if (o.kind==='capture') continue;
+        const d=(o.x-ref.x)**2+(o.y-ref.y)**2;
+        if (d>farD) {farD=d;far=o;}
+      }
+      if (far) {far.xp+=xp;far.r=Math.min(14,Math.max(far.r,11));far.kind='super';return far;}
+    }
+    const kind=xp>=70?'super':xp>=30?'gem':'chip';
+    const r=xp>=70?11:xp>=30?8:6;
+    const orb={id:`o-${++this.sequence}`,kind,x:Math.round(x),y:Math.round(y),r,xp};
+    this.orbs.push(orb);
+    return orb;
+  }
+  collectOrb(id) {
+    const idx=this.orbs.findIndex(o=>o.id===id&&o.kind!=='capture');
+    if (idx<0) return null;
+    return this.orbs.splice(idx,1)[0];
+  }
+  stepOrbs(players,dt,now) {
+    if (this.mode!=='pvp') return [];
+    const active=players.filter(p=>p.hp>0&&!((p.stealthUntil||0)>now));
+    const captures=this.orbs.filter(o=>o.kind==='capture');
+    if (active.length&&captures.length<3&&now>=(this.nextCaptureOrbAt||0)) {
+      let x=0,y=0;
+      for (let attempt=0;attempt<12;attempt++) {
+        x=Math.round((this.random()*2-1)*1400);
+        y=Math.round((this.random()*2-1)*1400);
+        if (captures.every(c=>Math.hypot(c.x-x,c.y-y)>=450)) break;
+      }
+      this.orbs.push({id:`c-${++this.sequence}`,kind:'capture',x,y,r:58,xp:140,holdMs:3000,progress:0,holderId:null});
+      this.nextCaptureOrbAt=now+(captures.length===0?4000:15000);
+    }
+    const events=[];
+    const stepMs=dt*1000;
+    for (let i=this.orbs.length-1;i>=0;i--) {
+      const o=this.orbs[i];
+      if (o.kind!=='capture') continue;
+      const inside=active.filter(p=>Math.hypot(p.x-o.x,p.y-o.y)<=o.r+(p.r||25));
+      if (inside.length===1) {
+        const pid=String(inside[0]._id);
+        if (o.holderId&&o.holderId!==pid) o.progress=stepMs;
+        else o.progress=Math.min(o.holdMs,(o.progress||0)+stepMs);
+        o.holderId=pid;
+        if (o.progress>=o.holdMs) {
+          events.push({type:'orbXp',id:pid,xp:o.xp,x:o.x,y:o.y});
+          this.orbs.splice(i,1);
+          this.nextCaptureOrbAt=Math.max(this.nextCaptureOrbAt||0,now+15000);
+        }
+      } else if (inside.length===0) {
+        o.holderId=null;
+        o.progress=Math.max(0,(o.progress||0)-stepMs*.5);
+      } else {
+        // Contested by multiple players: pause progress.
+        o.holderId=null;
+      }
+    }
+    return events;
   }
   byId(id){return id?this.enemies.find(e=>e.id===id&&e.hp>0):null;}
   // A telegraphed area attack. Drawn from creation until armAt, then deals
@@ -260,11 +325,15 @@ class EnemyArena {
         if (!h.tick&&h.hitIds.includes(id)) continue;
         if (!this.hazardTouches(h,p.x,p.y,p.r||25,now)) continue;
         if (h.dot) {this.applyDot(id,`${h.sourceType}:burn`,h.damage,500,1600,now);continue;}
-        if (h.poison && h.tick) {
+        if (h.tick) {
           h.tickAt=h.tickAt||{};
           if (now<(h.tickAt[id]||0)) continue;
           h.tickAt[id]=now+(h.tickMs||250);
-          damage.push({id,amount:h.damage,source:`${h.sourceType}:poison`});
+          damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`});
+          if (h.poison) {
+            this.applyDot(id,`${h.sourceType}:poison`,h.damage,500,2000,now);
+            p.poisonUntil=Math.max(p.poisonUntil||0,now+2000);
+          }
           continue;
         }
         h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`});
@@ -378,9 +447,11 @@ class EnemyArena {
       flag.part=true;flag.xp=0;flag.expireAt=now+10000;
     }
     const encounterComplete=e.type!=='gatekeeper'||!this.byId(e.pairId);
+    const dropXp=(e.loot||0)+(encounterComplete?e.xp:0);
+    if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp);
     const r=this.reward(credit);
     if (r) {
-      r.xp+=(e.loot||0)+(encounterComplete?e.xp:0);
+      if (this.mode!=='pve') r.xp+=dropXp;
       r.kills++;
       if (info.thrust) r.thrustKills++;
     }
@@ -545,10 +616,10 @@ class EnemyArena {
     for (const id of this.playerInfo.keys()) if (!living.some(p=>String(p._id)===id)) this.playerInfo.delete(id);
     for (const [key,until] of this.sourceImmunity) if (until<=now || !alive.has(key.split('|')[0])) this.sourceImmunity.delete(key);
     if (!living.length) {
-      this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];
+      this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];this.orbs=[];
       this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
-      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.attackState.clear();this.physics.clear();
+      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.attackState.clear();this.physics.clear();
       return [];
     }
     this.lastPlayers=living;
@@ -569,8 +640,9 @@ class EnemyArena {
     }
     players = active;
     if (this.startedAt===null) this.startedAt=now;
+    const elapsed=Math.max(0,now-this.startedAt);
     const roomMaxLv = Math.max(...players.map(p => p.lv || 1));
-    const level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : levelToThreat(roomMaxLv);
+    const level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timeToThreat(elapsed):levelToThreat(roomMaxLv));
     this.threatLevel = level;
     const plan=spawnPlan(level,players.length);
     if (this.mode === 'pve') {
@@ -615,21 +687,26 @@ class EnemyArena {
       const spawnCadence = spawnPlan(spawnLevel, players.length);
       const cap = bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap;
       if (regular < cap) {
-        if (!this.enemies.length) ['spinner','charger','stalker','spitter','bomber'].forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
+        if (!this.enemies.length) ['stalker','charger','spitter'].forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
         else {
-          // Packs grow with the threat level; stalkers always arrive in packs (3-5, occasionally 10).
-          const pack=Math.min(cap-regular,spawnCadence.pack+(this.random()<.35?1:0));
+          // Packs grow gently with threat; refill +1 faster when the arena is less than half full.
+          const refillBonus=regular<Math.floor(cap*.5)?1:0;
+          const pack=Math.min(cap-regular,spawnCadence.pack+refillBonus+(this.random()<.25?1:0));
           for (let i=0;i<pack;i++) {
+            const currentRegular=this.enemies.filter(e=>!e.part).length;
+            if (currentRegular>=cap) break;
             const picked=this.pickType(spawnLevel);
             if (picked==='stalker') {
-              const baseSwarm=Math.min(10,2+spawnLevel);
-              const swarm=this.random()<.12?Math.min(14,baseSwarm+5):baseSwarm+Math.floor(this.random()*2);
-              const limit=Math.min(swarm,Math.max(baseSwarm,cap-this.enemies.filter(e=>!e.part).length+Math.min(6,spawnLevel)));
+              const baseSwarm=Math.min(7,2+spawnLevel);
+              const swarm=this.random()<.12?8:Math.min(8,baseSwarm+Math.floor(this.random()*2));
+              const limit=Math.min(swarm,cap-currentRegular);
+              if (limit<=0) break;
               const lead=this.spawn(player,'stalker',now,undefined,spawnLevel);
               for (let k=1;k<limit;k++) {
                 const a=k*2.399963,d=28+k*7;
                 this.spawn(player,'stalker',now,{x:Math.max(-2850,Math.min(2850,lead.x+Math.cos(a)*d)),y:Math.max(-2850,Math.min(2850,lead.y+Math.sin(a)*d))},spawnLevel);
               }
+              i+=limit-1;
             } else this.spawn(player, picked, now, undefined, spawnLevel);
           }
         }
@@ -958,7 +1035,7 @@ class EnemyArena {
             s.vx=-s.outVx/d*spd;s.vy=-s.outVy/d*spd;
           }
         }
-        if(s.returning&&src&&Math.hypot(src.x-s.x,src.y-s.y)<12){s.until=0;continue;}
+        if(s.returning&&src&&Math.hypot(src.x-s.x,src.y-s.y)<Math.max(18,src.r||19)){s.until=0;continue;}
       }
       if (s.owner==='enemy'&&s.homing>0&&players.length) {
         const target=players.reduce((b,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?p:b);
@@ -1021,7 +1098,9 @@ class EnemyArena {
       }
     }
     this.projectiles=this.projectiles.filter(s=>now<s.until&&Math.abs(s.x)<3000&&Math.abs(s.y)<3000);
-    return this.decoyDamage(damage,now);
+    const orbEvents=this.stepOrbs(players,dt,now);
+    const resolved=this.decoyDamage(damage,now);
+    return orbEvents.length?resolved.concat(orbEvents):resolved;
   }
   resolveContacts(players,now){
     const result=this.physics.resolve(players,this.enemies,now);
@@ -1407,6 +1486,7 @@ class EnemyArena {
         echo:z.echo||null,...(z.echo?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;}),
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
       decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax})),
+      orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
       physics:Object.fromEntries(this.physicsLedger||[])};
   }
 }
