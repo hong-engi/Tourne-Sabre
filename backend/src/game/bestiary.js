@@ -136,7 +136,7 @@ const AI={
       strike:()=>A.addShot(e,{kind:'sickle',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:11,
         damage:dmg(A,e,13,c.now),until:c.now+4500,returnAt:c.now+720,returnSpeed:1.9,pierce:true})});
     e.unarmed=(A.projectiles||[]).some(s=>s.kind==='sickle'&&s.sourceId===e.id&&s.until>c.now);
-    if (e.phase==='hunt') {keepRange(e,c,320,90);aimAt(e,c);} else stop(e);
+    if (e.phase==='hunt'||e.phase==='active') {keepRange(e,c,320,90,e.phase==='active'?.85:1);aimAt(e,c);} else stop(e);
   },
   // 04 Flea: marks the landing spot, leaps there smoothly, sits stunned after landing.
   flea(A,e,c){
