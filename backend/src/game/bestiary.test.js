@@ -484,3 +484,32 @@ test('a PvE boss closes the field into a ring that holds enemies until the boss 
   boss.hp=0;a.step([p],205100);
   assert.equal(a.bossRing,null);assert.equal(a.state(205100).bossRing,undefined);
 });
+test('sickle hit applies bleed; wheel hit slows the player; roller always rolls 4 times',()=>{
+  const a=quiet(),p=player();
+  const sick=a.spawn(p,'sickler',1000,{x:600,y:0});
+  const s=a.addShot(sick,{kind:'sickle',x:0,y:0,vx:0,vy:0,r:11,damage:13,until:9e9,pierce:true});
+  a.step([p],1100);assert.ok([...a.bleeds.values()].some(b=>b.source==='hound:bleed'),'sickle bleeds');
+  const roller=a.spawn(p,'roller',1000,{x:-600,y:0});
+  const w=a.addShot(roller,{kind:'wheel',x:0,y:0,vx:0,vy:0,r:18,damage:15,until:9e9,pierce:true,unblockable:true});
+  a.step([p],4000);assert.ok(p.slowUntil>4000&&p.slowFactor<1,'wheel slows');
+  for (const seed of [0,.3,.7,.99]) {
+    const b=new EnemyArena(()=>seed),q=player(),r=b.spawn(q,'roller',1000,{x:300,y:0});r.nextAttack=0;
+    for (let t=1050;t<3000&&!b.projectiles.some(o=>o.kind==="wheel");t+=50) b.step([q],t);
+    assert.equal(b.projectiles.find(o=>o.kind==='wheel').rollsLeft,3);
+  }
+});
+test('exhaust stops dashes in progress and prevents new ones',()=>{
+  const a=quiet(),p=player();
+  const h=a.spawn(p,'hound',1000,{x:200,y:0});h.phase='lunge';h.phaseUntil=2000;h.aimX=1;h.aimY=0;h.exhaustUntil=5000;
+  a.step([p],1050);assert.equal(h.phase,'recover');assert.equal(h.vx,0);
+  const c=a.spawn(p,'charger',1000,{x:300,y:0});c.phase='windup';c.phaseUntil=1000;c.aimX=-1;c.aimY=0;c.exhaustUntil=5000;
+  a.step([p],1100);assert.notEqual(c.phase,'charge');
+});
+test('big variants are marked, stronger and pay more xp', ()=>{
+  const a=quiet(),p=player();
+  const e=a.spawn(p,'charger',1000,{x:300,y:0}),hp=e.hpmax,xp=e.xp,r=e.r;
+  a.makeBig(e,1);
+  assert.equal(e.big,1);assert.equal(e.hpmax,Math.round(hp*2.5));assert.ok(e.r>r*1.3);assert.equal(e.xp,Math.round(xp*2.5));
+  assert.equal(a.snapshot(1000).find(o=>o.id===e.id).big,1);
+  const boss=a.spawn(p,'swordsaint',1000,{x:-300,y:0});a.makeBig(boss,1);assert.ok(!boss.big);
+});

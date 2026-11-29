@@ -7,13 +7,13 @@ test('reversal persists, cooldown prevents repeated toggles', () => {
   expect(activate(p,'KeyQ',101)).toBe(false);
   updateWeapon(p,200,1/30);
   expect(p.sw_angle).toBeGreaterThan(0);
-  expect(activate(p,'KeyQ',1001)).toBe('reverse');
+  expect(activate(p,'KeyQ',1901)).toBe('reverse');
   expect(p.skills.direction).toBe(1);
 });
 test('giant and haste stack and expire without permanently changing the weapon', () => {
   const p = player(); activate(p,'KeyW',100); activate(p,'KeyE',100);
   updateWeapon(p,200,1/30);
-  expect(p.sw_h).toBe(165); expect(p.sw_speed).toBeGreaterThan(Math.PI*2);
+  expect(p.sw_h).toBe(165); expect(p.sw_speed).toBeCloseTo(Math.PI*2);
   updateWeapon(p,3300,1/30);
   expect(p.sw_h).toBe(100); expect(p.sw_w).toBe(40); expect(p.sw_speed).toBe(Math.PI);
 });
@@ -37,7 +37,7 @@ test('HUD snapshots distinguish instant cast, cooldown, and ready with augmented
   const p=player();activate(p,'KeyQ',100);
   expect(skillSnapshot(p,150)[0].state).toBe('active');
   expect(skillSnapshot(p,500)[0].state).toBe('cooldown');
-  expect(skillSnapshot(p,1000)[0].state).toBe('ready');
+  expect(skillSnapshot(p,1900)[0].state).toBe('ready');
   p.augments=['haste','duration'];activate(p,'KeyE',1200);activate(p,'KeyW',1200);
   const bar=skillSnapshot(p,1300);
   expect(bar[2].cooldown).toBe(4500);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
@@ -70,7 +70,7 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
   expect(activate(p,'KeyQ',0)).toBe('reverse');
   updateWeapon(p,150,0);
   expect(p.sw_h).toBeCloseTo(250);
-  expect(p.attackMultiplier).toBe(1.5);
+  expect(p.attackMultiplier).toBeCloseTo(2.25); // reverse ×1.5 × cyclone ×1.5
   updateWeapon(p,300,0);
   expect(p.sw_h).toBe(100);
   expect(p.attackMultiplier).toBe(1);

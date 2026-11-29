@@ -3,7 +3,7 @@ import {map} from './map';
 import {death} from './canvas';
 import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund} from './skills';
-const KILL_ORB_PULL=130,KILL_ORB_REACH_BONUS=8;
+const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
 const {modifiers,offerCount}=require('./gameRules');
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
@@ -90,11 +90,22 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
   const forces=ghost?{slow:1,px:0,py:0}:hazardForces((map.hazards.list||[]).map(h=>({...h,armIn:h.armIn-elapsed,left:h.left-elapsed})),me.pos.x,me.pos.y,me.r);
   if(me.cleansing){forces.slow=1;forces.px=0;forces.py=0;}
   me.hazardSlow=forces.slow;
+  const ghostSpell=now<(me.skills.spellUntil.ghost||0);
   if(length){
     dx/=length;dy/=length;
-    const movement=mod.movement*(me.skills.pursuitUntil>now?2:1)*(now<(me.skills.spellUntil.ghost||0)?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1);
+    // 유체화: steer the heading toward the input instead of snapping, so
+    // direction changes draw a smooth curve.
+    if(ghostSpell){
+      const h=me.ghostHeading||{x:dx,y:dy},k=1-Math.exp(-7*dt);
+      let hx=h.x+(dx-h.x)*k,hy=h.y+(dy-h.y)*k;
+      const hl=Math.hypot(hx,hy);
+      if(hl<.2){hx=h.x+(-h.y-h.x)*k;hy=h.y+(h.x-h.y)*k;} // a full reversal turns instead of stopping
+      const n=Math.hypot(hx,hy)||1;me.ghostHeading={x:hx/n,y:hy/n};dx=hx/n;dy=hy/n;
+    }
+    const movement=mod.movement*(me.skills.pursuitUntil>now?2:1)*(ghostSpell?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
     me.addSpeed(dx*dt*30*3.6*movement*power,dy*dt*30*3.6*movement*power);me.skills.facing={x:dx,y:dy};
   }
+  if(!ghostSpell||!length)me.ghostHeading=ghostSpell&&me.ghostHeading?me.ghostHeading:null;
   const preparing=now<(me.skills.until.iaido||0);
   if(preparing){me.speed.x=0;me.speed.y=0;}
   else me.move(dt);

@@ -1,5 +1,5 @@
 const {levelForXp, stats, rollPickupXp}=require('./gameRules');
-var mapSize = 3000;
+var mapSize = 2200;
 function getRandomId(){
     var letters = 'HONGENGIisworkingreallyhard'
     var id = '';

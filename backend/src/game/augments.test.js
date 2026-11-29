@@ -21,15 +21,15 @@ test('the server applies 팽이 charge and 회오리 베기 damage to a reverse 
   return a.attack({...player,poses:[pose]},1000).hits[0].damage;
  };
  assert.equal(damage(['top'],{top:1}),20);
- assert.equal(damage(['cyclone'],{whirl:true}),15);
+ assert.equal(damage(['cyclone'],{whirl:true}),23,'reverse ×1.5 × cyclone ×1.5');
  assert.equal(damage(['cyclone'],{whirl:false}),10);
  assert.equal(damage(['cyclone'],{whirl:true,thrust:true}),24);
- assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),30);
+ assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),45);
 });
 test('shockwave hits nearby targets and loot grants shield on confirmed kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['quake','spoils'],skillState:{giant:true}};
  const e=a.spawn(player,'stalker'),other=a.spawn(player,'stalker');e.x=0;e.y=-130;e.hp=1;other.x=65;other.y=-130;
- const r=a.attack(player,1000);assert.equal(r.shieldGained,5,'5% of max health');assert.ok(r.hits.some(h=>h.shock));assert.ok(r.hits.some(h=>h.shockwave));
+ const r=a.attack(player,1000);assert.equal(r.shieldGained,2,"2% of max health");assert.ok(r.hits.some(h=>h.shock));assert.ok(r.hits.some(h=>h.shockwave));
 });
 test('selection keeps the room but pauses attacks and AI against that player',()=>{
  const a=new EnemyArena(()=>0),player=p();a.step([player],1000);const before=a.snapshot();

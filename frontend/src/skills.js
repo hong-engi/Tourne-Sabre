@@ -40,7 +40,7 @@ function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?1.6:1);
-  const rate=mod.spin*(1+(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2.5:1);
+  const rate=mod.spin*(1+(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2:1);
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(1,rate)));
 }
 function cooldownOf(player,id) {
@@ -243,9 +243,9 @@ export function updateWeapon(player,now,dt) {
   if (dashing && mod.own.xE02) length*=1.4;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
-  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*topBoost*cycloneDamage;
+  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.33:1)*(whirl&&!thrust&&!dashing?1.5:1)*topBoost*cycloneDamage;
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?2.5:1)*s.direction*mod.spin*spinBoost)*spinSlow;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?2:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*155*mod.reach;
@@ -348,6 +348,28 @@ export function bladeTouches(blade,origin,r,circle) {
   const ny=Math.max(center-blade.sw_h/2,Math.min(center+blade.sw_h/2,y));
   return (x-nx)**2+(y-ny)**2<=circle.r**2;
 }
+// Charge state for the HUD without mutating: count, max, and time to the next charge (also while charges>0).
+function chargeInfo(player,spec,now,mod,cooldown) {
+  const state=player.skills;
+  if (spec.id==='thrust') {
+    const max=mod.thrustCharges;if (max<=1) return null;
+    const charges=state.charges;
+    return {charges,maxCharges:max,chargeRemaining:charges<max?Math.max(0,(state.cooldowns.thrust||0)-now):0};
+  }
+  let max=0,c=0,at=0;
+  const book=specFor(spec.id,player.augments);
+  if (book && book.charges) {
+    max=book.charges;const b=state.book;
+    c=b&&b.charges[spec.id]!==undefined?b.charges[spec.id]:max;at=(b&&b.chargeAt[spec.id])||0;
+    while (c<max&&at&&now>=at) {c++;at=c<max?at+cooldown:0;}
+  } else if (spec.id==='turret' && mod.turretTwin) {
+    max=TURRET_CHARGES;const t=state.turretStock||{left:max,next:0};
+    c=t.left;at=t.next;
+    if (c<max&&now>=at) {const n=1+Math.floor((now-at)/cooldown);c=Math.min(max,c+n);at+=n*cooldown;}
+  } else return null;
+  if (player.noCooldown) return {charges:max,maxCharges:max,chargeRemaining:0};
+  return {charges:c,maxCharges:max,chargeRemaining:c<max&&at?Math.max(0,at-now):0};
+}
 export function skillSnapshot(player,now) {
   recharge(player,now);
   const state=player.skills,mod=modifiers(player.augments);
@@ -355,12 +377,13 @@ export function skillSnapshot(player,now) {
     const spec=skillFor(player,slot.code),patched=specFor(spec.id,player.augments);
     const cooldown=patched?cooldownOf(player,spec.id)*(patched.cooldown/spec.cooldown):cooldownOf(player,spec.id),duration=durationOf(player,spec.id,now);
     const activeRemaining=Math.max(0,(state.until[spec.id]||0)-now);
-    const rechargeRemaining=Math.max(0,(state.cooldowns[spec.id]||0)-now);
-    const remaining=spec.id==='thrust'&&state.charges?0:rechargeRemaining;
+    const ch=chargeInfo(player,spec,now,mod,cooldown);
+    const rechargeRemaining=ch?ch.chargeRemaining:Math.max(0,(state.cooldowns[spec.id]||0)-now);
+    const remaining=ch?(ch.charges>0?0:rechargeRemaining):spec.id==='thrust'&&state.charges?0:rechargeRemaining;
     const active=activeRemaining>0;
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
-      charges:spec.id==='thrust'&&mod.thrustCharges>1?state.charges:undefined,maxCharges:mod.thrustCharges};
+      charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);

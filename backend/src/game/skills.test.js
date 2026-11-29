@@ -106,7 +106,7 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
 });
 
 test('turret skills use 80% damage, including thrust, dash and copied blades',()=>{
- for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',12],[{},'turret-1/twin',8],[{},'turret-1/boomerang',12]]) {
+ for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',11],[{},'turret-1/twin',8],[{},'turret-1/boomerang',12]]) {
   const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],augments:['turretCommand'],skillState});
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   q.poses=[{blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:999}];
@@ -194,7 +194,7 @@ test('turret main swords inherit tip and main-hit augment hooks and keep their o
  const e=a.spawn(q,'charger',1000,{x:900,y:130});e.hp=500;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState:{giant:true}};
  const hit=a.attack({...q,poses:[pose]},1000).hits.find(h=>h.id===e.id);
- assert.equal(hit.damage,24,'80% x giant 1.5 x tip 2');assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
+ assert.equal(hit.damage,21,'80% x giant 1.33 x tip 2');assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
 });
 
 test('turret copies cast expansion skills with their exclusive augments at the turret position',()=>{

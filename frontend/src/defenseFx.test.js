@@ -3,10 +3,10 @@ import {activate} from './skills';
 import {absorbLabDamage,defenseState,drawDefenseFx} from './defenseFx';
 const rules=require('./gameRules');
 
-test('lab damage breaks an active shield once and applies only overflow',()=>{
+test('lab damage breaks an active shield once and the breaking hit spills nothing into health',()=>{
   const p={shield:20,shieldUntil:2000};
   expect(absorbLabDamage(p,10,1000)).toEqual({damage:0,shieldBroken:false});
-  expect(absorbLabDamage(p,15,1100)).toEqual({damage:5,shieldBroken:true});
+  expect(absorbLabDamage(p,15,1100)).toEqual({damage:0,shieldBroken:true});
   expect(absorbLabDamage(p,15,1200)).toEqual({damage:15,shieldBroken:false});
   p.shield=20;
   expect(absorbLabDamage(p,10,2000)).toEqual({damage:10,shieldBroken:false});

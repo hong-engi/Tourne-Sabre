@@ -167,16 +167,18 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
     const skill = skills && skills.find(s => s.code === spec.code);
     const remaining = skill ? skill.remaining : 0;
     const active = skill && skill.active;
+    const charged = Boolean(skill && skill.charges !== undefined);
     const state = paused ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
     const cooldown = skill ? skill.cooldown : spec.cooldown;
     const duration = skill ? skill.duration : spec.duration;
     const activeRemaining = skill ? skill.activeRemaining : 0;
     const recharge = skill ? skill.rechargeRemaining : 0;
+    const charging = charged && skill.charges < (skill.maxCharges || 2) && recharge > 0;
     const progress = state === 'active'
       ? Math.max(0, Math.min(1, activeRemaining / (duration || 1)))
       : state === 'cooldown'
         ? 1 - remaining / cooldown
-        : skill && skill.charges !== undefined && recharge > 0
+        : charged && recharge > 0
           ? 1 - recharge / cooldown
           : 1;
     const blocked = paused || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
@@ -190,8 +192,9 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
       <button
         key={spec.code}
         type="button"
-        className={`touch-skill-btn skill-${state}${spec.spell ? ' skill-spell' : ' skill-main'}${isAuto ? ' touch-skill-autocast' : ''}`}
+        className={`touch-skill-btn skill-${state}${charging ? ' skill-charging' : ''}${spec.spell ? ' skill-spell' : ' skill-main'}${isAuto ? ' touch-skill-autocast' : ''}`}
         data-state={state}
+        data-charging={charging ? 'true' : 'false'}
         data-autocast={isAuto ? 'true' : 'false'}
         disabled={blocked}
         aria-label={isAuto ? `${spec.name} (자동 시전)` : spec.name}
@@ -200,7 +203,7 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
         onClick={() => castByClick(spec.code, blocked)}
       >
         {isAuto && <span className="touch-skill-auto" aria-hidden="true">자동</span>}
-        {skill && skill.charges !== undefined && (
+        {charged && (
           <span className="touch-skill-charges">{skill.charges}/{skill.maxCharges || 2}</span>
         )}
         <span className="touch-skill-visual" aria-hidden="true">

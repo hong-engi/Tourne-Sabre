@@ -278,6 +278,8 @@ class MapState {
     player.pveFreeUntil=row.pveFreeUntil||0;
     player.bossBuffUntil=row.bossBuffUntil||0;
     player.poisonUntil=row.poisonUntil||0;
+    player.slowUntil=row.slowUntil||0;
+    player.slowFactor=row.slowFactor||1;
   }
   async addPlayer(player){
     this.activePlayer=player;

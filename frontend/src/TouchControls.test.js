@@ -164,13 +164,13 @@ test('nextAutoCastCodes fires auto-cast slots when cooldown expires and skips ma
 
   activate(p, 'KeyQ', 1000);
   activate(p, 'KeyR', 1000);
-  // KeyQ is on 900ms cooldown; KeyR (thrust) is active for 350ms.
+  // KeyQ is busy for 1800ms (300ms swing + 1500ms cooldown); KeyR (thrust) is active for 350ms.
   expect(nextAutoCastCodes(p, autoCast, 1100)).toEqual(['KeyE', 'KeyD']);
-  // After 350ms, thrust animation ended; KeyQ still cooling until 1900.
+  // After 350ms, thrust animation ended; KeyQ still cooling until 2800.
   p.skills.charges = 1;
   expect(nextAutoCastCodes(p, autoCast, 1400)).toEqual(['KeyE', 'KeyR', 'KeyD']);
-  // At 1900ms, KeyQ cooldown finished so KeyQ is ready again.
-  expect(nextAutoCastCodes(p, autoCast, 1900)).toEqual(['KeyQ', 'KeyE', 'KeyR', 'KeyD']);
+  // At 2800ms, KeyQ cooldown finished so KeyQ is ready again.
+  expect(nextAutoCastCodes(p, autoCast, 2800)).toEqual(['KeyQ', 'KeyE', 'KeyR', 'KeyD']);
 
   p.augmentPaused = true;
   expect(nextAutoCastCodes(p, autoCast, 1900)).toEqual([]);

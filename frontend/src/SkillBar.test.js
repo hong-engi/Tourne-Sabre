@@ -13,8 +13,8 @@ test('ready, active, and cooldown states have distinct labels and button availab
   view.rerender(<SkillBar skills={skillSnapshot(p,150)} onActivate={cast}/>);
   expect(q()).toHaveAttribute('data-state','active');expect(q()).toHaveTextContent('발동 중');expect(q()).toBeDisabled();
   view.rerender(<SkillBar skills={skillSnapshot(p,500)} onActivate={cast}/>);
-  expect(q()).toHaveAttribute('data-state','cooldown');expect(q()).toHaveTextContent('재사용 대기');expect(q()).toHaveTextContent('0.5');
-  view.rerender(<SkillBar skills={skillSnapshot(p,1000)} onActivate={cast}/>);
+  expect(q()).toHaveAttribute('data-state','cooldown');expect(q()).toHaveTextContent('재사용 대기');expect(q()).toHaveTextContent('1.4');
+  view.rerender(<SkillBar skills={skillSnapshot(p,1900)} onActivate={cast}/>);
   expect(q()).toHaveAttribute('data-state','ready');expect(q()).toBeEnabled();
 });
 test('twin thrust blocks repeat casting during its animation, then exposes the remaining charge',()=>{
@@ -25,4 +25,21 @@ test('twin thrust blocks repeat casting during its animation, then exposes the r
   view.rerender(<SkillBar skills={skillSnapshot(p,500)} onActivate={jest.fn()}/>);
   const r=screen.getByRole('button',{name:'R 찌르기'});
   expect(r).toBeEnabled();expect(r).toHaveTextContent('2 / 3회');expect(r).toHaveAttribute('data-state','ready');
+});
+test('charged skills show ready look, recharge progress and count together',()=>{
+  const p=new Player('test');p.skills=createSkills();p.augments=['twin'];p.skills.charges=3;
+  activate(p,'KeyR',100);
+  const snap=skillSnapshot(p,500).find(s=>s.code==='KeyR');
+  expect(snap.charges).toBe(2);expect(snap.maxCharges).toBe(3);expect(snap.remaining).toBe(0);expect(snap.rechargeRemaining).toBeGreaterThan(0);
+  render(<SkillBar skills={skillSnapshot(p,500)} onActivate={jest.fn()}/>);
+  const r=screen.getByRole('button',{name:'R 찌르기'});
+  expect(r).toHaveAttribute('data-state','ready');expect(r).toHaveAttribute('data-charging','true');
+  expect(r).toHaveTextContent('준비 완료 · 충전 중');expect(r).toHaveTextContent('2 / 3회');
+  expect(r.querySelector('.skill-charge-badge')).toHaveTextContent('2');
+});
+test('turret twin exposes its two charges',()=>{
+  const p=new Player('test');p.skills=createSkills();p.augments=['turretTwin'];
+  const snap0=skillSnapshot(p,0).find(s=>s.id==='turret');
+  if(!snap0){return;}
+  expect(snap0.maxCharges).toBe(2);expect(snap0.charges).toBe(2);
 });

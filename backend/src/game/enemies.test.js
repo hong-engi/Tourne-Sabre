@@ -133,7 +133,7 @@ test('pvp mode spawns by nearby max player level, ignores stealthed players, and
   assert.equal(res.bossKill,true);
   assert.deepEqual(arena.bossKills,['high']);
 });
-test('bomber fuses when close, then explodes on the player and nearby monsters',()=>{
+test('bomber fuses when close, then explodes on the player and spares nearby monsters',()=>{
   const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;arena.startedAt=0;
   const b=arena.spawn(p,'bomber',1000);b.x=85;b.y=0;
   arena.step([p],1000);assert.equal(b.phase,'hunt','does not fuse when still far');
@@ -142,7 +142,7 @@ test('bomber fuses when close, then explodes on the player and nearby monsters',
   arena.step([p],1050);assert.equal(b.phase,'fuse');
   assert.ok(arena.snapshot(1050).find(e=>e.id===b.id).fuseLeft>0);
   const events=arena.step([p],1050+1000);
-  assert.ok(events.some(e=>e.amount===26));assert.ok(other.hp<500);
+  assert.ok(events.some(e=>e.amount===26));assert.equal(other.hp,500,"blast spares other monsters");
   assert.ok(!arena.enemies.includes(b));assert.equal(arena.state(2050).blasts.length,1);
 });
 test('a bomber cut down by the sword is defused and does not explode',()=>{
@@ -499,7 +499,7 @@ test('giant main sword knocks enemies away with mass scaling and leaves fixed bo
 });
 
 test('poison puddle applies lingering poisonUntil and DoT damage after stepping out',()=>{
-  const a=new EnemyArena(()=>0),p=player({x:0,y:0});
+  const a=new EnemyArena(()=>0),p=player({x:0,y:0});a.nextSpawn=Infinity;
   a.addHazard({type:'shroom'},{kind:'circle',x:0,y:0,r:100,armAt:1000,until:5000,damage:1,tick:true,tickMs:250,poison:true});
   const first=a.step([p],1000);
   assert.equal(first.length,1);

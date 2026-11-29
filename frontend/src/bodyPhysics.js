@@ -1,5 +1,5 @@
 // Shared circle-body physics. Velocities are world units/second.
-const WORLD_LIMIT=3000;
+const WORLD_LIMIT=2200;
 function inverseMass(b){return b.fixed?0:1/(b.mass||Math.max(.5,(b.r/25)**2));}
 function key(b){return String(b.id||b._id);}
 function hashNormal(ka,kb){

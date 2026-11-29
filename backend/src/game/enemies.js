@@ -15,7 +15,7 @@ const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVER
 // PvE boss arena: the field closes from 1100 to 560 around player and boss.
 const BOSS_VACUUM_MS=1000;
 const BOSS_RING_R=560,BOSS_RING_FROM=1100,BOSS_RING_SHRINK_MS=3500;
-const STALKER_RANGE=520,STALKER_RAMP_RATE=38,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
+const STALKER_RANGE=520,STALKER_RAMP_RATE=60,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const CHARGER_RUN_SECONDS=.7;
@@ -40,6 +40,9 @@ const BURSTS = {
 const BLADE_POWER={back:.6,orb:.7,clone:.8,twin:1,storm:1,guard:1,turret:.8,boomerang:1.5};
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
+const BIG_CHANCE=.08;
+const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
+const DASH_PHASES=new Set(['lunge','dash','pushDash','dashSweep','rush','glide','charge']);
 const BURN_MS=3000,EXHAUST_SLOW=.4,EXHAUST_DAMAGE=.6;
 const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
 
@@ -382,12 +385,23 @@ class EnemyArena {
     let spawnX,spawnY;
     if (at) {spawnX=at.x;spawnY=at.y;}
     else {
-      const angle = this.random() * Math.PI * 2;
+      // Spread packs around the player: of several candidate bearings, take the one with the fewest living enemies within 90 degrees.
+      let angle=this.random()*Math.PI*2,fewest=Infinity;
+      for (let c=0;c<6;c++) {
+        const cand=c?this.random()*Math.PI*2:angle;
+        let near=0;
+        for (const o of this.enemies) {
+          if (o.hp<=0||o.part) continue;
+          const d=Math.abs(Math.atan2(Math.sin(Math.atan2(o.y-player.y,o.x-player.x)-cand),Math.cos(Math.atan2(o.y-player.y,o.x-player.x)-cand)));
+          if (d<Math.PI/4) near++;
+        }
+        if (near<fewest) {fewest=near;angle=cand;}
+      }
       const distance = 440 + this.random() * 180;
       for(let attempt=0;attempt<24;attempt++){
         const a=angle+attempt*2.399963;
-        spawnX=Math.max(-2850,Math.min(2850,player.x+Math.cos(a)*(distance+attempt*2)));
-        spawnY=Math.max(-2850,Math.min(2850,player.y+Math.sin(a)*(distance+attempt*2)));
+        spawnX=Math.max(-2050,Math.min(2050,player.x+Math.cos(a)*(distance+attempt*2)));
+        spawnY=Math.max(-2050,Math.min(2050,player.y+Math.sin(a)*(distance+attempt*2)));
         if(this.enemies.every(e=>Math.hypot(e.x-spawnX,e.y-spawnY)>e.r+spec.r+8))break;
       }
     }
@@ -405,6 +419,13 @@ class EnemyArena {
     this.enemies.push(enemy);
     if (bestiary.AI[type]) bestiary.onSpawn(this,enemy,player,now);
     return enemy;
+  }
+  // 거대 개체: ~8% of regular random spawns. The client reads `big` (draw at r, which is already scaled).
+  makeBig(e,chance=BIG_CHANCE) {
+    if (!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed||this.random()<1-chance) return e;
+    e.big=1;e.hp=e.hpmax=Math.round(e.hp*2.5);e.r=Math.round(e.r*1.35*10)/10;
+    e.power=(e.power||1)*1.3;e.contact=Math.round(e.contact*1.3);e.xp=Math.round(e.xp*2.5);
+    return e;
   }
   // Random spawns draw from normal types unlocked at this threat level.
   pickType(level,exclude=[]) {
@@ -523,7 +544,6 @@ class EnemyArena {
     const r=this.reward(credit);
     if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'bomb'});
     this.blasts.push({id:`b-${++this.sequence}`,x:e.x,y:e.y,r:BOMB_RADIUS,at:now});
-    for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<BOMB_RADIUS+other.r) this.damageEnemy(other,Math.round(30*e.power),credit,{flags:{shock:true}},now);
     if (!hurtPlayers) return [];
     const damage=[];
     for (const p of players) {
@@ -531,6 +551,12 @@ class EnemyArena {
       if (Math.hypot(p.x-e.x,p.y-e.y)<BOMB_RADIUS+(p.r||25) && this.tryHit(id,e.id,now)) damage.push({id,amount:this.outgoing(e,26*e.power,now),source:'bomber:blast'});
     }
     return damage;
+  }
+  // Stops a dash-type move (exhaust): no velocity, no dash invulnerability, short recovery.
+  cancelDash(e,now) {
+    e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;e.passThrough=false;e.invulnUntil=0;
+    e.chargeElapsed=null;e.dashSweeping=false;e.rushLeft=0;
+    e.phase='recover';e.phaseUntil=now+500;
   }
   // Exhausted enemies hit softer.
   outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?EXHAUST_DAMAGE:1));}
@@ -732,10 +758,10 @@ class EnemyArena {
               const lead=this.spawn(player,'stalker',now,undefined,spawnLevel);
               for (let k=1;k<limit;k++) {
                 const a=k*2.399963,d=28+k*7;
-                this.spawn(player,'stalker',now,{x:Math.max(-2850,Math.min(2850,lead.x+Math.cos(a)*d)),y:Math.max(-2850,Math.min(2850,lead.y+Math.sin(a)*d))},spawnLevel);
+                this.spawn(player,'stalker',now,{x:Math.max(-2050,Math.min(2050,lead.x+Math.cos(a)*d)),y:Math.max(-2050,Math.min(2050,lead.y+Math.sin(a)*d))},spawnLevel);
               }
               i+=limit-1;
-            } else this.spawn(player, picked, now, undefined, spawnLevel);
+            } else this.makeBig(this.spawn(player, picked, now, undefined, spawnLevel));
           }
         }
       }
@@ -773,10 +799,13 @@ class EnemyArena {
       const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow};
       if (dist > 1400 && !e.part && !spec.fixed && !e.tier) {
         const a = this.random() * Math.PI * 2;
-        e.x = Math.max(-2850, Math.min(2850, p.x + Math.cos(a) * 600));
-        e.y = Math.max(-2850, Math.min(2850, p.y + Math.sin(a) * 600));
+        e.x = Math.max(-2050, Math.min(2050, p.x + Math.cos(a) * 600));
+        e.y = Math.max(-2050, Math.min(2050, p.y + Math.sin(a) * 600));
         e.vx = 0; e.vy = 0; e.phase = 'hunt'; return;
       }
+      // Exhausted enemies cannot dash/lunge/charge: an ongoing dash is cut short.
+      const exhausted=now<(e.exhaustUntil||0);
+      if (exhausted&&DASH_PHASES.has(e.phase)) this.cancelDash(e,now);
       if(e.stunUntil>now){e.vx=0;e.vy=0;}
       else if (spec.fixed) {
         e.vx=0;e.vy=0;
@@ -785,10 +814,12 @@ class EnemyArena {
       } else if (bestiary.AI[e.type]) {
         bestiary.AI[e.type](this,e,ctx);
         if (e.hp<=0) return;
+        if (exhausted&&DASH_PHASES.has(e.phase)) this.cancelDash(e,now);
       } else if (e.parentId&&!TYPES[e.type].unlock) {
         e.vx=0;e.vy=0;
       } else if (e.type === 'charger') {
-        if (e.phase === 'windup' && now >= e.phaseUntil) {
+        if (e.phase === 'windup' && now >= e.phaseUntil && exhausted) {e.phase='recover';e.phaseUntil=now+700;}
+        else if (e.phase === 'windup' && now >= e.phaseUntil) {
           e.phase = 'charge'; e.phaseUntil = now + CHARGER_RUN_SECONDS*1000;
           e.chargeElapsed=0;e.chargeFromX=e.x;e.chargeFromY=e.y;
         }
@@ -949,8 +980,8 @@ class EnemyArena {
           e.vx=0;e.vy=0;
         }
       }else{
-        e.x = Math.max(-2950, Math.min(2950, e.x + e.vx * dt + pushX*pushStep));
-        e.y = Math.max(-2950, Math.min(2950, e.y + e.vy * dt + pushY*pushStep));
+        e.x = Math.max(-2150, Math.min(2150, e.x + e.vx * dt + pushX*pushStep));
+        e.y = Math.max(-2150, Math.min(2150, e.y + e.vy * dt + pushY*pushStep));
         e.vx+=e.pushVx;e.vy+=e.pushVy;
       }
       players.forEach(target=>{
@@ -1007,7 +1038,7 @@ class EnemyArena {
     // the spinner's separate weapon can produce an additional contact here.
     this.enemies.forEach(e=>players.forEach(target=>{
       const id=String(target._id);
-      if(e.type==='spinner'&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,sw_r:42,sw_w:22,sw_h:70},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
+      if(e.type==='spinner'&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:95},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,e.contact,now),source:'spinner:blade'});
       }
       if(e.sword&&!e.sword.harmless&&(swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...e.sword},{x:target.x,y:target.y,r:target.r})||(e.sword.dual&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle+Math.PI,...e.sword},{x:target.x,y:target.y,r:target.r})))&&this.tryHit(id,e.id,now)){
@@ -1118,6 +1149,9 @@ class EnemyArena {
           const hitKey=s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.kind==='wheel'?`${s.sourceId}:wheel:${s.rollsLeft||0}`:s.sourceId;
           if (this.tryHit(id,hitKey,now,s.kind==='sickle'&&s.returning)) {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot'});
+            if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now);
+            // A wheel slows the player: the client multiplies movement by slowFactor while slowUntil is in the future.
+            if (s.kind==='wheel') {p.slowUntil=now+WHEEL_SLOW_MS;p.slowFactor=WHEEL_SLOW_FACTOR;}
             if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
           }
           if (!s.pierce) {s.until=0;break;}
@@ -1217,11 +1251,13 @@ class EnemyArena {
       const local=blade.split('/').pop();
       const tipBlade=caster||(pose.x==null&&!/^orb-/.test(local)&&!local.startsWith('sk-heart-'));
       const tip=tipBlade && localY < -player.r-pose.sw_r-pose.sw_h*.3;
-      let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.5 : 1):pose.power;
+      let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.33 : 1):pose.power;
+      // 역회전 베기: the reverse sweep itself hits ×1.5 and shoves (see knockback below).
+      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=1.5;
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0));
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.cycloneDamage;
       // Copies of the player's sword (twin, turret) share the giant bonus.
-      if (!caster && skill.giant && /^(twin|storm)/.test(blade.split('/').pop())) factor*=1.5;
+      if (!caster && skill.giant && /^(twin|storm)/.test(blade.split('/').pop())) factor*=1.33;
       if (mod.tip && tip) factor*=2;
       const reverseState=turret?(state.turretReverse||(state.turretReverse=new Map())):null;
       if(reverseState&&!reverseState.has(blade))reverseState.set(blade,{token:null,charges:0});
@@ -1268,6 +1304,7 @@ class EnemyArena {
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       if ((mod.knockback||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {const kb=blade==='sk-giantRainbow-0'?1100:560;e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;e.staggerUntil=now+250;}
+      if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*650*invMass;e.pushVy=(e.pushVy||0)+dy/distance*650*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
       if (main && skill.giant && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*500*invMass;e.pushVy=(e.pushVy||0)+dy/distance*500*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}
@@ -1409,7 +1446,7 @@ class EnemyArena {
       // Self-targeted sustain belongs to the real knight, not an invulnerable copy.
       extra.heal+=turretResults[source].heal||0;
     }
-    return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*.05*(player.hpmax||100)) : 0,
+    return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*.02*(player.hpmax||100)) : 0,
       heal:Math.round((mod.vampireHeal*(player.hpmax||100)*kills+lord+brinkHeal+critHeal+breathHeal)*healFactor(player,mod))+extra.heal,
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,...(orbs?{orbs:orbs.up.slice()}:{})};

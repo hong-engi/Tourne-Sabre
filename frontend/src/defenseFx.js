@@ -2,8 +2,9 @@ const {specFor}=require('./gameRules');
 
 export function absorbLabDamage(player,damage,now){
   const shield=player.shieldUntil>now?player.shield||0:0;
-  const absorbed=Math.min(shield,damage);
-  player.shield=shield-absorbed;
+  // The hit that breaks a shield is absorbed whole.
+  const absorbed=shield>0?damage:0;
+  player.shield=Math.max(0,shield-damage);
   return {damage:damage-absorbed,shieldBroken:shield>0&&player.shield===0};
 }
 

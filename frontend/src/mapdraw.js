@@ -132,7 +132,7 @@ function drawGravityField(ctx,p,x,y,time,reduced){
   ctx.beginPath();ctx.arc(x,y,110,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
-const {separateBodies}=require('./bodyPhysics');
+const {separateBodies,WORLD_LIMIT}=require('./bodyPhysics');
 const {ringRadius}=require('./hazardGeometry');
 const {bookVisuals}=require('./skillCasts');
 
@@ -171,6 +171,30 @@ Object.entries({
   img.src = url;
   sprites[key] = img;
 });
+// 검성's sword: the steel blade pixels recoloured to a purple ramp while the
+// gold guard and grip keep their colours (purple and gold to match its body).
+function buildSaintSabre(){
+  try{
+    const img=sprites.sabre,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+    if(!w||!h||typeof document==='undefined')return;
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d');if(!g)return;
+    g.drawImage(img,0,0);
+    const data=g.getImageData(0,0,w,h),px=data.data;
+    const ramp=[[42,20,66],[86,46,128],[140,88,196],[196,156,240],[236,220,255]];
+    for(let i=0;i<px.length;i+=4){
+      if(!px[i+3])continue;
+      const r=px[i],gg=px[i+1],bb=px[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);
+      if(mx-mn>40)continue; // saturated pixels (the gold guard) stay as they are
+      const t=Math.min(ramp.length-1,Math.floor(mx/256*ramp.length));
+      px[i]=ramp[t][0];px[i+1]=ramp[t][1];px[i+2]=ramp[t][2];
+    }
+    g.putImageData(data,0,0);
+    sprites.saintSabre=c;
+  }catch(err){/* no canvas (tests): fall back to the plain sabre */}
+}
+if(sprites.sabre&&sprites.sabre.complete&&sprites.sabre.naturalWidth)buildSaintSabre();
+else if(sprites.sabre)sprites.sabre.addEventListener?.('load',buildSaintSabre);
 // Enlarge the source pixel art once with nearest-neighbor sampling. Transform
 // those prepared sprites at display resolution so rotation does not re-sample
 // a tiny source or quantize the entire world onto a coarse pixel grid.
@@ -384,14 +408,15 @@ function floor(ctx, width, height, camera, time, reduced) {
       ctx.fillRect(sx - 6, sy, 15, 3); ctx.fillRect(sx, sy - 6, 3, 15);
     }
   }
-  // The actual soft map bounds live at +/- 3000 world units.
+  // The actual soft map bounds live at +/- WORLD_LIMIT world units.
+  const W = WORLD_LIMIT;
   ctx.save(); ctx.translate(-left, -top);
   ctx.fillStyle = '#cf765c18';
-  ctx.fillRect(-3050, -3050, 6100, 50); ctx.fillRect(-3050, 3000, 6100, 50);
-  ctx.fillRect(-3050, -3000, 50, 6000); ctx.fillRect(3000, -3000, 50, 6000);
-  ctx.strokeStyle = '#d7937370'; ctx.setLineDash([8, 10]); ctx.strokeRect(-3000, -3000, 6000, 6000); ctx.setLineDash([]);
+  ctx.fillRect(-W-50, -W-50, 2*W+100, 50); ctx.fillRect(-W-50, W, 2*W+100, 50);
+  ctx.fillRect(-W-50, -W, 50, 2*W); ctx.fillRect(W, -W, 50, 2*W);
+  ctx.strokeStyle = '#d7937370'; ctx.setLineDash([8, 10]); ctx.strokeRect(-W, -W, 2*W, 2*W); ctx.setLineDash([]);
   ctx.font = '10px monospace'; ctx.fillStyle = '#e8aa8b'; ctx.textAlign = 'center';
-  ctx.fillText('ARENA BOUNDARY', 0, -2980); ctx.fillText('ARENA BOUNDARY', 0, 2980); ctx.restore();
+  ctx.fillText('ARENA BOUNDARY', 0, -W+20); ctx.fillText('ARENA BOUNDARY', 0, W-20); ctx.restore();
   if (camera.idle) {
     for (let i = 0; i < 26; i++) {
       const x = ((i * 237 + 57) % Math.max(1, width));
@@ -434,6 +459,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint){
   ctx.save();ctx.rotate(-angle);paint(ctx,w,h,radius);ctx.restore();
 }
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
+const paintSaintSabre=(ctx,w,h,radius)=>sprite(ctx,sprites.saintSabre?'saintSabre':'sabre',-w/2,-radius-h/2,w,h);
 const paintOrb=(ctx,w,h,radius)=>{circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
@@ -540,17 +566,27 @@ function drawSpectralKnight(ctx,{r=25,faceLeft=false,filter='none',glow=null,alp
 function dashArc(ctx,p){
   const d=p.skills?.dash;
   if(!d||!p.combatState?.dash)return;
-  const dir=p.skills.direction||1,outer=p.r+p.sw_r+p.sw_h/2,inner=Math.max(p.r,p.r+p.sw_r-p.sw_h/2);
-  const canvas=a=>-Math.PI/2-a,start=canvas(d.angle+dir*1.4),end=canvas(d.angle-dir*1.4),now=canvas(p.sw_angle);
-  const crescent=(from,to,fill,stroke)=>{
-    const ccw=to<from;
-    ctx.beginPath();ctx.arc(0,0,outer,from,to,ccw);ctx.arc(0,0,inner,to,from,!ccw);ctx.closePath();
-    ctx.fillStyle=fill;ctx.fill();
-    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
-  };
+  const dir=p.skills.direction||1,canvas=a=>-Math.PI/2-a;
+  // The main sword and every extra sword orbiting the player (back blade,
+  // twin, storm, nebula…) sweep their own crescent, offset by their angle.
+  const swords=[{off:0,sw_r:p.sw_r,sw_h:p.sw_h}];
+  for(const b of p.blades||[]){
+    if(b.blade==='main'||b.x!=null||b.blade.startsWith('orb')||b.blade.startsWith('sk-heart-')||!Number.isFinite(b.sw_angle))continue;
+    swords.push({off:b.sw_angle-p.sw_angle,sw_r:b.sw_r,sw_h:b.sw_h});
+  }
   ctx.save();
-  crescent(start,end,'#ffe4a41f','#ffe4a466');
-  crescent(start,now,'#fff6d855');
+  for(const sw of swords){
+    const outer=p.r+sw.sw_r+sw.sw_h/2,inner=Math.max(p.r,p.r+sw.sw_r-sw.sw_h/2);
+    const start=canvas(d.angle+sw.off+dir*1.4),end=canvas(d.angle+sw.off-dir*1.4),now=canvas(p.sw_angle+sw.off);
+    const crescent=(from,to,fill,stroke)=>{
+      const ccw=to<from;
+      ctx.beginPath();ctx.arc(0,0,outer,from,to,ccw);ctx.arc(0,0,inner,to,from,!ccw);ctx.closePath();
+      ctx.fillStyle=fill;ctx.fill();
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+    };
+    crescent(start,end,'#ffe4a41f','#ffe4a466');
+    crescent(start,now,'#fff6d855');
+  }
   ctx.restore();
 }
 const actorFacing=new Map();
@@ -1408,7 +1444,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
   if (x < -400 || x > size.width+400 || y < -400 || y > size.height+400) return;
   if (e.type === 'spinner') {
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:42,sw_w:22,sw_h:70}, false, x, y, time, reduced);
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:95}, false, x, y, time, reduced);
     return;
   }
   enemySprites();
@@ -1534,8 +1570,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.translate(0,e.type==='flea'?-leapArc*78:e.type==='swordsaint'?-leapArc*75:-6);
   }
   if(e.sword){
-    trailed(ctx,e.id,e.angle,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paintSabre);
-    if(e.sword.dual)trailed(ctx,`${e.id}:2`,e.angle+Math.PI,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paintSabre);
+    const paint=e.type==='swordsaint'?paintSaintSabre:paintSabre;
+    trailed(ctx,e.id,e.angle,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paint);
+    if(e.sword.dual)trailed(ctx,`${e.id}:2`,e.angle+Math.PI,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paint);
   }
   if(e.type==='gatekeeper'&&e.role==='guard'){
     const g=ctx.createRadialGradient(0,0,e.r*.45,0,0,e.r+12);
@@ -1690,7 +1727,7 @@ function feedback(ctx,camera,width,height,time,reduced){
         }
         for(let i=0;i<8;i++){const a=(fx.seed||0)+i*TAU/8;ctx.strokeStyle=`rgba(200,160,90,${.7*(1-t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*30,y+Math.sin(a)*30);ctx.lineTo(x+Math.cos(a+.12)*150*snap,y+Math.sin(a+.12)*150*snap);ctx.lineTo(x+Math.cos(a-.05)*250*snap,y+Math.sin(a-.05)*250*snap);ctx.stroke();}
       }
-      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],crit:[120,'#ff6b6b',380],quake:[160,'#e6c87f',450],blink:[30,'#b6e4ff',350]};
+      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[420,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],crit:[120,'#ff6b6b',380],quake:[160,'#e6c87f',450],blink:[30,'#b6e4ff',350]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='balloonPop'&&elapsed<240){

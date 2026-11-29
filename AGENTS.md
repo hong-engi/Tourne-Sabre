@@ -53,19 +53,35 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 - 플레이어에게 보여 주는 설명은 칼바람 아수라장 툴팁처럼 짧고 자연스러운 한국어 문장으로 쓴다. 조건부 효과는 발동 조건부터 쓰고, 효과와 수치를 한 문장에 담는다.
 - 앞 문장에서 쉽게 알 수 있는 결과, 화면에 이미 표시된 중첩 가능 여부, 막연한 활용 조언은 뺀다. “다시 선택하면 같은 양만큼 더 빨라집니다”처럼 같은 효과를 반복해서 설명하지 않는다.
 - 증강을 고를 수 있는 최대 횟수는 효과 설명에서 빼고, 카드의 중첩 표시에서 `최대 2회 선택`처럼 보여 준다. 이미 고른 횟수가 있으면 `1/2회`처럼 현재 횟수와 한도를 함께 표시한다.
-- 실제 적용 코드에서 같은 항목에 더하는 보너스는 `+30%`, 별도로 곱하는 배율은 `×1.3배`로 표기한다. 감소 배율도 `×0.9배`처럼 쓴다. 치명타 확률처럼 이미 퍼센트로 표시한 값에 더하는 양은 `+10%p`, 배율에 더하는 양은 `+0.5배`로 쓴다.
+- 실제 적용 코드에서 같은 항목에 더하는 보너스는 `+30%`, 별도로 곱하는 배율은 `×1.3배`로 표기한다. 감소 배율도 `×0.9배`처럼 쓴다. 치명타 확률처럼 퍼센트로 표시한 값에 더하는 양도 `%p`가 아니라 `+10%`로 쓰고, 배율에 더하는 양은 `+0.5배`로 쓴다. 치명타가 무엇인지(기본 배율, 적용 대상) 같은 일반 규칙은 설명에 넣지 않는다.
 - 발동 확률, 체력 조건, 공격력이나 최대 체력에 비례하는 피해량·회복량·보호막은 `30% 확률`, `최대 체력의 5%`처럼 비율을 그대로 쓴다. 표기만으로 계산 방식을 알 수 있으면 ‘합산’, ‘곱연산’이라는 설명은 생략한다. 효과를 이해하는 데 필요한 발동 조건, 부가 효과, 지속시간, 재사용 대기시간과 실제 상한은 남긴다.
 
 ## Subagent Orchestration
 
-The user wants subagents used by default in this project (this counts as their explicit request). The main session orchestrates: it owns judgment, design, effect/pixel-art decisions, and edits to shared hot files. Definitions live in `~/.claude/agents/`.
+### Shared rules (Claude Code and Codex)
+
+The user wants subagents used by default in this project (this counts as their explicit request for both Claude Code and Codex). The main session orchestrates: it owns judgment, design, effect/pixel-art decisions, and edits to shared hot files. Apply the tool-specific section for the current client.
+
+- Never let two agents edit the same file at once. Changes to `mapdraw.js`, `gameRules.js`, `skills.js`, effects, and pixel art stay in the main session unless they are the only work in flight.
+- Small tasks (a handful of tool calls) stay in the main session; delegating them costs more than it saves.
+- Check a subagent's report against the actual diff/test output before telling the user it is done.
+
+### Claude Code
+
+Use the agent definitions in `~/.claude/agents/` with their existing model assignments:
 
 - `explorer` (Haiku): locating code across many files, e.g. mapping each playtest/Lab memo to its `file:line`. Use it instead of reading widely in the main session.
 - `implementer` (Sonnet): a well-scoped change whose files no other in-flight work touches (e.g. a backend-only feature, `PauseMemo.js` + `playLog.js`). Brief it with goal, files, constraints, and done criteria.
 - `test-runner` (Sonnet): running backend/frontend suites after changes and summarizing failures.
-- Never let two agents edit the same file at once. Changes to `mapdraw.js`, `gameRules.js`, `skills.js`, effects, and pixel art stay in the main session unless they are the only work in flight.
-- Small tasks (a handful of tool calls) stay in the main session; delegating them costs more than it saves.
-- Check a subagent's report against the actual diff/test output before telling the user it is done.
+
+### Codex
+
+Use Codex's native subagent tools for the roles below. The Claude Code definitions and Haiku/Sonnet model assignments apply only to Claude Code; they are not Codex agent configuration. By default, Codex subagents inherit the main agent's GPT model and reasoning effort.
+
+- `explorer`: locate relevant code and return `file:line` references and a concise explanation; keep exploration read-only.
+- `implementer`: implement a bounded change in explicitly assigned files. Provide the goal, allowed files, constraints, and done criteria; keep file ownership separate from other active work.
+- `test-runner`: run the relevant backend/frontend checks after the required edits are ready, and return the commands, results, and actionable failure details. Report failures to the main session before making any fixes.
+- Use native tools to spawn agents, send follow-up instructions, and collect results within the session's available concurrency limit. These role names describe delegated tasks; they do not require creating separate user-owned chats.
 
 ## Coding Style & Naming Conventions
 

@@ -163,7 +163,6 @@ export function bookWeapon(player,now,dt){
   let speed=1,spin=1,length=1;
   for(const x of b.buffs){if(x.speed!==undefined)speed*=x.speed;if(x.spin)spin=Math.max(spin,x.spin);if(x.length)length=Math.max(length,x.length);}
   if(b.after&&now>=b.after.at&&now<b.after.at+b.after.ms)speed*=b.after.mult;
-  if(b.outStepUntil>now)speed*=1.12;
   if(b.danceUntil>now)spin*=1.6;
   if(b.banner&&now<b.banner.until){
     if(b.banner.follow){b.banner.x=player.pos.x;b.banner.y=player.pos.y;}
@@ -261,7 +260,6 @@ export function applyBookResult(player,result,now){
   if(f.rainbowSpin)b.buffs.push({spin:1.77,until:now+f.rainbowSpin});
   if(f.rainbowSpeed)b.buffs.push({speed:1.77,until:now+f.rainbowSpeed});
   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
-  if(f.outStep)b.outStepUntil=now+f.outStep;
   if(f.knotUsed)b.knotUsed=true;
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
   // X-Q03: boomerang hits on the way back shave its cooldown; excess carries to the next cast.

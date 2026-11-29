@@ -188,7 +188,7 @@ test('runtime handleAttack applies heal/shield outcomes directly in memory and r
   enemy.hp = 1;
 
   const result = runtime.handleAttack({ id: 'p1', pos: { x: 0, y: 0 }, poses: [{ sw_angle: 0, sw_r: 65, sw_w: 40, sw_h: 100 }], bursts: [] }, 5000);
-  assert.equal(result.shieldGained, Math.round(p.hpmax * 0.05));
+  assert.equal(result.shieldGained, Math.round(p.hpmax * 0.02));
   assert.equal(p.shield, result.shieldGained);
   assert.ok(result.record && result.record.shield === result.shieldGained);
 });

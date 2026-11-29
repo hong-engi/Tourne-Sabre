@@ -216,7 +216,7 @@ const methods={
         const z=add('retreatGust',{shape:'cone',at:'point',off:reach,len:460,spread:50*Math.PI/180,delay:260,power:1.8,tag:'gust'});
         if (z) {z.autoAim=450;z.followOwner=true;}
       }
-      if (own.beatWalk) sk.beat={until:now+1200+260,power:.5,ids:new Set()};
+      if (own.beatWalk) sk.beat={until:now+1500,power:.5};
       if (own.crescent) {
         const z=add('crescent',{shape:'cone',at:'point',off:reach,len:220,spread:110*Math.PI/180,delay:260,power:1.4,status:{slow:[.5,2000]},tag:'crescent'});
         if (z) z.followOwner=true;
@@ -663,7 +663,8 @@ const methods={
       const shield=p.shieldUntil>now?p.shield||0:0;
       // 검막: damage breaking the veil shield never spills into HP.
       if (shield>0&&amount>shield&&sk.shieldSrc==='veil'&&now<sk.shieldSrcUntil) amount=shield;
-      const lethal=amount>=(p.hp||0)+shield;
+      // A shield swallows the whole hit that breaks it (resolveDamage), so only an unshielded hit can be lethal.
+      const lethal=shield<=0&&amount>=(p.hp||0);
       // Survival order: oath, life anchor, causal knot (immortal stays in resolveDamage).
       if (lethal&&now<sk.undyingUntil) {amount=Math.max(0,(p.hp||1)-1+shield);sk.oathSaved=true;}
       else if (lethal&&sk.anchor&&now<sk.anchor.until&&now>=(sk.saveLock||0)) {
@@ -692,7 +693,7 @@ const methods={
         if (sk.shieldSrc==='barrier'&&own.xF02) this.enemies.filter(e=>e.hp>0&&near(e,p)<400).sort((a,b)=>near(a,p)-near(b,p)).slice(0,4).forEach(e=>this.damageEnemy(e,Math.round(base*.8),id,{flags:{aug:'barrierShard'}},now));
         sk.shieldSrc=null;
       }
-      const hpLoss=Math.max(0,amount-shield);
+      const hpLoss=shield>0?0:amount;
       if (sk.record&&now<sk.record.until) sk.record.taken+=hpLoss;
       if (own.escape&&(p.hp||0)-hpLoss<.35*h&&(p.hp||0)>=.35*h&&this.icd(sk,'escape',20000,now))
         for (const e of this.enemies) if (e.hp>0&&near(e,p)<200+e.r) {
@@ -711,7 +712,8 @@ const methods={
     for (const b of sk.buffs) if (b.until>now) factor+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===id&&now<z.until&&near(z,player)<z.r) factor+=z.banner;
     if (e.exposedUntil>now) factor*=1.15;
-    if (ctx.main&&sk.beat&&now<sk.beat.until&&sk.beat.ids&&!sk.beat.ids.has(e.id)) {sk.beat.ids.add(e.id);ctx.extra+=sk.beat.power;}
+    // 박자 걷기: every sword hit deals +50% for 1.5s after casting dash.
+    if (sk.beat&&now<sk.beat.until) factor+=sk.beat.power;
     // 연쇄 돌입: a dash that connects comes straight back (once per 4s).
     if (own.chainRush&&ctx.main&&ctx.skill.dash&&this.icd(sk,'chainRush',4000,now)) sk.refunds.push({id:'dash',ms:60000});
     // weakSpot's crit chance joins the shared crit roll in enemies.js attack().
@@ -761,7 +763,6 @@ const methods={
       sk.distinct=sk.distinct.filter(d=>now-d.at<1000);
       if (!sk.distinct.some(d=>d.id===e.id)) sk.distinct.push({id:e.id,at:now});
       if (own.turnEconomy&&new Set(sk.distinct.map(d=>d.id)).size>=5&&this.icd(sk,'turn',4000,now)) {sk.distinct=[];sk.refunds.push({longest:true,ms:1000});}
-      if (own.outStep&&this.icd(sk,'outStep',2000,now)) sk.flags.outStep=1000;
     }
     // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {

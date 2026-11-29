@@ -59,6 +59,8 @@ function playerRecord(p) {
     pveFreeUntil: p.pveFreeUntil || 0,
     bossBuffUntil: p.bossBuffUntil || 0,
     poisonUntil: p.poisonUntil || 0,
+    slowUntil: p.slowUntil || 0,
+    slowFactor: p.slowFactor || 1,
     physicsSeq: p.physicsSeq,
     physicsX: p.physicsX,
     physicsY: p.physicsY,
@@ -231,9 +233,9 @@ function applyAttackOutcome(id, result, now = Date.now()) {
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + (result.shieldMs || (active ? 0 : 2000)));
   }
   if (result.shieldGained) {
-    // Spoils stacks up to 25% max health but never shrinks a bigger shield (barrier).
+    // Spoils stacks up to 20% max health but never shrinks a bigger shield (barrier).
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * 0.25), active + result.shieldGained));
+    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * 0.20), active + result.shieldGained));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + 5000);
   }
   return p;
