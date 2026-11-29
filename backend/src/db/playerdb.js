@@ -31,6 +31,9 @@ function createRecord(player) {
     attackMultiplier: Number(player.attackMultiplier) || 1,
     augments: Array.isArray(player.augments) ? [...player.augments] : [],
     augmentOffer: null,
+    // Rejoins restore the same client-held run progress as XP and owned augments.
+    // Regular join/sync packets cannot grant new boss rewards.
+    bonusAugments: player.rejoin ? Math.max(0, Math.min(1000, Math.floor(Number(player.bonusAugments) || 0))) : 0,
     spells: rules.validSpells(player.spells),
     loadout: rules.validSkills(player.loadout),
     tierPity: { gold: 0, prismatic: 0 },

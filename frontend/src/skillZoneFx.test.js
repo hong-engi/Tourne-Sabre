@@ -75,3 +75,13 @@ test('afterimage, echo, fold, decoy and turret-recall zones draw with balanced s
     expect(c.depth()).toBe(0);
   }
 });
+
+
+test('fuel flames and sanctuary sigils retain finite geometry with reduced motion',()=>{
+  for(const reduced of [false,true]){
+    const flame=canvas();fx.flames(flame.ctx,42,60,1234,reduced);
+    expect(flame.draws()).toBeGreaterThan(0);expect(flame.depth()).toBe(0);
+    const sigil=canvas();fx.draw(sigil.ctx,{skill:'sanctuary',kind:'circle',r:200,age:1000,armIn:-1000,left:4000},{reduced});
+    expect(sigil.draws()).toBeGreaterThan(0);expect(sigil.depth()).toBe(0);
+  }
+});

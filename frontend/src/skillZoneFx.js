@@ -38,6 +38,22 @@
     ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,-length+10);ctx.lineTo(0,-length);ctx.lineTo(4,-length+10);ctx.lineTo(4,8);ctx.closePath();
     ctx.fillStyle=color;ctx.fill();line(ctx,-10,3,10,3,color,3);ctx.restore();
   }
+  // Local flames over a body or blade; never a status ring.
+  function flames(ctx,width,height,time,reduced=false){
+    ctx.save();
+    for(let i=0;i<5;i++){
+      const phase=reduced?.45:(time/650+i*.19)%1;
+      const x=(i-2)*width/5,y=height*.4-phase*height*.35;
+      const w=width*.13,h=height*(.55+phase*.5);
+      ctx.beginPath();ctx.moveTo(x-w,y);
+      ctx.quadraticCurveTo(x-w*1.5,y-h*.35,x+Math.sin(i+phase*4)*w,y-h);
+      ctx.quadraticCurveTo(x+w*.3,y-h*.3,x+w,y);ctx.closePath();
+      ctx.fillStyle='rgba(255,104,42,.55)';ctx.fill();
+      ctx.beginPath();ctx.moveTo(x-w*.45,y);ctx.lineTo(x,y-h*.6);ctx.lineTo(x+w*.45,y);ctx.closePath();
+      ctx.fillStyle='rgba(255,226,141,.8)';ctx.fill();
+    }
+    ctx.restore();
+  }
   function crescentRibbon(ctx,inner,outer,from,to,ccw,colorFill,colorEdge,edgeW){
     ctx.beginPath();ctx.arc(0,0,Math.max(0,outer),from,to,ccw);ctx.arc(0,0,Math.max(0,inner),to,from,!ccw);ctx.closePath();
     ctx.fillStyle=colorFill;ctx.fill();
@@ -281,7 +297,31 @@
         const a=i*TAU/8,phase=(t.active/700+i*.17)%1,d=r*(1-phase);
         line(ctx,Math.cos(a)*(d+8),Math.sin(a)*(d+8),Math.cos(a)*d,Math.sin(a)*d,ink(.65),2);
       }
-    }else if(skill==='timeGarden'||skill==='sanctuary'||skill==='warBanner'){
+    }else if(skill==='sanctuary'){
+      const green=a=>`rgba(105,232,160,${a})`,spin=reduced?0:t.active/11000;
+      arc(ctx,r,0,TAU,green(.55),2);arc(ctx,r*.9,0,TAU,green(.3),1);
+      ctx.save();ctx.rotate(spin);
+      for(let triangle=0;triangle<2;triangle++){
+        ctx.beginPath();
+        for(let i=0;i<3;i++){
+          const a=-Math.PI/2+triangle*Math.PI+i*TAU/3;
+          const x=Math.cos(a)*r*.73,y=Math.sin(a)*r*.73;
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.closePath();ctx.strokeStyle=green(.4);ctx.lineWidth=2;ctx.stroke();
+      }
+      for(let i=0;i<12;i++){
+        ctx.save();ctx.rotate(i*TAU/12);
+        line(ctx,r*.78,-6,r*.84,0,green(.7),2);line(ctx,r*.84,0,r*.78,6,green(.7),2);
+        if(i%2===0)line(ctx,r*.8,-8,r*.8,8,green(.6),1.5);
+        ctx.restore();
+      }
+      ctx.restore();
+      for(let i=0;i<4;i++){
+        const a=i*TAU/4+Math.PI/4;
+        line(ctx,Math.cos(a)*r*.13,Math.sin(a)*r*.13,Math.cos(a)*r*.33,Math.sin(a)*r*.33,green(.7),3);
+      }
+    }else if(skill==='timeGarden'||skill==='warBanner'){
       arc(ctx,r,0,TAU,ink(.45),2);arc(ctx,r*.86,0,TAU,ink(.2),1);
       const spin=reduced?0:t.active/4000;
       for(let i=0;i<12;i++){
@@ -440,6 +480,6 @@
     }
     ctx.restore();
   }
-  const api={timing,draw,wall,topAura};
+  const api={timing,draw,wall,topAura,flames};
   if(typeof module!=='undefined')module.exports=api;else window.skillZoneFx=api;
 }());

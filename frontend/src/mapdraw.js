@@ -132,8 +132,9 @@ function drawGravityField(ctx,p,x,y,time,reduced){
   ctx.beginPath();ctx.arc(x,y,110,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
-const {separateBodies,WORLD_LIMIT}=require('./bodyPhysics');
+const {separateBodies}=require('./bodyPhysics');
 const {ringRadius}=require('./hazardGeometry');
+const {worldLimit}=require('./gameRules');
 const {bookVisuals}=require('./skillCasts');
 
 const sprites = {};
@@ -305,6 +306,8 @@ let recentFlashIds = new Set();
 let frameWallNow = 0;
 const crystalPhaseCache = new Map();
 const KILL_ORB_HEIGHT = 38;
+const ORB_ART={chip:'xp-chip',gem:'xp-gem',super:'xp-cluster',elite:'xp-crown'};
+const ORB_HEIGHT={chip:38,gem:44,super:50,elite:56};
 const enemyHealth = new Map();
 const seenShieldBreaks = new Map();
 function syncFrameLookups(enemies, time) {
@@ -409,7 +412,7 @@ function floor(ctx, width, height, camera, time, reduced) {
     }
   }
   // The actual soft map bounds live at +/- WORLD_LIMIT world units.
-  const W = WORLD_LIMIT;
+  const W = worldLimit(camera.mode);
   ctx.save(); ctx.translate(-left, -top);
   ctx.fillStyle = '#cf765c18';
   ctx.fillRect(-W-50, -W-50, 2*W+100, 50); ctx.fillRect(-W-50, W, 2*W+100, 50);
@@ -466,7 +469,12 @@ function blade(ctx,p,time,reduced){
   if(p.combatState?.rainbow){ctx.save();ctx.filter=`hue-rotate(${(time/8)%360}deg) saturate(2.2) brightness(1.2)`;}
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
   if(p.combatState?.rainbow)ctx.restore();
+  if(p.combatState?.ignite)burningBlade(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced);
   if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h);
+}
+function burningBlade(ctx,angle,radius,w,h,time,reduced){
+  ctx.save();ctx.rotate(-angle);ctx.translate(0,-radius);
+  skillZoneFx.flames(ctx,Math.max(10,w*.55),h*.7,time,reduced);ctx.restore();
 }
 // Tip augments: recolour the sword's own pixels in its outer 20% (the sweet
 // spot) a warm gold, with no glow or sparkle around it.
@@ -520,6 +528,7 @@ function extraBlades(ctx,p,time,reduced){
     if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},orb?paintOrb:paintSabre);
     if(isRainbow)ctx.restore();
+    if(!orb&&p.combatState?.ignite)burningBlade(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced);
     if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h);
   }
 }
@@ -670,7 +679,10 @@ function actor(ctx, p, own, x, y, time, reduced) {
     ctx.restore();
   }
   if(own)drawDefenseFx(ctx,p,time,reduced);
-  // Ignite: the player's blades burn.
+  if(own&&p.combatState?.bloodFuel){
+    ctx.save();ctx.translate(0,height*.25);
+    skillZoneFx.flames(ctx,width*.7,height*.65,time,reduced);ctx.restore();
+  }
   if(own&&!stealthed&&p.combatState?.ignite&&!reduced){ctx.shadowColor='#ff7a2a';ctx.shadowBlur=14+4*Math.sin(time/70);}
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){
@@ -1209,19 +1221,20 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       grad.addColorStop(.85,`rgba(220,60,20,${(.16+.05*pulse)*fade})`);
       grad.addColorStop(1,'rgba(180,35,15,0)');
       hazardShape(ctx,h,radius);ctx.fillStyle=grad;ctx.fill();
-      const jet=sprites.flameJet;
-      if(jet?.complete&&jet.naturalWidth){
-        for(const [off,distFrac,scale] of [[0,.42,.72],[-.45,.56,.52],[.45,.56,.52],[0,.76,.58],[-.35,.82,.4],[.35,.82,.4]]){
-          const a=h.angle+off*halfSp,d=rad*distFrac;
-          const sz=Math.min(rad*.5,d*Math.sin(halfSp*.65)*1.8)*scale*(reduced?1:.92+.12*Math.sin(time/90+off*4));
-          ctx.save();
-          ctx.translate(Math.cos(a)*d,Math.sin(a)*d);
-          ctx.rotate(a);
-          ctx.globalAlpha*=(.72+.16*pulse)*fade;
-          sprite(ctx,'flameJet',-sz/2,-sz/2,sz,sz);
-          ctx.restore();
+      // One continuous, flowing flame front fills the actual cone.
+      ctx.save();ctx.rotate(h.angle);
+      for(let layer=0;layer<3;layer++){
+        ctx.beginPath();ctx.moveTo(0,0);
+        for(let j=-10;j<=10;j++){
+          const angle=j/10*halfSp*(1-layer*.18);
+          const flow=reduced?1:.92+.08*Math.sin(time/230+j*1.7-layer*2);
+          const reach=rad*(1-layer*.18)*flow;
+          ctx.lineTo(Math.cos(angle)*reach,Math.sin(angle)*reach);
         }
+        ctx.closePath();ctx.fillStyle=['rgba(238,73,24,.24)','rgba(255,148,45,.3)','rgba(255,229,137,.4)'][layer];
+        ctx.globalAlpha=fade;ctx.fill();
       }
+      ctx.restore();
       if(!reduced){
         const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
         for(let i=0;i<7;i++){
@@ -1345,10 +1358,10 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
       ctx.shadowColor=mine&&tint?tint:'#ffe4a4';
       ctx.shadowBlur=reduced?0:8;
     }
-    if(shot.kind==='spear')sprite(ctx,'lancerSpear',-15,-45,30,90);
+    if(shot.kind==='spear'){const scale=shot.sizeScale||1;sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale);}
     else if(shot.kind==='sabreWave'){if(shot.red)ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';sprite(ctx,'sabre',-24,-62,48,124);}
     else {
-      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11:1);
+      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11*(shot.sizeScale||1):1);
       sprite(ctx,art,-half,-half,half*2,half*2);
       // A returned shot takes on its owner's colour.
       if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint);}
@@ -1838,8 +1851,8 @@ function drawWorld(ctx, me, size, time, reduced) {
         ctx.fillText(`+${orb.xp} XP`, x, y + r + 16);
         ctx.restore();
       } else {
-        // Kill drops always use the small chip art, drawn at the old crown size.
-        crystal(ctx, x, y, orb.xp, time, reduced, orb.id, 'xp-chip', KILL_ORB_HEIGHT);
+        // Elite and large enemies carry explicit reward appearance independent of XP.
+        crystal(ctx, x, y, orb.xp, time, reduced, orb.id, ORB_ART[orb.kind]||'xp-chip', ORB_HEIGHT[orb.kind]||KILL_ORB_HEIGHT);
       }
     });
     const liveIds = new Set();
@@ -1927,7 +1940,7 @@ export default function draw(ctx, me, size, time, reduced) {
       const p=renderPlayers[i];
       if(p._id!==me.id&&p.hp>0&&Math.abs(p.x-mx)<=halfW&&Math.abs(p.y-my)<=halfH)visual.push(p);
     }
-    separateBodies(visual,{impulses:false,iterations:8});
+    separateBodies(visual,{impulses:false,iterations:8,mode:me.mode});
   }
   syncFrameLookups(renderEnemies, time);
   ctx.save();

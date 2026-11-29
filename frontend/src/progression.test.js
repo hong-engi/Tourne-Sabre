@@ -9,7 +9,7 @@ test('normal levels grow stats; only milestone levels grant augmentation choices
   expect([79,80,229,230,830,1330].map(levelForXp)).toEqual([1,2,2,3,5,6]);
   expect([1,2,3,5,6,9].map(xpForLevel)).toEqual([0,80,230,830,1330,3800]);
   expect(modifiers(['harvest','scent']).xpScale).toBe(1.5);
-  expect([2,3,5,6,15,18].map(offerCount)).toEqual([0,1,1,2,5,6]);
+  expect([2,3,5,6,15,18].map(level=>offerCount(level))).toEqual([0,1,1,2,5,6]);
 });
 test('augments across three rarities; offers come from one rarity and only offered picks are valid',()=>{
   expect(new Set(AUGMENTS.map(a=>a.id)).size).toBe(AUGMENTS.length);

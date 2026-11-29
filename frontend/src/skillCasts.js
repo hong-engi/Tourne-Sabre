@@ -166,7 +166,7 @@ export function bookWeapon(player,now,dt){
   if(b.danceUntil>now)spin*=1.6;
   if(b.banner&&now<b.banner.until){
     if(b.banner.follow){b.banner.x=player.pos.x;b.banner.y=player.pos.y;}
-    if(Math.hypot(player.pos.x-b.banner.x,player.pos.y-b.banner.y)<b.banner.r)speed*=1.15;
+    if(Math.hypot(player.pos.x-b.banner.x,player.pos.y-b.banner.y)<b.banner.r)speed*=1.2;
   }
   // R11: cooldowns recover 25% faster inside the garden.
   if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r)

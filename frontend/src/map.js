@@ -1,7 +1,7 @@
 import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
-const {modifiers,stats}=require('./gameRules');
+const {modifiers,stats,hpCap}=require('./gameRules');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
 const r2=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -208,7 +208,7 @@ class MapState {
     if(this.rejoining||!player||player.hp<=0||!this.hasLiveSocket())return;
     this.rejoining=true;
     try{
-      const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],rejoin:true});
+      const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,rejoin:true});
       if(res&&res.ok&&this.activePlayer===player){
         this.playerList=res.players||this.playerList;
         if(res.player)this.applyRecord(player,res.player);
@@ -262,12 +262,15 @@ class MapState {
     const nextHpmax=stats(player.lv,player.augments).hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
     // level-up HP gain so the UI does not flash a phantom hurt effect.
-    const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax)):0;
-    player.hp=row.hp>0?Math.min(nextHpmax,row.hp+pendingLevelGain):row.hp;
+    const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax))+Math.round(nextHpmax*.1)*(player.lv-row.lv):0;
+    player.hp=row.hp>0?Math.min(hpCap(nextHpmax,player.augments),row.hp+pendingLevelGain):row.hp;
     player.shield=row.shieldUntil>Date.now()?row.shield:0;player.reviveUsed=row.reviveUsed;player.invulnerableUntil=row.invulnerableUntil;
     if(row.shieldBreakAt>(player.shieldBreakAt||0))player.shieldBreakAt=row.shieldBreakAt;
     player.hpmax=nextHpmax;
     player.augmentOffer=row.augmentOffer||null;
+    const previousBonus=player.bonusAugments||0;
+    player.bonusAugments=Math.max(previousBonus,Number(row.bonusAugments)||0);
+    if(player.bonusAugments>previousBonus&&player.mode!=='pvp')player.augmentMenuAt=performance.now()+800;
     if(row.mode){
       player.mode=row.mode;
       if(row.mode==='pvp'){player.augmentMenuOpen=false;player.manualPaused=false;player.augmentPaused=false;}

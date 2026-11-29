@@ -142,3 +142,32 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
   expect(p.shield).toBe(20);
 });
 
+
+
+test('server boss choices schedule the picker once and never enter client sync payloads',()=>{
+  const state=new MapState(),p=new Player('reward');p.skills=createSkills();
+  const record={hp:100,hpmax:100,lv:1,augments:[],bonusAugments:1,mode:'pve'};
+  state.applyRecord(p,record);
+  expect(p.bonusAugments).toBe(1);expect(p.augmentMenuAt).toBeGreaterThan(0);
+  const scheduled=p.augmentMenuAt;state.applyRecord(p,record);
+  expect(p.augmentMenuAt).toBe(scheduled);
+  expect(compactPlayerSync(p)).not.toHaveProperty('bonusAugments');
+});
+
+test('stale snapshots preserve wound recovery from a locally predicted level-up',()=>{
+  const state=new MapState(),p=new Player('level');p.skills=createSkills();p.hp=40;p.xpup(80);
+  expect(p.hp).toBe(59);
+  state.applyRecord(p,{hp:40,hpmax:100,lv:1,augments:[],mode:'pve'});
+  expect(p.hp).toBe(59);
+});
+
+
+test('forgotten-player rejoin carries earned boss choices with existing run progress',async()=>{
+  const state=new MapState(),p=new Player('rejoin-bonus'),socket=createMockSocket();
+  p.skills=createSkills();p.bonusAugments=2;state.setActivePlayer(p);state.attachSocket(socket);
+  const joining=state.rejoin(p);
+  const sent=socket.sent.find(row=>row.event==='player:join');
+  expect(sent.payload).toMatchObject({rejoin:true,bonusAugments:2});
+  sent.ack({ok:true,player:{_id:p.id,hp:100,hpmax:100,lv:1,augments:[],bonusAugments:2}});
+  await joining;expect(p.bonusAugments).toBe(2);
+});

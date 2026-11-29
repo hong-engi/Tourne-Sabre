@@ -1,6 +1,11 @@
 import React from 'react';
 import {SKILLS} from './skills';
 import SkillIcon from './SkillIcon';
+const rules=require('./gameRules');
+const abilityDescription=id=>{
+  const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
+  return (spec&&spec.description)||'';
+};
 
 export default function SkillBar({skills,onActivate,paused,autoCast}){
   const list=skills&&skills.length?skills:SKILLS;
@@ -20,13 +25,16 @@ export default function SkillBar({skills,onActivate,paused,autoCast}){
     const blocked=paused||remaining>0||((spec.id||spec.icon)==='thrust' && active);
     const timer=state==='active'?`${(activeRemaining/1000).toFixed(1)}s`:state==='cooldown'?`${(remaining/1000).toFixed(1)}`:null;
     const isAuto=Boolean(autoCast&&autoCast[spec.code]);
-    return <button key={spec.code} className={`skill-slot skill-${state}${charging?' skill-charging':''}${spec.spell?' skill-spell':''}${isAuto?' skill-autocast':''}`} data-state={state} data-charging={charging?'true':'false'} onClick={()=>onActivate(spec.code)} disabled={blocked} aria-label={`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code}`} title={`${spec.name} · 재사용 ${(cooldown/1000).toFixed(1)}초`}>
+    const description=(skill&&skill.description)||spec.description||abilityDescription(spec.id);
+    const tooltipId=`skill-tooltip-${spec.code}`;
+    return <button key={spec.code} className={`skill-slot skill-${state}${charging?' skill-charging':''}${spec.spell?' skill-spell':''}${isAuto?' skill-autocast':''}`} data-state={state} data-charging={charging?'true':'false'} onClick={()=>onActivate(spec.code)} disabled={blocked} aria-label={`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`} title={`${spec.name} · ${description} · 재사용 대기시간 ${(cooldown/1000).toFixed(1)}초`}>
       <kbd>{spec.key}</kbd>
       {isAuto && <span className="skill-auto-badge">자동</span>}
       <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{state==='cooldown'&&<span className="skill-cooldown-count">{timer}</span>}</span>
       {charged && <span className="skill-charge-badge" aria-hidden="true">{skill.charges}</span>}
       <span className="skill-name">{spec.name}</span>
       <span id={`skill-status-${spec.code}`} className="skill-state-label">{label}</span>
+      <span id={tooltipId} role="tooltip" className="skill-tooltip">{description} 재사용 대기시간 {(cooldown/1000).toFixed(1)}초</span>
       <span className="skill-detail">{state==='active'?timer:skill && skill.charges!==undefined?`${skill.charges} / ${skill.maxCharges||2}회${charging?` · ${(recharge/1000).toFixed(1)}s`:''}`:state==='cooldown'?'초':' '}</span>
       <span className="skill-timer-track" aria-hidden="true"><span style={{width:`${Math.max(0,Math.min(1,progress))*100}%`}}/></span>
     </button>;

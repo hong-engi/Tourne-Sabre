@@ -22,6 +22,7 @@ const playerSchema = new mongoose.Schema({
     attackMultiplier:{type:Number,default:1},
     augments:{type:[String],default:[]},
     augmentOffer:{type:mongoose.Schema.Types.Mixed,default:null},
+    bonusAugments:{type:Number,default:0},
     spells:{type:[String],default:['blink','heal']},
     loadout:{type:[String],default:['reverse','giant','accel','thrust']},
     tierPity:{type:mongoose.Schema.Types.Mixed,default:()=>({gold:0,prismatic:0})},

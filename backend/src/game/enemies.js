@@ -1,4 +1,4 @@
-const {modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,xpForLevel,SPELLS,SKILLS,kitOf}=require('../../../frontend/src/gameRules');
+const {modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit}=require('../../../frontend/src/gameRules');
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
@@ -15,6 +15,8 @@ const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVER
 // PvE boss arena: the field closes from 1100 to 560 around player and boss.
 const BOSS_VACUUM_MS=1000;
 const BOSS_RING_R=560,BOSS_RING_FROM=1100,BOSS_RING_SHRINK_MS=3500;
+const worldEdge=(mode)=>typeof worldLimit==='function'?worldLimit(mode):(mode==='pvp'?3000:2200);
+const clampWorld=(v,mode,r=0)=>Math.max(-worldEdge(mode)+r,Math.min(worldEdge(mode)-r,v));
 const STALKER_RANGE=520,STALKER_RAMP_RATE=60,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
@@ -186,7 +188,7 @@ const SERVER_ONLY=new Set(['name','level','xp','power','contact','seed','path','
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','summonerId','sparkAt','featherAt',
-  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart']);
+  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
@@ -219,11 +221,11 @@ class EnemyArena {
     this.dealtBy = new Map();
     this.attackState = new Map();
     this.playerInfo = new Map();
-    this.physics=new CollisionWorld();this.playerCorrections=[];this.skillInit();
+    this.physics=new CollisionWorld(this.mode);this.playerCorrections=[];this.skillInit();
     this.hazards=[];this.trails=new Map();this.bleeds=new Map();this.lastPlayers=[];this.encounters=new Set();this.attackSerial=0;
     this.posHistory=[];
   }
-  dropOrb(x,y,xp) {
+  dropOrb(x,y,xp,tierBonus=0) {
     if (!(xp>0)) return null;
     if (this.orbs.length>=250) {
       const ref=this.lastPlayers[0]||{x:0,y:0};
@@ -233,13 +235,18 @@ class EnemyArena {
         const d=(o.x-ref.x)**2+(o.y-ref.y)**2;
         if (d>farD) {farD=d;far=o;}
       }
-      if (far) {far.xp+=xp;far.r=Math.min(14,Math.max(far.r,11));far.kind='super';return far;}
+      if (far) {far.xp+=xp;far.r=Math.min(14,Math.max(far.r,11));far.kind=this.orbKind(far.xp,tierBonus);return far;}
     }
-    const kind=xp>=70?'super':xp>=30?'gem':'chip';
+    const kind=this.orbKind(xp,tierBonus);
     const r=xp>=70?11:xp>=30?8:6;
     const orb={id:`o-${++this.sequence}`,kind,x:Math.round(x),y:Math.round(y),r,xp};
     this.orbs.push(orb);
     return orb;
+  }
+  orbKind(xp,tierBonus=0){
+    const kinds=['chip','gem','super','elite'];
+    const base=xp>=70?2:xp>=30?1:0;
+    return kinds[Math.min(kinds.length-1,base+Math.max(0,tierBonus|0))];
   }
   collectOrb(id) {
     const idx=this.orbs.findIndex(o=>o.id===id&&o.kind!=='capture');
@@ -290,7 +297,9 @@ class EnemyArena {
   // A telegraphed area attack. Drawn from creation until armAt, then deals
   // damage (once per player, or repeatedly with tick) until `until`.
   addHazard(e,h){
-    const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...h};
+    const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
+    const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
+    const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
     this.hazards.push(hazard);return hazard;
   }
   hazardCount(sourceId){return this.hazards.filter(h=>h.sourceId===sourceId&&h.damage>0).length;}
@@ -303,7 +312,9 @@ class EnemyArena {
     const now=this.lastTime??0;
     const finite=shot.land||shot.returnAt||shot.pauseAt||shot.kind==='spear'||shot.kind==='sabreWave';
     const until=finite?shot.until:Math.max(shot.until||0,now+18000);
-    const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...shot,until};
+    const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
+    const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale,...(shot.land?{land:{...shot.land,...(shot.land.r?{r:Math.round(shot.land.r*sizeScale)}:{})}}:{})}:shot;
+    const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...scaled,until};
     this.projectiles.push(s);return s;
   }
   spawnPart(parent,type,at,now){
@@ -363,8 +374,8 @@ class EnemyArena {
     if (cur) {cur.damage=Math.max(cur.damage,tickDamage);cur.until=Math.max(cur.until,now+durationMs);}
     else this.bleeds.set(key,{id:playerId,source,damage:tickDamage,every:everyMs,nextAt:now+everyMs,until:now+durationMs});
   }
-  applyBleed(playerId,tickDamage,now){
-    this.applyDot(playerId,'hound:bleed',tickDamage,750,3050,now);
+  applyBleed(playerId,tickDamage,now,source='hound:bleed'){
+    this.applyDot(playerId,source,tickDamage,750,3050,now);
   }
   stepBleeds(players,now){
     const out=[],alive=new Set(players.map(p=>String(p._id)));
@@ -400,8 +411,8 @@ class EnemyArena {
       const distance = 440 + this.random() * 180;
       for(let attempt=0;attempt<24;attempt++){
         const a=angle+attempt*2.399963;
-        spawnX=Math.max(-2050,Math.min(2050,player.x+Math.cos(a)*(distance+attempt*2)));
-        spawnY=Math.max(-2050,Math.min(2050,player.y+Math.sin(a)*(distance+attempt*2)));
+        spawnX=clampWorld(player.x+Math.cos(a)*(distance+attempt*2),this.mode,spec.r);
+        spawnY=clampWorld(player.y+Math.sin(a)*(distance+attempt*2),this.mode,spec.r);
         if(this.enemies.every(e=>Math.hypot(e.x-spawnX,e.y-spawnY)>e.r+spec.r+8))break;
       }
     }
@@ -413,6 +424,7 @@ class EnemyArena {
       angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
       nextShot: now + 1200 + this.random()*800};
     if (spec.tier) enemy.tier=spec.tier;
+    if (spec.tier==='boss'&&this.mode==='pve') enemy.participants=this.lastPlayers.filter(p=>p.hp>0).map(p=>String(p._id));
     if (spec.mass) enemy.mass=spec.mass;
     if (spec.passThrough) enemy.passThrough=true;
     if (bestiary.AI[type]) enemy.nextAttack=now+600+this.random()*900;
@@ -481,7 +493,7 @@ class EnemyArena {
     }
     const encounterComplete=e.type!=='gatekeeper'||!this.byId(e.pairId);
     const dropXp=(e.loot||0)+(encounterComplete?e.xp:0);
-    if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp);
+    if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big?1:0);
     const r=this.reward(credit);
     if (r) {
       if (this.mode!=='pve') r.xp+=dropXp;
@@ -497,6 +509,13 @@ class EnemyArena {
     }
     if (e.tier==='elite'&&this.mode==='pvp') {
       this.nextPvpEliteAt=Math.max(this.nextPvpEliteAt||0,now+90000);
+    }
+    if (e.tier==='boss'&&this.mode==='pve'&&encounterComplete) {
+      const progression=require('./progression');
+      for (const id of e.participants||[]) {
+        const participant=this.lastPlayers.find(p=>String(p._id)===id&&p.hp>0);
+        if (participant) progression.grantBossChoiceSync(id);
+      }
     }
     const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
     // A bomber cut down before its fuse runs out is defused: no blast.
@@ -701,7 +720,7 @@ class EnemyArena {
           }
           const player = players[Math.floor(this.random()*players.length)];
           const a=this.random()*Math.PI*2,d=encounter.tier==='boss'?520:460;
-          const foe=this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},m);
+          const foe=this.spawn(player,encounter.type,now,{x:clampWorld(player.x+Math.cos(a)*d,this.mode,40),y:clampWorld(player.y+Math.sin(a)*d,this.mode,40)},m);
           // Boss fights close the field into a ring around player and boss.
           if (encounter.tier==='boss') this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
         }
@@ -710,7 +729,7 @@ class EnemyArena {
         const {m,encounter}=this.bossDelay;this.bossDelay=null;
         const player = players[Math.floor(this.random()*players.length)];
         const a=this.random()*Math.PI*2,d=520;
-        const foe=this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},m);
+        const foe=this.spawn(player,encounter.type,now,{x:clampWorld(player.x+Math.cos(a)*d,this.mode,40),y:clampWorld(player.y+Math.sin(a)*d,this.mode,40)},m);
         this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
       }
     } else {
@@ -718,13 +737,13 @@ class EnemyArena {
       if (level >= 3 && !this.enemies.some(e => e.tier === 'elite' && e.hp > 0) && now >= (this.nextPvpEliteAt || 0)) {
         const type = bestiary.ELITES[(this.pvpEliteIndex++) % bestiary.ELITES.length];
         const a = this.random()*Math.PI*2;
-        this.spawn(topPlayer, type, now, {x:Math.max(-2800,Math.min(2800,topPlayer.x+Math.cos(a)*460)),y:Math.max(-2800,Math.min(2800,topPlayer.y+Math.sin(a)*460))}, level);
+        this.spawn(topPlayer, type, now, {x:clampWorld(topPlayer.x+Math.cos(a)*460,this.mode,40),y:clampWorld(topPlayer.y+Math.sin(a)*460,this.mode,40)}, level);
         this.nextPvpEliteAt = now + 90000;
       }
       if (level >= 5 && !this.enemies.some(e => e.tier === 'boss' && e.hp > 0) && now >= (this.nextPvpBossAt || 0)) {
         const type = bestiary.BOSSES[(this.pvpBossIndex++) % bestiary.BOSSES.length];
         const a = this.random()*Math.PI*2;
-        this.spawn(topPlayer, type, now, {x:Math.max(-2800,Math.min(2800,topPlayer.x+Math.cos(a)*520)),y:Math.max(-2800,Math.min(2800,topPlayer.y+Math.sin(a)*520))}, level);
+        this.spawn(topPlayer, type, now, {x:clampWorld(topPlayer.x+Math.cos(a)*520,this.mode,40),y:clampWorld(topPlayer.y+Math.sin(a)*520,this.mode,40)}, level);
         this.nextPvpBossAt = now + 120000;
       }
     }
@@ -758,7 +777,7 @@ class EnemyArena {
               const lead=this.spawn(player,'stalker',now,undefined,spawnLevel);
               for (let k=1;k<limit;k++) {
                 const a=k*2.399963,d=28+k*7;
-                this.spawn(player,'stalker',now,{x:Math.max(-2050,Math.min(2050,lead.x+Math.cos(a)*d)),y:Math.max(-2050,Math.min(2050,lead.y+Math.sin(a)*d))},spawnLevel);
+                this.spawn(player,'stalker',now,{x:clampWorld(lead.x+Math.cos(a)*d,this.mode,20),y:clampWorld(lead.y+Math.sin(a)*d,this.mode,20)},spawnLevel);
               }
               i+=limit-1;
             } else this.makeBig(this.spawn(player, picked, now, undefined, spawnLevel));
@@ -799,8 +818,8 @@ class EnemyArena {
       const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow};
       if (dist > 1400 && !e.part && !spec.fixed && !e.tier) {
         const a = this.random() * Math.PI * 2;
-        e.x = Math.max(-2050, Math.min(2050, p.x + Math.cos(a) * 600));
-        e.y = Math.max(-2050, Math.min(2050, p.y + Math.sin(a) * 600));
+        e.x = clampWorld(p.x + Math.cos(a) * 600,this.mode,e.r);
+        e.y = clampWorld(p.y + Math.sin(a) * 600,this.mode,e.r);
         e.vx = 0; e.vy = 0; e.phase = 'hunt'; return;
       }
       // Exhausted enemies cannot dash/lunge/charge: an ongoing dash is cut short.
@@ -828,7 +847,7 @@ class EnemyArena {
           e.phase = 'windup'; e.phaseUntil = now + 850; e.aimX = nx; e.aimY = ny;
         }
         if(e.phase==='windup'){
-          const end=chargeDestination(e.x,e.y,e.aimX,e.aimY);e.chargeEndX=end.x;e.chargeEndY=end.y;
+          const end=chargeDestination(e.x,e.y,e.aimX,e.aimY,this.mode);e.chargeEndX=end.x;e.chargeEndY=end.y;
         }
         if(e.phase==='charge'){
           const distance=Math.hypot(e.chargeEndX-e.x,e.chargeEndY-e.y);
@@ -980,8 +999,8 @@ class EnemyArena {
           e.vx=0;e.vy=0;
         }
       }else{
-        e.x = Math.max(-2150, Math.min(2150, e.x + e.vx * dt + pushX*pushStep));
-        e.y = Math.max(-2150, Math.min(2150, e.y + e.vy * dt + pushY*pushStep));
+        e.x = clampWorld(e.x + e.vx * dt + pushX*pushStep,this.mode,e.r);
+        e.y = clampWorld(e.y + e.vy * dt + pushY*pushStep,this.mode,e.r);
         e.vx+=e.pushVx;e.vy+=e.pushVy;
       }
       players.forEach(target=>{
@@ -998,6 +1017,7 @@ class EnemyArena {
     const parts=this.enemies.filter(e=>e.hp>0&&e.parentId);
     parts.sort((a,b)=>(a.index??0)-(b.index??0));
     for (const e of parts) bestiary.followParent(this,e,now,dt);
+    for (const e of this.enemies) if (e.hp>0) {e.x=clampWorld(e.x,this.mode,e.r);e.y=clampWorld(e.y,this.mode,e.r);}
     for (const e of this.enemies) if (e.hp>0) bestiary.recordPath(e);
     if (this.pendingPillarDamage&&this.pendingPillarDamage.length) {damage.push(...this.pendingPillarDamage);this.pendingPillarDamage=[];}
     damage.push(...this.stepProjectiles(players,now,dt));
@@ -1149,7 +1169,7 @@ class EnemyArena {
           const hitKey=s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.kind==='wheel'?`${s.sourceId}:wheel:${s.rollsLeft||0}`:s.sourceId;
           if (this.tryHit(id,hitKey,now,s.kind==='sickle'&&s.returning)) {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot'});
-            if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now);
+            if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now,'sickler:bleed');
             // A wheel slows the player: the client multiplies movement by slowFactor while slowUntil is in the future.
             if (s.kind==='wheel') {p.slowUntil=now+WHEEL_SLOW_MS;p.slowFactor=WHEEL_SLOW_FACTOR;}
             if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
@@ -1304,11 +1324,11 @@ class EnemyArena {
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       if ((mod.knockback||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {const kb=blade==='sk-giantRainbow-0'?1100:560;e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;e.staggerUntil=now+250;}
-      if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*650*invMass;e.pushVy=(e.pushVy||0)+dy/distance*650*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
+      if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*280*invMass;e.pushVy=(e.pushVy||0)+dy/distance*280*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
       if (main && skill.giant && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*500*invMass;e.pushVy=(e.pushVy||0)+dy/distance*500*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}
-      if (ignited && e.hp>0) this.burn(e,id,Math.round(base*.4),now);
+      if (ignited && e.hp>0) this.burn(e,id,Math.round(base*(SPELLS.find(s=>s.id==='ignite')?.burnPower??.4)),now);
       if (mod.lightning && this.random()<mod.lightningChance) {
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<260)
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,3);
@@ -1317,7 +1337,7 @@ class EnemyArena {
       if (caster && mod.quake && skill.giant && tip) {
         this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,damage:0,shockwave:true});
         this.enemies.forEach(other=>{
-          if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<110) this.damageEnemy(other,Math.round(damage*.6),id,{flags:{shock:true}},now);
+          if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<110) this.damageEnemy(other,Math.round(base*.6),id,{flags:{shock:true}},now);
         });
       }
     };
@@ -1454,9 +1474,8 @@ class EnemyArena {
   // Follow-ups of a critical sword hit (critHeal/critChain/critShock/critBurst).
   critEffects(id,player,state,mod,e,at,damage,base,nx,ny,now) {
     const own=mod.own;
-    if (own.critHeal && now>=(state.critHealAt||0)) {
-      state.critHealAt=now+5000;
-      state.critHeal=(state.critHeal||0)+damage*.5;
+    if (own.critHeal && e.hp<=0) {
+      state.critHeal=(state.critHeal||0)+Math.round((player.hpmax||100)*.02);
     }
     if (own.critShock && e.hp>0 && !(TYPES[e.type].fixed||e.fixed)) {
       const invMass=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
@@ -1564,11 +1583,11 @@ class EnemyArena {
   });}
   state(now) {
     return {enemies:this.snapshot(now),
-      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow})=>({id,owner,x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,
+      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale})=>({id,owner,x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,...(sizeScale?{sizeScale}:{}),
         kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
-        from:h.from,to:h.to,band:h.band,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),
+        from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),
         harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threat(now),
       // Player skill areas, drawn in the owner's colours (timing relative).

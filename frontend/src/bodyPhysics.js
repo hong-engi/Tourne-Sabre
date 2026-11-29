@@ -1,5 +1,6 @@
 // Shared circle-body physics. Velocities are world units/second.
-const WORLD_LIMIT=2200;
+const {worldLimit}=require('./gameRules');
+const WORLD_LIMIT=worldLimit();
 function inverseMass(b){return b.fixed?0:1/(b.mass||Math.max(.5,(b.r/25)**2));}
 function key(b){return String(b.id||b._id);}
 function hashNormal(ka,kb){
@@ -7,7 +8,7 @@ function hashNormal(ka,kb){
   const angle=hash/0xffffffff*Math.PI*2;
   return {x:Math.cos(angle),y:Math.sin(angle),distance:0};
 }
-function clampBody(b){if(b.fixed)return;b.x=Math.max(-WORLD_LIMIT+b.r,Math.min(WORLD_LIMIT-b.r,b.x));b.y=Math.max(-WORLD_LIMIT+b.r,Math.min(WORLD_LIMIT-b.r,b.y));}
+function clampBody(b,limit=WORLD_LIMIT){if(b.fixed)return;b.x=Math.max(-limit+b.r,Math.min(limit-b.r,b.x));b.y=Math.max(-limit+b.r,Math.min(limit-b.r,b.y));}
 function sweep(a,b,pa,pb){
   if(!pa||!pb)return null;
   const rx=pb.x-pa.x,ry=pb.y-pa.y;
@@ -23,9 +24,10 @@ const CELL_STRIDE=65536,CELL_BIAS=32768;
 const cellHash=(cx,cy)=>(cx+CELL_BIAS)*CELL_STRIDE+(cy+CELL_BIAS);
 const NEIGHBORS=[[1,0],[-1,1],[0,1],[1,1]];
 
-function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore}={}){
+function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode}={}){
+  const boundary=worldLimit(mode);
   const n=bodies.length;
-  if(n<2){if(n===1)clampBody(bodies[0]);return [];}
+  if(n<2){if(n===1)clampBody(bodies[0],boundary);return [];}
   const keys=new Array(n),inv=new Array(n);
   let maxR=0;
   for(let i=0;i<n;i++){
@@ -94,8 +96,8 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore}={})
       const ratioA=overlap*invA/sum,ratioB=overlap*invB/sum;
       a.x-=nx*ratioA;a.y-=ny*ratioA;
       b.x+=nx*ratioB;b.y+=ny*ratioB;
-      if(!a.fixed)clampBody(a);
-      if(!b.fixed)clampBody(b);
+      if(!a.fixed)clampBody(a,boundary);
+      if(!b.fixed)clampBody(b,boundary);
     }
   };
   const useGrid=n>16;
@@ -129,12 +131,13 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore}={})
         }
       }
     }
-    for(let i=0;i<n;i++)if(!bodies[i].fixed)clampBody(bodies[i]);
+    for(let i=0;i<n;i++)if(!bodies[i].fixed)clampBody(bodies[i],boundary);
     if(penetration<.001)break;
   }
   return Array.from(contacts.values());
 }
 function predictPlayer(player,obstacles){
+  const boundary=worldLimit(player.mode);
   const body={id:player.id,x:player.pos.x,y:player.pos.y,r:player.r,vx:player.speed.x*30,vy:player.speed.y*30};
   const nearby=[];
   const pr=player.r||25,px=body.x,py=body.y,pid=player.id;
@@ -165,10 +168,10 @@ function predictPlayer(player,obstacles){
       if(overlap>0){
         if(overlap>penetration)penetration=overlap;
         body.x-=nx*overlap;body.y-=ny*overlap;
-        clampBody(body);
+        clampBody(body,boundary);
       }
     }
-    clampBody(body);
+    clampBody(body,boundary);
     if(penetration<.001)break;
   }
   player.pos.x=body.x;player.pos.y=body.y;

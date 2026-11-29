@@ -3,7 +3,7 @@ import {addEffect} from './mapdraw';
 jest.mock('./map',()=>({map:{sync:jest.fn(),kill:jest.fn()}}));
 jest.mock('./canvas',()=>({death:jest.fn()}));
 jest.mock('./mapdraw',()=>({addEffect:jest.fn()}));
-jest.mock('./skills',()=>({updateWeapon:jest.fn(),addKills:jest.fn(),bladeTouches:jest.fn(),chainRefund:jest.fn(),executeRefund:jest.fn()}));
+jest.mock('./skills',()=>({updateWeapon:jest.fn(),addKills:jest.fn(),bladeTouches:jest.fn(),chainRefund:jest.fn(),executeRefund:jest.fn(),setSkillPause:jest.requireActual('./skills').setSkillPause}));
 
 const hero=augments=>({id:'hero',lv:2,augments,pos:{x:0,y:0},skills:{bursts:[]},augmentMenuOpen:false,dead:()=>false,xpup(){this.lv=3;}});
 beforeEach(()=>jest.clearAllMocks());

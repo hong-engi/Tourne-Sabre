@@ -42,7 +42,7 @@
       case 'guard':case 'parry':case 'record':case 'undying':case 'anchor':ring(10,f.t==='parry'?'#fff2a8':f.t==='undying'?'#ff9b9b':'#f2c14e',f.t==='anchor'?[3,2]:null);break;
       case 'heal':case 'hot':if(t<1400){ctx.fillStyle='rgba(120,230,140,'+(1-t/1400)+')';ctx.font='bold 13px sans-serif';ctx.fillText('+',x+8,y-6-t/60);ctx.fillText('+',x-14,y-2-t/80);}break;
       case 'cost':if(t<700){ctx.fillStyle='rgba(230,60,80,'+(1-t/700)+')';ctx.font='bold 12px sans-serif';ctx.fillText('−',x+8,y-4-t/50);}break;
-      case 'buff':ring(9+k*4,'rgba(255,110,90,'+(1-k)+')');break;
+      case 'buff':ctx.translate(x,y);zoneFx.flames(ctx,16,22,t,reduce);break;
       case 'shots':{ctx.translate(x,y);ctx.scale(SC,SC);zoneFx.draw(ctx,{skill:'mirrorShield',kind:'circle',r:f.r||120,age:t,armIn:-t,left:ms-t},{reduced:reduce});break;}
       case 'sanctum':case 'banner':{ctx.translate(x,y);ctx.scale(SC,SC);
         zoneFx.draw(ctx,{skill:f.t==='banner'?'warBanner':'sanctuary',kind:'circle',r:f.r||160,age:t,armIn:-t,left:ms-t},{reduced:reduce,tint:'140,220,150'});break;}

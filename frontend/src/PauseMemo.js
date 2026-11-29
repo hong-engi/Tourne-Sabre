@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {OwnedAugments} from './AugmentPicker';
 
 // ESC pause screen with a playtest memo box. Memos can be typed or dictated
 // with the browser's speech recognition (Chrome/Edge/Safari, Korean). They are
@@ -27,7 +28,7 @@ const VOICE_ERRORS = {
   network: '음성 인식 서버에 연결하지 못했습니다.',
 };
 
-export default function PauseMemo({onSave, onResume, listen = false, paused = true, context}) {
+export default function PauseMemo({onSave, onResume, listen = false, paused = true, context, augments = []}) {
   const [text, setText] = useState('');
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);
@@ -158,6 +159,10 @@ export default function PauseMemo({onSave, onResume, listen = false, paused = tr
         <h2>{paused ? '일시정지' : '플레이테스트 메모'}</h2>
         <p>떠오른 피드백을 적거나 말하세요. ESC를 누르면 저장하고 {paused ? '다시 시작합니다' : '닫습니다'}.{context && context.screen === 'pvp' ? ' PvP에서는 게임이 멈추지 않습니다.' : ''}{Recognition ? ' 게임 중 어디서든 T 키를 누르면 바로 음성 메모를 시작하고, 말이 끝나면 저절로 저장하고 이어서 합니다. 다시 T를 누르면 바로 끝냅니다.' : ''}</p>
       </div>
+      {paused && augments.length > 0 && <div className="pause-memo-augments">
+        <h3>내 증강</h3>
+        <OwnedAugments owned={augments}/>
+      </div>}
       <textarea
         ref={textRef}
         className="pause-memo-text"

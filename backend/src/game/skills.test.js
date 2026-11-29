@@ -64,7 +64,7 @@ test('ignite burns struck enemies each second, and wildfire spreads it on death'
  a.castSpell(player,'ignite',1000);
  a.attack(player,1000);assert.equal(e.hp,490);assert.equal(e.burnUntil,4000);
  a.lastTime=1900;a.step([{...player,x:0,y:-3000}],2000);
- assert.equal(e.hp,486,'burn tick of 40% attack');
+ assert.equal(e.hp,484,'burn tick of 60% attack');
  a.attack(player,2100); // drain rewards
  e.hp=1;near.x=e.x+60;near.y=e.y;a.lastTime=2900;a.step([{...player,x:0,y:-3000}],3000);
  assert.ok(near.burnUntil>3000,'wildfire spread');

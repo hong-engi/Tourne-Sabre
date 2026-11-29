@@ -19,7 +19,7 @@ function playerEnemy(c){
   return c.a.kind==='player'?{player:c.a,enemy:c.b,nx:c.nx,ny:c.ny}:{player:c.b,enemy:c.a,nx:-c.nx,ny:-c.ny};
 }
 class CollisionWorld{
-  constructor(){this.previous=new Map();this.cooldowns=new Map();}
+  constructor(mode='pve'){this.mode=mode==='pvp'?'pvp':'pve';this.previous=new Map();this.cooldowns=new Map();}
   clear(){this.previous.clear();this.cooldowns.clear();}
   resolve(players,enemies,now){
     // Ghosted players (the ghost spell) pass through bodies and take no contact damage.
@@ -34,7 +34,7 @@ class CollisionWorld{
     const bodies=[...living.map(p=>({id:String(p._id),kind:'player',source:p,x:p.x,y:p.y,r:p.r||25,fixed:true})),
       ...enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:'enemy',source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
     const ignore=(a,b)=>(a.kind!==b.kind&&(a.kind==='enemy'?a:b).source.passThrough)||(a.kind==='enemy'&&b.kind==='enemy'&&(rushing(a.source)||rushing(b.source)||a.source.type==='segment'||b.source.type==='segment'));
-    const contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore});
+    const contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore,mode:this.mode});
     // Pass-through chargers still hit whoever they overlap (fusing bombers do not).
     for(const p of bodies)if(p.kind==='player')for(const e of bodies)if(e.kind==='enemy'&&e.source.passThrough&&!e.source.airborne&&!(e.source.type==='bomber'&&e.source.phase==='fuse')){
       const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);

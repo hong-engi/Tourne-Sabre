@@ -281,3 +281,14 @@ test('runtime skips lobby sockets and filters out-of-range non-boss enemies', ()
   assert.deepEqual(filtered.enemies.map(e => e.id), ['near', 'boss']);
   assert.deepEqual(filtered.projectiles.map(s => s.id), ['s1']);
 });
+
+
+test('forgotten-player rejoin restores boss choice progress, regular sync cannot add it',()=>{
+  const fresh=playerdb.addSync({id:'fresh-bonus',hp:100,hpmax:100,lv:1,bonusAugments:9});
+  assert.equal(fresh.bonusAugments,0);
+  const restored=playerdb.addSync({id:'restored-bonus',hp:100,hpmax:100,lv:1,xp:0,augments:[],rejoin:true,bonusAugments:1});
+  const offered=progression.ensureOfferSync(restored._id);
+  assert.equal(offered.bonusAugments,1);assert.ok(offered.augmentOffer);
+  progression.syncSync({id:restored._id,xp:0,pos:{x:0,y:0},speed:{x:0,y:0},bonusAugments:9});
+  assert.equal(restored.bonusAugments,1);
+});

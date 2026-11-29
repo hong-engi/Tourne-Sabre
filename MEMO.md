@@ -30,10 +30,10 @@
 1. **동시 작업 확인.** `git status`, `git log -5`, 같은 폴더에서 돌고 있는 다른 세션을 확인한다. 다른 세션이 이미 맡은 메모(예: 그 세션 제목·최근 커밋과 같은 주제)는 건드리지 않고 보고에 적는다. 남의 미커밋 변경은 되돌리지 않는다.
 2. **새 메모 모으기.** 처리 기록에 없는 플레이 메모 + Lab 메모 파일의 미완료 항목을 읽는다. 스크린샷은 메모 글과 `augments`·`offer`·`screen` 같은 필드로 대상을 정할 수 없을 때만 열어 본다(증강 선택 화면 등 HTML UI는 스크린샷에 찍히지 않는다). 메모의 `lv`, `augments`, `threat`, `mode`가 무엇을 말하는지 좁히는 데 도움이 된다.
 3. **해석.** 음성 받아쓰기라 오타가 많다. 아래 용어집과 메모 당시 `augments`로 실제 대상을 정한다. 같은 말이 두 번 반복된 건 한 번으로 본다. 해석이 갈려서 설계가 달라지는 경우에만 사용자에게 묻고, 나머지는 가장 그럴듯한 해석으로 진행한 뒤 보고에 “이렇게 이해했다”를 적는다.
-4. **코드 위치 찾기.** `explorer` 서브에이전트(Haiku)에게 메모 목록을 한 번에 주고 메모별 `file:line`과 “최근 커밋/미커밋 변경에 이미 반영됐는지”를 받는다.
-5. **나눠서 고치기.** [AGENTS.md](AGENTS.md)의 Subagent Orchestration을 따른다. 같은 파일(`mapdraw.js`, `gameRules.js`, `skills.js`, `skillBook.js` 등)에 몰린 메모와 이펙트·픽셀 아트 판단은 메인 세션이, 다른 작업과 파일이 겹치지 않는 독립 기능은 `implementer`(Sonnet)가 맡는다. 맡길 때 손대면 안 되는 파일 목록을 같이 준다.
+4. **코드 위치 찾기.** `explorer` 서브에이전트(모델은 AGENTS.md의 현재 도구별 설정)에게 메모 목록을 한 번에 주고 메모별 `file:line`과 “최근 커밋/미커밋 변경에 이미 반영됐는지”를 받는다.
+5. **나눠서 고치기.** [AGENTS.md](AGENTS.md)의 Subagent Orchestration을 따른다. 같은 파일(`mapdraw.js`, `gameRules.js`, `skills.js`, `skillBook.js` 등)에 몰린 메모와 이펙트·픽셀 아트 판단은 메인 세션이, 다른 작업과 파일이 겹치지 않는 독립 기능은 `implementer`(Claude Code는 Sonnet, Codex는 GPT-6 Luna · high)가 맡는다. 맡길 때 손대면 안 되는 파일 목록을 같이 준다.
 6. **관련 규칙.** 이펙트는 [EFFECT_DESIGN.md](EFFECT_DESIGN.md), 픽셀 아트는 [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md), 설명 문구는 AGENTS.md의 “Skill, spell and augment descriptions”, 진행·보스·스폰 구조는 [PVE_ROADMAP.md](PVE_ROADMAP.md).
-7. **테스트.** 동작이 바뀐 메모마다 회귀 테스트를 더한다. 마지막에 `test-runner`(Sonnet)로 백엔드·프론트 테스트를 돌린다.
+7. **테스트.** 동작이 바뀐 메모마다 회귀 테스트를 더한다. 마지막에 `test-runner`(모델은 AGENTS.md의 현재 도구별 설정)로 백엔드·프론트 테스트를 돌린다.
 8. **눈으로 확인.** 개발 서버(:3000, `.claude/launch.json`의 `frontend-dev`)를 띄워 Lab에서 해당 적·스킬·증강을 직접 본다. 백엔드 변경은 `GET /map/player`가 비어 있을 때 supervisor가 재시작해야 반영된다. 사용자가 플레이 중이면 재시작을 강제하지 않는다. 확인이 끝나면 개발 서버를 끈다.
 9. **플레이 빌드.** 사용자가 :3001에서 플레이하므로 끝나면 `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend`로 다시 빌드한다(진행 중인 판은 끊기지 않는다).
 10. **기록과 보고.** 처리 기록 파일에 메모별 결과를 남기고, Lab 메모는 해당 스킬의 정리 규칙을 따른다. 보고는 메모별로 “메모 → 이해한 내용 → 바꾼 것 → 확인 방법”을 짧게, 그리고 못 한 것·확인 못 한 것을 따로 적는다. 커밋은 사용자가 시킬 때만 한다.

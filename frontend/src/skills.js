@@ -26,6 +26,32 @@ export function createSkills() {
     spellCooldowns:{},spellUntil:{},topCharge:0,bloodlust:[],clones:[],cloneSeq:0,orbAngle:0,bursts:[],events:[],
     wasThrusting:false,wasDashing:false,dash:null,turrets:[],turretSeq:0,boomerang:null,aftershock:null};
 }
+// Keep local absolute timers on the same timeline when a solo arena pauses.
+// Positions, durations and server timestamps are not part of this state walk.
+export function setSkillPause(player,paused,now) {
+  const state=player.skills;
+  if(state){
+    if(paused&&state.pauseAt==null)state.pauseAt=now;
+    if(!paused&&state.pauseAt!=null){
+      const elapsed=Math.max(0,now-state.pauseAt);
+      delete state.pauseAt;
+      const maps=new Set(['cooldowns','until','spellCooldowns','spellUntil','castAt','chargeAt']);
+      const visit=(obj,parent)=>{
+        if(!obj||typeof obj!=='object')return;
+        Object.keys(obj).forEach(key=>{
+          const value=obj[key];
+          if(typeof value==='number'&&Number.isFinite(value)){
+            const timestamp=maps.has(parent)||parent==='bloodlust'||/Until$|At$/.test(key)||['at','until','born','start','next','t'].includes(key);
+            const zeroIsTime=parent==='castAt'||['born','start','t'].includes(key);
+            if(timestamp&&(value>0||zeroIsTime))obj[key]+=elapsed;
+          }else if(value&&typeof value==='object')visit(value,key);
+        });
+      };
+      visit(state,'skills');
+    }
+  }
+  player.augmentPaused=!!paused;
+}
 export function skillFor(player,code) {
   const slot=SKILL_KEYS.findIndex(k=>k.code===code);
   if (slot<0) return null;
@@ -270,7 +296,7 @@ export function updateWeapon(player,now,dt) {
     s.aftershock=null;
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
@@ -371,6 +397,7 @@ function chargeInfo(player,spec,now,mod,cooldown) {
   return {charges:c,maxCharges:max,chargeRemaining:c<max&&at?Math.max(0,at-now):0};
 }
 export function skillSnapshot(player,now) {
+  now=player.skills.pauseAt??now;
   recharge(player,now);
   const state=player.skills,mod=modifiers(player.augments);
   const skills=SKILL_KEYS.map(slot=>{
@@ -381,7 +408,7 @@ export function skillSnapshot(player,now) {
     const rechargeRemaining=ch?ch.chargeRemaining:Math.max(0,(state.cooldowns[spec.id]||0)-now);
     const remaining=ch?(ch.charges>0?0:rechargeRemaining):spec.id==='thrust'&&state.charges?0:rechargeRemaining;
     const active=activeRemaining>0;
-    return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
+    return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
       charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges};
   });
@@ -392,7 +419,7 @@ export function skillSnapshot(player,now) {
     const cd=patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1);
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
-    return {code:slot.code,key:slot.key,id:spell.id,name:spell.name,icon:spell.id,spell:spell.id,cooldown:player.noCooldown?0:cd,duration:spell.duration,
+    return {code:slot.code,key:slot.key,id:spell.id,name:spell.name,description:(patched||spell).description,icon:spell.id,spell:spell.id,cooldown:player.noCooldown?0:cd,duration:(patched||spell).duration,
       remaining,rechargeRemaining:remaining,activeRemaining,active:activeRemaining>0,
       state:activeRemaining>0?'active':remaining>0?'cooldown':'ready'};
   }).filter(Boolean);

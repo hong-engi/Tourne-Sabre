@@ -1,5 +1,5 @@
-const {levelForXp, stats, rollPickupXp}=require('../../frontend/src/gameRules');
-var mapSize = 2200;
+const {levelForXp, stats, rollPickupXp, hpCap, worldLimit}=require('../../frontend/src/gameRules');
+const pickupLimit = 3000;
 function getRandomId(){
     var letters = 'HONGENGIisworkingreallyhard'
     var id = '';
@@ -29,8 +29,8 @@ class Pos{
     }
 
     static randomPos(){
-        let x = Math.random() * 2 * mapSize - mapSize;
-        let y = Math.random() * 2 * mapSize - mapSize;
+        let x = Math.random() * 2 * pickupLimit - pickupLimit;
+        let y = Math.random() * 2 * pickupLimit - pickupLimit;
         return new Pos(x,y)
     }
 
@@ -81,6 +81,8 @@ class Player{
         this.lv = 1;
         this.hpmax = 100;
         this.augments = [];
+        this.bonusAugments = 0;
+        this.mode = 'pve';
         this.physicsAck={seq:0,x:0,y:0,vx:0,vy:0};
      
         this.color = getRandomColor();
@@ -114,6 +116,8 @@ class Player{
         newPlayer.hpmax = sch.hpmax
         newPlayer.xp = sch.xp
         newPlayer.lv = sch.lv
+        newPlayer.mode = sch.mode || 'pve';
+        newPlayer.bonusAugments = sch.bonusAugments || 0;
         newPlayer.color = sch.color
         return newPlayer
     }
@@ -152,7 +156,7 @@ class Player{
     }
 
     bound(){
-        const limit=mapSize-this.r;
+        const limit=worldLimit(this.mode)-this.r;
         this.pos.x=Math.max(-limit,Math.min(limit,this.pos.x));
         this.pos.y=Math.max(-limit,Math.min(limit,this.pos.y));
     }
@@ -180,9 +184,14 @@ class Player{
         this.xp+=xp;
         const next=levelForXp(this.xp);
         if (next>this.lv) {
+            const gained=next-this.lv;
+            const previousMax=this.hpmax;
             this.lv=next;
             const max=stats(this.lv,this.augments).hpmax;
-            this.hp+=Math.max(0,max-this.hpmax);
+            if(this.hp>0){
+                const levelHeal=gained*Math.round(max*.1);
+                this.hp=Math.min(hpCap(max,this.augments),this.hp+Math.max(0,max-previousMax)+levelHeal);
+            }
             this.hpmax=max;
         }
         this.r=25;
@@ -225,4 +234,4 @@ class Item{
     }
 }
 
-module.exports.Item = Item
+module.exports = {Player, Pos, Item}

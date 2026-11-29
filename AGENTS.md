@@ -55,6 +55,7 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 - 증강을 고를 수 있는 최대 횟수는 효과 설명에서 빼고, 카드의 중첩 표시에서 `최대 2회 선택`처럼 보여 준다. 이미 고른 횟수가 있으면 `1/2회`처럼 현재 횟수와 한도를 함께 표시한다.
 - 실제 적용 코드에서 같은 항목에 더하는 보너스는 `+30%`, 별도로 곱하는 배율은 `×1.3배`로 표기한다. 감소 배율도 `×0.9배`처럼 쓴다. 치명타 확률처럼 퍼센트로 표시한 값에 더하는 양도 `%p`가 아니라 `+10%`로 쓰고, 배율에 더하는 양은 `+0.5배`로 쓴다. 치명타가 무엇인지(기본 배율, 적용 대상) 같은 일반 규칙은 설명에 넣지 않는다.
 - 발동 확률, 체력 조건, 공격력이나 최대 체력에 비례하는 피해량·회복량·보호막은 `30% 확률`, `최대 체력의 5%`처럼 비율을 그대로 쓴다. 표기만으로 계산 방식을 알 수 있으면 ‘합산’, ‘곱연산’이라는 설명은 생략한다. 효과를 이해하는 데 필요한 발동 조건, 부가 효과, 지속시간, 재사용 대기시간과 실제 상한은 남긴다.
+- 설명의 문장 종결은 `합니다`/`습니다`로 통일하고, 반경·사거리·이동 거리의 절대 수치는 생략한다. 거리 증가 비율과 조건을 설명하는 상대적 위치는 유지한다. 재사용 대기시간 감소는 `찌르기의 재사용 대기시간이 10% 감소합니다`처럼 스킬 이름과 감소율로 쓴다.
 
 ## Subagent Orchestration
 
@@ -76,10 +77,10 @@ Use the agent definitions in `~/.claude/agents/` with their existing model assig
 
 ### Codex
 
-Use Codex's native subagent tools for the roles below. The Claude Code definitions and Haiku/Sonnet model assignments apply only to Claude Code; they are not Codex agent configuration. By default, Codex subagents inherit the main agent's GPT model and reasoning effort.
+Use Codex's native subagent tools for the roles below. The Claude Code definitions and Haiku/Sonnet model assignments apply only to Claude Code; they are not Codex agent configuration. Minimize total usage through completion, including delegation, review, and repair; speed is not a priority. Roles without an explicit model assignment inherit the main agent's model and reasoning effort.
 
 - `explorer`: locate relevant code and return `file:line` references and a concise explanation; keep exploration read-only.
-- `implementer`: implement a bounded change in explicitly assigned files. Provide the goal, allowed files, constraints, and done criteria; keep file ownership separate from other active work.
+- `implementer` (`gpt-6-luna`, reasoning effort `high`): implement a bounded change in explicitly assigned files, including relevant tests and local repairs. Explicitly select this model and effort when spawning. Provide the goal, allowed files, constraints, and done criteria; keep file ownership separate from other active work. Pass only the context needed for the assignment and return changed files, verification results, and unresolved decisions instead of full logs.
 - `test-runner`: run the relevant backend/frontend checks after the required edits are ready, and return the commands, results, and actionable failure details. Report failures to the main session before making any fixes.
 - Use native tools to spawn agents, send follow-up instructions, and collect results within the session's available concurrency limit. These role names describe delegated tasks; they do not require creating separate user-owned chats.
 

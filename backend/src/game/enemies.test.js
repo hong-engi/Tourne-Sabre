@@ -77,7 +77,8 @@ test('body contact never moves the player server-side and monsters do not damage
   assert.equal(p.x,0);assert.equal(p.y,0);
   assert.ok(Math.hypot(a.x,a.y)>=p.r+a.r);
   assert.equal(a.hp,a.hpmax);assert.equal(b.hp,b.hpmax);
-  assert.ok(events.length<=1);
+  assert.equal(events.length,1,'the first contact applies damage on the same tick');
+  assert.equal(events[0].source,'spinner:contact');
   assert.ok(arena.playerCorrections.every(c=>c.dx===0&&c.dy===0));
   assert.ok(arena.playerCorrections.some(c=>c.dvx<0));
 });

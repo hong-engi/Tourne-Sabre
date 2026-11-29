@@ -281,9 +281,9 @@ const methods={
       this.addZone(ctx,'timeGarden',{shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000});
       sk.flags.garden={x:p.x,y:p.y,r:220,ms:5000};
     });
-    timed('warBanner',15000,ctx=>{
-      this.applyFx(ctx,'warBanner',{t:'banner',r:200,ms:5000,dmg:.15});
-      sk.flags.banner={x:p.x,y:p.y,r:200,ms:5000};
+    timed('warBanner',12000,ctx=>{
+      this.applyFx(ctx,'warBanner',{t:'banner',r:340,ms:7000,dmg:.35});
+      sk.flags.banner={x:p.x,y:p.y,r:340,ms:7000};
     });
     timed('kingsMarch',18000,()=>{sk.activeUntil=sk.activeUntil||{};sk.activeUntil.kingsMarch=now+7000;sk.flags.kingsMarch=7000;});
   },
@@ -762,7 +762,7 @@ const methods={
       if (own.nebula&&sk.hits%8===0&&this.icd(sk,'nebula',5000,now)) {sk.nebulaUntil=now+3000;sk.flags.nebula=3000;}
       sk.distinct=sk.distinct.filter(d=>now-d.at<1000);
       if (!sk.distinct.some(d=>d.id===e.id)) sk.distinct.push({id:e.id,at:now});
-      if (own.turnEconomy&&new Set(sk.distinct.map(d=>d.id)).size>=5&&this.icd(sk,'turn',4000,now)) {sk.distinct=[];sk.refunds.push({longest:true,ms:1000});}
+      if (own.turnEconomy&&new Set(sk.distinct.map(d=>d.id)).size>=5&&this.icd(sk,'turn',1000,now)) {sk.distinct=[];sk.refunds.push({longest:true,ms:1000});}
     }
     // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {

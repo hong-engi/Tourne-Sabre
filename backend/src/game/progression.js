@@ -3,7 +3,7 @@ const rules = require('../../../frontend/src/gameRules');
 
 const spellTimes = new Map();
 const kit = p => ({ skills: p.loadout, spells: p.spells });
-const clampCoord = v => Math.max(-2975, Math.min(2975, v));
+const clampCoord = (v,mode='pve') => Math.max(-rules.worldLimit(mode)+25, Math.min(rules.worldLimit(mode)-25, v));
 
 const wire = v => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v);
 
@@ -52,6 +52,7 @@ function playerRecord(p) {
     invulnerableUntil: p.invulnerableUntil,
     augments: p.augments,
     augmentOffer: p.augmentOffer,
+    bonusAugments: p.bonusAugments || 0,
     mode: p.mode || 'pve',
     stealthUntil: p.stealthUntil || 0,
     stealthOrigin: p.stealthOrigin || null,
@@ -86,7 +87,7 @@ function damageSync(id, amount, now = Date.now()) {
 
 function ensureOfferSync(id) {
   const p = playerdb.get(id);
-  if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer || (p.augments || []).length >= rules.offerCount(p.lv)) return p;
+  if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer || (p.augments || []).length >= rules.offerCount(p.lv,p.bonusAugments||0)) return p;
   const offer = rules.rollOffer(p.augments, Math.random, kit(p), p.tierPity, p.lv || 1);
   if (!offer) return p;
   p.augmentOffer = offer;
@@ -99,6 +100,7 @@ function syncSync(body) {
   const p = playerdb.get(body.id ?? body._id);
   if (!p || p.hp <= 0) return null;
   const xp = Math.max(0, Number(body.xp) || 0);
+  const previousLv=p.lv||1;
   const lv = rules.levelForXp(xp);
   const hpmax = rules.stats(lv, p.augments).hpmax;
   const ack = body.physicsAck || {};
@@ -109,8 +111,8 @@ function syncSync(body) {
   const speedX = Number(body.speed?.x) || 0;
   const speedY = Number(body.speed?.y) || 0;
 
-  p.x = clampCoord((Number(body.pos?.x) || 0) + dx);
-  p.y = clampCoord((Number(body.pos?.y) || 0) + dy);
+  p.x = clampCoord((Number(body.pos?.x) || 0) + dx,p.mode);
+  p.y = clampCoord((Number(body.pos?.y) || 0) + dy,p.mode);
   p.r = 25;
   p.vx = speedX + dvx / 30;
   p.vy = speedY + dvy / 30;
@@ -126,7 +128,8 @@ function syncSync(body) {
   p.choosingAugment = p.mode !== 'pvp' && !!body.augmentMenuOpen && !playerdb.listLiving().some(o => o._id !== p._id && o.mode === p.mode);
   p.xp = xp;
   p.lv = lv;
-  p.hp = Math.min(rules.hpCap(hpmax, p.augments), p.hp + Math.max(0, hpmax - p.hpmax));
+  const levelHeal=Math.max(0,lv-previousLv)*Math.round(hpmax*.1);
+  p.hp = Math.min(rules.hpCap(hpmax, p.augments), p.hp + Math.max(0, hpmax - p.hpmax)+levelHeal);
   p.hpmax = hpmax;
   return ensureOfferSync(p._id);
 }
@@ -137,7 +140,7 @@ function chooseSync(id, augment) {
     throw new Error('PvP 모드에서는 증강을 선택할 수 없습니다. PvE로 전환해 주세요.');
   }
   const p = ensureOfferSync(id);
-  if (!p || p.hp <= 0 || !rules.canChoose(p.augments, p.lv, augment, p.augmentOffer)) {
+  if (!p || p.hp <= 0 || !rules.canChoose(p.augments, p.lv, augment, p.augmentOffer,p.bonusAugments||0)) {
     throw new Error('지금 제시된 증강 중에서 골라 주세요.');
   }
   const prevHpmax = p.hpmax;
@@ -147,6 +150,13 @@ function chooseSync(id, augment) {
   p.augmentOffer = null;
   // Glass cannon locks part of the bar; never let a pick kill the player.
   p.hp = Math.max(1, Math.min(rules.hpCap(hpmax, p.augments), p.hp + hpmax - prevHpmax));
+  return ensureOfferSync(id);
+}
+
+function grantBossChoiceSync(id) {
+  const p=playerdb.get(id);
+  if (!p||p.hp<=0||p.mode==='pvp') return null;
+  p.bonusAugments=(p.bonusAugments||0)+1;
   return ensureOfferSync(id);
 }
 
@@ -274,6 +284,7 @@ module.exports = {
   syncSync,
   choose,
   chooseSync,
+  grantBossChoiceSync,
   reroll,
   rerollSync,
   ensureOffer,

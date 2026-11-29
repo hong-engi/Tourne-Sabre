@@ -24,13 +24,13 @@ export const SITUATIONS={
 
 // Hand-picked situations, on top of what the description implies.
 const OVERRIDES={
-  slam:{crowd:true},bloodSeal:{lowHp:.6},frostMail:{crowd:true},mirrorShield:{shooters:true},
+  bloodFuel:{lowHp:.5},xF07:{lowHp:.5},slam:{crowd:true},bloodSeal:{lowHp:.6},frostMail:{crowd:true},mirrorShield:{shooters:true},
   berserk:{lowHp:.45},brink:{lowHp:.28},chrono:{lowHp:.3,crowd:true},
   causalKnot:{nearDeath:true},immortal:{nearDeath:true},guillotine:{enemyLowHp:.1},xD03:{enemyLowHp:.35},
   crisisSplit:{bigHit:true},breather:{lowHp:.5,frozen:true},healToHarm:{lowHp:.6,spells:['heal']},top:{frozen:true},
   // Augments that build on another augment carry it into the training ground.
   orbPrism:{augments:['orb'],shooters:true},orb:{shooters:true},parry:{shooters:true},
-  critTip:{augments:['critEdge'],frozen:true},heavyCrit:{augments:['critEdge']},critHeal:{augments:['critEdge'],lowHp:.5},
+  critTip:{augments:['critEdge'],frozen:true},heavyCrit:{augments:['critEdge']},critHeal:{augments:['critEdge'],lowHp:.5,enemyLowHp:.15,crowd:true},
   critChain:{augments:['critEdge'],crowd:true},critShock:{augments:['critEdge']},critStreak:{augments:['critEdge']},
   critBurst:{augments:['critEdge'],crowd:true},critExecute:{enemyLowHp:.45},
   swordWall:{crowd:true,shooters:true},thornCloak:{crowd:true},sanctuary:{lowHp:.6,crowd:true},timeShell:{crowd:true,bigHit:true},
@@ -40,7 +40,7 @@ const OVERRIDES={
   devourerStar:{crowd:true,far:true},reach:{far:true},longThrow:{far:true},momentum:{far:true},
   scarCollector:{spells:['ignite'],enemyLowHp:.5},kindling:{frozen:true},
   echoArt:{skills:['crossScar']},timeSplitter:{skills:['crossScar']},
-  crescent:{crowd:true},emberBloom:{crowd:true},secondDawn:{bigHit:true},warBanner:{crowd:true},decoy:{crowd:true,boss:true},thorns:{crowd:true},riposte:{crowd:true},spoils:{crowd:true},vampire:{crowd:true},bloodlust:{crowd:true},chain:{crowd:true},execute:{crowd:true},freezeWave:{crowd:true,shooters:true},blink:{crowd:true,shooters:true},smite:{crowd:true},exhaust:{crowd:true},
+  crescent:{crowd:true},emberBloom:{crowd:true},secondDawn:{bigHit:true},warBanner:{crowd:true},turnEconomy:{crowd:true},decoy:{crowd:true,boss:true},thorns:{crowd:true},riposte:{crowd:true},spoils:{crowd:true},vampire:{crowd:true},bloodlust:{crowd:true},chain:{crowd:true},execute:{crowd:true},freezeWave:{crowd:true,shooters:true},blink:{crowd:true,shooters:true},smite:{crowd:true},exhaust:{crowd:true},
 };
 
 function fromDescription(text=''){

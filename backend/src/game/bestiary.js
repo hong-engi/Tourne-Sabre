@@ -5,6 +5,7 @@
 // and only deals damage while armed.
 const TAU=Math.PI*2;
 const DEG=Math.PI/180;
+const worldLimit=require('../../../frontend/src/gameRules').worldLimit;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
@@ -46,7 +47,7 @@ const SPECS={
   shotbug:   {r:20,hp:45,speed:60,xp:27,contact:8, unlock:36},
   leech:     {r:15,hp:24,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
   // Elites
-  warden:    {r:34,hp:190,speed:68,xp:75,contact:16,tier:'elite',mass:3},
+  warden:    {r:34,hp:300,speed:68,xp:75,contact:16,tier:'elite',mass:3},
   duelist:   {r:32,hp:200,speed:60,xp:80,contact:12,tier:'elite'},
   alchemist: {r:24,hp:185,speed:45,xp:75,contact:10,tier:'elite'},
   // Bosses
@@ -141,11 +142,26 @@ const AI={
   },
   // 02 Lancer: stops at mid range, thrusts in a locked line, long recovery.
   lancer(A,e,c){
-    cycle(A,e,c,{windup:450,active:450,recover:850,cooldown:600,ready:()=>c.dist<280,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:26,armAt:c.now+450,until:c.now+450,damage:0,telegraph:true,bar:true});},
-      strike:()=>A.addShot(e,{kind:'spear',x:e.x+e.aimX*(e.r+10),y:e.y+e.aimY*(e.r+10),vx:e.aimX*720,vy:e.aimY*720,r:13,damage:dmg(A,e,18,c.now),until:c.now+450,pierce:true})});
-    e.unarmed=e.phase==='active'||e.phase==='recover';
-    if (e.phase==='hunt') {keepRange(e,c,220,70,.4);aimAt(e,c);} else stop(e);
+    const now=c.now;
+    if (e.phase==='dash'&&now>=e.phaseUntil) {
+      e.x=e.dashToX;e.y=e.dashToY;stop(e);phase(e,'windup',450,now);aimAt(e,c);
+      e.targetId=String(c.p._id);
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:26,armAt:now+450,until:now+450,damage:0,telegraph:true,bar:true});
+    } else if (e.phase==='windup'&&now>=e.phaseUntil) {
+      A.addShot(e,{kind:'spear',x:e.x+e.aimX*(e.r+10),y:e.y+e.aimY*(e.r+10),vx:e.aimX*720,vy:e.aimY*720,r:13,damage:dmg(A,e,18,now),until:now+450,pierce:true});
+      phase(e,'recover',850,now);
+    } else if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+600*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
+    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<280)) {
+      // The approach dash is harmless; choose one of six landing points about 300px from the target.
+      const a=Math.floor(A.random()*6)*TAU/6,edge=worldLimit(A.mode)-e.r;
+      e.dashToX=clamp(c.p.x+Math.cos(a)*300,-edge,edge);e.dashToY=clamp(c.p.y+Math.sin(a)*300,-edge,edge);
+      const dx=e.dashToX-e.x,dy=e.dashToY-e.y,d=Math.hypot(dx,dy)||1;
+      const duration=Math.max(120,Math.min(380,d/900*1000));
+      e.vx=dx/duration*1000;e.vy=dy/duration*1000;phase(e,'dash',duration,now);
+    }
+    e.unarmed=e.phase==='dash'||e.phase==='windup'||e.phase==='recover';
+    if (e.phase==='hunt') {keepRange(e,c,220,70,.4);aimAt(e,c);}
+    else if (e.phase!=='dash') stop(e);
   },
   // 03 Sickler: the sickle flies out, pierces, and zips back along the same line.
   sickler(A,e,c){
@@ -343,7 +359,7 @@ const AI={
       }}});
     if (e.phase==='hunt') {keepRange(e,c,360,90);aimAt(e,c);} else stop(e);
   },
-  // 21 Scrap roller: rolls an unblockable wheel that re-aims and rolls with inertia 3-4 times.
+  // 21 Scrap roller: rolls an unblockable wheel that re-aims for four total passes.
   roller(A,e,c){
     const own=A.projectiles.some(s=>s.sourceId===e.id&&s.owner==='enemy');
     cycle(A,e,c,{windup:700,recover:1000,cooldown:1800,ready:()=>c.dist<480&&!own,
@@ -771,7 +787,8 @@ const AI={
           // Pattern 3: Leaping giant slam + fast shockwave ring with 2 gaps.
           phase(e,'slamWindup',600,now);e.slamStart=now;
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:180,armAt:now+600,until:now+780,damage:dmg(A,e,24,now),blast:true});
-          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:420,band:32,gapAngle:A.random()*TAU,gapSize:75*DEG,gapCount:2,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now)});
+          const waveTo=A.bossRing?A.bossRing.r+Math.hypot(e.x-A.bossRing.x,e.y-A.bossRing.y):560;
+          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:A.random()*TAU,gapSize:75*DEG,gapCount:2,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now)});
         } else {
           // Pattern 4: Dash slash with arrow telegraph.
           phase(e,'dashWindup',700,now);

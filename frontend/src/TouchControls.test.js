@@ -149,6 +149,17 @@ test('TouchControls places DF on top row, QWER without alphabets on bottom row, 
   expect(screen.getByRole('button', {name: '역회전 베기'})).toBeDisabled();
 });
 
+test('touch skill and spell controls expose their full descriptions and cooldowns on focus',()=>{
+  const p=new Player('hero');p.skills=createSkills();
+  render(<TouchControls skills={skillSnapshot(p,0)} onActivate={jest.fn()} onMove={jest.fn()}/>);
+  const spell=screen.getByRole('button',{name:'점멸'});
+  expect(spell.getAttribute('title')).toMatch(/점멸 · .+ · 재사용 대기시간 12\.0초/);
+  spell.focus();
+  expect(spell).toHaveFocus();
+  expect(document.getElementById('touch-skill-tooltip-KeyD')).toHaveTextContent('재사용 대기시간 12.0초');
+  expect(spell.getAttribute('title')).toContain(document.getElementById('touch-skill-tooltip-KeyD').textContent.split(' 재사용 대기시간 ')[0]);
+});
+
 test('sortByAutoCast preserves relative order within auto and manual groups', () => {
   const items = [{code: 'KeyQ'}, {code: 'KeyW'}, {code: 'KeyE'}, {code: 'KeyR'}];
   const sorted = sortByAutoCast(items, {KeyQ: false, KeyW: true, KeyE: false, KeyR: true});
@@ -164,13 +175,13 @@ test('nextAutoCastCodes fires auto-cast slots when cooldown expires and skips ma
 
   activate(p, 'KeyQ', 1000);
   activate(p, 'KeyR', 1000);
-  // KeyQ is busy for 1800ms (300ms swing + 1500ms cooldown); KeyR (thrust) is active for 350ms.
+  // KeyQ is busy for 3300ms (300ms swing + 3000ms cooldown); KeyR (thrust) is active for 350ms.
   expect(nextAutoCastCodes(p, autoCast, 1100)).toEqual(['KeyE', 'KeyD']);
   // After 350ms, thrust animation ended; KeyQ still cooling until 2800.
   p.skills.charges = 1;
   expect(nextAutoCastCodes(p, autoCast, 1400)).toEqual(['KeyE', 'KeyR', 'KeyD']);
-  // At 2800ms, KeyQ cooldown finished so KeyQ is ready again.
-  expect(nextAutoCastCodes(p, autoCast, 2800)).toEqual(['KeyQ', 'KeyE', 'KeyR', 'KeyD']);
+  // At 4300ms, KeyQ cooldown finished so KeyQ is ready again.
+  expect(nextAutoCastCodes(p, autoCast, 4300)).toEqual(['KeyQ', 'KeyE', 'KeyR', 'KeyD']);
 
   p.augmentPaused = true;
   expect(nextAutoCastCodes(p, autoCast, 1900)).toEqual([]);

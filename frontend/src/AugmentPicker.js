@@ -19,7 +19,7 @@ function AugmentCard({augment,owned,disabled,onClick}){
 
 const ARROWS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 
-function OwnedAugments({owned,compact}){
+export function OwnedAugments({owned=[],compact=false}){
   const [hover,setHover]=useState(null);
   const list=[...new Set(owned)].map(find).filter(Boolean);
   const style=a=>({'--tier-color':tierOf(a.tier).color,'--tree-color':treeOf(a).color});
@@ -53,7 +53,7 @@ function OwnedAugments({owned,compact}){
 export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   const panel=useRef(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[rerolledAt,setRerolledAt]=useState(null);
-  const owned=hud.augments||[],pending=Math.max(0,offerCount(hud.lv)-owned.length);
+  const owned=hud.augments||[],pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
   const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
   const offerKey=offer?offer.options.join():'';
   useEffect(()=>{const old=document.activeElement;return()=>old?.focus();},[]);

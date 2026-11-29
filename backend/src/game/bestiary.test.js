@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const {EnemyArena,TYPES,threatScale,spawnPlan}=require('./enemies');
 const {SPECS,AI,encounterFor}=require('./bestiary');
 const {stats,xpForLevel}=require('../../../frontend/src/gameRules');
+const playerdb=require('../db/playerdb');
+const progression=require('./progression');
 const player=(o={})=>({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,...o});
 const quiet=()=>{const a=new EnemyArena(()=>.3);a.reactSpread=0;a.cooldownJitter=0;a.nextSpawn=Infinity;a.startedAt=0;a.lastTime=1000;a.encounters=new Set([3,5,8,10,13,15]);return a;};
 
@@ -38,6 +40,10 @@ test('threat scaling: health, damage and spawn rate keep rising',()=>{
   assert.equal(l1.hp,1);
   assert.ok(spawnPlan(10).interval===1000&&spawnPlan(1).interval===1000&&spawnPlan(10).cap>spawnPlan(1).cap&&spawnPlan(10).pack>=spawnPlan(1).pack);
 });
+test('warden elite health is 300 before threat scaling',()=>{
+  const a=quiet(),e=a.spawn(player(),'warden',1000,{x:300,y:0},1);
+  assert.equal(e.hpmax,300);
+});
 test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>{
   const a=new EnemyArena(()=>.4,{mode:'pvp'}),p=player();
   a.step([p],0);p.lv=9;a.encounters.add(3);
@@ -52,17 +58,61 @@ test('lancer fires a separate spear, hides its held weapon, and hits along the f
   const a=quiet(),p=player();
   const e=a.spawn(p,'lancer',1000,{x:200,y:0});e.nextAttack=0;
   a.step([p],1050);
-  assert.equal(e.phase,'windup');assert.equal(e.unarmed,false);
+  assert.equal(e.phase,'dash');assert.equal(e.unarmed,true);
+  assert.ok(Math.abs(Math.hypot(e.dashToX-p.x,e.dashToY-p.y)-300)<1,'landing point is about 300px from target');
+  const before={x:e.x,y:e.y};
+  assert.equal(a.step([p],1200).length,0,'approach dash deals no early damage');
+  assert.ok(Math.hypot(e.x-before.x,e.y-before.y)>0,'lancer moves during the approach dash');
+  a.step([p],1450);
+  assert.equal(e.phase,'windup');
   const h=a.hazards.find(h=>h.sourceId===e.id);
   assert.equal(h.kind,'line');assert.equal(h.bar,true);assert.equal(h.damage,0);
-  assert.equal(a.step([p],1300).length,0,'warning deals no early damage');
-  a.step([p],1500);
-  assert.equal(e.phase,'active');assert.equal(a.snapshot(1500)[0].unarmed,true);
+  assert.equal(a.step([p],1650).length,0,'warning deals no early damage');
+  a.step([p],1950);
   const spear=a.projectiles.find(s=>s.kind==='spear');
-  assert.ok(spear&&spear.pierce);assert.equal(Math.hypot(spear.vx,spear.vy),720);
-  p.x=40; // Walk toward the already flying spear.
-  const hits=a.step([p],1550);
+  assert.ok(spear&&spear.pierce);assert.ok(Math.abs(Math.hypot(spear.vx,spear.vy)-720)<1e-8);
+  p.x=spear.x;p.y=spear.y; // Walk into the already flying spear.
+  const hits=a.step([p],2000);
   assert.ok(hits.some(d=>d.source==='lancer'&&d.amount===18));
+});
+test('elite and big drops visibly rise one tier without changing XP',()=>{
+  const a=quiet();
+  const normal=a.dropOrb(0,0,26),elite=a.dropOrb(0,0,75,1),big=a.dropOrb(0,0,26,1);
+  assert.deepEqual([normal.kind,elite.kind,big.kind],['chip','elite','gem']);
+  assert.deepEqual([normal.xp,elite.xp,big.xp],[26,75,26]);
+});
+test('big-enemy projectile size scale is present in the state sent to the client',()=>{
+  const a=quiet(),e=a.spawn(player(),'sickler',1000,{x:300,y:0});
+  e.big=1;e.r=Math.round(e.r*1.35);
+  a.addShot(e,{kind:'sickle',x:0,y:0,vx:100,vy:0,r:11,damage:1,until:5000});
+  const shot=a.state(1000).projectiles[0];
+  assert.ok(Math.abs(shot.sizeScale-e.r/19)<1e-6);
+  assert.ok(shot.r>11);
+});
+test('each completed PvE boss encounter awards a bonus augment choice to living participants',()=>{
+  playerdb.clear();
+  const joined=playerdb.addSync({id:'joined',mode:'pve',hp:100,hpmax:100,lv:1,loadout:['reverse','giant','accel','thrust']});
+  const dead=playerdb.addSync({id:'dead',mode:'pve',hp:0,hpmax:100,lv:1});
+  const a=quiet();a.lastPlayers=[joined,dead];
+  const boss=a.spawn(joined,'swordsaint',1000,{x:500,y:0});
+  a.damageEnemy(boss,boss.hp,'joined',{},1100);
+  assert.equal(playerdb.get('joined').bonusAugments,1);
+  assert.equal(progression.playerRecord(playerdb.get('joined')).bonusAugments,1);
+  assert.equal(playerdb.get('dead').bonusAugments,0);
+  assert.ok(playerdb.get('joined').augmentOffer,'bonus creates a server-owned augment offer');
+  progression.syncSync({id:'joined',xp:0,pos:{x:0,y:0},speed:{},bonusAugments:99});
+  assert.equal(playerdb.get('joined').bonusAugments,1,'client cannot set the bonus count');
+  playerdb.clear();
+});
+test('server sync heals each gained level once and ignores client bonus counts',()=>{
+  playerdb.clear();
+  playerdb.addSync({id:'leveling',mode:'pve',hp:50,hpmax:100,lv:1});
+  const xp=xpForLevel(3),max=stats(3,[]).hpmax,expected=Math.min(max,50+(max-100)+2*Math.round(max*.1));
+  progression.syncSync({id:'leveling',xp,pos:{},speed:{}});
+  assert.equal(playerdb.get('leveling').hp,expected);
+  progression.syncSync({id:'leveling',xp,pos:{},speed:{}});
+  assert.equal(playerdb.get('leveling').hp,expected,'repeat sync does not grant level healing again');
+  playerdb.clear();
 });
 test('sickler telegraphs with a bar, pierces players, and returns faster',()=>{
   const a=quiet(),p=player();
@@ -77,12 +127,27 @@ test('sickler telegraphs with a bar, pierces players, and returns faster',()=>{
   s.x=p.x;s.y=p.y;
   const hit=a.step([p],1700);
   assert.ok(hit.some(d=>d.source==='sickler'));
+  assert.ok(a.bleeds.has('human|sickler:bleed'),'sickle applies its named bleeding effect');
   assert.ok(a.projectiles.includes(s),'pierces without disappearing');
   a.step([p],2500);
   assert.ok(Math.hypot(s.vx,s.vy)<outSpeed,'decelerates before turning');
   a.step([p],2950);
   assert.ok(s.returning,'boomerang reverses toward sickler');
   assert.ok(Math.hypot(s.vx,s.vy)>outSpeed,'returns faster than outbound');
+});
+test('roller completes three re-aimed launches after its initial roll',()=>{
+  const a=quiet(),p=player(),e=a.spawn(p,'roller',1000,{x:300,y:0});e.nextAttack=0;
+  a.step([p],1050);assert.equal(e.phase,'windup');
+  a.step([p],1750);
+  const wheel=a.projectiles.find(s=>s.kind==='wheel');
+  assert.equal(wheel.rollsLeft,3);
+  let remaining=wheel.rollsLeft,relaunches=0;
+  for(let now=1800;now<=6000;now+=50){
+    a.step([p],now);
+    if(wheel.rollsLeft<remaining){relaunches++;remaining=wheel.rollsLeft;}
+  }
+  assert.equal(relaunches,3,'the initial throw is followed by three actual relaunches');
+  assert.equal(remaining,0,'the fourth total pass ends the wheel');
 });
 test('sickler catches returning sickle near center with no unarmed gap',()=>{
   const a=quiet(),p=player();
@@ -424,7 +489,7 @@ test('a same-type pack reaching range together winds up at staggered times',()=>
   const a=new EnemyArena(()=>rolls[(seq++)%3]);a.nextSpawn=Infinity;a.startedAt=0;a.lastTime=1000;a.encounters=new Set([3,5,8,10,13,15]);
   const p=player(),pack=[0,1,2].map(i=>{const e=a.spawn(p,'lancer',1000,{x:200,y:-60+i*60});e.nextAttack=0;return e;});
   const started={};
-  for (let t=1020;t<1800;t+=20) {a.step([p],t);for (const e of pack) if (e.phase==='windup'&&started[e.id]==null) started[e.id]=t;}
+  for (let t=1020;t<1800;t+=20) {a.step([p],t);for (const e of pack) if (e.phase==='dash'&&started[e.id]==null) started[e.id]=t;}
   const times=Object.values(started).sort((x,y)=>x-y);
   assert.equal(times.length,3);
   assert.ok(times[2]-times[0]>=300,`windups spread out: ${times}`);
@@ -484,11 +549,18 @@ test('a PvE boss closes the field into a ring that holds enemies until the boss 
   boss.hp=0;a.step([p],205100);
   assert.equal(a.bossRing,null);assert.equal(a.state(205100).bossRing,undefined);
 });
+test('swordsaint slam wave reaches the boss arena edge from an offset boss position',()=>{
+  const a=quiet(),p=player(),e=a.spawn(p,'swordsaint',1000,{x:300,y:0});
+  a.bossRing={x:0,y:0,r:560};e.phase='slow';e.phaseUntil=900;e.pattern=2;
+  a.step([p],1050);
+  const wave=a.hazards.find(h=>h.sourceId===e.id&&h.kind==='ring');
+  assert.equal(wave.to,860,'560px arena radius plus boss offset');
+});
 test('sickle hit applies bleed; wheel hit slows the player; roller always rolls 4 times',()=>{
   const a=quiet(),p=player();
   const sick=a.spawn(p,'sickler',1000,{x:600,y:0});
   const s=a.addShot(sick,{kind:'sickle',x:0,y:0,vx:0,vy:0,r:11,damage:13,until:9e9,pierce:true});
-  a.step([p],1100);assert.ok([...a.bleeds.values()].some(b=>b.source==='hound:bleed'),'sickle bleeds');
+  a.step([p],1100);assert.ok([...a.bleeds.values()].some(b=>b.source==='sickler:bleed'),'sickle bleeds');
   const roller=a.spawn(p,'roller',1000,{x:-600,y:0});
   const w=a.addShot(roller,{kind:'wheel',x:0,y:0,vx:0,vy:0,r:18,damage:15,until:9e9,pierce:true,unblockable:true});
   a.step([p],4000);assert.ok(p.slowUntil>4000&&p.slowFactor<1,'wheel slows');

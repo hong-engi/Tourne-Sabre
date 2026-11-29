@@ -8,6 +8,21 @@ const arena=()=>{const a=new EnemyArena(()=>.5);a.reactSpread=0;a.cooldownJitter
 const foe=(a,player,x,y,hp=1000)=>{const e=a.spawn(player,'charger',0,{x,y});e.x=x;e.y=y;e.hp=e.hpmax=hp;return e;};
 const cast=(id,extra={})=>({kind:'cast',id,x:0,y:0,ox:0,oy:0,dx:0,dy:-1,...extra});
 
+test('war banner strengthens attacks inside its expanded area until it expires',()=>{
+ const a=arena(),p=pl(rules.DEFAULT_SKILLS,['warBanner']);
+ const flags=a.attack(p,950);
+ assert.equal(flags.hits.length,0);
+ a.step([p],1000);
+ const banner=a.zones.find(z=>z.skill==='warBanner');
+ assert.ok(banner);
+ assert.equal(banner.r,340);
+ assert.equal(a.skillBase({...p,x:300},rules.modifiers(p.augments),a.sk(a.combatState('p',1)),2000),13.5);
+ const e=foe(a,p,0,-110);e.fixed=true;
+ const swing={...p,poses:[{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
+ assert.equal(a.attack(swing,1050).hits[0].damage,14);
+ assert.equal(a.attack(swing,8050).hits[0].damage,10);
+});
+
 test('the expansion keeps 7 book skills, 13 book spells and unique augment ids',()=>{
  assert.equal(rules.SKILLS.length,15);assert.equal(rules.SPELLS.length,15);
  assert.equal(rules.AUGMENTS.length,158);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,158);

@@ -80,7 +80,7 @@ export default function App() {
   const level = hud ? hud.lv : 1;
   const mode = (hud && hud.mode) || 'pve';
   const isPvp = mode === 'pvp';
-  const pending = hud ? Math.max(0,offerCount(level)-(hud.augments||[]).length) : 0;
+  const pending = hud ? Math.max(0,offerCount(level,hud.bonusAugments||0)-(hud.augments||[]).length) : 0;
   const xpFloor = xpForLevel(level);
   const xpNext = xpForLevel(level + 1);
   const xpProgress = hud ? Math.min(100, Math.max(0, (hud.xp - xpFloor) / (xpNext - xpFloor) * 100)) : 0;
@@ -200,7 +200,7 @@ export default function App() {
     </section>}
     {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
     {active && hud && memoShown && (
-      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} onSave={sendPlaytestMemo} onResume={closeMemo}/>
+      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo}/>
     )}
   </main>;
 }

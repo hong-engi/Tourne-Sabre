@@ -2,7 +2,7 @@ import {Player,Item} from './object';
 import {map} from './map';
 import {death} from './canvas';
 import {addEffect} from './mapdraw';
-import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund} from './skills';
+import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
 const {modifiers,offerCount}=require('./gameRules');
 const {predictPlayer}=require('./bodyPhysics');
@@ -42,7 +42,7 @@ export function updateAugmentMenu(me,now,shared){
     else me.augmentMenuOpen=true;
   }
   if(shared&&me.manualPaused)me.manualPaused=false;
-  me.augmentPaused=(!!me.augmentMenuOpen||!!me.manualPaused)&&!shared;
+  setSkillPause(me,(!!me.augmentMenuOpen||!!me.manualPaused)&&!shared,now);
   return me.augmentPaused;
 }
 function hitEffect(hit){
@@ -112,9 +112,10 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
   if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
   holdInBossRing(me,map.bossRing);
   me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
-  // Ghost/stealth walks through bodies; otherwise slide around them locally.
+  // Use the same obstacle positions as the renderer so a predicted bump
+  // does not occur before the approaching body is visible at that position.
   if(!ghost){
-    const obstacles=[...map.enemyMotion.sample(now+map.enemyMotion.delay),...map.playerMotion.sample(now+map.playerMotion.delay)];
+    const obstacles=[...map.enemyMotion.sample(now),...map.playerMotion.sample(now)];
     predictPlayer(me,obstacles);
   }
   if(stealthed){
@@ -169,9 +170,8 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     }
   }
   const maxItemCheck=Math.max((me.r+14)*(magnet?2:1),bladeReach+14);
-  // Kill drops are pulled in from KILL_ORB_PULL past the pickup reach (doubled by 경험의 향기),
-  // speeding up as they close in.
-  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*(magnet?2:1);
+  // Kill-drop pull range is halved. 경험의 향기 still doubles that range.
+  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*.5*(magnet?2:1);
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){
@@ -190,7 +190,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     if(Math.abs(orb.x-me.pos.x)>orbPull+20||Math.abs(orb.y-me.pos.y)>orbPull+20)continue;
     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
     if(gap>reach&&gap<=orbPull+(orb.r||6)){
-      orb.pullSpeed=Math.min(1400,(orb.pullSpeed||320)+2200*dt);
+      orb.pullSpeed=Math.min(700,(orb.pullSpeed||160)+1100*dt);
       const step=Math.min(gap-reach*.9,orb.pullSpeed*dt);
       orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;orb.pulled=true;
     }

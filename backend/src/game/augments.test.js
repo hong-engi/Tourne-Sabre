@@ -26,6 +26,17 @@ test('the server applies 팽이 charge and 회오리 베기 damage to a reverse 
  assert.equal(damage(['cyclone'],{whirl:true,thrust:true}),24);
  assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),45);
 });
+test('ignite burns targets hit by whirl, reverse and thrust sword poses',()=>{
+ for (const skillState of [{whirl:true},{whirl:true,reverseToken:1},{thrust:true}]) {
+  const a=new EnemyArena(()=>0),player={...p(),loadout:['reverse','thrust','giant','accel'],skillState};
+  const e=a.spawn(player,'charger');e.x=0;e.y=-90;e.hp=500;
+  a.castSpell(player,'ignite',1000);
+  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100,skillState}]};
+  a.attack(swing,1100);
+  assert.ok(e.burnUntil>1100,JSON.stringify(skillState));
+  assert.equal(e.burnDamage,6,'ignite deals 60% of base attack damage per second');
+ }
+});
 test('shockwave hits nearby targets and loot grants shield on confirmed kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['quake','spoils'],skillState:{giant:true}};
  const e=a.spawn(player,'stalker'),other=a.spawn(player,'stalker');e.x=0;e.y=-130;e.hp=1;other.x=65;other.y=-130;
@@ -202,6 +213,14 @@ test('crit augments, guillotine, orbPrism, immortal, brink and gravity rework',(
  const gr=new EnemyArena(()=>.99);gr.nextSpawn=Infinity;const grpl={...p(),augments:['gravity']};
  const gf=gr.spawn(grpl,'charger');gf.hp=gf.hpmax=500;gf.x=200;gf.y=0;
  gr.step([grpl],1000);assert.equal(gf.hp,492);
+});
+test('피의 치명 heals 2% max HP only when a critical hit kills',()=>{
+ const a=new EnemyArena(()=>0),player={...p(),hp:20,hpmax:200,augments:['critHeal']};
+ const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
+ const foe=a.spawn(player,'charger');foe.x=0;foe.y=-90;foe.hp=foe.hpmax=15;
+ assert.equal(a.attack(swing,1000).heal,4);
+ const survivor=a.spawn(player,'charger');survivor.x=0;survivor.y=-90;survivor.hp=survivor.hpmax=500;
+ assert.equal(a.attack(swing,1100).heal,0,'critical non-kills do not heal');
 });
 test('pierce increases thrust damage by 50% per stack instead of range, and CAPS drops cooldownReduction',()=>{
  const {modifiers,CAPS}=require('../../../frontend/src/gameRules');

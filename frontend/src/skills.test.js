@@ -1,5 +1,5 @@
 import {Player} from './object';
-import {createSkills, activate, updateWeapon, skillSnapshot, addKills, chainRefund, executeRefund} from './skills';
+import {createSkills, activate, updateWeapon, skillSnapshot, addKills, chainRefund, executeRefund, setSkillPause} from './skills';
 function player() {const p = new Player('test'); p.skills = createSkills(); return p;}
 test('reversal persists, cooldown prevents repeated toggles', () => {
   const p = player();
@@ -7,7 +7,7 @@ test('reversal persists, cooldown prevents repeated toggles', () => {
   expect(activate(p,'KeyQ',101)).toBe(false);
   updateWeapon(p,200,1/30);
   expect(p.sw_angle).toBeGreaterThan(0);
-  expect(activate(p,'KeyQ',1901)).toBe('reverse');
+  expect(activate(p,'KeyQ',3401)).toBe('reverse');
   expect(p.skills.direction).toBe(1);
 });
 test('giant and haste stack and expire without permanently changing the weapon', () => {
@@ -37,7 +37,7 @@ test('HUD snapshots distinguish instant cast, cooldown, and ready with augmented
   const p=player();activate(p,'KeyQ',100);
   expect(skillSnapshot(p,150)[0].state).toBe('active');
   expect(skillSnapshot(p,500)[0].state).toBe('cooldown');
-  expect(skillSnapshot(p,1900)[0].state).toBe('ready');
+  expect(skillSnapshot(p,3400)[0].state).toBe('ready');
   p.augments=['haste','duration'];activate(p,'KeyE',1200);activate(p,'KeyW',1200);
   const bar=skillSnapshot(p,1300);
   expect(bar[2].cooldown).toBe(4500);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
@@ -319,3 +319,28 @@ test('endlessDance allSkills refund shaves 2s off every equipped QWER skill incl
   expect(p.skills.book.danceUntil).toBe(5500);
 });
 
+
+
+test('solo pause freezes cooldowns, active buffs and charge recovery across resume',()=>{
+  const p=player();p.augments=['twin'];p.spells=['bloodFuel','ignite'];
+  activate(p,'KeyQ',100);activate(p,'KeyR',100);activate(p,'KeyD',100);
+  setSkillPause(p,true,200);
+  const before=skillSnapshot(p,200);
+  expect(skillSnapshot(p,20200)).toEqual(before);
+  setSkillPause(p,false,20200);
+  expect(skillSnapshot(p,20200)).toEqual(before);
+  expect(p.skills.castAt.reverse).toBe(20100);
+  expect(p.skills.spellUntil.bloodFuel).toBe(26100);
+  expect(activate(p,'KeyQ',20201)).toBe(false);
+  expect(activate(p,'KeyQ',23500)).toBe('reverse');
+});
+
+test('pause shifts expansion charge, recast and turret timers but not durations or positions',()=>{
+  const p=player();p.skills.book={chargeAt:{needleRain:4000},recast:{markShot:{until:3000,left:1}},history:[{x:0,y:2,t:0}]};
+  p.skills.turrets=[{x:10,y:20,born:100,until:6100,duration:6000}];
+  setSkillPause(p,true,1000);setSkillPause(p,false,5000);
+  expect(p.skills.book.chargeAt.needleRain).toBe(8000);
+  expect(p.skills.book.recast.markShot.until).toBe(7000);
+  expect(p.skills.book.history[0]).toEqual({x:0,y:2,t:4000});
+  expect(p.skills.turrets[0]).toEqual({x:10,y:20,born:4100,until:10100,duration:6000});
+});

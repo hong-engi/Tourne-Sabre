@@ -1,6 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {SKILLS} from './skills';
 import SkillIcon from './SkillIcon';
+const rules=require('./gameRules');
+const abilityDescription=id=>{
+  const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
+  return (spec&&spec.description)||'';
+};
 
 const MAX_RADIUS = 44;
 const DEADZONE = 0.14;
@@ -188,6 +193,8 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
         ? `${(remaining / 1000).toFixed(1)}`
         : null;
     const isAuto = Boolean(autoCast && autoCast[spec.code]);
+    const description = (skill && skill.description) || spec.description || abilityDescription(spec.id);
+    const tooltipId = `touch-skill-tooltip-${spec.code}`;
     return (
       <button
         key={spec.code}
@@ -198,7 +205,8 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
         data-autocast={isAuto ? 'true' : 'false'}
         disabled={blocked}
         aria-label={isAuto ? `${spec.name} (자동 시전)` : spec.name}
-        title={`${spec.name} · 재사용 ${(cooldown / 1000).toFixed(1)}초${isAuto ? ' · 자동 시전' : ''}`}
+        title={`${spec.name} · ${description} · 재사용 대기시간 ${(cooldown / 1000).toFixed(1)}초${isAuto ? ' · 자동 시전' : ''}`}
+        aria-describedby={tooltipId}
         onPointerDown={event => castByPointer(event, spec.code, blocked)}
         onClick={() => castByClick(spec.code, blocked)}
       >
@@ -212,6 +220,7 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
           {state === 'active' && <span className="touch-skill-active-time">{timer}</span>}
         </span>
         <span className="touch-skill-name">{spec.name}</span>
+        <span id={tooltipId} role="tooltip" className="skill-tooltip touch-skill-tooltip">{description} 재사용 대기시간 {(cooldown / 1000).toFixed(1)}초</span>
         <span className="skill-timer-track" aria-hidden="true">
           <span style={{width: `${Math.max(0, Math.min(1, progress)) * 100}%`}} />
         </span>

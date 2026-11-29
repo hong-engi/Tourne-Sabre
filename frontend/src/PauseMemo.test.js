@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen, fireEvent, act, waitFor} from '@testing-library/react';
+import {render, screen, fireEvent, act, waitFor, within} from '@testing-library/react';
 import PauseMemo, {AUTO_FINISH_MS} from './PauseMemo';
 
 class FakeRecognition {
@@ -24,6 +24,16 @@ test('typed memo is saved with ESC and then the game resumes', async () => {
   fireEvent.keyDown(box, {key: 'Escape', code: 'Escape'});
   await waitFor(() => expect(onResume).toHaveBeenCalled());
   expect(onSave).toHaveBeenCalledWith('돌진병이 너무 겹침', {voice: false});
+});
+
+test('the ESC pause screen lists the augments the player has chosen',()=>{
+  render(<PauseMemo augments={['bloodlust','sanctuary','gravity']} onSave={jest.fn()} onResume={jest.fn()}/>);
+  const panel=screen.getByRole('dialog',{name:'일시정지'});
+  expect(within(panel).getByRole('heading',{name:'내 증강'})).toBeInTheDocument();
+  expect(within(panel).getByText('피의 갈증')).toBeInTheDocument();
+  expect(within(panel).getByText('수호 성역')).toBeInTheDocument();
+  expect(within(panel).getByText('중력장')).toBeInTheDocument();
+  expect(within(panel).getByText(/12초마다 발밑에 5초 동안/)).toBeInTheDocument();
 });
 
 test('ESC with an empty memo just resumes; a failed save keeps the draft and stays paused', async () => {

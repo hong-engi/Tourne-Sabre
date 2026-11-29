@@ -5,7 +5,7 @@ import {map} from './map';
 import frameUpdate from './frameUpdater';
 import socketIOClient from 'socket.io-client';
 import {bindGameInput} from './input';
-import {createSkills, activate, skillSnapshot, nextAutoCastCodes} from './skills';
+import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {API_ORIGIN} from './apiConfig';
 const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS}=require('./gameRules');
 
@@ -82,12 +82,12 @@ export function setAugmentMenu(open) {
   if(!player)return;
   if(open && player.mode === 'pvp') return;
   player.augmentMenuOpen=open;player.augmentMenuAt=0;
-  player.augmentPaused=(open||!!player.manualPaused)&&!map.sharedArena(player.id);
+  setSkillPause(player,(open||!!player.manualPaused)&&!map.sharedArena(player.id),performance.now());
 }
 export function setManualPause(paused) {
   if(!player || player.mode === 'pvp' || map.sharedArena(player.id)) return;
   player.manualPaused=!!paused;
-  player.augmentPaused=(!!player.augmentMenuOpen||!!player.manualPaused)&&!map.sharedArena(player.id);
+  setSkillPause(player,(!!player.augmentMenuOpen||!!player.manualPaused)&&!map.sharedArena(player.id),performance.now());
 }
 export function toggleManualPause() {
   if(!player || player.mode === 'pvp' || map.sharedArena(player.id)) return;
@@ -103,8 +103,8 @@ export async function chooseAugment(id) {
   if(!player)return;
   const current=player;
   await map.chooseAugment(current,id);
-  current.augmentMenuOpen=current.augments.length<offerCount(current.lv);
-  current.augmentPaused=current.augmentMenuOpen&&!map.sharedArena(current.id);
+  current.augmentMenuOpen=current.augments.length<offerCount(current.lv,current.bonusAugments);
+  setSkillPause(current,current.augmentMenuOpen&&!map.sharedArena(current.id),performance.now());
   addEffect('level',current.pos,'증강 획득');
 }
 // JPEG of the game canvas for playtest memos (long side capped at 1600px).
@@ -155,7 +155,7 @@ export default function Canvas({myref, onStatus}) {
       onStatus(player ? {
         name: player.name, hp: player.hp, hpmax: player.hpmax, xp: player.xp, lv: player.lv,
         skills: skillSnapshot(player, performance.now()), direction: player.skills.direction,
-        enemies: map.enemyList.length, augments: [...player.augments],
+        enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
         manualPaused: !!player.manualPaused && !map.sharedArena(player.id),
         augmentOffer: player.augmentOffer || null, spells: player.spells, threat: map.threat,
