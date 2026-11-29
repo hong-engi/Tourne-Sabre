@@ -141,7 +141,10 @@ export default function Canvas({myref, onStatus}) {
     let previousTime;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const resize = () => {
-      size = {width: window.innerWidth, height: window.innerHeight, dpr: Math.min(window.devicePixelRatio || 1, 2)};
+      // Keep effects and text above CSS resolution while limiting fill cost on
+      // touch devices: 1.5x draws 44% fewer pixels than the desktop 2x cap.
+      const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+      size = {width: window.innerWidth, height: window.innerHeight, dpr: Math.min(window.devicePixelRatio || 1, maxDpr)};
       canvas.width = Math.round(size.width * size.dpr);
       canvas.height = Math.round(size.height * size.dpr);
     };

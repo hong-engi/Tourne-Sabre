@@ -178,6 +178,21 @@ test('enemy snapshots leave server-only AI fields behind and round floats', () =
   }
 });
 
+test('burn snapshots preserve the visual timer without sending damage bookkeeping', () => {
+  const {EnemyArena} = require('./enemies');
+  const arena = new EnemyArena(() => .37);
+  const enemy = arena.spawn({_id: 'p', x: 0, y: 0, lv: 5}, 'charger');
+  arena.applyStatus(enemy, {burn: [.35, 3000]}, 1000, 'p', 20);
+  assert.equal(enemy.burnBy, 'p');
+  assert.ok(enemy.burnDamage > 0);
+  const row = arena.snapshot(1000).find(e => e.id === enemy.id);
+  assert.equal(row.burnUntil, 4000);
+  for (const key of ['burnBy', 'burnDamage', 'burnTick']) {
+    assert.equal(Object.hasOwn(row, key), false, `${key} leaked`);
+  }
+  assert.equal(enemy.burnBy, 'p', 'snapshot leaves the combat state intact');
+});
+
 test('runtime handleAttack applies heal/shield outcomes directly in memory and returns updated record', () => {
   const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 50, hpmax: 100, xp: 0, lv: 1 });
   runtime.initPlayerMode(p, 'pve', 5000);

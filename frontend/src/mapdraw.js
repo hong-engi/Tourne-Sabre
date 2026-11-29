@@ -466,7 +466,7 @@ const paintSaintSabre=(ctx,w,h,radius)=>sprite(ctx,sprites.saintSabre?'saintSabr
 const paintOrb=(ctx,w,h,radius)=>{circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
-  if(p.combatState?.rainbow){ctx.save();ctx.filter=`hue-rotate(${(time/8)%360}deg) saturate(2.2) brightness(1.2)`;}
+  if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.ignite)burningBlade(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced);
@@ -683,7 +683,8 @@ function actor(ctx, p, own, x, y, time, reduced) {
     ctx.save();ctx.translate(0,height*.25);
     skillZoneFx.flames(ctx,width*.7,height*.65,time,reduced);ctx.restore();
   }
-  if(own&&!stealthed&&p.combatState?.ignite&&!reduced){ctx.shadowColor='#ff7a2a';ctx.shadowBlur=14+4*Math.sin(time/70);}
+  // Flames carry ignite's colour. A live blur here also blurs every blade
+  // afterimage and flame path, multiplying the cost on mobile GPUs.
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){
     ctx.save();ctx.globalAlpha*=.25;blade(ctx,p,time,reduced);ctx.restore();
