@@ -7,7 +7,7 @@
 | 종류 | 파일 | 처리 규칙 |
 | --- | --- | --- |
 | 플레이 메모 (ESC·T 음성/타이핑) | `backend/logs/play/memos.jsonl` (한 줄에 메모 하나) | 이 문서 |
-| 메모 스크린샷 | `backend/logs/play/<memo.screenshot>` (`shots/…png/jpg`) | 메모를 해석할 때 반드시 Read로 열어 본다 |
+| 메모 스크린샷 | `backend/logs/play/<memo.screenshot>` (`shots/…png/jpg`) | 글만으로 대상이나 상황을 알 수 없을 때만 Read로 열어 본다 |
 | 그 판의 전체 기록 | `backend/logs/play/index.jsonl` → `file`, 메모의 `player`·`runStartedAt`로 찾는다 | 메모 앞뒤 상황(받은 피해, 적 구성, 증강)을 확인할 때 |
 | Lab 몬스터 메모 | `ENEMY_NOTES.json` | [LAB.md](LAB.md) + `.agents/skills/lab-check/SKILL.md` (완료 메모 삭제 규칙 포함) |
 | Lab 스킬/주문/증강 피드백 | `tools/feedback/feedback.json` | `.agents/skills/feedback-workflow/SKILL.md` (삭제·수정은 명시적 허락 필요) |
@@ -28,7 +28,7 @@
 ## 2. 진행 순서
 
 1. **동시 작업 확인.** `git status`, `git log -5`, 같은 폴더에서 돌고 있는 다른 세션을 확인한다. 다른 세션이 이미 맡은 메모(예: 그 세션 제목·최근 커밋과 같은 주제)는 건드리지 않고 보고에 적는다. 남의 미커밋 변경은 되돌리지 않는다.
-2. **새 메모 모으기.** 처리 기록에 없는 플레이 메모 + Lab 메모 파일의 미완료 항목을 읽는다. 스크린샷이 있으면 열어 본다. 메모의 `lv`, `augments`, `threat`, `mode`가 무엇을 말하는지 좁히는 데 도움이 된다.
+2. **새 메모 모으기.** 처리 기록에 없는 플레이 메모 + Lab 메모 파일의 미완료 항목을 읽는다. 스크린샷은 메모 글과 `augments`·`offer`·`screen` 같은 필드로 대상을 정할 수 없을 때만 열어 본다(증강 선택 화면 등 HTML UI는 스크린샷에 찍히지 않는다). 메모의 `lv`, `augments`, `threat`, `mode`가 무엇을 말하는지 좁히는 데 도움이 된다.
 3. **해석.** 음성 받아쓰기라 오타가 많다. 아래 용어집과 메모 당시 `augments`로 실제 대상을 정한다. 같은 말이 두 번 반복된 건 한 번으로 본다. 해석이 갈려서 설계가 달라지는 경우에만 사용자에게 묻고, 나머지는 가장 그럴듯한 해석으로 진행한 뒤 보고에 “이렇게 이해했다”를 적는다.
 4. **코드 위치 찾기.** `explorer` 서브에이전트(Haiku)에게 메모 목록을 한 번에 주고 메모별 `file:line`과 “최근 커밋/미커밋 변경에 이미 반영됐는지”를 받는다.
 5. **나눠서 고치기.** [AGENTS.md](AGENTS.md)의 Subagent Orchestration을 따른다. 같은 파일(`mapdraw.js`, `gameRules.js`, `skills.js`, `skillBook.js` 등)에 몰린 메모와 이펙트·픽셀 아트 판단은 메인 세션이, 다른 작업과 파일이 겹치지 않는 독립 기능은 `implementer`(Sonnet)가 맡는다. 맡길 때 손대면 안 되는 파일 목록을 같이 준다.
