@@ -1072,9 +1072,14 @@ class EnemyArena {
       if (main && now<(state.firstBeatUntil||0)) factor*=3;
       // Critical hits: chance from the crit augments, x2 base damage.
       let critChance=mod.critChance+(mod.own.critTip&&tip?.3:0)+(mod.own.critExecute&&e.hp<=e.hpmax*.5?.25:0)+(mod.own.critStreak&&now<(state.critStreakUntil||0)?.3:0)+(mod.own.weakSpot?.15:0);
-      if (mod.own.critThrust&&caster&&skill.thrust) critChance=1;
+      if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
       const crit=critChance>0&&this.random()<critChance;
-      if (crit) {factor*=mod.critDamage;if (mod.own.critStreak) state.critStreakUntil=now+1500;if (mod.own.weakSpot) e.exposedUntil=now+3000;}
+      if (crit) {
+        const excessCrit=Math.max(0,critChance-1);
+        factor*=mod.critDamage+excessCrit*.5;
+        if (mod.own.critStreak) state.critStreakUntil=now+1500;
+        if (mod.own.weakSpot) e.exposedUntil=now+3000;
+      }
       if (main) state.lastHitAt=now;
       if (riposte && main) factor*=3;
       const hook={now,main,tip,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
@@ -1194,9 +1199,8 @@ class EnemyArena {
     const brinkHeal=brink?Math.round(dealt*.2):0;
     let critHeal=0;
     if (state.critHeal) {
-      if (now-(state.critHealWindow||0)>=1000) {state.critHealWindow=now;state.critHealed=0;}
-      critHeal=Math.max(0,Math.min(Math.round(state.critHeal),Math.round((player.hpmax||100)*.05)-(state.critHealed||0)));
-      state.critHealed=(state.critHealed||0)+critHeal;state.critHeal=0;
+      critHeal=Math.round(state.critHeal);
+      state.critHeal=0;
     }
     const breathHeal=this.breathe(id,player,state,mod,now);
     const nonVampHeal=Math.round((critHeal+breathHeal)*healFactor(player,mod));
@@ -1215,7 +1219,10 @@ class EnemyArena {
   // Follow-ups of a critical sword hit (critHeal/critChain/critShock/critBurst).
   critEffects(id,player,state,mod,e,at,damage,base,nx,ny,now) {
     const own=mod.own;
-    if (own.critHeal) state.critHeal=(state.critHeal||0)+(player.hpmax||100)*.01;
+    if (own.critHeal && now>=(state.critHealAt||0)) {
+      state.critHealAt=now+5000;
+      state.critHeal=(state.critHeal||0)+damage*.5;
+    }
     if (own.critShock && e.hp>0 && !(TYPES[e.type].fixed||e.fixed)) {
       const invMass=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       e.pushVx=(e.pushVx||0)+nx*700*invMass;e.pushVy=(e.pushVy||0)+ny*700*invMass;
