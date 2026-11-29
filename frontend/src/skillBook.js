@@ -179,8 +179,8 @@ const MOVED = [
 ];
 function T(id,code,name,description){return {id:id,code:code,tree:'skill',name:name,tier:'transcendent',description:description};}
 const TRANSCENDENT = [
-  T('rainbowKing','T-01','일곱 빛의 검왕','무지개빛 검 3개가 더 생겨 함께 돈다(길이 80%, 피해 60%). 본체 검으로 7번 맞힐 때마다 주변에 공격력의 160% 파동이 퍼진다.'),
-  T('timeSplitter','T-02','시간을 가르는 자','모든 QWER 대기시간이 15% 짧아진다. 공격 스킬을 쓰면 0.6초 뒤 같은 자리에서 70% 위력으로 한 번 더 터진다.'),
+  T('rainbowKing','T-01','일곱 빛의 검왕','같은 크기의 검 2자루가 더 생겨 모든 검이 무지개빛으로 빛난다. 검으로 77번 맞힐 때마다 뭔가 터집니다!'),
+  T('timeSplitter','T-02','시간을 가르는 자','모든 QWER 대기시간이 15% 짧아진다. 공격 스킬을 쓰면 0.6초 뒤 같은 자리에서 70% 위력으로 한 번 더 터지고, 지속형 스킬은 지속시간이 1.5배가 된다.'),
   T('endlessDance','T-03','끝나지 않는 검무','서로 다른 QWER 3개를 4초 안에 쓰면 4초 동안 검무 상태가 된다: 검 회전 +60%, 피해 +25%, 그리고 모든 스킬 대기시간 2초 환급.'),
   T('workshopHeart','T-04','무한 공방의 심장','8초마다 작은 검 인형 2개가 3초 동안 나타나 싸운다(공격력의 55%). 검 포탑과 인형의 피해가 35% 늘어난다.'),
   T('causalKnot','T-05','인과의 매듭','단 1회, 죽을 피해를 받으면 3초 전에 있던 자리로 돌아가 최대 체력 35%로 살아나고 1초 동안 무적이 된다.'),
@@ -210,6 +210,10 @@ function specFor(id,owned){
     ['recast','recasts','follow','after'].forEach(function(k){if(p[k]!==undefined)spec[k]=p[k];});
     if (p.speed===null) delete spec.speed;
   });
+  if ((owned||[]).indexOf('timeSplitter')>=0&&(id==='parryStance'||id==='swordWall')) {
+    if (spec.duration) spec.duration=Math.round(spec.duration*1.5);
+    spec.fx.forEach(function(f){if(f.ms)f.ms=Math.round(f.ms*1.5);});
+  }
   return spec;
 }
 module.exports={NEW_SKILLS,NEW_SPELLS,NEW_AUGMENTS,EXCLUSIVE,COMBOS,COMMONS,MOVED,TRANSCENDENT,CODES,specFor};

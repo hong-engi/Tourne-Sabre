@@ -50,11 +50,12 @@ function cooldownOf(player,id) {
   return skillDef(id).cooldown*mod.hasteCooldown*perSkill-(id==='giant'?mod.giantCooldownCut:0);
 }
 function durationOf(player,id,now) {
-  const mod=modifiers(player.augments);
+  const mod=modifiers(player.augments),ts=mod.own.timeSplitter?1.5:1;
   if (id==='reverse') return reverseSpinMs(player,now);
-  if (id==='giant') return mod.giantDuration;
-  if (id==='accel') return skillDef(id).duration-(mod.own.tempest?1000:0);
-  if (id==='turret') return skillDef(id).duration+(mod.turretTwin?3000:0);
+  if (id==='giant') return Math.round(mod.giantDuration*ts);
+  if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?1000:0))*ts);
+  if (id==='twinBlade') return Math.round(skillDef(id).duration*ts);
+  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?3000:0))*ts);
   return skillDef(id).duration;
 }
 function recharge(player,now) {
@@ -268,7 +269,7 @@ export function updateWeapon(player,now,dt) {
     s.aftershock=null;
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.

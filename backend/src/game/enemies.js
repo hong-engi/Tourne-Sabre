@@ -105,9 +105,9 @@ function bladePoses(player,arena) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?.8:1);
       if (!power) continue;
-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow)-/.test(blade);
-      const maxW=isScaled?Math.ceil(60*mod.width):60;
-      const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*1.1,165*mod.length*mod.fortressLength*2.5)):120;
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow)-/.test(blade);
+      const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
+      const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
       if (Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(summon?2200:700)) {pose.x=q.x;pose.y=q.y;}
       if (!groups.has(blade)) groups.set(blade,[]);
@@ -1102,7 +1102,7 @@ class EnemyArena {
           .forEach(o=>this.damageEnemy(o,Math.round(base*1.4),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now));
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
-      if (mod.knockback && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*560*invMass;e.pushVy=(e.pushVy||0)+dy/distance*560*invMass;e.staggerUntil=now+250;}
+      if ((mod.knockback||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {const kb=blade==='sk-giantRainbow-0'?1100:560;e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;e.staggerUntil=now+250;}
       if (main && skill.giant && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*500*invMass;e.pushVy=(e.pushVy||0)+dy/distance*500*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}

@@ -178,7 +178,6 @@ export function bookWeapon(player,now,dt){
     if(!b.blades.nebula)b.blades.nebula={count:2,r:95,w:20,h:46,power:.45,until:b.nebulaUntil,speed:2.6,angle:0};
     else b.blades.nebula.until=b.nebulaUntil;
   }
-  if(mod.own.rainbowKing)b.blades.rainbow={count:3,r:0,w:34,h:80,power:.6,until:now+1000,speed:0,rainbow:true};
   const phase=now<b.phaseUntil;
   const cleanse=now<b.cleanseUntil;
   return {speed,spin,length,phase,cleanse};
@@ -204,6 +203,7 @@ export function bookBlades(player,now,dt,blades){
   }
   // X-W01: a 70%-length back blade while giant.
   if(mod.own.xW01&&now<(s.until.giant||0))blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:15+player.sw_h*.35,sw_w:player.sw_w,sw_h:player.sw_h*.7,power:2});
+  if(b.giantRainbowUntil>now)blades.push({blade:'sk-giantRainbow-0',sw_angle:(player.sw_angle+Math.PI)%(Math.PI*2),sw_r:15+player.sw_h*1.5,sw_w:player.sw_w*1.4,sw_h:player.sw_h*3,power:2,rainbow:true});
 }
 // Server answers to an attack request.
 export function applyBookResult(player,result,now){
@@ -258,6 +258,9 @@ export function applyBookResult(player,result,now){
   if(f.dawn){b.buffs.push({speed:1.2,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
   if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:1.25,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
+  if(f.rainbowSpin)b.buffs.push({spin:1.77,until:now+f.rainbowSpin});
+  if(f.rainbowSpeed)b.buffs.push({speed:1.77,until:now+f.rainbowSpeed});
+  if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
   if(f.outStep)b.outStepUntil=now+f.outStep;
   if(f.knotUsed)b.knotUsed=true;
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};

@@ -296,7 +296,7 @@ function modifiers(owned) {
     momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**(n('momentum')+(has('xE02')?1:0)+(has('pursuit')?1:0))*(has('mirror')?.8:1), xpScale:(has('harvest')?1.25:1)*(has('scent')?1.25:1), contactTaken:has('thorns')?.2:1,
     damageScale:(has('glassCannon')?1.5:1)*(has('titanForm')?2:1)*(has('debt')?1.5:1),
     healScale:has('debt')?.5:1, magnet:has('scent'),
-    thrustCharges:has('twin')?3:1, extraBlades:(has('extraBlade')?1:0)+(has('bladeStorm')?2:0),
+    thrustCharges:has('twin')?3:1, extraBlades:(has('extraBlade')?1:0)+(has('bladeStorm')?2:0)+(has('rainbowKing')?2:0),
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
     tip:has('tip'),quake:has('quake'),pursuit:has('pursuit'),execute:has('execute'),
     twin:has('twin'),spoils:has('spoils'),immortal:has('immortal'),

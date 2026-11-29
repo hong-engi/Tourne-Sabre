@@ -17,7 +17,7 @@ const SUMMON_POWER={turret:1.35};
 // Extra blades the client may draw for the expansion. Power is server-owned.
 const SK_BLADES={
   kingsMarch:{power:.65},giantBack:{power:2},
-  nebula:{power:.45},rainbow:{power:.6},heart:{power:.55},
+  nebula:{power:.45},rainbow:{power:.6},heart:{power:.55},giantRainbow:{power:2},
 };
 
 function zoneShape(z){return {kind:z.shape==='ring'?'circle':z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread};}
@@ -355,6 +355,13 @@ const methods={
         const echoKind=own.timeSplitter?'timeSplitter':'echoArt';
         attackZones.forEach((z,idx)=>this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,armAt:z.armAt+600,nextAt:z.nextAt+600,until:z.until+600,power:z.power*echo,hitIds:new Set(),copy:true,follow:false,echo:echoKind,echoLead:idx===0,castX:ctx.pos.x,castY:ctx.pos.y})));
       }
+    } else if (isQ&&own.timeSplitter) {
+      const a=Math.atan2(ctx.dy,ctx.dx),echoMeta={copy:true,follow:false,echo:'timeSplitter',echoLead:true,castX:ctx.pos.x,castY:ctx.pos.y};
+      if (skill==='reverse') this.addZone(ctx,skill,{shape:'circle',at:'self',r:170,delay:600,last:300,power:.7},echoMeta);
+      else if (skill==='thrust') this.addZone(ctx,skill,{shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay:600,power:.7*2.4*mod.pierce},echoMeta);
+      else if (skill==='dash') this.addZone(ctx,skill,{shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay:600,power:.7*1.8*mod.momentumDamage},echoMeta);
+      else if (skill==='boomerang') this.addZone(ctx,skill,{shape:'line',at:'self',len:Math.min(650,Math.round(320*mod.longThrow)),w:Math.round(45*mod.throwSize),delay:600,power:.7*1.5},echoMeta);
+      else if (skill==='slam') this.addZone(ctx,skill,{shape:'circle',at:'self',r:260,delay:600,power:.7*2.5},echoMeta);
     }
     if (own.heatLeft&&rules.MOVERS.includes(skill)&&this.icd(sk,'heatLeft',2000,now))
       this.addZone(ctx,'heatLeft',{shape:'circle',at:'self',r:100,delay:500,power:1,warn:true});
@@ -703,13 +710,39 @@ const methods={
     if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=5) {sk.tipHits=0;sk.tipBuffUntil=now+4000;}
     if (own.kindling) {const k=e.kindle&&e.kindle.by===id?e.kindle:{by:id,n:0,at:0};k.n++;if (k.n>=4&&now>=k.at){k.n=0;k.at=now+4000;this.burn(e,id,Math.max(1,Math.round(ctx.base*.2)),now);}e.kindle=k;}
     if (own.xF04&&e.burnUntil>now&&state.igniteUntil>now) {const r=e.reignite&&e.reignite.by===id?e.reignite:{by:id,n:0};r.n++;if (r.n>=3){r.n=0;ctx.after.push(()=>this.damageEnemy(e,Math.round(ctx.base),id,{flags:{aug:'reignite'}},now));}e.reignite=r;}
+    if (own.rainbowKing&&now>=(sk.rainbowPauseUntil||0)&&++sk.sevenHits>=77) {
+      sk.sevenHits=0;
+      const pick=Math.floor(this.random()*7);
+      if (pick===0) {
+        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'rainbowKing',shape:'circle',x:player.x,y:player.y,r:320,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:5,push:600,base:ctx.base,hitIds:new Set(),aug:true});
+      } else if (pick===1) {
+        sk.buffs.push({dmg:.77,steal:0,until:now+7000});
+        sk.rainbowPauseUntil=now+7000;
+        sk.flags.rainbowSpin=7000;
+      } else if (pick===2) {
+        this.giveHeal({sk,player,mod,now},.15*H(player));
+        this.giveShield({sk,player,now},.2*H(player),7000);
+        sk.flags.rainbowSpeed=7000;
+      } else if (pick===3) {
+        this.enemies.filter(o=>o.hp>0&&near(o,player)<420+o.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,7)
+          .forEach(o=>this.damageEnemy(o,Math.round(ctx.base*7.77),id,{flags:{lightning:true,aug:'rainbowKing',fromX:player.x,fromY:player.y}},now));
+      } else if (pick===4) {
+        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeRain',tag:'rain',shape:'circle',x:player.x,y:player.y,r:340,born:now,armAt:now,nextAt:now,every:1000,ticksLeft:7,until:now+7000,power:1.2,base:ctx.base,status:{slow:[.6,700]},hitIds:new Set(),aug:true,follow:true});
+      } else if (pick===5) {
+        sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giantRainbow=now+7000;
+        sk.rainbowPauseUntil=now+7000;
+        sk.flags.giantRainbow=7000;
+      } else {
+        const baseA=Number.isFinite(player.sw_angle)?player.sw_angle:0;
+        for (let k=-3;k<=3;k++) {
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'needleRain',tag:'needle'+((k+3)%5),shape:'line',x:player.x,y:player.y,angle:baseA+k*10*Math.PI/180,len:520,w:48,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+320,power:4.9,push:520,base:ctx.base,hitIds:new Set(),aug:true});
+        }
+      }
+      sk.flags.rainbowProc=pick+1;
+    }
     if (ctx.main) {
       sk.hits++;
       if (own.nebula&&sk.hits%8===0&&this.icd(sk,'nebula',5000,now)) {sk.nebulaUntil=now+3000;sk.flags.nebula=3000;}
-      if (own.rainbowKing&&++sk.sevenHits>=7&&this.icd(sk,'rainbow',1500,now)) {
-        sk.sevenHits=0;
-        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'rainbowKing',shape:'circle',x:e.x,y:e.y,r:150,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:1.6,base:ctx.base,hitIds:new Set(),aug:true});
-      }
       sk.distinct=sk.distinct.filter(d=>now-d.at<1000);
       if (!sk.distinct.some(d=>d.id===e.id)) sk.distinct.push({id:e.id,at:now});
       if (own.turnEconomy&&new Set(sk.distinct.map(d=>d.id)).size>=5&&this.icd(sk,'turn',4000,now)) {sk.distinct=[];sk.refunds.push({longest:true,ms:1000});}
@@ -791,6 +824,7 @@ const methods={
     if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?SK_BLADES[kind].power:0;
     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
     if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power:0;
+    if (kind==='giantRainbow') return own.rainbowKing&&active('giantRainbow')?SK_BLADES[kind].power:0;
     return 0;
   },
 };

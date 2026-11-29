@@ -407,7 +407,9 @@ const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
 const paintOrb=(ctx,w,h,radius)=>{circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
+  if(p.combatState?.rainbow){ctx.save();ctx.filter=`hue-rotate(${(time/8)%360}deg) saturate(2.2) brightness(1.2)`;}
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
+  if(p.combatState?.rainbow)ctx.restore();
   // Tip augments: the outer 20% of the blade glows so the sweet spot reads.
   if(p.combatState?.tipGlow){
     const pulse=reduced?.7:.6+.25*Math.sin(time/110),d=p.r+p.sw_r+p.sw_h*.4;
@@ -459,10 +461,11 @@ function extraBlades(ctx,p,time,reduced){
       ctx.restore();
       continue;
     }
-    // T-01 rainbow swords: each blade a different hue (quantized for sprite cache hits).
-    if(b.rainbow){const hue=Math.round(((Number(b.blade.slice(-1))*120+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
+    // T-01 rainbow swords: all swords shimmer with rainbow hues (quantized for sprite cache hits).
+    const isRainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
+    if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},orb?paintOrb:paintSabre);
-    if(b.rainbow)ctx.restore();
+    if(isRainbow)ctx.restore();
   }
 }
 function drawSpectralKnight(ctx,{r=25,faceLeft=false,filter='none',glow=null,alpha=1,chroma=false,scanlines=false,sword=null,reduced=false}={}){

@@ -294,3 +294,16 @@ test('vampLord converts half of overheal into a 3s shield up to 12% max HP',()=>
  assert.equal(row.shield,24,'capped at 12% of 200');
  playerdb.clear();
 });
+test('rainbowKing adds 2 full-size blades and triggers a random effect every 77 hits across all swords',()=>{
+ const {modifiers}=rules;
+ assert.equal(modifiers(['rainbowKing']).extraBlades,2);
+ const a=arena(),p=pl(['reverse','giant','accel','thrust'],['rainbowKing']);
+ const e=foe(a,p,0,-90,10000);e.fixed=true;
+ const poses=[{blade:'storm-0',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,power:1}];
+ let procs=0;
+ for(let i=0;i<77;i++){
+  const r=a.attack({...p,poses},1000+i*1000);
+  if(r.flags.rainbowProc){procs++;assert.ok(r.flags.rainbowProc>=1&&r.flags.rainbowProc<=5);}
+ }
+ assert.ok(procs>=1,'77th hit triggers one of 5 random effects');
+});
