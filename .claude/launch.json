@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start", "--prefix", "frontend"],
+      "env": {"BROWSER": "none", "PORT": "3000", "NODE_OPTIONS": "--openssl-legacy-provider"},
+      "port": 3000
+    }
+  ]
+}

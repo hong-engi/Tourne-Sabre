@@ -236,9 +236,11 @@ const methods={
       add('turretWell',{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000});
       add('turretWell',{shape:'circle',at:'self',r:240,delay:3000,power:2.2,tag:'wellEnd'});
     }
-    if (skill==='ghost'&&own.stormTrail) {
-      const ghost=def('ghost'),dur=(ghost&&ghost.duration)||6000,ms=dur+(own.xD02?Math.round(dur*.1):0);
-      sk.trail={until:now+ms,r:55,last:2000,power:.9,base:ctx.base,lx:null,ly:null};
+    if (skill==='ghost') {
+      // Remember the ghost window so 폭풍의 궤적 picked mid-ghost starts at once.
+      const ghost=def('ghost'),dur=(ghost&&ghost.duration)||6000;
+      sk.ghostUntil=now+dur+(own.xD02?Math.round(dur*.1):0);
+      if (own.stormTrail) sk.trail={until:sk.ghostUntil,r:55,last:2000,power:.9,base:ctx.base,lx:null,ly:null};
     }
     if (skill==='boomerang'&&own.phoenix) for (const k of [-1,0,1])
       add('phoenix',{shape:'line',at:'self',len:360,w:60,angle:k*20*Math.PI/180,power:1.5,status:{burn:[.4,3000]},tag:'phoenix'});
@@ -337,6 +339,10 @@ const methods={
       sk.leapt=true;
       const z=this.addZone(ctx,'magnetLeap',{shape:'circle',at:'self',r:140,power:1.2,push:520,tag:'land'});
       if (z) z.pushOut=true;
+      // The leap also cuts every enemy on the line from the take-off point up to
+      // the landing circle (enemies inside it take only the landing hit).
+      const {origin,pos}=ctx,len=Math.hypot(pos.x-origin.x,pos.y-origin.y)-140;
+      if (len>20) this.addZone(ctx,'magnetLeap',{shape:'line',at:'origin',len,w:80,power:1,tag:'leapPath'},{angle:Math.atan2(pos.y-origin.y,pos.x-origin.x)});
       return;
     }
     if (skill==='turret'&&own.xR02&&!ctx.burst.leap&&n<1&&within(9000)&&Number.isFinite(ctx.burst.tx)&&Number.isFinite(ctx.burst.ty)) {
@@ -810,7 +816,10 @@ const methods={
   },
   // Trails (E12) sample the player's position on each attack.
   sampleTrail(player,state,now){
-    const sk=this.sk(state),t=sk.trail;if (!t||now>=t.until) return;
+    const sk=this.sk(state);
+    if ((!sk.trail||now>=sk.trail.until)&&sk.ghostUntil>now&&modifiers(player.augments).own.stormTrail)
+      sk.trail={until:sk.ghostUntil,r:55,last:2000,power:.9,base:this.skillBase(player,modifiers(player.augments),sk,now),lx:null,ly:null};
+    const t=sk.trail;if (!t||now>=t.until) return;
     if (t.lx!==null&&Math.hypot(player.x-t.lx,player.y-t.ly)<60) return;
     t.lx=player.x;t.ly=player.y;
     this.zones.push({id:`z-${++this.sequence}`,owner:String(player._id),skill:'stormTrail',shape:'circle',x:player.x,y:player.y,r:t.r,born:now,armAt:now,nextAt:now,every:1000,ticksLeft:2,until:now+t.last,power:t.power,base:t.base,hitIds:new Set()});

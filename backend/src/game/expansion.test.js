@@ -191,6 +191,17 @@ test('spell and skill hooks: time shell on heal, fortress shield on giant, phoen
  const state=a.attackState.get('p');assert.ok(state.sk.record&&state.sk.record.until===4000,'time shell');
  assert.ok(state.sk.trail&&state.sk.trail.until>1000,'storm trail');
 });
+test('storm trail picked while already ghosted starts leaving marks at once',()=>{
+ const a=arena(),p=pl(['giant','boomerang','accel','thrust'],[],['ghost','heal']);
+ a.attack(p,900);a.attack({...p,bursts:[cast('ghost')]},1000);
+ const q={...p,augments:['stormTrail']};
+ a.attack(q,1100);
+ assert.equal(a.zones.filter(z=>z.skill==='stormTrail').length,1,'first mark right after the pick');
+ a.attack({...q,x:100},1200);
+ assert.equal(a.zones.filter(z=>z.skill==='stormTrail').length,2,'keeps marking while moving');
+ a.attack({...q,x:300},8000);
+ assert.equal(a.zones.filter(z=>z.skill==='stormTrail'&&z.born===8000).length,0,'stops after the ghost ends');
+});
 test('periodic augments: gravity well waits for a target, sanctuary and time garden open at the player',()=>{
  const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['gravityWell','sanctuary','timeGarden']);
  a.attack(p,900);a.step([p],1000);
@@ -212,7 +223,15 @@ test('magnet leap lands once per turret with a shove',()=>{
  a.attack({...p,bursts:[{kind:'recast',id:'turret',leap:true,x:0,y:0,ox:200,oy:0,dx:0,dy:-1}]},1500);
  a.step([p],1520);assert.equal(1000-e.hp,12);assert.ok(e.pushVx>100,'pushed outward');
  a.attack({...p,bursts:[{kind:'recast',id:'turret',leap:true,x:0,y:0,ox:200,oy:0,dx:0,dy:-1}]},1800);
- assert.equal(a.zones.filter(z=>z.skill==='magnetLeap').length,1,'once per turret');
+ assert.equal(a.zones.filter(z=>z.skill==='magnetLeap'&&z.tag==='land').length,1,'once per turret');
+});
+test('magnet leap cuts enemies on the path from the take-off point to the turret',()=>{
+ const a=arena(),p=pl(['turret','giant','accel','thrust'],['magnetLeap']);
+ a.attack({...p,bursts:[cast('turret')]},1000);
+ const mid=foe(a,p,300,0),off=foe(a,p,300,200);
+ a.attack({...p,bursts:[{kind:'recast',id:'turret',leap:true,x:0,y:0,ox:600,oy:0,dx:0,dy:-1}]},1500);
+ a.step([p],1520);
+ assert.ok(mid.hp<1000,'enemy on the leap line is hit');assert.equal(off.hp,1000,'enemy off the line is untouched');
 });
 test('xW01 giantBack deals 200% attack power at full 70% scaled length',()=>{
  const a=arena(),p=pl(['giant','accel','reverse','thrust'],['xW01','colossus']);

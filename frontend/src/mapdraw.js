@@ -440,18 +440,16 @@ function blade(ctx,p,time,reduced){
   if(p.combatState?.rainbow){ctx.save();ctx.filter=`hue-rotate(${(time/8)%360}deg) saturate(2.2) brightness(1.2)`;}
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
   if(p.combatState?.rainbow)ctx.restore();
-  // Tip augments: the outer 20% of the blade glows so the sweet spot reads.
-  if(p.combatState?.tipGlow){
-    const pulse=reduced?.7:.6+.25*Math.sin(time/110),d=p.r+p.sw_r+p.sw_h*.4;
-    ctx.save();ctx.rotate(-p.sw_angle);ctx.translate(0,-d);
-    ctx.globalCompositeOperation='lighter';
-    if(!reduced){ctx.shadowColor='#ffe9a0';ctx.shadowBlur=14;}
-    ctx.beginPath();ctx.ellipse(0,0,Math.max(6,p.sw_w*.45),p.sw_h*.11,0,0,Math.PI*2);
-    ctx.fillStyle=`rgba(255,236,160,${.38*pulse})`;ctx.fill();
-    ctx.beginPath();ctx.ellipse(0,0,Math.max(3,p.sw_w*.18),p.sw_h*.08,0,0,Math.PI*2);
-    ctx.fillStyle=`rgba(255,255,235,${.55*pulse})`;ctx.fill();
-    ctx.restore();
-  }
+  if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h);
+}
+// Tip augments: recolour the sword's own pixels in its outer 20% (the sweet
+// spot) a warm gold, with no glow or sparkle around it.
+function paintTip(ctx,angle,radius,w,h){
+  ctx.save();ctx.rotate(-angle);
+  ctx.beginPath();ctx.rect(-w,-radius-h/2,w*2,h*.2);ctx.clip();
+  ctx.filter='sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.15)';
+  paintSabre(ctx,w,h,radius);
+  ctx.restore();
 }
 // The doubleEdge back blade and orbs travel with the player.
 function extraBlades(ctx,p,time,reduced){
@@ -496,6 +494,7 @@ function extraBlades(ctx,p,time,reduced){
     if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},orb?paintOrb:paintSabre);
     if(isRainbow)ctx.restore();
+    if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h);
   }
 }
 function drawSpectralKnight(ctx,{r=25,faceLeft=false,filter='none',glow=null,alpha=1,chroma=false,scanlines=false,sword=null,reduced=false}={}){
@@ -1124,15 +1123,25 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       hazardShape(ctx,h,radius);
       ctx.fillStyle=`rgba(${slashTint},.08)`;ctx.fill();
       ctx.strokeStyle=`rgba(${slashTint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
-      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
-      ctx.fillStyle=`rgba(${slashTint},.45)`;ctx.fill();
       if(h.redSabre){
-        ctx.save();
-        ctx.rotate(cur+Math.PI/2);
-        ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
-        paintSabre(ctx,34,h.length*.72,h.length*.56);
-        ctx.restore();
+        // The swing itself is the effect: a real sword sweeping the cone with a
+        // few fading afterimages, plus only a thin red edge where it has cut.
+        const dir=h.sweepReverse?-1:1;
+        ctx.beginPath();ctx.arc(0,0,h.length*.92,h.sweepReverse?cur:Math.max(a0,cur-.9),h.sweepReverse?Math.min(a1,cur+.9):cur);
+        ctx.strokeStyle=`rgba(${slashTint},.7)`;ctx.lineWidth=2.5;ctx.stroke();
+        ctx.filter='sepia(.45) saturate(1.8) hue-rotate(-25deg)';
+        for(let k=reduced?0:3;k>=0;k--){
+          const at=cur-dir*k*.16;
+          if(at<a0-.01||at>a1+.01)continue;
+          ctx.save();ctx.globalAlpha*=k?.22/k:1;
+          ctx.rotate(at+Math.PI/2);
+          paintSabre(ctx,44,h.length*.8,h.length*.55);
+          ctx.restore();
+        }
+        ctx.filter='none';
       }else{
+        ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
+        ctx.fillStyle=`rgba(${slashTint},.45)`;ctx.fill();
         ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
         ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
       }
@@ -1681,7 +1690,7 @@ function feedback(ctx,camera,width,height,time,reduced){
         }
         for(let i=0;i<8;i++){const a=(fx.seed||0)+i*TAU/8;ctx.strokeStyle=`rgba(200,160,90,${.7*(1-t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*30,y+Math.sin(a)*30);ctx.lineTo(x+Math.cos(a+.12)*150*snap,y+Math.sin(a+.12)*150*snap);ctx.lineTo(x+Math.cos(a-.05)*250*snap,y+Math.sin(a-.05)*250*snap);ctx.stroke();}
       }
-      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],crit:[120,'#ff6b6b',380],quake:[160,'#e6c87f',450],heal:[50,'#a8f0a0',600],ghost:[44,'#9eeaff',500],blink:[30,'#b6e4ff',350]};
+      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],crit:[120,'#ff6b6b',380],quake:[160,'#e6c87f',450],blink:[30,'#b6e4ff',350]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='balloonPop'&&elapsed<240){

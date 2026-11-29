@@ -36,7 +36,7 @@ const NEW_SKILLS = [
   // W: defence and blade buffs
   {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:1000,description:'1초 동안 받는 피해가 90% 줄어든다 · 처음 0.5초 동안 받는 모든 공격마다 주변 적에게 공격력의 120%로 반격한다.',
     fx:[{t:'guard',dr:.9,ms:1000},{t:'parry',ms:500,power:1.2,r:150}]},
-  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 바람처럼 일렁이는 검의 장벽을 3초 동안 세운다 · 벽에 닿은 적은 공격력의 80% 피해를 입고 멀리 밀려난다(같은 적은 0.5초에 한 번). 적 투사체도 막아 준다(반사가 있으면 되돌아가고, 반짝이는 파편이 있으면 파편이 튄다). 보스는 지나오지만 피해는 받는다. 몰려오는 적과 원거리 공격을 한꺼번에 끊을 때 쓴다.',
+  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 바람처럼 일렁이는 검의 장벽을 3초 동안 세운다 · 벽에 닿은 적은 공격력의 80% 피해를 입고 멀리 밀려난다(같은 적은 0.5초에 한 번). 적 투사체도 막아 준다(반사가 있으면 되돌아가고, 반짝이는 파편이 있으면 파편이 튄다). 보스는 지나오지만 피해는 받는다.',
     fx:[{t:'wall',off:120,len:240,ms:3000,power:.8,push:620}]},
 ];
 const NEW_SPELLS = [
@@ -44,7 +44,7 @@ const NEW_SPELLS = [
     fx:[{t:'shots',r:120,ms:2000,max:4}]},
   {id:'bladeVeil',code:'W03',line:'D',name:'검막',cooldown:12000,duration:4000,description:'4초 동안 최대 체력의 18%만큼 피해를 대신 막아 주는 보호막을 두르고, 그동안 검이 15% 더 빨리 돈다 · 보호막이 깨질 때 남는 초과 피해는 체력으로 넘어오지 않는다.',
     spin:[1.15,4000],fx:[{t:'shield',pct:.18,ms:4000,src:'veil'}]},
-  {id:'decoy',code:'D04',line:'D',name:'미끼',cooldown:20000,duration:0,description:'그 자리에 미끼를 세운다 · 주변의 적은 보스까지 나 대신 미끼를 쫓아가 공격한다. 미끼 체력은 내 최대 체력의 2배이고, 부서질 때까지 남는다(한 번에 하나). 도망칠 틈을 만들 때 쓴다.',fx:[{t:'decoy',r:260,hp:2}]},
+  {id:'decoy',code:'D04',line:'D',name:'미끼',cooldown:20000,duration:0,description:'그 자리에 미끼를 세운다 · 주변의 적은 보스까지 나 대신 미끼를 쫓아가 공격한다. 미끼 체력은 내 최대 체력의 2배이고, 부서질 때까지 남는다(한 번에 하나).',fx:[{t:'decoy',r:260,hp:2}]},
   {id:'markShot',code:'D05',line:'D',name:'눈표',cooldown:18000,duration:0,description:'앞쪽으로 표식 화살을 쏜다. 처음 맞은 적은 공격력의 60% 피해를 입고 1.5초 동안 40% 느려진다. 3초 안에 다시 누르면 그 적 앞까지 무적 상태로 돌진하고, 도착한 곳 주변 적에게 공격력의 100% 피해를 주며 밀쳐낸다.',
     recast:3000,fx:[hit({shape:'line',at:'self',len:500,w:60,power:.6,first:true,status:{slow:[.6,1500]},mark:{ms:3000,tag:'eye'}})]},
   {id:'bloodFuel',code:'F07',line:'F',name:'피의 연료',cooldown:24000,duration:6000,description:'6초 동안 직접 주는 피해가 50% 오르고, 준 피해의 15%만큼 체력을 회복한다.',fx:[{t:'buff',dmg:.5,ms:6000,steal:.15}]},
@@ -140,7 +140,7 @@ const MOVED = [
     {requires:'heal',exclusive:true}),
   U('fortress','X-W01-F','움직이는 성채','prismatic','titan','거대 검을 쓰면 지속시간 동안 최대 체력의 25%에 해당하는 보호막을 얻고 검 길이에 ×1.3배가 적용됩니다.',
     {requires:'giant',exclusive:true}),
-  U('hookStep','X-E02-H','갈고리 발걸음','gold','lance','돌진 베기가 앞쪽 400 안의 가장 가까운 적을 향해 저절로 방향을 잡는다 · 그 적에게 공격력의 80% 피해를 더 주고, 돌진 무적 시간이 0.4초 늘어난다. 도망가는 적을 확실히 붙잡을 때 쓴다.',
+  U('hookStep','X-E02-H','갈고리 발걸음','gold','lance','돌진 베기가 앞쪽 400 안의 가장 가까운 적을 향해 저절로 방향을 잡는다 · 그 적에게 공격력의 80% 피해를 더 주고, 돌진 무적 시간이 0.4초 늘어난다.',
     {requires:'dash',exclusive:true}),
   U('afterimage','X-E02-A','잔영 보법','gold','lance','돌진 베기를 쓰면 출발한 자리에 잔영이 남는다 · 0.6초 뒤 잔영이 주변(반경 100)을 베어 공격력의 100% 피해를 준다.',
     {requires:'dash',exclusive:true,preview:{fx:[{t:'hit',shape:'circle',at:'self',r:100,delay:600,power:1,tag:'echo'}]}}),
@@ -150,7 +150,7 @@ const MOVED = [
     {requires:'dash',exclusive:true,preview:{fx:[{t:'hit',shape:'cone',at:'self',len:300,spread:50*R,delay:260,power:1.8}]}}),
   U('beatWalk','X-E02-B','박자 걷기','silver','lance','돌진 베기를 쓴 뒤 1.2초 동안 검으로 벤 적마다 공격력의 50% 피해가 더해진다(적마다 한 번).',
     {requires:'dash',exclusive:true}),
-  U('magnetLeap','X-R02-M','자력 도약','gold','titan','검 포탑이 서 있을 때 포탑 스킬을 다시 누르면 포탑 자리로 도약한다 · 착지한 곳 주변(반경 140) 적에게 공격력의 120% 피해를 주고 밀쳐낸다(포탑 하나에 한 번). 포탑으로 적을 모아 두고 뛰어들 때 쓴다.',
+  U('magnetLeap','X-R02-M','자력 도약','gold','titan','검 포탑이 서 있을 때 포탑 스킬을 다시 누르면 포탑 자리로 도약한다 · 지나간 길 위의 적에게 공격력의 100%, 착지한 곳 주변(반경 140) 적에게 공격력의 120% 피해를 주고 밀쳐낸다(포탑 하나에 한 번).',
     {requires:'turret',exclusive:true,preview:{fx:[{t:'hit',shape:'circle',at:'point',off:160,r:140,delay:400,power:1.2}]}}),
   U('turretWell','X-R02-G','포탑 중력장','gold','titan','검 포탑을 세우면 포탑 자리에 3초 동안 중력 우물이 생긴다 · 주변 적을 포탑 쪽으로 끌어당기고, 끝날 때 폭발해 공격력의 220% 피해를 준다.',
     {requires:'turret',exclusive:true,preview:{fx:[{t:'hit',shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},{t:'hit',shape:'circle',at:'self',r:240,delay:3000,power:2.2,tag:'wellEnd'}]}}),

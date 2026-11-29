@@ -1,0 +1,64 @@
+# 메모 반영 가이드 (플레이 음성 메모 + Lab 메모)
+
+사용자가 “메모해 놓은 것 고쳐 줘”, “메모 확인해 줘”, “음성 메모 반영해 줘”, “플레이 메모 봐 줘”처럼 말하면 이 문서대로 진행한다. 사용자가 범위를 좁히지 않았다면 아래 세 군데를 모두 본다.
+
+## 1. 메모가 있는 곳
+
+| 종류 | 파일 | 처리 규칙 |
+| --- | --- | --- |
+| 플레이 메모 (ESC·T 음성/타이핑) | `backend/logs/play/memos.jsonl` (한 줄에 메모 하나) | 이 문서 |
+| 메모 스크린샷 | `backend/logs/play/<memo.screenshot>` (`shots/…png/jpg`) | 메모를 해석할 때 반드시 Read로 열어 본다 |
+| 그 판의 전체 기록 | `backend/logs/play/index.jsonl` → `file`, 메모의 `player`·`runStartedAt`로 찾는다 | 메모 앞뒤 상황(받은 피해, 적 구성, 증강)을 확인할 때 |
+| Lab 몬스터 메모 | `ENEMY_NOTES.json` | [LAB.md](LAB.md) + `.agents/skills/lab-check/SKILL.md` (완료 메모 삭제 규칙 포함) |
+| Lab 스킬/주문/증강 피드백 | `tools/feedback/feedback.json` | `.agents/skills/feedback-workflow/SKILL.md` (삭제·수정은 명시적 허락 필요) |
+
+`backend/logs/`는 gitignore 대상이다. `memos.jsonl`은 게임이 계속 덧붙이는 파일이니 **수정하거나 지우지 않는다**.
+
+### 처리 기록: `backend/logs/play/memos.handled.jsonl`
+
+이미 처리한 플레이 메모는 이 파일에 한 줄씩 남긴다. 메모의 `at`이 키다.
+
+```json
+{"at":"2026-11-29T15:47:47.555Z","status":"done","summary":"유체화 시전 시 파란 원 제거","handledAt":"2026-11-30","files":["frontend/src/mapdraw.js"]}
+```
+
+- `status`: `done`(구현·검증 완료), `partial`(일부만, `summary`에 남은 것), `skipped`(정보성이거나 사용자가 보류), `question`(사용자 답이 필요함).
+- 다음 요청 때는 이 파일에 `done`/`skipped`로 없는 메모만 대상으로 삼는다. `partial`/`question`은 다시 본다.
+
+## 2. 진행 순서
+
+1. **동시 작업 확인.** `git status`, `git log -5`, 같은 폴더에서 돌고 있는 다른 세션을 확인한다. 다른 세션이 이미 맡은 메모(예: 그 세션 제목·최근 커밋과 같은 주제)는 건드리지 않고 보고에 적는다. 남의 미커밋 변경은 되돌리지 않는다.
+2. **새 메모 모으기.** 처리 기록에 없는 플레이 메모 + Lab 메모 파일의 미완료 항목을 읽는다. 스크린샷이 있으면 열어 본다. 메모의 `lv`, `augments`, `threat`, `mode`가 무엇을 말하는지 좁히는 데 도움이 된다.
+3. **해석.** 음성 받아쓰기라 오타가 많다. 아래 용어집과 메모 당시 `augments`로 실제 대상을 정한다. 같은 말이 두 번 반복된 건 한 번으로 본다. 해석이 갈려서 설계가 달라지는 경우에만 사용자에게 묻고, 나머지는 가장 그럴듯한 해석으로 진행한 뒤 보고에 “이렇게 이해했다”를 적는다.
+4. **코드 위치 찾기.** `explorer` 서브에이전트(Haiku)에게 메모 목록을 한 번에 주고 메모별 `file:line`과 “최근 커밋/미커밋 변경에 이미 반영됐는지”를 받는다.
+5. **나눠서 고치기.** [AGENTS.md](AGENTS.md)의 Subagent Orchestration을 따른다. 같은 파일(`mapdraw.js`, `gameRules.js`, `skills.js`, `skillBook.js` 등)에 몰린 메모와 이펙트·픽셀 아트 판단은 메인 세션이, 다른 작업과 파일이 겹치지 않는 독립 기능은 `implementer`(Sonnet)가 맡는다. 맡길 때 손대면 안 되는 파일 목록을 같이 준다.
+6. **관련 규칙.** 이펙트는 [EFFECT_DESIGN.md](EFFECT_DESIGN.md), 픽셀 아트는 [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md), 설명 문구는 AGENTS.md의 “Skill, spell and augment descriptions”, 진행·보스·스폰 구조는 [PVE_ROADMAP.md](PVE_ROADMAP.md).
+7. **테스트.** 동작이 바뀐 메모마다 회귀 테스트를 더한다. 마지막에 `test-runner`(Sonnet)로 백엔드·프론트 테스트를 돌린다.
+8. **눈으로 확인.** 개발 서버(:3000, `.claude/launch.json`의 `frontend-dev`)를 띄워 Lab에서 해당 적·스킬·증강을 직접 본다. 백엔드 변경은 `GET /map/player`가 비어 있을 때 supervisor가 재시작해야 반영된다. 사용자가 플레이 중이면 재시작을 강제하지 않는다. 확인이 끝나면 개발 서버를 끈다.
+9. **플레이 빌드.** 사용자가 :3001에서 플레이하므로 끝나면 `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend`로 다시 빌드한다(진행 중인 판은 끊기지 않는다).
+10. **기록과 보고.** 처리 기록 파일에 메모별 결과를 남기고, Lab 메모는 해당 스킬의 정리 규칙을 따른다. 보고는 메모별로 “메모 → 이해한 내용 → 바꾼 것 → 확인 방법”을 짧게, 그리고 못 한 것·확인 못 한 것을 따로 적는다. 커밋은 사용자가 시킬 때만 한다.
+
+## 3. 자주 놓치는 것
+
+- **화면에 안 보이는 원인이 서버 필드일 수 있다.** 그리기 코드가 `h.redSabre` 같은 필드를 쓰면, 그 필드가 `enemies.js`의 `state()` 직렬화(`hazards:…compactObj({...})`)에 실제로 들어가는지 확인한다. 2026-11-30 거울 결투가 칼 휘두르기가 이 이유로 한 번도 그려지지 않았다.
+- 사용자가 “다시 말하지만”이라고 하면 전에 고친 게 실제 화면에 반영되지 않았다는 뜻이다. 코드만 보지 말고 Lab에서 직접 본다.
+- 효과는 본체 검뿐 아니라 추가 검(칼날 성운 `sk-nebula-*`, `back` 등)에도 적용되는지 확인한다.
+- 플레이어 회복·버프에 원형 이펙트를 새로 넣지 않는다(EFFECT_DESIGN 1번).
+- 설명 문구에 “~할 때 쓴다” 같은 활용 조언을 넣지 않는다.
+
+## 4. 음성 받아쓰기 용어집
+
+받아쓰기에서 자주 틀리는 말과 실제 대상. 새로 확인한 것은 여기에 더한다.
+
+| 메모에 적힌 말 | 실제 | 코드 id |
+| --- | --- | --- |
+| 유채화 | 유체화 (주문) | `ghost` |
+| 검품, 검풍 (유체화와 함께) | 폭풍의 궤적 증강의 장판 | `stormTrail` |
+| 검풍 (돌진과 함께) | 후퇴 검풍 | `retreatGust` |
+| 소형 칼, 소형 카레 | 칼날 성운의 작은 검 (다른 후보: 검왕의 행진) | `nebula` / `kingsMarch` |
+| 검 휘두르는 정예병, 부채꼴 정예병 | 거울 결투가 | `duelist` |
+| 포탑으로 텔포 | 자력 도약 | `magnetLeap` |
+| 회복 주문 | 회복 | `heal` |
+| 개구리다, 개구림 | 구리다 (보기 안 좋다) | — |
+| 개사기, 개삭 | 너무 강하다 (너프 요청) | — |
+| 검 끝 | 칼끝 일격 등 검 끝 증강 (`tipGlow`) | `tip`, `quake`, `critTip`, `tipWatch` |

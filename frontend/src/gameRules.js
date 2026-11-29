@@ -128,7 +128,7 @@ const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];
 const SPELLS = [
   {id:'blink',name:'점멸',cooldown:12000,duration:180,distance:210,description:'이동 방향으로 210만큼 순식간에 돌진한다 · 지나가는 길의 적을 크게 밀쳐내고 날아오는 투사체를 되돌려 보낸다. 돌진하는 동안 무적'},
   {id:'ghost',name:'유체화',cooldown:20000,duration:6000,description:'6초간 이동 속도 ×1.45 · 적을 통과하고 몸 충돌 피해를 받지 않는다'},
-  {id:'heal',name:'회복',cooldown:25000,duration:5000,amount:.3,description:'5초 동안 최대 체력의 30%를 서서히 회복한다 (매초 6%)'},
+  {id:'heal',name:'회복',cooldown:35000,duration:5000,amount:.3,description:'5초 동안 최대 체력의 30%를 서서히 회복한다 (매초 6%)'},
   {id:'ignite',name:'점화',cooldown:20000,duration:7000,description:'7초간 검에 불이 붙는다 · 벤 적은 3초간 불타며 매초 공격력 40% 피해'},
   {id:'barrier',name:'방벽',cooldown:30000,duration:10000,amount:.5,description:'10초간 최대 체력 50%만큼 피해를 막는 보호막'},
   {id:'exhaust',name:'탈진',cooldown:20000,duration:3000,radius:300,description:'주변 적을 3초간 60% 느리게 하고, 그 적이 주는 피해를 40% 줄인다'},

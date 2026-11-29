@@ -13,6 +13,7 @@ const REHIT_MS=900;
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
 const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
 // PvE boss arena: the field closes from 1100 to 560 around player and boss.
+const BOSS_VACUUM_MS=1000;
 const BOSS_RING_R=560,BOSS_RING_FROM=1100,BOSS_RING_SHRINK_MS=3500;
 const STALKER_RANGE=520,STALKER_RAMP_RATE=38,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
@@ -629,7 +630,7 @@ class EnemyArena {
     for (const [key,until] of this.sourceImmunity) if (until<=now || !alive.has(key.split('|')[0])) this.sourceImmunity.delete(key);
     if (!living.length) {
       this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];this.orbs=[];
-      this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;
+      this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
       this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.attackState.clear();this.physics.clear();
       return [];
@@ -643,7 +644,7 @@ class EnemyArena {
       this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
       this.projectiles.forEach(s=>{s.until+=shift;if (s.returnAt) s.returnAt+=shift;if (s.landAt) s.landAt+=shift;if (s.pauseAt) s.pauseAt+=shift;if (s.launchAt) s.launchAt+=shift;});
       this.hazards.forEach(h=>{h.armAt+=shift;h.until+=shift;h.born+=shift;});
-      this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
+      if(this.bossDelay)this.bossDelay.at+=dt*1000;this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
       return this.resolveContacts(living,now);
     }
     if (!active.length) {
@@ -666,12 +667,25 @@ class EnemyArena {
         const encounter = bestiary.encounterFor(m);
         if (encounter && !this.encounters.has(m)) {
           this.encounters.add(m);
+          if (encounter.tier==='boss') {
+            // Field XP is vacuumed into the players first; the boss arrives once it has settled.
+            for (const o of this.orbs) if (o.kind!=='capture') o.vac=true;
+            this.bossDelay={m,encounter,at:now+BOSS_VACUUM_MS};
+            continue;
+          }
           const player = players[Math.floor(this.random()*players.length)];
           const a=this.random()*Math.PI*2,d=encounter.tier==='boss'?520:460;
           const foe=this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},m);
           // Boss fights close the field into a ring around player and boss.
           if (encounter.tier==='boss') this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
         }
+      }
+      if (this.bossDelay&&now>=this.bossDelay.at) {
+        const {m,encounter}=this.bossDelay;this.bossDelay=null;
+        const player = players[Math.floor(this.random()*players.length)];
+        const a=this.random()*Math.PI*2,d=520;
+        const foe=this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},m);
+        this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
       }
     } else {
       const topPlayer = players.reduce((best, p) => (p.lv || 1) > (best.lv || 1) ? p : best, players[0]);
@@ -1198,8 +1212,11 @@ class EnemyArena {
       const turret=/^turret-\d+$/.test(blade),main=blade==='main'||turret,caster=main;
       const skill={...(pose.skillState||player.skillState||{}),...(pose.thrustPhase?{thrust:true}:{})};
       const localY=Math.sin(pose.sw_angle)*dx+Math.cos(pose.sw_angle)*dy;
-      // The tip is the outer 20% of the blade.
-      const tip=caster && localY < -player.r-pose.sw_r-pose.sw_h*.3;
+      // The tip is the outer 20% of the blade, for the main sword and every extra
+      // sword orbiting the player (not orbs, dolls or blades flying on their own).
+      const local=blade.split('/').pop();
+      const tipBlade=caster||(pose.x==null&&!/^orb-/.test(local)&&!local.startsWith('sk-heart-'));
+      const tip=tipBlade && localY < -player.r-pose.sw_r-pose.sw_h*.3;
       let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.5 : 1):pose.power;
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0));
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.cycloneDamage;
@@ -1515,7 +1532,7 @@ class EnemyArena {
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
         from:h.from,to:h.to,band:h.band,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),
-        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
+        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threat(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
@@ -1523,7 +1540,7 @@ class EnemyArena {
         echo:z.echo||null,...(z.echo?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;}),
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
       decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax})),
-      orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
+      orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,vac:o.vac||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
       physics:Object.fromEntries(this.physicsLedger||[]),
       ...(this.bossRing?{bossRing:{x:wire(this.bossRing.x),y:wire(this.bossRing.y),r:wire(this.bossRingRadius(now)),to:this.bossRing.r}}:{})};
   }

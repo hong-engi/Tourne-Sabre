@@ -11,6 +11,7 @@ Tourne-Sabre is a browser game with two independent npm packages:
 - `backend/src/game/`: shared AI simulation, server loop, and Node.js combat tests.
 - `tools/feedback/`: standalone skill/augment feedback page; the same list lives in the Lab's 스킬/주문/증강 tabs.
 - [LAB.md](LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
+- [MEMO.md](MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read MEMO.md first and follow it.**
 - [PVE_ROADMAP.md](PVE_ROADMAP.md): PvE progression, boss order, and enemy unlock/spawn design roadmap. **Read it whenever designing or changing the overall game flow, progression, boss order, or enemy spawn structure.**
 - [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md): repository-root guide for pixel asset generation, Fixer conversion, 16-color reduction, and direct pixel cleanup. Read it before creating or modifying pixel artwork.
 - [EFFECT_DESIGN.md](EFFECT_DESIGN.md): combat, status, and hazard visual effect guidelines (including avoiding generic border auras around characters). **Read it whenever designing or changing visual effects.**
@@ -33,6 +34,10 @@ Run commands from the repository root:
 - `CI=true npm test --prefix frontend -- --watchAll=false`: run frontend tests once.
 
 The backend has no build step. Run `npm test --prefix backend` for its Node.js AI/combat tests.
+
+## Memos (메모 반영)
+
+“메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 플레이 메모와 Lab 메모를 모두 가리킨다. 먼저 [MEMO.md](MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 테스트 → Lab 확인 → :3001 재빌드 → 처리 기록·보고)를 따른다.
 
 ## Lab (도감): enemies, skills, spells, augments
 

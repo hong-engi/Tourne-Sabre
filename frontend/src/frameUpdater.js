@@ -11,6 +11,16 @@ const {setWorld,applyBookResult}=require('./skillCasts');
 // Let the level-up burst (and any nova damage numbers) land before the picker.
 export const LEVEL_UP_MENU_DELAY=800;
 export const NOVA_MENU_DELAY=LEVEL_UP_MENU_DELAY;
+// True when `me` is the nearest living player to the orb (single-player: always).
+function vacuumOwner(map,me,orb){
+  const d=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y);
+  for(const row of map.playerList||[]){
+    if(!row||row._id===me.id||!(row.hp>0)||row.x==null)continue;
+    const od=Math.hypot(orb.x-row.x,orb.y-row.y);
+    if(od<d||(od===d&&String(row._id)<String(me.id)))return false;
+  }
+  return true;
+}
 export function gainXp(me,xp,now=performance.now()){
   const before=me.lv,offers=offerCount(before);
   me.xpup(Math.round(xp*modifiers(me.augments).xpScale));
@@ -129,7 +139,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     executeRefund(me,result.thrustKills,performance.now());
     addKills(me,kills,performance.now());
     if(result.xp){addEffect('pickup',me.pos,`+${result.xp} XP`);gainXp(me,result.xp);}
-    if(result.heal)addEffect('heal',me.pos,`+${result.heal}`);
+    // Healing shows only on the HP bar: no ring or popup on every regen tick.
     if(result.shieldGained)addEffect('shield',me.pos,'보호막');
     if(result.bossKill)addEffect('level',me.pos,'보스 처치 버프!');
   },now);
@@ -153,6 +163,19 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
   const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*(magnet?2:1);
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
+    if(orb.vac&&vacuumOwner(map,me,orb)){
+      // Boss start: every field orb streams to its nearest living player (~0.5s) and is collected normally.
+      const g=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),rch=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
+      if(g>rch){
+        orb.pullSpeed=Math.min(4000,(orb.pullSpeed||500)+6000*dt);orb.pulled=true;
+        const st=Math.min(g-rch*.9,orb.pullSpeed*dt);
+        orb.x+=(me.pos.x-orb.x)/g*st;orb.y+=(me.pos.y-orb.y)/g*st;
+      }
+      if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=rch){
+        addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);map.collectOrb(orb.id);
+      }
+      continue;
+    }
     if(Math.abs(orb.x-me.pos.x)>orbPull+20||Math.abs(orb.y-me.pos.y)>orbPull+20)continue;
     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
     if(gap>reach&&gap<=orbPull+(orb.r||6)){

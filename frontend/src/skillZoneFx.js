@@ -316,8 +316,10 @@
     }else if(skill==='bloodSeal'){
       arc(ctx,r*.8,0,TAU,ink(.8),2);ctx.rotate(Math.PI/4);ctx.strokeStyle=ink(.8);ctx.lineWidth=2;ctx.strokeRect(-r*.42,-r*.42,r*.84,r*.84);
     }else if(skill==='stormTrail'){
-      for(let i=0;i<3;i++)arc(ctx,r*(.4+i*.22),i*2+(reduced?0:t.active/300),i*2+(reduced?0:t.active/300)+Math.PI,ink(.6),2);
-      paintArt?.(ctx,'crescent',0,0,r*.85,reduced?0:t.active/300,.6);
+      // A plain ground patch: soft fill with a thin solid edge, fading out over its life.
+      const life=clamp(z.left/600);
+      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=ink(.16*life);ctx.fill();
+      arc(ctx,r,0,TAU,ink(.45*life),1.5);
     }else if(skill==='blink'){
       // X-D01 folded origin: spatial warp slit + twin orbiting spectral blades + departure ghost.
       const life=clamp(z.left/1000);

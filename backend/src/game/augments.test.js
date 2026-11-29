@@ -97,6 +97,13 @@ test('blink-only augments are offered only to players who brought blink',()=>{
  let seed=3;const random=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let i=0;i<200;i++)assert.ok(!(rollOffer([],random,['ghost','heal'])?.options||[]).includes('blinkStrike'));
 });
+test('tip bonus also applies to the tip of extra swords orbiting the player',()=>{
+ const a=new EnemyArena(()=>0),player=p();const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=0;e.y=110;
+ const back={blade:'back',sw_angle:Math.PI,sw_r:40,sw_w:30,sw_h:60,power:.6};
+ assert.equal(a.attack({...player,augments:['doubleEdge','tip'],poses:[back]},1000).hits[0].damage,12,'back blade tip +100%');
+ e.y=75;
+ assert.equal(a.attack({...player,augments:['doubleEdge','tip'],poses:[back]},3000).hits[0].damage,6,'mid-blade gets no tip bonus');
+});
 test('extra blades need their augment; nova bursts are gone',()=>{
  const a=new EnemyArena(()=>0),player=p();const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=0;e.y=110;
  const back={blade:'back',sw_angle:Math.PI,sw_r:40,sw_w:30,sw_h:60,power:.6};

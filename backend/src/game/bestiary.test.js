@@ -332,6 +332,7 @@ test('duelist cycles through sword techniques without record phase',()=>{
   a.step([p],1050);
   assert.equal(d.phase,'windup');assert.equal(d.armor,1);
   assert.ok(a.hazards.some(h=>h.sourceId===d.id&&h.sweep),'tech 0: crescent sweep');
+  assert.ok(a.state(1050).hazards.some(h=>h.sweep&&h.redSabre),'clients get redSabre so the sword swing is drawn');
   d.phase='hunt';d.nextAttack=0;a.hazards=[];
   a.step([p],1100);
   assert.ok(a.hazards.some(h=>h.sourceId===d.id&&h.arrow),'tech 1: iai dash');
@@ -458,10 +459,21 @@ test('swordsaint rushes harmlessly toward a far player and stops short of them',
   const b=quiet(),near=b.spawn(p,'swordsaint',1000,{x:200,y:0},5);b.step([p],1050);
   assert.notEqual(near.phase,'rushWindup');
 });
+test('a PvE boss start flags field orbs for vacuum and delays the boss briefly',()=>{
+  const a=new EnemyArena(()=>.4),p=player();
+  a.reactSpread=0;a.step([p],0);a.nextSpawn=Infinity;
+  const orb=a.dropOrb(900,900,20);
+  a.step([p],200001);
+  assert.ok(!a.enemies.some(e=>e.type==='swordsaint'),'boss waits for the vacuum');
+  assert.equal(orb.vac,true);assert.equal(a.state(200001).orbs[0].vac,true);
+  a.step([p],200600);assert.ok(!a.bossRing);
+  a.step([p],201100);
+  assert.ok(a.enemies.some(e=>e.type==='swordsaint')&&a.bossRing,'boss arrives after the delay');
+});
 test('a PvE boss closes the field into a ring that holds enemies until the boss dies',()=>{
   const a=new EnemyArena(()=>.4),p=player();
   a.reactSpread=0;a.step([p],0);a.nextSpawn=Infinity;
-  a.step([p],200001);
+  a.step([p],200001);a.step([p],201100);
   const boss=a.enemies.find(e=>e.type==='swordsaint');
   assert.ok(boss&&a.bossRing,'ring opens with the boss');
   const ring=a.state(200001).bossRing;assert.ok(ring.r>1000&&ring.to===560);
