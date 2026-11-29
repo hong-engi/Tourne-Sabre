@@ -1092,7 +1092,7 @@ class EnemyArena {
           const id=String(p._id);
           if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
           const hitKey=s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.kind==='wheel'?`${s.sourceId}:wheel:${s.rollsLeft||0}`:s.sourceId;
-          if (this.tryHit(id,hitKey,now)) {
+          if (this.tryHit(id,hitKey,now,s.kind==='sickle'&&s.returning)) {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot'});
             if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
           }
@@ -1129,14 +1129,14 @@ class EnemyArena {
     this.enemies=this.enemies.filter(e=>e.hp>0);
     return damage;
   }
-  tryHit(playerId,sourceId,now){
+  tryHit(playerId,sourceId,now,bypassGlobal=false){
     const key=`${playerId}|${sourceId}`;
     const sk=this.attackState.get(playerId)?.sk;
     if(sk?.parry&&now<sk.parry.until&&!(now<(sk.dashInvulnerableUntil||0))){
       if(now<(this.sourceImmunity.get(key)||0))return false;
       this.sourceImmunity.set(key,now+SOURCE_IFRAMES);this.lastHurt.set(playerId,now);return true;
     }
-    if(now<(this.invulnerableUntil.get(playerId)||0)||now<(this.sourceImmunity.get(key)||0))return false;
+    if((!bypassGlobal&&now<(this.invulnerableUntil.get(playerId)||0))||now<(this.sourceImmunity.get(key)||0))return false;
     this.invulnerableUntil.set(playerId,now+GLOBAL_IFRAMES);this.sourceImmunity.set(key,now+SOURCE_IFRAMES);
     this.lastHurt.set(playerId,now);
     return true;

@@ -56,31 +56,58 @@ function compactPlayerJoin(player){
 // Shots fly straight at a constant speed, so the client moves them itself.
 // The server only says when one appears, turns (a parry) or disappears; a
 // known shot keeps its own smooth path unless it drifted far from the server.
-export function mergeShots(previous,rows,at){
+export function mergeShots(previous,rows,at,retainMs=0){
   const known=new Map((previous.list||[]).map(s=>[s.id,s]));
+  const seen=new Set();
   const list=rows.map(row=>{
+    seen.add(row.id);
     const old=known.get(row.id);
     // The server holds shots still while the room is paused (augment choice).
     // Two polls can land in one server tick, so only a position unchanged
     // for 150ms counts as paused.
     if(old&&row.x===old.sx&&row.y===old.sy){
-      if(old.frozen||at-old.st<150)return old;
+      if(old.frozen||at-old.st<150)return old.endedAt?{...old,endedAt:undefined}:old;
       return {...row,sx:row.x,sy:row.y,st:old.st,t:at,frozen:true};
     }
     if(old&&!old.frozen&&old.owner===row.owner&&old.vx===row.vx&&old.vy===row.vy){
       const t=(at-old.t)/1000,drift=Math.hypot(old.x+old.vx*t-row.x,old.y+old.vy*t-row.y);
-      if(drift<40)return {...old,sx:row.x,sy:row.y,st:at};
+      if(drift<40)return {...old,sx:row.x,sy:row.y,st:at,endedAt:undefined};
+    }
+    if(old&&!old.frozen&&old.owner===row.owner){
+      const cur=shotAt(old,at);
+      if(Math.hypot(cur.x-row.x,cur.y-row.y)<90){
+        return {...row,sx:row.x,sy:row.y,st:at,t:at,bx:cur.x,by:cur.y,bvx:old.vx,bvy:old.vy,bt:at};
+      }
     }
     return {...row,sx:row.x,sy:row.y,st:at,t:at};
   });
+  if(retainMs>0){
+    for(const old of previous.list||[]){
+      if(seen.has(old.id))continue;
+      const endedAt=old.endedAt??at;
+      if(at-endedAt<retainMs)list.push({...old,endedAt});
+    }
+  }
   return {list,at};
 }
 // Where a shot is at a given performance.now() time.
-export function shotAt(shot,time){if(shot.frozen)return {x:shot.x,y:shot.y};const t=Math.max(0,(time-shot.t)/1000);return {x:shot.x+shot.vx*t,y:shot.y+shot.vy*t};}
+export function shotAt(shot,time){
+  if(shot.frozen)return {x:shot.x,y:shot.y};
+  const t=Math.max(0,(time-shot.t)/1000);
+  const nx=shot.x+shot.vx*t,ny=shot.y+shot.vy*t;
+  if(shot.bt!=null){
+    const dt=Math.max(0,(time-shot.bt)/1000),k=Math.min(1,dt/0.055);
+    if(k<1){
+      const ox=shot.bx+shot.bvx*dt,oy=shot.by+shot.bvy*dt;
+      return {x:ox+(nx-ox)*k,y:oy+(ny-oy)*k};
+    }
+  }
+  return {x:nx,y:ny};
+}
 
 class MapState {
   constructor(){
-    this.itemList=[];this.itemById=new Map();this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
+    this.itemList=[];this.itemById=new Map();this.orbs=[];this.pendingOrbs=new Set();this.pendingOrbAwards=[];this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
     this.syncPending=false;this.attackPending=false;this.nextSync=0;this.nextAttack=0;
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
     this.enemyPending=false;this.nextEnemy=0;this.nextItems=0;
@@ -91,7 +118,7 @@ class MapState {
     return Date.now()+(this.clockOffset||0);
   }
   reset(){
-    this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.enemyMotion.clear();this.playerMotion.clear();this.nextEnemy=0;this.nextItems=0;
+    this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();this.nextEnemy=0;this.nextItems=0;
     this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.attackPending=false;this.syncPending=false;this.enemyPending=false;
   }
@@ -137,6 +164,11 @@ class MapState {
     if(payload.threat)this.threat={...payload.threat,at};
     this.hazards={list:payload.hazards||[],at};
     this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],at};
+    this.orbs=Array.isArray(payload.orbs)?payload.orbs:[];
+    if(this.pendingOrbs.size){
+      const live=new Set(this.orbs.map(o=>o.id));
+      for(const id of this.pendingOrbs)if(!live.has(id))this.pendingOrbs.delete(id);
+    }
     for(const blast of payload.blasts||[]){
       if(this.seenBlasts.has(blast.id))continue;
       this.seenBlasts.add(blast.id);this.onBlast?.(blast);
@@ -149,6 +181,7 @@ class MapState {
     if(!socket)return;
     socket.on('items:init',rows=>this.applyItemList(rows));
     socket.on('items:patch',rows=>this.applyItemPatch(rows));
+    socket.on('orb:award',award=>{if(award&&award.xp)this.pendingOrbAwards.push(award);});
     socket.on('arena:state',data=>this.applyArenaState(data,performance.now()));
     socket.on('arena:me',row=>{
       if(this.activePlayer&&row&&row._id===this.activePlayer.id)this.applyRecord(this.activePlayer,row);
@@ -239,6 +272,7 @@ class MapState {
     player.pveCooldownUntil=row.pveCooldownUntil||0;
     player.pveFreeUntil=row.pveFreeUntil||0;
     player.bossBuffUntil=row.bossBuffUntil||0;
+    player.poisonUntil=row.poisonUntil||0;
   }
   async addPlayer(player){
     this.activePlayer=player;
@@ -362,6 +396,11 @@ class MapState {
       return Promise.resolve();
     }
     return api.delete(`/player/${player.id}/kill`).catch(err=>console.warn(err.message));
+  }
+  collectOrb(id){
+    if(!id)return;
+    this.pendingOrbs.add(id);
+    if(this.hasLiveSocket())this.socket.emit('orb:collect',{id});
   }
   ate(item,player){
     this.pendingItems.add(item.id);
