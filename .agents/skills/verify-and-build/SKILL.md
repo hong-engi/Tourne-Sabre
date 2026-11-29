@@ -20,6 +20,7 @@ Run all commands from the repository root (`/Users/stonegi/git/tourne-sabre`).
    ```sh
    npm test --prefix backend
    ```
+   - `backend/src/game/multiplayer.test.js` binds and connects to a local Socket.IO test server (`127.0.0.1:0`). If loopback socket connections fail inside a sandbox, re-run outside the sandbox.
 
 ## 2. Production Play Build (`:3001`)
 

@@ -57,69 +57,102 @@ test('mode switching: PvE->PvP anytime with 5s stealth + 5m cooldown, PvP->PvE u
 
 function listen(options) {
   const { server, io } = createServer(options);
-  return new Promise(resolve => server.listen(0, () => resolve({ server, io, url: `http://127.0.0.1:${server.address().port}` })));
+  return new Promise((resolve, reject) => {
+    const onError = err => {
+      io.close(() => {});
+      reject(err);
+    };
+    server.once('error', onError);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', onError);
+      resolve({ server, io, url: `http://127.0.0.1:${server.address().port}` });
+    });
+  });
 }
 const connect = url => new Promise((resolve, reject) => {
   const s = ioClient(url, { transports: ['websocket'], reconnection: false, forceNew: true });
   s.once('connect', () => resolve(s));
-  s.once('connect_error', reject);
+  s.once('connect_error', err => {
+    s.close();
+    reject(err);
+  });
 });
 const ask = (s, event, payload) => new Promise(resolve => s.emit(event, payload, resolve));
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function close({ server, io }, ...sockets) {
-  sockets.forEach(s => s.close());
-  io.close();
-  await new Promise(r => server.close(r));
+async function close(ctx, ...sockets) {
+  sockets.forEach(s => s && s.close());
+  if (!ctx) return;
+  ctx.io.close();
+  await new Promise(r => ctx.server.close(r));
 }
 
 test('a dropped socket keeps its player through the grace period and can reclaim it', { skip: !ioClient && 'socket.io-client not installed' }, async () => {
-  const ctx = await listen({ reconnectGraceMs: 200 });
-  const first = await connect(ctx.url);
-  assert.equal((await ask(first, 'player:join', join('p1'))).ok, true);
-  playerdb.get('p1').augments = ['spoils'];
-  first.close();
-  await wait(50);
-  assert.ok(playerdb.get('p1'), 'still present right after the drop');
-  const again = await connect(ctx.url);
-  assert.deepEqual(await ask(again, 'newplayer', 'p1'), { known: true });
-  await wait(300);
-  assert.deepEqual(playerdb.get('p1').augments, ['spoils'], 'reclaimed player survives past the grace period');
-  again.close();
-  await wait(300);
-  assert.equal(playerdb.get('p1'), null, 'removed once the grace period expires');
-  await close(ctx);
+  let ctx = null;
+  const sockets = [];
+  try {
+    ctx = await listen({ reconnectGraceMs: 200 });
+    const first = await connect(ctx.url);
+    sockets.push(first);
+    assert.equal((await ask(first, 'player:join', join('p1'))).ok, true);
+    playerdb.get('p1').augments = ['spoils'];
+    first.close();
+    await wait(50);
+    assert.ok(playerdb.get('p1'), 'still present right after the drop');
+    const again = await connect(ctx.url);
+    sockets.push(again);
+    assert.deepEqual(await ask(again, 'newplayer', 'p1'), { known: true });
+    await wait(300);
+    assert.deepEqual(playerdb.get('p1').augments, ['spoils'], 'reclaimed player survives past the grace period');
+    again.close();
+    await wait(300);
+    assert.equal(playerdb.get('p1'), null, 'removed once the grace period expires');
+  } finally {
+    await close(ctx, ...sockets);
+  }
 });
 
 test('a client the server forgot is told to rejoin and keeps its progress', { skip: !ioClient && 'socket.io-client not installed' }, async () => {
-  const ctx = await listen({ reconnectGraceMs: 0 });
-  const s = await connect(ctx.url);
-  assert.deepEqual(await ask(s, 'newplayer', 'ghost'), { known: false });
-  const missing = new Promise(resolve => s.once('player:missing', resolve));
-  s.emit('player:sync', sync('ghost', false));
-  await missing;
-  const res = await ask(s, 'player:join', { ...join('ghost'), lv: 4, xp: 200, hp: 70, augments: ['spoils'], rejoin: true });
-  assert.equal(res.ok, true);
-  assert.deepEqual(playerdb.get('ghost').augments, ['spoils']);
-  assert.equal(playerdb.get('ghost').hp, 70);
-  assert.ok(res.players.some(p => p._id === 'ghost'), 'visible to everyone again');
-  await close(ctx, s);
+  let ctx = null;
+  const sockets = [];
+  try {
+    ctx = await listen({ reconnectGraceMs: 0 });
+    const s = await connect(ctx.url);
+    sockets.push(s);
+    assert.deepEqual(await ask(s, 'newplayer', 'ghost'), { known: false });
+    const missing = new Promise(resolve => s.once('player:missing', resolve));
+    s.emit('player:sync', sync('ghost', false));
+    await missing;
+    const res = await ask(s, 'player:join', { ...join('ghost'), lv: 4, xp: 200, hp: 70, augments: ['spoils'], rejoin: true });
+    assert.equal(res.ok, true);
+    assert.deepEqual(playerdb.get('ghost').augments, ['spoils']);
+    assert.equal(playerdb.get('ghost').hp, 70);
+    assert.ok(res.players.some(p => p._id === 'ghost'), 'visible to everyone again');
+  } finally {
+    await close(ctx, ...sockets);
+  }
 });
 
 test('over a real socket each tick delivers the shared state and the private record', { skip: !ioClient && 'socket.io-client not installed' }, async () => {
-  const ctx = await listen({ reconnectGraceMs: 0 });
-  const s = await connect(ctx.url);
-  const got = { state: 0, me: [] };
-  s.on('arena:state', () => got.state++);
-  s.on('arena:me', row => got.me.push(row));
-  await ask(s, 'player:join', join('p9'));
-  runtime.setIo(ctx.io);
-  for (let i = 0; i < 4; i++) {
-    if (i === 2) playerdb.get('p9').hp = 60;
-    runtime.tick(1000 + i * 50);
-    await wait(30);
+  let ctx = null;
+  const sockets = [];
+  try {
+    ctx = await listen({ reconnectGraceMs: 0 });
+    const s = await connect(ctx.url);
+    sockets.push(s);
+    const got = { state: 0, me: [] };
+    s.on('arena:state', () => got.state++);
+    s.on('arena:me', row => got.me.push(row));
+    await ask(s, 'player:join', join('p9'));
+    runtime.setIo(ctx.io);
+    for (let i = 0; i < 4; i++) {
+      if (i === 2) playerdb.get('p9').hp = 60;
+      runtime.tick(1000 + i * 50);
+      await wait(30);
+    }
+    assert.ok(got.state >= 2, 'broadcast states arrive');
+    assert.deepEqual(got.me.map(r => r.hp), [100, 60], 'record arrives once, then on change');
+  } finally {
+    runtime.setIo(null);
+    await close(ctx, ...sockets);
   }
-  runtime.setIo(null);
-  assert.ok(got.state >= 2, 'broadcast states arrive');
-  assert.deepEqual(got.me.map(r => r.hp), [100, 60], 'record arrives once, then on change');
-  await close(ctx, s);
 });

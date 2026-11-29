@@ -390,7 +390,7 @@
   // soft layers make the body; streaks flow along it and wisps rise off it.
   function wall(ctx,length,width,left,reduced,age,burn){
     age=age||0;
-    const grow=reduced?1:clamp(age/220),L=length*grow,x0=(length-L)/2,h=width+44,flow=reduced?0:age/90,bow=length*.08;
+    const L=length,x0=0,h=width+44,flow=reduced?0:age/90,bow=length*(.08+(reduced?0:.06*(1-clamp(age/200))));
     const yAt=u=>-bow*Math.sin(Math.PI*u);
     const curve=(off,from,to)=>{
       ctx.beginPath();

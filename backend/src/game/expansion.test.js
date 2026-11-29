@@ -170,12 +170,14 @@ test('dash augments: afterimage echo, auto-aimed retreat gust, hook strike, chai
  const r=b.attack({...q,poses:[{blade:'main',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,power:1,skillState:{dash:true}}]},2000);
  assert.ok(r.refunds.some(x=>x.id==='dash'&&x.ms>=10000),'dash comes back');
 });
-test('sword wall cuts and knocks back enemies that touch it, once per half second each',()=>{
- const a=arena(),p=pl(['swordWall','giant','accel','thrust']);const e=foe(a,p,0,-120);
+test('sword wall emerges from the caster and cuts and knocks back enemies without per-enemy cooldown',()=>{
+ const a=arena(),p=pl(['swordWall','giant','accel','thrust']);const e=foe(a,p,0,-45);
  a.attack({...p,bursts:[cast('swordWall')]},1000);
- a.step([p],1050);const hit=1000-e.hp;assert.equal(hit,8);assert.ok(e.pushVy<-100,'pushed away from the caster');
- e.x=0;e.y=-120;a.step([p],1200);assert.equal(1000-e.hp,8,'not again within 0.5s');
- e.x=0;e.y=-120;a.step([p],1600);assert.equal(1000-e.hp,16);
+ assert.equal(a.walls[0].cx,0);assert.equal(a.walls[0].cy,0);
+ a.step([p],1050);const hit=1000-e.hp;assert.equal(hit,8);assert.ok(e.pushVy<-100,'pushed away from the caster while emerging');
+ a.step([p],1200);assert.ok(Math.abs(a.walls[0].cy-(-120))<1,'wall reaches full offset');
+ const before=e.hp;
+ e.x=0;e.y=-120;a.step([p],1250);assert.equal(before-e.hp,8,'hits the same enemy again within 0.5s');
 });
 test('spell and skill hooks: time shell on heal, fortress shield on giant, phoenix on boomerang, storm trail on ghost',()=>{
  const a=arena(),p=pl(['giant','boomerang','accel','thrust'],['timeShell','fortress','phoenix','stormTrail'],['ghost','heal']);

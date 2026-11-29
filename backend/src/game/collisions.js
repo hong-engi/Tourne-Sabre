@@ -33,7 +33,7 @@ class CollisionWorld{
     }
     const bodies=[...living.map(p=>({id:String(p._id),kind:'player',source:p,x:p.x,y:p.y,r:p.r||25,fixed:true})),
       ...enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:'enemy',source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
-    const ignore=(a,b)=>(a.kind!==b.kind&&(a.kind==='enemy'?a:b).source.passThrough)||(a.kind==='enemy'&&b.kind==='enemy'&&(rushing(a.source)||rushing(b.source)||(a.source.type==='segment'&&b.source.type==='segment')));
+    const ignore=(a,b)=>(a.kind!==b.kind&&(a.kind==='enemy'?a:b).source.passThrough)||(a.kind==='enemy'&&b.kind==='enemy'&&(rushing(a.source)||rushing(b.source)||a.source.type==='segment'||b.source.type==='segment'));
     const contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore});
     // Pass-through chargers still hit whoever they overlap (fusing bombers do not).
     for(const p of bodies)if(p.kind==='player')for(const e of bodies)if(e.kind==='enemy'&&e.source.passThrough&&!e.source.airborne&&!(e.source.type==='bomber'&&e.source.phase==='fuse')){
@@ -59,7 +59,7 @@ class CollisionWorld{
       }
       const knock=charging?CHARGE_KNOCKBACK:(lunging||bashing)?460:enragedGate?480:CONTACT_KNOCKBACK*Math.min(1.6,Math.max(.65,Math.sqrt(mass)));
       corrections.push({id:player.id,dx:0,dy:0,dvx:kx*knock,dvy:ky*knock});
-      if(!charging&&!bashing&&!enemy.source.fixed){
+      if(!charging&&!bashing&&!enemy.source.fixed&&enemy.source.type!=='segment'){
         const push=ENEMY_PUSHBACK/Math.max(.6,mass);
         enemy.source.pushVx=(enemy.source.pushVx||0)+nx*push;
         enemy.source.pushVy=(enemy.source.pushVy||0)+ny*push;

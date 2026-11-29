@@ -135,9 +135,10 @@ const methods={
       return;
     }
     if (f.t==='wall') {
-      const cx=ctx.pos.x+ctx.dx*f.off,cy=ctx.pos.y+ctx.dy*f.off,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2;
-      this.walls.push({id:`w-${++this.sequence}`,owner:ctx.id,x:cx-Math.cos(angle)*f.len/2,y:cy-Math.sin(angle)*f.len/2,cx,cy,angle,len:f.len,w:30,born:now,until:now+f.ms,nx:ctx.dx,ny:ctx.dy,
-        power:f.power||0,push:f.push||0,base:ctx.base,burn:!!ctx.mod.own.xW08,hitAt:new Map()});
+      const ox=ctx.pos.x,oy=ctx.pos.y,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2,len=f.len*.35;
+      this.walls.push({id:`w-${++this.sequence}`,owner:ctx.id,ox,oy,off:f.off||0,emergeMs:200,fullLen:f.len,
+        x:ox-Math.cos(angle)*len/2,y:oy-Math.sin(angle)*len/2,cx:ox,cy:oy,angle,len,w:30,born:now,until:now+f.ms,nx:ctx.dx,ny:ctx.dy,
+        power:f.power||0,push:f.push||0,base:ctx.base,burn:!!ctx.mod.own.xW08});
       return;
     }
     if (f.t==='sanctum') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()});return;}
@@ -414,12 +415,19 @@ const methods={
     // out and eat enemy shots.
     for (const w of this.walls) {
       if (now>=w.until) continue;
+      if (w.emergeMs>0) {
+        const age=Math.max(0,now-(w.born??now));
+        const u=Math.min(1,age/w.emergeMs),ease=1-(1-u)*(1-u);
+        const curOff=(w.off||0)*ease,curLen=(w.fullLen||w.len)*(.35+.65*ease);
+        w.len=curLen;w.cx=w.ox+w.nx*curOff;w.cy=w.oy+w.ny*curOff;
+        w.x=w.cx-Math.cos(w.angle)*curLen/2;w.y=w.cy-Math.sin(w.angle)*curLen/2;
+      }
+      const emerging=w.emergeMs>0&&now-(w.born??now)<w.emergeMs;
       const h={kind:'line',x:w.x,y:w.y,angle:w.angle,length:w.len,width:w.w};
       for (const e of this.enemies) {
         if (!(e.hp>0)||!hazardTouches(h,e.x,e.y,e.r,0)) continue;
-        const side=Math.sign((e.x-w.cx)*w.nx+(e.y-w.cy)*w.ny)||1;
-        if (w.power>0&&now>=(w.hitAt.get(e.id)||0)) {
-          w.hitAt.set(e.id,now+500);
+        const side=emerging?1:(Math.sign((e.x-w.cx)*w.nx+(e.y-w.cy)*w.ny)||1);
+        if (w.power>0) {
           this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
           if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[.6,3000]},now,w.owner,w.base);
           if (e.hp>0&&!e.fixed&&w.push) {

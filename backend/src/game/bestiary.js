@@ -1029,12 +1029,18 @@ const AI={
     }
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
-  // 35 Iron centipede king: body segments follow the head's exact path.
+  // 35 Iron centipede king: body segments follow via distance + angular constraint chain.
   centipede(A,e,c){
     const now=c.now,enraged=e.hp<e.hpmax*.5;
     if (!e.body) {
-      e.body=[];e.path=[{x:e.x,y:e.y}];
-      for (let i=0;i<9;i++) {const s=A.spawnPart(e,'segment',{x:e.x,y:e.y},now);s.index=i;s.contact=Math.round(SPECS.segment.contact*(e.power||1));e.body.push(s.id);}
+      e.body=[];
+      e.facing=Math.atan2(c.ny,c.nx);
+      const back=e.facing+Math.PI;
+      for (let i=0;i<9;i++) {
+        const d=CENTIPEDE_HEAD_GAP+i*CENTIPEDE_SEG_GAP;
+        const s=A.spawnPart(e,'segment',{x:e.x+Math.cos(back)*d,y:e.y+Math.sin(back)*d},now);
+        s.index=i;s.facing=e.facing;s.contact=Math.round(SPECS.segment.contact*(e.power||1));e.body.push(s.id);
+      }
     }
     e.armor=e.phase==='coil'?1.4:1;
     if (e.phase==='run') {
@@ -1063,11 +1069,13 @@ const AI={
         phase(e,'windup',950+segs.length*100,now);
       }
     }
-    if (e.phase==='hunt') chase(e,c,1.05);else stop(e);
+    if (e.phase==='hunt') {turnToward(e,c,2.4);e.vx=Math.cos(e.facing)*c.base*1.05;e.vy=Math.sin(e.facing)*c.base*1.05;}
+    else stop(e);
   },
 };
+const CENTIPEDE_HEAD_GAP=40,CENTIPEDE_SEG_GAP=34,CENTIPEDE_MAX_BEND=0.52;
 // Parts that follow their parent each tick (after the parent moved).
-function followParent(A,e,now){
+function followParent(A,e,now,dt=0.05){
   const parent=A.byId(e.parentId);
   if (!parent) return;
   if (e.type==='balloonPart') {
@@ -1080,21 +1088,21 @@ function followParent(A,e,now){
   } else if (e.type==='cannon') {
     const a=(parent.facing||0)+e.attach.angle;e.x=parent.x+Math.cos(a)*e.attach.dist;e.y=parent.y+Math.sin(a)*e.attach.dist;e.vx=parent.vx;e.vy=parent.vy;e.facing=parent.facing;
   } else if (e.type==='segment') {
-    const path=parent.path,SEG_GAP=46,gap=SEG_GAP*(e.index+1);
-    let need=gap,prev={x:parent.x,y:parent.y},placed=false;
-    for (let i=path.length-1;i>=0;i--) {
-      const q=path[i],d=Math.hypot(q.x-prev.x,q.y-prev.y);
-      if (d>=need) {const t=need/d;e.x=prev.x+(q.x-prev.x)*t;e.y=prev.y+(q.y-prev.y)*t;e.facing=Math.atan2(prev.y-q.y,prev.x-q.x);placed=true;break;}
-      need-=d;prev=q;
-    }
-    if (!placed) {e.x=prev.x;e.y=prev.y;}
     const anchor=e.index>0&&parent.body?A.byId(parent.body[e.index-1])||parent:parent;
+    const gap=e.index===0?CENTIPEDE_HEAD_GAP:CENTIPEDE_SEG_GAP;
+    const oldX=e.x,oldY=e.y;
     const dx=e.x-anchor.x,dy=e.y-anchor.y,dist=Math.hypot(dx,dy);
-    if (dist>SEG_GAP) {
-      e.x=anchor.x+dx/dist*SEG_GAP;
-      e.y=anchor.y+dy/dist*SEG_GAP;
-      e.facing=Math.atan2(anchor.y-e.y,anchor.x-e.x);
+    const back=(anchor.facing||0)+Math.PI;
+    const rawAngle=dist>1e-4?Math.atan2(dy,dx):back;
+    const clamped=back+clamp(angleDiff(rawAngle,back),-CENTIPEDE_MAX_BEND,CENTIPEDE_MAX_BEND);
+    e.x=anchor.x+Math.cos(clamped)*gap;
+    e.y=anchor.y+Math.sin(clamped)*gap;
+    e.facing=Math.atan2(anchor.y-e.y,anchor.x-e.x);
+    if (dt>0) {
+      const vx=(e.x-oldX)/dt,vy=(e.y-oldY)/dt,sp=Math.hypot(vx,vy),cap=600;
+      e.vx=sp>cap?vx/sp*cap:vx;e.vy=sp>cap?vy/sp*cap:vy;
     }
+    e.pushVx=0;e.pushVy=0;
   }
 }
 function recordPath(e){

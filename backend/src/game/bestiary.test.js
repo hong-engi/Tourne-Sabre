@@ -158,6 +158,32 @@ test('centipede segments share the head health, once per blade pass',()=>{
   assert.equal(head.hp,hp-10);
   assert.ok(segs.every(s=>s.hp>0));
 });
+test('centipede segments maintain fixed chain spacing and bend limit through turns, rushes, and contacts',()=>{
+  const a=quiet(),p=player({x:0,y:0});
+  const head=a.spawn(p,'centipede',1000,{x:400,y:0});
+  const checkChain=(tag)=>{
+    const segs=head.body.map(id=>a.byId(id));
+    assert.equal(segs.length,9,tag);
+    for (let i=0;i<segs.length;i++) {
+      const anchor=i===0?head:segs[i-1],seg=segs[i],want=i===0?40:34;
+      const dist=Math.hypot(seg.x-anchor.x,seg.y-anchor.y);
+      assert.ok(Math.abs(dist-want)<0.5,`${tag} seg ${i} dist=${dist}`);
+      const back=(anchor.facing||0)+Math.PI;
+      const ang=Math.atan2(seg.y-anchor.y,seg.x-anchor.x);
+      const diff=Math.abs(Math.atan2(Math.sin(ang-back),Math.cos(ang-back)));
+      assert.ok(diff<=0.52+1e-3,`${tag} seg ${i} bend=${diff}`);
+    }
+  };
+  let now=1000;
+  a.step([p],now+=50);checkChain('spawn');
+  for (let i=0;i<10;i++) {a.step([p],now+=50);checkChain(`chase-${i}`);}
+  p.x=head.x+400;p.y=head.y+200;
+  for (let i=0;i<20;i++) {a.step([p],now+=50);checkChain(`uturn-${i}`);}
+  head.phase='run';head.passThrough=true;head.runEndX=head.x-300;head.runEndY=head.y;
+  for (let i=0;i<15;i++) {a.step([p],now+=50);checkChain(`run-${i}`);}
+  p.x=head.x+20;p.y=head.y;
+  a.step([p],now+=50);checkChain('contact');
+});
 test('all types are known to the spawner and have sane stats',()=>{
   for (const [type,spec] of Object.entries(TYPES)) {
     assert.ok(spec.r>0&&spec.hp>0,type);

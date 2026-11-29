@@ -668,9 +668,19 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   }
   for(const w of sz.walls||[]){
     if(w.left-elapsed<0)continue;
-    const [x,y]=screen(w.x,w.y);
+    const age=(w.age||0)+elapsed;
+    let wx=w.x,wy=w.y,wlen=w.length;
+    if(w.emergeMs>0&&w.ox!=null){
+      const u=Math.max(0,Math.min(1,age/w.emergeMs)),ease=1-(1-u)*(1-u);
+      const curOff=(w.off||0)*ease;
+      wlen=(w.fullLen||w.length)*(.35+.65*ease);
+      const nx=Math.sin(w.angle),ny=-Math.cos(w.angle);
+      const cx=w.ox+nx*curOff,cy=w.oy+ny*curOff;
+      wx=cx-Math.cos(w.angle)*wlen/2;wy=cy-Math.sin(w.angle)*wlen/2;
+    }
+    const [x,y]=screen(wx,wy);
     ctx.save();ctx.translate(x,y);ctx.rotate(w.angle);
-    skillZoneFx.wall(ctx,w.length,w.width,w.left-elapsed,reduced,(w.age||0)+elapsed,w.burn);
+    skillZoneFx.wall(ctx,wlen,w.width,w.left-elapsed,reduced,age,w.burn);
     ctx.restore();
   }
   for(const d of sz.decoys||[]){
@@ -953,7 +963,14 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
 }
 const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228']};
 const SPRITE_SCALE={lancer:2.55,banner:2.1,bannerFlag:2.2,flea:1.3,shellback:1.1,hound:1.45,swordsaint:1.4,balloon:1.35,balloonPart:1.35};
-const FACED=new Set(['shellback','lancer','magnet','crab','segment','cannon']);
+const FACED=new Set(['shellback','lancer','magnet','crab','centipede','segment','cannon']);
+function drawOrder(list){
+  if(!list.some(e=>e.type==='segment'))return list;
+  const segs=[],rest=[];
+  for(const e of list)(e.type==='segment'?segs:rest).push(e);
+  segs.sort((a,b)=>(b.index??0)-(a.index??0));
+  return [...segs,...rest];
+}
 // Bosses get a named health bar at the top of the screen.
 const PROJECTILE_ART = {
   sickle: 'sickleShot', wheel: 'wheelShot', seed: 'seedShot',
@@ -1389,7 +1406,7 @@ function drawWorld(ctx, me, size, time, reduced) {
     enemyHealth.forEach((_, id) => {if (!liveIds.has(id)) enemyHealth.delete(id);});
     drawHazards(ctx,me,size,time,reduced);
     drawSkillZones(ctx,me,size,time,reduced);
-    renderEnemies.forEach(e => drawEnemy(ctx, e, me, size, time, reduced));
+    drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced));
     for(const shot of map.projectiles?.list||[]){
       const at=shotAt(shot,time),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
       drawProjectile(ctx,shot,x,y,time,reduced,true,shotTint(shot,me));
@@ -1525,7 +1542,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     });
   }
   actor(ctx,hero,true,dx,dy,time,fxReduced);
-  enemies.forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced));
+  drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced));
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
     const pos=projectiles?shotAt(shot,renderTime):{x:shot.x+shot.vx*ahead,y:shot.y+shot.vy*ahead};

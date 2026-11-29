@@ -807,6 +807,7 @@ class EnemyArena {
       // Integrate the decaying impulse over the whole tick; keep the velocity
       // at the tick's end in snapshots for client interpolation/extrapolation.
       const pushStep=(1-decay)/PUSH_DRAG;
+      if(e.type==='segment'){e.pushVx=0;e.pushVy=0;return;}
       if(e.type==='bomber'&&e.phase==='fuse'){
         e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
       }else if(e.type==='charger'&&e.phase==='charge'){
@@ -840,7 +841,9 @@ class EnemyArena {
         }
       });
     });
-    for (const e of this.enemies) if (e.hp>0&&e.parentId) bestiary.followParent(this,e,now);
+    const parts=this.enemies.filter(e=>e.hp>0&&e.parentId);
+    parts.sort((a,b)=>(a.index??0)-(b.index??0));
+    for (const e of parts) bestiary.followParent(this,e,now,dt);
     for (const e of this.enemies) if (e.hp>0) bestiary.recordPath(e);
     if (this.pendingPillarDamage&&this.pendingPillarDamage.length) {damage.push(...this.pendingPillarDamage);this.pendingPillarDamage=[];}
     damage.push(...this.stepProjectiles(players,now,dt));
@@ -1327,7 +1330,7 @@ class EnemyArena {
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
         echo:z.echo||null,...(z.echo?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;}),
-      walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
+      walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
       decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax})),
       physics:Object.fromEntries(this.physicsLedger||[])};
   }
