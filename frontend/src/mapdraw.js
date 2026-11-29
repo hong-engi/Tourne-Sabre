@@ -302,12 +302,9 @@ export function resetEffects() {
   trails.clear();
   lastPlayer = null;
   enemyHealth.clear();
-<<<<<<< HEAD
   seenShieldBreaks.clear();
-=======
   recentRecoilByTarget.clear();
   recentFlashIds.clear();
->>>>>>> 4d6528fcbcb09c09e594f9a0bdca018ed443dd05
 }
 export function addEffect(type, pos, text = '', born = performance.now()) {
   // Rapid XP rewards can cross several levels; keep one level-up burst active.
@@ -1463,17 +1460,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   else if(e.type==='spitter'&&e.charged)ctx.filter='hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
   else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
-<<<<<<< HEAD
-  else if(e.burnUntil>Date.now())ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${reduced?1.1:1.1+.2*Math.sin(time/80)})`;
-  else if(e.exhausted||e.exhaustUntil>Date.now())ctx.filter='grayscale(.7) brightness(.8)';
-  const drawn=enemySpriteExtent(art,e.r);
-=======
   else if(e.burnUntil>nowWall){const b=reduced?'1.10':(1.1+.15*Math.round(Math.sin(time/80)*2)/2).toFixed(2);ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${b})`;}
   else if(e.exhausted||e.exhaustUntil>nowWall)ctx.filter='grayscale(.7) brightness(.8)';
-  // Tall, thin imported art (a long spear, a raised banner) is drawn larger so
-  // the body stays readable; the collision radius is unchanged.
-  const drawn=e.r*(SPRITE_SCALE[art]||1);
->>>>>>> 4d6528fcbcb09c09e594f9a0bdca018ed443dd05
+  const drawn=enemySpriteExtent(art,e.r);
   if(e.type==='drum'){
     const beat=reduced?1:1+.08*Math.sin(time/110+(e.seed||0));
     circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);

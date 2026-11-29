@@ -246,21 +246,16 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           if(result.hpCost>0)me.hp=Math.max(1,me.hp-result.hpCost);
           if(result.shieldGained||result.shield||result.shieldAdd)addEffect('shield',me.pos,'보호막');
           for(const c of scene.corrections||[]){me.pos.x+=c.dx||0;me.pos.y+=c.dy||0;me.speed.x+=(c.dvx||0)/30;me.speed.y+=(c.dvy||0)/30;}
-<<<<<<< HEAD
           if(incoming.shieldBroken)addEffect('shieldBreak',{...me.pos,r:me.r});
-          if(incoming.damage>0){addEffect('hurt',me.pos,`−${incoming.damage}`);me.hp-=incoming.damage;}
-=======
-          if(scene.damageTaken>0){
+          if(incoming.damage>0){
             const nowMs=Date.now();
-            if((me.invulnerableUntil||0)>nowMs){/* invulnerable */}
-            else{
-              const change=rules.resolveDamage({hp:me.hp,hpmax:me.hpmax,shield:me.shieldUntil>at?me.shield:0,shieldUntil:me.shieldUntil>at?nowMs+1000:0,augments:me.augments,reviveUsed:me.reviveUsed,invulnerableUntil:me.invulnerableUntil||0},scene.damageTaken,nowMs);
-              addEffect('hurt',me.pos,`−${scene.damageTaken}`);
-              me.hp=change.hp;me.shield=change.shield;me.reviveUsed=change.reviveUsed;me.invulnerableUntil=change.invulnerableUntil;
+            if((me.invulnerableUntil||0)<=nowMs){
+              const change=rules.resolveDamage({hp:me.hp,hpmax:me.hpmax,shield:0,shieldUntil:0,augments:me.augments,reviveUsed:me.reviveUsed,invulnerableUntil:me.invulnerableUntil||0},incoming.damage,nowMs);
+              addEffect('hurt',me.pos,`−${incoming.damage}`);
+              me.hp=change.hp;me.reviveUsed=change.reviveUsed;me.invulnerableUntil=change.invulnerableUntil;
               if(change.reviveHealAt){me.reviveHealAt=change.reviveHealAt;addEffect('shield',me.pos,'불사 무적');}
             }
           }
->>>>>>> 4d6528fcbcb09c09e594f9a0bdca018ed443dd05
           lockHp(me);
           let next=scenes.current[key];
           if(!next){next={enemyMotion:new MotionBuffer(INTERP_DELAY),dummyMotion:new MotionBuffer(INTERP_DELAY),projectiles:{list:[],at:0},seenBlasts:new Set()};scenes.current[key]=next;}
