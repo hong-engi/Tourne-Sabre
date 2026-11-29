@@ -112,14 +112,19 @@ test('new augments: first beat, debt, storm math, breather',()=>{
  t=mk(['stormMath']);const o=t.a.spawn(t.pl,'charger');o.hp=o.hpmax=5000;o.x=200;o.y=0;
  let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===14)||bolt;
  assert.ok(bolt);
- t=mk(['breather']);t.a.lastHurt.set('p',0);t.a.attack(t.swing,6000);
- assert.equal(t.a.attack(t.swing,8100).heal,4,'2% per second after 5s calm');
+ t=mk(['breather']);t.pl.hp=50;t.swing.hp=50;t.a.lastHurt.set('p',0);t.a.attack(t.swing,6000);
+ assert.equal(t.a.attack(t.swing,8100).heal,9,'4.5% per second (3x baseline) after 5s calm');
+ const baseRegen=mk([]);baseRegen.pl.hp=50;baseRegen.swing.hp=50;baseRegen.a.lastHurt.set('p',0);baseRegen.a.attack(baseRegen.swing,6000);
+ assert.equal(baseRegen.a.attack(baseRegen.swing,8100).heal,3,'baseline 1.5% per second after 5s calm');
 });
 test('new augments are offered and capped like the rest',()=>{
  const {AUGMENTS,modifiers}=require('../../../frontend/src/gameRules');
  for(const id of ['firstBeat','scent','breather','critEdge','debt','stormMath','brink','extraBlade'])assert.ok(AUGMENTS.some(a=>a.id===id),id);
  assert.ok(!AUGMENTS.some(a=>a.id==='accent'),'accent was removed');
  assert.ok(!AUGMENTS.some(a=>a.id==='xE01'),'xE01 was removed');
+ assert.ok(!AUGMENTS.some(a=>a.id==='xF01'),'xF01 was removed');
+ assert.ok(!AUGMENTS.some(a=>a.id==='xF09'),'xF09 was removed');
+ assert.ok(!AUGMENTS.some(a=>a.id==='spoilsOrb'),'spoilsOrb was removed');
  assert.equal(modifiers(['scent']).magnet,true);assert.equal(modifiers(['scent','harvest']).xpScale,1.5625);
  assert.equal(modifiers(['twin']).thrustCooldown,.9);assert.equal(modifiers(['debt']).healScale,.5);
  assert.equal(modifiers(['extraBlade','bladeStorm']).extraBlades,3);
@@ -157,7 +162,7 @@ test('crit augments, guillotine, orbPrism, immortal, brink and gravity rework',(
  assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,4.5);
  assert.equal(modifiers(['orb','orbPrism']).orbs,12);assert.equal(modifiers(['orb','orbPrism']).orbRegen,750);
  const r=resolveDamage({hp:5,augments:['immortal']},50,1000);
- assert.equal(r.hp,1);assert.equal(r.invulnerableUntil,3000);assert.equal(r.reviveHealAt,3000);
+ assert.equal(r.hp,1);assert.equal(r.invulnerableUntil,6000);assert.equal(r.reviveHealAt,6000);
  assert.equal(modifiers(['blinkStrike']).blinkCooldown,.8);
  const g=new EnemyArena(()=>.99);g.nextSpawn=Infinity;const gpl={...p(),augments:['guillotine']};
  const ge=g.spawn(gpl,'charger');ge.hpmax=100;ge.hp=25;ge.x=0;ge.y=-90;
@@ -173,4 +178,33 @@ test('crit augments, guillotine, orbPrism, immortal, brink and gravity rework',(
  const gr=new EnemyArena(()=>.99);gr.nextSpawn=Infinity;const grpl={...p(),augments:['gravity']};
  const gf=gr.spawn(grpl,'charger');gf.hp=gf.hpmax=500;gf.x=200;gf.y=0;
  gr.step([grpl],1000);assert.equal(gf.hp,492);
+});
+test('pierce increases thrust damage by 50% per stack instead of range, and CAPS drops cooldownReduction',()=>{
+ const {modifiers,CAPS}=require('../../../frontend/src/gameRules');
+ assert.equal(CAPS.cooldownReduction,undefined);
+ assert.equal(modifiers(['pierce']).pierce,1.5);
+ assert.equal(modifiers(['pierce','pierce']).pierce,2);
+ assert.equal(modifiers(['pierce']).reach,1);
+ assert.equal(modifiers(['pierce']).thrustCooldown,.9);
+ const a=new EnemyArena(()=>.99);a.nextSpawn=Infinity;
+ const pl={...p(),augments:['pierce'],skillState:{thrust:true}};
+ const e=a.spawn(pl,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
+ const r=a.attack({...pl,poses:[{blade:'main',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,skillState:{thrust:true},thrustToken:1,thrustPhase:'out'}]},1000);
+ assert.equal(r.hits[0].damage,36,'10 * 2.4 * 1.5');
+});
+test('vampire and smallWin heal percentages of max HP without kill/count caps',()=>{
+ const a=new EnemyArena(()=>.99);a.nextSpawn=Infinity;
+ const pl={...p(),hpmax:380,augments:['vampire','vampire']};
+ for(let i=0;i<6;i++){const e=a.spawn(pl,'stalker');e.x=0;e.y=-90;e.hp=1;}
+ const r=a.attack({...pl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
+ assert.equal(r.heal,Math.round(380*0.04*6),'4% max HP per kill with no 5-kill cap');
+
+ const b=new EnemyArena(()=>.99);b.nextSpawn=Infinity;
+ const sw={...p(),hpmax:380,augments:['smallWin']};
+ for(let k=0;k<11;k++){
+  b.lastHurt.set('p',1000+k*200);
+  for(let i=0;i<15;i++){const e=b.spawn(sw,'stalker');e.x=0;e.y=-90;e.hp=1;}
+  const r2=b.attack({...sw,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000+k*200);
+  assert.equal(r2.heal,Math.round(380*0.015),'1.5% max HP per 15 kills even past 10 triggers');
+ }
 });

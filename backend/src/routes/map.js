@@ -87,11 +87,6 @@ router.delete('/player/:id/delete', (req, res) => {
 
 router.post('/item/ate', (req, res) => {
   const newItem = itemdb.updateSync(req.body, { notify: true });
-  try {
-    progression.pickupHealSync(req.body.playerId);
-  } catch (err) {
-    console.error(err.message);
-  }
   res.json(newItem);
 });
 

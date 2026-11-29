@@ -45,8 +45,8 @@ test('shield absorption and immortal are real defenses; last stand triggers once
   expect(resolveDamage(p,15,1000).hp).toBe(7);
   const survived=resolveDamage(p,50,1000);
   expect(survived.hp).toBe(1);expect(survived.reviveUsed).toBe(true);
-  expect(resolveDamage({...p,...survived},50,2000).hp).toBe(1);
-  expect(resolveDamage({...p,...survived},50,4000).hp).toBe(0);
+  expect(resolveDamage({...p,...survived},50,4000).hp).toBe(1);
+  expect(resolveDamage({...p,...survived},50,6000).hp).toBe(0);
 });
 
 test('arena XP pickups are sparse and mostly small', () => {

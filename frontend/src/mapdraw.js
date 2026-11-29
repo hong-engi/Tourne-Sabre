@@ -512,7 +512,25 @@ function actor(ctx, p, own, x, y, time, reduced) {
   } else sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height);
   if(flashed)ctx.filter='none';
   if(stealthed||ghost)ctx.globalAlpha=1;
-  if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
+  const invulnLeft=own?Math.max(0,(p.invulnerableUntil||0)-sNow):0;
+  const invuln=invulnLeft>0||!!p.invulnerable;
+  if(invuln){
+    const pulse=reduced?0:Math.sin(time/110)*.5+.5;
+    const rad=p.r+14+pulse*2;
+    ctx.save();
+    ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,238,160,${.16+pulse*.1})`;ctx.fill();
+    ctx.strokeStyle=`rgba(255,244,186,${.75+pulse*.25})`;ctx.lineWidth=3;ctx.stroke();
+    const spin=reduced?0:time/260;
+    ctx.strokeStyle='#fffbe0';ctx.lineWidth=2.5;
+    for(let k=0;k<4;k++){const a=spin+k*Math.PI/2;ctx.beginPath();ctx.arc(0,0,rad+4,a-.32,a+.32);ctx.stroke();}
+    if(invulnLeft>500){
+      const frac=Math.min(1,invulnLeft/5000);
+      ctx.beginPath();ctx.arc(0,0,rad+8,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);
+      ctx.strokeStyle='rgba(255,214,92,.9)';ctx.lineWidth=2;ctx.stroke();
+    }
+    ctx.restore();
+  }else if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
   // Shield: a soft bubble that pulses slowly while any shield is up.
   if(p.shield>0){
     const pulse=reduced?0:Math.sin(time/260)*.5+.5;

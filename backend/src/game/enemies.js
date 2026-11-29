@@ -1,4 +1,4 @@
-const {modifiers,stats,chargeDestination,levelToThreat,SPELLS,SKILLS,kitOf}=require('../../../frontend/src/gameRules');
+const {modifiers,stats,hpCap,chargeDestination,levelToThreat,SPELLS,SKILLS,kitOf}=require('../../../frontend/src/gameRules');
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
@@ -105,7 +105,10 @@ function bladePoses(player,arena) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?.8:1);
       if (!power) continue;
-      const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(60,q.sw_w),sw_h:Math.min(120,q.sw_h),power};
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow)-/.test(blade);
+      const maxW=isScaled?Math.ceil(60*mod.width):60;
+      const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*1.1,165*mod.length*mod.fortressLength*2.5)):120;
+      const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
       if (Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(summon?2200:700)) {pose.x=q.x;pose.y=q.y;}
       if (!groups.has(blade)) groups.set(blade,[]);
       groups.get(blade).push(pose);
@@ -1195,7 +1198,9 @@ class EnemyArena {
       critHeal=Math.max(0,Math.min(Math.round(state.critHeal),Math.round((player.hpmax||100)*.05)-(state.critHealed||0)));
       state.critHealed=(state.critHealed||0)+critHeal;state.critHeal=0;
     }
-    const extra=this.attackExtras(player,state,mod,result,now);
+    const breathHeal=this.breathe(id,player,state,mod,now);
+    const nonVampHeal=Math.round((critHeal+breathHeal)*healFactor(player,mod));
+    const extra=this.attackExtras(player,state,mod,result,now,nonVampHeal);
     const turretResults={};
     for(const [source,tstate] of turretStates){
       turretResults[source]=this.attackExtras(player,tstate,mod,{hits:[],kills:0},now);
@@ -1203,7 +1208,7 @@ class EnemyArena {
       extra.heal+=turretResults[source].heal||0;
     }
     return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*.05*(player.hpmax||100)) : 0,
-      heal:Math.round((mod.vampireHeal*Math.min(kills,5)+lord+brinkHeal+critHeal+this.breathe(id,player,state,mod,now))*healFactor(player,mod))+extra.heal,
+      heal:Math.round((mod.vampireHeal*(player.hpmax||100)*kills+lord+brinkHeal+critHeal+breathHeal)*healFactor(player,mod))+extra.heal,
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,...(orbs?{orbs:orbs.up.slice()}:{})};
   }
@@ -1227,16 +1232,17 @@ class EnemyArena {
       for (const o of [...this.enemies]) if (o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<120+o.r) this.damageEnemy(o,Math.max(1,Math.round(base)),id,{flags:{shock:true,aug:'critBurst'}},now);
     }
   }
-  // Breather: 2% max health per second once 5s pass without being hurt.
+  // Baseline out-of-combat regen: 1.5% max health/s after 5s unhurt; 숨 고르기 triples it (4.5%/s).
   breathe(id,player,state,mod,now) {
-    if (!mod.breather) return 0;
+    const cap=hpCap(player.hpmax||100,player.augments);
     const calm=now-(this.lastHurt.get(id) ?? -Infinity)>=5000;
-    if (!calm) {state.regenAt=0;return 0;}
+    if (!calm || (player.hp||0)>=cap) {state.regenAt=0;return 0;}
     if (!state.regenAt) {state.regenAt=now;return 0;}
     const seconds=Math.floor((now-state.regenAt)/1000);
     if (seconds<1) return 0;
     state.regenAt+=seconds*1000;
-    return Math.round((player.hpmax||100)*.02*Math.min(seconds,5));
+    const rate=mod.breather?.045:.015;
+    return Math.round((player.hpmax||100)*rate*Math.min(seconds,5));
   }
   burst(player,state,mod,base,burst,now) {
     const spec=BURSTS[burst&&burst.kind];

@@ -17,7 +17,7 @@ const SUMMON_POWER={turret:1.35};
 // Extra blades the client may draw for the expansion. Power is server-owned.
 const SK_BLADES={
   kingsMarch:{power:.65},giantBack:{power:2},
-  nebula:{power:.45},rainbow:{power:.6},heart:{power:.55},gate:{power:.35},
+  nebula:{power:.45},rainbow:{power:.6},heart:{power:.55},
 };
 
 function zoneShape(z){return {kind:z.shape==='ring'?'circle':z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread};}
@@ -41,6 +41,7 @@ const methods={
     let mult=1;
     for (const b of sk.buffs) if (b.until>now) mult+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===String(player._id)&&now<z.until&&near(z,player)<z.r) mult+=z.banner;
+    if (mod.own.healToHarm&&now<(sk.harmUntil||0)) mult*=3;
     return stats(player.lv||1,player.augments).damage*mod.damageScale*mult;
   },
   icd(sk,key,ms,now){if (now<(sk.icd[key]||0)) return false;sk.icd[key]=now+ms;return true;},
@@ -191,9 +192,6 @@ const methods={
       const t=this.enemies.filter(e=>e.hp>0&&near(e,ctx.pos)<300).sort((a,b)=>near(a,ctx.pos)-near(b,ctx.pos))[0];
       if (t) this.zones.push(Object.assign(f({shape:'circle',at:'self',r:180,ticks:4,every:500,power:0,status:{slow:[.65,600]},last:2000})||{},{x:t.x,y:t.y}));
     }
-    if (skill==='rewind'&&own.combo10&&this.icd(sk,'combo10',12000,now)) {
-      for (const z of this.zones) if (z.sanctum&&z.owner===ctx.id&&now<z.until&&near(z,ctx.pos)<z.r) z.until+=2000;
-    }
     if (skill==='bladeVeil') sk.veilUntil=now+4000;
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
@@ -262,10 +260,14 @@ const methods={
       this.addZone(ctx,'frostMail',{shape:'circle',at:'self',follow:true,r:150,ticks:6,every:500,power:0,status:{slow:[.65,600]},tag:'frost',last:3000});
     }
     if(own.bloodSeal&&now>=(sk.icd.bloodSeal||0)){
-      const target=nearest(400);
-      if(target){sk.icd.bloodSeal=now+every(6000);target.seal={by:id,until:now+4000,need:1,hits:0,power:1.2,base:this.skillBase(p,mod,sk,now),heal:.04};}
+      const targets=this.enemies.filter(e=>e.hp>0&&near(e,p)<400+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,3);
+      if(targets.length){
+        sk.icd.bloodSeal=now+every(8000);
+        const base=this.skillBase(p,mod,sk,now);
+        for(const target of targets)target.seal={by:id,until:now+4000,need:1,hits:0,power:1.2,base,heal:.04};
+      }
     }
-    timed('sanctuary',12000,ctx=>this.applyFx(ctx,'sanctuary',{t:'sanctum',r:160,ms:5000,heal:.03,dr:.15}));
+    timed('sanctuary',12000,ctx=>this.applyFx(ctx,'sanctuary',{t:'sanctum',r:160,ms:5000,heal:.03,dr:.3}));
     aimed('bladeRain',10000,500,ctx=>this.addZone(ctx,'bladeRain',{shape:'circle',at:'self',r:180,delay:300,ticks:8,every:500,power:.55,status:{slow:[.6,700]},tag:'rain',last:4000}));
     aimed('gravityWell',12000,500,ctx=>{
       this.addZone(ctx,'gravityWell',{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000});
@@ -289,8 +291,11 @@ const methods={
     if (spellId==='heal') {
       const d=def('heal'),ticks=Math.max(1,Math.round((d.duration||5000)/1000)),pct=(d.amount||.3)/ticks;
       sk.hot={pct,last:pct,left:ticks,nextAt:now+1000,skill:'heal'};
-      if (own.timeShell) sk.record={until:now+3000,taken:0,share:.3,max:.2,base:ctx.base};
-      if (own.secondDawn) {this.giveShield(ctx,.2*h,4000,'dawn');sk.flags.dawn=4000;}
+      if (own.timeShell) sk.record={until:now+3000,taken:0,share:.5,base:ctx.base};
+      if (own.secondDawn) {
+        for (const [k,b] of this.bleeds) if (b.id===id) this.bleeds.delete(k);
+        this.giveShield(ctx,.2*h,4000,'dawn');sk.flags.dawn=4000;
+      }
     }
     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:250,power:1.6,status:{burn:[.35,3000]},tag:'ember'});
   },
@@ -362,7 +367,12 @@ const methods={
     if (own.fillGap&&distinct(2)(2000)&&this.icd(sk,'fillGap',6000,now)) this.giveShield(ctx,.08*H(player),3000);
     if (own.fourBreaths&&distinct(4)(6000)&&this.icd(sk,'fourBreaths',12000,now)) sk.refunds.push({longest:true,pct:.4});
     if (own.endlessDance&&distinct(3)(4000)&&this.icd(sk,'endlessDance',10000,now)) {
-      sk.buffs.push({dmg:.25,steal:0,until:now+4000});sk.refunds.push({longest:true,ms:2000});sk.flags.dance=4000;
+      sk.buffs.push({dmg:.25,steal:0,until:now+4000});sk.refunds.push({allSkills:true,ms:2000});sk.flags.dance=4000;
+      for (const sid of rules.validSkills(player.loadout)) {
+        if (sk.castAt[sid]) sk.castAt[sid]-=2000;
+        if (sk.charges&&sk.charges[sid]&&sk.charges[sid].next) sk.charges[sid].next-=2000;
+        if (sid==='slam'&&ctx.state.burstAt&&ctx.state.burstAt.slam) ctx.state.burstAt.slam-=2000;
+      }
     }
     if (own.chaosConcert&&distinct(4)(8000)&&this.icd(sk,'chaosConcert',16000,now)) {
       for (let k=0;k<6;k++) {
@@ -469,9 +479,8 @@ const methods={
             const spd=Math.max(450,Math.hypot(s.vx||0,s.vy||0)*1.5);
             let vx=-(s.vx||0)*1.5,vy=-(s.vy||0)*1.5;
             if (t&&near(t,s)<700) {const d=near(t,s)||1;vx=(t.x-s.x)/d*spd;vy=(t.y-s.y)/d*spd;}
-            Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*2),until:now+2000,hitIds:[]});
+            Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*4),until:now+2000,hitIds:[]});
             this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-            this.giveHeal({sk,player:p,mod,now},H(p)*.03);
           } else s.until=0;
         }
       }
@@ -512,7 +521,7 @@ const methods={
       if (z.power>0) {
         let power=z.power;
         if (z.low&&e.hp<=e.hpmax*z.low[0]) power+=z.low[1];
-        const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?1.15:1)*(e.wireBy===z.owner&&e.wireUntil>now?1.15:1)));
+        const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?1.15:1)));
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,e.hp);
         this.damageEnemy(e,amount,z.owner,{flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{})},now);
         if (sk&&z.skill==='iaido'&&sk.iaido&&!z.copy&&!z.sheath) {
@@ -531,7 +540,6 @@ const methods={
       if (z.pull&&e.tier!=='boss') {
         const d=Math.hypot(z.x-e.x,z.y-e.y)||1;
         e.pushVx=(e.pushVx||0)+(z.x-e.x)/d*z.pull*1.5;e.pushVy=(e.pushVy||0)+(z.y-e.y)/d*z.pull*1.5;
-        if (z.tag==='whirl') e.whirlAt=now;
         if (sk) sk.balanceReady=true;
       }
     }
@@ -573,7 +581,6 @@ const methods={
     e.bleedUntil=now+ms;e.bleedBy=by;e.bleedDamage=Math.max(e.bleedUntil>now?e.bleedDamage||0:0,dmg);
   },
   applyMark(e,m,by,now,base){
-    if (m.tag==='wire') {e.wireBy=by;e.wireUntil=now+m.ms;return;}
     if (m.tag==='eye') {const r=this.reward(by);if (r) r.marks=(r.marks||[]).concat([{id:e.id,x:e.x,y:e.y,tag:'eye'}]);return;}
     e.seal={by,until:now+m.ms,need:m.hits,hits:0,power:m.power,base};
   },
@@ -682,13 +689,12 @@ const methods={
     for (const b of sk.buffs) if (b.until>now) factor+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===id&&now<z.until&&near(z,player)<z.r) factor+=z.banner;
     if (e.exposedUntil>now) factor*=1.15;
-    if (e.wireBy===id&&e.wireUntil>now) factor*=1.15;
     if (ctx.main&&sk.beat&&now<sk.beat.until&&sk.beat.ids&&!sk.beat.ids.has(e.id)) {sk.beat.ids.add(e.id);ctx.extra+=sk.beat.power;}
     // 연쇄 돌입: a dash that connects comes straight back (once per 4s).
     if (own.chainRush&&ctx.main&&ctx.skill.dash&&this.icd(sk,'chainRush',4000,now)) sk.refunds.push({id:'dash',ms:60000});
     // weakSpot's crit chance joins the shared crit roll in enemies.js attack().
     if (own.balance&&sk.balanceReady&&this.icd(sk,'balance',2000,now)) {sk.balanceReady=false;ctx.extra+=.4;}
-    if (own.healToHarm&&sk.harmReady&&ctx.main) {sk.harmReady=false;ctx.extra+=2.5;}
+    if (own.healToHarm&&now<(sk.harmUntil||0)) factor*=3;
     if (own.frostlet&&ctx.main&&this.icd(sk,'frostlet',2000,now)) this.applyStatus(e,{slow:[.8,800]},now,id,0);
     if (own.combo5&&ctx.main&&ctx.thrust&&now-(sk.eyeDashAt||-Infinity)<1000&&e.combo5!==sk.eyeDashAt) {e.combo5=sk.eyeDashAt;ctx.extra+=1.2;}
     if (own.xF08&&ctx.main&&e.rootedBy===id&&e.rootedUntil>now&&!e.iceBroken) {e.iceBroken=true;ctx.extra+=1.2;}
@@ -696,7 +702,7 @@ const methods={
     if (own.glance&&ctx.main&&ctx.inner&&this.icd(sk,'glance',4000,now)) this.giveShield({sk,player,now},.04*H(player),2000);
     if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=5) {sk.tipHits=0;sk.tipBuffUntil=now+4000;}
     if (own.kindling) {const k=e.kindle&&e.kindle.by===id?e.kindle:{by:id,n:0,at:0};k.n++;if (k.n>=4&&now>=k.at){k.n=0;k.at=now+4000;this.burn(e,id,Math.max(1,Math.round(ctx.base*.2)),now);}e.kindle=k;}
-    if (own.xF04&&e.burnUntil>now&&state.igniteUntil>now) {const r=e.reignite&&e.reignite.by===id?e.reignite:{by:id,n:0,done:false};r.n++;if (r.n>=3&&!r.done){r.done=true;ctx.after.push(()=>this.damageEnemy(e,Math.round(ctx.base),id,{flags:{aug:'reignite'}},now));}e.reignite=r;}
+    if (own.xF04&&e.burnUntil>now&&state.igniteUntil>now) {const r=e.reignite&&e.reignite.by===id?e.reignite:{by:id,n:0};r.n++;if (r.n>=3){r.n=0;ctx.after.push(()=>this.damageEnemy(e,Math.round(ctx.base),id,{flags:{aug:'reignite'}},now));}e.reignite=r;}
     if (ctx.main) {
       sk.hits++;
       if (own.nebula&&sk.hits%8===0&&this.icd(sk,'nebula',5000,now)) {sk.nebulaUntil=now+3000;sk.flags.nebula=3000;}
@@ -721,7 +727,7 @@ const methods={
     return factor;
   },
   // Everything a /enemy/attack response carries for the expansion.
-  attackExtras(player,state,mod,result,now){
+  attackExtras(player,state,mod,result,now,nonVampExtra=0){
     const id=String(player._id),sk=this.sk(state),own=mod.own,h=H(player);
     const ctx={player,sk,mod,now,id};
     let heal=sk.pendingHeal||0;sk.pendingHeal=0;
@@ -733,33 +739,29 @@ const methods={
     for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,player)<z.r&&now>=(z.healAt||0)) {z.healAt=now+1000;heal+=Math.round(z.sanctum.heal*h*mod.healScale);}
     if (sk.record&&now>=sk.record.until) {
       const r=sk.record;sk.record=null;
-      const back=Math.min(r.taken*r.share,r.max*h)*mod.healScale;heal+=Math.round(back);
+      const back=(r.max?Math.min(r.taken*r.share,r.max*h):r.taken*r.share)*mod.healScale;heal+=Math.round(back);
     }
-    if (sk.oathUntil&&now>=sk.oathUntil) {heal+=Math.round((sk.oathHeal||0)*h*mod.healScale);if (sk.oathSaved&&own.xF09) heal+=Math.round(.12*h);sk.oathUntil=0;sk.oathHeal=0;}
-    if (own.tidy&&this.icd(sk,'tidy',8000,now)) heal+=Math.round(.02*h*mod.healScale);
+    if (sk.oathUntil&&now>=sk.oathUntil) {heal+=Math.round((sk.oathHeal||0)*h*mod.healScale);sk.oathUntil=0;sk.oathHeal=0;}
+    if (own.tidy&&this.icd(sk,'tidy',1000,now)) {
+      sk.tidyAcc=(sk.tidyAcc||0)+.005*h*mod.healScale;
+      const gain=Math.floor(sk.tidyAcc);
+      if (gain>0) {sk.tidyAcc-=gain;heal+=gain;}
+    }
     if (own.sheath&&now-(sk.lastCastAt||0)>=3000&&this.icd(sk,'sheath',6000,now)) this.giveShield(ctx,.06*h,3000);
     // Kill-driven commons.
     const kills=result.kills||0;
-    if (kills) {
-      if (own.spoilsOrb) {const n=Math.min(kills,2);if (this.icd(sk,'orbs',1000/Math.max(1,n),now)) heal+=Math.round(n*.02*h*mod.healScale);}
-      if (own.smallWin) {sk.kills+=kills;while (sk.kills>=15&&sk.smallWins<10){sk.kills-=15;sk.smallWins++;heal+=5;}}
+    if (kills&&own.smallWin) {
+      sk.kills+=kills;
+      while (sk.kills>=15) {sk.kills-=15;heal+=Math.round(.015*h*mod.healScale);}
     }
-    // Lifesteal from buffs (F07): direct 15%, damage over time a third.
+    const nonVampHeal=heal+nonVampExtra;
+    // Lifesteal from buffs (F07): excluded from healToHarm.
     const steal=sk.buffs.filter(b=>b.until>now).reduce((m,b)=>Math.max(m,b.steal),0);
     if (steal&&sk.dealt) heal+=Math.min(Math.round(sk.dealt*steal),Math.round(.1*h));
     sk.dealt=0;
-    // F12 X: shield left at expiry turns into health.
-    if (sk.shieldSrc&&now>=sk.shieldSrcUntil) {
-      const left=player.shieldUntil>now-200?player.shield||0:0;
-      void left;
-      sk.shieldSrc=null;
-    }
-    // Movement after-effects and X-D07 are client flags.
-    if (heal>0) {
-      if (own.healToHarm&&this.icd(sk,'harm',5000,now)) sk.harmReady=true;
-      if (own.dawnForge) sk.forge=Math.min(4*this.skillBase(player,mod,sk,now),(sk.forge||0)+heal*2);
-    }
-    if (heal&&own.xF01) {/* overflow handled where hp is known (route) */}
+    if (sk.shieldSrc&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;
+    if (own.healToHarm&&nonVampHeal>0) sk.harmUntil=now+2000;
+    if (heal+nonVampExtra>0&&own.dawnForge) sk.forge=Math.min(4*this.skillBase(player,mod,sk,now),(sk.forge||0)+(heal+nonVampExtra)*2);
     const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,flags:sk.flags};
     sk.pendingShield=0;sk.pendingShieldMs=0;sk.shieldAdd=0;sk.hpCost=0;sk.refunds=[];sk.flags={};
     return extra;
@@ -775,7 +777,7 @@ const methods={
     if (!mod||!killer) return;
     const state=this.attackState.get(credit);if (!state) return;
     const sk=this.sk(state),own=mod.own;
-    if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',500,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(.03*(killer.hpmax||100));
+    if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',500,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(.02*(killer.hpmax||100)*mod.healScale);
     if (own.doom&&!(flags&&flags.aug)&&this.icd(sk,'doom',10000,now))
       this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:240,born:now,armAt:now+1000,nextAt:now+1000,ticksLeft:1,until:now+1300,power:3.5,base:stats(killer.lv||1,killer.augments).damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
     if (own.xD03&&flags&&flags.smite) sk.refunds.push({id:'smite',ms:3000});
@@ -785,10 +787,10 @@ const methods={
     const kind=m[1],state=castState||this.attackState.get(String(player._id)),sk=state&&state.sk,now=this.lastTime??0,own=mod.own;
     const active=id=>sk&&sk.activeUntil&&now<(sk.activeUntil[id]||0)+500;
     if (kind==='kingsMarch') return own.kingsMarch&&active(kind)?SK_BLADES[kind].power:0;
-    if (kind==='giantBack') return own.xW01&&active('giant')?.65:0;
-    if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?.45:0;
-    if (kind==='rainbow') return own.rainbowKing?.6:0;
-    if (kind==='heart') return own.workshopHeart?.55:0;
+    if (kind==='giantBack') return own.xW01&&active('giant')?SK_BLADES[kind].power:0;
+    if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?SK_BLADES[kind].power:0;
+    if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
+    if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power:0;
     return 0;
   },
 };

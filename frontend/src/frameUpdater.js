@@ -60,7 +60,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30)
   // server only decides damage. Hazard timing is relative to the last poll.
   const elapsed=now-(map.hazards.at||now);
   const forces=ghost?{slow:1,px:0,py:0}:hazardForces((map.hazards.list||[]).map(h=>({...h,armIn:h.armIn-elapsed,left:h.left-elapsed})),me.pos.x,me.pos.y,me.r);
-  if(me.cleansing)forces.slow=1;
+  if(me.cleansing){forces.slow=1;forces.px=0;forces.py=0;}
   me.hazardSlow=forces.slow;
   if(length){
     dx/=length;dy/=length;

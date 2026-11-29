@@ -248,3 +248,24 @@ test('reverse scales with spin speed, xR01 spins opposite, xR02 keeps turret ali
   expect(activate(p,'KeyE',3100)).toBe('turretRecall');
   expect(p.skills.turrets[0].until).toBeGreaterThan(3100);
 });
+
+test('endlessDance allSkills refund shaves 2s off every equipped QWER skill including charges',()=>{
+  const {applyBookResult}=require('./skillCasts');
+  const p=loadoutPlayer(['crossScar','giant','accel','thrust']);
+  p.augments=['endlessDance'];
+  expect(activate(p,'KeyQ',1000)).toBe('crossScar');
+  expect(activate(p,'KeyW',1000)).toBe('giant');
+  expect(activate(p,'KeyE',1000)).toBe('accel');
+  expect(activate(p,'KeyR',1000)).toBe('thrust');
+  const beforeQ=p.skills.book.chargeAt.crossScar;
+  const beforeW=p.skills.cooldowns.giant;
+  const beforeE=p.skills.cooldowns.accel;
+  const beforeR=p.skills.cooldowns.thrust;
+  applyBookResult(p,{refunds:[{allSkills:true,ms:2000}],flags:{dance:4000}},1500);
+  expect(p.skills.book.chargeAt.crossScar).toBe(beforeQ-2000);
+  expect(p.skills.cooldowns.giant).toBe(beforeW-2000);
+  expect(p.skills.cooldowns.accel).toBe(beforeE-2000);
+  expect(p.skills.cooldowns.thrust).toBe(beforeR-2000);
+  expect(p.skills.book.danceUntil).toBe(5500);
+});
+

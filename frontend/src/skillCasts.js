@@ -2,7 +2,7 @@
 // The client owns its own body (moves, speed, extra blades it draws) and the
 // cooldown display; every cast is reported to the server as a burst, and the
 // server owns damage, statuses, shields and heals (backend skillEngine.js).
-const {modifiers,specFor,SKILLS,SPELLS,MOVERS}=require('./gameRules');
+const {modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS}=require('./gameRules');
 
 const QWER=new Set(SKILLS.map(s=>s.id));
 const defOf=id=>SKILLS.find(s=>s.id===id)||SPELLS.find(s=>s.id===id);
@@ -11,8 +11,8 @@ let world={enemies:[]};
 export function setWorld(enemies){world.enemies=enemies||[];}
 
 export function bookState(s){
-  if(!s.book)s.book={buffs:[],blades:{},recast:{},moves:null,history:[],gates:null,anchor:null,mark:null,charges:{},
-    chargeAt:{},garden:null,banner:null,fortressUntil:0,cleanseUntil:0,phaseUntil:0,dances:0,heartAt:0,lastShield:0};
+  if(!s.book)s.book={buffs:[],blades:{},recast:{},moves:null,history:[],anchor:null,mark:null,charges:{},
+    chargeAt:{},garden:null,banner:null,cleanseUntil:0,phaseUntil:0,dances:0,heartAt:0,lastShield:0};
   return s.book;
 }
 const facing=s=>{const f=s.facing||{x:0,y:-1},l=Math.hypot(f.x,f.y)||1;return {x:f.x/l,y:f.y/l};};
@@ -43,19 +43,13 @@ function startMove(player,move,now){
     else teleport(player,at.x+f.x*move.dist,at.y+f.y*move.dist);
     return true;
   }
-  if(move.kind==='rewind'){
-    const back=b.history.find(h=>now-h.t<=3000);
-    if(!back||now-b.history[0].t<3000)return false;
-    teleport(player,back.x,back.y);return true;
-  }
-  if(move.kind==='gate'){b.gates={a:{...at},b:{x:at.x+f.x*move.dist,y:at.y+f.y*move.dist},until:now+move.ms,reuseAt:now+300};return true;}
   return true;
 }
 function applyBuffs(player,spec,now){
   const b=bookState(player.skills);
   if(spec.speed)b.buffs.push({speed:spec.speed[0],until:now+spec.speed[1]});
   if(spec.spin)b.buffs.push({spin:spec.spin[0],until:now+spec.spin[1]});
-  if(spec.length){b.buffs.push({length:spec.length[0],until:now+spec.length[1]});b.fortressUntil=now+spec.length[1];b.fortressAt=now;}
+  if(spec.length)b.buffs.push({length:spec.length[0],until:now+spec.length[1]});
   if(spec.phase)b.phaseUntil=Math.max(b.phaseUntil,now+spec.phase);
   if(spec.cleanse)b.cleanseUntil=Math.max(b.cleanseUntil,now+spec.cleanse);
   if(spec.after)b.after={mult:spec.after[0],ms:spec.after[1],at:now+(spec.speed?spec.speed[1]:defOf(spec.id).duration||0)};
@@ -82,7 +76,7 @@ export function castBook(player,id,now){
     pushBurst(player,'recast',id,extra,from);
     return true;
   }
-  // Charges (spare blink): refill one at a time.
+  // Charges: refill one at a time.
   if(spec.charges){
     const max=spec.charges;
     if(player.noCooldown){b.charges[id]=max;b.chargeAt[id]=0;cds[id]=0;}
@@ -94,7 +88,6 @@ export function castBook(player,id,now){
       if(!b.chargeAt[id])b.chargeAt[id]=now+cooldown;
       cds[id]=b.charges[id]>0?0:b.chargeAt[id];
     }
-    // X-D09: the last charge gives a shield (server) and refills faster.
   } else {
     if(!player.noCooldown&&now<(cds[id]||0))return false;
   }
@@ -110,15 +103,13 @@ export function castBook(player,id,now){
   applyBuffs(player,spec,now);
   if(spec.recast)b.recast[id]={until:now+spec.recast,left:spec.recasts||1};
   if(id==='iaido'||id==='swordWall')b.recast[id]=spec.recast?b.recast[id]:null;
-  const extra={};
-  if(id==='freezeWave'&&b.anchor)Object.assign(extra,{ax:b.anchor.x,ay:b.anchor.y});
-  pushBurst(player,'cast',id,extra,from);
+  pushBurst(player,'cast',id,{},from);
   return true;
 }
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xQ01','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','combo1','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
+const CAST_HOOKS=['xQ01','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
 export function castClassic(player,id,now,from){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
@@ -157,7 +148,7 @@ export function recallTurret(player,now){
   pushBurst(player,'recast','turret',{tx,ty});
   return true;
 }
-// Per-frame: moves, buffs, gates, history; returns multipliers for the
+// Per-frame: moves, buffs, history; returns multipliers for the
 // sword and whether the body is phasing.
 export function bookWeapon(player,now,dt){
   const s=player.skills,b=bookState(s),mod=modifiers(player.augments);
@@ -171,8 +162,6 @@ export function bookWeapon(player,now,dt){
   b.buffs=b.buffs.filter(x=>x.until>now);
   let speed=1,spin=1,length=1;
   for(const x of b.buffs){if(x.speed!==undefined)speed*=x.speed;if(x.spin)spin=Math.max(spin,x.spin);if(x.length)length=Math.max(length,x.length);}
-  // W12: losing the fortress shield ends the longer blade.
-  if(b.fortressUntil>now&&now-b.fortressAt>400&&!(player.shield>0)){b.fortressUntil=0;b.buffs=b.buffs.filter(x=>!x.length);length=1;}
   if(b.after&&now>=b.after.at&&now<b.after.at+b.after.ms)speed*=b.after.mult;
   if(b.outStepUntil>now)speed*=1.12;
   if(b.danceUntil>now)spin*=1.6;
@@ -183,14 +172,6 @@ export function bookWeapon(player,now,dt){
   // R11: cooldowns recover 25% faster inside the garden.
   if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r)
     for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=dt*1000*(b.garden.rate-1);
-  // D12 gates.
-  if(b.gates&&now<b.gates.until&&now>=b.gates.reuseAt&&!player.stationary){
-    const g=b.gates;
-    for(const [from,to] of [[g.a,g.b],[g.b,g.a]])if(Math.hypot(player.pos.x-from.x,player.pos.y-from.y)<32){
-      teleport(player,to.x,to.y);g.reuseAt=now+3000;
-      break;
-    }
-  }
   // T-04: every 8s a pair of small dolls for 3s.
   if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+8000;b.blades.heart={count:2,r:110,w:30,h:64,power:.55,born:now,duration:3000,until:now+3000,speed:1.6,angle:0};}
   if(b.nebulaUntil>now){
@@ -223,22 +204,49 @@ export function bookBlades(player,now,dt,blades){
   }
   // X-W01: a 70%-length back blade while giant.
   if(mod.own.xW01&&now<(s.until.giant||0))blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:15+player.sw_h*.35,sw_w:player.sw_w,sw_h:player.sw_h*.7,power:2});
-  if(b.gateBlades&&now<b.gateBlades.until)for(let i=0;i<5;i++)
-    blades.push({blade:`sk-gate-${i}`,x:b.gateBlades.x,y:b.gateBlades.y,sw_angle:now/150+i*Math.PI*2/5,sw_r:10,sw_w:20,sw_h:46,power:.35});
 }
 // Server answers to an attack request.
 export function applyBookResult(player,result,now){
   const s=player.skills;if(!s||!result)return;
   const b=bookState(s),mod=modifiers(player.augments);
-  const longest=()=>{let best=null;for(const id of (player.loadout||[]))if((s.cooldowns[id]||0)>now&&(!best||s.cooldowns[id]>s.cooldowns[best]))best=id;return best;};
+  const loadout=player.loadout||DEFAULT_SKILLS;
+  const longest=()=>{let best=null;for(const id of loadout)if((s.cooldowns[id]||0)>now&&(!best||s.cooldowns[id]>s.cooldowns[best]))best=id;return best;};
+  const refundOne=(id,ms,pct)=>{
+    if(!id)return;
+    const isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
+    const spec=specFor(id,player.augments);
+    if(spec&&spec.charges&&b.chargeAt[id]){
+      const left=Math.max(0,b.chargeAt[id]-now),cut=ms||left*(pct||0);
+      const cd=spec.cooldown*(isQ?mod.hasteCooldown:1);
+      b.chargeAt[id]-=cut;
+      while((b.charges[id]??spec.charges)<spec.charges&&now>=b.chargeAt[id]&&b.chargeAt[id]){
+        b.charges[id]=(b.charges[id]??0)+1;
+        b.chargeAt[id]=b.charges[id]<spec.charges?b.chargeAt[id]+cd:0;
+      }
+      cds[id]=(b.charges[id]??spec.charges)>0?0:(b.chargeAt[id]||0);
+      return;
+    }
+    if(id==='turret'&&mod.turretTwin&&s.turretStock&&s.turretStock.left<2){
+      const left=Math.max(0,s.turretStock.next-now),cut=ms||left*(pct||0);
+      s.turretStock.next-=cut;
+      cds.turret=s.turretStock.left>0?0:Math.max(now,s.turretStock.next);
+      return;
+    }
+    if(id==='thrust'&&s.charges<mod.thrustCharges&&(cds.thrust||0)>now){
+      const left=Math.max(0,(cds.thrust||0)-now),cut=ms||left*(pct||0);
+      cds.thrust=(cds.thrust||now)-cut;
+      return;
+    }
+    const left=Math.max(0,(cds[id]||0)-now);
+    cds[id]=now+Math.max(0,left-(ms||left*(pct||0)));
+  };
   for(const t of s.turrets||[]){
     const ownResult=result.turrets&&result.turrets[`turret-${t.id}`];
     if(ownResult)applyBookResult(t.copy,ownResult,now);
   }
   for(const r of result.refunds||[]){
-    const id=r.longest?longest():r.id;if(!id)continue;
-    const cds=QWER.has(id)?s.cooldowns:s.spellCooldowns,left=Math.max(0,(cds[id]||0)-now);
-    cds[id]=now+Math.max(0,left-(r.ms||left*(r.pct||0)));
+    if(r.allSkills){for(const id of loadout)refundOne(id,r.ms,r.pct);continue;}
+    refundOne(r.longest?longest():r.id,r.ms,r.pct);
   }
   if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
   const f=result.flags||{};
@@ -246,8 +254,8 @@ export function applyBookResult(player,result,now){
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
   if(f.kingsMarch)b.blades.kingsMarch={count:5,r:230,w:26,h:60,power:.65,until:now+f.kingsMarch,speed:1.8,angle:0};
   if(f.banner&&Number.isFinite(f.banner.x))b.banner={x:f.banner.x,y:f.banner.y,r:f.banner.r,until:now+f.banner.ms,follow:false};
-  // 두 번째 새벽 (회복 증강): faster feet and the slow is lifted.
-  if(f.dawn){b.buffs.push({speed:1.2,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+300);}
+  // 두 번째 새벽 (회복 증강): faster feet and all statuses are cleansed.
+  if(f.dawn){b.buffs.push({speed:1.2,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
   if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:1.25,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
   if(f.outStep)b.outStepUntil=now+f.outStep;
@@ -262,8 +270,6 @@ export function applyBookResult(player,result,now){
       else{s.cooldowns.boomerang=now;b.boomerangCarry=(b.boomerangCarry||0)+(give-left);}
     }
   }
-  // X-E03: sidestepping through a body refunds a second.
-  void MOVERS;
 }
 // Snapshot info for the HUD (charges / recast windows).
 export function bookSnapshot(player,id,now){
@@ -275,7 +281,6 @@ export function bookSnapshot(player,id,now){
 export function bookVisuals(player,now){
   const b=player.skills&&player.skills.book;if(!b)return [];
   const out=[];
-  if(b.gates&&now<b.gates.until)out.push({kind:'gate',x:b.gates.a.x,y:b.gates.a.y},{kind:'gate',x:b.gates.b.x,y:b.gates.b.y});
   if(b.anchor)out.push({kind:'anchor',x:b.anchor.x,y:b.anchor.y});
   if(b.garden&&now<b.garden.until)out.push({kind:'garden',x:b.garden.x,y:b.garden.y,r:b.garden.r});
   if(b.banner&&now<b.banner.until)out.push({kind:'banner',x:b.banner.x,y:b.banner.y,r:b.banner.r});
