@@ -1453,14 +1453,18 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     else { ctx.beginPath(); ctx.rect(0,-e.r*.9,lane.length+e.r,e.r*1.8); }
     ctx.fillStyle = windup ? 'rgba(255,95,78,.18)' : 'rgba(255,80,64,.24)';
     ctx.fill();
+    if (windup) { ctx.setLineDash([8,7]); ctx.lineDashOffset = reduced ? 0 : -time/40; }
     ctx.strokeStyle = windup ? '#ff9b87' : '#ff6b57'; ctx.lineWidth = windup ? 1.8 : 2.2;
     ctx.stroke();
+    if (windup) ctx.setLineDash([]);
     ctx.restore();
   }
   if(e.type==='bomber'&&e.phase==='fuse'){
     // Blast radius indicator pulses until detonation.
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
-    circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.45)',2);
+    ctx.save();ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
+    circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.65)',2);
+    ctx.restore();
   }
   if(e.exhausted){
     // 탈진: a sagging violet shackle ring with drips falling off it.
