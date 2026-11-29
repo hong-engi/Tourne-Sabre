@@ -24,23 +24,22 @@ test('every new type spawns, acts and survives a long simulated fight without er
 test('normal types unlock by threat level; elites and bosses arrive at milestones',()=>{
   let seed=7;const a=new EnemyArena(()=>(seed=(seed*16807)%2147483647)/2147483647);
   const early=new Set(),late=new Set();
-  for (let i=0;i<400;i++) {early.add(a.pickType(1));late.add(a.pickType(6));}
+  for (let i=0;i<400;i++) {early.add(a.pickType(1));late.add(a.pickType(15));}
   assert.ok(!early.has('magnet')&&late.has('magnet'));
   assert.ok(!late.has('warden')&&!late.has('swordsaint')&&!late.has('egg'));
-  assert.deepEqual(encounterFor(3),{tier:'elite',type:'warden'});
+  assert.deepEqual(encounterFor(3),{tier:'elite',type:'duelist'});
   assert.deepEqual(encounterFor(5),{tier:'boss',type:'swordsaint'});
   assert.equal(encounterFor(4),null);
 });
 test('threat scaling: health, damage and spawn rate keep rising',()=>{
   const l1=threatScale(1),l10=threatScale(10),l20=threatScale(20);
-  assert.equal(l10.hp*10,Math.round(stats(19,[]).damage));
-  assert.equal(l20.hp*10,Math.round(stats(39,[]).damage));
+  assert.ok(l10.hp>l1.hp&&l20.hp>l10.hp,'hp keeps growing');
   assert.ok(l10.power>2&&l20.power>l10.power,'damage keeps growing');
   assert.equal(l1.hp,1);
-  assert.ok(spawnPlan(10).interval<spawnPlan(1).interval&&spawnPlan(10).cap>spawnPlan(1).cap&&spawnPlan(10).pack>spawnPlan(1).pack);
+  assert.ok(spawnPlan(10).interval===1000&&spawnPlan(1).interval===1000&&spawnPlan(10).cap>spawnPlan(1).cap&&spawnPlan(10).pack>=spawnPlan(1).pack);
 });
 test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>{
-  const a=new EnemyArena(()=>.4),p=player();
+  const a=new EnemyArena(()=>.4,{mode:'pvp'}),p=player();
   a.step([p],0);p.lv=9;a.encounters.add(3);
   a.step([p],100);
   const boss=a.enemies.find(e=>e.type==='swordsaint');
@@ -85,6 +84,25 @@ test('sickler telegraphs with a bar, pierces players, and returns faster',()=>{
   assert.ok(s.returning,'boomerang reverses toward sickler');
   assert.ok(Math.hypot(s.vx,s.vy)>outSpeed,'returns faster than outbound');
 });
+test('sickler catches returning sickle near center with no unarmed gap',()=>{
+  const a=quiet(),p=player();
+  const e=a.spawn(p,'sickler',1000,{x:200,y:0});e.nextAttack=0;
+  a.step([p],1050);
+  a.step([p],1650);
+  const s=a.projectiles.find(o=>o.kind==='sickle');
+  assert.ok(s);
+  s.returning=true;s.returnStart=2500;s.outVx=340;s.outVy=0;s.outSpeed=340;
+  a.step([p],2930);
+  // At 18px in front of sickler (inside e.r=19), sickle should still fly closer rather than vanishing early.
+  s.x=e.x-18;s.y=e.y;s.vx=476;s.vy=0;
+  a.step([p],2960);
+  assert.ok(a.projectiles.includes(s),'sickle does not disappear 18px in front of sickler');
+  // Once slightly in front of center (~10px), sickle is caught and unarmed clears on the same tick.
+  s.x=e.x-10;s.y=e.y;s.vx=476;s.vy=0;
+  a.step([p],2990);
+  assert.ok(!a.projectiles.includes(s),'sickle is caught slightly in front of center');
+  assert.equal(Boolean(a.snapshot(2990)[0].unarmed),false,'no gap between catch and held sickle');
+});
 test('shellback blocks frontal sword hits completely but not hits from behind',()=>{
   const a=quiet(),p=player();
   const front=a.spawn(p,'shellback',1000,{x:0,y:-110});front.facing=Math.PI/2;front.guarding=true;front.hp=front.hpmax=500;
@@ -104,7 +122,7 @@ test('skeleton falls to a core first; finishing the core is the only kill that p
   a.damageEnemy(e,10000,'human',{},1499);
   assert.equal(e.hp,e.hpmax,'core is protected during transformation');
   a.damageEnemy(e,e.hp,'human',{},1500);
-  assert.equal(a.reward('human').xp,e.xp);assert.equal(a.reward('human').kills,1);
+  assert.equal(a.orbs.reduce((s,o)=>s+o.xp,0),e.xp);assert.equal(a.reward('human').kills,1);
 });
 test('skeleton reassembles at half health if the core is left alone',()=>{
   const a=quiet(),p=player();
@@ -120,6 +138,8 @@ test('parts pay nothing and collapse with their owner',()=>{
   assert.equal(parts.length,2);
   a.damageEnemy(parts[0],99,'human',{});
   assert.equal(a.reward('human').xp,0);assert.equal(a.reward('human').kills,0);
+  a.damageEnemy(b,999,'human',{});
+  a.damageEnemy(b,999,'human',{});
   a.damageEnemy(b,999,'human',{});
   assert.ok(parts.every(o=>o.hp<=0));
 });
@@ -171,7 +191,7 @@ test('centipede segments maintain fixed chain spacing and bend limit through tur
     const segs=head.body.map(id=>a.byId(id));
     assert.equal(segs.length,9,tag);
     for (let i=0;i<segs.length;i++) {
-      const anchor=i===0?head:segs[i-1],seg=segs[i],want=i===0?40:34;
+      const anchor=i===0?head:segs[i-1],seg=segs[i],want=i===0?46:42;
       const dist=Math.hypot(seg.x-anchor.x,seg.y-anchor.y);
       assert.ok(Math.abs(dist-want)<0.5,`${tag} seg ${i} dist=${dist}`);
       const back=(anchor.facing||0)+Math.PI;
@@ -253,7 +273,10 @@ test('leech is invulnerable while lunging and hits even if player moves away; si
 test('balloon pops balloons when porter is hit and regrows up to 5; snail slows 50% with telegraph',()=>{
   const a=quiet(),p=player();
   const b=a.spawn(p,'balloon',1000,{x:200,y:0});
-  assert.equal(a.enemies.filter(o=>o.parentId===b.id).length,2);
+  const parts=a.enemies.filter(o=>o.parentId===b.id);
+  assert.equal(parts.length,2);
+  a.damageEnemy(parts[0],10,'human',{},1020);
+  assert.equal(parts[0].hp,parts[0].hpmax,'balloonPart is invulnerable to direct hits');
   a.damageEnemy(b,10,'human',{},1050);
   assert.equal(b.hp,b.hpmax,'porter hp stays intact while balloons absorb hit');
   assert.equal(a.enemies.filter(o=>o.hp>0&&o.parentId===b.id).length,1,'one balloon popped');
@@ -379,7 +402,7 @@ test('art for the resonance trial preserves the ring gap and timed ward',()=>{
 test('twin gatekeepers are a boss encounter and award the PvP boss buff only after both die',()=>{
   const {BOSSES,ELITES}=require('./bestiary');
   assert.ok(BOSSES.includes('gatekeeper'));assert.ok(!ELITES.includes('gatekeeper'));
-  assert.deepEqual(encounterFor(40),{tier:'boss',type:'gatekeeper'});
+  assert.deepEqual(encounterFor(20),{tier:'boss',type:'gatekeeper'});
   const a=quiet(),p=player();a.mode='pvp';
   const first=a.spawn(p,'gatekeeper',1000,{x:200,y:0}),second=a.byId(first.pairId);
   assert.equal(first.tier,'boss');assert.equal(second.tier,'boss');

@@ -75,16 +75,19 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
   expect(p.sw_h).toBe(100);
   expect(p.attackMultiplier).toBe(1);
 });
-test('질주 칼날 has 150% blade length at rest and 115% at full speed',()=>{
+test('질주 칼날 adds +100% blade length at rest and +15% at full speed, stacking additively with 장검',()=>{
   const p=player();p.augments=['runner'];
   updateWeapon(p,100,0);
-  expect(p.sw_h).toBeCloseTo(150);
+  expect(p.sw_h).toBeCloseTo(200);
   p.speed.x=7;
   updateWeapon(p,200,0);
-  expect(p.sw_h).toBeCloseTo(132.5);
+  expect(p.sw_h).toBeCloseTo(157.5);
   p.speed.x=14;
   updateWeapon(p,300,0);
   expect(p.sw_h).toBeCloseTo(115);
+  p.augments=['runner','length'];p.speed.x=0;
+  updateWeapon(p,400,0);
+  expect(p.sw_h).toBeCloseTo(230);
 });
 const loadoutPlayer=(skills,spells=['blink','heal'])=>{const p=player();p.loadout=skills;p.spells=spells;p.augments=[];p.sw_angle=0;return p;};
 test('skills follow the loadout: any skill on any key, state keyed by skill id',()=>{

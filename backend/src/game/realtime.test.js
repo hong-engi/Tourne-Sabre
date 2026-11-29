@@ -59,7 +59,7 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
     sw_w: 40,
     sw_h: 100,
     sw_speed: 0.1,
-    xp: 160,
+    xp: 230,
     physicsAck: { seq: 0, x: 0, y: 0, vx: 0, vy: 0 },
   });
   assert.equal(synced.x, 52, 'unacked physics dx preserved');

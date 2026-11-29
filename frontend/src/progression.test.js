@@ -2,12 +2,12 @@ import {AUGMENTS,SKILLS,SPELLS,canChoose,offerCount,modifiers,stats,resolveDamag
 import {Player} from './object';
 import {createSkills,activate,updateWeapon} from './skills';
 test('normal levels grow stats; only milestone levels grant augmentation choices',()=>{
-  const p=new Player('test');p.xpup(160);
+  const p=new Player('test');p.xpup(230);
   expect(p.lv).toBe(3);expect(p.hpmax).toBe(116);expect(p.hp).toBe(116);expect(p.r).toBe(25);
   expect(stats(3,[]).damage).toBeCloseTo(11.6);
   expect(stats(10,[]).hpmax).toBe(172);expect(stats(10,[]).damage).toBeCloseTo(17.2);
-  expect([69,70,159,160,400,550].map(levelForXp)).toEqual([1,2,2,3,5,6]);
-  expect([1,2,3,5,6,9].map(xpForLevel)).toEqual([0,70,160,400,550,1120]);
+  expect([79,80,229,230,830,1330].map(levelForXp)).toEqual([1,2,2,3,5,6]);
+  expect([1,2,3,5,6,9].map(xpForLevel)).toEqual([0,80,230,830,1330,3800]);
   expect(modifiers(['harvest','scent']).xpScale).toBe(1.5);
   expect([2,3,5,6,15,18].map(offerCount)).toEqual([0,1,1,2,5,6]);
 });

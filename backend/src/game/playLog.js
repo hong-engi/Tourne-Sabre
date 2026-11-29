@@ -111,6 +111,10 @@ class PlayLogger {
     t.heal+=result.heal||0;t.shieldGained+=result.shieldGained||0;
     if (kills && threatLevel) t.killsByThreat[threatLevel]=(t.killsByThreat[threatLevel]||0)+kills;
   }
+  orbXp(id,xp) {
+    const s=this.get(id);if (!s || !(xp>0)) return;
+    s.window.xp+=xp;s.totals.xp+=xp;
+  }
   // One resolved damage event: before/after come from progression.damage().
   damage(id,{source='unknown',raw=0,before,after}={},now=Date.now()) {
     const s=this.get(id);if (!s || !before || !after) return;

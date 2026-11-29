@@ -11,7 +11,9 @@ Tourne-Sabre is a browser game with two independent npm packages:
 - `backend/src/game/`: shared AI simulation, server loop, and Node.js combat tests.
 - `tools/feedback/`: standalone skill/augment feedback page; the same list lives in the Lab's 스킬/주문/증강 tabs.
 - [LAB.md](LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
+- [PVE_ROADMAP.md](PVE_ROADMAP.md): PvE progression, boss order, and enemy unlock/spawn design roadmap. **Read it whenever designing or changing the overall game flow, progression, boss order, or enemy spawn structure.**
 - [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md): repository-root guide for pixel asset generation, Fixer conversion, 16-color reduction, and direct pixel cleanup. Read it before creating or modifying pixel artwork.
+- [EFFECT_DESIGN.md](EFFECT_DESIGN.md): combat, status, and hazard visual effect guidelines (including avoiding generic border auras around characters). **Read it whenever designing or changing visual effects.**
 - [DEPLOY.md](DEPLOY.md): production deployment guide (single-port server, `Dockerfile`, `render.yaml`, MongoDB Atlas, and `MONGODB_URI` / `.env.local` handling).
 
 Game objects exist in both packages; check both implementations when changing shared fields or behavior. `frontend/src/gameRules.js` is a browser-safe CommonJS rules module also consumed by the backend; keep progression definitions shared.

@@ -19,7 +19,7 @@ export default function SkillBar({skills,onActivate,paused,autoCast}){
     const timer=state==='active'?`${(activeRemaining/1000).toFixed(1)}s`:state==='cooldown'?`${(remaining/1000).toFixed(1)}`:null;
     const isAuto=Boolean(autoCast&&autoCast[spec.code]);
     return <button key={spec.code} className={`skill-slot skill-${state}${spec.spell?' skill-spell':''}${isAuto?' skill-autocast':''}`} data-state={state} onClick={()=>onActivate(spec.code)} disabled={blocked} aria-label={`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code}`} title={`${spec.name} · 재사용 ${(cooldown/1000).toFixed(1)}초`}>
-      <kbd>{spec.key}</kbd><span className="skill-state-mark" aria-hidden="true">{state==='ready'?'✓':state==='active'?'●':state==='paused'?'Ⅱ':'◷'}</span>
+      <kbd>{spec.key}</kbd>
       {isAuto && <span className="skill-auto-badge">자동</span>}
       <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{state==='cooldown'&&<span className="skill-cooldown-count">{timer}</span>}</span>
       <span className="skill-name">{spec.name}</span>

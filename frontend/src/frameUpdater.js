@@ -30,7 +30,8 @@ export function updateAugmentMenu(me,now,shared){
     if(shared)addEffect('level',me.pos,'증강 선택 가능');
     else me.augmentMenuOpen=true;
   }
-  me.augmentPaused=!!me.augmentMenuOpen&&!shared;
+  if(shared&&me.manualPaused)me.manualPaused=false;
+  me.augmentPaused=(!!me.augmentMenuOpen||!!me.manualPaused)&&!shared;
   return me.augmentPaused;
 }
 function hitEffect(hit){
@@ -118,6 +119,12 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     if(result.shieldGained)addEffect('shield',me.pos,'보호막');
     if(result.bossKill)addEffect('level',me.pos,'보스 처치 버프!');
   },now);
+  if(map.pendingOrbAwards&&map.pendingOrbAwards.length){
+    for(const award of map.pendingOrbAwards.splice(0)){
+      addEffect('pickup',{x:award.x??me.pos.x,y:award.y??me.pos.y},`+${award.xp} XP`);
+      gainXp(me,award.xp,now);
+    }
+  }
   const magnet=!!mod.magnet,harvest=!!mod.harvest;
   let bladeReach=0;
   if(harvest){
@@ -127,6 +134,19 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     }
   }
   const maxItemCheck=Math.max((me.r+14)*(magnet?2:1),bladeReach+14);
+  for(const orb of map.orbs||[]){
+    if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
+    if(Math.abs(orb.x-me.pos.x)>maxItemCheck||Math.abs(orb.y-me.pos.y)>maxItemCheck)continue;
+    const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6);
+    if(magnet&&gap>reach&&gap<=reach*2){const step=Math.min(gap-reach*.9,640*dt);orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;}
+    const touching=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=reach||
+      (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})));
+    if(touching){
+      addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);
+      gainXp(me,orb.xp,now);
+      map.collectOrb(orb.id);
+    }
+  }
   for(const row of map.itemList){
     if(Math.abs(row.x-me.pos.x)>maxItemCheck||Math.abs(row.y-me.pos.y)>maxItemCheck)continue;
     // 경험의 향기: crystals within twice the pickup reach fly to the player.

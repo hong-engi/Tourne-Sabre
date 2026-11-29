@@ -34,6 +34,7 @@ function playerPublic(p, now = Date.now()) {
     mode: p.mode || 'pve',
     bossBuff: (p.bossBuffUntil || 0) > now,
     invulnerable: (p.invulnerableUntil || 0) > now,
+    poisoned: (p.poisonUntil || 0) > now,
   };
 }
 
@@ -57,6 +58,7 @@ function playerRecord(p) {
     pveCooldownUntil: p.pveCooldownUntil || 0,
     pveFreeUntil: p.pveFreeUntil || 0,
     bossBuffUntil: p.bossBuffUntil || 0,
+    poisonUntil: p.poisonUntil || 0,
     physicsSeq: p.physicsSeq,
     physicsX: p.physicsX,
     physicsY: p.physicsY,

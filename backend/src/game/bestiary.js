@@ -1161,7 +1161,7 @@ function onDamage(A,e,amount,info,now){
   if (e.type==='gatekeeper'&&e.role==='guard'&&amount>0) {info.flags={...(info.flags||{}),blocked:true,deflectSpin:true};return 0;}
   if (e.type==='balloon'&&amount>0) {
     const part=A.enemies.find(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart');
-    if (part) {part.hp=0;part.silent=true;A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:28,at:now,color:'#ff6b6b'});return 0;}
+    if (part) {part.hp=0;part.silent=true;A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:16,at:now,kind:'pop'});return 0;}
   }
   if (e.type==='shellback'&&e.guarding&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
     // info.n points from the attacker to the enemy: a frontal hit opposes facing.

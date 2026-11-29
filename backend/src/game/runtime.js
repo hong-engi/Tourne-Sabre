@@ -104,6 +104,8 @@ function reset() {
   pvpArena.projectiles = [];
   pvpArena.hazards = [];
   pvpArena.blasts = [];
+  pvpArena.orbs = [];
+  pvpArena.nextCaptureOrbAt = 0;
   pvpArena.posHistory = [];
   pvpArena.encounters.clear();
   pvpArena.bossKills = [];
@@ -171,6 +173,17 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
   );
 
   for (const event of events) {
+    if (event.type === 'orbXp') {
+      playLog.orbXp(event.id, event.xp);
+      if (ioRef) {
+        for (const socket of ioRef.sockets.sockets.values()) {
+          if (socket.data && String(socket.data.pid) === String(event.id)) {
+            socket.emit('orb:award', { xp: event.xp, x: event.x, y: event.y });
+          }
+        }
+      }
+      continue;
+    }
     const change = progression.damageSync(event.id, event.amount, now);
     if (change) playLog.damage(event.id, { source: event.source, raw: event.amount, ...change });
   }
@@ -191,6 +204,7 @@ function filterStateForPlayer(state, me, range = 1600) {
     skillZones: state.skillZones.filter(z => inRange(z.x, z.y, z.r || z.length || 0)),
     walls: state.walls.filter(w => inRange(w.x, w.y, w.length || 0)),
     decoys: state.decoys.filter(d => inRange(d.x, d.y)),
+    orbs: (state.orbs || []).filter(o => o.kind === 'capture' || inRange(o.x, o.y, o.r || 0)),
   };
 }
 

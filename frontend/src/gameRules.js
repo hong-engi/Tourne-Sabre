@@ -40,7 +40,7 @@ const AUGMENTS = [
   {id:'duration',tree:'titan',name:'거인의 호흡',tier:'silver',requires:'giant',description:'거대 검의 지속시간이 1초 늘어나고 재사용 대기시간은 ×0.9배가 됩니다.'},
   {id:'reach',tree:'lance',name:'긴 창끝',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 사거리가 +75% 늘어나고 재사용 대기시간은 ×0.9배가 됩니다. 찌르기 최대 충전량이 1회 늘어납니다.'},
   {id:'pierce',tree:'lance',name:'예리한 일격',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 피해가 +50% 증가하고 재사용 대기시간은 ×0.9배가 됩니다. 찌르기 최대 충전량이 1회 늘어납니다.'},
-  {id:'runner',tree:'lance',name:'질주 칼날',tier:'silver',description:'느리게 움직일수록 검이 길어집니다. 멈춰 있으면 검 길이가 ×1.5배, 최고 속도로 움직이면 ×1.15배가 됩니다.'},
+  {id:'runner',tree:'lance',name:'질주 칼날',tier:'silver',description:'느리게 움직일수록 검이 길어집니다. 멈춰 있으면 검 길이가 +100%, 최고 속도로 움직이면 +15% 증가합니다.'},
   {id:'fleet',tree:'resolve',name:'가벼운 발',tier:'silver',stack:true,max:4,description:'이동 속도가 +25% 증가합니다.'},
   {id:'armor',tree:'resolve',name:'단단한 피부',tier:'silver',stack:true,max:3,description:'받는 피해에 ×0.9배가 적용됩니다.'},
   {id:'harvest',tree:'resolve',name:'수확의 칼날',tier:'silver',description:'경험치 획득량이 +25% 증가합니다. 검이 닿은 경험치 결정도 주울 수 있습니다.'},
@@ -153,14 +153,28 @@ function kitOf(loadout) {
 }
 function rank(owned,id) {return (owned || []).filter(x=>x===id).length;}
 function stackMax(a) {return a.stack ? (a.max || DEFAULT_STACK) : 1;}
-// Each level costs 20 XP more than the last, starting at 70 XP.
-function xpForLevel(level) {const n=Math.max(0,level-1);return 10*n*n+60*n;}
+// Cumulative XP table for Lv.1..9 (~25 XP avg normal enemy kill, no free map pickups).
+// Lv.2: 80 (~3-4 kills), Lv.3: 230 (~1st augment), Lv.6: 1330 (~2nd), Lv.9: 3800 (~3rd).
+const LEVEL_XP_TABLE=[0,80,230,470,830,1330,1980,2800,3800];
+function xpForLevel(level) {
+  const lv=Math.max(1,Math.floor(Number(level)||1));
+  if (lv<=LEVEL_XP_TABLE.length) return LEVEL_XP_TABLE[lv-1];
+  const k=lv-LEVEL_XP_TABLE.length;
+  return 3800+1000*k+100*k*(k+1);
+}
 function levelForXp(xp) {
   xp=Number(xp);
   if (!Number.isFinite(xp)||xp<=0) return 1;
-  const level=1+Math.floor(Math.sqrt(9+xp/10)-3);
-  if (xpForLevel(level)>xp) return level-1;
-  return xpForLevel(level+1)<=xp?level+1:level;
+  for (let i=LEVEL_XP_TABLE.length-1;i>=0;i--) {
+    if (xp>=LEVEL_XP_TABLE[i]) {
+      if (i<LEVEL_XP_TABLE.length-1) return i+1;
+      const extra=xp-3800;
+      const k=Math.floor((-11+Math.sqrt(121+extra/25))/2);
+      const lv=LEVEL_XP_TABLE.length+Math.max(0,k);
+      return xpForLevel(lv+1)<=xp?lv+1:lv;
+    }
+  }
+  return 1;
 }
 // Arena XP pickups: fewer on the map, and mostly small chips so early levels
 // come at a slower pace. Weights: chip 1-3 (60%), gem 4-7 (28%),
@@ -189,6 +203,12 @@ function canChoose(owned,level,id,offer) {
 }
 // `late` is {level, owned}: early transcendent odds are half the late base rate.
 function tierOdds(pity,late) {
+  if (late&&late.staged&&Array.isArray(late.owned)) {
+    const idx=late.owned.length;
+    if (idx===0) return {silver:90,gold:10,prismatic:0,transcendent:0};
+    if (idx===1) return {silver:15,gold:75,prismatic:10,transcendent:0};
+    if (idx===2) return {silver:0,gold:55,prismatic:40,transcendent:5};
+  }
   const lv=(late&&late.level)||0,isLate=lv>=LATE_LEVEL;
   const base=isLate?LATE_ODDS:BASE_ODDS;
   const transcendent=isLate?Math.min(10,LATE_ODDS.transcendent+((pity&&pity.transcendent)||0)):BASE_ODDS.transcendent;
@@ -228,7 +248,7 @@ function offerOptions(owned,tier,random,avoid=[],loadout) {
 }
 function rollOffer(owned,random=Math.random,loadout,pity,level=0) {
   owned=owned || [];
-  const tier=rollTier(pity,random,{level,owned});
+  const tier=rollTier(pity,random,{level,owned,staged:true});
   // Fall back to another tier if this one has nothing left to offer.
   const order=[tier].concat(TIERS.map(t=>t.id).filter(id=>id!==tier));
   for (let k=0;k<order.length;k++) {
@@ -274,6 +294,7 @@ function modifiers(owned) {
   },has=id=>n(id)>0;
   const result={own, spin:1+.3*n('spin'),
     hasteCooldown:.9**n('haste')*(has('perpetual')?.7:1)*(has('timeSplitter')?.85:1),
+    lengthFlat:.3*n('length'), lengthScale:(has('colossus')?1.3:1)*(has('titanForm')?1.5:1),
     length:(1+.3*n('length'))*(has('colossus')?1.3:1)*(has('titanForm')?1.5:1), width:has('titanForm')?1.5:1,
     giantDuration:3000+1000*n('duration'), giantCooldownCut:0,
     reverseCooldown:.9**((has('xQ01')?1:0)+(has('cyclone')?1:0)+(has('reverse')?1:0)), cycloneDamage:has('cyclone')?1.5:1,
@@ -345,7 +366,11 @@ const PVP_EXIT_COOLDOWN_MS = 300000;
 const BOSS_BUFF_MS = 30000;
 const BOSS_SHIELD_MS = 10000;
 const BOSS_PVE_FREE_MS = 30000;
+const PVE_WAVE_MS = 50000;
 function levelToThreat(lv){
   return Math.max(1,Math.ceil((Number(lv)||1)/2));
 }
-module.exports={hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,LATE_LEVEL,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,levelToThreat,TREES,TIERS,BASE_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage};
+function timeToThreat(elapsedMs){
+  return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
+}
+module.exports={hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,LATE_LEVEL,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,BASE_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage};

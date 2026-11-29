@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,toggleManualPause,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
@@ -86,8 +86,21 @@ export default function App() {
   const pveFreeLeft = (hud && hud.pveFreeLeft) || 0;
   const bossBuffLeft = (hud && hud.bossBuffLeft) || 0;
   const canExitPvp = pveFreeLeft > 0 || pveCooldownLeft <= 0;
-  const skillPaused = (hud && hud.augmentMenuOpen && !hud.augmentLive) || stealthLeft > 0;
-  const movePaused = !!(hud && hud.augmentMenuOpen && !hud.augmentLive);
+  const manualPaused = !!(hud && hud.manualPaused);
+  const skillPaused = (hud && hud.augmentMenuOpen && !hud.augmentLive) || manualPaused || stealthLeft > 0;
+  const movePaused = !!(hud && ((hud.augmentMenuOpen && !hud.augmentLive) || manualPaused));
+
+  useEffect(() => {
+    if (!active || !hud || isPvp || hud.augmentMenuOpen) return;
+    const onKeyDown = e => {
+      if (e.key === 'Escape' || e.code === 'Escape') {
+        e.preventDefault();
+        toggleManualPause();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active, hud, isPvp]);
 
   async function handleModeSwitch(target) {
     if (switching) return;
@@ -159,5 +172,18 @@ export default function App() {
       </div>
     </section>}
     {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
+    {active && hud && !isPvp && !hud.augmentMenuOpen && manualPaused && (
+      <div className="augment-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
+        <div className="augment-panel" style={{maxWidth:360,textAlign:'center'}}>
+          <div className="augment-header" style={{display:'block'}}>
+            <h2>일시정지</h2>
+            <p>ESC 키를 누르면 다시 시작합니다.</p>
+          </div>
+          <button type="button" className="mode-switch-btn" style={{marginTop:14,padding:'10px 20px',fontSize:14}} onClick={()=>setManualPause(false)}>
+            계속하기 (ESC)
+          </button>
+        </div>
+      </div>
+    )}
   </main>;
 }

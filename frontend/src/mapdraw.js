@@ -1634,6 +1634,16 @@ function feedback(ctx,camera,width,height,time,reduced){
       const RINGS={aftershock:[170,'#f0a860',450],exhaust:[300,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],crit:[120,'#ff6b6b',380],quake:[160,'#e6c87f',450],heal:[50,'#a8f0a0',600],ghost:[44,'#9eeaff',500],blink:[30,'#b6e4ff',350]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
+      if(fx.type==='balloonPop'&&elapsed<240){
+        const t=elapsed/240,fade=1-t,r=6+t*(fx.r||16);
+        circle(ctx,x,y,r,null,`rgba(255,176,176,${.8*fade})`,2*fade+.5);
+        for(let i=0;i<6;i++){
+          const a=fx.seed+i/6*TAU,d0=4+t*10,d1=d0+5*fade+1;
+          ctx.strokeStyle=i%2?`rgba(255,235,235,${.9*fade})`:`rgba(255,120,120,${.85*fade})`;
+          ctx.lineWidth=1.5*fade+.5;
+          ctx.beginPath();ctx.moveTo(x+Math.cos(a)*d0,y+Math.sin(a)*d0);ctx.lineTo(x+Math.cos(a)*d1,y+Math.sin(a)*d1);ctx.stroke();
+        }
+      }
       if(fx.type==='bomb'&&elapsed<550){
         const bT=elapsed/550,ease=1-(1-bT)*(1-bT),fade=1-bT,maxR=fx.r||115,r=maxR*(.2+.8*ease);
         const grad=ctx.createRadialGradient(x,y,r*.1,x,y,r);

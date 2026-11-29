@@ -233,8 +233,8 @@ export function updateWeapon(player,now,dt) {
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
   const topBoost=1+s.topCharge;
   const spinBoost=topBoost*(1+.35*s.bloodlust.length)*book.spin;
-  let length=mod.length*book.length;
-  if (mod.runner) length*=1.15+.35*(1-Math.min(1,speed/420));
+  const runnerBonus=mod.runner?.15+.85*(1-Math.min(1,speed/420)):0;
+  let length=(1+mod.lengthFlat+runnerBonus)*mod.lengthScale*book.length;
   // 첫 박자: 3s without a hit swells the blade until the next hit lands.
   const primed=mod.firstBeat&&now-(s.lastHitAt||0)>=3000;
   if (primed) length*=1.5;

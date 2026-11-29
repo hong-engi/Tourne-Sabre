@@ -126,6 +126,7 @@ export default function EnemyLab(){
               me.hp-=scene.damageTaken;
               if(me.hp<=0)me.hp=me.hpmax;
             }
+            me.poisoned=!!scene.dummy?.poisoned;
           }else{
             const params=new URLSearchParams({types:selected,attack:attack?'1':'0',still:still?'1':'0',session:LAB_SESSION});
             const data=await fetch(`${API}/state?${params}`).then(r=>r.json());
@@ -143,11 +144,11 @@ export default function EnemyLab(){
             entry.at=at;
             entry.enemyMotion.push(scene.enemies||[],at);
             entry.dummyMotion.push([{id:'lab-dummy',...scene.dummy,sw_speed:-3.1}],at);
-            entry.projectiles=mergeShots(entry.projectiles,scene.projectiles||[],at);
+            entry.projectiles=mergeShots(entry.projectiles,scene.projectiles||[],at,INTERP_DELAY);
             for(const blast of scene.blasts||[]){
               if(entry.seenBlasts.has(blast.id))continue;
               entry.seenBlasts.add(blast.id);
-              addEffect('bomb',blast,'');
+              addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');
             }
             if(entry.seenBlasts.size>200)entry.seenBlasts=new Set([...entry.seenBlasts].slice(-50));
             const next={hits:scene.hits,damage:scene.damage};
@@ -172,7 +173,15 @@ export default function EnemyLab(){
     if(section==='enemy')url.searchParams.delete('tab');else url.searchParams.set('tab',section);
     window.history.replaceState(null,'',url);
   },[selected,section]);
-  const openSection=k=>{setSection(k);if(k!=='enemy')setSelected(null);};
+  const openSection=k=>{
+    if(k!==section){
+      const url=new URL(window.location.href);
+      url.searchParams.delete('item');
+      window.history.replaceState(null,'',url);
+    }
+    setSection(k);
+    if(k!=='enemy')setSelected(null);
+  };
 
   const shown=useMemo(()=>filterTypes(types,filter,notes,query),[types,filter,notes,query]);
   const current=types.find(t=>t.type===selected);
@@ -228,6 +237,7 @@ export default function EnemyLab(){
       </nav>
       <a className="lab-back" href={window.location.pathname}>게임으로 ↗</a>
     </header>
+    <div className="lab-main">
     {section!=='enemy'?<CodexLab key={section} section={section}/>:<>
     <div className="lab-toolbar">
       <div className="lab-tabs" role="tablist">
@@ -306,5 +316,6 @@ export default function EnemyLab(){
       </div>
     </div>}
     </>}
+    </div>
   </div>;
 }

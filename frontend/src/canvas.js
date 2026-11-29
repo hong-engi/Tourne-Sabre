@@ -32,8 +32,9 @@ const makePlayer = async (name, loadout={skills:DEFAULT_SKILLS,spells:DEFAULT_SP
   next.skills = createSkills();
   next.mode = mode === 'pvp' ? 'pvp' : 'pve';
   next.augmentMenuOpen=false;
+  next.manualPaused=false;
   map.reset();
-  map.onBlast=blast=>addEffect('bomb',blast,'');
+  map.onBlast=blast=>addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');
   await map.addPlayer(next);
   player = next;
   map.setActivePlayer(player);
@@ -81,7 +82,16 @@ export function setAugmentMenu(open) {
   if(!player)return;
   if(open && player.mode === 'pvp') return;
   player.augmentMenuOpen=open;player.augmentMenuAt=0;
-  player.augmentPaused=open&&!map.sharedArena(player.id);
+  player.augmentPaused=(open||!!player.manualPaused)&&!map.sharedArena(player.id);
+}
+export function setManualPause(paused) {
+  if(!player || player.mode === 'pvp' || map.sharedArena(player.id)) return;
+  player.manualPaused=!!paused;
+  player.augmentPaused=(!!player.augmentMenuOpen||!!player.manualPaused)&&!map.sharedArena(player.id);
+}
+export function toggleManualPause() {
+  if(!player || player.mode === 'pvp' || map.sharedArena(player.id)) return;
+  setManualPause(!player.manualPaused);
 }
 export async function switchMode(targetMode) {
   if(!player)return;
@@ -126,6 +136,7 @@ export default function Canvas({myref, onStatus}) {
         skills: skillSnapshot(player, performance.now()), direction: player.skills.direction,
         enemies: map.enemyList.length, augments: [...player.augments],
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
+        manualPaused: !!player.manualPaused && !map.sharedArena(player.id),
         augmentOffer: player.augmentOffer || null, spells: player.spells, threat: map.threat,
         mode: player.mode || 'pve',
         stealthLeft: Math.max(0, (player.stealthUntil || 0) - sNow),
@@ -138,7 +149,7 @@ export default function Canvas({myref, onStatus}) {
       const dt=previousTime===undefined?1/60:Math.min(1/30,Math.max(0,(time-previousTime)/1000));
       previousTime=time;
       if(player){
-        runAutoCast(performance.now());
+        if(!player.augmentPaused)runAutoCast(performance.now());
         frameUpdate(player,input.keys,myref,time,dt,joystickMove);
       }
       ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);

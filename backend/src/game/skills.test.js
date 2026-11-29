@@ -12,11 +12,12 @@ test('every early offer starts at 39/45/15/1 and raises gold/prismatic odds unti
  assert.deepEqual(rules.tierOdds(pity),{silver:29,gold:45,prismatic:25,transcendent:1});
  assert.deepEqual(rules.nextPity(pity,'prismatic'),{gold:0,prismatic:0,transcendent:0});
  const odds=rules.tierOdds({gold:20,prismatic:30});assert.equal(odds.silver+odds.gold+odds.prismatic+odds.transcendent,100);assert.ok(odds.silver>=0&&odds.gold>=0);
- // The odds are actually used, from the very first offer.
+ // Staged early offers: 1st offer is 90% silver / 10% gold; later offers use BASE_ODDS + pity.
  const random=seeded(9),seen={silver:0,gold:0,prismatic:0,transcendent:0};
- for(let i=0;i<3000;i++)seen[rules.rollOffer([],random,undefined,{gold:0,prismatic:0}).tier]++;
+ for(let i=0;i<3000;i++)seen[rules.rollOffer(['spin','haste','length'],random,undefined,{gold:0,prismatic:0}).tier]++;
  assert.ok(seen.prismatic>330&&seen.prismatic<570,`prismatic ${seen.prismatic}`);
  assert.ok(seen.gold>1200&&seen.gold<1500,`gold ${seen.gold}`);
+ assert.equal(rules.rollOffer([],seeded(1),undefined,{gold:0,prismatic:0}).tier,'silver');
 });
 test('skill augments are offered only to players who brought that skill',()=>{
  const random=seeded(4),kit={skills:['dash','turret','slam','boomerang'],spells:['ghost','smite']};
@@ -95,7 +96,7 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  const c=new EnemyArena(()=>0);c.nextSpawn=Infinity;const boom=p({sw_angle:0,augments:['chainReaction']});
  const first=c.spawn(boom,'stalker'),second=c.spawn(boom,'stalker'),third=c.spawn(boom,'stalker');
  first.x=0;first.y=-110;first.hp=1;second.x=0;second.y=-220;second.hp=5;third.x=0;third.y=-330;third.hp=500;third.hpmax=500;
- const r=c.attack(boom,1000);assert.equal(second.hp,0);assert.equal(third.hp,490);assert.ok(r.xp>=first.xp+second.xp);
+ const r=c.attack(boom,1000);assert.equal(second.hp,0);assert.equal(third.hp,490);assert.ok(c.orbs.reduce((s,o)=>s+o.xp,0)>=first.xp+second.xp);
  // Vampire lord heals 5% of sword damage (uncapped).
  const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:41,augments:['vampLord']});
  const target=d.spawn(vamp,'charger');target.hp=target.hpmax=5000;target.x=0;target.y=-110;

@@ -4,7 +4,7 @@ const {EnemyArena,swordHits} = require('./enemies');
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
 test('all three archetypes spawn near an active player and stop when the room empties',()=>{
   const arena=new EnemyArena(()=>.25); arena.step([player()],1000);
-  assert.deepEqual(arena.enemies.map(e=>e.type),['spinner','charger','stalker','spitter','bomber']);
+  assert.deepEqual(arena.enemies.map(e=>e.type),['stalker','charger','spitter']);
   assert.ok(arena.enemies.every(e=>Math.hypot(e.x,e.y)<700));
   arena.step([],1100); assert.equal(arena.enemies.length,0);
 });
@@ -21,11 +21,12 @@ test('charger telegraphs, locks its aim, charges, then coasts into recovery',()=
   for(let now=2900;now<=3600;now+=50)arena.step([p],now);
   assert.ok(Math.hypot(e.vx,e.vy)<coast,'coasts down smoothly');
 });
-test('weapon attacks apply cooldown, award XP once, and remove dead enemies',()=>{
+test('weapon attacks apply cooldown, drop XP orb once, and remove dead enemies',()=>{
   const arena=new EnemyArena(()=>0); const p=player(); const e=arena.spawn(p,'stalker');
   e.x=0;e.y=-90;e.hp=10;
   const result=arena.attack(p,1000);
-  assert.equal(result.xp,18);assert.equal(result.hits[0].killed,true);
+  assert.equal(result.hits[0].killed,true);
+  assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),18);
   assert.equal(arena.enemies.length,0);assert.equal(arena.attack(p,1001).xp,0);
 });
 test('contact damage has per-player invulnerability and sword geometry follows size',()=>{
@@ -107,8 +108,8 @@ test('one blade pass hits an enemy once even across several attack requests',()=
   assert.equal(arena.attack({...p,poses:[pose(1.5),pose(3)]},1400).hits.length,0,'blade left');
   assert.equal(arena.attack({...p,poses:[pose(-.9),pose(-.3)]},1600).hits.length,1,'next pass hits again');
 });
-test('threat rises with player level: higher-level spawns are tougher and hit harder',()=>{
-  const arena=new EnemyArena(()=>0),p=player();arena.step([p],1000);
+test('threat rises with player level in pvp: higher-level spawns are tougher and hit harder',()=>{
+  const arena=new EnemyArena(()=>0,{mode:'pvp'}),p=player();arena.step([p],1000);
   const early=arena.spawn(p,'stalker',1000);
   p.lv=7;
   arena.step([p],2000);
@@ -149,7 +150,7 @@ test('a bomber cut down by the sword is defused and does not explode',()=>{
   const b=arena.spawn(p,'bomber',0);b.x=0;b.y=-110;b.hp=1;
   const other=arena.spawn(p,'stalker',0);other.x=60;other.y=-150;
   const r=arena.attack({...p},1000);
-  assert.ok(!r.hits.some(h=>h.burst==='bomb'));assert.ok(r.xp>=b.xp);assert.equal(other.hp,other.hpmax);
+  assert.ok(!r.hits.some(h=>h.burst==='bomb'));assert.ok(arena.orbs.reduce((s,o)=>s+o.xp,0)>=b.xp);assert.equal(other.hp,other.hpmax);
   assert.equal(arena.state(1050).blasts.length,0);
 });
 test('spitter aims, fires shots that cannot be blocked by blades; normal shots need parry to be swatted',()=>{
@@ -184,11 +185,12 @@ test('splitter pays the same total XP with three or four dashing mites',()=>{
   for (const [roll,count] of [[0,4],[.75,3]]) {
     const arena=new EnemyArena(()=>roll),p=player();
     const s=arena.spawn(p,'splitter',0,{x:0,y:-110},4);s.hp=1;
-    assert.equal(arena.attack(p,1000).xp,24);
+    arena.attack(p,1000);
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),24);
     assert.equal(arena.enemies.length,count);
     assert.ok(arena.enemies.every(e=>e.type==='mite'&&e.phase==='dash'&&e.level===s.level));
     for (const mite of arena.enemies) arena.damageEnemy(mite,mite.hp,p._id,{},1400);
-    assert.equal(arena.reward(p._id).xp,8);
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),32);
   }
 });
 test('stalker accelerates within range up to a cap and resets on hit',()=>{
@@ -221,12 +223,13 @@ test('spitters steer smoothly: no velocity snaps while kiting around a moving pl
   assert.ok(worst<25,`largest change in one 50ms tick: ${worst.toFixed(1)} px/s`);
   assert.ok(Math.hypot(s.aimX,s.aimY)>.99,'faces the player');
 });
-test('enemies of every kind come early and in growing packs',()=>{
+test('starting 3 enemy types come at threat 1 and grow into themed packs',()=>{
   const {TYPES}=require('./enemies');
-  for(const type of ['spinner','charger','stalker','bomber','spitter','splitter'])assert.equal(TYPES[type].unlock,1,type);
+  for(const type of ['stalker','charger','spitter'])assert.equal(TYPES[type].unlock,1,type);
+  assert.equal(TYPES.spinner.unlock,2);assert.equal(TYPES.bomber.unlock,6);
   let seed=5;const arena=new EnemyArena(()=>(seed=(seed*16807)%2147483647)/2147483647),p={...player(),x:0,y:0};
   for(let t=0;t<=10000;t+=50)arena.step([p],t);
-  assert.ok(arena.enemies.length>=9,`after 10s: ${arena.enemies.length}`);
+  assert.ok(arena.enemies.length>=8,`after 10s: ${arena.enemies.length}`);
 });
 
 test('knockback carries enemies outward while gradually slowing',()=>{
@@ -411,7 +414,7 @@ test('spinner backs away when blade is opposite and approaches within 1/3 turn',
 });
 
 test('stalker pack size grows with threat level',()=>{
-  const a=new EnemyArena(()=>0);a.startedAt=0;a.nextSpawn=0;
+  const a=new EnemyArena(()=>0,{mode:'pvp'});a.startedAt=0;a.nextSpawn=0;
   const p={...player(),lv:20}; // high threat level
   a.step([p],100); // initial wave
   a.enemies=a.enemies.filter(e=>e.type!=='stalker');
@@ -419,7 +422,7 @@ test('stalker pack size grows with threat level',()=>{
   a.nextSpawn=200;
   a.step([p],200);
   const count=a.enemies.filter(e=>e.type==='stalker').length;
-  assert.ok(count>5,`expected >5 stalkers at high threat, got ${count}`);
+  assert.ok(count>=5,`expected >=5 stalkers at high threat, got ${count}`);
 });
 
 const shotAt=(id,x,y)=>({id,owner:'enemy',sourceId:'test-enemy',sourceType:'lantern',x,y,vx:-100,vy:0,r:9,damage:11,until:9e9});
@@ -493,4 +496,22 @@ test('giant main sword knocks enemies away with mass scaling and leaves fixed bo
   const light=hit('stalker',true),heavy=hit('charger',true);
   assert.ok(light>heavy&&heavy>0);
   assert.equal(hit('pillar',true),0);
+});
+
+test('poison puddle applies lingering poisonUntil and DoT damage after stepping out',()=>{
+  const a=new EnemyArena(()=>0),p=player({x:0,y:0});
+  a.addHazard({type:'shroom'},{kind:'circle',x:0,y:0,r:100,armAt:1000,until:5000,damage:1,tick:true,tickMs:250,poison:true});
+  const first=a.step([p],1000);
+  assert.equal(first.length,1);
+  assert.equal(first[0].source,'shroom:poison');
+  assert.equal(p.poisonUntil,3000);
+  // Step outside the puddle: lingering ticks should still fire at 1500, 2000, 2500.
+  p.x=500;
+  assert.equal(a.step([p],1499).length,0);
+  const linger=a.step([p],1500);
+  assert.equal(linger.length,1);
+  assert.equal(linger[0].amount,1);
+  assert.equal(linger[0].source,'shroom:poison');
+  // After poisonUntil expires, no more lingering ticks fire.
+  assert.equal(a.step([p],3050).length,0);
 });

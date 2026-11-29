@@ -180,3 +180,18 @@ test('stackable augments let the user adjust stacks in the Lab sidebar and non-s
   await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
   expect(screen.queryByRole('group', {name: '증강 스택'})).not.toBeInTheDocument();
 });
+
+test('Lab header stays visible in fullscreen view and switches sections directly', async () => {
+  window.history.replaceState(null, '', '/?lab&tab=spell&item=blink');
+  render(<EnemyLab />);
+  const dialog=await screen.findByRole('dialog');
+  const nav=screen.getByRole('tablist', {name: '도감 종류'});
+  expect(nav).toBeVisible();
+  expect(dialog).not.toContainElement(nav);
+  fireEvent.click(screen.getByRole('tab', {name: '주문'}));
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab', {name: '몬스터'}));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(window.location.search).not.toContain('item=');
+  expect(screen.getByRole('tab', {name: '몬스터'})).toHaveAttribute('aria-selected', 'true');
+});

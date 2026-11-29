@@ -1,6 +1,10 @@
-.lab{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#0c161c;color:#e4e9df;font:14px/1.45 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;padding:20px 24px 48px;box-sizing:border-box}
+.lab{height:100%;display:flex;flex-direction:column;overflow:hidden;background:#0c161c;color:#e4e9df;font:14px/1.45 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;box-sizing:border-box}
 .lab *{box-sizing:border-box}
-.lab-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.lab-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 24px 12px;border-bottom:1px solid #1d2e36;flex-shrink:0}
+.lab-main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 24px 48px;position:relative}
+.lab:has(.lab-modal) .lab-header{padding:10px 20px;align-items:center}
+.lab:has(.lab-modal) .lab-header p{display:none}
+.lab:has(.lab-modal) .lab-main{overflow:hidden;padding:0}
 .lab h1{margin:0;font-size:22px;letter-spacing:-.01em}
 .lab h1 span{color:#8fa59a;font-weight:500}
 .lab-header p{margin:4px 0 0;color:#8fa59a;font-size:13px}
@@ -31,7 +35,7 @@
 .lab-tier.boss{background:#3a1a18;color:#f3a08a}
 .lab-tier.legacy{background:#1b2535;color:#a4b8d6}
 .lab-dot{width:8px;height:8px;border-radius:50%;background:#9fb3d1}
-.lab-modal{position:fixed;inset:0;z-index:20;background:#0c161c;display:flex;flex-direction:column;overflow:hidden}
+.lab-modal{position:absolute;inset:0;z-index:20;background:#0c161c;display:flex;flex-direction:column;overflow:hidden}
 .lab-modal-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:12px 20px;border-bottom:1px solid #1d2e36;background:#0e1b22;flex-shrink:0}
 .lab-modal-title{display:flex;align-items:center;gap:10px}
 .lab-modal-title h2{margin:0;font-size:20px}

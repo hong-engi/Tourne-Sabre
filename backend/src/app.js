@@ -170,6 +170,15 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
       socket.broadcast.emit('items:patch', [row]);
     });
 
+    socket.on('orb:collect', payload => {
+      const pid = socket.data && socket.data.pid;
+      if (!pid || !payload || !payload.id) return;
+      const p = playerdb.get(pid);
+      if (!p || p.hp <= 0 || progression.isStealthed(p, Date.now())) return;
+      const orb = runtime.arenaFor(pid).collectOrb(payload.id);
+      if (orb) playLog.orbXp(pid, orb.xp);
+    });
+
     socket.on('player:damage', payload => {
       if (!payload || !payload.id) return;
       const now = Date.now();
@@ -255,14 +264,14 @@ function boot() {
   }
 
   playerdb.clear();
-  itemdb.seed(PICKUP_COUNT, () => GameObject.Item.randomItem());
+  itemdb.clear();
 
   const { server, io } = createServer();
   runtime.start(io);
 
   const port = Number(process.env.PORT) || 8080;
   server.listen(port, () => {
-    console.log(`Listening on port ${port} (in-memory store ready, ${PICKUP_COUNT} items seeded)`);
+    console.log(`Listening on port ${port} (in-memory store ready, kill-drop & capture orbs active)`);
   });
   return { server, io };
 }

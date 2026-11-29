@@ -295,6 +295,7 @@ const methods={
       if (own.timeShell) sk.record={until:now+3000,taken:0,share:.5,base:ctx.base};
       if (own.secondDawn) {
         for (const [k,b] of this.bleeds) if (b.id===id) this.bleeds.delete(k);
+        player.poisonUntil=0;
         this.giveShield(ctx,.2*h,4000,'dawn');sk.flags.dawn=4000;
       }
     }

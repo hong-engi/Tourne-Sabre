@@ -210,7 +210,7 @@ class EnemyLab {
     for (const [key,other] of this.sims) if (now-other.seen>IDLE_DROP_MS) this.sims.delete(key);
     const state=arena.state(t);
     const {hits:attackHits=[],...attack}=attackResult;
-    return {...state,type:sim.type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,sw_r:dummy.sw_r,sw_w:dummy.sw_w,sw_h:dummy.sw_h},
+    return {...state,type:sim.type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,sw_r:dummy.sw_r,sw_w:dummy.sw_w,sw_h:dummy.sw_h,poisoned:(dummy.poisonUntil||0)>t},
       hits:sim.hits,damage:sim.damage,damageTaken,corrections,attackHits,attack};
   }
 }

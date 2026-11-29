@@ -261,8 +261,8 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           if(!next){next={enemyMotion:new MotionBuffer(INTERP_DELAY),dummyMotion:new MotionBuffer(INTERP_DELAY),projectiles:{list:[],at:0},seenBlasts:new Set()};scenes.current[key]=next;}
           next.scene=scene;next.at=at;
           next.enemyMotion.push(scene.enemies||[],at);
-          next.projectiles=mergeShots(next.projectiles,scene.projectiles||[],at);
-          for(const blast of scene.blasts||[]){if(next.seenBlasts.has(blast.id))continue;next.seenBlasts.add(blast.id);addEffect('bomb',blast,'');}
+          next.projectiles=mergeShots(next.projectiles,scene.projectiles||[],at,INTERP_DELAY);
+          for(const blast of scene.blasts||[]){if(next.seenBlasts.has(blast.id))continue;next.seenBlasts.add(blast.id);addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');}
           if(next.seenBlasts.size>200)next.seenBlasts=new Set([...next.seenBlasts].slice(-50));
           setHud(h=>{const n={hp:Math.round(me.hp),hpmax:me.hpmax,hits:scene.hits,taken:scene.damage};
             return h.hp===n.hp&&h.hpmax===n.hpmax&&h.hits===n.hits&&h.taken===n.taken?h:n;});

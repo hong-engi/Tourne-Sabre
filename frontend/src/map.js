@@ -24,7 +24,7 @@ export function compactPlayerSync(player){
     sw_h:r2(player.sw_h),
     sw_speed:r2(player.sw_speed),
     combatState:cs,
-    augmentMenuOpen:!!player.augmentMenuOpen,
+    augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused),
     xp:player.xp,
     physicsAck:player.physicsAck,
   };
@@ -265,7 +265,7 @@ class MapState {
     player.augmentOffer=row.augmentOffer||null;
     if(row.mode){
       player.mode=row.mode;
-      if(row.mode==='pvp'){player.augmentMenuOpen=false;player.augmentPaused=false;}
+      if(row.mode==='pvp'){player.augmentMenuOpen=false;player.manualPaused=false;player.augmentPaused=false;}
     }
     player.stealthUntil=row.stealthUntil||0;
     player.stealthOrigin=row.stealthOrigin||null;
