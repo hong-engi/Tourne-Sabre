@@ -1340,29 +1340,6 @@ function bossBar(ctx,size,me,zoom=1){
 }
 function enemyPose(enemy) {return enemy;}
 const enemyArtKey = e => e.type==='decoy'?'masker':e.type==='gatekeeper'&&e.twinB?'gatekeeperB':e.type;
-let leechShieldCache=null;
-function getLeechShield(){
-  const img=sprites.leech;
-  if(!img?.complete||!img.naturalWidth)return null;
-  if(leechShieldCache)return leechShieldCache;
-  const w=img.naturalWidth,h=img.naturalHeight,pad=3,cw=w+pad*2,ch=h+pad*2;
-  const c=document.createElement('canvas');c.width=cw;c.height=ch;
-  const g=c.getContext('2d');g.drawImage(img,pad,pad);
-  const src=g.getImageData(0,0,cw,ch).data,out=g.createImageData(cw,ch),d=out.data;
-  const has=(x,y)=>x>=0&&y>=0&&x<cw&&y<ch&&src[(y*cw+x)*4+3]>40;
-  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
-    const i=(y*cw+x)*4;
-    if(has(x,y)){d[i]=180;d[i+1]=232;d[i+2]=255;d[i+3]=55;continue;}
-    let minD=9;
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
-      if(dx*dx+dy*dy<=5&&has(x+dx,y+dy))minD=Math.min(minD,Math.hypot(dx,dy));
-    }
-    if(minD<=1.5){d[i]=232;d[i+1]=248;d[i+2]=255;d[i+3]=245;}
-    else if(minD<=2.5){d[i]=110;d[i+1]=200;d[i+2]=255;d[i+3]=215;}
-  }
-  g.putImageData(out,0,0);
-  return(leechShieldCache={canvas:c,pad,w,h});
-}
 function drawEnemy(ctx, raw, me, size, time, reduced) {
   const e = enemyPose(raw, time);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
@@ -1586,15 +1563,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }else{
     sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.22:0),-drawn,drawn*2,drawn*2);
     if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
-      const sh=getLeechShield();
-      if(sh){
-        const scale=Math.min((drawn*2)/sh.w,(drawn*2)/sh.h);
-        const fw=sh.w*scale,fh=sh.h*scale,p=sh.pad*scale;
-        ctx.save();
-        ctx.imageSmoothingEnabled=false;
-        ctx.drawImage(sh.canvas,-fw/2-p,-fh/2-p,fw+p*2,fh+p*2);
-        ctx.restore();
-      }
+      ctx.save();ctx.globalAlpha*=.48;
+      spriteSilhouette(ctx,'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff');
+      ctx.restore();
     }
     if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*.98,-drawn*.54,drawn*.88,drawn*.88);
   }
@@ -1948,6 +1919,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced));
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
+    if(shot.endedAt&&renderTime>=shot.endedAt)continue;
     const pos=projectiles?shotAt(shot,renderTime):{x:shot.x+shot.vx*ahead,y:shot.y+shot.vy*ahead};
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
     drawProjectile(ctx,shot,x,y,time,fxReduced,false,shotTint(shot,player));
