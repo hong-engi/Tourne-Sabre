@@ -1012,21 +1012,22 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   circle(ctx,x,y,r,fill,edge,2);
 }
 
-function bossBar(ctx,size,me){
+function bossBar(ctx,size,me,zoom=1){
   const boss=renderEnemies.find(e=>e.tier==='boss'&&e.hp>0);
   if(!boss)return;
   const group=renderEnemies.filter(e=>e.hp>0&&(e.id===boss.id||(boss.type==='gatekeeper'&&e.id===boss.pairId)));
   const health=group.reduce((n,e)=>n+e.hp,0),maximum=boss.hpmax*(boss.type==='gatekeeper'?2:1);
-  const w=Math.min(520,size.width-80),x=(size.width-w)/2,y=86;
+  const w=Math.min(520,size.width-48),x=(size.width-w)/2,y=(size.width<640||size.height<520)?74:86;
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
   ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,health/maximum),8);
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f3e2c8';ctx.shadowColor='#050b10';ctx.shadowBlur=4;
   ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,size.width/2,y-8);
   if(me&&me.pos){
-    const sx=size.width/2+boss.x-me.pos.x,sy=size.height/2+boss.y-me.pos.y,pad=38;
+    const dx=(boss.x-me.pos.x)*zoom,dy=(boss.y-me.pos.y)*zoom;
+    const sx=size.width/2+dx,sy=size.height/2+dy,pad=38;
     if(sx<0||sx>size.width||sy<0||sy>size.height){
-      const dx=boss.x-me.pos.x,dy=boss.y-me.pos.y,a=Math.atan2(dy,dx);
+      const a=Math.atan2(dy,dx);
       const tx=Math.max(pad,Math.min(size.width-pad,size.width/2+dx));
       const ty=Math.max(pad,Math.min(size.height-pad,size.height/2+dy));
       ctx.save();ctx.translate(tx,ty);ctx.rotate(a);
@@ -1445,6 +1446,11 @@ function drawWorld(ctx, me, size, time, reduced) {
 
 }
 
+export function arenaZoom(size) {
+  if (!size || !size.width || !size.height) return 1;
+  return Math.max(0.55, Math.min(1, size.width / 860, size.height / 600));
+}
+
 // Draw directly at the device resolution configured by Canvas. Text, effects,
 // camera motion and blade transforms are never downsampled with the assets.
 export default function draw(ctx, me, size, time, reduced) {
@@ -1458,19 +1464,22 @@ export default function draw(ctx, me, size, time, reduced) {
       ...renderEnemies.filter(e=>e.hp>0&&!e.passThrough),...renderPlayers.filter(p=>p._id!==me.id&&p.hp>0)];
     separateBodies(visual,{impulses:false,iterations:30});
   }
+  const zoom = arenaZoom(size);
+  const world = zoom === 1 ? size : {width: size.width / zoom, height: size.height / zoom, dpr: size.dpr};
   ctx.save();
   if(!reduced){
     const recent=effects.filter(fx=>['impact','kill','hurt','shockwave'].includes(fx.type)&&time-fx.born<150);
     if(recent.length){const fx=recent[recent.length-1],fade=1-(time-fx.born)/150,force=fx.type==='hurt'?3:fx.type==='kill'?2.5:1.2;ctx.translate(Math.sin(time*.13)*force*fade,Math.cos(time*.17)*force*fade);}
   }
-  drawWorld(ctx, me, size, time, reduced);
+  if (zoom !== 1) ctx.scale(zoom, zoom);
+  drawWorld(ctx, me, world, time, reduced);
   if (!me) {ctx.restore();return;}
   // Names and feedback stay at readable screen resolution, independent of art scale.
-  nameplate(ctx, me, true, size.width / 2, size.height / 2);
+  nameplate(ctx, me, true, world.width / 2, world.height / 2);
   renderPlayers.forEach(row => {
     if (row._id === me.id) return;
-    const x = size.width / 2 + row.x - me.pos.x, y = size.height / 2 + row.y - me.pos.y;
-    if (x > -100 && x < size.width + 100 && y > -100 && y < size.height + 100) nameplate(ctx, Player.schemaPlayer(row), false, x, y);
+    const x = world.width / 2 + row.x - me.pos.x, y = world.height / 2 + row.y - me.pos.y;
+    if (x > -100 && x < world.width + 100 && y > -100 && y < world.height + 100) nameplate(ctx, Player.schemaPlayer(row), false, x, y);
   });
   effects.forEach(fx => {
     if(fx.type==='levelUp')return;
@@ -1480,11 +1489,11 @@ export default function draw(ctx, me, size, time, reduced) {
     ctx.font=impact?'bold 18px system-ui, sans-serif':fx.type==='level'?'bold 20px system-ui, sans-serif':'12px system-ui, sans-serif';ctx.textAlign='center';ctx.shadowColor='#071018';ctx.shadowBlur=4;
     ctx.fillStyle=fx.type==='hurt'?'#ff9b87':fx.type==='kill'?'#fff0b8':fx.type==='burn'?'#ff9a52':'#e6c87f';
     if(fx.type==='burn')ctx.font='bold 13px system-ui, sans-serif';
-    ctx.fillText(fx.text, Math.round(size.width / 2 + fx.x - me.pos.x), Math.round(size.height / 2 + fx.y - me.pos.y - 54 - (reduced ? 0 : t * 30)));
+    ctx.fillText(fx.text, Math.round(world.width / 2 + fx.x - me.pos.x), Math.round(world.height / 2 + fx.y - me.pos.y - 54 - (reduced ? 0 : t * 30)));
     ctx.restore();
   });
-  bossBar(ctx,size,me);
   ctx.restore();
+  bossBar(ctx,size,me,zoom);
 }
 
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.

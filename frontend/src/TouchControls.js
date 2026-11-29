@@ -1,0 +1,214 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {SKILLS} from './skills';
+import SkillIcon from './SkillIcon';
+
+const MAX_RADIUS = 44;
+const DEADZONE = 0.14;
+const FULL_AT = 0.85;
+
+export function computeJoystickVector(dx, dy, maxRadius = MAX_RADIUS, deadzone = DEADZONE) {
+  const dist = Math.hypot(dx, dy);
+  if (!dist || !maxRadius) return {x: 0, y: 0, knobX: 0, knobY: 0};
+  const scale = dist > maxRadius ? maxRadius / dist : 1;
+  const knobX = dx * scale;
+  const knobY = dy * scale;
+  const norm = Math.min(1, dist / maxRadius);
+  if (norm <= deadzone) return {x: 0, y: 0, knobX, knobY};
+  const power = Math.min(1, (norm - deadzone) / (FULL_AT - deadzone));
+  return {
+    x: (dx / dist) * power,
+    y: (dy / dist) * power,
+    knobX,
+    knobY,
+  };
+}
+
+export function TouchJoystick({disabled, onMove}) {
+  const zoneRef = useRef(null);
+  const baseRef = useRef(null);
+  const knobRef = useRef(null);
+  const pointerIdRef = useRef(null);
+  const originRef = useRef({x: 0, y: 0});
+  const onMoveRef = useRef(onMove);
+  onMoveRef.current = onMove;
+  const [active, setActive] = useState(false);
+
+  const reset = () => {
+    pointerIdRef.current = null;
+    setActive(false);
+    if (baseRef.current) {
+      baseRef.current.style.left = '';
+      baseRef.current.style.top = '';
+      baseRef.current.style.bottom = '';
+    }
+    if (knobRef.current) {
+      knobRef.current.style.transform = 'translate3d(0px, 0px, 0)';
+    }
+    onMoveRef.current(0, 0);
+  };
+
+  useEffect(() => {
+    if (disabled) reset();
+  }, [disabled]);
+
+  useEffect(() => {
+    const move = event => {
+      if (pointerIdRef.current === null || event.pointerId !== pointerIdRef.current) return;
+      if (event.cancelable) event.preventDefault();
+      const dx = event.clientX - originRef.current.x;
+      const dy = event.clientY - originRef.current.y;
+      const vec = computeJoystickVector(dx, dy);
+      if (knobRef.current) {
+        knobRef.current.style.transform = `translate3d(${vec.knobX.toFixed(1)}px, ${vec.knobY.toFixed(1)}px, 0)`;
+      }
+      onMoveRef.current(vec.x, vec.y);
+    };
+    const end = event => {
+      if (pointerIdRef.current === null || event.pointerId !== pointerIdRef.current) return;
+      reset();
+    };
+    const blur = () => {
+      if (pointerIdRef.current !== null) reset();
+    };
+    window.addEventListener('pointermove', move, {passive: false});
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      window.removeEventListener('blur', blur);
+      onMoveRef.current(0, 0);
+    };
+  }, []);
+
+  const handlePointerDown = event => {
+    if (disabled) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (pointerIdRef.current !== null) return;
+    if (event.cancelable) event.preventDefault();
+    pointerIdRef.current = event.pointerId;
+    originRef.current = {x: event.clientX, y: event.clientY};
+    setActive(true);
+    try {
+      zoneRef.current?.setPointerCapture?.(event.pointerId);
+    } catch (_) {
+      // Ignore if pointer capture is unavailable (e.g. synthetic test events).
+    }
+    const zone = zoneRef.current;
+    const base = baseRef.current;
+    if (zone && base) {
+      const rect = zone.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const pad = 58;
+        const bx = Math.max(pad, Math.min(rect.width - pad, event.clientX - rect.left));
+        const by = Math.max(pad, Math.min(rect.height - pad, event.clientY - rect.top));
+        base.style.left = `${bx - 58}px`;
+        base.style.top = `${by - 58}px`;
+        base.style.bottom = 'auto';
+        originRef.current = {x: rect.left + bx, y: rect.top + by};
+      }
+    }
+    if (knobRef.current) {
+      knobRef.current.style.transform = 'translate3d(0px, 0px, 0)';
+    }
+    onMoveRef.current(0, 0);
+  };
+
+  return (
+    <div
+      ref={zoneRef}
+      className={`touch-joystick-zone${active ? ' touch-joystick-active' : ''}${disabled ? ' touch-joystick-disabled' : ''}`}
+      role="application"
+      aria-label="이동 조이스틱"
+      onPointerDown={handlePointerDown}
+    >
+      <div ref={baseRef} className="touch-joystick-base" aria-hidden="true">
+        <span className="touch-joystick-cross" />
+        <div ref={knobRef} className="touch-joystick-knob" />
+      </div>
+    </div>
+  );
+}
+
+export default function TouchControls({skills, onActivate, onMove, paused, movePaused}) {
+  const list = skills && skills.length ? skills : SKILLS;
+  const lastCastRef = useRef({});
+
+  const castByPointer = (event, code, blocked) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.cancelable) event.preventDefault();
+    event.stopPropagation();
+    if (blocked) return;
+    lastCastRef.current[code] = performance.now();
+    onActivate(code);
+  };
+
+  const castByClick = (code, blocked) => {
+    if (blocked) return;
+    const now = performance.now();
+    if (now - (lastCastRef.current[code] || 0) < 400) return;
+    onActivate(code);
+  };
+
+  return (
+    <div className="touch-controls">
+      <TouchJoystick disabled={!!movePaused} onMove={onMove} />
+      <section className="touch-skill-pad" aria-label="전투 스킬">
+        {list.map(spec => {
+          const skill = skills && skills.find(s => s.code === spec.code);
+          const remaining = skill ? skill.remaining : 0;
+          const active = skill && skill.active;
+          const state = paused ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
+          const cooldown = skill ? skill.cooldown : spec.cooldown;
+          const duration = skill ? skill.duration : spec.duration;
+          const activeRemaining = skill ? skill.activeRemaining : 0;
+          const recharge = skill ? skill.rechargeRemaining : 0;
+          const progress = state === 'active'
+            ? Math.max(0, Math.min(1, activeRemaining / (duration || 1)))
+            : state === 'cooldown'
+              ? 1 - remaining / cooldown
+              : skill && skill.charges !== undefined && recharge > 0
+                ? 1 - recharge / cooldown
+                : 1;
+          const blocked = paused || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
+          const timer = state === 'active'
+            ? `${(activeRemaining / 1000).toFixed(1)}s`
+            : state === 'cooldown'
+              ? `${(remaining / 1000).toFixed(1)}`
+              : null;
+          const slotArea = (spec.key || '').toLowerCase();
+          return (
+            <button
+              key={spec.code}
+              type="button"
+              style={{gridArea: slotArea}}
+              className={`touch-skill-btn skill-${state}${spec.spell ? ' skill-spell' : ''}`}
+              data-state={state}
+              disabled={blocked}
+              aria-label={`${spec.key} ${spec.name}`}
+              title={`${spec.name} · 재사용 ${(cooldown / 1000).toFixed(1)}초`}
+              onPointerDown={event => castByPointer(event, spec.code, blocked)}
+              onClick={() => castByClick(spec.code, blocked)}
+            >
+              <kbd>{spec.key}</kbd>
+              {skill && skill.charges !== undefined && (
+                <span className="touch-skill-charges">{skill.charges}/{skill.maxCharges || 2}</span>
+              )}
+              <span className="touch-skill-visual" aria-hidden="true">
+                <SkillIcon id={spec.icon || spec.id} code={spec.code} />
+                {state === 'cooldown' && <span className="touch-skill-count">{timer}</span>}
+                {state === 'active' && <span className="touch-skill-active-time">{timer}</span>}
+              </span>
+              <span className="touch-skill-name">{spec.name}</span>
+              <span className="skill-timer-track" aria-hidden="true">
+                <span style={{width: `${Math.max(0, Math.min(1, progress)) * 100}%`}} />
+              </span>
+            </button>
+          );
+        })}
+      </section>
+    </div>
+  );
+}

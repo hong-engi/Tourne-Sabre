@@ -29,9 +29,9 @@ function OwnedAugments({owned,compact}){
     return <section className="augment-owned-list" aria-label="보유 증강" onMouseLeave={()=>setHover(null)}>
       <h3>보유 증강 <span>{owned.length}</span></h3>
       <ul className="augment-chips">{list.map(a=>
-        <li key={a.id} className="augment-chip" style={style(a)} title={a.description} onMouseEnter={()=>setHover(a.id)}>
+        <li key={a.id} className="augment-chip" style={style(a)} title={a.description} onMouseEnter={()=>setHover(a.id)} onClick={()=>setHover(cur=>cur===a.id?null:a.id)}>
           <span className="augment-chip-dot"/>{a.name}{count(a)}</li>)}</ul>
-      <p className="augment-chip-detail">{shown?<><b>{shown.name}</b> {shown.description}</>:'증강에 마우스를 올리면 효과가 보여요'}</p>
+      <p className="augment-chip-detail">{shown?<><b>{shown.name}</b> {shown.description}</>:'증강을 누르거나 마우스를 올리면 효과가 보여요'}</p>
     </section>;
   }
   const groups=TREES.map(t=>({tree:t,items:list.filter(a=>a.tree===t.id)})).filter(g=>g.items.length);

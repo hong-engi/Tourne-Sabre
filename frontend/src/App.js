@@ -1,7 +1,8 @@
-import React, {useCallback, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,chooseAugment,rerollAugment,switchMode} from './canvas';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import Canvas, {activateSkill,setAugmentMenu,chooseAugment,rerollAugment,switchMode,setJoystickMove} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import SkillBar from './SkillBar';
+import TouchControls from './TouchControls';
 import {Textbox} from './textbox';
 import './App.css';
 import {reloadIfUpdated,takeSavedRun} from './updates';
@@ -9,6 +10,13 @@ import sabreSprite from './assets/pixel/sabre.png';
 const {offerCount,xpForLevel}=require('./gameRules');
 
 const clock=ms=>{const t=Math.max(0,Math.ceil((ms||0)/1000));return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;};
+
+function initialTouchMode() {
+  if (typeof window === 'undefined') return false;
+  if (new URLSearchParams(window.location.search).has('touch')) return true;
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) return true;
+  return false;
+}
 
 export default function App() {
   const myref = useRef({});
@@ -18,6 +26,29 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState('');
+  const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
+  const [touchOverride, setTouchOverride] = useState(null);
+  const touchMode = touchOverride !== null ? touchOverride : detectedTouch;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPointerDown = event => {
+      if (event.pointerType === 'touch') setDetectedTouch(true);
+    };
+    window.addEventListener('pointerdown', onPointerDown, {passive: true});
+    const media = typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)') : null;
+    const onMedia = event => {
+      if (event.matches) setDetectedTouch(true);
+    };
+    if (media && media.addEventListener) media.addEventListener('change', onMedia);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      if (media && media.removeEventListener) media.removeEventListener('change', onMedia);
+    };
+  }, []);
+
+  const toggleTouchMode = () => setTouchOverride(prev => !(prev !== null ? prev : detectedTouch));
+
   const onStatus = useCallback((next, online) => {
     setHud(next);
     setConnected(online);
@@ -27,6 +58,7 @@ export default function App() {
     setActive(false);
     setSwitching(false);
     setSwitchError('');
+    if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
     // A run just ended: a good moment to switch to a newer build, if any.
     reloadIfUpdated(result);
   };
@@ -42,6 +74,8 @@ export default function App() {
   const pveFreeLeft = (hud && hud.pveFreeLeft) || 0;
   const bossBuffLeft = (hud && hud.bossBuffLeft) || 0;
   const canExitPvp = pveFreeLeft > 0 || pveCooldownLeft <= 0;
+  const skillPaused = (hud && hud.augmentMenuOpen && !hud.augmentLive) || stealthLeft > 0;
+  const movePaused = !!(hud && hud.augmentMenuOpen && !hud.augmentLive);
 
   async function handleModeSwitch(target) {
     if (switching) return;
@@ -56,7 +90,7 @@ export default function App() {
     }
   }
 
-  return <main className="game-shell">
+  return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
     {!active && <div className="lobby-layer"><section className="lobby-card" aria-labelledby="lobby-title">
       <div className="eyebrow lobby-kicker"><span/> MULTIPLAYER SURVIVAL</div>
@@ -64,11 +98,20 @@ export default function App() {
       <h1 id="lobby-title">One blade.<br/><em>Endless motion.</em></h1>
       {lastRun && <p className="run-summary" role="status">REIGN ENDED <strong>Level {lastRun.lv} · {lastRun.xp} XP</strong></p>}
       <Textbox disabled={!connected} onJoin={() => {setActive(true); setLastRun(null);}}/>
-      <div className="lobby-rules"><span><b>01</b> Move with ↑ ← ↓ →</span><span><b>02</b> QWER · DF 스킬</span></div>
+      <div className="lobby-rules">
+        <span><b>01</b> {touchMode ? '왼손 조이스틱 이동' : 'Move with ↑ ← ↓ →'}</span>
+        <span><b>02</b> {touchMode ? '오른손 스킬 터치' : 'QWER · DF 스킬'}</span>
+        <button type="button" className="control-mode-toggle" onClick={toggleTouchMode} aria-pressed={touchMode}>
+          {touchMode ? '터치 패드 ON' : '모바일 패드'}
+        </button>
+      </div>
     </section></div>}
 
     {active && hud && <div className="mode-hud" aria-label="게임 모드 상태">
       <div className="mode-hud-row">
+        <button type="button" className={`mode-switch-btn control-toggle-btn${touchMode ? ' control-toggle-on' : ''}`} onClick={toggleTouchMode} aria-pressed={touchMode} title="조작 방식 전환 (터치 조이스틱 / 키보드)">
+          {touchMode ? '터치 ON' : '터치'}
+        </button>
         <span className={`mode-badge ${isPvp?'mode-pvp':'mode-pve'}`}>{isPvp ? 'PvP 멀티' : 'PvE 솔로'}</span>
         {!isPvp ? (
           <button type="button" className="mode-switch-btn" disabled={switching} onClick={()=>handleModeSwitch('pvp')}>
@@ -85,7 +128,10 @@ export default function App() {
       {switchError && <div className="mode-pill mode-pill-error" role="alert">{switchError}</div>}
     </div>}
 
-    {active && <SkillBar skills={hud && hud.skills} paused={(hud && hud.augmentMenuOpen && !hud.augmentLive) || stealthLeft > 0} onActivate={activateSkill}/>}
+    {active && (touchMode
+      ? <TouchControls skills={hud && hud.skills} paused={skillPaused} movePaused={movePaused} onMove={setJoystickMove} onActivate={activateSkill}/>
+      : <SkillBar skills={hud && hud.skills} paused={skillPaused} onActivate={activateSkill}/>
+    )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">
       {hud.threat&&<div className="threat-hud" title="레벨에 따라 적이 강해집니다"><span>위협 {hud.threat.level}</span><span>{isPvp ? '주변 최대 레벨 기준' : '내 레벨 기준'}</span></div>}
       <div className="experience-label">
