@@ -498,8 +498,8 @@ const methods={
       if (mod.own.devourerStar&&this.icd(sk,'star',2000,now)) {
         const base=this.skillBase(p,mod,sk,now);
         this.enemies.filter(e=>e.hp>0&&near(e,p)<240+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,5).forEach(e=>{
-          this.damageEnemy(e,Math.round(base*.9),id,{flags:{aug:'star'}},now);
-          if (e.tier!=='boss'&&e.hp>0) {const d=near(e,p)||1;e.pushVx=(e.pushVx||0)+(p.x-e.x)/d*100;e.pushVy=(e.pushVy||0)+(p.y-e.y)/d*100;}
+          this.damageEnemy(e,Math.round(base*1.2),id,{flags:{aug:'star'}},now);
+          if (e.tier!=='boss'&&e.hp>0) {const d=near(e,p)||1;e.pushVx=(e.pushVx||0)+(e.x-p.x)/d*120;e.pushVy=(e.pushVy||0)+(e.y-p.y)/d*120;}
         });
       }
     }

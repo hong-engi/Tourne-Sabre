@@ -46,7 +46,7 @@ function reverseSpinMs(player,now) {
 function cooldownOf(player,id) {
   if (player.noCooldown) return 0;
   const mod=modifiers(player.augments);
-  const perSkill=id==='reverse'?mod.reverseCooldown:id==='thrust'?mod.thrustCooldown:id==='giant'?mod.giantCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:id==='twinBlade'?mod.twinBladeCooldown:id==='turret'?mod.turretCooldown:id==='slam'?mod.slamCooldown:1;
+  const perSkill=id==='reverse'?mod.reverseCooldown:id==='thrust'?mod.thrustCooldown:id==='giant'?mod.giantCooldown:id==='accel'?mod.accelCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:id==='twinBlade'?mod.twinBladeCooldown:id==='turret'?mod.turretCooldown:id==='slam'?mod.slamCooldown:1;
   return skillDef(id).cooldown*mod.hasteCooldown*perSkill-(id==='giant'?mod.giantCooldownCut:0);
 }
 function durationOf(player,id,now) {
@@ -145,21 +145,22 @@ export function activate(player,code,now) {
     if (recallTurret(player,now)) return 'turretRecall';
     if (!player.noCooldown) return false;
   }
+  const dur=durationOf(player,id,now);
   if (id==='thrust') {
     if(!s.charges || now<(s.until.thrust || 0))return false;
-    if(s.charges===mod.thrustCharges)s.cooldowns.thrust=now+cooldownOf(player,'thrust');
+    if(s.charges===mod.thrustCharges)s.cooldowns.thrust=now+dur+cooldownOf(player,'thrust');
     s.charges--;
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
-    s.cooldowns[id]=player.noCooldown?0:now+cooldownOf(player,id);
+    s.cooldowns[id]=player.noCooldown?0:now+dur+cooldownOf(player,id);
     if (turretStock) {
-      if (turretStock.left===TURRET_CHARGES) turretStock.next=now+cooldownOf(player,'turret');
+      if (turretStock.left===TURRET_CHARGES) turretStock.next=now+dur+cooldownOf(player,'turret');
       turretStock.left--;s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
     }
   }
   // 연쇄: hits can shave at most 80% off what is left once the spin ends.
-  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel')-durationOf(player,'accel',now));
+  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel'));
   if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+3000;
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,400);
@@ -210,7 +211,7 @@ export function addKills(player,count,now) {
   if (!s || !count) return;
   for (const t of s.turrets) if (t.until>now) addKills(t.copy,count,now);
   // Frenzy: kills while the twin blade is out keep it out longer.
-  if (mod.frenzy && now<(s.until.twinBlade||0)) s.until.twinBlade+=500*count;
+  if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=500*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=500*count;}
   if (!mod.bloodlust) return;
   // Every kill while the streak lasts refreshes all stacks.
   const stacks=Math.min(5,s.bloodlust.filter(t=>t>now).length+count);

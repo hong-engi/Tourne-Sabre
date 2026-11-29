@@ -835,7 +835,7 @@ class EnemyArena {
       players.forEach(target=>{
         const pull=modifiers(target.augments);
         const distance=Math.hypot(target.x-e.x,target.y-e.y);
-        if (pull.tempest && target.skillState?.fast && distance>30 && distance<300) {e.x+=(target.x-e.x)/distance*160*dt;e.y+=(target.y-e.y)/distance*160*dt;}
+        if (pull.tempest && target.skillState?.fast && distance>110 && distance<300) {e.x+=(target.x-e.x)/distance*160*dt;e.y+=(target.y-e.y)/distance*160*dt;if(e.phase==='charge'){e.phase='hunt';e.phaseUntil=now;}}
         // Gravity: hold non-bosses on the sword ring (110-150px) so they stay out of the body.
         if (pull.gravity && e.tier!=='boss' && !TYPES[e.type].fixed && !e.fixed && distance<320) {
           if (distance>150) {e.x+=(target.x-e.x)/distance*90*dt;e.y+=(target.y-e.y)/distance*90*dt;}
