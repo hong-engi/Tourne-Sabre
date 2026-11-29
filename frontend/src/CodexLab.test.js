@@ -86,6 +86,7 @@ test('Lab header switches between 몬스터/스킬/주문/증강 and keeps the t
   fireEvent.click(screen.getByRole('tab', {name: '증강'}));
   expect(window.location.search).toContain('tab=augment');
   expect(await screen.findByText('회복 숫자가 잘 안 보임')).toBeInTheDocument();
+  expect(screen.getByText(item('vampire').name).closest('button').querySelector('.codex-meta')).toHaveTextContent('최대 3회 선택');
   expect(screen.getByRole('tab', {name: /프리즘/})).toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab', {name: '주문'}));
   expect(window.location.search).toContain('tab=spell');

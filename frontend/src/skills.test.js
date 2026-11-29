@@ -51,6 +51,41 @@ test('Q whips one full turn in the reversed direction, then keeps the normal spe
   expect(Math.abs(travelled)).toBeCloseTo(Math.PI*2,1);expect(travelled).toBeGreaterThan(0);
   updateWeapon(p,Q_SPIN_MS+10,.01);expect(p.sw_speed).toBeCloseTo(-Math.PI);
 });
+test('팽이 charges to double spin and damage, then loses the bonus while moving',()=>{
+  const p=player();p.augments=['top'];
+  updateWeapon(p,1000,1);
+  expect(p.combatState.top).toBe(1);
+  expect(p.sw_speed).toBeCloseTo(Math.PI*2);
+  expect(p.attackMultiplier).toBe(2);
+  p.speed.x=14;
+  updateWeapon(p,3500,2.5);
+  expect(p.combatState.top).toBe(.5);
+  expect(p.attackMultiplier).toBe(1.5);
+  updateWeapon(p,6000,2.5);
+  expect(p.combatState.top).toBe(0);
+  expect(p.attackMultiplier).toBe(1);
+});
+test('회오리 베기 extends the reverse swing and boosts only its damage',()=>{
+  const p=player();p.augments=['cyclone'];
+  expect(activate(p,'KeyQ',0)).toBe('reverse');
+  updateWeapon(p,150,0);
+  expect(p.sw_h).toBeCloseTo(250);
+  expect(p.attackMultiplier).toBe(1.5);
+  updateWeapon(p,300,0);
+  expect(p.sw_h).toBe(100);
+  expect(p.attackMultiplier).toBe(1);
+});
+test('질주 칼날 has 150% blade length at rest and 115% at full speed',()=>{
+  const p=player();p.augments=['runner'];
+  updateWeapon(p,100,0);
+  expect(p.sw_h).toBeCloseTo(150);
+  p.speed.x=7;
+  updateWeapon(p,200,0);
+  expect(p.sw_h).toBeCloseTo(132.5);
+  p.speed.x=14;
+  updateWeapon(p,300,0);
+  expect(p.sw_h).toBeCloseTo(115);
+});
 const loadoutPlayer=(skills,spells=['blink','heal'])=>{const p=player();p.loadout=skills;p.spells=spells;p.augments=[];p.sw_angle=0;return p;};
 test('skills follow the loadout: any skill on any key, state keyed by skill id',()=>{
   const p=loadoutPlayer(['slam','thrust','dash','turret']);

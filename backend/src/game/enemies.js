@@ -1067,8 +1067,8 @@ class EnemyArena {
       // The tip is the outer 20% of the blade.
       const tip=caster && localY < -player.r-pose.sw_r-pose.sw_h*.3;
       let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.5 : 1):pose.power;
-      // 팽이: standing still winds up to +80% blade damage.
-      if (caster&&mod.top) factor*=1+.8*Math.max(0,Math.min(1,Number(skill.top)||0));
+      if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0));
+      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.cycloneDamage;
       // Copies of the player's sword (twin, turret) share the giant bonus.
       if (!caster && skill.giant && /^(twin|storm)/.test(blade.split('/').pop())) factor*=1.5;
       if (mod.tip && tip) factor*=2;

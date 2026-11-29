@@ -550,6 +550,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
     const pulse=reduced?0:Math.sin(time/160)*2;
     circle(ctx,0,0,p.r+14+pulse,'#ffd87a12','#ffd87acc',2);
   }
+  if(p.combatState?.top>0)skillZoneFx.topAura(ctx,p.r,p.combatState.top,p.sw_angle,reduced);
   if(flashed)ctx.filter='brightness(2.8) saturate(.3)';
   const flipThresh=own?.5:25;
   let faceLeft=actorFacing.get(p.id)||false;

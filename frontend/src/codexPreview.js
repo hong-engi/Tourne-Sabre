@@ -125,9 +125,12 @@
     const ppx=P(me.x,me.y),px=ppx[0],py=ppx[1];
     if(spec.move&&spec.move.kind==='blink'&&t>=0&&t<350){const pox=P(0,0),ox=pox[0],oy=pox[1];ctx.strokeStyle='rgba(160,220,255,'+(1-t/350)+')';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(px,py);ctx.stroke();ctx.setLineDash([]);}
     const active=arr=>arr&&t>=0&&t<arr[1];
-    const len=active(spec.length)?spec.length[0]:1;
+    const cyclone=spec.cyclone&&t>=0&&t<300?1+1.5*Math.sin(Math.PI*t/300):1;
+    const len=(active(spec.length)?spec.length[0]:1)*cyclone;
+    const topTime=spec.top?Math.max(0,t):0;
+    const topSpin=topTime<1000?topTime**2/2000:topTime-500;
     const angle=spec.classicReverse||spec.afterSpin?(t<0?t/1000*Math.PI:-Math.min(t,300)/300*Math.PI*2-Math.max(0,t-300)/1000*Math.PI)
-      :Math.PI/1000*(t<0?t:spec.spin?Math.min(t,spec.spin[1])*spec.spin[0]+Math.max(0,t-spec.spin[1]):t);
+      :Math.PI/1000*(t<0?t:spec.spin?Math.min(t,spec.spin[1])*spec.spin[0]+Math.max(0,t-spec.spin[1]):t+topSpin);
     const phase=spec.phase&&t>=0&&t<spec.phase;
     ctx.globalAlpha=phase?.45:1;
     const swordCol=spec.fire&&t>=0&&t<2500?'#ff9a3c':item.fx?'#e9eef7':accent;
@@ -136,6 +139,10 @@
       afterimage.draw(ctx,t-300,0,1,170,(c,r,isHead)=>{
         afterimage.silhouette(c,r,isHead);
       },reduce);ctx.restore();
+    }
+    if(spec.top){
+      ctx.save();ctx.translate(px,py);ctx.scale(SC,SC);
+      zoneFx.topAura(ctx,25,Math.min(1,topTime/1000),angle,reduce);ctx.restore();
     }
     drawSword(ctx,px,py,angle,len,swordCol);
     if(spec.twin&&t>=0&&t<3000)drawSword(ctx,px,py,angle+Math.PI,1,'#bcd');

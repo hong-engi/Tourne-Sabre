@@ -417,7 +417,7 @@ export default function CodexLab({section}){
                   {feedback[i.id]&&<i className="lab-dot" title="피드백 있음"/>}
                   <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
                 </span>
-                <span className="lab-card-sub codex-meta">{i.id}{i.meta?` · ${i.meta}`:''}</span>
+                <span className="lab-card-sub codex-meta">{i.id}{i.meta?` · ${i.meta}`:''}{i.maxStack>1?` · 최대 ${i.maxStack}회 선택`:''}</span>
                 <span className="lab-card-sub codex-desc">{i.description}</span>
                 {feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
               </span>

@@ -13,6 +13,19 @@ test('reversal bonus applies to five hits; a new Q token refreshes it',()=>{
  assert.equal(a.attack(swing,2300).hits[0].damage,10);
  swing.skillState.reverseToken=2;assert.equal(a.attack(swing,2600).hits[0].damage,20);
 });
+test('the server applies 팽이 charge and 회오리 베기 damage to a reverse hit',()=>{
+ const damage=(augments,skillState)=>{
+  const a=new EnemyArena(()=>0),player={...p(),augments,loadout:['reverse','giant','accel','thrust']};
+  const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
+  const pose={blade:'main',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,skillState};
+  return a.attack({...player,poses:[pose]},1000).hits[0].damage;
+ };
+ assert.equal(damage(['top'],{top:1}),20);
+ assert.equal(damage(['cyclone'],{whirl:true}),15);
+ assert.equal(damage(['cyclone'],{whirl:false}),10);
+ assert.equal(damage(['cyclone'],{whirl:true,thrust:true}),24);
+ assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),30);
+});
 test('shockwave hits nearby targets and loot grants shield on confirmed kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['quake','spoils'],skillState:{giant:true}};
  const e=a.spawn(player,'stalker'),other=a.spawn(player,'stalker');e.x=0;e.y=-130;e.hp=1;other.x=65;other.y=-130;
@@ -64,16 +77,19 @@ test('thorns cut body hits by 80% and hit back with 150% of attack power',()=>{
   assert.ok(r.hits.some(h=>h.thorns&&h.damage===reflected));
  }
 });
-test('stacked augments add up, stop at their max and respect shared caps',()=>{
+test('stacked augments respect pick limits and multiply the full sword length',()=>{
  const {modifiers,canChoose}=require('../../../frontend/src/gameRules');
  const many=n=>Array(n).fill('haste');
  assert.ok(Math.abs(modifiers(many(3)).hasteCooldown-.729)<1e-9,'each copy multiplies by 0.9');
  assert.ok(Math.abs(modifiers(many(10)).hasteCooldown-.9**10)<1e-9,'no 60% cooldown cap: multiplies freely');
  assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-.729*.7)<1e-9,'perpetual multiplies too');
- assert.equal(modifiers(['titanForm','colossus','length','length','length']).length,2.8,'length cap');
+ assert.equal(modifiers(['colossus']).length,1.3);
+ assert.equal(modifiers(['titanForm']).length,1.5);
+ assert.ok(Math.abs(modifiers(['titanForm','colossus','length','length','length']).length-3.705)<1e-9,'length bonuses combine past the old cap');
  assert.equal(canChoose(Array(2).fill('length'),18,'length',{tier:'silver',options:['length']}),true);
  assert.equal(canChoose(Array(3).fill('length'),18,'length',{tier:'silver',options:['length']}),true,'length stacks to 99');
  assert.equal(canChoose(Array(2).fill('reach'),18,'reach',{tier:'silver',options:['reach']}),false,'reach stack max 2');
+ assert.equal(modifiers(['reach','reach','reach','pierce','pierce','twin']).thrustCharges,7,'each valid reach or pierce copy gives one charge, twin gives two');
  assert.equal(canChoose(['tip'],6,'tip',{tier:'gold',options:['tip']}),false,'unique augments stay single');
 });
 test('blink-only augments are offered only to players who brought blink',()=>{

@@ -40,7 +40,7 @@ function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?1.6:1);
-  const rate=mod.spin*(1+.8*(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2.5:1);
+  const rate=mod.spin*(1+(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2.5:1);
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(1,rate)));
 }
 function cooldownOf(player,id) {
@@ -226,23 +226,24 @@ export function updateWeapon(player,now,dt) {
   const dashInvulnerable=now<(s.dashInvulnerableUntil||0);
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
-  // Top: standing still winds the blade up to triple speed; moving unwinds it.
-  // Top: 1s without moving winds blade spin and damage up to +80%; moving unwinds over 5s.
+  // Top charges in 1s at rest and drains over 5s while moving.
   s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<20?dt:-dt/5))):0;
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
-  const spinBoost=(1+.8*s.topCharge)*(1+.35*s.bloodlust.length)*book.spin;
+  const topBoost=1+s.topCharge;
+  const spinBoost=topBoost*(1+.35*s.bloodlust.length)*book.spin;
   let length=mod.length*book.length;
-  if (mod.runner) length*=1.5-.2*Math.min(1,speed/420);
+  if (mod.runner) length*=1.15+.35*(1-Math.min(1,speed/420));
   // 첫 박자: 3s without a hit swells the blade until the next hit lands.
   const primed=mod.firstBeat&&now-(s.lastHitAt||0)>=3000;
   if (primed) length*=1.5;
   const revMs=s.reverseDur||Q_SPIN_MS;
-  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse||now))/revMs)));
+  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs)));
   if (dashing && mod.own.xE02) length*=1.4;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
-  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*(1+.8*s.topCharge);
+  const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
+  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.5:1)*topBoost*cycloneDamage;
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?2.5:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
