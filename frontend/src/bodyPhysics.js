@@ -2,16 +2,13 @@
 const WORLD_LIMIT=3000;
 function inverseMass(b){return b.fixed?0:1/(b.mass||Math.max(.5,(b.r/25)**2));}
 function key(b){return String(b.id||b._id);}
-function normal(a,b){
-  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-  if(d>1e-8)return {x:dx/d,y:dy/d,distance:d};
-  let hash=0;const text=key(a)+'|'+key(b);for(let i=0;i<text.length;i++)hash=(hash*31+text.charCodeAt(i))>>>0;
+function hashNormal(ka,kb){
+  let hash=0;const text=ka+'|'+kb;for(let i=0;i<text.length;i++)hash=(hash*31+text.charCodeAt(i))>>>0;
   const angle=hash/0xffffffff*Math.PI*2;
   return {x:Math.cos(angle),y:Math.sin(angle),distance:0};
 }
 function clampBody(b){if(b.fixed)return;b.x=Math.max(-WORLD_LIMIT+b.r,Math.min(WORLD_LIMIT-b.r,b.x));b.y=Math.max(-WORLD_LIMIT+b.r,Math.min(WORLD_LIMIT-b.r,b.y));}
-function sweep(a,b,previous){
-  const pa=previous?.get(key(a)),pb=previous?.get(key(b));
+function sweep(a,b,pa,pb){
   if(!pa||!pb)return null;
   const rx=pb.x-pa.x,ry=pb.y-pa.y;
   const dx=(b.x-pb.x)-(a.x-pa.x),dy=(b.y-pb.y)-(a.y-pa.y);
@@ -22,58 +19,162 @@ function sweep(a,b,previous){
   if(t<0||t>1)return null;
   return {t,pa,pb};
 }
+const CELL_STRIDE=65536,CELL_BIAS=32768;
+const cellHash=(cx,cy)=>(cx+CELL_BIAS)*CELL_STRIDE+(cy+CELL_BIAS);
+const NEIGHBORS=[[1,0],[-1,1],[0,1],[1,1]];
+
 function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore}={}){
+  const n=bodies.length;
+  if(n<2){if(n===1)clampBody(bodies[0]);return [];}
+  const keys=new Array(n),inv=new Array(n);
+  let maxR=0;
+  for(let i=0;i<n;i++){
+    const b=bodies[i];
+    keys[i]=key(b);
+    inv[i]=inverseMass(b);
+    if(b.r>maxR)maxR=b.r;
+  }
   const contacts=new Map();
   // Swept tests stop fast bodies swapping sides between simulation ticks.
   if(previous){
-    for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
-      const a=bodies[i],b=bodies[j];
-      if(ignore?.(a,b))continue;
-      const hit=sweep(a,b,previous);
-      if(!hit)continue;
-      if(!a.fixed){a.x=hit.pa.x+(a.x-hit.pa.x)*hit.t;a.y=hit.pa.y+(a.y-hit.pa.y)*hit.t;}
-      if(!b.fixed){b.x=hit.pb.x+(b.x-hit.pb.x)*hit.t;b.y=hit.pb.y+(b.y-hit.pb.y)*hit.t;}
+    const prev=new Array(n),minX=new Float64Array(n),maxX=new Float64Array(n),minY=new Float64Array(n),maxY=new Float64Array(n);
+    for(let i=0;i<n;i++){
+      const b=bodies[i],p=previous.get(keys[i]);
+      prev[i]=p||null;
+      if(p){
+        const r=b.r;
+        minX[i]=(p.x<b.x?p.x:b.x)-r;maxX[i]=(p.x>b.x?p.x:b.x)+r;
+        minY[i]=(p.y<b.y?p.y:b.y)-r;maxY[i]=(p.y>b.y?p.y:b.y)+r;
+      }
+    }
+    for(let i=0;i<n;i++){
+      const pa=prev[i];if(!pa)continue;
+      const a=bodies[i],ax0=minX[i],ax1=maxX[i],ay0=minY[i],ay1=maxY[i],invA=inv[i];
+      for(let j=i+1;j<n;j++){
+        const pb=prev[j];if(!pb)continue;
+        if(invA+inv[j]===0)continue;
+        if(ax1<minX[j]||maxX[j]<ax0||ay1<minY[j]||maxY[j]<ay0)continue;
+        const b=bodies[j];
+        if(ignore&&ignore(a,b))continue;
+        const hit=sweep(a,b,pa,pb);
+        if(!hit)continue;
+        if(!a.fixed){a.x=hit.pa.x+(a.x-hit.pa.x)*hit.t;a.y=hit.pa.y+(a.y-hit.pa.y)*hit.t;}
+        if(!b.fixed){b.x=hit.pb.x+(b.x-hit.pb.x)*hit.t;b.y=hit.pb.y+(b.y-hit.pb.y)*hit.t;}
+      }
     }
   }
+  let penetration=0;
+  const resolvePair=(i,j)=>{
+    const invA=inv[i],invB=inv[j],sum=invA+invB;
+    if(!sum)return;
+    const a=bodies[i],b=bodies[j];
+    const radius=a.r+b.r,limit=radius+.75;
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const d2=dx*dx+dy*dy;
+    if(d2>limit*limit)return;
+    if(ignore&&ignore(a,b))return;
+    let nx,ny,d;
+    if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
+    else{const h=hashNormal(keys[i],keys[j]);nx=h.x;ny=h.y;d=0;}
+    const ka=keys[i],kb=keys[j];
+    const pair=ka<kb?ka+'|'+kb:kb+'|'+ka;
+    const closing=((a.vx||0)-(b.vx||0))*nx+((a.vy||0)-(b.vy||0))*ny;
+    if(!contacts.has(pair)){
+      const intent=((a.intentVx??a.vx??0)-(b.intentVx??b.vx??0))*nx+((a.intentVy??a.vy??0)-(b.intentVy??b.vy??0))*ny;
+      contacts.set(pair,{pair,a,b,nx,ny,closingSpeed:Math.max(0,closing,intent),x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+    }
+    if(impulses&&closing>0){
+      const force=1.2*closing/sum;
+      a.vx=(a.vx||0)-force*invA*nx;a.vy=(a.vy||0)-force*invA*ny;
+      b.vx=(b.vx||0)+force*invB*nx;b.vy=(b.vy||0)+force*invB*ny;
+    }
+    const overlap=radius+.25-d;
+    if(overlap>0){
+      if(overlap>penetration)penetration=overlap;
+      const ratioA=overlap*invA/sum,ratioB=overlap*invB/sum;
+      a.x-=nx*ratioA;a.y-=ny*ratioA;
+      b.x+=nx*ratioB;b.y+=ny*ratioB;
+      if(!a.fixed)clampBody(a);
+      if(!b.fixed)clampBody(b);
+    }
+  };
+  const useGrid=n>16;
+  const cellSize=Math.max(80,maxR*2+2);
+  const invCell=1/cellSize;
+  const grid=useGrid?new Map():null;
+  const activeCells=useGrid?[]:null;
   for(let pass=0;pass<iterations;pass++){
-    let penetration=0;
-    for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
-      const a=bodies[i],b=bodies[j];
-      if(ignore?.(a,b))continue;
-      const n=normal(a,b),radius=a.r+b.r;
-      if(n.distance>radius+.75)continue;
-      const invA=inverseMass(a),invB=inverseMass(b),sum=invA+invB;
-      if(!sum)continue;
-      const pair=[key(a),key(b)].sort().join('|');
-      const closing=((a.vx||0)-(b.vx||0))*n.x+((a.vy||0)-(b.vy||0))*n.y;
-      const intent=((a.intentVx??a.vx??0)-(b.intentVx??b.vx??0))*n.x+((a.intentVy??a.vy??0)-(b.intentVy??b.vy??0))*n.y;
-      if(!contacts.has(pair))contacts.set(pair,{pair,a,b,nx:n.x,ny:n.y,closingSpeed:Math.max(0,closing,intent),x:(a.x+b.x)/2,y:(a.y+b.y)/2});
-      if(impulses&&closing>0){
-        const force=1.2*closing/sum;
-        a.vx=(a.vx||0)-force*invA*n.x;a.vy=(a.vy||0)-force*invA*n.y;
-        b.vx=(b.vx||0)+force*invB*n.x;b.vy=(b.vy||0)+force*invB*n.y;
+    penetration=0;
+    if(!useGrid){
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)resolvePair(i,j);
+    }else{
+      grid.clear();
+      activeCells.length=0;
+      for(let i=0;i<n;i++){
+        const b=bodies[i];
+        const cx=Math.floor(b.x*invCell),cy=Math.floor(b.y*invCell);
+        const h=cellHash(cx,cy);
+        let bucket=grid.get(h);
+        if(!bucket){bucket=[];grid.set(h,bucket);activeCells.push([cx,cy,bucket]);}
+        bucket.push(i);
       }
-      const overlap=radius+.25-n.distance;
-      if(overlap>0){
-        penetration=Math.max(penetration,overlap);
-        a.x-=n.x*overlap*invA/sum;a.y-=n.y*overlap*invA/sum;
-        b.x+=n.x*overlap*invB/sum;b.y+=n.y*overlap*invB/sum;
-        clampBody(a);clampBody(b);
+      for(let c=0;c<activeCells.length;c++){
+        const cell=activeCells[c],cx=cell[0],cy=cell[1],bucket=cell[2];
+        const blen=bucket.length;
+        for(let a=0;a<blen;a++)for(let b=a+1;b<blen;b++)resolvePair(bucket[a],bucket[b]);
+        for(let k=0;k<4;k++){
+          const nb=grid.get(cellHash(cx+NEIGHBORS[k][0],cy+NEIGHBORS[k][1]));
+          if(!nb)continue;
+          for(let a=0;a<blen;a++)for(let b=0;b<nb.length;b++)resolvePair(bucket[a],nb[b]);
+        }
       }
     }
-    bodies.forEach(clampBody);
+    for(let i=0;i<n;i++)if(!bodies[i].fixed)clampBody(bodies[i]);
     if(penetration<.001)break;
   }
   return Array.from(contacts.values());
 }
 function predictPlayer(player,obstacles){
   const body={id:player.id,x:player.pos.x,y:player.pos.y,r:player.r,vx:player.speed.x*30,vy:player.speed.y*30};
-  const solids=obstacles.filter(b=>b.hp>0&&!b.passThrough&&(b.id||b._id)!==player.id).map(b=>Object.assign({},b,{id:b.id||b._id,fixed:true}));
-  const contacts=separateBodies([body].concat(solids),{impulses:false,iterations:20});
+  const nearby=[];
+  const pr=player.r||25,px=body.x,py=body.y,pid=player.id;
+  for(let i=0;i<obstacles.length;i++){
+    const b=obstacles[i];
+    if(!(b.hp>0)||b.passThrough||(b.id||b._id)===pid)continue;
+    const reach=pr+(b.r||0)+80;
+    const dx=b.x-px,dy=b.y-py;
+    if(dx*dx+dy*dy<=reach*reach)nearby.push(b);
+  }
+  if(!nearby.length)return;
+  const contacts=new Map();
+  const bodyKey=key(body);
+  for(let pass=0;pass<20;pass++){
+    let penetration=0;
+    for(let i=0;i<nearby.length;i++){
+      const b=nearby[i];
+      const radius=body.r+b.r,limit=radius+.75;
+      const dx=b.x-body.x,dy=b.y-body.y;
+      const d2=dx*dx+dy*dy;
+      if(d2>limit*limit)continue;
+      let nx,ny,d;
+      if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
+      else{const h=hashNormal(bodyKey,key(b));nx=h.x;ny=h.y;d=0;}
+      const kb=key(b);
+      if(!contacts.has(kb))contacts.set(kb,{nx,ny});
+      const overlap=radius+.25-d;
+      if(overlap>0){
+        if(overlap>penetration)penetration=overlap;
+        body.x-=nx*overlap;body.y-=ny*overlap;
+        clampBody(body);
+      }
+    }
+    clampBody(body);
+    if(penetration<.001)break;
+  }
   player.pos.x=body.x;player.pos.y=body.y;
-  for(let k=0;k<contacts.length;k++){const c=contacts[k];
+  contacts.forEach(c=>{
     const into=player.speed.x*c.nx+player.speed.y*c.ny;
     if(into>0){player.speed.x-=into*c.nx;player.speed.y-=into*c.ny;}
-  }
+  });
 }
 module.exports={WORLD_LIMIT,inverseMass,separateBodies,predictPlayer};

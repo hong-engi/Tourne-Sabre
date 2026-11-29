@@ -897,6 +897,7 @@ class EnemyArena {
   }
   stepProjectiles(players,now,dt) {
     const damage=[];
+    const shotBlockers=this.enemies.filter(e=>e.hp>0&&TYPES[e.type].blocksShots);
     for (const s of this.projectiles) {
       const slow=s.owner==='enemy'?this.chronoSlow(s.x,s.y,players):1;
       // Sent with the shot so the client flies it at the slowed speed too.
@@ -955,7 +956,7 @@ class EnemyArena {
         else s.until=Math.min(s.until,now+800);
       }
       // Pillars and debris stop enemy shots (debris takes damage from blocked cannonballs/shots).
-      const blocker=s.owner==='enemy'&&this.enemies.find(e=>e.hp>0&&TYPES[e.type].blocksShots&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.r);
+      const blocker=s.owner==='enemy'&&shotBlockers.length&&shotBlockers.find(e=>e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.r);
       if (blocker) {
         if (blocker.type==='debris'||s.kind==='cannonball') blocker.hp-=Math.max(1,Math.round(s.damage||10));
         s.until=0;continue;
@@ -1131,24 +1132,47 @@ class EnemyArena {
       for(const q of poses){const signature=q.thrustPhase?`${q.thrustToken}:${q.thrustPhase}`:'';if(part.length&&signature!==last){passes.push([blade,part]);part=[];}part.push(q);last=signature;}
       if(part.length)passes.push([blade,part]);
     }
+    const probe={x:player.x,y:player.y,r:player.r,sw_angle:0,sw_r:0,sw_w:0,sw_h:0};
+    const histProbe={x:0,y:0,r:0};
+    const pxDefault=player.x,pyDefault=player.y,prDefault=player.r||25;
     for (const [blade,poses] of passes) {
       // Guardian orbs (and turret copies of them) pop on their first contact.
       const orb=orbIndex(blade);
       if (orb>=0&&!(orbs&&orbs.up[orb])) continue;
+      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+      for (let i=0;i<poses.length;i++) {
+        const q=poses[i];
+        const qx=q.x??pxDefault,qy=q.y??pyDefault;
+        const reach=prDefault+q.sw_r+q.sw_h*.5+q.sw_w*.5;
+        if (qx-reach<minX) minX=qx-reach;
+        if (qx+reach>maxX) maxX=qx+reach;
+        if (qy-reach<minY) minY=qy-reach;
+        if (qy+reach>maxY) maxY=qy+reach;
+      }
       let popped=false;
+      const thrust=poses[0].thrustPhase;
+      const thrustSuffix=thrust?'|thrust:'+poses[0].thrustToken+':'+thrust:'';
       // One hit per pass: an enemy is struck when this blade enters it, not
       // again while it stays inside the blade.
       for (const e of [...this.enemies]) {
         if (e.hp<=0) continue;
-        const thrust=poses[0].thrustPhase;
-        const key=`${blade}|${e.id}${thrust?'|thrust:'+poses[0].thrustToken+':'+thrust:''}`;
+        const er=e.r||0;
+        const h=histPos&&histPos.get(e.id);
+        const curNear=e.x+er>=minX&&e.x-er<=maxX&&e.y+er>=minY&&e.y-er<=maxY;
+        const histNear=h&&(h.x!==e.x||h.y!==e.y)&&h.x+er>=minX&&h.x-er<=maxX&&h.y+er>=minY&&h.y-er<=maxY;
+        const key=`${blade}|${e.id}${thrustSuffix}`;
+        if (!curNear&&!histNear) {
+          if (!thrust) state.touching.delete(key);
+          continue;
+        }
         if(thrust&&state.touching.has(key))continue;
         let touching=state.touching.has(key),pose=null;
-        const h=histPos&&histPos.get(e.id);
-        const histEnemy=h&&(h.x!==e.x||h.y!==e.y)?{...e,x:h.x,y:h.y}:null;
-        for (const q of poses) {
-          const p={...player,...q,x:q.x??player.x,y:q.y??player.y};
-          const hit=swordHits(p,e)||(histEnemy&&swordHits(p,histEnemy));
+        if (histNear) {histProbe.x=h.x;histProbe.y=h.y;histProbe.r=er;}
+        for (let i=0;i<poses.length;i++) {
+          const q=poses[i];
+          probe.x=q.x??pxDefault;probe.y=q.y??pyDefault;
+          probe.sw_angle=q.sw_angle;probe.sw_r=q.sw_r;probe.sw_w=q.sw_w;probe.sw_h=q.sw_h;
+          const hit=(curNear&&swordHits(probe,e))||(histNear&&swordHits(probe,histProbe));
           if (hit&&!touching&&!pose) pose=q;
           touching=hit;
         }
@@ -1164,12 +1188,21 @@ class EnemyArena {
       if (orb<0&&!mod.parry&&!mod.own.shards&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
       for (const s of this.projectiles) {
         if (s.owner!=='enemy' || s.until<=now) continue;
+        const sr=s.r||0;
+        if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
         const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
         if (orb<0&&!mod.parry&&!mod.own.shards&&!s.swattable) continue;
         if (orb>=0&&sturdy) continue;
         if (orb<0&&sturdy&&(!mod.own.shards||s.shardedBy===id)) continue;
         if (orb<0&&!mod.parry&&!s.swattable&&s.shardedBy===id) continue;
-        if (!poses.some(q=>swordHits({...player,...q,x:q.x??player.x,y:q.y??player.y},s))) continue;
+        let hitShot=false;
+        for (let i=0;i<poses.length;i++) {
+          const q=poses[i];
+          probe.x=q.x??pxDefault;probe.y=q.y??pyDefault;
+          probe.sw_angle=q.sw_angle;probe.sw_r=q.sw_r;probe.sw_w=q.sw_w;probe.sw_h=q.sw_h;
+          if (swordHits(probe,s)) {hitShot=true;break;}
+        }
+        if (!hitShot) continue;
         if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,blade,now);break;}
         if (s.swattable&&!mod.parry&&!mod.own.shards) {s.until=0;this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
         if (mod.own.shards) this.shatterShot(s,id,base,now);

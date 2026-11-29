@@ -151,9 +151,33 @@ Object.entries({
 // those prepared sprites at display resolution so rotation does not re-sample
 // a tiny source or quantize the entire world onto a coarse pixel grid.
 const scaledSprites = new Map();
+let enemySpritesReady = false;
 function enemySprites() {
+  if (enemySpritesReady) return;
+  enemySpritesReady = true;
   if (!sprites.charger) sprites.charger = createEnemySprite("charger");
   for (const type of ['stalker','bomber','spitter','splitter','mite',...NEW_ENEMY_ART]) if (!sprites[type]) sprites[type] = createEnemySprite(type);
+}
+function getPreparedSprite(ctx, key, width, height, filter) {
+  const img = sprites[key];
+  if (!img || img.complete === false || !(img.naturalWidth || img.width)) return null;
+  const transform = ctx.getTransform();
+  const dpr = Math.hypot(transform.a, transform.b);
+  const w = Math.max(1, Math.round(width * dpr));
+  const h = Math.max(1, Math.round(height * dpr));
+  const cacheKey = `${key}:${w}:${h}:${filter}`;
+  let prepared = scaledSprites.get(cacheKey);
+  if (!prepared) {
+    prepared = document.createElement('canvas');
+    prepared.width = w; prepared.height = h;
+    const buffer = prepared.getContext('2d');
+    buffer.imageSmoothingEnabled = false;
+    if (filter) buffer.filter = filter;
+    buffer.drawImage(img, 0, 0, w, h);
+    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
+    scaledSprites.set(cacheKey, prepared);
+  }
+  return prepared;
 }
 function sprite(ctx, key, x, y, width, height) {
   const img = sprites[key];
@@ -167,31 +191,23 @@ function sprite(ctx, key, x, y, width, height) {
     x += (width - fittedW) / 2; y += (height - fittedH) / 2;
     width = fittedW; height = fittedH;
   }
-  const transform = ctx.getTransform();
-  const dpr = Math.hypot(transform.a, transform.b);
-  const w = Math.max(1, Math.round(width * dpr));
-  const h = Math.max(1, Math.round(height * dpr));
   // A CSS filter on the live canvas is re-run on every draw (the mirror clone's
   // trail drew dozens of filtered blades a frame), so bake it into the cache.
   const filter = typeof ctx.filter === 'string' && ctx.filter !== 'none' ? ctx.filter : '';
-  const cacheKey = `${key}:${w}:${h}:${filter}`;
-  let prepared = scaledSprites.get(cacheKey);
-  if (!prepared) {
-    prepared = document.createElement('canvas');
-    prepared.width = w; prepared.height = h;
-    const buffer = prepared.getContext('2d');
-    buffer.imageSmoothingEnabled = false;
-    if (filter) buffer.filter = filter;
-    buffer.drawImage(img, 0, 0, w, h);
-    if (scaledSprites.size >= 256) scaledSprites.delete(scaledSprites.keys().next().value);
-    scaledSprites.set(cacheKey, prepared);
+  const prepared = getPreparedSprite(ctx, key, width, height, filter);
+  if (!prepared) return;
+  if (filter) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.filter = 'none';
+    ctx.drawImage(prepared, x, y, width, height);
+    ctx.restore();
+  } else {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(prepared, x, y, width, height);
   }
-  ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  if (filter) ctx.filter = 'none';
-  ctx.drawImage(prepared, x, y, width, height);
-  ctx.restore();
 }
 function spriteSilhouette(ctx, key, x, y, width, height, fill) {
   const img = sprites[key];
@@ -218,14 +234,12 @@ function spriteSilhouette(ctx, key, x, y, width, height, fill) {
     buffer.globalCompositeOperation = 'source-in';
     buffer.fillStyle = fill;
     buffer.fillRect(0, 0, w, h);
-    if (scaledSprites.size >= 256) scaledSprites.delete(scaledSprites.keys().next().value);
+    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
     scaledSprites.set(cacheKey, prepared);
   }
-  ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(prepared, x, y, width, height);
-  ctx.restore();
   return true;
 }
 
@@ -234,12 +248,34 @@ let effects = [];
 let lastPlayer = null;
 let renderPlayers=[];
 let renderEnemies=[];
+let renderEnemyById = new Map();
+let recentRecoilByTarget = new Map();
+let recentFlashIds = new Set();
+let frameWallNow = 0;
+const crystalPhaseCache = new Map();
 const enemyHealth = new Map();
+function syncFrameLookups(enemies, time) {
+  frameWallNow = Date.now();
+  renderEnemyById.clear();
+  for (let i = 0; i < enemies.length; i++) renderEnemyById.set(enemies[i].id, enemies[i]);
+  recentRecoilByTarget.clear();
+  recentFlashIds.clear();
+  for (let i = 0; i < effects.length; i++) {
+    const fx = effects[i];
+    if (time - fx.born >= 150 || fx.targetId == null) continue;
+    recentFlashIds.add(fx.targetId);
+    if ((fx.type === 'impact' || fx.type === 'kill') && !recentRecoilByTarget.has(fx.targetId)) {
+      recentRecoilByTarget.set(fx.targetId, fx);
+    }
+  }
+}
 export function resetEffects() {
   effects = [];
   trails.clear();
   lastPlayer = null;
   enemyHealth.clear();
+  recentRecoilByTarget.clear();
+  recentFlashIds.clear();
 }
 export function addEffect(type, pos, text = '', born = performance.now()) {
   // Rapid XP rewards can cross several levels; keep one level-up burst active.
@@ -277,9 +313,15 @@ function circle(ctx, x, y, r, fill, stroke, width = 1) {
 }
 function crystal(ctx, x, y, value, time, reduced, seed) {
   // Phase belongs to the item, never its camera-relative screen position.
-  let hash = 0;
-  for (const char of String(seed)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  const phase = hash / 0xffffffff * TAU;
+  let phase = crystalPhaseCache.get(seed);
+  if (phase === undefined) {
+    let hash = 0;
+    const str = String(seed);
+    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    phase = hash / 0xffffffff * TAU;
+    if (crystalPhaseCache.size >= 2048) crystalPhaseCache.clear();
+    crystalPhaseCache.set(seed, phase);
+  }
   const pickup = getXpPickup(value);
   const height = pickup.height;
   const image = sprites[pickup.key];
@@ -293,9 +335,14 @@ function floor(ctx, width, height, camera, time, reduced) {
   ctx.fillStyle = '#111e24'; ctx.fillRect(0, 0, width, height);
   const left = camera.x - width / 2, top = camera.y - height / 2;
   const tileSize = 192;
-  for (let x = Math.floor(left / tileSize) * tileSize; x < left + width; x += tileSize) {
-    for (let y = Math.floor(top / tileSize) * tileSize; y < top + height; y += tileSize) {
-      sprite(ctx, 'floor', x - left, y - top, tileSize, tileSize);
+  const preparedFloor = getPreparedSprite(ctx, 'floor', tileSize, tileSize, '');
+  if (preparedFloor) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    for (let x = Math.floor(left / tileSize) * tileSize; x < left + width; x += tileSize) {
+      for (let y = Math.floor(top / tileSize) * tileSize; y < top + height; y += tileSize) {
+        ctx.drawImage(preparedFloor, x - left, y - top, tileSize, tileSize);
+      }
     }
   }
   ctx.fillStyle = '#0b172342'; ctx.fillRect(0, 0, width, height);
@@ -412,8 +459,8 @@ function extraBlades(ctx,p,time,reduced){
       ctx.restore();
       continue;
     }
-    // T-01 rainbow swords: each blade a different hue.
-    if(b.rainbow){ctx.save();ctx.filter=`hue-rotate(${(Number(b.blade.slice(-1))*120+time/8)%360}deg) saturate(2.2) brightness(1.2)`;}
+    // T-01 rainbow swords: each blade a different hue (quantized for sprite cache hits).
+    if(b.rainbow){const hue=Math.round(((Number(b.blade.slice(-1))*120+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},orb?paintOrb:paintSabre);
     if(b.rainbow)ctx.restore();
   }
@@ -1055,7 +1102,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   const menderLinks=e.linkIds||(e.linkId?[e.linkId]:[]);
   if(menderLinks.length){
     for(const tid of menderLinks){
-      const t=renderEnemies.find(o=>o.id===tid);
+      const t=renderEnemyById.get(tid);
       if(!t)continue;
       const tx=size.width/2+t.x-me.pos.x,ty=size.height/2+t.y-me.pos.y;
       ctx.save();
@@ -1072,7 +1119,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.beginPath();ctx.moveTo(x,y-e.r-22);ctx.lineTo(x+6,y-e.r-14);ctx.lineTo(x,y-e.r-7);ctx.lineTo(x-6,y-e.r-14);ctx.closePath();ctx.stroke();ctx.restore();
   }
   if(e.type==='gatekeeper'&&e.pairId&&!e.twinB){
-    const twin=renderEnemies.find(o=>o.id===e.pairId);
+    const twin=renderEnemyById.get(e.pairId);
     if(twin){
       ctx.save();ctx.strokeStyle='#9ec6ff66';ctx.setLineDash([6,6]);ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(size.width/2+twin.x-me.pos.x,size.height/2+twin.y-me.pos.y);ctx.stroke();
@@ -1084,7 +1131,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     circle(ctx,x,y,220,`rgba(244,184,106,${.05+.04*pulse})`,`rgba(244,184,106,${.35+.2*pulse})`,2);
   }
   if(e.type==='balloonPart'&&e.parentId){
-    const p=renderEnemies.find(o=>o.id===e.parentId);
+    const p=renderEnemyById.get(e.parentId);
     if(p){
       const px=size.width/2+p.x-me.pos.x,py=size.height/2+p.y-me.pos.y;
       ctx.save();ctx.strokeStyle='#d6c9b4cc';ctx.lineWidth=1.6;
@@ -1162,7 +1209,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.strokeStyle=grad;ctx.lineWidth=e.charged?2.4:1.8;ctx.setLineDash([7,7]);
     ctx.beginPath();ctx.moveTo(e.r+4,0);ctx.lineTo(lineLen,0);ctx.stroke();ctx.setLineDash([]);ctx.restore();
   }
-  const recoil=effects.find(fx=>fx.targetId===e.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
+  const recoil=recentRecoilByTarget.get(e.id);
   if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
   const airborne=e.airborne||e.type==='balloonPart'||(e.type==='swordsaint'&&(e.slamArc||0)>0);
   const leapArc=e.type==='flea'?(e.leapArc||0):e.type==='swordsaint'?(e.slamArc||0):0;
@@ -1245,13 +1292,14 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }else{
     ctx.rotate(direction + Math.PI/2);
   }
-  if(!reduced && effects.some(fx=>fx.targetId===e.id&&time-fx.born<150))ctx.filter='brightness(2.8) saturate(.3)';
+  const nowWall=frameWallNow||Date.now();
+  if(!reduced && recentFlashIds.has(e.id))ctx.filter='brightness(2.8) saturate(.3)';
   else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter='brightness(2.2)';
   else if(e.type==='spitter'&&e.charged)ctx.filter='hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
   else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
-  else if(e.burnUntil>Date.now())ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${reduced?1.1:1.1+.2*Math.sin(time/80)})`;
-  else if(e.exhausted||e.exhaustUntil>Date.now())ctx.filter='grayscale(.7) brightness(.8)';
+  else if(e.burnUntil>nowWall){const b=reduced?'1.10':(1.1+.15*Math.round(Math.sin(time/80)*2)/2).toFixed(2);ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${b})`;}
+  else if(e.exhausted||e.exhaustUntil>nowWall)ctx.filter='grayscale(.7) brightness(.8)';
   // Tall, thin imported art (a long spear, a raised banner) is drawn larger so
   // the body stays readable; the collision radius is unchanged.
   const drawn=e.r*(SPRITE_SCALE[art]||1);
@@ -1456,16 +1504,26 @@ export function arenaZoom(size) {
 export default function draw(ctx, me, size, time, reduced) {
   if (!size.width || !size.height) return;
   renderPlayers=map.playerMotion.sample(time);renderEnemies=map.enemyMotion.sample(time);
+  const zoom = arenaZoom(size);
+  const world = zoom === 1 ? size : {width: size.width / zoom, height: size.height / zoom, dpr: size.dpr};
   if(me){
     // Interpolation may otherwise visually merge bodies even when the server's
     // newer positions are separated. Keep this correction cosmetic and keep
     // the local camera/player anchored; no collision damage is decided here.
-    const visual=[{id:me.id,x:me.pos.x,y:me.pos.y,r:me.r,fixed:true},
-      ...renderEnemies.filter(e=>e.hp>0&&!e.passThrough),...renderPlayers.filter(p=>p._id!==me.id&&p.hp>0)];
-    separateBodies(visual,{impulses:false,iterations:30});
+    const halfW = world.width / 2 + 250, halfH = world.height / 2 + 250;
+    const mx = me.pos.x, my = me.pos.y;
+    const visual=[{id:me.id,x:mx,y:my,r:me.r,fixed:true}];
+    for(let i=0;i<renderEnemies.length;i++){
+      const e=renderEnemies[i];
+      if(e.hp>0&&!e.passThrough&&Math.abs(e.x-mx)<=halfW&&Math.abs(e.y-my)<=halfH)visual.push(e);
+    }
+    for(let i=0;i<renderPlayers.length;i++){
+      const p=renderPlayers[i];
+      if(p._id!==me.id&&p.hp>0&&Math.abs(p.x-mx)<=halfW&&Math.abs(p.y-my)<=halfH)visual.push(p);
+    }
+    separateBodies(visual,{impulses:false,iterations:8});
   }
-  const zoom = arenaZoom(size);
-  const world = zoom === 1 ? size : {width: size.width / zoom, height: size.height / zoom, dpr: size.dpr};
+  syncFrameLookups(renderEnemies, time);
   ctx.save();
   if(!reduced){
     const recent=effects.filter(fx=>['impact','kill','hurt','shockwave'].includes(fx.type)&&time-fx.born<150);
@@ -1481,17 +1539,24 @@ export default function draw(ctx, me, size, time, reduced) {
     const x = world.width / 2 + row.x - me.pos.x, y = world.height / 2 + row.y - me.pos.y;
     if (x > -100 && x < world.width + 100 && y > -100 && y < world.height + 100) nameplate(ctx, Player.schemaPlayer(row), false, x, y);
   });
+  ctx.textAlign='center';
   effects.forEach(fx => {
-    if(fx.type==='levelUp')return;
+    if(fx.type==='levelUp'||!fx.text)return;
     const t = Math.max(0, time - fx.born) / 1000;
-    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t);
-    const impact=['impact','kill','hurt'].includes(fx.type);
-    ctx.font=impact?'bold 18px system-ui, sans-serif':fx.type==='level'?'bold 20px system-ui, sans-serif':'12px system-ui, sans-serif';ctx.textAlign='center';ctx.shadowColor='#071018';ctx.shadowBlur=4;
+    const alpha = Math.max(0, 1 - t);
+    if(alpha<=0.01)return;
+    const tx = Math.round(world.width / 2 + fx.x - me.pos.x);
+    const ty = Math.round(world.height / 2 + fx.y - me.pos.y - 54 - (reduced ? 0 : t * 30));
+    if(tx<-80||tx>world.width+80||ty<-80||ty>world.height+80)return;
+    const impact=fx.type==='impact'||fx.type==='kill'||fx.type==='hurt';
+    ctx.globalAlpha = alpha;
+    ctx.font=fx.type==='burn'?'bold 13px system-ui, sans-serif':impact?'bold 18px system-ui, sans-serif':fx.type==='level'?'bold 20px system-ui, sans-serif':'12px system-ui, sans-serif';
+    ctx.fillStyle='#071018';
+    ctx.fillText(fx.text, tx, ty + 1.5);
     ctx.fillStyle=fx.type==='hurt'?'#ff9b87':fx.type==='kill'?'#fff0b8':fx.type==='burn'?'#ff9a52':'#e6c87f';
-    if(fx.type==='burn')ctx.font='bold 13px system-ui, sans-serif';
-    ctx.fillText(fx.text, Math.round(world.width / 2 + fx.x - me.pos.x), Math.round(world.height / 2 + fx.y - me.pos.y - 54 - (reduced ? 0 : t * 30)));
-    ctx.restore();
+    ctx.fillText(fx.text, tx, ty);
   });
+  ctx.globalAlpha = 1;
   ctx.restore();
   bossBar(ctx,size,me,zoom);
 }
@@ -1528,6 +1593,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   }
   const me={id:'lab-camera',pos:{x:cx,y:cy}};
   const saved=renderEnemies;renderEnemies=enemies;
+  syncFrameLookups(enemies, time);
   ctx.save();ctx.scale(zoom,zoom);
   // Floor grid batched into a single path so dozens of thumbnails stay fast.
   ctx.strokeStyle='#1c2f37';ctx.lineWidth=1/zoom;ctx.beginPath();
@@ -1560,16 +1626,21 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     drawProjectile(ctx,shot,x,y,time,fxReduced,false,shotTint(shot,player));
   }
   feedback(ctx,{x:cx,y:cy},world.width,world.height,time,fxReduced);
+  ctx.textAlign='center';
   effects.forEach(fx=>{
-    if(fx.type==='levelUp')return;
+    if(fx.type==='levelUp'||!fx.text)return;
     const t=Math.max(0,time-fx.born)/1000;
-    ctx.save();ctx.globalAlpha=Math.max(0,1-t);
-    const impact=['impact','kill','hurt'].includes(fx.type);
-    ctx.font=impact?'bold 18px system-ui, sans-serif':'bold 13px system-ui, sans-serif';ctx.textAlign='center';ctx.shadowColor='#071018';ctx.shadowBlur=4;
+    const alpha=Math.max(0,1-t);
+    if(alpha<=0.01)return;
+    const tx=Math.round(world.width/2+fx.x-cx),ty=Math.round(world.height/2+fx.y-cy-44-(fxReduced?0:t*28));
+    const impact=fx.type==='impact'||fx.type==='kill'||fx.type==='hurt';
+    ctx.globalAlpha=alpha;
+    ctx.font=impact?'bold 18px system-ui, sans-serif':'bold 13px system-ui, sans-serif';
+    ctx.fillStyle='#071018';ctx.fillText(fx.text,tx,ty+1.5);
     ctx.fillStyle=fx.type==='hurt'?'#ff9b87':fx.type==='kill'?'#fff0b8':fx.type==='shield'?'#b8dcff':'#e6c87f';
-    ctx.fillText(fx.text,Math.round(world.width/2+fx.x-cx),Math.round(world.height/2+fx.y-cy-44-(fxReduced?0:t*28)));
-    ctx.restore();
+    ctx.fillText(fx.text,tx,ty);
   });
+  ctx.globalAlpha=1;
   trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
   ctx.restore();
   renderEnemies=saved;
@@ -1604,6 +1675,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
   ctx.stroke();
   const dummyEnemy={id:`portrait-${type}`,type,tier:info.tier||'normal',x:0,y:0,r,hp:info.hp||100,hpmax:info.hp||100,vx:0,vy:0,angle:.5,facing:-Math.PI/2,phase:'hunt'};
   const saved=renderEnemies;renderEnemies=[dummyEnemy];
+  syncFrameLookups(renderEnemies, 0);
   drawEnemy(ctx,dummyEnemy,me,world,0,true);
   renderEnemies=saved;
   ctx.restore();

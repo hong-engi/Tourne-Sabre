@@ -252,10 +252,29 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const pick=pool[Math.floor(random()*pool.length)].id;
   return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),rerolled:rerolled.map((done,i)=>done||i===index),seen});
 }
+const AUGMENT_STACK_MAX=new Map(AUGMENTS.map(a=>[a.id,stackMax(a)]));
+const MODIFIERS_CACHE=new Map();
 function modifiers(owned) {
-  const n=id=>{const a=AUGMENTS.find(a=>a.id===id);return Math.min(rank(owned,id),a?stackMax(a):0);},has=id=>n(id)>0;
-  const own={};(owned||[]).forEach(id=>{own[id]=true;});
-  return {own, spin:1+.3*n('spin'),
+  const list=Array.isArray(owned)?owned:null;
+  const cacheKey=list&&list.length?list.join('|'):'';
+  const cached=MODIFIERS_CACHE.get(cacheKey);
+  if (cached) return cached;
+  const counts=Object.create(null);
+  const own={};
+  if (list) {
+    for (let i=0;i<list.length;i++) {
+      const id=list[i];
+      own[id]=true;
+      counts[id]=(counts[id]||0)+1;
+    }
+  }
+  const n=id=>{
+    const c=counts[id];
+    if (!c) return 0;
+    const cap=AUGMENT_STACK_MAX.get(id);
+    return cap?Math.min(c,cap):0;
+  },has=id=>n(id)>0;
+  const result={own, spin:1+.3*n('spin'),
     hasteCooldown:.9**n('haste')*(has('perpetual')?.7:1)*(has('timeSplitter')?.85:1),
     length:Math.min(CAPS.length,(1+.3*n('length'))*(has('colossus')?1.6:1)*(has('titanForm')?2:1)), width:has('titanForm')?1.5:1,
     giantDuration:3000+1000*n('duration'), giantCooldownCut:0,
@@ -289,6 +308,9 @@ function modifiers(owned) {
     glassCannon:has('glassCannon'),mirror:has('mirror'),chrono:has('chrono'),
     bladeStorm:has('bladeStorm'),stormLord:has('stormLord'),perpetual:has('perpetual'),titanForm:has('titanForm'),
     chainReaction:has('chainReaction'),firstBeat:has('firstBeat'),breather:has('breather'),critEdge:has('critEdge'),stormMath:has('stormMath'),brink:has('brink'),guardians:has('guardians'),vampLord:has('vampLord'),gravity:has('gravity')};
+  if (MODIFIERS_CACHE.size>=256) MODIFIERS_CACHE.delete(MODIFIERS_CACHE.keys().next().value);
+  MODIFIERS_CACHE.set(cacheKey,result);
+  return result;
 }
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
 function hpCap(hpmax,owned) {return Math.round((hpmax||100)*modifiers(owned).hpCapRatio);}
