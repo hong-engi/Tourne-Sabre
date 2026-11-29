@@ -319,6 +319,10 @@ class EnemyArena {
   stepHazards(players,now){
     const damage=[];
     for (const h of this.hazards) {
+      if (h.bomb && !h._blasted && now >= h.armAt && now <= h.until) {
+        h._blasted = true;
+        this.blasts.push({id:`b-${++this.sequence}`,x:h.x,y:h.y,r:h.r||56,at:now});
+      }
       if (!(h.damage>0)||now<h.armAt||now>h.until) continue;
       for (const p of players) {
         const id=String(p._id);
@@ -1016,25 +1020,24 @@ class EnemyArena {
         s.returnStart=s.returnAt;s.returnAt=0;s.outVx=s.vx;s.outVy=s.vy;s.outSpeed=Math.hypot(s.vx,s.vy)||340;
       }
       if(s.returnStart!=null){
-        const t=Math.min(1,Math.max(0,(now-s.returnStart)/550)),k=t*t*(3-2*t);
+        const t=Math.min(1,Math.max(0,(now-s.returnStart)/450)),k=t*t*(3-2*t);
         const src=this.byId(s.sourceId);
-        if(t<0.45){
-          const dec=1-t/0.45;
-          const easeDec=dec*dec*(3-2*dec);
-          s.vx=s.outVx*easeDec;s.vy=s.outVy*easeDec;
+        const spd=(s.outSpeed||340)*(s.returnSpeed||1.4);
+        let retVx,retVy;
+        if(src){
+          const dx=src.x-s.x,dy=src.y-s.y,d=Math.hypot(dx,dy)||1;
+          retVx=dx/d*spd;retVy=dy/d*spd;
         }else{
-          if(!s.returning){s.returning=true;s.hitIds=[];}
-          const acc=(t-0.45)/0.55;
-          const easeAcc=acc*acc*(3-2*acc);
-          const spd=(s.outSpeed||340)*(s.returnSpeed||1.4)*easeAcc;
-          if(src){
-            const dx=src.x-s.x,dy=src.y-s.y,d=Math.hypot(dx,dy)||1;
-            s.vx=dx/d*spd;s.vy=dy/d*spd;
-          }else{
-            const d=Math.hypot(s.outVx,s.outVy)||1;
-            s.vx=-s.outVx/d*spd;s.vy=-s.outVy/d*spd;
-          }
+          const d=Math.hypot(s.outVx,s.outVy)||1;
+          retVx=-s.outVx/d*spd;retVy=-s.outVy/d*spd;
         }
+        if(t<1){
+          s.vx=s.outVx*(1-k)+retVx*k;
+          s.vy=s.outVy*(1-k)+retVy*k;
+        }else{
+          s.vx=retVx;s.vy=retVy;
+        }
+        if(k>=0.5&&!s.returning){s.returning=true;s.hitIds=[];}
         if(s.returning&&src&&Math.hypot(src.x-s.x,src.y-s.y)<Math.max(18,src.r||19)){s.until=0;continue;}
       }
       if (s.owner==='enemy'&&s.homing>0&&players.length) {
@@ -1045,8 +1048,8 @@ class EnemyArena {
         s.vx=Math.cos(nextA)*spd;s.vy=Math.sin(nextA)*spd;
       }
       s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;
-      if (s.rollDrag&&!s.pauseAt&&!s.launchAt||s.rollDrag&&s.pauseAt) {
-        const drag=Math.exp(-1.5*dt);s.vx*=drag;s.vy*=drag;
+      if (s.rollDrag) {
+        const drag=Math.exp((s.launchAt?-8:-1.5)*dt);s.vx*=drag;s.vy*=drag;
       }
       if (s.kind!=='sickle'&&s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
       // A roller wheel pauses, telegraphs a new arrow toward the nearest player, and rolls again.
@@ -1056,10 +1059,13 @@ class EnemyArena {
         const dx=target.x-s.x,dy=target.y-s.y,d=Math.hypot(dx,dy)||1;
         s.reaimX=dx/d;s.reaimY=dy/d;s.launchAt=now+450;
         const src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType||'roller'};
-        this.addHazard(src,{kind:'line',x:s.x,y:s.y,angle:Math.atan2(dy,dx),length:240,width:34,armAt:now+450,until:now+450,damage:0,telegraph:true,arrow:true});
+        s.telegraphHazard=this.addHazard(src,{kind:'line',x:s.x,y:s.y,angle:Math.atan2(dy,dx),length:240,width:34,armAt:now+450,until:now+450,damage:0,telegraph:true,arrow:true});
+      }
+      if (s.telegraphHazard&&s.launchAt) {
+        s.telegraphHazard.x=s.x;s.telegraphHazard.y=s.y;
       }
       if (s.owner==='enemy'&&s.launchAt&&now>=s.launchAt) {
-        s.launchAt=0;s.vx=s.reaimX*380;s.vy=s.reaimY*380;s.hitIds=[];
+        s.launchAt=0;s.telegraphHazard=null;s.vx=s.reaimX*380;s.vy=s.reaimY*380;s.hitIds=[];
         s.rollsLeft=(s.rollsLeft||1)-1;
         if (s.rollsLeft>0) s.pauseAt=now+700;
         else s.until=Math.min(s.until,now+800);
@@ -1082,7 +1088,8 @@ class EnemyArena {
           if (Math.hypot(p.x-s.x,p.y-s.y)>=(p.r||25)+s.r) continue;
           const id=String(p._id);
           if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
-          if (this.tryHit(id,s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.sourceId,now)) {
+          const hitKey=s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.kind==='wheel'?`${s.sourceId}:wheel:${s.rollsLeft||0}`:s.sourceId;
+          if (this.tryHit(id,hitKey,now)) {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot'});
             if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
           }

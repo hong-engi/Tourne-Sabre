@@ -518,7 +518,7 @@ const AI={
       e.nextAttack=now+2600;
       list.forEach((b,i)=>{
         const a=A.random()*TAU,d=40+A.random()*60;
-        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true});
+        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true,blast:true});
       });
     }
     if (balloons) keepRange(e,c,180,80,.8);else chase(e,c);
@@ -1161,7 +1161,7 @@ function onDamage(A,e,amount,info,now){
   if (e.type==='gatekeeper'&&e.role==='guard'&&amount>0) {info.flags={...(info.flags||{}),blocked:true,deflectSpin:true};return 0;}
   if (e.type==='balloon'&&amount>0) {
     const part=A.enemies.find(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart');
-    if (part) {part.hp=0;part.silent=true;return 0;}
+    if (part) {part.hp=0;part.silent=true;A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:28,at:now,color:'#ff6b6b'});return 0;}
   }
   if (e.type==='shellback'&&e.guarding&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
     // info.n points from the attacker to the enemy: a frontal hit opposes facing.

@@ -1150,7 +1150,38 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
       paintSabre(ctx,32,110,40+f*Math.max(0,h.length-85));
       ctx.restore();
-    }else if(h.style==='fire'&&(h.kind==='circle'||h.kind==='cone')){
+    }else if(h.style==='fire'&&h.kind==='cone'){
+      const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
+      const rad=h.length,halfSp=h.spread*.5;
+      const grad=ctx.createRadialGradient(0,0,rad*.05,0,0,rad);
+      grad.addColorStop(0,`rgba(255,240,160,${(.48+.1*pulse)*fade})`);
+      grad.addColorStop(.45,`rgba(255,130,45,${(.32+.08*pulse)*fade})`);
+      grad.addColorStop(.85,`rgba(220,60,20,${(.16+.05*pulse)*fade})`);
+      grad.addColorStop(1,'rgba(180,35,15,0)');
+      hazardShape(ctx,h,radius);ctx.fillStyle=grad;ctx.fill();
+      const jet=sprites.flameJet;
+      if(jet?.complete&&jet.naturalWidth){
+        for(const [off,distFrac,scale] of [[0,.42,.72],[-.45,.56,.52],[.45,.56,.52],[0,.76,.58],[-.35,.82,.4],[.35,.82,.4]]){
+          const a=h.angle+off*halfSp,d=rad*distFrac;
+          const sz=Math.min(rad*.5,d*Math.sin(halfSp*.65)*1.8)*scale*(reduced?1:.92+.12*Math.sin(time/90+off*4));
+          ctx.save();
+          ctx.translate(Math.cos(a)*d,Math.sin(a)*d);
+          ctx.rotate(a);
+          ctx.globalAlpha*=(.72+.16*pulse)*fade;
+          sprite(ctx,'flameJet',-sz/2,-sz/2,sz,sz);
+          ctx.restore();
+        }
+      }
+      if(!reduced){
+        const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
+        for(let i=0;i<7;i++){
+          const cyc=((time/620+seed*.13+i*.17)%1);
+          const a=h.angle+((i%5)-2)*halfSp*.38;
+          const d=rad*(.18+cyc*.72);
+          circle(ctx,Math.cos(a)*d,Math.sin(a)*d-cyc*10,2.2+(1-cyc)*2.4,`rgba(255,220,120,${(1-cyc)*.75*fade})`);
+        }
+      }
+    }else if(h.style==='fire'&&h.kind==='circle'){
       const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
       const rad=h.kind==='circle'?h.r:h.length;
       const grad=ctx.createRadialGradient(0,0,rad*.1,0,0,rad);
@@ -1267,7 +1298,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
     if(shot.kind==='spear')sprite(ctx,'lancerSpear',-15,-45,30,90);
     else if(shot.kind==='sabreWave'){if(shot.red)ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';sprite(ctx,'sabre',-24,-62,48,124);}
     else {
-      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?4:1);
+      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?5:1);
       sprite(ctx,art,-half,-half,half*2,half*2);
       // A returned shot takes on its owner's colour.
       if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint);}
@@ -1557,7 +1588,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
         ctx.drawImage(sh.canvas,-drawn-px,-drawn-py,drawn*2+px*2,drawn*2+py*2);
       }
     }
-    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.02,-drawn*.56,drawn*.96,drawn*.96);
+    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*.98,-drawn*.54,drawn*.88,drawn*.88);
   }
   ctx.restore();ctx.globalAlpha=1;
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
