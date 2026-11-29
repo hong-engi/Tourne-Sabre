@@ -25,7 +25,7 @@ test('weapon attacks apply cooldown, award XP once, and remove dead enemies',()=
   const arena=new EnemyArena(()=>0); const p=player(); const e=arena.spawn(p,'stalker');
   e.x=0;e.y=-90;e.hp=10;
   const result=arena.attack(p,1000);
-  assert.equal(result.xp,35);assert.equal(result.hits[0].killed,true);
+  assert.equal(result.xp,18);assert.equal(result.hits[0].killed,true);
   assert.equal(arena.enemies.length,0);assert.equal(arena.attack(p,1001).xp,0);
 });
 test('contact damage has per-player invulnerability and sword geometry follows size',()=>{
@@ -114,7 +114,7 @@ test('threat rises with player level: higher-level spawns are tougher and hit ha
   arena.step([p],2000);
   assert.equal(arena.threat(2000).level,4);
   const late=arena.spawn(p,'stalker',2000);
-  assert.ok(late.hpmax>early.hpmax);assert.ok(late.contact>early.contact);assert.ok(late.xp>early.xp);
+  assert.ok(late.hpmax>early.hpmax);assert.ok(late.contact>early.contact);assert.equal(late.xp,early.xp);
   arena.step([],2e6);assert.equal(arena.threat(2e6).level,1,'an empty room resets');
 });
 test('pvp mode spawns by nearby max player level, ignores stealthed players, and tracks boss last-hit',()=>{
@@ -180,12 +180,16 @@ test('spitter aims, fires shots that cannot be blocked by blades; normal shots n
   arena.projectiles.push({id:'s-x',owner:'enemy',sourceId:'ai-9',x:5,y:0,vx:0,vy:0,r:9,damage:14,until:9e9});
   assert.deepEqual(arena.step([p],1000).filter(e=>e.amount===14).length,1);
 });
-test('splitter breaks into 3-4 dashing mites when killed',()=>{
-  const arena=new EnemyArena(()=>0),p=player();
-  const s=arena.spawn(p,'splitter',0);s.x=0;s.y=-110;s.hp=1;
-  arena.attack({...p},1000);
-  assert.ok(arena.enemies.length>=3&&arena.enemies.length<=4);
-  assert.ok(arena.enemies.every(e=>e.type==='mite'&&e.phase==='dash'));
+test('splitter pays the same total XP with three or four dashing mites',()=>{
+  for (const [roll,count] of [[0,4],[.75,3]]) {
+    const arena=new EnemyArena(()=>roll),p=player();
+    const s=arena.spawn(p,'splitter',0,{x:0,y:-110},4);s.hp=1;
+    assert.equal(arena.attack(p,1000).xp,24);
+    assert.equal(arena.enemies.length,count);
+    assert.ok(arena.enemies.every(e=>e.type==='mite'&&e.phase==='dash'&&e.level===s.level));
+    for (const mite of arena.enemies) arena.damageEnemy(mite,mite.hp,p._id,{},1400);
+    assert.equal(arena.reward(p._id).xp,8);
+  }
 });
 test('stalker accelerates within range up to a cap and resets on hit',()=>{
   const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;arena.startedAt=0;arena.lastTime=1000;

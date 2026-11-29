@@ -1,4 +1,4 @@
-const {modifiers,stats,hpCap,chargeDestination,levelToThreat,SPELLS,SKILLS,kitOf}=require('../../../frontend/src/gameRules');
+const {modifiers,stats,hpCap,chargeDestination,levelToThreat,xpForLevel,SPELLS,SKILLS,kitOf}=require('../../../frontend/src/gameRules');
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
@@ -11,22 +11,19 @@ const REHIT_MS=900;
 // Keep launch momentum separate from AI steering. Returning to pursuit takes
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
-// Every THREAT_STEP_MS of a running room raises the threat level by one:
-// tougher, harder-hitting, slightly faster enemies that spawn more often.
-const THREAT_STEP_MS=40000;
 const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
 const STALKER_RANGE=520,STALKER_RAMP_RATE=38,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const CHARGER_RUN_SECONDS=.7;
 const TYPES = {
-  spinner:  {r:24,hp:30,speed:88, xp:55,contact:13,unlock:1,mass:1.0},
-  charger:  {r:29,hp:45,speed:38, xp:80,contact:13,unlock:1,mass:1.8},
-  stalker:  {r:17,hp:20,speed:120,xp:35,contact:9, unlock:1,mass:.65},
-  bomber:   {r:20,hp:24,speed:265,xp:45,contact:0, unlock:1,mass:.8},
-  spitter:  {r:21,hp:30,speed:72, xp:50,contact:8, unlock:1,mass:.9},
-  splitter: {r:30,hp:55,speed:48, xp:40,contact:12,unlock:1,mass:1.8},
-  mite:     {r:13,hp:12,speed:185,xp:12,contact:6, unlock:Infinity,mass:.5},
+  spinner:  {r:24,hp:45,speed:88, xp:24,contact:13,unlock:1,mass:1.0},
+  charger:  {r:29,hp:55,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
+  stalker:  {r:17,hp:32,speed:120,xp:18,contact:9, unlock:1,mass:.65},
+  bomber:   {r:20,hp:26,speed:265,xp:18,contact:0, unlock:1,mass:.8},
+  spitter:  {r:21,hp:45,speed:72, xp:24,contact:8, unlock:1,mass:.9},
+  splitter: {r:30,hp:55,speed:48, xp:24,contact:12,unlock:1,mass:1.8,splitXp:8},
+  mite:     {r:13,hp:14,speed:185,xp:0, contact:6, unlock:Infinity,mass:.5},
   ...bestiary.SPECS,
 };
 // Client-triggered area attacks. The server owns radius, damage and cooldown.
@@ -43,12 +40,23 @@ const ANCHORED=new Set(['clone','turret','boomerang']);
 const BURN_MS=3000,EXHAUST_SLOW=.4,EXHAUST_DAMAGE=.6;
 const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
 
-// Threat grows without a ceiling: health and damage accelerate slightly
-// (quadratic term) so long rooms keep getting harder; speed stays capped so
-// telegraphs remain dodgeable.
+const firstLevelForThreat=level=>Math.max(1,2*level-1);
+
+// Scale HP with the basic sword's rounded damage at the start of the threat.
+// Damage can keep growing while movement stays capped for readable telegraphs.
 function threatScale(level) {
   const n=Math.max(0,level-1);
-  return {hp:1+.25*n+.012*n*n,power:1+.13*n+.006*n*n,speed:Math.min(1.35,1+.03*n),xp:1+.12*n};
+  const hit=Math.round(stats(firstLevelForThreat(level),[]).damage);
+  return {hp:hit/10,power:1+.18*n,speed:Math.min(1.35,1+.03*n)};
+}
+
+function enemyXp(spec,threat) {
+  if (spec.tier!=='elite'&&spec.tier!=='boss') return spec.xp;
+  const baseLevel=spec.tier==='boss'?9:5;
+  const level=Math.max(baseLevel,firstLevelForThreat(threat));
+  const cost=xpForLevel(level+1)-xpForLevel(level);
+  const baseCost=xpForLevel(baseLevel+1)-xpForLevel(baseLevel);
+  return Math.round(spec.xp*cost/baseCost);
 }
 // Spawning cadence for a threat level (also used by tests and ENEMIES.md).
 function spawnPlan(level,players=1){
@@ -225,7 +233,7 @@ class EnemyArena {
     this.projectiles.push(s);return s;
   }
   spawnPart(parent,type,at,now){
-    const part=this.spawn(null,type,now,at);
+    const part=this.spawn(null,type,now,at,parent.level);
     part.parentId=parent.id;part.part=true;part.xp=0;part.power=parent.power;
     return part;
   }
@@ -307,7 +315,7 @@ class EnemyArena {
     const hp=Math.round(spec.hp*scale.hp);
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
-      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: Math.round(spec.xp*scale.xp),
+      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level),
       power: scale.power, speedScale: scale.speed, contact: Math.round(spec.contact*scale.power),
       angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
       nextShot: now + 1200 + this.random()*800};
@@ -369,10 +377,14 @@ class EnemyArena {
       const flag=this.spawn(null,'bannerFlag',now,{x:e.x,y:e.y});
       flag.part=true;flag.xp=0;flag.expireAt=now+10000;
     }
+    const encounterComplete=e.type!=='gatekeeper'||!this.byId(e.pairId);
     const r=this.reward(credit);
-    if (r&&e.loot) r.xp+=e.loot;
-    if (r) {r.xp+=e.xp;r.kills++;if (info.thrust) r.thrustKills++;}
-    if (e.tier==='boss'&&this.mode==='pvp'&&!(e.type==='gatekeeper'&&this.byId(e.pairId))) {
+    if (r) {
+      r.xp+=(e.loot||0)+(encounterComplete?e.xp:0);
+      r.kills++;
+      if (info.thrust) r.thrustKills++;
+    }
+    if (e.tier==='boss'&&this.mode==='pvp'&&encounterComplete) {
       this.nextPvpBossAt=Math.max(this.nextPvpBossAt||0,now+120000);
       if (credit) {
         this.bossKills.push(String(credit));
@@ -392,6 +404,8 @@ class EnemyArena {
       .forEach(o=>this.burn(o,e.burnBy,e.burnDamage,now));
     if (e.type==='splitter') {
       const count=3+(this.random()<.5?1:0);
+      const splitXp=e.xp>0?TYPES.splitter.splitXp:0;
+      const miteXp=Math.floor(splitXp/count),remainder=splitXp%count;
       let awayA;
       if (info.nx||info.ny) awayA=Math.atan2(info.ny,info.nx);
       else if (this.lastPlayers.length) {
@@ -400,7 +414,8 @@ class EnemyArena {
       } else awayA=this.random()*Math.PI*2;
       for (let i=0;i<count;i++) {
         const a=awayA+(i-(count-1)/2)*0.55,cx=Math.cos(a),sy=Math.sin(a);
-        const mite=this.spawn(null,'mite',now,{x:e.x+cx*18,y:e.y+sy*18});
+        const mite=this.spawn(null,'mite',now,{x:e.x+cx*18,y:e.y+sy*18},e.level);
+        mite.xp=miteXp+(i<remainder?1:0);
         mite.phase='dash';mite.phaseUntil=now+320;mite.invulnUntil=now+320;mite.aimX=cx;mite.aimY=sy;
       }
     }
@@ -569,7 +584,7 @@ class EnemyArena {
           this.encounters.add(m);
           const player = players[Math.floor(this.random()*players.length)];
           const a=this.random()*Math.PI*2,d=encounter.tier==='boss'?520:460;
-          this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},level);
+          this.spawn(player,encounter.type,now,{x:Math.max(-2800,Math.min(2800,player.x+Math.cos(a)*d)),y:Math.max(-2800,Math.min(2800,player.y+Math.sin(a)*d))},m);
         }
       }
     } else {
@@ -1379,4 +1394,4 @@ class EnemyArena {
   }
 }
 require('./skillEngine').install(EnemyArena);
-module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, THREAT_STEP_MS, threatScale, spawnPlan, BLADE_POWER};
+module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER};

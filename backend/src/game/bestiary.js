@@ -12,42 +12,42 @@ const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // (pieces and summons that belong to another enemy: no XP, no kill effects).
 // unlock: first threat level at which a normal type joins the spawn pool.
 const SPECS={
-  shellback: {r:26,hp:40,speed:85,xp:70,contact:12,unlock:2,mass:1.6},
-  lancer:    {r:20,hp:28,speed:55,xp:60,contact:9, unlock:1},
-  sickler:   {r:19,hp:24,speed:70,xp:55,contact:8, unlock:2},
-  flea:      {r:16,hp:20,speed:80,xp:45,contact:8, unlock:1,mass:.7},
-  shroom:    {r:24,hp:34,speed:35,xp:55,contact:10,unlock:3},
-  lantern:   {r:22,hp:30,speed:95,xp:65,contact:8, unlock:3},
-  leech:     {r:15,hp:22,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
-  bell:      {r:26,hp:44,speed:30,xp:70,contact:10,unlock:4,mass:2},
-  banner:    {r:18,hp:18,speed:65,xp:50,contact:6, unlock:2},
-  mender:    {r:19,hp:26,speed:78,xp:60,contact:6, unlock:4},
-  brood:     {r:23,hp:52,speed:40,xp:65,contact:10,unlock:4},
-  magnet:    {r:30,hp:85,speed:30,xp:85,contact:14,unlock:5,mass:2.4},
-  seeder:    {r:21,hp:36,speed:45,xp:55,contact:8, unlock:3},
-  roller:    {r:22,hp:30,speed:50,xp:60,contact:9, unlock:2},
-  shotbug:   {r:20,hp:36,speed:60,xp:55,contact:8, unlock:3},
-  hound:     {r:19,hp:36,speed:185,xp:55,contact:11,unlock:3},
-  skeleton:  {r:23,hp:48,speed:68,xp:65,contact:12,unlock:4},
-  salamander:{r:22,hp:48,speed:55,xp:60,contact:10,unlock:4},
-  sculptor:  {r:21,hp:50,speed:40,xp:60,contact:8, unlock:5},
-  herald:    {r:18,hp:32,speed:60,xp:50,contact:6, unlock:3},
-  balloon:   {r:25,hp:80,speed:70,xp:60,contact:6, unlock:5},
-  snail:     {r:22,hp:56,speed:32,xp:55,contact:9, unlock:3,mass:1.6},
-  masker:    {r:19,hp:55,speed:60,xp:60,contact:10,unlock:5},
+  shellback: {r:26,hp:55,speed:85,xp:31,contact:12,unlock:2,mass:1.6},
+  lancer:    {r:20,hp:45,speed:55,xp:26,contact:9, unlock:1},
+  sickler:   {r:19,hp:43,speed:70,xp:26,contact:8, unlock:2},
+  flea:      {r:16,hp:32,speed:80,xp:19,contact:8, unlock:1,mass:.7},
+  shroom:    {r:24,hp:45,speed:35,xp:26,contact:10,unlock:3},
+  lantern:   {r:22,hp:39,speed:95,xp:25,contact:8, unlock:3},
+  leech:     {r:15,hp:24,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
+  bell:      {r:26,hp:58,speed:30,xp:31,contact:10,unlock:4,mass:2},
+  banner:    {r:18,hp:34,speed:65,xp:20,contact:6, unlock:2},
+  mender:    {r:19,hp:35,speed:78,xp:25,contact:6, unlock:4},
+  brood:     {r:23,hp:66,speed:40,xp:34,contact:10,unlock:4},
+  magnet:    {r:30,hp:85,speed:30,xp:38,contact:14,unlock:5,mass:2.4},
+  seeder:    {r:21,hp:45,speed:45,xp:26,contact:8, unlock:3},
+  roller:    {r:22,hp:54,speed:50,xp:29,contact:9, unlock:2},
+  shotbug:   {r:20,hp:45,speed:60,xp:27,contact:8, unlock:3},
+  hound:     {r:19,hp:43,speed:185,xp:24,contact:11,unlock:3},
+  skeleton:  {r:23,hp:55,speed:68,xp:30,contact:12,unlock:4},
+  salamander:{r:22,hp:55,speed:55,xp:31,contact:10,unlock:4},
+  sculptor:  {r:21,hp:63,speed:40,xp:34,contact:8, unlock:5},
+  herald:    {r:18,hp:43,speed:60,xp:28,contact:6, unlock:3},
+  balloon:   {r:25,hp:75,speed:70,xp:37,contact:6, unlock:5},
+  snail:     {r:22,hp:64,speed:32,xp:32,contact:9, unlock:3,mass:1.6},
+  masker:    {r:19,hp:62,speed:60,xp:32,contact:10,unlock:5},
   // Elites
-  warden:    {r:34,hp:150,speed:68,xp:300,contact:16,tier:'elite',mass:3},
-  duelist:   {r:32,hp:130,speed:60,xp:280,contact:12,tier:'elite'},
-  alchemist: {r:24,hp:140,speed:45,xp:280,contact:10,tier:'elite'},
+  warden:    {r:34,hp:220,speed:68,xp:75,contact:16,tier:'elite',mass:3},
+  duelist:   {r:32,hp:235,speed:60,xp:80,contact:12,tier:'elite'},
+  alchemist: {r:24,hp:215,speed:45,xp:75,contact:10,tier:'elite'},
   // Bosses
-  gatekeeper:{r:28,hp:260,speed:74,xp:750,contact:14,tier:'boss',mass:2.5},
-  swordsaint:{r:40,hp:520,speed:42,xp:1500,contact:18,tier:'boss',mass:6},
-  rootcrown: {r:48,hp:560,speed:0, xp:1700,contact:16,tier:'boss',mass:60,fixed:true},
-  forge:     {r:42,hp:560,speed:35,xp:1600,contact:18,tier:'boss',mass:6},
-  stormray:  {r:40,hp:520,speed:70,xp:1600,contact:16,tier:'boss',mass:5},
-  maestro:   {r:36,hp:520,speed:45,xp:1600,contact:14,tier:'boss',mass:5},
-  crab:      {r:46,hp:600,speed:30,xp:1700,contact:18,tier:'boss',mass:8},
-  centipede: {r:30,hp:620,speed:115,xp:1700,contact:16,tier:'boss',mass:6},
+  gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
+  swordsaint:{r:40,hp:590,speed:42,xp:155,contact:18,tier:'boss',mass:6},
+  rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
+  forge:     {r:42,hp:560,speed:35,xp:155,contact:18,tier:'boss',mass:6},
+  stormray:  {r:40,hp:550,speed:70,xp:160,contact:16,tier:'boss',mass:5},
+  maestro:   {r:36,hp:550,speed:45,xp:160,contact:14,tier:'boss',mass:5},
+  crab:      {r:46,hp:590,speed:30,xp:165,contact:18,tier:'boss',mass:8},
+  centipede: {r:30,hp:610,speed:115,xp:165,contact:16,tier:'boss',mass:6},
   // Parts and summons
   egg:       {r:12,hp:8, speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   pillar:    {r:26,hp:25,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
@@ -483,11 +483,11 @@ const AI={
       e.arriveAt=0;
       e.callCount=(e.callCount||0)+1;
       const count=Math.min(5,1+e.callCount);
-      const normals=Object.keys(SPECS).filter(t=>!SPECS[t].tier&&t!=='herald'&&t!=='leech').concat(['spinner','charger','stalker','bomber','spitter','splitter']);
       for (let i=0;i<count;i++) {
         const a=i*TAU/count,d=count>1?34:0;
-        const pick=A.random()<.1?ELITES[Math.floor(A.random()*ELITES.length)]:normals[Math.floor(A.random()*normals.length)];
-        A.spawn(c.p,pick,now,{x:clamp(e.arriveX+Math.cos(a)*d,-2850,2850),y:clamp(e.arriveY+Math.sin(a)*d,-2850,2850)});
+        const pick=A.random()<.1?ELITES[Math.floor(A.random()*ELITES.length)]:A.pickType(e.level,['herald']);
+        const reinforcement=A.spawn(c.p,pick,now,{x:clamp(e.arriveX+Math.cos(a)*d,-2850,2850),y:clamp(e.arriveY+Math.sin(a)*d,-2850,2850)},e.level);
+        reinforcement.xp=0;
       }
     }
     if (!e.arriveAt&&now>=(e.nextAttack||0)&&c.dist<480) {phase(e,'signal',1500,now);return;}
@@ -1113,7 +1113,7 @@ function onSpawn(A,e,player,now){
   if (e.type==='skeleton') {e.fullHp=e.hpmax;e.coreContact=e.contact;}
   if (e.type==='gatekeeper'&&!A.spawningTwin&&player) {
     A.spawningTwin=true;
-    const twin=A.spawn(player,'gatekeeper',now,{x:e.x+70,y:e.y});
+    const twin=A.spawn(player,'gatekeeper',now,{x:e.x+70,y:e.y},e.level);
     A.spawningTwin=false;
     e.pairId=twin.id;twin.pairId=e.id;e.role='attack';twin.role='guard';twin.twinB=true;
   }
@@ -1142,7 +1142,7 @@ function onDamage(A,e,amount,info,now){
 // Returning true keeps the enemy alive (it changes form instead).
 function onLethal(A,e,overkill,now){
   if (e.type==='skeleton'&&!e.reassembled&&e.phase!=='core') {
-    e.phase='core';e.phaseUntil=now+2200;e.invulnUntil=now+500;e.hp=e.hpmax=60;e.r=14;e.contact=0;A.cancelHazards(e.id);stop(e);
+    e.phase='core';e.phaseUntil=now+2200;e.invulnUntil=now+500;e.hp=e.hpmax=Math.round(e.fullHp*.3);e.r=14;e.contact=0;A.cancelHazards(e.id);stop(e);
     return true;
   }
   return false;

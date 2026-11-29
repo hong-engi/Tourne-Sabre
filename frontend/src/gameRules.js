@@ -154,15 +154,14 @@ function kitOf(loadout) {
 }
 function rank(owned,id) {return (owned || []).filter(x=>x===id).length;}
 function stackMax(a) {return a.stack ? (a.max || DEFAULT_STACK) : 1;}
-// Reaching level L+1 from L costs 40 + 20*(L-1) XP: 40, 60, 80, ...
-// so the total to reach level L is 10(L-1)^2 + 30(L-1).
-function xpForLevel(level) {const n=Math.max(0,level-1);return 10*n*n+30*n;}
+// Each level costs 20 XP more than the last, starting at 70 XP.
+function xpForLevel(level) {const n=Math.max(0,level-1);return 10*n*n+60*n;}
 function levelForXp(xp) {
-  xp=Math.max(0,Number(xp)||0);
-  let level=1+Math.floor((-30+Math.sqrt(900+40*xp))/20+1e-9);
-  while (xpForLevel(level+1)<=xp) level++;
-  while (level>1 && xpForLevel(level)>xp) level--;
-  return level;
+  xp=Number(xp);
+  if (!Number.isFinite(xp)||xp<=0) return 1;
+  const level=1+Math.floor(Math.sqrt(9+xp/10)-3);
+  if (xpForLevel(level)>xp) return level-1;
+  return xpForLevel(level+1)<=xp?level+1:level;
 }
 // Arena XP pickups: fewer on the map, and mostly small chips so early levels
 // come at a slower pace. Weights: chip 1-3 (60%), gem 4-7 (28%),
@@ -293,7 +292,7 @@ function modifiers(owned) {
     critChance:.2*n('critEdge')+.1*n('keenEye')+(has('critLord')?.15:0), critDamage:(2+.5*n('heavyCrit'))*(has('critLord')?1.5:1),
     blinkCooldown:(has('blinkStrike')?.8:1)*(has('xD01')?.7:1), ghostCooldown:has('xD02')?.9:1,
     vampireHeal:.02*n('vampire'), longThrow:1+.25*n('longThrow'), throwSize:1+.15*n('longThrow'), boomerangCooldown:.9**n('longThrow'),
-    momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**(n('momentum')+(has('xE02')?1:0)+(has('pursuit')?1:0))*(has('mirror')?.8:1), xpScale:(has('harvest')?1.25:1)*(has('scent')?1.25:1), contactTaken:has('thorns')?.2:1,
+    momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**(n('momentum')+(has('xE02')?1:0)+(has('pursuit')?1:0))*(has('mirror')?.8:1), xpScale:1+.25*(Number(has('harvest'))+Number(has('scent'))), contactTaken:has('thorns')?.2:1,
     damageScale:(has('glassCannon')?1.5:1)*(has('titanForm')?2:1)*(has('debt')?1.5:1),
     healScale:has('debt')?.5:1, magnet:has('scent'),
     thrustCharges:has('twin')?3:1, extraBlades:(has('extraBlade')?1:0)+(has('bladeStorm')?2:0)+(has('rainbowKing')?2:0),
@@ -316,8 +315,8 @@ function modifiers(owned) {
 function hpCap(hpmax,owned) {return Math.round((hpmax||100)*modifiers(owned).hpCapRatio);}
 function stats(level,owned) {
   const mod=modifiers(owned);
-  const growth=1.1**(Math.max(1,level||1)-1);
-  return {hpmax:Math.round(100*growth*mod.hpScale), damage:10*growth};
+  const gainedLevels=Math.max(0,(level||1)-1);
+  return {hpmax:Math.round((100+8*gainedLevels)*mod.hpScale), damage:10+.8*gainedLevels};
 }
 function resolveDamage(p,amount,now) {
   let shield=p.shieldUntil>now ? p.shield || 0 : 0;

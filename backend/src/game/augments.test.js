@@ -1,6 +1,6 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {EnemyArena}=require('./enemies');
-const {canChoose,resolveDamage}=require('../../../frontend/src/gameRules');
+const {canChoose,resolveDamage,stats}=require('../../../frontend/src/gameRules');
 const p=()=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,augments:[]});
 test('tip and knockback affect server-confirmed damage and enemy position',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['tip','knockback']};const e=a.spawn(player,'charger');e.x=0;e.y=-130;
@@ -56,11 +56,12 @@ test('thorns cut body hits by 80% and hit back with 150% of attack power',()=>{
   const a=new EnemyArena(()=>0),player={...p(),lv,augments:['thorns']};a.nextSpawn=Infinity;
   const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=50;e.y=0;
   const events=a.step([player],1000);
-  assert.equal(events.length,1);assert.equal(e.hp,500-Math.round(10*1.1**(lv-1)*1.5));
+  const reflected=Math.round(stats(lv,player.augments).damage*1.5);
+  assert.equal(events.length,1);assert.equal(e.hp,500-reflected);
   if(lv===1)assert.equal(events[0].amount,Math.max(1,Math.round(full*.2)),'80% less body damage');
   assert.equal(resolveDamage({...player,hp:100},events[0].amount,1000).hp,100-events[0].amount);
   const r=a.attack({...player,sw_angle:Math.PI},1100);
-  assert.ok(r.hits.some(h=>h.thorns&&h.damage===Math.round(10*1.1**(lv-1)*1.5)));
+  assert.ok(r.hits.some(h=>h.thorns&&h.damage===reflected));
  }
 });
 test('stacked augments add up, stop at their max and respect shared caps',()=>{
@@ -125,7 +126,7 @@ test('new augments are offered and capped like the rest',()=>{
  assert.ok(!AUGMENTS.some(a=>a.id==='xF01'),'xF01 was removed');
  assert.ok(!AUGMENTS.some(a=>a.id==='xF09'),'xF09 was removed');
  assert.ok(!AUGMENTS.some(a=>a.id==='spoilsOrb'),'spoilsOrb was removed');
- assert.equal(modifiers(['scent']).magnet,true);assert.equal(modifiers(['scent','harvest']).xpScale,1.5625);
+ assert.equal(modifiers(['scent']).magnet,true);assert.equal(modifiers(['scent','harvest']).xpScale,1.5);
  assert.equal(modifiers(['twin']).thrustCooldown,.9);assert.equal(modifiers(['debt']).healScale,.5);
  assert.equal(modifiers(['extraBlade','bladeStorm']).extraBlades,3);
 });

@@ -2,6 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {EnemyArena,TYPES,threatScale,spawnPlan}=require('./enemies');
 const {SPECS,AI,encounterFor}=require('./bestiary');
+const {stats,xpForLevel}=require('../../../frontend/src/gameRules');
 const player=(o={})=>({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,...o});
 const quiet=()=>{const a=new EnemyArena(()=>.3);a.nextSpawn=Infinity;a.startedAt=0;a.lastTime=1000;a.encounters=new Set([3,5,8,10,13,15]);return a;};
 
@@ -32,7 +33,8 @@ test('normal types unlock by threat level; elites and bosses arrive at milestone
 });
 test('threat scaling: health, damage and spawn rate keep rising',()=>{
   const l1=threatScale(1),l10=threatScale(10),l20=threatScale(20);
-  assert.ok(l10.hp>3&&l20.hp>l10.hp*1.7,'health accelerates');
+  assert.equal(l10.hp*10,Math.round(stats(19,[]).damage));
+  assert.equal(l20.hp*10,Math.round(stats(39,[]).damage));
   assert.ok(l10.power>2&&l20.power>l10.power,'damage keeps growing');
   assert.equal(l1.hp,1);
   assert.ok(spawnPlan(10).interval<spawnPlan(1).interval&&spawnPlan(10).cap>spawnPlan(1).cap&&spawnPlan(10).pack>spawnPlan(1).pack);
@@ -41,7 +43,9 @@ test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>
   const a=new EnemyArena(()=>.4),p=player();
   a.step([p],0);p.lv=9;a.encounters.add(3);
   a.step([p],100);
-  assert.equal(a.enemies.filter(e=>e.type==='swordsaint').length,1);
+  const boss=a.enemies.find(e=>e.type==='swordsaint');
+  assert.equal(boss.xp,155);
+  assert.ok(boss.xp<xpForLevel(10)-xpForLevel(9));
   a.step([p],200);
   assert.equal(a.enemies.filter(e=>e.type==='swordsaint').length,1);
 });
@@ -128,6 +132,7 @@ test('herald reinforcements: interrupted signal calls nobody, a finished one cal
   const before=a.enemies.length;
   a.step([p],4000);
   assert.equal(a.enemies.filter(o=>!o.part).length,before+2);
+  assert.ok(a.enemies.filter(o=>o!==e).every(o=>o.xp===0));
 });
 test('seeds become traps where they land unless swatted, and frost slows without damage',()=>{
   const a=quiet(),p=player({x:-600});
@@ -334,12 +339,14 @@ test('twin gatekeepers are a boss encounter and award the PvP boss buff only aft
   const a=quiet(),p=player();a.mode='pvp';
   const first=a.spawn(p,'gatekeeper',1000,{x:200,y:0}),second=a.byId(first.pairId);
   assert.equal(first.tier,'boss');assert.equal(second.tier,'boss');
-  assert.equal(first.hpmax+second.hpmax,520);
+  assert.equal(first.hpmax+second.hpmax,600);
   first.role=second.role='attack';
   a.damageEnemy(first,10000,p._id,{},1100);
   assert.deepEqual(a.bossKills,[]);
+  assert.equal(a.reward(p._id).xp,0);
   a.step([p],1150);assert.equal(second.enraged,true);
   a.damageEnemy(second,10000,p._id,{},1200);
   assert.deepEqual(a.bossKills,[p._id]);
+  assert.equal(a.reward(p._id).xp,165);
   assert.equal(a.nextPvpBossAt,121200);
 });
