@@ -370,3 +370,19 @@ export function skillSnapshot(player,now) {
   }).filter(Boolean);
   return [...skills,...spells];
 }
+export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
+  if (!player || player.hp<=0 || player.augmentPaused || !autoCast) return [];
+  const snap=skillSnapshot(player,now);
+  const codes=[];
+  for (const item of snap) {
+    if (!autoCast[item.code]) continue;
+    if (item.remaining>0) continue;
+    const spec=specFor(item.id,player.augments);
+    if (spec && spec.pveOnly && player.mode==='pvp') continue;
+    if (item.id==='thrust' && item.active) continue;
+    if (spec && spec.charges && item.active) continue;
+    if (now-(lastAutoCastAt[item.code]||0)<250) continue;
+    codes.push(item.code);
+  }
+  return codes;
+}

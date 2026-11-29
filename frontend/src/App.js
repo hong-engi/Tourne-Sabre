@@ -1,9 +1,10 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,chooseAugment,rerollAugment,switchMode,setJoystickMove} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
 import {Textbox} from './textbox';
+import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
 import {reloadIfUpdated,takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
@@ -26,9 +27,20 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState('');
+  const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
   const [touchOverride, setTouchOverride] = useState(null);
   const touchMode = touchOverride !== null ? touchOverride : detectedTouch;
+
+  useEffect(() => {
+    if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(autoCast);
+  }, [autoCast]);
+
+  const handleAutoCastChange = useCallback(next => {
+    setAutoCastState(next);
+    saveAutoCast(next);
+    if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -97,7 +109,7 @@ export default function App() {
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
       <h1 id="lobby-title">One blade.<br/><em>Endless motion.</em></h1>
       {lastRun && <p className="run-summary" role="status">REIGN ENDED <strong>Level {lastRun.lv} · {lastRun.xp} XP</strong></p>}
-      <Textbox disabled={!connected} onJoin={() => {setActive(true); setLastRun(null);}}/>
+      <Textbox disabled={!connected} autoCast={autoCast} onAutoCastChange={handleAutoCastChange} onJoin={() => {setActive(true); setLastRun(null);}}/>
       <div className="lobby-rules">
         <span><b>01</b> {touchMode ? '왼손 조이스틱 이동' : 'Move with ↑ ← ↓ →'}</span>
         <span><b>02</b> {touchMode ? '오른손 스킬 터치' : 'QWER · DF 스킬'}</span>
@@ -129,8 +141,8 @@ export default function App() {
     </div>}
 
     {active && (touchMode
-      ? <TouchControls skills={hud && hud.skills} paused={skillPaused} movePaused={movePaused} onMove={setJoystickMove} onActivate={activateSkill}/>
-      : <SkillBar skills={hud && hud.skills} paused={skillPaused} onActivate={activateSkill}/>
+      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={setJoystickMove} onActivate={activateSkill}/>
+      : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
     )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">
       {hud.threat&&<div className="threat-hud" title="레벨에 따라 적이 강해집니다"><span>위협 {hud.threat.level}</span><span>{isPvp ? '주변 최대 레벨 기준' : '내 레벨 기준'}</span></div>}

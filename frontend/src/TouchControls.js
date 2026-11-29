@@ -132,7 +132,15 @@ export function TouchJoystick({disabled, onMove}) {
   );
 }
 
-export default function TouchControls({skills, onActivate, onMove, paused, movePaused}) {
+export function sortByAutoCast(items, autoCast) {
+  if (!autoCast) return items;
+  return items
+    .map((item, idx) => ({item, idx, auto: !!autoCast[item.code]}))
+    .sort((a, b) => (a.auto === b.auto ? a.idx - b.idx : a.auto ? -1 : 1))
+    .map(entry => entry.item);
+}
+
+export default function TouchControls({skills, autoCast, onActivate, onMove, paused, movePaused}) {
   const list = skills && skills.length ? skills : SKILLS;
   const lastCastRef = useRef({});
 
@@ -152,62 +160,68 @@ export default function TouchControls({skills, onActivate, onMove, paused, moveP
     onActivate(code);
   };
 
+  const spells = sortByAutoCast(list.filter(spec => spec.spell), autoCast);
+  const mainSkills = sortByAutoCast(list.filter(spec => !spec.spell), autoCast);
+
+  const renderButton = spec => {
+    const skill = skills && skills.find(s => s.code === spec.code);
+    const remaining = skill ? skill.remaining : 0;
+    const active = skill && skill.active;
+    const state = paused ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
+    const cooldown = skill ? skill.cooldown : spec.cooldown;
+    const duration = skill ? skill.duration : spec.duration;
+    const activeRemaining = skill ? skill.activeRemaining : 0;
+    const recharge = skill ? skill.rechargeRemaining : 0;
+    const progress = state === 'active'
+      ? Math.max(0, Math.min(1, activeRemaining / (duration || 1)))
+      : state === 'cooldown'
+        ? 1 - remaining / cooldown
+        : skill && skill.charges !== undefined && recharge > 0
+          ? 1 - recharge / cooldown
+          : 1;
+    const blocked = paused || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
+    const timer = state === 'active'
+      ? `${(activeRemaining / 1000).toFixed(1)}s`
+      : state === 'cooldown'
+        ? `${(remaining / 1000).toFixed(1)}`
+        : null;
+    const isAuto = Boolean(autoCast && autoCast[spec.code]);
+    return (
+      <button
+        key={spec.code}
+        type="button"
+        className={`touch-skill-btn skill-${state}${spec.spell ? ' skill-spell' : ' skill-main'}${isAuto ? ' touch-skill-autocast' : ''}`}
+        data-state={state}
+        data-autocast={isAuto ? 'true' : 'false'}
+        disabled={blocked}
+        aria-label={isAuto ? `${spec.name} (자동 시전)` : spec.name}
+        title={`${spec.name} · 재사용 ${(cooldown / 1000).toFixed(1)}초${isAuto ? ' · 자동 시전' : ''}`}
+        onPointerDown={event => castByPointer(event, spec.code, blocked)}
+        onClick={() => castByClick(spec.code, blocked)}
+      >
+        {isAuto && <span className="touch-skill-auto" aria-hidden="true">자동</span>}
+        {skill && skill.charges !== undefined && (
+          <span className="touch-skill-charges">{skill.charges}/{skill.maxCharges || 2}</span>
+        )}
+        <span className="touch-skill-visual" aria-hidden="true">
+          <SkillIcon id={spec.icon || spec.id} code={spec.code} />
+          {state === 'cooldown' && <span className="touch-skill-count">{timer}</span>}
+          {state === 'active' && <span className="touch-skill-active-time">{timer}</span>}
+        </span>
+        <span className="touch-skill-name">{spec.name}</span>
+        <span className="skill-timer-track" aria-hidden="true">
+          <span style={{width: `${Math.max(0, Math.min(1, progress)) * 100}%`}} />
+        </span>
+      </button>
+    );
+  };
+
   return (
     <div className="touch-controls">
       <TouchJoystick disabled={!!movePaused} onMove={onMove} />
       <section className="touch-skill-pad" aria-label="전투 스킬">
-        {list.map(spec => {
-          const skill = skills && skills.find(s => s.code === spec.code);
-          const remaining = skill ? skill.remaining : 0;
-          const active = skill && skill.active;
-          const state = paused ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
-          const cooldown = skill ? skill.cooldown : spec.cooldown;
-          const duration = skill ? skill.duration : spec.duration;
-          const activeRemaining = skill ? skill.activeRemaining : 0;
-          const recharge = skill ? skill.rechargeRemaining : 0;
-          const progress = state === 'active'
-            ? Math.max(0, Math.min(1, activeRemaining / (duration || 1)))
-            : state === 'cooldown'
-              ? 1 - remaining / cooldown
-              : skill && skill.charges !== undefined && recharge > 0
-                ? 1 - recharge / cooldown
-                : 1;
-          const blocked = paused || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
-          const timer = state === 'active'
-            ? `${(activeRemaining / 1000).toFixed(1)}s`
-            : state === 'cooldown'
-              ? `${(remaining / 1000).toFixed(1)}`
-              : null;
-          const slotArea = (spec.key || '').toLowerCase();
-          return (
-            <button
-              key={spec.code}
-              type="button"
-              style={{gridArea: slotArea}}
-              className={`touch-skill-btn skill-${state}${spec.spell ? ' skill-spell' : ''}`}
-              data-state={state}
-              disabled={blocked}
-              aria-label={`${spec.key} ${spec.name}`}
-              title={`${spec.name} · 재사용 ${(cooldown / 1000).toFixed(1)}초`}
-              onPointerDown={event => castByPointer(event, spec.code, blocked)}
-              onClick={() => castByClick(spec.code, blocked)}
-            >
-              <kbd>{spec.key}</kbd>
-              {skill && skill.charges !== undefined && (
-                <span className="touch-skill-charges">{skill.charges}/{skill.maxCharges || 2}</span>
-              )}
-              <span className="touch-skill-visual" aria-hidden="true">
-                <SkillIcon id={spec.icon || spec.id} code={spec.code} />
-                {state === 'cooldown' && <span className="touch-skill-count">{timer}</span>}
-                {state === 'active' && <span className="touch-skill-active-time">{timer}</span>}
-              </span>
-              <span className="touch-skill-name">{spec.name}</span>
-              <span className="skill-timer-track" aria-hidden="true">
-                <span style={{width: `${Math.max(0, Math.min(1, progress)) * 100}%`}} />
-              </span>
-            </button>
-          );
-        })}
+        <div className="touch-skill-row touch-spell-row" aria-label="주문">{spells.map(renderButton)}</div>
+        <div className="touch-skill-row touch-main-row" aria-label="기본 스킬">{mainSkills.map(renderButton)}</div>
       </section>
     </div>
   );
