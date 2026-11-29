@@ -1588,8 +1588,12 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
       const sh=getLeechShield();
       if(sh){
-        const px=drawn*2*(sh.pad/sh.w),py=drawn*2*(sh.pad/sh.h);
-        ctx.drawImage(sh.canvas,-drawn-px,-drawn-py,drawn*2+px*2,drawn*2+py*2);
+        const scale=Math.min((drawn*2)/sh.w,(drawn*2)/sh.h);
+        const fw=sh.w*scale,fh=sh.h*scale,p=sh.pad*scale;
+        ctx.save();
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(sh.canvas,-fw/2-p,-fh/2-p,fw+p*2,fh+p*2);
+        ctx.restore();
       }
     }
     if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*.98,-drawn*.54,drawn*.88,drawn*.88);
