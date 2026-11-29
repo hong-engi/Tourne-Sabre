@@ -83,6 +83,28 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.ok(healed && hot && hot.left === 5, 'heal-over-time started');
 });
 
+test('shield break is reported only when damage depletes a live shield', () => {
+  const p = playerdb.addSync({ id: 'p1', hp: 100 });
+  Object.assign(p, { shield: 20, shieldUntil: 2000 });
+  progression.damageSync('p1', 10, 1000);
+  assert.equal(p.shield, 10);
+  assert.equal(progression.playerRecord(p).shieldBreakAt, undefined);
+
+  progression.damageSync('p1', 10, 1100);
+  assert.equal(p.hp, 100);
+  assert.equal(p.shield, 0);
+  assert.equal(progression.playerRecord(p).shieldBreakAt, 1100);
+  assert.equal(progression.playerPublic(p, 1100).shieldBreakAt, 1100);
+
+  Object.assign(p, { shield: 20, shieldUntil: 2000, invulnerableUntil: 1800 });
+  progression.damageSync('p1', 30, 1300);
+  assert.equal(p.shield, 20);
+  assert.equal(p.shieldBreakAt, 1100);
+  progression.damageSync('p1', 30, 2000);
+  assert.equal(p.hp, 70);
+  assert.equal(p.shieldBreakAt, 1100);
+});
+
 test('runtime tick broadcasts pvp arena:state and isolated pve arena:state per socket', () => {
   const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
   runtime.initPlayerMode(p, 'pve', 1000);

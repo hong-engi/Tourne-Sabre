@@ -47,7 +47,7 @@ const SPECS={
   stormray:  {r:40,hp:520,speed:70,xp:1600,contact:16,tier:'boss',mass:5},
   maestro:   {r:36,hp:520,speed:45,xp:1600,contact:14,tier:'boss',mass:5},
   crab:      {r:46,hp:600,speed:30,xp:1700,contact:18,tier:'boss',mass:8},
-  centipede: {r:30,hp:620,speed:115,xp:1700,contact:16,tier:'boss',mass:6},
+  centipede: {r:30,hp:2000,speed:115,xp:1700,contact:16,tier:'boss',mass:6},
   // Parts and summons
   egg:       {r:12,hp:8, speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   pillar:    {r:26,hp:25,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
@@ -313,7 +313,7 @@ const AI={
       strike:()=>{for (const off of [-.32,0,.32]) {
         const a=e.facing+off;
         A.addShot(e,{kind:'seed',x:e.x,y:e.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:9,damage:dmg(A,e,14,c.now),until:c.now+1150,unblockable:true,
-          land:{kind:'circle',r:68,arm:700,last:6000,damage:dmg(A,e,14,c.now),once:true,trap:true,noIframes:true}});
+          land:{kind:'circle',r:68,arm:700,last:6000,damage:dmg(A,e,14,c.now),once:true,trap:true,noIframes:true,art:'seedTrap'}});
       }}});
     if (e.phase==='hunt') {keepRange(e,c,360,90);aimAt(e,c);} else stop(e);
   },
@@ -396,7 +396,7 @@ const AI={
       return;
     }
     cycle(A,e,c,{windup:800,active:900,recover:1000,cooldown:2400,ready:()=>c.dist<230,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:220,spread:75*DEG,armAt:now+800,until:now+5800,damage:dmg(A,e,3,now),tick:true,dot:true,fire:true});}});
+      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:220,spread:75*DEG,armAt:now+800,until:now+5800,damage:dmg(A,e,3,now),tick:true,dot:true,fire:true,art:'flameJet'});}});
     if (e.phase==='hunt') {
       if (now>=(e.nextSpecial||0)) {
         e.dashA=A.random()*TAU;phase(e,'dash',550,now);return;
@@ -630,11 +630,11 @@ const AI={
     cycle(A,e,c,{windup:solo?650:800,recover:solo?850:1050,cooldown:solo?200:300,ready:()=>c.dist<460&&!(twin&&twin.phase==='windup'),
       start:()=>{
         const tx=c.p.x,ty=c.p.y,arm=now+(solo?650:800);
-        A.addHazard(e,{kind:'circle',x:tx,y:ty,r:130,armAt:arm,until:arm+160,damage:dmg(A,e,22,now)});
+        A.addHazard(e,{kind:'circle',x:tx,y:ty,r:130,armAt:arm,until:arm+160,damage:dmg(A,e,22,now),art:'gatekeeperSlam'});
         const baseA=Math.atan2(c.ny,c.nx);
         for (let i=0;i<2;i++) {
           const a=baseA+i*Math.PI/2;
-          A.addHazard(e,{kind:'line',x:tx-Math.cos(a)*240,y:ty-Math.sin(a)*240,angle:a,length:480,width:32,armAt:arm+140,until:arm+300,damage:dmg(A,e,16,now)});
+          A.addHazard(e,{kind:'line',x:tx-Math.cos(a)*240,y:ty-Math.sin(a)*240,angle:a,length:480,width:32,armAt:arm+140,until:arm+300,damage:dmg(A,e,16,now),art:'gatekeeperCrack'});
         }
       }});
     if (e.phase==='hunt') chase(e,c,solo?1.45:1);else stop(e);
@@ -692,8 +692,8 @@ const AI={
       const a=Math.atan2(c.ny,c.nx)+(A.random()-.5)*1.1,spd=220+A.random()*110;
       A.addShot(e,{kind,x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:10,damage:dmg(A,e,12,now),until:now+2400});
     }
-    cycle(A,e,c,{windup:850,active:950,recover:1200,cooldown:3000,ready:()=>c.dist<420,
-      start:()=>{e.brewDamage=0;A.addHazard(e,{kind:'ring',x:c.p.x,y:c.p.y,from:210,to:30,band:20,gapAngle:A.random()*TAU,gapSize:80*DEG,armAt:now+850,until:now+1800,damage:dmg(A,e,16,now)});}});
+    cycle(A,e,c,{windup:850,active:700,recover:1200,cooldown:3000,ready:()=>c.dist<420,
+      start:()=>{e.brewDamage=0;A.addHazard(e,{kind:'ring',x:c.p.x,y:c.p.y,from:300,to:30,band:20,gapAngle:A.random()*TAU,gapSize:50*DEG,armAt:now+850,until:now+1550,damage:dmg(A,e,16,now),art:'potionSplash'});}});
     e.brewing=e.phase==='windup';
     if (e.phase==='hunt') keepRange(e,c,300,90,.6);else stop(e);
   },
@@ -702,6 +702,7 @@ const AI={
   swordsaint(A,e,c){
     const now=c.now,enraged=e.hp<e.hpmax*.5,rest=enraged?.75:1;
     e.blade=e.blade||{r:70,dir:1,speed:2.5};
+    if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
     if (!e.phaseUntil) phase(e,'slow',3600*rest,now);
     if (e.phase==='dash') {
       e.vx=e.aimX*720;e.vy=e.aimY*720;
@@ -730,34 +731,41 @@ const AI={
           A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:64,armAt:now+700,until:now+1180,damage:dmg(A,e,22,now),arrow:true});
         }
       }
-      else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'fast',2800*rest,now);}
+      else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'reverseStrike',300,now);}
+      else if (e.phase==='reverseStrike') phase(e,'fast',2800*rest,now);
       else if (e.phase==='fast') {
         // Follow fast reverse spin with Giant Sword Thrust.
         phase(e,'windup',750,now);aimAt(e,c);e.targetId=String(c.p._id);
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:360,width:46,armAt:now+750,until:now+980,damage:dmg(A,e,28,now),bar:true});
       }
       else if (e.phase==='windup') {
-        A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+24),y:e.y+e.aimY*(e.r+24),vx:e.aimX*1100,vy:e.aimY*1100,r:20,damage:0,until:now+310,pierce:true});
         phase(e,'recover',1100*rest,now);
       }
       else if (e.phase==='waveWindup') {
         const fan=enraged?[-36,-18,0,18,36]:[-24,0,24];
         for (const off of fan) {
           const a=e.facing+off*DEG;
-          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+18),y:e.y+Math.sin(a)*(e.r+18),vx:Math.cos(a)*460,vy:Math.sin(a)*460,r:16,damage:dmg(A,e,18,now),until:now+1300,pierce:true});
+          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+18),y:e.y+Math.sin(a)*(e.r+18),vx:Math.cos(a)*460,vy:Math.sin(a)*460,r:16,damage:dmg(A,e,18,now),until:now+(off===0?1900:1300),pierce:true,recallBlade:off===0,recallAt:off===0?now+600:0});
         }
-        phase(e,'recover',900*rest,now);
+        e.bladeAway=true;phase(e,'recover',1900,now);
       }
       else if (e.phase==='slamWindup') phase(e,'recover',1100*rest,now);
       else if (e.phase==='dashWindup') phase(e,'dash',480,now);
       else phase(e,'slow',3600*rest,now);
     }
-    const spinning=e.phase==='slow'||e.phase==='fast'||e.phase==='dash';
-    e.blade.r+=((spinning?76:30)-e.blade.r)*Math.min(1,c.dt*5);
-    e.blade.speed=e.phase==='slow'?2.5:e.phase==='fast'?4.2:e.phase==='dash'?5.0:e.phase==='reverse'?.6:1.2;
-    e.angularVelocity=e.blade.speed*e.blade.dir;
-    e.angle=(e.angle||0)+c.dt*e.angularVelocity;
-    e.sword=spinning||e.phase==='reverse'?{sw_r:e.blade.r,sw_w:28,sw_h:enraged?185:155,dual:enraged}:null;
+    const spinning=['slow','fast','dash','reverseStrike'].includes(e.phase);
+    const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1;
+    let targetR=spinning||e.phase==='reverse'?76:30;
+    if(thrust)targetR=30+Math.max(0,1-(e.phaseUntil-now)/750)*45;
+    if(thrustRecover)targetR=30+285*Math.max(0,1-(now-(e.phaseUntil-1100*rest))/310);
+    e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
+    e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?2.5:e.phase==='fast'?4.2:e.phase==='dash'?5:e.phase==='reverse'?.6:1.2;
+    e.angularVelocity=(thrust||thrustRecover)?0:e.blade.speed*e.blade.dir;
+    if(thrust||thrustRecover){
+      const turn=angleDiff(-e.facing-Math.PI/2,e.angle||0);
+      e.angle=(e.angle||0)+turn*Math.min(1,c.dt*12);
+    }else e.angle=(e.angle||0)+c.dt*e.angularVelocity;
+    e.sword=e.bladeAway?null:{sw_r:e.blade.r,sw_w:28,sw_h:enraged?185:155,dual:enraged,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
     if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash') stop(e);
   },
   // 31 Forgemaster: fast patterns build heat (0-3); at three it vents, then cools exposed.
@@ -775,7 +783,7 @@ const AI={
       aimAt(e,c);e.targetId=String(c.p._id);
       if (e.heat>=3) {
         phase(e,'vent',1450,now);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:55*DEG,armAt:now+650,until:now+1450,damage:dmg(A,e,26,now),tick:true,fire:true});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:55*DEG,armAt:now+650,until:now+1450,damage:dmg(A,e,26,now),tick:true,fire:true,art:'flameJet'});
         return;
       }
       e.heat++;
@@ -784,9 +792,9 @@ const AI={
         const strikes=enraged?2:1;
         for (let i=0;i<strikes;i++) {
           const x=c.p.x+(i?c.nx*90:0),y=c.p.y+(i?c.ny*90:0),arm=now+650+i*350;
-          A.addHazard(e,{kind:'circle',x,y,r:90,armAt:arm,until:arm+150,damage:dmg(A,e,24,now),blast:true});
+          A.addHazard(e,{kind:'circle',x,y,r:90,armAt:arm,until:arm+150,damage:dmg(A,e,24,now),blast:true,art:'forgeSlam'});
           const fa=Math.atan2(c.nx,-c.ny);
-          A.addHazard(e,{kind:'line',x:x-Math.cos(fa)*260,y:y-Math.sin(fa)*260,angle:fa,length:520,width:30,armAt:arm+120,until:arm+380,damage:dmg(A,e,16,now),fire:true});
+          A.addHazard(e,{kind:'line',x:x-Math.cos(fa)*260,y:y-Math.sin(fa)*260,angle:fa,length:520,width:30,armAt:arm+120,until:arm+380,damage:dmg(A,e,16,now),fire:true,art:'forgeFlame'});
         }
         phase(e,'windup',850+(strikes-1)*350,now);
       } else {
@@ -841,18 +849,18 @@ const AI={
           for (let i=0;i<4;i++) {
             if (i===gap) continue;
             const off=(i-1.5)*125,x=c.p.x-Math.sin(a)*off-Math.cos(a)*380,y=c.p.y+Math.cos(a)*off-Math.sin(a)*380;
-            A.addHazard(e,{kind:'line',x,y,angle:a,length:760,width:115,armAt:now+650+w*800+k*140,until:now+800+w*800+k*140,damage:dmg(A,e,22,now)});k++;
+            A.addHazard(e,{kind:'line',x,y,angle:a,length:760,width:115,armAt:now+650+w*800+k*140,until:now+800+w*800+k*140,damage:dmg(A,e,22,now),art:'rhythmBar'});k++;
           }
         }
         phase(e,'windup',2200,now);
       } else if (e.pattern===3) {
         const bell=A.spawnPart(e,'resobell',{x:e.x+c.nx*90,y:e.y+c.ny*90},now);bell.expireAt=now+3200;
         // Large expanding shockwave ring if the bell is left alone.
-        A.addHazard(e,{kind:'ring',x:bell.x,y:bell.y,from:30,to:680,band:42,gapAngle:0,gapSize:0,armAt:now+3200,until:now+4200,damage:dmg(A,e,28,now),echo:true,bellId:bell.id});
+        A.addHazard(e,{kind:'ring',x:bell.x,y:bell.y,from:30,to:680,band:42,gapAngle:0,gapSize:0,armAt:now+3200,until:now+4200,damage:dmg(A,e,28,now),echo:true,bellId:bell.id,art:'resonanceRipple'});
         phase(e,'windup',3400,now);
       } else {
         for (let i=0;i<3;i++) {
-          A.addHazard(e,{kind:'ring',x:c.p.x,y:c.p.y,from:240,to:30,band:22,gapAngle:A.random()*TAU,gapSize:85*DEG,armAt:now+600+i*850,until:now+1400+i*850,damage:dmg(A,e,18,now),echo:true,trialOwner:e.id});
+          A.addHazard(e,{kind:'ring',x:c.p.x,y:c.p.y,from:240,to:30,band:22,gapAngle:A.random()*TAU,gapSize:85*DEG,armAt:now+600+i*850,until:now+1400+i*850,damage:dmg(A,e,18,now),echo:true,trialOwner:e.id,art:'resonanceRipple'});
         }
         e.trialUntil=now+3200;e.trialFailed=false;phase(e,'windup',3200,now);
       }
@@ -893,7 +901,7 @@ const AI={
           const a=baseA+off;
           for (let i=0;i<7;i++) {
             const d=e.r+30+i*70;
-            A.addHazard(e,{kind:'circle',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,r:42,armAt:now+800+i*120,until:now+950+i*120,damage:dmg(A,e,18,now),root:true,blast:true});
+            A.addHazard(e,{kind:'circle',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,r:42,angle:a,armAt:now+800+i*120,until:now+950+i*120,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootBurst'});
           }
         }
       } else if (e.pattern===1) {
@@ -901,7 +909,7 @@ const AI={
       } else if (e.pattern===2) {
         for (let i=0;i<3;i++) {
           const a=i*TAU/3+A.random(),d=i?120:0;
-          A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,r:145,armAt:now+650,until:now+5650,damage:0,effect:'slow',force:.5,frost:true});
+          A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,r:145,angle:a,armAt:now+650,until:now+5650,damage:0,effect:'slow',force:.5,art:'rootBog'});
         }
       } else {
         const lines=e.hp<e.hpmax*.5?2:1;
@@ -909,7 +917,7 @@ const AI={
           const a=baseA+(l?.45:0);
           for (let i=0;i<7;i++) {
             const d=e.r+30+i*70;
-            A.addHazard(e,{kind:'circle',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,r:40,armAt:now+850+i*140+l*450,until:now+1000+i*140+l*450,damage:dmg(A,e,18,now),root:true,blast:true});
+            A.addHazard(e,{kind:'circle',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,r:40,angle:a,armAt:now+850+i*140+l*450,until:now+1000+i*140+l*450,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootBurst'});
           }
         }
       }
@@ -925,7 +933,7 @@ const AI={
     if (now>=(e.nextAttack||0)&&c.dist<520) {
       e.nextAttack=now+4500+A.random()*1500;
       const a=Math.atan2(c.p.y-e.y,c.p.x-e.x);
-      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:240,width:28,armAt:now+600,until:now+4600,damage:dmg(A,e,8,now),effect:'slow',force:.15,root:true});
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:240,width:28,armAt:now+600,until:now+4600,damage:dmg(A,e,8,now),effect:'slow',force:.15,root:true,art:'rootStrand'});
     }
   },
   // 32 Storm ray: repelling wind + minions around itself, 7-way homing swattable feathers, and glide into immediate feather burst.
@@ -950,7 +958,7 @@ const AI={
     if (now>=(e.nextAttack||0)&&c.dist<620) {
       e.pattern=((e.pattern||0)+1)%3;aimAt(e,c);e.targetId=String(c.p._id);
       if (e.pattern===1) {
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,armAt:now+600,until:now+3200,damage:0,effect:'push',force:180,wind:true});
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,armAt:now+600,until:now+3200,damage:0,effect:'push',force:180,wind:true,art:'windWisp'});
         const chicks=A.enemies.filter(o=>o.summonerId===e.id&&o.hp>0).length;
         for (let i=chicks;i<(enraged?4:3);i++) {
           const a=i*TAU/4,g=A.spawn(c.p,'leech',now,{x:clamp(e.x+Math.cos(a)*90,-2850,2850),y:clamp(e.y+Math.sin(a)*90,-2850,2850)});
@@ -960,7 +968,7 @@ const AI={
       } else if (e.pattern===2) {
         e.featherAt=now+550;phase(e,'windup',1000,now);
       } else {
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:520,width:76,armAt:now+850,until:now+1570,damage:dmg(A,e,22,now),arrow:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:520,width:76,armAt:now+850,until:now+1570,damage:dmg(A,e,22,now),arrow:true,art:'windWisp'});
         e.gliding=true;phase(e,'windup',850,now);
       }
     }
@@ -1023,8 +1031,11 @@ const AI={
           phase(e,'windup',650,now);
           return;
         }
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:340,spread:165*DEG,armAt:now+800,until:now+950,damage:dmg(A,e,28,now)});
-        e.clawing=true;phase(e,'windup',950,now);
+        for(let i=0;i<3;i++){
+          const arm=now+800+i*500;
+          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:340,spread:165*DEG,armAt:arm,until:arm+250,damage:dmg(A,e,28,now),sweep:true,sweepReverse:i!==1});
+        }
+        e.clawing=true;phase(e,'windup',2050,now);
       }
     }
     if (e.phase==='hunt') chase(e,c);else stop(e);
@@ -1064,7 +1075,7 @@ const AI={
         const segs=e.body.map(id=>A.byId(id)).filter(Boolean);
         segs.forEach((s,i)=>{
           const a=Math.atan2(e.y-s.y,e.x-s.x)+side*Math.PI/2;
-          A.addHazard(e,{kind:'circle',x:s.x+Math.cos(a)*55,y:s.y+Math.sin(a)*55,r:46,armAt:now+800+i*100,until:now+950+i*100,damage:dmg(A,e,18,now)});
+          A.addHazard(e,{kind:'circle',x:s.x+Math.cos(a)*55,y:s.y+Math.sin(a)*55,r:46,angle:a,armAt:now+800+i*100,until:now+950+i*100,damage:dmg(A,e,18,now),art:'burrowStrike'});
         });
         phase(e,'windup',950+segs.length*100,now);
       }

@@ -1,5 +1,12 @@
 const {specFor}=require('./gameRules');
 
+export function absorbLabDamage(player,damage,now){
+  const shield=player.shieldUntil>now?player.shield||0:0;
+  const absorbed=Math.min(shield,damage);
+  player.shield=shield-absorbed;
+  return {damage:damage-absorbed,shieldBroken:shield>0&&player.shield===0};
+}
+
 // Defensive casts have no damage zone until they are hit. Draw their local
 // activation immediately, including the short perfect-parry window.
 export function defenseState(player,now){

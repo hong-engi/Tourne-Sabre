@@ -226,6 +226,7 @@ class MapState {
     const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax)):0;
     player.hp=row.hp>0?Math.min(nextHpmax,row.hp+pendingLevelGain):row.hp;
     player.shield=row.shieldUntil>Date.now()?row.shield:0;player.reviveUsed=row.reviveUsed;player.invulnerableUntil=row.invulnerableUntil;
+    if(row.shieldBreakAt>(player.shieldBreakAt||0))player.shieldBreakAt=row.shieldBreakAt;
     player.hpmax=nextHpmax;
     player.augmentOffer=row.augmentOffer||null;
     if(row.mode){

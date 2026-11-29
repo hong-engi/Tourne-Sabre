@@ -132,9 +132,10 @@ test('herald reinforcements: interrupted signal calls nobody, a finished one cal
 test('seeds become traps where they land unless swatted, and frost slows without damage',()=>{
   const a=quiet(),p=player({x:-600});
   const e=a.spawn(p,'seeder',1000,{x:0,y:0});
-  a.addShot(e,{kind:'seed',x:0,y:0,vx:0,vy:0,r:9,damage:5,until:1300,land:{kind:'circle',r:32,arm:700,last:6000,damage:14,once:true,trap:true}});
+  a.addShot(e,{kind:'seed',x:0,y:0,vx:0,vy:0,r:9,damage:5,until:1300,land:{kind:'circle',r:32,arm:700,last:6000,damage:14,once:true,trap:true,art:'seedTrap'}});
   a.step([p],1050);a.step([p],1300);
   assert.ok(a.hazards.some(h=>h.trap));
+  assert.ok(a.state(1300).hazards.some(h=>h.art==='seedTrap'&&h.armIn===700));
   const s=a.spawn(p,'snail',1300,{x:300,y:300});s.nextAttack=0;a.step([p],1350);
   const frost=a.hazards.find(h=>h.sourceId===s.id);
   assert.equal(frost.effect,'slow');assert.equal(frost.damage,0);
@@ -328,12 +329,16 @@ test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; 
   const rc=a.spawn(p,'rootcrown',3000,{x:300,y:0});rc.nextAttack=0;rc.nextSpecial=Infinity;
   a.step([p],3050);
   assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.blast).length,21,'pattern 0: 3x7 60-deg wave');
+  assert.equal(a.state(3050).hazards.filter(h=>h.art==='rootBurst'&&h.r===42&&h.armIn>0).length,21);
   rc.nextAttack=3100;a.hazards=[];
   a.step([p],3100);
   assert.ok(a.hazards.some(h=>h.sourceId===rc.id&&h.effect==='push'),'pattern 1: push wave');
   const knot=a.enemies.find(o=>o.parentId===rc.id&&o.type==='knot');
   knot.nextAttack=0;a.step([p],3150);
   assert.ok(a.hazards.some(h=>h.sourceId===knot.id&&h.effect==='slow'),'knot fires rooting line');
+  assert.ok(a.state(3150).hazards.some(h=>h.art==='rootStrand'&&h.kind==='line'&&h.length===240));
+  rc.nextAttack=3200;a.hazards=[];a.step([p],3200);
+  assert.equal(a.state(3200).hazards.filter(h=>h.art==='rootBog'&&h.effect==='slow'&&!h.harmful).length,3);
 });
 
 test('forge exposes heat and faster patterns; stormray fires swattable homing feathers and infinite standard shots',()=>{
@@ -341,6 +346,9 @@ test('forge exposes heat and faster patterns; stormray fires swattable homing fe
   const f=a.spawn(p,'forge',1000,{x:200,y:0});f.nextAttack=0;
   a.step([p],1050);
   assert.equal(a.snapshot(1050).find(e=>e.id===f.id).heat,1,'heat exposed in snapshot');
+  const hazards=a.state(1050).hazards;
+  assert.ok(hazards.some(h=>h.art==='forgeSlam'&&h.r===90&&h.armIn===650));
+  assert.ok(hazards.some(h=>h.art==='forgeFlame'&&h.width===30&&h.armIn===770));
 
   const sr=a.spawn(p,'stormray',2000,{x:250,y:0});
   sr.pattern=1;sr.nextAttack=0;
@@ -351,6 +359,16 @@ test('forge exposes heat and faster patterns; stormray fires swattable homing fe
   feathers[0].x=0;feathers[0].y=-110;
   const r=a.attack(p,2750);
   assert.ok(r.hits.some(h=>h.deflect),'homing feathers can be swatted by sword');
+});
+
+test('art for the resonance trial preserves the ring gap and timed ward',()=>{
+  const a=quiet(),p=player();
+  const maestro=a.spawn(p,'maestro',1000,{x:250,y:0});
+  Object.assign(maestro,{phase:'hunt',pattern:3,nextAttack:0});
+  a.step([p],1050);
+  const rings=a.state(1050).hazards.filter(h=>h.art==='resonanceRipple');
+  assert.deepEqual(rings.map(h=>h.armIn),[600,1450,2300]);
+  assert.ok(rings.every(h=>h.kind==='ring'&&h.from===240&&h.to===30&&Math.abs(h.gapSize-85*Math.PI/180)<.01));
 });
 
 test('twin gatekeepers are a boss encounter and award the PvP boss buff only after both die',()=>{

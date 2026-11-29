@@ -12,6 +12,7 @@ import {bindGameInput} from './input';
 import {activate, addKills, chainRefund, executeRefund, skillFor, spellFor} from './skills';
 import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
+import {absorbLabDamage} from './defenseFx';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
@@ -146,7 +147,8 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
     delete scenes.current[key];
     const cast=code=>{
       const me=meRef.current;if(!me)return;
-      const from={x:me.pos.x,y:me.pos.y},id=activate(me,code,performance.now());
+      const now=performance.now();
+      const from={x:me.pos.x,y:me.pos.y},id=activate(me,code,now);
       if(!id)return;
       if(id==='blink'){addEffect('blink',from,'');addEffect('blink',me.pos,'');}
       if(id==='ghost')addEffect('ghost',me.pos,'유체화');
@@ -154,7 +156,13 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
       if(id==='turret')addEffect('turret',from,'');
       if(id==='ignite')addEffect('ignite',me.pos,'점화');
       if(id==='exhaust')addEffect('exhaust',me.pos,'탈진');
-      if(id==='barrier')addEffect('shield',me.pos,'방벽');
+      if(id==='barrier'){
+        const spell=spellFor(me,code);
+        const active=me.shieldUntil>now?me.shield||0:0;
+        me.shield=Math.max(active,Math.round(me.hpmax*spell.amount));
+        me.shieldUntil=Math.max(me.shieldUntil||0,now+spell.duration);
+        addEffect('shield',me.pos,'방벽');
+      }
       if(id==='heal')addEffect('heal',me.pos,'회복');
       if(['ignite','exhaust','smite','heal'].includes(id))pendingSpells.current.push(id);
       return id;
@@ -208,7 +216,8 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           addKills(me,result.hits.filter(h=>h.killed).length,at);
           chainRefund(me,result.hits.filter(h=>h.damage>0).length,at);
           executeRefund(me,result.thrustKills,at);
-          if(me.shieldUntil<at)me.shield=0;
+          // The Lab simulates incoming hits before processing this poll's attacks.
+          const incoming=absorbLabDamage(me,scene.damageTaken||0,at);
           const shieldGain=(result.shieldGained||0)+(result.shieldAdd||0);
           if(shieldGain>0||result.shield>0){me.shield=Math.min(me.hpmax*.6,Math.max(me.shield||0,result.shield||0)+shieldGain);me.shieldUntil=at+(result.shieldMs||5000);}
           if(result.hits.some(h=>h.damage>0))me.skills.lastHitAt=at;
@@ -216,7 +225,8 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
           if(result.hpCost>0)me.hp=Math.max(1,me.hp-result.hpCost);
           if(result.shieldGained||result.shield||result.shieldAdd)addEffect('shield',me.pos,'보호막');
           for(const c of scene.corrections||[]){me.pos.x+=c.dx||0;me.pos.y+=c.dy||0;me.speed.x+=(c.dvx||0)/30;me.speed.y+=(c.dvy||0)/30;}
-          if(scene.damageTaken>0){addEffect('hurt',me.pos,`−${scene.damageTaken}`);me.hp-=scene.damageTaken;}
+          if(incoming.shieldBroken)addEffect('shieldBreak',{...me.pos,r:me.r});
+          if(incoming.damage>0){addEffect('hurt',me.pos,`−${incoming.damage}`);me.hp-=incoming.damage;}
           lockHp(me);
           let next=scenes.current[key];
           if(!next){next={enemyMotion:new MotionBuffer(INTERP_DELAY),dummyMotion:new MotionBuffer(INTERP_DELAY),projectiles:{list:[],at:0},seenBlasts:new Set()};scenes.current[key]=next;}

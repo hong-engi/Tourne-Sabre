@@ -339,7 +339,7 @@ class EnemyArena {
       const key=`${this.attackSerial}|${info.flags&&info.flags.blade||'main'}|${credit}`;
       if (head.lastShared===key&&info.sweep) return;
       head.lastShared=key;
-      return this.damageEnemy(head,amount,credit,info,now);
+      return this.damageEnemy(head,amount,credit,{...info,hitTarget:{id:e.id,x:e.x,y:e.y}},now);
     }
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.type==='stalker'&&amount>0) e.ramp=0;
@@ -349,8 +349,8 @@ class EnemyArena {
       return;
     }
     e.hp=Math.max(0,e.hp-amount);
-    const r=this.reward(credit);
-    if (r) r.hits.push({id:e.id,x:e.x,y:e.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
+    const r=this.reward(credit),hit=info.hitTarget||e;
+    if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
     if (e.hp===0) this.onKilled(e,credit,now,info);
   }
   onKilled(e,credit,now,info={}) {
@@ -887,7 +887,7 @@ class EnemyArena {
       if(e.type==='spinner'&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,sw_r:42,sw_w:22,sw_h:70},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,e.contact,now),source:'spinner:blade'});
       }
-      if(e.sword&&(swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...e.sword},{x:target.x,y:target.y,r:target.r})||(e.sword.dual&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle+Math.PI,...e.sword},{x:target.x,y:target.y,r:target.r})))&&this.tryHit(id,e.id,now)){
+      if(e.sword&&!e.sword.harmless&&(swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...e.sword},{x:target.x,y:target.y,r:target.r})||(e.sword.dual&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle+Math.PI,...e.sword},{x:target.x,y:target.y,r:target.r})))&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,22*(e.power||1),now),source:`${e.type}:blade`});
       }
     }));
@@ -898,6 +898,20 @@ class EnemyArena {
   stepProjectiles(players,now,dt) {
     const damage=[];
     for (const s of this.projectiles) {
+      if(s.recallBlade){
+        const owner=this.byId(s.sourceId);
+        if(!owner){s.until=0;continue;}
+        if(now>=s.recallAt){
+          const dx=owner.x-s.x,dy=owner.y-s.y,d=Math.hypot(dx,dy);
+          if(d<=owner.r+30+720*dt||now+50>=s.until){
+            owner.bladeAway=false;owner.angle=-Math.atan2(-dy,-dx)-Math.PI/2;
+            owner.sword={sw_r:30,sw_w:28,sw_h:owner.hp<owner.hpmax*.5?185:155,dual:owner.hp<owner.hpmax*.5};
+            s.until=0;continue;
+          }
+          if(!s.returning){s.returning=true;s.hitIds=[];}
+          s.vx=dx/(d||1)*720;s.vy=dy/(d||1)*720;
+        }
+      }
       const slow=s.owner==='enemy'?this.chronoSlow(s.x,s.y,players):1;
       // Sent with the shot so the client flies it at the slowed speed too.
       s.slow=slow;
@@ -963,7 +977,7 @@ class EnemyArena {
       // Seeds and frost orbs that land unswatted become hazards where they land.
       if (s.land&&s.owner==='enemy'&&s.until>0&&now+50>=s.until) {
         const l=s.land,src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType};
-        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,trap:l.trap,effect:l.effect,force:l.force,frost:l.frost});
+        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,trap:l.trap,effect:l.effect,force:l.force,frost:l.frost,art:l.art});
         s.until=0;continue;
       }
       if (s.owner==='enemy') {
@@ -1324,7 +1338,7 @@ class EnemyArena {
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
         from:h.from,to:h.to,band:h.band,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),
-        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
+        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
       blasts:this.blasts.map(({id,x,y,r})=>({id,x:wire(x),y:wire(y),r:wire(r)})),threat:this.threat(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,

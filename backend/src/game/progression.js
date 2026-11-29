@@ -29,6 +29,7 @@ function playerPublic(p, now = Date.now()) {
     sw_speed: p.sw_speed,
     hp: p.hp,
     hpmax: p.hpmax,
+    shieldBreakAt: p.shieldBreakAt,
     lv: p.lv,
     color: p.color,
     mode: p.mode || 'pve',
@@ -45,6 +46,7 @@ function playerRecord(p) {
     hpmax: p.hpmax,
     shield: p.shield,
     shieldUntil: p.shieldUntil,
+    shieldBreakAt: p.shieldBreakAt,
     reviveUsed: p.reviveUsed,
     invulnerableUntil: p.invulnerableUntil,
     augments: p.augments,
@@ -74,6 +76,7 @@ function damageSync(id, amount, now = Date.now()) {
     reviveUsed: !!p.reviveUsed,
   };
   Object.assign(p, change);
+  if (before.shield > 0 && change.shield === 0) p.shieldBreakAt = now;
   return { before, after: { ...change, hpmax: p.hpmax } };
 }
 

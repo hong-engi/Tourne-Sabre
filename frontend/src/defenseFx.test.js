@@ -1,7 +1,17 @@
 import {makeLabPlayer} from './LabStage';
 import {activate} from './skills';
-import {defenseState,drawDefenseFx} from './defenseFx';
+import {absorbLabDamage,defenseState,drawDefenseFx} from './defenseFx';
 const rules=require('./gameRules');
+
+test('lab damage breaks an active shield once and applies only overflow',()=>{
+  const p={shield:20,shieldUntil:2000};
+  expect(absorbLabDamage(p,10,1000)).toEqual({damage:0,shieldBroken:false});
+  expect(absorbLabDamage(p,15,1100)).toEqual({damage:5,shieldBroken:true});
+  expect(absorbLabDamage(p,15,1200)).toEqual({damage:15,shieldBroken:false});
+  p.shield=20;
+  expect(absorbLabDamage(p,10,2000)).toEqual({damage:10,shieldBroken:false});
+  expect(p.shield).toBe(0);
+});
 
 test('parry cast immediately shows the counter window, then guard, and can restart without cooldown',()=>{
   const p=makeLabPlayer({loadout:['parryStance','reverse','giant','accel']});

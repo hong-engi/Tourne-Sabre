@@ -13,6 +13,10 @@ DEST = HERE.parents[1] / 'src/assets/pixel/effects'
 KINDS = ('sickle', 'wheel', 'seed', 'glass', 'feather')
 SECOND_BATCH = ('spit', 'lantern', 'mud', 'frost', 'spark', 'cannonball', 'potion')
 THIRD_BATCH = ('crescent', 'phoenix', 'impact')
+FOURTH_BATCH = ('shield-break',)
+FIFTH_BATCH = ('root-burst', 'root-strand', 'root-bog', 'forge-slam', 'forge-flame')
+SIXTH_BATCH = ('flame-jet', 'burrow-strike', 'rhythm-bar', 'resonance-ripple', 'wind-wisp', 'seed-trap', 'potion-splash')
+LARGE_EFFECTS = ('root-strand', 'root-bog', 'forge-flame', 'flame-jet', 'rhythm-bar')
 OUTLINE = (16, 24, 35, 255)
 
 def binary_alpha(im):
@@ -25,7 +29,8 @@ def prepare(kind, process):
     source = source.crop(alpha.getbbox())
     buf = io.BytesIO()
     source.save(buf, format='PNG')
-    step = max(source.size) / (48 if kind in THIRD_BATCH else 32)
+    cells = 64 if kind in LARGE_EFFECTS else 48 if kind in THIRD_BATCH + FOURTH_BATCH + FIFTH_BATCH + SIXTH_BATCH else 32
+    step = max(source.size) / cells
     result = process(buf.getvalue(), mode='full', force_step=step)
     fixed = Image.open(io.BytesIO(result['png'])).convert('RGBA')
     fixed.save(HERE / f'{kind}-fixer.png')
@@ -83,7 +88,8 @@ def variant(image, source_kind, target_hue):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('fixer_python')
-    batches = {'first': KINDS, 'second': SECOND_BATCH, 'third': THIRD_BATCH}
+    batches = {'first': KINDS, 'second': SECOND_BATCH, 'third': THIRD_BATCH,
+               'fourth': FOURTH_BATCH, 'fifth': FIFTH_BATCH, 'sixth': SIXTH_BATCH}
     parser.add_argument('--batch', choices=batches, default='first')
     args = parser.parse_args()
     sys.path.insert(0, args.fixer_python)
@@ -103,18 +109,23 @@ if __name__ == '__main__':
             results[name] = {'source': base, 'hue': hue, 'colors': colors, 'size': frame.size}
             frames[name] = frame
         del frames['potion']
-    sheet = Image.new('RGB', (650, 120), '#172931')
-    if len(frames) > 5:
-        sheet = Image.new('RGB', (650, 120*((len(frames)+4)//5)), '#172931')
+    large_preview = args.batch in ('fourth', 'fifth', 'sixth')
+    cell_w, cell_h = (195, 130) if large_preview else (130, 120)
+    sheet = Image.new('RGB', (cell_w*min(len(frames),5), cell_h*((len(frames)+4)//5)), '#172931')
     draw = ImageDraw.Draw(sheet)
     for i, (kind, out) in enumerate(frames.items()):
-        x, y = 130*(i%5),120*(i//5)
-        for j, size in enumerate((16, 24, 32)):
+        x, y = cell_w*(i%5),cell_h*(i//5)
+        sizes = (32, 40, 86) if large_preview else (16, 24, 32)
+        for j, size in enumerate(sizes):
             factor = size / max(out.size)
             reduced = out.resize(tuple(round(v*factor) for v in out.size), Image.Resampling.NEAREST)
-            sheet.paste(reduced, (x+8+j*34,y+24), reduced)
-        draw.text((x+8,y+71), kind, fill='white')
-        draw.text((x+8,y+90), '16 / 24 / 32', fill='#adc8cd')
+            if large_preview:
+                sheet.paste(reduced, (x+8+sum(sizes[:j])+j*10,y+6), reduced)
+            else:
+                sheet.paste(reduced, (x+8+j*34,y+24), reduced)
+        label_y = 96 if large_preview else 71
+        draw.text((x+8,y+label_y), kind, fill='white')
+        draw.text((x+8,y+label_y+18), ' / '.join(map(str,sizes)), fill='#adc8cd')
     prefix = '' if args.batch == 'first' else args.batch + '-'
     sheet.save(HERE / f'{prefix}preview.png')
     (HERE / f'{prefix}metadata.json').write_text(json.dumps(results, indent=2) + '\n')

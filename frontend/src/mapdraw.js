@@ -20,6 +20,7 @@ import stormrayUrl from './assets/pixel/stormray.png';
 import centipedeUrl from './assets/pixel/centipede.png';
 import wardenUrl from './assets/pixel/warden.png';
 import gatekeeperUrl from './assets/pixel/gatekeeper.png';
+import gatekeeperBUrl from './assets/pixel/gatekeeper-b.png';
 import duelistUrl from './assets/pixel/duelist.png';
 import alchemistUrl from './assets/pixel/alchemist.png';
 import sicklerUrl from './assets/pixel/sickler.png';
@@ -76,6 +77,23 @@ import potionBlueShotUrl from './assets/pixel/effects/potion-blue.png';
 import crescentUrl from './assets/pixel/effects/crescent.png';
 import phoenixUrl from './assets/pixel/effects/phoenix.png';
 import impactUrl from './assets/pixel/effects/impact.png';
+import shieldBreakUrl from './assets/pixel/effects/shield-break.png';
+import rootBurstUrl from './assets/pixel/effects/root-burst.png';
+import rootStrandUrl from './assets/pixel/effects/root-strand.png';
+import rootBogUrl from './assets/pixel/effects/root-bog.png';
+import forgeSlamUrl from './assets/pixel/effects/forge-slam.png';
+import forgeFlameUrl from './assets/pixel/effects/forge-flame.png';
+import flameJetUrl from './assets/pixel/effects/flame-jet.png';
+import burrowStrikeUrl from './assets/pixel/effects/burrow-strike.png';
+import rhythmBarUrl from './assets/pixel/effects/rhythm-bar.png';
+import resonanceRippleUrl from './assets/pixel/effects/resonance-ripple.png';
+import windWispUrl from './assets/pixel/effects/wind-wisp.png';
+import seedTrapUrl from './assets/pixel/effects/seed-trap.png';
+import potionSplashUrl from './assets/pixel/effects/potion-splash.png';
+import flameJetAnimationUrl from './assets/pixel/effects/flame-jet-animation.png';
+import rootBurstAnimationUrl from './assets/pixel/effects/root-burst-animation.png';
+import resonanceRippleAnimationUrl from './assets/pixel/effects/resonance-ripple-animation.png';
+import {HAZARD_FRAME_COUNTS,hazardFrame} from './hazardAnimation';
 import {createEnemySprite,NEW_ENEMY_ART} from './enemyArt';
 import {ENEMY_NAMES} from './enemyNames';
 import {LEVEL_UP_DURATION,drawLevelUpAura} from './levelUpEffect';
@@ -130,7 +148,7 @@ Object.entries({
   roller: rollerUrl, shotbug: shotbugUrl,
   skeleton: skeletonUrl, salamander: salamanderUrl, sculptor: sculptorUrl, herald: heraldUrl,
   balloon: balloonUrl, snail: snailUrl, masker: maskerUrl,
-  warden: wardenUrl, gatekeeper: gatekeeperUrl, duelist: duelistUrl, alchemist: alchemistUrl,
+  warden: wardenUrl, gatekeeper: gatekeeperUrl, gatekeeperB: gatekeeperBUrl, duelist: duelistUrl, alchemist: alchemistUrl,
   swordsaint: swordsaintUrl, crab: crabUrl, forge: forgeUrl, maestro: maestroUrl,
   rootcrown: rootcrownUrl, stormray: stormrayUrl, centipede: centipedeUrl,
   segment: segmentUrl, egg: eggUrl, pillar: pillarUrl, debris: debrisUrl, balloonPart: balloonPartUrl,
@@ -140,7 +158,13 @@ Object.entries({
   spitShot: spitShotUrl, spitRedShot: spitRedShotUrl, lanternShot: lanternShotUrl,
   mudShot: mudShotUrl, frostShot: frostShotUrl, sparkShot: sparkShotUrl, cannonballShot: cannonballShotUrl,
   potionGreenShot: potionGreenShotUrl, potionRedShot: potionRedShotUrl, potionBlueShot: potionBlueShotUrl,
-  crescent: crescentUrl, phoenix: phoenixUrl, impact: impactUrl,
+  crescent: crescentUrl, phoenix: phoenixUrl, impact: impactUrl, shieldBreak: shieldBreakUrl,
+  rootBurst: rootBurstUrl, rootStrand: rootStrandUrl, rootBog: rootBogUrl,
+  forgeSlam: forgeSlamUrl, forgeFlame: forgeFlameUrl,
+  flameJet: flameJetUrl, burrowStrike: burrowStrikeUrl, rhythmBar: rhythmBarUrl,
+  resonanceRipple: resonanceRippleUrl, windWisp: windWispUrl, seedTrap: seedTrapUrl, potionSplash: potionSplashUrl,
+  flameJetAnimation: flameJetAnimationUrl, rootBurstAnimation: rootBurstAnimationUrl,
+  resonanceRippleAnimation: resonanceRippleAnimationUrl,
   ...Object.fromEntries(XP_PICKUPS.map(tier => [tier.key, tier.url])),
 }).forEach(([key, url]) => {
   const img = new Image();
@@ -155,13 +179,13 @@ function enemySprites() {
   if (!sprites.charger) sprites.charger = createEnemySprite("charger");
   for (const type of ['stalker','bomber','spitter','splitter','mite',...NEW_ENEMY_ART]) if (!sprites[type]) sprites[type] = createEnemySprite(type);
 }
-function sprite(ctx, key, x, y, width, height) {
+function sprite(ctx, key, x, y, width, height, frame=0, frames=1) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return;
+  const sourceW = (img.naturalWidth || img.width) / frames;
+  const sourceH = img.naturalHeight || img.height;
   // Keep reconstructed sprite proportions; do not stretch the native pixel grid.
   if (key !== 'floor') {
-    const sourceW = img.naturalWidth || img.width;
-    const sourceH = img.naturalHeight || img.height;
     const scale = Math.min(width / sourceW, height / sourceH);
     const fittedW = sourceW * scale, fittedH = sourceH * scale;
     x += (width - fittedW) / 2; y += (height - fittedH) / 2;
@@ -174,7 +198,7 @@ function sprite(ctx, key, x, y, width, height) {
   // A CSS filter on the live canvas is re-run on every draw (the mirror clone's
   // trail drew dozens of filtered blades a frame), so bake it into the cache.
   const filter = typeof ctx.filter === 'string' && ctx.filter !== 'none' ? ctx.filter : '';
-  const cacheKey = `${key}:${w}:${h}:${filter}`;
+  const cacheKey = `${key}:${frame}:${w}:${h}:${filter}`;
   let prepared = scaledSprites.get(cacheKey);
   if (!prepared) {
     prepared = document.createElement('canvas');
@@ -182,7 +206,8 @@ function sprite(ctx, key, x, y, width, height) {
     const buffer = prepared.getContext('2d');
     buffer.imageSmoothingEnabled = false;
     if (filter) buffer.filter = filter;
-    buffer.drawImage(img, 0, 0, w, h);
+    if(frames>1)buffer.drawImage(img,frame*sourceW,0,sourceW,sourceH,0,0,w,h);
+    else buffer.drawImage(img, 0, 0, w, h);
     if (scaledSprites.size >= 256) scaledSprites.delete(scaledSprites.keys().next().value);
     scaledSprites.set(cacheKey, prepared);
   }
@@ -235,11 +260,13 @@ let lastPlayer = null;
 let renderPlayers=[];
 let renderEnemies=[];
 const enemyHealth = new Map();
+const seenShieldBreaks = new Map();
 export function resetEffects() {
   effects = [];
   trails.clear();
   lastPlayer = null;
   enemyHealth.clear();
+  seenShieldBreaks.clear();
 }
 export function addEffect(type, pos, text = '', born = performance.now()) {
   // Rapid XP rewards can cross several levels; keep one level-up burst active.
@@ -607,14 +634,14 @@ function hazardShape(ctx,h,radius){
 // never read as enemy warnings. Support fields (sanctuary, banner) are green.
 // `me` centres the view; `hero` owns the zones (the Lab passes its own
 // camera, zone list and knight).
-function paintEffectArt(ctx,key,x,y,size,angle,alpha) {
+function paintEffectArt(ctx,key,x,y,size,angle,alpha,frame=0,frames=1) {
   const image=sprites[key];
   if(!image?.complete||!image.naturalWidth)return false;
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(angle);
   ctx.globalAlpha*=alpha;
-  sprite(ctx,key,-size/2,-size/2,size,size);
+  sprite(ctx,key,-size/2,-size/2,size,size,frame,frames);
   ctx.restore();
   return true;
 }
@@ -779,6 +806,98 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     ctx.restore();
   }
 }
+function hazardSprite(h,reduced){
+  const frame=hazardFrame(h.art,-h.armIn,h.left,reduced);
+  const key=`${h.art}Animation`;
+  const image=sprites[key];
+  if(frame!==null&&image?.complete&&image.naturalWidth)return {key,frame,frames:HAZARD_FRAME_COUNTS[h.art]};
+  return {key:h.art,frame:0,frames:1};
+}
+
+function drawHazardArt(ctx,h,reduced){
+  if(h.art==='gatekeeperSlam'||h.art==='gatekeeperCrack'){
+    const fade=Math.min(1,h.left/130);
+    ctx.save();ctx.globalAlpha=fade;
+    if(h.art==='gatekeeperSlam'){
+      sprite(ctx,'impact',-h.r,-h.r,h.r*2,h.r*2);
+    }else{
+      ctx.rotate(h.angle||0);
+      for(let i=0;i<8;i++){
+        const x=h.length*i/8,w=h.length/8+5,y=(i%2?1:-1)*h.width*.2;
+        ctx.fillStyle='#304554';ctx.fillRect(x,-h.width/2,w,h.width);
+        ctx.fillStyle='#9ac7dd';ctx.fillRect(x,y-3,w,6);
+        ctx.fillStyle='#edf9ff';ctx.fillRect(x,y-1,w,2);
+        sprite(ctx,'impact',x-h.width*.6,-h.width*.6,h.width*1.2,h.width*1.2);
+      }
+    }
+    ctx.restore();return true;
+  }
+  const {key,frame,frames}=hazardSprite(h,reduced),image=sprites[key];
+  if(!image?.complete||!image.naturalWidth||h.kind==='cone'||h.kind==='ring'||h.art==='windWisp')return false;
+  const bog=h.art==='rootBog';
+  const line=h.kind==='line',fire=h.art==='forgeSlam'||h.art==='forgeFlame',rhythm=h.art==='rhythmBar';
+  const fade=bog?Math.min(1,h.left/500):line&&!rhythm?Math.min(1,h.left/(fire?120:220)):.8+.2*Math.min(1,h.left/80);
+  ctx.save();ctx.globalAlpha=fade;
+  hazardShape(ctx,h,0);
+  ctx.fillStyle=bog?'#657b282c':fire?'#ff78223d':rhythm?'#825ba04d':'#ab5c272c';ctx.fill();
+  ctx.strokeStyle=bog?'#a7b46e94':fire?'#ffd09bc9':rhythm?'#e4bcf2be':'#f0c385be';ctx.lineWidth=bog?1:1.5;ctx.stroke();
+  ctx.rotate(h.angle||0);
+  if(line){
+    const count=Math.ceil(h.length/(rhythm?200:h.width*3));
+    const span=h.length/count;
+    for(let i=0;i<count;i++)sprite(ctx,h.art,i*span,-h.width/2,span,h.width);
+  }else{
+    const size=h.r*(h.art==='seedTrap'?1.35:bog||reduced||frames>1?2:1.8+.2*Math.min(1,-h.armIn/65));
+    sprite(ctx,key,-size/2,-size/2,size,size,frame,frames);
+  }
+  ctx.restore();
+  return true;
+}
+
+function drawHazardAccents(ctx,h,radius,reduced){
+  const {key,frame,frames}=hazardSprite(h,reduced),image=sprites[key];
+  if(!image?.complete||!image.naturalWidth)return;
+  const age=-h.armIn;
+  ctx.save();
+  hazardShape(ctx,h,radius);ctx.clip();
+  if(h.kind==='ring'){
+    const gaps=h.gapCount||1,step=TAU/gaps,opening=h.gapSize||0;
+    const span=step-opening;
+    const size=h.band*(h.art==='potionSplash'?1.65:1.85);
+    const marks=Math.max(1,Math.min(20,Math.round(radius*span/(size*1.8))));
+    for(let g=0;g<gaps;g++)for(let i=0;i<marks;i++){
+      const angle=(h.gapAngle||0)+g*step+opening/2+(i+.5)*span/marks;
+      paintEffectArt(ctx,key,Math.cos(angle)*radius,Math.sin(angle)*radius,size,angle,.92,frame,frames);
+    }
+  }else if(h.kind==='cone'){
+    const opacity=frames>1?.9:reduced?.88:.82+.14*Math.sin(age/65);
+    for(const offset of [-.28,0,.28]){
+      const angle=h.angle+offset*h.spread;
+      const length=h.length*(offset===0?.96:.8);
+      ctx.save();ctx.rotate(angle);
+      ctx.globalAlpha=opacity;
+      sprite(ctx,key,0,-length*.32,length,length*.64,frame,frames);
+      ctx.restore();
+    }
+  }else if(h.kind==='circle'){
+    for(let i=0;i<8;i++){
+      const angle=i*TAU/8;
+      const progress=reduced?.6:((age/690+i*.23)%1);
+      const distance=h.r*(.2+.7*progress);
+      paintEffectArt(ctx,h.art,Math.cos(angle)*distance,Math.sin(angle)*distance,h.r*.31,angle,.32+.43*Math.sin(Math.PI*progress));
+    }
+  }else if(h.kind==='line'){
+    ctx.rotate(h.angle);
+    const progress=Math.min(1,age/Math.max(1,h.left+age));
+    for(let i=0;i<3;i++){
+      const fraction=reduced?(i+1)/4:progress-i*.135;
+      if(fraction<0)continue;
+      paintEffectArt(ctx,h.art,h.length*fraction,(i-1)*h.width*.18,h.width*1.65,0,.9-i*.19);
+    }
+  }
+  ctx.restore();
+}
+
 function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
   const elapsed=Math.max(0,time-(source.at||time));
   for(const raw of source.list||[]){
@@ -790,6 +909,9 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     const tint=HAZARD_TINT[h.style]||'255,120,80',warning=h.armIn>0;
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
+    if(!warning&&h.art&&drawHazardArt(ctx,h,reduced)){
+      ctx.restore();continue;
+    }
     if(h.kind==='ring'&&Number.isFinite(h.from)&&Number.isFinite(h.to)){
       const rIn=Math.min(h.from,h.to),rOut=Math.max(h.from,h.to),n=h.gapCount||1,gap=h.gapSize||0;
       ctx.save();ctx.fillStyle=`rgba(${tint},.06)`;ctx.strokeStyle=`rgba(${tint},.22)`;ctx.lineWidth=1;
@@ -891,11 +1013,11 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       ctx.restore();
     }else if(h.kind==='cone'&&h.sweep){
       const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
-      const a0=h.angle-h.spread/2,cur=a0+h.spread*f;
+      const a0=h.angle-h.spread/2,a1=h.angle+h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
       hazardShape(ctx,h,radius);
       ctx.fillStyle=`rgba(${tint},.08)`;ctx.fill();
       ctx.strokeStyle=`rgba(${tint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
-      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,Math.max(a0,cur-.65),cur);ctx.closePath();
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
       ctx.fillStyle=`rgba(${tint},.45)`;ctx.fill();
       ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
@@ -934,6 +1056,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       ctx.fillStyle=h.harmful?`rgba(${tint},${.3+.12*pulse})`:`rgba(${tint},.14)`;ctx.fill();
       ctx.strokeStyle=h.harmful?'rgba(255,230,200,.85)':`rgba(${tint},.45)`;ctx.lineWidth=h.harmful?2.2:1.2;ctx.stroke();
     }
+    if(!warning&&h.art)drawHazardAccents(ctx,h,radius,reduced);
     // Echo afterimage: show a ghostly copy of the player + sword at the recorded spot.
     if(h.style==='echo'&&h.kind==='line'&&Number.isFinite(h.fromX)&&Number.isFinite(h.fromY)){
       const gx=h.fromX-h.x,gy=h.fromY-h.y;
@@ -962,7 +1085,23 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
   }
 }
 const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228']};
-const SPRITE_SCALE={lancer:2.55,banner:2.1,bannerFlag:2.2,flea:1.3,shellback:1.1,hound:1.45,swordsaint:1.4,balloon:1.35,balloonPart:1.35};
+const SPRITE_SCALE={lancer:2.55,banner:2.1,shellback:1.1,swordsaint:1.4,balloon:1.35};
+// [base collision diameter, visible canvas long edge]. Detailed imports need
+// their native pixels preserved; coarse mask sprites keep their existing scale.
+const SPRITE_SIZE={
+  charger:[58,80],stalker:[34,82.5],sickler:[38,62.5],flea:[32,66],
+  shroom:[48,62.5],lantern:[44,62.5],leech:[30,50],bell:[52,62.5],
+  mender:[38,62.5],brood:[46,62.5],seeder:[42,62.5],roller:[44,62.5],
+  shotbug:[40,56.25],hound:[38,82.5],skeleton:[46,60],salamander:[44,62.5],
+  sculptor:[42,62.5],herald:[36,62.5],snail:[44,62.5],masker:[38,62.5],
+  alchemist:[48,75],gatekeeper:[56,75],gatekeeperB:[56,75],
+  rootcrown:[96,125],forge:[84,125],stormray:[80,125],maestro:[72,125],centipede:[60,125],
+  egg:[24,38],balloonPart:[30,51.3],stake:[28,47.5],resobell:[32,47.5],cannon:[32,72],bannerFlag:[32,75.6],
+};
+function enemySpriteExtent(art,r){
+  const size=SPRITE_SIZE[art];
+  return size?r*size[1]/size[0]:r*(SPRITE_SCALE[art]||1);
+}
 const FACED=new Set(['shellback','lancer','magnet','crab','centipede','segment','cannon']);
 function drawOrder(list){
   if(!list.some(e=>e.type==='segment'))return list;
@@ -1250,23 +1389,20 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
   else if(e.burnUntil>Date.now())ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${reduced?1.1:1.1+.2*Math.sin(time/80)})`;
   else if(e.exhausted||e.exhaustUntil>Date.now())ctx.filter='grayscale(.7) brightness(.8)';
-  // Tall, thin imported art (a long spear, a raised banner) is drawn larger so
-  // the body stays readable; the collision radius is unchanged.
-  const drawn=e.r*(SPRITE_SCALE[art]||1);
+  const drawn=enemySpriteExtent(art,e.r);
   if(e.type==='drum'){
     const beat=reduced?1:1+.08*Math.sin(time/110+(e.seed||0));
     circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);
     circle(ctx,0,0,e.r*.62*beat,'#f2dfb0','#c68a3c',1.5);
   }else{
-    sprite(ctx,sprites[art] ? art : 'enemy',-drawn,-drawn,drawn*2,drawn*2);
+    sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.25:0),-drawn,drawn*2,drawn*2);
   }
   ctx.restore();ctx.globalAlpha=1;
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
   if(e.type!=='lantern'&&(e.armor>1||e.phase==='core'))circle(ctx,0,0,e.r+5,null,'#ffd88a99',2);
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
-    // Keep tall equipment sprites clear of the health bar.
-    const barY=e.type==='banner'||e.type==='bannerFlag'?Math.max(e.r+12,drawn+4):e.r+12;
+    const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
     ctx.fillStyle = '#071018'; ctx.fillRect(-w/2,barY,w,5);
     ctx.fillStyle = e.tier==='elite'?'#e6c87f':(e.part&&e.type!=='decoy')?'#9aa7b8':HEALTH_COLORS[e.type] || '#b99adc'; ctx.fillRect(-w/2,barY,w*Math.max(0,e.hp/e.hpmax),5);
     if(e.type==='egg'&&e.hatchLeft!=null){
@@ -1296,6 +1432,18 @@ function feedback(ctx,camera,width,height,time,reduced){
     const impact=['impact','kill','hurt'].includes(fx.type);
     const color=fx.type==='hurt'?'#ff9b87':fx.type==='shield'?'#b0d3fc':fx.type==='level'?'#c4eca6':'#ffe4a4';
     ctx.save();ctx.globalAlpha=Math.max(0,1-t);
+    if(fx.type==='shieldBreak'&&elapsed<320){
+      const age=elapsed/320;
+      const radius=(fx.r||25)+13+(reduced?0:age*17);
+      ctx.globalAlpha=1-age;
+      if(!paintEffectArt(ctx,'shieldBreak',x,y,radius*2.25,0,1)){
+        ctx.strokeStyle='#bcecff';ctx.lineWidth=2.5;
+        for(let i=0;i<3;i++){
+          const angle=i*TAU/3;
+          ctx.beginPath();ctx.arc(x,y,radius,angle,angle+1.2);ctx.stroke();
+        }
+      }
+    }
     if(!reduced){
       if(impact && elapsed<330){
         const age=elapsed/330, count=fx.type==='kill'?18:10;
@@ -1375,12 +1523,20 @@ function feedback(ctx,camera,width,height,time,reduced){
     ctx.restore();
   });
 }
+function showShieldBreak(id,stamp,pos,r,serverNow,time){
+  if(!(stamp>0)||serverNow-stamp>=1000||stamp<=(seenShieldBreaks.get(id)||0))return;
+  seenShieldBreaks.set(id,stamp);
+  addEffect('shieldBreak',{x:pos.x,y:pos.y,r},'',time);
+}
 function drawWorld(ctx, me, size, time, reduced) {
   const {width, height} = size;
   if (!width || !height) return;
   const camera = me ? me.pos : {x: 0, y: 0, idle: true};
   floor(ctx, width, height, camera, time, reduced);
   if (me) {
+    const sNow=map.serverNow?map.serverNow():Date.now();
+    for(const [id,stamp] of seenShieldBreaks)if(sNow-stamp>=1000)seenShieldBreaks.delete(id);
+    showShieldBreak(me.id,me.shieldBreakAt,me.pos,me.r,sNow,time);
     if (lastPlayer && lastPlayer.id === me.id && me.hp < lastPlayer.hp) addEffect('hurt',me.pos,`−${Math.ceil(lastPlayer.hp-me.hp)}`);
     if(lastPlayer && !lastPlayer.reviveUsed && me.reviveUsed)addEffect('level',me.pos,'불사');
     lastPlayer = {id: me.id, hp: me.hp,reviveUsed:me.reviveUsed};
@@ -1395,6 +1551,7 @@ function drawWorld(ctx, me, size, time, reduced) {
       if (enemyHealth.has(row._id) && row.hp < enemyHealth.get(row._id)) addEffect('impact', {id:row._id,x: row.x, y: row.y}, `−${Math.ceil(enemyHealth.get(row._id) - row.hp)}`);
       enemyHealth.set(row._id, row.hp);
       const p = Player.schemaPlayer(row);
+      showShieldBreak(p.id,row.shieldBreakAt,p.pos,p.r,sNow,time);
       const x = width / 2 + p.pos.x - me.pos.x, y = height / 2 + p.pos.y - me.pos.y;
       if (x > -200 && x < width + 200 && y > -200 && y < height + 200) actor(ctx, p, false, x, y, time, reduced);
       else {
@@ -1419,7 +1576,6 @@ function drawWorld(ctx, me, size, time, reduced) {
       const pos=fx.targetId===me.id?me.pos:fx;
       drawLevelUpAura(ctx,width/2+pos.x-camera.x,height/2+pos.y-camera.y,Math.max(0,time-fx.born),reduced,fx.seed);
     });
-    const sNow=map.serverNow?map.serverNow():Date.now();
     if((me.stealthUntil||0)>sNow&&me.stealthOrigin){
       const ox=width/2+me.stealthOrigin.x-camera.x,oy=height/2+me.stealthOrigin.y-camera.y;
       ctx.save();
@@ -1583,7 +1739,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
     }
   }
   const r=info.r||24;
-  const extent=type==='spinner'?Math.max(r*2,115):r*(SPRITE_SCALE[art]||1)*1.35;
+  const extent=type==='spinner'?Math.max(r*2,115):enemySpriteExtent(art,r)*1.35;
   const zoom=Math.min(1.35,Math.max(.38,(Math.min(size.width,size.height)*.36)/Math.max(16,extent)));
   const world={width:size.width/zoom,height:size.height/zoom};
   const me={id:'lab-portrait',pos:{x:0,y:0}};
