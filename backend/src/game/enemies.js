@@ -1020,7 +1020,7 @@ class EnemyArena {
         s.returnStart=s.returnAt;s.returnAt=0;s.outVx=s.vx;s.outVy=s.vy;s.outSpeed=Math.hypot(s.vx,s.vy)||340;
       }
       if(s.returnStart!=null){
-        const t=Math.min(1,Math.max(0,(now-s.returnStart)/450)),k=t*t*(3-2*t);
+        const t=Math.min(1,Math.max(0,(now-s.returnStart)/300)),k=t*t*(3-2*t);
         const src=this.byId(s.sourceId);
         const spd=(s.outSpeed||340)*(s.returnSpeed||1.4);
         let retVx,retVy;
@@ -1038,7 +1038,10 @@ class EnemyArena {
           s.vx=retVx;s.vy=retVy;
         }
         if(k>=0.5&&!s.returning){s.returning=true;s.hitIds=[];}
-        if(s.returning&&src&&Math.hypot(src.x-s.x,src.y-s.y)<Math.max(18,src.r||19)){s.until=0;continue;}
+        if(s.returning&&src){
+          const d=Math.hypot(src.x-s.x,src.y-s.y),step=Math.hypot(s.vx,s.vy)*dt*slow;
+          if(d<=Math.max(10,step*0.75)){s.until=0;src.unarmed=false;continue;}
+        }
       }
       if (s.owner==='enemy'&&s.homing>0&&players.length) {
         const target=players.reduce((b,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?p:b);

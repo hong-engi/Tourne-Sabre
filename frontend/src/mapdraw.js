@@ -1298,7 +1298,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
     if(shot.kind==='spear')sprite(ctx,'lancerSpear',-15,-45,30,90);
     else if(shot.kind==='sabreWave'){if(shot.red)ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';sprite(ctx,'sabre',-24,-62,48,124);}
     else {
-      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?5:1);
+      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11:1);
       sprite(ctx,art,-half,-half,half*2,half*2);
       // A returned shot takes on its owner's colour.
       if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint);}
@@ -1567,7 +1567,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
       spriteSilhouette(ctx,'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff');
       ctx.restore();
     }
-    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*.98,-drawn*.54,drawn*.88,drawn*.88);
+    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.12,-drawn*.68,drawn*1.22,drawn*1.22);
   }
   ctx.restore();ctx.globalAlpha=1;
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).

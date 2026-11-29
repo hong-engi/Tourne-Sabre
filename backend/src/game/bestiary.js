@@ -134,8 +134,8 @@ const AI={
     cycle(A,e,c,{windup:600,active:1850,recover:500,cooldown:1200,ready:()=>c.dist<420,
       start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:24,armAt:c.now+600,until:c.now+600,damage:0,telegraph:true,bar:true});},
       strike:()=>A.addShot(e,{kind:'sickle',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:11,
-        damage:dmg(A,e,13,c.now),until:c.now+4500,returnAt:c.now+750,returnSpeed:1.4,pierce:true})});
-    e.unarmed=e.phase==='active'||(A.projectiles||[]).some(s=>s.kind==='sickle'&&s.sourceId===e.id&&s.until>c.now);
+        damage:dmg(A,e,13,c.now),until:c.now+4500,returnAt:c.now+720,returnSpeed:1.9,pierce:true})});
+    e.unarmed=(A.projectiles||[]).some(s=>s.kind==='sickle'&&s.sourceId===e.id&&s.until>c.now);
     if (e.phase==='hunt') {keepRange(e,c,320,90);aimAt(e,c);} else stop(e);
   },
   // 04 Flea: marks the landing spot, leaps there smoothly, sits stunned after landing.
