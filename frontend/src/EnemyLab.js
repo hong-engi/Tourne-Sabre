@@ -76,11 +76,17 @@ export function IdeaMemo({tab}){
     window.addEventListener('keydown',onKey,true);return ()=>window.removeEventListener('keydown',onKey,true);
   },[]);
   // Hand focus back to whatever field the user was typing in before the hotkey.
-  const close=()=>{
+  const close=useCallback(()=>{
     setOpen(false);
     const back=returnTo.current;returnTo.current=null;
     if(back&&back.isConnected&&back!==document.body)setTimeout(()=>back.focus(),0);
-  };
+  },[]);
+  // Esc closes this box first, before the Lab's own Esc (close item) sees it.
+  useEffect(()=>{
+    if(!open)return;
+    const onKey=e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();close();}};
+    window.addEventListener('keydown',onKey,true);return ()=>window.removeEventListener('keydown',onKey,true);
+  },[open,close]);
   const save=async()=>{
     if(!text.trim())return;
     try{

@@ -79,3 +79,15 @@ test('Cmd+= opens the idea memo from inside a field (Korean layout too), Enter s
   expect(JSON.parse(post[1].body)).toEqual({tab: 'augment', text: '처치 시 검이 하나 더 생김'});
   await waitFor(() => expect(document.activeElement).toBe(other));
 });
+
+test('Esc closes the open idea box first, even when focus is elsewhere', () => {
+  const onEsc=jest.fn();
+  window.addEventListener('keydown', onEsc);
+  render(<IdeaMemo tab="skill" />);
+  fireEvent.click(screen.getByLabelText('새 아이디어 메모'));
+  document.activeElement.blur();
+  fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
+  expect(screen.queryByLabelText('아이디어 내용')).not.toBeInTheDocument();
+  expect(onEsc).not.toHaveBeenCalled();
+  window.removeEventListener('keydown', onEsc);
+});
