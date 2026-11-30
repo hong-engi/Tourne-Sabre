@@ -325,3 +325,8 @@ h1 em { font-style: normal; }
 }
 .settings-option:active { transform: translateY(2px); }
 .settings-option-on { --frame: #82d9ba; --hi: #82d9ba33; background: #142c33; color: #a8f0d4; }
+/* ---------- lobby version label (bottom-left) ---------- */
+.game-version {
+  position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 7;
+  font: 10px/1 var(--font-pixel-sm); letter-spacing: 1px; color: #e2eee0; opacity: 0.55; pointer-events: none; user-select: none;
+}

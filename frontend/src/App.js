@@ -17,6 +17,7 @@ import './pixel-ui.css';
 import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
+import {GAME_VERSION} from './version';
 const {offerCount,xpForLevel}=require('./gameRules');
 
 function formatClock(seconds) {
@@ -198,7 +199,7 @@ export default function App() {
       <Textbox disabled={!connected} easy={easy} autoCast={autoCast} onAutoCastChange={handleAutoCastChange} onJoin={() => {setActive(true); setLastRun(null);}}/>
     </section>
     <Scoreboard highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
-    </div></div>}
+    </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
 
     {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
 

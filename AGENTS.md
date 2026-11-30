@@ -30,6 +30,10 @@ For pixel artwork, first use the existing Web UI as described in [IMAGE_PROCESSI
 
 검증을 전제로 하는 완료 메모 삭제와 큰 변경의 커밋·푸시는 사용자가 직접 검증을 마쳤다고 알려주거나, 요청받은 검증을 통과한 뒤 진행한다.
 
+## Game Version
+
+The lobby shows `v<version>` in the bottom-left corner. The single source is `"version"` in `frontend/package.json` (read at build time via `frontend/.env` → `REACT_APP_VERSION` → `frontend/src/version.js`). To bump it, run `npm version <x.y.z> --no-git-tag-version --prefix frontend` (updates package.json and package-lock.json) and rebuild.
+
 ## Build, Test, and Development Commands
 
 Run commands from the repository root:
