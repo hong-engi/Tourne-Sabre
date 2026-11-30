@@ -473,14 +473,6 @@ function floor(ctx, width, height, camera, time, reduced) {
     ctx.imageSmoothingEnabled = true;
   }
   ctx.fillStyle = '#0b172342'; ctx.fillRect(0, 0, width, height);
-  // Sparse square inlays anchor movement without competing with collectibles.
-  ctx.fillStyle = '#587468';
-  for (let x = Math.floor(left / 768) * 768; x < left + width; x += 768) {
-    for (let y = Math.floor(top / 768) * 768; y < top + height; y += 768) {
-      const sx = Math.round(x - left), sy = Math.round(y - top);
-      ctx.fillRect(sx - 6, sy, 15, 3); ctx.fillRect(sx, sy - 6, 3, 15);
-    }
-  }
   // The actual soft map bounds live at +/- WORLD_LIMIT world units.
   const W = worldLimit(camera.mode);
   ctx.save(); ctx.translate(-left, -top);
@@ -488,8 +480,7 @@ function floor(ctx, width, height, camera, time, reduced) {
   ctx.fillRect(-W-50, -W-50, 2*W+100, 50); ctx.fillRect(-W-50, W, 2*W+100, 50);
   ctx.fillRect(-W-50, -W, 50, 2*W); ctx.fillRect(W, -W, 50, 2*W);
   ctx.strokeStyle = '#d7937370'; ctx.setLineDash([8, 10]); ctx.strokeRect(-W, -W, 2*W, 2*W); ctx.setLineDash([]);
-  ctx.font = '10px monospace'; ctx.fillStyle = '#e8aa8b'; ctx.textAlign = 'center';
-  ctx.fillText('ARENA BOUNDARY', 0, -W+20); ctx.fillText('ARENA BOUNDARY', 0, W-20); ctx.restore();
+  ctx.restore();
   if (camera.idle) {
     for (let i = 0; i < 26; i++) {
       const x = ((i * 237 + 57) % Math.max(1, width));
