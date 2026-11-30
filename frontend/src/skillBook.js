@@ -72,7 +72,7 @@ const EXCLUSIVE = [
   X('Q03','손끝 조종','gold','돌아오는 부메랑이 적을 맞힐 때마다 부메랑 대기시간이 0.25초 줄어듭니다',{vals:{refundMs:250,afterMs:450}}),
   X('Q05','정확한 교점','gold','십자 검흔에 맞은 적에게 0.6초 기절이 추가됩니다.',{vals:{stunMs:600,fullStunMs:1600}}),
   X('Q07','마지막 바늘','gold','바늘비가 적을 0.5초 동안 기절시키며, 마지막 검은 공격력의 300%에 해당하는 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.',{vals:{stunMs:500,bossSlow:.7,bossSlowMs:500},patch:{setTag:{needle4:{power:3,red:true}},cooldownCut:.2}}),
-  {id:'horizon',code:'X-Q08-H',tree:'skill',name:'지평선 절단',tier:'gold',requires:'iaido',exclusive:true,description:'발도의 검선이 길이 600, 폭 120으로 넓어집니다. 공격력의 500%에 해당하는 피해를 주고 3초 동안 기절시킵니다. 재사용 대기시간이 20% 감소합니다.',vals:{length:600,width:120},patch:{setT:{hit:{len:600,w:120}},cooldownCut:.2}},
+  {id:'horizon',code:'X-Q08-H',tree:'skill',name:'지평선 절단',tier:'gold',requires:'iaido',exclusive:true,description:'발도의 검선 길이가 2배가 됩니다. 공격력의 500%에 해당하는 피해를 주고 3초 동안 기절시킵니다. 재사용 대기시간이 20% 감소합니다.',patch:{scaleT:{hit:{len:2}},cooldownCut:.2}},
   X('Q08','납도','gold','발도로 적을 맞히면 잠시 뒤 같은 길을 한 번 더 베어 공격력의 150%에 해당하는 피해를 줍니다. 재사용 대기시간이 20% 감소합니다.',{vals:{delayMs:350,power:1.5},patch:{cooldownCut:.2}}),
   X('Q10','이빨의 왕','prismatic','톱날이 머무는 동안 주변 적을 끌어당기고, 사라질 때 폭발해 주변에 공격력의 180%에 해당하는 피해를 줍니다. 톱날 투척의 재사용 대기시간이 20% 감소합니다.',{vals:{radius:160,power:1.8},patch:{setTag:{saw:{pull:90}},cooldownCut:.2}}),
   X('W01','거인의 뒷날','gold','거대 검을 쓰는 동안 반대편에 본체 검 길이의 70%인 검이 생겨 공격력의 200%에 해당하는 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.',{vals:{cooldownCut:.1,length:.7,offset:.35,power:2}}),
@@ -204,6 +204,7 @@ function specFor(id,owned){
     if (p.addFx) spec.fx=spec.fx.concat(clone(p.addFx));
     if (p.setTag) Object.keys(p.setTag).forEach(function(tag){spec.fx.forEach(function(f){if(f.tag===tag)Object.assign(f,p.setTag[tag]);});});
     if (p.setT) Object.keys(p.setT).forEach(function(t){spec.fx.forEach(function(f){if(f.t===t)Object.assign(f,p.setT[t]);});});
+    if (p.scaleT) Object.keys(p.scaleT).forEach(function(t){spec.fx.forEach(function(f){if(f.t===t)Object.keys(p.scaleT[t]).forEach(function(k){f[k]=Math.round(f[k]*p.scaleT[t][k]);});});});
     if (p.blades) Object.assign(spec.blades,p.blades);
     if (p.cooldownCut) spec.cooldown=Math.round(spec.cooldown*(1-p.cooldownCut));
     ['description','duration','recast','recasts','follow','after'].forEach(function(k){if(p[k]!==undefined)spec[k]=p[k];});

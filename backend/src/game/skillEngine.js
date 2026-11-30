@@ -196,7 +196,7 @@ const methods={
     if (skill==='bladeVeil') sk.veilUntil=now+4000;
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
-    if (skill==='iaido') {sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),len:mod.own.horizon?V.horizon.length:320,w:mod.own.horizon?V.horizon.width:110,hit:false};}
+    if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),len:cut.len,w:cut.w,hit:false};}
     if (spec&&spec.blades) {sk.activeUntil=sk.activeUntil||{};sk.activeUntil[skill]=now+spec.blades.ms;}
     if (skill==='giant') {sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giant=now+mod.giantDuration;}
     this.movedAugmentHooks(ctx,skill);

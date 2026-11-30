@@ -202,7 +202,7 @@ test('turret copies cast expansion skills with their exclusive augments at the t
  const burst={kind:'cast',id:'iaido',x:900,y:0,ox:900,oy:0,dx:1,dy:0,source:'turret-1'};
  a.attack({...q,poses:[pose],bursts:[burst]},1000);
  const zones=a.zones.filter(z=>z.skill==='iaido');
- assert.ok(zones.length>=1&&zones.every(z=>z.len===600),'exclusive augment patches the slash');
+ assert.ok(zones.length>=1&&zones.every(z=>z.len===640),'exclusive augment patches the slash');
  assert.ok(zones.every(z=>z.x===900&&z.base===10),'all effects originate at the turret and deal 100%');
  const count=a.zones.length;a.attack({...q,poses:[pose],bursts:[burst]},1050);assert.equal(a.zones.length,count,'turret cooldown enforced');
 });

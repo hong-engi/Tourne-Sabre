@@ -26,9 +26,9 @@ test('heavy critical chance is rolled once per strike and also applies to skill 
  rolls.splice(0,rolls.length,.11,.05,.05);
  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
  assert.equal(a.attack(swing,1000).hits[0].damage,10);
- assert.equal(a.attack(swing,1250).hits[0].damage,25);
+ assert.equal(a.attack(swing,1250).hits[0].damage,Math.round(10*(2+require('../../../frontend/src/gameRules').AUGMENT_VALS.heavyCrit.critDamage)));
  a.damageEnemy(e,10,'p');
- assert.equal(a.attack({...player,sw_angle:Math.PI},1500).hits[0].damage,25);
+ assert.equal(a.attack({...player,sw_angle:Math.PI},1500).hits[0].damage,Math.round(10*(2+require('../../../frontend/src/gameRules').AUGMENT_VALS.heavyCrit.critDamage)));
 });
 test('reversal bonus applies to five hits; a new Q token refreshes it',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['reverse'],skillState:{reverseToken:1}};const e=a.spawn(player,'charger');e.hp=500;e.x=0;e.y=-90;
@@ -196,7 +196,8 @@ test('berserk tiers, glass cannon empty bar and tempest invulnerability',()=>{
 
 test('crit augments, guillotine, brink and gravity rework',()=>{
  const {modifiers}=require('../../../frontend/src/gameRules');
- assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,4.5);
+ const AV=require('../../../frontend/src/gameRules').AUGMENT_VALS;
+ assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,modifiers(['heavyCrit','heavyCrit']).critDamage*AV.critLord.critDamage);
  assert.equal(modifiers(['blinkStrike']).blinkCooldown,.8);
  const g=new EnemyArena(()=>.99);g.nextSpawn=Infinity;const gpl={...p(),augments:['guillotine']};
  const ge=g.spawn(gpl,'charger');ge.hpmax=100;ge.hp=25;ge.x=0;ge.y=-90;
@@ -213,11 +214,11 @@ test('crit augments, guillotine, brink and gravity rework',()=>{
  const gf=gr.spawn(grpl,'charger');gf.hp=gf.hpmax=500;gf.x=200;gf.y=0;
  gr.step([grpl],1000);assert.equal(gf.hp,492);
 });
-test('피의 치명 heals 2% max HP only when a critical hit kills',()=>{
+test('피의 치명 heals a share of max HP only when a critical hit kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),hp:20,hpmax:200,augments:['critHeal']};
  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
  const foe=a.spawn(player,'charger');foe.x=0;foe.y=-90;foe.hp=foe.hpmax=15;
- assert.equal(a.attack(swing,1000).heal,4);
+ assert.equal(a.attack(swing,1000).heal,Math.round(200*require('../../../frontend/src/gameRules').AUGMENT_VALS.critHeal.heal));
  const survivor=a.spawn(player,'charger');survivor.x=0;survivor.y=-90;survivor.hp=survivor.hpmax=500;
  assert.equal(a.attack(swing,1100).heal,0,'critical non-kills do not heal');
 });
