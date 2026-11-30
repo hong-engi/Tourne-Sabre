@@ -864,12 +864,25 @@ function paintProcessedEffect(ctx,key,x,y,size,age=0,options={}){
     effectFrame(spec,age,options),spec.frames);
 }
 
+function followAnchor(owner,hero,me){
+  for(const p of [hero,me])if(p&&p.pos&&p.id===owner)return p.pos;
+  for(let i=0;i<renderPlayers.length;i++){const p=renderPlayers[i];if(p._id===owner&&Number.isFinite(p.x))return p;}
+  return null;
+}
+
 function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   const sz=source||{list:[]},elapsed=Math.max(0,time-(sz.at||time));
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
   for(const raw of sz.list||[]){
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(z.left<0)continue;
+    if(z.follow){
+      // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
+      // drawn, not the server's last snapshot: the local hero is the
+      // client-predicted position, others the interpolated one.
+      const anchor=followAnchor(z.owner,hero,me);
+      if(anchor){z.x=anchor.x;z.y=anchor.y;}
+    }
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const own=z.owner===hero.id,tint=z.support?'140,220,150':own?'120,230,220':'190,160,255';
