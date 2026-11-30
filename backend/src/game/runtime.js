@@ -199,7 +199,8 @@ function filterStateForPlayer(state, me, range = 1600) {
   const inRange = (x, y, pad = 0) => Math.abs((x || 0) - mx) <= range + pad && Math.abs((y || 0) - my) <= range + pad;
   return {
     ...state,
-    enemies: state.enemies.filter(e => e.tier === 'boss' || inRange(e.x, e.y, e.r || 0)),
+    // Bosses and elites stay visible at any range so the minimap can show them.
+    enemies: state.enemies.filter(e => e.tier === 'boss' || e.tier === 'elite' || inRange(e.x, e.y, e.r || 0)),
     projectiles: state.projectiles.filter(s => inRange(s.x, s.y, 120)),
     hazards: state.hazards.filter(h => inRange(h.x, h.y, h.r || h.length || 0)),
     blasts: state.blasts.filter(b => inRange(b.x, b.y, b.r || 0)),

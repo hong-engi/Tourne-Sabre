@@ -174,8 +174,10 @@ class EnemyLab {
     const {arena,dummy}=sim;
     sim.seen=now;
     if (now-sim.clock>1500) sim.clock=now-100;
-    if (Number.isFinite(input.x)) dummy.x=Math.max(-2900,Math.min(2900,input.x));
-    if (Number.isFinite(input.y)) dummy.y=Math.max(-2900,Math.min(2900,input.y));
+    // Lab arenas are PvE-sized: keep the dummy inside the same walls as its enemies.
+    const edge=rules.worldLimit(arena.mode)-25;
+    if (Number.isFinite(input.x)) dummy.x=Math.max(-edge,Math.min(edge,input.x));
+    if (Number.isFinite(input.y)) dummy.y=Math.max(-edge,Math.min(edge,input.y));
     if (Number.isFinite(input.vx)) dummy.vx=input.vx;
     if (Number.isFinite(input.vy)) dummy.vy=input.vy;
     if (Number.isFinite(input.sw_angle)) dummy.sw_angle=input.sw_angle;

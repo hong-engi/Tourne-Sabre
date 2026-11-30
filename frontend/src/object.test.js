@@ -3,7 +3,7 @@ import {Player} from './object';
 test('player bounds follow the active game mode',()=>{
   const p=new Player('test');
   p.pos.x=3500;p.pos.y=-3500;p.bound();
-  expect(p.pos).toMatchObject({x:2175,y:-2175});
+  expect(p.pos).toMatchObject({x:1175,y:-1175});
   p.mode='pvp';p.pos.x=3500;p.pos.y=-3500;p.bound();
   expect(p.pos).toMatchObject({x:2975,y:-2975});
 });

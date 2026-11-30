@@ -1,10 +1,10 @@
 const {WORLD_LIMIT,separateBodies,predictPlayer}=require('./bodyPhysics');
 
 test('body separation keeps the pve default and applies pvp arena bounds',()=>{
-  expect(WORLD_LIMIT).toBe(2200);
+  expect(WORLD_LIMIT).toBe(1200);
   const pve={id:'pve',x:4000,y:-4000,r:25};
   separateBodies([pve]);
-  expect(pve).toMatchObject({x:2175,y:-2175});
+  expect(pve).toMatchObject({x:1175,y:-1175});
 
   const pvp={id:'pvp',x:4000,y:-4000,r:25};
   separateBodies([pvp],{mode:'pvp'});
@@ -15,7 +15,7 @@ test('player prediction infers mode-specific bounds from the player',()=>{
   const obstacle={id:'wall',x:3000,y:0,r:25,hp:100};
   const pve={id:'pve',mode:'pve',pos:{x:3000,y:0},r:25,speed:{x:0,y:0}};
   predictPlayer(pve,[obstacle]);
-  expect(pve.pos.x).toBeLessThanOrEqual(2175);
+  expect(pve.pos.x).toBeLessThanOrEqual(1175);
 
   const pvp={id:'pvp',mode:'pvp',pos:{x:3000,y:0},r:25,speed:{x:0,y:0}};
   predictPlayer(pvp,[obstacle]);

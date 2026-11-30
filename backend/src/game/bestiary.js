@@ -6,6 +6,8 @@
 const TAU=Math.PI*2;
 const DEG=Math.PI/180;
 const worldLimit=require('../../../frontend/src/gameRules').worldLimit;
+// Usable half-width of this arena's square, `pad` units inside the wall.
+const edgeOf=(A,pad=0)=>worldLimit(A&&A.mode)-pad;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
@@ -221,7 +223,7 @@ const AI={
         e.tpFromX=e.x;e.tpFromY=e.y;e.tpAt=c.now;
         const curA=Math.atan2(e.y-c.p.y,e.x-c.p.x),side=A.random()<.5?1:-1;
         const a=curA+side*(1.5+A.random()*1.0),d=220+A.random()*80;
-        e.x=clamp(c.p.x+Math.cos(a)*d,-2050,2050);e.y=clamp(c.p.y+Math.sin(a)*d,-2050,2050);
+        e.x=clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150));e.y=clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150));
       }});
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
@@ -328,7 +330,7 @@ const AI={
         const baseA=Math.atan2(-c.ny,-c.nx);
         for (let i=0;i<n;i++) {
           const a=baseA+(i-(n-1)/2)*.55,d=e.r+16;
-          const egg=A.spawnPart(e,'egg',{x:clamp(e.x+Math.cos(a)*d,-2050,2050),y:clamp(e.y+Math.sin(a)*d,-2050,2050)},c.now);
+          const egg=A.spawnPart(e,'egg',{x:clamp(e.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(e.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},c.now);
           egg.motherId=e.id;egg.hatchAt=c.now+2200;egg.keepAfterParent=true;
         }
       }});
@@ -500,8 +502,8 @@ const AI={
   pillar(A,e,c){
     if (e.slideUntil&&c.now<e.slideUntil) {
       const drag=Math.exp(-3.2*c.dt);
-      e.x=clamp(e.x+e.slideVx*c.dt,-2900,2900);
-      e.y=clamp(e.y+e.slideVy*c.dt,-2900,2900);
+      e.x=clamp(e.x+e.slideVx*c.dt,-edgeOf(A,100),edgeOf(A,100));
+      e.y=clamp(e.y+e.slideVy*c.dt,-edgeOf(A,100),edgeOf(A,100));
       e.slideVx*=drag;e.slideVy*=drag;
       e.vx=e.slideVx;e.vy=e.slideVy;
       for (const p of c.players) {
@@ -526,7 +528,7 @@ const AI={
       stop(e);
       if (now>=e.phaseUntil) {
         e.phase='hunt';e.nextAttack=now+9000;
-        const a=Math.atan2(e.y-c.p.y,e.x-c.p.x),x=clamp(c.p.x+Math.cos(a)*520,-2050,2050),y=clamp(c.p.y+Math.sin(a)*520,-2050,2050);
+        const a=Math.atan2(e.y-c.p.y,e.x-c.p.x),x=clamp(c.p.x+Math.cos(a)*520,-edgeOf(A,150),edgeOf(A,150)),y=clamp(c.p.y+Math.sin(a)*520,-edgeOf(A,150),edgeOf(A,150));
         e.arriveAt=now+1300;e.arriveX=x;e.arriveY=y;
         A.addHazard(e,{kind:'circle',x,y,r:60,armAt:now+1300,until:now+1300,damage:0,marker:true});
       }
@@ -539,7 +541,7 @@ const AI={
       for (let i=0;i<count;i++) {
         const a=i*TAU/count,d=count>1?34:0;
         const pick=A.random()<.1?ELITES[Math.floor(A.random()*ELITES.length)]:A.pickType(e.level,['herald']);
-        const reinforcement=A.spawn(c.p,pick,now,{x:clamp(e.arriveX+Math.cos(a)*d,-2050,2050),y:clamp(e.arriveY+Math.sin(a)*d,-2050,2050)},e.level);
+        const reinforcement=A.spawn(c.p,pick,now,{x:clamp(e.arriveX+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(e.arriveY+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},e.level);
         reinforcement.xp=0;
       }
     }
@@ -598,7 +600,7 @@ const AI={
       const baseA=Math.atan2(e.y-c.p.y,e.x-c.p.x),d=Math.max(180,Math.min(280,c.dist));
       for (const off of [TAU/3,2*TAU/3]) {
         const a=baseA+off;
-        A.spawnPart(e,'decoy',{x:clamp(c.p.x+Math.cos(a)*d,-2050,2050),y:clamp(c.p.y+Math.sin(a)*d,-2050,2050)},now);
+        A.spawnPart(e,'decoy',{x:clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},now);
       }
     }
     cycle(A,e,c,{windup:450,recover:700,cooldown:1600,ready:()=>c.dist<460,
@@ -641,7 +643,7 @@ const AI={
     if (!e.pendingStake&&stakes.length<5&&now>=(e.regrowAt||0)) {
       const side=(e.stakeSide=-(e.stakeSide||1));
       const a=Math.atan2(c.ny,c.nx)+side*(.8+A.random()*.6),d=150+A.random()*90;
-      const sx=clamp(c.p.x+Math.cos(a)*d,-2050,2050),sy=clamp(c.p.y+Math.sin(a)*d,-2050,2050);
+      const sx=clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),sy=clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150));
       e.pendingStake={x:sx,y:sy,at:now+700};
       A.addHazard(e,{kind:'circle',x:sx,y:sy,r:65,armAt:now+700,until:now+850,damage:dmg(A,e,24,now),chain:true});
       e.regrowAt=now+(stakes.length<2?2200:3800);
@@ -913,7 +915,7 @@ const AI={
         const turrets=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='forgeTurret');
         if (enraged) for (const side of [-1,1]) {
           if (turrets.length>=2||turrets.some(t=>t.side===side)) continue;
-          const a=e.facing+side*1.1,lim=worldLimit('pve')-150,tx=clamp(e.x+Math.cos(a)*120,-lim,lim),ty=clamp(e.y+Math.sin(a)*120,-lim,lim);
+          const a=e.facing+side*1.1,lim=edgeOf(A,150),tx=clamp(e.x+Math.cos(a)*120,-lim,lim),ty=clamp(e.y+Math.sin(a)*120,-lim,lim);
           A.addHazard(e,{kind:'circle',x:tx,y:ty,r:24,armAt:now+400,until:now+400,damage:0,marker:true});
           const t=A.spawnPart(e,'forgeTurret',{x:tx,y:ty},now);
           t.side=side;t.expireAt=now+14000;t.nextShot=now+900;turrets.push(t);
@@ -953,7 +955,7 @@ const AI={
         const spawnCount=Math.min(enraged?3:2,Math.max(0,4-activeDrums));
         for (let i=0;i<spawnCount;i++) {
           const a=A.random()*TAU,d=65+A.random()*45;
-          const dr=A.spawnPart(e,'drum',{x:clamp(e.x+Math.cos(a)*d,-2050,2050),y:clamp(e.y+Math.sin(a)*d,-2050,2050)},now);
+          const dr=A.spawnPart(e,'drum',{x:clamp(e.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(e.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},now);
           dr.expireAt=now+9000;dr.nextAttack=now+500+i*350;
         }
         phase(e,'windup',900,now);
@@ -1075,7 +1077,7 @@ const AI={
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,armAt:now+600,until:now+3200,damage:0,effect:'push',force:180,wind:true,art:'windWisp'});
         const chicks=A.enemies.filter(o=>o.summonerId===e.id&&o.hp>0).length;
         for (let i=chicks;i<(enraged?4:3);i++) {
-          const a=i*TAU/4,g=A.spawn(c.p,'leech',now,{x:clamp(e.x+Math.cos(a)*90,-2050,2050),y:clamp(e.y+Math.sin(a)*90,-2050,2050)});
+          const a=i*TAU/4,g=A.spawn(c.p,'leech',now,{x:clamp(e.x+Math.cos(a)*90,-edgeOf(A,150),edgeOf(A,150)),y:clamp(e.y+Math.sin(a)*90,-edgeOf(A,150),edgeOf(A,150))});
           g.summonerId=e.id;g.xp=0;
         }
         phase(e,'windup',1200,now);
@@ -1124,7 +1126,7 @@ const AI={
         }});
         phase(e,'windup',1200+cannons.length*400,now);
       } else if (e.pattern===2) {
-        for (const side of [-1,1]) {const d=A.spawnPart(e,'debris',{x:clamp(e.x+(c.nx*.5-c.ny*side)*200,-2050,2050),y:clamp(e.y+(c.ny*.5+c.nx*side)*200,-2050,2050)},now);d.expireAt=now+11000;}
+        for (const side of [-1,1]) {const d=A.spawnPart(e,'debris',{x:clamp(e.x+(c.nx*.5-c.ny*side)*200,-edgeOf(A,150),edgeOf(A,150)),y:clamp(e.y+(c.ny*.5+c.nx*side)*200,-edgeOf(A,150),edgeOf(A,150))},now);d.expireAt=now+11000;}
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:170,armAt:now+800,until:now+950,damage:dmg(A,e,24,now)});
         phase(e,'windup',950,now);
       } else if (e.pattern===3&&cannons.length) {
@@ -1180,7 +1182,7 @@ const AI={
     if (now>=(e.nextAttack||0)&&c.dist<650) {
       e.pattern=((e.pattern||0)+1)%2;aimAt(e,c);e.targetId=String(c.p._id);
       if (e.pattern===1) {
-        const len=Math.min(700,c.dist+260),ex=clamp(e.x+e.aimX*len,-2900,2900),ey=clamp(e.y+e.aimY*len,-2900,2900);
+        const len=Math.min(700,c.dist+260),ex=clamp(e.x+e.aimX*len,-edgeOf(A,100),edgeOf(A,100)),ey=clamp(e.y+e.aimY*len,-edgeOf(A,100),edgeOf(A,100));
         e.runEndX=ex;e.runEndY=ey;e.running=true;
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.hypot(ex-e.x,ey-e.y),width:64,armAt:now+1100,until:now+1100+len/420*1000+500,damage:dmg(A,e,22,now),arrow:true});
         phase(e,'windup',1100,now);

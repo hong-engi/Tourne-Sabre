@@ -1441,12 +1441,16 @@ function bossBar(ctx,size,me,zoom=1){
   if(!boss)return;
   const group=renderEnemies.filter(e=>e.hp>0&&(e.id===boss.id||(boss.type==='gatekeeper'&&e.id===boss.pairId)));
   const health=group.reduce((n,e)=>n+e.hp,0),maximum=boss.hpmax*(boss.type==='gatekeeper'?2:1);
-  const w=Math.min(520,size.width-48),x=(size.width-w)/2,y=(size.width<640||size.height<520)?74:86;
+  let w=Math.min(520,size.width-48),x=(size.width-w)/2;const y=(size.width<640||size.height<520)?74:86;
+  // Keep clear of the top-right minimap: on narrow screens centre the bar in
+  // the space left of it instead.
+  const reserve=(size.width<=410||size.height<=430||size.width<640)?132:172;
+  if(x+w>size.width-reserve){const room=size.width-reserve-24;w=Math.max(120,Math.min(w,room));x=24+(room-w)/2;}
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
   ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,health/maximum),8);
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f3e2c8';ctx.shadowColor='#050b10';ctx.shadowBlur=4;
-  ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,size.width/2,y-8);
+  ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,x+w/2,y-8);
   if(me&&me.pos){
     const dx=(boss.x-me.pos.x)*zoom,dy=(boss.y-me.pos.y)*zoom;
     const sx=size.width/2+dx,sy=size.height/2+dy,pad=38;
@@ -1980,8 +1984,10 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     else drawPlayerDeath(ctx, me, width / 2, height / 2, deathElapsed, reduced);
     feedback(ctx, camera, width, height, time, reduced);
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
-    if (Math.abs(me.pos.x) > 2800 || Math.abs(me.pos.y) > 2800) {
-      ctx.fillStyle = '#eab294'; ctx.textAlign = 'center'; ctx.font = '11px monospace, sans-serif'; ctx.fillText('ARENA EDGE · RETURN TO THE FIGHT', width / 2, height - 110);
+    // Only while pressed against the wall (the minimap shows the edges otherwise).
+    const edgeWarn = worldLimit(me.mode) - (me.r || 25) - 40;
+    if (Math.abs(me.pos.x) > edgeWarn || Math.abs(me.pos.y) > edgeWarn) {
+      ctx.fillStyle = '#eab294'; ctx.textAlign = 'center'; ctx.font = '11px monospace, sans-serif'; ctx.fillText('ARENA EDGE · RETURN TO THE FIGHT', width / 2, height - 170);
     }
   }
 

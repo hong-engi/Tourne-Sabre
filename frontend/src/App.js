@@ -5,6 +5,7 @@ import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
 import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
 import Scoreboard from './Scoreboard';
+import Minimap from './Minimap';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
@@ -185,6 +186,7 @@ export default function App() {
     {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
 
     {active && hud && <div className="mode-hud" aria-label="게임 모드 상태">
+      <Minimap touch={touchMode}/>
       <div className="mode-hud-row">
         <span className={`mode-badge ${isPvp?'mode-pvp':'mode-pve'}`}>{isPvp ? 'PvP 멀티' : 'PvE 솔로'}</span>
         {hud.easy && <span className="mode-badge mode-easy" title={isPvp ? 'PvP에서는 쫄보 모드 효과가 적용되지 않습니다.' : '체력 1.5배 · 적 체력 절반 · 경험치 2배'}>{isPvp ? '쫄보 (PvP 미적용)' : '쫄보 모드'}</span>}

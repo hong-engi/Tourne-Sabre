@@ -13,10 +13,11 @@ const REWIND_MS=450;
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
 const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
-// PvE boss arena: the field closes from 1100 to 560 around player and boss.
+// PvE boss arena: the field closes from 1100 to 560 around player and boss
+// (centre kept BOSS_RING_R inside the walls, see makeBossRing).
 const BOSS_VACUUM_MS=1000;
 const BOSS_RING_R=560,BOSS_RING_FROM=1100,BOSS_RING_SHRINK_MS=3500;
-const worldEdge=(mode)=>typeof worldLimit==='function'?worldLimit(mode):(mode==='pvp'?3000:2200);
+const worldEdge=(mode)=>worldLimit(mode);
 const clampWorld=(v,mode,r=0)=>Math.max(-worldEdge(mode)+r,Math.min(worldEdge(mode)-r,v));
 const STALKER_RANGE=520,STALKER_RAMP_RATE=60,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
@@ -436,11 +437,18 @@ class EnemyArena {
         if (near<fewest) {fewest=near;angle=cand;}
       }
       const distance = 440 + this.random() * 180;
+      // Near a wall the clamp can pull a spawn right onto the player; on the
+      // small PvE field keep trying bearings until it lands at a fair range.
+      let fallback=null;
       for(let attempt=0;attempt<24;attempt++){
         const a=angle+attempt*2.399963;
         spawnX=clampWorld(player.x+Math.cos(a)*(distance+attempt*2),this.mode,spec.r);
         spawnY=clampWorld(player.y+Math.sin(a)*(distance+attempt*2),this.mode,spec.r);
-        if(this.enemies.every(e=>Math.hypot(e.x-spawnX,e.y-spawnY)>e.r+spec.r+8))break;
+        const free=this.enemies.every(e=>Math.hypot(e.x-spawnX,e.y-spawnY)>e.r+spec.r+8);
+        const far=Math.hypot(spawnX-player.x,spawnY-player.y)>=distance*.7;
+        if(free&&far)break;
+        if(far&&!fallback)fallback={x:spawnX,y:spawnY};
+        if(attempt===23&&fallback){spawnX=fallback.x;spawnY=fallback.y;}
       }
     }
     const hp=Math.max(1,Math.round(spec.hp*(spec.tier==='elite'||spec.tier==='boss'?scale.eliteHp:scale.hp)*this.enemyHpScale));
@@ -822,19 +830,17 @@ class EnemyArena {
             continue;
           }
           const player = players[Math.floor(this.random()*players.length)];
-          const a=this.random()*Math.PI*2,d=encounter.tier==='boss'?520:460;
           const type=encounter.tier==='elite'?this.eliteFor(m):encounter.type;
-          const foe=this.spawn(player,type,now,{x:clampWorld(player.x+Math.cos(a)*d,this.mode,40),y:clampWorld(player.y+Math.sin(a)*d,this.mode,40)},m);
+          const foe=this.spawn(player,type,now,this.aroundPlayer(player,encounter.tier==='boss'?520:460),m);
           // Boss fights close the field into a ring around player and boss.
-          if (encounter.tier==='boss') this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
+          if (encounter.tier==='boss') this.bossRing=this.makeBossRing(player,foe,now);
         }
       }
       if (this.bossDelay&&now>=this.bossDelay.at) {
         const {m,encounter}=this.bossDelay;this.bossDelay=null;
         const player = players[Math.floor(this.random()*players.length)];
-        const a=this.random()*Math.PI*2,d=520;
-        const foe=this.spawn(player,encounter.type,now,{x:clampWorld(player.x+Math.cos(a)*d,this.mode,40),y:clampWorld(player.y+Math.sin(a)*d,this.mode,40)},m);
-        this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
+        const foe=this.spawn(player,encounter.type,now,this.aroundPlayer(player,520),m);
+        this.bossRing=this.makeBossRing(player,foe,now);
       }
     } else {
       const topPlayer = players.reduce((best, p) => (p.lv || 1) > (best.lv || 1) ? p : best, players[0]);
@@ -920,10 +926,11 @@ class EnemyArena {
       }
       if (e.type!=='swordsaint') {e.angularVelocity=2.7*slow;e.angle += dt * 2.7*slow;}
       const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow};
-      if (dist > 1400 && !e.part && !spec.fixed && !e.tier) {
-        const a = this.random() * Math.PI * 2;
-        e.x = clampWorld(p.x + Math.cos(a) * 600,this.mode,e.r);
-        e.y = clampWorld(p.y + Math.sin(a) * 600,this.mode,e.r);
+      // Leash: stragglers too far behind are moved back near the player
+      // (shorter on the smaller PvE field so they return before crossing it).
+      if (dist > (this.mode==='pvp'?1400:1000) && !e.part && !spec.fixed && !e.tier) {
+        const at=this.aroundPlayer(p,600,e.r);
+        e.x = at.x; e.y = at.y;
         e.vx = 0; e.vy = 0; e.phase = 'hunt'; return;
       }
       // Exhausted enemies cannot dash/lunge/charge: an ongoing dash is cut short.
@@ -1290,6 +1297,27 @@ class EnemyArena {
     const orbEvents=this.stepOrbs(players,dt,now);
     const resolved=this.decoyDamage(damage,now);
     return orbEvents.length?resolved.concat(orbEvents):resolved;
+  }
+  // A point `d` from the player on a random bearing that stays inside the
+  // field without being clamped back toward the player (small PvE map).
+  aroundPlayer(player,d,pad=40){
+    let best=null,bestD=-1;
+    const start=this.random()*Math.PI*2;
+    for (let i=0;i<12;i++) {
+      const a=start+i*Math.PI/6;
+      const x=clampWorld(player.x+Math.cos(a)*d,this.mode,pad),y=clampWorld(player.y+Math.sin(a)*d,this.mode,pad);
+      const got=Math.hypot(x-player.x,y-player.y);
+      if (got>=d-1) return {x,y};
+      if (got>bestD) {best={x,y};bestD=got;}
+    }
+    return best;
+  }
+  // The final ring must fit inside the field, so its centre is kept at least
+  // BOSS_RING_R from every wall.
+  makeBossRing(player,foe,now){
+    const lim=Math.max(0,worldEdge(this.mode)-BOSS_RING_R);
+    const cx=Math.max(-lim,Math.min(lim,(player.x+foe.x)/2)),cy=Math.max(-lim,Math.min(lim,(player.y+foe.y)/2));
+    return {x:cx,y:cy,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
   }
   bossRingRadius(now){
     const g=this.bossRing;if (!g) return 0;

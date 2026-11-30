@@ -5,7 +5,7 @@ const {Player}=require('./object');
 test('backend player bounds follow the active mode',()=>{
   const p=new Player('test');
   p.pos.x=3500;p.pos.y=-3500;p.bound();
-  assert.deepEqual({x:p.pos.x,y:p.pos.y},{x:2175,y:-2175});
+  assert.deepEqual({x:p.pos.x,y:p.pos.y},{x:1175,y:-1175});
   p.mode='pvp';p.pos.x=3500;p.pos.y=-3500;p.bound();
   assert.deepEqual({x:p.pos.x,y:p.pos.y},{x:2975,y:-2975});
 });

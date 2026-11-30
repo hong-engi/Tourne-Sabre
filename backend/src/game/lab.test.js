@@ -180,11 +180,11 @@ test('sessions isolate concurrent lab tabs so far-apart players do not teleport 
   for (let k=0;k<35;k++) {
     const t=1000+k*33;
     a=lab.stepPlay('charger',t,{x:0,y:0,session:'tab-a'});
-    b=lab.stepPlay('charger',t+10,{x:2200,y:2000,session:'tab-b'});
+    b=lab.stepPlay('charger',t+10,{x:1000,y:900,session:'tab-b'});
   }
   assert.ok(a.enemies[0]&&Math.hypot(a.enemies[0].x,a.enemies[0].y)<500,'tab-a charger stays near (0,0)');
   assert.ok(['windup','charge'].includes(a.enemies[0].phase),'tab-a charger winds up and charges normally');
-  assert.ok(b.enemies[0]&&Math.hypot(b.enemies[0].x-2200,b.enemies[0].y-2000)<700,'tab-b charger stays near (2200,2000)');
+  assert.ok(b.enemies[0]&&Math.hypot(b.enemies[0].x-1000,b.enemies[0].y-900)<700,'tab-b charger stays near (1000,900)');
 
   const beforeB=lab.sims.get('tab-b:charger');
   lab.reset('charger',3000,'tab-a');
@@ -192,14 +192,14 @@ test('sessions isolate concurrent lab tabs so far-apart players do not teleport 
 
   const setup={loadout:['thrust','reverse','giant','accel'],spells:['blink','heal'],augments:[]};
   lab.codexStep('thrust',1000,{x:0,y:0,hp:150,setup,session:'tab-a'});
-  lab.codexStep('thrust',1000,{x:2200,y:2000,hp:150,setup,session:'tab-b'});
+  lab.codexStep('thrust',1000,{x:1000,y:900,hp:150,setup,session:'tab-b'});
   const ca=lab.codexStep('thrust',1100,{x:0,y:0,hp:150,setup,session:'tab-a'});
-  const cb=lab.codexStep('thrust',1100,{x:2200,y:2000,hp:150,setup,session:'tab-b'});
+  const cb=lab.codexStep('thrust',1100,{x:1000,y:900,hp:150,setup,session:'tab-b'});
   assert.strictEqual(ca.dummy.x,0);
-  assert.strictEqual(cb.dummy.x,2200);
+  assert.strictEqual(cb.dummy.x,1000);
   assert.notStrictEqual(lab.sims.get('tab-a:codex:thrust'),lab.sims.get('tab-b:codex:thrust'));
   assert.ok(ca.enemies.every(e=>Math.hypot(e.x,e.y)<700));
-  assert.ok(cb.enemies.every(e=>Math.hypot(e.x-2200,e.y-2000)<700));
+  assert.ok(cb.enemies.every(e=>Math.hypot(e.x-1000,e.y-900)<700));
 });
 
 test('writeDescription rewrites the named entry when skill and augment ids collide', () => {

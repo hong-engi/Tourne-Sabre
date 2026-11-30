@@ -378,7 +378,9 @@ function resolveDamage(p,amount,now) {
   // 불사: after the 5s invulnerability the arena heals 30% (see applyAttackOutcome).
   return reviveHealAt?{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil,reviveHealAt}:{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil};
 }
-function worldLimit(mode) {return mode==='pvp'?3000:2200;}
+// PvE solo arena is a 2400x2400 square (was 4400); PvP stays 6000x6000.
+const PVE_WORLD_LIMIT=1200,PVP_WORLD_LIMIT=3000;
+function worldLimit(mode) {return mode==='pvp'?PVP_WORLD_LIMIT:PVE_WORLD_LIMIT;}
 const CHARGE={speed:520,duration:550,distance:286};
 function chargeDestination(x,y,dx,dy,mode){
   const edge=worldLimit(mode)-50;
