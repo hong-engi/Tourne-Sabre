@@ -462,7 +462,7 @@ class EnemyArena {
     // resolved in attack()'s strike(); skip hits that already rolled there.
     if (credit && !(info.flags&&info.flags.crit)) {
       const attacker=this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
-      if (mod && mod.keenEyeChance>0 && this.random()<mod.keenEyeChance) {
+      if (mod && mod.allCritChance>0 && this.random()<mod.allCritChance) {
         amount=Math.round(amount*mod.critDamage);
         info={...info,flags:{...(info.flags||{}),crit:true}};
       }
@@ -1310,7 +1310,7 @@ class EnemyArena {
       if (coreBlade && firstBeat) {state.firstBeatUntil=now+2000;firstBeat=false;}
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=3;
       // Critical hits: chance from the crit augments, x2 base damage.
-      let critChance=mod.critChance+(mod.own.critTip&&tip?.3:0)+(mod.own.critExecute&&e.hp<=e.hpmax*.5?.25:0)+(mod.own.critStreak&&now<(state.critStreakUntil||0)?.3:0)+(mod.own.weakSpot?.15:0);
+      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?.3:0)+(mod.own.critExecute&&e.hp<=e.hpmax*.5?.25:0)+(mod.own.critStreak&&now<(state.critStreakUntil||0)?.3:0)+(mod.own.weakSpot?.15:0);
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
       const crit=critChance>0&&this.random()<critChance;
       if (crit) {

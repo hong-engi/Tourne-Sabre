@@ -307,7 +307,7 @@ function modifiers(owned) {
     movement:(1+.25*n('fleet'))*(has('titanForm')?.85:1),
     damageTaken:Math.max(1-CAPS.damageReduction,.9**n('armor')), thornsPower:has('thorns')?1.5:0,
     lightningChance:has('lightning')?.3:0, corpseBomb:has('corpseBomb')?2:0, orbs:has('orb')?(has('orbPrism')?12:6):0, orbRegen:has('orbPrism')?750:1500,
-    critChance:.2*n('critEdge')+(has('critLord')?.15:0)+(has('critShock')?.15:0)+(has('critHeal')?.25:0), keenEyeChance:.1*n('keenEye'), critDamage:(2+.5*n('heavyCrit'))*(has('critLord')?1.5:1),
+    critChance:.2*n('critEdge')+(has('critLord')?.15:0)+(has('critShock')?.15:0)+(has('critHeal')?.25:0), allCritChance:.1*n('keenEye'), critDamage:(2+.5*n('heavyCrit'))*(has('critLord')?1.5:1),
     blinkCooldown:(has('blinkStrike')?.8:1)*(has('xD01')?.7:1), ghostCooldown:has('xD02')?.9:1,
     vampireHeal:.02*n('vampire'), longThrow:1+.25*n('longThrow'), throwSize:1+.15*n('longThrow'), boomerangCooldown:.9**n('longThrow'),
     momentum:1+.2*n('momentum'), momentumDamage:1+.5*n('momentum'), dashCooldown:.9**(n('momentum')+(has('xE02')?1:0)+(has('pursuit')?1:0))*(has('mirror')?.8:1), xpScale:1+.25*(Number(has('harvest'))+Number(has('scent'))), contactTaken:has('thorns')?.2:1,
