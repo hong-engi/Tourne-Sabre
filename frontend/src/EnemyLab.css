@@ -174,5 +174,6 @@ li.idea-item{position:relative}
 .idea-delete{background:#13232b;color:#c9d4cc;border:1px solid #22363f;border-radius:5px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
 .idea-delete:hover,.lab-ghost.idea-danger:hover:not(:disabled){border-color:#8a3a30;color:#ffd0c4;background:#3a1a18}
 .idea-card .codex-fb{background:#0c161c;color:#e4e9df;border-left-color:#3f6253}
+.idea-intent{font-size:12px;color:#9fb3a8;font-style:italic;margin:0}
 li.idea-item.checked .lab-card{background:#1b3038;border-color:#c4eca6}
 @media (max-width:640px){.idea-grid{grid-template-columns:1fr}}

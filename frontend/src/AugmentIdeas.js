@@ -52,6 +52,7 @@ const IdeaCard=React.memo(function IdeaCard({idea:i,checked,onOpen,onCheck,onDel
         {i.tier&&<span className={`lab-tier codex-${i.tier}`}>{labelOf(TIERS,i.tier)}</span>}
       </span>
       <span className="lab-card-sub codex-desc">{i.effect}</span>
+      {i.intent&&<span className="lab-card-sub idea-intent">노림수: {i.intent}</span>}
       {i.feedback&&<span className="codex-fb">{i.feedback}</span>}
     </button>
     <div className="idea-actions">
@@ -108,6 +109,7 @@ function IdeaDetail({idea:i,position,error,save,pick,onStep,onClose,onDelete}){
     <div className="idea-detail">
       {error&&<p className="lab-error" role="alert">{error}</p>}
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>
+      {i.intent&&<p className="idea-intent">노림수: {i.intent}</p>}
       <label>피드백<DraftField className="idea-feedback" rows={10} autoFocus placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/></label>
       <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+1~4 실버·골드·프리즘·초월 · ⌘+⌫ 삭제 · ⌘+Z 삭제 취소 · Esc 목록</p>
     </div>
