@@ -8,7 +8,7 @@ import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {API_ORIGIN} from './apiConfig';
 import {reloadIfUpdated} from './updates';
-const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS,stats:rulesStats,easyOn}=require('./gameRules');
+const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
@@ -126,6 +126,15 @@ export async function sendPlaytestMemo(text,{screenshot,...ctx}={}) {
   if(!player)throw new Error('플레이 중이 아닙니다');
   const threat=map.threat||{};
   return map.sendMemo(player,text,{...ctx,mode:player.mode||'pve',threat:threat.level,combatSec:Math.round((threat.elapsed||0)/1000),lv:player.lv,hp:Math.round(player.hp),hpmax:player.hpmax},screenshot);
+}
+// Dev debug console: jump the PvE run to a boss and, if asked, raise the
+// level to what a normal run would have by then (XP lives on the client).
+export async function debugJumpToBoss(boss,level) {
+  if(!player)throw new Error('플레이 중이 아닙니다');
+  if((player.mode||'pve')!=='pve')throw new Error('PvE에서만 쓸 수 있습니다');
+  const res=await map.debugBoss(player,boss);
+  if(level){const need=xpForLevel(level)-player.xp;if(need>0)player.xpup(need);}
+  return res;
 }
 export async function rerollAugment(index) {
   if(player)await map.rerollAugment(player,index);

@@ -580,3 +580,18 @@ test('the arc between two attack packets is swept',()=>{
   // The next packet starts on the other side; the gap passes through angle ±π.
   assert.equal(arena.attack({...p,poses:[pose(2.2)]},1050).hits.length,1);
 });
+
+test('debug jump clears the room and brings the requested boss through the normal boss path',()=>{
+  const a=new EnemyArena(()=>.3,{mode:'pve'});
+  const p={_id:'dbg',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
+  a.step([p],1000);a.spawn(p,'stalker',1000,{x:300,y:0});
+  assert.ok(a.debugJumpTo(10,2000));
+  assert.equal(a.enemies.length,0);
+  assert.ok(a.encounters.has(5)&&a.encounters.has(8)&&!a.encounters.has(10));
+  for (let now=2050;now<=12000;now+=50) a.step([p],now);
+  assert.equal(a.threatLevel,10);
+  const boss=a.enemies.find(e=>e.tier==='boss');
+  assert.equal(boss&&boss.type,'forge');
+  assert.ok(!a.enemies.some(e=>e.type==='swordsaint'||e.tier==='elite'),'earlier milestones are skipped');
+  assert.equal(new EnemyArena(()=>.3,{mode:'pvp'}).debugJumpTo(10,0),false);
+});

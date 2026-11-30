@@ -8,6 +8,7 @@ import Scoreboard from './Scoreboard';
 import Minimap from './Minimap';
 import SettingsMenu from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
+import DebugConsole from './DebugConsole';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox, loadEasy, saveEasy} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
@@ -240,6 +241,7 @@ export default function App() {
       </div>
     </section>}
     {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
+    {FEEDBACK_ENABLED && active && hud && !isPvp && <DebugConsole/>}
     {active && hud && memoShown && (
       <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo}/>
     )}

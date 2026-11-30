@@ -1,4 +1,4 @@
-const {AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
+const {AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
@@ -48,6 +48,7 @@ const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
+const DEBUG_LEAD_MS=3000;
 const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
 const DASH_PHASES=new Set(['lunge','dash','pushDash','dashSweep','rush','glide','charge']);
@@ -313,6 +314,21 @@ class EnemyArena {
     return events;
   }
   byId(id){return id?this.enemies.find(e=>e.id===id&&e.hp>0):null;}
+  // Dev-only playtest shortcut: clear the room and set the PvE clock just
+  // before `threat`, so its boss arrives through the normal boss path
+  // (vacuum, arena ring) in a few seconds. Earlier milestones count as done.
+  debugJumpTo(threat,now){
+    if (this.mode!=='pve') return false;
+    const level=Math.max(1,Math.floor(Number(threat)||1));
+    this.enemies=[];this.projectiles=[];this.hazards=[];this.blasts=[];this.zones=[];this.walls=[];this.decoys=[];
+    this.bossRing=null;this.bossDelay=null;this.bleeds.clear();
+    this.startedAt=now-(level-1)*PVE_WAVE_MS+DEBUG_LEAD_MS;
+    this.encounters=new Set();
+    for (let m=1;m<level;m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
+    this.seededMilestones=true;this.threatLevel=Math.max(1,level-1);
+    this.nextSpawn=now+DEBUG_LEAD_MS;
+    return true;
+  }
   // A telegraphed area attack. Drawn from creation until armAt, then deals
   // damage (once per player, or repeatedly with tick) until `until`.
   addHazard(e,h){

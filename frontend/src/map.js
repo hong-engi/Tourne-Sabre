@@ -345,6 +345,9 @@ class MapState {
     const row=(await api.post(`/player/${player.id}/spell`,{spell})).data;
     if(row)this.applyRecord(player,row);return row;
   }
+  async debugBoss(player,boss){
+    return (await api.post(`/player/${player.id}/debug/boss`,{boss})).data;
+  }
   async sendMemo(player,text,ctx,screenshot){
     return (await api.post(`/player/${player.id}/memo`,screenshot?{text,ctx,screenshot}:{text,ctx})).data;
   }
