@@ -16,6 +16,7 @@ import {absorbLabDamage} from './defenseFx';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
+const EXAMPLE_KEY='codexLab.showExample';
 const {setWorld,applyBookResult}=require('./skillCasts');
 
 const API='http://localhost:8080/lab';
@@ -117,7 +118,7 @@ function nearestEnemy(me,enemies){
   return best;
 }
 
-function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
+function CodexArena({item,onClose,onStep,canStep,feedback,onSave,showExample=true,onShowExample}){
   const scenario=useMemo(()=>scenarioFor(item),[item]);
   const [opts,setOpts]=useState(()=>initialOptions(scenario));
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
@@ -307,6 +308,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
       </div>
       <div className="lab-modal-controls">
         {scenario.autoCodes.length>0&&<label><input type="checkbox" checked={opts.auto} onChange={toggle('auto')}/> 자동 시전</label>}
+        <label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>
         <label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>
         <button className="lab-ghost" onClick={restart}>처음부터</button>
         {canStep&&<div className="lab-nav">
@@ -317,9 +319,9 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave}){
       </div>
     </header>
     {error&&<p className="lab-error codex-error" role="alert">{error}</p>}
-    <div className="lab-modal-body">
-      <LabStage type={key} tier={opts.boss?'boss':'normal'} scenes={scenes} reduced={reduced} cameraMode="player" playable
-        meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={keyHint}/>
+    <div className={`lab-modal-body${showExample?'':' codex-text-only'}`}>
+      {showExample&&<LabStage type={key} tier={opts.boss?'boss':'normal'} scenes={scenes} reduced={reduced} cameraMode="player" playable
+        meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={keyHint}/>}
       <aside className="lab-sidebar">
         <p className="lab-summary">{item.description}</p>
         {item.meta&&<p className="lab-hint">{item.meta}</p>}
@@ -370,6 +372,11 @@ export default function CodexLab({section}){
   const [error,setError]=useState(null);
   const reduced=useMemo(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,[]);
   const attach=usePreviewLoop(reduced);
+  const [showExample,setShowExample]=useState(()=>{try{return localStorage.getItem(EXAMPLE_KEY)!=='off';}catch{return true;}});
+  const changeShowExample=useCallback(on=>{
+    setShowExample(on);
+    try{localStorage.setItem(EXAMPLE_KEY,on?'on':'off');}catch{}
+  },[]);
 
   useEffect(()=>{
     fetch(`${API}/feedback`).then(r=>r.json()).then(f=>{setFeedback(f||{});setError(null);})
@@ -409,17 +416,18 @@ export default function CodexLab({section}){
       <select className="lab-select" value={written} onChange={e=>setWritten(e.target.value)} aria-label="피드백 작성 여부">
         <option value="all">모두</option><option value="todo">피드백 없음</option><option value="done">피드백 있음</option>
       </select>
+      <label><input type="checkbox" checked={showExample} onChange={e=>changeShowExample(e.target.checked)}/> 실제 예시</label>
       <span className="lab-hint codex-count">피드백 {count} / {items.length}</span>
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
-    <ul className={`lab-grid codex-grid${current?' hidden':''}`}>
+    <ul className={`lab-grid codex-grid${showExample?'':' codex-text-only'}${current?' hidden':''}`}>
       {shown.map(i=>{
         const head=section==='augment'&&i.group!==lastGroup&&tier==='all'?(lastGroup=i.group):null;
         return <React.Fragment key={i.id}>
           {head&&<li className="codex-group"><h2>{head}</h2></li>}
           <li>
             <button className="lab-card codex-card" onClick={()=>setSelected(i.id)}>
-              <canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>
+              {showExample&&<canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>}
               <span className="codex-body">
                 <span className="lab-card-title">
                   <b>{i.name}</b>
@@ -437,6 +445,6 @@ export default function CodexLab({section}){
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
     {current&&<CodexArena key={current.id} item={current} onClose={close} onStep={step} canStep={(shown.length||items.length)>1}
-      feedback={feedback[current.id]} onSave={saveFeedback}/>}
+      feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample}/>}
   </>;
 }
