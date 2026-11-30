@@ -4,10 +4,11 @@ import './index.css';
 import App from './App';
 import EnemyLab from './EnemyLab';
 import reportWebVitals from './reportWebVitals';
+import {FEEDBACK_ENABLED} from './buildFlags';
 
 ReactDOM.render(
   <React.StrictMode>
-    {new URLSearchParams(window.location.search).has('lab') ? <EnemyLab /> : <App />}
+    {FEEDBACK_ENABLED && new URLSearchParams(window.location.search).has('lab') ? <EnemyLab /> : <App />}
   </React.StrictMode>,
   document.getElementById('root')
 );

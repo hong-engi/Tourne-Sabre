@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {OwnedAugments} from './AugmentPicker';
+import {FEEDBACK_ENABLED} from './buildFlags';
 
 // ESC pause screen with a playtest memo box. Memos can be typed or dictated
 // with the browser's speech recognition (Chrome/Edge/Safari, Korean). They are
@@ -28,7 +29,41 @@ const VOICE_ERRORS = {
   network: '음성 인식 서버에 연결하지 못했습니다.',
 };
 
-export default function PauseMemo({onSave, onResume, listen = false, paused = true, context, augments = []}) {
+// Production builds show a plain pause screen with no memo/feedback box.
+export default function PauseMemo({feedback = FEEDBACK_ENABLED, ...props}) {
+  return feedback ? <MemoPanel {...props}/> : <PausePanel onResume={props.onResume} augments={props.augments || []}/>;
+}
+
+function PausePanel({onResume, augments}) {
+  const resumeRef = useRef(null);
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key !== 'Escape' && e.code !== 'Escape') return;
+      e.preventDefault();
+      if (!e.repeat) onResume();
+    };
+    window.addEventListener('keydown', onKey, true);
+    if (resumeRef.current) resumeRef.current.focus();
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onResume]);
+  return <div className="augment-overlay pause-memo-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
+    <div className="augment-panel pause-memo">
+      <div className="augment-header" style={{display:'block'}}>
+        <h2>일시정지</h2>
+        <p>ESC를 누르면 다시 시작합니다.</p>
+      </div>
+      {augments.length > 0 && <div className="pause-memo-augments">
+        <h3>내 증강</h3>
+        <OwnedAugments owned={augments}/>
+      </div>}
+      <div className="pause-memo-actions">
+        <button ref={resumeRef} type="button" className="mode-switch-btn pause-memo-resume" onClick={onResume}>계속하기 (ESC)</button>
+      </div>
+    </div>
+  </div>;
+}
+
+function MemoPanel({onSave, onResume, listen = false, paused = true, context, augments = []}) {
   const [text, setText] = useState('');
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);

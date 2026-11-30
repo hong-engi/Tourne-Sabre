@@ -297,7 +297,7 @@
       // stays see-through: a faint lens, a thin range rim, and a large swirl
       // at low opacity instead of a solid purple core.
       const spin=reduced?0:t.active/1400;
-      for(const [k,a] of [[1,.035],[.72,.03],[.45,.035]]){ctx.fillStyle=ink(a);ctx.beginPath();ctx.arc(0,0,r*k,0,TAU);ctx.fill();}
+      [[1,.035],[.72,.03],[.45,.035]].forEach(function(ka){ctx.fillStyle=ink(ka[1]);ctx.beginPath();ctx.arc(0,0,r*ka[0],0,TAU);ctx.fill();});
       arc(ctx,r,0,TAU,ink(.3),1.5);
       for(let i=0;i<3;i++){
         const phase=reduced?(i+1)/4:((t.active/950+i/3)%1),rr=r*(1-phase*.85),a0=i*2+spin*2.6;

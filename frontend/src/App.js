@@ -7,6 +7,7 @@ import TouchControls from './TouchControls';
 import Scoreboard from './Scoreboard';
 import Minimap from './Minimap';
 import SettingsMenu from './SettingsMenu';
+import {FEEDBACK_ENABLED} from './buildFlags';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox, loadEasy, saveEasy} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
@@ -126,7 +127,7 @@ export default function App() {
   const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp && !moveHint);
 
   const openMemo = useCallback((listen, pause, screen) => {
-    const context = {screen, screenshot: captureScreenshot() || undefined};
+    const context = {screen, screenshot: FEEDBACK_ENABLED ? (captureScreenshot() || undefined) : undefined};
     if (screen === 'augment' && hud && hud.augmentOffer) context.offer = hud.augmentOffer.options;
     setMemo({listen, paused: pause, context});
     if (pause) setManualPause(true);
@@ -159,7 +160,7 @@ export default function App() {
         if (isPvp || augmentOpen) return;
         e.preventDefault();
         openMemo(false, true, 'pause');
-      } else if (e.code === VOICE_MEMO_CODE && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey
+      } else if (FEEDBACK_ENABLED && e.code === VOICE_MEMO_CODE && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey
         && !(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]'))) {
         // Voice memo shortcut, everywhere in a run: dictate right away. PvE play
         // pauses; the augment screen is already paused; PvP keeps running.

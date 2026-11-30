@@ -173,3 +173,15 @@ test('the screenshot taken when the memo opened is attached unless unchecked', a
   fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
   await waitFor(() => expect(onSave).toHaveBeenLastCalledWith('둘째 메모', {screen: 'augment', offer: ['a', 'b'], voice: false}));
 });
+
+test('production pause screen has no memo box and ESC resumes', () => {
+  const onResume = jest.fn();
+  const onSave = jest.fn();
+  render(<PauseMemo feedback={false} augments={[]} onSave={onSave} onResume={onResume}/>);
+  expect(screen.getByRole('dialog', {name: '일시정지'})).toBeInTheDocument();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(screen.queryByText(/메모/)).not.toBeInTheDocument();
+  fireEvent.keyDown(window, {key: 'Escape', code: 'Escape'});
+  expect(onResume).toHaveBeenCalled();
+  expect(onSave).not.toHaveBeenCalled();
+});
