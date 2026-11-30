@@ -44,6 +44,18 @@ Run commands from the repository root:
 
 The backend has no build step. Run `npm test --prefix backend` for its Node.js AI/combat tests.
 
+## Player statistics (플레이어 통계)
+
+“통계 뽑아줘”, “플레이어 통계”, “요즘 사람들 몇 판 했어?”, “증강 픽률 보여줘”처럼 실제 플레이 기록을 물으면 `tools/stats/report.js`를 실행한다. 데이터는 production의 MongoDB Atlas `tourne_sabre.runs` 컬렉션이다(한 판 = 문서 하나, `backend/src/db/runStore.js`가 판이 끝날 때 저장).
+
+- 실행: `node tools/stats/report.js` → `output/stats/report-<날짜>.md`. 옵션: `--days 7`(최근 N일), `--board pve|easy|pvp`, `--stdout`, `--out <file>`, `--from-jsonl backend/logs/play/index.jsonl`(DB 없이 로컬 플레이 로그로).
+- 먼저 `cd backend && npm ci`가 되어 있어야 한다(mongoose 사용).
+- 접속 정보: 환경 변수 `MONGODB_URI` 또는 gitignored `.env.local`(저장소 루트나 `backend/`)의 `MONGODB_URI=...` 한 줄. 연결 문자열은 비밀번호를 포함하므로 커밋·메모리·채팅에 쓰지 않는다. 없으면 사용자에게 `.env.local`에 넣어 달라고 한다.
+- 접속이 막히면(`querySrv ENOTFOUND`, 타임아웃) 클라우드 세션의 네트워크가 `*.mongodb.net`을 막은 것이다. 결과를 지어내지 말고 그대로 알린다.
+- 스크립트는 읽기만 한다. `runs`를 수정·삭제하지 않는다.
+- 보고: 리포트 파일을 전달하고, 대화에서는 눈에 띄는 것 3~5개만 짧게 요약한다(판 수 변화, 많이 죽는 위협도와 피해 출처, 픽률이나 점수 지수가 튀는 증강, 안 쓰이는 스킬·증강). 판 수가 적으면 그렇다고 밝힌다. 리포트 파일은 요청이 없으면 커밋하지 않는다.
+- 새로운 집계가 필요하면 `report.js`에 섹션을 추가한다. 문서 필드: `board`, `name`, `score`(=최종 XP), `lv`, `peakThreat`, `durationSec`, `kills`, `bosses`, `died`, `reason`, `easy`, `visitedPvp`, `augments`, `loadout`, `spells`, `startedAt`, `endedAt`, `stats`(플레이 로그 요약 전체: `takenBySource`, `spellsCast`, `killsByThreat`, `danger` 등).
+
 ## Memos (메모 반영)
 
 “메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 플레이 메모와 Lab 메모를 모두 가리킨다. 먼저 [MEMO.md](MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 검증 정책에 따른 확인 → 처리 기록·보고)를 따른다.
