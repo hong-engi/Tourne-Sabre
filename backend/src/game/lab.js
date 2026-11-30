@@ -185,6 +185,11 @@ class EnemyLab {
     if (Number.isFinite(input.sw_w)) dummy.sw_w=input.sw_w;
     if (Number.isFinite(input.sw_h)) dummy.sw_h=input.sw_h;
     dummy.skillState=input.skillState||{};
+    if (sim.codex) {
+      if (Number.isFinite(input.lv)) dummy.lv=Math.max(1,Math.min(60,Math.round(input.lv)));
+      dummy.shield=input.shield>0?input.shield:0;
+      dummy.shieldUntil=dummy.shield>0?now+5000:0;
+    }
     // The codex keeps the client's health so low-health augments can fire.
     dummy.hp=sim.codex&&Number.isFinite(input.hp)?Math.max(1,Math.min(dummy.hpmax,input.hp)):dummy.hpmax;
     let t=sim.clock,damageTaken=0;

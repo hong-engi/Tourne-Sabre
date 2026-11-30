@@ -222,6 +222,7 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
     p.shield = Math.max(active, Math.round(p.hpmax * spell.amount));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + spell.duration);
+    if (arena) arena.spellHooks(p, spellId, now);
     return p;
   }
   if (arena) arena.castSpell(p, spellId, now);

@@ -65,8 +65,9 @@ const methods={
     const baseCd=spec?spec.cooldown:d.cooldown;
     if (!recast) {
       const maxCharges=(spec&&spec.charges)||d.charges;
+      const rush=sk.cdRushUntil>now?V.warLord.rate:1;
       if(maxCharges&&!this.noCooldown){
-        const charges=sk.charges||(sk.charges={}),cooldown=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1);
+        const charges=sk.charges||(sk.charges={}),cooldown=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1)/rush;
         const c=charges[spellId]||(charges[spellId]={left:maxCharges,next:0});
         // The server's refill timeline starts when the cast arrives, so network
         // jitter (and client-side refunds) can put the client a little ahead.
@@ -78,8 +79,10 @@ const methods={
         c.left--;
       }
       const charged=maxCharges||(spellId==='turret'&&mod.turretTwin)||(spellId==='thrust'&&mod.thrustCharges>1);
-      const gap=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(charged?0:1);
-      if (!this.noCooldown&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
+      const gap=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(charged?0:1)/rush;
+      const freed=sk.free&&sk.free[spellId];
+      if (freed) sk.free[spellId]=false;
+      if (!this.noCooldown&&!freed&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
       sk.castAt[spellId]=now;sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);}
       sk.lastCastAt=now;
@@ -88,6 +91,13 @@ const methods={
     const origin=[burst.ox,burst.oy].every(Number.isFinite)&&Math.hypot(burst.ox-player.x,burst.oy-player.y)<700?{x:burst.ox,y:burst.oy}:{x:burst.x,y:burst.y};
     const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,base:this.skillBase(player,mod,sk,now)*scale};
     if (sk.tipBuffUntil>now) {ctx.base*=V.tipWatch.damage;sk.tipBuffUntil=0;}
+    if (mod.own.moveShot) {
+      if (rules.MOVERS.includes(spellId)) sk.moveShotUntil=now+V.moveShot.windowMs;
+      else if (!recast&&now<(sk.moveShotUntil||0)&&QWER.has(spellId)&&(!spec||spec.fx.some(f=>f.power>0))) {
+        sk.moveShotUntil=0;ctx.base*=1+V.moveShot.damage;
+        if (!spec) sk.buffs.push({dmg:V.moveShot.damage,steal:0,until:now+Math.max(600,d.duration||0)});
+      }
+    }
     if (recast) return this.recastSkill(ctx,spellId);
     if (spec) for (const f of spec.fx) this.applyFx(ctx,spellId,f,spec);
     if(spellId==='dash'&&scale===1){
@@ -196,6 +206,23 @@ const methods={
     const mod=ctx.mod;
     ctx.sk.pendingHeal=(ctx.sk.pendingHeal||0)+Math.round(amount*mod.healScale);
   },
+  // Takes ms off every equipped Q/W/E/R cooldown, on the client display and on the server's own timeline.
+  shaveCooldowns(ctx,ms){
+    const {sk,player,state}=ctx;
+    sk.refunds.push({allSkills:true,ms});
+    for (const sid of rules.validSkills(player.loadout)) {
+      if (sk.castAt[sid]) sk.castAt[sid]-=ms;
+      if (sk.charges&&sk.charges[sid]&&sk.charges[sid].next) sk.charges[sid].next-=ms;
+      if (sid==='slam'&&state.burstAt&&state.burstAt.slam) state.burstAt.slam-=ms;
+    }
+  },
+  freeCast(ctx,skill){
+    const {sk,player}=ctx;
+    sk.refunds.push({id:skill,pct:1});
+    sk.free=sk.free||{};sk.free[skill]=true;
+    const spec=specFor(skill,player.augments),max=(spec&&spec.charges)||def(skill).charges,c=sk.charges&&sk.charges[skill];
+    if (c&&max) c.left=Math.min(max,c.left+1);
+  },
   // Hooks for the original abilities' exclusive augments and the combos.
   castHooks(ctx,skill,spec){
     // 태풍: invulnerable for the whole (1s shorter) spin-up.
@@ -228,6 +255,10 @@ const methods={
   movedAugmentHooks(ctx,skill){
     const {mod,sk,now,player}=ctx,own=mod.own,h=H(player),add=(id,o)=>this.addZone(ctx,id,o);
     if (skill==='turret') sk.leapt=false;
+    if (own.bodyBash&&!ctx.source&&(skill==='dash'||skill==='blink')) {
+      const blink=def('blink');
+      sk.bash={until:now+(skill==='dash'?mod.dashInvulnerable:blink.duration+blink.invulnerabilityTailMs),hit:new Set()};
+    }
     if (skill==='dash') {
       const reach=def('dash').distance*mod.momentum;
       if (own.hookStep) add('hookStep',{shape:'circle',at:'nearest',range:V.hookStep.range,r:V.hookStep.radius,delay:V.hookStep.delayMs,power:V.hookStep.power,tag:'hook'});
@@ -321,7 +352,47 @@ const methods={
         this.giveShield(ctx,V.secondDawn.shield*h,V.secondDawn.shieldMs,'dawn');sk.flags.dawn=V.secondDawn.speedMs;
       }
     }
+    if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'});
+  },
+  // 몸통 박치기: a body touch during a dash or blink shoves the enemy and cancels the contact hit.
+  bodyBash(players,event,now){
+    const player=players.find(p=>String(p._id)===event.id),state=this.attackState.get(event.id),sk=state&&state.sk;
+    if (!player||!sk||!sk.bash||now>=sk.bash.until) return false;
+    const mod=modifiers(player.augments);
+    if (!mod.own.bodyBash) return false;
+    const e=this.enemies.find(x=>x.id===event.sourceId);
+    if (e&&e.hp>0&&!sk.bash.hit.has(e.id)) {
+      sk.bash.hit.add(e.id);
+      this.damageEnemy(e,Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*V.bodyBash.power)),event.id,{flags:{aug:'bodyBash',fromX:player.x,fromY:player.y}},now);
+      if (e.hp>0&&!e.fixed&&e.type!=='segment') {
+        const k=V.bodyBash.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);
+        e.pushVx=(e.pushVx||0)+event.nx*k;e.pushVy=(e.pushVy||0)+event.ny*k;
+        e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+      }
+    }
+    return true;
+  },
+  // A shield that an enemy attack breaks: 단단한 껍질 speeds up, 파편 갑주 shoves and stuns.
+  shieldBroke(p,id,sk,own,now){
+    if (own.hardShell) sk.flags.hardShell=V.hardShell.durationMs;
+    if (own.shardMail) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'shardMail',tag:'shardMail',shape:'circle',x:p.x,y:p.y,r:V.shardMail.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:0,base:0,
+      push:V.shardMail.push,pushOut:true,status:{stun:V.shardMail.stunMs},hitIds:new Set(),aug:true});
+  },
+  // 전장의 지배자: shove on every level-up and run the cooldowns faster for a while.
+  levelAugments(p,id,sk,mod,now){
+    const lv=p.lv||1,seen=sk.lvSeen;
+    sk.lvSeen=lv;
+    if (!(lv>seen)||!mod.own.warLord) return;
+    const v=V.warLord;
+    for (const e of this.enemies) {
+      if (!(e.hp>0)||e.fixed||near(e,p)>=v.radius+e.r) continue;
+      const d=near(e,p)||1,k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);
+      e.pushVx=(e.pushVx||0)+(e.x-p.x)/d*k;e.pushVy=(e.pushVy||0)+(e.y-p.y)/d*k;
+      e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+    }
+    sk.cdRushUntil=now+v.durationMs;sk.flags.warLord=v.durationMs;
+    this.reward(id).hits.push({id:`lv-${++this.sequence}`,x:p.x,y:p.y,damage:0,shockwave:true});
   },
   // Enemy hits aimed at a decoy wear it down instead of reaching a player.
   decoyDamage(damage,now){
@@ -391,6 +462,8 @@ const methods={
       else if (skill==='boomerang') this.addZone(ctx,skill,{shape:'line',at:'self',len:Math.min(650,Math.round(def(skill).distance*mod.longThrow)),w:Math.round(45*mod.throwSize),delay:600,power:V.timeSplitter.echoPower*def(skill).damageScale},echoMeta);
       else if (skill==='slam') this.addZone(ctx,skill,{shape:'circle',at:'self',r:def(skill).radius,delay:600,power:V.timeSplitter.echoPower*def(skill).power},echoMeta);
     }
+    if (isQ&&own.doubleCast&&this.random()<V.doubleCast.chance) this.freeCast(ctx,skill);
+    if (!isQ&&own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (own.heatLeft&&rules.MOVERS.includes(skill)&&this.icd(sk,'heatLeft',V.heatLeft.intervalMs,now))
       this.addZone(ctx,'heatLeft',{shape:'circle',at:'self',r:V.heatLeft.radius,delay:V.heatLeft.delayMs,power:V.heatLeft.power,warn:true});
     if (own.dawnForge&&isQ&&sk.forge>0&&this.icd(sk,'dawnForge',V.dawnForge.intervalMs,now)) {
@@ -598,6 +671,8 @@ const methods={
       for(const g of sk.shots)if(g.zone&&(g.left<=0||now>=g.until))g.zone.until=now;
       sk.shots=sk.shots.filter(g=>now<g.until&&g.left>0);
       this.periodicAugments(p,id,sk,mod,now);
+      if (sk.lvSeen===undefined) sk.lvSeen=p.lv||1;
+      else this.levelAugments(p,id,sk,mod,now);
       // 점멸 dash: enemy shots that touch the player fly back at enemies.
       if (sk.reflectUntil>now) for (const s of this.projectiles) {
         if (s.owner!=='enemy'||s.until<=now||Math.hypot(s.x-p.x,s.y-p.y)>(p.r||25)+(s.r||8)+40) continue;
@@ -774,6 +849,7 @@ const methods={
         amount=Math.max(0,(p.hp||1)-Math.round(V.causalKnot.heal*h)+shield);
         this.invulnerableUntil.set(id,now+V.causalKnot.invulnerableMs);
       }
+      if (shield>0&&amount>0&&!(p.invulnerableUntil>now)&&Math.round(amount*rules.incomingDamageScale(p))>=shield) this.shieldBroke(p,id,sk,own,now);
       // Shield breaks (W03 X, F02 X).
       if (shield>0&&amount>=shield&&sk.shieldSrc&&now<sk.shieldSrcUntil) {
         const base=this.skillBase(p,mod,sk,now);

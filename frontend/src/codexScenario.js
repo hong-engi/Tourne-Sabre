@@ -47,6 +47,8 @@ const OVERRIDES={
   scarCollector:{spells:['ignite'],enemyLowHp:.5},kindling:{frozen:true},
   echoArt:{skills:['crossScar']},timeSplitter:{skills:['crossScar']},
   crescent:{crowd:true},emberBloom:{crowd:true},secondDawn:{bigHit:true},warBanner:{crowd:true},turnEconomy:{crowd:true},decoy:{crowd:true,boss:true},thorns:{crowd:true},thornBastion:{augments:['thorns'],crowd:true},untouchable:{crowd:true},riposte:{crowd:true},spoils:{crowd:true},vampire:{crowd:true},bloodlust:{crowd:true},chain:{crowd:true},execute:{crowd:true},freezeWave:{crowd:true,shooters:true},blink:{crowd:true,shooters:true},smite:{crowd:true},exhaust:{crowd:true},
+  hardShell:{spells:['barrier'],crowd:true},shardMail:{spells:['barrier'],crowd:true,bigHit:true},bodyBash:{spells:['blink'],crowd:true},moveShot:{skills:['dash','thrust'],cooldowns:true,crowd:true},
+  manaLoop:{skills:['giant','accel'],spells:['heal'],cooldowns:true},doubleCast:{skills:['reverse','thrust'],cooldowns:true,crowd:true},warLord:{levelUp:true,crowd:true,skills:['reverse','giant'],cooldowns:true},
 };
 
 function fromDescription(text=''){

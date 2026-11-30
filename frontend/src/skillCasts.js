@@ -117,7 +117,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash'];
 export function castClassic(player,id,now,from){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
@@ -179,6 +179,12 @@ export function bookWeapon(player,now,dt){
   // R11: cooldowns recover 25% faster inside the garden.
   if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r)
     for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=dt*1000*(b.garden.rate-1);
+  if(b.cdRushUntil>now){
+    const extra=dt*1000*(V.warLord.rate-1);
+    for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
+    for(const id of Object.keys(b.chargeAt))if(QWER.has(id)&&b.chargeAt[id]>now)b.chargeAt[id]-=extra;
+    if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
+  }
   // T-04: every 8s a pair of small dolls for 3s.
   if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+V.workshopHeart.intervalMs;b.blades.heart={count:V.workshopHeart.count,r:V.workshopHeart.radius,w:30,h:64,power:V.workshopHeart.power,born:now,duration:V.workshopHeart.durationMs,until:now+V.workshopHeart.durationMs,speed:1.6,angle:0};}
   if(b.nebulaUntil>now){
@@ -273,6 +279,8 @@ export function applyBookResult(player,result,now){
   if(f.dawn){b.buffs.push({speed:V.secondDawn.speed,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
   if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:V.timeGarden.rate,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
+  if(f.hardShell)b.buffs.push({speed:1+V.hardShell.speed,until:now+f.hardShell});
+  if(f.warLord)b.cdRushUntil=now+f.warLord;
   if(f.rainbowSpin)b.buffs.push({spin:V.rainbowKing.spinScale,until:now+f.rainbowSpin});
   if(f.rainbowSpeed)b.buffs.push({speed:V.rainbowKing.speedScale,until:now+f.rainbowSpeed});
   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;

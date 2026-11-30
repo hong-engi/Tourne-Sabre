@@ -29,7 +29,7 @@ export function predictContactKnocks(player,contacts,now,{paused=false}={}){
   prune(state,now);
   const touching=new Set();
   let predicted=false;
-  const gap=modifiers(player.augments).contactGap;
+  const mod=modifiers(player.augments),gap=mod.contactGap,pinned=mod.own.hardShell&&player.shield>0;
   for(const {row,nx,ny} of contacts||[]){
     if(!row||!row.type||!(row.hp>0))continue; // other players never knock back
     const src=String(row.id);
@@ -37,6 +37,7 @@ export function predictContactKnocks(player,contacts,now,{paused=false}={}){
     if(state.touching.has(src)||paused)continue;
     if(row.passThrough||(row.type==='bomber'&&row.phase==='fuse'))continue;
     if(gap>0&&!isDashing(row))continue;
+    if(pinned)continue;
     if(state.server.has(src)||state.last.has(src))continue;
     const {dvx,dvy}=contactKnockback(row,nx,ny);
     player.speed.x+=dvx/30;player.speed.y+=dvy/30;

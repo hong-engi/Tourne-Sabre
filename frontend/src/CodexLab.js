@@ -305,7 +305,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
           const body={x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
             sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
             poses:me.swordPoses.splice(0),bursts:me.skills.bursts.splice(0),skillState:me.combatState,
-            hp:me.hp,setup,spellCasts:pendingSpells.current.splice(0),session:LAB_SESSION};
+            hp:me.hp,lv:me.lv,shield:me.shieldUntil>performance.now()?me.shield||0:0,setup,spellCasts:pendingSpells.current.splice(0),session:LAB_SESSION};
           const res=await fetch(`${API}/codex/${item.id}/step`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
           if(!res.ok)throw new Error('step failed');
           const scene=await res.json(),at=performance.now();

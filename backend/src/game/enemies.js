@@ -1409,6 +1409,7 @@ class EnemyArena {
     this.playerCorrections=result.corrections;
     const damage=[];
     for(const event of result.events){
+      if(event.amount>0&&this.bodyBash(players,event,now))continue;
       if(!(event.amount>0)||now<(this.invulnerableUntil.get(event.id)||0))continue;
       const player=players.find(p=>String(p._id)===event.id),e=this.enemies.find(e=>e.id===event.sourceId);
       if(now<(player?.invulnerableUntil||0))continue;
@@ -1517,7 +1518,8 @@ class EnemyArena {
       }
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
       const guaranteed=sword&&mod.own.decisiveHit&&(ownerState.decisiveHits||0)>=V.decisiveHit.hits;
-      const crit=guaranteed||(critChance>0&&this.random()<critChance);
+      const chase=sword&&mod.own.relentless&&hitTarget.hp>=hitTarget.hpmax;
+      const crit=guaranteed||chase||(critChance>0&&this.random()<critChance);
       if (crit) {
         const excessCrit=Math.max(0,critChance-1);
         factor*=mod.critDamage+excessCrit*.5;
@@ -1534,6 +1536,7 @@ class EnemyArena {
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus},now);
       hook.after.forEach(fn=>fn());
       if (landed&&sword&&mod.own.decisiveHit) ownerState.decisiveHits=guaranteed?0:(ownerState.decisiveHits||0)+1;
+      if (landed&&chase&&hitTarget.hp>0) this.applyStatus(hitTarget,{slow:[V.relentless.slow,V.relentless.slowMs]},now,id,0);
       if (landed&&crit&&sword) {
         if (mod.own.bleedingEdge&&hitTarget.hp>0) this.bleed(hitTarget,id,Math.round(stats(player.lv,player.augments).damage*V.bleedingEdge.power),now,V.bleedingEdge.durationMs);
         if (mod.own.critHarvest) this.sk(ownerState).refunds.push({longest:true,ms:V.critHarvest.refundMs});
