@@ -65,7 +65,7 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
    card in steps, with a white inner rule and a faint rainbow dither inside. */
 .augment-transcendent { --frame:transparent; --hi:#ffffff40; margin:calc(3*var(--px));
   background-color:#221c36;
-  background-image:repeating-linear-gradient(135deg,#ff5a5a14 0 calc(2*var(--px)),#ffe95a14 0 calc(4*var(--px)),#5ad2ff14 0 calc(6*var(--px)),#b45aff14 0 calc(8*var(--px))),
+  background-image:repeating-linear-gradient(135deg,#ff5a5a0a 0 calc(8*var(--px)),#ffe95a08 0 calc(16*var(--px)),#5ad2ff0a 0 calc(24*var(--px)),#b45aff0a 0 calc(32*var(--px))),
     repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%);
   background-size:auto,calc(2*var(--px)) calc(2*var(--px)); }
 .augment-transcendent::before { opacity:1; left:auto; right:auto; top:auto; height:auto; z-index:1; pointer-events:none;
