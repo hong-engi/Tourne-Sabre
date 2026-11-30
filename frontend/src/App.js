@@ -4,6 +4,7 @@ import AugmentPicker from './AugmentPicker';
 import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
 import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
+import Scoreboard from './Scoreboard';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
@@ -164,7 +165,7 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
-    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className="lobby-columns"><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
       {lastRun && <h1 id="lobby-title">Reign Ended</h1>}
       {lastRun && <p className="run-summary" role="status">
@@ -177,7 +178,9 @@ export default function App() {
           {touchMode ? '터치 패드 ON' : '모바일 패드'}
         </button>
       </div>}
-    </section></div>}
+    </section>
+    <Scoreboard highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
+    </div></div>}
 
     {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
 

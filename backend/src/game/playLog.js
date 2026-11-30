@@ -20,7 +20,7 @@ const emptyWindow=()=>({dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:
 
 class PlayLogger {
   constructor({dir=process.env.PLAY_LOG_DIR||path.join(__dirname,'../../logs/play'),enabled=process.env.PLAY_LOG!=='0',write}={}) {
-    this.dir=dir;this.enabled=enabled;this.sessions=new Map();
+    this.dir=dir;this.enabled=enabled;this.sessions=new Map();this.endListeners=[];
     this.write=write||((file,text,append)=>{
       fs.mkdirSync(path.dirname(file),{recursive:true});
       (append?fs.appendFileSync:fs.writeFileSync)(file,text);
@@ -30,7 +30,7 @@ class PlayLogger {
     if (!this.enabled || !player) return null;
     const id=String(player._id??player.id);
     if (this.sessions.has(id)) return this.sessions.get(id);
-    const s={id,name:player.name||'',startedAt:now,lastSample:now,loadout:player.loadout||[],spells:player.spells||[],
+    const s={id,name:player.name||'',mode:player.mode==='pvp'?'pvp':'pve',easy:!!player.easy,visitedPvp:player.mode==='pvp',bosses:0,startedAt:now,lastSample:now,loadout:player.loadout||[],spells:player.spells||[],
       samples:[],events:[],window:emptyWindow(),recent:[],lastBurstAt:-Infinity,
       low:null,last:{hp:player.hp,hpmax:player.hpmax,lv:player.lv||1,xp:player.xp||0,augments:[...(player.augments||[])],reviveUsed:!!player.reviveUsed},
       totals:{dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,heal:0,shieldGained:0,spells:{},takenBySource:{},killsByThreat:{}},
@@ -55,6 +55,7 @@ class PlayLogger {
       const s=this.get(p._id)||this.start(p,now);
       if (!s) continue;
       s.window.minHp=Math.min(s.window.minHp,p.hp);
+      if (p.mode==='pvp') s.visitedPvp=true;
       this.watchHealth(s,p,now);
       if (p.lv>s.last.lv) this.event(s,now,'levelUp',{lv:p.lv,threat:threat.level});
       if ((p.augments||[]).length>s.last.augments.length) {
@@ -142,6 +143,13 @@ class PlayLogger {
     s.last.hp=after.hp;
     if (after.hp<=0 && !s.diedAt) {s.diedAt=now;this.event(s,now,'death',{source,raw,lv:s.last.lv,hpmax});}
   }
+  boss(id,now=Date.now()) {
+    const s=this.get(id);if (!s) return;
+    s.bosses++;
+    this.event(s,now,'bossKill',{lv:s.last.lv});
+  }
+  // Listener gets the summary of every finished run that was long enough to log.
+  onEnd(fn) {if (typeof fn==='function') this.endListeners.push(fn);}
   spell(id,spellId,now=Date.now()) {
     const s=this.get(id);if (!s) return;
     s.totals.spells[spellId]=(s.totals.spells[spellId]||0)+1;
@@ -176,7 +184,7 @@ class PlayLogger {
 
   summary(s,now,reason) {
     const sec=Math.max(.001,((s.diedAt||now)-s.startedAt)/1000),t=s.totals;
-    return {id:s.id,name:s.name,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(s.diedAt||now).toISOString(),
+    return {id:s.id,name:s.name,mode:s.mode,easy:s.easy,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(s.diedAt||now).toISOString(),
       durationSec:round(sec),died:!!s.diedAt,memos:s.memos||0,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
       loadout:s.loadout,spells:s.spells,augments:s.last.augments,
       kills:t.kills,killsPerMin:round(t.kills/sec*60,2),damageDealt:t.dealt,avgDps:round(t.dealt/sec),peakDps:round(s.peak.dps),
@@ -200,6 +208,9 @@ class PlayLogger {
       this.write(file,JSON.stringify({version:1,sampleMs:SAMPLE_MS,summary,events:s.events,samples:s.samples},null,1));
       this.write(path.join(this.dir,'index.jsonl'),JSON.stringify({...summary,file:path.basename(file)})+'\n',true);
     } catch (err) {console.error('Play log write failed:',err.message);}
+    for (const fn of this.endListeners) {
+      try {fn(summary);} catch (err) {console.error('Run end listener failed:',err.message);}
+    }
     return summary;
   }
   endAll(reason='shutdown',now=Date.now()) {for (const id of [...this.sessions.keys()]) this.end(id,reason,now);}

@@ -16,6 +16,10 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
   - Live player and item state runs in server memory (`playerdb`/`itemdb`) with zero per-tick database round-trips; startup seeds 1,000 arena items immediately.
   - Real-time sync (arena snapshots, player movement, attacks, spells, augments, and incremental item respawns) streams over Socket.IO; REST `/map/*` endpoints remain backed by the same in-memory store as a fallback and for `supervisor.js`.
   - No external database is required for live gameplay (`MONGODB_URI` is optional/unused for live match state).
+- **Scoreboard & run records (`backend/src/db/runStore.js`)**:
+  - Every finished run (death, leaving, server shutdown) becomes one document in the `runs` collection: board (`pve` / `easy` = 쫄보 / `pvp`), score (= final XP), level, peak threat, duration, kills, bosses, augments, loadout, plus the full play-log summary under `stats` for later statistics.
+  - With `MONGODB_URI` set it is stored in MongoDB and survives redeploys; without it, runs are kept in memory only (local dev). `GET /scores?board=pve&limit=10` serves the lobby board; `/healthz` reports `scoreboard: mongo | mongo-connecting | memory`.
+  - On `SIGTERM` the server ends open runs and waits up to 4s for their writes.
 
 ## Local Verification
 

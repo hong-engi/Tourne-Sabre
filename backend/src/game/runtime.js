@@ -121,6 +121,7 @@ function drainBossKills(targetArena, now) {
   const killers = targetArena.bossKills.splice(0);
   for (const killerId of killers) {
     progression.applyBossKillReward(killerId, now);
+    playLog.boss(killerId, now);
   }
   return killers;
 }

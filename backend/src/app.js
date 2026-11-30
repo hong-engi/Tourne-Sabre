@@ -12,6 +12,7 @@ const playerdb = require('./db/playerdb');
 const progression = require('./game/progression');
 const runtime = require('./game/runtime');
 const { playLog } = require('./game/playLog');
+const { runStore, BOARDS } = require('./db/runStore');
 const { PICKUP_COUNT } = require('../../frontend/src/gameRules');
 
 // A dropped socket (network blip, Render instance swap) keeps its player for a
@@ -28,7 +29,14 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
   app.use('/map', mapRouter);
   app.use('/lab', require('./routes/lab'));
   app.get('/healthz', (req, res) => {
-    res.json({ ok: true, dbReady: true, storage: 'memory' });
+    res.json({ ok: true, dbReady: true, storage: 'memory', scoreboard: runStore.storage });
+  });
+  // Scoreboard: best runs per board (pve | easy | pvp).
+  app.get('/scores', async (req, res) => {
+    const board = BOARDS.includes(req.query.board) ? req.query.board : 'pve';
+    const entries = await runStore.top(board, req.query.limit);
+    res.set('Cache-Control', 'no-store');
+    res.json({ board, storage: runStore.storage, entries });
   });
 
   // Serve the production React build from the same port when available.
@@ -259,12 +267,16 @@ function boot() {
     process.once(signal, () => {
       playLog.endAll('shutdown');
       runtime.stop();
-      process.exit(0);
+      // Let scoreboard writes for the runs just ended reach MongoDB.
+      runStore.flush().finally(() => process.exit(0));
     });
   }
 
   playerdb.clear();
   itemdb.clear();
+
+  playLog.onEnd(summary => runStore.record(summary));
+  runStore.connect(process.env.MONGODB_URI);
 
   const { server, io } = createServer();
   runtime.start(io);

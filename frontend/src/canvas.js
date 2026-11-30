@@ -146,6 +146,7 @@ export default function Canvas({myref, onStatus}) {
         fallen: {...fallen, pos: {x: fallen.pos.x, y: fallen.pos.y}},
         startedAt: time,
         result: {
+          id: fallen.id,
           lv: fallen.lv,
           xp: fallen.xp,
           survivalSeconds: Math.max(0, Math.floor((time - runStartedAt) / 1000)),
