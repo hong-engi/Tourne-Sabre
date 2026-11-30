@@ -458,6 +458,15 @@ class EnemyArena {
   // explosions, reflected shots) splits, explodes and pays XP the same way.
   damageEnemy(e,amount,credit,info={},now=this.lastTime ?? 0) {
     if (!e || e.hp<=0 || amount<=0 || now<(e.invulnUntil||0)) return;
+    // 날카로운 눈: every hit a player lands can crit, not only blade hits already
+    // resolved in attack()'s strike(); skip hits that already rolled there.
+    if (credit && !(info.flags&&info.flags.crit)) {
+      const attacker=this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
+      if (mod && mod.keenEyeChance>0 && this.random()<mod.keenEyeChance) {
+        amount=Math.round(amount*mod.critDamage);
+        info={...info,flags:{...(info.flags||{}),crit:true}};
+      }
+    }
     // Centipede segments share the head's health; one blade pass that crosses
     // several segments still lands only once.
     if (TYPES[e.type].sharesHp) {
