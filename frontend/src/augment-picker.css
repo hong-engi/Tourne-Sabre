@@ -51,7 +51,7 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
 .augment-card-tree::before { content:''; width:var(--px); height:var(--px); background:var(--tree-color); box-shadow:var(--px) 0 var(--tree-color),0 var(--px) var(--tree-color),var(--px) var(--px) var(--tree-color); margin-right:var(--px); }
 .augment-card-name { margin:3px 0 0; font-size:24px; font-weight:700; line-height:1.1; color:#fbfbef; text-shadow:var(--px) var(--px) 0 var(--ink); word-break:keep-all; }
 .augment-card-description { flex:1; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
-.augment-card-rank { align-self:flex-start; padding:3px 6px 2px; font-size:12px; color:var(--tier-color); background:#0b1619; }
+.augment-card-rank { align-self:flex-start; display:flex; }
 
 /* Tier finishes stay flat: gold gets a warm fill, prism a dither pattern. */
 .augment-silver { background:#17262d; }
@@ -110,3 +110,14 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
 .augment-overlay-live .augment-card { min-height:0; }
 @media(max-width:700px) { .augment-offer { grid-template-columns:1fr; } .augment-card { min-height:0; } }
 @media(max-width:540px) { .augment-overlay { padding:12px; } .augment-panel { padding:15px; } .augment-header { flex-wrap:wrap; } }
+
+/* Stack slots: one pixel box per pick, filled in the tier color. */
+.augment-stack { display:inline-flex; align-items:center; gap:calc(2*var(--px)); padding:var(--px); }
+.augment-slot { width:calc(5*var(--px)); height:calc(5*var(--px)); background:#0b1619;
+  box-shadow:inset 0 0 0 var(--px) color-mix(in srgb,var(--tier-color) 45%,#0b1619); }
+.augment-slot-on { background:var(--tier-color); box-shadow:inset calc(-1*var(--px)) calc(-1*var(--px)) 0 #0000004d, inset var(--px) var(--px) 0 #ffffff66; }
+.augment-stack-free { gap:6px; padding:3px 6px 2px; font-size:12px; color:var(--tier-color); background:#0b1619; }
+.augment-stack-free b { color:#fbfbef; }
+.augment-stack-small { --px:2px; gap:2px; padding:0; vertical-align:middle; }
+.augment-stack-small .augment-slot { width:6px; height:6px; }
+.augment-stack-small.augment-stack-free { padding:0; background:none; }

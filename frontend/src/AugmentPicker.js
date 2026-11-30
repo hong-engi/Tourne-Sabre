@@ -16,6 +16,19 @@ export function PixelGem({tier}){
   </svg>;
 }
 
+// Stack count as pixel slots: 1/3 shows three slots with one filled. Augments
+// that stack without a real cap (99) just say they can be picked again.
+const UNCAPPED=10;
+export function StackSlots({count,max,small=false}){
+  const label=max>=UNCAPPED?(count?`중복 선택 가능 · ${count}회 선택`:'중복 선택 가능'):`${count}/${max}회 선택`;
+  if(max>=UNCAPPED)return <span className={`augment-stack augment-stack-free${small?' augment-stack-small':''}`} title={label}>
+    {small?(count?`×${count}`:null):<>중복 선택 가능{count?<b>×{count}</b>:null}</>}
+  </span>;
+  return <span className={`augment-stack${small?' augment-stack-small':''}`} role="img" aria-label={label} title={label}>
+    {Array.from({length:max},(_,i)=><span key={i} className={`augment-slot${i<count?' augment-slot-on':''}`}/>)}
+  </span>;
+}
+
 function AugmentCard({augment,owned,disabled,onClick}){
   const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const max=stackMax(augment);
@@ -24,7 +37,7 @@ function AugmentCard({augment,owned,disabled,onClick}){
     <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span><PixelGem tier={tier.id}/>{tier.name}</span></span>
     <span className="augment-card-name">{augment.name}</span>
     <span className="augment-card-description">{augment.description}</span>
-    {max>1&&<span className="augment-card-rank">{count?`${count}/${max}회 선택`:`최대 ${max}회 선택`}</span>}
+    {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
   </Tag>;
 }
 
@@ -36,7 +49,7 @@ export function OwnedAugments({owned=[],compact=false}){
   const style=a=>({'--tier-color':tierOf(a.tier).color,'--tree-color':treeOf(a).color});
   const count=a=>{
     const max=stackMax(a);
-    return max>1?<span className="augment-owned-count">{rank(owned,a.id)}/{max}회</span>:null;
+    return max>1?<span className="augment-owned-count"><StackSlots count={rank(owned,a.id)} max={max} small/></span>:null;
   };
   // While choosing, owned augments shrink to one-line chips; details show on hover.
   if(compact){
@@ -79,7 +92,8 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   }
   const live=!!hud.augmentLive;
   return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} className="augment-panel" style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
-    if(event.key==='Escape'){event.stopPropagation();onClose();}
+    // A pending pick must be made: no closing until then.
+    if(event.key==='Escape'){event.stopPropagation();if(!pending)onClose();}
     // Held movement keys must not scroll the panel.
     if(ARROWS.has(event.key))event.preventDefault();
     if(event.key==='Tab'){
@@ -93,7 +107,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
         <h2 id="augment-title">{pending?<>{offer&&offer.boss?'보스 처치 보상':'증강 선택'} {tier&&<span className="augment-tier-badge"><PixelGem tier={tier.id}/>{tier.name}</span>}</>:'획득한 증강'}</h2>
         <p>Lv. {hud.lv} · {pending?`남은 선택 ${pending}회`:`${owned.length}개 보유`}</p>
       </div>
-      <button className="augment-close" onClick={onClose}>{pending?'나중에 선택':'닫기'}</button>
+      {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
     </header>
     {live&&<p className="augment-live-note" role="status">다른 플레이어가 있어 게임이 멈추지 않아요. 고르는 동안에도 움직이고 싸울 수 있어요.</p>}
     {error&&<p role="alert" className="join-error">{error}</p>}

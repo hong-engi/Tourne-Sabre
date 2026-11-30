@@ -4,11 +4,18 @@ import AugmentPicker from './AugmentPicker';
 test('shows the offered rarity with three cards, picks one, and rerolls a single card once',async()=>{
   const choose=jest.fn(()=>Promise.resolve()),reroll=jest.fn(()=>Promise.resolve());
   const hud={lv:3,augments:[],augmentOffer:{tier:'silver',options:['spoils','tip','vampire'],rerolled:[false,true,false]}};
-  render(<AugmentPicker hud={hud} onChoose={choose} onReroll={reroll} onClose={jest.fn()}/>);
+  const close=jest.fn();
+  render(<AugmentPicker hud={hud} onChoose={choose} onReroll={reroll} onClose={close}/>);
   expect(screen.getByRole('dialog')).toHaveTextContent('실버');
+  // A pending pick cannot be put off: no close button, Escape does nothing.
+  expect(screen.queryByRole('button',{name:/나중에 선택|닫기/})).not.toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole('dialog'),{key:'Escape'});
+  expect(close).not.toHaveBeenCalled();
   const cards=screen.getAllByRole('button',{name:/실버/});
   expect(cards).toHaveLength(3);expect(cards[0]).toHaveTextContent('전리품');
-  expect(cards[2].querySelector('.augment-card-rank')).toHaveTextContent('최대 3회 선택');
+  // Stack cap as three empty slots instead of '최대 3회' text.
+  expect(cards[2].querySelectorAll('.augment-card-rank .augment-slot')).toHaveLength(3);
+  expect(cards[2].querySelectorAll('.augment-card-rank .augment-slot-on')).toHaveLength(0);
   expect(cards[2].querySelector('.augment-card-description')).not.toHaveTextContent(/최대 3[회장]/);
   expect(cards[0].querySelector('.augment-card-rank')).toBeNull();
   fireEvent.click(cards[0]);
@@ -35,8 +42,10 @@ test('while choosing, owned augments collapse into chips with stack counts',()=>
   render(<AugmentPicker hud={hud} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
   const owned=screen.getByRole('region',{name:'보유 증강'});
   expect(owned.querySelectorAll('.augment-chip')).toHaveLength(1);
-  expect(owned.querySelector('.augment-chip')).toHaveTextContent('1/3회');
-  expect(screen.getByRole('button',{name:/실버 단단한 피부/})).toHaveTextContent('1/3회 선택');
+  expect(owned.querySelector('.augment-chip [aria-label="1/3회 선택"]')).toBeInTheDocument();
+  const card=screen.getByRole('button',{name:/실버 단단한 피부/});
+  expect(card.querySelectorAll('.augment-slot')).toHaveLength(3);
+  expect(card.querySelectorAll('.augment-slot-on')).toHaveLength(1);
   fireEvent.mouseEnter(owned.querySelector('.augment-chip'));
   expect(owned).toHaveTextContent('단단한 피부');
 });
