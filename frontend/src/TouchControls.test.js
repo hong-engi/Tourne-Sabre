@@ -226,7 +226,7 @@ test('App lets user toggle per-slot auto-cast on the start page, persists it, an
 
   fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
   await waitFor(() => expect(screen.getByRole('application', {name: '이동 조이스틱'})).toBeInTheDocument());
-  expect(screen.getByText('왼손 조이스틱으로 이동')).toBeInTheDocument();
+  expect(screen.getByText('왼쪽 조이스틱을 끌어서 이동')).toBeInTheDocument();
 
   const mainRow = screen.getByRole('region', {name: '전투 스킬'}).querySelector('.touch-main-row');
   expect(within(mainRow).getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual([

@@ -174,15 +174,47 @@ h1 em { font-style: normal; }
 .lobby-rules { justify-content: center; }
 .lobby-emblem + .join-form, .lobby-emblem + form { margin-top: 8px; }
 
-/* ---------- in-game movement hint ---------- */
-.move-hint {
+/* ---------- first-run controls tutorial ---------- */
+.controls-tutorial {
   --frame: #b7d993; --px: 3px;
-  position: absolute; left: 50%; top: 22%; z-index: 7; transform: translateX(-50%);
-  padding: 9px 16px; background: #101d23; color: #e8f0e0; font: 12px var(--font-pixel);
-  pointer-events: none; white-space: nowrap;
+  position: absolute; left: 50%; top: 18%; z-index: 7; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+  padding: 16px 20px 14px; background: #101d23f2; color: #e8f0e0; font: 12px var(--font-pixel);
   box-shadow: 0 -3px 0 var(--frame), 0 3px 0 var(--frame), -3px 0 0 var(--frame), 3px 0 0 var(--frame),
     inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo);
-  animation: move-hint-blink 1.2s steps(2) 3, move-hint-out .3s steps(3) 5.7s forwards;
+  filter: drop-shadow(5px 5px 0 #000a);
 }
-@keyframes move-hint-blink { 50% { color: #b7d993; } }
-@keyframes move-hint-out { to { opacity: 0; } }
+.controls-tutorial-title { font: 700 12px var(--font-pixel); color: #b7d993; letter-spacing: 1px; text-align: center; }
+.controls-tutorial-row { display: flex; align-items: center; gap: 16px; }
+.controls-tutorial-row > :first-child { flex: none; min-width: 108px; display: flex; justify-content: center; }
+.controls-tutorial-text { white-space: nowrap; }
+.controls-tutorial-row.is-done .controls-tutorial-text { color: #b7d993; }
+.controls-tutorial-row.is-done .controls-tutorial-text::after { content: ' ✓'; }
+.keycap-arrows { flex-direction: column; align-items: center; gap: 4px; }
+.keycap-arrows > span { display: flex; gap: 4px; justify-content: center; }
+.keycap-group { display: flex; gap: 4px; }
+.keycap-gap { width: 6px; }
+.keycap {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; padding-bottom: 3px;
+  background: #d9e3d4; color: #17252b; font: 700 12px/1 var(--font-pixel);
+  box-shadow: 0 -2px 0 #0b1418, 0 2px 0 #0b1418, -2px 0 0 #0b1418, 2px 0 0 #0b1418,
+    inset 0 -4px 0 #8fa39a, inset 2px 2px 0 #ffffff;
+}
+.keycap[data-code="KeyD"], .keycap[data-code="KeyF"] { background: #cfe9fb; box-shadow: 0 -2px 0 #0b1418, 0 2px 0 #0b1418, -2px 0 0 #0b1418, 2px 0 0 #0b1418, inset 0 -4px 0 #7fa7c2, inset 2px 2px 0 #ffffff; }
+.keycap-down { transform: translateY(2px); padding-bottom: 0; box-shadow: 0 -2px 0 #0b1418, 0 2px 0 #0b1418, -2px 0 0 #0b1418, 2px 0 0 #0b1418, inset 0 -1px 0 #8fa39a !important; background: #b7d993 !important; }
+.tutorial-joystick { position: relative; width: 44px; height: 44px; background: #0b181f; box-shadow: 0 -3px 0 #82d9ba, 0 3px 0 #82d9ba, -3px 0 0 #82d9ba, 3px 0 0 #82d9ba; }
+.tutorial-joystick > span { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; background: #6fc7a8; box-shadow: 0 -2px 0 #e6fff4, 0 2px 0 #e6fff4, -2px 0 0 #e6fff4, 2px 0 0 #e6fff4; animation: tutorial-stick 1.6s steps(1) infinite; }
+@keyframes tutorial-stick { 0% { transform: none; } 25% { transform: translateX(9px); } 50% { transform: translateY(-9px); } 75% { transform: translateX(-9px); } }
+.tutorial-buttons { gap: 8px; align-items: flex-end; }
+.tutorial-buttons > span { width: 24px; height: 24px; background: #10232a; box-shadow: 0 -2px 0 #82d9ba, 0 2px 0 #82d9ba, -2px 0 0 #82d9ba, 2px 0 0 #82d9ba; }
+.tutorial-buttons > .tutorial-button-spell { box-shadow: 0 -2px 0 #9fd8ff, 0 2px 0 #9fd8ff, -2px 0 0 #9fd8ff, 2px 0 0 #9fd8ff; animation: tutorial-tap 1.2s steps(1) infinite; }
+@keyframes tutorial-tap { 50% { background: #9fd8ff; transform: translateY(2px); } }
+.controls-tutorial-ok {
+  --frame: #8fb36d; --px: 2px; align-self: center; margin-top: 2px; padding: 6px 18px; border: 0; cursor: pointer;
+  background: #d0e8af; color: #1b3224; font: 700 12px var(--font-pixel);
+  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 #ffffff66, inset -2px -2px 0 #3d6a2a88;
+}
+.controls-tutorial-ok:active { transform: translateY(2px); }
+@media (max-width: 540px), (max-height: 430px) { .controls-tutorial { top: 14%; gap: 10px; padding: 12px 14px; } .controls-tutorial-row > :first-child { min-width: 80px; } }
+.controls-tutorial-row > .tutorial-joystick { min-width: 0; width: 44px; margin: 0 32px; display: block; }
+@media (max-width: 540px), (max-height: 430px) { .controls-tutorial-row > .tutorial-joystick { margin: 0 18px; } }

@@ -4,6 +4,7 @@ import AugmentPicker from './AugmentPicker';
 import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
 import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
+import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
@@ -115,20 +116,13 @@ export default function App() {
     if (paused) setManualPause(false);
   }, [memo]);
 
-  // Movement hint shown on entering the arena; it goes away on the first move or after a few seconds.
+  // First-run controls tutorial: shown on the first arena entry only (cookie-backed).
   useEffect(() => {
-    if (!active) { setMoveHint(false); return undefined; }
-    setMoveHint(true);
-    const hide = () => setMoveHint(false);
-    const timer = setTimeout(hide, 6000);
-    const onKey = e => { if (/^Arrow/.test(e.key)) hide(); };
-    window.addEventListener('keydown', onKey);
-    return () => { clearTimeout(timer); window.removeEventListener('keydown', onKey); };
+    if (active && !tutorialSeen()) setMoveHint(true);
+    if (!active) setMoveHint(false);
   }, [active]);
-  const onJoystickMove = useCallback((x, y) => {
-    if (x || y) setMoveHint(false);
-    setJoystickMove(x, y);
-  }, []);
+  const closeTutorial = useCallback(() => { markTutorialSeen(); setMoveHint(false); }, []);
+  const onJoystickMove = useCallback((x, y) => setJoystickMove(x, y), []);
 
   useEffect(() => {
     if (!active || !hud) return;
@@ -180,7 +174,7 @@ export default function App() {
       </div>}
     </section></div>}
 
-    {active && moveHint && <div className="move-hint" role="status">{touchMode ? '왼손 조이스틱으로 이동' : '방향키로 이동'}</div>}
+    {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
 
     {active && hud && <div className="mode-hud" aria-label="게임 모드 상태">
       <div className="mode-hud-row">
