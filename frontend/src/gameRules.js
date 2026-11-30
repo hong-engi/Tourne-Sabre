@@ -68,7 +68,7 @@ const AUGMENTS = [
   {id:'heavyCrit',tree:'titan',name:'급소 가격',tier:'silver',stack:true,max:2,description:'치명타 피해가 +50% 증가합니다.'},
   {id:'critTip',tree:'lance',name:'칼끝 급소',tier:'silver',description:'칼날 끝 20% 부분으로 적을 맞히면 치명타 확률이 +30% 증가합니다.'},
   {id:'critThrust',tree:'lance',name:'정밀 찌르기',tier:'silver',requires:'thrust',description:'찌르기 적중은 언제나 치명타가 됩니다. 재사용 대기시간이 10% 감소합니다.'},
-  {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'기본 체력 재생에 3배가 적용되어 매초 최대 체력의 4.5%를 회복합니다.'},
+  {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'기본 체력 재생에 3배가 적용되어 매초 최대 체력의 3%를 회복합니다.'},
 
   {id:'turretCommand',tree:'titan',name:'분신 지휘',tier:'prismatic',requires:'turret',description:'검 포탑이 내가 쓰는 스킬을 따라 쓰고, 증강으로 얻은 추가 검도 함께 휘두릅니다.'},
   {id:'tempest',tree:'storm',name:'태풍',tier:'prismatic',requires:'accel',description:'회전 가속을 쓰는 동안 무적이 되고 주변 적을 검 범위까지 끌어당겨 돌진을 끊습니다. 지속시간이 1초 줄어들고 재사용 대기시간이 30% 감소합니다.'},

@@ -143,9 +143,9 @@ test('new augments: first beat, debt, storm math, breather',()=>{
  let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===14)||bolt;
  assert.ok(bolt);
  t=mk(['breather']);t.pl.hp=50;t.swing.hp=50;t.a.lastHurt.set('p',0);t.a.attack(t.swing,6000);
- assert.equal(t.a.attack(t.swing,8100).heal,9,'4.5% per second (3x baseline) after 5s calm');
+ assert.equal(t.a.attack(t.swing,8100).heal,6,'3% per second (3x baseline)');
  const baseRegen=mk([]);baseRegen.pl.hp=50;baseRegen.swing.hp=50;baseRegen.a.lastHurt.set('p',0);baseRegen.a.attack(baseRegen.swing,6000);
- assert.equal(baseRegen.a.attack(baseRegen.swing,8100).heal,3,'baseline 1.5% per second after 5s calm');
+ assert.equal(baseRegen.a.attack(baseRegen.swing,8100).heal,2,'baseline 1% per second');
 });
 test('wildfire jumps to the two nearest enemies within 220',()=>{
  const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),augments:['wildfire']};

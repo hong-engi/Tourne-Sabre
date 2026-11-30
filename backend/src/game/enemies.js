@@ -1517,7 +1517,7 @@ class EnemyArena {
     const seconds=Math.floor((now-state.regenAt)/1000);
     if (seconds<1) return 0;
     state.regenAt+=seconds*1000;
-    const rate=mod.breather?.045:.015;
+    const rate=mod.breather?.03:.01;
     return Math.round((player.hpmax||100)*rate*Math.min(seconds,5));
   }
   burst(player,state,mod,base,burst,now) {
