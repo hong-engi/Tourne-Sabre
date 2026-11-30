@@ -141,8 +141,9 @@ function syncSync(body) {
   p.sw_h = body.sw_h;
   p.sw_speed = body.sw_speed;
   p.skillState = body.combatState || {};
-  // Only solo PvE runs pause for the augment picker; PvP never opens or pauses for augments.
-  p.choosingAugment = p.mode !== 'pvp' && !!body.augmentMenuOpen && !playerdb.listLiving().some(o => o._id !== p._id && o.mode === p.mode);
+  // Every PvE player has their own arena, so the augment picker always pauses it,
+  // whoever else is online. PvP never opens or pauses for augments.
+  p.choosingAugment = p.mode !== 'pvp' && !!body.augmentMenuOpen;
   p.xp = xp;
   p.lv = lv;
   const levelHeal=Math.max(0,lv-previousLv)*Math.round(hpmax*.1);

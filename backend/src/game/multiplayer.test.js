@@ -22,9 +22,11 @@ beforeEach(() => {
   runtime.reset();
 });
 
-test('the augment picker pauses solo PvE but never PvP', () => {
+test('the augment picker pauses every PvE arena but never PvP', () => {
   playerdb.addSync(join('a', 'pve'));
   assert.equal(progression.syncSync(sync('a', true)).choosingAugment, true, 'solo PvE: paused');
+  playerdb.addSync(join('c', 'pve'));
+  assert.equal(progression.syncSync(sync('a', true)).choosingAugment, true, 'another PvE player online: still paused');
   playerdb.addSync(join('b', 'pvp'));
   assert.equal(progression.syncSync(sync('b', true)).choosingAugment, false, 'PvP: never pauses');
   assert.throws(() => progression.chooseSync('b', 'vitality'), /PvP/);

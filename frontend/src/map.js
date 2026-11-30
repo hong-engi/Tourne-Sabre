@@ -220,9 +220,10 @@ class MapState {
   }
   // True when another living player shares the arena: the augment picker
   // then must not pause the game (PvP).
-  sharedArena(id){
-    if(this.activePlayer&&this.activePlayer.mode==='pvp')return true;
-    return this.playerList.some(p=>p&&p.hp>0&&p._id!==id);
+  // Only PvP shares its arena. Every PvE player has their own arena, so other
+  // players online (e.g. in the REST fallback's global list) never lift the pause.
+  sharedArena(){
+    return !!(this.activePlayer&&this.activePlayer.mode==='pvp');
   }
   hasLiveSocket(){
     return !!(this.socket&&this.socket.connected);
