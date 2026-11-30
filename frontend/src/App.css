@@ -95,55 +95,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 @media(prefers-reduced-motion:reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 .augment-open { pointer-events: auto; margin-left: 12px; padding: 4px 10px; border: 1px solid #8fa78566; background: #11232be8; color: #c9d9c1; cursor: pointer; font: 11px sans-serif; }
 .augment-pending { border-color: #e7ca79; color: #ffdf8e; box-shadow: 0 0 14px #dca94933; }
-.augment-overlay { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: #071018c9; }
-.augment-panel { width: min(1180px,100%); max-height: 92dvh; overflow: auto; padding: 24px; border: 1px solid #78978366; background: #102029; box-shadow: 0 20px 70px #0008; }
-.augment-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
-.augment-header h2 { font-size: 25px; margin: 0 0 8px; font-weight: 600; }
-.augment-header p { color: #9cb3a7; font-size: 12px; margin: 0; }
-.augment-close { padding: 10px 14px; background: #1e343c; border: 1px solid #799d8955; color: #d5e0d4; cursor: pointer; white-space: nowrap; }
-.augment-panel { width: min(860px,100%); }
-.augment-tier-badge { display: inline-block; margin-left: 10px; padding: 3px 10px; font-size: 13px; vertical-align: middle; color: #0c171c; background: var(--tier-color); }
-.augment-offer { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
-.augment-card { --tier-color: #c9d4dc; display: flex; flex-direction: column; gap: 10px; min-height: 190px; padding: 16px; text-align: left; color: #e3ece1; background: linear-gradient(180deg,#1b3038,#132329); border: 2px solid color-mix(in srgb,var(--tier-color) 70%,transparent); box-shadow: inset 0 3px 0 var(--tier-color); }
-button.augment-card { cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; }
-button.augment-card:hover:not(:disabled), button.augment-card:focus-visible { transform: translateY(-3px); background: linear-gradient(180deg,#24414a,#17303a); box-shadow: inset 0 3px 0 var(--tier-color), 0 0 22px color-mix(in srgb,var(--tier-color) 35%,transparent); outline: none; }
-button.augment-card:disabled { cursor: default; opacity: .6; }
-.augment-prismatic { background: linear-gradient(180deg,#2a2440,#15232b); }
-.augment-card-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--tier-color); }
-.augment-card-tree { color: var(--tree-color); font-weight: 600; }
-.augment-card-name { font-size: 18px; font-weight: 700; }
-.augment-card-description { flex: 1; font-size: 13px; line-height: 1.6; color: #b9cbc0; }
-.augment-card-rank { font: 11px monospace; color: #9fb4a9; }
-.augment-choice { display: flex; flex-direction: column; gap: 8px; }
-.augment-choice .augment-card { flex: 1; }
-.augment-reroll { padding: 9px 12px; background: #1e343c; border: 1px solid #799d8988; color: #d5e0d4; font-size: 12px; cursor: pointer; }
-.augment-reroll:hover:enabled, .augment-reroll:focus-visible { border-color: var(--tier-color, #b7d993); color: #fff; outline: none; }
-.augment-reroll:disabled { cursor: default; opacity: .45; }
-.augment-waiting { color: #9cb3a7; text-align: center; padding: 30px 0; }
-.augment-owned-list { margin-top: 18px; }
-.augment-owned-list h3 { font-size: 12px; color: #9cb3a7; font-weight: 600; margin: 0 0 8px; }
-.augment-owned-list h3 span { margin-left: 4px; color: #6f8a7e; font-family: monospace; }
-.augment-owned-list ul { list-style: none; margin: 0; padding: 0; }
-.augment-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.augment-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; font-size: 12px; color: #dfe9dc; background: #182c33; border: 1px solid color-mix(in srgb,var(--tier-color) 55%,transparent); cursor: default; }
-.augment-chip:hover { background: #22404a; border-color: var(--tier-color); }
-.augment-chip-dot { width: 7px; height: 7px; flex: none; background: var(--tree-color); }
-.augment-owned-count { margin-left: 2px; font: 11px monospace; color: var(--tier-color); }
-.augment-chip-detail { min-height: 17px; margin: 8px 0 0; font-size: 12px; color: #8ea69a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.augment-chip-detail b { color: #e3ece1; margin-right: 6px; }
-.augment-owned-trees { margin-top: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 16px; align-items: start; }
-.augment-tree-col h3 { color: var(--tree-color); padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb,var(--tree-color) 40%,transparent); }
-.augment-tree-col ul { display: flex; flex-direction: column; gap: 6px; }
-.augment-owned-row { display: flex; flex-direction: column; gap: 2px; padding: 5px 8px; background: #16282f; border-left: 3px solid var(--tier-color); }
-.augment-owned-name { font-size: 13px; font-weight: 600; color: #e3ece1; }
-.augment-owned-desc { font-size: 11px; line-height: 1.45; color: #9fb4a9; }
-@media(max-width:700px) { .augment-offer { grid-template-columns: 1fr; } .augment-card { min-height: 0; } }
-/* Multiplayer: the room keeps running, so the picker docks low and lets the arena show through. */
-.augment-overlay-live { place-items: end center; background: transparent; pointer-events: none; }
-.augment-overlay-live .augment-panel { pointer-events: auto; max-height: 58dvh; background: #102029e6; }
-.augment-overlay-live .augment-card { min-height: 0; }
-.augment-live-note { margin: -8px 0 14px; padding: 8px 12px; font-size: 12px; color: #ffd98a; background: #3a2c1240; border-left: 3px solid #ffb84a; }
-@media(max-width:540px) { .augment-overlay { padding: 12px; } .augment-panel { padding: 16px; } .augment-header h2 { font-size: 20px; } .augment-header p { font-size: 10px; } }
 
 /* Lobby loadout: QWER skills and D/F spells; each slot opens the picker. */
 .loadout { margin-top: 18px; }
@@ -217,27 +168,6 @@ button.augment-card:disabled { cursor: default; opacity: .6; }
 .skill-icon-glyph[data-line="Q"] { background:#4a3f6e; } .skill-icon-glyph[data-line="W"] { background:#3f5a6e; }
 .skill-icon-glyph[data-line="E"] { background:#2f6a5c; } .skill-icon-glyph[data-line="R"] { background:#6e4a3f; }
 .skill-icon-glyph[data-line="D"] { background:#5c5a2f; } .skill-icon-glyph[data-line="F"] { background:#6e3f55; }
-/* Transcendent augments (AUGMENT.md 3.4): a 3px rainbow border that travels
-   around the card every 2.4s, up to four soft star glints, static when the
-   player asks for reduced motion. Text never moves. */
-@property --rainbow-turn { syntax:'<angle>'; inherits:false; initial-value:0deg; }
-.augment-transcendent { position:relative; background:linear-gradient(180deg,#2c2440,#1a2230); border:3px solid transparent;
-  background-clip:padding-box; isolation:isolate; }
-.augment-transcendent::before { content:''; position:absolute; inset:-3px; border-radius:inherit; z-index:-1; padding:3px;
-  background:conic-gradient(from var(--rainbow-turn),#ff5a5a,#ffa64d,#ffe95a,#6be36b,#5ad2ff,#5a7bff,#b45aff,#ff5a5a);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
-  animation:rainbow-turn 2.4s linear infinite; box-shadow:0 0 14px #ffffff22; }
-.augment-transcendent::after { content:'✦  ✧  ✦'; position:absolute; top:4px; right:8px; font-size:11px; letter-spacing:4px; color:#fff;
-  opacity:.2; animation:rainbow-glint 1.6s ease-in-out infinite alternate; pointer-events:none; }
-.augment-transcendent .augment-card-meta span:last-child::before { content:'★ '; }
-.augment-transcendent:focus-visible { outline:2px solid #fff; outline-offset:5px; }
-.augment-chip[style*="#ffffff"] .augment-chip-dot { background:conic-gradient(#ff5a5a,#ffe95a,#5ad2ff,#b45aff,#ff5a5a); }
-@keyframes rainbow-turn { to { --rainbow-turn:360deg; } }
-@keyframes rainbow-glint { from { opacity:.1; } to { opacity:.75; } }
-@media (prefers-reduced-motion: reduce) {
-  .augment-transcendent::before, .augment-transcendent::after { animation:none; }
-  .augment-transcendent::after { opacity:.5; }
-}
 
 /* Mobile touch play: canvas prevents scroll/zoom gestures, left joystick & right skill pad. */
 .arena-canvas { touch-action: none; }
@@ -481,8 +411,8 @@ button.augment-card:disabled { cursor: default; opacity: .6; }
 .pause-memo-augments .augment-owned-list { margin-top: 0; }
 .pause-memo-augments .augment-owned-trees { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 10px; }
 .pause-memo-augments .augment-owned-row { padding: 4px 6px; }
-.pause-memo-augments .augment-owned-name { font-size: 11px; }
-.pause-memo-augments .augment-owned-desc { font-size: 10px; }
+.pause-memo-augments .augment-owned-name { font-size: 12px; }
+.pause-memo-augments .augment-owned-desc { font: 10px/1.5 var(--font-pixel-sm); }
 .pause-memo-text { box-sizing: border-box; width: 100%; margin-top: 12px; padding: 10px; resize: vertical; font: 14px/1.5 system-ui, sans-serif; color: #e2eee0; background: #0b171d; border: 1px solid #78978388; }
 .pause-memo-text:focus { outline: 2px solid #c9b46a88; }
 .pause-memo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }

@@ -8,6 +8,7 @@ import {Textbox} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
 import './pixel-ui.css';
+import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
 const {offerCount,xpForLevel}=require('./gameRules');

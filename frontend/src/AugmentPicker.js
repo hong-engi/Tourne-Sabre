@@ -5,12 +5,23 @@ const find=id=>AUGMENTS.find(a=>a.id===id);
 const treeOf=a=>TREES.find(t=>t.id===a.tree);
 const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
 
+// 5x5 pixel gem drawn on a grid (like the tooltip clock) so tier labels stay crisp.
+// Transcendent swaps the body for rainbow rows.
+const RAINBOW=['#ff5a5a','#ffe95a','#6be36b','#5ad2ff','#b45aff'];
+export function PixelGem({tier}){
+  return <svg className="pixel-gem" data-tier={tier} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+    <g className="gem-body"><rect x="2" y="0" width="1" height="5"/><rect x="1" y="1" width="3" height="3"/><rect x="0" y="2" width="5" height="1"/></g>
+    <rect className="gem-hi" x="1" y="2" width="1" height="1"/><rect className="gem-hi" x="2" y="1" width="1" height="1"/>
+    <g className="gem-rainbow">{[[2,1],[1,3],[0,5],[1,3],[2,1]].map(([x,w],y)=><rect key={y} x={x} y={y} width={w} height="1" fill={RAINBOW[y]}/>)}</g>
+  </svg>;
+}
+
 function AugmentCard({augment,owned,disabled,onClick}){
   const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const max=stackMax(augment);
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
-    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span>{tier.name}</span></span>
+    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span><PixelGem tier={tier.id}/>{tier.name}</span></span>
     <span className="augment-card-name">{augment.name}</span>
     <span className="augment-card-description">{augment.description}</span>
     {max>1&&<span className="augment-card-rank">{count?`${count}/${max}회 선택`:`최대 ${max}회 선택`}</span>}
@@ -79,7 +90,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   }} role="dialog" aria-modal={!live} aria-labelledby="augment-title">
     <header className="augment-header">
       <div>
-        <h2 id="augment-title">{pending?<>{offer&&offer.boss?'보스 처치 보상':'증강 선택'} {tier&&<span className="augment-tier-badge">{tier.name}</span>}</>:'획득한 증강'}</h2>
+        <h2 id="augment-title">{pending?<>{offer&&offer.boss?'보스 처치 보상':'증강 선택'} {tier&&<span className="augment-tier-badge"><PixelGem tier={tier.id}/>{tier.name}</span>}</>:'획득한 증강'}</h2>
         <p>Lv. {hud.lv} · {pending?`남은 선택 ${pending}회`:`${owned.length}개 보유`}</p>
       </div>
       <button className="augment-close" onClick={onClose}>{pending?'나중에 선택':'닫기'}</button>
@@ -94,7 +105,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
         return <div className="augment-choice" key={a.id}>
           <AugmentCard augment={a} owned={owned} disabled={busy} onClick={()=>run(()=>onChoose(a.id))}/>
           <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
-            onClick={()=>run(async()=>{setRerolledAt(i);await onReroll(i);})}>{used?'다시 뽑기 사용함':'↻ 다시 뽑기'}</button>
+            onClick={()=>run(async()=>{setRerolledAt(i);await onReroll(i);})}>{used?'다시 뽑기 사용함':'다시 뽑기'}</button>
         </div>;
       })}</div>
     </>}

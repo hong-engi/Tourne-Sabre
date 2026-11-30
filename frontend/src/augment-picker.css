@@ -1,0 +1,112 @@
+/* Augment picker (and the pause memo panel that reuses it) in pixel style:
+   notched frames drawn with four hard box-shadows plus inset --hi/--lo bevels
+   (same rules as pixel-ui.css), flat fills, Galmuri via --font-pixel, text at
+   12px/24px only, no blur, gradients or rounded corners. */
+
+.augment-overlay { --px:3px; --ink:#06100f; }
+.augment-overlay { position:absolute; inset:0; z-index:10; display:grid; place-items:center; padding:24px; background:#071018d9; }
+.augment-panel, .augment-panel button { font-family:var(--font-pixel); -webkit-font-smoothing:none; }
+
+/* Notched pixel frame: four hard shadows leave the corner pixel empty. */
+.augment-panel, .augment-card, .augment-close, .augment-reroll, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row {
+  --frame:#4f7264; --hi:#ffffff14; --lo:#00000059;
+  border:0; border-radius:0; margin:var(--px);
+  box-shadow:0 calc(-1*var(--px)) 0 var(--frame),0 var(--px) 0 var(--frame),calc(-1*var(--px)) 0 0 var(--frame),var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 var(--lo);
+}
+
+.augment-panel { width:min(900px,100%); max-height:92dvh; overflow:auto; padding:21px 24px 24px; background:#0f1d24; --frame:#5b8170; scrollbar-color:#5b8170 #0b151a; }
+.augment-header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:21px; padding-bottom:15px;
+  background:linear-gradient(90deg,#5b817055 50%,transparent 0) bottom/6px 3px repeat-x; }
+.augment-header h2 { display:flex; align-items:center; gap:12px; margin:0 0 9px; font-size:24px; font-weight:700; line-height:1; color:#f1f4dd; text-shadow:var(--px) var(--px) 0 var(--ink); }
+.augment-header p { margin:0; font-size:12px; color:#9cb3a7; }
+.augment-tier-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 9px 4px; font-size:12px; font-weight:700; text-shadow:none;
+  color:var(--ink); background:var(--tier-color); --frame:var(--ink); --hi:#ffffff66; --lo:#0000003a; }
+.augment-tier-badge .pixel-gem { --gem:var(--ink); --gem-hi:#fff; }
+
+/* Buttons press down one pixel. */
+.augment-close, .augment-reroll { padding:9px 13px 8px; font-size:12px; color:#d5e0d4; background:#1d343c; cursor:pointer; white-space:nowrap; --frame:#0a1418; --hi:#ffffff1f; --lo:#0000006b; }
+.augment-close:hover, .augment-reroll:hover:enabled, .augment-close:focus-visible, .augment-reroll:focus-visible { background:#28474f; color:#fff; outline:none; --frame:var(--tier-color,#b7d993); }
+.augment-close:active, .augment-reroll:active:enabled { transform:translateY(var(--px)); --hi:#0000003a; --lo:#ffffff12; }
+.augment-reroll:disabled { cursor:default; color:#6d837a; background:#152429; --hi:transparent; }
+
+.augment-offer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.augment-choice { display:flex; flex-direction:column; gap:12px; }
+.augment-choice .augment-card { flex:1; }
+
+.augment-card { --tier-color:#c9d4dc; --frame:var(--tier-color); --hi:color-mix(in srgb,var(--tier-color) 22%,transparent); --lo:#0000006b;
+  position:relative; display:flex; flex-direction:column; gap:9px; min-height:198px; padding:15px 15px 12px; text-align:left;
+  color:#e7efe4; background:#16282f; font-family:inherit; }
+.augment-card::before { content:''; position:absolute; left:var(--px); right:var(--px); top:var(--px); height:var(--px); background:var(--tier-color); opacity:.55; }
+button.augment-card { cursor:pointer; }
+button.augment-card:hover:not(:disabled), button.augment-card:focus-visible { outline:none; transform:translateY(calc(-2*var(--px))); background:#1f3942;
+  --lo:color-mix(in srgb,var(--tier-color) 30%,#000); }
+button.augment-card:hover:not(:disabled)::after, button.augment-card:focus-visible::after {
+  content:''; position:absolute; left:50%; bottom:calc(-5*var(--px)); width:calc(3*var(--px)); height:calc(2*var(--px)); margin-left:calc(-1.5*var(--px));
+  background:var(--tier-color); clip-path:polygon(0 0,100% 0,50% 100%); }
+button.augment-card:disabled { cursor:default; opacity:.6; }
+.augment-card-meta { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--tier-color); }
+.augment-card-meta > span:last-child { display:inline-flex; align-items:center; gap:5px; }
+.augment-card-tree { display:inline-flex; align-items:center; gap:6px; color:var(--tree-color); font-weight:700; }
+.augment-card-tree::before { content:''; width:var(--px); height:var(--px); background:var(--tree-color); box-shadow:var(--px) 0 var(--tree-color),0 var(--px) var(--tree-color),var(--px) var(--px) var(--tree-color); margin-right:var(--px); }
+.augment-card-name { margin:3px 0 0; font-size:24px; font-weight:700; line-height:1.1; color:#fbfbef; text-shadow:var(--px) var(--px) 0 var(--ink); word-break:keep-all; }
+.augment-card-description { flex:1; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
+.augment-card-rank { align-self:flex-start; padding:3px 6px 2px; font-size:12px; color:var(--tier-color); background:#0b1619; }
+
+/* Tier finishes stay flat: gold gets a warm fill, prism a dither pattern. */
+.augment-silver { background:#17262d; }
+.augment-gold { background:#272519; }
+.augment-gold:hover:not(:disabled), .augment-gold:focus-visible { background:#35311e !important; }
+.augment-prismatic { background-color:#221d35;
+  background-image:repeating-conic-gradient(#d6a2ff1c 0 25%,transparent 0 50%); background-size:calc(2*var(--px)) calc(2*var(--px)); }
+.augment-prismatic:hover:not(:disabled), .augment-prismatic:focus-visible { background-color:#2d2645 !important; }
+
+/* Transcendent: the frame cycles through hard rainbow bands in steps. */
+.augment-transcendent { background-color:#241d38; background-image:repeating-conic-gradient(#ffffff12 0 25%,transparent 0 50%); background-size:calc(2*var(--px)) calc(2*var(--px));
+  --frame:transparent; animation:pixel-rainbow 1.2s steps(1) infinite; }
+.augment-transcendent::before { opacity:1; background:linear-gradient(90deg,#ff5a5a 0 14%,#ffa64d 0 28%,#ffe95a 0 42%,#6be36b 0 57%,#5ad2ff 0 71%,#5a7bff 0 85%,#b45aff 0); }
+.augment-transcendent .augment-card-meta { color:#fff; }
+@keyframes pixel-rainbow {
+  0% { --frame:#ff5a5a; } 14% { --frame:#ffa64d; } 28% { --frame:#ffe95a; } 42% { --frame:#6be36b; }
+  57% { --frame:#5ad2ff; } 71% { --frame:#5a7bff; } 85% { --frame:#b45aff; }
+}
+@media (prefers-reduced-motion: reduce) { .augment-transcendent { animation:none; --frame:#ffffff; } }
+
+/* Pixel gem (inline SVG) next to tier names. */
+.pixel-gem { flex:none; width:calc(5*var(--px,3px)); height:calc(5*var(--px,3px)); }
+.pixel-gem .gem-body { fill:var(--gem,var(--tier-color)); }
+.pixel-gem .gem-hi { fill:var(--gem-hi,#ffffffcc); }
+.pixel-gem .gem-rainbow { display:none; }
+.augment-transcendent .pixel-gem .gem-body, .pixel-gem[data-tier="transcendent"] .gem-body { display:none; }
+.augment-transcendent .pixel-gem .gem-rainbow, .pixel-gem[data-tier="transcendent"] .gem-rainbow { display:inline; }
+
+.augment-waiting { color:#9cb3a7; text-align:center; padding:30px 0; font-size:12px; }
+.augment-live-note { margin:-6px var(--px) 18px; padding:8px 12px; font-size:12px; color:#ffd98a; background:#3a2c12; --frame:#ffb84a; }
+
+/* Owned list */
+.augment-owned-list { margin-top:24px; }
+.augment-owned-list h3 { font-size:12px; color:#9cb3a7; font-weight:700; margin:0 0 9px; }
+.augment-owned-list h3 span { margin-left:4px; color:#6f8a7e; }
+.augment-owned-list ul { list-style:none; margin:0; padding:0; }
+.augment-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.augment-chip { --px:2px; display:inline-flex; align-items:center; gap:6px; padding:4px 8px 3px; font-size:12px; color:#dfe9dc; background:#182c33; cursor:default;
+  --frame:color-mix(in srgb,var(--tier-color) 60%,#0b1619); }
+.augment-chip:hover { background:#22404a; --frame:var(--tier-color); }
+.augment-chip-dot { width:6px; height:6px; flex:none; background:var(--tree-color); }
+.augment-chip[style*="#ffffff"] .augment-chip-dot { background:linear-gradient(90deg,#ff5a5a 0 33%,#ffe95a 0 66%,#5ad2ff 0); }
+.augment-owned-count { margin-left:2px; font-size:12px; color:var(--tier-color); }
+.augment-chip-detail { min-height:17px; margin:9px 0 0; font-size:12px; color:#8ea69a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.augment-chip-detail b { color:#e3ece1; margin-right:6px; }
+.augment-owned-trees { margin-top:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:18px; align-items:start; }
+.augment-tree-col h3 { color:var(--tree-color); padding-bottom:6px; background:linear-gradient(90deg,var(--tree-color) 50%,transparent 0) bottom/6px 2px repeat-x; }
+.augment-tree-col ul { display:flex; flex-direction:column; gap:9px; }
+.augment-owned-row { --px:2px; display:flex; flex-direction:column; gap:3px; padding:6px 8px 5px 11px; background:#16282f; --frame:#0a1418;
+  background-image:linear-gradient(var(--tier-color),var(--tier-color)); background-size:4px 100%; background-repeat:no-repeat; }
+.augment-owned-name { font-size:12px; font-weight:700; color:#e3ece1; }
+.augment-owned-desc { font-size:12px; line-height:1.5; color:#9fb4a9; }
+
+.augment-overlay-live { place-items:end center; background:transparent; pointer-events:none; }
+.augment-overlay-live .augment-panel { pointer-events:auto; max-height:58dvh; background:#0f1d24ee; }
+.augment-overlay-live .augment-card { min-height:0; }
+@media(max-width:700px) { .augment-offer { grid-template-columns:1fr; } .augment-card { min-height:0; } }
+@media(max-width:540px) { .augment-overlay { padding:12px; } .augment-panel { padding:15px; } .augment-header { flex-wrap:wrap; } }
