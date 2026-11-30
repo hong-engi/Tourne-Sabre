@@ -201,8 +201,8 @@ export function bookBlades(player,now,dt,blades){
     }
   }
   // X-W01: a 70%-length back blade while giant.
-  if(mod.own.xW01&&now<(s.until.giant||0))blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:15+player.sw_h*.35,sw_w:player.sw_w,sw_h:player.sw_h*.7,power:2});
-  if(b.giantRainbowUntil>now)blades.push({blade:'sk-giantRainbow-0',sw_angle:(player.sw_angle+Math.PI)%(Math.PI*2),sw_r:15+player.sw_h*1.5,sw_w:player.sw_w*1.4,sw_h:player.sw_h*3,power:2,rainbow:true});
+  if(mod.own.xW01&&now<(s.until.giant||0))blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:15+player.sw_h*V.xW01.offset,sw_w:player.sw_w,sw_h:player.sw_h*V.xW01.length,power:V.xW01.power});
+  if(b.giantRainbowUntil>now)blades.push({blade:'sk-giantRainbow-0',sw_angle:(player.sw_angle+Math.PI)%(Math.PI*2),sw_r:15+player.sw_h*1.5,sw_w:player.sw_w*1.4,sw_h:player.sw_h*3,power:V.rainbowKing.giantPower,rainbow:true});
 }
 // Server answers to an attack request.
 export function applyBookResult(player,result,now){
@@ -225,7 +225,7 @@ export function applyBookResult(player,result,now){
       cds[id]=(b.charges[id]??spec.charges)>0?0:(b.chargeAt[id]||0);
       return;
     }
-    if(id==='turret'&&mod.turretTwin&&s.turretStock&&s.turretStock.left<2){
+    if(id==='turret'&&mod.turretTwin&&s.turretStock&&s.turretStock.left<V.turretTwin.charges){
       const left=Math.max(0,s.turretStock.next-now),cut=ms||left*(pct||0);
       s.turretStock.next-=cut;
       cds.turret=s.turretStock.left>0?0:Math.max(now,s.turretStock.next);
@@ -257,15 +257,15 @@ export function applyBookResult(player,result,now){
   if(f.dawn){b.buffs.push({speed:V.secondDawn.speed,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
   if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:V.timeGarden.rate,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
-  if(f.rainbowSpin)b.buffs.push({spin:1.77,until:now+f.rainbowSpin});
-  if(f.rainbowSpeed)b.buffs.push({speed:1.77,until:now+f.rainbowSpeed});
+  if(f.rainbowSpin)b.buffs.push({spin:V.rainbowKing.spinScale,until:now+f.rainbowSpin});
+  if(f.rainbowSpeed)b.buffs.push({speed:V.rainbowKing.speedScale,until:now+f.rainbowSpeed});
   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
   if(f.knotUsed)b.knotUsed=true;
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
   // X-Q03: boomerang hits on the way back shave its cooldown; excess carries to the next cast.
   if(mod.own.xQ03&&s.boomerang){
     const back=(result.hits||[]).filter(h=>h.blade==='boomerang'&&h.damage>0).length;
-    if(back&&now-s.boomerang.start>450){
+    if(back&&now-s.boomerang.start>V.xQ03.afterMs){
       const give=back*V.xQ03.refundMs,left=Math.max(0,(s.cooldowns.boomerang||now)-now);
       if(give<=left)s.cooldowns.boomerang-=give;
       else{s.cooldowns.boomerang=now;b.boomerangCarry=(b.boomerangCarry||0)+(give-left);}

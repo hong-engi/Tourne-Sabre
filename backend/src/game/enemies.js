@@ -34,9 +34,9 @@ const TYPES = {
 };
 // Client-triggered area attacks. The server owns radius, damage and cooldown.
 const BURSTS = {
-  blinkStrike:{radius:140,power:2.5,push:1100},
+  blinkStrike:{radius:V.blinkStrike.radius,power:V.blinkStrike.power,push:V.blinkStrike.push},
   slam:{radius:260,power:2.5,push:1800},
-  aftershock:{radius:170,power:1.5,push:600},
+  aftershock:{radius:V.aftershock.radius,power:V.aftershock.power,push:V.aftershock.push},
 };
 const skillDamageScale=id=>SKILLS.find(skill=>skill.id===id)?.damageScale??1;
 const TURRET_DAMAGE=skillDamageScale('turret');
@@ -571,7 +571,7 @@ class EnemyArena {
       // 시체 폭발: 200% of the killer's attack.
       const amount=Math.round(stats(killer.lv||1,killer.augments).damage*mod.damageScale*mod.corpseBomb);
       if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'corpse'});
-      for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<120) this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:'corpse'}},now);
+      for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<V.corpseBomb.radius) this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:'corpse'}},now);
     }
   }
   explode(e,now,{hurtPlayers,credit,players=[]}) {
@@ -621,12 +621,12 @@ class EnemyArena {
     if (s.batted) {
       // A batted wheel flies away from the player, whatever the blade's spin.
       const dx=s.x-origin.x,dy=s.y-origin.y,d=Math.hypot(dx,dy)||1;
-      Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*400,vy:dy/d*400,damage:Math.round(base*V.parry.power),until:now+1500,hitIds:[],batted:false});
+      Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*V.parry.batSpeed,vy:dy/d*V.parry.batSpeed,damage:Math.round(base*V.parry.power),until:now+V.parry.batMs,hitIds:[],batted:false});
       return;
     }
     let vx=-s.vx,vy=-s.vy;
     if (normal) {const dot=s.vx*normal.x+s.vy*normal.y;vx=s.vx-2*dot*normal.x;vy=s.vy-2*dot*normal.y;}
-    Object.assign(s,{owner:'player',sourceId:id,vx:vx*V.parry.speed,vy:vy*V.parry.speed,damage:Math.round(base*V.parry.power),until:now+2000,hitIds:[]});
+    Object.assign(s,{owner:'player',sourceId:id,vx:vx*V.parry.speed,vy:vy*V.parry.speed,damage:Math.round(base*V.parry.power),until:now+V.parry.flightMs,hitIds:[]});
   }
   // 반짝이는 파편: a shot meeting the player's sword throws shards at the two
   // nearest enemies, once per shot.
@@ -1260,7 +1260,7 @@ class EnemyArena {
     this.lastAttack.set(id,now);
     this.playerInfo.set(id,{augments:player.augments||[],lv:player.lv||1});
     const state=this.combatState(id,player.lv||1),ignited=now<state.igniteUntil;
-    if (mod.reverse && skill.reverseToken!==state.token) {state.token=skill.reverseToken;state.charges=5;}
+    if (mod.reverse && skill.reverseToken!==state.token) {state.token=skill.reverseToken;state.charges=V.reverse.hits;}
     const bossMult=(player.bossBuffUntil||0)>now?1.25:1;
     const base=stats(player.lv,player.augments).damage*mod.damageScale*bossMult;
     // Riposte: for 1s after a halved hit, sword hits deal +200%.
@@ -1300,13 +1300,13 @@ class EnemyArena {
       const reverseState=turret?(state.turretReverse||(state.turretReverse=new Map())):null;
       if(reverseState&&!reverseState.has(blade))reverseState.set(blade,{token:null,charges:0});
       const reverse=reverseState?reverseState.get(blade):state;
-      if(mod.reverse&&Number.isFinite(skill.reverseToken)&&reverse.token!==skill.reverseToken){reverse.token=skill.reverseToken;reverse.charges=5;}
-      if (main && reverse.charges>0) {factor*=2;reverse.charges--;}
+      if(mod.reverse&&Number.isFinite(skill.reverseToken)&&reverse.token!==skill.reverseToken){reverse.token=skill.reverseToken;reverse.charges=V.reverse.hits;}
+      if (main && reverse.charges>0) {factor*=V.reverse.damage;reverse.charges--;}
       factor*=berserk;
       if (brink) factor*=V.brink.damage;
       if (blade==='twin' && mod.own.xR01) {
         if (pose.twinToken!==state.twinToken) {state.twinToken=pose.twinToken;state.twinFirst=new Set();}
-        if (!state.twinFirst.has(e.id)) {state.twinFirst.add(e.id);factor*=1.5;}
+        if (!state.twinFirst.has(e.id)) {state.twinFirst.add(e.id);factor*=V.xR01.firstHit;}
       }
       // First beat: the first hit after 3s quiet opens a 2s +200% window. Twin blade
       // and extra swords count as the body sword here, same as main.
@@ -1344,7 +1344,7 @@ class EnemyArena {
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       const weightPush=mod.knockback&&now>=(e.weightReadyAt??0);
       if ((weightPush||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {
-        const kb=blade==='sk-giantRainbow-0'?1100:V.knockback.force;
+        const kb=blade==='sk-giantRainbow-0'?V.rainbowKing.knockback:V.knockback.force;
         if (weightPush) e.weightReadyAt=now+V.knockback.cooldownMs;
         e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
@@ -1355,14 +1355,14 @@ class EnemyArena {
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}
       if (ignited && e.hp>0) this.burn(e,id,Math.round(base*(SPELLS.find(s=>s.id==='ignite')?.burnPower??.4)),now);
       if (mod.lightning && this.random()<mod.lightningChance) {
-        const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<260)
-          .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,3);
-        for (const o of targets) this.damageEnemy(o,Math.max(1,Math.round(base*.6)),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
+        const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.lightning.radius)
+          .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.lightning.targets);
+        for (const o of targets) this.damageEnemy(o,Math.max(1,Math.round(base*V.lightning.power)),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
       }
       if (caster && mod.quake && skill.giant && tip) {
         this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,damage:0,shockwave:true});
         this.enemies.forEach(other=>{
-          if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<110) this.damageEnemy(other,Math.round(base*.6),id,{flags:{shock:true}},now);
+          if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<V.quake.radius) this.damageEnemy(other,Math.round(base*V.quake.power),id,{flags:{shock:true}},now);
         });
       }
     };
@@ -1500,12 +1500,12 @@ class EnemyArena {
   critEffects(id,player,state,mod,e,at,damage,base,nx,ny,now) {
     const own=mod.own;
     if (own.critHeal && e.hp<=0) {
-      state.critHeal=(state.critHeal||0)+Math.round((player.hpmax||100)*.02);
+      state.critHeal=(state.critHeal||0)+Math.round((player.hpmax||100)*V.critHeal.heal);
     }
     if (own.critShock && e.hp>0 && !(TYPES[e.type].fixed||e.fixed)) {
       const invMass=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
-      e.pushVx=(e.pushVx||0)+nx*700*invMass;e.pushVy=(e.pushVy||0)+ny*700*invMass;
-      e.staggerUntil=Math.max(e.staggerUntil||0,now+300);e.stunUntil=Math.max(e.stunUntil||0,now+500);
+      e.pushVx=(e.pushVx||0)+nx*V.critShock.push*invMass;e.pushVy=(e.pushVy||0)+ny*V.critShock.push*invMass;
+      e.staggerUntil=Math.max(e.staggerUntil||0,now+V.critShock.staggerMs);e.stunUntil=Math.max(e.stunUntil||0,now+V.critShock.stunMs);
     }
     if (own.critChain) {
       const next=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.critChain.radius+o.r)
@@ -1547,7 +1547,7 @@ class EnemyArena {
     if (burst.kind==='slam') {
       if (!kitFor(player).includes('slam') || (!this.noCooldown&&now<(castState.burstAt.slam||0))) return;
       castState.burstAt.slam=now+SKILLS.find(s=>s.id==='slam').cooldown*mod.hasteCooldown*mod.slamCooldown*.8;
-      if (mod.aftershock) for (const delay of [600,1200]) {
+      if (mod.aftershock) for (const delay of [V.aftershock.firstMs,V.aftershock.secondMs]) {
         castState.aftershocks.push({x:burst.x,y:burst.y,readyAt:now+delay-150,expires:now+delay+600});
       }
     } else if (burst.kind==='aftershock') {
@@ -1565,7 +1565,7 @@ class EnemyArena {
       if (!(e.hp>0)) continue;
       const dx=e.x-burst.x,dy=e.y-burst.y,distance=Math.hypot(dx,dy);
       if (distance>=spec.radius+e.r) continue;
-      const center=burst.kind==='slam'&&mod.own.xR03&&distance<70+e.r?1.6:1;
+      const center=burst.kind==='slam'&&mod.own.xR03&&distance<V.xR03.centerRadius+e.r?V.xR03.centerPower:1;
       this.damageEnemy(e,Math.round(base*spec.power*scale*center),id,{flags:{shock:true}},now);
       if(burst.kind==='slam'&&e.hp>0)this.applyStatus(e,{slow:[.5,3000]},now,id,base);
       if (spec.push && e.hp>0 && !(TYPES[e.type].fixed||e.fixed)) {const n=distance||1,invM=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);e.pushVx=(e.pushVx||0)+dx/n*spec.push*invM;e.pushVy=(e.pushVy||0)+dy/n*spec.push*invM;e.staggerUntil=now+300;}

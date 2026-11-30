@@ -131,7 +131,7 @@ export function DescriptionEditor({item,onSave}){
 
 const COEFF_LABELS={cooldown:'재사용 대기(ms)',duration:'지속(ms)',charges:'충전',power:'피해 계수',range:'사거리',radius:'반경',distance:'거리',
   len:'길이',w:'폭',r:'반경',max:'최대 선택',delay:'지연(ms)',every:'간격(ms)',ticks:'타격 횟수',last:'유지(ms)',speed:'속도',count:'개수',
-  cooldownCut:'재사용 대기 감소',cooldownScale:'재사용 대기 배율',damage:'피해',chance:'확률',heal:'회복',movement:'이동 속도',length:'검 길이',
+  cooldownCut:'재사용 대기 감소',damage:'피해',chance:'확률',heal:'회복',movement:'이동 속도',length:'검 길이',
   lengthScale:'검 길이 배율',width:'검 굵기',hpScale:'최대 체력 배율',hpCap:'체력 상한',giantMs:'지속 증가(ms)',invulnerableMs:'무적 증가(ms)',
   damageCut:'받는 피해 감소',contactTaken:'접촉 피해 배율',critDamage:'치명타 피해',allChance:'전체 치명타 확률',xp:'경험치 배율',size:'크기',
   blades:'검 개수',regenMs:'재생성(ms)',amount:'양',knockback:'넉백',spinScale:'회전 배율',damageScale:'피해 배율',burnPower:'화상 계수',invulnerable:'무적(ms)'};

@@ -76,12 +76,12 @@ function cooldownOf(player,id) {
   return skillDef(id).cooldown*mod.hasteCooldown*perSkill-(id==='giant'?mod.giantCooldownCut:0);
 }
 function durationOf(player,id,now) {
-  const mod=modifiers(player.augments),ts=mod.own.timeSplitter?1.5:1;
+  const mod=modifiers(player.augments),ts=mod.own.timeSplitter?V.timeSplitter.durationScale:1;
   if (id==='reverse') return reverseSpinMs(player,now);
   if (id==='giant') return Math.round(mod.giantDuration*ts);
-  if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?1000:0))*ts);
+  if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(skillDef(id).duration*ts);
-  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?3000:0))*ts);
+  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts);
   return skillDef(id).duration;
 }
 function recharge(player,now) {
@@ -93,7 +93,7 @@ function recharge(player,now) {
     if(s.charges<max)s.cooldowns.thrust+=count*cooldown;
   }
 }
-const TURRET_CHARGES=2;
+const TURRET_CHARGES=V.turretTwin.charges;
 function turretCharges(player,now) {
   const s=player.skills,cooldown=cooldownOf(player,'turret');
   const c=s.turretStock||(s.turretStock={left:TURRET_CHARGES,next:0});
@@ -108,14 +108,14 @@ function turretCharges(player,now) {
 export function executeRefund(player,kills,now) {
   const s=player.skills,mod=modifiers(player.augments);
   if (!s || !mod.execute || !kills || s.charges>=mod.thrustCharges) return;
-  s.cooldowns.thrust=(s.cooldowns.thrust||now)-3000*kills;
+  s.cooldowns.thrust=(s.cooldowns.thrust||now)-V.execute.refundMs*kills;
   recharge(player,now);
 }
 // 연쇄: each hit trims the spin-up cooldown, within its 80% budget.
 export function chainRefund(player,hits,now) {
   const s=player.skills,mod=modifiers(player.augments);
   if (!s || !mod.chain || !hits) return;
-  const cut=Math.min(hits*300,s.chainBudget||0);
+  const cut=Math.min(hits*V.chain.hitMs,s.chainBudget||0);
   if (cut<=0) return;
   s.chainBudget-=cut;s.cooldowns.accel=Math.max(now,(s.cooldowns.accel||0)-cut);
 }
@@ -134,7 +134,7 @@ function castSpell(player,spell,now) {
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
   s.spellCooldowns[spell.id]=player.noCooldown?0:now+spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1);
-  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?Math.round(spell.duration*.1):0);
+  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?Math.round(spell.duration*V.xD02.durationBonus):0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
     // 점멸 is a fast invulnerable dash; the server shoves the path and bounces shots.
@@ -187,10 +187,10 @@ export function activate(player,code,now) {
     }
   }
   // 연쇄: hits can shave at most 80% off what is left once the spin ends.
-  if (id==='accel') s.chainBudget=.8*Math.max(0,cooldownOf(player,'accel'));
-  if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+3000;
+  if (id==='accel') s.chainBudget=V.chain.budget*Math.max(0,cooldownOf(player,'accel'));
+  if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+V.pursuit.durationMs;
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
-  if (id==='dash' && mod.own.hookStep) aimNearest(player,400);
+  if (id==='dash' && mod.own.hookStep) aimNearest(player,V.hookStep.aimRange);
   if (id==='reverse') s.reverseDur=reverseSpinMs(player,now);
   castClassic(player,id,now,at);
   s.castAt[id]=now;
@@ -215,7 +215,7 @@ export function activate(player,code,now) {
       copy.skills.until[buff]=s.until[buff];copy.skills.castAt[buff]=s.castAt[buff];
     }
     s.turrets.push({id:s.turretSeq,x:at.x,y:at.y,born:now,duration:s.until.turret-now,until:s.until.turret,copy});
-    while (s.turrets.length>(mod.turretTwin?2:1)) s.turrets.shift();
+    while (s.turrets.length>(mod.turretTwin?V.turretTwin.turrets:1)) s.turrets.shift();
   }
   if (id==='boomerang') {
     const dist=Math.min(650,skill.distance*mod.longThrow);
@@ -224,7 +224,7 @@ export function activate(player,code,now) {
   if (id==='slam') {
     s.bursts.push({kind:'slam',...at});
     if (mod.aftershock) {
-      s.aftershocks.push({at:now+600,...at},{at:now+1200,...at});
+      s.aftershocks.push({at:now+V.aftershock.firstMs,...at},{at:now+V.aftershock.secondMs,...at});
       s.aftershocks.sort((a,b)=>a.at-b.at);
     }
   }
@@ -241,7 +241,7 @@ export function addKills(player,count,now) {
   if (!s || !count) return;
   for (const t of s.turrets) if (t.until>now) addKills(t.copy,count,now);
   // Frenzy: kills while the twin blade is out keep it out longer.
-  if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=500*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=500*count;}
+  if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=V.frenzy.extendMs*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=V.frenzy.extendMs*count;}
   if (!mod.bloodlust) return;
   // Every kill while the streak lasts refreshes all stacks.
   const stacks=Math.min(V.bloodlust.max,s.bloodlust.filter(t=>t>now).length+count);
@@ -264,13 +264,13 @@ export function updateWeapon(player,now,dt) {
   const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin;
   const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(1-Math.min(1,speed/V.runner.fullSpeed)):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
-  const cycloneBonus=mod.cyclone && whirl ? 1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs))) : 0;
+  const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs))) : 0;
   let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus)*mod.lengthScale*book.length;
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
   if (primed) length*=V.firstBeat.length;
-  if (dashing && mod.own.xE02) length*=1.4;
+  if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
   const twinPower=skillDef('twinBlade').damageScale;
