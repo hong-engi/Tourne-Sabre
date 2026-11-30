@@ -100,7 +100,6 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
   p.skills = createSkills();
   state.setActivePlayer(p);
 
-  // Local level-up to Lv 2 (hp: 108, hpmax: 108).
   p.xpup(80);
   expect(p.lv).toBe(2);
   expect(p.hp).toBe(108);

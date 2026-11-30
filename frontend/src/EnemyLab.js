@@ -17,7 +17,6 @@ const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
-// Lab sections: enemies plus the skill / spell / augment codex.
 export const SECTIONS=[['enemy','몬스터'],['skill','스킬'],['spell','주문'],['augment','증강']];
 export const sectionFromUrl=search=>{const t=new URLSearchParams(search).get('tab');return SECTIONS.some(([k])=>k===t)?t:'enemy';};
 export const labGroup=t=>LEGACY.has(t.type)?'legacy':t.tier;

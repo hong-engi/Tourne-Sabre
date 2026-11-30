@@ -88,6 +88,10 @@ Use Codex's native subagent tools for the roles below. The Claude Code definitio
 
 Use JavaScript, ES module imports in the frontend, and CommonJS in the backend. Match adjacent code: indentation currently varies between two and four spaces. Use PascalCase for components/classes and camelCase for functions/variables; preserve existing API field names such as `sw_angle`. Keep changes focused. Frontend ESLint extends `react-app` and `react-app/jest`; no standalone formatter is configured.
 
+### Comments
+
+Default to no comments. Only add one when the WHY is non-obvious: a hidden constraint, a subtle invariant, a workaround for a specific bug or browser/platform quirk, a game-balance or UX rationale, or behavior that would surprise a reader. If removing the comment would not confuse a future reader, don't write it. Never explain WHAT the code does (well-named identifiers already do that), never restate a variable/field name (e.g. no `// sword angle` on `sw_angle`), and never leave changelog-style notes referencing the current task, issue number, or "added for X" — that belongs in the commit message. When reviewing or editing a file, remove comments that no longer meet this bar rather than leaving them.
+
 ## Testing Guidelines
 
 Use Jest and React Testing Library, placing `*.test.js` files beside source files. No coverage threshold is configured. Input tests must cover physical `KeyboardEvent.code` values with Korean characters. Verify gameplay changes manually, including movement, combat, and disconnect cleanup, and record results.

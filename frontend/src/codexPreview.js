@@ -97,10 +97,8 @@
       if(warn){ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(255,90,90,.85)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='rgba(255,60,60,.12)';ctx.fill('evenodd');ctx.setLineDash([]);}
       else{ctx.fillStyle=`rgba(${col},${.42*fade})`;ctx.fill('evenodd');ctx.strokeStyle=`rgba(${col},${.9*fade})`;ctx.lineWidth=1.2;ctx.stroke();}
       ctx.restore();});
-    // gate portals / turret markers
     if(spec.move&&spec.move.kind==='gate'&&t>=0){[[0,0],[0,-spec.move.dist]].forEach(q=>{const x=q[0],y=q[1];const pa=P(x,y),a=pa[0],b=pa[1];ctx.strokeStyle='#9ef';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,b,9,13,0,0,7);ctx.stroke();});}
     if((spec.move&&spec.move.kind==='turret')||spec.turret){const pa=P(0,spec.turret?-160:-(spec.move.dist||160)),a=pa[0],b=pa[1];drawSword(ctx,a,b,now/220,.75,'rgba(180,220,255,.8)');ctx.fillStyle='#8ab';ctx.fillRect(a-5,b-5,10,10);}
-    // mirror clone at origin, causal-knot temporal ghost
     if(spec.mirrorClone&&t>=0&&t<2000){
       const o=P(0,0),ox=o[0],oy=o[1];const life=Math.max(0,1-t/2000),ca=-Math.PI/1000*t*2;
       ctx.save();ctx.globalAlpha=.75*Math.min(1,life*4);
@@ -119,9 +117,7 @@
       ctx.fillStyle='#e8c4ff';ctx.beginPath();ctx.arc(gx,gy,4.5,0,7);ctx.fill();
       ctx.restore();
     }
-    // enemies
     FOES.forEach(q=>{const x=q[0],y=q[1];const pa=P(x,y),a=pa[0],b=pa[1];ctx.fillStyle=flash>0?`rgb(255,${255-120*flash},${255-160*flash})`:slow?'#7ab8e8':'#c4545b';ctx.beginPath();ctx.arc(a,b,5.5,0,7);ctx.fill();});
-    // player and sword
     const ppx=P(me.x,me.y),px=ppx[0],py=ppx[1];
     if(spec.move&&spec.move.kind==='blink'&&t>=0&&t<350){const pox=P(0,0),ox=pox[0],oy=pox[1];ctx.strokeStyle='rgba(160,220,255,'+(1-t/350)+')';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(px,py);ctx.stroke();ctx.setLineDash([]);}
     const active=arr=>arr&&t>=0&&t<arr[1];

@@ -520,7 +520,6 @@ test('swordsaint rushes harmlessly toward a far player and stops short of them',
   const d=Math.hypot(e.x-p.x,e.y-p.y);
   assert.ok(d>100&&d<260,`stops near the player: ${d}`);
   assert.equal(p.hp,100,'the rush itself deals no damage');
-  // Close by, no rush.
   const b=quiet(),near=b.spawn(p,'swordsaint',1000,{x:200,y:0},5);b.step([p],1050);
   assert.notEqual(near.phase,'rushWindup');
 });

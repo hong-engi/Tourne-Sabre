@@ -46,11 +46,9 @@ const SPECS={
   // Threat 36 (Centipede prep): shotbug
   shotbug:   {r:20,hp:45,speed:60,xp:27,contact:8, unlock:36},
   leech:     {r:15,hp:24,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
-  // Elites
   warden:    {r:34,hp:300,speed:68,xp:75,contact:16,tier:'elite',mass:3},
   duelist:   {r:32,hp:200,speed:60,xp:80,contact:12,tier:'elite'},
   alchemist: {r:24,hp:185,speed:45,xp:75,contact:10,tier:'elite'},
-  // Bosses
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:500,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
@@ -59,7 +57,6 @@ const SPECS={
   maestro:   {r:36,hp:550,speed:45,xp:160,contact:14,tier:'boss',mass:5},
   crab:      {r:46,hp:590,speed:30,xp:165,contact:18,tier:'boss',mass:8},
   centipede: {r:30,hp:2000,speed:115,xp:165,contact:16,tier:'boss',mass:6},
-  // Parts and summons
   egg:       {r:12,hp:66,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   pillar:    {r:26,hp:25,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
   balloonPart:{r:15,hp:1,speed:0,xp:0,contact:0,tier:'part',passThrough:true},

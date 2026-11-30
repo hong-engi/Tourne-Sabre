@@ -8,8 +8,8 @@ const fs=require('fs');
 const path=require('path');
 const {stats}=require('../../../frontend/src/gameRules');
 
-const SAMPLE_MS=1000;          // one timeline row per second
-const NEARBY_RADIUS=500;       // "enemies around me" radius
+const SAMPLE_MS=1000;
+const NEARBY_RADIUS=500;
 const LOW_HP=.3, RECOVERED_HP=.5;
 const BURST_WINDOW_MS=3000, BURST_SHARE=.35;
 const MAX_SAMPLES=3600*3;      // ~3 hours; older rows are dropped

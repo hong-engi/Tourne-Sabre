@@ -417,7 +417,7 @@ test('spinner backs away when blade is opposite and approaches within 1/3 turn',
 test('stalker pack size grows with threat level',()=>{
   const a=new EnemyArena(()=>0,{mode:'pvp'});a.startedAt=0;a.nextSpawn=0;
   const p={...player(),lv:20}; // high threat level
-  a.step([p],100); // initial wave
+  a.step([p],100);
   a.enemies=a.enemies.filter(e=>e.type!=='stalker');
   a.pickType=()=>'stalker';
   a.nextSpawn=200;

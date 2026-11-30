@@ -84,7 +84,6 @@ test('TouchJoystick tracks a single active pointer, ignores secondary touches, a
   fireEvent.pointerMove(window, {pointerId: 1, pointerType: 'touch', clientX: 144, clientY: 200});
   expect(onMove).toHaveBeenLastCalledWith(1, 0);
 
-  // Second touch inside the zone must not hijack the active joystick pointer.
   fireEvent.pointerDown(zone, {pointerId: 2, pointerType: 'touch', clientX: 50, clientY: 50});
   fireEvent.pointerMove(window, {pointerId: 2, pointerType: 'touch', clientX: 50, clientY: 10});
   expect(onMove).toHaveBeenLastCalledWith(1, 0);
@@ -121,7 +120,6 @@ test('TouchControls places DF on top row, QWER without alphabets on bottom row, 
   expect(rows[0]).toBe(spellRow);
   expect(rows[1]).toBe(mainRow);
 
-  // Auto-cast on left, manual (non-auto-cast) on right in both rows.
   const spellNames = within(spellRow).getAllByRole('button').map(b => b.getAttribute('aria-label'));
   expect(spellNames).toEqual(['회복 (자동 시전)', '점멸']);
 

@@ -71,8 +71,8 @@ class Player{
         this.pos = new Pos(x,y);
         this.r = 25;
         this.speed = new Pos(0,0);
-        this.sw_angle = 0 * (Math.PI/180); // sword angle
-        this.sw_r = 65; // sword radius
+        this.sw_angle = 0 * (Math.PI/180);
+        this.sw_r = 65;
         this.sw_w = 40;
         this.sw_h = 100;
         this.sw_speed = 4 * (Math.PI/180);

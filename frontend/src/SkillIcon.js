@@ -90,7 +90,6 @@ export default function SkillIcon({id,code}) {
     observer?.observe(image.current);
     return ()=>{disposed=true;observer?.disconnect();};
   },[src]);
-  // Use a lettered fallback for abilities without artwork.
   if (!src) {
     const def=ALL_DEFS.find(d=>d.id===iconId);
     if (!def) return null;
