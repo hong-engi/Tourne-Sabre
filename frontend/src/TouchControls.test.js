@@ -220,11 +220,12 @@ test('App lets user toggle per-slot auto-cast on the start page, persists it, an
   expect(setAutoCast).toHaveBeenLastCalledWith({KeyQ: true, KeyW: false, KeyE: false, KeyR: false, KeyD: true, KeyF: false});
 
   expect(screen.queryByText(/방향키로 이동/)).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', {name: /패드/})).not.toBeInTheDocument();
-
-  fireEvent.pointerDown(window, {pointerType: 'touch'});
-  fireEvent.click(screen.getByRole('button', {name: '터치 패드 ON'}));
-  fireEvent.click(screen.getByRole('button', {name: '모바일 패드'}));
+  // Settings picks the control scheme and remembers it.
+  fireEvent.click(screen.getByRole('button', {name: '설정'}));
+  expect(screen.getByRole('radio', {name: '키보드'})).toHaveAttribute('aria-checked', 'true');
+  fireEvent.click(screen.getByRole('radio', {name: '터치'}));
+  expect(screen.getByRole('radio', {name: '터치'})).toHaveAttribute('aria-checked', 'true');
+  expect(window.localStorage.getItem('tourne-sabre-control-mode')).toBe('touch');
 
   fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
   await waitFor(() => expect(screen.getByRole('application', {name: '이동 조이스틱'})).toBeInTheDocument());

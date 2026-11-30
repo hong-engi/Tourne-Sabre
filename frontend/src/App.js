@@ -6,8 +6,9 @@ import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
 import Scoreboard from './Scoreboard';
 import Minimap from './Minimap';
+import SettingsMenu from './SettingsMenu';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
-import {Textbox} from './textbox';
+import {Textbox, loadEasy, saveEasy} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
 import './pixel-ui.css';
@@ -22,11 +23,25 @@ function formatClock(seconds) {
   return `${minutes}:${remainder}`;
 }
 
+// Phones and tablets default to the touch pad. iPadOS reports itself as a Mac
+// and, with a keyboard case, as a fine pointer, so also look for touch points
+// on a device that has no hover-capable pointer or that claims to be a Mac.
 function initialTouchMode() {
   if (typeof window === 'undefined') return false;
   if (new URLSearchParams(window.location.search).has('touch')) return true;
-  if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) return true;
+  const mq = q => typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
+  if (mq('(pointer: coarse)')) return true;
+  const nav = window.navigator || {};
+  const touchPoints = nav.maxTouchPoints || 0;
+  if (touchPoints > 1 && /Macintosh/.test(nav.userAgent || '')) return true;
+  if (touchPoints > 0 && mq('(any-pointer: coarse)') && !mq('(any-hover: hover)')) return true;
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || '')) return true;
   return false;
+}
+
+const CONTROL_KEY = 'tourne-sabre-control-mode';
+function loadControlMode() {
+  try { const v = window.localStorage.getItem(CONTROL_KEY); return v === 'touch' || v === 'keyboard' ? v : null; } catch (e) { return null; }
 }
 
 export default function App() {
@@ -42,7 +57,13 @@ export default function App() {
   // Open memo: {listen, paused, context: {screen, offer, screenshot}}.
   const [memo, setMemo] = useState(null);
   const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
-  const [touchOverride, setTouchOverride] = useState(null);
+  const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
+  const [easy, setEasyState] = useState(loadEasy);
+  const setEasy = useCallback(on => { setEasyState(on); saveEasy(on); }, []);
+  const setControlMode = useCallback(mode => {
+    setTouchOverride(mode === 'touch');
+    try { window.localStorage.setItem(CONTROL_KEY, mode); } catch (e) { /* private mode */ }
+  }, []);
   const touchMode = touchOverride !== null ? touchOverride : detectedTouch;
 
   useEffect(() => {
@@ -72,7 +93,6 @@ export default function App() {
     };
   }, []);
 
-  const toggleTouchMode = () => setTouchOverride(prev => !(prev !== null ? prev : detectedTouch));
 
   const onStatus = useCallback((next, online) => {
     setHud(next);
@@ -166,19 +186,14 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
-    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className="lobby-columns"><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}/><div className="lobby-columns"><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
       {lastRun && <h1 id="lobby-title">Reign Ended</h1>}
       {lastRun && <p className="run-summary" role="status">
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
-      <Textbox disabled={!connected} autoCast={autoCast} onAutoCastChange={handleAutoCastChange} onJoin={() => {setActive(true); setLastRun(null);}}/>
-      {detectedTouch && <div className="lobby-rules">
-        <button type="button" className="control-mode-toggle" onClick={toggleTouchMode} aria-pressed={touchMode}>
-          {touchMode ? '터치 패드 ON' : '모바일 패드'}
-        </button>
-      </div>}
+      <Textbox disabled={!connected} easy={easy} autoCast={autoCast} onAutoCastChange={handleAutoCastChange} onJoin={() => {setActive(true); setLastRun(null);}}/>
     </section>
     <Scoreboard highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
     </div></div>}

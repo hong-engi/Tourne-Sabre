@@ -52,6 +52,7 @@ test('a blank name joins with a random adjective+noun nickname and allows re-ent
 
 test('the 쫄보 모드 toggle joins in easy mode and is remembered', async () => {
   const {unmount} = render(<App/>);
+  fireEvent.click(screen.getByRole('button', {name: '설정'}));
   const toggle = screen.getByRole('switch', {name: /쫄보 모드/});
   expect(toggle).toHaveAttribute('aria-checked', 'false');
   fireEvent.click(toggle);
@@ -60,6 +61,7 @@ test('the 쫄보 모드 toggle joins in easy mode and is remembered', async () =
   await waitFor(() => expect(makePlayer).toHaveBeenCalledWith(expect.any(String), defaults, 'pve', true));
   unmount();
   render(<App/>);
+  fireEvent.click(screen.getByRole('button', {name: '설정'}));
   expect(screen.getByRole('switch', {name: /쫄보 모드/})).toHaveAttribute('aria-checked', 'true');
 });
 

@@ -224,24 +224,24 @@ h1 em { font-style: normal; }
 
 
 /* ---------- 쫄보 모드 (easy mode) toggle ---------- */
-.join-form .easy-toggle {
+.easy-toggle {
   --frame: #56736a; --px: 2px; --hi: #ffffff14; --lo: #00000055;
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 4px;
   align-items: center; justify-items: start; text-align: left;
   padding: 10px 12px; margin-top: 12px; background: #0c171c; color: #b7c8be;
 }
-.join-form .easy-toggle:hover:enabled { --frame: #f0c66e; background: #142129; }
-.join-form .easy-toggle strong { font: 700 12px var(--font-pixel); color: #e4ecdd; letter-spacing: 0; }
-.join-form .easy-toggle .easy-desc { grid-column: 2; font: 10px/1.3 var(--font-pixel-sm); color: #839a8f; letter-spacing: 0; }
-.join-form .easy-toggle .easy-switch {
+.easy-toggle:hover:enabled { --frame: #f0c66e; background: #142129; }
+.easy-toggle strong { font: 700 12px var(--font-pixel); color: #e4ecdd; letter-spacing: 0; }
+.easy-toggle .easy-desc { grid-column: 2; font: 10px/1.3 var(--font-pixel-sm); color: #839a8f; letter-spacing: 0; }
+.easy-toggle .easy-switch {
   grid-row: 1 / span 2; position: relative; width: 34px; height: 18px; background: #1f2f36;
   box-shadow: 0 -2px 0 #56736a, 0 2px 0 #56736a, -2px 0 0 #56736a, 2px 0 0 #56736a;
 }
-.join-form .easy-toggle .easy-switch span { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: #839a8f; }
-.join-form .easy-toggle.easy-on { --frame: #f0c66e; --hi: #f0c66e33; background: #2a2414; }
-.join-form .easy-toggle.easy-on strong { color: #ffe2a0; }
-.join-form .easy-toggle.easy-on .easy-switch { background: #6b5320; box-shadow: 0 -2px 0 #f0c66e, 0 2px 0 #f0c66e, -2px 0 0 #f0c66e, 2px 0 0 #f0c66e; }
-.join-form .easy-toggle.easy-on .easy-switch span { left: 19px; background: #ffe2a0; }
+.easy-toggle .easy-switch span { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: #839a8f; }
+.easy-toggle.easy-on { --frame: #f0c66e; --hi: #f0c66e33; background: #2a2414; }
+.easy-toggle.easy-on strong { color: #ffe2a0; }
+.easy-toggle.easy-on .easy-switch { background: #6b5320; box-shadow: 0 -2px 0 #f0c66e, 0 2px 0 #f0c66e, -2px 0 0 #f0c66e, 2px 0 0 #f0c66e; }
+.easy-toggle.easy-on .easy-switch span { left: 19px; background: #ffe2a0; }
 .mode-easy { --frame: #f0c66e; color: #ffe2a0; }
 
 /* ---------- charge pips (충전형 스킬) ----------
@@ -290,3 +290,38 @@ h1 em { font-style: normal; }
 @media (max-width: 410px), (max-height: 430px) {
   .minimap-canvas { width: 104px; height: 104px; }
 }
+/* ---------- lobby settings (top-right) ---------- */
+.settings-menu { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right)); z-index: 8; display: flex; flex-direction: column; align-items: flex-end; }
+.settings-button {
+  --frame: #8fa785; --px: 2px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 0; cursor: pointer;
+  background: #172b33; color: #e2eee0; font: 12px/1 var(--font-pixel);
+  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
+}
+.settings-button:hover, .settings-button.settings-open { --frame: #d0e8af; background: #23404b; }
+.settings-button:active { transform: translateY(2px); }
+.settings-gear { width: 16px; height: 16px; fill: currentColor; }
+.settings-button.settings-open .settings-gear { transform: rotate(45deg); }
+.settings-panel {
+  --frame: #5f8a72; --px: 3px;
+  margin-top: 12px; width: min(300px, calc(100vw - 32px)); padding: 14px; display: flex; flex-direction: column; gap: 14px;
+  background: #101d23; color: #e4ecdd; text-align: left;
+  box-shadow: 0 -3px 0 var(--frame), 0 3px 0 var(--frame), -3px 0 0 var(--frame), 3px 0 0 var(--frame), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo);
+  filter: drop-shadow(5px 5px 0 #000a);
+}
+.settings-title { font: 700 12px var(--font-pixel); color: #b7d993; letter-spacing: 1px; }
+.settings-panel .easy-toggle {
+  width: 100%; border: 0; cursor: pointer;
+  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
+  margin-top: 0;
+}
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-label { font: 12px var(--font-pixel); color: #c9d9c1; }
+.settings-segment { display: flex; gap: 6px; }
+.settings-option {
+  --frame: #48625a; --px: 2px;
+  padding: 6px 12px; border: 0; cursor: pointer; background: #0a1419; color: #9fb3a9; font: 12px/1 var(--font-pixel);
+  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
+}
+.settings-option:active { transform: translateY(2px); }
+.settings-option-on { --frame: #82d9ba; --hi: #82d9ba33; background: #142c33; color: #a8f0d4; }
