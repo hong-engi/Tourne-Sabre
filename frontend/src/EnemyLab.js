@@ -10,6 +10,7 @@ import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import CodexLab from './CodexLab';
+import AugmentIdeas from './AugmentIdeas';
 import './EnemyLab.css';
 
 const API='http://localhost:8080/lab';
@@ -17,7 +18,7 @@ const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
-export const SECTIONS=[['enemy','몬스터'],['skill','스킬'],['spell','주문'],['augment','증강']];
+export const SECTIONS=[['enemy','몬스터'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어']];
 export const sectionFromUrl=search=>{const t=new URLSearchParams(search).get('tab');return SECTIONS.some(([k])=>k===t)?t:'enemy';};
 export const labGroup=t=>LEGACY.has(t.type)?'legacy':t.tier;
 export function filterTypes(types,filter,notes,query){
@@ -286,7 +287,8 @@ export default function EnemyLab(){
     <header className="lab-header">
       <div>
         <h1>도감 <span>· 수정 메모</span></h1>
-        <p>{section==='enemy'?'몬스터를 클릭하면 해당 적과 직접 싸워보며 패턴을 테스트할 수 있습니다.'
+        <p>{section==='augmentIdea'?'아직 적용하지 않은 증강 초안입니다. 효과를 고치거나 피드백을 남기고, 만들 항목은 적용 요청으로 바꿔 주세요.'
+          :section==='enemy'?'몬스터를 클릭하면 해당 적과 직접 싸워보며 패턴을 테스트할 수 있습니다.'
           :'카드를 클릭하면 실제 게임 엔진으로 이펙트를 확인할 수 있습니다. 발동 조건이 필요한 효과는 그 상황을 만들어 둡니다.'}</p>
       </div>
       <nav className="lab-sections" role="tablist" aria-label="도감 종류">
@@ -294,9 +296,9 @@ export default function EnemyLab(){
       </nav>
       <a className="lab-back" href={window.location.pathname}>게임으로 ↗</a>
     </header>
-    <IdeaMemo tab={section}/>
+    <IdeaMemo tab={section==='augmentIdea'?'augment':section}/>
     <div className="lab-main">
-    {section!=='enemy'?<CodexLab key={section} section={section}/>:<>
+    {section==='augmentIdea'?<AugmentIdeas/>:section!=='enemy'?<CodexLab key={section} section={section}/>:<>
     <div className="lab-toolbar">
       <div className="lab-tabs" role="tablist">
         {TIERS.map(([k,l])=><button key={k} role="tab" aria-selected={filter===k} className={filter===k?'on':''} onClick={()=>setFilter(k)}>{l}<em>{counts[k]||0}</em></button>)}

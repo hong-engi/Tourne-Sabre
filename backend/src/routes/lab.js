@@ -1,6 +1,6 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,writeDescription,readCoeffs,writeCoeff}=require('../game/lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,writeDescription,readCoeffs,writeCoeff}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
@@ -51,5 +51,12 @@ router.get('/ideas',(req,res)=>res.json(readIdeas()));
 router.post('/ideas',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Ideas are read-only in production'});
   try {res.json(addIdea(req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.get('/augment-ideas',(req,res)=>{
+  try {res.json(readAugmentIdeas());} catch (err) {res.status(500).json({error:err.message});}
+});
+router.put('/augment-ideas/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Ideas are read-only in production'});
+  try {res.json(writeAugmentIdea(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 module.exports=router;

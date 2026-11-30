@@ -11,6 +11,7 @@
 | 그 판의 전체 기록 | `backend/logs/play/index.jsonl` → `file`, 메모의 `player`·`runStartedAt`로 찾는다 | 메모 앞뒤 상황(받은 피해, 적 구성, 증강)을 확인할 때 |
 | Lab 몬스터 메모 | `ENEMY_NOTES.json` | [LAB.md](LAB.md) + `.agents/skills/lab-check/SKILL.md` (완료 메모 삭제 규칙 포함) |
 | Lab 스킬/주문/증강 피드백 | `tools/feedback/feedback.json` | `.agents/skills/feedback-workflow/SKILL.md` (반영 후 삭제) |
+| Lab 증강 초안 (적용 요청만) | `AUGMENT_IDEAS.json` | 아래 “증강 초안” |
 | Lab 새 아이디어 메모 | `LAB_IDEAS.json` (`[{tab, text, at}]`, `tab`은 `enemy`/`skill`/`spell`/`augment`) | 아래 “새 아이디어 메모” |
 
 `backend/logs/`는 gitignore 대상이다. `memos.jsonl`은 게임이 계속 덧붙이는 파일이다. 반영이 끝난 메모 줄만 지우고(아래 “수정 후 삭제”), 다른 줄은 손대지 않는다.
@@ -21,6 +22,15 @@ Lab 어느 탭에서든 우하단 **+** 버튼이나 **⌘+=**(Ctrl+=, 한글 �
 
 - 메모 반영 요청 때 함께 읽는다. 바로 구현하기보다 설계 제안(이름·효과·수치·필요한 미술 리소스)으로 정리해 사용자에게 확인받는 것이 기본이다. 사용자가 “아이디어도 만들어 줘”처럼 구현을 요청하면 해당 탭의 추가 규칙(LAB.md, AGENTS.md 설명 규칙, 스프라이트 체크리스트)을 따른다.
 - 구현·검증이 끝난 아이디어는 `LAB_IDEAS.json`에서 지운다. 미구현·보류 아이디어는 원문 그대로 둔다.
+
+### 증강 초안: `AUGMENT_IDEAS.json`
+
+Lab의 **증강 아이디어** 탭(`?lab&tab=augmentIdea`)에서 사용자가 효과 문구를 고치고 피드백·등급·상태를 남기는 초안 목록이다.
+
+- `status`가 `apply`(적용 요청)인 항목만 구현한다. `effect`와 `feedback`을 함께 반영한다. 사용자가 번호나 이름을 지정해 구현을 요청하면 상태와 관계없이 따른다.
+- `review`(기본)·`hold` 항목은 구현하지 않는다. `feedback`에 질문이 있으면 답하되 사용자 문구는 그대로 둔다.
+- 구현 전에 기존 증강과 겹치는지 확인하고, 등급(`tier`)이 비어 있으면 제안한다. 설명 규칙(AGENTS.md)·`vals` 계수(LAB.md)·스프라이트 체크리스트를 따른다.
+- 구현·검증이 끝난 항목은 파일에서 지운다. 작업 중 사용자가 바꾼 항목은 보존한다.
 
 ### 처리 기록: `backend/logs/play/memos.handled.jsonl`
 

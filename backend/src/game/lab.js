@@ -263,6 +263,26 @@ function addIdea({tab,text=''}={},file=IDEAS_FILE,now=new Date()) {
   fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
   return idea;
 }
+// Augment drafts reviewed in the Lab's 증강 아이디어 tab (AUGMENT_IDEAS.json).
+const AUGMENT_IDEAS_FILE=process.env.AUGMENT_IDEAS_FILE||path.join(__dirname,'../../../AUGMENT_IDEAS.json');
+const AUGMENT_IDEA_FIELDS={effect:null,feedback:null,tier:['','silver','gold','prismatic','transcendent'],status:['review','apply','hold']};
+function readAugmentIdeas(file=AUGMENT_IDEAS_FILE) {
+  try {return JSON.parse(fs.readFileSync(file,'utf8'));} catch (err) {if (err.code==='ENOENT') return [];throw err;}
+}
+function writeAugmentIdea(id,patch={},file=AUGMENT_IDEAS_FILE,now=new Date()) {
+  const all=readAugmentIdeas(file),idea=all.find(i=>i.id===id);
+  if (!idea) throw new Error(`unknown augment idea ${id}`);
+  for (const [key,allowed] of Object.entries(AUGMENT_IDEA_FIELDS)) {
+    if (patch[key]===undefined) continue;
+    const value=String(patch[key]).slice(0,20000);
+    if (allowed&&!allowed.includes(value)) throw new Error(`bad ${key} ${value}`);
+    if (key==='effect'&&!value.trim()) throw new Error('empty effect');
+    idea[key]=value;
+  }
+  idea.updatedAt=now.toISOString();
+  fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
+  return idea;
+}
 // Tooltip text edited in the Lab is written back into the source literal so
 // the game, the Lab and tools/feedback all keep one description.
 const DESCRIPTION_FILES=[path.join(__dirname,'../../../frontend/src/gameRules.js'),path.join(__dirname,'../../../frontend/src/skillBook.js')];
@@ -351,4 +371,4 @@ function writeCoeff(id,{name='',index,value}={},files=DESCRIPTION_FILES) {
   fs.writeFileSync(file,src.slice(0,c.at)+String(num)+src.slice(c.at+c.len));
   return readCoeffs(id,{name},files);
 }
-module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,IDEAS_FILE};
+module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,IDEAS_FILE};
