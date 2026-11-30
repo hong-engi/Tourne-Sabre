@@ -12,11 +12,6 @@ test('every early offer starts at 39/45/15/1 and raises gold/prismatic odds unti
  assert.deepEqual(rules.tierOdds(pity),{silver:29,gold:45,prismatic:25,transcendent:1});
  assert.deepEqual(rules.nextPity(pity,'prismatic'),{gold:0,prismatic:0,transcendent:0});
  const odds=rules.tierOdds({gold:20,prismatic:30});assert.equal(odds.silver+odds.gold+odds.prismatic+odds.transcendent,100);assert.ok(odds.silver>=0&&odds.gold>=0);
- // Staged early offers: 1st offer is 90% silver / 10% gold; later offers use BASE_ODDS + pity.
- const random=seeded(9),seen={silver:0,gold:0,prismatic:0,transcendent:0};
- for(let i=0;i<3000;i++)seen[rules.rollOffer(['spin','haste','length'],random,undefined,{gold:0,prismatic:0}).tier]++;
- assert.ok(seen.prismatic>330&&seen.prismatic<570,`prismatic ${seen.prismatic}`);
- assert.ok(seen.gold>1200&&seen.gold<1500,`gold ${seen.gold}`);
  assert.equal(rules.rollOffer([],seeded(1),undefined,{gold:0,prismatic:0}).tier,'silver');
 });
 test('skill augments are offered only to players who brought that skill',()=>{

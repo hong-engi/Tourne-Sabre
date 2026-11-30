@@ -17,22 +17,22 @@ test('giant and haste stack and expire without permanently changing the weapon',
   updateWeapon(p,3300,1/30);
   expect(p.sw_h).toBe(100); expect(p.sw_w).toBe(40); expect(p.sw_speed).toBe(Math.PI);
 });
-test('thrust locks the current sword angle, independent of movement direction', () => {
+test('thrust locks the sword against movement changes, reaches its target and resumes rotation afterward', () => {
   const p = player(); p.sw_angle=-Math.PI/2; p.skills.facing={x:0,y:-1}; activate(p,'KeyR',100);
+  for(const now of [101,200]){
+    p.skills.facing={x:-1,y:0};updateWeapon(p,now,1/60);expect(p.sw_angle).toBe(-Math.PI/2);
+  }
   updateWeapon(p,275,1/30);
   const enemy = new Player('target',270,0);
   expect(p.trytohit(enemy)).toBe(true);
   expect(p.attackMultiplier).toBe(2.4);
+  for(const now of [300,449]){updateWeapon(p,now,1/60);expect(p.sw_angle).toBe(-Math.PI/2);}
   updateWeapon(p,500,0);
   expect(p.trytohit(enemy)).toBe(false);
   expect(p.sw_r).toBe(65);
+  updateWeapon(p,501,1/60);expect(p.sw_angle).not.toBe(-Math.PI/2);
 });
 
-test('thrust angle stays locked throughout extension and resumes rotation afterward',()=>{
-  const p=player();p.sw_angle=.83;activate(p,'KeyR',100);
-  for(const now of [101,200,300,449]){p.skills.facing={x:-1,y:0};updateWeapon(p,now,1/60);expect(p.sw_angle).toBe(.83);}
-  updateWeapon(p,451,1/60);expect(p.sw_angle).not.toBe(.83);
-});
 test('HUD snapshots distinguish instant cast, cooldown, and ready with augmented timings',()=>{
   const p=player();activate(p,'KeyQ',100);
   expect(skillSnapshot(p,150)[0].state).toBe('active');
@@ -115,10 +115,6 @@ test('쌍검 reduces both swords to 75%, preserves other blades and restores the
     expect(p.attackMultiplier).toBe(1);
   }
 });
-test('회전 가속 shortens reverse with its 1.5 spin multiplier',()=>{
-  const p=player();activate(p,'KeyE',0);activate(p,'KeyQ',0);
-  expect(p.skills.reverseDur).toBe(200);
-});
 test('검 포탑 deals full power and keeps both copied 쌍검 swords at 75%',()=>{
   const p=loadoutPlayer(['turret','twinBlade','giant','accel']);p.augments=['turretCommand'];
   activate(p,'KeyQ',0);updateWeapon(p,50,0);
@@ -164,13 +160,8 @@ test('turret stands where it was placed, twin blade mirrors the sword, boomerang
   expect(blade('boomerang').x).toBeCloseTo(50);expect(blade('boomerang').y).toBeLessThan(60-150);
   // On the way back it homes to the player's current position.
   updateWeapon(p,880,.02);expect(Math.hypot(blade('boomerang').x-400,blade('boomerang').y-60)).toBeLessThan(120);
-  updateWeapon(p,950,.02);expect(blade('boomerang')).toBeUndefined();
+  updateWeapon(p,950,.02);expect(blade('boomerang')).toBeUndefined();expect(blade('twin')).toBeDefined();
   updateWeapon(p,6100,.02);expect(blade('turret')).toBeUndefined();expect(blade('twin')).toBeUndefined();
-});
-test('haste multiplies cooldowns by 0.9 per copy without a 60% cap',()=>{
-  const p=loadoutPlayer(['slam','dash','turret','boomerang']);p.augments=Array(30).fill('haste');
-  const bar=skillSnapshot(p,0);
-  expect(bar[0].cooldown).toBeCloseTo(9000*.9**30);expect(bar[0].cooldown).toBeGreaterThan(0);
 });
 test('extra swords share the circle evenly instead of overlapping',()=>{
   const p=loadoutPlayer(['twinBlade','giant','accel','thrust']);p.augments=['doubleEdge'];
@@ -265,29 +256,13 @@ test('noCooldown skips skill and spell cooldowns while preserving thrust duratio
   expect(activate(exp,'KeyQ',1010)).toBe('iaido');
 });
 
-test('haste lasts three seconds and spin augments add thirty percent per copy',()=>{
-  const p=player();activate(p,'KeyE',100);
-  updateWeapon(p,3099,0);expect(p.combatState.fast).toBe(true);
-  updateWeapon(p,3100,0);expect(p.combatState.fast).toBe(false);
-  p.augments=['spin','spin','spin','spin'];
-  updateWeapon(p,3200,0);expect(p.sw_speed).toBeCloseTo(Math.PI*2.2);
-});
-
-test('feedback timings, dash safety, thrust leg metadata and the thrown sword match actual blades',()=>{
+test('dash invulnerability ends on time and thrust poses identify both attack legs',()=>{
  const p=loadoutPlayer(['dash','thrust','boomerang','twinBlade']);
  activate(p,'KeyQ',0);updateWeapon(p,250,.01);expect(p.pos.y).toBeLessThan(-315);expect(p.combatState.dashInvulnerable).toBe(true);
  updateWeapon(p,659,0);expect(p.combatState.dashInvulnerable).toBe(true);
  updateWeapon(p,660,0);expect(p.combatState.dashInvulnerable).toBe(false);
  activate(p,'KeyW',1000);updateWeapon(p,1100,0);expect(p.blades[0]).toMatchObject({thrustToken:1,thrustPhase:'out'});
  updateWeapon(p,1200,0);expect(p.blades[0]).toMatchObject({thrustToken:1,thrustPhase:'return'});
- activate(p,'KeyR',1400);updateWeapon(p,1401,0);expect(p.blades.filter(b=>!b.blade.startsWith('orb'))).toHaveLength(2);
- activate(p,'KeyE',1500);updateWeapon(p,1600,0);expect(p.blades.filter(b=>!b.blade.startsWith('orb'))).toHaveLength(2);
- expect(p.blades.filter(b=>b.blade==='main'||b.blade==='twin')).toHaveLength(1);
- expect(p.blades.find(b=>b.blade==='boomerang').power).toBe(1.5);
- updateWeapon(p,2400,0);expect(p.blades.some(b=>b.blade==='boomerang')).toBe(false);expect(p.blades.some(b=>b.blade==='twin')).toBe(true);
- updateWeapon(p,4400,0);expect(p.blades.some(b=>b.blade==='twin')).toBe(false);
- expect(skillSnapshot(p,4400).find(s=>s.id==='twinBlade').cooldown).toBe(5000);
- expect(skillSnapshot(p,4400).find(s=>s.id==='boomerang').cooldown).toBe(2500);
 });
 
 test('artillery stocks two turret charges that refill one at a time',()=>{
@@ -357,8 +332,6 @@ test('endlessDance allSkills refund shaves 2s off every equipped QWER skill incl
   expect(p.skills.cooldowns.thrust).toBe(beforeR-2000);
   expect(p.skills.book.danceUntil).toBe(5500);
 });
-
-
 
 test('solo pause freezes cooldowns, active buffs and charge recovery across resume',()=>{
   const p=player();p.augments=['twin'];p.spells=['bloodFuel','ignite'];

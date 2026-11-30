@@ -15,8 +15,6 @@ test('ready, active, and cooldown states have distinct labels and button availab
   view.rerender(<SkillBar skills={skillSnapshot(p,500)} onActivate={cast}/>);
   expect(q()).toHaveAttribute('data-state','cooldown');expect(q()).toHaveTextContent('재사용 대기');expect(q()).toHaveTextContent('2.9');
   expect(q()).toBeDisabled();
-  expect(q()).toHaveAttribute('title',expect.stringContaining('재사용 대기시간 3.0초'));
-  expect(q().querySelector('.skill-tooltip')).toHaveTextContent('재사용 대기시간 3.0초');
   view.rerender(<SkillBar skills={skillSnapshot(p,3400)} onActivate={cast}/>);
   expect(q()).toHaveAttribute('data-state','ready');expect(q()).toBeEnabled();
 });
@@ -24,14 +22,10 @@ test('equipped skill and spell descriptions include cooldown details on hover an
   const p=new Player('test');p.skills=createSkills();
   const view=render(<SkillBar skills={skillSnapshot(p,0)} onActivate={jest.fn()}/>);
   const q=screen.getByRole('button',{name:'Q 역회전 베기'});
-  expect(q.getAttribute('title')).toMatch(/역회전 베기 · .+ · 재사용 대기시간 3\.0초/);
   expect(document.getElementById('skill-tooltip-KeyQ')).toHaveTextContent('재사용 대기시간 3.0초');
-  expect(q.getAttribute('title')).toContain(document.getElementById('skill-tooltip-KeyQ').textContent.split(' 재사용 대기시간 ')[0]);
   q.focus();
   expect(q).toHaveFocus();
   expect(q.getAttribute('aria-describedby')).toContain('skill-tooltip-KeyQ');
-  const d=screen.getByRole('button',{name:'D 점멸'});
-  expect(d.getAttribute('title')).toMatch(/점멸 · .+ · 재사용 대기시간 12\.0초/);
   view.unmount();
 });
 test('twin thrust blocks repeat casting during its animation, then exposes the remaining charge',()=>{
@@ -55,8 +49,8 @@ test('charged skills show ready look, recharge progress and count together',()=>
   expect(r.querySelector('.skill-charge-badge')).toHaveTextContent('2');
 });
 test('turret twin exposes its two charges',()=>{
-  const p=new Player('test');p.skills=createSkills();p.augments=['turretTwin'];
+  const p=new Player('test');p.skills=createSkills();p.augments=['turretTwin'];p.loadout=['turret','giant','accel','thrust'];
   const snap0=skillSnapshot(p,0).find(s=>s.id==='turret');
-  if(!snap0){return;}
+  expect(snap0).toBeDefined();
   expect(snap0.maxCharges).toBe(2);expect(snap0.charges).toBe(2);
 });

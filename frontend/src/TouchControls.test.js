@@ -151,11 +151,9 @@ test('touch skill and spell controls expose their full descriptions and cooldown
   const p=new Player('hero');p.skills=createSkills();
   render(<TouchControls skills={skillSnapshot(p,0)} onActivate={jest.fn()} onMove={jest.fn()}/>);
   const spell=screen.getByRole('button',{name:'점멸'});
-  expect(spell.getAttribute('title')).toMatch(/점멸 · .+ · 재사용 대기시간 12\.0초/);
   spell.focus();
   expect(spell).toHaveFocus();
   expect(document.getElementById('touch-skill-tooltip-KeyD')).toHaveTextContent('재사용 대기시간 12.0초');
-  expect(spell.getAttribute('title')).toContain(document.getElementById('touch-skill-tooltip-KeyD').textContent.split(' 재사용 대기시간 ')[0]);
 });
 
 test('sortByAutoCast preserves relative order within auto and manual groups', () => {

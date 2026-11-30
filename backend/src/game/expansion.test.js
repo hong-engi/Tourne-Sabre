@@ -23,12 +23,14 @@ test('war banner strengthens attacks inside its expanded area until it expires',
  assert.equal(a.attack(swing,8050).hits[0].damage,10);
 });
 
-test('the expansion keeps 7 book skills, 13 book spells and unique augment ids',()=>{
- assert.equal(rules.SKILLS.length,15);assert.equal(rules.SPELLS.length,15);
- assert.equal(rules.AUGMENTS.length,158);assert.equal(new Set(rules.AUGMENTS.map(a=>a.id)).size,158);
- for (const id of ['thornCloak','sanctuary','timeShell','fortress','hookStep','afterimage','chainRush','magnetLeap','retreatGust','beatWalk','stormTrail','bladeRain','gravityWell','phoenix','execCircle','timeGarden','kingsMarch','crescent','warBanner','emberBloom','secondDawn'])
-  {assert.ok(!rules.SKILLS.some(s=>s.id===id),id+' is no longer a skill');assert.ok(rules.AUGMENTS.some(a=>a.id===id),id+' is an augment');}
- for (const a of rules.AUGMENTS.filter(a=>a.exclusive)) for (const id of [].concat(a.requires||a.requiresAll)) assert.ok(rules.SKILLS.concat(rules.SPELLS).some(s=>s.id===id),a.id);
+test('skill, spell and augment catalogs have unique ids and valid prerequisites',()=>{
+ for(const [name,catalog] of [['skills',rules.SKILLS],['spells',rules.SPELLS],['augments',rules.AUGMENTS]]){
+  assert.equal(new Set(catalog.map(item=>item.id)).size,catalog.length,`${name} ids are unique`);
+ }
+ const abilityIds=new Set([...rules.SKILLS,...rules.SPELLS].map(item=>item.id));
+ for(const augment of rules.AUGMENTS){
+  for(const id of [].concat(augment.requires||[],augment.requiresAll||[]))assert.ok(abilityIds.has(id),`${augment.id} requires missing skill or spell ${id}`);
+ }
 });
 test('crescent rides on dash: a cone at the dash end, only when owned',()=>{
  const a=arena(),p=pl(['dash','giant','accel','thrust'],['crescent']);

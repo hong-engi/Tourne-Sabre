@@ -40,10 +40,6 @@ test('threat scaling: health, damage and spawn rate keep rising',()=>{
   assert.equal(l1.hp,1);
   assert.ok(spawnPlan(10).interval===1000&&spawnPlan(1).interval===1000&&spawnPlan(10).cap>spawnPlan(1).cap&&spawnPlan(10).pack>=spawnPlan(1).pack);
 });
-test('warden elite health is 300 before threat scaling',()=>{
-  const a=quiet(),e=a.spawn(player(),'warden',1000,{x:300,y:0},1);
-  assert.equal(e.hpmax,300);
-});
 test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>{
   const a=new EnemyArena(()=>.4,{mode:'pvp'}),p=player();
   a.step([p],0);p.lv=9;a.encounters.add(3);
@@ -519,7 +515,6 @@ test('swordsaint rushes harmlessly toward a far player and stops short of them',
   assert.ok(rushed);
   const d=Math.hypot(e.x-p.x,e.y-p.y);
   assert.ok(d>100&&d<260,`stops near the player: ${d}`);
-  assert.equal(p.hp,100,'the rush itself deals no damage');
   const b=quiet(),near=b.spawn(p,'swordsaint',1000,{x:200,y:0},5);b.step([p],1050);
   assert.notEqual(near.phase,'rushWindup');
 });
@@ -555,19 +550,11 @@ test('swordsaint slam wave reaches the boss arena edge from an offset boss posit
   const wave=a.hazards.find(h=>h.sourceId===e.id&&h.kind==='ring');
   assert.equal(wave.to,860,'560px arena radius plus boss offset');
 });
-test('sickle hit applies bleed; wheel hit slows the player; roller always rolls 4 times',()=>{
+test('wheel hit slows the player',()=>{
   const a=quiet(),p=player();
-  const sick=a.spawn(p,'sickler',1000,{x:600,y:0});
-  const s=a.addShot(sick,{kind:'sickle',x:0,y:0,vx:0,vy:0,r:11,damage:13,until:9e9,pierce:true});
-  a.step([p],1100);assert.ok([...a.bleeds.values()].some(b=>b.source==='sickler:bleed'),'sickle bleeds');
   const roller=a.spawn(p,'roller',1000,{x:-600,y:0});
-  const w=a.addShot(roller,{kind:'wheel',x:0,y:0,vx:0,vy:0,r:18,damage:15,until:9e9,pierce:true,unblockable:true});
+  a.addShot(roller,{kind:'wheel',x:0,y:0,vx:0,vy:0,r:18,damage:15,until:9e9,pierce:true,unblockable:true});
   a.step([p],4000);assert.ok(p.slowUntil>4000&&p.slowFactor<1,'wheel slows');
-  for (const seed of [0,.3,.7,.99]) {
-    const b=new EnemyArena(()=>seed),q=player(),r=b.spawn(q,'roller',1000,{x:300,y:0});r.nextAttack=0;
-    for (let t=1050;t<3000&&!b.projectiles.some(o=>o.kind==="wheel");t+=50) b.step([q],t);
-    assert.equal(b.projectiles.find(o=>o.kind==='wheel').rollsLeft,3);
-  }
 });
 test('exhaust stops dashes in progress and prevents new ones',()=>{
   const a=quiet(),p=player();

@@ -95,6 +95,8 @@ Default to no comments. Only add one when the WHY is non-obvious: a hidden const
 
 ## Testing Guidelines
 
+Keep tests small in number and focused on behavior. Do not add tests for balance constants, descriptions, catalog counts, or straightforward reversible changes. Reuse existing scenarios; add a test only for a meaningful interaction, boundary, or regression. Test shared rules in one place, while retaining checks for distinct frontend/backend integrations. Run relevant tests during iteration and the full suites once at completion when required; avoid repeating unchanged checks.
+
 Use Jest and React Testing Library, placing `*.test.js` files beside source files. No coverage threshold is configured. Input tests must cover physical `KeyboardEvent.code` values with Korean characters. Verify gameplay changes manually, including movement, combat, and disconnect cleanup, and record results.
 
 ## Commit & Pull Request Guidelines
