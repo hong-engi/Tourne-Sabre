@@ -2,6 +2,8 @@ import {Player,Item} from './object';
 import {map} from './map';
 import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
+// Extra push when the input opposes the current velocity (see frameUpdate).
+const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
 const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
@@ -104,7 +106,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(length){
     dx/=length;dy/=length;
     const movement=mod.movement*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?SPELLS.find(s=>s.id==='ghost').movement:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
-    me.addSpeed(dx*dt*30*3.6*movement*power,dy*dt*30*3.6*movement*power);me.skills.facing={x:dx,y:dy};
+    // Input against the current velocity pushes harder (up to 1+REVERSE_BOOST
+    // when fully opposite), so turning back bites quickly.
+    const sp=Math.hypot(me.speed.x,me.speed.y),against=sp>.5?-(dx*me.speed.x+dy*me.speed.y)/sp:0;
+    const turnBoost=against>0?1+REVERSE_BOOST*against:1;
+    me.addSpeed(dx*dt*30*3.6*movement*power*turnBoost,dy*dt*30*3.6*movement*power*turnBoost);me.skills.facing={x:dx,y:dy};
   }
   const previousPosition={x:me.pos.x,y:me.pos.y};
   const preparing=now<(me.skills.until.iaido||0);
