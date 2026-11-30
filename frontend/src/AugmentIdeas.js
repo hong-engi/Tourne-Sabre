@@ -1,7 +1,7 @@
 // Lab 증강 아이디어 tab (?lab&tab=augmentIdea): unimplemented augment drafts
 // from AUGMENT_IDEAS.json that the user refines before they are applied.
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {commitThen} from './CodexLab';
+import {commitThen,isComposingKey} from './CodexLab';
 
 const API='http://localhost:8080/lab';
 export const IDEA_STATUS=[['review','검토 중'],['apply','적용 요청'],['hold','보류']];
@@ -69,20 +69,20 @@ function IdeaDetail({idea:i,position,error,save,pick,onStep,onClose,onDelete}){
       if(e.target.closest?.('.lab-idea'))return;
       if(e.key==='Backspace'&&e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){
         e.preventDefault();
-        if(!e.repeat)commitThen(e.target,()=>onDelete(i.id));
+        if(!e.repeat)commitThen(e.target,()=>onDelete(i.id),e);
       }
       else if(e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&/^Digit[1-4]$/.test(e.code)){
         e.preventDefault();
         pick(i.id,{tier:TIERS[Number(e.code.slice(5))][0]});
       }
-      else if(e.key==='Escape'){e.preventDefault();commitThen(e.target,onClose);}
+      else if(e.key==='Escape'){if(!isComposingKey(e))e.preventDefault();commitThen(e.target,onClose,e);}
       else if(e.metaKey&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
-        e.preventDefault();
+        if(!isComposingKey(e))e.preventDefault();
         const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
         commitThen(e.target,()=>{
           if((i.status||'review')==='review')pick(i.id,{status:'apply'});
           onStep(delta);
-        });
+        },e);
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);

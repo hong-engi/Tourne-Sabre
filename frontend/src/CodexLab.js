@@ -20,9 +20,28 @@ const preview=require('./codexPreview');
 const STEP_KEYS=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'];
 // Blurring a field ends a Korean IME composition there; switching first would
 // let the half-typed syllable land in the next item's autofocused field.
-export function commitThen(target,fn){
-  if(target&&['TEXTAREA','INPUT'].includes(target.tagName)){target.blur();setTimeout(fn,0);}
-  else fn();
+export const isComposingKey=e=>e.isComposing||e.keyCode===229;
+let pendingCommit=false;
+export function commitThen(target,fn,event){
+  if(pendingCommit)return;
+  if(!target||!['TEXTAREA','INPUT'].includes(target.tagName)){fn();return;}
+  if(event&&isComposingKey(event)){
+    // Blurring mid-composition makes the Korean IME commit the last syllable twice, and macOS
+    // repeats the shortcut's keydown after the commit; let the keystroke end the composition first.
+    pendingCommit=true;
+    let done=false,timer=null;
+    const go=()=>{
+      if(done)return;done=true;
+      target.removeEventListener('compositionend',onEnd);clearTimeout(timer);
+      target.blur();
+      setTimeout(()=>{pendingCommit=false;fn();},0);
+    };
+    const onEnd=()=>setTimeout(go,0);
+    target.addEventListener('compositionend',onEnd);
+    timer=setTimeout(go,300);
+    return;
+  }
+  target.blur();setTimeout(fn,0);
 }
 const EXAMPLE_KEY='codexLab.showExample';
 const SORT_KEY='codexLab.augmentSort';
@@ -362,9 +381,9 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
       if(!step&&['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
       if(e.key==='Escape')onClose();
       else if(step){
-        e.preventDefault();
+        if(!isComposingKey(e))e.preventDefault();
         const dir=e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1;
-        commitThen(e.target,()=>onStep(dir));
+        commitThen(e.target,()=>onStep(dir),e);
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
