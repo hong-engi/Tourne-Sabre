@@ -10,10 +10,10 @@
 | 메모 스크린샷 | `backend/logs/play/<memo.screenshot>` (`shots/…png/jpg`) | 글만으로 대상이나 상황을 알 수 없을 때만 Read로 열어 본다 |
 | 그 판의 전체 기록 | `backend/logs/play/index.jsonl` → `file`, 메모의 `player`·`runStartedAt`로 찾는다 | 메모 앞뒤 상황(받은 피해, 적 구성, 증강)을 확인할 때 |
 | Lab 몬스터 메모 | `ENEMY_NOTES.json` | [LAB.md](LAB.md) + `.agents/skills/lab-check/SKILL.md` (완료 메모 삭제 규칙 포함) |
-| Lab 스킬/주문/증강 피드백 | `tools/feedback/feedback.json` | `.agents/skills/feedback-workflow/SKILL.md` (삭제·수정은 명시적 허락 필요) |
+| Lab 스킬/주문/증강 피드백 | `tools/feedback/feedback.json` | `.agents/skills/feedback-workflow/SKILL.md` (반영 후 삭제) |
 | Lab 새 아이디어 메모 | `LAB_IDEAS.json` (`[{tab, text, at}]`, `tab`은 `enemy`/`skill`/`spell`/`augment`) | 아래 “새 아이디어 메모” |
 
-`backend/logs/`는 gitignore 대상이다. `memos.jsonl`은 게임이 계속 덧붙이는 파일이니 **수정하거나 지우지 않는다**.
+`backend/logs/`는 gitignore 대상이다. `memos.jsonl`은 게임이 계속 덧붙이는 파일이다. 반영이 끝난 메모 줄만 지우고(아래 “수정 후 삭제”), 다른 줄은 손대지 않는다.
 
 ### 새 아이디어 메모: `LAB_IDEAS.json`
 
@@ -33,6 +33,15 @@ Lab 어느 탭에서든 우하단 **+** 버튼이나 **⌘+=**(Ctrl+=, 한글 �
 - `status`: `done`(구현·검증 완료), `partial`(일부만, `summary`에 남은 것), `skipped`(정보성이거나 사용자가 보류), `question`(사용자 답이 필요함).
 - 다음 요청 때는 이 파일에 `done`/`skipped`로 없는 메모만 대상으로 삼는다. `partial`/`question`은 다시 본다.
 
+### 수정 후 삭제
+
+**메모를 반영하고 테스트·확인까지 끝나면 그 메모는 삭제한다.** 별도 확인은 필요 없다(사용자의 상시 요청).
+
+- 플레이 메모: `memos.jsonl`에서 그 줄을 지우고 스크린샷 파일도 지운다. 무엇을 했는지는 처리 기록 파일에 남긴다. 파일을 다시 쓰기 직전에 새로 읽어서, 그 사이 게임이 덧붙인 줄을 날리지 않는다.
+- Lab 몬스터 메모(`ENEMY_NOTES.json`), 스킬/주문/증강 피드백(`tools/feedback/feedback.json`), 아이디어(`LAB_IDEAS.json`): 반영한 항목을 지운다.
+- 남기는 것: 일부만 반영했거나(`partial`) 사용자 답이 필요하거나(`question`) 보류한 메모, 작업 도중 사용자가 고친 메모. 일부만 반영한 메모는 남은 부분만 남기지 말고 원문 그대로 둔다.
+- 보고에 지운 메모 목록을 적는다.
+
 ## 2. 진행 순서
 
 1. **동시 작업 확인.** `git status`, `git log -5`, 같은 폴더에서 돌고 있는 다른 세션을 확인한다. 다른 세션이 이미 맡은 메모(예: 그 세션 제목·최근 커밋과 같은 주제)는 건드리지 않고 보고에 적는다. 남의 미커밋 변경은 되돌리지 않는다.
@@ -44,7 +53,7 @@ Lab 어느 탭에서든 우하단 **+** 버튼이나 **⌘+=**(Ctrl+=, 한글 �
 7. **테스트.** 동작이 바뀐 메모마다 회귀 테스트를 더한다. 마지막에 `test-runner`(모델은 AGENTS.md의 현재 도구별 설정)로 백엔드·프론트 테스트를 돌린다.
 8. **눈으로 확인.** 개발 서버(:3000, `.claude/launch.json`의 `frontend-dev`)를 띄워 Lab에서 해당 적·스킬·증강을 직접 본다. 백엔드 변경은 `GET /map/player`가 비어 있을 때 supervisor가 재시작해야 반영된다. 사용자가 플레이 중이면 재시작을 강제하지 않는다. 확인이 끝나면 개발 서버를 끈다.
 9. **플레이 빌드.** 사용자가 :3001에서 플레이하므로 끝나면 `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend`로 다시 빌드한다(진행 중인 판은 끊기지 않는다).
-10. **기록과 보고.** 처리 기록 파일에 메모별 결과를 남기고, Lab 메모는 해당 스킬의 정리 규칙을 따른다. 보고는 메모별로 “메모 → 이해한 내용 → 바꾼 것 → 확인 방법”을 짧게, 그리고 못 한 것·확인 못 한 것을 따로 적는다. 커밋은 사용자가 시킬 때만 한다.
+10. **기록·삭제·보고.** 처리 기록 파일에 메모별 결과를 남기고, 반영이 끝난 메모는 위 “수정 후 삭제”대로 지운다. 보고는 메모별로 “메모 → 이해한 내용 → 바꾼 것 → 확인 방법”을 짧게, 그리고 못 한 것·확인 못 한 것을 따로 적는다. 커밋은 사용자가 시킬 때만 한다.
 
 ## 3. 자주 놓치는 것
 

@@ -99,7 +99,7 @@ Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In 
 - **Skill feedback ready:** follow [.agents/skills/feedback-workflow/SKILL.md](.agents/skills/feedback-workflow/SKILL.md).
   - Apply each text. If it removes something, also remove the augments and combos that depend on it.
   - Update the tests and `AUGMENT.md`, then rebuild the :3001 play build.
-- Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Never delete or rewrite `tools/feedback/feedback.json` without explicit authorization; report handled skill/spell/augment feedback instead.
+- Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Skill/spell/augment feedback that was applied and verified is deleted from `tools/feedback/feedback.json` too ([MEMO.md](MEMO.md) “수정 후 삭제”); unresolved text stays verbatim.
 - **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically. Check it there before calling it done.
 - **New skill, spell or augment:** it appears in its tab automatically. Follow the [player-facing description rules](AGENTS.md#skill-spell-and-augment-descriptions) and check its effect in the training ground.
 

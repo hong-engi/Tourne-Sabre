@@ -15,7 +15,7 @@ Follow this procedure when applying user feedback or updating skills, spells, an
 ## 1. Read Feedback Without Modifying It
 
 1. Read `tools/feedback/feedback.json` (`{id: {text, at}}`, older entries may also have `verdict`).
-2. **Never delete or overwrite `tools/feedback/feedback.json` without asking the user.** Do not edit entries to mark them handled; report handled items to the user in your response instead.
+2. **Delete entries once they are applied and verified** (MEMO.md “수정 후 삭제”); no need to ask. Keep partial, unclear or user-edited entries verbatim, and list the deleted ones in your report.
 
 ## 2. Apply Changes
 
