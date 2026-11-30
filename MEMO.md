@@ -11,8 +11,16 @@
 | 그 판의 전체 기록 | `backend/logs/play/index.jsonl` → `file`, 메모의 `player`·`runStartedAt`로 찾는다 | 메모 앞뒤 상황(받은 피해, 적 구성, 증강)을 확인할 때 |
 | Lab 몬스터 메모 | `ENEMY_NOTES.json` | [LAB.md](LAB.md) + `.agents/skills/lab-check/SKILL.md` (완료 메모 삭제 규칙 포함) |
 | Lab 스킬/주문/증강 피드백 | `tools/feedback/feedback.json` | `.agents/skills/feedback-workflow/SKILL.md` (삭제·수정은 명시적 허락 필요) |
+| Lab 새 아이디어 메모 | `LAB_IDEAS.json` (`[{tab, text, at}]`, `tab`은 `enemy`/`skill`/`spell`/`augment`) | 아래 “새 아이디어 메모” |
 
 `backend/logs/`는 gitignore 대상이다. `memos.jsonl`은 게임이 계속 덧붙이는 파일이니 **수정하거나 지우지 않는다**.
+
+### 새 아이디어 메모: `LAB_IDEAS.json`
+
+Lab 어느 탭에서든 우하단 **+** 버튼이나 **Shift+=**(한글 자판에서도 물리 키 기준)를 누르면 입력창이 열리고, **Enter**로 저장, Esc로 닫는다. 기존 항목에 대한 메모가 아니라 *새로 만들 몬스터·스킬·주문·증강 아이디어*다. 새 항목이 하나 저장될 때마다 배열 끝에 `{tab, text, at}`이 붙는다(`POST /lab/ideas`, `GET /lab/ideas`; 운영 환경에서는 403).
+
+- 메모 반영 요청 때 함께 읽는다. 바로 구현하기보다 설계 제안(이름·효과·수치·필요한 미술 리소스)으로 정리해 사용자에게 확인받는 것이 기본이다. 사용자가 “아이디어도 만들어 줘”처럼 구현을 요청하면 해당 탭의 추가 규칙(LAB.md, AGENTS.md 설명 규칙, 스프라이트 체크리스트)을 따른다.
+- 구현·검증이 끝난 아이디어는 `LAB_IDEAS.json`에서 지운다. 미구현·보류 아이디어는 원문 그대로 둔다.
 
 ### 처리 기록: `backend/logs/play/memos.handled.jsonl`
 

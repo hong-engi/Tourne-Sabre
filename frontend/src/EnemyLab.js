@@ -55,6 +55,47 @@ function NoteEditor({type,note,onSave}){
   </div>;
 }
 
+export function IdeaMemo({tab}){
+  const [open,setOpen]=useState(false);
+  const [text,setText]=useState('');
+  const [ideas,setIdeas]=useState([]);
+  const [status,setStatus]=useState('');
+  const label=(SECTIONS.find(([k])=>k===tab)||[])[1]||'';
+  useEffect(()=>{fetch(`${API}/ideas`).then(r=>r.ok?r.json():[]).then(v=>setIdeas(Array.isArray(v)?v:[])).catch(()=>{});},[]);
+  useEffect(()=>{
+    const onKey=e=>{
+      const t=e.target.tagName;
+      if(t==='TEXTAREA'||t==='INPUT'||t==='SELECT'||e.target.isContentEditable)return;
+      if(e.code==='Equal'&&e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();setOpen(true);}
+    };
+    window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
+  },[]);
+  const save=async()=>{
+    if(!text.trim())return;
+    try{
+      const res=await fetch(`${API}/ideas`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tab,text})});
+      if(!res.ok)throw new Error();
+      const idea=await res.json();
+      setIdeas(v=>[...v,idea]);setText('');setOpen(false);setStatus('저장됨');setTimeout(()=>setStatus(''),1500);
+    }catch(err){setStatus('저장 실패');}
+  };
+  const mine=ideas.filter(i=>i.tab===tab);
+  return <div className="lab-idea">
+    {open&&<div className="lab-idea-box" role="dialog" aria-label={`새 ${label} 아이디어`}>
+      <input autoFocus value={text} placeholder={`새 ${label} 아이디어 · Enter 저장 · Esc 닫기`} aria-label="아이디어 내용"
+        onChange={e=>setText(e.target.value)}
+        onKeyDown={e=>{
+          if(e.nativeEvent.isComposing||e.keyCode===229)return;
+          if(e.key==='Enter'){e.preventDefault();save();}
+          else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setOpen(false);}
+        }}/>
+      {mine.length>0&&<ul>{mine.slice(-5).reverse().map(i=><li key={i.at}>{i.text}</li>)}</ul>}
+    </div>}
+    {status&&<span className="lab-idea-status" role="status">{status}</span>}
+    <button className="lab-idea-btn" onClick={()=>setOpen(v=>!v)} aria-label="새 아이디어 메모" title="새 아이디어 메모 (Shift+=)">+{mine.length>0&&<small>{mine.length}</small>}</button>
+  </div>;
+}
+
 export default function EnemyLab(){
   const [section,setSection]=useState(()=>sectionFromUrl(window.location.search));
   const [types,setTypes]=useState([]);
@@ -236,6 +277,7 @@ export default function EnemyLab(){
       </nav>
       <a className="lab-back" href={window.location.pathname}>게임으로 ↗</a>
     </header>
+    <IdeaMemo tab={section}/>
     <div className="lab-main">
     {section!=='enemy'?<CodexLab key={section} section={section}/>:<>
     <div className="lab-toolbar">

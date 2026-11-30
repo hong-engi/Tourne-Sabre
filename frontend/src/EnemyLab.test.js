@@ -1,6 +1,6 @@
 import React from 'react';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import EnemyLab from './EnemyLab';
+import EnemyLab, {IdeaMemo} from './EnemyLab';
 
 jest.mock('./mapdraw', () => ({
   addEffect: jest.fn(),
@@ -63,4 +63,16 @@ test('Cmd + Arrow keys switch enemies even in playable mode without stealing tex
   const noteArea = screen.getByLabelText('수정 메모');
   fireEvent.keyDown(noteArea, {key: 'ArrowRight', code: 'ArrowRight', metaKey: true});
   expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('spinner');
+});
+
+test('Shift+= opens the idea memo (Korean layout too) and Enter saves it for the tab', async () => {
+  render(<IdeaMemo tab="augment" />);
+  fireEvent.keyDown(window, {key: '+', code: 'Equal', shiftKey: true});
+  const input = screen.getByLabelText('아이디어 내용');
+  fireEvent.change(input, {target: {value: '처치 시 검이 하나 더 생김'}});
+  fireEvent.keyDown(input, {key: 'Enter', code: 'Enter'});
+  await waitFor(() => expect(screen.queryByLabelText('아이디어 내용')).not.toBeInTheDocument());
+  const post = global.fetch.mock.calls.find(([, o]) => o && o.method === 'POST');
+  expect(String(post[0])).toMatch(/\/ideas$/);
+  expect(JSON.parse(post[1].body)).toEqual({tab: 'augment', text: '처치 시 검이 하나 더 생김'});
 });

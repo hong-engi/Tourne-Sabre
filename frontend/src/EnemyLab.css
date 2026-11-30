@@ -132,3 +132,11 @@
 .codex-grid.codex-text-only li{contain-intrinsic-size:360px 110px}
 .lab-modal-body.codex-text-only{grid-template-columns:minmax(0,720px);justify-content:center;grid-template-rows:1fr}
 .lab-modal-body.codex-text-only .lab-sidebar{border-left:0;border-top:0}
+.lab-idea{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.lab-idea-btn{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid #5d6b55;background:#2a3326;color:#e4e9df;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.lab-idea-btn:hover{background:#36422f}
+.lab-idea-btn small{position:absolute;top:-4px;right:-4px;min-width:18px;padding:1px 4px;border-radius:9px;background:#c9a54a;color:#1b1f18;font-size:11px}
+.lab-idea-box{width:min(420px,calc(100vw - 40px));padding:10px;border:1px solid #5d6b55;border-radius:8px;background:#1d231a;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.lab-idea-box input{width:100%;box-sizing:border-box;padding:8px;border:1px solid #4a5643;border-radius:4px;background:#12160f;color:#e4e9df;font-size:14px}
+.lab-idea-box ul{margin:8px 0 0;padding-left:18px;max-height:140px;overflow:auto;color:#aeb8a6;font-size:12px}
+.lab-idea-status{padding:4px 8px;border-radius:4px;background:#2a3326;color:#e4e9df;font-size:12px}

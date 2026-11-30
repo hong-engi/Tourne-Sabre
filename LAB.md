@@ -35,6 +35,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 - Enemies: `GET /types`, `GET /state?types=a,b&attack=1&still=1`, `POST /step/:type` (directly controlled knight), `POST /reset/:type`, `GET /notes`, `PUT /notes/:type`.
 - Codex: `POST /codex/:id/step` (body: knight pose, `poses`, `bursts`, `skillState`, `hp`, `setup`, `spellCasts`), `POST /codex/:id/reset`, `GET /feedback`, `PUT /feedback/:id`.
+- Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
 - In production (`NODE_ENV=production`), the note and feedback writes return 403.
 
 ## How the arenas work
@@ -83,6 +84,7 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 | --- | --- | --- |
 | 몬스터 | `ENEMY_NOTES.json` (repo root, `ENEMY_NOTES_FILE` overrides) | `{type: {text, status, updatedAt}}`, status `note` / `todo` / `done`; empty text removes the entry |
 | 스킬/주문/증강 | `tools/feedback/feedback.json` (`SKILL_FEEDBACK_FILE` overrides) | `{id: {text, at}}`; an older entry's `verdict` is kept |
+| 새 아이디어 (every tab) | `LAB_IDEAS.json` (`LAB_IDEAS_FILE` overrides) | `[{tab, text, at}]`; added with the bottom-right **+** button or Shift+=, Enter saves (`IdeaMemo` in `EnemyLab.js`). Handling: [MEMO.md](MEMO.md) |
 
 - **Enemy notes ready:** follow [.agents/skills/enemy-lab-workflow/SKILL.md](.agents/skills/enemy-lab-workflow/SKILL.md).
   - Apply every `todo` entry (and any `note` that clearly asks for a change) to `bestiary.js`/`enemies.js` and the art in `mapdraw.js`/`enemyArt.js`.

@@ -248,4 +248,19 @@ function writeFeedback(id,{text=''}={},file=FEEDBACK_FILE,now=new Date()) {
   fs.writeFileSync(file,JSON.stringify(all,null,1));
   return all[id]||null;
 }
-module.exports={EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup};
+// New-content ideas jotted from any Lab tab (LAB_IDEAS.json at the repo root).
+const IDEAS_FILE=process.env.LAB_IDEAS_FILE||path.join(__dirname,'../../../LAB_IDEAS.json');
+const IDEA_TABS=['enemy','skill','spell','augment'];
+function readIdeas(file=IDEAS_FILE) {
+  try {const v=JSON.parse(fs.readFileSync(file,'utf8'));return Array.isArray(v)?v:[];} catch (err) {return [];}
+}
+function addIdea({tab,text=''}={},file=IDEAS_FILE,now=new Date()) {
+  if (!IDEA_TABS.includes(tab)) throw new Error(`unknown tab ${tab}`);
+  const clean=String(text).slice(0,20000).trim();
+  if (!clean) throw new Error('empty idea');
+  const all=readIdeas(file),idea={tab,text:clean,at:now.toISOString()};
+  all.push(idea);
+  fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
+  return idea;
+}
+module.exports={EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,IDEAS_FILE};
