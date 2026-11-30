@@ -185,7 +185,10 @@ function predictPlayer(player,obstacles,previousPosition){
   const from=previousPosition||body;
   const minX=Math.min(from.x,body.x),maxX=Math.max(from.x,body.x);
   const minY=Math.min(from.y,body.y),maxY=Math.max(from.y,body.y);
-  for(const b of obstacles){
+  // Index loops: for...of makes Babel import a helper, which turns this
+  // CommonJS module into an ES module and crashes the production bundle.
+  for(let i=0;i<obstacles.length;i++){
+    const b=obstacles[i];
     if(!(b.hp>0)||b.passThrough||(b.id||b._id)===player.id)continue;
     const gap=b.type&&contactGap&&!isDashing(b)?contactGap:0;
     const reach=body.r+b.r+gap+80;
@@ -198,7 +201,8 @@ function predictPlayer(player,obstacles,previousPosition){
   const contacts=separateBodies(bodies,{previous,impulses:false,iterations:20,mode:player.mode});
   player.pos.x=body.x;player.pos.y=body.y;
   const touched=[];
-  for(const contact of contacts){
+  for(let i=0;i<contacts.length;i++){
+    const contact=contacts[i];
     const sign=contact.a===body?1:-1;
     const nx=contact.nx*sign,ny=contact.ny*sign;
     const into=player.speed.x*nx+player.speed.y*ny;
