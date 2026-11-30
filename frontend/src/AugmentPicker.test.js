@@ -61,3 +61,12 @@ test('a boss reward offer is titled as a boss kill reward',()=>{
   render(<AugmentPicker hud={hud} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
   expect(screen.getByRole('heading',{name:/보스 처치 보상/})).toBeInTheDocument();
 });
+test('opens with no card focused and number keys 1-3 pick cards',async()=>{
+  const choose=jest.fn(()=>Promise.resolve());
+  const hud={lv:3,augments:[],augmentOffer:{tier:'silver',options:['spoils','tip','vampire'],rerolled:[]}};
+  render(<AugmentPicker hud={hud} onChoose={choose} onReroll={jest.fn()} onClose={jest.fn()}/>);
+  expect(screen.getByRole('dialog')).toHaveFocus();
+  screen.getAllByRole('button',{name:/실버/}).forEach(card=>expect(card).not.toHaveFocus());
+  fireEvent.keyDown(window,{key:'3',code:'Digit3'});
+  await waitFor(()=>expect(choose).toHaveBeenCalledWith('vampire'));
+});

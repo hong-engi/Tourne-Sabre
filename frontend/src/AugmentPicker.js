@@ -30,7 +30,7 @@ export function StackSlots({count,max,small=false}){
   </span>;
 }
 
-function AugmentCard({augment,owned,disabled,onClick}){
+function AugmentCard({augment,owned,disabled,onClick,hotkey}){
   const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const max=stackMax(augment);
   const Tag=onClick?'button':'div';
@@ -38,6 +38,7 @@ function AugmentCard({augment,owned,disabled,onClick}){
     <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span><PixelGem tier={tier.id}/>{tier.name}</span></span>
     <span className="augment-card-name">{augment.name}</span>
     <span className="augment-card-description">{augment.description}</span>
+    {hotkey&&<kbd className="augment-hotkey" aria-hidden="true">{hotkey}</kbd>}
     {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
   </Tag>;
 }
@@ -77,22 +78,41 @@ export function OwnedAugments({owned=[],compact=false}){
 
 export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   const panel=useRef(null);
-  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[rerolledAt,setRerolledAt]=useState(null);
+  const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const owned=hud.augments||[],pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
   const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
   const offerKey=offer?offer.options.join():'';
   useEffect(()=>{const old=document.activeElement;return()=>old?.focus();},[]);
-  // Keep focus on the card that was just rerolled, else the first card.
+  // Focus the panel itself, not a card, so no card looks preselected; keys
+  // (Esc, 1/2/3, Tab) still reach the dialog. Refocus it if a reroll button
+  // that held focus becomes disabled.
   useEffect(()=>{
-    const fresh=rerolledAt!==null&&panel.current.querySelectorAll('.augment-choice .augment-card')[rerolledAt];
-    (fresh||panel.current.querySelector('.augment-card:not(:disabled), button'))?.focus();
+    if(!panel.current.contains(document.activeElement)||document.activeElement.disabled)panel.current.focus();
   },[offerKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Desktop: number keys 1-3 pick the matching card.
+  const pickRef=useRef(null);
+  pickRef.current=index=>{
+    const id=offer&&offer.options[index];
+    if(id&&find(id))run(()=>onChoose(id));
+  };
+  useEffect(()=>{
+    const onKey=e=>{
+      if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.target&&e.target.closest&&e.target.closest('input, textarea, select, [contenteditable="true"]'))return;
+      if(document.querySelector('.pause-memo-overlay'))return;
+      const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code||'');
+      if(!m)return;
+      e.preventDefault();pickRef.current(Number(m[1])-1);
+    };
+    window.addEventListener('keydown',onKey);
+    return()=>window.removeEventListener('keydown',onKey);
+  },[]);
   async function run(action){
     if(busy)return;setBusy(true);setError('');
     try{await action();}catch(err){setError(err.response?.data?.error||'저장하지 못했습니다. 다시 시도해 주세요.');}finally{setBusy(false);}
   }
   const live=!!hud.augmentLive;
-  return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} className="augment-panel" style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
+  return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} tabIndex={-1} className="augment-panel" style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
     // A pending pick must be made: no closing until then.
     if(event.key==='Escape'){event.stopPropagation();if(!pending)onClose();}
     // Held movement keys must not scroll the panel.
@@ -119,9 +139,9 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
         // after the page loaded) still shows and can be picked.
         const a=find(id)||unknownCard(id,offer.tier),used=!!(offer.rerolled||[])[i];
         return <div className="augment-choice" key={a.id}>
-          <AugmentCard augment={a} owned={owned} disabled={busy} onClick={()=>run(()=>onChoose(a.id))}/>
+          <AugmentCard augment={a} owned={owned} disabled={busy} hotkey={i+1} onClick={()=>run(()=>onChoose(a.id))}/>
           <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
-            onClick={()=>run(async()=>{setRerolledAt(i);await onReroll(i);})}>{used?'다시 뽑기 사용함':'다시 뽑기'}</button>
+            onClick={()=>run(()=>onReroll(i))}>{used?'다시 뽑기 사용함':'다시 뽑기'}</button>
         </div>;
       })}</div>
     </>}
