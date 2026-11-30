@@ -103,19 +103,9 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const ghostSpell=now<(me.skills.spellUntil.ghost||0);
   if(length){
     dx/=length;dy/=length;
-    // 유체화: steer the heading toward the input instead of snapping, so
-    // direction changes draw a smooth curve.
-    if(ghostSpell){
-      const h=me.ghostHeading||{x:dx,y:dy},k=1-Math.exp(-7*dt);
-      let hx=h.x+(dx-h.x)*k,hy=h.y+(dy-h.y)*k;
-      const hl=Math.hypot(hx,hy);
-      if(hl<.2){hx=h.x+(-h.y-h.x)*k;hy=h.y+(h.x-h.y)*k;} // a full reversal turns instead of stopping
-      const n=Math.hypot(hx,hy)||1;me.ghostHeading={x:hx/n,y:hy/n};dx=hx/n;dy=hy/n;
-    }
     const movement=mod.movement*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?SPELLS.find(s=>s.id==='ghost').movement:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
     me.addSpeed(dx*dt*30*3.6*movement*power,dy*dt*30*3.6*movement*power);me.skills.facing={x:dx,y:dy};
   }
-  if(!ghostSpell||!length)me.ghostHeading=ghostSpell&&me.ghostHeading?me.ghostHeading:null;
   const previousPosition={x:me.pos.x,y:me.pos.y};
   const preparing=now<(me.skills.until.iaido||0);
   if(preparing){me.speed.x=0;me.speed.y=0;}
