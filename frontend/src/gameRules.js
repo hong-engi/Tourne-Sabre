@@ -31,10 +31,10 @@ const BOSS_TARGET = {gold:24/41,prismatic:12/41,transcendent:5/41};
 const PITY_TIERS = ['gold','prismatic','transcendent'];
 // Each of the three cards in an offer can be rerolled once.
 const OFFER_SIZE = 3;
-const CAPS = {damageReduction:.65};
+const CAPS = {};
 const DEFAULT_STACK = 3;
 // `stack: true` augments can be taken up to `max` times (3 when unset).
-// Flat bonuses add up; damage taken multiplies. Shared caps live in CAPS.
+// Flat bonuses add up; damage taken multiplies with no cap.
 // Everything else can be owned once. `spell` limits an augment to players who
 // brought that D/F spell.
 const AUGMENTS = [
@@ -331,7 +331,7 @@ function modifiers(owned) {
     dashInvulnerable:SKILLS.find(s=>s.id==='dash').invulnerable+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach'), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale'), hpCapRatio:scale('glassCannon','hpCap'),
     movement:(1+v('fleet').movement*n('fleet'))*scale('titanForm','movement'),
-    damageTaken:Math.max(1-CAPS.damageReduction,(1-v('armor').damageCut)**n('armor')), thornsPower:thorns?.power||0,
+    damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:convertedCrit?0:swordCrit, allCritChance,
     critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage'),

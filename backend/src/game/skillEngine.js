@@ -652,8 +652,8 @@ const methods={
       }
       if (own.toughen&&now<(sk.toughUntil||0)) dr=1-(1-dr)*V.toughen.taken;
       if (mod.brink&&(p.hp||0)<=h*V.brink.hpBelow) dr=1-(1-dr)*V.brink.taken;
-      const cap=sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)?.9:rules.CAPS.damageReduction;
-      dr=Math.min(cap,dr);
+      // No cap on damage reduction: reductions multiply, so dr stays below 100%.
+      dr=Math.min(1,dr);
       amount=amount*(1-dr);
       if (own.toughen&&this.icd(sk,'toughen',V.toughen.intervalMs,now)) sk.toughUntil=now+V.toughen.durationMs;
       amount=Math.round(amount);
