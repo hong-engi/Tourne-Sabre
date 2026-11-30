@@ -1950,5 +1950,115 @@
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
     }
+  },
+  {
+    "id": "21-knight-walk",
+    "name": "플레이어 기사 이동",
+    "priority": "A",
+    "asset_type": "body",
+    "source_kind": "native-pixel",
+    "frame_size": [32, 42],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [192, 42],
+    "sources": ["frontend/art-source/knight-walk/prepare.py"],
+    "art_references": ["knight.png"],
+    "prompt": "prompts/21-knight-walk.txt",
+    "reference": "references/21-knight-walk.png",
+    "reason": "기존 청록색 기사 정지 자세의 투구·갑주와 팔레트를 재사용하고, 팔과 다리는 보행 프레임마다 원본 픽셀 격자에서 직접 편집했습니다.",
+    "frames_description": [
+      "왼발을 무릎 아래에 딛고 오른발 뒤꿈치를 들어 올립니다.",
+      "왼발에 체중을 싣고 오른발을 살짝 접어 들어 올립니다.",
+      "오른발이 자기 무릎 아래에서 앞으로 나오고 몸통이 올라옵니다.",
+      "오른발을 무릎 아래에 딛고 왼발 뒤꿈치를 들어 올립니다.",
+      "오른발에 체중을 싣고 왼발을 살짝 접어 들어 올립니다.",
+      "왼발이 자기 무릎 아래에서 앞으로 나오며 첫 자세로 이어집니다."
+    ],
+    "status": "게임 적용 완료",
+    "reference_subjects": [
+      {"path": "knight.png", "label": "플레이어 · 기본 기사", "role": "caster"}
+    ],
+    "reference_context": "내 플레이어의 기존 청록색 몸체가 기준입니다. 양발은 각각 자기 무릎 아래에서 앞뒤로 움직이며 걸음에 맞춰 반대쪽 팔을 흔듭니다.",
+    "processing": {
+      "output": "processed/21-knight-walk.png",
+      "preview": "previews/21-knight-walk.gif",
+      "frame_size": [32, 42],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [192, 42],
+      "status": "가공 완료",
+      "source": "frontend/src/assets/pixel/knight.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/knight-walk.png",
+      "key": "knightWalk",
+      "trigger": "내 플레이어의 일반 이동",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "22-knight-directions",
+    "name": "플레이어 기사 뒷모습과 옆모습",
+    "priority": "A",
+    "asset_type": "body",
+    "source_kind": "direction-sheet",
+    "frame_size": [32, 42],
+    "frames": 14,
+    "columns": 14,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [448, 42],
+    "source_request_size": [1536, 1024],
+    "sources": ["frontend/art-source/knight-directions/prepare.py"],
+    "art_references": ["knight.png", "knight-walk.png"],
+    "prompt": "prompts/22-knight-directions.txt",
+    "reference": "references/22-knight-directions.png",
+    "reference_pinned": true,
+    "reason": "정면은 기존 몸체와 보행 프레임을 재사용합니다. 뒷모습과 오른쪽 옆모습을 만들고 왼쪽 옆모습은 가로로 반전합니다.",
+    "frames_description": [
+      "뒷모습 기본 자세",
+      "뒷모습 · 왼발 딛기",
+      "뒷모습 · 왼발에 체중 싣기",
+      "뒷모습 · 오른발 들어 옮기기",
+      "뒷모습 · 오른발 딛기",
+      "뒷모습 · 오른발에 체중 싣기",
+      "뒷모습 · 왼발 들어 옮기기",
+      "오른쪽 옆모습 기본 자세",
+      "옆모습 · 가까운 발 딛기",
+      "옆모습 · 가까운 발에 체중 싣기",
+      "옆모습 · 먼 발을 앞으로 옮기기",
+      "옆모습 · 먼 발 딛기",
+      "옆모습 · 먼 발에 체중 싣기",
+      "옆모습 · 가까운 발을 앞으로 옮기기"
+    ],
+    "status": "게임 적용 완료",
+    "reference_subjects": [
+      {"path": "knight.png", "label": "플레이어 · 기본 정면 모습", "role": "caster"}
+    ],
+    "reference_context": "기존 정면과 보행 프레임의 비례, 투구, 청록 갑주를 기준으로 뒷모습과 옆모습을 제작했습니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 이동입니다.",
+    "processing": {
+      "output": "processed/22-knight-directions.png",
+      "preview": "previews/22-knight-directions.gif",
+      "frame_size": [32, 42],
+      "frames": 14,
+      "columns": 14,
+      "rows": 1,
+      "sheet_size": [448, 42],
+      "status": "가공 완료",
+      "source": "frontend/art-source/knight-directions/source.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/knight-directions.png",
+      "key": "knightDirections",
+      "trigger": "내 플레이어가 위 또는 좌우로 이동하거나 마지막 이동 방향에 정지",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   }
 ]

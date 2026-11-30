@@ -93,10 +93,11 @@ def main():
     chosen = [e for e in entries if not args.only or e["id"] == args.only]
     if not chosen:
         parser.error("Unknown effect ID")
-    fonts = get_fonts()
-    for entry in chosen:
+    generated = [e for e in chosen if not e.get('reference_pinned')]
+    fonts = get_fonts() if generated else None
+    for entry in generated:
         compose(entry, fonts)
-    print(f"Composed {len(chosen)} item-specific reference sheets from existing assets.")
+    print(f"Composed {len(generated)} item-specific reference sheets from existing assets.")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@ import {effectArt} from './effectArt';
 import {map,shotAt} from './map';
 import {Player} from './object';
 import knightUrl from './assets/pixel/knight.png';
+import knightWalkUrl from './assets/pixel/knight-walk.png';
+import knightDirectionsUrl from './assets/pixel/knight-directions.png';
 import enemyUrl from './assets/pixel/enemy.png';
 import chargerUrl from './assets/pixel/charger.png';
 import shellbackUrl from './assets/pixel/shellback.png';
@@ -138,7 +140,8 @@ const {bookVisuals}=require('./skillCasts');
 const sprites = {};
 Object.entries({
   ...Object.fromEntries(Object.entries(effectArt).map(([key,spec])=>[key,spec.url])),
-  knight: knightUrl, enemy: enemyUrl, sabre: sabreUrl, turretBase: turretBaseUrl, floor: floorUrl,
+  knight: knightUrl, knightWalk: knightWalkUrl, knightDirections: knightDirectionsUrl,
+  enemy: enemyUrl, sabre: sabreUrl, turretBase: turretBaseUrl, floor: floorUrl,
   charger: chargerUrl, stalker: stalkerUrl, bomber: bomberUrl, spitter: spitterUrl,
   splitter: splitterUrl, mite: miteUrl,
   shellback: shellbackUrl, lancer: lancerUrl, lancerSpear: lancerSpearUrl, flea: fleaUrl,
@@ -260,10 +263,10 @@ function sprite(ctx, key, x, y, width, height, frame=0, frames=1) {
     ctx.drawImage(prepared, x, y, width, height);
   }
 }
-function spriteSilhouette(ctx, key, x, y, width, height, fill) {
+function spriteSilhouette(ctx, key, x, y, width, height, fill, frame=0, frames=1) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return false;
-  const sourceW = img.naturalWidth || img.width;
+  const sourceW = (img.naturalWidth || img.width) / frames;
   const sourceH = img.naturalHeight || img.height;
   const scale = Math.min(width / sourceW, height / sourceH);
   const fittedW = sourceW * scale, fittedH = sourceH * scale;
@@ -273,7 +276,7 @@ function spriteSilhouette(ctx, key, x, y, width, height, fill) {
   const dpr = Math.hypot(transform.a, transform.b);
   const w = Math.max(1, Math.round(width * dpr));
   const h = Math.max(1, Math.round(height * dpr));
-  const cacheKey = `sil:${key}:${w}:${h}:${fill}`;
+  const cacheKey = `sil:${key}:${frame}:${w}:${h}:${fill}`;
   let prepared = scaledSprites.get(cacheKey);
   if (!prepared) {
     prepared = document.createElement('canvas');
@@ -281,7 +284,7 @@ function spriteSilhouette(ctx, key, x, y, width, height, fill) {
     const buffer = prepared.getContext('2d');
     if (!buffer) return false;
     buffer.imageSmoothingEnabled = false;
-    buffer.drawImage(img, 0, 0, w, h);
+    buffer.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
     buffer.globalCompositeOperation = 'source-in';
     buffer.fillStyle = fill;
     buffer.fillRect(0, 0, w, h);
@@ -297,10 +300,10 @@ function spriteSilhouette(ctx, key, x, y, width, height, fill) {
 // 피의 연료: a red neon glow that follows the knight's silhouette (bloom +
 // a thin hot rim), baked once per size so the live canvas only blits it.
 const NEON_PAD=20;
-function spriteNeon(ctx, key, x, y, width, height, color, rim) {
+function spriteNeon(ctx, key, x, y, width, height, color, rim, frame=0, frames=1) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return false;
-  const sourceW = img.naturalWidth || img.width;
+  const sourceW = (img.naturalWidth || img.width) / frames;
   const sourceH = img.naturalHeight || img.height;
   const scale = Math.min(width / sourceW, height / sourceH);
   const fittedW = sourceW * scale, fittedH = sourceH * scale;
@@ -309,7 +312,7 @@ function spriteNeon(ctx, key, x, y, width, height, color, rim) {
   const dpr = Math.hypot(transform.a, transform.b) || 1;
   const w = Math.max(1, Math.round(fittedW * dpr)), h = Math.max(1, Math.round(fittedH * dpr));
   const pad = Math.round(NEON_PAD * dpr);
-  const cacheKey = `neon:${key}:${w}:${h}:${color}:${rim}`;
+  const cacheKey = `neon:${key}:${frame}:${w}:${h}:${color}:${rim}`;
   let prepared = scaledSprites.get(cacheKey);
   if (!prepared) {
     const sil = document.createElement('canvas');
@@ -320,7 +323,7 @@ function spriteNeon(ctx, key, x, y, width, height, color, rim) {
     const buffer = prepared.getContext('2d');
     if (!sctx || !buffer) return false;
     sctx.imageSmoothingEnabled = false;
-    sctx.drawImage(img, 0, 0, w, h);
+    sctx.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
     sctx.globalCompositeOperation = 'source-in';
     sctx.fillStyle = color; sctx.fillRect(0, 0, w, h);
     // Bloom: shadows only, the source itself lands far off-canvas.
@@ -356,11 +359,11 @@ const NEON_TONES={
   bossBuff:{color:'#ffaa1a',rim:'#ffd36b',alpha:1},
 };
 const BLOOD_NEON=NEON_TONES.bloodFuel.color,IGNITE_NEON='#ff7a2a';
-function neonBody(ctx,key,tone,x,y,width,height,time,reduced){
+function neonBody(ctx,key,tone,x,y,width,height,time,reduced,frame=0,frames=1){
   const t=NEON_TONES[tone];if(!t)return;
   const pulse=reduced?1:.8+.2*Math.sin(time/170);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=t.alpha*pulse;
-  spriteNeon(ctx,key,x,y,width,height,t.color,t.rim);
+  spriteNeon(ctx,key,x,y,width,height,t.color,t.rim,frame,frames);
   ctx.restore();
 }
 
@@ -667,12 +670,45 @@ function dashArc(ctx,p){
   }
   ctx.restore();
 }
+const actorFacing=new Map();
+const knightFacing=new WeakMap();
+const KNIGHT_WALK_FRAME_COUNT = 6;
+const KNIGHT_WALK_FRAME_MS = 90;
+const KNIGHT_DIRECTION_FRAMES = KNIGHT_WALK_FRAME_COUNT + 1;
+function knightPose(player, time, walking) {
+  const direction = knightFacing.get(player.skills || player) || 'down';
+  const step = walking ? Math.floor(time / KNIGHT_WALK_FRAME_MS) % KNIGHT_WALK_FRAME_COUNT + 1 : 0;
+  if (direction !== 'down' && sprites.knightDirections.complete && sprites.knightDirections.naturalWidth) {
+    const offset = direction === 'up' ? 0 : KNIGHT_DIRECTION_FRAMES;
+    return {key:'knightDirections', frame:offset + step, frames:KNIGHT_DIRECTION_FRAMES * 2, flip:direction === 'left'};
+  }
+  if (step && sprites.knightWalk.complete && sprites.knightWalk.naturalWidth) {
+    return {key:'knightWalk', frame:step - 1, frames:KNIGHT_WALK_FRAME_COUNT};
+  }
+  return {key:'knight'};
+}
 function actor(ctx, p, own, x, y, time, reduced) {
   ctx.save(); ctx.translate(x, y);
   const recoil=effects.find(fx=>fx.targetId===p.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
   if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
   const moving = Math.hypot(p.speed.x, p.speed.y) > .5;
-  const step = reduced || !moving ? 0 : Math.sin(time / 130) * 1.5;
+  let body;
+  if (own) {
+    if (moving) {
+      const {x: vx, y: vy} = p.speed;
+      const direction = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? 'left' : 'right') : (vy < 0 ? 'up' : 'down');
+      knightFacing.set(p.skills || p, direction);
+    }
+    body = knightPose(p, time, moving && !reduced && !p.combatState?.dash);
+  } else {
+    let faceLeft = actorFacing.get(p.id) || false;
+    if (p.fixedFacing) faceLeft = false;
+    else if (p.speed.x < -25) faceLeft = true;
+    else if (p.speed.x > 25) faceLeft = false;
+    actorFacing.set(p.id, faceLeft);
+    body = {key:'enemy', flip:faceLeft};
+  }
+  const step = own || reduced || !moving ? 0 : Math.sin(time / 130) * 1.5;
   const height = p.r * 2 + 12;
   const width = own ? height * .75 : height * .8125;
   ctx.fillStyle = '#07101899'; ctx.fillRect(-width / 2 + 3, height / 2 - 3, width - 6, 9);
@@ -684,19 +720,20 @@ function actor(ctx, p, own, x, y, time, reduced) {
   const ghost=own&&p.combatState?.ghost;
   // 유체화 leaves a soft blue trail of body silhouettes along the path it moved.
   if(own){ctx.save();ctx.translate(-p.pos.x,-p.pos.y);
-    silhouetteTrail(ctx,`ghost:${p.id}`,!!ghost,p.pos,'knight',width,height,{x:0,y:-step},time,reduced,{ms:420,colors:['#8fe6ff'],alpha:.4,minGap:6});
+    silhouetteTrail(ctx,`ghost:${p.id}`,!!ghost,p.pos,body,width,height,{x:0,y:0},time,reduced,{ms:420,colors:['#8fe6ff'],alpha:.4,minGap:6});
     ctx.restore();}
   if(stealthed)ctx.globalAlpha*=.42;
   else if(ghost)ctx.globalAlpha=.5;
   if(p.combatState?.top>0)skillZoneFx.topAura(ctx,p.r,p.combatState.top,p.sw_angle,reduced);
   if(flashed)ctx.filter='brightness(2.8) saturate(.3)';
   else if(poisoned)ctx.filter='sepia(.7) saturate(2.5) hue-rotate(235deg) brightness(1.05)';
-  // Knights always face the same way; moving left/right never mirrors the sprite.
   // One body glow at a time, most urgent state first.
   const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':own&&p.combatState?.bloodFuel?'bloodFuel':bossBuff?'bossBuff':null;
-  const bodyKey=own?'knight':'enemy';
-  if(tone)neonBody(ctx,bodyKey,tone,-width / 2, -height / 2 - step, width, height,time,reduced);
-  sprite(ctx, bodyKey, -width / 2, -height / 2 - step, width, height);
+  ctx.save();
+  if (body.flip) ctx.scale(-1, 1);
+  if(tone)neonBody(ctx,body.key,tone,-width / 2, -height / 2 - step, width, height,time,reduced,body.frame,body.frames);
+  sprite(ctx, body.key, -width / 2, -height / 2 - step, width, height, body.frame, body.frames);
+  ctx.restore();
   if(flashed||poisoned)ctx.filter='none';
   if(stealthed||ghost)ctx.globalAlpha=1;
   const invulnLeft=own?Math.max(0,(p.invulnerableUntil||0)-sNow):0;
@@ -1490,12 +1527,12 @@ const RUSH_TRAIL_MS=520,RUSH_COLORS=['#5ef2ff','#ff5ee8','#a6ff6e'];
 // Body-silhouette afterimages shared by the swordsaint rush and the player's
 // 유체화: while `active`, sample the actor's world position; each sample fades out.
 const silhouetteTrails=new Map();
-function silhouetteTrail(ctx,key,active,pos,art,drawW,drawH,origin,time,reduced,{ms,colors,alpha,minGap=0}){
+function silhouetteTrail(ctx,key,active,pos,pose,drawW,drawH,origin,time,reduced,{ms,colors,alpha,minGap=0}){
   let trail=silhouetteTrails.get(key);
   if(active){
     if(!trail)silhouetteTrails.set(key,trail=[]);
     const last=trail[trail.length-1];
-    if(!last||(time-last.t>=28&&Math.hypot(pos.x-last.x,pos.y-last.y)>=minGap))trail.push({x:pos.x,y:pos.y,t:time});
+    if(!last||(time-last.t>=28&&Math.hypot(pos.x-last.x,pos.y-last.y)>=minGap))trail.push({x:pos.x,y:pos.y,t:time,pose});
   }
   if(!trail)return;
   while(trail.length&&time-trail[0].t>ms)trail.shift();
@@ -1506,14 +1543,17 @@ function silhouetteTrail(ctx,key,active,pos,art,drawW,drawH,origin,time,reduced,
     const age=(time-p.t)/ms;
     if(age<.04)return;
     ctx.globalAlpha=Math.max(0,(1-age))*alpha;
-    const sx=origin.x+p.x,sy=origin.y+p.y;
-    spriteSilhouette(ctx,art,sx-drawW/2,sy-drawH/2,drawW,drawH,colors[i%colors.length]);
+    ctx.save();
+    ctx.translate(origin.x+p.x,origin.y+p.y);
+    if(p.pose.flip)ctx.scale(-1,1);
+    spriteSilhouette(ctx,p.pose.key,-drawW/2,-drawH/2,drawW,drawH,colors[i%colors.length],p.pose.frame,p.pose.frames);
+    ctx.restore();
   });
   ctx.restore();
 }
 function drawRushTrail(ctx,e,me,size,time,reduced){
   const drawn=enemySpriteExtent('swordsaint',e.r);
-  silhouetteTrail(ctx,e.id,e.phase==='rush',e,'swordsaint',drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
+  silhouetteTrail(ctx,e.id,e.phase==='rush',e,{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
     {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
 }
 function drawEnemy(ctx, raw, me, size, time, reduced) {
@@ -1860,11 +1900,13 @@ function drawPlayerDeath(ctx, player, x, y, elapsed, reduced) {
   if (progress === 1) return;
   const height = player.r * 2 + 12;
   const width = height * .75;
+  const body = knightPose(player, 0, false);
   ctx.save();
   ctx.translate(x, y);
   ctx.save();
+  if (body.flip) ctx.scale(-1, 1);
   ctx.globalAlpha = 1 - progress;
-  sprite(ctx, 'knight', -width / 2, -height / 2, width, height);
+  sprite(ctx, body.key, -width / 2, -height / 2, width, height, body.frame, body.frames);
   ctx.restore();
   if (!reduced) {
     ctx.globalAlpha = .85 * (1 - progress);

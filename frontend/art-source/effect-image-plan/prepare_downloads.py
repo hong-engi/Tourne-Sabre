@@ -160,7 +160,7 @@ def main():
     record_path = BASE / 'processing-metadata.json'
     records = json.loads(record_path.read_text()) if record_path.exists() else {}
     for entry in entries:
-        if args.only and entry['id'] != args.only:
+        if entry.get('source_kind', 'download') != 'download' or (args.only and entry['id'] != args.only):
             continue
         frames, metadata = reconstruct(entry, process, probes[entry['id']])
         frames = quantize_shared(frames)
