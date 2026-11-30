@@ -130,7 +130,7 @@ test('training setup and stats start folded so the memo box stays in view, and r
   window.history.replaceState(null, '', '/?lab&tab=augment&item=berserk');
   const {unmount}=render(<CodexLab section="augment" />);
   await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
-  const trainingFolds=()=>[...screen.getByRole('dialog').querySelectorAll('details.lab-fold')].filter(d=>!d.querySelector('summary').textContent.startsWith('계수'));
+  const trainingFolds=()=>[...screen.getByRole('dialog').querySelectorAll('details.lab-fold')].filter(d=>!/^(계수|연관)/.test(d.querySelector('summary').textContent));
   const folds=trainingFolds();
   expect(folds).toHaveLength(2);
   folds.forEach(d=>expect(d.open).toBe(false));
@@ -209,4 +209,18 @@ test('Cmd+arrow while typing feedback commits the text to the current item befor
   const put=global.fetch.mock.calls.find(([u, o]) => String(u).includes('/feedback/berserk') && o && o.method === 'PUT');
   expect(JSON.parse(put[1].body).text).toBe('더 세게 해야 함');
   expect(screen.getByLabelText('피드백').value).toBe('');
+});
+
+test('augments regroup by skill and an opened card jumps to a related one', async () => {
+  window.history.replaceState(null,'','/?lab&tab=augment');
+  render(<CodexLab section="augment"/>);
+  fireEvent.click(screen.getByRole('button',{name:'스킬'}));
+  expect(screen.getByRole('heading',{name:/^검벽/})).toBeInTheDocument();
+  // A two-skill augment is listed under both of its skills.
+  expect(screen.getAllByText('성벽 포대',{selector:'b'})).toHaveLength(2);
+  expect(localStorage.getItem('codexLab.augmentSort')).toBe('skill');
+  fireEvent.click(screen.getByText('수호 구슬',{selector:'b'}));
+  fireEvent.click(screen.getAllByText('구슬 성좌',{selector:'.codex-related button'})[0]);
+  await waitFor(()=>expect(screen.getByRole('dialog')).toHaveAttribute('aria-label','구슬 성좌 실전 미리보기'));
+  localStorage.removeItem('codexLab.augmentSort');
 });

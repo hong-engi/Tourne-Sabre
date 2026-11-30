@@ -13,6 +13,7 @@ import {activate, addKills, chainRefund, executeRefund, skillFor, spellFor} from
 import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
 import {absorbLabDamage} from './defenseFx';
+import {SORTS, groupAugments, relatedAugments} from './augmentGroups';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
@@ -24,6 +25,7 @@ export function commitThen(target,fn){
   else fn();
 }
 const EXAMPLE_KEY='codexLab.showExample';
+const SORT_KEY='codexLab.augmentSort';
 const {setWorld,applyBookResult}=require('./skillCasts');
 
 const API='http://localhost:8080/lab';
@@ -188,7 +190,7 @@ function nearestEnemy(me,enemies){
   return best;
 }
 
-function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescription,showExample=true,onShowExample}){
+function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSave,onSaveDescription,showExample=true,onShowExample}){
   const scenario=useMemo(()=>scenarioFor(item),[item]);
   const [opts,setOpts]=useState(()=>initialOptions(scenario));
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
@@ -407,6 +409,13 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescripti
             <button type="button" className="lab-ghost" onClick={()=>setStack(s=>s+1)} disabled={opts.stack>=maxStack} aria-label="스택 증가">+</button>
           </div>
         </div>}
+        {related.length>0&&<LabFold id="codex-related" title="연관 증강">
+          {related.map(g=><div key={g.key} className="codex-related" role="group" aria-label={g.title}>
+            <span>{g.title}</span>
+            <div>{g.items.map(r=><button key={r.id} type="button" className={`lab-ghost codex-related-${r.tier}`} title={r.description}
+              onClick={()=>commitThen(document.activeElement,()=>onSelect(r.id))}>{r.name}</button>)}</div>
+          </div>)}
+        </LabFold>}
         {showExample&&<>
         <LabFold id="codex-situation" title={`훈련장 상황${scenario.situations.length?` · ${scenario.situations.length}개 적용`:''}`}>
         <section className="codex-situation" aria-label="발동 상황">
@@ -451,6 +460,12 @@ export default function CodexLab({section}){
   const [query,setQuery]=useState('');
   const [tier,setTier]=useState('all');
   const [written,setWritten]=useState('all');
+  const [sort,setSort]=useState(()=>{try{const v=localStorage.getItem(SORT_KEY);return SORTS.some(s=>s[0]===v)?v:'tier';}catch{return 'tier';}});
+  const changeSort=useCallback(v=>{
+    setSort(v);
+    try{localStorage.setItem(SORT_KEY,v);}catch{}
+  },[]);
+  const groupRefs=useRef({});
   const [selected,setSelected]=useState(()=>new URLSearchParams(window.location.search).get('item'));
   const [error,setError]=useState(null);
   const reduced=useMemo(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,[]);
@@ -473,6 +488,9 @@ export default function CodexLab({section}){
 
   const shown=useMemo(()=>filterItems(items,{query,tier,written},feedback),[items,query,tier,written,feedback]);
   const current=items.find(i=>i.id===selected);
+  const groups=useMemo(()=>section==='augment'?groupAugments(shown,sort,rules):[{key:'all',items:shown}],[section,shown,sort]);
+  const ordered=useMemo(()=>Array.from(new Set(groups.flatMap(g=>g.items))),[groups]);
+  const related=useMemo(()=>current?.section==='augment'?relatedAugments(current,items,rules):[],[current,items]);
   const tiers=section==='augment'?[['all','전체'],...TIER_ORDER.map(t=>[t,TIER_LABEL[t]])]:null;
   const count=items.filter(i=>feedback[i.id]).length;
 
@@ -483,17 +501,33 @@ export default function CodexLab({section}){
     setFeedback(f=>{const next={...f};if(saved)next[id]=saved;else delete next[id];return next;});
   },[]);
   const step=useCallback(delta=>{
-    const list=shown.length?shown:items,idx=list.findIndex(i=>i.id===selected);
+    const list=ordered.some(i=>i.id===selected)?ordered:items,idx=list.findIndex(i=>i.id===selected);
     if(idx>=0)setSelected(list[(idx+delta+list.length)%list.length].id);
-  },[shown,items,selected]);
+  },[ordered,items,selected]);
   const close=useCallback(()=>setSelected(null),[]);
 
-  let lastGroup='';
+  const card=i=><button className="lab-card codex-card" onClick={()=>setSelected(i.id)}>
+    {showExample&&<canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>}
+    <span className="codex-body">
+      <span className="lab-card-title">
+        <b>{i.name}</b>
+        {feedback[i.id]&&<i className="lab-dot" title="피드백 있음"/>}
+        <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
+      </span>
+      <span className="lab-card-sub codex-meta">{i.id}{i.meta?` · ${i.meta}`:''}{i.maxStack>1?` · 최대 ${i.maxStack}회 선택`:''}</span>
+      <span className="lab-card-sub codex-desc">{i.description}</span>
+      {feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
+    </span>
+  </button>;
   return <>
     <div className="lab-toolbar">
       {tiers&&<div className="lab-tabs" role="tablist" aria-label="증강 등급">
         {tiers.map(([k,l])=><button key={k} role="tab" aria-selected={tier===k} className={tier===k?'on':''} onClick={()=>setTier(k)}>
           {l}<em>{k==='all'?items.length:items.filter(i=>i.tier===k).length}</em></button>)}
+      </div>}
+      {tiers&&<div className="lab-tabs" role="group" aria-label="증강 정렬">
+        <span className="lab-hint">정렬</span>
+        {SORTS.map(([k,l])=><button key={k} type="button" aria-pressed={sort===k} className={sort===k?'on':''} onClick={()=>changeSort(k)}>{l}</button>)}
       </div>}
       <input className="lab-search" type="search" placeholder="이름·설명·피드백 검색" value={query} onChange={e=>setQuery(e.target.value)} aria-label={`${SECTION_NAMES[section]} 검색`}/>
       <select className="lab-select" value={written} onChange={e=>setWritten(e.target.value)} aria-label="피드백 작성 여부">
@@ -503,31 +537,17 @@ export default function CodexLab({section}){
       <span className="lab-hint codex-count">피드백 {count} / {items.length}</span>
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
+    {tiers&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="묶음 바로가기">
+      {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
+    </nav>}
     <ul className={`lab-grid codex-grid${showExample?'':' codex-text-only'}${current?' hidden':''}`}>
-      {shown.map(i=>{
-        const head=section==='augment'&&i.group!==lastGroup&&tier==='all'?(lastGroup=i.group):null;
-        return <React.Fragment key={i.id}>
-          {head&&<li className="codex-group"><h2>{head}</h2></li>}
-          <li>
-            <button className="lab-card codex-card" onClick={()=>setSelected(i.id)}>
-              {showExample&&<canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>}
-              <span className="codex-body">
-                <span className="lab-card-title">
-                  <b>{i.name}</b>
-                  {feedback[i.id]&&<i className="lab-dot" title="피드백 있음"/>}
-                  <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
-                </span>
-                <span className="lab-card-sub codex-meta">{i.id}{i.meta?` · ${i.meta}`:''}{i.maxStack>1?` · 최대 ${i.maxStack}회 선택`:''}</span>
-                <span className="lab-card-sub codex-desc">{i.description}</span>
-                {feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
-              </span>
-            </button>
-          </li>
-        </React.Fragment>;
-      })}
+      {groups.map(g=><React.Fragment key={g.key}>
+        {g.title&&<li className="codex-group" ref={el=>{groupRefs.current[g.key]=el;}}><h2>{g.title}<em>{g.items.length}</em></h2></li>}
+        {g.items.map(i=><li key={i.id}>{card(i)}</li>)}
+      </React.Fragment>)}
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
-    {current&&<CodexArena key={current.id} item={current} onSaveDescription={saveDescription} onClose={close} onStep={step} canStep={(shown.length||items.length)>1}
+    {current&&<CodexArena key={current.id} item={current} related={related} onSelect={setSelected} onSaveDescription={saveDescription} onClose={close} onStep={step} canStep={(ordered.length||items.length)>1}
       feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample}/>}
   </>;
 }
