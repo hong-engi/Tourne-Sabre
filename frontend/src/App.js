@@ -189,7 +189,8 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
-    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}/><div className="lobby-columns"><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className="lobby-columns"><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+      <SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}/>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
       {lastRun && <h1 id="lobby-title">Reign Ended</h1>}
       {lastRun && <p className="run-summary" role="status">
