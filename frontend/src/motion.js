@@ -50,6 +50,9 @@ export class MotionBuffer {
     const next=b.byId;
     return a.rows.map(r=>{
       const n=next.get(r.id||r._id);if(!n)return r;
+      // A leash warp (server bumps `warp`) snaps to the new spot instead of
+      // sliding across the field.
+      if((n.warp||0)!==(r.warp||0))return {...n};
       const out={...r,x:r.x+(n.x-r.x)*t,y:r.y+(n.y-r.y)*t};
       for(const field of ['angle','sw_angle','facing'])if(Number.isFinite(r[field])&&Number.isFinite(n[field]))out[field]=r[field]+Math.atan2(Math.sin(n[field]-r[field]),Math.cos(n[field]-r[field]))*t;
       for(const field of ['fuseLeft','hatchLeft']){

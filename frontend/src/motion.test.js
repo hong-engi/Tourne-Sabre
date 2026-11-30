@@ -45,3 +45,12 @@ test('stampAt reports the server time of what is on screen',()=>{
   expect(m.stampAt(1085)).toBeCloseTo(5025);
   expect(m.stampAt(1200)).toBeCloseTo(5050+90);
 });
+
+test('a leash warp snaps to the new spot instead of sliding', () => {
+  const m = new MotionBuffer(0);
+  m.push([{id:'a',x:0,y:0}], 0);
+  m.push([{id:'a',x:900,y:0,warp:1}], 100);
+  expect(m.sample(50)[0].x).toBe(900);
+  m.push([{id:'a',x:1000,y:0,warp:1}], 200);
+  expect(m.sample(150)[0].x).toBe(950);
+});

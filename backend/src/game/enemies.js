@@ -18,6 +18,8 @@ const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVER
 const BOSS_VACUUM_MS=1000;
 const BOSS_RING_R=560,BOSS_RING_FROM=1100,BOSS_RING_SHRINK_MS=3500;
 const worldEdge=(mode)=>worldLimit(mode);
+// Leash: beyond LEASH_FROM an ordinary enemy is moved to LEASH_TO..+LEASH_SPREAD from the player.
+const LEASH_FROM={pve:1150,pvp:1400},LEASH_TO=820,LEASH_SPREAD=100,LEASH_MIN=700;
 const clampWorld=(v,mode,r=0)=>Math.max(-worldEdge(mode)+r,Math.min(worldEdge(mode)-r,v));
 const STALKER_RANGE=520,STALKER_RAMP_RATE=60,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
@@ -976,11 +978,12 @@ class EnemyArena {
       }
       if (e.type!=='swordsaint') {e.angularVelocity=2.7*slow;e.angle += dt * 2.7*slow;}
       const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow};
-      // Leash: stragglers too far behind are moved back near the player
-      // (shorter on the smaller PvE field so they return before crossing it).
-      if (dist > (this.mode==='pvp'?1400:1000) && !e.part && !spec.fixed && !e.tier) {
-        const at=this.aroundPlayer(p,600,e.r);
-        e.x = at.x; e.y = at.y;
+      // Leash: stragglers left far behind (off screen) jump back to a spot
+      // just outside the view, never right next to the player. No effect is
+      // drawn; `warp` tells clients to snap instead of sliding across.
+      if (dist > LEASH_FROM[this.mode] && !e.part && !spec.fixed && !e.tier) {
+        const at=this.leashSpot(p,e);
+        e.x = at.x; e.y = at.y; e.warp=(e.warp||0)+1;
         e.vx = 0; e.vy = 0; e.phase = 'hunt'; return;
       }
       // Exhausted enemies cannot dash/lunge/charge: an ongoing dash is cut short.
@@ -1359,6 +1362,20 @@ class EnemyArena {
       const got=Math.hypot(x-player.x,y-player.y);
       if (got>=d-1) return {x,y};
       if (got>bestD) {best={x,y};bestD=got;}
+    }
+    return best;
+  }
+  // Leash landing point: a fair distance away (at least LEASH_MIN even near
+  // walls) and not on top of another enemy.
+  leashSpot(player,e){
+    let best=null,bestScore=-Infinity;
+    for (let i=0;i<8;i++) {
+      const at=this.aroundPlayer(player,LEASH_TO+this.random()*LEASH_SPREAD,e.r);
+      const got=Math.hypot(at.x-player.x,at.y-player.y);
+      const free=this.enemies.every(o=>o===e||o.hp<=0||Math.hypot(o.x-at.x,o.y-at.y)>o.r+e.r+8);
+      const score=(got>=LEASH_MIN?2:0)+(free?1:0)+got/10000;
+      if (score>bestScore) {best=at;bestScore=score;}
+      if (got>=LEASH_MIN&&free) break;
     }
     return best;
   }

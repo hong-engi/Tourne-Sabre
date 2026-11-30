@@ -184,7 +184,7 @@ test('sessions isolate concurrent lab tabs so far-apart players do not teleport 
   }
   assert.ok(a.enemies[0]&&Math.hypot(a.enemies[0].x,a.enemies[0].y)<500,'tab-a charger stays near (0,0)');
   assert.ok(['windup','charge'].includes(a.enemies[0].phase),'tab-a charger winds up and charges normally');
-  assert.ok(b.enemies[0]&&Math.hypot(b.enemies[0].x-1000,b.enemies[0].y-900)<700,'tab-b charger stays near (1000,900)');
+  assert.ok(b.enemies[0]&&Math.hypot(b.enemies[0].x-1000,b.enemies[0].y-900)<1000,'tab-b charger stays near (1000,900)');
 
   const beforeB=lab.sims.get('tab-b:charger');
   lab.reset('charger',3000,'tab-a');
