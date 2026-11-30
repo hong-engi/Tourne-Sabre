@@ -74,7 +74,7 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 
 ## Editing tooltips
 
-In an opened skill/spell/augment, click the description in the side panel to edit it. Enter saves straight into the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities); line breaks are folded into one line, Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
+Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened skill/spell/augment, click the description in the side panel to edit it. Enter saves straight into the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities); line breaks are folded into one line, Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
 
 ## Card previews
 
@@ -89,7 +89,7 @@ In an opened skill/spell/augment, click the description in the side panel to edi
 | --- | --- | --- |
 | 몬스터 | `ENEMY_NOTES.json` (repo root, `ENEMY_NOTES_FILE` overrides) | `{type: {text, status, updatedAt}}`, status `note` / `todo` / `done`; empty text removes the entry |
 | 스킬/주문/증강 | `tools/feedback/feedback.json` (`SKILL_FEEDBACK_FILE` overrides) | `{id: {text, at}}`; an older entry's `verdict` is kept |
-| 새 아이디어 (every tab) | `LAB_IDEAS.json` (`LAB_IDEAS_FILE` overrides) | `[{tab, text, at}]`; added with the bottom-right **+** button or Shift+=, Enter saves (`IdeaMemo` in `EnemyLab.js`). Handling: [MEMO.md](MEMO.md) |
+| 새 아이디어 (every tab) | `LAB_IDEAS.json` (`LAB_IDEAS_FILE` overrides) | `[{tab, text, at}]`; added with the bottom-right **+** button or ⌘+= (works inside other fields; Enter saves, Esc closes, focus returns to the previous field) (`IdeaMemo` in `EnemyLab.js`). Handling: [MEMO.md](MEMO.md) |
 
 - **Enemy notes ready:** follow [.agents/skills/enemy-lab-workflow/SKILL.md](.agents/skills/enemy-lab-workflow/SKILL.md).
   - Apply every `todo` entry (and any `note` that clearly asks for a change) to `bestiary.js`/`enemies.js` and the art in `mapdraw.js`/`enemyArt.js`.

@@ -360,6 +360,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescripti
             <button type="button" className="lab-ghost" onClick={()=>setStack(s=>s+1)} disabled={opts.stack>=maxStack} aria-label="스택 증가">+</button>
           </div>
         </div>}
+        {showExample&&<>
         <LabFold id="codex-situation" title={`훈련장 상황${scenario.situations.length?` · ${scenario.situations.length}개 적용`:''}`}>
         <section className="codex-situation" aria-label="발동 상황">
           <p className="lab-hint">{needs?`필요 스킬 ${needs}을(를) 장착했습니다. `:''}
@@ -383,6 +384,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescripti
           <div><dt>받은 피해</dt><dd>{hud.hits}회 / {hud.taken}</dd></div>
         </dl>
         </LabFold>
+        </>}
         <FeedbackEditor key={item.id} id={item.id} entry={feedback} onSave={onSave}/>
       </aside>
     </div>

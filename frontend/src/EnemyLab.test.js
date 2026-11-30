@@ -65,9 +65,11 @@ test('Cmd + Arrow keys switch enemies even in playable mode without stealing tex
   expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('spinner');
 });
 
-test('Shift+= opens the idea memo (Korean layout too) and Enter saves it for the tab', async () => {
-  render(<IdeaMemo tab="augment" />);
-  fireEvent.keyDown(window, {key: '+', code: 'Equal', shiftKey: true});
+test('Cmd+= opens the idea memo from inside a field (Korean layout too), Enter saves and refocuses that field', async () => {
+  render(<><textarea aria-label="다른 메모" /><IdeaMemo tab="augment" /></>);
+  const other = screen.getByLabelText('다른 메모');
+  other.focus();
+  fireEvent.keyDown(other, {key: '=', code: 'Equal', metaKey: true});
   const input = screen.getByLabelText('아이디어 내용');
   fireEvent.change(input, {target: {value: '처치 시 검이 하나 더 생김'}});
   fireEvent.keyDown(input, {key: 'Enter', code: 'Enter'});
@@ -75,4 +77,5 @@ test('Shift+= opens the idea memo (Korean layout too) and Enter saves it for the
   const post = global.fetch.mock.calls.find(([, o]) => o && o.method === 'POST');
   expect(String(post[0])).toMatch(/\/ideas$/);
   expect(JSON.parse(post[1].body)).toEqual({tab: 'augment', text: '처치 시 검이 하나 더 생김'});
+  await waitFor(() => expect(document.activeElement).toBe(other));
 });
