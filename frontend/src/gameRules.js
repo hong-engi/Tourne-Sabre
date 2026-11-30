@@ -41,7 +41,7 @@ const AUGMENTS = [
   {id:'pierce',tree:'lance',name:'예리한 일격',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 피해가 +50% 증가하고 재사용 대기시간이 10% 감소합니다. 찌르기 최대 충전량이 1회 늘어납니다.'},
   {id:'runner',tree:'lance',name:'질주 칼날',tier:'silver',description:'느리게 움직일수록 검이 길어집니다. 멈춰 있으면 검 길이가 +100%, 최고 속도로 움직이면 +15% 증가합니다.'},
   {id:'fleet',tree:'resolve',name:'가벼운 발',tier:'silver',stack:true,max:4,description:'이동 속도가 +25% 증가합니다.'},
-  {id:'armor',tree:'resolve',name:'단단한 피부',tier:'silver',stack:true,max:3,description:'받는 피해에 ×0.9배가 적용됩니다.'},
+  {id:'armor',tree:'resolve',name:'단단한 피부',tier:'silver',stack:true,max:3,description:'받는 피해가 10% 감소합니다.'},
   {id:'harvest',tree:'resolve',name:'수확의 칼날',tier:'silver',description:'경험치 획득량이 +25% 증가합니다. 검이 닿은 경험치 결정도 주울 수 있습니다.'},
   {id:'longThrow',tree:'storm',name:'먼 비행',tier:'silver',stack:true,max:2,requires:'boomerang',description:'부메랑의 비거리가 +25%, 칼날 크기가 +15% 증가합니다. 재사용 대기시간이 10% 감소합니다.'},
   {id:'momentum',tree:'lance',name:'가속 돌진',tier:'silver',stack:true,max:2,requires:'dash',description:'돌진 베기의 이동 거리가 +20%, 피해가 +50% 증가합니다. 재사용 대기시간이 10% 감소합니다.'},
