@@ -3,6 +3,8 @@ services:
     name: tourne-sabre
     runtime: docker
     plan: free
+    branch: release
+    autoDeploy: true
     healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
