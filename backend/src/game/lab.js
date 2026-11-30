@@ -286,8 +286,21 @@ function writeAugmentIdea(id,patch={},file=AUGMENT_IDEAS_FILE,now=new Date()) {
 function deleteAugmentIdeas(ids,file=AUGMENT_IDEAS_FILE) {
   if (!Array.isArray(ids)||!ids.length) throw new Error('no augment ideas to delete');
   const gone=new Set(ids),all=readAugmentIdeas(file),kept=all.filter(i=>!gone.has(i.id));
+  const removed=all.map((idea,index)=>({index,idea})).filter(r=>gone.has(r.idea.id));
   fs.writeFileSync(file,JSON.stringify(kept,null,2)+'\n');
-  return {deleted:all.length-kept.length};
+  return {deleted:removed.length,removed};
+}
+// Undo of a delete: entries go back to the positions deleteAugmentIdeas reported.
+function restoreAugmentIdeas(removed,file=AUGMENT_IDEAS_FILE) {
+  if (!Array.isArray(removed)||!removed.length||!removed.every(r=>r&&Number.isInteger(r.index)&&r.idea&&typeof r.idea.id==='string')) throw new Error('nothing to restore');
+  const all=readAugmentIdeas(file),have=new Set(all.map(i=>i.id));
+  let restored=0;
+  for (const {index,idea} of [...removed].sort((a,b)=>a.index-b.index)) {
+    if (have.has(idea.id)) continue;
+    all.splice(index,0,idea);have.add(idea.id);restored++;
+  }
+  fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
+  return {restored};
 }
 // Tooltip text edited in the Lab is written back into the source literal so
 // the game, the Lab and tools/feedback all keep one description.
@@ -377,4 +390,4 @@ function writeCoeff(id,{name='',index,value}={},files=DESCRIPTION_FILES) {
   fs.writeFileSync(file,src.slice(0,c.at)+String(num)+src.slice(c.at+c.len));
   return readCoeffs(id,{name},files);
 }
-module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,IDEAS_FILE};
+module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE};

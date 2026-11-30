@@ -9,8 +9,8 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI |
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
-| 증강 | `/?lab&tab=augment&item=<id>` | every augment, filterable by tier |
-| 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next, Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several (`AugmentIdeas.js`) |
+| 증강 | `/?lab&tab=augment&item=<id>` | every augment, filterable by tier; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 연관 계열, and an opened augment lists 연관 증강 |
+| 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next, Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several; ⌘+Z undoes deletes until the page is reloaded (`AugmentIdeas.js`) |
 
 - Every tab needs the backend on `:8080` (`npm run watch --prefix backend`). The supervisor restarts it only once `GET /map/player` is empty. A restart wipes players.
 - Header buttons switch tabs, and the tab is kept in the URL. In an opened item, ⌘+arrow keys move to the previous or next item, and Esc closes it.
@@ -24,6 +24,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | Live arena (both kinds of tab) | `frontend/src/LabStage.js`: `LabStage`, `LabPortrait`, `makeLabPlayer(kit)`, `showLabHit` |
 | 스킬/주문/증강 tabs | `frontend/src/CodexLab.js` (card list + training ground) |
 | Card catalog | `frontend/src/codexCatalog.js`: `catalog(rules)`, `ORIGINAL` sketches for the 16 original abilities |
+| Augment 정렬 / 연관 증강 | `frontend/src/augmentGroups.js`: add a new augment id to `TAGS` (and to `FAMILIES` when it pairs with others); an untagged one shows under 미분류 |
 | Card preview animation | `frontend/src/codexPreview.js` (also loaded as a plain script by `tools/feedback/index.html`) |
 | Trigger situations | `frontend/src/codexScenario.js`: `scenarioFor(item)`, `SITUATIONS`, `OVERRIDES` |
 | Drawing | `drawLabScene` / `drawLabPortrait` in `frontend/src/mapdraw.js` (enemies, hazards, skill zones, walls, decoys, detached blades, level-up aura) |
@@ -39,7 +40,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 - Tooltip: `PUT /description/:id` (body `{text, name}`) rewrites the `description:'…'` literal in `gameRules.js`/`skillBook.js`; `name` disambiguates colliding ids such as `reverse`.
 - Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
 - Augment drafts: `GET /augment-ideas`, `PUT /augment-ideas/:id` (body: any of `effect`, `feedback`, `tier`, `status`).
-- `POST /augment-ideas/delete` (body `{ids}`) removes drafts.
+- `POST /augment-ideas/delete` (body `{ids}`) removes drafts and returns `{removed}`; `POST /augment-ideas/restore` (body `{removed}`) puts them back.
 - In production (`NODE_ENV=production`), the note and feedback writes return 403.
 
 ## How the arenas work

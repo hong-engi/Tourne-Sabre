@@ -99,7 +99,7 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
     <div className="idea-detail">
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>
       <label>피드백<DraftField className="idea-feedback" rows={10} autoFocus placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/></label>
-      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · Esc 목록</p>
+      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+Z 삭제 취소 · Esc 목록</p>
     </div>
   </div>;
 }
@@ -111,11 +111,10 @@ export default function AugmentIdeas(){
   const [source,setSource]=useState('all');
   const [error,setError]=useState(null);
 
-  useEffect(()=>{
-    fetch(`${API}/augment-ideas`).then(r=>{if(!r.ok)throw new Error();return r.json();})
-      .then(v=>setIdeas(Array.isArray(v)?v:[]))
-      .catch(()=>setError('백엔드(8080)에서 증강 아이디어를 불러오지 못했습니다.'));
-  },[]);
+  const load=useCallback(()=>fetch(`${API}/augment-ideas`).then(r=>{if(!r.ok)throw new Error();return r.json();})
+    .then(v=>setIdeas(Array.isArray(v)?v:[]))
+    .catch(()=>setError('백엔드(8080)에서 증강 아이디어를 불러오지 못했습니다.')),[]);
+  useEffect(()=>{load();},[load]);
   const save=useCallback(async(id,patch)=>{
     const res=await fetch(`${API}/augment-ideas/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});
     if(!res.ok)throw new Error('save failed');
@@ -139,10 +138,16 @@ export default function AugmentIdeas(){
   const sources=[...new Set(ideas.map(i=>i.source))];
   const [checked,setChecked]=useState(()=>new Set());
   const anchor=useRef(null);
+  const undoStack=useRef([]);
+  const undoQueue=useRef(Promise.resolve());
+  const typed=useRef(false);
   const remove=useCallback(async ids=>{
+    typed.current=false;
     try{
       const res=await fetch(`${API}/augment-ideas/delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
       if(!res.ok)throw new Error('delete failed');
+      const {removed}=await res.json();
+      if(removed?.length)undoStack.current.push(removed);
     }catch(err){setError('삭제하지 못했습니다.');return;}
     const gone=new Set(ids);
     setIdeas(list=>list.filter(i=>!gone.has(i.id)));
@@ -161,6 +166,34 @@ export default function AugmentIdeas(){
       return next;
     });
   },[]);
+  const undo=useCallback(()=>{
+    const removed=undoStack.current.pop();
+    if(!removed)return;
+    undoQueue.current=undoQueue.current.then(async()=>{
+      try{
+        const res=await fetch(`${API}/augment-ideas/restore`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({removed})});
+        if(!res.ok)throw new Error('restore failed');
+      }catch(err){undoStack.current.push(removed);setError('삭제를 취소하지 못했습니다.');return;}
+      await load();
+      setError(null);
+      const first=removed[0].idea.id;
+      setSelected(open=>open?first:open);
+      setTimeout(()=>document.querySelector(`[data-idea="${first}"]`)?.scrollIntoView?.({block:'center'}),0);
+    });
+  },[load]);
+  // Text fields keep their own undo once something has been typed since the last delete.
+  useEffect(()=>{
+    const isText=el=>el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&el.type!=='checkbox');
+    const onInput=e=>{if(isText(e.target))typed.current=true;};
+    const onKey=e=>{
+      if(e.code!=='KeyZ'||!(e.metaKey||e.ctrlKey)||e.shiftKey||e.altKey)return;
+      if(e.target.closest?.('.lab-idea')||(isText(e.target)&&typed.current)||!undoStack.current.length)return;
+      e.preventDefault();undo();
+    };
+    window.addEventListener('input',onInput,true);window.addEventListener('keydown',onKey);
+    return ()=>{window.removeEventListener('input',onInput,true);window.removeEventListener('keydown',onKey);};
+  },[undo]);
+
   // Items hidden by a filter are never deleted along with the visible selection.
   const picked=shown.filter(i=>checked.has(i.id)).map(i=>i.id);
 
@@ -198,7 +231,7 @@ export default function AugmentIdeas(){
         <button className="lab-ghost idea-danger" onClick={()=>remove(picked)}>선택 삭제 {picked.length}</button>
         <button className="lab-ghost" onClick={()=>setChecked(new Set())}>선택 해제</button>
       </>}
-      <span className="lab-hint codex-count">자동 저장 · <code>AUGMENT_IDEAS.json</code></span>
+      <span className="lab-hint codex-count">⌘+Z 삭제 취소 · 자동 저장 · <code>AUGMENT_IDEAS.json</code></span>
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
     <ul className={`lab-grid idea-grid${current?' hidden':''}`}>
