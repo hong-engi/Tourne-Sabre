@@ -90,7 +90,7 @@ function FeedbackEditor({id,entry,onSave}){
       <label htmlFor="codex-feedback">피드백</label>
       <span className={`lab-saved ${saved}`}>{{saved:'저장됨',saving:'저장 중…',dirty:'입력 중',error:'저장 실패'}[saved]}</span>
     </div>
-    <textarea id="codex-feedback" value={text} placeholder="예: 이펙트가 너무 작아서 안 보임. 범위 그대로 두고 잔상을 더 길게."
+    <textarea id="codex-feedback" autoFocus value={text} placeholder="예: 이펙트가 너무 작아서 안 보임. 범위 그대로 두고 잔상을 더 길게."
       onChange={e=>{setText(e.target.value);setSaved('dirty');clearTimeout(timer.current);const v=e.target.value;timer.current=setTimeout(()=>save(v),700);}}
       onBlur={()=>saved==='dirty'&&save()}
       onKeyDown={e=>{
