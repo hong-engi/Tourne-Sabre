@@ -36,3 +36,12 @@ test('bomber fuseLeft and spitter aim interpolate smoothly between snapshots',()
   expect(s.aimX).toBeCloseTo(Math.SQRT1_2,2);
   expect(s.aimY).toBeCloseTo(Math.SQRT1_2,2);
 });
+
+test('stampAt reports the server time of what is on screen',()=>{
+  const {MotionBuffer}=require('./motion');
+  const m=new MotionBuffer(60);
+  m.push([{id:'a',x:0,y:0}],1000,5000);
+  m.push([{id:'a',x:10,y:0}],1050,5050);
+  expect(m.stampAt(1085)).toBeCloseTo(5025);
+  expect(m.stampAt(1200)).toBeCloseTo(5050+90);
+});

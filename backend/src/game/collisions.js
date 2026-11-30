@@ -1,10 +1,10 @@
-const {separateBodies,isRushing,isDashing}=require('../../../frontend/src/bodyPhysics');
+const {separateBodies,isRushing,isDashing,contactKnockback}=require('../../../frontend/src/bodyPhysics');
 const {modifiers}=require('../../../frontend/src/gameRules');
 // Player positions are owned by their client, which already slides around
 // enemies locally. The server therefore treats players as immovable: it only
 // pushes enemies out of them and sends a velocity-only knockback, so the local
 // player never snaps to a stale server-side position.
-const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=1520,ENEMY_PUSHBACK=480,ENEMY_STAGGER=400;
+const ENEMY_PUSHBACK=480,ENEMY_STAGGER=400;
 const CHARGE_DAMAGE=24;
 function playerEnemy(c){
   if(c.a.kind===c.b.kind)return null;
@@ -56,18 +56,13 @@ class CollisionWorld{
       contactPairs.add(c.pair);
       const chargeHits=this.chargeHits.get(enemy.source);
       if(this.contactPairs.has(c.pair)||chargeHits?.has(player.id))continue;
-      const charging=enemy.source.phase==='charge',bashing=enemy.source.type==='shellback'&&enemy.source.phase==='active',lunging=enemy.source.type==='leech'&&enemy.source.phase==='lunge',enragedGate=enemy.source.type==='gatekeeper'&&enemy.source.enraged;
+      const knock=contactKnockback({...enemy.source,mass:enemy.mass},nx,ny);
+      const {charging,bashing,lunging,enragedGate,mass}=knock;
       if(charging)chargeHits?.add(player.id);
       const contactDmg=bashing?Math.round(16*(enemy.source.power||1)):charging?Math.round(CHARGE_DAMAGE*(enemy.source.power||1)):lunging?Math.round(12*(enemy.source.power||1)):enragedGate?Math.round(28*(enemy.source.power||1)):enemy.source.contact??13;
       events.push({id:player.id,sourceId:enemy.id,amount:contactDmg,nx,ny});
-      const mass=lunging?2.0:(enemy.mass||1);
-      let kx=-nx,ky=-ny;
-      if((charging||lunging||bashing)&&Number.isFinite(enemy.source.aimX)&&Number.isFinite(enemy.source.aimY)){
-        const bx=-nx*.45+enemy.source.aimX,by=-ny*.45+enemy.source.aimY,bl=Math.hypot(bx,by);
-        if(bl>1e-5){kx=bx/bl;ky=by/bl;}
-      }
-      const knock=charging?CHARGE_KNOCKBACK:(lunging||bashing)?460:enragedGate?480:CONTACT_KNOCKBACK*Math.min(1.6,Math.max(.65,Math.sqrt(mass)));
-      corrections.push({id:player.id,dx:0,dy:0,dvx:kx*knock,dvy:ky*knock});
+      // src lets the client skip a knockback it already predicted locally.
+      corrections.push({id:player.id,src:String(enemy.id),dx:0,dy:0,dvx:knock.dvx,dvy:knock.dvy});
       if(!charging&&!bashing&&!enemy.source.fixed&&enemy.source.type!=='segment'){
         const push=ENEMY_PUSHBACK/Math.max(.6,mass);
         enemy.source.pushVx=(enemy.source.pushVx||0)+nx*push;

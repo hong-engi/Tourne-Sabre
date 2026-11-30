@@ -159,6 +159,24 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
   }
   return Array.from(contacts.values());
 }
+// Knockback a player gets from touching an enemy (world units/second), shared
+// by the server's contact resolution and the client's instant prediction.
+// (nx,ny) points from the player toward the enemy.
+const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=1520;
+function contactKnockback(enemy,nx,ny){
+  const type=enemy.type,phase=enemy.phase;
+  const charging=phase==='charge',bashing=type==='shellback'&&phase==='active',lunging=type==='leech'&&phase==='lunge',enragedGate=type==='gatekeeper'&&!!enemy.enraged;
+  const mass=lunging?2.0:(enemy.mass??(type==='charger'?2.4:type==='stalker'?.65:1))||1;
+  let kx=-nx,ky=-ny;
+  if((charging||lunging||bashing)&&Number.isFinite(enemy.aimX)&&Number.isFinite(enemy.aimY)){
+    const bx=-nx*.45+enemy.aimX,by=-ny*.45+enemy.aimY,bl=Math.hypot(bx,by);
+    if(bl>1e-5){kx=bx/bl;ky=by/bl;}
+  }
+  const knock=charging?CHARGE_KNOCKBACK:(lunging||bashing)?460:enragedGate?480:CONTACT_KNOCKBACK*Math.min(1.6,Math.max(.65,Math.sqrt(mass)));
+  return {dvx:kx*knock,dvy:ky*knock,mass,charging,bashing,lunging,enragedGate};
+}
+// Returns the enemy/player rows the player touched this frame, with the
+// contact normal pointing from the player toward the obstacle.
 function predictPlayer(player,obstacles,previousPosition){
   const body={id:player.id,x:player.pos.x,y:player.pos.y,r:player.r||25};
   const contactGap=modifiers(player.augments).contactGap;
@@ -172,18 +190,22 @@ function predictPlayer(player,obstacles,previousPosition){
     const gap=b.type&&contactGap&&!isDashing(b)?contactGap:0;
     const reach=body.r+b.r+gap+80;
     if(b.x<minX-reach||b.x>maxX+reach||b.y<minY-reach||b.y>maxY+reach)continue;
-    const obstacle={id:b.id||b._id,x:b.x,y:b.y,r:b.r+gap,fixed:true};
+    const obstacle={id:b.id||b._id,x:b.x,y:b.y,r:b.r+gap,fixed:true,row:b};
     bodies.push(obstacle);
     if(previous)previous.set(key(obstacle),obstacle);
   }
-  if(bodies.length===1)return;
+  if(bodies.length===1)return [];
   const contacts=separateBodies(bodies,{previous,impulses:false,iterations:20,mode:player.mode});
   player.pos.x=body.x;player.pos.y=body.y;
+  const touched=[];
   for(const contact of contacts){
     const sign=contact.a===body?1:-1;
     const nx=contact.nx*sign,ny=contact.ny*sign;
     const into=player.speed.x*nx+player.speed.y*ny;
     if(into>0){player.speed.x-=into*nx;player.speed.y-=into*ny;}
+    const other=contact.a===body?contact.b:contact.a;
+    if(other&&other.row)touched.push({row:other.row,nx,ny});
   }
+  return touched;
 }
-module.exports={WORLD_LIMIT,inverseMass,separateBodies,predictPlayer,isRushing,isDashing};
+module.exports={WORLD_LIMIT,inverseMass,separateBodies,predictPlayer,contactKnockback,isRushing,isDashing};

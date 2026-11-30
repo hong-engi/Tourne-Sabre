@@ -556,3 +556,26 @@ test('poison puddle applies lingering poisonUntil and DoT damage after stepping 
   // After poisonUntil expires, no more lingering ticks fire.
   assert.equal(a.step([p],3050).length,0);
 });
+test('sword poses hit enemies where the player saw them (view-time rewind)',()=>{
+  const make=()=>{
+    const arena=new EnemyArena(()=>0);const p=player();const e=arena.spawn(p,'stalker');
+    e.x=300;e.y=-90;e.hp=1000;e.hpmax=1000;
+    arena.posHistory=[{t:1100,pos:new Map([[e.id,{x:0,y:-90}]])},{t:1250,pos:new Map([[e.id,{x:300,y:-90}]])}];
+    return {arena,p};
+  };
+  const pose={blade:'main',x:0,y:0,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
+  let {arena,p}=make();
+  assert.equal(arena.attack({...p,poses:[{...pose,vt:1100}]},1300).hits.length,1,'enemy was on the blade on screen');
+  ({arena,p}=make());
+  assert.equal(arena.attack({...p,poses:[{...pose,vt:1250}]},1300).hits.length,0,'later view: enemy already gone');
+  ({arena,p}=make());
+  assert.equal(arena.attack({...p,poses:[{...pose,vt:1175}]},1300).hits.length,0,'interpolated halfway (x=150) misses');
+});
+test('the arc between two attack packets is swept',()=>{
+  const arena=new EnemyArena(()=>0);const p=player();const e=arena.spawn(p,'stalker');
+  e.hp=1000;e.hpmax=1000;e.x=0;e.y=90; // directly behind the blade's start
+  const pose=a=>({blade:'main',x:0,y:0,sw_angle:a,sw_r:65,sw_w:40,sw_h:100});
+  assert.equal(arena.attack({...p,poses:[pose(-2.2)]},1000).hits.length,0);
+  // The next packet starts on the other side; the gap passes through angle ±π.
+  assert.equal(arena.attack({...p,poses:[pose(2.2)]},1050).hits.length,1);
+});

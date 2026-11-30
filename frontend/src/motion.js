@@ -2,7 +2,8 @@
 export class MotionBuffer {
   constructor(delay=120){this.delay=delay;this.frames=[];}
   clear(){this.frames=[];}
-  push(rows,time){
+  // stamp: the server time the snapshot describes (optional).
+  push(rows,time,stamp){
     const copied=new Array(rows.length);
     const byId=new Map();
     for(let i=0;i<rows.length;i++){
@@ -10,8 +11,21 @@ export class MotionBuffer {
       copied[i]=copy;
       byId.set(copy.id||copy._id,copy);
     }
-    this.frames.push({rows:copied,byId,time});
+    this.frames.push({rows:copied,byId,time,stamp:Number.isFinite(stamp)?stamp:undefined});
     if(this.frames.length>12)this.frames.shift();
+  }
+  // Server time of what sample(now) shows, so a sword pose drawn now can be
+  // checked against the enemies where they were on screen.
+  stampAt(now){
+    if(!this.frames.length)return undefined;
+    const target=now-this.delay;
+    let a=this.frames[0],b;
+    for(const frame of this.frames){if(frame.time<=target)a=frame;else{b=frame;break;}}
+    if(!Number.isFinite(a.stamp))return undefined;
+    if(!b||b===a)return a.stamp+Math.max(0,Math.min(100,target-a.time));
+    if(!Number.isFinite(b.stamp))return a.stamp;
+    const t=Math.max(0,Math.min(1,(target-a.time)/(b.time-a.time||1)));
+    return a.stamp+(b.stamp-a.stamp)*t;
   }
   sample(now){
     if(!this.frames.length)return [];

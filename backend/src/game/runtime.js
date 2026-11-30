@@ -168,6 +168,7 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
         y: p.physicsY || 0,
         vx: p.physicsVx || 0,
         vy: p.physicsVy || 0,
+        hits: p.physicsHits || [],
       },
     ])
   );
@@ -239,12 +240,14 @@ function tick(now = Date.now()) {
       if (me.hp > 0 && me.mode === 'pve') {
         const pveState = arenaFor(me._id).state(now);
         pveState.mode = 'pve';
+        pveState.t = now; // lets sword poses name the snapshot they were drawn against
         pveState.players = [progression.playerPublic(me, now)];
         (socket.volatile || socket).emit('arena:state', filterStateForPlayer(pveState, me));
       } else if (me.hp > 0) {
         if (!pvpShared) {
           pvpShared = pvpArena.state(now);
           pvpShared.mode = 'pvp';
+          pvpShared.t = now;
           pvpShared.players = pvpPlayers
             .filter(p => !progression.isStealthed(p, now))
             .map(p => progression.playerPublic(p, now));

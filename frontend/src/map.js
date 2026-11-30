@@ -1,6 +1,7 @@
 import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
+import {reconcileServerKnocks,clearKnockPrediction} from './knockPrediction';
 const {modifiers,stats,hpCap}=require('./gameRules');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
@@ -108,7 +109,7 @@ export function shotAt(shot,time){
 class MapState {
   constructor(){
     this.itemList=[];this.itemById=new Map();this.orbs=[];this.pendingOrbs=new Set();this.pendingOrbAwards=[];this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
-    this.syncPending=false;this.attackPending=false;this.nextSync=0;this.nextAttack=0;
+    this.syncPending=false;this.attackPending=false;this.nextSync=0;this.nextAttack=0;this.lastSyncAt=-Infinity;this.urgentSync=false;
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
     this.enemyPending=false;this.nextEnemy=0;this.nextItems=0;
     this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
@@ -147,7 +148,7 @@ class MapState {
     if(!data)return;
     const payload=Array.isArray(data)?{enemies:data}:data;
     this.enemyList=payload.enemies||[];
-    this.enemyMotion.push(this.enemyList,at);
+    this.enemyMotion.push(this.enemyList,at,payload.t);
     if(Array.isArray(payload.players)){
       this.playerList=payload.players;
       this.playerMotion.push(payload.players.map(p=>({...p,vx:p.vx*30,vy:p.vy*30})),at);
@@ -247,12 +248,15 @@ class MapState {
     const ack=player.physicsAck||{seq:0,x:0,y:0,vx:0,vy:0};
     if(!ledger||(ledger.seq||0)<=ack.seq)return;
     const dx=(ledger.x||0)-ack.x,dy=(ledger.y||0)-ack.y;
-    const dvx=(ledger.vx||0)-ack.vx,dvy=(ledger.vy||0)-ack.vy;
+    let dvx=(ledger.vx||0)-ack.vx,dvy=(ledger.vy||0)-ack.vy;
+    // Knockbacks the client already predicted at the moment of contact.
+    const predicted=reconcileServerKnocks(player,ledger.hits,ack.seq,ledger.seq||0,performance.now());
+    dvx-=predicted.dvx;dvy-=predicted.dvy;
     player.pos.x+=dx;player.pos.y+=dy;player.speed.x+=dvx/30;player.speed.y+=dvy/30;
     player.physicsAck={seq:ledger.seq,x:ledger.x||0,y:ledger.y||0,vx:ledger.vx||0,vy:ledger.vy||0};
   }
   applyRecord(player,row){
-    this.applyPhysics(player,{seq:row.physicsSeq,x:row.physicsX,y:row.physicsY,vx:row.physicsVx,vy:row.physicsVy});
+    this.applyPhysics(player,{seq:row.physicsSeq,x:row.physicsX,y:row.physicsY,vx:row.physicsVx,vy:row.physicsVy,hits:row.physicsHits});
     if((row.augments||[]).length>=(player.augments||[]).length){
       const previousMax=modifiers(player.augments).thrustCharges;
       player.augments=row.augments||[];
@@ -313,6 +317,7 @@ class MapState {
     if(res.pos){player.pos.x=res.pos.x;player.pos.y=res.pos.y;}
     player.speed.x=0;player.speed.y=0;
     player.physicsAck={seq:res.player?.physicsSeq||0,x:0,y:0,vx:0,vy:0};
+    clearKnockPrediction(player);
     if(res.player)this.applyRecord(player,res.player);
     return res.player;
   }
@@ -355,8 +360,10 @@ class MapState {
     // Fast path: stream player state over WebSocket; arena/player/item updates
     // are pushed directly by the server with zero HTTP polling.
     if(this.hasLiveSocket()){
-      if(now>=this.nextSync){
-        this.nextSync=now+50;
+      // A predicted contact or a sharp turn goes out at once instead of
+      // waiting for the next 50ms slot (at most once per ~frame).
+      if(now>=this.nextSync||(this.urgentSync&&now-this.lastSyncAt>=16)){
+        this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
         this.socket.emit('player:sync',compactPlayerSync(player));
       }
       return;
@@ -373,6 +380,9 @@ class MapState {
       api.get('/player').then(r=>{this.playerList=r.data;this.playerMotion.push(r.data.map(p=>({...p,vx:p.vx*30,vy:p.vy*30})),performance.now());}),
       now>=this.nextItems?(this.nextItems=now+500,api.get('/item').then(r=>{this.applyItemList(r.data);})):Promise.resolve(),
     ]).catch(err=>console.warn('Arena sync:',err.message)).finally(()=>{this.syncPending=false;});
+  }
+  requestSync(){
+    this.urgentSync=true;
   }
   attackEnemies(player,onResult,now){
     if(this.attackPending||now<this.nextAttack)return;

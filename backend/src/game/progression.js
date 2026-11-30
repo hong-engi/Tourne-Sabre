@@ -68,6 +68,7 @@ function playerRecord(p) {
     physicsY: p.physicsY,
     physicsVx: p.physicsVx,
     physicsVy: p.physicsVy,
+    physicsHits: p.physicsHits || [],
   };
 }
 

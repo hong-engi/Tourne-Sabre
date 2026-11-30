@@ -26,6 +26,7 @@ function createRecord(player) {
     physicsVx: 0,
     physicsVy: 0,
     physicsSeq: 0,
+    physicsHits: [],
     intentVx: 0,
     intentVy: 0,
     attackMultiplier: Number(player.attackMultiplier) || 1,
@@ -102,6 +103,13 @@ function applyPhysicsCorrection(c) {
   p.physicsVx += c.dvx;
   p.physicsVy += c.dvy;
   p.physicsSeq += 1;
+  // Recent enemy knockbacks by source, so the client can skip the ones it
+  // already applied when it predicted the contact itself.
+  if (c.src != null) {
+    if (!Array.isArray(p.physicsHits)) p.physicsHits = [];
+    p.physicsHits.push({ seq: p.physicsSeq, src: String(c.src), dvx: Math.round(c.dvx * 100) / 100, dvy: Math.round(c.dvy * 100) / 100 });
+    if (p.physicsHits.length > 8) p.physicsHits.splice(0, p.physicsHits.length - 8);
+  }
   return p;
 }
 

@@ -6,6 +6,9 @@ const geometry=require('../../../frontend/src/hazardGeometry');
 const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
 const REHIT_MS=900;
+// Sword poses carry the server time of the enemies on the player's screen
+// (vt); hits are checked against enemies rewound to that time, at most this far.
+const REWIND_MS=450;
 // Keep launch momentum separate from AI steering. Returning to pursuit takes
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
@@ -107,7 +110,7 @@ function bladeAllowed(blade,mod,kit=[]) {
   if (blade==='boomerang') return kit.includes('boomerang');
   return false;
 }
-function bladePoses(player,arena) {
+function bladePoses(player,arena,now) {
   const mod=modifiers(player.augments),kit=kitFor(player);
   const raw=Array.isArray(player.poses)?player.poses.slice(-400):[];
   const groups=new Map();
@@ -126,6 +129,7 @@ function bladePoses(player,arena) {
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
+      if (Number.isFinite(q.vt)) pose.vt=q.vt;
       if (Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(summon?2200:700)) {pose.x=q.x;pose.y=q.y;}
       if (!groups.has(blade)) groups.set(blade,[]);
       groups.get(blade).push(pose);
@@ -136,7 +140,7 @@ function bladePoses(player,arena) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:turret?TURRET_DAMAGE*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0};
+    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:turret?TURRET_DAMAGE*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0};
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
@@ -152,10 +156,16 @@ function bladePoses(player,arena) {
   }
   if (!groups.has('main')&&!groups.has('boomerang')&&!player.skillState?.mainHidden) groups.set('main',[{sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1}]);
   // Fill in-between steps so a fast spin, thrust, or moving swing cannot skip an enemy.
+  // The last pose of the previous attack seeds the first gap, so the arc
+  // between two attack packets is swept too.
+  const ownerState=arena&&Number.isFinite(now)&&arena.attackState.get(String(player._id));
+  const seeds=ownerState?(ownerState.lastPoses||(ownerState.lastPoses=new Map())):null;
   for (const [blade,poses] of groups) {
     const out=[];
+    const seed=seeds&&seeds.get(blade);
+    const lead=seed&&now-seed.at<=200&&!poses[0].thrustPhase===!seed.pose.thrustPhase?seed.pose:null;
     poses.forEach((q,i)=>{
-      const prev=poses[i-1];
+      const prev=i?poses[i-1]:lead;
       if (prev) {
         const px0=prev.x??player.x,py0=prev.y??player.y,px1=q.x??player.x,py1=q.y??player.y;
         const moveDist=Math.hypot(px1-px0,py1-py0);
@@ -173,6 +183,7 @@ function bladePoses(player,arena) {
       }
       out.push(q);
     });
+    if (seeds&&poses.length) seeds.set(blade,{pose:poses[poses.length-1],at:now});
     groups.set(blade,out);
   }
   return groups;
@@ -1132,7 +1143,7 @@ class EnemyArena {
       }
     }));
     this.posHistory.push({t:now,pos:new Map(this.enemies.map(e=>[e.id,{x:e.x,y:e.y}]))});
-    while(this.posHistory.length&&this.posHistory[0].t<now-220)this.posHistory.shift();
+    while(this.posHistory.length&&this.posHistory[0].t<now-REWIND_MS-60)this.posHistory.shift();
     return this.shapeIncoming(players,damage,now);
   }
   stepProjectiles(players,now,dt) {
@@ -1316,7 +1327,9 @@ class EnemyArena {
   attack(player, now) {
     if (!player || player.hp<=0 || player.choosingAugment || (player.stealthUntil || 0) > now) return {hits:[],xp:0};
     const id=String(player._id), mod=modifiers(player.augments), skill=player.skillState || {};
-    if (now-(this.lastAttack.get(id) ?? -Infinity)<40) return {hits:[],xp:0};
+    // A packet that arrives early (network jitter) is still swept: dropping it
+    // threw away every blade pose it carried.
+    if (now-(this.lastAttack.get(id) ?? -Infinity)<15) return {hits:[],xp:0};
     this.lastAttack.set(id,now);
     this.playerInfo.set(id,{augments:player.augments||[],lv:player.lv||1});
     const state=this.combatState(id,player.lv||1),ignited=now<state.igniteUntil;
@@ -1330,7 +1343,7 @@ class EnemyArena {
     const brink=mod.brink && player.hp<=(player.hpmax||100)*V.brink.hpBelow;
     // First beat: the first main-blade hit after 3s without one.
     let firstBeat=mod.firstBeat && now-state.lastHitAt>=V.firstBeat.idleMs;
-    const blades=bladePoses(player,this);this.attackSerial++;
+    const blades=bladePoses(player,this,now);this.attackSerial++;
     const alive=new Set(this.enemies.map(e=>e.id));
     for (const key of state.touching.keys()) if (!alive.has(key.split('|')[1])||(key.includes('|thrust:')&&now-state.touching.get(key)>1000)) state.touching.delete(key);
     const turretStates=state.turretStates||(state.turretStates=new Map());
@@ -1424,12 +1437,32 @@ class EnemyArena {
         });
       }
     };
+    // Fallback for poses without a view time (Lab, older clients).
     let histPos=null,bestDiff=Infinity;
     for (const entry of this.posHistory) {
       if (entry.t<now-180||entry.t>now-40) continue;
       const diff=Math.abs(entry.t-(now-100));
       if (diff<bestDiff) {bestDiff=diff;histPos=entry.pos;}
     }
+    // Where the enemies were at a pose's view time: two bracketing snapshots.
+    const history=this.posHistory,brackets=new Map();
+    const bracketAt=vt=>{
+      if (!Number.isFinite(vt)||!history.length) return null;
+      const t=Math.min(now,Math.max(now-REWIND_MS,vt));
+      if (brackets.has(t)) return brackets.get(t);
+      let a=null,b=null;
+      for (const entry of history) {if (entry.t<=t) a=entry;else {b=entry;break;}}
+      // At or after the latest snapshot the enemies are where they are now.
+      const br=!b?null:{a:a||b,b,f:a?(t-a.t)/((b.t-a.t)||1):0};
+      brackets.set(t,br);
+      return br;
+    };
+    const rewound=(e,br)=>{
+      const pa=br.a.pos.get(e.id),pb=br.b.pos.get(e.id);
+      if (!pa&&!pb) return null;
+      if (!pa||!pb) return pa||pb;
+      return {x:pa.x+(pb.x-pa.x)*br.f,y:pa.y+(pb.y-pa.y)*br.f};
+    };
     const orbs=this.orbState(state,mod,now);
     const passes=[];
     for(const [blade,poses] of blades){
@@ -1438,7 +1471,7 @@ class EnemyArena {
       if(part.length)passes.push([blade,part]);
     }
     const probe={x:player.x,y:player.y,r:player.r,sw_angle:0,sw_r:0,sw_w:0,sw_h:0};
-    const histProbe={x:0,y:0,r:0};
+    const histProbe={x:0,y:0,r:0},viewProbe={x:0,y:0,r:0};
     const pxDefault=player.x,pyDefault=player.y,prDefault=player.r||25;
     for (const [blade,poses] of passes) {
       // Guardian orbs (and turret copies of them) pop on their first contact.
@@ -1454,6 +1487,9 @@ class EnemyArena {
         if (qy-reach<minY) minY=qy-reach;
         if (qy+reach>maxY) maxY=qy+reach;
       }
+      const poseBrackets=poses.map(q=>bracketAt(q.vt));
+      const viewBrackets=[...new Set(poseBrackets.filter(Boolean))];
+      const usesHist=poseBrackets.some((br,i)=>!br&&!Number.isFinite(poses[i].vt));
       let popped=false;
       const thrust=poses[0].thrustPhase;
       const thrustSuffix=thrust?'|thrust:'+poses[0].thrustToken+':'+thrust:'';
@@ -1464,9 +1500,16 @@ class EnemyArena {
         const er=e.r||0;
         const h=histPos&&histPos.get(e.id);
         const curNear=e.x+er>=minX&&e.x-er<=maxX&&e.y+er>=minY&&e.y-er<=maxY;
-        const histNear=h&&(h.x!==e.x||h.y!==e.y)&&h.x+er>=minX&&h.x-er<=maxX&&h.y+er>=minY&&h.y-er<=maxY;
+        const histNear=usesHist&&h&&(h.x!==e.x||h.y!==e.y)&&h.x+er>=minX&&h.x-er<=maxX&&h.y+er>=minY&&h.y-er<=maxY;
+        let viewNear=false;const viewPos=new Map();
+        for (const br of viewBrackets) {
+          const v=rewound(e,br);
+          if (!v||(v.x===e.x&&v.y===e.y)) continue;
+          viewPos.set(br,v);
+          if (v.x+er>=minX&&v.x-er<=maxX&&v.y+er>=minY&&v.y-er<=maxY) viewNear=true;
+        }
         const key=`${blade}|${e.id}${thrustSuffix}`;
-        if (!curNear&&!histNear) {
+        if (!curNear&&!histNear&&!viewNear) {
           if (!thrust) state.touching.delete(key);
           continue;
         }
@@ -1477,7 +1520,9 @@ class EnemyArena {
           const q=poses[i];
           probe.x=q.x??pxDefault;probe.y=q.y??pyDefault;
           probe.sw_angle=q.sw_angle;probe.sw_r=q.sw_r;probe.sw_w=q.sw_w;probe.sw_h=q.sw_h;
-          const hit=(curNear&&swordHits(probe,e))||(histNear&&swordHits(probe,histProbe));
+          const br=poseBrackets[i],v=br&&viewPos.get(br);
+          if (v) {viewProbe.x=v.x;viewProbe.y=v.y;viewProbe.r=er;}
+          const hit=(curNear&&swordHits(probe,e))||(v&&swordHits(probe,viewProbe))||(!Number.isFinite(q.vt)&&histNear&&swordHits(probe,histProbe));
           if (hit&&!touching&&!pose) pose=q;
           touching=hit;
         }

@@ -6,6 +6,7 @@ const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
 const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
+const {predictContactKnocks}=require('./knockPrediction');
 const {hazardForces}=require('./hazardGeometry');
 const {setWorld,applyBookResult}=require('./skillCasts');
 const CRYSTAL_REACH=3;
@@ -124,10 +125,19 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
   // Use the same obstacle positions as the renderer so a predicted bump
   // does not occur before the approaching body is visible at that position.
+  let touched=[];
   if(!ghost){
     const obstacles=[...map.enemyMotion.sample(now),...map.playerMotion.sample(now)];
-    predictPlayer(me,obstacles,previousPosition);
+    touched=predictPlayer(me,obstacles,previousPosition)||[];
   }
+  // Knock the player back the moment it touches an enemy here; the server's
+  // matching knockback is skipped when it arrives. Either a contact or a sharp
+  // change of input direction sends the position right away.
+  const urgentContact=predictContactKnocks(me,touched,now,{paused:!!(me.augmentMenuOpen||me.manualPaused)});
+  const heading=length?{x:dx,y:dy}:null,lastHeading=me.syncHeading||null;
+  const turned=!heading!==!lastHeading||(heading&&lastHeading&&heading.x*lastHeading.x+heading.y*lastHeading.y<.5);
+  me.syncHeading=heading;
+  if((urgentContact||turned)&&map.requestSync)map.requestSync();
   if(stealthed){
     map.sync(me,now);
     return;
@@ -138,6 +148,10 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   // sweep the whole arc of every blade instead of one sampled angle.
   const r2=v=>Math.round(v*100)/100;
   me.swordPoses=me.swordPoses||[];
+  // vt: the server time of the enemies on screen this frame. The server
+  // checks the pose against the enemies where they were then.
+  const viewStamp=map.enemyMotion.stampAt?map.enemyMotion.stampAt(now):undefined;
+  const vt=Number.isFinite(viewStamp)?Math.round(viewStamp):undefined;
   for(const blade of me.blades){
     me.swordPoses.push({
       blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,
@@ -147,6 +161,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       sw_r:r2(blade.sw_r),
       sw_w:r2(blade.sw_w),
       sw_h:r2(blade.sw_h),
+      vt,
     });
   }
   if(me.swordPoses.length>400)me.swordPoses.splice(0,me.swordPoses.length-400);
