@@ -7,7 +7,7 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-test('keyboard tutorial shows arrow and QWER/DF keycaps and closes once the player moves and casts', () => {
+test('keyboard tutorial shows arrow and QWER/DF keycaps and closes only on 확인', () => {
   jest.useFakeTimers();
   const onClose = jest.fn();
   render(<ControlsTutorial touch={false} onClose={onClose}/>);
@@ -16,7 +16,9 @@ test('keyboard tutorial shows arrow and QWER/DF keycaps and closes once the play
   fireEvent.keyDown(window, {code: 'ArrowUp', key: 'ArrowUp'});
   expect(document.querySelector('[data-code="ArrowUp"]')).toHaveClass('keycap-down');
   fireEvent.keyDown(window, {code: 'KeyQ', key: 'q'});
-  act(() => { jest.advanceTimersByTime(1000); });
+  act(() => { jest.advanceTimersByTime(5000); });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', {name: '확인'}));
   expect(onClose).toHaveBeenCalled();
   jest.useRealTimers();
 });

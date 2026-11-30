@@ -22,6 +22,9 @@ jest.mock('./canvas', () => {
   };
 });
 
+// Most tests start past the first-run controls tutorial.
+beforeEach(() => {document.cookie = 'ts_controls_tutorial=1; path=/';});
+
 afterEach(() => {delete global.mockHudExtra;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
 
 test('a blank name joins with a random adjective+noun nickname and allows re-entry', async () => {
@@ -86,4 +89,17 @@ test('T during PvE play pauses and resumes after the memo', async () => {
   expect(setManualPause).toHaveBeenCalledWith(true);
   fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
   await waitFor(() => expect(setManualPause).toHaveBeenCalledWith(false));
+});
+
+test('first entry shows the controls tutorial and keeps the run paused until 확인', async () => {
+  document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
+  render(<App/>);
+  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+  await waitFor(() => expect(screen.getByRole('dialog', {name: '조작 방법'})).toBeInTheDocument());
+  expect(setManualPause).toHaveBeenCalledWith(true);
+  expect(setManualPause).not.toHaveBeenCalledWith(false);
+  fireEvent.click(screen.getByRole('button', {name: '확인'}));
+  expect(screen.queryByRole('dialog', {name: '조작 방법'})).not.toBeInTheDocument();
+  expect(setManualPause).toHaveBeenLastCalledWith(false);
+  expect(document.cookie).toContain('ts_controls_tutorial=1');
 });

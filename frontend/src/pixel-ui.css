@@ -218,3 +218,6 @@ h1 em { font-style: normal; }
 @media (max-width: 540px), (max-height: 430px) { .controls-tutorial { top: 14%; gap: 10px; padding: 12px 14px; } .controls-tutorial-row > :first-child { min-width: 80px; } }
 .controls-tutorial-row > .tutorial-joystick { min-width: 0; width: 44px; margin: 0 32px; display: block; }
 @media (max-width: 540px), (max-height: 430px) { .controls-tutorial-row > .tutorial-joystick { margin: 0 18px; } }
+.controls-tutorial-note { text-align: center; color: #9fb3a9; font: 10px var(--font-pixel-sm); margin-bottom: -4px; }
+.controls-tutorial { z-index: 12; }
+.controls-tutorial { outline: 200vmax solid #07101880; outline-offset: 3px; }

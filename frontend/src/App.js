@@ -101,7 +101,7 @@ export default function App() {
   const movePaused = !!(hud && ((hud.augmentMenuOpen && !hud.augmentLive) || manualPaused));
 
   const augmentOpen = !!(hud && !isPvp && hud.augmentMenuOpen);
-  const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp);
+  const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp && !moveHint);
 
   const openMemo = useCallback((listen, pause, screen) => {
     const context = {screen, screenshot: captureScreenshot() || undefined};
@@ -121,13 +121,18 @@ export default function App() {
     if (active && !tutorialSeen()) setMoveHint(true);
     if (!active) setMoveHint(false);
   }, [active]);
-  const closeTutorial = useCallback(() => { markTutorialSeen(); setMoveHint(false); }, []);
+  // The run stays paused until the player presses 확인 on the tutorial.
+  const hudReady = !!hud;
+  useEffect(() => {
+    if (moveHint && hudReady && typeof setManualPause === 'function') setManualPause(true);
+  }, [moveHint, hudReady]);
+  const closeTutorial = useCallback(() => { markTutorialSeen(); setMoveHint(false); if (typeof setManualPause === 'function') setManualPause(false); }, []);
   const onJoystickMove = useCallback((x, y) => setJoystickMove(x, y), []);
 
   useEffect(() => {
     if (!active || !hud) return;
     const onKeyDown = e => {
-      if (e.defaultPrevented || memoShown) return;
+      if (e.defaultPrevented || memoShown || moveHint) return;
       if (e.key === 'Escape' || e.code === 'Escape') {
         if (isPvp || augmentOpen) return;
         e.preventDefault();
@@ -142,7 +147,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, hud, isPvp, augmentOpen, memoShown, openMemo]);
+  }, [active, hud, isPvp, augmentOpen, memoShown, openMemo, moveHint]);
 
   async function handleModeSwitch(target) {
     if (switching) return;

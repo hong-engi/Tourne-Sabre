@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 // First-run controls tutorial. Shown once per browser; the cookie (and
 // localStorage as a backup) remembers that the player has seen it.
@@ -24,6 +24,7 @@ function Keycap({code, label, pressed, wide}) {
   return <span className={`keycap${pressed[code] ? ' keycap-down' : ''}${wide ? ' keycap-wide' : ''}`} data-code={code}>{label}</span>;
 }
 
+// The game waits behind this card; only 확인 closes it. Keys still light up the keycaps.
 export default function ControlsTutorial({touch, onClose}) {
   const [pressed, setPressed] = useState({});
   const [done, setDone] = useState({move: false, skill: false});
@@ -42,12 +43,8 @@ export default function ControlsTutorial({touch, onClose}) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, [touch]);
 
-  // Once the player has both moved and used a skill, the tutorial has done its job.
-  useEffect(() => {
-    if (!done.move || !done.skill) return undefined;
-    const t = setTimeout(onClose, 900);
-    return () => clearTimeout(t);
-  }, [done, onClose]);
+  const okRef = useRef(null);
+  useEffect(() => { if (okRef.current) okRef.current.focus(); }, []);
 
   return <div className="controls-tutorial" role="dialog" aria-label="조작 방법">
     <div className="controls-tutorial-title">조작 방법</div>
@@ -77,6 +74,7 @@ export default function ControlsTutorial({touch, onClose}) {
         <span className="controls-tutorial-text">QWER 스킬 · DF 주문 사용</span>
       </div>
     </>}
-    <button type="button" className="controls-tutorial-ok" onClick={onClose}>확인</button>
+    <div className="controls-tutorial-note">확인을 누르면 게임이 시작돼요</div>
+    <button type="button" ref={okRef} className="controls-tutorial-ok" onClick={onClose}>확인</button>
   </div>;
 }
