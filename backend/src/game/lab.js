@@ -26,7 +26,7 @@ function cleanSetup(setup={}) {
     augments:(Array.isArray(setup.augments)?setup.augments:[]).filter(id=>augIds.has(id)).slice(0,12),
     lv:Math.round(num(setup.lv,1,30,10)),hpmax:Math.round(num(setup.hpmax,30,400,150)),
     pack:Math.round(num(setup.pack,1,8,4)),enemyHp:num(setup.enemyHp,.05,1,1),
-    boss:!!setup.boss,far:!!setup.far,frozen:!!setup.frozen,shooters:!!setup.shooters,
+    boss:!!setup.boss,lowBoss:!!setup.lowBoss,far:!!setup.far,frozen:!!setup.frozen,shooters:!!setup.shooters,
   };
 }
 
@@ -138,7 +138,7 @@ class EnemyLab {
     return this.play(sim,now,input);
   }
   spawnPack(sim,now,only=null) {
-    const {pack,enemyHp,boss,far,frozen,shooters}=sim.codex;
+    const {pack,enemyHp,boss,lowBoss,far,frozen,shooters}=sim.codex;
     const slots=[];
     for (let i=0;i<pack;i++) {
       const a=-Math.PI/2+(i-(pack-1)/2)*.62,d=far&&i%2===1?520:230+(i%3)*45;
@@ -150,7 +150,7 @@ class EnemyLab {
       const e=sim.arena.spawn(sim.dummy,s.type,now,{x:sim.dummy.x+s.x,y:sim.dummy.y+s.y});
       if (!e) continue;
       e.labSlot=s.slot;
-      if (enemyHp<1&&!s.boss) e.hp=Math.max(1,Math.round(e.hpmax*enemyHp));
+      if (enemyHp<1&&(!s.boss||lowBoss)) e.hp=Math.max(1,Math.round(e.hpmax*enemyHp));
       if (frozen) e.labHome={x:e.x,y:e.y};
     }
   }

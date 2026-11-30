@@ -12,6 +12,9 @@ const ORIGINAL={
   heal:{fx:[{t:'heal'}]}, barrier:{fx:[{t:'shield'}]}, exhaust:{fx:[O({r:200,power:0,status:{slow:[.4,3000]}})]},
   smite:{fx:[{t:'hit',shape:'circle',at:'nearest',r:60}]}, ignite:{fire:true,fx:[]},
 };
+const COMBAT_PREVIEWS=new Set(['lightWrist','bloodiedBlade','heavySwing','ironOrbit','closeCombat','overloadSpin','decisiveHit',
+  'criticalOpening','bleedingEdge','critHarvest','overkill','deathSentence','battleRhythm','bloodPrice']);
+const WALL_PREVIEWS=new Set(['wallLaunch','wallPassage','wallNet','wallIntercept','wallCitadel']);
 const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
 
 // Every skill, spell and augment as a card: {id, section, kind, name, group,
@@ -24,6 +27,11 @@ function catalog(r){
   // applied); the original 16 use the sketches above.
   const spec=(id,owned)=>r.specFor(id,owned||[])||ORIGINAL[id]||null;
   const previewOf=(a,needs)=>{
+    if(COMBAT_PREVIEWS.has(a.id))return {previewSkill:a.id,fx:{combatAugment:a.id,vals:a.vals,fx:[]}};
+    if(WALL_PREVIEWS.has(a.id)) {
+      const wall=spec('swordWall',[a.id]).fx.find(f=>f.t==='wall');
+      return {previewSkill:'swordWall',fx:{wallAugment:a.id,wall,vals:a.vals,fx:[]}};
+    }
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
     if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:true})};

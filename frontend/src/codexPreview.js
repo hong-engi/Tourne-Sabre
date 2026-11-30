@@ -16,7 +16,9 @@
   const loops=new WeakMap();
   function timeline(spec){let end=1200;
     (spec.fx||[]).forEach(f=>{end=Math.max(end,(f.delay||0)+Math.max((f.every||0)*((f.ticks||1)-1)+250,f.last||f.ms||0)+500);});
-    if(spec.blades)end=Math.max(end,2600);return Math.min(Math.max(end+600,DEFAULT_LOOP),5200);}
+    if(spec.blades)end=Math.max(end,2600);
+    if(spec.wallAugment)end=Math.max(end,spec.wall.ms+(spec.vals.durationMs&&spec.wallAugment==='wallLaunch'?spec.vals.durationMs:0));
+    return Math.min(Math.max(end+600,DEFAULT_LOOP),spec.wallAugment?6500:5200);}
   function moveAt(spec,t){ // player offset and where the move started/ended
     const m=spec.move;if(!m)return {x:0,y:0,end:{x:0,y:0}};
     let d=m.dist||160,tx=0,ty=-d;
@@ -32,6 +34,34 @@
     return me;}
   function drawSword(ctx,x,y,a,len,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(0,-25*SC);ctx.lineTo(0,-(25+100*len)*SC);ctx.stroke();ctx.restore();}
+  function drawWallAugment(ctx,spec,t,P,reduce){
+    if(t<0)return;
+    const f=spec.wall,v=spec.vals,id=spec.wallAugment;
+    const wall=(x,y,angle,left,age,len=f.len)=>{
+      if(left<=0)return;
+      const p=P(x,y);
+      ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(angle);ctx.scale(SC,SC);ctx.translate(-len/2,0);
+      zoneFx.wall(ctx,len,30,left,reduce,age);ctx.restore();
+    };
+    const until=f.ms-t;
+    if(id==='wallCitadel'){
+      wall(0,-175,0,until,t,210);wall(0,35,0,until,t,210);
+      wall(-105,-70,Math.PI/2,until,t,210);wall(105,-70,Math.PI/2,until,t,210);
+    }else if(id==='wallNet'){
+      wall(0,-110,0,until,t);
+      if(t>=550){
+        wall(0,-245,0,until+550,t-550);
+        if(until>0){
+          const start=P(0,-110),end=P(0,-245);
+          ctx.save();ctx.strokeStyle='rgba(150,225,255,.4)';ctx.lineWidth=v.width*SC;
+          ctx.beginPath();ctx.moveTo(start[0],start[1]);ctx.lineTo(end[0],end[1]);ctx.stroke();
+          ctx.strokeStyle='#d2f5ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(start[0],start[1]);ctx.lineTo(end[0],end[1]);ctx.stroke();ctx.restore();
+        }
+      }
+    }else if(id==='wallLaunch'&&until<=0){
+      wall(0,-f.off-v.speed*(-until)/1000,0,v.durationMs+until,-until);
+    }else wall(0,-f.off,0,until,t);
+  }
   function drawAux(ctx,f,t,P,me,reduce){
     if(t<0)return;const ms=f.ms||(f.ticks?f.ticks*1000:1500);if(t>Math.min(ms,3000)&&!['heal','cost'].includes(f.t))return;
     const px=P(me.x,me.y),x=px[0],y=px[1];ctx.save();
@@ -74,7 +104,13 @@
     const P=(x,y)=>[PX+x*SC,PY+y*SC];
     ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;for(let x=0;x<W;x+=22){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
     const mv=moveAt(spec,Math.max(t,-1));const me={x:mv.x,y:mv.y};
-    let flash=0,slow=false;
+    const aug=spec.combatAugment,wallAugment=spec.wallAugment,v=spec.vals||{};
+    if(aug==='lightWrist')me.x=Math.sin(Math.max(0,t)/500)*v.movement*470;
+    if(wallAugment==='wallPassage')me.y=-Math.min(190,Math.max(0,t-250)/5);
+    if(spec.wallAugment)drawWallAugment(ctx,spec,t,P,reduce);
+    const strike=t>=0&&t%380<140,hit=Math.floor(t/380);
+    let flash=0,slow=aug==='criticalOpening'&&t>=0;
+    if(strike&&['heavySwing','closeCombat','decisiveHit','criticalOpening','bleedingEdge','critHarvest','overkill','deathSentence','battleRhythm','bloodPrice'].includes(aug))flash=.55;
     (spec.fx||[]).forEach(f=>{
       const c=Object.assign({},anchorPos(f,me,mv.end));c.x+=f.side||0;c.y-=(f.drift||0)*Math.max(0,t)/1000;const st=f.delay||0;
       if(f.t!=='hit'){drawAux(ctx,f,t,P,me,reduce);return;}
@@ -142,18 +178,34 @@
     FOES.forEach((q,i)=>{let x=q[0],y=q[1];
       if(spec.thornBastion&&i===0&&t>=0){const pulse=t%700;y=pulse<220?-150+95*pulse/220:-55-Math.min(1,(pulse-220)/160)*95;}
       if(spec.untouchable&&i===0)y=-70;
+      if(aug==='closeCombat'&&i===0)y=-55;
+      if(wallAugment==='wallIntercept'&&i===0)y=-Math.max(120,230-Math.max(0,t)/4);
+      if(wallAugment==='wallLaunch'&&i===0&&t>spec.wall.ms+150)y-=Math.min(140,(t-spec.wall.ms-150)/2);
+      if(['bloodiedBlade','overkill','battleRhythm'].includes(aug)&&t>=0&&i<=hit%4&&t%380>140)return;
       const pa=P(x,y),a=pa[0],b=pa[1];ctx.fillStyle=flash>0?`rgb(255,${255-120*flash},${255-160*flash})`:slow?'#7ab8e8':'#c4545b';ctx.beginPath();ctx.arc(a,b,5.5,0,7);ctx.fill();
+      if(i===0&&aug==='bleedingEdge'&&t>=320){ctx.fillStyle='#fb7890';ctx.fillRect(a-4,b+8,2,4);ctx.fillRect(a+3,b+6,2,3);}
+      if(i===0&&wallAugment==='wallIntercept'&&t>=440&&t<440+v.stunMs){
+        ctx.fillStyle='#d4f3ff';ctx.fillRect(a-6,b-11,3,2);ctx.fillRect(a+3,b-11,3,2);
+      }
+      if(i>0&&i<3&&aug==='overkill'&&strike){
+        const from=P(FOES[0][0],FOES[0][1]);ctx.strokeStyle='#c6f2ff';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(from[0],from[1]);ctx.lineTo(a,b);ctx.stroke();
+      }
+      if(i===0&&aug==='deathSentence'){ctx.fillStyle='#303640';ctx.fillRect(a-8,b-11,16,2);ctx.fillStyle='#ff8585';ctx.fillRect(a-8,b-11,7,2);}
       if(spec.untouchable&&i===0){const start=P(0,-230);ctx.strokeStyle='rgba(160,230,255,.65)';ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(start[0],start[1]);ctx.lineTo(a,b-6);ctx.stroke();ctx.setLineDash([]);}
     });
     const ppx=P(me.x,me.y),px=ppx[0],py=ppx[1];
     if(spec.move&&spec.move.kind==='blink'&&t>=0&&t<350){const pox=P(0,0),ox=pox[0],oy=pox[1];ctx.strokeStyle='rgba(160,220,255,'+(1-t/350)+')';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(px,py);ctx.stroke();ctx.setLineDash([]);}
     const active=arr=>arr&&t>=0&&t<arr[1];
     const cyclone=spec.cyclone&&t>=0&&t<300?1+1.5*Math.sin(Math.PI*t/300):1;
-    const len=(active(spec.length)?spec.length[0]:1)*cyclone;
+    const passage=wallAugment==='wallPassage'&&me.y<-spec.wall.off&&t<850+v.durationMs;
+    const growth=aug==='bloodiedBlade'?Math.min(v.maxStacks,Math.max(0,hit))*v.length:passage?v.length:0;
+    const len=(active(spec.length)?spec.length[0]:1)*cyclone*(1+growth);
     const topTime=spec.top?Math.max(0,t):0;
     const topSpin=topTime<1000?topTime**2/2000:topTime-500;
+    const spin=aug==='heavySwing'?1-v.spinCut:aug==='lightWrist'?1+Math.min(v.maxSpin,v.movement*v.conversion):1;
     const angle=spec.classicReverse||spec.afterSpin?(t<0?t/1000*Math.PI:-Math.min(t,300)/300*Math.PI*2-Math.max(0,t-300)/1000*Math.PI)
-      :Math.PI/1000*(t<0?t:spec.spin?Math.min(t,spec.spin[1])*spec.spin[0]+Math.max(0,t-spec.spin[1]):t+topSpin);
+      :Math.PI/1000*(t<0?t:spec.spin?Math.min(t,spec.spin[1])*spec.spin[0]+Math.max(0,t-spec.spin[1]):t*spin+topSpin+(aug==='overloadSpin'?v.spin*[380,760,1140,1520].reduce((sum,at)=>sum+Math.max(0,t-at),0):0));
     const phase=spec.phase&&t>=0&&t<spec.phase;
     ctx.globalAlpha=phase?.45:1;
     const swordCol=spec.fire&&t>=0&&t<2500?'#ff9a3c':item.fx?'#e9eef7':accent;
@@ -167,7 +219,14 @@
       ctx.save();ctx.translate(px,py);ctx.scale(SC,SC);
       zoneFx.topAura(ctx,25,Math.min(1,topTime/1000),angle,reduce);ctx.restore();
     }
-    drawSword(ctx,px,py,angle,len,swordCol);
+    const critFlash=strike&&(aug==='decisiveHit'?hit===v.hits:['criticalOpening','bleedingEdge','critHarvest','bloodPrice'].includes(aug)&&hit%2===1);
+    drawSword(ctx,px,py,angle,len,critFlash?'#ffdf89':passage||(wallAugment==='wallCitadel'&&t>=0)?'#b6f2ff':swordCol);
+    if(aug==='critHarvest'&&t>=0){
+      const left=Math.max(0,1-(t+Math.floor((hit+1)/2)*v.refundMs)/2500);
+      ctx.fillStyle='#303640';ctx.fillRect(px-10,py+9,20,2);
+      ctx.fillStyle=critFlash?'#ffdf89':'#90bad7';ctx.fillRect(px-10,py+9,20*left,2);
+    }
+    if(aug==='ironOrbit')drawSword(ctx,px,py,angle+Math.PI,.65,'#b6f2ff');
     if(spec.twin&&t>=0&&t<3000)drawSword(ctx,px,py,angle+Math.PI,1,'#bcd');
     ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(px,py,25*SC,0,7);ctx.fill();ctx.globalAlpha=1;
     if(spec.blades&&t>=0&&t<Math.min(spec.blades.ms||3000,3000)){const n=spec.blades.count||3,r=(spec.blades.r||180)*SC;

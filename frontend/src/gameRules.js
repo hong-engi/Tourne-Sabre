@@ -38,6 +38,20 @@ const DEFAULT_STACK = 3;
 // Everything else can be owned once. `spell` limits an augment to players who
 // brought that D/F spell.
 const AUGMENTS = [
+  {id:'lightWrist',tree:'storm',name:'가벼운 손목',tier:'silver',vals:{movement:.2,conversion:.5,maxSpin:.15},description:'최대 이동 속도가 +20% 증가합니다. 이동 속도 증가량의 절반만큼 검 회전 속도가 증가합니다. 검 회전 속도는 최대 +15%까지 증가합니다.'},
+  {id:'bloodiedBlade',tree:'titan',name:'피 묻은 칼날',tier:'silver',vals:{length:.1,durationMs:4000,maxStacks:5},description:'적을 처치할 때마다 4초 동안 검 길이가 +10% 늘어납니다. 최대 5회 중첩됩니다.'},
+  {id:'heavySwing',tree:'titan',name:'묵직한 한 방',tier:'silver',vals:{spinCut:.15,damage:.25},description:'검 회전 속도가 15% 감소하고 검 피해가 +25% 증가합니다.'},
+  {id:'ironOrbit',tree:'resolve',name:'철벽 궤도',tier:'gold',vals:{reduction:.06},description:'내 주위를 도는 검 1자루당 받는 피해가 6% 감소합니다.'},
+  {id:'closeCombat',tree:'titan',name:'초근접 전투',tier:'silver',vals:{damage:.5},description:'검의 안쪽 절반으로 적을 맞히면 피해가 +50% 증가합니다.'},
+  {id:'overloadSpin',tree:'storm',name:'과부하 회전',tier:'gold',vals:{spin:.08},description:'재사용 대기 중인 Q·W·E·R 스킬 1개당 검 회전 속도가 +8% 증가합니다.'},
+  {id:'decisiveHit',tree:'titan',name:'확정된 일격',tier:'silver',vals:{hits:5},description:'검이 5번 적중할 때마다 다음 검 적중이 확정 치명타가 됩니다.'},
+  {id:'criticalOpening',tree:'titan',name:'치명적 틈새',tier:'gold',vals:{chance:.3},description:'기절하거나 느려진 적에게 치명타 확률이 +30% 증가합니다.'},
+  {id:'bleedingEdge',tree:'titan',name:'핏빛 칼날',tier:'gold',vals:{chance:.15,power:.3,durationMs:3000},description:'검 치명타 확률이 +15% 증가합니다. 검 치명타에 맞은 적은 3초 동안 매초 공격력의 30%에 해당하는 출혈 피해를 받습니다.'},
+  {id:'critHarvest',tree:'storm',name:'치명타 수확',tier:'silver',vals:{chance:.1,refundMs:200},description:'검 치명타 확률이 +10% 증가합니다. 검 치명타가 적중하면 재사용 대기시간이 가장 많이 남은 스킬의 대기시간이 0.2초 줄어듭니다.'},
+  {id:'overkill',tree:'titan',name:'과잉 살상',tier:'prismatic',vals:{power:.7,targets:2},description:'적을 처치할 때 초과 피해의 70%를 가장 가까운 적 최대 2명에게 나눠 줍니다. 튕긴 피해는 이 효과를 다시 발동시키지 않습니다.'},
+  {id:'deathSentence',tree:'titan',name:'사형 선고',tier:'silver',vals:{hpBelow:.5,damage:1.25},description:'체력이 50% 이하인 보스나 정예에게 주는 피해가 1.25배가 됩니다.'},
+  {id:'battleRhythm',tree:'titan',name:'전투의 리듬',tier:'gold',vals:{windowMs:3000,kills:3,durationMs:4000,damage:.3},description:'3초 안에 서로 다른 적 3명을 처치하면 4초 동안 주는 피해가 +30% 증가합니다.'},
+  {id:'bloodPrice',tree:'titan',name:'피의 대가',tier:'gold',vals:{hpStep:.1,chance:.04},description:'잃은 체력 10%마다 치명타 확률이 +4% 증가합니다.'},
   {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:99,vals:{speed:.3},description:'검 회전 속도가 +30% 증가합니다.'},
   {id:'haste',tree:'storm',name:'신속한 시전',tier:'silver',stack:true,max:99,vals:{cooldownCut:.1},description:'모든 스킬의 재사용 대기시간이 10% 감소합니다.'},
   {id:'top',tree:'storm',name:'팽이',tier:'silver',vals:{bonus:1,stillSpeed:20,rampMs:1000,decayMs:5000},description:'제자리에 머무르면 검 회전 속도와 공격 피해가 1초에 걸쳐 2배가 됩니다. 이후 움직이기 시작하면 강화 효과가 5초에 걸쳐 사라집니다.'},
@@ -312,11 +326,13 @@ function modifiers(owned) {
   // cut: each stack of a cooldownCut augment multiplies by (1 - cut).
   const v=id=>AUGMENT_VALS[id],cut=id=>(1-v(id).cooldownCut)**n(id),scale=(id,key)=>has(id)?v(id)[key]:1;
   const swordCrit=v('critEdge').chance*n('critEdge')+
-    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
+    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
   const convertedCrit=has('critConversion');
   const allCritChance=v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
-  const result={own, spin:1+v('spin').speed*n('spin'),
+  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist'))*scale('titanForm','movement');
+  const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
+  const result={own, spin:1+v('spin').speed*n('spin')+wristSpin,
     hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter'),
     lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale'),
     length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale'), width:scale('titanForm','width'),
@@ -330,7 +346,7 @@ function modifiers(owned) {
     slamCooldown:cut('xR03')*cut('aftershock'),
     dashInvulnerable:SKILLS.find(s=>s.id==='dash').invulnerable+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach'), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale'), hpCapRatio:scale('glassCannon','hpCap'),
-    movement:(1+v('fleet').movement*n('fleet'))*scale('titanForm','movement'),
+    movement,
     damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:convertedCrit?0:swordCrit, allCritChance,
@@ -366,10 +382,21 @@ function stats(level,owned,easy=false) {
   const gainedLevels=Math.max(0,(level||1)-1);
   return {hpmax:Math.round((100+8*gainedLevels)*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels};
 }
+function incomingDamageScale(p) {
+  const mod=modifiers(p.augments);
+  if (!mod.own.ironOrbit) return mod.damageTaken;
+  const skill=p.combatState||p.skillState||{};
+  const blades=1+Number(mod.doubleEdge)+mod.extraBlades+2*Number(mod.guardians)
+    +Number(!!skill.twin)+Number(!!(skill.giant&&mod.own.xW01))
+    +(mod.own.nebula&&skill.nebula?AUGMENT_VALS.nebula.count:0)
+    +(mod.own.kingsMarch&&skill.kingsMarch?AUGMENT_VALS.kingsMarch.count:0)
+    +Number(!!(mod.own.rainbowKing&&skill.giantRainbow))-Number(!!skill.boomerang);
+  return mod.damageTaken*Math.max(0,1-blades*AUGMENT_VALS.ironOrbit.reduction);
+}
 function resolveDamage(p,amount,now) {
   let shield=p.shieldUntil>now ? p.shield || 0 : 0;
   if (p.hp<=0 || p.invulnerableUntil>now || p.choosingAugment) return {hp:p.hp,shield,reviveUsed:!!p.reviveUsed,invulnerableUntil:p.invulnerableUntil || 0};
-  amount=Math.round(amount*modifiers(p.augments).damageTaken);
+  amount=Math.round(amount*incomingDamageScale(p));
   // A shield takes the whole hit that breaks it: no overflow reaches health.
   const absorbed=shield>0?amount:0; shield=Math.max(0,shield-amount);
   let hp=p.hp-(amount-absorbed), reviveUsed=!!p.reviveUsed, invulnerableUntil=p.invulnerableUntil || 0;

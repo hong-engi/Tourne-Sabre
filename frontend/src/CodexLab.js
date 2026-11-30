@@ -9,7 +9,7 @@ import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput} from './input';
-import {activate, addKills, chainRefund, executeRefund, skillFor, spellFor} from './skills';
+import {activate, addKills, addBloodiedBladeKills, chainRefund, executeRefund, skillFor, spellFor} from './skills';
 import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
 import {absorbLabDamage} from './defenseFx';
@@ -236,6 +236,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
   // Fresh knight with this item's kit whenever the setup or run changes.
   useEffect(()=>{
     const me=makeLabPlayer(setup);
+    if(scenario.cooldowns)me.noCooldown=false;
     me.lv=setup.lv;me.hpmax=setup.hpmax;me.hp=rules.hpCap(setup.hpmax,me.augments||setup.augments);lockHp(me);
     meRef.current=me;
     resetEffects();pendingSpells.current=[];
@@ -280,14 +281,19 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
         if(o.auto)for(const code of scenario.autoCodes){
           if(started<(nextTry[code]||0))continue;
           const target=nearestEnemy(me,enemies);
-          if(target){const dx=target.x-me.pos.x,dy=target.y-me.pos.y,l=Math.hypot(dx,dy)||1;me.skills.facing={x:dx/l,y:dy/l};}
+          if(target){
+            const dx=target.x-me.pos.x,dy=target.y-me.pos.y,l=Math.hypot(dx,dy)||1;
+            const angle=item.id==='wallNet'?(me.wallNetAutoCast%2===1?.55:-.55):0;
+            me.skills.facing={x:(dx*Math.cos(angle)-dy*Math.sin(angle))/l,y:(dx*Math.sin(angle)+dy*Math.cos(angle))/l};
+          }
           const castId=me.cast(code);
           let wait=AUTO_EVERY;
           if(castId){
             const def=skillFor(me,code)||spellFor(me,code);
             const spec=def&&rules.specFor(def.id,me.augments);
             const hasRecast=!!(spec&&spec.recast)||(def?.id==='turret'&&rules.modifiers(me.augments).own.xR02);
-            wait=hasRecast?900:Math.max(1000,((spec?.duration??def?.duration)||0)+350);
+            wait=item.id==='wallNet'?700:hasRecast?900:Math.max(1000,((spec?.duration??def?.duration)||0)+350);
+            if(item.id==='wallNet')me.wallNetAutoCast=(me.wallNetAutoCast||0)+1;
           }
           nextTry[code]=started+wait;
         }
@@ -309,6 +315,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
           const result={...(scene.attack||{}),hits:scene.attackHits||[]};
           applyBookResult(me,result,at);
           addKills(me,result.hits.filter(h=>h.killed).length,at);
+          addBloodiedBladeKills(me,result.kills,at);
           chainRefund(me,result.hits.filter(h=>h.damage>0).length,at);
           executeRefund(me,result.thrustKills,at);
           // The Lab simulates incoming hits before processing this poll's attacks.
@@ -345,7 +352,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
           if(incoming.damage>0){
             const nowMs=Date.now();
             if((me.invulnerableUntil||0)<=nowMs){
-              const change=rules.resolveDamage({hp:me.hp,hpmax:me.hpmax,shield:0,shieldUntil:0,augments:me.augments,reviveUsed:me.reviveUsed,invulnerableUntil:me.invulnerableUntil||0},incoming.damage,nowMs);
+              const change=rules.resolveDamage({hp:me.hp,hpmax:me.hpmax,shield:0,shieldUntil:0,augments:me.augments,combatState:me.combatState,reviveUsed:me.reviveUsed,invulnerableUntil:me.invulnerableUntil||0},incoming.damage,nowMs);
               addEffect('hurt',me.pos,`−${incoming.damage}`);
               me.hp=change.hp;me.reviveUsed=change.reviveUsed;me.invulnerableUntil=change.invulnerableUntil;
               if(change.reviveHealAt){me.reviveHealAt=change.reviveHealAt;addEffect('shield',me.pos,'불사 무적');}

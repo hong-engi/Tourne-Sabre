@@ -316,3 +316,20 @@ test('vampire and smallWin heal percentages of max HP without kill/count caps',(
   assert.equal(r2.heal,Math.round(380*0.015),'1.5% max HP per 15 kills even past 10 triggers');
  }
 });
+
+test('확정된 일격 counts sword hits and resets after the sixth',()=>{
+ const a=new EnemyArena(()=>.9),player={...p(),augments:['decisiveHit']};
+ const e=a.spawn(player,'stalker');Object.assign(e,{x:0,y:-90,hp:500,hpmax:500});
+ const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
+ const damage=Array.from({length:7},(_,i)=>a.attack(swing,1000+i*250).hits.find(h=>h.id===e.id)?.damage);
+ assert.deepEqual(damage,[10,10,10,10,10,20,10]);
+});
+
+test('과잉 살상 splits the overflow once, including when a bounce kills',()=>{
+ const a=new EnemyArena(()=>.9),player={...p(),augments:['overkill']};
+ a.attack(player,1000);
+ const make=(id,x,hp)=>{const e=a.spawn(player,'stalker');return Object.assign(e,{id,x,y:100,hp,hpmax:hp});};
+ const first=make('first',0,10),close=make('close',10,1),next=make('next',20,100),outside=make('outside',30,100);
+ a.damageEnemy(first,30,player._id,{},1100);
+ assert.deepEqual([first.hp,close.hp,next.hp,outside.hp],[0,0,93,100]);
+});

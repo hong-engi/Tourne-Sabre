@@ -65,6 +65,11 @@ function X(code,name,tier,description,extra){
   return a;
 }
 const EXCLUSIVE = [
+  {id:'wallLaunch',tree:'titan',name:'날아가는 벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.15,power:2.5,speed:650,durationMs:550,push:900},description:'검벽이 끝나면 앞으로 날아가며 경로의 적을 밀어내고 공격력의 250%에 해당하는 피해를 줍니다. 검벽의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'wallPassage',tree:'titan',name:'칼날 통로',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.15,durationMs:2000,length:.3,damage:.3},description:'내 검벽을 통과하면 2초 동안 검 길이와 검 피해가 +30% 증가합니다. 검벽의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'wallNet',tree:'titan',name:'두 겹 검벽',tier:'prismatic',requires:'swordWall',exclusive:true,vals:{cooldownCut:.2,charges:1,power:.6,everyMs:300,slow:.5,width:55},description:'검벽의 최대 충전량이 1회 늘어납니다. 두 검벽의 중앙을 잇는 칼날 띠에 닿은 적은 0.3초마다 공격력의 60%에 해당하는 피해를 받고 이동 속도가 0.5배가 됩니다. 검벽의 재사용 대기시간이 20% 감소합니다.'},
+  {id:'wallIntercept',tree:'titan',name:'보스 저지',tier:'prismatic',requires:'swordWall',exclusive:true,vals:{cooldownCut:.2,stunMs:1500},description:'적이 검벽에 처음 닿으면 1.5초 동안 기절합니다. 보스에게도 발동합니다. 검벽의 재사용 대기시간이 20% 감소합니다.'},
+  {id:'wallCitadel',tree:'titan',name:'성역의 요새',tier:'transcendent',requires:'swordWall',exclusive:true,vals:{durationMs:5000,damage:1},description:'검벽이 사방을 감싸는 성채로 5초 동안 세워집니다. 성채 안에 있는 동안 주는 피해가 +100% 증가합니다.'},
   X('Q01','역회전 잔상','gold','역회전 베기가 반대 방향으로 두 바퀴를 휘두릅니다. 재사용 대기시간이 15% 감소합니다.',{vals:{cooldownCut:.15,turns:2}}),
   X('Q02','꿰맨 상처','gold','찌르기에 맞은 적은 3초 동안 매초 공격력의 45%에 해당하는 출혈 피해를 받습니다. 재사용 대기시간이 20% 감소합니다.',{vals:{cooldownCut:0.2,power:.45,durationMs:3000}}),
   X('Q03','손끝 조종','gold','부메랑이 적을 맞힐 때마다 부메랑 재사용 대기시간이 0.25초 줄어듭니다.',{vals:{refundMs:250}}),
@@ -199,7 +204,16 @@ function specFor(id,owned){
   const spec=clone(base);
   (owned||[]).forEach(function(aid){
     const a=EXCLUSIVE.find(function(x){return x.id===aid&&x.requires===id;});
-    if (!a||!a.patch) return;
+    if (!a) return;
+    if (id==='swordWall'&&a.vals) {
+      if (a.vals.cooldownCut) spec.cooldown=Math.round(spec.cooldown*(1-a.vals.cooldownCut));
+      if (a.vals.charges) spec.charges=1+a.vals.charges;
+      if (aid==='wallCitadel') {
+        spec.duration=a.vals.durationMs;
+        spec.fx.forEach(function(f){if(f.t==='wall')f.ms=spec.duration;});
+      }
+    }
+    if (!a.patch) return;
     const p=a.patch;
     if (p.addFx) spec.fx=spec.fx.concat(clone(p.addFx));
     if (p.setTag) Object.keys(p.setTag).forEach(function(tag){spec.fx.forEach(function(f){if(f.tag===tag)Object.assign(f,p.setTag[tag]);});});

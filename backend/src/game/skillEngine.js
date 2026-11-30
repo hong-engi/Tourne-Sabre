@@ -26,6 +26,13 @@ function touches(z,e){
   if (z.ring) return Math.hypot(e.x-z.x,e.y-z.y)>z.r-z.ring-(e.r||20);
   return true;
 }
+function crossedWall(w,from,to){
+  const a=(from.x-w.cx)*w.nx+(from.y-w.cy)*w.ny;
+  const b=(to.x-w.cx)*w.nx+(to.y-w.cy)*w.ny;
+  if ((a<0)===(b<0)) return false;
+  const t=a/(a-b),x=from.x+(to.x-from.x)*t-w.cx,y=from.y+(to.y-from.y)*t-w.cy;
+  return Math.abs(x*Math.cos(w.angle)+y*Math.sin(w.angle))<=w.len/2;
+}
 
 const methods={
   skillInit(){
@@ -142,10 +149,27 @@ const methods={
       return;
     }
     if (f.t==='wall') {
-      const ox=ctx.pos.x,oy=ctx.pos.y,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2,len=f.len*.35;
-      this.walls.push({id:`w-${++this.sequence}`,owner:ctx.id,ox,oy,off:f.off||0,emergeMs:200,fullLen:f.len,
-        x:ox-Math.cos(angle)*len/2,y:oy-Math.sin(angle)*len/2,cx:ox,cy:oy,angle,len,w:30,born:now,until:now+f.ms,nx:ctx.dx,ny:ctx.dy,
-        power:f.power||0,push:f.push||0,base:ctx.base,burn:!!ctx.mod.own.xW08});
+      const citadel=!!ctx.mod.own.wallCitadel,net=!!ctx.mod.own.wallNet;
+      const group=`wg-${++this.sequence}`,ox=ctx.pos.x,oy=ctx.pos.y,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2;
+      const length=f.len,ms=f.ms;
+      const add=(cx,cy,nx,ny,a,off=0)=>{
+        const len=length*.35;
+        const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:200,fullLen:length,
+          x:cx-Math.cos(a)*len/2,y:cy-Math.sin(a)*len/2,cx,cy,angle:a,len,w:30,born:now,until:now+ms,nx,ny,
+          power:f.power||0,push:f.push||0,base:ctx.base,burn:!!ctx.mod.own.xW08,launch:!!ctx.mod.own.wallLaunch,
+          net,citadel,passage:!!ctx.mod.own.wallPassage,intercept:!!ctx.mod.own.wallIntercept,
+          citadelCenter:citadel?{x:ox,y:oy}:null,citadelRadius:citadel?length/2:0};
+        this.walls.push(w);
+      };
+      if (citadel) {
+        const half=length/2;
+        for(const [cx,cy,nx,ny,a] of [[ox,oy-half,0,-1,0],[ox+half,oy,1,0,Math.PI/2],[ox,oy+half,0,1,0],[ox-half,oy,-1,0,Math.PI/2]]) add(cx,cy,nx,ny,a);
+      } else add(ox,oy,ctx.dx,ctx.dy,angle,f.off||0);
+      if(net||citadel){
+        const groups=[...new Set(this.walls.filter(w=>w.owner===ctx.id&&!w.launched&&w.until>now).map(w=>w.group))];
+        const removed=new Set(groups.slice(0,Math.max(0,groups.length-(net?2:1))));
+        this.walls=this.walls.filter(w=>!removed.has(w.group));
+      }
       return;
     }
     if (f.t==='sanctum') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()});return;}
@@ -397,9 +421,20 @@ const methods={
     void spec;
   },
   // ----- zones, walls, decoys -----
+  wallDamageBonus(player,now,sword){
+    const id=String(player._id),state=this.attackState.get(id),sk=state&&state.sk;
+    if(!sk)return 0;
+    let bonus=sword&&sk.wallPassageUntil>now?V.wallPassage.damage:0;
+    for(const w of this.walls)if(w.owner===id&&w.citadel&&!w.launched&&w.until>now){
+      const c=w.citadelCenter;
+      if(Math.abs(player.x-c.x)<=w.citadelRadius&&Math.abs(player.y-c.y)<=w.citadelRadius){bonus+=V.wallCitadel.damage;break;}
+    }
+    return bonus;
+  },
   stepSkills(players,now,dt){
     const byId=new Map(players.map(p=>[String(p._id),p]));
     for (const z of this.zones) {
+      if(z.wallNet)continue;
       const owner=byId.get(z.owner);
       if(z.flight&&!z.landed){
         const flight=z.flight,step=Math.min(flight.range-flight.traveled,flight.speed*dt);
@@ -436,7 +471,24 @@ const methods={
     // Walls cut and knock back whatever touches them, hold non-boss enemies
     // out and eat enemy shots.
     for (const w of this.walls) {
-      if (now>=w.until) continue;
+      if (now>=w.until) {
+        if(!w.launch||w.launched)continue;
+        w.launched=true;w.until=now+V.wallLaunch.durationMs;w.launchHits=new Set();
+        w.cx=w.ox+w.nx*w.off;w.cy=w.oy+w.ny*w.off;w.len=w.fullLen;
+      }
+      if(w.launched){
+        w.emergeMs=0;
+        const step=V.wallLaunch.speed*dt;w.cx+=w.nx*step;w.cy+=w.ny*step;
+        w.x=w.cx-Math.cos(w.angle)*w.len/2;w.y=w.cy-Math.sin(w.angle)*w.len/2;
+        const h={kind:'line',x:w.x-w.nx*step/2,y:w.y-w.ny*step/2,angle:w.angle,length:w.len,width:w.w+step};
+        for(const e of this.enemies){
+          if(!(e.hp>0)||w.launchHits.has(e.id)||!hazardTouches(h,e.x,e.y,e.r,0))continue;
+          w.launchHits.add(e.id);
+          this.damageEnemy(e,Math.max(1,Math.round(w.base*V.wallLaunch.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
+          if(e.hp>0&&!e.fixed){const mass=Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+w.nx*V.wallLaunch.push/mass;e.pushVy=(e.pushVy||0)+w.ny*V.wallLaunch.push/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
+        }
+        continue;
+      }
       if (w.emergeMs>0) {
         const age=Math.max(0,now-(w.born??now));
         const u=Math.min(1,age/w.emergeMs),ease=1-(1-u)*(1-u);
@@ -457,6 +509,11 @@ const methods={
             e.pushVx=w.nx*side*k;e.pushVy=w.ny*side*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
           }
         }
+        if(e.hp>0&&w.intercept&&!w.intercepted?.has(e.id)){
+          w.intercepted=w.intercepted||new Set();w.intercepted.add(e.id);
+          this.cancelDash(e,now);
+          e.stunUntil=Math.max(e.stunUntil||0,now+V.wallIntercept.stunMs);
+        }
         if (e.tier==='boss'||!(e.hp>0)) continue;
         e.x+=w.nx*side*(e.r+w.w/2)*.25;e.y+=w.ny*side*(e.r+w.w/2)*.25;
         if (!w.push) {e.pushVx=(e.pushVx||0)*.2;e.pushVy=(e.pushVy||0)*.2;}
@@ -473,6 +530,40 @@ const methods={
       }
     }
     this.walls=this.walls.filter(w=>now<w.until);
+    const netGroups=new Map();
+    for(const w of this.walls){
+      if(!w.net||w.launched)continue;
+      if(!netGroups.has(w.owner))netGroups.set(w.owner,new Map());
+      const groups=netGroups.get(w.owner);
+      if(!groups.has(w.group))groups.set(w.group,w);
+    }
+    const nets=[];
+    for(const [owner,groups] of netGroups){
+      if(groups.size<2)continue;
+      const [a,b]=groups.values(),v=V.wallNet;
+      const dx=b.cx-a.cx,dy=b.cy-a.cy,len=Math.hypot(dx,dy);
+      if(len<1)continue;
+      const old=this.zones.find(z=>z.wallNet&&z.owner===owner&&z.firstWall===a.id&&z.secondWall===b.id);
+      const net=old||{id:`z-${++this.sequence}`,owner,skill:'swordWallNet',shape:'line',born:now,armAt:now,
+        firstWall:a.id,secondWall:b.id,nextAt:now,every:v.everyMs,power:v.power,base:b.base,status:{slow:[v.slow,v.everyMs]},hitIds:new Set(),wallNet:true};
+      Object.assign(net,{x:a.cx,y:a.cy,angle:Math.atan2(dy,dx),len,w:v.width,until:Math.min(a.until,b.until)});
+      if(now>=net.nextAt){net.nextAt=now+v.everyMs;this.fireZone(net,byId.get(owner),now);}
+      nets.push(net);
+    }
+    this.zones=this.zones.filter(z=>!z.wallNet).concat(nets);
+    for(const p of players){
+      if(!modifiers(p.augments).own.wallPassage)continue;
+      const id=String(p._id),sk=this.attackState.get(id)?.sk;
+      if(!sk)continue;
+      const prior=sk.wallPlayerPos,current={x:p.x,y:p.y};
+      if(prior&&this.walls.some(w=>w.owner===id&&w.passage&&!w.launched&&now-w.born>=w.emergeMs&&crossedWall(w,prior,current))) {
+        sk.wallPassageUntil=now+V.wallPassage.durationMs;
+      }
+      sk.wallPlayerPos=current;
+      const left=sk.wallPassageUntil>now?Math.round(sk.wallPassageUntil-now):0;
+      const reward=left?this.reward(id):this.rewards.get(id);
+      if(reward)reward.wallPassageMs=left;
+    }
     // Enemies pressed against a decoy wear it down (bosses hit harder).
     for (const d of this.decoys) {
       if (now>=d.until||d.hp<=0) continue;
@@ -525,8 +616,9 @@ const methods={
     }
     // Statuses: bleed ticks.
     for (const e of this.enemies) {
-      if (e.hp<=0||!(e.bleedUntil>now)||now<e.bleedTick) continue;
-      e.bleedTick+=1000;this.damageEnemy(e,e.bleedDamage,e.bleedBy,{flags:{bleed:true}},now);
+      if (e.hp<=0||!(e.bleedUntil>0)||e.bleedTick>e.bleedUntil||e.bleedTick>now) continue;
+      e.bleedTick+=1000;
+      this.damageEnemy(e,e.bleedDamage,e.bleedBy,{flags:{bleed:true}},now);
     }
   },
   fireZone(z,owner,now){
@@ -597,8 +689,9 @@ const methods={
     if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1]);
   },
   bleed(e,by,dmg,now,ms=3000){
-    if (!(e.bleedUntil>now)) e.bleedTick=now+1000;
-    e.bleedUntil=now+ms;e.bleedBy=by;e.bleedDamage=Math.max(e.bleedUntil>now?e.bleedDamage||0:0,dmg);
+    const active=e.bleedUntil>now;
+    if (!active) e.bleedTick=now+1000;
+    e.bleedUntil=now+ms;e.bleedBy=by;e.bleedDamage=Math.max(active?e.bleedDamage||0:0,dmg);
   },
   applyMark(e,m,by,now,base){
     if (m.tag==='eye') {const r=this.reward(by);if (r) r.marks=(r.marks||[]).concat([{id:e.id,x:e.x,y:e.y,tag:'eye'}]);return;}

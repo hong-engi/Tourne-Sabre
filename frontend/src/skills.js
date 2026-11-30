@@ -41,7 +41,7 @@ export function setSkillPause(player,paused,now) {
         Object.keys(obj).forEach(key=>{
           const value=obj[key];
           if(typeof value==='number'&&Number.isFinite(value)){
-            const timestamp=maps.has(parent)||parent==='bloodlust'||/Until$|At$/.test(key)||['at','until','born','start','next','t'].includes(key);
+            const timestamp=maps.has(parent)||(parent==='bloodlust'||parent==='bloodiedBlade')||/Until$|At$/.test(key)||['at','until','born','start','next','t'].includes(key);
             const zeroIsTime=parent==='castAt'||['born','start','t'].includes(key);
             if(timestamp&&(value>0||zeroIsTime))obj[key]+=elapsed;
           }else if(value&&typeof value==='object')visit(value,key);
@@ -62,12 +62,17 @@ export function spellFor(player,code) {
   if (slot<0) return null;
   return SPELLS.find(s=>s.id===(player.spells||DEFAULT_SPELLS)[slot]) || null;
 }
+function spinModifier(player,mod,now) {
+  const cooling=mod.own.overloadSpin?(player.loadout||DEFAULT_SKILLS)
+    .filter(id=>Math.max(player.skills.cooldowns[id]||0,player.skills.book?.chargeAt[id]||0)>now).length:0;
+  return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
+}
 function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?V.endlessDance.spin:1);
-  const rate=mod.spin*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
-  return Math.max(60,Math.round(Q_SPIN_MS/Math.max(1,rate)));
+  const rate=spinModifier(player,mod,now)*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
+  return Math.max(60,Math.round(Q_SPIN_MS/Math.max(mod.own.heavySwing?.05:1,rate)));
 }
 function cooldownOf(player,id) {
   if (player.noCooldown) return 0;
@@ -248,6 +253,12 @@ export function addKills(player,count,now) {
   const stacks=Math.min(V.bloodlust.max,s.bloodlust.filter(t=>t>now).length+count);
   s.bloodlust=Array(stacks).fill(now+V.bloodlust.durationMs);
 }
+export function addBloodiedBladeKills(player,count,now) {
+  if (!count||!modifiers(player.augments).own.bloodiedBlade) return;
+  const s=player.skills,v=V.bloodiedBlade;
+  const stacks=(s.bloodiedBlade||[]).filter(until=>until>now);
+  s.bloodiedBlade=stacks.concat(Array(Math.min(count,v.maxStacks)).fill(now+v.durationMs)).slice(-v.maxStacks);
+}
 export function updateWeapon(player,now,dt) {
   const s=player.skills,mod=modifiers(player.augments);
   recharge(player,now);
@@ -267,7 +278,9 @@ export function updateWeapon(player,now,dt) {
   const revMs=s.reverseDur||Q_SPIN_MS;
   const revTotalMs=revMs*(mod.own.xQ01?V.xQ01.turns:1);
   const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revTotalMs))) : 0;
-  let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus)*mod.lengthScale*book.length;
+  const bloodiedLength=(s.bloodiedBlade||[]).filter(until=>until>now).length*V.bloodiedBlade.length;
+  const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
+  let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length;
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
@@ -278,7 +291,7 @@ export function updateWeapon(player,now,dt) {
   const twinPower=skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?skillDef('accel').spinScale:1)*s.direction*mod.spin*spinBoost)*spinSlow;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?skillDef('accel').spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*skillDef('thrust').distance*mod.reach;
@@ -368,6 +381,11 @@ export function updateWeapon(player,now,dt) {
   bookBlades(player,now,dt,blades);
   player.combatState.boomerang=!!s.boomerang;
   player.combatState.mainHidden=!blades.some(b=>b.blade==='main');
+  if(mod.own.ironOrbit){
+    player.combatState.nebula=blades.some(b=>b.blade.startsWith('sk-nebula-'));
+    player.combatState.kingsMarch=blades.some(b=>b.blade.startsWith('sk-kingsMarch-'));
+    player.combatState.giantRainbow=blades.some(b=>b.blade.startsWith('sk-giantRainbow-'));
+  }
   player.blades=blades;
 }
 // Same rectangle test the server uses, for client-only checks (harvest).

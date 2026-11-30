@@ -1,7 +1,7 @@
 import {Player,Item} from './object';
 import {map} from './map';
 import {addEffect} from './mapdraw';
-import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
+import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
@@ -176,6 +176,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     chainRefund(me,count,performance.now());
     executeRefund(me,result.thrustKills,performance.now());
     addKills(me,kills,performance.now());
+    addBloodiedBladeKills(me,result.kills,performance.now());
     if(result.xp){addEffect('pickup',me.pos,`+${result.xp} XP`);gainXp(me,result.xp);}
     showHeal(me,result.healFeedback??result.heal,performance.now());
     if(result.shieldGained)addEffect('shield',me.pos,'보호막');

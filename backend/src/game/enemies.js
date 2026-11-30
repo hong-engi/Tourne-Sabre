@@ -505,48 +505,61 @@ class EnemyArena {
   // explosions, reflected shots) splits, explodes and pays XP the same way.
   damageEnemy(e,amount,credit,info={},now=this.lastTime ?? 0) {
     if (!e || e.hp<=0 || amount<=0 || now<(e.invulnUntil||0)) return;
-    // 날카로운 눈: every hit a player lands can crit, not only blade hits already
-    // resolved in attack()'s strike(); skip hits that already rolled there.
-    let allCritChainMod=null;
-    if (credit && !info.critRolled && !info.flags?.crit) {
-      info={...info,critRolled:true};
-      const attacker=this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
-      if (mod && mod.allCritChance>0 && this.random()<mod.allCritChance) {
-        const excessCrit=Math.max(0,mod.allCritChance-1);
-        amount=Math.round(amount*(mod.critDamage+excessCrit*.5));
-        info={...info,flags:{...(info.flags||{}),crit:true}};
-        if (mod.own.critChain && info.flags.aug!=='critChain') allCritChainMod=mod;
-      }
-    }
     // Centipede segments share the head's health; one blade pass that crosses
     // several segments still lands only once.
     if (TYPES[e.type].sharesHp) {
       const head=this.byId(e.parentId);
       if (!head) return;
-      const key=`${this.attackSerial}|${info.flags&&info.flags.blade||'main'}|${credit}`;
+      const key=`${this.attackSerial}|${info.blade||info.flags?.blade||'main'}|${credit}`;
       if (head.lastShared===key&&info.sweep) return;
       head.lastShared=key;
       return this.damageEnemy(head,amount,credit,{...info,hitTarget:{id:e.id,x:e.x,y:e.y}},now);
     }
+    const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
+    const spread=info.flags?.aug==='overkill';
+    if (mod&&!spread) {
+      const state=this.attackState.get(credit);
+      const rhythm=mod.own.battleRhythm&&state?.battleRhythmUntil>now?V.battleRhythm.damage:0;
+      const wall=(mod.own.wallPassage||mod.own.wallCitadel)?this.wallDamageBonus(attacker,now,!!info.sword):0;
+      const execution=mod.own.deathSentence&&(e.tier==='boss'||e.tier==='elite')&&e.hp<=e.hpmax*V.deathSentence.hpBelow?V.deathSentence.damage:1;
+      amount=Math.round(amount*(1+(info.swordBonus||0)+rhythm+wall)*execution);
+    }
+    let allCritChainMod=null;
+    if (mod&&!info.critRolled&&!info.flags?.crit) {
+      const chance=mod.allCritChance+this.conditionalCrit(attacker,mod,e,now);
+      if (chance>0&&this.random()<chance) {
+        amount=Math.round(amount*(mod.critDamage+Math.max(0,chance-1)*.5));
+        info={...info,flags:{...info.flags,crit:true}};
+        if (mod.own.critChain&&info.flags.aug!=='critChain') allCritChainMod=mod;
+      }
+    }
+    if (info.sweep&&mod?.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=e.hpmax*V.guillotine.hpBelow) amount=Math.max(amount,e.hp);
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.type==='stalker'&&amount>0) e.ramp=0;
     if (e.hp-amount<=0&&bestiary.AI[e.type]&&bestiary.onLethal(this,e,amount-e.hp,now)) {
       const r=this.reward(credit);
       if (r) r.hits.push({id:e.id,x:e.x,y:e.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:false,...info.flags});
-      return;
+      return amount;
     }
     // Every point of damage a player lands, for vampLord and brink.
     if (credit) this.dealtBy.set(credit,(this.dealtBy.get(credit)||0)+Math.min(amount,e.hp));
+    const overkill=Math.max(0,amount-e.hp);
     e.hp=Math.max(0,e.hp-amount);
     const r=this.reward(credit),hit=info.hitTarget||e;
     if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
-    if (e.hp===0) this.onKilled(e,credit,now,info);
+    if (e.hp===0) this.onKilled(e,credit,now,{...info,overkill});
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
         .sort((a,b)=>Math.hypot(a.x-hitAt.x,a.y-hitAt.y)-Math.hypot(b.x-hitAt.x,b.y-hitAt.y)).slice(0,V.critChain.targets);
       for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(amount*V.critChain.power)),credit,{flags:{lightning:true,aug:'critChain',fromX:hitAt.x,fromY:hitAt.y}},now);
     }
+    return amount;
+  }
+  conditionalCrit(player,mod,e,now) {
+    const opening=mod.own.criticalOpening&&(e.stunUntil>now||e.skSlowUntil>now||e.exhaustUntil>now)?V.criticalOpening.chance:0;
+    const missing=player.hpmax>0?Math.max(0,1-player.hp/player.hpmax):0;
+    return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0);
   }
   onKilled(e,credit,now,info={}) {
     // Unfired attacks die with their owner; its parts collapse with it.
@@ -588,6 +601,16 @@ class EnemyArena {
       }
     }
     const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
+    if (mod?.own.battleRhythm) {
+      const state=this.combatState(credit,killer.lv),v=V.battleRhythm;
+      const kills=(state.battleRhythmKills||[]).filter(k=>now-k.at<=v.windowMs&&k.id!==e.id);
+      kills.push({at:now,id:e.id});
+      if (kills.length>=v.kills) {
+        state.battleRhythmUntil=now+v.durationMs;
+        kills.length=0;
+      }
+      state.battleRhythmKills=kills;
+    }
     // A bomber cut down before its fuse runs out is defused: no blast.
     this.onSkillKill(e,credit,killer,mod,now,info.flags);
     // 들불: the fire jumps to the two nearest enemies within 220.
@@ -615,6 +638,16 @@ class EnemyArena {
     // Augment blasts never start a fresh blast, except chainReaction's one
     // half-strength second generation.
     const flags=info.flags||{},generated=!!(flags.aug||flags.lightning);
+    if (mod?.own.overkill&&info.overkill>0&&flags.aug!=='overkill') {
+      const v=V.overkill;
+      const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&!(o.invulnUntil>now)&&!TYPES[o.type].sharesHp)
+        .sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,v.targets);
+      const total=Math.round(info.overkill*v.power);
+      targets.forEach((target,i)=>{
+        const amount=Math.floor(total/targets.length)+Number(i<total%targets.length);
+        this.damageEnemy(target,amount,credit,{critRolled:true,flags:{lightning:true,aug:'overkill',fromX:e.x,fromY:e.y}},now);
+      });
+    }
     if (mod && mod.chainReaction && (!generated || flags.aug==='chain1')) {
       const second=flags.aug==='chain1';
       const amount=Math.round(stats(killer.lv||1,killer.augments).damage*mod.damageScale*(second?V.chainReaction.secondPower:V.chainReaction.power));
@@ -643,6 +676,7 @@ class EnemyArena {
   }
   // Stops a dash-type move (exhaust): no velocity, no dash invulnerability, short recovery.
   cancelDash(e,now) {
+    if (!DASH_PHASES.has(e.phase)) return;
     e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;e.passThrough=false;e.invulnUntil=0;
     e.chargeElapsed=null;e.dashSweeping=false;e.rushLeft=0;
     e.phase='recover';e.phaseUntil=now+500;
@@ -765,7 +799,7 @@ class EnemyArena {
       const target=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<spell.radius+e.r)
         .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
       if (target) {
-        this.playerInfo.set(id,{augments:player.augments||[],lv:player.lv||1});
+        this.playerInfo.set(id,player);
         const lv=player.lv||1,full=spell.damage+spell.damagePerLevel*lv;
         const low=e=>modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1;
         const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
@@ -788,7 +822,7 @@ class EnemyArena {
     this.playerCorrections=[];
     this.blasts=this.blasts.filter(b=>now-b.at<700);
     const living=players.filter(p=>p.hp>0);
-    living.forEach(p=>this.playerInfo.set(String(p._id),{augments:p.augments||[],lv:p.lv||1}));
+    living.forEach(p=>this.playerInfo.set(String(p._id),p));
     players = living.filter(p => !p.choosingAugment);
     const dt = this.lastTime === null ? .1 : Math.min(.15, Math.max(0, (now - this.lastTime) / 1000));
     this.lastTime = now;
@@ -951,7 +985,7 @@ class EnemyArena {
       }
       // Exhausted enemies cannot dash/lunge/charge: an ongoing dash is cut short.
       const exhausted=now<(e.exhaustUntil||0);
-      if (exhausted&&DASH_PHASES.has(e.phase)) this.cancelDash(e,now);
+      if (exhausted) this.cancelDash(e,now);
       if(e.stunUntil>now){e.vx=0;e.vy=0;}
       else if (spec.fixed) {
         e.vx=0;e.vy=0;
@@ -960,7 +994,7 @@ class EnemyArena {
       } else if (bestiary.AI[e.type]) {
         bestiary.AI[e.type](this,e,ctx);
         if (e.hp<=0) return;
-        if (exhausted&&DASH_PHASES.has(e.phase)) this.cancelDash(e,now);
+        if (exhausted) this.cancelDash(e,now);
       } else if (e.parentId&&!TYPES[e.type].unlock) {
         e.vx=0;e.vy=0;
       } else if (e.type === 'charger') {
@@ -1398,7 +1432,7 @@ class EnemyArena {
     // threw away every blade pose it carried.
     if (now-(this.lastAttack.get(id) ?? -Infinity)<15) return {hits:[],xp:0};
     this.lastAttack.set(id,now);
-    this.playerInfo.set(id,{augments:player.augments||[],lv:player.lv||1});
+    this.playerInfo.set(id,player);
     const state=this.combatState(id,player.lv||1),ignited=now<state.igniteUntil;
     if (mod.reverse && skill.reverseToken!==state.token) {state.token=skill.reverseToken;state.charges=V.reverse.hits;}
     const bossMult=(player.bossBuffUntil||0)>now?1.25:1;
@@ -1416,7 +1450,11 @@ class EnemyArena {
     const turretStates=state.turretStates||(state.turretStates=new Map());
     const strike=(e,pose,blade)=>{
       const source=/^turret-\d+/.exec(blade);
-      const state=source?this.combatState(source[0],player.lv,turretStates):this.combatState(id,player.lv);
+      const ownerState=this.combatState(id,player.lv);
+      const state=source?this.combatState(source[0],player.lv,turretStates):ownerState;
+      const hitTarget=TYPES[e.type].sharesHp?this.byId(e.parentId):e;
+      if (!hitTarget||hitTarget.hp<=0||e.invulnUntil>now||hitTarget.invulnUntil>now) return;
+      if (hitTarget!==e&&hitTarget.lastShared===`${this.attackSerial}|${blade}|${id}`) return;
       const origin={x:pose.x??player.x,y:pose.y??player.y};
       const dx=e.x-origin.x,dy=e.y-origin.y,distance=Math.hypot(dx,dy)||1;
       const turret=/^turret-\d+$/.test(blade),main=blade==='main'||turret,caster=main;
@@ -1427,6 +1465,8 @@ class EnemyArena {
       // sword orbiting the player (not orbs, dolls or blades flying on their own).
       const local=blade.split('/').pop();
       const tipBlade=caster||(pose.x==null&&!/^orb-/.test(local)&&!local.startsWith('sk-heart-'));
+      const sword=orbIndex(blade)<0&&!local.startsWith('sk-heart-');
+      const inner=sword&&localY>-player.r-pose.sw_r;
       const tip=tipBlade && localY < -player.r-pose.sw_r-pose.sw_h*.3;
       let factor=caster?(turret?TURRET_DAMAGE:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
@@ -1453,8 +1493,14 @@ class EnemyArena {
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=V.firstBeat.damage;
       // Critical hits: chance from the crit augments, x2 base damage.
       let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0);
+      critChance+=this.conditionalCrit(player,mod,hitTarget,now);
+      if (!sword&&!mod.own.critConversion) {
+        if (mod.own.bleedingEdge) critChance-=V.bleedingEdge.chance;
+        if (mod.own.critHarvest) critChance-=V.critHarvest.chance;
+      }
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
-      const crit=critChance>0&&this.random()<critChance;
+      const guaranteed=sword&&mod.own.decisiveHit&&(ownerState.decisiveHits||0)>=V.decisiveHit.hits;
+      const crit=guaranteed||(critChance>0&&this.random()<critChance);
       if (crit) {
         const excessCrit=Math.max(0,critChance-1);
         factor*=mod.critDamage+excessCrit*.5;
@@ -1464,14 +1510,18 @@ class EnemyArena {
       if (riposte && main) factor*=V.riposte.damage;
       const hook={now,main,tip,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       factor*=this.strikeHooks(player,state,mod,e,hook);
-      let damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
-      // 단두대: at or below 20% (or knocked below it by this hit) dies; bosses are exempt.
-      if (mod.guillotine && TYPES[e.type].tier!=='boss' && e.hp-damage<=e.hpmax*V.guillotine.hpBelow) damage=Math.max(damage,e.hp);
+      const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
       const at={x:e.x,y:e.y};
       const flags=main?{}:{blade};if (crit) flags.crit=true;
-      this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags},now);
+      const swordBonus=(sword&&mod.own.heavySwing?V.heavySwing.damage:0)+(inner&&mod.own.closeCombat?V.closeCombat.damage:0);
+      const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus},now);
       hook.after.forEach(fn=>fn());
-      if (crit) this.critEffects(id,player,state,mod,e,at,damage,base,dx/distance,dy/distance,now);
+      if (landed&&sword&&mod.own.decisiveHit) ownerState.decisiveHits=guaranteed?0:(ownerState.decisiveHits||0)+1;
+      if (landed&&crit&&sword) {
+        if (mod.own.bleedingEdge&&hitTarget.hp>0) this.bleed(hitTarget,id,Math.round(stats(player.lv,player.augments).damage*V.bleedingEdge.power),now,V.bleedingEdge.durationMs);
+        if (mod.own.critHarvest) this.sk(ownerState).refunds.push({longest:true,ms:V.critHarvest.refundMs});
+      }
+      if (landed&&crit) this.critEffects(id,player,state,mod,e,at,landed,base,dx/distance,dy/distance,now);
       if(caster&&(pose.thrustPhase||skill.thrust)&&e.hp>0)e.stunUntil=Math.max(e.stunUntil||0,now+skillDefs.thrust.stunMs);
       if (mod.stormMath && ++state.stormHits>=V.stormMath.hits) {
         state.stormHits=0;
@@ -1667,9 +1717,9 @@ class EnemyArena {
     const otherHeal=mod.vampireHeal*(player.hpmax||100)*kills+lord+brinkHeal+critHeal;
     const heal=Math.round((otherHeal+breathHeal)*healScale)+extra.heal;
     const healFeedback=mod.breather ? heal : Math.round(otherHeal*healScale)+extra.heal;
-    return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
+    return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
       heal,healFeedback,
-      shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],
+      shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,...(orbs?{orbs:orbs.up.slice()}:{})};
   }
   // Follow-ups of a critical sword hit (critHeal/critChain/critShock/critBurst).

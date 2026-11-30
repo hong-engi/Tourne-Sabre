@@ -217,7 +217,14 @@ export function applyBookResult(player,result,now){
   const s=player.skills;if(!s||!result)return;
   const b=bookState(s),mod=modifiers(player.augments);
   const loadout=player.loadout||DEFAULT_SKILLS;
-  const longest=()=>{let best=null;for(const id of loadout)if((s.cooldowns[id]||0)>now&&(!best||s.cooldowns[id]>s.cooldowns[best]))best=id;return best;};
+  const longest=()=>{
+    let best=null,bestAt=now;
+    for(const id of loadout){
+      const at=Math.max(s.cooldowns[id]||0,b.chargeAt[id]||0,id==='turret'?s.turretStock?.next||0:0);
+      if(at>bestAt){best=id;bestAt=at;}
+    }
+    return best;
+  };
   const refundOne=(id,ms,pct)=>{
     if(!id)return;
     const isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
@@ -257,6 +264,7 @@ export function applyBookResult(player,result,now){
   }
   if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
   const f=result.flags||{};
+  if(result.wallPassageMs)b.wallPassageUntil=now+result.wallPassageMs;
   if(f.nebula)b.nebulaUntil=now+f.nebula;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
   if(f.kingsMarch)b.blades.kingsMarch={count:V.kingsMarch.count,r:V.kingsMarch.radius,w:26,h:60,power:V.kingsMarch.power,until:now+f.kingsMarch,speed:1.8,angle:0};

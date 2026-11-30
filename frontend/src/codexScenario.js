@@ -24,6 +24,12 @@ export const SITUATIONS={
 
 // Hand-picked situations, on top of what the description implies.
 const OVERRIDES={
+  lightWrist:{far:true},bloodiedBlade:{enemyLowHp:.12,crowd:true},ironOrbit:{augments:['doubleEdge','extraBlade'],crowd:true},
+  closeCombat:{crowd:true},overloadSpin:{skills:['giant','accel'],cooldowns:true},decisiveHit:{crowd:true},
+  criticalOpening:{spells:['exhaust'],crowd:true},bleedingEdge:{augments:['critEdge'],crowd:true},
+  critHarvest:{skills:['giant','accel'],augments:['critEdge'],cooldowns:true},overkill:{enemyLowHp:.12,crowd:true},
+  deathSentence:{lowHp:0,enemyLowHp:.45,boss:true,lowBoss:true},battleRhythm:{enemyLowHp:.12,crowd:true},bloodPrice:{lowHp:.25,crowd:true},
+  wallLaunch:{crowd:true},wallPassage:{crowd:true},wallNet:{crowd:true},wallIntercept:{boss:true},wallCitadel:{crowd:true},
   bloodFuel:{lowHp:.5},xF07:{lowHp:.5},slam:{crowd:true},bloodSeal:{lowHp:.6},frostMail:{crowd:true},mirrorShield:{shooters:true},
   berserk:{lowHp:.45},brink:{lowHp:.28},chrono:{lowHp:.3,crowd:true},
   causalKnot:{nearDeath:true},immortal:{nearDeath:true},lifeAnchor:{nearDeath:true,crowd:true},oath:{nearDeath:true},guillotine:{enemyLowHp:.1},xD03:{enemyLowHp:.35},
@@ -64,14 +70,14 @@ export function scenarioFor(item){
   const loadout=[...wantSkills,...DEFAULT_SKILLS.filter(id=>!wantSkills.includes(id))].slice(0,4);
   const spells=[...wantSpells,...DEFAULT_SPELLS.filter(id=>!wantSpells.includes(id))].slice(0,2);
   // Augments with "A or B" need only one of them on the bar to cast.
-  const castSkills=item.section==='augment'&&!item.requiresAll?wantSkills.slice(0,1):wantSkills;
+  const castSkills=item.section==='augment'&&!item.requiresAll&&!extra.cooldowns?wantSkills.slice(0,1):wantSkills;
   const castSpells=item.section==='augment'&&!item.requiresAll&&castSkills.length?(extra.spells||[]):wantSpells;
   const autoCodes=[
     ...castSkills.map(id=>SKILL_CODES[loadout.indexOf(id)]),
     ...castSpells.map(id=>SPELL_CODES[spells.indexOf(id)]),
   ].filter(Boolean);
   const situations=[];
-  const setup={loadout,spells,augments:item.section==='augment'?(extra.augments||[]).concat([item.id]):[],lv:10,hpmax:150,pack:4,enemyHp:1,boss:false,far:false,frozen:false,shooters:false};
+  const setup={loadout,spells,augments:item.section==='augment'?(extra.augments||[]).concat([item.id]):[],lv:10,hpmax:150,pack:4,enemyHp:1,boss:false,lowBoss:!!extra.lowBoss,far:false,frozen:false,shooters:false};
   let hpRatio=1;
   if(extra.lowHp){hpRatio=extra.lowHp;situations.push(`${SITUATIONS.lowHp} (${Math.round(hpRatio*100)}%)`);}
   if(extra.nearDeath){hpRatio=.06;situations.push(SITUATIONS.nearDeath);}
@@ -84,5 +90,5 @@ export function scenarioFor(item){
   if(extra.bigHit){setup.hpmax=60;situations.push(SITUATIONS.bigHit);}
   if(extra.levelUp)situations.push(SITUATIONS.levelUp);
   if(extra.spells)situations.push(`${extra.spells.map(id=>SPELLS.find(s=>s.id===id)?.name||id).join('·')} 주문 자동 시전`);
-  return {loadout,spells,augments:setup.augments,autoCodes,setup,hpRatio,levelUp:!!extra.levelUp,situations};
+  return {loadout,spells,augments:setup.augments,autoCodes,setup,hpRatio,cooldowns:!!extra.cooldowns,levelUp:!!extra.levelUp,situations};
 }

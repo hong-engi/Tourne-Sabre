@@ -208,6 +208,17 @@ test('sword wall emerges from the caster and cuts and knocks back enemies withou
  const before=e.hp;
  e.x=0;e.y=-120;a.step([p],1250);assert.equal(before-e.hp,8,'hits the same enemy again within 0.5s');
 });
+test('두 겹 검벽 uses two server charges and connects the finite wall centers',()=>{
+ const a=arena(),p=pl(['swordWall','giant','accel','thrust'],['wallNet']);
+ a.attack({...p,bursts:[cast('swordWall'),cast('swordWall',{x:220}),cast('swordWall',{x:380})]},1000);
+ assert.equal(a.walls.length,2);
+ a.step([p],1300);
+ const net=a.state(1300).skillZones.find(z=>z.skill==='swordWallNet');
+ assert.ok(net);
+ assert.ok(Math.abs(net.x)<.001);
+ assert.equal(net.y,-120);
+ assert.equal(net.length,220);
+});
 test('spell and skill hooks: time shell on heal, fortress shield on giant, phoenix on boomerang, storm trail on ghost',()=>{
  const a=arena(),p=pl(['giant','boomerang','accel','thrust'],['timeShell','fortress','phoenix','stormTrail'],['ghost','heal']);
  a.attack(p,900);a.castSpell(p,'heal',1000);
