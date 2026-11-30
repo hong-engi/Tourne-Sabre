@@ -4,20 +4,41 @@ const rules=require('../../../frontend/src/gameRules');
 const p=(extra={})=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,augments:[],...extra});
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 
-test('every early offer starts at 39/45/15/1 and raises gold/prismatic odds until they appear',()=>{
- assert.deepEqual(rules.tierOdds({gold:0,prismatic:0}),{silver:39,gold:45,prismatic:15,transcendent:1});
- let pity={gold:0,prismatic:0};
- pity=rules.nextPity(pity,'silver');assert.deepEqual(rules.tierOdds(pity),{silver:24,gold:55,prismatic:20,transcendent:1});
- pity=rules.nextPity(pity,'gold');assert.deepEqual(pity,{gold:0,prismatic:2,transcendent:0});
- assert.deepEqual(rules.tierOdds(pity),{silver:29,gold:45,prismatic:25,transcendent:1});
- assert.deepEqual(rules.nextPity(pity,'prismatic'),{gold:0,prismatic:0,transcendent:0});
- const odds=rules.tierOdds({gold:20,prismatic:30});assert.equal(odds.silver+odds.gold+odds.prismatic+odds.transcendent,100);assert.ok(odds.silver>=0&&odds.gold>=0);
- assert.equal(rules.rollOffer([],seeded(1),undefined,{gold:0,prismatic:0}).tier,'silver');
+test('every offer uses the same odds and raises a missed tier until it appears',()=>{
+ const sum=o=>o.silver+o.gold+o.prismatic+o.transcendent;
+ const base=rules.tierOdds({});
+ assert.ok(Math.abs(sum(base)-100)<1e-9);
+ assert.ok(Math.abs(base.silver-40.04)<1e-9&&Math.abs(base.transcendent-6.3)<1e-9);
+ let pity=rules.nextPity({},'silver');
+ assert.deepEqual(pity,{gold:1,prismatic:1,transcendent:1});
+ assert.ok(rules.tierOdds(pity).gold>base.gold);
+ pity=rules.nextPity(pity,'gold');assert.deepEqual(pity,{gold:0,prismatic:2,transcendent:2});
+ assert.deepEqual(rules.nextPity(pity,'prismatic'),{gold:1,prismatic:0,transcendent:3});
+ const boss=rules.tierOdds({},true);
+ assert.equal(boss.silver,0);assert.ok(Math.abs(sum(boss)-100)<1e-9);
+ assert.ok(Math.abs(boss.gold-63.2146)<1e-9);
+ assert.equal(rules.rollOffer([],seeded(1),undefined,{}).tier,'silver');
+});
+test('long-run tier shares match the plan targets',()=>{
+ const random=seeded(9);let pity={},boss={};const n={},b={};
+ for(let i=0;i<40000;i++){
+  const t=rules.rollOffer([],random,undefined,pity).tier;n[t]=(n[t]||0)+1;pity=rules.nextPity(pity,t);
+  const u=rules.rollOffer([],random,undefined,boss,1,true);b[u.tier]=(b[u.tier]||0)+1;boss=rules.nextPity(boss,u.tier);assert.ok(u.boss);
+ }
+ assert.ok(Math.abs(n.gold/40000-.4)<.02&&Math.abs(n.prismatic/40000-.2)<.02&&Math.abs(n.transcendent/40000-1/12)<.015);
+ assert.equal(b.silver,undefined,'boss rewards are gold or better');
+ assert.ok(Math.abs(b.transcendent/40000-5/41)<.02);
+});
+test('level rewards come at Lv.2/4/6/8, then every 3 levels',()=>{
+ assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[0,1,1,2,2,3,3,4,4,4,5,6]);
+ assert.equal(rules.offerCount(8,1),5);
+ assert.deepEqual([2,4,5,6,7,8,9,10,11].map(rules.xpForLevel),[80,470,810,1230,1760,2400,3100,3900,4800]);
+ for(let l=1;l<40;l++){assert.equal(rules.levelForXp(rules.xpForLevel(l)),l);if(l>1)assert.equal(rules.levelForXp(rules.xpForLevel(l)-1),l-1);}
 });
 test('skill augments are offered only to players who brought that skill',()=>{
  const random=seeded(4),kit={skills:['dash','turret','slam','boomerang'],spells:['ghost','smite']};
  const offered=new Set();
- for(let i=0;i<400;i++)for(const tier of ['silver','gold','prismatic'])(rules.rollOffer([],()=>random(),kit,{gold:tier==='silver'?0:20,prismatic:tier==='prismatic'?40:0})?.options||[]).forEach(id=>offered.add(id));
+ for(let i=0;i<400;i++)for(const pity of [{},{gold:20},{prismatic:40},{gold:20,prismatic:40}])(rules.rollOffer([],()=>random(),kit,pity)?.options||[]).forEach(id=>offered.add(id));
  for(const id of ['cyclone','duration','reach','pierce','chain','tempest','quake','twin','execute','blinkStrike','wildfire','frenzy','mirror','pursuit'])assert.ok(!offered.has(id),id);
  for(const id of ['momentum','longThrow','turretTwin','aftershock','mirrorDash','pursuitDash'])assert.ok(offered.has(id),id);
  assert.deepEqual(rules.validSkills(['dash','dash','slam','turret']),rules.DEFAULT_SKILLS,'four different skills');

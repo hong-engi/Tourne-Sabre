@@ -156,3 +156,18 @@ test('over a real socket each tick delivers the shared state and the private rec
     await close(ctx, ...sockets);
   }
 });
+
+test('a boss reward is gold or better and shown before a waiting level reward', () => {
+  playerdb.addSync(join('boss1', 'pve'));
+  const p = progression.syncSync({ ...sync('boss1', false), xp: 80 });
+  assert.equal(p.lv, 2);
+  const levelOffer = p.augmentOffer;
+  assert.ok(levelOffer && !levelOffer.boss);
+  const after = progression.grantBossChoiceSync('boss1');
+  assert.ok(after.augmentOffer.boss, 'boss reward first');
+  assert.notEqual(after.augmentOffer.tier, 'silver');
+  progression.chooseSync('boss1', after.augmentOffer.options[0]);
+  const back = playerdb.get('boss1');
+  assert.equal(back.bossOffersPending, 0);
+  assert.ok(back.augmentOffer && !back.augmentOffer.boss, 'the level reward comes back');
+});

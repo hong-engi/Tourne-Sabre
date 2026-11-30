@@ -26,7 +26,7 @@ test('without a pending pick it lists owned augments only',()=>{
   expect(screen.queryByRole('button',{name:/다시 뽑기/})).not.toBeInTheDocument();
 });
 test('arrow keys held for movement do not scroll the panel',()=>{
-  render(<AugmentPicker hud={{lv:4,augments:['armor'],augmentOffer:null}} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
+  render(<AugmentPicker hud={{lv:2,augments:['armor'],augmentOffer:null}} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
   const close=screen.getByRole('button',{name:'닫기'});
   ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].forEach(key=>expect(fireEvent.keyDown(close,{key,code:key})).toBe(false));
 });
@@ -39,4 +39,9 @@ test('while choosing, owned augments collapse into chips with stack counts',()=>
   expect(screen.getByRole('button',{name:/실버 단단한 피부/})).toHaveTextContent('1/3회 선택');
   fireEvent.mouseEnter(owned.querySelector('.augment-chip'));
   expect(owned).toHaveTextContent('단단한 피부');
+});
+test('a boss reward offer is titled as a boss kill reward',()=>{
+  const hud={lv:2,bonusAugments:1,augments:[],augmentOffer:{tier:'gold',boss:true,options:['thorns','tip','chain'],rerolled:[]}};
+  render(<AugmentPicker hud={hud} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
+  expect(screen.getByRole('heading',{name:/보스 처치 보상/})).toBeInTheDocument();
 });

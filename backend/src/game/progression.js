@@ -90,10 +90,24 @@ function damageSync(id, amount, now = Date.now()) {
 function ensureOfferSync(id) {
   const p = playerdb.get(id);
   if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer || (p.augments || []).length >= rules.offerCount(p.lv,p.bonusAugments||0)) return p;
-  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p.tierPity, p.lv || 1);
+  // A boss reward is shown before a waiting level reward (AUGMENT_PLAN.md);
+  // the level offer it displaced comes back unchanged afterwards.
+  const boss = (p.bossOffersPending || 0) > 0;
+  if (!boss && p.stashedOffer) {
+    const stashed = p.stashedOffer;
+    p.stashedOffer = null;
+    // Keep it only while every card can still be taken after the boss pick.
+    const full = stashed.options.some(aid => {
+      const a = rules.AUGMENTS.find(x => x.id === aid);
+      return !a || rules.rank(p.augments, aid) >= rules.stackMax(a);
+    });
+    if (!full) { p.augmentOffer = stashed; return p; }
+  }
+  const pityKey = boss ? 'bossPity' : 'tierPity';
+  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss);
   if (!offer) return p;
   p.augmentOffer = offer;
-  p.tierPity = rules.nextPity(p.tierPity, offer.tier, { level: p.lv || 1 });
+  p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
   return p;
 }
 
@@ -149,6 +163,7 @@ function chooseSync(id, augment) {
   p.augments = [...p.augments, augment];
   const hpmax = rules.stats(p.lv, p.augments).hpmax;
   p.hpmax = hpmax;
+  if (p.augmentOffer.boss) p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);
   p.augmentOffer = null;
   // Glass cannon locks part of the bar; never let a pick kill the player.
   p.hp = Math.max(1, Math.min(rules.hpCap(hpmax, p.augments), p.hp + hpmax - prevHpmax));
@@ -159,6 +174,8 @@ function grantBossChoiceSync(id) {
   const p=playerdb.get(id);
   if (!p||p.hp<=0||p.mode==='pvp') return null;
   p.bonusAugments=(p.bonusAugments||0)+1;
+  p.bossOffersPending=(p.bossOffersPending||0)+1;
+  if (p.augmentOffer&&!p.augmentOffer.boss) {p.stashedOffer=p.augmentOffer;p.augmentOffer=null;}
   return ensureOfferSync(id);
 }
 

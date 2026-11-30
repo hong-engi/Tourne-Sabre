@@ -79,19 +79,13 @@ test('king\'s march blades are only accepted while the periodic augment is activ
  const other=arena(),q=pl(['crossScar','giant','accel','thrust']),f=foe(other,q,100,0);f.fixed=true;
  other.step([q],1100);f.x=100;f.y=0;other.attack({...q,poses:[blade]},1400);assert.equal(f.hp,1000,'not owned');
 });
-test('exclusive and combo augments need their skills equipped; transcendent odds increase at level 15',()=>{
+test('exclusive and combo augments need their skills equipped; owned transcendents are not offered again',()=>{
  const kit={skills:['crossScar','reverse','accel','thrust'],spells:['blink','heal']};
  const pick=id=>rules.AUGMENTS.find(a=>a.id===id);
  const open=(id,k=kit)=>{let seen=false;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for (let i=0;i<300&&!seen;i++){const o=rules.rollOffer([],rnd,k,{},20);seen=!!(o&&o.options.includes(id));}return seen;};
  assert.ok(open('xQ01'));assert.ok(!open('xQ01',{skills:['crossScar','giant','accel','thrust'],spells:['blink','heal']}),'needs reverse');
- assert.equal(rules.tierOdds({},{level:14,owned:[]}).transcendent,1);
- assert.equal(rules.tierOdds({},{level:15,owned:[]}).transcendent,2);
- assert.equal(rules.tierOdds({transcendent:20},{level:15,owned:[]}).transcendent,10);
- const ownedOdds=rules.tierOdds({},{level:20,owned:['causalKnot']});
- assert.equal(ownedOdds.transcendent,2);
- assert.equal(ownedOdds.prismatic,20);
- // Past the three staged picks, the late table applies and owned transcendents are not offered again.
+ // Owned transcendents are not offered again.
  const secondT=rules.rollOffer(['causalKnot','spin','haste'],()=>0.99,kit,{},20);
  assert.equal(secondT.tier,'transcendent');
  assert.ok(!secondT.options.includes('causalKnot'));
@@ -172,14 +166,10 @@ test('echoArt and timeSplitter snapshots expose echo metadata and causalKnot set
  assert.equal(r.flags.knotUsed,true);
 });
 
-test('early transcendent offers occupy exactly half the late base probability',()=>{
+test('the top of the roll is transcendent at any level',()=>{
   const kit={skills:['thrust','giant','dash','throw'],spells:['blink','heal']};
-  // The first three picks use staged tables, so start from three owned silvers.
-  const owned=['spin','haste','top'];
-  for (const lv of [3,6,9,12,14]) {
-    assert.equal(rules.tierOdds({}, {level:lv}).transcendent, rules.tierOdds({}, {level:15}).transcendent/2);
-    assert.equal(rules.rollOffer(owned,()=>.9899,kit,{},lv).tier,'prismatic');
-    const offer=rules.rollOffer(owned,()=>.99,kit,{},lv);
+  for (const lv of [2,6,9,14]) {
+    const offer=rules.rollOffer([],()=>.999,kit,{},lv);
     assert.equal(offer.tier,'transcendent');
     assert.equal(offer.options.length,3);
     assert.ok(rules.canChoose([],lv,offer.options[0],offer));

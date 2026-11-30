@@ -79,7 +79,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   }} role="dialog" aria-modal={!live} aria-labelledby="augment-title">
     <header className="augment-header">
       <div>
-        <h2 id="augment-title">{pending?<>증강 선택 {tier&&<span className="augment-tier-badge">{tier.name}</span>}</>:'획득한 증강'}</h2>
+        <h2 id="augment-title">{pending?<>{offer&&offer.boss?'보스 처치 보상':'증강 선택'} {tier&&<span className="augment-tier-badge">{tier.name}</span>}</>:'획득한 증강'}</h2>
         <p>Lv. {hud.lv} · {pending?`남은 선택 ${pending}회`:`${owned.length}개 보유`}</p>
       </div>
       <button className="augment-close" onClick={onClose}>{pending?'나중에 선택':'닫기'}</button>

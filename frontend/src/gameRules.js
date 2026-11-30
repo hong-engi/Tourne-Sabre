@@ -17,11 +17,18 @@ const TIERS = [
   {id:'prismatic',name:'프리즘',color:'#d6a2ff'},
   {id:'transcendent',name:'초월',color:'#ffffff'},
 ];
-const BASE_ODDS = {silver:39,gold:45,prismatic:15,transcendent:1};
-// From level 15: prismatic starts at 20, gold at 43, transcendent at 2 (+1 per
-// offer without one, up to 10).
-const LATE_LEVEL = 15, LATE_ODDS = {gold:43,prismatic:20,transcendent:2};
-const PITY_STEP = {gold:10,prismatic:5};
+// AUGMENT_PLAN.md: every offer uses the same odds from the first pick. Each
+// tier past silver keeps a miss counter n (offers since it last appeared);
+// its weight is base*(1+n(n+1)p^2/(1+p)) with p its long-run share, so a
+// streak of misses as long as its average gap doubles the weight. Silver is
+// fixed. Base weights were fitted so the long-run shares hit the targets
+// (gold 1 in 2.5, prismatic 1 in 5, transcendent 1 in 12).
+const TIER_ODDS = {silver:40.04,gold:36.91,prismatic:16.75,transcendent:6.30};
+const TIER_TARGET = {gold:.4,prismatic:.2,transcendent:1/12};
+// Boss kills offer gold or better from their own counters (24:12:5 long run).
+const BOSS_ODDS = {silver:0,gold:63.2146,prismatic:26.7468,transcendent:10.0386};
+const BOSS_TARGET = {gold:24/41,prismatic:12/41,transcendent:5/41};
+const PITY_TIERS = ['gold','prismatic','transcendent'];
 // Each of the three cards in an offer can be rerolled once.
 const OFFER_SIZE = 3;
 const CAPS = {damageReduction:.65};
@@ -156,28 +163,23 @@ function kitOf(loadout) {
 }
 function rank(owned,id) {return (owned || []).filter(x=>x===id).length;}
 function stackMax(a) {return a.stack ? (a.max || DEFAULT_STACK) : 1;}
-// Cumulative XP table for Lv.1..9 (~25 XP avg normal enemy kill, no free map pickups).
-// Lv.2: 80 (~3-4 kills), Lv.3: 230 (~1st augment), Lv.6: 1330 (~2nd), Lv.9: 3800 (~3rd).
-const LEVEL_XP_TABLE=[0,80,230,470,830,1330,1980,2800,3800];
+// Cumulative XP table for Lv.1..9 (AUGMENT_PLAN.md, first-boss rewards).
+// Augment picks at Lv.2/4/6/8 so the first boss (3:20) meets Lv.8-9 with four.
+// From Lv.9 the step keeps growing by 100 (800, 900, ...) instead of jumping.
+const LEVEL_XP_TABLE=[0,80,230,470,810,1230,1760,2400,3100];
+const LATE_XP_BASE=3100,LATE_XP_STEP=700,LATE_XP_GROWTH=50;
 function xpForLevel(level) {
   const lv=Math.max(1,Math.floor(Number(level)||1));
   if (lv<=LEVEL_XP_TABLE.length) return LEVEL_XP_TABLE[lv-1];
   const k=lv-LEVEL_XP_TABLE.length;
-  return 3800+1000*k+100*k*(k+1);
+  return LATE_XP_BASE+LATE_XP_STEP*k+LATE_XP_GROWTH*k*(k+1);
 }
 function levelForXp(xp) {
   xp=Number(xp);
   if (!Number.isFinite(xp)||xp<=0) return 1;
-  for (let i=LEVEL_XP_TABLE.length-1;i>=0;i--) {
-    if (xp>=LEVEL_XP_TABLE[i]) {
-      if (i<LEVEL_XP_TABLE.length-1) return i+1;
-      const extra=xp-3800;
-      const k=Math.floor((-11+Math.sqrt(121+extra/25))/2);
-      const lv=LEVEL_XP_TABLE.length+Math.max(0,k);
-      return xpForLevel(lv+1)<=xp?lv+1:lv;
-    }
-  }
-  return 1;
+  let lv=1;
+  while (lv<1000&&xpForLevel(lv+1)<=xp) lv++;
+  return lv;
 }
 // Arena XP pickups: fewer on the map, and mostly small chips so early levels
 // come at a slower pace. Weights: chip 1-3 (60%), gem 4-7 (28%),
@@ -189,7 +191,15 @@ function rollPickupXp(rand=Math.random) {
   const row=PICKUP_XP_TABLE.find(t=>r<t[0])||PICKUP_XP_TABLE[PICKUP_XP_TABLE.length-1];
   return row[1]+Math.floor(rand()*(row[2]-row[1]+1));
 }
-function offerCount(level,bonus=0) {return Math.floor(level/3)+Math.max(0,Math.floor(Number(bonus)||0));}
+// Level rewards at Lv.2/4/6/8 (four before the first boss), then every 3 levels
+// (11, 14, ...). Boss rewards come on top through `bonus`.
+const EARLY_REWARD_LEVELS=[2,4,6,8],LATE_REWARD_EVERY=3;
+function levelRewards(level) {
+  const lv=Math.max(0,Math.floor(Number(level)||0));
+  const early=EARLY_REWARD_LEVELS.filter(at=>lv>=at).length;
+  return early+Math.max(0,Math.floor((lv-EARLY_REWARD_LEVELS[EARLY_REWARD_LEVELS.length-1])/LATE_REWARD_EVERY));
+}
+function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.floor(Number(bonus)||0));}
 function available(a,owned,loadout) {
   const kit=kitOf(loadout);
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
@@ -205,34 +215,32 @@ function canChoose(owned,level,id,offer,bonus=0) {
   if (!a || owned.length>=offerCount(level,bonus) || rank(owned,id)>=stackMax(a)) return false;
   return !!offer && (offer.options || []).includes(id);
 }
-// `late` is {level, owned}: early transcendent odds are half the late base rate.
-function tierOdds(pity,late) {
-  if (late&&late.staged&&Array.isArray(late.owned)) {
-    const idx=late.owned.length;
-    if (idx===0) return {silver:90,gold:10,prismatic:0,transcendent:0};
-    if (idx===1) return {silver:15,gold:75,prismatic:10,transcendent:0};
-    if (idx===2) return {silver:0,gold:55,prismatic:40,transcendent:5};
-  }
-  const lv=(late&&late.level)||0,isLate=lv>=LATE_LEVEL;
-  const base=isLate?LATE_ODDS:BASE_ODDS;
-  const transcendent=isLate?Math.min(10,LATE_ODDS.transcendent+((pity&&pity.transcendent)||0)):BASE_ODDS.transcendent;
-  const prismatic=Math.min(100-transcendent,Math.min(45,base.prismatic+PITY_STEP.prismatic*((pity&&pity.prismatic)||0)));
-  const gold=Math.min(100-prismatic-transcendent,base.gold+PITY_STEP.gold*((pity&&pity.gold)||0));
-  return {silver:100-prismatic-gold-transcendent,gold,prismatic,transcendent};
+// Odds in percent for the next offer. `pity` holds the miss counters of the
+// matching history (level offers or boss offers), `boss` picks the boss table.
+function tierOdds(pity,boss) {
+  const base=boss?BOSS_ODDS:TIER_ODDS,target=boss?BOSS_TARGET:TIER_TARGET;
+  const weights={silver:base.silver};
+  let total=base.silver;
+  PITY_TIERS.forEach(id=>{
+    const n=Math.max(0,Number(pity&&pity[id])||0),p=target[id];
+    weights[id]=base[id]*(1+n*(n+1)*p*p/(1+p));
+    total+=weights[id];
+  });
+  const odds={};
+  TIERS.forEach(t=>{odds[t.id]=total>0?weights[t.id]/total*100:0;});
+  return odds;
 }
-// A gold resets the gold counter, a prismatic (or transcendent) resets both.
-function nextPity(pity,tier,late) {
-  const gold=(pity&&pity.gold)||0,prismatic=(pity&&pity.prismatic)||0,t=(pity&&pity.transcendent)||0;
-  const nextT=tier==='transcendent'?0:(late&&late.level>=LATE_LEVEL?t+1:t);
-  if (tier==='prismatic'||tier==='transcendent') return {gold:0,prismatic:0,transcendent:nextT};
-  if (tier==='gold') return {gold:0,prismatic:prismatic+1,transcendent:nextT};
-  return {gold:gold+1,prismatic:prismatic+1,transcendent:nextT};
+// The tier that appeared resets its counter; every other counter goes up.
+function nextPity(pity,tier) {
+  const next={};
+  PITY_TIERS.forEach(id=>{next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;});
+  return next;
 }
-function rollTier(pity,random,late) {
-  const odds=tierOdds(pity,late);
+function rollTier(pity,random,boss) {
+  const odds=tierOdds(pity,boss);
   let roll=random()*100;
-  const hit=TIERS.find(t=>(roll-=odds[t.id])<0);
-  return (hit||TIERS[0]).id;
+  const hit=TIERS.find(t=>odds[t.id]>0&&(roll-=odds[t.id])<0);
+  return (hit||TIERS.slice().reverse().find(t=>odds[t.id]>0)||TIERS[0]).id;
 }
 // Pick OFFER_SIZE augments of one tier the player can still take. `avoid`
 // (the previous options on a reroll) is skipped while enough others remain.
@@ -250,15 +258,18 @@ function offerOptions(owned,tier,random,avoid=[],loadout) {
   }
   return pick;
 }
-function rollOffer(owned,random=Math.random,loadout,pity,level=0) {
+// `boss` offers come from a boss kill: gold or better, and the boss counters.
+function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false) {
   owned=owned || [];
-  const tier=rollTier(pity,random,{level,owned,staged:true});
-  // Fall back to another tier if this one has nothing left to offer.
-  const order=[tier].concat(TIERS.map(t=>t.id).filter(id=>id!==tier));
+  const tier=rollTier(pity,random,boss);
+  // Fall back to another tier if this one has nothing left to offer; a boss
+  // offer tries the higher tiers first and silver only as a last resort.
+  const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
+  const order=[tier].concat(boss?rest.filter(id=>id!=='silver').concat(['silver']):rest);
   for (let k=0;k<order.length;k++) {
     const id=order[k];
     const options=offerOptions(owned,id,random,[],loadout);
-    if (options.length) return {tier:id,options,rerolled:options.map(()=>false),seen:[]};
+    if (options.length) return {tier:id,options,rerolled:options.map(()=>false),seen:[],boss:!!boss};
   }
   return null;
 }
@@ -390,4 +401,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={AUGMENT_VALS,worldLimit,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,LATE_LEVEL,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,BASE_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage};
+module.exports={AUGMENT_VALS,worldLimit,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage};
