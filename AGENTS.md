@@ -50,6 +50,10 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 - When the user says enemy notes or feedback are ready, follow LAB.md and the linked skills ([enemy-lab-workflow](.agents/skills/enemy-lab-workflow/SKILL.md), [feedback-workflow](.agents/skills/feedback-workflow/SKILL.md)). Preserve unresolved user text. Completed enemy memos are removed under the cleanup rule below; skill/spell/augment feedback, ideas and play memos are also deleted once applied and verified ([MEMO.md](MEMO.md) “수정 후 삭제”).
 - `/lab-check`, `$lab-check`, 또는 “Lab 메모 확인·수정” 요청은 [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md)를 실행한다. 모든 Lab 메모를 확인·반영하고, **구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 `done`으로 남겨 두지 말고 삭제한다.** 미완료 메모와 작업 중 사용자가 변경한 메모는 원문을 보존한다. 이 완료 메모 정리는 별도 확인 없이 수행한다.
 - New enemies, skills, spells and augments must be checked in their Lab tab before they count as done.
+- **스킬·주문·증강을 새로 추가할 때는 무조건 Lab 등록 과정을 거친다.** Lab 목록에 자동으로 나타나는 것만으로는 부족하며, 아래를 마치기 전에는 완료로 보지 않는다.
+  1. Lab의 해당 탭(`?lab&tab=skill|spell|augment&item=<id>`)에서 카드 미리보기와 훈련장 이펙트를 확인한다. 미리보기가 맞지 않으면 항목의 `fx`/`move`/`blades` 데이터나 `codexCatalog.js`/`codexPreview.js`를, 발동 조건이 필요하면 `codexScenario.js`를 고친다([LAB.md](LAB.md) “Trigger situations”).
+  2. 수치는 엔진 코드에 직접 쓰지 않고 `gameRules.js`/`skillBook.js`의 항목 정의(증강은 `vals`)에 두어 Lab의 계수 편집에 나오게 한다.
+  3. 증강은 [augmentGroups.js](frontend/src/augmentGroups.js)의 `TAGS`에 id를 넣어 컨셉도 정한다(빠지면 `미분류`로 표시된다). 기존 증강의 상위형이나 하위형이면 `UPGRADES`에도 약한 것부터 순서대로 넣는다.
 
 ### Skill, spell and augment descriptions
 
