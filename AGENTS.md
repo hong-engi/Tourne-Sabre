@@ -82,7 +82,7 @@ The user wants subagents used by default in this project (this counts as their e
 
 ### Claude Code
 
-Use the agent definitions in `~/.claude/agents/` with their existing model assignments:
+Use the agent definitions committed in `.claude/agents/` (`explorer.md`, `implementer.md`, `test-runner.md`) with their model assignments. They are in the repository so cloud sessions get them too; project definitions take precedence over same-named ones in `~/.claude/agents/`, so edit the repository files to change them:
 
 - `explorer` (Haiku): locating code across many files, e.g. mapping each playtest/Lab memo to its `file:line`. Use it instead of reading widely in the main session.
 - `implementer` (Sonnet): a well-scoped change whose files no other in-flight work touches (e.g. a backend-only feature, `PauseMemo.js` + `playLog.js`). Brief it with goal, files, constraints, and done criteria.
