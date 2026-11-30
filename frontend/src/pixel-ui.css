@@ -1,0 +1,165 @@
+/* Pixel-art UI skin for the HUD, lobby, pickers, pause memo and touch controls.
+   Shared rules (matching the augment picker):
+   - one pixel unit is --px (3px, 2px on small parts);
+   - frames are four box-shadows (top/bottom/left/right, color --frame) so each
+     corner loses one pixel, plus an inset highlight (--hi) and shade (--lo);
+   - text is 12px or 24px Galmuri11, small labels 10px Galmuri9;
+   - no gradients, blur, or rounded corners; buttons sink one unit when pressed. */
+
+.game-shell { font-family: var(--font-pixel); }
+.game-shell textarea, .game-shell select { font-family: var(--font-pixel); }
+.game-shell { -webkit-font-smoothing: none; font-smooth: never; }
+
+/* ---------- frame utility ---------- */
+.skill-slot, .skill-tooltip, .experience-track, .lobby-card, .join-form input, .join-form button,
+.mode-badge, .mode-switch-btn, .mode-pill, .augment-open, .control-mode-toggle,
+.skill-picker, .skill-card, .skill-card-icon, .skill-picker-close, .pause-memo-text, .pause-memo-augments,
+.touch-skill-btn, .touch-joystick-base, .touch-joystick-knob, .run-summary {
+  --frame: #56736a;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo) !important;
+  background-image: none;
+  transition: none;
+}
+.join-form button:active:enabled, .mode-switch-btn:active:enabled, .augment-open:active,
+.skill-picker-close:active, .skill-card:active, .control-mode-toggle:active,
+.skill-slot.skill-ready:active, .touch-skill-btn.skill-ready:active { transform: translateY(var(--px)); }
+
+/* Dotted divider used by the augment picker: 3px dashes every 6px. */
+.lobby-rules, .skill-tooltip-cooldown {
+  border-top: 0 !important;
+  background-image: linear-gradient(90deg, #91b4a066 50%, transparent 0);
+  background-size: 6px 2px; background-repeat: repeat-x; background-position: top left;
+}
+
+/* ---------- skill bar ---------- */
+.skill-bar { gap: 8px; }
+.skill-slot { --px: 2px; --frame: var(--state-color); }
+.skill-cooldown { --frame: #3b4a5c; }
+.skill-paused { --frame: #46574e; }
+.skill-ready { animation: none; }
+.skill-active { --hi: #fff3c440; }
+.skill-slot kbd, .join-form .loadout-slot kbd { border: 0; background: var(--state-color, #82d9ba); color: #08141c; font: 10px/15px var(--font-pixel-sm); }
+.skill-cooldown kbd { background: #3b4a5c; color: #8794a4; }
+.skill-name { font: 10px/12px var(--font-pixel-sm); font-weight: 400; }
+.skill-detail { font: 10px/11px var(--font-pixel-sm); }
+.skill-cooldown-count { font: 700 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.skill-timer-track { height: 3px; background: #000a; }
+.skill-timer-track > span { transition: none; }
+.skill-charge-badge { border-radius: 0; font: 10px/12px var(--font-pixel-sm); box-shadow: 0 0 0 1px #000; }
+.skill-auto-badge, .touch-skill-auto { border-radius: 0; border: 0; padding: 1px 2px; background: #ffd87a; color: #2b2010; font: 10px/1 var(--font-pixel-sm); }
+.skill-icon-glyph { border-radius: 0; font: 700 12px var(--font-pixel); box-shadow: inset 2px 2px 0 #ffffff26, inset -2px -2px 0 #0006; }
+.skill-visual, .skill-active .skill-visual { text-shadow: none; }
+.skill-active .skill-icon { filter: drop-shadow(0 -2px 0 #ffdd87) drop-shadow(0 2px 0 #ffdd87); }
+
+/* ---------- skill tooltip ---------- */
+.skill-tooltip { --frame: #91b4a0; background: #09151d; font: 12px/1.5 var(--font-pixel); padding: 10px 12px; filter: drop-shadow(4px 4px 0 #000a); }
+.skill-tooltip-cooldown { font: 12px/1 var(--font-pixel); padding-top: 9px; }
+
+/* ---------- experience / threat HUD ---------- */
+.experience-label { font: 12px var(--font-pixel); text-shadow: 1px 1px 0 #000, 2px 2px 0 #0008; }
+.threat-hud { font: 12px var(--font-pixel); text-shadow: 1px 1px 0 #000; letter-spacing: 0; }
+.experience-track { --frame: #b39a5c; --px: 3px; height: 18px; padding: 3px; background: #08141e; }
+.experience-fill {
+  background: #eacb79;
+  box-shadow: inset 0 3px 0 #fff0b8, inset 0 -3px 0 #aa7b37;
+  background-image: linear-gradient(90deg, transparent calc(100% - 3px), #aa7b3799 0);
+  background-size: 12px 100%;
+  transition: none;
+}
+.touch-ui .experience-track { height: 12px; padding: 2px; --px: 2px; }
+.touch-ui .experience-fill { box-shadow: inset 0 2px 0 #fff0b8, inset 0 -2px 0 #aa7b37; }
+
+/* ---------- top-right mode HUD ---------- */
+.mode-badge, .mode-switch-btn, .mode-pill, .augment-open { --px: 2px; font: 12px/1 var(--font-pixel); padding: 5px 9px; background-color: #101d23; }
+.mode-pve { --frame: #82d9ba; }
+.mode-pvp { --frame: #ed9a7d; }
+.mode-switch-btn { --frame: #8fa785; background-color: #172b33; }
+.mode-switch-btn:hover:enabled { --frame: #d0e8af; background-color: #23404b; }
+.mode-switch-free { --frame: #ffd87a; background-color: #3b3018; }
+.mode-pill-stealth { --frame: #7eeeff; }
+.mode-pill-buff { --frame: #ffd87a; }
+.mode-pill-error { --frame: #ff9b87; }
+.augment-open { --frame: #8fa785; margin-left: 12px; }
+.augment-pending { --frame: #e7ca79; background-color: #3b3018; animation: px-blink 1s steps(2) infinite; }
+@keyframes px-blink { 50% { --frame: #fff3c4; color: #fff3c4; } }
+.control-toggle-on { --frame: #82d9ba; }
+
+/* ---------- lobby ---------- */
+.lobby-layer { background: #0e191f66; }
+.lobby-card { --frame: #5f8a72; --px: 3px; background: linear-gradient(#b7d993, #b7d993) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
+h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
+.lobby-kicker, .eyebrow, .join-form label, .loadout-label, .lobby-rules { font: 10px/1.4 var(--font-pixel-sm); letter-spacing: 1px; }
+.lobby-kicker > span { width: 6px; height: 6px; }
+.join-form input { --frame: #56736a; font: 12px var(--font-pixel); padding: 12px 14px; }
+.join-form input:focus { --frame: #b7d993; outline: none; }
+.join-form button { --frame: #8fb36d; --hi: #ffffff66; --lo: #3d6a2a88; font: 700 12px var(--font-pixel); letter-spacing: 1px; }
+.join-form button:hover:enabled { transform: none; --frame: #d0e8af; }
+.join-form button span { font-size: 12px; }
+.join-form .mode-option { --frame: #56736a; }
+.join-form .mode-option strong { font: 700 12px var(--font-pixel); }
+.join-form .mode-option span { font: 10px/1.3 var(--font-pixel-sm); }
+.join-form .mode-option.mode-selected { --frame: #b7d993; --hi: #b7d99333; }
+.join-form .loadout-slot { --frame: #56736a; --px: 2px; }
+.join-form .loadout-slot:hover:enabled { --frame: var(--slot-color); transform: translateY(-2px); }
+.join-form .loadout-slot kbd { --state-color: var(--slot-color); padding: 0 3px; }
+.join-form .loadout-slot span.loadout-slot-name { font: 10px/1.2 var(--font-pixel-sm); }
+.join-form .autocast-toggle { --frame: #48625a; --px: 2px; font: 10px/1.1 var(--font-pixel-sm); }
+.join-form .autocast-toggle.autocast-on { --frame: #ffd87a; }
+.join-form .autocast-toggle.autocast-spell.autocast-on { --frame: #9fd8ff; }
+.join-form .loadout-slots, .join-form .autocast-row { gap: 7px; }
+.control-mode-toggle { --px: 2px; font: 10px var(--font-pixel-sm); }
+.control-mode-toggle[aria-pressed="true"] { --frame: #82d9ba; }
+.run-summary { --frame: #d4b79055; --px: 2px; font: 12px/1.5 var(--font-pixel); background: #1c1a14; }
+.join-error { font: 12px var(--font-pixel); }
+
+/* ---------- skill picker (lobby loadout) ---------- */
+.skill-picker { --frame: #5f8a72; background: linear-gradient(var(--accent), var(--accent)) top / 100% 3px no-repeat, #102029; filter: drop-shadow(6px 6px 0 #07101899); }
+.skill-picker h2 { font: 700 24px/1.2 var(--font-pixel); }
+.skill-picker h2 kbd { border: 0; background: var(--accent); color: #08141c; font: 700 12px var(--font-pixel); }
+.skill-picker header p, .skill-card-desc { font: 12px/1.6 var(--font-pixel); }
+.skill-picker-close { --px: 2px; font: 12px var(--font-pixel); }
+.skill-picker-close:hover, .skill-picker-close:focus-visible { --frame: var(--accent); }
+.skill-picker-grid { gap: 14px; }
+.skill-card { --px: 2px; --frame: #40574f; }
+.skill-card:hover, .skill-card:focus-visible { --frame: var(--accent); transform: translateY(-2px); }
+.skill-card-selected { --frame: var(--accent); --hi: color-mix(in srgb, var(--accent) 35%, transparent); }
+.skill-card-icon { --px: 2px; --frame: #2d403a; }
+.skill-card-title { font: 700 12px var(--font-pixel); }
+.skill-card-tag { font: 10px var(--font-pixel-sm); }
+.skill-card-meta { font: 10px var(--font-pixel-sm); }
+
+/* ---------- pause memo ---------- */
+.pause-memo-augments { --px: 2px; --frame: #789783; background: #0b171d; }
+.pause-memo-text { --px: 2px; --frame: #789783; font: 12px/1.5 var(--font-pixel); }
+.pause-memo-text:focus { --frame: #c9b46a; outline: none; }
+.pause-memo-hint, .pause-memo-auto, .pause-memo-status, .pause-memo-shot { font: 12px var(--font-pixel); }
+.pause-memo-shot img { border-radius: 0; image-rendering: pixelated; }
+.pause-memo-actions .mode-switch-btn { font-size: 12px; padding: 8px 12px; }
+.pause-memo-mic.listening { --frame: #e0605f; }
+
+/* ---------- touch controls ---------- */
+.touch-joystick-base { --frame: #82d9ba88; --px: 4px; background: #0b181f99; }
+.touch-joystick-active .touch-joystick-base { --frame: #a8f0d4; }
+.touch-joystick-cross { border-radius: 0; border: 0; width: 66px; height: 66px;
+  background: linear-gradient(#82d9ba44, #82d9ba44) center / 100% 2px no-repeat, linear-gradient(#82d9ba44, #82d9ba44) center / 2px 100% no-repeat; }
+.touch-joystick-knob { --frame: #e6fff4; --px: 3px; --hi: #ffffff88; --lo: #2f7a6288; background: #6fc7a8; }
+.touch-skill-btn { --px: 2px; --frame: var(--state-color); }
+.touch-skill-btn.skill-spell { --px: 3px; }
+.touch-skill-btn.skill-cooldown { --frame: #3b4a5c; }
+.touch-skill-btn.skill-paused { --frame: #46574e; }
+.touch-skill-btn.skill-ready:active { background: #264943; }
+.touch-skill-autocast { --frame: #ffd87a; border-style: solid; }
+.touch-skill-charges { font: 10px/1 var(--font-pixel-sm); }
+.touch-skill-count, .touch-skill-active-time { font: 700 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.touch-skill-active-time { font: 10px/1 var(--font-pixel-sm); }
+.touch-skill-name { font: 10px/1 var(--font-pixel-sm); }
+.touch-skill-pad, .touch-skill-row { gap: 9px; }
+@media(max-width: 410px), (max-height: 430px) { .touch-skill-pad, .touch-skill-row { gap: 8px; } }
+h1 em { font-style: normal; }
+.mode-hud-row, .touch-ui .mode-hud-row { gap: 8px; }
+.mode-hud { gap: 9px; }

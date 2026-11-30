@@ -7,3 +7,16 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 ::selection { background: #b8e8a0; color: #13251e; }
 .game-shell { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .game-shell input, .game-shell textarea, .game-shell select { user-select: text; -webkit-user-select: text; }
+
+/* Galmuri pixel fonts (OFL-1.1, see fonts/Galmuri-OFL.md). Galmuri11 is crisp at
+   12px/24px, Galmuri9 at 10px. All game UI uses these through the variables. */
+@font-face { font-family: 'Galmuri11'; src: url('./fonts/Galmuri11.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Galmuri11'; src: url('./fonts/Galmuri11-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Galmuri9'; src: url('./fonts/Galmuri9.woff2') format('woff2'); font-display: swap; }
+:root {
+  --font-pixel: 'Galmuri11', 'SFMono-Regular', Consolas, monospace;
+  --font-pixel-sm: 'Galmuri9', 'Galmuri11', monospace;
+  --px: 3px;
+  --hi: #ffffff1f;
+  --lo: #0000006b;
+}
