@@ -69,6 +69,10 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
         e.preventDefault();
         if(!e.repeat)commitThen(e.target,()=>onDelete(i.id));
       }
+      else if(e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&/^Digit[1-4]$/.test(e.code)){
+        e.preventDefault();
+        pick(i.id,{tier:TIERS[Number(e.code.slice(5))][0]});
+      }
       else if(e.key==='Escape'){e.preventDefault();commitThen(e.target,onClose);}
       else if(e.metaKey&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
         e.preventDefault();
@@ -77,7 +81,7 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
-  },[onStep,onClose,onDelete,i.id]);
+  },[onStep,onClose,onDelete,pick,i.id]);
   return <div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${i.name} 아이디어`}>
     <header className="lab-modal-bar">
       <div className="lab-modal-title">
@@ -103,7 +107,7 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
     <div className="idea-detail">
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>
       <label>피드백<DraftField className="idea-feedback" rows={10} autoFocus placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/></label>
-      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+⌫ 삭제 · ⌘+Z 삭제 취소 · Esc 목록</p>
+      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+1~4 실버·골드·프리즘·초월 · ⌘+⌫ 삭제 · ⌘+Z 삭제 취소 · Esc 목록</p>
     </div>
   </div>;
 }

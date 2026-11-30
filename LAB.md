@@ -10,7 +10,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
 | 증강 | `/?lab&tab=augment&item=<id>` | every augment, filterable by tier; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 연관 계열, and an opened augment lists 연관 증강 |
-| 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next, Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several; ⌘+Backspace deletes the open item; ⌘+Z undoes deletes until the page is reloaded (`AugmentIdeas.js`) |
+| 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next, Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several; ⌘+1–4 sets its tier (silver to transcendent), ⌘+Backspace deletes it; ⌘+Z undoes deletes until the page is reloaded (`AugmentIdeas.js`) |
 
 - Every tab needs the backend on `:8080` (`npm run watch --prefix backend`). The supervisor restarts it only once `GET /map/player` is empty. A restart wipes players.
 - Header buttons switch tabs, and the tab is kept in the URL. In an opened item, ⌘+arrow keys move to the previous or next item, and Esc closes it.
