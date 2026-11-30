@@ -391,16 +391,16 @@ function crystal(ctx, x, y, value, time, reduced, seed, forcedKey, forcedHeight)
 function floor(ctx, width, height, camera, time, reduced) {
   ctx.fillStyle = '#111e24'; ctx.fillRect(0, 0, width, height);
   const left = camera.x - width / 2, top = camera.y - height / 2;
-  const tileSize = 192;
+  const tileSize = 384;
   const preparedFloor = getPreparedSprite(ctx, 'floor', tileSize, tileSize, '');
   if (preparedFloor) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = false;
     for (let x = Math.floor(left / tileSize) * tileSize; x < left + width; x += tileSize) {
       for (let y = Math.floor(top / tileSize) * tileSize; y < top + height; y += tileSize) {
-        ctx.drawImage(preparedFloor, x - left, y - top, tileSize, tileSize);
+        ctx.drawImage(preparedFloor, Math.round(x - left), Math.round(y - top), tileSize, tileSize);
       }
     }
+    ctx.imageSmoothingEnabled = true;
   }
   ctx.fillStyle = '#0b172342'; ctx.fillRect(0, 0, width, height);
   // Sparse square inlays anchor movement without competing with collectibles.
