@@ -40,11 +40,11 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 
 ## Memos (메모 반영)
 
-“메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 플레이 메모와 Lab 메모를 모두 가리킨다. 먼저 [MEMO.md](MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 테스트 → Lab 확인 → :3001 재빌드 → 처리 기록·보고)를 따른다.
+“메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 플레이 메모와 Lab 메모를 모두 가리킨다. 먼저 [MEMO.md](MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 테스트 → Lab 확인 → 처리 기록·보고)를 따른다.
 
 ## Lab (도감): enemies, skills, spells, augments
 
-**Before working on the Lab or acting on what the user wrote in it, read [LAB.md](LAB.md).** It covers URLs, files, routes, trigger situations, memo files and verification. The Lab is the in-game review page: `http://localhost:3000/?lab` (dev) or `:3001` (play build). Its 몬스터 / 스킬 / 주문 / 증강 tabs show every item running on the real game code. It needs the backend.
+**Before working on the Lab or acting on what the user wrote in it, read [LAB.md](LAB.md).** It covers URLs, files, routes, trigger situations, memo files and verification. The Lab is the in-game review page: `http://localhost:3000/?lab` (dev server). Its 몬스터 / 스킬 / 주문 / 증강 tabs show every item running on the real game code. It needs the backend.
 
 - Enemy notes → `ENEMY_NOTES.json`; skill/spell/augment feedback → `tools/feedback/feedback.json` (the standalone page `node tools/feedback/server.js` on `:3002` shares it).
 - When the user says enemy notes or feedback are ready, follow LAB.md and the linked skills ([enemy-lab-workflow](.agents/skills/enemy-lab-workflow/SKILL.md), [feedback-workflow](.agents/skills/feedback-workflow/SKILL.md)). Preserve unresolved user text. Completed enemy memos are removed under the cleanup rule below; skill/spell/augment feedback, ideas and play memos are also deleted once applied and verified ([MEMO.md](MEMO.md) “수정 후 삭제”).

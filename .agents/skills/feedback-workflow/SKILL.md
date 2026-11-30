@@ -25,9 +25,8 @@ Follow this procedure when applying user feedback or updating skills, spells, an
 4. When adding `fx` fields or new abilities, keep the animated card preview in `frontend/src/codexPreview.js` (and `ORIGINAL` sketches in `frontend/src/codexCatalog.js` if applicable) in step. Both the Lab codex tabs and `tools/feedback` use them. If an effect only shows under a condition (low health, kills, a boss…), add it to `OVERRIDES` in `frontend/src/codexScenario.js` so the Lab training ground builds that situation.
 5. Update `AUGMENT.md` to reflect rule/augment changes.
 
-## 3. Verify & Rebuild Play Build
+## 3. Verify
 
 1. Run frontend tests: `CI=true npm test --prefix frontend -- --watchAll=false`
 2. Run backend tests: `npm test --prefix backend`
-3. Rebuild the `:3001` play build: `npm run build --prefix frontend`
-4. To preview locally: the Lab codex tabs (`http://localhost:3000/?lab&tab=skill|spell|augment`, needs the backend) show each item live in the real engine, and `node tools/feedback/server.js` (`http://localhost:3002`) shows the card list only. Both save to the same `tools/feedback/feedback.json`.
+3. To preview locally: the Lab codex tabs (`http://localhost:3000/?lab&tab=skill|spell|augment`, needs the backend) show each item live in the real engine, and `node tools/feedback/server.js` (`http://localhost:3002`) shows the card list only. Both save to the same `tools/feedback/feedback.json`.

@@ -1,11 +1,11 @@
 ---
 name: verify-and-build
 description: >-
-  Use this skill when running the full test suite, rebuilding the production
-  play build (:3001), or verifying backend/frontend changes before finishing.
+  Use this skill when running the full test suite, checking the production
+  build, or verifying backend/frontend changes before finishing.
 ---
 
-# Verify & Play Build Workflow
+# Verify & Build Workflow
 
 Run all commands from the repository root (`/Users/stonegi/git/tourne-sabre`).
 
@@ -22,10 +22,12 @@ Run all commands from the repository root (`/Users/stonegi/git/tourne-sabre`).
    ```
    - `backend/src/game/multiplayer.test.js` binds and connects to a local Socket.IO test server (`127.0.0.1:0`). If loopback socket connections fail inside a sandbox, re-run outside the sandbox.
 
-## 2. Production Play Build (`:3001`)
+## 2. Production Build
+
+Only when the change could break the production bundle (shared CommonJS modules, build config, dependencies) or the user asks for a build:
 
 ```sh
-npm run build --prefix frontend
+NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend
 ```
 
 ## 3. Server & Manual Gameplay Checks

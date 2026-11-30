@@ -4,7 +4,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 ## Opening it
 
-| Tab | URL (dev `:3000`, play build `:3001`) | Shows |
+| Tab | URL (dev server `:3000`) | Shows |
 | --- | --- | --- |
 | 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI |
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
@@ -107,12 +107,12 @@ The 계수 fold in an opened skill/spell/augment lists every plain `key:number` 
 
 - **Enemy notes ready:** follow [.agents/skills/enemy-lab-workflow/SKILL.md](.agents/skills/enemy-lab-workflow/SKILL.md).
   - Apply every `todo` entry (and any `note` that clearly asks for a change) to `bestiary.js`/`enemies.js` and the art in `mapdraw.js`/`enemyArt.js`.
-  - Update the tests and `ENEMIES.md`, then rebuild the :3001 play build.
+  - Update the tests and `ENEMIES.md`.
   - 구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 남겨 두지 않고 삭제한다. 미완료·미검증 메모와 작업 중 사용자가 변경한 메모는 보존한다.
   - `/lab-check`, `$lab-check`, 또는 일반적인 Lab 메모 확인·수정 요청은 완료 메모 정리까지 포함하며, 별도 확인 없이 수행한다. Follow [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md).
 - **Skill feedback ready:** follow [.agents/skills/feedback-workflow/SKILL.md](.agents/skills/feedback-workflow/SKILL.md).
   - Apply each text. If it removes something, also remove the augments and combos that depend on it.
-  - Update the tests and `AUGMENT.md`, then rebuild the :3001 play build.
+  - Update the tests and `AUGMENT.md`.
 - Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Skill/spell/augment feedback that was applied and verified is deleted from `tools/feedback/feedback.json` too ([MEMO.md](MEMO.md) “수정 후 삭제”); unresolved text stays verbatim.
 - **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically. Check it there before calling it done.
 - **New skill, spell or augment:** it appears in its tab automatically. Follow the [player-facing description rules](AGENTS.md#skill-spell-and-augment-descriptions) and check its effect in the training ground.
@@ -120,5 +120,5 @@ The 계수 fold in an opened skill/spell/augment lists every plain `key:number` 
 ## Verifying Lab changes
 
 - Run `CI=true npm test --prefix frontend -- --watchAll=false` and `npm test --prefix backend`.
-- Rebuild the play build: `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend`. The user plays at :3001 (`python3 -m http.server 3001 --directory build`), so do not reload their game mid-run.
+- Check changes on the dev server (`:3000`, `frontend-dev` in `.claude/launch.json`). The user uses the same server, so leave it running if it was already up.
 - A hidden or background browser pane throttles `requestAnimationFrame`, so screenshots of the arena can be stale or black. In that case, check the data instead, for example the `/lab/codex/:id/step` responses (`skillZones`, `attackHits`, `attack`).

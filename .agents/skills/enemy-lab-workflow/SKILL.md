@@ -25,13 +25,12 @@ Follow this procedure when applying enemy fix notes or adding/updating enemies i
 3. When adding a new enemy type:
    - Add it to `ENEMY_NAMES` and `ENEMY_SUMMARY` in `frontend/src/enemyNames.js`.
    - Document it in `ENEMIES.md`.
-   - Note that Enemy Lab (`http://localhost:3000/?lab` or `http://localhost:3001/?lab`, with `&enemy=<type>`) lists every non-part type from `TYPES` automatically.
+   - Note that Enemy Lab (`http://localhost:3000/?lab`, with `&enemy=<type>`) lists every non-part type from `TYPES` automatically.
 4. Update `ENEMIES.md` for any behavior/stat changes.
 
-## 3. Update Status, Tests, & Play Build
+## 3. Update Status & Tests
 
 1. After implementation and verification, delete the completed `done` entries from `ENEMY_NOTES.json`, including those completed now. Re-read the file before writing and preserve entries edited by the user during the run.
 2. Run backend tests: `npm test --prefix backend` (note: use `ENEMY_NOTES_FILE` env override in tests rather than touching root `ENEMY_NOTES.json`).
 3. Run frontend tests: `CI=true npm test --prefix frontend -- --watchAll=false`
-4. Rebuild the `:3001` play build: `npm run build --prefix frontend`
-5. Verify the enemy in Enemy Lab (`?lab`) with the backend running before calling it done.
+4. Verify the enemy in Enemy Lab (`?lab`) with the backend running before calling it done.

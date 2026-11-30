@@ -62,9 +62,8 @@ Lab의 **증강 아이디어** 탭(`?lab&tab=augmentIdea`)에서 사용자가 �
 5. **나눠서 고치기.** [AGENTS.md](AGENTS.md)의 Subagent Orchestration을 따른다. 같은 파일(`mapdraw.js`, `gameRules.js`, `skills.js`, `skillBook.js` 등)에 몰린 메모와 이펙트·픽셀 아트 판단은 메인 세션이, 다른 작업과 파일이 겹치지 않는 독립 기능은 `implementer`(Claude Code는 Sonnet, Codex는 GPT-6 Luna · high)가 맡는다. 맡길 때 손대면 안 되는 파일 목록을 같이 준다.
 6. **관련 규칙.** 이펙트는 [EFFECT_DESIGN.md](EFFECT_DESIGN.md), 픽셀 아트는 [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md), 설명 문구는 AGENTS.md의 “Skill, spell and augment descriptions”, 진행·보스·스폰 구조는 [PVE_ROADMAP.md](PVE_ROADMAP.md).
 7. **테스트.** 동작이 바뀐 메모마다 회귀 테스트를 더한다. 마지막에 `test-runner`(모델은 AGENTS.md의 현재 도구별 설정)로 백엔드·프론트 테스트를 돌린다.
-8. **눈으로 확인.** 개발 서버(:3000, `.claude/launch.json`의 `frontend-dev`)를 띄워 Lab에서 해당 적·스킬·증강을 직접 본다. 백엔드 변경은 `GET /map/player`가 비어 있을 때 supervisor가 재시작해야 반영된다. 사용자가 플레이 중이면 재시작을 강제하지 않는다. 확인이 끝나면 개발 서버를 끈다.
-9. **플레이 빌드.** 사용자가 :3001에서 플레이하므로 끝나면 `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend`로 다시 빌드한다(진행 중인 판은 끊기지 않는다).
-10. **기록·삭제·보고.** 처리 기록 파일에 메모별 결과를 남기고, 반영이 끝난 메모는 위 “수정 후 삭제”대로 지운다. 보고는 메모별로 “메모 → 이해한 내용 → 바꾼 것 → 확인 방법”을 짧게, 그리고 못 한 것·확인 못 한 것을 따로 적는다. 커밋은 사용자가 시킬 때만 한다.
+8. **눈으로 확인.** 개발 서버(:3000, `.claude/launch.json`의 `frontend-dev`)를 띄워 Lab에서 해당 적·스킬·증강을 직접 본다. 백엔드 변경은 `GET /map/player`가 비어 있을 때 supervisor가 재시작해야 반영된다. 사용자가 플레이 중이면 재시작을 강제하지 않는다. 사용자도 :3000을 쓰므로 이미 떠 있던 개발 서버는 끄지 않는다.
+9. **기록·삭제·보고.** 처리 기록 파일에 메모별 결과를 남기고, 반영이 끝난 메모는 위 “수정 후 삭제”대로 지운다. 보고는 메모별로 “메모 → 이해한 내용 → 바꾼 것 → 확인 방법”을 짧게, 그리고 못 한 것·확인 못 한 것을 따로 적는다. 커밋은 사용자가 시킬 때만 한다.
 
 ## 3. 자주 놓치는 것
 
