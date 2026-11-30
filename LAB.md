@@ -10,7 +10,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
 | 증강 | `/?lab&tab=augment&item=<id>` | every augment, filterable by tier |
-| 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next, Esc closes (`AugmentIdeas.js`) |
+| 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next, Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several (`AugmentIdeas.js`) |
 
 - Every tab needs the backend on `:8080` (`npm run watch --prefix backend`). The supervisor restarts it only once `GET /map/player` is empty. A restart wipes players.
 - Header buttons switch tabs, and the tab is kept in the URL. In an opened item, ⌘+arrow keys move to the previous or next item, and Esc closes it.
@@ -39,6 +39,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 - Tooltip: `PUT /description/:id` (body `{text, name}`) rewrites the `description:'…'` literal in `gameRules.js`/`skillBook.js`; `name` disambiguates colliding ids such as `reverse`.
 - Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
 - Augment drafts: `GET /augment-ideas`, `PUT /augment-ideas/:id` (body: any of `effect`, `feedback`, `tier`, `status`).
+- `POST /augment-ideas/delete` (body `{ids}`) removes drafts.
 - In production (`NODE_ENV=production`), the note and feedback writes return 403.
 
 ## How the arenas work

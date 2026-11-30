@@ -40,9 +40,9 @@ function DraftField({value,onSave,...props}){
 const labelOf=(list,key)=>list.find(([k])=>k===key)?.[1];
 
 // Memoized so saving one card does not re-render the hundreds of others.
-const IdeaCard=React.memo(function IdeaCard({idea:i,onOpen}){
+const IdeaCard=React.memo(function IdeaCard({idea:i,checked,onOpen,onCheck,onDelete}){
   const status=i.status||'review';
-  return <li>
+  return <li className={`idea-item${checked?' checked':''}`}>
     <button className={`lab-card idea-card ${status}`} data-idea={i.id} onClick={()=>onOpen(i.id)}>
       <span className="lab-card-title">
         <span className="idea-no">{i.id}</span>
@@ -53,10 +53,14 @@ const IdeaCard=React.memo(function IdeaCard({idea:i,onOpen}){
       <span className="lab-card-sub codex-desc">{i.effect}</span>
       {i.feedback&&<span className="codex-fb">{i.feedback}</span>}
     </button>
+    <div className="idea-actions">
+      <input type="checkbox" aria-label={`${i.name} 선택`} title="선택 (Shift+클릭으로 범위 선택)" checked={checked} onChange={e=>onCheck(i.id,e.nativeEvent.shiftKey)}/>
+      <button className="idea-delete" aria-label={`${i.name} 삭제`} onClick={()=>onDelete([i.id])}>삭제</button>
+    </div>
   </li>;
 });
 
-function IdeaDetail({idea:i,position,save,pick,onStep,onClose}){
+function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
   useEffect(()=>{
     const onKey=e=>{
       if(e.isComposing&&!e.metaKey)return;
@@ -88,6 +92,7 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose}){
           <button className="lab-ghost" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">←</button>
           <button className="lab-ghost" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">→</button>
         </div>
+        <button className="lab-ghost idea-danger" onClick={()=>onDelete(i.id)}>삭제</button>
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
     </header>
@@ -132,6 +137,33 @@ export default function AugmentIdeas(){
   const shown=filterIdeas(ideas,{query,status,source});
   const count=k=>filterIdeas(ideas,{status:k,source}).length;
   const sources=[...new Set(ideas.map(i=>i.source))];
+  const [checked,setChecked]=useState(()=>new Set());
+  const anchor=useRef(null);
+  const remove=useCallback(async ids=>{
+    try{
+      const res=await fetch(`${API}/augment-ideas/delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
+      if(!res.ok)throw new Error('delete failed');
+    }catch(err){setError('삭제하지 못했습니다.');return;}
+    const gone=new Set(ids);
+    setIdeas(list=>list.filter(i=>!gone.has(i.id)));
+    setChecked(set=>new Set([...set].filter(id=>!gone.has(id))));
+    setError(null);
+  },[]);
+  const shownRef=useRef(shown);
+  shownRef.current=shown;
+  const check=useCallback((id,range)=>{
+    const from=anchor.current;anchor.current=id;
+    setChecked(set=>{
+      const next=new Set(set),on=!set.has(id),ids=shownRef.current.map(i=>i.id);
+      const a=ids.indexOf(from),b=ids.indexOf(id);
+      const targets=range&&a>=0&&b>=0?ids.slice(Math.min(a,b),Math.max(a,b)+1):[id];
+      targets.forEach(t=>on?next.add(t):next.delete(t));
+      return next;
+    });
+  },[]);
+  // Items hidden by a filter are never deleted along with the visible selection.
+  const picked=shown.filter(i=>checked.has(i.id)).map(i=>i.id);
+
   // The open item stays in the sequence even after an edit drops it from the filter.
   const matching=new Set(shown);
   const sequence=ideas.filter(i=>i.id===selected||matching.has(i));
@@ -144,6 +176,13 @@ export default function AugmentIdeas(){
     return at<0?id:list[(at+delta+list.length)%list.length].id;
   }),[]);
   const close=useCallback(()=>setSelected(null),[]);
+  const removeOpen=useCallback(id=>{
+    const list=sequenceRef.current,at=list.findIndex(i=>i.id===id);
+    const near=list[at+1]||list[at-1];
+    lastOpen.current=near?.id||null;
+    setSelected(near?near.id:null);
+    remove([id]);
+  },[remove]);
   let lastGroup='';
   return <>
     <div className="lab-toolbar">
@@ -155,6 +194,10 @@ export default function AugmentIdeas(){
         {sources.map(k=><option key={k} value={k}>{k} ({ideas.filter(i=>i.source===k).length})</option>)}
       </select>
       <input className="lab-search" type="search" placeholder="이름·효과·피드백 검색" value={query} onChange={e=>setQuery(e.target.value)} aria-label="증강 아이디어 검색"/>
+      {picked.length>0&&<>
+        <button className="lab-ghost idea-danger" onClick={()=>remove(picked)}>선택 삭제 {picked.length}</button>
+        <button className="lab-ghost" onClick={()=>setChecked(new Set())}>선택 해제</button>
+      </>}
       <span className="lab-hint codex-count">자동 저장 · <code>AUGMENT_IDEAS.json</code></span>
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
@@ -164,11 +207,11 @@ export default function AugmentIdeas(){
         const head=title!==lastGroup?(lastGroup=title):null;
         return <React.Fragment key={i.id}>
           {head&&<li className="codex-group"><h2>{head}</h2></li>}
-          <IdeaCard idea={i} onOpen={setSelected}/>
+          <IdeaCard idea={i} checked={checked.has(i.id)} onOpen={setSelected} onCheck={check} onDelete={remove}/>
         </React.Fragment>;
       })}
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
-    {current&&<IdeaDetail key={current.id} idea={current} position={`${index+1} / ${sequence.length}`} save={save} pick={pick} onStep={step} onClose={close}/>}
+    {current&&<IdeaDetail key={current.id} idea={current} position={`${index+1} / ${sequence.length}`} save={save} pick={pick} onStep={step} onClose={close} onDelete={removeOpen}/>}
   </>;
 }

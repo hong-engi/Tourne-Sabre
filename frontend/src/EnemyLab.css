@@ -160,5 +160,12 @@
 .idea-detail{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:820px;margin:0 auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px}
 .idea-detail label{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .idea-detail textarea{width:100%;resize:vertical;background:#0c161c;color:#e4e9df;border:1px solid #22363f;border-radius:6px;padding:12px;font:inherit;font-weight:400;font-size:16px;line-height:1.6}
-.idea-detail textarea.idea-feedback{background:#16243a;color:#c9d9f0}
+li.idea-item{position:relative}
+.idea-item .lab-card-title{padding-right:84px}
+.idea-actions{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:8px}
+.idea-actions input{width:17px;height:17px;margin:0;cursor:pointer;accent-color:#c4eca6}
+.idea-delete{background:#13232b;color:#c9d4cc;border:1px solid #22363f;border-radius:5px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
+.idea-delete:hover,.lab-ghost.idea-danger:hover:not(:disabled){border-color:#8a3a30;color:#ffd0c4;background:#3a1a18}
+.idea-card .codex-fb{background:#0c161c;color:#e4e9df;border-left-color:#3f6253}
+li.idea-item.checked .lab-card{background:#1b3038;border-color:#c4eca6}
 @media (max-width:640px){.idea-grid{grid-template-columns:1fr}}

@@ -283,6 +283,12 @@ function writeAugmentIdea(id,patch={},file=AUGMENT_IDEAS_FILE,now=new Date()) {
   fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
   return idea;
 }
+function deleteAugmentIdeas(ids,file=AUGMENT_IDEAS_FILE) {
+  if (!Array.isArray(ids)||!ids.length) throw new Error('no augment ideas to delete');
+  const gone=new Set(ids),all=readAugmentIdeas(file),kept=all.filter(i=>!gone.has(i.id));
+  fs.writeFileSync(file,JSON.stringify(kept,null,2)+'\n');
+  return {deleted:all.length-kept.length};
+}
 // Tooltip text edited in the Lab is written back into the source literal so
 // the game, the Lab and tools/feedback all keep one description.
 const DESCRIPTION_FILES=[path.join(__dirname,'../../../frontend/src/gameRules.js'),path.join(__dirname,'../../../frontend/src/skillBook.js')];
@@ -371,4 +377,4 @@ function writeCoeff(id,{name='',index,value}={},files=DESCRIPTION_FILES) {
   fs.writeFileSync(file,src.slice(0,c.at)+String(num)+src.slice(c.at+c.len));
   return readCoeffs(id,{name},files);
 }
-module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,IDEAS_FILE};
+module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,IDEAS_FILE};
