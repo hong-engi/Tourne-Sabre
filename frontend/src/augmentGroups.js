@@ -31,15 +31,15 @@ const TAGS={
 // Weaker to stronger forms of one effect. Only a pair joined by needsAugment is
 // a real prerequisite; the rest are offered independently.
 const UPGRADES=[
-  'orb orbPrism orbVolley',
-  'thorns thornBastion',
-  'doubleEdge extraBlade bladeStorm rainbowKing',
-  'haste perpetual',
-  'echoArt timeSplitter',
-  'corpseBomb chainReaction',
-  'vampire vampLord',
-  'keenEye critLord',
-  'immortal causalKnot',
+  ['수호 구슬','orb orbPrism orbVolley'],
+  ['가시 반격','thorns thornBastion'],
+  ['추가 검','doubleEdge extraBlade bladeStorm rainbowKing'],
+  ['재사용 대기시간','haste perpetual'],
+  ['스킬 메아리','echoArt timeSplitter'],
+  ['시체 폭발','corpseBomb chainReaction'],
+  ['흡혈','vampire vampLord'],
+  ['치명타','keenEye critLord'],
+  ['부활','immortal causalKnot'],
 ];
 const words=s=>s.split(' ');
 const conceptsOf=id=>CONCEPTS.filter(([k])=>words(TAGS[k]).includes(id)).map(([k])=>k);
@@ -50,13 +50,10 @@ const conceptRank=id=>{const i=CONCEPTS.findIndex(([k])=>words(TAGS[k]).includes
 const byTier=(a,b)=>TIER_ORDER.indexOf(a.tier)-TIER_ORDER.indexOf(b.tier)||conceptRank(a.id)-conceptRank(b.id);
 
 // One group per upgrade line, weakest first.
-function upgradeLines(items,rules){
-  const find=(list,id)=>list.find(i=>i.id===id);
-  return UPGRADES.map(line=>{
-    const ids=words(line),all=ids.map(id=>find(rules.AUGMENTS,id));
-    const required=all.some(a=>a.needsAugment);
-    return {key:ids[0],title:`${all.map(a=>a.name).join(' → ')} · ${required?'앞 증강이 있어야 등장':'따로 선택 가능'}`,
-      ids,items:ids.map(id=>find(items,id)).filter(Boolean)};
+function upgradeLines(items){
+  return UPGRADES.map(([title,line])=>{
+    const ids=words(line);
+    return {key:ids[0],title,ids,items:ids.map(id=>items.find(i=>i.id===id)).filter(Boolean)};
   });
 }
 
@@ -74,7 +71,7 @@ function groupAugments(items,sort,rules){
     groups.push({key:'move',title:'이동기 공통',items:items.filter(i=>needsMove(i.id))});
     groups.push(rest('스킬 조건 없음',groups));
   }else if(sort==='upgrade'){
-    return upgradeLines(items,rules).filter(g=>g.items.length);
+    return upgradeLines(items).filter(g=>g.items.length);
   }else{
     groups=TIER_ORDER.map(t=>({key:t,title:rules.TIERS.find(x=>x.id===t).name,items:items.filter(i=>i.tier===t)}));
   }
@@ -84,7 +81,7 @@ function groupAugments(items,sort,rules){
 // Related augments for one card, grouped by the reason they are related.
 function relatedAugments(item,items,rules){
   const others=items.filter(i=>i.section==='augment'&&i.id!==item.id);
-  const upgrades=upgradeLines(others,rules).filter(g=>g.ids.includes(item.id)&&g.items.length);
+  const upgrades=upgradeLines(others).filter(g=>g.ids.includes(item.id)&&g.items.length);
   const shared=groupAugments(others,'skill',rules).filter(g=>item.requires.includes(g.key))
     .map(g=>Object.assign(g,{title:g.title+' 증강'}));
   return upgrades.concat(shared);

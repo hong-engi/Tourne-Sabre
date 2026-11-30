@@ -7,11 +7,15 @@ import TouchControls from './TouchControls';
 import {Textbox} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
-import {reloadIfUpdated,takeSavedRun} from './updates';
+import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
 const {offerCount,xpForLevel}=require('./gameRules');
 
-const clock=ms=>{const t=Math.max(0,Math.ceil((ms||0)/1000));return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;};
+function formatClock(seconds) {
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const remainder = String(seconds % 60).padStart(2, '0');
+  return `${minutes}:${remainder}`;
+}
 
 function initialTouchMode() {
   if (typeof window === 'undefined') return false;
@@ -73,9 +77,8 @@ export default function App() {
     setActive(false);
     setSwitching(false);
     setSwitchError('');
+    setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
-    // A run just ended: a good moment to switch to a newer build, if any.
-    reloadIfUpdated(result);
   };
   const level = hud ? hud.lv : 1;
   const mode = (hud && hud.mode) || 'pve';
@@ -144,26 +147,29 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
-    {!active && <div className="lobby-layer"><section className="lobby-card" aria-labelledby="lobby-title">
+    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><section className="lobby-card" aria-labelledby="lobby-title">
       <div className="eyebrow lobby-kicker"><span/> MULTIPLAYER SURVIVAL</div>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
-      <h1 id="lobby-title">One blade.<br/><em>Endless motion.</em></h1>
-      {lastRun && <p className="run-summary" role="status">REIGN ENDED <strong>Level {lastRun.lv} · {lastRun.xp} XP</strong></p>}
+      <h1 id="lobby-title">{lastRun ? 'Reign Ended' : <>One blade.<br/><em>Endless motion.</em></>}</h1>
+      {lastRun && <p className="run-summary" role="status">
+        Level {lastRun.lv} / {lastRun.xp}XP
+        {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
+      </p>}
       <Textbox disabled={!connected} autoCast={autoCast} onAutoCastChange={handleAutoCastChange} onJoin={() => {setActive(true); setLastRun(null);}}/>
       <div className="lobby-rules">
-        <span><b>01</b> {touchMode ? '왼손 조이스틱 이동' : 'Move with ↑ ← ↓ →'}</span>
+        <span><b>01</b> {touchMode ? '왼손 조이스틱 이동' : '방향키로 이동'}</span>
         <span><b>02</b> {touchMode ? '오른손 스킬 터치' : 'QWER · DF 스킬'}</span>
-        <button type="button" className="control-mode-toggle" onClick={toggleTouchMode} aria-pressed={touchMode}>
+        {detectedTouch && <button type="button" className="control-mode-toggle" onClick={toggleTouchMode} aria-pressed={touchMode}>
           {touchMode ? '터치 패드 ON' : '모바일 패드'}
-        </button>
+        </button>}
       </div>
     </section></div>}
 
     {active && hud && <div className="mode-hud" aria-label="게임 모드 상태">
       <div className="mode-hud-row">
-        <button type="button" className={`mode-switch-btn control-toggle-btn${touchMode ? ' control-toggle-on' : ''}`} onClick={toggleTouchMode} aria-pressed={touchMode} title="조작 방식 전환 (터치 조이스틱 / 키보드)">
+        {detectedTouch && <button type="button" className={`mode-switch-btn control-toggle-btn${touchMode ? ' control-toggle-on' : ''}`} onClick={toggleTouchMode} aria-pressed={touchMode} title="조작 방식 전환 (터치 조이스틱 / 키보드)">
           {touchMode ? '터치 ON' : '터치'}
-        </button>
+        </button>}
         <span className={`mode-badge ${isPvp?'mode-pvp':'mode-pve'}`}>{isPvp ? 'PvP 멀티' : 'PvE 솔로'}</span>
         {!isPvp ? (
           <button type="button" className="mode-switch-btn" disabled={switching} onClick={()=>handleModeSwitch('pvp')}>
@@ -171,7 +177,7 @@ export default function App() {
           </button>
         ) : (
           <button type="button" className={`mode-switch-btn ${pveFreeLeft>0?'mode-switch-free':''}`} disabled={switching || !canExitPvp} onClick={()=>handleModeSwitch('pve')}>
-            {switching ? '이동 중…' : pveFreeLeft > 0 ? `PvE로 이동 (무료 ${Math.ceil(pveFreeLeft/1000)}s)` : pveCooldownLeft > 0 ? `PvE 전환 ${clock(pveCooldownLeft)}` : 'PvE로 이동'}
+            {switching ? '이동 중…' : pveFreeLeft > 0 ? `PvE로 이동 (무료 ${Math.ceil(pveFreeLeft/1000)}s)` : pveCooldownLeft > 0 ? `PvE 전환 ${formatClock(Math.ceil(pveCooldownLeft / 1000))}` : 'PvE로 이동'}
           </button>
         )}
       </div>
@@ -180,7 +186,7 @@ export default function App() {
       {switchError && <div className="mode-pill mode-pill-error" role="alert">{switchError}</div>}
     </div>}
 
-    {active && (touchMode
+    {active && hud && (touchMode
       ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={setJoystickMove} onActivate={activateSkill}/>
       : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
     )}

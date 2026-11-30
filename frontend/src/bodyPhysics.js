@@ -1,6 +1,7 @@
 // Shared circle-body physics. Velocities are world units/second.
 const {worldLimit,modifiers}=require('./gameRules');
 const WORLD_LIMIT=worldLimit();
+const CONTACT_TOLERANCE=.75;
 const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide']);
 function isRushing(e){return RUSH_PHASES.has(e.phase)||(e.phase==='active'&&(e.type==='shellback'||e.type==='shotbug'));}
 function isDashing(e){return isRushing(e)||e.phase==='dashSweep'||e.phase==='rush';}
@@ -20,7 +21,6 @@ function hashNormal(ka,kb){
 }
 function clampBody(b,limit=WORLD_LIMIT){if(b.fixed)return;b.x=Math.max(-limit+b.r,Math.min(limit-b.r,b.x));b.y=Math.max(-limit+b.r,Math.min(limit-b.r,b.y));}
 function sweep(a,b,pa,pb,gap=0){
-  if(!pa||!pb)return null;
   const rx=pb.x-pa.x,ry=pb.y-pa.y;
   const dx=(b.x-pb.x)-(a.x-pa.x),dy=(b.y-pb.y)-(a.y-pa.y);
   const radius=a.r+b.r+gap,c=rx*rx+ry*ry-radius*radius;
@@ -28,7 +28,8 @@ function sweep(a,b,pa,pb,gap=0){
   if(c<=0||aa<1e-8||disc<0)return null;
   const t=(-bb-Math.sqrt(disc))/(2*aa);
   if(t<0||t>1)return null;
-  return {t,pa,pb};
+  const nx=(rx+dx*t)/radius,ny=(ry+dy*t)/radius;
+  return {t,nx,ny,remainingInward:Math.max(0,-(dx*nx+dy*ny)*(1-t))};
 }
 const CELL_STRIDE=65536,CELL_BIAS=32768;
 const cellHash=(cx,cy)=>(cx+CELL_BIAS)*CELL_STRIDE+(cy+CELL_BIAS);
@@ -47,6 +48,22 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     if(b.r>maxR)maxR=b.r;
   }
   const contacts=new Map();
+  const respondToContact=(i,j,nx,ny,x,y,report)=>{
+    const a=bodies[i],b=bodies[j];
+    const closing=((a.vx||0)-(b.vx||0))*nx+((a.vy||0)-(b.vy||0))*ny;
+    if(report){
+      const ka=keys[i],kb=keys[j],pair=ka<kb?ka+'|'+kb:kb+'|'+ka;
+      if(!contacts.has(pair)){
+        const intent=((a.intentVx??a.vx??0)-(b.intentVx??b.vx??0))*nx+((a.intentVy??a.vy??0)-(b.intentVy??b.vy??0))*ny;
+        contacts.set(pair,{pair,a,b,nx,ny,closingSpeed:Math.max(0,closing,intent),x,y});
+      }
+    }
+    if(impulses&&closing>0){
+      const force=1.2*closing/(inv[i]+inv[j]);
+      a.vx=(a.vx||0)-force*inv[i]*nx;a.vy=(a.vy||0)-force*inv[i]*ny;
+      b.vx=(b.vx||0)+force*inv[j]*nx;b.vy=(b.vy||0)+force*inv[j]*ny;
+    }
+  };
   // Swept tests stop fast bodies swapping sides between simulation ticks.
   if(previous){
     const prev=new Array(n),minX=new Float64Array(n),maxX=new Float64Array(n),minY=new Float64Array(n),maxY=new Float64Array(n);
@@ -68,10 +85,17 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
         if(ax1<minX[j]||maxX[j]<ax0||ay1<minY[j]||maxY[j]<ay0)continue;
         const b=bodies[j];
         if(ignore&&ignore(a,b))continue;
-        const hit=sweep(a,b,pa,pb,pairGap(a,b,contactGap));
+        const gap=pairGap(a,b,contactGap);
+        const hit=sweep(a,b,pa,pb,gap);
         if(!hit)continue;
-        if(!a.fixed){a.x=hit.pa.x+(a.x-hit.pa.x)*hit.t;a.y=hit.pa.y+(a.y-hit.pa.y)*hit.t;}
-        if(!b.fixed){b.x=hit.pb.x+(b.x-hit.pb.x)*hit.t;b.y=hit.pb.y+(b.y-hit.pb.y)*hit.t;}
+        const {t,nx,ny,remainingInward}=hit;
+        // A glancing hit can end the tick outside contact range.
+        const x=(pa.x+pb.x+((a.x-pa.x)+(b.x-pb.x))*t)/2;
+        const y=(pa.y+pb.y+((a.y-pa.y)+(b.y-pb.y))*t)/2;
+        respondToContact(i,j,nx,ny,x,y,gap<=CONTACT_TOLERANCE);
+        const correction=remainingInward/(invA+inv[j]);
+        a.x-=nx*correction*invA;a.y-=ny*correction*invA;
+        b.x+=nx*correction*inv[j];b.y+=ny*correction*inv[j];
       }
     }
   }
@@ -80,7 +104,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     const invA=inv[i],invB=inv[j],sum=invA+invB;
     if(!sum)return;
     const a=bodies[i],b=bodies[j];
-    const physicalRadius=a.r+b.r,gap=pairGap(a,b,contactGap),radius=physicalRadius+gap,limit=radius+.75;
+    const physicalRadius=a.r+b.r,gap=pairGap(a,b,contactGap),radius=physicalRadius+gap,limit=radius+CONTACT_TOLERANCE;
     const dx=b.x-a.x,dy=b.y-a.y;
     const d2=dx*dx+dy*dy;
     if(d2>limit*limit)return;
@@ -88,18 +112,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     let nx,ny,d;
     if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
     else{const h=hashNormal(keys[i],keys[j]);nx=h.x;ny=h.y;d=0;}
-    const ka=keys[i],kb=keys[j];
-    const pair=ka<kb?ka+'|'+kb:kb+'|'+ka;
-    const closing=((a.vx||0)-(b.vx||0))*nx+((a.vy||0)-(b.vy||0))*ny;
-    if(d2<=(physicalRadius+.75)**2&&!contacts.has(pair)){
-      const intent=((a.intentVx??a.vx??0)-(b.intentVx??b.vx??0))*nx+((a.intentVy??a.vy??0)-(b.intentVy??b.vy??0))*ny;
-      contacts.set(pair,{pair,a,b,nx,ny,closingSpeed:Math.max(0,closing,intent),x:(a.x+b.x)/2,y:(a.y+b.y)/2});
-    }
-    if(impulses&&closing>0){
-      const force=1.2*closing/sum;
-      a.vx=(a.vx||0)-force*invA*nx;a.vy=(a.vy||0)-force*invA*ny;
-      b.vx=(b.vx||0)+force*invB*nx;b.vy=(b.vy||0)+force*invB*ny;
-    }
+    respondToContact(i,j,nx,ny,(a.x+b.x)/2,(a.y+b.y)/2,d2<=(physicalRadius+CONTACT_TOLERANCE)**2);
     const overlap=radius+.25-d;
     if(overlap>0){
       if(overlap>penetration)penetration=overlap;
@@ -146,50 +159,31 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
   }
   return Array.from(contacts.values());
 }
-function predictPlayer(player,obstacles){
-  const boundary=worldLimit(player.mode);
-  const body={id:player.id,x:player.pos.x,y:player.pos.y,r:player.r,vx:player.speed.x*30,vy:player.speed.y*30};
+function predictPlayer(player,obstacles,previousPosition){
+  const body={id:player.id,x:player.pos.x,y:player.pos.y,r:player.r||25};
   const contactGap=modifiers(player.augments).contactGap;
-  const nearby=[];
-  const pr=player.r||25,px=body.x,py=body.y,pid=player.id;
-  for(let i=0;i<obstacles.length;i++){
-    const b=obstacles[i];
-    if(!(b.hp>0)||b.passThrough||(b.id||b._id)===pid)continue;
-    const reach=pr+(b.r||0)+80;
-    const dx=b.x-px,dy=b.y-py;
-    if(dx*dx+dy*dy<=reach*reach)nearby.push(b);
+  const bodies=[body];
+  const previous=previousPosition?new Map([[key(body),previousPosition]]):null;
+  const from=previousPosition||body;
+  const minX=Math.min(from.x,body.x),maxX=Math.max(from.x,body.x);
+  const minY=Math.min(from.y,body.y),maxY=Math.max(from.y,body.y);
+  for(const b of obstacles){
+    if(!(b.hp>0)||b.passThrough||(b.id||b._id)===player.id)continue;
+    const gap=b.type&&contactGap&&!isDashing(b)?contactGap:0;
+    const reach=body.r+b.r+gap+80;
+    if(b.x<minX-reach||b.x>maxX+reach||b.y<minY-reach||b.y>maxY+reach)continue;
+    const obstacle={id:b.id||b._id,x:b.x,y:b.y,r:b.r+gap,fixed:true};
+    bodies.push(obstacle);
+    if(previous)previous.set(key(obstacle),obstacle);
   }
-  if(!nearby.length)return;
-  const contacts=new Map();
-  const bodyKey=key(body);
-  for(let pass=0;pass<20;pass++){
-    let penetration=0;
-    for(let i=0;i<nearby.length;i++){
-      const b=nearby[i];
-      const gap=b.type&&contactGap&&!isDashing(b)?contactGap:0;
-      const radius=body.r+b.r+gap,limit=radius+.75;
-      const dx=b.x-body.x,dy=b.y-body.y;
-      const d2=dx*dx+dy*dy;
-      if(d2>limit*limit)continue;
-      let nx,ny,d;
-      if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
-      else{const h=hashNormal(bodyKey,key(b));nx=h.x;ny=h.y;d=0;}
-      const kb=key(b);
-      if(!contacts.has(kb))contacts.set(kb,{nx,ny});
-      const overlap=radius+.25-d;
-      if(overlap>0){
-        if(overlap>penetration)penetration=overlap;
-        body.x-=nx*overlap;body.y-=ny*overlap;
-        clampBody(body,boundary);
-      }
-    }
-    clampBody(body,boundary);
-    if(penetration<.001)break;
-  }
+  if(bodies.length===1)return;
+  const contacts=separateBodies(bodies,{previous,impulses:false,iterations:20,mode:player.mode});
   player.pos.x=body.x;player.pos.y=body.y;
-  contacts.forEach(c=>{
-    const into=player.speed.x*c.nx+player.speed.y*c.ny;
-    if(into>0){player.speed.x-=into*c.nx;player.speed.y-=into*c.ny;}
-  });
+  for(const contact of contacts){
+    const sign=contact.a===body?1:-1;
+    const nx=contact.nx*sign,ny=contact.ny*sign;
+    const into=player.speed.x*nx+player.speed.y*ny;
+    if(into>0){player.speed.x-=into*nx;player.speed.y-=into*ny;}
+  }
 }
 module.exports={WORLD_LIMIT,inverseMass,separateBodies,predictPlayer,isRushing,isDashing};

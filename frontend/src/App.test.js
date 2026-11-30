@@ -10,7 +10,7 @@ jest.mock('./canvas', () => {
     __esModule: true,
     default: function MockCanvas({onStatus, myref}) {
       React.useEffect(() => {onStatus({name: 'Sabre', hp: 80, hpmax: 108, xp: 90, lv: 2, ...(global.mockHudExtra || {})}, true);}, [onStatus]);
-      return <button onClick={() => myref.current.appearThis({lv: 3, xp: 210})}>Simulate death</button>;
+      return <button onClick={() => myref.current.appearThis({lv: 3, xp: 210, survivalSeconds: 65})}>Simulate death</button>;
     },
     makePlayer: jest.fn(() => Promise.resolve()),
     activateSkill: jest.fn(),
@@ -41,7 +41,8 @@ test('a blank name joins with a random adjective+noun nickname and allows re-ent
   expect(screen.queryByRole('region', {name: 'Player status'})).not.toBeInTheDocument();
   expect(screen.getByRole('progressbar', {name: 'Experience'})).toHaveAttribute('aria-valuemax', '230');
   fireEvent.click(screen.getByRole('button', {name: 'Simulate death'}));
-  expect(screen.getByRole('status')).toHaveTextContent('Level 3 · 210 XP');
+  expect(screen.getByRole('heading', {level: 1, name: 'Reign Ended'})).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('Level 3 / 210XP / 01:05');
   expect(screen.getByLabelText('CHOOSE YOUR NAME')).toBeInTheDocument();
 });
 

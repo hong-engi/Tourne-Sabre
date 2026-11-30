@@ -116,12 +116,13 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
             me.addSpeed(dx*dt*30*3.6*move,dy*dt*30*3.6*move);
             me.skills.facing={x:dx,y:dy};
           }
+          const previousPosition={x:me.pos.x,y:me.pos.y};
           const preparing=time<(me.skills.until.iaido||0);
           if(preparing){me.speed.x=0;me.speed.y=0;}
           else me.move(dt);
           if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
           me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
-          if(!ghost)predictPlayer(me,enemies.filter(e=>e.hp>0&&!e.passThrough));
+          if(!ghost)predictPlayer(me,enemies,previousPosition);
           updateWeapon(me,time,dt);
           for(const ev of me.skills.events.splice(0))addEffect(ev.type,ev,'');
           me.swordPoses=me.swordPoses||[];

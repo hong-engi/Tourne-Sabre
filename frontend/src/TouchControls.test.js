@@ -217,8 +217,14 @@ test('App lets user toggle per-slot auto-cast on the start page, persists it, an
   expect(loadAutoCast()).toEqual({KeyQ: true, KeyW: false, KeyE: false, KeyR: false, KeyD: true, KeyF: false});
   expect(setAutoCast).toHaveBeenLastCalledWith({KeyQ: true, KeyW: false, KeyE: false, KeyR: false, KeyD: true, KeyF: false});
 
-  fireEvent.click(screen.getByRole('button', {name: '모바일 패드'}));
+  expect(screen.getByText(/방향키로 이동/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', {name: /패드/})).not.toBeInTheDocument();
+
+  fireEvent.pointerDown(window, {pointerType: 'touch'});
   expect(screen.getByText(/왼손 조이스틱 이동/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: '터치 패드 ON'}));
+  expect(screen.getByText(/방향키로 이동/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: '모바일 패드'}));
 
   fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
   await waitFor(() => expect(screen.getByRole('application', {name: '이동 조이스틱'})).toBeInTheDocument());

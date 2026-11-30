@@ -29,15 +29,27 @@ test('weapon attacks apply cooldown, drop XP orb once, and remove dead enemies',
   assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),18);
   assert.equal(arena.enemies.length,0);assert.equal(arena.attack(p,1001).xp,0);
 });
-test('contact damage has per-player invulnerability and sword geometry follows size',()=>{
+test('body contact triggers once until separation, then immediately damages and knocks back again',()=>{
   const arena=new EnemyArena(()=>0);const p=player();const e=arena.spawn(p,'stalker');
-  e.x=0;e.y=0;arena.nextSpawn=Infinity;
-  assert.equal(arena.step([p],1000).length,1);
-  assert.equal(arena.step([p],1100).length,0);
-  e.x=0;e.y=0;assert.equal(arena.step([p],2000).length,0,'same enemy is still blocked');
-  // Place it in contact without carrying the earlier launch velocity; this
-  // assertion tests immunity expiry, independently of knockback travel.
-  e.x=0;e.y=0;e.pushVx=0;e.pushVy=0;assert.equal(arena.step([p],2600).length,1);
+  e.x=30;e.y=0;
+  assert.ok(arena.tryHit(String(p._id),e.id,950));
+  assert.equal(arena.resolveContacts([p],1000).length,1);
+  assert.equal(arena.playerCorrections.length,1);
+  assert.equal(arena.resolveContacts([p],1050).length,0);
+  assert.equal(arena.playerCorrections.length,0);
+  e.x=100;
+  assert.equal(arena.resolveContacts([p],1100).length,0);
+  e.x=30;
+  assert.equal(arena.resolveContacts([p],1150).length,1);
+  assert.equal(arena.playerCorrections.length,1);
+  e.x=100;
+  arena.resolveContacts([p],1200);
+  arena.invulnerableUntil.set(String(p._id),1300);
+  e.x=30;
+  assert.equal(arena.resolveContacts([p],1250).length,0);
+});
+test('sword geometry follows size',()=>{
+  const p=player();
   assert.equal(swordHits(p,{x:0,y:-180,r:5}),false);
   assert.equal(swordHits({...p,sw_h:190},{x:0,y:-180,r:5}),true);
 });
@@ -72,25 +84,21 @@ test('AI snapshots never expose monster name fields, including legacy state',()=
 test('body contact never moves the player server-side and monsters do not damage each other',()=>{
   const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;
   const a=arena.spawn(p,'spinner'),b=arena.spawn(p,'spinner');
-  a.x=30;a.y=0;b.x=40;b.y=10;
+  a.x=30;a.y=0;b.x=-40;b.y=0;
   const events=arena.step([p],1000);
   assert.equal(p.x,0);assert.equal(p.y,0);
   assert.ok(Math.hypot(a.x,a.y)>=p.r+a.r);
   assert.equal(a.hp,a.hpmax);assert.equal(b.hp,b.hpmax);
-  assert.equal(events.length,1,'the first contact applies damage on the same tick');
-  assert.equal(events[0].source,'spinner:contact');
+  assert.equal(events.filter(event=>event.source==='spinner:contact').length,2);
   assert.ok(arena.playerCorrections.every(c=>c.dx===0&&c.dy===0));
   assert.ok(arena.playerCorrections.some(c=>c.dvx<0));
 });
-test('a different enemy can hit after the short global window, the same one cannot',()=>{
-  const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;
-  const a=arena.spawn(p,'stalker'),b=arena.spawn(p,'stalker');
-  a.x=0;a.y=0;b.x=-400;b.y=0;
-  assert.equal(arena.step([p],1000).length,1);
-  a.x=40;a.y=0;b.x=-40;b.y=0;
-  assert.equal(arena.step([p],2000).length,1,'second enemy lands a hit');
-  a.x=40;a.y=0;b.x=-400;b.y=0;
-  assert.equal(arena.step([p],2200).length,0,'first enemy and global window both block');
+test('enemy attacks respect the global and per-source hit windows',()=>{
+  const arena=new EnemyArena(()=>0);
+  assert.ok(arena.tryHit('human','a',1000));
+  assert.equal(arena.tryHit('human','b',1800),false);
+  assert.equal(arena.tryHit('human','a',2000),false);
+  assert.ok(arena.tryHit('human','b',2000));
 });
 test('a fast blade that passed an enemy between attack requests still hits it',()=>{
   const arena=new EnemyArena(()=>0),p=player();const e=arena.spawn(p,'charger');
@@ -316,14 +324,24 @@ test('splitter and mite move in repeated short hops with inertia coasting',()=>{
   }
 });
 
-test('charging charger knocks the player back strongly without being pushed itself',()=>{
+test('a charger knocks each player back once per charge, including recovery',()=>{
   const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;arena.startedAt=0;arena.lastTime=1000;
   const c=arena.spawn(p,'charger',1000,{x:-10,y:0});
   c.phase='charge';c.phaseUntil=2000;c.aimX=1;c.aimY=0;c.chargeEndX=280;c.chargeEndY=0;
-  arena.step([p],1050);
+  const events=arena.step([p],1050);
+  assert.ok(events.some(event=>event.source==='charger:contact'));
   const corr=arena.playerCorrections.find(x=>x.id===String(p._id));
   assert.ok(corr&&corr.dvx>600,'player is knocked back strongly along charge');
   assert.equal(c.pushVx||0,0,'charger is not pushed back');
+  p.x=200;arena.resolveContacts([p],1100);
+  p.x=0;assert.equal(arena.resolveContacts([p],1150).length,0);
+  assert.equal(arena.playerCorrections.length,0);
+  p.x=200;c.phase='recover';arena.resolveContacts([p],1200);
+  p.x=0;assert.equal(arena.resolveContacts([p],1250).length,0);
+  assert.equal(arena.playerCorrections.length,0);
+  p.x=200;c.phase='windup';arena.resolveContacts([p],1300);
+  p.x=0;c.phase='charge';assert.equal(arena.resolveContacts([p],1350).length,1);
+  assert.equal(arena.playerCorrections.length,1);
 });
 
 test('charger gains speed then coasts smoothly into recovery',()=>{

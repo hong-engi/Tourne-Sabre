@@ -58,8 +58,7 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
     </div>
     <Loadout loadout={loadout} onChange={change} disabled={joining}/>
     <div className="autocast-group">
-      <div className="autocast-label" id="autocast-label">AUTO-CAST <span>· 타이머마다 자동 시전 (수동은 우측 배치)</span></div>
-      <div className="autocast-row" role="group" aria-labelledby="autocast-label">
+      <div className="autocast-row" role="group" aria-label="자동 시전">
         {SLOTS.map((slot, i) => {
           const def = defAt(loadout, i);
           const on = !!(autoCast && autoCast[slot.code]);

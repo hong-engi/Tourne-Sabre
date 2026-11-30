@@ -3,9 +3,6 @@ const V=AUGMENT_VALS;
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
-// A hit makes the player briefly immune to everything (GLOBAL_IFRAMES) and
-// immune to that same enemy for longer (SOURCE_IFRAMES), so one monster
-// pressed against the player cannot keep chaining hits.
 const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
 const REHIT_MS=900;
@@ -220,8 +217,8 @@ class EnemyArena {
     this.startedAt = null;
     this.lastAttack = new Map();
     this.invulnerableUntil = new Map();
+    this.hitImmunityUntil = new Map();
     this.sourceImmunity = new Map();
-    this.lastHurt = new Map();
     this.rewards = new Map();
     this.dealtBy = new Map();
     this.attackState = new Map();
@@ -742,6 +739,7 @@ class EnemyArena {
     const alive = new Set(players.map(p => String(p._id)));
     for (const id of this.lastAttack.keys()) if (!alive.has(id)) {this.lastAttack.delete(id);this.attackState.delete(id);}
     for (const id of this.invulnerableUntil.keys()) if (!alive.has(id)) this.invulnerableUntil.delete(id);
+    for (const [id,until] of this.hitImmunityUntil) if (until<=now || !alive.has(id)) this.hitImmunityUntil.delete(id);
     for (const id of this.rewards.keys()) if (!living.some(p=>String(p._id)===id)) this.rewards.delete(id);
     for (const id of this.dealtBy.keys()) if (!alive.has(id)) this.dealtBy.delete(id);
     for (const id of this.playerInfo.keys()) if (!living.some(p=>String(p._id)===id)) this.playerInfo.delete(id);
@@ -1282,8 +1280,9 @@ class EnemyArena {
     this.playerCorrections=result.corrections;
     const damage=[];
     for(const event of result.events){
-      if(!(event.amount>0)||!this.tryHit(event.id,event.sourceId,now))continue;
+      if(!(event.amount>0)||now<(this.invulnerableUntil.get(event.id)||0))continue;
       const player=players.find(p=>String(p._id)===event.id),e=this.enemies.find(e=>e.id===event.sourceId);
+      if(now<(player?.invulnerableUntil||0))continue;
       if(e&&e.type==='stalker')e.ramp=0;
       const mod=player&&modifiers(player.augments);
       // Thorns: body hits are cut by 80% and every bump hits back.
@@ -1307,11 +1306,11 @@ class EnemyArena {
     const sk=this.attackState.get(playerId)?.sk;
     if(sk?.parry&&now<sk.parry.until&&!(now<(sk.dashInvulnerableUntil||0))){
       if(now<(this.sourceImmunity.get(key)||0))return false;
-      this.sourceImmunity.set(key,now+SOURCE_IFRAMES);this.lastHurt.set(playerId,now);return true;
+      this.sourceImmunity.set(key,now+SOURCE_IFRAMES);return true;
     }
-    if((!bypassGlobal&&now<(this.invulnerableUntil.get(playerId)||0))||now<(this.sourceImmunity.get(key)||0))return false;
-    this.invulnerableUntil.set(playerId,now+GLOBAL_IFRAMES);this.sourceImmunity.set(key,now+SOURCE_IFRAMES);
-    this.lastHurt.set(playerId,now);
+    const globalUntil=Math.max(this.invulnerableUntil.get(playerId)||0,this.hitImmunityUntil.get(playerId)||0);
+    if((!bypassGlobal&&now<globalUntil)||now<(this.sourceImmunity.get(key)||0))return false;
+    this.hitImmunityUntil.set(playerId,now+GLOBAL_IFRAMES);this.sourceImmunity.set(key,now+SOURCE_IFRAMES);
     return true;
   }
   attack(player, now) {
@@ -1543,7 +1542,8 @@ class EnemyArena {
       state.critHeal=0;
     }
     const breathHeal=this.breathe(id,player,state,mod,now);
-    const nonVampHeal=Math.round((critHeal+breathHeal)*healFactor(player,mod));
+    const healScale=healFactor(player,mod);
+    const nonVampHeal=Math.round((critHeal+breathHeal)*healScale);
     const extra=this.attackExtras(player,state,mod,result,now,nonVampHeal);
     const turretResults={};
     for(const [source,tstate] of turretStates){
@@ -1551,8 +1551,11 @@ class EnemyArena {
       // Self-targeted sustain belongs to the real knight, not an invulnerable copy.
       extra.heal+=turretResults[source].heal||0;
     }
+    const otherHeal=mod.vampireHeal*(player.hpmax||100)*kills+lord+brinkHeal+critHeal;
+    const heal=Math.round((otherHeal+breathHeal)*healScale)+extra.heal;
+    const healFeedback=mod.breather ? heal : Math.round(otherHeal*healScale)+extra.heal;
     return {hits:result.hits,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
-      heal:Math.round((mod.vampireHeal*(player.hpmax||100)*kills+lord+brinkHeal+critHeal+breathHeal)*healFactor(player,mod))+extra.heal,
+      heal,healFeedback,
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,...(orbs?{orbs:orbs.up.slice()}:{})};
   }

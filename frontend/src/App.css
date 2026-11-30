@@ -6,6 +6,8 @@
 kbd { display: grid; place-items: center; border: 1px solid #4c6461; border-bottom-width: 3px; color: #c5d6cd; }
 
 .lobby-layer { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 24px; background: radial-gradient(ellipse at center, #0e191f88, #0e191f22); }
+.lobby-layer-results { animation: reign-ended 650ms ease-in-out both; }
+@keyframes reign-ended { from { opacity: 0; } to { opacity: 1; } }
 .lobby-card { margin: auto 0; width: 438px; padding: 34px 40px 26px; background: #101d23f2; border: 2px solid #7ea59233; border-top-color: #b7d993; box-shadow: 8px 8px 0 #07101899; text-align: center; }
 .lobby-kicker { font-size: 8px; letter-spacing: 2px; }
 .lobby-kicker > span { display: inline-block; width: 5px; height: 5px; background: #bedb9b; margin-right: 8px; vertical-align: middle; }
@@ -24,8 +26,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .join-form button:disabled { opacity: .5; cursor: not-allowed; }
 .lobby-rules { display: flex; justify-content: space-between; font-size: 8px; color: #8ca196; border-top: 1px solid #6f927533; margin-top: 24px; padding-top: 18px; }
 .lobby-rules b { color: #c1d1b1; margin-right: 6px; font-weight: 400; }
-.run-summary { font-size: 9px; color: #d4b790; padding: 12px; background: #d4b7900c; border: 1px solid #d4b79033; }
-.run-summary strong { display: block; margin-top: 6px; color: #ede7d3; font-weight: 400; }
+.run-summary { font-size: 12px; color: #ede7d3; padding: 12px; background: #d4b7900c; border: 1px solid #d4b79033; }
 .join-error { font-size: 12px; color: #ffb39f; }
 
 .skill-bar { position: absolute; bottom: calc(70px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 5px; width: min(416px, calc(100% - 24px)); }
@@ -401,8 +402,6 @@ button.augment-card:disabled { cursor: default; opacity: .6; }
 
 /* Lobby per-slot auto-cast toggles aligned 1:1 beneath Loadout slots, plus desktop SkillBar badge. */
 .autocast-group { margin-top: 8px; }
-.autocast-label { color: #8ca196; font: 9px 'SFMono-Regular', Consolas, monospace; letter-spacing: 1.2px; margin-bottom: 5px; }
-.autocast-label span { color: #677f76; letter-spacing: .2px; }
 .autocast-row { display: flex; gap: 5px; }
 .join-form .autocast-toggle {
   flex: 1 1 0;

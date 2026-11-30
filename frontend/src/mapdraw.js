@@ -1797,7 +1797,33 @@ function showShieldBreak(id,stamp,pos,r,serverNow,time){
   seenShieldBreaks.set(id,stamp);
   addEffect('shieldBreak',{x:pos.x,y:pos.y,r},'',time);
 }
-function drawWorld(ctx, me, size, time, reduced) {
+function drawPlayerDeath(ctx, player, x, y, elapsed, reduced) {
+  const progress = Math.min(1, elapsed / 400);
+  if (progress === 1) return;
+  const height = player.r * 2 + 12;
+  const width = height * .75;
+  const facing = actorFacing.get(player.id) ? -1 : 1;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.save();
+  ctx.scale(facing, 1);
+  ctx.globalAlpha = 1 - progress;
+  sprite(ctx, 'knight', -width / 2, -height / 2, width, height);
+  ctx.restore();
+  if (!reduced) {
+    ctx.globalAlpha = .85 * (1 - progress);
+    ctx.fillStyle = '#d9f5ff';
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      const distance = player.r * (.4 + 1.5 * progress) * (.7 + .15 * (i % 3));
+      const side = i % 2 ? 2 : 3;
+      ctx.fillRect(Math.round(Math.cos(angle) * distance), Math.round(Math.sin(angle) * distance - 12 * progress), side, side);
+    }
+  }
+  ctx.restore();
+}
+
+function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
   const {width, height} = size;
   if (!width || !height) return;
   const camera = me ? me.pos : {x: 0, y: 0, idle: true};
@@ -1874,15 +1900,17 @@ function drawWorld(ctx, me, size, time, reduced) {
       const at=shotAt(shot,time),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
       drawProjectile(ctx,shot,x,y,time,reduced,true,shotTint(shot,me));
     }
-    drawChronoField(ctx,me,width/2,height/2,time,reduced);
-    drawGravityField(ctx,me,width/2,height/2,time,reduced);
-    drawDetachedBlades(ctx,me,me.pos,size,time,reduced);
+    if (deathElapsed === undefined) {
+      drawChronoField(ctx,me,width/2,height/2,time,reduced);
+      drawGravityField(ctx,me,width/2,height/2,time,reduced);
+      drawDetachedBlades(ctx,me,me.pos,size,time,reduced);
+    }
     effects.forEach(fx=>{
       if(fx.type!=='levelUp')return;
       const pos=fx.targetId===me.id?me.pos:fx;
       drawLevelUpAura(ctx,width/2+pos.x-camera.x,height/2+pos.y-camera.y,Math.max(0,time-fx.born),reduced,fx.seed);
     });
-    if((me.stealthUntil||0)>sNow&&me.stealthOrigin){
+    if(deathElapsed===undefined&&(me.stealthUntil||0)>sNow&&me.stealthOrigin){
       const ox=width/2+me.stealthOrigin.x-camera.x,oy=height/2+me.stealthOrigin.y-camera.y;
       ctx.save();
       ctx.setLineDash([4,4]);
@@ -1896,7 +1924,8 @@ function drawWorld(ctx, me, size, time, reduced) {
       ctx.fillText('시작 위치',ox,oy-24);
       ctx.restore();
     }
-    actor(ctx, me, true, width / 2, height / 2, time, reduced);
+    if (deathElapsed === undefined) actor(ctx, me, true, width / 2, height / 2, time, reduced);
+    else drawPlayerDeath(ctx, me, width / 2, height / 2, deathElapsed, reduced);
     feedback(ctx, camera, width, height, time, reduced);
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
     if (Math.abs(me.pos.x) > 2800 || Math.abs(me.pos.y) > 2800) {
@@ -1913,12 +1942,12 @@ export function arenaZoom(size) {
 
 // Draw directly at the device resolution configured by Canvas. Text, effects,
 // camera motion and blade transforms are never downsampled with the assets.
-export default function draw(ctx, me, size, time, reduced) {
+export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomScale = 1} = {}) {
   if (!size.width || !size.height) return;
   renderPlayers=map.playerMotion.sample(time);renderEnemies=map.enemyMotion.sample(time);
-  const zoom = arenaZoom(size);
+  const zoom = arenaZoom(size) * zoomScale;
   const world = zoom === 1 ? size : {width: size.width / zoom, height: size.height / zoom, dpr: size.dpr};
-  if(me){
+  if(me && deathElapsed === undefined){
     // Interpolation may otherwise visually merge bodies even when the server's
     // newer positions are separated. Keep this correction cosmetic and keep
     // the local camera/player anchored; no collision damage is decided here.
@@ -1942,10 +1971,10 @@ export default function draw(ctx, me, size, time, reduced) {
     if(recent.length){const fx=recent[recent.length-1],fade=1-(time-fx.born)/150,force=fx.type==='hurt'?3:fx.type==='kill'?2.5:1.2;ctx.translate(Math.sin(time*.13)*force*fade,Math.cos(time*.17)*force*fade);}
   }
   if (zoom !== 1) ctx.scale(zoom, zoom);
-  drawWorld(ctx, me, world, time, reduced);
+  drawWorld(ctx, me, world, time, reduced, deathElapsed);
   if (!me) {ctx.restore();return;}
   // Names and feedback stay at readable screen resolution, independent of art scale.
-  nameplate(ctx, me, true, world.width / 2, world.height / 2);
+  if (deathElapsed === undefined) nameplate(ctx, me, true, world.width / 2, world.height / 2);
   renderPlayers.forEach(row => {
     if (row._id === me.id) return;
     const x = world.width / 2 + row.x - me.pos.x, y = world.height / 2 + row.y - me.pos.y;
@@ -1970,7 +1999,7 @@ export default function draw(ctx, me, size, time, reduced) {
   });
   ctx.globalAlpha = 1;
   ctx.restore();
-  bossBar(ctx,size,me,zoom);
+  if (deathElapsed === undefined) bossBar(ctx,size,me,zoom);
 }
 
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.

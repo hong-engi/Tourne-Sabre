@@ -7,11 +7,15 @@ import socketIOClient from 'socket.io-client';
 import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {API_ORIGIN} from './apiConfig';
+import {reloadIfUpdated} from './updates';
 const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS}=require('./gameRules');
+const DEATH_HOLD_MS = 600;
+const DEATH_FADE_MS = 650;
 
 const socket = socketIOClient(API_ORIGIN, {transports: ['websocket']});
 map.attachSocket(socket);
 let player = null;
+let runStartedAt;
 const joystickMove = {x: 0, y: 0};
 let autoCast = {};
 let lastAutoCastAt = {};
@@ -36,20 +40,11 @@ const makePlayer = async (name, loadout={skills:DEFAULT_SKILLS,spells:DEFAULT_SP
   map.reset();
   map.onBlast=blast=>addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');
   await map.addPlayer(next);
+  runStartedAt = performance.now();
   player = next;
   map.setActivePlayer(player);
   resetEffects();
 };
-function death(myref) {
-  const result = player && {lv: player.lv, xp: player.xp};
-  player = null;
-  lastAutoCastAt = {};
-  setJoystickMove(0, 0);
-  map.setActivePlayer(null);
-  resetEffects();
-  myref.current.appearThis(result);
-}
-
 export function activateSkill(code) {
   if (!player || isStealthed(player)) return;
   const from={x:player.pos.x,y:player.pos.y};
@@ -94,8 +89,10 @@ export function toggleManualPause() {
   setManualPause(!player.manualPaused);
 }
 export async function switchMode(targetMode) {
-  if(!player)return;
-  await map.switchMode(player, targetMode);
+  const current = player;
+  if(!current)return;
+  await map.switchMode(current, targetMode);
+  if (player !== current) return;
   resetEffects();
   addEffect('level', player.pos, targetMode === 'pvp' ? 'PvP 진입 · 5초 은신' : '새 PvE 아레나 시작');
 }
@@ -139,7 +136,25 @@ export default function Canvas({myref, onStatus}) {
     let size = {width: 0, height: 0, dpr: 1};
     let animation;
     let previousTime;
+    let deathScene;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clearJoystick = () => setJoystickMove(0, 0);
+    const endRun = (fallen, time) => {
+      deathScene = {
+        fallen: {...fallen, pos: {x: fallen.pos.x, y: fallen.pos.y}},
+        startedAt: time,
+        result: {
+          lv: fallen.lv,
+          xp: fallen.xp,
+          survivalSeconds: Math.max(0, Math.floor((time - runStartedAt) / 1000)),
+        },
+      };
+      player = null;
+      lastAutoCastAt = {};
+      clearJoystick();
+      map.kill(fallen);
+      onStatus(null, socket.connected);
+    };
     const resize = () => {
       // Keep effects and text above CSS resolution while limiting fill cost on
       // touch devices: 1.5x draws 44% fewer pixels than the desktop 2x cap.
@@ -149,7 +164,6 @@ export default function Canvas({myref, onStatus}) {
       canvas.height = Math.round(size.height * size.dpr);
     };
     const input = bindGameInput(window, () => !!player && !player.augmentPaused, activateSkill);
-    const clearJoystick = () => setJoystickMove(0, 0);
     window.addEventListener('blur', clearJoystick);
     resize();
     window.addEventListener('resize', resize);
@@ -173,11 +187,31 @@ export default function Canvas({myref, onStatus}) {
       const dt=previousTime===undefined?1/60:Math.min(1/30,Math.max(0,(time-previousTime)/1000));
       previousTime=time;
       if(player){
-        if(!player.augmentPaused)runAutoCast(performance.now());
-        frameUpdate(player,input.keys,myref,time,dt,joystickMove);
+        deathScene = null;
+        if (canvas.style.opacity) canvas.style.opacity = '';
+        if(!player.dead()&&!player.augmentPaused)runAutoCast(performance.now());
+        frameUpdate(player,input.keys,endRun,time,dt,joystickMove);
       }
       ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
-      draw(ctx, player, size, time, reducedMotion.matches);
+      if (deathScene) {
+        const elapsed = time - deathScene.startedAt;
+        const progress = Math.max(0, Math.min(1, (elapsed - DEATH_HOLD_MS) / DEATH_FADE_MS));
+        const eased = progress * progress * (3 - 2 * progress);
+        const zoomScale = reducedMotion.matches ? 1 : 1 - .22 * eased;
+        draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: elapsed, zoomScale});
+        canvas.style.opacity = String(1 - eased);
+        if (elapsed >= DEATH_HOLD_MS && !deathScene.resultShown) {
+          deathScene.resultShown = true;
+          myref.current.appearThis(deathScene.result);
+        }
+        if (progress === 1) {
+          reloadIfUpdated(deathScene.result);
+          deathScene = null;
+          resetEffects();
+        }
+      } else if (canvas.style.opacity !== '0') {
+        draw(ctx, player, size, time, reducedMotion.matches);
+      }
       animation = window.requestAnimationFrame(render);
     };
     animation = window.requestAnimationFrame(render);
@@ -192,4 +226,4 @@ export default function Canvas({myref, onStatus}) {
   }, [myref, onStatus]);
   return <canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move and Q W E R D F for skills."/>;
 }
-export {makePlayer, death};
+export {makePlayer};

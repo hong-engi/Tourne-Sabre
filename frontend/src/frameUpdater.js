@@ -1,6 +1,5 @@
 import {Player,Item} from './object';
 import {map} from './map';
-import {death} from './canvas';
 import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
@@ -78,9 +77,9 @@ export function holdInBossRing(me,ring){
   if(out>0){me.speed.x-=out*nx;me.speed.y-=out*ny;}
   return true;
 }
-export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,move=null){
+export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/30,move=null){
   if(!me)return;
-  if(me.dead()){map.kill(me);death(myref);return;}
+  if(me.dead()){onDeath(me,now);return;}
   if(updateAugmentMenu(me,now,!!(map.sharedArena&&map.sharedArena(me.id)))){map.sync(me,now);return;}
   const mod=modifiers(me.augments);
   const sNow=map.serverNow?map.serverNow():Date.now();
@@ -116,6 +115,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     me.addSpeed(dx*dt*30*3.6*movement*power,dy*dt*30*3.6*movement*power);me.skills.facing={x:dx,y:dy};
   }
   if(!ghostSpell||!length)me.ghostHeading=ghostSpell&&me.ghostHeading?me.ghostHeading:null;
+  const previousPosition={x:me.pos.x,y:me.pos.y};
   const preparing=now<(me.skills.until.iaido||0);
   if(preparing){me.speed.x=0;me.speed.y=0;}
   else me.move(dt);
@@ -126,7 +126,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
   // does not occur before the approaching body is visible at that position.
   if(!ghost){
     const obstacles=[...map.enemyMotion.sample(now),...map.playerMotion.sample(now)];
-    predictPlayer(me,obstacles);
+    predictPlayer(me,obstacles,previousPosition);
   }
   if(stealthed){
     map.sync(me,now);
@@ -166,7 +166,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     executeRefund(me,result.thrustKills,performance.now());
     addKills(me,kills,performance.now());
     if(result.xp){addEffect('pickup',me.pos,`+${result.xp} XP`);gainXp(me,result.xp);}
-    showHeal(me,result.heal,performance.now());
+    showHeal(me,result.healFeedback??result.heal,performance.now());
     if(result.shieldGained)addEffect('shield',me.pos,'보호막');
     if(result.bossKill)addEffect('level',me.pos,'보스 처치 버프!');
   },now);

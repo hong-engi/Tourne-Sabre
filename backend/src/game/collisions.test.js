@@ -13,6 +13,22 @@ test('collision world passes its arena mode to shared body bounds',()=>{
   assert.deepEqual({x:pvpEnemy.x,y:pvpEnemy.y},{x:2980,y:-2980});
 });
 
+test('colliding stalkers keep moving together and cannot swap sides',()=>{
+  const world=new CollisionWorld();
+  const rear={id:'rear',type:'stalker',x:0,y:0,r:17,hp:32};
+  const front={...rear,id:'front',x:34.25};
+  world.resolve([], [rear,front],1000);
+
+  rear.x=90;rear.y=16;
+  front.x+=20;front.y=16;
+  world.resolve([], [rear,front],1150);
+
+  assert.ok(Math.abs(rear.x-55)<1e-8);
+  assert.ok(front.x-rear.x>=34.24);
+  assert.equal(rear.y,16);
+  assert.equal(front.y,16);
+});
+
 test('shared contact gap respects rushes and leaves player-player pairs unchanged',()=>{
   const player={id:'p',kind:'player',x:0,y:0,r:25,fixed:true};
   const enemy={id:'e',kind:'enemy',type:'stalker',phase:'hunt',x:47,y:0,r:20};
@@ -49,4 +65,19 @@ test('contact events carry the enemy knockback direction away from the player',(
   assert.equal(events.length,1);
   assert.ok(events[0].nx>0);
   assert.ok(Math.abs(events[0].ny)<1e-12);
+});
+
+test('glancing collisions still report contact when bodies slide out of range',()=>{
+  const world=new CollisionWorld();
+  const player={id:'p',_id:'p',hp:100,x:0,y:0,r:25};
+  const enemy={id:'e',type:'stalker',phase:'hunt',hp:100,x:50,y:-5,r:20};
+  world.resolve([player],[enemy],1000);
+  enemy.x=0;enemy.y=45;
+
+  const {events}=world.resolve([player],[enemy],1100);
+  assert.equal(events.length,1);
+  assert.ok(events[0].nx>0);
+  assert.ok(Math.abs(events[0].ny)<1e-12);
+  assert.ok(Math.abs(enemy.x-45)<1e-8);
+  assert.equal(enemy.y,45);
 });

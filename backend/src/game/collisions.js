@@ -4,18 +4,15 @@ const {modifiers}=require('../../../frontend/src/gameRules');
 // enemies locally. The server therefore treats players as immovable: it only
 // pushes enemies out of them and sends a velocity-only knockback, so the local
 // player never snaps to a stale server-side position.
-// Both sides are thrown apart on contact so bodies do not stay glued together:
-// the player slides about KNOCKBACK/2 units, the enemy about PUSHBACK/5 units
-// and then stays staggered briefly before it walks back in.
-const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=760,ENEMY_PUSHBACK=480,ENEMY_STAGGER=400;
+const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=1520,ENEMY_PUSHBACK=480,ENEMY_STAGGER=400;
 const CHARGE_DAMAGE=24;
 function playerEnemy(c){
   if(c.a.kind===c.b.kind)return null;
   return c.a.kind==='player'?{player:c.a,enemy:c.b,nx:c.nx,ny:c.ny}:{player:c.b,enemy:c.a,nx:-c.nx,ny:-c.ny};
 }
 class CollisionWorld{
-  constructor(mode='pve'){this.mode=mode==='pvp'?'pvp':'pve';this.previous=new Map();this.cooldowns=new Map();}
-  clear(){this.previous.clear();this.cooldowns.clear();}
+  constructor(mode='pve'){this.mode=mode==='pvp'?'pvp':'pve';this.previous=new Map();this.contactPairs=new Set();this.chargeHits=new WeakMap();}
+  clear(){this.previous.clear();this.contactPairs.clear();this.chargeHits=new WeakMap();}
   resolve(players,enemies,now){
     // Ghosted players (the ghost spell) pass through bodies and take no contact damage.
     const living=players.filter(p=>p.hp>0&&!p.skillState?.ghost);
@@ -23,8 +20,13 @@ class CollisionWorld{
     // them until it no longer overlaps anyone, instead of shoving them apart.
     for(const e of enemies){
       if(e.type!=='charger')continue;
-      if(e.phase==='charge')e.passThrough=true;
-      else if(e.passThrough&&!living.some(p=>Math.hypot(p.x-e.x,p.y-e.y)<(p.r||25)+e.r))e.passThrough=false;
+      if(e.phase==='charge'){
+        e.passThrough=true;
+        if(!this.chargeHits.has(e))this.chargeHits.set(e,new Set());
+      }else{
+        if(e.phase!=='recover')this.chargeHits.delete(e);
+        if(e.passThrough&&!living.some(p=>Math.hypot(p.x-e.x,p.y-e.y)<(p.r||25)+e.r))e.passThrough=false;
+      }
     }
     const bodies=[...living.map(p=>({id:String(p._id),kind:'player',source:p,x:p.x,y:p.y,r:p.r||25,fixed:true})),
       ...enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:'enemy',type:e.type,phase:e.phase,source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
@@ -42,7 +44,7 @@ class CollisionWorld{
       const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
       if(d<p.r+e.r)contacts.push({pair:[p.id,e.id].sort().join('|'),a:p,b:e,nx:d?dx/d:0,ny:d?dy/d:0});
     }
-    const events=[],corrections=[];
+    const events=[],corrections=[],contactPairs=new Set();
     for(const c of contacts){
       const hit=playerEnemy(c);
       if(!hit||hit.player.source.choosingAugment)continue;
@@ -50,11 +52,14 @@ class CollisionWorld{
       if(enemy.source.type==='bomber'&&enemy.source.phase==='fuse')continue;
       const gap=contactGaps.get(player.id)||0;
       if(gap&&!isDashing(enemy))continue;
+      if(contactPairs.has(c.pair))continue;
+      contactPairs.add(c.pair);
+      const chargeHits=this.chargeHits.get(enemy.source);
+      if(this.contactPairs.has(c.pair)||chargeHits?.has(player.id))continue;
       const charging=enemy.source.phase==='charge',bashing=enemy.source.type==='shellback'&&enemy.source.phase==='active',lunging=enemy.source.type==='leech'&&enemy.source.phase==='lunge',enragedGate=enemy.source.type==='gatekeeper'&&enemy.source.enraged;
+      if(charging)chargeHits?.add(player.id);
       const contactDmg=bashing?Math.round(16*(enemy.source.power||1)):charging?Math.round(CHARGE_DAMAGE*(enemy.source.power||1)):lunging?Math.round(12*(enemy.source.power||1)):enragedGate?Math.round(28*(enemy.source.power||1)):enemy.source.contact??13;
       events.push({id:player.id,sourceId:enemy.id,amount:contactDmg,nx,ny});
-      if(now<(this.cooldowns.get(c.pair)||0))continue;
-      this.cooldowns.set(c.pair,now+600);
       const mass=lunging?2.0:(enemy.mass||1);
       let kx=-nx,ky=-ny;
       if((charging||lunging||bashing)&&Number.isFinite(enemy.source.aimX)&&Number.isFinite(enemy.source.aimY)){
@@ -72,8 +77,7 @@ class CollisionWorld{
     }
     for(const b of bodies)if(b.kind==='enemy'){b.source.x=b.x;b.source.y=b.y;}
     this.previous=new Map(bodies.map(b=>[b.id,{x:b.x,y:b.y}]));
-    const ids=new Set(bodies.map(b=>b.id));
-    for(const pair of this.cooldowns.keys())if(pair.split('|').some(id=>!ids.has(id)))this.cooldowns.delete(pair);
+    this.contactPairs=contactPairs;
     return {corrections,events};
   }
 }
