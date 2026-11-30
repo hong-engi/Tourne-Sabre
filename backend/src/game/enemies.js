@@ -1510,11 +1510,9 @@ class EnemyArena {
       for (const o of [...this.enemies]) if (o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<120+o.r) this.damageEnemy(o,Math.max(1,Math.round(base)),id,{flags:{shock:true,aug:'critBurst'}},now);
     }
   }
-  // Baseline out-of-combat regen: 1.5% max health/s after 5s unhurt; 숨 고르기 triples it (4.5%/s).
   breathe(id,player,state,mod,now) {
     const cap=hpCap(player.hpmax||100,player.augments);
-    const calm=now-(this.lastHurt.get(id) ?? -Infinity)>=5000;
-    if (!calm || (player.hp||0)>=cap) {state.regenAt=0;return 0;}
+    if ((player.hp||0)>=cap) {state.regenAt=0;return 0;}
     if (!state.regenAt) {state.regenAt=now;return 0;}
     const seconds=Math.floor((now-state.regenAt)/1000);
     if (seconds<1) return 0;

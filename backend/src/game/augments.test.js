@@ -218,7 +218,7 @@ test('vampire and smallWin heal percentages of max HP without kill/count caps',(
  assert.equal(r.heal,Math.round(380*0.04*6),'4% max HP per kill with no 5-kill cap');
 
  const b=new EnemyArena(()=>.99);b.nextSpawn=Infinity;
- const sw={...p(),hpmax:380,augments:['smallWin']};
+ const sw={...p(),hp:380,hpmax:380,augments:['smallWin']};
  for(let k=0;k<11;k++){
   b.lastHurt.set('p',1000+k*200);
   for(let i=0;i<15;i++){const e=b.spawn(sw,'stalker');e.x=0;e.y=-90;e.hp=1;}
