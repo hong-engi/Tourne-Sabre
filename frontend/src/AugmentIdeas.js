@@ -65,7 +65,11 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
     const onKey=e=>{
       if(e.isComposing&&!e.metaKey)return;
       if(e.target.closest?.('.lab-idea'))return;
-      if(e.key==='Escape'){e.preventDefault();commitThen(e.target,onClose);}
+      if(e.key==='Backspace'&&e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){
+        e.preventDefault();
+        if(!e.repeat)commitThen(e.target,()=>onDelete(i.id));
+      }
+      else if(e.key==='Escape'){e.preventDefault();commitThen(e.target,onClose);}
       else if(e.metaKey&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
         e.preventDefault();
         const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
@@ -73,7 +77,7 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
-  },[onStep,onClose]);
+  },[onStep,onClose,onDelete,i.id]);
   return <div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${i.name} 아이디어`}>
     <header className="lab-modal-bar">
       <div className="lab-modal-title">
@@ -92,14 +96,14 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
           <button className="lab-ghost" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">←</button>
           <button className="lab-ghost" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">→</button>
         </div>
-        <button className="lab-ghost idea-danger" onClick={()=>onDelete(i.id)}>삭제</button>
+        <button className="lab-ghost idea-danger" onClick={()=>onDelete(i.id)} title="삭제 (⌘+⌫)">삭제</button>
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
     </header>
     <div className="idea-detail">
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>
       <label>피드백<DraftField className="idea-feedback" rows={10} autoFocus placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/></label>
-      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+Z 삭제 취소 · Esc 목록</p>
+      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+⌫ 삭제 · ⌘+Z 삭제 취소 · Esc 목록</p>
     </div>
   </div>;
 }
