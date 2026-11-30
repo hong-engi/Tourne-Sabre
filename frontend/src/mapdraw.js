@@ -188,8 +188,9 @@ function buildSaintSabre(){
     for(let i=0;i<px.length;i+=4){
       if(!px[i+3])continue;
       const r=px[i],gg=px[i+1],bb=px[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);
-      if(mx-mn>40)continue; // saturated pixels (the gold guard) stay as they are
-      const t=Math.min(ramp.length-1,Math.floor(mx/256*ramp.length));
+      // Every pixel, the gold guard included, goes onto the purple ramp so the
+      // whole sword reads as one colour; saturated guard pixels sit one step darker.
+      const t=Math.max(0,Math.min(ramp.length-1,Math.floor(mx/256*ramp.length)-(mx-mn>40?1:0)));
       px[i]=ramp[t][0];px[i+1]=ramp[t][1];px[i+2]=ramp[t][2];
     }
     g.putImageData(data,0,0);
@@ -1478,7 +1479,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
       ctx.shadowBlur=reduced?0:8;
     }
     if(shot.kind==='spear'){const scale=shot.sizeScale||1;sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale);}
-    else if(shot.kind==='sabreWave'){if(shot.red)ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';sprite(ctx,'sabre',-24,-62,48,124);}
+    else if(shot.kind==='sabreWave'){if(shot.red)ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';sprite(ctx,!shot.red&&sprites.saintSabre?'saintSabre':'sabre',-24,-62,48,124);}
     else {
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11*(shot.sizeScale||1):1);
       sprite(ctx,art,-half,-half,half*2,half*2);

@@ -534,10 +534,22 @@ test('giant main sword knocks enemies away with mass scaling and leaves fixed bo
     const result=a.attack(p,1000);assert.ok(result.hits.length);
     return Math.hypot(e.pushVx||0,e.pushVy||0);
   };
-  assert.equal(hit('charger',false),0);
-  const light=hit('stalker',true),heavy=hit('charger',true);
+  const light=hit('stalker',true),heavy=hit('charger',true),plain=hit('charger',false);
   assert.ok(light>heavy&&heavy>0);
+  // Plain sword: 70% of the old giant push; giant: 130%.
+  assert.ok(Math.abs(plain/heavy-.7/1.3)<1e-9,'plain sword pushes 0.7/1.3 of the giant');
   assert.equal(hit('pillar',true),0);
+});
+test('plain sword knockback never staggers and leaves dashing enemies alone',()=>{
+  const hit=phase=>{
+    const a=new EnemyArena(()=>0),p=player();
+    const e=a.spawn(p,'charger',1000,{x:0,y:-110});e.hp=e.hpmax=1000;if(phase){e.phase=phase;e.phaseUntil=5000;}
+    const before=e.staggerUntil||0;a.attack(p,1000);
+    return {push:Math.hypot(e.pushVx||0,e.pushVy||0),stagger:(e.staggerUntil||0)>before,phase:e.phase};
+  };
+  const idle=hit(null),dashing=hit('charge');
+  assert.ok(idle.push>0&&!idle.stagger);
+  assert.equal(dashing.push,0);assert.ok(!dashing.stagger);assert.equal(dashing.phase,'charge');
 });
 
 test('poison puddle applies lingering poisonUntil and DoT damage after stepping out',()=>{

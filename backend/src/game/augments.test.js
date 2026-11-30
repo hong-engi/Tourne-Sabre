@@ -12,13 +12,17 @@ test('weight pushes each enemy independently and waits between pushes on the sam
  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
  a.attack(swing,1000);
  const push=first.pushVy;
+ // Every plain sword hit also nudges a little; weight adds its push on top.
+ const b=new EnemyArena(()=>0),plain=b.spawn(p(),'stalker');plain.x=0;plain.y=-90;plain.hp=500;
+ b.attack({...p(),poses:swing.poses},1000);const nudge=plain.pushVy;
+ assert.ok(nudge<0&&Math.abs(nudge)<Math.abs(push));
  const second=a.spawn(player,'stalker');second.x=0;second.y=-90;second.hp=500;
  assert.equal(a.attack(swing,1250).hits.filter(h=>h.damage).length,2);
- assert.equal(first.pushVy,push);
+ assert.equal(first.pushVy,push+nudge);
  assert.equal(second.pushVy,push);
  a.attack(swing,3000);
- assert.equal(first.pushVy,push*2);
- assert.equal(second.pushVy,push);
+ assert.equal(first.pushVy,push*2+nudge);
+ assert.equal(second.pushVy,push+nudge);
 });
 test('heavy critical chance is rolled once per sword strike (10% chance, +25% crit damage)',()=>{
  const rolls=[.11,.05,.05],a=new EnemyArena(()=>rolls.shift()??1),player={...p(),augments:['heavyCrit']};

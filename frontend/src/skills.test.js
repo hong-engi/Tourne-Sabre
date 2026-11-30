@@ -13,9 +13,9 @@ test('reversal persists, cooldown prevents repeated toggles', () => {
 test('giant and haste stack and expire without permanently changing the weapon', () => {
   const p = player(); activate(p,'KeyW',100); activate(p,'KeyE',100);
   updateWeapon(p,200,1/30);
-  expect(p.sw_h).toBe(165); expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
+  expect(p.sw_h).toBeCloseTo(181.5); expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
   updateWeapon(p,3300,1/30);
-  expect(p.sw_h).toBe(100); expect(p.sw_w).toBe(40); expect(p.sw_speed).toBe(Math.PI);
+  expect(p.sw_h).toBeCloseTo(110); expect(p.sw_w).toBe(44); expect(p.sw_speed).toBe(Math.PI);
 });
 test('thrust locks the sword against movement changes, reaches its target and resumes rotation afterward', () => {
   const p = player(); p.sw_angle=-Math.PI/2; p.skills.facing={x:0,y:-1}; activate(p,'KeyR',100);
@@ -29,7 +29,7 @@ test('thrust locks the sword against movement changes, reaches its target and re
   for(const now of [300,449]){updateWeapon(p,now,1/60);expect(p.sw_angle).toBe(-Math.PI/2);}
   updateWeapon(p,500,0);
   expect(p.trytohit(enemy)).toBe(false);
-  expect(p.sw_r).toBe(65);
+  expect(p.sw_r).toBe(70);
   updateWeapon(p,501,1/60);expect(p.sw_angle).not.toBe(-Math.PI/2);
 });
 
@@ -69,35 +69,35 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
   const p=player();p.augments=['cyclone'];
   expect(activate(p,'KeyQ',0)).toBe('reverse');
   updateWeapon(p,150,0);
-  expect(p.sw_h).toBeCloseTo(250);
+  expect(p.sw_h).toBeCloseTo(275);
   expect(p.attackMultiplier).toBeCloseTo(2.25); // reverse ×1.5 × cyclone ×1.5
   updateWeapon(p,300,0);
-  expect(p.sw_h).toBe(100);
+  expect(p.sw_h).toBeCloseTo(110);
   expect(p.attackMultiplier).toBe(1);
 });
 test('질주 칼날 adds +100% blade length at rest and +15% at full speed, stacking additively with 장검',()=>{
   const p=player();p.augments=['runner'];
   updateWeapon(p,100,0);
-  expect(p.sw_h).toBeCloseTo(200);
+  expect(p.sw_h).toBeCloseTo(220);
   p.speed.x=7;
   updateWeapon(p,200,0);
-  expect(p.sw_h).toBeCloseTo(157.5);
+  expect(p.sw_h).toBeCloseTo(173.25);
   p.speed.x=14;
   updateWeapon(p,300,0);
-  expect(p.sw_h).toBeCloseTo(115);
+  expect(p.sw_h).toBeCloseTo(126.5);
   p.augments=['runner','length'];p.speed.x=0;
   updateWeapon(p,400,0);
-  expect(p.sw_h).toBeCloseTo(230);
+  expect(p.sw_h).toBeCloseTo(253);
 });
 test('첫 박자 swells the blade while waiting and keeps it swollen through the 2s hit window',()=>{
   const p=player();p.augments=['firstBeat'];
   updateWeapon(p,3100,0);
-  expect(p.sw_h).toBeCloseTo(150);
+  expect(p.sw_h).toBeCloseTo(165);
   p.skills.lastHitAt=3100;p.skills.firstBeatUntil=5100;
   updateWeapon(p,3200,0);
-  expect(p.sw_h).toBeCloseTo(150);
+  expect(p.sw_h).toBeCloseTo(165);
   updateWeapon(p,5101,0);
-  expect(p.sw_h).toBe(100);
+  expect(p.sw_h).toBeCloseTo(110);
 });
 const loadoutPlayer=(skills,spells=['blink','heal'])=>{const p=player();p.loadout=skills;p.spells=spells;p.augments=[];p.sw_angle=0;return p;};
 test('쌍검 reduces both swords to 75%, preserves other blades and restores the main sword on expiry',()=>{
@@ -186,7 +186,7 @@ test('turret thrust locks its own sword angle and extends with the player',()=>{
   p.sw_angle=2;activate(p,'KeyW',100);updateWeapon(p,275,.02);
   const t=p.blades.find(b=>b.blade==='turret-1');
   expect(t.sw_angle).toBe(angle);expect(t.sw_r).toBeCloseTo(p.sw_r);expect(t.sw_r).toBeGreaterThan(200);
-  updateWeapon(p,500,.02);expect(p.blades.find(b=>b.blade==='turret-1').sw_r).toBe(65);
+  updateWeapon(p,500,.02);expect(p.blades.find(b=>b.blade==='turret-1').sw_r).toBe(70);
 });
 
 test('without 분신 지휘 a turret swings only its own sword and copies no skills',()=>{
@@ -375,4 +375,14 @@ test('pause shifts expansion charge, recast and turret timers but not durations 
   expect(p.skills.book.recast.markShot.until).toBe(7000);
   expect(p.skills.book.history[0]).toEqual({x:0,y:2,t:4000});
   expect(p.skills.turrets[0]).toEqual({x:10,y:20,born:4100,until:10100,duration:6000});
+});
+test('역회전 베기 is blocked while the boomerang is out and returns once it is back',()=>{
+  const p=loadoutPlayer(['reverse','boomerang','thrust','giant']);
+  const code=id=>skillSnapshot(p,0).find(s=>s.id===id).code;
+  expect(activate(p,code('boomerang'),100)).toBe('boomerang');
+  const snap=skillSnapshot(p,400).find(s=>s.id==='reverse');
+  expect(snap.locked).toBe(true);
+  expect(activate(p,code('reverse'),400)).toBe(false);
+  expect(skillSnapshot(p,1100).find(s=>s.id==='reverse').locked).toBeUndefined();
+  expect(activate(p,code('reverse'),1100)).toBe('reverse');
 });

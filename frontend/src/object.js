@@ -72,9 +72,9 @@ class Player{
         this.r = 25;
         this.speed = new Pos(0,0);
         this.sw_angle = 0 * (Math.PI/180);
-        this.sw_r = 65;
-        this.sw_w = 40;
-        this.sw_h = 100;
+        this.sw_r = 70;
+        this.sw_w = 44;
+        this.sw_h = 110;
         this.sw_speed = 4 * (Math.PI/180);
         this.hp = 100;
         this.xp = 0;
@@ -116,7 +116,7 @@ class Player{
         newPlayer.r = sch.r
         newPlayer.sw_angle = sch.sw_angle
         newPlayer.sw_r = sch.sw_r
-        newPlayer.sw_w = sch.sw_w || 40
+        newPlayer.sw_w = sch.sw_w || 44
         newPlayer.sw_h = sch.sw_h
         newPlayer.sw_speed = sch.sw_speed
         newPlayer.hp = sch.hp

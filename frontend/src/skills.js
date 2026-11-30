@@ -21,6 +21,12 @@ export const CLONE_MS=2000;
 // Keep the blade's inner end a fixed gap off the body, so a longer blade only reaches farther out.
 export const BLADE_GAP=15;
 export const bladeOrbit=h=>BLADE_GAP+h/2;
+// Base (unbuffed) player sword size; every length/width bonus multiplies it.
+export const BASE_SWORD_W=44,BASE_SWORD_H=110;
+export function boomerangOut(player,now) {
+  const b=player.skills&&player.skills.boomerang;
+  return !!b&&now<b.start+skillDef('boomerang').duration;
+}
 export function createSkills() {
   return {direction:1,facing:{x:0,y:-1},cooldowns:{},until:{},charges:1,reverseToken:0,pursuitUntil:0,thrustAngle:0,castAt:{},
     spellCooldowns:{},spellUntil:{},topCharge:0,bloodlust:[],clones:[],cloneSeq:0,orbAngle:0,bursts:[],events:[],
@@ -168,6 +174,8 @@ export function activate(player,code,now) {
     return id;
   }
   recharge(player,now);
+  // The reverse slash needs the sword in hand: no 역회전 while the boomerang flies.
+  if (id==='reverse' && boomerangOut(player,now)) return false;
   // 포병대: the turret keeps two charges; only an empty stock means "cooling down".
   const turretStock=id==='turret'&&mod.turretTwin&&!player.noCooldown?turretCharges(player,now):null;
   if (turretStock) s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
@@ -286,7 +294,7 @@ export function updateWeapon(player,now,dt) {
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
   if (primed) length*=V.firstBeat.length;
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
-  player.sw_w=(giant?skillDef('giant').width:40)*mod.width;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*100*length;player.sw_r=bladeOrbit(player.sw_h);
+  player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
   const twinPower=skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
@@ -339,7 +347,7 @@ export function updateWeapon(player,now,dt) {
   s.clones=s.clones.filter(c=>c.until>now);
   for (const c of s.clones) {
     c.angle=(c.angle-Math.PI*2*s.direction*dt)%(Math.PI*2);
-    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:bladeOrbit(100*mod.length),sw_w:40,sw_h:100*mod.length,power:.8,
+    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:bladeOrbit(BASE_SWORD_H*mod.length),sw_w:BASE_SWORD_W,sw_h:BASE_SWORD_H*mod.length,power:.8,
       born:c.born,until:c.until,duration:CLONE_MS,faceLeft:!!c.faceLeft,spinDir:c.direction});
   }
   s.turrets=s.turrets.filter(t=>t.until>now);
@@ -370,7 +378,7 @@ export function updateWeapon(player,now,dt) {
       const k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?b.from:player.pos;
       b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
       blades.push({blade:'boomerang',x:base.x+(b.apex.x-base.x)*k,y:base.y+(b.apex.y-base.y)*k,sw_angle:b.angle,
-        sw_r:-(player.r||25),sw_w:40*mod.throwSize,sw_h:100*mod.throwSize,power:skillDef('boomerang').damageScale});
+        sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize,sw_h:BASE_SWORD_H*mod.throwSize,power:skillDef('boomerang').damageScale});
     }
   }
   // The thrown sword leaves one slot empty until it returns.
@@ -435,7 +443,8 @@ export function skillSnapshot(player,now) {
     const active=activeRemaining>0;
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
-      charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges};
+      charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges,
+      ...(spec.id==='reverse'&&!active&&boomerangOut(player,now)?{locked:true}:{})};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);
@@ -464,7 +473,7 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
   const codes=[];
   for (const item of snap) {
     if (!autoCast[item.code]) continue;
-    if (item.remaining>0) continue;
+    if (item.remaining>0||item.locked) continue;
     const spec=specFor(item.id,player.augments);
     if (spec && spec.pveOnly && player.mode==='pvp') continue;
     if (item.id==='thrust' && item.active) continue;

@@ -175,12 +175,13 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
     const remaining = skill ? skill.remaining : 0;
     const active = skill && skill.active;
     const charged = Boolean(skill && skill.charges !== undefined);
-    const state = paused ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
+    const locked = Boolean(skill && skill.locked);
+    const state = paused || locked ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
     const cooldown = skill ? skill.cooldown : spec.cooldown;
     const activeRemaining = skill ? skill.activeRemaining : 0;
     const recharge = skill ? skill.rechargeRemaining : 0;
     const charging = charged && skill.charges < (skill.maxCharges || 2) && recharge > 0;
-    const blocked = paused || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
+    const blocked = paused || locked || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
     const timer = state === 'active'
       ? `${(activeRemaining / 1000).toFixed(1)}s`
       : state === 'cooldown'

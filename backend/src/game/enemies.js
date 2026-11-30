@@ -53,6 +53,7 @@ const BIG_CHANCE=.08;
 const DEBUG_LEAD_MS=3000;
 const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
+const BASE_SWORD_KNOCKBACK=175;
 const DASH_PHASES=new Set(['lunge','dash','pushDash','dashSweep','rush','glide','charge']);
 
 const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
@@ -1586,6 +1587,11 @@ class EnemyArena {
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
       }
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.reverse.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.reverse.knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);}
+      // Plain sword hits nudge too (70% of the old giant push, giant is now 130%),
+      // but never break a dash: no stagger, and dashing enemies are left alone.
+      if (blade==='main' && !skill.giant && !skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0 && !DASH_PHASES.has(e.phase)) {
+        e.pushVx=(e.pushVx||0)+dx/distance*BASE_SWORD_KNOCKBACK*invMass;e.pushVy=(e.pushVy||0)+dy/distance*BASE_SWORD_KNOCKBACK*invMass;
+      }
       if (main && skill.giant && e.hp>0 && invMass>0) {const {knockback,staggerMs}=skillDefs.giant;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.dash.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.dash.knockback*invMass;e.staggerUntil=now+skillDefs.dash.staggerMs;}
@@ -1884,7 +1890,7 @@ class EnemyArena {
   });}
   state(now) {
     return {enemies:this.snapshot(now),
-      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale})=>({id,owner,x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,...(sizeScale?{sizeScale}:{}),
+      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red})=>({id,owner,x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),
         kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
