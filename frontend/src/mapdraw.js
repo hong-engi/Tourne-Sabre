@@ -836,6 +836,25 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const own=z.owner===hero.id,tint=z.support?'140,220,150':own?'120,230,220':'190,160,255';
+    if(z.tag==='lob'&&z.castX!=null){
+      // 보복 포화: a blade arcs from where I was hit and lands on its target.
+      const [sx,sy]=screen(z.castX,z.castY),flight=Math.max(1,z.age+z.armIn),u=Math.max(0,Math.min(1,z.age/flight));
+      ctx.save();
+      if(u<1){
+        const dist=Math.hypot(x-sx,y-sy),lift=(40+Math.min(140,dist*.5))*Math.sin(Math.PI*u);
+        const bx=sx+(x-sx)*u,by=sy+(y-sy)*u-lift;
+        ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx+(x-sx)*u,sy+(y-sy)*u,7,3,0,0,7);ctx.fill();
+        ctx.translate(bx,by);ctx.rotate(reduced?0:z.age/40);
+        if(!reduced){ctx.shadowColor=`rgb(${tint})`;ctx.shadowBlur=10;}
+        ctx.strokeStyle='#e9fffb';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();
+        ctx.strokeStyle=`rgba(${tint},.9)`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(0,5);ctx.stroke();
+      }else{
+        const f=Math.max(0,Math.min(1,z.left/200));
+        ctx.translate(x,y);ctx.globalAlpha=f;ctx.strokeStyle=`rgba(${tint},.9)`;ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(0,0,(z.r||40)*(1.3-.5*f),0,7);ctx.stroke();
+      }
+      ctx.restore();continue;
+    }
     if(z.tag==='afterSpin'){
       ctx.save();ctx.translate(x,y);
       drawReverseAfterimage(ctx,-z.armIn,z.bladeAngle||0,z.spinDirection||1,z.r,

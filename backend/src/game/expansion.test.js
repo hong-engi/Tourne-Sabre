@@ -237,11 +237,12 @@ test('periodic augments: gravity well waits for a target, sanctuary and time gar
  const well=a.zones.find(z=>z.skill==='gravityWell'&&z.tag==='well');assert.equal(well.x,300);
  const r=a.attack(p,1200);assert.equal(r.flags.garden.r,220);
 });
-test('thorn cloak trims damage and hits back the nearest attacker',()=>{
- const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['thornCloak']);const e=foe(a,p,80,0);a.attack(p,900);
- assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1000)[0].amount,36);
- assert.equal(1000-e.hp,6);
- a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1200);assert.equal(1000-e.hp,6,'0.5s apart');
+test('thorn cloak cuts one hit by 90% every 3s and lobs a blade at every nearby enemy',()=>{
+ const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['thornCloak']);const e=foe(a,p,80,0),f=foe(a,p,-200,0);a.attack(p,900);
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1000)[0].amount,4);
+ assert.equal(1000-e.hp,0,'blade still in the air');
+ a.step([p],1500);assert.equal(1000-e.hp,10);assert.equal(1000-f.hp,10);
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],2000)[0].amount,40,'3s apart');
 });
 test('magnet leap lands once per turret with a shove',()=>{
  const a=arena(),p=pl(['turret','giant','accel','thrust'],['magnetLeap']);const e=foe(a,p,60,0);e.fixed=false;

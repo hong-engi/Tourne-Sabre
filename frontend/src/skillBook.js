@@ -127,8 +127,8 @@ const COMMONS = [
 // Former skills that now work as augments. `preview` is the Lab card sketch;
 // the server skill engine owns the real effect (castHooks / periodic hooks).
 const MOVED = [
-  U('thornCloak','U-G15','가시 외투','gold','resolve','받는 피해에 0.9배가 적용됩니다. 나를 때린 가까운 적에게 공격력의 60%에 해당하는 피해를 되돌려 줍니다. 반격은 0.5초마다 발동할 수 있습니다.',
-    {vals:{taken:.9,power:.6,range:220,intervalMs:500},preview:{fx:[{t:'guard',dr:.1,ms:3000}]}}),
+  U('thornCloak','U-G15','보복 포화','gold','resolve','3초마다 한 번, 피해를 받으면 그 피해가 90% 감소하고 주변의 모든 적에게 칼날을 포물선으로 던져 공격력의 100%에 해당하는 피해를 줍니다.',
+    {vals:{taken:.1,power:1,range:320,radius:40,intervalMs:3000,flightMs:450},preview:{fx:[{t:'guard',dr:.9,ms:300}]}}),
   U('sanctuary','U-G16','수호 성역','gold','resolve','12초마다 발밑에 5초 동안 수호 성역이 펼쳐집니다. 성역 안에서는 매초 최대 체력의 3%를 회복하고 받는 피해에 0.7배가 적용됩니다.',
     {vals:{intervalMs:12000,radius:160,durationMs:5000,heal:.03,damageCut:.3},preview:{fx:[{t:'sanctum',r:160,ms:5000,heal:.03,dr:.3}]}}),
   U('timeShell','X-F01-T','시간 갑피','gold','resolve','회복을 쓰면 3초 동안 시간을 감아 둡니다. 그동안 잃은 체력의 50%를 끝날 때 되돌려 받습니다.',

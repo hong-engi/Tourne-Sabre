@@ -644,11 +644,13 @@ const methods={
       for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,p)<z.r) dr=1-(1-dr)*(1-z.sanctum.dr);
       // 반격: every 5s a hit lands at half strength and opens a 1s +200% window.
       if (mod.riposte&&amount>0&&now>=(state.riposteAt||0)) {dr=1-(1-dr)*V.riposte.taken;state.riposteAt=now+V.riposte.cooldownMs;state.riposteUntil=now+V.riposte.windowMs;}
-      // 가시 외투: always-on 10% guard and a 60% return hit on the nearest attacker.
-      if (own.thornCloak) {
+      // 보복 포화 (thornCloak): every 3s one hit is cut by 90% and lobs a blade at every nearby enemy.
+      if (own.thornCloak&&amount>0&&this.icd(sk,'thornCloak',V.thornCloak.intervalMs,now)) {
         dr=1-(1-dr)*V.thornCloak.taken;
-        const e=this.enemies.filter(x=>x.hp>0&&near(x,p)<V.thornCloak.range+x.r).sort((a,b)=>near(a,p)-near(b,p))[0];
-        if (e&&this.icd(sk,'thornCloak',V.thornCloak.intervalMs,now)) this.damageEnemy(e,Math.round(this.skillBase(p,mod,sk,now)*V.thornCloak.power),id,{flags:{thorns:true,skill:'thornCloak'}},now);
+        const base=this.skillBase(p,mod,sk,now),land=now+V.thornCloak.flightMs;
+        for (const e of this.enemies) if (e.hp>0&&near(e,p)<V.thornCloak.range+e.r)
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'thornCloak',tag:'lob',shape:'circle',x:e.x,y:e.y,r:V.thornCloak.radius,castX:p.x,castY:p.y,target:e,
+            born:now,armAt:land,nextAt:land,ticksLeft:1,until:land+200,power:V.thornCloak.power,base,hitIds:new Set(),aug:true});
       }
       if (own.toughen&&now<(sk.toughUntil||0)) dr=1-(1-dr)*V.toughen.taken;
       if (mod.brink&&(p.hp||0)<=h*V.brink.hpBelow) dr=1-(1-dr)*V.brink.taken;
