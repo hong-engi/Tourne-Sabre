@@ -1,11 +1,25 @@
-// The play build (served from frontend/build) can be rebuilt while someone
-// is mid-run. Instead of interrupting the run, pick up a newer build only
-// when a run ends: reload the page then, keeping the run summary.
+// The :3001 play server has live reload turned off, and the production build
+// can be redeployed, while someone is mid-run. Instead of interrupting the run,
+// pick up newer code only when a run ends: reload the page then, keeping the
+// run summary.
 const RUN_KEY='tourne-sabre-last-run';
 
-export async function newerBuildAvailable(doc=document,load=fetch) {
-  if (process.env.NODE_ENV!=='production') return false; // the dev server reloads by itself
+function pageBuildHash() {
+  // eslint-disable-next-line no-undef
+  return typeof __webpack_hash__==='string'?__webpack_hash__:null;
+}
+export async function newerBuildAvailable(doc=document,load=fetch,hash=pageBuildHash()) {
   try {
+    if (process.env.NODE_ENV!=='production') {
+      // The dev server emits <old hash>.hot-update.json once it has compiled
+      // past the bundle this page runs. The explicit Accept header keeps the
+      // history fallback from answering a missing file with index.html.
+      if (!hash) return false;
+      const res=await load(`/${hash}.hot-update.json`,{cache:'no-store',headers:{Accept:'application/json'}});
+      if (!res.ok) return false;
+      const update=await res.json();
+      return !!update&&typeof update.h==='string'&&update.h!==hash;
+    }
     const manifest=await (await load('/asset-manifest.json',{cache:'no-store'})).json();
     const main=manifest.files&&manifest.files['main.js'];
     return !!main && ![...doc.scripts].some(script=>new URL(script.src,'http://x').pathname===main);

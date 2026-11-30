@@ -11,6 +11,9 @@ test('only a different main bundle counts as a newer build',async()=>{
   expect(await newerBuildAvailable(page('/x'),()=>Promise.reject(new Error('offline')))).toBe(false);
   process.env.NODE_ENV='development';
   expect(await newerBuildAvailable(page('/x'),manifest('/y'))).toBe(false);
+  const hot=update=>url=>Promise.resolve(url==='/h0.hot-update.json'&&update?{ok:true,json:()=>Promise.resolve(update)}:{ok:false});
+  expect(await newerBuildAvailable(page('/x'),hot(null),'h0')).toBe(false);
+  expect(await newerBuildAvailable(page('/x'),hot({h:'h1',c:{main:true}}),'h0')).toBe(true);
 });
 test('when a run ends on an old build, reload and keep the run summary',async()=>{
   const reload=jest.fn();
