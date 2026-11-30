@@ -219,7 +219,7 @@ const SERVER_ONLY=new Set(['ventHazard','ventFrom','ventSweep','sparkAt','slagAt
   'staggerUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
-  'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','summonerId','sparkAt','featherAt',
+  'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt',
   'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -365,6 +365,7 @@ class EnemyArena {
     const until=finite?shot.until:Math.max(shot.until||0,now+18000);
     const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
     const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale,...(shot.land?{land:{...shot.land,...(shot.land.r?{r:Math.round(shot.land.r*sizeScale)}:{})}}:{})}:shot;
+    e.shooter=true;
     const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...scaled,until};
     this.projectiles.push(s);return s;
   }
@@ -548,6 +549,7 @@ class EnemyArena {
       if (mod.own.gamblerSword&&info.sword) amount=Math.max(1,Math.round(amount*(V.gamblerSword.min+this.random()*(V.gamblerSword.max-V.gamblerSword.min))));
       if (mod.own.exposeWeakness&&first) e.exposeUntil=now+V.exposeWeakness.durationMs;
       (e.seen||(e.seen={}))[credit]=true;
+      amount=this.huntDamage(e,amount,credit,attacker,mod,info,now);
     }
     let allCritChainMod=null;
     if (mod&&!mod.own.steadyDeal&&!info.critRolled&&!info.flags?.crit) {
@@ -572,6 +574,7 @@ class EnemyArena {
     e.hp=Math.max(0,e.hp-amount);
     const r=this.reward(credit),hit=info.hitTarget||e;
     if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
+    if (mod&&mod.own.bossLoot&&e.tier==='boss'&&e.hp>0) this.bossLootStage(e,credit,now);
     if (mod&&info.flags?.crit) {
       if (mod.own.critStreak) this.critStreak(credit,now);
       if (mod.own.critChainBlast) e.critHits=(e.critHits||0)+1;
@@ -592,6 +595,7 @@ class EnemyArena {
     return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0);
   }
   onKilled(e,credit,now,info={}) {
+    if (credit) this.isolationKill(e,credit,now);
     // Unfired attacks die with their owner; its parts collapse with it.
     this.cancelHazards(e.id, e.type==='bell' ? ()=>true : undefined);
     for (const other of this.enemies) if (other.parentId===e.id&&other.hp>0&&!other.keepAfterParent) {other.hp=0;other.silent=true;}
@@ -605,7 +609,8 @@ class EnemyArena {
       flag.part=true;flag.xp=0;flag.expireAt=now+10000;
     }
     const encounterComplete=e.type!=='gatekeeper'||!this.byId(e.pairId);
-    const dropXp=(e.loot||0)+(encounterComplete?e.xp:0);
+    const prey=credit&&e.preyBy===credit&&this.playerInfo.get(credit),preyScale=prey&&modifiers(prey.augments).own.preyMark?V.preyMark.xp:1;
+    const dropXp=Math.round(((e.loot||0)+(encounterComplete?e.xp:0))*preyScale);
     if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big?1:0);
     const r=this.reward(credit);
     if (r) {
@@ -734,7 +739,7 @@ class EnemyArena {
       }
     }
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
-    e.burnUntil=now+duration;e.burnBy=by;e.burnDamage=Math.max(1,damage);
+    e.burnUntil=now+duration;e.burnBy=by;e.burnDamage=Math.max(1,damage);e.emberGen=0;
   }
   // A spent orb starts a shared refill timer for all missing slots.
   orbState(state,mod,now) {
@@ -797,7 +802,7 @@ class EnemyArena {
       if (hit<=1&&hit<first) {target=enemy;first=hit;}
     }
     if (target) {
-      this.damageEnemy(target,shot.damage,shot.sourceId,{},now);
+      this.damageEnemy(target,shot.damage,shot.sourceId,shot.aug?{flags:{aug:shot.aug}}:{},now);
       shot.until=0;
     } else {shot.x+=dx;shot.y+=dy;}
   }
@@ -1655,6 +1660,7 @@ class EnemyArena {
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip},now);
       hook.after.forEach(fn=>fn());
       if (landed&&breaker&&hitTarget.hp>0&&hitTarget.tier!=='boss'&&hitTarget.tier!=='elite') this.cancelDash(hitTarget,now);
+      if (landed&&caster&&mod.own.sweepAll&&(skill.thrust||skill.dash)) this.sweepCount(this.sk(ownerState),skill.thrust?'thrust':'dash',undefined,[hitTarget],now);
       if (landed&&sword&&mod.own.decisiveHit) ownerState.decisiveHits=guaranteed?0:(ownerState.decisiveHits||0)+1;
       if (landed&&solid&&mod.own.centripetal&&e.hp>0&&!(TYPES[e.type].fixed||e.fixed)&&e.type!=='segment') {
         const gapX=origin.x-e.x,gapY=origin.y-e.y,gap=Math.hypot(gapX,gapY)||1;
@@ -1988,6 +1994,7 @@ class EnemyArena {
     // The charger's endpoint draws the windup arrow and the lane during the dash.
     if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
     if(e.seal&&e.seal.until>now)row.sealLeft=e.seal.until-now;
+    if(e.preyBy)row.prey=1;
     delete row.seal;
     if (row.armor===1) delete row.armor;
     if (row.angularVelocity===2.7) delete row.angularVelocity;

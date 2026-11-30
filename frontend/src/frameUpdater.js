@@ -199,6 +199,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1),bladeReach+14);
   // Kill-drop pull range is halved; 경험의 향기 triples the remaining range.
   const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*.5*(magnet?SCENT_PULL_MULTIPLIER:1);
+  const takeOrb=orb=>{
+    if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
+    else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
+    map.collectOrb(orb.id);
+  };
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){
@@ -210,7 +215,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
         orb.x+=(me.pos.x-orb.x)/g*st;orb.y+=(me.pos.y-orb.y)/g*st;
       }
       if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=rch){
-        addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);map.collectOrb(orb.id);
+        takeOrb(orb);
       }
       continue;
     }
@@ -225,9 +230,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const touching=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=reach||
       (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})));
     if(touching){
-      addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);
-      gainXp(me,orb.xp,now);
-      map.collectOrb(orb.id);
+      takeOrb(orb);
     }
   }
   for(const row of map.itemList){

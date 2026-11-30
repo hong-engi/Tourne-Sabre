@@ -13,7 +13,8 @@ const progression = require('./game/progression');
 const runtime = require('./game/runtime');
 const { playLog } = require('./game/playLog');
 const { runStore, BOARDS } = require('./db/runStore');
-const { PICKUP_COUNT } = require('../../frontend/src/gameRules');
+const rules = require('../../frontend/src/gameRules');
+const { PICKUP_COUNT } = rules;
 
 // A dropped socket (network blip, Render instance swap) keeps its player for a
 // short grace period so the reconnecting client can reclaim it.
@@ -184,7 +185,8 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
       const p = playerdb.get(pid);
       if (!p || p.hp <= 0 || progression.isStealthed(p, Date.now())) return;
       const orb = runtime.arenaFor(pid).collectOrb(payload.id);
-      if (orb) playLog.orbXp(pid, orb.xp);
+      if (orb && orb.heal) progression.applyAttackOutcome(pid, { heal: Math.round((p.hpmax || 100) * orb.heal * rules.modifiers(p.augments).healScale) });
+      else if (orb) playLog.orbXp(pid, orb.xp);
     });
 
     socket.on('player:damage', payload => {

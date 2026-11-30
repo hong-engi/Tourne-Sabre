@@ -5,7 +5,7 @@
   const SUPPORTED=new Set(['crescent','crossScar','needleRain','iaido','horizon','sawThrow','bloodSeal',
       'afterimage','chainRush','magnetLeap','retreatGust','stormTrail','bladeRain','gravityWell','turretWell',
       'phoenix','execCircle','timeGarden','frostMail','freezeWave','emberBloom','sanctuary','warBanner','markShot',
-      'lifeAnchor','blink','decoy','turret','mirrorShield']);
+      'lifeAnchor','blink','decoy','turret','mirrorShield','corpseFrost']);
   const clamp=n=>Math.max(0,Math.min(1,n));
   function timing(z) {
     const active=-z.armIn,duration=Math.max(1,z.left-z.armIn);
@@ -22,7 +22,7 @@
     if(z.skill==='decoy')return '155,220,255';
     if(z.skill==='afterimage'&&z.tag==='echo2')return '165,200,255';
     if(['phoenix','emberBloom'].includes(z.skill))return '255,172,94';
-    if(['freezeWave','frostMail'].includes(z.skill))return '166,226,255';
+    if(['freezeWave','frostMail','corpseFrost'].includes(z.skill))return '166,226,255';
     if(z.skill==='bloodSeal')return '255,135,158';
     if(z.skill==='gravityWell'||z.skill==='turretWell')return '196,172,255';
     return tint;
@@ -356,7 +356,7 @@
       arc(ctx,r,0,TAU,'rgba(225,245,255,.9)',2);
       const turn=reduced?0:t.active/900;
       for(let i=0;i<4;i++){const a=i*TAU/4+turn;arc(ctx,r*.9,a-.22,a+.22,'rgba(195,235,255,.95)',5);}
-    }else if(skill==='frostMail'||skill==='freezeWave'){
+    }else if(skill==='frostMail'||skill==='freezeWave'||skill==='corpseFrost'){
       if(z.tag==='icicle'){
         for(let i=0;i<12;i++){
           ctx.save();ctx.rotate(i*TAU/12);ctx.beginPath();ctx.moveTo(r*.55,-7);ctx.lineTo(r*.98,0);ctx.lineTo(r*.55,7);ctx.closePath();ctx.fillStyle=ink(.8);ctx.fill();ctx.restore();

@@ -361,6 +361,17 @@ export function addKills(player,count,now) {
     const v=V.bladeExtend;
     s.bladeExtend=(s.bladeExtend||[]).filter(until=>until>now).concat(Array(Math.min(count,v.max)).fill(now+v.durationMs)).slice(-v.max);
   }
+  if (mod.own.endlessHunt) {
+    const v=V.endlessHunt,ext=s.huntExt||(s.huntExt={});
+    for (const id of ['giant','accel','twinBlade']) {
+      if (!((s.until[id]||0)>now)) continue;
+      const cur=ext[id]&&ext[id].castAt===s.castAt[id]?ext[id]:(ext[id]={castAt:s.castAt[id],ms:0});
+      const add=Math.min(v.extendMs*count,v.maxMs-cur.ms);
+      if (add<=0) continue;
+      cur.ms+=add;s.until[id]+=add;
+      if (s.cooldowns[id]) s.cooldowns[id]+=add;
+    }
+  }
   if (!mod.bloodlust) return;
   // Every kill while the streak lasts refreshes all stacks.
   const stacks=Math.min(V.bloodlust.max,s.bloodlust.filter(t=>t>now).length+count);
@@ -442,6 +453,12 @@ export function updateWeapon(player,now,dt) {
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
   if (primed) length*=V.firstBeat.length;
+  const hunting=(s.book?.giantHuntUntil||0)>now;
+  if (hunting) {
+    length*=V.giantHunt.size;
+    if (!s.huntBaseR) s.huntBaseR=player.r;
+    player.r=s.huntBaseR*V.giantHunt.size;
+  } else if (s.huntBaseR) {player.r=s.huntBaseR;s.huntBaseR=0;}
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
   player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;

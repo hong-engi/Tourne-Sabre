@@ -66,6 +66,10 @@ const OVERRIDES={
   steadyDeal:{crowd:true},gamblerSword:{crowd:true},comboMaster:{skills:['reverse'],spells:['smite'],cooldowns:true,crowd:true},
   exposeWeakness:{crowd:true},chargeBreaker:{crowd:true},critChainBlast:{augments:['critEdge'],enemyLowHp:.12,crowd:true},quantumStrike:{crowd:true},
   deadlyReflect:{augments:['parry'],crowd:true,shooters:true},needleFocus:{frozen:true},wallImpact:{crowd:true},ghostSlam:{crowd:true},
+  soulFlame:{crowd:true},killChain:{crowd:true},battleHunger:{crowd:true},elitePredator:{boss:true,cooldowns:true},bossLoot:{boss:true,enemyLowHp:.2},isolation:{boss:true},
+  corpseFrost:{crowd:true},giantHunt:{crowd:true},preyMark:{crowd:true},chainCollision:{crowd:true},wallBang:{crowd:true},recycleShot:{crowd:true,shooters:true},
+  emberSpread:{spells:['ignite'],crowd:true},sweepAll:{crowd:true,cooldowns:true},endlessHunt:{skills:['giant','accel'],cooldowns:true,crowd:true},endlessCombo:{crowd:true},
+  segmentCut:{boss:true},cloneSight:{boss:true},chargeSnipe:{crowd:true},hazardReversal:{crowd:true},
   igniteBurst:{crowd:true},snowRaid:{crowd:true},anchorBlast:{augments:['lifeAnchor'],nearDeath:true,crowd:true},oathReturn:{augments:['oath'],nearDeath:true,crowd:true},
 };
 

@@ -310,6 +310,7 @@ export function applyBookResult(player,result,now){
   if(f.rainbowSpeed)b.buffs.push({speed:V.rainbowKing.speedScale,until:now+f.rainbowSpeed});
   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
   if(f.knotUsed)b.knotUsed=true;
+  if(f.giantHunt)b.giantHuntUntil=now+f.giantHunt;
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
   // X-Q03: boomerang hits shave its cooldown; excess carries to the next cast.
   if(mod.own.xQ03&&s.boomerang){

@@ -11,21 +11,21 @@ const CONCEPTS=[
 // The first concept decides where a card is listed.
 const TAGS={
   crit:'critEdge keenEye heavyCrit critTip critThrust critHeal critChain critExecute critShock critBurst critLord weakSpot critConversion decisiveHit criticalOpening bleedingEdge critHarvest bloodPrice relentless overCrit critStreak steadyDeal',
-  damage:'pierce tip riposte firstBeat glassCannon berserk debt guillotine brink healToHarm tipWatch balance beatWalk warBanner heavySwing closeCombat deathSentence battleRhythm wallCitadel halfSwing straightLunge voidSlash handleStrike maceTip twinTip dualTip firstMeet revengeBlade gamblerSword exposeWeakness chargeBreaker quantumStrike',
+  damage:'pierce tip riposte firstBeat glassCannon berserk debt guillotine brink healToHarm tipWatch balance beatWalk warBanner heavySwing closeCombat deathSentence battleRhythm wallCitadel halfSwing straightLunge voidSlash handleStrike maceTip twinTip dualTip firstMeet revengeBlade gamblerSword exposeWeakness chargeBreaker quantumStrike battleHunger isolation giantHunt segmentCut cloneSight chargeSnipe hazardReversal',
   reach:'length runner reach colossus titanForm duration bloodiedBlade wallPassage offsetOrbit ellipseSlash twinOrbit shortBlade adaptiveLength bladeExtend reversedSize mercuryBlade bladeHone meteorBlade',
   spin:'spin top cyclone bloodlust lightWrist overloadSpin comboRhythm quickStart recoilSpin gearShift accelPedal allRoundSlash centerShift crescentOrbit refluxBlade focusArc',
   blades:'doubleEdge extraBlade bladeStorm guardians nebula kingsMarch rainbowKing orb orbPrism orbVolley mirror mirrorDash afterimage turretTwin turretCommand frenzy xW01 xR01 combo2 workshopHeart fanAfterimage mirrorSatellite guardSword rearGuard endlessScabbard splitSword boomerangSatellite fixedSatellite chaseSatellite resonanceSatellite splitFragments giantSatellite',
   skill:'longThrow momentum reverse xQ01 horizon xQ08 xR02 xR03 echoArt timeSplitter combo5 crescent retreatGust phoenix emberBloom xF07 endlessDance moveShot needleFocus',
-  cast:'haste perpetual chain execute twin xQ03 chainRush turnEconomy fourBreaths timeGarden critHarvest manaLoop doubleCast warLord',
+  cast:'haste perpetual chain execute twin xQ03 chainRush turnEconomy fourBreaths timeGarden critHarvest manaLoop doubleCast warLord elitePredator sweepAll endlessHunt',
   move:'fleet pursuit pursuitDash hookStep xD02 xD05 stormTrail magnetLeap bodyBash ghostSlam snowRaid',
   auto:'stormLord gravity bladeRain execCircle bloodSeal devourerStar sanctuary clockSaw bladeRing',
-  blast:'corpseBomb chainReaction doom lightning stormMath aftershock blinkStrike heatLeft dawnForge overkill chaosConcert xF02 xF04 xD04 xW02 xE02 frictionHeat tipBlast flexBlade chainBlade critChainBlast comboMaster',
-  status:'xQ02 kindling wildfire xW08 bleedingEdge igniteBurst',
-  control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03 wallLaunch wallNet wallIntercept centripetal vacuumSpin sharpTip wallImpact',
+  blast:'corpseBomb chainReaction doom lightning stormMath aftershock blinkStrike heatLeft dawnForge overkill chaosConcert xF02 xF04 xD04 xW02 xE02 frictionHeat tipBlast flexBlade chainBlade critChainBlast comboMaster soulFlame killChain endlessCombo',
+  status:'xQ02 kindling wildfire xW08 bleedingEdge igniteBurst emberSpread',
+  control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03 wallLaunch wallNet wallIntercept centripetal vacuumSpin sharpTip wallImpact corpseFrost chainCollision wallBang',
   heal:'vampire vampLord breather tidy smallWin scarCollector immortal lifeAnchor oath causalKnot secondDawn anchorBlast oathReturn',
   guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap frostMail fortress timeShell escape untouchable xW03 ironOrbit hardShell shardMail',
-  projectile:'parry shards xW07 chrono windlessZone deadlyReflect',
-  growth:'harvest scent',
+  projectile:'parry shards xW07 chrono windlessZone deadlyReflect recycleShot',
+  growth:'harvest scent bossLoot preyMark',
 };
 
 // Weaker to stronger forms of one effect. Only a pair joined by needsAugment is

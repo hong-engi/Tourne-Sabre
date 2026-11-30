@@ -1612,6 +1612,14 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     }
   }
   if(e.sealLeft>0)paintProcessedEffect(ctx,'bloodSeal',x,y-e.r-14,32);
+  if(e.prey){
+    ctx.save();ctx.translate(x,y);
+    const pulse=reduced?0:Math.sin(time/160)*2.5,rr=e.r+9+pulse;
+    ctx.strokeStyle='#ffd070';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,rr,0,Math.PI*2);ctx.stroke();
+    for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*(rr-6),Math.sin(a)*(rr-6));ctx.lineTo(Math.cos(a)*(rr+7),Math.sin(a)*(rr+7));ctx.stroke();}
+    ctx.restore();
+  }
   if(e.type==='gatekeeper'&&e.pairId&&!e.twinB){
     const twin=renderEnemyById.get(e.pairId);
     if(twin){
@@ -1994,6 +2002,14 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         ctx.textAlign = 'center';
         ctx.fillStyle = '#f8e6b4';
         ctx.fillText(`+${orb.xp} XP`, x, y + r + 16);
+        ctx.restore();
+      } else if (orb.kind === 'heal') {
+        const r = (orb.r || 9) + (reduced ? 0 : Math.sin(time / 180) * 1.2);
+        ctx.save();
+        ctx.beginPath();ctx.arc(x, y, r + 5, 0, Math.PI * 2);ctx.fillStyle = 'rgba(120, 230, 150, 0.2)';ctx.fill();
+        ctx.beginPath();ctx.arc(x, y, r, 0, Math.PI * 2);ctx.fillStyle = '#86e5a0';ctx.fill();
+        ctx.lineWidth = 2;ctx.strokeStyle = '#e8fff0';ctx.stroke();
+        ctx.fillStyle = '#e8fff0';ctx.fillRect(x - 1.5, y - r * .55, 3, r * 1.1);ctx.fillRect(x - r * .55, y - 1.5, r * 1.1, 3);
         ctx.restore();
       } else {
         // Elite and large enemies carry explicit reward appearance independent of XP.
