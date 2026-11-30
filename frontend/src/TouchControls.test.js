@@ -131,7 +131,9 @@ test('TouchControls places DF on top row, QWER without alphabets on bottom row, 
   const d = within(spellRow).getByRole('button', {name: '점멸'});
   const r = within(mainRow).getByRole('button', {name: '찌르기 (자동 시전)'});
 
-  expect(r).toHaveTextContent('3/3');
+  const pips = r.querySelector('.charge-pips');
+  expect(pips).toHaveAttribute('data-charges', '3');
+  expect(pips).toHaveAttribute('data-max', '3');
   fireEvent.pointerDown(q, {pointerId: 4, pointerType: 'touch'});
   fireEvent.click(q);
   expect(cast).toHaveBeenCalledTimes(1);

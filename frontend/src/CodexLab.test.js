@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import EnemyLab from './EnemyLab';
 import CodexLab, {filterItems} from './CodexLab';
 import {scenarioFor} from './codexScenario';
@@ -22,7 +22,8 @@ beforeEach(() => {
   steps=[];
   addEffect.mockClear();
   // Any 2D call is a no-op so card sketches and the stage can draw.
-  const ctx=new Proxy({}, {get: (t, k) => (k in t ? t[k] : () => ({width: 0})), set: (t, k, v) => {t[k]=v; return true;}});
+  // Gradients come back with addColorStop so glow fills can be built.
+  const ctx=new Proxy({}, {get: (t, k) => (k in t ? t[k] : () => ({width: 0, addColorStop: () => {}})), set: (t, k, v) => {t[k]=v; return true;}});
   jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
   global.fetch = jest.fn((url, opts) => {
     const u=String(url);
@@ -145,9 +146,11 @@ test('stackable augments let the user adjust stacks in the Lab sidebar and non-s
   window.history.replaceState(null, '', '/?lab&tab=augment&item=armor');
   const {unmount}=render(<CodexLab section="augment" />);
   await waitFor(() => expect(steps.length).toBeGreaterThan(0));
-  const group=screen.getByRole('group', {name: '증강 스택'});
-  const dec=screen.getByRole('button', {name: '스택 감소'});
-  const inc=screen.getByRole('button', {name: '스택 증가'});
+  // Role queries scan the whole augment catalog behind the dialog; stay inside the dialog so the test stays fast.
+  const dialog=within(screen.getByRole('dialog'));
+  const group=dialog.getByRole('group', {name: '증강 스택'});
+  const dec=dialog.getByRole('button', {name: '스택 감소'});
+  const inc=dialog.getByRole('button', {name: '스택 증가'});
   expect(group).toHaveTextContent('1 / 3');
   expect(dec).toBeDisabled();
   expect(inc).not.toBeDisabled();
@@ -212,13 +215,14 @@ test('Cmd+arrow while typing feedback commits the text to the current item befor
 test('augments regroup by skill and an opened card jumps to a related one', async () => {
   window.history.replaceState(null,'','/?lab&tab=augment');
   render(<CodexLab section="augment"/>);
-  fireEvent.click(screen.getByRole('button',{name:'스킬'}));
-  expect(screen.getByRole('heading',{name:/^검벽/})).toBeInTheDocument();
+  // The full augment grid makes role queries slow; text and selector queries keep this test well under the timeout.
+  fireEvent.click(screen.getByText('스킬',{selector:'button'}));
+  expect(screen.getByText(/^검벽/,{selector:'h1,h2,h3,h4,h5,h6'})).toBeInTheDocument();
   // A two-skill augment is listed under both of its skills.
   expect(screen.getAllByText('성벽 포대',{selector:'b'})).toHaveLength(2);
   expect(localStorage.getItem('codexLab.augmentSort')).toBe('skill');
   fireEvent.click(screen.getByText('수호 구슬',{selector:'b'}));
   fireEvent.click(screen.getAllByText('구슬 성좌',{selector:'.codex-related button'})[0]);
-  await waitFor(()=>expect(screen.getByRole('dialog')).toHaveAttribute('aria-label','구슬 성좌 실전 미리보기'));
+  await waitFor(()=>expect(document.querySelector('[role="dialog"]')).toHaveAttribute('aria-label','구슬 성좌 실전 미리보기'));
   localStorage.removeItem('codexLab.augmentSort');
 });

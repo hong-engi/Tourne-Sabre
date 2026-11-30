@@ -207,9 +207,9 @@ test('new augments: first beat, debt, storm math, breather',()=>{
  t=mk(['stormMath']);const o=t.a.spawn(t.pl,'charger');o.hp=o.hpmax=5000;o.x=200;o.y=0;
  let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.stormMath.power))||bolt;
  assert.ok(bolt);
- t=mk(['breather']);t.pl.hp=50;t.swing.hp=50;t.a.lastHurt.set('p',0);t.a.attack(t.swing,6000);
+ t=mk(['breather']);t.pl.hp=50;t.swing.hp=50;t.a.attack(t.swing,6000);
  assert.equal(t.a.attack(t.swing,8100).heal,6,'3% per second (3x baseline)');
- const baseRegen=mk([]);baseRegen.pl.hp=50;baseRegen.swing.hp=50;baseRegen.a.lastHurt.set('p',0);baseRegen.a.attack(baseRegen.swing,6000);
+ const baseRegen=mk([]);baseRegen.pl.hp=50;baseRegen.swing.hp=50;baseRegen.a.attack(baseRegen.swing,6000);
  assert.equal(baseRegen.a.attack(baseRegen.swing,8100).heal,2,'baseline 1% per second');
 });
 test('wildfire jumps to the two nearest enemies within 220',()=>{
@@ -311,7 +311,6 @@ test('vampire and smallWin heal percentages of max HP without kill/count caps',(
  const b=new EnemyArena(()=>.99);b.nextSpawn=Infinity;
  const sw={...p(),hp:380,hpmax:380,augments:['smallWin']};
  for(let k=0;k<11;k++){
-  b.lastHurt.set('p',1000+k*200);
   for(let i=0;i<15;i++){const e=b.spawn(sw,'stalker');e.x=0;e.y=-90;e.hp=1;}
   const r2=b.attack({...sw,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000+k*200);
   assert.equal(r2.heal,Math.round(380*0.015),'1.5% max HP per 15 kills even past 10 triggers');

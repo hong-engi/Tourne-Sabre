@@ -340,7 +340,8 @@ test('a charger knocks each player back once per charge, including recovery',()=
   p.x=0;assert.equal(arena.resolveContacts([p],1250).length,0);
   assert.equal(arena.playerCorrections.length,0);
   p.x=200;c.phase='windup';arena.resolveContacts([p],1300);
-  p.x=0;c.phase='charge';assert.equal(arena.resolveContacts([p],1350).length,1);
+  // Recovery pushed the charger out of the player; a new charge starts overlapping again.
+  p.x=0;c.x=-10;c.phase='charge';assert.equal(arena.resolveContacts([p],1350).length,1);
   assert.equal(arena.playerCorrections.length,1);
 });
 

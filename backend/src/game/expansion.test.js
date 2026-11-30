@@ -293,21 +293,17 @@ test('xW07 reflects 400% damage with -30% cooldown and no heal',()=>{
 test('healToHarm grants 300% damage for 2s on non-vampire heal only, with no 5s ICD',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['healToHarm','vampire'],['blink','heal']);
  p.hp=50;
- a.lastHurt.set('p',1000);
  const e1=foe(a,p,0,-90,1);
  a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
  const e2=foe(a,p,0,-90,500);
  assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1200).hits[0].damage,10,'vampire kill heal does not trigger healToHarm');
  a.castSpell(p,'heal',2000);
- a.lastHurt.set('p',3000);
  a.attack(p,3000); // first HoT tick heals -> activates 2s 300% buff
  assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},3500).hits[0].damage,30,'300% damage during 2s window');
- a.lastHurt.set('p',4000);
  a.attack(p,4000); // second HoT tick refreshes window with no 5s ICD
  assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},4500).hits[0].damage,30,'refreshed without 5s ICD');
  // Drain remaining HoT ticks and check expiration >2s after the final tick.
  a.attackState.get('p').sk.hot=null;
- a.lastHurt.set('p',6500);
  assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},6500).hits[0].damage,10,'expired after 2s');
 });
 test('sanctuary 30% DR, timeShell 50% uncapped, secondDawn cleanses bleeds, bloodSeal 3 targets/8s, scarCollector silver 2%, tidy 0.5%/s',()=>{
