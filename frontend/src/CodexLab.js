@@ -16,6 +16,7 @@ import {absorbLabDamage} from './defenseFx';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
+const STEP_KEYS=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'];
 const EXAMPLE_KEY='codexLab.showExample';
 const {setWorld,applyBookResult}=require('./skillCasts');
 
@@ -92,7 +93,10 @@ function FeedbackEditor({id,entry,onSave}){
     <textarea id="codex-feedback" value={text} placeholder="예: 이펙트가 너무 작아서 안 보임. 범위 그대로 두고 잔상을 더 길게."
       onChange={e=>{setText(e.target.value);setSaved('dirty');clearTimeout(timer.current);const v=e.target.value;timer.current=setTimeout(()=>save(v),700);}}
       onBlur={()=>saved==='dirty'&&save()}
-      onKeyDown={e=>{if((e.metaKey||e.ctrlKey)&&(e.key==='s'||e.key==='Enter')){e.preventDefault();save();}}}/>
+      onKeyDown={e=>{
+        if((e.metaKey||e.ctrlKey)&&(e.key==='s'||e.key==='Enter')){e.preventDefault();save();}
+        else if(e.metaKey&&STEP_KEYS.includes(e.key)&&saved==='dirty')save();
+      }}/>
     <p className="lab-hint">자동 저장 · ⌘/Ctrl+S · 저장 위치 <code>tools/feedback/feedback.json</code></p>
   </div>;
 }
@@ -278,9 +282,10 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,showExample=tru
 
   useEffect(()=>{
     const onKey=e=>{
-      if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+      const step=e.metaKey&&canStep&&STEP_KEYS.includes(e.key);
+      if(!step&&['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
       if(e.key==='Escape')onClose();
-      else if(e.metaKey&&canStep&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
+      else if(step){
         e.preventDefault();onStep(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1);
       }
     };
