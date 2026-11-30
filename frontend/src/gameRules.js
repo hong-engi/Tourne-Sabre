@@ -34,7 +34,7 @@ const AUGMENTS = [
   {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:99,description:'검 회전 속도가 +30% 증가합니다.'},
   {id:'haste',tree:'storm',name:'바람의 호흡',tier:'silver',stack:true,max:99,description:'Q·W·E·R 스킬의 재사용 대기시간이 10% 감소합니다.'},
   {id:'top',tree:'storm',name:'팽이',tier:'silver',description:'제자리에 머무르면 검 회전 속도와 공격 피해에 1초에 걸쳐 최대 ×2배가 적용됩니다. 움직이면 강화 효과가 5초에 걸쳐 사라집니다.'},
-  {id:'cyclone',tree:'storm',name:'회오리 베기',tier:'silver',requires:'reverse',description:'역회전 베기를 쓰면 한 바퀴를 도는 동안 검 길이가 최대 ×2.5배가 되고 피해는 ×1.5배가 됩니다. 역회전 베기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'cyclone',tree:'storm',name:'회오리 베기',tier:'silver',requires:'reverse',description:'역회전 베기를 쓰면 한 바퀴를 도는 동안 검 길이가 최대 +150% 증가하고 피해는 ×1.5배가 됩니다. 역회전 베기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'length',tree:'titan',name:'장검',tier:'silver',stack:true,max:99,description:'검 길이가 +30% 증가합니다.'},
   {id:'duration',tree:'titan',name:'거인의 호흡',tier:'silver',requires:'giant',description:'거대 검의 지속시간이 1초 늘어나고 재사용 대기시간이 10% 감소합니다.'},
   {id:'reach',tree:'lance',name:'긴 창끝',tier:'silver',stack:true,max:2,requires:'thrust',description:'찌르기 사거리가 +75% 늘어나고 재사용 대기시간이 10% 감소합니다. 찌르기 최대 충전량이 1회 늘어납니다.'},
