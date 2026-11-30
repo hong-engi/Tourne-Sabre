@@ -6,7 +6,10 @@
     "effect": "최대 이동 속도가 +20% 증가합니다. 이동 속도 증가량의 절반만큼 검 회전 속도가 증가합니다. 검 회전 속도는 최대 +15%까지 증가합니다.",
     "source": "첫 목록",
     "tier": "silver",
-    "updatedAt": "2026-11-30T08:08:53.967Z"
+    "updatedAt": "2026-11-30T13:27:38.723Z",
+    "status": "apply",
+    "feedback": "기본 최대 이동속도는 20% 빨라지게 합시다. 즉 사실상 거의 최대 속도로 움직이는 게 기본일테니 이 증강 하나만으로는 20%, 이후 이동속도가 빨라지면 추가 이득이 되는 거죠.",
+    "reviewed": true
   },
   {
     "id": "5",
@@ -15,8 +18,10 @@
     "effect": "적을 처치할 때마다 4초 동안 검 길이가 +10% 늘어납니다(최대 5회 중첩).",
     "source": "첫 목록",
     "feedback": "10%, 합연산으로 하고, 얘도 5스택 4초로 합시다.",
-    "updatedAt": "2026-11-30T08:09:36.964Z",
-    "tier": "silver"
+    "updatedAt": "2026-11-30T13:27:39.130Z",
+    "tier": "silver",
+    "reviewed": true,
+    "status": "apply"
   },
   {
     "id": "8",
@@ -25,7 +30,10 @@
     "effect": "검 회전 속도가 15% 감소하고 검 피해가 +25% 증가합니다.",
     "source": "첫 목록",
     "tier": "silver",
-    "updatedAt": "2026-11-30T08:09:42.309Z"
+    "updatedAt": "2026-11-30T13:30:01.543Z",
+    "status": "apply",
+    "feedback": "수치 조정을 실버에 맞게 해 줘줘",
+    "reviewed": true
   },
   {
     "id": "11",
@@ -34,7 +42,9 @@
     "effect": "내 주위를 도는 검 1자루당 받는 피해가 6% 감소합니다.",
     "source": "첫 목록",
     "tier": "gold",
-    "updatedAt": "2026-11-30T08:10:07.578Z"
+    "updatedAt": "2026-11-30T13:30:29.076Z",
+    "status": "apply",
+    "reviewed": true
   },
   {
     "id": "13",
@@ -42,17 +52,11 @@
     "name": "초근접 전투",
     "effect": "검의 안쪽 절반으로 적을 맞히면 피해가 +50% 증가합니다.",
     "source": "첫 목록",
-    "updatedAt": "2026-11-30T08:10:42.489Z",
-    "tier": "silver"
-  },
-  {
-    "id": "14",
-    "group": "검·회전",
-    "name": "단단한 손잡이",
-    "effect": "기절하거나 둔화된 동안 검 회전 속도가 2배가 됩니다.",
-    "source": "첫 목록",
-    "updatedAt": "2026-11-30T08:10:57.990Z",
-    "tier": "silver"
+    "updatedAt": "2026-11-30T13:30:08.512Z",
+    "tier": "silver",
+    "status": "apply",
+    "feedback": "50%",
+    "reviewed": true
   },
   {
     "id": "15",
@@ -60,8 +64,10 @@
     "name": "과부하 회전",
     "effect": "재사용 대기 중인 Q·W·E·R 스킬 1개당 검 회전 속도가 +8% 증가합니다.",
     "source": "첫 목록",
-    "updatedAt": "2026-11-30T08:12:01.508Z",
-    "tier": "gold"
+    "updatedAt": "2026-11-30T13:30:14.041Z",
+    "tier": "gold",
+    "status": "apply",
+    "reviewed": true
   },
   {
     "id": "16",
@@ -70,7 +76,9 @@
     "effect": "검이 5번 적중할 때마다 다음 적중이 확정 치명타가 됩니다.",
     "source": "첫 목록",
     "tier": "silver",
-    "updatedAt": "2026-11-30T08:12:33.042Z"
+    "updatedAt": "2026-11-30T13:30:20.961Z",
+    "status": "apply",
+    "reviewed": true
   },
   {
     "id": "17",
@@ -79,7 +87,9 @@
     "effect": "기절하거나 느려진 적을 공격할 때 치명타 확률이 +30% 증가합니다.",
     "source": "첫 목록",
     "tier": "gold",
-    "updatedAt": "2026-11-30T08:12:51.924Z"
+    "updatedAt": "2026-11-30T13:34:25.920Z",
+    "status": "apply",
+    "reviewed": true
   },
   {
     "id": "18",
@@ -87,9 +97,11 @@
     "name": "여파의 불꽃",
     "effect": "검 치명타 확률이 +15% 증가합니다. 검 치명타에 맞은 적은 3초 동안 매초 공격력의 30% 출혈 피해를 입습니다.",
     "source": "첫 목록",
-    "updatedAt": "2026-11-30T08:14:41.613Z",
+    "updatedAt": "2026-11-30T13:34:29.861Z",
     "tier": "gold",
-    "feedback": "이름 바꾸기기"
+    "feedback": "이름 바꾸기",
+    "reviewed": true,
+    "status": "apply"
   },
   {
     "id": "19",
@@ -97,7 +109,11 @@
     "name": "치명타 수확",
     "effect": "검 치명타 확률이 +10% 증가합니다. 검 치명타가 적중하면 재사용 대기시간이 가장 많이 남은 스킬의 대기시간이 0.2초 줄어듭니다.",
     "source": "첫 목록",
-    "tier": "silver"
+    "tier": "silver",
+    "status": "apply",
+    "feedback": "검 치명타로 하자. 검 치명타 확률 10% 주죠",
+    "reviewed": true,
+    "updatedAt": "2026-11-30T13:35:52.672Z"
   },
   {
     "id": "20",
@@ -105,8 +121,11 @@
     "name": "과잉 살상",
     "effect": "적을 처치할 때 초과 피해의 70%를 가장 가까운 적 최대 2명에게 나눠 줍니다. 튕긴 피해는 이 효과를 다시 발동시키지 않습니다.",
     "source": "첫 목록",
-    "updatedAt": "2026-11-30T08:14:57.553Z",
-    "tier": "prismatic"
+    "updatedAt": "2026-11-30T13:36:20.566Z",
+    "tier": "prismatic",
+    "status": "apply",
+    "feedback": "연쇄작용 X",
+    "reviewed": true
   },
   {
     "id": "21",
@@ -115,7 +134,10 @@
     "effect": "체력이 50% 이하인 보스나 정예에게 주는 피해가 1.25배가 됩니다.",
     "source": "첫 목록",
     "tier": "silver",
-    "updatedAt": "2026-11-30T08:15:17.611Z"
+    "updatedAt": "2026-11-30T13:37:14.909Z",
+    "status": "apply",
+    "feedback": "곱연산산",
+    "reviewed": true
   },
   {
     "id": "22",
@@ -123,7 +145,9 @@
     "name": "전투의 리듬",
     "effect": "3초 안에 서로 다른 적 3명을 처치하면 4초 동안 주는 피해가 +30% 증가합니다.",
     "source": "첫 목록",
-    "tier": "gold"
+    "tier": "gold",
+    "reviewed": true,
+    "updatedAt": "2026-11-30T13:37:14.920Z"
   },
   {
     "id": "25",
@@ -132,8 +156,9 @@
     "effect": "잃은 체력 10%마다 치명타 확률이 +4% 증가합니다.",
     "source": "첫 목록",
     "feedback": "",
-    "updatedAt": "2026-11-30T08:16:44.897Z",
-    "tier": "gold"
+    "updatedAt": "2026-11-30T13:37:14.926Z",
+    "tier": "gold",
+    "reviewed": true
   },
   {
     "id": "27",
@@ -5314,7 +5339,11 @@
     "name": "날아가는 벽",
     "effect": "검벽이 끝나면 앞으로 날아가며 경로의 적을 밀어내고 공격력의 250%에 해당하는 피해를 줍니다. 검벽의 재사용 대기시간이 15% 감소합니다.",
     "tier": "gold",
-    "intent": "끝난 뒤에도 견제"
+    "intent": "끝난 뒤에도 견제",
+    "status": "apply",
+    "feedback": "밀어내며 250% 피해 준다고 해도 될 듯듯",
+    "reviewed": true,
+    "updatedAt": "2026-11-30T13:32:39.760Z"
   },
   {
     "id": "s131",
@@ -5323,7 +5352,10 @@
     "name": "칼날 통로",
     "effect": "내 검벽을 통과하면 2초 동안 검 길이와 검 피해가 +30% 증가합니다. 검벽의 재사용 대기시간이 15% 감소합니다.",
     "tier": "gold",
-    "intent": "벽을 넘나드는 동선"
+    "intent": "벽을 넘나드는 동선",
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-11-30T13:30:40.982Z"
   },
   {
     "id": "s132",
@@ -5332,7 +5364,11 @@
     "name": "두 겹 검벽",
     "effect": "검벽의 최대 충전량이 1회 늘어납니다. 두 검벽의 중앙을 잇는 칼날 띠에 닿은 적은 0.3초마다 공격력의 60%에 해당하는 피해를 받고 이동 속도가 0.5배가 됩니다. 검벽의 재사용 대기시간이 20% 감소합니다.",
     "tier": "prismatic",
-    "intent": "통로를 만들어 적을 가둠"
+    "intent": "통로를 만들어 적을 가둠",
+    "status": "apply",
+    "feedback": "애매한데. '그 사이'가 뭘 말하는지 잘 모르겠어.",
+    "reviewed": true,
+    "updatedAt": "2026-11-30T13:33:18.605Z"
   },
   {
     "id": "s133",
@@ -5341,7 +5377,10 @@
     "name": "보스 저지",
     "effect": "적이 검벽에 처음 닿으면 1.5초 동안 기절합니다. 보스에게도 발동합니다. 검벽의 재사용 대기시간이 20% 감소합니다.",
     "tier": "prismatic",
-    "intent": "보스 돌진을 벽으로 받아냄"
+    "intent": "보스 돌진을 벽으로 받아냄",
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-11-30T13:33:51.708Z"
   },
   {
     "id": "s134",
@@ -5350,7 +5389,11 @@
     "name": "성역의 요새",
     "effect": "검벽이 사방을 감싸는 성채로 5초 동안 세워집니다. 성채 안에 있는 동안 주는 피해가 +100% 증가합니다.",
     "tier": "transcendent",
-    "intent": "방어와 화력. 성채 밖 적에게는 손이 닿지 않음"
+    "intent": "방어와 화력. 성채 밖 적에게는 손이 닿지 않음",
+    "status": "apply",
+    "feedback": "재사용 대기시간 절반은 없어도 될 듯듯",
+    "reviewed": true,
+    "updatedAt": "2026-11-30T13:34:22.735Z"
   },
   {
     "id": "c01",

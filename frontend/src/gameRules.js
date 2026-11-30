@@ -72,7 +72,7 @@ const AUGMENTS = [
   {id:'knockback',tree:'titan',name:'중량',tier:'gold',vals:{force:300,cooldownMs:2000},description:'검 공격에 맞은 적을 밀쳐냅니다. 같은 적에게는 2초마다 발동합니다.'},
   {id:'tip',tree:'titan',name:'칼끝 일격',tier:'silver',vals:{damage:2},description:'칼날 끝부분으로 적을 맞히면 피해에 2배가 적용됩니다.'},
   {id:'vampire',tree:'titan',name:'흡혈',tier:'silver',stack:true,max:3,vals:{heal:.02},description:'적을 처치할 때마다 최대 체력의 2%를 회복합니다.'},
-  {id:'doubleEdge',tree:'titan',name:'쌍날검',tier:'silver',vals:{power:.6,size:.5,orbit:.25},description:'더 작은 검이 하나 더 돌며 공격력의 60% 피해를 줍니다.'},
+  {id:'doubleEdge',tree:'titan',name:'쌍날검',tier:'silver',vals:{power:0.6,size:0.65,orbit:.175},description:'더 작은 검이 하나 더 돌며 공격력의 60% 피해를 줍니다.'},
   {id:'pursuit',tree:'lance',name:'추격 찌르기',tier:'silver',requires:'thrust',vals:{cooldownCut:.1,durationMs:3000,movement:2},description:'찌르기를 쓰면 3초 동안 이동 속도가 2배가 됩니다. 찌르기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'pursuitDash',tree:'lance',name:'추격 돌진',tier:'silver',requires:'dash',vals:{cooldownCut:.1,durationMs:3000,movement:2},description:'돌진 베기를 쓰면 3초 동안 이동 속도가 2배가 됩니다. 돌진 베기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'execute',tree:'lance',name:'처형',tier:'silver',requires:'thrust',vals:{charges:1,refundMs:3000},description:'찌르기로 적을 처치할 때마다 남은 재사용 대기시간이 3초 줄어듭니다. 최대 충전량이 1회 늘어납니다.'},
