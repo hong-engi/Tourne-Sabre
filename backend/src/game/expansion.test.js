@@ -112,6 +112,18 @@ test('life anchor and causal knot save lethal hits once and move the player back
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],12000)[0].amount,65,'knot: 35%');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],30000)[0].amount,999,'knot is once per run');
 });
+test('life anchor appears as a timed cosmetic marker and disappears when consumed or expired',()=>{
+ const a=arena(),p=pl(rules.DEFAULT_SKILLS,[],['blink','lifeAnchor']);
+ a.attack({...p,bursts:[cast('lifeAnchor')]},1000);
+ const marker=a.state(1200).skillZones.find(z=>z.skill==='lifeAnchor');
+ assert.deepEqual({owner:marker.owner,x:marker.x,y:marker.y,r:marker.r,age:marker.age,armIn:marker.armIn,left:marker.left},
+  {owner:'p',x:0,y:0,r:24,age:200,armIn:0,left:5800});
+ a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],1500);
+ assert.ok(!a.state(1500).skillZones.some(z=>z.skill==='lifeAnchor'),'consumed markers disappear immediately');
+ const b=arena(),q=pl(rules.DEFAULT_SKILLS,[],['blink','lifeAnchor']);
+ b.attack({...q,bursts:[cast('lifeAnchor')]},1000);
+ assert.ok(!b.state(7000).skillZones.some(z=>z.skill==='lifeAnchor'),'expired markers are omitted');
+});
 
 test('reverse echo retains the original blade direction and starts after the real turn',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['xQ01']);

@@ -46,7 +46,8 @@
       64
     ],
     "mode": "static",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/01-saw-throw.png"
   },
   "02-ember-bloom": {
     "force_step": 10.25,
@@ -205,7 +206,8 @@
       64
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/02-ember-bloom.png"
   },
   "03-gravity-core": {
     "force_step": 11.25,
@@ -320,7 +322,8 @@
       64
     ],
     "mode": "loop",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/03-gravity-core.png"
   },
   "04-blood-seal": {
     "force_step": 27.25,
@@ -474,7 +477,8 @@
       32
     ],
     "mode": "static",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/04-blood-seal.png"
   },
   "05-bomb-explosion": {
     "force_step": 11.0,
@@ -633,7 +637,8 @@
       64
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/05-bomb-explosion.png"
   },
   "06-smite-impact": {
     "force_step": 16.5,
@@ -748,7 +753,8 @@
       32
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/06-smite-impact.png"
   },
   "07-gatekeeper-slam": {
     "force_step": 7.75,
@@ -863,7 +869,8 @@
       64
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/07-gatekeeper-slam.png"
   },
   "08-gatekeeper-crack": {
     "force_step": 13.75,
@@ -978,7 +985,8 @@
       32
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/08-gatekeeper-crack.png"
   },
   "09-local-flame": {
     "force_step": 27.5,
@@ -1093,7 +1101,8 @@
       32
     ],
     "mode": "loop",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/09-local-flame.png"
   },
   "10-warden-chain": {
     "force_step": 41.0,
@@ -1142,7 +1151,8 @@
       16
     ],
     "mode": "static",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/10-warden-chain.png"
   },
   "11-mark-arrow": {
     "force_step": 31.25,
@@ -1348,7 +1358,8 @@
       48
     ],
     "mode": "static",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/11-mark-arrow.png"
   },
   "12-life-anchor": {
     "force_step": 28.25,
@@ -1450,7 +1461,8 @@
       48
     ],
     "mode": "static",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/12-life-anchor.png"
   },
   "13-blink-rift": {
     "force_step": 10.75,
@@ -1609,7 +1621,8 @@
       64
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/13-blink-rift.png"
   },
   "14-execution-cross": {
     "force_step": 9.75,
@@ -1724,7 +1737,8 @@
       64
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/14-execution-cross.png"
   },
   "15-critical-impact": {
     "force_step": 18.75,
@@ -1839,7 +1853,8 @@
       32
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/15-critical-impact.png"
   },
   "16-healing-mote": {
     "force_step": 28.5,
@@ -1954,7 +1969,8 @@
       16
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/16-healing-mote.png"
   },
   "17-shroom-teleport-mist": {
     "force_step": 14.75,
@@ -2069,7 +2085,8 @@
       32
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/17-shroom-teleport-mist.png"
   },
   "18-poison-bubble": {
     "force_step": 21.5,
@@ -2184,7 +2201,8 @@
       16
     ],
     "mode": "once",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/18-poison-bubble.png"
   },
   "19-bleed-droplet-variants": {
     "force_step": 36.5,
@@ -2299,7 +2317,8 @@
       16
     ],
     "mode": "variants",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/19-bleed-droplet-variants.png"
   },
   "20-guardian-orb": {
     "force_step": 24.75,
@@ -2348,6 +2367,7 @@
       24
     ],
     "mode": "static",
-    "runtime_connected": false
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/20-guardian-orb.png"
   }
 }

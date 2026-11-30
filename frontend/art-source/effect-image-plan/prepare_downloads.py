@@ -174,6 +174,8 @@ def main():
         result.save(BASE / 'processed' / (entry['id'] + '.png'))
         make_preview(entry, frames)
         entry['status'] = '가공 완료'
+        if entry.get('runtime'):
+            entry['runtime']['connected'] = False
         entry['processing'] = {'output': f"processed/{entry['id']}.png", 'preview': f"previews/{entry['id']}.gif",
                                'frame_size': entry['frame_size'], 'frames': len(frames), 'columns': len(frames), 'rows': 1,
                                'sheet_size': list(result.size), 'status': '가공 완료', 'source': f"sources/{entry['id']}.png"}

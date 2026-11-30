@@ -5,7 +5,7 @@
   const SUPPORTED=new Set(['crescent','crossScar','needleRain','iaido','horizon','sawThrow','bloodSeal',
       'afterimage','chainRush','magnetLeap','retreatGust','stormTrail','bladeRain','gravityWell',
       'phoenix','execCircle','timeGarden','frostMail','freezeWave','emberBloom','sanctuary','warBanner','markShot',
-      'blink','decoy','turret','mirrorShield']);
+      'lifeAnchor','blink','decoy','turret','mirrorShield']);
   const clamp=n=>Math.max(0,Math.min(1,n));
   function timing(z) {
     const active=-z.armIn,duration=Math.max(1,z.left-z.armIn);
@@ -39,7 +39,12 @@
     ctx.fillStyle=color;ctx.fill();line(ctx,-10,3,10,3,color,3);ctx.restore();
   }
   // Local flames over a body or blade; never a status ring.
-  function flames(ctx,width,height,time,reduced=false){
+  function flames(ctx,width,height,time,reduced=false,paintFx){
+    if(paintFx){
+      let drawn=false;
+      for(let i=0;i<(reduced?1:3);i++)drawn=paintFx(ctx,'localFlame',(reduced?0:i-1)*width*.27,-height*.15,height*1.2,time+i*95,{reduced,alpha:.8})||drawn;
+      if(drawn)return;
+    }
     ctx.save();
     for(let i=0;i<5;i++){
       const phase=reduced?.45:(time/650+i*.19)%1;
@@ -115,7 +120,7 @@
   }
   // Returns false for an unknown zone so the existing range display remains
   // available for new skills. Range cues use the server hitbox; rain falls toward points inside it.
-  function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt}={}) {
+  function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
     if(!SUPPORTED.has(skill)&&!z.echo)return false;
@@ -243,7 +248,7 @@
       }else if(skill==='needleRain'||skill==='markShot'){
         line(ctx,Math.max(0,travel-100),0,travel,0,ink(.4),3);
         const bladeLength=Math.min(65,len*.2);
-        sword(ctx,Math.max(0,travel-bladeLength),0,Math.PI/2,bladeLength,ink(.95));
+        if(skill!=='markShot'||!paintFx?.(ctx,'markArrow',travel-bladeLength/2,0,bladeLength,t.active,{reduced,angle:Math.PI/2}))sword(ctx,Math.max(0,travel-bladeLength),0,Math.PI/2,bladeLength,ink(.95));
       }else if(skill==='turret'){
         const head=reduced?len*.7:len*clamp(t.active/180);
         ctx.fillStyle=ink(.14);ctx.fillRect(0,-w/2,len,w);
@@ -270,11 +275,12 @@
       arc(ctx,len*.96,tail,head,ink(.95),3);
     }else if(skill==='sawThrow'&&z.tag!=='sawKing'){
       ctx.rotate(reduced?0:t.active/85);
+      if(!paintFx?.(ctx,'playerSaw',0,0,r*2,t.active,{reduced})){
       ctx.beginPath();for(let i=0;i<32;i++){
         const a=i*TAU/32,rr=r*(i%2?.72:.96),x=Math.cos(a)*rr,y=Math.sin(a)*rr;
         if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
       }ctx.closePath();ctx.fillStyle=ink(.18);ctx.fill();ctx.strokeStyle=ink(.85);ctx.lineWidth=2;ctx.stroke();
-      arc(ctx,r*.38,0,TAU,ink(.7),3);line(ctx,-r*.24,0,r*.24,0,ink(.6),2);
+      arc(ctx,r*.38,0,TAU,ink(.7),3);line(ctx,-r*.24,0,r*.24,0,ink(.6),2);}
     }else if(skill==='bladeRain'){
       arc(ctx,r,0,TAU,ink(.25),1);
       // Each impact has a fixed location and phase, so network snapshots
@@ -292,7 +298,7 @@
         const phase=reduced?(i+1)/4:((t.active/950+i/3)%1),rr=r*(1-phase);
         arc(ctx,rr,i*2+t.active/(reduced?1e12:550),i*2+t.active/(reduced?1e12:550)+Math.PI*1.25,ink(.2+phase*.5),2);
       }
-      arc(ctx,r*.12,0,TAU,ink(.8),3);
+      if(!paintFx?.(ctx,'gravityCore',0,0,r*.9,t.active,{reduced}))arc(ctx,r*.12,0,TAU,ink(.8),3);
       if(!reduced)for(let i=0;i<8;i++){
         const a=i*TAU/8,phase=(t.active/700+i*.17)%1,d=r*(1-phase);
         line(ctx,Math.cos(a)*(d+8),Math.sin(a)*(d+8),Math.cos(a)*d,Math.sin(a)*d,ink(.65),2);
@@ -353,6 +359,8 @@
         ctx.save();ctx.rotate(i*TAU/8);const d=radius*.74;
         line(ctx,d-12,0,d+12,0,ink(.7),2);line(ctx,d-6,-7,d+6,7,ink(.7),2);line(ctx,d-6,7,d+6,-7,ink(.7),2);ctx.restore();
       }
+    }else if(skill==='lifeAnchor'){
+      paintFx?.(ctx,'lifeAnchor',0,-12,64,t.active,{reduced});
     }else if(skill==='bloodSeal'){
       arc(ctx,r*.8,0,TAU,ink(.8),2);ctx.rotate(Math.PI/4);ctx.strokeStyle=ink(.8);ctx.lineWidth=2;ctx.strokeRect(-r*.42,-r*.42,r*.84,r*.84);
     }else if(skill==='stormTrail'){
@@ -370,9 +378,11 @@
         arc(ctx,r*(.35+.65*pulse),0,TAU,ink(.5*(1-pulse)),2);
       }
       // Vertical diamond spatial rift in the center.
+      if(!paintFx?.(ctx,'blinkRift',0,0,r*1.5,t.active,{left:z.left,reduced,rift:true})){
       const pinch=reduced?.55:.45+.2*Math.sin(t.active/65);
       ctx.beginPath();ctx.moveTo(0,-r*.56);ctx.lineTo(r*.2*pinch,0);ctx.lineTo(0,r*.56);ctx.lineTo(-r*.2*pinch,0);ctx.closePath();
       ctx.fillStyle='rgba(200,238,255,.34)';ctx.fill();ctx.strokeStyle='rgba(230,250,255,.9)';ctx.lineWidth=2;ctx.stroke();
+      }
       if(t.active<350){
         ctx.save();ctx.globalAlpha*=1-t.active/350;
         ghost({mode:'fold',warning:false,progress:t.active/350,reduced});
@@ -418,10 +428,12 @@
       // Arrival bursts, execution, embers and well detonation.
       const expand=reduced?1:clamp(t.active/180);
       arc(ctx,r*expand,0,TAU,ink(.7),3);
-      if(skill==='execCircle'){
+      const artKey=skill==='emberBloom'?'emberBloom':skill==='execCircle'?'executionCross':null;
+      const painted=artKey&&paintFx?.(ctx,artKey,0,0,r*2,t.active,{left:z.left,reduced});
+      if(!painted&&skill==='execCircle'){
         line(ctx,-r*.65,-r*.65,r*.65,r*.65,ink(.9),5*(1-t.progress)+1);
         line(ctx,-r*.65,r*.65,r*.65,-r*.65,ink(.9),5*(1-t.progress)+1);
-      }else for(let i=0;i<8;i++){
+      }else if(!painted)for(let i=0;i<8;i++){
         ctx.save();ctx.rotate(i*TAU/8);
         line(ctx,r*.3*expand,0,r*.85*expand,0,ink(.7),skill==='emberBloom'?4:2);ctx.restore();
       }

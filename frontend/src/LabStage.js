@@ -39,6 +39,8 @@ export function showLabHit(hit){
   if(hit.lightning)addEffect('lightning',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shard)addEffect('shard',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shockwave)return addEffect('shockwave',hit,'');
+  if(hit.bleed)addEffect('bleed',hit,'');
+  else if(hit.crit)addEffect('critical',hit,'');
   if(hit.killed)return addEffect('kill',hit,'처치');
   if(hit.damage>0)addEffect('impact',hit,`${hit.damage}`);
 }

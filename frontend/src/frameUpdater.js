@@ -45,7 +45,7 @@ export function updateAugmentMenu(me,now,shared){
   setSkillPause(me,(!!me.augmentMenuOpen||!!me.manualPaused)&&!shared,now);
   return me.augmentPaused;
 }
-function hitEffect(hit){
+export function hitEffect(hit){
   if(hit.burst)return addEffect(hit.burst,hit,'');
   if(hit.blocked)return addEffect('shield',hit,'방어');
   if(hit.smite)addEffect('smite',hit,'');
@@ -54,7 +54,15 @@ function hitEffect(hit){
   if(hit.lightning)addEffect('lightning',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shard)addEffect('shard',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shockwave)return addEffect('shockwave',hit,'');
+  if(hit.bleed)addEffect('bleed',hit,'');
+  else if(hit.crit)addEffect('critical',hit,'');
   addEffect(hit.killed?'kill':'impact',hit,hit.killed?'처치':`${hit.damage}`);
+}
+export function showHeal(me,amount,now=performance.now()){
+  if(!(amount>0)||now-(me.skills.lastHealEffectAt??-Infinity)<350)return false;
+  me.skills.lastHealEffectAt=now;
+  addEffect('heal',me.pos,'',now);
+  return true;
 }
 // PvE boss fights close the field into a ring (server sends its centre and
 // current radius); movement is client-side, so the player is held here.
@@ -156,7 +164,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     executeRefund(me,result.thrustKills,performance.now());
     addKills(me,kills,performance.now());
     if(result.xp){addEffect('pickup',me.pos,`+${result.xp} XP`);gainXp(me,result.xp);}
-    // Healing shows only on the HP bar: no ring or popup on every regen tick.
+    showHeal(me,result.heal,performance.now());
     if(result.shieldGained)addEffect('shield',me.pos,'보호막');
     if(result.bossKill)addEffect('level',me.pos,'보스 처치 버프!');
   },now);

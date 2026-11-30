@@ -146,7 +146,7 @@ const methods={
     if (f.t==='record') {sk.record={until:now+f.ms,taken:0,share:f.share,max:f.max,base:ctx.base};return;}
     if (f.t==='undying') {sk.undyingUntil=now+f.ms;sk.oathSaved=false;sk.oathUntil=now+f.ms;sk.oathHeal=f.heal||0;return;}
     if (f.t==='clearShots') {for (const s of this.projectiles) if (s.owner==='enemy'&&Math.hypot(s.x-ctx.pos.x,s.y-ctx.pos.y)<f.r) s.until=0;return;}
-    if (f.t==='anchor') {sk.anchor={x:ctx.pos.x,y:ctx.pos.y,until:now+f.ms};return;}
+    if (f.t==='anchor') {sk.anchor={x:ctx.pos.x,y:ctx.pos.y,born:now,until:now+f.ms};return;}
     if (f.t==='decoy') {
       // One decoy per owner; it stays until enemies break it.
       for (const d of this.decoys) if (d.owner===ctx.id) d.until=now;

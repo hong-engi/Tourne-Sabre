@@ -1,4 +1,5 @@
-import frameUpdate,{gainXp,updateAugmentMenu,LEVEL_UP_MENU_DELAY} from './frameUpdater';
+import frameUpdate,{gainXp,updateAugmentMenu,LEVEL_UP_MENU_DELAY,hitEffect,showHeal} from './frameUpdater';
+import {showLabHit} from './LabStage';
 import {addEffect} from './mapdraw';
 jest.mock('./map',()=>({map:{sync:jest.fn(),kill:jest.fn()}}));
 jest.mock('./canvas',()=>({death:jest.fn()}));
@@ -53,4 +54,35 @@ test('in a shared arena the picker neither pops up nor pauses',()=>{
   expect(updateAugmentMenu(me,2000,true)).toBe(false);
   expect(me.augmentPaused).toBe(false);
   expect(updateAugmentMenu(me,2000,false)).toBe(true);
+});
+
+test('game and Lab route bleed before critical while preserving hit feedback',()=>{
+  for(const showHit of [hitEffect,showLabHit]){
+    addEffect.mockClear();
+    showHit({x:4,y:5,damage:12,bleed:true,crit:true});
+    expect(addEffect).toHaveBeenCalledWith('bleed',{x:4,y:5,damage:12,bleed:true,crit:true},'');
+    expect(addEffect).not.toHaveBeenCalledWith('critical',expect.anything(),expect.anything());
+    expect(addEffect).toHaveBeenCalledWith('impact',{x:4,y:5,damage:12,bleed:true,crit:true},'12');
+    addEffect.mockClear();
+    showHit({x:4,y:5,damage:12,crit:true});
+    expect(addEffect).toHaveBeenCalledWith('critical',{x:4,y:5,damage:12,crit:true},'');
+    expect(addEffect).toHaveBeenCalledWith('impact',{x:4,y:5,damage:12,crit:true},'12');
+  }
+});
+
+test('burst and blocked hits retain priority; heal effects throttle at 350ms',()=>{
+  hitEffect({burst:'smite',blocked:true,bleed:true,crit:true});
+  expect(addEffect).toHaveBeenCalledWith('smite',{burst:'smite',blocked:true,bleed:true,crit:true},'');
+  expect(addEffect).not.toHaveBeenCalledWith('bleed',expect.anything(),expect.anything());
+  addEffect.mockClear();
+  hitEffect({blocked:true,bleed:true,crit:true});
+  expect(addEffect).toHaveBeenCalledWith('shield',{blocked:true,bleed:true,crit:true},'방어');
+  expect(addEffect).not.toHaveBeenCalledWith('bleed',expect.anything(),expect.anything());
+  addEffect.mockClear();
+  const me={pos:{x:1,y:2},skills:{}};
+  expect(showHeal(me,4,1000)).toBe(true);
+  expect(showHeal(me,2,1349)).toBe(false);
+  expect(showHeal(me,3,1350)).toBe(true);
+  expect(addEffect).toHaveBeenNthCalledWith(1,'heal',me.pos,'',1000);
+  expect(addEffect).toHaveBeenNthCalledWith(2,'heal',me.pos,'',1350);
 });

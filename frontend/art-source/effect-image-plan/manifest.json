@@ -36,7 +36,7 @@
     "frames_description": [
       "정지한 톱날 한 개. 회전과 이동은 코드에서 처리합니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/saw-throw.png",
       "effects/crescent.png",
@@ -82,7 +82,14 @@
       "status": "가공 완료",
       "source": "sources/01-saw-throw.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/01-saw-throw.png",
+      "key": "playerSaw",
+      "trigger": "sawThrow 활성 원판",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "02-ember-bloom",
@@ -127,7 +134,7 @@
       "끝부분이 작은 잿불 조각으로 끊어집니다.",
       "소수의 짧은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/ember-bloom.png",
       "effects/flame-jet.png",
@@ -173,7 +180,14 @@
       "status": "가공 완료",
       "source": "sources/02-ember-bloom.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/02-ember-bloom.png",
+      "key": "emberBloom",
+      "trigger": "emberBloom 활성 장판",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "03-gravity-core",
@@ -215,7 +229,7 @@
       "휘어진 부분이 조각의 중간으로 흐르고 끝이 짧아집니다.",
       "다음 첫 프레임으로 자연스럽게 이어지도록 기본 곡률로 돌아갑니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/gravity-well.png",
       "effects/wind-wisp.png",
@@ -261,7 +275,14 @@
       "status": "가공 완료",
       "source": "sources/03-gravity-core.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/03-gravity-core.png",
+      "key": "gravityCore",
+      "trigger": "gravityWell 중심",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "04-blood-seal",
@@ -301,7 +322,7 @@
     "frames_description": [
       "정적인 혈인 하나. 나타남·사라짐과 표식의 크기는 코드에서 처리합니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/blood-seal.png",
       "effects/impact.png"
@@ -346,7 +367,14 @@
       "status": "가공 완료",
       "source": "sources/04-blood-seal.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/04-blood-seal.png",
+      "key": "bloodSeal",
+      "trigger": "적 sealLeft 표식",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "05-bomb-explosion",
@@ -393,7 +421,7 @@
       "중심이 비워지고 몇 개의 짧은 화염 조각만 남습니다.",
       "소수의 작은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/flame-jet.png",
       "effects/forge-slam.png",
@@ -449,7 +477,14 @@
       "status": "가공 완료",
       "source": "sources/05-bomb-explosion.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/05-bomb-explosion.png",
+      "key": "bombExplosion",
+      "trigger": "bomb 폭발 / critBurst",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "06-smite-impact",
@@ -492,7 +527,7 @@
       "가장 날카롭고 밝은 착탄 형태가 됩니다.",
       "가지 끝이 끊어지고 작은 전기 조각이 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/smite.png",
       "effects/impact.png",
@@ -538,7 +573,14 @@
       "status": "가공 완료",
       "source": "sources/06-smite-impact.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/06-smite-impact.png",
+      "key": "smiteImpact",
+      "trigger": "smite·lightning 착탄",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "07-gatekeeper-slam",
@@ -582,7 +624,7 @@
       "돌조각 다섯 개가 가장 넓게 벌어집니다.",
       "작은 돌조각과 짧은 잔광만 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/forge-slam.png",
       "effects/shield-break.png"
@@ -627,7 +669,14 @@
       "status": "가공 완료",
       "source": "sources/07-gatekeeper-slam.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/07-gatekeeper-slam.png",
+      "key": "gatekeeperSlam",
+      "trigger": "gatekeeperSlam / 플레이어 slam",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "08-gatekeeper-crack",
@@ -670,7 +719,7 @@
       "가장 크게 갈라진 틈과 짧은 옆 균열이 나타납니다.",
       "틈이 좁아지고 짧은 잔광과 암석 조각이 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/root-strand.png",
       "effects/shield-break.png"
@@ -715,7 +764,14 @@
       "status": "가공 완료",
       "source": "sources/08-gatekeeper-crack.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/08-gatekeeper-crack.png",
+      "key": "gatekeeperCrack",
+      "trigger": "gatekeeperCrack 직선 파열",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "09-local-flame",
@@ -763,7 +819,7 @@
       "끝이 오른쪽으로 휘고 짧은 곁불이 나타납니다.",
       "끝이 낮아지며 다시 왼쪽으로 향해 첫 프레임으로 이어집니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/flame-jet.png",
       "effects/forge-flame.png",
@@ -819,7 +875,14 @@
       "status": "가공 완료",
       "source": "sources/09-local-flame.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/09-local-flame.png",
+      "key": "localFlame",
+      "trigger": "점화 검·피의 연료·화염 장판·burn",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "10-warden-chain",
@@ -859,7 +922,7 @@
     "frames_description": [
       "사슬 고리 두 개가 연결된 정적인 짧은 조각. 경로와 흔들림은 코드에서 처리합니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/sickle.png",
       "effects/wheel.png"
@@ -904,7 +967,14 @@
       "status": "가공 완료",
       "source": "sources/10-warden-chain.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/10-warden-chain.png",
+      "key": "wardenChain",
+      "trigger": "chain 직선 위험 구역",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "11-mark-arrow",
@@ -944,7 +1014,7 @@
     "frames_description": [
       "위쪽을 향한 표식 화살 한 개."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/mark-shot.png",
       "sabre.png",
@@ -990,7 +1060,14 @@
       "status": "가공 완료",
       "source": "sources/11-mark-arrow.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/11-mark-arrow.png",
+      "key": "markArrow",
+      "trigger": "markShot 직선 화살",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "12-life-anchor",
@@ -1030,7 +1107,7 @@
     "frames_description": [
       "정적으로 세워진 닻 한 개. 등장·귀환·소멸은 코드에서 처리합니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/life-anchor.png",
       "skills/anchor.png",
@@ -1076,7 +1153,14 @@
       "status": "가공 완료",
       "source": "sources/12-life-anchor.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/12-life-anchor.png",
+      "key": "lifeAnchor",
+      "trigger": "서버 lifeAnchor 위치",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "13-blink-rift",
@@ -1122,7 +1206,7 @@
       "틈이 위아래 끝부터 닫히며 짧아집니다.",
       "가운데의 짧은 금과 작은 파열 조각만 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/blink.png",
       "effects/shield-break.png",
@@ -1168,7 +1252,14 @@
       "status": "가공 완료",
       "source": "sources/13-blink-rift.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/13-blink-rift.png",
+      "key": "blinkRift",
+      "trigger": "blink 접점 / xD01 지속 균열",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "14-execution-cross",
@@ -1211,7 +1302,7 @@
       "두 축이 길어지고 중심 교차부가 가장 밝아집니다.",
       "축이 짧게 끊어지고 중심의 작은 잔광이 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/exec-circle.png",
       "skills/cross-scar.png",
@@ -1262,7 +1353,14 @@
       "status": "가공 완료",
       "source": "sources/14-execution-cross.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/14-execution-cross.png",
+      "key": "executionCross",
+      "trigger": "execCircle 집행",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "15-critical-impact",
@@ -1306,7 +1404,7 @@
       "날과 중심이 가장 강한 비대칭 파열을 만듭니다.",
       "짧은 칼자국 두 조각만 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/impact.png",
       "effects/crescent.png",
@@ -1357,7 +1455,14 @@
       "status": "가공 완료",
       "source": "sources/15-critical-impact.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/15-critical-impact.png",
+      "key": "criticalImpact",
+      "trigger": "hit.crit 일반 치명타",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "16-healing-mote",
@@ -1401,7 +1506,7 @@
       "십자 날이 가장 분명해지고 중심이 흰색으로 밝아집니다.",
       "짧은 민트 조각 두 개로 줄어듭니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/heal.png",
       "effects/crescent.png",
@@ -1447,7 +1552,14 @@
       "status": "가공 완료",
       "source": "sources/16-healing-mote.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/16-healing-mote.png",
+      "key": "healingMote",
+      "trigger": "result.heal / 기존 heal 이벤트",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "17-shroom-teleport-mist",
@@ -1488,7 +1600,7 @@
       "조각이 가장 넓게 갈라지고 사이가 투명해집니다.",
       "작은 포자 몇 개와 짧은 연무 끝만 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/potion-splash.png",
       "effects/wind-wisp.png"
@@ -1528,7 +1640,14 @@
       "status": "가공 완료",
       "source": "sources/17-shroom-teleport-mist.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/17-shroom-teleport-mist.png",
+      "key": "shroomMist",
+      "trigger": "shroom tpProgress 출발·도착",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "18-poison-bubble",
@@ -1572,7 +1691,7 @@
       "기포 가장자리가 세 조각으로 갈라집니다.",
       "작은 보라 조각 세 개만 남습니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/spit.png",
       "effects/potion-splash.png",
@@ -1623,7 +1742,14 @@
       "status": "가공 완료",
       "source": "sources/18-poison-bubble.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/18-poison-bubble.png",
+      "key": "poisonBubble",
+      "trigger": "poisoned 몸 입자 / 독 장판",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "19-bleed-droplet-variants",
@@ -1667,7 +1793,7 @@
       "약간 왼쪽으로 기운 작은 피방울 하나.",
       "짧은 꼬리가 붙은 작은 피방울 하나. 네 변형은 시간 순서가 아닙니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "skills/blood-seal.png",
       "skills/blood-fuel.png",
@@ -1723,7 +1849,14 @@
       "status": "가공 완료",
       "source": "sources/19-bleed-droplet-variants.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/19-bleed-droplet-variants.png",
+      "key": "bleedDroplet",
+      "trigger": "hit.bleed 출혈 틱",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "20-guardian-orb",
@@ -1763,7 +1896,7 @@
     "frames_description": [
       "정적인 구슬 한 개. 궤도·잔상·색 변형은 코드에서 처리합니다."
     ],
-    "status": "가공 완료",
+    "status": "게임 적용 완료",
     "style_references": [
       "effects/shield-break.png",
       "xp-gem.png",
@@ -1809,6 +1942,13 @@
       "status": "가공 완료",
       "source": "sources/20-guardian-orb.png"
     },
-    "asset_type": "effect"
+    "asset_type": "effect",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/20-guardian-orb.png",
+      "key": "guardianOrb",
+      "trigger": "수호 구슬 궤도",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   }
 ]

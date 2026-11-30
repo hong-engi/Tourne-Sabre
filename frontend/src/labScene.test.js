@@ -95,3 +95,29 @@ test('boss hazard sprites appear only while the hit area is active', () => {
     complete.mockRestore();width.mockRestore();height.mockRestore();getContext.mockRestore();
   }
 });
+
+test('processed slam sheets wait for impact, use snapshot time and retain a reduced-motion frame',()=>{
+  const complete=jest.spyOn(HTMLImageElement.prototype,'complete','get').mockReturnValue(true);
+  const width=jest.spyOn(HTMLImageElement.prototype,'naturalWidth','get').mockReturnValue(64);
+  const height=jest.spyOn(HTMLImageElement.prototype,'naturalHeight','get').mockReturnValue(64);
+  const atlasDraw=jest.fn();
+  const getContext=jest.spyOn(HTMLCanvasElement.prototype,'getContext').mockImplementation(()=>{
+    const buffer=fakeContext();buffer.drawImage=atlasDraw;return buffer;
+  });
+  const scene={dummy:{x:0,y:0,r:25,sw_angle:0,sw_r:65,sw_w:40,sw_h:100},enemies:[],projectiles:[],
+    hazards:[{id:'slam-sheet',art:'gatekeeperSlam',kind:'circle',x:80,y:0,r:129,armIn:80,left:240,total:800,harmful:true}]};
+  try{
+    drawLabScene(fakeContext(),scene,{width:640,height:420},1000,{at:1000});
+    expect(atlasDraw.mock.calls.filter(args=>args.length===9)).toHaveLength(0);
+    drawLabScene(fakeContext(),scene,{width:640,height:420},1160,{at:1000});
+    expect(atlasDraw.mock.calls.some(args=>args.length===9&&args[1]===32&&args[3]===16)).toBe(true);
+    atlasDraw.mockClear();
+    drawLabScene(fakeContext(),scene,{width:640,height:420},1160,{at:1000,reduced:true});
+    expect(atlasDraw.mock.calls.some(args=>args.length===9&&args[1]===16&&args[3]===16)).toBe(true);
+    atlasDraw.mockClear();
+    drawLabScene(fakeContext(),scene,{width:640,height:420},1241,{at:1000});
+    expect(atlasDraw.mock.calls.filter(args=>args.length===9)).toHaveLength(0);
+  }finally{
+    complete.mockRestore();width.mockRestore();height.mockRestore();getContext.mockRestore();
+  }
+});
