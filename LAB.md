@@ -9,7 +9,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI |
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
-| 증강 | `/?lab&tab=augment&item=<id>` | every augment; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 연관 계열, and an opened augment lists 연관 증강 |
+| 증강 | `/?lab&tab=augment&item=<id>` | every augment; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 강화 단계, and an opened augment lists 연관 증강 |
 | 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next, Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several; ⌘+1–4 sets its tier (silver to transcendent), ⌘+Backspace deletes it; ⌘+Z undoes deletes until the page is reloaded (`AugmentIdeas.js`) |
 
 - Every tab needs the backend on `:8080` (`npm run watch --prefix backend`). The supervisor restarts it only once `GET /map/player` is empty. A restart wipes players.
@@ -24,7 +24,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | Live arena (both kinds of tab) | `frontend/src/LabStage.js`: `LabStage`, `LabPortrait`, `makeLabPlayer(kit)`, `showLabHit` |
 | 스킬/주문/증강 tabs | `frontend/src/CodexLab.js` (card list + training ground) |
 | Card catalog | `frontend/src/codexCatalog.js`: `catalog(rules)`, `ORIGINAL` sketches for the 16 original abilities |
-| Augment 정렬 / 연관 증강 | `frontend/src/augmentGroups.js`: add a new augment id to `TAGS` (and to `FAMILIES` when it pairs with others); an untagged one shows under 미분류 |
+| Augment 정렬 / 연관 증강 | `frontend/src/augmentGroups.js`: add a new augment id to `TAGS` (and to `UPGRADES` when it is a stronger or weaker form of another); an untagged one shows under 미분류 |
 | Card preview animation | `frontend/src/codexPreview.js` (also loaded as a plain script by `tools/feedback/index.html`) |
 | Trigger situations | `frontend/src/codexScenario.js`: `scenarioFor(item)`, `SITUATIONS`, `OVERRIDES` |
 | Drawing | `drawLabScene` / `drawLabPortrait` in `frontend/src/mapdraw.js` (enemies, hazards, skill zones, walls, decoys, detached blades, level-up aura) |

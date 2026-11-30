@@ -28,43 +28,39 @@ const TAGS={
   growth:'harvest scent',
 };
 
-// Augments worth comparing side by side because they feed or replace each other.
-const FAMILIES=[
-  ['추가 검 늘리기','doubleEdge extraBlade bladeStorm guardians rainbowKing nebula kingsMarch workshopHeart'],
-  ['수호 구슬','orb orbPrism'],
-  ['분신·잔영','mirror mirrorDash afterimage'],
-  ['치명타 확률 쌓기','critEdge keenEye heavyCrit critTip critExecute critThrust'],
-  ['치명타 발동 효과','critChain critBurst critShock weakSpot critHeal critLord'],
-  ['칼끝 맞히기','tip critTip tipWatch quake'],
-  ['긴 검','length runner colossus titanForm firstBeat fortress'],
-  ['처형·마무리','guillotine critExecute execute execCircle'],
-  ['처치 폭발','corpseBomb chainReaction doom'],
-  ['벼락','lightning stormLord stormMath xD03'],
-  ['화상·출혈','kindling wildfire emberBloom xF04 xW08 xQ02 phoenix scarCollector'],
-  ['처치 회복·흡혈','vampire vampLord spoils smallWin scarCollector critHeal'],
-  ['회복 연계','breather tidy healToHarm dawnForge debt timeShell secondDawn'],
-  ['위기 생존','berserk brink chrono escape immortal causalKnot crisisSplit'],
-  ['맞고 되갚기','armor toughen thorns thornCloak riposte'],
-  ['재사용 대기 단축','haste perpetual timeSplitter fourBreaths turnEconomy timeGarden'],
-  ['스킬 섞어 쓰기','fillGap fourBreaths endlessDance chaosConcert sheath'],
-  ['한 번 더 터지기','echoArt timeSplitter aftershock xQ08'],
-  ['중력·끌어당김','gravity gravityWell turretWell xQ10 tempest balance'],
-  ['발밑 장판','sanctuary timeGarden warBanner frostMail'],
-  ['자동 공격','bladeRain execCircle gravityWell devourerStar bloodSeal stormLord'],
-  ['투사체 막기','parry shards xW07 orb'],
-  ['경험치','harvest scent'],
+// Weaker to stronger forms of one effect. Only a pair joined by needsAugment is
+// a real prerequisite; the rest are offered independently.
+const UPGRADES=[
+  'orb orbPrism',
+  'doubleEdge extraBlade bladeStorm rainbowKing',
+  'haste perpetual',
+  'echoArt timeSplitter',
+  'corpseBomb chainReaction',
+  'vampire vampLord',
+  'keenEye critLord',
+  'immortal causalKnot',
 ];
-
 const words=s=>s.split(' ');
 const conceptsOf=id=>CONCEPTS.filter(([k])=>words(TAGS[k]).includes(id)).map(([k])=>k);
 const TIER_ORDER=['silver','gold','prismatic','transcendent'];
-const SORTS=[['tier','등급'],['concept','컨셉'],['skill','스킬'],['family','연관 계열']];
+const SORTS=[['tier','등급'],['concept','컨셉'],['skill','스킬'],['upgrade','강화 단계']];
 
 const conceptRank=id=>{const i=CONCEPTS.findIndex(([k])=>words(TAGS[k]).includes(id));return i<0?CONCEPTS.length:i;};
 const byTier=(a,b)=>TIER_ORDER.indexOf(a.tier)-TIER_ORDER.indexOf(b.tier)||conceptRank(a.id)-conceptRank(b.id);
 
-// [{key,title,items}] in display order; empty groups are dropped. Skill and
-// family views list a card under every group it belongs to.
+// One group per upgrade line, weakest first.
+function upgradeLines(items,rules){
+  const find=(list,id)=>list.find(i=>i.id===id);
+  return UPGRADES.map(line=>{
+    const ids=words(line),all=ids.map(id=>find(rules.AUGMENTS,id));
+    const required=all.some(a=>a.needsAugment);
+    return {key:ids[0],title:`${all.map(a=>a.name).join(' → ')} · ${required?'앞 증강이 있어야 등장':'따로 선택 가능'}`,
+      ids,items:ids.map(id=>find(items,id)).filter(Boolean)};
+  });
+}
+
+// [{key,title,items}] in display order; empty groups are dropped. The skill view
+// lists a card under every skill it needs.
 function groupAugments(items,sort,rules){
   const rest=(title,groups)=>({key:'rest',title,items:items.filter(i=>!groups.some(g=>g.items.includes(i)))});
   let groups;
@@ -76,9 +72,8 @@ function groupAugments(items,sort,rules){
     const needsMove=id=>rules.AUGMENTS.some(a=>a.id===id&&a.needsMove);
     groups.push({key:'move',title:'이동기 공통',items:items.filter(i=>needsMove(i.id))});
     groups.push(rest('스킬 조건 없음',groups));
-  }else if(sort==='family'){
-    groups=FAMILIES.map(([title,ids])=>({key:title,title,items:words(ids).map(id=>items.find(i=>i.id===id)).filter(Boolean)}));
-    groups.push(rest('계열 없음',groups));
+  }else if(sort==='upgrade'){
+    return upgradeLines(items,rules).filter(g=>g.items.length);
   }else{
     groups=TIER_ORDER.map(t=>({key:t,title:rules.TIERS.find(x=>x.id===t).name,items:items.filter(i=>i.tier===t)}));
   }
@@ -87,15 +82,11 @@ function groupAugments(items,sort,rules){
 
 // Related augments for one card, grouped by the reason they are related.
 function relatedAugments(item,items,rules){
-  const needs=id=>(rules.AUGMENTS.find(a=>a.id===id)||{}).needsAugment;
   const others=items.filter(i=>i.section==='augment'&&i.id!==item.id);
-  const chain=others.filter(i=>needs(i.id)===item.id||needs(item.id)===i.id);
-  const direct=chain.length?[{key:'chain',title:'선행·후속',items:chain}]:[];
+  const upgrades=upgradeLines(others,rules).filter(g=>g.ids.includes(item.id)&&g.items.length);
   const shared=groupAugments(others,'skill',rules).filter(g=>item.requires.includes(g.key))
     .map(g=>Object.assign(g,{title:g.title+' 증강'}));
-  const families=FAMILIES.filter(([,ids])=>words(ids).includes(item.id)).map(([title,ids])=>(
-    {key:title,title,items:others.filter(i=>words(ids).includes(i.id)&&!chain.includes(i)).sort(byTier)})).filter(g=>g.items.length);
-  return direct.concat(shared,families);
+  return upgrades.concat(shared);
 }
 
-export {CONCEPTS,TAGS,FAMILIES,SORTS,conceptsOf,groupAugments,relatedAugments};
+export {CONCEPTS,TAGS,UPGRADES,SORTS,conceptsOf,groupAugments,relatedAugments};
