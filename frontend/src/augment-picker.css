@@ -61,16 +61,28 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
   background-image:repeating-conic-gradient(#d6a2ff1c 0 25%,transparent 0 50%); background-size:calc(2*var(--px)) calc(2*var(--px)); }
 .augment-prismatic:hover:not(:disabled), .augment-prismatic:focus-visible { background-color:#2d2645 !important; }
 
-/* Transcendent: the frame cycles through hard rainbow bands in steps. */
-.augment-transcendent { background-color:#241d38; background-image:repeating-conic-gradient(#ffffff12 0 25%,transparent 0 50%); background-size:calc(2*var(--px)) calc(2*var(--px));
-  --frame:transparent; animation:pixel-rainbow 1.2s steps(1) infinite; }
-.augment-transcendent::before { opacity:1; background:linear-gradient(90deg,#ff5a5a 0 14%,#ffa64d 0 28%,#ffe95a 0 42%,#6be36b 0 57%,#5ad2ff 0 71%,#5a7bff 0 85%,#b45aff 0); }
+/* Transcendent: a thick pixel frame of rainbow blocks that marches around the
+   card in steps, with a white inner rule and a faint rainbow dither inside. */
+.augment-transcendent { --frame:transparent; --hi:#ffffff40; margin:calc(3*var(--px));
+  background-color:#221c36;
+  background-image:repeating-linear-gradient(135deg,#ff5a5a14 0 calc(2*var(--px)),#ffe95a14 0 calc(4*var(--px)),#5ad2ff14 0 calc(6*var(--px)),#b45aff14 0 calc(8*var(--px))),
+    repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%);
+  background-size:auto,calc(2*var(--px)) calc(2*var(--px)); }
+.augment-transcendent::before { opacity:1; left:auto; right:auto; top:auto; height:auto; z-index:1; pointer-events:none;
+  inset:calc(-3*var(--px)); padding:calc(2*var(--px));
+  background:repeating-linear-gradient(45deg,#ff5a5a 0 calc(3*var(--px)),#ffa64d 0 calc(6*var(--px)),#ffe95a 0 calc(9*var(--px)),
+    #6be36b 0 calc(12*var(--px)),#5ad2ff 0 calc(15*var(--px)),#5a7bff 0 calc(18*var(--px)),#b45aff 0 calc(21*var(--px)));
+  background-size:calc(29.7*var(--px)) calc(29.7*var(--px));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+  clip-path:polygon(var(--px) 0,calc(100% - var(--px)) 0,calc(100% - var(--px)) var(--px),100% var(--px),100% calc(100% - var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,var(--px) calc(100% - var(--px)),
+    0 calc(100% - var(--px)),0 var(--px),var(--px) var(--px));
+  animation:pixel-rainbow-march 1.4s steps(7) infinite; }
+/* White inner rule between the rainbow and the card. */
+.augment-transcendent { box-shadow:inset 0 0 0 var(--px) #fff6,inset calc(2*var(--px)) calc(2*var(--px)) 0 var(--hi),inset calc(-2*var(--px)) calc(-2*var(--px)) 0 var(--lo) !important; }
 .augment-transcendent .augment-card-meta { color:#fff; }
-@keyframes pixel-rainbow {
-  0% { --frame:#ff5a5a; } 14% { --frame:#ffa64d; } 28% { --frame:#ffe95a; } 42% { --frame:#6be36b; }
-  57% { --frame:#5ad2ff; } 71% { --frame:#5a7bff; } 85% { --frame:#b45aff; }
-}
-@media (prefers-reduced-motion: reduce) { .augment-transcendent { animation:none; --frame:#ffffff; } }
+@keyframes pixel-rainbow-march { to { background-position:calc(29.7*var(--px)) 0; } }
+@media (prefers-reduced-motion: reduce) { .augment-transcendent::before { animation:none; } }
 
 /* Pixel gem (inline SVG) next to tier names. */
 .pixel-gem { flex:none; width:calc(5*var(--px,3px)); height:calc(5*var(--px,3px)); }
