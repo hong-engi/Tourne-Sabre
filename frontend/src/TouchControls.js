@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {SKILLS} from './skills';
 import SkillIcon from './SkillIcon';
+import SkillTooltip from './SkillTooltip';
 const rules=require('./gameRules');
 const abilityDescription=id=>{
   const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
@@ -205,7 +206,6 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
         data-autocast={isAuto ? 'true' : 'false'}
         disabled={blocked}
         aria-label={isAuto ? `${spec.name} (자동 시전)` : spec.name}
-        title={`${spec.name} · ${description} · 재사용 대기시간 ${(cooldown / 1000).toFixed(1)}초${isAuto ? ' · 자동 시전' : ''}`}
         aria-describedby={tooltipId}
         onPointerDown={event => castByPointer(event, spec.code, blocked)}
         onClick={() => castByClick(spec.code, blocked)}
@@ -220,7 +220,7 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
           {state === 'active' && <span className="touch-skill-active-time">{timer}</span>}
         </span>
         <span className="touch-skill-name">{spec.name}</span>
-        <span id={tooltipId} role="tooltip" className="skill-tooltip touch-skill-tooltip">{description} 재사용 대기시간 {(cooldown / 1000).toFixed(1)}초</span>
+        <SkillTooltip id={tooltipId} className="touch-skill-tooltip" description={description} cooldown={cooldown} />
         <span className="skill-timer-track" aria-hidden="true">
           <span style={{width: `${Math.max(0, Math.min(1, progress)) * 100}%`}} />
         </span>
