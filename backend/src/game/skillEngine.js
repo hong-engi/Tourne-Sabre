@@ -13,10 +13,14 @@ const def=id=>ALL.find(s=>s.id===id);
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const kitFor=p=>rules.kitOf({skills:p.loadout,spells:p.spells});
 const H=p=>p.hpmax||100;
+// Sword-shaped augment blades the client may draw, and the augment each one belongs to.
+const BLADE_OWNER={mirrorSat:'mirrorSatellite',guardSword:'guardSword',boomSat:'boomerangSatellite',scabbard:'endlessScabbard',splitSword:'splitSword',fragment:'splitFragments'};
 const SUMMON_POWER={turret:1.35};
 // Extra blades the client may draw for the expansion. Power is server-owned.
 const SK_BLADES={
   kingsMarch:{get power(){return V.kingsMarch.power;}},fanAfterimage:{get power(){return V.fanAfterimage.power;}},get giantBack(){return {power:V.xW01.power};},
+  mirrorSat:{get power(){return V.mirrorSatellite.power;}},guardSword:{get power(){return V.guardSword.power;}},boomSat:{get power(){return V.boomerangSatellite.power;}},
+  scabbard:{get power(){return V.endlessScabbard.power;}},splitSword:{get power(){return V.splitSword.power;}},fragment:{get power(){return V.splitFragments.power;}},
   nebula:{get power(){return V.nebula.power;}},get rainbow(){return {power:V.rainbowKing.bladePower};},heart:{get power(){return V.workshopHeart.power;}},get giantRainbow(){return {power:V.rainbowKing.giantPower};},
 };
 
@@ -345,6 +349,22 @@ const methods={
         this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
       }
     }
+    if (own.rearGuard) {
+      const from=sk.headFrom;
+      if (!from) sk.headFrom={x:p.x,y:p.y};
+      else {
+        const d=Math.hypot(p.x-from.x,p.y-from.y);
+        if (d>6) {sk.heading={x:(p.x-from.x)/d,y:(p.y-from.y)/d};sk.headFrom={x:p.x,y:p.y};}
+      }
+    }
+    if (own.clockSaw&&Number.isFinite(p.sw_angle)&&now>=(sk.icd.clockSaw||0)) {
+      const v=V.clockSaw,reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0)/2,dx=-Math.sin(p.sw_angle),dy=-Math.cos(p.sw_angle);
+      sk.icd.clockSaw=now+every(v.intervalMs);
+      const ctx=ctxFor({x:p.x+dx*reach,y:p.y+dy*reach});
+      ctx.dx=dx;ctx.dy=dy;
+      this.addZone(ctx,'clockSaw',{shape:'circle',at:'self',r:v.radius,flight:{range:v.range,speed:v.speed},power:v.power,tag:'gear'});
+    }
+    timed('bladeRing',V.bladeRing.intervalMs,ctx=>this.addZone(ctx,'bladeRing',V.bladeRing.zone));
     timed('kingsMarch',V.kingsMarch.intervalMs,()=>{sk.activeUntil=sk.activeUntil||{};sk.activeUntil.kingsMarch=now+V.kingsMarch.durationMs;sk.flags.kingsMarch=V.kingsMarch.durationMs;});
   },
   // Augments and heal-over-time that ride on the server-owned spells.
@@ -402,6 +422,18 @@ const methods={
     }
     sk.cdRushUntil=now+v.durationMs;sk.flags.warLord=v.durationMs;
     this.reward(id).hits.push({id:`lv-${++this.sequence}`,x:p.x,y:p.y,damage:0,shockwave:true});
+  },
+  // 후방 경계검: an enemy bumping the knight's back draws a short sword out of it.
+  rearGuard(player,e,event,now){
+    const v=V.rearGuard,id=String(player._id),state=this.attackState.get(id),sk=state&&this.sk(state),h=sk&&sk.heading;
+    if (!h||event.nx*h.x+event.ny*h.y>v.behind) return;
+    const seen=sk.rearSeen||(sk.rearSeen=new Map());
+    if (now<(seen.get(e.id)||0)) return;
+    seen.set(e.id,now+v.intervalMs);
+    if (seen.size>64) for (const [k,t] of seen) if (now>t) seen.delete(k);
+    const mod=modifiers(player.augments);
+    this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'rearGuard',shape:'line',x:player.x,y:player.y,angle:Math.atan2(-h.y,-h.x),len:v.length,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,
+      power:v.power,push:v.push,base:this.skillBase(player,mod,sk,now),hitIds:new Set(),aug:true});
   },
   // 반동 회전: shoving an enemy flips the blade's turning direction.
   recoilSpin(state,now){
@@ -1049,13 +1081,19 @@ const methods={
     t.lx=player.x;t.ly=player.y;
     this.zones.push({id:`z-${++this.sequence}`,owner:String(player._id),skill:'stormTrail',shape:'circle',x:player.x,y:player.y,r:t.r,born:now,armAt:now,nextAt:now,every:V.stormTrail.intervalMs,ticksLeft:V.stormTrail.ticks,until:now+t.last,power:t.power,base:t.base,hitIds:new Set()});
   },
-  onSkillKill(e,credit,killer,mod,now,flags){
+  onSkillKill(e,credit,killer,mod,now,flags,info){
     if (!mod||!killer) return;
     const state=this.attackState.get(credit);if (!state) return;
     const sk=this.sk(state),own=mod.own;
     if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',V.scarCollector.intervalMs,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.scarCollector.heal*(killer.hpmax||100)*mod.healScale);
     if (own.doom&&!(flags&&flags.aug)&&this.icd(sk,'doom',V.doom.intervalMs,now))
       this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power,base:stats(killer.lv||1,killer.augments).damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
+    if (own.splitFragments) (sk.flags.frag||(sk.flags.frag=[])).push({x:Math.round(e.x),y:Math.round(e.y)});
+    if (own.tipBlast&&info&&info.tip&&!(flags&&flags.aug)) {
+      const v=V.tipBlast;
+      this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'tipBlast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power,
+        base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true});
+    }
     if (own.xD03&&flags&&flags.smite) sk.refunds.push({id:'smite',ms:V.xD03.refundMs});
   },
   skillBladeAllowed(blade,player,mod,castState){
@@ -1068,6 +1106,7 @@ const methods={
     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
     if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power:0;
     if (kind==='fanAfterimage') return own.fanAfterimage?SK_BLADES[kind].power:0;
+    if (BLADE_OWNER[kind]) return own[BLADE_OWNER[kind]]?SK_BLADES[kind].power:0;
     if (kind==='giantRainbow') return own.rainbowKing&&active('giantRainbow')?SK_BLADES[kind].power:0;
     return 0;
   },

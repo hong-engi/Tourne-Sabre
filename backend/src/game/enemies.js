@@ -140,7 +140,7 @@ function bladePoses(player,arena,now) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE:1);
       if (!power) continue;
-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage)-/.test(blade);
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
@@ -156,13 +156,13 @@ function bladePoses(player,arena,now) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:turret?TURRET_DAMAGE*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0};
+    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)};
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['heavy','outer','edge','voidReady','fixed'])if(q.skillState[k]===true)pose.skillState[k]=true;
       for(const k of ['halfToken','voidToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
     }
@@ -628,7 +628,7 @@ class EnemyArena {
       state.battleRhythmKills=kills;
     }
     // A bomber cut down before its fuse runs out is defused: no blast.
-    this.onSkillKill(e,credit,killer,mod,now,info.flags);
+    this.onSkillKill(e,credit,killer,mod,now,info.flags,info);
     // 들불: the fire jumps to the two nearest enemies within 220.
     if (mod && mod.wildfire && e.burnUntil>now) this.enemies
       .filter(o=>o!==e&&o.hp>0&&!(o.burnUntil>now)&&Math.hypot(o.x-e.x,o.y-e.y)<V.wildfire.radius+o.r)
@@ -1448,6 +1448,7 @@ class EnemyArena {
       if(now<(player?.invulnerableUntil||0))continue;
       if(e&&e.type==='stalker')e.ramp=0;
       const mod=player&&modifiers(player.augments);
+      if(e&&mod.own.rearGuard)this.rearGuard(player,e,event,now);
       // Thorns: body hits are cut by 80% and every bump hits back.
       const raw=e?this.outgoing(e,event.amount,now):event.amount;
       damage.push({id:event.id,amount:mod?Math.max(1,Math.round(raw*mod.contactTaken)):raw,source:e?`${e.type}:contact`:'contact'});
@@ -1525,8 +1526,24 @@ class EnemyArena {
         seen.set(e.id,{turn:pose.turn,at:now});
         if (seen.size>80) for (const [k,v] of seen) if (now-v.at>5000) seen.delete(k);
       }
+      if (local.startsWith('sk-guardSword-')) {
+        const seen=ownerState.guardSeen||(ownerState.guardSeen=new Map());
+        if (now<(seen.get(e.id)||0)) return;
+        seen.set(e.id,now+V.guardSword.intervalMs);
+        if (seen.size>64) for (const [k,t] of seen) if (now>t) seen.delete(k);
+      }
+      if (local.startsWith('sk-boomSat-')) {
+        const seen=ownerState.boomSeen||(ownerState.boomSeen=new Map());
+        const lastTrip=seen.get(e.id);
+        if (lastTrip!==undefined&&lastTrip===pose.turn) return;
+        seen.set(e.id,pose.turn);
+        if (seen.size>120) for (const [k,t] of seen) if (t!==pose.turn) seen.delete(k);
+      }
       if (caster&&skill.reflux==='fwd') return;
-      const tip=tipBlade && localY < -player.r-pose.sw_r-pose.sw_h*.3;
+      const centerY=-player.r-pose.sw_r;
+      const handleAt=portion=>tipBlade&&localY>centerY+pose.sw_h*(.5-portion);
+      const tip=tipBlade&&(localY<centerY-pose.sw_h*.3||(mod.own.dualTip&&handleAt(V.dualTip.portion)));
+      const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
       let factor=caster?(turret?TURRET_DAMAGE:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale;
@@ -1535,6 +1552,11 @@ class EnemyArena {
       // Copies of the player's sword (twin, turret) share the giant bonus.
       if (!caster && skill.giant && /^(twin|storm)/.test(blade.split('/').pop())) factor*=1.33;
       if (mod.tip && tip) factor*=V.tip.damage;
+      if (tip&&mod.own.maceTip) factor*=1+V.maceTip.damage;
+      if (tip&&mod.own.twinTip) factor*=V.twinTip.power;
+      if (handle) factor*=1+V.handleStrike.damage;
+      const fixedBlade=sword&&!caster&&skill.fixed===true&&mod.own.fixedSatellite;
+      if (fixedBlade) factor*=1+V.fixedSatellite.damage;
       const reverseState=turret?(state.turretReverse||(state.turretReverse=new Map())):null;
       if(reverseState&&!reverseState.has(blade))reverseState.set(blade,{token:null,charges:0});
       const reverse=reverseState?reverseState.get(blade):state;
@@ -1567,10 +1589,15 @@ class EnemyArena {
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
       const guaranteed=sword&&mod.own.decisiveHit&&(ownerState.decisiveHits||0)>=V.decisiveHit.hits;
       const chase=sword&&mod.own.relentless&&hitTarget.hp>=hitTarget.hpmax;
-      const crit=guaranteed||chase||(critChance>0&&this.random()<critChance);
+      const satellite=sword&&!caster&&/^(storm-\d+|twin|sk-scabbard-0)$/.test(local)&&mod.own.resonanceSatellite;
+      const resonance=ownerState.resonance;
+      const resonant=satellite&&resonance&&now<resonance.until&&!resonance.used.has(local);
+      if (resonant) resonance.used.add(local);
+      const crit=guaranteed||chase||resonant||(critChance>0&&this.random()<critChance);
       if (crit) {
         const excessCrit=Math.max(0,critChance-1);
-        factor*=mod.critDamage+excessCrit*.5;
+        factor*=mod.critDamage+excessCrit*.5+(satellite?V.resonanceSatellite.critDamage:0);
+        if (caster&&mod.own.resonanceSatellite) ownerState.resonance={until:now+V.resonanceSatellite.windowMs,used:new Set()};
         if (mod.own.weakSpot) e.exposedUntil=now+V.weakSpot.exposedMs;
       }
       if (coreBlade) state.lastHitAt=now;
@@ -1582,7 +1609,7 @@ class EnemyArena {
       const flags=main?{}:{blade};if (crit) flags.crit=true;
       const swordBonus=(sword&&mod.own.heavySwing?V.heavySwing.damage:0)+(inner&&mod.own.closeCombat?V.closeCombat.damage:0);
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
-      const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus},now);
+      const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip},now);
       hook.after.forEach(fn=>fn());
       if (landed&&sword&&mod.own.decisiveHit) ownerState.decisiveHits=guaranteed?0:(ownerState.decisiveHits||0)+1;
       if (landed&&solid&&mod.own.centripetal&&e.hp>0&&!(TYPES[e.type].fixed||e.fixed)&&e.type!=='segment') {
@@ -1621,6 +1648,30 @@ class EnemyArena {
       if (main && skill.giant && e.hp>0 && invMass>0) {const {knockback,staggerMs}=skillDefs.giant;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.dash.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.dash.knockback*invMass;e.staggerUntil=now+skillDefs.dash.staggerMs;}
+      if (landed&&e.hp>0) {
+        if (invMass>0&&!DASH_PHASES.has(e.phase)) {
+          const more=(handle?V.handleStrike.push-1:0)+(tip&&mod.own.maceTip?V.maceTip.push-1:0);
+          if (more>0) {e.pushVx=(e.pushVx||0)+dx/distance*BASE_SWORD_KNOCKBACK*more*invMass;e.pushVy=(e.pushVy||0)+dy/distance*BASE_SWORD_KNOCKBACK*more*invMass;}
+          if (local.startsWith('sk-guardSword-')) {
+            e.pushVx=(e.pushVx||0)+dx/distance*V.guardSword.push*invMass;e.pushVy=(e.pushVy||0)+dy/distance*V.guardSword.push*invMass;
+            e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
+          }
+        }
+        if (tip&&mod.own.sharpTip&&now>=(e.sharpTipAt||0)) {e.sharpTipAt=now+V.sharpTip.intervalMs;this.applyStatus(e,{stun:V.sharpTip.stunMs},now,id,0);}
+        if (fixedBlade&&e.tier!=='boss'&&e.tier!=='elite'&&DASH_PHASES.has(e.phase)&&now>=(e.fixedCutAt||0)) {e.fixedCutAt=now+V.fixedSatellite.intervalMs;this.cancelDash(e,now);}
+        if (tip&&mod.own.twinTip) this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,critRolled:true,flags:{...flags},blade,sword,swordBonus},now);
+        if (mod.own.flexBlade) {
+          const other=this.enemies.filter(o=>o!==e&&o.hp>0&&!TYPES[o.type].sharesHp&&Math.hypot(o.x-e.x,o.y-e.y)<V.flexBlade.radius+o.r)
+            .sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
+          if (other) this.damageEnemy(other,Math.max(1,Math.round(landed*V.flexBlade.power)),id,{flags:{aug:'flexBlade',fromX:e.x,fromY:e.y}},now);
+        }
+        if (mod.own.chainBlade&&sword) {
+          const v=V.chainBlade,reach=player.r+pose.sw_r+pose.sw_h/2,tx=origin.x-Math.sin(pose.sw_angle)*reach,ty=origin.y-Math.cos(pose.sw_angle)*reach;
+          const gx=tx-e.x,gy=ty-e.y,gap=Math.hypot(gx,gy);
+          if (gap>1) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'chainBlade',shape:'line',x:e.x,y:e.y,angle:Math.atan2(gy,gx),len:gap,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+v.durationMs,
+            power:v.power,base,hitIds:new Set([e.id]),once:true,aug:true});
+        }
+      }
       if (ignited && e.hp>0) this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs);
       if (mod.lightning && this.random()<mod.lightningChance) {
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.lightning.radius)

@@ -73,6 +73,7 @@ const EXCLUSIVE = [
   X('Q01','역회전 잔상','gold','역회전 베기가 두 바퀴를 휘두릅니다. 재사용 대기시간이 15% 감소합니다.',{vals:{cooldownCut:.15,turns:2}}),
   X('Q02','꿰맨 상처','gold','찌르기에 맞은 적은 3초 동안 매초 공격력의 45%에 해당하는 출혈 피해를 받습니다. 재사용 대기시간이 20% 감소합니다.',{vals:{cooldownCut:0.2,power:.45,durationMs:3000}}),
   X('Q03','손끝 조종','gold','부메랑이 적을 맞힐 때마다 부메랑 재사용 대기시간이 0.25초 줄어듭니다.',{vals:{refundMs:250}}),
+  {id:'splitSword',code:'X-Q03-S',tree:'storm',name:'분리되는 검',tier:'silver',requires:'boomerang',exclusive:true,vals:{power:.7},preview:{blades:{count:1,r:100,ms:2600,speed:2.4},fx:[]},description:'부메랑을 던져도 몸 주위에 예비 검 1자루가 남아 계속 돌며 공격력의 70% 피해를 줍니다.'},
   X('Q05','정확한 교점','gold','십자 검흔에 맞은 적에게 0.6초 기절이 추가됩니다. 재사용 대기시간이 20% 감소합니다.',{vals:{stunMs:600,fullStunMs:1600},patch:{cooldownCut:.2}}),
   X('Q07','마지막 바늘','gold','바늘비가 적을 0.5초 동안 기절시키며, 마지막 검은 공격력의 300%에 해당하는 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.',{vals:{stunMs:500,bossSlow:.7,bossSlowMs:500},patch:{setTag:{needle4:{power:3,red:true}},cooldownCut:.2}}),
   {id:'horizon',code:'X-Q08-H',tree:'skill',name:'지평선 절단',tier:'gold',requires:'iaido',exclusive:true,description:'발도의 범위가 2배 넓어지며, 공격력의 500%에 해당하는 피해를 주고 3초 동안 기절시킵니다. 재사용 대기시간이 20% 감소합니다.',patch:{scaleT:{hit:{len:2,w:2}},cooldownCut:.2}},

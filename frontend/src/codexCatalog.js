@@ -71,7 +71,7 @@ function catalog(r){
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
         group:TIER_NAMES[a.tier]+' 증강',
-        meta:[trees[a.tree],a.code,a.requiresAll?'필요: '+a.requiresAll.map(name).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(name).join(' 또는 '):'',a.needsAugment?'필요: '+name(a.needsAugment):''].filter(Boolean).join(' · '),
+        meta:[trees[a.tree],a.code,a.requiresAll?'필요: '+a.requiresAll.map(name).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(name).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(name).join(' 또는 '):''].filter(Boolean).join(' · '),
         description:a.description};
     }));
 }

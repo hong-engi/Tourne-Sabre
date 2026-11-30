@@ -162,6 +162,33 @@ const AUGMENTS = [
   {id:'refluxBlade',tree:'storm',name:'역류하는 칼날',tier:'gold',vals:{hits:4,power:.7,rewindMs:140},description:'검이 4번 적중할 때마다 반 바퀴 되감기며 한 번 더 벱니다(피해 70%).'},
   {id:'voidSlash',tree:'lance',name:'허공 가르기',tier:'silver',vals:{turns:3,power:1.5,length:420,width:70},description:'검이 적을 맞히지 못하고 3바퀴를 돌면 다음 적중 때 앞쪽으로 검기가 뻗어 나가 공격력의 150% 피해를 줍니다.'},
   {id:'focusArc',tree:'lance',name:'집중된 궤도',tier:'silver',vals:{speed:.8,arcDeg:180,edgeDeg:15,damage:.6},description:'검이 이동 방향 앞 180도를 기본 속도의 0.8배로 왕복합니다. 방향이 바뀌는 끝 지점의 15도 이내에서 맞힌 적에게 주는 피해가 +60% 증가합니다.'},
+  {id:'shortBlade',tree:'storm',name:'단검 변환',tier:'silver',vals:{length:.25,spin:.4},description:'검 길이가 25% 줄어드는 대신 검 회전 속도가 +40% 증가합니다.'},
+  {id:'sharpTip',tree:'lance',name:'예리한 팁',tier:'silver',vals:{stunMs:300,intervalMs:3000},description:'검 끝으로 적을 맞히면 0.3초 동안 기절시킵니다. 같은 적에게는 3초에 한 번 발동합니다.'},
+  {id:'tipBlast',tree:'lance',name:'끝부분 폭발',tier:'silver',vals:{radius:150,power:.8},description:'검 끝으로 적을 처치하면 작은 충격파가 터져 주변 적에게 공격력의 80% 피해를 줍니다.'},
+  {id:'handleStrike',tree:'titan',name:'손잡이 타격',tier:'silver',vals:{damage:.2,push:2,portion:.3},description:'검의 안쪽 30%로 맞힌 적은 피해가 +20% 증가하고 2배 멀리 밀려납니다.'},
+  {id:'adaptiveLength',tree:'titan',name:'적응형 길이',tier:'silver',vals:{length:.15,width:.25,idleRange:320,sideRange:120},description:'가까운 적이 없으면 검 길이가 +15% 늘어나고, 바로 옆에 적이 있으면 검 폭이 +25% 넓어집니다.'},
+  {id:'mirrorSatellite',tree:'storm',name:'거울 위성',tier:'gold',vals:{delayMs:300,power:.5},description:'본체 검을 0.3초 늦게 따라 도는 잔상 검이 생겨 같은 자리를 한 번 더 벱니다. 잔상 검은 공격력의 50% 피해를 줍니다.'},
+  {id:'guardSword',tree:'resolve',name:'고정형 수호검',tier:'gold',vals:{power:.6,intervalMs:1000,push:420},description:'이동 방향 앞쪽에 고정된 방어 검 1자루가 생겨 닿는 적을 막고 공격력의 60% 피해를 줍니다. 같은 적에게는 1초마다 피해를 줍니다.'},
+  {id:'rearGuard',tree:'resolve',name:'후방 경계검',tier:'silver',vals:{power:1,push:720,intervalMs:2000,length:170,width:60,behind:-.35},description:'뒤에서 다가온 적이 몸에 닿으면 등 뒤에서 짧은 검이 튀어나와 공격력의 100% 피해를 주고 밀쳐냅니다. 같은 적에게는 2초에 한 번 발동합니다.'},
+  {id:'flexBlade',tree:'lance',name:'유연한 검신',tier:'prismatic',vals:{power:.7,radius:240},description:'검이 적을 맞히면 검이 휘어지며 가까운 다른 적 1명에게도 그 피해의 70%를 줍니다.'},
+  {id:'endlessScabbard',tree:'storm',name:'무한 검집',tier:'gold',vals:{intervalMs:10000,durationMs:4000,power:1},description:'10초마다 추가 검 1자루가 4초 동안 함께 돕니다.'},
+  {id:'bladeExtend',tree:'titan',name:'칼날 연장술',tier:'silver',vals:{length:.05,durationMs:3000,max:5},description:'적을 처치할 때마다 3초 동안 검 길이가 +5% 늘어납니다. 최대 +25%까지 중첩됩니다.'},
+  {id:'reversedSize',tree:'titan',name:'역전된 크기',tier:'silver',vals:{length:.3},description:'잃은 체력에 비례해 검 길이가 늘어나, 체력이 거의 없을 때 최대 +30%가 됩니다.'},
+  {id:'boomerangSatellite',tree:'storm',name:'부메랑 위성',tier:'gold',needsAugment:['extraBlade','bladeStorm'],vals:{intervalMs:4000,power:1.2,range:480,flightMs:1300},description:'추가 검 1자루가 4초마다 가장 가까운 적을 향해 날아갔다 돌아옵니다. 검에 닿은 적은 왕복 한 번에 공격력의 120% 피해를 한 번 받습니다.'},
+  {id:'chainBlade',tree:'lance',name:'사슬 칼날',tier:'gold',vals:{durationMs:300,power:.3,width:40},description:'검이 적을 맞히고 지나가면 0.3초 동안 적과 검이 선으로 이어집니다. 선에 닿은 다른 적은 연결 1회당 공격력의 30% 피해를 한 번 받습니다.'},
+  {id:'mercuryBlade',tree:'titan',name:'수은 검',tier:'silver',vals:{stepMs:1000,step:.1,min:-.1,max:.3},description:'검 길이가 1초마다 10%씩 오르내려, 기본 길이에서 10% 짧아진 상태와 +30% 길어진 상태를 오갑니다.'},
+  {id:'clockSaw',tree:'storm',name:'기계식 검',tier:'silver',vals:{intervalMs:2000,power:.6,radius:36,range:440,speed:640},description:'2초마다 검 끝에서 작은 톱니바퀴를 날려 공격력의 60% 피해를 줍니다.'},
+  {id:'twinTip',tree:'lance',name:'쌍둥이 끝',tier:'gold',vals:{power:.65},description:'검 끝으로 맞힌 적에게 피해가 2번 들어갑니다. 각 피해는 검 피해의 65%입니다.'},
+  {id:'fixedSatellite',tree:'resolve',name:'고정 위성',tier:'silver',needsAugment:['extraBlade','bladeStorm'],vals:{damage:.3,intervalMs:2000},description:'추가 검이 내 주위 네 방향에 고정됩니다. 고정된 검에 닿은 일반 적은 돌진이 끊기고, 고정된 검의 피해가 +30% 증가합니다. 같은 적의 돌진은 2초마다 끊습니다.'},
+  {id:'chaseSatellite',tree:'storm',name:'추적 위성',tier:'gold',needsAugment:['extraBlade','bladeStorm'],vals:{range:2,retargetMs:2000},description:'추가 검 1자루가 내 주위 대신 기본 검 길이의 2배 이내에서 가장 가까운 적 주위를 돕니다. 2초마다 대상을 다시 고릅니다.'},
+  {id:'bladeHone',tree:'titan',name:'칼날 연마',tier:'silver',vals:{intervalMs:10000,length:.02,max:10},description:'10초마다 검 길이가 영구히 +2% 늘어납니다. 최대 +20%까지 늘어납니다.'},
+  {id:'maceTip',tree:'titan',name:'철퇴 변환',tier:'silver',vals:{damage:.15,push:2},description:'검 끝으로 맞힌 적은 피해가 +15% 증가하고 2배 멀리 밀려납니다.'},
+  {id:'meteorBlade',tree:'lance',name:'유성 검',tier:'silver',needsMove:true,vals:{length:.5,tailMs:500},description:'대시·돌진·점멸 중과 그 직후 0.5초 동안 검 길이가 +50% 늘어납니다. 이동 스킬이 있어야 나옵니다.'},
+  {id:'dualTip',tree:'lance',name:'이중 끝',tier:'gold',vals:{portion:.3},description:'칼끝 효과가 검의 손잡이 쪽 끝 30%에서도 발동합니다.'},
+  {id:'resonanceSatellite',tree:'storm',name:'공명 위성',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{windowMs:3000,critDamage:.3},description:'본체 검이 치명타를 내면 3초 안에 적중하는 각 추가 검의 첫 공격이 치명타가 됩니다. 추가 검의 치명타 피해가 +30% 증가합니다.'},
+  {id:'splitFragments',tree:'storm',name:'분열하는 검',tier:'gold',vals:{durationMs:2000,power:.4,max:3,scale:.5},description:'적을 처치하면 그 자리에 작은 파편 검 1자루가 생겨 2초 동안 돌며 공격력의 40% 피해를 줍니다. 파편 검은 최대 3자루까지 유지됩니다.'},
+  {id:'bladeRing',tree:'storm',name:'전방위 칼날',tier:'gold',vals:{intervalMs:8000,zone:{shape:'circle',at:'self',follow:true,r:190,ring:70,ticks:5,every:200,power:.5,tag:'bladeRing'}},description:'8초마다 1초 동안 내 주위를 감싸는 빛의 칼날 고리가 생겨 닿은 적에게 0.2초마다 공격력의 50% 피해를 줍니다.'},
+  {id:'giantSatellite',tree:'titan',name:'거대 위성',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{length:1.5,damage:2},description:'추가 검이 1자루로 줄어드는 대신 그 검의 길이가 본체 검의 1.5배가 되고 피해가 2배가 됩니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
@@ -246,7 +273,7 @@ function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.f
 function available(a,owned,loadout) {
   const kit=kitOf(loadout);
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
-  if (a.needsAugment && !(owned||[]).includes(a.needsAugment)) return false;
+  if (a.needsAugment && ![].concat(a.needsAugment).some(id=>(owned||[]).includes(id))) return false;
   if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));
@@ -369,6 +396,7 @@ function modifiers(owned) {
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
   const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist'))*scale('titanForm','movement');
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
+  const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
   const result={own, spin:1+v('spin').speed*n('spin')+wristSpin,
     hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter'),
     lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale'),
@@ -393,7 +421,7 @@ function modifiers(owned) {
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
     damageScale:scale('glassCannon','damage')*scale('titanForm','damage')*scale('debt','damage'),
     healScale:scale('debt','heal'), magnet:has('scent'),
-    thrustCharges:1+v('twin').charges*n('twin')+n('reach')+n('pierce')+(has('execute')?v('execute').charges:0), extraBlades:(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0),
+    thrustCharges:1+v('twin').charges*n('twin')+n('reach')+n('pierce')+(has('execute')?v('execute').charges:0), extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
     tip:has('tip'),quake:has('quake'),pursuit:has('pursuit'),pursuitDash:has('pursuitDash'),execute:has('execute'),
     twin:has('twin'),spoils:has('spoils'),immortal:has('immortal'),

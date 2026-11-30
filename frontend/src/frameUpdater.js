@@ -150,7 +150,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const vt=Number.isFinite(viewStamp)?Math.round(viewStamp):undefined;
   for(const blade of me.blades){
     me.swordPoses.push({
-      blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,
+      blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,turn:blade.turn,
       x:r2(blade.x??me.pos.x),
       y:r2(blade.y??me.pos.y),
       sw_angle:r2(blade.sw_angle),

@@ -21,9 +21,15 @@ function pushBurst(player,kind,id,extra,from){
   s.bursts.push({kind,id,x:player.pos.x,y:player.pos.y,ox:from?from.x:player.pos.x,oy:from?from.y:player.pos.y,dx:f.x,dy:f.y,...(extra||{})});
 }
 function teleport(player,x,y){player.pos.x=x;player.pos.y=y;if(player.bound)player.bound();}
-function nearestEnemy(player,range){
+export function nearestEnemy(player,range){
   let best=null,bd=Infinity;
   for(const e of world.enemies){if(!(e.hp>0))continue;const d=Math.hypot(e.x-player.pos.x,e.y-player.pos.y);if(d<range+(e.r||0)&&d<bd){bd=d;best=e;}}
+  return best;
+}
+export function enemyById(id){return world.enemies.find(e=>e.id===id&&e.hp>0)||null;}
+export function nearestGap(pos){
+  let best=Infinity;
+  for(const e of world.enemies){if(!(e.hp>0))continue;const d=Math.hypot(e.x-pos.x,e.y-pos.y)-(e.r||0);if(d<best)best=d;}
   return best;
 }
 // Start a move. Returns false when it needs a target and has none.
@@ -289,6 +295,15 @@ export function applyBookResult(player,result,now){
   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
   if(f.lunge)s.lungeUntil=now+f.lunge;
+  if(Array.isArray(f.frag)){
+    const v=V.splitFragments;
+    s.fragments=(s.fragments||[]).filter(g=>g.until>now);
+    for(const p of f.frag){
+      if(s.fragments.length>=v.max)s.fragments.shift();
+      const slot=Array.from({length:v.max},(_,i)=>i).find(i=>!s.fragments.some(g=>g.slot===i));
+      s.fragments.push({slot,x:p.x,y:p.y,angle:0,born:now,until:now+v.durationMs});
+    }
+  }
   if((result.hits||[]).some(h=>h.damage>0))s.turnAtHit=s.turnAcc||0;
   if(f.warLord)b.cdRushUntil=now+f.warLord;
   if(f.rainbowSpin)b.buffs.push({spin:V.rainbowKing.spinScale,until:now+f.rainbowSpin});

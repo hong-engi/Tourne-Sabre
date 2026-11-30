@@ -54,6 +54,14 @@ const OVERRIDES={
   fanAfterimage:{crowd:true},gearShift:{crowd:true},twinOrbit:{crowd:true},accelPedal:{crowd:true},frictionHeat:{crowd:true},straightLunge:{crowd:true},
   allRoundSlash:{crowd:true},centerShift:{crowd:true,frozen:false},crescentOrbit:{crowd:true},vacuumSpin:{crowd:true},refluxBlade:{crowd:true},
   voidSlash:{crowd:true,far:true},focusArc:{crowd:true},
+  shortBlade:{crowd:true},sharpTip:{crowd:true},tipBlast:{enemyLowHp:.12,crowd:true},handleStrike:{crowd:true},adaptiveLength:{crowd:true,far:true},
+  mirrorSatellite:{crowd:true},guardSword:{crowd:true},rearGuard:{crowd:true},flexBlade:{crowd:true},endlessScabbard:{crowd:true},
+  bladeExtend:{enemyLowHp:.12,crowd:true},splitSword:{skills:['boomerang'],cooldowns:true,crowd:true},reversedSize:{lowHp:.4,crowd:true},
+  boomerangSatellite:{augments:['extraBlade'],crowd:true,far:true},chainBlade:{crowd:true},mercuryBlade:{crowd:true},clockSaw:{crowd:true,far:true},
+  twinTip:{crowd:true},fixedSatellite:{augments:['extraBlade'],crowd:true},chaseSatellite:{augments:['extraBlade'],crowd:true,far:true},
+  bladeHone:{crowd:true},maceTip:{crowd:true},meteorBlade:{skills:['dash'],cooldowns:true,crowd:true},dualTip:{crowd:true},
+  resonanceSatellite:{augments:['extraBlade','critEdge'],crowd:true},splitFragments:{enemyLowHp:.12,crowd:true},bladeRing:{crowd:true},
+  giantSatellite:{augments:['extraBlade'],crowd:true},
 };
 
 function fromDescription(text=''){
