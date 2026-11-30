@@ -16,7 +16,7 @@ const H=p=>p.hpmax||100;
 const SUMMON_POWER={turret:1.35};
 // Extra blades the client may draw for the expansion. Power is server-owned.
 const SK_BLADES={
-  kingsMarch:{get power(){return V.kingsMarch.power;}},get giantBack(){return {power:V.xW01.power};},
+  kingsMarch:{get power(){return V.kingsMarch.power;}},fanAfterimage:{get power(){return V.fanAfterimage.power;}},get giantBack(){return {power:V.xW01.power};},
   nebula:{get power(){return V.nebula.power;}},get rainbow(){return {power:V.rainbowKing.bladePower};},heart:{get power(){return V.workshopHeart.power;}},get giantRainbow(){return {power:V.rainbowKing.giantPower};},
 };
 
@@ -336,6 +336,15 @@ const methods={
       this.applyFx(ctx,'warBanner',{t:'banner',r:V.warBanner.radius,ms:V.warBanner.durationMs,dmg:V.warBanner.damage});
       sk.flags.banner={x:p.x,y:p.y,r:V.warBanner.radius,ms:V.warBanner.durationMs};
     });
+    if (own.windlessZone&&now>=(sk.icd.windlessZone||0)) {
+      const range=V.windlessZone.range,shot=this.projectiles.filter(s=>s.owner==='enemy'&&s.until>now&&!s.unblockable&&Math.hypot(s.x-p.x,s.y-p.y)<range+(s.r||0))
+        .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+      if (shot) {
+        sk.icd.windlessZone=now+every(V.windlessZone.intervalMs);
+        shot.until=0;
+        this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
+      }
+    }
     timed('kingsMarch',V.kingsMarch.intervalMs,()=>{sk.activeUntil=sk.activeUntil||{};sk.activeUntil.kingsMarch=now+V.kingsMarch.durationMs;sk.flags.kingsMarch=V.kingsMarch.durationMs;});
   },
   // Augments and heal-over-time that ride on the server-owned spells.
@@ -393,6 +402,24 @@ const methods={
     }
     sk.cdRushUntil=now+v.durationMs;sk.flags.warLord=v.durationMs;
     this.reward(id).hits.push({id:`lv-${++this.sequence}`,x:p.x,y:p.y,damage:0,shockwave:true});
+  },
+  // 반동 회전: shoving an enemy flips the blade's turning direction.
+  recoilSpin(state,now){
+    const sk=this.sk(state);
+    if (this.icd(sk,'recoilSpin',V.recoilSpin.intervalMs,now)) sk.flags.recoil=V.recoilSpin.durationMs;
+  },
+  // 진공 회전: enemies inside the blade's orbit slide toward the blade and take extra sword damage meanwhile.
+  vacuumPull(player,state,now){
+    const id=String(player._id),v=V.vacuumSpin,dt=Math.min(.1,Math.max(0,(now-(state.vacuumAt||now))/1000));
+    state.vacuumAt=now;
+    const pr=player.r||25,orbit=pr+(player.sw_r||0),outer=orbit+(player.sw_h||0)/2,a=Number.isFinite(player.sw_angle)?player.sw_angle:0;
+    const tx=player.x-Math.sin(a)*orbit,ty=player.y-Math.cos(a)*orbit;
+    for (const e of this.enemies) {
+      if (!(e.hp>0)||e.fixed||e.type==='segment'||near(e,player)>outer+(e.r||0)) continue;
+      const gap=Math.hypot(tx-e.x,ty-e.y),step=Math.min(gap,v.pullSpeed*dt*(e.tier==='boss'?.35:1));
+      if (gap>1&&step>0) {e.x+=(tx-e.x)/gap*step;e.y+=(ty-e.y)/gap*step;}
+      e.vacuumBy=id;e.vacuumUntil=now+300;
+    }
   },
   // Enemy hits aimed at a decoy wear it down instead of reaching a player.
   decoyDamage(damage,now){
@@ -721,7 +748,8 @@ const methods={
         }
       }
       if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
-      if(z.push&&e.hp>0&&!e.fixed){const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1;let dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle);const mass=Math.max(.5,e.mass||1);
+      if(z.push&&e.hp>0&&!e.fixed){
+        if(sk&&mod&&mod.own.recoilSpin)this.recoilSpin(state,now);const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1;let dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle);const mass=Math.max(.5,e.mass||1);
         if(z.pushSide){const ax=Math.cos(z.angle),ay=Math.sin(z.angle),side=Math.sign((e.x-z.x)*-ay+(e.y-z.y)*ax)||1;dx=ax*.45-ay*side*.9;dy=ay*.45+ax*side*.9;}e.pushVx=(e.pushVx||0)+dx*z.push/mass;e.pushVy=(e.pushVy||0)+dy*z.push/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       if (z.mark) this.applyMark(e,z.mark,z.owner,now,z.base);
       if (z.pull&&e.tier!=='boss') {
@@ -930,6 +958,29 @@ const methods={
       }
       sk.flags.rainbowProc=pick+1;
     }
+    if (own.comboRhythm&&ctx.main) {
+      const seen=sk.rhythmAt||(sk.rhythmAt=new Map()),last=seen.get(e.id);
+      if (last!==undefined&&now-last<=V.comboRhythm.windowMs) sk.flags.rhythm=(sk.flags.rhythm||0)+1;
+      seen.set(e.id,now);
+      if (seen.size>64) for (const [k,t] of seen) if (now-t>V.comboRhythm.windowMs) seen.delete(k);
+    }
+    if (own.frictionHeat&&ctx.main&&(sk.heatHits=(sk.heatHits||0)+1)>=V.frictionHeat.hits) {
+      const v=V.frictionHeat;
+      sk.heatHits=0;
+      this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'emberBloom',tag:'ember',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power,base:ctx.base,
+        status:{burn:[v.burn,v.burnMs]},hitIds:new Set(),aug:true});
+    }
+    if (own.refluxBlade&&ctx.main&&!ctx.skill.reflux&&now>=(sk.refluxLockUntil||0)&&(sk.refluxHits=(sk.refluxHits||0)+1)>=V.refluxBlade.hits) {
+      sk.refluxHits=0;sk.refluxLockUntil=now+V.refluxBlade.rewindMs*2+200;sk.flags.reflux=1;
+    }
+    if (own.straightLunge&&ctx.main&&now>=(sk.lungeAt||0)) {
+      sk.lungeAt=now+V.straightLunge.intervalMs;sk.flags.lunge=V.straightLunge.reachMs;factor*=V.straightLunge.damage;
+    }
+    if (own.voidSlash&&ctx.main&&ctx.skill.voidReady&&ctx.skill.voidToken>(state.voidUsed||0)) {
+      const v=V.voidSlash;
+      state.voidUsed=ctx.skill.voidToken;
+      this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'voidSlash',shape:'line',x:player.x,y:player.y,angle:Math.atan2(-Math.cos(ctx.angle),-Math.sin(ctx.angle)),len:v.length,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true});
+    }
     if (ctx.main) {
       sk.hits++;
       if (own.nebula&&sk.hits%V.nebula.hits===0&&this.icd(sk,'nebula',V.nebula.intervalMs,now)) {sk.nebulaUntil=now+V.nebula.durationMs;sk.flags.nebula=V.nebula.durationMs;}
@@ -1016,6 +1067,7 @@ const methods={
     if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?SK_BLADES[kind].power:0;
     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
     if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power:0;
+    if (kind==='fanAfterimage') return own.fanAfterimage?SK_BLADES[kind].power:0;
     if (kind==='giantRainbow') return own.rainbowKing&&active('giantRainbow')?SK_BLADES[kind].power:0;
     return 0;
   },

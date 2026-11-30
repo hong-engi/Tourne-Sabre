@@ -140,11 +140,12 @@ function bladePoses(player,arena,now) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE:1);
       if (!power) continue;
-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow)-/.test(blade);
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
       if (Number.isFinite(q.vt)) pose.vt=q.vt;
+      if (Number.isSafeInteger(q.turn)) pose.turn=q.turn;
       if (Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(summon?2200:700)) {pose.x=q.x;pose.y=q.y;}
       if (!groups.has(blade)) groups.set(blade,[]);
       groups.get(blade).push(pose);
@@ -161,6 +162,9 @@ function bladePoses(player,arena,now) {
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
+      for(const k of ['heavy','outer','edge','voidReady'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['halfToken','voidToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
+      if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
     }
     if(kit.includes('thrust')&&Number.isSafeInteger(q.thrustToken)&&q.thrustToken>0&&['out','return'].includes(q.thrustPhase)){pose.thrustToken=q.thrustToken;pose.thrustPhase=q.thrustPhase;}
     const placed=Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(turret?(blade.includes('/')?2200:1500):700);
@@ -1514,6 +1518,14 @@ class EnemyArena {
       const tipBlade=caster||(pose.x==null&&!/^orb-/.test(local)&&!local.startsWith('sk-heart-'));
       const sword=orbIndex(blade)<0&&!local.startsWith('sk-heart-');
       const inner=sword&&localY>-player.r-pose.sw_r;
+      const ghost=local.startsWith('sk-fanAfterimage-'),solid=sword&&!ghost;
+      if (ghost) {
+        const seen=ownerState.ghostSeen||(ownerState.ghostSeen=new Map()),last=seen.get(e.id);
+        if (last&&(last.turn===pose.turn||now-last.at<V.fanAfterimage.guardMs)) return;
+        seen.set(e.id,{turn:pose.turn,at:now});
+        if (seen.size>80) for (const [k,v] of seen) if (now-v.at>5000) seen.delete(k);
+      }
+      if (caster&&skill.reflux==='fwd') return;
       const tip=tipBlade && localY < -player.r-pose.sw_r-pose.sw_h*.3;
       let factor=caster?(turret?TURRET_DAMAGE:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
@@ -1530,6 +1542,13 @@ class EnemyArena {
       if (main && reverse.charges>0) {factor*=V.reverse.damage;reverse.charges--;}
       factor*=berserk;
       if (brink) factor*=V.brink.damage;
+      if (sword&&mod.own.gearShift&&skill.heavy===true) factor*=1+V.gearShift.damage;
+      if (sword&&mod.own.twinOrbit&&skill.outer===true) factor*=V.twinOrbit.damage;
+      if (caster&&mod.own.focusArc&&skill.edge===true) factor*=1+V.focusArc.damage;
+      if (caster&&mod.own.halfSwing&&skill.halfToken>(ownerState.halfUsed||0)) {ownerState.halfUsed=skill.halfToken;factor*=1+V.halfSwing.damage;}
+      if (caster&&skill.reflux==='back') factor*=V.refluxBlade.power;
+      if (solid&&mod.own.vacuumSpin&&e.vacuumBy===id&&e.vacuumUntil>now) factor*=V.vacuumSpin.damage;
+      if (solid&&mod.own.centripetal&&e.pulledBy===id&&now-e.pulledAt<3000) {factor*=1+V.centripetal.damage;e.pulledBy=null;}
       if (blade==='twin' && mod.own.xR01) {
         if (pose.twinToken!==state.twinToken) {state.twinToken=pose.twinToken;state.twinFirst=new Set();}
         if (!state.twinFirst.has(e.id)) {state.twinFirst.add(e.id);factor*=V.xR01.firstHit;}
@@ -1556,15 +1575,22 @@ class EnemyArena {
       }
       if (coreBlade) state.lastHitAt=now;
       if (riposte && main) factor*=V.riposte.damage;
-      const hook={now,main,tip,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
+      const hook={now,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       factor*=this.strikeHooks(player,state,mod,e,hook);
       const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
       const at={x:e.x,y:e.y};
       const flags=main?{}:{blade};if (crit) flags.crit=true;
       const swordBonus=(sword&&mod.own.heavySwing?V.heavySwing.damage:0)+(inner&&mod.own.closeCombat?V.closeCombat.damage:0);
+      const pushX=e.pushVx||0,pushY=e.pushVy||0;
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus},now);
       hook.after.forEach(fn=>fn());
       if (landed&&sword&&mod.own.decisiveHit) ownerState.decisiveHits=guaranteed?0:(ownerState.decisiveHits||0)+1;
+      if (landed&&solid&&mod.own.centripetal&&e.hp>0&&!(TYPES[e.type].fixed||e.fixed)&&e.type!=='segment') {
+        const gapX=origin.x-e.x,gapY=origin.y-e.y,gap=Math.hypot(gapX,gapY)||1;
+        const step=Math.min(pose.sw_h*V.centripetal.pull*(e.tier==='boss'?.35:1),Math.max(0,gap-(player.r||25)-(e.r||0)));
+        e.x+=gapX/gap*step;e.y+=gapY/gap*step;
+        e.pulledBy=id;e.pulledAt=now;
+      }
       if (landed&&chase&&hitTarget.hp>0) this.applyStatus(hitTarget,{slow:[V.relentless.slow,V.relentless.slowMs]},now,id,0);
       if (landed&&crit&&sword) {
         if (mod.own.bleedingEdge&&hitTarget.hp>0) this.bleed(hitTarget,id,Math.round(stats(player.lv,player.augments).damage*V.bleedingEdge.power),now,V.bleedingEdge.durationMs);
@@ -1607,6 +1633,7 @@ class EnemyArena {
           if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<V.quake.radius) this.damageEnemy(other,Math.round(base*V.quake.power),id,{flags:{shock:true}},now);
         });
       }
+      if (solid&&mod.own.recoilSpin&&e.hp>0&&Math.abs((e.pushVx||0)-pushX)+Math.abs((e.pushVy||0)-pushY)>1) this.recoilSpin(ownerState,now);
     };
     // Fallback for poses without a view time (Lab, older clients).
     let histPos=null,bestDiff=Infinity;
@@ -1634,6 +1661,7 @@ class EnemyArena {
       if (!pa||!pb) return pa||pb;
       return {x:pa.x+(pb.x-pa.x)*br.f,y:pa.y+(pb.y-pa.y)*br.f};
     };
+    if (mod.own.vacuumSpin) this.vacuumPull(player,state,now);
     const orbs=this.orbState(state,mod,now);
     const passes=[];
     for(const [blade,poses] of blades){

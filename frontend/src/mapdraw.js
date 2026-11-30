@@ -561,6 +561,12 @@ function paintTip(ctx,angle,radius,w,h,reduced){
 function extraBlades(ctx,p,time,reduced){
   for(const b of p.blades||[]){
     if(b.blade==='main'||b.x!=null)continue;
+    if(b.ghost){
+      const left=Math.max(0,Math.min(1,(b.until-time)/Math.max(1,b.until-b.born)));
+      ctx.save();ctx.globalAlpha*=.5*left;ctx.filter='hue-rotate(150deg) saturate(1.8) brightness(1.5)';
+      ctx.rotate(-b.sw_angle);paintSabre(ctx,b.sw_w,b.sw_h,p.r+b.sw_r);ctx.restore();
+      continue;
+    }
     const orb=b.blade.startsWith('orb');
     const doll=b.blade.startsWith('sk-heart-');
     if(doll){
@@ -653,7 +659,7 @@ function dashArc(ctx,p){
   // twin, storm, nebula…) sweep their own crescent, offset by their angle.
   const swords=[{off:0,sw_r:p.sw_r,sw_h:p.sw_h}];
   for(const b of p.blades||[]){
-    if(b.blade==='main'||b.x!=null||b.blade.startsWith('orb')||b.blade.startsWith('sk-heart-')||!Number.isFinite(b.sw_angle))continue;
+    if(b.blade==='main'||b.x!=null||b.blade.startsWith('orb')||b.blade.startsWith('sk-heart-')||b.ghost||!Number.isFinite(b.sw_angle))continue;
     swords.push({off:b.sw_angle-p.sw_angle,sw_r:b.sw_r,sw_h:b.sw_h});
   }
   ctx.save();

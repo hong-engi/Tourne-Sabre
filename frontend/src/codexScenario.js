@@ -49,6 +49,11 @@ const OVERRIDES={
   crescent:{crowd:true},emberBloom:{crowd:true},secondDawn:{bigHit:true},warBanner:{crowd:true},turnEconomy:{crowd:true},decoy:{crowd:true,boss:true},thorns:{crowd:true},thornBastion:{augments:['thorns'],crowd:true},untouchable:{crowd:true},riposte:{crowd:true},spoils:{crowd:true},vampire:{crowd:true},bloodlust:{crowd:true},chain:{crowd:true},execute:{crowd:true},freezeWave:{crowd:true,shooters:true},blink:{crowd:true,shooters:true},smite:{crowd:true},exhaust:{crowd:true},
   hardShell:{spells:['barrier'],crowd:true},shardMail:{spells:['barrier'],crowd:true,bigHit:true},bodyBash:{spells:['blink'],crowd:true},moveShot:{skills:['dash','thrust'],cooldowns:true,crowd:true},
   manaLoop:{skills:['giant','accel'],spells:['heal'],cooldowns:true},doubleCast:{skills:['reverse','thrust'],cooldowns:true,crowd:true},warLord:{levelUp:true,crowd:true,skills:['reverse','giant'],cooldowns:true},
+  comboRhythm:{crowd:true},quickStart:{skills:['giant','accel'],cooldowns:true,crowd:true},recoilSpin:{skills:['giant'],cooldowns:true,crowd:true},
+  offsetOrbit:{crowd:true},ellipseSlash:{crowd:true},halfSwing:{crowd:true},windlessZone:{crowd:true,shooters:true},centripetal:{crowd:true},
+  fanAfterimage:{crowd:true},gearShift:{crowd:true},twinOrbit:{crowd:true},accelPedal:{crowd:true},frictionHeat:{crowd:true},straightLunge:{crowd:true},
+  allRoundSlash:{crowd:true},centerShift:{crowd:true,frozen:false},crescentOrbit:{crowd:true},vacuumSpin:{crowd:true},refluxBlade:{crowd:true},
+  voidSlash:{crowd:true,far:true},focusArc:{crowd:true},
 };
 
 function fromDescription(text=''){

@@ -47,7 +47,7 @@ export function setSkillPause(player,paused,now) {
         Object.keys(obj).forEach(key=>{
           const value=obj[key];
           if(typeof value==='number'&&Number.isFinite(value)){
-            const timestamp=maps.has(parent)||(parent==='bloodlust'||parent==='bloodiedBlade')||/Until$|At$/.test(key)||['at','until','born','start','next','t'].includes(key);
+            const timestamp=maps.has(parent)||(parent==='bloodlust'||parent==='bloodiedBlade'||parent==='rhythm')||/Until$|At$/.test(key)||['at','until','born','start','next','t'].includes(key);
             const zeroIsTime=parent==='castAt'||['born','start','t'].includes(key);
             if(timestamp&&(value>0||zeroIsTime))obj[key]+=elapsed;
           }else if(value&&typeof value==='object')visit(value,key);
@@ -73,11 +73,88 @@ function spinModifier(player,mod,now) {
     .filter(id=>Math.max(player.skills.cooldowns[id]||0,player.skills.book?.chargeAt[id]||0)>now).length:0;
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
+const TAU=Math.PI*2;
+const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc'];
+const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// The blade angle's world direction.
+const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
+// Spin and length changes that depend on where the blade is, how the knight moves and what it has hit.
+// Returns an additive spin bonus, a length factor and the flags the server reads from the blade's skill state.
+function swordTuning(player,mod,s,now,speed) {
+  const own=mod.own,t={spin:0,length:1,flags:{}};
+  if (!SWORD_AUGS.some(id=>own[id])) {s.augSpin=0;return t;}
+  if (speed>20&&player.speed) {const d=Math.hypot(player.speed.x,player.speed.y)||1;s.heading={x:player.speed.x/d,y:player.speed.y/d};}
+  const heading=s.heading||s.facing||{x:0,y:-1},dir=bladeDir(player.sw_angle),front=dir.x*heading.x+dir.y*heading.y;
+  if (own.offsetOrbit) t.length*=1+(front>=0?V.offsetOrbit.front:V.offsetOrbit.back)*front;
+  if (own.ellipseSlash) t.length*=1+V.ellipseSlash.side*(1-front*front)-V.ellipseSlash.ahead*front*front;
+  if (own.crescentOrbit) {if (front>0) t.length*=1+V.crescentOrbit.length;else t.spin+=V.crescentOrbit.spin;}
+  if (own.centerShift) {if (speed<V.centerShift.stillSpeed) t.length*=1+V.centerShift.length;else t.spin+=V.centerShift.spin;}
+  if (own.comboRhythm) t.spin+=V.comboRhythm.spin*(s.rhythm||[]).filter(until=>until>now).length;
+  if (own.quickStart&&s.launchLeft>0) t.spin+=V.quickStart.spin;
+  if (own.recoilSpin&&now<(s.recoilUntil||0)) t.spin+=V.recoilSpin.spin;
+  if (own.gearShift) {
+    if (!s.gearNextAt) s.gearNextAt=now+V.gearShift.intervalMs;
+    if (now>=s.gearNextAt) {s.gearHeavy=!s.gearHeavy;s.gearNextAt=now+V.gearShift.intervalMs;}
+    if (s.gearHeavy) t.flags.heavy=true;else t.spin+=V.gearShift.spin;
+  }
+  if (own.accelPedal) {
+    const hp=player.hp||0,shield=now<(player.shieldUntil||0)?player.shield||0:0;
+    if (s.hurtAt===undefined||hp<(s.lastHp??hp)-.01||shield<(s.lastShield??shield)-.01) s.hurtAt=now;
+    s.lastHp=hp;s.lastShield=shield;
+    const v=V.accelPedal;
+    t.spin+=Math.min(v.max,Math.floor((now-s.hurtAt)/v.intervalMs)*v.spin);
+  }
+  if (own.twinOrbit&&Math.floor((s.turnAcc||0)/TAU)%V.twinOrbit.turns===V.twinOrbit.turns-1) {t.length*=V.twinOrbit.length;t.flags.outer=true;}
+  if (own.halfSwing) t.flags.halfToken=s.halfToken||0;
+  if (own.voidSlash) {
+    const ready=((s.turnAcc||0)-(s.turnAtHit||0))>=V.voidSlash.turns*TAU;
+    if (ready&&!s.voidWas) s.voidToken=(s.voidToken||0)+1;
+    s.voidWas=ready;
+    if (ready) {t.flags.voidReady=true;t.flags.voidToken=s.voidToken;}
+  }
+  if (own.refluxBlade&&s.reflux) t.flags.reflux=s.reflux.phase;
+  s.augSpin=t.spin;
+  return t;
+}
+// The turning part of the weapon update: the usual spin, or the augments that bend it.
+function stepSword(player,mod,s,now,dt,whirl) {
+  const own=mod.own,before=player.sw_angle,dir=s.direction;
+  let counts=true;
+  if (own.allRoundSlash&&!whirl) {
+    if (!s.burstNextAt) s.burstNextAt=now+V.allRoundSlash.intervalMs;
+    if (now>=s.burstNextAt) {s.burstUntil=now+V.allRoundSlash.durationMs;s.burstNextAt=now+V.allRoundSlash.intervalMs;}
+  }
+  if (own.refluxBlade&&s.reflux) {
+    const r=s.reflux,step=Math.min(r.left,Math.PI*dt/(V.refluxBlade.rewindMs/1000));
+    player.sw_angle=(before+(r.phase==='back'?1:-1)*dir*step)%TAU;
+    r.left-=step;
+    if (r.left<=1e-6) {if (r.phase==='back') {r.phase='fwd';r.left=Math.PI;} else s.reflux=null;}
+    counts=false;
+  } else if (own.allRoundSlash&&!whirl&&!own.focusArc&&now<(s.burstUntil||0)) {
+    player.sw_speed=dir*TAU/(V.allRoundSlash.durationMs/1000);
+    player.sw_angle=(before-player.sw_speed*dt)%TAU;
+  } else if (own.focusArc&&!whirl) {
+    const v=V.focusArc,half=v.arcDeg*Math.PI/360,heading=s.heading||s.facing||{x:0,y:-1},aim=Math.atan2(-heading.x,-heading.y);
+    if (s.arcCenter===undefined) s.arcCenter=aim;
+    s.arcCenter+=wrapAngle(aim-s.arcCenter)*Math.min(1,dt*10);
+    s.arcPhase=((s.arcPhase||0)+Math.abs(player.sw_speed)*v.speed*dt)%TAU;
+    const unit=s.arcPhase<Math.PI?-1+s.arcPhase/Math.PI*2:1-(s.arcPhase-Math.PI)/Math.PI*2;
+    player.sw_angle=wrapAngle(s.arcCenter+dir*unit*half);
+    s.edge=1-Math.abs(unit)<=v.edgeDeg*Math.PI/180/half;
+    player.sw_speed=dt>0?-wrapAngle(player.sw_angle-before)/dt:0;
+  } else player.sw_angle=(before-player.sw_speed*dt)%TAU;
+  if (counts) {
+    const moved=Math.abs(wrapAngle(player.sw_angle-before));
+    s.turnAcc=(s.turnAcc||0)+moved;
+    if (own.halfSwing) {s.halfAcc=(s.halfAcc||0)+moved;while (s.halfAcc>=Math.PI) {s.halfAcc-=Math.PI;s.halfToken=(s.halfToken||0)+1;}}
+    if (s.launchLeft>0) s.launchLeft-=moved;
+  }
+}
 function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?V.endlessDance.spin:1);
-  const rate=spinModifier(player,mod,now)*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
+  const rate=spinModifier(player,mod,now)*(1+(s.augSpin||0))*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(mod.own.heavySwing?.05:1,rate)));
 }
 function cooldownOf(player,id) {
@@ -170,6 +247,7 @@ export function activate(player,code,now) {
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
+    if(mod.own.quickStart)s.launchLeft=TAU;
     if(mod.own.turretCommand)for(const t of s.turrets)if(t.until>now){t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};activate(t.copy,code,now);}
     return id;
   }
@@ -248,6 +326,7 @@ export function activate(player,code,now) {
     t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};
     activate(t.copy,code,now);
   }
+  if (mod.own.quickStart) s.launchLeft=TAU;
   return id;
 }
 export function addKills(player,count,now) {
@@ -280,15 +359,16 @@ export function updateWeapon(player,now,dt) {
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
+  const aug=swordTuning(player,mod,s,now,speed);
   const topBoost=1+s.topCharge*V.top.bonus;
-  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin;
+  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin);
   const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(1-Math.min(1,speed/V.runner.fullSpeed)):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
   const revTotalMs=revMs*(mod.own.xQ01?V.xQ01.turns:1);
   const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revTotalMs))) : 0;
   const bloodiedLength=(s.bloodiedBlade||[]).filter(until=>until>now).length*V.bloodiedBlade.length;
   const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
-  let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length;
+  let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
@@ -313,7 +393,8 @@ export function updateWeapon(player,now,dt) {
     if (player.bound) player.bound();
     player.sw_angle=s.dash.angle+s.direction*(1.4-2.8*t);
     player.sw_r+=30*Math.sin(t*Math.PI);
-  } else player.sw_angle=(player.sw_angle-player.sw_speed*dt)%(Math.PI*2);
+  } else stepSword(player,mod,s,now,dt,whirl);
+  if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
   if (!dashing) s.dash=null;
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
   if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,player.pos,now);
@@ -324,7 +405,7 @@ export function updateWeapon(player,now,dt) {
     s.events.push({type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
@@ -344,6 +425,14 @@ export function updateWeapon(player,now,dt) {
   orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:V.orb.orbit,sw_w:V.orb.diameter,sw_h:V.orb.diameter,power:V.orb.power}));
   // Guardians: two swords on a wide ring, turning against the main sword.
   if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:V.guardians.radius,sw_w:34,sw_h:V.guardians.length*mod.length,power:V.guardians.power});
+  if (mod.own.fanAfterimage&&!player.stationary) {
+    const v=V.fanAfterimage,ghosts=s.ghosts=(s.ghosts||[]).filter(g=>g.until>now);
+    if (!thrust&&!dashing&&now-(s.ghostAt||0)>=v.spacingMs) {
+      s.ghostAt=now;s.ghostSeq=((s.ghostSeq||0)+1)%6;
+      ghosts.push({slot:s.ghostSeq,angle:player.sw_angle,r:player.sw_r,w:player.sw_w,h:player.sw_h,born:now,until:now+v.durationMs,turn:Math.floor((s.turnAcc||0)/TAU)});
+    }
+    for (const g of ghosts) blades.push({blade:`sk-fanAfterimage-${g.slot}`,sw_angle:g.angle,sw_r:g.r,sw_w:g.w,sw_h:g.h,power:v.power,ghost:true,born:g.born,until:g.until,turn:g.turn});
+  }
   s.clones=s.clones.filter(c=>c.until>now);
   for (const c of s.clones) {
     c.angle=(c.angle-Math.PI*2*s.direction*dt)%(Math.PI*2);

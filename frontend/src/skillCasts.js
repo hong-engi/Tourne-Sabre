@@ -280,6 +280,16 @@ export function applyBookResult(player,result,now){
   if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:V.timeGarden.rate,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
   if(f.hardShell)b.buffs.push({speed:1+V.hardShell.speed,until:now+f.hardShell});
+  if(f.rhythm){
+    const v=V.comboRhythm;
+    s.rhythm=(s.rhythm||[]).filter(until=>until>now);
+    for(let i=0;i<f.rhythm;i++)s.rhythm.push(now+v.durationMs);
+    if(s.rhythm.length>v.max)s.rhythm=s.rhythm.slice(-v.max);
+  }
+  if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
+  if(f.reflux)s.reflux={phase:'back',left:Math.PI};
+  if(f.lunge)s.lungeUntil=now+f.lunge;
+  if((result.hits||[]).some(h=>h.damage>0))s.turnAtHit=s.turnAcc||0;
   if(f.warLord)b.cdRushUntil=now+f.warLord;
   if(f.rainbowSpin)b.buffs.push({spin:V.rainbowKing.spinScale,until:now+f.rainbowSpin});
   if(f.rainbowSpeed)b.buffs.push({speed:V.rainbowKing.speedScale,until:now+f.rainbowSpeed});
