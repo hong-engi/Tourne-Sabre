@@ -32,14 +32,12 @@ const API='http://localhost:8080/lab';
 const AUTO_EVERY=350;
 const LEVEL_UP_EVERY=3000;
 const SECTION_NAMES={skill:'스킬',spell:'주문',augment:'증강'};
-const TIER_ORDER=['silver','gold','prismatic','transcendent'];
 const TIER_LABEL={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
 const nameOf=id=>[...rules.SKILLS,...rules.SPELLS].find(s=>s.id===id)?.name||id;
 
-export function filterItems(items,{query='',tier='all',written='all'},feedback){
+export function filterItems(items,{query='',written='all'},feedback){
   const q=query.trim().toLowerCase();
   return items.filter(i=>{
-    if(tier!=='all'&&i.tier!==tier)return false;
     if(written==='done'&&!feedback[i.id])return false;
     if(written==='todo'&&feedback[i.id])return false;
     if(!q)return true;
@@ -463,7 +461,6 @@ export default function CodexLab({section}){
   },[]);
   const [feedback,setFeedback]=useState({});
   const [query,setQuery]=useState('');
-  const [tier,setTier]=useState('all');
   const [written,setWritten]=useState('all');
   const [sort,setSort]=useState(()=>{try{const v=localStorage.getItem(SORT_KEY);return SORTS.some(s=>s[0]===v)?v:'tier';}catch{return 'tier';}});
   const changeSort=useCallback(v=>{
@@ -491,12 +488,12 @@ export default function CodexLab({section}){
     window.history.replaceState(null,'',url);
   },[selected]);
 
-  const shown=useMemo(()=>filterItems(items,{query,tier,written},feedback),[items,query,tier,written,feedback]);
+  const shown=useMemo(()=>filterItems(items,{query,written},feedback),[items,query,written,feedback]);
   const current=items.find(i=>i.id===selected);
   const groups=useMemo(()=>section==='augment'?groupAugments(shown,sort,rules):[{key:'all',items:shown}],[section,shown,sort]);
   const ordered=useMemo(()=>Array.from(new Set(groups.flatMap(g=>g.items))),[groups]);
   const related=useMemo(()=>current?.section==='augment'?relatedAugments(current,items,rules):[],[current,items]);
-  const tiers=section==='augment'?[['all','전체'],...TIER_ORDER.map(t=>[t,TIER_LABEL[t]])]:null;
+  const isAugment=section==='augment';
   const count=items.filter(i=>feedback[i.id]).length;
 
   const saveFeedback=useCallback(async(id,text)=>{
@@ -526,11 +523,7 @@ export default function CodexLab({section}){
   </button>;
   return <>
     <div className="lab-toolbar">
-      {tiers&&<div className="lab-tabs" role="tablist" aria-label="증강 등급">
-        {tiers.map(([k,l])=><button key={k} role="tab" aria-selected={tier===k} className={tier===k?'on':''} onClick={()=>setTier(k)}>
-          {l}<em>{k==='all'?items.length:items.filter(i=>i.tier===k).length}</em></button>)}
-      </div>}
-      {tiers&&<div className="lab-tabs" role="group" aria-label="증강 정렬">
+      {isAugment&&<div className="lab-tabs" role="group" aria-label="증강 정렬">
         <span className="lab-hint">정렬</span>
         {SORTS.map(([k,l])=><button key={k} type="button" aria-pressed={sort===k} className={sort===k?'on':''} onClick={()=>changeSort(k)}>{l}</button>)}
       </div>}
@@ -542,7 +535,7 @@ export default function CodexLab({section}){
       <span className="lab-hint codex-count">피드백 {count} / {items.length}</span>
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
-    {tiers&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="묶음 바로가기">
+    {isAugment&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="묶음 바로가기">
       {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
     </nav>}
     <ul className={`lab-grid codex-grid${showExample?'':' codex-text-only'}${current?' hidden':''}`}>

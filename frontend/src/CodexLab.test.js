@@ -47,7 +47,6 @@ test('catalog covers every skill, spell and augment in its own section', () => {
   expect(ITEMS.filter(i=>i.section==='spell')).toHaveLength(rules.SPELLS.length);
   expect(ITEMS.filter(i=>i.section==='augment')).toHaveLength(rules.AUGMENTS.length);
   const fb={vampire:{text:'x'}};
-  expect(filterItems(ITEMS,{tier:'silver'},fb).every(i=>i.tier==='silver')).toBe(true);
   expect(filterItems(ITEMS,{written:'done'},fb).map(i=>i.id)).toEqual(['vampire']);
 });
 
@@ -87,7 +86,6 @@ test('Lab header switches between 몬스터/스킬/주문/증강 and keeps the t
   expect(window.location.search).toContain('tab=augment');
   expect(await screen.findByText('회복 숫자가 잘 안 보임')).toBeInTheDocument();
   expect(screen.getByText(item('vampire').name).closest('button').querySelector('.codex-meta')).toHaveTextContent('최대 3회 선택');
-  expect(screen.getByRole('tab', {name: /프리즘/})).toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab', {name: '주문'}));
   expect(window.location.search).toContain('tab=spell');
   expect(screen.getByText(item('blink').name)).toBeInTheDocument();
