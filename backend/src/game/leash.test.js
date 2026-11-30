@@ -16,3 +16,20 @@ test('far stragglers warp to a fair distance, never next to the player',()=>{
     assert.ok(d>=700&&d<=960,`warped to ${Math.round(d)}`);
   }
 });
+
+test('a moving player gets stragglers warped ahead of them',()=>{
+  let ahead=0;
+  for (let seed=1;seed<=20;seed++) {
+    const a=new EnemyArena(seeded(seed));
+    a.nextSpawn=Infinity;a.startedAt=0;a.lastTime=0;
+    for (let l=1;l<=200;l++) a.encounters.add(l);
+    const p={_id:'p',x:-600,y:0,r:25,hp:100,hpmax:100,lv:1,augments:[]};
+    const e=a.spawn(p,'stalker',0,{x:-1150,y:1150});
+    e.x=1150;e.y=1150;// park it out of reach so it does not warp yet
+    for (let t=0;t<=700;t+=35) {p.x=-600+t*.4;a.step([p],t);}
+    e.x=-1180;e.y=-1180;a.step([p],735);
+    assert.equal(e.warp>=1,true);
+    if (e.x>p.x) ahead++;
+  }
+  assert.ok(ahead>=17,`ahead ${ahead}/20`);
+});

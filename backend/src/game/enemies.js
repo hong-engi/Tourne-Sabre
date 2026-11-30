@@ -1374,12 +1374,31 @@ class EnemyArena {
     }
     return best;
   }
+  // Where the player has been heading over the last ~0.6s (unit vector), or
+  // null while standing still.
+  playerHeading(player,now=this.lastTime??0){
+    const trail=this.trails.get(String(player._id));
+    if (!trail||!trail.length) return null;
+    let past=trail[0];
+    for (const q of trail) {if (now-q.t>=600) past=q;else break;}
+    const dx=player.x-past.x,dy=player.y-past.y,d=Math.hypot(dx,dy);
+    return d>=60?{x:dx/d,y:dy/d}:null;
+  }
   // Leash landing point: a fair distance away (at least LEASH_MIN even near
-  // walls) and not on top of another enemy.
+  // walls), not on top of another enemy, and mostly ahead of where the player
+  // is moving so the returning enemy meets them instead of chasing again.
   leashSpot(player,e){
+    const heading=this.playerHeading(player);
+    const base=heading?Math.atan2(heading.y,heading.x):null;
     let best=null,bestScore=-Infinity;
-    for (let i=0;i<8;i++) {
-      const at=this.aroundPlayer(player,LEASH_TO+this.random()*LEASH_SPREAD,e.r);
+    for (let i=0;i<10;i++) {
+      const d=LEASH_TO+this.random()*LEASH_SPREAD;
+      let at;
+      if (base!==null&&i<7) {
+        // Ahead: within +-55 degrees of the heading, widening on retries.
+        const a=base+(this.random()*2-1)*(55+i*10)*Math.PI/180;
+        at={x:clampWorld(player.x+Math.cos(a)*d,this.mode,e.r),y:clampWorld(player.y+Math.sin(a)*d,this.mode,e.r)};
+      } else at=this.aroundPlayer(player,d,e.r);
       const got=Math.hypot(at.x-player.x,at.y-player.y);
       const free=this.enemies.every(o=>o===e||o.hp<=0||Math.hypot(o.x-at.x,o.y-at.y)>o.r+e.r+8);
       const score=(got>=LEASH_MIN?2:0)+(free?1:0)+got/10000;
