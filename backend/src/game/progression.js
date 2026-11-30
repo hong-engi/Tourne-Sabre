@@ -220,13 +220,20 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   // Heal restores over 5s: the arena's skill engine ticks it out.
   if (spellId === 'barrier') {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    p.shield = Math.max(active, Math.round(p.hpmax * spell.amount));
+    p.shield = Math.max(active, Math.round(p.hpmax * spell.amount)) + takeCarry(p);
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + spell.duration);
     if (arena) arena.spellHooks(p, spellId, now);
     return p;
   }
   if (arena) arena.castSpell(p, spellId, now);
   return p;
+}
+
+// 보호막 이월: what a timed-out shield had left joins the next one the knight gains.
+function takeCarry(p) {
+  const carry = p.shieldCarry || 0;
+  p.shieldCarry = 0;
+  return carry;
 }
 
 function applyAttackOutcome(id, result, now = Date.now()) {
@@ -241,7 +248,14 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if (result.heal && p.hp > 0) {
     const cap = rules.hpCap(p.hpmax, p.augments);
     const over = Math.max(0, p.hp + result.heal - cap);
+    const wasFull = p.hp >= cap;
     p.hp = Math.min(cap, p.hp + result.heal);
+    // 초과 회복 저장: a heal taken at full health turns partly into a shield.
+    if (wasFull && rules.modifiers(p.augments).own.overhealShield) {
+      const v = V.overhealShield, active = p.shieldUntil > now ? p.shield || 0 : 0;
+      p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * v.cap), active + Math.round(result.heal * v.share)));
+      p.shieldUntil = Math.max(p.shieldUntil || 0, now + v.durationMs);
+    }
     // 흡혈 군주: half of overheal becomes a shield (stacking up to 12% max HP).
     if (over > 0 && rules.modifiers(p.augments).vampLord) {
       const bonus = Math.round(over * V.vampLord.shieldShare);
@@ -261,13 +275,13 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if ((result.shield || result.shieldAdd) && p.hp > 0) {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
     const cap = Math.round((p.hpmax || 100) * 0.6);
-    p.shield = Math.min(cap, Math.max(active, result.shield || 0) + (result.shieldAdd || 0));
+    p.shield = Math.min(cap, Math.max(active, result.shield || 0) + (result.shieldAdd || 0) + takeCarry(p));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + (result.shieldMs || (active ? 0 : 2000)));
   }
   if (result.shieldGained) {
     // Spoils stacks up to 20% max health but never shrinks a bigger shield (barrier).
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * V.spoils.max), active + result.shieldGained));
+    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * V.spoils.max), active + result.shieldGained + takeCarry(p)));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + V.spoils.ms);
   }
   return p;

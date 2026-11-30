@@ -145,6 +145,7 @@ function handleAttack(body, now = Date.now()) {
   if (attacker) {
     playLog.attack(attacker._id, result, now, targetArena.threat(now).level);
     const updated = progression.applyAttackOutcome(attacker._id, result, now);
+    if (updated && result.heal > 0) targetArena.healEvent(updated, result.heal, now);
     if (updated && (attackerGotBoss || result.heal || result.hpCost || result.shield || result.shieldAdd || result.shieldGained)) {
       result.record = progression.playerRecord(updated);
     }

@@ -173,6 +173,20 @@ export function bookWeapon(player,now,dt){
     if(!player.stationary){player.pos.x+=m.dir.x*(travel-m.done);player.pos.y+=m.dir.y*(travel-m.done);if(player.bound)player.bound();}
     m.done=travel;if(t>=1)b.moves=null;
   }
+  if(mod.own.sharpTurn){
+    const v=V.sharpTurn,f=s.facing,t=s.turnFace,moving=player.speed&&Math.hypot(player.speed.x,player.speed.y)>.5;
+    if(f&&moving){
+      if(!t||now-t.at>=v.turnMs){
+        if(t&&f.x*t.x+f.y*t.y<-.5&&now>=(b.sharpAt||0)){b.sharpAt=now+v.intervalMs;b.buffs.push({speed:v.speed,until:now+v.durationMs});}
+        s.turnFace={x:f.x,y:f.y,at:now};
+      }
+    }else s.turnFace=null;
+  }
+  if(mod.own.ghostStep){
+    const v=V.ghostStep;
+    if(!(b.stepNextAt>0))b.stepNextAt=now+v.intervalMs;
+    if(now>=b.stepNextAt){b.stepUntil=now+v.durationMs;b.stepNextAt=now+v.intervalMs;}
+  }
   b.buffs=b.buffs.filter(x=>x.until>now);
   let speed=1,spin=1,length=1;
   for(const x of b.buffs){if(x.speed!==undefined)speed*=x.speed;if(x.spin)spin=Math.max(spin,x.spin);if(x.length)length=Math.max(length,x.length);}
@@ -197,7 +211,15 @@ export function bookWeapon(player,now,dt){
     if(!b.blades.nebula)b.blades.nebula={count:V.nebula.count,r:V.nebula.radius,w:20,h:46,power:V.nebula.power,until:b.nebulaUntil,speed:2.6,angle:0};
     else b.blades.nebula.until=b.nebulaUntil;
   }
-  const phase=now<b.phaseUntil;
+  if(mod.own.centrifugal&&player.speed){
+    const v=V.centrifugal,sp=Math.hypot(player.speed.x,player.speed.y),t=sp>.5?nearestEnemy(player,1e5):null;
+    if(t){
+      const dx=t.x-player.pos.x,dy=t.y-player.pos.y,d=Math.hypot(dx,dy)||1,reach=(player.r||25)+(player.sw_r||0)+(player.sw_h||0)/2;
+      const deg=Math.acos(Math.max(-1,Math.min(1,(dx*player.speed.x+dy*player.speed.y)/(d*sp))))*180/Math.PI;
+      if(d-(t.r||0)<=reach&&deg>=v.minDeg&&deg<=v.maxDeg)speed*=1+v.speed;
+    }
+  }
+  const phase=now<b.phaseUntil||now<(b.stepUntil||0);
   const cleanse=now<b.cleanseUntil;
   return {speed,spin,length,phase,cleanse};
 }
@@ -275,6 +297,8 @@ export function applyBookResult(player,result,now){
     refundOne(r.longest?longest():r.id,r.ms,r.pct);
   }
   if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
+  if(result.mini&&Array.isArray(result.mini.up))s.mini={up:result.mini.up,a:result.mini.a,at:now};
+  if(typeof result.ward==='boolean')s.wardReady=result.ward;
   const f=result.flags||{};
   if(result.wallPassageMs)b.wallPassageUntil=now+result.wallPassageMs;
   if(f.nebula)b.nebulaUntil=now+f.nebula;
@@ -311,6 +335,7 @@ export function applyBookResult(player,result,now){
   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
   if(f.knotUsed)b.knotUsed=true;
   if(f.giantHunt)b.giantHuntUntil=now+f.giantHunt;
+  if(f.nearMiss)b.buffs.push({speed:V.nearMiss.speed,until:now+f.nearMiss});
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
   // X-Q03: boomerang hits shave its cooldown; excess carries to the next cast.
   if(mod.own.xQ03&&s.boomerang){

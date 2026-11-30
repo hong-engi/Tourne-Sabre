@@ -140,6 +140,9 @@ const SAINT_RUSH_RANGE=380,SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_SP
 // The blade sprite points along local -y, rotated by e.angle (see swordHits).
 function saintSwordDir(e){return -(e.angle||0)-Math.PI/2;}
 function saintSword(dual){return {sw_r:30+((dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H)-155)/2,sw_w:SAINT_SWORD_W,sw_h:dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H,dual:!!dual};}
+// Types that wind up and dash, and types that fire projectiles (for augments that read those states).
+const DASHERS=new Set(['charger','lancer','leech','hound','salamander','sculptor','gatekeeper','duelist','swordsaint','stormray','crab']);
+const SHOOTERS=new Set(['spitter','lancer','sickler','lantern','seeder','roller','shotbug','snail','masker','decoy','duelist','alchemist','swordsaint','forge','forgeTurret','stormray','crab']);
 const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
   shellback(A,e,c){
@@ -321,7 +324,9 @@ const AI={
       e.linkIds=hurt.map(o=>o.id);e.linkId=e.linkIds[0];
       if (now>=(e.linkHealAt||0)) {
         e.linkHealAt=now+250;
-        for (const t of hurt) t.hp=Math.min(t.hpmax,t.hp+Math.max(1,Math.round(t.hpmax*.03)));
+        let healed=0;
+        for (const t of hurt) {const before=t.hp;t.hp=Math.min(t.hpmax,t.hp+Math.max(1,Math.round(t.hpmax*.03)));healed+=t.hp-before;}
+        if (A.enemyHealed) A.enemyHealed(e,healed,now);
       }
       stop(e);return;
     }
@@ -1310,4 +1315,4 @@ function onPartKilled(A,parent,part,now){
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
 }
-module.exports={slagHitsForge,SPECS,AI,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff,saintSword};
+module.exports={slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff,saintSword};

@@ -103,6 +103,8 @@ const EXCLUSIVE = [
   {id:'ghostSlam',tree:'storm',name:'유체화 강타',tier:'gold',requires:'ghost',exclusive:true,vals:{power:3.2,radius:240,fullDistance:2350},description:'유체화가 끝나면 그동안 이동한 거리에 비례해 주변 적에게 최대 공격력의 320% 피해를 줍니다. 유체화의 기본 최대 속도로 3초간 이동한 거리에서 최대 위력에 도달합니다.'},
   {id:'igniteBurst',tree:'storm',name:'점화 폭발',tier:'silver',requires:'ignite',exclusive:true,vals:{intervalMs:3000},description:'점화에 걸린 적에게 다시 점화나 화상을 걸면 이전 화상의 남은 피해를 즉시 한꺼번에 줍니다. 같은 적에게는 3초에 한 번 발동합니다.'},
   {id:'snowRaid',tree:'lance',name:'눈표 급습',tier:'silver',requires:'markShot',exclusive:true,vals:{damage:.8},description:'눈표 재사용 돌진의 피해가 적이 잃은 체력에 비례해 최대 +80% 증가합니다.'},
+  {id:'wallShotBoost',tree:'lance',name:'검벽 투사체 강화',tier:'silver',requires:'swordWall',exclusive:true,vals:{cooldownCut:.1,boost:.3},description:'검벽을 통과한 내 투사체는 속도와 피해가 +30% 증가합니다. 투사체 하나당 한 번만 적용됩니다. 검벽의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'airFlip',tree:'storm',name:'공중 제비',tier:'silver',requires:'blink',exclusive:true,vals:{width:1.5},description:'점멸하면 평소 점멸 경로의 1.5배 폭 안에 있는 적 투사체도 지웁니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [

@@ -10,14 +10,9 @@ const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const {modifiers,stats,specFor,SKILLS,SPELLS}=rules,V=rules.AUGMENT_VALS;
 const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS),SPELL_IDS=new Set(SPELLS.map(s=>s.id));
 const def=id=>ALL.find(s=>s.id===id);
+const QUIET_PHASES=new Set(['hunt','recover','stunned','rest','cooled','exposed','open','closed','slow']);
 const NOT_SUMMON=new Set(['segment','decoy','balloonPart','drum']);
-let DASHERS=null,SHOOTERS=null;
-function typeSets(){
-  if (DASHERS) return;
-  const AI=require('./bestiary').AI,text=t=>String(AI[t]);
-  DASHERS=new Set(['charger'].concat(Object.keys(AI).filter(t=>/'(dash|lunge|rush|glide|dashSweep|pushDash|dashWindup)'/.test(text(t)))));
-  SHOOTERS=new Set(['spitter'].concat(Object.keys(AI).filter(t=>/addShot/.test(text(t)))));
-}
+const {DASHERS,SHOOTERS}=require('./bestiary');
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const kitFor=p=>rules.kitOf({skills:p.loadout,spells:p.spells});
 const H=p=>p.hpmax||100;
@@ -196,7 +191,7 @@ const methods={
     }
     if (f.t==='sanctum') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()});return;}
     if (f.t==='record') {sk.record={until:now+f.ms,taken:0,share:f.share,max:f.max,base:ctx.base};return;}
-    if (f.t==='clearShots') {for (const s of this.projectiles) if (s.owner==='enemy'&&Math.hypot(s.x-ctx.pos.x,s.y-ctx.pos.y)<f.r) s.until=0;return;}
+    if (f.t==='clearShots') {for (const s of this.projectiles) if (s.owner==='enemy'&&Math.hypot(s.x-ctx.pos.x,s.y-ctx.pos.y)<f.r) this.clearShot(s,ctx.id,now);return;}
     if (f.t==='decoy') {
       // One decoy per owner; it stays until enemies break it.
       for (const d of this.decoys) if (d.owner===ctx.id) d.until=now;
@@ -373,7 +368,7 @@ const methods={
         .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
       if (shot) {
         sk.icd.windlessZone=now+every(V.windlessZone.intervalMs);
-        shot.until=0;
+        this.clearShot(shot,id,now);
         this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
       }
     }
@@ -440,6 +435,12 @@ const methods={
   },
   // A shield that an enemy attack breaks: 단단한 껍질 speeds up, 파편 갑주 shoves and stuns.
   shieldBroke(p,id,sk,own,now){
+    if (own.shieldRetort) {
+      const v=V.shieldRetort,mod=modifiers(p.augments),base=this.skillBase(p,mod,sk,now);
+      if (base>0&&sk.absorbed>0) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'shieldRetort',shape:'circle',x:p.x,y:p.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,
+        power:Math.min(v.cap,sk.absorbed*v.share/base),base,hitIds:new Set(),aug:true});
+    }
+    sk.absorbed=0;
     if (own.hardShell) sk.flags.hardShell=V.hardShell.durationMs;
     if (own.shardMail) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'shardMail',tag:'shardMail',shape:'circle',x:p.x,y:p.y,r:V.shardMail.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:0,base:0,
       push:V.shardMail.push,pushOut:true,status:{stun:V.shardMail.stunMs},hitIds:new Set(),aug:true});
@@ -807,18 +808,24 @@ const methods={
             if (t&&near(t,s)<V.xW07.range) {const d=near(t,s)||1;vx=(t.x-s.x)/d*spd;vy=(t.y-s.y)/d*spd;}
             Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*V.xW07.damage),until:now+V.xW07.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
             this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-          } else s.until=0;
+          } else this.clearShot(s,id,now);
         }
       }
       for(const g of sk.shots)if(g.zone&&(g.left<=0||now>=g.until))g.zone.until=now;
       sk.shots=sk.shots.filter(g=>now<g.until&&g.left>0);
       this.periodicAugments(p,id,sk,mod,now);
       this.endOfEffects(p,id,sk,mod,now);
+      this.defenseTick(p,id,sk,mod,now,dt);
       if (sk.lvSeen===undefined) sk.lvSeen=p.lv||1;
       else this.levelAugments(p,id,sk,mod,now);
       // 점멸 dash: enemy shots that touch the player fly back at enemies.
       if (sk.reflectUntil>now) for (const s of this.projectiles) {
-        if (s.owner!=='enemy'||s.until<=now||Math.hypot(s.x-p.x,s.y-p.y)>(p.r||25)+(s.r||8)+40) continue;
+        if (s.owner!=='enemy'||s.until<=now) continue;
+        const reach=(p.r||25)+(s.r||8)+40,gap=Math.hypot(s.x-p.x,s.y-p.y);
+        if (gap>reach) {
+          if (mod.own.airFlip&&gap<=reach*V.airFlip.width) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});}
+          continue;
+        }
         const d=Math.hypot(s.x-p.x,s.y-p.y)||1;
         Object.assign(s,{owner:'player',sourceId:id,vx:(s.x-p.x)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),vy:(s.y-p.y)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),damage:Math.round(this.skillBase(p,mod,sk,now)*2),until:now+1600,hitIds:[],crit:!!mod.own.deadlyReflect});
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
@@ -835,7 +842,7 @@ const methods={
     // Statuses: bleed ticks.
     for (const e of this.enemies) {
       if (e.hp<=0||!(e.bleedUntil>0)||e.bleedTick>e.bleedUntil||e.bleedTick>now) continue;
-      e.bleedTick+=1000;
+      e.bleedTick+=this.dotGap(e,e.bleedBy,now);
       this.damageEnemy(e,e.bleedDamage,e.bleedBy,{flags:{bleed:true}},now);
     }
   },
@@ -944,9 +951,14 @@ const methods={
     for (const ev of damage) {
       const p=byId.get(String(ev.id));
       const state=p&&this.attackState.get(String(ev.id));
-      if (!p||!state) {out.push(ev);continue;}
+      if (!p||!state||ev.spread) {out.push(ev);continue;}
       const sk=this.sk(state),mod=modifiers(p.augments),own=mod.own,id=String(ev.id),h=H(p);
       let amount=ev.amount;
+      if (own.guardianAura&&sk.wardReady&&amount>0) {
+        sk.wardReady=false;sk.wardAt=now+V.guardianAura.intervalMs;
+        this.reward(id).hits.push({id:`ward-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
+        continue;
+      }
       // During the opening half-second, every received attack produces a counter.
       if (sk.parry&&now<sk.parry.until) {
         sk.parryAt=now;
@@ -982,7 +994,17 @@ const methods={
       amount=amount*(1-dr);
       if (own.toughen&&this.icd(sk,'toughen',V.toughen.intervalMs,now)) sk.toughUntil=now+V.toughen.durationMs;
       amount=Math.round(amount);
+      if (own.lifeLink&&amount>0) amount-=this.linkShare(p,id,sk,amount,now);
+      if (own.damageSpread&&amount>0) {
+        const v=V.damageSpread,limit=Math.round(h*v.hpShare);
+        if (amount>limit) {
+          const part=Math.round((amount-limit)/v.parts);
+          amount=limit;
+          sk.spread=(sk.spread||[]).concat(Array.from({length:v.parts},(_,i)=>({at:now+(i+1)*v.gapMs,amount:part})));
+        }
+      }
       const shield=p.shieldUntil>now?p.shield||0:0;
+      if (!(shield>0)) sk.absorbed=0;
       // 검막: damage breaking the veil shield never spills into HP.
       if (shield>0&&amount>shield&&sk.shieldSrc==='veil'&&now<sk.shieldSrcUntil) amount=shield;
       // A shield swallows the whole hit that breaks it (resolveDamage), so only an unshielded hit can be lethal.
@@ -1008,6 +1030,7 @@ const methods={
         this.invulnerableUntil.set(id,now+V.causalKnot.invulnerableMs);
       }
       if (oathBlock>0&&own.oathReturn) {sk.oathBlocked=(sk.oathBlocked||0)+oathBlock;sk.oathReturnUntil=sk.undyingUntil;}
+      if (shield>0&&amount>0) sk.absorbed=(sk.absorbed||0)+Math.round(amount*rules.incomingDamageScale(p));
       if (shield>0&&amount>0&&!(p.invulnerableUntil>now)&&Math.round(amount*rules.incomingDamageScale(p))>=shield) this.shieldBroke(p,id,sk,own,now);
       // Shield breaks (W03 X, F02 X).
       if (shield>0&&amount>=shield&&sk.shieldSrc&&now<sk.shieldSrcUntil) {
@@ -1023,6 +1046,17 @@ const methods={
         sk.shieldSrc=null;
       }
       const hpLoss=shield>0?0:amount;
+      if (own.quickAid&&hpLoss>0) sk.aid={amount:hpLoss,until:now+V.quickAid.windowMs};
+      if (hpLoss>0&&(own.grudge||own.bloodShield)) {
+        const before=p.hp||0,after=before-hpLoss;
+        if (own.bloodShield&&before>V.bloodShield.hpBelow*h&&after<=V.bloodShield.hpBelow*h&&this.icd(sk,'bloodShield',V.bloodShield.intervalMs,now))
+          this.giveShield({sk,player:p,now},V.bloodShield.shield*h,V.bloodShield.shieldMs);
+        if (own.grudge&&before>V.grudge.hpBelow*h&&after<=V.grudge.hpBelow*h&&this.icd(sk,'grudge',V.grudge.durationMs,now)) {
+          const ids=new Set();
+          for (const [k,t] of sk.attackers||[]) if (now-t<=V.grudge.recentMs) ids.add(k);
+          sk.grudge={until:now+V.grudge.durationMs,ids};
+        }
+      }
       if (own.lifeAnchor&&hpLoss>0&&(p.hp||0)-hpLoss>0&&(p.hp||0)-hpLoss<V.lifeAnchor.hpBelow*h&&!(sk.anchor&&now<sk.anchor.until)&&this.icd(sk,'lifeAnchor',V.lifeAnchor.intervalMs,now))
         sk.anchor={x:p.x,y:p.y,born:now,until:now+V.lifeAnchor.durationMs};
       if (sk.record&&now<sk.record.until) sk.record.taken+=hpLoss;
@@ -1033,7 +1067,27 @@ const methods={
         }
       if (amount>0) out.push(Object.assign({},ev,{amount}));
     }
+    for (const p of players) {
+      const st=this.attackState.get(String(p._id)),q=st&&st.sk&&st.sk.spread;
+      if (!q||!q.length) continue;
+      st.sk.spread=q.filter(part=>{
+        if (now<part.at) return true;
+        out.push({id:String(p._id),amount:part.amount,source:'spread',spread:true});
+        return false;
+      });
+    }
     return out;
+  },
+  // 생명 공유: the nearest decoy (or sword turret) takes its share of a hit.
+  linkShare(p,id,sk,amount,now){
+    let best=null,gap=Infinity;
+    for (const d of this.decoys) if (d.owner===id&&now<d.until&&d.hp>0&&near(d,p)<gap) {gap=near(d,p);best=d;}
+    const t=sk.turrets;
+    if (t&&now-t.at<1500) for (const q of t.pts) if (near(q,p)<gap) {gap=near(q,p);best={turret:true};}
+    if (!best) return 0;
+    const part=Math.round(amount*V.lifeLink.share);
+    if (best.id&&part>0) this.decoyDamage([{id:`decoy-${best.id}`,amount:part}],now);
+    return part;
   },
   // ----- per-attack bookkeeping -----
   // Extra multiplier and side effects for one sword strike. Returns the factor.
@@ -1050,6 +1104,10 @@ const methods={
     // weakSpot's crit chance joins the shared crit roll in enemies.js attack().
     if (own.balance&&sk.balanceReady&&this.icd(sk,'balance',V.balance.intervalMs,now)) {sk.balanceReady=false;ctx.extra+=V.balance.power;}
     if (own.healToHarm&&now<(sk.harmUntil||0)) factor*=V.healToHarm.damage;
+    if (own.slowReverse&&ctx.main&&sk.slowLoad&&sk.slowLoad.left>0&&now<sk.slowLoad.until) {
+      sk.slowLoad.left--;
+      this.applyStatus(e,{slow:[sk.slowLoad.factor,V.slowReverse.slowMs]},now,id,0);
+    }
     if (own.frostlet&&ctx.main&&this.icd(sk,'frostlet',V.frostlet.intervalMs,now)) this.applyStatus(e,{slow:[V.frostlet.slow,V.frostlet.slowMs]},now,id,0);
     if (own.combo5&&ctx.main&&ctx.thrust&&now-(sk.eyeDashAt||-Infinity)<V.combo5.windowMs&&e.combo5!==sk.eyeDashAt) {e.combo5=sk.eyeDashAt;ctx.extra+=V.combo5.power;}
     if (own.xF08&&ctx.main&&e.rootedBy===id&&e.rootedUntil>now&&!e.iceBroken) {e.iceBroken=true;ctx.extra+=V.xF08.power;}
@@ -1166,7 +1224,8 @@ const methods={
     if (sk.shieldSrc&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;
     if (own.healToHarm&&nonVampHeal>0) sk.harmUntil=now+V.healToHarm.durationMs;
     if (heal+nonVampExtra>0&&own.dawnForge) sk.forge=Math.min(V.dawnForge.cap*this.skillBase(player,mod,sk,now),(sk.forge||0)+(heal+nonVampExtra)*V.dawnForge.gain);
-    const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,flags:sk.flags};
+    const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,flags:sk.flags,
+      ...(own.miniShield&&sk.mini?{mini:{up:sk.mini.back.map(t=>now>=t),a:now/1000*V.miniShield.turnSpeed%(Math.PI*2)}}:{}),...(own.guardianAura?{ward:!!sk.wardReady}:{})};
     sk.pendingShield=0;sk.pendingShieldMs=0;sk.shieldAdd=0;sk.hpCost=0;sk.refunds=[];sk.flags={};
     return extra;
   },
@@ -1183,7 +1242,7 @@ const methods={
   // Batch 6 (kills, bosses, crowds, chains): multipliers on one hit.
   huntDamage(e,amount,credit,attacker,mod,info,now){
     const own=mod.own,flags=info.flags||{},dot=flags.burn||flags.bleed;
-    if (own.chainCollision||own.wallBang) {e.lastBy=credit;e.lastByAt=now;}
+    if (own.chainCollision||own.wallBang||own.chainKnock||own.collapse) {e.lastBy=credit;e.lastByAt=now;}
     if (own.segmentCut&&(info.hitTarget||e.body)) amount*=1+V.segmentCut.damage;
     if (own.chargeSnipe&&this.dashWindup(e)) amount*=1+V.chargeSnipe.damage;
     if (own.cloneSight&&this.enemies.some(o=>o.parentId===e.id&&o.type==='decoy'&&o.hp>0)) amount*=1+V.cloneSight.power;
@@ -1192,7 +1251,14 @@ const methods={
       if (n) amount*=1+Math.min(V.isolation.max,n*V.isolation.damage);
     }
     if (own.hazardReversal&&this.onHazard(attacker,now)) amount*=1+V.hazardReversal.damage;
-    const state=(own.battleHunger||own.endlessCombo)&&this.attackState.get(credit),sk=state&&this.sk(state);
+    if (own.counterWindow&&e.tier==='boss'&&now-(e.openAt??-Infinity)<=V.counterWindow.durationMs) amount*=1+V.counterWindow.damage;
+    const state=(own.battleHunger||own.endlessCombo||own.sustainedFire||own.grudge)&&this.attackState.get(credit),sk=state&&this.sk(state);
+    if (sk&&own.sustainedFire&&e.tier==='boss') {
+      const v=V.sustainedFire,s=sk.sustain&&now-sk.sustain.last<=v.resetMs?sk.sustain:(sk.sustain={start:now,last:now});
+      amount*=1+Math.min(v.max,Math.floor((now-s.start)/v.stepMs)*v.damage);
+      s.last=now;
+    }
+    if (sk&&own.grudge&&sk.grudge&&now<sk.grudge.until&&sk.grudge.ids.has(e.id)) amount*=1+V.grudge.damage;
     if (sk&&own.battleHunger&&!dot) {
       if (sk.hungerAt===undefined) sk.hungerAt=now;
       else if (now-sk.hungerAt>=V.battleHunger.idleMs) {amount*=1+V.battleHunger.damage;sk.hungerAt=now;}
@@ -1200,8 +1266,130 @@ const methods={
     if (sk&&own.endlessCombo&&info.sword) this.comboStep(attacker,credit,mod,sk,now);
     return Math.max(1,Math.round(amount));
   },
+  // 치유 방해: part of what a healer restores in its allies flows to the nearest knight.
+  enemyHealed(healer,amount,now){
+    if (!(amount>0)) return;
+    const v=V.healSiphon,taker=(this.lastPlayers||[]).filter(p=>p.hp>0&&modifiers(p.augments).own.healSiphon&&near(p,healer)<v.range)
+      .sort((a,b)=>near(a,healer)-near(b,healer))[0];
+    if (!taker) return;
+    const state=this.attackState.get(String(taker._id));if (!state) return;
+    const sk=this.sk(state),mod=modifiers(taker.augments),win=sk.siphon&&now-sk.siphon.at<v.intervalMs?sk.siphon:(sk.siphon={at:now,sum:0});
+    const room=Math.max(0,v.cap*(taker.hpmax||100)-win.sum),gain=Math.min(room,amount*v.share*mod.healScale);
+    if (gain<=0) return;
+    win.sum+=gain;
+    sk.pendingHeal=(sk.pendingHeal||0)+Math.round(gain);
+  },
+  noteAttacker(id,enemyId,now){
+    const st=this.attackState.get(id);if (!st) return;
+    const sk=this.sk(st),seen=sk.attackers||(sk.attackers=new Map());
+    seen.set(enemyId,now);
+    if (sk.grudge&&now<sk.grudge.until) sk.grudge.ids.add(enemyId);
+    if (seen.size>40) for (const [k,t] of seen) if (now-t>V.grudge.recentMs) seen.delete(k);
+  },
+  // An enemy shot the knight removed: 투사체 폭발 turns it into a blast.
+  clearShot(s,id,now){
+    s.until=0;
+    const p=this.playerInfo.get(id),mod=p&&modifiers(p.augments),state=mod&&mod.own.shotBurst&&this.attackState.get(id);
+    if (!state) return;
+    const v=V.shotBurst,base=this.skillBase(p,mod,this.sk(state),now);
+    this.reward(id).hits.push({id:`sb-${++this.sequence}`,x:s.x,y:s.y,damage:0,burst:'corpse'});
+    for (const e of [...this.enemies]) {
+      if (!(e.hp>0)||e.part||e.invulnUntil>now||near(e,s)>=v.radius+e.r||now<(e.shotBurstAt||0)) continue;
+      e.shotBurstAt=now+v.intervalMs;
+      this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'shotBurst',shard:true,fromX:s.x,fromY:s.y}},now);
+    }
+  },
+  // Guards that run every tick: 수호의 기운, 보호막 이월, 미니 방패, 전투 회피, 검벽 투사체 강화, 둔화 역전.
+  defenseTick(p,id,sk,mod,now,dt){
+    const own=mod.own,h=H(p);
+    if (own.guardianAura) {
+      if (sk.wardAt===undefined) sk.wardAt=now+V.guardianAura.intervalMs;
+      if (!sk.wardReady&&now>=sk.wardAt) sk.wardReady=true;
+    }
+    if (own.shieldCarry&&p.shield>0&&!(p.shieldUntil>now)) {
+      p.shieldCarry=Math.min(V.shieldCarry.cap*h,p.shield);
+      p.shield=0;
+    }
+    if (!(p.shield>0&&p.shieldUntil>now)) sk.absorbed=0;
+    if (own.miniShield) this.miniTick(p,id,sk,now,dt);
+    if (own.nearMiss) this.grazeTick(p,id,sk,now);
+    if (own.wallShotBoost) this.wallShotTick(id,now);
+    if (own.slowReverse) {
+      const slowed=this.slowOf(p,now)<1;
+      if (slowed&&!sk.slowedNow) sk.slowLoad={left:V.slowReverse.hits,until:now+V.slowReverse.windowMs,factor:this.slowOf(p,now)};
+      sk.slowedNow=slowed;
+    }
+  },
+  slowOf(p,now){
+    let f=p.slowUntil>now?p.slowFactor||1:1;
+    for (const hz of this.hazards) if (hz.effect==='slow'&&now>=hz.armAt&&now<=hz.until&&this.hazardTouches(hz,p.x,p.y,p.r||25,now)) f=Math.min(f,hz.force||.7);
+    return f;
+  },
+  // 미니 방패: two small shields circle the knight and each eats one enemy shot.
+  miniTick(p,id,sk,now,dt){
+    const v=V.miniShield,m=sk.mini||(sk.mini={back:Array(v.count).fill(0)});
+    for (const s of this.projectiles) {
+      if (s.owner!=='enemy'||s.until<=now||!(s.damage>0)||s.unblockable) continue;
+      const slow=s.slow||1,x0=s.x-(s.vx||0)*dt*slow,y0=s.y-(s.vy||0)*dt*slow;
+      for (let i=0;i<v.count;i++) {
+        if (now<m.back[i]) continue;
+        const a=now/1000*v.turnSpeed+i*Math.PI*2/v.count,x=p.x+Math.cos(a)*((p.r||25)+v.orbit),y=p.y+Math.sin(a)*((p.r||25)+v.orbit);
+        const dx=s.x-x0,dy=s.y-y0,len2=dx*dx+dy*dy,t=len2>0?Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/len2)):1;
+        if (Math.hypot(x0+dx*t-x,y0+dy*t-y)>v.radius+(s.r||8)) continue;
+        m.back[i]=now+v.regenMs;s.until=0;
+        this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+        break;
+      }
+    }
+  },
+  // 전투 회피: a shot that came close, missed and moved away.
+  grazeTick(p,id,sk,now){
+    const v=V.nearMiss,body=p.r||25;
+    for (const s of this.projectiles) {
+      if (s.owner!=='enemy'||!(s.damage>0)||s.until<=now) continue;
+      const gap=Math.hypot(s.x-p.x,s.y-p.y),reach=body+(s.r||8)+v.graze;
+      if (gap<=reach) {if (gap>body+(s.r||8)) s.grazeBy=id;continue;}
+      if (s.grazeBy!==id) continue;
+      s.grazeBy=null;
+      if (!(s.hitIds&&s.hitIds.includes(id))&&this.icd(sk,'nearMiss',v.intervalMs,now)) sk.flags.nearMiss=v.durationMs;
+    }
+  },
+  // 검벽 투사체 강화: a shot of mine that crosses my wall gets faster and stronger, once.
+  wallShotTick(id,now){
+    const walls=this.walls.filter(w=>w.owner===id&&!w.launched);
+    for (const s of this.projectiles) {
+      if (s.owner!=='player'||String(s.sourceId)!==id) continue;
+      const from=s.wallAt;
+      s.wallAt={x:s.x,y:s.y};
+      if (!walls.length||s.wallBoost||!from) continue;
+      if (!walls.some(w=>crossedWall(w,from,s))) continue;
+      const k=1+V.wallShotBoost.boost;
+      s.wallBoost=true;s.damage=Math.round(s.damage*k);s.vx*=k;s.vy*=k;
+    }
+  },
+  // 회복 반사: a heal hurts the enemies around the knight.
+  healEvent(p,amount,now=this.lastTime??0){
+    const mod=modifiers(p.augments),state=mod.own.healReflect&&amount>0&&this.attackState.get(String(p._id));
+    if (!state) return;
+    const v=V.healReflect,id=String(p._id),cap=Math.round(this.skillBase(p,mod,this.sk(state),now)*v.cap);
+    for (const e of [...this.enemies]) {
+      if (!(e.hp>0)||e.part||e.invulnUntil>now||near(e,p)>=v.radius+e.r) continue;
+      const win=e.healRef&&now-e.healRef.at<v.intervalMs?e.healRef:(e.healRef={at:now,sum:0});
+      const dmg=Math.min(cap-win.sum,Math.round(amount*v.power));
+      if (dmg<1) continue;
+      win.sum+=dmg;
+      this.damageEnemy(e,dmg,id,{flags:{aug:'healReflect',shard:true,fromX:p.x,fromY:p.y}},now);
+    }
+  },
+  statusKinds(e,now){
+    return (e.burnUntil>now)+(e.bleedUntil>now)+(e.skSlowUntil>now)+(e.stunUntil>now)+(e.exhaustUntil>now)+(e.seal&&e.seal.until>now?1:0)+(e.exposedUntil>now||e.exposeUntil>now?1:0);
+  },
+  dotGap(e,by,now){
+    const owner=by&&this.playerInfo.get(by);
+    if (!owner||!modifiers(owner.augments).own.stackBlast) return 1000;
+    return this.statusKinds(e,now)>=V.stackBlast.kinds?V.stackBlast.tickMs:1000;
+  },
   dashWindup(e){
-    typeSets();
     return (e.phase==='windup'||e.phase==='dashWindup')&&DASHERS.has(e.type);
   },
   onHazard(p,now){
@@ -1254,12 +1442,16 @@ const methods={
       this.dropOrb(e.x+Math.cos(a)*40,e.y+Math.sin(a)*40,v.xp);
     }
   },
-  huntKill(e,credit,killer,mod,sk,now,flags){
+  huntKill(e,credit,killer,mod,sk,now,flags,boost=1){
     const own=mod.own;
+    if (own.quickAid&&sk.aid&&now<sk.aid.until) {
+      sk.pendingHeal=(sk.pendingHeal||0)+Math.round(sk.aid.amount*V.quickAid.heal*boost*mod.healScale);
+      sk.aid=null;
+    }
     if (own.battleHunger) sk.hungerAt=now;
     if (own.bossLoot&&e.tier==='boss') this.lootDrop(e,now);
     if (own.elitePredator&&e.tier==='elite') {
-      sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.elitePredator.heal*(killer.hpmax||100)*mod.healScale);
+      sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.elitePredator.heal*boost*(killer.hpmax||100)*mod.healScale);
       sk.refunds.push({allSkills:true,pct:1});
     }
     if (own.giantHunt&&e.big) {
@@ -1268,7 +1460,7 @@ const methods={
       sk.buffs=sk.buffs.filter(b=>b.until>now);
       sk.flags.giantHunt=v.durationMs;
     }
-    if (own.preyMark&&e.preyBy===credit) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.preyMark.heal*(killer.hpmax||100)*mod.healScale);
+    if (own.preyMark&&e.preyBy===credit) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.preyMark.heal*boost*(killer.hpmax||100)*mod.healScale);
     if (own.corpseFrost) {
       const v=V.corpseFrost,ticks=Math.max(1,Math.round(v.durationMs/v.intervalMs));
       this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'corpseFrost',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,every:v.intervalMs,ticksLeft:ticks,until:now+v.durationMs,
@@ -1276,40 +1468,46 @@ const methods={
     }
     if (own.soulFlame&&flags.aug!=='soulFlame') {
       const v=V.soulFlame,t=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!(o.invulnUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e))[0];
-      if (t) this.damageEnemy(t,Math.max(1,Math.round(this.skillBase(killer,mod,sk,now)*v.power)),credit,{flags:{aug:'soulFlame',shard:true,fromX:e.x,fromY:e.y}},now);
+      if (t) this.damageEnemy(t,Math.max(1,Math.round(this.skillBase(killer,mod,sk,now)*v.power*boost)),credit,{flags:{aug:'soulFlame',shard:true,fromX:e.x,fromY:e.y}},now);
     }
     if (own.killChain&&flags.aug!=='killChain') {
       const v=V.killChain,kills=(sk.chainKills||[]).filter(t=>now-t<=v.windowMs);
       kills.push(now);sk.chainKills=kills;
       if (kills.length>=v.kills&&this.icd(sk,'killChain',v.intervalMs,now)) {
         sk.chainKills=[];
-        this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'killChain',shape:'circle',x:killer.x,y:killer.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power,
+        this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'killChain',shape:'circle',x:killer.x,y:killer.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power*boost,
           base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true});
       }
     }
     if (own.recycleShot&&flags.aug!=='recycleShot') {
-      typeSets();
       if (e.shooter||SHOOTERS.has(e.type)) {
         const v=V.recycleShot,aimed=Math.hypot(e.aimX||0,e.aimY||0)>.1,a=aimed?Math.atan2(e.aimY,e.aimX):Math.atan2(killer.y-e.y,killer.x-e.x),base=this.skillBase(killer,mod,sk,now);
         for (let i=0;i<v.count;i++) {
           const t=a+(i-(v.count-1)/2)*v.spread/Math.max(1,v.count-1)*2;
           this.projectiles.push({id:`s-${++this.sequence}`,owner:'player',sourceId:credit,kind:'guardianOrb',x:e.x,y:e.y,vx:Math.cos(t)*v.speed,vy:Math.sin(t)*v.speed,r:v.radius,
-            damage:Math.max(1,Math.round(base*v.power)),until:now+v.flightMs,aug:'recycleShot'});
+            damage:Math.max(1,Math.round(base*v.power*boost)),until:now+v.flightMs,aug:'recycleShot'});
         }
       }
     }
   },
   // Pushed enemies: 충돌 연쇄 (into another enemy) and 벽 꿍 (into the map edge).
   pushTick(now){
-    const edge=rules.worldLimit(this.mode),v=V.wallBang,c=V.chainCollision;
+    const edge=rules.worldLimit(this.mode),v=V.wallBang,c=V.chainCollision,k=V.chainKnock;
     for (const e of this.enemies) {
       if (!(e.hp>0)) continue;
+      if (e.tier==='boss') {
+        if (e.phSeen!==e.phase) {
+          if (e.phase==='recover'&&e.phSeen&&!QUIET_PHASES.has(e.phSeen)) e.openAt=now;
+          e.phSeen=e.phase;
+        }
+      }
       const vx=e.pushVx||0,vy=e.pushVy||0;
-      if (Math.hypot(vx,vy)<Math.min(v.minSpeed,c.minSpeed)) {if (e.bang) e.bang=null;continue;}
+      if (Math.hypot(vx,vy)<Math.min(v.minSpeed,c.minSpeed,k.minSpeed)) {if (e.bang) e.bang=null;continue;}
       if (e.fixed||e.part) continue;
       if (!e.bang) {
         if (now<(e.bangSkip||0)) continue;
         e.bang={by:e.lastBy&&now-(e.lastByAt||0)<1000?e.lastBy:null,hit:false};
+        if (e.bang.by&&e.tier!=='boss') this.pushWave(e,e.bang.by,now);
       }
       const by=e.bang.by,pusher=by&&this.playerInfo.get(by),pm=pusher&&modifiers(pusher.augments);
       if (!pm) continue;
@@ -1322,7 +1520,51 @@ const methods={
           this.applyStatus(t,{stun:c.stunMs},now,by,0);
         }
       }
+      if (pm.own.chainKnock&&!e.bang.knocked&&(e.bang.depth||0)<k.maxChain&&Math.hypot(vx,vy)>=k.minSpeed) {
+        const group=e.bang.group||(e.bang.group=new Set([e.id]));
+        const other=this.enemies.find(x=>!group.has(x.id)&&x.hp>0&&!x.part&&!x.fixed&&near(x,e)<(x.r||20)+(e.r||20)+4);
+        if (other) this.knockChain(e,other,by,pusher,pm,now);
+      }
     }
+    for (const [id,state] of this.attackState) if (state.sk&&state.sk.collapse) this.collapseTick(id,state.sk,now);
+  },
+  // 연쇄 넉백: a shoved enemy hands its push to the one it hits.
+  knockChain(e,other,by,pusher,pm,now){
+    const state=this.attackState.get(by);if (!state) return;
+    const sk=this.sk(state),k=V.chainKnock,group=e.bang.group;
+    e.bang.knocked=true;group.add(other.id);
+    const carry=k.carry*(other.tier==='boss'?.35:1)/Math.max(.5,other.mass||1)*Math.max(.5,e.mass||1);
+    other.pushVx=(other.pushVx||0)+(e.pushVx||0)*carry;other.pushVy=(other.pushVy||0)+(e.pushVy||0)*carry;
+    other.staggerUntil=Math.max(other.staggerUntil||0,now+300);
+    this.damageEnemy(other,Math.max(1,Math.round(this.skillBase(pusher,pm,sk,now)*k.power)),by,{flags:{aug:'chainKnock',fromX:e.x,fromY:e.y}},now);
+    if (other.hp>0) other.bang={by,hit:false,depth:(e.bang.depth||0)+1,group};
+  },
+  // 중심 붕괴: enough enemies shoved at once get pulled together, then burst.
+  pushWave(e,by,now){
+    const pusher=this.playerInfo.get(by),pm=pusher&&modifiers(pusher.augments);
+    if (!pm||!pm.own.collapse) return;
+    const state=this.attackState.get(by);if (!state) return;
+    const sk=this.sk(state),v=V.collapse;
+    let w=sk.wave;
+    if (!w||now-w.t0>v.windowMs) w=sk.wave={t0:now,ids:new Set(),done:false};
+    w.ids.add(e.id);
+    if (w.done||w.ids.size<v.targets||now<(sk.collapseAt||0)) return;
+    const list=[...w.ids].map(id=>this.byId(id)).filter(o=>o&&o.hp>0);
+    if (list.length<v.targets) return;
+    w.done=true;sk.collapseAt=now+v.intervalMs;
+    const cx=list.reduce((a,o)=>a+o.x,0)/list.length,cy=list.reduce((a,o)=>a+o.y,0)/list.length;
+    sk.collapse={ids:list.map(o=>o.id),at:now+v.delayMs,cx,cy,last:now,base:this.skillBase(pusher,pm,sk,now)};
+    this.zones.push({id:`z-${++this.sequence}`,owner:by,skill:'gravityWell',shape:'circle',x:cx,y:cy,r:120,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+v.delayMs,power:0,base:0,hitIds:new Set(),aug:true});
+  },
+  collapseTick(id,sk,now){
+    const c=sk.collapse,live=c.ids.map(i=>this.byId(i)).filter(o=>o&&o.hp>0);
+    const rest=Math.max(1,c.at-c.last),step=Math.min(1,(now-c.last)/rest);
+    c.last=now;
+    for (const o of live) if (o.tier!=='boss'&&!o.fixed) {o.x+=(c.cx-o.x)*step;o.y+=(c.cy-o.y)*step;o.pushVx=0;o.pushVy=0;}
+    if (now<c.at) return;
+    sk.collapse=null;
+    this.reward(id).hits.push({id:`col-${++this.sequence}`,x:c.cx,y:c.cy,damage:0,burst:'corpse'});
+    for (const o of live) this.damageEnemy(o,Math.max(1,Math.round(c.base*V.collapse.power)),id,{flags:{aug:'collapse',fromX:c.cx,fromY:c.cy}},now);
   },
   wallBangHit(e,by,pusher,pm,now){
     const state=this.attackState.get(by);if (!state) return;
@@ -1347,22 +1589,22 @@ const methods={
   onSkillKill(e,credit,killer,mod,now,flags,info){
     if (!mod||!killer) return;
     const state=this.attackState.get(credit);if (!state) return;
-    const sk=this.sk(state),own=mod.own;
-    if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',V.scarCollector.intervalMs,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.scarCollector.heal*(killer.hpmax||100)*mod.healScale);
+    const sk=this.sk(state),own=mod.own,boost=(info&&info.killBoost)||1;
+    if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',V.scarCollector.intervalMs,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.scarCollector.heal*boost*(killer.hpmax||100)*mod.healScale);
     if (own.doom&&!(flags&&flags.aug)&&this.icd(sk,'doom',V.doom.intervalMs,now))
-      this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power,base:stats(killer.lv||1,killer.augments).damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
+      this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power*boost,base:stats(killer.lv||1,killer.augments).damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
     if (own.splitFragments) (sk.flags.frag||(sk.flags.frag=[])).push({x:Math.round(e.x),y:Math.round(e.y)});
     if (own.tipBlast&&info&&info.tip&&!(flags&&flags.aug)) {
       const v=V.tipBlast;
-      this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'tipBlast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power,
+      this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'tipBlast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power*boost,
         base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true});
     }
     if (own.xD03&&flags&&flags.smite) sk.refunds.push({id:'smite',ms:V.xD03.refundMs});
-    this.huntKill(e,credit,killer,mod,sk,now,flags||{});
+    this.huntKill(e,credit,killer,mod,sk,now,flags||{},boost);
     if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
       const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);
       for (let i=0,n=Math.min(v.max,e.critHits||0);i<n;i++) this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'critChainBlast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now+i*v.gapMs,nextAt:now+i*v.gapMs,
-        ticksLeft:1,until:now+i*v.gapMs+300,power:v.power,base,hitIds:new Set(),aug:true});
+        ticksLeft:1,until:now+i*v.gapMs+300,power:v.power*boost,base,hitIds:new Set(),aug:true});
     }
   },
   skillBladeAllowed(blade,player,mod,castState){

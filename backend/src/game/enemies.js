@@ -1,6 +1,6 @@
 const {AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
-const {CollisionWorld}=require('./collisions');
+const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
 const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
@@ -219,7 +219,7 @@ const SERVER_ONLY=new Set(['ventHazard','ventFrom','ventSweep','sparkAt','slagAt
   'staggerUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
-  'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt',
+  'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt',
   'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -646,6 +646,8 @@ class EnemyArena {
       }
       state.battleRhythmKills=kills;
     }
+    const summoned=/(^|\/)(turret|clone)-\d+/.test(String(info.blade||(info.flags&&info.flags.blade)||'')),boost=mod?.own.summonBoost&&summoned?1+V.summonBoost.power:1;
+    info={...info,killBoost:boost};
     // A bomber cut down before its fuse runs out is defused: no blast.
     this.onSkillKill(e,credit,killer,mod,now,info.flags,info);
     // 들불: the fire jumps to the two nearest enemies within 220.
@@ -677,7 +679,7 @@ class EnemyArena {
       const v=V.overkill;
       const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&!(o.invulnUntil>now)&&!TYPES[o.type].sharesHp)
         .sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,v.targets);
-      const total=Math.round(info.overkill*v.power);
+      const total=Math.round(info.overkill*v.power*boost);
       targets.forEach((target,i)=>{
         const amount=Math.floor(total/targets.length)+Number(i<total%targets.length);
         this.damageEnemy(target,amount,credit,{critRolled:true,flags:{lightning:true,aug:'overkill',fromX:e.x,fromY:e.y}},now);
@@ -685,13 +687,13 @@ class EnemyArena {
     }
     if (mod && mod.chainReaction && (!generated || flags.aug==='chain1')) {
       const second=flags.aug==='chain1';
-      const amount=Math.round(stats(killer.lv||1,killer.augments).damage*mod.damageScale*(second?V.chainReaction.secondPower:V.chainReaction.power));
+      const amount=Math.round(stats(killer.lv||1,killer.augments).damage*mod.damageScale*(second?V.chainReaction.secondPower:V.chainReaction.power)*boost);
       if (r) r.hits.push({id:`${e.id}-chain`,x:e.x,y:e.y,damage:0,burst:'corpse'});
       for (const other of [...this.enemies]) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<V.chainReaction.radius+other.r) this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:second?'chain2':'chain1'}},now);
     }
     if (mod && mod.corpseBomb>0 && !generated) {
       // 시체 폭발: 200% of the killer's attack.
-      const amount=Math.round(stats(killer.lv||1,killer.augments).damage*mod.damageScale*mod.corpseBomb);
+      const amount=Math.round(stats(killer.lv||1,killer.augments).damage*mod.damageScale*mod.corpseBomb*boost);
       if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'corpse'});
       for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<V.corpseBomb.radius) this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:'corpse'}},now);
     }
@@ -724,7 +726,9 @@ class EnemyArena {
     if (!found) return;
     const e=TYPES[found.type].sharesHp?this.byId(found.parentId)||found:found;
     const p=this.playerInfo.get(String(playerId))||(this.lastPlayers||[]).find(q=>String(q._id)===String(playerId));
-    if (p&&modifiers(p.augments).own.revengeBlade) (e.revenge||(e.revenge={}))[String(playerId)]=now+V.revengeBlade.durationMs;
+    const own=p&&modifiers(p.augments).own;
+    if (own&&own.revengeBlade) (e.revenge||(e.revenge={}))[String(playerId)]=now+V.revengeBlade.durationMs;
+    if (own&&own.grudge) this.noteAttacker(String(playerId),e.id,now);
   }
   // Exhausted enemies hit softer.
   outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1));}
@@ -816,7 +820,7 @@ class EnemyArena {
   // An enemy shot stopped by the player: 반사 sends it back, otherwise it is gone.
   swatShot(s,id,origin,mod,base,now,normal) {
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-    if (!mod.parry) {s.until=0;return;}
+    if (!mod.parry) {this.clearShot(s,id,now);return;}
     s.crit=!!mod.own.deadlyReflect;
     if (s.batted) {
       // A batted wheel flies away from the player, whatever the blade's spin.
@@ -1261,7 +1265,7 @@ class EnemyArena {
     }
     for (const e of this.enemies) {
       if (e.hp<=0 || !(e.burnUntil>now) || now<e.burnTick) continue;
-      e.burnTick+=1000;
+      e.burnTick+=this.dotGap(e,e.burnBy,now);
       this.damageEnemy(e,e.burnDamage,e.burnBy,{flags:{burn:true}},now);
     }
     this.enemies=this.enemies.filter(e=>e.hp>0);
@@ -1495,7 +1499,23 @@ class EnemyArena {
       if(e&&mod.own.rearGuard)this.rearGuard(player,e,event,now);
       // Thorns: body hits are cut by 80% and every bump hits back.
       const raw=e?this.outgoing(e,event.amount,now):event.amount;
-      damage.push({id:event.id,amount:mod?Math.max(1,Math.round(raw*mod.contactTaken)):raw,source:e?`${e.type}:contact`:'contact'});
+      let taken=mod?mod.contactTaken:1;
+      if (e&&mod) {
+        const movable=!e.fixed&&!TYPES[e.type].fixed&&e.type!=='segment'&&!DASH_PHASES.has(e.phase);
+        if (mod.own.collisionRebound) {
+          taken*=1-V.collisionRebound.cut;
+          if (movable) {
+            const extra=ENEMY_PUSHBACK/Math.max(.6,e.mass||1)*(V.collisionRebound.push-1);
+            e.pushVx=(e.pushVx||0)+event.nx*extra;e.pushVy=(e.pushVy||0)+event.ny*extra;
+          }
+        }
+        if (mod.own.preemptiveBump&&now>=(e.preemptAt||0)&&Math.hypot(player.intentVx||0,player.intentVy||0)>Math.hypot(e.vx||0,e.vy||0)) {
+          taken*=1-V.preemptiveBump.cut;
+          e.preemptAt=now+V.preemptiveBump.intervalMs;
+          this.applyStatus(e,{stun:V.preemptiveBump.stunMs},now,event.id,0);
+        }
+      }
+      damage.push({id:event.id,amount:mod?Math.max(1,Math.round(raw*taken)):raw,source:e?`${e.type}:contact`:'contact'});
       if(e)this.markRevenge(event.id,e.id,now);
       if(mod?.thorns&&e){
         this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments).damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
@@ -1542,6 +1562,14 @@ class EnemyArena {
     // First beat: the first main-blade hit after 3s without one.
     let firstBeat=mod.firstBeat && now-state.lastHitAt>=V.firstBeat.idleMs;
     const blades=bladePoses(player,this,now);this.attackSerial++;
+    if (mod.own.lifeLink) {
+      const pts=[];
+      for (const [name,poses] of blades) {
+        const q=/^turret-\d+$/.test(name)&&poses[poses.length-1];
+        if (q&&Number.isFinite(q.x)&&Number.isFinite(q.y)) pts.push({x:q.x,y:q.y});
+      }
+      this.sk(state).turrets={at:now,pts};
+    }
     const alive=new Set(this.enemies.map(e=>e.id));
     for (const key of state.touching.keys()) if (!alive.has(key.split('|')[1])||(key.includes('|thrust:')&&now-state.touching.get(key)>1000)) state.touching.delete(key);
     const turretStates=state.turretStates||(state.turretStates=new Map());
@@ -1861,7 +1889,7 @@ class EnemyArena {
         if (!hitShot) continue;
         if (s.batable) {this.batShot(s,id,player,base,now);continue;}
         if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,now);break;}
-        if (s.swattable&&!mod.parry&&!mod.own.shards) {s.until=0;this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
+        if (s.swattable&&!mod.parry&&!mod.own.shards) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
         if (mod.own.shards) this.shatterShot(s,id,base,now);
         if (mod.parry&&!sturdy) this.swatShot(s,id,player,mod,base,now);
       }
@@ -1909,7 +1937,7 @@ class EnemyArena {
     return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
       heal,healFeedback,
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
-      dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,...(orbs?{orbs:orbs.up.slice()}:{})};
+      dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
   }
   // Follow-ups of a critical sword hit (critHeal/critChain/critShock/critBurst).
   critEffects(id,player,state,mod,e,at,damage,base,nx,ny,now) {

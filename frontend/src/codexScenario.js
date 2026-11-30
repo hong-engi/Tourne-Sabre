@@ -24,6 +24,12 @@ export const SITUATIONS={
 
 // Hand-picked situations, on top of what the description implies.
 const OVERRIDES={
+  healSiphon:{crowd:true},stackBlast:{crowd:true},grudge:{crowd:true},sustainedFire:{crowd:true},summonBoost:{augments:['turretTwin'],crowd:true},
+  chainKnock:{crowd:true},collapse:{crowd:true},counterWindow:{boss:true},overhealShield:{spells:['heal'],lowHp:.6,crowd:true},
+  shieldRetort:{spells:['barrier'],crowd:true,bigHit:true},damageSpread:{crowd:true,bigHit:true},bloodShield:{crowd:true},guardianAura:{crowd:true,shooters:true},
+  shieldCarry:{spells:['barrier'],crowd:true},lifeLink:{augments:['turretTwin'],crowd:true},quickAid:{lowHp:.5,crowd:true},healReflect:{spells:['heal'],lowHp:.5,crowd:true},
+  nearMiss:{shooters:true},collisionRebound:{crowd:true},preemptiveBump:{crowd:true},ghostStep:{crowd:true},anchorWeight:{crowd:true},sharpTurn:{crowd:true},
+  miniShield:{shooters:true},shotBurst:{shooters:true},slowReverse:{crowd:true},centrifugal:{crowd:true},
   lightWrist:{far:true},bloodiedBlade:{enemyLowHp:.12,crowd:true},ironOrbit:{augments:['doubleEdge','extraBlade'],crowd:true},
   closeCombat:{crowd:true},overloadSpin:{skills:['giant','accel'],cooldowns:true},decisiveHit:{crowd:true},
   criticalOpening:{spells:['exhaust'],crowd:true},bleedingEdge:{augments:['critEdge'],crowd:true},
