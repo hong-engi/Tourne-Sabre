@@ -1206,12 +1206,10 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       ctx.fillStyle=`rgba(${slashTint},.08)`;ctx.fill();
       ctx.strokeStyle=`rgba(${slashTint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
       if(h.redSabre){
-        // The swing itself is the effect: a real sword sweeping the cone with a
-        // few fading afterimages, plus only a thin red edge where it has cut.
+        // The swing itself is the effect: a red enemy sword sweeping the cone
+        // with a few fading afterimages and no trailing arc line.
         const dir=h.sweepReverse?-1:1;
-        ctx.beginPath();ctx.arc(0,0,h.length*.92,h.sweepReverse?cur:Math.max(a0,cur-.9),h.sweepReverse?Math.min(a1,cur+.9):cur);
-        ctx.strokeStyle=`rgba(${slashTint},.7)`;ctx.lineWidth=2.5;ctx.stroke();
-        ctx.filter='sepia(.45) saturate(1.8) hue-rotate(-25deg)';
+        ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
         for(let k=reduced?0:3;k>=0;k--){
           const at=cur-dir*k*.16;
           if(at<a0-.01||at>a1+.01)continue;

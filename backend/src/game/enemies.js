@@ -219,6 +219,8 @@ class EnemyArena {
     this.nextPvpBossAt = 0;
     this.pvpEliteIndex = 0;
     this.pvpBossIndex = 0;
+    // Elite order is shuffled once per run so threat 3 is not always the same elite.
+    this.eliteOrder = null;
     this.bossKills = [];
     this.enemies = [];
     this.projectiles = [];
@@ -400,6 +402,15 @@ class EnemyArena {
       if (now>=b.nextAt) {b.nextAt+=b.every;out.push({id:b.id,amount:b.damage,source:b.source});}
     }
     return out;
+  }
+  // Threat 3, 8, 13 each get a different elite, in an order shuffled per run.
+  eliteFor(m){
+    if (!this.eliteOrder) {
+      const o=bestiary.ELITES.slice();
+      for (let i=o.length-1;i>0;i--){const j=Math.floor(this.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
+      this.eliteOrder=o;
+    }
+    return this.eliteOrder[Math.floor((m-3)/5)%this.eliteOrder.length];
   }
   threat(now) {
     if (this.startedAt===null) return {level:1,elapsed:0};
@@ -769,7 +780,7 @@ class EnemyArena {
       this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];this.orbs=[];
       this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
-      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.attackState.clear();this.physics.clear();
+      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.attackState.clear();this.physics.clear();
       return [];
     }
     this.lastPlayers=living;
@@ -812,7 +823,8 @@ class EnemyArena {
           }
           const player = players[Math.floor(this.random()*players.length)];
           const a=this.random()*Math.PI*2,d=encounter.tier==='boss'?520:460;
-          const foe=this.spawn(player,encounter.type,now,{x:clampWorld(player.x+Math.cos(a)*d,this.mode,40),y:clampWorld(player.y+Math.sin(a)*d,this.mode,40)},m);
+          const type=encounter.tier==='elite'?this.eliteFor(m):encounter.type;
+          const foe=this.spawn(player,type,now,{x:clampWorld(player.x+Math.cos(a)*d,this.mode,40),y:clampWorld(player.y+Math.sin(a)*d,this.mode,40)},m);
           // Boss fights close the field into a ring around player and boss.
           if (encounter.tier==='boss') this.bossRing={x:(player.x+foe.x)/2,y:(player.y+foe.y)/2,r:BOSS_RING_R,from:BOSS_RING_FROM,born:now,shrinkMs:BOSS_RING_SHRINK_MS,bossId:foe.id};
         }
