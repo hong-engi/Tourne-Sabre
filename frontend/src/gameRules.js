@@ -65,7 +65,7 @@ const AUGMENTS = [
   {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',description:'경험치 결정이 평소의 두 배 거리에서 끌려옵니다. 경험치 획득량이 +25% 증가합니다.'},
   {id:'critEdge',tree:'lance',name:'치명 검식',tier:'silver',description:'검 적중의 치명타 확률이 +20% 증가합니다.'},
   {id:'keenEye',tree:'lance',name:'날카로운 눈',tier:'silver',stack:true,max:3,description:'검과 스킬 공격 모두 치명타 확률이 +10% 증가합니다.'},
-  {id:'heavyCrit',tree:'titan',name:'급소 가격',tier:'silver',stack:true,max:2,description:'치명타 피해 배율에 +0.5배가 더해집니다.'},
+  {id:'heavyCrit',tree:'titan',name:'급소 가격',tier:'silver',stack:true,max:2,description:'치명타 피해가 +50% 증가합니다.'},
   {id:'critTip',tree:'lance',name:'칼끝 급소',tier:'silver',description:'칼날 끝 20% 부분으로 적을 맞히면 치명타 확률이 +30% 증가합니다.'},
   {id:'critThrust',tree:'lance',name:'정밀 찌르기',tier:'silver',requires:'thrust',description:'찌르기 적중은 언제나 치명타가 됩니다. 찌르기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'5초 동안 피해를 받지 않았을 때의 체력 재생에 ×3배가 적용됩니다. 매초 최대 체력의 4.5%를 회복합니다.'},

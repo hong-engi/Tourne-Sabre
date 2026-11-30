@@ -463,7 +463,8 @@ class EnemyArena {
     if (credit && !(info.flags&&info.flags.crit)) {
       const attacker=this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
       if (mod && mod.allCritChance>0 && this.random()<mod.allCritChance) {
-        amount=Math.round(amount*mod.critDamage);
+        const excessCrit=Math.max(0,mod.allCritChance-1);
+        amount=Math.round(amount*(mod.critDamage+excessCrit*.5));
         info={...info,flags:{...(info.flags||{}),crit:true}};
       }
     }
