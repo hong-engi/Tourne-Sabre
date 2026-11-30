@@ -29,3 +29,5 @@ node --test tools/effect-images/server.test.js
 node --check tools/effect-images/server.js
 node --check tools/effect-images/app.js
 ```
+
+Entries with a valid `processing` manifest record also show a processed-result panel. It previews the GIF and reports the actual frame and sheet geometry, and the download button serves the processed PNG. Both processed routes require the manifest's exact ID-based output and preview paths; originals remain available.

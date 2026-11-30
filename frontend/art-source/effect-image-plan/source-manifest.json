@@ -1,0 +1,690 @@
+{
+  "01-saw-throw": {
+    "original_name": "12톱니 아이스 블루 원형 톱날.png",
+    "sha256": "06e3bae65e0e4deabf697b2cc8bd8ed10311da9b64c7ee5588d52b2468db51e0",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cell_bounds": [
+      [
+        329,
+        345,
+        915,
+        934
+      ]
+    ]
+  },
+  "02-ember-bloom": {
+    "original_name": "6프레임 불씨 꽃 애니메이션 스프라이트.png",
+    "sha256": "445efd82c19e2c5c78d862924f1430b876ca7cb6f1936ff73a5b580f91d14536",
+    "source_size": [
+      1536,
+      1024
+    ],
+    "source_grid": [
+      3,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        214,
+        209,
+        304,
+        304
+      ],
+      [
+        163,
+        159,
+        358,
+        360
+      ],
+      [
+        115,
+        112,
+        392,
+        403
+      ],
+      [
+        81,
+        51,
+        450,
+        455
+      ],
+      [
+        99,
+        81,
+        410,
+        428
+      ],
+      [
+        113,
+        110,
+        393,
+        394
+      ]
+    ]
+  },
+  "03-gravity-core": {
+    "original_name": "보라빛 소용돌이 에너지 스프라이트 시트.png",
+    "sha256": "96457b8fca948f5952ffa408b91cdfcaf1aed2a69aed0e8380e7835a3ad2f5bb",
+    "source_size": [
+      1536,
+      1024
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        336,
+        84,
+        730,
+        452
+      ],
+      [
+        57,
+        84,
+        432,
+        446
+      ],
+      [
+        361,
+        54,
+        714,
+        406
+      ],
+      [
+        49,
+        51,
+        440,
+        421
+      ]
+    ]
+  },
+  "04-blood-seal": {
+    "original_name": "픽셀 아트 피의 인장 X_rs.png",
+    "sha256": "f6f3529d67b9fe9c589043cd08837e4b98cad43f43bd758225b4937c98b9526c",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cell_bounds": [
+      [
+        272,
+        267,
+        1004,
+        917
+      ]
+    ]
+  },
+  "05-bomb-explosion": {
+    "original_name": "픽셀 폭발 애니메이션 스프라이트 시트.png",
+    "sha256": "431438874a91255e47d3d67f4ef9b99d9d2b51574cea50db345c192fff3539e3",
+    "source_size": [
+      1536,
+      1024
+    ],
+    "source_grid": [
+      3,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        183,
+        180,
+        348,
+        340
+      ],
+      [
+        144,
+        146,
+        367,
+        371
+      ],
+      [
+        83,
+        101,
+        406,
+        403
+      ],
+      [
+        83,
+        68,
+        457,
+        424
+      ],
+      [
+        111,
+        88,
+        409,
+        392
+      ],
+      [
+        127,
+        122,
+        373,
+        360
+      ]
+    ]
+  },
+  "06-smite-impact": {
+    "original_name": "픽셀 아트 번개 충격 스프라이트 시트.png",
+    "sha256": "e7b95fecf3263f3fb830c4d2a02eb4968ee2fd034c2023289eb4c906ac441cd5",
+    "source_size": [
+      1261,
+      1247
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        264,
+        250,
+        412,
+        417
+      ],
+      [
+        166,
+        157,
+        457,
+        495
+      ],
+      [
+        188,
+        95,
+        536,
+        482
+      ],
+      [
+        153,
+        135,
+        451,
+        457
+      ]
+    ]
+  },
+  "07-gatekeeper-slam": {
+    "original_name": "얼음 바위 충격 파편 스프라이트 시트.png",
+    "sha256": "c0fbc6b5bb8ebc2da3278f338a47d9d15187242b6274d60c9f3798f13ad6b389",
+    "source_size": [
+      1261,
+      1247
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        198,
+        186,
+        476,
+        461
+      ],
+      [
+        97,
+        135,
+        508,
+        501
+      ],
+      [
+        93,
+        86,
+        540,
+        499
+      ],
+      [
+        128,
+        130,
+        449,
+        438
+      ]
+    ]
+  },
+  "08-gatekeeper-crack": {
+    "original_name": "푸른 번개 균열 효과 스프라이트셋.png",
+    "sha256": "3f66860767b740fb61c3de45300d0994e4e068a575555bbd75e7b83aa06b972c",
+    "source_size": [
+      1774,
+      887
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        92,
+        217,
+        800,
+        302
+      ],
+      [
+        66,
+        166,
+        824,
+        341
+      ],
+      [
+        45,
+        116,
+        839,
+        345
+      ],
+      [
+        76,
+        141,
+        824,
+        313
+      ]
+    ]
+  },
+  "09-local-flame": {
+    "original_name": "픽셀 아트 불꽃 애니메이션 스프라이트 시트.png",
+    "sha256": "d64c6d52717f3b5e42d58780c569effe0d5c50b7111f5d3a8d50a17144156ad1",
+    "source_size": [
+      887,
+      1774
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        138,
+        333,
+        303,
+        794
+      ],
+      [
+        126,
+        224,
+        293,
+        794
+      ],
+      [
+        170,
+        287,
+        386,
+        752
+      ],
+      [
+        104,
+        417,
+        274,
+        751
+      ]
+    ]
+  },
+  "10-warden-chain": {
+    "original_name": "픽셀 아트 금속 체인 고리 두 개.png",
+    "sha256": "d7d6746d47e8de8ca26a8ccea6a9659f6409228927143c4e3e83bc081f7763ed",
+    "source_size": [
+      1774,
+      887
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cell_bounds": [
+      [
+        360,
+        247,
+        1418,
+        698
+      ]
+    ]
+  },
+  "11-mark-arrow": {
+    "original_name": "픽셀 아트 얼음 마법 화살 아이콘.png",
+    "sha256": "348bda9dee7c47876e002ebf5dba5e6ca8b67436bb10875e01e318503e4f46ab",
+    "source_size": [
+      887,
+      1774
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cell_bounds": [
+      [
+        259,
+        248,
+        630,
+        1582
+      ]
+    ]
+  },
+  "12-life-anchor": {
+    "original_name": "픽셀 아트 생명의 닻.png",
+    "sha256": "2b6db1a1770b7b828ec2904c46d41aa1cf61bbf15f2d273ea966f501aeb8b406",
+    "source_size": [
+      1024,
+      1536
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cell_bounds": [
+      [
+        133,
+        239,
+        892,
+        1435
+      ]
+    ]
+  },
+  "13-blink-rift": {
+    "original_name": "얼음빛 균열 에너지 스프라이트 시트.png",
+    "sha256": "0f3ea62a48c3bd0e535d8dd4996bcf947733782dc3864c47d8d6db9ef146b43f",
+    "source_size": [
+      1086,
+      1448
+    ],
+    "source_grid": [
+      3,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        152,
+        243,
+        245,
+        504
+      ],
+      [
+        96,
+        99,
+        245,
+        618
+      ],
+      [
+        38,
+        67,
+        279,
+        679
+      ],
+      [
+        84,
+        67,
+        287,
+        634
+      ],
+      [
+        125,
+        139,
+        244,
+        561
+      ],
+      [
+        115,
+        227,
+        214,
+        466
+      ]
+    ]
+  },
+  "14-execution-cross": {
+    "original_name": "얼음빛 X 슬래시 픽셀 애니메이션.png",
+    "sha256": "851a9b00c6a709978b7126067d1eedf252ce1c6ef33a9c41ac26c589ed1ab85c",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        189,
+        157,
+        493,
+        441
+      ],
+      [
+        126,
+        132,
+        496,
+        493
+      ],
+      [
+        90,
+        69,
+        556,
+        533
+      ],
+      [
+        138,
+        139,
+        470,
+        457
+      ]
+    ]
+  },
+  "15-critical-impact": {
+    "original_name": "빙결 에너지 참격 스프라이트 시트.png",
+    "sha256": "604723803d20c4fc00adcf1f7ac2860958aee8d1aa279ce1a0b9fb97d2521830",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        228,
+        200,
+        473,
+        419
+      ],
+      [
+        138,
+        145,
+        485,
+        461
+      ],
+      [
+        82,
+        70,
+        566,
+        519
+      ],
+      [
+        160,
+        159,
+        453,
+        428
+      ]
+    ]
+  },
+  "16-healing-mote": {
+    "original_name": "치유의 반짝임 픽셀 스프라이트.png",
+    "sha256": "7856dcf3d6e93597f4dc10cfccbe93550a94096636c4f063c0d8bb1184d72df9",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        274,
+        283,
+        352,
+        362
+      ],
+      [
+        202,
+        212,
+        426,
+        431
+      ],
+      [
+        171,
+        157,
+        461,
+        459
+      ],
+      [
+        212,
+        228,
+        390,
+        389
+      ]
+    ]
+  },
+  "17-shroom-teleport-mist": {
+    "original_name": "ChatGPT 이미지 2026년 11월 30일 오전 11_32_16-2.png",
+    "sha256": "5a3286523a1b25c51e700d0f9a5195eb65dbef981e39708c2e911a6ff7208d47",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        237,
+        275,
+        421,
+        435
+      ],
+      [
+        186,
+        216,
+        428,
+        451
+      ],
+      [
+        169,
+        160,
+        510,
+        467
+      ],
+      [
+        187,
+        200,
+        445,
+        458
+      ]
+    ]
+  },
+  "18-poison-bubble": {
+    "original_name": "ChatGPT 이미지 2026년 11월 30일 오전 11_32_15-1.png",
+    "sha256": "60843aac3972c40af2ff411841866c06162e4c3929428b92bbdcebad791d313d",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        263,
+        275,
+        366,
+        381
+      ],
+      [
+        216,
+        233,
+        406,
+        419
+      ],
+      [
+        221,
+        223,
+        418,
+        431
+      ],
+      [
+        244,
+        247,
+        395,
+        412
+      ]
+    ]
+  },
+  "19-bleed-droplet-variants": {
+    "original_name": "픽셀 아트 피 방울 아이콘 4종.png",
+    "sha256": "b47107e111a24dbe86a476ba8caaf490d5eca2fb252fab6dfc1c7127f3b93176",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cell_bounds": [
+      [
+        223,
+        176,
+        443,
+        477
+      ],
+      [
+        222,
+        128,
+        360,
+        528
+      ],
+      [
+        230,
+        161,
+        417,
+        438
+      ],
+      [
+        213,
+        158,
+        402,
+        468
+      ]
+    ]
+  },
+  "20-guardian-orb": {
+    "original_name": "픽셀 아트 얼음빛 수호자 오브.png",
+    "sha256": "5909a080c76a5e686f95b299e7b3f2c393386bce30f1359e1df89c6c67173005",
+    "source_size": [
+      1536,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cell_bounds": [
+      [
+        541,
+        274,
+        995,
+        744
+      ]
+    ]
+  }
+}

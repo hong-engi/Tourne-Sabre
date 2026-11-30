@@ -45,7 +45,10 @@ def compose(entry, fonts):
     draw = ImageDraw.Draw(sheet)
     draw.text((24, 18), entry["name"], font=title, fill="#eff8ff")
     draw.text((24, 56), entry["id"], font=small, fill="#8fbdca")
-    draw.text((24, 83), "시전자 그림은 맥락 참고용입니다. 생성할 것은 이펙트뿐입니다.",
+    asset_names = {'effect': '이펙트', 'body': '몸체 스프라이트', 'weapon': '무기',
+                   'projectile': '투사체', 'icon': '아이콘', 'tile': '타일'}
+    requested = asset_names.get(entry.get('asset_type', 'effect'), '요청한 스프라이트')
+    draw.text((24, 83), f"참고 그림은 맥락·재질 기준입니다. 생성할 것은 {requested}입니다.",
               font=small, fill="#b3c8d5")
     y = 118
     for heading, items in groups:
@@ -74,7 +77,10 @@ def compose(entry, fonts):
             draw.text((x + 14, cy + 220), Path(item["path"]).name,
                       font=small, fill="#6f93a5")
         y += math.ceil(len(items) / columns) * (card_h + gap)
-    draw.text((24, height - 34), "배경 패널·글자·시전자 본체는 생성 결과에 넣지 마세요.",
+    footer = "배경 패널·글자는 생성 결과에 넣지 마세요."
+    if entry.get('asset_type', 'effect') == 'effect':
+        footer += " 시전자 본체도 제외합니다."
+    draw.text((24, height - 34), footer,
               font=small, fill="#a6c7d4")
     sheet.save(BASE / entry["reference"])
 

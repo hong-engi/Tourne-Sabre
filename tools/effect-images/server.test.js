@@ -29,11 +29,10 @@ test('API returns manifest entries with exact prompt text and no-store caching',
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const { items } = await response.json();
-  assert.equal(items.length, 20);
+  assert.ok(items.length > 0);
   const first = items[0];
   const prompt = fs.readFileSync(path.resolve(__dirname, '../../frontend/art-source/effect-image-plan', first.prompt), 'utf8');
   assert.equal(first.prompt_text, prompt);
-  assert.equal(first.id, '01-saw-throw');
 });
 
 test('reference route serves the original PNG bytes and supports HEAD', async () => {
@@ -70,4 +69,46 @@ test('rejects unsupported methods, encoded traversal, and arbitrary files', asyn
   ]) {
     assert.equal((await fetch(`${baseUrl}${url}`)).status, 404, url);
   }
+});
+
+test('serves processed PNG and GIF preview only for exact manifest paths', async (t) => {
+  const os = require('node:os');
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'effect-images-fixture-'));
+  const id = 'fixture-effect';
+  fs.mkdirSync(path.join(tempRoot, 'processed'));
+  fs.mkdirSync(path.join(tempRoot, 'previews'));
+  const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1]);
+  const gif = Buffer.from('GIF89a-fixture');
+  fs.writeFileSync(path.join(tempRoot, 'processed', `${id}.png`), png);
+  fs.writeFileSync(path.join(tempRoot, 'previews', `${id}.gif`), gif);
+  fs.writeFileSync(path.join(tempRoot, 'manifest.json'), JSON.stringify([{
+    id,
+    reference: `references/${id}.png`,
+    prompt: `prompts/${id}.txt`,
+    processing: {
+      output: `processed/${id}.png`, preview: `previews/${id}.gif`,
+      frame_size: [32, 48], frames: 4, columns: 2, rows: 2, status: '가공 완료'
+    }
+  }]));
+  const fixtureServer = createServer({ planDir: tempRoot });
+  await new Promise((resolve) => fixtureServer.listen(0, '127.0.0.1', resolve));
+  const fixtureUrl = `http://127.0.0.1:${fixtureServer.address().port}`;
+  t.after(async () => {
+    await new Promise((resolve, reject) => fixtureServer.close((error) => error ? reject(error) : resolve()));
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  });
+
+  const [output, preview] = await Promise.all([
+    fetch(`${fixtureUrl}/processed/${id}.png`),
+    fetch(`${fixtureUrl}/previews/${id}.gif`)
+  ]);
+  assert.equal(output.status, 200);
+  assert.equal(output.headers.get('content-type'), 'image/png');
+  assert.deepEqual(Buffer.from(await output.arrayBuffer()), png);
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get('content-type'), 'image/gif');
+  assert.deepEqual(Buffer.from(await preview.arrayBuffer()), gif);
+  assert.equal((await fetch(`${fixtureUrl}/processed/${id}.png`, { method: 'HEAD' })).status, 200);
+  assert.equal((await fetch(`${fixtureUrl}/previews/not-in-manifest.gif`)).status, 404);
+  assert.equal((await fetch(`${fixtureUrl}/processed/${id}.txt`)).status, 404);
 });

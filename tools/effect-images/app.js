@@ -12,7 +12,12 @@
     imageLoading: byId('image-loading'), copyImage: byId('copy-image'), copyPrompt: byId('copy-prompt'),
     copyPromptQuick: byId('copy-prompt-quick'),
     prompt: byId('prompt-text'), promptFilename: byId('prompt-filename'), imageDownload: byId('image-download'),
-    promptDownload: byId('prompt-download'), story: byId('frame-story'), storyCount: byId('frame-story-count'),
+    promptDownload: byId('prompt-download'),
+    processedPanel: byId('processed-panel'), processedDownload: byId('processed-download'),
+    processedPreviewView: byId('processed-preview-view'), processedPreview: byId('processed-preview'),
+    processedLoading: byId('processed-loading'), processedFrameSize: byId('processed-frame-size'),
+    processedFrameCount: byId('processed-frame-count'), processedGridSize: byId('processed-grid-size'),
+    processedSheetSize: byId('processed-sheet-size'), story: byId('frame-story'), storyCount: byId('frame-story-count'),
     refContext: byId('reference-context'), refSubjects: byId('reference-subjects'),
     sourceList: byId('source-list'), itemId: byId('item-id'), crumbName: byId('crumb-name'),
     topIndex: byId('top-index'), toast: byId('toast'), previous: byId('prev-button'), next: byId('next-button')
@@ -130,6 +135,58 @@
     renderList();
     updateNavigation();
   }
+  async function renderProcessedResult(item) {
+    const processing = item.processing;
+    const outputPath = `processed/${item.id}.png`;
+    const previewPath = `previews/${item.id}.gif`;
+    const dimensionsValid = Array.isArray(processing && processing.frame_size)
+      && processing.frame_size.length === 2
+      && processing.frame_size.every((value) => Number.isInteger(value) && value > 0)
+      && Number.isInteger(processing.frames) && processing.frames > 0
+      && Number.isInteger(processing.columns) && processing.columns > 0
+      && Number.isInteger(processing.rows) && processing.rows > 0;
+    if (!processing || processing.output !== outputPath || processing.preview !== previewPath || !dimensionsValid) {
+      elements.processedPanel.hidden = true;
+      return;
+    }
+    const processedUrl = `/${outputPath}`;
+    const previewUrl = `/${previewPath}`;
+    elements.processedPanel.hidden = false;
+    elements.processedPreview.hidden = true;
+    elements.processedLoading.textContent = '가공 결과 확인 중…';
+    elements.processedLoading.hidden = false;
+    elements.processedDownload.href = processedUrl;
+    elements.processedDownload.download = `${item.id}-processed.png`;
+    elements.processedPreviewView.href = previewUrl;
+    elements.processedFrameSize.textContent = dimensions(processing.frame_size);
+    elements.processedFrameCount.textContent = `${processing.frames}장`;
+    elements.processedGridSize.textContent = `${processing.columns}열 × ${processing.rows}행`;
+    elements.processedSheetSize.textContent = dimensions([
+      processing.frame_size[0] * processing.columns,
+      processing.frame_size[1] * processing.rows
+    ]);
+    try {
+      const [outputResponse, previewResponse] = await Promise.all([
+        fetch(processedUrl, { method: 'HEAD', cache: 'no-store' }),
+        fetch(previewUrl, { method: 'HEAD', cache: 'no-store' })
+      ]);
+      if (selectedId !== item.id) return;
+      if (!outputResponse.ok || !previewResponse.ok) throw new Error('Missing processed files');
+      elements.processedPreview.onload = () => {
+        if (selectedId !== item.id) return;
+        elements.processedPreview.hidden = false;
+        elements.processedLoading.hidden = true;
+      };
+      elements.processedPreview.onerror = () => {
+        if (selectedId !== item.id) return;
+        elements.processedPanel.hidden = true;
+      };
+      elements.processedPreview.src = previewUrl;
+    } catch (_error) {
+      if (selectedId === item.id) elements.processedPanel.hidden = true;
+    }
+  }
+
   function renderDetail(item) {
     elements.loading.hidden = true;
     elements.error.hidden = true;
@@ -156,6 +213,7 @@
     elements.imageLoading.hidden = false;
     elements.imageLoading.textContent = '레퍼런스 불러오는 중…';
     elements.image.src = `/references/${encodeURIComponent(item.id)}.png`;
+    renderProcessedResult(item);
     elements.image.onload = () => {
       if (selectedId !== item.id) return;
       imageReadyId = item.id;

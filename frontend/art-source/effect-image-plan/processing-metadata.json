@@ -1,0 +1,2353 @@
+{
+  "01-saw-throw": {
+    "force_step": 11.0,
+    "detected_step": [
+      10.3365,
+      11.2936
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          622.0,
+          639.5
+        ],
+        "source_crop": [
+          270,
+          288,
+          974,
+          992
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.0,
+          "step_y": 11.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.33
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 1,
+    "colors": 15,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "02-ember-bloom": {
+    "force_step": 10.25,
+    "detected_step": [
+      9.9904,
+      10.0755
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -72,
+          -72,
+          584,
+          584
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 10.25,
+          "step_y": 10.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.498
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -72,
+          -72,
+          584,
+          584
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 10.25,
+          "step_y": 10.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.546
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -72,
+          -72,
+          584,
+          584
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 10.25,
+          "step_y": 10.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.48
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -72,
+          -72,
+          584,
+          584
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 10.25,
+          "step_y": 10.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.376
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -72,
+          -72,
+          584,
+          584
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 10.25,
+          "step_y": 10.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.458
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -72,
+          -72,
+          584,
+          584
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 10.25,
+          "step_y": 10.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.325
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "03-gravity-core": {
+    "force_step": 11.25,
+    "detected_step": [
+      11.2973,
+      11.2
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          533.0,
+          268.0
+        ],
+        "source_crop": [
+          173,
+          -92,
+          893,
+          628
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.631
+        }
+      },
+      {
+        "source_anchor": [
+          244.5,
+          265.0
+        ],
+        "source_crop": [
+          -116,
+          -95,
+          604,
+          625
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.734
+        }
+      },
+      {
+        "source_anchor": [
+          537.5,
+          230.0
+        ],
+        "source_crop": [
+          178,
+          -130,
+          898,
+          590
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.765
+        }
+      },
+      {
+        "source_anchor": [
+          244.5,
+          236.0
+        ],
+        "source_crop": [
+          -116,
+          -124,
+          604,
+          596
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.642
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "04-blood-seal": {
+    "force_step": 27.25,
+    "detected_step": [
+      14.0909,
+      9.0703
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          638.0,
+          592.0
+        ],
+        "source_crop": [
+          202,
+          156,
+          1074,
+          1028
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 27.25,
+          "step_y": 27.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.409
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          26,
+          4
+        ],
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "세 픽셀로 뭉툭한 우상단 검흔 끝을 한 점으로 정리",
+        "before": [
+          69,
+          1,
+          29,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          28,
+          4
+        ],
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "검흔 끝 바깥 돌출 픽셀 정리",
+        "before": [
+          69,
+          1,
+          29,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          27,
+          4
+        ],
+        "rgba": [
+          252,
+          32,
+          56,
+          255
+        ],
+        "reason": "한 점으로 모인 검흔 끝의 붉은 중심선 유지",
+        "before": [
+          69,
+          1,
+          29,
+          255
+        ],
+        "after": [
+          252,
+          34,
+          56,
+          255
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          3,
+          27
+        ],
+        "rgba": [
+          252,
+          32,
+          56,
+          255
+        ],
+        "reason": "반대쪽 검흔 끝도 작은 크기에서 구분",
+        "before": [
+          69,
+          1,
+          29,
+          255
+        ],
+        "after": [
+          252,
+          34,
+          56,
+          255
+        ]
+      }
+    ],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 10,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "05-bomb-explosion": {
+    "force_step": 11.0,
+    "detected_step": [
+      11.1291,
+      10.8277
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -96,
+          -96,
+          608,
+          608
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.0,
+          "step_y": 11.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.455
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -96,
+          -96,
+          608,
+          608
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.0,
+          "step_y": 11.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.486
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -96,
+          -96,
+          608,
+          608
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.0,
+          "step_y": 11.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.601
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -96,
+          -96,
+          608,
+          608
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.0,
+          "step_y": 11.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.521
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -96,
+          -96,
+          608,
+          608
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.0,
+          "step_y": 11.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.429
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          256.0
+        ],
+        "source_crop": [
+          -96,
+          -96,
+          608,
+          608
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.0,
+          "step_y": 11.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.391
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "06-smite-impact": {
+    "force_step": 16.5,
+    "detected_step": [
+      12.8282,
+      14.4665
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          315.0,
+          312.0
+        ],
+        "source_crop": [
+          51,
+          48,
+          579,
+          576
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 16.5,
+          "step_y": 16.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.553
+        }
+      },
+      {
+        "source_anchor": [
+          315.5,
+          312.0
+        ],
+        "source_crop": [
+          52,
+          48,
+          580,
+          576
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 16.5,
+          "step_y": 16.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.332
+        }
+      },
+      {
+        "source_anchor": [
+          315.0,
+          311.5
+        ],
+        "source_crop": [
+          51,
+          48,
+          579,
+          576
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 16.5,
+          "step_y": 16.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.359
+        }
+      },
+      {
+        "source_anchor": [
+          315.5,
+          311.5
+        ],
+        "source_crop": [
+          52,
+          48,
+          580,
+          576
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 16.5,
+          "step_y": 16.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.341
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 4,
+    "colors": 13,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "07-gatekeeper-slam": {
+    "force_step": 7.75,
+    "detected_step": [
+      6.244,
+      6.1492
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          315.0,
+          312.0
+        ],
+        "source_crop": [
+          67,
+          64,
+          563,
+          560
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 7.75,
+          "step_y": 7.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.445
+        }
+      },
+      {
+        "source_anchor": [
+          315.5,
+          312.0
+        ],
+        "source_crop": [
+          68,
+          64,
+          564,
+          560
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 7.75,
+          "step_y": 7.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.353
+        }
+      },
+      {
+        "source_anchor": [
+          315.0,
+          311.5
+        ],
+        "source_crop": [
+          67,
+          64,
+          563,
+          560
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 7.75,
+          "step_y": 7.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.342
+        }
+      },
+      {
+        "source_anchor": [
+          315.5,
+          311.5
+        ],
+        "source_crop": [
+          68,
+          64,
+          564,
+          560
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 7.75,
+          "step_y": 7.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.428
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "08-gatekeeper-crack": {
+    "force_step": 13.75,
+    "detected_step": [
+      7.715,
+      7.771
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      32.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          443.5,
+          222.0
+        ],
+        "source_crop": [
+          4,
+          2,
+          884,
+          442
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 32,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.464
+        }
+      },
+      {
+        "source_anchor": [
+          443.5,
+          222.0
+        ],
+        "source_crop": [
+          4,
+          2,
+          884,
+          442
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 32,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.59
+        }
+      },
+      {
+        "source_anchor": [
+          443.5,
+          221.5
+        ],
+        "source_crop": [
+          4,
+          2,
+          884,
+          442
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 32,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.549
+        }
+      },
+      {
+        "source_anchor": [
+          443.5,
+          221.5
+        ],
+        "source_crop": [
+          4,
+          2,
+          884,
+          442
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 32,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.53
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      32
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "09-local-flame": {
+    "force_step": 27.5,
+    "detected_step": [
+      17.1429,
+      15.7742
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      8.0,
+      28
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          234.0,
+          794.0
+        ],
+        "source_crop": [
+          14,
+          24,
+          454,
+          904
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 32,
+          "step_x": 27.5,
+          "step_y": 27.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.395
+        }
+      },
+      {
+        "source_anchor": [
+          216.0,
+          794.0
+        ],
+        "source_crop": [
+          -4,
+          24,
+          436,
+          904
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 32,
+          "step_x": 27.5,
+          "step_y": 27.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.341
+        }
+      },
+      {
+        "source_anchor": [
+          236.0,
+          752.0
+        ],
+        "source_crop": [
+          16,
+          -18,
+          456,
+          862
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 32,
+          "step_x": 27.5,
+          "step_y": 27.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.405
+        }
+      },
+      {
+        "source_anchor": [
+          215.0,
+          751.0
+        ],
+        "source_crop": [
+          -5,
+          -19,
+          435,
+          861
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 32,
+          "step_x": 27.5,
+          "step_y": 27.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.389
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      16,
+      32
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      64,
+      32
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "10-warden-chain": {
+    "force_step": 41.0,
+    "detected_step": [
+      14.1163,
+      14.0921
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      16.0,
+      8.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          889.0,
+          472.5
+        ],
+        "source_crop": [
+          233,
+          144,
+          1545,
+          800
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 16,
+          "step_x": 41.0,
+          "step_y": 41.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.63
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      16
+    ],
+    "frames_count": 1,
+    "colors": 13,
+    "sheet_size": [
+      32,
+      16
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "11-mark-arrow": {
+    "force_step": 31.25,
+    "detected_step": [
+      6.3142,
+      6.2354
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      12.0,
+      24.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          444.5,
+          915.0
+        ],
+        "source_crop": [
+          70,
+          165,
+          820,
+          1665
+        ],
+        "fixer": {
+          "cols": 24,
+          "rows": 48,
+          "step_x": 31.25,
+          "step_y": 31.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.863
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          11,
+          16
+        ],
+        "rgba": [
+          212,
+          251,
+          251,
+          255
+        ],
+        "reason": "화살촉 아래 어두운 단절부를 연결해 중심 축이 이어지도록 정리",
+        "before": [
+          2,
+          25,
+          52,
+          255
+        ],
+        "after": [
+          211,
+          251,
+          251,
+          255
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          12,
+          16
+        ],
+        "rgba": [
+          212,
+          251,
+          251,
+          255
+        ],
+        "reason": "화살촉 아래 어두운 단절부를 연결해 중심 축이 이어지도록 정리",
+        "before": [
+          2,
+          25,
+          52,
+          255
+        ],
+        "after": [
+          211,
+          251,
+          251,
+          255
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          11,
+          17
+        ],
+        "rgba": [
+          212,
+          251,
+          251,
+          255
+        ],
+        "reason": "화살촉 아래 어두운 단절부를 연결해 중심 축이 이어지도록 정리",
+        "before": [
+          2,
+          25,
+          52,
+          255
+        ],
+        "after": [
+          211,
+          251,
+          251,
+          255
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          12,
+          17
+        ],
+        "rgba": [
+          212,
+          251,
+          251,
+          255
+        ],
+        "reason": "화살촉 아래 어두운 단절부를 연결해 중심 축이 이어지도록 정리",
+        "before": [
+          2,
+          25,
+          52,
+          255
+        ],
+        "after": [
+          211,
+          251,
+          251,
+          255
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          12,
+          3
+        ],
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "두 픽셀로 뭉툭한 화살 끝을 한 점으로 정리",
+        "before": [
+          2,
+          25,
+          52,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          11,
+          3
+        ],
+        "rgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "reason": "작은 표시에서도 화살촉 끝을 구분",
+        "before": [
+          2,
+          25,
+          52,
+          255
+        ],
+        "after": [
+          252,
+          252,
+          252,
+          255
+        ]
+      }
+    ],
+    "frame_size": [
+      24,
+      48
+    ],
+    "frames_count": 1,
+    "colors": 13,
+    "sheet_size": [
+      24,
+      48
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "12-life-anchor": {
+    "force_step": 28.25,
+    "detected_step": [
+      23.7255,
+      23.5621
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      16.0,
+      24.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          512.5,
+          837.0
+        ],
+        "source_crop": [
+          60,
+          159,
+          964,
+          1515
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 48,
+          "step_x": 28.25,
+          "step_y": 28.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.129
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          6,
+          28
+        ],
+        "rgba": [
+          253,
+          253,
+          254,
+          255
+        ],
+        "reason": "어두운 갈고리 끝의 금속 강조점 복원",
+        "before": [
+          1,
+          24,
+          45,
+          255
+        ],
+        "after": [
+          251,
+          253,
+          253,
+          255
+        ]
+      },
+      {
+        "frame": 0,
+        "xy": [
+          25,
+          28
+        ],
+        "rgba": [
+          253,
+          253,
+          254,
+          255
+        ],
+        "reason": "양쪽 갈고리 끝의 같은 재질 강조점",
+        "before": [
+          1,
+          24,
+          45,
+          255
+        ],
+        "after": [
+          251,
+          253,
+          253,
+          255
+        ]
+      }
+    ],
+    "frame_size": [
+      32,
+      48
+    ],
+    "frames_count": 1,
+    "colors": 9,
+    "sheet_size": [
+      32,
+      48
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "13-blink-rift": {
+    "force_step": 10.75,
+    "detected_step": [
+      8.7879,
+      7.6321
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      16.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          181.0,
+          362.0
+        ],
+        "source_crop": [
+          9,
+          18,
+          353,
+          706
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.395
+        }
+      },
+      {
+        "source_anchor": [
+          181.0,
+          362.0
+        ],
+        "source_crop": [
+          9,
+          18,
+          353,
+          706
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.392
+        }
+      },
+      {
+        "source_anchor": [
+          181.0,
+          362.0
+        ],
+        "source_crop": [
+          9,
+          18,
+          353,
+          706
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.41
+        }
+      },
+      {
+        "source_anchor": [
+          181.0,
+          362.0
+        ],
+        "source_crop": [
+          9,
+          18,
+          353,
+          706
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.396
+        }
+      },
+      {
+        "source_anchor": [
+          181.0,
+          362.0
+        ],
+        "source_crop": [
+          9,
+          18,
+          353,
+          706
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.379
+        }
+      },
+      {
+        "source_anchor": [
+          181.0,
+          362.0
+        ],
+        "source_crop": [
+          9,
+          18,
+          353,
+          706
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.414
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 15,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "14-execution-cross": {
+    "force_step": 9.75,
+    "detected_step": [
+      9.0319,
+      10.0056
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          2,
+          2,
+          626,
+          626
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 9.75,
+          "step_y": 9.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.589
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          2,
+          2,
+          626,
+          626
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 9.75,
+          "step_y": 9.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.58
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          2,
+          2,
+          626,
+          626
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 9.75,
+          "step_y": 9.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.57
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          2,
+          2,
+          626,
+          626
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 9.75,
+          "step_y": 9.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.556
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      256,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "15-critical-impact": {
+    "force_step": 18.75,
+    "detected_step": [
+      9.8455,
+      9.9338
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          14,
+          14,
+          614,
+          614
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 18.75,
+          "step_y": 18.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.334
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          14,
+          14,
+          614,
+          614
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 18.75,
+          "step_y": 18.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.455
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          14,
+          14,
+          614,
+          614
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 18.75,
+          "step_y": 18.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.476
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          14,
+          14,
+          614,
+          614
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 18.75,
+          "step_y": 18.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.506
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 4,
+    "colors": 14,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "16-healing-mote": {
+    "force_step": 28.5,
+    "detected_step": [
+      22.4286,
+      23.2857
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      8.0,
+      8.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          86,
+          86,
+          542,
+          542
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 28.5,
+          "step_y": 28.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.157
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          86,
+          86,
+          542,
+          542
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 28.5,
+          "step_y": 28.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.212
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          86,
+          86,
+          542,
+          542
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 28.5,
+          "step_y": 28.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.218
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          86,
+          86,
+          542,
+          542
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 28.5,
+          "step_y": 28.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.213
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames_count": 4,
+    "colors": 10,
+    "sheet_size": [
+      64,
+      16
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "17-shroom-teleport-mist": {
+    "force_step": 14.75,
+    "detected_step": [
+      13.329,
+      13.5664
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          78,
+          78,
+          550,
+          550
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 14.75,
+          "step_y": 14.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.189
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          78,
+          78,
+          550,
+          550
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 14.75,
+          "step_y": 14.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.195
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          78,
+          78,
+          550,
+          550
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 14.75,
+          "step_y": 14.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.176
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          78,
+          78,
+          550,
+          550
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 14.75,
+          "step_y": 14.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.25
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "18-poison-bubble": {
+    "force_step": 21.5,
+    "detected_step": [
+      10.3337,
+      12.5307
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      8.0,
+      8.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          142,
+          142,
+          486,
+          486
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 21.5,
+          "step_y": 21.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.165
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          142,
+          142,
+          486,
+          486
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 21.5,
+          "step_y": 21.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.177
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          142,
+          142,
+          486,
+          486
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 21.5,
+          "step_y": 21.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.168
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.5
+        ],
+        "source_crop": [
+          142,
+          142,
+          486,
+          486
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 21.5,
+          "step_y": 21.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.147
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames_count": 4,
+    "colors": 14,
+    "sheet_size": [
+      64,
+      16
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "19-bleed-droplet-variants": {
+    "force_step": 36.5,
+    "detected_step": [
+      15.6683,
+      14.0407
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      8.0,
+      8.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          333.0,
+          326.5
+        ],
+        "source_crop": [
+          41,
+          34,
+          625,
+          618
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 36.5,
+          "step_y": 36.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.214
+        }
+      },
+      {
+        "source_anchor": [
+          291.0,
+          328.0
+        ],
+        "source_crop": [
+          -1,
+          36,
+          583,
+          620
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 36.5,
+          "step_y": 36.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.284
+        }
+      },
+      {
+        "source_anchor": [
+          323.5,
+          299.5
+        ],
+        "source_crop": [
+          32,
+          8,
+          616,
+          592
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 36.5,
+          "step_y": 36.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.251
+        }
+      },
+      {
+        "source_anchor": [
+          307.5,
+          313.0
+        ],
+        "source_crop": [
+          16,
+          21,
+          600,
+          605
+        ],
+        "fixer": {
+          "cols": 16,
+          "rows": 16,
+          "step_x": 36.5,
+          "step_y": 36.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.207
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames_count": 4,
+    "colors": 10,
+    "sheet_size": [
+      64,
+      16
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "20-guardian-orb": {
+    "force_step": 24.75,
+    "detected_step": [
+      15.4194,
+      15.4375
+    ],
+    "step_reason": "공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존",
+    "target_anchor": [
+      12.0,
+      12.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          768.0,
+          509.0
+        ],
+        "source_crop": [
+          471,
+          212,
+          1065,
+          806
+        ],
+        "fixer": {
+          "cols": 24,
+          "rows": 24,
+          "step_x": 24.75,
+          "step_y": 24.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.25
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames_count": 1,
+    "colors": 15,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  }
+}

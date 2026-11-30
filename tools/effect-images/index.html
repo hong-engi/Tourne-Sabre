@@ -69,6 +69,23 @@
           <div class="metric"><span>재생 시간</span><strong id="duration">—</strong></div>
         </section>
 
+        <section id="processed-panel" class="panel processed-panel" hidden aria-label="가공 완료 결과">
+          <div class="panel-heading"><div><span class="panel-kicker">PROCESSED RESULT</span><h2>가공 완료 결과</h2></div><a id="processed-download" class="primary-button" download>완성 PNG 다운로드</a></div>
+          <div class="processed-content">
+            <a id="processed-preview-view" class="processed-preview-view" target="_blank" rel="noreferrer" aria-label="가공 미리보기 새 탭에서 열기">
+              <img id="processed-preview" alt="가공 완료 애니메이션 미리보기" hidden>
+            </a>
+            <div id="processed-loading" class="processed-loading">가공 결과 확인 중…</div>
+            <div class="processed-meta">
+              <span><b>프레임 크기</b><strong id="processed-frame-size">—</strong></span>
+              <span><b>프레임 수</b><strong id="processed-frame-count">—</strong></span>
+              <span><b>배열</b><strong id="processed-grid-size">—</strong></span>
+              <span><b>시트 크기</b><strong id="processed-sheet-size">—</strong></span>
+            </div>
+          </div>
+        </section>
+
+
         <section class="content-grid">
           <div class="panel image-panel">
             <div class="panel-heading"><div><span class="panel-kicker">REFERENCE IMAGE</span><h2>첨부 레퍼런스</h2></div><a id="image-download" class="small-link" download>PNG 다운로드</a></div>
@@ -89,6 +106,7 @@
             <div class="prompt-actions"><a id="prompt-download" class="secondary-button" download>TXT 다운로드</a><a class="primary-button" href="https://chatgpt.com/" target="_blank" rel="noreferrer">ChatGPT 열기</a></div>
           </div>
         </section>
+
 
         <section class="panel frame-panel">
           <div class="panel-heading"><div><span class="panel-kicker">FRAME STORY</span><h2>프레임 흐름</h2></div><span id="frame-story-count" class="muted-label"></span></div>

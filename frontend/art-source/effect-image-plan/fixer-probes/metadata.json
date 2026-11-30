@@ -1,0 +1,422 @@
+{
+  "01-saw-throw": {
+    "cols": 59,
+    "rows": 54,
+    "step_x": 10.3365,
+    "step_y": 11.2936,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 2.522,
+    "recon_s": 0.295,
+    "sample_frame": 0,
+    "sample_crop": [
+      329,
+      345,
+      915,
+      934
+    ],
+    "target": [
+      64,
+      64
+    ]
+  },
+  "02-ember-bloom": {
+    "cols": 39,
+    "rows": 42,
+    "step_x": 9.9904,
+    "step_y": 10.0755,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.503,
+    "recon_s": 0.21,
+    "sample_frame": 3,
+    "sample_crop": [
+      81,
+      51,
+      450,
+      455
+    ],
+    "target": [
+      64,
+      64
+    ]
+  },
+  "03-gravity-core": {
+    "cols": 37,
+    "rows": 35,
+    "step_x": 11.2973,
+    "step_y": 11.2,
+    "consensus": "fast:ac+rl+ss",
+    "confidence": "high",
+    "detect_s": 0.427,
+    "recon_s": 0.335,
+    "sample_frame": 0,
+    "sample_crop": [
+      336,
+      84,
+      730,
+      452
+    ],
+    "target": [
+      64,
+      64
+    ]
+  },
+  "04-blood-seal": {
+    "cols": 54,
+    "rows": 74,
+    "step_x": 14.0909,
+    "step_y": 9.0703,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 3.106,
+    "recon_s": 0.308,
+    "sample_frame": 0,
+    "sample_crop": [
+      272,
+      267,
+      1004,
+      917
+    ],
+    "target": [
+      32,
+      32
+    ]
+  },
+  "05-bomb-explosion": {
+    "cols": 36,
+    "rows": 35,
+    "step_x": 11.1291,
+    "step_y": 10.8277,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.474,
+    "recon_s": 0.233,
+    "sample_frame": 3,
+    "sample_crop": [
+      83,
+      68,
+      457,
+      424
+    ],
+    "target": [
+      64,
+      64
+    ]
+  },
+  "06-smite-impact": {
+    "cols": 29,
+    "rows": 28,
+    "step_x": 12.8282,
+    "step_y": 14.4665,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.3,
+    "recon_s": 0.281,
+    "sample_frame": 2,
+    "sample_crop": [
+      188,
+      95,
+      536,
+      482
+    ],
+    "target": [
+      32,
+      32
+    ]
+  },
+  "07-gatekeeper-slam": {
+    "cols": 75,
+    "rows": 71,
+    "step_x": 6.244,
+    "step_y": 6.1492,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.766,
+    "recon_s": 0.302,
+    "sample_frame": 2,
+    "sample_crop": [
+      93,
+      86,
+      540,
+      499
+    ],
+    "target": [
+      64,
+      64
+    ]
+  },
+  "08-gatekeeper-crack": {
+    "cols": 106,
+    "rows": 33,
+    "step_x": 7.715,
+    "step_y": 7.771,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.757,
+    "recon_s": 0.387,
+    "sample_frame": 2,
+    "sample_crop": [
+      45,
+      116,
+      839,
+      345
+    ],
+    "target": [
+      64,
+      32
+    ]
+  },
+  "09-local-flame": {
+    "cols": 14,
+    "rows": 31,
+    "step_x": 17.1429,
+    "step_y": 15.7742,
+    "consensus": "ac+rl+fu",
+    "confidence": "low",
+    "detect_s": 1.095,
+    "recon_s": 0.319,
+    "sample_frame": 2,
+    "sample_crop": [
+      170,
+      287,
+      386,
+      752
+    ],
+    "target": [
+      16,
+      32
+    ]
+  },
+  "10-warden-chain": {
+    "cols": 77,
+    "rows": 34,
+    "step_x": 14.1163,
+    "step_y": 14.0921,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 3.198,
+    "recon_s": 0.5,
+    "sample_frame": 0,
+    "sample_crop": [
+      360,
+      247,
+      1418,
+      698
+    ],
+    "target": [
+      32,
+      16
+    ]
+  },
+  "11-mark-arrow": {
+    "cols": 63,
+    "rows": 218,
+    "step_x": 6.3142,
+    "step_y": 6.2354,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 3.142,
+    "recon_s": 0.524,
+    "sample_frame": 0,
+    "sample_crop": [
+      259,
+      248,
+      630,
+      1582
+    ],
+    "target": [
+      24,
+      48
+    ]
+  },
+  "12-life-anchor": {
+    "cols": 33,
+    "rows": 52,
+    "step_x": 23.7255,
+    "step_y": 23.5621,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 9.017,
+    "recon_s": 1.051,
+    "sample_frame": 0,
+    "sample_crop": [
+      133,
+      239,
+      892,
+      1435
+    ],
+    "target": [
+      32,
+      48
+    ]
+  },
+  "13-blink-rift": {
+    "cols": 30,
+    "rows": 83,
+    "step_x": 8.7879,
+    "step_y": 7.6321,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.657,
+    "recon_s": 0.323,
+    "sample_frame": 2,
+    "sample_crop": [
+      38,
+      67,
+      279,
+      679
+    ],
+    "target": [
+      32,
+      64
+    ]
+  },
+  "14-execution-cross": {
+    "cols": 54,
+    "rows": 49,
+    "step_x": 9.0319,
+    "step_y": 10.0056,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.752,
+    "recon_s": 0.407,
+    "sample_frame": 2,
+    "sample_crop": [
+      90,
+      69,
+      556,
+      533
+    ],
+    "target": [
+      64,
+      64
+    ]
+  },
+  "15-critical-impact": {
+    "cols": 52,
+    "rows": 48,
+    "step_x": 9.8455,
+    "step_y": 9.9338,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.655,
+    "recon_s": 0.397,
+    "sample_frame": 2,
+    "sample_crop": [
+      82,
+      70,
+      566,
+      519
+    ],
+    "target": [
+      32,
+      32
+    ]
+  },
+  "16-healing-mote": {
+    "cols": 14,
+    "rows": 14,
+    "step_x": 22.4286,
+    "step_y": 23.2857,
+    "consensus": "fast:ac+rl(S)",
+    "confidence": "high",
+    "detect_s": 0.073,
+    "recon_s": 0.149,
+    "sample_frame": 2,
+    "sample_crop": [
+      171,
+      157,
+      461,
+      459
+    ],
+    "target": [
+      16,
+      16
+    ]
+  },
+  "17-shroom-teleport-mist": {
+    "cols": 27,
+    "rows": 24,
+    "step_x": 13.329,
+    "step_y": 13.5664,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 1.209,
+    "recon_s": 0.146,
+    "sample_frame": 2,
+    "sample_crop": [
+      169,
+      160,
+      510,
+      467
+    ],
+    "target": [
+      32,
+      32
+    ]
+  },
+  "18-poison-bubble": {
+    "cols": 21,
+    "rows": 19,
+    "step_x": 10.3337,
+    "step_y": 12.5307,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 0.606,
+    "recon_s": 0.112,
+    "sample_frame": 2,
+    "sample_crop": [
+      221,
+      223,
+      418,
+      431
+    ],
+    "target": [
+      16,
+      16
+    ]
+  },
+  "19-bleed-droplet-variants": {
+    "cols": 16,
+    "rows": 23,
+    "step_x": 15.6683,
+    "step_y": 14.0407,
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "detect_s": 0.875,
+    "recon_s": 0.116,
+    "sample_frame": 0,
+    "sample_crop": [
+      223,
+      176,
+      443,
+      477
+    ],
+    "target": [
+      16,
+      16
+    ]
+  },
+  "20-guardian-orb": {
+    "cols": 31,
+    "rows": 32,
+    "step_x": 15.4194,
+    "step_y": 15.4375,
+    "consensus": "fast:ac+rl(S)",
+    "confidence": "high",
+    "detect_s": 0.057,
+    "recon_s": 0.209,
+    "sample_frame": 0,
+    "sample_crop": [
+      541,
+      274,
+      995,
+      744
+    ],
+    "target": [
+      24,
+      24
+    ]
+  }
+}

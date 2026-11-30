@@ -13,6 +13,7 @@ const MIME_TYPES = {
   '.md': 'text/markdown; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.gif': 'image/gif',
   '.txt': 'text/plain; charset=utf-8'
 };
 const STATIC_FILES = new Map([
@@ -45,7 +46,8 @@ function safeFileResponse(req, res, filePath, extraHeaders = {}) {
   });
 }
 
-function createServer() {
+function createServer(options = {}) {
+  const planDir = path.resolve(options.planDir || PLAN_DIR);
   const server = http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       send(res, 405, 'Method not allowed', { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
@@ -61,7 +63,7 @@ function createServer() {
     }
 
     if (pathname === '/api/items') {
-      fs.readFile(path.join(PLAN_DIR, 'manifest.json'), 'utf8', (manifestError, raw) => {
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (manifestError, raw) => {
         if (manifestError) {
           send(res, 500, 'Manifest unavailable', { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
           return;
@@ -80,7 +82,7 @@ function createServer() {
             return { ...entry, prompt_text: '' };
           }
           try {
-            const prompt_text = await fs.promises.readFile(path.join(PLAN_DIR, 'prompts', `${id}.txt`), 'utf8');
+            const prompt_text = await fs.promises.readFile(path.join(planDir, 'prompts', `${id}.txt`), 'utf8');
             return { ...entry, prompt_text };
           } catch (_error) {
             return { ...entry, prompt_text: '' };
@@ -104,12 +106,34 @@ function createServer() {
       let id;
       try { id = decodeURIComponent(refMatch[1]); } catch (_error) { send(res, 404, 'Not found'); return; }
       if (!SAFE_ID.test(id)) { send(res, 404, 'Not found'); return; }
-      fs.readFile(path.join(PLAN_DIR, 'manifest.json'), 'utf8', (error, raw) => {
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (error, raw) => {
         if (error) { send(res, 500, 'Manifest unavailable'); return; }
         let item;
         try { item = JSON.parse(raw).find((entry) => entry.id === id && entry.reference === `references/${id}.png`); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
         if (!item) { send(res, 404, 'Not found'); return; }
-        safeFileResponse(req, res, path.join(PLAN_DIR, 'references', `${id}.png`), { 'Cache-Control': 'no-store' });
+        safeFileResponse(req, res, path.join(planDir, 'references', `${id}.png`), { 'Cache-Control': 'no-store' });
+      });
+      return;
+    }
+
+    const processedMatch = /^\/(processed|previews)\/([^/]+)\.(png|gif)$/.exec(pathname);
+    if (processedMatch) {
+      const [, kind, encodedId, extension] = processedMatch;
+      let id;
+      try { id = decodeURIComponent(encodedId); } catch (_error) { send(res, 404, 'Not found'); return; }
+      if (!SAFE_ID.test(id)) { send(res, 404, 'Not found'); return; }
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (error, raw) => {
+        if (error) { send(res, 500, 'Manifest unavailable'); return; }
+        let item;
+        try { item = JSON.parse(raw).find((entry) => entry.id === id); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
+        const processing = item && item.processing;
+        const expectedPath = kind === 'processed' ? `processed/${id}.png` : `previews/${id}.gif`;
+        const expectedExtension = kind === 'processed' ? 'png' : 'gif';
+        if (!processing || processing[kind === 'processed' ? 'output' : 'preview'] !== expectedPath || extension !== expectedExtension) {
+          send(res, 404, 'Not found');
+          return;
+        }
+        safeFileResponse(req, res, path.join(planDir, kind, `${id}.${extension}`), { 'Cache-Control': 'no-store' });
       });
       return;
     }
@@ -119,12 +143,12 @@ function createServer() {
       let id;
       try { id = decodeURIComponent(promptMatch[1]); } catch (_error) { send(res, 404, 'Not found'); return; }
       if (!SAFE_ID.test(id)) { send(res, 404, 'Not found'); return; }
-      fs.readFile(path.join(PLAN_DIR, 'manifest.json'), 'utf8', (error, raw) => {
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (error, raw) => {
         if (error) { send(res, 500, 'Manifest unavailable'); return; }
         let item;
         try { item = JSON.parse(raw).find((entry) => entry.id === id && entry.prompt === `prompts/${id}.txt`); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
         if (!item) { send(res, 404, 'Not found'); return; }
-        safeFileResponse(req, res, path.join(PLAN_DIR, 'prompts', `${id}.txt`), {
+        safeFileResponse(req, res, path.join(planDir, 'prompts', `${id}.txt`), {
           'Cache-Control': 'no-store',
           'Content-Disposition': `attachment; filename="${id}.txt"`
         });
