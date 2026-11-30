@@ -26,7 +26,7 @@ export const SITUATIONS={
 const OVERRIDES={
   bloodFuel:{lowHp:.5},xF07:{lowHp:.5},slam:{crowd:true},bloodSeal:{lowHp:.6},frostMail:{crowd:true},mirrorShield:{shooters:true},
   berserk:{lowHp:.45},brink:{lowHp:.28},chrono:{lowHp:.3,crowd:true},
-  causalKnot:{nearDeath:true},immortal:{nearDeath:true},guillotine:{enemyLowHp:.1},xD03:{enemyLowHp:.35},
+  causalKnot:{nearDeath:true},immortal:{nearDeath:true},lifeAnchor:{nearDeath:true,crowd:true},oath:{nearDeath:true},guillotine:{enemyLowHp:.1},xD03:{enemyLowHp:.35},
   breather:{lowHp:.5,frozen:true},healToHarm:{lowHp:.6,spells:['heal']},top:{frozen:true},
   // Augments that build on another augment carry it into the training ground.
   orbPrism:{augments:['orb'],shooters:true},orb:{shooters:true},orbVolley:{augments:['orb','orbPrism'],crowd:true,shooters:true},parry:{shooters:true},

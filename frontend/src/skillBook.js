@@ -13,7 +13,7 @@
 //   guard  dr (damage reduction) for ms  parry block window + counter power
 //   buff   dmg bonus for ms (lifesteal optional)        cost pct of current hp
 //   shots  destroy enemy projectiles within r for ms (max)
-//   undying ms   anchor ms (lethal save)   decoy ms r   wall len ms
+//   decoy ms r   wall len ms
 //   record ms (heal back a share of damage taken)
 // Client-only parts: `move` (dash|blink|nearest|turret|anchor|rewind|gate),
 // `speed` [mult,ms], `phase` ms, `spin` [mult,ms], `blades` (orbiting swords),
@@ -50,8 +50,6 @@ const NEW_SPELLS = [
   {id:'bloodFuel',code:'F07',line:'F',name:'피의 연료',cooldown:24000,duration:6000,description:'6초 동안 직접 주는 피해가 50% 오르고, 준 피해의 15%만큼 체력을 회복합니다.',fx:[{t:'buff',dmg:.5,ms:6000,steal:.15}]},
   {id:'freezeWave',code:'F08',line:'F',name:'동결 파동',cooldown:24000,duration:0,description:'주변 적을 2초 동안 얼려 움직이지 못하게 하고 그 뒤 4초 동안 50% 느리게 만듭니다. 주변의 적 투사체도 모두 지웁니다.',
     fx:[hit({shape:'circle',at:'self',r:260,power:0,status:{root:2000,slow:[.5,6000]},tag:'freeze'}),{t:'clearShots',r:700}]},
-  {id:'oath',code:'F09',line:'F',name:'불굴의 맹세',cooldown:150000,duration:10000,pveOnly:true,description:'10초 동안 어떤 공격을 받아도 체력이 1 아래로 내려가지 않고, 끝나면 즉시 최대 체력의 50%를 회복합니다. PvE에서만 쓸 수 있습니다.',fx:[{t:'undying',ms:10000,heal:.5}]},
-  {id:'lifeAnchor',code:'F11',line:'F',name:'생명의 닻',cooldown:34000,duration:6000,description:'6초 동안 생명의 닻을 내립니다. 그 사이에 죽을 피해를 받으면 닻 위치로 돌아가 최대 체력 20%로 살아나고, 0.5초 동안 무적이 됩니다.',fx:[{t:'anchor',ms:6000}]},
 ];
 // Codes of the original 16 abilities, for exclusive augments.
 const CODES={Q01:'reverse',Q02:'thrust',Q03:'boomerang',W01:'giant',E01:'accel',E02:'dash',R01:'twinBlade',R02:'turret',R03:'slam',
@@ -94,7 +92,6 @@ const EXCLUSIVE = [
   X('F04','재점화','gold','점화로 불타는 적을 3번 베면 불꽃이 터져 공격력의 100% 피해를 줍니다.',{vals:{hits:3,power:1}}),
   X('F07','불완전 연소','gold','피의 연료가 9초 동안 주는 피해를 +80% 늘리고 준 피해의 25%만큼 회복합니다. 재사용 대기시간이 25% 감소합니다.',{patch:{description:'9초 동안 직접 주는 피해가 +80% 증가하고, 준 피해의 25%만큼 체력을 회복합니다.',duration:9000,cooldownCut:.25,setT:{buff:{ms:9000,dmg:.8,steal:.25}}}}),
   X('F08','빙판 깨기','gold','동결 파동에 얼어붙은 적을 처음 검으로 벨 때 공격력의 120% 피해를 더 줍니다.',{vals:{power:1.2}}),
-  X('F11','튼튼한 닻줄','prismatic','생명의 닻으로 살아난 뒤 2초 동안 최대 체력 15% 보호막을 얻습니다.',{vals:{shield:.15,shieldMs:2000}}),
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -172,6 +169,10 @@ const MOVED = [
     {vals:{intervalMs:12000,radius:340,durationMs:7000,damage:.35,speed:1.2},preview:{fx:[{t:'banner',r:340,ms:7000,dmg:.35}]}}),
   U('emberBloom','X-F04-E','잿불 꽃','prismatic','storm','점화를 쓰면 주변에 불꽃이 터져 공격력의 160% 피해를 주고, 3초 동안 불태워 매초 35% 피해를 줍니다.',
     {vals:{radius:250,power:1.6,burn:.35,burnMs:3000},requires:'ignite',exclusive:true,preview:{fx:[hit({shape:'circle',at:'self',r:250,power:1.6,status:{burn:[.35,3000]},tag:'ember'})]}}),
+  U('lifeAnchor','U-G21','생명의 닻','gold','resolve','체력이 40% 아래일 때 피해를 받으면 그 자리에 8초 동안 생명의 닻을 내립니다. 닻이 있는 동안 죽을 피해를 받으면 닻 자리로 돌아가 최대 체력의 20%로 살아나고 0.5초 동안 무적이 됩니다. 40초마다 발동할 수 있습니다.',
+    {vals:{hpBelow:.4,durationMs:8000,heal:.2,invulnerableMs:500,intervalMs:40000}}),
+  U('oath','U-P11','불굴의 맹세','prismatic','resolve','죽을 피해를 받으면 8초 동안 어떤 공격을 받아도 체력이 1 아래로 내려가지 않고, 끝나면 최대 체력의 50%를 회복합니다. 150초마다 발동할 수 있습니다.',
+    {vals:{durationMs:8000,heal:.5,intervalMs:150000}}),
   U('secondDawn','X-F01-D','두 번째 새벽','gold','resolve','회복을 쓰면 최대 체력의 20%에 해당하는 보호막을 4초 동안 얻고 상태이상이 풀립니다. 이동 속도에 4초 동안 1.2배가 적용됩니다.',
     {vals:{shield:.2,shieldMs:4000,speed:1.2,speedMs:4000},requires:'heal',exclusive:true}),
 ];

@@ -30,7 +30,7 @@ test('parry cast immediately shows the counter window, then guard, and can resta
   }
 });
 
-const defensive=rules.SKILLS.concat(rules.SPELLS).filter(s=>rules.specFor(s.id)?.fx.some(f=>['guard','parry','shield','record','undying'].includes(f.t))).map(s=>s.id);
+const defensive=rules.SKILLS.concat(rules.SPELLS).filter(s=>rules.specFor(s.id)?.fx.some(f=>['guard','parry','shield','record'].includes(f.t))).map(s=>s.id);
 test.each(defensive)('%s visibly activates and repeats before its normal cooldown',id=>{
   const isSkill=rules.SKILLS.some(s=>s.id===id);
   const p=makeLabPlayer(isSkill?{loadout:[id,'reverse','giant','accel']}:{spells:[id,'blink']});

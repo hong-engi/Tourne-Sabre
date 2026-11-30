@@ -22,7 +22,7 @@ const TAGS={
   blast:'corpseBomb chainReaction doom lightning stormMath aftershock blinkStrike heatLeft dawnForge chaosConcert xF02 xF04 xD04 xW02 xE02',
   status:'xQ02 kindling wildfire xW08',
   control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03',
-  heal:'vampire vampLord breather tidy smallWin scarCollector immortal causalKnot secondDawn xF11',
+  heal:'vampire vampLord breather tidy smallWin scarCollector immortal lifeAnchor oath causalKnot secondDawn',
   guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap frostMail fortress timeShell escape untouchable xW03',
   projectile:'parry shards xW07 chrono',
   growth:'harvest scent',
@@ -39,7 +39,7 @@ const UPGRADES=[
   ['시체 폭발','corpseBomb chainReaction'],
   ['흡혈','vampire vampLord'],
   ['치명타','keenEye critLord'],
-  ['부활','immortal causalKnot'],
+  ['부활','immortal lifeAnchor oath causalKnot'],
 ];
 const words=s=>s.split(' ');
 const conceptsOf=id=>CONCEPTS.filter(([k])=>words(TAGS[k]).includes(id)).map(([k])=>k);

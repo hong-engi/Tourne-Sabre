@@ -18,7 +18,7 @@ export function defenseState(player,now){
     if(at===undefined||now<at)continue;
     const spec=specFor(id,player.augments);
     if(!spec)continue;
-    const effects=(spec.fx||[]).filter(f=>['guard','parry','shield','record','undying'].includes(f.t)&&now-at<(f.ms||0));
+    const effects=(spec.fx||[]).filter(f=>['guard','parry','shield','record'].includes(f.t)&&now-at<(f.ms||0));
     if(!effects.length)continue;
     const parry=effects.some(f=>f.t==='parry');
     result.push({id,age:now-at,parry,label:parry?'받아치기 · 반격 준비':effects.some(f=>f.t==='guard')?'피해 감소':spec.name,

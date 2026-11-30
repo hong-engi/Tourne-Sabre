@@ -150,9 +150,7 @@ const methods={
     }
     if (f.t==='sanctum') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()});return;}
     if (f.t==='record') {sk.record={until:now+f.ms,taken:0,share:f.share,max:f.max,base:ctx.base};return;}
-    if (f.t==='undying') {sk.undyingUntil=now+f.ms;sk.oathSaved=false;sk.oathUntil=now+f.ms;sk.oathHeal=f.heal||0;return;}
     if (f.t==='clearShots') {for (const s of this.projectiles) if (s.owner==='enemy'&&Math.hypot(s.x-ctx.pos.x,s.y-ctx.pos.y)<f.r) s.until=0;return;}
-    if (f.t==='anchor') {sk.anchor={x:ctx.pos.x,y:ctx.pos.y,born:now,until:now+f.ms};return;}
     if (f.t==='decoy') {
       // One decoy per owner; it stays until enemies break it.
       for (const d of this.decoys) if (d.owner===ctx.id) d.until=now;
@@ -664,14 +662,16 @@ const methods={
       if (shield>0&&amount>shield&&sk.shieldSrc==='veil'&&now<sk.shieldSrcUntil) amount=shield;
       // A shield swallows the whole hit that breaks it (resolveDamage), so only an unshielded hit can be lethal.
       const lethal=shield<=0&&amount>=(p.hp||0);
-      // Survival order: oath, life anchor, causal knot (immortal stays in resolveDamage).
-      if (lethal&&now<sk.undyingUntil) {amount=Math.max(0,(p.hp||1)-1+shield);sk.oathSaved=true;}
+      // Survival order: active oath, life anchor, oath trigger, causal knot (immortal stays in resolveDamage).
+      if (lethal&&now<sk.undyingUntil) amount=Math.max(0,(p.hp||1)-1+shield);
       else if (lethal&&sk.anchor&&now<sk.anchor.until&&now>=(sk.saveLock||0)) {
         const a=sk.anchor;sk.anchor=null;sk.saveLock=now+10000;
         this.playerCorrections.push({id,dx:a.x-p.x,dy:a.y-p.y,dvx:0,dvy:0});
-        amount=Math.max(0,(p.hp||1)-Math.round(.2*h)+shield);
-        this.invulnerableUntil.set(id,now+500);
-        if (own.xF11) sk.pendingShield=Math.max(sk.pendingShield||0,Math.round(V.xF11.shield*h)),sk.pendingShieldMs=V.xF11.shieldMs;
+        amount=Math.max(0,(p.hp||1)-Math.round(V.lifeAnchor.heal*h)+shield);
+        this.invulnerableUntil.set(id,now+V.lifeAnchor.invulnerableMs);
+      } else if (lethal&&own.oath&&now>=(sk.saveLock||0)&&this.icd(sk,'oath',V.oath.intervalMs,now)) {
+        sk.saveLock=now+10000;sk.undyingUntil=now+V.oath.durationMs;sk.oathUntil=sk.undyingUntil;sk.oathHeal=V.oath.heal;
+        amount=Math.max(0,(p.hp||1)-1+shield);
       } else if (lethal&&own.causalKnot&&!this.knotUsed.has(id)&&now>=(sk.saveLock||0)) {
         this.knotUsed.add(id);sk.saveLock=now+10000;sk.flags.knotUsed=true;
         const trail=this.trails.get(id)||[],back=trail.find(t=>now-t.t<=V.causalKnot.rewindMs)||{x:p.x,y:p.y};
@@ -693,6 +693,8 @@ const methods={
         sk.shieldSrc=null;
       }
       const hpLoss=shield>0?0:amount;
+      if (own.lifeAnchor&&hpLoss>0&&(p.hp||0)-hpLoss>0&&(p.hp||0)-hpLoss<V.lifeAnchor.hpBelow*h&&!(sk.anchor&&now<sk.anchor.until)&&this.icd(sk,'lifeAnchor',V.lifeAnchor.intervalMs,now))
+        sk.anchor={x:p.x,y:p.y,born:now,until:now+V.lifeAnchor.durationMs};
       if (sk.record&&now<sk.record.until) sk.record.taken+=hpLoss;
       if (own.escape&&(p.hp||0)-hpLoss<V.escape.hpBelow*h&&(p.hp||0)>=V.escape.hpBelow*h&&this.icd(sk,'escape',V.escape.intervalMs,now))
         for (const e of this.enemies) if (e.hp>0&&near(e,p)<V.escape.radius+e.r) {

@@ -52,14 +52,21 @@ test('delayed areas arm on time, ticking areas tick, and statuses slow or root e
  b.attack({...q,bursts:[cast('freezeWave')]},1000);b.step([q],1020);
  assert.ok(f.stunUntil>1500,'rooted');assert.equal(b.skillSpeedFactor(f,1300),0);assert.ok(b.skillSpeedFactor(f,2500)<1,'then slowed');
 });
-test('parry stance cuts damage by 90%, counters early hits, and oath keeps 1 health',()=>{
- const a=arena(),p=pl(['parryStance','giant','accel','thrust'],[],['oath','heal']);
+test('parry stance cuts damage by 90% and counters early hits',()=>{
+ const a=arena(),p=pl(['parryStance','giant','accel','thrust']);
  a.attack({...p,bursts:[cast('parryStance')]},1000);
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1050)[0].amount,4,'90% guard');
  assert.ok(a.zones.some(z=>z.skill==='parryStance'&&z.power===1.2),'counter');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1700)[0].amount,4,'still guarded');
- a.attack({...p,bursts:[cast('oath')]},2000);
- assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],2200)[0].amount,99);
+});
+test('oath augment keeps 1 health after a lethal hit, then heals half and waits its interval',()=>{
+ const a=arena(),p=pl(rules.DEFAULT_SKILLS,['oath']);a.attack(p,900);
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],1000)[0].amount,99);
+ assert.equal(a.shapeIncoming([{...p,hp:1}],[{id:'p',amount:500,source:'x'}],8000).length,0,'still undying');
+ let healed=0;for (let t=9000;t<=10000;t+=500) healed+=a.attack(p,t).heal||0;
+ assert.equal(healed,50,'heals 50% when it ends');
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],20000)[0].amount,500,'150s interval');
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],151000)[0].amount,99,'ready again');
 });
 test('shields and heals come back on the attack response',()=>{
  const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['secondDawn'],['bladeVeil','heal']);
@@ -96,27 +103,29 @@ test('patched specs do not mutate the table',()=>{
  for (const a of rules.AUGMENTS.filter(a=>a.patch)) rules.specFor([].concat(a.requires||a.requiresAll)[0],[a.id]);
  assert.equal(JSON.stringify(rules.specFor('crossScar',[])),base);
 });
-test('life anchor and causal knot save lethal hits once and move the player back',()=>{
- const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['causalKnot'],['blink','lifeAnchor']);
- a.attack({...p,bursts:[cast('lifeAnchor')]},1000);
- const out=a.shapeIncoming([{...p,x:300,y:0}],[{id:'p',amount:999,source:'x'}],1500);
- assert.equal(out[0].amount,80,'down to 20%');assert.ok(a.playerCorrections.some(c=>c.dx===-300));
+test('life anchor drops below 40% health and, with causal knot, saves lethal hits by moving the player back',()=>{
+ const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['lifeAnchor','causalKnot']);a.attack(p,800);
+ a.shapeIncoming([{...p,hp:50,x:300}],[{id:'p',amount:5,source:'x'}],900);
+ assert.ok(!a.state(950).skillZones.some(z=>z.skill==='lifeAnchor'),'not below 40% yet');
+ a.shapeIncoming([{...p,hp:50,x:300}],[{id:'p',amount:20,source:'x'}],1000);
+ const out=a.shapeIncoming([{...p,hp:30}],[{id:'p',amount:999,source:'x'}],1500);
+ assert.equal(out[0].amount,10,'down to 20%');assert.ok(a.playerCorrections.some(c=>c.dx===300));
  a.playerCorrections=[];
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],3000)[0].amount,999,'10s lock between saves');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],12000)[0].amount,65,'knot: 35%');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],30000)[0].amount,999,'knot is once per run');
 });
 test('life anchor appears as a timed cosmetic marker and disappears when consumed or expired',()=>{
- const a=arena(),p=pl(rules.DEFAULT_SKILLS,[],['blink','lifeAnchor']);
- a.attack({...p,bursts:[cast('lifeAnchor')]},1000);
+ const a=arena(),p=pl(rules.DEFAULT_SKILLS,['lifeAnchor']);a.attack(p,900);
+ a.shapeIncoming([p],[{id:'p',amount:70,source:'x'}],1000);
  const marker=a.state(1200).skillZones.find(z=>z.skill==='lifeAnchor');
  assert.deepEqual({owner:marker.owner,x:marker.x,y:marker.y,r:marker.r,age:marker.age,armIn:marker.armIn,left:marker.left},
-  {owner:'p',x:0,y:0,r:24,age:200,armIn:0,left:5800});
+  {owner:'p',x:0,y:0,r:24,age:200,armIn:0,left:7800});
  a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],1500);
  assert.ok(!a.state(1500).skillZones.some(z=>z.skill==='lifeAnchor'),'consumed markers disappear immediately');
- const b=arena(),q=pl(rules.DEFAULT_SKILLS,[],['blink','lifeAnchor']);
- b.attack({...q,bursts:[cast('lifeAnchor')]},1000);
- assert.ok(!b.state(7000).skillZones.some(z=>z.skill==='lifeAnchor'),'expired markers are omitted');
+ const b=arena();b.attack(p,900);
+ b.shapeIncoming([p],[{id:'p',amount:70,source:'x'}],1000);
+ assert.ok(!b.state(9100).skillZones.some(z=>z.skill==='lifeAnchor'),'expired markers are omitted');
 });
 
 test('xQ01 cuts reverse cooldown by 15%',()=>{

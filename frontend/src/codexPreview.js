@@ -39,7 +39,7 @@
     const k=(t%900)/900;
     switch(f.t){
       case 'shield':ring(11,'rgba(120,190,255,.95)');ctx.fillStyle='rgba(120,190,255,.18)';ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();break;
-      case 'guard':case 'parry':case 'record':case 'undying':case 'anchor':ring(10,f.t==='parry'?'#fff2a8':f.t==='undying'?'#ff9b9b':'#f2c14e',f.t==='anchor'?[3,2]:null);break;
+      case 'guard':case 'parry':case 'record':ring(10,f.t==='parry'?'#fff2a8':'#f2c14e',null);break;
       case 'heal':case 'hot':if(t<1400){ctx.fillStyle='rgba(120,230,140,'+(1-t/1400)+')';ctx.font='bold 13px sans-serif';ctx.fillText('+',x+8,y-6-t/60);ctx.fillText('+',x-14,y-2-t/80);}break;
       case 'cost':if(t<700){ctx.fillStyle='rgba(230,60,80,'+(1-t/700)+')';ctx.font='bold 12px sans-serif';ctx.fillText('−',x+8,y-4-t/50);}break;
       case 'buff':{// 피의 연료: red neon bloom behind the body, matching the arena effect.
