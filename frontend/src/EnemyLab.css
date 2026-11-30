@@ -143,3 +143,7 @@
 .codex-desc-edit{cursor:text;border-radius:4px;padding:2px 4px;margin:-2px -4px}
 .codex-desc-edit:hover{background:#262e22;outline:1px dashed #5d6b55}
 .codex-desc-editor textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #5d6b55;border-radius:4px;background:#12160f;color:#e4e9df;font:inherit;line-height:1.55;resize:vertical}
+.codex-coeffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.codex-coeffs label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#aeb8a6}
+.codex-coeffs input{width:76px;padding:3px 5px;border:1px solid #4a5643;border-radius:4px;background:#12160f;color:#e4e9df;font-variant-numeric:tabular-nums}
+.codex-coeffs .lab-hint{grid-column:1/-1}

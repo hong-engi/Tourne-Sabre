@@ -130,7 +130,8 @@ test('training setup and stats start folded so the memo box stays in view, and r
   window.history.replaceState(null, '', '/?lab&tab=augment&item=berserk');
   const {unmount}=render(<CodexLab section="augment" />);
   await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
-  const folds=screen.getByRole('dialog').querySelectorAll('details.lab-fold');
+  const trainingFolds=()=>[...screen.getByRole('dialog').querySelectorAll('details.lab-fold')].filter(d=>!d.querySelector('summary').textContent.startsWith('계수'));
+  const folds=trainingFolds();
   expect(folds).toHaveLength(2);
   folds.forEach(d=>expect(d.open).toBe(false));
   expect(screen.getByLabelText('피드백')).toBeVisible();
@@ -139,7 +140,7 @@ test('training setup and stats start folded so the memo box stays in view, and r
   expect(window.localStorage.getItem('lab-fold-codex-situation')).toBe('1');
   unmount();
   render(<CodexLab section="augment" />);
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('details.lab-fold').open).toBe(true));
+  await waitFor(() => expect(trainingFolds()[0].open).toBe(true));
 });
 
 test('stackable augments let the user adjust stacks in the Lab sidebar and non-stackable ones hide it', async () => {

@@ -76,6 +76,13 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 
 Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened skill/spell/augment, click the description in the side panel to edit it. Enter saves straight into the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities); line breaks are folded into one line, Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
 
+## Editing coefficients
+
+The 계수 fold in an opened skill/spell/augment lists every plain `key:number` inside that item's source literal (`GET /lab/coeffs/:id?name=`, `PUT /lab/coeffs/:id` with `{name, index, value}`), skipping card-only `preview` sketches. Enter writes the number straight into `gameRules.js`/`skillBook.js`; entries built with `U()`/`T()`/`X()`/`C()` helpers are found too. Server-side effects apply after the backend restarts. Tooltip numbers are separate text and must be matched by hand.
+
+- Augment-only numbers live in the augment's `vals:{...}` and are read through `AUGMENT_VALS` in `modifiers()` (`v(id).key`, `cut(id)` for stacking cooldown cuts). When adding an augment or moving a hard-coded constant, put it in `vals` so the Lab can edit it.
+- Augments whose numbers are still hard-coded in `skillEngine.js`/`enemies.js`/`skills.js`/`skillCasts.js` show “아직 코드 안에 있어” in the fold.
+
 ## Card previews
 
 - Cards draw a looping sketch from the item's `fx` / `move` / `blades` data in `skillBook.js`.

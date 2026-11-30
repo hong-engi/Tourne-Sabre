@@ -129,6 +129,45 @@ export function DescriptionEditor({item,onSave}){
   </div>;
 }
 
+const COEFF_LABELS={cooldown:'재사용 대기(ms)',duration:'지속(ms)',charges:'충전',power:'피해 계수',range:'사거리',radius:'반경',distance:'거리',
+  len:'길이',w:'폭',r:'반경',max:'최대 선택',delay:'지연(ms)',every:'간격(ms)',ticks:'타격 횟수',last:'유지(ms)',speed:'속도',count:'개수',
+  cooldownCut:'재사용 대기 감소',cooldownScale:'재사용 대기 배율',damage:'피해',chance:'확률',heal:'회복',movement:'이동 속도',length:'검 길이',
+  lengthScale:'검 길이 배율',width:'검 굵기',hpScale:'최대 체력 배율',hpCap:'체력 상한',giantMs:'지속 증가(ms)',invulnerableMs:'무적 증가(ms)',
+  damageCut:'받는 피해 감소',contactTaken:'접촉 피해 배율',critDamage:'치명타 피해',allChance:'전체 치명타 확률',xp:'경험치 배율',size:'크기',
+  blades:'검 개수',regenMs:'재생성(ms)',amount:'양',knockback:'넉백',spinScale:'회전 배율',damageScale:'피해 배율',burnPower:'화상 계수',invulnerable:'무적(ms)'};
+export function CoeffEditor({item}){
+  const [list,setList]=useState(null);
+  const [draft,setDraft]=useState({});
+  const [status,setStatus]=useState('');
+  const q=`name=${encodeURIComponent(item.name)}`;
+  useEffect(()=>{
+    let live=true;
+    fetch(`${API}/coeffs/${item.id}?${q}`).then(r=>r.ok?r.json():[]).then(v=>{if(live){setList(Array.isArray(v)?v:[]);setDraft({});}}).catch(()=>live&&setList([]));
+    return ()=>{live=false;};
+  },[item.id,q]);
+  const save=async c=>{
+    const raw=draft[c.index];
+    if(raw===undefined||Number(raw)===c.value||raw===''||!Number.isFinite(Number(raw))){setDraft(d=>{const n={...d};delete n[c.index];return n;});return;}
+    try{
+      const res=await fetch(`${API}/coeffs/${item.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:item.name,index:c.index,value:Number(raw)})});
+      if(!res.ok)throw new Error();
+      setList(await res.json());setDraft(d=>{const n={...d};delete n[c.index];return n;});setStatus('저장됨');
+    }catch(err){setStatus('저장 실패');}
+  };
+  if(!list)return null;
+  return <LabFold id="codex-coeffs" title={`계수${list.length?` ${list.length}개`:''}${status?` · ${status}`:''}`}>
+    {list.length?<div className="codex-coeffs">
+      {list.map(c=><label key={c.index} title={c.key}>
+        <span>{COEFF_LABELS[c.key]||c.key}</span>
+        <input type="number" step="any" value={draft[c.index]??c.value} aria-label={`${COEFF_LABELS[c.key]||c.key} 계수`}
+          onChange={e=>setDraft(d=>({...d,[c.index]:e.target.value}))} onBlur={()=>save(c)}
+          onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();save(c);}else if(e.key==='Escape'){e.stopPropagation();setDraft(d=>{const n={...d};delete n[c.index];return n;});}}}/>
+      </label>)}
+      <p className="lab-hint">Enter 저장 · 소스 파일에 바로 반영. 서버 판정은 백엔드가 재시작된 뒤 적용되고, 툴팁 숫자는 따로 맞춰야 합니다.</p>
+    </div>:<p className="lab-hint">이 항목의 수치는 아직 코드 안에 있어 여기서 바꿀 수 없습니다.</p>}
+  </LabFold>;
+}
+
 function initialOptions(sc){
   return {auto:sc.autoCodes.length>0,lowHp:sc.hpRatio<1,hpRatio:sc.hpRatio<1?sc.hpRatio:.3,
     enemyLow:sc.setup.enemyHp<1,enemyHp:sc.setup.enemyHp<1?sc.setup.enemyHp:.3,
@@ -358,6 +397,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescripti
         meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={keyHint}/>}
       <aside className="lab-sidebar">
         <DescriptionEditor item={item} onSave={onSaveDescription}/>
+        <CoeffEditor item={item}/>
         {item.meta&&<p className="lab-hint">{item.meta}</p>}
         {maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
           <span>스택</span>

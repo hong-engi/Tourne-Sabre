@@ -3,7 +3,7 @@ const assert=require('node:assert');
 const fs=require('fs');
 const os=require('os');
 const path=require('path');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription}=require('./lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription,readCoeffs,writeCoeff}=require('./lab');
 
 function seeded(seed=7) {
   return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -191,4 +191,14 @@ test('writeDescription rewrites the named entry when skill and augment ids colli
   fs.writeFileSync(file,"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'B'}]");
   writeDescription('reverse',{text:"새 'B'",name:'역회전 베기'},[file]);
   assert.equal(fs.readFileSync(file,'utf8'),"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'새 \\'B\\''}]");
+});
+
+test('coefficients come from the item literal, skip card previews, and write back in place', () => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'coeff-'));
+  const file=path.join(dir,'book.js');
+  fs.writeFileSync(file,"U('echo','X','잔영','gold','lance','설명',\n  {vals:{power:1.2,cooldownCut:.1},preview:{fx:[{r:100,power:1}]}}),\nX('Q01','잔상','gold','옛 설명',{vals:{cooldownCut:.1}}),");
+  assert.deepEqual(readCoeffs('echo',{},[file]).map(c=>[c.key,c.value]),[['power',1.2],['cooldownCut',.1]]);
+  writeCoeff('echo',{index:0,value:1.5},[file]);
+  writeDescription('xQ01',{text:'새 설명'},[file]);
+  assert.equal(fs.readFileSync(file,'utf8'),"U('echo','X','잔영','gold','lance','설명',\n  {vals:{power:1.5,cooldownCut:.1},preview:{fx:[{r:100,power:1}]}}),\nX('Q01','잔상','gold','새 설명',{vals:{cooldownCut:.1}}),");
 });

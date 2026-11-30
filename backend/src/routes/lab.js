@@ -1,6 +1,6 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,writeDescription}=require('../game/lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,writeDescription,readCoeffs,writeCoeff}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
@@ -39,6 +39,13 @@ router.put('/feedback/:id',(req,res)=>{
 router.put('/description/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Descriptions are read-only in production'});
   try {res.json(writeDescription(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.get('/coeffs/:id',(req,res)=>{
+  try {res.json(readCoeffs(req.params.id,{name:String(req.query.name||'')}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.put('/coeffs/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Coefficients are read-only in production'});
+  try {res.json(writeCoeff(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.get('/ideas',(req,res)=>res.json(readIdeas()));
 router.post('/ideas',(req,res)=>{

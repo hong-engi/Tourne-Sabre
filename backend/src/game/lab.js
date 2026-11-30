@@ -266,24 +266,89 @@ function addIdea({tab,text=''}={},file=IDEAS_FILE,now=new Date()) {
 // Tooltip text edited in the Lab is written back into the source literal so
 // the game, the Lab and tools/feedback all keep one description.
 const DESCRIPTION_FILES=[path.join(__dirname,'../../../frontend/src/gameRules.js'),path.join(__dirname,'../../../frontend/src/skillBook.js')];
-function writeDescription(id,{text='',name=''}={},files=DESCRIPTION_FILES) {
-  const clean=String(text).replace(/\s*\n\s*/g,' ').trim().slice(0,2000);
-  if (!clean) throw new Error('empty description');
+// Finds the item's object literal ({id:'x',...name:'y'...}) and returns its
+// source span; skill and augment ids can collide (reverse), so name picks one.
+function matchClose(src,open) {
+  let depth=0,quote=null;
+  for (let i=open;i<src.length;i++) {
+    const c=src[i];
+    if (quote) {if (c==='\\') i++;else if (c===quote) quote=null;continue;}
+    if (c==="'"||c==='"'||c==='`') quote=c;
+    else if (c==='{'||c==='('||c==='[') depth++;
+    else if ((c==='}'||c===')'||c===']')&&--depth===0) return i+1;
+  }
+  return src.length;
+}
+// Finds the item's literal: {id:'x',...} or a skillBook helper call U('x',…)/T('x',…).
+// Skill and augment ids can collide (reverse), so the name picks the entry.
+function findEntry(id,name,files) {
   if (!/^[A-Za-z0-9_]+$/.test(id)) throw new Error(`bad id ${id}`);
-  // Skill and augment ids can collide (reverse), so the name picks the entry.
-  const esc=String(name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const head=new RegExp(`\\{\\s*id:'${id}'`+(name?`[^\\n]*?name:'${esc}'`:''));
+  const esc=String(name||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const tail=name?`[^\\n]*?(?:name:)?'${esc}'`:'';
+  const heads=[[new RegExp(`\\{\\s*id:'${id}'`+tail),null],[new RegExp(`\\b([UT])\\('${id}'`+tail),'call']];
+  // X('Q01',…) builds the exclusive augment xQ01.
+  if (/^x[A-Z]\d\d$/.test(id)) heads.push([new RegExp(`\\b(X)\\('${id.slice(1)}'`+tail),'call']);
+  const combo=/^combo(\d+)$/.exec(id);
+  if (combo) heads.push([new RegExp(`\\b(C)\\(${combo[1]},`+tail),'call']);
   for (const file of files) {
-    const src=fs.readFileSync(file,'utf8'),m=head.exec(src);
-    if (!m) continue;
-    const next=src.indexOf("{id:'",m.index+1),end=next<0?src.length:next;
-    const re=/description:'((?:[^'\\\n]|\\.)*)'/g;re.lastIndex=m.index;
-    const d=re.exec(src);
-    if (!d||d.index>end) throw new Error(`no description literal for ${id}`);
-    const lit=clean.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-    fs.writeFileSync(file,src.slice(0,d.index)+`description:'${lit}'`+src.slice(d.index+d[0].length));
-    return {id,description:clean};
+    const src=fs.readFileSync(file,'utf8');
+    for (const [re,kind] of heads) {
+      const m=re.exec(src);
+      if (!m) continue;
+      const open=kind?m.index+1:m.index;
+      return {file,src,start:open,end:matchClose(src,open),call:kind?m[1]:null};
+    }
   }
   throw new Error(`unknown codex id ${id}`);
 }
-module.exports={writeDescription,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,IDEAS_FILE};
+const STRING_RE=/'((?:[^'\\\n]|\\.)*)'/g;
+function writeDescription(id,{text='',name=''}={},files=DESCRIPTION_FILES) {
+  const clean=String(text).replace(/\s*\n\s*/g,' ').trim().slice(0,2000);
+  if (!clean) throw new Error('empty description');
+  const {file,src,start,end,call}=findEntry(id,name,files);
+  let d;
+  if (call) {
+    // U(id,code,name,tier,tree,description,…) / T(id,code,name,description) / X(code,name,tier,description) / C(n,name,tier,a,b,description)
+    const nth=call==='U'?5:call==='C'?4:3;STRING_RE.lastIndex=start;
+    for (let i=0;i<=nth;i++) d=STRING_RE.exec(src);
+    if (d) d={index:d.index,0:d[0],pre:''};
+  } else {
+    const re=/description:'((?:[^'\\\n]|\\.)*)'/g;re.lastIndex=start;
+    const m=re.exec(src);
+    if (m) d={index:m.index,0:m[0],pre:'description:'};
+  }
+  if (!d||d.index>end) throw new Error(`no description literal for ${id}`);
+  const lit=clean.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  fs.writeFileSync(file,src.slice(0,d.index)+`${d.pre}'${lit}'`+src.slice(d.index+d[0].length));
+  return {id,description:clean};
+}
+// Every plain `key:number` inside the item's literal (top-level fields, vals,
+// fx parameters), in source order; `index` addresses one for writeCoeff.
+// Card-only preview sketches are skipped: the game never reads them.
+const COEFF_RE=/([A-Za-z_$][\w$]*):(-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)(?=\s*[,})\]])/g;
+function coeffList(src,start,end) {
+  const out=[],skip=[];
+  const pv=/preview:\s*/g;pv.lastIndex=start;let p;
+  while ((p=pv.exec(src))&&p.index<end) {const o=p.index+p[0].length;skip.push([o,matchClose(src,o)]);pv.lastIndex=o;}
+  const body=src.slice(start,end);let m;COEFF_RE.lastIndex=0;
+  while ((m=COEFF_RE.exec(body))) {
+    const at=start+m.index+m[1].length+1;
+    if (skip.some(([a,b])=>at>=a&&at<b)) continue;
+    out.push({key:m[1],value:Number(m[2]),at,len:m[2].length});
+  }
+  return out;
+}
+function readCoeffs(id,{name=''}={},files=DESCRIPTION_FILES) {
+  const {src,start,end}=findEntry(id,name,files);
+  return coeffList(src,start,end).map(({key,value},index)=>({index,key,value}));
+}
+function writeCoeff(id,{name='',index,value}={},files=DESCRIPTION_FILES) {
+  const num=Number(value);
+  if (!Number.isFinite(num)) throw new Error('not a number');
+  const {file,src,start,end}=findEntry(id,name,files);
+  const c=coeffList(src,start,end)[index];
+  if (!c) throw new Error(`no coefficient ${index} for ${id}`);
+  fs.writeFileSync(file,src.slice(0,c.at)+String(num)+src.slice(c.at+c.len));
+  return readCoeffs(id,{name},files);
+}
+module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,IDEAS_FILE};
