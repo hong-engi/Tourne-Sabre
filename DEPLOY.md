@@ -51,4 +51,4 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
    - In Render Dashboard: **New + → Blueprint** → select the repository and `main` branch (`render.yaml` is detected automatically).
    - Set `MONGODB_URI` to the Atlas connection string and click **Apply**.
    - Render builds the multi-stage `Dockerfile`, runs health checks against `/healthz`, and exposes the game over HTTPS.
-   - Future pushes to `main` automatically trigger redeployments.
+   - Render deploys from the `release` branch (`branch: release` in `render.yaml`), so pushes to `main` do not redeploy. Deploy with `git push origin main:release`. If the service was created from `main`, set Settings → Build & Deploy → Branch to `release`.

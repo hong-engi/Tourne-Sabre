@@ -117,6 +117,13 @@ Work directly on `main` by default for almost all tasks. Create a new branch onl
 
 **큰 변화가 끝나면 무조건 커밋하고 `origin`에 푸시한다** (사용자의 상시 요청이므로 별도 확인 없이 수행). 큰 변화란 기능 추가·밸런스 조정·Lab 메모 반영·여러 파일에 걸친 수정처럼 한 단위로 완료·검증된 작업을 말한다. 테스트가 실패하면 푸시하지 말고 먼저 알린다. 한두 줄 오타 수정 같은 작은 변경은 다음 큰 변화와 함께 푸시해도 된다. 푸시 전에 `git status`로 의도하지 않은 파일(시크릿, `.env.local`, 추적 중인 `backend/node_modules/` 등)이 섞이지 않았는지 확인한다.
 
+### 배포 (Render `release` 브랜치)
+
+Render는 `main`이 아니라 `release` 브랜치에서 배포한다(`render.yaml`의 `branch: release`). 게임 상태가 메모리에 있어 재배포마다 진행 중인 런이 초기화되므로, `main` 푸시는 배포를 일으키지 않는다.
+
+- 사용자가 **"배포해줘"**라고 하면 최신 `main`을 `release`에 푸시한다: `git fetch origin main && git push origin origin/main:release`.
+- 사용자 요청 없이는 `release` 브랜치를 절대 건드리지 않는다.
+
 History uses short, informal subjects such as `kill added`; no strict convention is established. Write descriptive subjects. PRs should explain behavior changes, link relevant issues, list validation performed, and include screenshots for UI changes.
 
 ## Configuration & Data Safety
