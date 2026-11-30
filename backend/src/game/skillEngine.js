@@ -8,7 +8,7 @@
 const rules=require('../../../frontend/src/gameRules');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const {modifiers,stats,specFor,SKILLS,SPELLS}=rules,V=rules.AUGMENT_VALS;
-const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS);
+const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS),SPELL_IDS=new Set(SPELLS.map(s=>s.id));
 const def=id=>ALL.find(s=>s.id===id);
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const kitFor=p=>rules.kitOf({skills:p.loadout,spells:p.spells});
@@ -170,7 +170,7 @@ const methods={
         const len=length*.35;
         const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:200,fullLen:length,
           x:cx-Math.cos(a)*len/2,y:cy-Math.sin(a)*len/2,cx,cy,angle:a,len,w:30,born:now,until:now+ms,nx,ny,
-          power:f.power||0,push:f.push||0,base:ctx.base,burn:!!ctx.mod.own.xW08,launch:!!ctx.mod.own.wallLaunch,
+          power:f.power||0,push:f.push||0,base:ctx.base,impact:!!ctx.mod.own.wallImpact,burn:!!ctx.mod.own.xW08,launch:!!ctx.mod.own.wallLaunch,
           net,citadel,passage:!!ctx.mod.own.wallPassage,intercept:!!ctx.mod.own.wallIntercept,
           citadelCenter:citadel?{x:ox,y:oy}:null,citadelRadius:citadel?length/2:0};
         this.walls.push(w);
@@ -296,9 +296,29 @@ const methods={
       const ghost=def('ghost'),dur=(ghost&&ghost.duration)||6000;
       sk.ghostUntil=now+dur+(own.xD02?Math.round(dur*V.xD02.durationBonus):0);
       if (own.stormTrail) sk.trail={until:sk.ghostUntil,r:V.stormTrail.radius,last:V.stormTrail.durationMs,power:V.stormTrail.power,base:ctx.base,lx:null,ly:null};
+      if (own.ghostSlam) sk.ghostSlam={until:sk.ghostUntil,dist:0,lx:ctx.pos.x,ly:ctx.pos.y};
     }
     if (skill==='boomerang'&&own.phoenix) for (const k of [-1,0,1])
       add('phoenix',{shape:'line',at:'self',len:V.phoenix.length,w:V.phoenix.width,angle:k*V.phoenix.spread*Math.PI/180,power:V.phoenix.power,status:{burn:[V.phoenix.burn,V.phoenix.burnMs]},tag:'phoenix'});
+  },
+  // 유체화 강타 and 불굴의 반격 pay out when the ghost / the oath runs out.
+  endOfEffects(p,id,sk,mod,now){
+    const gs=sk.ghostSlam;
+    if (gs) {
+      if (now<gs.until) {gs.dist+=Math.min(300,Math.hypot(p.x-gs.lx,p.y-gs.ly));gs.lx=p.x;gs.ly=p.y;}
+      else {
+        sk.ghostSlam=null;
+        const v=V.ghostSlam,power=v.power*Math.min(1,gs.dist/v.fullDistance);
+        if (mod.own.ghostSlam&&power>.05) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'ghostSlam',shape:'circle',x:p.x,y:p.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power,
+          base:this.skillBase(p,mod,sk,now),hitIds:new Set(),aug:true});
+      }
+    }
+    if (sk.oathReturnUntil&&now>=sk.oathReturnUntil) {
+      const blocked=sk.oathBlocked||0,v=V.oathReturn,base=this.skillBase(p,mod,sk,now);
+      sk.oathReturnUntil=0;sk.oathBlocked=0;
+      if (mod.own.oathReturn&&blocked>0&&base>0) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'oathReturn',shape:'circle',x:p.x,y:p.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,
+        power:Math.min(v.cap,blocked*v.share/base),base,hitIds:new Set(),aug:true});
+    }
   },
   // Periodic augments (frost mail, blood seal and the former area skills).
   periodicAugments(p,id,sk,mod,now){
@@ -453,6 +473,35 @@ const methods={
       e.vacuumBy=id;e.vacuumUntil=now+300;
     }
   },
+  // 연속 치명: two crits inside the window start a short damage buff.
+  critStreak(id,now){
+    const state=this.attackState.get(id);if (!state) return;
+    const sk=this.sk(state),v=V.critStreak;
+    if (sk.critAt&&sk.critAt[sk.critAt.length-1]===now) return;
+    sk.critAt=(sk.critAt||[]).filter(t=>now-t<=v.windowMs);sk.critAt.push(now);
+    if (sk.critAt.length>=v.hits&&this.icd(sk,'critStreak',v.durationMs,now)) {
+      sk.critAt=[];
+      sk.buffs.push({dmg:v.damage,steal:0,until:now+v.durationMs});
+      sk.buffs=sk.buffs.filter(b=>b.until>now);
+    }
+  },
+  // 콤보 마스터: sword, skill and spell all hit one enemy inside the window.
+  comboMark(e,credit,attacker,mod,info,now){
+    const flags=info.flags||{},kinds=[];
+    if (info.sword) kinds.push('sword');
+    if (info.thrust||QWER.has(flags.skill)) kinds.push('skill');
+    if (flags.smite||SPELL_IDS.has(flags.skill)) kinds.push('spell');
+    if (!kinds.length) return;
+    const v=V.comboMaster,seen=e.combo||(e.combo={}),mine=seen[credit]||(seen[credit]={});
+    for (const k of kinds) mine[k]=now;
+    if (!['sword','skill','spell'].every(k=>now-(mine[k]??-Infinity)<=v.windowMs)) return;
+    const state=this.attackState.get(credit);if (!state||!attacker) return;
+    const sk=this.sk(state);
+    if (!this.icd(sk,'comboMaster',v.intervalMs,now)) return;
+    seen[credit]={};
+    this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'comboMaster',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power,
+      base:this.skillBase(attacker,mod,sk,now),hitIds:new Set(),aug:true});
+  },
   // Enemy hits aimed at a decoy wear it down instead of reaching a player.
   decoyDamage(damage,now){
     const out=[];
@@ -481,7 +530,8 @@ const methods={
       sk.recasts[skill]=1;sk.eyeDashAt=now;
       // The dash is invulnerable and lands with a shove.
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,now+def(skill).dashInvulnerabilityMs));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,now+def(skill).dashInvulnerabilityMs);
-      const land=f({shape:'circle',at:'self',r:def(skill).landingRadius,power:def(skill).landingPower,push:def(skill).landingPush,tag:'eyeLand'});if (land) land.pushOut=true;
+      const land=f({shape:'circle',at:'self',r:def(skill).landingRadius,power:def(skill).landingPower,push:def(skill).landingPush,tag:'eyeLand'});
+      if (land) {land.pushOut=true;if (own.snowRaid) land.lostScale=V.snowRaid.damage;}
       if (own.xD05) f({shape:'line',at:'origin',len:Math.max(10,near(ctx.origin,ctx.pos)),w:V.xD05.width,ticks:V.xD05.ticks,every:V.xD05.intervalMs,power:0,status:{slow:[V.xD05.slow,V.xD05.slowMs]},last:V.xD05.durationMs,tag:'snowPath'});
     }
     // 자력 도약: one leap onto the standing turret, landing with a shove.
@@ -639,6 +689,7 @@ const methods={
           if (e.hp>0&&!e.fixed&&w.push) {
             const mass=Math.max(.5,e.mass||1),k=w.push*(e.tier==='boss'?.35:1)/mass;
             e.pushVx=w.nx*side*k;e.pushVy=w.ny*side*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+            if (w.impact&&!e.wallPush) e.wallPush={owner:w.owner,until:now+V.wallImpact.windowMs,base:w.base,used:false};
           }
         }
         if(e.hp>0&&w.intercept&&!w.intercepted?.has(e.id)){
@@ -662,6 +713,16 @@ const methods={
       }
     }
     this.walls=this.walls.filter(w=>now<w.until);
+    for (const e of this.enemies) {
+      const wp=e.wallPush;
+      if (!wp) continue;
+      if (now>=wp.until||!(e.hp>0)) {e.wallPush=null;continue;}
+      if (wp.used||Math.hypot(e.pushVx||0,e.pushVy||0)<60) continue;
+      const other=this.enemies.find(x=>x!==e&&x.hp>0&&x.parentId!==e.parentId&&x.id!==e.parentId&&x.parentId!==e.id&&near(x,e)<(x.r||20)+(e.r||20)+4);
+      if (!other) continue;
+      wp.used=true;
+      for (const t of [e,other]) this.damageEnemy(t,Math.max(1,Math.round(wp.base*V.wallImpact.power)),wp.owner,{flags:{aug:'wallImpact',fromX:e.x,fromY:e.y}},now);
+    }
     const netGroups=new Map();
     for(const w of this.walls){
       if(!w.net||w.launched)continue;
@@ -722,7 +783,7 @@ const methods={
             const spd=Math.max(V.xW07.minSpeed,Math.hypot(s.vx||0,s.vy||0)*V.xW07.speed);
             let vx=-(s.vx||0)*V.xW07.speed,vy=-(s.vy||0)*V.xW07.speed;
             if (t&&near(t,s)<V.xW07.range) {const d=near(t,s)||1;vx=(t.x-s.x)/d*spd;vy=(t.y-s.y)/d*spd;}
-            Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*V.xW07.damage),until:now+V.xW07.flightMs,hitIds:[]});
+            Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*V.xW07.damage),until:now+V.xW07.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
             this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
           } else s.until=0;
         }
@@ -730,13 +791,14 @@ const methods={
       for(const g of sk.shots)if(g.zone&&(g.left<=0||now>=g.until))g.zone.until=now;
       sk.shots=sk.shots.filter(g=>now<g.until&&g.left>0);
       this.periodicAugments(p,id,sk,mod,now);
+      this.endOfEffects(p,id,sk,mod,now);
       if (sk.lvSeen===undefined) sk.lvSeen=p.lv||1;
       else this.levelAugments(p,id,sk,mod,now);
       // 점멸 dash: enemy shots that touch the player fly back at enemies.
       if (sk.reflectUntil>now) for (const s of this.projectiles) {
         if (s.owner!=='enemy'||s.until<=now||Math.hypot(s.x-p.x,s.y-p.y)>(p.r||25)+(s.r||8)+40) continue;
         const d=Math.hypot(s.x-p.x,s.y-p.y)||1;
-        Object.assign(s,{owner:'player',sourceId:id,vx:(s.x-p.x)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),vy:(s.y-p.y)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),damage:Math.round(this.skillBase(p,mod,sk,now)*2),until:now+1600,hitIds:[]});
+        Object.assign(s,{owner:'player',sourceId:id,vx:(s.x-p.x)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),vy:(s.y-p.y)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),damage:Math.round(this.skillBase(p,mod,sk,now)*2),until:now+1600,hitIds:[],crit:!!mod.own.deadlyReflect});
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
       }
       // T-06 devourer star pulses.
@@ -767,6 +829,7 @@ const methods={
       if (z.power>0) {
         let power=z.power;
         if (z.low&&e.hp<=e.hpmax*z.low[0]) power+=z.low[1];
+        if (z.lostScale) power*=1+z.lostScale*Math.max(0,1-e.hp/e.hpmax);
         const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?V.weakSpot.damage:1)));
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,e.hp);
         this.damageEnemy(e,amount,z.owner,{flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{})},now);
@@ -795,6 +858,15 @@ const methods={
       const key=z.owner+':'+(z.source||'main')+':'+z.born;e.crossHits=(e.crossCast===key?e.crossHits:0)+1;e.crossCast=key;
       if (e.crossHits===1&&mod&&mod.own.xQ05) e.stunUntil=Math.max(e.stunUntil||0,now+V.xQ05.stunMs);
       if (e.crossHits===2) e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?V.xQ05.fullStunMs:def('crossScar').stunMs));
+    }
+    if (mod&&mod.own.needleFocus&&z.skill==='needleRain'&&!z.copy&&/^needle\d$/.test(z.tag)) for (const e of list) {
+      const key=`${z.owner}:${z.born}`,h=e.needleHits&&e.needleHits.key===key?e.needleHits:(e.needleHits={key,tags:new Set()});
+      h.tags.add(z.tag);
+      if (h.tags.size>=V.needleFocus.needles&&!h.done) {
+        h.done=true;
+        this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'needleRain',tag:'needleBurst',shape:'circle',x:e.x,y:e.y,r:V.needleFocus.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:V.needleFocus.power,
+          base:z.base,hitIds:new Set(),aug:true});
+      }
     }
     // Q07: X-Q07 stacks 0.5s stun on every needle hit.
     if (mod&&mod.own.xQ07&&z.skill==='needleRain') for (const e of list) {
@@ -893,15 +965,18 @@ const methods={
       // A shield swallows the whole hit that breaks it (resolveDamage), so only an unshielded hit can be lethal.
       const lethal=shield<=0&&amount>=(p.hp||0);
       // Survival order: active oath, life anchor, oath trigger, causal knot (immortal stays in resolveDamage).
-      if (lethal&&now<sk.undyingUntil) amount=Math.max(0,(p.hp||1)-1+shield);
+      let oathBlock=0;
+      if (lethal&&now<sk.undyingUntil) {const kept=Math.max(0,(p.hp||1)-1+shield);oathBlock=amount-kept;amount=kept;}
       else if (lethal&&sk.anchor&&now<sk.anchor.until&&now>=(sk.saveLock||0)) {
         const a=sk.anchor;sk.anchor=null;sk.saveLock=now+10000;
+        if (own.anchorBlast) for (const at of [{x:p.x,y:p.y},a]) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'anchorBlast',shape:'circle',x:at.x,y:at.y,r:V.anchorBlast.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,
+          power:V.anchorBlast.power,base:this.skillBase(p,mod,sk,now),hitIds:new Set(),aug:true});
         this.playerCorrections.push({id,dx:a.x-p.x,dy:a.y-p.y,dvx:0,dvy:0});
         amount=Math.max(0,(p.hp||1)-Math.round(V.lifeAnchor.heal*h)+shield);
         this.invulnerableUntil.set(id,now+V.lifeAnchor.invulnerableMs);
       } else if (lethal&&own.oath&&now>=(sk.saveLock||0)&&this.icd(sk,'oath',V.oath.intervalMs,now)) {
         sk.saveLock=now+10000;sk.undyingUntil=now+V.oath.durationMs;sk.oathUntil=sk.undyingUntil;sk.oathHeal=V.oath.heal;
-        amount=Math.max(0,(p.hp||1)-1+shield);
+        const kept=Math.max(0,(p.hp||1)-1+shield);oathBlock=amount-kept;amount=kept;
       } else if (lethal&&own.causalKnot&&!this.knotUsed.has(id)&&now>=(sk.saveLock||0)) {
         this.knotUsed.add(id);sk.saveLock=now+10000;sk.flags.knotUsed=true;
         const trail=this.trails.get(id)||[],back=trail.find(t=>now-t.t<=V.causalKnot.rewindMs)||{x:p.x,y:p.y};
@@ -909,6 +984,7 @@ const methods={
         amount=Math.max(0,(p.hp||1)-Math.round(V.causalKnot.heal*h)+shield);
         this.invulnerableUntil.set(id,now+V.causalKnot.invulnerableMs);
       }
+      if (oathBlock>0&&own.oathReturn) {sk.oathBlocked=(sk.oathBlocked||0)+oathBlock;sk.oathReturnUntil=sk.undyingUntil;}
       if (shield>0&&amount>0&&!(p.invulnerableUntil>now)&&Math.round(amount*rules.incomingDamageScale(p))>=shield) this.shieldBroke(p,id,sk,own,now);
       // Shield breaks (W03 X, F02 X).
       if (shield>0&&amount>=shield&&sk.shieldSrc&&now<sk.shieldSrcUntil) {
@@ -1095,6 +1171,11 @@ const methods={
         base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true});
     }
     if (own.xD03&&flags&&flags.smite) sk.refunds.push({id:'smite',ms:V.xD03.refundMs});
+    if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
+      const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);
+      for (let i=0,n=Math.min(v.max,e.critHits||0);i<n;i++) this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'critChainBlast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now+i*v.gapMs,nextAt:now+i*v.gapMs,
+        ticksLeft:1,until:now+i*v.gapMs+300,power:v.power,base,hitIds:new Set(),aug:true});
+    }
   },
   skillBladeAllowed(blade,player,mod,castState){
     const m=/^sk-([a-zA-Z]+)-\d+$/.exec(blade);if (!m) return null;

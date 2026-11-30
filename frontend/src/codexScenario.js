@@ -62,6 +62,11 @@ const OVERRIDES={
   bladeHone:{crowd:true},maceTip:{crowd:true},meteorBlade:{skills:['dash'],cooldowns:true,crowd:true},dualTip:{crowd:true},
   resonanceSatellite:{augments:['extraBlade','critEdge'],crowd:true},splitFragments:{enemyLowHp:.12,crowd:true},bladeRing:{crowd:true},
   giantSatellite:{augments:['extraBlade'],crowd:true},
+  firstMeet:{crowd:true},revengeBlade:{crowd:true},overCrit:{augments:['critEdge'],crowd:true},critStreak:{augments:['critEdge'],crowd:true},
+  steadyDeal:{crowd:true},gamblerSword:{crowd:true},comboMaster:{skills:['reverse'],spells:['smite'],cooldowns:true,crowd:true},
+  exposeWeakness:{crowd:true},chargeBreaker:{crowd:true},critChainBlast:{augments:['critEdge'],enemyLowHp:.12,crowd:true},quantumStrike:{crowd:true},
+  deadlyReflect:{augments:['parry'],crowd:true,shooters:true},needleFocus:{frozen:true},wallImpact:{crowd:true},ghostSlam:{crowd:true},
+  igniteBurst:{crowd:true},snowRaid:{crowd:true},anchorBlast:{augments:['lifeAnchor'],nearDeath:true,crowd:true},oathReturn:{augments:['oath'],nearDeath:true,crowd:true},
 };
 
 function fromDescription(text=''){

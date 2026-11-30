@@ -98,6 +98,11 @@ const EXCLUSIVE = [
   X('F04','재점화','gold','점화로 불타는 적을 3번 베면 불꽃이 터져 공격력의 100% 피해를 줍니다.',{vals:{hits:3,power:1}}),
   X('F07','불완전 연소','gold','피의 연료가 9초 동안 주는 피해를 +80% 늘리고 준 피해의 25%만큼 회복합니다. 재사용 대기시간이 25% 감소합니다.',{patch:{description:'9초 동안 직접 주는 피해가 +80% 증가하고, 준 피해의 25%만큼 체력을 회복합니다.',duration:9000,cooldownCut:.25,setT:{buff:{ms:9000,dmg:.8,steal:.25}}}}),
   X('F08','빙판 깨기','gold','동결 파동에 얼어붙은 적을 처음 검으로 벨 때 공격력의 120% 피해를 더 줍니다.',{vals:{power:1.2}}),
+  {id:'needleFocus',tree:'lance',name:'바늘비 집중',tier:'silver',requires:'needleRain',exclusive:true,vals:{cooldownCut:.1,power:1,radius:150,needles:5},description:'바늘비의 바늘 5개가 모두 같은 적에게 맞으면 마지막 바늘이 터져 주변에 공격력의 100% 피해를 줍니다. 바늘비의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'wallImpact',tree:'titan',name:'검벽 충격',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.15,power:1,windowMs:700},description:'검벽에 밀려난 적이 다른 적과 부딪히면 두 적 모두 공격력의 100% 피해를 받습니다. 한 번의 밀치기에서 첫 충돌에만 발동합니다. 검벽의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'ghostSlam',tree:'storm',name:'유체화 강타',tier:'gold',requires:'ghost',exclusive:true,vals:{power:3.2,radius:240,fullDistance:2350},description:'유체화가 끝나면 그동안 이동한 거리에 비례해 주변 적에게 최대 공격력의 320% 피해를 줍니다. 유체화의 기본 최대 속도로 3초간 이동한 거리에서 최대 위력에 도달합니다.'},
+  {id:'igniteBurst',tree:'storm',name:'점화 폭발',tier:'silver',requires:'ignite',exclusive:true,vals:{intervalMs:3000},description:'점화에 걸린 적에게 다시 점화나 화상을 걸면 이전 화상의 남은 피해를 즉시 한꺼번에 줍니다. 같은 적에게는 3초에 한 번 발동합니다.'},
+  {id:'snowRaid',tree:'lance',name:'눈표 급습',tier:'silver',requires:'markShot',exclusive:true,vals:{damage:.8},description:'눈표 재사용 돌진의 피해가 적이 잃은 체력에 비례해 최대 +80% 증가합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -213,7 +218,7 @@ function specFor(id,owned){
         spec.duration=a.vals.durationMs;
         spec.fx.forEach(function(f){if(f.t==='wall')f.ms=spec.duration;});
       }
-    }
+    } else if (a.vals&&a.vals.cooldownCut&&!(a.patch&&a.patch.cooldownCut)) spec.cooldown=Math.round(spec.cooldown*(1-a.vals.cooldownCut));
     if (!a.patch) return;
     const p=a.patch;
     if (p.addFx) spec.fx=spec.fx.concat(clone(p.addFx));

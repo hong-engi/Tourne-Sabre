@@ -189,6 +189,20 @@ const AUGMENTS = [
   {id:'splitFragments',tree:'storm',name:'분열하는 검',tier:'gold',vals:{durationMs:2000,power:.4,max:3,scale:.5},description:'적을 처치하면 그 자리에 작은 파편 검 1자루가 생겨 2초 동안 돌며 공격력의 40% 피해를 줍니다. 파편 검은 최대 3자루까지 유지됩니다.'},
   {id:'bladeRing',tree:'storm',name:'전방위 칼날',tier:'gold',vals:{intervalMs:8000,zone:{shape:'circle',at:'self',follow:true,r:190,ring:70,ticks:5,every:200,power:.5,tag:'bladeRing'}},description:'8초마다 1초 동안 내 주위를 감싸는 빛의 칼날 고리가 생겨 닿은 적에게 0.2초마다 공격력의 50% 피해를 줍니다.'},
   {id:'giantSatellite',tree:'titan',name:'거대 위성',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{length:1.5,damage:2},description:'추가 검이 1자루로 줄어드는 대신 그 검의 길이가 본체 검의 1.5배가 되고 피해가 2배가 됩니다.'},
+  {id:'firstMeet',tree:'lance',name:'첫 만남',tier:'silver',vals:{damage:.6},description:'처음 공격하는 적에게 주는 첫 피해가 +60% 증가합니다.'},
+  {id:'revengeBlade',tree:'resolve',name:'복수의 칼날',tier:'silver',vals:{damage:.3,durationMs:5000},description:'나를 공격한 적에게 5초 동안 주는 피해가 +30% 증가합니다.'},
+  {id:'overCrit',tree:'lance',name:'과잉 치명',tier:'gold',vals:{chance:.15,damage:1},description:'치명타 확률이 +15% 증가합니다. 치명타 확률이 100%를 넘으면 초과한 1%마다 치명타 피해가 +1% 증가합니다.'},
+  {id:'critStreak',tree:'storm',name:'연속 치명',tier:'silver',vals:{hits:2,windowMs:1000,durationMs:2000,damage:.2},description:'1초 안에 치명타를 2번 터뜨리면 2초 동안 주는 피해가 +20% 증가합니다.'},
+  {id:'steadyDeal',tree:'titan',name:'안정적 딜',tier:'prismatic',vals:{damage:1.5},description:'치명타가 터지지 않는 대신 주는 모든 피해가 1.5배가 됩니다.'},
+  {id:'gamblerSword',tree:'storm',name:'도박사의 검',tier:'prismatic',vals:{min:.5,max:2.5},description:'검이 적중할 때마다 피해가 0.5배에서 2.5배 사이에서 무작위로 정해집니다.'},
+  {id:'comboMaster',tree:'storm',name:'콤보 마스터',tier:'gold',vals:{windowMs:1500,radius:170,power:2.2,intervalMs:2000},description:'1.5초 안에 한 적에게 검·스킬·주문으로 모두 피해를 주면 그 적 주변에 폭발이 일어나 공격력의 220% 피해를 줍니다. 2초에 한 번 발동합니다.'},
+  {id:'exposeWeakness',tree:'lance',name:'약점 노출',tier:'silver',vals:{durationMs:3000,damage:.15},description:'적에게 처음 피해를 주면 3초 동안 그 적이 받는 피해가 +15% 증가합니다.'},
+  {id:'chargeBreaker',tree:'resolve',name:'돌진 파괴자',tier:'silver',vals:{damage:.6,intervalMs:3000},description:'돌진 중인 적을 검으로 맞히면 돌진을 끊고 그 적중의 피해가 +60% 증가합니다. 같은 적에게는 3초에 한 번 발동합니다.'},
+  {id:'critChainBlast',tree:'storm',name:'연쇄 치명 폭발',tier:'gold',vals:{power:.4,max:5,radius:110,gapMs:150},description:'치명타로 적을 처치하면 그 적에게 맞힌 치명타 횟수만큼 작은 폭발이 연달아 터져 공격력의 40% 피해를 줍니다. 최대 5번까지 터집니다.'},
+  {id:'quantumStrike',tree:'lance',name:'양자 타격',tier:'transcendent',vals:{power:.75},description:'검의 공격 한 번이 각각 75% 피해를 주는 두 번의 적중으로 나뉩니다. 각 적중이 적중 효과를 한 번씩 발동시킵니다.'},
+  {id:'deadlyReflect',tree:'resolve',name:'치명적 반사',tier:'silver',needsAugment:['parry','xW07'],vals:{},description:'투사체를 되받아치면 반드시 치명타가 터집니다.'},
+  {id:'anchorBlast',tree:'resolve',name:'생명의 닻 폭발',tier:'gold',needsAugment:'lifeAnchor',vals:{power:3,radius:200},description:'생명의 닻으로 살아날 때 원래 자리와 닻 자리에서 폭발이 일어나 각각 공격력의 300% 피해를 줍니다.'},
+  {id:'oathReturn',tree:'resolve',name:'불굴의 반격',tier:'gold',needsAugment:'oath',vals:{share:.5,cap:10,radius:260},description:'불굴의 맹세가 끝나면 맹세 덕분에 막아 낸 피해의 50%를 주변 적에게 줍니다. 공격력의 1,000%까지 되돌려 줍니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
@@ -390,9 +404,9 @@ function modifiers(owned) {
   // cut: each stack of a cooldownCut augment multiplies by (1 - cut).
   const v=id=>AUGMENT_VALS[id],cut=id=>(1-v(id).cooldownCut)**n(id),scale=(id,key)=>has(id)?v(id)[key]:1;
   const swordCrit=v('critEdge').chance*n('critEdge')+
-    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
-  const convertedCrit=has('critConversion');
-  const allCritChance=v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
+    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest','overCrit'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
+  const convertedCrit=has('critConversion'),steady=has('steadyDeal');
+  const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
   const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist'))*scale('titanForm','movement');
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
@@ -414,7 +428,7 @@ function modifiers(owned) {
     movement,
     damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
-    swordCrit, critChance:convertedCrit?0:swordCrit, allCritChance,
+    swordCrit, critChance:convertedCrit||steady?0:swordCrit, allCritChance,
     critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage'),
     blinkCooldown:cut('blinkStrike')*cut('xD01'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow'), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow'),
