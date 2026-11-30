@@ -185,11 +185,13 @@ function kitOf(loadout) {
 }
 function rank(owned,id) {return (owned || []).filter(x=>x===id).length;}
 function stackMax(a) {return a.stack ? (a.max || DEFAULT_STACK) : 1;}
-// Cumulative XP table for Lv.1..9 (AUGMENT_PLAN.md, first-boss rewards).
-// Augment picks at Lv.2/4/6/8 so the first boss (3:20) meets Lv.8-9 with four.
-// From Lv.9 the step keeps growing by 100 (800, 900, ...) instead of jumping.
-const LEVEL_XP_TABLE=[0,80,230,470,810,1230,1760,2400,3100];
-const LATE_XP_BASE=3100,LATE_XP_STEP=700,LATE_XP_GROWTH=50;
+// Cumulative XP table for Lv.1..9 (AUGMENT_PLAN.md, 레벨업마다 증강).
+// Lv.2-5 keep the old costs; Lv.6-9 cost a bit more because every level now
+// brings an augment, so the first boss (3:20) meets Lv.8 with seven picks.
+// From Lv.9 the step starts at 960 and grows by 120 a level, so mid and late
+// game levels (and picks) land about once per 50-second threat step.
+const LEVEL_XP_TABLE=[0,80,230,470,810,1260,1840,2560,3400];
+const LATE_XP_BASE=3400,LATE_XP_STEP=840,LATE_XP_GROWTH=60;
 function xpForLevel(level) {
   const lv=Math.max(1,Math.floor(Number(level)||1));
   if (lv<=LEVEL_XP_TABLE.length) return LEVEL_XP_TABLE[lv-1];
@@ -213,13 +215,11 @@ function rollPickupXp(rand=Math.random) {
   const row=PICKUP_XP_TABLE.find(t=>r<t[0])||PICKUP_XP_TABLE[PICKUP_XP_TABLE.length-1];
   return row[1]+Math.floor(rand()*(row[2]-row[1]+1));
 }
-// Level rewards at Lv.2/4/6/8 (four before the first boss), then every 3 levels
-// (11, 14, ...). Boss rewards come on top through `bonus`.
-const EARLY_REWARD_LEVELS=[2,4,6,8],LATE_REWARD_EVERY=3;
+// One augment pick on every level-up (Lv.2 = 1, Lv.10 = 9). Boss rewards come
+// on top through `bonus`.
 function levelRewards(level) {
   const lv=Math.max(0,Math.floor(Number(level)||0));
-  const early=EARLY_REWARD_LEVELS.filter(at=>lv>=at).length;
-  return early+Math.max(0,Math.floor((lv-EARLY_REWARD_LEVELS[EARLY_REWARD_LEVELS.length-1])/LATE_REWARD_EVERY));
+  return Math.max(0,lv-1);
 }
 function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.floor(Number(bonus)||0));}
 function available(a,owned,loadout) {
@@ -291,7 +291,14 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false) {
   for (let k=0;k<order.length;k++) {
     const id=order[k];
     const options=offerOptions(owned,id,random,[],loadout);
-    if (options.length) return {tier:id,options,rerolled:options.map(()=>false),seen:[],boss:!!boss};
+    if (!options.length) continue;
+    // Late in a run a tier can run short of cards the player may still take.
+    // Fill the rest of the table from the next tiers in the same order so an
+    // offer always shows OFFER_SIZE cards while any are left.
+    for (let j=k+1;j<order.length&&options.length<OFFER_SIZE;j++) {
+      offerOptions(owned,order[j],random,options,loadout).filter(x=>!options.includes(x)).slice(0,OFFER_SIZE-options.length).forEach(x=>options.push(x));
+    }
+    return {tier:id,options,rerolled:options.map(()=>false),seen:[],boss:!!boss};
   }
   return null;
 }
@@ -302,7 +309,8 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const options=(offer&&offer.options)||[],rerolled=(offer&&offer.rerolled)||options.map(()=>false);
   if (!Number.isInteger(index) || index<0 || index>=options.length || rerolled[index]) return null;
   const seen=(offer.seen||[]).concat([options[index]]);
-  const pool=AUGMENTS.filter(a=>a.tier===offer.tier && available(a,owned||[],loadout) && !options.includes(a.id) && !seen.includes(a.id));
+  const cardTier=(AUGMENTS.find(a=>a.id===options[index])||{}).tier||offer.tier;
+  const pool=AUGMENTS.filter(a=>a.tier===cardTier && available(a,owned||[],loadout) && !options.includes(a.id) && !seen.includes(a.id));
   if (!pool.length) return null;
   const pick=pool[Math.floor(random()*pool.length)].id;
   return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),rerolled:rerolled.map((done,i)=>done||i===index),seen});

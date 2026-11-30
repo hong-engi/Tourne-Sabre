@@ -499,11 +499,14 @@ test('far chasers curve in from their own side instead of a straight line',()=>{
   }
   assert.ok(dirs.has(1)&&dirs.has(-1),'packs fan out to both sides');
 });
-test('elites and bosses gain HP at half the regular rate',()=>{
+test('elites and bosses gain HP at about half the regular rate, both steeper after the first boss',()=>{
   const a=quiet(),p=player();
   assert.equal(a.spawn(p,'swordsaint',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.swordsaint.hp*1.4));
-  assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*1.7));
+  assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*1.94));
+  assert.equal(a.spawn(p,'forge',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.forge.hp*2.3));
   assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*1.8));
+  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*3.55));
+  const s=threatScale(10);assert.ok(Math.abs(s.power-2.64)<1e-9);
 });
 test('swordsaint rushes harmlessly toward a far player and stops short of them',()=>{
   const a=quiet(),p=player();

@@ -2,7 +2,8 @@ import React,{useState,useRef,useEffect} from 'react';
 const {TREES,TIERS,AUGMENTS,rank,stackMax,offerCount}=require('./gameRules');
 
 const find=id=>AUGMENTS.find(a=>a.id===id);
-const treeOf=a=>TREES.find(t=>t.id===a.tree);
+const treeOf=a=>TREES.find(t=>t.id===a.tree)||TREES[0];
+const unknownCard=(id,tier)=>({id,tier,tree:TREES[0].id,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});
 const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
 
 // 5x5 pixel gem drawn on a grid (like the tooltip clock) so tier labels stay crisp.
@@ -114,8 +115,9 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
     {offer&&<>
       <div className="augment-offer">{offer.options.map((id,i)=>{
-        const a=find(id),used=!!(offer.rerolled||[])[i];
-        if(!a)return null;
+        // A card this page's build does not know yet (the server was updated
+        // after the page loaded) still shows and can be picked.
+        const a=find(id)||unknownCard(id,offer.tier),used=!!(offer.rerolled||[])[i];
         return <div className="augment-choice" key={a.id}>
           <AugmentCard augment={a} owned={owned} disabled={busy} onClick={()=>run(()=>onChoose(a.id))}/>
           <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
@@ -124,6 +126,6 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
       })}</div>
     </>}
     {owned.length>0&&<OwnedAugments owned={owned} compact={pending>0}/>}
-    {!pending&&!owned.length&&<p className="augment-waiting">3레벨마다 증강을 고를 수 있어요.</p>}
+    {!pending&&!owned.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}
   </section></div>;
 }

@@ -63,15 +63,15 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
     sw_w: 40,
     sw_h: 100,
     sw_speed: 0.1,
-    xp: 230,
+    xp: 80,
     physicsAck: { seq: 0, x: 0, y: 0, vx: 0, vy: 0 },
   }); } finally { Math.random = random; }
   assert.equal(synced.x, 52, 'unacked physics dx preserved');
   assert.equal(synced.y, 5, 'unacked physics dy preserved');
   assert.equal(synced.vx, 4, 'unacked physics dvx/30 preserved');
-  assert.equal(synced.lv, 3);
-  assert.equal(synced.hpmax, 116);
-  assert.equal(synced.hp, 116);
+  assert.equal(synced.lv, 2);
+  assert.equal(synced.hpmax, 108);
+  assert.equal(synced.hp, 108);
   assert.ok(synced.augmentOffer && synced.augmentOffer.options.length === 3);
 
   const firstOption = synced.augmentOffer.options[0];

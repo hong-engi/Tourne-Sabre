@@ -27,10 +27,17 @@ test('shows the offered rarity with three cards, picks one, and rerolls a single
   expect(screen.queryByText(/다음 확률/)).not.toBeInTheDocument();
 });
 test('without a pending pick it lists owned augments only',()=>{
-  render(<AugmentPicker hud={{lv:4,augments:['armor','armor'],augmentOffer:null}} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
+  render(<AugmentPicker hud={{lv:3,augments:['armor','armor'],augmentOffer:null}} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
   expect(screen.getByRole('heading',{name:'획득한 증강'})).toBeInTheDocument();
   expect(screen.getByText('단단한 피부')).toBeInTheDocument();
   expect(screen.queryByRole('button',{name:/다시 뽑기/})).not.toBeInTheDocument();
+});
+test('a card this build does not know still shows and can be picked',()=>{
+  const onChoose=jest.fn();
+  render(<AugmentPicker hud={{lv:2,augments:[],augmentOffer:{tier:'gold',options:['frostMail','futureCard','chrono'],rerolled:[false,false,false]}}} onChoose={onChoose} onReroll={jest.fn()} onClose={jest.fn()}/>);
+  expect(screen.getAllByRole('button',{name:/다시 뽑기/})).toHaveLength(3);
+  fireEvent.click(screen.getByText('새 증강'));
+  expect(onChoose).toHaveBeenCalledWith('futureCard');
 });
 test('arrow keys held for movement do not scroll the panel',()=>{
   render(<AugmentPicker hud={{lv:2,augments:['armor'],augmentOffer:null}} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);

@@ -29,11 +29,26 @@ test('long-run tier shares match the plan targets',()=>{
  assert.equal(b.silver,undefined,'boss rewards are gold or better');
  assert.ok(Math.abs(b.transcendent/40000-5/41)<.02);
 });
-test('level rewards come at Lv.2/4/6/8, then every 3 levels',()=>{
- assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[0,1,1,2,2,3,3,4,4,4,5,6]);
- assert.equal(rules.offerCount(8,1),5);
- assert.deepEqual([2,4,5,6,7,8,9,10,11].map(rules.xpForLevel),[80,470,810,1230,1760,2400,3100,3900,4800]);
+test('every level-up gives an augment pick',()=>{
+ assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[0,1,2,3,4,5,6,7,8,9,10,13]);
+ assert.equal(rules.offerCount(8,1),8);
+ assert.deepEqual([2,4,5,6,7,8,9,10,11].map(rules.xpForLevel),[80,470,810,1260,1840,2560,3400,4360,5440]);
  for(let l=1;l<40;l++){assert.equal(rules.levelForXp(rules.xpForLevel(l)),l);if(l>1)assert.equal(rules.levelForXp(rules.xpForLevel(l)-1),l-1);}
+});
+test('an offer always shows three cards, topping up a short tier from the next tiers',()=>{
+ const trans=rules.AUGMENTS.filter(a=>a.tier==='transcendent'&&!a.requires&&!a.requiresAll&&!a.needsAugment);
+ const owned=trans.slice(1).map(a=>a.id);
+ for(let i=0;i<50;i++){
+  const random=seeded(100+i),o=rules.rollOffer(owned,()=>i%2?random():.999,undefined,{},20);
+  assert.equal(o.options.length,3,JSON.stringify(o));
+  assert.equal(new Set(o.options).size,3);
+  assert.ok(o.options.every(id=>!owned.includes(id)));
+ }
+ const o=rules.rollOffer(owned,()=>.999,undefined,{},20);
+ assert.equal(o.tier,'transcendent');assert.equal(o.options[0],trans[0].id);
+ const swapped=rules.rerollOffer(owned,o,1,()=>0);
+ assert.ok(swapped);assert.notEqual(swapped.options[1],o.options[1]);
+ assert.equal(rules.AUGMENTS.find(a=>a.id===swapped.options[1]).tier,rules.AUGMENTS.find(a=>a.id===o.options[1]).tier,'a filled card rerolls within its own tier');
 });
 test('skill augments are offered only to players who brought that skill',()=>{
  const random=seeded(4),kit={skills:['dash','turret','slam','boomerang'],spells:['ghost','smite']};

@@ -59,12 +59,21 @@ const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
 
 const firstLevelForThreat=level=>Math.max(1,2*level-1);
 
-// Scale enemy HP gently (+20% per threat) so player augment power spikes still feel strong,
-// while attack power scales alongside player max HP (+16% per threat).
+// Enemy scaling by threat (PVE_ROADMAP.md "레벨업마다 증강 이후의 위협도 배율").
+// Up to threat 5 (the first boss) HP grows +20% a threat (elites and bosses
+// +10%) and damage +16%. Since every level-up gives an augment, players after
+// the first boss carry about twice the picks they used to, so from threat 6 on
+// HP grows +35% a threat (elites and bosses +18%) and damage +20%. That takes
+// back roughly 60% of the extra power and leaves the rest as the felt gain.
+const SCALE_KNEE=5;
 function threatScale(level) {
-  const n=Math.max(0,level-1);
-  // Elites and bosses gain HP more slowly so milestone fights stay 25-40s.
-  return {hp:1+.2*n,eliteHp:1+.1*n,power:1+.16*n,speed:Math.min(1.35,1+.03*n)};
+  const n=Math.max(0,level-1),early=Math.min(n,SCALE_KNEE-1),late=Math.max(0,n-(SCALE_KNEE-1));
+  return {
+    hp:1+.2*early+.35*late,
+    eliteHp:1+.1*early+.18*late,
+    power:1+.16*early+.2*late,
+    speed:Math.min(1.35,1+.03*n),
+  };
 }
 
 function enemyXp(spec,threat) {

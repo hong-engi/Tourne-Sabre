@@ -52,7 +52,7 @@ const SPECS={
   duelist:   {r:32,hp:200,speed:60,xp:80,contact:12,tier:'elite'},
   alchemist: {r:24,hp:185,speed:45,xp:75,contact:10,tier:'elite'},
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
-  swordsaint:{r:40,hp:500,speed:42,xp:155,contact:18,tier:'boss',mass:6},
+  swordsaint:{r:40,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
   forge:     {r:42,hp:620,speed:35,xp:155,contact:18,tier:'boss',mass:6},
   stormray:  {r:40,hp:550,speed:70,xp:160,contact:16,tier:'boss',mass:5},
