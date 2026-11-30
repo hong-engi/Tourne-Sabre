@@ -1194,6 +1194,14 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
         ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
         ctx.strokeStyle=`rgba(${h.harmful?'255,178,139':tint},.9)`;ctx.lineWidth=1.8;ctx.strokeRect(0,-h.width/2,h.length,h.width);ctx.setLineDash([]);
         ctx.restore();
+      }else if(h.kind==='ring'&&h.from>h.to){
+        // A closing ring already stands at its outermost radius while it warns,
+        // so the wall the player must slip through is visible from the start.
+        hazardShape(ctx,h,radius);
+        ctx.fillStyle=`rgba(${tint},${.1+.14*k})`;ctx.fill();
+        ringArcs(ctx,h,radius);
+        ctx.strokeStyle=`rgba(255,235,205,${.5+.4*k})`;ctx.lineWidth=2.5;ctx.stroke();
+        ringArcs(ctx,h,h.to);ctx.strokeStyle=`rgba(${tint},.25)`;ctx.lineWidth=1;ctx.stroke();
       }else if(h.kind==='ring'){
         ringArcs(ctx,h,radius);
         ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
@@ -1379,7 +1387,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       ctx.fillStyle=h.harmful?`rgba(${tint},${.3+.12*pulse})`:`rgba(${tint},.14)`;ctx.fill();
       ctx.strokeStyle=h.harmful?'rgba(255,230,200,.85)':`rgba(${tint},.45)`;ctx.lineWidth=h.harmful?2.2:1.2;ctx.stroke();
     }
-    if(!warning&&h.art)drawHazardAccents(ctx,h,radius,reduced);
+    if(h.art&&(!warning||(h.kind==='ring'&&h.from>h.to)))drawHazardAccents(ctx,h,radius,reduced);
     // Echo afterimage: show a ghostly copy of the player + sword at the recorded spot.
     if(h.style==='echo'&&h.kind==='line'&&Number.isFinite(h.fromX)&&Number.isFinite(h.fromY)){
       const gx=h.fromX-h.x,gy=h.fromY-h.y;
