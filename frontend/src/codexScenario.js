@@ -31,7 +31,7 @@ const OVERRIDES={
   // Augments that build on another augment carry it into the training ground.
   orbPrism:{augments:['orb'],shooters:true},orb:{shooters:true},parry:{shooters:true},
   critTip:{augments:['critEdge'],frozen:true},heavyCrit:{augments:['critEdge']},critHeal:{augments:['critEdge'],lowHp:.5,enemyLowHp:.15,crowd:true},
-  critChain:{augments:['critEdge'],crowd:true},critShock:{augments:['critEdge']},critStreak:{augments:['critEdge']},
+  critChain:{augments:['critEdge'],crowd:true},critShock:{augments:['critEdge']},
   critBurst:{augments:['critEdge'],crowd:true},critExecute:{enemyLowHp:.45},
   swordWall:{crowd:true,shooters:true},thornCloak:{crowd:true},sanctuary:{lowHp:.6,crowd:true},timeShell:{crowd:true,bigHit:true},
   bladeRain:{crowd:true},gravityWell:{crowd:true,far:true},turretWell:{crowd:true,far:true},hookStep:{far:true},retreatGust:{far:true},

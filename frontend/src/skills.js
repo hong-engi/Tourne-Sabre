@@ -77,7 +77,7 @@ function cooldownOf(player,id) {
 }
 function durationOf(player,id,now) {
   const mod=modifiers(player.augments),ts=mod.own.timeSplitter?V.timeSplitter.durationScale:1;
-  if (id==='reverse') return reverseSpinMs(player,now);
+  if (id==='reverse') return reverseSpinMs(player,now)*(mod.own.xQ01?V.xQ01.turns:1);
   if (id==='giant') return Math.round(mod.giantDuration*ts);
   if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(skillDef(id).duration*ts);
@@ -133,7 +133,7 @@ function castSpell(player,spell,now) {
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
-  s.spellCooldowns[spell.id]=player.noCooldown?0:now+spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1);
+  s.spellCooldowns[spell.id]=player.noCooldown?0:now+spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:1);
   s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?Math.round(spell.duration*V.xD02.durationBonus):0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
@@ -143,7 +143,7 @@ function castSpell(player,spell,now) {
     s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+80);
     s.lastBlink={from,to,at:now};
     if (mod.blinkStrike) s.bursts.push({kind:'blinkStrike',x:to.x,y:to.y});
-    if (mod.mirror) spawnClone(player,from,now);
+    if (mod.mirror || mod.mirrorDash) spawnClone(player,from,now);
   }
   return true;
 }
@@ -188,7 +188,8 @@ export function activate(player,code,now) {
   }
   // 연쇄: hits can shave at most 80% off what is left once the spin ends.
   if (id==='accel') s.chainBudget=V.chain.budget*Math.max(0,cooldownOf(player,'accel'));
-  if ((id==='thrust'||id==='dash') && mod.pursuit) s.pursuitUntil=now+V.pursuit.durationMs;
+  if (id==='thrust' && mod.pursuit) {s.pursuitUntil=now+V.pursuit.durationMs;s.pursuitMove=V.pursuit.movement;}
+  if (id==='dash' && mod.pursuitDash) {s.pursuitUntil=now+V.pursuitDash.durationMs;s.pursuitMove=V.pursuitDash.movement;}
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,V.hookStep.aimRange);
   if (id==='reverse') s.reverseDur=reverseSpinMs(player,now);
@@ -264,7 +265,8 @@ export function updateWeapon(player,now,dt) {
   const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin;
   const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(1-Math.min(1,speed/V.runner.fullSpeed)):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
-  const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs))) : 0;
+  const revTotalMs=revMs*(mod.own.xQ01?V.xQ01.turns:1);
+  const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revTotalMs))) : 0;
   let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus)*mod.lengthScale*book.length;
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
@@ -293,7 +295,7 @@ export function updateWeapon(player,now,dt) {
   } else player.sw_angle=(player.sw_angle-player.sw_speed*dt)%(Math.PI*2);
   if (!dashing) s.dash=null;
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
-  if (s.wasDashing && !dashing && mod.mirror) spawnClone(player,player.pos,now);
+  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,player.pos,now);
   s.wasThrusting=thrust;s.wasDashing=dashing;
   while (s.aftershocks.length && now>=s.aftershocks[0].at) {
     const {x,y}=s.aftershocks.shift();

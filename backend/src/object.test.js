@@ -15,7 +15,7 @@ test('backend level-ups heal per gained level within the cap and do not revive',
   assert.equal(p.lv,3);assert.equal(p.hpmax,116);assert.equal(p.hp,90);
 
   const capped=new Player('test');capped.augments=['glassCannon'];capped.hp=50;capped.xpup(230);
-  assert.equal(capped.hp,87);
+  assert.equal(capped.hp,81);
 
   const dead=new Player('test');dead.hp=0;dead.xpup(230);
   assert.equal(dead.hp,0);assert.equal(dead.hpmax,116);

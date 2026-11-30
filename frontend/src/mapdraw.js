@@ -120,7 +120,7 @@ function drawChronoField(ctx,p,x,y,time,reduced){
   ctx.beginPath();ctx.arc(x,y,AUGMENT_VALS.chrono.radius,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.restore();
 }
-// 중력장: slow/crush field + inner ring keeping foes on the blade arc.
+// 중력장: slow/crush field.
 function drawGravityField(ctx,p,x,y,time,reduced){
   if(!p||!(p.hp>0)||!modifiers(p.augments).gravity)return;
   const pulse=reduced?.5:.5+.5*Math.sin(time/500);
@@ -128,9 +128,6 @@ function drawGravityField(ctx,p,x,y,time,reduced){
   ctx.fillStyle=`rgba(130,190,255,${.04+.025*pulse})`;
   ctx.strokeStyle=`rgba(160,210,255,${.28+.18*pulse})`;ctx.lineWidth=1.8;
   ctx.beginPath();ctx.arc(x,y,AUGMENT_VALS.gravity.radius,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.strokeStyle=`rgba(195,175,255,${.25+.15*pulse})`;ctx.lineWidth=1.5;
-  if(ctx.setLineDash)ctx.setLineDash([6,6]);ctx.lineDashOffset=reduced?0:time/50;
-  ctx.beginPath();ctx.arc(x,y,AUGMENT_VALS.gravity.holdIn,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
 const {separateBodies}=require('./bodyPhysics');

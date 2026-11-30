@@ -248,7 +248,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
 
   // Server step loop + auto-cast + level-up situation.
   useEffect(()=>{
-    let stop=false,timer;
+    let stop=false,timer,failSince=0;
     const nextTry={};let nextLevel=performance.now()+1200;
     const poll=async()=>{
       const started=performance.now(),me=meRef.current;
@@ -311,7 +311,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
                 const active=me.shieldUntil>at?me.shield||0:0;
                 const maxOver=Math.round(me.hpmax*rules.AUGMENT_VALS.vampLord.shieldCap);
                 me.shield=Math.max(active,Math.min(maxOver,active+bonus));
-                me.shieldUntil=Math.max(me.shieldUntil||0,at+rules.AUGMENT_VALS.vampLord.shieldMs);
+                me.shieldUntil=Math.max(me.shieldUntil||0,at+86400000);
                 addEffect('shield',me.pos,'보호막');
               }
             }
@@ -339,8 +339,13 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
           if(next.seenBlasts.size>200)next.seenBlasts=new Set([...next.seenBlasts].slice(-50));
           setHud(h=>{const n={hp:Math.round(me.hp),hpmax:me.hpmax,hits:scene.hits,taken:scene.damage};
             return h.hp===n.hp&&h.hpmax===n.hpmax&&h.hits===n.hits&&h.taken===n.taken?h:n;});
+          failSince=0;
           setError(null);
-        }catch(err){if(!stop)setError('훈련장 응답이 없습니다. 백엔드(8080)가 실행 중인지 확인하세요.');}
+        }catch(err){
+          // Single dropped polls (backend restarts, slow ticks) are normal; only report a sustained outage.
+          if(!failSince)failSince=Date.now();
+          if(!stop&&Date.now()-failSince>3000)setError('훈련장 응답이 없습니다. 백엔드(8080)가 실행 중인지 확인하세요.');
+        }
       }
       if(!stop)timer=setTimeout(poll,Math.max(0,POLL_MS-(performance.now()-started)));
     };

@@ -18,8 +18,8 @@ test('skill augments are offered only to players who brought that skill',()=>{
  const random=seeded(4),kit={skills:['dash','turret','slam','boomerang'],spells:['ghost','smite']};
  const offered=new Set();
  for(let i=0;i<400;i++)for(const tier of ['silver','gold','prismatic'])(rules.rollOffer([],()=>random(),kit,{gold:tier==='silver'?0:20,prismatic:tier==='prismatic'?40:0})?.options||[]).forEach(id=>offered.add(id));
- for(const id of ['cyclone','duration','reach','pierce','chain','tempest','quake','twin','execute','blinkStrike','wildfire','frenzy'])assert.ok(!offered.has(id),id);
- for(const id of ['momentum','longThrow','turretTwin','aftershock','mirror','pursuit'])assert.ok(offered.has(id),id);
+ for(const id of ['cyclone','duration','reach','pierce','chain','tempest','quake','twin','execute','blinkStrike','wildfire','frenzy','mirror','pursuit'])assert.ok(!offered.has(id),id);
+ for(const id of ['momentum','longThrow','turretTwin','aftershock','mirrorDash','pursuitDash'])assert.ok(offered.has(id),id);
  assert.deepEqual(rules.validSkills(['dash','dash','slam','turret']),rules.DEFAULT_SKILLS,'four different skills');
  assert.deepEqual(rules.validSkills(['dash','twinBlade','slam','turret']),['dash','twinBlade','slam','turret']);
 });

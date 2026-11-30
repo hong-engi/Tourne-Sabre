@@ -176,14 +176,6 @@ const methods={
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
     }
     const {mod,sk,now}=ctx,own=mod.own,f=(o)=>this.addZone(ctx,skill,o);
-    if (skill==='reverse'&&own.xQ01) {
-      const revMs=Number.isFinite(ctx.burst.reverseDur)?Math.max(60,Math.min(400,ctx.burst.reverseDur)):300;
-      const z=f({shape:'circle',at:'self',follow:true,r:V.xQ01.radius,delay:revMs,last:revMs,power:V.xQ01.power,tag:'afterSpin'});
-      // The report is sent before the real blade reverses. The echo keeps
-      // that original direction and starts from the completed turn's angle.
-      z.spinDirection=ctx.burst.spinDirection===-1?-1:1;
-      z.bladeAngle=Number.isFinite(ctx.burst.bladeAngle)?ctx.burst.bladeAngle:ctx.player.sw_angle||0;
-    }
     if (skill==='dash'&&own.xE02) {
       const z=f({shape:'cone',at:'self',len:Math.round(V.xE02.length*mod.length),spread:V.xE02.spread*Math.PI/180,delay:V.xE02.delayMs,power:V.xE02.power,status:{slow:[V.xE02.slow,V.xE02.slowMs]},tag:'e02'});
       if (z) z.followOwner=true;

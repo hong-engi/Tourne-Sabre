@@ -20,15 +20,14 @@ test('weight pushes each enemy independently and waits between pushes on the sam
  assert.equal(first.pushVy,push*2);
  assert.equal(second.pushVy,push);
 });
-test('heavy critical chance is rolled once per strike and also applies to skill damage',()=>{
+test('heavy critical chance is rolled once per sword strike (10% chance, +25% crit damage)',()=>{
  const rolls=[.11,.05,.05],a=new EnemyArena(()=>rolls.shift()??1),player={...p(),augments:['heavyCrit']};
  const e=a.spawn(player,'charger');e.x=0;e.y=-90;e.hp=500;
  rolls.splice(0,rolls.length,.11,.05,.05);
  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
  assert.equal(a.attack(swing,1000).hits[0].damage,10);
  assert.equal(a.attack(swing,1250).hits[0].damage,Math.round(10*(2+require('../../../frontend/src/gameRules').AUGMENT_VALS.heavyCrit.critDamage)));
- a.damageEnemy(e,10,'p');
- assert.equal(a.attack({...player,sw_angle:Math.PI},1500).hits[0].damage,Math.round(10*(2+require('../../../frontend/src/gameRules').AUGMENT_VALS.heavyCrit.critDamage)));
+ assert.equal(a.attack(swing,1600).hits[0].damage,Math.round(10*(2+require('../../../frontend/src/gameRules').AUGMENT_VALS.heavyCrit.critDamage)));
 });
 test('reversal bonus applies to five hits; a new Q token refreshes it',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['reverse'],skillState:{reverseToken:1}};const e=a.spawn(player,'charger');e.hp=500;e.x=0;e.y=-90;
@@ -197,7 +196,11 @@ test('berserk tiers, glass cannon empty bar and tempest invulnerability',()=>{
 test('crit augments, guillotine, brink and gravity rework',()=>{
  const {modifiers}=require('../../../frontend/src/gameRules');
  const AV=require('../../../frontend/src/gameRules').AUGMENT_VALS;
- assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,modifiers(['heavyCrit','heavyCrit']).critDamage*AV.critLord.critDamage);
+ assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,modifiers(['heavyCrit']).critDamage*AV.critLord.critDamage);
+ assert.equal(modifiers(['heavyCrit']).critChance,0.1);
+ assert.equal(modifiers(['critBurst']).critChance,0.25);
+ assert.equal(modifiers(['wildfire']).igniteCooldown,0.9);
+ assert.equal(modifiers(['critChain']).allCritChance,0.1);
  assert.equal(modifiers(['blinkStrike']).blinkCooldown,.8);
  const g=new EnemyArena(()=>.99);g.nextSpawn=Infinity;const gpl={...p(),augments:['guillotine']};
  const ge=g.spawn(gpl,'charger');ge.hpmax=100;ge.hp=25;ge.x=0;ge.y=-90;
@@ -213,6 +216,27 @@ test('crit augments, guillotine, brink and gravity rework',()=>{
  const gr=new EnemyArena(()=>.99);gr.nextSpawn=Infinity;const grpl={...p(),augments:['gravity']};
  const gf=gr.spawn(grpl,'charger');gf.hp=gf.hpmax=500;gf.x=200;gf.y=0;
  gr.step([grpl],1000);assert.equal(gf.hp,492);
+});
+test('critChain bounces to two nearby enemies and critShock enforces a 4s per-enemy cooldown',()=>{
+ const cc=new EnemyArena(()=>0);cc.nextSpawn=Infinity;const cpl={...p(),augments:['critChain']};
+ const main=cc.spawn(cpl,'charger');main.x=0;main.y=-90;main.hp=main.hpmax=500;
+ const n1=cc.spawn(cpl,'charger');n1.x=40;n1.y=-90;n1.hp=n1.hpmax=500;
+ const n2=cc.spawn(cpl,'charger');n2.x=-40;n2.y=-90;n2.hp=n2.hpmax=500;
+ const n3=cc.spawn(cpl,'charger');n3.x=150;n3.y=-90;n3.hp=n3.hpmax=500;
+ cc.attack({...cpl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
+ assert.ok(n1.hp<500&&n2.hp<500,'bounces to two nearest enemies');
+ assert.equal(n3.hp,500,'does not hit a third enemy');
+
+ const cs=new EnemyArena(()=>0);cs.nextSpawn=Infinity;const spl={...p(),augments:['critShock']};
+ const se=cs.spawn(spl,'charger');se.x=0;se.y=-90;se.hp=se.hpmax=500;
+ const sswing={...spl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
+ cs.attack(sswing,1000);
+ assert.equal(se.stunUntil,1500,'first crit stuns');
+ se.stunUntil=0;
+ cs.attack(sswing,2000);
+ assert.equal(se.stunUntil,0,'4s cooldown blocks second stun at 2000ms');
+ cs.attack(sswing,5000);
+ assert.equal(se.stunUntil,5500,'stuns again after 4s');
 });
 test('피의 치명 heals a share of max HP only when a critical hit kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),hp:20,hpmax:200,augments:['critHeal']};

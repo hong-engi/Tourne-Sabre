@@ -112,7 +112,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
       if(hl<.2){hx=h.x+(-h.y-h.x)*k;hy=h.y+(h.x-h.y)*k;} // a full reversal turns instead of stopping
       const n=Math.hypot(hx,hy)||1;me.ghostHeading={x:hx/n,y:hy/n};dx=hx/n;dy=hy/n;
     }
-    const movement=mod.movement*(me.skills.pursuitUntil>now?V.pursuit.movement:1)*(ghostSpell?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
+    const movement=mod.movement*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?1.45:1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
     me.addSpeed(dx*dt*30*3.6*movement*power,dy*dt*30*3.6*movement*power);me.skills.facing={x:dx,y:dy};
   }
   if(!ghostSpell||!length)me.ghostHeading=ghostSpell&&me.ghostHeading?me.ghostHeading:null;

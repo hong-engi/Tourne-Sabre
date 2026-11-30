@@ -125,13 +125,11 @@ test('life anchor appears as a timed cosmetic marker and disappears when consume
  assert.ok(!b.state(7000).skillZones.some(z=>z.skill==='lifeAnchor'),'expired markers are omitted');
 });
 
-test('reverse echo retains the original blade direction and starts after the real turn',()=>{
+test('xQ01 cuts reverse cooldown by 15%',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['xQ01']);
+ assert.equal(rules.modifiers(p.augments).reverseCooldown,0.85);
  a.attack({...p,bursts:[cast('reverse',{bladeAngle:1.2,spinDirection:-1})]},1000);
- const z=a.zones.find(z=>z.tag==='afterSpin');
- assert.equal(z.armAt,1300);assert.equal(z.until,1600);
- assert.equal(z.bladeAngle,1.2);assert.equal(z.spinDirection,-1);
- assert.equal(z.power,1);assert.equal(z.ticksLeft,1);
+ assert.equal(a.zones.some(z=>z.tag==='afterSpin'),false);
 });
 
 test('lab feedback batch: crossScar aim, xQ05/xQ07/xQ08/xQ10, xW01/xW02/xW03/xW07/xW08, xR01, bladeVeil',()=>{
@@ -332,7 +330,7 @@ test('sanctuary 30% DR, timeShell 50% uncapped, secondDawn cleanses bleeds, bloo
  const tArena=arena(),tp=pl(['reverse','giant','accel','thrust'],['tidy']);tp.hp=200;tp.hpmax=200;
  assert.equal(tArena.attack(tp,1000).heal,1,'tidy heals 0.5% max HP per second (200 * 0.5% = 1)');
 });
-test('vampLord converts half of overheal into a 3s shield up to 12% max HP',()=>{
+test('vampLord converts half of overheal into a persistent shield up to 12% max HP',()=>{
  const playerdb=require('../db/playerdb');
  const progression=require('./progression');
  playerdb.clear();
@@ -342,7 +340,7 @@ test('vampLord converts half of overheal into a 3s shield up to 12% max HP',()=>
  progression.applyAttackOutcome(added._id,{heal:25},1000);
  assert.equal(row.hp,200);
  assert.equal(row.shield,10,'half of 20 overheal');
- assert.equal(row.shieldUntil,4000,'3s shield');
+ assert.ok(row.shieldUntil>100000,'persistent shield');
  progression.applyAttackOutcome(added._id,{heal:100},1500);
  assert.equal(row.shield,24,'capped at 12% of 200');
  playerdb.clear();

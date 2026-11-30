@@ -109,7 +109,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xQ01','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch'];
 export function castClassic(player,id,now,from){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
@@ -262,11 +262,11 @@ export function applyBookResult(player,result,now){
   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
   if(f.knotUsed)b.knotUsed=true;
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
-  // X-Q03: boomerang hits on the way back shave its cooldown; excess carries to the next cast.
+  // X-Q03: boomerang hits shave its cooldown; excess carries to the next cast.
   if(mod.own.xQ03&&s.boomerang){
-    const back=(result.hits||[]).filter(h=>h.blade==='boomerang'&&h.damage>0).length;
-    if(back&&now-s.boomerang.start>V.xQ03.afterMs){
-      const give=back*V.xQ03.refundMs,left=Math.max(0,(s.cooldowns.boomerang||now)-now);
+    const hits=(result.hits||[]).filter(h=>h.blade==='boomerang'&&h.damage>0).length;
+    if(hits){
+      const give=hits*V.xQ03.refundMs,left=Math.max(0,(s.cooldowns.boomerang||now)-now);
       if(give<=left)s.cooldowns.boomerang-=give;
       else{s.cooldowns.boomerang=now;b.boomerangCarry=(b.boomerangCarry||0)+(give-left);}
     }

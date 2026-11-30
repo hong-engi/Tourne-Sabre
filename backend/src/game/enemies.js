@@ -102,7 +102,7 @@ function bladeAllowed(blade,mod,kit=[]) {
   if (blade==='main') return true;
   if (blade==='back') return mod.doubleEdge;
   if (/^orb-\d+$/.test(blade)) return Number(blade.slice(4))<mod.orbs;
-  if (/^clone-\d+$/.test(blade)) return mod.mirror;
+  if (/^clone-\d+$/.test(blade)) return !!(mod.mirror||mod.mirrorDash);
   if (blade==='twin') return kit.includes('twinBlade');
   if (/^storm-\d+$/.test(blade)) return Number(blade.slice(6))<mod.extraBlades;
   if (/^guard-[01]$/.test(blade)) return mod.guardians;
@@ -461,6 +461,7 @@ class EnemyArena {
     if (!e || e.hp<=0 || amount<=0 || now<(e.invulnUntil||0)) return;
     // 날카로운 눈: every hit a player lands can crit, not only blade hits already
     // resolved in attack()'s strike(); skip hits that already rolled there.
+    let allCritChainMod=null;
     if (credit && !info.critRolled && !info.flags?.crit) {
       info={...info,critRolled:true};
       const attacker=this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
@@ -468,6 +469,7 @@ class EnemyArena {
         const excessCrit=Math.max(0,mod.allCritChance-1);
         amount=Math.round(amount*(mod.critDamage+excessCrit*.5));
         info={...info,flags:{...(info.flags||{}),crit:true}};
+        if (mod.own.critChain && info.flags.aug!=='critChain') allCritChainMod=mod;
       }
     }
     // Centipede segments share the head's health; one blade pass that crosses
@@ -493,6 +495,12 @@ class EnemyArena {
     const r=this.reward(credit),hit=info.hitTarget||e;
     if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
     if (e.hp===0) this.onKilled(e,credit,now,info);
+    if (allCritChainMod) {
+      const hitAt=info.hitTarget||e;
+      const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
+        .sort((a,b)=>Math.hypot(a.x-hitAt.x,a.y-hitAt.y)-Math.hypot(b.x-hitAt.x,b.y-hitAt.y)).slice(0,V.critChain.targets);
+      for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(amount*V.critChain.power)),credit,{flags:{lightning:true,aug:'critChain',fromX:hitAt.x,fromY:hitAt.y}},now);
+    }
   }
   onKilled(e,credit,now,info={}) {
     // Unfired attacks die with their owner; its parts collapse with it.
@@ -1023,11 +1031,6 @@ class EnemyArena {
         const pull=modifiers(target.augments);
         const distance=Math.hypot(target.x-e.x,target.y-e.y);
         if (pull.tempest && target.skillState?.fast && distance>110 && distance<300) {e.x+=(target.x-e.x)/distance*160*dt;e.y+=(target.y-e.y)/distance*160*dt;if(e.phase==='charge'){e.phase='hunt';e.phaseUntil=now;}}
-        // Gravity: hold non-bosses on the sword ring (110-150px) so they stay out of the body.
-        if (pull.gravity && e.tier!=='boss' && !TYPES[e.type].fixed && !e.fixed && distance<V.gravity.radius) {
-          if (distance>V.gravity.holdOut) {e.x+=(target.x-e.x)/distance*V.gravity.pull*dt;e.y+=(target.y-e.y)/distance*V.gravity.pull*dt;}
-          else if (distance<V.gravity.holdIn && distance>1) {e.x-=(target.x-e.x)/distance*V.gravity.push*dt;e.y-=(target.y-e.y)/distance*V.gravity.push*dt;}
-        }
       });
     });
     const parts=this.enemies.filter(e=>e.hp>0&&e.parentId);
@@ -1313,13 +1316,12 @@ class EnemyArena {
       if (coreBlade && firstBeat) {state.firstBeatUntil=now+V.firstBeat.windowMs;firstBeat=false;}
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=V.firstBeat.damage;
       // Critical hits: chance from the crit augments, x2 base damage.
-      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0)+(mod.own.critStreak&&now<(state.critStreakUntil||0)?V.critStreak.chance:0)+(mod.own.weakSpot?V.weakSpot.chance:0);
+      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0)+(mod.own.weakSpot?V.weakSpot.chance:0);
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
       const crit=critChance>0&&this.random()<critChance;
       if (crit) {
         const excessCrit=Math.max(0,critChance-1);
         factor*=mod.critDamage+excessCrit*.5;
-        if (mod.own.critStreak) state.critStreakUntil=now+V.critStreak.durationMs;
         if (mod.own.weakSpot) e.exposedUntil=now+V.weakSpot.exposedMs;
       }
       if (coreBlade) state.lastHitAt=now;
@@ -1502,15 +1504,16 @@ class EnemyArena {
     if (own.critHeal && e.hp<=0) {
       state.critHeal=(state.critHeal||0)+Math.round((player.hpmax||100)*V.critHeal.heal);
     }
-    if (own.critShock && e.hp>0 && !(TYPES[e.type].fixed||e.fixed)) {
+    if (own.critShock && e.hp>0 && !(TYPES[e.type].fixed||e.fixed) && now>=(e.critShockCdUntil||0)) {
+      e.critShockCdUntil=now+V.critShock.cooldownMs;
       const invMass=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       e.pushVx=(e.pushVx||0)+nx*V.critShock.push*invMass;e.pushVy=(e.pushVy||0)+ny*V.critShock.push*invMass;
       e.staggerUntil=Math.max(e.staggerUntil||0,now+V.critShock.staggerMs);e.stunUntil=Math.max(e.stunUntil||0,now+V.critShock.stunMs);
     }
     if (own.critChain) {
-      const next=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.critChain.radius+o.r)
-        .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y))[0];
-      if (next) this.damageEnemy(next,Math.max(1,Math.round(damage*V.critChain.power)),id,{flags:{lightning:true,aug:'critChain',fromX:at.x,fromY:at.y}},now);
+      const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.critChain.radius+o.r)
+        .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.critChain.targets);
+      for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(damage*V.critChain.power)),id,{flags:{lightning:true,aug:'critChain',fromX:at.x,fromY:at.y}},now);
     }
     if (own.critBurst && now>=(state.critBurstAt||0)) {
       state.critBurstAt=now+V.critBurst.intervalMs;

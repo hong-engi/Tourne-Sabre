@@ -297,10 +297,10 @@ test('execute refunds 3s per thrust kill and rolls overflow into the next charge
     expect(activate(p,'KeyQ',t)).toBe('thrust');
   }
   expect(p.skills.charges).toBe(0);
-  expect(p.skills.cooldowns.thrust).toBeCloseTo(11750);
+  expect(p.skills.cooldowns.thrust).toBeCloseTo(11450);
   executeRefund(p,1,10300);
   expect(p.skills.charges).toBe(1);
-  expect(p.skills.cooldowns.thrust).toBeCloseTo(11150);
+  expect(p.skills.cooldowns.thrust).toBeCloseTo(10550);
 });
 test('chain trims at most 80% of what is left after the spin-up ends',()=>{
   const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['chain'];

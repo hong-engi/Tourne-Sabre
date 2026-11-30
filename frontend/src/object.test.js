@@ -17,7 +17,7 @@ test('level-ups grant extra healing for each gained level within the health cap'
 
   const capped=new Player('test');capped.augments=['glassCannon'];capped.hp=50;
   capped.xpup(230);
-  expect(capped.hp).toBe(87); // 75% hp cap for 116 max HP
+  expect(capped.hp).toBe(81); // 70% hp cap for 116 max HP
 
   const dead=new Player('test');dead.hp=0;
   dead.xpup(230);

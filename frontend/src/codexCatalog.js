@@ -27,7 +27,7 @@ function catalog(r){
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
     if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:true})};
-    if(a.id==='mirror')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
+    if(a.id==='mirror'||a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};
     if(a.id==='xR02')return {previewSkill:'turret',fx:Object.assign({},ORIGINAL.turret,{fx:[{t:'hit',shape:'line',at:'point',off:160,angle:Math.PI,len:160,w:70,delay:900,last:300}]})};
     if(a.id==='echoArt'||a.id==='timeSplitter'){
@@ -45,7 +45,7 @@ function catalog(r){
     }
     if(a.id==='workshopHeart')return {previewSkill:null,fx:{blades:{count:2,r:110,ms:3000,speed:1.6,doll:true},fx:[]}};
     if(a.id==='causalKnot')return {previewSkill:null,fx:{causalGhost:true,fx:[]}};
-    return {previewSkill:needs[0],fx:needs.length?Object.assign({},spec(needs[0],[a.id]),a.id==='xQ01'?{afterSpin:true}:{}):null};
+    return {previewSkill:needs[0],fx:needs.length?Object.assign({},spec(needs[0],[a.id]),a.id==='xQ01'?{classicReverse:true,spin:[-20/3,600]}:{}):null};
   };
   const skill=(s,kind,section)=>({id:s.id,section,kind,name:s.name,group:kind,fx:spec(s.id),
     meta:`대기 ${s.cooldown/1000}초${s.charges?` · 충전 ${s.charges}회`:''}`,description:s.description});

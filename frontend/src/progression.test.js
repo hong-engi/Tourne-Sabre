@@ -13,9 +13,9 @@ test('twin thrust supports three charges then sequential recharge',()=>{
   expect(activate(p,'KeyR',500)).toBe('thrust');
   expect(activate(p,'KeyR',900)).toBe('thrust');
   expect(activate(p,'KeyR',1300)).toBe(false);
-  updateWeapon(p,3600,0);expect(p.skills.charges).toBe(1);
-  updateWeapon(p,7100,0);expect(p.skills.charges).toBe(2);
-  updateWeapon(p,10600,0);expect(p.skills.charges).toBe(3);
+  updateWeapon(p,2600,0);expect(p.skills.charges).toBe(1);
+  updateWeapon(p,4700,0);expect(p.skills.charges).toBe(2);
+  updateWeapon(p,6800,0);expect(p.skills.charges).toBe(3);
 });
 test('shield absorption and immortal are real defenses; last stand triggers once',()=>{
   const p={hp:10,shield:12,shieldUntil:5000,augments:['immortal']};
