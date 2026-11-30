@@ -185,7 +185,7 @@ const methods={
       const t=this.enemies.filter(e=>e.hp>0&&near(e,ctx.pos)<V.xF03.range).sort((a,b)=>near(a,ctx.pos)-near(b,ctx.pos))[0];
       if (t) this.zones.push(Object.assign(f({shape:'circle',at:'self',r:V.xF03.radius,ticks:V.xF03.ticks,every:V.xF03.intervalMs,power:0,status:{slow:[V.xF03.slow,V.xF03.slowMs]},last:V.xF03.durationMs})||{},{x:t.x,y:t.y}));
     }
-    if (skill==='bladeVeil') sk.veilUntil=now+4000;
+    if (skill==='bladeVeil') sk.veilUntil=now+def('bladeVeil').duration;
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
     if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),len:cut.len,w:cut.w,hit:false};}
@@ -201,7 +201,7 @@ const methods={
     const {mod,sk,now,player}=ctx,own=mod.own,h=H(player),add=(id,o)=>this.addZone(ctx,id,o);
     if (skill==='turret') sk.leapt=false;
     if (skill==='dash') {
-      const reach=320*mod.momentum;
+      const reach=def('dash').distance*mod.momentum;
       if (own.hookStep) add('hookStep',{shape:'circle',at:'nearest',range:V.hookStep.range,r:V.hookStep.radius,delay:V.hookStep.delayMs,power:V.hookStep.power,tag:'hook'});
       if (own.afterimage) add('afterimage',{shape:'circle',at:'origin',r:V.afterimage.radius,delay:V.afterimage.delayMs,power:V.afterimage.power,tag:'echo'});
       if (own.retreatGust) {
@@ -216,10 +216,10 @@ const methods={
     }
     // 점멸 is now a short invulnerable dash: shove the path, bounce shots back.
     if (skill==='blink') {
-      const d=def('blink'),len=d.distance,dur=d.duration||180;
-      const until=now+dur+80;
+      const d=def('blink'),len=d.distance,dur=d.duration;
+      const until=now+dur+d.invulnerabilityTailMs;
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
-      const z=add('blink',{shape:'line',at:'self',len:len+40,w:110,power:0,push:760,tag:'blinkPath',last:dur});
+      const z=add('blink',{shape:'line',at:'self',len:len+40,w:d.width,power:0,push:d.push,tag:'blinkPath',last:dur});
       if (z) z.pushSide=true;
       sk.reflectUntil=until;
     }
@@ -284,7 +284,7 @@ const methods={
     const id=String(player._id),mod=modifiers(player.augments),own=mod.own,state=this.combatState(id,player.lv||1),sk=this.sk(state),h=H(player);
     const ctx={player,id,state,sk,mod,now,dx:0,dy:-1,pos:{x:player.x,y:player.y},origin:{x:player.x,y:player.y},burst:{},base:this.skillBase(player,mod,sk,now)};
     if (spellId==='heal') {
-      const d=def('heal'),ticks=Math.max(1,Math.round((d.duration||5000)/1000)),pct=(d.amount||.3)/ticks;
+      const d=def('heal'),ticks=Math.max(1,Math.round(d.duration/1000)),pct=d.amount/ticks;
       sk.hot={pct,last:pct,left:ticks,nextAt:now+1000,skill:'heal'};
       if (own.timeShell) sk.record={until:now+V.timeShell.durationMs,taken:0,share:V.timeShell.share,base:ctx.base};
       if (own.secondDawn) {
@@ -319,11 +319,11 @@ const methods={
     const {sk,now,mod}=ctx,own=mod.own,cast=sk.castAt[skill]??-Infinity,f=(o)=>this.addZone(ctx,skill,o);
     const n=(sk.recasts[skill]||0);
     const within=ms=>now-cast<ms;
-    if (skill==='markShot'&&within(3000)&&n<1) {
+    if (skill==='markShot'&&within(def(skill).recast)&&n<1) {
       sk.recasts[skill]=1;sk.eyeDashAt=now;
       // The dash is invulnerable and lands with a shove.
-      this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,now+350));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,now+350);
-      const land=f({shape:'circle',at:'self',r:130,power:1,push:520,tag:'eyeLand'});if (land) land.pushOut=true;
+      this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,now+def(skill).dashInvulnerabilityMs));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,now+def(skill).dashInvulnerabilityMs);
+      const land=f({shape:'circle',at:'self',r:def(skill).landingRadius,power:def(skill).landingPower,push:def(skill).landingPush,tag:'eyeLand'});if (land) land.pushOut=true;
       if (own.xD05) f({shape:'line',at:'origin',len:Math.max(10,near(ctx.origin,ctx.pos)),w:V.xD05.width,ticks:V.xD05.ticks,every:V.xD05.intervalMs,power:0,status:{slow:[V.xD05.slow,V.xD05.slowMs]},last:V.xD05.durationMs,tag:'snowPath'});
     }
     // 자력 도약: one leap onto the standing turret, landing with a shove.
@@ -360,8 +360,8 @@ const methods={
       if (skill==='reverse') this.addZone(ctx,skill,{shape:'circle',at:'self',r:170,delay:600,last:300,power:V.timeSplitter.echoPower},echoMeta);
       else if (skill==='thrust') this.addZone(ctx,skill,{shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay:600,power:V.timeSplitter.echoPower*2.4*mod.pierce},echoMeta);
       else if (skill==='dash') this.addZone(ctx,skill,{shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay:600,power:V.timeSplitter.echoPower*1.8*mod.momentumDamage},echoMeta);
-      else if (skill==='boomerang') this.addZone(ctx,skill,{shape:'line',at:'self',len:Math.min(650,Math.round(320*mod.longThrow)),w:Math.round(45*mod.throwSize),delay:600,power:V.timeSplitter.echoPower*1.5},echoMeta);
-      else if (skill==='slam') this.addZone(ctx,skill,{shape:'circle',at:'self',r:260,delay:600,power:V.timeSplitter.echoPower*2.5},echoMeta);
+      else if (skill==='boomerang') this.addZone(ctx,skill,{shape:'line',at:'self',len:Math.min(650,Math.round(def(skill).distance*mod.longThrow)),w:Math.round(45*mod.throwSize),delay:600,power:V.timeSplitter.echoPower*def(skill).damageScale},echoMeta);
+      else if (skill==='slam') this.addZone(ctx,skill,{shape:'circle',at:'self',r:def(skill).radius,delay:600,power:V.timeSplitter.echoPower*def(skill).power},echoMeta);
     }
     if (own.heatLeft&&rules.MOVERS.includes(skill)&&this.icd(sk,'heatLeft',V.heatLeft.intervalMs,now))
       this.addZone(ctx,'heatLeft',{shape:'circle',at:'self',r:V.heatLeft.radius,delay:V.heatLeft.delayMs,power:V.heatLeft.power,warn:true});
@@ -563,7 +563,7 @@ const methods={
     if (z.skill==='crossScar') for (const e of list) {
       const key=z.owner+':'+(z.source||'main')+':'+z.born;e.crossHits=(e.crossCast===key?e.crossHits:0)+1;e.crossCast=key;
       if (e.crossHits===1&&mod&&mod.own.xQ05) e.stunUntil=Math.max(e.stunUntil||0,now+V.xQ05.stunMs);
-      if (e.crossHits===2) e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?V.xQ05.fullStunMs:1000));
+      if (e.crossHits===2) e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?V.xQ05.fullStunMs:def('crossScar').stunMs));
     }
     // Q07: X-Q07 stacks 0.5s stun on every needle hit.
     if (mod&&mod.own.xQ07&&z.skill==='needleRain') for (const e of list) {

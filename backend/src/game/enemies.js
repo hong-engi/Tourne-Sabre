@@ -33,22 +33,23 @@ const TYPES = {
   ...bestiary.SPECS,
 };
 // Client-triggered area attacks. The server owns radius, damage and cooldown.
+const skillDefs=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
+const spellDefs=Object.fromEntries(SPELLS.map(s=>[s.id,s]));
 const BURSTS = {
   blinkStrike:{radius:V.blinkStrike.radius,power:V.blinkStrike.power,push:V.blinkStrike.push},
-  slam:{radius:260,power:2.5,push:1800},
+  slam:skillDefs.slam,
   aftershock:{radius:V.aftershock.radius,power:V.aftershock.power,push:V.aftershock.push},
 };
-const skillDamageScale=id=>SKILLS.find(skill=>skill.id===id)?.damageScale??1;
-const TURRET_DAMAGE=skillDamageScale('turret');
+const TURRET_DAMAGE=skillDefs.turret.damageScale;
 // The server owns each extra blade's damage share; the client only says
 // which blade drew which pose.
-const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb.power;},clone:.8,twin:skillDamageScale('twinBlade'),storm:1,get guard(){return V.guardians.power;},turret:TURRET_DAMAGE,boomerang:1.5};
+const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb.power;},clone:.8,twin:skillDefs.twinBlade.damageScale,storm:1,get guard(){return V.guardians.power;},turret:TURRET_DAMAGE,boomerang:skillDefs.boomerang.damageScale};
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
 const DASH_PHASES=new Set(['lunge','dash','pushDash','dashSweep','rush','glide','charge']);
-const BURN_MS=3000,EXHAUST_SLOW=.4,EXHAUST_DAMAGE=.6;
+
 const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
 
 const firstLevelForThreat=level=>Math.max(1,2*level-1);
@@ -601,10 +602,10 @@ class EnemyArena {
     e.phase='recover';e.phaseUntil=now+500;
   }
   // Exhausted enemies hit softer.
-  outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?EXHAUST_DAMAGE:1));}
-  burn(e,by,damage,now) {
+  outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1));}
+  burn(e,by,damage,now,duration=3000) {
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
-    e.burnUntil=now+BURN_MS;e.burnBy=by;e.burnDamage=Math.max(1,damage);
+    e.burnUntil=now+duration;e.burnBy=by;e.burnDamage=Math.max(1,damage);
   }
   // A spent orb starts a shared refill timer for all missing slots.
   orbState(state,mod,now) {
@@ -712,13 +713,12 @@ class EnemyArena {
         .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
       if (target) {
         this.playerInfo.set(id,{augments:player.augments||[],lv:player.lv||1});
-        const lv=player.lv||1,full=50+10*lv;
+        const lv=player.lv||1,full=spell.damage+spell.damagePerLevel*lv;
         const low=e=>modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1;
-        // The bolt forks to 3 + level/5 enemies around the first target.
-        const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<260+e.r)
-          .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,3+Math.floor(lv/5));
+        const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
+          .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
         this.damageEnemy(target,Math.round(full*low(target)),id,{flags:{smite:true}},now);
-        for (const e of forks) this.damageEnemy(e,Math.round(full*.4*low(e)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
+        for (const e of forks) this.damageEnemy(e,Math.round(full*spell.forkPower*low(e)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
         this.enemies=this.enemies.filter(e=>e.hp>0);
       }
     }
@@ -879,7 +879,7 @@ class EnemyArena {
       const dist = Math.hypot(dx, dy) || 1;
       const nx = dx / dist, ny = dy / dist;
       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
-      const slow=this.chronoSlow(e.x,e.y,players)*gravSlow*(now<(e.exhaustUntil||0)?EXHAUST_SLOW:1)*this.skillSpeedFactor(e,now),speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1),base=TYPES[e.type].speed*speedScale;
+      const slow=this.chronoSlow(e.x,e.y,players)*gravSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now),speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
         const bonus=dt*300;
@@ -1349,10 +1349,9 @@ class EnemyArena {
       const local=blade.split('/').pop();
       const tipBlade=caster||(pose.x==null&&!/^orb-/.test(local)&&!local.startsWith('sk-heart-'));
       const tip=tipBlade && localY < -player.r-pose.sw_r-pose.sw_h*.3;
-      let factor=caster?(turret?TURRET_DAMAGE:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.33 : 1):pose.power;
+      let factor=caster?(turret?TURRET_DAMAGE:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
-      // 역회전 베기: the reverse sweep itself hits ×1.5 and shoves (see knockback below).
-      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=1.5;
+      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale;
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.cycloneDamage;
       // Copies of the player's sword (twin, turret) share the giant bonus.
@@ -1394,7 +1393,7 @@ class EnemyArena {
       this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags},now);
       hook.after.forEach(fn=>fn());
       if (crit) this.critEffects(id,player,state,mod,e,at,damage,base,dx/distance,dy/distance,now);
-      if(caster&&(pose.thrustPhase||skill.thrust)&&e.hp>0)e.stunUntil=Math.max(e.stunUntil||0,now+2000);
+      if(caster&&(pose.thrustPhase||skill.thrust)&&e.hp>0)e.stunUntil=Math.max(e.stunUntil||0,now+skillDefs.thrust.stunMs);
       if (mod.stormMath && ++state.stormHits>=V.stormMath.hits) {
         state.stormHits=0;
         this.enemies.filter(o=>o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.stormMath.radius)
@@ -1409,11 +1408,11 @@ class EnemyArena {
         e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
       }
-      if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*280*invMass;e.pushVy=(e.pushVy||0)+dy/distance*280*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
-      if (main && skill.giant && e.hp>0 && invMass>0) {const knockback=SKILLS.find(s=>s.id==='giant')?.knockback??250;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
+      if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.reverse.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.reverse.knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);}
+      if (main && skill.giant && e.hp>0 && invMass>0) {const {knockback,staggerMs}=skillDefs.giant;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);}
       // Dash slash launches what it hits (scaled by mass).
-      if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}
-      if (ignited && e.hp>0) this.burn(e,id,Math.round(base*(SPELLS.find(s=>s.id==='ignite')?.burnPower??.4)),now);
+      if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.dash.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.dash.knockback*invMass;e.staggerUntil=now+skillDefs.dash.staggerMs;}
+      if (ignited && e.hp>0) this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs);
       if (mod.lightning && this.random()<mod.lightningChance) {
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.lightning.radius)
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.lightning.targets);
@@ -1629,7 +1628,7 @@ class EnemyArena {
       if (distance>=spec.radius+e.r) continue;
       const center=burst.kind==='slam'&&mod.own.xR03&&distance<V.xR03.centerRadius+e.r?V.xR03.centerPower:1;
       this.damageEnemy(e,Math.round(base*spec.power*scale*center),id,{flags:{shock:true}},now);
-      if(burst.kind==='slam'&&e.hp>0)this.applyStatus(e,{slow:[.5,3000]},now,id,base);
+      if(burst.kind==='slam'&&e.hp>0)this.applyStatus(e,{slow:[spec.slow,spec.slowMs]},now,id,base);
       if (spec.push && e.hp>0 && !(TYPES[e.type].fixed||e.fixed)) {const n=distance||1,invM=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);e.pushVx=(e.pushVx||0)+dx/n*spec.push*invM;e.pushVy=(e.pushVy||0)+dy/n*spec.push*invM;e.staggerUntil=now+300;}
     }
   }

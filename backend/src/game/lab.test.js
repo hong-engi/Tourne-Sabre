@@ -3,7 +3,7 @@ const assert=require('node:assert');
 const fs=require('fs');
 const os=require('os');
 const path=require('path');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription,readCoeffs,writeCoeff,readAugmentIdeas,writeAugmentIdea}=require('./lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readAugmentIdeas,writeAugmentIdea}=require('./lab');
 
 function seeded(seed=7) {
   return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -218,4 +218,33 @@ test('coefficients come from the item literal, skip card previews, and write bac
   writeCoeff('echo',{index:0,value:1.5},[file]);
   writeDescription('xQ01',{text:'새 설명'},[file]);
   assert.equal(fs.readFileSync(file,'utf8'),"U('echo','X','잔영','gold','lance','설명',\n  {vals:{power:1.5,cooldownCut:.1},preview:{fx:[{r:100,power:1}]}}),\nX('Q01','잔상','gold','새 설명',{vals:{cooldownCut:.1}}),");
+});
+
+test('nested skill coefficients retain angle units and skip numbers in text and comments', t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'skill-coeffs-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true}));
+  const file=path.join(dir,'book.js');
+  const source="[{id:'crossScar',description:'예시 power:100,',fx:[{angle:-45*R,status:{slow:[.5, 6000]}}], /* power:100, */ duration: 0}]";
+  fs.writeFileSync(file,source);
+  const coeffs=readCoeffs('crossScar',{},[file]);
+  assert.deepEqual(coeffs.map(c=>[c.key,c.value]),[['angleDeg',-45],['slow[0]',.5],['slow[1]',6000],['duration',0]]);
+  writeCoeff('crossScar',{index:0,value:-30},[file]);
+  writeCoeff('crossScar',{index:2,value:4500},[file]);
+  assert.equal(fs.readFileSync(file,'utf8'),source.replace('-45*R','-30*R').replace('6000','4500'));
+});
+
+test('enemy stat edits only replace the requested field in its definition file', t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'enemy-stats-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true}));
+  const files=['enemies.js','bestiary.js'].map(name=>path.join(dir,name));
+  const classic='const TYPES = {\n  spinner: {r:24,hp:45,speed:88,xp:24,contact:13,unlock:2},\n};';
+  const bestiary='const SPECS = {\n  lancer: {r:20,hp:45,speed:55,xp:26,contact:9,unlock:3},\n};';
+  fs.writeFileSync(files[0],classic);
+  fs.writeFileSync(files[1],bestiary);
+  assert.equal(writeEnemyStat('spinner',{key:'hp',value:99},files).hp,99);
+  assert.equal(writeEnemyStat('lancer',{key:'speed',value:0},files).speed,0);
+  assert.throws(()=>writeEnemyStat('lancer',{key:'r',value:0},files),/invalid enemy stat/);
+  assert.throws(()=>writeEnemyStat('lancer',{key:'unlock',value:5},files),/invalid enemy stat/);
+  assert.equal(fs.readFileSync(files[0],'utf8'),classic.replace('hp:45','hp:99'));
+  assert.equal(fs.readFileSync(files[1],'utf8'),bestiary.replace('speed:55','speed:0'));
 });

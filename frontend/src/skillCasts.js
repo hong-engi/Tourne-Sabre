@@ -69,8 +69,8 @@ export function castBook(player,id,now){
   if(r&&now<r.until&&r.left>0){
     r.left--;
     const from={x:player.pos.x,y:player.pos.y},extra={};
-    if(id==='markShot'&&b.mark&&now-b.mark.at<3000){
-      const dx=b.mark.x-from.x,dy=b.mark.y-from.y,d=Math.hypot(dx,dy)||1,go=Math.max(0,d-70);
+    if(id==='markShot'&&b.mark&&now-b.mark.at<spec.recast){
+      const dx=b.mark.x-from.x,dy=b.mark.y-from.y,d=Math.hypot(dx,dy)||1,go=Math.max(0,d-spec.stopDistance);
       teleport(player,from.x+dx/d*go,from.y+dy/d*go);
     }
     pushBurst(player,'recast',id,extra,from);
@@ -93,7 +93,7 @@ export function castBook(player,id,now){
   }
   const from={x:player.pos.x,y:player.pos.y};
   if(id==='crossScar'){
-    const target=nearestEnemy(player,460);
+    const target=nearestEnemy(player,spec.fx[0].range);
     if(target){const dx=target.x-player.pos.x,dy=target.y-player.pos.y,d=Math.hypot(dx,dy)||1;s.facing={x:dx/d,y:dy/d};}
   }
   if(!startMove(player,spec.move,now))return false;

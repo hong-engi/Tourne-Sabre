@@ -18,9 +18,13 @@ const MOCK_TYPES = [
 beforeEach(() => {
   jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({setTransform: jest.fn()});
   window.history.replaceState(null, '', '/?lab&enemy=spinner');
-  global.fetch = jest.fn(url => {
+  global.fetch = jest.fn((url, options={}) => {
     if (String(url).endsWith('/types')) return Promise.resolve({ok: true, json: () => Promise.resolve(MOCK_TYPES)});
     if (String(url).endsWith('/notes')) return Promise.resolve({ok: true, json: () => Promise.resolve({})});
+    if (String(url).includes('/types/')&&options.method==='PUT') {
+      const type=String(url).split('/').pop(),{key,value}=JSON.parse(options.body);
+      return Promise.resolve({ok:true,json:()=>Promise.resolve({...MOCK_TYPES.find(item=>item.type===type),[key]:value})});
+    }
     return Promise.resolve({ok: true, json: () => Promise.resolve({enemies: [], dummy: {x: 0, y: 0}, projectiles: [], hits: 0, damage: 0})});
   });
 });
@@ -90,4 +94,27 @@ test('Esc closes the open idea box first, even when focus is elsewhere', () => {
   expect(screen.queryByLabelText('아이디어 내용')).not.toBeInTheDocument();
   expect(onEsc).not.toHaveBeenCalled();
   window.removeEventListener('keydown', onEsc);
+});
+
+test('monster stats save on Enter and Escape cancels without closing the dialog', async()=>{
+  render(<EnemyLab/>);
+  const hp=await screen.findByLabelText('체력');
+  fireEvent.change(hp,{target:{value:'150'}});
+  fireEvent.keyDown(hp,{key:'Escape',code:'Escape'});
+  expect(hp).toHaveValue(100);
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(global.fetch.mock.calls.some(([,options])=>options?.method==='PUT')).toBe(false);
+
+  fireEvent.change(hp,{target:{value:'150'}});
+  fireEvent.keyDown(hp,{key:'Enter',code:'Enter'});
+  await waitFor(()=>expect(hp).toHaveValue(150));
+  const save=global.fetch.mock.calls.find(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT');
+  expect(JSON.parse(save[1].body)).toEqual({key:'hp',value:150});
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+  const speed=screen.getByLabelText('속도');
+  fireEvent.change(speed,{target:{value:'0'}});
+  fireEvent.blur(speed);
+  await waitFor(()=>expect(global.fetch.mock.calls.some(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT'&&JSON.parse(options.body).key==='speed')).toBe(true));
+  expect(JSON.parse(global.fetch.mock.calls.filter(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT').at(-1)[1].body)).toEqual({key:'speed',value:0});
 });

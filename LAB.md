@@ -35,7 +35,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 ### Routes (`/lab/...`)
 
-- Enemies: `GET /types`, `GET /state?types=a,b&attack=1&still=1`, `POST /step/:type` (directly controlled knight), `POST /reset/:type`, `GET /notes`, `PUT /notes/:type`.
+- Enemies: `GET /types`, `PUT /types/:type` (body `{key, value}`), `GET /state?types=a,b&attack=1&still=1`, `POST /step/:type` (directly controlled knight), `POST /reset/:type`, `GET /notes`, `PUT /notes/:type`.
 - Codex: `POST /codex/:id/step` (body: knight pose, `poses`, `bursts`, `skillState`, `hp`, `setup`, `spellCasts`), `POST /codex/:id/reset`, `GET /feedback`, `PUT /feedback/:id`.
 - Tooltip: `PUT /description/:id` (body `{text, name}`) rewrites the `description:'…'` literal in `gameRules.js`/`skillBook.js`; `name` disambiguates colliding ids such as `reverse`.
 - Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
@@ -82,7 +82,9 @@ Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In 
 
 ## Editing coefficients
 
-The 계수 fold in an opened skill/spell/augment lists every plain `key:number` inside that item's source literal (`GET /lab/coeffs/:id?name=`, `PUT /lab/coeffs/:id` with `{name, index, value}`), skipping card-only `preview` sketches. Enter writes the number straight into `gameRules.js`/`skillBook.js`; entries built with `U()`/`T()`/`X()`/`C()` helpers are found too. Server-side effects apply after the backend restarts. Tooltip numbers are separate text and must be matched by hand.
+In an opened monster, edit health, speed, XP, contact damage, and radius in **능력치 · 피격 통계**. Enter or leaving the field saves directly to the type's definition in `enemies.js` or `bestiary.js`. Esc restores the last saved value. Combat uses the updated stats after the backend restarts.
+
+The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric array entries, and degree values written as `number*R` inside that item's source literal (`GET /lab/coeffs/:id?name=`, `PUT /lab/coeffs/:id` with `{name, index, value}`), skipping card-only `preview` sketches. Enter writes the number straight into `gameRules.js`/`skillBook.js`; entries built with `U()`/`T()`/`X()`/`C()` helpers are found too. Server-side effects apply after the backend restarts. The Lab still bypasses cooldowns during training. Tooltip numbers are separate text and must be matched by hand.
 
 - Augment-only numbers live in the augment's `vals:{...}` and are read through `AUGMENT_VALS` in `modifiers()` (`v(id).key`, `cut(id)` for stacking cooldown cuts). When adding an augment or moving a hard-coded constant, put it in `vals` so the Lab can edit it.
 - Every cooldown reduction is `cooldownCut` (`.2` = 20% shorter, matching the tooltip's “20% 감소”), in augment `vals` and in skill `patch` alike; a stacking augment applies it once per stack. Don't add multiplier-style cooldown keys.

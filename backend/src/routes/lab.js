@@ -1,10 +1,16 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeDescription,readCoeffs,writeCoeff}=require('../game/lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeDescription,readCoeffs,writeCoeff,writeEnemyStat}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
-router.get('/types',(req,res)=>res.json(lab.types()));
+router.get('/types',(req,res)=>{
+  try {res.json(lab.types());} catch (err) {res.status(500).json({error:err.message});}
+});
+router.put('/types/:type',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Enemy stats are read-only in production'});
+  try {res.json(writeEnemyStat(req.params.type,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
 // Several types per request: ?types=lancer,flea&attack=1&still=1
 router.get('/state',(req,res)=>{
   try {

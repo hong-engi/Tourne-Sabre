@@ -115,26 +115,26 @@ const AUGMENTS = [
 ].concat(BOOK.NEW_AUGMENTS);
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
-  {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 피해에 1.5배가 적용되고 맞은 적을 밀쳐냅니다. 검 회전 속도가 빨라질수록 휘두르는 시간이 짧아집니다.'},
-  {id:'giant',name:'거대 검',cooldown:5000,duration:3000,knockback:250,description:'3초 동안 검 길이에 1.65배, 피해에 1.33배가 적용되고 맞은 적을 밀쳐냅니다.'},
+  {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 피해에 1.5배가 적용되고 맞은 적을 밀쳐냅니다. 검 회전 속도가 빨라질수록 휘두르는 시간이 짧아집니다.'},
+  {id:'giant',name:'거대 검',cooldown:5000,duration:3000,knockback:250,staggerMs:250,damageScale:1.33,lengthScale:1.65,width:58,description:'3초 동안 검 길이에 1.65배, 피해에 1.33배가 적용되고 맞은 적을 밀쳐냅니다.'},
   {id:'accel',name:'회전 가속',cooldown:5000,duration:3000,spinScale:1.5,description:'3초 동안 검 회전 속도에 1.5배가 적용됩니다.'},
-  {id:'thrust',name:'찌르기',cooldown:3000,duration:350,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격합니다. 각 공격의 피해에 2.4배가 적용되고 맞은 적을 2초 동안 기절시킵니다.'},
-  {id:'dash',name:'돌진 베기',cooldown:5500,duration:260,distance:320,invulnerable:660,description:'이동 방향으로 돌진하며 크게 베어 피해에 1.8배가 적용되고 맞은 적을 밀쳐냅니다. 돌진 중과 종료 후 0.4초 동안 무적이 됩니다.'},
+  {id:'thrust',name:'찌르기',cooldown:3000,duration:350,damageScale:2.4,distance:155,stunMs:2000,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격합니다. 각 공격의 피해에 2.4배가 적용되고 맞은 적을 2초 동안 기절시킵니다.'},
+  {id:'dash',name:'돌진 베기',cooldown:5500,duration:260,distance:320,invulnerable:660,damageScale:1.8,knockback:1300,staggerMs:450,description:'이동 방향으로 돌진하며 크게 베어 피해에 1.8배가 적용되고 맞은 적을 밀쳐냅니다. 돌진 중과 종료 후 0.4초 동안 무적이 됩니다.'},
   {id:'twinBlade',name:'쌍검',cooldown:5000,duration:3000,damageScale:.75,description:'3초 동안 같은 크기의 검이 하나 더 돌며, 본체 검과 추가 검의 피해에 각각 0.75배가 적용됩니다.'},
   {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,damageScale:1,description:'6초 동안 제자리에서 검을 휘두르는 분신 포탑을 세웁니다. 포탑은 공격력의 100% 피해를 줍니다.'},
-  {id:'boomerang',name:'부메랑',cooldown:2500,duration:900,distance:320,description:'검 하나를 이동 방향으로 던집니다. 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어듭니다.'},
-  {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,description:'주변 땅을 내리쳐 공격력 250% 피해를 줍니다. 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만듭니다.'},
+  {id:'boomerang',name:'부메랑',cooldown:2500,duration:900,distance:320,damageScale:1.5,description:'검 하나를 이동 방향으로 던집니다. 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어듭니다.'},
+  {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,power:2.5,push:1800,slow:.5,slowMs:3000,description:'주변 땅을 내리쳐 공격력 250% 피해를 줍니다. 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만듭니다.'},
 ].concat(BOOK.NEW_SKILLS);
 const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];
 // D/F summoner-style spells. Players bring two.
 const SPELLS = [
-  {id:'blink',name:'점멸',cooldown:12000,duration:180,distance:210,description:'이동 방향으로 빠르게 돌진하며 경로의 적을 크게 밀쳐내고 적 투사체를 되돌려 보냅니다. 돌진하는 동안 무적이 됩니다.'},
-  {id:'ghost',name:'유체화',cooldown:20000,duration:6000,description:'6초 동안 이동 속도에 1.45배가 적용되고 적을 통과하며 몸 충돌 피해를 받지 않습니다.'},
+  {id:'blink',name:'점멸',cooldown:12000,duration:180,distance:210,width:110,push:760,invulnerabilityTailMs:80,description:'이동 방향으로 빠르게 돌진하며 경로의 적을 크게 밀쳐내고 적 투사체를 되돌려 보냅니다. 돌진하는 동안 무적이 됩니다.'},
+  {id:'ghost',name:'유체화',cooldown:20000,duration:6000,movement:1.45,description:'6초 동안 이동 속도에 1.45배가 적용되고 적을 통과하며 몸 충돌 피해를 받지 않습니다.'},
   {id:'heal',name:'회복',cooldown:35000,duration:5000,amount:.3,description:'5초 동안 매초 최대 체력의 6%를 회복합니다.'},
-  {id:'ignite',name:'점화',cooldown:20000,duration:7000,burnPower:.6,description:'7초 동안 검에 불이 붙으며, 검에 맞은 적을 3초 동안 불태워 매초 공격력의 60% 피해를 줍니다.'},
+  {id:'ignite',name:'점화',cooldown:20000,duration:7000,burnPower:.6,burnMs:3000,description:'7초 동안 검에 불이 붙으며, 검에 맞은 적을 3초 동안 불태워 매초 공격력의 60% 피해를 줍니다.'},
   {id:'barrier',name:'방벽',cooldown:30000,duration:10000,amount:.5,description:'10초 동안 최대 체력의 50%만큼 피해를 막는 보호막을 얻습니다.'},
-  {id:'exhaust',name:'탈진',cooldown:20000,duration:3000,radius:420,description:'주변 적을 3초 동안 60% 느리게 하고 돌진을 막으며, 그 적이 주는 피해를 40% 줄입니다.'},
-  {id:'smite',name:'벼락',cooldown:15000,duration:0,radius:400,description:'가장 가까운 적에게 큰 벼락 (50 + 레벨당 10 고정 피해). 그 주변 적 3 + 레벨÷5명에게도 40% 피해가 튑니다.'},
+  {id:'exhaust',name:'탈진',cooldown:20000,duration:3000,radius:420,slow:.4,damageScale:.6,description:'주변 적을 3초 동안 60% 느리게 하고 돌진을 막으며, 그 적이 주는 피해를 40% 줄입니다.'},
+  {id:'smite',name:'벼락',cooldown:15000,duration:0,radius:400,damage:50,damagePerLevel:10,forks:3,levelsPerFork:5,forkRadius:260,forkPower:.4,description:'가장 가까운 적에게 큰 벼락 (50 + 레벨당 10 고정 피해). 그 주변 적 3 + 레벨÷5명에게도 40% 피해가 튑니다.'},
 ].concat(BOOK.NEW_SPELLS);
 // Spell pairs that cannot be brought together.
 const SPELL_CONFLICTS = [];
@@ -309,7 +309,7 @@ function modifiers(owned) {
     hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter'),
     lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale'),
     length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale'), width:scale('titanForm','width'),
-    giantDuration:3000+v('duration').giantMs*n('duration'), giantCooldownCut:0,
+    giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror'),
     giantCooldown:cut('xW01')*cut('duration')*cut('quake'),
@@ -317,7 +317,7 @@ function modifiers(owned) {
     twinBladeCooldown:cut('xR01')*cut('frenzy'),
     turretCooldown:cut('xR02')*cut('turretTwin'),
     slamCooldown:cut('xR03')*cut('aftershock'),
-    dashInvulnerable:660+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach'), pierce:1+v('pierce').damage*n('pierce'),
+    dashInvulnerable:SKILLS.find(s=>s.id==='dash').invulnerable+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach'), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale'), hpCapRatio:scale('glassCannon','hpCap'),
     movement:(1+v('fleet').movement*n('fleet'))*scale('titanForm','movement'),
     damageTaken:Math.max(1-CAPS.damageReduction,(1-v('armor').damageCut)**n('armor')), thornsPower:thorns?.power||0,

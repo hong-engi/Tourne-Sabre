@@ -31,6 +31,44 @@ export function filterTypes(types,filter,notes,query){
   });
 }
 
+const ENEMY_STAT_FIELDS=[
+  ['hp','체력',value=>value>=1],
+  ['speed','속도',value=>value>=0],
+  ['xp','경험치',value=>value>=0],
+  ['contact','충돌',value=>value>=0],
+  ['r','반경',value=>value>0],
+];
+
+function EnemyStatEditor({type,field,label,value,onSave}){
+  const [draft,setDraft]=useState(String(value));
+  const [status,setStatus]=useState('');
+  const saving=useRef(false);
+  useEffect(()=>{setDraft(String(value));},[value]);
+  const [, , isValid]=ENEMY_STAT_FIELDS.find(([key])=>key===field);
+  const save=async()=>{
+    if(saving.current||draft===String(value))return;
+    const number=Number(draft);
+    if(draft.trim()===''||!Number.isFinite(number)||!isValid(number)){
+      setDraft(String(value));setStatus('invalid');return;
+    }
+    saving.current=true;setStatus('saving');
+    try{await onSave(type,field,number);setStatus('saved');}
+    catch(err){setStatus('error');}
+    finally{saving.current=false;}
+  };
+  return <label>{label}
+    <input type="number" step="any" min={field==='hp'?1:0} value={draft} readOnly={status==='saving'} aria-label={label}
+      onChange={e=>{setDraft(e.target.value);setStatus('');}}
+      onBlur={save}
+      onKeyDown={e=>{
+        if(e.key==='Enter'){e.preventDefault();save();e.currentTarget.blur();}
+        else if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();setDraft(String(value));setStatus('');}
+      }}/>
+    {status==='error'&&<span role="alert">저장 실패</span>}
+    {status==='invalid'&&<span role="alert">올바른 값을 입력하세요</span>}
+  </label>;
+}
+
 function NoteEditor({type,note,onSave}){
   const [text,setText]=useState(note?.text||'');
   const [saved,setSaved]=useState('saved');
@@ -271,6 +309,12 @@ export default function EnemyLab(){
     const saved=await res.json();
     setNotes(n=>{const next={...n};if(saved)next[type]=saved;else delete next[type];return next;});
   },[]);
+  const saveEnemyStat=useCallback(async(type,key,value)=>{
+    const res=await fetch(`${API}/types/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value})});
+    if(!res.ok)throw new Error('save failed');
+    const updated=await res.json();
+    setTypes(items=>items.map(item=>item.type===type?{...item,[key]:updated[key]}:item));
+  },[]);
   const reset=type=>{
     const entry=scenes.current[type];
     if(entry){entry.enemyMotion.clear();entry.dummyMotion.clear();entry.projectiles={list:[],at:0};entry.seenBlasts?.clear();entry.resetCamera=true;}
@@ -364,10 +408,12 @@ export default function EnemyLab(){
             </ul>
           </section></LabFold>}
           <LabFold id="enemy-stats" title="능력치 · 피격 통계">
+          <div className="codex-coeffs">
+            {ENEMY_STAT_FIELDS.map(([key,label])=><EnemyStatEditor key={`${current.type}-${key}`} type={current.type} field={key} label={label} value={current[key]} onSave={saveEnemyStat}/>)}
+          </div>
+          <p className="lab-hint">Enter 저장 · Esc 취소 · 전투에는 백엔드 재시작 후 적용됩니다.</p>
           <dl className="lab-stats">
-            <div><dt>체력</dt><dd>{current.hp}</dd></div><div><dt>속도</dt><dd>{current.speed}</dd></div>
-            <div><dt>경험치</dt><dd>{current.xp}</dd></div><div><dt>충돌</dt><dd>{current.contact}</dd></div>
-            <div><dt>반경</dt><dd>{current.r}</dd></div><div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13…':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
+            <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13…':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
             <div><dt>피격</dt><dd>{stats[current.type]?.hits??0}회 / {stats[current.type]?.damage??0}</dd></div>
           </dl>
           </LabFold>

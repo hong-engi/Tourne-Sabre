@@ -9,6 +9,7 @@ test('only backend source and shared frontend modules trigger a restart', ()=>{
   assert.ok(!relevant(src,'game/progression.test.js'));
   assert.ok(!relevant(src,'notes.md'));
   assert.ok(relevant(SHARED,'gameRules.js'));
+  assert.ok(relevant(SHARED,'skillBook.js'));
   assert.ok(relevant(SHARED,'bodyPhysics.js'));
   assert.ok(!relevant(SHARED,'canvas.js'));
 });

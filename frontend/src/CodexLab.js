@@ -134,7 +134,12 @@ const COEFF_LABELS={cooldown:'재사용 대기(ms)',duration:'지속(ms)',charge
   cooldownCut:'재사용 대기 감소',damage:'피해',chance:'확률',heal:'회복',movement:'이동 속도',length:'검 길이',
   lengthScale:'검 길이 배율',width:'검 굵기',hpScale:'최대 체력 배율',hpCap:'체력 상한',giantMs:'지속 증가(ms)',invulnerableMs:'무적 증가(ms)',
   damageCut:'받는 피해 감소',contactTaken:'접촉 피해 배율',critDamage:'치명타 피해',allChance:'전체 치명타 확률',xp:'경험치 배율',size:'크기',
-  blades:'검 개수',regenMs:'재생성(ms)',amount:'양',knockback:'넉백',spinScale:'회전 배율',damageScale:'피해 배율',burnPower:'화상 계수',invulnerable:'무적(ms)'};
+  blades:'검 개수',regenMs:'재생성(ms)',amount:'양',knockback:'넉백',spinScale:'회전 배율',damageScale:'피해 배율',burnPower:'화상 계수',invulnerable:'무적(ms)',
+  stunMs:'기절(ms)',staggerMs:'경직(ms)',slow:'이동 속도 배율',slowMs:'둔화(ms)',angleDeg:'각도(°)',
+  'slow[0]':'이동 속도 배율','slow[1]':'둔화(ms)','speed[0]':'이동 속도 배율','speed[1]':'이동 속도 효과(ms)',
+  'spin[0]':'회전 배율','spin[1]':'회전 효과(ms)',push:'밀쳐내는 힘',burnMs:'화상(ms)',
+  damagePerLevel:'레벨당 피해',forks:'기본 연쇄 대상 수',levelsPerFork:'연쇄 대상 추가 레벨 간격',
+  forkRadius:'연쇄 반경',forkPower:'연쇄 피해 배율',invulnerabilityTailMs:'돌진 후 무적(ms)'};
 export function CoeffEditor({item}){
   const [list,setList]=useState(null);
   const [draft,setDraft]=useState({});
@@ -402,7 +407,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
         meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={keyHint}/>}
       <aside className="lab-sidebar">
         <DescriptionEditor item={item} onSave={onSaveDescription}/>
-        <CoeffEditor item={item}/>
+        <CoeffEditor key={`${item.section}:${item.id}`} item={item}/>
         {item.meta&&<p className="lab-hint">{item.meta}</p>}
         {maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
           <span>스택</span>

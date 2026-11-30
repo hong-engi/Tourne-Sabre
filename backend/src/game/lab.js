@@ -6,6 +6,7 @@
 const fs=require('fs');
 const path=require('path');
 const {EnemyArena,TYPES}=require('./enemies');
+const {SPECS}=require('./bestiary');
 const rules=require('../../../frontend/src/gameRules');
 
 const MAX_STEP_MS=150,IDLE_DROP_MS=60000;
@@ -32,8 +33,8 @@ function cleanSetup(setup={}) {
 class EnemyLab {
   constructor({random=Math.random}={}) {this.random=random;this.sims=new Map();}
   types() {
-    return Object.entries(TYPES).filter(([,s])=>s.tier!=='part').map(([type,s])=>({type,tier:s.tier||'normal',unlock:Number.isFinite(s.unlock)?s.unlock:null,
-      r:s.r,hp:s.hp,speed:s.speed,xp:s.xp,contact:s.contact}));
+    const sources=ENEMY_SPEC_FILES.map(file=>fs.readFileSync(file,'utf8'));
+    return Object.keys(TYPES).filter(type=>TYPES[type].tier!=='part').map(type=>enemyStats(type,sources));
   }
   reset(type,now=Date.now(),session='') {
     if (!TYPES[type]) throw new Error(`unknown enemy type ${type}`);
@@ -368,16 +369,32 @@ function writeDescription(id,{text='',name=''}={},files=DESCRIPTION_FILES) {
 // Every plain `key:number` inside the item's literal (top-level fields, vals,
 // fx parameters), in source order; `index` addresses one for writeCoeff.
 // Card-only preview sketches are skipped: the game never reads them.
-const COEFF_RE=/([A-Za-z_$][\w$]*):(-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)(?=\s*[,})\]])/g;
+const NUMBER_LITERAL=String.raw`-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
+const COEFF_RE=new RegExp(String.raw`([A-Za-z_$][\w$]*)\s*:\s*(${NUMBER_LITERAL})(?:\s*\*\s*R)?(?=\s*[,})\]])|([A-Za-z_$][\w$]*)\s*:\s*\[\s*((?:${NUMBER_LITERAL}\s*,\s*)*${NUMBER_LITERAL})\s*\]`,'gi');
 function coeffList(src,start,end) {
-  const out=[],skip=[];
-  const pv=/preview:\s*/g;pv.lastIndex=start;let p;
-  while ((p=pv.exec(src))&&p.index<end) {const o=p.index+p[0].length;skip.push([o,matchClose(src,o)]);pv.lastIndex=o;}
-  const body=src.slice(start,end);let m;COEFF_RE.lastIndex=0;
+  const out=[];
+  let body=src.slice(start,end).replace(/'(?:[^'\\]|\\[\s\S])*'|"(?:[^"\\]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+    token=>token.startsWith('/')?' '.repeat(token.length):'~'.repeat(token.length));
+  const preview=/\bpreview\s*:\s*[\[{]/g;
+  let match;
+  while ((match=preview.exec(body))) {
+    const close=matchClose(body,preview.lastIndex-1);
+    body=body.slice(0,match.index)+'~'.repeat(close-match.index)+body.slice(close);
+    preview.lastIndex=close;
+  }
+  let m;COEFF_RE.lastIndex=0;
   while ((m=COEFF_RE.exec(body))) {
-    const at=start+m.index+m[1].length+1;
-    if (skip.some(([a,b])=>at>=a&&at<b)) continue;
-    out.push({key:m[1],value:Number(m[2]),at,len:m[2].length});
+    const at=start+m.index+m[0].indexOf(':')+1;
+    if (m[1]) {
+      const offset=m[0].indexOf(m[2],at-start-m.index);
+      const key=/\*\s*R$/.test(m[0])?`${m[1]}Deg`:m[1];
+      out.push({key,value:Number(m[2]),at:start+m.index+offset,len:m[2].length});
+    } else {
+      const offset=m[0].indexOf('[')+1;
+      const entries=m[0].slice(offset).matchAll(new RegExp(NUMBER_LITERAL,'gi'));
+      let index=0;
+      for (const value of entries) out.push({key:`${m[3]}[${index++}]`,value:Number(value[0]),at:start+m.index+offset+value.index,len:value[0].length});
+    }
   }
   return out;
 }
@@ -386,12 +403,45 @@ function readCoeffs(id,{name=''}={},files=DESCRIPTION_FILES) {
   return coeffList(src,start,end).map(({key,value},index)=>({index,key,value}));
 }
 function writeCoeff(id,{name='',index,value}={},files=DESCRIPTION_FILES) {
-  const num=Number(value);
-  if (!Number.isFinite(num)) throw new Error('not a number');
+  if (!Number.isFinite(value)||!Number.isInteger(index)||index<0) throw new Error('invalid coefficient');
   const {file,src,start,end}=findEntry(id,name,files);
   const c=coeffList(src,start,end)[index];
   if (!c) throw new Error(`no coefficient ${index} for ${id}`);
-  fs.writeFileSync(file,src.slice(0,c.at)+String(num)+src.slice(c.at+c.len));
+  writeNumber(file,src,c,value);
   return readCoeffs(id,{name},files);
 }
-module.exports={writeDescription,readCoeffs,writeCoeff,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE};
+function writeNumber(file,src,entry,value) {
+  fs.writeFileSync(file,src.slice(0,entry.at)+String(value)+src.slice(entry.at+entry.len));
+}
+
+const ENEMY_SPEC_FILES=[path.join(__dirname,'enemies.js'),path.join(__dirname,'bestiary.js')];
+const ENEMY_STATS=['hp','speed','xp','contact','r'];
+function enemySpecIndex(type) {
+  if (!Object.hasOwn(TYPES,type)||TYPES[type].tier==='part') throw new Error(`unknown enemy type ${type}`);
+  return Object.hasOwn(SPECS,type)?1:0;
+}
+function enemyStatEntries(type,src) {
+  const head=new RegExp(`^  ${type}:\\s*\\{`,'m').exec(src);
+  if (!head) return [];
+  const open=head.index+head[0].length-1;
+  return coeffList(src,open,matchClose(src,open)).filter(entry=>ENEMY_STATS.includes(entry.key));
+}
+function enemyStats(type,sources) {
+  const spec=TYPES[type];
+  const entries=enemyStatEntries(type,sources[enemySpecIndex(type)]);
+  return {type,tier:spec.tier||'normal',unlock:Number.isFinite(spec.unlock)?spec.unlock:null,
+    ...Object.fromEntries(ENEMY_STATS.map(key=>[key,spec[key]])),
+    ...Object.fromEntries(entries.map(({key,value})=>[key,value]))};
+}
+function writeEnemyStat(type,{key,value}={},files=ENEMY_SPEC_FILES) {
+  const index=enemySpecIndex(type);
+  if (!ENEMY_STATS.includes(key)||!Number.isFinite(value)||value<0||(key==='hp'&&value<1)||(key==='r'&&value===0)) {
+    throw new Error('invalid enemy stat');
+  }
+  const src=fs.readFileSync(files[index],'utf8');
+  const entry=enemyStatEntries(type,src).find(entry=>entry.key===key);
+  if (!entry) throw new Error(`no ${key} literal for ${type}`);
+  writeNumber(files[index],src,entry,value);
+  return enemyStats(type,{[index]:fs.readFileSync(files[index],'utf8')});
+}
+module.exports={writeDescription,readCoeffs,writeCoeff,writeEnemyStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE};

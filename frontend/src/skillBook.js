@@ -25,7 +25,7 @@ function hit(o){o.t='hit';return o;}
 
 const NEW_SKILLS = [
   // Q: precise strikes
-  {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,charges:3,duration:0,description:'가까운 적을 향해 X자 검흔을 긋습니다. 최대 3회 충전, 3.5초마다 1회 회복. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절합니다.',
+  {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,charges:3,duration:0,stunMs:1000,description:'가까운 적을 향해 X자 검흔을 긋습니다. 최대 3회 충전, 3.5초마다 1회 회복. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절합니다.',
     fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,charges:3,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검마다 공격력의 50% 피해를 주고 적을 밀쳐냅니다. 최대 3회 충전, 4초마다 1회 회복.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
@@ -46,7 +46,7 @@ const NEW_SPELLS = [
     spin:[1.15,4000],fx:[{t:'shield',pct:.18,ms:4000,src:'veil'}]},
   {id:'decoy',code:'D04',line:'D',name:'미끼',cooldown:20000,duration:0,description:'그 자리에 미끼를 세웁니다. 주변의 적은 보스까지 나 대신 미끼를 쫓아가 공격합니다. 미끼 체력은 내 최대 체력의 2배이고, 부서질 때까지 남습니다(한 번에 하나).',fx:[{t:'decoy',r:260,hp:2}]},
   {id:'markShot',code:'D05',line:'D',name:'눈표',cooldown:18000,duration:0,description:'앞쪽으로 표식 화살을 쏩니다. 처음 맞은 적은 공격력의 60% 피해를 입고 1.5초 동안 40% 느려집니다. 3초 안에 다시 누르면 그 적 앞까지 무적 상태로 돌진하고, 도착한 곳 주변 적에게 공격력의 100% 피해를 주며 밀쳐냅니다.',
-    recast:3000,fx:[hit({shape:'line',at:'self',len:500,w:60,power:.6,first:true,status:{slow:[.6,1500]},mark:{ms:3000,tag:'eye'}})]},
+    recast:3000,stopDistance:70,dashInvulnerabilityMs:350,landingRadius:130,landingPower:1,landingPush:520,fx:[hit({shape:'line',at:'self',len:500,w:60,power:.6,first:true,status:{slow:[.6,1500]},mark:{ms:3000,tag:'eye'}})]},
   {id:'bloodFuel',code:'F07',line:'F',name:'피의 연료',cooldown:24000,duration:6000,description:'6초 동안 직접 주는 피해가 50% 오르고, 준 피해의 15%만큼 체력을 회복합니다.',fx:[{t:'buff',dmg:.5,ms:6000,steal:.15}]},
   {id:'freezeWave',code:'F08',line:'F',name:'동결 파동',cooldown:24000,duration:0,description:'주변 적을 2초 동안 얼려 움직이지 못하게 하고 그 뒤 4초 동안 50% 느리게 만듭니다. 주변의 적 투사체도 모두 지웁니다.',
     fx:[hit({shape:'circle',at:'self',r:260,power:0,status:{root:2000,slow:[.5,6000]},tag:'freeze'}),{t:'clearShots',r:700}]},

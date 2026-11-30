@@ -16,7 +16,7 @@ const skillDef=id=>SKILL_DEFS.find(s=>s.id===id);
 export const SKILLS = DEFAULT_SKILLS.map((id,i)=>({...skillDef(id),...SKILL_KEYS[i],icon:id}));
 // Reverse whips the blade through one full turn in the new direction within
 // Q_SPIN_MS, then the blade keeps turning that way at its normal speed.
-export const Q_SPIN_MS=300;
+export const Q_SPIN_MS=skillDef('reverse').duration;
 export const CLONE_MS=2000;
 // Keep the blade's inner end a fixed gap off the body, so a longer blade only reaches farther out.
 export const BLADE_GAP=15;
@@ -140,7 +140,7 @@ function castSpell(player,spell,now) {
     // 점멸 is a fast invulnerable dash; the server shoves the path and bounces shots.
     const from={x:player.pos.x,y:player.pos.y},to={x:from.x+s.facing.x*spell.distance,y:from.y+s.facing.y*spell.distance};
     startDash(player,spell.distance,spell.duration,now);
-    s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+80);
+    s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+spell.invulnerabilityTailMs);
     s.lastBlink={from,to,at:now};
     if (mod.blinkStrike) s.bursts.push({kind:'blinkStrike',x:to.x,y:to.y});
     if (mod.mirror || mod.mirrorDash) spawnClone(player,from,now);
@@ -273,15 +273,15 @@ export function updateWeapon(player,now,dt) {
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
   if (primed) length*=V.firstBeat.length;
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
-  player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
+  player.sw_w=(giant?skillDef('giant').width:40)*mod.width;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*100*length;player.sw_r=bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
   const twinPower=skillDef('twinBlade').damageScale;
-  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.33:1)*(whirl&&!thrust&&!dashing?1.5:1)*topBoost*cycloneDamage*(twin?twinPower:1);
+  player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?skillDef('accel').spinScale:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
-    player.sw_r+=Math.sin(progress*Math.PI)*155*mod.reach;
+    player.sw_r+=Math.sin(progress*Math.PI)*skillDef('thrust').distance*mod.reach;
     player.sw_angle=s.thrustAngle;
   } else if (dashing) {
     // Dash: lunge along the facing direction while the blade sweeps across
@@ -357,7 +357,7 @@ export function updateWeapon(player,now,dt) {
       const k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?b.from:player.pos;
       b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
       blades.push({blade:'boomerang',x:base.x+(b.apex.x-base.x)*k,y:base.y+(b.apex.y-base.y)*k,sw_angle:b.angle,
-        sw_r:-(player.r||25),sw_w:40*mod.throwSize,sw_h:100*mod.throwSize,power:1.5});
+        sw_r:-(player.r||25),sw_w:40*mod.throwSize,sw_h:100*mod.throwSize,power:skillDef('boomerang').damageScale});
     }
   }
   // The thrown sword leaves one slot empty until it returns.
@@ -435,7 +435,7 @@ export function skillSnapshot(player,now) {
 // Directional attacks wait on auto-cast until an enemy is within reach, then fire at it.
 function autoAimRange(player,id) {
   const mod=modifiers(player.augments),blade=(player.r||0)+(player.sw_r||0)+(player.sw_h||0);
-  if (id==='thrust') return blade+155*mod.reach;
+  if (id==='thrust') return blade+skillDef('thrust').distance*mod.reach;
   if (id==='dash') return skillDef('dash').distance*mod.momentum+blade;
   if (id==='boomerang') return Math.min(650,skillDef('boomerang').distance*mod.longThrow)+blade;
   return null;

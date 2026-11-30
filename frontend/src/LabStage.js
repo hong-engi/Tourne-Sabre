@@ -8,7 +8,7 @@ import {createSkills, updateWeapon} from './skills';
 import {ENEMY_NAMES} from './enemyNames';
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
-const {modifiers}=require('./gameRules');
+const {modifiers,SPELLS}=require('./gameRules');
 
 export const POLL_MS=33;
 export const INTERP_DELAY=90;
@@ -112,7 +112,7 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           const len=Math.hypot(dx,dy);
           if(len){
             dx/=len;dy/=len;
-            const move=mod.movement*(me.skills.pursuitUntil>time?2:1)*(time<(me.skills.spellUntil.ghost||0)?1.45:1)*forces.slow*(me.skillSpeed??1);
+            const move=mod.movement*(me.skills.pursuitUntil>time?2:1)*(time<(me.skills.spellUntil.ghost||0)?SPELLS.find(s=>s.id==='ghost').movement:1)*forces.slow*(me.skillSpeed??1);
             me.addSpeed(dx*dt*30*3.6*move,dy*dt*30*3.6*move);
             me.skills.facing={x:dx,y:dy};
           }
