@@ -2,7 +2,7 @@
 // The client owns its own body (moves, speed, extra blades it draws) and the
 // cooldown display; every cast is reported to the server as a burst, and the
 // server owns damage, statuses, shields and heals (backend skillEngine.js).
-const {modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS}=require('./gameRules');
+const {AUGMENT_VALS:V,modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS}=require('./gameRules');
 
 const QWER=new Set(SKILLS.map(s=>s.id));
 const defOf=id=>SKILLS.find(s=>s.id===id)||SPELLS.find(s=>s.id===id);
@@ -163,18 +163,18 @@ export function bookWeapon(player,now,dt){
   let speed=1,spin=1,length=1;
   for(const x of b.buffs){if(x.speed!==undefined)speed*=x.speed;if(x.spin)spin=Math.max(spin,x.spin);if(x.length)length=Math.max(length,x.length);}
   if(b.after&&now>=b.after.at&&now<b.after.at+b.after.ms)speed*=b.after.mult;
-  if(b.danceUntil>now)spin*=1.6;
+  if(b.danceUntil>now)spin*=V.endlessDance.spin;
   if(b.banner&&now<b.banner.until){
     if(b.banner.follow){b.banner.x=player.pos.x;b.banner.y=player.pos.y;}
-    if(Math.hypot(player.pos.x-b.banner.x,player.pos.y-b.banner.y)<b.banner.r)speed*=1.2;
+    if(Math.hypot(player.pos.x-b.banner.x,player.pos.y-b.banner.y)<b.banner.r)speed*=V.warBanner.speed;
   }
   // R11: cooldowns recover 25% faster inside the garden.
   if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r)
     for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=dt*1000*(b.garden.rate-1);
   // T-04: every 8s a pair of small dolls for 3s.
-  if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+8000;b.blades.heart={count:2,r:110,w:30,h:64,power:.55,born:now,duration:3000,until:now+3000,speed:1.6,angle:0};}
+  if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+V.workshopHeart.intervalMs;b.blades.heart={count:V.workshopHeart.count,r:V.workshopHeart.radius,w:30,h:64,power:V.workshopHeart.power,born:now,duration:V.workshopHeart.durationMs,until:now+V.workshopHeart.durationMs,speed:1.6,angle:0};}
   if(b.nebulaUntil>now){
-    if(!b.blades.nebula)b.blades.nebula={count:2,r:95,w:20,h:46,power:.45,until:b.nebulaUntil,speed:2.6,angle:0};
+    if(!b.blades.nebula)b.blades.nebula={count:V.nebula.count,r:V.nebula.radius,w:20,h:46,power:V.nebula.power,until:b.nebulaUntil,speed:2.6,angle:0};
     else b.blades.nebula.until=b.nebulaUntil;
   }
   const phase=now<b.phaseUntil;
@@ -251,11 +251,11 @@ export function applyBookResult(player,result,now){
   const f=result.flags||{};
   if(f.nebula)b.nebulaUntil=now+f.nebula;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
-  if(f.kingsMarch)b.blades.kingsMarch={count:5,r:230,w:26,h:60,power:.65,until:now+f.kingsMarch,speed:1.8,angle:0};
+  if(f.kingsMarch)b.blades.kingsMarch={count:V.kingsMarch.count,r:V.kingsMarch.radius,w:26,h:60,power:V.kingsMarch.power,until:now+f.kingsMarch,speed:1.8,angle:0};
   if(f.banner&&Number.isFinite(f.banner.x))b.banner={x:f.banner.x,y:f.banner.y,r:f.banner.r,until:now+f.banner.ms,follow:false};
   // 두 번째 새벽 (회복 증강): faster feet and all statuses are cleansed.
-  if(f.dawn){b.buffs.push({speed:1.2,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
-  if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:1.25,until:now+f.garden.ms};
+  if(f.dawn){b.buffs.push({speed:V.secondDawn.speed,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
+  if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:V.timeGarden.rate,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
   if(f.rainbowSpin)b.buffs.push({spin:1.77,until:now+f.rainbowSpin});
   if(f.rainbowSpeed)b.buffs.push({speed:1.77,until:now+f.rainbowSpeed});
@@ -266,7 +266,7 @@ export function applyBookResult(player,result,now){
   if(mod.own.xQ03&&s.boomerang){
     const back=(result.hits||[]).filter(h=>h.blade==='boomerang'&&h.damage>0).length;
     if(back&&now-s.boomerang.start>450){
-      const give=back*250,left=Math.max(0,(s.cooldowns.boomerang||now)-now);
+      const give=back*V.xQ03.refundMs,left=Math.max(0,(s.cooldowns.boomerang||now)-now);
       if(give<=left)s.cooldowns.boomerang-=give;
       else{s.cooldowns.boomerang=now;b.boomerangCarry=(b.boomerangCarry||0)+(give-left);}
     }
@@ -286,7 +286,7 @@ export function bookVisuals(player,now){
   if(b.garden&&now<b.garden.until)out.push({kind:'garden',x:b.garden.x,y:b.garden.y,r:b.garden.r});
   if(b.banner&&now<b.banner.until)out.push({kind:'banner',x:b.banner.x,y:b.banner.y,r:b.banner.r});
   if(modifiers(player.augments).own.causalKnot&&!b.knotUsed&&b.history.length>1&&now-b.history[0].t>=400){
-    const back=b.history.find(h=>now-h.t<=3000)||b.history[0];
+    const back=b.history.find(h=>now-h.t<=V.causalKnot.rewindMs)||b.history[0];
     out.push({kind:'causalGhost',x:back.x,y:back.y,ready:now-b.history[0].t>=2800,trail:b.history.filter((_,i)=>i%6===0)});
   }
   return out;

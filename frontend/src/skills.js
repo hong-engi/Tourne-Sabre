@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {modifiers,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
+const {AUGMENT_VALS:V,modifiers,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades}=require('./skillCasts');
 // Q W E R hold any four different skills from SKILL_DEFS; D and F hold the
 // two spells the player brought. Skill state is keyed by skill id, so an
@@ -65,8 +65,8 @@ export function spellFor(player,code) {
 function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
-  const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?1.6:1);
-  const rate=mod.spin*(1+(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
+  const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?V.endlessDance.spin:1);
+  const rate=mod.spin*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(1,rate)));
 }
 function cooldownOf(player,id) {
@@ -244,8 +244,8 @@ export function addKills(player,count,now) {
   if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=500*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=500*count;}
   if (!mod.bloodlust) return;
   // Every kill while the streak lasts refreshes all stacks.
-  const stacks=Math.min(5,s.bloodlust.filter(t=>t>now).length+count);
-  s.bloodlust=Array(stacks).fill(now+4000);
+  const stacks=Math.min(V.bloodlust.max,s.bloodlust.filter(t=>t>now).length+count);
+  s.bloodlust=Array(stacks).fill(now+V.bloodlust.durationMs);
 }
 export function updateWeapon(player,now,dt) {
   const s=player.skills,mod=modifiers(player.augments);
@@ -256,20 +256,20 @@ export function updateWeapon(player,now,dt) {
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top charges in 1s at rest and drains over 5s while moving.
-  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<20?dt:-dt/5))):0;
+  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<V.top.stillSpeed?dt/(V.top.rampMs/1000):-dt/(V.top.decayMs/1000)))):0;
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
-  const topBoost=1+s.topCharge;
-  const spinBoost=topBoost*(1+.35*s.bloodlust.length)*book.spin;
-  const runnerBonus=mod.runner?.15+.85*(1-Math.min(1,speed/420)):0;
+  const topBoost=1+s.topCharge*V.top.bonus;
+  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin;
+  const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(1-Math.min(1,speed/V.runner.fullSpeed)):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
   const cycloneBonus=mod.cyclone && whirl ? 1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs))) : 0;
   let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus)*mod.lengthScale*book.length;
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
-  const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=3000||now<(s.firstBeatUntil||0));
-  if (primed) length*=1.5;
+  const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
+  if (primed) length*=V.firstBeat.length;
   if (dashing && mod.own.xE02) length*=1.4;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
@@ -308,7 +308,7 @@ export function updateWeapon(player,now,dt) {
   const around=[];
   if (twin && !mod.own.xR01) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
   for (let i=0;i<mod.extraBlades;i++) around.push({blade:`storm-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
-  if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r+player.sw_h*.25,sw_w:player.sw_w*.5,sw_h:player.sw_h*.5,power:.6});
+  if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r+player.sw_h*V.doubleEdge.orbit,sw_w:player.sw_w*V.doubleEdge.size,sw_h:player.sw_h*V.doubleEdge.size,power:V.doubleEdge.power});
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
   if (twin && mod.own.xR01) {
     s.twinAngle=((s.twinAngle??player.sw_angle+Math.PI)+player.sw_speed*dt)%(Math.PI*2);
@@ -320,7 +320,7 @@ export function updateWeapon(player,now,dt) {
   const orbsUp=[];for (let i=0;i<mod.orbs;i++) if (!(s.orbsUp&&s.orbsUp[i]===false)) orbsUp.push(i);
   orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:52,sw_w:22,sw_h:22,power:.7}));
   // Guardians: two swords on a wide ring, turning against the main sword.
-  if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:150,sw_w:34,sw_h:80*mod.length,power:1});
+  if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:V.guardians.radius,sw_w:34,sw_h:V.guardians.length*mod.length,power:V.guardians.power});
   s.clones=s.clones.filter(c=>c.until>now);
   for (const c of s.clones) {
     c.angle=(c.angle-Math.PI*2*s.direction*dt)%(Math.PI*2);

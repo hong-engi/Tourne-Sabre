@@ -164,7 +164,7 @@ test('new augments: first beat, debt, storm math, breather',()=>{
  assert.equal(t.a.attack(t.swing,7300).hits[0].damage,10,'window over');
  t=mk(['debt']);assert.equal(t.a.attack(t.swing,1000).hits[0].damage,15,'all damage x1.5');
  t=mk(['stormMath']);const o=t.a.spawn(t.pl,'charger');o.hp=o.hpmax=5000;o.x=200;o.y=0;
- let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===14)||bolt;
+ let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.stormMath.power))||bolt;
  assert.ok(bolt);
  t=mk(['breather']);t.pl.hp=50;t.swing.hp=50;t.a.lastHurt.set('p',0);t.a.attack(t.swing,6000);
  assert.equal(t.a.attack(t.swing,8100).heal,6,'3% per second (3x baseline)');

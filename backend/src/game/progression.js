@@ -1,5 +1,6 @@
 const playerdb = require('../db/playerdb');
 const rules = require('../../../frontend/src/gameRules');
+const V = rules.AUGMENT_VALS;
 
 const spellTimes = new Map();
 const kit = p => ({ skills: p.loadout, spells: p.spells });
@@ -213,7 +214,7 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if(result.dashInvulnerableUntil>now)p.invulnerableUntil=Math.max(p.invulnerableUntil||0,result.dashInvulnerableUntil);
   // 불사: once the 5s invulnerability ends, restore 30% max health.
   if (p.reviveHealAt && now >= p.reviveHealAt) {
-    if (p.hp > 0) p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + Math.round((p.hpmax || 100) * 0.3 * rules.modifiers(p.augments).healScale));
+    if (p.hp > 0) p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + Math.round((p.hpmax || 100) * V.immortal.heal * rules.modifiers(p.augments).healScale));
     p.reviveHealAt = 0;
   }
   if (result.heal && p.hp > 0) {
@@ -222,12 +223,12 @@ function applyAttackOutcome(id, result, now = Date.now()) {
     p.hp = Math.min(cap, p.hp + result.heal);
     // 흡혈 군주: half of overheal becomes a 3s shield (stacking up to 12% max HP).
     if (over > 0 && rules.modifiers(p.augments).vampLord) {
-      const bonus = Math.round(over * 0.5);
+      const bonus = Math.round(over * V.vampLord.shieldShare);
       if (bonus > 0) {
         const active = p.shieldUntil > now ? p.shield || 0 : 0;
-        const maxOver = Math.round((p.hpmax || 100) * 0.12);
+        const maxOver = Math.round((p.hpmax || 100) * V.vampLord.shieldCap);
         p.shield = Math.max(active, Math.min(maxOver, active + bonus));
-        p.shieldUntil = Math.max(p.shieldUntil || 0, now + 3000);
+        p.shieldUntil = Math.max(p.shieldUntil || 0, now + V.vampLord.shieldMs);
       }
     }
   }
@@ -245,8 +246,8 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if (result.shieldGained) {
     // Spoils stacks up to 20% max health but never shrinks a bigger shield (barrier).
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * 0.20), active + result.shieldGained));
-    p.shieldUntil = Math.max(p.shieldUntil || 0, now + 5000);
+    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * V.spoils.max), active + result.shieldGained));
+    p.shieldUntil = Math.max(p.shieldUntil || 0, now + V.spoils.ms);
   }
   return p;
 }

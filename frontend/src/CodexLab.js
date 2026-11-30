@@ -294,7 +294,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescripti
           if(result.hits.some(h=>h.damage>0))me.skills.lastHitAt=at;
           if(me.reviveHealAt&&Date.now()>=me.reviveHealAt){
             me.reviveHealAt=0;
-            const revHeal=Math.round(me.hpmax*.3*rules.modifiers(me.augments).healScale);
+            const revHeal=Math.round(me.hpmax*rules.AUGMENT_VALS.immortal.heal*rules.modifiers(me.augments).healScale);
             me.hp=Math.min(rules.hpCap(me.hpmax,me.augments),me.hp+revHeal);
             addEffect('heal',me.pos,`+${revHeal}`);
           }
@@ -304,12 +304,12 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescripti
             me.hp=Math.min(cap,me.hp+result.heal);
             addEffect('heal',me.pos,`+${result.heal}`);
             if(over>0&&rules.modifiers(me.augments).vampLord){
-              const bonus=Math.round(over*.5);
+              const bonus=Math.round(over*rules.AUGMENT_VALS.vampLord.shieldShare);
               if(bonus>0){
                 const active=me.shieldUntil>at?me.shield||0:0;
-                const maxOver=Math.round(me.hpmax*.12);
+                const maxOver=Math.round(me.hpmax*rules.AUGMENT_VALS.vampLord.shieldCap);
                 me.shield=Math.max(active,Math.min(maxOver,active+bonus));
-                me.shieldUntil=Math.max(me.shieldUntil||0,at+3000);
+                me.shieldUntil=Math.max(me.shieldUntil||0,at+rules.AUGMENT_VALS.vampLord.shieldMs);
                 addEffect('shield',me.pos,'보호막');
               }
             }

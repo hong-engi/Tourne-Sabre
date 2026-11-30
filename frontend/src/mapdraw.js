@@ -102,36 +102,35 @@ const {effectFrame}=require('./effectAnimation');
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
 const {drawDefenseFx}=require('./defenseFx');
-const {chargeTelegraph,modifiers}=require('./gameRules');
+const {chargeTelegraph,modifiers,AUGMENT_VALS}=require('./gameRules');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
   if(shot.owner!=='player')return null;
   const owner=shot.by&&me&&shot.by!==String(me.id)?(map.playerList||[]).find(p=>String(p._id)===shot.by):null;
   return (owner&&owner.color)||(me&&me.color)||null;
 }
-// 시간 왜곡: the slowing field (radius 380) around a low-health owner.
-const CHRONO_RADIUS=380;
+// 시간 왜곡: the slowing field around a low-health owner.
 function drawChronoField(ctx,p,x,y,time,reduced){
-  if(!p||!(p.hp>0)||p.hp>(p.hpmax||100)*.35||!modifiers(p.augments).chrono)return;
+  if(!p||!(p.hp>0)||p.hp>(p.hpmax||100)*AUGMENT_VALS.chrono.hpBelow||!modifiers(p.augments).chrono)return;
   const pulse=reduced?.5:.5+.5*Math.sin(time/420);
   ctx.save();
   ctx.fillStyle=`rgba(150,130,255,${.06+.03*pulse})`;
   ctx.strokeStyle=`rgba(185,170,255,${.35+.25*pulse})`;ctx.lineWidth=2;
   if(ctx.setLineDash)ctx.setLineDash([10,8]);ctx.lineDashOffset=reduced?0:-time/60;
-  ctx.beginPath();ctx.arc(x,y,CHRONO_RADIUS,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,AUGMENT_VALS.chrono.radius,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.restore();
 }
-// 중력장: 320px slow/crush field + 110px inner ring keeping foes on the blade arc.
+// 중력장: slow/crush field + inner ring keeping foes on the blade arc.
 function drawGravityField(ctx,p,x,y,time,reduced){
   if(!p||!(p.hp>0)||!modifiers(p.augments).gravity)return;
   const pulse=reduced?.5:.5+.5*Math.sin(time/500);
   ctx.save();
   ctx.fillStyle=`rgba(130,190,255,${.04+.025*pulse})`;
   ctx.strokeStyle=`rgba(160,210,255,${.28+.18*pulse})`;ctx.lineWidth=1.8;
-  ctx.beginPath();ctx.arc(x,y,320,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,AUGMENT_VALS.gravity.radius,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.strokeStyle=`rgba(195,175,255,${.25+.15*pulse})`;ctx.lineWidth=1.5;
   if(ctx.setLineDash)ctx.setLineDash([6,6]);ctx.lineDashOffset=reduced?0:time/50;
-  ctx.beginPath();ctx.arc(x,y,110,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,AUGMENT_VALS.gravity.holdIn,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
 const {separateBodies}=require('./bodyPhysics');

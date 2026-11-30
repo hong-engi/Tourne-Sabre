@@ -5,7 +5,7 @@ import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
 const SCENT_PULL_MULTIPLIER=3;
-const {modifiers,offerCount}=require('./gameRules');
+const {AUGMENT_VALS:V,modifiers,offerCount}=require('./gameRules');
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
 const {setWorld,applyBookResult}=require('./skillCasts');
@@ -159,7 +159,7 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     if(count){
       const hitNow=performance.now();
       // First beat: landing the trigger hit opens the same 2s window the server scores ×3 in.
-      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=3000)me.skills.firstBeatUntil=hitNow+2000;
+      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=V.firstBeat.idleMs)me.skills.firstBeatUntil=hitNow+V.firstBeat.windowMs;
       me.skills.lastHitAt=hitNow;
     }
     chainRefund(me,count,performance.now());
