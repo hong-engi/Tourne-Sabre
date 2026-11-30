@@ -54,3 +54,26 @@ test('a leash warp snaps to the new spot instead of sliding', () => {
   m.push([{id:'a',x:1000,y:0,warp:1}], 200);
   expect(m.sample(150)[0].x).toBe(950);
 });
+
+// Phones often get 20Hz snapshots in bursts (radio/network stalls, a busy
+// main thread). Timed by server stamp with an adaptive delay, enemies keep
+// moving at an even speed instead of hitching once per stall.
+test('bursty mobile delivery still moves enemies at an even pace', () => {
+  const run=lateness=>{
+    const m=new MotionBuffer(60),speed=200,arrivals=[];
+    for(let s=0;s<6000;s+=50)arrivals.push({s,a:s+lateness(s)});
+    arrivals.sort((x,y)=>x.a-y.a);
+    let k=0,prev,worst=0;
+    for(let now=0;now<6000;now+=1000/60){
+      while(k<arrivals.length&&arrivals[k].a<=now){const {s}=arrivals[k++];m.push([{id:'e',x:s*speed/1000,y:0,vx:speed,vy:0}],now,s+90000);}
+      const r=m.sample(now)[0];
+      if(now>2000&&r&&prev!==undefined)worst=Math.max(worst,Math.abs(r.x-prev-speed/60));
+      if(r)prev=r.x;
+    }
+    return {worst,delay:m.currentDelay()};
+  };
+  const steady=run(()=>40);
+  expect(steady.worst).toBeLessThan(.5);expect(steady.delay).toBeLessThan(75);
+  const stalls=run(s=>{const ph=s%1000;return ph<150?40+150-ph:40;});
+  expect(stalls.worst).toBeLessThan(1.5);expect(stalls.delay).toBeLessThanOrEqual(200);
+});

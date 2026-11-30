@@ -152,7 +152,7 @@ class MapState {
     this.enemyMotion.push(this.enemyList,at,payload.t);
     if(Array.isArray(payload.players)){
       this.playerList=payload.players;
-      this.playerMotion.push(payload.players.map(p=>({...p,vx:p.vx*30,vy:p.vy*30})),at);
+      this.playerMotion.push(payload.players.map(p=>({...p,vx:p.vx*30,vy:p.vy*30})),at,payload.t);
     }
     const player=this.activePlayer;
     if(player){
