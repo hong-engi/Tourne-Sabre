@@ -132,7 +132,14 @@ const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_M
 // A batted scrap shot that hits the forge: +1 heat (max 3) and a short stagger.
 function slagHitsForge(e,now){if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
 const LANCER_STEP=110;
+// Clocktower swordmaster blade length (one blade, then two when enraged), the
+// slam's fan width per blade, and the dash slash reach/width/speed.
+const SAINT_SWORD_H=205,SAINT_SWORD_H_DUAL=240,SAINT_SWORD_W=32,SAINT_SLAM_FAN=110*DEG,SAINT_SLAM_REACH=230;
+const SAINT_DASH_LENGTH=500,SAINT_DASH_WIDTH=86,SAINT_DASH_SPEED=960,SAINT_DASH_MS=520;
 const SAINT_RUSH_RANGE=380,SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_SPEED=1500,SAINT_RUSH_WINDUP=380,SAINT_RUSH_COOLDOWN=3200,SAINT_RUSH_FOLLOWUP=300;
+// The blade sprite points along local -y, rotated by e.angle (see swordHits).
+function saintSwordDir(e){return -(e.angle||0)-Math.PI/2;}
+function saintSword(dual){return {sw_r:30+((dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H)-155)/2,sw_w:SAINT_SWORD_W,sw_h:dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H,dual:!!dual};}
 const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
   shellback(A,e,c){
@@ -781,7 +788,7 @@ const AI={
       if (e.rushLeft<=0||now>=e.phaseUntil) {stop(e);phase(e,'slow',SAINT_RUSH_FOLLOWUP,now);}
     } else if (e.phase==='rushWindup') stop(e);
     else if (e.phase==='dash') {
-      e.vx=e.aimX*720;e.vy=e.aimY*720;
+      e.vx=e.aimX*SAINT_DASH_SPEED;e.vy=e.aimY*SAINT_DASH_SPEED;
       if (now>=e.phaseUntil) phase(e,'recover',1000*rest,now);
     } else if (now>=e.phaseUntil) {
       if (e.phase==='slow') {
@@ -797,15 +804,19 @@ const AI={
           const fan=enraged?[-36,-18,0,18,36]:[-24,0,24];
           for (const off of fan) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:380,width:20,armAt:now+650,until:now+650,damage:0,telegraph:true,bar:true});
         } else if (e.pattern===3) {
-          // Pattern 3: Leaping giant slam + fast shockwave ring with 2 gaps.
+          // Pattern 3: Leaping giant slam. The blade(s) freeze for the windup
+          // and the hit is a fan centred on each blade: one fan with one
+          // sword, two opposite fans once it wields two. A shockwave runs out
+          // along the same fans to the arena edge.
           phase(e,'slamWindup',600,now);e.slamStart=now;
-          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:180,armAt:now+600,until:now+780,damage:dmg(A,e,24,now),blast:true});
+          const blades=enraged?[0,Math.PI]:[0],dir=saintSwordDir(e);
+          for (const off of blades) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:dir+off,length:SAINT_SLAM_REACH,spread:SAINT_SLAM_FAN,armAt:now+600,until:now+780,damage:dmg(A,e,24,now)});
           const waveTo=A.bossRing?A.bossRing.r+Math.hypot(e.x-A.bossRing.x,e.y-A.bossRing.y):560;
-          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:A.random()*TAU,gapSize:75*DEG,gapCount:2,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now)});
+          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-SAINT_SLAM_FAN,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now)});
         } else {
           // Pattern 4: Dash slash with arrow telegraph.
           phase(e,'dashWindup',700,now);
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:64,armAt:now+700,until:now+1180,damage:dmg(A,e,22,now),arrow:true});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:SAINT_DASH_LENGTH,width:SAINT_DASH_WIDTH,armAt:now+700,until:now+700+SAINT_DASH_MS,damage:dmg(A,e,22,now),arrow:true});
         }
       }
       else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'reverseStrike',300,now);}
@@ -827,7 +838,7 @@ const AI={
         e.bladeAway=true;phase(e,'recover',1900,now);
       }
       else if (e.phase==='slamWindup') phase(e,'recover',1100*rest,now);
-      else if (e.phase==='dashWindup') phase(e,'dash',480,now);
+      else if (e.phase==='dashWindup') phase(e,'dash',SAINT_DASH_MS,now);
       else phase(e,'slow',3600*rest,now);
     }
     const spinning=['slow','fast','dash','reverseStrike'].includes(e.phase);
@@ -835,14 +846,18 @@ const AI={
     let targetR=spinning||e.phase==='reverse'?76:30;
     if(thrust)targetR=30+Math.max(0,1-(e.phaseUntil-now)/750)*45;
     if(thrustRecover)targetR=30+285*Math.max(0,1-(now-(e.phaseUntil-1100*rest))/310);
+    // Longer blades grow outward: keep the hilt where the 155-long blade had it.
+    targetR+=(saintSword(enraged).sw_h-155)/2;
     e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
     e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?2.5:e.phase==='fast'?4.2:e.phase==='dash'?5:e.phase==='reverse'?.6:1.2;
-    e.angularVelocity=(thrust||thrustRecover)?0:e.blade.speed*e.blade.dir;
+    // The slam's fans were aimed at the blades, so they hold still until it lands.
+    const slamHold=e.phase==='slamWindup';
+    e.angularVelocity=(thrust||thrustRecover||slamHold)?0:e.blade.speed*e.blade.dir;
     if(thrust||thrustRecover){
       const turn=angleDiff(-e.facing-Math.PI/2,e.angle||0);
       e.angle=(e.angle||0)+turn*Math.min(1,c.dt*12);
     }else e.angle=(e.angle||0)+c.dt*e.angularVelocity;
-    e.sword=e.bladeAway?null:{sw_r:e.blade.r,sw_w:28,sw_h:enraged?185:155,dual:enraged,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
+    e.sword=e.bladeAway?null:{...saintSword(enraged),sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
     if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash'&&e.phase!=='rush') stop(e);
   },
   // 31 Forge cannon (BOSS2_FORGE_PLAN.md): anvil → spark fan → scrap shot in a
@@ -1295,4 +1310,4 @@ function onPartKilled(A,parent,part,now){
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
 }
-module.exports={slagHitsForge,SPECS,AI,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff};
+module.exports={slagHitsForge,SPECS,AI,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff,saintSword};

@@ -1249,7 +1249,7 @@ class EnemyArena {
           const dx=owner.x-s.x,dy=owner.y-s.y,d=Math.hypot(dx,dy);
           if(d<=owner.r+30+720*dt||now+50>=s.until){
             owner.bladeAway=false;owner.angle=-Math.atan2(-dy,-dx)-Math.PI/2;
-            owner.sword={sw_r:30,sw_w:28,sw_h:owner.hp<owner.hpmax*.5?185:155,dual:owner.hp<owner.hpmax*.5};
+            owner.sword=bestiary.saintSword(owner.hp<owner.hpmax*.5);
             s.until=0;continue;
           }
           if(!s.returning){s.returning=true;s.hitIds=[];}

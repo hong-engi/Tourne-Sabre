@@ -554,6 +554,29 @@ test('swordsaint slam wave reaches the boss arena edge from an offset boss posit
   const wave=a.hazards.find(h=>h.sourceId===e.id&&h.kind==='ring');
   assert.equal(wave.to,860,'560px arena radius plus boss offset');
 });
+test('swordsaint slam hits a fan around each blade: one fan with one sword, two once enraged',()=>{
+  const {hazardTouches,ringRadius}=require('../../../frontend/src/hazardGeometry');
+  for (const enraged of [false,true]) {
+    const a=quiet(),p=player({x:-200,y:-120}),e=a.spawn(p,'swordsaint',1000,{x:0,y:0});
+    if (enraged) e.hp=e.hpmax*.4;
+    e.phase='slow';e.phaseUntil=900;e.pattern=2;e.angle=0.7;
+    a.step([p],1050);
+    const dir=-e.angle-Math.PI/2;
+    const cones=a.hazards.filter(h=>h.sourceId===e.id&&h.kind==='cone');
+    assert.equal(cones.length,enraged?2:1);
+    assert.ok(Math.abs(Math.cos(cones[0].angle-dir)-1)<1e-9,'fan centred on the blade');
+    const at=(a2,d)=>[Math.cos(a2)*d,Math.sin(a2)*d];
+    const hit=(a2,d)=>cones.some(h=>hazardTouches(h,...at(a2,d),10,0));
+    assert.ok(hit(dir,150),'in front of the blade');
+    assert.equal(hit(dir+Math.PI,150),enraged,'behind: only the second blade covers it');
+    assert.ok(!hit(dir+Math.PI/2,150),'side is safe');
+    const wave=a.hazards.find(h=>h.sourceId===e.id&&h.kind==='ring'),r=ringRadius(wave,250,500);
+    assert.ok(hazardTouches(wave,...at(dir,r),10,r)&&!hazardTouches(wave,...at(dir+Math.PI/2,r),10,r),'wave follows the fans');
+    // Blades hold still during the windup so the telegraph stays true.
+    const angle=e.angle;a.step([p],1300);assert.equal(e.angle,angle);
+    assert.ok(e.sword.sw_h>(enraged?185:155),'longer blade');
+  }
+});
 test('wheel hit slows the player',()=>{
   const a=quiet(),p=player();
   const roller=a.spawn(p,'roller',1000,{x:-600,y:0});
