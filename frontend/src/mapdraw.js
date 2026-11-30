@@ -78,7 +78,6 @@ import potionBlueShotUrl from './assets/pixel/effects/potion-blue.png';
 import crescentUrl from './assets/pixel/effects/crescent.png';
 import phoenixUrl from './assets/pixel/effects/phoenix.png';
 import impactUrl from './assets/pixel/effects/impact.png';
-import shieldBreakUrl from './assets/pixel/effects/shield-break.png';
 import rootBurstUrl from './assets/pixel/effects/root-burst.png';
 import rootStrandUrl from './assets/pixel/effects/root-strand.png';
 import rootBogUrl from './assets/pixel/effects/root-bog.png';
@@ -102,6 +101,7 @@ const {effectFrame}=require('./effectAnimation');
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
 const {drawDefenseFx}=require('./defenseFx');
+const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
 const {chargeTelegraph,modifiers,AUGMENT_VALS}=require('./gameRules');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
@@ -158,7 +158,7 @@ Object.entries({
   spitShot: spitShotUrl, spitRedShot: spitRedShotUrl, lanternShot: lanternShotUrl,
   mudShot: mudShotUrl, frostShot: frostShotUrl, sparkShot: sparkShotUrl, cannonballShot: cannonballShotUrl,
   potionGreenShot: potionGreenShotUrl, potionRedShot: potionRedShotUrl, potionBlueShot: potionBlueShotUrl,
-  crescent: crescentUrl, phoenix: phoenixUrl, impact: impactUrl, shieldBreak: shieldBreakUrl,
+  crescent: crescentUrl, phoenix: phoenixUrl, impact: impactUrl,
   rootBurst: rootBurstUrl, rootStrand: rootStrandUrl, rootBog: rootBogUrl,
   forgeSlam: forgeSlamUrl, forgeFlame: forgeFlameUrl,
   flameJet: flameJetUrl, burrowStrike: burrowStrikeUrl, rhythmBar: rhythmBarUrl,
@@ -680,14 +680,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
   // Game records carry shieldEndsAt; the Lab keeps shieldUntil on the same performance clock.
   const shieldEnd=p.shieldEndsAt??p.shieldUntil;
   const shieldNow=shieldEnd===undefined||shieldEnd>time?p.shield||0:0;
-  if(shieldNow>0){
-    const pulse=reduced?0:Math.sin(time/260)*.5+.5;
-    ctx.save();ctx.beginPath();ctx.arc(0,0,p.r+13+pulse*1.5,0,Math.PI*2);
-    ctx.fillStyle=`rgba(170,210,255,${.1+pulse*.06})`;ctx.fill();
-    ctx.strokeStyle=`rgba(200,230,255,${.65+pulse*.25})`;ctx.lineWidth=2;ctx.stroke();
-    ctx.beginPath();ctx.arc(0,0,p.r+13,-2.4,-1.5);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.5;ctx.stroke();
-    ctx.restore();
-  }
+  if(shieldNow>0)drawShieldBubble(ctx,p.r+13,time,reduced,{left:shieldEnd===undefined?Infinity:shieldEnd-time});
   if(own)drawDefenseFx(ctx,p,time,reduced);
   if(own&&p.combatState?.bloodFuel){
     ctx.save();ctx.translate(0,height*.25);
@@ -1713,18 +1706,7 @@ function feedback(ctx,camera,width,height,time,reduced){
     const x=width/2+fx.x-camera.x,y=height/2+fx.y-camera.y;
     const color=fx.type==='hurt'?'#ff9b87':fx.type==='shield'?'#b0d3fc':fx.type==='level'?'#c4eca6':'#ffe4a4';
     ctx.save();ctx.globalAlpha=Math.max(0,1-t);
-    if(fx.type==='shieldBreak'&&elapsed<320){
-      const age=elapsed/320;
-      const radius=(fx.r||25)+13+(reduced?0:age*17);
-      ctx.globalAlpha=1-age;
-      if(!paintEffectArt(ctx,'shieldBreak',x,y,radius*2.25,0,1)){
-        ctx.strokeStyle='#bcecff';ctx.lineWidth=2.5;
-        for(let i=0;i<3;i++){
-          const angle=i*TAU/3;
-          ctx.beginPath();ctx.arc(x,y,radius,angle,angle+1.2);ctx.stroke();
-        }
-      }
-    }
+    if(fx.type==='shieldBreak'){ctx.globalAlpha=1;drawShieldShatter(ctx,x,y,(fx.r||25)+13,elapsed,fx.born,reduced);}
     const fxArt={bomb:['bombExplosion',(fx.r||115)*2,480],smite:['smiteImpact',60,200],lightning:['smiteImpact',44,200],
       critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],slam:['gatekeeperSlam',520,500],burn:['localFlame',36,300],blink:['blinkRift',72,360]};
     const art=fxArt[fx.type];
