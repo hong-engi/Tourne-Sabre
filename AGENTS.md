@@ -22,6 +22,8 @@ Game objects exist in both packages; check both implementations when changing sh
 
 For pixel artwork, first use the existing Web UI as described in [IMAGE_PROCESSING_WORKFLOW.md](IMAGE_PROCESSING_WORKFLOW.md), then follow [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md): user-provided source (or explicitly requested ImageGen) → Pixel Art Fixer → at most 16 visible colors → direct pixel cleanup → in-game validation. Finish tips, outlines, gaps, and overlaps with localized pixel edits while preserving established proportions; do not regenerate the whole image for a few-pixel defect. Preserve edits separately from converter outputs. Keep UI text and animation at display resolution.
 
+몬스터·스킬·증강·주문 등 스프라이트(몸체·무기·투사체·이펙트·아이콘·애니메이션)가 필요한 콘텐츠를 추가·수정할 때 설계 단계에서 미술 리소스를 확인합니다. 기존 이미지나 국소 수정으로 충분하면 재사용 판단을 기록하고, 부족한 스프라이트는 구현 완료 전에 기존 Web UI에 등록합니다. 필수 manifest·프롬프트·레퍼런스·프레임 규격·대기 상태는 [IMAGE_PROCESSING_WORKFLOW.md](IMAGE_PROCESSING_WORKFLOW.md)의 체크리스트를 따릅니다. 사용자가 명시적으로 요청하지 않으면 ImageGen을 호출하지 않습니다.
+
 ## Build, Test, and Development Commands
 
 Run commands from the repository root:
@@ -54,7 +56,7 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 - 플레이어에게 보여 주는 설명은 칼바람 아수라장 툴팁처럼 짧고 자연스러운 한국어 문장으로 쓴다. 조건부 효과는 발동 조건부터 쓰고, 효과와 수치를 한 문장에 담는다.
 - 앞 문장에서 쉽게 알 수 있는 결과, 화면에 이미 표시된 중첩 가능 여부, 막연한 활용 조언은 뺀다. “다시 선택하면 같은 양만큼 더 빨라집니다”처럼 같은 효과를 반복해서 설명하지 않는다.
 - 증강을 고를 수 있는 최대 횟수는 효과 설명에서 빼고, 카드의 중첩 표시에서 `최대 2회 선택`처럼 보여 준다. 이미 고른 횟수가 있으면 `1/2회`처럼 현재 횟수와 한도를 함께 표시한다.
-- 같은 항목에 더하는 합연산 보너스는 수치가 배율 형태여도 항상 퍼센트로 쓴다: `+30%`, 치명타 확률처럼 이미 퍼센트인 값도 `%p`가 아니라 `+10%`, 치명타 피해 배율처럼 배율에 더하는 값도 `+0.5배`가 아니라 `+50%`로 쓴다. 카드마다 중첩되어 줄어드는 재사용 대기시간이나 받는 피해 같은 감소 효과도 `×0.9배`가 아니라 `찌르기의 재사용 대기시간이 10% 감소합니다`, `받는 피해가 10% 감소합니다`처럼 감소율로 쓴다. `×` 표기는 중첩 없이 독립적으로 곱해지는 곱연산에만 쓴다: `×1.3배`. 치명타가 무엇인지(기본 배율, 적용 대상) 같은 일반 규칙은 설명에 넣지 않는다.
+- 같은 항목에 더하는 합연산 보너스는 수치가 배율 형태여도 항상 퍼센트로 쓴다: `+30%`, 치명타 확률처럼 이미 퍼센트인 값도 `%p`가 아니라 `+10%`, 치명타 피해 배율처럼 배율에 더하는 값도 `+0.5배`가 아니라 `+50%`로 쓴다. 카드마다 중첩되어 줄어드는 재사용 대기시간이나 받는 피해 같은 감소 효과도 `찌르기의 재사용 대기시간이 10% 감소합니다`, `받는 피해가 10% 감소합니다`처럼 감소율로 쓴다. 중첩 없이 독립적으로 곱해지는 곱연산은 `×` 기호 없이 숫자와 `배`만으로 쓴다: `1.3배`(기호와 단어를 함께 쓴 `×1.3배`로 중복 표기하지 않는다). 치명타가 무엇인지(기본 배율, 적용 대상) 같은 일반 규칙은 설명에 넣지 않는다.
 - 발동 확률, 체력 조건, 공격력이나 최대 체력에 비례하는 피해량·회복량·보호막은 `30% 확률`, `최대 체력의 5%`처럼 비율을 그대로 쓴다. 표기만으로 계산 방식을 알 수 있으면 ‘합산’, ‘곱연산’이라는 설명은 생략한다. 효과를 이해하는 데 필요한 발동 조건, 부가 효과, 지속시간, 재사용 대기시간과 실제 상한은 남긴다.
 - 설명의 문장 종결은 `합니다`/`습니다`로 통일하고, 반경·사거리·이동 거리의 절대 수치는 생략한다. 거리 증가 비율과 조건을 설명하는 상대적 위치는 유지한다.
 
