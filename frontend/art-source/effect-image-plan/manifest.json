@@ -25,6 +25,7 @@
       "frontend/src/skillZoneFx.js:271"
     ],
     "art_references": [
+      "knight.png",
       "skills/saw-throw.png",
       "effects/crescent.png",
       "effects/wheel.png"
@@ -35,7 +36,35 @@
     "frames_description": [
       "정지한 톱날 한 개. 회전과 이동은 코드에서 처리합니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/saw-throw.png",
+      "effects/crescent.png",
+      "effects/wheel.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "skills/saw-throw.png",
+        "label": "톱날 투척 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      },
+      {
+        "path": "effects/wheel.png",
+        "label": "적 바퀴 · 구별할 기존 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어가 던지는 톱날입니다. 플레이어와 스킬 아이콘은 사용자·주제 참고이며, 적 wheel은 구별해야 할 기존 투사체입니다."
   },
   {
     "id": "02-ember-bloom",
@@ -64,6 +93,7 @@
       "frontend/src/skillZoneFx.js:426"
     ],
     "art_references": [
+      "knight.png",
       "skills/ember-bloom.png",
       "effects/flame-jet.png",
       "effects/phoenix.png"
@@ -79,7 +109,35 @@
       "끝부분이 작은 잿불 조각으로 끊어집니다.",
       "소수의 짧은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/ember-bloom.png",
+      "effects/flame-jet.png",
+      "effects/phoenix.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "skills/ember-bloom.png",
+        "label": "잿불 꽃 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/flame-jet.png",
+        "label": "기존 화염 · 색 분리",
+        "role": "style"
+      },
+      {
+        "path": "effects/phoenix.png",
+        "label": "불사조 · 화염 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 점화에서 터지는 잿불 꽃입니다. 플레이어가 사용자이고 불기둥·불사조 그림은 화염의 색과 재질만 참고합니다."
   },
   {
     "id": "03-gravity-core",
@@ -107,6 +165,7 @@
       "frontend/src/skillZoneFx.js:289"
     ],
     "art_references": [
+      "knight.png",
       "skills/gravity-well.png",
       "effects/wind-wisp.png",
       "effects/crescent.png"
@@ -120,7 +179,35 @@
       "휘어진 부분이 조각의 중간으로 흐르고 끝이 짧아집니다.",
       "다음 첫 프레임으로 자연스럽게 이어지도록 기본 곡률로 돌아갑니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/gravity-well.png",
+      "effects/wind-wisp.png",
+      "effects/crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "skills/gravity-well.png",
+        "label": "중력 우물 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "바람 조각 · 곡선",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 증강이 만드는 중력 우물입니다. 시전자 본체 대신 작은 우물 중심부만 생성합니다."
   },
   {
     "id": "04-blood-seal",
@@ -149,6 +236,8 @@
       "frontend/src/skillBook.js:107"
     ],
     "art_references": [
+      "knight.png",
+      "enemy.png",
       "skills/blood-seal.png",
       "effects/impact.png"
     ],
@@ -158,7 +247,34 @@
     "frames_description": [
       "정적인 혈인 하나. 나타남·사라짐과 표식의 크기는 코드에서 처리합니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/blood-seal.png",
+      "effects/impact.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "표식이 붙는 적의 예시",
+        "role": "target"
+      },
+      {
+        "path": "skills/blood-seal.png",
+        "label": "혈인 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 섬광",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어가 적에게 남기는 혈인입니다. 플레이어는 사용자, 적 그림은 표식이 붙는 대상의 예시이며 생성물은 표식 한 개뿐입니다."
   },
   {
     "id": "05-bomb-explosion",
@@ -187,6 +303,9 @@
       "frontend/src/mapdraw.js:1272"
     ],
     "art_references": [
+      "bomber.png",
+      "balloon.png",
+      "crab.png",
       "effects/flame-jet.png",
       "effects/forge-slam.png",
       "effects/impact.png"
@@ -202,7 +321,45 @@
       "중심이 비워지고 몇 개의 짧은 화염 조각만 남습니다.",
       "소수의 작은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/flame-jet.png",
+      "effects/forge-slam.png",
+      "effects/impact.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "bomber.png",
+        "label": "자폭병 · 폭발 기준",
+        "role": "caster"
+      },
+      {
+        "path": "balloon.png",
+        "label": "풍선 등짐꾼 · 폭탄 투하",
+        "role": "caster"
+      },
+      {
+        "path": "crab.png",
+        "label": "이동성채 소라게 · 포격",
+        "role": "caster"
+      },
+      {
+        "path": "effects/flame-jet.png",
+        "label": "기존 화염 · 색 분리",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-slam.png",
+        "label": "기존 모루 충격",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 섬광",
+        "role": "style"
+      }
+    ],
+    "reference_context": "자폭병의 폭발을 기준으로 풍선 폭탄과 소라게 포격도 공유하는 폭발 소재입니다. 실제 몬스터들은 사용 맥락을 보여 주며 폭발 중심부만 생성합니다."
   },
   {
     "id": "06-smite-impact",
@@ -231,6 +388,7 @@
       "frontend/src/mapdraw.js:1780"
     ],
     "art_references": [
+      "knight.png",
       "skills/smite.png",
       "effects/impact.png",
       "effects/frost.png"
@@ -244,7 +402,35 @@
       "가장 날카롭고 밝은 착탄 형태가 됩니다.",
       "가지 끝이 끊어지고 작은 전기 조각이 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/smite.png",
+      "effects/impact.png",
+      "effects/frost.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "skills/smite.png",
+        "label": "벼락 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 섬광",
+        "role": "style"
+      },
+      {
+        "path": "effects/frost.png",
+        "label": "청백색 · 색과 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 벼락과 연쇄 번개의 착탄 섬광입니다. 사용자 그림과 벼락 아이콘은 맥락 참고이며 긴 번개 경로는 생성하지 않습니다."
   },
   {
     "id": "07-gatekeeper-slam",
@@ -275,6 +461,7 @@
     ],
     "art_references": [
       "gatekeeper.png",
+      "gatekeeper-b.png",
       "effects/forge-slam.png",
       "effects/shield-break.png"
     ],
@@ -287,7 +474,34 @@
       "돌조각 다섯 개가 가장 넓게 벌어집니다.",
       "작은 돌조각과 짧은 잔광만 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/forge-slam.png",
+      "effects/shield-break.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "gatekeeper.png",
+        "label": "쌍둥이 수문장 A",
+        "role": "caster"
+      },
+      {
+        "path": "gatekeeper-b.png",
+        "label": "쌍둥이 수문장 B",
+        "role": "caster"
+      },
+      {
+        "path": "effects/forge-slam.png",
+        "label": "기존 모루 충격",
+        "role": "style"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 파열 · 날카로운 조각",
+        "role": "style"
+      }
+    ],
+    "reference_context": "쌍둥이 수문장의 내려찍기입니다. 두 수문장 본체를 기준으로 어울리는 석재 충격을 만들되 몬스터나 무기는 결과에 넣지 않습니다."
   },
   {
     "id": "08-gatekeeper-crack",
@@ -317,6 +531,7 @@
     ],
     "art_references": [
       "gatekeeper.png",
+      "gatekeeper-b.png",
       "effects/root-strand.png",
       "effects/shield-break.png"
     ],
@@ -329,7 +544,34 @@
       "가장 크게 갈라진 틈과 짧은 옆 균열이 나타납니다.",
       "틈이 좁아지고 짧은 잔광과 암석 조각이 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/root-strand.png",
+      "effects/shield-break.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "gatekeeper.png",
+        "label": "쌍둥이 수문장 A",
+        "role": "caster"
+      },
+      {
+        "path": "gatekeeper-b.png",
+        "label": "쌍둥이 수문장 B",
+        "role": "caster"
+      },
+      {
+        "path": "effects/root-strand.png",
+        "label": "기존 선형 소재 · 길이 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 파열 · 날카로운 조각",
+        "role": "style"
+      }
+    ],
+    "reference_context": "쌍둥이 수문장이 내려찍은 뒤 십자로 지면을 가르는 공격입니다. 실제 두 몬스터와 연관된 짧은 균열 조각만 생성합니다."
   },
   {
     "id": "09-local-flame",
@@ -361,6 +603,9 @@
       "frontend/src/mapdraw.js:1796"
     ],
     "art_references": [
+      "knight.png",
+      "salamander.png",
+      "forge.png",
       "effects/flame-jet.png",
       "effects/forge-flame.png",
       "effects/spark.png"
@@ -374,7 +619,45 @@
       "끝이 오른쪽으로 휘고 짧은 곁불이 나타납니다.",
       "끝이 낮아지며 다시 왼쪽으로 향해 첫 프레임으로 이어집니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/flame-jet.png",
+      "effects/forge-flame.png",
+      "effects/spark.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "salamander.png",
+        "label": "화로 도롱뇽 · 지면 잔불",
+        "role": "caster"
+      },
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 화염",
+        "role": "caster"
+      },
+      {
+        "path": "effects/flame-jet.png",
+        "label": "기존 화염 · 색 분리",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-flame.png",
+        "label": "기존 화염선 · 색 분리",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불씨 · 색 분리",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 점화·피의 연료와 적의 잔류 화염에 공용으로 붙일 작은 불꽃입니다. 사용자 여러 종류를 함께 보여 주며 어느 본체도 결과에 포함하지 않습니다."
   },
   {
     "id": "10-warden-chain",
@@ -404,6 +687,7 @@
     ],
     "art_references": [
       "warden.png",
+      "stake.png",
       "effects/sickle.png",
       "effects/wheel.png"
     ],
@@ -413,7 +697,34 @@
     "frames_description": [
       "사슬 고리 두 개가 연결된 정적인 짧은 조각. 경로와 흔들림은 코드에서 처리합니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/sickle.png",
+      "effects/wheel.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "warden.png",
+        "label": "사슬 간수",
+        "role": "caster"
+      },
+      {
+        "path": "stake.png",
+        "label": "간수의 말뚝",
+        "role": "target"
+      },
+      {
+        "path": "effects/sickle.png",
+        "label": "기존 금속 · 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/wheel.png",
+        "label": "적 바퀴 · 구별할 기존 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "사슬 간수의 공격입니다. 간수 본체와 설치 말뚝이 맥락 기준이며 말뚝 사이를 잇는 금속 사슬 고리 소재만 생성합니다."
   },
   {
     "id": "11-mark-arrow",
@@ -442,6 +753,7 @@
       "frontend/src/skillBook.js:48"
     ],
     "art_references": [
+      "knight.png",
       "skills/mark-shot.png",
       "sabre.png",
       "effects/crescent.png"
@@ -452,7 +764,35 @@
     "frames_description": [
       "위쪽을 향한 표식 화살 한 개."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/mark-shot.png",
+      "sabre.png",
+      "effects/crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "skills/mark-shot.png",
+        "label": "눈표 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 검 · 날끝과 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 눈표의 전용 화살입니다. 플레이어와 눈표 아이콘을 기준으로, 바늘비의 일반 검과 구별되는 화살 본체만 생성합니다."
   },
   {
     "id": "12-life-anchor",
@@ -481,6 +821,7 @@
       "frontend/src/skillCasts.js:285"
     ],
     "art_references": [
+      "knight.png",
       "skills/life-anchor.png",
       "skills/anchor.png",
       "effects/crescent.png"
@@ -491,7 +832,35 @@
     "frames_description": [
       "정적으로 세워진 닻 한 개. 등장·귀환·소멸은 코드에서 처리합니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/life-anchor.png",
+      "skills/anchor.png",
+      "effects/crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "skills/life-anchor.png",
+        "label": "생명의 닻 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "skills/anchor.png",
+        "label": "닻 · 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어가 귀환할 위치에 세우는 생명의 닻입니다. 플레이어는 사용자 참고이며 닻 본체만 생성합니다."
   },
   {
     "id": "13-blink-rift",
@@ -521,6 +890,7 @@
       "frontend/src/mapdraw.js:1751"
     ],
     "art_references": [
+      "knight.png",
       "skills/blink.png",
       "effects/shield-break.png",
       "effects/wind-wisp.png"
@@ -536,7 +906,35 @@
       "틈이 위아래 끝부터 닫히며 짧아집니다.",
       "가운데의 짧은 금과 작은 파열 조각만 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/blink.png",
+      "effects/shield-break.png",
+      "effects/wind-wisp.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "skills/blink.png",
+        "label": "점멸 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 파열 · 날카로운 조각",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "바람 조각 · 곡선",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 점멸과 접힌 출발점의 공간 균열입니다. 실제 플레이어 잔영은 게임 코드가 그리므로 공간이 찢어지는 틈만 생성합니다."
   },
   {
     "id": "14-execution-cross",
@@ -564,6 +962,8 @@
       "frontend/src/skillZoneFx.js:421"
     ],
     "art_references": [
+      "knight.png",
+      "enemy.png",
       "skills/exec-circle.png",
       "skills/cross-scar.png",
       "effects/impact.png"
@@ -577,7 +977,40 @@
       "두 축이 길어지고 중심 교차부가 가장 밝아집니다.",
       "축이 짧게 끊어지고 중심의 작은 잔광이 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/exec-circle.png",
+      "skills/cross-scar.png",
+      "effects/impact.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "집행 공격 대상의 예시",
+        "role": "target"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "집행 원 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "skills/cross-scar.png",
+        "label": "교차 검흔 · 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 섬광",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어의 집행 원 공격이 적 위치에서 터지는 교차 섬광입니다. 대상과 사용자를 구분하며 실제 범위 원이나 캐릭터는 생성하지 않습니다."
   },
   {
     "id": "15-critical-impact",
@@ -606,6 +1039,8 @@
       "backend/src/game/enemies.js:1490"
     ],
     "art_references": [
+      "knight.png",
+      "enemy.png",
       "effects/impact.png",
       "effects/crescent.png",
       "skills/thrust.png"
@@ -619,7 +1054,40 @@
       "날과 중심이 가장 강한 비대칭 파열을 만듭니다.",
       "짧은 칼자국 두 조각만 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/impact.png",
+      "effects/crescent.png",
+      "skills/thrust.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "치명타를 맞는 적의 예시",
+        "role": "target"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 섬광",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      },
+      {
+        "path": "skills/thrust.png",
+        "label": "찌르기 · 주제",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어가 적에게 치명타를 가할 때 보강할 접촉 섬광 제안입니다. 새 표시 연결이 필요하며 치명 폭발의 범위 원과는 다른 소재입니다."
   },
   {
     "id": "16-healing-mote",
@@ -649,6 +1117,7 @@
       "frontend/src/mapdraw.js:1716"
     ],
     "art_references": [
+      "knight.png",
       "skills/heal.png",
       "effects/crescent.png",
       "xp-gem.png"
@@ -662,7 +1131,35 @@
       "십자 날이 가장 분명해지고 중심이 흰색으로 밝아집니다.",
       "짧은 민트 조각 두 개로 줄어듭니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/heal.png",
+      "effects/crescent.png",
+      "xp-gem.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "회복 효과를 받는 플레이어",
+        "role": "target"
+      },
+      {
+        "path": "skills/heal.png",
+        "label": "회복 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "회복·재생·흡혈 때 플레이어 몸 주변에 작게 붙일 공용 입자 제안입니다. 플레이어 몸이나 회복 아이콘 대신 입자 한 개의 동작만 생성합니다."
   },
   {
     "id": "17-shroom-teleport-mist",
@@ -703,7 +1200,29 @@
       "조각이 가장 넓게 갈라지고 사이가 투명해집니다.",
       "작은 포자 몇 개와 짧은 연무 끝만 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/potion-splash.png",
+      "effects/wind-wisp.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "shroom.png",
+        "label": "균열 버섯",
+        "role": "caster"
+      },
+      {
+        "path": "effects/potion-splash.png",
+        "label": "기존 액체 · 조각 표현",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "바람 조각 · 곡선",
+        "role": "style"
+      }
+    ],
+    "reference_context": "균열 버섯이 순간이동할 때 생기는 포자 연무입니다. 실제 균열 버섯을 시전자 참고로 사용하고 버섯 본체는 결과에 넣지 않습니다."
   },
   {
     "id": "18-poison-bubble",
@@ -732,6 +1251,8 @@
       "frontend/src/mapdraw.js:1129"
     ],
     "art_references": [
+      "shroom.png",
+      "knight.png",
       "effects/spit.png",
       "effects/potion-splash.png",
       "effects/potion-green.png"
@@ -745,7 +1266,40 @@
       "기포 가장자리가 세 조각으로 갈라집니다.",
       "작은 보라 조각 세 개만 남습니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/spit.png",
+      "effects/potion-splash.png",
+      "effects/potion-green.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "shroom.png",
+        "label": "균열 버섯 · 독 장판",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "중독되는 플레이어",
+        "role": "target"
+      },
+      {
+        "path": "effects/spit.png",
+        "label": "기존 점액 · 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/potion-splash.png",
+        "label": "기존 액체 · 조각 표현",
+        "role": "style"
+      },
+      {
+        "path": "effects/potion-green.png",
+        "label": "기존 독 물약 · 색 분리",
+        "role": "style"
+      }
+    ],
+    "reference_context": "균열 버섯 독 장판과 중독된 플레이어 주변의 기포에 공용으로 쓸 소재입니다. 독을 만드는 몬스터와 중독 대상은 맥락 참고이며 기포만 생성합니다."
   },
   {
     "id": "19-bleed-droplet-variants",
@@ -773,6 +1327,9 @@
       "frontend/src/skillBook.js:71"
     ],
     "art_references": [
+      "knight.png",
+      "hound.png",
+      "sickler.png",
       "skills/blood-seal.png",
       "skills/blood-fuel.png",
       "effects/spit-red.png"
@@ -786,7 +1343,45 @@
       "약간 왼쪽으로 기운 작은 피방울 하나.",
       "짧은 꼬리가 붙은 작은 피방울 하나. 네 변형은 시간 순서가 아닙니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "skills/blood-seal.png",
+      "skills/blood-fuel.png",
+      "effects/spit-red.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "hound.png",
+        "label": "발자국 사냥개 · 출혈 물기",
+        "role": "caster"
+      },
+      {
+        "path": "sickler.png",
+        "label": "회수칼 투척수 · 출혈 칼",
+        "role": "caster"
+      },
+      {
+        "path": "skills/blood-seal.png",
+        "label": "혈인 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "skills/blood-fuel.png",
+        "label": "피의 연료 · 주제",
+        "role": "style"
+      },
+      {
+        "path": "effects/spit-red.png",
+        "label": "붉은 액체 · 색 분리",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어의 꿰맨 상처와 적의 출혈 공격이 공유할 작은 피방울 소재 제안입니다. 플레이어·사냥개·회수칼 투척수는 실제 사용자 맥락이며 신체나 상처는 생성하지 않습니다."
   },
   {
     "id": "20-guardian-orb",
@@ -815,6 +1410,7 @@
       "frontend/src/mapdraw.js:535"
     ],
     "art_references": [
+      "knight.png",
       "effects/shield-break.png",
       "xp-gem.png",
       "effects/crescent.png"
@@ -825,6 +1421,34 @@
     "frames_description": [
       "정적인 구슬 한 개. 궤도·잔상·색 변형은 코드에서 처리합니다."
     ],
-    "status": "미제작"
+    "status": "미제작",
+    "style_references": [
+      "effects/shield-break.png",
+      "xp-gem.png",
+      "effects/crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 파열 · 날카로운 조각",
+        "role": "style"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 주위를 도는 수호 구슬입니다. 플레이어는 배치 맥락 참고이며 궤도나 캐릭터 대신 구슬 한 개만 생성합니다."
   }
 ]

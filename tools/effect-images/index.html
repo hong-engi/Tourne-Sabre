@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>효과 이미지 제작실</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="효과 목록">
+      <a class="brand" href="/" aria-label="효과 이미지 제작실 홈">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span><strong>TOURNE-SABRE</strong><small>효과 이미지 제작실</small></span>
+      </a>
+      <label class="search-wrap" for="search-items">
+        <span aria-hidden="true">⌕</span>
+        <input id="search-items" type="search" placeholder="효과 이름 검색" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <div class="filters" aria-label="우선순위 필터">
+        <button class="filter-chip is-active" data-priority="all" type="button" aria-pressed="true">전체 <span id="all-count">20</span></button>
+        <button class="filter-chip" data-priority="A" type="button" aria-pressed="false">A 우선</button>
+        <button class="filter-chip" data-priority="B" type="button" aria-pressed="false">B 보강</button>
+      </div>
+      <label class="mode-filter" for="mode-filter">형태
+        <select id="mode-filter" aria-label="이미지 형태 필터">
+          <option value="all">전체</option>
+          <option value="animated">애니메이션</option>
+          <option value="static">단일 이미지</option>
+          <option value="variants">변형 모음</option>
+        </select>
+      </label>
+      <div class="sidebar-heading"><span>제작 항목</span><span id="visible-count">불러오는 중</span></div>
+      <nav id="item-list" class="item-list" aria-label="효과 이미지 항목"></nav>
+      <div class="sidebar-footer"><span class="status-dot"></span> 로컬 제작 계획 <a href="/plan.md" target="_blank" rel="noreferrer">전체 계획</a></div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>아트 파이프라인</span><span aria-hidden="true">/</span><strong id="crumb-name">항목 선택</strong></div>
+        <div class="topbar-right">
+          <button id="copy-prompt-quick" class="text-copy-button" type="button" disabled>프롬프트 복사</button>
+          <div class="item-nav">
+            <button id="prev-button" class="icon-button" type="button" aria-label="이전 항목">이전</button>
+            <button id="next-button" class="icon-button" type="button" aria-label="다음 항목">다음</button>
+          </div>
+          <span id="top-index" class="top-index">— / —</span>
+        </div>
+      </header>
+
+      <div id="loading-state" class="loading-state" role="status">제작 항목을 불러오고 있습니다…</div>
+      <div id="error-state" class="error-state" hidden>계획 파일을 불러오지 못했습니다. 서버에서 다시 열어 주세요.</div>
+      <article id="detail" class="detail" hidden>
+        <section class="title-row">
+          <div>
+            <div class="eyebrow"><span id="priority-badge" class="priority-badge">A 우선</span><span id="mode-label">애니메이션</span><span id="status-label">미제작</span></div>
+            <h1 id="item-name"></h1>
+            <p id="item-reason" class="reason"></p>
+          </div>
+        </section>
+
+        <section class="metrics" aria-label="제작 규격">
+          <div class="metric"><span>프레임 크기</span><strong id="frame-size">—</strong></div>
+          <div class="metric"><span>프레임 수</span><strong id="frame-count">—</strong></div>
+          <div class="metric"><span>배열</span><strong id="grid-size">—</strong></div>
+          <div class="metric"><span>시트 크기</span><strong id="sheet-size">—</strong></div>
+          <div class="metric"><span>재생 시간</span><strong id="duration">—</strong></div>
+        </section>
+
+        <section class="content-grid">
+          <div class="panel image-panel">
+            <div class="panel-heading"><div><span class="panel-kicker">REFERENCE IMAGE</span><h2>첨부 레퍼런스</h2></div><a id="image-download" class="small-link" download>PNG 다운로드</a></div>
+            <div class="image-stage">
+              <button id="copy-image" class="copy-image-button" type="button" disabled>이미지 복사</button>
+              <a id="image-view" class="image-view" target="_blank" rel="noreferrer" aria-label="레퍼런스 원본 PNG 새 탭에서 열기"><img id="reference-image" alt="" draggable="false"></a>
+              <div id="image-loading" class="image-loading">레퍼런스 불러오는 중…</div>
+            </div>
+            <div class="reference-context" id="reference-context" hidden></div>
+            <div class="reference-subjects" id="reference-subjects" hidden></div>
+            <p class="image-note">복사한 이미지를 ChatGPT에 붙여 넣으세요. 이미지를 누르면 크게 볼 수 있습니다.</p>
+          </div>
+
+          <div class="panel prompt-panel">
+            <div class="panel-heading"><div><span class="panel-kicker">IMAGE PROMPT</span><h2>생성 프롬프트</h2></div><button id="copy-prompt" class="text-copy-button" type="button" disabled>텍스트 복사</button></div>
+            <div class="prompt-meta"><span id="prompt-filename">—</span><span>원문 · 읽기 전용</span></div>
+            <textarea id="prompt-text" readonly spellcheck="false" aria-label="이미지 생성 프롬프트"></textarea>
+            <div class="prompt-actions"><a id="prompt-download" class="secondary-button" download>TXT 다운로드</a><a class="primary-button" href="https://chatgpt.com/" target="_blank" rel="noreferrer">ChatGPT 열기</a></div>
+          </div>
+        </section>
+
+        <section class="panel frame-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">FRAME STORY</span><h2>프레임 흐름</h2></div><span id="frame-story-count" class="muted-label"></span></div>
+          <ol id="frame-story" class="frame-story"></ol>
+        </section>
+        <footer class="detail-footer"><span id="item-id"></span><span id="source-list"></span></footer>
+      </article>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
