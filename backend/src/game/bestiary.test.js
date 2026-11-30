@@ -571,3 +571,69 @@ test('big variants are marked, stronger and pay more xp', ()=>{
   assert.equal(a.snapshot(1000).find(o=>o.id===e.id).big,1);
   const boss=a.spawn(p,'swordsaint',1000,{x:-300,y:0});a.makeBig(boss,1);assert.ok(!boss.big);
 });
+
+test('forge cycles anvil → sparks → scrap, vents at three heat and cools exposed',()=>{
+  const a=quiet(),p=player();
+  const f=a.spawn(p,'forge',1000,{x:220,y:0});f.nextAttack=0;
+  a.step([p],1050);
+  assert.equal(f.heat,1);assert.ok(a.hazards.some(h=>h.art==='forgeSlam'&&h.r===90),'anvil first');
+  f.phaseUntil=0;a.step([p],1100);f.nextAttack=0;a.step([p],1150);
+  assert.equal(f.heat,2);assert.equal(a.hazards.filter(h=>h.telegraph&&h.width===10).length,7,'spark fan telegraph');
+  a.step([p],1600);
+  const sparks=a.projectiles.filter(s=>s.kind==='spark');
+  assert.equal(sparks.length,7);assert.ok(sparks.every(s=>s.swattable&&s.until<=1600+1600),'sparks are swattable and short-lived');
+  f.phaseUntil=0;a.step([p],1650);f.nextAttack=0;a.step([p],1700);
+  assert.equal(f.heat,3);a.step([p],2450);
+  const slag=a.projectiles.find(s=>s.kind==='slag');
+  assert.ok(slag&&slag.batable,'scrap shot fired');
+  f.phaseUntil=0;a.step([p],2500);f.nextAttack=0;a.step([p],2550);
+  assert.equal(f.phase,'vent');
+  assert.ok(a.hazards.some(h=>h.kind==='cone'&&h.art==='flameJet'&&h.armAt===2550+750));
+  a.step([p],2550+1600);
+  a.step([p],2550+1650);
+  assert.equal(f.phase,'cooled');assert.equal(f.heat,0);assert.equal(f.armor,1.6,'cooled forge takes 160%');
+});
+
+test('a batted scrap shot heats and staggers the forge; any sword can bat it',()=>{
+  const a=quiet(),p=player();
+  const f=a.spawn(p,'forge',1000,{x:0,y:-400});
+  Object.assign(f,{heat:1,phase:'windup',phaseUntil:99999});
+  const s=a.addShot(f,{kind:'slag',x:0,y:-110,vx:0,vy:300,r:22,damage:20,until:5000,finite:true,batable:true,pierce:true,unblockable:true});
+  const r=a.attack(p,1100);
+  assert.ok(r.hits.some(h=>h.deflect),'sword bats the scrap');
+  assert.equal(s.owner,'player');assert.ok(s.vy<0,'flies away from the player');
+  s.x=f.x;s.y=f.y+60;const hp=f.hp;
+  a.step([p],1150);
+  assert.ok(f.hp<hp,'batted scrap damages the forge');
+  assert.equal(f.heat,2);assert.ok(f.staggerUntil>1150);
+  f.heat=3;require('./bestiary').slagHitsForge(f,1200);assert.equal(f.heat,3,'heat caps at three');
+});
+
+test('forge answers distance with mortar and hugging with an eruption, neither adding heat',()=>{
+  const a=quiet(),p=player();
+  const f=a.spawn(p,'forge',1000,{x:500,y:0});f.nextAttack=0;
+  a.step([p],1050);
+  assert.equal(f.phase,'mortar');assert.equal(f.heat,0);
+  assert.equal(a.hazards.filter(h=>h.r===80&&h.damage>0).length,2,'two mortar shells');
+  const b=quiet(),q=player();
+  const g=b.spawn(q,'forge',1000,{x:120,y:0});g.nextAttack=99999;
+  for (let now=1050;now<=2700;now+=50) b.step([q],now);
+  assert.equal(g.phase,'erupt');assert.equal(g.heat,0);
+  assert.ok(b.hazards.some(h=>h.effect==='push'&&h.r===g.r+150),'eruption pushes away');
+  g.phase='cooled';g.phaseUntil=99999;g.eruptReady=0;g.hugSince=1;
+  b.step([q],3000);assert.equal(g.phase,'cooled','no eruption while cooling');
+});
+
+test('forge turrets and the swinging vent only appear below half health',()=>{
+  const a=quiet(),p=player();
+  const f=a.spawn(p,'forge',1000,{x:220,y:0});
+  Object.assign(f,{pattern:1,nextAttack:0});a.step([p],1050);
+  assert.equal(a.enemies.filter(o=>o.type==='forgeTurret').length,0,'no turrets early');
+  f.hp=f.hpmax*.4;Object.assign(f,{phase:'hunt',pattern:1,nextAttack:0});a.step([p],1100);
+  assert.equal(a.enemies.filter(o=>o.type==='forgeTurret'&&o.hp>0).length,2,'two turrets late');
+  Object.assign(f,{phase:'hunt',heat:3,nextAttack:0});a.step([p],1200);
+  const cone=f.ventHazard;assert.ok(cone&&Math.abs(f.ventSweep)>0);
+  const start=cone.angle;a.step([p],1200+750+400);
+  assert.ok(Math.abs(cone.angle-start)>.1,'late vent swings');
+  assert.ok(!('ventHazard' in a.snapshot(2350).find(e=>e.id===f.id)),'vent hazard stays on the server');
+});

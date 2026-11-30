@@ -1302,7 +1302,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     ctx.restore();
   }
 }
-const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228']};
+const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228'],slag:['#3a2a24','#ff8a3a']};
 const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
 // [base collision diameter, visible canvas long edge]. Keeps hitbox-to-visual
 // hierarchy (small < medium ≈ knight < large < elite < boss) without crushing
@@ -1358,7 +1358,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   if(shot.kind==='spear'||shot.kind==='sabreWave'||ready){
     ctx.save();
     ctx.translate(x,y);
-    const spinning=shot.kind==='wheel'||shot.kind==='sickle';
+    const spinning=shot.kind==='wheel'||shot.kind==='sickle'||shot.kind==='slag';
     ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
     if(mine||shot.kind==='sabreWave'){
       ctx.shadowColor=mine&&tint?tint:'#ffe4a4';
@@ -1597,12 +1597,26 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.save();ctx.strokeStyle='#9ee2ff';ctx.lineWidth=3.5;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(0,0,e.r+8,-Math.PI/2,-Math.PI/2+TAU*frac);ctx.stroke();ctx.restore();
   }
-  if(e.type==='forge'&&(e.heat||0)>0){
-    const h=Math.min(3,e.heat||0);
-    const g=ctx.createRadialGradient(0,0,e.r*.4,0,0,e.r+12);
-    g.addColorStop(0,'rgba(255,130,40,0)');g.addColorStop(.7,`rgba(255,110,30,${.12*h})`);g.addColorStop(1,'rgba(255,80,20,0)');
-    circle(ctx,0,0,e.r+12,g);
-    for(let i=0;i<3;i++)circle(ctx,(i-1)*12,-e.r-12,4,i<h?'#ff9e3a':'rgba(30,20,16,.65)',i<h?'#ffe6a0':'#665040',1.4);
+  if(e.type==='forge'){
+    // Heat reads on the body: three chest vents light up with heat; at three
+    // they go white. Cooling turns the body dark blue and bares the red core.
+    const h=Math.min(3,e.heat||0),cooled=e.phase==='cooled',venting=e.phase==='vent';
+    if(h>0&&!cooled){
+      const g=ctx.createRadialGradient(0,0,e.r*.4,0,0,e.r+12);
+      g.addColorStop(0,'rgba(255,130,40,0)');g.addColorStop(.7,`rgba(255,110,30,${.12*h})`);g.addColorStop(1,'rgba(255,80,20,0)');
+      circle(ctx,0,0,e.r+12,g);
+    }
+    if(cooled){
+      circle(ctx,0,0,e.r*.95,'rgba(40,70,110,.38)');
+      const beat=reduced?1:.75+.25*Math.sin(time/110);
+      circle(ctx,0,e.r*.12,e.r*.26*beat,'#ff4a3a','#ffd0a0',2);
+    }
+    for(let i=0;i<3;i++){
+      const lit=!cooled&&i<h,hot=h>=3||venting;
+      ctx.fillStyle=lit?(hot?'#fff4d8':'#ff9e3a'):'rgba(30,20,16,.75)';
+      ctx.fillRect((i-1)*e.r*.3-3,-e.r*.42,6,e.r*.34);
+    }
+    for(let i=0;i<3;i++)circle(ctx,(i-1)*12,-e.r-12,4,!cooled&&i<h?'#ff9e3a':'rgba(30,20,16,.65)',!cooled&&i<h?'#ffe6a0':'#665040',1.4);
   }
   if(e.type==='shellback'&&e.guarding){
     const f=e.facing||0,flash=!!e.blockFlash;

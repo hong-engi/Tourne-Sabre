@@ -52,7 +52,7 @@ const SPECS={
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:500,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
-  forge:     {r:42,hp:560,speed:35,xp:155,contact:18,tier:'boss',mass:6},
+  forge:     {r:42,hp:620,speed:35,xp:155,contact:18,tier:'boss',mass:6},
   stormray:  {r:40,hp:550,speed:70,xp:160,contact:16,tier:'boss',mass:5},
   maestro:   {r:36,hp:550,speed:45,xp:160,contact:14,tier:'boss',mass:5},
   crab:      {r:46,hp:590,speed:30,xp:165,contact:18,tier:'boss',mass:8},
@@ -73,7 +73,7 @@ const SPECS={
 };
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
-  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt'];
+  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince'];
 const ELITES=['duelist','warden','alchemist'];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 // Elite at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
@@ -125,6 +125,10 @@ function cycle(A,e,c,o){
   return e.phase;
 }
 
+const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_MS=800,FORGE_SPARK_MS=1600,FORGE_SLAG_SPEED=300,FORGE_SLAG_MS=2400,
+  FORGE_MORTAR_RANGE=420,FORGE_MORTAR_COOLDOWN=3500,FORGE_HUG_RANGE=150,FORGE_HUG_MS=1500,FORGE_ERUPT_COOLDOWN=5000;
+// A batted scrap shot that hits the forge: +1 heat (max 3) and a short stagger.
+function slagHitsForge(e,now){if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
 const SAINT_RUSH_RANGE=380,SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_SPEED=1500,SAINT_RUSH_WINDUP=380,SAINT_RUSH_COOLDOWN=3200,SAINT_RUSH_FOLLOWUP=300;
 const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
@@ -829,26 +833,60 @@ const AI={
     e.sword=e.bladeAway?null:{sw_r:e.blade.r,sw_w:28,sw_h:enraged?185:155,dual:enraged,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
     if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash'&&e.phase!=='rush') stop(e);
   },
-  // 31 Forgemaster: fast patterns build heat (0-3); at three it vents, then cools exposed.
+  // 31 Forge cannon (BOSS2_FORGE_PLAN.md): anvil → spark fan → scrap shot in a
+  // fixed order, each +1 heat. At three it vents steam forward, then cools
+  // exposed. A scrap shot batted back into it adds heat (an earlier vent).
+  // Far players get a mortar, players hugging it an eruption; neither adds heat.
   forge(A,e,c){
     const now=c.now,enraged=e.hp<e.hpmax*.5;e.heat=e.heat||0;
-    e.armor=e.phase==='cooled'?1.6:1;
+    e.armor=e.phase==='cooled'?FORGE_COOL_TAKEN:1;
     if (e.sparkAt&&now>=e.sparkAt) {
       e.sparkAt=0;
-      for (let i=-3;i<=3;i++) {const a=e.facing+i*11*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:9,damage:dmg(A,e,14,now),until:now+18000});}
+      for (let i=-3;i<=3;i++) {const a=e.facing+i*11*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:9,damage:dmg(A,e,12,now),until:now+FORGE_SPARK_MS,finite:true,swattable:true});}
     }
+    if (e.slagAt&&now>=e.slagAt) {
+      e.slagAt=0;
+      A.addShot(e,{kind:'slag',x:e.x+e.aimX*(e.r+26),y:e.y+e.aimY*(e.r+26),vx:e.aimX*FORGE_SLAG_SPEED,vy:e.aimY*FORGE_SLAG_SPEED,r:22,damage:dmg(A,e,20,now),
+        until:now+FORGE_SLAG_MS,finite:true,batable:true,pierce:true,unblockable:true});
+    }
+    // Late steam vent swings toward the side its arrow showed.
+    const vh=e.ventHazard;
+    if (vh&&now>=vh.armAt&&now<=vh.until) vh.angle=e.ventFrom+e.ventSweep*Math.min(1,(now-vh.armAt)/Math.max(1,vh.until-vh.armAt));
+    e.hugSince=c.dist<e.r+FORGE_HUG_RANGE?(e.hugSince||now):0;
+    if (now<(e.staggerUntil||0)) {stop(e);return;}
     if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
-    if (e.phase==='vent') {phase(e,'cooled',2800,now);e.heat=0;stop(e);return;}
-    if (e.phase!=='hunt') {const wasCooled=e.phase==='cooled';e.phase='hunt';e.nextAttack=now+(wasCooled?450:750);}
-    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<520) {
+    if (e.phase==='vent') {phase(e,'cooled',FORGE_COOL_MS,now);e.heat=0;e.ventHazard=null;stop(e);return;}
+    if (e.phase!=='hunt') {const wasCooled=e.phase==='cooled';e.phase='hunt';e.nextAttack=Math.max(e.nextAttack||0,now+(wasCooled?450:750));}
+    // Distance answers: they never add heat and are not used while cooling.
+    if (e.hugSince&&now-e.hugSince>=FORGE_HUG_MS&&now>=(e.eruptReady||0)) {
+      e.eruptReady=now+FORGE_ERUPT_COOLDOWN;e.hugSince=0;e.targetId=String(c.p._id);
+      A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:e.r+FORGE_HUG_RANGE,armAt:now+700,until:now+850,damage:dmg(A,e,22,now),effect:'push',force:650,blast:true,art:'forgeSlam'});
+      phase(e,'erupt',1000,now);stop(e);return;
+    }
+    if (c.dist>FORGE_MORTAR_RANGE&&now>=(e.mortarReady||0)&&now>=(e.nextAttack||0)) {
+      e.mortarReady=now+FORGE_MORTAR_COOLDOWN;aimAt(e,c);e.targetId=String(c.p._id);
+      // Second shell lands where the player is heading (or between them and the boss when still).
+      const past=A.trailPoint&&A.trailPoint(String(c.p._id),now-250);
+      let mx=past?c.p.x-past.x:0,my=past?c.p.y-past.y:0,md=Math.hypot(mx,my);
+      if (md<8) {mx=-c.nx;my=-c.ny;md=1;}
+      const shells=[[c.p.x,c.p.y],[c.p.x+mx/md*140,c.p.y+my/md*140]];
+      shells.forEach(([x,y],i)=>{const arm=now+900+i*150;A.addHazard(e,{kind:'circle',x,y,r:80,armAt:arm,until:arm+150,damage:dmg(A,e,16,now),blast:true,art:'forgeSlam'});});
+      phase(e,'mortar',1350,now);stop(e);return;
+    }
+    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<560) {
       aimAt(e,c);e.targetId=String(c.p._id);
       if (e.heat>=3) {
-        phase(e,'vent',1450,now);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:55*DEG,armAt:now+650,until:now+1450,damage:dmg(A,e,26,now),tick:true,fire:true,art:'flameJet'});
+        phase(e,'vent',FORGE_VENT_WINDUP+FORGE_VENT_MS,now);
+        e.ventFrom=e.facing;e.ventSweep=enraged?(A.random()<.5?-1:1)*30*DEG:0;
+        e.ventHazard=A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:55*DEG,armAt:now+FORGE_VENT_WINDUP,until:now+FORGE_VENT_WINDUP+FORGE_VENT_MS,damage:dmg(A,e,14,now),tick:true,fire:true,art:'flameJet'});
+        if (e.ventSweep) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+e.ventSweep,length:300,width:14,armAt:now+FORGE_VENT_WINDUP,until:now+FORGE_VENT_WINDUP,damage:0,telegraph:true,arrow:true});
         return;
       }
-      e.heat++;
-      if (e.heat%2) {
+      let pattern=e.pattern||0;
+      // One scrap shot in the air at a time: otherwise anvil again.
+      if (pattern===2&&A.projectiles.some(s=>s.kind==='slag'&&s.until>now&&(s.sourceId===e.id||s.owner==='enemy'&&s.sourceType==='forge'))) pattern=0;
+      e.pattern=(pattern+1)%3;e.heat++;
+      if (pattern===0) {
         // Anvil: a quick blast slam on the target plus two sideways flame lines.
         const strikes=enraged?2:1;
         for (let i=0;i<strikes;i++) {
@@ -858,17 +896,22 @@ const AI={
           A.addHazard(e,{kind:'line',x:x-Math.cos(fa)*260,y:y-Math.sin(fa)*260,angle:fa,length:520,width:30,armAt:arm+120,until:arm+380,damage:dmg(A,e,16,now),fire:true,art:'forgeFlame'});
         }
         phase(e,'windup',850+(strikes-1)*350,now);
-      } else {
+      } else if (pattern===1) {
         phase(e,'windup',550,now);
         e.sparkAt=now+400;
         for (let i=-3;i<=3;i++) {const a=e.facing+i*11*DEG;A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:320,width:10,armAt:now+400,until:now+400,damage:0,telegraph:true});}
         const turrets=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='forgeTurret');
-        if (turrets.length<2) {
-          const a=e.facing+(turrets.length?1:-1)*1.1,tx=clamp(e.x+Math.cos(a)*120,-2050,2050),ty=clamp(e.y+Math.sin(a)*120,-2050,2050);
+        if (enraged) for (const side of [-1,1]) {
+          if (turrets.length>=2||turrets.some(t=>t.side===side)) continue;
+          const a=e.facing+side*1.1,lim=worldLimit('pve')-150,tx=clamp(e.x+Math.cos(a)*120,-lim,lim),ty=clamp(e.y+Math.sin(a)*120,-lim,lim);
           A.addHazard(e,{kind:'circle',x:tx,y:ty,r:24,armAt:now+400,until:now+400,damage:0,marker:true});
           const t=A.spawnPart(e,'forgeTurret',{x:tx,y:ty},now);
-          t.expireAt=now+14000;t.nextShot=now+900;
+          t.side=side;t.expireAt=now+14000;t.nextShot=now+900;turrets.push(t);
         }
+      } else {
+        // Scrap shot: a heavy slag ball the sword can bat back into the boss.
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:300,width:40,armAt:now+700,until:now+700,damage:0,telegraph:true,arrow:true});
+        e.slagAt=now+700;phase(e,'windup',1000,now);
       }
     }
     if (e.phase==='hunt') keepRange(e,c,200,80,.4);else stop(e);
@@ -1240,4 +1283,4 @@ function onPartKilled(A,parent,part,now){
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
 }
-module.exports={SPECS,AI,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff};
+module.exports={slagHitsForge,SPECS,AI,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff};

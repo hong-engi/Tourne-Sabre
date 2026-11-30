@@ -47,6 +47,7 @@ const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
+const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
 const DASH_PHASES=new Set(['lunge','dash','pushDash','dashSweep','rush','glide','charge']);
 
@@ -196,7 +197,7 @@ function healFactor(player,mod) {
 // AI bookkeeping the client never reads (timers, internal targets, movement
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
-const SERVER_ONLY=new Set(['burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+const SERVER_ONLY=new Set(['ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'staggerUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
@@ -323,7 +324,7 @@ class EnemyArena {
   }
   addShot(e,shot){
     const now=this.lastTime??0;
-    const finite=shot.land||shot.returnAt||shot.pauseAt||shot.kind==='spear'||shot.kind==='sabreWave';
+    const finite=shot.finite||shot.land||shot.returnAt||shot.pauseAt||shot.kind==='spear'||shot.kind==='sabreWave';
     const until=finite?shot.until:Math.max(shot.until||0,now+18000);
     const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
     const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale,...(shot.land?{land:{...shot.land,...(shot.land.r?{r:Math.round(shot.land.r*sizeScale)}:{})}}:{})}:shot;
@@ -679,6 +680,13 @@ class EnemyArena {
       this.damageEnemy(target,shot.damage,shot.sourceId,{},now);
       shot.until=0;
     } else {shot.x+=dx;shot.y+=dy;}
+  }
+  // The forge's scrap shot: any sword sends it flying away from the player,
+  // no augment needed. It then hits enemies for two sword hits.
+  batShot(s,id,origin,base,now) {
+    this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+    const dx=s.x-origin.x,dy=s.y-origin.y,d=Math.hypot(dx,dy)||1;
+    Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*SLAG_BAT_SPEED,vy:dy/d*SLAG_BAT_SPEED,damage:Math.round(base*SLAG_BAT_POWER),until:now+SLAG_BAT_MS,hitIds:[],batable:false});
   }
   // An enemy shot stopped by the player: 반사 sends it back, otherwise it is gone.
   swatShot(s,id,origin,mod,base,now,normal) {
@@ -1249,7 +1257,7 @@ class EnemyArena {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot'});
             if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now,'sickler:bleed');
             // A wheel slows the player: the client multiplies movement by slowFactor while slowUntil is in the future.
-            if (s.kind==='wheel') {p.slowUntil=now+WHEEL_SLOW_MS;p.slowFactor=WHEEL_SLOW_FACTOR;}
+            if (s.kind==='wheel'||s.kind==='slag') {p.slowUntil=now+WHEEL_SLOW_MS;p.slowFactor=WHEEL_SLOW_FACTOR;}
             if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
           }
           if (!s.pierce) {s.until=0;break;}
@@ -1260,6 +1268,7 @@ class EnemyArena {
           if (e.hp<=0 || s.hitIds.includes(e.id) || Math.hypot(e.x-s.x,e.y-s.y)>=e.r+s.r) continue;
           s.hitIds.push(e.id);
           this.damageEnemy(e,s.damage,s.sourceId,{flags:{deflect:true}},now);
+          if (s.kind==='slag'&&e.hp>0) bestiary.slagHitsForge(e,now);
         }
       }
     }
@@ -1535,16 +1544,16 @@ class EnemyArena {
       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
       // Swords alone cannot stop enemy shots: 반사 sends them back, 반짝이는
       // 파편 throws shards off them, and an orb eats one (or returns it with 반사).
-      if (orb<0&&!mod.parry&&!mod.own.shards&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
+      if (orb<0&&!mod.parry&&!mod.own.shards&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
       for (const s of this.projectiles) {
         if (s.owner!=='enemy' || s.until<=now) continue;
         const sr=s.r||0;
         if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
         const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
-        if (orb<0&&!mod.parry&&!mod.own.shards&&!s.swattable) continue;
+        if (orb<0&&!mod.parry&&!mod.own.shards&&!s.swattable&&!s.batable) continue;
         if (orb>=0&&sturdy) continue;
-        if (orb<0&&sturdy&&(!mod.own.shards||s.shardedBy===id)) continue;
-        if (orb<0&&!mod.parry&&!s.swattable&&s.shardedBy===id) continue;
+        if (orb<0&&sturdy&&!s.batable&&(!mod.own.shards||s.shardedBy===id)) continue;
+        if (orb<0&&!mod.parry&&!s.swattable&&!s.batable&&s.shardedBy===id) continue;
         let hitShot=false;
         for (let i=0;i<poses.length;i++) {
           const q=poses[i];
@@ -1553,6 +1562,7 @@ class EnemyArena {
           if (swordHits(probe,s)) {hitShot=true;break;}
         }
         if (!hitShot) continue;
+        if (s.batable) {this.batShot(s,id,player,base,now);continue;}
         if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,now);break;}
         if (s.swattable&&!mod.parry&&!mod.own.shards) {s.until=0;this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
         if (mod.own.shards) this.shatterShot(s,id,base,now);
