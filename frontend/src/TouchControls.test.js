@@ -2,6 +2,7 @@ import {render, screen, fireEvent, waitFor, within} from '@testing-library/react
 import TouchControls, {TouchJoystick, computeJoystickVector, sortByAutoCast} from './TouchControls';
 import {Player} from './object';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes} from './skills';
+import {setWorld} from './skillCasts';
 import frameUpdate from './frameUpdater';
 import {arenaZoom} from './mapdraw';
 import App from './App';
@@ -167,6 +168,9 @@ test('nextAutoCastCodes fires auto-cast slots when cooldown expires and skips ma
   p.skills = createSkills();
   const autoCast = {KeyQ: true, KeyW: false, KeyE: true, KeyR: true, KeyD: true, KeyF: false};
 
+  setWorld([]);
+  expect(nextAutoCastCodes(p, autoCast, 1000)).toEqual(['KeyQ', 'KeyE', 'KeyD']);
+  setWorld([{x: p.pos.x + 150, y: p.pos.y, r: 20, hp: 10}]);
   expect(nextAutoCastCodes(p, autoCast, 1000)).toEqual(['KeyQ', 'KeyE', 'KeyR', 'KeyD']);
 
   activate(p, 'KeyQ', 1000);
@@ -181,6 +185,7 @@ test('nextAutoCastCodes fires auto-cast slots when cooldown expires and skips ma
 
   p.augmentPaused = true;
   expect(nextAutoCastCodes(p, autoCast, 1900)).toEqual([]);
+  setWorld([]);
 });
 
 test('frameUpdate accepts diagonal analog joystick input and keeps facing normalized', () => {

@@ -427,6 +427,14 @@ export function skillSnapshot(player,now) {
   }).filter(Boolean);
   return [...skills,...spells];
 }
+// Directional attacks wait on auto-cast until an enemy is within reach, then fire at it.
+function autoAimRange(player,id) {
+  const mod=modifiers(player.augments),blade=(player.r||0)+(player.sw_r||0)+(player.sw_h||0);
+  if (id==='thrust') return blade+155*mod.reach;
+  if (id==='dash') return skillDef('dash').distance*mod.momentum+blade;
+  if (id==='boomerang') return Math.min(650,skillDef('boomerang').distance*mod.longThrow)+blade;
+  return null;
+}
 export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
   if (!player || player.hp<=0 || player.augmentPaused || !autoCast) return [];
   const snap=skillSnapshot(player,now);
@@ -439,6 +447,11 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
     if (item.id==='thrust' && item.active) continue;
     if (spec && spec.charges && item.active) continue;
     if (now-(lastAutoCastAt[item.code]||0)<250) continue;
+    const range=autoAimRange(player,item.id);
+    if (range!=null) {
+      if (!aimNearest(player,range)) continue;
+      if (item.id==='thrust') player.sw_angle=angleFacing(player.skills.facing);
+    }
     codes.push(item.code);
   }
   return codes;
