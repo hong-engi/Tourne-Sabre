@@ -1,4 +1,4 @@
-const {levelForXp, stats, rollPickupXp, hpCap, worldLimit}=require('./gameRules');
+const {levelForXp, stats, rollPickupXp, hpCap, worldLimit, easyOn}=require('./gameRules');
 const pickupLimit = 3000;
 function getRandomId(){
     var letters = 'HONGENGIisworkingreallyhard'
@@ -84,6 +84,7 @@ class Player{
         this.bonusAugments = 0;
         this.physicsAck={seq:0,x:0,y:0,vx:0,vy:0};
         this.mode = 'pve';
+        this.easy = false;
         this.stealthUntil = 0;
         this.stealthOrigin = null;
         this.pveCooldownUntil = 0;
@@ -123,6 +124,7 @@ class Player{
         newPlayer.xp = sch.xp
         newPlayer.lv = sch.lv
         newPlayer.mode = sch.mode || 'pve';
+        newPlayer.easy = !!sch.easy;
         newPlayer.bonusAugments = sch.bonusAugments || 0;
         newPlayer.color = sch.color
         return newPlayer
@@ -193,7 +195,7 @@ class Player{
             const gained=next-this.lv;
             const previousMax=this.hpmax;
             this.lv=next;
-            const max=stats(this.lv,this.augments).hpmax;
+            const max=stats(this.lv,this.augments,easyOn(this)).hpmax;
             if(this.hp>0){
                 const levelHeal=gained*Math.round(max*.1);
                 this.hp=Math.min(hpCap(max,this.augments),this.hp+Math.max(0,max-previousMax)+levelHeal);

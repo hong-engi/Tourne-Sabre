@@ -2,7 +2,7 @@ import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks,clearKnockPrediction} from './knockPrediction';
-const {modifiers,stats,hpCap}=require('./gameRules');
+const {modifiers,stats,hpCap,easyOn}=require('./gameRules');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
 const r2=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -51,6 +51,7 @@ function compactPlayerJoin(player){
     spells:player.spells,
     loadout:player.loadout,
     mode:player.mode||'pve',
+    easy:!!player.easy,
   };
 }
 
@@ -263,7 +264,9 @@ class MapState {
       const max=modifiers(player.augments).thrustCharges;
       if(player.skills&&max!==previousMax)player.skills.charges=Math.min(max,player.skills.charges+Math.max(0,max-previousMax));
     }
-    const nextHpmax=stats(player.lv,player.augments).hpmax;
+    if(row.easy!==undefined)player.easy=!!row.easy;
+    if(row.mode)player.mode=row.mode;
+    const nextHpmax=stats(player.lv,player.augments,easyOn(player)).hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
     // level-up HP gain so the UI does not flash a phantom hurt effect.
     const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax))+Math.round(nextHpmax*.1)*(player.lv-row.lv):0;

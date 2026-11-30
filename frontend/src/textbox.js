@@ -9,9 +9,14 @@ function randomNickname(){
   return adjectives[Math.floor(Math.random()*adjectives.length)]+nouns[Math.floor(Math.random()*nouns.length)];
 }
 
+const EASY_KEY='tourne-sabre-easy-mode';
+function loadEasy(){try{return window.localStorage.getItem(EASY_KEY)==='1';}catch(err){return false;}}
+function saveEasy(on){try{window.localStorage.setItem(EASY_KEY,on?'1':'0');}catch(err){/* private mode */}}
+
 export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoCastChange}) {
   const [name, setName] = useState('');
   const [mode, setMode] = useState('pve');
+  const [easy, setEasy] = useState(loadEasy);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
   // QWER skills and D/F spells, remembered between visits.
@@ -35,7 +40,7 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
     setError('');
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(autoCast);
     try {
-      await makePlayer(name.trim() || randomNickname(), loadout, mode);
+      await makePlayer(name.trim() || randomNickname(), loadout, mode, easy);
       setJoining(false);
       onJoin();
     } catch (err) {
@@ -56,6 +61,12 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
         <span>경쟁 · 보스 쟁탈 · 증강 잠금</span>
       </button>
     </div>
+    <button type="button" className={`easy-toggle${easy ? ' easy-on' : ''}`} role="switch" aria-checked={easy} disabled={joining}
+      onClick={() => {setEasy(!easy); saveEasy(!easy);}}>
+      <span className="easy-switch" aria-hidden="true"><span/></span>
+      <strong>쫄보 모드</strong>
+      <span className="easy-desc">체력 1.5배 · 적 체력 절반 · 경험치 2배 (PvE)</span>
+    </button>
     <Loadout loadout={loadout} onChange={change} disabled={joining}/>
     <div className="autocast-group">
       <div className="autocast-row" role="group" aria-label="자동 시전">

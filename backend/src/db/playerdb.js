@@ -7,7 +7,13 @@ const players = new Map();
 
 function createRecord(player) {
   const id = String(player.id ?? player._id);
-  const hpmax = Number(player.hpmax) || 100;
+  const easy = player.easy === true;
+  const mode = player.mode === 'pvp' ? 'pvp' : 'pve';
+  const augments = Array.isArray(player.augments) ? [...player.augments] : [];
+  // 쫄보 모드: the server sets max HP itself instead of trusting the client.
+  const hpmax = rules.easyOn({ easy, mode })
+    ? rules.stats(Math.max(1, Number(player.lv) || 1), augments, true).hpmax
+    : Number(player.hpmax) || 100;
   return {
     _id: id,
     name: player.name || '',
@@ -30,7 +36,8 @@ function createRecord(player) {
     intentVx: 0,
     intentVy: 0,
     attackMultiplier: Number(player.attackMultiplier) || 1,
-    augments: Array.isArray(player.augments) ? [...player.augments] : [],
+    augments,
+    easy,
     augmentOffer: null,
     // Rejoins restore the same client-held run progress as XP and owned augments.
     // Regular join/sync packets cannot grant new boss rewards.
@@ -46,7 +53,7 @@ function createRecord(player) {
     invulnerableUntil: 0,
     reviveUsed: false,
     choosingAugment: false,
-    mode: player.mode === 'pvp' ? 'pvp' : 'pve',
+    mode,
     stealthUntil: Number(player.stealthUntil) || 0,
     stealthOrigin: player.stealthOrigin || null,
     pvpEnteredAt: Number(player.pvpEnteredAt) || 0,
@@ -54,7 +61,7 @@ function createRecord(player) {
     pveFreeUntil: Number(player.pveFreeUntil) || 0,
     bossBuffUntil: Number(player.bossBuffUntil) || 0,
     skillState: {},
-    hp: Number.isFinite(Number(player.hp)) ? Number(player.hp) : hpmax,
+    hp: Number.isFinite(Number(player.hp)) ? (easy ? Math.min(Number(player.hp), hpmax) : Number(player.hp)) : hpmax,
     hpmax,
     xp: Math.max(0, Number(player.xp) || 0),
     lv: Math.max(1, Number(player.lv) || 1),

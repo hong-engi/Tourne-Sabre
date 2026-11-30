@@ -8,7 +8,7 @@ import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {API_ORIGIN} from './apiConfig';
 import {reloadIfUpdated} from './updates';
-const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS}=require('./gameRules');
+const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS,stats:rulesStats,easyOn}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
@@ -27,7 +27,7 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
 const isStealthed = p => Boolean(p && (p.stealthUntil || 0) > map.serverNow());
-const makePlayer = async (name, loadout={skills:DEFAULT_SKILLS,spells:DEFAULT_SPELLS}, mode='pve') => {
+const makePlayer = async (name, loadout={skills:DEFAULT_SKILLS,spells:DEFAULT_SPELLS}, mode='pve', easy=false) => {
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
   const next = new Player(name);
@@ -35,6 +35,8 @@ const makePlayer = async (name, loadout={skills:DEFAULT_SKILLS,spells:DEFAULT_SP
   next.spells = [...loadout.spells];
   next.skills = createSkills();
   next.mode = mode === 'pvp' ? 'pvp' : 'pve';
+  next.easy = !!easy;
+  next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
   next.augmentMenuOpen=false;
   next.manualPaused=false;
   map.reset();
@@ -177,6 +179,7 @@ export default function Canvas({myref, onStatus}) {
         manualPaused: !!player.manualPaused && !map.sharedArena(player.id),
         augmentOffer: player.augmentOffer || null, spells: player.spells, threat: map.threat,
         mode: player.mode || 'pve',
+        easy: !!player.easy,
         stealthLeft: Math.max(0, (player.stealthUntil || 0) - sNow),
         pveCooldownLeft: Math.max(0, (player.pveCooldownUntil || 0) - sNow),
         pveFreeLeft: Math.max(0, (player.pveFreeUntil || 0) - sNow),

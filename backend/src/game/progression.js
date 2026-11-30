@@ -55,6 +55,7 @@ function playerRecord(p) {
     augmentOffer: p.augmentOffer,
     bonusAugments: p.bonusAugments || 0,
     mode: p.mode || 'pve',
+    easy: !!p.easy,
     stealthUntil: p.stealthUntil || 0,
     stealthOrigin: p.stealthOrigin || null,
     pveCooldownUntil: p.pveCooldownUntil || 0,
@@ -118,7 +119,7 @@ function syncSync(body) {
   const xp = Math.max(0, Number(body.xp) || 0);
   const previousLv=p.lv||1;
   const lv = rules.levelForXp(xp);
-  const hpmax = rules.stats(lv, p.augments).hpmax;
+  const hpmax = rules.stats(lv, p.augments, rules.easyOn(p)).hpmax;
   const ack = body.physicsAck || {};
   const dx = (p.physicsX || 0) - (Number(ack.x) || 0);
   const dy = (p.physicsY || 0) - (Number(ack.y) || 0);
@@ -161,7 +162,7 @@ function chooseSync(id, augment) {
   }
   const prevHpmax = p.hpmax;
   p.augments = [...p.augments, augment];
-  const hpmax = rules.stats(p.lv, p.augments).hpmax;
+  const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p)).hpmax;
   p.hpmax = hpmax;
   if (p.augmentOffer.boss) p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);
   p.augmentOffer = null;

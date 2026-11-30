@@ -5,7 +5,7 @@ import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund,setSkillPau
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
-const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS}=require('./gameRules');
+const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -27,7 +27,7 @@ function vacuumOwner(map,me,orb){
 }
 export function gainXp(me,xp,now=performance.now()){
   const before=me.lv,offers=offerCount(before);
-  me.xpup(Math.round(xp*modifiers(me.augments).xpScale));
+  me.xpup(Math.round(xp*modifiers(me.augments).xpScale*(easyOn(me)?EASY_MODE.xp:1)));
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).

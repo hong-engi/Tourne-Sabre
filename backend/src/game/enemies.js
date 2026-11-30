@@ -1,4 +1,4 @@
-const {AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit}=require('../../../frontend/src/gameRules');
+const {AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
@@ -210,6 +210,8 @@ class EnemyArena {
   constructor(random = Math.random, options = {}) {
     this.random = random;
     this.mode = options.mode === 'pvp' ? 'pvp' : 'pve';
+    // 쫄보 모드 runs are solo PvE arenas, so their enemies spawn with less HP.
+    this.enemyHpScale = this.mode === 'pve' && options.easy ? EASY_MODE.enemyHp : 1;
     this.nearbyRadius = options.nearbyRadius || 1200;
     this.threatLevel = 1;
     this.seededMilestones = false;
@@ -430,7 +432,7 @@ class EnemyArena {
         if(this.enemies.every(e=>Math.hypot(e.x-spawnX,e.y-spawnY)>e.r+spec.r+8))break;
       }
     }
-    const hp=Math.round(spec.hp*(spec.tier==='elite'||spec.tier==='boss'?scale.eliteHp:scale.hp));
+    const hp=Math.max(1,Math.round(spec.hp*(spec.tier==='elite'||spec.tier==='boss'?scale.eliteHp:scale.hp)*this.enemyHpScale));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
       vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level),

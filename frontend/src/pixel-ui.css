@@ -221,3 +221,25 @@ h1 em { font-style: normal; }
 .controls-tutorial-note { text-align: center; color: #9fb3a9; font: 10px var(--font-pixel-sm); margin-bottom: -4px; }
 .controls-tutorial { z-index: 12; }
 .controls-tutorial { outline: 200vmax solid #07101880; outline-offset: 3px; }
+
+
+/* ---------- 쫄보 모드 (easy mode) toggle ---------- */
+.join-form .easy-toggle {
+  --frame: #56736a; --px: 2px; --hi: #ffffff14; --lo: #00000055;
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 4px;
+  align-items: center; justify-items: start; text-align: left;
+  padding: 10px 12px; margin-top: 12px; background: #0c171c; color: #b7c8be;
+}
+.join-form .easy-toggle:hover:enabled { --frame: #f0c66e; background: #142129; }
+.join-form .easy-toggle strong { font: 700 12px var(--font-pixel); color: #e4ecdd; letter-spacing: 0; }
+.join-form .easy-toggle .easy-desc { grid-column: 2; font: 10px/1.3 var(--font-pixel-sm); color: #839a8f; letter-spacing: 0; }
+.join-form .easy-toggle .easy-switch {
+  grid-row: 1 / span 2; position: relative; width: 34px; height: 18px; background: #1f2f36;
+  box-shadow: 0 -2px 0 #56736a, 0 2px 0 #56736a, -2px 0 0 #56736a, 2px 0 0 #56736a;
+}
+.join-form .easy-toggle .easy-switch span { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: #839a8f; }
+.join-form .easy-toggle.easy-on { --frame: #f0c66e; --hi: #f0c66e33; background: #2a2414; }
+.join-form .easy-toggle.easy-on strong { color: #ffe2a0; }
+.join-form .easy-toggle.easy-on .easy-switch { background: #6b5320; box-shadow: 0 -2px 0 #f0c66e, 0 2px 0 #f0c66e, -2px 0 0 #f0c66e, 2px 0 0 #f0c66e; }
+.join-form .easy-toggle.easy-on .easy-switch span { left: 19px; background: #ffe2a0; }
+.mode-easy { --frame: #f0c66e; color: #ffe2a0; }

@@ -13,9 +13,9 @@ function setIo(io) {
   ioRef = io;
 }
 
-function createPveArena(id) {
+function createPveArena(id, easy = false) {
   const key = String(id);
-  const a = new EnemyArena(Math.random, { mode: 'pve' });
+  const a = new EnemyArena(Math.random, { mode: 'pve', easy });
   pveArenas.set(key, a);
   return a;
 }
@@ -28,7 +28,7 @@ function removePveArena(id) {
 function arenaFor(id) {
   const p = id != null ? playerdb.get(id) : null;
   if (p && p.mode === 'pve') {
-    return pveArenas.get(String(p._id)) || createPveArena(p._id);
+    return pveArenas.get(String(p._id)) || createPveArena(p._id, !!p.easy);
   }
   return pvpArena;
 }
@@ -52,7 +52,7 @@ function initPlayerMode(record, mode, now = Date.now()) {
     record.pveCooldownUntil = 0;
     record.pveFreeUntil = 0;
     record.bossBuffUntil = 0;
-    createPveArena(record._id);
+    createPveArena(record._id, !!record.easy);
   }
   return record;
 }
