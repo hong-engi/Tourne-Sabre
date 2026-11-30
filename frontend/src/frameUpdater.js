@@ -146,7 +146,12 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
     if(result.hits.some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
     applyBookResult(me,result,performance.now());
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
-    if(count)me.skills.lastHitAt=performance.now();
+    if(count){
+      const hitNow=performance.now();
+      // First beat: landing the trigger hit opens the same 2s window the server scores ×3 in.
+      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=3000)me.skills.firstBeatUntil=hitNow+2000;
+      me.skills.lastHitAt=hitNow;
+    }
     chainRefund(me,count,performance.now());
     executeRefund(me,result.thrustKills,performance.now());
     addKills(me,kills,performance.now());

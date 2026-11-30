@@ -30,14 +30,14 @@ test('skill augments are offered only to players who brought that skill',()=>{
 });
 test('skill blades only count for players who brought the skill, with server-owned power',()=>{
  const a=new EnemyArena(()=>0);const e=a.spawn(p(),'charger');e.hp=e.hpmax=500;e.x=0;e.y=110;
- const twin={blade:'twin',sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:5};
+ const twin={blade:'twin',sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:5,skillState:{twin:true}};
  assert.equal(a.attack(p({sw_angle:0,poses:[twin]}),1000).hits.length,0,'twin blade not brought');
- assert.equal(a.attack(p({sw_angle:0,loadout:['twinBlade','giant','accel','thrust'],poses:[twin]}),1200).hits[0].damage,10,'power is 1 whatever the client says');
+ assert.equal(a.attack(p({sw_angle:0,loadout:['twinBlade','giant','accel','thrust'],poses:[twin]}),1200).hits[0].damage,8,'power is 0.75 (쌍검 split) whatever the client says');
  const turret={blade:'turret-1',sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100};
  const kit=['turret','giant','accel','thrust'];
  e.x=900;e.y=110;
  assert.equal(a.attack(p({sw_angle:0,loadout:kit,poses:[turret]}),1400).hits.length,0,'a turret pose without a position is dropped');
- assert.equal(a.attack(p({sw_angle:0,loadout:kit,poses:[{...turret,x:900,y:0}]}),1600).hits[0].damage,8,'turret deals 80%');
+ assert.equal(a.attack(p({sw_angle:0,loadout:kit,poses:[{...turret,x:900,y:0}]}),1600).hits[0].damage,10,'turret deals 100%');
 });
 test('dash slash hits harder and launches the enemy',()=>{
  const a=new EnemyArena(()=>0),player=p({sw_angle:0,skillState:{dash:true}});const e=a.spawn(player,'stalker');e.hp=e.hpmax=500;e.x=0;e.y=-110;
@@ -105,8 +105,8 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  d.damageEnemy(target,1000,String(vamp._id));assert.equal(d.attack({...vamp,sw_angle:Math.PI},1100).heal,20);
 });
 
-test('turret skills use 80% damage, including thrust, dash and copied blades',()=>{
- for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',19],[{dash:true},'turret-1',14],[{giant:true},'turret-1',11],[{},'turret-1/twin',8],[{},'turret-1/boomerang',12]]) {
+test('turret skills use 100% damage, including thrust, dash and copied blades',()=>{
+ for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',24],[{dash:true},'turret-1',18],[{giant:true},'turret-1',13],[{twin:true},'turret-1/twin',8],[{},'turret-1/boomerang',15]]) {
   const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],augments:['turretCommand'],skillState});
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   q.poses=[{blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:999}];
@@ -127,8 +127,8 @@ test('without 분신 지휘 a turret only swings its own sword',()=>{
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   return a.attack({...q,poses:[pose(blade,extra)]},1000).hits.find(h=>h.id===e.id);
  };
- assert.equal(hitOf('turret-1').damage,8,'plain 80% sword');
- assert.equal(hitOf('turret-1',{skillState:{giant:true}}).damage,8,'skill states are ignored');
+ assert.equal(hitOf('turret-1').damage,10,'plain 100% sword');
+ assert.equal(hitOf('turret-1',{skillState:{giant:true}}).damage,10,'skill states are ignored');
  assert.equal(hitOf('turret-1/twin'),undefined,'copied blades need 분신 지휘');
  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','slam']});a.nextSpawn=Infinity;
  const e=a.spawn(q,'stalker');e.x=1000;e.y=0;e.hp=e.hpmax=500;
@@ -142,11 +142,11 @@ test('two turrets slam and aftershock independently at their origins with server
  q.poses=[pose(1,900),pose(2,1400)];
  const foes=[100,1000,1500].map(x=>{const e=a.spawn(q,'stalker');e.x=x;e.y=0;e.hp=e.hpmax=500;return e;});
  const bursts=[{kind:'slam',x:0,y:0},{kind:'slam',x:900,y:0,source:'turret-1'},{kind:'slam',x:1400,y:0,source:'turret-2'}];
- a.attack({...q,bursts},1000);assert.deepEqual(foes.map(e=>e.hp),[475,480,480]);
- a.attack({...q,bursts},1200);assert.deepEqual(foes.map(e=>e.hp),[475,480,480],'repeats blocked per caster');
+ a.attack({...q,bursts},1000);assert.deepEqual(foes.map(e=>e.hp),[475,475,475]);
+ a.attack({...q,bursts},1200);assert.deepEqual(foes.map(e=>e.hp),[475,475,475],'repeats blocked per caster');
  const after=bursts.map(b=>({...b,kind:'aftershock'}));
- a.attack({...q,bursts:after},1600);assert.deepEqual(foes.map(e=>e.hp),[460,468,468]);
- a.attack({...q,bursts:after},1800);assert.deepEqual(foes.map(e=>e.hp),[460,468,468],'aftershock only once');
+ a.attack({...q,bursts:after},1600);assert.deepEqual(foes.map(e=>e.hp),[460,460,460]);
+ a.attack({...q,bursts:after},1800);assert.deepEqual(foes.map(e=>e.hp),[460,460,460],'aftershock only once');
  const b=new EnemyArena(()=>0);
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-3',x:900,y:0}]},1000).hits.length,0,'missing turret');
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-1',x:1000,y:0}]},1200).hits.length,0,'incorrect origin');
@@ -194,7 +194,7 @@ test('turret main swords inherit tip and main-hit augment hooks and keep their o
  const e=a.spawn(q,'charger',1000,{x:900,y:130});e.hp=500;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState:{giant:true}};
  const hit=a.attack({...q,poses:[pose]},1000).hits.find(h=>h.id===e.id);
- assert.equal(hit.damage,21,'80% x giant 1.33 x tip 2');assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
+ assert.equal(hit.damage,27,'100% x giant 1.33 x tip 2');assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
 });
 
 test('turret copies cast expansion skills with their exclusive augments at the turret position',()=>{
@@ -204,6 +204,6 @@ test('turret copies cast expansion skills with their exclusive augments at the t
  a.attack({...q,poses:[pose],bursts:[burst]},1000);
  const zones=a.zones.filter(z=>z.skill==='iaido');
  assert.ok(zones.length>=1&&zones.every(z=>z.len===600),'exclusive augment patches the slash');
- assert.ok(zones.every(z=>z.x===900&&z.base===8),'all effects originate at the turret and deal 80%');
+ assert.ok(zones.every(z=>z.x===900&&z.base===10),'all effects originate at the turret and deal 100%');
  const count=a.zones.length;a.attack({...q,poses:[pose],bursts:[burst]},1050);assert.equal(a.zones.length,count,'turret cooldown enforced');
 });

@@ -37,9 +37,11 @@ const BURSTS = {
   slam:{radius:260,power:2.5,push:1800},
   aftershock:{radius:170,power:1.5,push:600},
 };
+const skillDamageScale=id=>SKILLS.find(skill=>skill.id===id)?.damageScale??1;
+const TURRET_DAMAGE=skillDamageScale('turret');
 // The server owns each extra blade's damage share; the client only says
 // which blade drew which pose.
-const BLADE_POWER={back:.6,orb:.7,clone:.8,twin:1,storm:1,guard:1,turret:.8,boomerang:1.5};
+const BLADE_POWER={back:.6,orb:.7,clone:.8,twin:skillDamageScale('twinBlade'),storm:1,guard:1,turret:TURRET_DAMAGE,boomerang:1.5};
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
@@ -120,7 +122,7 @@ function bladePoses(player,arena) {
       if(summon&&(!kit.includes('turret')||!mod.own.turretCommand))continue;
       const ownerState=arena&&arena.attackState.get(String(player._id));
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
-      const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?.8:1);
+      const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE:1);
       if (!power) continue;
       const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
@@ -133,11 +135,13 @@ function bladePoses(player,arena) {
     }
     if (!bladeAllowed(blade,mod,kit)) continue;
     const turret=blade.startsWith('turret-'),local=blade.includes('/')?blade.split('/')[1]:blade;
+    const activeTwin=(q.skillState||player.skillState||{}).twin===true;
+    if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:turret?.8*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0};
+    const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:turret?TURRET_DAMAGE*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0};
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
-      pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k))pose.skillState[k]=true;
+      pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
     }
@@ -1264,14 +1268,16 @@ class EnemyArena {
       const origin={x:pose.x??player.x,y:pose.y??player.y};
       const dx=e.x-origin.x,dy=e.y-origin.y,distance=Math.hypot(dx,dy)||1;
       const turret=/^turret-\d+$/.test(blade),main=blade==='main'||turret,caster=main;
-      const skill={...(pose.skillState||player.skillState||{}),...(pose.thrustPhase?{thrust:true}:{})};
+      const coreBlade=main||blade==='twin'||blade.startsWith('storm-');
+      const skill={...(turret&&!mod.own.turretCommand?{}:(pose.skillState||player.skillState||{})),...(pose.thrustPhase?{thrust:true}:{})};
       const localY=Math.sin(pose.sw_angle)*dx+Math.cos(pose.sw_angle)*dy;
       // The tip is the outer 20% of the blade, for the main sword and every extra
       // sword orbiting the player (not orbs, dolls or blades flying on their own).
       const local=blade.split('/').pop();
       const tipBlade=caster||(pose.x==null&&!/^orb-/.test(local)&&!local.startsWith('sk-heart-'));
       const tip=tipBlade && localY < -player.r-pose.sw_r-pose.sw_h*.3;
-      let factor=caster?(turret?.8:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.33 : 1):pose.power;
+      let factor=caster?(turret?TURRET_DAMAGE:1)*(skill.thrust ? 2.4*mod.pierce : skill.dash ? 1.8*mod.momentumDamage : skill.giant ? 1.33 : 1):pose.power;
+      if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
       // 역회전 베기: the reverse sweep itself hits ×1.5 and shoves (see knockback below).
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=1.5;
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0));
@@ -1290,9 +1296,10 @@ class EnemyArena {
         if (pose.twinToken!==state.twinToken) {state.twinToken=pose.twinToken;state.twinFirst=new Set();}
         if (!state.twinFirst.has(e.id)) {state.twinFirst.add(e.id);factor*=1.5;}
       }
-      // First beat: the first hit after 3s quiet opens a 2s +200% window.
-      if (main && firstBeat) {state.firstBeatUntil=now+2000;firstBeat=false;}
-      if (main && now<(state.firstBeatUntil||0)) factor*=3;
+      // First beat: the first hit after 3s quiet opens a 2s +200% window. Twin blade
+      // and extra swords count as the body sword here, same as main.
+      if (coreBlade && firstBeat) {state.firstBeatUntil=now+2000;firstBeat=false;}
+      if (coreBlade && now<(state.firstBeatUntil||0)) factor*=3;
       // Critical hits: chance from the crit augments, x2 base damage.
       let critChance=mod.critChance+(mod.own.critTip&&tip?.3:0)+(mod.own.critExecute&&e.hp<=e.hpmax*.5?.25:0)+(mod.own.critStreak&&now<(state.critStreakUntil||0)?.3:0)+(mod.own.weakSpot?.15:0);
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
@@ -1303,11 +1310,11 @@ class EnemyArena {
         if (mod.own.critStreak) state.critStreakUntil=now+1500;
         if (mod.own.weakSpot) e.exposedUntil=now+3000;
       }
-      if (main) state.lastHitAt=now;
+      if (coreBlade) state.lastHitAt=now;
       if (riposte && main) factor*=3;
       const hook={now,main,tip,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       factor*=this.strikeHooks(player,state,mod,e,hook);
-      let damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?.8:1))));
+      let damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
       // 단두대: at or below 20% (or knocked below it by this hit) dies; bosses are exempt.
       if (mod.guillotine && TYPES[e.type].tier!=='boss' && e.hp-damage<=e.hpmax*.2) damage=Math.max(damage,e.hp);
       const at={x:e.x,y:e.y};
@@ -1325,7 +1332,7 @@ class EnemyArena {
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       if ((mod.knockback||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {const kb=blade==='sk-giantRainbow-0'?1100:560;e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;e.staggerUntil=now+250;}
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*280*invMass;e.pushVy=(e.pushVy||0)+dy/distance*280*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
-      if (main && skill.giant && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*500*invMass;e.pushVy=(e.pushVy||0)+dy/distance*500*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
+      if (main && skill.giant && e.hp>0 && invMass>0) {const knockback=SKILLS.find(s=>s.id==='giant')?.knockback??250;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       // Dash slash launches what it hits (scaled by mass).
       if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*1300*invMass;e.pushVy=(e.pushVy||0)+dy/distance*1300*invMass;e.staggerUntil=now+450;}
       if (ignited && e.hp>0) this.burn(e,id,Math.round(base*(SPELLS.find(s=>s.id==='ignite')?.burnPower??.4)),now);
@@ -1438,7 +1445,7 @@ class EnemyArena {
           const poses=blades.get(burst.source),origin=poses&&poses[poses.length-1];
           if(!origin||Math.hypot(burst.x-origin.x,burst.y-origin.y)>420)continue;
           const copy={...player,x:origin.x,y:origin.y,skillState:origin.skillState||{}};
-          this.castSkill(copy,this.combatState(burst.source,player.lv,turretStates),mod,burst,now,.8);
+          this.castSkill(copy,this.combatState(burst.source,player.lv,turretStates),mod,burst,now,TURRET_DAMAGE);
         }else this.castSkill(player,state,mod,burst,now);
       }
       else this.burst(player,state,mod,base,burst,now);
@@ -1514,7 +1521,7 @@ class EnemyArena {
       if (!/^turret-\d+$/.test(source) || !kitFor(player).includes('turret') || !mod.own.turretCommand || !['slam','aftershock'].includes(burst.kind)) return;
       const poses=bladePoses(player).get(source);
       if (!poses || !poses.length) return;
-      origin=poses[poses.length-1];scale=.8;
+      origin=poses[poses.length-1];scale=TURRET_DAMAGE;
       state.turretBursts=state.turretBursts||new Map();
       if (!state.turretBursts.has(source)) state.turretBursts.set(source,{burstAt:{},aftershockUntil:0});
       castState=state.turretBursts.get(source);

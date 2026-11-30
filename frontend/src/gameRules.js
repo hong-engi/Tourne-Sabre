@@ -31,7 +31,6 @@ const DEFAULT_STACK = 3;
 // Everything else can be owned once. `spell` limits an augment to players who
 // brought that D/F spell.
 const AUGMENTS = [
-  // Silver: big, simple boosts and the build-defining tricks.
   {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:99,description:'검 회전 속도가 +30% 증가합니다.'},
   {id:'haste',tree:'storm',name:'바람의 호흡',tier:'silver',stack:true,max:99,description:'Q·W·E·R 스킬의 재사용 대기시간이 10% 감소합니다.'},
   {id:'top',tree:'storm',name:'팽이',tier:'silver',description:'제자리에 머무르면 검 회전 속도와 공격 피해에 1초에 걸쳐 최대 ×2배가 적용됩니다. 움직이면 강화 효과가 5초에 걸쳐 사라집니다.'},
@@ -62,7 +61,7 @@ const AUGMENTS = [
   {id:'aftershock',tree:'titan',name:'여진',tier:'silver',requires:'slam',description:'내려찍기 0.6초 뒤 같은 자리에 여진이 터져 공격력의 150%에 해당하는 피해를 줍니다. 내려찍기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'wildfire',tree:'storm',name:'들불',tier:'silver',requires:'ignite',description:'불타는 적이 죽으면 주변 가까운 적 둘에게 불이 옮겨 붙습니다.'},
   {id:'frenzy',tree:'storm',name:'칼춤',tier:'silver',requires:'twinBlade',description:'쌍검을 켠 동안 적을 처치하면 지속시간이 0.5초 늘어납니다. 쌍검의 재사용 대기시간이 10% 감소합니다.'},
-  {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',description:'3초 동안 검을 맞히지 않으면 다음 적중까지 검 길이가 ×1.5배가 됩니다. 그 상태로 적을 맞히면 2초 동안 공격 피해에 ×3배가 적용됩니다.'},
+  {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',description:'3초 동안 검을 맞히지 않으면 다음 적중부터 2초 동안 검 길이가 ×1.5배, 공격 피해가 ×3배가 됩니다.'},
   {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',description:'경험치 결정이 평소의 두 배 거리에서 끌려옵니다. 경험치 획득량이 +25% 증가합니다.'},
   {id:'critEdge',tree:'lance',name:'치명 검식',tier:'silver',description:'검 적중의 치명타 확률이 +20% 증가합니다.'},
   {id:'keenEye',tree:'lance',name:'날카로운 눈',tier:'silver',stack:true,max:3,description:'치명타 확률이 +10% 증가합니다.'},
@@ -71,7 +70,6 @@ const AUGMENTS = [
   {id:'critThrust',tree:'lance',name:'정밀 찌르기',tier:'silver',requires:'thrust',description:'찌르기 적중은 언제나 치명타가 됩니다. 찌르기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',description:'5초 동안 피해를 받지 않았을 때의 체력 재생에 ×3배가 적용됩니다. 매초 최대 체력의 4.5%를 회복합니다.'},
 
-  // Gold: what used to be the rarest tier.
   {id:'turretCommand',tree:'titan',name:'분신 지휘',tier:'prismatic',requires:'turret',description:'검 포탑이 내가 쓰는 스킬을 따라 쓰고, 증강으로 얻은 추가 검도 함께 휘두릅니다.'},
   {id:'tempest',tree:'storm',name:'태풍',tier:'prismatic',requires:'accel',description:'회전 가속을 쓰는 동안 무적이 되고 주변 적을 검 범위까지 끌어당겨 돌진을 끊습니다. 지속시간이 1초 줄어들고 재사용 대기시간이 30% 감소합니다.'},
   {id:'quake',tree:'titan',name:'지각 붕괴',tier:'gold',requires:'giant',description:'거대 검을 켠 동안 검 끝으로 적을 맞히면 충격파가 터져 주변 다른 적에게 공격력의 60%를 줍니다. 거대 검의 재사용 대기시간이 20% 감소합니다.'},
@@ -94,7 +92,6 @@ const AUGMENTS = [
   {id:'extraBlade',tree:'storm',name:'추가 검',tier:'gold',description:'같은 크기의 검 1자루가 더 생겨 함께 돕니다. 검의 폭풍과 함께 고르면 검이 모두 합쳐집니다.'},
   {id:'chrono',tree:'resolve',name:'시간 왜곡',tier:'gold',description:'체력이 35% 이하일 때 주변 적과 투사체 이동 속도에 ×0.4배가 적용됩니다. 효과 범위는 바닥에 표시됩니다.'},
 
-  // Prismatic: run-changing.
   {id:'parry',tree:'resolve',name:'반사',tier:'prismatic',description:'검으로 적 투사체를 되받아쳐 날려 보냅니다. 되돌아간 투사체는 내 공격력의 150% 피해를 줍니다.'},
   {id:'orbPrism',tree:'storm',name:'구슬 성좌',tier:'prismatic',needsAugment:'orb',description:'수호 구슬이 12개로 늘어나고 0.75초마다 하나씩 다시 생깁니다. 수호 구슬을 가지고 있을 때만 나옵니다.'},
   {id:'critBurst',tree:'titan',name:'치명 폭발',tier:'prismatic',description:'치명타가 난 자리에서 폭발이 일어나 주변 다른 적에게 공격력 100% 피해를 줍니다 (0.2초 간격)'},
@@ -114,12 +111,12 @@ const AUGMENTS = [
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 피해에 ×1.5배가 적용되고 맞은 적을 밀쳐냅니다. 검 회전 속도가 빨라질수록 휘두르는 시간이 짧아집니다.'},
-  {id:'giant',name:'거대 검',cooldown:5000,duration:3000,description:'3초 동안 검 길이에 ×1.65배, 피해에 ×1.33배가 적용되고 맞은 적을 밀쳐냅니다.'},
-  {id:'accel',name:'회전 가속',cooldown:5000,duration:3000,description:'3초 동안 검 회전 속도에 ×2배가 적용됩니다.'},
+  {id:'giant',name:'거대 검',cooldown:5000,duration:3000,knockback:250,description:'3초 동안 검 길이에 ×1.65배, 피해에 ×1.33배가 적용되고 맞은 적을 밀쳐냅니다.'},
+  {id:'accel',name:'회전 가속',cooldown:5000,duration:3000,spinScale:1.5,description:'3초 동안 검 회전 속도에 ×1.5배가 적용됩니다.'},
   {id:'thrust',name:'찌르기',cooldown:3000,duration:350,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격합니다. 각 공격의 피해에 ×2.4배가 적용되고 맞은 적을 2초 동안 기절시킵니다.'},
   {id:'dash',name:'돌진 베기',cooldown:5500,duration:260,distance:320,invulnerable:660,description:'이동 방향으로 돌진하며 크게 베어 피해에 ×1.8배가 적용되고 맞은 적을 밀쳐냅니다. 돌진 중과 종료 후 0.4초 동안 무적이 됩니다.'},
-  {id:'twinBlade',name:'쌍검',cooldown:5000,duration:3000,description:'3초간 같은 크기의 검이 하나 더 돕니다.'},
-  {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,description:'6초간 제자리에서 검을 휘두르는 분신 포탑(피해 80%)을 세웁니다.'},
+  {id:'twinBlade',name:'쌍검',cooldown:5000,duration:3000,damageScale:.75,description:'3초 동안 같은 크기의 검이 하나 더 돌며, 본체 검과 추가 검의 피해에 각각 ×0.75배가 적용됩니다.'},
+  {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,damageScale:1,description:'6초 동안 제자리에서 검을 휘두르는 분신 포탑을 세웁니다. 포탑은 공격력의 100% 피해를 줍니다.'},
   {id:'boomerang',name:'부메랑',cooldown:2500,duration:900,distance:320,description:'검 하나를 이동 방향으로 던집니다. 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어듭니다.'},
   {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,description:'주변 땅을 내리쳐 공격력 250% 피해를 줍니다. 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만듭니다.'},
 ].concat(BOOK.NEW_SKILLS);

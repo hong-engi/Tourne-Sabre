@@ -66,7 +66,7 @@ function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?1.6:1);
-  const rate=mod.spin*(1+(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?2:1);
+  const rate=mod.spin*(1+(s.topCharge||0))*(1+.35*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(1,rate)));
 }
 function cooldownOf(player,id) {
@@ -260,18 +260,20 @@ export function updateWeapon(player,now,dt) {
   const topBoost=1+s.topCharge;
   const spinBoost=topBoost*(1+.35*s.bloodlust.length)*book.spin;
   const runnerBonus=mod.runner?.15+.85*(1-Math.min(1,speed/420)):0;
-  let length=(1+mod.lengthFlat+runnerBonus)*mod.lengthScale*book.length;
-  // 첫 박자: 3s without a hit swells the blade until the next hit lands.
-  const primed=mod.firstBeat&&now-(s.lastHitAt||0)>=3000;
-  if (primed) length*=1.5;
   const revMs=s.reverseDur||Q_SPIN_MS;
-  if (mod.cyclone && whirl) length*=1+1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs)));
+  const cycloneBonus=mod.cyclone && whirl ? 1.5*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revMs))) : 0;
+  let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus)*mod.lengthScale*book.length;
+  // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
+  // through the 2s ×3 window the trigger hit opens.
+  const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=3000||now<(s.firstBeatUntil||0));
+  if (primed) length*=1.5;
   if (dashing && mod.own.xE02) length*=1.4;
   player.sw_w=(giant?58:40)*mod.width;player.sw_h=(giant?165*mod.fortressLength:100)*length;player.sw_r=bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
-  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.33:1)*(whirl&&!thrust&&!dashing?1.5:1)*topBoost*cycloneDamage;
+  const twinPower=skillDef('twinBlade').damageScale;
+  player.attackMultiplier=(thrust?2.4*mod.pierce:dashing?1.8*mod.momentumDamage:giant?1.33:1)*(whirl&&!thrust&&!dashing?1.5:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?2:1)*s.direction*mod.spin*spinBoost)*spinSlow;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?skillDef('accel').spinScale:1)*s.direction*mod.spin*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*155*mod.reach;
@@ -298,16 +300,16 @@ export function updateWeapon(player,now,dt) {
   player.hpCapRatio=mod.hpCapRatio;
   player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
   // Every blade drawn this frame; the server re-checks each one's hits.
-  const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
+  const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
-  if (twin && !mod.own.xR01) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
+  if (twin && !mod.own.xR01) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
   for (let i=0;i<mod.extraBlades;i++) around.push({blade:`storm-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
   if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r,sw_w:player.sw_w*.5,sw_h:player.sw_h,power:.6});
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
   if (twin && mod.own.xR01) {
     s.twinAngle=((s.twinAngle??player.sw_angle+Math.PI)+player.sw_speed*dt)%(Math.PI*2);
-    blades.push({blade:'twin',sw_angle:s.twinAngle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1,twinToken:s.twinToken});
+    blades.push({blade:'twin',sw_angle:s.twinAngle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower,twinToken:s.twinToken});
   }
   s.orbAngle=(s.orbAngle+dt*2.4*s.direction)%(Math.PI*2);
   // The server says which orb slots are up; popped ones leave a gap.
@@ -334,7 +336,7 @@ export function updateWeapon(player,now,dt) {
     const command=mod.own.turretCommand;
     for (const blade of copy.blades) if (command||blade.blade==='main') blades.push({...blade,
       blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
-      x:blade.x??t.x,y:blade.y??t.y,power:blade.power*.8,
+      x:blade.x??t.x,y:blade.y??t.y,power:blade.power*skillDef('turret').damageScale,
       ...(blade.blade==='main'?{born:t.born,until:t.until,duration:t.duration}:{})});
     const bursts=copy.skills.bursts.splice(0),events=copy.skills.events.splice(0);
     if (command) {for (const burst of bursts) s.bursts.push({...burst,source:`turret-${t.id}`});s.events.push(...events);}

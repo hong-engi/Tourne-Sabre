@@ -13,7 +13,7 @@ test('reversal persists, cooldown prevents repeated toggles', () => {
 test('giant and haste stack and expire without permanently changing the weapon', () => {
   const p = player(); activate(p,'KeyW',100); activate(p,'KeyE',100);
   updateWeapon(p,200,1/30);
-  expect(p.sw_h).toBe(165); expect(p.sw_speed).toBeCloseTo(Math.PI*2);
+  expect(p.sw_h).toBe(165); expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
   updateWeapon(p,3300,1/30);
   expect(p.sw_h).toBe(100); expect(p.sw_w).toBe(40); expect(p.sw_speed).toBe(Math.PI);
 });
@@ -89,7 +89,46 @@ test('질주 칼날 adds +100% blade length at rest and +15% at full speed, stac
   updateWeapon(p,400,0);
   expect(p.sw_h).toBeCloseTo(230);
 });
+test('첫 박자 swells the blade while waiting and keeps it swollen through the 2s hit window',()=>{
+  const p=player();p.augments=['firstBeat'];
+  updateWeapon(p,3100,0);
+  expect(p.sw_h).toBeCloseTo(150);
+  p.skills.lastHitAt=3100;p.skills.firstBeatUntil=5100;
+  updateWeapon(p,3200,0);
+  expect(p.sw_h).toBeCloseTo(150);
+  updateWeapon(p,5101,0);
+  expect(p.sw_h).toBe(100);
+});
 const loadoutPlayer=(skills,spells=['blink','heal'])=>{const p=player();p.loadout=skills;p.spells=spells;p.augments=[];p.sw_angle=0;return p;};
+test('쌍검 reduces both swords to 75%, preserves other blades and restores the main sword on expiry',()=>{
+  for(const augments of [['doubleEdge'],['doubleEdge','xR01']]) {
+    const p=loadoutPlayer(['twinBlade','giant','accel','turret']);p.augments=augments;
+    activate(p,'KeyQ',0);activate(p,'KeyW',0);activate(p,'KeyE',0);updateWeapon(p,100,0);
+    expect(p.blades.find(b=>b.blade==='main').power).toBe(.75);
+    expect(p.blades.find(b=>b.blade==='twin').power).toBe(.75);
+    expect(p.blades.find(b=>b.blade==='back').power).toBe(.6);
+    expect(p.attackMultiplier).toBeCloseTo(1.33*.75);
+    expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
+    updateWeapon(p,3000,0);
+    expect(p.blades.find(b=>b.blade==='twin')).toBeUndefined();
+    expect(p.blades.find(b=>b.blade==='main').power).toBe(1);
+    expect(p.attackMultiplier).toBe(1);
+  }
+});
+test('회전 가속 shortens reverse with its 1.5 spin multiplier',()=>{
+  const p=player();activate(p,'KeyE',0);activate(p,'KeyQ',0);
+  expect(p.skills.reverseDur).toBe(200);
+});
+test('검 포탑 deals full power and keeps both copied 쌍검 swords at 75%',()=>{
+  const p=loadoutPlayer(['turret','twinBlade','giant','accel']);p.augments=['turretCommand'];
+  activate(p,'KeyQ',0);updateWeapon(p,50,0);
+  expect(p.blades.find(b=>b.blade==='turret-1').power).toBe(1);
+  activate(p,'KeyW',100);updateWeapon(p,150,0);
+  expect(p.blades.find(b=>b.blade==='turret-1').power).toBe(.75);
+  expect(p.blades.find(b=>b.blade==='turret-1/twin').power).toBe(.75);
+  updateWeapon(p,3100,0);
+  expect(p.blades.find(b=>b.blade==='turret-1').power).toBe(1);
+});
 test('skills follow the loadout: any skill on any key, state keyed by skill id',()=>{
   const p=loadoutPlayer(['slam','thrust','dash','turret']);
   expect(activate(p,'KeyW',100)).toBe('thrust');expect(p.skills.until.thrust).toBe(450);
@@ -175,7 +214,7 @@ test('turrets cast twin blade and boomerang from their own fixed position',()=>{
   expect(p.blades.find(b=>b.blade==='turret-1')).toMatchObject({x:50,y:60});
   expect(p.blades.find(b=>b.blade==='turret-1/twin')).toBeUndefined();
   updateWeapon(p,550,.02);
-  expect(p.blades.find(b=>b.blade==='turret-1/boomerang')).toMatchObject({x:370,y:60,power:1.2000000000000002});
+  expect(p.blades.find(b=>b.blade==='turret-1/boomerang')).toMatchObject({x:370,y:60,power:1.5});
   updateWeapon(p,990,.02);
   expect(p.blades.find(b=>b.blade==='turret-1/boomerang').x).toBeLessThan(80);
   updateWeapon(p,6100,.02);expect(p.blades.some(b=>b.blade.startsWith('turret-'))).toBe(false);
