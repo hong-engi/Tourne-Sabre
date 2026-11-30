@@ -6,9 +6,9 @@ const API='http://localhost:8080/lab';
 export const IDEA_STATUS=[['review','검토 중'],['apply','적용 요청'],['hold','보류']];
 const TIERS=[['','등급 미정'],['silver','실버'],['gold','골드'],['prismatic','프리즘'],['transcendent','초월']];
 
-export function filterIdeas(ideas,{query='',status='all'}){
+export function filterIdeas(ideas,{query='',status='all',source='all'}){
   const q=query.trim().toLowerCase();
-  return ideas.filter(i=>(status==='all'||(i.status||'review')===status)&&
+  return ideas.filter(i=>(status==='all'||(i.status||'review')===status)&&(source==='all'||i.source===source)&&
     (!q||[i.id,i.name,i.group,i.effect,i.feedback].some(s=>s&&s.toLowerCase().includes(q))));
 }
 
@@ -36,10 +36,29 @@ function DraftField({value,onSave,...props}){
   </>;
 }
 
+// Memoized so saving one card does not re-render the hundreds of others.
+const IdeaCard=React.memo(function IdeaCard({idea:i,save,pick}){
+  return <li className={`idea-card ${i.status||'review'}`}>
+    <div className="idea-head">
+      <span className="idea-no">{i.id}</span>
+      <b>{i.name}</b>
+      <select className="lab-select" aria-label={`${i.name} 등급`} value={i.tier||''} onChange={e=>pick(i.id,{tier:e.target.value})}>
+        {TIERS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
+      </select>
+      <select className="lab-select" aria-label={`${i.name} 상태`} value={i.status||'review'} onChange={e=>pick(i.id,{status:e.target.value})}>
+        {IDEA_STATUS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
+      </select>
+    </div>
+    <DraftField className="idea-effect" rows={3} aria-label={`${i.name} 효과`} value={i.effect} onSave={effect=>save(i.id,{effect})}/>
+    <DraftField className="idea-feedback" rows={2} aria-label={`${i.name} 피드백`} placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/>
+  </li>;
+});
+
 export default function AugmentIdeas(){
   const [ideas,setIdeas]=useState([]);
   const [query,setQuery]=useState('');
   const [status,setStatus]=useState('all');
+  const [source,setSource]=useState('all');
   const [error,setError]=useState(null);
 
   useEffect(()=>{
@@ -53,40 +72,33 @@ export default function AugmentIdeas(){
     const saved=await res.json();
     setIdeas(list=>list.map(i=>i.id===id?saved:i));
   },[]);
-  const pick=(id,patch)=>save(id,patch).then(()=>setError(null)).catch(()=>setError('저장하지 못했습니다.'));
+  const pick=useCallback((id,patch)=>save(id,patch).then(()=>setError(null)).catch(()=>setError('저장하지 못했습니다.')),[save]);
 
   // Status and search decide which cards show; typing feedback must not hide the card being typed in.
-  const shown=filterIdeas(ideas,{query,status});
-  const count=k=>filterIdeas(ideas,{status:k}).length;
+  const shown=filterIdeas(ideas,{query,status,source});
+  const count=k=>filterIdeas(ideas,{status:k,source}).length;
+  const sources=[...new Set(ideas.map(i=>i.source))];
   let lastGroup='';
   return <>
     <div className="lab-toolbar">
       <div className="lab-tabs" role="tablist" aria-label="아이디어 상태">
         {[['all','전체'],...IDEA_STATUS].map(([k,l])=><button key={k} role="tab" aria-selected={status===k} className={status===k?'on':''} onClick={()=>setStatus(k)}>{l}<em>{count(k)}</em></button>)}
       </div>
+      <select className="lab-select" value={source} onChange={e=>setSource(e.target.value)} aria-label="아이디어 묶음">
+        <option value="all">모든 묶음</option>
+        {sources.map(k=><option key={k} value={k}>{k} ({ideas.filter(i=>i.source===k).length})</option>)}
+      </select>
       <input className="lab-search" type="search" placeholder="이름·효과·피드백 검색" value={query} onChange={e=>setQuery(e.target.value)} aria-label="증강 아이디어 검색"/>
       <span className="lab-hint codex-count">자동 저장 · <code>AUGMENT_IDEAS.json</code></span>
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
     <ul className="lab-grid idea-grid">
       {shown.map(i=>{
-        const head=i.group!==lastGroup?(lastGroup=i.group):null;
+        const title=`${i.source} · ${i.group}`;
+        const head=title!==lastGroup?(lastGroup=title):null;
         return <React.Fragment key={i.id}>
           {head&&<li className="codex-group"><h2>{head}</h2></li>}
-          <li className={`idea-card ${i.status||'review'}`}>
-            <div className="idea-head">
-              <span className="idea-no">{i.id}</span>
-              <b>{i.name}</b>
-              <select className="lab-select" aria-label={`${i.name} 등급`} value={i.tier||''} onChange={e=>pick(i.id,{tier:e.target.value})}>
-                {TIERS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
-              </select>
-              <select className="lab-select" aria-label={`${i.name} 상태`} value={i.status||'review'} onChange={e=>pick(i.id,{status:e.target.value})}>
-                {IDEA_STATUS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
-              </select>
-            </div>
-            <DraftField className="idea-effect" rows={3} aria-label={`${i.name} 효과`} value={i.effect} onSave={effect=>save(i.id,{effect})}/>
-            <DraftField className="idea-feedback" rows={2} aria-label={`${i.name} 피드백`} placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/>
-          </li>
+          <IdeaCard idea={i} save={save} pick={pick}/>
         </React.Fragment>;
       })}
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}

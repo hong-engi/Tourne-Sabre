@@ -149,7 +149,7 @@
 .codex-coeffs .lab-hint{grid-column:1/-1}
 
 .idea-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
-.lab-grid li.idea-card{display:flex;flex-direction:column;gap:6px;padding:10px;background:#111e24;border:1px solid #1d2e36;border-radius:8px;content-visibility:visible}
+.lab-grid li.idea-card{display:flex;flex-direction:column;gap:6px;padding:10px;background:#111e24;border:1px solid #1d2e36;border-radius:8px;contain-intrinsic-size:auto 360px auto 190px}
 .lab-grid li.idea-card.apply{border-color:#c4eca6}
 .lab-grid li.idea-card.hold{opacity:.6}
 .idea-head{display:flex;align-items:center;gap:8px}
