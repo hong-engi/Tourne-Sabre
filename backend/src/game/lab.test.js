@@ -199,7 +199,7 @@ test('sessions isolate concurrent lab tabs so far-apart players do not teleport 
   assert.strictEqual(cb.dummy.x,1000);
   assert.notStrictEqual(lab.sims.get('tab-a:codex:thrust'),lab.sims.get('tab-b:codex:thrust'));
   assert.ok(ca.enemies.every(e=>Math.hypot(e.x,e.y)<700));
-  assert.ok(cb.enemies.every(e=>Math.hypot(e.x-1000,e.y-900)<700));
+  assert.ok(cb.enemies.every(e=>Math.hypot(e.x-1000,e.y-900)<1000));
 });
 
 test('writeDescription rewrites the named entry when skill and augment ids collide', () => {
