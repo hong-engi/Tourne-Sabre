@@ -1,6 +1,7 @@
 // Lab 증강 아이디어 tab (?lab&tab=augmentIdea): unimplemented augment drafts
 // from AUGMENT_IDEAS.json that the user refines before they are applied.
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {commitThen} from './CodexLab';
 
 const API='http://localhost:8080/lab';
 export const IDEA_STATUS=[['review','검토 중'],['apply','적용 요청'],['hold','보류']];
@@ -36,23 +37,67 @@ function DraftField({value,onSave,...props}){
   </>;
 }
 
+const labelOf=(list,key)=>list.find(([k])=>k===key)?.[1];
+
 // Memoized so saving one card does not re-render the hundreds of others.
-const IdeaCard=React.memo(function IdeaCard({idea:i,save,pick}){
-  return <li className={`idea-card ${i.status||'review'}`}>
-    <div className="idea-head">
-      <span className="idea-no">{i.id}</span>
-      <b>{i.name}</b>
-      <select className="lab-select" aria-label={`${i.name} 등급`} value={i.tier||''} onChange={e=>pick(i.id,{tier:e.target.value})}>
-        {TIERS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
-      </select>
-      <select className="lab-select" aria-label={`${i.name} 상태`} value={i.status||'review'} onChange={e=>pick(i.id,{status:e.target.value})}>
-        {IDEA_STATUS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
-      </select>
-    </div>
-    <DraftField className="idea-effect" rows={3} aria-label={`${i.name} 효과`} value={i.effect} onSave={effect=>save(i.id,{effect})}/>
-    <DraftField className="idea-feedback" rows={2} aria-label={`${i.name} 피드백`} placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/>
+const IdeaCard=React.memo(function IdeaCard({idea:i,onOpen}){
+  const status=i.status||'review';
+  return <li>
+    <button className={`lab-card idea-card ${status}`} data-idea={i.id} onClick={()=>onOpen(i.id)}>
+      <span className="lab-card-title">
+        <span className="idea-no">{i.id}</span>
+        <b>{i.name}</b>
+        {status!=='review'&&<span className="lab-tier">{labelOf(IDEA_STATUS,status)}</span>}
+        {i.tier&&<span className={`lab-tier codex-${i.tier}`}>{labelOf(TIERS,i.tier)}</span>}
+      </span>
+      <span className="lab-card-sub codex-desc">{i.effect}</span>
+      {i.feedback&&<span className="codex-fb">{i.feedback}</span>}
+    </button>
   </li>;
 });
+
+function IdeaDetail({idea:i,position,save,pick,onStep,onClose}){
+  useEffect(()=>{
+    const onKey=e=>{
+      if(e.isComposing&&!e.metaKey)return;
+      if(e.target.closest?.('.lab-idea'))return;
+      if(e.key==='Escape'){e.preventDefault();commitThen(e.target,onClose);}
+      else if(e.metaKey&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
+        e.preventDefault();
+        const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
+        commitThen(e.target,()=>onStep(delta));
+      }
+    };
+    window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
+  },[onStep,onClose]);
+  return <div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${i.name} 아이디어`}>
+    <header className="lab-modal-bar">
+      <div className="lab-modal-title">
+        <h2>{i.name}</h2>
+        <code>{i.id} · {i.source} · {i.group}</code>
+      </div>
+      <div className="lab-modal-controls">
+        <select aria-label="등급" value={i.tier||''} onChange={e=>{pick(i.id,{tier:e.target.value});e.target.blur();}}>
+          {TIERS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
+        </select>
+        <select aria-label="상태" value={i.status||'review'} onChange={e=>{pick(i.id,{status:e.target.value});e.target.blur();}}>
+          {IDEA_STATUS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
+        </select>
+        <span className="lab-hint">{position}</span>
+        <div className="lab-nav">
+          <button className="lab-ghost" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">←</button>
+          <button className="lab-ghost" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">→</button>
+        </div>
+        <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
+      </div>
+    </header>
+    <div className="idea-detail">
+      <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>
+      <label>피드백<DraftField className="idea-feedback" rows={10} autoFocus placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/></label>
+      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · Esc 목록</p>
+    </div>
+  </div>;
+}
 
 export default function AugmentIdeas(){
   const [ideas,setIdeas]=useState([]);
@@ -74,10 +119,31 @@ export default function AugmentIdeas(){
   },[]);
   const pick=useCallback((id,patch)=>save(id,patch).then(()=>setError(null)).catch(()=>setError('저장하지 못했습니다.')),[save]);
 
-  // Status and search decide which cards show; typing feedback must not hide the card being typed in.
+  const [selected,setSelected]=useState(()=>new URLSearchParams(window.location.search).get('item'));
+  const lastOpen=useRef(null);
+  useEffect(()=>{
+    const url=new URL(window.location.href);
+    if(selected)url.searchParams.set('item',selected);else url.searchParams.delete('item');
+    window.history.replaceState(null,'',url);
+    if(selected)lastOpen.current=selected;
+    else if(lastOpen.current)document.querySelector(`[data-idea="${lastOpen.current}"]`)?.scrollIntoView?.({block:'center'});
+  },[selected]);
+
   const shown=filterIdeas(ideas,{query,status,source});
   const count=k=>filterIdeas(ideas,{status:k,source}).length;
   const sources=[...new Set(ideas.map(i=>i.source))];
+  // The open item stays in the sequence even after an edit drops it from the filter.
+  const matching=new Set(shown);
+  const sequence=ideas.filter(i=>i.id===selected||matching.has(i));
+  const index=sequence.findIndex(i=>i.id===selected);
+  const current=sequence[index];
+  const sequenceRef=useRef(sequence);
+  sequenceRef.current=sequence;
+  const step=useCallback(delta=>setSelected(id=>{
+    const list=sequenceRef.current,at=list.findIndex(i=>i.id===id);
+    return at<0?id:list[(at+delta+list.length)%list.length].id;
+  }),[]);
+  const close=useCallback(()=>setSelected(null),[]);
   let lastGroup='';
   return <>
     <div className="lab-toolbar">
@@ -92,16 +158,17 @@ export default function AugmentIdeas(){
       <span className="lab-hint codex-count">자동 저장 · <code>AUGMENT_IDEAS.json</code></span>
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
-    <ul className="lab-grid idea-grid">
+    <ul className={`lab-grid idea-grid${current?' hidden':''}`}>
       {shown.map(i=>{
         const title=`${i.source} · ${i.group}`;
         const head=title!==lastGroup?(lastGroup=title):null;
         return <React.Fragment key={i.id}>
           {head&&<li className="codex-group"><h2>{head}</h2></li>}
-          <IdeaCard idea={i} save={save} pick={pick}/>
+          <IdeaCard idea={i} onOpen={setSelected}/>
         </React.Fragment>;
       })}
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
+    {current&&<IdeaDetail key={current.id} idea={current} position={`${index+1} / ${sequence.length}`} save={save} pick={pick} onStep={step} onClose={close}/>}
   </>;
 }
