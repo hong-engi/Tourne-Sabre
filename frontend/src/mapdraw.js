@@ -441,7 +441,8 @@ function trailStyle(p,time){
 }
 // Draw one blade (or orb) with its afterimage trail. `paint` draws it at the
 // current rotation; poses are recorded per key so each blade keeps its trail.
-function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint){
+// A separate current painter keeps ignite's glow off every afterimage.
+function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=paint){
   if(!reduced){
     const trail=trails.get(key)||{poses:[]};
     trails.set(key,trail);trail.seen=time;
@@ -459,15 +460,20 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint){
     }
     trail.poses.push({t:time,angle,radius,w,h});
   }
-  ctx.save();ctx.rotate(-angle);paint(ctx,w,h,radius);ctx.restore();
+  ctx.save();ctx.rotate(-angle);paintCurrent(ctx,w,h,radius);ctx.restore();
 }
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
+const paintIgnitedSabre=(ctx,w,h,radius)=>{
+  ctx.save();ctx.shadowColor='#ff7a2a';ctx.shadowBlur=16;
+  paintSabre(ctx,w,h,radius);ctx.restore();
+};
 const paintSaintSabre=(ctx,w,h,radius)=>sprite(ctx,sprites.saintSabre?'saintSabre':'sabre',-w/2,-radius-h/2,w,h);
 const paintOrb=(ctx,w,h,radius)=>{circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-  trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre);
+  const paintCurrent=p.combatState?.ignite&&!reduced?paintIgnitedSabre:paintSabre;
+  trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.ignite)burningBlade(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced);
   if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h);
@@ -526,7 +532,9 @@ function extraBlades(ctx,p,time,reduced){
     // T-01 rainbow swords: all swords shimmer with rainbow hues (quantized for sprite cache hits).
     const isRainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
     if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-    trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},orb?paintOrb:paintSabre);
+    const paint=orb?paintOrb:paintSabre;
+    const paintCurrent=!orb&&p.combatState?.ignite&&!reduced?paintIgnitedSabre:paint;
+    trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
     if(isRainbow)ctx.restore();
     if(!orb&&p.combatState?.ignite)burningBlade(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced);
     if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h);
@@ -683,8 +691,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
     ctx.save();ctx.translate(0,height*.25);
     skillZoneFx.flames(ctx,width*.7,height*.65,time,reduced);ctx.restore();
   }
-  // Flames carry ignite's colour. A live blur here also blurs every blade
-  // afterimage and flame path, multiplying the cost on mobile GPUs.
+  // Ignite's glow is scoped to each current blade; trails and flames stay sharp.
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){
     ctx.save();ctx.globalAlpha*=.25;blade(ctx,p,time,reduced);ctx.restore();

@@ -10,30 +10,35 @@ jest.mock('./map', () => ({map: {
 // Track canvas state through real renderer calls, including save/restore.
 function recordingContext() {
   let state = {globalAlpha: 1, filter: 'none', shadowBlur: 0};
-  const stack = [], blurred = [], hues = new Set(), fills = [];
+  const stack = [], hues = new Set(), fills = [], images = [];
   const methods = {
     save: () => stack.push({...state}),
     restore: () => {state = stack.pop();},
     getTransform: () => ({a: 1, b: 0}),
     measureText: () => ({width: 40}),
     createRadialGradient: () => ({addColorStop() {}}),
-    fill: () => fills.push(state.fillStyle),
+    fill: () => fills.push({color: state.fillStyle, blur: state.shadowBlur}),
+    drawImage: () => images.push({...state}),
   };
   const ctx = new Proxy({}, {
     get: (_, key) => key in methods ? methods[key] : key in state ? state[key] : () => {},
     set: (_, key, value) => {
       state[key] = value;
-      if (key === 'shadowBlur' && value > 0 && state.shadowColor === '#ff7a2a') blurred.push(value);
       if (key === 'filter' && value.startsWith('hue-rotate(')) hues.add(value);
       return true;
     },
   });
-  return {ctx, blurred, hues, fills};
+  return {ctx, hues, fills, images};
 }
 
 beforeEach(resetEffects);
+afterEach(() => jest.restoreAllMocks());
 
-test('ignite keeps flames on the main and extra blade without blurring their trails', () => {
+test('ignite glows only on current blades while trails and flames stay unblurred', () => {
+  jest.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+  jest.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(64);
+  jest.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(128);
+  jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({drawImage() {}}));
   const p = new Player('Mobile');
   p.combatState = {ignite: true, fast: true};
   p.blades = [{blade: 'twin', sw_angle: Math.PI, sw_r: 65, sw_w: 40, sw_h: 100}];
@@ -42,8 +47,13 @@ test('ignite keeps flames on the main and extra blade without blurring their tra
     p.sw_angle += .2;
     draw(recording.ctx, p, {width: 390, height: 844, dpr: 1.5}, frame * 16.67, false);
   }
-  expect(recording.blurred).toEqual([]);
-  expect(recording.fills.filter(fill => fill === 'rgba(255,104,42,.55)')).toHaveLength(20 * 2 * 5);
+  const glowing = recording.images.filter(image => image.shadowColor === '#ff7a2a' && image.shadowBlur > 0);
+  expect(glowing).toHaveLength(20 * 2);
+  expect(glowing.every(image => image.globalAlpha === 1)).toBe(true);
+  expect(recording.images.some(image => image.globalAlpha < 1 && image.shadowBlur === 0)).toBe(true);
+  const flames = recording.fills.filter(fill => fill.color === 'rgba(255,104,42,.55)');
+  expect(flames).toHaveLength(20 * 2 * 5);
+  expect(flames.every(fill => fill.blur === 0)).toBe(true);
 });
 
 test('rainbow blades reuse a bounded set of sprite tints across an entire hue cycle', () => {
