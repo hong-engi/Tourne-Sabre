@@ -58,7 +58,7 @@
 .lab-note{display:flex;flex-direction:column;gap:6px;flex:1}
 .lab-note-head{display:flex;align-items:center;gap:10px}
 .lab-note-head label{font-weight:600}
-.lab-saved{margin-left:auto;font-size:12px;color:#8fa59a}
+.lab-saved{margin-left:auto;font-size:12px;color:#8fa59a;white-space:nowrap;min-width:5em;text-align:right}
 .lab-saved.error{color:#ff9b87}
 .lab-saved.dirty{color:#e6c87f}
 .lab-note textarea{min-height:180px;flex:1;resize:vertical;background:#0c161c;color:#e4e9df;border:1px solid #22363f;border-radius:6px;padding:10px;font:inherit;line-height:1.55}
@@ -164,8 +164,10 @@
 .lab-card.idea-card.hold{opacity:.6}
 .idea-no{color:#6f857a;font-size:12px;font-variant-numeric:tabular-nums}
 .idea-reviewed{color:#c4eca6;font-size:12px;white-space:nowrap}
-.idea-detail{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:820px;margin:0 auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px}
+.idea-detail{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;width:100%;max-width:820px;margin:0 auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px}
 .idea-detail label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.draft-field{position:relative;display:block}
+.draft-field .lab-saved{position:absolute;right:10px;bottom:8px;margin:0;pointer-events:none}
 .idea-detail textarea{width:100%;resize:vertical;background:#0c161c;color:#e4e9df;border:1px solid #22363f;border-radius:6px;padding:12px;font:inherit;font-weight:400;font-size:16px;line-height:1.6}
 li.idea-item{position:relative}
 .idea-item .lab-card-title{padding-right:84px}

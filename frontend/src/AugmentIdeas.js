@@ -28,13 +28,13 @@ function DraftField({value,onSave,...props}){
     catch(err){sent.current=before;setState('error');}
   },[]);
   useEffect(()=>()=>{flush();},[flush]);
-  return <>
+  return <span className="draft-field">
     <textarea {...props} value={text}
       onChange={e=>{latest.current=e.target.value;setText(e.target.value);setState('dirty');clearTimeout(timer.current);timer.current=setTimeout(flush,700);}}
       onBlur={flush}
       onKeyDown={e=>{if((e.metaKey||e.ctrlKey)&&(e.key==='s'||e.key==='Enter')){e.preventDefault();flush();}}}/>
     {state!=='saved'&&<span className={`lab-saved ${state}`}>{state==='error'?'저장 실패':'입력 중'}</span>}
-  </>;
+  </span>;
 }
 
 const labelOf=(list,key)=>list.find(([k])=>k===key)?.[1];
