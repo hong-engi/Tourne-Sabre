@@ -176,17 +176,9 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
     const charged = Boolean(skill && skill.charges !== undefined);
     const state = paused ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
     const cooldown = skill ? skill.cooldown : spec.cooldown;
-    const duration = skill ? skill.duration : spec.duration;
     const activeRemaining = skill ? skill.activeRemaining : 0;
     const recharge = skill ? skill.rechargeRemaining : 0;
     const charging = charged && skill.charges < (skill.maxCharges || 2) && recharge > 0;
-    const progress = state === 'active'
-      ? Math.max(0, Math.min(1, activeRemaining / (duration || 1)))
-      : state === 'cooldown'
-        ? 1 - remaining / cooldown
-        : charged && recharge > 0
-          ? 1 - recharge / cooldown
-          : 1;
     const blocked = paused || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
     const timer = state === 'active'
       ? `${(activeRemaining / 1000).toFixed(1)}s`
@@ -221,9 +213,6 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
         </span>
         <span className="touch-skill-name">{spec.name}</span>
         <SkillTooltip id={tooltipId} className="touch-skill-tooltip" description={description} cooldown={cooldown} />
-        <span className="skill-timer-track" aria-hidden="true">
-          <span style={{width: `${Math.max(0, Math.min(1, progress)) * 100}%`}} />
-        </span>
       </button>
     );
   };

@@ -27,7 +27,8 @@ afterEach(() => {delete global.mockHudExtra;jest.clearAllMocks();jest.restoreAll
 test('a blank name joins with a random adjective+noun nickname and allows re-entry', async () => {
   jest.spyOn(Math,'random').mockReturnValue(0);
   render(<App/>);
-  expect(screen.getByRole('heading', {level: 1})).toHaveTextContent('One blade.');
+  expect(screen.queryByRole('heading', {level: 1})).not.toBeInTheDocument();
+  expect(screen.getByPlaceholderText('CHOOSE YOUR NAME')).toBeInTheDocument();
   const enter = screen.getByRole('button', {name: /enter the arena/i});
   expect(enter).toBeEnabled();
   expect(screen.getByLabelText('CHOOSE YOUR NAME')).not.toBeRequired();

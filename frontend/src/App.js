@@ -29,6 +29,7 @@ export default function App() {
   const myref = useRef({});
   const [active, setActive] = useState(false);
   const [lastRun, setLastRun] = useState(takeSavedRun);
+  const [moveHint, setMoveHint] = useState(false);
   const [hud, setHud] = useState(null);
   const [connected, setConnected] = useState(false);
   const [switching, setSwitching] = useState(false);
@@ -113,6 +114,21 @@ export default function App() {
     if (paused) setManualPause(false);
   }, [memo]);
 
+  // Movement hint shown on entering the arena; it goes away on the first move or after a few seconds.
+  useEffect(() => {
+    if (!active) { setMoveHint(false); return undefined; }
+    setMoveHint(true);
+    const hide = () => setMoveHint(false);
+    const timer = setTimeout(hide, 6000);
+    const onKey = e => { if (/^Arrow/.test(e.key)) hide(); };
+    window.addEventListener('keydown', onKey);
+    return () => { clearTimeout(timer); window.removeEventListener('keydown', onKey); };
+  }, [active]);
+  const onJoystickMove = useCallback((x, y) => {
+    if (x || y) setMoveHint(false);
+    setJoystickMove(x, y);
+  }, []);
+
   useEffect(() => {
     if (!active || !hud) return;
     const onKeyDown = e => {
@@ -148,29 +164,25 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
-    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><section className="lobby-card" aria-labelledby="lobby-title">
-      <div className="eyebrow lobby-kicker"><span/> MULTIPLAYER SURVIVAL</div>
+    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
-      <h1 id="lobby-title">{lastRun ? 'Reign Ended' : <>One blade.<br/><em>Endless motion.</em></>}</h1>
+      {lastRun && <h1 id="lobby-title">Reign Ended</h1>}
       {lastRun && <p className="run-summary" role="status">
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
       <Textbox disabled={!connected} autoCast={autoCast} onAutoCastChange={handleAutoCastChange} onJoin={() => {setActive(true); setLastRun(null);}}/>
-      <div className="lobby-rules">
-        <span><b>01</b> {touchMode ? '왼손 조이스틱 이동' : '방향키로 이동'}</span>
-        <span><b>02</b> {touchMode ? '오른손 스킬 터치' : 'QWER · DF 스킬'}</span>
-        {detectedTouch && <button type="button" className="control-mode-toggle" onClick={toggleTouchMode} aria-pressed={touchMode}>
+      {detectedTouch && <div className="lobby-rules">
+        <button type="button" className="control-mode-toggle" onClick={toggleTouchMode} aria-pressed={touchMode}>
           {touchMode ? '터치 패드 ON' : '모바일 패드'}
-        </button>}
-      </div>
+        </button>
+      </div>}
     </section></div>}
+
+    {active && moveHint && <div className="move-hint" role="status">{touchMode ? '왼손 조이스틱으로 이동' : '방향키로 이동'}</div>}
 
     {active && hud && <div className="mode-hud" aria-label="게임 모드 상태">
       <div className="mode-hud-row">
-        {detectedTouch && <button type="button" className={`mode-switch-btn control-toggle-btn${touchMode ? ' control-toggle-on' : ''}`} onClick={toggleTouchMode} aria-pressed={touchMode} title="조작 방식 전환 (터치 조이스틱 / 키보드)">
-          {touchMode ? '터치 ON' : '터치'}
-        </button>}
         <span className={`mode-badge ${isPvp?'mode-pvp':'mode-pve'}`}>{isPvp ? 'PvP 멀티' : 'PvE 솔로'}</span>
         {!isPvp ? (
           <button type="button" className="mode-switch-btn" disabled={switching} onClick={()=>handleModeSwitch('pvp')}>
@@ -188,7 +200,7 @@ export default function App() {
     </div>}
 
     {active && hud && (touchMode
-      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={setJoystickMove} onActivate={activateSkill}/>
+      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={onJoystickMove} onActivate={activateSkill}/>
       : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
     )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">

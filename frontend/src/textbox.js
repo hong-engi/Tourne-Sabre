@@ -44,8 +44,8 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
     }
   }
   return <form className="join-form" onSubmit={submit}>
-    <label htmlFor="player-name">CHOOSE YOUR NAME</label>
-    <input id="player-name" placeholder="Leave blank for a random name" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={joining}/>
+    <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
+    <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={joining}/>
     <div className="mode-select" role="group" aria-label="게임 모드 선택">
       <button type="button" className={`mode-option ${mode==='pve'?'mode-selected':''}`} onClick={()=>setMode('pve')} disabled={joining}>
         <strong>PvE 솔로</strong>
