@@ -79,11 +79,14 @@ function IdeaDetail({idea:i,position,error,save,pick,onStep,onClose,onDelete}){
       else if(e.metaKey&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
         e.preventDefault();
         const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
-        commitThen(e.target,()=>onStep(delta));
+        commitThen(e.target,()=>{
+          if((i.status||'review')==='review')pick(i.id,{status:'apply'});
+          onStep(delta);
+        });
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
-  },[onStep,onClose,onDelete,pick,i.id]);
+  },[onStep,onClose,onDelete,pick,i.id,i.status]);
   return <div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${i.name} 아이디어`}>
     <header className="lab-modal-bar">
       <div className="lab-modal-title">
