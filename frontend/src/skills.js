@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {AUGMENT_VALS:V,modifiers,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
+const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById}=require('./skillCasts');
 // Q W E R hold any four different skills from SKILL_DEFS; D and F hold the
 // two spells the player brought. Skill state is keyed by skill id, so an
@@ -23,6 +23,25 @@ export const BLADE_GAP=15;
 export const bladeOrbit=h=>BLADE_GAP+h/2;
 // Base (unbuffed) player sword size; every length/width bonus multiplies it.
 export const BASE_SWORD_W=44,BASE_SWORD_H=110;
+function boomerangPlace(player,b,t,mod) {
+  const k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?b.from:player.pos;
+  let x=base.x+(b.apex.x-base.x)*k,y=base.y+(b.apex.y-base.y)*k;
+  if (mod.own.boomerangOrbit) {
+    const v=V.boomerangOrbit,ax=b.apex.x-base.x,ay=b.apex.y-base.y,len=Math.hypot(ax,ay);
+    if (len>1) {
+      const th=(t<.5?1:-1)*v.turns*Math.PI*2*k,rho=v.radius*Math.sin(Math.PI*k),ux=ax/len,uy=ay/len;
+      x+=(-uy*Math.cos(th)+ux*Math.sin(th))*rho;y+=(ux*Math.cos(th)+uy*Math.sin(th))*rho;
+    }
+  }
+  return {x,y};
+}
+export function boomerangPoint(player,now) {
+  const b=player.skills&&player.skills.boomerang;
+  if (!b) return null;
+  const t=(now-b.start)/skillDef('boomerang').duration;
+  if (t<.5||t>=1) return null;
+  return boomerangPlace(player,b,t,modifiers(player.augments));
+}
 export function boomerangOut(player,now) {
   const b=player.skills&&player.skills.boomerang;
   return !!b&&now<b.start+skillDef('boomerang').duration;
@@ -204,6 +223,15 @@ function recharge(player,now) {
   }
 }
 const TURRET_CHARGES=V.turretTwin.charges;
+function dashCharges(player,now) {
+  const s=player.skills,cooldown=cooldownOf(player,'dash'),max=V.dashCharge.charges;
+  const c=s.dashStock||(s.dashStock={left:max,next:0});
+  if (c.left<max && now>=c.next) {
+    const count=1+Math.floor((now-c.next)/cooldown);
+    c.left=Math.min(max,c.left+count);c.next+=count*cooldown;
+  }
+  return c;
+}
 function turretCharges(player,now) {
   const s=player.skills,cooldown=cooldownOf(player,'turret');
   const c=s.turretStock||(s.turretStock={left:TURRET_CHARGES,next:0});
@@ -266,6 +294,7 @@ export function activate(player,code,now) {
   if (spell) return castSpell(player,spell,now)?spell.id:false;
   const skill=skillFor(player,code),mod=modifiers(player.augments);
   if (!skill) return false;
+  if (mod.own.singleFocus&&lostSkillOf(player.augments,player.loadout)===skill.id) return false;
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
@@ -279,6 +308,9 @@ export function activate(player,code,now) {
   // 포병대: the turret keeps two charges; only an empty stock means "cooling down".
   const turretStock=id==='turret'&&mod.turretTwin&&!player.noCooldown?turretCharges(player,now):null;
   if (turretStock) s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
+  const dashStock=id==='dash'&&mod.own.dashCharge&&!player.noCooldown?dashCharges(player,now):null;
+  if (dashStock) s.cooldowns.dash=dashStock.left>0?0:dashStock.next;
+  let lastCharge=false;
   // X-R02: pressing the turret key while one stands calls it back.
   if (id==='turret' && (now<(s.cooldowns.turret||0) || player.noCooldown)) {
     if (leapToTurret(player,now)) return 'turretLeap';
@@ -290,13 +322,18 @@ export function activate(player,code,now) {
     if(!s.charges || now<(s.until.thrust || 0))return false;
     if(s.charges===mod.thrustCharges)s.cooldowns.thrust=now+dur+cooldownOf(player,'thrust');
     s.charges--;
+    lastCharge=mod.thrustCharges>1&&s.charges===0;
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
     s.cooldowns[id]=player.noCooldown?0:now+dur+cooldownOf(player,id);
     if (turretStock) {
       if (turretStock.left===TURRET_CHARGES) turretStock.next=now+dur+cooldownOf(player,'turret');
-      turretStock.left--;s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
+      turretStock.left--;s.cooldowns.turret=turretStock.left>0?0:turretStock.next;lastCharge=turretStock.left===0;
+    }
+    if (dashStock) {
+      if (dashStock.left===V.dashCharge.charges) dashStock.next=now+dur+cooldownOf(player,'dash');
+      dashStock.left--;s.cooldowns.dash=dashStock.left>0?0:dashStock.next;lastCharge=dashStock.left===0;
     }
   }
   // 연쇄: hits can shave at most 80% off what is left once the spin ends.
@@ -306,7 +343,7 @@ export function activate(player,code,now) {
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,V.hookStep.aimRange);
   if (id==='reverse') s.reverseDur=reverseSpinMs(player,now);
-  castClassic(player,id,now,at);
+  castClassic(player,id,now,at,lastCharge);
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id,now);
   if (id==='twinBlade') {s.frenzyBonus=0;s.twinAngle=player.sw_angle+Math.PI;s.twinToken=(s.twinToken||0)+1;}
@@ -576,10 +613,16 @@ export function updateWeapon(player,now,dt) {
     const b=s.boomerang,t=(now-b.start)/skillDef('boomerang').duration;
     if (t>=1) s.boomerang=null;
     else {
-      const k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?b.from:player.pos;
-      b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
-      blades.push({blade:'boomerang',x:base.x+(b.apex.x-base.x)*k,y:base.y+(b.apex.y-base.y)*k,sw_angle:b.angle,
-        sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize,sw_h:BASE_SWORD_H*mod.throwSize,power:skillDef('boomerang').damageScale});
+      const at=boomerangPlace(player,b,t,mod);
+      if (mod.own.boomerangCatch&&t>=.5&&Math.hypot(b.from.x-player.pos.x,b.from.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
+        const left=(s.cooldowns.boomerang||0)-now;
+        if (left>0&&!player.noCooldown) s.cooldowns.boomerang=now+left*(1-V.boomerangCatch.catchCut);
+        s.boomerang=null;
+      } else {
+        b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
+        blades.push({blade:'boomerang',x:at.x,y:at.y,sw_angle:b.angle,
+          sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize,sw_h:BASE_SWORD_H*mod.throwSize,power:skillDef('boomerang').damageScale});
+      }
     }
   }
   // The thrown sword leaves one slot empty until it returns.
@@ -623,6 +666,10 @@ function chargeInfo(player,spec,now,mod,cooldown) {
     max=book.charges;const b=state.book;
     c=b&&b.charges[spec.id]!==undefined?b.charges[spec.id]:max;at=(b&&b.chargeAt[spec.id])||0;
     while (c<max&&at&&now>=at) {c++;at=c<max?at+cooldown:0;}
+  } else if (spec.id==='dash' && mod.own.dashCharge) {
+    max=V.dashCharge.charges;const t=state.dashStock||{left:max,next:0};
+    c=t.left;at=t.next;
+    if (c<max&&now>=at) {const n=1+Math.floor((now-at)/cooldown);c=Math.min(max,c+n);at+=n*cooldown;}
   } else if (spec.id==='turret' && mod.turretTwin) {
     max=TURRET_CHARGES;const t=state.turretStock||{left:max,next:0};
     c=t.left;at=t.next;
@@ -646,7 +693,7 @@ export function skillSnapshot(player,now) {
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
       charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges,
-      ...(spec.id==='reverse'&&!active&&boomerangOut(player,now)?{locked:true}:{})};
+      ...((spec.id==='reverse'&&!active&&boomerangOut(player,now))||(mod.own.singleFocus&&lostSkillOf(player.augments,player.loadout)===spec.id)?{locked:true}:{})};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);

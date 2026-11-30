@@ -105,6 +105,30 @@ const EXCLUSIVE = [
   {id:'snowRaid',tree:'lance',name:'눈표 급습',tier:'silver',requires:'markShot',exclusive:true,vals:{damage:.8},description:'눈표 재사용 돌진의 피해가 적이 잃은 체력에 비례해 최대 +80% 증가합니다.'},
   {id:'wallShotBoost',tree:'lance',name:'검벽 투사체 강화',tier:'silver',requires:'swordWall',exclusive:true,vals:{cooldownCut:.1,boost:.3},description:'검벽을 통과한 내 투사체는 속도와 피해가 +30% 증가합니다. 투사체 하나당 한 번만 적용됩니다. 검벽의 재사용 대기시간이 10% 감소합니다.'},
   {id:'airFlip',tree:'storm',name:'공중 제비',tier:'silver',requires:'blink',exclusive:true,vals:{width:1.5},description:'점멸하면 평소 점멸 경로의 1.5배 폭 안에 있는 적 투사체도 지웁니다.'},
+  {id:'reverseGale',tree:'storm',name:'역회전 광풍',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.1,durationMs:500,tickMs:100,pull:.2},description:'역회전 베기가 끝난 뒤 0.5초 동안 바람이 남아 주변 적을 검 길이의 20%만큼 끌어당깁니다. 역회전 베기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'reverseKnockStun',tree:'titan',name:'역회전 넉백 강화',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.1,stunMs:1000,windowMs:1500,minSpeed:60},description:'역회전 베기에 밀려난 적이 벽이나 다른 적에게 처음 부딪히면 1초 동안 기절합니다. 역회전 베기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'giantPulse',tree:'titan',name:'거대 검 파동',tier:'gold',requires:'giant',exclusive:true,vals:{cooldownCut:.15,power:1.5,width:90},description:'거대 검을 켤 때와 끝날 때 앞쪽으로 검 길이만큼 충격파를 쏴 공격력의 150% 피해를 줍니다. 거대 검의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'accelBurst',tree:'storm',name:'회전 가속 폭발',tier:'gold',requires:'accel',exclusive:true,vals:{cooldownCut:.15,power:1,cap:3,radius:260},description:'회전 가속이 끝나면 주변 적에게 회전 가속 중 돈 바퀴당 공격력의 100%에 해당하는 피해를 줍니다. 공격력의 300%까지 줍니다. 회전 가속의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'thrustPierce',tree:'lance',name:'찌르기 관통',tier:'silver',requires:'thrust',exclusive:true,vals:{cooldownCut:.1,range:.3},description:'찌르기의 사거리가 +30% 늘어나고, 맞은 적을 밀쳐내지 않고 뚫고 지나갑니다. 찌르기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'dashFlame',tree:'storm',name:'돌진 베기 잔광',tier:'silver',requires:'dash',exclusive:true,vals:{cooldownCut:.1,durationMs:1500,intervalMs:500,power:.3,width:70},description:'돌진 베기의 경로에 불꽃이 1.5초 동안 남아 0.5초마다 공격력의 30% 피해를 줍니다. 돌진 베기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'dashCharge',tree:'lance',name:'돌진 베기 충전',tier:'gold',requires:'dash',exclusive:true,vals:{cooldownCut:-.1,charges:2},description:'돌진 베기를 2회까지 충전할 수 있습니다. 돌진 베기의 재사용 대기시간이 10% 늘어납니다.'},
+  {id:'twinCross',tree:'storm',name:'쌍검 교차',tier:'gold',requires:'twinBlade',exclusive:true,vals:{cooldownCut:.15,power:2,radius:240},description:'쌍검이 끝날 때 두 검이 합쳐지며 주변을 크게 베어 공격력의 200% 피해를 줍니다. 쌍검의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'twinCrossBlast',tree:'storm',name:'쌍검 교차 폭발',tier:'gold',requires:'twinBlade',exclusive:true,vals:{cooldownCut:.15,windowMs:1100,intervalMs:2000,power:.5,radius:130},description:'쌍검의 두 검이 1.1초 안에 같은 적을 엇갈려 베면 그 적 주위에 작은 충격파가 터져 공격력의 50% 피해를 줍니다. 같은 적에게는 2초에 한 번 발동합니다. 쌍검의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'turretBlast',tree:'titan',name:'검 포탑 자폭',tier:'gold',requires:'turret',exclusive:true,vals:{cooldownCut:.15,power:2.5,radius:240},description:'검 포탑이 지속시간이 끝나 사라질 때 폭발해 주변에 공격력의 250% 피해를 줍니다. 검 포탑의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'turretSlam',tree:'titan',name:'포탑 강화',tier:'silver',requires:'turret',exclusive:true,vals:{cooldownCut:.1,intervalMs:4000,power:1.2,radius:200},description:'검 포탑이 4초마다 주변을 내려찍어 공격력의 120% 피해를 줍니다. 검 포탑의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'turretLink',tree:'titan',name:'포탑 연계',tier:'gold',requires:'turret',exclusive:true,needsAugment:'turretTwin',vals:{cooldownCut:.15,intervalMs:500,power:.4,width:50},description:'검 포탑이 2개 이상 있으면 포탑 사이에 전기가 흘러 닿은 적에게 0.5초마다 공격력의 40% 피해를 줍니다. 검 포탑의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'boomerangOrbit',tree:'storm',name:'부메랑 궤도',tier:'gold',requires:'boomerang',exclusive:true,vals:{cooldownCut:.15,range:.2,turns:1,radius:90},description:'부메랑이 내 주위를 나선으로 한 바퀴 돌며 날아갔다가 나선으로 한 바퀴 돌며 돌아옵니다. 사거리가 +20% 늘어나고 부메랑의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'boomerangMagnet',tree:'lance',name:'부메랑 자석',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.1,radius:90},description:'부메랑이 돌아오는 경로에 있는 경험치 결정을 모두 회수해 옵니다. 부메랑의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'boomerangCatch',tree:'lance',name:'부메랑 회수 가속',tier:'silver',requires:'boomerang',exclusive:true,vals:{catchCut:.3,awayDistance:140,catchRadius:60},description:'돌아오는 부메랑을 던진 자리에서 벗어나 직접 마중 나가 받으면 부메랑의 남은 재사용 대기시간이 30% 감소합니다.'},
+  {id:'boomerangSplit',tree:'storm',name:'부메랑 분열',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.1,power:.4,range:300,speed:900,radius:26},description:'부메랑이 각 적에게 처음 닿을 때 파편 2개가 양옆으로 튕겨 나가 각각 공격력의 40%에 해당하는 피해를 줍니다. 부메랑의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'crossStar',tree:'lance',name:'십자 검흔 확장',tier:'silver',requires:'crossScar',exclusive:true,vals:{cooldownCut:.1,power:.4},description:'십자 검흔에 선이 2줄 더 추가되어 별 모양으로 벱니다. 추가된 선은 각각 공격력의 40% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'needleScatter',tree:'lance',name:'바늘비 산탄',tier:'silver',requires:'needleRain',exclusive:true,vals:{cooldownCut:.1,needles:7,spread:8},description:'바늘비가 바늘을 5개 대신 7개, 더 넓은 부채꼴로 쏩니다. 바늘비의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'needleReload',tree:'lance',name:'바늘비 재장전',tier:'silver',requires:'needleRain',exclusive:true,vals:{intervalMs:3000},description:'바늘비로 적을 처치하면 바늘비 충전이 1회 회복됩니다. 3초에 한 번 발동합니다.'},
+  {id:'iaidoBlink',tree:'lance',name:'발도 순간이동',tier:'gold',requires:'iaido',exclusive:true,vals:{cooldownCut:.15,range:320,stop:40},description:'발도를 쓰면 기본 발도 사거리 안의 가장 가까운 적 바로 앞까지 이동한 뒤 벱니다. 발도의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'sawTwin',tree:'storm',name:'톱날 다중 투척',tier:'gold',requires:'sawThrow',exclusive:true,vals:{cooldownCut:.15,angle:15,damageCut:.35},description:'톱날을 정면에서 좌우로 15도씩 벌려 하나씩, 총 2개 던집니다. 톱날마다 피해가 35% 감소합니다. 톱날 투척의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'wallBank',tree:'titan',name:'검벽 반사 강화',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.15,max:5,power:.6,speed:700,flightMs:900,radius:10},description:'검벽이 막은 투사체가 최대 5발까지 벽 앞에 쌓입니다. 검벽이 사라질 때 앞쪽으로 한꺼번에 발사하며, 투사체마다 공격력의 60% 피해를 줍니다. 검벽의 재사용 대기시간이 15% 감소합니다.'},
+  {id:'wallChase',tree:'titan',name:'검벽 추격',tier:'silver',requires:'swordWall',exclusive:true,vals:{cooldownCut:.1,speed:.35,baseSpeed:432},description:'검벽이 세워진 방향으로 기본 이동 속도의 0.35배로 전진합니다. 검벽의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'parryDash',tree:'resolve',name:'받아치기 이동',tier:'gold',requires:'parryStance',exclusive:true,vals:{cooldownCut:.15,power:1.8,range:400,stopGap:30},description:'받아치기의 첫 반격이 성공하면 그 적에게 짧게 돌진하며 공격력의 180% 피해를 줍니다. 받아치기의 재사용 대기시간이 15% 감소합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -205,6 +229,25 @@ const NEW_AUGMENTS = EXCLUSIVE.concat(COMBOS,COMMONS,MOVED,TRANSCENDENT);
 // The skill spec with the owner's exclusive augments applied. Returns a fresh
 // object (never mutates the tables above).
 function clone(o){return JSON.parse(JSON.stringify(o));}
+// Exclusive augments that reshape a skill from their own coefficients, so Lab edits take effect.
+const SPEC_TUNE={
+  crossStar(spec,v){
+    [0,90].forEach(function(deg){spec.fx.push(hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:deg*R,power:v.power,tag:'star'}));});
+  },
+  // 마지막 바늘 patches the tag 'needle4', so the final needle keeps that tag.
+  needleScatter(spec,v){
+    const n=v.needles,first=spec.fx[0],last=spec.fx[spec.fx.length-1];
+    spec.fx=Array.from({length:n},function(_,i){
+      return Object.assign({},i===n-1?last:first,{angle:(i-(n-1)/2)*v.spread*R,delay:i*100,tag:i===n-1?'needle4':'needle'+(i<4?i:i+1)});
+    });
+    spec.duration=n*100;
+  },
+  iaidoBlink(spec,v){spec.move={kind:'nearest',range:v.range,stop:v.stop,optional:true};},
+  sawTwin(spec,v){
+    const saw=spec.fx[0];
+    spec.fx=[-1,1].map(function(side){return Object.assign({},saw,{angle:side*v.angle*R,power:saw.power*(1-v.damageCut)});});
+  },
+};
 const ALL=NEW_SKILLS.concat(NEW_SPELLS);
 function specFor(id,owned){
   const base=ALL.find(function(s){return s.id===id;});
@@ -221,6 +264,7 @@ function specFor(id,owned){
         spec.fx.forEach(function(f){if(f.t==='wall')f.ms=spec.duration;});
       }
     } else if (a.vals&&a.vals.cooldownCut&&!(a.patch&&a.patch.cooldownCut)) spec.cooldown=Math.round(spec.cooldown*(1-a.vals.cooldownCut));
+    if (SPEC_TUNE[aid]&&a.vals) SPEC_TUNE[aid](spec,a.vals);
     if (!a.patch) return;
     const p=a.patch;
     if (p.addFx) spec.fx=spec.fx.concat(clone(p.addFx));

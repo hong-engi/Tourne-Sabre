@@ -1,7 +1,7 @@
 import {Player,Item} from './object';
 import {map} from './map';
 import {addEffect} from './mapdraw';
-import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
+import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
@@ -204,6 +204,15 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
     map.collectOrb(orb.id);
   };
+  const swept=mod.own.boomerangMagnet?boomerangPoint(me,now):null;
+  if(swept){
+    const reachR=V.boomerangMagnet.radius,pull=(row)=>{
+      const gap=Math.hypot(me.pos.x-row.x,me.pos.y-row.y)||1,step=Math.min(gap,1400*dt);
+      row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;
+    };
+    for(const orb of map.orbs||[])if(!orb.heal&&orb.kind!=='capture'&&!map.pendingOrbs?.has(orb.id)&&Math.hypot(orb.x-swept.x,orb.y-swept.y)<=reachR+(orb.r||6))pull(orb);
+    for(const row of map.itemList)if(Math.hypot(row.x-swept.x,row.y-swept.y)<=reachR+(row.r||6))pull(row);
+  }
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){

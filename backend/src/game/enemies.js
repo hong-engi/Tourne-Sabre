@@ -1710,13 +1710,15 @@ class EnemyArena {
           .forEach(o=>this.damageEnemy(o,Math.round(base*V.stormMath.power),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now));
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
-      const weightPush=mod.knockback&&now>=(e.weightReadyAt??0);
+      const weightPush=mod.knockback&&now>=(e.weightReadyAt??0)&&!(skill.thrust&&mod.own.thrustPierce);
       if ((weightPush||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {
         const kb=blade==='sk-giantRainbow-0'?V.rainbowKing.knockback:V.knockback.force;
         if (weightPush) e.weightReadyAt=now+V.knockback.cooldownMs;
         e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
       }
+      if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0&&mod.own.reverseKnockStun) e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs,done:false};
+      if (landed) this.bladeHooks(e,blade,main,id,mod,ownerState,base,now);
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.reverse.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.reverse.knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);}
       // Plain sword hits nudge too (70% of the old giant push, giant is now 130%),
       // but never break a dash: no stagger, and dashing enemies are left alone.

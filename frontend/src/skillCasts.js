@@ -39,7 +39,7 @@ function startMove(player,move,now){
   if(move.kind==='dash'){b.moves={dir:f,dist:move.dist,done:0,start:now,ms:move.ms||150};return true;}
   if(move.kind==='blink'){teleport(player,at.x+f.x*move.dist,at.y+f.y*move.dist);return true;}
   if(move.kind==='nearest'){
-    const t=nearestEnemy(player,move.range);if(!t)return false;
+    const t=nearestEnemy(player,move.range);if(!t)return !!move.optional;
     const dx=t.x-at.x,dy=t.y-at.y,d=Math.hypot(dx,dy)||1,go=Math.max(0,d-move.stop-(t.r||0));
     teleport(player,at.x+dx/d*go,at.y+dy/d*go);s.facing={x:dx/d,y:dy/d};return true;
   }
@@ -123,11 +123,11 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash'];
-export function castClassic(player,id,now,from){
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase'];
+export function castClassic(player,id,now,from,lastCharge){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
-  pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction,reverseDur:player.skills.reverseDur}:{},from);
+  pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction,reverseDur:player.skills.reverseDur}:(lastCharge?{lastCharge:true}:{}),from);
 }
 // A straight dash along the facing (점멸).
 export function startDash(player,dist,ms,now){
@@ -204,6 +204,7 @@ export function bookWeapon(player,now,dt){
     for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
     for(const id of Object.keys(b.chargeAt))if(QWER.has(id)&&b.chargeAt[id]>now)b.chargeAt[id]-=extra;
     if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
+    if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
   }
   // T-04: every 8s a pair of small dolls for 3s.
   if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+V.workshopHeart.intervalMs;b.blades.heart={count:V.workshopHeart.count,r:V.workshopHeart.radius,w:30,h:64,power:V.workshopHeart.power,born:now,duration:V.workshopHeart.durationMs,until:now+V.workshopHeart.durationMs,speed:1.6,angle:0};}
@@ -254,7 +255,7 @@ export function applyBookResult(player,result,now){
   const longest=()=>{
     let best=null,bestAt=now;
     for(const id of loadout){
-      const at=Math.max(s.cooldowns[id]||0,b.chargeAt[id]||0,id==='turret'?s.turretStock?.next||0:0);
+      const at=Math.max(s.cooldowns[id]||0,b.chargeAt[id]||0,id==='turret'?s.turretStock?.next||0:id==='dash'?s.dashStock?.next||0:0);
       if(at>bestAt){best=id;bestAt=at;}
     }
     return best;
@@ -272,6 +273,12 @@ export function applyBookResult(player,result,now){
         b.chargeAt[id]=b.charges[id]<spec.charges?b.chargeAt[id]+cd:0;
       }
       cds[id]=(b.charges[id]??spec.charges)>0?0:(b.chargeAt[id]||0);
+      return;
+    }
+    if(id==='dash'&&mod.own.dashCharge&&s.dashStock&&s.dashStock.left<V.dashCharge.charges){
+      const left=Math.max(0,s.dashStock.next-now),cut=ms||left*(pct||0);
+      s.dashStock.next-=cut;
+      cds.dash=s.dashStock.left>0?0:Math.max(now,s.dashStock.next);
       return;
     }
     if(id==='turret'&&mod.turretTwin&&s.turretStock&&s.turretStock.left<V.turretTwin.charges){
