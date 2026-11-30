@@ -140,3 +140,6 @@
 .lab-idea-box input{width:100%;box-sizing:border-box;padding:8px;border:1px solid #4a5643;border-radius:4px;background:#12160f;color:#e4e9df;font-size:14px}
 .lab-idea-box ul{margin:8px 0 0;padding-left:18px;max-height:140px;overflow:auto;color:#aeb8a6;font-size:12px}
 .lab-idea-status{padding:4px 8px;border-radius:4px;background:#2a3326;color:#e4e9df;font-size:12px}
+.codex-desc-edit{cursor:text;border-radius:4px;padding:2px 4px;margin:-2px -4px}
+.codex-desc-edit:hover{background:#262e22;outline:1px dashed #5d6b55}
+.codex-desc-editor textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #5d6b55;border-radius:4px;background:#12160f;color:#e4e9df;font:inherit;line-height:1.55;resize:vertical}

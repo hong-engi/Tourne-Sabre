@@ -102,6 +102,28 @@ function FeedbackEditor({id,entry,onSave}){
 }
 
 // Situation toggles start from the scenario and can be changed by hand.
+export function DescriptionEditor({item,onSave}){
+  const [editing,setEditing]=useState(false);
+  const [text,setText]=useState(item.description);
+  const [error,setError]=useState('');
+  useEffect(()=>{setText(item.description);},[item.description]);
+  const save=async()=>{
+    const clean=text.trim();
+    if(!clean||clean===item.description){setEditing(false);return;}
+    try{await onSave(item,clean);setEditing(false);setError('');}catch(err){setError('저장 실패');}
+  };
+  if(!editing)return <p className="lab-summary codex-desc-edit" title="클릭해서 툴팁 수정" onClick={()=>setEditing(true)}>{item.description}</p>;
+  return <div className="codex-desc-editor">
+    <textarea autoFocus value={text} aria-label="툴팁 설명" rows={4} onChange={e=>setText(e.target.value)}
+      onKeyDown={e=>{
+        if(e.nativeEvent.isComposing||e.keyCode===229)return;
+        if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();save();}
+        else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setText(item.description);setEditing(false);}
+      }}/>
+    <p className="lab-hint">Enter 저장 · Esc 취소 · 소스 파일에 바로 반영{error&&` · ${error}`}</p>
+  </div>;
+}
+
 function initialOptions(sc){
   return {auto:sc.autoCodes.length>0,lowHp:sc.hpRatio<1,hpRatio:sc.hpRatio<1?sc.hpRatio:.3,
     enemyLow:sc.setup.enemyHp<1,enemyHp:sc.setup.enemyHp<1?sc.setup.enemyHp:.3,
@@ -122,7 +144,7 @@ function nearestEnemy(me,enemies){
   return best;
 }
 
-function CodexArena({item,onClose,onStep,canStep,feedback,onSave,showExample=true,onShowExample}){
+function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescription,showExample=true,onShowExample}){
   const scenario=useMemo(()=>scenarioFor(item),[item]);
   const [opts,setOpts]=useState(()=>initialOptions(scenario));
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
@@ -328,7 +350,7 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,showExample=tru
       {showExample&&<LabStage type={key} tier={opts.boss?'boss':'normal'} scenes={scenes} reduced={reduced} cameraMode="player" playable
         meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={keyHint}/>}
       <aside className="lab-sidebar">
-        <p className="lab-summary">{item.description}</p>
+        <DescriptionEditor item={item} onSave={onSaveDescription}/>
         {item.meta&&<p className="lab-hint">{item.meta}</p>}
         {maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
           <span>스택</span>
@@ -368,7 +390,14 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,showExample=tru
 }
 
 export default function CodexLab({section}){
-  const items=useMemo(()=>catalog(rules).filter(i=>i.section===section),[section]);
+  const [descs,setDescs]=useState({});
+  const items=useMemo(()=>catalog(rules).filter(i=>i.section===section).map(i=>descs[i.id]?{...i,description:descs[i.id]}:i),[section,descs]);
+  const saveDescription=useCallback(async(item,text)=>{
+    const res=await fetch(`${API}/description/${item.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,name:item.name})});
+    if(!res.ok)throw new Error('save failed');
+    const saved=await res.json();
+    setDescs(d=>({...d,[item.id]:saved.description}));
+  },[]);
   const [feedback,setFeedback]=useState({});
   const [query,setQuery]=useState('');
   const [tier,setTier]=useState('all');
@@ -449,7 +478,7 @@ export default function CodexLab({section}){
       })}
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
-    {current&&<CodexArena key={current.id} item={current} onClose={close} onStep={step} canStep={(shown.length||items.length)>1}
+    {current&&<CodexArena key={current.id} item={current} onSaveDescription={saveDescription} onClose={close} onStep={step} canStep={(shown.length||items.length)>1}
       feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample}/>}
   </>;
 }

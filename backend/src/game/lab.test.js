@@ -3,7 +3,7 @@ const assert=require('node:assert');
 const fs=require('fs');
 const os=require('os');
 const path=require('path');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback}=require('./lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription}=require('./lab');
 
 function seeded(seed=7) {
   return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -183,4 +183,12 @@ test('sessions isolate concurrent lab tabs so far-apart players do not teleport 
   assert.notStrictEqual(lab.sims.get('tab-a:codex:thrust'),lab.sims.get('tab-b:codex:thrust'));
   assert.ok(ca.enemies.every(e=>Math.hypot(e.x,e.y)<700));
   assert.ok(cb.enemies.every(e=>Math.hypot(e.x-2200,e.y-2000)<700));
+});
+
+test('writeDescription rewrites the named entry when skill and augment ids collide', () => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'desc-'));
+  const file=path.join(dir,'rules.js');
+  fs.writeFileSync(file,"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'B'}]");
+  writeDescription('reverse',{text:"새 'B'",name:'역회전 베기'},[file]);
+  assert.equal(fs.readFileSync(file,'utf8'),"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'새 \\'B\\''}]");
 });

@@ -263,4 +263,27 @@ function addIdea({tab,text=''}={},file=IDEAS_FILE,now=new Date()) {
   fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
   return idea;
 }
-module.exports={EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,IDEAS_FILE};
+// Tooltip text edited in the Lab is written back into the source literal so
+// the game, the Lab and tools/feedback all keep one description.
+const DESCRIPTION_FILES=[path.join(__dirname,'../../../frontend/src/gameRules.js'),path.join(__dirname,'../../../frontend/src/skillBook.js')];
+function writeDescription(id,{text='',name=''}={},files=DESCRIPTION_FILES) {
+  const clean=String(text).replace(/\s*\n\s*/g,' ').trim().slice(0,2000);
+  if (!clean) throw new Error('empty description');
+  if (!/^[A-Za-z0-9_]+$/.test(id)) throw new Error(`bad id ${id}`);
+  // Skill and augment ids can collide (reverse), so the name picks the entry.
+  const esc=String(name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const head=new RegExp(`\\{\\s*id:'${id}'`+(name?`[^\\n]*?name:'${esc}'`:''));
+  for (const file of files) {
+    const src=fs.readFileSync(file,'utf8'),m=head.exec(src);
+    if (!m) continue;
+    const next=src.indexOf("{id:'",m.index+1),end=next<0?src.length:next;
+    const re=/description:'((?:[^'\\\n]|\\.)*)'/g;re.lastIndex=m.index;
+    const d=re.exec(src);
+    if (!d||d.index>end) throw new Error(`no description literal for ${id}`);
+    const lit=clean.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    fs.writeFileSync(file,src.slice(0,d.index)+`description:'${lit}'`+src.slice(d.index+d[0].length));
+    return {id,description:clean};
+  }
+  throw new Error(`unknown codex id ${id}`);
+}
+module.exports={writeDescription,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,IDEAS_FILE};

@@ -35,6 +35,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 - Enemies: `GET /types`, `GET /state?types=a,b&attack=1&still=1`, `POST /step/:type` (directly controlled knight), `POST /reset/:type`, `GET /notes`, `PUT /notes/:type`.
 - Codex: `POST /codex/:id/step` (body: knight pose, `poses`, `bursts`, `skillState`, `hp`, `setup`, `spellCasts`), `POST /codex/:id/reset`, `GET /feedback`, `PUT /feedback/:id`.
+- Tooltip: `PUT /description/:id` (body `{text, name}`) rewrites the `description:'…'` literal in `gameRules.js`/`skillBook.js`; `name` disambiguates colliding ids such as `reverse`.
 - Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
 - In production (`NODE_ENV=production`), the note and feedback writes return 403.
 
@@ -70,6 +71,10 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 1. Open it in its tab and check that its effect shows.
 2. If it needs a condition the description regex does not catch, add an `OVERRIDES` entry.
 3. If it needs a condition that does not exist yet, add a new `SITUATIONS` key. Wire it through `setupFrom` in `CodexLab.js` and `cleanSetup`/`spawnPack` in `lab.js`.
+
+## Editing tooltips
+
+In an opened skill/spell/augment, click the description in the side panel to edit it. Enter saves straight into the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities); line breaks are folded into one line, Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
 
 ## Card previews
 

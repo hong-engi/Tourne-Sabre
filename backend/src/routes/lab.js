@@ -1,6 +1,6 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea}=require('../game/lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,writeDescription}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
@@ -35,6 +35,10 @@ router.get('/feedback',(req,res)=>res.json(readFeedback()));
 router.put('/feedback/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Feedback is read-only in production'});
   try {res.json(writeFeedback(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.put('/description/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Descriptions are read-only in production'});
+  try {res.json(writeDescription(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.get('/ideas',(req,res)=>res.json(readIdeas()));
 router.post('/ideas',(req,res)=>{
