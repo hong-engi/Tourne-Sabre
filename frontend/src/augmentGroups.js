@@ -10,11 +10,11 @@ const CONCEPTS=[
 
 // The first concept decides where a card is listed.
 const TAGS={
-  crit:'critEdge keenEye heavyCrit critTip critThrust critHeal critChain critExecute critShock critBurst critLord weakSpot',
+  crit:'critEdge keenEye heavyCrit critTip critThrust critHeal critChain critExecute critShock critBurst critLord weakSpot critConversion',
   damage:'pierce tip riposte firstBeat glassCannon berserk debt guillotine brink healToHarm tipWatch balance beatWalk warBanner',
   reach:'length runner reach colossus titanForm duration',
   spin:'spin top cyclone bloodlust',
-  blades:'doubleEdge extraBlade bladeStorm guardians nebula kingsMarch rainbowKing orb orbPrism mirror mirrorDash afterimage turretTwin turretCommand frenzy xW01 xR01 combo2 workshopHeart',
+  blades:'doubleEdge extraBlade bladeStorm guardians nebula kingsMarch rainbowKing orb orbPrism orbVolley mirror mirrorDash afterimage turretTwin turretCommand frenzy xW01 xR01 combo2 workshopHeart',
   skill:'longThrow momentum reverse xQ01 horizon xQ08 xR02 xR03 echoArt timeSplitter combo5 crescent retreatGust phoenix emberBloom xF07 endlessDance',
   cast:'haste perpetual chain execute twin xQ03 chainRush turnEconomy fourBreaths timeGarden',
   move:'fleet pursuit pursuitDash hookStep xD02 xD05 stormTrail magnetLeap',
@@ -23,7 +23,7 @@ const TAGS={
   status:'xQ02 kindling wildfire xW08',
   control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03',
   heal:'vampire vampLord breather tidy smallWin scarCollector immortal causalKnot secondDawn xF11',
-  guard:'armor spoils thorns thornCloak toughen sheath glance fillGap crisisSplit frostMail fortress timeShell escape xW03',
+  guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap crisisSplit frostMail fortress timeShell escape untouchable xW03',
   projectile:'parry shards xW07 chrono',
   growth:'harvest scent',
 };
@@ -31,7 +31,8 @@ const TAGS={
 // Weaker to stronger forms of one effect. Only a pair joined by needsAugment is
 // a real prerequisite; the rest are offered independently.
 const UPGRADES=[
-  'orb orbPrism',
+  'orb orbPrism orbVolley',
+  'thorns thornBastion',
   'doubleEdge extraBlade bladeStorm rainbowKing',
   'haste perpetual',
   'echoArt timeSplitter',

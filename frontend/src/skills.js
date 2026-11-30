@@ -320,7 +320,7 @@ export function updateWeapon(player,now,dt) {
   // The server says which orb slots are up; popped ones leave a gap.
   // The orbs still up spread out evenly again (5 left -> 72 degrees apart).
   const orbsUp=[];for (let i=0;i<mod.orbs;i++) if (!(s.orbsUp&&s.orbsUp[i]===false)) orbsUp.push(i);
-  orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:52,sw_w:22,sw_h:22,power:.7}));
+  orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:V.orb.orbit,sw_w:V.orb.diameter,sw_h:V.orb.diameter,power:V.orb.power}));
   // Guardians: two swords on a wide ring, turning against the main sword.
   if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:V.guardians.radius,sw_w:34,sw_h:V.guardians.length*mod.length,power:V.guardians.power});
   s.clones=s.clones.filter(c=>c.until>now);

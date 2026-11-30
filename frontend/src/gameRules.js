@@ -58,11 +58,12 @@ const AUGMENTS = [
   {id:'riposte',tree:'lance',name:'반격',tier:'silver',vals:{taken:.5,cooldownMs:5000,windowMs:1000,damage:3},description:'적에게 맞는 피해를 절반으로 받고, 1초 동안 공격 피해에 3배가 적용됩니다. (대기시간 5초)'},
   {id:'spoils',tree:'resolve',name:'전리품',tier:'silver',vals:{shield:.02,max:.2,ms:5000},description:'적을 처치할 때마다 최대 체력의 2%만큼 보호막을 얻습니다(최대 20%).'},
   {id:'thorns',tree:'resolve',name:'가시 갑옷',tier:'gold',vals:{power:1.5,contactTaken:.2},description:'적과 부딪혀 받는 피해를 1/5로 받습니다. 부딪힌 적에게 공격력의 150%에 해당하는 피해를 되돌려 줍니다.'},
+  {id:'untouchable',tree:'resolve',name:'불가침',tier:'gold',vals:{gap:5},description:'돌진 중인 적을 제외하면 적을 밀어내 간격을 유지하고, 서로 접촉 피해를 주고받지 않습니다.'},
   {id:'turretTwin',tree:'titan',name:'포병대',tier:'silver',requires:'turret',vals:{cooldownCut:.1,durationMs:3000,charges:2,turrets:2},description:'검 포탑의 지속시간이 3초 늘어나며, 충전량이 1회 증가합니다. 재사용 대기시간이 10% 감소합니다.'},
   {id:'aftershock',tree:'titan',name:'여진',tier:'silver',requires:'slam',vals:{cooldownCut:.1,firstMs:600,secondMs:1200,radius:170,power:1.5,push:600},description:'내려찍기 이후 같은 자리에 여진이 두 번 터져 각각 공격력의 150% 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.'},
   {id:'wildfire',tree:'storm',name:'들불',tier:'silver',requires:'ignite',vals:{targets:2,radius:220,cooldownCut:.1},description:'불타는 적이 죽으면 주변 가까운 적 둘에게 불이 옮겨 붙습니다. 점화의 재사용 대기시간이 10% 감소합니다.'},
   {id:'frenzy',tree:'storm',name:'칼춤',tier:'silver',requires:'twinBlade',vals:{cooldownCut:.1,extendMs:500},description:'쌍검을 켠 동안 적을 처치하면 지속시간이 0.5초 늘어납니다. 재사용 대기시간이 10% 감소합니다.'},
-  {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',vals:{idleMs:3000,windowMs:2000,length:1.5,damage:3},description:'3초 동안 검을 맞히지 않으면 다음 적중부터 2초 동안 검 길이가 1.5배, 공격 피해가 3배가 됩니다.'},
+  {id:'firstBeat',tree:'lance',name:'첫 박자',tier:'silver',vals:{idleMs:3000,windowMs:2000,length:1.5,damage:3},description:'3초 동안 검을 맞히지 않으면 검 길이가 1.5배가 됩니다. 그 상태로 적을 맞히면 2초 동안 공격 피해가 3배가 됩니다.'},
   {id:'scent',tree:'resolve',name:'경험의 향기',tier:'silver',vals:{xp:1.25,pull:3},description:'경험치 결정이 평소의 3배 거리에서 끌려옵니다. 경험치 획득량이 1.25배가 됩니다.'},
   {id:'critEdge',tree:'lance',name:'치명 검식',tier:'silver',vals:{chance:.2},description:'검 치명타 확률이 +20% 증가합니다.'},
   {id:'keenEye',tree:'lance',name:'날카로운 눈',tier:'silver',stack:true,max:3,vals:{allChance:.1},description:'모든 공격 치명타 확률이 +10% 증가합니다.'},
@@ -81,7 +82,7 @@ const AUGMENTS = [
   {id:'mirror',tree:'lance',name:'분신 찌르기',tier:'gold',requires:'thrust',vals:{cooldownCut:.2},description:'찌르기나 점멸을 쓰면 출발한 자리에 2초 동안 검을 휘두르는 분신을 남깁니다. 분신은 공격력의 80%에 해당하는 피해를 줍니다. 찌르기의 재사용 대기시간이 20% 감소합니다.'},
   {id:'mirrorDash',tree:'lance',name:'분신 돌진',tier:'gold',requires:'dash',vals:{cooldownCut:.2},description:'돌진 베기나 점멸을 쓰면 출발한 자리에 2초 동안 검을 휘두르는 분신을 남깁니다. 분신은 공격력의 80%에 해당하는 피해를 줍니다. 돌진 베기의 재사용 대기시간이 20% 감소합니다.'},
   {id:'immortal',tree:'resolve',name:'불사',tier:'gold',vals:{invulnerableMs:5000,heal:.3},description:'단 한 번, 죽기 직전 5초 동안 무적이 된 뒤 최대 체력 30%를 회복합니다.'},
-  {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',vals:{count:6},description:'구슬 6개가 몸 주위를 돌며 적에게 공격력의 70% 피해를 주고 적 투사체를 막습니다. 구슬은 1.5초마다 다시 소환됩니다.'},
+  {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',vals:{count:6,orbit:52,diameter:22,power:.7,regenMs:1500},description:'구슬 6개가 몸 주위를 돌며 적에게 공격력의 70% 피해를 주고 적 투사체를 막습니다. 구슬은 1.5초마다 다시 소환됩니다.'},
   {id:'corpseBomb',tree:'titan',name:'시체 폭발',tier:'gold',vals:{power:2,radius:120},description:'적을 처치하면 폭발해 주변 적에게 공격력의 200% 피해를 줍니다. 폭발로 처치한 적은 다시 폭발하지 않습니다.'},
   {id:'guillotine',tree:'lance',name:'단두대',tier:'gold',vals:{hpBelow:.2},description:'체력이 20% 이하인 적을 검으로 맞히면 즉시 처치합니다. (보스 제외)'},
   {id:'blinkStrike',tree:'lance',name:'착지 충격',tier:'gold',requires:'blink',vals:{cooldownCut:.2,radius:140,power:2.5,push:1100},description:'점멸 도착 지점 주변에 충격파가 터져 공격력의 250%에 해당하는 피해를 주고 적을 밀쳐냅니다. 재사용 대기시간이 20% 감소합니다.'},
@@ -95,8 +96,11 @@ const AUGMENTS = [
 
   {id:'parry',tree:'resolve',name:'반사',tier:'prismatic',vals:{power:1.5,speed:1.3,batSpeed:400,batMs:1500,flightMs:2000},description:'검으로 적 투사체를 되받아칠 수 있습니다. 반사된 투사체는 내 공격력의 150% 피해를 줍니다.'},
   {id:'orbPrism',tree:'storm',name:'구슬 성좌',tier:'prismatic',needsAugment:'orb',vals:{count:12,regenMs:750},description:'수호 구슬이 12개로 늘어나며, 소환 시간이 0.75초로 감소합니다.'},
+  {id:'orbVolley',tree:'storm',name:'별무리 사격',tier:'transcendent',needsAugment:'orbPrism',vals:{fireMs:500,regenMs:500,range:480,speed:720,flightMs:900},description:'주변 적에게 0.5초마다 수호 구슬을 하나 발사합니다. 소모된 구슬의 소환 시간이 0.5초로 감소합니다.'},
   {id:'critBurst',tree:'titan',name:'치명 폭발',tier:'prismatic',vals:{chance:.25,power:1,radius:120,intervalMs:200},description:'검의 치명타 확률이 +25% 증가합니다. 치명타가 난 자리에서 폭발이 일어나 주변 다른 적에게 공격력의 100% 피해를 줍니다. (대기시간 0.2초)'},
   {id:'critLord',tree:'lance',name:'필살',tier:'prismatic',vals:{chance:.15,critDamage:1.5},description:'치명타 확률이 +15% 증가합니다. 치명타 피해에 1.5배가 적용됩니다.'},
+  {id:'critConversion',tree:'lance',name:'결정타',tier:'prismatic',vals:{minSwordCrit:.4,critDamage:1.5},description:'검 전용 치명타 확률이 모든 피해에 적용되고, 치명타 피해가 1.5배가 됩니다. 검 전용 치명타 확률이 40% 이상일 때 등장합니다.'},
+  {id:'thornBastion',tree:'resolve',name:'가시 성채',tier:'prismatic',needsAugment:'thorns',vals:{contactTaken:.1,power:3,push:1050,staggerMs:450},description:'적과 부딪혀 받는 피해를 1/10만 받습니다. 부딪힌 적을 크게 밀쳐내며 공격력의 300% 피해를 되돌려 줍니다.'},
   {id:'lightning',tree:'storm',name:'연쇄 번개',tier:'prismatic',vals:{chance:.3,radius:260,targets:3,power:.6},description:'공격에 적중하면 30% 확률로 가까운 적 3명에게 공격력의 60% 피해를 주는 번개를 떨어뜨립니다.'},
   {id:'bladeStorm',tree:'storm',name:'검의 폭풍',tier:'prismatic',vals:{blades:2},description:'같은 크기의 검 2자루가 더 생깁니다.'},
   {id:'stormLord',tree:'storm',name:'뇌신',tier:'prismatic',vals:{intervalMs:1500,targets:3,power:1.5,radius:380},description:'1.5초마다 가까운 적 3명에게 공격력의 150% 피해를 주는 벼락을 떨어뜨립니다.'},
@@ -190,6 +194,7 @@ function available(a,owned,loadout) {
   const kit=kitOf(loadout);
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
   if (a.needsAugment && !(owned||[]).includes(a.needsAugment)) return false;
+  if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));
 }
@@ -295,6 +300,11 @@ function modifiers(owned) {
   // v: an augment's own coefficients (its `vals`, editable in the Lab).
   // cut: each stack of a cooldownCut augment multiplies by (1 - cut).
   const v=id=>AUGMENT_VALS[id],cut=id=>(1-v(id).cooldownCut)**n(id),scale=(id,key)=>has(id)?v(id)[key]:1;
+  const swordCrit=v('critEdge').chance*n('critEdge')+
+    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
+  const convertedCrit=has('critConversion');
+  const allCritChance=v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
+  const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
   const result={own, spin:1+v('spin').speed*n('spin'),
     hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter'),
     lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale'),
@@ -310,19 +320,20 @@ function modifiers(owned) {
     dashInvulnerable:660+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach'), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale'), hpCapRatio:scale('glassCannon','hpCap'),
     movement:(1+v('fleet').movement*n('fleet'))*scale('titanForm','movement'),
-    damageTaken:Math.max(1-CAPS.damageReduction,(1-v('armor').damageCut)**n('armor')), thornsPower:has('thorns')?v('thorns').power:0,
-    lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbPrism')?v('orbPrism').regenMs:1500,
-    critChance:v('critEdge').chance*n('critEdge')+(has('heavyCrit')?v('heavyCrit').chance:0)+(has('critBurst')?v('critBurst').chance:0)+(has('critLord')?v('critLord').chance:0)+(has('critShock')?v('critShock').chance:0)+(has('critHeal')?v('critHeal').chance:0), allCritChance:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0), critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage'),
+    damageTaken:Math.max(1-CAPS.damageReduction,(1-v('armor').damageCut)**n('armor')), thornsPower:thorns?.power||0,
+    lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
+    swordCrit, critChance:convertedCrit?0:swordCrit, allCritChance,
+    critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage'),
     blinkCooldown:cut('blinkStrike')*cut('xD01'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow'), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow'),
-    momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:has('thorns')?v('thorns').contactTaken:1,
+    momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
     damageScale:scale('glassCannon','damage')*scale('titanForm','damage')*scale('debt','damage'),
     healScale:scale('debt','heal'), magnet:has('scent'),
     thrustCharges:1+v('twin').charges*n('twin')+n('reach')+n('pierce')+(has('execute')?v('execute').charges:0), extraBlades:(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0),
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
     tip:has('tip'),quake:has('quake'),pursuit:has('pursuit'),pursuitDash:has('pursuitDash'),execute:has('execute'),
     twin:has('twin'),spoils:has('spoils'),immortal:has('immortal'),
-    thorns:has('thorns'),vampire:has('vampire'),berserk:has('berserk'),
+    thorns:!!thorns,vampire:has('vampire'),berserk:has('berserk'),
     harvest:has('harvest'),top:has('top'),cyclone:has('cyclone'),runner:has('runner'),
     lightning:has('lightning'),orb:has('orb'),bloodlust:has('bloodlust'),doubleEdge:has('doubleEdge'),
     guillotine:has('guillotine'),riposte:has('riposte'),blinkStrike:has('blinkStrike'),parry:has('parry'),

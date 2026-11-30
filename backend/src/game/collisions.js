@@ -1,4 +1,5 @@
-const {separateBodies}=require('../../../frontend/src/bodyPhysics');
+const {separateBodies,isRushing,isDashing}=require('../../../frontend/src/bodyPhysics');
+const {modifiers}=require('../../../frontend/src/gameRules');
 // Player positions are owned by their client, which already slides around
 // enemies locally. The server therefore treats players as immovable: it only
 // pushes enemies out of them and sends a velocity-only knockback, so the local
@@ -8,12 +9,6 @@ const {separateBodies}=require('../../../frontend/src/bodyPhysics');
 // and then stays staggered briefly before it walks back in.
 const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=760,ENEMY_PUSHBACK=480,ENEMY_STAGGER=400;
 const CHARGE_DAMAGE=24;
-// Every burst movement ignores other monsters, including swept collisions.
-const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide']);
-function rushing(e){
-  return RUSH_PHASES.has(e.phase)||
-    (e.phase==='active'&&(e.type==='shellback'||e.type==='shotbug'));
-}
 function playerEnemy(c){
   if(c.a.kind===c.b.kind)return null;
   return c.a.kind==='player'?{player:c.a,enemy:c.b,nx:c.nx,ny:c.ny}:{player:c.b,enemy:c.a,nx:-c.nx,ny:-c.ny};
@@ -32,9 +27,16 @@ class CollisionWorld{
       else if(e.passThrough&&!living.some(p=>Math.hypot(p.x-e.x,p.y-e.y)<(p.r||25)+e.r))e.passThrough=false;
     }
     const bodies=[...living.map(p=>({id:String(p._id),kind:'player',source:p,x:p.x,y:p.y,r:p.r||25,fixed:true})),
-      ...enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:'enemy',source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
-    const ignore=(a,b)=>(a.kind!==b.kind&&(a.kind==='enemy'?a:b).source.passThrough)||(a.kind==='enemy'&&b.kind==='enemy'&&(rushing(a.source)||rushing(b.source)||a.source.type==='segment'||b.source.type==='segment'));
-    const contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore,mode:this.mode});
+      ...enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:'enemy',type:e.type,phase:e.phase,source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
+    const ignore=(a,b)=>(a.kind!==b.kind&&(a.kind==='enemy'?a:b).source.passThrough)||(a.kind==='enemy'&&b.kind==='enemy'&&(isRushing(a)||isRushing(b)||a.source.type==='segment'||b.source.type==='segment'));
+    const contactGaps=new Map();
+    let maxGap=0;
+    for(const p of living){
+      const gap=modifiers(p.augments).contactGap;
+      if(gap>0){contactGaps.set(String(p._id),gap);maxGap=Math.max(maxGap,gap);}
+    }
+    const contactGap=maxGap>0?(a,b)=>contactGaps.get(a.kind==='player'?a.id:b.id)||0:undefined;
+    const contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore,mode:this.mode,contactGap,maxGap});
     // Pass-through chargers still hit whoever they overlap (fusing bombers do not).
     for(const p of bodies)if(p.kind==='player')for(const e of bodies)if(e.kind==='enemy'&&e.source.passThrough&&!e.source.airborne&&!(e.source.type==='bomber'&&e.source.phase==='fuse')){
       const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
@@ -46,9 +48,11 @@ class CollisionWorld{
       if(!hit||hit.player.source.choosingAugment)continue;
       const {player,enemy,nx,ny}=hit;
       if(enemy.source.type==='bomber'&&enemy.source.phase==='fuse')continue;
+      const gap=contactGaps.get(player.id)||0;
+      if(gap&&!isDashing(enemy))continue;
       const charging=enemy.source.phase==='charge',bashing=enemy.source.type==='shellback'&&enemy.source.phase==='active',lunging=enemy.source.type==='leech'&&enemy.source.phase==='lunge',enragedGate=enemy.source.type==='gatekeeper'&&enemy.source.enraged;
       const contactDmg=bashing?Math.round(16*(enemy.source.power||1)):charging?Math.round(CHARGE_DAMAGE*(enemy.source.power||1)):lunging?Math.round(12*(enemy.source.power||1)):enragedGate?Math.round(28*(enemy.source.power||1)):enemy.source.contact??13;
-      events.push({id:player.id,sourceId:enemy.id,amount:contactDmg});
+      events.push({id:player.id,sourceId:enemy.id,amount:contactDmg,nx,ny});
       if(now<(this.cooldowns.get(c.pair)||0))continue;
       this.cooldowns.set(c.pair,now+600);
       const mass=lunging?2.0:(enemy.mass||1);

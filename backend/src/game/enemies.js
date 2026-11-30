@@ -42,7 +42,7 @@ const skillDamageScale=id=>SKILLS.find(skill=>skill.id===id)?.damageScale??1;
 const TURRET_DAMAGE=skillDamageScale('turret');
 // The server owns each extra blade's damage share; the client only says
 // which blade drew which pose.
-const BLADE_POWER={get back(){return V.doubleEdge.power;},orb:.7,clone:.8,twin:skillDamageScale('twinBlade'),storm:1,get guard(){return V.guardians.power;},turret:TURRET_DAMAGE,boomerang:1.5};
+const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb.power;},clone:.8,twin:skillDamageScale('twinBlade'),storm:1,get guard(){return V.guardians.power;},turret:TURRET_DAMAGE,boomerang:1.5};
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
@@ -90,7 +90,6 @@ function swordHits(p, enemy) {
 // attack requests. A blade is the main sword, the doubleEdge back blade, an
 // orb, or a mirror clone; only blades the player's augments allow are kept.
 const POSE_FIELDS=['sw_angle','sw_r','sw_w','sw_h'];
-const ORB_REGEN_MS=1500;
 // Slot of a guardian orb blade (orb-3, turret-1/orb-3), or -1.
 function orbIndex(blade) {
   const m=/(?:^|\/)orb-(\d+)$/.exec(blade);
@@ -607,20 +606,70 @@ class EnemyArena {
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
     e.burnUntil=now+BURN_MS;e.burnBy=by;e.burnDamage=Math.max(1,damage);
   }
-  // Guardian orbs: six slots; a popped one comes back every ORB_REGEN_MS.
+  // A spent orb starts a shared refill timer for all missing slots.
   orbState(state,mod,now) {
     if (!mod.orbs) {state.orbs=null;return null;}
     let o=state.orbs;
     if (!o||o.up.length!==mod.orbs) o=state.orbs={up:Array(mod.orbs).fill(true),nextAt:0};
-    o.regen=mod.orbRegen||ORB_REGEN_MS;
+    o.regen=mod.orbRegen;
     const down=o.up.indexOf(false);
     if (down>=0&&now>=o.nextAt) {o.up[down]=true;o.nextAt=now+o.regen;}
     return o;
   }
-  popOrb(state,orbs,index,blade,now) {
-    if (!orbs.up.includes(false)) orbs.nextAt=now+(orbs.regen||ORB_REGEN_MS);
+  popOrb(state,orbs,index,now) {
+    if (!orbs.up.includes(false)) orbs.nextAt=now+orbs.regen;
     orbs.up[index]=false;
     for (const key of state.touching.keys()) if (orbIndex(key.split('|')[0])===index) state.touching.delete(key);
+  }
+  fireOrb(player,state,mod,orbs,blades,base,now) {
+    if (!mod.own.orbVolley||!orbs||now<(state.orbVolleyAt??0)) return;
+    const spec=V.orbVolley;
+    let target,range=spec.range;
+    for (const enemy of this.enemies) {
+      if (enemy.hp<=0||now<(enemy.invulnUntil||0)) continue;
+      const distance=Math.hypot(enemy.x-player.x,enemy.y-player.y)-enemy.r;
+      if (distance<range) {target=enemy;range=distance;}
+    }
+    if (!target) return;
+    const reach=(player.r||25)+V.orb.orbit;
+    let shot,distance=Infinity;
+    for (let i=0;i<orbs.up.length;i++) {
+      if (!orbs.up[i]) continue;
+      const blade='orb-'+i,pose=blades.get(blade)?.at(-1);
+      if (!pose) continue;
+      const x=player.x-Math.sin(pose.sw_angle)*reach;
+      const y=player.y-Math.cos(pose.sw_angle)*reach;
+      const dx=target.x-x,dy=target.y-y,d=Math.hypot(dx,dy);
+      if (d<distance) {shot={i,x,y,dx,dy};distance=d;}
+    }
+    if (!shot) return;
+    const speed=spec.speed/(distance||1);
+    this.projectiles.push({id:`s-${++this.sequence}`,owner:'player',sourceId:String(player._id),kind:'guardianOrb',
+      x:shot.x,y:shot.y,vx:shot.dx*speed,vy:shot.dy*speed,r:V.orb.diameter/2,
+      damage:Math.max(1,Math.round(base*BLADE_POWER.orb)),until:now+spec.flightMs});
+    this.popOrb(state,orbs,shot.i,now);
+    state.orbVolleyAt=now+spec.fireMs;
+  }
+  stepOrbShot(shot,now,dt) {
+    if (now>=shot.until) return;
+    const dx=shot.vx*dt,dy=shot.vy*dt,lengthSq=dx*dx+dy*dy;
+    let target,first=Infinity;
+    for (const enemy of this.enemies) {
+      if (enemy.hp<=0||now<(enemy.invulnUntil||0)) continue;
+      const x=enemy.x-shot.x,y=enemy.y-shot.y,r=enemy.r+shot.r;
+      const offset=x*x+y*y-r*r;
+      let hit=0;
+      if (offset>0) {
+        const dot=x*dx+y*dy,disc=dot*dot-lengthSq*offset;
+        if (!lengthSq||dot<=0||disc<0) continue;
+        hit=(dot-Math.sqrt(disc))/lengthSq;
+      }
+      if (hit<=1&&hit<first) {target=enemy;first=hit;}
+    }
+    if (target) {
+      this.damageEnemy(target,shot.damage,shot.sourceId,{},now);
+      shot.until=0;
+    } else {shot.x+=dx;shot.y+=dy;}
   }
   // An enemy shot stopped by the player: 반사 sends it back, otherwise it is gone.
   swatShot(s,id,origin,mod,base,now,normal) {
@@ -1092,6 +1141,7 @@ class EnemyArena {
     const damage=[];
     const shotBlockers=this.enemies.filter(e=>e.hp>0&&TYPES[e.type].blocksShots);
     for (const s of this.projectiles) {
+      if(s.kind==='guardianOrb'){this.stepOrbShot(s,now,dt);continue;}
       if(s.recallBlade){
         const owner=this.byId(s.sourceId);
         if(!owner){s.until=0;continue;}
@@ -1239,7 +1289,15 @@ class EnemyArena {
       // Thorns: body hits are cut by 80% and every bump hits back.
       const raw=e?this.outgoing(e,event.amount,now):event.amount;
       damage.push({id:event.id,amount:mod?Math.max(1,Math.round(raw*mod.contactTaken)):raw,source:e?`${e.type}:contact`:'contact'});
-      if(mod&&mod.thorns&&e)this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments).damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
+      if(mod?.thorns&&e){
+        this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments).damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
+        if(mod.own.thornBastion&&e.hp>0&&!TYPES[e.type].fixed&&!e.fixed&&e.type!=='segment'){
+          const push=V.thornBastion.push/Math.max(.6,e.mass||1);
+          e.pushVx=(e.pushVx||0)+event.nx*push;
+          e.pushVy=(e.pushVy||0)+event.ny*push;
+          e.staggerUntil=Math.max(e.staggerUntil||0,now+V.thornBastion.staggerMs);
+        }
+      }
     }
     this.enemies=this.enemies.filter(e=>e.hp>0);
     return damage;
@@ -1316,7 +1374,7 @@ class EnemyArena {
       if (coreBlade && firstBeat) {state.firstBeatUntil=now+V.firstBeat.windowMs;firstBeat=false;}
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=V.firstBeat.damage;
       // Critical hits: chance from the crit augments, x2 base damage.
-      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0)+(mod.own.weakSpot?V.weakSpot.chance:0);
+      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0);
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
       const crit=critChance>0&&this.random()<critChance;
       if (crit) {
@@ -1431,7 +1489,7 @@ class EnemyArena {
         else if (!thrust&&now-state.touching.get(key)>=REHIT_MS) {pose=poses[poses.length-1];state.touching.set(key,now);}
         if (pose) {strike(e,pose,blade);if (orb>=0) {popped=true;break;}}
       }
-      if (popped) {this.popOrb(state,orbs,orb,blade,now);continue;}
+      if (popped) {this.popOrb(state,orbs,orb,now);continue;}
       // Swords alone cannot stop enemy shots: 반사 sends them back, 반짝이는
       // 파편 throws shards off them, and an orb eats one (or returns it with 반사).
       if (orb<0&&!mod.parry&&!mod.own.shards&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
@@ -1452,7 +1510,7 @@ class EnemyArena {
           if (swordHits(probe,s)) {hitShot=true;break;}
         }
         if (!hitShot) continue;
-        if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,blade,now);break;}
+        if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,now);break;}
         if (s.swattable&&!mod.parry&&!mod.own.shards) {s.until=0;this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
         if (mod.own.shards) this.shatterShot(s,id,base,now);
         if (mod.parry&&!sturdy) this.swatShot(s,id,player,mod,base,now);
@@ -1470,6 +1528,7 @@ class EnemyArena {
       }
       else this.burst(player,state,mod,base,burst,now);
     }
+    this.fireOrb(player,state,mod,orbs,blades,base,now);
     this.sampleTrail(player,state,now);
     this.enemies=this.enemies.filter(e=>e.hp>0);
     this.projectiles=this.projectiles.filter(s=>s.until>now);

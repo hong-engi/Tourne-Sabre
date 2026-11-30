@@ -111,6 +111,48 @@ test('thorns cut body hits by 80% and hit back with 150% of attack power',()=>{
   assert.ok(r.hits.some(h=>h.thorns&&h.damage===reflected));
  }
 });
+test('upgrade prerequisites and the sword critical threshold apply to rerolls',()=>{
+ const {AUGMENTS,rerollOffer}=require('../../../frontend/src/gameRules');
+ const reroll=(id,owned)=>{
+  const {tier}=AUGMENTS.find(a=>a.id===id);
+  const [first,...seen]=AUGMENTS.filter(a=>a.tier===tier&&a.id!==id).map(a=>a.id);
+  return rerollOffer(owned,{tier,options:[first],seen},0,()=>0)?.options[0];
+ };
+ assert.equal(reroll('thornBastion',[]),undefined);
+ assert.equal(reroll('thornBastion',['thorns']),'thornBastion');
+ assert.equal(reroll('orbVolley',['orb']),undefined);
+ assert.equal(reroll('orbVolley',['orb','orbPrism']),'orbVolley');
+ assert.equal(reroll('critConversion',['critEdge','heavyCrit','keenEye','keenEye']),undefined);
+ assert.equal(reroll('critConversion',['critEdge','critShock']),'critConversion');
+});
+test('critical conversion transfers the sword roll to skill damage without doubling the sword chance',()=>{
+ const a=new EnemyArena(()=>1),base={...p(),augments:['critEdge','critLord','heavyCrit']};
+ const enemy=a.spawn(base,'charger');enemy.x=0;enemy.y=-100;enemy.hp=500;
+ a.attack({...base,sw_angle:Math.PI},1000);
+ a.random=()=>.44;
+ a.damageEnemy(enemy,10,'p',{},1100);
+ assert.equal(enemy.hp,490);
+ const player={...base,augments:[...base.augments,'critConversion']};
+ a.attack({...player,sw_angle:Math.PI},1200);
+ a.damageEnemy(enemy,10,'p',{},1300);
+ assert.equal(enemy.hp,439);
+ a.random=()=>.65;
+ const hit=a.attack(player,1400).hits.filter(h=>h.damage).at(-1);
+ assert.equal(hit.damage,10);
+ assert.equal(hit.crit,undefined);
+});
+test('thorn bastion replaces the return damage and adds outward shove only on contact',()=>{
+ const run=upgraded=>{
+  const a=new EnemyArena(()=>1);
+  const player={...p(),augments:upgraded?['thorns','thornBastion']:['thorns']};
+  const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.contact=40;e.x=50;e.y=0;
+  const [incoming]=a.resolveContacts([player],1000);
+  assert.equal(incoming.amount,upgraded?4:8);
+  assert.equal(e.hp,upgraded?470:485);
+  return e.pushVx;
+ };
+ assert.ok(run(true)>run(false));
+});
 test('stacked augments respect pick limits and multiply the full sword length',()=>{
  const {modifiers,canChoose}=require('../../../frontend/src/gameRules');
  const many=n=>Array(n).fill('haste');

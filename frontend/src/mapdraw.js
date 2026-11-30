@@ -1345,6 +1345,17 @@ const PROJECTILE_ART = {
 function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   const direction=Math.atan2(shot.vy||0,shot.vx||0)+Math.PI/2;
   const r=shot.r||8, mine=shot.owner==='player';
+  if(shot.kind==='guardianOrb'){
+    ctx.save();ctx.translate(x,y);ctx.rotate(direction);
+    if(!reduced){
+      const trail=ctx.createLinearGradient(0,0,0,r*3);
+      trail.addColorStop(0,'#bff4ffbb');trail.addColorStop(1,'#4fc3dd00');
+      ctx.strokeStyle=trail;ctx.lineWidth=r*.65;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,r*3);ctx.stroke();
+    }
+    paintOrb(ctx,r*2,r*2,0);
+    ctx.restore();return;
+  }
   const art=PROJECTILE_ART[shot.kind];
   const image=sprites[art];
   const ready=image?.complete&&image.naturalWidth>0;

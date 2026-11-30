@@ -442,6 +442,28 @@ test('guardian orbs eat a shot, pop, and come back one slot every 1.5s',()=>{
   const back=a.attack({...p,sw_angle:Math.PI,poses:[orb0]},2600);
   assert.ok(foe.hp<hp,'the slot is back after 1.5s and strikes again');assert.equal(back.orbs[0],false,'popping on that enemy');
 });
+test('orb volley fires a remaining orb after a block, hits the first enemy once, and refills slots',()=>{
+  const a=quietArena(),p={...player(),sw_angle:Math.PI,augments:['orb','orbPrism','orbVolley']};
+  const near=a.spawn(p,'stalker',1000),far=a.spawn(p,'stalker',1000);
+  Object.assign(near,{x:0,y:-310,hp:500});Object.assign(far,{x:0,y:-360,hp:500});
+  const forward={blade:'orb-0',sw_angle:0,sw_r:52,sw_w:22,sw_h:22};
+  const behind={...forward,blade:'orb-1',sw_angle:Math.PI};
+  a.projectiles.push(shotAt('deflected',0,-77));
+  const result=a.attack({...p,poses:[forward,behind]},1000);
+  assert.equal(result.orbs.length,12);
+  assert.deepEqual(result.orbs.slice(0,2),[false,false]);
+  assert.ok(result.hits.some(h=>h.deflect));
+  assert.deepEqual(a.state(1000).projectiles.map(s=>[s.kind,s.owner]),[['guardianOrb','player']]);
+  assert.equal(a.projectiles[0].y,77);
+  a.stepProjectiles([p],1040,.7);
+  assert.equal(near.hp,493);
+  assert.equal(far.hp,500);
+  assert.equal(a.projectiles.length,0);
+  const spare={...forward,blade:'orb-2'};
+  assert.equal(a.attack({...p,poses:[spare]},1490).orbs[0],false);
+  assert.equal(a.projectiles.length,0);
+  assert.deepEqual(a.attack({...p,poses:[]},1550).orbs.slice(0,2),[true,false]);
+});
 test('an orb returns a shot with 반사',()=>{
   const a=quietArena(),p={...player(),augments:['orb','parry']};
   const shot=shotAt('s-orb2',0,-77);a.projectiles.push(shot);

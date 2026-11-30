@@ -17,7 +17,7 @@ const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcende
 // Every skill, spell and augment as a card: {id, section, kind, name, group,
 // meta, description, fx (preview spec), tier?, requires?, requiresAll?}.
 function catalog(r){
-  const name=id=>(r.SKILLS.concat(r.SPELLS).find(s=>s.id===id)||{}).name||id;
+  const name=id=>(r.SKILLS.concat(r.SPELLS,r.AUGMENTS).find(s=>s.id===id)||{}).name||id;
   const trees={};
   r.TREES.forEach(t=>{trees[t.id]=t.name;});
   // Expansion skills use their real fx data (with an exclusive augment's patch
@@ -36,6 +36,10 @@ function catalog(r){
     }
     if(a.id==='frostMail')return {previewSkill:'frostMail',fx:{fx:[{t:'shield',pct:.12,ms:3000},O({r:150,last:3000,power:0,status:{slow:[.65,600]}})]}};
     if(a.id==='bloodSeal')return {previewSkill:'bloodSeal',fx:{fx:[O({at:'nearest',r:30,tag:'seal'})]}};
+    if(a.id==='thornBastion')return {previewSkill:'thornBastion',fx:{thornBastion:true,fx:[]}};
+    if(a.id==='orbVolley')return {previewSkill:'orbVolley',fx:{orbVolley:true,fx:[]}};
+    if(a.id==='critConversion')return {previewSkill:'critEdge',fx:Object.assign({},spec('critEdge'),{critConversion:true})};
+    if(a.id==='untouchable')return {previewSkill:null,fx:{untouchable:true,fx:[]}};
     // Former skills now sold as augments carry their own sketch, drawn on top
     // of the skill they ride on (dash, turret, boomerang…) when there is one.
     if(a.preview){
@@ -59,7 +63,7 @@ function catalog(r){
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
         group:TIER_NAMES[a.tier]+' 증강',
-        meta:[trees[a.tree],a.code,a.requiresAll?'필요: '+a.requiresAll.map(name).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(name).join(' 또는 '):''].filter(Boolean).join(' · '),
+        meta:[trees[a.tree],a.code,a.requiresAll?'필요: '+a.requiresAll.map(name).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(name).join(' 또는 '):'',a.needsAugment?'필요: '+name(a.needsAugment):''].filter(Boolean).join(' · '),
         description:a.description};
     }));
 }
