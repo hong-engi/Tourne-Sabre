@@ -3,7 +3,7 @@
 (function () {
   const TAU=Math.PI*2;
   const SUPPORTED=new Set(['crescent','crossScar','needleRain','iaido','horizon','sawThrow','bloodSeal',
-      'afterimage','chainRush','magnetLeap','retreatGust','stormTrail','bladeRain','gravityWell',
+      'afterimage','chainRush','magnetLeap','retreatGust','stormTrail','bladeRain','gravityWell','turretWell',
       'phoenix','execCircle','timeGarden','frostMail','freezeWave','emberBloom','sanctuary','warBanner','markShot',
       'lifeAnchor','blink','decoy','turret','mirrorShield']);
   const clamp=n=>Math.max(0,Math.min(1,n));
@@ -24,7 +24,7 @@
     if(['phoenix','emberBloom'].includes(z.skill))return '255,172,94';
     if(['freezeWave','frostMail'].includes(z.skill))return '166,226,255';
     if(z.skill==='bloodSeal')return '255,135,158';
-    if(z.skill==='gravityWell')return '196,172,255';
+    if(z.skill==='gravityWell'||z.skill==='turretWell')return '196,172,255';
     return tint;
   }
   function arc(ctx,r,start,end,color,width=2,ccw=false){
@@ -292,16 +292,25 @@
         if(!paintArt?.(ctx,'sabre',x,y-drop,38,Math.PI,.9))sword(ctx,x,y-drop,Math.PI,38,ink(.9));
         ctx.translate(x,y);ctx.scale(1,.35);arc(ctx,5+phase*13,0,TAU,ink(.5),2);ctx.restore();
       }
-    }else if(skill==='gravityWell'&&z.tag!=='wellEnd'){
-      ctx.fillStyle=ink(.07);ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+    }else if((skill==='gravityWell'||skill==='turretWell')&&z.tag!=='wellEnd'){
+      // The well pulls across its whole radius, so the art spans it too, but
+      // stays see-through: a faint lens, a thin range rim, and a large swirl
+      // at low opacity instead of a solid purple core.
+      const spin=reduced?0:t.active/1400;
+      for(const [k,a] of [[1,.035],[.72,.03],[.45,.035]]){ctx.fillStyle=ink(a);ctx.beginPath();ctx.arc(0,0,r*k,0,TAU);ctx.fill();}
+      arc(ctx,r,0,TAU,ink(.3),1.5);
       for(let i=0;i<3;i++){
-        const phase=reduced?(i+1)/4:((t.active/950+i/3)%1),rr=r*(1-phase);
-        arc(ctx,rr,i*2+t.active/(reduced?1e12:550),i*2+t.active/(reduced?1e12:550)+Math.PI*1.25,ink(.2+phase*.5),2);
+        const phase=reduced?(i+1)/4:((t.active/950+i/3)%1),rr=r*(1-phase*.85),a0=i*2+spin*2.6;
+        arc(ctx,rr,a0,a0+Math.PI*1.25,ink(.08+phase*.22),2);
       }
-      if(!paintFx?.(ctx,'gravityCore',0,0,r*.9,t.active,{reduced}))arc(ctx,r*.12,0,TAU,ink(.8),3);
-      if(!reduced)for(let i=0;i<8;i++){
-        const a=i*TAU/8,phase=(t.active/700+i*.17)%1,d=r*(1-phase);
-        line(ctx,Math.cos(a)*(d+8),Math.sin(a)*(d+8),Math.cos(a)*d,Math.sin(a)*d,ink(.65),2);
+      // Additive blend drops the sprite's dark outline and leaves a neon glow.
+      ctx.save();ctx.rotate(spin);ctx.globalAlpha*=.42;ctx.globalCompositeOperation='lighter';
+      const swirl=paintFx?.(ctx,'gravityCore',0,0,r*1.8,t.active,{reduced});
+      ctx.restore();
+      if(!swirl)arc(ctx,r*.12,0,TAU,ink(.5),3);
+      if(!reduced)for(let i=0;i<12;i++){
+        const a=i*TAU/12+spin*.5,phase=(t.active/700+i*.17)%1,d=r*(1-phase*.9);
+        line(ctx,Math.cos(a)*(d+10),Math.sin(a)*(d+10),Math.cos(a)*d,Math.sin(a)*d,ink(.18+.25*(1-phase)),2);
       }
     }else if(skill==='sanctuary'){
       const green=a=>`rgba(105,232,160,${a})`,spin=reduced?0:t.active/11000;
