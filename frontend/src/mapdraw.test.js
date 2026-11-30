@@ -35,7 +35,7 @@ function recordingContext() {
 beforeEach(resetEffects);
 afterEach(() => jest.restoreAllMocks());
 
-test('ignite glows only on current blades while trails and flames stay unblurred', () => {
+test('ignite glows as orange neon on current blades only, with no pixel flames', () => {
   jest.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
   jest.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(64);
   jest.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(128);
@@ -43,10 +43,7 @@ test('ignite glows only on current blades while trails and flames stay unblurred
   const p = new Player('Mobile');
   p.combatState = {ignite: true, fast: true};
   p.blades = [{blade: 'twin', sw_angle: Math.PI, sw_r: 65, sw_w: 40, sw_h: 100}];
-  const flamesSpy=jest.spyOn(skillZoneFx,'flames').mockImplementation((ctx,w,h,time,reduced,paintFx)=>{
-    expect(ctx.shadowBlur).toBe(0);
-    expect(paintFx(ctx,'localFlame',0,0,h,time,{reduced})).toBe(true);
-  });
+  const flamesSpy=jest.spyOn(skillZoneFx,'flames');
   const recording = recordingContext();
   for (let frame = 0; frame < 20; frame++) {
     p.sw_angle += .2;
@@ -56,7 +53,7 @@ test('ignite glows only on current blades while trails and flames stay unblurred
   expect(glowing.length).toBeGreaterThan(0);
   expect(glowing.every(image => image.globalAlpha === 1)).toBe(true);
   expect(recording.images.some(image => image.globalAlpha < 1 && image.shadowBlur === 0)).toBe(true);
-  expect(flamesSpy).toHaveBeenCalled();
+  expect(flamesSpy).not.toHaveBeenCalled();
 });
 
 test('rainbow blades reuse a bounded set of sprite tints across an entire hue cycle', () => {

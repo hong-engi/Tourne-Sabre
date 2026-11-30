@@ -10,6 +10,7 @@ Rules for designing and implementing combat, status, and hazard visual effects i
 
 ## 2. Express Statuses Through the Body & Particles
 
+- **Lasting player states** (피의 연료, 점화, 중독, 은신, 유체화, 보스 버프) use one look: a **neon rim + bloom that follows the sprite silhouette** in the state's color (`NEON_TONES` / `neonBody` in `mapdraw.js`), and blade buffs use a colored neon glow on the current blade only. Do not use small pixel-art flames or bubbles for these; show one body glow at a time.
 - Prefer **sprite tinting** (`ctx.filter`) and **localized particles** (rising poison bubbles, embers, droplets, sparks) directly over or around the affected character instead of drawing a ring around them.
 - Keep particle counts small and lifetimes short so enemy telegraphs, projectiles, and blade arcs stay clearly readable in crowded waves.
 
