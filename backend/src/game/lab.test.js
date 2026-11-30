@@ -3,11 +3,28 @@ const assert=require('node:assert');
 const fs=require('fs');
 const os=require('os');
 const path=require('path');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription,readCoeffs,writeCoeff}=require('./lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription,readCoeffs,writeCoeff,readAugmentIdeas,writeAugmentIdea}=require('./lab');
 
 function seeded(seed=7) {
   return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 }
+
+test('augment idea review persists independently of the draft status and later edits', t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lab-augment-ideas-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true}));
+  const file=path.join(dir,'ideas.json');
+  const ideas=[{id:'a',effect:'효과',status:'hold'},{id:'b',effect:'또 다른 효과'}];
+  fs.writeFileSync(file,JSON.stringify(ideas));
+
+  writeAugmentIdea('a',{reviewed:true},file);
+  writeAugmentIdea('a',{feedback:'피드백'},file);
+  assert.throws(()=>writeAugmentIdea('b',{reviewed:'true'},file),/must be a boolean/);
+  const [reviewed,untouched]=readAugmentIdeas(file);
+  assert.strictEqual(reviewed.reviewed,true);
+  assert.strictEqual(reviewed.status,'hold');
+  assert.strictEqual(reviewed.feedback,'피드백');
+  assert.deepStrictEqual(untouched,ideas[1]);
+});
 
 test('lab lists every non-part enemy type', ()=>{
   const types=new EnemyLab().types();

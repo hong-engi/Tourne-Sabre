@@ -287,7 +287,7 @@ export default function EnemyLab(){
     <header className="lab-header">
       <div>
         <h1>도감 <span>· 수정 메모</span></h1>
-        <p>{section==='augmentIdea'?'아직 적용하지 않은 증강 초안입니다. 효과를 고치거나 피드백을 남기고, 만들 항목은 적용 요청으로 바꿔 주세요.'
+        <p>{section==='augmentIdea'?'전체화면으로 열면 열람 완료로 기록됩니다. 메모 구현 요청 시 열람 완료와 적용 요청 항목이 구현 대상에 들어갑니다.'
           :section==='enemy'?'몬스터를 클릭하면 해당 적과 직접 싸워보며 패턴을 테스트할 수 있습니다.'
           :'카드를 클릭하면 실제 게임 엔진으로 이펙트를 확인할 수 있습니다. 발동 조건이 필요한 효과는 그 상황을 만들어 둡니다.'}</p>
       </div>

@@ -272,6 +272,10 @@ function readAugmentIdeas(file=AUGMENT_IDEAS_FILE) {
 function writeAugmentIdea(id,patch={},file=AUGMENT_IDEAS_FILE,now=new Date()) {
   const all=readAugmentIdeas(file),idea=all.find(i=>i.id===id);
   if (!idea) throw new Error(`unknown augment idea ${id}`);
+  if (patch.reviewed!==undefined) {
+    if (typeof patch.reviewed!=='boolean') throw new Error('reviewed must be a boolean');
+    idea.reviewed=patch.reviewed;
+  }
   for (const [key,allowed] of Object.entries(AUGMENT_IDEA_FIELDS)) {
     if (patch[key]===undefined) continue;
     const value=String(patch[key]).slice(0,20000);

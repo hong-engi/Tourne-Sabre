@@ -47,6 +47,7 @@ const IdeaCard=React.memo(function IdeaCard({idea:i,checked,onOpen,onCheck,onDel
       <span className="lab-card-title">
         <span className="idea-no">{i.id}</span>
         <b>{i.name}</b>
+        {i.reviewed===true&&<span className="idea-reviewed">✓ 열람 완료</span>}
         {status!=='review'&&<span className="lab-tier">{labelOf(IDEA_STATUS,status)}</span>}
         {i.tier&&<span className={`lab-tier codex-${i.tier}`}>{labelOf(TIERS,i.tier)}</span>}
       </span>
@@ -60,7 +61,7 @@ const IdeaCard=React.memo(function IdeaCard({idea:i,checked,onOpen,onCheck,onDel
   </li>;
 });
 
-function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
+function IdeaDetail({idea:i,position,error,save,pick,onStep,onClose,onDelete}){
   useEffect(()=>{
     const onKey=e=>{
       if(e.isComposing&&!e.metaKey)return;
@@ -105,6 +106,7 @@ function IdeaDetail({idea:i,position,save,pick,onStep,onClose,onDelete}){
       </div>
     </header>
     <div className="idea-detail">
+      {error&&<p className="lab-error" role="alert">{error}</p>}
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>
       <label>피드백<DraftField className="idea-feedback" rows={10} autoFocus placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/></label>
       <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+1~4 실버·골드·프리즘·초월 · ⌘+⌫ 삭제 · ⌘+Z 삭제 취소 · Esc 목록</p>
@@ -127,7 +129,8 @@ export default function AugmentIdeas(){
     const res=await fetch(`${API}/augment-ideas/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});
     if(!res.ok)throw new Error('save failed');
     const saved=await res.json();
-    setIdeas(list=>list.map(i=>i.id===id?saved:i));
+    const fields=Object.fromEntries(Object.keys(patch).map(key=>[key,saved[key]]));
+    setIdeas(list=>list.map(i=>i.id===id?{...i,...fields,updatedAt:saved.updatedAt}:i));
   },[]);
   const pick=useCallback((id,patch)=>save(id,patch).then(()=>setError(null)).catch(()=>setError('저장하지 못했습니다.')),[save]);
 
@@ -210,6 +213,10 @@ export default function AugmentIdeas(){
   const sequence=ideas.filter(i=>i.id===selected||matching.has(i));
   const index=sequence.findIndex(i=>i.id===selected);
   const current=sequence[index];
+  const currentId=current?.id,reviewed=current?.reviewed;
+  useEffect(()=>{
+    if(currentId&&reviewed!==true)pick(currentId,{reviewed:true});
+  },[currentId,reviewed,pick]);
   const sequenceRef=useRef(sequence);
   sequenceRef.current=sequence;
   const step=useCallback(delta=>setSelected(id=>{
@@ -241,7 +248,7 @@ export default function AugmentIdeas(){
       </>}
       <span className="lab-hint codex-count">⌘+Z 삭제 취소 · 자동 저장 · <code>AUGMENT_IDEAS.json</code></span>
     </div>
-    {error&&<p className="lab-error" role="alert">{error}</p>}
+    {error&&!current&&<p className="lab-error" role="alert">{error}</p>}
     <ul className={`lab-grid idea-grid${current?' hidden':''}`}>
       {shown.map(i=>{
         const title=`${i.source} · ${i.group}`;
@@ -253,6 +260,6 @@ export default function AugmentIdeas(){
       })}
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
-    {current&&<IdeaDetail key={current.id} idea={current} position={`${index+1} / ${sequence.length}`} save={save} pick={pick} onStep={step} onClose={close} onDelete={removeOpen}/>}
+    {current&&<IdeaDetail key={current.id} idea={current} position={`${index+1} / ${sequence.length}`} error={error} save={save} pick={pick} onStep={step} onClose={close} onDelete={removeOpen}/>}
   </>;
 }
