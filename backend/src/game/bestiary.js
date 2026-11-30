@@ -129,6 +129,7 @@ const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_M
   FORGE_MORTAR_RANGE=420,FORGE_MORTAR_COOLDOWN=3500,FORGE_HUG_RANGE=150,FORGE_HUG_MS=1500,FORGE_ERUPT_COOLDOWN=5000;
 // A batted scrap shot that hits the forge: +1 heat (max 3) and a short stagger.
 function slagHitsForge(e,now){if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
+const LANCER_STEP=110;
 const SAINT_RUSH_RANGE=380,SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_SPEED=1500,SAINT_RUSH_WINDUP=380,SAINT_RUSH_COOLDOWN=3200,SAINT_RUSH_FOLLOWUP=300;
 const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
@@ -141,7 +142,7 @@ const AI={
     else if(e.phase==='active'){e.vx=e.aimX*440*c.slow;e.vy=e.aimY*440*c.slow;}
     else stop(e);
   },
-  // 02 Lancer: stops at mid range, thrusts in a locked line, long recovery.
+  // 02 Lancer: keeps mid range, sidesteps briefly, then throws its spear down a locked line.
   lancer(A,e,c){
     const now=c.now;
     if (e.phase==='dash'&&now>=e.phaseUntil) {
@@ -153,11 +154,20 @@ const AI={
       phase(e,'recover',850,now);
     } else if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+600*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<280)) {
-      // The approach dash is harmless; choose one of six landing points about 300px from the target.
-      const a=Math.floor(A.random()*6)*TAU/6,edge=worldLimit(A.mode)-e.r;
-      e.dashToX=clamp(c.p.x+Math.cos(a)*300,-edge,edge);e.dashToY=clamp(c.p.y+Math.sin(a)*300,-edge,edge);
+      // A short harmless sidestep before the throw: slide ~110px around the target on a
+      // random side, never closer than now (and at least 240 away), so it repositions
+      // instead of rushing at the player.
+      const edge=worldLimit(A.mode)-e.r,curA=Math.atan2(e.y-c.p.y,e.x-c.p.x),R=Math.max(c.dist,240);
+      const step=LANCER_STEP/R,first=A.random()<.5?1:-1;
+      let tx=e.x,ty=e.y;
+      for (const side of [first,-first]) {
+        const a=curA+side*step;
+        tx=clamp(c.p.x+Math.cos(a)*R,-edge,edge);ty=clamp(c.p.y+Math.sin(a)*R,-edge,edge);
+        if (Math.hypot(tx-c.p.x,ty-c.p.y)>=c.dist-1) break;
+      }
+      e.dashToX=tx;e.dashToY=ty;
       const dx=e.dashToX-e.x,dy=e.dashToY-e.y,d=Math.hypot(dx,dy)||1;
-      const duration=Math.max(120,Math.min(380,d/900*1000));
+      const duration=Math.max(160,Math.min(300,d/480*1000));
       e.vx=dx/duration*1000;e.vy=dy/duration*1000;phase(e,'dash',duration,now);
     }
     e.unarmed=e.phase==='dash'||e.phase==='windup'||e.phase==='recover';

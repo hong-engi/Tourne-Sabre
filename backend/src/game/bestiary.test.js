@@ -55,8 +55,9 @@ test('lancer fires a separate spear, hides its held weapon, and hits along the f
   const e=a.spawn(p,'lancer',1000,{x:200,y:0});e.nextAttack=0;
   a.step([p],1050);
   assert.equal(e.phase,'dash');assert.equal(e.unarmed,true);
-  assert.ok(Math.abs(Math.hypot(e.dashToX-p.x,e.dashToY-p.y)-300)<1,'landing point is about 300px from target');
-  const before={x:e.x,y:e.y};
+  const before={x:e.x,y:e.y},startDist=Math.hypot(e.x-p.x,e.y-p.y);
+  assert.ok(Math.hypot(e.dashToX-p.x,e.dashToY-p.y)>=Math.max(startDist,240)-1,'sidestep never closes in on the target');
+  assert.ok(Math.hypot(e.dashToX-e.x,e.dashToY-e.y)<160,'sidestep is a short reposition, not a long dash');
   assert.equal(a.step([p],1200).length,0,'approach dash deals no early damage');
   assert.ok(Math.hypot(e.x-before.x,e.y-before.y)>0,'lancer moves during the approach dash');
   a.step([p],1450);
