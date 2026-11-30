@@ -294,6 +294,66 @@ function spriteSilhouette(ctx, key, x, y, width, height, fill) {
   return true;
 }
 
+// 피의 연료: a red neon glow that follows the knight's silhouette (bloom +
+// a thin hot rim), baked once per size so the live canvas only blits it.
+const NEON_PAD=20;
+function spriteNeon(ctx, key, x, y, width, height, color, rim) {
+  const img = sprites[key];
+  if (!img || img.complete === false || !(img.naturalWidth || img.width)) return false;
+  const sourceW = img.naturalWidth || img.width;
+  const sourceH = img.naturalHeight || img.height;
+  const scale = Math.min(width / sourceW, height / sourceH);
+  const fittedW = sourceW * scale, fittedH = sourceH * scale;
+  x += (width - fittedW) / 2; y += (height - fittedH) / 2;
+  const transform = ctx.getTransform();
+  const dpr = Math.hypot(transform.a, transform.b) || 1;
+  const w = Math.max(1, Math.round(fittedW * dpr)), h = Math.max(1, Math.round(fittedH * dpr));
+  const pad = Math.round(NEON_PAD * dpr);
+  const cacheKey = `neon:${key}:${w}:${h}:${color}:${rim}`;
+  let prepared = scaledSprites.get(cacheKey);
+  if (!prepared) {
+    const sil = document.createElement('canvas');
+    sil.width = w; sil.height = h;
+    const sctx = sil.getContext('2d');
+    prepared = document.createElement('canvas');
+    prepared.width = w + pad * 2; prepared.height = h + pad * 2;
+    const buffer = prepared.getContext('2d');
+    if (!sctx || !buffer) return false;
+    sctx.imageSmoothingEnabled = false;
+    sctx.drawImage(img, 0, 0, w, h);
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = color; sctx.fillRect(0, 0, w, h);
+    // Bloom: shadows only, the source itself lands far off-canvas.
+    const far = (w + pad * 2) * 4;
+    buffer.shadowColor = color;
+    for (const blur of [pad * .9, pad * .6, pad * .3]) {
+      buffer.shadowBlur = blur; buffer.shadowOffsetX = far;
+      buffer.drawImage(sil, pad - far, pad);
+    }
+    buffer.shadowBlur = 0; buffer.shadowOffsetX = 0;
+    // Rim: the silhouette nudged outward; the sprite on top hides the inside.
+    const sctx2 = sctx;
+    sctx2.globalCompositeOperation = 'source-in';
+    sctx2.fillStyle = rim; sctx2.fillRect(0, 0, w, h);
+    const d = Math.max(1, Math.round(1.6 * dpr));
+    for (const [ox, oy] of [[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,d],[-d,d],[d,-d]]) buffer.drawImage(sil, pad + ox, pad + oy);
+    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
+    scaledSprites.set(cacheKey, prepared);
+  }
+  const padCss = pad / dpr;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(prepared, x - padCss, y - padCss, fittedW + padCss * 2, fittedH + padCss * 2);
+  return true;
+}
+const BLOOD_NEON='#ff1a3a',BLOOD_RIM='#ff4d63';
+function bloodNeonBody(ctx,x,y,width,height,time,reduced){
+  const pulse=reduced?1:.8+.2*Math.sin(time/170);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=pulse;
+  spriteNeon(ctx,'knight',x,y,width,height,BLOOD_NEON,BLOOD_RIM);
+  ctx.restore();
+}
+
 const TAU = Math.PI * 2;
 let effects = [];
 let lastPlayer = null;
@@ -467,12 +527,17 @@ const paintIgnitedSabre=(ctx,w,h,radius)=>{
   ctx.save();ctx.shadowColor='#ff7a2a';ctx.shadowBlur=16;
   paintSabre(ctx,w,h,radius);ctx.restore();
 };
+const paintBloodSabre=(ctx,w,h,radius)=>{
+  ctx.save();ctx.shadowColor=BLOOD_NEON;ctx.shadowBlur=20;
+  paintSabre(ctx,w,h,radius);paintSabre(ctx,w,h,radius);ctx.restore();
+};
+const currentSabre=(p,reduced)=>reduced?paintSabre:p.combatState?.bloodFuel?paintBloodSabre:p.combatState?.ignite?paintIgnitedSabre:paintSabre;
 const paintSaintSabre=(ctx,w,h,radius)=>sprite(ctx,sprites.saintSabre?'saintSabre':'sabre',-w/2,-radius-h/2,w,h);
 const paintOrb=(ctx,w,h,radius)=>{if(paintProcessedEffect(ctx,'guardianOrb',0,-radius,w*1.35))return;circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-  const paintCurrent=p.combatState?.ignite&&!reduced?paintIgnitedSabre:paintSabre;
+  const paintCurrent=currentSabre(p,reduced);
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.ignite)burningBlade(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced);
@@ -533,7 +598,7 @@ function extraBlades(ctx,p,time,reduced){
     const isRainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
     if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
     const paint=orb?paintOrb:paintSabre;
-    const paintCurrent=!orb&&p.combatState?.ignite&&!reduced?paintIgnitedSabre:paint;
+    const paintCurrent=orb?paint:currentSabre(p,reduced);
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
     if(isRainbow)ctx.restore();
     if(!orb&&p.combatState?.ignite)burningBlade(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced);
@@ -646,9 +711,15 @@ function actor(ctx, p, own, x, y, time, reduced) {
   else if(p.speed.x<-flipThresh)faceLeft=true;
   else if(p.speed.x>flipThresh)faceLeft=false;
   actorFacing.set(p.id,faceLeft);
+  const bloodFuel=own&&!!p.combatState?.bloodFuel;
   if (faceLeft) {
-    ctx.save(); ctx.scale(-1, 1); sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height); ctx.restore();
-  } else sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height);
+    ctx.save(); ctx.scale(-1, 1);
+    if(bloodFuel)bloodNeonBody(ctx,-width / 2, -height / 2 - step, width, height,time,reduced);
+    sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height); ctx.restore();
+  } else {
+    if(bloodFuel)bloodNeonBody(ctx,-width / 2, -height / 2 - step, width, height,time,reduced);
+    sprite(ctx, own ? 'knight' : 'enemy', -width / 2, -height / 2 - step, width, height);
+  }
   if(flashed||poisoned)ctx.filter='none';
   if(poisoned){
     for(let i=0;i<(reduced?2:4);i++){
@@ -682,10 +753,6 @@ function actor(ctx, p, own, x, y, time, reduced) {
   const shieldNow=shieldEnd===undefined||shieldEnd>time?p.shield||0:0;
   if(shieldNow>0)drawShieldBubble(ctx,p.r+13,time,reduced,{left:shieldEnd===undefined?Infinity:shieldEnd-time});
   if(own)drawDefenseFx(ctx,p,time,reduced);
-  if(own&&p.combatState?.bloodFuel){
-    ctx.save();ctx.translate(0,height*.25);
-    skillZoneFx.flames(ctx,width*.7,height*.65,time,reduced,paintProcessedEffect);ctx.restore();
-  }
   // Ignite's glow is scoped to each current blade; trails and flames stay sharp.
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){

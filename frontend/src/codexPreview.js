@@ -42,7 +42,10 @@
       case 'guard':case 'parry':case 'record':case 'undying':case 'anchor':ring(10,f.t==='parry'?'#fff2a8':f.t==='undying'?'#ff9b9b':'#f2c14e',f.t==='anchor'?[3,2]:null);break;
       case 'heal':case 'hot':if(t<1400){ctx.fillStyle='rgba(120,230,140,'+(1-t/1400)+')';ctx.font='bold 13px sans-serif';ctx.fillText('+',x+8,y-6-t/60);ctx.fillText('+',x-14,y-2-t/80);}break;
       case 'cost':if(t<700){ctx.fillStyle='rgba(230,60,80,'+(1-t/700)+')';ctx.font='bold 12px sans-serif';ctx.fillText('−',x+8,y-4-t/50);}break;
-      case 'buff':ctx.translate(x,y);zoneFx.flames(ctx,16,22,t,reduce);break;
+      case 'buff':{// 피의 연료: red neon bloom behind the body, matching the arena effect.
+        const pulse=reduce?1:.8+.2*Math.sin(t/170),g=ctx.createRadialGradient(x,y,2,x,y,16);
+        g.addColorStop(0,'rgba(255,60,80,'+(.55*pulse)+')');g.addColorStop(.55,'rgba(255,31,61,'+(.28*pulse)+')');g.addColorStop(1,'rgba(255,31,61,0)');
+        ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill();break;}
       case 'shots':{ctx.translate(x,y);ctx.scale(SC,SC);zoneFx.draw(ctx,{skill:'mirrorShield',kind:'circle',r:f.r||120,age:t,armIn:-t,left:ms-t},{reduced:reduce});break;}
       case 'sanctum':case 'banner':{ctx.translate(x,y);ctx.scale(SC,SC);
         zoneFx.draw(ctx,{skill:f.t==='banner'?'warBanner':'sanctuary',kind:'circle',r:f.r||160,age:t,armIn:-t,left:ms-t},{reduced:reduce,tint:'140,220,150'});break;}
