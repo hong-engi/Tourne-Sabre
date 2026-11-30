@@ -40,7 +40,7 @@ test('dash slash hits harder and launches the enemy',()=>{
  assert.ok(e.pushVy<-1000&&e.staggerUntil>1000);
  a.lastTime=1000;a.step([{...player,x:0,y:400}],1100);assert.ok(e.y<-150,`flew back to ${e.y}`);
 });
-test('slam needs the skill, respects its cooldown, pushes enemies, and aftershock follows once',()=>{
+test('slam needs the skill, respects its cooldown, pushes enemies, and two aftershocks use the original impact position',()=>{
  const a=new EnemyArena(()=>0);const e=a.spawn(p(),'charger');e.hp=e.hpmax=500;e.x=100;e.y=0;
  const slam={kind:'slam',x:0,y:0},kit=['slam','giant','accel','thrust'];
  assert.ok(!a.attack(p({bursts:[slam]}),1000).hits.some(h=>h.burst),'not brought');
@@ -51,7 +51,10 @@ test('slam needs the skill, respects its cooldown, pushes enemies, and aftershoc
  const b=new EnemyArena(()=>0),q=p({loadout:kit,augments:['aftershock']});
  b.attack({...q,bursts:[slam]},1000);
  assert.ok(b.attack({...q,bursts:[{kind:'aftershock',x:0,y:0}]},1600).hits.some(h=>h.burst==='aftershock'));
- assert.ok(!b.attack({...q,bursts:[{kind:'aftershock',x:0,y:0}]},1800).hits.some(h=>h.burst),'only once');
+ assert.ok(!b.attack({...q,bursts:[{kind:'aftershock',x:0,y:0}]},1800).hits.some(h=>h.burst),'second is still pending');
+ const second=b.attack({...q,x:500,bursts:[{kind:'aftershock',x:30,y:0},{kind:'aftershock',x:0,y:0}]},2200);
+ assert.deepEqual(second.hits.filter(h=>h.burst==='aftershock').map(h=>h.x),[0]);
+ assert.ok(!b.attack({...q,bursts:[{kind:'aftershock',x:0,y:0}]},2300).hits.some(h=>h.burst),'only twice');
 });
 test('ignite burns struck enemies each second, and wildfire spreads it on death',()=>{
  const a=new EnemyArena(()=>0),player=p({sw_angle:0,spells:['ignite','heal'],augments:['wildfire']});
@@ -141,7 +144,8 @@ test('two turrets slam and aftershock independently at their origins with server
  a.attack({...q,bursts},1200);assert.deepEqual(foes.map(e=>e.hp),[475,475,475],'repeats blocked per caster');
  const after=bursts.map(b=>({...b,kind:'aftershock'}));
  a.attack({...q,bursts:after},1600);assert.deepEqual(foes.map(e=>e.hp),[460,460,460]);
- a.attack({...q,bursts:after},1800);assert.deepEqual(foes.map(e=>e.hp),[460,460,460],'aftershock only once');
+ a.attack({...q,bursts:after},2200);assert.deepEqual(foes.map(e=>e.hp),[445,445,445]);
+ a.attack({...q,bursts:after},2300);assert.deepEqual(foes.map(e=>e.hp),[445,445,445],'aftershock only twice');
  const b=new EnemyArena(()=>0);
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-3',x:900,y:0}]},1000).hits.length,0,'missing turret');
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-1',x:1000,y:0}]},1200).hits.length,0,'incorrect origin');

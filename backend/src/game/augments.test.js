@@ -6,6 +6,30 @@ test('tip and knockback affect server-confirmed damage and enemy position',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['tip','knockback']};const e=a.spawn(player,'charger');e.x=0;e.y=-130;
  const r=a.attack(player,1000);assert.equal(r.hits[0].damage,20,'tip +100%');assert.ok(e.pushVy<0&&e.staggerUntil>1000);
 });
+test('weight pushes each enemy independently and waits between pushes on the same enemy',()=>{
+ const a=new EnemyArena(()=>0),player={...p(),augments:['knockback']};
+ const first=a.spawn(player,'stalker');first.x=0;first.y=-90;first.hp=500;
+ const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
+ a.attack(swing,1000);
+ const push=first.pushVy;
+ const second=a.spawn(player,'stalker');second.x=0;second.y=-90;second.hp=500;
+ assert.equal(a.attack(swing,1250).hits.filter(h=>h.damage).length,2);
+ assert.equal(first.pushVy,push);
+ assert.equal(second.pushVy,push);
+ a.attack(swing,3000);
+ assert.equal(first.pushVy,push*2);
+ assert.equal(second.pushVy,push);
+});
+test('heavy critical chance is rolled once per strike and also applies to skill damage',()=>{
+ const rolls=[.11,.05,.05],a=new EnemyArena(()=>rolls.shift()??1),player={...p(),augments:['heavyCrit']};
+ const e=a.spawn(player,'charger');e.x=0;e.y=-90;e.hp=500;
+ rolls.splice(0,rolls.length,.11,.05,.05);
+ const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
+ assert.equal(a.attack(swing,1000).hits[0].damage,10);
+ assert.equal(a.attack(swing,1250).hits[0].damage,25);
+ a.damageEnemy(e,10,'p');
+ assert.equal(a.attack({...player,sw_angle:Math.PI},1500).hits[0].damage,25);
+});
 test('reversal bonus applies to five hits; a new Q token refreshes it',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['reverse'],skillState:{reverseToken:1}};const e=a.spawn(player,'charger');e.hp=500;e.x=0;e.y=-90;
  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};

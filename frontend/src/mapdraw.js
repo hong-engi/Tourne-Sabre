@@ -480,18 +480,18 @@ function blade(ctx,p,time,reduced){
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.ignite)burningBlade(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced);
-  if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h);
+  if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,reduced);
 }
 function burningBlade(ctx,angle,radius,w,h,time,reduced){
   ctx.save();ctx.rotate(-angle);ctx.translate(0,-radius);
   skillZoneFx.flames(ctx,Math.max(10,w*.55),h*.7,time,reduced,paintProcessedEffect);ctx.restore();
 }
-// Tip augments: recolour the sword's own pixels in its outer 20% (the sweet
-// spot) a warm gold, with no glow or sparkle around it.
-function paintTip(ctx,angle,radius,w,h){
+function paintTip(ctx,angle,radius,w,h,reduced){
+  const tip=-radius-h/2,glow=reduced?0:12;
   ctx.save();ctx.rotate(-angle);
-  ctx.beginPath();ctx.rect(-w,-radius-h/2,w*2,h*.2);ctx.clip();
-  ctx.filter='sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.15)';
+  ctx.beginPath();ctx.rect(-w-glow,tip-glow,w*2+glow*2,h*.2+glow);ctx.clip();
+  ctx.filter='sepia(1) saturate(4) hue-rotate(145deg) brightness(1.4)';
+  if(glow){ctx.shadowColor='#32caff';ctx.shadowBlur=glow;}
   paintSabre(ctx,w,h,radius);
   ctx.restore();
 }
@@ -541,7 +541,7 @@ function extraBlades(ctx,p,time,reduced){
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
     if(isRainbow)ctx.restore();
     if(!orb&&p.combatState?.ignite)burningBlade(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced);
-    if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h);
+    if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,reduced);
   }
 }
 function drawSpectralKnight(ctx,{r=25,faceLeft=false,filter='none',glow=null,alpha=1,chroma=false,scanlines=false,sword=null,reduced=false}={}){
@@ -954,6 +954,7 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
       sprite(ctx,'turretBase',-20,-20,40,40);
     }
     trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paintSabre);
+    if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
     ctx.restore();
   }
 }

@@ -25,6 +25,7 @@ function catalog(r){
   const spec=(id,owned)=>r.specFor(id,owned||[])||ORIGINAL[id]||null;
   const previewOf=(a,needs)=>{
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
+    if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
     if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:true})};
     if(a.id==='mirror')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};

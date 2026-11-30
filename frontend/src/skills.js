@@ -24,7 +24,7 @@ export const bladeOrbit=h=>BLADE_GAP+h/2;
 export function createSkills() {
   return {direction:1,facing:{x:0,y:-1},cooldowns:{},until:{},charges:1,reverseToken:0,pursuitUntil:0,thrustAngle:0,castAt:{},
     spellCooldowns:{},spellUntil:{},topCharge:0,bloodlust:[],clones:[],cloneSeq:0,orbAngle:0,bursts:[],events:[],
-    wasThrusting:false,wasDashing:false,dash:null,turrets:[],turretSeq:0,boomerang:null,aftershock:null};
+    wasThrusting:false,wasDashing:false,dash:null,turrets:[],turretSeq:0,boomerang:null,aftershocks:[]};
 }
 // Keep local absolute timers on the same timeline when a solo arena pauses.
 // Positions, durations and server timestamps are not part of this state walk.
@@ -223,7 +223,10 @@ export function activate(player,code,now) {
   }
   if (id==='slam') {
     s.bursts.push({kind:'slam',...at});
-    if (mod.aftershock) s.aftershock={at:now+600,...at};
+    if (mod.aftershock) {
+      s.aftershocks.push({at:now+600,...at},{at:now+1200,...at});
+      s.aftershocks.sort((a,b)=>a.at-b.at);
+    }
   }
   // 분신 지휘: the turret copies the caster's skills, excluding recursive summons.
   if (id!=='turret' && mod.own.turretCommand) for (const t of s.turrets) {
@@ -292,10 +295,10 @@ export function updateWeapon(player,now,dt) {
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
   if (s.wasDashing && !dashing && mod.mirror) spawnClone(player,player.pos,now);
   s.wasThrusting=thrust;s.wasDashing=dashing;
-  if (s.aftershock && now>=s.aftershock.at) {
-    s.bursts.push({kind:'aftershock',x:s.aftershock.x,y:s.aftershock.y});
-    s.events.push({type:'aftershock',x:s.aftershock.x,y:s.aftershock.y});
-    s.aftershock=null;
+  while (s.aftershocks.length && now>=s.aftershocks[0].at) {
+    const {x,y}=s.aftershocks.shift();
+    s.bursts.push({kind:'aftershock',x,y});
+    s.events.push({type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
   player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch)};
@@ -305,7 +308,7 @@ export function updateWeapon(player,now,dt) {
   const around=[];
   if (twin && !mod.own.xR01) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
   for (let i=0;i<mod.extraBlades;i++) around.push({blade:`storm-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1});
-  if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r,sw_w:player.sw_w*.5,sw_h:player.sw_h,power:.6});
+  if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r+player.sw_h*.25,sw_w:player.sw_w*.5,sw_h:player.sw_h*.5,power:.6});
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
   if (twin && mod.own.xR01) {
     s.twinAngle=((s.twinAngle??player.sw_angle+Math.PI)+player.sw_speed*dt)%(Math.PI*2);

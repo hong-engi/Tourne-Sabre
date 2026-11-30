@@ -1,6 +1,8 @@
 import frameUpdate,{gainXp,updateAugmentMenu,LEVEL_UP_MENU_DELAY,hitEffect,showHeal} from './frameUpdater';
 import {showLabHit} from './LabStage';
 import {addEffect} from './mapdraw';
+import {map} from './map';
+import {bladeTouches} from './skills';
 jest.mock('./map',()=>({map:{sync:jest.fn(),kill:jest.fn()}}));
 jest.mock('./canvas',()=>({death:jest.fn()}));
 jest.mock('./mapdraw',()=>({addEffect:jest.fn()}));
@@ -32,6 +34,44 @@ test('XP without a level-up does not emit the level-up effect',()=>{
   gainXp(me,1,1000);
   expect(addEffect).not.toHaveBeenCalled();
   expect(me.augmentMenuAt).toBeUndefined();
+});
+
+test('PvP pulls experience crystals with scent and multiplies both XP bonuses',()=>{
+  const me=Object.assign(hero(['scent','harvest']),{
+    mode:'pvp',r:25,speed:{x:0,y:0},blades:[],move:()=>{},xpup:jest.fn(),
+    skills:{bursts:[],spellUntil:{},until:{},events:[]},
+  });
+  bladeTouches.mockReturnValue(false);
+  const crystal={x:70,y:0,r:10,xp:64,_id:'crystal'};
+  const outOfReach={...crystal,_id:'far'};
+  const motion={sample:()=>[]};
+  Object.assign(map,{
+    hazards:{},enemyMotion:motion,playerMotion:motion,attackEnemies:jest.fn(),
+    itemList:[crystal],pendingItems:new Set(),playerList:[],ate:jest.fn(),
+  });
+  try {
+    me.augments=[];
+    frameUpdate(me,{},null,900,1/30);
+    const pickupReach=(me.r+crystal.r)*(map.ate.mock.calls.length?3:1);
+    map.ate.mockClear();
+    me.xpup.mockClear();
+    me.augments=['scent','harvest'];
+    crystal.x=2.5*pickupReach;
+    outOfReach.x=3.1*pickupReach;
+    map.itemList=[crystal,outOfReach];
+    const x=crystal.x,farX=outOfReach.x;
+    frameUpdate(me,{},null,1000,1/30);
+    expect(crystal.x).toBeLessThan(x);
+    expect(outOfReach.x).toBe(farX);
+    for(let t=1040;t<=1600;t+=40){
+      frameUpdate(me,{},null,t,1/30);
+      if(map.ate.mock.calls.length)break;
+    }
+    expect(me.xpup).toHaveBeenCalledWith(100);
+    expect(map.ate).toHaveBeenCalledTimes(1);
+  } finally {
+    Object.assign(map,{itemList:[],pendingItems:new Set(),playerList:[]});
+  }
 });
 
 test('further XP does not postpone an already scheduled picker',()=>{

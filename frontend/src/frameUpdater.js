@@ -4,10 +4,12 @@ import {death} from './canvas';
 import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,bladeTouches,chainRefund,executeRefund,setSkillPause} from './skills';
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
+const SCENT_PULL_MULTIPLIER=3;
 const {modifiers,offerCount}=require('./gameRules');
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
 const {setWorld,applyBookResult}=require('./skillCasts');
+const CRYSTAL_REACH=3;
 // Let the level-up burst (and any nova damage numbers) land before the picker.
 export const LEVEL_UP_MENU_DELAY=800;
 export const NOVA_MENU_DELAY=LEVEL_UP_MENU_DELAY;
@@ -182,9 +184,9 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
       if(reach>bladeReach)bladeReach=reach;
     }
   }
-  const maxItemCheck=Math.max((me.r+14)*(magnet?2:1),bladeReach+14);
-  // Kill-drop pull range is halved. 경험의 향기 still doubles that range.
-  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*.5*(magnet?2:1);
+  const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1),bladeReach+14);
+  // Kill-drop pull range is halved; 경험의 향기 triples the remaining range.
+  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*.5*(magnet?SCENT_PULL_MULTIPLIER:1);
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){
@@ -200,7 +202,8 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
       }
       continue;
     }
-    if(Math.abs(orb.x-me.pos.x)>orbPull+20||Math.abs(orb.y-me.pos.y)>orbPull+20)continue;
+    const orbCheck=Math.max(orbPull,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);
+    if(Math.abs(orb.x-me.pos.x)>orbCheck||Math.abs(orb.y-me.pos.y)>orbCheck)continue;
     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
     if(gap>reach&&gap<=orbPull+(orb.r||6)){
       orb.pullSpeed=Math.min(700,(orb.pullSpeed||160)+1100*dt);
@@ -217,9 +220,9 @@ export default function frameUpdate(me,keys,myref,now=performance.now(),dt=1/30,
   }
   for(const row of map.itemList){
     if(Math.abs(row.x-me.pos.x)>maxItemCheck||Math.abs(row.y-me.pos.y)>maxItemCheck)continue;
-    // 경험의 향기: crystals within twice the pickup reach fly to the player.
-    const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=me.r+row.r;
-    if(magnet&&gap>reach&&gap<=reach*2){const step=Math.min(gap-reach*.9,640*dt);row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;}
+    // 경험의 향기: crystals within three times the pickup reach fly to the player.
+    const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=(me.r+row.r)*CRYSTAL_REACH;
+    if(magnet&&gap>reach&&gap<=reach*SCENT_PULL_MULTIPLIER){const step=Math.min(gap-reach*.9,640*dt);row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;}
     const touching=Math.hypot(row.x-me.pos.x,row.y-me.pos.y)<=reach||
       (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:row.x,y:row.y,r:row.r})));
     if(touching&&!map.pendingItems.has(row._id)){

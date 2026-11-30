@@ -188,7 +188,7 @@ function healFactor(player,mod) {
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
 const SERVER_ONLY=new Set(['burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
-  'staggerUntil','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
+  'staggerUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','summonerId','sparkAt','featherAt',
@@ -460,7 +460,8 @@ class EnemyArena {
     if (!e || e.hp<=0 || amount<=0 || now<(e.invulnUntil||0)) return;
     // 날카로운 눈: every hit a player lands can crit, not only blade hits already
     // resolved in attack()'s strike(); skip hits that already rolled there.
-    if (credit && !(info.flags&&info.flags.crit)) {
+    if (credit && !info.critRolled && !info.flags?.crit) {
+      info={...info,critRolled:true};
       const attacker=this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
       if (mod && mod.allCritChance>0 && this.random()<mod.allCritChance) {
         const excessCrit=Math.max(0,mod.allCritChance-1);
@@ -638,7 +639,7 @@ class EnemyArena {
   }
   combatState(id,lv=1,states=this.attackState) {
     let state=states.get(id);
-    if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,lastHitAt:-Infinity,stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0,aftershockUntil:0};states.set(id,state);}
+    if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,lastHitAt:-Infinity,stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0};states.set(id,state);}
     return state;
   }
   // Server half of the D/F spells (barrier lives in progression).
@@ -1329,7 +1330,7 @@ class EnemyArena {
       if (mod.guillotine && TYPES[e.type].tier!=='boss' && e.hp-damage<=e.hpmax*.2) damage=Math.max(damage,e.hp);
       const at={x:e.x,y:e.y};
       const flags=main?{}:{blade};if (crit) flags.crit=true;
-      this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,flags},now);
+      this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags},now);
       hook.after.forEach(fn=>fn());
       if (crit) this.critEffects(id,player,state,mod,e,at,damage,base,dx/distance,dy/distance,now);
       if(caster&&(pose.thrustPhase||skill.thrust)&&e.hp>0)e.stunUntil=Math.max(e.stunUntil||0,now+2000);
@@ -1340,7 +1341,13 @@ class EnemyArena {
           .forEach(o=>this.damageEnemy(o,Math.round(base*1.4),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now));
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
-      if ((mod.knockback||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {const kb=blade==='sk-giantRainbow-0'?1100:560;e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;e.staggerUntil=now+250;}
+      const weightPush=mod.knockback&&now>=(e.weightReadyAt??0);
+      if ((weightPush||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {
+        const kb=blade==='sk-giantRainbow-0'?1100:360;
+        if (weightPush) e.weightReadyAt=now+2000;
+        e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;
+        e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
+      }
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*280*invMass;e.pushVy=(e.pushVy||0)+dy/distance*280*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
       if (main && skill.giant && e.hp>0 && invMass>0) {const knockback=SKILLS.find(s=>s.id==='giant')?.knockback??250;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);}
       // Dash slash launches what it hits (scaled by mass).
@@ -1531,18 +1538,21 @@ class EnemyArena {
       if (!poses || !poses.length) return;
       origin=poses[poses.length-1];scale=TURRET_DAMAGE;
       state.turretBursts=state.turretBursts||new Map();
-      if (!state.turretBursts.has(source)) state.turretBursts.set(source,{burstAt:{},aftershockUntil:0});
+      if (!state.turretBursts.has(source)) state.turretBursts.set(source,{burstAt:{}});
       castState=state.turretBursts.get(source);
     }
-    // Validate before spending a source's cooldown or aftershock charge.
-    if (Math.hypot(burst.x-origin.x,burst.y-origin.y)>(source?1:400)) return;
+    if (burst.kind!=='aftershock' && Math.hypot(burst.x-origin.x,burst.y-origin.y)>(source?1:400)) return;
+    castState.aftershocks=(castState.aftershocks||[]).filter(shock=>now<shock.expires);
     if (burst.kind==='slam') {
       if (!kitFor(player).includes('slam') || (!this.noCooldown&&now<(castState.burstAt.slam||0))) return;
       castState.burstAt.slam=now+SKILLS.find(s=>s.id==='slam').cooldown*mod.hasteCooldown*mod.slamCooldown*.8;
-      castState.aftershockUntil=mod.aftershock?now+1500:0;
+      if (mod.aftershock) for (const delay of [600,1200]) {
+        castState.aftershocks.push({x:burst.x,y:burst.y,readyAt:now+delay-150,expires:now+delay+600});
+      }
     } else if (burst.kind==='aftershock') {
-      if (now>=castState.aftershockUntil) return;
-      castState.aftershockUntil=0;
+      const index=castState.aftershocks.findIndex(shock=>now>=shock.readyAt&&shock.x===burst.x&&shock.y===burst.y);
+      if (index<0) return;
+      castState.aftershocks.splice(index,1);
     } else if (!mod[burst.kind]) return;
     if (burst.kind==='blinkStrike') {
       if (!this.noCooldown&&now<(state.burstAt.blinkStrike||0)) return;

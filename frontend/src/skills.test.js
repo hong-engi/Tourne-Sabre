@@ -168,6 +168,9 @@ test('extra swords share the circle evenly instead of overlapping',()=>{
   activate(p,'KeyQ',0);updateWeapon(p,100,.02);
   const angle=name=>p.blades.find(b=>b.blade===name).sw_angle-p.sw_angle;
   expect(angle('twin')).toBeCloseTo(Math.PI*2/3);expect(angle('back')).toBeCloseTo(Math.PI*4/3);
+  const back=p.blades.find(b=>b.blade==='back');
+  expect(back.sw_h).toBeLessThan(p.sw_h);
+  expect(back.sw_r+back.sw_h/2).toBeCloseTo(p.sw_r+p.sw_h/2);
 });
 test('turrets copy the player sword, including giant size',()=>{
   const p=loadoutPlayer(['turret','giant','accel','thrust']);p.augments=['turretCommand'];
@@ -229,6 +232,20 @@ test('two turrets copy slam, expire independently and never recursively summon',
   activate(p,'KeyE',9050);activate(p,'KeyR',9050);updateWeapon(p,9100,.02);
   expect(p.skills.turrets.every(t=>t.copy.skills.direction===p.skills.direction)).toBe(true);
   expect(p.skills.turrets.every(t=>t.copy.sw_speed===p.sw_speed)).toBe(true);
+  updateWeapon(p,9601,.02);
+  expect(p.skills.bursts.filter(b=>b.kind==='aftershock')).toEqual([
+    {kind:'aftershock',x:1000,y:0},
+    {kind:'aftershock',x:700,y:0,source:'turret-2'},
+  ]);
+});
+
+test('rapid slam casts each leave two aftershocks at their original positions',()=>{
+  const p=loadoutPlayer(['slam','turret','reverse','accel']);
+  p.augments=['aftershock'];p.noCooldown=true;
+  activate(p,'KeyQ',100);
+  p.pos.x=300;activate(p,'KeyQ',450);
+  updateWeapon(p,1650,0);
+  expect(p.skills.bursts.filter(b=>b.kind==='aftershock').map(b=>b.x)).toEqual([0,300,0,300]);
 });
 
 test('noCooldown skips skill and spell cooldowns while preserving thrust duration, turret recall and expansion casts',()=>{
@@ -274,13 +291,16 @@ test('artillery stocks two turret charges that refill one at a time',()=>{
 });
 test('execute refunds 3s per thrust kill and rolls overflow into the next charge',()=>{
   const p=loadoutPlayer(['thrust','giant','accel','reverse']);p.augments=['execute','twin'];
-  for(const t of [0,400,800]){updateWeapon(p,t,1/60);expect(activate(p,'KeyQ',t)).toBe('thrust');}
-  // Cooldown 3000 ×0.9 (execute) ×0.8 (twin) = 2160ms, starting when the 350ms thrust ends.
-  expect(p.skills.charges).toBe(0);expect(p.skills.cooldowns.thrust).toBeCloseTo(2510);
-  executeRefund(p,1,900);
-  // 2510 - 3000 = -490: one charge comes back and the 1390ms overflow carries into the next.
+  updateWeapon(p,9000,1/60);
+  expect(p.skills.charges).toBe(4);
+  for(const t of [9000,9400,9800,10200]){
+    expect(activate(p,'KeyQ',t)).toBe('thrust');
+  }
+  expect(p.skills.charges).toBe(0);
+  expect(p.skills.cooldowns.thrust).toBeCloseTo(11750);
+  executeRefund(p,1,10300);
   expect(p.skills.charges).toBe(1);
-  expect(p.skills.cooldowns.thrust).toBeCloseTo(1670);
+  expect(p.skills.cooldowns.thrust).toBeCloseTo(11150);
 });
 test('chain trims at most 80% of what is left after the spin-up ends',()=>{
   const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['chain'];
