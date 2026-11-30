@@ -57,15 +57,21 @@ const methods={
     const spec=specFor(spellId,player.augments);
     const baseCd=spec?spec.cooldown:d.cooldown;
     if (!recast) {
-      if(d.charges&&!this.noCooldown){
+      const maxCharges=(spec&&spec.charges)||d.charges;
+      if(maxCharges&&!this.noCooldown){
         const charges=sk.charges||(sk.charges={}),cooldown=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1);
-        const c=charges[spellId]||(charges[spellId]={left:d.charges,next:0});
-        if(c.left<d.charges&&now>=c.next){const n=1+Math.floor((now-c.next)/cooldown);c.left=Math.min(d.charges,c.left+n);c.next+=n*cooldown;}
-        if(!c.left)return;
-        if(c.left===d.charges)c.next=now+cooldown;
+        const c=charges[spellId]||(charges[spellId]={left:maxCharges,next:0});
+        // The server's refill timeline starts when the cast arrives, so network
+        // jitter (and client-side refunds) can put the client a little ahead.
+        // Accept a refill up to 40% early, the same slack as the plain cooldown gap.
+        const slack=cooldown*.4;
+        if(c.left<maxCharges&&now>=c.next-slack){const n=1+Math.floor(Math.max(0,now+slack-c.next)/cooldown);c.left=Math.min(maxCharges,c.left+n);c.next+=n*cooldown;}
+        if(c.left<=0)return;
+        if(c.left>=maxCharges)c.next=now+cooldown;
         c.left--;
       }
-      const gap=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(d.charges||(spellId==='turret'&&mod.turretTwin)?0:1);
+      const charged=maxCharges||(spellId==='turret'&&mod.turretTwin)||(spellId==='thrust'&&mod.thrustCharges>1);
+      const gap=baseCd*(QWER.has(spellId)?mod.hasteCooldown:1)*.6*(charged?0:1);
       if (!this.noCooldown&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
       sk.castAt[spellId]=now;sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);}

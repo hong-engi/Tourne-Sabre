@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {SKILLS} from './skills';
 import SkillIcon from './SkillIcon';
 import SkillTooltip from './SkillTooltip';
+import ChargePips from './ChargePips';
 const rules=require('./gameRules');
 const abilityDescription=id=>{
   const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
@@ -204,7 +205,13 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
       >
         {isAuto && <span className="touch-skill-auto" aria-hidden="true">자동</span>}
         {charged && (
-          <span className="touch-skill-charges">{skill.charges}/{skill.maxCharges || 2}</span>
+          <ChargePips
+            className="touch-charge-pips"
+            charges={skill.charges}
+            maxCharges={skill.maxCharges}
+            rechargeRemaining={recharge}
+            cooldown={cooldown}
+          />
         )}
         <span className="touch-skill-visual" aria-hidden="true">
           <SkillIcon id={spec.icon || spec.id} code={spec.code} />
@@ -213,6 +220,11 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
         </span>
         <span className="touch-skill-name">{spec.name}</span>
         <SkillTooltip id={tooltipId} className="touch-skill-tooltip" description={description} cooldown={cooldown} />
+        {charging && (
+          <span className="skill-timer-track" aria-hidden="true">
+            <span style={{ width: `${Math.max(0, Math.min(1, 1 - recharge / (cooldown || 1))) * 100}%` }} />
+          </span>
+        )}
       </button>
     );
   };

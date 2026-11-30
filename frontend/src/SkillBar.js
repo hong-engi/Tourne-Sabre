@@ -2,6 +2,7 @@ import React from 'react';
 import {SKILLS} from './skills';
 import SkillIcon from './SkillIcon';
 import SkillTooltip from './SkillTooltip';
+import ChargePips from './ChargePips';
 const rules=require('./gameRules');
 const abilityDescription=id=>{
   const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
@@ -32,12 +33,12 @@ export default function SkillBar({skills,onActivate,paused,autoCast}){
       <kbd>{spec.key}</kbd>
       {isAuto && <span className="skill-auto-badge">자동</span>}
       <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{state==='cooldown'&&<span className="skill-cooldown-count">{timer}</span>}</span>
-      {charged && <span className="skill-charge-badge" aria-hidden="true">{skill.charges}</span>}
+      {charged && <ChargePips charges={skill.charges} maxCharges={skill.maxCharges} rechargeRemaining={recharge} cooldown={cooldown}/>}
       <span className="skill-name">{spec.name}</span>
       <span id={`skill-status-${spec.code}`} className="skill-state-label">{label}</span>
       <SkillTooltip id={tooltipId} description={description} cooldown={cooldown}/>
       <span className="skill-detail">{state==='active'?timer:skill && skill.charges!==undefined?`${skill.charges} / ${skill.maxCharges||2}회${charging?` · ${(recharge/1000).toFixed(1)}s`:''}`:state==='cooldown'?'초':' '}</span>
-      <span className="skill-timer-track" aria-hidden="true"><span style={{width:`${Math.max(0,Math.min(1,progress))*100}%`}}/></span>
+      {(active||remaining>0||charging) && <span className="skill-timer-track" aria-hidden="true"><span style={{width:`${Math.max(0,Math.min(1,progress))*100}%`}}/></span>}
     </button>;
   })}</section>;
 }

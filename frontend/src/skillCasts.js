@@ -96,7 +96,15 @@ export function castBook(player,id,now){
     const target=nearestEnemy(player,spec.fx[0].range);
     if(target){const dx=target.x-player.pos.x,dy=target.y-player.pos.y,d=Math.hypot(dx,dy)||1;s.facing={x:dx/d,y:dy/d};}
   }
-  if(!startMove(player,spec.move,now))return false;
+  if(!startMove(player,spec.move,now)){
+    // No target: the cast fizzles, so give the charge back.
+    if(spec.charges&&!player.noCooldown){
+      b.charges[id]=Math.min(spec.charges,(b.charges[id]??0)+1);
+      if(b.charges[id]>=spec.charges)b.chargeAt[id]=0;
+      cds[id]=0;
+    }
+    return false;
+  }
   if(!spec.charges)cds[id]=player.noCooldown?0:now+cooldown;
   (isQ?s.until:s.spellUntil)[id]=now+(spec.duration||0);
   s.castAt[id]=now;

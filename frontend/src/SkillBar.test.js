@@ -46,7 +46,19 @@ test('charged skills show ready look, recharge progress and count together',()=>
   const r=screen.getByRole('button',{name:'R 찌르기'});
   expect(r).toHaveAttribute('data-state','ready');expect(r).toHaveAttribute('data-charging','true');
   expect(r).toHaveTextContent('준비 완료 · 충전 중');expect(r).toHaveTextContent('2 / 3회');
-  expect(r.querySelector('.skill-charge-badge')).toHaveTextContent('2');
+  const pips=r.querySelector('.charge-pips');
+  expect(pips).toHaveAttribute('data-charges','2');expect(pips).toHaveAttribute('data-max','3');
+  expect(pips.querySelectorAll('.charge-pip-full')).toHaveLength(2);
+  expect(pips.querySelector('.charge-pip-fill')).not.toBeNull();
+  expect(r.querySelector('.skill-timer-track')).not.toBeNull();
+});
+test('ready skills hide the timer bar; full charge skills too',()=>{
+  const p=new Player('test');p.skills=createSkills();p.augments=['twin'];p.skills.charges=3;
+  render(<SkillBar skills={skillSnapshot(p,0)} onActivate={jest.fn()}/>);
+  const q=screen.getByRole('button',{name:'Q 역회전 베기'}),r=screen.getByRole('button',{name:'R 찌르기'});
+  expect(q.querySelector('.skill-timer-track')).toBeNull();
+  expect(r.querySelector('.skill-timer-track')).toBeNull();
+  expect(r.querySelectorAll('.charge-pip-full')).toHaveLength(3);
 });
 test('turret twin exposes its two charges',()=>{
   const p=new Player('test');p.skills=createSkills();p.augments=['turretTwin'];p.loadout=['turret','giant','accel','thrust'];

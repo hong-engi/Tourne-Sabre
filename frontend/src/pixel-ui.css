@@ -243,3 +243,17 @@ h1 em { font-style: normal; }
 .join-form .easy-toggle.easy-on .easy-switch { background: #6b5320; box-shadow: 0 -2px 0 #f0c66e, 0 2px 0 #f0c66e, -2px 0 0 #f0c66e, 2px 0 0 #f0c66e; }
 .join-form .easy-toggle.easy-on .easy-switch span { left: 19px; background: #ffe2a0; }
 .mode-easy { --frame: #f0c66e; color: #ffe2a0; }
+
+/* ---------- charge pips (충전형 스킬) ----------
+   One square per charge: lit gold when stored, dark when spent; the next
+   charge fills from the bottom while it recharges. */
+.charge-pips { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; gap: 2px; pointer-events: none; }
+.charge-pip { position: relative; width: 6px; height: 6px; background: #0b141b; box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #ffffff14; overflow: hidden; }
+.charge-pip-full { background: #ffd87a; box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #fff3c4, inset -1px -1px 0 #b8862e; }
+.charge-pip-fill { position: absolute; left: 0; right: 0; bottom: 0; background: #8a6a2c; }
+.charge-pips-many { gap: 1px; }
+.charge-pips-many .charge-pip { width: 4px; height: 5px; }
+.skill-cooldown .charge-pip-fill { background: #6f7f92; }
+.skill-charging .skill-timer-track > span { background: #ffd87a; }
+.touch-charge-pips { top: 3px; right: auto; left: 50%; transform: translateX(-50%); }
+.touch-skill-btn.touch-skill-autocast .touch-charge-pips { left: auto; right: 3px; transform: none; }
