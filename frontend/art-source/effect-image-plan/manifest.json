@@ -1,0 +1,830 @@
+[
+  {
+    "id": "01-saw-throw",
+    "name": "톱날 투척",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/skillZoneFx.js:271"
+    ],
+    "art_references": [
+      "skills/saw-throw.png",
+      "effects/crescent.png",
+      "effects/wheel.png"
+    ],
+    "prompt": "prompts/01-saw-throw.txt",
+    "reference": "references/01-saw-throw.png",
+    "reason": "현재 톱니 다각형·내부 원·선으로 그리는 플레이어용 원판입니다. 적 wheel 이미지와 구별되는 형태를 제작합니다.",
+    "frames_description": [
+      "정지한 톱날 한 개. 회전과 이동은 코드에서 처리합니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "02-ember-bloom",
+    "name": "잿불 꽃",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/skillZoneFx.js:417",
+      "frontend/src/skillZoneFx.js:426"
+    ],
+    "art_references": [
+      "skills/ember-bloom.png",
+      "effects/flame-jet.png",
+      "effects/phoenix.png"
+    ],
+    "prompt": "prompts/02-ember-bloom.txt",
+    "reference": "references/02-ember-bloom.png",
+    "reason": "현재 확장 원과 방사선입니다. 화염 꽃잎이 펼쳐졌다 부서지는 고유 형태가 필요합니다.",
+    "frames_description": [
+      "작은 흰 불씨와 짧은 불꽃 봉오리가 나타납니다.",
+      "불꽃 혀 6개가 중심에서 갈라지기 시작합니다.",
+      "꽃잎이 바깥으로 길게 벌어집니다.",
+      "꽃잎이 가장 크게 펼쳐지되 서로 붙지 않습니다.",
+      "끝부분이 작은 잿불 조각으로 끊어집니다.",
+      "소수의 짧은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "03-gravity-core",
+    "name": "중력 우물 중심부",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/skillZoneFx.js:289"
+    ],
+    "art_references": [
+      "skills/gravity-well.png",
+      "effects/wind-wisp.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/03-gravity-core.txt",
+    "reference": "references/03-gravity-core.png",
+    "reason": "현재 수축 곡선과 중심 원입니다. 중심만 제작하고 실제 흡입 범위와 입자 이동은 코드로 유지합니다.",
+    "frames_description": [
+      "세 개의 열린 나선 조각이 기본 곡률을 이룹니다.",
+      "각 조각의 안쪽 끝이 핵 쪽으로 조금 더 휩니다.",
+      "휘어진 부분이 조각의 중간으로 흐르고 끝이 짧아집니다.",
+      "다음 첫 프레임으로 자연스럽게 이어지도록 기본 곡률로 돌아갑니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "04-blood-seal",
+    "name": "혈인 표식",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/skillZoneFx.js:356",
+      "frontend/src/skillBook.js:107"
+    ],
+    "art_references": [
+      "skills/blood-seal.png",
+      "effects/impact.png"
+    ],
+    "prompt": "prompts/04-blood-seal.txt",
+    "reference": "references/04-blood-seal.png",
+    "reason": "현재 원과 마름모입니다. 적 몸에 겹치는 짧은 핏빛 문양을 제작합니다.",
+    "frames_description": [
+      "정적인 혈인 하나. 나타남·사라짐과 표식의 크기는 코드에서 처리합니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "05-bomb-explosion",
+    "name": "공용 화염 폭발 중심부",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 480,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/mapdraw.js:1764",
+      "frontend/src/mapdraw.js:1272"
+    ],
+    "art_references": [
+      "effects/flame-jet.png",
+      "effects/forge-slam.png",
+      "effects/impact.png"
+    ],
+    "prompt": "prompts/05-bomb-explosion.txt",
+    "reference": "references/05-bomb-explosion.png",
+    "reason": "폭탄병을 기준으로 쓰는 공용 폭발은 현재 그라디언트·섬광·방사선입니다. 충격파와 판정 경계는 별도로 유지합니다.",
+    "frames_description": [
+      "작고 밝은 백색 접촉 섬광이 나타납니다.",
+      "옅은 노랑의 두꺼운 중심 덩어리가 생깁니다.",
+      "주황 화염 덩어리가 바깥으로 빠르게 벌어집니다.",
+      "가장 큰 폭발 형태가 여러 갈래로 갈라집니다.",
+      "중심이 비워지고 몇 개의 짧은 화염 조각만 남습니다.",
+      "소수의 작은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "06-smite-impact",
+    "name": "벼락·연쇄 번개 착탄",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 200,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/mapdraw.js:1791",
+      "frontend/src/mapdraw.js:1780"
+    ],
+    "art_references": [
+      "skills/smite.png",
+      "effects/impact.png",
+      "effects/frost.png"
+    ],
+    "prompt": "prompts/06-smite-impact.txt",
+    "reference": "references/06-smite-impact.png",
+    "reason": "벼락과 연쇄 번개는 선으로 그립니다. 경로는 유지하고 접점의 전기 섬광만 추가합니다.",
+    "frames_description": [
+      "작은 전기 불씨가 응축됩니다.",
+      "짧은 꺾인 가지 세 개가 나타납니다.",
+      "가장 날카롭고 밝은 착탄 형태가 됩니다.",
+      "가지 끝이 끊어지고 작은 전기 조각이 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "07-gatekeeper-slam",
+    "name": "수문장 내려찍기 중심 파열",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 160,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/mapdraw.js:958",
+      "frontend/src/mapdraw.js:961",
+      "backend/src/game/bestiary.js:679"
+    ],
+    "art_references": [
+      "gatekeeper.png",
+      "effects/forge-slam.png",
+      "effects/shield-break.png"
+    ],
+    "prompt": "prompts/07-gatekeeper-slam.txt",
+    "reference": "references/07-gatekeeper-slam.png",
+    "reason": "gatekeeperSlam은 art 식별자가 있지만 PNG 없이 특수 도형 분기로 렌더링됩니다. 차가운 석재 충격 중심을 제작합니다.",
+    "frames_description": [
+      "작은 청백색 접촉점과 짧은 균열이 생깁니다.",
+      "중앙이 갈라지며 굵은 돌조각이 들립니다.",
+      "돌조각 다섯 개가 가장 넓게 벌어집니다.",
+      "작은 돌조각과 짧은 잔광만 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "08-gatekeeper-crack",
+    "name": "수문장 지면 균열 조각",
+    "priority": "A",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 160,
+    "sheet_size": [
+      128,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/mapdraw.js:971",
+      "backend/src/game/bestiary.js:683"
+    ],
+    "art_references": [
+      "gatekeeper.png",
+      "effects/root-strand.png",
+      "effects/shield-break.png"
+    ],
+    "prompt": "prompts/08-gatekeeper-crack.txt",
+    "reference": "references/08-gatekeeper-crack.png",
+    "reason": "gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. 가변 길이를 따라 배치할 짧은 균열 소재입니다.",
+    "frames_description": [
+      "중앙 가로 축에 가는 청백색 금이 생깁니다.",
+      "금 주변의 작은 암석 가장자리가 벌어집니다.",
+      "가장 크게 갈라진 틈과 짧은 옆 균열이 나타납니다.",
+      "틈이 좁아지고 짧은 잔광과 암석 조각이 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "09-local-flame",
+    "name": "몸·검·지면 공용 국소 불꽃",
+    "priority": "A",
+    "frame_size": [
+      16,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      32,
+      64
+    ],
+    "source_request_size": [
+      512,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/skillZoneFx.js:42",
+      "frontend/src/mapdraw.js:481",
+      "frontend/src/mapdraw.js:690",
+      "frontend/src/mapdraw.js:1255",
+      "frontend/src/mapdraw.js:1796"
+    ],
+    "art_references": [
+      "effects/flame-jet.png",
+      "effects/forge-flame.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/09-local-flame.txt",
+    "reference": "references/09-local-flame.png",
+    "reason": "기존 길쭉한 공격용 화염과 별개인 작은 부착 불꽃입니다. 점화·피의 연료·화상·잔류 화염이 공유합니다.",
+    "frames_description": [
+      "끝이 약간 왼쪽으로 휜 기본 불꽃입니다.",
+      "같은 밑동에서 끝이 위로 곧게 올라옵니다.",
+      "끝이 오른쪽으로 휘고 짧은 곁불이 나타납니다.",
+      "끝이 낮아지며 다시 왼쪽으로 향해 첫 프레임으로 이어집니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "10-warden-chain",
+    "name": "간수 사슬 고리 소재",
+    "priority": "A",
+    "frame_size": [
+      32,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      16
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/mapdraw.js:1160",
+      "backend/src/game/bestiary.js:649"
+    ],
+    "art_references": [
+      "warden.png",
+      "effects/sickle.png",
+      "effects/wheel.png"
+    ],
+    "prompt": "prompts/10-warden-chain.txt",
+    "reference": "references/10-warden-chain.png",
+    "reason": "현재 곡선과 갈색 점선입니다. 곡선 경로를 따라 놓을 실체 있는 금속 고리만 제작합니다.",
+    "frames_description": [
+      "사슬 고리 두 개가 연결된 정적인 짧은 조각. 경로와 흔들림은 코드에서 처리합니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "11-mark-arrow",
+    "name": "눈표 전용 표식 화살",
+    "priority": "A",
+    "frame_size": [
+      24,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      48
+    ],
+    "source_request_size": [
+      768,
+      1536
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/skillZoneFx.js:243",
+      "frontend/src/skillBook.js:48"
+    ],
+    "art_references": [
+      "skills/mark-shot.png",
+      "sabre.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/11-mark-arrow.txt",
+    "reference": "references/11-mark-arrow.png",
+    "reason": "현재 바늘비와 같은 도형 소검입니다. 눈표의 투사체를 구별할 수 있는 표식 화살을 제작합니다.",
+    "frames_description": [
+      "위쪽을 향한 표식 화살 한 개."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "12-life-anchor",
+    "name": "생명의 닻",
+    "priority": "A",
+    "frame_size": [
+      32,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1536
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/mapdraw.js:879",
+      "frontend/src/skillCasts.js:285"
+    ],
+    "art_references": [
+      "skills/life-anchor.png",
+      "skills/anchor.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/12-life-anchor.txt",
+    "reference": "references/12-life-anchor.png",
+    "reason": "실제 bookVisuals가 생성하며 현재 선으로 그리는 귀환 위치 닻입니다. 위치 표식 본체만 제작합니다.",
+    "frames_description": [
+      "정적으로 세워진 닻 한 개. 등장·귀환·소멸은 코드에서 처리합니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "13-blink-rift",
+    "name": "점멸 공간 균열",
+    "priority": "B",
+    "frame_size": [
+      32,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      96,
+      128
+    ],
+    "source_request_size": [
+      768,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/skillZoneFx.js:363",
+      "frontend/src/skillZoneFx.js:372",
+      "frontend/src/mapdraw.js:1751"
+    ],
+    "art_references": [
+      "skills/blink.png",
+      "effects/shield-break.png",
+      "effects/wind-wisp.png"
+    ],
+    "prompt": "prompts/13-blink-rift.txt",
+    "reference": "references/13-blink-rift.png",
+    "reason": "현재 마름모 균열과 도형·기존 기사 잔영입니다. 중심 균열만 선택적으로 교체합니다.",
+    "frames_description": [
+      "세로로 짧고 가는 밝은 금이 나타납니다.",
+      "금이 위아래로 길어지고 중앙 틈이 열립니다.",
+      "얇은 틈과 양옆 파열면이 명확히 열린 상태입니다.",
+      "중앙 틈은 유지되고 양옆 가장자리만 조금 일렁입니다.",
+      "틈이 위아래 끝부터 닫히며 짧아집니다.",
+      "가운데의 짧은 금과 작은 파열 조각만 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "14-execution-cross",
+    "name": "집행 교차 섬광",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/skillZoneFx.js:421"
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "skills/cross-scar.png",
+      "effects/impact.png"
+    ],
+    "prompt": "prompts/14-execution-cross.txt",
+    "reference": "references/14-execution-cross.png",
+    "reason": "현재 굵은 X자 두 선입니다. 중심 교차부를 보강하는 선택적 전용 섬광입니다.",
+    "frames_description": [
+      "첫 대각선 칼자국이 짧게 나타납니다.",
+      "반대 대각선이 교차해 가는 X자가 됩니다.",
+      "두 축이 길어지고 중심 교차부가 가장 밝아집니다.",
+      "축이 짧게 끊어지고 중심의 작은 잔광이 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "15-critical-impact",
+    "name": "치명타 접촉 섬광",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 200,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/frameUpdater.js:49",
+      "backend/src/game/enemies.js:1490"
+    ],
+    "art_references": [
+      "effects/impact.png",
+      "effects/crescent.png",
+      "skills/thrust.png"
+    ],
+    "prompt": "prompts/15-critical-impact.txt",
+    "reference": "references/15-critical-impact.png",
+    "reason": "일반 치명타는 현재 일반 impact와 같은 표시를 사용합니다. 별도 치명타 감지·표시 연결이 필요한 새 피드백 제안입니다. 기존 burst:crit 원은 일반 치명타가 아니라 치명 폭발(critBurst)이며 A05를 공유합니다.",
+    "frames_description": [
+      "짧고 가는 대각선 접촉선이 나타납니다.",
+      "접촉선 중심에서 작은 날 세 개가 튑니다.",
+      "날과 중심이 가장 강한 비대칭 파열을 만듭니다.",
+      "짧은 칼자국 두 조각만 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "16-healing-mote",
+    "name": "회복·재생 공용 작은 입자",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/canvas.js:67",
+      "frontend/src/skillBook.js:176",
+      "frontend/src/mapdraw.js:1716"
+    ],
+    "art_references": [
+      "skills/heal.png",
+      "effects/crescent.png",
+      "xp-gem.png"
+    ],
+    "prompt": "prompts/16-healing-mote.txt",
+    "reference": "references/16-healing-mote.png",
+    "reason": "회복 이벤트는 있지만 전용 입자 렌더 분기는 없습니다. 실제 연결 작업이 추가로 필요한 새 피드백 제안입니다.",
+    "frames_description": [
+      "아주 작은 민트색 불씨가 나타납니다.",
+      "짧은 십자 날이 생깁니다.",
+      "십자 날이 가장 분명해지고 중심이 흰색으로 밝아집니다.",
+      "짧은 민트 조각 두 개로 줄어듭니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "17-shroom-teleport-mist",
+    "name": "버섯 순간이동 포자 연무",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/mapdraw.js:1516"
+    ],
+    "art_references": [
+      "shroom.png",
+      "effects/potion-splash.png",
+      "effects/wind-wisp.png"
+    ],
+    "prompt": "prompts/17-shroom-teleport-mist.txt",
+    "reference": "references/17-shroom-teleport-mist.png",
+    "reason": "현재 경로 위 원과 출발·도착 원입니다. 이동 경로는 코드로 유지하며 작은 포자 퍼프만 보강합니다.",
+    "frames_description": [
+      "작은 포자 덩어리 하나가 응축됩니다.",
+      "세 갈래의 얇은 연무 조각으로 벌어집니다.",
+      "조각이 가장 넓게 갈라지고 사이가 투명해집니다.",
+      "작은 포자 몇 개와 짧은 연무 끝만 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "18-poison-bubble",
+    "name": "중독·독 장판 공용 기포",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/mapdraw.js:653",
+      "frontend/src/mapdraw.js:1129"
+    ],
+    "art_references": [
+      "effects/spit.png",
+      "effects/potion-splash.png",
+      "effects/potion-green.png"
+    ],
+    "prompt": "prompts/18-poison-bubble.txt",
+    "reference": "references/18-poison-bubble.png",
+    "reason": "현재 작은 원형 기포로 기능합니다. 기존 점액 소재의 편집으로 충분하면 생성하지 않아도 되는 선택 보강입니다.",
+    "frames_description": [
+      "작은 기포가 생깁니다.",
+      "같은 중심에서 조금 커지고 밝은 강조점이 보입니다.",
+      "기포 가장자리가 세 조각으로 갈라집니다.",
+      "작은 보라 조각 세 개만 남습니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "19-bleed-droplet-variants",
+    "name": "출혈 피방울 변형",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/skillBook.js:71"
+    ],
+    "art_references": [
+      "skills/blood-seal.png",
+      "skills/blood-fuel.png",
+      "effects/spit-red.png"
+    ],
+    "prompt": "prompts/19-bleed-droplet-variants.txt",
+    "reference": "references/19-bleed-droplet-variants.png",
+    "reason": "출혈은 게임 규칙에 있지만 전용 표시 분기는 없습니다. 새 피드백 연결이 필요한 선택 보강이며 네 셀은 애니메이션이 아닙니다.",
+    "frames_description": [
+      "짧고 둥근 기본 피방울 하나.",
+      "아래로 떨어지는 가늘고 긴 피방울 하나.",
+      "약간 왼쪽으로 기운 작은 피방울 하나.",
+      "짧은 꼬리가 붙은 작은 피방울 하나. 네 변형은 시간 순서가 아닙니다."
+    ],
+    "status": "미제작"
+  },
+  {
+    "id": "20-guardian-orb",
+    "name": "수호 구슬 본체",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1536,
+      1536
+    ],
+    "source_scale": 64,
+    "sources": [
+      "frontend/src/mapdraw.js:471",
+      "frontend/src/mapdraw.js:535"
+    ],
+    "art_references": [
+      "effects/shield-break.png",
+      "xp-gem.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/20-guardian-orb.txt",
+    "reference": "references/20-guardian-orb.png",
+    "reason": "현재 두 개의 원으로 충분히 표현됩니다. 보석 질감을 원할 경우에만 생성할 선택 소재입니다.",
+    "frames_description": [
+      "정적인 구슬 한 개. 궤도·잔상·색 변형은 코드에서 처리합니다."
+    ],
+    "status": "미제작"
+  }
+]

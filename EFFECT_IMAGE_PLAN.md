@@ -1,0 +1,526 @@
+# 이펙트 이미지 제작 목록
+
+기준일: 2026-11-30 · 대상: 현재 Tourne-Sabre의 전투·스킬·주문·증강·적 공격·상태·보상 **이펙트 이미지**. 캐릭터 본체, 몬스터 본체, 아이콘, 바닥 타일 신규 제작은 이번 범위에 포함하지 않습니다.
+
+현재는 도형으로도 게임이 동작합니다. 아래의 ‘제작 대상’은 고유한 형태를 더하기 위한 아트 계획이며, 이미지가 없어서 기능이 고장 났다는 뜻은 아닙니다. 렌더링 코드·실제 등록된 PNG·현재 선택 가능한 스킬/주문/증강 목록을 함께 조사했습니다. 작은 변형은 기존 소재를 가공하여 해결하고 같은 모티브를 여러 번 생성하지 않도록 묶었습니다.
+
+## 제작 현황과 우선순위
+
+- **A · 전용 소재 제작 권장: 12종**. 실제 사용 중인 효과 중 도형보다 고유 실루엣의 가치가 큰 소재입니다.
+- **B · 선택 보강: 8종**. 현재 도형이나 기존 소재로 충분하거나 새 표시 연결이 필요한 항목입니다. 전부 만들 필요는 없습니다.
+- 전체 요청은 **애니메이션 13종 + 정적 단일 6종 + 정적 변형 모음 1종**입니다. 아래 모든 항목의 상태는 **미제작 / 미연결**입니다.
+- 각 항목마다 **독립적인 TXT 프롬프트와 전용 레퍼런스 PNG**가 있습니다. 애니메이션 TXT에는 프레임별 장면·셀 규격·배열·반복 여부·권장 재생시간을 적었습니다.
+- 앞서 제안한 여섯 종류를 포함하는 확장 계획입니다. 잿불 꽃과 공용 폭발은 정적 한 장에서 **64×64px 프레임 6장**으로 변경했습니다.
+
+## 웹에서 만드는 방법
+
+1. 아래 표에서 항목을 하나 고릅니다. 같은 행의 **레퍼런스 PNG를 ChatGPT 웹에 첨부**합니다.
+2. **TXT 전체**를 복사해 붙여 넣습니다. 공통 프롬프트를 따로 합칠 필요가 없습니다.
+3. 애니메이션은 GIF·영상 대신 **여러 프레임이 정해진 격자로 놓인 투명 PNG 스프라이트 시트 한 장**을 요청합니다. 정적 변형 모음은 시간 순서가 아닙니다.
+4. 결과는 항목 ID로 이름을 붙여 **다운로드한 원본 PNG**로 가져옵니다. 스크린샷이나 임의 리사이즈를 피합니다.
+5. 실제 생성 해상도나 격자가 요청과 다르더라도 원본을 보존합니다. 요청 크기는 제작 의도를 전달하는 규격이며 웹 생성기가 정확히 지킨다는 보장은 아닙니다. 프레임 수·동일 셀 크기·기준점·여백을 먼저 확인합니다.
+
+최종 픽셀 크기는 **셀의 논리 격자**이며 게임상의 표시 크기·공격 반경이 아닙니다. 생성 원본은 가공 여유를 둔 확대 요청이고, 실제 적용에서는 셀을 원본 해상도에서 분리한 뒤 격자를 복원합니다. 그림을 찌그러뜨려 목표 칸에 맞추지 않습니다. 애니메이션의 이동·회전·흡입·페이드·범위 변화는 코드에서 연속적으로 처리합니다. 아래 시간은 제작 제안이며 네트워크가 제공하는 실제 지속시간에 맞춰 적용해야 합니다.
+
+## A · 전용 소재 제작 권장
+
+| ID · 소재 | 셀당 픽셀 | 셀 수 · 방식 | 배열 | 최종 시트 | 프롬프트 | 첨부 레퍼런스 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01-saw-throw · 톱날 투척 | 64×64 | 1 · 단일 | 1열×1행 | 64×64 | [TXT](frontend/art-source/effect-image-plan/prompts/01-saw-throw.txt) | [PNG](frontend/art-source/effect-image-plan/references/01-saw-throw.png) |
+| 02-ember-bloom · 잿불 꽃 | 64×64 | 6 · 일회성 | 3열×2행 | 192×128 | [TXT](frontend/art-source/effect-image-plan/prompts/02-ember-bloom.txt) | [PNG](frontend/art-source/effect-image-plan/references/02-ember-bloom.png) |
+| 03-gravity-core · 중력 우물 중심부 | 64×64 | 4 · 반복 | 2열×2행 | 128×128 | [TXT](frontend/art-source/effect-image-plan/prompts/03-gravity-core.txt) | [PNG](frontend/art-source/effect-image-plan/references/03-gravity-core.png) |
+| 04-blood-seal · 혈인 표식 | 32×32 | 1 · 단일 | 1열×1행 | 32×32 | [TXT](frontend/art-source/effect-image-plan/prompts/04-blood-seal.txt) | [PNG](frontend/art-source/effect-image-plan/references/04-blood-seal.png) |
+| 05-bomb-explosion · 공용 화염 폭발 중심부 | 64×64 | 6 · 일회성 | 3열×2행 | 192×128 | [TXT](frontend/art-source/effect-image-plan/prompts/05-bomb-explosion.txt) | [PNG](frontend/art-source/effect-image-plan/references/05-bomb-explosion.png) |
+| 06-smite-impact · 벼락·연쇄 번개 착탄 | 32×32 | 4 · 일회성 | 2열×2행 | 64×64 | [TXT](frontend/art-source/effect-image-plan/prompts/06-smite-impact.txt) | [PNG](frontend/art-source/effect-image-plan/references/06-smite-impact.png) |
+| 07-gatekeeper-slam · 수문장 내려찍기 중심 파열 | 64×64 | 4 · 일회성 | 2열×2행 | 128×128 | [TXT](frontend/art-source/effect-image-plan/prompts/07-gatekeeper-slam.txt) | [PNG](frontend/art-source/effect-image-plan/references/07-gatekeeper-slam.png) |
+| 08-gatekeeper-crack · 수문장 지면 균열 조각 | 64×32 | 4 · 일회성 | 2열×2행 | 128×64 | [TXT](frontend/art-source/effect-image-plan/prompts/08-gatekeeper-crack.txt) | [PNG](frontend/art-source/effect-image-plan/references/08-gatekeeper-crack.png) |
+| 09-local-flame · 몸·검·지면 공용 국소 불꽃 | 16×32 | 4 · 반복 | 2열×2행 | 32×64 | [TXT](frontend/art-source/effect-image-plan/prompts/09-local-flame.txt) | [PNG](frontend/art-source/effect-image-plan/references/09-local-flame.png) |
+| 10-warden-chain · 간수 사슬 고리 소재 | 32×16 | 1 · 단일 | 1열×1행 | 32×16 | [TXT](frontend/art-source/effect-image-plan/prompts/10-warden-chain.txt) | [PNG](frontend/art-source/effect-image-plan/references/10-warden-chain.png) |
+| 11-mark-arrow · 눈표 전용 표식 화살 | 24×48 | 1 · 단일 | 1열×1행 | 24×48 | [TXT](frontend/art-source/effect-image-plan/prompts/11-mark-arrow.txt) | [PNG](frontend/art-source/effect-image-plan/references/11-mark-arrow.png) |
+| 12-life-anchor · 생명의 닻 | 32×48 | 1 · 단일 | 1열×1행 | 32×48 | [TXT](frontend/art-source/effect-image-plan/prompts/12-life-anchor.txt) | [PNG](frontend/art-source/effect-image-plan/references/12-life-anchor.png) |
+
+## B · 선택 보강
+
+회복·출혈·일반 치명 접촉 소재는 현재 전용 입자 표시가 없으므로 이미지 가공만으로 나타나지 않습니다. 적용 시 발생 이벤트·대상 위치·횟수 제한을 연결해야 합니다. 작은 독 기포·수호 구슬 등은 현재 코드로도 읽히므로 생성 우선순위가 낮습니다.
+
+| ID · 소재 | 셀당 픽셀 | 셀 수 · 방식 | 배열 | 최종 시트 | 프롬프트 | 첨부 레퍼런스 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13-blink-rift · 점멸 공간 균열 | 32×64 | 6 · 일회성 | 3열×2행 | 96×128 | [TXT](frontend/art-source/effect-image-plan/prompts/13-blink-rift.txt) | [PNG](frontend/art-source/effect-image-plan/references/13-blink-rift.png) |
+| 14-execution-cross · 집행 교차 섬광 | 64×64 | 4 · 일회성 | 2열×2행 | 128×128 | [TXT](frontend/art-source/effect-image-plan/prompts/14-execution-cross.txt) | [PNG](frontend/art-source/effect-image-plan/references/14-execution-cross.png) |
+| 15-critical-impact · 치명타 접촉 섬광 | 32×32 | 4 · 일회성 | 2열×2행 | 64×64 | [TXT](frontend/art-source/effect-image-plan/prompts/15-critical-impact.txt) | [PNG](frontend/art-source/effect-image-plan/references/15-critical-impact.png) |
+| 16-healing-mote · 회복·재생 공용 작은 입자 | 16×16 | 4 · 일회성 | 2열×2행 | 32×32 | [TXT](frontend/art-source/effect-image-plan/prompts/16-healing-mote.txt) | [PNG](frontend/art-source/effect-image-plan/references/16-healing-mote.png) |
+| 17-shroom-teleport-mist · 버섯 순간이동 포자 연무 | 32×32 | 4 · 일회성 | 2열×2행 | 64×64 | [TXT](frontend/art-source/effect-image-plan/prompts/17-shroom-teleport-mist.txt) | [PNG](frontend/art-source/effect-image-plan/references/17-shroom-teleport-mist.png) |
+| 18-poison-bubble · 중독·독 장판 공용 기포 | 16×16 | 4 · 일회성 | 2열×2행 | 32×32 | [TXT](frontend/art-source/effect-image-plan/prompts/18-poison-bubble.txt) | [PNG](frontend/art-source/effect-image-plan/references/18-poison-bubble.png) |
+| 19-bleed-droplet-variants · 출혈 피방울 변형 | 16×16 | 4 · 변형 모음 | 2열×2행 | 32×32 | [TXT](frontend/art-source/effect-image-plan/prompts/19-bleed-droplet-variants.txt) | [PNG](frontend/art-source/effect-image-plan/references/19-bleed-droplet-variants.png) |
+| 20-guardian-orb · 수호 구슬 본체 | 24×24 | 1 · 단일 | 1열×1행 | 24×24 | [TXT](frontend/art-source/effect-image-plan/prompts/20-guardian-orb.txt) | [PNG](frontend/art-source/effect-image-plan/references/20-guardian-orb.png) |
+
+## 항목별 제작 이유와 적용 경계
+
+
+### 01-saw-throw · 톱날 투척
+
+현재 톱니 다각형·내부 원·선으로 그리는 플레이어용 원판입니다. 적 wheel 이미지와 구별되는 형태를 제작합니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **64×64px**, 1셀, 단일.
+- 근거: [frontend/src/skillZoneFx.js:271](frontend/src/skillZoneFx.js#L271).
+
+### 02-ember-bloom · 잿불 꽃
+
+현재 확장 원과 방사선입니다. 화염 꽃잎이 펼쳐졌다 부서지는 고유 형태가 필요합니다.
+
+- 생성 원본 요청: **1536×1024px**. 최종 셀 **64×64px**, 6셀, 일회성 · 총 360ms 권장.
+- 근거: [frontend/src/skillZoneFx.js:417](frontend/src/skillZoneFx.js#L417), [frontend/src/skillZoneFx.js:426](frontend/src/skillZoneFx.js#L426).
+- 프레임 순서: 작은 흰 불씨와 짧은 불꽃 봉오리가 나타납니다 → 불꽃 혀 6개가 중심에서 갈라지기 시작합니다 → 꽃잎이 바깥으로 길게 벌어집니다 → 꽃잎이 가장 크게 펼쳐지되 서로 붙지 않습니다 → 끝부분이 작은 잿불 조각으로 끊어집니다 → 소수의 짧은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요.
+
+### 03-gravity-core · 중력 우물 중심부
+
+현재 수축 곡선과 중심 원입니다. 중심만 제작하고 실제 흡입 범위와 입자 이동은 코드로 유지합니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **64×64px**, 4셀, 반복 · 총 400ms 권장.
+- 근거: [frontend/src/skillZoneFx.js:289](frontend/src/skillZoneFx.js#L289).
+- 프레임 순서: 세 개의 열린 나선 조각이 기본 곡률을 이룹니다 → 각 조각의 안쪽 끝이 핵 쪽으로 조금 더 휩니다 → 휘어진 부분이 조각의 중간으로 흐르고 끝이 짧아집니다 → 다음 첫 프레임으로 자연스럽게 이어지도록 기본 곡률로 돌아갑니다.
+
+### 04-blood-seal · 혈인 표식
+
+현재 원과 마름모입니다. 적 몸에 겹치는 짧은 핏빛 문양을 제작합니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **32×32px**, 1셀, 단일.
+- 근거: [frontend/src/skillZoneFx.js:356](frontend/src/skillZoneFx.js#L356), [frontend/src/skillBook.js:107](frontend/src/skillBook.js#L107).
+
+### 05-bomb-explosion · 공용 화염 폭발 중심부
+
+폭탄병을 기준으로 쓰는 공용 폭발은 현재 그라디언트·섬광·방사선입니다. 충격파와 판정 경계는 별도로 유지합니다.
+
+- 생성 원본 요청: **1536×1024px**. 최종 셀 **64×64px**, 6셀, 일회성 · 총 480ms 권장.
+- 근거: [frontend/src/mapdraw.js:1764](frontend/src/mapdraw.js#L1764), [frontend/src/mapdraw.js:1272](frontend/src/mapdraw.js#L1272).
+- 프레임 순서: 작고 밝은 백색 접촉 섬광이 나타납니다 → 옅은 노랑의 두꺼운 중심 덩어리가 생깁니다 → 주황 화염 덩어리가 바깥으로 빠르게 벌어집니다 → 가장 큰 폭발 형태가 여러 갈래로 갈라집니다 → 중심이 비워지고 몇 개의 짧은 화염 조각만 남습니다 → 소수의 작은 잿불만 남습니다. 완전히 빈 프레임은 만들지 마세요.
+
+### 06-smite-impact · 벼락·연쇄 번개 착탄
+
+벼락과 연쇄 번개는 선으로 그립니다. 경로는 유지하고 접점의 전기 섬광만 추가합니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **32×32px**, 4셀, 일회성 · 총 200ms 권장.
+- 근거: [frontend/src/mapdraw.js:1791](frontend/src/mapdraw.js#L1791), [frontend/src/mapdraw.js:1780](frontend/src/mapdraw.js#L1780).
+- 프레임 순서: 작은 전기 불씨가 응축됩니다 → 짧은 꺾인 가지 세 개가 나타납니다 → 가장 날카롭고 밝은 착탄 형태가 됩니다 → 가지 끝이 끊어지고 작은 전기 조각이 남습니다.
+
+### 07-gatekeeper-slam · 수문장 내려찍기 중심 파열
+
+gatekeeperSlam은 art 식별자가 있지만 PNG 없이 특수 도형 분기로 렌더링됩니다. 차가운 석재 충격 중심을 제작합니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **64×64px**, 4셀, 일회성 · 총 160ms 권장.
+- 근거: [frontend/src/mapdraw.js:958](frontend/src/mapdraw.js#L958), [frontend/src/mapdraw.js:961](frontend/src/mapdraw.js#L961), [backend/src/game/bestiary.js:679](backend/src/game/bestiary.js#L679).
+- 프레임 순서: 작은 청백색 접촉점과 짧은 균열이 생깁니다 → 중앙이 갈라지며 굵은 돌조각이 들립니다 → 돌조각 다섯 개가 가장 넓게 벌어집니다 → 작은 돌조각과 짧은 잔광만 남습니다.
+
+### 08-gatekeeper-crack · 수문장 지면 균열 조각
+
+gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. 가변 길이를 따라 배치할 짧은 균열 소재입니다.
+
+- 생성 원본 요청: **1024×512px**. 최종 셀 **64×32px**, 4셀, 일회성 · 총 160ms 권장.
+- 근거: [frontend/src/mapdraw.js:971](frontend/src/mapdraw.js#L971), [backend/src/game/bestiary.js:683](backend/src/game/bestiary.js#L683).
+- 프레임 순서: 중앙 가로 축에 가는 청백색 금이 생깁니다 → 금 주변의 작은 암석 가장자리가 벌어집니다 → 가장 크게 갈라진 틈과 짧은 옆 균열이 나타납니다 → 틈이 좁아지고 짧은 잔광과 암석 조각이 남습니다.
+
+### 09-local-flame · 몸·검·지면 공용 국소 불꽃
+
+기존 길쭉한 공격용 화염과 별개인 작은 부착 불꽃입니다. 점화·피의 연료·화상·잔류 화염이 공유합니다.
+
+- 생성 원본 요청: **512×1024px**. 최종 셀 **16×32px**, 4셀, 반복 · 총 320ms 권장.
+- 근거: [frontend/src/skillZoneFx.js:42](frontend/src/skillZoneFx.js#L42), [frontend/src/mapdraw.js:481](frontend/src/mapdraw.js#L481), [frontend/src/mapdraw.js:690](frontend/src/mapdraw.js#L690), [frontend/src/mapdraw.js:1255](frontend/src/mapdraw.js#L1255), [frontend/src/mapdraw.js:1796](frontend/src/mapdraw.js#L1796).
+- 프레임 순서: 끝이 약간 왼쪽으로 휜 기본 불꽃입니다 → 같은 밑동에서 끝이 위로 곧게 올라옵니다 → 끝이 오른쪽으로 휘고 짧은 곁불이 나타납니다 → 끝이 낮아지며 다시 왼쪽으로 향해 첫 프레임으로 이어집니다.
+
+### 10-warden-chain · 간수 사슬 고리 소재
+
+현재 곡선과 갈색 점선입니다. 곡선 경로를 따라 놓을 실체 있는 금속 고리만 제작합니다.
+
+- 생성 원본 요청: **1024×512px**. 최종 셀 **32×16px**, 1셀, 단일.
+- 근거: [frontend/src/mapdraw.js:1160](frontend/src/mapdraw.js#L1160), [backend/src/game/bestiary.js:649](backend/src/game/bestiary.js#L649).
+
+### 11-mark-arrow · 눈표 전용 표식 화살
+
+현재 바늘비와 같은 도형 소검입니다. 눈표의 투사체를 구별할 수 있는 표식 화살을 제작합니다.
+
+- 생성 원본 요청: **768×1536px**. 최종 셀 **24×48px**, 1셀, 단일.
+- 근거: [frontend/src/skillZoneFx.js:243](frontend/src/skillZoneFx.js#L243), [frontend/src/skillBook.js:48](frontend/src/skillBook.js#L48).
+
+### 12-life-anchor · 생명의 닻
+
+실제 bookVisuals가 생성하며 현재 선으로 그리는 귀환 위치 닻입니다. 위치 표식 본체만 제작합니다.
+
+- 생성 원본 요청: **1024×1536px**. 최종 셀 **32×48px**, 1셀, 단일.
+- 근거: [frontend/src/mapdraw.js:879](frontend/src/mapdraw.js#L879), [frontend/src/skillCasts.js:285](frontend/src/skillCasts.js#L285).
+
+### 13-blink-rift · 점멸 공간 균열
+
+현재 마름모 균열과 도형·기존 기사 잔영입니다. 중심 균열만 선택적으로 교체합니다.
+
+- 생성 원본 요청: **768×1024px**. 최종 셀 **32×64px**, 6셀, 일회성 · 총 360ms 권장.
+- 근거: [frontend/src/skillZoneFx.js:363](frontend/src/skillZoneFx.js#L363), [frontend/src/skillZoneFx.js:372](frontend/src/skillZoneFx.js#L372), [frontend/src/mapdraw.js:1751](frontend/src/mapdraw.js#L1751).
+- 프레임 순서: 세로로 짧고 가는 밝은 금이 나타납니다 → 금이 위아래로 길어지고 중앙 틈이 열립니다 → 얇은 틈과 양옆 파열면이 명확히 열린 상태입니다 → 중앙 틈은 유지되고 양옆 가장자리만 조금 일렁입니다 → 틈이 위아래 끝부터 닫히며 짧아집니다 → 가운데의 짧은 금과 작은 파열 조각만 남습니다.
+
+### 14-execution-cross · 집행 교차 섬광
+
+현재 굵은 X자 두 선입니다. 중심 교차부를 보강하는 선택적 전용 섬광입니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **64×64px**, 4셀, 일회성 · 총 240ms 권장.
+- 근거: [frontend/src/skillZoneFx.js:421](frontend/src/skillZoneFx.js#L421).
+- 프레임 순서: 첫 대각선 칼자국이 짧게 나타납니다 → 반대 대각선이 교차해 가는 X자가 됩니다 → 두 축이 길어지고 중심 교차부가 가장 밝아집니다 → 축이 짧게 끊어지고 중심의 작은 잔광이 남습니다.
+
+### 15-critical-impact · 치명타 접촉 섬광
+
+일반 치명타는 현재 일반 impact와 같은 표시를 사용합니다. 별도 치명타 감지·표시 연결이 필요한 새 피드백 제안입니다. 기존 burst:crit 원은 일반 치명타가 아니라 치명 폭발(critBurst)이며 A05를 공유합니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **32×32px**, 4셀, 일회성 · 총 200ms 권장.
+- 근거: [frontend/src/frameUpdater.js:49](frontend/src/frameUpdater.js#L49), [backend/src/game/enemies.js:1490](backend/src/game/enemies.js#L1490).
+- 프레임 순서: 짧고 가는 대각선 접촉선이 나타납니다 → 접촉선 중심에서 작은 날 세 개가 튑니다 → 날과 중심이 가장 강한 비대칭 파열을 만듭니다 → 짧은 칼자국 두 조각만 남습니다.
+
+### 16-healing-mote · 회복·재생 공용 작은 입자
+
+회복 이벤트는 있지만 전용 입자 렌더 분기는 없습니다. 실제 연결 작업이 추가로 필요한 새 피드백 제안입니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **16×16px**, 4셀, 일회성 · 총 400ms 권장.
+- 근거: [frontend/src/canvas.js:67](frontend/src/canvas.js#L67), [frontend/src/skillBook.js:176](frontend/src/skillBook.js#L176), [frontend/src/mapdraw.js:1716](frontend/src/mapdraw.js#L1716).
+- 프레임 순서: 아주 작은 민트색 불씨가 나타납니다 → 짧은 십자 날이 생깁니다 → 십자 날이 가장 분명해지고 중심이 흰색으로 밝아집니다 → 짧은 민트 조각 두 개로 줄어듭니다.
+
+### 17-shroom-teleport-mist · 버섯 순간이동 포자 연무
+
+현재 경로 위 원과 출발·도착 원입니다. 이동 경로는 코드로 유지하며 작은 포자 퍼프만 보강합니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **32×32px**, 4셀, 일회성 · 총 320ms 권장.
+- 근거: [frontend/src/mapdraw.js:1516](frontend/src/mapdraw.js#L1516).
+- 프레임 순서: 작은 포자 덩어리 하나가 응축됩니다 → 세 갈래의 얇은 연무 조각으로 벌어집니다 → 조각이 가장 넓게 갈라지고 사이가 투명해집니다 → 작은 포자 몇 개와 짧은 연무 끝만 남습니다.
+
+### 18-poison-bubble · 중독·독 장판 공용 기포
+
+현재 작은 원형 기포로 기능합니다. 기존 점액 소재의 편집으로 충분하면 생성하지 않아도 되는 선택 보강입니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **16×16px**, 4셀, 일회성 · 총 400ms 권장.
+- 근거: [frontend/src/mapdraw.js:653](frontend/src/mapdraw.js#L653), [frontend/src/mapdraw.js:1129](frontend/src/mapdraw.js#L1129).
+- 프레임 순서: 작은 기포가 생깁니다 → 같은 중심에서 조금 커지고 밝은 강조점이 보입니다 → 기포 가장자리가 세 조각으로 갈라집니다 → 작은 보라 조각 세 개만 남습니다.
+
+### 19-bleed-droplet-variants · 출혈 피방울 변형
+
+출혈은 게임 규칙에 있지만 전용 표시 분기는 없습니다. 새 피드백 연결이 필요한 선택 보강이며 네 셀은 애니메이션이 아닙니다.
+
+- 생성 원본 요청: **1024×1024px**. 최종 셀 **16×16px**, 4셀, 변형 모음.
+- 근거: [frontend/src/skillBook.js:71](frontend/src/skillBook.js#L71).
+- 셀들은 서로 다른 피방울 모양이며 연속 동작이 아닙니다. 낙하와 페이드는 코드로 처리합니다.
+
+### 20-guardian-orb · 수호 구슬 본체
+
+현재 두 개의 원으로 충분히 표현됩니다. 보석 질감을 원할 경우에만 생성할 선택 소재입니다.
+
+- 생성 원본 요청: **1536×1536px**. 최종 셀 **24×24px**, 1셀, 단일.
+- 근거: [frontend/src/mapdraw.js:471](frontend/src/mapdraw.js#L471), [frontend/src/mapdraw.js:535](frontend/src/mapdraw.js#L535).
+
+## 새 생성 없이 기존 이미지를 가공·재사용할 것
+
+아래는 누락이 아니라 **기존 소재 활용 대상**입니다. 별도 신규 생성 TXT를 늘리지 않았습니다.
+
+| 적용 대상 | 사용할 소재 / 처리 | 유지할 코드 |
+| --- | --- | --- |
+| 일반 타격·튕김·받아치기 접점 | `effects/impact.png` · 방어는 필요하면 청백색으로 가공 | 접촉 위치·회전·짧은 페이드 |
+| 방패 파괴·검막 파괴 | `effects/shield-break.png` | 보호막 크기·파괴 타이밍 |
+| 바늘비·마지막 바늘·검우·포탑 회수 검 | `sabre.png` 축소·재색칠, 마지막 바늘만 붉은색 | 발사 순서·실제 검 각도·착탄 좌표 |
+| 십자 검흔·발도·지평선 절단·연쇄 돌입·자력 도약의 검선 | `crescent.png`와 `impact.png`에서 짧은 검선 조각을 직접 편집 | 길이·각도·교차점·가변 궤적 |
+| 초승달 검기·후퇴 검풍 | `effects/crescent.png`, `wind-wisp.png` | 부채꼴 판정과 이동하는 머리·꼬리 |
+| 불사조 검무 | 이미 `effects/phoenix.png` 사용 | 선단 이동과 뒤쪽 궤적 |
+| 동결 파동·서리 갑주·빙판 깨기·냉기 장판 | `effects/frost.png`를 눈송이·작은 얼음 조각으로 가공 | 파동 반경·삼각 파편의 배치·실제 얼음 상태 |
+| 미끼 파괴·방벽 파편·깨지는 칼집·반짝이는 파편 | `effects/glass.png`, `shield-break.png`, `shard.png` 가공 | 파편의 비행경로와 반사 대상 |
+| 전투 깃발 | `banner-flag.png`의 플레이어용 청록 변형. 펄럭임은 필요시 기존 그림을 직접 4프레임으로 편집 | 성역 범위와 버프 지속시간 |
+| 투척 폭탄 본체 | `effects/cannonball.png`에 짧은 도화선/불씨 직접 추가 | 투척 포물선·크기 변화 |
+| 풍선 파괴 | `glass.png`/`balloon-part.png`의 작은 분홍 파편 변형 | 짧은 파열·조각 이동 |
+| 내려찍기·여진·지각 붕괴 | A07/A08의 석재 파편을 플레이어 청백색으로 가공 | 전체 충격 반경·지면 균열 위치 |
+| 시체 폭발·치명 폭발·연쇄 폭발 | A05 공용 폭발을 재사용. 플레이어 효과는 청백색으로 재색칠 | 폭발 발생 순서·실제 범위 |
+| 착지 충격·자력 도약 착지·이빨의 왕 폭발 | A05/A07의 중심 파열을 청백색으로 가공, A06 착탄 공유 | 충격파·가변 번개·도착 위치 |
+| 포탑 중력장·중력 우물 종료 폭발 | A03 중심과 A05의 재색칠 파열 공유 | 흡입 범위·종료 시점 |
+| 점화·재점화·들불·피의 연료·불타는 검벽·지면 잔불 | A09 부착 불꽃 공유, 기존 `spark.png` 불씨도 활용 | 배치 수·몸과 검 부착·화상 시간 |
+| 점멸·착지 충격·접힌 출발점 | B13 균열 + A06/A07 접촉 공유 | 기존 기사 잔영·회전 검·재사용 대기시간 |
+| 시체 폭발의 보라 잔연 | B17을 재색칠하거나 생략 | 폭발 중심은 A05와 공유 |
+| 체력 재생·회복·두 번째 새벽·성역·흡혈·치명 회복 | B16 입자 공유. 과밀하면 회복 표시 빈도 제한 | 실제 회복 발생 이벤트 연결 필요 |
+| 기절·감속·탈진 | 기존 몸 색변경과 소수의 국소 입자. 탈진 방울은 B18을 재색칠 가능 | 캐릭터 전체를 둘러싼 새로운 고리 추가 금지 |
+| 레벨업·경험치 획득·보스 처치 보상 | 기존 픽셀 십자/점 입자 유지, `impact.png`를 작게 가공 가능 | 상승 이동·진행 표시·디스플레이 해상도 텍스트 |
+| 수호 구슬/구슬 성좌 | 현재 원형 구슬 유지, 원할 때만 B20 | 실제 궤도와 구슬 개수 |
+| 검 인형/분신·유체화·잔영·인과의 매듭 | 기존 `knight.png`와 `sabre.png` 축소·재색칠 | 실제 포즈·시간 기록·스캔라인·실루엣 잔상 |
+
+## 이미지로 고정하지 않을 부분
+
+- 모든 적 공격 예고의 **점선**, 조준선, 돌진 화살표, 안전한 틈, 퓨즈 진행, 공격 방향. 활성 판정은 **실선**으로 유지합니다.
+- 실제 판정 반경·장판 경계·링의 진행·원뿔 각도·공격 레인의 길이. 이미지의 장식 외곽이 판정으로 오해되지 않도록 분리합니다.
+- 보호막 거품, 무적·받아치기의 유효 시간, 간수 사슬의 곡선, 두 대상 사이 연쇄 번개.
+- 검벽의 연속적인 바람 커튼과 시간에 따라 바뀌는 휘어짐. 검 여러 자루를 배열한 새 벽 그림은 현재 디자인과 맞지 않습니다.
+- 검 궤적·역회전·찌르기·쌍검·무지개 검·이동 잔상. 기존 검과 캐릭터의 실제 자세를 계속 사용합니다.
+- 시간 정원의 바늘·눈금, 수호 성역의 실제 범위, 시간 왜곡·중력장, 충전·쿨타임·표식 남은 시간.
+- 보스 아레나 경계, 풍선 줄·수문장 연결선, 전령의 음표, 대장장이의 열 표시, 화면 밖 방향 표시, 체력·보호막 막대.
+- 피해 숫자·이름·UI 텍스트와 절차적 작은 입자는 디스플레이 해상도로 그립니다. 화면 전체를 픽셀화하지 않습니다.
+- `nova` 렌더러는 남아 있지만 현재 선택 가능한 증강은 아닙니다. 현재 별빛 폭발 `devourerStar`는 적별 `aug:star` 피해로 전달되어 일반 impact를 사용합니다. 둘을 같은 이펙트로 취급하거나 새 nova 이미지를 만들지 않습니다.
+- `gate` 렌더 분기와 `twin-gate.png` 아이콘은 남아 있지만 현재 `bookVisuals()`는 gate를 생성하지 않습니다. 실제 제작 대상으로 올리지 않습니다.
+- 일반 스탯·대기시간·충전 수·피해 계수·검 개수만 바꾸는 증강에는 항목별 신규 이미지를 만들지 않습니다.
+
+근거: [skillZoneFx.js](frontend/src/skillZoneFx.js), [mapdraw.js](frontend/src/mapdraw.js), [defenseFx.js](frontend/src/defenseFx.js), [levelUpEffect.js](frontend/src/levelUpEffect.js), [skillCasts.js](frontend/src/skillCasts.js).
+
+## 이미 존재하는 이펙트 이미지 전체
+
+다음 PNG들은 `frontend/src/assets/pixel/effects/`에 존재합니다. 미제작으로 중복 요청하지 않습니다. 실제 등록은 [mapdraw.js](frontend/src/mapdraw.js#L62), 기존 애니메이션 프레임 선택은 [hazardAnimation.js](frontend/src/hazardAnimation.js)에서 확인했습니다.
+
+| 기존 이미지 | PNG 크기 | 형태 |
+| --- | --- | --- |
+| [burrow-strike.png](frontend/src/assets/pixel/effects/burrow-strike.png) | 50×35 | 기존 정적 소재 |
+| [cannonball.png](frontend/src/assets/pixel/effects/cannonball.png) | 34×34 | 기존 정적 소재 |
+| [crescent.png](frontend/src/assets/pixel/effects/crescent.png) | 50×21 | 기존 정적 소재 |
+| [feather.png](frontend/src/assets/pixel/effects/feather.png) | 13×34 | 기존 정적 소재 |
+| [flame-jet-animation.png](frontend/src/assets/pixel/effects/flame-jet-animation.png) | 528×38 | 기존 8프레임 가로 시트 |
+| [flame-jet.png](frontend/src/assets/pixel/effects/flame-jet.png) | 66×33 | 기존 정적 소재 |
+| [forge-flame.png](frontend/src/assets/pixel/effects/forge-flame.png) | 66×14 | 기존 정적 소재 |
+| [forge-slam.png](frontend/src/assets/pixel/effects/forge-slam.png) | 47×50 | 기존 정적 소재 |
+| [frost.png](frontend/src/assets/pixel/effects/frost.png) | 33×34 | 기존 정적 소재 |
+| [glass.png](frontend/src/assets/pixel/effects/glass.png) | 15×34 | 기존 정적 소재 |
+| [impact.png](frontend/src/assets/pixel/effects/impact.png) | 50×50 | 기존 정적 소재 |
+| [lantern.png](frontend/src/assets/pixel/effects/lantern.png) | 21×34 | 기존 정적 소재 |
+| [mud.png](frontend/src/assets/pixel/effects/mud.png) | 29×34 | 기존 정적 소재 |
+| [phoenix.png](frontend/src/assets/pixel/effects/phoenix.png) | 22×48 | 기존 정적 소재 |
+| [potion-blue.png](frontend/src/assets/pixel/effects/potion-blue.png) | 22×34 | 기존 정적 소재 |
+| [potion-green.png](frontend/src/assets/pixel/effects/potion-green.png) | 22×34 | 기존 정적 소재 |
+| [potion-red.png](frontend/src/assets/pixel/effects/potion-red.png) | 22×34 | 기존 정적 소재 |
+| [potion-splash.png](frontend/src/assets/pixel/effects/potion-splash.png) | 50×43 | 기존 정적 소재 |
+| [resonance-ripple-animation.png](frontend/src/assets/pixel/effects/resonance-ripple-animation.png) | 144×50 | 기존 4프레임 가로 시트 |
+| [resonance-ripple.png](frontend/src/assets/pixel/effects/resonance-ripple.png) | 35×49 | 기존 정적 소재 |
+| [rhythm-bar.png](frontend/src/assets/pixel/effects/rhythm-bar.png) | 66×12 | 기존 정적 소재 |
+| [root-bog.png](frontend/src/assets/pixel/effects/root-bog.png) | 66×64 | 기존 정적 소재 |
+| [root-burst-animation.png](frontend/src/assets/pixel/effects/root-burst-animation.png) | 300×49 | 기존 6프레임 가로 시트 |
+| [root-burst.png](frontend/src/assets/pixel/effects/root-burst.png) | 48×50 | 기존 정적 소재 |
+| [root-strand.png](frontend/src/assets/pixel/effects/root-strand.png) | 66×12 | 기존 정적 소재 |
+| [seed-trap.png](frontend/src/assets/pixel/effects/seed-trap.png) | 50×49 | 기존 정적 소재 |
+| [seed.png](frontend/src/assets/pixel/effects/seed.png) | 29×34 | 기존 정적 소재 |
+| [shield-break.png](frontend/src/assets/pixel/effects/shield-break.png) | 50×50 | 기존 정적 소재 |
+| [sickle.png](frontend/src/assets/pixel/effects/sickle.png) | 24×24 | 기존 정적 소재 |
+| [spark.png](frontend/src/assets/pixel/effects/spark.png) | 15×34 | 기존 정적 소재 |
+| [spit-red.png](frontend/src/assets/pixel/effects/spit-red.png) | 24×34 | 기존 정적 소재 |
+| [spit.png](frontend/src/assets/pixel/effects/spit.png) | 24×34 | 기존 정적 소재 |
+| [wheel.png](frontend/src/assets/pixel/effects/wheel.png) | 34×34 | 기존 정적 소재 |
+| [wind-wisp.png](frontend/src/assets/pixel/effects/wind-wisp.png) | 49×17 | 기존 정적 소재 |
+
+적 투사체의 `spear`는 `lancer-spear.png`, `sabreWave`는 `sabre.png`를 사용합니다. 적 wheel·sickle·seed·glass·feather·spit·lantern·mud·frost·spark·cannonball·물약은 위 목록에 소재가 있습니다. 대장장이·뿌리왕·폭풍가오리·공명 보스·철지네의 기존 고유 공격도 해당 소재를 재사용합니다. 종지기 일반 파동에는 기존 resonance-ripple을 연결할 수 있습니다. 새로운 프레임은 현 애니메이션 8/6/4프레임을 다시 생성하라는 뜻이 아닙니다.
+
+## 현재 능력 목록 대조
+
+현재 `gameRules.SKILLS` 15개, `SPELLS` 15개, `AUGMENTS` 158개를 대조했습니다. 아래 표는 현재 선택 목록 기준입니다. 별도 프롬프트가 없는 항목은 기존 캐릭터·검·공용 소재·판정 도형으로 처리합니다. 과거 아이콘 파일만 있는 항목은 현재 능력으로 세지 않습니다.
+
+### 스킬·주문 30개
+
+| 이름 · ID | 제작·재사용 판단 |
+| --- | --- |
+| 역회전 베기 · `reverse` | 기존 sabre + 코드 궤적 |
+| 거대 검 · `giant` | 기존 sabre 크기 변경 |
+| 회전 가속 · `accel` | 기존 sabre 회전·궤적 |
+| 찌르기 · `thrust` | 기존 sabre + 코드 찌르기 |
+| 돌진 베기 · `dash` | 기존 sabre + 실제 자세 기반 리본 |
+| 쌍검 · `twinBlade` | 기존 sabre 복제 |
+| 검 포탑 · `turret` | 기존 sword-turret/base + sabre |
+| 부메랑 · `boomerang` | 기존 sabre 회전·왕복 |
+| 내려찍기 · `slam` | A07/A08 재색칠, 실제 충격 범위는 코드 |
+| 십자 검흔 · `crossScar` | 기존 crescent/impact 편집 + 가변 선 |
+| 바늘비 · `needleRain` | 기존 sabre 축소, 마지막 바늘 재색칠 |
+| 발도 · `iaido` | 기존 검선 편집 + 코드 경로 |
+| 톱날 투척 · `sawThrow` | A01 |
+| 받아치기 · `parryStance` | 코드 방어 타이밍 + 기존 impact |
+| 검벽 · `swordWall` | 코드 바람 커튼 + 기존 wind-wisp/A09 |
+| 점멸 · `blink` | B13 선택, 기존 기사·검 유지 |
+| 유체화 · `ghost` | 기존 knight 실루엣 |
+| 회복 · `heal` | B16 선택, 새 입자 이벤트 연결 필요 |
+| 점화 · `ignite` | A09 |
+| 방벽 · `barrier` | 코드 보호막 + 기존 shield-break |
+| 탈진 · `exhaust` | 몸 색변경·국소 방울, 범위는 코드 |
+| 벼락 · `smite` | A06 착탄, 벼락 경로는 코드 |
+| 거울 방패 · `mirrorShield` | 코드 보호 경계 + 기존 impact |
+| 검막 · `bladeVeil` | 코드 보호막 + 기존 shield-break |
+| 미끼 · `decoy` | 기존 knight + glass/shield-break 파편 편집 |
+| 눈표 · `markShot` | A11 |
+| 피의 연료 · `bloodFuel` | A09, 회복은 B16 선택 |
+| 동결 파동 · `freezeWave` | 기존 frost 편집 + 코드 파동 |
+| 불굴의 맹세 · `oath` | 코드 방어 시간, 회복은 B16 선택 |
+| 생명의 닻 · `lifeAnchor` | A12 |
+
+### 증강 158개
+
+아래의 ‘공용 처리’는 해당 증강에 전용 생성물을 배정하지 않는다는 뜻입니다. 시각 변화가 있으면 기존 검·캐릭터·코드 및 위 공용 소재로 표현합니다.
+
+| 이름 · ID | 제작·재사용 판단 |
+| --- | --- |
+| 날쌘 궤도 · `spin` | 공용 처리 · 별도 신규 생성 없음 |
+| 바람의 호흡 · `haste` | 공용 처리 · 별도 신규 생성 없음 |
+| 팽이 · `top` | 공용 처리 · 별도 신규 생성 없음 |
+| 회오리 베기 · `cyclone` | 공용 처리 · 별도 신규 생성 없음 |
+| 장검 · `length` | 공용 처리 · 별도 신규 생성 없음 |
+| 거인의 호흡 · `duration` | 공용 처리 · 별도 신규 생성 없음 |
+| 긴 창끝 · `reach` | 공용 처리 · 별도 신규 생성 없음 |
+| 예리한 일격 · `pierce` | 공용 처리 · 별도 신규 생성 없음 |
+| 질주 칼날 · `runner` | 공용 처리 · 별도 신규 생성 없음 |
+| 가벼운 발 · `fleet` | 공용 처리 · 별도 신규 생성 없음 |
+| 단단한 피부 · `armor` | 공용 처리 · 별도 신규 생성 없음 |
+| 수확의 칼날 · `harvest` | 공용 처리 · 별도 신규 생성 없음 |
+| 먼 비행 · `longThrow` | 공용 처리 · 별도 신규 생성 없음 |
+| 가속 돌진 · `momentum` | 공용 처리 · 별도 신규 생성 없음 |
+| 역류 · `reverse` | 공용 처리 · 별도 신규 생성 없음 |
+| 연쇄 · `chain` | 공용 처리 · 별도 신규 생성 없음 |
+| 피의 갈증 · `bloodlust` | 공용 처리, 회복 입자는 B16 선택 |
+| 중량 · `knockback` | 공용 처리 · 별도 신규 생성 없음 |
+| 칼끝 일격 · `tip` | 공용 처리 · 별도 신규 생성 없음 |
+| 흡혈 · `vampire` | 공용 처리, 회복 입자는 B16 선택 |
+| 쌍날검 · `doubleEdge` | 공용 처리 · 별도 신규 생성 없음 |
+| 추격 · `pursuit` | 공용 처리 · 별도 신규 생성 없음 |
+| 처형 · `execute` | 공용 처리 · 별도 신규 생성 없음 |
+| 반격 · `riposte` | 공용 처리 · 별도 신규 생성 없음 |
+| 전리품 · `spoils` | 공용 처리 · 별도 신규 생성 없음 |
+| 가시 갑옷 · `thorns` | 공용 처리 · 별도 신규 생성 없음 |
+| 포병대 · `turretTwin` | 공용 처리 · 별도 신규 생성 없음 |
+| 여진 · `aftershock` | A07/A08 재색칠 |
+| 들불 · `wildfire` | 공용 처리 · 별도 신규 생성 없음 |
+| 칼춤 · `frenzy` | 공용 처리 · 별도 신규 생성 없음 |
+| 첫 박자 · `firstBeat` | 공용 처리 · 별도 신규 생성 없음 |
+| 경험의 향기 · `scent` | 공용 처리 · 별도 신규 생성 없음 |
+| 치명 검식 · `critEdge` | 공용 처리, 치명 접촉은 B15 선택 |
+| 날카로운 눈 · `keenEye` | 공용 처리 · 별도 신규 생성 없음 |
+| 급소 가격 · `heavyCrit` | 공용 처리 · 별도 신규 생성 없음 |
+| 칼끝 급소 · `critTip` | 공용 처리, 치명 접촉은 B15 선택 |
+| 정밀 찌르기 · `critThrust` | 공용 처리, 치명 접촉은 B15 선택 |
+| 숨 고르기 · `breather` | 공용 처리, 회복 입자는 B16 선택 |
+| 분신 지휘 · `turretCommand` | 기존 기사·검·포탑 재사용 |
+| 태풍 · `tempest` | 공용 처리 · 별도 신규 생성 없음 |
+| 지각 붕괴 · `quake` | A07/A08 재색칠 |
+| 거상 · `colossus` | 공용 처리 · 별도 신규 생성 없음 |
+| 유리 대포 · `glassCannon` | 공용 처리 · 별도 신규 생성 없음 |
+| 쌍아 · `twin` | 공용 처리 · 별도 신규 생성 없음 |
+| 광전사 · `berserk` | 공용 처리 · 별도 신규 생성 없음 |
+| 분신 · `mirror` | 기존 knight/sabre |
+| 불사 · `immortal` | 공용 처리, 회복 입자는 B16 선택 |
+| 수호 구슬 · `orb` | B20 선택 |
+| 시체 폭발 · `corpseBomb` | A05 재색칠 + B17 선택 |
+| 단두대 · `guillotine` | 공용 처리 · 별도 신규 생성 없음 |
+| 착지 충격 · `blinkStrike` | B13/A07 재색칠 공유 |
+| 빚진 힘 · `debt` | 공용 처리 · 별도 신규 생성 없음 |
+| 피의 치명 · `critHeal` | 공용 처리, 회복 입자는 B16 선택 |
+| 치명 연쇄 · `critChain` | A06 접점, 연쇄선은 코드 |
+| 확인 사살 · `critExecute` | 공용 처리, 치명 접촉은 B15 선택 |
+| 치명 충격 · `critShock` | 공용 처리, 치명 접촉은 B15 선택 |
+| 몰아치기 · `critStreak` | 공용 처리, 치명 접촉은 B15 선택 |
+| 추가 검 · `extraBlade` | 공용 처리 · 별도 신규 생성 없음 |
+| 시간 왜곡 · `chrono` | 코드 실제 범위 |
+| 반사 · `parry` | 기존 impact + 반환 투사체 재색칠 |
+| 구슬 성좌 · `orbPrism` | B20 선택, 코드 궤도 |
+| 치명 폭발 · `critBurst` | A05 재색칠 |
+| 필살 · `critLord` | 공용 처리, 치명 접촉은 B15 선택 |
+| 연쇄 번개 · `lightning` | A06 접점, 연쇄선은 코드 |
+| 검의 폭풍 · `bladeStorm` | 공용 처리 · 별도 신규 생성 없음 |
+| 뇌신 · `stormLord` | A06 접점 공유 |
+| 영구 기관 · `perpetual` | 공용 처리 · 별도 신규 생성 없음 |
+| 거인화 · `titanForm` | 공용 처리 · 별도 신규 생성 없음 |
+| 연쇄 폭발 · `chainReaction` | A05 공유 |
+| 폭풍의 계산 · `stormMath` | 공용 처리 · 별도 신규 생성 없음 |
+| 삶과 죽음의 경계 · `brink` | 공용 처리, 회복 입자는 B16 선택 |
+| 수호 검진 · `guardians` | 공용 처리 · 별도 신규 생성 없음 |
+| 흡혈 군주 · `vampLord` | 공용 처리, 회복 입자는 B16 선택 |
+| 중력장 · `gravity` | 코드 실제 범위 |
+| 역회전 잔상 · `xQ01` | 기존 sabre 실루엣 |
+| 꿰맨 상처 · `xQ02` | B19 선택, 출혈 표시 연결 필요 |
+| 손끝 조종 · `xQ03` | 공용 처리 · 별도 신규 생성 없음 |
+| 정확한 교점 · `xQ05` | 공용 처리 · 별도 신규 생성 없음 |
+| 마지막 바늘 · `xQ07` | 기존 sabre 재색칠 |
+| 지평선 절단 · `horizon` | 기존 검선 편집 + 가변 길이 |
+| 납도 · `xQ08` | 공용 처리 · 별도 신규 생성 없음 |
+| 이빨의 왕 · `xQ10` | A01 + 공용 파열 |
+| 거인의 뒷날 · `xW01` | 공용 처리 · 별도 신규 생성 없음 |
+| 완벽한 박자 · `xW02` | 공용 처리 · 별도 신규 생성 없음 |
+| 깨지는 칼집 · `xW03` | 기존 shield-break/glass |
+| 오목 거울 · `xW07` | 공용 처리 · 별도 신규 생성 없음 |
+| 불타는 검벽 · `xW08` | 코드 검벽 + A09 공유 |
+| 급정거 · `xE02` | 공용 처리 · 별도 신규 생성 없음 |
+| 엇박 쌍검 · `xR01` | 공용 처리 · 별도 신규 생성 없음 |
+| 회수 명령 · `xR02` | 기존 sabre 재사용 |
+| 중심 타격 · `xR03` | A07 공유 |
+| 접힌 출발점 · `xD01` | B13 선택 + 기존 기사·검 |
+| 긴 보폭 · `xD02` | 공용 처리 · 별도 신규 생성 없음 |
+| 정밀 벼락 · `xD03` | A06 착탄 공유 |
+| 가짜의 최후 · `xD04` | 기존 glass 재색칠 |
+| 눈길 개척 · `xD05` | A11 + 기존 frost 가공·코드 냉기 궤적 + 공용 착지 파열 |
+| 방벽 파편 · `xF02` | 기존 shield-break/glass |
+| 탈진 고리 · `xF03` | 공용 처리 · 별도 신규 생성 없음 |
+| 재점화 · `xF04` | A09 공유 |
+| 불완전 연소 · `xF07` | A09 공유 |
+| 빙판 깨기 · `xF08` | 기존 frost 편집 |
+| 튼튼한 닻줄 · `xF11` | A12 공유 |
+| 성벽 포대 · `combo2` | 공용 처리 · 별도 신규 생성 없음 |
+| 눈표 처형식 · `combo5` | 공용 처리 · 별도 신규 생성 없음 |
+| 서리 갑주 · `frostMail` | 기존 frost 편집 |
+| 혈인 · `bloodSeal` | A04 |
+| 검집의 여유 · `sheath` | 공용 처리 · 별도 신규 생성 없음 |
+| 아픈 만큼 단단하게 · `toughen` | 공용 처리 · 별도 신규 생성 없음 |
+| 마른 장작 · `kindling` | 공용 처리 · 별도 신규 생성 없음 |
+| 작은 서리 · `frostlet` | 기존 frost 편집 |
+| 빗겨 맞히기 · `glance` | 공용 처리 · 별도 신규 생성 없음 |
+| 빠른 수습 · `tidy` | 공용 처리 · 별도 신규 생성 없음 |
+| 무게 중심 · `balance` | 공용 처리 · 별도 신규 생성 없음 |
+| 작은 승리 · `smallWin` | 공용 처리 · 별도 신규 생성 없음 |
+| 남겨진 열기 · `heatLeft` | 공용 처리 · 별도 신규 생성 없음 |
+| 상처 수집가 · `scarCollector` | 공용 처리 · 별도 신규 생성 없음 |
+| 빈틈 채우기 · `fillGap` | 공용 처리 · 별도 신규 생성 없음 |
+| 끝을 보는 자 · `tipWatch` | 공용 처리 · 별도 신규 생성 없음 |
+| 피할 자리 · `escape` | 공용 처리 · 별도 신규 생성 없음 |
+| 회전의 경제 · `turnEconomy` | 공용 처리 · 별도 신규 생성 없음 |
+| 반짝이는 파편 · `shards` | 기존 glass/shield-break |
+| 위기 분할 · `crisisSplit` | 공용 처리 · 별도 신규 생성 없음 |
+| 메아리 검술 · `echoArt` | 기존 기사·검 + 충전 도형 |
+| 칼날 성운 · `nebula` | 기존 sabre 복제·색변환 |
+| 회복의 반대편 · `healToHarm` | 공용 처리 · 별도 신규 생성 없음 |
+| 선명한 약점 · `weakSpot` | 공용 처리 · 별도 신규 생성 없음 |
+| 지연된 파국 · `doom` | 공용 처리 · 별도 신규 생성 없음 |
+| 네 가지 호흡 · `fourBreaths` | 공용 처리 · 별도 신규 생성 없음 |
+| 가시 외투 · `thornCloak` | 공용 처리 · 별도 신규 생성 없음 |
+| 수호 성역 · `sanctuary` | 코드 범위·룬, 회복은 B16 선택 |
+| 시간 갑피 · `timeShell` | 공용 처리 · 별도 신규 생성 없음 |
+| 움직이는 성채 · `fortress` | 공용 처리 · 별도 신규 생성 없음 |
+| 갈고리 발걸음 · `hookStep` | 공용 처리 · 별도 신규 생성 없음 |
+| 잔영 보법 · `afterimage` | 기존 knight/sabre + 코드 리본 |
+| 연쇄 돌입 · `chainRush` | 기존 검선/캐릭터 + 이동 |
+| 후퇴 검풍 · `retreatGust` | 기존 crescent/wind-wisp |
+| 박자 걷기 · `beatWalk` | 공용 처리 · 별도 신규 생성 없음 |
+| 자력 도약 · `magnetLeap` | 기존 검선 + A07 재색칠 착지 |
+| 포탑 중력장 · `turretWell` | A03 공유 |
+| 폭풍의 궤적 · `stormTrail` | 코드 장판 + 기존 wind-wisp 선택 |
+| 불사조 검무 · `phoenix` | 기존 phoenix |
+| 검우 · `bladeRain` | 기존 sabre |
+| 중력 우물 · `gravityWell` | A03 + 종료 파열 A05 재색칠 |
+| 집행 원 · `execCircle` | B14 선택 |
+| 시간 정원 · `timeGarden` | 코드 시계와 범위 |
+| 검왕의 행진 · `kingsMarch` | 기존 sabre 복제 |
+| 초승달 검기 · `crescent` | 기존 crescent + 코드 부채꼴 |
+| 전투 깃발 · `warBanner` | 기존 banner-flag 재색칠 |
+| 잿불 꽃 · `emberBloom` | A02 |
+| 두 번째 새벽 · `secondDawn` | B16 선택, 새 회복 입자 연결 필요 |
+| 일곱 빛의 검왕 · `rainbowKing` | 기존 sabre 색변환 |
+| 시간을 가르는 자 · `timeSplitter` | 기존 기사·검 + 코드 시계/충전 |
+| 끝나지 않는 검무 · `endlessDance` | 공용 처리 · 별도 신규 생성 없음 |
+| 무한 공방의 심장 · `workshopHeart` | 기존 knight/sabre 축소·금색 필터 |
+| 인과의 매듭 · `causalKnot` | 기존 기사·검 + 과거 위치 연결 |
+| 별빛 폭발 · `devourerStar` | 적별 일반 impact 재사용. 전용 별빛 접점을 원하면 A06 재색칠 + 이벤트 연결 |
+| 여명의 용광로 · `dawnForge` | 공용 검·보호막·불꽃/파열 재사용 |
+| 혼돈의 합주 · `chaosConcert` | 발생하는 기존 공격 소재 재사용 |
+
+## 가져온 이미지의 가공·검증 기준
+
+- 원본·실제 사용한 프롬프트를 별도 보존합니다. 웹에서 프롬프트를 수정했다면 수정본도 함께 전달합니다.
+- 시트는 원본 해상도에서 같은 셀 크기로 자릅니다. 프레임 순서·기준점·밑동·전체 팔레트가 흔들리지 않는지 확인합니다.
+- [픽셀 아트 워크플로](PIXEL_ART_WORKFLOW.md)에 따라 Pixel Art Fixer → 전체 시트 공통 팔레트 최대 16색 → 디더링 없음 → 이진 알파 → 픽셀 단위 마무리를 진행합니다.
+- 칼끝·사슬 구멍·나선의 빈 공간·갈라지는 프레임이 실제 크기에서 붙어 보이지 않도록 직접 정리합니다. Fixer 결과와 수작업 완성본은 분리해 보존합니다.
+- 애니메이션은 시트와 개별 프레임, 실제 속도 미리보기로 확인합니다. 크기 확대·알파 변화만으로 애니메이션을 대체하지 않습니다.
+- 최종 출력은 `frontend/src/assets/pixel/effects/`에 두되 현재 코드는 새 소재를 아직 불러오지 않습니다. 현재 프레임 선택기는 기존 세 효과만 처리하므로 새 소재 등록·프레임 선택·발생 이벤트 연결이 필요합니다.
+- 회복·출혈·일반 치명 접촉처럼 새 피드백인 항목은 단순 이미지 교체가 아닙니다. 실제 회복/출혈 발생과 일치시켜 과도한 입자 생성을 제한해야 합니다.
+- 적용 시 [이펙트 디자인 규칙](EFFECT_DESIGN.md)을 따르고, `reduced` 모드에서는 안정 프레임을 사용하며 이동·반복 점멸을 줄입니다. 새 일반 상태 고리를 추가하지 않습니다.
+- 구현 완료 여부는 실제 게임과 해당 Lab 장면에서 검증한 뒤 기록합니다. 이번 작업은 목록·프롬프트·기존 이미지 레퍼런스 준비까지이며 게임 코드·아트 자체를 교체하지 않습니다.
+
+## 파일 구조
+
+- 본 문서: `EFFECT_IMAGE_PLAN.md`
+- 항목별 프롬프트: `frontend/art-source/effect-image-plan/prompts/<ID>.txt`
+- 해당 프롬프트에 첨부할 레퍼런스: `frontend/art-source/effect-image-plan/references/<ID>.png`
+- 규격·상태·근거·프레임 설명: `frontend/art-source/effect-image-plan/manifest.json`
+
+레퍼런스 PNG는 기존 게임 자산을 정수 배율로 모아 놓은 비교판입니다. 생성 도구로 새 그림을 만든 것이 아닙니다.
