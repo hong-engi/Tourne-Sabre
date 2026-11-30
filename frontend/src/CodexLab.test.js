@@ -195,3 +195,17 @@ test('Lab header stays visible in fullscreen view and switches sections directly
   expect(window.location.search).not.toContain('item=');
   expect(screen.getByRole('tab', {name: '몬스터'})).toHaveAttribute('aria-selected', 'true');
 });
+
+test('Cmd+arrow while typing feedback commits the text to the current item before moving on', async () => {
+  window.history.replaceState(null, '', '/?lab&tab=augment&item=berserk');
+  render(<CodexLab section="augment" />);
+  const box=await screen.findByLabelText('피드백');
+  box.focus();
+  fireEvent.change(box, {target: {value: '더 세게 해야 함'}});
+  fireEvent.keyDown(box, {key: 'ArrowRight', code: 'ArrowRight', metaKey: true});
+  expect(document.activeElement).not.toBe(box);
+  await waitFor(() => expect(window.location.search).not.toContain('item=berserk'));
+  const put=global.fetch.mock.calls.find(([u, o]) => String(u).includes('/feedback/berserk') && o && o.method === 'PUT');
+  expect(JSON.parse(put[1].body).text).toBe('더 세게 해야 함');
+  expect(screen.getByLabelText('피드백').value).toBe('');
+});

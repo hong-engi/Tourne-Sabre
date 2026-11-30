@@ -37,11 +37,11 @@ function NoteEditor({type,note,onSave}){
   latest.current={text};
   useEffect(()=>{setText(note?.text||'');setSaved('saved');},[type]); // eslint-disable-line react-hooks/exhaustive-deps
   const save=useCallback(async(next=latest.current)=>{
-    clearTimeout(timer.current);setSaved('saving');
+    clearTimeout(timer.current);timer.current=null;setSaved('saving');
     try{await onSave(type,next);setSaved('saved');}catch(err){setSaved('error');}
   },[onSave,type]);
   const schedule=next=>{setSaved('dirty');clearTimeout(timer.current);timer.current=setTimeout(()=>save(next),700);};
-  useEffect(()=>()=>clearTimeout(timer.current),[]);
+  useEffect(()=>()=>{if(timer.current){clearTimeout(timer.current);timer.current=null;onSave(type,latest.current).catch(()=>{});}},[type]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="lab-note">
     <div className="lab-note-head">
       <label htmlFor="lab-note-text">수정 메모</label>

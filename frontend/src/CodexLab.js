@@ -17,6 +17,12 @@ const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
 const STEP_KEYS=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'];
+// Blurring a field ends a Korean IME composition there; switching first would
+// let the half-typed syllable land in the next item's autofocused field.
+export function commitThen(target,fn){
+  if(target&&['TEXTAREA','INPUT'].includes(target.tagName)){target.blur();setTimeout(fn,0);}
+  else fn();
+}
 const EXAMPLE_KEY='codexLab.showExample';
 const {setWorld,applyBookResult}=require('./skillCasts');
 
@@ -81,10 +87,10 @@ function FeedbackEditor({id,entry,onSave}){
   latest.current=text;
   useEffect(()=>{setText(entry?.text||'');setSaved('saved');},[id]); // eslint-disable-line react-hooks/exhaustive-deps
   const save=useCallback(async(next=latest.current)=>{
-    clearTimeout(timer.current);setSaved('saving');
+    clearTimeout(timer.current);timer.current=null;setSaved('saving');
     try{await onSave(id,next);setSaved('saved');}catch(err){setSaved('error');}
   },[onSave,id]);
-  useEffect(()=>()=>clearTimeout(timer.current),[]);
+  useEffect(()=>()=>{if(timer.current){clearTimeout(timer.current);timer.current=null;onSave(id,latest.current).catch(()=>{});}},[id]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="lab-note">
     <div className="lab-note-head">
       <label htmlFor="codex-feedback">피드백</label>
@@ -95,7 +101,6 @@ function FeedbackEditor({id,entry,onSave}){
       onBlur={()=>saved==='dirty'&&save()}
       onKeyDown={e=>{
         if((e.metaKey||e.ctrlKey)&&(e.key==='s'||e.key==='Enter')){e.preventDefault();save();}
-        else if(e.metaKey&&STEP_KEYS.includes(e.key)&&saved==='dirty')save();
       }}/>
     <p className="lab-hint">자동 저장 · ⌘/Ctrl+S · 저장 위치 <code>tools/feedback/feedback.json</code></p>
   </div>;
@@ -308,7 +313,9 @@ function CodexArena({item,onClose,onStep,canStep,feedback,onSave,onSaveDescripti
       if(!step&&['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
       if(e.key==='Escape')onClose();
       else if(step){
-        e.preventDefault();onStep(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1);
+        e.preventDefault();
+        const dir=e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1;
+        commitThen(e.target,()=>onStep(dir));
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
