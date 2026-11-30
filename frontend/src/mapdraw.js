@@ -676,7 +676,6 @@ function dashArc(ctx,p){
   }
   ctx.restore();
 }
-const actorFacing=new Map();
 function actor(ctx, p, own, x, y, time, reduced) {
   ctx.save(); ctx.translate(x, y);
   const recoil=effects.find(fx=>fx.targetId===p.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
@@ -701,23 +700,12 @@ function actor(ctx, p, own, x, y, time, reduced) {
   if(p.combatState?.top>0)skillZoneFx.topAura(ctx,p.r,p.combatState.top,p.sw_angle,reduced);
   if(flashed)ctx.filter='brightness(2.8) saturate(.3)';
   else if(poisoned)ctx.filter='sepia(.7) saturate(2.5) hue-rotate(235deg) brightness(1.05)';
-  const flipThresh=own?.5:25;
-  let faceLeft=actorFacing.get(p.id)||false;
-  if(p.fixedFacing)faceLeft=false;
-  else if(p.speed.x<-flipThresh)faceLeft=true;
-  else if(p.speed.x>flipThresh)faceLeft=false;
-  actorFacing.set(p.id,faceLeft);
+  // Knights always face the same way; moving left/right never mirrors the sprite.
   // One body glow at a time, most urgent state first.
   const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':own&&p.combatState?.bloodFuel?'bloodFuel':bossBuff?'bossBuff':null;
   const bodyKey=own?'knight':'enemy';
-  if (faceLeft) {
-    ctx.save(); ctx.scale(-1, 1);
-    if(tone)neonBody(ctx,bodyKey,tone,-width / 2, -height / 2 - step, width, height,time,reduced);
-    sprite(ctx, bodyKey, -width / 2, -height / 2 - step, width, height); ctx.restore();
-  } else {
-    if(tone)neonBody(ctx,bodyKey,tone,-width / 2, -height / 2 - step, width, height,time,reduced);
-    sprite(ctx, bodyKey, -width / 2, -height / 2 - step, width, height);
-  }
+  if(tone)neonBody(ctx,bodyKey,tone,-width / 2, -height / 2 - step, width, height,time,reduced);
+  sprite(ctx, bodyKey, -width / 2, -height / 2 - step, width, height);
   if(flashed||poisoned)ctx.filter='none';
   if(stealthed||ghost)ctx.globalAlpha=1;
   const invulnLeft=own?Math.max(0,(p.invulnerableUntil||0)-sNow):0;
@@ -983,7 +971,7 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
       circle(ctx,0,0,me.r+6,'rgba(110,210,255,.14)','rgba(142,230,255,.28)',1.5);
       ctx.beginPath();ctx.arc(0,0,me.r+6,-Math.PI/2,-Math.PI/2+TAU*life);
       ctx.strokeStyle='rgba(165,240,255,.9)';ctx.lineWidth=2.5;ctx.stroke();
-      drawSpectralKnight(ctx,{r:me.r,faceLeft:!!c.faceLeft,alpha:.82,filter:'hue-rotate(155deg) saturate(1.9) brightness(1.45)',glow:'#6ce2ff',chroma:true,scanlines:true,reduced});
+      drawSpectralKnight(ctx,{r:me.r,alpha:.82,filter:'hue-rotate(155deg) saturate(1.9) brightness(1.45)',glow:'#6ce2ff',chroma:true,scanlines:true,reduced});
       if(!reduced){
         const dir=c.spinDir||1,radius=me.r+c.sw_r+c.sw_h*.35,tip=-Math.PI/2-c.sw_angle,tail=tip+dir*1.05;
         ctx.beginPath();ctx.arc(0,0,radius,tail,tip,dir>0);
@@ -1860,11 +1848,9 @@ function drawPlayerDeath(ctx, player, x, y, elapsed, reduced) {
   if (progress === 1) return;
   const height = player.r * 2 + 12;
   const width = height * .75;
-  const facing = actorFacing.get(player.id) ? -1 : 1;
   ctx.save();
   ctx.translate(x, y);
   ctx.save();
-  ctx.scale(facing, 1);
   ctx.globalAlpha = 1 - progress;
   sprite(ctx, 'knight', -width / 2, -height / 2, width, height);
   ctx.restore();
