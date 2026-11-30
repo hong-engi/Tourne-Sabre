@@ -264,7 +264,10 @@ class MapState {
     // level-up HP gain so the UI does not flash a phantom hurt effect.
     const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax))+Math.round(nextHpmax*.1)*(player.lv-row.lv):0;
     player.hp=row.hp>0?Math.min(hpCap(nextHpmax,player.augments),row.hp+pendingLevelGain):row.hp;
-    player.shield=row.shieldUntil>Date.now()?row.shield:0;player.reviveUsed=row.reviveUsed;player.invulnerableUntil=row.invulnerableUntil;
+    player.shield=row.shieldUntil>this.serverNow()?row.shield:0;
+    // Keep the expiry on the local clock so the bubble disappears on time even when no new record arrives.
+    player.shieldEndsAt=player.shield>0?performance.now()+(row.shieldUntil-this.serverNow()):0;
+    player.reviveUsed=row.reviveUsed;player.invulnerableUntil=row.invulnerableUntil;
     if(row.shieldBreakAt>(player.shieldBreakAt||0))player.shieldBreakAt=row.shieldBreakAt;
     player.hpmax=nextHpmax;
     player.augmentOffer=row.augmentOffer||null;

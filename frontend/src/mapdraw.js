@@ -677,7 +677,10 @@ function actor(ctx, p, own, x, y, time, reduced) {
     ctx.restore();
   }else if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
   // Shield: a soft bubble that pulses slowly while any shield is up.
-  if(p.shield>0){
+  // Game records carry shieldEndsAt; the Lab keeps shieldUntil on the same performance clock.
+  const shieldEnd=p.shieldEndsAt??p.shieldUntil;
+  const shieldNow=shieldEnd===undefined||shieldEnd>time?p.shield||0:0;
+  if(shieldNow>0){
     const pulse=reduced?0:Math.sin(time/260)*.5+.5;
     ctx.save();ctx.beginPath();ctx.arc(0,0,p.r+13+pulse*1.5,0,Math.PI*2);
     ctx.fillStyle=`rgba(170,210,255,${.1+pulse*.06})`;ctx.fill();
@@ -712,7 +715,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
   }
   ctx.fillStyle = own ? '#a5ead0' : '#efa184'; ctx.fillRect(-24, height / 2 + 12, health * 48, 3);
   // Shield sits right after the health, pushed back inside the bar when full.
-  const shieldFrac=Math.max(0,Math.min(1,(p.shield||0)/p.hpmax));
+  const shieldFrac=Math.max(0,Math.min(1,shieldNow/p.hpmax));
   if(shieldFrac>0){
     const start=Math.min(health,1-shieldFrac);
     ctx.fillStyle='#eaf5ff';ctx.fillRect(-24+start*48,height/2+11,shieldFrac*48,5);
