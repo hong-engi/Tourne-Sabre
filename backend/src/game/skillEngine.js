@@ -651,7 +651,6 @@ const methods={
       const cap=sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)?.9:rules.CAPS.damageReduction;
       dr=Math.min(cap,dr);
       amount=amount*(1-dr);
-      if (own.crisisSplit&&amount>=V.crisisSplit.hpHit*h&&this.icd(sk,'crisis',V.crisisSplit.intervalMs,now)) amount*=V.crisisSplit.taken;
       if (own.toughen&&this.icd(sk,'toughen',V.toughen.intervalMs,now)) sk.toughUntil=now+V.toughen.durationMs;
       amount=Math.round(amount);
       const shield=p.shieldUntil>now?p.shield||0:0;

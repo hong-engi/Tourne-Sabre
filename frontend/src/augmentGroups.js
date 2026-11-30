@@ -23,7 +23,7 @@ const TAGS={
   status:'xQ02 kindling wildfire xW08',
   control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03',
   heal:'vampire vampLord breather tidy smallWin scarCollector immortal causalKnot secondDawn xF11',
-  guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap crisisSplit frostMail fortress timeShell escape untouchable xW03',
+  guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap frostMail fortress timeShell escape untouchable xW03',
   projectile:'parry shards xW07 chrono',
   growth:'harvest scent',
 };

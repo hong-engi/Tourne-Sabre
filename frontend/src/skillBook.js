@@ -120,7 +120,6 @@ const COMMONS = [
   U('escape','U-G08','피할 자리','gold','resolve','체력이 35% 아래로 떨어지면 주변 적을 밀어내고 이동 속도를 0.3배로 낮춥니다. 20초마다 발동할 수 있습니다.',{vals:{hpBelow:.35,slow:.3,slowMs:1000,push:500,radius:200,intervalMs:20000}}),
   U('turnEconomy','U-G10','회전의 경제','gold','storm','서로 다른 적 5명을 베면, 대기시간이 가장 많이 남은 QWER 스킬의 대기시간이 1초 줄어듭니다(1초에 한 번).',{vals:{targets:5,windowMs:1000,refundMs:1000,intervalMs:1000}}),
   U('shards','U-G11','반짝이는 파편','gold','storm','적 투사체가 검이나 검벽에 닿으면 파편이 튀어 가까운 적 2명에게 공격력의 80% 피해를 줍니다. 투사체를 막아 주지는 않습니다(투사체 하나당 한 번).',{vals:{targets:2,power:.8,range:320}}),
-  U('crisisSplit','U-G12','위기 분할','gold','resolve','한 번에 최대 체력의 15% 이상 큰 피해를 받으면 그중 25%를 막아 줍니다(8초에 한 번).',{vals:{hpHit:.15,taken:.75,intervalMs:8000}}),
   U('echoArt','U-P01','메아리 검술','prismatic','storm','8초마다, 다음에 쓰는 공격 스킬이 0.6초 뒤 같은 자리에서 45% 위력으로 한 번 더 터집니다.',{vals:{intervalMs:8000,power:.45}}),
   U('nebula','U-P02','칼날 성운','prismatic','storm','검으로 8번 맞힐 때마다 3초 동안 작은 위성 검 2개가 내 주위를 돌며 공격력의 45% 피해를 줍니다.',{vals:{hits:8,intervalMs:5000,durationMs:3000,count:2,radius:95,power:.45}}),
   U('healToHarm','U-P03','회복의 반대편','prismatic','resolve','흡혈을 제외한 방법으로 체력을 회복하면 2초 동안 주는 피해에 3배가 적용됩니다.',{vals:{damage:3,durationMs:2000}}),

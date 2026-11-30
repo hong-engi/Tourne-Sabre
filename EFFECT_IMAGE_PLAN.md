@@ -499,7 +499,6 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 피할 자리 · `escape` | 공용 처리 · 별도 신규 생성 없음 |
 | 회전의 경제 · `turnEconomy` | 공용 처리 · 별도 신규 생성 없음 |
 | 반짝이는 파편 · `shards` | 기존 glass/shield-break |
-| 위기 분할 · `crisisSplit` | 공용 처리 · 별도 신규 생성 없음 |
 | 메아리 검술 · `echoArt` | 기존 기사·검 + 충전 도형 |
 | 칼날 성운 · `nebula` | 기존 sabre 복제·색변환 |
 | 회복의 반대편 · `healToHarm` | 공용 처리 · 별도 신규 생성 없음 |
