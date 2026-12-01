@@ -12,6 +12,7 @@ const REWIND_MS=450;
 // Keep launch momentum separate from AI steering. Returning to pursuit takes
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
+const PVP_BOSS_EVERY_MS=120000;
 const BOMB_DAMAGE=26,SPIT_DAMAGE=14,SPIT_CHARGED_DAMAGE=34;
 const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
 // PvE boss arena: the field closes from 1100 to 560 around player and boss
@@ -676,7 +677,7 @@ class EnemyArena {
       if (info.thrust) r.thrustKills++;
     }
     if (e.tier==='boss'&&this.mode==='pvp'&&encounterComplete) {
-      this.nextPvpBossAt=Math.max(this.nextPvpBossAt||0,now+120000);
+      this.nextPvpBossAt=Math.max(this.nextPvpBossAt||0,now+PVP_BOSS_EVERY_MS);
       if (credit) {
         this.bossKills.push(String(credit));
         if (r) r.bossKill=true;
@@ -1043,7 +1044,7 @@ class EnemyArena {
         const type = bestiary.BOSSES[(this.pvpBossIndex++) % bestiary.BOSSES.length];
         const a = this.random()*Math.PI*2;
         this.spawn(topPlayer, type, now, {x:clampWorld(topPlayer.x+Math.cos(a)*520,this.mode,40),y:clampWorld(topPlayer.y+Math.sin(a)*520,this.mode,40)}, level);
-        this.nextPvpBossAt = now + 120000;
+        this.nextPvpBossAt = now + PVP_BOSS_EVERY_MS;
       }
     }
     const bossUp=this.enemies.some(e=>e.tier==='boss'&&e.hp>0);
@@ -2306,5 +2307,5 @@ class EnemyArena {
 }
 require('./skillEngine').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
-const TUNING = {PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
+const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING};

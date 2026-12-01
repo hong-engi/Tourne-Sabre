@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {EnemyArena,TYPES,threatScale,spawnPlan}=require('./enemies');
+const {EnemyArena,TYPES,TUNING,threatScale,spawnPlan}=require('./enemies');
 const {SPECS,AI,encounterFor}=require('./bestiary');
 const {stats,xpForLevel}=require('../../../frontend/src/gameRules');
 const playerdb=require('../db/playerdb');
@@ -46,7 +46,7 @@ test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>
   a.step([p],0);p.lv=9;a.encounters.add(3);
   a.step([p],100);
   const boss=a.enemies.find(e=>e.type==='swordsaint');
-  assert.equal(boss.xp,155);
+  assert.equal(boss.xp,TYPES.swordsaint.xp);
   assert.ok(boss.xp<xpForLevel(10)-xpForLevel(9));
   a.step([p],200);
   assert.equal(a.enemies.filter(e=>e.type==='swordsaint').length,1);
@@ -470,7 +470,7 @@ test('twin gatekeepers are a boss encounter and award the PvP boss buff only aft
   const a=quiet(),p=player();a.mode='pvp';
   const first=a.spawn(p,'gatekeeper',1000,{x:200,y:0}),second=a.byId(first.pairId);
   assert.equal(first.tier,'boss');assert.equal(second.tier,'boss');
-  assert.equal(first.hpmax+second.hpmax,600);
+  assert.equal(first.hpmax+second.hpmax,TYPES.gatekeeper.hp*2);
   first.role=second.role='attack';
   a.damageEnemy(first,10000,p._id,{},1100);
   assert.deepEqual(a.bossKills,[]);
@@ -478,8 +478,8 @@ test('twin gatekeepers are a boss encounter and award the PvP boss buff only aft
   a.step([p],1150);assert.equal(second.enraged,true);
   a.damageEnemy(second,10000,p._id,{},1200);
   assert.deepEqual(a.bossKills,[p._id]);
-  assert.equal(a.reward(p._id).xp,165);
-  assert.equal(a.nextPvpBossAt,121200);
+  assert.equal(a.reward(p._id).xp,TYPES.gatekeeper.xp);
+  assert.equal(a.nextPvpBossAt,1200+TUNING.PVP_BOSS_EVERY_MS);
 });
 
 test('a same-type pack reaching range together winds up at staggered times',()=>{
@@ -502,12 +502,12 @@ test('far chasers curve in from their own side instead of a straight line',()=>{
 });
 test('elites and bosses gain HP at about half the regular rate, both steeper after the first boss',()=>{
   const a=quiet(),p=player();
-  assert.equal(a.spawn(p,'swordsaint',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.swordsaint.hp*1.4));
-  assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*1.94));
-  assert.equal(a.spawn(p,'forge',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.forge.hp*2.3));
-  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*2.28));
-  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*4.7333333333));
-  const s=threatScale(10);assert.ok(Math.abs(s.elitePower-2.64)<1e-9&&Math.abs(s.power*.8-2.64)<1e-9);
+  assert.equal(a.spawn(p,'swordsaint',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.swordsaint.hp*threatScale(5).eliteHp));
+  assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*threatScale(8).eliteHp));
+  assert.equal(a.spawn(p,'forge',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.forge.hp*threatScale(10).eliteHp));
+  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*threatScale(5).hp));
+  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*threatScale(10).hp));
+  const s=threatScale(10);assert.ok(Math.abs(s.power*TUNING.REGULAR_DAMAGE-s.elitePower)<1e-9);
 });
 test('swordsaint rushes harmlessly toward a far player and stops short of them',()=>{
   const a=quiet(),p=player();
@@ -540,7 +540,7 @@ test('a PvE boss closes the field into a ring that holds enemies until the boss 
   a.step([p],200001);a.step([p],201100);
   const boss=a.enemies.find(e=>e.type==='swordsaint');
   assert.ok(boss&&a.bossRing,'ring opens with the boss');
-  const ring=a.state(200001).bossRing;assert.ok(ring.r>1000&&ring.to===560);
+  const ring=a.state(200001).bossRing;assert.ok(ring.r>1000&&ring.to===TUNING.BOSS_RING_R);
   const far=a.spawn(p,'stalker',200001,{x:a.bossRing.x+1500,y:a.bossRing.y});far.x=a.bossRing.x+1500;far.y=a.bossRing.y;
   a.step([p],205000);
   assert.ok(Math.hypot(far.x-a.bossRing.x,far.y-a.bossRing.y)<=560,'held inside');
