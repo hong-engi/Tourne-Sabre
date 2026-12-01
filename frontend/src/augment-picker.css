@@ -145,12 +145,12 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
 button.augment-card:hover:not(:disabled) .augment-hotkey, button.augment-card:focus-visible .augment-hotkey { color:var(--ink); background:var(--tier-color); }
 .touch-ui .augment-hotkey { display:none; }
 
-.augment-card-skills { display:flex; gap:6px; margin-top:6px; }
-.augment-card-skills .skill-icon { width:32px; height:32px; margin:0; }
-
-.augment-skill-mark { display:inline-flex; flex-direction:column; align-items:center; gap:3px; }
-.augment-skill-pips { display:flex; gap:7px; }
-.augment-skill-pips span { width:14px; height:8px; background:#0a141a; box-shadow:0 0 0 2px #5d7a72; }
-.augment-skill-pips span.on { background:var(--tier-color); box-shadow:0 0 0 2px var(--tier-color); }
-.augment-skill-pips span.next { background:repeating-linear-gradient(45deg,var(--tier-color) 0 2px,#0a141a 2px 4px); box-shadow:0 0 0 2px var(--tier-color); }
-.augment-skill-mark { gap:5px; }
+.augment-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-top:3px; }
+.augment-card-head .augment-card-name { margin:0; min-width:0; }
+.augment-card-skills { display:flex; gap:6px; flex:none; }
+.augment-skill-mark { display:inline-flex; flex-direction:column; align-items:center; gap:10px; }
+.augment-skill-frame { display:grid; place-items:center; width:44px; height:44px; background:#0a141a; box-shadow:0 0 0 2px var(--tier-color), inset 0 0 0 2px #ffffff14; }
+.augment-skill-frame .skill-icon { width:32px; height:32px; margin:0; }
+.augment-skill-pips { display:flex; gap:10px; padding-bottom:3px; }
+.augment-skill-pips i { display:block; width:7px; height:7px; background:#0a141a; box-shadow:0 0 0 1px #5d7a72; transform:rotate(45deg); }
+.augment-skill-pips i.on { background:var(--tier-color); box-shadow:0 0 0 1px var(--tier-color); }

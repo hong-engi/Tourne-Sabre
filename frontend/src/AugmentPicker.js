@@ -44,14 +44,16 @@ function AugmentCard({augment,owned,disabled,onClick,hotkey}){
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
     <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span><PixelGem tier={tier.id}/>{tier.name}</span></span>
-    {cardSkills(augment).length>0&&<span className="augment-card-skills">{cardSkills(augment).map(id=>{
-      const used=augment.learn?0:rules.skillUpgrades(owned,id),label=`${rules.SKILLS.find(s=>s.id===id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`;
-      return <span key={id} className="augment-skill-mark" title={label}>
-        <SkillIcon id={id}/>
-        {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><span key={i} className={i<used?'on':i===used?'next':''}/>)}</span>}
-      </span>;
-    })}</span>}
-    <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
+    <span className="augment-card-head">
+      <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
+      {cardSkills(augment).length>0&&<span className="augment-card-skills">{cardSkills(augment).map(id=>{
+        const used=augment.learn?0:rules.skillUpgrades(owned,id),label=`${rules.SKILLS.find(s=>s.id===id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`;
+        return <span key={id} className="augment-skill-mark" title={label}>
+          <span className="augment-skill-frame"><SkillIcon id={id}/></span>
+          {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><i key={i} className={i<used?'on':''}/>)}</span>}
+        </span>;
+      })}</span>}
+    </span>
     <span className="augment-card-description">{augment.description}</span>
     {hotkey&&<kbd className="augment-hotkey" aria-hidden="true">{hotkey}</kbd>}
     {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
