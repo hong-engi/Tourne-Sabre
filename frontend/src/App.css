@@ -194,10 +194,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-controls { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .touch-joystick-zone {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: min(46vw, 340px);
-  height: min(64dvh, 320px);
+  inset: 0;
+  /* Whole screen is the joystick; buttons (skill pad, HUD) sit above it. */
   pointer-events: auto;
   touch-action: none;
 }

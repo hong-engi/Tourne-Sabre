@@ -182,7 +182,14 @@ export default function Canvas({myref, onStatus}) {
       // Keep effects and text above CSS resolution while limiting fill cost on
       // touch devices: 1.5x draws 44% fewer pixels than the desktop 2x cap.
       const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
-      size = {width: window.innerWidth, height: window.innerHeight, dpr: Math.min(window.devicePixelRatio || 1, maxDpr)};
+      // Size the backing store from the canvas' real CSS box, not
+      // window.innerWidth/Height: on phones the browser-chrome-aware viewport
+      // (100dvh) and innerHeight disagree, and the mismatch stretched the art
+      // non-uniformly while hit geometry stayed in true world units.
+      const box = canvas.getBoundingClientRect();
+      const width = box.width || canvas.clientWidth || window.innerWidth;
+      const height = box.height || canvas.clientHeight || window.innerHeight;
+      size = {width, height, dpr: Math.min(window.devicePixelRatio || 1, maxDpr)};
       canvas.width = Math.round(size.width * size.dpr);
       canvas.height = Math.round(size.height * size.dpr);
     };
@@ -190,6 +197,8 @@ export default function Canvas({myref, onStatus}) {
     window.addEventListener('blur', clearJoystick);
     resize();
     window.addEventListener('resize', resize);
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    if (resizeObserver) resizeObserver.observe(canvas);
     const status = setInterval(() => {
       const sNow = map.serverNow();
       onStatus(player ? {
@@ -247,6 +256,7 @@ export default function Canvas({myref, onStatus}) {
       cancelAnimationFrame(animation);
       clearInterval(status);
       window.removeEventListener('resize', resize);
+      if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('blur', clearJoystick);
       setJoystickMove(0, 0);
       input.dispose();

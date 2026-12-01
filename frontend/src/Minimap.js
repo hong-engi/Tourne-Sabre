@@ -102,10 +102,13 @@ export default function Minimap({touch = false}) {
       if (now - last < 100) return;
       last = now;
       const me = map.activePlayer;
-      const zoom = arenaZoom({width: window.innerWidth, height: window.innerHeight});
+      const board = document.getElementById('gameboard');
+      const boardW = (board && board.clientWidth) || window.innerWidth;
+      const boardH = (board && board.clientHeight) || window.innerHeight;
+      const zoom = arenaZoom({width: boardW, height: boardH});
       drawMinimap(ctx, size, {
         me, enemies: map.enemyList, players: (map.playerList || []).filter(p => !((p.stealthUntil || 0) > map.serverNow())), orbs: map.orbs, bossRing: map.bossRing,
-        view: {w: window.innerWidth / 2 / zoom, h: window.innerHeight / 2 / zoom}, time: now,
+        view: {w: boardW / 2 / zoom, h: boardH / 2 / zoom}, time: now,
       });
     };
     frame = requestAnimationFrame(tick);
