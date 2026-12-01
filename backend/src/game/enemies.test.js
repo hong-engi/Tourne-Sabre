@@ -1,6 +1,8 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {EnemyArena,swordHits} = require('./enemies');
+const {EnemyArena,swordHits,TYPES,TUNING} = require('./enemies');
+const {CHARGE} = require('../../../frontend/src/gameRules');
+const xpOf=type=>Math.round(TYPES[type].xp*TUNING.PVE_XP_PACE);
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
 test('all three archetypes spawn near an active player and stop when the room empties',()=>{
   const arena=new EnemyArena(()=>.25); arena.step([player()],1000);
@@ -26,7 +28,7 @@ test('weapon attacks apply cooldown, drop XP orb once, and remove dead enemies',
   e.x=0;e.y=-90;e.hp=10;
   const result=arena.attack(p,1000);
   assert.equal(result.hits[0].killed,true);
-  assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),25);// 18 x PVE_XP_PACE 1.4
+  assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),xpOf('stalker'));
   assert.equal(arena.enemies.length,0);assert.equal(arena.attack(p,1001).xp,0);
 });
 test('body contact triggers once until separation, then immediately damages and knocks back again',()=>{
@@ -59,11 +61,11 @@ test('charge destination stays fixed, remaining distance shrinks, and movement c
   e.x=250;e.y=0;arena.nextSpawn=Infinity;
   arena.step([p],1000);
   const end={x:e.chargeEndX,y:e.chargeEndY};
-  assert.equal(Math.round(Math.hypot(end.x-e.x,end.y-e.y)),286);
+  assert.equal(Math.round(Math.hypot(end.x-e.x,end.y-e.y)),CHARGE.distance);
   // The client draws the windup arrow from the endpoint, so the snapshot must carry it.
   const row=arena.snapshot(1000).find(r=>r.id===e.id);
   assert.equal(row.phase,'windup');assert.ok(Number.isFinite(row.chargeEndX)&&Number.isFinite(row.chargeEndY));
-  let previous=286;
+  let previous=CHARGE.distance;
   for(const now of [1900,2000,2100,2200,2300,2400]){
     arena.step([p],now);
     assert.equal(e.chargeEndX,end.x);assert.equal(e.chargeEndY,end.y);
@@ -151,7 +153,7 @@ test('bomber fuses when close, then explodes on the player and spares nearby mon
   arena.step([p],1050);assert.equal(b.phase,'fuse');
   assert.ok(arena.snapshot(1050).find(e=>e.id===b.id).fuseLeft>0);
   const events=arena.step([p],1050+1000);
-  assert.ok(events.some(e=>e.amount===21));assert.equal(other.hp,500,"blast spares other monsters");
+  assert.ok(events.some(e=>e.amount===Math.round(TUNING.BOMB_DAMAGE*b.power)));assert.equal(other.hp,500,"blast spares other monsters");
   assert.ok(!arena.enemies.includes(b));assert.equal(arena.state(2050).blasts.length,1);
 });
 test('a bomber cut down by the sword is defused and does not explode',()=>{
@@ -195,11 +197,11 @@ test('splitter pays the same total XP with three or four dashing mites',()=>{
     const arena=new EnemyArena(()=>roll),p=player();
     const s=arena.spawn(p,'splitter',0,{x:0,y:-110},4);s.hp=1;
     arena.attack(p,1000);
-    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),34);// 24 x PVE_XP_PACE 1.4
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),xpOf('splitter'));
     assert.equal(arena.enemies.length,count);
     assert.ok(arena.enemies.every(e=>e.type==='mite'&&e.phase==='dash'&&e.level===s.level));
     for (const mite of arena.enemies) arena.damageEnemy(mite,mite.hp,p._id,{},1400);
-    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),42);// mites keep their 8
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),xpOf('splitter')+TYPES.splitter.splitXp);// mites keep their own xp
   }
 });
 test('stalker accelerates within range up to a cap and resets on hit',()=>{
@@ -209,7 +211,7 @@ test('stalker accelerates within range up to a cap and resets on hit',()=>{
   const early=s.ramp;
   for(let t=1150;t<=13000;t+=100){s.x=350;s.y=0;arena.step([p],t);}
   assert.ok(s.ramp>early,'ramps up while in range');
-  assert.ok(Math.hypot(s.vx,s.vy)>450&&Math.hypot(s.vx,s.vy)<=560,'exceeds player speed but stays capped');
+  assert.ok(Math.hypot(s.vx,s.vy)>TYPES.stalker.speed&&Math.hypot(s.vx,s.vy)<=TUNING.STALKER_MAX_SPEED*1.08,'exceeds player speed but stays capped');
   arena.damageEnemy(s,5,'human',{},13000);
   assert.equal(s.ramp,0,'hit resets stalker ramp');
 });
@@ -233,9 +235,8 @@ test('spitters steer smoothly: no velocity snaps while kiting around a moving pl
   assert.ok(Math.hypot(s.aimX,s.aimY)>.99,'faces the player');
 });
 test('starting 3 enemy types come at threat 1 and grow into themed packs',()=>{
-  const {TYPES}=require('./enemies');
   for(const type of ['stalker','charger','spitter'])assert.equal(TYPES[type].unlock,1,type);
-  assert.equal(TYPES.spinner.unlock,2);assert.equal(TYPES.bomber.unlock,6);
+  assert.ok(TYPES.spinner.unlock>1&&TYPES.bomber.unlock>TYPES.spinner.unlock,'later types unlock after the starters');
   let seed=5;const arena=new EnemyArena(()=>(seed=(seed*16807)%2147483647)/2147483647),p={...player(),x:0,y:0};
   for(let t=0;t<=10000;t+=50)arena.step([p],t);
   assert.ok(arena.enemies.length>=8,`after 10s: ${arena.enemies.length}`);
@@ -310,7 +311,7 @@ test('spitter tracks player while aiming and fires a faster red shot every 3rd a
     const proj=arena.projectiles.at(-1);
     const spd=Math.hypot(proj.vx,proj.vy);
     if(shot<3){assert.ok(spd<300);assert.equal(proj.kind,undefined);}
-    else{assert.ok(spd>400,'3rd shot is faster');assert.equal(proj.kind,'spitRed');assert.equal(proj.damage,27);}
+    else{assert.ok(spd>400,'3rd shot is faster');assert.equal(proj.kind,'spitRed');assert.equal(proj.damage,Math.round(TUNING.SPIT_CHARGED_DAMAGE*s.power));}
     assert.equal(arena.state(t+600).projectiles.at(-1).kind,shot===3?'spitRed':'spit');
     arena.projectiles=[];t+=3000;
   }

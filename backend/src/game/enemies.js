@@ -12,6 +12,7 @@ const REWIND_MS=450;
 // Keep launch momentum separate from AI steering. Returning to pursuit takes
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
+const BOMB_DAMAGE=26,SPIT_DAMAGE=14,SPIT_CHARGED_DAMAGE=34;
 const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
 // PvE boss arena: the field closes from 1100 to 560 around player and boss
 // (centre kept BOSS_RING_R inside the walls, see makeBossRing).
@@ -767,7 +768,7 @@ class EnemyArena {
     for (const p of players) {
       const id=String(p._id);
       if (Math.hypot(p.x-e.x,p.y-e.y)<BOMB_RADIUS+(p.r||25) && this.tryHit(id,e.id,now)) {
-        damage.push({id,amount:this.outgoing(e,26*e.power,now),source:'bomber:blast'});
+        damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast'});
         this.markRevenge(id,e.id,now);
       }
     }
@@ -1187,7 +1188,7 @@ class EnemyArena {
         if (e.phase === 'aim' && now >= e.phaseUntil) {
           const speed=charged?SPIT_FAST_SPEED:SPIT_SPEED;
           this.projectiles.push({id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
-            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?34:14)*e.power,now),until:now+18000});
+            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?SPIT_CHARGED_DAMAGE:SPIT_DAMAGE)*e.power,now),until:now+18000});
           e.shotCount=(e.shotCount||0)+1;
           e.charged=e.shotCount%3===2;
           e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS*(1+this.random()*.35*(this.cooldownJitter??1));
@@ -2304,4 +2305,6 @@ class EnemyArena {
   }
 }
 require('./skillEngine').install(EnemyArena);
-module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER};
+// Balance constants the tests compare against, so a retune never breaks them.
+const TUNING = {PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
+module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING};

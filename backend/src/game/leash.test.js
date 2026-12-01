@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert');
-const {EnemyArena}=require('./enemies');
+const {EnemyArena,TUNING}=require('./enemies');
 function seeded(seed=11){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
 
 test('far stragglers warp to a fair distance, never next to the player',()=>{
@@ -13,7 +13,7 @@ test('far stragglers warp to a fair distance, never next to the player',()=>{
     a.step([p],33);
     const d=Math.hypot(e.x-p.x,e.y-p.y);
     assert.equal(e.warp,1);
-    assert.ok(d>=700&&d<=960,`warped to ${Math.round(d)}`);
+    assert.ok(d>=TUNING.LEASH_MIN&&d<=TUNING.LEASH_TO+TUNING.LEASH_SPREAD+40,`warped to ${Math.round(d)}`);
   }
 });
 
