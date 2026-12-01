@@ -105,8 +105,10 @@ function ensureOfferSync(id) {
     if (!full) { p.augmentOffer = stashed; return p; }
   }
   const pityKey = boss ? 'bossPity' : 'tierPity';
-  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss);
+  const goldUp = !boss && !p.fateUsed && (p.augments || []).includes('fateScale');
+  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss, goldUp);
   if (!offer) return p;
+  if (goldUp) p.fateUsed = true;
   p.augmentOffer = offer;
   p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
   return p;
@@ -213,7 +215,7 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   }
   const key = `${id}|${spellId}`;
   if (now < (spellTimes.get(key) || 0)) throw new Error(`${spell.name} 주문이 아직 준비되지 않았습니다.`);
-  spellTimes.set(key, now + spell.cooldown * 0.9);
+  spellTimes.set(key, now + spell.cooldown * 0.9 * rules.modifiers(p.augments).spellCooldown);
   if (spellTimes.size > 2000) {
     for (const [k, until] of spellTimes) if (until < now) spellTimes.delete(k);
   }
@@ -225,7 +227,11 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
     if (arena) arena.spellHooks(p, spellId, now);
     return p;
   }
-  if (arena) arena.castSpell(p, spellId, now);
+  if (arena) {
+    arena.castSpell(p, spellId, now);
+    const refund = arena.takeSpellRefund(id);
+    if (refund) spellTimes.set(key, now + Math.max(0, spellTimes.get(key) - now) * (1 - refund));
+  }
   return p;
 }
 

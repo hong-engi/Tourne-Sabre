@@ -80,6 +80,11 @@ const OVERRIDES={
   corpseFrost:{crowd:true},giantHunt:{crowd:true},preyMark:{crowd:true},chainCollision:{crowd:true},wallBang:{crowd:true},recycleShot:{crowd:true,shooters:true},
   emberSpread:{spells:['ignite'],crowd:true},sweepAll:{crowd:true,cooldowns:true},endlessHunt:{skills:['giant','accel'],cooldowns:true,crowd:true},endlessCombo:{crowd:true},
   segmentCut:{boss:true},cloneSight:{boss:true},chargeSnipe:{crowd:true},hazardReversal:{crowd:true},
+  blinkCharge:{crowd:true},igniteSpread:{crowd:true},smiteExecute:{enemyLowHp:.25,crowd:true},decoyMagnet:{far:true,crowd:true},oathReflect:{augments:['oath'],nearDeath:true,crowd:true},
+  levelShock:{levelUp:true,crowd:true},levelReset:{levelUp:true,cooldowns:true},frostShatter:{augments:['critEdge'],skills:['thrust'],cooldowns:true,crowd:true},chaosAmp:{spells:['ignite'],crowd:true},
+  timeStop:{crowd:true,shooters:true},gravityFlip:{crowd:true},luckySeven:{crowd:true},mirrorWorld:{skills:['reverse','thrust'],cooldowns:true,crowd:true},disarm:{crowd:true},wizard:{skills:['reverse','thrust'],cooldowns:true,crowd:true},
+  bombMania:{crowd:true},waveShot:{crowd:true},meteorFall:{crowd:true,far:true},tauntFlag:{crowd:true},duelArena:{boss:true},endlessTurret:{crowd:true},mirrorShard:{crowd:true,bigHit:true},shockAbsorb:{skills:['reverse','thrust'],cooldowns:true,crowd:true,bigHit:true},
+  portal:{crowd:true},skillCopy:{skills:['reverse','thrust'],spells:['smite'],cooldowns:true,crowd:true},perfectTiming:{skills:['reverse','thrust'],cooldowns:true,crowd:true},bladeFall:{crowd:true},soulBond:{crowd:true},
   igniteBurst:{crowd:true},snowRaid:{crowd:true},anchorBlast:{augments:['lifeAnchor'],nearDeath:true,crowd:true},oathReturn:{augments:['oath'],nearDeath:true,crowd:true},
 };
 

@@ -213,6 +213,19 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     for(const orb of map.orbs||[])if(!orb.heal&&orb.kind!=='capture'&&!map.pendingOrbs?.has(orb.id)&&Math.hypot(orb.x-swept.x,orb.y-swept.y)<=reachR+(orb.r||6))pull(orb);
     for(const row of map.itemList)if(Math.hypot(row.x-swept.x,row.y-swept.y)<=reachR+(row.r||6))pull(row);
   }
+  if(mod.own.decoyMagnet){
+    const v=V.decoyMagnet,range=orbPull*v.pull;
+    for(const d of map.skillZones?.decoys||[]){
+      if(d.owner!==me.id||d.flag||d.mirror)continue;
+      for(const orb of map.orbs||[]){
+        if(orb.kind==='capture'||orb.heal||map.pendingOrbs?.has(orb.id))continue;
+        const gap=Math.hypot(orb.x-d.x,orb.y-d.y);
+        if(gap>range||gap<30)continue;
+        const step=Math.min(gap-20,v.speed*dt);
+        orb.x+=(d.x-orb.x)/gap*step;orb.y+=(d.y-orb.y)/gap*step;orb.pulled=true;
+      }
+    }
+  }
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){
