@@ -1,4 +1,4 @@
-import {SKILLS,AUGMENT_VALS as V} from './gameRules';
+import {SKILLS,AUGMENT_VALS as V,modifiers} from './gameRules';
 import {BASE_SWORD_H as H,BASE_SWORD_W as W} from './skills';
 const SK=id=>SKILLS.find(x=>x.id===id);
 import {Player} from './object';
@@ -80,17 +80,19 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
 });
 test('질주 칼날 adds +50% blade length at rest and +10% at full speed, stacking additively with 장검',()=>{
   const p=player();p.augments=['runner'];
+  const r=V.runner,at=speed=>H*(1+r.base+r.bonus*(1-Math.min(1,speed/r.fullSpeed)));
   updateWeapon(p,100,0);
-  expect(p.sw_h).toBeCloseTo(165);
-  p.speed.x=7;
+  expect(p.sw_h).toBeCloseTo(at(0));
+  p.speed.x=r.fullSpeed/60;
   updateWeapon(p,200,0);
-  expect(p.sw_h).toBeCloseTo(143);
-  p.speed.x=14;
+  expect(p.sw_h).toBeCloseTo(at(r.fullSpeed/2));
+  p.speed.x=r.fullSpeed/30;
   updateWeapon(p,300,0);
-  expect(p.sw_h).toBeCloseTo(121);
+  expect(p.sw_h).toBeCloseTo(at(r.fullSpeed));
+  // 장검 adds its flat length on top (lengthFlat also carries the 거인 synergy both cards share).
   p.augments=['runner','length'];p.speed.x=0;
   updateWeapon(p,400,0);
-  expect(p.sw_h).toBeCloseTo(181.5);
+  expect(p.sw_h).toBeCloseTo(H*(1+r.base+r.bonus+modifiers(p.augments).lengthFlat));
 });
 test('첫 박자 swells the blade while waiting and keeps it swollen through the 2s hit window',()=>{
   const p=player();p.augments=['firstBeat'];

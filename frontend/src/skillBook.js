@@ -205,7 +205,7 @@ const EXCLUSIVE = [
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
-  C(2,'성벽 포대','gold','W08','R02','내 검 포탑이 검벽 가까이 있으면 포탑의 검이 25% 길어집니다.'),
+  C(2,'성벽 포대','gold','W08','R02','내 검 포탑이 검벽 가까이 있으면 포탑의 검이 25% 길어집니다.',{vals:{length:.25,range:200}}),
   C(5,'눈표 처형식','gold','D05','Q02','눈표로 돌진한 뒤 1초 안에 찌르기로 그 적을 맞히면 공격력의 60% 피해를 더 줍니다.',{vals:{power:.6,windowMs:1000}}),
 ];
 function U(id,code,name,tier,tree,description,extra){const a={id:id,code:code,tree:tree,name:name,tier:tier,description:description};if(extra)Object.keys(extra).forEach(function(k){a[k]=extra[k];});return a;}

@@ -141,7 +141,7 @@ test('critical conversion transfers the sword roll to skill damage without doubl
  const player={...base,augments:[...base.augments,'critConversion']};
  a.attack({...player,sw_angle:Math.PI},1200);
  a.damageEnemy(enemy,10,'p',{},1300);
- assert.equal(enemy.hp,457);
+ assert.equal(enemy.hp,490-R(10*GR.modifiers(player.augments).critDamage));
  a.random=()=>.65;
  const hit=a.attack(player,1400).hits.filter(h=>h.damage).at(-1);
  assert.equal(hit.damage,10);
@@ -164,10 +164,15 @@ test('stacked augments respect pick limits and multiply the full sword length',(
  const many=n=>Array(n).fill('haste');
  assert.ok(Math.abs(modifiers(many(3)).hasteCooldown-(1-V.haste.cooldownCut)**3)<1e-9,'each copy multiplies by the haste cut');
  assert.ok(Math.abs(modifiers(many(10)).hasteCooldown-(1-V.haste.cooldownCut)**10)<1e-9,'no 60% cooldown cap: multiplies freely');
- assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-(1-V.haste.cooldownCut)**3*(1-V.perpetual.cooldownCut))<1e-9,'perpetual multiplies too');
+ // haste+perpetual also reach the 시간술사 synergy, so compare against a pair that has it too.
+ assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-modifiers(['haste','perpetual']).hasteCooldown*(1-V.haste.cooldownCut)**2)<1e-9,'perpetual multiplies too');
  assert.equal(modifiers(['colossus']).length,V.colossus.lengthScale);
  assert.equal(modifiers(['titanForm']).length,V.titanForm.lengthScale);
- assert.ok(Math.abs(modifiers(['titanForm','colossus','length','length','length']).length-V.titanForm.lengthScale*V.colossus.lengthScale*(1+3*V.length.length))<1e-9,'length bonuses combine past the old cap');
+ // The titan synergy adds its own flat bonus, so check the scale multiplies the whole flat sum.
+ const big=modifiers(['titanForm','colossus','length','length','length']);
+ assert.ok(Math.abs(big.lengthScale-V.titanForm.lengthScale*V.colossus.lengthScale)<1e-9);
+ assert.ok(big.lengthFlat>=3*V.length.length-1e-9,'three length stacks all count');
+ assert.ok(Math.abs(big.length-(1+big.lengthFlat)*big.lengthScale)<1e-9,'length bonuses combine past the old cap');
  assert.equal(canChoose(Array(2).fill('length'),18,'length',{tier:'silver',options:['length']}),true);
  assert.equal(canChoose(Array(3).fill('length'),18,'length',{tier:'silver',options:['length']}),true,'length stacks to 99');
  assert.equal(canChoose(Array(2).fill('reach'),18,'reach',{tier:'silver',options:['reach']}),false,'reach stack max 2');
@@ -244,7 +249,8 @@ test('berserk tiers, glass cannon empty bar and tempest invulnerability',()=>{
 test('crit augments, guillotine, brink and gravity rework',()=>{
  const {modifiers}=require('../../../frontend/src/gameRules');
  const AV=require('../../../frontend/src/gameRules').AUGMENT_VALS;
- assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,modifiers(['heavyCrit']).critDamage*AV.critLord.critDamage);
+ // critEdge stands in for critLord's crit-synergy count without touching crit damage.
+ assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,modifiers(['heavyCrit','critEdge']).critDamage*AV.critLord.critDamage);
  assert.equal(modifiers(['heavyCrit']).critChance,V.heavyCrit.chance);
  assert.equal(modifiers(['critBurst']).critChance,V.critBurst.chance);
  assert.equal(modifiers(['wildfire']).igniteCooldown,1-V.wildfire.cooldownCut);

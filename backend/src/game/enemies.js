@@ -659,8 +659,9 @@ class EnemyArena {
     if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
     if (mod&&mod.own.bossLoot&&e.tier==='boss'&&e.hp>0) this.bossLootStage(e,credit,now);
     if (mod&&mod.own.bossPunch&&e.tier==='boss'&&e.hp>0&&info.flags?.aug!=='bossPunch') this.bossPunchHit(e,credit,attacker,now);
-    if (mod&&info.flags?.crit&&mod.own.frostShatter&&e.stunUntil>now&&!(e.shatterEnd>now)) {
-      e.shatterEnd=e.stunUntil;
+    if (mod&&info.flags?.crit&&mod.own.frostShatter&&e.rootedUntil>now&&e.shatterEnd!==e.rootedUntil) {
+      // Only frozen (rooted) enemies shatter; a plain stun is not ice.
+      e.shatterEnd=e.rootedUntil;
       this.boom(credit,'frostShatter',e,V.frostShatter.radius,V.frostShatter.power,now,{hitIds:new Set([e.id]),once:true});
     }
     if (mod&&mod.own.endlessFreeze&&e.rootedUntil>now&&e.shatterFor!==e.rootedUntil) {
@@ -849,6 +850,8 @@ class EnemyArena {
     const own=p&&modifiers(p.augments).own;
     if (own&&own.revengeBlade) (e.revenge||(e.revenge={}))[String(playerId)]=now+V.revengeBlade.durationMs;
     if (own&&own.grudge) this.noteAttacker(String(playerId),e.id,now);
+    // 벌집: the swarm chases whoever hit this player last.
+    if (own&&own.hornetNest) (this.lastAttacker||(this.lastAttacker=new Map())).set(String(playerId),{id:e.id,at:now});
   }
   // Exhausted enemies hit softer.
   outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1));}
@@ -1173,7 +1176,8 @@ class EnemyArena {
     for (const p of players) {
       const id=String(p._id),trail=this.trails.get(id)||[];
       trail.push({x:p.x,y:p.y,t:now});
-      while (trail.length&&now-trail[0].t>2500) trail.shift();
+      // Kept long enough for 인과의 매듭 to rewind its full window.
+      while (trail.length&&now-trail[0].t>Math.max(2500,V.causalKnot.rewindMs+100)) trail.shift();
       this.trails.set(id,trail);
     }
     const hasted=new Set();
@@ -1934,7 +1938,7 @@ class EnemyArena {
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
       let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDamageScale('twinBlade');
-      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.own.merryGoRound?V.merryGoRound.damageScale:skillDefs.reverse.damageScale;
+      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale*(mod.own.merryGoRound?V.merryGoRound.damageScale:1);
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.cycloneDamage;
       // Copies of the player's sword (twin, turret) share the giant bonus.
@@ -2006,11 +2010,12 @@ class EnemyArena {
       if (coreBlade && firstBeat) {state.firstBeatUntil=now+V.firstBeat.windowMs;firstBeat=false;}
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=V.firstBeat.damage;
       // Critical hits: chance from the crit augments, x2 base damage.
-      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0);
+      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(sword&&mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0);
       critChance+=this.conditionalCrit(player,mod,hitTarget,now);
-      if (!sword&&!mod.own.critConversion) {
-        if (mod.own.bleedingEdge) critChance-=V.bleedingEdge.chance;
-        if (mod.own.critHarvest) critChance-=V.critHarvest.chance;
+      // Orb hits keep only the crit chance that is not sword-only (치명타 군주, 과잉 치명).
+      if (!sword&&!mod.own.critConversion&&mod.critChance>0) {
+        const general=(mod.own.critLord?V.critLord.chance:0)+(mod.own.overCrit?V.overCrit.chance:0);
+        critChance-=Math.max(0,mod.critChance-general);
       }
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
       const guaranteed=sword&&mod.own.decisiveHit&&(ownerState.decisiveHits||0)>=V.decisiveHit.hits;
@@ -2051,7 +2056,7 @@ class EnemyArena {
       const flags=main?{}:{blade};if (crit) flags.crit=true;
       const swordBonus=(sword?mod.bladeEdgeBonus:0)+(sword&&mod.own.heavySwing?V.heavySwing.damage:0)+(inner&&mod.own.closeCombat?V.closeCombat.damage:0);
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
-      const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
+      const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
       hook.after.forEach(fn=>fn());
       if (landed&&blade==='main'&&hitTarget.hp>0&&mod.synergy?.summoner>=6) {hitTarget.commandMarkUntil=now+3000;hitTarget.commandMarkBy=id;}
       if (landed&&main&&mod.synergy?.spinManiac>=4&&(mod.own.chainsawMode||mod.own.focusArc)) {

@@ -55,20 +55,23 @@ test('delayed areas arm on time, ticking areas tick, and statuses slow or root e
 test('saw throw lands on contact and fits seven hits between landing and expiration',()=>{
  const a=arena(),p=pl(['sawThrow','giant','accel','thrust'],['xQ10']),target=foe(a,p,0,0);
  target.fixed=true;target.y=-(90+70+target.r);
+ const spec=rules.specFor('sawThrow',p.augments),saw=spec.fx.find(f=>f.tag==='saw'),B=rules.stats(1,[]).damage;
+ const tick=Math.round(B*saw.power),boom=Math.round(B*rules.AUGMENT_VALS.xQ10.power);
  a.attack({...p,bursts:[cast('sawThrow')]},900);
  a.stepSkills([p],1000,.1);
- assert.equal(target.hp,993,'first hit on contact at the end of a flight step');
- for(const time of [1350,1700,2050,2400,2750,3100]){
+ assert.equal(target.hp,1000-tick,'first hit on contact at the end of a flight step');
+ for(let k=1;k<saw.ticks;k++){
+  const time=1000+k*saw.every;
   const hp=target.hp;
   a.stepSkills([p],time-1,.001);
   assert.equal(target.hp,hp,'no early hit');
   a.stepSkills([p],time,.001);
-  assert.equal(target.hp,hp-7,'scheduled hit');
+  assert.equal(target.hp,hp-tick,'scheduled hit');
  }
  assert.ok(!a.zones.some(z=>z.tag==='saw'),'expires after the last hit');
  assert.equal(a.zones.filter(z=>z.tag==='sawKing').length,1,'explodes once at expiration');
- a.stepSkills([p],3150,.05);
- assert.equal(target.hp,933,'explosion damage follows the last regular hit');
+ a.stepSkills([p],1000+(saw.ticks-1)*saw.every+50,.05);
+ assert.equal(target.hp,1000-saw.ticks*tick-boom,'explosion damage follows the last regular hit');
 });
 test('parry stance cuts damage by 90% and counters early hits',()=>{
  const a=arena(),p=pl(['parryStance','giant','accel','thrust']);

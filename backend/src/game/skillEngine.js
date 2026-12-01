@@ -346,8 +346,12 @@ const methods={
     }
     if (skill==='blink'&&own.xD01) f({shape:'circle',at:'origin',r:V.xD01.radius,ticks:V.xD01.ticks,every:V.xD01.intervalMs,once:true,power:V.xD01.power,last:V.xD01.durationMs,tag:'fold'});
     if (skill==='exhaust'&&own.xF03) {
-      const t=this.enemies.filter(e=>e.hp>0&&near(e,ctx.pos)<V.xF03.range).sort((a,b)=>near(a,ctx.pos)-near(b,ctx.pos))[0];
-      if (t) this.zones.push(Object.assign(f({shape:'circle',at:'self',r:V.xF03.radius,ticks:V.xF03.ticks,every:V.xF03.intervalMs,power:0,status:{slow:[V.xF03.slow,V.xF03.slowMs]},last:V.xF03.durationMs})||{},{x:t.x,y:t.y}));
+      // Centre on an exhausted enemy (the nearest one in range when none is marked yet).
+      const inRange=this.enemies.filter(e=>e.hp>0&&near(e,ctx.pos)<V.xF03.range).sort((a,b)=>near(a,ctx.pos)-near(b,ctx.pos));
+      const t=inRange.find(e=>e.exhaustUntil>now)||inRange[0];
+      // addZone already registers the zone; pushing it again made it tick twice.
+      const z=t&&f({shape:'circle',at:'self',r:V.xF03.radius,ticks:V.xF03.ticks,every:V.xF03.intervalMs,power:0,status:{slow:[V.xF03.slow,V.xF03.slowMs]},last:V.xF03.durationMs});
+      if (z) {z.x=t.x;z.y=t.y;}
     }
     if (skill==='bladeVeil') sk.veilUntil=now+def('bladeVeil').duration;
     if (skill==='bloodFuel'&&own.bloodFuelOverdrive) {
@@ -487,7 +491,9 @@ const methods={
       const v=V.skillEcho,dur=(spec?spec.duration:def(skill).duration)||0;
       (sk.later||(sk.later=[])).push({at:now+dur+v.delayMs,run:t=>{
         const c=Object.assign({},ctx,{now:t,echo:true,base:ctx.base*v.scale});
-        if (spec) for (const f of spec.fx) if (f.t==='hit') this.addZone(c,skill,f,{aug:true});
+        // The echo is shorter too: lingering zones keep 0.6x of their time and ticks.
+        const short=f=>Object.assign({},f,f.last?{last:Math.round(f.last*v.scale)}:{},f.ticks>1?{ticks:Math.max(1,Math.round(f.ticks*v.scale))}:{});
+        if (spec) for (const f of spec.fx) if (f.t==='hit') this.addZone(c,skill,short(f),{aug:true});
         this.skillTailHooks(c,skill);
       }});
     }
@@ -878,7 +884,8 @@ const methods={
   comboMark(e,credit,attacker,mod,info,now){
     const flags=info.flags||{},kinds=[];
     if (info.sword) kinds.push('sword');
-    if (info.thrust||QWER.has(flags.skill)) kinds.push('skill');
+    // Sword swings driven by a skill (역회전, 돌진, 거대화, 쌍검, 찌르기) count as the skill hit.
+    if (info.thrust||info.skillSword||QWER.has(flags.skill)) kinds.push('skill');
     if (flags.smite||SPELL_IDS.has(flags.skill)) kinds.push('spell');
     if (!kinds.length) return;
     const v=V.comboMaster,seen=e.combo||(e.combo={}),mine=seen[credit]||(seen[credit]={});
@@ -1349,7 +1356,9 @@ const methods={
         const domTier=mod&&mod.synergy&&mod.synergy.dominator||0,domCtrl=domTier>=2?(mod.controlScale||1):1;
         if(z.pushSide){const ax=Math.cos(z.angle),ay=Math.sin(z.angle),side=Math.sign((e.x-z.x)*-ay+(e.y-z.y)*ax)||1;dx=ax*.45-ay*side*.9;dy=ay*.45+ax*side*.9;}e.pushVx=(e.pushVx||0)+dx*z.push*domCtrl/mass;e.pushVy=(e.pushVy||0)+dy*z.push*domCtrl/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
         if(domTier>=4)e.dominatedUntil=Math.max(e.dominatedUntil||0,now+1750);
-        if(z.windKnock)e.windKnock={by:z.owner,until:now+900,done:false,base:z.base};}
+        if(z.windKnock)e.windKnock={by:z.owner,until:now+900,done:false,base:z.base};
+        // 균형: a push arms the next sword hit just like a pull does.
+        if(sk)sk.balanceReady=true;}
       if (z.mark) this.applyMark(e,z.mark,z.owner,now,z.base);
       if (z.pull&&e.tier!=='boss') {
         const d=Math.hypot(z.x-e.x,z.y-e.y)||1;
@@ -1411,7 +1420,8 @@ const methods={
     if (domTier>=4&&ccEnd>now) e.dominatedUntil=Math.max(e.dominatedUntil||0,ccEnd+1500);
     if (st.burn) {
       const dmg=Math.max(1,Math.round(base*st.burn[0]));
-      if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now);
+      // Burns keep their own duration (burn:[power,ms]); 3s when none is given.
+      if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now,st.burn[1]||undefined);
     }
     if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1]);
     this.batch18Status(e,st,now,by);
@@ -1838,7 +1848,8 @@ const methods={
     if (own.chainCollision||own.wallBang||own.chainKnock||own.collapse) {e.lastBy=credit;e.lastByAt=now;}
     if (own.segmentCut&&(info.hitTarget||e.body)) amount*=1+V.segmentCut.damage;
     if (own.chargeSnipe&&this.dashWindup(e)) amount*=1+V.chargeSnipe.damage;
-    if (own.cloneSight&&this.enemies.some(o=>o.parentId===e.id&&o.type==='decoy'&&o.hp>0)) amount*=1+V.cloneSight.power;
+    // 분신 간파: the decoys share the masker's health bar, so each live decoy's 25% lands on that bar.
+    if (own.cloneSight) amount*=1+V.cloneSight.power*this.enemies.filter(o=>o.parentId===e.id&&o.type==='decoy'&&o.hp>0).length;
     if (own.isolation&&e.isolate) {
       const n=(e.isolate[credit]||[]).filter(t=>t>now).length;
       if (n) amount*=1+Math.min(V.isolation.max,n*V.isolation.damage);

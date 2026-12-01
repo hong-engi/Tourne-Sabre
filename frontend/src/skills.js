@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
 const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
-const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies}=require('./skillCasts');
+const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
@@ -379,6 +379,15 @@ function stepSword(player,mod,s,now,dt,whirl) {
     if (s.launchLeft>0) s.launchLeft-=moved;
   }
 }
+function nearOwnWall(player,at,range) {
+  for (const w of liveWalls()||[]) {
+    if (player.id!=null&&w.owner!=null&&String(w.owner)!==String(player.id)) continue;
+    const len=w.length||0,ux=Math.cos(w.angle||0),uy=Math.sin(w.angle||0);
+    const k=Math.max(0,Math.min(len,(at.x-w.x)*ux+(at.y-w.y)*uy));
+    if (Math.hypot(at.x-(w.x+ux*k),at.y-(w.y+uy*k))<=range+(w.width||0)/2) return true;
+  }
+  return false;
+}
 const reverseTurns=mod=>mod.own.merryGoRound?V.merryGoRound.turns:mod.own.xQ01?V.xQ01.turns:1;
 function highwayReach(player) {
   const f=(player.skills&&player.skills.facing)||{x:0,y:-1},len=Math.hypot(f.x,f.y)||1;
@@ -584,7 +593,7 @@ function activateSkill(player,code,now) {
   if (id==='dash') s.dashInvulnerableUntil=now+mod.dashInvulnerable;
   // 태풍: the whole spin-up is invulnerable.
   if (id==='accel' && mod.own.tempest) s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,s.until.accel);
-  if (id==='dash') s.dash={dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
+  if (id==='dash') s.dash={from:{x:player.pos.x,y:player.pos.y},dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
   if (id==='turret') {
     s.turretSeq=(s.turretSeq+1)%1000;
     const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,focusedSkill:player.focusedSkill,
@@ -639,13 +648,15 @@ export function addKills(player,count,now) {
   }
   if (mod.own.endlessHunt) {
     const v=V.endlessHunt,ext=s.huntExt||(s.huntExt={});
-    for (const id of ['giant','accel','twinBlade']) {
+    for (const id of ['giant','accel','twinBlade','turret']) {
       if (!((s.until[id]||0)>now)) continue;
       const cur=ext[id]&&ext[id].castAt===s.castAt[id]?ext[id]:(ext[id]={castAt:s.castAt[id],ms:0});
       const add=Math.min(v.extendMs*count,v.maxMs-cur.ms);
       if (add<=0) continue;
       cur.ms+=add;s.until[id]+=add;
       if (s.cooldowns[id]) s.cooldowns[id]+=add;
+      // The standing turret from that cast lasts longer too.
+      if (id==='turret') for (const t of s.turrets||[]) if (t.born===s.castAt.turret&&t.until<3600000+now) {t.until+=add;t.duration+=add;}
     }
   }
   if (!mod.bloodlust) return;
@@ -956,11 +967,13 @@ export function updateWeapon(player,now,dt) {
   const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revTotalMs))) : 0;
   const bloodiedLength=(s.bloodiedBlade||[]).filter(until=>until>now).length*V.bloodiedBlade.length;
   const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
-  let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
+  // 칼날 전환: augment length growth is gone (it became damage in modifiers()).
+  const edgeOnly=mod.own.bladeEdgeConvert;
+  let length=edgeOnly?book.length*Math.min(1,aug.length):(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
-  if (primed) length*=V.firstBeat.length;
+  if (primed&&!edgeOnly) length*=V.firstBeat.length;
   const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
@@ -996,7 +1009,8 @@ export function updateWeapon(player,now,dt) {
   if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
   if (!dashing) s.dash=null;
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
-  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,player.pos,now);
+  // 거울 돌진: the clone stays where the dash started.
+  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,(s.dash&&s.dash.from)||player.pos,now);
   s.wasThrusting=thrust;s.wasDashing=dashing;
   if (s.slamChargeAt && now>=s.slamChargeAt) {
     s.slamChargeAt=0;
@@ -1137,8 +1151,10 @@ export function updateWeapon(player,now,dt) {
     copy.pos.x=t.x;copy.pos.y=t.y;
     // Without 분신 지휘 the turret swings only its own sword.
     const command=mod.own.turretCommand;
+    // 성벽 포대: a turret standing near my own sword wall swings a longer blade.
+    const rampart=mod.own.combo2&&nearOwnWall(player,t,V.combo2.range)?1+V.combo2.length:1;
     for (const blade of copy.blades) if (command||blade.blade==='main') {
-      const th=blade.sw_h*sumSize;
+      const th=blade.sw_h*sumSize*rampart;
       blades.push({...blade,
         blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
         x:blade.x??t.x,y:blade.y??t.y,sw_w:blade.sw_w*sumSize,sw_h:th,sw_r:sumSize>1?bladeOrbit(th):blade.sw_r,power:blade.power*skillDef('turret').damageScale,

@@ -213,7 +213,9 @@ const methods={
     }
     sk.hurtAt=now;
     if (own.hornetNest&&this.icd(sk,'hornetNest',V.hornetNest.intervalMs,now)) {
-      const v=V.hornetNest,t=this.enemies.filter(e=>alive(e)&&near(e,p)<900).sort((a,b)=>near(a,p)-near(b,p))[0];
+      const v=V.hornetNest,last=this.lastAttacker&&this.lastAttacker.get(id);
+      const hitter=last&&now-last.at<=1000?this.enemies.find(e=>e.id===last.id&&alive(e)):null;
+      const t=hitter||this.enemies.filter(e=>alive(e)&&near(e,p)<900).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (t) zone(this,id,'hornetNest',p.x,p.y,now,this.skillBase(p,mod,sk,now),{r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,chase:t.id,tag:'bees'});
     }
     return false;

@@ -52,7 +52,10 @@ test('an offer always shows OFFER_TOTAL cards, topping up a short tier from the 
   assert.ok(o.options.every(id=>!owned.includes(id)));
  }
  const o=rules.rollOffer(owned,()=>.999,FOUR,{},20);
- assert.equal(o.tier,'transcendent');assert.equal(o.options[0],trans[0].id);
+ // The rolled tier leads; the kit's own transcendent skill upgrades can share that pool with trans[0].
+ assert.equal(o.tier,'transcendent');
+ const first=rules.AUGMENTS.find(a=>a.id===o.options[0]);
+ assert.equal(first.tier,'transcendent');assert.ok(!owned.includes(first.id));
  const swapped=rules.rerollOffer(owned,o,1,()=>0,FOUR);
  assert.ok(swapped);assert.notEqual(swapped.options[1],o.options[1]);
  assert.equal(rules.AUGMENTS.find(a=>a.id===swapped.options[1]).tier,rules.AUGMENTS.find(a=>a.id===o.options[1]).tier,'a filled card rerolls within its own tier');

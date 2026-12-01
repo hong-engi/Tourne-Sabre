@@ -6,9 +6,9 @@ const {AUGMENT_VALS:V,modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS}=require('.
 
 const QWER=new Set(SKILLS.map(s=>s.id));
 const defOf=id=>SKILLS.find(s=>s.id===id)||SPELLS.find(s=>s.id===id);
-let world={enemies:[]};
+let world={enemies:[],walls:[]};
 // frameUpdater hands us the latest enemy snapshot for targeted moves.
-export function setWorld(enemies){world.enemies=enemies||[];}
+export function setWorld(enemies,walls){world.enemies=enemies||[];if(walls)world.walls=walls;}
 
 export function bookState(s){
   if(!s.book)s.book={buffs:[],blades:{},recast:{},moves:null,history:[],anchor:null,mark:null,charges:{},
@@ -28,6 +28,8 @@ export function nearestEnemy(player,range){
   return best;
 }
 export function liveEnemies(){return world.enemies;}
+// Server sword walls (검벽) seen this frame: 성벽 포대 lengthens turret blades next to one.
+export function liveWalls(){return world.walls;}
 export function enemyById(id){return world.enemies.find(e=>e.id===id&&e.hp>0)||null;}
 export function nearestGap(pos){
   let best=Infinity;

@@ -91,7 +91,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const stealthed=(me.stealthUntil||0)>sNow;
   const bossBuff=(me.bossBuffUntil||0)>sNow;
   const ghost=stealthed||now<(me.skills.spellUntil.ghost||0)||now<(me.skills.synRunnersHighUntil||0)||!!me.combatState?.ghost;
-  setWorld(map.enemyList);
+  setWorld(map.enemyList,map.skillZones&&map.skillZones.walls);
   let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft),dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
   let length=Math.hypot(dx,dy),power=1;
   if(!length&&move){
