@@ -146,7 +146,7 @@ export function sortByAutoCast(items, autoCast) {
     .map(entry => entry.item);
 }
 
-export default function TouchControls({skills, autoCast, onActivate, onToggleAuto, onMove, paused, movePaused}) {
+export default function TouchControls({skills, autoCast, onActivate, onMove, paused, movePaused}) {
   const list = skills || [];
   const lastCastRef = useRef({});
 
@@ -215,7 +215,7 @@ export default function TouchControls({skills, autoCast, onActivate, onToggleAut
         onPointerDown={event => castByPointer(event, spec.code, blocked)}
         onClick={() => castByClick(spec.code, blocked)}
       >
-        {isAuto && <span className="touch-skill-auto" aria-hidden="true">자동</span>}
+        {isAuto && <span className="spell-auto-label" aria-hidden="true">AUTO</span>}
         {charged && (
           <ChargePips
             className="touch-charge-pips"
@@ -248,7 +248,6 @@ export default function TouchControls({skills, autoCast, onActivate, onToggleAut
         <div className="touch-skill-row touch-spell-row" aria-label="주문">{spells.map(spec => (
           <span key={spec.code} className="touch-spell-wrap">
             {renderButton(spec)}
-            {onToggleAuto && <button type="button" className={`skill-auto-toggle${autoCast && autoCast[spec.code] ? ' skill-auto-toggle-on' : ''}`} aria-pressed={!!(autoCast && autoCast[spec.code])} aria-label={`${spec.name} 자동 시전`} onClick={() => onToggleAuto(spec.code)}>{autoCast && autoCast[spec.code] ? '자동' : '수동'}</button>}
           </span>
         ))}</div>
         {mainSkills.length > 0 && <div className="touch-skill-row touch-main-row touch-auto-row" aria-label="자동 스킬">{mainSkills.map(renderSkill)}</div>}

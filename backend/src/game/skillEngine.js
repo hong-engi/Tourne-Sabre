@@ -75,7 +75,7 @@ const methods={
     if (near(burst,player)>420) return;
     const recast=burst.kind==='recast';
     if (d.pveOnly&&this.mode==='pvp') return;
-    if (mod.own.singleFocus&&QWER.has(spellId)&&rules.lostSkillOf(player.augments,player.loadout)===spellId) return;
+    if (mod.own.singleFocus&&QWER.has(spellId)&&(player.focusedSkill||rules.lostSkillOf(player.augments,player.loadout))===spellId) return;
     if (mod.own.disarm&&QWER.has(spellId)) return;
     const spec=specFor(spellId,player.augments);
     const baseCd=spec?spec.cooldown:d.cooldown;

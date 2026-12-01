@@ -6,11 +6,14 @@ const B=rules.stats(1,[]).damage;
 const p=(extra={})=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,augments:[],...extra});
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 
-test('every offer uses the same odds and raises a missed tier until it appears',()=>{
+test('early offers reduce rare tier odds and every miss raises the corresponding weight',()=>{
  const sum=o=>o.silver+o.gold+o.prismatic+o.transcendent;
  const base=rules.tierOdds({});
  assert.ok(Math.abs(sum(base)-100)<1e-9);
  assert.ok(Math.abs(base.silver-rules.TIER_ODDS.silver)<1e-9&&Math.abs(base.transcendent-rules.TIER_ODDS.transcendent)<1e-9);
+ const early=rules.tierOdds({},false,false,false,true);
+ for(const id of ['gold','prismatic','transcendent'])assert.ok(early[id]<base[id],id);
+ assert.deepEqual(rules.tierOdds({},true,false,false,true),rules.tierOdds({},true));
  let pity=rules.nextPity({},'silver');
  assert.deepEqual(pity,{gold:1,prismatic:1,transcendent:1});
  assert.ok(rules.tierOdds(pity).gold>base.gold);
@@ -24,8 +27,8 @@ test('every offer uses the same odds and raises a missed tier until it appears',
 test('long-run tier shares match the plan targets',()=>{
  const random=seeded(9);let pity={},boss={};const n={},b={};
  for(let i=0;i<40000;i++){
-  const t=rules.rollOffer([],random,undefined,pity).tier;n[t]=(n[t]||0)+1;pity=rules.nextPity(pity,t);
-  const u=rules.rollOffer([],random,undefined,boss,1,true);b[u.tier]=(b[u.tier]||0)+1;boss=rules.nextPity(boss,u.tier);assert.ok(u.boss);
+  const t=rules.rollOffer([],random,FOUR,pity).tier;n[t]=(n[t]||0)+1;pity=rules.nextPity(pity,t);
+  const u=rules.rollOffer([],random,FOUR,boss,1,true);b[u.tier]=(b[u.tier]||0)+1;boss=rules.nextPity(boss,u.tier);assert.ok(u.boss);
  }
  const T=rules.TIER_TARGET;assert.ok(Math.abs(n.gold/40000-T.gold)<.02&&Math.abs(n.prismatic/40000-T.prismatic)<.02&&Math.abs(n.transcendent/40000-T.transcendent)<.015);
  assert.equal(b.silver,undefined,'boss rewards are gold or better');
@@ -246,15 +249,41 @@ test('turret copies cast expansion skills with their exclusive augments at the t
  assert.ok(zones.every(z=>z.x===900&&z.base===10),'all effects originate at the turret and deal 100%');
  const count=a.zones.length;a.attack({...q,poses:[pose],bursts:[burst]},1050);assert.equal(a.zones.length,count,'turret cooldown enforced');
 });
-test('below the skill cap every offer ends with a 스킬 카드, and upgrades per skill stop at 3',()=>{
- const kit={skills:['thrust'],spells:['blink','heal']};
- for(let i=0;i<30;i++){
-  const o=rules.rollOffer([],seeded(500+i),kit,{},5);
-  assert.equal(o.options.length,4);
-  const learn=o.options[3];assert.ok(learn.startsWith('learn_'));assert.ok(learn!=='learn_thrust','a skill already held is not offered again');
+test('offer sizes follow the combined kit and each acquisition includes an eligible same-tier augment',()=>{
+ const skills=['reverse','giant','accel','thrust'],spells=['blink','heal'];
+ const cases=[
+  [[],[],0,4],[[],['blink'],0,4],[['thrust'],['blink'],4,3],
+  [skills.slice(0,3),[],3,2],[skills,[],3,1],
+  [skills,['blink'],3,1],[skills.slice(0,3),spells,3,1],[skills,spells,3,0],
+ ];
+ for(const [heldSkills,heldSpells,general,learn] of cases){
+  const kit={skills:heldSkills,spells:heldSpells};
+  for(const roll of [0,.65,.9,.999]){
+   let first=true;
+   const random=()=>{if(first){first=false;return roll;}return 0;};
+   const offer=rules.rollOffer([],random,kit,{},5);
+   assert.equal(offer.options.length,general+learn);
+   assert.equal(new Set(offer.options).size,offer.options.length);
+   const pairs=Object.entries(offer.acquisitions);
+   assert.equal(pairs.length,learn);
+   assert.equal(new Set(pairs.map(([,ability])=>ability)).size,learn);
+   for(const [id,ability] of pairs){
+    const augment=rules.AUGMENTS.find(a=>a.id===id);
+    assert.equal(augment.tier,offer.tier);
+    assert.ok(![...heldSkills,...heldSpells].includes(ability));
+    assert.ok(rules.offerOptionAvailable([],kit,id,ability));
+   }
+  }
  }
+ const kit={skills:[],spells:[]};
+ const offer=rules.rollOffer([],()=>.65,kit,{},5);
+ const next=rules.rerollOffer([],offer,0,()=>0,kit);
+ assert.ok(next&&next.acquisitions[next.options[0]]);
+ assert.ok(!next.acquisitions[offer.options[0]]);
+ assert.equal(rules.AUGMENTS.find(a=>a.id===next.options[0]).tier,offer.tier);
+});
+test('skill slot augments retain their caps, and upgrades per skill stop at three',()=>{
  const full={skills:['reverse','giant','accel','thrust'],spells:['blink','heal']};
- assert.ok(rules.rollOffer([],seeded(7),full,{},5).options.every(id=>!id.startsWith('learn_')));
  assert.equal(rules.skillCap([]),4);assert.equal(rules.skillCap(['skillSlots6']),6);assert.equal(rules.skillCap(['skillSlots6','skillSlots8']),8);
  assert.deepEqual(rules.learnedSkills([],['learn_thrust','haste','learn_dash']),['thrust','dash']);
  const owned=['xQ02','thrustPierce','execute','pursuit'].filter(id=>rules.upgradeTargets(rules.AUGMENTS.find(a=>a.id===id)).includes('thrust')).slice(0,3);

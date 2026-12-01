@@ -73,14 +73,13 @@ export default function App() {
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(autoCast);
   }, [autoCast]);
 
-  const handleAutoCastChange = useCallback(next => {
+  const spellAuto = Boolean(autoCast.KeyD || autoCast.KeyF);
+  const setSpellAuto = useCallback(enabled => {
+    const next = {...autoCast, KeyD: enabled, KeyF: enabled};
     setAutoCastState(next);
     saveAutoCast(next);
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
-  }, []);
-  const toggleSpellAuto = useCallback(code => {
-    handleAutoCastChange({...autoCast, [code]: !autoCast[code]});
-  }, [autoCast, handleAutoCastChange]);
+  }, [autoCast]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -206,14 +205,15 @@ export default function App() {
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
     {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className="lobby-columns"><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
-      <SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}/>
+      <SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+        spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
       {lastRun && <h1 id="lobby-title">Reign Ended</h1>}
       {lastRun && <p className="run-summary" role="status">
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
-      <Textbox disabled={!connected} easy={easy} autoCast={autoCast} onAutoCastChange={handleAutoCastChange} onJoin={() => {setActive(true); setLastRun(null);}}/>
+      <Textbox disabled={!connected} easy={easy} autoCast={autoCast} onJoin={() => {setActive(true); setLastRun(null);}}/>
     </section>
     <Scoreboard highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
     </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
@@ -246,8 +246,8 @@ export default function App() {
     </div>}
 
     {active && hud && (touchMode
-      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={onJoystickMove} onActivate={activateSkill} onToggleAuto={toggleSpellAuto}/>
-      : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill} onToggleAuto={toggleSpellAuto}/>
+      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={onJoystickMove} onActivate={activateSkill}/>
+      : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
     )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">
       {hud.threat&&<div className="threat-hud" title="레벨에 따라 적이 강해집니다"><span>위협 {hud.threat.level}</span><span>{isPvp ? '주변 최대 레벨 기준' : '내 레벨 기준'}</span></div>}
@@ -266,7 +266,8 @@ export default function App() {
     {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
     {FEEDBACK_ENABLED && active && hud && !isPvp && <DebugConsole/>}
     {active && hud && memoShown && (
-      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo} onQuit={quitGame}/>
+      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo} onQuit={quitGame}
+        spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
     )}
   </main>;
 }

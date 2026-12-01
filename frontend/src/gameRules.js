@@ -8,16 +8,14 @@ const TREES = [
   {id:'skill',name:'스킬',color:'#f2a7c3'},
 ];
 const BOOK=require('./skillBook');
-// Augment rarities, like an arena draft: each offer rolls one rarity and shows
-// three random augments of it. Every offer starts from the same odds; each
-// offer without gold (or prismatic) raises that tier's odds until it appears.
+// Each offer rolls a rarity. Misses raise the weight of the rarer tiers.
 const TIERS = [
   {id:'silver',name:'실버',color:'#c9d4dc'},
   {id:'gold',name:'골드',color:'#f0c36a'},
   {id:'prismatic',name:'프리즘',color:'#d6a2ff'},
   {id:'transcendent',name:'초월',color:'#ffffff'},
 ];
-// AUGMENT_PLAN.md: every offer uses the same odds from the first pick. Each
+// AUGMENT_PLAN.md: each
 // tier past silver keeps a miss counter n (offers since it last appeared);
 // its weight is base*(1+n(n+1)p^2/(1+p)) with p its long-run share, so a
 // streak of misses as long as its average gap doubles the weight. Silver is
@@ -29,9 +27,8 @@ const TIER_TARGET = {gold:.4,prismatic:.2,transcendent:1/12};
 const BOSS_ODDS = {silver:0,gold:63.2146,prismatic:26.7468,transcendent:10.0386};
 const BOSS_TARGET = {gold:24/41,prismatic:12/41,transcendent:5/41};
 const PITY_TIERS = ['gold','prismatic','transcendent'];
-// Each of the three cards in an offer can be rerolled once.
+const EARLY_RARE_WEIGHT = .5;
 const OFFER_SIZE = 3;
-const offerSize=owned=>(owned||[]).includes('extraOfferSlots')?AUGMENT_VALS.extraOfferSlots.size:OFFER_SIZE;
 const CAPS = {};
 const DEFAULT_STACK = 3;
 // `stack: true` augments can be taken up to `max` times (3 when unset).
@@ -371,7 +368,7 @@ const AUGMENTS = [
   {id:'sonicBlast',tree:'storm',name:'음파 공격',tier:'transcendent',vals:{power:1.15,radius:240,slow:.5,slowMs:2000,icdMs:500},description:'스킬을 쓸 때마다 파동이 퍼져 주변 적에게 공격력의 115% 피해를 주고 2초 동안 이동 속도를 50% 감소시킵니다.'},
   {id:'mysteryBoxAddict',tree:'skill',name:'랜덤 박스 중독',tier:'prismatic',vals:{intervalMs:15000,count:3,spawnDist:140,durationMs:15000},description:'15초마다 근처에 물음표 상자가 나타납니다. 상자를 열면 무작위 주문 3개가 재사용 대기시간 없이 동시에 발동합니다.'},
   {id:'elementalist',tree:'storm',name:'원소 술사',tier:'prismatic',vals:{intervalMs:5000,power:1,radius:240,burn:.25,burnMs:3000,rootMs:1000,push:900,chain:3,chainRange:260},description:'5초마다 불(화상), 얼음(1초 빙결), 번개(추가 연쇄), 바람(밀쳐내기) 오라가 순서대로 터져 주변 적에게 공격력의 100% 피해를 줍니다.'},
-  {id:'extraOfferSlots',tree:'skill',name:'무한 증강 슬롯',tier:'prismatic',vals:{size:5},description:'증강 선택지가 3장에서 5장으로 늘어납니다.'},
+  {id:'extraOfferSlots',tree:'skill',name:'무한 증강 슬롯',tier:'prismatic',vals:{size:5},description:'일반 증강 선택지가 나올 때 2장이 추가됩니다.'},
   {id:'timeLoop',tree:'resolve',name:'타임 루프',tier:'prismatic',vals:{windowMs:4000,intervalMs:30000},description:'피해를 받으면 직전 위치와 체력에 4초 동안 표식을 남깁니다. 그 안에 주문을 쓰면 기록한 위치와 체력으로 되돌아갑니다(30초마다).'},
   {id:'accelZone',tree:'storm',name:'가속 구역',tier:'transcendent',vals:{durationMs:5000,radius:240,rate:1.75},description:'스킬을 쓰면 그 자리에 5초 동안 시간 왜곡 지대가 생깁니다. 지대 안에서는 스킬의 재사용 대기시간이 1.75배 빠르게 줄어듭니다.'},
   {id:'spaceSlash',tree:'lance',name:'공간 절단',tier:'prismatic',vals:{chance:.15,delayMs:1000,power:1.25,len:260,width:56,icdMs:400},description:'검이 적중할 때 15% 확률로 공간이 찢어져 1초 뒤 그 선을 따라 균열이 폭발해 공격력의 125% 피해를 줍니다.'},
@@ -421,8 +418,7 @@ const SKILLS = [
 const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];
 const SKILL_CAP = 4;
 const LEARN_PREFIX = 'learn_';
-// One 스킬 카드 per skill. They never sit in the tier pools; rollOffer adds one
-// as an extra card while the player is below skillCap.
+// Legacy skill cards are kept so existing runs can restore their learned skills.
 const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
 // Cards that only made sense with QWER keys or skill charges. Kept for old
 // runs and the Lab, never offered.
@@ -445,7 +441,7 @@ function learnedSkills(loadout,owned) {
   });
   return list;
 }
-// D/F summoner-style spells. Players bring two.
+// D/F summoner-style spells.
 const SPELLS = [
   {id:'blink',name:'점멸',cooldown:12000,duration:180,distance:210,width:110,push:760,invulnerabilityTailMs:80,description:'이동 방향으로 빠르게 돌진하며 경로의 적을 크게 밀쳐내고 적 투사체를 되돌려 보냅니다. 돌진하는 동안 무적이 됩니다.'},
   {id:'ghost',name:'유체화',cooldown:20000,duration:6000,movement:1.45,description:'6초 동안 이동 속도에 1.45배가 적용되고 적을 통과하며 몸 충돌 피해를 받지 않습니다.'},
@@ -455,17 +451,9 @@ const SPELLS = [
   {id:'exhaust',name:'탈진',cooldown:20000,duration:3000,radius:420,slow:.4,damageScale:.6,description:'주변 적을 3초 동안 60% 느리게 하고 돌진을 막으며, 그 적이 주는 피해를 40% 줄입니다.'},
   {id:'smite',name:'벼락',cooldown:15000,duration:0,radius:400,damage:50,damagePerLevel:10,forks:3,levelsPerFork:5,forkRadius:260,forkPower:.4,description:'가장 가까운 적에게 큰 벼락 (50 + 레벨당 10 고정 피해). 그 주변 적 3 + 레벨÷5명에게도 40% 피해가 튑니다.'},
 ].concat(BOOK.NEW_SPELLS);
-// Spell pairs that cannot be brought together.
-const SPELL_CONFLICTS = [];
 const DEFAULT_SPELLS = ['blink','heal'];
-function pickDistinct(list,pool,count,fallback) {
-  const ids=Array.isArray(list)?list.filter(id=>pool.some(s=>s.id===id)):[];
-  return ids.length===count && new Set(ids).size===count ? ids : fallback.slice();
-}
-const validSpells=list=>{
-  const ids=pickDistinct(list,SPELLS,2,DEFAULT_SPELLS);
-  return SPELL_CONFLICTS.some(pair=>pair.every(id=>ids.includes(id)))?DEFAULT_SPELLS.slice():ids;
-};
+const SPELL_CAP = 2;
+const validSpells=list=>Array.isArray(list)?list.filter((id,i)=>SPELLS.some(s=>s.id===id)&&list.indexOf(id)===i).slice(0,SPELL_CAP):[];
 const validSkills=list=>Array.isArray(list)?list.filter((id,i)=>SKILLS.some(s=>s.id===id)&&list.indexOf(id)===i).slice(0,8):[];
 // Everything the player has (learned skills and D/F spells), for augment
 // requirements. Accepts {skills,spells} or a bare spell list.
@@ -553,13 +541,14 @@ function canChoose(owned,level,id,offer,bonus=0) {
 }
 // Odds in percent for the next offer. `pity` holds the miss counters of the
 // matching history (level offers or boss offers), `boss` picks the boss table.
-function tierOdds(pity,boss,goldUp,prismUp) {
+function tierOdds(pity,boss,goldUp,prismUp,early=false) {
   const base=boss?BOSS_ODDS:TIER_ODDS,target=boss?BOSS_TARGET:TIER_TARGET;
   const silver=goldUp||prismUp?0:base.silver,weights={silver};
+  const rareWeight=early&&!boss&&!goldUp&&!prismUp?EARLY_RARE_WEIGHT:1;
   let total=silver;
   PITY_TIERS.forEach(id=>{
     const n=Math.max(0,Number(pity&&pity[id])||0),p=target[id];
-    weights[id]=id==='gold'&&prismUp?0:base[id]*(1+n*(n+1)*p*p/(1+p));
+    weights[id]=id==='gold'&&prismUp?0:rareWeight*base[id]*(1+n*(n+1)*p*p/(1+p));
     total+=weights[id];
   });
   const odds={};
@@ -572,86 +561,138 @@ function nextPity(pity,tier) {
   PITY_TIERS.forEach(id=>{next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;});
   return next;
 }
-function rollTier(pity,random,boss,goldUp,prismUp) {
-  const odds=tierOdds(pity,boss,goldUp,prismUp);
+function rollTier(pity,random,boss,goldUp,prismUp,early) {
+  const odds=tierOdds(pity,boss,goldUp,prismUp,early);
   let roll=random()*100;
   const hit=TIERS.find(t=>odds[t.id]>0&&(roll-=odds[t.id])<0);
   return (hit||TIERS.slice().reverse().find(t=>odds[t.id]>0)||TIERS[0]).id;
 }
-// Pick OFFER_SIZE augments of one tier the player can still take. `avoid`
-// (the previous options on a reroll) is skipped while enough others remain.
-function offerOptions(owned,tier,random,avoid=[],loadout) {
-  const size=offerSize(owned);
-  const open=AUGMENTS.filter(a=>a.tier===tier && available(a,owned,loadout));
-  const fresh=open.filter(a=>!avoid.includes(a.id));
-  const pool=(fresh.length>=size?fresh:open).map(a=>a.id);
-  for (let i=pool.length-1;i>0;i--) {const j=Math.floor(random()*(i+1));const swap=pool[i];pool[i]=pool[j];pool[j]=swap;}
-  const pick=pool.slice(0,size);
-  // At least one card for an equipped skill whenever this tier has one.
-  const isExclusive=id=>{const a=AUGMENTS.find(x=>x.id===id);return !!(a&&(a.exclusive||a.requires));};
-  if (tier!=='transcendent' && !pick.some(isExclusive)) {
-    const extra=pool.slice(size).find(isExclusive);
-    if (extra) pick[pick.length-1]=extra;
+const acquisitionTargets=new Map();
+const acquisitionAugments=new Map(TIERS.map(({id})=>[id,[]]));
+AUGMENTS.forEach(a=>{
+  const required=[].concat(a.requires||[]);
+  if (a.requiresAll||a.learn||RETIRED.has(a.id)||required.length!==1) return;
+  const ability=required[0];
+  if (!SKILLS.some(s=>s.id===ability)&&!SPELLS.some(s=>s.id===ability)) return;
+  acquisitionTargets.set(a.id,ability);
+  acquisitionAugments.get(a.tier).push(a);
+});
+
+function acquireAbility(loadout,owned,ability) {
+  const skills=validSkills(Array.isArray(loadout)?DEFAULT_SKILLS:loadout?.skills);
+  const spells=validSpells(Array.isArray(loadout)?loadout:loadout?.spells);
+  const isSpell=SPELLS.some(s=>s.id===ability);
+  if (isSpell&&spells.length<SPELL_CAP&&!spells.includes(ability)) {
+    return {skills,spells:spells.concat(ability)};
   }
-  return pick;
+  if (SKILLS.some(s=>s.id===ability)&&skills.length<skillCap(owned)&&!skills.includes(ability)) {
+    return {skills:skills.concat(ability),spells};
+  }
+  return null;
 }
-function learnOptions(owned,loadout) {
-  const kit=kitOf(loadout),held=kit.filter(id=>SKILLS.some(s=>s.id===id));
-  if (held.length>=skillCap(owned)) return [];
-  return LEARN_CARDS.filter(a=>!held.includes(a.learn)&&!(owned||[]).includes(a.id)).map(a=>a.id);
+
+function offerOptionAvailable(owned,loadout,id,ability) {
+  const a=AUGMENTS.find(a=>a.id===id);
+  if (!a) return false;
+  if (ability) {
+    if (acquisitionTargets.get(id)!==ability) return false;
+    const kit=acquireAbility(loadout,owned,ability);
+    return !!kit&&available(a,owned,kit);
+  }
+  if (a.learn) return !!acquireAbility(loadout,owned,a.learn)&&rank(owned,id)<stackMax(a);
+  return available(a,owned,loadout);
 }
-// While below the skill cap, every offer shows a 스킬 카드 as its fourth card.
-function withLearnCard(offer,owned,random,loadout) {
-  const pool=learnOptions(owned,loadout);
-  if (!offer||!pool.length) return offer;
-  const pick=pool[Math.floor(random()*pool.length)];
-  return Object.assign({},offer,{options:offer.options.concat([pick]),rerolled:offer.rerolled.concat([false])});
+
+function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities) {
+  const byAbility=new Map();
+  acquisitionAugments.get(tier).forEach(a=>{
+    const ability=acquisitionTargets.get(a.id);
+    if (blockedIds.includes(a.id)||blockedAbilities.includes(ability)) return;
+    const kit=acquireAbility(loadout,owned,ability);
+    if (!kit||!available(a,owned,kit)) return;
+    if (!byAbility.has(ability)) byAbility.set(ability,[]);
+    byAbility.get(ability).push(a.id);
+  });
+  const abilities=Array.from(byAbility.keys());
+  if (!abilities.length) return null;
+  const ability=abilities[Math.floor(random()*abilities.length)];
+  const augments=byAbility.get(ability);
+  return {ability,id:augments[Math.floor(random()*augments.length)]};
 }
-// `boss` offers come from a boss kill: gold or better, and the boss counters.
+
+function drawAugments(owned,loadout,tier,size,random,blockedIds) {
+  const pool=AUGMENTS.filter(a=>a.tier===tier&&!blockedIds.includes(a.id)&&available(a,owned,loadout));
+  for (let i=pool.length-1;i>0;i--) {
+    const j=Math.floor(random()*(i+1)),swap=pool[i];pool[i]=pool[j];pool[j]=swap;
+  }
+  const picks=pool.slice(0,size);
+  // Keep one upgrade for the current kit when this tier has one.
+  const upgrade=a=>a.requires||a.requiresAll;
+  if (tier!=='transcendent'&&picks.length&&!picks.some(upgrade)) {
+    const extra=pool.slice(size).find(upgrade);
+    if (extra) picks[picks.length-1]=extra;
+  }
+  return picks.map(a=>a.id);
+}
+
 function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false,prismUp=false) {
-  owned=owned || [];
-  const size=offerSize(owned);
-  const tier=rollTier(pity,random,boss,goldUp,prismUp);
-  // Fall back to another tier if this one has nothing left to offer; a boss
-  // offer tries the higher tiers first and silver only as a last resort.
+  owned=owned||[];
+  const kit=kitOf(loadout),abilityCount=kit.length;
+  const skills=kit.filter(id=>SKILLS.some(s=>s.id===id)).length;
+  const canAcquire=skills<skillCap(owned)||abilityCount-skills<SPELL_CAP;
+  const early=abilityCount<2;
+  const baseSize=early?0:abilityCount===2?4:OFFER_SIZE;
+  const size=baseSize&&owned.includes('extraOfferSlots')?baseSize+AUGMENT_VALS.extraOfferSlots.size-OFFER_SIZE:baseSize;
+  const acquisitionSize=canAcquire?(early?4:abilityCount===2?3:abilityCount===3?2:1):0;
+  const tier=rollTier(pity,random,boss,goldUp,prismUp,early);
   const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
   const low=prismUp?['silver','gold']:boss||goldUp?['silver']:[];
   const order=[tier].concat(rest.filter(id=>!low.includes(id)),rest.filter(id=>low.includes(id)));
-  for (let k=0;k<order.length;k++) {
-    const id=order[k];
-    const options=offerOptions(owned,id,random,[],loadout);
-    if (!options.length) continue;
-    // Late in a run a tier can run short of cards the player may still take.
-    // Fill the rest of the table from the next tiers in the same order so an
-    // offer always shows size cards while any are left.
-    for (let j=k+1;j<order.length&&options.length<size;j++) {
-      offerOptions(owned,order[j],random,options,loadout).filter(x=>!options.includes(x)).slice(0,size-options.length).forEach(x=>options.push(x));
+  const acquisitions={},acquiredOptions=[];
+  order.forEach(id=>{
+    while (acquiredOptions.length<acquisitionSize) {
+      const pair=drawAcquisition(owned,loadout,id,random,acquiredOptions,Object.values(acquisitions));
+      if (!pair) break;
+      acquiredOptions.push(pair.id);
+      acquisitions[pair.id]=pair.ability;
     }
-    return withLearnCard({tier:id,options,rerolled:options.map(()=>false),seen:[],boss:!!boss},owned,random,loadout);
-  }
-  const only=withLearnCard({tier:tier,options:[],rerolled:[],seen:[],boss:!!boss},owned,random,loadout);
-  return only.options.length?only:null;
+  });
+  const regular=[];
+  // If a long run exhausts the rolled tier, fill the open slots from the remaining tiers.
+  const regularSize=size||(!acquiredOptions.length?OFFER_SIZE:0);
+  order.forEach(id=>{
+    if (regular.length>=regularSize) return;
+    drawAugments(owned,loadout,id,regularSize-regular.length,random,regular.concat(acquiredOptions))
+      .forEach(a=>regular.push(a));
+  });
+  const options=regular.concat(acquiredOptions);
+  if (!options.length) return null;
+  const tiers=options.map(id=>AUGMENTS.find(a=>a.id===id).tier);
+  return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss};
 }
-// Replace one card of the offer with another augment of the same tier that
-// is not on the table and was not rerolled away. Each card rerolls once;
-// returns null when that card was already rerolled or nothing else is left.
+
 function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const options=(offer&&offer.options)||[],rerolled=(offer&&offer.rerolled)||options.map(()=>false);
   const limit=1+((owned||[]).includes('dice')?AUGMENT_VALS.dice.extra:0),counts=(offer&&offer.rerollCount)||rerolled.map(done=>done?1:0);
-  if (!Number.isInteger(index) || index<0 || index>=options.length || (counts[index]||0)>=limit) return null;
-  const seen=(offer.seen||[]).concat([options[index]]);
-  if (String(options[index]).startsWith(LEARN_PREFIX)) {
-    const learn=learnOptions(owned,loadout).filter(id=>!options.includes(id)&&!seen.includes(id));
-    if (!learn.length) return null;
-    const next=learn[Math.floor(random()*learn.length)];
-    return Object.assign({},offer,{options:options.map((id,i)=>i===index?next:id),rerolled:rerolled.map((done,i)=>done||i===index),seen});
+  if (!Number.isInteger(index)||index<0||index>=options.length||(counts[index]||0)>=limit) return null;
+  const previous=options[index],seen=(offer.seen||[]).concat(previous);
+  const acquisitions=Object.assign({},offer.acquisitions);
+  const cardTier=(AUGMENTS.find(a=>a.id===previous)||{}).tier||offer.tier;
+  const blockedIds=options.concat(seen);
+  let pick;
+  if (acquisitions[previous]||String(previous).startsWith(LEARN_PREFIX)) {
+    delete acquisitions[previous];
+    const pair=drawAcquisition(owned,loadout,cardTier,random,blockedIds,Object.values(acquisitions));
+    if (!pair) return null;
+    pick=pair.id;
+    acquisitions[pick]=pair.ability;
+  } else {
+    const pool=AUGMENTS.filter(a=>a.tier===cardTier&&!blockedIds.includes(a.id)&&available(a,owned,loadout));
+    if (!pool.length) return null;
+    pick=pool[Math.floor(random()*pool.length)].id;
   }
-  const cardTier=(AUGMENTS.find(a=>a.id===options[index])||{}).tier||offer.tier;
-  const pool=AUGMENTS.filter(a=>a.tier===cardTier && available(a,owned||[],loadout) && !options.includes(a.id) && !seen.includes(a.id));
-  if (!pool.length) return null;
-  const pick=pool[Math.floor(random()*pool.length)].id;
   const rerollCount=options.map((_,i)=>(counts[i]||0)+(i===index?1:0));
-  return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),rerolled:rerollCount.map(c=>c>=limit),rerollCount,seen});
+  return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),acquisitions,rerolled:rerollCount.map(c=>c>=limit),rerollCount,seen});
 }
 const SILVER_IDS=new Set(AUGMENTS.filter(a=>a.tier==='silver'&&!a.learn).map(a=>a.id));
 const AUGMENT_STACK_MAX=new Map(AUGMENTS.map(a=>[a.id,stackMax(a)]));
@@ -803,4 +844,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={available,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

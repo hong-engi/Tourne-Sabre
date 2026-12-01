@@ -210,7 +210,7 @@ class MapState {
     if(this.rejoining||!player||player.hp<=0||!this.hasLiveSocket())return;
     this.rejoining=true;
     try{
-      const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,rejoin:true});
+      const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,focusedSkill:player.focusedSkill,rejoin:true});
       if(res&&res.ok&&this.activePlayer===player){
         this.playerList=res.players||this.playerList;
         if(res.player)this.applyRecord(player,res.player);
@@ -262,7 +262,10 @@ class MapState {
     if((row.augments||[]).length>=(player.augments||[]).length){
       const previousMax=modifiers(player.augments).thrustCharges;
       player.augments=row.augments||[];
-      player.loadout=learnedSkills(player.loadout,player.augments);
+      player.loadout=row.loadout??learnedSkills(player.loadout,player.augments);
+      if (row.spells) player.spells=row.spells;
+      if (row.focusedSkill!==undefined) player.focusedSkill=row.focusedSkill;
+      player.augmentOffer=row.augmentOffer||null;
       const max=modifiers(player.augments).thrustCharges;
       if(player.skills&&max!==previousMax)player.skills.charges=Math.min(max,player.skills.charges+Math.max(0,max-previousMax));
     }
@@ -279,7 +282,6 @@ class MapState {
     player.reviveUsed=row.reviveUsed;player.invulnerableUntil=row.invulnerableUntil;
     if(row.shieldBreakAt>(player.shieldBreakAt||0))player.shieldBreakAt=row.shieldBreakAt;
     player.hpmax=nextHpmax;
-    player.augmentOffer=row.augmentOffer||null;
     const previousBonus=player.bonusAugments||0;
     player.bonusAugments=Math.max(previousBonus,Number(row.bonusAugments)||0);
     if(player.bonusAugments>previousBonus&&player.mode!=='pvp')player.augmentMenuAt=performance.now()+800;
@@ -307,7 +309,8 @@ class MapState {
       if(res.player)this.applyRecord(player,res.player);
       return;
     }
-    await api.post('/player/add',compactPlayerJoin(player));
+    const {data:row}=await api.post('/player/add',compactPlayerJoin(player));
+    if (row) this.applyRecord(player,row);
     this.playerList=(await api.get('/player')).data;
     if(!this.itemList.length)this.applyItemList((await api.get('/item')).data);
   }

@@ -1,8 +1,8 @@
 import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import App from './App';
-import {makePlayer, activateSkill, setManualPause, sendPlaytestMemo, captureScreenshot} from './canvas';
+import {makePlayer, activateSkill, setManualPause, setAutoCast, sendPlaytestMemo, captureScreenshot} from './canvas';
 import {DEFAULT_SKILLS, DEFAULT_SPELLS, xpForLevel} from './gameRules';
-const defaults = {skills: [], spells: DEFAULT_SPELLS};
+const defaults = {skills: [], spells: []};
 
 jest.mock('./canvas', () => {
   const React = require('react');
@@ -15,6 +15,7 @@ jest.mock('./canvas', () => {
     makePlayer: jest.fn(() => Promise.resolve()),
     activateSkill: jest.fn(),
     setManualPause: jest.fn(),
+    setAutoCast: jest.fn(),
     toggleManualPause: jest.fn(),
     captureScreenshot: jest.fn(() => 'data:image/jpeg;base64,AAAA'),
     sendPlaytestMemo: jest.fn(() => Promise.resolve({ok: true, t: 5, screenshot: 'shots/x.jpg'})),
@@ -102,6 +103,22 @@ test('T during PvE play pauses and resumes after the memo', async () => {
   expect(setManualPause).toHaveBeenCalledWith(true);
   fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
   await waitFor(() => expect(setManualPause).toHaveBeenCalledWith(false));
+});
+
+test('the pause button lets players turn both spell slots on and off', async () => {
+  render(<App/>);
+  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+  fireEvent.click(await screen.findByRole('button', {name: '일시정지'}));
+  expect(setManualPause).toHaveBeenCalledWith(true);
+  const toggle = screen.getByRole('switch', {name: /주문도 자동 시전/});
+  expect(toggle).toHaveAttribute('aria-checked', 'false');
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-checked', 'true');
+  expect(setAutoCast).toHaveBeenLastCalledWith(expect.objectContaining({KeyD: true, KeyF: true}));
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-checked', 'false');
+  expect(setAutoCast).toHaveBeenLastCalledWith(expect.objectContaining({KeyD: false, KeyF: false}));
+  expect(JSON.parse(window.localStorage.getItem('tourne-sabre-autocast'))).toMatchObject({KeyD: false, KeyF: false});
 });
 
 test('first entry shows the controls tutorial and keeps the run paused until 확인', async () => {

@@ -30,8 +30,12 @@
 .augment-close:active, .augment-reroll:active:enabled { transform:translateY(var(--px)); --hi:#0000003a; --lo:#ffffff12; }
 .augment-reroll:disabled { cursor:default; color:#6d837a; background:#152429; --hi:transparent; }
 
-.augment-panel:has(.augment-offer-four) { width:min(1180px,100%); }
-.augment-offer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.augment-panel-wide { width:min(1180px,100%); }
+.augment-offer { display:grid; grid-template-columns:repeat(var(--columns,3),minmax(0,1fr)); gap:14px; }
+.augment-acquisitions h3 { margin:18px 0 9px; font-size:12px; color:#9cb3a7; }
+.augment-card-learn { color:var(--tier-color); font-size:12px; font-weight:700; word-break:keep-all; }
+.augment-ability-description { font-size:12px; line-height:1.6; color:#9cb3a7; word-break:keep-all; }
+.augment-acquisitions .augment-offer:has(> :only-child) { grid-template-columns:minmax(0,320px); }
 .augment-choice { display:flex; flex-direction:column; gap:12px; }
 .augment-choice .augment-card { flex:1; }
 
@@ -121,8 +125,8 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
 .augment-overlay-live { place-items:end center; background:transparent; pointer-events:none; }
 .augment-overlay-live .augment-panel { pointer-events:auto; max-height:58dvh; background:#0f1d24ee; }
 .augment-overlay-live .augment-card { min-height:0; }
-@media(min-width:701px) { .augment-offer.augment-offer-four { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; } }
-@media(max-width:700px) { .augment-offer { grid-template-columns:1fr; } .augment-card { min-height:0; } }
+@media(max-width:760px) { .augment-offer { grid-template-columns:repeat(min(2,var(--columns,3)),minmax(0,1fr)); } .augment-card { min-height:0; } }
+@media(max-width:500px) { .augment-offer { grid-template-columns:1fr; } }
 @media(max-width:540px) { .augment-overlay { padding:12px; } .augment-panel { padding:15px; } .augment-header { flex-wrap:wrap; } }
 
 /* Stack slots: one pixel box per pick, filled in the tier color. */
@@ -145,7 +149,10 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
 button.augment-card:hover:not(:disabled) .augment-hotkey, button.augment-card:focus-visible .augment-hotkey { color:var(--ink); background:var(--tier-color); }
 .touch-ui .augment-hotkey { display:none; }
 
-.augment-card-head { display:flex; padding-right:58px; margin-top:3px; }
+.augment-card-head { display:flex; margin-top:3px; }
+.augment-card:has(.augment-card-skills):not(:has(.augment-card-learn)) .augment-card-head,
+.augment-card-learn { padding-right:58px; }
+.augment-card:has(.augment-card-skills) .augment-card-meta > span:not(.visually-hidden):last-child { margin-right:55px; }
 .augment-card:has(.augment-card-skills) { position:relative; }
 .augment-card-head .augment-card-name { margin:0; min-width:0; }
 .augment-card-skills { position:absolute; top:14px; right:14px; display:flex; gap:6px; }

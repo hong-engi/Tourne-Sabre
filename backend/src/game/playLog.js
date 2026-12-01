@@ -56,6 +56,8 @@ class PlayLogger {
       if (!s) continue;
       s.window.minHp=Math.min(s.window.minHp,p.hp);
       if (p.mode==='pvp') s.visitedPvp=true;
+      s.loadout=p.loadout||s.loadout;
+      s.spells=p.spells||s.spells;
       this.watchHealth(s,p,now);
       if (p.lv>s.last.lv) this.event(s,now,'levelUp',{lv:p.lv,threat:threat.level});
       if ((p.augments||[]).length>s.last.augments.length) {

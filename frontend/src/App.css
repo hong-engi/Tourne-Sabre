@@ -285,19 +285,18 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-skill-btn.skill-cooldown { --state-color: #758da7; background: #0a121be0; border-color: #3b4a5c; color: #8794a4; }
 .touch-skill-btn.skill-paused { --state-color: #718079; background: #142027dd; border-color: #46574e; color: #8c9a92; }
 .touch-skill-autocast { opacity: .9; border-style: dashed; }
-.touch-skill-auto {
+.spell-auto-label {
+  color: #ffe095;
+  font: 10px/1 var(--font-pixel-sm, monospace);
+  letter-spacing: 0;
+}
+.skill-slot .spell-auto-label, .touch-skill-btn .spell-auto-label {
   position: absolute;
   top: 2px;
-  left: 3px;
-  padding: 1px 3px;
-  border-radius: 3px;
-  background: #071018cc;
-  color: #ffd87a;
-  font: 700 7px/1 system-ui, sans-serif;
-  letter-spacing: 0;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 2;
 }
-.touch-skill-btn.skill-spell .touch-skill-auto { top: 2px; left: 50%; transform: translateX(-50%); }
 .touch-skill-charges {
   position: absolute;
   top: 2px;
@@ -336,46 +335,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-skill-btn.skill-spell .touch-skill-name { display: none; }
 .touch-skill-btn .skill-timer-track { bottom: 2px; left: 5px; right: 5px; height: 2px; }
 .touch-skill-btn.skill-spell .skill-timer-track { left: 11px; right: 11px; bottom: 5px; }
-
-/* Lobby per-slot auto-cast toggles aligned 1:1 beneath Loadout slots, plus desktop SkillBar badge. */
-.autocast-group { margin-top: 8px; }
-.autocast-row { display: flex; gap: 5px; }
-.join-form .autocast-toggle {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
-  padding: 5px 2px;
-  justify-content: center;
-  border: 1px solid #48625970;
-  background: #0a1419;
-  color: #768f86;
-  box-shadow: none;
-  font: 600 10px/1.1 system-ui, sans-serif;
-  letter-spacing: 0;
-}
-.join-form .autocast-toggle.autocast-spell:nth-child(5) { margin-left: 8px; }
-.join-form .autocast-toggle:hover:enabled { background: #14262d; border-color: #82d9ba88; color: #cfe2d8; transform: none; }
-.join-form .autocast-toggle.autocast-on {
-  border-color: #ffd87acc;
-  background: #2b2615;
-  color: #ffe39a;
-}
-.join-form .autocast-toggle.autocast-spell.autocast-on {
-  border-color: #9fd8ffcc;
-  background: #142b38;
-  color: #bfe6ff;
-}
-.skill-auto-badge {
-  position: absolute;
-  top: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0 3px;
-  background: #071018cc;
-  border: 1px solid #ffd87a88;
-  color: #ffe39a;
-  font: 700 7px/1.15 system-ui, sans-serif;
-}
 
 @media(max-width: 410px), (max-height: 430px) {
   .touch-joystick-base { width: 100px; height: 100px; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); }
@@ -466,15 +425,13 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   .scoreboard-table th, .scoreboard-table td { padding: 3px; }
 }
 
-/* Skills auto-cast: a passive tile. Spells get a 자동/수동 toggle above the button. */
+/* Skills auto-cast passively. Spell auto-cast state appears on the slot. */
 .skill-bar { width: auto; max-width: calc(100% - 24px); justify-content: center; }
 .skill-bar > .skill-slot, .skill-slot-wrap { flex: 0 1 64px; }
 .skill-auto-only { cursor: default; }
 .skill-slot-wrap { position: relative; display: flex; min-width: 0; }
 .skill-slot-wrap > .skill-slot { flex: 1; }
 .skill-auto-only + .skill-spell-wrap { margin-left: 6px; }
-.skill-auto-toggle { position: absolute; z-index: 3; top: -9px; right: -3px; padding: 1px 3px; border: 1px solid #48625a; background: #0b161c; color: #9fb3aa; font: 10px/1 var(--font-pixel-sm, monospace); cursor: pointer; }
-.skill-auto-toggle-on { border-color: #9fd8ff; background: #9fd8ff; color: #08141c; }
 .touch-spell-wrap { position: relative; display: inline-flex; }
 .touch-auto-row { gap: 4px; }
 .touch-skill-tile { --state-color: #82d9ba; position: relative; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--state-color); background: #10232ad9; }

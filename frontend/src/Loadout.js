@@ -11,7 +11,8 @@ export const DEFAULT_AUTOCAST={KeyQ:false,KeyW:false,KeyE:false,KeyR:false,KeyD:
 export function loadLoadout() {
   try {
     const saved=JSON.parse(window.localStorage.getItem(STORAGE_KEY)||'null');
-    return {skills:validSkills(saved&&saved.skills),spells:validSpells(saved&&saved.spells)};
+    const spells=validSpells(saved?.spells);
+    return {skills:validSkills(saved?.skills),spells:spells.length===2?spells:DEFAULT_SPELLS.slice()};
   } catch (err) {return DEFAULT_LOADOUT;}
 }
 export function saveLoadout(loadout) {
@@ -83,20 +84,20 @@ function SkillPicker({slot,loadout,onPick,onClose}) {
   </div>,document.body);
 }
 
-export default function Loadout({loadout,onChange,disabled}) {
+export default function Loadout({loadout,onChange,disabled,showSpells=true,autoCast}) {
   const [open,setOpen]=useState(null);
   return <div className="loadout">
-    <div className="loadout-label" id="loadout-label">주문 <span>· 칸을 눌러 바꾸기 · 스킬은 증강으로 얻고 자동 시전</span></div>
-    <div className="loadout-slots" role="group" aria-labelledby="loadout-label">{SLOTS.map((slot,i)=>{
+    <div className="loadout-label" id="loadout-label">{showSpells?'주문':'스킬 · 주문'} <span>{showSpells?'· PvP 주문 선택':'증강을 골라 획득합니다'}</span></div>
+    {showSpells&&<div className="loadout-slots" role="group" aria-labelledby="loadout-label">{SLOTS.map((slot,i)=>{
       if (!slot.spell) return null;
-      const def=defAt(loadout,i);
+      const def=defAt(loadout,i),automatic=!!autoCast?.[slot.code];
       return <button type="button" key={slot.code} className={`loadout-slot${slot.spell?' loadout-spell':''}`} disabled={disabled}
-        aria-haspopup="dialog" aria-label={`${slot.key}: ${def.name} — 바꾸기`} title={def.description} onClick={()=>setOpen(i)}>
-        <kbd>{slot.key}</kbd>
+        aria-haspopup="dialog" aria-label={`${automatic?'AUTO':slot.key}: ${def.name} — 바꾸기`} title={def.description} onClick={()=>setOpen(i)}>
+        {automatic?<span className="spell-auto-label" aria-hidden="true">AUTO</span>:<kbd>{slot.key}</kbd>}
         <SkillIcon id={def.id} label={def.name}/>
         <span className="loadout-slot-name">{def.name}</span>
       </button>;
-    })}</div>
+    })}</div>}
     {open!==null && <SkillPicker slot={open} loadout={loadout} onClose={()=>setOpen(null)}
       onPick={id=>{onChange(swapInto(loadout,open,id));setOpen(null);}}/>}
   </div>;

@@ -9,7 +9,15 @@ function createRecord(player) {
   const id = String(player.id ?? player._id);
   const easy = player.easy === true;
   const mode = player.mode === 'pvp' ? 'pvp' : 'pve';
-  const augments = Array.isArray(player.augments) ? [...player.augments] : [];
+  const restoring = player.rejoin === true;
+  const augments = restoring && Array.isArray(player.augments) ? [...player.augments] : [];
+  const loadout = restoring
+    ? rules.learnedSkills(player.loadout, augments)
+    : mode === 'pvp' ? rules.DEFAULT_SKILLS.slice() : [];
+  const savedSpells = rules.validSpells(player.spells);
+  const spells = restoring ? savedSpells : mode === 'pvp'
+    ? (savedSpells.length === rules.DEFAULT_SPELLS.length ? savedSpells : rules.DEFAULT_SPELLS.slice())
+    : [];
   // 쫄보 모드: the server sets max HP itself instead of trusting the client.
   const hpmax = rules.easyOn({ easy, mode })
     ? rules.stats(Math.max(1, Number(player.lv) || 1), augments, true).hpmax
@@ -42,8 +50,11 @@ function createRecord(player) {
     // Rejoins restore the same client-held run progress as XP and owned augments.
     // Regular join/sync packets cannot grant new boss rewards.
     bonusAugments: player.rejoin ? Math.max(0, Math.min(1000, Math.floor(Number(player.bonusAugments) || 0))) : 0,
-    spells: rules.validSpells(player.spells),
-    loadout: rules.learnedSkills(player.loadout, augments),
+    spells,
+    loadout,
+    focusedSkill: augments.includes('singleFocus')
+      ? (loadout.includes(player.focusedSkill) ? player.focusedSkill : rules.lostSkillOf(augments, loadout))
+      : null,
     tierPity: { gold: 0, prismatic: 0, transcendent: 0 },
     bossPity: { gold: 0, prismatic: 0, transcendent: 0 },
     bossOffersPending: 0,

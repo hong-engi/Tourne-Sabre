@@ -52,6 +52,9 @@ function playerRecord(p) {
     reviveUsed: p.reviveUsed,
     invulnerableUntil: p.invulnerableUntil,
     augments: p.augments,
+    loadout: p.loadout,
+    spells: p.spells,
+    focusedSkill: p.focusedSkill,
     augmentOffer: p.augmentOffer,
     bonusAugments: p.bonusAugments || 0,
     mode: p.mode || 'pve',
@@ -97,12 +100,12 @@ function ensureOfferSync(id) {
   if (!boss && p.stashedOffer) {
     const stashed = p.stashedOffer;
     p.stashedOffer = null;
-    // Keep it only while every card can still be taken after the boss pick.
-    const full = stashed.options.some(aid => {
-      const a = rules.AUGMENTS.find(x => x.id === aid);
-      return !a || rules.rank(p.augments, aid) >= rules.stackMax(a);
-    });
-    if (!full) { p.augmentOffer = stashed; return p; }
+    const loadout = kit(p);
+    const sameSize = stashed.abilityCount === rules.kitOf(loadout).length;
+    if (sameSize && stashed.options.every(aid=>rules.offerOptionAvailable(p.augments,loadout,aid,stashed.acquisitions?.[aid]))) {
+      p.augmentOffer = stashed;
+      return p;
+    }
   }
   const pityKey = boss ? 'bossPity' : 'tierPity';
   const goldUp = !boss && !p.fateUsed && (p.augments || []).includes('fateScale');
@@ -162,11 +165,19 @@ function chooseSync(id, augment) {
     throw new Error('PvP 모드에서는 증강을 선택할 수 없습니다. PvE로 전환해 주세요.');
   }
   const p = ensureOfferSync(id);
-  if (!p || p.hp <= 0 || !rules.canChoose(p.augments, p.lv, augment, p.augmentOffer,p.bonusAugments||0)) {
+  if (!p || p.hp <= 0 || !rules.canChoose(p.augments, p.lv, augment, p.augmentOffer,p.bonusAugments||0)
+    || !rules.offerOptionAvailable(p.augments,kit(p),augment,p.augmentOffer.acquisitions?.[augment])) {
     throw new Error('지금 제시된 증강 중에서 골라 주세요.');
   }
   const prevHpmax = p.hpmax;
+  const ability = p.augmentOffer.acquisitions?.[augment];
+  const acquired = ability && rules.acquireAbility(kit(p), p.augments, ability);
   p.augments = [...p.augments, augment];
+  if (acquired) {
+    p.loadout = acquired.skills;
+    p.spells = acquired.spells;
+  }
+  if (augment === 'singleFocus') p.focusedSkill = rules.lostSkillOf(p.augments, p.loadout);
   if (augment === 'augmentCopier') {
     for (let i = 0; i < rules.AUGMENT_VALS.augmentCopier.copies; i++) {
       const owned = p.augments;
@@ -228,12 +239,11 @@ function rerollSync(id, index) {
   return p;
 }
 
-// D/F spells with a server-side effect. The server checks the player brought
-// the spell and owns its cooldown; blink and ghost stay on the client.
+// The server owns cooldowns for D/F spells whose effects it applies.
 function castSpellSync(id, spellId, arena, now = Date.now()) {
   const p = playerdb.get(id);
   const spell = rules.SPELLS.find(s => s.id === spellId);
-  if (!p || p.hp <= 0 || !spell || !rules.validSpells(p.spells).includes(spellId)) {
+  if (!p || p.hp <= 0 || !spell || !p.spells?.includes(spellId)) {
     throw new Error('그 주문을 사용할 수 없습니다.');
   }
   if (isStealthed(p, now)) {

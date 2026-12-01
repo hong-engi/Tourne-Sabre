@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {OwnedAugments} from './AugmentPicker';
+import {SpellAutoToggle} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 
 // ESC pause screen with a playtest memo box. Memos can be typed or dictated
@@ -31,7 +32,7 @@ const VOICE_ERRORS = {
 
 // Production builds show a plain pause screen with no memo/feedback box.
 export default function PauseMemo({feedback = FEEDBACK_ENABLED, ...props}) {
-  return feedback ? <MemoPanel {...props}/> : <PausePanel onResume={props.onResume} onQuit={props.onQuit} paused={props.paused !== false} augments={props.augments || []}/>;
+  return feedback ? <MemoPanel {...props}/> : <PausePanel {...props}/>;
 }
 
 // "게임 종료" with an inline confirm step, so a stray tap can't end the run.
@@ -46,7 +47,7 @@ export function QuitControl({onQuit, beforeQuit}) {
   </span>;
 }
 
-function PausePanel({onResume, onQuit, paused = true, augments}) {
+function PausePanel({onResume, onQuit, paused = true, augments = [], spellAuto, onSpellAutoChange}) {
   const resumeRef = useRef(null);
   useEffect(() => {
     const onKey = e => {
@@ -64,6 +65,7 @@ function PausePanel({onResume, onQuit, paused = true, augments}) {
         <h2>{paused ? '일시정지' : '메뉴'}</h2>
         <p>{paused ? 'ESC를 누르면 다시 시작합니다.' : 'PvP에서는 게임이 멈추지 않습니다. ESC를 누르면 닫습니다.'}</p>
       </div>
+      <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
       {augments.length > 0 && <div className="pause-memo-augments">
         <h3>내 증강</h3>
         <OwnedAugments owned={augments}/>
@@ -76,7 +78,7 @@ function PausePanel({onResume, onQuit, paused = true, augments}) {
   </div>;
 }
 
-function MemoPanel({onSave, onResume, onQuit, listen = false, paused = true, context, augments = []}) {
+function MemoPanel({onSave, onResume, onQuit, listen = false, paused = true, context, augments = [], spellAuto, onSpellAutoChange}) {
   const [text, setText] = useState('');
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);
@@ -212,6 +214,7 @@ function MemoPanel({onSave, onResume, onQuit, listen = false, paused = true, con
         <h2>{paused ? '일시정지' : '플레이테스트 메모'}</h2>
         <p>떠오른 피드백을 적거나 말하세요. ESC를 누르면 저장하고 {paused ? '다시 시작합니다' : '닫습니다'}.{context && context.screen === 'pvp' ? ' PvP에서는 게임이 멈추지 않습니다.' : ''}{Recognition ? ' 게임 중 어디서든 T 키를 누르면 바로 음성 메모를 시작하고, 말이 끝나면 저절로 저장하고 이어서 합니다. 다시 T를 누르면 바로 끝냅니다.' : ''}</p>
       </div>
+      <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
       {paused && augments.length > 0 && <div className="pause-memo-augments">
         <h3>내 증강</h3>
         <OwnedAugments owned={augments}/>

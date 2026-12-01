@@ -1,7 +1,6 @@
 import React, {useState} from 'react';
-import {makePlayer, setAutoCast as setCanvasAutoCast} from './canvas';
-import Loadout,{loadLoadout,saveLoadout,loadAutoCast,saveAutoCast,defAt} from './Loadout';
-import {SLOTS} from './skills';
+import {makePlayer} from './canvas';
+import Loadout,{loadLoadout,saveLoadout} from './Loadout';
 const {DEFAULT_SKILLS} = require('./gameRules');
 
 const adjectives=['fluffy','sleepy','tiny','brave','happy','cozy','sunny','bouncy','gentle','lucky','speedy','curious','frosty','mellow','fuzzy','golden','sneaky','clever','silly','cosmic'];
@@ -14,36 +13,24 @@ const EASY_KEY='tourne-sabre-easy-mode';
 export function loadEasy(){try{return window.localStorage.getItem(EASY_KEY)==='1';}catch(err){return false;}}
 export function saveEasy(on){try{window.localStorage.setItem(EASY_KEY,on?'1':'0');}catch(err){/* private mode */}}
 
-export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoCastChange, easy: controlledEasy}) {
+export function Textbox({onJoin, disabled, autoCast, easy: controlledEasy}) {
   const [name, setName] = useState('');
   const [mode, setMode] = useState('pve');
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
-  // D/F spells, remembered between visits. Skills come from augments.
+  // Keep the direct PvP spell loadout between visits.
   const [loadout, setLoadout] = useState(loadLoadout);
-  const [localAutoCast, setLocalAutoCast] = useState(loadAutoCast);
-  const autoCast = controlledAutoCast || localAutoCast;
   function change(next) {setLoadout(next);saveLoadout(next);}
-  function toggleAutoCast(code) {
-    const next = {...autoCast, [code]: !autoCast[code]};
-    if (onAutoCastChange) onAutoCastChange(next);
-    else {
-      setLocalAutoCast(next);
-      saveAutoCast(next);
-    }
-    if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
-  }
   async function submit(event) {
     event.preventDefault();
     if (joining || disabled) return;
     setJoining(true);
     setError('');
-    if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(autoCast);
     try {
       // PvP has no augments, so a lobby PvP run starts with the default skills.
-      await makePlayer(name.trim() || randomNickname(), {skills: mode === 'pvp' ? DEFAULT_SKILLS : [], spells: loadout.spells}, mode, easy);
+      await makePlayer(name.trim() || randomNickname(), {skills: mode === 'pvp' ? DEFAULT_SKILLS : [], spells: mode === 'pvp' ? loadout.spells : []}, mode, easy);
       setJoining(false);
       onJoin();
     } catch (err) {
@@ -64,29 +51,7 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
         <span>경쟁 · 보스 쟁탈 · 증강 잠금</span>
       </button>
     </div>
-    <Loadout loadout={loadout} onChange={change} disabled={joining}/>
-    <div className="autocast-group">
-      <div className="autocast-row" role="group" aria-label="자동 시전">
-        {SLOTS.map((slot, i) => {
-          if (!slot.spell) return null;
-          const def = defAt(loadout, i);
-          const on = !!(autoCast && autoCast[slot.code]);
-          return (
-            <button
-              type="button"
-              key={slot.code}
-              className={`autocast-toggle${slot.spell ? ' autocast-spell' : ''}${on ? ' autocast-on' : ''}`}
-              aria-pressed={on}
-              aria-label={`${slot.key} ${def ? def.name : slot.key} 자동 시전`}
-              disabled={joining}
-              onClick={() => toggleAutoCast(slot.code)}
-            >
-              {on ? '자동' : '수동'}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <Loadout loadout={loadout} onChange={change} disabled={joining} showSpells={mode === 'pvp'} autoCast={autoCast}/>
     <button type="submit" disabled={disabled || joining}>{joining ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}<span aria-hidden="true">↗</span></button>
     {error && <p className="join-error" role="alert">{error}</p>}
   </form>;

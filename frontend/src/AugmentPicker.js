@@ -34,25 +34,28 @@ export function StackSlots({count,max,small=false}){
 
 const REROLL_ROWS=['..XXXX.X.','.X....XX.','X.....XXX','X........','X.......X','X.......X','.X.....X.','..XXXXX..'];
 const RerollIcon=()=><svg viewBox="0 0 9 8" shapeRendering="crispEdges" aria-hidden="true">{REROLL_ROWS.flatMap((row,y)=>[...row].map((c,x)=>c==='X'?<rect key={x+','+y} x={x} y={y} width="1" height="1" fill="currentColor"/>:null))}</svg>;
-const SKILL_ICON_IDS=new Set(rules.SKILLS.map(s=>s.id));
+const abilities=new Map(rules.SKILLS.concat(rules.SPELLS).map(def=>[def.id,def]));
 // Skill upgrades and 스킬 카드 show the skill they belong to.
 function cardSkills(a){
   if(a.learn)return [a.learn];
-  return rules.upgradeTargets(a).filter(id=>SKILL_ICON_IDS.has(id)).slice(0,2);
+  return [].concat(a.requiresAll||a.requires||[]).filter(id=>abilities.has(id)).slice(0,2);
 }
-function AugmentCard({augment,owned,disabled,onClick}){
+function AugmentCard({augment,acquisition,owned,disabled,onClick,showTier}){
   const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
-  const max=stackMax(augment);
+  const max=stackMax(augment),ability=abilities.get(acquisition);
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
-    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span className="visually-hidden">{tier.name}</span></span>
-    {cardSkills(augment).length>0&&<span className="augment-card-skills">{cardSkills(augment).map(id=>{
-        const used=augment.learn?0:rules.skillUpgrades(owned,id),label=`${rules.SKILLS.find(s=>s.id===id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`;
+    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span className={showTier?undefined:"visually-hidden"}>{tier.name}</span></span>
+    {(ability||cardSkills(augment).length>0)&&<span className="augment-card-skills">{(ability?[ability.id]:cardSkills(augment)).map(id=>{
+        const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability;
+        const used=showPips?rules.skillUpgrades(owned,id):0;
+        const label=showPips?`${abilities.get(id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`:abilities.get(id)?.name;
         return <span key={id} className="augment-skill-mark" title={label}>
           <span className="augment-skill-frame"><SkillIcon id={id}/></span>
-          {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><svg key={i} className={`upgrade-gem${i<used?' on':''}`} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1z"/>{i<used&&<rect className="gem-hi" x="1" y="2" width="1" height="1"/>}</svg>)}</span>}
+          {showPips&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><svg key={i} className={`upgrade-gem${i<used?' on':''}`} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1z"/>{i<used&&<rect className="gem-hi" x="1" y="2" width="1" height="1"/>}</svg>)}</span>}
         </span>;
       })}</span>}
+    {ability&&<><span className="augment-card-learn">{ability.name} 습득</span><span className="augment-ability-description">{ability.description}</span></>}
     <span className="augment-card-head">
       <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     </span>
@@ -104,6 +107,11 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   useEffect(()=>{const t=setTimeout(()=>{armedRef.current=true;setArmed(true);},ARM_MS);return()=>clearTimeout(t);},[]);
   const owned=hud.augments||[],pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
   const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
+  const choices=(offer?.options||[]).map((id,index)=>({id,index,acquisition:offer.acquisitions?.[id]}));
+  const regular=choices.filter(choice=>!choice.acquisition);
+  const acquisitions=choices.filter(choice=>choice.acquisition);
+  const mixed=choices.some(({id})=>find(id)?.tier!==offer.tier);
+  const wide=regular.length>3||acquisitions.length>3;
   const offerKey=offer?offer.options.join():'';
   useEffect(()=>{const old=document.activeElement;return()=>old?.focus();},[]);
   // Focus the panel itself, not a card, so no card looks preselected; keys
@@ -112,7 +120,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   useEffect(()=>{
     if(!panel.current.contains(document.activeElement)||document.activeElement.disabled)panel.current.focus();
   },[offerKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Desktop: number keys 1-3 pick the matching card.
+  // Desktop: number keys pick the corresponding card across both rows.
   const pickRef=useRef(null);
   pickRef.current=index=>{
     const id=offer&&offer.options[index];
@@ -134,8 +142,18 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     if(busy||!armedRef.current)return;setBusy(true);setError('');
     try{await action();}catch(err){setError(err.response?.data?.error||'저장하지 못했습니다. 다시 시도해 주세요.');}finally{setBusy(false);}
   }
+  function renderChoices(row){
+    return <div className="augment-offer" style={{'--columns':Math.min(row.length,4)}}>{row.map(({id,index,acquisition})=>{
+      const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
+      return <div className="augment-choice" key={id}>
+        <AugmentCard augment={a} acquisition={acquisition} owned={owned} disabled={busy} showTier={mixed} onClick={()=>run(()=>onChoose(id))}/>
+        <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
+          title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>
+      </div>;
+    })}</div>;
+  }
   const live=!!hud.augmentLive;
-  return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} tabIndex={-1} className={`augment-panel${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
+  return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} tabIndex={-1} className={`augment-panel${wide?' augment-panel-wide':''}${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
     // A pending pick must be made: no closing until then.
     if(event.key==='Escape'){event.stopPropagation();if(!pending)onClose();}
     // Held movement keys must not scroll the panel.
@@ -152,23 +170,16 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
         <p>Lv. {hud.lv} · {pending?`남은 선택 ${pending}회`:`${owned.length}개 보유`}</p>
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
-      {pending>0&&tier&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}</span>}
+      {pending>0&&tier&&!mixed&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}</span>}
     </header>
     {live&&<p className="augment-live-note" role="status">다른 플레이어가 있어 게임이 멈추지 않아요. 고르는 동안에도 움직이고 싸울 수 있어요.</p>}
     {error&&<p role="alert" className="join-error">{error}</p>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
-    {offer&&<>
-      <div className={`augment-offer${offer.options.length>3?' augment-offer-four':''}`}>{offer.options.map((id,i)=>{
-        // A card this page's build does not know yet (the server was updated
-        // after the page loaded) still shows and can be picked.
-        const a=find(id)||unknownCard(id,offer.tier),used=!!(offer.rerolled||[])[i];
-        return <div className="augment-choice" key={a.id}>
-          <AugmentCard augment={a} owned={owned} disabled={busy} onClick={()=>run(()=>onChoose(a.id))}/>
-          <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
-            title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(i))}><RerollIcon/></button>
-        </div>;
-      })}</div>
-    </>}
+    {regular.length>0&&renderChoices(regular)}
+    {acquisitions.length>0&&<section className="augment-acquisitions" aria-label="스킬·주문 획득">
+      {regular.length>0&&<h3>스킬·주문 획득</h3>}
+      {renderChoices(acquisitions)}
+    </section>}
     {owned.length>0&&<OwnedAugments owned={owned} compact={pending>0}/>}
     {!pending&&!owned.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}
   </section></div>;

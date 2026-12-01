@@ -17,7 +17,17 @@ function PixelGear() {
   return <svg className="settings-gear" viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{rects}</svg>;
 }
 
-export default function SettingsMenu({easy, onEasyChange, controlMode, onControlModeChange}) {
+export function SpellAutoToggle({enabled, onChange}) {
+  if (!onChange) return null;
+  return <button type="button" className={`easy-toggle${enabled ? ' easy-on' : ''}`}
+    role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}>
+    <span className="easy-switch" aria-hidden="true"><span/></span>
+    <strong>주문도 자동 시전</strong>
+    <span className="easy-desc">장착한 주문이 준비되면 자동으로 시전합니다</span>
+  </button>;
+}
+
+export default function SettingsMenu({easy, onEasyChange, controlMode, onControlModeChange, spellAuto, onSpellAutoChange}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -41,6 +51,7 @@ export default function SettingsMenu({easy, onEasyChange, controlMode, onControl
         <strong>쫄보 모드</strong>
         <span className="easy-desc">체력 1.5배 · 적 체력 절반 · 경험치 2배 (PvE)</span>
       </button>
+      <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
       <div className="settings-row">
         <span className="settings-label" id="settings-control-label">조작 방식</span>
         <div className="settings-segment" role="radiogroup" aria-labelledby="settings-control-label">

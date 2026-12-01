@@ -51,7 +51,6 @@
 .skill-timer-track { height: 3px; background: #000a; }
 .skill-timer-track > span { transition: none; }
 .skill-charge-badge { border-radius: 0; font: 10px/12px var(--font-pixel-sm); box-shadow: 0 0 0 1px #000; }
-.skill-auto-badge, .touch-skill-auto { border-radius: 0; border: 0; padding: 1px 2px; background: #ffd87a; color: #2b2010; font: 10px/1 var(--font-pixel-sm); }
 .skill-icon-glyph { border-radius: 0; font: 700 12px var(--font-pixel); box-shadow: inset 2px 2px 0 #ffffff26, inset -2px -2px 0 #0006; }
 .skill-visual, .skill-active .skill-visual { text-shadow: none; }
 .skill-active .skill-icon { filter: drop-shadow(0 -2px 0 #ffdd87) drop-shadow(0 2px 0 #ffdd87); }
@@ -107,11 +106,9 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .join-form .loadout-slot { --frame: #56736a; --px: 2px; }
 .join-form .loadout-slot:hover:enabled { --frame: var(--slot-color); transform: translateY(-2px); }
 .join-form .loadout-slot kbd { --state-color: var(--slot-color); padding: 0 3px; }
+.join-form .loadout-slot .spell-auto-label { position: absolute; top: 5px; left: 5px; }
 .join-form .loadout-slot span.loadout-slot-name { font: 10px/1.2 var(--font-pixel-sm); }
-.join-form .autocast-toggle { --frame: #48625a; --px: 2px; font: 10px/1.1 var(--font-pixel-sm); }
-.join-form .autocast-toggle.autocast-on { --frame: #ffd87a; }
-.join-form .autocast-toggle.autocast-spell.autocast-on { --frame: #9fd8ff; }
-.join-form .loadout-slots, .join-form .autocast-row { gap: 7px; }
+.join-form .loadout-slots { gap: 7px; }
 .control-mode-toggle { --px: 2px; font: 10px var(--font-pixel-sm); }
 .control-mode-toggle[aria-pressed="true"] { --frame: #82d9ba; }
 .run-summary { --frame: #d4b79055; --px: 2px; font: 12px/1.5 var(--font-pixel); background: #1c1a14; }
@@ -170,7 +167,7 @@ h1 em { font-style: normal; }
 .join-form input { text-align: center; }
 .join-form input::placeholder { letter-spacing: 1px; }
 .loadout-label { text-align: center; }
-.loadout-slots, .autocast-row { justify-content: center; }
+.loadout-slots { justify-content: center; }
 .lobby-rules { justify-content: center; }
 .lobby-emblem + .join-form, .lobby-emblem + form { margin-top: 8px; }
 
@@ -310,7 +307,7 @@ h1 em { font-style: normal; }
   filter: drop-shadow(5px 5px 0 #000a);
 }
 .settings-title { font: 700 12px var(--font-pixel); color: #b7d993; letter-spacing: 1px; }
-.settings-panel .easy-toggle {
+.settings-panel .easy-toggle, .pause-memo .easy-toggle {
   width: 100%; border: 0; cursor: pointer;
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
   margin-top: 0;

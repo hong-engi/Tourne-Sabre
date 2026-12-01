@@ -133,18 +133,23 @@ test('arenaZoom keeps desktop at 1 and zooms out on phone viewports', () => {
   expect(arenaZoom({width: 390, height: 844})).toBe(0.55);
 });
 
-test('TouchControls shows spells as buttons with a manual/auto toggle and skills as passive tiles', () => {
+test('TouchControls marks auto-cast spells on their buttons and keeps skills passive', () => {
   const p = new Player('test');
   p.skills = createSkills();
-  const cast = jest.fn(), toggle = jest.fn();
-  render(<TouchControls skills={skillSnapshot(p, 0)} autoCast={{KeyD: true, KeyF: false}} onActivate={cast} onToggleAuto={toggle} onMove={jest.fn()} paused={false} movePaused={false} />);
+  const cast = jest.fn();
+  render(<TouchControls skills={skillSnapshot(p, 0)} autoCast={{KeyD: true, KeyF: false}} onActivate={cast} onMove={jest.fn()} paused={false} movePaused={false} />);
   const pad = screen.getByRole('region', {name: '전투 스킬'});
   expect(pad.querySelectorAll('kbd')).toHaveLength(0);
   const mainRow = pad.querySelector('.touch-main-row');
   expect(within(mainRow).queryAllByRole('button')).toHaveLength(0);
   expect(within(mainRow).getAllByRole('img').map(i => i.getAttribute('aria-label'))).toEqual(['역회전 베기 (자동 시전)', '거대 검 (자동 시전)', '회전 가속 (자동 시전)', '찌르기 (자동 시전)']);
-  fireEvent.click(screen.getByRole('button', {name: '점멸 자동 시전'}));
-  expect(toggle).toHaveBeenCalledWith('KeyD');
+  const blink=screen.getByRole('button',{name:'점멸 (자동 시전)'});
+  expect(within(blink).getByText('AUTO')).toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'점멸 자동 시전'})).not.toBeInTheDocument();
+  fireEvent.click(blink);
+  expect(cast).toHaveBeenCalledWith('KeyD');
+  fireEvent.click(screen.getByRole('button',{name:'회복'}));
+  expect(cast).toHaveBeenCalledWith('KeyF');
 });
 
 test('nextAutoCastCodes always casts skills when an enemy is in reach, and spells only when toggled on', () => {

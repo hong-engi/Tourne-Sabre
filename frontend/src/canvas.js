@@ -32,12 +32,16 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
 const isStealthed = p => Boolean(p && (p.stealthUntil || 0) > map.serverNow());
-const makePlayer = async (name, loadout={skills:[],spells:DEFAULT_SPELLS}, mode='pve', easy=false) => {
+const makePlayer = async (name, loadout=null, mode='pve', easy=false) => {
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
+  const startingKit=loadout||{
+    skills:mode==='pvp'?DEFAULT_SKILLS:[],
+    spells:mode==='pvp'?DEFAULT_SPELLS:[],
+  };
   const next = new Player(name);
-  next.loadout = [...loadout.skills];
-  next.spells = [...loadout.spells];
+  next.loadout = [...startingKit.skills];
+  next.spells = [...startingKit.spells];
   next.skills = createSkills();
   next.mode = mode === 'pvp' ? 'pvp' : 'pve';
   next.easy = !!easy;

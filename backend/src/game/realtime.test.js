@@ -45,13 +45,16 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
     loadout: ['reverse', 'giant', 'accel', 'thrust'],
   });
   assert.equal(p._id, 'p1');
+  assert.deepEqual(p.loadout, []);
+  assert.deepEqual(p.spells, []);
+  assert.throws(() => progression.castSpellSync('p1', 'heal', runtime.arena, 1000), /사용할 수 없습니다/);
 
   // Server applies knockback while client has not yet acked seq 1.
   playerdb.applyPhysicsCorrection({ id: 'p1', dx: 40, dy: -15, dvx: 90, dvy: 0 });
   assert.equal(p.physicsSeq, 1);
 
   // Client syncs old position with ack.x=0 and enough XP for the first milestone offer.
-  // Fix the offer roll so the first option is a silver card that leaves incoming damage alone.
+  // The first offer contains four silver acquisition cards.
   const random = Math.random;
   Math.random = () => 0;
   let synced;
@@ -73,15 +76,23 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(synced.lv, 2);
   assert.equal(synced.hpmax, rules.stats(2, []).hpmax);
   assert.equal(synced.hp, rules.stats(2, []).hpmax);
-  assert.ok(synced.augmentOffer && synced.augmentOffer.options.length === 3);
+  assert.equal(synced.augmentOffer.options.length, 4);
 
   const firstOption = synced.augmentOffer.options[0];
+  const learned = synced.augmentOffer.acquisitions[firstOption];
   const chosen = progression.chooseSync('p1', firstOption);
   assert.deepEqual(chosen.augments, [firstOption]);
+  assert.deepEqual([...chosen.loadout, ...chosen.spells], [learned]);
   assert.equal(chosen.augmentOffer, null);
 
   const dmg = progression.damageSync('p1', 30, 1000);
   assert.equal(dmg.before.hp - dmg.after.hp, 30);
+  p.lv = 3;
+  p.augmentOffer = {tier:'gold',options:['timeShell'],acquisitions:{timeShell:'heal'}};
+  progression.chooseSync('p1', 'timeShell');
+  assert.equal(progression.playerRecord(p).spells.at(-1), 'heal');
+  const restored = playerdb.addSync({...p,id:'restored-spells',rejoin:true});
+  assert.deepEqual(restored.spells,p.spells);
   const healed = progression.castSpellSync('p1', 'heal', runtime.arena, 2000);
   // Heal restores over five seconds through the arena's skill engine.
   const hot = [...runtime.arena.attackState.values()].map(st => st.sk && st.sk.hot).find(Boolean);

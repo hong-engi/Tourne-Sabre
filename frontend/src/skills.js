@@ -3,7 +3,7 @@
 const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
-// addressed as `skill:<id>`. D and F hold the two spells the player brought.
+// addressed as `skill:<id>`. D and F hold up to two spells.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
 export const SLOTS = [
   {code:'KeyQ',key:'Q'},{code:'KeyW',key:'W'},{code:'KeyE',key:'E'},{code:'KeyR',key:'R'},
@@ -406,7 +406,7 @@ function activateSkill(player,code,now) {
   if (spell) return castSpell(player,spell,now)?spell.id:false;
   const skill=skillFor(player,code),mod=modifiers(player.augments);
   if (!skill) return false;
-  if (mod.own.singleFocus&&lostSkillOf(player.augments,player.loadout)===skill.id) return false;
+  if (mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===skill.id) return false;
   if (mod.own.disarm) return false;
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
   if (specFor(id)){
@@ -465,7 +465,7 @@ function activateSkill(player,code,now) {
   if (id==='dash') s.dash={dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
   if (id==='turret') {
     s.turretSeq=(s.turretSeq+1)%1000;
-    const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,
+    const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,focusedSkill:player.focusedSkill,
       sw_angle:player.sw_angle,speed:{x:0,y:0},skills:createSkills(),stationary:true,noCooldown:!!player.noCooldown};
     copy.skills.direction=s.direction;copy.skills.giantEvoBase=s.giantEvoBase;
     // 분신 지휘: ongoing weapon buffs also apply when a turret is placed mid-cast.
@@ -988,7 +988,7 @@ export function skillSnapshot(player,now) {
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
       charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges,
-      ...((spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&lostSkillOf(player.augments,player.loadout)===spec.id)||mod.own.disarm)?{locked:true}:{})};
+      ...((spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===spec.id)||mod.own.disarm)?{locked:true}:{})};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);

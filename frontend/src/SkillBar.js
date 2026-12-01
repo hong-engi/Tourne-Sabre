@@ -21,9 +21,9 @@ export function slotView(spec,paused){
   return {state,charged,charging,progress,timer,blocked,recharge,cooldown,remaining,active};
 }
 
-// Skills are auto-cast, so they are shown but never pressed. Spells keep
-// their D/F buttons and a toggle that hands them to auto-cast too.
-export default function SkillBar({skills,onActivate,paused,autoCast,onToggleAuto}){
+// Skills are passive tiles. Spell buttons remain available for manual casting
+// while enabled auto-cast spells are marked directly on their slot.
+export default function SkillBar({skills,onActivate,paused,autoCast}){
   const list=skills||[];
   const main=list.filter(s=>!s.spell),spells=list.filter(s=>s.spell);
   return <section className="skill-bar" aria-label="전투 스킬">
@@ -44,8 +44,8 @@ export default function SkillBar({skills,onActivate,paused,autoCast,onToggleAuto
       const isAuto=Boolean(autoCast&&autoCast[spec.code]);
       const label=v.state==='paused'?'일시 정지':v.state==='active'?'발동 중':v.state==='cooldown'?(v.charged?'충전 중':'재사용 대기'):v.charging?'준비 완료 · 충전 중':'준비 완료';
       return <span key={spec.code} className="skill-slot-wrap skill-spell-wrap">
-        <button className={`skill-slot skill-${v.state}${v.charging?' skill-charging':''} skill-spell${isAuto?' skill-autocast':''}`} data-state={v.state} data-charging={v.charging?'true':'false'} onClick={()=>onActivate(spec.code)} disabled={v.blocked} aria-label={`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
-          <kbd>{spec.key}</kbd>
+        <button className={`skill-slot skill-${v.state}${v.charging?' skill-charging':''} skill-spell${isAuto?' skill-autocast':''}`} data-state={v.state} data-charging={v.charging?'true':'false'} onClick={()=>onActivate(spec.code)} disabled={v.blocked} aria-label={isAuto?`${spec.name} 자동 시전`:`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
+          {isAuto?<span className="spell-auto-label" aria-hidden="true">AUTO</span>:<kbd>{spec.key}</kbd>}
           <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{v.state==='cooldown'&&<span className="skill-cooldown-count">{v.timer}</span>}</span>
           {v.charged&&<ChargePips charges={spec.charges} maxCharges={spec.maxCharges} rechargeRemaining={v.recharge} cooldown={v.cooldown}/>}
           <span className="skill-name">{spec.name}</span>
@@ -54,7 +54,6 @@ export default function SkillBar({skills,onActivate,paused,autoCast,onToggleAuto
           <span className="skill-detail">{v.state==='active'?v.timer:v.state==='cooldown'?'초':' '}</span>
           {(v.active||v.remaining>0||v.charging)&&<span className="skill-timer-track" aria-hidden="true"><span style={{width:`${Math.max(0,Math.min(1,v.progress))*100}%`}}/></span>}
         </button>
-        {onToggleAuto&&<button type="button" className={`skill-auto-toggle${isAuto?' skill-auto-toggle-on':''}`} aria-pressed={isAuto} aria-label={`${spec.name} 자동 시전`} title={isAuto?'자동 시전 끄기':'자동 시전 켜기'} onClick={()=>onToggleAuto(spec.code)}>{isAuto?'자동':'수동'}</button>}
       </span>;
     })}
   </section>;
