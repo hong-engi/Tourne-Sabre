@@ -468,6 +468,13 @@ class EnemyArena {
     }
     return out;
   }
+  // Elite pack for threat m: the coming boss's theme elites, cycled to fill the
+  // pack; a theme with no elites yet borrows the run's shuffled elite order.
+  elitePack(m){
+    const enc=bestiary.encounterFor(m),theme=bestiary.THEME_ELITES[enc.boss]||[];
+    const pool=theme.length?theme.slice():[this.eliteFor(m),...this.eliteOrder.filter(t=>t!==this.eliteFor(m))];
+    return Array.from({length:enc.count||1},(_,i)=>pool[i%pool.length]);
+  }
   // Threat 3, 8, 13 each get a different elite, in an order shuffled per run.
   eliteFor(m){
     if (!this.eliteOrder) {
@@ -986,10 +993,7 @@ class EnemyArena {
             continue;
           }
           const player = players[Math.floor(this.random()*players.length)];
-          const type=encounter.tier==='elite'?this.eliteFor(m):encounter.type;
-          const foe=this.spawn(player,type,now,this.aroundPlayer(player,encounter.tier==='boss'?520:460),m);
-          // Boss fights close the field into a ring around player and boss.
-          if (encounter.tier==='boss') this.bossRing=this.makeBossRing(player,foe,now);
+          for (const type of this.elitePack(m)) this.spawn(player,type,now,this.aroundPlayer(player,460),m);
         }
       }
       if (this.bossDelay&&now>=this.bossDelay.at) {

@@ -29,7 +29,8 @@ test('normal types unlock by threat level; elites and bosses arrive at milestone
   for (let i=0;i<400;i++) {early.add(a.pickType(1));late.add(a.pickType(20));}
   assert.ok(!early.has('magnet')&&late.has('magnet'));
   assert.ok(!late.has('warden')&&!late.has('swordsaint')&&!late.has('egg'));
-  assert.deepEqual(encounterFor(3),{tier:'elite',type:'duelist'});
+  assert.deepEqual(encounterFor(3),{tier:'elite',type:'duelist',boss:'swordsaint',count:2});
+  assert.equal(encounterFor(8).boss,'forge');assert.equal(encounterFor(8).count,3);
   assert.deepEqual(encounterFor(5),{tier:'boss',type:'swordsaint'});
   assert.equal(encounterFor(4),null);
 });

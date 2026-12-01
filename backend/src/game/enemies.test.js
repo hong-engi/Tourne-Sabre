@@ -607,3 +607,16 @@ test('debug jump clears the room and brings the requested boss through the norma
   assert.ok(!a.enemies.some(e=>e.type==='swordsaint'||e.tier==='elite'),'earlier milestones are skipped');
   assert.equal(new EnemyArena(()=>.3,{mode:'pvp'}).debugJumpTo(10,0),false);
 });
+test('elite encounters arrive as a pack of the coming boss theme elites',()=>{
+  const a=new EnemyArena(()=>.3,{mode:'pve'});
+  assert.deepEqual(a.elitePack(3),['duelist','duelist']);
+  // Forge has no elites of its own yet, so its pack borrows three different existing elites.
+  const forge=a.elitePack(8);
+  assert.equal(forge.length,3);assert.equal(new Set(forge).size,3);
+  assert.deepEqual(a.elitePack(18),['warden','warden','warden']);
+  const p={_id:'pack',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
+  a.step([p],1000);a.debugJumpTo(3,2000);
+  for (let now=2050;now<=12000;now+=50) a.step([p],now);
+  assert.equal(a.threatLevel,3);
+  assert.equal(a.enemies.filter(e=>e.type==='duelist').length,2);
+});

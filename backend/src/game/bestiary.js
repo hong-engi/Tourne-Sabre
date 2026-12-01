@@ -48,9 +48,10 @@ const SPECS={
   // Threat 36 (Centipede prep): shotbug
   shotbug:   {r:20,hp:34,speed:60,xp:27,contact:8, unlock:36},
   leech:     {r:15,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
-  warden:    {r:34,hp:300,speed:68,xp:75,contact:16,tier:'elite',mass:3},
-  duelist:   {r:32,hp:200,speed:60,xp:80,contact:12,tier:'elite'},
-  alchemist: {r:24,hp:185,speed:45,xp:75,contact:10,tier:'elite'},
+  // Elites arrive in packs of 2-3 (THEME_ELITES), so each is about 60% of the old solo elite.
+  warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
+  duelist:   {r:32,hp:120,speed:60,xp:48,contact:12,tier:'elite'},
+  alchemist: {r:24,hp:110,speed:45,xp:45,contact:10,tier:'elite'},
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
@@ -78,10 +79,12 @@ const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt'
   'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince'];
 const ELITES=['duelist','warden','alchemist'];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
-// Elite at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
+// Each boss theme has its own elites (two per boss planned; empty = not built yet).
+const THEME_ELITES={swordsaint:['duelist'],forge:[],rootcrown:[],gatekeeper:['warden'],maestro:['alchemist'],stormray:[],crab:[],centipede:[]};
+// Elite pack at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
 function encounterFor(level){
   if (level>=5 && level%5===0) return {tier:'boss',type:BOSSES[(level/5-1)%BOSSES.length]};
-  if (level>=3 && level%5===3) return {tier:'elite',type:ELITES[((level-3)/5)%ELITES.length]};
+  if (level>=3 && level%5===3) return {tier:'elite',type:ELITES[((level-3)/5)%ELITES.length],boss:BOSSES[((level-3)/5)%BOSSES.length],count:level===3?2:3};
   return null;
 }
 
@@ -1322,4 +1325,4 @@ function onPartKilled(A,parent,part,now){
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
 }
-module.exports={slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff,saintSword};
+module.exports={slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff,saintSword};
