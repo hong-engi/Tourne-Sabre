@@ -181,6 +181,27 @@ const EXCLUSIVE = [
   {id:'ricochetBoomerang',tree:'storm',name:'튕기는 칼',tier:'gold',requires:'boomerang',exclusive:true,vals:{bounces:3,power:.53,range:340,speed:840,radius:42,maxHitsPerEnemy:2,cooldownCut:.075},description:'부메랑이 최대 거리에 이르면 가까운 적 사이를 최대 3번 튕기며 공격력의 53% 피해를 줍니다. 부메랑의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'emptyHandWeight',tree:'storm',name:'빈손의 무게',tier:'gold',requires:'boomerang',exclusive:true,vals:{spin:.5,damage:.15,cooldownCut:.075},description:'부메랑이 날아가 있는 동안 몸 주위에 남은 검의 회전 속도가 +50%, 검 피해가 +15% 증가합니다. 부메랑의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'returnStrike',tree:'lance',name:'귀환 일격',tier:'prismatic',requires:'boomerang',exclusive:true,vals:{perHit:.175,max:.7,charges:3,cooldownCut:.1},description:'부메랑이 돌아오면 이번 투척의 적중 횟수당 다음 검 적중 3회의 피해가 +17.5% 증가합니다(최대 +70%). 부메랑의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'slamPullRim',tree:'titan',name:'끌어들이는 테두리',tier:'silver',requires:'slam',exclusive:true,vals:{outerRatio:.75,pull:900,cooldownCut:.05},description:'내려찍기 반경의 바깥쪽 25%에 맞은 일반 적은 밀려나는 대신 중심 쪽으로 끌려옵니다. 내려찍기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'crackedEarth',tree:'titan',name:'갈라진 땅',tier:'silver',requires:'slam',exclusive:true,vals:{durationMs:4000,damage:.15,radius:260,cooldownCut:.05},description:'내려찍은 자리에 4초 동안 균열이 남아, 균열 위의 적이 받는 피해가 +15% 증가합니다. 내려찍기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'quakeLine',tree:'titan',name:'지진 줄기',tier:'gold',requires:'slam',exclusive:true,vals:{count:3,step:140,delayStepMs:150,power:.75,radius:120,cooldownCut:.075},description:'내려찍기의 충격이 이동 방향으로 세 번 이어서 뻗어 나가 각각 공격력의 75% 피해를 줍니다. 내려찍기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'reboundSlam',tree:'titan',name:'반동 도약',tier:'gold',requires:'slam',exclusive:true,vals:{minTargets:3,delayMs:500,power:.75,radius:260,cooldownCut:.075},description:'내려찍기로 적을 3명 이상 맞히면 0.5초 뒤 현재 자리에서 한 번 더 내려찍어 공격력의 75% 피해를 줍니다. 내려찍기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'slamInterrupt',tree:'titan',name:'돌진 끊기',tier:'gold',requires:'slam',exclusive:true,vals:{damage:1.5,stunMs:2000,cooldownCut:.075},description:'돌진 중인 적을 내려찍기로 맞히면 피해가 1.5배가 되고 2초 동안 기절시킵니다(보스는 기절하지 않습니다). 내려찍기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'fallingSlamBlades',tree:'titan',name:'떨어지는 검',tier:'gold',requires:'slam',exclusive:true,vals:{count:3,delayMs:400,power:.9,radius:95,areaRadius:220,maxHitsPerEnemy:2,cooldownCut:.075},description:'내려찍은 0.4초 뒤 범위 안에 검 3자루가 떨어져 각각 공격력의 90% 피해를 줍니다(적마다 최대 2회 적중). 내려찍기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'chargedSlam',tree:'titan',name:'모아 찍기',tier:'prismatic',requires:'slam',exclusive:true,vals:{chargeMs:800,radiusScale:1.6,damageScale:1.75,movement:.5,cooldownCut:.1},description:'내려찍기가 0.8초 동안 힘을 모은 뒤 범위 1.6배, 피해 1.75배로 내려찍습니다. 모으는 동안 이동 속도가 0.5배가 되며 내려찍기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'doubleTremor',tree:'titan',name:'겹치는 진동',tier:'prismatic',requires:'slam',exclusive:true,vals:{delayMs:2000,radiusScale:1.5,power:2,cooldownCut:.1},description:'내려찍은 2초 뒤 같은 자리가 한 번 더 울려 1.5배 넓은 범위에 공격력의 200% 피해를 줍니다. 내려찍기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'openWound',tree:'lance',name:'벌어진 상처',tier:'silver',requires:'crossScar',exclusive:true,vals:{durationMs:2000,damage:.2,cooldownCut:.05},description:'십자 검흔이 지나간 자리에 2초 동안 흔적이 남아, 흔적 위의 적이 받는 검 피해가 +20% 증가합니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'chainStroke',tree:'lance',name:'연속 긋기',tier:'silver',requires:'crossScar',exclusive:true,vals:{length:.3,windowMs:5000,cooldownCut:.05},description:'십자 검흔 교차점에 적을 맞히면 5초 안에 쓰는 다음 십자 검흔의 줄 길이가 +30% 늘어납니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'crossBurst',tree:'lance',name:'교점 폭발',tier:'silver',requires:'crossScar',exclusive:true,vals:{power:.3,radius:115,maxPerCast:6,cooldownCut:.05},description:'십자 검흔 교차점에서 두 줄에 맞은 적 주변에 폭발이 일어나 공격력의 30% 피해를 줍니다(십자 검흔 한 번에 최대 6회). 십자 검흔의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'manualCross',tree:'lance',name:'내 손으로 긋기',tier:'silver',requires:'crossScar',exclusive:true,vals:{length:.4,cooldownCut:.05},description:'십자 검흔이 가까운 적 대신 이동 방향 앞쪽에 그어지고 줄 길이가 +40% 늘어납니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'carvedX',tree:'lance',name:'새겨진 X',tier:'gold',requires:'crossScar',exclusive:true,vals:{hits:3,delayMs:1000,power:2.25,radius:130,cooldownCut:.075},description:'같은 적이 십자 검흔 교차점에 세 번 맞으면 1초 뒤 큰 X가 터지며 공격력의 225% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'critRhythmCross',tree:'storm',name:'치명의 리듬',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{refundMs:500,intervalMs:750},description:'검 치명타가 적중하면 십자 검흔의 남은 재사용 대기시간이 0.5초 줄어듭니다(0.75초마다).'},
+  {id:'lingeringScar',tree:'lance',name:'남는 검흔',tier:'gold',requires:'crossScar',exclusive:true,vals:{durationMs:1500,everyMs:500,power:.25,cooldownCut:.075},description:'십자 검흔이 1.5초 동안 남아 지나가는 적에게 0.5초마다 공격력의 25% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'crossNeedleBurst',tree:'lance',name:'바늘 교차',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{count:4,power:.6,len:340,width:44,cooldownCut:.1},description:'십자 검흔의 교차점에서 사방으로 작은 검 4개가 뿜어져 나가 각각 공격력의 60% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'crossExecution',tree:'lance',name:'처형 표식',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{hpBelow:.2,bossDamage:1.6,cooldownCut:.1},description:'십자 검흔 교차점에 맞은 일반·정예 적의 체력이 20% 이하이면 즉시 처치합니다. 보스에게는 교차점 피해가 1.6배가 되며 십자 검흔의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'thousandScars',tree:'lance',name:'천 갈래 검흔',tier:'transcendent',requires:'crossScar',exclusive:true,vals:{targets:3,damageScale:1.5,range:520},description:'십자 검흔이 가까운 적 최대 3명에게 동시에 그어지고 각 줄의 피해가 1.5배가 됩니다. 같은 적은 십자 검흔 한 개의 피해만 받습니다.'},
+  {id:'embeddedNeedles',tree:'lance',name:'박힌 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{durationMs:3000,max:6,power:.15,cooldownCut:.075},description:'바늘비에 맞은 바늘이 3초 동안 적에게 박힙니다(적마다 최대 6개). 그 적을 검으로 맞히면 박힌 바늘이 빠지며 바늘 하나당 공격력의 15% 피해를 더 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'heavyNeedles',tree:'titan',name:'묵직한 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{damage:.3,cooldownCut:.075},description:'바늘비가 적을 밀쳐내지 않는 대신 피해가 +30% 증가합니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'returningNeedles',tree:'lance',name:'돌아오는 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{delayMs:1000,power:.25,cooldownCut:.075},description:'바늘비 발사 1초 뒤 같은 경로로 바늘이 돌아오며 경로의 적에게 공격력의 25% 피해를 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -321,6 +342,20 @@ const SPEC_TUNE={
     saw.follow=true;saw.r=v.radius;saw.every=v.everyMs;saw.ticks=Math.round(v.durationMs/v.everyMs);saw.power=v.power;saw.last=v.durationMs;
     spec.duration=v.durationMs;
     spec.move={kind:'dash',dist:v.dist,ms:v.durationMs};
+  },
+  openWound(spec,v){
+    spec.fx.forEach(function(f){f.last=v.durationMs;f.tag='openWound';});
+  },
+  manualCross(spec,v){
+    spec.fx.forEach(function(f){f.at='point';f.len=Math.round(f.len*(1+v.length));});
+  },
+  lingeringScar(spec,v){
+    spec.fx=spec.fx.concat(spec.fx.slice(0,2).map(function(f){
+      return Object.assign({},f,{delay:v.everyMs,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'scarEcho'});
+    }));
+  },
+  heavyNeedles(spec,v){
+    spec.fx.forEach(function(f){f.push=0;f.power=Math.round(f.power*(1+v.damage)*1000)/1000;});
   },
   sawTwin(spec,v){
     const saw=spec.fx[0];

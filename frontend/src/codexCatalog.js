@@ -34,6 +34,19 @@ function catalog(r){
     }
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
+    const slamR=(r.SKILLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
+    if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
+    if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
+    if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
+    if(a.id==='fallingSlamBlades')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'self',side:(i-(sv.count-1)/2)*sv.areaRadius*.7,r:sv.radius,delay:sv.delayMs,power:sv.power})))}};
+    if(a.id==='doubleTremor')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:Math.round(slamR*sv.radiusScale),delay:sv.delayMs,power:sv.power,warn:true}))}};
+    if(a.id==='chargedSlam')return {previewSkill:'slam',fx:{fx:[O({r:Math.round(slamR*sv.radiusScale),delay:sv.chargeMs,status:{slow:[.5,3000]}})]}};
+    if(a.id==='crossBurst'||a.id==='crossNeedleBurst'){
+      const base=spec('crossScar'),at={at:'nearestPoint',range:460,off:160};
+      const extra=a.id==='crossBurst'?[Object.assign({t:'hit',shape:'circle',r:sv.radius,power:sv.power,delay:100},at)]
+        :Array.from({length:sv.count},(_,i)=>Object.assign({t:'hit',shape:'line',len:sv.len,w:sv.width,power:sv.power,angle:i*Math.PI*2/sv.count},at));
+      return {previewSkill:'crossScar',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
+    }
     if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:true})};
     if(a.id==='mirror'||a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};

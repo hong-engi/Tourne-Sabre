@@ -842,7 +842,7 @@ function modifiers(owned) {
     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst'),
     twinBladeCooldown:cut('xR01')*cut('frenzy')*cut('twinCross')*cut('twinCrossBlast')*cut('twinBladeMerge')*cut('lingeringTwin')*cut('twinOrbitDetour')*cut('shadowTwinBlade')*cut('growingTwinBlades')*cut('houndTwinBlade'),
     turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge')*cut('turretTeleport')*cut('decoyTurret')*cut('throwTurret')*cut('turretSupportFire'),
-    slamCooldown:cut('xR03')*cut('aftershock'),
+    slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor'),
     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('oneShotDuel')?v('oneShotDuel').hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
     movement,

@@ -602,8 +602,12 @@ function activateSkill(player,code,now) {
     s.boomerang={start:now,from:at,apex:{x:at.x+s.facing.x*dist,y:at.y+s.facing.y*dist},angle:player.sw_angle,turn:s.boomTurn=((s.boomTurn||0)+1)%100000};
   }
   if (id==='slam') {
-    s.bursts.push({kind:'slam',...at});
-    if (mod.aftershock) {
+    if (mod.own.chargedSlam) {
+      const v=V.chargedSlam;
+      s.slamChargeAt=now+v.chargeMs;
+      s.pursuitUntil=Math.max(s.pursuitUntil,now+v.chargeMs);s.pursuitMove=v.movement;
+    } else s.bursts.push({kind:'slam',...at});
+    if (mod.aftershock&&!mod.own.chargedSlam) {
       s.aftershocks.push({at:now+V.aftershock.firstMs,...at},{at:now+V.aftershock.secondMs,...at});
       s.aftershocks.sort((a,b)=>a.at-b.at);
     }
@@ -975,6 +979,15 @@ export function updateWeapon(player,now,dt) {
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
   if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,player.pos,now);
   s.wasThrusting=thrust;s.wasDashing=dashing;
+  if (s.slamChargeAt && now>=s.slamChargeAt) {
+    s.slamChargeAt=0;
+    const at=player.pos;
+    s.bursts.push({kind:'slam',x:at.x,y:at.y,charged:true});
+    if (mod.aftershock) {
+      s.aftershocks.push({at:now+V.aftershock.firstMs,x:at.x,y:at.y},{at:now+V.aftershock.secondMs,x:at.x,y:at.y});
+      s.aftershocks.sort((a,b)=>a.at-b.at);
+    }
+  }
   while (s.aftershocks.length && now>=s.aftershocks[0].at) {
     const {x,y}=s.aftershocks.shift();
     s.bursts.push({kind:'aftershock',x,y});

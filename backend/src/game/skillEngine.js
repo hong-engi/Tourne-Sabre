@@ -138,7 +138,7 @@ const methods={
       }
     }
     if (recast) return this.recastSkill(ctx,spellId);
-    if (spec) for (const f of spec.fx) this.applyFx(ctx,spellId,f,spec);
+    if (spec) for (const f of this.batch24Fx(ctx,spellId,spec)) this.applyFx(ctx,spellId,f,spec);
     if(spellId==='dash'&&scale===1){
       const until=now+mod.dashInvulnerable;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
@@ -417,6 +417,7 @@ const methods={
       sk.liveTurrets.push({x:ctx.pos.x,y:ctx.pos.y,until:now+dur});
     }
     this.batch23Tail(ctx,skill);
+    this.batch24Tail(ctx,skill);
   },
   bladeHooks(e,blade,main,id,mod,state,base,now,hit){
     const own=mod.own,sk=this.sk(state);
@@ -1302,10 +1303,13 @@ const methods={
     }
     if (mod&&mod.own.sweepAll&&sk&&!z.aug&&!z.copy&&QWER.has(z.skill)) this.sweepCount(sk,z.skill,z.born,list,now);
     // The two actual X strokes share a cast timestamp and caster.
-    if (z.skill==='crossScar') for (const e of list) {
+    if (z.skill==='crossScar'&&z.tag!=='scarEcho') for (const e of list) {
       const key=z.owner+':'+(z.source||'main')+':'+z.born;e.crossHits=(e.crossCast===key?e.crossHits:0)+1;e.crossCast=key;
       if (e.crossHits===1&&mod&&mod.own.xQ05) e.stunUntil=Math.max(e.stunUntil||0,now+V.xQ05.stunMs);
-      if (e.crossHits===2) e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?V.xQ05.fullStunMs:def('crossScar').stunMs));
+      if (e.crossHits===2) {
+        e.stunUntil=Math.max(e.stunUntil||0,now+(mod&&mod.own.xQ05?V.xQ05.fullStunMs:def('crossScar').stunMs));
+        if (mod) this.batch24Cross(z,e,mod,sk,now);
+      }
     }
     if (mod&&mod.own.needleFocus&&z.skill==='needleRain'&&!z.copy&&/^needle\d$/.test(z.tag)) for (const e of list) {
       const key=`${z.owner}:${z.born}`,h=e.needleHits&&e.needleHits.key===key?e.needleHits:(e.needleHits={key,tags:new Set()});
@@ -1316,6 +1320,7 @@ const methods={
           base:z.base,hitIds:new Set(),aug:true});
       }
     }
+    if (mod&&mod.own.embeddedNeedles&&z.skill==='needleRain'&&!z.copy) for (const e of list) this.batch24Embed(e,now);
     // Q07: X-Q07 stacks 0.5s stun on every needle hit.
     if (mod&&mod.own.xQ07&&z.skill==='needleRain') for (const e of list) {
       if (e.tier==='boss') this.applyStatus(e,{slow:[V.xQ07.bossSlow,V.xQ07.bossSlowMs]},now,z.owner,z.base);
@@ -1684,6 +1689,7 @@ const methods={
     this.batch19Strike(player,sk,mod,e,ctx,now);
     this.batch20Strike(player,sk,mod,e,ctx,now);
     this.batch21Strike(player,sk,mod,e,ctx,now);
+    factor*=this.batch24Strike(id,mod,e,ctx,now);
     // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {
       const s=e.seal;e.seal=null;
