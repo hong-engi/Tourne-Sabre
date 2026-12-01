@@ -87,15 +87,15 @@ test('질주 칼날 adds +100% blade length at rest and +15% at full speed, stac
   expect(p.sw_h).toBeCloseTo(126.5);
   p.augments=['runner','length'];p.speed.x=0;
   updateWeapon(p,400,0);
-  expect(p.sw_h).toBeCloseTo(253);
+  expect(p.sw_h).toBeCloseTo(236.5);
 });
 test('첫 박자 swells the blade while waiting and keeps it swollen through the 2s hit window',()=>{
   const p=player();p.augments=['firstBeat'];
   updateWeapon(p,3100,0);
-  expect(p.sw_h).toBeCloseTo(165);
+  expect(p.sw_h).toBeCloseTo(137.5);
   p.skills.lastHitAt=3100;p.skills.firstBeatUntil=5100;
   updateWeapon(p,3200,0);
-  expect(p.sw_h).toBeCloseTo(165);
+  expect(p.sw_h).toBeCloseTo(137.5);
   updateWeapon(p,5101,0);
   expect(p.sw_h).toBeCloseTo(110);
 });

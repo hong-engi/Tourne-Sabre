@@ -4,7 +4,7 @@ import {createSkills,activate,updateWeapon} from './skills';
 test('giant, rotation and reach augmentations modify the real weapon envelope',()=>{
   const p=new Player('test');p.skills=createSkills();p.augments=['length','spin','reach','duration'];
   activate(p,'KeyW',0);activate(p,'KeyR',0);updateWeapon(p,175,1/60);
-  expect(p.sw_h).toBeCloseTo(181.5*1.3);expect(p.sw_r).toBeCloseTo(15+181.5*1.3/2+155*1.75);
+  expect(p.sw_h).toBeCloseTo(181.5*1.15);expect(p.sw_r).toBeCloseTo(15+181.5*1.15/2+155*1.75);
   expect(p.skills.until.giant).toBe(4000);expect(p.sw_speed).toBeCloseTo(Math.PI*1.3);
 });
 test('shield absorption and immortal are real defenses; last stand triggers once',()=>{

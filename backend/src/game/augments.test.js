@@ -163,9 +163,9 @@ test('stacked augments respect pick limits and multiply the full sword length',(
  assert.ok(Math.abs(modifiers(many(3)).hasteCooldown-.95**3)<1e-9,'each copy multiplies by 0.95');
  assert.ok(Math.abs(modifiers(many(10)).hasteCooldown-.95**10)<1e-9,'no 60% cooldown cap: multiplies freely');
  assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-.95**3*.85)<1e-9,'perpetual multiplies too');
- assert.equal(modifiers(['colossus']).length,1.3);
+ assert.equal(modifiers(['colossus']).length,1.15);
  assert.equal(modifiers(['titanForm']).length,1.5);
- assert.ok(Math.abs(modifiers(['titanForm','colossus','length','length','length']).length-3.705)<1e-9,'length bonuses combine past the old cap');
+ assert.ok(Math.abs(modifiers(['titanForm','colossus','length','length','length']).length-2.50125)<1e-9,'length bonuses combine past the old cap');
  assert.equal(canChoose(Array(2).fill('length'),18,'length',{tier:'silver',options:['length']}),true);
  assert.equal(canChoose(Array(3).fill('length'),18,'length',{tier:'silver',options:['length']}),true,'length stacks to 99');
  assert.equal(canChoose(Array(2).fill('reach'),18,'reach',{tier:'silver',options:['reach']}),false,'reach stack max 2');

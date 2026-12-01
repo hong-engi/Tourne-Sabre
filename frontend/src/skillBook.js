@@ -89,7 +89,7 @@ const EXCLUSIVE = [
   X('W03','깨지는 칼집','silver','검막 보호막이 깨지면 파편 3개가 터져 주변 적에게 공격력의 50%에 해당하는 피해를 주고 크게 밀쳐냅니다. 재사용 대기시간이 5% 감소합니다.',{vals:{targets:3,length:200,width:60,power:.5,push:1100},patch:{cooldownCut:.05}}),
   X('W07','오목 거울','prismatic','거울 방패가 더 넓어지고 3초 동안 투사체를 계속 막습니다. 막은 투사체는 가까운 적에게 공격력의 200%에 해당하는 피해로 되돌아갑니다. 재사용 대기시간이 15% 감소합니다.',{vals:{speed:1.5,minSpeed:450,range:700,damage:2,flightMs:2000},patch:{setT:{shots:{r:180,ms:3000,max:99}},cooldownCut:.15}}),
   X('W08','불타는 검벽','gold','검벽에 닿은 적은 3초 동안 매초 공격력의 60%에 해당하는 화상 피해를 받습니다. 재사용 대기시간이 10% 감소합니다.',{vals:{burn:.6,burnMs:3000},patch:{cooldownCut:.1}}),
-  X('E02','급정거','gold','돌진 베기 동안 검 길이가 1.4배가 됩니다. 넓어진 베기 범위에 공격력의 50%에 해당하는 추가 피해를 주고, 맞은 적의 이동 속도를 1초 동안 0.6배로 낮춥니다. 재사용 대기시간이 5% 감소합니다.',{vals:{cooldownCut:.05,length:240,spread:160,delayMs:120,power:.5,slow:.6,slowMs:1000,lengthScale:1.4}}),
+  X('E02','급정거','gold','돌진 베기 동안 검 길이가 1.2배가 됩니다. 넓어진 베기 범위에 공격력의 50%에 해당하는 추가 피해를 주고, 맞은 적의 이동 속도를 1초 동안 0.6배로 낮춥니다. 재사용 대기시간이 5% 감소합니다.',{vals:{cooldownCut:.05,length:240,spread:160,delayMs:120,power:.5,slow:.6,slowMs:1000,lengthScale:1.2}}),
   X('R01','엇박 쌍검','gold','쌍검의 추가 검이 본체 검과 반대 방향으로 돕니다. 적마다 추가 검의 첫 적중 피해에 1.5배가 적용됩니다. 재사용 대기시간이 5% 감소합니다.',{vals:{cooldownCut:.05,firstHit:1.5}}),
   X('R02','회수 명령','gold','검 포탑 스킬을 다시 누르면 포탑이 내 자리로 돌아와 경로상의 적에게 공격력의 70%에 해당하는 피해를 줍니다. 포탑은 남은 지속시간 동안 계속 싸웁니다. 재사용 대기시간이 5% 감소합니다.',{vals:{cooldownCut:.05,width:70,power:.7,maxDistance:1500,windowMs:9000}}),
   X('R03','중심 타격','gold','내려찍기의 중심에서 주변에 맞은 적에게는 피해가 1.3배로 적용됩니다. 재사용 대기시간이 5% 감소합니다.',{vals:{cooldownCut:.05,centerRadius:70,centerPower:1.3}}),
