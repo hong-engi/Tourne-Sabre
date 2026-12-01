@@ -73,6 +73,7 @@ Tourne-Sabre Effect Image Plan → ChatGPT 웹 자동화 스크립트
   --delay <초>             항목 간 대기 시간 (기본값: 10)
   --timeout <초>           이미지 생성 완료 대기 최대 시간 (기본값: 240)
   --no-new-chat            항목마다 새 채팅을 열지 않고 현재 채팅에서 계속 진행
+  --max-restarts <N>       생성 대기 시간 초과 시 새로고침 후 새 채팅에서 다시 시도할 횟수 (기본값: 2, 0이면 바로 확인 요청)
   --send-only              프롬프트 전송만 하고 결과 이미지 자동 저장은 생략
   --update-manifest        저장 성공 시 manifest.json의 status를 '원본 수령'으로 갱신
   --url <URL>              열 ChatGPT 주소 (기본값: ${DEFAULT_URL}, 프로젝트 URL 지정 가능)
@@ -102,6 +103,7 @@ function parseArgs(argv) {
     delaySec: 10,
     timeoutSec: 240,
     newChat: true,
+    maxRestarts: 2,
     sendOnly: false,
     updateManifest: false,
     url: DEFAULT_URL,
@@ -173,6 +175,14 @@ function parseArgs(argv) {
       case '--no-new-chat':
         opts.newChat = false;
         break;
+      case '--max-restarts': {
+        const n = Number.parseInt(next(), 10);
+        if (!Number.isFinite(n) || n < 0) {
+          throw new Error('--max-restarts 값은 0 이상의 정수여야 합니다.');
+        }
+        opts.maxRestarts = n;
+        break;
+      }
       case '--send-only':
         opts.sendOnly = true;
         break;
@@ -826,6 +836,13 @@ async function openBrowser(opts) {
   };
 }
 
+async function restartInNewChat(page, opts) {
+  // Reload first so a stuck generation is dropped, then open a fresh chat (or the --url project).
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+  await page.goto(opts.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await ensureReadyForPrompt(page, opts.url);
+}
+
 async function runItem(page, entry, opts) {
   const { item, promptPath, refPath, outputPath } = entry;
   const promptText = fs.readFileSync(promptPath, 'utf8').trim();
@@ -850,6 +867,14 @@ async function runItem(page, entry, opts) {
 
   console.log('   생성 대기 중...');
   const result = await waitForGeneratedImage(page, baseline, opts.timeoutSec, item.id);
+
+  if (result.status === 'timeout' && (entry.autoRestarts || 0) < opts.maxRestarts) {
+    entry.autoRestarts = (entry.autoRestarts || 0) + 1;
+    console.warn(`   [주의] ${result.message}`);
+    console.warn(`   ChatGPT를 새로고침하고 새 채팅에서 다시 시작합니다 (${entry.autoRestarts}/${opts.maxRestarts}).`);
+    await restartInNewChat(page, opts);
+    return { outcome: 'retry' };
+  }
 
   if (result.status !== 'ok') {
     console.warn(`   [주의] ${result.message}`);

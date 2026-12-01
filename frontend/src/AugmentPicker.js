@@ -1,12 +1,13 @@
 import React,{useState,useRef,useEffect} from 'react';
 import SkillIcon from './SkillIcon';
 const rules=require('./gameRules');
-const {TREES,TIERS,AUGMENTS,rank,stackMax,offerCount}=rules;
+const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
 const find=id=>AUGMENTS.find(a=>a.id===id);
-const treeOf=a=>TREES.find(t=>t.id===a.tree)||TREES[0];
-const unknownCard=(id,tier)=>({id,tier,tree:TREES[0].id,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});
+const synergiesFor=id=>synergiesOf(id).map(sid=>SYNERGY_MAP[sid]).filter(Boolean);
+const unknownCard=(id,tier)=>({id,tier,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});
 const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
+const COMMON_COLOR='#8ea69a';
 
 // 5x5 pixel gem drawn on a grid (like the tooltip clock) so tier labels stay crisp.
 // Transcendent swaps the body for rainbow rows.
@@ -46,11 +47,64 @@ function isTouchUi(){
   return false;
 }
 
-function AugmentCard({augment,acquisition,owned,disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
-  const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
+export function SynergyBar({owned=[]}){
+  const [selectedId,setSelectedId]=useState(null);
+  const [hoveredId,setHoveredId]=useState(null);
+  const list=activeSynergies(owned);
+  if(!list.length)return null;
+  const openId=selectedId||hoveredId;
+  const openEntry=list.find(e=>e.synergy.id===openId)||null;
+  return <section className="synergy-bar" aria-label="시너지 현황" onMouseLeave={()=>setHoveredId(null)}>
+    <div className="synergy-bar-row">
+      <span className="synergy-bar-label">시너지 현황</span>
+      <div className="synergy-bar-chips">
+        {list.map(({synergy,count,tier,nextTier})=>{
+          const cap=nextTier||synergy.tiers[synergy.tiers.length-1];
+          const isOpen=openId===synergy.id;
+          return <button key={synergy.id} type="button"
+            className={`synergy-chip${tier>=2?' synergy-chip-active':''}${isOpen?' synergy-chip-open':''}`}
+            style={{'--synergy-color':synergy.color}}
+            aria-pressed={selectedId===synergy.id}
+            onMouseEnter={()=>setHoveredId(synergy.id)}
+            onFocus={()=>setHoveredId(synergy.id)}
+            onBlur={()=>setHoveredId(cur=>cur===synergy.id?null:cur)}
+            onClick={()=>setSelectedId(cur=>cur===synergy.id?null:synergy.id)}>
+            <span className="synergy-chip-dot"/>
+            <span className="synergy-chip-name">{synergy.name}</span>
+            <span className="synergy-chip-count">{count}/{cap}</span>
+          </button>;
+        })}
+      </div>
+    </div>
+    {openEntry&&<div className="synergy-detail" style={{'--synergy-color':openEntry.synergy.color}}>
+      <div className="synergy-detail-head">
+        <span className="synergy-chip-dot"/>
+        <span className="synergy-detail-name">{openEntry.synergy.name}</span>
+        <span className="synergy-detail-count">{openEntry.count}개 활성</span>
+      </div>
+      <ul className="synergy-detail-tiers">
+        {openEntry.synergy.effects.map(eff=>{
+          const on=openEntry.count>=eff.count;
+          return <li key={eff.count} className={`synergy-tier-row${on?' synergy-tier-on':''}`}>
+            <span className="synergy-tier-num">{eff.count}</span>
+            <span className="synergy-tier-text"><b>{eff.title}</b> {eff.description}</span>
+          </li>;
+        })}
+      </ul>
+    </div>}
+  </section>;
+}
+
+function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
+  const tier=tierOf(augment.tier),count=rank(owned,augment.id);
+  const syns=synergiesFor(augment.id);
   const max=stackMax(augment),ability=abilities.get(acquisition);
   const skillIds=ability?[ability.id]:cardSkills(augment);
   const clickable=!!onClick;
+  const synCounts=counts||synergyCounts(owned);
+  const triggers=clickable&&count===0&&syns.length>0
+    ? syns.map(s=>({synergy:s,tier:(synCounts[s.id]||0)+1})).filter(t=>t.synergy.tiers.includes(t.tier))
+    : [];
   const triggerSkill=(id,event)=>{
     const def=abilities.get(id);
     if(!def)return;
@@ -70,7 +124,7 @@ function AugmentCard({augment,acquisition,owned,disabled,onClick,showTier,onSkil
     if(event.key==='Enter'||event.key===' '){event.preventDefault();onClick();}
   }:undefined;
   return <div className={`augment-card augment-${augment.tier}${clickable?' augment-card-clickable':''}`}
-    style={{'--tier-color':tier.color,'--tree-color':tree.color}}
+    style={{'--tier-color':tier.color}}
     role={clickable?'button':undefined}
     tabIndex={clickable?(disabled?-1:0):undefined}
     aria-disabled={clickable&&disabled?true:undefined}
@@ -102,10 +156,17 @@ function AugmentCard({augment,acquisition,owned,disabled,onClick,showTier,onSkil
     <span className="augment-card-head">
       <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     </span>
+    {triggers.length>0&&<span className="augment-card-triggers">
+      {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}>{t.synergy.name} {t.tier}세트!</span>)}
+    </span>}
     <span className="augment-card-description">{augment.description}</span>
     <span className="augment-card-bottom">
       {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
-      <span className="augment-card-tree">{tree.name}</span>
+      <span className="augment-card-synergies">
+        {syns.length>0
+          ? syns.map(s=><span key={s.id} className="augment-synergy-badge" style={{'--synergy-color':s.color}}><span className="augment-synergy-dot"/>{s.name}</span>)
+          : <span className="augment-synergy-common">공용</span>}
+      </span>
     </span>
   </div>;
 }
@@ -115,7 +176,7 @@ const ARROWS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 export function OwnedAugments({owned=[],compact=false}){
   const [hover,setHover]=useState(null);
   const list=[...new Set(owned)].map(find).filter(Boolean);
-  const style=a=>({'--tier-color':tierOf(a.tier).color,'--tree-color':treeOf(a).color});
+  const style=a=>({'--tier-color':tierOf(a.tier).color});
   const count=a=>{
     const max=stackMax(a);
     return max>1?<span className="augment-owned-count"><StackSlots count={rank(owned,a.id)} max={max} small/></span>:null;
@@ -125,21 +186,39 @@ export function OwnedAugments({owned=[],compact=false}){
     const shown=hover&&find(hover);
     return <section className="augment-owned-list" aria-label="보유 증강" onMouseLeave={()=>setHover(null)}>
       <h3>보유 증강 <span>{owned.length}</span></h3>
-      <ul className="augment-chips">{list.map(a=>
-        <li key={a.id} className="augment-chip" style={style(a)} title={a.description} onMouseEnter={()=>setHover(a.id)} onClick={()=>setHover(cur=>cur===a.id?null:a.id)}>
-          <span className="augment-chip-dot"/>{a.name}{count(a)}</li>)}</ul>
+      <ul className="augment-chips">{list.map(a=>{
+        const syns=synergiesFor(a.id);
+        return <li key={a.id} className="augment-chip" style={style(a)} title={a.description} onMouseEnter={()=>setHover(a.id)} onClick={()=>setHover(cur=>cur===a.id?null:a.id)}>
+          {syns.length>0
+            ? syns.map(s=><span key={s.id} className="augment-chip-dot" style={{'--synergy-color':s.color}}/>)
+            : <span className="augment-chip-dot augment-chip-dot-common"/>}
+          {a.name}{count(a)}</li>;
+      })}</ul>
       <p className="augment-chip-detail">{shown?<><b>{shown.name}</b> {shown.description}</>:'증강을 누르거나 마우스를 올리면 효과가 보여요'}</p>
     </section>;
   }
-  const groups=TREES.map(t=>({tree:t,items:list.filter(a=>a.tree===t.id)})).filter(g=>g.items.length);
-  return <section className="augment-owned-list augment-owned-trees" aria-label="보유 증강">
-    {groups.map(({tree,items})=><div key={tree.id} className="augment-tree-col" style={{'--tree-color':tree.color}}>
-      <h3>{tree.name}</h3>
-      <ul>{items.map(a=><li key={a.id} className="augment-owned-row" style={style(a)}>
-        <span className="augment-owned-name">{a.name}{count(a)}</span>
-        <span className="augment-owned-desc">{a.description}</span>
-      </li>)}</ul>
-    </div>)}
+  const groups=SYNERGIES.map(s=>({id:s.id,name:s.name,color:s.color,items:list.filter(a=>synergiesOf(a.id)[0]===s.id)}))
+    .concat([{id:'common',name:'공용',color:COMMON_COLOR,items:list.filter(a=>synergiesOf(a.id).length===0)}])
+    .filter(g=>g.items.length);
+  return <section className="augment-owned-list augment-owned-full" aria-label="보유 증강">
+    <SynergyBar owned={owned}/>
+    <div className="augment-owned-trees">
+      {groups.map(g=><div key={g.id} className="augment-tree-col" style={{'--tree-color':g.color}}>
+        <h3>{g.name}</h3>
+        <ul>{g.items.map(a=>{
+          const syns=synergiesFor(a.id);
+          return <li key={a.id} className="augment-owned-row" style={style(a)}>
+            <span className="augment-owned-head">
+              <span className="augment-owned-name">{a.name}{count(a)}</span>
+              {syns.length>1&&<span className="augment-owned-badges">
+                {syns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><span className="augment-synergy-dot"/>{s.name}</span>)}
+              </span>}
+            </span>
+            <span className="augment-owned-desc">{a.description}</span>
+          </li>;
+        })}</ul>
+      </div>)}
+    </div>
   </section>;
 }
 
@@ -153,6 +232,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   const armedRef=useRef(false);
   useEffect(()=>{const t=setTimeout(()=>{armedRef.current=true;setArmed(true);},ARM_MS);return()=>clearTimeout(t);},[]);
   const owned=hud.augments||[],pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
+  const synCounts=synergyCounts(owned);
   const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
   const choices=(offer?.options||[]).map((id,index)=>({id,index,acquisition:offer.acquisitions?.[id]}));
   const regular=choices.filter(choice=>!choice.acquisition);
@@ -205,7 +285,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     return <div className="augment-offer" style={{'--columns':Math.min(row.length,4)}}>{row.map(({id,index,acquisition})=>{
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
       return <div className="augment-choice" key={id}>
-        <AugmentCard augment={a} acquisition={acquisition} owned={owned} disabled={busy} showTier={mixed}
+        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} disabled={busy} showTier={mixed}
           onClick={()=>run(()=>onChoose(id))}
           onSkillHover={handleSkillHover}
           onSkillLeave={()=>setSkillTip(null)}
@@ -237,6 +317,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     </header>
     {live&&<p className="augment-live-note" role="status">다른 플레이어가 있어 게임이 멈추지 않아요. 고르는 동안에도 움직이고 싸울 수 있어요.</p>}
     {error&&<p role="alert" className="join-error">{error}</p>}
+    {pending>0&&<SynergyBar owned={owned}/>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
     {regular.length>0&&renderChoices(regular)}
     {acquisitions.length>0&&<section className="augment-acquisitions" aria-label="스킬·주문 획득">

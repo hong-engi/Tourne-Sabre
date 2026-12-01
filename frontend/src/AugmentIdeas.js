@@ -2,8 +2,9 @@
 // from AUGMENT_IDEAS.json that the user refines before they are applied.
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {commitThen,isComposingKey} from './CodexLab';
+import {API_ORIGIN} from './apiConfig';
 
-const API='http://localhost:8080/lab';
+const API=`${API_ORIGIN}/lab`;
 export const IDEA_STATUS=[['review','검토 중'],['apply','적용 요청'],['hold','보류']];
 const TIERS=[['','등급 미정'],['silver','실버'],['gold','골드'],['prismatic','프리즘'],['transcendent','초월']];
 
@@ -101,14 +102,12 @@ function IdeaDetail({idea:i,position,error,save,pick,onStep,onClose,onDelete}){
           {IDEA_STATUS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
         </select>
         <span className="lab-hint">{position}</span>
-        <div className="lab-nav">
-          <button className="lab-ghost" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">←</button>
-          <button className="lab-ghost" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">→</button>
-        </div>
         <button className="lab-ghost idea-danger" onClick={()=>onDelete(i.id)} title="삭제 (⌘+⌫)">삭제</button>
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
     </header>
+    <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">‹</button>
+    <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">›</button>
     <div className="idea-detail">
       {error&&<p className="lab-error" role="alert">{error}</p>}
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>

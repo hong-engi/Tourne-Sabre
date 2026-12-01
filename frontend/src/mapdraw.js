@@ -823,6 +823,16 @@ function actor(ctx, p, own, x, y, time, reduced) {
     }
     ctx.restore();
   }else if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
+  if(own&&p.combatState?.synWindWard){
+    const a=reduced?0:time/260;
+    ctx.strokeStyle='#fde68acc';ctx.lineWidth=2.2;
+    for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(0,0,p.r+12,a+i*Math.PI,a+i*Math.PI+1.1);ctx.stroke();}
+  }
+  if(own&&p.combatState?.synChrono){
+    const a=reduced?0:-time/380;
+    ctx.strokeStyle='#60a5facc';ctx.lineWidth=2;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,p.r+16,a+i*TAU/3,a+i*TAU/3+0.7);ctx.stroke();}
+  }
   // Shield: a soft bubble that pulses slowly while any shield is up.
   // Game records carry shieldEndsAt; the Lab keeps shieldUntil on the same performance clock.
   const shieldEnd=p.shieldEndsAt??p.shieldUntil;
@@ -953,7 +963,34 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     }
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
-    const own=z.owner===hero.id,tint=z.support?'140,220,150':own?'120,230,220':'190,160,255';
+    const synTint=z.skill==='synCritWave'?'255,107,107':z.skill==='synResonance'?'125,211,252':z.skill==='synSummonPulse'?'192,132,252':z.skill==='synWindWave'?'94,234,212':z.skill==='synSpeedWave'?'251,191,36':(z.skill==='synDemoEcho'||z.skill==='synDemoMega')?'251,113,133':z.skill==='synSolarPillar'?'251,146,60':(z.skill==='synDomPulse'||z.skill==='synDomBind')?'167,139,250':z.skill==='synResolveWave'?'134,239,172':z.skill==='synResolveAegis'?'253,224,71':z.skill==='synLifeWave'?'244,63,94':null;
+    const own=z.owner===hero.id,tint=synTint||(z.support?'140,220,150':own?'120,230,220':'190,160,255');
+    if(z.skill==='synDomBind'){
+      const total=Math.max(1,z.age+z.left),u=Math.max(0,Math.min(1,z.age/total)),fade=1-u;
+      ctx.save();ctx.translate(x,y);
+      ctx.strokeStyle=`rgba(${tint},${(.75*fade).toFixed(3)})`;ctx.lineWidth=4*fade+1.5;
+      ctx.beginPath();ctx.arc(0,0,(z.r||750)*(.2+.8*u),0,TAU);ctx.stroke();
+      ctx.strokeStyle=`rgba(233,213,255,${(.45*fade).toFixed(3)})`;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(0,0,z.r||750,0,TAU);ctx.stroke();
+      ctx.restore();continue;
+    }
+    if(z.skill==='synResolveAegis'){
+      const pulse=reduced?.5:.5+.5*Math.sin(time/80),spin=reduced?0:time/220,rad=z.r||200;
+      ctx.save();ctx.translate(x,y);
+      ctx.fillStyle=`rgba(${tint},${(.06+.04*pulse).toFixed(3)})`;ctx.beginPath();ctx.arc(0,0,rad,0,TAU);ctx.fill();
+      ctx.strokeStyle=`rgba(${tint},${(.75+.2*pulse).toFixed(3)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,rad,0,TAU);ctx.stroke();
+      ctx.strokeStyle='rgba(255,251,224,.85)';ctx.lineWidth=2.5;
+      for(let i=0;i<6;i++){const a=spin+i*TAU/6;ctx.beginPath();ctx.arc(0,0,rad+5,a-.22,a+.22);ctx.stroke();}
+      ctx.restore();continue;
+    }
+    if(z.skill==='synSolarPillar'){
+      const total=Math.max(1,z.age+z.left),u=Math.max(0,Math.min(1,z.age/total)),fade=1-u,rad=z.r||130;
+      ctx.save();ctx.translate(x,y);
+      ctx.fillStyle=`rgba(255,214,102,${(.32*fade).toFixed(3)})`;ctx.beginPath();ctx.arc(0,0,rad*(.45+.55*u),0,TAU);ctx.fill();
+      ctx.strokeStyle=`rgba(${tint},${(.9*fade).toFixed(3)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,rad,0,TAU);ctx.stroke();
+      ctx.fillStyle=`rgba(255,244,196,${(.45*fade).toFixed(3)})`;ctx.fillRect(-rad*.28,-rad*1.6,rad*.56,rad*1.6);
+      ctx.restore();continue;
+    }
     if(z.tag==='lob'&&z.castX!=null){
       // 보복 포화: a blade arcs from where I was hit and lands on its target.
       const [sx,sy]=screen(z.castX,z.castY),flight=Math.max(1,z.age+z.armIn),u=Math.max(0,Math.min(1,z.age/flight));
@@ -1894,6 +1931,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   ctx.restore();ctx.globalAlpha=1;
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
   if(e.type!=='lantern'&&(e.armor>1||e.phase==='core'))circle(ctx,0,0,e.r+5,null,'#ffd88a99',2);
+  if(e.commandMarked){
+    const my=-e.r-14;
+    ctx.strokeStyle='#d8b4fe';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(-6,my-4);ctx.lineTo(0,my+2);ctx.lineTo(6,my-4);ctx.stroke();
+  }
+  if(e.overheated){
+    const pulse=reduced?0:Math.sin(time/90)*1.5;
+    circle(ctx,0,0,e.r+4+pulse,'rgba(251,146,60,.12)','rgba(251,146,60,.85)',2);
+  }
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
     const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;

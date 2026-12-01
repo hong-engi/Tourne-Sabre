@@ -25,7 +25,10 @@ router.post('/step/:type',(req,res)=>{
 router.post('/reset/:type',(req,res)=>{
   try {lab.reset(req.params.type,Date.now(),(req.body&&req.body.session)||req.query.session||'');res.json({ok:true});} catch (err) {res.status(400).json({error:err.message});}
 });
-router.get('/notes',(req,res)=>res.json(readNotes()));
+router.get('/notes',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Notes are unavailable in production'});
+  res.json(readNotes());
+});
 router.put('/notes/:type',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Notes are read-only in production'});
   try {res.json(writeNote(req.params.type,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
@@ -37,7 +40,10 @@ router.post('/codex/:id/step',(req,res)=>{
 router.post('/codex/:id/reset',(req,res)=>{
   try {lab.codexReset(req.params.id,(req.body||{}).setup||{},Date.now(),(req.body&&req.body.session)||req.query.session||'');res.json({ok:true});} catch (err) {res.status(400).json({error:err.message});}
 });
-router.get('/feedback',(req,res)=>res.json(readFeedback()));
+router.get('/feedback',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Feedback is unavailable in production'});
+  res.json(readFeedback());
+});
 router.put('/feedback/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Feedback is read-only in production'});
   try {res.json(writeFeedback(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
@@ -47,18 +53,23 @@ router.put('/description/:id',(req,res)=>{
   try {res.json(writeDescription(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.get('/coeffs/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Coefficients are unavailable in production'});
   try {res.json(readCoeffs(req.params.id,{name:String(req.query.name||'')}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.put('/coeffs/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Coefficients are read-only in production'});
   try {res.json(writeCoeff(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
-router.get('/ideas',(req,res)=>res.json(readIdeas()));
+router.get('/ideas',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Ideas are unavailable in production'});
+  res.json(readIdeas());
+});
 router.post('/ideas',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Ideas are read-only in production'});
   try {res.json(addIdea(req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.get('/augment-ideas',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Ideas are unavailable in production'});
   try {res.json(readAugmentIdeas());} catch (err) {res.status(500).json({error:err.message});}
 });
 router.put('/augment-ideas/:id',(req,res)=>{

@@ -1957,15 +1957,25 @@
     "priority": "A",
     "asset_type": "body",
     "source_kind": "native-pixel",
-    "frame_size": [32, 42],
+    "frame_size": [
+      32,
+      42
+    ],
     "frames": 6,
     "columns": 6,
     "rows": 1,
     "mode": "loop",
     "duration_ms": 540,
-    "sheet_size": [192, 42],
-    "sources": ["frontend/art-source/knight-walk/prepare.py"],
-    "art_references": ["knight.png"],
+    "sheet_size": [
+      192,
+      42
+    ],
+    "sources": [
+      "frontend/art-source/knight-walk/prepare.py"
+    ],
+    "art_references": [
+      "knight.png"
+    ],
     "prompt": "prompts/21-knight-walk.txt",
     "reference": "references/21-knight-walk.png",
     "reason": "기존 청록색 기사 정지 자세의 투구·갑주와 팔레트를 재사용하고, 팔과 다리는 보행 프레임마다 원본 픽셀 격자에서 직접 편집했습니다.",
@@ -1979,17 +1989,27 @@
     ],
     "status": "게임 적용 완료",
     "reference_subjects": [
-      {"path": "knight.png", "label": "플레이어 · 기본 기사", "role": "caster"}
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 기본 기사",
+        "role": "caster"
+      }
     ],
     "reference_context": "내 플레이어의 기존 청록색 몸체가 기준입니다. 양발은 각각 자기 무릎 아래에서 앞뒤로 움직이며 걸음에 맞춰 반대쪽 팔을 흔듭니다.",
     "processing": {
       "output": "processed/21-knight-walk.png",
       "preview": "previews/21-knight-walk.gif",
-      "frame_size": [32, 42],
+      "frame_size": [
+        32,
+        42
+      ],
       "frames": 6,
       "columns": 6,
       "rows": 1,
-      "sheet_size": [192, 42],
+      "sheet_size": [
+        192,
+        42
+      ],
       "status": "가공 완료",
       "source": "frontend/src/assets/pixel/knight.png"
     },
@@ -2007,16 +2027,30 @@
     "priority": "A",
     "asset_type": "body",
     "source_kind": "direction-sheet",
-    "frame_size": [32, 42],
+    "frame_size": [
+      32,
+      42
+    ],
     "frames": 14,
     "columns": 14,
     "rows": 1,
     "mode": "loop",
     "duration_ms": 540,
-    "sheet_size": [448, 42],
-    "source_request_size": [1536, 1024],
-    "sources": ["frontend/art-source/knight-directions/prepare.py"],
-    "art_references": ["knight.png", "knight-walk.png"],
+    "sheet_size": [
+      448,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/art-source/knight-directions/prepare.py"
+    ],
+    "art_references": [
+      "knight.png",
+      "knight-walk.png"
+    ],
     "prompt": "prompts/22-knight-directions.txt",
     "reference": "references/22-knight-directions.png",
     "reference_pinned": true,
@@ -2039,17 +2073,27 @@
     ],
     "status": "게임 적용 완료",
     "reference_subjects": [
-      {"path": "knight.png", "label": "플레이어 · 기본 정면 모습", "role": "caster"}
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 기본 정면 모습",
+        "role": "caster"
+      }
     ],
     "reference_context": "기존 정면과 보행 프레임의 비례, 투구, 청록 갑주를 기준으로 뒷모습과 옆모습을 제작했습니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 이동입니다.",
     "processing": {
       "output": "processed/22-knight-directions.png",
       "preview": "previews/22-knight-directions.gif",
-      "frame_size": [32, 42],
+      "frame_size": [
+        32,
+        42
+      ],
       "frames": 14,
       "columns": 14,
       "rows": 1,
-      "sheet_size": [448, 42],
+      "sheet_size": [
+        448,
+        42
+      ],
       "status": "가공 완료",
       "source": "frontend/art-source/knight-directions/source.png"
     },
@@ -2099,7 +2143,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "swordsaint.png",
@@ -2162,7 +2206,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "forge.png",
@@ -2225,7 +2269,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "forge.png",
@@ -2288,7 +2332,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "rootcrown.png",
@@ -2351,7 +2395,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "rootcrown.png",
@@ -2413,7 +2457,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knot.png",
@@ -2438,14 +2482,23 @@
     "name": "보스 친구 · 아군 미니 검성",
     "asset_type": "body",
     "priority": "B",
-    "frame_size": [32, 42],
+    "frame_size": [
+      32,
+      42
+    ],
     "frames": 6,
     "columns": 6,
     "rows": 1,
     "mode": "loop",
     "duration_ms": 720,
-    "sheet_size": [192, 42],
-    "source_request_size": [1536, 1024],
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
     "sources": [
       "frontend/src/gameRules.js (miniBossFriend)",
       "backend/src/game/skillEngine.js (miniBossFriend 구역, tag miniKing)"
@@ -2464,7 +2517,7 @@
       "검을 다 휘두른 직후 자세.",
       "검을 거두며 기본 자세로 이어진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2491,14 +2544,23 @@
     "name": "적 아군화 · 영혼 인형",
     "asset_type": "body",
     "priority": "B",
-    "frame_size": [24, 28],
+    "frame_size": [
+      24,
+      28
+    ],
     "frames": 4,
     "columns": 4,
     "rows": 1,
     "mode": "loop",
     "duration_ms": 640,
-    "sheet_size": [96, 28],
-    "source_request_size": [1024, 1024],
+    "sheet_size": [
+      96,
+      28
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
     "sources": [
       "frontend/src/gameRules.js (allyConvert)",
       "backend/src/game/skillEngine.js (soulDoll)"
@@ -2515,7 +2577,7 @@
       "팔을 앞으로 내밀어 공격 직전 자세.",
       "팔을 거두며 기본 자세로 이어진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2542,14 +2604,23 @@
     "name": "운석 내려찍기 · 낙하하는 거대한 검",
     "asset_type": "effect",
     "priority": "B",
-    "frame_size": [48, 64],
+    "frame_size": [
+      48,
+      64
+    ],
     "frames": 6,
     "columns": 6,
     "rows": 1,
     "mode": "once",
     "duration_ms": 540,
-    "sheet_size": [288, 64],
-    "source_request_size": [1536, 1024],
+    "sheet_size": [
+      288,
+      64
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
     "sources": [
       "frontend/src/skillBook.js (meteorSlam)",
       "backend/src/game/skillEngine.js:333"
@@ -2569,7 +2640,7 @@
       "충격파와 파편이 가장 넓게 퍼진다.",
       "박힌 검과 잔여 파편이 흩어진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2639,7 +2710,7 @@
       "뚜껑이 활짝 열리고 안쪽이 밝게 보인다.",
       "열린 상태에서 작은 금빛 조각 몇 개가 튀어 오른다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2695,7 +2766,7 @@
     "frames_description": [
       "칼끝이 위를 향한 넓은 방패형 칼날 한 개. 회전과 위치는 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2757,7 +2828,7 @@
       "불씨가 흩어지며 중심이 어두워진다.",
       "남은 불씨 몇 개가 사라진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2825,7 +2896,7 @@
       "호가 한 바퀴 가까이 돌아 첫 프레임과 비슷해진다.",
       "첫 프레임으로 이어지도록 호의 위치를 맞춘다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2893,7 +2964,7 @@
       "네 번째 칸만큼 돌아 첫 프레임에 가까워진다.",
       "첫 프레임으로 이어지도록 위치를 맞춘다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -2960,7 +3031,7 @@
       "잔 파편만 가장자리로 흩어진다.",
       "마지막 작은 조각 몇 개가 사라진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3027,7 +3098,7 @@
       "불씨가 흩어지며 중심이 어두워진다.",
       "남은 불씨 몇 개가 사라진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3091,7 +3162,7 @@
       "소용돌이가 두 칸 돈다.",
       "소용돌이가 세 칸 돌아 첫 프레임으로 이어진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3152,7 +3223,7 @@
       "240도 굴러 균열이 왼쪽으로 이동한다.",
       "300도 굴러 첫 프레임으로 이어진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3213,7 +3284,7 @@
       "먼지 조각이 사방으로 튄다.",
       "발이 위로 빠지며 먼지가 가라앉는다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3275,7 +3346,7 @@
       "돌 파편과 불씨가 퍼진다.",
       "남은 불씨와 파편이 사라진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3341,7 +3412,7 @@
       "균열이 가늘어지며 닫히기 시작한다.",
       "중앙에서 작은 점만 남고 사라진다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3400,7 +3471,7 @@
       "뚜껑이 활짝 열린다.",
       "색색의 조각이 튀어 오른다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3428,15 +3499,27 @@
     "priority": "A",
     "asset_type": "body",
     "source_kind": "native-pixel",
-    "frame_size": [32, 42],
+    "frame_size": [
+      32,
+      42
+    ],
     "frames": 9,
     "columns": 9,
     "rows": 1,
     "mode": "once",
     "duration_ms": 350,
-    "sheet_size": [288, 42],
-    "sources": ["frontend/art-source/knight-thrust/prepare.py"],
-    "art_references": ["knight.png", "skills/thrust.png", "sabre.png"],
+    "sheet_size": [
+      288,
+      42
+    ],
+    "sources": [
+      "frontend/art-source/knight-thrust/prepare.py"
+    ],
+    "art_references": [
+      "knight.png",
+      "skills/thrust.png",
+      "sabre.png"
+    ],
     "prompt": "prompts/23-knight-thrust.txt",
     "reference": "references/23-knight-thrust.png",
     "reason": "기존 방향별 몸체와 찌르기용으로 그렸던 자세를 공용 시전 모션으로 사용합니다. 뒷모습에서는 어깨받침과 투구가 팔을 가립니다.",
@@ -3453,19 +3536,37 @@
     ],
     "status": "게임 적용 완료",
     "reference_subjects": [
-      {"path": "knight.png", "label": "시전자 · 플레이어 기사", "role": "caster"},
-      {"path": "skills/thrust.png", "label": "찌르기 스킬 아이콘", "role": "style"},
-      {"path": "sabre.png", "label": "게임에서 별도로 그리는 검", "role": "style"}
+      {
+        "path": "knight.png",
+        "label": "시전자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/thrust.png",
+        "label": "찌르기 스킬 아이콘",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "게임에서 별도로 그리는 검",
+        "role": "style"
+      }
     ],
     "reference_context": "기사의 몸체만 그립니다. 일반 시전 자세는 기사가 향한 방향을 쓰며, 찌르기는 검 방향에 맞춥니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽입니다.",
     "processing": {
       "output": "processed/23-knight-thrust.png",
       "preview": "previews/23-knight-thrust.gif",
-      "frame_size": [32, 42],
+      "frame_size": [
+        32,
+        42
+      ],
       "frames": 9,
       "columns": 9,
       "rows": 1,
-      "sheet_size": [288, 42],
+      "sheet_size": [
+        288,
+        42
+      ],
       "status": "가공 완료",
       "source": "frontend/src/assets/pixel/knight-directions.png"
     },
@@ -3483,15 +3584,25 @@
     "priority": "A",
     "asset_type": "body",
     "source_kind": "native-pixel",
-    "frame_size": [32, 42],
+    "frame_size": [
+      32,
+      42
+    ],
     "frames": 9,
     "columns": 9,
     "rows": 1,
     "mode": "once",
     "duration_ms": 1250,
-    "sheet_size": [288, 42],
-    "sources": ["frontend/art-source/knight-fall/prepare.py"],
-    "art_references": ["knight.png"],
+    "sheet_size": [
+      288,
+      42
+    ],
+    "sources": [
+      "frontend/art-source/knight-fall/prepare.py"
+    ],
+    "art_references": [
+      "knight.png"
+    ],
     "prompt": "prompts/24-knight-fall.txt",
     "reference": "references/24-knight-fall.png",
     "reason": "기존 방향별 기사의 투구, 어깨 갑주, 청록색 팔레트를 사용해 사망 시 무릎이 꺾이고 쓰러지는 자세를 직접 편집했습니다.",
@@ -3508,17 +3619,27 @@
     ],
     "status": "게임 적용 완료",
     "reference_subjects": [
-      {"path": "knight.png", "label": "플레이어 · 청록색 기사", "role": "caster"}
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 청록색 기사",
+        "role": "caster"
+      }
     ],
     "reference_context": "기사의 몸체만 표시합니다. 각 방향의 마지막 자세는 결과 화면이 등장할 때까지 유지되고 기존 화면 페이드와 함께 사라집니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 방향입니다.",
     "processing": {
       "output": "processed/24-knight-fall.png",
       "preview": "previews/24-knight-fall.gif",
-      "frame_size": [32, 42],
+      "frame_size": [
+        32,
+        42
+      ],
       "frames": 9,
       "columns": 9,
       "rows": 1,
-      "sheet_size": [288, 42],
+      "sheet_size": [
+        288,
+        42
+      ],
       "status": "가공 완료",
       "source": "frontend/src/assets/pixel/knight-directions.png"
     },
@@ -3536,15 +3657,26 @@
     "priority": "A",
     "asset_type": "body",
     "source_kind": "native-pixel",
-    "frame_size": [32, 42],
+    "frame_size": [
+      32,
+      42
+    ],
     "frames": 9,
     "columns": 9,
     "rows": 1,
     "mode": "once",
     "duration_ms": 260,
-    "sheet_size": [288, 42],
-    "sources": ["frontend/art-source/knight-combat/prepare.py"],
-    "art_references": ["knight.png", "skills/dash.png"],
+    "sheet_size": [
+      288,
+      42
+    ],
+    "sources": [
+      "frontend/art-source/knight-combat/prepare.py"
+    ],
+    "art_references": [
+      "knight.png",
+      "skills/dash.png"
+    ],
     "prompt": "prompts/25-knight-dash.txt",
     "reference": "references/25-knight-dash.png",
     "reason": "기존 기사 투구와 갑주를 재사용하고 질주 중 낮은 자세와 뒤로 젖혀진 망토를 픽셀 단위로 그렸습니다.",
@@ -3561,18 +3693,32 @@
     ],
     "status": "게임 적용 완료",
     "reference_subjects": [
-      {"path": "knight.png", "label": "플레이어 · 청록색 기사", "role": "caster"},
-      {"path": "skills/dash.png", "label": "돌진 베기 스킬 아이콘", "role": "style"}
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 청록색 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/dash.png",
+        "label": "돌진 베기 스킬 아이콘",
+        "role": "style"
+      }
     ],
     "reference_context": "기사의 몸체만 표시합니다. 진행 방향과 실제 돌진 시간에 맞춰 한 번 재생합니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 방향입니다.",
     "processing": {
       "output": "processed/25-knight-dash.png",
       "preview": "previews/25-knight-dash.gif",
-      "frame_size": [32, 42],
+      "frame_size": [
+        32,
+        42
+      ],
       "frames": 9,
       "columns": 9,
       "rows": 1,
-      "sheet_size": [288, 42],
+      "sheet_size": [
+        288,
+        42
+      ],
       "status": "가공 완료",
       "source": "frontend/src/assets/pixel/knight-directions.png"
     },
@@ -3590,15 +3736,25 @@
     "priority": "A",
     "asset_type": "body",
     "source_kind": "native-pixel",
-    "frame_size": [32, 42],
+    "frame_size": [
+      32,
+      42
+    ],
     "frames": 6,
     "columns": 6,
     "rows": 1,
     "mode": "once",
     "duration_ms": 150,
-    "sheet_size": [192, 42],
-    "sources": ["frontend/art-source/knight-combat/prepare.py"],
-    "art_references": ["knight.png"],
+    "sheet_size": [
+      192,
+      42
+    ],
+    "sources": [
+      "frontend/art-source/knight-combat/prepare.py"
+    ],
+    "art_references": [
+      "knight.png"
+    ],
     "prompt": "prompts/26-knight-hurt.txt",
     "reference": "references/26-knight-hurt.png",
     "reason": "기존 피해 표시에 맞춰 기사의 상체가 움츠러드는 자세와 회복 자세를 직접 그렸습니다.",
@@ -3612,17 +3768,27 @@
     ],
     "status": "게임 적용 완료",
     "reference_subjects": [
-      {"path": "knight.png", "label": "피격 대상 · 청록색 기사", "role": "target"}
+      {
+        "path": "knight.png",
+        "label": "피격 대상 · 청록색 기사",
+        "role": "target"
+      }
     ],
     "reference_context": "기사 몸체의 피격 반응입니다. 기존 섬광과 피해 숫자는 게임에서 그립니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 방향입니다.",
     "processing": {
       "output": "processed/26-knight-hurt.png",
       "preview": "previews/26-knight-hurt.gif",
-      "frame_size": [32, 42],
+      "frame_size": [
+        32,
+        42
+      ],
       "frames": 6,
       "columns": 6,
       "rows": 1,
-      "sheet_size": [192, 42],
+      "sheet_size": [
+        192,
+        42
+      ],
       "status": "가공 완료",
       "source": "frontend/src/assets/pixel/knight-directions.png"
     },
@@ -3635,9 +3801,8 @@
     }
   },
   {
-    "id": "85-shuriken-blade",
-    "name": "수리검 변형 · 검날 수리검",
-    "asset_type": "body",
+    "id": "45-dog-walk",
+    "name": "강아지 산책 · 아군 강아지",
     "priority": "B",
     "frame_size": [
       32,
@@ -3647,9 +3812,2621 @@
     "columns": 4,
     "rows": 1,
     "mode": "loop",
-    "duration_ms": 240,
+    "duration_ms": 480,
     "sheet_size": [
       128,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:382",
+      "backend/src/game/batch18.js:39"
+    ],
+    "art_references": [
+      "knight.png",
+      "hound.png"
+    ],
+    "prompt": "prompts/45-dog-walk.txt",
+    "reference": "references/45-dog-walk.png",
+    "reason": "아군 소환수 강아지(dogWalk)는 현재 원형 기호로만 그려져 귀여운 아군 강아지 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 오른앞발과 왼뒷발을 내딛는 달리기.",
+      "2. 네 발이 모이는 중간 자세.",
+      "3. 왼앞발과 오른뒷발을 내딛는 달리기.",
+      "4. 네 발이 살짝 들린 도약 자세."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "hound.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 산책 주인",
+        "role": "caster"
+      },
+      {
+        "path": "hound.png",
+        "label": "프로토타입 참고 · 사냥개 비례",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어를 따라다니며 적을 묶는 아군 강아지입니다. 기존 사냥개(hound)와 달리 적대적이지 않고 밝은 갈색/크림색 털과 파란 목줄을 씁니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "46-hornet-nest",
+    "name": "벌집 건드리기 · 벌집과 말벌",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:388",
+      "backend/src/game/batch18.js:216"
+    ],
+    "art_references": [
+      "knight.png",
+      "flea.png"
+    ],
+    "prompt": "prompts/46-hornet-nest.txt",
+    "reference": "references/46-hornet-nest.png",
+    "reason": "hornetNest는 현재 노란 점으로만 표시되어 말벌 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 날개가 위로 올라간 비행 자세.",
+      "2. 날개가 수평으로 내려온 비행 자세.",
+      "3. 날개가 아래로 꺾이며 꽁무니 침이 강조된 자세.",
+      "4. 다시 날개가 올라가며 첫 프레임으로 이어진다."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "flea.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "flea.png",
+        "label": "프로토타입 참고 · 작은 비행 개체",
+        "role": "style"
+      }
+    ],
+    "reference_context": "적에게 날아가 쏘는 말벌 떼/벌입니다. 노란색과 검은색 줄무늬, 반투명 흰 날개를 씁니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "47-giant-cactus",
+    "name": "거대 선인장 · 가시 선인장",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:389",
+      "backend/src/game/batch18.js:68"
+    ],
+    "art_references": [
+      "knight.png",
+      "stake.png",
+      "rootcrown.png"
+    ],
+    "prompt": "prompts/47-giant-cactus.txt",
+    "reference": "references/47-giant-cactus.png",
+    "reason": "giantCactus는 현재 가시 원형으로만 그려져 선인장 스프라이트가 필요합니다.",
+    "frames_description": [
+      "정지한 거대 선인장 한 그루. 양팔과 뾰족한 가시, 꼭대기의 작은 꽃을 포함합니다."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "stake.png",
+      "rootcrown.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "stake.png",
+        "label": "프로토타입 참고 · 설치물 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "rootcrown.png",
+        "label": "프로토타입 참고 · 식물 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "전장에 소환되어 주변 적을 튕겨내고 출혈을 거는 거대 선인장입니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "48-ufo-abduct",
+    "name": "UFO 납치 · 비행접시",
+    "priority": "B",
+    "frame_size": [
+      48,
+      32
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      192,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:394",
+      "backend/src/game/batch18.js:92"
+    ],
+    "art_references": [
+      "knight.png",
+      "stormray.png"
+    ],
+    "prompt": "prompts/48-ufo-abduct.txt",
+    "reference": "references/48-ufo-abduct.png",
+    "reason": "ufoAbduct의 상공 비행접시 고유 픽셀 아트가 필요합니다.",
+    "frames_description": [
+      "1. 왼쪽부터 반짝이는 돔 아래 불빛.",
+      "2. 불빛이 중앙 왼쪽으로 이동.",
+      "3. 불빛이 중앙 오른쪽으로 이동.",
+      "4. 불빛이 오른쪽 끝까지 이동 후 반복."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "stormray.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "stormray.png",
+        "label": "프로토타입 참고 · 금속/비행체 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "공중에서 나타나 적을 끌어당기는 UFO 비행접시입니다. 광선은 코드로 그리므로 비행접시 본체만 그립니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "49-worm-march",
+    "name": "지렁이 대행진 · 거대 지렁이 마디",
+    "priority": "B",
+    "frame_size": [
+      36,
+      36
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      144,
+      36
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:397",
+      "backend/src/game/batch18.js:101"
+    ],
+    "art_references": [
+      "knight.png",
+      "centipede.png",
+      "segment.png"
+    ],
+    "prompt": "prompts/49-worm-march.txt",
+    "reference": "references/49-worm-march.png",
+    "reason": "wormMarch는 땅에서 솟아오르는 거대 지렁이 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 땅 위로 머리를 내밀어 입을 벌린 모습.",
+      "2. 몸을 구부리며 꿈틀거리는 모습.",
+      "3. 몸을 쭉 뻗어 돌진하는 모습.",
+      "4. 다시 움츠리며 첫 프레임으로 이어진다."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "centipede.png",
+      "segment.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "centipede.png",
+        "label": "프로토타입 참고 · 다절 개체",
+        "role": "style"
+      },
+      {
+        "path": "segment.png",
+        "label": "프로토타입 참고 · 마디 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "땅속을 기어다니며 솟구치는 아군 거대 지렁이입니다. 분홍/흙빛 피부의 지렁이 머리 또는 마디입니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "50-trojan-horse",
+    "name": "트로이의 목마 · 나무 목마",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      96,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/skillBook.js:160",
+      "backend/src/game/batch18.js:228"
+    ],
+    "art_references": [
+      "knight.png",
+      "gatekeeper.png"
+    ],
+    "prompt": "prompts/50-trojan-horse.txt",
+    "reference": "references/50-trojan-horse.png",
+    "reason": "trojanHorse는 현재 단순 원으로만 그려져 나무 목마 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 바퀴 달린 판자 위에 서 있는 닫힌 나무 목마.",
+      "2. 배 부분의 작은 나무 문이 열린 목마."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "gatekeeper.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "gatekeeper.png",
+        "label": "프로토타입 참고 · 중형 오브젝트 비례",
+        "role": "style"
+      }
+    ],
+    "reference_context": "전장에 배치되었다가 열리며 아군/폭발을 내보내는 트로이의 목마입니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "51-ghost-fleet",
+    "name": "유령 선단 · 유령 해적선",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:385",
+      "backend/src/game/batch18.js:55"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/51-ghost-fleet.txt",
+    "reference": "references/51-ghost-fleet.png",
+    "reason": "ghostFleet는 현재 선형 궤적만 그려져 유령선 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 청록빛 돛이 부풀어 오른 유령선.",
+      "2. 파도를 타듯 선체가 살짝 위로 들린다.",
+      "3. 찢어진 돛자락이 뒤로 펄럭인다.",
+      "4. 선체가 수평으로 돌아와 반복된다."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "effects/crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "기존 효과 · 청백색 유령빛 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "화면을 가로질러 적을 쓸어버리는 유령 해적선입니다. 찢어진 돛과 청록빛 선체를 씁니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "52-vending-machine",
+    "name": "자판기 소환 · 자판기",
+    "priority": "B",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      64,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:384",
+      "backend/src/game/batch18.js:48"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png"
+    ],
+    "prompt": "prompts/52-vending-machine.txt",
+    "reference": "references/52-vending-machine.png",
+    "reason": "vendingMachine이 갈색 보물상자(mapdraw.js:2091)로 표시되어 전용 자판기 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 불이 켜진 빨간색·하늘색 음료 자판기.",
+      "2. 아래쪽 배출구가 열리며 살짝 흔들리는 자판기."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "xp-gem.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 소품 · 밝은 색감 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "전장에 나타나 다가오면 보상을 뱉어내는 자판기입니다. 현재 일반 상자와 같은 그림을 써서 전용 자판기가 필요합니다.",
+    "asset_type": "icon"
+  },
+  {
+    "id": "53-anvil-drop",
+    "name": "모루 낙하 · 대장장이 모루",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 280,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:395",
+      "backend/src/game/batch18.js:240"
+    ],
+    "art_references": [
+      "knight.png",
+      "forge.png",
+      "debris.png"
+    ],
+    "prompt": "prompts/53-anvil-drop.txt",
+    "reference": "references/53-anvil-drop.png",
+    "reason": "anvilDrop은 현재 원형 충격파만 그려져 모루 낙하 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 위쪽에서 묵직한 쇠 모루가 수직 낙하하는 모습.",
+      "2. 바닥에 닿으며 양옆으로 불꽃과 충격 파편이 튄다.",
+      "3. 모루가 묵직하게 자리 잡고 파편이 퍼진다.",
+      "4. 파편이 사라지며 모루만 남는다."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "forge.png",
+      "debris.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "forge.png",
+        "label": "프로토타입 참고 · 대장간 쇠 질감",
+        "role": "style"
+      },
+      {
+        "path": "debris.png",
+        "label": "기존 파편 · 충격 파편",
+        "role": "style"
+      }
+    ],
+    "reference_context": "하늘에서 거대한 쇠 모루가 수직 낙하해 적을 내리찍는 이펙트입니다.",
+    "asset_type": "effect"
+  },
+  {
+    "id": "54-snowman-roll",
+    "name": "눈사람 만들기 · 굴러가는 눈사람",
+    "priority": "B",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      160,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:396",
+      "backend/src/game/batch18.js:171"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/frost.png"
+    ],
+    "prompt": "prompts/54-snowman-roll.txt",
+    "reference": "references/54-snowman-roll.png",
+    "reason": "snowmanRoll은 현재 적이 눈사람으로 변하지 않아 전용 눈사람 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 당근 코와 빨간 목도리를 두른 눈사람 정면.",
+      "2. 오른쪽으로 살짝 기울어 구르는 눈사람.",
+      "3. 거꾸로 뒤집히며 구르는 눈사람.",
+      "4. 왼쪽으로 기울어 구르며 첫 프레임으로 이어진다."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "effects/frost.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "effects/frost.png",
+        "label": "기존 냉기 · 흰색/하늘색 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "둔화된 적이 눈사람으로 변해 굴러가는 모습입니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "55-rps-weapons",
+    "name": "가위바위보 검 · 망치와 대검",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      96,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:328",
+      "backend/src/game/skillEngine.js:2385"
+    ],
+    "art_references": [
+      "knight.png",
+      "sabre.png",
+      "duelist-sabre.png"
+    ],
+    "prompt": "prompts/55-rps-weapons.txt",
+    "reference": "references/55-rps-weapons.png",
+    "reason": "rpsSword가 망치/대검 모드로 바뀌어도 무기 스프라이트가 세이버 그대로라 전용 망치·대검 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 바위 모드: 묵직한 은회색·금장 거대 전쟁 망치 (위쪽을 향함).",
+      "2. 보 모드: 넓고 긴 양손 대검 (위쪽을 향함)."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "sabre.png",
+      "duelist-sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 무기 사용자",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 기본 검 · 길이와 각도 기준",
+        "role": "style"
+      },
+      {
+        "path": "duelist-sabre.png",
+        "label": "기존 검 · 금속 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "가위바위보 검 증강이 바위(거대 망치)와 보(거대 대검)로 변신할 때 기존 세이버 대신 그릴 무기 변형 모음입니다.",
+    "asset_type": "weapon"
+  },
+  {
+    "id": "56-bomb-courier",
+    "name": "폭탄 배달부 · 폭탄 소포",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/gameRules.js:386",
+      "backend/src/game/batch18.js:63"
+    ],
+    "art_references": [
+      "knight.png",
+      "bomber.png"
+    ],
+    "prompt": "prompts/56-bomb-courier.txt",
+    "reference": "references/56-bomb-courier.png",
+    "reason": "bombCourier는 현재 폭발 원만 그려져 날아가는 폭탄 배달부 스프라이트가 필요합니다.",
+    "frames_description": [
+      "1. 심지에 불꽃이 튀며 앞으로 기울어진 둥근 폭탄.",
+      "2. 왼쪽 발을 딛고 통통 튀는 폭탄.",
+      "3. 심지 불꽃이 커지며 붉게 달아오른 폭탄.",
+      "4. 오른쪽 발을 딛고 착지하며 반복된다."
+    ],
+    "status": "원본 수령",
+    "style_references": [
+      "bomber.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "bomber.png",
+        "label": "프로토타입 참고 · 폭탄 색감과 심지",
+        "role": "style"
+      }
+    ],
+    "reference_context": "적에게 달려가 자폭하는 작은 폭탄 배달부(태엽 폭탄/폭탄 소포)입니다.",
+    "asset_type": "body"
+  },
+  {
+    "id": "57-synergy-crit",
+    "name": "시너지 아이콘 · 치명",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 치명)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "skills/cross-scar.png",
+      "sabre.png"
+    ],
+    "reason": "치명 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 붉은 급소 과녁을 은빛 단검 끝이 꿰뚫으며 섬광이 터지는 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/exec-circle.png",
+        "label": "처형 표식 · 붉은 과녁 느낌",
+        "role": "style"
+      },
+      {
+        "path": "skills/cross-scar.png",
+        "label": "교차 참격 · 날카로운 섬광 선",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "플레이어 검 · 칼날 금속 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/57-synergy-crit.txt",
+    "reference": "references/57-synergy-crit.png"
+  },
+  {
+    "id": "58-synergy-sword-resonance",
+    "name": "시너지 아이콘 · 검의 공명",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 검의 공명)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/blade-rain.png",
+      "skills/blade-veil.png",
+      "sabre.png"
+    ],
+    "reason": "검의 공명 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 칼날 세 자루가 부채꼴로 모이고 청백색 공명 고리가 잇는 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/blade-rain.png",
+        "label": "칼날 비 · 여러 검의 구도",
+        "role": "style"
+      },
+      {
+        "path": "skills/blade-veil.png",
+        "label": "검 장막 · 청백색 공명 빛",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "플레이어 검 · 칼날 금속 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/58-synergy-sword-resonance.txt",
+    "reference": "references/58-synergy-sword-resonance.png"
+  },
+  {
+    "id": "59-synergy-summoner",
+    "name": "시너지 아이콘 · 소환사",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 소환사)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "sword-turret.png",
+      "skills/decoy.png",
+      "skills/afterimage.png"
+    ],
+    "reason": "소환사 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 작은 영혼 불꽃들이 감싼 보라·민트빛 소환 인장 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "sword-turret.png",
+        "label": "검 포탑 · 소환물 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "skills/decoy.png",
+        "label": "미끼 · 인형·분신 느낌",
+        "role": "style"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "잔영 · 영혼빛 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/59-synergy-summoner.txt",
+    "reference": "references/59-synergy-summoner.png"
+  },
+  {
+    "id": "60-synergy-spin-maniac",
+    "name": "시너지 아이콘 · 회전광",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 회전광)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/accel.png",
+      "skills/crescent.png",
+      "sabre.png"
+    ],
+    "reason": "회전광 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 청록·흰색 회오리 검기 두 줄기가 강하게 소용돌이치는 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/accel.png",
+        "label": "가속 회전 · 소용돌이 색감과 속도선",
+        "role": "style"
+      },
+      {
+        "path": "skills/crescent.png",
+        "label": "초승달 검기 · 휘어진 날끝",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "플레이어 검 · 칼날 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/60-synergy-spin-maniac.txt",
+    "reference": "references/60-synergy-spin-maniac.png"
+  },
+  {
+    "id": "61-synergy-speed-demon",
+    "name": "시너지 아이콘 · 폭주족",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 폭주족)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/dash.png",
+      "skills/blink.png",
+      "knight-dash.png"
+    ],
+    "reason": "폭주족 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 날개 달린 질주 부츠와 고속 바람 속도선이 뻗어 나오는 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/dash.png",
+        "label": "돌진 베기 · 속도선과 색감",
+        "role": "style"
+      },
+      {
+        "path": "skills/blink.png",
+        "label": "점멸 · 번쩍이는 이동 궤적",
+        "role": "style"
+      },
+      {
+        "path": "knight-dash.png",
+        "label": "플레이어 돌진 · 실루엣 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/61-synergy-speed-demon.txt",
+    "reference": "references/61-synergy-speed-demon.png"
+  },
+  {
+    "id": "62-synergy-titan",
+    "name": "시너지 아이콘 · 거신",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 거신)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/giant.png",
+      "skills/iaido.png",
+      "sabre.png"
+    ],
+    "reason": "거신 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 굵은 황금·강철빛 대검이 바위 균열에 내리꽂힌 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/giant.png",
+        "label": "거대 검 · 황금빛 대검 느낌",
+        "role": "style"
+      },
+      {
+        "path": "skills/iaido.png",
+        "label": "발도 · 지면 충격파 빛줄기",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "플레이어 검 · 칼날 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/62-synergy-titan.txt",
+    "reference": "references/62-synergy-titan.png"
+  },
+  {
+    "id": "63-synergy-demolitionist",
+    "name": "시너지 아이콘 · 폭파광",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 폭파광)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/ember-bloom.png",
+      "effects/impact.png",
+      "bomber.png"
+    ],
+    "reason": "폭파광 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 강철 폭탄 코어 뒤로 주황·노랑·흰색 폭발 섬광이 터지는 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/ember-bloom.png",
+        "label": "잿불 꽃 · 폭발 불꽃 색감",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "접촉 충격 · 폭발 파편",
+        "role": "style"
+      },
+      {
+        "path": "bomber.png",
+        "label": "자폭병 · 폭탄 실루엣 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/63-synergy-demolitionist.txt",
+    "reference": "references/63-synergy-demolitionist.png"
+  },
+  {
+    "id": "64-synergy-pyromancer",
+    "name": "시너지 아이콘 · 화염술사",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 화염술사)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/ember-bloom.png",
+      "salamander.png",
+      "forge.png"
+    ],
+    "reason": "화염술사 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 붉은·주황·노랑·흰 핵으로 치솟는 불꽃과 불티 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/ember-bloom.png",
+        "label": "잿불 꽃 · 불꽃 색감",
+        "role": "style"
+      },
+      {
+        "path": "salamander.png",
+        "label": "화로 도롱뇽 · 화염 표현",
+        "role": "style"
+      },
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 과열 불빛",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/64-synergy-pyromancer.txt",
+    "reference": "references/64-synergy-pyromancer.png"
+  },
+  {
+    "id": "65-elite-bladedancer-anim",
+    "name": "종루 검무사 · 회전 검무 애니메이션",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 560,
+    "sheet_size": [
+      96,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 11,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "swordsaint.png",
+      "duelist.png",
+      "sabre.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/65-elite-bladedancer-anim.txt",
+    "reference": "references/65-elite-bladedancer-anim.png",
+    "reference_pinned": true,
+    "reason": "23-elite-bladedancer 확정 디자인 원본(종탑 검무사의 쌍검 춤 자세.png)을 그대로 참고해 4프레임 회전 검무 반복 애니메이션 시트로 제작합니다.",
+    "frames_description": [
+      "첨부 레퍼런스와 같은 정면 기본 자세: 양팔을 좌우로 벌려 쌍곡도를 바깥으로 뻗고 한 발로 중심을 잡으며, 붉은 리본과 치맛자락이 오른쪽으로 가볍게 휘날린다.",
+      "시계 방향으로 상체와 치마를 비튼 자세: 오른손 곡도를 몸 앞쪽으로 크게 쓸어 넘기고 왼손 곡도는 뒤로 젖히며, 포니테일과 붉은 리본이 왼쪽으로 길게 뻗는다.",
+      "회전 중간 자세: 양팔의 쌍곡도를 몸 옆으로 비스듬히 감아 돌리고, 종 모양 치맛자락이 회전력으로 둥글게 펼쳐지며 발끝으로 반 바퀴 돈다.",
+      "회전을 마무리하며 정면으로 돌아오는 자세: 왼손 곡도를 앞쪽 바깥으로 힘차게 펼치고 오른손 곡도를 뒤에서 끌어올리며, 붉은 리본과 치맛자락이 1번 자세로 자연스럽게 이어진다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "swordsaint.png",
+        "label": "종루의 검성 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "duelist.png",
+        "label": "거울 결투가 · 같은 테마 정예",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "검 · 칼날 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "초승달 검기 · 던지는 검기",
+        "role": "style"
+      }
+    ],
+    "reference_context": "23-elite-bladedancer 확정 디자인 원본(종탑 검무사의 쌍검 춤 자세.png)을 직접 레퍼런스로 사용합니다. 캐릭터 디자인·팔레트·픽셀 밀도를 유지한 채 4프레임 2×2 회전 검무 루프 시트로 제작합니다."
+  },
+  {
+    "id": "65-synergy-chronomancer",
+    "name": "시너지 아이콘 · 시간술사",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 시간술사)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/blink.png",
+      "skills/anchor.png",
+      "skills/accel.png"
+    ],
+    "reason": "시간술사 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 황금 테두리 모래시계 안에서 청보라빛 시간 모래가 빛나는 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/blink.png",
+        "label": "점멸 · 푸른빛 시간 왜곡 색감",
+        "role": "style"
+      },
+      {
+        "path": "skills/anchor.png",
+        "label": "닻 · 황금 금속 테두리 명암",
+        "role": "style"
+      },
+      {
+        "path": "skills/accel.png",
+        "label": "가속 · 회전 고리 선",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/65-synergy-chronomancer.txt",
+    "reference": "references/65-synergy-chronomancer.png"
+  },
+  {
+    "id": "66-elite-sabre-sentinel",
+    "name": "사브르 파수꾼",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "swordsaint.png",
+      "duelist.png",
+      "sabre.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/66-elite-sabre-sentinel.txt",
+    "reference": "references/66-elite-sabre-sentinel.png",
+    "reason": "종루의 검성 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "swordsaint.png",
+        "label": "종루의 검성 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "duelist.png",
+        "label": "거울 결투가 · 같은 테마 정예",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "검 · 칼날 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "초승달 검기 · 베기 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 정면 부채꼴 참격 후 반대 방향 연속 베기를 구사하는 검성 테마 정예입니다."
+  },
+  {
+    "id": "67-elite-slag-warden",
+    "name": "슬래그 감시자",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "warden.png",
+      "effects/cannonball.png"
+    ],
+    "prompt": "prompts/67-elite-slag-warden.txt",
+    "reference": "references/67-elite-slag-warden.png",
+    "reason": "용광로 대포 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "warden.png",
+        "label": "사슬 간수 · 중갑 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "effects/cannonball.png",
+        "label": "고철 탄 · 투사체 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 직선 예고 후 쳐내기 가능한 고철 탄을 발사하는 용광로 테마 중갑 정예입니다."
+  },
+  {
+    "id": "68-elite-vent-keeper",
+    "name": "증기 수호자",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "salamander.png",
+      "effects/flame-jet.png"
+    ],
+    "prompt": "prompts/68-elite-vent-keeper.txt",
+    "reference": "references/68-elite-vent-keeper.png",
+    "reason": "용광로 대포 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "salamander.png",
+        "label": "화로 도롱뇽 · 열기 색감",
+        "role": "style"
+      },
+      {
+        "path": "effects/flame-jet.png",
+        "label": "불기둥 · 분사 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 전방에 증기를 뿜고 약점을 노출하는 용광로 테마 정예입니다."
+  },
+  {
+    "id": "69-elite-root-binder",
+    "name": "뿌리 구속자",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "seeder.png",
+      "effects/root-strand.png"
+    ],
+    "prompt": "prompts/69-elite-root-binder.txt",
+    "reference": "references/69-elite-root-binder.png",
+    "reason": "뿌리 왕관 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "seeder.png",
+        "label": "가시 씨앗꾼 · 식물 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "effects/root-strand.png",
+        "label": "뿌리 줄기 · 공격 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 조준한 세 줄의 뿌리 칼날을 순차 발사해 속박하는 뿌리 왕관 테마 정예입니다."
+  },
+  {
+    "id": "70-elite-spore-shepherd",
+    "name": "포자 목자",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "shroom.png",
+      "mender.png",
+      "effects/17-shroom-teleport-mist.png"
+    ],
+    "prompt": "prompts/70-elite-spore-shepherd.txt",
+    "reference": "references/70-elite-spore-shepherd.png",
+    "reason": "뿌리 왕관 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "shroom.png",
+        "label": "균열 버섯 · 포자 색감",
+        "role": "style"
+      },
+      {
+        "path": "mender.png",
+        "label": "봉합 수도사 · 로브 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "effects/17-shroom-teleport-mist.png",
+        "label": "포자 연무 · 독 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 플레이어 주변 세 곳에 독 포자를 연속 낙하시키는 뿌리 왕관 테마 정예입니다."
+  },
+  {
+    "id": "71-elite-gate-marshal",
+    "name": "성문 원수",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "gatekeeper.png",
+      "gatekeeper-b.png",
+      "warden.png",
+      "effects/07-gatekeeper-slam.png"
+    ],
+    "prompt": "prompts/71-elite-gate-marshal.txt",
+    "reference": "references/71-elite-gate-marshal.png",
+    "reason": "쌍둥이 수문장 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "gatekeeper.png",
+        "label": "쌍둥이 수문장 A · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "gatekeeper-b.png",
+        "label": "쌍둥이 수문장 B · 대칭 갑주",
+        "role": "style"
+      },
+      {
+        "path": "warden.png",
+        "label": "사슬 간수 · 중갑 비례",
+        "role": "style"
+      },
+      {
+        "path": "effects/07-gatekeeper-slam.png",
+        "label": "수문장 충격파 · 석재 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 넓은 성문 직선 충격파를 예고 후 방출하는 수문장 테마 정예입니다."
+  },
+  {
+    "id": "72-elite-echo-drummer",
+    "name": "메아리 북지기",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "maestro.png",
+      "bell.png",
+      "resobell.png",
+      "effects/resonance-ripple.png"
+    ],
+    "prompt": "prompts/72-elite-echo-drummer.txt",
+    "reference": "references/72-elite-echo-drummer.png",
+    "reason": "잔향 악단장 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "maestro.png",
+        "label": "잔향 악단장 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "bell.png",
+        "label": "박자 종지기 · 타악기 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "resobell.png",
+        "label": "공명종 · 금빛 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple.png",
+        "label": "공명 파동 · 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 0.48초 간격으로 2연타 원형 메아리 충격파를 울리는 악단장 테마 정예입니다."
+  },
+  {
+    "id": "73-elite-gale-hunter",
+    "name": "질풍 사냥꾼",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "stormray.png",
+      "charger.png",
+      "effects/wind-wisp.png"
+    ],
+    "prompt": "prompts/73-elite-gale-hunter.txt",
+    "reference": "references/73-elite-gale-hunter.png",
+    "reason": "폭풍 가오리 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "charger.png",
+        "label": "돌격수 · 돌진 체형",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "바람 조각 · 질풍 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 화살표 예고 후 고속 활공 돌진을 하는 폭풍 가오리 테마 정예입니다."
+  },
+  {
+    "id": "74-elite-wind-caller",
+    "name": "바람 부름꾼",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "stormray.png",
+      "herald.png",
+      "effects/feather.png",
+      "effects/wind-wisp.png"
+    ],
+    "prompt": "prompts/74-elite-wind-caller.txt",
+    "reference": "references/74-elite-wind-caller.png",
+    "reason": "폭풍 가오리 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "herald.png",
+        "label": "봉화 전령 · 시전자 체형",
+        "role": "style"
+      },
+      {
+        "path": "effects/feather.png",
+        "label": "깃칼 · 투사체 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "바람 조각 · 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 밀쳐내는 바람과 전방 깃칼 3발을 발사하는 폭풍 가오리 테마 정예입니다."
+  },
+  {
+    "id": "75-elite-mortar-hermit",
+    "name": "박격포 소라",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "crab.png",
+      "snail.png",
+      "cannon.png",
+      "effects/cannonball.png"
+    ],
+    "prompt": "prompts/75-elite-mortar-hermit.txt",
+    "reference": "references/75-elite-mortar-hermit.png",
+    "reason": "이동성채 소라게 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "crab.png",
+        "label": "이동성채 소라게 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "snail.png",
+        "label": "서리 달팽이 · 껍데기 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "cannon.png",
+        "label": "대포 부위 · 포신 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/cannonball.png",
+        "label": "포탄 · 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 세 지점에 연속 박격포를 쏘고 약점을 노출하는 이동성채 테마 정예입니다."
+  },
+  {
+    "id": "76-elite-rubble-guard",
+    "name": "잔해 수호자",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "crab.png",
+      "debris.png",
+      "pillar.png"
+    ],
+    "prompt": "prompts/76-elite-rubble-guard.txt",
+    "reference": "references/76-elite-rubble-guard.png",
+    "reason": "이동성채 소라게 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "crab.png",
+        "label": "이동성채 소라게 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "debris.png",
+        "label": "잔해 · 돌덩이 재질",
+        "role": "style"
+      },
+      {
+        "path": "pillar.png",
+        "label": "흙기둥 · 석재 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 양옆에 둔화 잔해 지대를 만들며 접근하는 이동성채 테마 정예입니다."
+  },
+  {
+    "id": "77-elite-rail-ravager",
+    "name": "철로 약탈자",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "centipede.png",
+      "segment.png",
+      "roller.png",
+      "charger.png"
+    ],
+    "prompt": "prompts/77-elite-rail-ravager.txt",
+    "reference": "references/77-elite-rail-ravager.png",
+    "reason": "철갑 지네왕 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철갑 지네왕 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "segment.png",
+        "label": "지네 마디 · 철갑 재질",
+        "role": "style"
+      },
+      {
+        "path": "roller.png",
+        "label": "고철 굴림꾼 · 바퀴/철물",
+        "role": "style"
+      },
+      {
+        "path": "charger.png",
+        "label": "돌격수 · 돌진 실루엣",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 긴 철로 직선 돌진 후 잠시 회복하는 지네왕 테마 정예입니다."
+  },
+  {
+    "id": "78-elite-plate-striker",
+    "name": "강판 타격자",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "centipede.png",
+      "warden.png",
+      "gatekeeper.png"
+    ],
+    "prompt": "prompts/78-elite-plate-striker.txt",
+    "reference": "references/78-elite-plate-striker.png",
+    "reason": "철갑 지네왕 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철갑 지네왕 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "warden.png",
+        "label": "사슬 간수 · 중갑 체형",
+        "role": "style"
+      },
+      {
+        "path": "gatekeeper.png",
+        "label": "쌍둥이 수문장 · 방패/강판 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 플레이어 양옆을 번갈아 두 번 내려치는 지네왕 테마 정예입니다."
+  },
+  {
+    "id": "79-forge-turret",
+    "name": "용광로 화염 포탑",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      36,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      36,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 28,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "cannon.png",
+      "sword-turret.png",
+      "effects/forge-flame.png"
+    ],
+    "prompt": "prompts/79-forge-turret.txt",
+    "reference": "references/79-forge-turret.png",
+    "reason": "용광로 대포 후반에 소환되는 고정형 화염 포탑 부위 스프라이트. 전용 이미지가 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 본체 보스",
+        "role": "style"
+      },
+      {
+        "path": "cannon.png",
+        "label": "대포 · 포신 비례",
+        "role": "style"
+      },
+      {
+        "path": "sword-turret.png",
+        "label": "검 포탑 · 고정 포탑 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-flame.png",
+        "label": "용광로 불꽃 · 화구 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 용광로 대포 후반에 소환되는 고정형 화염 포탑 부위입니다."
+  },
+  {
+    "id": "80-clock-saw",
+    "name": "기계식 검 · 시계톱니",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "frontend/src/skillZoneFx.js:506"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/01-saw-throw.png",
+      "effects/wheel.png"
+    ],
+    "prompt": "prompts/80-clock-saw.txt",
+    "reference": "references/80-clock-saw.png",
+    "reason": "기계식 검 증강이 소환해 회전시키는 시계 톱니바퀴 원판입니다. 현재 도형 다각형으로 그려지는 원판을 전용 픽셀 아트로 교체합니다. 회전은 코드가 처리합니다.",
+    "frames_description": [
+      "정지한 황동·청백색 시계 톱니바퀴 원판과 중앙의 두 시곗바늘 한 개. 회전과 이동은 코드에서 처리합니다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "effects/01-saw-throw.png",
+        "label": "톱날 투척 · 원판 비례",
+        "role": "style"
+      },
+      {
+        "path": "effects/wheel.png",
+        "label": "적 바퀴 · 구별할 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기계식 검 증강이 사용하는 황동·청백색 시계 톱니바퀴 원판과 중앙의 두 시곗바늘입니다. 플레이어는 시전자 맥락 참고이며 캐릭터 본체나 바깥 원형 오라 테두리는 그리지 않습니다."
+  },
+  {
+    "id": "81-dimensional-portal",
+    "name": "차원문 · 포털 소용돌이",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      256,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillZoneFx.js:544"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/03-gravity-core.png",
+      "effects/13-blink-rift.png"
+    ],
+    "prompt": "prompts/81-dimensional-portal.txt",
+    "reference": "references/81-dimensional-portal.png",
+    "reason": "차원문 증강이 생성하는 포털 소용돌이 이펙트입니다. 현재 호 선분과 원으로 그려지는 소용돌이를 바깥 실선 테두리 없는 픽셀 애니메이션으로 교체합니다.",
+    "frames_description": [
+      "청록·보라색 나선 호들이 기본 각도에서 중심 핵을 감싼다.",
+      "나선 호들이 시계 방향으로 회전하며 차원 조각이 안으로 당겨진다.",
+      "호가 한 단계 더 회전하고 중심 핵의 밝은 청록 윤곽이 도드라진다.",
+      "호가 다음 위치로 돌며 첫 프레임으로 자연스럽게 이어진다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "effects/03-gravity-core.png",
+        "label": "중력 우물 · 소용돌이",
+        "role": "style"
+      },
+      {
+        "path": "effects/13-blink-rift.png",
+        "label": "공간 균열 · 색감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "바깥 실선 테두리 없이 회전하는 청록·보라색 차원 소용돌이 중심부입니다. 플레이어는 맥락 참고이며 캐릭터 본체와 외곽 원 테두리는 그리지 않습니다."
+  },
+  {
+    "id": "82-treasure-map-mark",
+    "name": "해적의 보물지도 · 보물 X 표식",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillZoneFx.js:549"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-crown.png",
+      "effects/06-smite-impact.png"
+    ],
+    "prompt": "prompts/82-treasure-map-mark.txt",
+    "reference": "references/82-treasure-map-mark.png",
+    "reason": "해적의 보물지도 증강이 바닥에 표시하는 보물 지점 X 표식입니다. 현재 선분 두 개로 그린 X 표식을 점선 테두리 없는 반짝이는 해적 X 픽셀 애니메이션으로 교체합니다.",
+    "frames_description": [
+      "붉은·황금색 X 표식 왼쪽 위와 오른쪽 아래에서 금빛 불꽃이 반짝인다.",
+      "중앙 교차점이 밝아지고 반짝임이 오른쪽 위와 왼쪽 아래로 옮겨 간다.",
+      "금빛 반짝임이 커졌다가 외곽으로 살짝 퍼진다.",
+      "불꽃이 작아지며 첫 프레임으로 자연스럽게 이어진다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "xp-crown.png",
+        "label": "왕관 보석 · 황금 색감",
+        "role": "style"
+      },
+      {
+        "path": "effects/06-smite-impact.png",
+        "label": "번개 착탄 · 반짝임",
+        "role": "style"
+      }
+    ],
+    "reference_context": "점선 테두리 없이 바닥에 찍힌 붉은·황금색 해적 X 표식과 반짝이는 금빛 불꽃입니다. 플레이어는 맥락 참고이며 캐릭터 본체와 원형 테두리는 그리지 않습니다."
+  },
+  {
+    "id": "83-wisp-escort",
+    "name": "도깨비불 호위 · 도깨비불",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillZoneFx.js:577"
+    ],
+    "art_references": [
+      "knight.png",
+      "lantern.png",
+      "effects/09-local-flame.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/83-wisp-escort.txt",
+    "reference": "references/83-wisp-escort.png",
+    "reason": "도깨비불 호위 증강이 주변에 띄우는 영혼 도깨비불 구체입니다. 현재 단순 원형 채우기로 그려지는 구체를 일렁이는 백청색 도깨비불 픽셀 애니메이션으로 교체합니다.",
+    "frames_description": [
+      "도깨비불의 불꽃 꼬리가 왼쪽으로 살짝 휘며 떠오른다.",
+      "불꽃 꼬리가 중앙 위로 곧게 뻗으며 작은 불티 하나가 떨어져 나간다.",
+      "불꽃 꼬리가 오른쪽으로 휘고 중심 흰빛이 살짝 커진다.",
+      "꼬리가 잦아들며 다시 왼쪽으로 향해 첫 프레임으로 이어진다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "lantern.png",
+        "label": "등불 해파리 · 발광 핵",
+        "role": "style"
+      },
+      {
+        "path": "effects/09-local-flame.png",
+        "label": "국소 불꽃 · 흔들림",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "불씨 · 꼬리",
+        "role": "style"
+      }
+    ],
+    "reference_context": "공중에 떠서 일렁이는 백청색 영혼 도깨비불 구체입니다. 플레이어는 시전자 맥락 참고이며 캐릭터 본체와 원형 오라 테두리는 그리지 않습니다."
+  },
+  {
+    "id": "84-magical-girl-star",
+    "name": "마법소녀 변신 · 별빛 폭발",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      256,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillZoneFx.js:581"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/15-critical-impact.png",
+      "effects/06-smite-impact.png"
+    ],
+    "prompt": "prompts/84-magical-girl-star.txt",
+    "reference": "references/84-magical-girl-star.png",
+    "reason": "마법소녀 변신 증강 발동 시 터지는 별빛 폭발 이펙트입니다. 현재 선분 5개와 원 테두리로 그려지는 효과를 둥근 테두리 없는 오각 별빛 폭발 픽셀 시트로 교체합니다.",
+    "frames_description": [
+      "중앙에 밝은 흰·금색 작은 오각 별 핵이 생기고 짧은 분홍 빛살이 뻗기 시작한다.",
+      "중앙 오각 별빛이 가장 크게 펼쳐지며 다섯 방향으로 별 조각이 튀어나온다.",
+      "중앙 별빛이 뚫리며 다섯 방향의 작은 별 조각과 반짝임이 바깥으로 퍼진다.",
+      "중심이 비고 가장자리에 작은 분홍·금빛 별 조각 몇 개만 남아 사라진다."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어",
+        "role": "caster"
+      },
+      {
+        "path": "effects/15-critical-impact.png",
+        "label": "치명타 섬광 · 방사 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/06-smite-impact.png",
+        "label": "착탄 · 밝은 핵",
+        "role": "style"
+      }
+    ],
+    "reference_context": "둥근 테두리 없이 분홍·금색·흰색 오각 별빛이 퍼지며 작은 별 조각으로 흩어지는 1회 폭발입니다. 플레이어는 맥락 참고이며 캐릭터 본체와 원형 범위 테두리는 그리지 않습니다."
+  },
+  {
+    "id": "66-synergy-dominator",
+    "name": "시너지 아이콘 · 지배자",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 지배자)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/exhaust.png",
+      "warden.png",
+      "magnet.png"
+    ],
+    "reason": "지배자 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 보라빛 중력 핵을 쇠사슬 고리가 X자로 옥죄는 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/exhaust.png",
+        "label": "탈진 · 보라빛 속박 색감",
+        "role": "style"
+      },
+      {
+        "path": "warden.png",
+        "label": "사슬 간수 · 쇠사슬 질감",
+        "role": "style"
+      },
+      {
+        "path": "magnet.png",
+        "label": "자석 골렘 · 중력 파동 느낌",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/66-synergy-dominator.txt",
+    "reference": "references/66-synergy-dominator.png"
+  },
+  {
+    "id": "67-synergy-resolve",
+    "name": "시너지 아이콘 · 불굴",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 불굴)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/barrier.png",
+      "shellback.png",
+      "gatekeeper.png"
+    ],
+    "reason": "불굴 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 황금 테두리의 강철·연두빛 문장 방패 중앙에 빛나는 문양이 새겨진 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/barrier.png",
+        "label": "방벽 · 보호막 색감",
+        "role": "style"
+      },
+      {
+        "path": "shellback.png",
+        "label": "방패 등딱지 · 갑주 명암",
+        "role": "style"
+      },
+      {
+        "path": "gatekeeper.png",
+        "label": "수문장 · 방패 실루엣 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/67-synergy-resolve.txt",
+    "reference": "references/67-synergy-resolve.png"
+  },
+  {
+    "id": "68-synergy-immortal",
+    "name": "시너지 아이콘 · 불사신",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (시너지: 불사신)",
+      "frontend/src/AugmentPicker.js"
+    ],
+    "art_references": [
+      "skills/blood-pact.png",
+      "skills/blood-seal.png",
+      "skills/anchor.png"
+    ],
+    "reason": "불사신 시너지(2/4/6/9) 전용 아이콘입니다. 증강 카드 배지와 보유 시너지 바에 작게 표시됩니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 황금 날개·고리가 감싼 진홍빛 심장과 하얀 생명 광채 엠블럼."
+    ],
+    "status": "원본 수령",
+    "reference_subjects": [
+      {
+        "path": "skills/blood-pact.png",
+        "label": "피의 서약 · 진홍빛 생명 색감",
+        "role": "style"
+      },
+      {
+        "path": "skills/blood-seal.png",
+        "label": "혈인 · 붉은 파동 문양",
+        "role": "style"
+      },
+      {
+        "path": "skills/anchor.png",
+        "label": "생명의 닻 · 밝은 강조점",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 보유 시너지 바에 쓰이는 24×24 정지 아이콘입니다. 기존 스킬 아이콘의 굵은 픽셀 밀도와 외곽선을 맞춥니다.",
+    "prompt": "prompts/68-synergy-immortal.txt",
+    "reference": "references/68-synergy-immortal.png"
+  },
+  {
+    "id": "85-shuriken-blade",
+    "name": "수리검 화신 · 네 갈래 수리검",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
       32
     ],
     "source_request_size": [
@@ -3660,16 +6437,13 @@
       "frontend/src/gameRules.js (shurikenForm)"
     ],
     "art_references": [
-      "sabre.png",
       "knight.png",
+      "sabre.png",
       "effects/crescent.png"
     ],
-    "reason": "수리검 변형 증강이 검을 회전하는 네 갈래 수리검으로 바꿉니다. 기존 검 그림을 회전만 시켜서는 수리검 형태가 나오지 않아 검날 네 개로 이뤄진 몸체를 새로 등록합니다. 프로토타입 참고로 기존 검과 검기 재질을 씁니다. 위치와 회전 속도는 코드가 처리합니다.",
+    "reason": "추가 검의 곧은 날을 네 갈래 수리검으로 교체하는 무기입니다. 실제 자전은 게임 코드가 처리합니다.",
     "frames_description": [
-      "날 끝이 위·오른쪽·아래·왼쪽을 향한다.",
-      "시계 방향으로 22.5도 돈 모습.",
-      "45도 돈 모습.",
-      "67.5도 돈 모습, 다음은 첫 프레임으로 이어진다."
+      "셀 중앙에 작은 축과 위·오른쪽·아래·왼쪽을 향하는 날 네 개가 놓인 정지 자세."
     ],
     "status": "미제작",
     "reference_subjects": [
@@ -3689,14 +6463,14 @@
         "role": "style"
       }
     ],
-    "reference_context": "프로토타입 참고: 전용 수리검이 아직 없어 기존 검(sabre.png)과 검기 재질을 가장 가까운 디자인으로 삼습니다. 플레이어 주위를 도는 검이 변형된 네 갈래 표창 한 개입니다.",
+    "reference_context": "프로토타입 참고. 기존 검과 검기에서 날 모양과 강철 색을 참조합니다. 새 무기의 중심축을 고정하고, 네 날의 간격을 맞춥니다.",
     "prompt": "prompts/85-shuriken-blade.txt",
     "reference": "references/85-shuriken-blade.png"
   },
   {
     "id": "86-nunchuck-blade",
     "name": "쌍절곤 회전 · 사슬 관절 검",
-    "asset_type": "body",
+    "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
       16,
@@ -3719,8 +6493,8 @@
       "frontend/src/gameRules.js (nunchuckSpin)"
     ],
     "art_references": [
-      "sabre.png",
       "knight.png",
+      "sabre.png",
       "effects/shield-break.png"
     ],
     "reason": "쌍절곤 회전 증강의 검 두 자루가 사슬로 이어진 모습입니다. 기존 검 그림에는 관절과 사슬 고리가 없어 짧은 검과 사슬 한 칸이 붙은 몸체를 새로 등록합니다. 사슬의 길이와 회전은 코드가 처리합니다.",
@@ -3751,8 +6525,8 @@
   },
   {
     "id": "87-holy-light-sword",
-    "name": "십자 성검 · 빛의 검",
-    "asset_type": "body",
+    "name": "십자가 성검 · 빛의 검",
+    "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
       18,
@@ -3775,8 +6549,8 @@
       "frontend/src/gameRules.js (crossHolyBlades)"
     ],
     "art_references": [
-      "sabre.png",
       "knight.png",
+      "sabre.png",
       "effects/crescent.png"
     ],
     "reason": "십자 성검 증강이 십자로 배치하는 빛의 검입니다. 기존 검(sabre.png)과 같은 크기·기준점으로 만들되 흰색과 금색 빛의 색 구성으로 구별합니다. 프로토타입 참고로 기존 검을 씁니다. 배치와 회전은 코드가 처리합니다.",
@@ -3874,7 +6648,7 @@
   },
   {
     "id": "89-coin-burst",
-    "name": "돼지 저금통 · 금화 폭발",
+    "name": "피해량 저금통 · 금화 폭발",
     "asset_type": "effect",
     "priority": "B",
     "frame_size": [
@@ -3968,11 +6742,11 @@
       "sabre.png",
       "knight.png"
     ],
-    "reason": "그림자 분신검 증강이 만드는 플레이어 검의 어두운 복제입니다. 기존 검(sabre.png)과 같은 크기·기준점으로 만들되 어두운 색으로 구별하며, 반투명과 위치는 코드가 처리합니다. 프로토타입 참고로 기존 검을 씁니다.",
+    "reason": "현재 효과는 기존 검(sabre.png)의 실루엣을 유지하며 색과 투명도는 코드로 적용합니다. 전용 그림자 검을 제작할 경우 이 규격과 레퍼런스를 사용할 수 있습니다.",
     "frames_description": [
       "칼끝이 위를 향한 어두운 그림자 검 한 자루."
     ],
-    "status": "미제작",
+    "status": "기존 이미지 재사용",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -3991,8 +6765,8 @@
   },
   {
     "id": "91-rear-guard-wing",
-    "name": "후방 호위 날개 · 깃털 칼날",
-    "asset_type": "body",
+    "name": "후방 방어 날개 · 깃털 칼날",
+    "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
       16,
@@ -4015,8 +6789,8 @@
       "frontend/src/gameRules.js (rearGuardWings)"
     ],
     "art_references": [
-      "sabre.png",
       "knight.png",
+      "sabre.png",
       "effects/wind-wisp.png"
     ],
     "reason": "후방 호위 날개 증강이 플레이어 뒤를 지키는 작은 깃털 모양 칼날입니다. 기존 검은 곧은 날이라 깃털 형태가 없어 프로토타입 참고로 검과 바람 소재를 쓰며 위치와 회전은 코드가 처리합니다.",
@@ -4071,8 +6845,8 @@
       "frontend/src/gameRules.js (shieldSatellite)"
     ],
     "art_references": [
-      "sabre.png",
       "knight.png",
+      "sabre.png",
       "effects/shield-break.png"
     ],
     "reason": "방패 위성 증강이 플레이어 주위를 도는 작은 둥근 방패입니다. 가장자리 한쪽이 칼날로 이어진 기존에 없는 형태라 프로토타입 참고로 기존 검과 방패 파열 소재를 씁니다. 회전과 위치는 코드가 처리합니다.",
@@ -4103,7 +6877,7 @@
   },
   {
     "id": "93-moon-blade-crescent",
-    "name": "달빛 칼날 · 초승달 검기",
+    "name": "달의 검 · 보름달 검풍",
     "asset_type": "effect",
     "priority": "B",
     "frame_size": [
@@ -4131,14 +6905,14 @@
       "effects/crescent.png",
       "sabre.png"
     ],
-    "reason": "달빛 칼날 증강이 궤도를 도는 연한 초승달 검기입니다. 기존 초승달 검기(effects/crescent.png)는 청백색 정적 이미지라 달빛 색의 반복 시트를 새로 등록합니다. 궤도 반경과 위치는 코드가 처리합니다.",
+    "reason": "달의 검이 전방위로 펼쳐질 때 밝은 검풍의 두께와 날끝이 살아 움직이는 보름달 형태가 필요합니다. 실제 공격 범위와 지속시간은 장판이 표시합니다.",
     "frames_description": [
-      "초승달이 오른쪽 위에 있다.",
-      "시계 방향으로 한 칸 돈 위치.",
-      "두 칸 돈 위치.",
-      "세 칸 돈 위치.",
-      "네 칸 돈 위치.",
-      "다섯 칸 돌아 첫 프레임으로 이어진다."
+      "중심이 비어 있고 네 방향에 짧은 은백색 검풍 조각이 고르게 놓인다.",
+      "각 조각의 날끝이 조금 길어진다.",
+      "날끝에 짧은 금빛 단면이 생긴다.",
+      "가장 굵은 부분과 금빛 단면이 조각 가운데로 흐른다.",
+      "단면이 약해지고 얇은 날끝이 안쪽으로 굽는다.",
+      "각 조각이 짧아져 첫 프레임으로 이어진다."
     ],
     "status": "미제작",
     "reference_subjects": [
@@ -4158,13 +6932,13 @@
         "role": "style"
       }
     ],
-    "reference_context": "궤도를 도는 달빛 초승달 한 개입니다. 플레이어는 그리지 않으며 달빛 색(연한 금청색)으로 기존 청백색 검기와 구별합니다.",
+    "reference_context": "기사 중심에서 펼쳐지는 보름달 검풍입니다. 초승달 검기의 날끝과 색을 참조하고, 고정된 원형 궤도 위에 열린 검풍 조각을 배치합니다.",
     "prompt": "prompts/93-moon-blade-crescent.txt",
     "reference": "references/93-moon-blade-crescent.png"
   },
   {
     "id": "94-magnet-mark",
-    "name": "자석 검 · 끌림 표식",
+    "name": "자성 검 · 자성 원점 표식",
     "asset_type": "icon",
     "priority": "B",
     "frame_size": [
@@ -4189,10 +6963,11 @@
     ],
     "art_references": [
       "knight.png",
+      "enemy.png",
       "magnet.png",
       "effects/spark.png"
     ],
-    "reason": "자석 검 증강으로 끌려오는 적의 머리 위에 표시하는 작은 말굽자석 표식입니다. 기존 자석 몬스터(magnet.png)의 색을 참고해 반복 아이콘으로 등록합니다. 표시 위치와 시간은 코드가 처리합니다.",
+    "reason": "본체 검에 맞아 자성을 띤 적이 주변 적을 끌어당깁니다. 당김의 중심인 피격 대상에만 작은 말굽자석 표식을 표시합니다.",
     "frames_description": [
       "말굽자석 아래 인력 호가 가장 바깥에 있다.",
       "호가 한 칸 안쪽으로 모인다.",
@@ -4207,6 +6982,11 @@
         "role": "caster"
       },
       {
+        "path": "enemy.png",
+        "label": "피격 대상 · 기본 적",
+        "role": "target"
+      },
+      {
         "path": "magnet.png",
         "label": "기존 자석 · 색과 형태",
         "role": "style"
@@ -4217,7 +6997,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "끌려오는 적의 머리 위에 겹쳐 표시하는 작은 자석 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.",
+    "reference_context": "본체 검에 맞아 주변 적을 끌어당기는 대상의 머리 위 표식입니다. 붉은색과 은색 말굽 끝 아래의 작은 인력 호가 안으로 모입니다.",
     "prompt": "prompts/94-magnet-mark.txt",
     "reference": "references/94-magnet-mark.png"
   },
@@ -4282,7 +7062,7 @@
   },
   {
     "id": "96-elemental-reaction",
-    "name": "원소 반응 · 과부하·융해·초전도·삼원소 폭발",
+    "name": "원소 반응 · 폭발 3종과 초전도 착탄",
     "asset_type": "effect",
     "priority": "B",
     "frame_size": [
@@ -4307,17 +7087,18 @@
     ],
     "art_references": [
       "knight.png",
+      "enemy.png",
       "effects/forge-flame.png",
       "effects/frost.png",
       "effects/spark.png",
       "effects/impact.png"
     ],
-    "reason": "원소 반응 증강 네 가지가 터뜨리는 반응 폭발입니다. 한 시트에 4행(과부하·융해·초전도·삼원소) 6프레임씩 배치해 행으로 반응을 고르며, 기존 불꽃·서리·번개 소재의 색을 참고합니다. 크기와 피해 판정은 코드가 처리합니다.",
+    "reason": "과부하·융해·삼원소 폭발과 초전도 적용 순간을 같은 격자로 구성합니다. 초전도는 피격 대상에게만 붙는 짧은 착탄입니다. 실제 피해 범위와 효과 시간은 코드에서 표시합니다.",
     "frames_description": [
-      "1행 과부하(불꽃+번개, 주황·보라) 1~6: 작은 점에서 터져 가장 크게 퍼진 뒤 흩어진다.",
-      "2행 융해(불꽃+얼음, 주황·청록) 1~6: 증기와 물방울이 퍼진다.",
-      "3행 초전도(얼음+번개, 청록·보라) 1~6: 얼음 조각과 번개가 갈라진다.",
-      "4행 삼원소(세 원소 모두) 1~6: 세 색이 섞여 가장 크게 터진다."
+      "1행 과부하 1~6. 주황 핵 → 보랏빛 번개 가지 → 방사형 불꽃 → 가장 큰 불꽃 → 갈라진 불꽃 → 짧은 불씨.",
+      "2행 융해 1~6. 서리 접점 → 뜨거운 증기 → 청록 물방울 → 크게 열린 증기 → 성긴 물방울 → 짧은 연무.",
+      "3행 초전도 1~6. 청백 접점 → 얼음에 가는 금 → 보라색 전기 가지 → 갈라진 얼음 두 조각 → 끝 불꽃 → 접점 소멸. 중앙에 작게 유지한다.",
+      "4행 삼원소 1~6. 백색 핵 → 주황 불꽃·혈홍 파편·청백 서리 세 갈래 → 큰 세 갈래 → 갈라진 조각 → 작은 파편 → 짧은 잔불."
     ],
     "status": "미제작",
     "reference_subjects": [
@@ -4325,6 +7106,11 @@
         "path": "knight.png",
         "label": "플레이어 · 사용자",
         "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "피격 대상 · 기본 적",
+        "role": "target"
       },
       {
         "path": "effects/forge-flame.png",
@@ -4347,13 +7133,13 @@
         "role": "style"
       }
     ],
-    "reference_context": "네 가지 원소 반응 폭발을 4행으로 나열한 시트입니다. 플레이어와 적은 그리지 않습니다.",
+    "reference_context": "행마다 독립된 연출입니다. 과부하, 융해, 초전도, 삼원소 순으로 배치합니다. 초전도는 작은 얼음 접점에서, 삼원소는 화염·혈홍 파편·서리에서 읽혀야 합니다.",
     "prompt": "prompts/96-elemental-reaction.txt",
     "reference": "references/96-elemental-reaction.png"
   },
   {
     "id": "97-stagger-mark",
-    "name": "기절·방어 붕괴 · 금 간 방패 표식",
+    "name": "보스 무력화·방패 뚫기 · 금 간 방패 표식",
     "asset_type": "icon",
     "priority": "B",
     "frame_size": [
@@ -4378,6 +7164,8 @@
     ],
     "art_references": [
       "knight.png",
+      "swordsaint.png",
+      "shellback.png",
       "effects/shield-break.png",
       "effects/crescent.png"
     ],
@@ -4396,6 +7184,16 @@
         "role": "caster"
       },
       {
+        "path": "swordsaint.png",
+        "label": "검성 · 무력화 대상",
+        "role": "target"
+      },
+      {
+        "path": "shellback.png",
+        "label": "방패 딱정벌레 · 방어 파괴 대상",
+        "role": "target"
+      },
+      {
         "path": "effects/shield-break.png",
         "label": "기존 방패 파열 · 깨지는 조각",
         "role": "style"
@@ -4406,7 +7204,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "적의 머리 위에 겹쳐 표시하는 금이 간 방패 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.",
+    "reference_context": "적의 머리 위에 겹쳐 표시하는 금이 간 방패 표식 한 개입니다. 적과 플레이어는 그리지 않습니다. 방어가 깨지는 적과 보스는 표시 위치와 크기 참고용입니다.",
     "prompt": "prompts/97-stagger-mark.txt",
     "reference": "references/97-stagger-mark.png"
   },
@@ -4539,7 +7337,7 @@
     "columns": 4,
     "rows": 2,
     "mode": "loop",
-    "duration_ms": 1280,
+    "duration_ms": 640,
     "sheet_size": [
       160,
       80
@@ -4576,5 +7374,1148 @@
     "reference_context": "바닥에 놓인 납작한 원판 발판 두 종류입니다. 1행은 청록, 2행은 노랑이며 형태는 같습니다. 플레이어는 그리지 않습니다.",
     "prompt": "prompts/100-jump-pad.txt",
     "reference": "references/100-jump-pad.png"
+  },
+  {
+    "id": "101-solar-pillar",
+    "name": "화염술사 · 태양 불기둥",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      48,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 420,
+    "sheet_size": [
+      144,
+      160
+    ],
+    "source_request_size": [
+      1152,
+      1280
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (화염술사 9단계)",
+      "backend/src/game/skillEngine.js (synSolarPillar)",
+      "frontend/src/mapdraw.js (synSolarPillar)"
+    ],
+    "art_references": [
+      "knight.png",
+      "enemy.png",
+      "effects/flame-jet.png",
+      "effects/06-smite-impact.png"
+    ],
+    "reason": "과열된 적에게 내려오는 불기둥의 밝은 기둥과 착지 불꽃을 가로·세로 직사각형 대신 구별되는 형태로 표현합니다.",
+    "frames_description": [
+      "위쪽에 작고 희게 뭉친 태양 불씨가 나타난다.",
+      "가는 백색 불줄기가 수직 아래로 뻗는다.",
+      "하단 접점에서 주황 불꽃이 갈라지며 세로 기둥이 가장 두꺼워진다.",
+      "흰 중심이 가늘어지며 양쪽 세로 불줄기가 끊어지기 시작한다.",
+      "기둥이 작은 불씨로 갈라지고 하단에 짧은 잿불이 남는다.",
+      "하단 접점 위에 소수의 작은 잿불만 남는다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "피격 대상 · 기본 적",
+        "role": "target"
+      },
+      {
+        "path": "effects/flame-jet.png",
+        "label": "불숨 · 불꽃 가닥",
+        "role": "style"
+      },
+      {
+        "path": "effects/06-smite-impact.png",
+        "label": "벼락 착탄 · 흰 충격점",
+        "role": "style"
+      }
+    ],
+    "reference_context": "타격 지점은 모든 셀의 아래쪽 중앙에 고정합니다. 하늘에서 내려오는 백금색 불기둥과 주황색 파열만 그립니다. 기사와 적은 배치 참고용입니다. 지면 원형 범위는 그리지 않습니다.",
+    "prompt": "prompts/101-solar-pillar.txt",
+    "reference": "references/101-solar-pillar.png"
+  },
+  {
+    "id": "102-summoner-command-mark",
+    "name": "소환사 · 지휘 표식",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "AUGMENT_PLAN.md (소환사 6단계)",
+      "frontend/src/mapdraw.js (commandMarked)"
+    ],
+    "art_references": [
+      "knight.png",
+      "enemy.png",
+      "banner-flag.png",
+      "effects/04-blood-seal.png"
+    ],
+    "reason": "소환물이 집중 공격할 적을 표시합니다. 붉은 혈인과 구별되는 보라색 지휘 문양이 필요합니다.",
+    "frames_description": [
+      "위에는 작은 보라 깃발, 아래에는 적을 가리키는 흰색 쐐기를 배치한 단일 표식."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "피격 대상 · 기본 적",
+        "role": "target"
+      },
+      {
+        "path": "banner-flag.png",
+        "label": "깃발 · 지휘 문양 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/04-blood-seal.png",
+        "label": "혈인 · 표식 크기 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "피격 대상 머리 위에 붙는 뾰족한 보라색 지휘 문양입니다. 작은 깃발 모양과 아래를 향하는 흰 쐐기의 실루엣을 유지합니다. 글자나 원형 테두리는 그리지 않습니다.",
+    "prompt": "prompts/102-summoner-command-mark.txt",
+    "reference": "references/102-summoner-command-mark.png"
+  },
+  {
+    "id": "103-magical-girl-heart",
+    "name": "마법소녀 변신 · 하트 투사체",
+    "asset_type": "projectile",
+    "priority": "A",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "sources": [
+      "backend/src/game/batch18.js (magicalGirl, heart)",
+      "frontend/src/skillZoneFx.js (magicalGirl)"
+    ],
+    "art_references": [
+      "knight.png",
+      "skills/blood-pact.png",
+      "effects/15-critical-impact.png"
+    ],
+    "reason": "기존 84번은 별빛 폭발 소재입니다. 변신 중 여러 방향으로 발사되는 탄에는 움직이는 별빛과 구별되는 작은 하트 실루엣이 필요합니다.",
+    "frames_description": [
+      "위쪽에 날카로운 꼭짓점이 있고 아래쪽에 두 둥근 어깨가 있는 위를 향한 하트 한 개."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "skills/blood-pact.png",
+        "label": "피의 서약 · 하트 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "effects/15-critical-impact.png",
+        "label": "치명타 섬광 · 밝은 강조",
+        "role": "style"
+      }
+    ],
+    "reference_context": "하트 하나의 꼭짓점을 위로 향하게 하고 두 둥근 어깨와 가운데 홈을 아래에 둡니다. 분홍 몸체에 금색과 흰색을 작은 강조로 씁니다. 비행·회전·잔상과 착탄은 코드와 별도 소재로 표현합니다.",
+    "prompt": "prompts/103-magical-girl-heart.txt",
+    "reference": "references/103-magical-girl-heart.png"
+  },
+  {
+    "id": "104-forge-slag-projectile",
+    "name": "용광로 대포·고철 포수·슬래그 감시자 · 슬래그 투사체",
+    "asset_type": "projectile",
+    "priority": "A",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (forge, scrapper, slag)",
+      "backend/src/game/bossElites.js (slagWarden, slag)",
+      "frontend/src/mapdraw.js (PROJECTILE_ART)"
+    ],
+    "art_references": [
+      "forge.png",
+      "effects/cannonball.png",
+      "effects/forge-slam.png"
+    ],
+    "reason": "용광로 대포·고철 포수·슬래그 감시자가 발사하는 슬래그가 일반 원형 탄으로 표시됩니다. 검게 굳은 껍질과 밝은 과열 틈의 공용 실루엣이 필요합니다.",
+    "frames_description": [
+      "검은 불규칙 광물 덩어리에 짧은 주황 용융 금 두 줄이 갈라져 있다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/cannonball.png",
+        "label": "철구 · 투사체 밀도",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-slam.png",
+        "label": "용융 파편 · 슬래그 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "용광로 대포는 실제 시전자입니다. 고철 포수와 슬래그 감시자는 전용 몸체가 적용될 때까지 프로토타입 참고로 용광로 대포 갑주를 봅니다. 탄 하나만 그립니다. 비행 경로와 착탄은 별도입니다.",
+    "prompt": "prompts/104-forge-slag-projectile.txt",
+    "reference": "references/104-forge-slag-projectile.png"
+  },
+  {
+    "id": "105-phoenix-flight-animation",
+    "name": "불사조 검무 · 날갯짓",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      48,
+      56
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 280,
+    "sheet_size": [
+      96,
+      112
+    ],
+    "source_request_size": [
+      960,
+      1120
+    ],
+    "sources": [
+      "frontend/src/skillZoneFx.js (phoenix)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/phoenix.png"
+    ],
+    "reason": "고정된 불사조 그림이 검무 선단을 따라 이동합니다. 짧은 이동 중에도 불꽃 날개가 한 번 펴졌다 접히도록 기존 그림을 확장합니다.",
+    "frames_description": [
+      "날개가 앞으로 모여 몸통 뒤로 깃이 흐른다.",
+      "날개 끝이 좌우로 펼쳐지기 시작한다.",
+      "불꽃 날개가 가장 넓게 펴지고 깃 사이가 선명하다.",
+      "날개가 몸통 가까이 접혀 첫 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/phoenix.png",
+        "label": "기존 불사조 · 실루엣과 팔레트",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기존 불사조의 머리는 위쪽을 향하고 몸통 중심과 꼬리 축은 고정합니다. 날개 폭과 불꽃 깃만 바뀝니다. 이동·회전·뒤쪽 검기 궤적은 코드가 처리합니다.",
+    "prompt": "prompts/105-phoenix-flight-animation.txt",
+    "reference": "references/105-phoenix-flight-animation.png"
+  },
+  {
+    "id": "106-war-banner-wave-animation",
+    "name": "전투 깃발 · 천 펄럭임",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      48,
+      56
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      96,
+      112
+    ],
+    "source_request_size": [
+      960,
+      1120
+    ],
+    "sources": [
+      "frontend/src/skillZoneFx.js (warBanner)",
+      "EFFECT_IMAGE_PLAN.md (banner-flag 재사용)"
+    ],
+    "art_references": [
+      "knight.png",
+      "banner-flag.png"
+    ],
+    "reason": "전투 깃발에 기존 깃발의 형태를 쓰고, 천만 바람에 접혔다 펴지는 작은 루프를 추가합니다.",
+    "frames_description": [
+      "천이 오른쪽으로 펼쳐져 있다.",
+      "천의 가운데가 볼록해지고 끝이 조금 올라간다.",
+      "천 끝이 안으로 접혀 깃폭이 가장 짧아진다.",
+      "천 끝이 아래쪽으로 풀리며 첫 프레임의 너비로 돌아온다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "banner-flag.png",
+        "label": "기존 깃발 · 천과 깃대 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기존 깃발 비례를 유지하며 천은 아군용 청록색입니다. 깃대 밑동과 연결점은 고정하고 자유단만 움직입니다. 버프 범위와 지면 표식은 게임 코드에서 표시합니다.",
+    "prompt": "prompts/106-war-banner-wave-animation.txt",
+    "reference": "references/106-war-banner-wave-animation.png"
+  },
+  {
+    "id": "107-seed-trap-open-animation",
+    "name": "가시 씨앗꾼 · 가시 덫 전개",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      56,
+      56
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      112,
+      112
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (seedTrap)",
+      "frontend/src/mapdraw.js (drawHazardArt)"
+    ],
+    "art_references": [
+      "seeder.png",
+      "effects/seed-trap.png",
+      "effects/seed.png"
+    ],
+    "reason": "가시 덫은 현재 같은 PNG를 확대하며 활성화됩니다. 씨앗 껍질이 벌어지고 가시가 밖으로 펴지는 단계를 추가합니다.",
+    "frames_description": [
+      "지면에 닫힌 얕은 씨앗 껍질이 놓인다.",
+      "껍질 봉합선이 갈라지고 작은 가시 끝이 보인다.",
+      "굵은 가시가 사방으로 뻗으며 껍질이 벌어진다.",
+      "가시가 완전히 펴져 기존 덫 실루엣에 안착한다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "seeder.png",
+        "label": "가시 씨앗꾼 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/seed-trap.png",
+        "label": "기존 가시 덫 · 최종 프레임 기준",
+        "role": "style"
+      },
+      {
+        "path": "effects/seed.png",
+        "label": "기존 씨앗 · 닫힌 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "셀 중앙의 뿌리 밑동을 고정하고 마지막 프레임의 가시 실루엣을 기존 덫과 맞춥니다. 마지막 프레임은 덫이 유지되는 동안 고정할 수 있게 완전히 열린 모습으로 그립니다.",
+    "prompt": "prompts/107-seed-trap-open-animation.txt",
+    "reference": "references/107-seed-trap-open-animation.png"
+  },
+  {
+    "id": "108-forge-slam-animation",
+    "name": "용광로 대포 · 모루 강타 파열",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (forgeSlam)",
+      "frontend/src/mapdraw.js (drawHazardArt)"
+    ],
+    "art_references": [
+      "forge.png",
+      "effects/forge-slam.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "reason": "용광로 강타의 고정 용융 파편을 짧은 접촉, 슬래그 분출, 붕괴로 나눠 적 공격 타이밍을 읽기 쉽게 만듭니다.",
+    "frames_description": [
+      "중앙에 밝은 접촉점이 찍힌다.",
+      "작은 용융 틈이 갈라진다.",
+      "세 덩어리가 접점 위로 솟는다.",
+      "큰 슬래그 조각이 옆으로 갈라진다.",
+      "작은 파편에 짧은 주황 잔광이 남는다.",
+      "얼룩 없이 짧은 주황 파편만 남는다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/forge-slam.png",
+        "label": "기존 모루 강타 · 용융 파편",
+        "role": "style"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "공용 폭발 · 충격 흐름",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기존 모루 강타 그림의 뜨거운 금속색과 각진 덩어리를 유지합니다. 중앙 접점 고정. 타격 경계, 예고, 일반 폭발 전체는 별도로 그립니다.",
+    "prompt": "prompts/108-forge-slam-animation.txt",
+    "reference": "references/108-forge-slam-animation.png"
+  },
+  {
+    "id": "109-centipede-burrow-strike-animation",
+    "name": "철갑 지네왕 · 마디 연쇄 타격 파열",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      128,
+      96
+    ],
+    "source_request_size": [
+      1280,
+      960
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (burrowStrike)",
+      "frontend/src/mapdraw.js (drawHazardArt)"
+    ],
+    "art_references": [
+      "centipede.png",
+      "segment.png",
+      "effects/burrow-strike.png"
+    ],
+    "reason": "마디마다 터지는 기존 흙 파열을 땅이 벌어지고 파편이 가라앉는 짧은 동작으로 확장합니다.",
+    "frames_description": [
+      "흙에 짧은 가로 금이 생긴다.",
+      "가운데에서 큰 각진 흙 조각이 솟는다.",
+      "높이가 낮아지고 양쪽으로 두꺼운 돌 조각이 갈라진다.",
+      "짧은 흙 조각 몇 개가 아래로 떨어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철지네 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "segment.png",
+        "label": "실제 철지네 마디",
+        "role": "caster"
+      },
+      {
+        "path": "effects/burrow-strike.png",
+        "label": "기존 파열 · 흙과 파편의 실루엣",
+        "role": "style"
+      }
+    ],
+    "reference_context": "현재 파열 PNG의 적갈색과 돌 윤곽을 유지합니다. 갈라지는 접점은 셀 아래 중앙에 고정합니다. 철지네 본체, 마디, 예고와 다음 타격 위치는 포함하지 않습니다.",
+    "prompt": "prompts/109-centipede-burrow-strike-animation.txt",
+    "reference": "references/109-centipede-burrow-strike-animation.png"
+  },
+  {
+    "id": "110-alchemist-potion-splash-animation",
+    "name": "궤도 연금술사 · 물약 액체 파편",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      56,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      112,
+      96
+    ],
+    "source_request_size": [
+      1120,
+      960
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (potionSplash)",
+      "frontend/src/mapdraw.js (drawHazardAccents)"
+    ],
+    "art_references": [
+      "alchemist.png",
+      "effects/potion-splash.png"
+    ],
+    "reason": "수축하는 연금술 고리에 반복 배치하는 약액 조각의 액면과 작은 방울에 움직임을 추가합니다.",
+    "frames_description": [
+      "낮고 길쭉한 액체 덩이와 곁에 붙은 작은 방울.",
+      "왼쪽에서 얇은 액체 혀가 솟고 작은 방울이 분리된다.",
+      "오른쪽으로 액체가 접히며 얕은 물방울이 보인다.",
+      "액체 혀가 낮아지고 방울이 본체 가까이로 돌아온다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "alchemist.png",
+        "label": "궤도 연금술사 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/potion-splash.png",
+        "label": "기존 약액 파편 · 실루엣과 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기존 파편 하나의 약액 색과 밝은 유리 가장자리를 유지합니다. 파편 중심은 고정하고 액체만 잔물결을 만듭니다. 원형 공격 고리와 안전 틈은 코드로 표현합니다.",
+    "prompt": "prompts/110-alchemist-potion-splash-animation.txt",
+    "reference": "references/110-alchemist-potion-splash-animation.png"
+  },
+  {
+    "id": "111-guardian-orb-core-animation",
+    "name": "수호 구슬 · 핵 맥동",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 440,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js (paintOrb, guardianOrb)",
+      "frontend/src/effectArt.js (guardianOrb)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/20-guardian-orb.png"
+    ],
+    "reason": "기존 수호 구슬의 외곽을 유지한 채 내부 핵이 작은 결정처럼 모이고 갈라지는 반복 프레임을 추가합니다.",
+    "frames_description": [
+      "가운데 작은 청백 결정으로 모인다.",
+      "결정에서 짧은 빛의 각이 좌우로 갈라진다.",
+      "짧은 각이 위아래로 퍼지고 중심이 좁아진다.",
+      "갈라진 각이 안으로 접혀 첫 프레임에 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/20-guardian-orb.png",
+        "label": "기존 수호 구슬 · 외곽과 팔레트",
+        "role": "style"
+      }
+    ],
+    "reference_context": "각 셀에서 기존 구슬 외곽과 전체 밝기를 유지합니다. 내부의 청백색 핵만 움직이며, 궤도·발사·충돌은 코드에서 표현합니다. 외곽 오라나 주변 입자는 넣지 않습니다.",
+    "prompt": "prompts/111-guardian-orb-core-animation.txt",
+    "reference": "references/111-guardian-orb-core-animation.png"
+  },
+  {
+    "id": "112-vent-keeper-steam",
+    "name": "증기 수호자 · 압축 증기 분사",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      40
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 420,
+    "sheet_size": [
+      192,
+      80
+    ],
+    "source_request_size": [
+      1536,
+      640
+    ],
+    "sources": [
+      "backend/src/game/bossElites.js (ventKeeper)"
+    ],
+    "art_references": [
+      "forge.png",
+      "knight.png",
+      "effects/flame-jet.png",
+      "effects/17-shroom-teleport-mist.png"
+    ],
+    "reason": "증기 수호자의 전방 분사가 범위 도형으로만 보입니다. 화염 분사와 구별될 응축 증기와 물방울이 필요합니다.",
+    "frames_description": [
+      "분사구에서 얇은 흰 줄기가 나온다.",
+      "앞쪽에서 증기 덩어리가 두 갈래로 갈라진다.",
+      "먼 쪽이 부풀고 차가운 물방울이 분리된다.",
+      "증기의 두꺼운 마디가 오른쪽으로 흘러간다.",
+      "바깥쪽 증기가 흩어지고 짧은 안쪽 줄기가 남는다.",
+      "가느다란 증기 줄기가 다시 첫 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 갑주 · 수호자 프로토타입 참고",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/flame-jet.png",
+        "label": "분사구의 고정 기준",
+        "role": "style"
+      },
+      {
+        "path": "effects/17-shroom-teleport-mist.png",
+        "label": "덩어리진 연무",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고. 전용 몸체가 적용되기 전에는 용광로 갑주의 분사구 재질을 봅니다. 왼쪽 중앙의 분사 원점을 고정하고 오른쪽으로 뭉친 회백색 증기와 청백 물방울을 보냅니다. 공격 부채꼴 전체는 그리지 않습니다.",
+    "prompt": "prompts/112-vent-keeper-steam.txt",
+    "reference": "references/112-vent-keeper-steam.png"
+  },
+  {
+    "id": "113-spore-shepherd-spore-impact",
+    "name": "포자 목자 · 독 포자 낙하 파열",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      960,
+      960
+    ],
+    "sources": [
+      "backend/src/game/bossElites.js (sporeShepherd)"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "knight.png",
+      "effects/seed.png",
+      "effects/17-shroom-teleport-mist.png"
+    ],
+    "reason": "세 차례 낙하하는 독 포자의 개별 착탄을 보여 줍니다. 일반 독 기포와 구별되는 갈라진 포자 껍질과 짧은 황록색 포자 구름이 필요합니다.",
+    "frames_description": [
+      "작고 뾰족한 포자 껍질이 접점에 닿는다.",
+      "외피 두 쪽이 갈라지며 황록 점이 모여 튀어나온다.",
+      "두 외피 조각 바깥으로 둥근 포자 덩어리가 넓어진다.",
+      "성긴 작은 포자가 중심 위에만 남는다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 목자 프로토타입 참고",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 피격 대상",
+        "role": "target"
+      },
+      {
+        "path": "effects/seed.png",
+        "label": "씨앗 · 닫힌 외피",
+        "role": "style"
+      },
+      {
+        "path": "effects/17-shroom-teleport-mist.png",
+        "label": "포자 연무 · 분산 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고. 포자 목자의 전용 몸체가 적용되기 전에는 뿌리 왕관의 나무·이끼 질감을 봅니다. 바닥 접점은 셀 중앙에 고정하고, 실제 경고 원과 연속 낙하 순서는 그리지 않습니다.",
+    "prompt": "prompts/113-spore-shepherd-spore-impact.txt",
+    "reference": "references/113-spore-shepherd-spore-impact.png"
+  },
+  {
+    "id": "114-rail-charge-sparks",
+    "name": "철로 돌진 · 궤도 마찰 불꽃",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      48,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 240,
+    "sheet_size": [
+      96,
+      48
+    ],
+    "source_request_size": [
+      960,
+      480
+    ],
+    "sources": [
+      "backend/src/game/bossElites.js (railRavager)",
+      "backend/src/game/bestiary.js (railCrawler)"
+    ],
+    "art_references": [
+      "centipede.png",
+      "segment.png",
+      "effects/spark.png"
+    ],
+    "reason": "돌진 중인 철로 약탈자와 철로 지네의 발밑에서 마찰로 튀는 짧은 불꽃을 공용으로 씁니다. 검풍과 활공 궤적의 공기 표현과 구별합니다.",
+    "frames_description": [
+      "오른쪽 마찰점에 주황 불똥 두 줄이 생긴다.",
+      "길고 밝은 가지가 왼쪽으로 튄다.",
+      "긴 가지가 픽셀 조각으로 갈라진다.",
+      "짧은 새 불똥이 접점에 붙어 처음으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철갑 갑주 · 돌진 적 프로토타입 참고",
+        "role": "caster"
+      },
+      {
+        "path": "segment.png",
+        "label": "철지네 마디 · 마찰 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "불똥 · 색과 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고. 돌진 적의 금속 형태는 철갑 지네왕의 갑주를 참조합니다. 오른쪽 접점에서 왼쪽으로 짧은 주황 불꽃이 갈라집니다. 철로·예고 화살표·적 본체는 그리지 않습니다.",
+    "prompt": "prompts/114-rail-charge-sparks.txt",
+    "reference": "references/114-rail-charge-sparks.png"
+  },
+  {
+    "id": "115-forge-flame-line-animation",
+    "name": "용광로 대포·풀무 대장장이 · 지면 화염선",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 240,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      1536,
+      384
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (forgeFlame)",
+      "frontend/src/mapdraw.js (drawHazardArt)"
+    ],
+    "art_references": [
+      "forge.png",
+      "cannon.png",
+      "effects/forge-flame.png"
+    ],
+    "reason": "기존 화염선 타일의 불꽃 혀가 서로 번갈아 솟고 꺼지는 동작을 추가합니다. 직선 길이를 기존 코드와 맞춥니다.",
+    "frames_description": [
+      "바닥 불씨 위로 짧은 불꽃 세 가닥이 솟는다.",
+      "가운데 불꽃이 앞으로 굽고 양쪽은 낮아진다.",
+      "양쪽 불꽃이 솟고 가운데는 잿불로 끊어진다.",
+      "불꽃들이 낮아져 첫 프레임에 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "cannon.png",
+        "label": "포수의 금속 재질 · 대장장이 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-flame.png",
+        "label": "기존 화염선 · 타일 기준",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고. 풀무 대장장이의 금속 재질은 용광로 대포를 참고합니다. 프레임마다 옆으로 반복하는 타일입니다. 가로 양 가장자리는 투명 2px 조건을 적용하지 않고 이웃 타일과 같은 색·같은 높이로 이어 붙입니다. 세로 가장자리는 투명 여백을 둡니다.",
+    "prompt": "prompts/115-forge-flame-line-animation.txt",
+    "reference": "references/115-forge-flame-line-animation.png"
+  },
+  {
+    "id": "116-wind-wisp-animation",
+    "name": "폭풍 가오리·바람 부름꾼 · 바람 줄기",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      56,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      112,
+      48
+    ],
+    "source_request_size": [
+      1120,
+      480
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (stormray, windWisp)",
+      "backend/src/game/bossElites.js (windCaller, galeHunter)"
+    ],
+    "art_references": [
+      "stormray.png",
+      "effects/feather.png",
+      "effects/wind-wisp.png"
+    ],
+    "reason": "활강과 밀쳐내는 바람에 쓰는 짧은 바람 줄기가 두 가닥으로 갈라졌다 합쳐지도록 확장합니다.",
+    "frames_description": [
+      "청백색 바람 두 가닥이 거의 나란하다.",
+      "위쪽 가닥이 가늘게 갈라진다.",
+      "아래쪽 가닥의 끝이 크게 굽는다.",
+      "갈라진 끝이 다시 한곳으로 좁아진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/feather.png",
+        "label": "폭풍 깃칼 · 바람 정예 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "기존 바람 줄기 · 실루엣과 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고. 바람 정예의 테마와 바람 선의 청백 톤은 폭풍 가오리를 참고합니다. 왼쪽에서 오른쪽으로 흐르는 소재 한 조각의 중심을 고정합니다. 전체 궤적·안전 경계·이동은 코드가 처리합니다.",
+    "prompt": "prompts/116-wind-wisp-animation.txt",
+    "reference": "references/116-wind-wisp-animation.png"
+  },
+  {
+    "id": "117-root-strand-rise-animation",
+    "name": "뿌리 왕관·뿌리 구속자·묘목 · 뿌리선 전개",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 180,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      1536,
+      384
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (rootStrand)",
+      "backend/src/game/bossElites.js (rootBinder)"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "effects/root-burst.png",
+      "effects/root-strand.png"
+    ],
+    "reason": "기존 정적 뿌리선이 지면을 뚫고 솟은 뒤 유지되도록 합니다. 뿌리 구속자의 연속 선에도 같은 타일을 씁니다.",
+    "frames_description": [
+      "지면을 따라 낮고 가는 목질 선이 흐른다.",
+      "짧은 뿌리 마디가 위아래로 터져 나온다.",
+      "중심 뿌리가 굵어지고 곁가지가 갈라진다.",
+      "기존 뿌리선과 같은 높이로 안착한다. 유지 구간에는 이 프레임을 고정한다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/root-burst.png",
+        "label": "뿌리 파열 · 구속자와 묘목 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/root-strand.png",
+        "label": "기존 뿌리선 · 최종 타일 기준",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고. 뿌리 정예와 묘목은 뿌리 왕관의 목질을 참조합니다. 가로 양쪽은 투명 여백 없이 이웃 타일의 접속점과 이어지고 세로 가장자리에 여백을 둡니다. 실제 공격선과 판정은 별도입니다.",
+    "prompt": "prompts/117-root-strand-rise-animation.txt",
+    "reference": "references/117-root-strand-rise-animation.png"
+  },
+  {
+    "id": "118-root-bog-ripple-animation",
+    "name": "뿌리 왕관·늪지 뿌리괴 · 늪 가장자리",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (rootBog)",
+      "frontend/src/mapdraw.js (drawHazardArt)"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "effects/root-strand.png",
+      "effects/root-bog.png",
+      "effects/18-poison-bubble.png"
+    ],
+    "reason": "수 초간 유지되는 늪 가장자리에서 진흙과 거품이 조금씩 움직이도록 합니다. 속박 뿌리와 둔화 늪의 차이를 유지합니다.",
+    "frames_description": [
+      "가장자리 한쪽에 진흙이 모인다.",
+      "같은 자리에 작은 거품 두 개가 올라온다.",
+      "거품이 터져 짧은 진흙 점이 남는다.",
+      "진흙 점이 가라앉고 기존 가장자리로 복귀한다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/root-strand.png",
+        "label": "뿌리선의 목질 · 뿌리괴 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/root-bog.png",
+        "label": "기존 늪 · 형태와 색",
+        "role": "style"
+      },
+      {
+        "path": "effects/18-poison-bubble.png",
+        "label": "작은 기포 · 크기와 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고. 늪지 뿌리괴의 질감은 뿌리 왕관을 참조합니다. 넓고 읽기 쉬운 기존 늪의 중심은 비워 두고, 가장자리 진흙과 작은 녹갈색 거품만 움직입니다.",
+    "prompt": "prompts/118-root-bog-ripple-animation.txt",
+    "reference": "references/118-root-bog-ripple-animation.png"
+  },
+  {
+    "id": "119-deflect-impact-animation",
+    "name": "받아치기·반격 발도 · 튕김 접촉",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js (deflect)",
+      "backend/src/game/batch17.js (godParry)",
+      "반격 발도 (증강 배치 25)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/impact.png",
+      "effects/15-critical-impact.png"
+    ],
+    "reason": "고정된 튕김 그림을 검의 접점에서 밝아졌다 갈라지는 짧은 동작으로 확장합니다. 받아치기와 새 반격 증강이 같은 접점을 씁니다.",
+    "frames_description": [
+      "작은 백색 접촉점이 켜진다.",
+      "두 개의 짧은 청백색 가지가 양옆으로 뻗는다.",
+      "가지 끝이 길게 갈라져 몸통에서 떨어진다.",
+      "작은 튕김 조각만 남는다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 튕김 접점 · 형태와 색",
+        "role": "style"
+      },
+      {
+        "path": "effects/15-critical-impact.png",
+        "label": "치명타 접점 · 구별할 기준",
+        "role": "style"
+      }
+    ],
+    "reference_context": "중심을 고정하고 두 갈래 청백색 금속 불꽃이 옆으로 튑니다. 둥근 치명타 섬광과 구별되게 편평한 실루엣을 만들고, 접촉 위치나 날아가는 투사체는 그리지 않습니다.",
+    "prompt": "prompts/119-deflect-impact-animation.txt",
+    "reference": "references/119-deflect-impact-animation.png"
   }
 ]

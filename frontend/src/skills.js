@@ -139,7 +139,8 @@ const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
 // Returns an additive spin bonus, a length factor and the flags the server reads from the blade's skill state.
 function swordTuning(player,mod,s,now,speed) {
   const own=mod.own,t={spin:0,length:1,width:1,orbit:1,flags:{}};
-  if (!SWORD_AUGS.some(id=>own[id])) {s.augSpin=0;return t;}
+  const trackSpinSyn=(mod.synergy?.spinManiac||0)>=4;
+  if (!SWORD_AUGS.some(id=>own[id])&&!trackSpinSyn) {s.augSpin=0;return t;}
   if (speed>20&&player.speed) {const d=Math.hypot(player.speed.x,player.speed.y)||1;s.heading={x:player.speed.x/d,y:player.speed.y/d};}
   const heading=s.heading||s.facing||{x:0,y:-1},dir=bladeDir(player.sw_angle),front=dir.x*heading.x+dir.y*heading.y;
   if (own.offsetOrbit) t.length*=1+(front>=0?V.offsetOrbit.front:V.offsetOrbit.back)*front;
@@ -253,7 +254,7 @@ function swordTuning(player,mod,s,now,speed) {
     t.length*=k;t.width*=k;
   }
   if (own.weaponThief&&now<(s.thiefUntil||0)) t.length*=V.weaponThief.length;
-  if (own.gravityGod||own.mirrorGiant||own.bladeTempest||own.weaponThief||own.spinBoomerang) {
+  if (own.gravityGod||own.mirrorGiant||own.bladeTempest||own.weaponThief||own.spinBoomerang||trackSpinSyn) {
     const rev=Math.floor((s.turnAcc||0)/TAU);
     t.flags.rev=rev;
     if (own.gravityGod) {
@@ -930,8 +931,25 @@ export function updateWeapon(player,now,dt) {
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
   const aug=swordTuning(player,mod,s,now,speed);
+  const syn=mod.synergy||{};
+  const chronoWarp=now<(s.synChronoUntil||0);
+  if (syn.chronomancer>=6&&chronoWarp&&!player.noCooldown) {
+    const shave=dt*500;
+    for (const k in s.cooldowns) if (s.cooldowns[k]>now) s.cooldowns[k]=Math.max(now,s.cooldowns[k]-shave);
+    if (s.dashStock&&s.dashStock.next>now) s.dashStock.next=Math.max(now,s.dashStock.next-shave);
+    if (s.book&&s.book.chargeAt) for (const k in s.book.chargeAt) if (s.book.chargeAt[k]>now) s.book.chargeAt[k]=Math.max(now,s.book.chargeAt[k]-shave);
+  }
+  const chronoSpin=syn.chronomancer>=9&&chronoWarp?1.3:1;
+  const srCap=syn.swordResonance>=9?14:10;
+  const srSpin=syn.swordResonance>=4?1+Math.min(srCap,s.extraBladeCount||0)*(syn.swordResonance>=9?0.06:0.04):1;
+  const srOver=syn.swordResonance>=9&&now<(s.synResonanceOverdriveUntil||0)?1.5:1;
+  const spinOver=syn.spinManiac>=9&&now<(s.synSpinOverdriveUntil||0)?2.0:1;
+  const titanGiant=syn.titan>=9&&now<(s.synTitanGiantUntil||0);
+  const sumFrenzy=syn.summoner>=9&&now<(s.synSummonFrenzyUntil||0);
+  const sumSize=(syn.summoner>=4?(mod.summonSizeScale||1.25):1)*(sumFrenzy?1.5:1);
+  const sumSpeed=(syn.summoner>=6?(mod.summonSpeedScale||1.25):1)*(sumFrenzy?1.5:1);
   const topBoost=1+s.topCharge*V.top.bonus;
-  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin);
+  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin)*srSpin*srOver*spinOver*chronoSpin;
   const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(1-Math.min(1,speed/V.runner.fullSpeed)):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
   const revTotalMs=revMs*reverseTurns(mod);
@@ -954,7 +972,8 @@ export function updateWeapon(player,now,dt) {
     player.r=bodyR*size;
   } else player.r=bodyR;
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
-  player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width*evo;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);
+  if (titanGiant) length*=1.5;
+  player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width*evo*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
@@ -1066,11 +1085,11 @@ export function updateWeapon(player,now,dt) {
     s.twinAngle=((s.twinAngle??player.sw_angle+Math.PI)+player.sw_speed*dt)%(Math.PI*2);
     blades.push({blade:'twin',sw_angle:s.twinAngle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower,twinToken:s.twinToken});
   }
-  s.orbAngle=(s.orbAngle+dt*2.4*s.direction)%(Math.PI*2);
+  s.orbAngle=(s.orbAngle+dt*2.4*sumSpeed*s.direction)%(Math.PI*2);
   // The server says which orb slots are up; popped ones leave a gap.
   // The orbs still up spread out evenly again (5 left -> 72 degrees apart).
   const orbsUp=[];for (let i=0;i<mod.orbs;i++) if (!(s.orbsUp&&s.orbsUp[i]===false)) orbsUp.push(i);
-  orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:V.orb.orbit,sw_w:V.orb.diameter,sw_h:V.orb.diameter,power:V.orb.power}));
+  orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:V.orb.orbit,sw_w:V.orb.diameter*sumSize,sw_h:V.orb.diameter*sumSize,power:V.orb.power}));
   // Guardians: two swords on a wide ring, turning against the main sword.
   if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:V.guardians.radius,sw_w:34,sw_h:V.guardians.length*mod.length,power:V.guardians.power});
   if (mod.own.fanAfterimage&&!player.stationary) {
@@ -1083,8 +1102,9 @@ export function updateWeapon(player,now,dt) {
   }
   s.clones=s.clones.filter(c=>c.until>now);
   for (const c of s.clones) {
-    c.angle=(c.angle-Math.PI*2*s.direction*dt)%(Math.PI*2);
-    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:bladeOrbit(BASE_SWORD_H*mod.length),sw_w:BASE_SWORD_W,sw_h:BASE_SWORD_H*mod.length,power:.8,
+    c.angle=(c.angle-Math.PI*2*sumSpeed*s.direction*dt)%(Math.PI*2);
+    const ch=BASE_SWORD_H*mod.length*sumSize;
+    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:bladeOrbit(ch),sw_w:BASE_SWORD_W*sumSize,sw_h:ch,power:.8,
       born:c.born,until:c.until,duration:CLONE_MS,faceLeft:!!c.faceLeft,spinDir:c.direction});
   }
   s.turrets=s.turrets.filter(t=>t.until>now);
@@ -1112,15 +1132,18 @@ export function updateWeapon(player,now,dt) {
     }
     copy.augments=player.augments;copy.hp=player.hp;copy.lv=player.lv;
     copy.skills.bloodlust=[...s.bloodlust];
-    updateWeapon(copy,now,dt);
+    updateWeapon(copy,now,dt*sumSpeed);
     // Dash reproduces the slash without moving the installed base.
     copy.pos.x=t.x;copy.pos.y=t.y;
     // Without 분신 지휘 the turret swings only its own sword.
     const command=mod.own.turretCommand;
-    for (const blade of copy.blades) if (command||blade.blade==='main') blades.push({...blade,
-      blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
-      x:blade.x??t.x,y:blade.y??t.y,power:blade.power*skillDef('turret').damageScale,
-      ...(blade.blade==='main'?{born:t.born,until:t.until,duration:t.duration}:{})});
+    for (const blade of copy.blades) if (command||blade.blade==='main') {
+      const th=blade.sw_h*sumSize;
+      blades.push({...blade,
+        blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
+        x:blade.x??t.x,y:blade.y??t.y,sw_w:blade.sw_w*sumSize,sw_h:th,sw_r:sumSize>1?bladeOrbit(th):blade.sw_r,power:blade.power*skillDef('turret').damageScale,
+        ...(blade.blade==='main'?{born:t.born,until:t.until,duration:t.duration}:{})});
+    }
     const bursts=copy.skills.bursts.splice(0),events=copy.skills.events.splice(0);
     if (command) {for (const burst of bursts) s.bursts.push({...burst,source:`turret-${t.id}`});s.events.push(...events);}
   }
@@ -1170,6 +1193,20 @@ export function updateWeapon(player,now,dt) {
   }
   player.combatState.boomerang=!!s.boomerang;
   player.combatState.mainHidden=!blades.some(b=>b.blade==='main')||!!s.walk;
+  player.combatState.synCritFocus=now<(s.synCritFocusUntil||0);
+  player.combatState.synResonanceOver=srOver>1;
+  player.combatState.synSpinOver=spinOver>1;
+  player.combatState.synRunnersHigh=now<(s.synRunnersHighUntil||0);
+  player.combatState.synWindWard=!!s.synWindWard;
+  player.combatState.synTitanGiant=titanGiant;
+  player.combatState.synSummonFrenzy=sumFrenzy;
+  player.combatState.synChrono=chronoWarp;
+  let extraCount=0;
+  for (const b of blades) {
+    if (b.blade==='main'||b.blade.includes('/')||/^(turret|clone|orb)-/.test(b.blade)||b.blade.startsWith('sk-heart-')) continue;
+    extraCount++;
+  }
+  s.extraBladeCount=extraCount;
   if(mod.own.ironOrbit){
     player.combatState.nebula=blades.some(b=>b.blade.startsWith('sk-nebula-'));
     player.combatState.kingsMarch=blades.some(b=>b.blade.startsWith('sk-kingsMarch-'));

@@ -75,7 +75,7 @@ const UPGRADES=[
 const words=s=>s.split(' ');
 const conceptsOf=id=>CONCEPTS.filter(([k])=>words(TAGS[k]).includes(id)).map(([k])=>k);
 const TIER_ORDER=['silver','gold','prismatic','transcendent'];
-const SORTS=[['tier','등급'],['concept','컨셉'],['skill','스킬'],['upgrade','강화 단계']];
+const SORTS=[['tier','등급'],['synergy','시너지'],['concept','컨셉'],['skill','스킬'],['upgrade','강화 단계']];
 
 const conceptRank=id=>{const i=CONCEPTS.findIndex(([k])=>words(TAGS[k]).includes(id));return i<0?CONCEPTS.length:i;};
 const byTier=(a,b)=>TIER_ORDER.indexOf(a.tier)-TIER_ORDER.indexOf(b.tier)||conceptRank(a.id)-conceptRank(b.id);
@@ -96,6 +96,9 @@ function groupAugments(items,sort,rules){
   if(sort==='concept'){
     groups=CONCEPTS.map(([key,title],n)=>({key,title,items:items.filter(i=>conceptRank(i.id)===n)}));
     groups.push(rest('미분류',groups));
+  }else if(sort==='synergy'){
+    groups=rules.SYNERGIES.map(s=>({key:s.id,title:s.name,items:items.filter(i=>rules.synergiesOf(i.id).includes(s.id))}));
+    groups.push(rest('공용',groups));
   }else if(sort==='skill'){
     groups=rules.SKILLS.concat(rules.SPELLS).map(s=>({key:s.id,title:s.name,items:items.filter(i=>i.requires.includes(s.id))}));
     const needsMove=id=>rules.AUGMENTS.some(a=>a.id===id&&a.needsMove);

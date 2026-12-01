@@ -21,8 +21,6 @@ const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcende
 // meta, description, fx (preview spec), tier?, requires?, requiresAll?}.
 function catalog(r){
   const name=id=>(r.SKILLS.concat(r.SPELLS,r.AUGMENTS).find(s=>s.id===id)||{}).name||id;
-  const trees={};
-  r.TREES.forEach(t=>{trees[t.id]=t.name;});
   // Expansion skills use their real fx data (with an exclusive augment's patch
   // applied); the original 16 use the sketches above.
   const spec=(id,owned)=>r.specFor(id,owned||[])||ORIGINAL[id]||null;
@@ -81,12 +79,13 @@ function catalog(r){
     .concat(r.AUGMENTS.map(a=>{
       const needs=[].concat(a.requiresAll||a.requires||[]);
       const pv=previewOf(a,needs);
+      const synMeta=r.synergiesOf(a.id).map(id=>r.SYNERGY_MAP[id]&&r.SYNERGY_MAP[id].name).filter(Boolean).join(' · ')||'공용';
       return {id:a.id,section:'augment',kind:'증강',name:a.name,tier:a.tier,
         maxStack:r.stackMax(a),
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
         group:TIER_NAMES[a.tier]+' 증강',
-        meta:[trees[a.tree],a.code,a.requiresAll?'필요: '+a.requiresAll.map(name).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(name).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(name).join(' 또는 '):''].filter(Boolean).join(' · '),
+        meta:[synMeta,a.code,a.requiresAll?'필요: '+a.requiresAll.map(name).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(name).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(name).join(' 또는 '):''].filter(Boolean).join(' · '),
         description:a.description};
     }));
 }

@@ -9,7 +9,8 @@
 
 /* Notched pixel frame: four hard shadows leave the corner pixel empty. */
 .augment-panel, .augment-card, .augment-close, .augment-reroll, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row,
-.augment-skill-tooltip, .augment-skill-modal, .augment-skill-modal-close {
+.augment-skill-tooltip, .augment-skill-modal, .augment-skill-modal-close,
+.synergy-chip, .synergy-detail, .augment-synergy-trigger {
   --frame:#4f7264; --hi:#ffffff14; --lo:#00000059;
   border:0; border-radius:0; margin:var(--px);
   box-shadow:0 calc(-1*var(--px)) 0 var(--frame),0 var(--px) 0 var(--frame),calc(-1*var(--px)) 0 0 var(--frame),var(--px) 0 0 var(--frame),
@@ -51,12 +52,18 @@
   background:var(--tier-color); clip-path:polygon(0 0,100% 0,50% 100%); }
 .augment-card-clickable[aria-disabled="true"] { cursor:default; opacity:.6; }
 .augment-card-tier { font-size:12px; font-weight:700; color:var(--tier-color); }
-.augment-card-tree { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--tree-color); font-weight:700; }
-.augment-card-tree::before { content:''; width:var(--px); height:var(--px); background:var(--tree-color); box-shadow:var(--px) 0 var(--tree-color),0 var(--px) var(--tree-color),var(--px) var(--px) var(--tree-color); margin-right:var(--px); }
+.augment-card-synergies { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; margin-left:auto; }
+.augment-synergy-badge { display:inline-flex; align-items:center; gap:5px; padding:2px 6px 2px 5px; font-size:12px; font-weight:700; line-height:1.1;
+  color:var(--synergy-color); background:#0c171d; box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--synergy-color) 45%,transparent); }
+.augment-synergy-badge-sm { padding:1px 5px 1px 4px; }
+.augment-synergy-dot { width:6px; height:6px; flex:none; background:var(--synergy-color); }
+.augment-synergy-common { font-size:12px; color:#779086; }
+.augment-card-triggers { display:flex; flex-wrap:wrap; gap:6px; margin-top:-4px; }
+.augment-synergy-trigger { --px:2px; display:inline-flex; align-items:center; padding:3px 7px 2px; font-size:12px; font-weight:700; line-height:1.1;
+  color:var(--ink); background:var(--synergy-color); --frame:var(--ink); --hi:#ffffff66; --lo:#0000003a; }
 .augment-card-name { margin:0; font-size:24px; font-weight:700; line-height:1.15; color:#fbfbef; text-shadow:var(--px) var(--px) 0 var(--ink); word-break:keep-all; }
 .augment-card-description { flex:1; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
-.augment-card-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:2px; }
-.augment-card-bottom .augment-card-tree { margin-left:auto; }
+.augment-card-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:2px; }
 .augment-card-rank { align-self:flex-start; display:flex; }
 
 /* Tier finishes stay flat: gold gets a warm fill, prism a dither pattern. */
@@ -110,18 +117,48 @@
 .augment-chip { --px:2px; display:inline-flex; align-items:center; gap:6px; padding:4px 8px 3px; font-size:12px; color:#dfe9dc; background:#182c33; cursor:default;
   --frame:color-mix(in srgb,var(--tier-color) 60%,#0b1619); }
 .augment-chip:hover { background:#22404a; --frame:var(--tier-color); }
-.augment-chip-dot { width:6px; height:6px; flex:none; background:var(--tree-color); }
-.augment-chip[style*="#ffffff"] .augment-chip-dot { background:linear-gradient(90deg,#ff5a5a 0 33%,#ffe95a 0 66%,#5ad2ff 0); }
+.augment-chip-dot { width:6px; height:6px; flex:none; background:var(--synergy-color,#6f8a7e); }
+.augment-chip-dot-common { background:#587066; }
 .augment-owned-count { margin-left:2px; font-size:12px; color:var(--tier-color); }
 .augment-chip-detail { min-height:17px; margin:9px 0 0; font-size:12px; color:#8ea69a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .augment-chip-detail b { color:#e3ece1; margin-right:6px; }
+.augment-owned-full { margin-top:0; }
 .augment-owned-trees { margin-top:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:18px; align-items:start; }
 .augment-tree-col h3 { color:var(--tree-color); padding-bottom:6px; background:linear-gradient(90deg,var(--tree-color) 50%,transparent 0) bottom/6px 2px repeat-x; }
 .augment-tree-col ul { display:flex; flex-direction:column; gap:9px; }
 .augment-owned-row { --px:2px; display:flex; flex-direction:column; gap:3px; padding:6px 8px 5px 11px; background:#16282f; --frame:#0a1418;
   background-image:linear-gradient(var(--tier-color),var(--tier-color)); background-size:4px 100%; background-repeat:no-repeat; }
+.augment-owned-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+.augment-owned-badges { display:inline-flex; flex-wrap:wrap; gap:4px; }
 .augment-owned-name { font-size:12px; font-weight:700; color:#e3ece1; }
 .augment-owned-desc { font-size:12px; line-height:1.5; color:#9fb4a9; }
+
+/* Active synergy progress bar */
+.synergy-bar { margin:0 0 16px; }
+.synergy-bar-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.synergy-bar-label { font-size:12px; font-weight:700; color:#9cb3a7; white-space:nowrap; }
+.synergy-bar-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.synergy-chip { --px:2px; display:inline-flex; align-items:center; gap:6px; padding:4px 8px 3px; font-size:12px; line-height:1.1; cursor:pointer;
+  color:#b9cbc1; background:#14242a; --frame:color-mix(in srgb,var(--synergy-color) 42%,#0b1619); }
+.synergy-chip:hover, .synergy-chip:focus-visible, .synergy-chip-open { outline:none; background:#1e363f; color:#f1f4dd; --frame:var(--synergy-color); }
+.synergy-chip-active { color:#fbfbef; background:color-mix(in srgb,var(--synergy-color) 18%,#14242a); --frame:var(--synergy-color); }
+.synergy-chip-active .synergy-chip-count { color:var(--synergy-color); font-weight:700; }
+.synergy-chip-dot { width:6px; height:6px; flex:none; background:var(--synergy-color); }
+.synergy-chip-name { font-weight:700; }
+.synergy-chip-count { color:#8ea69a; }
+.synergy-detail { --px:2px; margin:10px var(--px) 0; padding:10px 12px; background:#0d1a20; --frame:var(--synergy-color); }
+.synergy-detail-head { display:flex; align-items:center; gap:7px; margin-bottom:8px; padding-bottom:6px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--synergy-color) 55%,transparent) 50%,transparent 0) bottom/6px 2px repeat-x; }
+.synergy-detail-name { font-size:12px; font-weight:700; color:var(--synergy-color); }
+.synergy-detail-count { margin-left:auto; font-size:12px; color:#9cb3a7; }
+.synergy-detail-tiers { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.synergy-tier-row { display:flex; align-items:flex-start; gap:8px; font-size:12px; line-height:1.55; color:#6d837a; word-break:keep-all; }
+.synergy-tier-row b { color:#8ea69a; margin-right:5px; }
+.synergy-tier-num { flex:none; min-width:20px; padding:1px 4px; text-align:center; font-weight:700; color:#779086; background:#15252b;
+  box-shadow:inset 0 0 0 1px #314842; }
+.synergy-tier-on { color:#d8e6dc; }
+.synergy-tier-on b { color:#fbfbef; }
+.synergy-tier-on .synergy-tier-num { color:var(--ink); background:var(--synergy-color); box-shadow:none; }
 
 .augment-overlay-live { place-items:end center; background:transparent; pointer-events:none; }
 .augment-overlay-live .augment-panel { pointer-events:auto; max-height:58dvh; background:#0f1d24ee; }

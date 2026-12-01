@@ -14,6 +14,8 @@ import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
 import {absorbLabDamage} from './defenseFx';
 import {SORTS, groupAugments, relatedAugments} from './augmentGroups';
+import {API_ORIGIN} from './apiConfig';
+import {FEEDBACK_ENABLED} from './buildFlags';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
@@ -47,7 +49,7 @@ const EXAMPLE_KEY='codexLab.showExample';
 const SORT_KEY='codexLab.augmentSort';
 const {setWorld,applyBookResult}=require('./skillCasts');
 
-const API='http://localhost:8080/lab';
+const API=`${API_ORIGIN}/lab`;
 const AUTO_EVERY=350;
 const LEVEL_UP_EVERY=3000;
 const SECTION_NAMES={skill:'스킬',spell:'주문',augment:'증강'};
@@ -212,10 +214,12 @@ function nearestEnemy(me,enemies){
   return best;
 }
 
-function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSave,onSaveDescription,showExample=true,onShowExample}){
+function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSave,onSaveDescription,showExample=true,onShowExample,devTools=FEEDBACK_ENABLED}){
   const scenario=useMemo(()=>scenarioFor(item),[item]);
   const [opts,setOpts]=useState(()=>initialOptions(scenario));
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
+  const effectiveShowExample=devTools?showExample:true;
+  const effectiveReduced=devTools?reduced:(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const [error,setError]=useState(null);
   const [run,setRun]=useState(0);
   const [hud,setHud]=useState({hp:0,hpmax:1,hits:0,taken:0});
@@ -373,7 +377,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
         }catch(err){
           // Single dropped polls (backend restarts, slow ticks) are normal; only report a sustained outage.
           if(!failSince)failSince=Date.now();
-          if(!stop&&Date.now()-failSince>3000)setError('훈련장 응답이 없습니다. 백엔드(8080)가 실행 중인지 확인하세요.');
+          if(!stop&&Date.now()-failSince>3000)setError(devTools?'훈련장 응답이 없습니다. 백엔드(8080)가 실행 중인지 확인하세요.':'미리보기 응답이 없습니다. 잠시 후 다시 시도해 주세요.');
         }
       }
       if(!stop)timer=setTimeout(poll,Math.max(0,POLL_MS-(performance.now()-started)));
@@ -408,34 +412,38 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
     ...scenario.spells.map((id,i)=>`${SPELL_CODES[i].slice(3)} ${nameOf(id)}`)].join(' · ');
   const needs=item.requires?.length?item.requires.map(nameOf).join(item.requiresAll?' + ':' 또는 '):null;
 
+  const metaLine=[item.meta,!devTools&&maxStack>1?`최대 ${maxStack}회 선택`:''].filter(Boolean).join(' · ');
+
   return <div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${item.name} 실전 미리보기`}>
     <header className="lab-modal-bar">
       <div className="lab-modal-title">
         <h2>{item.name}</h2>
-        <code>{item.id}</code>
+        {devTools&&<code>{item.id}</code>}
         <span className={`lab-tier codex-${item.tier||item.section}`}>{item.group}</span>
       </div>
       <div className="lab-modal-controls">
-        {scenario.autoCodes.length>0&&<label><input type="checkbox" checked={opts.auto} onChange={toggle('auto')}/> 자동 시전</label>}
-        <label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>
-        <label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>
+        {devTools&&<>
+          {scenario.autoCodes.length>0&&<label><input type="checkbox" checked={opts.auto} onChange={toggle('auto')}/> 자동 시전</label>}
+          <label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>
+          <label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>
+        </>}
         <button className="lab-ghost" onClick={restart}>처음부터</button>
-        {canStep&&<div className="lab-nav">
-          <button className="lab-ghost" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">←</button>
-          <button className="lab-ghost" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">→</button>
-        </div>}
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
     </header>
     {error&&<p className="lab-error codex-error" role="alert">{error}</p>}
-    <div className={`lab-modal-body${showExample?'':' codex-text-only'}`}>
-      {showExample&&<LabStage type={key} tier={opts.boss?'boss':'normal'} scenes={scenes} reduced={reduced} cameraMode="player" playable
+    <div className={`lab-modal-body${effectiveShowExample?'':' codex-text-only'}`}>
+      {canStep&&<>
+        <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">‹</button>
+        <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">›</button>
+      </>}
+      {effectiveShowExample&&<LabStage type={key} tier={opts.boss?'boss':'normal'} scenes={scenes} reduced={effectiveReduced} cameraMode="player" playable
         meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={keyHint}/>}
       <aside className="lab-sidebar">
-        <DescriptionEditor item={item} onSave={onSaveDescription}/>
-        <CoeffEditor key={`${item.section}:${item.id}`} item={item}/>
-        {item.meta&&<p className="lab-hint">{item.meta}</p>}
-        {maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
+        {devTools?<DescriptionEditor item={item} onSave={onSaveDescription}/>:<p className="lab-summary codex-desc">{item.description}</p>}
+        {devTools&&<CoeffEditor key={`${item.section}:${item.id}`} item={item}/>}
+        {metaLine&&<p className="lab-hint">{metaLine}</p>}
+        {devTools&&maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
           <span>스택</span>
           <div className="codex-stack-controls">
             <button type="button" className="lab-ghost" onClick={()=>setStack(s=>s-1)} disabled={opts.stack<=1} aria-label="스택 감소">−</button>
@@ -443,14 +451,14 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
             <button type="button" className="lab-ghost" onClick={()=>setStack(s=>s+1)} disabled={opts.stack>=maxStack} aria-label="스택 증가">+</button>
           </div>
         </div>}
-        {related.length>0&&<LabFold id="codex-related" title="연관 증강">
+        {related.length>0&&<LabFold id="codex-related" title="연관 증강" defaultOpen={!devTools}>
           {related.map(g=><div key={g.key} className="codex-related" role="group" aria-label={g.title}>
             <span>{g.title}</span>
             <div>{g.items.map(r=><button key={r.id} type="button" className={`lab-ghost codex-related-${r.tier}`} title={r.description}
               onClick={()=>commitThen(document.activeElement,()=>onSelect(r.id))}>{r.name}</button>)}</div>
           </div>)}
         </LabFold>}
-        {showExample&&<>
+        {devTools&&effectiveShowExample&&<>
         <LabFold id="codex-situation" title={`훈련장 상황${scenario.situations.length?` · ${scenario.situations.length}개 적용`:''}`}>
         <section className="codex-situation" aria-label="발동 상황">
           <p className="lab-hint">{needs?`필요 스킬 ${needs}을(를) 장착했습니다. `:''}
@@ -475,13 +483,13 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
         </dl>
         </LabFold>
         </>}
-        <FeedbackEditor key={item.id} id={item.id} entry={feedback} onSave={onSave}/>
+        {devTools&&<FeedbackEditor key={item.id} id={item.id} entry={feedback} onSave={onSave}/>}
       </aside>
     </div>
   </div>;
 }
 
-export default function CodexLab({section}){
+export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
   const [descs,setDescs]=useState({});
   const items=useMemo(()=>catalog(rules).filter(i=>i.section===section).map(i=>descs[i.id]?{...i,description:descs[i.id]}:i),[section,descs]);
   const saveDescription=useCallback(async(item,text)=>{
@@ -504,22 +512,24 @@ export default function CodexLab({section}){
   const reduced=useMemo(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,[]);
   const attach=usePreviewLoop(reduced);
   const [showExample,setShowExample]=useState(()=>{try{return localStorage.getItem(EXAMPLE_KEY)!=='off';}catch{return true;}});
+  const effectiveShowExample=devTools?showExample:true;
   const changeShowExample=useCallback(on=>{
     setShowExample(on);
     try{localStorage.setItem(EXAMPLE_KEY,on?'on':'off');}catch{}
   },[]);
 
   useEffect(()=>{
+    if(!devTools){setFeedback({});setError(null);return;}
     fetch(`${API}/feedback`).then(r=>r.json()).then(f=>{setFeedback(f||{});setError(null);})
       .catch(()=>setError('백엔드(8080)에 연결할 수 없어 피드백을 불러오지 못했습니다. 카드 미리보기는 그대로 볼 수 있습니다.'));
-  },[]);
+  },[devTools]);
   useEffect(()=>{
     const url=new URL(window.location.href);
     if(selected)url.searchParams.set('item',selected);else url.searchParams.delete('item');
     window.history.replaceState(null,'',url);
   },[selected]);
 
-  const shown=useMemo(()=>filterItems(items,{query,written},feedback),[items,query,written,feedback]);
+  const shown=useMemo(()=>filterItems(items,{query,written:devTools?written:'all'},devTools?feedback:{}),[items,query,written,feedback,devTools]);
   const current=items.find(i=>i.id===selected);
   const groups=useMemo(()=>section==='augment'?groupAugments(shown,sort,rules):[{key:'all',items:shown}],[section,shown,sort]);
   const ordered=useMemo(()=>Array.from(new Set(groups.flatMap(g=>g.items))),[groups]);
@@ -539,37 +549,42 @@ export default function CodexLab({section}){
   },[ordered,items,selected]);
   const close=useCallback(()=>setSelected(null),[]);
 
-  const card=i=><button className="lab-card codex-card" onClick={()=>setSelected(i.id)}>
-    {showExample&&<canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>}
-    <span className="codex-body">
-      <span className="lab-card-title">
-        <b>{i.name}</b>
-        {feedback[i.id]&&<i className="lab-dot" title="피드백 있음"/>}
-        <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
+  const card=i=>{
+    const metaLine=[devTools?i.id:'',i.meta,i.maxStack>1?`최대 ${i.maxStack}회 선택`:''].filter(Boolean).join(' · ');
+    return <button className="lab-card codex-card" onClick={()=>setSelected(i.id)}>
+      {effectiveShowExample&&<canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>}
+      <span className="codex-body">
+        <span className="lab-card-title">
+          <b>{i.name}</b>
+          {devTools&&feedback[i.id]&&<i className="lab-dot" title="피드백 있음"/>}
+          <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
+        </span>
+        {metaLine&&<span className="lab-card-sub codex-meta">{metaLine}</span>}
+        <span className="lab-card-sub codex-desc">{i.description}</span>
+        {devTools&&feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
       </span>
-      <span className="lab-card-sub codex-meta">{i.id}{i.meta?` · ${i.meta}`:''}{i.maxStack>1?` · 최대 ${i.maxStack}회 선택`:''}</span>
-      <span className="lab-card-sub codex-desc">{i.description}</span>
-      {feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
-    </span>
-  </button>;
+    </button>;
+  };
   return <>
     <div className="lab-toolbar">
       {isAugment&&<div className="lab-tabs" role="group" aria-label="증강 정렬">
         <span className="lab-hint">정렬</span>
         {SORTS.map(([k,l])=><button key={k} type="button" aria-pressed={sort===k} className={sort===k?'on':''} onClick={()=>changeSort(k)}>{l}</button>)}
       </div>}
-      <input className="lab-search" type="search" placeholder="이름·설명·피드백 검색" value={query} onChange={e=>setQuery(e.target.value)} aria-label={`${SECTION_NAMES[section]} 검색`}/>
-      <select className="lab-select" value={written} onChange={e=>setWritten(e.target.value)} aria-label="피드백 작성 여부">
-        <option value="all">모두</option><option value="todo">피드백 없음</option><option value="done">피드백 있음</option>
-      </select>
-      <label><input type="checkbox" checked={showExample} onChange={e=>changeShowExample(e.target.checked)}/> 실제 예시</label>
-      <span className="lab-hint codex-count">피드백 {count} / {items.length}</span>
+      <input className="lab-search" type="search" placeholder={devTools?'이름·설명·피드백 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)} aria-label={`${SECTION_NAMES[section]} 검색`}/>
+      {devTools&&<>
+        <select className="lab-select" value={written} onChange={e=>setWritten(e.target.value)} aria-label="피드백 작성 여부">
+          <option value="all">모두</option><option value="todo">피드백 없음</option><option value="done">피드백 있음</option>
+        </select>
+        <label><input type="checkbox" checked={showExample} onChange={e=>changeShowExample(e.target.checked)}/> 실제 예시</label>
+        <span className="lab-hint codex-count">피드백 {count} / {items.length}</span>
+      </>}
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
     {isAugment&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="묶음 바로가기">
       {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
     </nav>}
-    <ul className={`lab-grid codex-grid${showExample?'':' codex-text-only'}${current?' hidden':''}`}>
+    <ul className={`lab-grid codex-grid${effectiveShowExample?'':' codex-text-only'}${current?' hidden':''}`}>
       {groups.map(g=><React.Fragment key={g.key}>
         {g.title&&<li className="codex-group" ref={el=>{groupRefs.current[g.key]=el;}}><h2>{g.title}<em>{g.items.length}</em></h2></li>}
         {g.items.map(i=><li key={i.id}>{card(i)}</li>)}
@@ -577,6 +592,6 @@ export default function CodexLab({section}){
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
     {current&&<CodexArena key={current.id} item={current} related={related} onSelect={setSelected} onSaveDescription={saveDescription} onClose={close} onStep={step} canStep={(ordered.length||items.length)>1}
-      feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample}/>}
+      feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample} devTools={devTools}/>}
   </>;
 }

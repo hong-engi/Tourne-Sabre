@@ -1,0 +1,1 @@
+- spec-14 (batch 27): when comboCrossNeedle lands, add UPGRADES chain comboCrossNeedle → crossNeedleBurst (batch 24 s078).

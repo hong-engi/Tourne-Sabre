@@ -54,7 +54,7 @@
       const matchesPriority = priorityFilter === 'all' || item.priority === priorityFilter;
       const matchesMode = modeFilter === 'all' || (modeFilter === 'animated' ? ['once', 'loop'].includes(item.mode) : item.mode === modeFilter);
       const subjects = Array.isArray(item.reference_subjects) ? item.reference_subjects.map((subject) => `${subject.label || ''} ${subject.path || ''}`).join(' ') : '';
-      const matchesQuery = !query || `${item.name} ${item.id} ${item.reason || ''} ${item.reference_context || ''} ${subjects}`.toLocaleLowerCase('ko').includes(query);
+      const matchesQuery = !query || `${item.name} ${item.id} ${item.status || '미제작'} ${item.reason || ''} ${item.reference_context || ''} ${subjects}`.toLocaleLowerCase('ko').includes(query);
       return matchesPriority && matchesMode && matchesQuery;
     });
   }
@@ -77,7 +77,7 @@
       button.setAttribute('aria-label', `${item.id}, ${item.name}, 우선순위 ${item.priority}`);
       const number = document.createElement('span');
       number.className = 'item-number';
-      number.textContent = item.id.slice(0, 2);
+      number.textContent = item.id.split('-', 1)[0];
       const copy = document.createElement('span');
       const name = document.createElement('span');
       name.className = 'item-entry-name';

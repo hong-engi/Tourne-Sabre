@@ -4,7 +4,7 @@ import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
-const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
+const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8,KILL_ORB_PULL_RAMP_MS=3000;
 const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
@@ -90,7 +90,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const sNow=map.serverNow?map.serverNow():Date.now();
   const stealthed=(me.stealthUntil||0)>sNow;
   const bossBuff=(me.bossBuffUntil||0)>sNow;
-  const ghost=stealthed||now<(me.skills.spellUntil.ghost||0)||!!me.combatState?.ghost;
+  const ghost=stealthed||now<(me.skills.spellUntil.ghost||0)||now<(me.skills.synRunnersHighUntil||0)||!!me.combatState?.ghost;
   setWorld(map.enemyList);
   let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft),dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
   let length=Math.hypot(dx,dy),power=1;
@@ -107,7 +107,8 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const ghostSpell=now<(me.skills.spellUntil.ghost||0);
   if(length){
     dx/=length;dy/=length;
-    const movement=mod.movement*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement):1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
+    const chronoMove=mod.synergy?.chronomancer>=9&&now<(me.skills.synChronoUntil||0)?1.3:1;
+    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement):1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
     // Input against the current velocity pushes harder (up to 1+REVERSE_BOOST
     // when fully opposite), so turning back bites quickly.
     const sp=Math.hypot(me.speed.x,me.speed.y),against=sp>.5?-(dx*me.speed.x+dy*me.speed.y)/sp:0;
@@ -167,7 +168,20 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   map.attackEnemies(me,result=>{
     result.hits.forEach(hitEffect);
     if(result.hits.some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
-    applyBookResult(me,result,performance.now());
+    const resNow=performance.now();
+    applyBookResult(me,result,resNow);
+    const sf=result.flags;
+    if(sf&&me.skills){
+      if(sf.synCritFocus)me.skills.synCritFocusUntil=resNow+sf.synCritFocus;
+      if(sf.synResonanceOverdrive)me.skills.synResonanceOverdriveUntil=resNow+sf.synResonanceOverdrive;
+      if(sf.synSummonFrenzy)me.skills.synSummonFrenzyUntil=resNow+sf.synSummonFrenzy;
+      if(sf.synSpinOverdrive)me.skills.synSpinOverdriveUntil=resNow+sf.synSpinOverdrive;
+      if(sf.synRunnersHigh)me.skills.synRunnersHighUntil=resNow+sf.synRunnersHigh;
+      if(sf.synTitanGiant)me.skills.synTitanGiantUntil=resNow+sf.synTitanGiant;
+      if(sf.synWindWard!==undefined)me.skills.synWindWard=!!sf.synWindWard;
+      if(sf.synChrono)me.skills.synChronoUntil=resNow+sf.synChrono;
+      if(sf.synResolveInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,(map.serverNow?map.serverNow():Date.now())+sf.synResolveInvuln);
+    }
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
     if(count){
       const hitNow=performance.now();
@@ -200,8 +214,8 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     }
   }
   const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1),bladeReach+14);
-  // Kill-drop pull range is halved; 경험의 향기 triples the remaining range.
-  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*.5*(magnet?SCENT_PULL_MULTIPLIER:1);
+  // Kill-drop pull range ramps from 0 to 3x the previous base over 3s; 경험의 향기 triples it further.
+  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1);
   const takeOrb=orb=>{
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
     else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
@@ -240,6 +254,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       }
     }
   }
+  const orbElapsed=Math.max(0,now-(map.orbsAt||now));
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){
@@ -259,10 +274,12 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS||me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})))takeOrb(orb);
       continue;
     }
-    const orbCheck=Math.max(orbPull,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);
+    const pullRamp=orb.age==null?1:Math.min(1,(orb.age+orbElapsed)/KILL_ORB_PULL_RAMP_MS);
+    const pullRange=orbPull*pullRamp;
+    const orbCheck=Math.max(pullRange,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);
     if(Math.abs(orb.x-me.pos.x)>orbCheck||Math.abs(orb.y-me.pos.y)>orbCheck)continue;
     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
-    if(gap>reach&&gap<=orbPull+(orb.r||6)){
+    if(gap>reach&&gap<=pullRange+(orb.r||6)){
       orb.pullSpeed=Math.min(700,(orb.pullSpeed||160)+1100*dt);
       const step=Math.min(gap-reach*.9,orb.pullSpeed*dt);
       orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;orb.pulled=true;

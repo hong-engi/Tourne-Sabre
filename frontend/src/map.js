@@ -115,7 +115,7 @@ export function shotAt(shot,time){
 
 class MapState {
   constructor(){
-    this.itemList=[];this.itemById=new Map();this.orbs=[];this.pendingOrbs=new Set();this.pendingOrbAwards=[];this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
+    this.itemList=[];this.itemById=new Map();this.orbs=[];this.orbsAt=0;this.pendingOrbs=new Set();this.pendingOrbAwards=[];this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
     this.syncPending=false;this.attackPending=false;this.nextSync=0;this.nextAttack=0;this.lastSyncAt=-Infinity;this.urgentSync=false;
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
     this.enemyPending=false;this.nextEnemy=0;this.nextItems=0;
@@ -126,7 +126,7 @@ class MapState {
     return Date.now()+(this.clockOffset||0);
   }
   reset(){
-    this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();this.nextEnemy=0;this.nextItems=0;
+    this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.orbsAt=0;this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();this.nextEnemy=0;this.nextItems=0;
     this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.attackPending=false;this.syncPending=false;this.enemyPending=false;
   }
@@ -177,6 +177,7 @@ class MapState {
     const pulled=new Map();
     for(const o of this.orbs)if(o.pulled)pulled.set(o.id,o);
     this.orbs=Array.isArray(payload.orbs)?payload.orbs:[];
+    this.orbsAt=at;
     if(pulled.size)for(const o of this.orbs){const prev=pulled.get(o.id);if(prev){o.x=prev.x;o.y=prev.y;o.pulled=true;o.pullSpeed=prev.pullSpeed;}}
     if(this.pendingOrbs.size){
       const live=new Set(this.orbs.map(o=>o.id));

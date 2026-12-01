@@ -12,15 +12,22 @@ import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTE
 import CodexLab from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
 import {groupEnemies, themeOf} from './enemyThemes';
+import {API_ORIGIN} from './apiConfig';
+import {FEEDBACK_ENABLED} from './buildFlags';
 import './EnemyLab.css';
 
-const API='http://localhost:8080/lab';
+const API=`${API_ORIGIN}/lab`;
 const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','정예'],['boss','보스'],['noted','메모 있음']];
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
 export const SECTIONS=[['enemy','몬스터'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어']];
-export const sectionFromUrl=search=>{const t=new URLSearchParams(search).get('tab');return SECTIONS.some(([k])=>k===t)?t:'enemy';};
+const PUBLIC_SECTIONS=SECTIONS.filter(([k])=>k!=='augmentIdea');
+export const sectionFromUrl=(search,devTools=FEEDBACK_ENABLED)=>{
+  const t=new URLSearchParams(search).get('tab');
+  const list=devTools?SECTIONS:PUBLIC_SECTIONS;
+  return list.some(([k])=>k===t)?t:'enemy';
+};
 export const labGroup=t=>LEGACY.has(t.type)?'legacy':t.tier;
 export function filterTypes(types,filter,notes,query){
   const q=query.trim().toLowerCase();
@@ -153,8 +160,10 @@ export function IdeaMemo({tab}){
   </div>;
 }
 
-export default function EnemyLab(){
-  const [section,setSection]=useState(()=>sectionFromUrl(window.location.search));
+export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
+  const sections=devTools?SECTIONS:PUBLIC_SECTIONS;
+  const tiers=useMemo(()=>devTools?TIERS:TIERS.filter(([k])=>k!=='noted'),[devTools]);
+  const [section,setSection]=useState(()=>sectionFromUrl(window.location.search,devTools));
   const [types,setTypes]=useState([]);
   const [notes,setNotes]=useState({});
   const [filter,setFilter]=useState('all');
@@ -165,6 +174,9 @@ export default function EnemyLab(){
   const [still,setStill]=useState(false);
   const [cameraMode,setCameraMode]=useState('player');
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
+  const effectivePlayable=devTools?playable:true;
+  const effectiveCamera=devTools?cameraMode:'player';
+  const effectiveReduced=devTools?reduced:(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const [error,setError]=useState(null);
   const [showAll,setShowAll]=useState(false);
   const [byTheme,setByTheme]=useState(()=>{try{return localStorage.getItem('enemyLabSort')!=='list';}catch{return true;}});
@@ -175,14 +187,17 @@ export default function EnemyLab(){
   const [stats,setStats]=useState({});
 
   useEffect(()=>{
-    Promise.all([fetch(`${API}/types`).then(r=>r.json()),fetch(`${API}/notes`).then(r=>r.json())])
+    const req=devTools
+      ?Promise.all([fetch(`${API}/types`).then(r=>r.json()),fetch(`${API}/notes`).then(r=>r.json())])
+      :fetch(`${API}/types`).then(r=>r.json()).then(t=>[t,{}]);
+    req
       .then(([t,n])=>{setTypes(t);setNotes(n);setError(null);})
-      .catch(()=>setError('백엔드(8080)에 연결할 수 없습니다. `npm start --prefix backend`가 실행 중인지 확인하세요.'));
-  },[]);
+      .catch(()=>setError(devTools?'백엔드(8080)에 연결할 수 없습니다. `npm start --prefix backend`가 실행 중인지 확인하세요.':'도감 데이터를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.'));
+  },[devTools]);
 
   // Bind real game keyboard controls when fighting directly in the lab.
   useEffect(()=>{
-    if(!selected||!playable){keysRef.current={};return;}
+    if(!selected||!effectivePlayable){keysRef.current={};return;}
     meRef.current=makeLabPlayer();
     resetEffects();
     const input=bindGameInput(window,()=>true,code=>{
@@ -190,7 +205,7 @@ export default function EnemyLab(){
     },LAB_CODES);
     keysRef.current=input.keys;
     return ()=>{input.dispose();keysRef.current={};};
-  },[selected,playable]);
+  },[selected,effectivePlayable]);
 
   // Poll/step the live server simulation ONLY for the currently open fullscreen enemy.
   useEffect(()=>{
@@ -202,7 +217,7 @@ export default function EnemyLab(){
       if(!document.hidden){
         try{
           let scene,at;
-          if(playable&&meRef.current){
+          if(effectivePlayable&&meRef.current){
             const me=meRef.current;
             const poses=me.swordPoses.splice(0);
             const bursts=me.skills.bursts.splice(0);
@@ -258,13 +273,13 @@ export default function EnemyLab(){
             });
           }
           setError(null);
-        }catch(err){if(!stop)setError('시뮬레이션 응답이 없습니다. 백엔드를 확인하세요.');}
+        }catch(err){if(!stop)setError(devTools?'시뮬레이션 응답이 없습니다. 백엔드를 확인하세요.':'시뮬레이션 응답이 없습니다. 잠시 후 다시 시도해 주세요.');}
       }
       if(!stop)timer=setTimeout(poll,Math.max(0,POLL_MS-(performance.now()-started)));
     };
     poll();
     return ()=>{stop=true;clearTimeout(timer);};
-  },[attack,still,selected,playable]);
+  },[attack,still,selected,effectivePlayable,devTools]);
 
   useEffect(()=>{
     const url=new URL(window.location.href);
@@ -288,7 +303,7 @@ export default function EnemyLab(){
   const changeSort=v=>{setByTheme(v);try{localStorage.setItem('enemyLabSort',v?'theme':'list');}catch{}};
   const current=types.find(t=>t.type===selected);
   const currentIdx=current?shown.findIndex(t=>t.type===current.type):-1;
-  const counts=useMemo(()=>Object.fromEntries(TIERS.map(([k])=>[k,filterTypes(types,k,notes,'').length])),[types,notes]);
+  const counts=useMemo(()=>Object.fromEntries(tiers.map(([k])=>[k,filterTypes(types,k,notes,'').length])),[tiers,types,notes]);
   const noted=Object.entries(notes);
 
   useEffect(()=>{
@@ -297,8 +312,8 @@ export default function EnemyLab(){
       if(section!=='enemy')return;
       if(e.key==='Escape')setSelected(null);
       else if(selected&&shown.length>1){
-        const prev=(e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowUp'))||(!playable&&!e.metaKey&&e.key==='ArrowLeft');
-        const next=(e.metaKey&&(e.key==='ArrowRight'||e.key==='ArrowDown'))||(!playable&&!e.metaKey&&e.key==='ArrowRight');
+        const prev=(e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowUp'))||(!effectivePlayable&&!e.metaKey&&e.key==='ArrowLeft');
+        const next=(e.metaKey&&(e.key==='ArrowRight'||e.key==='ArrowDown'))||(!effectivePlayable&&!e.metaKey&&e.key==='ArrowRight');
         if(prev||next){
           e.preventDefault();
           const idx=shown.findIndex(t=>t.type===selected);
@@ -307,7 +322,7 @@ export default function EnemyLab(){
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
-  },[selected,shown,playable,section]);
+  },[selected,shown,effectivePlayable,section]);
 
   const saveNote=useCallback(async(type,note)=>{
     const res=await fetch(`${API}/notes/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
@@ -324,7 +339,7 @@ export default function EnemyLab(){
   const reset=type=>{
     const entry=scenes.current[type];
     if(entry){entry.enemyMotion.clear();entry.dummyMotion.clear();entry.projectiles={list:[],at:0};entry.seenBlasts?.clear();entry.resetCamera=true;}
-    if(playable){meRef.current=makeLabPlayer();resetEffects();}
+    if(effectivePlayable){meRef.current=makeLabPlayer();resetEffects();}
     return fetch(`${API}/reset/${type}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:LAB_SESSION})});
   };
 
@@ -336,36 +351,39 @@ export default function EnemyLab(){
   return <div className="lab">
     <header className="lab-header">
       <div>
-        <h1>도감 <span>· 수정 메모</span></h1>
-        <p>{section==='augmentIdea'?'전체화면으로 열면 열람 완료로 기록됩니다. 메모 구현 요청 시 열람 완료와 적용 요청 항목이 구현 대상에 들어갑니다.'
-          :section==='enemy'?'몬스터를 클릭하면 해당 적과 직접 싸워보며 패턴을 테스트할 수 있습니다.'
-          :'카드를 클릭하면 실제 게임 엔진으로 이펙트를 확인할 수 있습니다. 발동 조건이 필요한 효과는 그 상황을 만들어 둡니다.'}</p>
+        <h1>도감{devTools&&<span> · 수정 메모</span>}</h1>
+        <p>{devTools
+          ?(section==='augmentIdea'?'전체화면으로 열면 열람 완료로 기록됩니다. 메모 구현 요청 시 열람 완료와 적용 요청 항목이 구현 대상에 들어갑니다.'
+            :section==='enemy'?'몬스터를 클릭하면 해당 적과 직접 싸워보며 패턴을 테스트할 수 있습니다.'
+            :'카드를 클릭하면 실제 게임 엔진으로 이펙트를 확인할 수 있습니다. 발동 조건이 필요한 효과는 그 상황을 만들어 둡니다.')
+          :(section==='enemy'?'몬스터를 클릭하면 움직임과 패턴 설명을 확인할 수 있습니다.'
+            :'카드를 클릭하면 이펙트와 설명을 확인할 수 있습니다.')}</p>
       </div>
       <nav className="lab-sections" role="tablist" aria-label="도감 종류">
-        {SECTIONS.map(([k,l])=><button key={k} role="tab" aria-selected={section===k} className={section===k?'on':''} onClick={()=>openSection(k)}>{l}</button>)}
+        {sections.map(([k,l])=><button key={k} role="tab" aria-selected={section===k} className={section===k?'on':''} onClick={()=>openSection(k)}>{l}</button>)}
       </nav>
       <a className="lab-back" href={window.location.pathname}>게임으로 ↗</a>
     </header>
-    <IdeaMemo tab={section==='augmentIdea'?'augment':section}/>
+    {devTools&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
     <div className="lab-main">
-    {section==='augmentIdea'?<AugmentIdeas/>:section!=='enemy'?<CodexLab key={section} section={section}/>:<>
+    {devTools&&section==='augmentIdea'?<AugmentIdeas/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools}/>:<>
     <div className="lab-toolbar">
       <div className="lab-tabs" role="tablist">
-        {TIERS.map(([k,l])=><button key={k} role="tab" aria-selected={filter===k} className={filter===k?'on':''} onClick={()=>setFilter(k)}>{l}<em>{counts[k]||0}</em></button>)}
+        {tiers.map(([k,l])=><button key={k} role="tab" aria-selected={filter===k} className={filter===k?'on':''} onClick={()=>setFilter(k)}>{l}<em>{counts[k]||0}</em></button>)}
       </div>
-      <input className="lab-search" type="search" placeholder="이름·설명·메모 검색" value={query} onChange={e=>setQuery(e.target.value)} aria-label="적 검색"/>
+      <input className="lab-search" type="search" placeholder={devTools?'이름·설명·메모 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)} aria-label="적 검색"/>
       <div className="lab-tabs" role="group" aria-label="몬스터 정렬">
         <span className="lab-hint">정렬</span>
         <button type="button" aria-pressed={byTheme} className={byTheme?'on':''} onClick={()=>changeSort(true)}>보스 컨셉</button>
         <button type="button" aria-pressed={!byTheme} className={!byTheme?'on':''} onClick={()=>changeSort(false)}>목록</button>
       </div>
-      <button className="lab-ghost" onClick={()=>setShowAll(v=>!v)}>메모 전체 {noted.length}</button>
+      {devTools&&<button className="lab-ghost" onClick={()=>setShowAll(v=>!v)}>메모 전체 {noted.length}</button>}
     </div>
     {byTheme&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="컨셉 바로가기">
       {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
     </nav>}
     {error&&<p className="lab-error" role="alert">{error}</p>}
-    {showAll&&<section className="lab-allnotes" aria-label="모든 메모">
+    {devTools&&showAll&&<section className="lab-allnotes" aria-label="모든 메모">
       {noted.length?noted.map(([t,n])=><button key={t} onClick={()=>{setSelected(t);setShowAll(false);}}>
         <b>{ENEMY_NAMES[t]||t}</b><p>{n.text}</p></button>)
         :<p className="lab-hint">아직 메모가 없습니다.</p>}
@@ -374,7 +392,7 @@ export default function EnemyLab(){
       {groups.map(g=><React.Fragment key={g.key}>
       {g.title&&<li className="codex-group" ref={el=>{groupRefs.current[g.key]=el;}}><h2>{g.title}<em>{g.items.length}</em>{g.concept&&<small>{g.concept}</small>}</h2></li>}
       {g.items.map(t=>{
-        const note=notes[t.type];
+        const note=devTools?notes[t.type]:null;
         return <li key={t.type}>
           <button className={`lab-card ${selected===t.type?'on':''}`} onClick={()=>setSelected(t.type)} aria-pressed={selected===t.type}>
             <LabPortrait info={t} width={232} height={150}/>
@@ -394,48 +412,52 @@ export default function EnemyLab(){
       <header className="lab-modal-bar">
         <div className="lab-modal-title">
           <h2>{ENEMY_NAMES[current.type]||current.type}</h2>
-          <code>{current.type}</code>
+          {devTools&&<code>{current.type}</code>}
           <span className={`lab-tier ${labGroup(current)}`}>{TIERS.find(x=>x[0]===labGroup(current))?.[1]}</span>
           {themeOf(current.type)&&<span className="lab-hint">{themeOf(current.type).title}</span>}
         </div>
         <div className="lab-modal-controls">
-          <label><input type="checkbox" checked={playable} onChange={e=>setPlayable(e.target.checked)}/> 직접 조작</label>
-          <select value={cameraMode} aria-label="카메라 모드" onChange={e=>setCameraMode(e.target.value)}>
-            {CAMERA_MODES.map(([v,l])=><option key={v} value={v}>{l}</option>)}
-          </select>
-          {!playable&&<>
-            <label><input type="checkbox" checked={attack} onChange={e=>setAttack(e.target.checked)}/> 더미가 공격</label>
-            <label><input type="checkbox" checked={still} onChange={e=>setStill(e.target.checked)}/> 더미 정지</label>
+          {devTools&&<>
+            <label><input type="checkbox" checked={playable} onChange={e=>setPlayable(e.target.checked)}/> 직접 조작</label>
+            <select value={cameraMode} aria-label="카메라 모드" onChange={e=>setCameraMode(e.target.value)}>
+              {CAMERA_MODES.map(([v,l])=><option key={v} value={v}>{l}</option>)}
+            </select>
+            {!playable&&<>
+              <label><input type="checkbox" checked={attack} onChange={e=>setAttack(e.target.checked)}/> 더미가 공격</label>
+              <label><input type="checkbox" checked={still} onChange={e=>setStill(e.target.checked)}/> 더미 정지</label>
+            </>}
+            <label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>
           </>}
-          <label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>
           <button className="lab-ghost" onClick={()=>reset(current.type)}>처음부터</button>
-          {shown.length>1&&<div className="lab-nav">
-            <button className="lab-ghost" onClick={()=>stepSelected(-1)} aria-label="이전 적" title="이전 적 (⌘+←/↑)">←</button>
-            <button className="lab-ghost" onClick={()=>stepSelected(1)} aria-label="다음 적" title="다음 적 (⌘+→/↓)">→</button>
-          </div>}
           <button className="lab-close" onClick={()=>setSelected(null)} aria-label="목록으로">×</button>
         </div>
       </header>
       <div className="lab-modal-body">
-        <LabStage type={current.type} tier={current.tier} scenes={scenes} reduced={reduced} cameraMode={cameraMode} playable={playable} meRef={meRef} keysRef={keysRef}/>
+        {shown.length>1&&<>
+          <button className="lab-edge-nav lab-edge-prev" onClick={()=>stepSelected(-1)} aria-label="이전 적" title="이전 적 (⌘+←/↑)">‹</button>
+          <button className="lab-edge-nav lab-edge-next" onClick={()=>stepSelected(1)} aria-label="다음 적" title="다음 적 (⌘+→/↓)">›</button>
+        </>}
+        <LabStage type={current.type} tier={current.tier} scenes={scenes} reduced={effectiveReduced} cameraMode={effectiveCamera} playable={effectivePlayable} meRef={meRef} keysRef={keysRef}/>
         <aside className="lab-sidebar">
           <p className="lab-summary">{ENEMY_SUMMARY[current.type]}</p>
-          {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`}><section className="lab-patterns" aria-label="보스 패턴 목록">
+          {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
             <ul>
               {BOSS_PATTERNS[current.type].map(p=><li key={p.name}><b>{p.name}</b><p>{p.desc}</p></li>)}
             </ul>
           </section></LabFold>}
-          <LabFold id="enemy-stats" title="능력치 · 피격 통계">
-          <div className="codex-coeffs">
-            {ENEMY_STAT_FIELDS.map(([key,label])=><EnemyStatEditor key={`${current.type}-${key}`} type={current.type} field={key} label={label} value={current[key]} onSave={saveEnemyStat}/>)}
-          </div>
-          <p className="lab-hint">Enter 저장 · Esc 취소 · 전투에는 백엔드 재시작 후 적용됩니다.</p>
-          <dl className="lab-stats">
-            <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13… (2~3마리 무리)':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
-            <div><dt>피격</dt><dd>{stats[current.type]?.hits??0}회 / {stats[current.type]?.damage??0}</dd></div>
-          </dl>
-          </LabFold>
-          <NoteEditor key={current.type} type={current.type} note={notes[current.type]} onSave={saveNote}/>
+          {devTools&&<>
+            <LabFold id="enemy-stats" title="능력치 · 피격 통계">
+            <div className="codex-coeffs">
+              {ENEMY_STAT_FIELDS.map(([key,label])=><EnemyStatEditor key={`${current.type}-${key}`} type={current.type} field={key} label={label} value={current[key]} onSave={saveEnemyStat}/>)}
+            </div>
+            <p className="lab-hint">Enter 저장 · Esc 취소 · 전투에는 백엔드 재시작 후 적용됩니다.</p>
+            <dl className="lab-stats">
+              <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13… (2~3마리 무리)':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
+              <div><dt>피격</dt><dd>{stats[current.type]?.hits??0}회 / {stats[current.type]?.damage??0}</dd></div>
+            </dl>
+            </LabFold>
+            <NoteEditor key={current.type} type={current.type} note={notes[current.type]} onSave={saveNote}/>
+          </>}
         </aside>
       </div>
     </div>}

@@ -129,3 +129,23 @@ test('monster grid groups enemies under boss themes and can switch back to a fla
   expect(screen.queryByRole('heading', {name: /종루의 검성/})).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', {name: '보스 컨셉'}));
 });
+
+test('release mode hides dev tools, memos, stat editors, augment ideas tab, and places nav buttons on screen edges', async () => {
+  window.history.replaceState(null, '', '/?lab&tab=augmentIdea&enemy=spinner');
+  render(<EnemyLab devTools={false} />);
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+  expect(screen.queryByRole('tab', {name: '증강 아이디어'})).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('새 아이디어 메모')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('직접 조작')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('모션 감소')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('카메라 모드')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('수정 메모')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('체력')).not.toBeInTheDocument();
+  expect(global.fetch.mock.calls.some(([url]) => String(url).endsWith('/notes'))).toBe(false);
+  const dialog = screen.getByRole('dialog');
+  const prevBtn = screen.getByRole('button', {name: '이전 적'});
+  const nextBtn = screen.getByRole('button', {name: '다음 적'});
+  expect(dialog.querySelector('.lab-modal-bar')).not.toContainElement(prevBtn);
+  expect(dialog.querySelector('.lab-modal-body')).toContainElement(prevBtn);
+  expect(dialog.querySelector('.lab-modal-body')).toContainElement(nextBtn);
+});

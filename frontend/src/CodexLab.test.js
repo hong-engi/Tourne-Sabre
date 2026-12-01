@@ -226,3 +226,21 @@ test('augments regroup by skill and an opened card jumps to a related one', asyn
   await waitFor(()=>expect(document.querySelector('[role="dialog"]')).toHaveAttribute('aria-label','구슬 성좌 실전 미리보기'));
   localStorage.removeItem('codexLab.augmentSort');
 });
+
+test('release mode shows read-only descriptions without feedback, coeffs, toggles, or stack editors', async () => {
+  window.history.replaceState(null, '', '/?lab&tab=augment&item=armor');
+  render(<CodexLab section="augment" devTools={false} />);
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+  expect(screen.queryByLabelText('피드백')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('모션 감소')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('실제 예시')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('자동 시전')).not.toBeInTheDocument();
+  expect(screen.queryByRole('group', {name: '증강 스택'})).not.toBeInTheDocument();
+  expect(screen.queryByText(/훈련장 상황/)).not.toBeInTheDocument();
+  expect(global.fetch.mock.calls.some(([url]) => String(url).includes('/feedback') || String(url).includes('/coeffs'))).toBe(false);
+  const dialog = screen.getByRole('dialog');
+  expect(dialog.querySelector('.codex-desc-edit')).toBeNull();
+  const prevBtn = screen.getByRole('button', {name: '이전 항목'});
+  expect(dialog.querySelector('.lab-modal-bar')).not.toContainElement(prevBtn);
+  expect(dialog.querySelector('.lab-modal-body')).toContainElement(prevBtn);
+});

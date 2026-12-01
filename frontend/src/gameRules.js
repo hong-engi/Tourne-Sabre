@@ -8,6 +8,15 @@ const TREES = [
   {id:'skill',name:'스킬',color:'#f2a7c3'},
 ];
 const BOOK=require('./skillBook');
+const SYNERGY_MOD=require('./synergies');
+const SYNERGIES=SYNERGY_MOD.SYNERGIES;
+const SYNERGY_MAP=SYNERGY_MOD.SYNERGY_MAP;
+const SYNERGY_TAGS=SYNERGY_MOD.SYNERGY_TAGS;
+const synergiesOf=SYNERGY_MOD.synergiesOf;
+const synergyCounts=SYNERGY_MOD.synergyCounts;
+const synergyTier=SYNERGY_MOD.synergyTier;
+const activeSynergies=SYNERGY_MOD.activeSynergies;
+const synergyOfferWeight=SYNERGY_MOD.synergyOfferWeight;
 // Each offer rolls a rarity. Misses raise the weight of the rarer tiers.
 const TIERS = [
   {id:'silver',name:'실버',color:'#c9d4dc'},
@@ -518,6 +527,7 @@ AUGMENTS.push(
   {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'스킬을 최대 8개까지 얻을 수 있습니다.'},
 );
 LEARN_CARDS.forEach(a=>AUGMENTS.push(a));
+AUGMENTS.forEach(a=>{a.synergies=synergiesOf(a.id);});
 function skillCap(owned) {
   const list=owned||[];
   return ['skillSlots6','skillSlots8'].reduce((cap,id)=>list.includes(id)?Math.max(cap,AUGMENTS.find(a=>a.id===id).vals.cap):cap,SKILL_CAP);
@@ -710,17 +720,39 @@ function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities) 
   return {ability,id:augments[Math.floor(random()*augments.length)]};
 }
 
+function pickWeightedIndex(pool,owned,counts,random) {
+  let total=0;
+  const weights=[];
+  for (let i=0;i<pool.length;i++) {
+    const w=synergyOfferWeight(owned,pool[i].id,counts);
+    weights.push(w);
+    total+=w;
+  }
+  if (total<=0) return Math.floor(random()*pool.length);
+  let r=random()*total;
+  for (let i=0;i<pool.length;i++) {
+    r-=weights[i];
+    if (r<0) return i;
+  }
+  return pool.length-1;
+}
+
 function drawAugments(owned,loadout,tier,size,random,blockedIds) {
   const pool=AUGMENTS.filter(a=>a.tier===tier&&!blockedIds.includes(a.id)&&available(a,owned,loadout));
-  for (let i=pool.length-1;i>0;i--) {
-    const j=Math.floor(random()*(i+1)),swap=pool[i];pool[i]=pool[j];pool[j]=swap;
+  const counts=synergyCounts(owned);
+  const remaining=pool.slice();
+  const picks=[];
+  while (picks.length<size&&remaining.length) {
+    const idx=pickWeightedIndex(remaining,owned,counts,random);
+    picks.push(remaining.splice(idx,1)[0]);
   }
-  const picks=pool.slice(0,size);
   // Keep one upgrade for the current kit when this tier has one.
   const upgrade=a=>a.requires||a.requiresAll;
   if (tier!=='transcendent'&&picks.length&&!picks.some(upgrade)) {
-    const extra=pool.slice(size).find(upgrade);
-    if (extra) picks[picks.length-1]=extra;
+    const upgradePool=remaining.filter(upgrade);
+    if (upgradePool.length) {
+      picks[picks.length-1]=upgradePool[pickWeightedIndex(upgradePool,owned,counts,random)];
+    }
   }
   return picks.map(a=>a.id);
 }
@@ -779,7 +811,7 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   } else {
     const pool=AUGMENTS.filter(a=>a.tier===cardTier&&!blockedIds.includes(a.id)&&available(a,owned,loadout));
     if (!pool.length) return null;
-    pick=pool[Math.floor(random()*pool.length)].id;
+    pick=pool[pickWeightedIndex(pool,owned,synergyCounts(owned),random)].id;
   }
   const rerollCount=options.map((_,i)=>(counts[i]||0)+(i===index?1:0));
   return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),acquisitions,rerolled:rerollCount.map(c=>c>=limit),rerollCount,seen});
@@ -825,16 +857,41 @@ function modifiers(owned) {
   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
   const collected=has('collectorDream')?Math.min(v('collectorDream').max,skipped):0;
   const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
+  const sCounts=synergyCounts(list);
+  const synergy={};
+  for (let i=0;i<SYNERGIES.length;i++) {
+    const syn=SYNERGIES[i];
+    const sc=sCounts[syn.id]||0;
+    let tier=0;
+    for (let j=0;j<syn.tiers.length;j++) {
+      if (sc>=syn.tiers[j]) tier=syn.tiers[j];
+    }
+    synergy[syn.id]=tier;
+  }
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
-  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0))*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
+  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0)+(synergy.speedDemon>=2?0.15:0))*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
   const silverCount=has('creatorGift')?Math.min(v('creatorGift').maxSilver,list.filter(id=>SILVER_IDS.has(id)).length):0;
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
   const lotto=has('critLotto'),blessed=has('critBlessing')&&!steady&&!lotto,inverted=has('critInversion')&&!steady&&!lotto,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
-  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
-    hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
-    lengthFlat:v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0), lengthScale:scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
-    length:(1+v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0))*scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width')*(has('rapierForm')?1-v('rapierForm').widthCut:1),
+  const lengthFlat=v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0)+(synergy.titan>=2?0.15:0);
+  const lengthScale=scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length');
+  const length=(1+lengthFlat)*lengthScale;
+  const width=scale('titanForm','width')*(has('rapierForm')?1-v('rapierForm').widthCut:1)*(synergy.titan>=2?1.15:1)*(synergy.titan>=4?1+Math.max(0,length-1)*0.35:1);
+  const demoBonus=synergy.demolitionist>=9?0.6:synergy.demolitionist>=6?0.45:synergy.demolitionist>=4?0.3:synergy.demolitionist>=2?0.15:0;
+  const result={own, synergyCounts:sCounts, synergy,
+    spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0)+(synergy.spinManiac>=2?0.15:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
+    hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard')*(synergy.chronomancer>=2?0.9:1), spellCooldown:cut('wizard'),
+    lengthFlat, lengthScale, length, width,
+    extraBladeDamageScale:1+(synergy.swordResonance>=2?0.15:0),
+    summonDamageScale:1+(synergy.summoner>=2?0.15:0),
+    summonSizeScale:1+(synergy.summoner>=4?0.25:0),
+    summonSpeedScale:1+(synergy.summoner>=6?0.25:0),
+    explosionDamageScale:1+demoBonus,
+    explosionRadiusScale:1+demoBonus,
+    fireDamageScale:1+(synergy.pyromancer>=2?0.15:0),
+    controlScale:1+(synergy.dominator>=9?1.0:synergy.dominator>=4?0.4:synergy.dominator>=2?0.2:0),
+    controlBonusDamage:synergy.dominator>=9?0.5:synergy.dominator>=4?0.2:0,
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound')*cut('reverseConfuse'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
@@ -844,17 +901,17 @@ function modifiers(owned) {
     turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge')*cut('turretTeleport')*cut('decoyTurret')*cut('throwTurret')*cut('turretSupportFire'),
     slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor'),
     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
-    hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('oneShotDuel')?v('oneShotDuel').hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
+    hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale')*(synergy.resolve>=9?1.3:synergy.resolve>=2?1.15:1), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('oneShotDuel')?v('oneShotDuel').hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
     movement,
-    damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
+    damageTaken:((1-v('armor').damageCut)**n('armor'))*(synergy.resolve>=9?0.85:synergy.resolve>=2?0.92:1), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:lotto||blessed||inverted?0:convertedCrit||steady?0:swordCrit, allCritChance:lotto?v('critLotto').chance:blessed?v('critBlessing').chance:inverted?1:allCritChance,
-    critDamage:lotto?v('critLotto').critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0)+(inverted?Math.max(v('critInversion').minCritDamage-2,v('critInversion').bonusCritDamage-rawCrit*100*v('critInversion').penaltyPerPct):0),
+    critDamage:lotto?v('critLotto').critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit')+(synergy.crit>=2?0.15:0))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0)+(inverted?Math.max(v('critInversion').minCritDamage-2,v('critInversion').bonusCritDamage-rawCrit*100*v('critInversion').penaltyPerPct):0),
     blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm')*cut('boomerangDrag')*cut('boomerangPull')*cut('ricochetBoomerang')*cut('emptyHandWeight')*cut('returnStrike'),
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
     damageScale:(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0))*scale('glassCannon','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage')*scale('bloodAltar','damage')*(1+collected*(has('collectorDream')?v('collectorDream').damagePer:0)),
-    healScale:scale('debt','heal'), magnet:has('scent'),
+    healScale:scale('debt','heal')*(synergy.immortal>=9?1.3:synergy.immortal>=2?1.15:1), magnet:has('scent'),
     twinScale:has('bladeDanceCycle')?v('bladeDanceCycle').damageScale:has('houndTwinBlade')?v('houndTwinBlade').damageScale:0,
     thrustCharges:1, extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
@@ -951,4 +1008,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={setExtras,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

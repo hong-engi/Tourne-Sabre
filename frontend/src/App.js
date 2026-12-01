@@ -4,7 +4,7 @@ import AugmentPicker from './AugmentPicker';
 import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
 import SkillBar from './SkillBar';
 import TouchControls from './TouchControls';
-import Scoreboard from './Scoreboard';
+import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
 import SettingsMenu from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
@@ -19,6 +19,38 @@ import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
 import {GAME_VERSION} from './version';
 const {offerCount,xpForLevel}=require('./gameRules');
+
+const BOOK_ICON = [
+  '.######.',
+  '##....##',
+  '##.##.##',
+  '##....##',
+  '##.##.##',
+  '##....##',
+  '##....##',
+  '.######.',
+];
+const TRIANGLE_ICON = [
+  '#....',
+  '##...',
+  '###..',
+  '####.',
+  '#####',
+  '####.',
+  '###..',
+  '##...',
+  '#....',
+];
+function PixelBook() {
+  const rects = [];
+  BOOK_ICON.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rects.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"/>); }));
+  return <svg className="lobby-codex-icon" viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{rects}</svg>;
+}
+function PixelTriangle() {
+  const rects = [];
+  TRIANGLE_ICON.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rects.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"/>); }));
+  return <svg className="scoreboard-handle-icon" viewBox="0 0 5 9" width="10" height="18" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{rects}</svg>;
+}
 
 function formatClock(seconds) {
   const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -47,10 +79,32 @@ function loadControlMode() {
   try { const v = window.localStorage.getItem(CONTROL_KEY); return v === 'touch' || v === 'keyboard' ? v : null; } catch (e) { return null; }
 }
 
+function getHudDerived(hud, memo, moveHint) {
+  const level = hud ? hud.lv : 1;
+  const mode = (hud && hud.mode) || 'pve';
+  const isPvp = mode === 'pvp';
+  const pending = hud ? Math.max(0, offerCount(level, hud.bonusAugments || 0) - (hud.augments || []).length) : 0;
+  const xpFloor = xpForLevel(level);
+  const xpNext = xpForLevel(level + 1);
+  const xpProgress = hud ? Math.min(100, Math.max(0, (hud.xp - xpFloor) / (xpNext - xpFloor) * 100)) : 0;
+  const stealthLeft = (hud && hud.stealthLeft) || 0;
+  const pveCooldownLeft = (hud && hud.pveCooldownLeft) || 0;
+  const pveFreeLeft = (hud && hud.pveFreeLeft) || 0;
+  const bossBuffLeft = (hud && hud.bossBuffLeft) || 0;
+  const canExitPvp = pveFreeLeft > 0 || pveCooldownLeft <= 0;
+  const manualPaused = !!(hud && hud.manualPaused);
+  const skillPaused = (hud && hud.augmentMenuOpen && !hud.augmentLive) || manualPaused || stealthLeft > 0;
+  const movePaused = !!(hud && ((hud.augmentMenuOpen && !hud.augmentLive) || manualPaused));
+  const augmentOpen = !!(hud && !isPvp && hud.augmentMenuOpen);
+  const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp && !moveHint);
+  return {level, isPvp, pending, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown};
+}
+
 export default function App() {
   const myref = useRef({});
   const [active, setActive] = useState(false);
   const [lastRun, setLastRun] = useState(takeSavedRun);
+  const [scoreboardOpen, setScoreboardOpen] = useState(false);
   const [moveHint, setMoveHint] = useState(false);
   const [hud, setHud] = useState(null);
   const [connected, setConnected] = useState(false);
@@ -111,24 +165,7 @@ export default function App() {
     setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
-  const level = hud ? hud.lv : 1;
-  const mode = (hud && hud.mode) || 'pve';
-  const isPvp = mode === 'pvp';
-  const pending = hud ? Math.max(0,offerCount(level,hud.bonusAugments||0)-(hud.augments||[]).length) : 0;
-  const xpFloor = xpForLevel(level);
-  const xpNext = xpForLevel(level + 1);
-  const xpProgress = hud ? Math.min(100, Math.max(0, (hud.xp - xpFloor) / (xpNext - xpFloor) * 100)) : 0;
-  const stealthLeft = (hud && hud.stealthLeft) || 0;
-  const pveCooldownLeft = (hud && hud.pveCooldownLeft) || 0;
-  const pveFreeLeft = (hud && hud.pveFreeLeft) || 0;
-  const bossBuffLeft = (hud && hud.bossBuffLeft) || 0;
-  const canExitPvp = pveFreeLeft > 0 || pveCooldownLeft <= 0;
-  const manualPaused = !!(hud && hud.manualPaused);
-  const skillPaused = (hud && hud.augmentMenuOpen && !hud.augmentLive) || manualPaused || stealthLeft > 0;
-  const movePaused = !!(hud && ((hud.augmentMenuOpen && !hud.augmentLive) || manualPaused));
-
-  const augmentOpen = !!(hud && !isPvp && hud.augmentMenuOpen);
-  const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp && !moveHint);
+  const {level, isPvp, pending, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown} = getHudDerived(hud, memo, moveHint);
 
   const openMemo = useCallback((listen, pause, screen) => {
     const context = {screen, screenshot: FEEDBACK_ENABLED ? (captureScreenshot() || undefined) : undefined};
@@ -204,7 +241,8 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
-    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className="lobby-columns"><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+      <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       <SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
@@ -213,9 +251,18 @@ export default function App() {
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
-      <Textbox disabled={!connected} easy={easy} autoCast={autoCast} onJoin={() => {setActive(true); setLastRun(null);}}/>
+      <Textbox disabled={!connected} easy={easy} autoCast={autoCast} onJoin={() => {setActive(true); setLastRun(null); setScoreboardOpen(false);}}/>
     </section>
-    <Scoreboard highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
+    <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
+      <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
+    </div>
+    <button type="button" className={`scoreboard-handle${scoreboardOpen ? ' scoreboard-handle-open' : ''}`}
+      aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard"
+      aria-label={scoreboardOpen ? '순위표 접기' : '순위표 펼치기'}
+      title={scoreboardOpen ? '순위표 접기' : '순위표 펼치기'}
+      onClick={() => setScoreboardOpen(o => !o)}>
+      {scoreboardOpen ? <PixelTriangle/> : <PixelLeaderboard className="scoreboard-handle-leaderboard"/>}
+    </button>
     </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
 
     {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
