@@ -682,7 +682,9 @@ const PVP_EXIT_COOLDOWN_MS = 300000;
 const BOSS_BUFF_MS = 30000;
 const BOSS_SHIELD_MS = 10000;
 const BOSS_PVE_FREE_MS = 30000;
-const PVE_WAVE_MS = 50000;
+// One PvE threat step. 50 s until 2026-12-01; playtesters found runs too long, so 35 s
+// (first boss 2:20, second 5:15). Regular enemy XP is raised with it (PVE_XP_PACE in enemies.js).
+const PVE_WAVE_MS = 35000;
 function levelToThreat(lv){
   return Math.max(1,Math.ceil((Number(lv)||1)/2));
 }

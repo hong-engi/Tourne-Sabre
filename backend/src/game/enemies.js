@@ -25,6 +25,22 @@ const STALKER_RANGE=520,STALKER_RAMP_RATE=60,STALKER_MAX_EXTRA=400,STALKER_MAX_S
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const CHARGER_RUN_SECONDS=.7;
+// PvE pressure (playtest 2026-12-01: "you can just run away"). Ordinary
+// enemies move REGULAR_PACE times their listed speed, and ones left behind
+// speed up with distance (CATCHUP_FROM -> x CATCHUP_MAX at +CATCHUP_SPAN),
+// never faster than CATCHUP_CAP unless their own speed already is.
+const REGULAR_PACE=1.2,CATCHUP_FROM=450,CATCHUP_SPAN=450,CATCHUP_MAX=2,CATCHUP_CAP=380;
+// Encirclement waves: every RING_WAVE_EVERY_MS from threat 2 (not during a
+// boss), RING_WAVE_SLOTS evenly spaced spots around the player are marked for
+// RING_WAVE_WARN_MS, then enemies appear there. RING_WAVE_GAP adjacent spots
+// stay empty as the way out. Count = RING_WAVE_BASE + threat, at most RING_WAVE_MAX.
+const RING_WAVE_EVERY_MS=30000,RING_WAVE_FIRST_MS=15000,RING_WAVE_WARN_MS=1000,RING_WAVE_R=470,RING_WAVE_BASE=7,RING_WAVE_MAX=14,RING_WAVE_GAP=2;
+const RING_WAVE_MIN=6,RING_WAVE_OVER=8;
+// Share of random spawns placed ahead of a moving player (within +-RUN_AHEAD_DEG).
+const RUN_AHEAD_CHANCE=.6,RUN_AHEAD_DEG=70;
+// Threat steps went 50 s -> 35 s; ordinary PvE enemies give this much more XP so
+// levels (= augment picks) before each boss stay about the same.
+const PVE_XP_PACE=1.4;
 const TYPES = {
   spinner:  {r:24,hp:34,speed:88, xp:24,contact:13,unlock:2,mass:1.0},
   charger:  {r:36,hp:41,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
@@ -473,9 +489,13 @@ class EnemyArena {
     if (at) {spawnX=at.x;spawnY=at.y;}
     else {
       // Spread packs around the player: of several candidate bearings, take the one with the fewest living enemies within 90 degrees.
-      let angle=this.random()*Math.PI*2,fewest=Infinity;
+      // A running player meets new enemies ahead of them more often than not.
+      const heading=this.mode==='pve'&&this.random()<RUN_AHEAD_CHANCE?this.playerHeading(player,now):null;
+      const ahead=heading?Math.atan2(heading.y,heading.x):null;
+      const bearing=()=>ahead===null?this.random()*Math.PI*2:ahead+(this.random()*2-1)*RUN_AHEAD_DEG*Math.PI/180;
+      let angle=bearing(),fewest=Infinity;
       for (let c=0;c<6;c++) {
-        const cand=c?this.random()*Math.PI*2:angle;
+        const cand=c?bearing():angle;
         let near=0;
         for (const o of this.enemies) {
           if (o.hp<=0||o.part) continue;
@@ -503,7 +523,7 @@ class EnemyArena {
     const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*this.enemyHpScale));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
-      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level),
+      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: Math.round(enemyXp(spec,level)*(this.mode==='pve'&&!strong?PVE_XP_PACE:1)),
       power, speedScale: scale.speed, contact: Math.round(spec.contact*power),
       angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
       nextShot: now + 1200 + this.random()*800};
@@ -922,7 +942,7 @@ class EnemyArena {
     for (const [key,until] of this.sourceImmunity) if (until<=now || !alive.has(key.split('|')[0])) this.sourceImmunity.delete(key);
     if (!living.length) {
       this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];this.orbs=[];
-      this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;
+      this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
       this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.attackState.clear();this.physics.clear();
       return [];
@@ -936,7 +956,7 @@ class EnemyArena {
       this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
       this.projectiles.forEach(s=>{s.until+=shift;if (s.returnAt) s.returnAt+=shift;if (s.landAt) s.landAt+=shift;if (s.pauseAt) s.pauseAt+=shift;if (s.launchAt) s.launchAt+=shift;});
       this.hazards.forEach(h=>{h.armAt+=shift;h.until+=shift;h.born+=shift;});
-      if(this.bossDelay)this.bossDelay.at+=dt*1000;this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
+      if(this.bossDelay)this.bossDelay.at+=dt*1000;if(this.ringWave)this.ringWave.at+=dt*1000;if(this.nextRingWave!=null)this.nextRingWave+=dt*1000;this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
       return this.resolveContacts(living,now);
     }
     if (!active.length) {
@@ -994,6 +1014,7 @@ class EnemyArena {
       }
     }
     const bossUp=this.enemies.some(e=>e.tier==='boss'&&e.hp>0);
+    if (this.mode==='pve') this.stepRingWave(players,level,now,bossUp);
     const regular=this.enemies.filter(e=>!e.part).length;
     if (now >= this.nextSpawn) {
       const player = players[Math.floor(this.random() * players.length)];
@@ -1058,7 +1079,7 @@ class EnemyArena {
       const dist = Math.hypot(dx, dy) || 1;
       const nx = dx / dist, ny = dy / dist;
       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
-      const slow=this.chronoSlow(e.x,e.y,players)*gravSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now),speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1),base=TYPES[e.type].speed*speedScale;
+      const slow=this.chronoSlow(e.x,e.y,players)*gravSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now),speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
         const bonus=dt*300;
@@ -1450,6 +1471,44 @@ class EnemyArena {
   }
   // A point `d` from the player on a random bearing that stays inside the
   // field without being clamped back toward the player (small PvE map).
+  // Speed factor for ordinary PvE enemies: REGULAR_PACE, plus catch-up when far.
+  pace(e,dist){
+    if (this.mode!=='pve'||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return 1;
+    const own=TYPES[e.type].speed*(e.speedScale||1)*REGULAR_PACE;
+    if (!(own>0)||dist<=CATCHUP_FROM) return REGULAR_PACE;
+    const want=own*(1+(CATCHUP_MAX-1)*Math.min(1,(dist-CATCHUP_FROM)/CATCHUP_SPAN));
+    return REGULAR_PACE*Math.max(1,Math.min(want,Math.max(own,CATCHUP_CAP))/own);
+  }
+  // Encirclement wave: mark a ring of spots with one gap, then fill them.
+  stepRingWave(players,level,now,bossUp){
+    if (this.ringWave&&now>=this.ringWave.at) {
+      const w=this.ringWave;this.ringWave=null;
+      const player=players.find(p=>String(p._id)===w.playerId)||players[0];
+      for (const s of w.spots) this.spawn(player,s.type,now,{x:s.x,y:s.y},level);
+    }
+    if (level<2||bossUp||this.bossDelay) {if (this.nextRingWave!=null&&bossUp) this.nextRingWave=Math.max(this.nextRingWave,now+RING_WAVE_FIRST_MS);return;}
+    if (this.nextRingWave==null) {this.nextRingWave=now+RING_WAVE_FIRST_MS;return;}
+    if (this.ringWave||now<this.nextRingWave) return;
+    this.nextRingWave=now+RING_WAVE_EVERY_MS;
+    // A crowded field already hems the player in: the wave only tops it up to cap + RING_WAVE_OVER.
+    const regular=this.enemies.filter(e=>!e.part&&e.hp>0).length;
+    const count=Math.min(RING_WAVE_MAX,RING_WAVE_BASE+level,spawnPlan(level,players.length).cap+RING_WAVE_OVER-regular);
+    if (count<RING_WAVE_MIN) return;
+    const player=players[Math.floor(this.random()*players.length)],slots=count+RING_WAVE_GAP;
+    const start=this.random()*Math.PI*2,spots=[];
+    const open=Object.entries(TYPES).filter(([,spec])=>!spec.tier&&!spec.fixed&&spec.unlock<=level).map(([type])=>type);
+    for (let i=0;i<count;i++) {
+      const a=start+(i+1)*Math.PI*2/slots;
+      const x=clampWorld(player.x+Math.cos(a)*RING_WAVE_R,this.mode,30),y=clampWorld(player.y+Math.sin(a)*RING_WAVE_R,this.mode,30);
+      // Spots squashed against a wall would land on the player: the wall closes that side anyway.
+      if (Math.hypot(x-player.x,y-player.y)<RING_WAVE_R*.6) continue;
+      // Mostly fast chasers so the ring actually closes in.
+      const type=this.random()<.5?(this.random()<.5?'stalker':'charger'):open[Math.floor(this.random()*open.length)];
+      spots.push({x,y,type});
+      this.addHazard({id:'ringWave',type:'ringWave'},{kind:'circle',x,y,r:(TYPES[type].r||20)+10,armAt:now+RING_WAVE_WARN_MS,until:now+RING_WAVE_WARN_MS,damage:0,telegraph:true});
+    }
+    this.ringWave={at:now+RING_WAVE_WARN_MS,playerId:String(player._id),spots};
+  }
   aroundPlayer(player,d,pad=40){
     let best=null,bestD=-1;
     const start=this.random()*Math.PI*2;
