@@ -8,7 +8,8 @@
 .augment-panel, .augment-panel button { font-family:var(--font-pixel); -webkit-font-smoothing:none; }
 
 /* Notched pixel frame: four hard shadows leave the corner pixel empty. */
-.augment-panel, .augment-card, .augment-close, .augment-reroll, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row {
+.augment-panel, .augment-card, .augment-close, .augment-reroll, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row,
+.augment-skill-tooltip, .augment-skill-modal, .augment-skill-modal-close {
   --frame:#4f7264; --hi:#ffffff14; --lo:#00000059;
   border:0; border-radius:0; margin:var(--px);
   box-shadow:0 calc(-1*var(--px)) 0 var(--frame),0 var(--px) 0 var(--frame),calc(-1*var(--px)) 0 0 var(--frame),var(--px) 0 0 var(--frame),
@@ -33,38 +34,38 @@
 .augment-panel-wide { width:min(1180px,100%); }
 .augment-offer { display:grid; grid-template-columns:repeat(var(--columns,3),minmax(0,1fr)); gap:14px; }
 .augment-acquisitions h3 { margin:18px 0 9px; font-size:12px; color:#9cb3a7; }
-.augment-card-learn { color:var(--tier-color); font-size:12px; font-weight:700; word-break:keep-all; }
-.augment-ability-description { font-size:12px; line-height:1.6; color:#9cb3a7; word-break:keep-all; }
+.augment-card-learn { color:var(--tier-color); font-size:16px; font-weight:700; line-height:1.25; text-shadow:2px 2px 0 var(--ink); word-break:keep-all; cursor:help; }
 .augment-acquisitions .augment-offer:has(> :only-child) { grid-template-columns:minmax(0,320px); }
-.augment-choice { display:flex; flex-direction:column; gap:12px; }
+.augment-choice { position:relative; display:flex; flex-direction:column; gap:12px; }
 .augment-choice .augment-card { flex:1; }
 
 .augment-card { --tier-color:#c9d4dc; --frame:var(--tier-color); --hi:color-mix(in srgb,var(--tier-color) 22%,transparent); --lo:#0000006b;
-  position:relative; display:flex; flex-direction:column; gap:9px; min-height:198px; padding:15px 15px 12px; text-align:left;
+  position:relative; display:flex; flex-direction:column; gap:12px; min-height:198px; padding:15px 15px 12px; text-align:left;
   color:#e7efe4; background:#16282f; font-family:inherit; }
 .augment-card::before { content:''; position:absolute; left:var(--px); right:var(--px); top:var(--px); height:var(--px); background:var(--tier-color); opacity:.55; }
-button.augment-card { cursor:pointer; }
-button.augment-card:hover:not(:disabled), button.augment-card:focus-visible { outline:none; transform:translateY(calc(-2*var(--px))); background:#1f3942;
+.augment-card-clickable { cursor:pointer; }
+.augment-card-clickable:hover:not([aria-disabled="true"]), .augment-card-clickable:focus-visible { outline:none; transform:translateY(calc(-2*var(--px))); background:#1f3942;
   --lo:color-mix(in srgb,var(--tier-color) 30%,#000); }
-button.augment-card:hover:not(:disabled)::after, button.augment-card:focus-visible::after {
+.augment-card-clickable:hover:not([aria-disabled="true"])::after, .augment-card-clickable:focus-visible::after {
   content:''; position:absolute; left:50%; bottom:calc(-5*var(--px)); width:calc(3*var(--px)); height:calc(2*var(--px)); margin-left:calc(-1.5*var(--px));
   background:var(--tier-color); clip-path:polygon(0 0,100% 0,50% 100%); }
-button.augment-card:disabled { cursor:default; opacity:.6; }
-.augment-card-meta { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--tier-color); }
-.augment-card-meta > span:last-child { display:inline-flex; align-items:center; gap:5px; }
-.augment-card-tree { display:inline-flex; align-items:center; gap:6px; color:var(--tree-color); font-weight:700; }
+.augment-card-clickable[aria-disabled="true"] { cursor:default; opacity:.6; }
+.augment-card-tier { font-size:12px; font-weight:700; color:var(--tier-color); }
+.augment-card-tree { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--tree-color); font-weight:700; }
 .augment-card-tree::before { content:''; width:var(--px); height:var(--px); background:var(--tree-color); box-shadow:var(--px) 0 var(--tree-color),0 var(--px) var(--tree-color),var(--px) var(--px) var(--tree-color); margin-right:var(--px); }
-.augment-card-name { margin:3px 0 0; font-size:24px; font-weight:700; line-height:1.1; color:#fbfbef; text-shadow:var(--px) var(--px) 0 var(--ink); word-break:keep-all; }
+.augment-card-name { margin:0; font-size:24px; font-weight:700; line-height:1.15; color:#fbfbef; text-shadow:var(--px) var(--px) 0 var(--ink); word-break:keep-all; }
 .augment-card-description { flex:1; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
+.augment-card-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:2px; }
+.augment-card-bottom .augment-card-tree { margin-left:auto; }
 .augment-card-rank { align-self:flex-start; display:flex; }
 
 /* Tier finishes stay flat: gold gets a warm fill, prism a dither pattern. */
 .augment-silver { background:#17262d; }
 .augment-gold { background:#272519; }
-.augment-gold:hover:not(:disabled), .augment-gold:focus-visible { background:#35311e !important; }
+.augment-gold.augment-card-clickable:hover:not([aria-disabled="true"]), .augment-gold.augment-card-clickable:focus-visible { background:#35311e !important; }
 .augment-prismatic { background-color:#221d35;
   background-image:repeating-conic-gradient(#d6a2ff1c 0 25%,transparent 0 50%); background-size:calc(2*var(--px)) calc(2*var(--px)); }
-.augment-prismatic:hover:not(:disabled), .augment-prismatic:focus-visible { background-color:#2d2645 !important; }
+.augment-prismatic.augment-card-clickable:hover:not([aria-disabled="true"]), .augment-prismatic.augment-card-clickable:focus-visible { background-color:#2d2645 !important; }
 
 /* Transcendent: a thick pixel frame of rainbow blocks that marches around the
    card in steps, with a white inner rule and a faint rainbow dither inside. */
@@ -85,7 +86,7 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
   animation:pixel-rainbow-march 4.2s steps(7) infinite; }
 /* White inner rule between the rainbow and the card. */
 .augment-transcendent { box-shadow:inset 0 0 0 var(--px) #fff6,inset calc(2*var(--px)) calc(2*var(--px)) 0 var(--hi),inset calc(-2*var(--px)) calc(-2*var(--px)) 0 var(--lo) !important; }
-.augment-transcendent .augment-card-meta { color:#fff; }
+.augment-transcendent .augment-card-tier { color:#fff; }
 @keyframes pixel-rainbow-march { to { background-position:calc(29.7*var(--px)) 0; } }
 @media (prefers-reduced-motion: reduce) { .augment-transcendent::before { animation:none; } }
 
@@ -146,25 +147,54 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
 .augment-hotkey { position:absolute; right:calc(4*var(--px)); bottom:calc(3*var(--px)); min-width:calc(6*var(--px)); padding:3px 4px 2px;
   font:12px/1 var(--font-pixel); text-align:center; color:#cfdcd3; background:#0b1619;
   box-shadow:0 calc(-1*var(--px)) 0 #4f7264,0 var(--px) 0 #4f7264,calc(-1*var(--px)) 0 0 #4f7264,var(--px) 0 0 #4f7264,inset 0 calc(-1*var(--px)) 0 #00000080; }
-button.augment-card:hover:not(:disabled) .augment-hotkey, button.augment-card:focus-visible .augment-hotkey { color:var(--ink); background:var(--tier-color); }
+.augment-card-clickable:hover:not([aria-disabled="true"]) .augment-hotkey, .augment-card-clickable:focus-visible .augment-hotkey { color:var(--ink); background:var(--tier-color); }
 .touch-ui .augment-hotkey { display:none; }
 
-.augment-card-head { display:flex; margin-top:3px; }
-.augment-card:has(.augment-card-skills):not(:has(.augment-card-learn)) .augment-card-head,
-.augment-card-learn { padding-right:58px; }
-.augment-card:has(.augment-card-skills) .augment-card-meta > span:not(.visually-hidden):last-child { margin-right:55px; }
-.augment-card:has(.augment-card-skills) { position:relative; }
+.augment-card-skill-row { display:flex; align-items:center; gap:12px; }
+.augment-card-skills { flex:none; display:flex; gap:6px; }
+.augment-skill-mark { position:relative; display:inline-flex; flex-direction:column; align-items:center; gap:5px; cursor:help; }
+.touch-ui .augment-skill-mark { cursor:pointer; }
+.augment-skill-frame { display:grid; place-items:center; width:62px; height:62px; background:#0a141a; box-shadow:0 0 0 2px var(--tier-color), inset 0 0 0 2px #ffffff14; }
+.augment-skill-frame .skill-icon { width:48px; height:48px; margin:0; }
+.augment-card-skills-multi .augment-skill-frame { width:46px; height:46px; }
+.augment-card-skills-multi .augment-skill-frame .skill-icon { width:36px; height:36px; }
+.augment-skill-mark:hover .augment-skill-frame { background:#12242e; box-shadow:0 0 0 2px #fbfbef, inset 0 0 0 2px #ffffff2a; }
+.augment-skill-label-col { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.touch-ui .augment-card-learn { cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
+.augment-skill-hint { font-size:12px; color:#8ea69a; }
+.augment-card-head { display:flex; margin-top:0; }
 .augment-card-head .augment-card-name { margin:0; min-width:0; }
-.augment-card-skills { position:absolute; top:14px; right:14px; display:flex; gap:6px; }
-.augment-skill-mark { display:inline-flex; flex-direction:column; align-items:center; gap:5px; }
-.augment-skill-frame { display:grid; place-items:center; width:46px; height:46px; background:#0a141a; box-shadow:0 0 0 2px var(--tier-color), inset 0 0 0 2px #ffffff14; }
-.augment-skill-frame .skill-icon { width:38px; height:38px; margin:0; }
 .augment-skill-pips { display:flex; gap:3px; }
 .upgrade-gem { width:9px; height:9px; fill:#0a141a; stroke:#5d7a72; stroke-width:.35; }
 .upgrade-gem.on { fill:var(--tier-color); stroke:none; }
 .upgrade-gem .gem-hi { fill:#fff; opacity:.75; stroke:none; }
 
-.augment-choice .augment-reroll { align-self:center; display:grid; place-items:center; width:36px; height:36px; padding:0; }
-.augment-reroll svg { width:18px; height:16px; }
+.augment-choice .augment-reroll { align-self:center; display:grid; place-items:center; width:44px; height:44px; padding:0; }
+.augment-reroll svg { width:22px; height:20px; }
+
+.touch-ui .augment-card-skill-row { padding-right:52px; }
+.touch-ui .augment-card:not(:has(.augment-card-skill-row)) .augment-card-head { padding-right:52px; }
+.touch-ui .augment-choice .augment-reroll { position:absolute; top:14px; right:14px; z-index:2; width:40px; height:40px; }
+.touch-ui .augment-reroll svg { width:20px; height:18px; }
+
+.augment-skill-tooltip { position:fixed; z-index:30; width:270px; max-width:calc(100vw - 24px); padding:12px; background:#0b161c; color:#dce8de;
+  pointer-events:none; --frame:#89b09f; font-family:var(--font-pixel); -webkit-font-smoothing:none; }
+.augment-skill-tooltip.above { transform:translateY(-100%); }
+.augment-skill-modal-backdrop { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:18px; background:#050c12cc; }
+.augment-skill-modal { position:relative; width:min(340px,100%); padding:15px 16px; background:#12232b; color:#e7efe4; --frame:var(--tier-color,#c9d4dc);
+  font-family:var(--font-pixel); -webkit-font-smoothing:none; }
+.augment-skill-modal-close { position:absolute; top:9px; right:9px; display:grid; place-items:center; width:30px; height:30px; padding:0;
+  font-size:18px; line-height:1; color:#f1f4dd; background:#1d343c; cursor:pointer; --frame:#06100f; }
+.augment-skill-modal-close:hover, .augment-skill-modal-close:focus-visible { background:#28474f; color:#fff; outline:none; --frame:var(--tier-color,#c9d4dc); }
+.augment-skill-popup-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; padding-right:34px; }
+.augment-skill-tooltip .augment-skill-popup-head { padding-right:0; padding-bottom:8px;
+  background:linear-gradient(90deg,#5b817055 50%,transparent 0) bottom/6px 2px repeat-x; }
+.augment-skill-tooltip .augment-skill-frame { width:42px; height:42px; --tier-color:#5b8170; }
+.augment-skill-tooltip .augment-skill-frame .skill-icon { width:32px; height:32px; }
+.augment-skill-modal .augment-skill-frame { width:58px; height:58px; }
+.augment-skill-modal .augment-skill-frame .skill-icon { width:46px; height:46px; }
+.augment-skill-popup-name { font-size:16px; font-weight:700; color:#fbfbef; text-shadow:2px 2px 0 var(--ink); }
+.augment-skill-popup-sub { margin-top:3px; font-size:12px; color:var(--tier-color,#ffe28a); }
+.augment-skill-popup-desc { margin:0; font-size:12px; line-height:1.7; color:#c7d7cb; word-break:keep-all; }
 
 .augment-arming .augment-card,.augment-arming .augment-reroll{opacity:.55;pointer-events:none}
