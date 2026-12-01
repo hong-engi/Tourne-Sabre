@@ -32,6 +32,8 @@ export function StackSlots({count,max,small=false}){
   </span>;
 }
 
+const REROLL_ROWS=['..XXXX.X.','.X....XX.','X.....XXX','X........','X.......X','X.......X','.X.....X.','..XXXXX..'];
+const RerollIcon=()=><svg viewBox="0 0 9 8" shapeRendering="crispEdges" aria-hidden="true">{REROLL_ROWS.flatMap((row,y)=>[...row].map((c,x)=>c==='X'?<rect key={x+','+y} x={x} y={y} width="1" height="1" fill="currentColor"/>:null))}</svg>;
 const SKILL_ICON_IDS=new Set(rules.SKILLS.map(s=>s.id));
 // Skill upgrades and 스킬 카드 show the skill they belong to.
 function cardSkills(a){
@@ -43,7 +45,7 @@ function AugmentCard({augment,owned,disabled,onClick,hotkey}){
   const max=stackMax(augment);
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
-    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span></span>
+    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span className="visually-hidden">{tier.name}</span></span>
     {cardSkills(augment).length>0&&<span className="augment-card-skills">{cardSkills(augment).map(id=>{
         const used=augment.learn?0:rules.skillUpgrades(owned,id),label=`${rules.SKILLS.find(s=>s.id===id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`;
         return <span key={id} className="augment-skill-mark" title={label}>
@@ -142,10 +144,11 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   }} role="dialog" aria-modal={!live} aria-labelledby="augment-title">
     <header className="augment-header">
       <div>
-        <h2 id="augment-title">{pending?<>{offer&&offer.boss?'보스 처치 보상':'증강 선택'} {tier&&<span className="augment-tier-badge"><PixelGem tier={tier.id}/>{tier.name}</span>}</>:'획득한 증강'}</h2>
+        <h2 id="augment-title">{pending?(offer&&offer.boss?'보스 처치 보상':'증강 선택'):'획득한 증강'}</h2>
         <p>Lv. {hud.lv} · {pending?`남은 선택 ${pending}회`:`${owned.length}개 보유`}</p>
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
+      {pending>0&&tier&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}</span>}
     </header>
     {live&&<p className="augment-live-note" role="status">다른 플레이어가 있어 게임이 멈추지 않아요. 고르는 동안에도 움직이고 싸울 수 있어요.</p>}
     {error&&<p role="alert" className="join-error">{error}</p>}
@@ -158,7 +161,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
         return <div className="augment-choice" key={a.id}>
           <AugmentCard augment={a} owned={owned} disabled={busy} hotkey={i+1} onClick={()=>run(()=>onChoose(a.id))}/>
           <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
-            onClick={()=>run(()=>onReroll(i))}>{used?'다시 뽑기 사용함':'다시 뽑기'}</button>
+            title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(i))}><RerollIcon/></button>
         </div>;
       })}</div>
     </>}
