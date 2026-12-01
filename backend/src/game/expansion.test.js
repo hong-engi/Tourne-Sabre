@@ -74,7 +74,7 @@ test('shields and heals come back on the attack response',()=>{
  const r=a.attack({...p,bursts:[cast('bladeVeil')]},1000);
  assert.ok(r.shield>=18);assert.equal(r.hpCost,0);assert.equal(r.flags.dawn>0||r.flags.dawn===true,true,'second dawn rides on heal');
  let healed=r.heal||0;for (let t=2000;t<=6000;t+=1000) healed+=a.attack(p,t).heal||0;
- assert.equal(healed,30,'heal is 30% over five seconds');
+ assert.equal(healed,Math.round(p.hpmax*rules.SPELLS.find(x=>x.id==='heal').amount),'heal restores its listed share over its duration');
 });
 test('king\'s march blades are only accepted while the periodic augment is active, with server power',()=>{
  const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['kingsMarch']);const e=foe(a,p,100,0);e.fixed=true;

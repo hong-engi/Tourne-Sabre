@@ -1,3 +1,4 @@
+const rules = require('../../../frontend/src/gameRules');
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const playerdb = require('../db/playerdb');
@@ -70,8 +71,8 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(synced.y, 5, 'unacked physics dy preserved');
   assert.equal(synced.vx, 4, 'unacked physics dvx/30 preserved');
   assert.equal(synced.lv, 2);
-  assert.equal(synced.hpmax, 108);
-  assert.equal(synced.hp, 108);
+  assert.equal(synced.hpmax, rules.stats(2, []).hpmax);
+  assert.equal(synced.hp, rules.stats(2, []).hpmax);
   assert.ok(synced.augmentOffer && synced.augmentOffer.options.length === 3);
 
   const firstOption = synced.augmentOffer.options[0];
