@@ -266,25 +266,22 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `42-meteor-rock` | 유성 걸음 · `meteorStep` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 불타는 바위 운석, 31번(검 낙하)과 별개 |
 | `43-space-rift-slash` | 공간 베기 · `spaceSlash` | 이펙트 | 96×32 · 6프레임 1회 (576×32) | 가로 보라색 공간 균열 띠, 코드가 회전 |
 | `44-mystery-box` | 수상한 상자 · `mysteryBoxAddict` | 아이콘 | 28×28 · 4프레임 1회 (112×28) | 32번 황금 상자의 변형(보라색 물음표) |
-| `45-ghost-wisp` | 유령불 길동무 · `wispEscort` | 몸체 | 20×24 · 4프레임 반복 (80×24) | 프로토타입 참고. 도는 불꽃과 날아가는 불꽃이 같은 그림을 공유 |
-| `46-ghost-ship` | 유령 함대 · `ghostFleet` | 몸체 | 64×32 · 4프레임 반복 (256×32) | 프로토타입 참고. 가로(뱃머리 오른쪽), 코드가 회전 |
-| `47-anvil-drop` | 모루 낙하 · `anvilDrop` | 이펙트 | 64×80 · 6프레임 1회 (384×80) | 낙하 3 + 착지 먼지 3 |
-| `48-ufo-beam` | UFO 납치 · `ufoAbduct` | 이펙트 | 64×80 · 4프레임 반복 (256×80) | 비행접시와 아래 방향 광선 |
-| `49-snowman-roll` | 눈사람 굴리기 · `snowmanRoll` | 몸체 | 48×48 · 6프레임 반복 (288×48) | 프로토타입 참고. 눈덩이에서 눈사람으로 변화 |
-| `50-giant-cactus` | 거대 선인장 · `giantCactus` | 몸체 | 48×64 · 6프레임 1회 후 유지 (288×64) | 프로토타입 참고. 땅에서 솟아남 |
-| `51-shuriken-blade` | 수리검 변형 · `shurikenForm` | 몸체 | 32×32 · 4프레임 반복 (128×32) | 프로토타입 참고. 검날 네 개로 된 회전 표창 |
-| `52-nunchuck-blade` | 쌍절곤 회전 · `nunchuckSpin` | 몸체 | 16×40 · 정적 | 프로토타입 참고. 짧은 검 + 사슬 한 칸 |
-| `53-holy-light-sword` | 십자 성검 · `crossHolyBlades` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 흰색·금색 빛 |
-| `54-glass-shatter` | 유리 검 · `glassSword` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 유리 검이 깨져 흩어지는 파편 |
-| `55-coin-burst` | 돼지 저금통 · `damagePiggyBank` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 저금통이 터지며 금화가 흩어짐 |
-| `56-shadow-clone-blade` | 그림자 분신검 · `shadowCloneBlade` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 어두운 색 |
-| `57-rear-guard-wing` | 후방 호위 날개 · `rearGuardWings` | 몸체 | 16×40 · 정적 | 프로토타입 참고. 깃털 모양 칼날 |
-| `58-shield-satellite` | 방패 위성 · `shieldSatellite` | 몸체 | 24×24 · 정적 | 프로토타입 참고. 가장자리가 칼날인 둥근 방패 |
-| `59-moon-blade-crescent` | 달빛 칼날 · `moonBlade` | 이펙트 | 48×48 · 6프레임 반복 (288×48) | 달빛 색 초승달 검기, 궤도는 코드 |
-| `60-magnet-mark` | 자석 검 · `magneticSword` | 아이콘 | 16×16 · 4프레임 반복 (64×16) | 끌려오는 적 머리 위 말굽자석 표식 |
-| `61-defused-mine` | 지뢰 해체반 · `mineDefuser` | 이펙트 | 24×24 · 4프레임 반복 (96×24) | 점등이 깜빡이는 작은 지뢰 |
-| `62-elemental-reaction` | 원소 반응 · `overloadReact` `meltReact` `superconductReact` `triElementBlast` | 이펙트 | 64×64 · 6열×4행 24프레임 1회 (384×256) | 행: 과부하(주황·보라) / 융해(주황·청록) / 초전도(청록·보라) / 삼원소 |
-| `63-stagger-mark` | 보스 기절·방어 붕괴 · `bossStagger` `shieldBreaker` | 아이콘 | 20×20 · 4프레임 1회 후 유지 (80×20) | 적 머리 위 금이 간 방패 표식 |
+| `85-shuriken-blade` | 수리검 변형 · `shurikenForm` | 몸체 | 32×32 · 4프레임 반복 (128×32) | 프로토타입 참고. 검날 네 개로 된 회전 표창 |
+| `86-nunchuck-blade` | 쌍절곤 회전 · `nunchuckSpin` | 몸체 | 16×40 · 정적 | 프로토타입 참고. 짧은 검 + 사슬 한 칸 |
+| `87-holy-light-sword` | 십자 성검 · `crossHolyBlades` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 흰색·금색 빛 |
+| `88-glass-shatter` | 유리 검 · `glassSword` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 유리 검이 깨져 흩어지는 파편 |
+| `89-coin-burst` | 돼지 저금통 · `damagePiggyBank` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 저금통이 터지며 금화가 흩어짐 |
+| `90-shadow-clone-blade` | 그림자 분신검 · `shadowCloneBlade` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 어두운 색 |
+| `91-rear-guard-wing` | 후방 호위 날개 · `rearGuardWings` | 몸체 | 16×40 · 정적 | 프로토타입 참고. 깃털 모양 칼날 |
+| `92-shield-satellite` | 방패 위성 · `shieldSatellite` | 몸체 | 24×24 · 정적 | 프로토타입 참고. 가장자리가 칼날인 둥근 방패 |
+| `93-moon-blade-crescent` | 달빛 칼날 · `moonBlade` | 이펙트 | 48×48 · 6프레임 반복 (288×48) | 달빛 색 초승달 검기, 궤도는 코드 |
+| `94-magnet-mark` | 자석 검 · `magneticSword` | 아이콘 | 16×16 · 4프레임 반복 (64×16) | 끌려오는 적 머리 위 말굽자석 표식 |
+| `95-defused-mine` | 지뢰 해체반 · `mineDefuser` | 이펙트 | 24×24 · 4프레임 반복 (96×24) | 점등이 깜빡이는 작은 지뢰 |
+| `96-elemental-reaction` | 원소 반응 · `overloadReact` `meltReact` `superconductReact` `triElementBlast` | 이펙트 | 64×64 · 6열×4행 24프레임 1회 (384×256) | 행: 과부하(주황·보라) / 융해(주황·청록) / 초전도(청록·보라) / 삼원소 |
+| `97-stagger-mark` | 보스 기절·방어 붕괴 · `bossStagger` `shieldBreaker` | 아이콘 | 20×20 · 4프레임 1회 후 유지 (80×20) | 적 머리 위 금이 간 방패 표식 |
+| `98-explosive-barrel` | 자폭 배럴 · `explosiveBarrel` | 몸체 | 24×32 · 정적 | 붉은 띠·위험 표시·뚜껑 폭약통, 폭발은 05-bomb-explosion 재사용 |
+| `99-invuln-bell` | 무적의 종 · `invulnBell` | 몸체 | 28×32 · 5프레임 1회 (140×32) | 받침대 위 밝은 황동 아군 종, 타격 시 짧은 울림. 적 bell.png·resobell.png와 다르게 그림 |
+| `100-jump-pad` | 점프대·거대화 패드 · `jumpPad` `giantPad` | 몸체 | 40×40 · 4열×2행 8프레임 반복 (160×80) | 행: 점프대(청록) / 거대화 패드(노랑), 쉐브론 맥동 |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
@@ -294,6 +291,11 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 무기 도둑 · `weaponThief` 파동: 기존 검기 파동 그림을 사용합니다.
 - 가위바위보 검 · `rpsSword` 형태: 기존 검 그림의 크기만 바꿔 씁니다.
 - 검의 합창 · `swordChorus` 합쳐진 칼날: 기존 칼날 그림을 확대해 씁니다.
+- 그림자 함정 · `shadowTrap`: `effects/seed-trap.png`를 짙은 보라로 재색칠합니다.
+- 모닥불 · `campfire`: `effects/09-local-flame.png`를 사용합니다.
+- 아군 말뚝 · `allyStake`: `pixel/stake.png`를 아군용 파랑으로 재색칠합니다.
+- 힘의 구역 · `powerZone`, 바닥 그리기 · `floorDrawing`: 코드로 그립니다.
+- 전류 연결 · `currentLink`, 점멸 번개 · `blinkLightning`: 불꽃은 `effects/06-smite-impact.png`, 연결선은 코드로 그립니다.
 - 자폭 · `selfDestruct`: 기존 시체 폭발 소재를 사용합니다.
 - 공명 종 · `resonanceBell`: 기존 치명타 폭발 소재를 사용합니다.
 - 레이저 포인터 · `laserPointer`, 탄성 팔 · `elasticArm`, 칼끝 낚시 · `tipFishing`: 선형 구역과 코드로 그리는 선을 사용합니다.

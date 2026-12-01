@@ -1,6 +1,6 @@
 Tourne-Sabre 외부 생성 요청: 지뢰 해체반 · 점멸하는 지뢰
 
-첨부할 레퍼런스: 61-defused-mine.png (이 TXT 기준 ../references/ 폴더)
+첨부할 레퍼런스: 95-defused-mine.png (이 TXT 기준 ../references/ 폴더)
 참고 그림: knight.png, stake.png, effects/spark.png
 
 [레퍼런스 해석]

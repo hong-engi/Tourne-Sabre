@@ -1,6 +1,6 @@
 Tourne-Sabre 외부 생성 요청: 달빛 칼날 · 초승달 검기
 
-첨부할 레퍼런스: 59-moon-blade-crescent.png (이 TXT 기준 ../references/ 폴더)
+첨부할 레퍼런스: 93-moon-blade-crescent.png (이 TXT 기준 ../references/ 폴더)
 참고 그림: knight.png, effects/crescent.png, sabre.png
 
 [레퍼런스 해석]
