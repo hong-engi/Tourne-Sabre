@@ -67,19 +67,20 @@ const firstLevelForThreat=level=>Math.max(1,2*level-1);
 // HP grows +35% a threat (elites and bosses +18%) and damage +20%. That takes
 // back roughly 60% of the extra power and leaves the rest as the felt gain.
 const SCALE_KNEE=5;
+const REGULAR_DAMAGE=.8;
 function threatScale(level) {
   const n=Math.max(0,level-1),early=Math.min(n,SCALE_KNEE-1),late=Math.max(0,n-(SCALE_KNEE-1));
-  // Regular enemies' base HP is 75% of the old values, so the threat-1 HP
-  // multiplier is exactly 1. The curve below is the old one divided by .75, so
-  // every threat keeps the same real HP as before. Damage still eases (see
-  // spawn): -20% at threat 1 up to normal at threat 6. Elites and bosses are
-  // not eased.
+  // Regular enemies' base HP is 75% of the old values and their base damage
+  // REGULAR_DAMAGE (80%) of the old values, so the threat-1 multipliers are
+  // exactly 1. The curves below are the old ones divided by those factors, so
+  // every threat keeps the same real numbers as before. Elites and bosses use
+  // the old curves unchanged (elitePower).
   const ease=Math.max(0,(SCALE_KNEE+1-level)/SCALE_KNEE);
   return {
     hp:(1+.2*early+.35*late)*(1-.25*ease)/.75,
     eliteHp:1+.1*early+.18*late,
-    power:1+.16*early+.2*late,
-    easePower:1-.2*ease,
+    power:(1+.16*early+.2*late)*(1-.2*ease)/REGULAR_DAMAGE,
+    elitePower:1+.16*early+.2*late,
     speed:Math.min(1.35,1+.03*n),
   };
 }
@@ -498,7 +499,7 @@ class EnemyArena {
         if(attempt===23&&fallback){spawnX=fallback.x;spawnY=fallback.y;}
       }
     }
-    const strong=spec.tier==='elite'||spec.tier==='boss',power=scale.power*(strong?1:scale.easePower);
+    const strong=spec.tier==='elite'||spec.tier==='boss',power=strong?scale.elitePower:scale.power*REGULAR_DAMAGE;
     const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*this.enemyHpScale));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,

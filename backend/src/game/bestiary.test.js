@@ -506,7 +506,7 @@ test('elites and bosses gain HP at about half the regular rate, both steeper aft
   assert.equal(a.spawn(p,'forge',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.forge.hp*2.3));
   assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*2.28));
   assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*4.7333333333));
-  const s=threatScale(10);assert.ok(Math.abs(s.power-2.64)<1e-9);
+  const s=threatScale(10);assert.ok(Math.abs(s.elitePower-2.64)<1e-9&&Math.abs(s.power*.8-2.64)<1e-9);
 });
 test('swordsaint rushes harmlessly toward a far player and stops short of them',()=>{
   const a=quiet(),p=player();
