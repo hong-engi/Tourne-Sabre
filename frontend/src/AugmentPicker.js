@@ -94,9 +94,14 @@ export function OwnedAugments({owned=[],compact=false}){
   </section>;
 }
 
+// On touch screens a finger still held from moving lands on a card the moment the picker appears.
+const ARM_MS=700;
+
 export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   const panel=useRef(null);
-  const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[armed,setArmed]=useState(false);
+  const armedRef=useRef(false);
+  useEffect(()=>{const t=setTimeout(()=>{armedRef.current=true;setArmed(true);},ARM_MS);return()=>clearTimeout(t);},[]);
   const owned=hud.augments||[],pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
   const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
   const offerKey=offer?offer.options.join():'';
@@ -126,11 +131,11 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     return()=>window.removeEventListener('keydown',onKey);
   },[]);
   async function run(action){
-    if(busy)return;setBusy(true);setError('');
+    if(busy||!armedRef.current)return;setBusy(true);setError('');
     try{await action();}catch(err){setError(err.response?.data?.error||'저장하지 못했습니다. 다시 시도해 주세요.');}finally{setBusy(false);}
   }
   const live=!!hud.augmentLive;
-  return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} tabIndex={-1} className="augment-panel" style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
+  return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} tabIndex={-1} className={`augment-panel${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
     // A pending pick must be made: no closing until then.
     if(event.key==='Escape'){event.stopPropagation();if(!pending)onClose();}
     // Held movement keys must not scroll the panel.

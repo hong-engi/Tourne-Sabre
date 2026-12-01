@@ -1,5 +1,7 @@
-import {render,screen,fireEvent,waitFor} from '@testing-library/react';
+import {render,screen,fireEvent,waitFor,act} from '@testing-library/react';
 import AugmentPicker from './AugmentPicker';
+
+const armed=()=>act(()=>new Promise(r=>setTimeout(r,750)));
 
 test('shows the offered rarity with three cards, picks one, and rerolls a single card once',async()=>{
   const choose=jest.fn(()=>Promise.resolve()),reroll=jest.fn(()=>Promise.resolve());
@@ -18,6 +20,10 @@ test('shows the offered rarity with three cards, picks one, and rerolls a single
   expect(cards[2].querySelectorAll('.augment-card-rank .augment-slot-on')).toHaveLength(0);
   expect(cards[2].querySelector('.augment-card-description')).not.toHaveTextContent(/최대 3[회장]/);
   expect(cards[0].querySelector('.augment-card-rank')).toBeNull();
+  // A tap right as the picker appears (finger still down from moving) is ignored.
+  fireEvent.click(cards[0]);
+  expect(choose).not.toHaveBeenCalled();
+  await armed();
   fireEvent.click(cards[0]);
   await waitFor(()=>expect(choose).toHaveBeenCalledWith('spoils'));
   expect(screen.getAllByRole('button',{name:/다시 뽑기/})).toHaveLength(3);
@@ -32,10 +38,11 @@ test('without a pending pick it lists owned augments only',()=>{
   expect(screen.getByText('단단한 피부')).toBeInTheDocument();
   expect(screen.queryByRole('button',{name:/다시 뽑기/})).not.toBeInTheDocument();
 });
-test('a card this build does not know still shows and can be picked',()=>{
+test('a card this build does not know still shows and can be picked',async()=>{
   const onChoose=jest.fn();
   render(<AugmentPicker hud={{lv:2,augments:[],augmentOffer:{tier:'gold',options:['frostMail','futureCard','chrono'],rerolled:[false,false,false]}}} onChoose={onChoose} onReroll={jest.fn()} onClose={jest.fn()}/>);
   expect(screen.getAllByRole('button',{name:/다시 뽑기/})).toHaveLength(3);
+  await armed();
   fireEvent.click(screen.getByText('새 증강'));
   expect(onChoose).toHaveBeenCalledWith('futureCard');
 });
@@ -67,6 +74,7 @@ test('opens with no card focused and number keys 1-3 pick cards',async()=>{
   render(<AugmentPicker hud={hud} onChoose={choose} onReroll={jest.fn()} onClose={jest.fn()}/>);
   expect(screen.getByRole('dialog')).toHaveFocus();
   screen.getAllByRole('button',{name:/실버/}).forEach(card=>expect(card).not.toHaveFocus());
+  await armed();
   fireEvent.keyDown(window,{key:'3',code:'Digit3'});
   await waitFor(()=>expect(choose).toHaveBeenCalledWith('vampire'));
 });
