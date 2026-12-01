@@ -44,6 +44,7 @@ async function loadRuns({ days, board }) {
     if (since) q.endedAt = { $gte: since };
     if (board) q.board = board;
     rows = await mongoose.connection.db.collection('runs').find(q).toArray();
+    for (const run of rows) run.score = run.scoreBeforeReset ?? run.score;
     await mongoose.disconnect();
   }
   return rows.filter(r => r && (!since || new Date(r.endedAt) >= since) && (!board || r.board === board));

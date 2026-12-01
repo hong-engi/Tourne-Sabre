@@ -1,0 +1,66 @@
+[
+ {
+  "id": "cooldownDecor",
+  "kind": "bug",
+  "file": "frontend/src/skills.js",
+  "function": "activate",
+  "problem": "activate는 스킬뿐 아니라 주문(D·F) 시전에도 spell.id를 반환하는데, own.cooldownDecor가 주문 여부를 거르지 않아 주문을 쓸 때도 무작위 방향으로 튕겨 나갑니다.",
+  "fix": "조건에 !spellFor(player, code)를 추가합니다: if (own.cooldownDecor && !spellFor(player, code)) { ... }"
+ },
+ {
+  "id": "volleyCast",
+  "kind": "bug",
+  "file": "backend/src/game/skillEngine.js",
+  "function": "castSkill",
+  "problem": "burst.volley === true일 때 ctx.base에만 1 + V.volleyCast.damage를 곱하고 !spec 스킬용 sk.castBoost를 설정하지 않아, 기존 검 스킬(역회전 베기·거대 검·찌르기·돌진 베기·부메랑·쌍검·검 포탑)에는 피해 +25%가 적용되지 않습니다.",
+  "fix": "volleyCast 판정을 위쪽 bonus 계산에 합쳐 !spec일 때도 sk.castBoost가 갱신되게 합니다: const bonus = ... + (volleyBonus ? V.volleyCast.damage : 0);"
+ },
+ {
+  "id": "volleyCast",
+  "kind": "bug",
+  "file": "frontend/src/skills.js",
+  "function": "nextAutoCastCodes",
+  "problem": "extras에 사거리 밖 스킬만 담기므로 여러 스킬이 모두 사거리 안에 있어 함께 시전될 때는 volleyIds가 비어 피해 +25%를 받지 못합니다. 또한 자동 시전 주문만 codes에 들어간 경우에도 extras의 스킬이 함께 발사됩니다.",
+  "fix": "비주문 스킬이 codes에 1개 이상 있을 때만 발동하도록 하고, 사거리 안의 두 번째 이후 스킬과 extras를 합쳐 최대 maxExtra개까지 volleyIds에 담습니다."
+ },
+ {
+  "id": "bloodFuelOverdrive",
+  "kind": "bug",
+  "file": "backend/src/game/skillEngine.js",
+  "function": "overdriveTick",
+  "problem": "불완전 연소(xF07, 지속시간 9초)와 함께 보유하면 5중첩(maxStacks)에 도달한 뒤에도 남은 6~8초 동안 매초 최대 체력의 6%를 계속 소모합니다.",
+  "fix": "while (now >= od.nextAt) 루프 시작에 if (od.stacks >= v.maxStacks) break;를 추가해 최대 중첩 이후 체력 소모를 멈춥니다."
+ },
+ {
+  "id": "bossSummonTicket",
+  "kind": "bug",
+  "file": "backend/src/game/enemies.js",
+  "function": "step",
+  "problem": "소환된 보스가 쌍둥이 수문장(gatekeeper)일 때 onSpawn이 만든 파트너(twin)에는 ticketOwner가 붙지 않아, twin을 마지막으로 처치하면 프리즘 이상 2회 대신 일반 보스 보상 1회만 지급됩니다.",
+  "fix": "foe.ticketOwner = String(buyer._id); 직후 파트너에도 복사합니다: if (foe.pairId) { const twin = this.byId(foe.pairId); if (twin) twin.ticketOwner = foe.ticketOwner; }"
+ },
+ {
+  "id": "giantEvolution",
+  "kind": "bug",
+  "file": "backend/src/game/progression.js",
+  "function": "syncSync",
+  "problem": "p.giantEvoBase가 chooseSync에서만 설정되어, chooseSync를 거치지 않는 Lab 훈련장(levelUp 시나리오)에서는 서버 쪽 p.giantEvoBase가 undefined로 남아 레벨이 올라도 크기(p.r)와 피해(evoMult) 중첩이 항상 0입니다.",
+  "fix": "syncSync와 skillEngine.js의 levelAugments에서 giantEvolution 보유 시 p.giantEvoBase == null이면 p.giantEvoBase = p.lv || 1;로 초기화합니다."
+ },
+ {
+  "id": "magnetMan",
+  "kind": "bug",
+  "file": "backend/src/game/enemies.js",
+  "function": "stepProjectiles",
+  "problem": "포획된 투사체(s.magnet)가 s.owner === 'enemy'인 상태로 공전하는데 stepProjectiles의 피격 판정에서 s.magnet을 건너뛰지 않아, 플레이어가 공전 투사체 쪽으로 빠르게 움직이거나 몸집이 커지면 자신이 붙잡은 투사체에 맞을 수 있습니다.",
+  "fix": "stepProjectiles의 if (s.owner === 'enemy') 분기 맨 위에 if (s.magnet) continue;를 추가합니다."
+ },
+ {
+  "id": "cloneMastery",
+  "kind": "lab",
+  "file": "AUGMENT.md",
+  "function": null,
+  "problem": "gameRules.js에 needsMove: true로 정의되어 있지만 AUGMENT.md 표의 필요 스킬·주문 열이 '-'로 적혀 있습니다(다른 needsMove 증강은 '이동 스킬'로 표기).",
+  "fix": "AUGMENT.md의 cloneMastery 행 필요 스킬·주문 열을 '이동 스킬'로 수정합니다."
+ }
+]

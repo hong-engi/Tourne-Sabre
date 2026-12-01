@@ -3421,5 +3421,217 @@
     "reference_context": "32-gambler-chest의 변형으로 같은 칸 크기와 열림 동작을 씁니다. 상자 한 개만 그립니다.",
     "prompt": "prompts/44-mystery-box.txt",
     "reference": "references/44-mystery-box.png"
+  },
+  {
+    "id": "23-knight-thrust",
+    "name": "플레이어 기사 공용 시전 자세",
+    "priority": "A",
+    "asset_type": "body",
+    "source_kind": "native-pixel",
+    "frame_size": [32, 42],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [288, 42],
+    "sources": ["frontend/art-source/knight-thrust/prepare.py"],
+    "art_references": ["knight.png", "skills/thrust.png", "sabre.png"],
+    "prompt": "prompts/23-knight-thrust.txt",
+    "reference": "references/23-knight-thrust.png",
+    "reason": "기존 방향별 몸체와 찌르기용으로 그렸던 자세를 공용 시전 모션으로 사용합니다. 뒷모습에서는 어깨받침과 투구가 팔을 가립니다.",
+    "frames_description": [
+      "정면 · 몸을 낮추고 팔을 당깁니다.",
+      "정면 · 앞발에 체중을 싣고 건틀릿을 내밉니다.",
+      "정면 · 건틀릿을 거두고 자세를 세웁니다.",
+      "뒷모습 · 몸을 낮추고 팔을 당깁니다.",
+      "뒷모습 · 몸이 앞으로 기울고 어깨받침 너머로 건틀릿 끝이 살짝 보입니다.",
+      "뒷모습 · 몸을 세우며 건틀릿이 어깨받침 뒤로 숨습니다.",
+      "오른쪽 옆모습 · 몸을 뒤쪽으로 기울이고 팔꿈치를 굽힙니다.",
+      "오른쪽 옆모습 · 다리를 벌려 딛고 건틀릿을 앞쪽으로 뻗습니다.",
+      "오른쪽 옆모습 · 팔을 거두고 몸을 세웁니다."
+    ],
+    "status": "게임 적용 완료",
+    "reference_subjects": [
+      {"path": "knight.png", "label": "시전자 · 플레이어 기사", "role": "caster"},
+      {"path": "skills/thrust.png", "label": "찌르기 스킬 아이콘", "role": "style"},
+      {"path": "sabre.png", "label": "게임에서 별도로 그리는 검", "role": "style"}
+    ],
+    "reference_context": "기사의 몸체만 그립니다. 일반 시전 자세는 기사가 향한 방향을 쓰며, 찌르기는 검 방향에 맞춥니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽입니다.",
+    "processing": {
+      "output": "processed/23-knight-thrust.png",
+      "preview": "previews/23-knight-thrust.gif",
+      "frame_size": [32, 42],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [288, 42],
+      "status": "가공 완료",
+      "source": "frontend/src/assets/pixel/knight-directions.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/knight-thrust.png",
+      "key": "knightCast",
+      "trigger": "내 플레이어의 스킬과 주문 시전 성공",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "24-knight-fall",
+    "name": "플레이어 기사 쓰러짐",
+    "priority": "A",
+    "asset_type": "body",
+    "source_kind": "native-pixel",
+    "frame_size": [32, 42],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [288, 42],
+    "sources": ["frontend/art-source/knight-fall/prepare.py"],
+    "art_references": ["knight.png"],
+    "prompt": "prompts/24-knight-fall.txt",
+    "reference": "references/24-knight-fall.png",
+    "reason": "기존 방향별 기사의 투구, 어깨 갑주, 청록색 팔레트를 사용해 사망 시 무릎이 꺾이고 쓰러지는 자세를 직접 편집했습니다.",
+    "frames_description": [
+      "정면 · 무릎이 꺾이며 몸이 낮아집니다.",
+      "정면 · 상체가 기울고 손이 바닥 쪽으로 내려갑니다.",
+      "정면 · 투구와 몸이 바닥에 닿습니다.",
+      "뒷모습 · 양 무릎을 굽히며 망토가 내려옵니다.",
+      "뒷모습 · 한쪽으로 몸이 기울어집니다.",
+      "뒷모습 · 망토와 투구가 바닥에 눕습니다.",
+      "오른쪽 옆모습 · 무릎이 굽고 상체가 앞으로 기웁니다.",
+      "오른쪽 옆모습 · 손을 딛으며 앞으로 넘어집니다.",
+      "오른쪽 옆모습 · 투구와 어깨가 바닥에 눕습니다."
+    ],
+    "status": "게임 적용 완료",
+    "reference_subjects": [
+      {"path": "knight.png", "label": "플레이어 · 청록색 기사", "role": "caster"}
+    ],
+    "reference_context": "기사의 몸체만 표시합니다. 각 방향의 마지막 자세는 결과 화면이 등장할 때까지 유지되고 기존 화면 페이드와 함께 사라집니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 방향입니다.",
+    "processing": {
+      "output": "processed/24-knight-fall.png",
+      "preview": "previews/24-knight-fall.gif",
+      "frame_size": [32, 42],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [288, 42],
+      "status": "가공 완료",
+      "source": "frontend/src/assets/pixel/knight-directions.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/knight-fall.png",
+      "key": "knightFall",
+      "trigger": "내 플레이어 사망과 결과 화면 전환",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "25-knight-dash",
+    "name": "플레이어 기사 돌진",
+    "priority": "A",
+    "asset_type": "body",
+    "source_kind": "native-pixel",
+    "frame_size": [32, 42],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [288, 42],
+    "sources": ["frontend/art-source/knight-combat/prepare.py"],
+    "art_references": ["knight.png", "skills/dash.png"],
+    "prompt": "prompts/25-knight-dash.txt",
+    "reference": "references/25-knight-dash.png",
+    "reason": "기존 기사 투구와 갑주를 재사용하고 질주 중 낮은 자세와 뒤로 젖혀진 망토를 픽셀 단위로 그렸습니다.",
+    "frames_description": [
+      "정면 · 몸을 낮춰 발을 뗍니다.",
+      "정면 · 상체를 앞에 두고 질주합니다.",
+      "정면 · 발을 디디고 상체를 세웁니다.",
+      "뒷모습 · 무릎을 굽혀 뛰어 나갑니다.",
+      "뒷모습 · 망토의 자락이 이동 방향 뒤로 펼쳐집니다.",
+      "뒷모습 · 착지하며 망토가 내려옵니다.",
+      "오른쪽 옆모습 · 몸을 낮춰 출발합니다.",
+      "오른쪽 옆모습 · 앞으로 기울고 망토가 뒤로 뻗습니다.",
+      "오른쪽 옆모습 · 앞발을 디디고 몸을 세웁니다."
+    ],
+    "status": "게임 적용 완료",
+    "reference_subjects": [
+      {"path": "knight.png", "label": "플레이어 · 청록색 기사", "role": "caster"},
+      {"path": "skills/dash.png", "label": "돌진 베기 스킬 아이콘", "role": "style"}
+    ],
+    "reference_context": "기사의 몸체만 표시합니다. 진행 방향과 실제 돌진 시간에 맞춰 한 번 재생합니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 방향입니다.",
+    "processing": {
+      "output": "processed/25-knight-dash.png",
+      "preview": "previews/25-knight-dash.gif",
+      "frame_size": [32, 42],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [288, 42],
+      "status": "가공 완료",
+      "source": "frontend/src/assets/pixel/knight-directions.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/knight-dash.png",
+      "key": "knightDash",
+      "trigger": "내 플레이어의 돌진 베기와 점멸의 이동 구간",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "26-knight-hurt",
+    "name": "플레이어 기사 피격",
+    "priority": "A",
+    "asset_type": "body",
+    "source_kind": "native-pixel",
+    "frame_size": [32, 42],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [192, 42],
+    "sources": ["frontend/art-source/knight-combat/prepare.py"],
+    "art_references": ["knight.png"],
+    "prompt": "prompts/26-knight-hurt.txt",
+    "reference": "references/26-knight-hurt.png",
+    "reason": "기존 피해 표시에 맞춰 기사의 상체가 움츠러드는 자세와 회복 자세를 직접 그렸습니다.",
+    "frames_description": [
+      "정면 · 상체가 움찔하고 건틀릿이 몸 가까이 올라옵니다.",
+      "정면 · 몸을 다시 세웁니다.",
+      "뒷모습 · 어깨가 내려가며 상체가 움찔합니다.",
+      "뒷모습 · 투구와 어깨가 제자리로 돌아옵니다.",
+      "오른쪽 옆모습 · 투구와 상체가 뒤쪽으로 젖혀집니다.",
+      "오른쪽 옆모습 · 상체를 다시 세웁니다."
+    ],
+    "status": "게임 적용 완료",
+    "reference_subjects": [
+      {"path": "knight.png", "label": "피격 대상 · 청록색 기사", "role": "target"}
+    ],
+    "reference_context": "기사 몸체의 피격 반응입니다. 기존 섬광과 피해 숫자는 게임에서 그립니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 방향입니다.",
+    "processing": {
+      "output": "processed/26-knight-hurt.png",
+      "preview": "previews/26-knight-hurt.gif",
+      "frame_size": [32, 42],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [192, 42],
+      "status": "가공 완료",
+      "source": "frontend/src/assets/pixel/knight-directions.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/knight-hurt.png",
+      "key": "knightHurt",
+      "trigger": "내 플레이어의 피격 표시 신호",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   }
 ]

@@ -1,9 +1,13 @@
 import {effectArt} from './effectArt';
-import {map,shotAt} from './map';
+import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
 import knightUrl from './assets/pixel/knight.png';
 import knightWalkUrl from './assets/pixel/knight-walk.png';
 import knightDirectionsUrl from './assets/pixel/knight-directions.png';
+import knightCastUrl from './assets/pixel/knight-thrust.png';
+import knightFallUrl from './assets/pixel/knight-fall.png';
+import knightDashUrl from './assets/pixel/knight-dash.png';
+import knightHurtUrl from './assets/pixel/knight-hurt.png';
 import enemyUrl from './assets/pixel/enemy.png';
 import chargerUrl from './assets/pixel/charger.png';
 import shellbackUrl from './assets/pixel/shellback.png';
@@ -59,6 +63,7 @@ import thiefUrl from './assets/pixel/thief.png';
 import broodUrl from './assets/pixel/brood.png';
 import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
+import duelistSabreUrl from './assets/pixel/duelist-sabre.png';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_PICKUPS, getXpPickup} from './xpPickups';
 import floorUrl from './assets/pixel/floor.png';
@@ -141,7 +146,9 @@ const sprites = {};
 Object.entries({
   ...Object.fromEntries(Object.entries(effectArt).map(([key,spec])=>[key,spec.url])),
   knight: knightUrl, knightWalk: knightWalkUrl, knightDirections: knightDirectionsUrl,
-  enemy: enemyUrl, sabre: sabreUrl, turretBase: turretBaseUrl, floor: floorUrl,
+  knightCast: knightCastUrl, knightFall: knightFallUrl,
+  knightDash: knightDashUrl, knightHurt: knightHurtUrl,
+  enemy: enemyUrl, sabre: sabreUrl, duelistSabre: duelistSabreUrl, turretBase: turretBaseUrl, floor: floorUrl,
   charger: chargerUrl, stalker: stalkerUrl, bomber: bomberUrl, spitter: spitterUrl,
   splitter: splitterUrl, mite: miteUrl,
   shellback: shellbackUrl, lancer: lancerUrl, lancerSpear: lancerSpearUrl, flea: fleaUrl,
@@ -174,8 +181,6 @@ Object.entries({
   img.src = url;
   sprites[key] = img;
 });
-// 검성's sword: the steel blade pixels recoloured to a purple ramp while the
-// gold guard and grip keep their colours (purple and gold to match its body).
 function buildSaintSabre(){
   try{
     const img=sprites.sabre,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
@@ -539,6 +544,8 @@ const paintBloodSabre=(ctx,w,h,radius)=>{
 // The glow is static, so it stays on with reduced motion.
 const currentSabre=p=>p.combatState?.bloodFuel?paintBloodSabre:p.combatState?.ignite?paintIgnitedSabre:paintSabre;
 const paintSaintSabre=(ctx,w,h,radius)=>sprite(ctx,sprites.saintSabre?'saintSabre':'sabre',-w/2,-radius-h/2,w,h);
+const paintDuelistSabre=(ctx,w,h,radius)=>sprite(ctx,'duelistSabre',-w/2,-radius-h/2,w,h);
+const DUELIST_SABRE_RGB='179,110,109';
 const paintOrb=(ctx,w,h,radius)=>{if(paintProcessedEffect(ctx,'guardianOrb',0,-radius,w*1.35))return;circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
@@ -682,8 +689,55 @@ const knightFacing=new WeakMap();
 const KNIGHT_WALK_FRAME_COUNT = 6;
 const KNIGHT_WALK_FRAME_MS = 90;
 const KNIGHT_DIRECTION_FRAMES = KNIGHT_WALK_FRAME_COUNT + 1;
-function knightPose(player, time, walking) {
-  const direction = knightFacing.get(player.skills || player) || 'down';
+const KNIGHT_ACTION_VIEWS = {down:0, up:1, left:2, right:2};
+const KNIGHT_CAST_DURATION = 350;
+const KNIGHT_HURT_DURATION = 150;
+function knightDirection(x, y) {
+  return Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : (y < 0 ? 'up' : 'down');
+}
+function knightArtReady(key) {
+  const image = sprites[key];
+  return image.complete && image.naturalWidth > 0;
+}
+function knightActionPose(key, direction, phase, steps=3) {
+  return {key, direction, frame:KNIGHT_ACTION_VIEWS[direction] * steps + phase, frames:steps * 3, flip:direction==='left'};
+}
+function knightDashPose(player, time, reduced) {
+  const state = player.skills;
+  if (!state || !knightArtReady('knightDash')) return null;
+  const at = state.pauseAt ?? time;
+  const dashStart = state.castAt?.dash;
+  const dashEnd = state.until?.dash;
+  const classic = state.dash && !player.combatState?.thrust && dashStart <= at && at < dashEnd;
+  const move = classic ? {dir:state.dash.dir, start:dashStart, ms:dashEnd - dashStart} : state.book?.moves;
+  if (!move || !(move.start <= at && at < move.start + move.ms)) return null;
+  const progress = (at - move.start) / move.ms;
+  const phase = reduced ? 1 : progress < 50 / 260 ? 0 : progress < 190 / 260 ? 1 : 2;
+  return knightActionPose('knightDash', knightDirection(move.dir.x, move.dir.y), phase);
+}
+function recentPlayerHurt(id, time) {
+  for (let i = effects.length - 1; i >= 0; i--) {
+    const effect = effects[i];
+    const age = time - effect.born;
+    if (effect.type === 'hurt' && effect.targetId === id && age >= 0 && age < KNIGHT_HURT_DURATION) return age;
+  }
+  return null;
+}
+function knightCastPose(player, time, reduced, facing) {
+  const state = player.skills;
+  const cast = state?.bodyCast;
+  if (!cast || !knightArtReady('knightCast')) return null;
+  if ((cast.id === 'dash' || cast.id === 'blink') && knightArtReady('knightDash')) return null;
+  const thrust = cast.id === 'thrust';
+  const duration = thrust ? state.until.thrust - cast.at : KNIGHT_CAST_DURATION;
+  const elapsed = (state.pauseAt ?? time) - cast.at;
+  if (!(elapsed >= 0 && elapsed < duration)) return null;
+  const direction = thrust ? knightDirection(-Math.sin(state.thrustAngle), -Math.cos(state.thrustAngle)) : facing;
+  const progress = elapsed / duration;
+  const phase = reduced ? 1 : progress < 80 / KNIGHT_CAST_DURATION ? 0 : progress < 250 / KNIGHT_CAST_DURATION ? 1 : 2;
+  return knightActionPose('knightCast', direction, phase);
+}
+function knightPose(direction, time, walking) {
   const step = walking ? Math.floor(time / KNIGHT_WALK_FRAME_MS) % KNIGHT_WALK_FRAME_COUNT + 1 : 0;
   if (direction !== 'down' && sprites.knightDirections.complete && sprites.knightDirections.naturalWidth) {
     const offset = direction === 'up' ? 0 : KNIGHT_DIRECTION_FRAMES;
@@ -699,14 +753,21 @@ function actor(ctx, p, own, x, y, time, reduced) {
   const recoil=effects.find(fx=>fx.targetId===p.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
   if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
   const moving = Math.hypot(p.speed.x, p.speed.y) > .5;
+  const hurtAge = own ? recentPlayerHurt(p.id, time) : null;
   let body;
   if (own) {
-    if (moving) {
+    const facingKey = p.skills || p;
+    const dash = knightDashPose(p, time, reduced);
+    if (dash) knightFacing.set(facingKey, dash.direction);
+    else if (moving && hurtAge === null) {
       const {x: vx, y: vy} = p.speed;
-      const direction = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? 'left' : 'right') : (vy < 0 ? 'up' : 'down');
-      knightFacing.set(p.skills || p, direction);
+      knightFacing.set(facingKey, knightDirection(vx, vy));
     }
-    body = knightPose(p, time, moving && !reduced && !p.combatState?.dash);
+    const facing = knightFacing.get(facingKey) || 'down';
+    const hurt = hurtAge !== null && knightArtReady('knightHurt')
+      ? knightActionPose('knightHurt', facing, reduced || hurtAge < 70 ? 0 : 1, 2) : null;
+    body = dash || hurt || knightCastPose(p, time, reduced, facing)
+      || knightPose(facing, time, moving && !reduced && !p.combatState?.dash);
   } else {
     let faceLeft = actorFacing.get(p.id) || false;
     if (p.fixedFacing) faceLeft = false;
@@ -719,7 +780,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
   const height = p.r * 2 + 12;
   const width = own ? height * .75 : height * .8125;
   ctx.fillStyle = '#07101899'; ctx.fillRect(-width / 2 + 3, height / 2 - 3, width - 6, 9);
-  const flashed = !reduced && effects.some(fx => ['impact','hurt','kill'].includes(fx.type) && time-fx.born<150 && (fx.targetId===p.id || Math.hypot(fx.x-p.pos.x,fx.y-p.pos.y)<p.r));
+  const flashed = !reduced && ((hurtAge !== null && hurtAge < 50) || effects.some(fx => ['impact','kill'].includes(fx.type) && time-fx.born<150 && (fx.targetId===p.id || Math.hypot(fx.x-p.pos.x,fx.y-p.pos.y)<p.r)));
   const sNow=map.serverNow?map.serverNow():Date.now();
   const stealthed=own&&(p.stealthUntil||0)>sNow;
   const bossBuff=own?(p.bossBuffUntil||0)>sNow:!!p.bossBuff;
@@ -803,7 +864,7 @@ const HEALTH_COLORS={charger:'#e0ab77',stalker:'#b99adc',bomber:'#f08a5d',spitte
 // Every enemy attack uses the same warning language: a dashed warm outline
 // whose fill rises as the strike approaches, then a solid flash while it can
 // hurt. Only the tint changes for non-damaging fields (frost, wind, magnet).
-const HAZARD_TINT={fire:'255,140,60',poison:'170,110,210',frost:'150,215,255',wind:'190,220,240',trap:'230,200,120',echo:'255,200,120',chain:'255,170,120',marker:'230,220,180'};
+const HAZARD_TINT={fire:'255,140,60',poison:'170,110,210',frost:'150,215,255',wind:'190,220,240',trap:'230,200,120',echo:'255,200,120',chain:'255,170,120',marker:'230,220,180',saintSlam:'179,111,238'};
 function arrowPath(ctx,length,width){
   const head=Math.min(length*.42,Math.max(24,width*.9)),shaftLen=Math.max(0,length-head),hw=width/2,headW=width*.82;
   ctx.beginPath();
@@ -1173,6 +1234,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     const reach=(h.length||0)+(h.r||0)+Math.max(h.from||0,h.to||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const tint=HAZARD_TINT[h.style]||'255,120,80',warning=h.armIn>0;
+    const saintSlam=h.style==='saintSlam';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
     if(!warning&&h.art&&drawHazardArt(ctx,h,reduced)){
@@ -1194,12 +1256,13 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     }
     if(warning){
       const total=Math.max(1,h.total||h.armIn),k=Math.max(0,Math.min(1,1-h.armIn/total));
+      const warningEdge=saintSlam?'219,171,255':h.harmful?'255,178,139':tint;
       if(h.kind==='line'&&h.bar){
         ctx.save();ctx.rotate(h.angle);
         ctx.fillStyle=`rgba(${tint},.12)`;ctx.fillRect(0,-h.width/2,h.length,h.width);
         ctx.fillStyle=`rgba(${tint},.46)`;ctx.fillRect(0,-h.width/2,h.length*k,h.width);
         ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-        ctx.strokeStyle=`rgba(${h.harmful?'255,178,139':tint},.9)`;ctx.lineWidth=1.8;ctx.strokeRect(0,-h.width/2,h.length,h.width);ctx.setLineDash([]);
+        ctx.strokeStyle=`rgba(${warningEdge},.9)`;ctx.lineWidth=1.8;ctx.strokeRect(0,-h.width/2,h.length,h.width);ctx.setLineDash([]);
         ctx.restore();
       }else if(h.kind==='ring'&&h.from>h.to){
         // A closing ring already stands at its outermost radius while it warns,
@@ -1212,7 +1275,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       }else if(h.kind==='ring'){
         ringArcs(ctx,h,radius);
         ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-        ctx.strokeStyle=`rgba(${h.harmful?'255,178,139':tint},${.55+.4*k})`;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle=`rgba(${warningEdge},${.55+.4*k})`;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
         ringArcs(ctx,h,h.to);ctx.strokeStyle=`rgba(${tint},.25)`;ctx.lineWidth=1;ctx.stroke();
       }else if(h.kind==='ring'){
       const pulse=reduced?.5:.5+.5*Math.sin(time/70);
@@ -1226,7 +1289,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
         hazardShape(ctx,h,radius);
         ctx.fillStyle=`rgba(${tint},${h.harmful?.06+.22*k:.05+.08*k})`;ctx.fill();
         ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-        ctx.strokeStyle=`rgba(${h.harmful?'255,178,139':tint},${.55+.4*k})`;ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle=`rgba(${warningEdge},${.55+.4*k})`;ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
         // Rings also outline where they will end up.
         if(h.kind==='ring'){hazardShape(ctx,h,h.to);ctx.strokeStyle=`rgba(${tint},.25)`;ctx.lineWidth=1;ctx.stroke();}
         // Arcing bomb drop animation from the thrower/porter into the landing circle.
@@ -1285,7 +1348,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     }else if(h.kind==='cone'&&h.sweep){
       const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
       const a0=h.angle-h.spread/2,a1=h.angle+h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
-      const slashTint=h.redSabre?'255,65,65':tint;
+      const slashTint=h.redSabre?DUELIST_SABRE_RGB:tint;
       hazardShape(ctx,h,radius);
       ctx.fillStyle=`rgba(${slashTint},.08)`;ctx.fill();
       ctx.strokeStyle=`rgba(${slashTint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
@@ -1293,16 +1356,16 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
         // The swing itself is the effect: a red enemy sword sweeping the cone
         // with a few fading afterimages and no trailing arc line.
         const dir=h.sweepReverse?-1:1;
-        ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
         for(let k=reduced?0:3;k>=0;k--){
           const at=cur-dir*k*.16;
           if(at<a0-.01||at>a1+.01)continue;
           ctx.save();ctx.globalAlpha*=k?.22/k:1;
           ctx.rotate(at+Math.PI/2);
-          paintSabre(ctx,44,h.length*.8,h.length*.55);
+          ctx.translate(0,-h.length);
+          ctx.scale(44/18,h.length*.8/50);
+          sprite(ctx,'duelistSabre',-9,0,18,50);
           ctx.restore();
         }
-        ctx.filter='none';
       }else{
         ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
         ctx.fillStyle=`rgba(${slashTint},.45)`;ctx.fill();
@@ -1317,16 +1380,15 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       ctx.rotate(h.angle);
       const reach=h.length*Math.min(1,f*1.3);
       const grad=ctx.createLinearGradient(0,0,reach,0);
-      grad.addColorStop(0,'rgba(255,60,60,.08)');
-      grad.addColorStop(1,'rgba(255,95,95,.48)');
+      grad.addColorStop(0,`rgba(${DUELIST_SABRE_RGB},.08)`);
+      grad.addColorStop(1,`rgba(${DUELIST_SABRE_RGB},.48)`);
       ctx.fillStyle=grad;ctx.fillRect(0,-h.width/2,reach,h.width);
-      ctx.strokeStyle='rgba(255,140,130,.75)';ctx.lineWidth=1.5;ctx.strokeRect(0,-h.width/2,h.length,h.width);
+      ctx.strokeStyle='rgba(216,155,147,.75)';ctx.lineWidth=1.5;ctx.strokeRect(0,-h.width/2,h.length,h.width);
       ctx.restore();
       ctx.save();
       ctx.globalAlpha*=fade;
       ctx.rotate(h.angle+Math.PI/2);
-      ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';
-      paintSabre(ctx,32,110,40+f*Math.max(0,h.length-85));
+      paintDuelistSabre(ctx,32,110,40+f*Math.max(0,h.length-85));
       ctx.restore();
     }else if(h.style==='fire'&&h.kind==='cone'){
       const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
@@ -1378,8 +1440,11 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       }
     }else if(h.blast&&h.kind==='circle'){
       const pulse=reduced?.5:.5+.5*Math.sin(time/55);
-      circle(ctx,0,0,h.r,`rgba(255,150,80,${.28+.18*pulse})`,'#ffd699',3);
-      circle(ctx,0,0,h.r*(.65+.25*pulse),null,'rgba(255,230,180,.7)',2);
+      const fill=saintSlam?tint:'255,150,80';
+      const edge=saintSlam?'#dbabff':'#ffd699';
+      const inner=saintSlam?'rgba(234,205,255,.7)':'rgba(255,230,180,.7)';
+      circle(ctx,0,0,h.r,`rgba(${fill},${.28+.18*pulse})`,edge,3);
+      circle(ctx,0,0,h.r*(.65+.25*pulse),null,inner,2);
     }else if(h.kind==='ring'){
       const pulse=reduced?.5:.5+.5*Math.sin(time/70);
       if(radius>10){
@@ -1387,7 +1452,8 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
         ctx.strokeStyle=`rgba(${tint},${.28+.1*pulse})`;ctx.lineWidth=1.5;ctx.stroke();
       }
       ringArcs(ctx,h,radius);
-      ctx.strokeStyle=h.harmful?`rgba(255,235,205,${.88+.1*pulse})`:`rgba(${tint},.85)`;ctx.lineWidth=h.harmful?3:2;ctx.stroke();
+      const edge=saintSlam?'234,205,255':'255,235,205';
+      ctx.strokeStyle=h.harmful?`rgba(${edge},${.88+.1*pulse})`:`rgba(${tint},.85)`;ctx.lineWidth=h.harmful?3:2;ctx.stroke();
     }else{
       const pulse=reduced?.5:.5+.5*Math.sin(time/70);
       hazardShape(ctx,h,radius);
@@ -1476,17 +1542,20 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   const art=PROJECTILE_ART[shot.kind];
   const image=sprites[art];
   const ready=image?.complete&&image.naturalWidth>0;
-  if(shot.kind==='spear'||shot.kind==='sabreWave'||ready){
+  const sabreWave=shot.kind==='sabreWave';
+  const duelistWave=sabreWave&&!isSwordsaintWave(shot);
+  if(shot.kind==='spear'||sabreWave||ready){
     ctx.save();
     ctx.translate(x,y);
     const spinning=shot.kind==='wheel'||shot.kind==='sickle'||shot.kind==='slag';
     ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
-    if(mine||shot.kind==='sabreWave'){
-      ctx.shadowColor=mine&&tint?tint:'#ffe4a4';
+    if(mine||sabreWave){
+      const glow=sabreWave?(duelistWave?`rgb(${DUELIST_SABRE_RGB})`:'#c49cf0'):'#ffe4a4';
+      ctx.shadowColor=mine&&tint?tint:glow;
       ctx.shadowBlur=reduced?0:8;
     }
     if(shot.kind==='spear'){const scale=shot.sizeScale||1;sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale);}
-    else if(shot.kind==='sabreWave'){if(shot.red)ctx.filter='sepia(1) saturate(4.5) hue-rotate(-50deg) brightness(1.05)';sprite(ctx,!shot.red&&sprites.saintSabre?'saintSabre':'sabre',-24,-62,48,124);}
+    else if(sabreWave){(duelistWave?paintDuelistSabre:paintSaintSabre)(ctx,48,124,0);}
     else {
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11*(shot.sizeScale||1):1);
       sprite(ctx,art,-half,-half,half*2,half*2);
@@ -1932,20 +2001,27 @@ function showShieldBreak(id,stamp,pos,r,serverNow,time){
   seenShieldBreaks.set(id,stamp);
   addEffect('shieldBreak',{x:pos.x,y:pos.y,r},'',time);
 }
-function drawPlayerDeath(ctx, player, x, y, elapsed, reduced) {
+function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced) {
   const progress = Math.min(1, elapsed / 400);
-  if (progress === 1) return;
+  const fallReady = knightArtReady('knightFall');
+  if (!fallReady && progress === 1) return;
   const height = player.r * 2 + 12;
   const width = height * .75;
-  const body = knightPose(player, 0, false);
+  const facing = knightFacing.get(player.skills || player) || 'down';
+  const at = time - elapsed;
+  const direction = (knightDashPose(player, at, reduced) || knightCastPose(player, at, reduced, facing))?.direction || facing;
+  const phase = reduced || elapsed >= 210 ? 2 : elapsed >= 100 ? 1 : 0;
+  const body = fallReady
+    ? knightActionPose('knightFall', direction, phase)
+    : knightPose(direction, 0, false);
   ctx.save();
   ctx.translate(x, y);
   ctx.save();
   if (body.flip) ctx.scale(-1, 1);
-  ctx.globalAlpha = 1 - progress;
+  if (!fallReady) ctx.globalAlpha = 1 - progress;
   sprite(ctx, body.key, -width / 2, -height / 2, width, height, body.frame, body.frames);
   ctx.restore();
-  if (!reduced) {
+  if (!reduced && progress < 1) {
     ctx.globalAlpha = .85 * (1 - progress);
     ctx.fillStyle = '#d9f5ff';
     for (let i = 0; i < 8; i++) {
@@ -1967,7 +2043,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     const sNow=map.serverNow?map.serverNow():Date.now();
     for(const [id,stamp] of seenShieldBreaks)if(sNow-stamp>=1000)seenShieldBreaks.delete(id);
     showShieldBreak(me.id,me.shieldBreakAt,me.pos,me.r,sNow,time);
-    if (lastPlayer && lastPlayer.id === me.id && me.hp < lastPlayer.hp) addEffect('hurt',me.pos,`−${Math.ceil(lastPlayer.hp-me.hp)}`);
+    if (lastPlayer && lastPlayer.id === me.id && me.hp < lastPlayer.hp) addEffect('hurt',{...me.pos,id:me.id},`−${Math.ceil(lastPlayer.hp-me.hp)}`,time);
     if(lastPlayer && !lastPlayer.reviveUsed && me.reviveUsed)addEffect('level',me.pos,'불사');
     lastPlayer = {id: me.id, hp: me.hp,reviveUsed:me.reviveUsed};
     map.itemList.forEach(item => {
@@ -2050,7 +2126,10 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     drawSkillZones(ctx,me,size,time,reduced);
     drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced));
     for(const shot of map.projectiles?.list||[]){
-      const at=shotAt(shot,time),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
+      // The rotating sword and the waves that split from it share the same render time.
+      const renderTime=isSwordsaintWave(shot)?time-map.enemyMotion.delay:time;
+      if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
+      const at=shotAt(shot,renderTime),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
       drawProjectile(ctx,shot,x,y,time,reduced,true,shotTint(shot,me));
     }
     if (deathElapsed === undefined) {
@@ -2078,7 +2157,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       ctx.restore();
     }
     if (deathElapsed === undefined) actor(ctx, me, true, width / 2, height / 2, time, reduced);
-    else drawPlayerDeath(ctx, me, width / 2, height / 2, deathElapsed, reduced);
+    else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced);
     feedback(ctx, camera, width, height, time, reduced);
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
     // Only while pressed against the wall (the minimap shows the edges otherwise).
@@ -2217,7 +2296,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced));
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
-    if(shot.endedAt&&renderTime>=shot.endedAt)continue;
+    if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
     const pos=projectiles?shotAt(shot,renderTime):{x:shot.x+shot.vx*ahead,y:shot.y+shot.vy*ahead};
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
     drawProjectile(ctx,shot,x,y,time,fxReduced,false,shotTint(shot,player));

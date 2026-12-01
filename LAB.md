@@ -79,7 +79,7 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 
 ## Editing tooltips
 
-Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened skill/spell/augment, click the description in the side panel to edit it. Enter saves straight into the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities); line breaks are folded into one line, Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
+Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened skill/spell/augment, click the description in the side panel to edit it. Shift+Enter inserts a line break, and Enter saves the text with its line breaks in the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities). Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
 
 ## Editing coefficients
 

@@ -21,10 +21,13 @@ test('shots stop while the server holds them still (augment choice) and resume a
   expect(shotAt(shots.list[0],3150).x).toBeCloseTo(139);
 });
 test('mergeShots retains ended shots during interpolation delay when retainMs is set',()=>{
-  const first=mergeShots({list:[]},[{id:'s1',owner:'enemy',x:100,y:0,vx:-476,vy:0,r:11}],1000,90);
-  const mid=mergeShots(first,[],1050,90);
+  const row={id:'s1',owner:'enemy',kind:'sabreWave',red:false,x:100,y:0,vx:-460,vy:0,r:16};
+  const first=mergeShots({list:[]},[row],1000,90);
+  const returning=mergeShots(first,[{...row,x:77,vx:720}],1050,90);
+  expect(returning.list[0].firstSeenAt).toBe(1000);
+  const mid=mergeShots(returning,[],1100,90);
   expect(mid.list).toHaveLength(1);
-  expect(mid.list[0].endedAt).toBe(1050);
-  const expired=mergeShots(mid,[],1140,90);
+  expect(mid.list[0].endedAt).toBe(1100);
+  const expired=mergeShots(mid,[],1190,90);
   expect(expired.list).toHaveLength(0);
 });

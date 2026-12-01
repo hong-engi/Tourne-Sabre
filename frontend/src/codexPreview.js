@@ -14,8 +14,10 @@
   const TIER={silver:'#c9d1db',gold:'#f2c14e',prismatic:'#c58cff',transcendent:'#ff7ad9'};
   const FOES=[[0,-230],[-110,-170],[105,-300],[-40,-420]];
   const loops=new WeakMap();
+  const flightMs=f=>f.flight?1000*f.flight.range/f.flight.speed:0;
+  const liveMs=f=>f.flight&&f.flight.landMs!=null?f.flight.landMs:Math.max((f.every||0)*((f.ticks||1)-1)+250,f.last||f.ms||0);
   function timeline(spec){let end=1200;
-    (spec.fx||[]).forEach(f=>{end=Math.max(end,(f.delay||0)+Math.max((f.every||0)*((f.ticks||1)-1)+250,f.last||f.ms||0)+500);});
+    (spec.fx||[]).forEach(f=>{end=Math.max(end,(f.delay||0)+flightMs(f)+liveMs(f)+500);});
     if(spec.blades)end=Math.max(end,2600);
     if(spec.wallAugment)end=Math.max(end,spec.wall.ms+(spec.vals.durationMs&&spec.wallAugment==='wallLaunch'?spec.vals.durationMs:0));
     return Math.min(Math.max(end+600,DEFAULT_LOOP),spec.wallAugment?6500:5200);}
@@ -112,21 +114,23 @@
     let flash=0,slow=aug==='criticalOpening'&&t>=0;
     if(strike&&['heavySwing','closeCombat','decisiveHit','criticalOpening','bleedingEdge','critHarvest','overkill','deathSentence','battleRhythm','bloodPrice'].includes(aug))flash=.55;
     (spec.fx||[]).forEach(f=>{
-      const c=Object.assign({},anchorPos(f,me,mv.end));c.x+=f.side||0;c.y-=(f.drift||0)*Math.max(0,t)/1000;const st=f.delay||0;
+      const c=Object.assign({},anchorPos(f,me,mv.end));c.x+=f.side||0;c.y-=(f.drift||0)*Math.max(0,t)/1000;const start=f.delay||0;
       if(f.t!=='hit'){drawAux(ctx,f,t,P,me,reduce);return;}
-      const live=Math.max((f.every||0)*((f.ticks||1)-1)+250,f.last||0);
-      const warn=t>=0&&t<st&&(f.warn||st>=300);const on=t>=st&&t<st+live;
-      if(!warn&&!on)return;
+      const st=start+flightMs(f),live=liveMs(f);
+      const flying=f.flight&&t>=start&&t<st;
+      const warn=t>=0&&t<start&&(f.warn||start>=300);const on=t>=st&&t<st+live;
+      if(!warn&&!flying&&!on)return;
       const fade=on?1-Math.min(1,(t-st)/live)*.7:.5;
-      if(on&&t-st<200)flash=Math.max(flash,1-(t-st)/200);
+      const sinceHit=f.flight&&f.every?(t-st)%f.every:t-st;
+      if(on&&sinceHit<200)flash=Math.max(flash,1-sinceHit/200);
       if((on&&f.status&&f.status.slow)||(f.status&&f.status.root))slow=slow||on;
       const col=f.status&&(f.status.slow||f.status.root)&&!f.power?'120,200,255':f.status&&f.status.burn?'255,140,60':f.status&&f.status.bleed?'230,60,80':'255,235,170';
-      ctx.save();const flight=f.flight&&t>=0?Math.min(f.flight.range,t/1000*f.flight.speed):0;const pcx=P(c.x,c.y-flight),cx=pcx[0],cy=pcx[1];ctx.translate(cx,cy);
+      ctx.save();const flight=f.flight?Math.min(f.flight.range,Math.max(0,t-start)/1000*f.flight.speed):0;const pcx=P(c.x,c.y-flight),cx=pcx[0],cy=pcx[1];ctx.translate(cx,cy);
       ctx.save();ctx.scale(SC,SC);
       if(f.centered&&f.len){const a=-Math.PI/2+(f.angle||0);ctx.translate(-Math.cos(a)*f.len/2,-Math.sin(a)*f.len/2);}
       const rendered=zoneFx.draw(ctx,{skill:item.id==='xQ01'?'reverse':item.previewSkill||item.id,
         tag:f.tag,kind:f.shape,angle:-Math.PI/2+(f.angle||0),r:f.r,length:f.len,width:f.w,spread:f.spread,
-        age:t,armIn:st-t,left:st+live-t,every:f.every,warn:f.warn,red:!!f.red,echo:f.echo,echoLead:f.echoLead!==false,castX:0,castY:0},{reduced:reduce,tint:'120,230,220'});
+        age:t,armIn:(flying?start:st)-t,left:st+live-t,every:f.every,warn:f.warn,red:!!f.red,echo:f.echo,echoLead:f.echoLead!==false,castX:0,castY:0},{reduced:reduce,tint:'120,230,220'});
       ctx.restore();if(rendered){ctx.restore();return;}
       ctx.rotate(f.angle||0);
       ctx.beginPath();

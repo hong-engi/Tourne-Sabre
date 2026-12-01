@@ -404,7 +404,7 @@ const AUGMENTS = [
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
 const SKILLS = [
-  {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 피해에 1.5배가 적용되고 맞은 적을 밀쳐냅니다. 검 회전 속도가 빨라질수록 휘두르는 시간이 짧아집니다.'},
+  {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 피해에 1.5배가 적용되고 맞은 적을 밀쳐냅니다.'},
   {id:'giant',name:'거대 검',cooldown:5000,duration:3000,knockback:325,staggerMs:250,damageScale:1.33,lengthScale:1.65,width:58,description:'3초 동안 검 길이에 1.65배, 피해에 1.33배가 적용되고 맞은 적을 밀쳐냅니다.'},
   {id:'accel',name:'회전 가속',cooldown:5000,duration:3000,spinScale:1.5,description:'3초 동안 검 회전 속도에 1.5배가 적용됩니다.'},
   {id:'thrust',name:'찌르기',cooldown:3000,duration:350,damageScale:2.4,distance:155,stunMs:2000,description:'검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격합니다. 각 공격의 피해에 2.4배가 적용되고 맞은 적을 2초 동안 기절시킵니다.'},

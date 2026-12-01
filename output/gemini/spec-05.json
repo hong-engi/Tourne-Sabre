@@ -1,0 +1,906 @@
+[
+  {
+    "draftId": "v12",
+    "action": "implement",
+    "id": "delayStamp",
+    "name": "지연 폭발 도장",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "delayMs": 3000,
+      "damage": 1.4
+    },
+    "description": "검 피해가 즉시 들어가지 않고 3초 동안 쌓였다가 1.4배로 한꺼번에 터집니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "attack",
+        "what": "delayStamp 보유 시 검 적중 피해를 즉시 적용하지 않고 적의 e.stamp.pool에 누적하며 첫 적중 시 만료 시각(now + delayMs)을 기록합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "e.stamp.at <= now에 도달한 적에게 Math.round(e.stamp.pool * V.delayStamp.damage) 피해를 damageEnemy(aug: 'delayStamp')로 한꺼번에 입히고 도장을 초기화합니다."
+      }
+    ],
+    "lab": {
+      "tag": "damage",
+      "upgradeOf": null,
+      "scenario": "boss"
+    },
+    "notes": "피해 배율 증가분을 절반 기준(1.8배 → 1.4배)으로 조정하고 지속시간(3초)은 유지했습니다."
+  },
+  {
+    "draftId": "v19",
+    "action": "implement",
+    "id": "dimShield",
+    "name": "차원 방패",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 8000,
+      "durationMs": 2500,
+      "max": 5,
+      "radius": 130,
+      "power": 1,
+      "delayMs": 350,
+      "blastRadius": 75,
+      "range": 750
+    },
+    "description": "8초마다 2.5초 동안 차원 거울이 생겨 적 투사체를 최대 5개까지 삼킵니다. 삼킨 투사체마다 무작위 적 머리 위로 떨어져 공격력의 100% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 sk.shots에 {r: radius, until: now + durationMs, left: max, skill: 'dimShield'} 보호막을 추가합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "g.skill === 'dimShield'가 적 투사체를 지울 때마다 range 내 무작위 적 위치에 delayMs 뒤 터지는 blastRadius·power 원형 장판을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "projectile",
+      "upgradeOf": null,
+      "scenario": "shooters"
+    },
+    "notes": "적 투사체 피해 대신 기존 반사 증강들과 동일하게 플레이어 공격력 비례(100%)로 통일했습니다."
+  },
+  {
+    "draftId": "v20",
+    "action": "skip",
+    "notes": "이미 구현된 골드 증강 끝없는 사냥(endlessHunt, 처치 시 지속형 스킬 시간 연장·최대 1.5초)과 등급 및 효과가 중복됩니다."
+  },
+  {
+    "draftId": "v21",
+    "action": "implement",
+    "id": "dogWalk",
+    "name": "강아지 산책",
+    "tier": "gold",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 2500,
+      "power": 0.5,
+      "rootMs": 1000,
+      "range": 420,
+      "radius": 50,
+      "orbRange": 500,
+      "orbCount": 3
+    },
+    "description": "2.5초마다 강아지가 가까운 적을 물어 공격력의 50% 피해를 주고 1초 동안 속박합니다. 멀리 있는 경험치 결정도 최대 3개까지 물어다 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 range 내 가장 가까운 적에게 radius·power·rootMs 원형 장판을 생성하고, orbRange 내 경험치 결정 최대 orbCount개에 vac: true를 설정해 플레이어에게 끌어옵니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "far"
+    },
+    "notes": "피해를 절반 기준(100% → 50%)으로 조정하고, 별도 소환수 AI 대신 주기적 공격 장판과 기존 오브 vacuum 기능을 재사용했습니다."
+  },
+  {
+    "draftId": "v22",
+    "action": "implement",
+    "id": "bowlingBall",
+    "name": "볼링공 변신",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "minSpeed": 560,
+      "power": 1.25,
+      "push": 1200,
+      "intervalMs": 500
+    },
+    "description": "이동 속도가 기본의 1.3배를 넘으면 검이 사라지고 쇠공으로 변해, 부딪힌 적에게 접촉 피해를 받지 않고 밀쳐내며 공격력의 125% 피해를 줍니다(적마다 0.5초에 한 번).",
+    "hooks": [
+      {
+        "file": "frontend/src/skills.js",
+        "function": "updateWeapon",
+        "what": "현재 이동 속도가 minSpeed를 넘으면 combatState.bowling = true를 설정하고 bodyBlade처럼 본체 검을 숨깁니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "resolveContacts",
+        "what": "player.skillState.bowling이 참이면 접촉 피해를 무시하고 적별 intervalMs 쿨다운으로 power 피해와 push 넉백을 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "move",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(250% → 125%)으로 조정했습니다."
+  },
+  {
+    "draftId": "v23",
+    "action": "implement",
+    "id": "vendingMachine",
+    "name": "자판기 소환",
+    "tier": "gold",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 25000,
+      "heal": 0.15,
+      "shield": 0.15,
+      "shieldMs": 5000,
+      "invulnMs": 2000,
+      "spawnDist": 220
+    },
+    "description": "25초마다 근처에 자판기가 나타나 캔을 떨어뜨립니다. 캔을 주우면 최대 체력의 15% 회복, 최대 체력의 15% 보호막 5초, 2초 무적 중 하나를 얻습니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "t74(gamblerChest)와 같은 오브 생성 방식을 공유해 intervalMs마다 기존 캔이 없으면 spawnDist 위치에 kind: 'vendingCan' 오브를 생성합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "collectOrb",
+        "what": "kind === 'vendingCan' 획득 시 회복(heal), 보호막(shield·shieldMs), 무적(invulnMs) 중 하나를 무작위로 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "heal",
+      "upgradeOf": null,
+      "scenario": "lowHp"
+    },
+    "notes": "t74(gamblerChest)와 같은 오브 수집 메커니즘을 공유합니다. 회복(30% → 15%)·보호막(30% → 15%)에 절반 기준을 적용하고 골드 등급에 맞춰 무적을 2초로 조정했습니다."
+  },
+  {
+    "draftId": "v24",
+    "action": "implement",
+    "id": "ghostFleet",
+    "name": "유령 선단",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 15000,
+      "power": 2.5,
+      "lanes": 3,
+      "spacing": 110,
+      "len": 1400,
+      "width": 85,
+      "delayMs": 700
+    },
+    "description": "15초마다 유령 해적선 떼가 화면을 가로지르며 경로의 적에게 공격력의 250% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 무작위 가로/대각 각도로 lanes개의 평행 선형 장판(len, width, delay: delayMs, power, warn: true, once: true)을 공유 hitIds와 함께 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(500% → 250%)으로 조정하고 3개 레인이 hitIds를 공유해 적당 1회만 맞도록 상한을 두었습니다."
+  },
+  {
+    "draftId": "v25",
+    "action": "implement",
+    "id": "bombCourier",
+    "name": "폭탄 배달부",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 5000,
+      "power": 2,
+      "radius": 140,
+      "range": 750,
+      "speed": 420
+    },
+    "description": "5초마다 폭탄 골렘이 나타나 가장 강한 적에게 달려가 자폭해 주변에 공격력의 200% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 range 내 체력이 가장 많은 적을 목표로 비행하는 장판(flight: {range, speed}, tag: 'courier')을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "tag === 'courier' 장판이 착지하거나 목표에 닿으면 boom(radius, power) 폭발을 일으킵니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": null,
+      "scenario": "boss"
+    },
+    "notes": "피해를 절반 기준(400% → 200%)으로 조정하고 별도 아군 AI 대신 비행 장판으로 구현했습니다."
+  },
+  {
+    "draftId": "v26",
+    "action": "implement",
+    "id": "scarecrowParty",
+    "name": "허수아비 파티",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationMs": 1500,
+      "radius": 260,
+      "cooldownMs": 3000,
+      "max": 2
+    },
+    "description": "스킬을 쓸 때마다 주변에 허수아비가 1.5초 동안 나타나 주변 일반 적을 유인합니다(적마다 3초에 한 번).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "castAugments",
+        "what": "비복제 스킬 시전 시 max 상한 내에서 durationMs 동안 유지되는 scarecrow: true 미끼를 this.decoys에 추가합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "decoyFor",
+        "what": "scarecrow 미끼는 일반 적 중 scarecrowCd <= now인 대상만 유인하고, 유인 시 e.scarecrowCd = now + cooldownMs를 기록합니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "기존 decoys 시스템을 재사용하고 동시 허수아비 상한(2개)을 두었습니다."
+  },
+  {
+    "draftId": "v27",
+    "action": "implement",
+    "id": "hornetNest",
+    "name": "벌집 건드리기",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationMs": 4000,
+      "everyMs": 500,
+      "power": 0.5,
+      "radius": 90,
+      "intervalMs": 5000,
+      "speed": 360
+    },
+    "description": "피해를 받으면 벌떼가 나를 때린 적을 4초 동안 쫓아가며 0.5초마다 공격력의 50% 피해를 줍니다(5초마다).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "damageTakenAugments",
+        "what": "icd(intervalMs)를 통과하면 공격한 적(없으면 가장 가까운 적)을 추적하는 원형 장판(radius, every: everyMs, ticks: 8, last: durationMs, power, tag: 'bees')을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "tag === 'bees' 장판이 매 틱 목표 적(죽으면 가장 가까운 적) 위치를 향해 speed로 이동하도록 갱신합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "벌 10마리를 개별 개체로 두지 않고 단일 추적 군집 장판으로 통합해 서버 부하를 줄였으며, 피해를 절반 기준(100% → 50%)으로 조정했습니다."
+  },
+  {
+    "draftId": "v28",
+    "action": "implement",
+    "id": "giantCactus",
+    "name": "거대 선인장",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 10000,
+      "durationMs": 8000,
+      "power": 0.75,
+      "bleed": 0.15,
+      "bleedMs": 3000,
+      "rehitMs": 2000,
+      "radius": 95,
+      "push": 700,
+      "max": 2
+    },
+    "description": "10초마다 내 자리에 선인장이 8초 동안 자랍니다. 닿은 적은 공격력의 75% 피해를 받고 밀려나며 3초 동안 매초 공격력의 15% 출혈 피해를 받습니다(적마다 2초에 한 번).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 최대 max개 한도로 플레이어 자리에 원형 장판(radius, every: 250, ticks: 32, last: durationMs, power, push, pushOut: true, status: {bleed: [bleed, bleedMs]}, tag: 'cactus')을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "fireZone",
+        "what": "tag === 'cactus' 장판은 적별 rehitMs 쿨다운을 검사해 중복 타격을 제한합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "충돌 피해(150% → 75%)와 출혈 피해(30% → 15%)에 절반 기준을 적용하고 동시 최대 2개 상한을 두었습니다."
+  },
+  {
+    "draftId": "v30",
+    "action": "implement",
+    "id": "wispEscort",
+    "name": "도깨비불 호위",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "count": 5,
+      "regenMs": 2000,
+      "range": 360,
+      "power": 1.25,
+      "speed": 680,
+      "flightMs": 900,
+      "radius": 14
+    },
+    "description": "내 주위를 도깨비불 5개가 돌고, 적이 가까이 오면 하나씩 날아가 공격력의 125% 화상 피해를 줍니다(2초마다 1개 재생).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "최대 count개의 도깨비불 슬롯을 regenMs마다 1개씩 채우고, range 안에 적이 있으면 0.25초 간격으로 하나씩 소모해 목표를 향해 날아가는 아군 투사체(power, aug: 'wispEscort', burn 플래그)를 발사합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(250% → 125%)으로 조정하고 개수(5개)·재생 시간(2초)은 유지했습니다."
+  },
+  {
+    "draftId": "v31",
+    "action": "implement",
+    "id": "dragonBreath",
+    "name": "드래곤 브레스",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 4000,
+      "power": 2,
+      "len": 360,
+      "spreadDeg": 70
+    },
+    "description": "4초마다 이동 방향으로 화염 브레스를 뿜어 부채꼴 안의 적에게 공격력의 200% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 플레이어 이동 방향으로 부채꼴 장판(shape: 'cone', len, spread: spreadDeg * Math.PI / 180, power, tag: 'breath')을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(400% → 200%)으로 조정했습니다."
+  },
+  {
+    "draftId": "v32",
+    "action": "implement",
+    "id": "magicalGirl",
+    "name": "마법소녀 변신",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "hpBelow": 0.3,
+      "durationMs": 5000,
+      "everyMs": 1000,
+      "count": 6,
+      "power": 0.3,
+      "maxHitsPerEnemy": 2,
+      "intervalMs": 60000,
+      "range": 420,
+      "speed": 620,
+      "radius": 18
+    },
+    "description": "체력이 30% 이하가 되면 5초 동안 무적이 되고, 1초마다 사방으로 하트 6개를 쏴 각각 공격력의 30% 피해를 줍니다(적마다 파동당 최대 2개 적중, 60초마다).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "shapeIncoming",
+        "what": "체력이 hpBelow 이하로 떨어지고 icd(intervalMs)를 통과하면 invulnerableUntil을 durationMs 동안 부여하고 sk.later에 everyMs 간격 5회 하트 발사를 예약합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "endOfEffects",
+        "what": "예약된 하트 발사마다 사방 count개의 비행 원형 장판(power, range, speed)을 생성하고 파동별 적중 카운터로 maxHitsPerEnemy를 제한합니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": null,
+      "scenario": "lowHp"
+    },
+    "notes": "하트 피해를 절반 기준(60% → 30%)으로 조정하고 무적 지속시간(5초)과 대기시간(60초)은 유지했습니다."
+  },
+  {
+    "draftId": "v33",
+    "action": "implement",
+    "id": "iceSlide",
+    "name": "투명 미끄럼틀",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationMs": 3000,
+      "stunMs": 1000,
+      "cooldownMs": 4000,
+      "radius": 50,
+      "spacing": 65,
+      "push": 550,
+      "maxZones": 12
+    },
+    "description": "이동 경로에 3초 동안 얼음 미끄럼틀이 남습니다. 밟은 적은 옆으로 미끄러지며 1초 동안 기절합니다(적마다 4초에 한 번).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "sampleTrail",
+        "what": "iceSlide 보유 시 spacing마다 최대 maxZones 한도로 durationMs 동안 유지되는 얼음 장판(radius, every: 200, ticks: 15, power: 0, tag: 'iceSlide')을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "fireZone",
+        "what": "tag === 'iceSlide' 장판을 밟은 적 중 slideCd <= now인 대상에게 slideCd = now + cooldownMs, 측면 push 넉백, applyStatus(stun: stunMs)를 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "control",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "동시 장판 상한(12개)을 두어 서버 부하를 방지했습니다."
+  },
+  {
+    "draftId": "v35",
+    "action": "implement",
+    "id": "ufoAbduct",
+    "name": "UFO 납치",
+    "tier": "gold",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 15000,
+      "targets": 3,
+      "range": 700,
+      "delayMs": 400,
+      "radius": 55
+    },
+    "description": "15초마다 UFO가 나타나 화면 안 일반 적 최대 3마리를 빨아올려 즉시 처치합니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 range 내 일반 적 최대 targets명을 골라 delayMs 뒤 즉사시키는 광선 장판(tag: 'ufo', target)을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "fireZone",
+        "what": "tag === 'ufo' 장판 발동 시 대상이 살아 있는 일반 적이면 damageEnemy(e, e.hp, owner, {critRolled: true, flags: {aug: 'ufoAbduct'}})로 즉시 처치합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "개수(3마리)와 주기(15초)는 절반 기준 예외이므로 초안 수치를 유지했습니다."
+  },
+  {
+    "draftId": "v36",
+    "action": "implement",
+    "id": "anvilDrop",
+    "name": "모루 낙하",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "delayMs": 500,
+      "power": 2,
+      "radius": 85,
+      "cooldownMs": 3000
+    },
+    "description": "기절하거나 속박된 적의 머리 위로 0.5초 뒤 모루가 떨어져 공격력의 200% 피해를 줍니다(적마다 3초에 한 번).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "applyStatus",
+        "what": "stun 또는 root 적용 시 시전자가 anvilDrop을 보유하고 e.anvilCd <= now이면 e.anvilCd = now + cooldownMs 후 적 위치에 지연 원형 장판(delay: delayMs, radius, power, warn: true, tag: 'anvil')을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "attack",
+        "what": "찌르기·치명 충격 등 직접 stunUntil을 부여하는 경로에서도 동일하게 모루 낙하를 예약합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(400% → 200%)으로 조정했습니다."
+  },
+  {
+    "draftId": "v37",
+    "action": "implement",
+    "id": "snowmanRoll",
+    "name": "눈사람 만들기",
+    "tier": "gold",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "hits": 3,
+      "durationMs": 3000,
+      "power": 1,
+      "push": 900,
+      "cooldownMs": 5000
+    },
+    "description": "얼어붙거나 느려진 일반 적을 3번 때리면 3초 동안 눈사람으로 굴러갑니다. 다른 적과 부딪히면 둘 다 공격력의 100% 피해를 받습니다(눈사람당 적별 1회).",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "damageEnemy",
+        "what": "둔화·속박 상태인 일반 적에게 적중 시 e.snowHits를 누적하고 hits에 도달하면(cooldownMs 경과 시) 밀쳐내기와 함께 e.snowman 상태를 3초간 부여합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "pushTick",
+        "what": "e.snowman 활성 중 다른 적과 충돌하면 hitIds에 없는 대상과 눈사람 양쪽에 base * power 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "control",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "충돌 피해를 절반 기준(200% → 100%)으로 조정하고 기존 wallImpact 충돌 판정 구조를 재사용했습니다."
+  },
+  {
+    "draftId": "v38",
+    "action": "implement",
+    "id": "wormMarch",
+    "name": "지렁이 대행진",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 3000,
+      "delayMs": 2000,
+      "power": 2,
+      "radius": 120
+    },
+    "description": "3초마다 내가 지나간 자리에 2초 뒤 거대한 지렁이가 튀어나와 주변 적에게 공격력의 200% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 플레이어가 이동한 상태라면 현재 자리에 delay: delayMs 뒤 터지는 원형 장판(radius, power, warn: true, tag: 'worm')을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(400% → 200%)으로 조정했습니다."
+  },
+  {
+    "draftId": "v39",
+    "action": "implement",
+    "id": "trojanHorse",
+    "name": "트로이의 목마",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "decoy",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "count": 5,
+      "durationMs": 6000,
+      "power": 0.4,
+      "radius": 150,
+      "everyMs": 600
+    },
+    "description": "미끼가 부서지면 그 자리에서 아군 전사 5명이 6초 동안 싸우며 0.6초마다 주변 적에게 공격력의 40% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "decoyDamage",
+        "what": "미끼 체력이 0이 되어 파괴될 때 trojanHorse 보유면 미끼 위치에 durationMs 동안 everyMs마다 radius 범위에 power 피해를 주는 소환 장판(tag: 'trojan')을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blades",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(80% → 40%)으로 조정하고 별도 아군 이동 AI 대신 미끼 위치 고정 소환 장판으로 구현했습니다."
+  },
+  {
+    "draftId": "v40",
+    "action": "implement",
+    "id": "treasureMap",
+    "name": "해적의 보물지도",
+    "tier": "gold",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 30000,
+      "durationMs": 20000,
+      "holdMs": 1000,
+      "xpShare": 0.15,
+      "heal": 0.15,
+      "radius": 65,
+      "spawnDist": 380
+    },
+    "description": "30초마다 근처에 X 표시가 나타납니다. 그 위에 1초 동안 서 있으면 다음 레벨까지 필요한 경험치의 15%를 얻고 최대 체력의 15%를 회복합니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 기존 X 표시가 없으면 spawnDist 위치에 durationMs 동안 유지되는 treasureMap 장판(radius, tag: 'treasure')을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "소유자가 treasure 장판 안에 머문 시간을 누적해 holdMs에 도달하면 다음 레벨 필요 XP의 xpShare를 지급하고 pendingHeal에 최대 체력의 heal을 더한 뒤 장판을 제거합니다."
+      }
+    ],
+    "lab": {
+      "tag": "growth",
+      "upgradeOf": null,
+      "scenario": "lowHp"
+    },
+    "notes": "회복량을 절반 기준(30% → 15%)으로 조정하고 경험치 비율(15%)은 유지했습니다."
+  },
+  {
+    "draftId": "v41",
+    "action": "implement",
+    "id": "critJackpot",
+    "name": "크리티컬 잭팟",
+    "tier": "prismatic",
+    "tree": "lance",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "chance": 0.05,
+      "damage": 5,
+      "coins": 3,
+      "coinXp": 5
+    },
+    "description": "치명타가 터질 때 5% 확률로 잭팟이 터져 그 적중의 피해가 5배가 되고 경험치 결정 3개가 떨어집니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "attack",
+        "what": "검 치명타 시 chance 확률로 피해에 V.critJackpot.damage를 곱하고 적 위치에 coinXp짜리 결정을 coins개 떨어뜨립니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "damageEnemy",
+        "what": "allCritChance 치명타 시에도 동일한 잭팟 판정을 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "crit",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "잭팟 피해 배율을 절반 기준(10배 → 5배)으로 조정했습니다."
+  },
+  {
+    "draftId": "v42",
+    "action": "implement",
+    "id": "diceSword",
+    "name": "주사위 검술",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 3000,
+      "min": 1,
+      "max": 6,
+      "power": 0.33
+    },
+    "description": "3초마다 주사위를 굴려 나온 눈(1~6)만큼 3초 동안 추가 검을 얻습니다. 추가 검마다 공격력의 33% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skills.js",
+        "function": "batch13Blades",
+        "what": "intervalMs마다 min~max 사이 정수를 굴려 3초 동안 플레이어 주위에 균등 배치된 sk-diceBlade-i 검을 추가합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillBladeAllowed",
+        "what": "sk-diceBlade-0..5 검을 V.diceSword.power 위력으로 허용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blades",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "추가 검 피해를 절반 기준(65% → 33%)으로 조정하고 주사위 눈(1~6)과 주기(3초)는 유지했습니다."
+  },
+  {
+    "draftId": "v43",
+    "action": "implement",
+    "id": "allIn",
+    "name": "올인",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "hpScale": 0.1,
+      "shieldShare": 0.9,
+      "idleMs": 4000,
+      "regen": 0.05,
+      "damage": 1.5
+    },
+    "description": "최대 체력이 10%로 줄어들고 줄어든 만큼 보호막을 얻습니다. 4초 동안 피해를 받지 않으면 매초 원래 최대 체력의 5%만큼 보호막이 재생됩니다. 보호막이 남아 있는 동안 주는 피해가 1.5배가 됩니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "stats",
+        "what": "allIn 보유 시 hpmax에 hpScale(0.1)을 곱하고 원래 최대 체력 기준값도 계산할 수 있게 합니다."
+      },
+      {
+        "file": "backend/src/game/progression.js",
+        "function": "applyAttackOutcome",
+        "what": "allIn 보유 시 보호막 상한(0.6) 대신 원래 최대 체력의 shieldShare(0.9)까지 보호막이 유지되도록 허용합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "defenseTick",
+        "what": "마지막 피격 후 idleMs가 지났으면 매초 원래 최대 체력의 regen만큼 보호막을 채웁니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillBase",
+        "what": "보호막이 남아 있는 동안 피해 배율에 V.allIn.damage를 곱합니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해 배율 증가분(2배 → 1.5배)과 초당 보호막 재생량(10% → 5%)에 절반 기준을 적용했습니다."
+  },
+  {
+    "draftId": "v46",
+    "action": "implement",
+    "id": "xpGamble",
+    "name": "경험치 도박",
+    "tier": "silver",
+    "tree": "skill",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "chance": 0.5,
+      "high": 2,
+      "low": 0.5
+    },
+    "description": "경험치 결정을 획득할 때마다 50% 확률로 2배, 50% 확률로 0.5배의 경험치를 얻습니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/frameUpdater.js",
+        "function": "gainXp",
+        "what": "xpGamble 보유 시 획득 경험치에 Math.random() < chance ? high : low를 곱합니다."
+      }
+    ],
+    "lab": {
+      "tag": "growth",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "기대 경험치 배율이 1.25배로 기존 실버 성장 증강(수확의 칼날·경험의 향기)과 정확히 일치하므로 초안 수치를 유지했습니다."
+  }
+]

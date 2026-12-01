@@ -100,7 +100,7 @@ export function setSkillPause(player,paused,now) {
           const value=obj[key];
           if(typeof value==='number'&&Number.isFinite(value)){
             const timestamp=maps.has(parent)||(parent==='bloodlust'||parent==='bloodiedBlade'||parent==='rhythm'||parent==='bladeExtend')||/Until$|At$/.test(key)||['at','until','born','start','next','t'].includes(key);
-            const zeroIsTime=parent==='castAt'||['born','start','t'].includes(key);
+            const zeroIsTime=parent==='castAt'||['born','start','t'].includes(key)||(parent==='bodyCast'&&key==='at');
             if(timestamp&&(value>0||zeroIsTime))obj[key]+=elapsed;
           }else if(value&&typeof value==='object')visit(value,key);
         });
@@ -385,6 +385,7 @@ function castSpell(player,spell,now) {
 export function activate(player,code,now) {
   const id=activateSkill(player,code,now);
   if (!id||player.stationary) return id;
+  player.skills.bodyCast={id,at:now};
   const own=modifiers(player.augments).own;
   if (own.cooldownDecor&&!spellFor(player,code)) {
     const v=V.cooldownDecor,a=Math.random()*TAU;
@@ -412,7 +413,7 @@ function activateSkill(player,code,now) {
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
     if(mod.own.quickStart)s.launchLeft=TAU;
-    if(mod.own.turretCommand)for(const t of s.turrets)if(t.until>now){t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};activate(t.copy,code,now);}
+    if(mod.own.turretCommand)for(const t of s.turrets)if(t.until>now){t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};activateSkill(t.copy,code,now);}
     return id;
   }
   recharge(player,now);
@@ -491,7 +492,7 @@ function activateSkill(player,code,now) {
   if (id!=='turret' && mod.own.turretCommand) for (const t of s.turrets) {
     if (t.until<=now) continue;
     t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};
-    activate(t.copy,code,now);
+    activateSkill(t.copy,code,now);
   }
   if (mod.own.quickStart) s.launchLeft=TAU;
   return id;

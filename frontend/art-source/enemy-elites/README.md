@@ -10,3 +10,7 @@ ImageGen 원본 → Pixel Art Fixer (mode=full, 검증 커밋 ef376e57e1c272633c
 - alchemist: Top-down pixel art arena elite enemy sprite: a masked alchemist in robes holding a green vial, orbiting colorful flasks. Single centered whole subject facing upward, dark navy #101823 outline, readable at small scale, restrained medieval fantasy palette, transparent background, no text, no ground shadow.
 
 재생성: `python3 prepare.py /private/tmp/tourne-pixel-fixer-eval/python` 후 `python3 cleanup.py`.
+
+## 거울 결투가 검 이펙트
+
+부채꼴 참격, 발도 돌진, 3갈래 검기는 `sabre.png`의 18 × 50 격자와 투명도를 그대로 재사용하는 `duelist-sabre.png`를 씁니다. 휘도에 따라 칼날부터 가드, 손잡이, 끝 장식까지 빛바랜 붉은색으로 재색칠했습니다.

@@ -29,14 +29,14 @@ const NEW_SKILLS = [
     fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검마다 공격력의 50% 피해를 주고 적을 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
-  {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 0.6초 동안 준비한 뒤 앞쪽을 크게 벱니다. 공격력의 500% 피해, 맞은 적은 3초 기절. 대기시간 8초.',
+  {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 0.6초 동안 준비한 뒤 앞쪽을 크게 벱니다. 공격력의 500% 피해, 맞은 적은 3초 기절합니다.',
     speed:[0,600],fx:[hit({shape:'line',at:'self',len:320,w:110,delay:600,power:5,status:{stun:3000},warn:true})]},
-  {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:1500,description:'앞으로 톱날을 던집니다. 적에게 닿거나 최대 거리까지 날아가면 그 자리에 1.2초 머뭅니다. 0.3초마다 공격력의 70% 피해를 4번 주고, 닿은 적은 70% 느려집니다.',
-    fx:[hit({shape:'circle',at:'self',r:70,flight:{range:300,speed:900},ticks:4,every:300,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
+  {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:2100,description:'톱날이 멈추는 즉시 타격을 시작해 2.1초 동안 총 7번 공격력의 70% 피해를 줍니다. 맞은 적은 70% 느려집니다.',
+    fx:[hit({shape:'circle',at:'self',r:70,flight:{range:300,speed:900},ticks:7,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
   // W: defence and blade buffs
   {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:1000,description:'1초 동안 받는 피해가 90% 줄어듭니다. 처음 0.5초 동안 받는 모든 공격마다 주변 적에게 공격력의 120%로 반격합니다.',
     fx:[{t:'guard',dr:.9,ms:1000},{t:'parry',ms:500,power:1.2,r:150}]},
-  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 바람처럼 일렁이는 검의 장벽을 3초 동안 세웁니다. 벽에 닿은 적은 공격력의 80% 피해를 입고 멀리 밀려난다(같은 적은 0.5초에 한 번). 적 투사체도 막아 줍니다(반사가 있으면 되돌아가고, 반짝이는 파편이 있으면 파편이 튑니다). 보스는 지나오지만 피해는 받습니다.',
+  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 바람처럼 일렁이는 검의 장벽을 3초 동안 세웁니다. 투사체를 막을 수 있으며, 벽에 닿은 적은 피해(공격력의 80%)를 입고 밀려납니다. 보스는 지나오지만 피해는 받습니다.',
     fx:[{t:'wall',off:120,len:240,ms:3000,power:.8,push:620}]},
 ];
 const NEW_SPELLS = [
@@ -331,6 +331,15 @@ function specFor(id,owned){
   if ((owned||[]).indexOf('timeSplitter')>=0&&(id==='parryStance'||id==='swordWall')) {
     if (spec.duration) spec.duration=Math.round(spec.duration*1.5);
     spec.fx.forEach(function(f){if(f.ms)f.ms=Math.round(f.ms*1.5);});
+  }
+  if (id==='sawThrow') {
+    spec.duration=Math.max(0,spec.duration);
+    spec.fx.forEach(function(f){
+      if(f.tag!=='saw')return;
+      f.ticks=Math.max(1,Math.floor(f.ticks));
+      f.every=f.ticks>1?spec.duration/(f.ticks-1):0;
+      f.flight.landMs=spec.duration;
+    });
   }
   return spec;
 }

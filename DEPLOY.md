@@ -56,3 +56,14 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
    - Set `MONGODB_URI` to the Atlas connection string and click **Apply**.
    - Render builds the multi-stage `Dockerfile`, runs health checks against `/healthz`, and exposes the game over HTTPS.
    - Render deploys from the `release` branch (`branch: release` in `render.yaml`), so pushes to `main` do not redeploy. Deploy with `git push origin main:release`. If the service was created from `main`, set Settings → Build & Deploy → Branch to `release`.
+
+## Render 스코어보드 초기화
+
+Node.js 18 이상에서 저장소 루트 기준으로 실행합니다. 처음 한 번 `npm ci --prefix backend`로 의존성을 설치합니다. Render의 `tourne-sabre-sg` 서비스 → **Environment**에 있는 `MONGODB_URI` 값을 확인하고, Git에서 제외되는 `tools/stats/.env.local`에 `MONGODB_URI=...` 형식으로 저장합니다. 이 URI는 운영 Atlas의 `tourne_sabre` DB를 가리키며, 실행할 컴퓨터에서 접속할 수 있고 해당 DB 계정에 읽기 및 쓰기 권한이 있어야 합니다.
+
+```sh
+node tools/stats/reset-scoreboard.js
+node tools/stats/reset-scoreboard.js --apply
+```
+
+첫 명령은 PvE·쫄보·PvP의 초기화 대상 건수를 보여 줍니다. 확인한 뒤 두 번째 명령을 실행하면 기존 점수를 보관하고 운영 순위에서 내립니다. 플레이 기록과 통계는 유지됩니다. 서버 재시작이나 재배포 없이 끝나며, 실행 중 새로 끝난 판은 순위에 올라갈 수 있습니다.

@@ -33,6 +33,7 @@ const SK_BLADES={
 
 function zoneShape(z){return {kind:z.shape==='ring'?'circle':z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread};}
 function touches(z,e){
+  if (z.flight&&z.landed&&z.shape==='circle') return Math.hypot(e.x-z.x,e.y-z.y)<=z.r+(e.r||20)+1e-7;
   if (!hazardTouches(zoneShape(z),e.x,e.y,e.r||20,0)) return false;
   if (z.ring) return Math.hypot(e.x-z.x,e.y-z.y)>z.r-z.ring-(e.r||20);
   return true;
@@ -205,7 +206,7 @@ const methods={
     const z=Object.assign({id:`z-${++this.sequence}`,owner:ctx.id,skill,tag:f.tag,shape:f.shape,x:at.x,y:at.y,angle,len:f.len,w:f.w,r:f.r,spread:f.spread,ring:f.ring,
       born:ctx.now,armAt:ctx.now+delay,nextAt:ctx.now+delay,every,ticksLeft:f.bounce?0:ticks,until:ctx.now+Math.max(delay+every*(ticks-1)+250,f.last?delay+f.last:0),
       power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:f.flight&&f.angle?Math.cos(angle):ctx.dx,dirY:f.flight&&f.angle?Math.sin(angle):ctx.dy,
-      flight:f.flight?{range:f.flight.range,speed:f.flight.speed,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,hitAt:new Map(),rehit:new Map()}:null,push:f.push,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,target:at.target},extra||{});
+      flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,hitAt:new Map(),rehit:new Map()}:null,push:f.push,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,target:at.target},extra||{});
     this.zones.push(z);
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
@@ -978,20 +979,20 @@ const methods={
       if(z.bounce&&z.bounce.left>=0&&now>=z.armAt)this.bounceZone(z,now,dt);
       if(z.flight&&!z.landed){
         const flight=z.flight,step=Math.min(flight.range-flight.traveled,flight.speed*dt);
-        let travel=step;
+        let travel=step,collided=false;
         for(const e of this.enemies){
           if(!(e.hp>0))continue;
           const dx=z.x-e.x,dy=z.y-e.y,r=(z.r||0)+(e.r||0);
           const b=dx*z.dirX+dy*z.dirY,c=dx*dx+dy*dy-r*r,disc=b*b-c;
-          if(c<=0){travel=0;break;}
-          if(disc>=0){const t=-b-Math.sqrt(disc);if(t>=0&&t<=travel)travel=Math.min(travel,t+1);}
+          if(c<=0){travel=0;collided=true;break;}
+          if(disc>=0){const t=-b-Math.sqrt(disc);if(t>=0&&t<=travel){travel=t;collided=true;}}
         }
         z.x+=z.dirX*travel;z.y+=z.dirY*travel;flight.traveled+=travel;
         if (!z.mirrored) {
           const mst=this.attackState.get(z.owner);
           if (mst&&mst.sk&&now<(mst.sk.mirrorUntil||0)) this.mirrorFlight(z);
         }
-        if(travel<step||flight.traveled>=flight.range){z.landed=true;z.nextAt=now;z.until=now+(z.landMs||1200);}
+        if(collided||flight.traveled>=flight.range){z.landed=true;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);}
         else continue;
       }
       if (z.follow&&owner) {z.x=owner.x;z.y=owner.y;}
@@ -1005,13 +1006,15 @@ const methods={
         if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x);
       } else if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
       z.ticksLeft--;z.nextAt+=z.every||0;
+      if(z.ticksLeft===1&&z.flight?.landMs!=null)z.nextAt=z.until;
       this.fireZone(z,owner,now);
     }
-    for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&z.landed&&now>=z.until){
+    const expired=z=>now>=z.until&&!(z.landed&&z.flight?.landMs!=null&&z.ticksLeft>0);
+    for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&z.landed&&expired(z)){
       const owner=byId.get(z.owner);
       if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:V.xQ10.radius,power:V.xQ10.power,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
     }
-    this.zones=this.zones.filter(z=>now<z.until);
+    this.zones=this.zones.filter(z=>!expired(z));
     // Walls cut and knock back whatever touches them, hold non-boss enemies
     // out and eat enemy shots.
     for (const w of this.walls) {

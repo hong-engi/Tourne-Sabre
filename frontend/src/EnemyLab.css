@@ -104,6 +104,7 @@
 .codex-body{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .codex-body .lab-card-title,.codex-body .lab-card-sub{padding:0}
 .codex-meta{font-size:11.5px;color:#6f857a}
+.codex-desc,.codex-desc-edit{white-space:pre-wrap}
 .codex-desc{color:#b9c6bd;line-height:1.5;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .codex-fb{font-size:12px;color:#c9d9f0;background:#16243a;border-left:3px solid #9fb3d1;border-radius:4px;padding:4px 7px;white-space:pre-wrap;max-height:4.5em;overflow:hidden}
 .lab-tier.codex-silver{background:#272d35;color:#d4dbe4}

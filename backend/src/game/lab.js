@@ -354,7 +354,7 @@ function findEntry(id,name,files) {
 }
 const STRING_RE=/'((?:[^'\\\n]|\\.)*)'/g;
 function writeDescription(id,{text='',name=''}={},files=DESCRIPTION_FILES) {
-  const clean=String(text).replace(/\s*\n\s*/g,' ').trim().slice(0,2000);
+  const clean=String(text).replace(/\r\n?/g,'\n').trim().slice(0,2000);
   if (!clean) throw new Error('empty description');
   const {file,src,start,end,call}=findEntry(id,name,files);
   let d;
@@ -369,7 +369,7 @@ function writeDescription(id,{text='',name=''}={},files=DESCRIPTION_FILES) {
     if (m) d={index:m.index,0:m[0],pre:'description:'};
   }
   if (!d||d.index>end) throw new Error(`no description literal for ${id}`);
-  const lit=clean.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const lit=clean.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
   fs.writeFileSync(file,src.slice(0,d.index)+`${d.pre}'${lit}'`+src.slice(d.index+d[0].length));
   return {id,description:clean};
 }

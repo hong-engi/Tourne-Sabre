@@ -206,8 +206,9 @@ test('writeDescription rewrites the named entry when skill and augment ids colli
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'desc-'));
   const file=path.join(dir,'rules.js');
   fs.writeFileSync(file,"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'B'}]");
-  writeDescription('reverse',{text:"새 'B'",name:'역회전 베기'},[file]);
-  assert.equal(fs.readFileSync(file,'utf8'),"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'새 \\'B\\''}]");
+  const saved=writeDescription('reverse',{text:"새 'B'\r\n\r\n다음 줄",name:'역회전 베기'},[file]);
+  assert.equal(saved.description,"새 'B'\n\n다음 줄");
+  assert.equal(fs.readFileSync(file,'utf8'),"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'새 \\'B\\'\\n\\n다음 줄'}]");
 });
 
 test('coefficients come from the item literal, skip card previews, and write back in place', () => {

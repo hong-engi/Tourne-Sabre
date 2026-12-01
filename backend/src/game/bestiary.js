@@ -6,6 +6,7 @@
 const TAU=Math.PI*2;
 const DEG=Math.PI/180;
 const worldLimit=require('../../../frontend/src/gameRules').worldLimit;
+const {ELITE_SPECS,createEliteAI}=require('./bossElites');
 // Usable half-width of this arena's square, `pad` units inside the wall.
 const edgeOf=(A,pad=0)=>worldLimit(A&&A.mode)-pad;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -47,6 +48,7 @@ const SPECS={
   mender:    {r:19,hp:26,speed:78,xp:25,contact:6, unlock:33},
   // Threat 36 (Centipede prep): shotbug
   shotbug:   {r:20,hp:34,speed:60,xp:27,contact:8, unlock:36},
+  railCrawler: {r:17,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2,beta:true},
   leech:     {r:15,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
   // Elites arrive in packs of 2-3 (THEME_ELITES), so each is about 60% of the old solo elite.
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
@@ -57,6 +59,7 @@ const SPECS={
   scrapper:  {r:24,hp:100,speed:55,xp:42,contact:10,tier:'elite'},
   gardener:  {r:24,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
   bogroot:   {r:32,hp:160,speed:32,xp:48,contact:14,tier:'elite',mass:3},
+  ...ELITE_SPECS,
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
@@ -83,10 +86,9 @@ const SPECS={
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince'];
-const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot'];
+const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
-// Each boss theme has its own elites (two per boss planned; empty = not built yet).
-const THEME_ELITES={swordsaint:['duelist','bladedancer'],forge:['smith','scrapper'],rootcrown:['gardener','bogroot'],gatekeeper:['warden'],maestro:['alchemist'],stormray:[],crab:[],centipede:[]};
+const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel'],forge:['smith','scrapper','slagWarden','ventKeeper'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
 // Elite pack at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
 function encounterFor(level){
   if (level>=5 && level%5===0) return {tier:'boss',type:BOSSES[(level/5-1)%BOSSES.length]};
@@ -157,6 +159,12 @@ function saintSword(dual){return {sw_r:30+((dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_
 // Types that wind up and dash, and types that fire projectiles (for augments that read those states).
 const DASHERS=new Set(['charger','lancer','leech','hound','salamander','sculptor','gatekeeper','duelist','swordsaint','stormray','crab']);
 const SHOOTERS=new Set(['spitter','lancer','sickler','lantern','seeder','roller','shotbug','snail','masker','decoy','duelist','alchemist','swordsaint','forge','forgeTurret','stormray','crab']);
+const SAINT_WAVE_WINDUP=650;
+const SAINT_WAVE_FAN=[-36,-18,0,18,36].map(angle=>angle*DEG);
+function saintWaveOrigin(e,heading){
+  const radius=e.r+e.blade.r;
+  return {x:e.x+Math.cos(heading)*radius,y:e.y+Math.sin(heading)*radius};
+}
 const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
   shellback(A,e,c){
@@ -750,7 +758,7 @@ const AI={
       e.tech=tech;aimAt(e,c);e.targetId=String(c.p._id);
       if (tech===0) {
         phase(e,'windup',550,now);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:180,spread:130*DEG,armAt:now+550,until:now+900,damage:dmg(A,e,16,now),sweep:true,redSabre:true});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:220,spread:130*DEG,armAt:now+550,until:now+900,damage:dmg(A,e,16,now),sweep:true,redSabre:true});
       } else if (tech===1) {
         phase(e,'windup',550,now);
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:300,width:46,armAt:now+550,until:now+970,damage:dmg(A,e,20,now),arrow:true,redSabre:true});
@@ -918,7 +926,7 @@ const AI={
 
   // 19 Clocktower swordmaster: upright boss with fast spinning blade(s) and 4 sword-skill patterns.
   swordsaint(A,e,c){
-    const now=c.now,enraged=e.hp<e.hpmax*.5,rest=enraged?.75:1;
+    const now=c.now,enraged=e.hp<=e.hpmax*.5,rest=enraged?.75:1;
     e.blade=e.blade||{r:70,dir:1,speed:2.5};
     if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
     if (!e.phaseUntil) phase(e,'slow',3600*rest,now);
@@ -951,10 +959,16 @@ const AI={
           phase(e,'reverse',500,now);
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:195,armAt:now+500,until:now+500,damage:0,telegraph:true});
         } else if (e.pattern===2) {
-          // Pattern 2: Crescent blade waves (3-way, 5-way enraged).
-          phase(e,'waveWindup',650,now);
-          const fan=enraged?[-36,-18,0,18,36]:[-24,0,24];
-          for (const off of fan) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:380,width:20,armAt:now+650,until:now+650,damage:0,telegraph:true,bar:true});
+          phase(e,'waveWindup',SAINT_WAVE_WINDUP,now);
+          const from=e.angle||0,aimAngle=-e.facing-Math.PI/2,dir=e.blade.dir;
+          const remaining=((aimAngle-from)*dir%TAU+TAU)%TAU;
+          const fans=(enraged?[0,Math.PI]:[0]).map(side=>{
+            const heading=e.facing+side;
+            const origin=saintWaveOrigin(e,heading);
+            const warnings=SAINT_WAVE_FAN.map(off=>A.addHazard(e,{kind:'line',...origin,angle:heading+off,length:380,width:20,armAt:e.phaseUntil,until:e.phaseUntil,damage:0,telegraph:true,bar:true}));
+            return {side,heading,warnings};
+          });
+          e.waveCast={from,turn:dir*(TAU+remaining),fans};
         } else if (e.pattern===3) {
           // Pattern 3: Leaping giant slam. The blade(s) freeze for the windup
           // and the hit is a fan centred on each blade: one fan with one
@@ -962,9 +976,9 @@ const AI={
           // along the same fans to the arena edge.
           phase(e,'slamWindup',600,now);e.slamStart=now;
           const blades=enraged?[0,Math.PI]:[0],dir=saintSwordDir(e);
-          for (const off of blades) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:dir+off,length:SAINT_SLAM_REACH,spread:SAINT_SLAM_FAN,armAt:now+600,until:now+780,damage:dmg(A,e,24,now)});
+          for (const off of blades) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:dir+off,length:SAINT_SLAM_REACH,spread:SAINT_SLAM_FAN,armAt:now+600,until:now+780,damage:dmg(A,e,24,now),style:'saintSlam'});
           const waveTo=A.bossRing?A.bossRing.r+Math.hypot(e.x-A.bossRing.x,e.y-A.bossRing.y):560;
-          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-SAINT_SLAM_FAN,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now)});
+          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-SAINT_SLAM_FAN,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now),style:'saintSlam'});
         } else {
           // Pattern 4: Dash slash with arrow telegraph.
           phase(e,'dashWindup',700,now);
@@ -982,12 +996,17 @@ const AI={
         phase(e,'recover',1100*rest,now);
       }
       else if (e.phase==='waveWindup') {
-        const fan=enraged?[-36,-18,0,18,36]:[-24,0,24];
-        for (const off of fan) {
-          const a=e.facing+off*DEG;
-          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+18),y:e.y+Math.sin(a)*(e.r+18),vx:Math.cos(a)*460,vy:Math.sin(a)*460,r:16,damage:dmg(A,e,18,now),until:now+(off===0?1900:1300),pierce:true,recallBlade:off===0,recallAt:off===0?now+600:0});
+        const {from,turn,fans}=e.waveCast;
+        e.angle=from+turn;
+        for (const {side,heading} of fans) {
+          const origin=saintWaveOrigin(e,heading);
+          for (const off of SAINT_WAVE_FAN) {
+            const a=heading+off,center=off===0;
+            A.addShot(e,{kind:'sabreWave',...origin,vx:Math.cos(a)*460,vy:Math.sin(a)*460,r:16,damage:dmg(A,e,18,now),until:now+(center?1900:1300),pierce:true,
+              ...(center?{recallBlade:true,recallAt:now+600,bladeOffset:side}:{})});
+          }
         }
-        e.bladeAway=true;phase(e,'recover',1900,now);
+        e.waveCast=null;e.bladeAway=true;phase(e,'recover',1900,now);
       }
       else if (e.phase==='slamWindup') phase(e,'recover',1100*rest,now);
       else if (e.phase==='dashWindup') phase(e,'dash',SAINT_DASH_MS,now);
@@ -1000,16 +1019,25 @@ const AI={
     if(thrustRecover)targetR=30+285*Math.max(0,1-(now-(e.phaseUntil-1100*rest))/310);
     // Longer blades grow outward: keep the hilt where the 155-long blade had it.
     targetR+=(saintSword(enraged).sw_h-155)/2;
-    e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
+    if(!e.waveCast)e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
     e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?2.5:e.phase==='fast'?4.2:e.phase==='dash'?5:e.phase==='reverse'?.6:1.2;
     // The slam's fans were aimed at the blades, so they hold still until it lands.
     const slamHold=e.phase==='slamWindup';
-    e.angularVelocity=(thrust||thrustRecover||slamHold)?0:e.blade.speed*e.blade.dir;
-    if(thrust||thrustRecover){
+    e.angularVelocity=(thrust||thrustRecover||slamHold||e.bladeAway)?0:e.blade.speed*e.blade.dir;
+    if(e.waveCast){
+      const {from,turn,fans}=e.waveCast;
+      const progress=clamp(1-(e.phaseUntil-now)/SAINT_WAVE_WINDUP,0,1);
+      e.angularVelocity=turn*1000/SAINT_WAVE_WINDUP;
+      e.angle=from+turn*progress;
+      for(const {heading,warnings} of fans){
+        const origin=saintWaveOrigin(e,heading);
+        for(const warning of warnings)Object.assign(warning,origin);
+      }
+    }else if(thrust||thrustRecover){
       const turn=angleDiff(-e.facing-Math.PI/2,e.angle||0);
       e.angle=(e.angle||0)+turn*Math.min(1,c.dt*12);
     }else e.angle=(e.angle||0)+c.dt*e.angularVelocity;
-    e.sword=e.bladeAway?null:{...saintSword(enraged),sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
+    e.sword=e.bladeAway?null:{...saintSword(e.waveCast?e.waveCast.fans.length===2:enraged),sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
     if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash'&&e.phase!=='rush') stop(e);
   },
   // 31 Forge cannon (BOSS2_FORGE_PLAN.md): anvil → spark fan → scrap shot in a
@@ -1329,6 +1357,40 @@ const AI={
     }
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
+  railCrawler(A,e,c){
+    const {now,dt}=c;
+    if(e.phase==='run'){
+      const dx=e.runEndX-e.x,dy=e.runEndY-e.y,d=Math.hypot(dx,dy);
+      if(d<1){finishRailRun(A,e,now);return;}
+      const speed=Math.min(330*c.slow,d/Math.max(.001,dt));
+      e.vx=dx/d*speed;e.vy=dy/d*speed;
+      return;
+    }
+    if(e.phase==='windup'){
+      if(now>=e.phaseUntil){e.phase='run';e.passThrough=true;AI.railCrawler(A,e,c);}
+      else stop(e);
+      return;
+    }
+    if(e.phase==='recover'){
+      if(now<e.phaseUntil){stop(e);return;}
+      e.phase='hunt';e.nextAttack=now+850;
+    }
+    if(now>=e.nextAttack&&c.dist>=85&&c.dist<=280&&(e.exhaustUntil||0)<=now){
+      const limit=edgeOf(A,e.r+12);
+      const maxX=c.nx===0?Infinity:((c.nx>0?limit:-limit)-e.x)/c.nx;
+      const maxY=c.ny===0?Infinity:((c.ny>0?limit:-limit)-e.y)/c.ny;
+      const length=Math.min(c.dist+42,295,maxX,maxY);
+      if(length>=85&&reacted(A,e,now,true)){
+        aimAt(e,c);e.targetId=String(c.p._id);
+        e.runEndX=e.x+e.aimX*length;e.runEndY=e.y+e.aimY*length;
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length,width:e.r*2,armAt:now+750,until:now+750,telegraph:true,arrow:true});
+        phase(e,'windup',750,now);stop(e);return;
+      }
+    }else e.reactAt=null;
+    turnToward(e,c,3.2);
+    const speed=c.base*Math.max(0,Math.cos(angleDiff(Math.atan2(c.ny,c.nx),e.facing)));
+    e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
+  },
   // 35 Iron centipede king: body segments follow via distance + angular constraint chain.
   centipede(A,e,c){
     const now=c.now,enraged=e.hp<e.hpmax*.5;
@@ -1373,8 +1435,35 @@ const AI={
     else stop(e);
   },
 };
+Object.assign(AI,createEliteAI({phase,stop,chase,keepRange,aimAt,turnToward,dmg,reacted,edgeOf,clamp}));
 const CENTIPEDE_HEAD_GAP=46,CENTIPEDE_SEG_GAP=42,CENTIPEDE_MAX_BEND=0.52;
 // Parts that follow their parent each tick (after the parent moved).
+const RAIL_SEGMENTS=3,RAIL_HEAD_GAP=25,RAIL_SEG_GAP=22;
+const railOffset=index=>RAIL_HEAD_GAP+index*RAIL_SEG_GAP;
+function resetRailPath(A,e){
+  const limit=edgeOf(A,e.r),length=railOffset(RAIL_SEGMENTS-1);
+  const tail=()=>({x:e.x-Math.cos(e.facing)*length,y:e.y-Math.sin(e.facing)*length});
+  let start=tail();
+  if(Math.abs(start.x)>limit||Math.abs(start.y)>limit){e.facing=Math.atan2(e.y,e.x);start=tail();}
+  e.path=[{...start,d:0},{x:e.x,y:e.y,d:length}];
+}
+function pointOnRailPath(path,offset){
+  const d=path[path.length-1].d-offset;
+  for(let i=path.length-1;i>0;i--){
+    const a=path[i-1],b=path[i];
+    if(d<a.d)continue;
+    const f=(d-a.d)/(b.d-a.d);
+    return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,facing:Math.atan2(b.y-a.y,b.x-a.x)};
+  }
+  return path[0];
+}
+function finishRailRun(A,e,now){
+  A.cancelHazards(e.id,()=>true);
+  e.passThrough=false;stop(e);phase(e,'recover',850,now);
+}
+function stopRailRunIfInterrupted(A,e,now){
+  if((e.phase==='windup'||e.phase==='run')&&Math.max(e.stunUntil||0,e.staggerUntil||0,e.exhaustUntil||0)>now)finishRailRun(A,e,now);
+}
 function followParent(A,e,now,dt=0.05){
   const parent=A.byId(e.parentId);
   if (!parent) return;
@@ -1393,16 +1482,21 @@ function followParent(A,e,now,dt=0.05){
   } else if (e.type==='cannon') {
     const a=(parent.facing||0)+e.attach.angle;e.x=parent.x+Math.cos(a)*e.attach.dist;e.y=parent.y+Math.sin(a)*e.attach.dist;e.vx=parent.vx;e.vy=parent.vy;e.facing=parent.facing;
   } else if (e.type==='segment') {
-    const anchor=e.index>0&&parent.body?A.byId(parent.body[e.index-1])||parent:parent;
-    const gap=e.index===0?CENTIPEDE_HEAD_GAP:CENTIPEDE_SEG_GAP;
     const oldX=e.x,oldY=e.y;
-    const dx=e.x-anchor.x,dy=e.y-anchor.y,dist=Math.hypot(dx,dy);
-    const back=(anchor.facing||0)+Math.PI;
-    const rawAngle=dist>1e-4?Math.atan2(dy,dx):back;
-    const clamped=back+clamp(angleDiff(rawAngle,back),-CENTIPEDE_MAX_BEND,CENTIPEDE_MAX_BEND);
-    e.x=anchor.x+Math.cos(clamped)*gap;
-    e.y=anchor.y+Math.sin(clamped)*gap;
-    e.facing=Math.atan2(anchor.y-e.y,anchor.x-e.x);
+    if(parent.type==='railCrawler'){
+      const point=pointOnRailPath(parent.path,railOffset(e.index));
+      e.x=point.x;e.y=point.y;e.facing=point.facing??parent.facing;
+    }else{
+      const anchor=e.index>0&&parent.body?A.byId(parent.body[e.index-1])||parent:parent;
+      const gap=e.index===0?CENTIPEDE_HEAD_GAP:CENTIPEDE_SEG_GAP;
+      const dx=e.x-anchor.x,dy=e.y-anchor.y,dist=Math.hypot(dx,dy);
+      const back=(anchor.facing||0)+Math.PI;
+      const rawAngle=dist>1e-4?Math.atan2(dy,dx):back;
+      const clamped=back+clamp(angleDiff(rawAngle,back),-CENTIPEDE_MAX_BEND,CENTIPEDE_MAX_BEND);
+      e.x=anchor.x+Math.cos(clamped)*gap;
+      e.y=anchor.y+Math.sin(clamped)*gap;
+      e.facing=Math.atan2(anchor.y-e.y,anchor.x-e.x);
+    }
     if (dt>0) {
       const vx=(e.x-oldX)/dt,vy=(e.y-oldY)/dt,sp=Math.hypot(vx,vy),cap=600;
       e.vx=sp>cap?vx/sp*cap:vx;e.vy=sp>cap?vy/sp*cap:vy;
@@ -1413,12 +1507,29 @@ function followParent(A,e,now,dt=0.05){
 function recordPath(e){
   if (!e.path) return;
   const last=e.path[e.path.length-1];
+  if (e.type==='railCrawler') {
+    const moved=Math.hypot(last.x-e.x,last.y-e.y);
+    if (moved<.01) return;
+    const d=last.d+moved;
+    e.path.push({x:e.x,y:e.y,d});
+    while(e.path[1].d<d-railOffset(RAIL_SEGMENTS-1))e.path.shift();
+    return;
+  }
   if (!last||Math.hypot(last.x-e.x,last.y-e.y)>6) e.path.push({x:e.x,y:e.y});
   if (e.path.length>200) e.path.splice(0,e.path.length-200);
 }
 // Spawn-time setup for types that bring parts or partners.
 function onSpawn(A,e,player,now){
   e.seed=Number(String(e.id).replace(/\D/g,''))||0;
+  if(e.type==='railCrawler'){
+    e.facing=player?Math.atan2(player.y-e.y,player.x-e.x):0;
+    resetRailPath(A,e);
+    for(let index=0;index<RAIL_SEGMENTS;index++){
+      const point=pointOnRailPath(e.path,railOffset(index));
+      const segment=A.spawnPart(e,'segment',point,now);
+      segment.index=index;segment.facing=e.facing;segment.r=12;segment.contact=Math.round(7*e.power);
+    }
+  }
   if (e.type==='balloon') {
     e.baseSpeedScale=e.speedScale;
     for (const side of [-1,1]) {const b=A.spawnPart(e,'balloonPart',{x:e.x+side*20,y:e.y-e.r-14},now);b.side=side;}
@@ -1469,4 +1580,4 @@ function onPartKilled(A,parent,part,now){
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
 }
-module.exports={slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,angleDiff,saintSword};
+module.exports={slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};

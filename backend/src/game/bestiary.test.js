@@ -403,7 +403,7 @@ test('duelist cycles through sword techniques without record phase',()=>{
   assert.equal(d.phase,'dash');
   d.phase='hunt';d.nextAttack=0;a.hazards=[];
   a.step([p],1750);a.step([p],2350);
-  assert.equal(a.projectiles.filter(s=>s.kind==='sabreWave').length,3,'tech 2: 3-way blade waves');
+  assert.equal(a.state(2350).projectiles.filter(s=>s.kind==='sabreWave'&&s.red).length,3,'tech 2: clients receive all three red blade waves');
 });
 
 test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; rootcrown has 60-deg wave, push, and knot root lines',()=>{
@@ -523,6 +523,47 @@ test('swordsaint rushes harmlessly toward a far player and stops short of them',
   const b=quiet(),near=b.spawn(p,'swordsaint',1000,{x:200,y:0},5);b.step([p],1050);
   assert.notEqual(near.phase,'rushWindup');
 });
+test('swordsaint spins to the locked aim before each blade launches a five-way fan',()=>{
+  for(const [dual,dir] of [[false,1],[true,-1]]){
+    const a=quiet(),p=player(),e=a.spawn(p,'swordsaint',1000,{x:220,y:0});
+    if(dual)e.hp=e.hpmax*.5;
+    Object.assign(e,{phase:'slow',phaseUntil:1050,pattern:1,angle:.2,blade:{r:70,dir}});
+    a.step([p],1050);
+    const aim=e.facing,fanCount=dual?2:1;
+    assert.equal(e.phase,'waveWindup');
+    assert.equal(e.sword.dual,dual);
+    assert.equal(a.hazards.length,fanCount*5);
+
+    p.y=120;
+    a.step([p],1350);
+    assert.ok(dir*(e.angle-.2)>2,'the blade advances quickly in its original spin direction');
+    a.step([p],1650);
+    const radius=e.r+e.sword.sw_r;
+    a.step([p],1700);
+    assert.ok(Math.abs(Math.sin(e.angle+aim+Math.PI/2))<1e-9);
+    assert.ok(Math.cos(e.angle+aim+Math.PI/2)>.999);
+    assert.equal(e.sword,null);
+    const shots=a.projectiles.filter(s=>s.kind==='sabreWave');
+    assert.equal(shots.length,fanCount*5);
+    for(const [i,shot] of shots.entries()){
+      const heading=aim+(i>=5?Math.PI:0),angle=heading+((i%5)-2)*Math.PI/10;
+      assert.ok(Math.hypot(shot.vx-Math.cos(angle)*460,shot.vy-Math.sin(angle)*460)<1e-6);
+      assert.ok(Math.hypot(shot.x-shot.vx*.05-e.x-Math.cos(heading)*radius,shot.y-shot.vy*.05-e.y-Math.sin(heading)*radius)<1e-6);
+    }
+    const returning=shots.filter(s=>s.recallBlade);
+    assert.equal(returning.length,fanCount);
+    if(dual){
+      Object.assign(returning[0],{x:e.x-60,y:e.y});
+      Object.assign(returning[1],{x:e.x+300,y:e.y});
+      a.step([p],2300);a.step([p],2350);
+      assert.equal(e.sword,null);
+      assert.equal(a.projectiles.filter(s=>s.recallBlade).length,1);
+      Object.assign(returning[1],{x:e.x+60,y:e.y});
+      a.step([p],2400);a.step([p],2450);
+      assert.equal(e.sword.dual,true);
+    }
+  }
+});
 test('a PvE boss start flags field orbs for vacuum and delays the boss briefly',()=>{
   const a=new EnemyArena(()=>.4),p=player();
   a.reactSpread=0;a.step([p],0);a.nextSpawn=Infinity;
@@ -554,6 +595,7 @@ test('swordsaint slam wave reaches the boss arena edge from an offset boss posit
   a.step([p],1050);
   const wave=a.hazards.find(h=>h.sourceId===e.id&&h.kind==='ring');
   assert.equal(wave.to,860,'560px arena radius plus boss offset');
+  assert.deepEqual(a.state(1050).hazards.filter(h=>h.style==='saintSlam').map(h=>h.kind),['cone','ring']);
 });
 test('swordsaint slam hits a fan around each blade: one fan with one sword, two once enraged',()=>{
   const {hazardTouches,ringRadius}=require('../../../frontend/src/hazardGeometry');

@@ -221,7 +221,7 @@ export default function EnemyLab(){
               me.speed.x+=(c.dvx||0)/30;me.speed.y+=(c.dvy||0)/30;
             }
             if(scene.damageTaken>0){
-              addEffect('hurt',me.pos,`−${scene.damageTaken}`);
+              addEffect('hurt',{...me.pos,id:me.id},`−${scene.damageTaken}`,at);
               me.hp-=scene.damageTaken;
               if(me.hp<=0)me.hp=me.hpmax;
             }

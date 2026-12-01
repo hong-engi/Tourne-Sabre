@@ -55,6 +55,11 @@ function compactPlayerJoin(player){
   };
 }
 
+export function isSwordsaintWave(shot){
+  // On older servers only the duelist's radius distinguishes the two waves.
+  return shot.kind==='sabreWave'&&!(shot.red??(shot.r===11));
+}
+
 // Shots fly straight at a constant speed, so the client moves them itself.
 // The server only says when one appears, turns (a parry) or disappears; a
 // known shot keeps its own smooth path unless it drifted far from the server.
@@ -64,6 +69,7 @@ export function mergeShots(previous,rows,at,retainMs=0){
   const list=rows.map(row=>{
     seen.add(row.id);
     const old=known.get(row.id);
+    if(isSwordsaintWave(row))row={...row,firstSeenAt:old?.firstSeenAt??at};
     // The server holds shots still while the room is paused (augment choice).
     // Two polls can land in one server tick, so only a position unchanged
     // for 150ms counts as paused.
@@ -162,7 +168,7 @@ class MapState {
         this.applyPhysics(player,payload.physics?.[player.id]);
       }
     }
-    this.projectiles=mergeShots(this.projectiles,payload.projectiles||[],at);
+    this.projectiles=mergeShots(this.projectiles,payload.projectiles||[],at,this.enemyMotion.delay);
     if(payload.threat)this.threat={...payload.threat,at};
     this.hazards={list:payload.hazards||[],at};
     this.bossRing=payload.bossRing||null;

@@ -1,0 +1,936 @@
+[
+  {
+    "draftId": "t21",
+    "action": "upgrade",
+    "id": "cooldownDecor",
+    "name": "쿨타임은 장식",
+    "tier": "transcendent",
+    "tree": "skill",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "cooldownCut": 0.275,
+      "kickDist": 95,
+      "kickMs": 120
+    },
+    "description": "모든 스킬의 재사용 대기시간이 27.5% 감소하는 대신 스킬을 쓸 때마다 무작위 방향으로 짧게 튕겨 나갑니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "hasteCooldown 계산에 cut('cooldownDecor')를 곱합니다."
+      },
+      {
+        "file": "frontend/src/skillCasts.js",
+        "function": "castBook",
+        "what": "스킬 시전 시 무작위 방향으로 kickDist만큼 짧은 강제 이동(moves)을 적용합니다."
+      },
+      {
+        "file": "frontend/src/skillCasts.js",
+        "function": "castClassic",
+        "what": "기존 스킬 시전 시에도 동일하게 무작위 방향으로 짧게 밀려나게 합니다."
+      }
+    ],
+    "lab": {
+      "tag": "cast",
+      "upgradeOf": "perpetual",
+      "scenario": "crowd"
+    },
+    "notes": "Q·W·E·R 표현을 제거하고 재사용 대기시간 감소를 절반 기준(55% → 27.5%)으로 조정해 영구 기관의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t22",
+    "action": "implement",
+    "id": "volleyCast",
+    "name": "일제 사격",
+    "tier": "transcendent",
+    "tree": "skill",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "damage": 0.25,
+      "intervalMs": 2000,
+      "maxExtra": 4
+    },
+    "description": "스킬이 시전되면 사거리와 관계없이 준비된 다른 스킬이 같은 방향으로 최대 4개까지 함께 시전되며, 함께 시전된 스킬의 피해가 +25% 증가합니다(2초마다).",
+    "hooks": [
+      {
+        "file": "frontend/src/skills.js",
+        "function": "nextAutoCastCodes",
+        "what": "스킬 1개가 자동 시전될 때 intervalMs가 지났다면 준비된 다른 스킬 최대 maxExtra개를 같은 facing으로 함께 반환합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "castSkill",
+        "what": "일제 사격으로 함께 발동된 burst.volley 시전에 1 + V.volleyCast.damage를 ctx.base에 곱합니다."
+      }
+    ],
+    "lab": {
+      "tag": "skill",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "Q·W·E·R 수동 키 입력이 없는 자동 시전 구조에 맞춰, 한 스킬 시전 시 준비된 다른 스킬을 사거리 무시로 일제 발사하는 형태로 변경하고 이름과 수치(피해 +25%, 최대 4개 상한)를 조정했습니다."
+  },
+  {
+    "draftId": "t23",
+    "action": "upgrade",
+    "id": "turretLegion",
+    "name": "무한 포탑 군단",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "turret",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "max": 4,
+      "damage": 0.7,
+      "orbitRadius": 120,
+      "followSpeed": 340
+    },
+    "description": "검 포탑이 사라지지 않고 최대 4개까지 나를 따라다니며 싸웁니다. 포탑 피해가 30% 감소합니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skills.js",
+        "function": "activate",
+        "what": "turretLegion 보유 시 endlessTurret처럼 포탑 지속시간을 무한(3600초)으로 두고 최대 max개까지 유지합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "updateWeapon",
+        "what": "각 포탑의 x, y 좌표를 플레이어 주위 orbitRadius 원형 대형으로 followSpeed로 부드럽게 추적 이동시킵니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "bladePoses",
+        "what": "turretLegion 보유 시 포탑 검의 power에 V.turretLegion.damage를 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blades",
+      "upgradeOf": "endlessTurret",
+      "scenario": "crowd"
+    },
+    "notes": "기존 무한 포탑(endlessTurret)의 초월 상위형으로 연결했습니다. 대가(피해 30% 감소)와 개수 상한(4개)은 그대로 유지했습니다."
+  },
+  {
+    "draftId": "t24",
+    "action": "upgrade",
+    "id": "cloneMastery",
+    "name": "분신술 극의",
+    "tier": "transcendent",
+    "tree": "lance",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "count": 4,
+      "durationMs": 3000,
+      "power": 0.35,
+      "offset": 90,
+      "max": 4
+    },
+    "description": "이동 스킬이나 점멸을 쓸 때마다 사방에 분신 4명이 나타나 3초 동안 공격력의 35% 피해를 주며 싸웁니다(최대 4명).",
+    "hooks": [
+      {
+        "file": "frontend/src/skills.js",
+        "function": "activate",
+        "what": "MOVERS 스킬·주문 시전 시 사방 offset 위치에 durationMs 동안 유지되는 분신 count개를 생성하고 총 max개로 제한합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "updateWeapon",
+        "what": "활성화된 cloneMastery 분신을 sk-cloneMaster-i 검으로 회전시켜 서버에 전송합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillBladeAllowed",
+        "what": "sk-cloneMaster-i 검을 V.cloneMastery.power 위력으로 허용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blades",
+      "upgradeOf": "mirror",
+      "scenario": "crowd"
+    },
+    "notes": "gameRules.js 정의에 needsMove: true를 달아 이동기 보유 시 등장하게 하고, 분신 위력을 절반 기준(70% → 35%)으로 조정했습니다."
+  },
+  {
+    "draftId": "t25",
+    "action": "implement",
+    "id": "boomerangSwarm",
+    "name": "부메랑 떼",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "boomerang",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "count": 5,
+      "spreadDeg": 18,
+      "damageCut": 0.35,
+      "maxHitsPerEnemy": 2,
+      "cooldownCut": 0.1
+    },
+    "description": "부메랑을 던질 때 5개가 부채꼴로 날아갑니다. 부메랑마다 피해가 35% 감소하며, 같은 적은 한 번 던질 때 최대 2개에 맞습니다. 부메랑의 재사용 대기시간이 10% 감소합니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "boomerangCooldown에 cut('boomerangSwarm')를 곱합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "activate",
+        "what": "부메랑 시전 시 중앙 기준 spreadDeg 간격으로 count개의 비행 경로를 생성하되 몸 주위 검은 1자루만 숨깁니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "updateWeapon",
+        "what": "추가 부메랑들을 sk-boomSwarm-i 검으로 전송합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "attack",
+        "what": "같은 투척 토큰 내 동일 적의 부메랑 적중 횟수를 maxHitsPerEnemy로 제한하고 damageCut을 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "skill",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "프리즘 전용 쿨감 10%를 추가하고, 2개 적중 기준 화력 증가분을 절반 기준에 맞춰 부메랑당 피해 감소를 20% → 35%로 조정했습니다."
+  },
+  {
+    "draftId": "t26",
+    "action": "upgrade",
+    "id": "meteorSlam",
+    "name": "운석 내려찍기",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "slam",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "count": 10,
+      "power": 0.6,
+      "radius": 85,
+      "areaRadius": 260,
+      "maxHitsPerEnemy": 4,
+      "staggerMs": 80
+    },
+    "description": "내려찍기를 쓰면 범위 안에 거대한 검 10자루가 차례로 떨어져 각각 공격력의 60% 피해를 줍니다. 같은 적은 최대 4자루에 맞습니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillTailHooks",
+        "what": "slam 시전 시 areaRadius 안 무작위 위치에 count개의 지연 원형 장판(delay: i * staggerMs, power)을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "fireZone",
+        "what": "같은 시전의 meteorSlam 장판들이 공유하는 적별 적중 카운터로 maxHitsPerEnemy회까지만 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": "aftershock",
+      "scenario": "crowd"
+    },
+    "notes": "검당 피해를 절반 기준(120% → 60%)으로 낮추고 여진(aftershock)의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t27",
+    "action": "upgrade",
+    "id": "earthSplitIaido",
+    "name": "대지 가르기 발도",
+    "tier": "prismatic",
+    "tree": "lance",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "iaido",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "len": 1400,
+      "durationMs": 3000,
+      "intervalMs": 500,
+      "power": 0.25,
+      "cooldownCut": 0.1
+    },
+    "description": "발도의 베기 선이 화면 끝까지 뻗고, 지나간 자리가 3초 동안 불타 매초 공격력의 50% 피해를 줍니다. 발도의 재사용 대기시간이 10% 감소합니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skillBook.js",
+        "function": "SPEC_TUNE",
+        "what": "iaido의 직선 hit 길이를 V.earthSplitIaido.len으로 늘리고, 같은 경로에 durationMs 동안 intervalMs마다 power 피해를 주는 불꽃 선형 장판을 추가합니다."
+      }
+    ],
+    "lab": {
+      "tag": "skill",
+      "upgradeOf": "horizon",
+      "scenario": "far"
+    },
+    "notes": "불꽃 피해를 절반 기준(매초 100% → 50%)으로 낮추고 프리즘 전용 쿨감 10%를 붙였으며 지평선 절단의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t28",
+    "action": "upgrade",
+    "id": "merryGoRound",
+    "name": "회전목마",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "reverse",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationMs": 3000,
+      "turns": 10,
+      "cooldownCut": -0.5,
+      "damageScale": 0.75
+    },
+    "description": "역회전 베기가 3초 동안 멈추지 않고 10바퀴를 돌며, 도는 동안 움직일 수 있습니다. 이때 역회전 베기의 피해는 0.75배가 되고 재사용 대기시간이 1.5배가 됩니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "reverseCooldown에 cut('merryGoRound')를 곱해 재사용 대기시간을 1.5배로 늘립니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "durationOf",
+        "what": "merryGoRound 보유 시 reverse 지속시간을 durationMs로 반환합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "updateWeapon",
+        "what": "whirl 활성 중 회전 속도를 turns / (durationMs / 1000) 바퀴/초로 설정합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "attack",
+        "what": "merryGoRound 보유 시 whirl 타격의 기본 역회전 피해 배율(1.5배) 대신 V.merryGoRound.damageScale을 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "spin",
+      "upgradeOf": "xQ01",
+      "scenario": "crowd"
+    },
+    "notes": "10바퀴 연속 회전에 기본 1.5배 피해가 그대로 붙으면 초월 기준을 크게 넘으므로 피해 배율을 0.75배로 제한하고 역회전 잔상의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t29",
+    "action": "upgrade",
+    "id": "highwayDash",
+    "name": "고속도로 돌진",
+    "tier": "transcendent",
+    "tree": "lance",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "dash",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "maxDistance": 1400,
+      "speed": 1400,
+      "power": 1.5,
+      "radius": 180,
+      "maxCarry": 12,
+      "invulnerableMs": 660
+    },
+    "description": "돌진 베기가 맵 끝까지 곧게 돌진하며 경로의 일반 적 최대 12명을 끌고 가 끝에서 공격력의 150% 피해를 줍니다. 돌진 중에는 방향을 바꿀 수 없으며 무적은 시작 후 0.66초 동안 유지됩니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skills.js",
+        "function": "activate",
+        "what": "highwayDash 보유 시 현재 방향에서 맵 경계까지의 거리(최대 maxDistance)와 speed로 돌진 지속시간을 계산하고 무적 시간을 invulnerableMs로 고정합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillTailHooks",
+        "what": "돌진 경로를 따라 일반 적 최대 maxCarry명을 끌고 가는 추적 상태와 종료 지점의 radius·power 폭발 장판을 예약합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "돌진 진행 중 붙잡힌 일반 적을 플레이어 앞쪽으로 함께 이동시킵니다."
+      }
+    ],
+    "lab": {
+      "tag": "move",
+      "upgradeOf": "momentum",
+      "scenario": "crowd"
+    },
+    "notes": "종료 폭발 피해를 절반 기준(300% → 150%)으로 낮추고 서버 부하 방지를 위해 최대 거리(1400)와 끌고 가는 적 상한(12명)을 두었습니다."
+  },
+  {
+    "draftId": "t30",
+    "action": "implement",
+    "id": "sawMayhem",
+    "name": "톱날 대소동",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "sawThrow",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationMs": 6000,
+      "rehitMs": 500,
+      "power": 0.45,
+      "speed": 720,
+      "maxBounces": 12,
+      "cooldownCut": -0.5
+    },
+    "description": "톱날이 벽이나 적에 닿을 때마다 튕기며 6초 동안 돌아다닙니다. 닿은 적에게 공격력의 45% 피해를 주며 같은 적에게는 0.5초마다 적중합니다. 톱날 투척의 재사용 대기시간이 1.5배가 됩니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skillBook.js",
+        "function": "SPEC_TUNE",
+        "what": "sawThrow의 saw 장판에 반사 이동 설정과 cooldownCut(-0.5)을 적용합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "반사 플래그가 있는 톱날 장판을 durationMs 동안 speed로 이동시키며 맵 경계 및 적 충돌 시 반사(최대 maxBounces회)하고 적별 rehitMs 쿨다운으로 power 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "skill",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "6초간 다수 타격이 가능한 점을 고려해 타격당 피해를 45%로 조정하고 반사 횟수 상한(12회)을 두었습니다."
+  },
+  {
+    "draftId": "t35",
+    "action": "upgrade",
+    "id": "blinkPinball",
+    "name": "점멸 핀볼",
+    "tier": "transcendent",
+    "tree": "lance",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "blink",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "bounces": 5,
+      "power": 1,
+      "range": 420,
+      "stepMs": 80,
+      "radius": 110
+    },
+    "description": "점멸하면 적에서 적으로 최대 5번 순간이동하며 각각 공격력의 100% 피해를 주고 마지막 적 옆에 멈춥니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "movedAugmentHooks",
+        "what": "blink 시전 시 range 내 서로 다른 적을 우선해 최대 bounces번 순회하는 지연 원형 장판(delay: i * stepMs, power)을 생성하고 마지막 적 옆으로 playerCorrections 이동을 예약합니다."
+      }
+    ],
+    "lab": {
+      "tag": "move",
+      "upgradeOf": "blinkStrike",
+      "scenario": "crowd"
+    },
+    "notes": "타격당 피해를 절반 기준(200% → 100%)으로 조정하고 착지 충격의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t36",
+    "action": "upgrade",
+    "id": "ghostRampage",
+    "name": "유체화 영혼폭주",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "ghost",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "movement": 1.75,
+      "power": 1,
+      "rehitMs": 500,
+      "radius": 50
+    },
+    "description": "유체화 동안 이동 속도가 1.75배가 되고, 통과한 적에게 공격력의 100% 피해를 줍니다(같은 적은 0.5초에 한 번).",
+    "hooks": [
+      {
+        "file": "frontend/src/frameUpdater.js",
+        "function": "frameUpdate",
+        "what": "유체화 활성 중 ghostRampage 보유 시 유체화 이동 속도 배율을 V.ghostRampage.movement로 적용합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "movedAugmentHooks",
+        "what": "ghost 시전 시 플레이어를 따라다니며 적별 rehitMs 쿨다운으로 power 피해를 주는 원형 장판을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "move",
+      "upgradeOf": "ghostSlam",
+      "scenario": "crowd"
+    },
+    "notes": "유체화 이동 속도 증가분과 통과 피해를 절반 기준(2배 → 1.75배, 200% → 100%)으로 조정하고 유체화 강타의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t37",
+    "action": "upgrade",
+    "id": "judgmentSmite",
+    "name": "심판의 벼락",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "smite",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "power": 0.3,
+      "range": 900,
+      "maxTargets": 30
+    },
+    "description": "벼락이 화면 안의 모든 적(최대 30명)에게 동시에 떨어집니다. 각 벼락은 원래 피해의 30%를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "castSpell",
+        "what": "smite 시전 시 judgmentSmite 보유면 range 안의 적 최대 maxTargets명 모두에게 기본 벼락 피해의 V.judgmentSmite.power배를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": "xD03",
+      "scenario": "crowd"
+    },
+    "notes": "게임 내 명칭에 맞춰 강타를 벼락으로 바꾸고, 피해 비율을 절반 기준(60% → 30%)으로 낮추며 동시 대상 상한(30명)을 두었습니다."
+  },
+  {
+    "draftId": "t38",
+    "action": "upgrade",
+    "id": "endlessFreeze",
+    "name": "무한 동결",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "freezeWave",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 8000,
+      "power": 0.75,
+      "radius": 170
+    },
+    "description": "8초마다 동결 파동이 저절로 발동합니다. 얼어붙은 적을 때리면 얼음이 부서지며 주변에 공격력의 75% 피해를 줍니다(빙결마다 1회).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 freezeWave의 fx(동결 장판과 투사체 제거)를 자동 실행합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "damageEnemy",
+        "what": "endlessFreeze 보유 시 빙결(rootedUntil > now) 중인 적에게 적중하면 빙결마다 1회 boom으로 radius·power 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "control",
+      "upgradeOf": "xF08",
+      "scenario": "crowd"
+    },
+    "notes": "쇄빙 폭발 피해를 절반 기준(150% → 75%)으로 낮추고 빙결당 1회 상한을 두었으며 빙판 깨기의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t39",
+    "action": "upgrade",
+    "id": "bloodFuelOverdrive",
+    "name": "피의 연료 폭주",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "bloodFuel",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "hpBurn": 0.06,
+      "damage": 0.1,
+      "maxStacks": 5,
+      "intervalMs": 1000
+    },
+    "description": "피의 연료 동안 매초 최대 체력의 6%를 소모해 주는 피해가 +10% 증가합니다(최대 5회 중첩). 체력은 1 아래로 내려가지 않으며, 피의 연료가 끝나면 소모한 체력을 모두 돌려받습니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "castHooks",
+        "what": "bloodFuel 시전 시 bloodFuelOverdrive 누적 소모량과 중첩 타이머를 초기화합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "endOfEffects",
+        "what": "피의 연료 활성 중 매초 hpCost로 체력을 소모(최소 1 유지)하며 중첩을 쌓고, 종료 시 누적 소모 체력을 giveHeal로 반환합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillBase",
+        "what": "활성 중인 폭주 중첩 × V.bloodFuelOverdrive.damage를 피해 배율에 더합니다."
+      }
+    ],
+    "lab": {
+      "tag": "damage",
+      "upgradeOf": "xF07",
+      "scenario": "lowHp"
+    },
+    "notes": "중첩당 피해 증가를 절반 기준(+20% → +10%)으로 조정하고, 체력 소모 대가(6%)는 그대로 유지했습니다."
+  },
+  {
+    "draftId": "t61",
+    "action": "implement",
+    "id": "bossSummonTicket",
+    "name": "보스 소환권",
+    "tier": "transcendent",
+    "tree": "skill",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "rewards": 2
+    },
+    "description": "즉시 무작위 보스 1마리가 나타납니다. 그 보스를 처치하면 프리즘 이상 증강 선택을 2회 얻습니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/progression.js",
+        "function": "chooseSync",
+        "what": "bossSummonTicket 선택 시 플레이어에 pendingBossSummon 플래그를 설정합니다."
+      },
+      {
+        "file": "backend/src/game/progression.js",
+        "function": "ensureOfferSync",
+        "what": "prismaticOffersPending > 0이면 골드·실버를 제외하고 프리즘 이상 등급만 추첨합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "step",
+        "what": "pendingBossSummon인 플레이어 주변에 bestiary.BOSSES 중 무작위 보스 1마리를 소환하고 ticketOwner를 기록합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "onKilled",
+        "what": "ticketOwner가 있는 보스 처치 시 해당 플레이어에게 프리즘 이상 선택권을 V.bossSummonTicket.rewards회 지급합니다."
+      }
+    ],
+    "lab": {
+      "tag": "growth",
+      "upgradeOf": null,
+      "scenario": "boss"
+    },
+    "notes": "기존 보스 처치 보상 흐름을 재사용하되 프리즘 이상 전용 카운터를 별도로 두어 1회성 보상을 처리합니다."
+  },
+  {
+    "draftId": "t63",
+    "action": "upgrade",
+    "id": "giantEvolution",
+    "name": "거인화 3단 변신",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "size": 0.04,
+      "damage": 0.025,
+      "maxStacks": 15
+    },
+    "description": "레벨이 오를 때마다 몸과 검 크기가 +4%, 주는 피해가 +2.5% 증가합니다(최대 15회 중첩).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "levelAugments",
+        "what": "레벨이 오를 때마다 sk.giantEvo를 maxStacks까지 1씩 증가시킵니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillBase",
+        "what": "sk.giantEvo * V.giantEvolution.damage를 피해 배율에 더합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "updateWeapon",
+        "what": "획득 이후 오른 레벨 수(최대 maxStacks)만큼 몸 반경과 검 크기에 1 + stacks * size를 곱합니다."
+      }
+    ],
+    "lab": {
+      "tag": "reach",
+      "upgradeOf": "titanForm",
+      "scenario": "levelUp"
+    },
+    "notes": "레벨당 피해와 크기 증가를 절반 기준(+5% → +2.5%, +8% → +4%)으로 조정해 과도한 몸체 확대를 막았습니다."
+  },
+  {
+    "draftId": "t64",
+    "action": "implement",
+    "id": "antBody",
+    "name": "개미 군단화",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "bodyScale": 0.34,
+      "movement": 0.25
+    },
+    "description": "몸 크기가 1/3로 줄어들고 이동 속도가 +25% 증가합니다. 검 길이는 줄어들지 않습니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "movement에 V.antBody.movement를 더하고 bodyScale 필드를 반환합니다."
+      },
+      {
+        "file": "backend/src/game/progression.js",
+        "function": "syncSync",
+        "what": "p.r 계산에 modifiers(p.augments).bodyScale을 곱합니다."
+      },
+      {
+        "file": "frontend/src/frameUpdater.js",
+        "function": "frameUpdate",
+        "what": "로컬 플레이어 반경 me.r에 bodyScale을 적용해 충돌 및 렌더링 크기를 맞춥니다."
+      }
+    ],
+    "lab": {
+      "tag": "move",
+      "upgradeOf": null,
+      "scenario": "shooters"
+    },
+    "notes": "이동 속도 증가를 절반 기준(+50% → +25%)으로 조정하고 크기 비율(1/3)은 그대로 유지했습니다."
+  },
+  {
+    "draftId": "t65",
+    "action": "implement",
+    "id": "allyConvert",
+    "name": "적 아군화",
+    "tier": "gold",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "chance": 0.15,
+      "durationMs": 10000,
+      "power": 0.3,
+      "intervalMs": 900,
+      "radius": 110,
+      "max": 3
+    },
+    "description": "일반 적을 처치하면 15% 확률로 그 자리에 영혼 인형이 10초 동안 남아 주변 적에게 0.9초마다 공격력의 30% 피해를 줍니다(최대 3개).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "huntKill",
+        "what": "일반 적 처치 시 chance 확률로 max개 상한 내에서 durationMs 동안 intervalMs마다 radius 범위에 power 피해를 주는 소환 장판을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blades",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "엔진에 적 AI를 아군으로 전환하는 시스템이 없어, 기존 장판/인형 구조를 재사용해 처치 위치에 고정 영혼 인형을 소환하는 형태로 축소했습니다."
+  },
+  {
+    "draftId": "t66",
+    "action": "implement",
+    "id": "miniBossFriend",
+    "name": "보스 친구",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 30000,
+      "durationMs": 10000,
+      "everyMs": 1000,
+      "power": 0.75,
+      "radius": 180,
+      "offset": 90
+    },
+    "description": "30초마다 10초 동안 아군 미니 검성이 나타나 나를 따라다니며 1초마다 주변 적에게 공격력의 75% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 durationMs 동안 mirrorWorld와 같은 추적 decoy와 everyMs마다 radius 범위에 power 피해를 주는 원형 장판을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "아군 보스 AI 대신 mirrorWorld의 추적 분신 구조와 주기적 원형 검기 장판을 재사용하고 피해를 절반 기준(150% → 75%)으로 조정했습니다."
+  },
+  {
+    "draftId": "t67",
+    "action": "implement",
+    "id": "pacifistCounter",
+    "name": "평화주의자의 역습",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "quietMs": 3000,
+      "intervalMs": 10000,
+      "power": 2.5,
+      "range": 900,
+      "maxTargets": 35
+    },
+    "description": "3초 동안 적에게 피해를 주지 않고 움직이면 화면 안 모든 적에게 공격력의 250% 피해를 줍니다(10초마다).",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "damageEnemy",
+        "what": "공격자 플레이어의 sk.lastDealtAt을 현재 시각으로 갱신합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "플레이어가 이동 중이고 now - sk.lastDealtAt >= quietMs이면 intervalMs 쿨다운으로 range 내 적 최대 maxTargets명에게 power 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": null,
+      "scenario": "far"
+    },
+    "notes": "스킬이 자동 시전되므로 '스킬을 쓰지 않고' 조건을 제거하고 피해 미발생 이동 조건으로 단순화했으며, 피해를 절반 기준(500% → 250%)으로 낮추고 대상 상한(35명)을 두었습니다."
+  },
+  {
+    "draftId": "t68",
+    "action": "upgrade",
+    "id": "bodyBashKing",
+    "name": "몸통 박치기 왕",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "minSpeed": 440,
+      "power": 0.75,
+      "push": 1000,
+      "intervalMs": 600
+    },
+    "description": "기본 이동 속도보다 빠르게 움직일 때 적과 부딪히면 충돌 피해를 받지 않고 적을 밀쳐내며 공격력의 75% 피해를 줍니다(적마다 0.6초에 한 번).",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "resolveContacts",
+        "what": "bodyBashKing 보유 및 intent 속도 > minSpeed일 때 접촉 피해를 무시하고 적별 intervalMs 쿨다운으로 power 피해와 push 넉백을 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "move",
+      "upgradeOf": "bodyBash",
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(150% → 75%)으로 낮추고 몸통 박치기(bodyBash)의 초월 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t69",
+    "action": "upgrade",
+    "id": "magnetMan",
+    "name": "자석 인간",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "radius": 130,
+      "max": 4,
+      "orbitMs": 700,
+      "power": 0.75,
+      "speed": 650,
+      "flightMs": 1400
+    },
+    "description": "내 주위 자기장이 적 투사체를 최대 4개까지 붙잡아 0.7초 동안 회전시킨 뒤 가장 가까운 적에게 날려 공격력의 75% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "defenseTick",
+        "what": "radius 안의 적 투사체를 최대 max개 포획해 orbitMs 동안 플레이어 주위를 공전시킨 뒤 가장 가까운 적을 향해 power 피해의 아군 투사체로 발사합니다."
+      }
+    ],
+    "lab": {
+      "tag": "projectile",
+      "upgradeOf": "parry",
+      "scenario": "shooters"
+    },
+    "notes": "반사 피해를 절반 기준(150% → 75%)으로 조정하고 최대 4개 상한을 유지하며 반사(parry)의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t70",
+    "action": "upgrade",
+    "id": "glassCannonApex",
+    "name": "유리 대포의 극치",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "hpFixed": 1,
+      "wardIntervalMs": 3000,
+      "damage": 2
+    },
+    "description": "최대 체력이 1로 고정되는 대신 3초마다 공격 1회를 막는 방어막을 얻고 주는 모든 피해가 2배가 됩니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "damageScale에 V.glassCannonApex.damage를 곱합니다."
+      },
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "stats",
+        "what": "glassCannonApex 보유 시 hpmax를 V.glassCannonApex.hpFixed(1)로 고정합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "defenseTick",
+        "what": "guardianAura와 같은 wardReady 슬롯을 wardIntervalMs 주기로 충전합니다."
+      }
+    ],
+    "lab": {
+      "tag": "damage",
+      "upgradeOf": "glassCannon",
+      "scenario": "shooters"
+    },
+    "notes": "피해 배율 증가분을 절반 기준(3배 → 2배)으로 조정하고 유리 대포(glassCannon)의 초월 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "t71",
+    "action": "skip",
+    "notes": "기존 불굴의 맹세(oath, 프리즘, 150초마다 8초 불사·25% 회복) 및 불사(immortal, 골드, 1회 5초 무적)와 효과가 중복되며, 절반 기준 적용 시 1회 한정이라 오히려 프리즘 불굴의 맹세보다 약해집니다."
+  }
+]

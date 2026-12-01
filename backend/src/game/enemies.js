@@ -248,7 +248,7 @@ function healFactor(player,mod) {
 // AI bookkeeping the client never reads (timers, internal targets, movement
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
-const SERVER_ONLY=new Set(['ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+const SERVER_ONLY=new Set(['waveCast','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'staggerUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
@@ -558,7 +558,7 @@ class EnemyArena {
   }
   // Random spawns draw from normal types unlocked at this threat level.
   pickType(level,exclude=[]) {
-    const open=Object.entries(TYPES).filter(([type,spec])=>!spec.tier&&spec.unlock<=level&&!exclude.includes(type)).map(([type])=>type);
+    const open=Object.entries(TYPES).filter(([type,spec])=>!spec.tier&&!spec.beta&&spec.unlock<=level&&!exclude.includes(type)).map(([type])=>type);
     return open[Math.floor(this.random()*open.length)];
   }
   reward(playerId) {
@@ -998,7 +998,7 @@ class EnemyArena {
       // Everyone is choosing an augment: freeze the room, including its clock.
       const shift=dt*1000;
       this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
-      this.projectiles.forEach(s=>{s.until+=shift;if (s.returnAt) s.returnAt+=shift;if (s.landAt) s.landAt+=shift;if (s.pauseAt) s.pauseAt+=shift;if (s.launchAt) s.launchAt+=shift;});
+      this.projectiles.forEach(s=>{s.until+=shift;if (s.returnAt) s.returnAt+=shift;if (s.recallAt) s.recallAt+=shift;if (s.landAt) s.landAt+=shift;if (s.pauseAt) s.pauseAt+=shift;if (s.launchAt) s.launchAt+=shift;});
       this.hazards.forEach(h=>{h.armAt+=shift;h.until+=shift;h.born+=shift;});
       if(this.bossDelay)this.bossDelay.at+=dt*1000;if(this.ringWave)this.ringWave.at+=dt*1000;if(this.nextRingWave!=null)this.nextRingWave+=dt*1000;this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
       return this.resolveContacts(living,now);
@@ -1149,11 +1149,14 @@ class EnemyArena {
       if (dist > LEASH_FROM[this.mode] && !e.part && !spec.fixed && !e.tier) {
         const at=this.leashSpot(p,e);
         e.x = at.x; e.y = at.y; e.warp=(e.warp||0)+1;
-        e.vx = 0; e.vy = 0; e.phase = 'hunt'; return;
+        e.vx = 0; e.vy = 0; e.phase = 'hunt';
+        if (e.type==='railCrawler') {e.passThrough=false;bestiary.resetRailPath(this,e);}
+        return;
       }
       // Exhausted enemies cannot dash/lunge/charge: an ongoing dash is cut short.
       const exhausted=now<(e.exhaustUntil||0);
       if (exhausted) this.cancelDash(e,now);
+      if (e.type==='railCrawler') bestiary.stopRailRunIfInterrupted(this,e,now);
       if(e.stunUntil>now){e.vx=0;e.vy=0;}
       else if (spec.fixed) {
         e.vx=0;e.vy=0;
@@ -1403,14 +1406,13 @@ class EnemyArena {
     for (const s of this.projectiles) {
       if(s.kind==='guardianOrb'){this.stepOrbShot(s,now,dt);continue;}
       if (betrayers.length&&s.owner==='enemy'&&!s.unblockable&&s.kind!=='sickle'&&s.kind!=='wheel') this.betrayShot(s,betrayers,now);
-      if(s.recallBlade){
+      if(s.recallBlade&&s.owner==='enemy'&&s.until>now){
         const owner=this.byId(s.sourceId);
         if(!owner){s.until=0;continue;}
         if(now>=s.recallAt){
           const dx=owner.x-s.x,dy=owner.y-s.y,d=Math.hypot(dx,dy);
           if(d<=owner.r+30+720*dt||now+50>=s.until){
-            owner.bladeAway=false;owner.angle=-Math.atan2(-dy,-dx)-Math.PI/2;
-            owner.sword=bestiary.saintSword(owner.hp<owner.hpmax*.5);
+            owner.angle=-Math.atan2(-dy,-dx)-Math.PI/2-(s.bladeOffset||0);
             s.until=0;continue;
           }
           if(!s.returning){s.returning=true;s.hitIds=[];}
@@ -1554,7 +1556,7 @@ class EnemyArena {
     if (count<RING_WAVE_MIN) return;
     const player=players[Math.floor(this.random()*players.length)],slots=count+RING_WAVE_GAP;
     const start=this.random()*Math.PI*2,spots=[];
-    const open=Object.entries(TYPES).filter(([,spec])=>!spec.tier&&!spec.fixed&&spec.unlock<=level).map(([type])=>type);
+    const open=Object.entries(TYPES).filter(([,spec])=>!spec.tier&&!spec.beta&&!spec.fixed&&spec.unlock<=level).map(([type])=>type);
     for (let i=0;i<count;i++) {
       const a=start+(i+1)*Math.PI*2/slots;
       const x=clampWorld(player.x+Math.cos(a)*RING_WAVE_R,this.mode,30),y=clampWorld(player.y+Math.sin(a)*RING_WAVE_R,this.mode,30);
@@ -2358,7 +2360,7 @@ class EnemyArena {
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
         from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),
-        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
+        harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threat(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner||z.portal).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
