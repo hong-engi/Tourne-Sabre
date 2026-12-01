@@ -157,6 +157,7 @@ const EXCLUSIVE = [
   {id:'igniteFusion',tree:'storm',name:'점화 핵융합',tier:'prismatic',requires:'ignite',exclusive:true,vals:{power:2,radius:170,intervalMs:3000},description:'불타는 두 적이 서로 부딪히면 폭발해 주변 적에게 공격력의 200% 피해를 줍니다(적마다 3초에 한 번).'},
   {id:'exhaustPandemic',tree:'resolve',name:'탈진 대유행',tier:'prismatic',requires:'exhaust',exclusive:true,vals:{durationScale:2},description:'탈진의 지속시간이 2배가 됩니다. 탈진에 걸린 적이 다른 적과 닿으면 남은 지속시간만큼 탈진을 옮깁니다(시전마다 적별 1회).'},
   {id:'barrierReflector',tree:'resolve',name:'방벽 반사판',tier:'transcendent',requires:'barrier',exclusive:true,vals:{share:1.5,cap:2.5,durationScale:.5},description:'방벽의 지속시간이 절반으로 줄어드는 대신, 방벽이 유지되는 동안 받는 피해를 모두 무효화하고 그 피해의 150%를 공격한 적에게 돌려줍니다(공격당 최대 공격력의 250%).'},
+  {id:'trojanHorse',tree:'titan',name:'트로이의 목마',tier:'prismatic',requires:'decoy',exclusive:true,vals:{durationMs:6000,power:.4,radius:150,everyMs:600},description:'미끼가 부서지면 그 자리에서 아군 전사들이 6초 동안 싸우며 0.6초마다 주변 적에게 공격력의 40% 피해를 줍니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [

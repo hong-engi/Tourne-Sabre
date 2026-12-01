@@ -145,6 +145,7 @@ const methods={
     this.castHooks(ctx,spellId,spec);
     this.castAugments(ctx,spellId,spec);
     this.batch17Cast(ctx,spellId);
+    this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
     if (mod.own.skillCopy&&!QWER.has(spellId)&&!SERVER_SPELLS.has(spellId)) this.copyLast(player,state,mod,sk,now);
   },
@@ -614,6 +615,7 @@ const methods={
     this.batch15Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch16Periodic(p,id,sk,mod,now,{timed});
     this.batch17Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    this.batch18Periodic(p,id,sk,mod,now,{ctxFor,timed});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -856,6 +858,7 @@ const methods={
       if (d.hp<=0) {
         d.until=now;
         const owner=this.lastPlayers.find(p=>String(p._id)===d.owner),mod=owner?modifiers(owner.augments):null;
+        if (owner&&mod.own.trojanHorse&&!d.scarecrow) this.trojanSpawn(d,owner,mod,now);
         if (owner&&mod.own.xD04) {
           const state=this.combatState(d.owner,owner.lv||1),sk=this.sk(state);
           this.zones.push({id:`z-${++this.sequence}`,owner:d.owner,skill:'decoy',tag:'fake',shape:'circle',x:d.x,y:d.y,r:V.xD04.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:V.xD04.power,base:this.skillBase(owner,mod,sk,now),status:{slow:[V.xD04.slow,V.xD04.slowMs]},hitIds:new Set()});
@@ -1091,6 +1094,7 @@ const methods={
     this.emberTick(now);
     this.batch16Tick(players,now,dt);
     this.batch17Tick(players,now,dt);
+    this.batch18Tick(players,now,dt);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1169,7 +1173,10 @@ const methods={
             if (t&&near(t,s)<V.xW07.range) {const d=near(t,s)||1;vx=(t.x-s.x)/d*spd;vy=(t.y-s.y)/d*spd;}
             Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*V.xW07.damage),until:now+V.xW07.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
             this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-          } else this.clearShot(s,id,now);
+          } else {
+            this.clearShot(s,id,now);
+            if (g.skill==='dimShield') this.dimBlast(p,id,sk,mod,now);
+          }
         }
       }
       for(const g of sk.shots)if(g.zone&&(g.left<=0||now>=g.until))g.zone.until=now;
@@ -1304,6 +1311,7 @@ const methods={
       if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now);
     }
     if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1]);
+    this.batch18Status(e,st,now,by);
   },
   bleed(e,by,dmg,now,ms=3000){
     const owner=this.playerInfo.get(by);
@@ -1330,7 +1338,7 @@ const methods={
     let best=null,gap=Infinity;
     for (const d of this.decoys) {
       const dist=Math.hypot(d.x-e.x,d.y-e.y);
-      if (now<d.until&&d.hp>0&&dist<d.r&&dist<gap) {gap=dist;best=d;}
+      if (now<d.until&&d.hp>0&&dist<d.r&&dist<gap&&(!d.scarecrow||this.scarecrowLure(e,d,now))) {gap=dist;best=d;}
     }
     return best?{_id:`decoy-${best.id}`,x:best.x,y:best.y,r:24,hp:best.hp,decoy:true}:null;
   },
@@ -1344,6 +1352,7 @@ const methods={
       if (!p||!state||ev.spread) {out.push(ev);continue;}
       const sk=this.sk(state),mod=modifiers(p.augments),own=mod.own,id=String(ev.id),h=H(p);
       let amount=ev.amount;
+      if (this.batch18Incoming(p,id,sk,mod,amount,now)) continue;
       if (wardOn(own)&&sk.wardReady&&amount>0) {
         sk.wardReady=false;sk.wardAt=now+wardMs(own);
         this.reward(id).hits.push({id:`ward-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
@@ -1523,7 +1532,7 @@ const methods={
   // 생명 공유: the nearest decoy (or sword turret) takes its share of a hit.
   linkShare(p,id,sk,amount,now){
     let best=null,gap=Infinity;
-    for (const d of this.decoys) if (d.owner===id&&!d.flag&&!d.mirror&&now<d.until&&d.hp>0&&near(d,p)<gap) {gap=near(d,p);best=d;}
+    for (const d of this.decoys) if (d.owner===id&&!d.flag&&!d.mirror&&!d.scarecrow&&now<d.until&&d.hp>0&&near(d,p)<gap) {gap=near(d,p);best=d;}
     const t=sk.turrets;
     if (t&&now-t.at<1500) for (const q of t.pts) if (near(q,p)<gap) {gap=near(q,p);best={turret:true};}
     if (!best) return 0;
@@ -2404,6 +2413,7 @@ const methods={
   // 도박사의 상자: opening one gives a random pick of heal, damage buff or experience.
   openChest(p,now,orb){
     if (orb&&orb.mystery) {this.mysteryBox(p);return {};}
+    if (orb&&orb.vending) return this.vendingCan(p,now);
     const id=String(p._id),v=V.gamblerChest,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);
     if (pick===0) {sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(p)*v.heal*mod.healScale);return {};}
     if (pick===1) {sk.buffs.push({dmg:v.damage,steal:0,until:now+v.buffMs});return {};}
@@ -2622,6 +2632,7 @@ const methods={
     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
     if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power*(1+V.workshopHeart.bonus):0;
     if (kind==='fanAfterimage') return own.fanAfterimage?SK_BLADES[kind].power:0;
+    if (kind==='diceBlade') return own.diceSword&&Number(blade.slice(blade.lastIndexOf('-')+1))<V.diceSword.max?V.diceSword.power:0;
     if (kind==='rpsDagger') return own.rpsSword?V.rpsSword.daggerPower*V.rpsSword.damage:0;
     if (kind==='chorus') return own.swordChorus?V.swordChorus.power:0;
     if (kind==='cloneBug') return own.bladeCloneBug?V.bladeCloneBug.power:0;

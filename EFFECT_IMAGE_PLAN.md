@@ -261,6 +261,11 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `37-giant-sword-shards` | 거대 검 해방 · `giantShatter` | 이펙트 | 96×96 · 6프레임 1회 (576×96) | 검이 부서지는 폭발, 날아가는 파편은 기존 소재 |
 | `38-ignite-fusion-blast` | 점화 핵융합 · `igniteFusion` | 이펙트 | 80×80 · 6프레임 1회 (480×80) | 두 불꽃이 부딪혀 주황·흰 폭발 |
 | `39-infighting-mark` | 적 내분 · `enemyInfighting` | 아이콘 | 16×16 · 4프레임 반복 (64×16) | 적 머리 위 교차한 검과 소용돌이 표식 |
+| `40-giant-boulder` | 거대 바위 · `giantBoulder` | 몸체 | 64×64 · 6프레임 반복 (384×64) | 프로토타입 참고: 기존 파편 재질, 굴러가는 바위 |
+| `41-cat-paw-slam` | 고양이 주먹 · `catPunch` | 이펙트 | 96×96 · 6프레임 1회 (576×96) | 거대한 고양이 발 내려찍기 + 착지 충격 |
+| `42-meteor-rock` | 유성 걸음 · `meteorStep` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 불타는 바위 운석, 31번(검 낙하)과 별개 |
+| `43-space-rift-slash` | 공간 베기 · `spaceSlash` | 이펙트 | 96×32 · 6프레임 1회 (576×32) | 가로 보라색 공간 균열 띠, 코드가 회전 |
+| `44-mystery-box` | 수상한 상자 · `mysteryBoxAddict` | 아이콘 | 28×28 · 4프레임 1회 (112×28) | 32번 황금 상자의 변형(보라색 물음표) |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
@@ -281,6 +286,12 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 경험치 폭탄 · `xpBomb`: 기존 경험치 구슬을 사용합니다.
 - 방벽 반사기 · `barrierReflector`: 기존 방벽 시각 효과를 사용합니다.
 - 중력 장난감 · `gravityToy`, 거울의 방 · `mirrorRoom`, 사격 배신 · `shotBetrayal`: 코드로 그리거나 지금은 별도 그림이 없습니다.
+- 보석 세공사 · `gemcutter`: 기존 정예 구슬을 금색으로 물들여 씁니다.
+- 디스코볼 · `discoBall`: 선형 구역으로 처리합니다.
+- 폭주 열차 · `runawayTrain`, 음속 폭발 · `sonicBlast`, 원소술사 · `elementalist`, 가속 구역 · `accelZone`: 원형 구역과 정원 구역을 사용합니다.
+- 신의 쳐내기 · `godParry`: 기존 튕겨내기 적중 표식을 사용합니다.
+- 복사 붙여넣기 · `copyPaste`: 30번 영혼 인형을 사용합니다.
+- 공포의 시선 · `fearGaze`, 시간 순환 · `timeLoop`, 속도 전환 · `speedSwitch`, 춤추는 시간 · `danceTime`, 순간이동 타격 · `teleportStrike`: 코드로 그리거나 지금은 별도 그림이 없습니다.
 
 ## 새 생성 없이 기존 이미지를 가공·재사용할 것
 

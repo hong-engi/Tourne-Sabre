@@ -582,8 +582,8 @@ class EnemyArena {
       return this.damageEnemy(head,amount,credit,{...info,hitTarget:{id:e.id,x:e.x,y:e.y}},now);
     }
     const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
-    const spread=info.flags?.aug==='overkill';
-    if (mod) amount=this.batch17Damage(e,amount,mod,now);
+    const burst=info.flags?.aug==='delayStamp',spread=info.flags?.aug==='overkill'||burst;
+    if (mod&&!burst) amount=this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now);
     if (mod&&mod.own.pacifistCounter&&info.flags?.aug!=='pacifistCounter') this.sk(this.combatState(credit,attacker.lv||1)).lastDealtAt=now;
     if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
     if (mod&&!spread) {
@@ -612,6 +612,8 @@ class EnemyArena {
       }
     }
     if (info.sweep&&mod?.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=e.hpmax*V.guillotine.hpBelow) amount=Math.max(amount,e.hp);
+    if (mod&&info.flags?.crit&&mod.own.critJackpot) amount=this.critJackpot(e,amount,credit,now);
+    if (mod&&mod.own.delayStamp&&this.stampHit(e,amount,credit,info,now)) return amount;
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.type==='stalker'&&amount>0) e.ramp=0;
     if (e.hp-amount<=0&&bestiary.AI[e.type]&&bestiary.onLethal(this,e,amount-e.hp,now)) {
@@ -641,6 +643,7 @@ class EnemyArena {
     }
     if (mod&&mod.own.comboMaster&&!spread&&!info.flags?.aug) this.comboMark(e,credit,attacker,mod,info,now);
     if (e.hp===0) this.onKilled(e,credit,now,{...info,overkill});
+    else if (mod&&mod.own.snowmanRoll&&info.sword) this.snowHit(e,credit,attacker,mod,now);
     if (mod&&mod.own.soulBond&&credit&&info.flags?.aug!=='soulBond') this.soulShare(e,amount,credit,now);
     if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now);
     if (allCritChainMod) {
@@ -1646,6 +1649,7 @@ class EnemyArena {
       if(e&&e.type==='stalker')e.ramp=0;
       const mod=player&&modifiers(player.augments);
       if(mod&&mod.own.bodyBlade)continue;
+      if(mod&&mod.own.bowlingBall&&this.bowlingContact(player,e,event,now))continue;
       if(mod&&e&&mod.own.monsterPacman&&!e.tier&&!e.part&&!e.parentId&&e.hp<=e.hpmax*V.monsterPacman.hpBelow){
         this.damageEnemy(e,e.hp,event.id,{critRolled:true,flags:{aug:'monsterPacman',shock:true,fromX:player.x,fromY:player.y}},now);
         const sk=this.sk(this.combatState(event.id,player.lv||1));
@@ -1891,7 +1895,7 @@ class EnemyArena {
         if (mod.own.critHarvest) this.sk(ownerState).refunds.push({longest:true,ms:V.critHarvest.refundMs});
       }
       if (landed&&crit) this.critEffects(id,player,state,mod,e,at,landed,base,dx/distance,dy/distance,now);
-      if(caster&&(pose.thrustPhase||skill.thrust)&&e.hp>0)e.stunUntil=Math.max(e.stunUntil||0,now+skillDefs.thrust.stunMs);
+      if(caster&&(pose.thrustPhase||skill.thrust)&&e.hp>0){e.stunUntil=Math.max(e.stunUntil||0,now+skillDefs.thrust.stunMs);if (mod.own.anvilDrop) this.anvilFor(e,id,now);}
       if (mod.stormMath && ++state.stormHits>=V.stormMath.hits) {
         state.stormHits=0;
         this.enemies.filter(o=>o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.stormMath.radius)
@@ -2375,6 +2379,7 @@ class EnemyArena {
 }
 require('./skillEngine').install(EnemyArena);
 require('./batch17').install(EnemyArena);
+require('./batch18').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING};

@@ -28,7 +28,8 @@ function vacuumOwner(map,me,orb){
 export function gainXp(me,xp,now=performance.now()){
   const before=me.lv,offers=offerCount(before);
   const mod=modifiers(me.augments);
-  me.xpup(Math.round(xp*mod.xpScale*(me.mode==='pvp'?1:mod.pveXpScale)*(easyOn(me)?EASY_MODE.xp:1)));
+  const gamble=mod.own.xpGamble?(Math.random()<V.xpGamble.chance?V.xpGamble.high:V.xpGamble.low):1;
+  me.xpup(Math.round(xp*gamble*mod.xpScale*(me.mode==='pvp'?1:mod.pveXpScale)*(easyOn(me)?EASY_MODE.xp:1)));
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).

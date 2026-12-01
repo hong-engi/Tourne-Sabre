@@ -659,6 +659,20 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     s.bodyAngle=((s.bodyAngle||0)+dt*9*s.direction)%TAU;
     for (let k=0;k<4;k++) blades.push({blade:`sk-bodyShard-${k}`,sw_angle:s.bodyAngle+k*TAU/4,sw_r:0,sw_w:20,sw_h:38,power:0});
   }
+  if (own.bowlingBall&&Math.hypot(player.speed.x,player.speed.y)*30>=V.bowlingBall.minSpeed) {
+    const i=blades.findIndex(b=>b.blade==='main');
+    if (i>=0) blades.splice(i,1);
+    s.bodyAngle=((s.bodyAngle||0)+dt*14*s.direction)%TAU;
+    for (let k=0;k<4;k++) blades.push({blade:`sk-bodyShard-${k}`,sw_angle:s.bodyAngle+k*TAU/4,sw_r:0,sw_w:20,sw_h:38,power:0});
+  }
+  if (own.diceSword) {
+    const v=V.diceSword,h=BASE_SWORD_H*v.scale;
+    if (now>=(s.diceAt||0)) {s.diceAt=now+v.intervalMs;s.dice={count:v.min+Math.floor(Math.random()*(v.max-v.min+1)),until:now+v.durationMs};}
+    if (s.dice&&s.dice.until>now) {
+      s.diceAngle=((s.diceAngle||0)+dt*2.4*s.direction)%TAU;
+      for (let i=0;i<s.dice.count;i++) blades.push({blade:`sk-diceBlade-${i}`,sw_angle:s.diceAngle+i*TAU/s.dice.count,sw_r:Math.max(0,v.orbit-r-h/2),sw_w:BASE_SWORD_W*v.scale,sw_h:h,power:v.power});
+    }
+  }
   if (own.allSwords&&s.soulSwords) {
     const v=V.allSwords,h=BASE_SWORD_H*v.scale;
     s.soulSwords=s.soulSwords.filter(g=>g.until>now);
