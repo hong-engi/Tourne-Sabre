@@ -50,7 +50,7 @@ function AugmentCard({augment,owned,disabled,onClick,hotkey}){
         const used=augment.learn?0:rules.skillUpgrades(owned,id),label=`${rules.SKILLS.find(s=>s.id===id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`;
         return <span key={id} className="augment-skill-mark" title={label}>
           <span className="augment-skill-frame"><SkillIcon id={id}/></span>
-          {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><i key={i} className={i<used?'on':''}/>)}</span>}
+          {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><svg key={i} className={`upgrade-gem${i<used?' on':''}`} viewBox="0 0 5 4" shapeRendering="crispEdges" aria-hidden="true"><path d="M1 0h3v1h1v1H4v1H3v1H2V3H1V2H0V1h1z"/>{i<used&&<rect className="gem-hi" x="1" y="1" width="1" height="1"/>}</svg>)}</span>}
         </span>;
       })}</span>}
     </span>
