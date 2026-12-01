@@ -198,7 +198,7 @@ test('the top of the roll is transcendent at any level',()=>{
   for (const lv of [2,6,9,14]) {
     const offer=rules.rollOffer([],()=>.999,kit,{},lv);
     assert.equal(offer.tier,'transcendent');
-    assert.equal(offer.options.length,3);
+    assert.equal(offer.options.length,rules.OFFER_TOTAL);
     assert.ok(rules.canChoose([],lv,offer.options[0],offer));
   }
 });
