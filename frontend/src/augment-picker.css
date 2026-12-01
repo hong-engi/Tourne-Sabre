@@ -157,5 +157,5 @@ button.augment-card:hover:not(:disabled) .augment-hotkey, button.augment-card:fo
 .upgrade-gem.on { fill:var(--tier-color); stroke:none; }
 .upgrade-gem .gem-hi { fill:#fff; opacity:.75; stroke:none; }
 
-.augment-choice .augment-reroll { align-self:flex-end; display:grid; place-items:center; width:36px; height:36px; padding:0; }
+.augment-choice .augment-reroll { align-self:center; display:grid; place-items:center; width:36px; height:36px; padding:0; }
 .augment-reroll svg { width:18px; height:16px; }

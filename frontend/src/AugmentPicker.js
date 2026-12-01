@@ -40,7 +40,7 @@ function cardSkills(a){
   if(a.learn)return [a.learn];
   return rules.upgradeTargets(a).filter(id=>SKILL_ICON_IDS.has(id)).slice(0,2);
 }
-function AugmentCard({augment,owned,disabled,onClick,hotkey}){
+function AugmentCard({augment,owned,disabled,onClick}){
   const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const max=stackMax(augment);
   const Tag=onClick?'button':'div';
@@ -57,7 +57,6 @@ function AugmentCard({augment,owned,disabled,onClick,hotkey}){
       <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     </span>
     <span className="augment-card-description">{augment.description}</span>
-    {hotkey&&<kbd className="augment-hotkey" aria-hidden="true">{hotkey}</kbd>}
     {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
   </Tag>;
 }
@@ -159,7 +158,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
         // after the page loaded) still shows and can be picked.
         const a=find(id)||unknownCard(id,offer.tier),used=!!(offer.rerolled||[])[i];
         return <div className="augment-choice" key={a.id}>
-          <AugmentCard augment={a} owned={owned} disabled={busy} hotkey={i+1} onClick={()=>run(()=>onChoose(a.id))}/>
+          <AugmentCard augment={a} owned={owned} disabled={busy} onClick={()=>run(()=>onChoose(a.id))}/>
           <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
             title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(i))}><RerollIcon/></button>
         </div>;
