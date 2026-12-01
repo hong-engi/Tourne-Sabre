@@ -18,16 +18,20 @@ const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const SPECS={
   // One new normal type per threat level; the four levels before each boss
   // (every 5th) preview its theme.
-  // Threat 2-4 (Swordsaint prep): spinner, lancer, sickler
+  // Threat 2-4 (Swordsaint prep): spinner, lancer, sickler, pendulum, clockhand
   lancer:    {r:20,hp:34,speed:55,xp:26,contact:9, unlock:3},
   sickler:   {r:19,hp:32,speed:70,xp:26,contact:8, unlock:4},
-  // Threat 6-9 (Forge prep): bomber, roller, salamander, balloon
+  pendulum:  {r:22,hp:36,speed:58,xp:27,contact:10,unlock:3,mass:1.3},
+  clockhand: {r:20,hp:32,speed:64,xp:26,contact:9, unlock:4},
+  // Threat 6-9 (Forge prep): bomber, bellows, roller, salamander, balloon
+  bellows:   {r:22,hp:34,speed:56,xp:27,contact:8, unlock:6},
   roller:    {r:22,hp:40,speed:50,xp:29,contact:9, unlock:7},
   salamander:{r:22,hp:41,speed:55,xp:31,contact:10,unlock:8},
   balloon:   {r:25,hp:56,speed:70,xp:37,contact:6, unlock:9},
-  // Threat 11-14 (Rootcrown prep): shroom, seeder, splitter, brood
+  // Threat 11-14 (Rootcrown prep): shroom, seeder, splitter, knotstump, brood
   shroom:    {r:24,hp:34,speed:35,xp:26,contact:10,unlock:11},
   seeder:    {r:21,hp:34,speed:45,xp:26,contact:8, unlock:12},
+  knotstump: {r:24,hp:40,speed:28,xp:32,contact:9, unlock:13,mass:3},
   brood:     {r:23,hp:50,speed:40,xp:34,contact:10,unlock:14},
   // Threat 16-19 (Gatekeeper prep): shellback, banner, magnet, skeleton
   shellback: {r:26,hp:41,speed:85,xp:31,contact:12,unlock:16,mass:1.6},
@@ -39,16 +43,17 @@ const SPECS={
   masker:    {r:19,hp:46,speed:60,xp:32,contact:10,unlock:22},
   herald:    {r:18,hp:32,speed:60,xp:28,contact:6, unlock:23},
   lantern:   {r:22,hp:29,speed:95,xp:25,contact:8, unlock:24},
-  // Threat 26-27 (Stormray prep): flea, hound (+ leech summon)
+  // Threat 26-28 (Stormray prep): flea, hound, galewing (+ leech summon)
   flea:      {r:16,hp:24,speed:80,xp:19,contact:8, unlock:26,mass:.7},
   hound:     {r:19,hp:32,speed:185,xp:24,contact:11,unlock:27},
+  galewing:  {r:24,hp:34,speed:70,xp:28,contact:8, unlock:28},
   // Threat 31-33 (Crab prep): sculptor, snail, mender
   sculptor:  {r:21,hp:47,speed:40,xp:34,contact:8, unlock:31},
   snail:     {r:22,hp:48,speed:32,xp:32,contact:9, unlock:32,mass:1.6},
   mender:    {r:19,hp:26,speed:78,xp:25,contact:6, unlock:33},
-  // Threat 36 (Centipede prep): shotbug
+  // Threat 36-37 (Centipede prep): shotbug, railCrawler
   shotbug:   {r:20,hp:34,speed:60,xp:27,contact:8, unlock:36},
-  railCrawler: {r:17,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2,beta:true},
+  railCrawler: {r:17,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2},
   leech:     {r:15,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
   // Elites arrive in packs of 2-3 (THEME_ELITES), so each is about 60% of the old solo elite.
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
@@ -59,6 +64,9 @@ const SPECS={
   scrapper:  {r:24,hp:100,speed:55,xp:42,contact:10,tier:'elite'},
   gardener:  {r:24,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
   bogroot:   {r:32,hp:160,speed:32,xp:48,contact:14,tier:'elite',mass:3},
+  clockJudge:{r:32,hp:125,speed:54,xp:48,contact:12,tier:'elite',mass:2.6},
+  valveKnight:{r:32,hp:150,speed:52,xp:48,contact:14,tier:'elite',mass:2.8},
+  scrapCaptain:{r:32,hp:135,speed:44,xp:46,contact:12,tier:'elite',mass:2.4},
   ...ELITE_SPECS,
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
@@ -75,6 +83,7 @@ const SPECS={
   stake:     {r:14,hp:30,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   knot:      {r:22,hp:60,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   sapling:   {r:18,hp:30,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
+  rootlet:   {r:14,hp:14,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   resobell:  {r:16,hp:30,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   cannon:    {r:16,hp:70,speed:0,xp:0,contact:0,tier:'part',passThrough:true},
   debris:    {r:28,hp:45,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
@@ -85,10 +94,10 @@ const SPECS={
 };
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
-  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince'];
-const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot',...Object.keys(ELITE_SPECS)];
+  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','featherAt','shieldCdAt'];
+const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
-const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel'],forge:['smith','scrapper','slagWarden','ventKeeper'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
+const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
 // Elite pack at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
 function encounterFor(level){
   if (level>=5 && level%5===0) return {tier:'boss',type:BOSSES[(level/5-1)%BOSSES.length]};
@@ -145,9 +154,28 @@ const FORGE_ARENA_LIMIT=worldLimit('pve')-100;
 function A_cancel(e){e.phase='recover';e.phaseUntil=e.staggerUntil;e.slagAt=0;}
 // The scrap gunner is knocked out by its own batted slag: a long stagger and a weak spot.
 function slagHitsForge(e,now){
+  if (e.type==='scrapCaptain') {e.staggerUntil=now+THEME_TUNING.scrapCaptain.batStaggerMs;A_cancel(e);return;}
   if (e.type==='scrapper') {e.staggerUntil=now+1200;e.vulnerableUntil=now+2200;A_cancel(e);return;}
   if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
 const LANCER_STEP=110;
+// Theme monsters added 2026-12-01 (normals for bosses 1, 2, 3, 6, 8 and elites
+// for bosses 1-2). Tests import these instead of repeating the numbers.
+const THEME_TUNING={
+  pendulum:{range:185,turn:1.6,windup:650,active:550,recover:950,cooldown:900,length:175,spread:150*DEG,damage:15},
+  clockhand:{range:240,keep:215,windup:750,active:650,recover:1050,cooldown:1100,r:155,damage:14},
+  clockJudge:{keep:230,thrustRange:380,thrustWindup:750,thrustLength:340,thrustWidth:42,thrustMs:220,thrustDamage:24,thrustRecover:900,
+    ringRange:340,ringWindup:850,ringFrom:60,ringTo:360,ringBand:28,ringGap:80*DEG,ringMs:650,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
+  bellows:{range:440,keep:290,windup:600,recover:1000,cooldown:1100,spread:18*DEG,speed:290,r:8,lifeMs:1600,damage:11},
+  valveKnight:{turn:.95,shieldHalf:70*DEG,blockCdMs:150,maxPressure:3,slamRange:190,slamWindup:750,slamLength:170,slamWidth:84,slamMs:220,slamDamage:22,
+    slamRecover:900,cooldown:1200,ventWindup:850,ventMs:750,ventLength:240,ventSpread:55*DEG,ventTick:12,cooledMs:2500,cooledTaken:1.5},
+  scrapCaptain:{keep:320,anvilRange:440,anvilWindup:750,anvilR:75,anvilDamage:20,flameDelay:120,flameLength:420,flameWidth:28,flameDamage:15,anvilRecover:850,
+    slagRange:480,slagWindup:700,slagSpeed:310,slagR:20,slagMs:2200,slagDamage:18,slagRecover:1000,cooldown:1300,batStaggerMs:500},
+  knotstump:{keep:280,range:440,knots:2,knotDist:115,knotGuard:.25,exposedMs:2200,exposedTaken:1.45,regrowMs:6000,staggerMs:600,
+    windup:750,recover:850,cooldown:1800,bursts:4,burstStart:55,burstGap:68,burstStep:140,burstR:38,burstMs:150,damage:15,slowMs:1000,slowFactor:.6},
+  galewing:{keep:300,range:440,windup:700,windMs:1800,windLength:320,windWidth:110,windForce:230,recover:950,cooldown:1400,
+    featherDelay:500,featherSpread:35*DEG,featherSpeed:240,featherHoming:1.8,featherR:9,featherMs:3200,featherDamage:12},
+  railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:42,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
+};
 // Clocktower swordmaster blade length (one blade, then two when enraged), the
 // slam's fan width per blade, and the dash slash reach/width/speed.
 const SAINT_SWORD_H=205,SAINT_SWORD_H_DUAL=240,SAINT_SWORD_W=32,SAINT_SLAM_FAN=110*DEG,SAINT_SLAM_REACH=230;
@@ -929,6 +957,182 @@ const AI={
     if (e.phase==='hunt') chase(e,c,.9);else stop(e);
   },
 
+  // Pendulum guard (swordsaint theme): turns slowly and sweeps a 150° fan in
+  // front of it with a heavy pendulum axe, starting on the player's side. The
+  // back is open, and it stands still while it recovers.
+  pendulum(A,e,c){
+    const T=THEME_TUNING.pendulum,now=c.now;
+    cycle(A,e,c,{windup:T.windup,active:T.active,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
+      start:()=>{
+        e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
+        const reverse=angleDiff(Math.atan2(c.ny,c.nx),e.facing)>0;
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.length,spread:T.spread,armAt:now+T.windup,until:now+T.windup+T.active,
+          damage:dmg(A,e,T.damage,now),sweep:true,sweepReverse:reverse||undefined});
+      }});
+    if (e.phase==='hunt') {
+      turnToward(e,c,T.turn);
+      const speed=c.dist>T.range*.7?c.base*Math.max(0,Math.cos(angleDiff(Math.atan2(c.ny,c.nx),e.facing))):0;
+      e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
+    } else stop(e);
+  },
+  // Clockwork hand (swordsaint theme): circles at mid range, winds its key,
+  // then its hour-hand blade sweeps one full turn around it and it stalls.
+  clockhand(A,e,c){
+    const T=THEME_TUNING.clockhand,now=c.now;
+    cycle(A,e,c,{windup:T.windup,active:T.active,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
+      start:()=>{
+        aimAt(e,c);
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:T.r,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.r,spread:TAU,armAt:now+T.windup,until:now+T.windup+T.active,damage:dmg(A,e,T.damage,now),sweep:true});
+      }});
+    e.wound=e.phase==='windup'||e.phase==='active';
+    if (e.phase==='hunt') keepRange(e,c,T.keep,60,.9);else stop(e);
+  },
+  // Clocktower judge (swordsaint elite): the saint's thrust and its two-gap
+  // shockwave ring at elite size. One gap always faces the middle of the field.
+  clockJudge(A,e,c){
+    const T=THEME_TUNING.clockJudge,now=c.now,ring=e.pattern===1;
+    // The pattern flips when the attack lands, so the active/recover lengths read the one just used.
+    const used=e.phase==='active'||e.phase==='recover'?!ring:ring;
+    cycle(A,e,c,{windup:ring?T.ringWindup:T.thrustWindup,active:used?T.ringMs:T.thrustMs,recover:used?T.ringRecover:T.thrustRecover,cooldown:T.cooldown,
+      ready:()=>c.dist<(ring?T.ringRange:T.thrustRange),
+      start:()=>{
+        aimAt(e,c);
+        if (ring) {
+          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(-e.y,-e.x),gapSize:T.ringGap,gapCount:2,
+            armAt:now+T.ringWindup,until:now+T.ringWindup+T.ringMs,damage:dmg(A,e,T.ringDamage,now),style:'saintSlam'});
+        } else {
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+T.thrustWindup,until:now+T.thrustWindup+T.thrustMs,
+            damage:dmg(A,e,T.thrustDamage,now),bar:true,hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
+        }
+      },
+      strike:()=>{e.pattern=ring?0:1;}});
+    if (e.phase==='hunt') keepRange(e,c,T.keep,80,.7);else stop(e);
+  },
+  // Ember bellows (forge theme): swells its bellows, then puffs three slow
+  // sparks the sword can cut, and stands still to refill.
+  bellows(A,e,c){
+    const T=THEME_TUNING.bellows,now=c.now;
+    cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
+      start:()=>{
+        aimAt(e,c);
+        for (let i=-1;i<=1;i++) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+i*T.spread,length:260,width:10,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});
+      },
+      strike:()=>{
+        for (let i=-1;i<=1;i++) {
+          const a=e.facing+i*T.spread;
+          A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*T.speed,vy:Math.sin(a)*T.speed,r:T.r,
+            damage:dmg(A,e,T.damage,now),until:now+T.lifeMs,finite:true,swattable:true});
+        }
+      }});
+    e.puffed=e.phase==='windup';
+    if (e.phase==='hunt') {keepRange(e,c,T.keep,80,.8);aimAt(e,c);} else stop(e);
+  },
+  // Steam valve knight (forge elite): a slow-turning front shield. Blocked hits
+  // and its shield slam each add pressure; at 3 it vents steam out both sides,
+  // then stands open for 2.5 s taking 150% damage (the forge's heat cycle).
+  valveKnight(A,e,c){
+    const T=THEME_TUNING.valveKnight,now=c.now;e.heat=e.heat||0;
+    e.armor=e.phase==='cooled'?T.cooledTaken:1;
+    e.guarding=e.phase!=='vent'&&e.phase!=='cooled';
+    if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
+    if (e.phase==='windup') {
+      if (e.slamming) {e.slamming=false;e.heat=Math.min(T.maxPressure,e.heat+1);phase(e,'recover',T.slamRecover,now);stop(e);return;}
+    } else if (e.phase==='vent') {e.heat=0;phase(e,'cooled',T.cooledMs,now);stop(e);return;}
+    if (e.phase!=='hunt') {e.phase='hunt';e.nextAttack=Math.max(e.nextAttack||0,now+T.cooldown*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER)));}
+    if (e.heat>=T.maxPressure) {
+      // Venting cannot wait for the cooldown: it fires as soon as the gauge is full.
+      phase(e,'vent',T.ventWindup+T.ventMs,now);stop(e);
+      for (const side of [-1,1]) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing+side*Math.PI/2,length:T.ventLength,spread:T.ventSpread,
+        armAt:now+T.ventWindup,until:now+T.ventWindup+T.ventMs,damage:dmg(A,e,T.ventTick,now),tick:true,fire:true,art:'flameJet'});
+      return;
+    }
+    if (now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<T.slamRange)) {
+      e.targetId=String(c.p._id);e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.slamLength,width:T.slamWidth,armAt:now+T.slamWindup,until:now+T.slamWindup+T.slamMs,
+        damage:dmg(A,e,T.slamDamage,now),arrow:true});
+      e.slamming=true;phase(e,'windup',T.slamWindup+T.slamMs,now);stop(e);return;
+    }
+    turnToward(e,c,T.turn);
+    const speed=c.dist>T.slamRange*.6?c.base*Math.max(0,Math.cos(angleDiff(Math.atan2(c.ny,c.nx),e.facing))):0;
+    e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
+  },
+  // Scrap bombardier (forge elite): the forge's anvil shot with a crossing
+  // flame line, then one heavy slag ball the sword can bat back for a stagger.
+  scrapCaptain(A,e,c){
+    const T=THEME_TUNING.scrapCaptain,now=c.now;
+    if (now<(e.staggerUntil||0)) {stop(e);return;}
+    if (e.slagAt&&now>=e.slagAt) {
+      e.slagAt=0;
+      A.addShot(e,{kind:'slag',x:e.x+e.aimX*(e.r+20),y:e.y+e.aimY*(e.r+20),vx:e.aimX*T.slagSpeed,vy:e.aimY*T.slagSpeed,r:T.slagR,damage:dmg(A,e,T.slagDamage,now),
+        until:now+T.slagMs,finite:true,batable:true,pierce:true,unblockable:true});
+    }
+    const slagOut=A.projectiles.some(s=>s.kind==='slag'&&s.owner==='enemy'&&s.sourceId===e.id&&s.until>now);
+    // Only one slag ball in the air at a time: with one out it throws the anvil again.
+    const slag=e.pattern===1&&!slagOut;
+    cycle(A,e,c,{windup:slag?T.slagWindup:T.anvilWindup,recover:e.slagThrow?T.slagRecover:T.anvilRecover,cooldown:T.cooldown,
+      ready:()=>c.dist<(slag?T.slagRange:T.anvilRange),
+      start:()=>{
+        aimAt(e,c);e.slagThrow=slag;
+        if (slag) {A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:280,width:38,armAt:now+T.slagWindup,until:now+T.slagWindup,damage:0,telegraph:true,arrow:true});return;}
+        const arm=now+T.anvilWindup,cross=e.facing+Math.PI/2,half=T.flameLength/2;
+        A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:T.anvilR,armAt:arm,until:arm+150,damage:dmg(A,e,T.anvilDamage,now),blast:true,art:'forgeSlam'});
+        A.addHazard(e,{kind:'line',x:c.p.x-Math.cos(cross)*half,y:c.p.y-Math.sin(cross)*half,angle:cross,length:T.flameLength,width:T.flameWidth,
+          armAt:arm+T.flameDelay,until:arm+T.flameDelay+380,damage:dmg(A,e,T.flameDamage,now),fire:true,art:'forgeFlame'});
+      },
+      strike:()=>{if (e.slagThrow) e.slagAt=now;e.pattern=e.slagThrow?0:1;}});
+    if (e.phase==='hunt') {keepRange(e,c,T.keep,90,.6);aimAt(e,c);} else stop(e);
+  },
+  // Knot stump (rootcrown theme): plants two rootlets that each cut its damage
+  // taken by 25%. With both cut it opens for 2.2 s at 145% and regrows them
+  // 6 s later. Attacks with a line of four root bursts (the crown's root path).
+  knotstump(A,e,c){
+    const T=THEME_TUNING.knotstump,now=c.now,knots=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='rootlet');
+    const plant=()=>{const lim=edgeOf(A,60);e.facing=Math.atan2(c.ny,c.nx);
+      for (const side of [-1,1]) {const a=e.facing+side*Math.PI/2;A.spawnPart(e,'rootlet',{x:clamp(e.x+Math.cos(a)*T.knotDist,-lim,lim),y:clamp(e.y+Math.sin(a)*T.knotDist,-lim,lim)},now);}};
+    if (!e.planted) {e.planted=true;plant();return;}
+    if (!knots.length&&!e.exposedUntil) {
+      e.exposedUntil=now+T.exposedMs;e.regrowAt=now+T.regrowMs;e.staggerUntil=now+T.staggerMs;
+      A.cancelHazards(e.id,h=>h.armAt>now);if (e.phase==='windup') phase(e,'recover',T.recover,now);
+    }
+    if (e.regrowAt&&now>=e.regrowAt) {e.exposedUntil=0;e.regrowAt=0;plant();}
+    const exposed=now<(e.exposedUntil||0);
+    e.armor=exposed?T.exposedTaken:1-T.knotGuard*knots.length;
+    if (exposed) {stop(e);return;}
+    cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
+      start:()=>{
+        aimAt(e,c);
+        for (let i=0;i<T.bursts;i++) {
+          const d=T.burstStart+i*T.burstGap,arm=now+T.windup+i*T.burstStep;
+          A.addHazard(e,{kind:'circle',x:e.x+e.aimX*d,y:e.y+e.aimY*d,r:T.burstR,angle:e.facing,armAt:arm,until:arm+T.burstMs,damage:dmg(A,e,T.damage,now),
+            blast:true,art:'rootBurst',hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
+        }
+      }});
+    if (e.phase==='hunt') keepRange(e,c,T.keep,70,.4);else stop(e);
+  },
+  rootlet(A,e){stop(e);},
+  // Gale wing (stormray theme): blows a wind lane at the player that pushes
+  // them back (no damage), then throws two slow homing feathers the sword can cut.
+  galewing(A,e,c){
+    const T=THEME_TUNING.galewing,now=c.now;
+    if (e.featherAt&&now>=e.featherAt) {
+      e.featherAt=0;
+      for (const side of [-1,1]) {
+        const a=e.facing+side*T.featherSpread;
+        A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*T.featherSpeed,vy:Math.sin(a)*T.featherSpeed,r:T.featherR,
+          damage:dmg(A,e,T.featherDamage,now),homing:T.featherHoming,swattable:true,finite:true,until:now+T.featherMs});
+      }
+    }
+    cycle(A,e,c,{windup:T.windup,active:T.windMs,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
+      start:()=>{
+        aimAt(e,c);
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.windLength,width:T.windWidth,armAt:now+T.windup,until:now+T.windup+T.windMs,
+          damage:0,effect:'wind',force:T.windForce,wind:true,art:'windWisp'});
+      },
+      strike:()=>{e.featherAt=now+T.featherDelay;}});
+    if (e.phase==='hunt') keepRange(e,c,T.keep,90,.8);else stop(e);
+  },
+
   // 19 Clocktower swordmaster: upright boss with fast spinning blade(s) and 4 sword-skill patterns.
   swordsaint(A,e,c){
     const now=c.now,enraged=e.hp<=e.hpmax*.5,rest=enraged?.75:1;
@@ -1362,31 +1566,53 @@ const AI={
     }
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
+  // Rail crawler (centipede theme): a small head with three shared-HP segments
+  // on its own path. It alternates a straight rail run, after which it coils
+  // for 1.1 s taking 135% damage, with a chain of bursts along one flank of its
+  // body (the side the player is on) while the other flank stays clear.
   railCrawler(A,e,c){
-    const {now,dt}=c;
+    const {now,dt}=c,T=THEME_TUNING.railCrawler;
+    e.armor=e.phase==='coil'?T.coilTaken:1;
     if(e.phase==='run'){
       const dx=e.runEndX-e.x,dy=e.runEndY-e.y,d=Math.hypot(dx,dy);
-      if(d<1){finishRailRun(A,e,now);return;}
+      if(d<1){finishRailRun(A,e,now,true);return;}
       const speed=Math.min(330*c.slow,d/Math.max(.001,dt));
       e.vx=dx/d*speed;e.vy=dy/d*speed;
       return;
     }
     if(e.phase==='windup'){
-      if(now>=e.phaseUntil){e.phase='run';e.passThrough=true;AI.railCrawler(A,e,c);}
+      if(now>=e.phaseUntil){
+        if(e.chain){e.chain=false;phase(e,'recover',T.chainRecover,now);stop(e);}
+        else {e.phase='run';e.passThrough=true;AI.railCrawler(A,e,c);}
+      }
       else stop(e);
       return;
     }
-    if(e.phase==='recover'){
+    if(e.phase==='recover'||e.phase==='coil'){
       if(now<e.phaseUntil){stop(e);return;}
-      e.phase='hunt';e.nextAttack=now+850;
+      e.phase='hunt';e.nextAttack=now+T.cooldown;
     }
-    if(now>=e.nextAttack&&c.dist>=85&&c.dist<=280&&(e.exhaustUntil||0)<=now){
+    const canAct=now>=e.nextAttack&&(e.exhaustUntil||0)<=now;
+    if(canAct&&e.pattern===1&&c.dist<T.chainRange){
+      if(reacted(A,e,now,true)){
+        e.targetId=String(c.p._id);e.chain=true;e.pattern=0;
+        // Head first, then each segment: the flank facing the player bursts front to back.
+        const body=[e,...A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='segment').sort((a,b)=>a.index-b.index)];
+        const f=e.facing||0,side=Math.cos(f)*(c.p.y-e.y)-Math.sin(f)*(c.p.x-e.x)>=0?1:-1;
+        body.forEach((b,i)=>{
+          const bf=b.facing??f,arm=now+T.chainWindup+i*T.chainStep;
+          A.addHazard(e,{kind:'circle',x:b.x-Math.sin(bf)*side*T.chainSide,y:b.y+Math.cos(bf)*side*T.chainSide,r:T.chainR,armAt:arm,until:arm+T.chainMs,
+            damage:dmg(A,e,T.chainDamage,now),blast:true});
+        });
+        phase(e,'windup',T.chainWindup+(body.length-1)*T.chainStep+T.chainMs,now);stop(e);return;
+      }
+    }else if(canAct&&c.dist>=85&&c.dist<=280){
       const limit=edgeOf(A,e.r+12);
       const maxX=c.nx===0?Infinity:((c.nx>0?limit:-limit)-e.x)/c.nx;
       const maxY=c.ny===0?Infinity:((c.ny>0?limit:-limit)-e.y)/c.ny;
       const length=Math.min(c.dist+42,295,maxX,maxY);
       if(length>=85&&reacted(A,e,now,true)){
-        aimAt(e,c);e.targetId=String(c.p._id);
+        aimAt(e,c);e.targetId=String(c.p._id);e.pattern=1;
         e.runEndX=e.x+e.aimX*length;e.runEndY=e.y+e.aimY*length;
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length,width:e.r*2,armAt:now+750,until:now+750,telegraph:true,arrow:true});
         phase(e,'windup',750,now);stop(e);return;
@@ -1462,12 +1688,17 @@ function pointOnRailPath(path,offset){
   }
   return path[0];
 }
-function finishRailRun(A,e,now){
-  A.cancelHazards(e.id,()=>true);
-  e.passThrough=false;stop(e);phase(e,'recover',850,now);
+// A finished run coils (weak spot); a stunned or exhausted one just recovers.
+function finishRailRun(A,e,now,coil){
+  A.cancelHazards(e.id,()=>true);e.chain=false;
+  e.passThrough=false;stop(e);
+  if(coil)phase(e,'coil',THEME_TUNING.railCrawler.coilMs,now);else phase(e,'recover',500,now);
 }
+// A stun or exhaustion cuts the run short; bumping into something mid-run ends it in a coil.
 function stopRailRunIfInterrupted(A,e,now){
-  if((e.phase==='windup'||e.phase==='run')&&Math.max(e.stunUntil||0,e.staggerUntil||0,e.exhaustUntil||0)>now)finishRailRun(A,e,now);
+  if(e.phase!=='windup'&&e.phase!=='run')return;
+  const hard=Math.max(e.stunUntil||0,e.exhaustUntil||0)>now;
+  if(hard||(e.staggerUntil||0)>now)finishRailRun(A,e,now,!hard&&e.phase==='run');
 }
 function followParent(A,e,now,dt=0.05){
   const parent=A.byId(e.parentId);
@@ -1563,6 +1794,15 @@ function onDamage(A,e,amount,info,now){
     const facing=e.facing??0,dot=-(Math.cos(facing)*info.nx+Math.sin(facing)*info.ny);
     if (dot>Math.cos(60*DEG)) {info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;A.batch21Guard(e,A.hitBy,now);return 0;}
   }
+  // The valve knight's front shield blocks and builds pressure (at most once per 150 ms).
+  if (e.type==='valveKnight'&&e.guarding&&!broken&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
+    const T=THEME_TUNING.valveKnight,facing=e.facing??0,dot=-(Math.cos(facing)*info.nx+Math.sin(facing)*info.ny);
+    if (dot>Math.cos(T.shieldHalf)) {
+      info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;
+      if (now>=(e.shieldCdAt||0)) {e.shieldCdAt=now+T.blockCdMs;e.heat=Math.min(T.maxPressure,(e.heat||0)+1);}
+      return 0;
+    }
+  }
   if (e.type==='hound'&&amount>0) {e.spiralR=Math.min(280,(e.spiralR||180)+90);}
   if (e.type==='mender') {e.staggerUntil=now+300;e.nextAttack=now+500;}
   if (e.type==='herald'&&e.phase==='signal') {e.phase='hunt';e.nextAttack=now+3000;e.staggerUntil=now+500;A.cancelHazards(e.id);}
@@ -1586,4 +1826,4 @@ function onPartKilled(A,parent,part,now){
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
 }
-module.exports={slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};
+module.exports={THEME_TUNING,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};

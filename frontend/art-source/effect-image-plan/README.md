@@ -65,3 +65,5 @@ python3 frontend/art-source/effect-image-plan/prepare_downloads.py /private/tmp/
 ## 테마 정예 몸체 · 2026-12-01 등록 (미제작)
 
 `23-elite-bladedancer`~`28-elite-sapling`은 보스 1~3 테마의 새 정예 5종과 정원사의 묘목 몸체 스프라이트입니다. 아직 몸체가 없어 레퍼런스는 같은 테마의 보스·적·기술 효과를 쓰는 프로토타입 참고입니다. 지금 게임에는 `frontend/src/enemyArt.js`의 16px 임시 그림이 나옵니다. 원본을 받으면 `frontend/src/assets/pixel/<type>.png`로 가공해 `mapdraw.js`의 `sprites`에 등록합니다. 레퍼런스는 `prepare_references.py --only <ID>`로 다시 만들 수 있습니다.
+
+`203-pendulum`~`212-rail-crawler`은 2026-12-01에 추가한 테마 몬스터 9종(일반 6종: 진자 파수병·태엽 시침병·불씨 풀무병·결속 뿌리목·돌풍 날개충·선로 절지충, 정예 3종: 시계탑 대심판관·증기 밸브 기사·고철 포격장)과 결속 뿌리목의 뿌리 매듭(`rootlet`) 몸체 스프라이트입니다. 선로 절지충의 꼬리 마디는 기존 `segment.png`를 줄여 씁니다. 지금 게임에는 `enemyArt.js`의 16px 임시 그림이 나오며, 원본을 받으면 위와 같은 방식으로 등록합니다. 레퍼런스는 이 클라우드 환경에서 WenQuanYi 글꼴로 만들었으니, 글꼴을 맞추려면 `prepare_references.py --only <ID>`로 다시 만듭니다.

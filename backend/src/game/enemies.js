@@ -432,7 +432,7 @@ class EnemyArena {
   hazardTouches(h,x,y,r,now){
     if (h.kind==='cone'&&h.sweep&&now>=h.armAt&&h.until>h.armAt) {
       const f=Math.max(0,Math.min(1,(now-h.armAt)/(h.until-h.armAt)));
-      const a=h.angle-h.spread/2+h.spread*f;
+      const a=h.angle-h.spread/2+h.spread*(h.sweepReverse?1-f:f);
       return geometry.hazardTouches({...h,angle:a,spread:34*Math.PI/180},x,y,r,0);
     }
     return geometry.hazardTouches(h,x,y,r,h.kind==='ring'?geometry.ringRadius(h,now-h.armAt,h.until-h.armAt):0);
@@ -468,6 +468,8 @@ class EnemyArena {
         this.markRevenge(id,h.sourceId,now);
         if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
         if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
+        // A short slow on hit (the client multiplies movement by slowFactor until slowUntil).
+        if (h.hitSlow) {p.slowUntil=now+h.hitSlow.ms;p.slowFactor=h.hitSlow.factor;}
         if (h.once) h.until=0;
       }
     }
@@ -2586,7 +2588,7 @@ class EnemyArena {
     if(e.bossStaggerUntil>now&&Number.isFinite(e.bossStaggerAt))staggerStarts.push(e.bossStaggerAt);
     if (staggerStarts.length) row.staggerAge=Math.max(0,Math.round(now-Math.max(...staggerStarts)));
     if (e.type==='bomber'&&e.phase==='fuse') {row.fuseLeft=Math.round(Math.max(0,e.phaseUntil-now));row.fuseTotal=BOMB_FUSE_MS;}
-    if (e.type==='shellback'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
+    if ((e.type==='shellback'||e.type==='valveKnight')&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
     if (e.type==='flea'&&e.phase==='leap'&&e.phaseUntil>e.leapStart) {
       const t=Math.max(0,Math.min(1,(now-e.leapStart)/(e.phaseUntil-e.leapStart)));
       row.leapArc=wire(Math.sin(t*Math.PI));

@@ -1543,6 +1543,8 @@ const SPRITE_SIZE={
   shotbug:[40,48],hound:[38,56],skeleton:[46,54],salamander:[44,52],
   sculptor:[42,50],herald:[36,48],snail:[44,52],masker:[38,50],
   warden:[68,84],duelist:[64,78],alchemist:[48,75],
+  pendulum:[44,58],clockhand:[40,56],bellows:[44,54],knotstump:[48,58],rootlet:[28,36],galewing:[48,52],railCrawler:[36,44],
+  clockJudge:[64,80],valveKnight:[64,78],scrapCaptain:[64,78],
   bladedancer:[52,70],smith:[56,72],scrapper:[48,64],gardener:[48,64],bogroot:[64,78],sapling:[36,48],
   gatekeeper:[56,75],gatekeeperB:[56,75],swordsaint:[80,125],crab:[92,125],
   rootcrown:[96,125],forge:[84,125],stormray:[80,125],maestro:[72,125],centipede:[60,125],
@@ -1552,7 +1554,7 @@ function enemySpriteExtent(art,r){
   const size=SPRITE_SIZE[art];
   return size?r*size[1]/size[0]:r*(SPRITE_SCALE[art]||1);
 }
-const FACED=new Set(['shellback','lancer','magnet','crab','centipede','segment','cannon']);
+const FACED=new Set(['shellback','lancer','magnet','crab','centipede','segment','cannon','pendulum','valveKnight','railCrawler']);
 function drawOrder(list){
   if(!list.some(e=>e.type==='segment'))return list;
   const segs=[],rest=[];
@@ -1845,7 +1847,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     ctx.save();ctx.strokeStyle='#9ee2ff';ctx.lineWidth=3.5;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(0,0,e.r+8,-Math.PI/2,-Math.PI/2+TAU*frac);ctx.stroke();ctx.restore();
   }
-  if(e.type==='forge'){
+  if(e.type==='forge'||e.type==='valveKnight'){
     // Heat reads on the body: three chest vents light up with heat; at three
     // they go white. Cooling turns the body dark blue and bares the red core.
     const h=Math.min(3,e.heat||0),cooled=e.phase==='cooled',venting=e.phase==='vent';
@@ -1866,13 +1868,13 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     }
     for(let i=0;i<3;i++)circle(ctx,(i-1)*12,-e.r-12,4,!cooled&&i<h?'#ff9e3a':'rgba(30,20,16,.65)',!cooled&&i<h?'#ffe6a0':'#665040',1.4);
   }
-  if(e.type==='shellback'&&e.guarding){
-    const f=e.facing||0,flash=!!e.blockFlash;
+  if((e.type==='shellback'||e.type==='valveKnight')&&e.guarding){
+    const f=e.facing||0,flash=!!e.blockFlash,half=e.type==='valveKnight'?70*Math.PI/180:1.05;
     ctx.save();
     ctx.fillStyle=flash?'rgba(220,245,255,.35)':'rgba(216,207,160,.16)';
-    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,e.r+8,f-1.05,f+1.05);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,e.r+8,f-half,f+half);ctx.closePath();ctx.fill();
     ctx.strokeStyle=flash?'#f0fbff':'#e6dca8';ctx.lineWidth=flash?5.5:3.5;
-    ctx.beginPath();ctx.arc(0,0,e.r+8,f-1.05,f+1.05);ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,e.r+8,f-half,f+half);ctx.stroke();
     ctx.restore();
   }
   if(e.hasted&&!reduced){
@@ -1901,7 +1903,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     const faceLeft=e.leapDir?e.leapDir<0:(e.phase==='windup'&&Number.isFinite(e.aimX))?e.aimX<0:(e.vx||0)<-1;
     if(leapArc>0)ctx.rotate((faceLeft?-1:1)*leapArc*.22);
     ctx.scale(faceLeft?-zScale:zScale,zScale);
-  }else if(e.type==='shroom'||e.type==='sickler'||e.type==='banner'||e.type==='bannerFlag'||e.type==='mender'||e.type==='sculptor'||e.type==='herald'||e.type==='balloon'||e.type==='balloonPart'||e.type==='masker'||e.type==='decoy'||e.type==='warden'||e.type==='gatekeeper'||e.type==='duelist'||e.type==='alchemist'||e.type==='bladedancer'||e.type==='smith'||e.type==='scrapper'||e.type==='gardener'||e.type==='bogroot'||e.type==='sapling'||e.type==='swordsaint'||e.type==='maestro'){
+  }else if(e.type==='shroom'||e.type==='sickler'||e.type==='banner'||e.type==='bannerFlag'||e.type==='mender'||e.type==='sculptor'||e.type==='herald'||e.type==='balloon'||e.type==='balloonPart'||e.type==='masker'||e.type==='decoy'||e.type==='warden'||e.type==='gatekeeper'||e.type==='duelist'||e.type==='alchemist'||e.type==='clockhand'||e.type==='clockJudge'||e.type==='bellows'||e.type==='scrapCaptain'||e.type==='knotstump'||e.type==='rootlet'||e.type==='bladedancer'||e.type==='smith'||e.type==='scrapper'||e.type==='gardener'||e.type==='bogroot'||e.type==='sapling'||e.type==='swordsaint'||e.type==='maestro'){
     const sway=reduced?0:(e.type==='balloonPart'?Math.sin(time/260+(e.side||1))*.12:moving?Math.sin(time/160)*.08:0);
     ctx.rotate(sway);
     if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.4){const s=.5+e.tpProgress/.4*.5;ctx.scale(s,s);}
