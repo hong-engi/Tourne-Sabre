@@ -5,6 +5,7 @@
 // effect needs (low health, weak enemies, a boss, a crowd…) are set up from
 // codexScenario.js. Feedback is saved to tools/feedback/feedback.json.
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
@@ -247,16 +248,61 @@ function SynergyManager({custom,assignCount,onCreate,onUpdate,onDelete,onClose})
   </section>;
 }
 
+function anchorLabPopup(el,width=340,estHeight=200){
+  if(!el||!el.getBoundingClientRect)return null;
+  const rect=el.getBoundingClientRect();
+  const vw=typeof window!=='undefined'?window.innerWidth:1024;
+  const vh=typeof window!=='undefined'?window.innerHeight:768;
+  const boxW=Math.min(width,vw-24);
+  const left=Math.max(12,Math.min(rect.left,vw-boxW-12));
+  const above=rect.bottom+estHeight>vh&&rect.top>estHeight;
+  return {left,top:above?rect.top-8:rect.bottom+8,above};
+}
+
+function SynergyHoverPopup({synergy,pos}){
+  if(!synergy||!pos)return null;
+  const effects=Array.isArray(synergy.effects)?synergy.effects:[];
+  const tierSummary=Array.isArray(synergy.tiers)&&synergy.tiers.length?`${synergy.tiers.join('/')}세트`:'';
+  return createPortal(<div className={`codex-syn-popup${pos.above?' above':''}`}
+    style={{left:pos.left,top:pos.top,'--syn-color':synergy.color||'#8fa59a'}} role="tooltip">
+    <div className="codex-syn-popup-head">
+      <span className="codex-syn-dot" style={{background:synergy.color||'#8fa59a'}}/>
+      <span className="codex-syn-popup-name">{synergy.name}</span>
+      {synergy.custom
+        ?<span className="codex-syn-tag">태그</span>
+        :tierSummary&&<span className="codex-syn-popup-tiers-label">{tierSummary}</span>}
+    </div>
+    {effects.length>0
+      ?<ul className="codex-syn-popup-list">
+        {effects.map(eff=><li key={eff.count}>
+          <span className="codex-syn-popup-num">{eff.count}</span>
+          <span><b>{eff.title}</b> {eff.description}</span>
+        </li>)}
+      </ul>
+      :<p className="codex-syn-popup-desc">{synergy.description||'설명이 아직 없습니다.'}</p>}
+  </div>,document.body);
+}
+
 function SynergyAssignEditor({itemId,synergies,selectedIds,onToggle,onCreate}){
   const [creating,setCreating]=useState(false);
+  const [hoverTip,setHoverTip]=useState(null);
+  useEffect(()=>{setHoverTip(null);},[itemId]);
   const selectedSet=useMemo(()=>new Set(selectedIds),[selectedIds]);
   const names=selectedIds.map(id=>synergies.find(s=>s.id===id)?.name).filter(Boolean).join(' · ')||'공용';
+  const showTip=(s,el)=>{
+    const pos=anchorLabPopup(el);
+    if(pos)setHoverTip({synergy:s,pos});
+  };
   return <LabFold id="codex-synergies" title={`시너지 · ${names}`} defaultOpen>
-    <div className="codex-syn-chips" role="group" aria-label="증강 시너지 선택">
+    <div className="codex-syn-chips" role="group" aria-label="증강 시너지 선택" onMouseLeave={()=>setHoverTip(null)}>
       {synergies.map(s=>{
         const on=selectedSet.has(s.id);
         return <button key={s.id} type="button" className={`codex-syn-chip${on?' on':''}`}
-          style={{'--syn-color':s.color||'#8fa59a'}} aria-pressed={on} title={s.description||s.name}
+          style={{'--syn-color':s.color||'#8fa59a'}} aria-pressed={on}
+          onMouseEnter={e=>showTip(s,e.currentTarget)}
+          onMouseLeave={()=>setHoverTip(cur=>cur?.synergy?.id===s.id?null:cur)}
+          onFocus={e=>showTip(s,e.currentTarget)}
+          onBlur={()=>setHoverTip(cur=>cur?.synergy?.id===s.id?null:cur)}
           onClick={()=>onToggle(itemId,s.id)}>
           <span className="codex-syn-dot" style={{background:s.color||'#8fa59a'}}/>
           <span>{s.name}</span>
@@ -264,6 +310,7 @@ function SynergyAssignEditor({itemId,synergies,selectedIds,onToggle,onCreate}){
         </button>;
       })}
     </div>
+    <SynergyHoverPopup synergy={hoverTip?.synergy} pos={hoverTip?.pos}/>
     {creating
       ?<SynergyCreateForm defaultBind bindLabel="이 증강에 바로 묶기" onCancel={()=>setCreating(false)}
           onCreate={async(payload,bind)=>{await onCreate(payload,bind?itemId:null);setCreating(false);}}/>
@@ -638,6 +685,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
   },[]);
   const groupRefs=useRef({});
   const [selected,setSelected]=useState(()=>new URLSearchParams(window.location.search).get('item'));
+  const [synTip,setSynTip]=useState(null);
   const [error,setError]=useState(null);
   const reduced=useMemo(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,[]);
   const attach=usePreviewLoop(reduced);
@@ -675,6 +723,19 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
   const ordered=useMemo(()=>Array.from(new Set(groups.flatMap(g=>g.items))),[groups]);
   const related=useMemo(()=>current?.section==='augment'?relatedAugments(current,items,rules):[],[current,items]);
   const isAugment=section==='augment';
+  useEffect(()=>{setSynTip(null);},[sort,current,section]);
+  const synForGroup=g=>{
+    if(sort!=='synergy')return null;
+    if(synergyMap[g.key])return synergyMap[g.key];
+    if(g.key==='rest')return {id:'rest',name:'공용',color:'#8fa59a',description:'특정 시너지에 속하지 않는 공용 증강입니다.'};
+    return null;
+  };
+  const showSynTip=(g,el)=>{
+    const syn=synForGroup(g);
+    const pos=syn&&anchorLabPopup(el);
+    if(syn&&pos)setSynTip({synergy:syn,pos});
+  };
+  const hideSynTip=g=>setSynTip(cur=>cur?.synergy?.id===g.key?null:cur);
   const count=items.filter(i=>feedback[i.id]).length;
   const assignCount=useMemo(()=>{
     const counts={};
@@ -765,16 +826,30 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
     </div>
     {error&&<p className="lab-error" role="alert">{error}</p>}
     {isAugment&&devTools&&synOpen&&!current&&<SynergyManager custom={synData.custom} assignCount={assignCount} onCreate={createCustomSynergy} onUpdate={updateCustomSynergy} onDelete={deleteCustomSynergy} onClose={()=>setSynOpen(false)}/>}
-    {isAugment&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="묶음 바로가기">
-      {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
+    {isAugment&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="묶음 바로가기" onMouseLeave={()=>setSynTip(null)}>
+      {groups.map(g=><button key={g.key} type="button"
+        onMouseEnter={e=>showSynTip(g,e.currentTarget)}
+        onMouseLeave={()=>hideSynTip(g)}
+        onFocus={e=>showSynTip(g,e.currentTarget)}
+        onBlur={()=>hideSynTip(g)}
+        onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
     </nav>}
     <ul className={`lab-grid codex-grid${effectiveShowExample?'':' codex-text-only'}${current?' hidden':''}`}>
-      {groups.map(g=><React.Fragment key={g.key}>
-        {g.title&&<li className="codex-group" ref={el=>{groupRefs.current[g.key]=el;}}><h2>{g.title}<em>{g.items.length}</em>{g.custom&&<span className="codex-syn-tag">태그</span>}{g.description&&<small>{g.description}</small>}</h2></li>}
-        {g.items.map(i=><li key={i.id}>{card(i)}</li>)}
-      </React.Fragment>)}
+      {groups.map(g=>{
+        const groupSyn=synForGroup(g);
+        return <React.Fragment key={g.key}>
+          {g.title&&<li className="codex-group" ref={el=>{groupRefs.current[g.key]=el;}}><h2>
+            {groupSyn
+              ?<span className="codex-group-syn-label" onMouseEnter={e=>showSynTip(g,e.currentTarget)} onMouseLeave={()=>hideSynTip(g)}>{g.title}</span>
+              :g.title}
+            <em>{g.items.length}</em>{g.custom&&<span className="codex-syn-tag">태그</span>}{g.description&&<small>{g.description}</small>}
+          </h2></li>}
+          {g.items.map(i=><li key={i.id}>{card(i)}</li>)}
+        </React.Fragment>;
+      })}
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
+    {!current&&<SynergyHoverPopup synergy={synTip?.synergy} pos={synTip?.pos}/>}
     {current&&<CodexArena key={current.id} item={current} related={related} onSelect={setSelected} onSaveDescription={saveDescription} onClose={close} onStep={step} canStep={(ordered.length||items.length)>1}
       feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample} devTools={devTools}
       synergyProps={isAugment?{synergies:allSynergies,selectedIds:synergiesOfAugment(current.id),onToggle:toggleAugmentSynergy,onCreate:createCustomSynergy}:null}/>}
