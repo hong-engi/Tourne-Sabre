@@ -400,6 +400,31 @@ const AUGMENTS = [
   {id:'diceSword',tree:'storm',name:'주사위 검술',tier:'transcendent',vals:{intervalMs:3000,min:1,max:6,power:.33,durationMs:3000,scale:.8,orbit:130},description:'3초마다 주사위를 굴려 나온 눈(1~6)만큼 3초 동안 추가 검을 얻습니다. 추가 검마다 공격력의 33% 피해를 줍니다.'},
   {id:'allIn',tree:'resolve',name:'올인',tier:'transcendent',vals:{hpScale:.1,shieldShare:.9,idleMs:4000,regen:.05,damage:1.5},description:'최대 체력이 10%로 줄어들고 줄어든 만큼 보호막을 얻습니다. 4초 동안 피해를 받지 않으면 매초 원래 최대 체력의 5%만큼 보호막이 재생됩니다. 보호막이 남아 있는 동안 주는 피해가 1.5배가 됩니다.'},
   {id:'xpGamble',tree:'skill',name:'경험치 도박',tier:'silver',vals:{chance:.5,high:2,low:.5},description:'경험치 결정을 획득할 때마다 50% 확률로 2배, 50% 확률로 0.5배의 경험치를 얻습니다.'},
+  {id:'allOrNothing',tree:'storm',name:'100% 또는 0%',tier:'transcendent',vals:{chance:.5,high:2.75,lowDamage:1},description:'검이 적중할 때마다 50% 확률로 피해가 2.75배가 되고, 50% 확률로 피해가 1이 됩니다.'},
+  {id:'critInversion',tree:'lance',name:'치명타 역전',tier:'transcendent',vals:{bonusCritDamage:.5,penaltyPerPct:.02,minCritDamage:1},description:'치명타 확률이 100%로 고정되고 치명타 피해가 +50% 증가하지만, 다른 증강으로 얻은 치명타 확률 1%마다 치명타 피해가 2% 감소합니다(최소 1배).'},
+  {id:'damagePiggyBank',tree:'titan',name:'피해량 저금통',tier:'prismatic',vals:{intervalMs:10000,share:.15,radius:260,cap:8},description:'적에게 준 피해의 15%를 모아 두었다가 10초마다 내 주변에 터뜨립니다(최대 공격력의 800%). 이 폭발 피해는 다시 모이지 않습니다.'},
+  {id:'randomAugmentTrial',tree:'skill',name:'무작위 증강 체험',tier:'prismatic',vals:{intervalMs:20000,durationMs:5000},description:'20초마다 보유하지 않은 무작위 전투 초월 증강 1개의 효과를 5초 동안 빌려 씁니다.'},
+  {id:'skillRoulette',tree:'skill',name:'스킬 룰렛',tier:'transcendent',vals:{intervalMs:10000,count:2},description:'10초마다 보유하지 않은 무작위 스킬 2개를 즉시 시전합니다.'},
+  {id:'oneShotDuel',tree:'lance',name:'한 방 승부',tier:'transcendent',vals:{wards:3,regenMs:30000,hpFixed:1},description:'최대 체력이 1로 고정되는 대신 보스를 제외한 모든 적을 한 방에 처치합니다. 공격 1회를 막는 방어막 3개를 얻으며 30초마다 1개씩 다시 채워집니다.'},
+  {id:'bossRush',tree:'skill',name:'보스 러시',tier:'transcendent',vals:{capScale:.5,intervalMs:60000,maxSpawns:4,crystals:5,xp:30},description:'일반 적 최대 수가 절반으로 줄어드는 대신 60초마다 정예 미니 보스가 나타납니다(최대 4마리). 처치할 때마다 경험치 결정 5개와 골드 이상 증강 선택 1회를 얻습니다.'},
+  {id:'bloodAltar',tree:'titan',name:'피의 제단',tier:'transcendent',vals:{drain:.02,intervalMs:1000,damage:1.5,killHeal:.015},description:'매초 최대 체력의 2%를 잃는 대신 주는 모든 피해가 1.5배가 되고, 적을 처치할 때마다 최대 체력의 1.5%를 회복합니다. 이 효과로 체력이 1 아래로 내려가지 않습니다.'},
+  {id:'collectorDream',tree:'skill',name:'수집가의 꿈',tier:'transcendent',vals:{damagePer:.015,spinPer:.015,movePer:.01,max:20},description:'증강 선택에서 고르지 않고 지나친 증강 1종마다 주는 피해 +1.5%, 검 회전 속도 +1.5%, 이동 속도 +1%가 증가합니다(최대 20종).'},
+  {id:'rapierForm',tree:'lance',name:'레이피어 변환',tier:'silver',vals:{widthCut:.3,length:.15,chance:.05},description:'검 폭이 30% 줄어드는 대신 검 길이가 +15% 늘어나고 검 치명타 확률이 +5% 증가합니다.'},
+  {id:'whipBlade',tree:'lance',name:'채찍 검',tier:'gold',vals:{minDeg:60,durationMs:800,length:.2,tipDamage:.15},description:'이동 방향을 60도 이상 꺾으면 0.8초 동안 검 길이가 +20% 늘어나고 검 끝 피해가 +15% 증가합니다.'},
+  {id:'nunchuckSpin',tree:'storm',name:'쌍절곤 회전',tier:'gold',vals:{power:.2,speedScale:2,scale:.5},description:'검 끝에 작은 바깥 마디 검이 연결되어 본체보다 2배 빠르게 따로 돌며 공격력의 20% 피해를 줍니다.'},
+  {id:'fanSpread',tree:'storm',name:'부채꼴 산개',tier:'prismatic',vals:{count:3,spreadDeg:30,power:.45},description:'본체 검이 30도 간격으로 펼친 검 3자루 한 묶음으로 바뀝니다. 각 검은 본체 검 피해의 45% 피해를 줍니다.'},
+  {id:'shurikenForm',tree:'storm',name:'수리검 화신',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{rehitMs:250,power:.18,selfSpin:16},description:'추가 검이 빠르게 자전하는 수리검으로 바뀌어, 닿은 적에게 0.25초마다 공격력의 18% 피해를 줍니다.'},
+  {id:'crossHolyBlades',tree:'titan',name:'십자가 성검',tier:'prismatic',vals:{count:4,scale:.5,power:.15,orbit:130},description:'내 주위를 기본 길이의 절반인 빛의 검 4자루가 함께 돌며 각각 공격력의 15% 피해를 줍니다.'},
+  {id:'pendulumArc',tree:'storm',name:'시계추 진자',tier:'gold',vals:{arcDeg:180,speed:1.25},description:'검이 이동 방향 앞 180도를 1.25배 속도로 왕복합니다.'},
+  {id:'spiralDrill',tree:'lance',name:'나선 드릴',tier:'transcendent',vals:{rehitMs:150,power:.18,minStraightMs:300,maxTurnCos:.94},description:'앞으로 곧게 달리는 동안 검이 앞쪽에 고정되어 드릴처럼 돌며, 닿은 적에게 0.15초마다 공격력의 18% 피해를 줍니다.'},
+  {id:'elasticHinge',tree:'storm',name:'탄성 힌지',tier:'gold',vals:{spin:.35,cooldownMs:2000},description:'검이 보스, 정예, 거대 개체에 닿으면 회전 방향이 반대로 바뀌며 다음 한 바퀴 동안 검 회전 속도가 +35% 증가합니다(적마다 2초에 한 번).'},
+  {id:'scissorCut',tree:'lance',name:'가위질',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{damage:2,windowMs:250,cooldownMs:1000},description:'추가 검이 본체 검과 반대 방향으로 돌며, 두 검이 엇갈릴 때 사이에 낀 적에게 본체 검 피해의 2배 피해를 줍니다(적마다 1초에 한 번).'},
+  {id:'metronomeBlade',tree:'storm',name:'메트로놈',tier:'gold',vals:{stepMs:500,stepDeg:90,power:.55},description:'검이 0.5초마다 90도씩 끊어 돌며, 멈추는 자리에서 적을 두 번 베어 각각 검 피해의 55% 피해를 줍니다.'},
+  {id:'auraFishingLine',tree:'lance',name:'검기 낚시줄',tier:'gold',needsAugment:['extraBlade','bladeStorm'],vals:{pull:220,cooldownMs:1500,width:28},description:'본체 검과 추가 검 사이에 빛의 실이 이어져, 실에 스친 일반 적을 실 쪽으로 끌어당깁니다(적마다 1.5초에 한 번).'},
+  {id:'magnetTip',tree:'resolve',name:'자석 칼끝',tier:'silver',vals:{radius:55,intervalMs:1200},description:'검 끝 부근을 지나는 적 투사체를 1.2초마다 1개씩 지워 줍니다.'},
+  {id:'halfGreatsword',tree:'titan',name:'반토막 대검',tier:'gold',vals:{length:.5,damage:1.5,knockback:2},description:'검 길이가 절반이 되는 대신 검 피해가 1.5배, 검이 밀쳐내는 힘이 2배가 됩니다.'},
+  {id:'antennaBlade',tree:'titan',name:'확장식 안테나 검',tier:'silver',vals:{length:.05,max:.15,resetMs:2000},description:'적을 연속으로 맞힐 때마다 검 길이가 +5% 늘어납니다(최대 +15%). 2초 동안 적을 맞히지 못하면 원래대로 돌아갑니다.'},
+  {id:'glassSword',tree:'titan',name:'유리 검',tier:'prismatic',vals:{damage:.3,hits:20,breakMs:1000,power:.5,radius:180},description:'검 피해가 +30% 증가하지만, 검이 20번 적중할 때마다 1초 동안 깨져 사라집니다. 깨질 때 주변에 공격력의 50% 피해를 줍니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
@@ -698,9 +723,17 @@ const SILVER_IDS=new Set(AUGMENTS.filter(a=>a.tier==='silver'&&!a.learn).map(a=>
 const AUGMENT_STACK_MAX=new Map(AUGMENTS.map(a=>[a.id,stackMax(a)]));
 const AUGMENT_VALS=Object.fromEntries(AUGMENTS.map(a=>[a.id,a.vals||{}]));
 const MODIFIERS_CACHE=new Map();
+// Per-run facts that are not augment ids: the borrowed 체험 augment and the
+// 수집가의 꿈 skip count. Kept beside the owned array so it can be re-read each frame.
+const EXTRAS=new WeakMap();
+function setExtras(owned,extras) {
+  if (!Array.isArray(owned)) return;
+  if (extras&&(extras.trial||extras.skipped)) EXTRAS.set(owned,extras);else EXTRAS.delete(owned);
+}
 function modifiers(owned) {
   const list=Array.isArray(owned)?owned:null;
-  const cacheKey=list&&list.length?list.join('|'):'';
+  const extras=list?EXTRAS.get(list):null,trial=extras&&extras.trial&&!list.includes(extras.trial)?extras.trial:null,skipped=extras?Math.max(0,Math.floor(extras.skipped)||0):0;
+  const cacheKey=(list&&list.length?list.join('|'):'')+(trial||skipped?`|~${trial||''}~${skipped}`:'');
   const cached=MODIFIERS_CACHE.get(cacheKey);
   if (cached) return cached;
   const counts=Object.create(null);
@@ -711,6 +744,7 @@ function modifiers(owned) {
       own[id]=true;
       counts[id]=(counts[id]||0)+1;
     }
+    if (trial) {own[trial]=true;counts[trial]=1;}
   }
   const n=id=>{
     const c=counts[id];
@@ -722,19 +756,20 @@ function modifiers(owned) {
   // cut: each stack of a cooldownCut augment multiplies by (1 - cut).
   const v=id=>AUGMENT_VALS[id],cut=id=>(1-v(id).cooldownCut)**n(id),scale=(id,key)=>has(id)?v(id)[key]:1;
   const swordCrit=v('critEdge').chance*n('critEdge')+
-    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest','overCrit'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
+    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest','overCrit','rapierForm'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
+  const collected=has('collectorDream')?Math.min(v('collectorDream').max,skipped):0;
   const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
-  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0))*scale('titanForm','movement');
+  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0))*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
   const silverCount=has('creatorGift')?Math.min(v('creatorGift').maxSilver,list.filter(id=>SILVER_IDS.has(id)).length):0;
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
-  const lotto=has('critLotto'),blessed=has('critBlessing')&&!steady&&!lotto,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
-  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin'),
+  const lotto=has('critLotto'),blessed=has('critBlessing')&&!steady&&!lotto,inverted=has('critInversion')&&!steady&&!lotto,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
+  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
     hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
-    lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
-    length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width'),
+    lengthFlat:v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0), lengthScale:scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
+    length:(1+v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0))*scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width')*(has('rapierForm')?1-v('rapierForm').widthCut:1),
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
@@ -744,16 +779,16 @@ function modifiers(owned) {
     turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion'),
     slamCooldown:cut('xR03')*cut('aftershock'),
     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
-    hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
+    hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('oneShotDuel')?v('oneShotDuel').hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
     movement,
     damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
-    swordCrit, critChance:lotto||blessed?0:convertedCrit||steady?0:swordCrit, allCritChance:lotto?v('critLotto').chance:blessed?v('critBlessing').chance:allCritChance,
-    critDamage:lotto?v('critLotto').critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0),
+    swordCrit, critChance:lotto||blessed||inverted?0:convertedCrit||steady?0:swordCrit, allCritChance:lotto?v('critLotto').chance:blessed?v('critBlessing').chance:inverted?1:allCritChance,
+    critDamage:lotto?v('critLotto').critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0)+(inverted?Math.max(v('critInversion').minCritDamage-2,v('critInversion').bonusCritDamage-rawCrit*100*v('critInversion').penaltyPerPct):0),
     blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm'),
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
-    damageScale:(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0))*scale('glassCannon','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage'),
+    damageScale:(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0))*scale('glassCannon','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage')*scale('bloodAltar','damage')*(1+collected*(has('collectorDream')?v('collectorDream').damagePer:0)),
     healScale:scale('debt','heal'), magnet:has('scent'),
     thrustCharges:1, extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
@@ -844,4 +879,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={setExtras,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

@@ -330,6 +330,8 @@ export function applyBookResult(player,result,now){
     if(s.rhythm.length>v.max)s.rhythm=s.rhythm.slice(-v.max);
   }
   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
+  if(f.hinge&&mod.own.elasticHinge){s.direction*=-1;s.hingeLeft=Math.PI*2;}
+  if(f.glassBreak)s.glassUntil=now+f.glassBreak;
   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
   if(f.lunge)s.lungeUntil=now+f.lunge;
   if(f.thief)s.thiefUntil=now+f.thief;

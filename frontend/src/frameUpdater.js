@@ -173,6 +173,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       const hitNow=performance.now();
       // First beat: landing the trigger hit opens the same 2s window the server scores ×3 in.
       if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=V.firstBeat.idleMs)me.skills.firstBeatUntil=hitNow+V.firstBeat.windowMs;
+      if(modifiers(me.augments).own.antennaBlade){const v=V.antennaBlade;me.skills.antenna=Math.min(v.max,(me.skills.antenna||0)+v.length*count);}
       me.skills.lastHitAt=hitNow;
     }
     chainRefund(me,count,performance.now());

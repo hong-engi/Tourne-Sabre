@@ -55,6 +55,7 @@ function playerRecord(p) {
     loadout: p.loadout,
     spells: p.spells,
     focusedSkill: p.focusedSkill,
+    skipped: (p.skippedAugments || []).length,
     augmentOffer: p.augmentOffer,
     bonusAugments: p.bonusAugments || 0,
     mode: p.mode || 'pve',
@@ -172,6 +173,7 @@ function chooseSync(id, augment) {
   const prevHpmax = p.hpmax;
   const ability = p.augmentOffer.acquisitions?.[augment];
   const acquired = ability && rules.acquireAbility(kit(p), p.augments, ability);
+  p.skippedAugments = [...new Set([...(p.skippedAugments || []), ...p.augmentOffer.options.filter(aid => aid !== augment && !String(aid).startsWith(rules.LEARN_PREFIX))])];
   p.augments = [...p.augments, augment];
   if (acquired) {
     p.loadout = acquired.skills;

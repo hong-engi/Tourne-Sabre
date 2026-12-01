@@ -167,7 +167,7 @@ function bladePoses(player,arena,now) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1);
       if (!power) continue;
-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm|rpsDagger|chorus|cloneBug)-/.test(blade);
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm|rpsDagger|chorus|cloneBug|nunchuck|fanSpread|holyCross)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
@@ -190,7 +190,7 @@ function bladePoses(player,arena,now) {
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill'])if(q.skillState[k]===true)pose.skillState[k]=true;
       for(const k of ['halfToken','voidToken','rev','rps'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
@@ -595,7 +595,8 @@ class EnemyArena {
       const opening=(mod.own.firstMeet&&first?V.firstMeet.damage:0)+(mod.own.revengeBlade&&e.revenge&&e.revenge[credit]>now?V.revengeBlade.damage:0);
       amount=Math.round(amount*(1+(info.swordBonus||0)+rhythm+wall+opening)*execution);
       if (mod.own.steadyDeal) amount=Math.round(amount*V.steadyDeal.damage);
-      if (mod.own.gamblerSword&&info.sword) amount=Math.max(1,Math.round(amount*(V.gamblerSword.min+this.random()*(V.gamblerSword.max-V.gamblerSword.min))));
+      if (mod.own.allOrNothing&&info.sword) amount=this.random()<V.allOrNothing.chance?Math.round(amount*V.allOrNothing.high):V.allOrNothing.lowDamage;
+      else if (mod.own.gamblerSword&&info.sword) amount=Math.max(1,Math.round(amount*(V.gamblerSword.min+this.random()*(V.gamblerSword.max-V.gamblerSword.min))));
       if (mod.own.bladeTempest&&e.sweptUntil>now) amount=Math.round(amount*(1+V.bladeTempest.damage));
       if (mod.own.tipFishing&&e.hookedUntil>now) amount=Math.round(amount*V.tipFishing.damage);
       if (mod.own.exposeWeakness&&first) e.exposeUntil=now+V.exposeWeakness.durationMs;
@@ -612,6 +613,7 @@ class EnemyArena {
       }
     }
     if (info.sweep&&mod?.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=e.hpmax*V.guillotine.hpBelow) amount=Math.max(amount,e.hp);
+    if (mod&&mod.own.oneShotDuel&&info.sword&&e.tier!=='boss') amount=Math.max(amount,e.hp);
     if (mod&&info.flags?.crit&&mod.own.critJackpot) amount=this.critJackpot(e,amount,credit,now);
     if (mod&&mod.own.delayStamp&&this.stampHit(e,amount,credit,info,now)) return amount;
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
@@ -623,6 +625,7 @@ class EnemyArena {
     }
     // Every point of damage a player lands, for vampLord and brink.
     if (credit) this.dealtBy.set(credit,(this.dealtBy.get(credit)||0)+Math.min(amount,e.hp));
+    if (mod) this.batch19Dealt(credit,mod,info,Math.min(amount,e.hp));
     const overkill=Math.max(0,amount-e.hp);
     e.hp=Math.max(0,e.hp-amount);
     const r=this.reward(credit),hit=info.hitTarget||e;
@@ -683,6 +686,7 @@ class EnemyArena {
       r.kills++;
       if (info.thrust) r.thrustKills++;
     }
+    if (e.rushElite) this.rushReward(e);
     if (e.tier==='boss'&&this.mode==='pvp'&&encounterComplete) {
       this.nextPvpBossAt=Math.max(this.nextPvpBossAt||0,now+PVP_BOSS_EVERY_MS);
       if (credit) {
@@ -1077,7 +1081,7 @@ class EnemyArena {
         spawnLevel = levelToThreat(nearMaxLv);
       }
       const spawnCadence = spawnPlan(spawnLevel, players.length);
-      const cap = bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap;
+      const cap = this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
       if (regular < cap) {
         if (!this.enemies.length) ['stalker','charger','spitter'].forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
         else {
@@ -1706,6 +1710,7 @@ class EnemyArena {
   }
   attack(player, now) {
     if (!player || player.hp<=0 || player.choosingAugment || (player.stealthUntil || 0) > now) return {hits:[],xp:0};
+    this.batch19Sync(player,now);
     const id=String(player._id), mod=modifiers(player.augments), skill=player.skillState || {};
     // A packet that arrives early (network jitter) is still swept: dropping it
     // threw away every blade pose it carried.
@@ -1724,6 +1729,7 @@ class EnemyArena {
     // First beat: the first main-blade hit after 3s without one.
     let firstBeat=mod.firstBeat && now-state.lastHitAt>=V.firstBeat.idleMs;
     const blades=bladePoses(player,this,now);this.attackSerial++;
+    this.batch19Attack(player,id,mod,state,blades,now);
     if (mod.own.gravityGod||mod.own.mirrorGiant||mod.own.bladeTempest||mod.own.weaponThief||mod.own.clockHands) this.revolutions(player,state,mod,blades,now);
     if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
     if (mod.own.lifeLink) {
@@ -1823,6 +1829,12 @@ class EnemyArena {
       if (caster&&main&&mod.own.rpsSword&&Number.isSafeInteger(skill.rps)) factor*=V.rpsSword.damage*(skill.rps===2?V.rpsSword.daggerPower:1);
       if (caster&&main&&mod.own.zeroGravitySpin) factor*=1+V.zeroGravitySpin.damage;
       if (caster&&main&&mod.own.boomerangMain&&skill.mainThrow===true) factor*=V.boomerangMain.power;
+      if (tip&&caster&&mod.own.whipBlade&&skill.whip===true) factor*=1+V.whipBlade.tipDamage;
+      if (caster&&mod.own.fanSpread) factor*=V.fanSpread.power;
+      if (!caster&&mod.own.shurikenForm&&/^storm-\d+$/.test(local)) factor*=V.shurikenForm.power;
+      if (caster&&mod.own.spiralDrill&&skill.drill===true) factor*=V.spiralDrill.power;
+      if (sword&&mod.own.halfGreatsword) factor*=V.halfGreatsword.damage;
+      if (sword&&mod.own.glassSword) factor*=1+V.glassSword.damage;
       const fixedBlade=sword&&!caster&&skill.fixed===true&&mod.own.fixedSatellite;
       if (fixedBlade) factor*=1+V.fixedSatellite.damage;
       const reverseState=turret?(state.turretReverse||(state.turretReverse=new Map())):null;
@@ -1919,7 +1931,7 @@ class EnemyArena {
       // Plain sword hits nudge too (70% of the old giant push, giant is now 130%),
       // but never break a dash: no stagger, and dashing enemies are left alone.
       if (blade==='main' && !skill.giant && !skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0 && !DASH_PHASES.has(e.phase)) {
-        e.pushVx=(e.pushVx||0)+dx/distance*BASE_SWORD_KNOCKBACK*invMass;e.pushVy=(e.pushVy||0)+dy/distance*BASE_SWORD_KNOCKBACK*invMass;
+        e.pushVx=(e.pushVx||0)+dx/distance*BASE_SWORD_KNOCKBACK*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);e.pushVy=(e.pushVy||0)+dy/distance*BASE_SWORD_KNOCKBACK*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);
       }
       if (main && skill.giant && e.hp>0 && invMass>0) {const {knockback,staggerMs}=skillDefs.giant;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);}
       // Dash slash launches what it hits (scaled by mass).
@@ -1972,9 +1984,11 @@ class EnemyArena {
     };
     const strike=(e,pose,blade)=>{
       const local=blade.split('/').pop();
-      if (!mod.own.quantumStrike||orbIndex(blade)>=0||local.startsWith('sk-heart-')) return strikeOnce(e,pose,blade,1);
-      strikeOnce(e,pose,blade,V.quantumStrike.power);
-      strikeOnce(e,pose,blade,V.quantumStrike.power);
+      const metronome=mod.own.metronomeBlade&&blade==='main';
+      if ((!mod.own.quantumStrike&&!metronome)||orbIndex(blade)>=0||local.startsWith('sk-heart-')) return strikeOnce(e,pose,blade,1);
+      const part=(mod.own.quantumStrike?V.quantumStrike.power:1)*(metronome?V.metronomeBlade.power:1);
+      strikeOnce(e,pose,blade,part);
+      strikeOnce(e,pose,blade,part);
     };
     // Fallback for poses without a view time (Lab, older clients).
     let histPos=null,bestDiff=Infinity;
@@ -2069,7 +2083,7 @@ class EnemyArena {
         if(thrust){if(pose)state.touching.set(key,now);}
         else if (!touching) state.touching.delete(key);
         else if (pose||!state.touching.has(key)) state.touching.set(key,now);
-        else if (!thrust&&now-state.touching.get(key)>=(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?V.chainsawMode.rehitMs:REHIT_MS)) {pose=poses[poses.length-1];state.touching.set(key,now);}
+        else if (!thrust&&now-state.touching.get(key)>=(this.batch19Rehit(blade,mod,poses)||(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?V.chainsawMode.rehitMs:REHIT_MS))) {pose=poses[poses.length-1];state.touching.set(key,now);}
         if (pose) {strike(e,pose,blade);if (orb>=0) {popped=true;break;}}
       }
       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
@@ -2382,6 +2396,7 @@ class EnemyArena {
 require('./skillEngine').install(EnemyArena);
 require('./batch17').install(EnemyArena);
 require('./batch18').install(EnemyArena,SERVER_ONLY);
+require('./batch19').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING};

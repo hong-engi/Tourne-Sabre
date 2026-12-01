@@ -70,7 +70,7 @@ const methods={
   // ----- casting -----
   castSkill(player,state,mod,burst,now,scale=1){
     const id=String(player._id),sk=this.sk(state),kit=kitFor(player),spellId=burst.id;
-    if (typeof spellId!=='string'||!kit.includes(spellId)) return;
+    if (typeof spellId!=='string'||(!kit.includes(spellId)&&sk.rouletteNow!==spellId)) return;
     const d=def(spellId);if (!d) return;
     if (![burst.x,burst.y,burst.dx,burst.dy].every(Number.isFinite)) return;
     if (near(burst,player)>420) return;
@@ -409,6 +409,7 @@ const methods={
   },
   bladeHooks(e,blade,main,id,mod,state,base,now){
     const own=mod.own,sk=this.sk(state);
+    this.batch19Blade(e,blade,main,id,mod,base,now);
     if (own.boomerangSplit&&blade==='boomerang') {
       const seen=e.splitSeen||(e.splitSeen={});
       if (!seen[id]||now-seen[id]>3000) {
@@ -617,6 +618,7 @@ const methods={
     this.batch16Periodic(p,id,sk,mod,now,{timed});
     this.batch17Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch18Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    this.batch19Periodic(p,id,sk,mod,now,{ctxFor,timed});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1098,6 +1100,7 @@ const methods={
     this.batch16Tick(players,now,dt);
     this.batch17Tick(players,now,dt);
     this.batch18Tick(players,now,dt);
+    this.batch19Tick(players,now,dt);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1356,6 +1359,7 @@ const methods={
       const sk=this.sk(state),mod=modifiers(p.augments),own=mod.own,id=String(ev.id),h=H(p);
       let amount=ev.amount;
       if (this.batch18Incoming(p,id,sk,mod,amount,now)) continue;
+      if (this.batch19Incoming(p,id,sk,mod,amount,now)) continue;
       if (wardOn(own)&&sk.wardReady&&amount>0) {
         sk.wardReady=false;sk.wardAt=now+wardMs(own);
         this.reward(id).hits.push({id:`ward-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
@@ -1648,6 +1652,7 @@ const methods={
       if (own.turnEconomy&&new Set(sk.distinct.map(d=>d.id)).size>=V.turnEconomy.targets&&this.icd(sk,'turn',V.turnEconomy.intervalMs,now)) {sk.distinct=[];sk.refunds.push({longest:true,ms:V.turnEconomy.refundMs});}
     }
     this.batch17Strike(player,sk,mod,e,ctx,now);
+    this.batch19Strike(player,sk,mod,e,ctx,now);
     // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {
       const s=e.seal;e.seal=null;
@@ -1946,6 +1951,7 @@ const methods={
     }
     if (own.allyConvert&&!e.tier&&!e.part&&this.random()<V.allyConvert.chance) this.soulDoll(e,credit,killer,mod,sk,now);
     this.batch17Kill(e,credit,killer,mod,sk,now);
+    this.batch19Kill(e,credit,killer,mod,sk,now,boost);
     if (own.bossLoot&&e.tier==='boss') this.lootDrop(e,now);
     if (own.elitePredator&&e.tier==='elite') {
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.elitePredator.heal*boost*(killer.hpmax||100)*mod.healScale);
@@ -2638,8 +2644,11 @@ const methods={
     if (kind==='diceBlade') return own.diceSword&&Number(blade.slice(blade.lastIndexOf('-')+1))<V.diceSword.max?V.diceSword.power:0;
     if (kind==='rpsDagger') return own.rpsSword?V.rpsSword.daggerPower*V.rpsSword.damage:0;
     if (kind==='chorus') return own.swordChorus?V.swordChorus.power:0;
+    if (kind==='nunchuck') return own.nunchuckSpin?V.nunchuckSpin.power:0;
     if (kind==='cloneBug') return own.bladeCloneBug?V.bladeCloneBug.power:0;
     const slot=Number(blade.slice(blade.lastIndexOf('-')+1));
+    if (kind==='fanSpread') return own.fanSpread&&slot<V.fanSpread.count-1?V.fanSpread.power:0;
+    if (kind==='holyCross') return own.crossHolyBlades&&slot<V.crossHolyBlades.count?V.crossHolyBlades.power:0;
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;
     if (kind==='cloneMaster') return own.cloneMastery&&slot<V.cloneMastery.max?V.cloneMastery.power:0;
     if (kind==='boomSwarm') return own.boomerangSwarm&&slot<V.boomerangSwarm.count-1?def('boomerang').damageScale*(1-V.boomerangSwarm.damageCut):0;
