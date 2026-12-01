@@ -140,7 +140,7 @@ function bladePoses(player,arena,now) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE:1);
       if (!power) continue;
-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword)-/.test(blade);
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
@@ -162,8 +162,9 @@ function bladePoses(player,arena,now) {
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady','fixed'])if(q.skillState[k]===true)pose.skillState[k]=true;
-      for(const k of ['halfToken','voidToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
+      for(const k of ['heavy','outer','edge','voidReady','fixed','walk'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['halfToken','voidToken','rev'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
+      if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
     }
     if(kit.includes('thrust')&&Number.isSafeInteger(q.thrustToken)&&q.thrustToken>0&&['out','return'].includes(q.thrustPhase)){pose.thrustToken=q.thrustToken;pose.thrustPhase=q.thrustPhase;}
@@ -174,6 +175,10 @@ function bladePoses(player,arena,now) {
     groups.get(blade).push(pose);
   }
   if (!groups.has('main')&&!groups.has('boomerang')&&!player.skillState?.mainHidden) groups.set('main',[{sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:1}]);
+  if (mod.own.bodyBlade) {
+    const r=player.r||25;
+    groups.set('sk-bodyBlade-0',[{x:player.x,y:player.y,sw_angle:0,sw_r:-r,sw_w:2*r+16,sw_h:2*r+16,power:V.bodyBlade.power}]);
+  }
   // Fill in-between steps so a fast spin, thrust, or moving swing cannot skip an enemy.
   // The last pose of the previous attack seeds the first gap, so the arc
   // between two attack packets is swept too.
@@ -220,7 +225,7 @@ const SERVER_ONLY=new Set(['ventHazard','ventFrom','ventSweep','sparkAt','slagAt
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt',
-  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY']);
+  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
@@ -575,6 +580,7 @@ class EnemyArena {
     const r=this.reward(credit),hit=info.hitTarget||e;
     if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
     if (mod&&mod.own.bossLoot&&e.tier==='boss'&&e.hp>0) this.bossLootStage(e,credit,now);
+    if (mod&&mod.own.bossPunch&&e.tier==='boss'&&e.hp>0&&info.flags?.aug!=='bossPunch') this.bossPunchHit(e,credit,attacker,now);
     if (mod&&info.flags?.crit&&mod.own.frostShatter&&e.stunUntil>now&&!(e.shatterEnd>now)) {
       e.shatterEnd=e.stunUntil;
       this.boom(credit,'frostShatter',e,V.frostShatter.radius,V.frostShatter.power,now,{hitIds:new Set([e.id]),once:true});
@@ -586,6 +592,7 @@ class EnemyArena {
     if (mod&&mod.own.comboMaster&&!spread&&!info.flags?.aug) this.comboMark(e,credit,attacker,mod,info,now);
     if (e.hp===0) this.onKilled(e,credit,now,{...info,overkill});
     if (mod&&mod.own.soulBond&&credit&&info.flags?.aug!=='soulBond') this.soulShare(e,amount,credit,now);
+    if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
@@ -680,6 +687,7 @@ class EnemyArena {
     // Augment blasts never start a fresh blast, except chainReaction's one
     // half-strength second generation.
     const flags=info.flags||{},generated=!!(flags.aug||flags.lightning);
+    if (mod?.own.nukeChain&&(!generated||flags.aug==='nuke')) this.nuke(e,credit,killer,mod,flags.aug==='nuke'?flags.nuke+1:0,boost,now);
     if (mod?.own.overkill&&info.overkill>0&&flags.aug!=='overkill') {
       const v=V.overkill;
       const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&!(o.invulnUntil>now)&&!TYPES[o.type].sharesHp)
@@ -1514,6 +1522,7 @@ class EnemyArena {
       if(now<(player?.invulnerableUntil||0))continue;
       if(e&&e.type==='stalker')e.ramp=0;
       const mod=player&&modifiers(player.augments);
+      if(mod&&mod.own.bodyBlade)continue;
       if(e&&mod.own.rearGuard)this.rearGuard(player,e,event,now);
       // Thorns: body hits are cut by 80% and every bump hits back.
       const raw=e?this.outgoing(e,event.amount,now):event.amount;
@@ -1580,6 +1589,8 @@ class EnemyArena {
     // First beat: the first main-blade hit after 3s without one.
     let firstBeat=mod.firstBeat && now-state.lastHitAt>=V.firstBeat.idleMs;
     const blades=bladePoses(player,this,now);this.attackSerial++;
+    if (mod.own.gravityGod||mod.own.mirrorGiant) this.revolutions(player,state,mod,blades,now);
+    if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
     if (mod.own.lifeLink) {
       const pts=[];
       for (const [name,poses] of blades) {
@@ -1661,6 +1672,9 @@ class EnemyArena {
       if (sword&&mod.own.gearShift&&skill.heavy===true) factor*=1+V.gearShift.damage;
       if (sword&&mod.own.twinOrbit&&skill.outer===true) factor*=V.twinOrbit.damage;
       if (caster&&mod.own.focusArc&&skill.edge===true) factor*=1+V.focusArc.damage;
+      if (caster&&mod.own.rubberBlade&&skill.rubber>0) factor*=1+(V.rubberBlade.damage-1)*skill.rubber;
+      if (caster&&mod.own.bladeWalk&&skill.walk===true) factor*=V.bladeWalk.damage;
+      if (sword&&mod.own.eraserSword) factor*=1+V.eraserSword.damage*this.eraseStacks(ownerState,now);
       if (caster&&mod.own.halfSwing&&skill.halfToken>(ownerState.halfUsed||0)) {ownerState.halfUsed=skill.halfToken;factor*=1+V.halfSwing.damage;}
       if (caster&&skill.reflux==='back') factor*=V.refluxBlade.power;
       if (solid&&mod.own.vacuumSpin&&e.vacuumBy===id&&e.vacuumUntil>now) factor*=V.vacuumSpin.damage;
@@ -1737,6 +1751,7 @@ class EnemyArena {
       }
       if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0&&mod.own.reverseKnockStun) e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs,done:false};
       if (landed) this.bladeHooks(e,blade,main,id,mod,ownerState,base,now);
+      if (landed&&sword&&mod.own.splitClones&&!local.startsWith('sk-splitClone-')) this.splitClone(ownerState,e,now);
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.reverse.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.reverse.knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);}
       // Plain sword hits nudge too (70% of the old giant push, giant is now 130%),
       // but never break a dash: no stagger, and dashing enemies are left alone.
@@ -1886,19 +1901,20 @@ class EnemyArena {
         if(thrust){if(pose)state.touching.set(key,now);}
         else if (!touching) state.touching.delete(key);
         else if (pose||!state.touching.has(key)) state.touching.set(key,now);
-        else if (!thrust&&now-state.touching.get(key)>=REHIT_MS) {pose=poses[poses.length-1];state.touching.set(key,now);}
+        else if (!thrust&&now-state.touching.get(key)>=(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:REHIT_MS)) {pose=poses[poses.length-1];state.touching.set(key,now);}
         if (pose) {strike(e,pose,blade);if (orb>=0) {popped=true;break;}}
       }
       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
+      if (mod.own.eraserSword&&orb<0&&blade!=='sk-bodyBlade-0') this.erase(player,state,poses,now);
       // Swords alone cannot stop enemy shots: 반사 sends them back, 반짝이는
       // 파편 throws shards off them, and an orb eats one (or returns it with 반사).
-      if (orb<0&&!mod.parry&&!mod.own.shards&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
+      if (orb<0&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
       for (const s of this.projectiles) {
         if (s.owner!=='enemy' || s.until<=now) continue;
         const sr=s.r||0;
         if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
         const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
-        if (orb<0&&!mod.parry&&!mod.own.shards&&!s.swattable&&!s.batable) continue;
+        if (orb<0&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable&&!s.batable) continue;
         if (orb>=0&&sturdy) continue;
         if (orb<0&&sturdy&&!s.batable&&(!mod.own.shards||s.shardedBy===id)) continue;
         if (orb<0&&!mod.parry&&!s.swattable&&!s.batable&&s.shardedBy===id) continue;
@@ -1912,6 +1928,7 @@ class EnemyArena {
         if (!hitShot) continue;
         if (s.batable) {this.batShot(s,id,player,base,now);continue;}
         if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,now);break;}
+        if (orb<0&&mod.own.reflexSplit&&!sturdy) {this.reflexShot(s,id,base,now);continue;}
         if (s.swattable&&!mod.parry&&!mod.own.shards) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
         if (mod.own.shards) this.shatterShot(s,id,base,now);
         if (mod.parry&&!sturdy) this.swatShot(s,id,player,mod,base,now);
@@ -1961,6 +1978,83 @@ class EnemyArena {
       heal,healFeedback,
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
+  }
+  // 지우개 검: a blade touching an enemy shot, ground hazard, stake or egg wipes one of them.
+  erase(player,state,poses,now) {
+    const sk=this.sk(state),v=V.eraserSword;
+    if (now<(sk.eraseAt||0)) return;
+    const id=String(player._id),r=player.r||25,last=poses.length-1,samples=[poses[last],poses[last>>1]];
+    const probe=q=>({x:q.x??player.x,y:q.y??player.y,r,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h});
+    const touches=(x,y,rad)=>samples.some(q=>swordHits(probe(q),{x,y,r:rad}));
+    const done=()=>{sk.eraseAt=now+v.intervalMs;sk.erase=(sk.erase||[]).filter(t=>t>now).concat(now+v.durationMs).slice(-v.max);};
+    for (const s of this.projectiles) {
+      if (s.owner!=='enemy'||s.until<=now||s.unblockable||!touches(s.x,s.y,s.r||8)) continue;
+      this.clearShot(s,id,now);
+      this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+      return done();
+    }
+    for (const e of this.enemies) {
+      if (e.hp<=0||(e.type!=='egg'&&e.type!=='stake')||!touches(e.x,e.y,e.r)) continue;
+      this.damageEnemy(e,e.hp,id,{critRolled:true,flags:{aug:'eraserSword'}},now);
+      return done();
+    }
+    for (const h of this.hazards) {
+      if (h.marker||!(h.damage>0)||h.until<=now) continue;
+      const hit=samples.some(q=>{
+        const p=probe(q),reach=r+q.sw_r,dx=-Math.sin(q.sw_angle),dy=-Math.cos(q.sw_angle);
+        return [-.5,0,.5].some(k=>this.hazardTouches(h,p.x+dx*(reach+q.sw_h*k),p.y+dy*(reach+q.sw_h*k),q.sw_w/2,now));
+      });
+      if (!hit) continue;
+      this.hazards=this.hazards.filter(x=>x!==h);
+      return done();
+    }
+  }
+  // 반사 신경 1000%: a shot cut by the sword splits into fast shots that fly back at its shooter.
+  reflexShot(s,id,base,now) {
+    const v=V.reflexSplit,from=this.byId(s.sourceId)||this.enemies.filter(e=>e.hp>0)
+      .sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y))[0];
+    this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+    this.clearShot(s,id,now);
+    const a=from?Math.atan2(from.y-s.y,from.x-s.x):Math.atan2(-(s.vy||0),-(s.vx||0));
+    for (let i=0;i<v.count;i++) {
+      const t=a+(i-(v.count-1)/2)*v.spread;
+      this.projectiles.push({id:`s-${++this.sequence}`,owner:'player',sourceId:id,kind:'guardianOrb',x:s.x,y:s.y,vx:Math.cos(t)*v.speed,vy:Math.sin(t)*v.speed,r:10,
+        damage:Math.max(1,Math.round(base*v.power)),until:now+v.flightMs,aug:'reflexSplit'});
+    }
+  }
+  // 핵폭발 연쇄: a kill blows up; a blast that kills sets off a bigger one, a few times over.
+  nuke(e,credit,killer,mod,depth,boost,now) {
+    const v=V.nukeChain;
+    if (depth>v.chains) return;
+    const k=v.scale**depth,radius=v.radius*k,amount=Math.round(stats(killer.lv||1,killer.augments).damage*mod.damageScale*v.power*k*boost),r=this.reward(credit);
+    if (r) r.hits.push({id:`${e.id}-nuke`,x:e.x,y:e.y,damage:0,burst:'corpse'});
+    for (const other of [...this.enemies]) if (other!==e&&other.hp>0&&Math.hypot(other.x-e.x,other.y-e.y)<radius+other.r) this.damageEnemy(other,amount,credit,{critRolled:true,flags:{shock:true,aug:'nuke',nuke:depth}},now);
+  }
+  queueEcho(e,amount,credit,now) {
+    const v=V.painEcho,list=this.echoes||(this.echoes=[]);
+    if (!credit||!(amount>0)||list.length+v.echoes>v.max) return;
+    const part=Math.max(1,Math.round(amount*v.share));
+    for (let i=1;i<=v.echoes;i++) list.push({at:now+i*v.delayMs,id:e.id,amount:part,credit});
+  }
+  echoTick(now) {
+    const list=this.echoes;
+    if (!list||!list.length) return;
+    const due=list.filter(x=>now>=x.at);
+    this.echoes=list.filter(x=>now<x.at);
+    for (const x of due) {const e=this.byId(x.id);if (e) this.damageEnemy(e,x.amount,x.credit,{critRolled:true,flags:{aug:'painEcho'}},now);}
+  }
+  // 보스 원펀맨: the first hit on a boss spends every stack at once.
+  bossPunchHit(e,credit,attacker,now) {
+    const state=credit&&attacker&&this.attackState.get(credit);
+    if (!state) return;
+    const marks=e.punched||(e.punched={});
+    if (marks[credit]) return;
+    marks[credit]=true;
+    const sk=this.sk(state),stacks=sk.punch||0;
+    if (stacks<=0) return;
+    sk.punch=0;
+    const mod=modifiers(attacker.augments);
+    this.damageEnemy(e,Math.max(1,Math.round(this.skillBase(attacker,mod,sk,now)*V.bossPunch.power*stacks)),credit,{critRolled:true,flags:{aug:'bossPunch',shock:true}},now);
   }
   // Follow-ups of a critical sword hit (critHeal/critChain/critShock/critBurst).
   critEffects(id,player,state,mod,e,at,damage,base,nx,ny,now) {

@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
 const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
-const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById}=require('./skillCasts');
+const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold the two spells the player brought.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
@@ -99,14 +99,14 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword'];
+const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
 // Spin and length changes that depend on where the blade is, how the knight moves and what it has hit.
 // Returns an additive spin bonus, a length factor and the flags the server reads from the blade's skill state.
 function swordTuning(player,mod,s,now,speed) {
-  const own=mod.own,t={spin:0,length:1,width:1,flags:{}};
+  const own=mod.own,t={spin:0,length:1,width:1,orbit:1,flags:{}};
   if (!SWORD_AUGS.some(id=>own[id])) {s.augSpin=0;return t;}
   if (speed>20&&player.speed) {const d=Math.hypot(player.speed.x,player.speed.y)||1;s.heading={x:player.speed.x/d,y:player.speed.y/d};}
   const heading=s.heading||s.facing||{x:0,y:-1},dir=bladeDir(player.sw_angle),front=dir.x*heading.x+dir.y*heading.y;
@@ -159,6 +159,19 @@ function swordTuning(player,mod,s,now,speed) {
   if (own.meteorBlade) {
     if ((now<(s.until.dash||0)&&!!s.dash)||!!(s.book&&s.book.moves)) s.meteorUntil=now+V.meteorBlade.tailMs;
     if (now<(s.meteorUntil||0)) t.length*=1+V.meteorBlade.length;
+  }
+  if (own.rubberBlade) {
+    const v=V.rubberBlade,f=Math.max(0,Math.min(1,speed/v.fullSpeed)),gap=Math.min(100,now-(s.rubberAt||now));
+    s.rubberAt=now;s.rubber=(s.rubber||0)+(f-(s.rubber||0))*Math.min(1,gap/150);
+    t.orbit=1+(v.orbit-1)*s.rubber;t.flags.rubber=Math.round(s.rubber*100)/100;
+  }
+  if (own.gravityGod||own.mirrorGiant) {
+    const rev=Math.floor((s.turnAcc||0)/TAU);
+    t.flags.rev=rev;
+    if (own.gravityGod) {
+      if (s.gravRev===undefined) s.gravRev=rev;
+      else if (rev>s.gravRev) {s.gravRev=rev;s.gravUntil=now+V.gravityGod.pullMs;}
+    }
   }
   s.augSpin=t.spin;
   return t;
@@ -470,6 +483,90 @@ function satelliteSwords(player,mod,s,now,dt,around) {
   }
   return free;
 }
+// The sword is off on a walk: it flies to the thickest crowd, spins there and comes back.
+function bladeWalk(player,mod,s,now,dt,blades) {
+  const v=V.bladeWalk,main=blades.find(b=>b.blade==='main');
+  if (!main||main.x!=null) return;
+  const crowd=()=>{
+    let best=null,count=0;
+    for (const e of liveEnemies()) {
+      if (!(e.hp>0)||e.part||Math.hypot(e.x-player.pos.x,e.y-player.pos.y)>v.range) continue;
+      let n=0;
+      for (const o of liveEnemies()) if (o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<v.cluster) n++;
+      if (n>count) {count=n;best=e;}
+    }
+    return best;
+  };
+  if (!s.walk) {
+    if (!s.walkAt) {s.walkAt=now+v.intervalMs;return;}
+    if (now<s.walkAt) return;
+    const t=crowd();
+    if (!t) return;
+    const dir=bladeDir(player.sw_angle),reach=(player.r||25)+player.sw_r;
+    s.walk={start:now,until:now+v.durationMs,angle:player.sw_angle,pos:{x:player.pos.x+dir.x*reach,y:player.pos.y+dir.y*reach},at:{x:t.x,y:t.y},retargetAt:now+1000};
+    s.walkAt=now+v.intervalMs;
+  }
+  const w=s.walk;
+  if (now>=w.until) {s.walk=null;return;}
+  const age=now-w.start,coming=age>=v.durationMs-600;
+  if (!coming&&age>600&&now>=w.retargetAt) {
+    const t=crowd();
+    if (t) w.at={x:t.x,y:t.y};
+    w.retargetAt=now+1000;
+  }
+  const goal=coming?player.pos:w.at,k=1-Math.exp(-dt*(age<600?5:7));
+  w.pos.x+=(goal.x-w.pos.x)*k;w.pos.y+=(goal.y-w.pos.y)*k;
+  w.angle=(w.angle-16*s.direction*dt)%TAU;
+  const sway=coming?0:50;
+  main.x=w.pos.x+Math.cos(now/170)*sway;main.y=w.pos.y+Math.sin(now/170)*sway;
+  main.sw_angle=w.angle;main.sw_r=-(player.r||25);
+  main.skillState={...main.skillState,walk:true};
+}
+// Extra swords of the transcendent sword augments.
+function batch13Blades(player,mod,s,now,dt,blades) {
+  const own=mod.own,r=player.r||25;
+  if (player.stationary) return;
+  if (own.bladeWalk) bladeWalk(player,mod,s,now,dt,blades);
+  if (own.bodyBlade) {
+    const i=blades.findIndex(b=>b.blade==='main');
+    if (i>=0) blades.splice(i,1);
+    s.bodyAngle=((s.bodyAngle||0)+dt*9*s.direction)%TAU;
+    for (let k=0;k<4;k++) blades.push({blade:`sk-bodyShard-${k}`,sw_angle:s.bodyAngle+k*TAU/4,sw_r:0,sw_w:20,sw_h:38,power:0});
+  }
+  if (own.allSwords&&s.soulSwords) {
+    const v=V.allSwords,h=BASE_SWORD_H*v.scale;
+    s.soulSwords=s.soulSwords.filter(g=>g.until>now);
+    s.soulAngle=((s.soulAngle||0)+dt*2.2*s.direction)%TAU;
+    const n=s.soulSwords.length;
+    for (let i=0;i<n;i++) blades.push({blade:`sk-soulSword-${i}`,sw_angle:s.soulAngle+i*TAU/n,sw_r:Math.max(0,v.orbit-r-h/2),sw_w:BASE_SWORD_W*v.scale,sw_h:h,power:v.power});
+  }
+  if (own.splitClones&&s.splitCl) {
+    const v=V.splitClones,h=player.sw_h*v.scale;
+    s.splitCl=s.splitCl.filter(g=>g.until>now);
+    for (const g of s.splitCl) {
+      g.angle=(g.angle-9*s.direction*dt)%TAU;
+      blades.push({blade:`sk-splitClone-${g.slot}`,x:g.x,y:g.y,sw_angle:g.angle,sw_r:bladeOrbit(h),sw_w:player.sw_w*v.scale,sw_h:h,power:v.power,born:g.born,until:g.until,duration:v.durationMs});
+    }
+  }
+  if (own.reverseTwin) {
+    const v=V.reverseTwin;
+    s.revTwinAngle=((s.revTwinAngle??player.sw_angle+Math.PI/v.count)+player.sw_speed*dt)%TAU;
+    for (let i=0;i<v.count;i++) blades.push({blade:`sk-reverseTwin-${i}`,sw_angle:s.revTwinAngle+i*TAU/v.count,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:v.power});
+  }
+  if (own.planetSystem) {
+    const v=V.planetSystem,dir=bladeDir(player.sw_angle),reach=r+player.sw_r,cx=player.pos.x+dir.x*reach,cy=player.pos.y+dir.y*reach;
+    s.planetAngle=((s.planetAngle||0)+dt*3*s.direction)%TAU;
+    s.moonAngle=((s.moonAngle||0)+dt*7*s.direction)%TAU;
+    for (let k=0;k<v.planets;k++) {
+      const a=s.planetAngle+k*TAU/v.planets,px=cx+Math.cos(a)*player.sw_h*v.planetOrbit,py=cy+Math.sin(a)*player.sw_h*v.planetOrbit;
+      blades.push({blade:`sk-planet-${k}`,x:px,y:py,sw_angle:a*2,sw_r:-r,sw_w:Math.max(16,player.sw_w*.5),sw_h:player.sw_h*v.planetScale,power:v.planetPower});
+      for (let j=0;j<v.moons;j++) {
+        const b=s.moonAngle+j*TAU/v.moons+k;
+        blades.push({blade:`sk-moon-${k*v.moons+j}`,x:px+Math.cos(b)*player.sw_h*v.moonOrbit,y:py+Math.sin(b)*player.sw_h*v.moonOrbit,sw_angle:b*2,sw_r:-r,sw_w:Math.max(10,player.sw_w*.3),sw_h:player.sw_h*v.moonScale,power:v.moonPower});
+      }
+    }
+  }
+}
 export function updateWeapon(player,now,dt) {
   const s=player.skills,mod=modifiers(player.augments);
   recharge(player,now);
@@ -504,7 +601,7 @@ export function updateWeapon(player,now,dt) {
     player.r=s.huntBaseR*V.giantHunt.size;
   } else if (s.huntBaseR) {player.r=s.huntBaseR;s.huntBaseR=0;}
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
-  player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=bladeOrbit(player.sw_h);
+  player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
   const twinPower=skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
@@ -638,9 +735,10 @@ export function updateWeapon(player,now,dt) {
     const gone=blades.splice(extra>=0?extra:blades.findIndex(b=>b.blade==='main'),1)[0];
     if(mod.own.splitSword&&gone)blades.push({blade:'sk-splitSword-0',sw_angle:gone.sw_angle,sw_r:gone.sw_r,sw_w:gone.sw_w,sw_h:gone.sw_h,power:V.splitSword.power});
   }
+  batch13Blades(player,mod,s,now,dt,blades);
   bookBlades(player,now,dt,blades);
   player.combatState.boomerang=!!s.boomerang;
-  player.combatState.mainHidden=!blades.some(b=>b.blade==='main');
+  player.combatState.mainHidden=!blades.some(b=>b.blade==='main')||!!s.walk;
   if(mod.own.ironOrbit){
     player.combatState.nebula=blades.some(b=>b.blade.startsWith('sk-nebula-'));
     player.combatState.kingsMarch=blades.some(b=>b.blade.startsWith('sk-kingsMarch-'));

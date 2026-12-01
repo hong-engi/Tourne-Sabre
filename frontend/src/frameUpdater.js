@@ -204,6 +204,16 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
     map.collectOrb(orb.id);
   };
+  if(mod.own.gravityGod&&now<(me.skills.gravUntil||0)){
+    const v=V.gravityGod,draw=row=>{
+      const gap=Math.hypot(me.pos.x-row.x,me.pos.y-row.y);
+      if(gap>v.range||gap<1)return;
+      const step=Math.min(gap,v.pull*dt);
+      row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;
+    };
+    for(const orb of map.orbs||[])if(!orb.heal&&orb.kind!=='capture'&&!map.pendingOrbs?.has(orb.id))draw(orb);
+    for(const row of map.itemList)draw(row);
+  }
   const swept=mod.own.boomerangMagnet?boomerangPoint(me,now):null;
   if(swept){
     const reachR=V.boomerangMagnet.radius,pull=(row)=>{

@@ -281,6 +281,31 @@ const AUGMENTS = [
   {id:'perfectTiming',tree:'skill',name:'완벽한 타이밍',tier:'gold',vals:{windowMs:500,damage:.2,earlyMs:150},description:'스킬이 준비된 직후 0.5초 안에 쓰면 그 스킬의 피해가 +20% 증가합니다.'},
   {id:'bladeFall',tree:'storm',name:'칼날 비',tier:'transcendent',vals:{intervalMs:500,power:.4,range:700,radius:60,delayMs:250},description:'0.5초마다 가까운 적 머리 위로 작은 검이 떨어져 공격력의 40% 피해를 줍니다.'},
   {id:'soulBond',tree:'storm',name:'영혼 결속',tier:'prismatic',vals:{intervalMs:2000,range:700,share:.5},description:'2초마다 가장 가까운 적 1명과 영혼이 이어집니다. 그동안 다른 적에게 주는 피해의 50%가 연결된 적에게도 들어갑니다.'},
+  {id:'allSwords',tree:'storm',name:'모두가 나의 검',tier:'transcendent',vals:{durationMs:4000,power:.2,max:10,scale:.5,orbit:150},description:'적을 처치하면 그 적이 4초 동안 작은 검이 되어 내 주위를 돌며 공격력의 20% 피해를 줍니다. 작은 검은 최대 10자루까지 돕니다.'},
+  {id:'screenSword',tree:'titan',name:'화면 끝까지 검',tier:'transcendent',vals:{length:3,spin:.5},description:'검 길이가 3배가 되는 대신 검 회전 속도가 절반이 됩니다.'},
+  {id:'fanBlade',tree:'storm',name:'선풍기',tier:'transcendent',vals:{spin:2.5,length:.8},description:'검 회전 속도가 2.5배가 되는 대신 검 길이가 20% 줄어듭니다.'},
+  {id:'bodyBlade',tree:'resolve',name:'내가 곧 검이다',tier:'transcendent',vals:{power:.55,intervalMs:300,movement:.1},description:'검이 사라지는 대신 몸 전체가 칼날이 되어, 부딪힌 적에게 0.3초마다 검 피해의 55%를 주고 충돌 피해를 받지 않습니다. 이동 속도가 +10% 증가합니다.'},
+  {id:'splitClones',tree:'storm',name:'무한 분열 검',tier:'transcendent',vals:{durationMs:1000,power:.15,max:12,scale:.6},description:'검이 적을 맞힐 때마다 그 자리에 1초 동안 도는 복제 검을 남깁니다. 복제 검은 공격력의 15% 피해를 주며 최대 12자루까지 유지됩니다. 복제 검의 적중으로는 발동하지 않습니다.'},
+  {id:'reverseTwin',tree:'storm',name:'역방향 쌍둥이',tier:'transcendent',vals:{count:3,power:.25,crossPower:.5,crossWindowMs:250,crossIntervalMs:600},description:'본체 검과 같은 크기의 검 3자루가 반대 방향으로 돌며 각각 공격력의 25% 피해를 줍니다. 이 검들이 본체 검과 엇갈릴 때 사이에 낀 적에게 공격력의 50% 피해를 줍니다. 같은 적에게 엇갈림 피해는 0.6초마다 적용됩니다.'},
+  {id:'rubberBlade',tree:'storm',name:'고무줄 검',tier:'transcendent',vals:{orbit:3,damage:1.5,fullSpeed:420},description:'빠르게 움직일수록 검이 원심력으로 몸에서 멀어져 궤도가 최대 3배까지 넓어지고, 멀어진 만큼 검 피해가 최대 1.5배까지 증가합니다.'},
+  {id:'gravityGod',tree:'titan',name:'중력 검신',tier:'prismatic',vals:{pullMs:500,spin:.8,range:760,pull:520},description:'검이 한 바퀴 돌 때마다 화면 안의 일반 적과 경험치 결정을 0.5초 동안 검 궤도 쪽으로 끌어당깁니다. 검 회전 속도가 20% 감소합니다.'},
+  {id:'bladeWalk',tree:'lance',name:'검의 산책',tier:'prismatic',vals:{intervalMs:12000,durationMs:5000,damage:1.5,range:620,cluster:170},description:'12초마다 검이 몸을 떠나 5초 동안 적이 가장 많은 곳으로 가서 1.5배 피해로 베고 돌아옵니다. 그동안 나는 검 없이 움직입니다.'},
+  {id:'bladeShards',tree:'storm',name:'칼날의 비',tier:'transcendent',vals:{intervalMs:200,power:.1,range:280,speed:640,radius:18},description:'검이 도는 동안 0.2초마다 네 방향으로 검 파편을 흩뿌려 공격력의 10% 피해를 줍니다. 같은 적은 한 번에 파편 하나의 피해만 받습니다.'},
+  {id:'planetSystem',tree:'storm',name:'공전 행성계',tier:'transcendent',vals:{planets:3,moons:2,planetPower:.2,moonPower:.075,planetScale:.42,moonScale:.26,planetOrbit:.62,moonOrbit:.3},description:'본체 검 주위를 작은 검 3자루가 돌고, 작은 검마다 더 작은 검 2자루가 돕니다. 작은 검과 더 작은 검은 각각 공격력의 20%와 7.5% 피해를 줍니다.'},
+  {id:'eraserSword',tree:'lance',name:'지우개 검',tier:'transcendent',vals:{intervalMs:250,durationMs:1000,damage:.15,max:3},description:'검에 닿은 적 투사체, 장판, 말뚝, 알을 지웁니다. 0.25초마다 하나를 지울 수 있으며, 지울 때마다 1초 동안 검 피해가 +15% 증가합니다. 검 피해는 최대 +45%까지 증가합니다.'},
+  {id:'mirrorGiant',tree:'titan',name:'거울 세계의 검',tier:'prismatic',vals:{power:1,length:2.4,width:90,delayMs:250},description:'검이 한 바퀴 돌 때마다 화면 반대편 대칭 위치에 거대 검이 나타나 한 번 베어 공격력의 100% 피해를 줍니다.'},
+  {id:'reflexSplit',tree:'lance',name:'반사 신경 1000%',tier:'transcendent',vals:{count:3,power:.75,spread:.4,speed:560,flightMs:1300},description:'검으로 적 투사체를 치면 3개로 갈라져 적에게 되돌아갑니다. 갈라진 투사체마다 공격력의 75% 피해를 줍니다.'},
+  {id:'blackHoleTip',tree:'lance',name:'블랙홀 칼끝',tier:'transcendent',vals:{durationMs:2000,intervalMs:250,power:.3,radius:210,pull:160,pullMs:50,cooldownMs:4000},description:'검 끝으로 적을 처치하면 그 자리에 2초 동안 블랙홀이 열려 주변 적을 빨아들이고 0.25초마다 공격력의 30% 피해를 줍니다(4초에 한 번).'},
+  {id:'lightTrail',tree:'lance',name:'빛의 궤적',tier:'transcendent',vals:{durationMs:2000,power:.75,intervalMs:1000,width:46,segmentMs:120},description:'검이 스친 자리에 2초 동안 빛의 선이 남습니다. 빛의 선을 밟은 적에게 공격력의 75% 피해를 주며, 같은 적에게는 1초에 한 번 적용됩니다.'},
+  {id:'critBlessing',tree:'titan',name:'치명타의 축복',tier:'transcendent',vals:{chance:1,damage:.5},description:'치명타 확률이 100%가 되고, 원래 치명타 확률 1%마다 치명타 피해가 +0.5% 증가합니다.'},
+  {id:'nukeChain',tree:'storm',name:'핵폭발 연쇄',tier:'transcendent',vals:{power:.5,radius:110,scale:1.3,chains:3},description:'적을 처치하면 폭발해 주변에 공격력의 50% 피해를 줍니다. 폭발로 적을 처치하면 반경과 피해가 1.3배인 폭발이 이어지며, 최대 3번 연쇄됩니다.'},
+  {id:'damageCompound',tree:'titan',name:'피해량 복리',tier:'transcendent',vals:{step:1.075,max:1.75,windowMs:1000},description:'같은 적을 1초 안에 다시 맞힐 때마다 그 적에게 주는 피해가 1.075배씩 곱해져 최대 1.75배까지 쌓입니다. 1초 동안 그 적을 맞히지 못하면 초기화됩니다.'},
+  {id:'deathDomino',tree:'titan',name:'죽음의 도미노',tier:'prismatic',vals:{intervalMs:1500,range:900},description:'적을 처치하면 체력이 가장 낮은 다른 일반 적 1명도 함께 쓰러집니다. 1.5초마다 발동합니다.'},
+  {id:'heavenSmite',tree:'titan',name:'천벌',tier:'transcendent',vals:{intervalMs:3000,hp:.04,bossPower:2.5,range:900,delayMs:350,radius:60},description:'3초마다 화면에서 체력이 가장 많은 적에게 황금 검이 떨어져 최대 체력의 4% 피해를 줍니다(보스는 공격력의 250%까지).'},
+  {id:'doomRoulette',tree:'storm',name:'파멸의 룰렛',tier:'transcendent',vals:{intervalMs:5000,min:.05,max:2.5,range:900,targets:40},description:'5초마다 화면 안 모든 적에게 공격력의 5%~250% 사이 무작위 피해를 줍니다.'},
+  {id:'painEcho',tree:'resolve',name:'고통의 메아리',tier:'transcendent',vals:{share:.15,delayMs:1000,echoes:3,max:240},description:'적에게 준 피해의 15%가 1초, 2초, 3초 뒤에 각각 다시 들어갑니다. 메아리 피해로는 다시 발동하지 않습니다.'},
+  {id:'bossPunch',tree:'titan',name:'보스 원펀맨',tier:'transcendent',vals:{max:50,power:.15},description:'일반 적을 처치할 때마다 1회 중첩되며 최대 50회 중첩됩니다. 보스를 처음 때릴 때 중첩을 모두 써서 중첩 1회당 공격력의 15% 피해를 줍니다.'},
+  {id:'bloodStorm',tree:'titan',name:'피의 폭풍',tier:'prismatic',vals:{targets:3,range:320,intervalMs:1000,bleed:.25},description:'출혈 중인 적을 때리면 주변 적 최대 3명에게 같은 출혈을 옮깁니다(1초에 한 번). 출혈 피해가 +25% 증가합니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
@@ -559,13 +584,14 @@ function modifiers(owned) {
   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
   const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
-  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist'))*scale('titanForm','movement');
+  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0))*scale('titanForm','movement');
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
-  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin)*scale('disarm','spin'),
+  const blessed=has('critBlessing')&&!steady,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
+  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin)*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin'),
     hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
-    lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length'),
-    length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length'), width:scale('titanForm','width'),
+    lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
+    length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width'),
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
@@ -579,8 +605,8 @@ function modifiers(owned) {
     movement,
     damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
-    swordCrit, critChance:convertedCrit||steady?0:swordCrit, allCritChance,
-    critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage'),
+    swordCrit, critChance:blessed?0:convertedCrit||steady?0:swordCrit, allCritChance:blessed?v('critBlessing').chance:allCritChance,
+    critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0),
     blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit'),
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,

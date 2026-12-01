@@ -86,6 +86,11 @@ const OVERRIDES={
   bombMania:{crowd:true},waveShot:{crowd:true},meteorFall:{crowd:true,far:true},tauntFlag:{crowd:true},duelArena:{boss:true},endlessTurret:{crowd:true},mirrorShard:{crowd:true,bigHit:true},shockAbsorb:{skills:['reverse','thrust'],cooldowns:true,crowd:true,bigHit:true},
   portal:{crowd:true},skillCopy:{skills:['reverse','thrust'],spells:['smite'],cooldowns:true,crowd:true},perfectTiming:{skills:['reverse','thrust'],cooldowns:true,crowd:true},bladeFall:{crowd:true},soulBond:{crowd:true},
   igniteBurst:{crowd:true},snowRaid:{crowd:true},anchorBlast:{augments:['lifeAnchor'],nearDeath:true,crowd:true},oathReturn:{augments:['oath'],nearDeath:true,crowd:true},
+  allSwords:{enemyLowHp:.12,crowd:true},screenSword:{crowd:true},fanBlade:{crowd:true},bodyBlade:{crowd:true},splitClones:{crowd:true},reverseTwin:{crowd:true},rubberBlade:{crowd:true,far:true},
+  gravityGod:{crowd:true,far:true},bladeWalk:{crowd:true,far:true},bladeShards:{crowd:true},planetSystem:{crowd:true},eraserSword:{crowd:true,shooters:true},mirrorGiant:{crowd:true},
+  reflexSplit:{crowd:true,shooters:true},blackHoleTip:{enemyLowHp:.12,crowd:true},lightTrail:{crowd:true},critBlessing:{crowd:true},nukeChain:{enemyLowHp:.12,crowd:true},
+  damageCompound:{boss:true},deathDomino:{enemyLowHp:.12,crowd:true},heavenSmite:{crowd:true,boss:true,far:true},doomRoulette:{crowd:true},painEcho:{crowd:true},
+  bossPunch:{boss:true,enemyLowHp:.12,crowd:true},bloodStorm:{augments:['critEdge','bleedingEdge'],crowd:true},
 };
 
 function fromDescription(text=''){

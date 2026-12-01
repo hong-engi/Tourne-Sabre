@@ -26,6 +26,7 @@ export function nearestEnemy(player,range){
   for(const e of world.enemies){if(!(e.hp>0))continue;const d=Math.hypot(e.x-player.pos.x,e.y-player.pos.y);if(d<range+(e.r||0)&&d<bd){bd=d;best=e;}}
   return best;
 }
+export function liveEnemies(){return world.enemies;}
 export function enemyById(id){return world.enemies.find(e=>e.id===id&&e.hp>0)||null;}
 export function nearestGap(pos){
   let best=Infinity;
@@ -320,6 +321,21 @@ export function applyBookResult(player,result,now){
   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
   if(f.lunge)s.lungeUntil=now+f.lunge;
+  if(f.soul&&mod.own.allSwords){
+    const v=V.allSwords;
+    s.soulSwords=(s.soulSwords||[]).filter(g=>g.until>now);
+    for(let i=0;i<f.soul;i++)s.soulSwords.push({until:now+v.durationMs});
+    if(s.soulSwords.length>v.max)s.soulSwords.splice(0,s.soulSwords.length-v.max);
+  }
+  if(Array.isArray(f.splitAt)&&mod.own.splitClones){
+    const v=V.splitClones;
+    s.splitCl=(s.splitCl||[]).filter(g=>g.until>now);
+    for(const p of f.splitAt){
+      if(s.splitCl.length>=v.max)s.splitCl.shift();
+      const slot=Array.from({length:v.max},(_,i)=>i).find(i=>!s.splitCl.some(g=>g.slot===i));
+      s.splitCl.push({slot,x:p.x,y:p.y,angle:0,born:now,until:now+v.durationMs});
+    }
+  }
   if(Array.isArray(f.frag)){
     const v=V.splitFragments;
     s.fragments=(s.fragments||[]).filter(g=>g.until>now);
