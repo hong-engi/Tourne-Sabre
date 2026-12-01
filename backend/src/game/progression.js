@@ -165,6 +165,7 @@ function chooseSync(id, augment) {
   }
   const prevHpmax = p.hpmax;
   p.augments = [...p.augments, augment];
+  p.loadout = rules.learnedSkills(p.loadout, p.augments);
   const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p)).hpmax;
   p.hpmax = hpmax;
   if (p.augmentOffer.boss) p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);

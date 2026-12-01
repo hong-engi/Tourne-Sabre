@@ -1,5 +1,4 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {SKILLS} from './skills';
 import SkillIcon from './SkillIcon';
 import SkillTooltip from './SkillTooltip';
 import ChargePips from './ChargePips';
@@ -147,8 +146,8 @@ export function sortByAutoCast(items, autoCast) {
     .map(entry => entry.item);
 }
 
-export default function TouchControls({skills, autoCast, onActivate, onMove, paused, movePaused}) {
-  const list = skills && skills.length ? skills : SKILLS;
+export default function TouchControls({skills, autoCast, onActivate, onToggleAuto, onMove, paused, movePaused}) {
+  const list = skills || [];
   const lastCastRef = useRef({});
 
   const castByPointer = (event, code, blocked) => {
@@ -168,7 +167,19 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
   };
 
   const spells = sortByAutoCast(list.filter(spec => spec.spell), autoCast);
-  const mainSkills = sortByAutoCast(list.filter(spec => !spec.spell), autoCast);
+  const mainSkills = list.filter(spec => !spec.spell);
+
+  // Skills auto-cast: a small tile with the cooldown, nothing to press.
+  const renderSkill = spec => {
+    const remaining = spec.remaining || 0;
+    const state = paused ? 'paused' : spec.active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
+    return (
+      <span key={spec.code} className={`touch-skill-tile skill-${state}`} data-state={state} title={`${spec.name} (자동 시전)`} aria-label={`${spec.name} (자동 시전)`} role="img">
+        <SkillIcon id={spec.icon || spec.id} code={spec.code} />
+        {state === 'cooldown' && <span className="touch-skill-count">{Math.ceil(remaining / 1000)}</span>}
+      </span>
+    );
+  };
 
   const renderButton = spec => {
     const skill = skills && skills.find(s => s.code === spec.code);
@@ -234,8 +245,13 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
     <div className="touch-controls">
       <TouchJoystick disabled={!!movePaused} onMove={onMove} />
       <section className="touch-skill-pad" aria-label="전투 스킬">
-        <div className="touch-skill-row touch-spell-row" aria-label="주문">{spells.map(renderButton)}</div>
-        <div className="touch-skill-row touch-main-row" aria-label="기본 스킬">{mainSkills.map(renderButton)}</div>
+        <div className="touch-skill-row touch-spell-row" aria-label="주문">{spells.map(spec => (
+          <span key={spec.code} className="touch-spell-wrap">
+            {renderButton(spec)}
+            {onToggleAuto && <button type="button" className={`skill-auto-toggle${autoCast && autoCast[spec.code] ? ' skill-auto-toggle-on' : ''}`} aria-pressed={!!(autoCast && autoCast[spec.code])} aria-label={`${spec.name} 자동 시전`} onClick={() => onToggleAuto(spec.code)}>{autoCast && autoCast[spec.code] ? '자동' : '수동'}</button>}
+          </span>
+        ))}</div>
+        {mainSkills.length > 0 && <div className="touch-skill-row touch-main-row touch-auto-row" aria-label="자동 스킬">{mainSkills.map(renderSkill)}</div>}
       </section>
     </div>
   );

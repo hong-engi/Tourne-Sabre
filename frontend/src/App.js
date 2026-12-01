@@ -78,6 +78,9 @@ export default function App() {
     saveAutoCast(next);
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
   }, []);
+  const toggleSpellAuto = useCallback(code => {
+    handleAutoCastChange({...autoCast, [code]: !autoCast[code]});
+  }, [autoCast, handleAutoCastChange]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -243,8 +246,8 @@ export default function App() {
     </div>}
 
     {active && hud && (touchMode
-      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={onJoystickMove} onActivate={activateSkill}/>
-      : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
+      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={onJoystickMove} onActivate={activateSkill} onToggleAuto={toggleSpellAuto}/>
+      : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill} onToggleAuto={toggleSpellAuto}/>
     )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">
       {hud.threat&&<div className="threat-hud" title="레벨에 따라 적이 강해집니다"><span>위협 {hud.threat.level}</span><span>{isPvp ? '주변 최대 레벨 기준' : '내 레벨 기준'}</span></div>}

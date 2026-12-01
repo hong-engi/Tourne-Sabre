@@ -2,9 +2,9 @@
 // production named-export check after Babel inserts ES helper imports.
 const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById}=require('./skillCasts');
-// Q W E R hold any four different skills from SKILL_DEFS; D and F hold the
-// two spells the player brought. Skill state is keyed by skill id, so an
-// augment such as "찌르기 피해" follows the skill to whichever key it sits on.
+// Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
+// addressed as `skill:<id>`. D and F hold the two spells the player brought.
+// The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
 export const SLOTS = [
   {code:'KeyQ',key:'Q'},{code:'KeyW',key:'W'},{code:'KeyE',key:'E'},{code:'KeyR',key:'R'},
   {code:'KeyD',key:'D',spell:true},{code:'KeyF',key:'F',spell:true},
@@ -12,8 +12,9 @@ export const SLOTS = [
 export const SKILL_KEYS = SLOTS.slice(0,4);
 export const SPELL_KEYS = SLOTS.slice(4);
 const skillDef=id=>SKILL_DEFS.find(s=>s.id===id);
-// The default bar, shown before the first status update.
-export const SKILLS = DEFAULT_SKILLS.map((id,i)=>({...skillDef(id),...SKILL_KEYS[i],icon:id}));
+export const SKILL_CODE='skill:';
+export const skillCode=id=>SKILL_CODE+id;
+export const isSkillCode=code=>typeof code==='string'&&(code.startsWith(SKILL_CODE)||SKILL_KEYS.some(k=>k.code===code));
 // Reverse whips the blade through one full turn in the new direction within
 // Q_SPIN_MS, then the blade keeps turning that way at its normal speed.
 export const Q_SPIN_MS=skillDef('reverse').duration;
@@ -78,9 +79,14 @@ export function setSkillPause(player,paused,now) {
   player.augmentPaused=!!paused;
 }
 export function skillFor(player,code) {
+  const owned=player.loadout||DEFAULT_SKILLS;
+  if (typeof code==='string'&&code.startsWith(SKILL_CODE)) {
+    const id=code.slice(SKILL_CODE.length);
+    return owned.includes(id)?skillDef(id)||null:null;
+  }
   const slot=SKILL_KEYS.findIndex(k=>k.code===code);
   if (slot<0) return null;
-  return skillDef((player.loadout||DEFAULT_SKILLS)[slot]) || null;
+  return skillDef(owned[slot]) || null;
 }
 export function spellFor(player,code) {
   const slot=SPELL_KEYS.findIndex(k=>k.code===code);
@@ -222,7 +228,6 @@ function recharge(player,now) {
     if(s.charges<max)s.cooldowns.thrust+=count*cooldown;
   }
 }
-const TURRET_CHARGES=V.turretTwin.charges;
 function dashCharges(player,now) {
   const s=player.skills,cooldown=cooldownOf(player,'dash'),max=V.dashCharge.charges;
   const c=s.dashStock||(s.dashStock={left:max,next:0});
@@ -238,15 +243,6 @@ function blinkCharges(player,now,cooldown) {
   if (c.left<max && now>=c.next) {
     const count=1+Math.floor((now-c.next)/cooldown);
     c.left=Math.min(max,c.left+count);c.next+=count*cooldown;
-  }
-  return c;
-}
-function turretCharges(player,now) {
-  const s=player.skills,cooldown=cooldownOf(player,'turret');
-  const c=s.turretStock||(s.turretStock={left:TURRET_CHARGES,next:0});
-  if (c.left<TURRET_CHARGES && now>=c.next) {
-    const count=1+Math.floor((now-c.next)/cooldown);
-    c.left=Math.min(TURRET_CHARGES,c.left+count);c.next+=count*cooldown;
   }
   return c;
 }
@@ -321,9 +317,6 @@ export function activate(player,code,now) {
   recharge(player,now);
   // The reverse slash needs the sword in hand: no 역회전 while the boomerang flies.
   if (id==='reverse' && boomerangOut(player,now)) return false;
-  // 포병대: the turret keeps two charges; only an empty stock means "cooling down".
-  const turretStock=id==='turret'&&mod.turretTwin&&!player.noCooldown?turretCharges(player,now):null;
-  if (turretStock) s.cooldowns.turret=turretStock.left>0?0:turretStock.next;
   const dashStock=id==='dash'&&mod.own.dashCharge&&!player.noCooldown?dashCharges(player,now):null;
   if (dashStock) s.cooldowns.dash=dashStock.left>0?0:dashStock.next;
   let lastCharge=false;
@@ -342,11 +335,8 @@ export function activate(player,code,now) {
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
-    s.cooldowns[id]=player.noCooldown?0:now+dur+cooldownOf(player,id);
-    if (turretStock) {
-      if (turretStock.left===TURRET_CHARGES) turretStock.next=now+dur+cooldownOf(player,'turret');
-      turretStock.left--;s.cooldowns.turret=turretStock.left>0?0:turretStock.next;lastCharge=turretStock.left===0;
-    }
+    // 포병대: the turret cooldown runs from the cast, so two turrets can stand at once.
+    s.cooldowns[id]=player.noCooldown?0:now+(id==='turret'&&mod.turretTwin?0:dur)+cooldownOf(player,id);
     if (dashStock) {
       if (dashStock.left===V.dashCharge.charges) dashStock.next=now+dur+cooldownOf(player,'dash');
       dashStock.left--;s.cooldowns.dash=dashStock.left>0?0:dashStock.next;lastCharge=dashStock.left===0;
@@ -687,10 +677,6 @@ function chargeInfo(player,spec,now,mod,cooldown) {
     max=V.dashCharge.charges;const t=state.dashStock||{left:max,next:0};
     c=t.left;at=t.next;
     if (c<max&&now>=at) {const n=1+Math.floor((now-at)/cooldown);c=Math.min(max,c+n);at+=n*cooldown;}
-  } else if (spec.id==='turret' && mod.turretTwin) {
-    max=TURRET_CHARGES;const t=state.turretStock||{left:max,next:0};
-    c=t.left;at=t.next;
-    if (c<max&&now>=at) {const n=1+Math.floor((now-at)/cooldown);c=Math.min(max,c+n);at+=n*cooldown;}
   } else return null;
   if (player.noCooldown) return {charges:max,maxCharges:max,chargeRemaining:0};
   return {charges:c,maxCharges:max,chargeRemaining:c<max&&at?Math.max(0,at-now):0};
@@ -699,8 +685,9 @@ export function skillSnapshot(player,now) {
   now=player.skills.pauseAt??now;
   recharge(player,now);
   const state=player.skills,mod=modifiers(player.augments);
-  const skills=SKILL_KEYS.map(slot=>{
-    const spec=skillFor(player,slot.code),patched=specFor(spec.id,player.augments);
+  const skills=(player.loadout||DEFAULT_SKILLS).filter(id=>skillDef(id)).map(id=>{
+    const slot={code:skillCode(id),key:''};
+    const spec=skillDef(id),patched=specFor(spec.id,player.augments);
     const cooldown=patched?cooldownOf(player,spec.id)*(patched.cooldown/spec.cooldown):cooldownOf(player,spec.id),duration=durationOf(player,spec.id,now);
     const activeRemaining=Math.max(0,(state.until[spec.id]||0)-now);
     const ch=chargeInfo(player,spec,now,mod,cooldown);
@@ -727,27 +714,42 @@ export function skillSnapshot(player,now) {
   }).filter(Boolean);
   return [...skills,...spells];
 }
-// Directional attacks wait on auto-cast until an enemy is within reach, then fire at it.
+// Skills always auto-cast: each waits until an enemy is within its reach, then
+// faces it and fires. Spells auto-cast only when the player turned that on.
+const SELF_REACH={reverse:40,accel:120,twinBlade:120,parryStance:80};
+function fxReach(spec) {
+  let best=0;
+  for (const f of spec.fx||[]) {
+    best=Math.max(best,f.range||0,(f.off||0)+(f.len||0),f.flight?f.flight.range+(f.r||0):f.r||0);
+  }
+  return best;
+}
 function autoAimRange(player,id) {
   const mod=modifiers(player.augments),blade=(player.r||0)+(player.sw_r||0)+(player.sw_h||0);
   if (id==='thrust') return blade+skillDef('thrust').distance*mod.reach;
   if (id==='dash') return skillDef('dash').distance*mod.momentum+blade;
   if (id==='boomerang') return Math.min(650,skillDef('boomerang').distance*mod.longThrow)+blade;
+  if (id==='giant') return (player.r||0)+(player.sw_r||0)+(player.sw_h||0)*skillDef('giant').lengthScale+40;
+  if (id==='turret') return 400;
+  if (id==='slam') return skillDef('slam').radius;
+  if (SELF_REACH[id]!=null) return blade+SELF_REACH[id];
+  const spec=specFor(id,player.augments);
+  if (spec) return fxReach(spec)||blade+120;
   return null;
 }
 export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
-  if (!player || player.hp<=0 || player.augmentPaused || !autoCast) return [];
+  if (!player || player.hp<=0 || player.augmentPaused) return [];
   const snap=skillSnapshot(player,now);
   const codes=[];
   for (const item of snap) {
-    if (!autoCast[item.code]) continue;
+    if (item.spell && !(autoCast&&autoCast[item.code])) continue;
     if (item.remaining>0||item.locked) continue;
     const spec=specFor(item.id,player.augments);
     if (spec && spec.pveOnly && player.mode==='pvp') continue;
     if (item.id==='thrust' && item.active) continue;
     if (spec && spec.charges && item.active) continue;
     if (now-(lastAutoCastAt[item.code]||0)<250) continue;
-    const range=autoAimRange(player,item.id);
+    const range=item.spell&&!['markShot'].includes(item.id)?null:autoAimRange(player,item.id);
     if (range!=null) {
       if (!aimNearest(player,range)) continue;
       if (item.id==='thrust') player.sw_angle=angleFacing(player.skills.facing);

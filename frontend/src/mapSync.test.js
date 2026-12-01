@@ -37,25 +37,6 @@ test('compactPlayerSync strips heavy local-only fields like swordPoses and skill
   expect(compact.lastPvpHit).toBeUndefined();
 });
 
-test('an augment snapshot grants new thrust charges without resetting the active cooldown', () => {
-  const state = new MapState();
-  const p = new Player('Hero');
-  p.skills = createSkills();
-  p.skills.charges = 0;
-  p.skills.cooldowns.thrust = 5000;
-  const apply = augments => state.applyRecord(p, { augments, hp: 100 });
-
-  apply(['reach']);
-  expect(p.skills.charges).toBe(1);
-  apply(['reach']);
-  expect(p.skills.charges).toBe(1);
-  apply(['reach', 'reach', 'pierce', 'twin']);
-  expect(p.skills.charges).toBe(5);
-  expect(p.skills.cooldowns.thrust).toBe(5000);
-  apply(['reach']);
-  expect(p.skills.charges).toBe(5);
-});
-
 test('compactPlayerSync omits false combatState flags and attackEnemies runs at 50ms cadence', async () => {
   const p = new Player('Hero');
   p.skills = createSkills();

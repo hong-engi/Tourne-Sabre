@@ -1,5 +1,7 @@
 import React,{useState,useRef,useEffect} from 'react';
-const {TREES,TIERS,AUGMENTS,rank,stackMax,offerCount}=require('./gameRules');
+import SkillIcon from './SkillIcon';
+const rules=require('./gameRules');
+const {TREES,TIERS,AUGMENTS,rank,stackMax,offerCount}=rules;
 
 const find=id=>AUGMENTS.find(a=>a.id===id);
 const treeOf=a=>TREES.find(t=>t.id===a.tree)||TREES[0];
@@ -30,13 +32,20 @@ export function StackSlots({count,max,small=false}){
   </span>;
 }
 
+const SKILL_ICON_IDS=new Set(rules.SKILLS.map(s=>s.id));
+// Skill upgrades and 스킬 카드 show the skill they belong to.
+function cardSkills(a){
+  if(a.learn)return [a.learn];
+  return rules.upgradeTargets(a).filter(id=>SKILL_ICON_IDS.has(id)).slice(0,2);
+}
 function AugmentCard({augment,owned,disabled,onClick,hotkey}){
   const tree=treeOf(augment),tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const max=stackMax(augment);
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
     <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span><PixelGem tier={tier.id}/>{tier.name}</span></span>
-    <span className="augment-card-name">{augment.name}</span>
+    {cardSkills(augment).length>0&&<span className="augment-card-skills" aria-hidden="true">{cardSkills(augment).map(id=><SkillIcon key={id} id={id}/>)}</span>}
+    <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     <span className="augment-card-description">{augment.description}</span>
     {hotkey&&<kbd className="augment-hotkey" aria-hidden="true">{hotkey}</kbd>}
     {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}

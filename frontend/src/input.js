@@ -1,9 +1,12 @@
-const GAME_CODES = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyW','KeyE','KeyR','KeyD','KeyF']);
-export function bindGameInput(target, isPlaying, onSkill) {
+// Skills auto-cast, so the game only listens to D/F. The Labs still cast
+// skills by hand on Q/W/E/R.
+const GAME_CODES = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyD','KeyF']);
+export const LAB_CODES = new Set([...GAME_CODES,'KeyQ','KeyW','KeyE','KeyR']);
+export function bindGameInput(target, isPlaying, onSkill, codes = GAME_CODES) {
   const keys = {};
   const blur = () => Object.keys(keys).forEach(key => delete keys[key]);
   const keydown = event => {
-    if (!isPlaying() || !GAME_CODES.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!isPlaying() || !codes.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.closest && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
     event.preventDefault();
     const held = keys[event.code];

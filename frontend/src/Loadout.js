@@ -86,8 +86,9 @@ function SkillPicker({slot,loadout,onPick,onClose}) {
 export default function Loadout({loadout,onChange,disabled}) {
   const [open,setOpen]=useState(null);
   return <div className="loadout">
-    <div className="loadout-label" id="loadout-label">LOADOUT <span>· 칸을 눌러 스킬 바꾸기</span></div>
+    <div className="loadout-label" id="loadout-label">주문 <span>· 칸을 눌러 바꾸기 · 스킬은 증강으로 얻고 자동 시전</span></div>
     <div className="loadout-slots" role="group" aria-labelledby="loadout-label">{SLOTS.map((slot,i)=>{
+      if (!slot.spell) return null;
       const def=defAt(loadout,i);
       return <button type="button" key={slot.code} className={`loadout-slot${slot.spell?' loadout-spell':''}`} disabled={disabled}
         aria-haspopup="dialog" aria-label={`${slot.key}: ${def.name} — 바꾸기`} title={def.description} onClick={()=>setOpen(i)}>

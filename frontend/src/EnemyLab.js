@@ -5,7 +5,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
-import {bindGameInput} from './input';
+import {bindGameInput,LAB_CODES} from './input';
 import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
@@ -184,7 +184,7 @@ export default function EnemyLab(){
     resetEffects();
     const input=bindGameInput(window,()=>true,code=>{
       if(meRef.current)activate(meRef.current,code,performance.now());
-    });
+    },LAB_CODES);
     keysRef.current=input.keys;
     return ()=>{input.dispose();keysRef.current={};};
   },[selected,playable]);

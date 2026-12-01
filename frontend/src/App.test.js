@@ -2,7 +2,7 @@ import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import App from './App';
 import {makePlayer, activateSkill, setManualPause, sendPlaytestMemo, captureScreenshot} from './canvas';
 import {DEFAULT_SKILLS, DEFAULT_SPELLS} from './gameRules';
-const defaults = {skills: DEFAULT_SKILLS, spells: DEFAULT_SPELLS};
+const defaults = {skills: [], spells: DEFAULT_SPELLS};
 
 jest.mock('./canvas', () => {
   const React = require('react');
@@ -39,8 +39,6 @@ test('a blank name joins with a random adjective+noun nickname and allows re-ent
   await waitFor(() => expect(screen.queryByLabelText('CHOOSE YOUR NAME')).not.toBeInTheDocument());
   expect(makePlayer).toHaveBeenCalledWith('fluffybunny', defaults, 'pve', false);
   expect(screen.getByRole('region', {name:'전투 스킬'})).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', {name:'Q 역회전 베기'}));
-  expect(activateSkill).toHaveBeenCalledWith('KeyQ');
   expect(screen.queryByRole('progressbar', {name: 'Health'})).not.toBeInTheDocument();
   expect(screen.queryByRole('region', {name: 'Player status'})).not.toBeInTheDocument();
   expect(screen.getByRole('progressbar', {name: 'Experience'})).toHaveAttribute('aria-valuemax', '230');
@@ -71,7 +69,7 @@ test('keeps the join form available when the backend rejects entry and supports 
   fireEvent.click(screen.getByRole('button', {name: /PvP 멀티/i}));
   fireEvent.change(screen.getByLabelText('CHOOSE YOUR NAME'), {target: {value: '  Sabre  '}});
   fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
-  expect(makePlayer).toHaveBeenCalledWith('Sabre', defaults, 'pvp', false);
+  expect(makePlayer).toHaveBeenCalledWith('Sabre', {skills: DEFAULT_SKILLS, spells: DEFAULT_SPELLS}, 'pvp', false);
   expect(await screen.findByRole('alert')).toHaveTextContent('unavailable');
   expect(screen.getByRole('button', {name: /enter the arena/i})).toBeEnabled();
 });

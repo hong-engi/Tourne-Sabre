@@ -35,18 +35,19 @@ test('every level-up gives an augment pick',()=>{
  assert.deepEqual([2,4,5,6,7,8,9,10,11].map(rules.xpForLevel),[80,470,810,1260,1840,2560,3400,4360,5440]);
  for(let l=1;l<40;l++){assert.equal(rules.levelForXp(rules.xpForLevel(l)),l);if(l>1)assert.equal(rules.levelForXp(rules.xpForLevel(l)-1),l-1);}
 });
+const FOUR={skills:['reverse','giant','accel','thrust','dash','slam','turret','twinBlade'],spells:['blink','heal']};
 test('an offer always shows three cards, topping up a short tier from the next tiers',()=>{
  const trans=rules.AUGMENTS.filter(a=>a.tier==='transcendent'&&!a.requires&&!a.requiresAll&&!a.needsAugment);
  const owned=trans.slice(1).map(a=>a.id);
  for(let i=0;i<50;i++){
-  const random=seeded(100+i),o=rules.rollOffer(owned,()=>i%2?random():.999,undefined,{},20);
+  const random=seeded(100+i),o=rules.rollOffer(owned,()=>i%2?random():.999,FOUR,{},20);
   assert.equal(o.options.length,3,JSON.stringify(o));
   assert.equal(new Set(o.options).size,3);
   assert.ok(o.options.every(id=>!owned.includes(id)));
  }
- const o=rules.rollOffer(owned,()=>.999,undefined,{},20);
+ const o=rules.rollOffer(owned,()=>.999,FOUR,{},20);
  assert.equal(o.tier,'transcendent');assert.equal(o.options[0],trans[0].id);
- const swapped=rules.rerollOffer(owned,o,1,()=>0);
+ const swapped=rules.rerollOffer(owned,o,1,()=>0,FOUR);
  assert.ok(swapped);assert.notEqual(swapped.options[1],o.options[1]);
  assert.equal(rules.AUGMENTS.find(a=>a.id===swapped.options[1]).tier,rules.AUGMENTS.find(a=>a.id===o.options[1]).tier,'a filled card rerolls within its own tier');
 });
@@ -56,7 +57,7 @@ test('skill augments are offered only to players who brought that skill',()=>{
  for(let i=0;i<400;i++)for(const pity of [{},{gold:20},{prismatic:40},{gold:20,prismatic:40}])(rules.rollOffer([],()=>random(),kit,pity)?.options||[]).forEach(id=>offered.add(id));
  for(const id of ['cyclone','duration','reach','pierce','chain','tempest','quake','twin','execute','blinkStrike','wildfire','frenzy','mirror','pursuit'])assert.ok(!offered.has(id),id);
  for(const id of ['momentum','longThrow','turretTwin','aftershock','mirrorDash','pursuitDash'])assert.ok(offered.has(id),id);
- assert.deepEqual(rules.validSkills(['dash','dash','slam','turret']),rules.DEFAULT_SKILLS,'four different skills');
+ assert.deepEqual(rules.validSkills(['dash','dash','slam','turret']),['dash','slam','turret'],'duplicates are dropped');
  assert.deepEqual(rules.validSkills(['dash','twinBlade','slam','turret']),['dash','twinBlade','slam','turret']);
 });
 test('skill blades only count for players who brought the skill, with server-owned power',()=>{
@@ -241,4 +242,21 @@ test('turret copies cast expansion skills with their exclusive augments at the t
  assert.ok(zones.length>=1&&zones.every(z=>z.len===640),'exclusive augment patches the slash');
  assert.ok(zones.every(z=>z.x===900&&z.base===10),'all effects originate at the turret and deal 100%');
  const count=a.zones.length;a.attack({...q,poses:[pose],bursts:[burst]},1050);assert.equal(a.zones.length,count,'turret cooldown enforced');
+});
+test('below the skill cap every offer ends with a 스킬 카드, and upgrades per skill stop at 3',()=>{
+ const kit={skills:['thrust'],spells:['blink','heal']};
+ for(let i=0;i<30;i++){
+  const o=rules.rollOffer([],seeded(500+i),kit,{},5);
+  assert.equal(o.options.length,4);
+  const learn=o.options[3];assert.ok(learn.startsWith('learn_'));assert.ok(learn!=='learn_thrust','a skill already held is not offered again');
+ }
+ const full={skills:['reverse','giant','accel','thrust'],spells:['blink','heal']};
+ assert.ok(rules.rollOffer([],seeded(7),full,{},5).options.every(id=>!id.startsWith('learn_')));
+ assert.equal(rules.skillCap([]),4);assert.equal(rules.skillCap(['skillSlots6']),6);assert.equal(rules.skillCap(['skillSlots6','skillSlots8']),8);
+ assert.deepEqual(rules.learnedSkills([],['learn_thrust','haste','learn_dash']),['thrust','dash']);
+ const owned=['xQ02','thrustPierce','execute','pursuit'].filter(id=>rules.upgradeTargets(rules.AUGMENTS.find(a=>a.id===id)).includes('thrust')).slice(0,3);
+ assert.equal(owned.length,3);
+ const seen=new Set();
+ for(let i=0;i<300;i++)for(const pity of [{},{gold:20}])(rules.rollOffer(owned,seeded(900+i),full,pity,5)?.options||[]).forEach(id=>seen.add(id));
+ assert.ok(!seen.has('twin')&&!seen.has('reach'),'a skill with 3 upgrades gets no more');
 });

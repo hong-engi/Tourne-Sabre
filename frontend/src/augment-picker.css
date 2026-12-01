@@ -142,3 +142,6 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
   box-shadow:0 calc(-1*var(--px)) 0 #4f7264,0 var(--px) 0 #4f7264,calc(-1*var(--px)) 0 0 #4f7264,var(--px) 0 0 #4f7264,inset 0 calc(-1*var(--px)) 0 #00000080; }
 button.augment-card:hover:not(:disabled) .augment-hotkey, button.augment-card:focus-visible .augment-hotkey { color:var(--ink); background:var(--tier-color); }
 .touch-ui .augment-hotkey { display:none; }
+
+.augment-card-skills { display:flex; gap:6px; margin-top:6px; }
+.augment-card-skills .skill-icon { width:32px; height:32px; margin:0; }

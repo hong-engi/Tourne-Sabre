@@ -8,7 +8,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
-import {bindGameInput} from './input';
+import {bindGameInput,LAB_CODES} from './input';
 import {activate, addKills, addBloodiedBladeKills, chainRefund, executeRefund, skillFor, spellFor} from './skills';
 import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {scenarioFor, SKILL_CODES, SPELL_CODES} from './codexScenario';
@@ -264,7 +264,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
       return id;
     };
     meRef.current.cast=cast;
-    const input=bindGameInput(window,()=>true,cast);
+    const input=bindGameInput(window,()=>true,cast,LAB_CODES);
     keysRef.current=input.keys;
     return ()=>{input.dispose();keysRef.current={};};
   },[item.id,setupKey,run]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -43,7 +43,7 @@ function createRecord(player) {
     // Regular join/sync packets cannot grant new boss rewards.
     bonusAugments: player.rejoin ? Math.max(0, Math.min(1000, Math.floor(Number(player.bonusAugments) || 0))) : 0,
     spells: rules.validSpells(player.spells),
-    loadout: rules.validSkills(player.loadout),
+    loadout: rules.learnedSkills(player.loadout, augments),
     tierPity: { gold: 0, prismatic: 0, transcendent: 0 },
     bossPity: { gold: 0, prismatic: 0, transcendent: 0 },
     bossOffersPending: 0,

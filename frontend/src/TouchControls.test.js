@@ -100,56 +100,6 @@ test('TouchJoystick tracks a single active pointer, ignores secondary touches, a
   expect(onMove).toHaveBeenLastCalledWith(0, 0);
 });
 
-test('TouchControls places DF on top row, QWER without alphabets on bottom row, and sorts manual buttons to the right', () => {
-  const p = new Player('test');
-  p.skills = createSkills();
-  p.augments = ['twin'];
-  p.skills.charges = 3;
-  const cast = jest.fn();
-  const move = jest.fn();
-  const autoCast = {KeyQ: false, KeyW: true, KeyE: false, KeyR: true, KeyD: false, KeyF: true};
-
-  const view = render(
-    <TouchControls skills={skillSnapshot(p, 0)} autoCast={autoCast} onActivate={cast} onMove={move} paused={false} movePaused={false} />
-  );
-  const pad = screen.getByRole('region', {name: '전투 스킬'});
-  expect(pad.querySelectorAll('kbd')).toHaveLength(0);
-
-  const spellRow = pad.querySelector('.touch-spell-row');
-  const mainRow = pad.querySelector('.touch-main-row');
-  const rows = [...pad.querySelectorAll('.touch-skill-row')];
-  expect(rows[0]).toBe(spellRow);
-  expect(rows[1]).toBe(mainRow);
-
-  const spellNames = within(spellRow).getAllByRole('button').map(b => b.getAttribute('aria-label'));
-  expect(spellNames).toEqual(['회복 (자동 시전)', '점멸']);
-
-  const mainNames = within(mainRow).getAllByRole('button').map(b => b.getAttribute('aria-label'));
-  expect(mainNames).toEqual(['거대 검 (자동 시전)', '찌르기 (자동 시전)', '역회전 베기', '회전 가속']);
-
-  const q = within(mainRow).getByRole('button', {name: '역회전 베기'});
-  const d = within(spellRow).getByRole('button', {name: '점멸'});
-  const r = within(mainRow).getByRole('button', {name: '찌르기 (자동 시전)'});
-
-  const pips = r.querySelector('.charge-pips');
-  expect(pips).toHaveAttribute('data-charges', '3');
-  expect(pips).toHaveAttribute('data-max', '3');
-  fireEvent.pointerDown(q, {pointerId: 4, pointerType: 'touch'});
-  fireEvent.click(q);
-  expect(cast).toHaveBeenCalledTimes(1);
-  expect(cast).toHaveBeenCalledWith('KeyQ');
-
-  fireEvent.pointerDown(d, {pointerId: 5, pointerType: 'touch'});
-  expect(cast).toHaveBeenCalledWith('KeyD');
-
-  activate(p, 'KeyQ', 100);
-  view.rerender(
-    <TouchControls skills={skillSnapshot(p, 500)} autoCast={autoCast} onActivate={cast} onMove={move} paused={false} movePaused={false} />
-  );
-  expect(screen.getByRole('button', {name: '역회전 베기'})).toHaveAttribute('data-state', 'cooldown');
-  expect(screen.getByRole('button', {name: '역회전 베기'})).toBeDisabled();
-});
-
 test('touch skill and spell controls expose their full descriptions and cooldowns on focus',()=>{
   const p=new Player('hero');p.skills=createSkills();
   render(<TouchControls skills={skillSnapshot(p,0)} onActivate={jest.fn()} onMove={jest.fn()}/>);
@@ -163,31 +113,6 @@ test('sortByAutoCast preserves relative order within auto and manual groups', ()
   const items = [{code: 'KeyQ'}, {code: 'KeyW'}, {code: 'KeyE'}, {code: 'KeyR'}];
   const sorted = sortByAutoCast(items, {KeyQ: false, KeyW: true, KeyE: false, KeyR: true});
   expect(sorted.map(i => i.code)).toEqual(['KeyW', 'KeyR', 'KeyQ', 'KeyE']);
-});
-
-test('nextAutoCastCodes fires auto-cast slots when cooldown expires and skips manual, active thrust, or paused states', () => {
-  const p = new Player('hero');
-  p.skills = createSkills();
-  const autoCast = {KeyQ: true, KeyW: false, KeyE: true, KeyR: true, KeyD: true, KeyF: false};
-
-  setWorld([]);
-  expect(nextAutoCastCodes(p, autoCast, 1000)).toEqual(['KeyQ', 'KeyE', 'KeyD']);
-  setWorld([{x: p.pos.x + 150, y: p.pos.y, r: 20, hp: 10}]);
-  expect(nextAutoCastCodes(p, autoCast, 1000)).toEqual(['KeyQ', 'KeyE', 'KeyR', 'KeyD']);
-
-  activate(p, 'KeyQ', 1000);
-  activate(p, 'KeyR', 1000);
-  // KeyQ is busy for 3300ms (300ms swing + 3000ms cooldown); KeyR (thrust) is active for 350ms.
-  expect(nextAutoCastCodes(p, autoCast, 1100)).toEqual(['KeyE', 'KeyD']);
-  // After 350ms, thrust animation ended; KeyQ still cooling until 2800.
-  p.skills.charges = 1;
-  expect(nextAutoCastCodes(p, autoCast, 1400)).toEqual(['KeyE', 'KeyR', 'KeyD']);
-  // At 4300ms, KeyQ cooldown finished so KeyQ is ready again.
-  expect(nextAutoCastCodes(p, autoCast, 4300)).toEqual(['KeyQ', 'KeyE', 'KeyR', 'KeyD']);
-
-  p.augmentPaused = true;
-  expect(nextAutoCastCodes(p, autoCast, 1900)).toEqual([]);
-  setWorld([]);
 });
 
 test('frameUpdate accepts diagonal analog joystick input and keeps facing normalized', () => {
@@ -208,37 +133,33 @@ test('arenaZoom keeps desktop at 1 and zooms out on phone viewports', () => {
   expect(arenaZoom({width: 390, height: 844})).toBe(0.55);
 });
 
-test('App lets user toggle per-slot auto-cast on the start page, persists it, and aligns mobile pad accordingly', async () => {
-  render(<App />);
-  const qAuto = screen.getByRole('button', {name: 'Q 역회전 베기 자동 시전'});
-  const dAuto = screen.getByRole('button', {name: 'D 점멸 자동 시전'});
-  expect(qAuto).toHaveAttribute('aria-pressed', 'false');
-  fireEvent.click(qAuto);
-  fireEvent.click(dAuto);
-  expect(qAuto).toHaveAttribute('aria-pressed', 'true');
-  expect(loadAutoCast()).toEqual({KeyQ: true, KeyW: false, KeyE: false, KeyR: false, KeyD: true, KeyF: false});
-  expect(setAutoCast).toHaveBeenLastCalledWith({KeyQ: true, KeyW: false, KeyE: false, KeyR: false, KeyD: true, KeyF: false});
+test('TouchControls shows spells as buttons with a manual/auto toggle and skills as passive tiles', () => {
+  const p = new Player('test');
+  p.skills = createSkills();
+  const cast = jest.fn(), toggle = jest.fn();
+  render(<TouchControls skills={skillSnapshot(p, 0)} autoCast={{KeyD: true, KeyF: false}} onActivate={cast} onToggleAuto={toggle} onMove={jest.fn()} paused={false} movePaused={false} />);
+  const pad = screen.getByRole('region', {name: '전투 스킬'});
+  expect(pad.querySelectorAll('kbd')).toHaveLength(0);
+  const mainRow = pad.querySelector('.touch-main-row');
+  expect(within(mainRow).queryAllByRole('button')).toHaveLength(0);
+  expect(within(mainRow).getAllByRole('img').map(i => i.getAttribute('aria-label'))).toEqual(['역회전 베기 (자동 시전)', '거대 검 (자동 시전)', '회전 가속 (자동 시전)', '찌르기 (자동 시전)']);
+  fireEvent.click(screen.getByRole('button', {name: '점멸 자동 시전'}));
+  expect(toggle).toHaveBeenCalledWith('KeyD');
+});
 
-  expect(screen.queryByText(/방향키로 이동/)).not.toBeInTheDocument();
-  // Settings picks the control scheme and remembers it.
-  fireEvent.click(screen.getByRole('button', {name: '설정'}));
-  expect(screen.getByRole('radio', {name: '키보드'})).toHaveAttribute('aria-checked', 'true');
-  fireEvent.click(screen.getByRole('radio', {name: '터치'}));
-  expect(screen.getByRole('radio', {name: '터치'})).toHaveAttribute('aria-checked', 'true');
-  expect(window.localStorage.getItem('tourne-sabre-control-mode')).toBe('touch');
-
-  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
-  await waitFor(() => expect(screen.getByRole('application', {name: '이동 조이스틱'})).toBeInTheDocument());
-  expect(screen.getByText('왼쪽 조이스틱을 끌어서 이동')).toBeInTheDocument();
-
-  const mainRow = screen.getByRole('region', {name: '전투 스킬'}).querySelector('.touch-main-row');
-  expect(within(mainRow).getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual([
-    '역회전 베기 (자동 시전)',
-    '거대 검',
-    '회전 가속',
-    '찌르기',
-  ]);
-
-  fireEvent.pointerDown(screen.getByRole('button', {name: '거대 검'}), {pointerId: 7, pointerType: 'touch'});
-  expect(activateSkill).toHaveBeenCalledWith('KeyW');
+test('nextAutoCastCodes always casts skills when an enemy is in reach, and spells only when toggled on', () => {
+  const p = new Player('hero');
+  p.skills = createSkills();
+  setWorld([]);
+  expect(nextAutoCastCodes(p, {}, 1000)).toEqual([]);
+  setWorld([{x: p.pos.x + 100, y: p.pos.y, r: 20, hp: 10}]);
+  const codes = nextAutoCastCodes(p, {}, 1000);
+  expect(codes).toContain('skill:thrust');
+  expect(codes).not.toContain('KeyD');
+  expect(nextAutoCastCodes(p, {KeyD: true}, 1000)).toContain('KeyD');
+  activate(p, 'skill:thrust', 1000);
+  expect(nextAutoCastCodes(p, {}, 1100)).not.toContain('skill:thrust');
+  p.augmentPaused = true;
+  expect(nextAutoCastCodes(p, {KeyD: true}, 1900)).toEqual([]);
+  setWorld([]);
 });

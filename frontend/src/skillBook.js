@@ -25,9 +25,9 @@ function hit(o){o.t='hit';return o;}
 
 const NEW_SKILLS = [
   // Q: precise strikes
-  {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,charges:3,duration:0,stunMs:1000,description:'가까운 적을 향해 X자 검흔을 긋습니다. 최대 3회 충전, 3.5초마다 1회 회복. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절합니다.',
+  {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,duration:0,stunMs:1000,description:'가까운 적을 향해 X자 검흔을 긋습니다. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절합니다.',
     fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:45*R,power:1.1})]},
-  {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,charges:3,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검마다 공격력의 50% 피해를 주고 적을 밀쳐냅니다. 최대 3회 충전, 4초마다 1회 회복.',
+  {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검마다 공격력의 50% 피해를 주고 적을 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
   {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 0.6초 동안 준비한 뒤 앞쪽을 크게 벱니다. 공격력의 500% 피해, 맞은 적은 3초 기절. 대기시간 8초.',
     speed:[0,600],fx:[hit({shape:'line',at:'self',len:320,w:110,delay:600,power:5,status:{stun:3000},warn:true})]},
@@ -154,17 +154,17 @@ const COMMONS = [
   U('smallWin','U-S12','작은 승리','silver','resolve','적을 15명 처치할 때마다 최대 체력의 1.5%를 회복합니다.',{vals:{kills:15,heal:.015}}),
   U('heatLeft','U-G02','남겨진 열기','gold','lance','돌진이나 순간 이동이 끝난 자리에서 0.5초 뒤 열기가 터져 주변 적에게 공격력의 100% 피해를 줍니다(2초에 한 번). 이동 스킬이 있어야 나옵니다.',{vals:{radius:100,delayMs:500,power:1,intervalMs:2000},needsMove:true}),
   U('scarCollector','U-G03','상처 수집가','silver','resolve','불타거나 피 흘리는 적을 처치하면 최대 체력의 2%를 회복합니다.',{vals:{heal:.02,intervalMs:500}}),
-  U('fillGap','U-G05','빈틈 채우기','gold','resolve','서로 다른 QWER 스킬 두 개를 2초 안에 이어 쓰면 최대 체력 8% 보호막을 3초 동안 얻습니다(6초에 한 번).',{vals:{skills:2,windowMs:2000,shield:.08,shieldMs:3000,intervalMs:6000}}),
+  U('fillGap','U-G05','빈틈 채우기','gold','resolve','서로 다른 스킬 두 개를 2초 안에 이어 쓰면 최대 체력 8% 보호막을 3초 동안 얻습니다(6초에 한 번).',{vals:{skills:2,windowMs:2000,shield:.08,shieldMs:3000,intervalMs:6000}}),
   U('tipWatch','U-G07','끝을 보는 자','gold','lance','검 끝으로 적을 5번 맞힐 때마다 4초 안에 쓰는 다음 스킬의 피해에 1.35배가 적용됩니다.',{vals:{hits:5,damage:1.35,durationMs:4000}}),
   U('escape','U-G08','피할 자리','gold','resolve','체력이 35% 아래로 떨어지면 주변 적을 밀어내고 이동 속도를 0.3배로 낮춥니다. 20초마다 발동할 수 있습니다.',{vals:{hpBelow:.35,slow:.3,slowMs:1000,push:500,radius:200,intervalMs:20000}}),
-  U('turnEconomy','U-G10','회전의 경제','gold','storm','서로 다른 적 5명을 베면, 대기시간이 가장 많이 남은 QWER 스킬의 대기시간이 1초 줄어듭니다(1초에 한 번).',{vals:{targets:5,windowMs:1000,refundMs:1000,intervalMs:1000}}),
+  U('turnEconomy','U-G10','회전의 경제','gold','storm','서로 다른 적 5명을 베면, 대기시간이 가장 많이 남은 스킬의 대기시간이 1초 줄어듭니다(1초에 한 번).',{vals:{targets:5,windowMs:1000,refundMs:1000,intervalMs:1000}}),
   U('shards','U-G11','반짝이는 파편','gold','storm','적 투사체가 검이나 검벽에 닿으면 파편이 튀어 가까운 적 2명에게 공격력의 80% 피해를 줍니다. 투사체를 막아 주지는 않습니다(투사체 하나당 한 번).',{vals:{targets:2,power:.8,range:320}}),
   U('echoArt','U-P01','메아리 검술','prismatic','storm','8초마다, 다음에 쓰는 공격 스킬이 0.6초 뒤 같은 자리에서 45% 위력으로 한 번 더 터집니다.',{vals:{intervalMs:8000,power:.45}}),
   U('nebula','U-P02','칼날 성운','prismatic','storm','검으로 8번 맞힐 때마다 3초 동안 작은 위성 검 2개가 내 주위를 돌며 공격력의 45% 피해를 줍니다.',{vals:{hits:8,intervalMs:5000,durationMs:3000,count:2,radius:95,power:.45}}),
   U('healToHarm','U-P03','회복의 반대편','prismatic','resolve','흡혈을 제외한 방법으로 체력을 회복하면 2초 동안 주는 피해에 3배가 적용됩니다.',{vals:{damage:3,durationMs:2000}}),
   U('weakSpot','U-P04','선명한 약점','prismatic','lance','검 적중의 치명타 확률이 +15% 증가합니다. 치명타를 맞은 적이 3초 동안 받는 피해에 1.15배가 적용됩니다.',{vals:{chance:.15,exposedMs:3000,damage:1.15}}),
   U('doom','U-P07','지연된 파국','prismatic','titan','10초마다, 다음에 처치한 적의 자리에서 1초 뒤 큰 폭발이 일어나 주변에 공격력의 350% 피해를 줍니다.',{vals:{intervalMs:10000,radius:240,delayMs:1000,power:3.5}}),
-  U('fourBreaths','U-P08','네 가지 호흡','prismatic','storm','장착한 Q·W·E·R 스킬을 6초 안에 모두 쓰면 재사용 대기시간이 가장 많이 남은 스킬의 남은 재사용 대기시간이 40% 감소합니다. 12초마다 발동할 수 있습니다.',{vals:{skills:4,windowMs:6000,refund:.4,intervalMs:12000}}),
+  U('fourBreaths','U-P08','네 가지 호흡','prismatic','storm','서로 다른 스킬 4개를 6초 안에 쓰면 재사용 대기시간이 가장 많이 남은 스킬의 남은 재사용 대기시간이 40% 감소합니다. 12초마다 발동할 수 있습니다.',{vals:{skills:4,windowMs:6000,refund:.4,intervalMs:12000}}),
 ];
 // Former skills that now work as augments. `preview` is the Lab card sketch;
 // the server skill engine owns the real effect (castHooks / periodic hooks).
@@ -201,7 +201,7 @@ const MOVED = [
     {vals:{intervalMs:12000,range:500,well:{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},blast:{shape:'circle',at:'self',r:240,delay:3000,power:2.2,tag:'wellEnd'}},preview:{fx:[hit({shape:'circle',at:'point',off:220,r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000}),hit({shape:'circle',at:'point',off:220,r:240,delay:3000,power:2.2,tag:'wellEnd'})]}}),
   U('execCircle','U-P09','집행 원','prismatic','titan','12초마다 가장 가까운 적 위치에 집행 원을 그립니다. 0.9초 뒤 주변 적에게 공격력의 420%에 해당하는 피해를 줍니다. 체력이 30% 이하인 적에게는 피해 계수에 +150%가 더해집니다.',
     {vals:{intervalMs:12000,range:450,zone:{shape:'circle',at:'self',r:190,delay:900,power:4.2,low:[.3,1.5],warn:true}},preview:{fx:[hit({shape:'circle',at:'point',off:200,r:190,delay:900,power:4.2,low:[.3,1.5],warn:true})]}}),
-  U('timeGarden','U-G19','시간 정원','gold','storm','20초마다 발밑에 5초 동안 시간 정원이 펼쳐집니다. 정원 안에서는 Q·W·E·R의 재사용 대기시간 회복 속도가 +25% 증가하고, 적의 이동 속도는 0.7배가 됩니다.',
+  U('timeGarden','U-G19','시간 정원','gold','storm','20초마다 발밑에 5초 동안 시간 정원이 펼쳐집니다. 정원 안에서는 스킬의 재사용 대기시간 회복 속도가 +25% 증가하고, 적의 이동 속도는 0.7배가 됩니다.',
     {vals:{intervalMs:20000,rate:1.25,zone:{shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000}},preview:{fx:[hit({shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000})]}}),
   U('kingsMarch','U-P10','검왕의 행진','prismatic','storm','18초마다 7초 동안 작은 검 5개가 내 주위를 넓게 돌며, 닿은 적에게 공격력의 65% 피해를 줍니다.',
     {vals:{intervalMs:18000,durationMs:7000,count:5,radius:230,power:.65},preview:{blades:{count:5,r:230,w:26,h:60,power:.65,ms:7000,speed:1.8},fx:[]}}),
@@ -221,13 +221,13 @@ const MOVED = [
 function T(id,code,name,description,extra){return U(id,code,name,'transcendent','skill',description,extra);}
 const TRANSCENDENT = [
   T('rainbowKing','T-01','일곱 빛의 검왕','같은 크기의 검 2자루가 더 생겨 모든 검이 무지개빛으로 빛납니다. 검으로 77번 맞힐 때마다 뭔가 터집니다!',{vals:{blades:2,hits:77,durationMs:7000,novaRadius:320,novaPower:5,novaPush:600,damage:.77,spinScale:1.77,heal:.15,shield:.2,speedScale:1.77,boltRange:420,boltCount:7,boltPower:7.77,rainRadius:340,rainIntervalMs:1000,rainTicks:7,rainPower:1.2,rainSlow:.6,rainSlowMs:700,needleSpread:10,needleLength:520,needleWidth:48,needlePower:4.9,needlePush:520,knockback:1100,giantPower:2,bladePower:.6}}),
-  T('timeSplitter','T-02','시간을 가르는 자','모든 Q·W·E·R 스킬의 재사용 대기시간이 15% 감소합니다. 공격 스킬을 쓰면 0.6초 뒤 같은 자리에서 70% 위력으로 한 번 더 터집니다. 지속형 스킬의 지속시간은 1.5배가 됩니다.',{vals:{cooldownCut:.15,echoPower:.7,durationScale:1.5}}),
-  T('endlessDance','T-03','끝나지 않는 검무','서로 다른 Q·W·E·R 스킬을 4초 안에 3개 쓰면 4초 동안 검 회전 속도가 1.6배가 되고 주는 피해가 +25% 증가합니다. 모든 스킬의 남은 대기시간이 2초 줄어듭니다.',{vals:{skills:3,windowMs:4000,intervalMs:10000,damage:.25,refundMs:2000,spin:1.6}}),
+  T('timeSplitter','T-02','시간을 가르는 자','모든 스킬의 재사용 대기시간이 15% 감소합니다. 공격 스킬을 쓰면 0.6초 뒤 같은 자리에서 70% 위력으로 한 번 더 터집니다. 지속형 스킬의 지속시간은 1.5배가 됩니다.',{vals:{cooldownCut:.15,echoPower:.7,durationScale:1.5}}),
+  T('endlessDance','T-03','끝나지 않는 검무','서로 다른 스킬을 4초 안에 3개 쓰면 4초 동안 검 회전 속도가 1.6배가 되고 주는 피해가 +25% 증가합니다. 모든 스킬의 남은 대기시간이 2초 줄어듭니다.',{vals:{skills:3,windowMs:4000,intervalMs:10000,damage:.25,refundMs:2000,spin:1.6}}),
   T('workshopHeart','T-04','무한 공방의 심장','8초마다 작은 검 인형 2개가 3초 동안 나타나 싸운다(공격력의 55%). 검 포탑과 인형의 피해가 35% 늘어납니다.',{vals:{intervalMs:8000,count:2,radius:110,power:.55,durationMs:3000}}),
   T('causalKnot','T-05','인과의 매듭','단 1회, 죽을 피해를 받으면 3초 전에 있던 자리로 돌아가 최대 체력 35%로 살아나고 1초 동안 무적이 됩니다.',{vals:{rewindMs:3000,heal:.35,invulnerableMs:1000}}),
   T('devourerStar','T-06','별빛 폭발','2초마다 주변 적 최대 5명에게 별빛을 터뜨려 공격력의 120% 피해를 주고 밀쳐냅니다.',{vals:{intervalMs:2000,targets:5,range:240,power:1.2,push:120}}),
   T('dawnForge','T-07','여명의 용광로','체력을 회복할 때마다 힘을 모아 둡니다. 다음 스킬을 쓰면 주변에 공격력의 400% 폭발이 일어납니다(2초에 한 번).',{vals:{intervalMs:2000,radius:220,gain:2,cap:4,power:1}}),
-  T('chaosConcert','T-08','혼돈의 합주','장착한 QWER 4개를 8초 안에 모두 쓰면 6방향으로 검풍(공격력의 100%)이 터지고 최대 체력 20% 보호막을 4초 동안 얻습니다(16초에 한 번).',{vals:{skills:4,windowMs:8000,intervalMs:16000,rays:6,length:300,width:60,power:1,shield:.2,shieldMs:4000,damage:.3,buffMs:6000}}),
+  T('chaosConcert','T-08','혼돈의 합주','서로 다른 스킬 4개를 8초 안에 쓰면 6방향으로 검풍(공격력의 100%)이 터지고 최대 체력 20% 보호막을 4초 동안 얻습니다(16초에 한 번).',{vals:{skills:4,windowMs:8000,intervalMs:16000,rays:6,length:300,width:60,power:1,shield:.2,shieldMs:4000,damage:.3,buffMs:6000}}),
 ];
 const NEW_AUGMENTS = EXCLUSIVE.concat(COMBOS,COMMONS,MOVED,TRANSCENDENT);
 

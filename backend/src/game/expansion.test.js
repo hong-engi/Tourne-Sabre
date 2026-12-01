@@ -176,7 +176,7 @@ test('echoArt and timeSplitter snapshots expose echo metadata and causalKnot set
 });
 
 test('the top of the roll is transcendent at any level',()=>{
-  const kit={skills:['thrust','giant','dash','throw'],spells:['blink','heal']};
+  const kit={skills:['thrust','giant','dash','accel'],spells:['blink','heal']};
   for (const lv of [2,6,9,14]) {
     const offer=rules.rollOffer([],()=>.999,kit,{},lv);
     assert.equal(offer.tier,'transcendent');

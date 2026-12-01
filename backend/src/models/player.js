@@ -24,7 +24,7 @@ const playerSchema = new mongoose.Schema({
     augmentOffer:{type:mongoose.Schema.Types.Mixed,default:null},
     bonusAugments:{type:Number,default:0},
     spells:{type:[String],default:['blink','heal']},
-    loadout:{type:[String],default:['reverse','giant','accel','thrust']},
+    loadout:{type:[String],default:[]},
     tierPity:{type:mongoose.Schema.Types.Mixed,default:()=>({gold:0,prismatic:0,transcendent:0})},
     bossPity:{type:mongoose.Schema.Types.Mixed,default:()=>({gold:0,prismatic:0,transcendent:0})},
     bossOffersPending:{type:Number,default:0},

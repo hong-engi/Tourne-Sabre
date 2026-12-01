@@ -91,7 +91,7 @@ const methods={
         if(c.left>=maxCharges)c.next=now+cooldown;
         c.left--;lastCharge=c.left===0;
       }
-      const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||(spellId==='turret'&&mod.turretTwin)||(spellId==='thrust'&&mod.thrustCharges>1)||(spellId==='dash'&&mod.own.dashCharge);
+      const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||(spellId==='dash'&&mod.own.dashCharge);
       const gap=baseCd*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*.6*(charged?0:1)/rush;
       const freed=sk.free&&sk.free[spellId];
       if (freed) sk.free[spellId]=false;
@@ -101,7 +101,7 @@ const methods={
         saved=!!mod.own.savedMana&&!sk.casts.some(c=>now-c.at<V.savedMana.idleMs);
         perfect=!!mod.own.perfectTiming&&!charged&&this.perfectTimed(sk,spellId,baseCd*mod.hasteCooldown/rush,now);
       }
-      if (burst.lastCharge===true&&((spellId==='thrust'&&mod.thrustCharges>1)||(spellId==='turret'&&mod.turretTwin)||(spellId==='dash'&&mod.own.dashCharge))) lastCharge=true;
+      if (burst.lastCharge===true&&spellId==='dash'&&mod.own.dashCharge) lastCharge=true;
       sk.castAt[spellId]=now;sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);sk.lastQ={id:spellId,burst:{...burst}};}
       sk.lastCastAt=now;

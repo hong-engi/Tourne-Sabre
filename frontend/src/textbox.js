@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {makePlayer, setAutoCast as setCanvasAutoCast} from './canvas';
 import Loadout,{loadLoadout,saveLoadout,loadAutoCast,saveAutoCast,defAt} from './Loadout';
 import {SLOTS} from './skills';
+const {DEFAULT_SKILLS} = require('./gameRules');
 
 const adjectives=['fluffy','sleepy','tiny','brave','happy','cozy','sunny','bouncy','gentle','lucky','speedy','curious','frosty','mellow','fuzzy','golden','sneaky','clever','silly','cosmic'];
 const nouns=['bunny','fox','otter','panda','tiger','badger','raven','gecko','koala','kitten','puppy','turtle','falcon','robin','hedgehog','ferret','hamster','sparrow','capybara','penguin'];
@@ -20,7 +21,7 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
-  // QWER skills and D/F spells, remembered between visits.
+  // D/F spells, remembered between visits. Skills come from augments.
   const [loadout, setLoadout] = useState(loadLoadout);
   const [localAutoCast, setLocalAutoCast] = useState(loadAutoCast);
   const autoCast = controlledAutoCast || localAutoCast;
@@ -41,7 +42,8 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
     setError('');
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(autoCast);
     try {
-      await makePlayer(name.trim() || randomNickname(), loadout, mode, easy);
+      // PvP has no augments, so a lobby PvP run starts with the default skills.
+      await makePlayer(name.trim() || randomNickname(), {skills: mode === 'pvp' ? DEFAULT_SKILLS : [], spells: loadout.spells}, mode, easy);
       setJoining(false);
       onJoin();
     } catch (err) {
@@ -66,6 +68,7 @@ export function Textbox({onJoin, disabled, autoCast: controlledAutoCast, onAutoC
     <div className="autocast-group">
       <div className="autocast-row" role="group" aria-label="자동 시전">
         {SLOTS.map((slot, i) => {
+          if (!slot.spell) return null;
           const def = defAt(loadout, i);
           const on = !!(autoCast && autoCast[slot.code]);
           return (

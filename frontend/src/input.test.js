@@ -1,16 +1,4 @@
 import {bindGameInput} from './input';
-test('Korean character and composing events still activate the physical QWER DF keys once', () => {
-  const skill=jest.fn(); const input=bindGameInput(window,()=>true,skill);
-  ['KeyQ','KeyW','KeyE','KeyR','KeyD','KeyF'].forEach((code,i)=>{
-    const event=new KeyboardEvent('keydown',{key:['ㅂ','ㅈ','ㄷ','ㄱ','ㅇ','ㄹ'][i],code,isComposing:true,bubbles:true,cancelable:true});
-    document.body.dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(true);
-    document.body.dispatchEvent(new KeyboardEvent('keydown',{code,repeat:true,bubbles:true}));
-    window.dispatchEvent(new KeyboardEvent('keyup',{code}));
-  });
-  expect(skill.mock.calls.map(call=>call[0])).toEqual(['KeyQ','KeyW','KeyE','KeyR','KeyD','KeyF']);
-  input.dispose();
-});
 test('arrows prevent scrolling, blur clears movement, typing and shortcuts are untouched', () => {
   const skill=jest.fn(); const input=bindGameInput(window,()=>true,skill);
   const event=new KeyboardEvent('keydown',{code:'ArrowUp',bubbles:true,cancelable:true});
@@ -22,4 +10,15 @@ test('arrows prevent scrolling, blur clears movement, typing and shortcuts are u
   document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',ctrlKey:true,bubbles:true}));
   expect(skill).not.toHaveBeenCalled();
   field.remove(); input.dispose();
+});
+test('Korean character and composing events still activate the physical D/F spell keys once, and QWER do nothing', () => {
+  const skill=jest.fn(); const input=bindGameInput(window,()=>true,skill);
+  ['KeyQ','KeyD','KeyF'].forEach((code,i)=>{
+    const event=new KeyboardEvent('keydown',{key:['ㅂ','ㅇ','ㄹ'][i],code,isComposing:true,bubbles:true,cancelable:true});
+    document.body.dispatchEvent(event);
+    document.body.dispatchEvent(new KeyboardEvent('keydown',{code,repeat:true,bubbles:true}));
+    window.dispatchEvent(new KeyboardEvent('keyup',{code}));
+  });
+  expect(skill.mock.calls.map(call=>call[0])).toEqual(['KeyD','KeyF']);
+  input.dispose();
 });

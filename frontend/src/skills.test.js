@@ -129,7 +129,8 @@ test('skills follow the loadout: any skill on any key, state keyed by skill id',
   const p=loadoutPlayer(['slam','thrust','dash','turret']);
   expect(activate(p,'KeyW',100)).toBe('thrust');expect(p.skills.until.thrust).toBe(450);
   const bar=skillSnapshot(p,200);
-  expect(bar.map(s=>`${s.key}:${s.id}`)).toEqual(['Q:slam','W:thrust','E:dash','R:turret','D:blink','F:heal']);
+  expect(bar.map(s=>s.id)).toEqual(['slam','thrust','dash','turret','blink','heal']);
+  expect(bar[0].code).toBe('skill:slam')
   expect(bar[1].state).toBe('active');
   expect(activate(p,'KeyQ',300)).toBe('slam');
   expect(p.skills.bursts).toEqual([{kind:'slam',x:p.pos.x,y:p.pos.y}]);
@@ -282,26 +283,6 @@ test('dash invulnerability ends on time and thrust poses identify both attack le
  updateWeapon(p,1200,0);expect(p.blades[0]).toMatchObject({thrustToken:1,thrustPhase:'return'});
 });
 
-test('artillery stocks two turret charges that refill one at a time',()=>{
-  const p=loadoutPlayer(['turret','slam','reverse','accel']);p.augments=['turretTwin'];
-  expect(activate(p,'KeyQ',0)).toBe('turret');
-  expect(activate(p,'KeyQ',100)).toBe('turret');
-  expect(p.skills.turrets).toHaveLength(2);
-  expect(activate(p,'KeyQ',200)).not.toBe('turret');
-});
-test('execute refunds 3s per thrust kill and rolls overflow into the next charge',()=>{
-  const p=loadoutPlayer(['thrust','giant','accel','reverse']);p.augments=['execute','twin'];
-  updateWeapon(p,9000,1/60);
-  expect(p.skills.charges).toBe(4);
-  for(const t of [9000,9400,9800,10200]){
-    expect(activate(p,'KeyQ',t)).toBe('thrust');
-  }
-  expect(p.skills.charges).toBe(0);
-  expect(p.skills.cooldowns.thrust).toBeCloseTo(11450);
-  executeRefund(p,1,10300);
-  expect(p.skills.charges).toBe(1);
-  expect(p.skills.cooldowns.thrust).toBeCloseTo(10550);
-});
 test('chain trims at most 80% of what is left after the spin-up ends',()=>{
   const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['chain'];
   expect(activate(p,'KeyQ',0)).toBe('accel');
@@ -331,26 +312,6 @@ test('reverse scales with spin speed, xR01 spins opposite, xR02 keeps turret ali
   expect(activate(p,'KeyE',3000)).toBe('turret');
   expect(activate(p,'KeyE',3100)).toBe('turretRecall');
   expect(p.skills.turrets[0].until).toBeGreaterThan(3100);
-});
-
-test('endlessDance allSkills refund shaves 2s off every equipped QWER skill including charges',()=>{
-  const {applyBookResult}=require('./skillCasts');
-  const p=loadoutPlayer(['crossScar','giant','accel','thrust']);
-  p.augments=['endlessDance'];
-  expect(activate(p,'KeyQ',1000)).toBe('crossScar');
-  expect(activate(p,'KeyW',1000)).toBe('giant');
-  expect(activate(p,'KeyE',1000)).toBe('accel');
-  expect(activate(p,'KeyR',1000)).toBe('thrust');
-  const beforeQ=p.skills.book.chargeAt.crossScar;
-  const beforeW=p.skills.cooldowns.giant;
-  const beforeE=p.skills.cooldowns.accel;
-  const beforeR=p.skills.cooldowns.thrust;
-  applyBookResult(p,{refunds:[{allSkills:true,ms:2000}],flags:{dance:4000}},1500);
-  expect(p.skills.book.chargeAt.crossScar).toBe(beforeQ-2000);
-  expect(p.skills.cooldowns.giant).toBe(beforeW-2000);
-  expect(p.skills.cooldowns.accel).toBe(beforeE-2000);
-  expect(p.skills.cooldowns.thrust).toBe(beforeR-2000);
-  expect(p.skills.book.danceUntil).toBe(5500);
 });
 
 test('solo pause freezes cooldowns, active buffs and charge recovery across resume',()=>{

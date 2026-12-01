@@ -1,7 +1,7 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {EnemyArena}=require('./enemies');
 const {canChoose,resolveDamage,stats}=require('../../../frontend/src/gameRules');
-const p=()=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,augments:[]});
+const p=()=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,augments:[],loadout:['reverse','giant','accel','thrust']});
 test('tip and knockback affect server-confirmed damage and enemy position',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['tip','knockback']};const e=a.spawn(player,'charger');e.x=0;e.y=-130;
  const r=a.attack(player,1000);assert.equal(r.hits[0].damage,20,'tip +100%');assert.ok(e.pushVy<0&&e.staggerUntil>1000);
@@ -79,7 +79,7 @@ test('offers are one rarity, three distinct choices, and only offered augments c
  const {rollOffer,rerollOffer,AUGMENTS}=require('../../../frontend/src/gameRules');
  let seed=1;const random=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let i=0;i<50;i++){
-  const offer=rollOffer([],random);
+  const offer=rollOffer([],random,{skills:['reverse','giant','accel','thrust'],spells:['blink','heal']});
   assert.equal(offer.options.length,3);assert.equal(new Set(offer.options).size,3);
   assert.ok(offer.options.every(id=>AUGMENTS.find(a=>a.id===id).tier===offer.tier));
   // Rerolling one card swaps only that card, once.
@@ -169,7 +169,7 @@ test('stacked augments respect pick limits and multiply the full sword length',(
  assert.equal(canChoose(Array(2).fill('length'),18,'length',{tier:'silver',options:['length']}),true);
  assert.equal(canChoose(Array(3).fill('length'),18,'length',{tier:'silver',options:['length']}),true,'length stacks to 99');
  assert.equal(canChoose(Array(2).fill('reach'),18,'reach',{tier:'silver',options:['reach']}),false,'reach stack max 2');
- assert.equal(modifiers(['reach','reach','reach','pierce','pierce','twin']).thrustCharges,7,'each valid reach or pierce copy gives one charge, twin gives two');
+ assert.equal(modifiers(['reach','reach','reach','pierce','pierce','twin']).thrustCharges,1,'skills no longer have charges');
  assert.equal(canChoose(['tip'],6,'tip',{tier:'gold',options:['tip']}),false,'unique augments stay single');
 });
 test('tip bonus also applies to the tip of extra swords orbiting the player',()=>{

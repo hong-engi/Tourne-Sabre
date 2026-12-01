@@ -43,7 +43,7 @@ const AUGMENTS = [
   {id:'heavySwing',tree:'titan',name:'묵직한 한 방',tier:'silver',vals:{spinCut:.15,damage:.25},description:'검 회전 속도가 15% 감소하고 검 피해가 +25% 증가합니다.'},
   {id:'ironOrbit',tree:'resolve',name:'철벽 궤도',tier:'gold',vals:{reduction:.06},description:'내 주위를 도는 검 1자루당 받는 피해가 6% 감소합니다.'},
   {id:'closeCombat',tree:'titan',name:'초근접 전투',tier:'silver',vals:{damage:.5},description:'검의 안쪽 절반으로 적을 맞히면 피해가 +50% 증가합니다.'},
-  {id:'overloadSpin',tree:'storm',name:'과부하 회전',tier:'gold',vals:{spin:.08},description:'재사용 대기 중인 Q·W·E·R 스킬 1개당 검 회전 속도가 +8% 증가합니다.'},
+  {id:'overloadSpin',tree:'storm',name:'과부하 회전',tier:'gold',vals:{spin:.08},description:'재사용 대기 중인 스킬 1개당 검 회전 속도가 +8% 증가합니다.'},
   {id:'decisiveHit',tree:'titan',name:'확정된 일격',tier:'silver',vals:{hits:5},description:'검이 5번 적중할 때마다 다음 검 적중이 확정 치명타가 됩니다.'},
   {id:'criticalOpening',tree:'titan',name:'치명적 틈새',tier:'gold',vals:{chance:.3},description:'기절하거나 느려진 적에게 치명타 확률이 +30% 증가합니다.'},
   {id:'bleedingEdge',tree:'titan',name:'핏빛 칼날',tier:'gold',vals:{chance:.15,power:.3,durationMs:3000},description:'검 치명타 확률이 +15% 증가합니다. 검 치명타에 맞은 적은 3초 동안 매초 공격력의 30%에 해당하는 출혈 피해를 받습니다.'},
@@ -58,8 +58,8 @@ const AUGMENTS = [
   {id:'cyclone',tree:'storm',name:'회오리 베기',tier:'silver',requires:'reverse',vals:{cooldownCut:.1,damage:1.5,lengthBonus:1.5},description:'역회전 베기를 쓰면 1회전 동안 검 길이가 최대 +150% 증가하고 피해는 1.5배가 됩니다. 재사용 대기시간이 10% 감소합니다.'},
   {id:'length',tree:'titan',name:'장검',tier:'silver',stack:true,max:99,vals:{length:.3},description:'검 길이가 +30% 증가합니다.'},
   {id:'duration',tree:'titan',name:'거인의 호흡',tier:'silver',requires:'giant',vals:{giantMs:1000,cooldownCut:.1},description:'거대 검의 지속시간이 1초 늘어나고 재사용 대기시간이 10% 감소합니다.'},
-  {id:'reach',tree:'lance',name:'긴 창끝',tier:'silver',stack:true,max:2,requires:'thrust',vals:{range:.75,cooldownCut:.1},description:'찌르기 사거리가 +75% 늘어나고 최대 충전량이 1회 늘어납니다. 재사용 대기시간이 10% 감소합니다.'},
-  {id:'pierce',tree:'lance',name:'예리한 일격',tier:'silver',stack:true,max:2,requires:'thrust',vals:{damage:.5,cooldownCut:.1},description:'찌르기 피해가 +50% 증가하고 최대 충전량이 1회 늘어납니다. 재사용 대기시간이 10% 감소합니다.'},
+  {id:'reach',tree:'lance',name:'긴 창끝',tier:'silver',stack:true,max:2,requires:'thrust',vals:{range:.75,cooldownCut:.1},description:'찌르기 사거리가 +75% 늘어납니다. 재사용 대기시간이 10% 감소합니다.'},
+  {id:'pierce',tree:'lance',name:'예리한 일격',tier:'silver',stack:true,max:2,requires:'thrust',vals:{damage:.5,cooldownCut:.1},description:'찌르기 피해가 +50% 증가합니다. 재사용 대기시간이 10% 감소합니다.'},
   {id:'runner',tree:'lance',name:'질주 칼날',tier:'silver',vals:{base:.15,bonus:.85,fullSpeed:420},description:'검의 길이가 +15~100%까지 증가하며, 느리게 움직일수록 길어집니다.'},
   {id:'fleet',tree:'resolve',name:'가벼운 발',tier:'silver',stack:true,max:4,vals:{movement:.25},description:'이동 속도가 +25% 증가합니다.'},
   {id:'armor',tree:'resolve',name:'단단한 피부',tier:'silver',stack:true,max:3,vals:{damageCut:.1},description:'받는 피해가 10% 감소합니다.'},
@@ -75,12 +75,12 @@ const AUGMENTS = [
   {id:'doubleEdge',tree:'titan',name:'쌍날검',tier:'silver',vals:{power:0.6,size:0.65,orbit:.175},description:'더 작은 검이 하나 더 돌며 공격력의 60% 피해를 줍니다.'},
   {id:'pursuit',tree:'lance',name:'추격 찌르기',tier:'silver',requires:'thrust',vals:{cooldownCut:.1,durationMs:3000,movement:2},description:'찌르기를 쓰면 3초 동안 이동 속도가 2배가 됩니다. 찌르기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'pursuitDash',tree:'lance',name:'추격 돌진',tier:'silver',requires:'dash',vals:{cooldownCut:.1,durationMs:3000,movement:2},description:'돌진 베기를 쓰면 3초 동안 이동 속도가 2배가 됩니다. 돌진 베기의 재사용 대기시간이 10% 감소합니다.'},
-  {id:'execute',tree:'lance',name:'처형',tier:'silver',requires:'thrust',vals:{charges:1,refundMs:3000},description:'찌르기로 적을 처치할 때마다 남은 재사용 대기시간이 3초 줄어듭니다. 최대 충전량이 1회 늘어납니다.'},
+  {id:'execute',tree:'lance',name:'처형',tier:'silver',requires:'thrust',vals:{charges:1,refundMs:3000},description:'찌르기로 적을 처치할 때마다 남은 재사용 대기시간이 3초 줄어듭니다.'},
   {id:'riposte',tree:'lance',name:'반격',tier:'silver',vals:{taken:.5,cooldownMs:5000,windowMs:1000,damage:3},description:'적에게 맞는 피해를 절반으로 받고, 1초 동안 공격 피해에 3배가 적용됩니다. (대기시간 5초)'},
   {id:'spoils',tree:'resolve',name:'전리품',tier:'silver',vals:{shield:.02,max:.2,ms:5000},description:'적을 처치할 때마다 최대 체력의 2%만큼 보호막을 얻습니다(최대 20%).'},
   {id:'thorns',tree:'resolve',name:'가시 갑옷',tier:'gold',vals:{power:1.5,contactTaken:.2},description:'적과 부딪혀 받는 피해를 1/5로 받습니다. 부딪힌 적에게 공격력의 150%에 해당하는 피해를 되돌려 줍니다.'},
   {id:'untouchable',tree:'resolve',name:'불가침',tier:'gold',vals:{gap:5},description:'돌진 중인 적을 제외하면 적을 밀어내 간격을 유지하고, 서로 접촉 피해를 주고받지 않습니다.'},
-  {id:'turretTwin',tree:'titan',name:'포병대',tier:'silver',requires:'turret',vals:{cooldownCut:.1,durationMs:3000,charges:2,turrets:2},description:'검 포탑의 지속시간이 3초 늘어나며, 충전량이 1회 증가합니다. 재사용 대기시간이 10% 감소합니다.'},
+  {id:'turretTwin',tree:'titan',name:'포병대',tier:'silver',requires:'turret',vals:{cooldownCut:.1,durationMs:3000,charges:2,turrets:2},description:'검 포탑의 지속시간이 3초 늘어나고 포탑을 2개까지 세워 둘 수 있습니다. 재사용 대기시간이 10% 감소합니다.'},
   {id:'aftershock',tree:'titan',name:'여진',tier:'silver',requires:'slam',vals:{cooldownCut:.1,firstMs:600,secondMs:1200,radius:170,power:1.5,push:600},description:'내려찍기 이후 같은 자리에 여진이 두 번 터져 각각 공격력의 150% 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.'},
   {id:'wildfire',tree:'storm',name:'들불',tier:'silver',requires:'ignite',vals:{targets:2,radius:220,cooldownCut:.1},description:'불타는 적이 죽으면 주변 가까운 적 둘에게 불이 옮겨 붙습니다. 점화의 재사용 대기시간이 10% 감소합니다.'},
   {id:'frenzy',tree:'storm',name:'칼춤',tier:'silver',requires:'twinBlade',vals:{cooldownCut:.1,extendMs:500},description:'쌍검을 켠 동안 적을 처치하면 지속시간이 0.5초 늘어납니다. 재사용 대기시간이 10% 감소합니다.'},
@@ -138,9 +138,9 @@ const AUGMENTS = [
   {id:'shardMail',tree:'resolve',name:'파편 갑주',tier:'silver',vals:{radius:260,push:900,stunMs:800},description:'보호막이 적의 공격으로 깨지면 주변 적을 밀쳐내고 0.8초 동안 기절시킵니다.'},
   {id:'bodyBash',tree:'lance',name:'몸통 박치기',tier:'gold',requires:['dash','blink'],vals:{power:1.5,push:900},description:'돌진이나 점멸 중에 적과 부딪히면 충돌 피해를 받지 않고, 그 적을 밀쳐내며 공격력의 150% 피해를 줍니다. 한 번의 돌진이나 점멸 동안 같은 적에게 한 번 발동합니다.'},
   {id:'moveShot',tree:'lance',name:'기동 사격',tier:'silver',needsMove:true,vals:{damage:.5,windowMs:1500},description:'이동 스킬이나 점멸을 쓴 뒤 1.5초 안에 쓰는 다음 공격 스킬의 피해가 +50% 증가합니다.'},
-  {id:'manaLoop',tree:'storm',name:'마력 순환',tier:'silver',vals:{refundMs:1000},description:'주문을 쓸 때마다 모든 Q·W·E·R 스킬의 남은 재사용 대기시간이 1초 줄어듭니다.'},
-  {id:'doubleCast',tree:'storm',name:'이중 시전',tier:'prismatic',vals:{chance:.25},description:'Q·W·E·R 스킬을 쓸 때 25% 확률로 재사용 대기시간이 돌지 않습니다.'},
-  {id:'warLord',tree:'storm',name:'전장의 지배자',tier:'gold',vals:{radius:360,push:1100,durationMs:5000,rate:2},description:'레벨이 오를 때마다 주변 적을 밀쳐내고, 5초 동안 Q·W·E·R 스킬의 재사용 대기시간이 2배 빨리 돌아옵니다.'},
+  {id:'manaLoop',tree:'storm',name:'마력 순환',tier:'silver',vals:{refundMs:1000},description:'주문을 쓸 때마다 모든 스킬의 남은 재사용 대기시간이 1초 줄어듭니다.'},
+  {id:'doubleCast',tree:'storm',name:'이중 시전',tier:'prismatic',vals:{chance:.25},description:'스킬을 쓸 때 25% 확률로 재사용 대기시간이 돌지 않습니다.'},
+  {id:'warLord',tree:'storm',name:'전장의 지배자',tier:'gold',vals:{radius:360,push:1100,durationMs:5000,rate:2},description:'레벨이 오를 때마다 주변 적을 밀쳐내고, 5초 동안 스킬의 재사용 대기시간이 2배 빨리 돌아옵니다.'},
   {id:'comboRhythm',tree:'storm',name:'연타 리듬',tier:'silver',vals:{windowMs:1200,spin:.07,durationMs:2000,max:4},description:'같은 적을 1.2초 안에 다시 맞힐 때마다 2초 동안 검 회전 속도가 +7% 증가합니다. 최대 +28%까지 중첩됩니다.'},
   {id:'quickStart',tree:'storm',name:'급발진',tier:'gold',vals:{spin:.6},description:'스킬을 쓰면 다음 한 바퀴 동안 검 회전 속도가 +60% 증가합니다.'},
   {id:'recoilSpin',tree:'storm',name:'반동 회전',tier:'gold',vals:{spin:.4,durationMs:1000,intervalMs:1500},description:'적을 밀쳐내면 검의 회전 방향이 반대로 바뀌고 1초 동안 검 회전 속도가 +40% 증가합니다. 1.5초마다 발동합니다.'},
@@ -206,7 +206,7 @@ const AUGMENTS = [
   {id:'soulFlame',tree:'storm',name:'영혼의 불꽃',tier:'gold',vals:{power:.9,range:700},description:'적을 처치하면 불꽃이 가장 가까운 적에게 날아가 공격력의 90% 피해를 줍니다. 불꽃으로 처치한 적에게서는 발동하지 않습니다.'},
   {id:'killChain',tree:'titan',name:'처치 연쇄 반응',tier:'prismatic',vals:{kills:3,windowMs:1000,radius:340,power:3,intervalMs:1500},description:'1초 안에 적 3명을 처치하면 내 주변 넓게 충격파가 터져 공격력의 300% 피해를 줍니다. 1.5초에 한 번 발동하며, 충격파로 처치한 적은 세지 않습니다.'},
   {id:'battleHunger',tree:'titan',name:'전투의 굶주림',tier:'silver',vals:{idleMs:3000,damage:.5},description:'3초 동안 적을 처치하지 못하면 다음 적중 1회의 피해가 +50% 증가합니다. 강화 적중을 쓰면 다음 발동까지 3초를 다시 셉니다.'},
-  {id:'elitePredator',tree:'resolve',name:'정예 포식자',tier:'gold',vals:{heal:.15},description:'정예를 처치하면 최대 체력의 15%를 회복하고 모든 Q·W·E·R 스킬의 남은 재사용 대기시간이 초기화됩니다.'},
+  {id:'elitePredator',tree:'resolve',name:'정예 포식자',tier:'gold',vals:{heal:.15},description:'정예를 처치하면 최대 체력의 15%를 회복하고 모든 스킬의 남은 재사용 대기시간이 초기화됩니다.'},
   {id:'bossLoot',tree:'resolve',name:'보스 전리품',tier:'gold',vals:{stage1:.75,stage2:.5,stage3:.25,heal:.1,crystals:3,xp:20},description:'보스의 체력이 처음 75%, 50%, 25% 이하로 떨어지거나 보스를 처치하면 그 자리에 회복 구슬 1개와 경험치 결정 3개가 떨어집니다. 회복 구슬은 최대 체력의 10%를 회복합니다.'},
   {id:'isolation',tree:'lance',name:'고립 유도',tier:'silver',vals:{durationMs:5000,damage:.1,max:.3},description:'보스전 중 보스가 소환한 적을 처치할 때마다 5초 동안 보스에게 주는 피해가 +10% 증가합니다. 최대 +30%까지 쌓입니다.'},
   {id:'corpseFrost',tree:'storm',name:'시체 빙결',tier:'silver',vals:{durationMs:2000,slow:.6,radius:90,intervalMs:250,slowMs:600},description:'적을 처치할 때마다 그 자리에 2초 동안 얼음 장판이 생깁니다. 장판을 밟은 적의 이동 속도가 0.6배가 됩니다.'},
@@ -252,9 +252,9 @@ const AUGMENTS = [
   {id:'centrifugal',tree:'storm',name:'원심 이동',tier:'silver',vals:{minDeg:60,maxDeg:120,speed:.15},description:'가장 가까운 적이 검이 닿는 거리에 있고 그 적을 향한 방향과 내 이동 방향이 이루는 각도가 60~120도이면 이동 속도가 +15% 증가합니다.'},
   {id:'lastCharge',tree:'lance',name:'첫 발 강화',tier:'silver',requires:['crossScar','needleRain'],vals:{damage:.5},description:'충전형 스킬의 마지막 충전을 쓸 때 피해가 +50% 증가합니다.'},
   {id:'skillAmp',tree:'storm',name:'마력 증폭',tier:'silver',vals:{windowMs:2000,damage:.3},description:'다른 스킬을 쓰고 2초 안에 스킬을 이어 쓰면 두 번째 스킬의 피해가 +30% 증가합니다.'},
-  {id:'skillEcho',tree:'storm',name:'스킬 반향',tier:'gold',vals:{chance:.3,delayMs:1000,scale:.6},description:'Q·W·E·R 스킬이 끝날 때 30% 확률로 1초 뒤 같은 스킬이 메아리로 한 번 더 발동합니다. 메아리의 피해와 지속시간에 0.6배가 적용됩니다.'},
-  {id:'singleFocus',tree:'skill',name:'단일 스킬 집중',tier:'prismatic',vals:{damage:1.6,cooldownCut:.25},description:'Q·W·E·R 중 무작위 스킬 하나를 잃는 대신, 남은 스킬의 피해가 1.6배가 되고 재사용 대기시간이 25% 감소합니다.'},
-  {id:'energyRelease',tree:'storm',name:'에너지 방출',tier:'prismatic',vals:{casts:4,rays:8,power:1.2,length:520,width:64},description:'Q·W·E·R 스킬을 4번 쓸 때마다 사방으로 검기 8개를 발사해 각각 공격력의 120% 피해를 줍니다. 같은 적은 한 번의 방출에서 검기에 한 번만 맞습니다.'},
+  {id:'skillEcho',tree:'storm',name:'스킬 반향',tier:'gold',vals:{chance:.3,delayMs:1000,scale:.6},description:'스킬이 끝날 때 30% 확률로 1초 뒤 같은 스킬이 메아리로 한 번 더 발동합니다. 메아리의 피해와 지속시간에 0.6배가 적용됩니다.'},
+  {id:'singleFocus',tree:'skill',name:'단일 스킬 집중',tier:'prismatic',vals:{damage:1.6,cooldownCut:.25},description:'보유한 스킬 중 무작위로 하나를 잃는 대신, 남은 스킬의 피해가 1.6배가 되고 재사용 대기시간이 25% 감소합니다.'},
+  {id:'energyRelease',tree:'storm',name:'에너지 방출',tier:'prismatic',vals:{casts:4,rays:8,power:1.2,length:520,width:64},description:'스킬을 4번 쓸 때마다 사방으로 검기 8개를 발사해 각각 공격력의 120% 피해를 줍니다. 같은 적은 한 번의 방출에서 검기에 한 번만 맞습니다.'},
   {id:'savedMana',tree:'lance',name:'저축된 마나',tier:'silver',vals:{idleMs:6000,damage:.6},description:'6초 동안 스킬을 쓰지 않으면 다음 스킬의 피해가 +60% 증가합니다.'},
   {id:'oathReflect',tree:'resolve',name:'불굴의 맹세 반사',tier:'gold',needsAugment:'oath',vals:{share:1,range:260},description:'불굴의 맹세가 지속되는 동안 받은 피해의 100%를 공격한 적에게 되돌려 줍니다.'},
   {id:'levelShock',tree:'titan',name:'레벨업 충격파',tier:'silver',vals:{durationMs:3000,radius:130,push:700,stunMs:500,tickMs:100},description:'레벨이 오르면 그 자리에 3초 동안 빛 기둥이 생깁니다. 빛 기둥에 처음 들어가는 적마다 밀쳐내고 0.5초 동안 기절시킵니다.'},
@@ -282,7 +282,8 @@ const AUGMENTS = [
   {id:'bladeFall',tree:'storm',name:'칼날 비',tier:'transcendent',vals:{intervalMs:500,power:.8,range:700,radius:60,delayMs:250},description:'0.5초마다 가까운 적 머리 위로 작은 검이 떨어져 공격력의 80% 피해를 줍니다.'},
   {id:'soulBond',tree:'storm',name:'영혼 결속',tier:'prismatic',vals:{intervalMs:2000,range:700,share:.5},description:'2초마다 가장 가까운 적 1명과 영혼이 이어집니다. 그동안 다른 적에게 주는 피해의 50%가 연결된 적에게도 들어갑니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
-// Q W E R skills. Any four different ones can sit on the four keys.
+// Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
+// fourth card of an offer while below the cap), not picked in the lobby.
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 피해에 1.5배가 적용되고 맞은 적을 밀쳐냅니다. 검 회전 속도가 빨라질수록 휘두르는 시간이 짧아집니다.'},
   {id:'giant',name:'거대 검',cooldown:5000,duration:3000,knockback:325,staggerMs:250,damageScale:1.33,lengthScale:1.65,width:58,description:'3초 동안 검 길이에 1.65배, 피해에 1.33배가 적용되고 맞은 적을 밀쳐냅니다.'},
@@ -294,7 +295,34 @@ const SKILLS = [
   {id:'boomerang',name:'부메랑',cooldown:2500,duration:900,distance:320,damageScale:1.5,description:'검 하나를 이동 방향으로 던집니다. 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어듭니다.'},
   {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,power:2.5,push:1800,slow:.5,slowMs:3000,description:'주변 땅을 내리쳐 공격력 250% 피해를 줍니다. 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만듭니다.'},
 ].concat(BOOK.NEW_SKILLS);
+// The skills a PvP player starts with when joining straight from the lobby.
 const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];
+const SKILL_CAP = 4;
+const LEARN_PREFIX = 'learn_';
+// One 스킬 카드 per skill. They never sit in the tier pools; rollOffer adds one
+// as an extra card while the player is below skillCap.
+const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
+// Cards that only made sense with QWER keys or skill charges. Kept for old
+// runs and the Lab, never offered.
+const RETIRED = new Set(['twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap']);
+AUGMENTS.push(
+  {id:'skillSlots6',tree:'skill',name:'여섯 갈래 검술',tier:'prismatic',vals:{cap:6},description:'스킬을 최대 6개까지 얻을 수 있습니다.'},
+  {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'스킬을 최대 8개까지 얻을 수 있습니다.'},
+);
+LEARN_CARDS.forEach(a=>AUGMENTS.push(a));
+function skillCap(owned) {
+  const list=owned||[];
+  return ['skillSlots6','skillSlots8'].reduce((cap,id)=>list.includes(id)?Math.max(cap,AUGMENTS.find(a=>a.id===id).vals.cap):cap,SKILL_CAP);
+}
+// Append the skills learned from 스킬 카드 to the starting list, in pick order.
+function learnedSkills(loadout,owned) {
+  const list=validSkills(loadout);
+  (owned||[]).forEach(id=>{
+    const a=typeof id==='string'&&id.startsWith(LEARN_PREFIX)?SKILLS.find(s=>s.id===id.slice(LEARN_PREFIX.length)):null;
+    if (a&&!list.includes(a.id)) list.push(a.id);
+  });
+  return list;
+}
 // D/F summoner-style spells. Players bring two.
 const SPELLS = [
   {id:'blink',name:'점멸',cooldown:12000,duration:180,distance:210,width:110,push:760,invulnerabilityTailMs:80,description:'이동 방향으로 빠르게 돌진하며 경로의 적을 크게 밀쳐내고 적 투사체를 되돌려 보냅니다. 돌진하는 동안 무적이 됩니다.'},
@@ -316,8 +344,8 @@ const validSpells=list=>{
   const ids=pickDistinct(list,SPELLS,2,DEFAULT_SPELLS);
   return SPELL_CONFLICTS.some(pair=>pair.every(id=>ids.includes(id)))?DEFAULT_SPELLS.slice():ids;
 };
-const validSkills=list=>pickDistinct(list,SKILLS,4,DEFAULT_SKILLS);
-// Everything the player brought (QWER skills and D/F spells), for augment
+const validSkills=list=>Array.isArray(list)?list.filter((id,i)=>SKILLS.some(s=>s.id===id)&&list.indexOf(id)===i).slice(0,8):[];
+// Everything the player has (learned skills and D/F spells), for augment
 // requirements. Accepts {skills,spells} or a bare spell list.
 function kitOf(loadout) {
   if (Array.isArray(loadout)) return DEFAULT_SKILLS.concat(loadout);
@@ -327,7 +355,9 @@ function kitOf(loadout) {
 function lostSkillOf(owned,loadout) {
   const list=owned||[],at=list.indexOf('singleFocus');
   if (at<0) return null;
-  const ids=validSkills(loadout),seed=list.slice(0,at+1).join('|');
+  // Only skills held when the card was taken, so later 스킬 카드 do not move the loss.
+  const ids=validSkills(loadout).filter(id=>{const k=list.indexOf(LEARN_PREFIX+id);return k<0||k<at;}),seed=list.slice(0,at+1).join('|');
+  if (!ids.length) return null;
   let h=at+1;
   for (let i=0;i<seed.length;i++) h=(h*31+seed.charCodeAt(i))%1000003;
   return ids[h%ids.length];
@@ -371,8 +401,21 @@ function levelRewards(level) {
   return Math.max(0,lv-1);
 }
 function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.floor(Number(bonus)||0));}
+// Skills an augment upgrades: the skill it requires (or both of a combo's).
+const SKILL_UPGRADE_MAX = 3;
+function upgradeTargets(a) {
+  if (!a||a.learn) return [];
+  return [].concat(a.requiresAll||a.requires||[]).filter(id=>SKILLS.some(s=>s.id===id));
+}
+function skillUpgrades(owned,id) {
+  return (owned||[]).filter(aid=>{const a=AUGMENTS.find(x=>x.id===aid);return a&&upgradeTargets(a).includes(id);}).length;
+}
 function available(a,owned,loadout) {
+  if (a.learn||RETIRED.has(a.id)) return false;
+  if (upgradeTargets(a).some(id=>skillUpgrades(owned,id)>=SKILL_UPGRADE_MAX)) return false;
   const kit=kitOf(loadout);
+  if (a.id==='singleFocus'&&kit.filter(id=>SKILLS.some(s=>s.id===id)).length<2) return false;
+  if (a.id==='skillSlots6'&&(owned||[]).includes('skillSlots8')) return false;
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
   if (a.needsAugment && ![].concat(a.needsAugment).some(id=>(owned||[]).includes(id))) return false;
   if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;
@@ -429,6 +472,18 @@ function offerOptions(owned,tier,random,avoid=[],loadout) {
   }
   return pick;
 }
+function learnOptions(owned,loadout) {
+  const kit=kitOf(loadout),held=kit.filter(id=>SKILLS.some(s=>s.id===id));
+  if (held.length>=skillCap(owned)) return [];
+  return LEARN_CARDS.filter(a=>!held.includes(a.learn)&&!(owned||[]).includes(a.id)).map(a=>a.id);
+}
+// While below the skill cap, every offer shows a 스킬 카드 as its fourth card.
+function withLearnCard(offer,owned,random,loadout) {
+  const pool=learnOptions(owned,loadout);
+  if (!offer||!pool.length) return offer;
+  const pick=pool[Math.floor(random()*pool.length)];
+  return Object.assign({},offer,{options:offer.options.concat([pick]),rerolled:offer.rerolled.concat([false])});
+}
 // `boss` offers come from a boss kill: gold or better, and the boss counters.
 function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false) {
   owned=owned || [];
@@ -447,9 +502,10 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
     for (let j=k+1;j<order.length&&options.length<OFFER_SIZE;j++) {
       offerOptions(owned,order[j],random,options,loadout).filter(x=>!options.includes(x)).slice(0,OFFER_SIZE-options.length).forEach(x=>options.push(x));
     }
-    return {tier:id,options,rerolled:options.map(()=>false),seen:[],boss:!!boss};
+    return withLearnCard({tier:id,options,rerolled:options.map(()=>false),seen:[],boss:!!boss},owned,random,loadout);
   }
-  return null;
+  const only=withLearnCard({tier:tier,options:[],rerolled:[],seen:[],boss:!!boss},owned,random,loadout);
+  return only.options.length?only:null;
 }
 // Replace one card of the offer with another augment of the same tier that
 // is not on the table and was not rerolled away. Each card rerolls once;
@@ -459,6 +515,12 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const limit=1+((owned||[]).includes('dice')?AUGMENT_VALS.dice.extra:0),counts=(offer&&offer.rerollCount)||rerolled.map(done=>done?1:0);
   if (!Number.isInteger(index) || index<0 || index>=options.length || (counts[index]||0)>=limit) return null;
   const seen=(offer.seen||[]).concat([options[index]]);
+  if (String(options[index]).startsWith(LEARN_PREFIX)) {
+    const learn=learnOptions(owned,loadout).filter(id=>!options.includes(id)&&!seen.includes(id));
+    if (!learn.length) return null;
+    const next=learn[Math.floor(random()*learn.length)];
+    return Object.assign({},offer,{options:options.map((id,i)=>i===index?next:id),rerolled:rerolled.map((done,i)=>done||i===index),seen});
+  }
   const cardTier=(AUGMENTS.find(a=>a.id===options[index])||{}).tier||offer.tier;
   const pool=AUGMENTS.filter(a=>a.tier===cardTier && available(a,owned||[],loadout) && !options.includes(a.id) && !seen.includes(a.id));
   if (!pool.length) return null;
@@ -524,7 +586,7 @@ function modifiers(owned) {
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
     damageScale:scale('glassCannon','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage'),
     healScale:scale('debt','heal'), magnet:has('scent'),
-    thrustCharges:1+v('twin').charges*n('twin')+n('reach')+n('pierce')+(has('execute')?v('execute').charges:0), extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
+    thrustCharges:1, extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
     tip:has('tip'),quake:has('quake'),pursuit:has('pursuit'),pursuitDash:has('pursuitDash'),execute:has('execute'),
     twin:has('twin'),spoils:has('spoils'),immortal:has('immortal'),
@@ -601,4 +663,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={AUGMENT_VALS,worldLimit,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={AUGMENT_VALS,worldLimit,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

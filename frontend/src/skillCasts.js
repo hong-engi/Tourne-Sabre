@@ -255,7 +255,7 @@ export function applyBookResult(player,result,now){
   const longest=()=>{
     let best=null,bestAt=now;
     for(const id of loadout){
-      const at=Math.max(s.cooldowns[id]||0,b.chargeAt[id]||0,id==='turret'?s.turretStock?.next||0:id==='dash'?s.dashStock?.next||0:0);
+      const at=Math.max(s.cooldowns[id]||0,b.chargeAt[id]||0,id==='dash'?s.dashStock?.next||0:0);
       if(at>bestAt){best=id;bestAt=at;}
     }
     return best;
@@ -279,12 +279,6 @@ export function applyBookResult(player,result,now){
       const left=Math.max(0,s.dashStock.next-now),cut=ms||left*(pct||0);
       s.dashStock.next-=cut;
       cds.dash=s.dashStock.left>0?0:Math.max(now,s.dashStock.next);
-      return;
-    }
-    if(id==='turret'&&mod.turretTwin&&s.turretStock&&s.turretStock.left<V.turretTwin.charges){
-      const left=Math.max(0,s.turretStock.next-now),cut=ms||left*(pct||0);
-      s.turretStock.next-=cut;
-      cds.turret=s.turretStock.left>0?0:Math.max(now,s.turretStock.next);
       return;
     }
     if(id==='thrust'&&s.charges<mod.thrustCharges&&(cds.thrust||0)>now){

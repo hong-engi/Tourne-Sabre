@@ -2,7 +2,7 @@ import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks,clearKnockPrediction} from './knockPrediction';
-const {modifiers,stats,hpCap,easyOn}=require('./gameRules');
+const {modifiers,stats,hpCap,easyOn,learnedSkills}=require('./gameRules');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
 const r2=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -262,6 +262,7 @@ class MapState {
     if((row.augments||[]).length>=(player.augments||[]).length){
       const previousMax=modifiers(player.augments).thrustCharges;
       player.augments=row.augments||[];
+      player.loadout=learnedSkills(player.loadout,player.augments);
       const max=modifiers(player.augments).thrustCharges;
       if(player.skills&&max!==previousMax)player.skills.charges=Math.min(max,player.skills.charges+Math.max(0,max-previousMax));
     }
