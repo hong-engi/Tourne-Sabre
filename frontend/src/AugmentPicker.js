@@ -43,16 +43,16 @@ function AugmentCard({augment,owned,disabled,onClick,hotkey}){
   const max=stackMax(augment);
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
-    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span><PixelGem tier={tier.id}/>{tier.name}</span></span>
-    <span className="augment-card-head">
-      <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
-      {cardSkills(augment).length>0&&<span className="augment-card-skills">{cardSkills(augment).map(id=>{
+    <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span></span>
+    {cardSkills(augment).length>0&&<span className="augment-card-skills">{cardSkills(augment).map(id=>{
         const used=augment.learn?0:rules.skillUpgrades(owned,id),label=`${rules.SKILLS.find(s=>s.id===id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`;
         return <span key={id} className="augment-skill-mark" title={label}>
           <span className="augment-skill-frame"><SkillIcon id={id}/></span>
-          {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><svg key={i} className={`upgrade-gem${i<used?' on':''}`} viewBox="0 0 5 4" shapeRendering="crispEdges" aria-hidden="true"><path d="M1 0h3v1h1v1H4v1H3v1H2V3H1V2H0V1h1z"/>{i<used&&<rect className="gem-hi" x="1" y="1" width="1" height="1"/>}</svg>)}</span>}
+          {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><svg key={i} className={`upgrade-gem${i<used?' on':''}`} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1z"/>{i<used&&<rect className="gem-hi" x="1" y="2" width="1" height="1"/>}</svg>)}</span>}
         </span>;
       })}</span>}
+    <span className="augment-card-head">
+      <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     </span>
     <span className="augment-card-description">{augment.description}</span>
     {hotkey&&<kbd className="augment-hotkey" aria-hidden="true">{hotkey}</kbd>}
