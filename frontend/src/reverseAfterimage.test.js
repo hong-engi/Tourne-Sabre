@@ -1,12 +1,12 @@
-const {pose,draw,silhouette}=require('./reverseAfterimage');
+const {pose,draw,silhouette,DURATION}=require('./reverseAfterimage');
 test('echo appears after the real turn, completes one original-direction turn, then disappears',()=>{
   expect(pose(-1)).toBeNull();
   expect(pose(0,1,-1).angle).toBe(1);
-  expect(pose(150,1,-1).angle).toBeCloseTo(1-Math.PI);
-  expect(pose(299,1,-1).angle).toBeCloseTo(1-Math.PI*2*299/300);
-  expect(pose(300)).toBeNull();
-  expect(pose(150,1,1).angle).toBeCloseTo(1+Math.PI);
-  expect(pose(299).alpha).toBeLessThan(pose(150).alpha);
+  expect(pose(DURATION/2,1,-1).angle).toBeCloseTo(1-Math.PI);
+  expect(pose(DURATION-1,1,-1).angle).toBeCloseTo(1-Math.PI*2*(DURATION-1)/DURATION);
+  expect(pose(DURATION)).toBeNull();
+  expect(pose(DURATION/2,1,1).angle).toBeCloseTo(1+Math.PI);
+  expect(pose(DURATION-1).alpha).toBeLessThan(pose(DURATION/2).alpha);
 });
 
 test('draw marks the leading blade with isHead=true and trails with isHead=false, and silhouette keeps balanced state',()=>{

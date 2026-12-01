@@ -1,3 +1,4 @@
+import {CHARGE} from './gameRules';
 import {MotionBuffer} from './motion';
 test('positions and swords interpolate between snapshots rather than snapping',()=>{
   const m=new MotionBuffer(100);
@@ -15,16 +16,16 @@ test('packet gaps extrapolate only 100ms and clearing removes stale enemies',()=
 test('charge telegraph shrinks to a fixed destination with interpolated movement',()=>{
   const {chargeTelegraph}=require('./gameRules');
   const m=new MotionBuffer(100);
-  m.push([{id:'ai-1',type:'charger',phase:'charge',x:0,y:0,chargeEndX:286,chargeEndY:0}],1000);
-  m.push([{id:'ai-1',type:'charger',phase:'charge',x:100,y:0,chargeEndX:286,chargeEndY:0}],1100);
+  m.push([{id:'ai-1',type:'charger',phase:'charge',x:0,y:0,chargeEndX:CHARGE.distance,chargeEndY:0}],1000);
+  m.push([{id:'ai-1',type:'charger',phase:'charge',x:100,y:0,chargeEndX:CHARGE.distance,chargeEndY:0}],1100);
   const early=chargeTelegraph(m.sample(1125)[0]),late=chargeTelegraph(m.sample(1175)[0]);
   expect(early.length).toBe(261);expect(late.length).toBe(211);
   expect(early.endX).toBe(late.endX);
 });
 test('charge extrapolation stops at its destination and recovery hides the lane',()=>{
   const {chargeTelegraph}=require('./gameRules');const m=new MotionBuffer(100);
-  m.push([{id:'ai-1',type:'charger',phase:'charge',x:280,y:0,vx:520,vy:0,chargeEndX:286,chargeEndY:0}],1000);
-  const e=m.sample(1500)[0];expect(e.x).toBe(286);expect(chargeTelegraph(e).length).toBe(0);
+  m.push([{id:'ai-1',type:'charger',phase:'charge',x:CHARGE.distance-6,y:0,vx:520,vy:0,chargeEndX:CHARGE.distance,chargeEndY:0}],1000);
+  const e=m.sample(1500)[0];expect(e.x).toBe(CHARGE.distance);expect(chargeTelegraph(e).length).toBe(0);
   expect(chargeTelegraph({...e,phase:'recover'})).toBeNull();
 });
 test('bomber fuseLeft and spitter aim interpolate smoothly between snapshots',()=>{

@@ -1,3 +1,4 @@
+import {stats} from './gameRules';
 import { MapState, compactPlayerSync } from './map';
 import { Player } from './object';
 import { createSkills } from './skills';
@@ -83,7 +84,7 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
 
   p.xpup(80);
   expect(p.lv).toBe(2);
-  expect(p.hp).toBe(108);
+  expect(p.hp).toBe(stats(2,[]).hpmax);
 
   // In-flight arena:state still from Lv 1 (hp: 100, hpmax: 100) must not drop HP to 100.
   socket.trigger('arena:state', {
@@ -95,7 +96,7 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
     threat: { level: 1, elapsed: 5000 },
     me: { _id: p.id, lv: 1, hp: 100, hpmax: 100, augments: [], shield: 0, shieldUntil: 0, physicsSeq: 0 },
   });
-  expect(p.hp).toBe(108);
+  expect(p.hp).toBe(stats(2,[]).hpmax);
   expect(state.enemyList).toHaveLength(1);
   expect(state.playerList).toHaveLength(1);
 

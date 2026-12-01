@@ -1,7 +1,7 @@
 import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import App from './App';
 import {makePlayer, activateSkill, setManualPause, sendPlaytestMemo, captureScreenshot} from './canvas';
-import {DEFAULT_SKILLS, DEFAULT_SPELLS} from './gameRules';
+import {DEFAULT_SKILLS, DEFAULT_SPELLS, xpForLevel} from './gameRules';
 const defaults = {skills: [], spells: DEFAULT_SPELLS};
 
 jest.mock('./canvas', () => {
@@ -41,7 +41,7 @@ test('a blank name joins with a random adjective+noun nickname and allows re-ent
   expect(screen.getByRole('region', {name:'전투 스킬'})).toBeInTheDocument();
   expect(screen.queryByRole('progressbar', {name: 'Health'})).not.toBeInTheDocument();
   expect(screen.queryByRole('region', {name: 'Player status'})).not.toBeInTheDocument();
-  expect(screen.getByRole('progressbar', {name: 'Experience'})).toHaveAttribute('aria-valuemax', '230');
+  expect(screen.getByRole('progressbar', {name: 'Experience'})).toHaveAttribute('aria-valuemax', String(xpForLevel(3)));
   fireEvent.click(screen.getByRole('button', {name: 'Simulate death'}));
   expect(screen.getByRole('heading', {level: 1, name: 'Reign Ended'})).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('Level 3 / 210XP / 01:05');

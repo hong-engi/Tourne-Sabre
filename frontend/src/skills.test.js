@@ -1,3 +1,6 @@
+import {SKILLS,AUGMENT_VALS as V} from './gameRules';
+import {BASE_SWORD_H as H,BASE_SWORD_W as W} from './skills';
+const SK=id=>SKILLS.find(x=>x.id===id);
 import {Player} from './object';
 import {createSkills, activate, updateWeapon, skillSnapshot, addKills, chainRefund, executeRefund, setSkillPause} from './skills';
 function player() {const p = new Player('test'); p.skills = createSkills(); return p;}
@@ -13,9 +16,9 @@ test('reversal persists, cooldown prevents repeated toggles', () => {
 test('giant and haste stack and expire without permanently changing the weapon', () => {
   const p = player(); activate(p,'KeyW',100); activate(p,'KeyE',100);
   updateWeapon(p,200,1/30);
-  expect(p.sw_h).toBeCloseTo(181.5); expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
+  expect(p.sw_h).toBeCloseTo(H*SK('giant').lengthScale); expect(p.sw_speed).toBeCloseTo(Math.PI*SK('accel').spinScale);
   updateWeapon(p,3300,1/30);
-  expect(p.sw_h).toBeCloseTo(110); expect(p.sw_w).toBe(44); expect(p.sw_speed).toBe(Math.PI);
+  expect(p.sw_h).toBeCloseTo(H); expect(p.sw_w).toBe(W); expect(p.sw_speed).toBe(Math.PI);
 });
 test('thrust locks the sword against movement changes, reaches its target and resumes rotation afterward', () => {
   const p = player(); p.sw_angle=-Math.PI/2; p.skills.facing={x:0,y:-1}; activate(p,'KeyR',100);
@@ -25,7 +28,7 @@ test('thrust locks the sword against movement changes, reaches its target and re
   updateWeapon(p,275,1/30);
   const enemy = new Player('target',270,0);
   expect(p.trytohit(enemy)).toBe(true);
-  expect(p.attackMultiplier).toBe(2.4);
+  expect(p.attackMultiplier).toBe(SK('thrust').damageScale);
   for(const now of [300,449]){updateWeapon(p,now,1/60);expect(p.sw_angle).toBe(-Math.PI/2);}
   updateWeapon(p,500,0);
   expect(p.trytohit(enemy)).toBe(false);
@@ -56,7 +59,7 @@ test('팽이 charges to 1.5x spin and damage, then loses the bonus while moving'
   updateWeapon(p,1000,1);
   expect(p.combatState.top).toBe(1);
   expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
-  expect(p.attackMultiplier).toBe(1.5);
+  expect(p.attackMultiplier).toBe(SK('reverse').damageScale);
   p.speed.x=14;
   updateWeapon(p,3500,2.5);
   expect(p.combatState.top).toBe(.5);
@@ -69,10 +72,10 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
   const p=player();p.augments=['cyclone'];
   expect(activate(p,'KeyQ',0)).toBe('reverse');
   updateWeapon(p,150,0);
-  expect(p.sw_h).toBeCloseTo(275);
-  expect(p.attackMultiplier).toBeCloseTo(1.875); // reverse ×1.5 × cyclone ×1.25
+  expect(p.sw_h).toBeCloseTo(H*(1+V.cyclone.lengthBonus));
+  expect(p.attackMultiplier).toBeCloseTo(SK('reverse').damageScale*V.cyclone.damage); // reverse × cyclone
   updateWeapon(p,300,0);
-  expect(p.sw_h).toBeCloseTo(110);
+  expect(p.sw_h).toBeCloseTo(H);
   expect(p.attackMultiplier).toBe(1);
 });
 test('질주 칼날 adds +50% blade length at rest and +10% at full speed, stacking additively with 장검',()=>{
@@ -97,17 +100,17 @@ test('첫 박자 swells the blade while waiting and keeps it swollen through the
   updateWeapon(p,3200,0);
   expect(p.sw_h).toBeCloseTo(137.5);
   updateWeapon(p,5101,0);
-  expect(p.sw_h).toBeCloseTo(110);
+  expect(p.sw_h).toBeCloseTo(H);
 });
 const loadoutPlayer=(skills,spells=['blink','heal'])=>{const p=player();p.loadout=skills;p.spells=spells;p.augments=[];p.sw_angle=0;return p;};
 test('쌍검 reduces both swords to 75%, preserves other blades and restores the main sword on expiry',()=>{
   for(const augments of [['doubleEdge'],['doubleEdge','xR01']]) {
     const p=loadoutPlayer(['twinBlade','giant','accel','turret']);p.augments=augments;
     activate(p,'KeyQ',0);activate(p,'KeyW',0);activate(p,'KeyE',0);updateWeapon(p,100,0);
-    expect(p.blades.find(b=>b.blade==='main').power).toBe(.75);
-    expect(p.blades.find(b=>b.blade==='twin').power).toBe(.75);
+    expect(p.blades.find(b=>b.blade==='main').power).toBe(SK('twinBlade').damageScale);
+    expect(p.blades.find(b=>b.blade==='twin').power).toBe(SK('twinBlade').damageScale);
     expect(p.blades.find(b=>b.blade==='back').power).toBe(.3);
-    expect(p.attackMultiplier).toBeCloseTo(1.33*.75);
+    expect(p.attackMultiplier).toBeCloseTo(SK('giant').damageScale*SK('twinBlade').damageScale);
     expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
     updateWeapon(p,3000,0);
     expect(p.blades.find(b=>b.blade==='twin')).toBeUndefined();
@@ -120,8 +123,8 @@ test('검 포탑 deals full power and keeps both copied 쌍검 swords at 75%',()
   activate(p,'KeyQ',0);updateWeapon(p,50,0);
   expect(p.blades.find(b=>b.blade==='turret-1').power).toBe(1);
   activate(p,'KeyW',100);updateWeapon(p,150,0);
-  expect(p.blades.find(b=>b.blade==='turret-1').power).toBe(.75);
-  expect(p.blades.find(b=>b.blade==='turret-1/twin').power).toBe(.75);
+  expect(p.blades.find(b=>b.blade==='turret-1').power).toBe(SK('twinBlade').damageScale);
+  expect(p.blades.find(b=>b.blade==='turret-1/twin').power).toBe(SK('twinBlade').damageScale);
   updateWeapon(p,3100,0);
   expect(p.blades.find(b=>b.blade==='turret-1').power).toBe(1);
 });
