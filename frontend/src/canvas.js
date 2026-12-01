@@ -53,6 +53,8 @@ const makePlayer = async (name, loadout=null, mode='pve', easy=false) => {
   await map.addPlayer(next);
   runStartedAt = performance.now();
   player = next;
+  // PvE starts with a skill pick (four cards, like an augment offer).
+  if (next.mode==='pve'&&!next.loadout.length) next.augmentMenuAt=performance.now()+400;
   map.setActivePlayer(player);
   resetEffects();
 };

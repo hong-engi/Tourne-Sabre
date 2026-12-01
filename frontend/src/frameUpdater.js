@@ -4,7 +4,7 @@ import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
-const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8,KILL_ORB_PULL_RAMP_MS=3000;
+const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
 const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
@@ -254,7 +254,6 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       }
     }
   }
-  const orbElapsed=Math.max(0,now-(map.orbsAt||now));
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){
@@ -274,8 +273,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS||me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})))takeOrb(orb);
       continue;
     }
-    const pullRamp=orb.age==null?1:Math.min(1,(orb.age+orbElapsed)/KILL_ORB_PULL_RAMP_MS);
-    const pullRange=orbPull*pullRamp;
+    const pullRange=orbPull;
     const orbCheck=Math.max(pullRange,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);
     if(Math.abs(orb.x-me.pos.x)>orbCheck||Math.abs(orb.y-me.pos.y)>orbCheck)continue;
     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;

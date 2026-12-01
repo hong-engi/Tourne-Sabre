@@ -35,8 +35,8 @@ test('long-run tier shares match the plan targets',()=>{
  assert.ok(Math.abs(b.transcendent/40000-rules.BOSS_TARGET.transcendent)<.02);
 });
 test('every level-up gives an augment pick',()=>{
- assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[0,1,2,3,4,5,6,7,8,9,10,13]);
- assert.equal(rules.offerCount(8,1),8);
+ assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[1,2,3,4,5,6,7,8,9,10,11,14]);
+ assert.equal(rules.offerCount(8,1),9);
  assert.deepEqual([2,4,5,6,7,8,9].map(rules.xpForLevel),[2,4,5,6,7,8,9].map(l=>rules.LEVEL_XP_TABLE[l-1]));
  for(let l=2;l<30;l++)assert.ok(rules.xpForLevel(l+1)>rules.xpForLevel(l),'xp needed keeps rising');
  for(let l=1;l<40;l++){assert.equal(rules.levelForXp(rules.xpForLevel(l)),l);if(l>1)assert.equal(rules.levelForXp(rules.xpForLevel(l)-1),l-1);}

@@ -604,11 +604,11 @@ function rollPickupXp(rand=Math.random) {
   const row=PICKUP_XP_TABLE.find(t=>r<t[0])||PICKUP_XP_TABLE[PICKUP_XP_TABLE.length-1];
   return row[1]+Math.floor(rand()*(row[2]-row[1]+1));
 }
-// One augment pick on every level-up (Lv.2 = 1, Lv.10 = 9). Boss rewards come
-// on top through `bonus`.
+// One augment pick on every level-up plus a starting pick at Lv.1 (the first
+// skill; Lv.1 = 1, Lv.10 = 10). Boss rewards come on top through `bonus`.
 function levelRewards(level) {
   const lv=Math.max(0,Math.floor(Number(level)||0));
-  return Math.max(0,lv-1);
+  return lv;
 }
 function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.floor(Number(bonus)||0));}
 // Skills an augment upgrades: the skill it requires (or both of a combo's).
@@ -703,11 +703,12 @@ function offerOptionAvailable(owned,loadout,id,ability) {
   return available(a,owned,loadout);
 }
 
-function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities) {
+function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities,skillsOnly=false) {
   const byAbility=new Map();
   acquisitionAugments.get(tier).forEach(a=>{
     const ability=acquisitionTargets.get(a.id);
     if (blockedIds.includes(a.id)||blockedAbilities.includes(ability)) return;
+    if (skillsOnly&&!SKILLS.some(s=>s.id===ability)) return;
     const kit=acquireAbility(loadout,owned,ability);
     if (!kit||!available(a,owned,kit)) return;
     if (!byAbility.has(ability)) byAbility.set(ability,[]);
@@ -763,6 +764,8 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const skills=kit.filter(id=>SKILLS.some(s=>s.id===id)).length;
   const canAcquire=skills<skillCap(owned)||abilityCount-skills<SPELL_CAP;
   const early=abilityCount<2;
+  // The Lv.1 starting pick offers four skills only (no spells).
+  const startPick=abilityCount===0&&level<=1;
   const baseSize=early?0:abilityCount===2?4:OFFER_SIZE;
   const size=baseSize&&owned.includes('extraOfferSlots')?baseSize+AUGMENT_VALS.extraOfferSlots.size-OFFER_SIZE:baseSize;
   const acquisitionSize=canAcquire?(early?4:abilityCount===2?3:abilityCount===3?2:1):0;
@@ -773,7 +776,7 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const acquisitions={},acquiredOptions=[];
   order.forEach(id=>{
     while (acquiredOptions.length<acquisitionSize) {
-      const pair=drawAcquisition(owned,loadout,id,random,acquiredOptions,Object.values(acquisitions));
+      const pair=drawAcquisition(owned,loadout,id,random,acquiredOptions,Object.values(acquisitions),startPick);
       if (!pair) break;
       acquiredOptions.push(pair.id);
       acquisitions[pair.id]=pair.ability;

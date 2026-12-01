@@ -2217,11 +2217,6 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced);
     feedback(ctx, camera, width, height, time, reduced);
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
-    // Only while pressed against the wall (the minimap shows the edges otherwise).
-    const edgeWarn = worldLimit(me.mode) - (me.r || 25) - 40;
-    if (Math.abs(me.pos.x) > edgeWarn || Math.abs(me.pos.y) > edgeWarn) {
-      ctx.fillStyle = '#eab294'; ctx.textAlign = 'center'; ctx.font = '11px monospace, sans-serif'; ctx.fillText('ARENA EDGE · RETURN TO THE FIGHT', width / 2, height - 170);
-    }
   }
 
 }

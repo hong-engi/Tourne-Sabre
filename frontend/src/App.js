@@ -298,6 +298,12 @@ export default function App() {
     )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">
       {hud.threat&&<div className="threat-hud" title="레벨에 따라 적이 강해집니다"><span>위협 {hud.threat.level}</span><span>{isPvp ? '주변 최대 레벨 기준' : '내 레벨 기준'}</span></div>}
+      <div className="health-hud" title="체력">
+        <div className="health-label"><span>HP</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)}</span></div>
+        <div className="health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
+          <span className="health-fill" style={{width:`${Math.max(0,Math.min(100,(hud.hp/Math.max(1,hud.hpmax))*100))}%`}}/>
+        </div>
+      </div>
       <div className="experience-label">
         <span>Lv. {level} {isPvp ? (
           <button className="augment-open augment-locked" disabled title="PvP에서는 증강을 선택할 수 없습니다">증강 {pending?`+${pending}`:(hud.augments||[]).length} (PvE 전용)</button>
