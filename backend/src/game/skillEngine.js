@@ -144,6 +144,7 @@ const methods={
     }
     this.castHooks(ctx,spellId,spec);
     this.castAugments(ctx,spellId,spec);
+    this.batch17Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
     if (mod.own.skillCopy&&!QWER.has(spellId)&&!SERVER_SPELLS.has(spellId)) this.copyLast(player,state,mod,sk,now);
   },
@@ -612,6 +613,7 @@ const methods={
     this.batch14Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch15Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch16Periodic(p,id,sk,mod,now,{timed});
+    this.batch17Periodic(p,id,sk,mod,now,{ctxFor,timed});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1088,6 +1090,7 @@ const methods={
     this.pushTick(now);
     this.emberTick(now);
     this.batch16Tick(players,now,dt);
+    this.batch17Tick(players,now,dt);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1632,6 +1635,7 @@ const methods={
       if (!sk.distinct.some(d=>d.id===e.id)) sk.distinct.push({id:e.id,at:now});
       if (own.turnEconomy&&new Set(sk.distinct.map(d=>d.id)).size>=V.turnEconomy.targets&&this.icd(sk,'turn',V.turnEconomy.intervalMs,now)) {sk.distinct=[];sk.refunds.push({longest:true,ms:V.turnEconomy.refundMs});}
     }
+    this.batch17Strike(player,sk,mod,e,ctx,now);
     // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {
       const s=e.seal;e.seal=null;
@@ -1929,6 +1933,7 @@ const methods={
       if (t) this.damageEnemy(t,t.hp,credit,{critRolled:true,flags:{aug:'deathDomino',shock:true,fromX:e.x,fromY:e.y}},now);
     }
     if (own.allyConvert&&!e.tier&&!e.part&&this.random()<V.allyConvert.chance) this.soulDoll(e,credit,killer,mod,sk,now);
+    this.batch17Kill(e,credit,killer,mod,sk,now);
     if (own.bossLoot&&e.tier==='boss') this.lootDrop(e,now);
     if (own.elitePredator&&e.tier==='elite') {
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.elitePredator.heal*boost*(killer.hpmax||100)*mod.healScale);
@@ -1992,7 +1997,7 @@ const methods={
         }
       }
       const vx=e.pushVx||0,vy=e.pushVy||0;
-      if (Math.hypot(vx,vy)<Math.min(v.minSpeed,c.minSpeed,k.minSpeed)) {if (e.bang) e.bang=null;continue;}
+      if (Math.hypot(vx,vy)<Math.min(v.minSpeed,c.minSpeed,k.minSpeed)) {if (e.bang) e.bang=null;e.billBounce=0;e.billiard=null;continue;}
       if (e.fixed||e.part) continue;
       if (!e.bang) {
         if (now<(e.bangSkip||0)) continue;
@@ -2010,6 +2015,7 @@ const methods={
           this.applyStatus(t,{stun:c.stunMs},now,by,0);
         }
       }
+      if (pm.own.knockbackBilliards) this.billiardTick(e,by,pusher,pm,now,edge,vx,vy);
       if (pm.own.chainKnock&&!e.bang.knocked&&(e.bang.depth||0)<k.maxChain&&Math.hypot(vx,vy)>=k.minSpeed) {
         const group=e.bang.group||(e.bang.group=new Set([e.id]));
         const other=this.enemies.find(x=>!group.has(x.id)&&x.hp>0&&!x.part&&!x.fixed&&near(x,e)<(x.r||20)+(e.r||20)+4);
@@ -2396,7 +2402,8 @@ const methods={
     this.reward(id).hits.push({id:`bell-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'crit'});
   },
   // 도박사의 상자: opening one gives a random pick of heal, damage buff or experience.
-  openChest(p,now){
+  openChest(p,now,orb){
+    if (orb&&orb.mystery) {this.mysteryBox(p);return {};}
     const id=String(p._id),v=V.gamblerChest,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);
     if (pick===0) {sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(p)*v.heal*mod.healScale);return {};}
     if (pick===1) {sk.buffs.push({dmg:v.damage,steal:0,until:now+v.buffMs});return {};}
@@ -2444,9 +2451,9 @@ const methods={
     });
     if (own.gamblerChest) {
       const v=V.gamblerChest;
-      this.orbs=this.orbs.filter(o=>o.kind!=='chest'||o.owner!==id||o.until>now);
+      this.orbs=this.orbs.filter(o=>o.kind!=='chest'||o.mystery||o.owner!==id||o.until>now);
       timed('gamblerChest',v.intervalMs,()=>{
-        if (this.orbs.some(o=>o.kind==='chest'&&o.owner===id)) return;
+        if (this.orbs.some(o=>o.kind==='chest'&&!o.mystery&&o.owner===id)) return;
         const a=this.random()*Math.PI*2,lim=rules.worldLimit(this.mode)-40;
         this.orbs.push({id:`o-${++this.sequence}`,kind:'chest',owner:id,x:Math.round(Math.max(-lim,Math.min(lim,p.x+Math.cos(a)*v.spawnDist))),y:Math.round(Math.max(-lim,Math.min(lim,p.y+Math.sin(a)*v.spawnDist))),r:22,xp:0,until:now+v.durationMs});
       });

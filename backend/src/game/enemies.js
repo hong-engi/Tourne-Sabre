@@ -309,6 +309,7 @@ class EnemyArena {
     const kind=this.orbKind(xp,tierBonus);
     const r=xp>=70?11:xp>=30?8:6;
     const orb={id:`o-${++this.sequence}`,kind,x:Math.round(x),y:Math.round(y),r,xp,born:this.lastTime??0};
+    this.gemRoll(orb);
     this.orbs.push(orb);
     return orb;
   }
@@ -582,6 +583,7 @@ class EnemyArena {
     }
     const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
     const spread=info.flags?.aug==='overkill';
+    if (mod) amount=this.batch17Damage(e,amount,mod,now);
     if (mod&&mod.own.pacifistCounter&&info.flags?.aug!=='pacifistCounter') this.sk(this.combatState(credit,attacker.lv||1)).lastDealtAt=now;
     if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
     if (mod&&!spread) {
@@ -668,7 +670,7 @@ class EnemyArena {
       const flag=this.spawn(null,'bannerFlag',now,{x:e.x,y:e.y});
       flag.part=true;flag.xp=0;flag.expireAt=now+10000;
     }
-    const encounterComplete=e.type!=='gatekeeper'||!this.byId(e.pairId);
+    const encounterComplete=(e.type!=='gatekeeper'&&!e.onePlus)||!this.byId(e.pairId);
     const prey=credit&&e.preyBy===credit&&this.playerInfo.get(credit),preyScale=prey&&modifiers(prey.augments).own.preyMark?V.preyMark.xp:1;
     const dropXp=Math.round(((e.loot||0)+(encounterComplete?e.xp:0))*preyScale);
     if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big?1:0);
@@ -694,7 +696,7 @@ class EnemyArena {
       if (e.ticketOwner) rewarded.add(e.ticketOwner);
       for (const id of rewarded) {
         const participant=this.lastPlayers.find(p=>String(p._id)===id&&p.hp>0);
-        if (participant) progression.grantBossChoiceSync(id,e.ticketOwner===id?V.bossSummonTicket.rewards:1,e.ticketOwner===id);
+        if (participant) progression.grantBossChoiceSync(id,(e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1),e.ticketOwner===id);
       }
     }
     const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
@@ -2372,6 +2374,7 @@ class EnemyArena {
   }
 }
 require('./skillEngine').install(EnemyArena);
+require('./batch17').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING};

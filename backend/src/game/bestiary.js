@@ -1431,6 +1431,7 @@ function onSpawn(A,e,player,now){
     e.pairId=twin.id;twin.pairId=e.id;e.role='attack';twin.role='guard';twin.twinB=true;
   }
   if (e.type==='hound') e.facing=0;
+  A.batch17Boss(A,e,player,now);
 }
 // Damage hooks: return the amount that actually lands.
 function onDamage(A,e,amount,info,now){

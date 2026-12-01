@@ -310,8 +310,18 @@ export function applyBookResult(player,result,now){
   if(f.banner&&Number.isFinite(f.banner.x))b.banner={x:f.banner.x,y:f.banner.y,r:f.banner.r,until:now+f.banner.ms,follow:false};
   // 두 번째 새벽 (회복 증강): faster feet and all statuses are cleansed.
   if(f.dawn){b.buffs.push({speed:V.secondDawn.speed,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
-  if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:V.timeGarden.rate,until:now+f.garden.ms};
+  if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:f.garden.rate||V.timeGarden.rate,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
+  if(f.resetAll){
+    for(const id of Object.keys(s.cooldowns))s.cooldowns[id]=0;
+    for(const id of Object.keys(s.spellCooldowns))s.spellCooldowns[id]=0;
+    for(const id of Object.keys(b.chargeAt))b.chargeAt[id]=0;
+  }
+  if(f.switchBoost){
+    b.buffs.push({speed:1+V.speedSwitch.moveBoost,until:now+f.switchBoost});
+    b.buffs.push({spin:1+V.speedSwitch.spinBoost,until:now+f.switchBoost});
+  }
+  if(Array.isArray(f.mystery))s.freeSpells=(s.freeSpells||[]).concat(f.mystery);
   if(f.hardShell)b.buffs.push({speed:1+V.hardShell.speed,until:now+f.hardShell});
   if(f.rhythm){
     const v=V.comboRhythm;

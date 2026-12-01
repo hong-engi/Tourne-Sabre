@@ -711,6 +711,10 @@ function batch13Blades(player,mod,s,now,dt,blades) {
 export function updateWeapon(player,now,dt) {
   const s=player.skills,mod=modifiers(player.augments);
   recharge(player,now);
+  if (s.freeSpells&&s.freeSpells.length) {
+    const ids=s.freeSpells.splice(0);
+    for (const id of ids) {const spell=SPELLS.find(x=>x.id===id);if (spell) {s.spellCooldowns[id]=0;castSpell(player,spell,now);}}
+  }
   if (s.kick) {
     const k=s.kick,t=Math.min(1,(now-k.start)/k.ms),travel=k.dist*t;
     if (!player.stationary) {player.pos.x+=k.dx*(travel-k.done);player.pos.y+=k.dy*(travel-k.done);if (player.bound) player.bound();}

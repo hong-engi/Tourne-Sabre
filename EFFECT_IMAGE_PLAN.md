@@ -257,6 +257,10 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `33-space-defense-shield` | 우주 방위대 · `spaceDefense` | 몸체 | 24×48 · 정적 | 프로토타입 참고: 기존 검 + 방패 파열 재질, 폭 2배 방패형 칼날 |
 | `34-firework-burst` | 폭죽 칼날 · `fireworkBlade` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 다색 방사 폭발, 범위 테두리 없음 |
 | `35-blade-tempest-swirl` | 칼바람 회오리 · `bladeTempest` | 이펙트 | 96×96 · 6프레임 반복 (576×96) | 끊어진 검풍 호만 사용, 일반 테두리 오라 금지(EFFECT_DESIGN.md) |
+| `36-sword-wall-prison` | 검벽 감옥 · `swordWallPrison` | 이펙트 | 96×96 · 6프레임 반복 (576×96) | 곧게 선 칼날 고리, 물리적 벽으로 표현(빛무리 오라 금지) |
+| `37-giant-sword-shards` | 거대 검 해방 · `giantShatter` | 이펙트 | 96×96 · 6프레임 1회 (576×96) | 검이 부서지는 폭발, 날아가는 파편은 기존 소재 |
+| `38-ignite-fusion-blast` | 점화 핵융합 · `igniteFusion` | 이펙트 | 80×80 · 6프레임 1회 (480×80) | 두 불꽃이 부딪혀 주황·흰 폭발 |
+| `39-infighting-mark` | 적 내분 · `enemyInfighting` | 아이콘 | 16×16 · 4프레임 반복 (64×16) | 적 머리 위 교차한 검과 소용돌이 표식 |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
@@ -269,6 +273,14 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 자폭 · `selfDestruct`: 기존 시체 폭발 소재를 사용합니다.
 - 공명 종 · `resonanceBell`: 기존 치명타 폭발 소재를 사용합니다.
 - 레이저 포인터 · `laserPointer`, 탄성 팔 · `elasticArm`, 칼끝 낚시 · `tipFishing`: 선형 구역과 코드로 그리는 선을 사용합니다.
+- 검 복제 벌레 · `bladeCloneBug`: 기존 검 그림의 크기만 바꿔 씁니다.
+- 시곗바늘 · `clockHands`: 선형 구역으로 처리합니다.
+- 부메랑 핑퐁 · `boomerangPingPong`: 기존 부메랑 칼날 스프라이트를 사용합니다.
+- 분신 군단 · `decoyLegion`: 기존 분신 스프라이트를 사용합니다.
+- 포탑 반란 · `turretRebellion`: 기존 포탑 스프라이트를 사용합니다.
+- 경험치 폭탄 · `xpBomb`: 기존 경험치 구슬을 사용합니다.
+- 방벽 반사기 · `barrierReflector`: 기존 방벽 시각 효과를 사용합니다.
+- 중력 장난감 · `gravityToy`, 거울의 방 · `mirrorRoom`, 사격 배신 · `shotBetrayal`: 코드로 그리거나 지금은 별도 그림이 없습니다.
 
 ## 새 생성 없이 기존 이미지를 가공·재사용할 것
 

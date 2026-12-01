@@ -186,8 +186,11 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
       if (!p || p.hp <= 0 || progression.isStealthed(p, Date.now())) return;
       const orb = runtime.arenaFor(pid).collectOrb(payload.id);
       if (orb && orb.kind === 'chest') {
-        const opened = runtime.arenaFor(pid).openChest(p, Date.now());
+        const opened = runtime.arenaFor(pid).openChest(p, Date.now(), orb);
         if (opened.xp) socket.emit('orb:award', { xp: opened.xp, x: orb.x, y: orb.y });
+      } else if (orb && orb.golden) {
+        runtime.arenaFor(pid).goldenGem(p);
+        playLog.orbXp(pid, orb.xp);
       } else if (orb && orb.heal) {
         const heal = Math.round((p.hpmax || 100) * orb.heal * rules.modifiers(p.augments).healScale);
         progression.applyAttackOutcome(pid, { heal });

@@ -101,6 +101,7 @@ const OVERRIDES={
   clockHands:{crowd:true},bladeCloneBug:{augments:['parry'],shooters:true},turretRebellion:{crowd:true},decoyLegion:{crowd:true},boomerangPingPong:{crowd:true},giantShatter:{crowd:true},iaidoSpiritBomb:{far:true},swordWallPrison:{shooters:true,crowd:true},
   sawSkate:{crowd:true},parryPro:{crowd:true},igniteFusion:{crowd:true},exhaustPandemic:{crowd:true},barrierReflector:{shooters:true,crowd:true},anchorHook:{augments:['lifeAnchor'],nearDeath:true,crowd:true},enemyInfighting:{crowd:true},bomberScout:{crowd:true},
   shotBetrayal:{shooters:true},gravityToy:{crowd:true},miniBoss:{boss:true},xpBomb:{crowd:true},monsterPacman:{enemyLowHp:.12,crowd:true},mirrorRoom:{far:true,crowd:true},critLotto:{boss:true},deathAuction:{crowd:true,shooters:true},
+  hpSwap:{crowd:true,lowHp:.5},knockbackBilliards:{augments:['chainKnock'],crowd:true},godParry:{shooters:true,crowd:true},bossOnePlusOne:{boss:true},discoBall:{crowd:true},catPunch:{crowd:true},meteorStep:{crowd:true},fearGaze:{crowd:true},danceTime:{lowHp:.5,crowd:true},giantBoulder:{crowd:true},copyPaste:{augments:['allyConvert'],crowd:true},goldSupremacy:{crowd:true},runawayTrain:{crowd:true},sonicBlast:{crowd:true},elementalist:{crowd:true},timeLoop:{shooters:true,crowd:true},accelZone:{augments:['timeGarden'],crowd:true},spaceSlash:{crowd:true},teleportStrike:{crowd:true},speedSwitch:{shooters:true,crowd:true},borrowedPower:{crowd:true},
 };
 
 function fromDescription(text=''){

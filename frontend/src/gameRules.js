@@ -31,6 +31,7 @@ const BOSS_TARGET = {gold:24/41,prismatic:12/41,transcendent:5/41};
 const PITY_TIERS = ['gold','prismatic','transcendent'];
 // Each of the three cards in an offer can be rerolled once.
 const OFFER_SIZE = 3;
+const offerSize=owned=>(owned||[]).includes('extraOfferSlots')?AUGMENT_VALS.extraOfferSlots.size:OFFER_SIZE;
 const CAPS = {};
 const DEFAULT_STACK = 3;
 // `stack: true` augments can be taken up to `max` times (3 when unset).
@@ -353,6 +354,30 @@ const AUGMENTS = [
   {id:'xpBomb',tree:'storm',name:'경험치 폭탄',tier:'prismatic',vals:{fuseMs:10000,power:.25,radius:110,maxPerTick:5},description:'적이 떨어뜨린 경험치 결정을 10초 동안 먹지 않으면 폭발해 주변 적에게 공격력의 25% 피해를 주고 사라집니다.'},
   {id:'monsterPacman',tree:'resolve',name:'몬스터 팩맨',tier:'gold',vals:{hpBelow:.15,heal:.01},description:'체력이 15% 이하인 일반 적에게 몸으로 부딪히면 접촉 피해를 받지 않고 즉시 처치하며 최대 체력의 1%를 회복합니다.'},
   {id:'mirrorRoom',tree:'lance',name:'거울 방',tier:'gold',vals:{intervalMs:15000,durationMs:5000,damage:.25,extraFlightMs:1000},description:'15초마다 5초 동안 맵 테두리가 거울이 됩니다. 내 투사체와 날아가는 검기가 테두리에 닿으면 한 번 튕겨 나오며 피해가 +25% 증가합니다.'},
+  {id:'hpSwap',tree:'resolve',name:'체력바 교환',tier:'gold',vals:{intervalMs:30000,range:900},description:'30초마다 내 체력 비율보다 높은 일반 적 중 체력이 가장 많은 적 1명과 체력 비율을 맞바꿉니다.'},
+  {id:'knockbackBilliards',tree:'titan',name:'무한 넉백 당구',tier:'transcendent',vals:{power:.75,bounce:1.1,maxBounces:2,maxHits:12,minSpeed:60},description:'밀려난 적이 벽에 닿으면 최대 2번 반대편으로 튕겨 나갑니다. 튕긴 적이 다른 적과 부딪히면 공격력의 75% 피해를 주고 함께 밀어냅니다.'},
+  {id:'godParry',tree:'lance',name:'패링의 신',tier:'transcendent',needsMove:true,vals:{stunMs:3000,bossStunMs:1000,bossCooldownMs:8000},description:'공격을 예고 중인 적에게 이동 스킬이나 점멸로 적중하면 공격을 취소시키고 3초 동안 기절시킵니다. 보스는 1초 동안 기절하며 같은 보스에게는 8초마다 발동합니다.'},
+  {id:'gemcutter',tree:'skill',name:'보석 세공사',tier:'gold',vals:{chance:.03,xp:60},description:'경험치 결정이 떨어질 때 3% 확률로 황금 보석이 섞여 나옵니다. 황금 보석을 획득하면 모든 스킬과 주문의 재사용 대기시간이 초기화됩니다.'},
+  {id:'bossOnePlusOne',tree:'skill',name:'보스 1+1',tier:'prismatic',vals:{hpScale:.6,rewards:2},description:'다음 보스전에 보스 2마리가 각각 체력 60% 상태로 함께 등장합니다. 두 보스를 모두 처치하면 보스 처치 보상을 2회 얻습니다.'},
+  {id:'discoBall',tree:'storm',name:'디스코 볼',tier:'transcendent',vals:{intervalMs:2000,rays:8,power:.5,stunMs:1000,len:460,width:36},description:'2초마다 사방으로 레이저 8줄을 쏴 공격력의 50% 피해를 주고 맞은 적을 1초 동안 기절시킵니다.'},
+  {id:'catPunch',tree:'titan',name:'고양이 펀치',tier:'prismatic',vals:{hits:5,power:1.5,push:1600,radius:130},description:'검이 5번 적중할 때마다 거대한 앞발이 튀어나와 주변 적에게 공격력의 150% 피해를 주고 일반 적을 멀리 날려 보냅니다.'},
+  {id:'meteorStep',tree:'storm',name:'메테오 스텝',tier:'transcendent',vals:{stepDist:430,intervalMs:600,delayMs:500,power:1.25,radius:120},description:'일정 거리를 이동할 때마다 내 뒤쪽에 운석이 떨어져 공격력의 125% 피해를 줍니다(0.6초마다).'},
+  {id:'fearGaze',tree:'lance',name:'공포의 눈빛',tier:'transcendent',vals:{range:380,spreadDeg:70,durationMs:2000,damage:.25,cooldownMs:5000},description:'이동 방향 앞의 일반 적이 2초 동안 공포에 질려 도망가며, 그동안 받는 피해가 +25% 증가합니다(적마다 5초에 한 번).'},
+  {id:'danceTime',tree:'resolve',name:'무적의 댄스타임',tier:'prismatic',vals:{stillMs:2000,stillSpeed:20,heal:.04,intervalMs:1000,range:380,pull:90},description:'2초 동안 제자리에 서 있으면 매초 최대 체력의 4%를 회복하고 주변 일반 적을 내 쪽으로 끌어당깁니다.'},
+  {id:'giantBoulder',tree:'titan',name:'거대 돌덩이 소환',tier:'prismatic',vals:{intervalMs:12000,power:2.5,radius:85,range:1400,speed:540,push:1200,selfPush:550},description:'12초마다 맵 한쪽에서 거대한 돌덩이가 굴러와 경로의 적에게 공격력의 250% 피해를 주고 밀어냅니다. 나도 맞으면 밀려납니다.'},
+  {id:'copyPaste',tree:'storm',name:'복사 붙여넣기',tier:'transcendent',vals:{durationMs:5000,power:.35,intervalMs:700,radius:120,max:5},description:'적을 처치하면 그 자리에 복제 영혼이 5초 동안 남아 0.7초마다 주변 적에게 공격력의 35% 피해를 줍니다(최대 5마리).'},
+  {id:'goldSupremacy',tree:'titan',name:'황금 만능주의',tier:'transcendent',vals:{step:10,damage:.05,max:.5},description:'바닥에 남아 있는 경험치 결정 10개마다 주는 피해가 +5% 증가합니다(최대 +50%). 결정을 획득하면 그만큼 줄어듭니다.'},
+  {id:'runawayTrain',tree:'titan',name:'폭주 기관차',tier:'prismatic',vals:{chargeMs:2000,power:1,push:1100,rehitMs:700,radius:65,maxTurnCos:.92},description:'직선으로 2초 넘게 달리면 앞쪽에 충격파 방패가 생겨, 부딪힌 적을 밀쳐내고 공격력의 100% 피해를 줍니다(적마다 0.7초에 한 번). 방향을 꺾으면 사라집니다.'},
+  {id:'sonicBlast',tree:'storm',name:'음파 공격',tier:'transcendent',vals:{power:1.15,radius:240,slow:.5,slowMs:2000,icdMs:500},description:'스킬을 쓸 때마다 파동이 퍼져 주변 적에게 공격력의 115% 피해를 주고 2초 동안 이동 속도를 50% 감소시킵니다.'},
+  {id:'mysteryBoxAddict',tree:'skill',name:'랜덤 박스 중독',tier:'prismatic',vals:{intervalMs:15000,count:3,spawnDist:140,durationMs:15000},description:'15초마다 근처에 물음표 상자가 나타납니다. 상자를 열면 무작위 주문 3개가 재사용 대기시간 없이 동시에 발동합니다.'},
+  {id:'elementalist',tree:'storm',name:'원소 술사',tier:'prismatic',vals:{intervalMs:5000,power:1,radius:240,burn:.25,burnMs:3000,rootMs:1000,push:900,chain:3,chainRange:260},description:'5초마다 불(화상), 얼음(1초 빙결), 번개(추가 연쇄), 바람(밀쳐내기) 오라가 순서대로 터져 주변 적에게 공격력의 100% 피해를 줍니다.'},
+  {id:'extraOfferSlots',tree:'skill',name:'무한 증강 슬롯',tier:'prismatic',vals:{size:5},description:'증강 선택지가 3장에서 5장으로 늘어납니다.'},
+  {id:'timeLoop',tree:'resolve',name:'타임 루프',tier:'prismatic',vals:{windowMs:4000,intervalMs:30000},description:'피해를 받으면 직전 위치와 체력에 4초 동안 표식을 남깁니다. 그 안에 주문을 쓰면 기록한 위치와 체력으로 되돌아갑니다(30초마다).'},
+  {id:'accelZone',tree:'storm',name:'가속 구역',tier:'transcendent',vals:{durationMs:5000,radius:240,rate:1.75},description:'스킬을 쓰면 그 자리에 5초 동안 시간 왜곡 지대가 생깁니다. 지대 안에서는 스킬의 재사용 대기시간이 1.75배 빠르게 줄어듭니다.'},
+  {id:'spaceSlash',tree:'lance',name:'공간 절단',tier:'prismatic',vals:{chance:.15,delayMs:1000,power:1.25,len:260,width:56,icdMs:400},description:'검이 적중할 때 15% 확률로 공간이 찢어져 1초 뒤 그 선을 따라 균열이 폭발해 공격력의 125% 피해를 줍니다.'},
+  {id:'teleportStrike',tree:'lance',name:'텔레포트 평타',tier:'prismatic',vals:{intervalMs:3000,power:1.5,behindGap:45},description:'3초마다 다음 검 적중 시 맞힌 적의 등 뒤로 순간이동하며 확정 치명타로 공격력의 150% 피해를 줍니다.'},
+  {id:'speedSwitch',tree:'storm',name:'배속 스위치',tier:'transcendent',vals:{stillMs:800,stillSpeed:20,enemySlow:.4,radius:380,buffMs:2000,moveBoost:.25,spinBoost:.25},description:'0.8초 동안 멈춰 서 있으면 주변 적과 투사체의 속도가 0.4배가 됩니다. 다시 움직이면 2초 동안 이동 속도와 검 회전 속도가 +25% 증가합니다.'},
+  {id:'borrowedPower',tree:'titan',name:'미래에서 빌린 힘',tier:'transcendent',vals:{damage:1.5,intervalMs:30000,penaltyMs:5000,penaltyDamage:.5},description:'주는 모든 피해가 1.5배가 되지만, 30초마다 5초 동안 주는 피해가 절반이 됩니다.'},
   {id:'critLotto',tree:'lance',name:'치명타 로또',tier:'transcendent',vals:{chance:.05,critDamage:10},description:'치명타 확률이 5%로 고정되는 대신 치명타 피해가 10배가 됩니다.'},
   {id:'deathAuction',tree:'resolve',name:'죽음의 경매',tier:'transcendent',vals:{durationMs:10000,kills:10},description:'피해를 받으면 10초 동안 받는 모든 피해를 모아 둡니다. 그 안에 적을 10명 처치하면 모은 피해가 사라지고, 못 하면 한꺼번에 받습니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
@@ -533,15 +558,16 @@ function rollTier(pity,random,boss,goldUp,prismUp) {
 // Pick OFFER_SIZE augments of one tier the player can still take. `avoid`
 // (the previous options on a reroll) is skipped while enough others remain.
 function offerOptions(owned,tier,random,avoid=[],loadout) {
+  const size=offerSize(owned);
   const open=AUGMENTS.filter(a=>a.tier===tier && available(a,owned,loadout));
   const fresh=open.filter(a=>!avoid.includes(a.id));
-  const pool=(fresh.length>=OFFER_SIZE?fresh:open).map(a=>a.id);
+  const pool=(fresh.length>=size?fresh:open).map(a=>a.id);
   for (let i=pool.length-1;i>0;i--) {const j=Math.floor(random()*(i+1));const swap=pool[i];pool[i]=pool[j];pool[j]=swap;}
-  const pick=pool.slice(0,OFFER_SIZE);
+  const pick=pool.slice(0,size);
   // At least one card for an equipped skill whenever this tier has one.
   const isExclusive=id=>{const a=AUGMENTS.find(x=>x.id===id);return !!(a&&(a.exclusive||a.requires));};
   if (tier!=='transcendent' && !pick.some(isExclusive)) {
-    const extra=pool.slice(OFFER_SIZE).find(isExclusive);
+    const extra=pool.slice(size).find(isExclusive);
     if (extra) pick[pick.length-1]=extra;
   }
   return pick;
@@ -561,6 +587,7 @@ function withLearnCard(offer,owned,random,loadout) {
 // `boss` offers come from a boss kill: gold or better, and the boss counters.
 function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false,prismUp=false) {
   owned=owned || [];
+  const size=offerSize(owned);
   const tier=rollTier(pity,random,boss,goldUp,prismUp);
   // Fall back to another tier if this one has nothing left to offer; a boss
   // offer tries the higher tiers first and silver only as a last resort.
@@ -573,9 +600,9 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
     if (!options.length) continue;
     // Late in a run a tier can run short of cards the player may still take.
     // Fill the rest of the table from the next tiers in the same order so an
-    // offer always shows OFFER_SIZE cards while any are left.
-    for (let j=k+1;j<order.length&&options.length<OFFER_SIZE;j++) {
-      offerOptions(owned,order[j],random,options,loadout).filter(x=>!options.includes(x)).slice(0,OFFER_SIZE-options.length).forEach(x=>options.push(x));
+    // offer always shows size cards while any are left.
+    for (let j=k+1;j<order.length&&options.length<size;j++) {
+      offerOptions(owned,order[j],random,options,loadout).filter(x=>!options.includes(x)).slice(0,size-options.length).forEach(x=>options.push(x));
     }
     return withLearnCard({tier:id,options,rerolled:options.map(()=>false),seen:[],boss:!!boss},owned,random,loadout);
   }
