@@ -1,10 +1,12 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {EnemyArena}=require('./enemies');
 const {canChoose,resolveDamage,stats}=require('../../../frontend/src/gameRules');
+const GR=require('../../../frontend/src/gameRules');const V=GR.AUGMENT_VALS,SK=id=>GR.SKILLS.find(s=>s.id===id),SP=id=>GR.SPELLS.find(s=>s.id===id);
+const B=stats(1,[]).damage,R=Math.round,RV=R(B*SK('reverse').damageScale);
 const p=()=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,augments:[],loadout:['reverse','giant','accel','thrust']});
 test('tip and knockback affect server-confirmed damage and enemy position',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['tip','knockback']};const e=a.spawn(player,'charger');e.x=0;e.y=-130;
- const r=a.attack(player,1000);assert.equal(r.hits[0].damage,15,'tip +50%');assert.ok(e.pushVy<0&&e.staggerUntil>1000);
+ const r=a.attack(player,1000);assert.equal(r.hits[0].damage,R(B*V.tip.damage),'tip +50%');assert.ok(e.pushVy<0&&e.staggerUntil>1000);
 });
 test('weight pushes each enemy independently and waits between pushes on the same enemy',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['knockback']};
@@ -36,9 +38,9 @@ test('heavy critical chance is rolled once per sword strike (5% chance, +13% cri
 test('reversal bonus applies to five hits; a new Q token refreshes it',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['reverse'],skillState:{reverseToken:1}};const e=a.spawn(player,'charger');e.hp=500;e.x=0;e.y=-90;
  const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
- for(let i=0;i<5;i++)assert.equal(a.attack(swing,1000+i*250).hits[0].damage,15);
- assert.equal(a.attack(swing,2300).hits[0].damage,10);
- swing.skillState.reverseToken=2;assert.equal(a.attack(swing,2600).hits[0].damage,15);
+ for(let i=0;i<5;i++)assert.equal(a.attack(swing,1000+i*250).hits[0].damage,RV);
+ assert.equal(a.attack(swing,2300).hits[0].damage,B);
+ swing.skillState.reverseToken=2;assert.equal(a.attack(swing,2600).hits[0].damage,RV);
 });
 test('the server applies 팽이 charge and 회오리 베기 damage to a reverse hit',()=>{
  const damage=(augments,skillState)=>{
@@ -47,11 +49,11 @@ test('the server applies 팽이 charge and 회오리 베기 damage to a reverse 
   const pose={blade:'main',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,skillState};
   return a.attack({...player,poses:[pose]},1000).hits[0].damage;
  };
- assert.equal(damage(['top'],{top:1}),15);
- assert.equal(damage(['cyclone'],{whirl:true}),19,'reverse ×1.5 × cyclone ×1.25');
- assert.equal(damage(['cyclone'],{whirl:false}),10);
- assert.equal(damage(['cyclone'],{whirl:true,thrust:true}),24);
- assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),28);
+ assert.equal(damage(['top'],{top:1}),R(B*(1+V.top.bonus)));
+ assert.equal(damage(['cyclone'],{whirl:true}),R(B*SK('reverse').damageScale*V.cyclone.damage),'reverse ×1.5 × cyclone ×1.25');
+ assert.equal(damage(['cyclone'],{whirl:false}),B);
+ assert.equal(damage(['cyclone'],{whirl:true,thrust:true}),R(B*SK('thrust').damageScale));
+ assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),R(B*SK('reverse').damageScale*V.cyclone.damage*(1+V.top.bonus)));
 });
 test('ignite burns targets hit by whirl, reverse and thrust sword poses',()=>{
  for (const skillState of [{whirl:true},{whirl:true,reverseToken:1},{thrust:true}]) {
@@ -61,13 +63,13 @@ test('ignite burns targets hit by whirl, reverse and thrust sword poses',()=>{
   const swing={...player,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100,skillState}]};
   a.attack(swing,1100);
   assert.ok(e.burnUntil>1100,JSON.stringify(skillState));
-  assert.equal(e.burnDamage,6,'ignite deals 60% of base attack damage per second');
+  assert.equal(e.burnDamage,B*SP('ignite').burnPower,'ignite deals 60% of base attack damage per second');
  }
 });
 test('shockwave hits nearby targets and loot grants shield on confirmed kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),augments:['quake','spoils'],skillState:{giant:true}};
  const e=a.spawn(player,'stalker'),other=a.spawn(player,'stalker');e.x=0;e.y=-130;e.hp=1;other.x=65;other.y=-130;
- const r=a.attack(player,1000);assert.equal(r.shieldGained,1,"1% of max health");assert.ok(r.hits.some(h=>h.shock));assert.ok(r.hits.some(h=>h.shockwave));
+ const r=a.attack(player,1000);assert.equal(r.shieldGained,R(stats(1,player.augments).hpmax*V.spoils.shield),"1% of max health");assert.ok(r.hits.some(h=>h.shock));assert.ok(r.hits.some(h=>h.shockwave));
 });
 test('selection keeps the room but pauses attacks and AI against that player',()=>{
  const a=new EnemyArena(()=>0),player=p();a.step([player],1000);const before=a.snapshot();
@@ -109,7 +111,7 @@ test('thorns cut body hits by 80% and hit back with 75% of attack power',()=>{
   const events=a.step([player],1000);
   const reflected=Math.round(stats(lv,player.augments).damage*require('../../../frontend/src/gameRules').AUGMENT_VALS.thorns.power);
   assert.equal(events.length,1);assert.equal(e.hp,500-reflected);
-  if(lv===1)assert.equal(events[0].amount,Math.max(1,Math.round(full*.2)),'80% less body damage');
+  if(lv===1)assert.equal(events[0].amount,Math.max(1,Math.round(full*V.thorns.contactTaken)),'80% less body damage');
   assert.equal(resolveDamage({...player,hp:100},events[0].amount,1000).hp,100-events[0].amount);
   const r=a.attack({...player,sw_angle:Math.PI},1100);
   assert.ok(r.hits.some(h=>h.thorns&&h.damage===reflected));
@@ -151,8 +153,8 @@ test('thorn bastion replaces the return damage and adds outward shove only on co
   const player={...p(),augments:upgraded?['thorns','thornBastion']:['thorns']};
   const e=a.spawn(player,'charger');e.hp=e.hpmax=500;e.contact=40;e.x=50;e.y=0;
   const [incoming]=a.resolveContacts([player],1000);
-  assert.equal(incoming.amount,upgraded?4:8);
-  assert.equal(e.hp,upgraded?485:492);
+  assert.equal(incoming.amount,R(e.contact*(upgraded?V.thornBastion:V.thorns).contactTaken));
+  assert.equal(e.hp,500-R(B*(upgraded?V.thornBastion:V.thorns).power));
   return e.pushVx;
  };
  assert.ok(run(true)>run(false));
@@ -160,12 +162,12 @@ test('thorn bastion replaces the return damage and adds outward shove only on co
 test('stacked augments respect pick limits and multiply the full sword length',()=>{
  const {modifiers,canChoose}=require('../../../frontend/src/gameRules');
  const many=n=>Array(n).fill('haste');
- assert.ok(Math.abs(modifiers(many(3)).hasteCooldown-.95**3)<1e-9,'each copy multiplies by 0.95');
- assert.ok(Math.abs(modifiers(many(10)).hasteCooldown-.95**10)<1e-9,'no 60% cooldown cap: multiplies freely');
- assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-.95**3*.85)<1e-9,'perpetual multiplies too');
- assert.equal(modifiers(['colossus']).length,1.15);
- assert.equal(modifiers(['titanForm']).length,1.5);
- assert.ok(Math.abs(modifiers(['titanForm','colossus','length','length','length']).length-2.50125)<1e-9,'length bonuses combine past the old cap');
+ assert.ok(Math.abs(modifiers(many(3)).hasteCooldown-(1-V.haste.cooldownCut)**3)<1e-9,'each copy multiplies by the haste cut');
+ assert.ok(Math.abs(modifiers(many(10)).hasteCooldown-(1-V.haste.cooldownCut)**10)<1e-9,'no 60% cooldown cap: multiplies freely');
+ assert.ok(Math.abs(modifiers(many(3).concat(['perpetual'])).hasteCooldown-(1-V.haste.cooldownCut)**3*(1-V.perpetual.cooldownCut))<1e-9,'perpetual multiplies too');
+ assert.equal(modifiers(['colossus']).length,V.colossus.lengthScale);
+ assert.equal(modifiers(['titanForm']).length,V.titanForm.lengthScale);
+ assert.ok(Math.abs(modifiers(['titanForm','colossus','length','length','length']).length-V.titanForm.lengthScale*V.colossus.lengthScale*(1+3*V.length.length))<1e-9,'length bonuses combine past the old cap');
  assert.equal(canChoose(Array(2).fill('length'),18,'length',{tier:'silver',options:['length']}),true);
  assert.equal(canChoose(Array(3).fill('length'),18,'length',{tier:'silver',options:['length']}),true,'length stacks to 99');
  assert.equal(canChoose(Array(2).fill('reach'),18,'reach',{tier:'silver',options:['reach']}),false,'reach stack max 2');
@@ -190,24 +192,24 @@ test('revised augments: corpse bomb 100% attack, no chained corpse bombs, ripost
  const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),sw_angle:0,augments:['corpseBomb']};
  const first=a.spawn(pl,'stalker'),near=a.spawn(pl,'stalker'),far=a.spawn(pl,'stalker');
  first.x=0;first.y=-110;first.hp=1;first.hpmax=10000;near.x=0;near.y=-200;near.hp=near.hpmax=1000;far.x=0;far.y=-300;far.hp=far.hpmax=1000;
- a.attack(pl,1000);assert.equal(near.hp,1000-10,'100% of player attack');assert.equal(far.hp,1000);
+ a.attack(pl,1000);assert.equal(near.hp,1000-B,'100% of player attack');assert.equal(far.hp,1000);
  const b=new EnemyArena(()=>0);b.nextSpawn=Infinity;const rp={...p(),augments:['riposte']};
  const e=b.spawn(rp,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
  const swing={...rp,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
  b.attack(rp,900);
- assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],1000)[0].amount,30,'25% less damage');
+ assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],1000)[0].amount,R(40*V.riposte.taken),'25% less damage');
  assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],2000)[0].amount,40,'once per 5s');
- assert.equal(b.attack(swing,1500).hits[0].damage,15);assert.equal(b.attack(swing,1750).hits[0].damage,15,'every hit in the window');
- assert.equal(b.attack(swing,2100).hits[0].damage,10,'window closed');
+ assert.equal(b.attack(swing,1500).hits[0].damage,R(B*V.riposte.damage));assert.equal(b.attack(swing,1750).hits[0].damage,R(B*V.riposte.damage),'every hit in the window');
+ assert.equal(b.attack(swing,2100).hits[0].damage,B,'window closed');
 });
 test('new augments: first beat, debt, storm math, breather',()=>{
  const mk=augments=>{const a=new EnemyArena(()=>.99);a.nextSpawn=Infinity;const pl={...p(),augments,hpmax:100};
   const e=a.spawn(pl,'charger');e.hp=e.hpmax=5000;e.x=0;e.y=-90;
   return {a,pl,e,swing:{...pl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]}};};
  let t=mk(['firstBeat']);
- assert.equal(t.a.attack(t.swing,5000).hits[0].damage,20,'first hit after 3s: +100%');assert.equal(t.a.attack(t.swing,5250).hits[0].damage,20,'2s window');
- assert.equal(t.a.attack(t.swing,7300).hits[0].damage,10,'window over');
- t=mk(['debt']);assert.equal(t.a.attack(t.swing,1000).hits[0].damage,13,'all damage x1.25');
+ assert.equal(t.a.attack(t.swing,5000).hits[0].damage,R(B*V.firstBeat.damage),'first hit after 3s: +100%');assert.equal(t.a.attack(t.swing,5250).hits[0].damage,R(B*V.firstBeat.damage),'2s window');
+ assert.equal(t.a.attack(t.swing,7300).hits[0].damage,B,'window over');
+ t=mk(['debt']);assert.equal(t.a.attack(t.swing,1000).hits[0].damage,R(B*V.debt.damage),'all damage x1.25');
  t=mk(['stormMath']);const o=t.a.spawn(t.pl,'charger');o.hp=o.hpmax=5000;o.x=200;o.y=0;
  let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.stormMath.power))||bolt;
  assert.ok(bolt);
@@ -233,7 +235,7 @@ test('berserk tiers, glass cannon empty bar and tempest invulnerability',()=>{
  const hit=hp=>{const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),hp,hpmax:100,augments:['berserk']};
   const e=a.spawn(pl,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
   return a.attack({...pl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000).hits[0].damage;};
- assert.equal(hit(70),10);assert.equal(hit(60),13);assert.equal(hit(30),18);assert.equal(hit(10),25);
+ assert.equal(hit(R(100*V.berserk.hp1)+10),B);assert.equal(hit(R(100*V.berserk.hp1)),R(B*V.berserk.damage1));assert.equal(hit(R(100*V.berserk.hp2)),R(B*V.berserk.damage2));assert.equal(hit(R(100*V.berserk.hp3)),R(B*V.berserk.damage3));
  const a=new EnemyArena(()=>0);a.nextSpawn=Infinity;const pl={...p(),loadout:['accel','giant','thrust','reverse'],augments:['tempest']};
  a.attack({...pl,bursts:[{kind:'cast',id:'accel',x:0,y:0,ox:0,oy:0,dx:0,dy:-1}]},1000);
  assert.equal(a.invulnerableUntil.get('p'),3000,'invulnerable for the 2s spin-up');
@@ -243,11 +245,11 @@ test('crit augments, guillotine, brink and gravity rework',()=>{
  const {modifiers}=require('../../../frontend/src/gameRules');
  const AV=require('../../../frontend/src/gameRules').AUGMENT_VALS;
  assert.equal(modifiers(['heavyCrit','heavyCrit','critLord']).critDamage,modifiers(['heavyCrit']).critDamage*AV.critLord.critDamage);
- assert.equal(modifiers(['heavyCrit']).critChance,0.05);
- assert.equal(modifiers(['critBurst']).critChance,0.13);
- assert.equal(modifiers(['wildfire']).igniteCooldown,0.95);
- assert.equal(modifiers(['critChain']).allCritChance,0.05);
- assert.equal(modifiers(['blinkStrike']).blinkCooldown,.9);
+ assert.equal(modifiers(['heavyCrit']).critChance,V.heavyCrit.chance);
+ assert.equal(modifiers(['critBurst']).critChance,V.critBurst.chance);
+ assert.equal(modifiers(['wildfire']).igniteCooldown,1-V.wildfire.cooldownCut);
+ assert.equal(modifiers(['critChain']).allCritChance,V.critChain.allChance);
+ assert.equal(modifiers(['blinkStrike']).blinkCooldown,1-V.blinkStrike.cooldownCut);
  const g=new EnemyArena(()=>.99);g.nextSpawn=Infinity;const gpl={...p(),augments:['guillotine']};
  const ge=g.spawn(gpl,'charger');ge.hpmax=100;ge.hp=25;ge.x=0;ge.y=-90;
  const gswing={...gpl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
@@ -258,7 +260,7 @@ test('crit augments, guillotine, brink and gravity rework',()=>{
  const be=br.spawn(bpl,'charger');be.hp=be.hpmax=500;be.x=0;be.y=-90;
  const bres=br.attack({...bpl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
  assert.equal(bres.hits[0].damage,Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.brink.damage));assert.equal(bres.heal,0,'2.5% of all damage dealt rounds down');
- assert.equal(br.shapeIncoming([bpl],[{id:'p',amount:50,source:'x'}],1000)[0].amount,30);
+ assert.equal(br.shapeIncoming([bpl],[{id:'p',amount:50,source:'x'}],1000)[0].amount,R(50*V.brink.taken));
  const gr=new EnemyArena(()=>.99);gr.nextSpawn=Infinity;const grpl={...p(),augments:['gravity']};
  const gf=gr.spawn(grpl,'charger');gf.hp=gf.hpmax=500;gf.x=200;gf.y=0;
  gr.step([grpl],1000);assert.equal(gf.hp,496);
@@ -277,12 +279,12 @@ test('critChain bounces to two nearby enemies and critShock enforces a 4s per-en
  const se=cs.spawn(spl,'charger');se.x=0;se.y=-90;se.hp=se.hpmax=500;
  const sswing={...spl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
  cs.attack(sswing,1000);
- assert.equal(se.stunUntil,1500,'first crit stuns');
+ assert.equal(se.stunUntil,1000+V.critShock.stunMs,'first crit stuns');
  se.stunUntil=0;
- cs.attack(sswing,2000);
+ cs.attack(sswing,1000+V.critShock.cooldownMs/4);
  assert.equal(se.stunUntil,0,'4s cooldown blocks second stun at 2000ms');
- cs.attack(sswing,5000);
- assert.equal(se.stunUntil,5500,'stuns again after 4s');
+ cs.attack(sswing,1000+V.critShock.cooldownMs);
+ assert.equal(se.stunUntil,1000+V.critShock.cooldownMs+V.critShock.stunMs,'stuns again after 4s');
 });
 test('피의 치명 heals a share of max HP only when a critical hit kills',()=>{
  const a=new EnemyArena(()=>0),player={...p(),hp:20,hpmax:200,augments:['critHeal']};
@@ -295,22 +297,22 @@ test('피의 치명 heals a share of max HP only when a critical hit kills',()=>
 test('pierce increases thrust damage by 25% per stack instead of range, and CAPS drops cooldownReduction',()=>{
  const {modifiers,CAPS}=require('../../../frontend/src/gameRules');
  assert.equal(CAPS.cooldownReduction,undefined);
- assert.equal(modifiers(['pierce']).pierce,1.25);
- assert.equal(modifiers(['pierce','pierce']).pierce,1.5);
+ assert.equal(modifiers(['pierce']).pierce,1+V.pierce.damage);
+ assert.equal(modifiers(['pierce','pierce']).pierce,1+2*V.pierce.damage);
  assert.equal(modifiers(['pierce']).reach,1);
- assert.equal(modifiers(['pierce']).thrustCooldown,.95);
+ assert.equal(modifiers(['pierce']).thrustCooldown,1-V.pierce.cooldownCut);
  const a=new EnemyArena(()=>.99);a.nextSpawn=Infinity;
  const pl={...p(),augments:['pierce'],skillState:{thrust:true}};
  const e=a.spawn(pl,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
  const r=a.attack({...pl,poses:[{blade:'main',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,skillState:{thrust:true},thrustToken:1,thrustPhase:'out'}]},1000);
- assert.equal(r.hits[0].damage,30,'10 * 2.4 * 1.25');
+ assert.equal(r.hits[0].damage,R(B*SK('thrust').damageScale*(1+V.pierce.damage)),'base × thrust × pierce');
 });
 test('vampire and smallWin heal percentages of max HP without kill/count caps',()=>{
  const a=new EnemyArena(()=>.99);a.nextSpawn=Infinity;
  const pl={...p(),hpmax:380,augments:['vampire','vampire']};
  for(let i=0;i<6;i++){const e=a.spawn(pl,'stalker');e.x=0;e.y=-90;e.hp=1;}
  const r=a.attack({...pl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
- assert.equal(r.heal,Math.round(380*0.02*6),'2% max HP per kill with no 5-kill cap');
+ assert.equal(r.heal,Math.round(380*V.vampire.heal*2*6),'2% max HP per kill with no 5-kill cap');
 
  const b=new EnemyArena(()=>.99);b.nextSpawn=Infinity;
  const sw={...p(),hp:380,hpmax:380,augments:['smallWin']};

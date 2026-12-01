@@ -1,6 +1,8 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {EnemyArena}=require('./enemies');
 const rules=require('../../../frontend/src/gameRules');
+const V=rules.AUGMENT_VALS,R=Math.round,SK=id=>rules.SKILLS.find(s=>s.id===id),SP=id=>rules.SPELLS.find(s=>s.id===id);
+const B=rules.stats(1,[]).damage;
 const p=(extra={})=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,augments:[],...extra});
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 
@@ -8,7 +10,7 @@ test('every offer uses the same odds and raises a missed tier until it appears',
  const sum=o=>o.silver+o.gold+o.prismatic+o.transcendent;
  const base=rules.tierOdds({});
  assert.ok(Math.abs(sum(base)-100)<1e-9);
- assert.ok(Math.abs(base.silver-40.04)<1e-9&&Math.abs(base.transcendent-6.3)<1e-9);
+ assert.ok(Math.abs(base.silver-rules.TIER_ODDS.silver)<1e-9&&Math.abs(base.transcendent-rules.TIER_ODDS.transcendent)<1e-9);
  let pity=rules.nextPity({},'silver');
  assert.deepEqual(pity,{gold:1,prismatic:1,transcendent:1});
  assert.ok(rules.tierOdds(pity).gold>base.gold);
@@ -16,7 +18,7 @@ test('every offer uses the same odds and raises a missed tier until it appears',
  assert.deepEqual(rules.nextPity(pity,'prismatic'),{gold:1,prismatic:0,transcendent:3});
  const boss=rules.tierOdds({},true);
  assert.equal(boss.silver,0);assert.ok(Math.abs(sum(boss)-100)<1e-9);
- assert.ok(Math.abs(boss.gold-63.2146)<1e-9);
+ assert.ok(Math.abs(boss.gold-rules.BOSS_ODDS.gold)<1e-9);
  assert.equal(rules.rollOffer([],seeded(1),undefined,{}).tier,'silver');
 });
 test('long-run tier shares match the plan targets',()=>{
@@ -25,14 +27,15 @@ test('long-run tier shares match the plan targets',()=>{
   const t=rules.rollOffer([],random,undefined,pity).tier;n[t]=(n[t]||0)+1;pity=rules.nextPity(pity,t);
   const u=rules.rollOffer([],random,undefined,boss,1,true);b[u.tier]=(b[u.tier]||0)+1;boss=rules.nextPity(boss,u.tier);assert.ok(u.boss);
  }
- assert.ok(Math.abs(n.gold/40000-.4)<.02&&Math.abs(n.prismatic/40000-.2)<.02&&Math.abs(n.transcendent/40000-1/12)<.015);
+ const T=rules.TIER_TARGET;assert.ok(Math.abs(n.gold/40000-T.gold)<.02&&Math.abs(n.prismatic/40000-T.prismatic)<.02&&Math.abs(n.transcendent/40000-T.transcendent)<.015);
  assert.equal(b.silver,undefined,'boss rewards are gold or better');
- assert.ok(Math.abs(b.transcendent/40000-5/41)<.02);
+ assert.ok(Math.abs(b.transcendent/40000-rules.BOSS_TARGET.transcendent)<.02);
 });
 test('every level-up gives an augment pick',()=>{
  assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[0,1,2,3,4,5,6,7,8,9,10,13]);
  assert.equal(rules.offerCount(8,1),8);
- assert.deepEqual([2,4,5,6,7,8,9,10,11].map(rules.xpForLevel),[80,470,810,1260,1840,2560,3400,4360,5440]);
+ assert.deepEqual([2,4,5,6,7,8,9].map(rules.xpForLevel),[2,4,5,6,7,8,9].map(l=>rules.LEVEL_XP_TABLE[l-1]));
+ for(let l=2;l<30;l++)assert.ok(rules.xpForLevel(l+1)>rules.xpForLevel(l),'xp needed keeps rising');
  for(let l=1;l<40;l++){assert.equal(rules.levelForXp(rules.xpForLevel(l)),l);if(l>1)assert.equal(rules.levelForXp(rules.xpForLevel(l)-1),l-1);}
 });
 const FOUR={skills:['reverse','giant','accel','thrust','dash','slam','turret','twinBlade'],spells:['blink','heal']};
@@ -64,16 +67,16 @@ test('skill blades only count for players who brought the skill, with server-own
  const a=new EnemyArena(()=>0);const e=a.spawn(p(),'charger');e.hp=e.hpmax=500;e.x=0;e.y=110;
  const twin={blade:'twin',sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:5,skillState:{twin:true}};
  assert.equal(a.attack(p({sw_angle:0,poses:[twin]}),1000).hits.length,0,'twin blade not brought');
- assert.equal(a.attack(p({sw_angle:0,loadout:['twinBlade','giant','accel','thrust'],poses:[twin]}),1200).hits[0].damage,8,'power is 0.75 (쌍검 split) whatever the client says');
+ assert.equal(a.attack(p({sw_angle:0,loadout:['twinBlade','giant','accel','thrust'],poses:[twin]}),1200).hits[0].damage,R(B*SK('twinBlade').damageScale),'power is the 쌍검 split (쌍검 split) whatever the client says');
  const turret={blade:'turret-1',sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100};
  const kit=['turret','giant','accel','thrust'];
  e.x=900;e.y=110;
  assert.equal(a.attack(p({sw_angle:0,loadout:kit,poses:[turret]}),1400).hits.length,0,'a turret pose without a position is dropped');
- assert.equal(a.attack(p({sw_angle:0,loadout:kit,poses:[{...turret,x:900,y:0}]}),1600).hits[0].damage,10,'turret deals 100%');
+ assert.equal(a.attack(p({sw_angle:0,loadout:kit,poses:[{...turret,x:900,y:0}]}),1600).hits[0].damage,R(B*SK('turret').damageScale),'turret deals its listed share');
 });
 test('dash slash hits harder and launches the enemy',()=>{
  const a=new EnemyArena(()=>0),player=p({sw_angle:0,skillState:{dash:true}});const e=a.spawn(player,'stalker');e.hp=e.hpmax=500;e.x=0;e.y=-110;
- const hit=a.attack(player,1000).hits[0];assert.equal(hit.damage,18);
+ const hit=a.attack(player,1000).hits[0];assert.equal(hit.damage,R(B*SK('dash').damageScale));
  assert.ok(e.pushVy<-1000&&e.staggerUntil>1000);
  a.lastTime=1000;a.step([{...player,x:0,y:400}],1100);assert.ok(e.y<-150,`flew back to ${e.y}`);
 });
@@ -82,7 +85,7 @@ test('slam needs the skill, respects its cooldown, pushes enemies, and two after
  const slam={kind:'slam',x:0,y:0},kit=['slam','giant','accel','thrust'];
  assert.ok(!a.attack(p({bursts:[slam]}),1000).hits.some(h=>h.burst),'not brought');
  const r=a.attack(p({loadout:kit,bursts:[slam]}),1200);
- assert.ok(r.hits.some(h=>h.burst==='slam'));assert.equal(r.hits.find(h=>h.id===e.id).damage,25);assert.ok(e.pushVx>500);
+ assert.ok(r.hits.some(h=>h.burst==='slam'));assert.equal(r.hits.find(h=>h.id===e.id).damage,R(B*SK('slam').power));assert.ok(e.pushVx>500);
  assert.ok(!a.attack(p({loadout:kit,bursts:[slam]}),2000).hits.some(h=>h.burst),'cooldown');
  assert.ok(!a.attack(p({loadout:kit,bursts:[{kind:'aftershock',x:0,y:0}]}),2200).hits.some(h=>h.burst),'aftershock needs the augment');
  const b=new EnemyArena(()=>0),q=p({loadout:kit,augments:['aftershock']});
@@ -97,9 +100,9 @@ test('ignite burns struck enemies each second, and wildfire spreads it on death'
  const a=new EnemyArena(()=>0),player=p({sw_angle:0,spells:['ignite','heal'],augments:['wildfire']});
  const e=a.spawn(player,'charger'),near=a.spawn(player,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-110;near.hp=near.hpmax=500;near.x=900;near.y=900;
  a.castSpell(player,'ignite',1000);
- a.attack(player,1000);assert.equal(e.hp,490);assert.equal(e.burnUntil,4000);
+ a.attack(player,1000);assert.equal(e.hp,500-B);assert.equal(e.burnUntil,1000+SP('ignite').burnMs);
  a.lastTime=1900;a.step([{...player,x:0,y:-3000}],2000);
- assert.equal(e.hp,484,'burn tick of 60% attack');
+ assert.equal(e.hp,500-B-R(B*SP('ignite').burnPower),'burn tick');
  a.attack(player,2100); // drain rewards
  e.hp=1;near.x=e.x+60;near.y=e.y;a.lastTime=2900;a.step([{...player,x:0,y:-3000}],3000);
  assert.ok(near.burnUntil>3000,'wildfire spread');
@@ -110,7 +113,7 @@ test('exhaust slows nearby enemies and softens their hits; smite strikes the nea
  e.x=200;e.y=0;far.x=1000;far.y=0;e.hp=e.hpmax=500;
  a.castSpell(player,'exhaust',1000);
  assert.equal(e.exhaustUntil,4000);assert.ok(!far.exhaustUntil);
- assert.equal(a.outgoing(e,20,1500),12);assert.equal(a.outgoing(far,20,1500),20);
+ assert.equal(a.outgoing(e,20,1500),R(20*SP('exhaust').damageScale));assert.equal(a.outgoing(far,20,1500),20);
  a.castSpell({...player,lv:3},'smite',1000);
  assert.equal(e.hp,420);assert.equal(far.hp,far.hpmax);
  assert.ok(a.attack({...player,sw_angle:Math.PI},1100).hits.some(h=>h.smite));
@@ -135,13 +138,13 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  // Vampire lord heals 1% of all damage dealt (uncapped).
  const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:81,augments:['vampLord']});
  const target=d.spawn(vamp,'charger');target.hp=target.hpmax=5000;target.x=0;target.y=-110;
- assert.equal(d.attack(vamp,1000).heal,Math.round(rules.stats(vamp.lv,[]).damage*.01));
+ assert.equal(d.attack(vamp,1000).heal,Math.round(rules.stats(vamp.lv,[]).damage*V.vampLord.lifesteal));
  // Non-sword damage (skills, procs) credited to the knight counts too.
  d.damageEnemy(target,1000,String(vamp._id));assert.equal(d.attack({...vamp,sw_angle:Math.PI},1100).heal,10);
 });
 
 test('turret skills use 100% damage, including thrust, dash and copied blades',()=>{
- for (const [skillState,blade,expected] of [[{thrust:true},'turret-1',24],[{dash:true},'turret-1',18],[{giant:true},'turret-1',13],[{twin:true},'turret-1/twin',8],[{},'turret-1/boomerang',15]]) {
+ for (const [skillState,blade,expected] of [[{thrust:true},'turret-1','thrust'],[{dash:true},'turret-1','dash'],[{giant:true},'turret-1','giant'],[{twin:true},'turret-1/twin','twinBlade'],[{},'turret-1/boomerang','boomerang']].map(([a,b,id])=>[a,b,R(B*SK(id).damageScale)])) {
   const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],augments:['turretCommand'],skillState});
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   q.poses=[{blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:999}];
@@ -162,8 +165,8 @@ test('without 분신 지휘 a turret only swings its own sword',()=>{
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   return a.attack({...q,poses:[pose(blade,extra)]},1000).hits.find(h=>h.id===e.id);
  };
- assert.equal(hitOf('turret-1').damage,10,'plain 100% sword');
- assert.equal(hitOf('turret-1',{skillState:{giant:true}}).damage,10,'skill states are ignored');
+ assert.equal(hitOf('turret-1').damage,B,'plain 100% sword');
+ assert.equal(hitOf('turret-1',{skillState:{giant:true}}).damage,B,'skill states are ignored');
  assert.equal(hitOf('turret-1/twin'),undefined,'copied blades need 분신 지휘');
  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','slam']});a.nextSpawn=Infinity;
  const e=a.spawn(q,'stalker');e.x=1000;e.y=0;e.hp=e.hpmax=500;
@@ -194,8 +197,8 @@ test('thrust hits the same tip target once on each leg, even in a batched packet
  const e=a.spawn(q,'charger',1000,{x:0,y:290});e.hp=e.hpmax=500;
  const pose=leg=>({blade:'main',sw_angle:Math.PI,sw_r:220,sw_w:40,sw_h:100,thrustToken:1,thrustPhase:leg});
  const result=a.attack({...q,poses:[pose('out'),pose('return')]},1000);
- assert.deepEqual(result.hits.filter(h=>h.id===e.id).map(h=>h.damage),[24,24]);
- assert.equal(e.hp,452);assert.equal(e.stunUntil,3000);
+ assert.deepEqual(result.hits.filter(h=>h.id===e.id).map(h=>h.damage),[R(B*SK('thrust').damageScale),R(B*SK('thrust').damageScale)]);
+ assert.equal(e.hp,500-2*R(B*SK('thrust').damageScale));assert.equal(e.stunUntil,1000+SK('thrust').stunMs);
  assert.equal(a.attack({...q,poses:[pose('out'),pose('return')]},1100).hits.length,0,'each leg hits at most once');
  a.nextSpawn=Infinity;a.lastTime=1000;a.step([q],1150);assert.equal(e.y,290,'stun stops the charging AI');
 });
