@@ -36,16 +36,48 @@ function boomerangPlace(player,b,t,mod) {
   }
   return {x,y};
 }
+const PONG_LEASH=600;
+function pingPongTarget(p,v,px,py,skip) {
+  let best=null,bd=Infinity;
+  for (const e of liveEnemies()) {
+    if (!(e.hp>0)||e.id===skip||(p.hits[e.id]||0)>=v.maxHitsPerEnemy||Math.hypot(e.x-px,e.y-py)>PONG_LEASH) continue;
+    const d=Math.hypot(e.x-p.x,e.y-p.y);
+    if (d<v.range+(e.r||0)&&d<bd) {bd=d;best=e;}
+  }
+  return best;
+}
+// 부메랑 핑퐁: after the apex the blade hops between enemies, then flies home. Null once it is caught.
+function pingPongPlace(player,b,v,dt) {
+  const p=b.pp,px=player.pos.x,py=player.pos.y;
+  p.age+=dt;
+  if (p.age>6) p.back=true;
+  if (!p.back&&!(p.tgt&&p.tgt.hp>0)) {
+    p.tgt=p.left>0?pingPongTarget(p,v,px,py,p.last)||pingPongTarget(p,v,px,py,null):null;
+    if (!p.tgt) p.back=true;
+  }
+  const goal=p.back?{x:px,y:py,r:(player.r||25)+30}:p.tgt,speed=v.speed*(p.back?1.3:1);
+  const dx=goal.x-p.x,dy=goal.y-p.y,d=Math.hypot(dx,dy)||1;
+  if (p.back) {
+    if (d<=goal.r) return null;
+  } else if (d<=(goal.r||0)+v.radius) {
+    p.hits[goal.id]=(p.hits[goal.id]||0)+1;p.left--;p.last=goal.id;p.tgt=null;
+    return {x:p.x,y:p.y};
+  }
+  const step=Math.min(d,speed*dt);
+  p.x+=dx/d*step;p.y+=dy/d*step;
+  return {x:p.x,y:p.y};
+}
 export function boomerangPoint(player,now) {
   const b=player.skills&&player.skills.boomerang;
   if (!b) return null;
+  if (b.pp) return {x:b.pp.x,y:b.pp.y};
   const t=(now-b.start)/skillDef('boomerang').duration;
   if (t<.5||t>=1) return null;
   return boomerangPlace(player,b,t,modifiers(player.augments));
 }
 export function boomerangOut(player,now) {
   const b=player.skills&&player.skills.boomerang;
-  return !!b&&now<b.start+skillDef('boomerang').duration;
+  return !!b&&(!!b.pp||now<b.start+skillDef('boomerang').duration);
 }
 export function createSkills() {
   return {direction:1,facing:{x:0,y:-1},cooldowns:{},until:{},charges:1,reverseToken:0,pursuitUntil:0,thrustAngle:0,castAt:{},
@@ -268,7 +300,7 @@ function durationOf(player,id,now) {
   if (id==='giant') return Math.round(mod.giantDuration*ts);
   if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(skillDef(id).duration*ts);
-  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts);
+  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts*(mod.own.turretRebellion?V.turretRebellion.durationScale:1));
   return skillDef(id).duration;
 }
 function recharge(player,now) {
@@ -634,6 +666,13 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     const n=s.soulSwords.length;
     for (let i=0;i<n;i++) blades.push({blade:`sk-soulSword-${i}`,sw_angle:s.soulAngle+i*TAU/n,sw_r:Math.max(0,v.orbit-r-h/2),sw_w:BASE_SWORD_W*v.scale,sw_h:h,power:v.power});
   }
+  if (own.bladeCloneBug&&s.cloneBugs) {
+    const v=V.bladeCloneBug,h=BASE_SWORD_H*v.scale;
+    s.cloneBugs=s.cloneBugs.filter(g=>g.until>now);
+    s.cloneBugAngle=((s.cloneBugAngle||0)+dt*2.6*s.direction)%TAU;
+    const n=s.cloneBugs.length;
+    for (let i=0;i<n;i++) blades.push({blade:`sk-cloneBug-${i}`,sw_angle:s.cloneBugAngle+i*TAU/n,sw_r:Math.max(0,v.orbit-r-h/2),sw_w:BASE_SWORD_W*v.scale,sw_h:h,power:v.power});
+  }
   if (own.splitClones&&s.splitCl) {
     const v=V.splitClones,h=player.sw_h*v.scale;
     s.splitCl=s.splitCl.filter(g=>g.until>now);
@@ -810,6 +849,16 @@ export function updateWeapon(player,now,dt) {
       const tx=player.pos.x+Math.cos(a)*v.orbitRadius,ty=player.pos.y+Math.sin(a)*v.orbitRadius,gap=Math.hypot(tx-t.x,ty-t.y),step=Math.min(gap,v.followSpeed*dt*Math.max(1,gap/v.orbitRadius));
       if (gap>1) {t.x+=(tx-t.x)/gap*step;t.y+=(ty-t.y)/gap*step;}
     }
+    if (mod.own.turretRebellion&&now-t.born>=V.turretRebellion.wakeMs) {
+      const v=V.turretRebellion;
+      let foe=null,gap=Infinity;
+      for (const e of liveEnemies()) {
+        if (!(e.hp>0)||Math.hypot(e.x-player.pos.x,e.y-player.pos.y)>PONG_LEASH*2) continue;
+        const d=Math.hypot(e.x-t.x,e.y-t.y);
+        if (d<gap) {gap=d;foe=e;}
+      }
+      if (foe&&gap>(foe.r||0)+30) {const step=Math.min(gap,v.moveSpeed*dt);t.x+=(foe.x-t.x)/gap*step;t.y+=(foe.y-t.y)/gap*step;}
+    }
     copy.augments=player.augments;copy.hp=player.hp;copy.lv=player.lv;
     copy.skills.bloodlust=[...s.bloodlust];
     updateWeapon(copy,now,dt);
@@ -830,10 +879,12 @@ export function updateWeapon(player,now,dt) {
   // the player is now. Moving after the throw does not bend the outbound leg.
   if (s.boomerang) {
     const b=s.boomerang,t=(now-b.start)/skillDef('boomerang').duration;
-    if (t>=1) s.boomerang=null;
+    if (mod.own.boomerangPingPong&&!b.pp&&t>=.5) b.pp={x:b.apex.x,y:b.apex.y,left:V.boomerangPingPong.bounces,hits:{},last:null,tgt:null,back:false,age:0};
+    if (t>=1&&!b.pp) s.boomerang=null;
     else {
-      const at=boomerangPlace(player,b,t,mod);
-      if (mod.own.boomerangCatch&&t>=.5&&Math.hypot(b.from.x-player.pos.x,b.from.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
+      const at=b.pp?pingPongPlace(player,b,V.boomerangPingPong,dt):boomerangPlace(player,b,t,mod);
+      if (!at) s.boomerang=null;
+      else if (!b.pp&&mod.own.boomerangCatch&&t>=.5&&Math.hypot(b.from.x-player.pos.x,b.from.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
         const left=(s.cooldowns.boomerang||0)-now;
         if (left>0&&!player.noCooldown) s.cooldowns.boomerang=now+left*(1-V.boomerangCatch.catchCut);
         s.boomerang=null;
@@ -841,7 +892,7 @@ export function updateWeapon(player,now,dt) {
         b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
         blades.push({blade:'boomerang',x:at.x,y:at.y,sw_angle:b.angle,turn:b.turn,
           sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize,sw_h:BASE_SWORD_H*mod.throwSize,power:skillDef('boomerang').damageScale});
-        if (mod.own.boomerangSwarm) {
+        if (mod.own.boomerangSwarm&&!b.pp) {
           const v=V.boomerangSwarm,ax=b.apex.x-b.from.x,ay=b.apex.y-b.from.y;
           for (let i=0,slot=0;i<v.count;i++) {
             const turn=(i-(v.count-1)/2)*v.spreadDeg*Math.PI/180;

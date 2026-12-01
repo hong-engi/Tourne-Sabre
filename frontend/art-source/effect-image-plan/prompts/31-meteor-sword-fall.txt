@@ -1,6 +1,6 @@
 Tourne-Sabre 외부 생성 요청: 운석 내려찍기 · 낙하하는 거대한 검
 
-첨부할 레퍼런스: 29-meteor-sword-fall.png (이 TXT 기준 ../references/ 폴더)
+첨부할 레퍼런스: 31-meteor-sword-fall.png (이 TXT 기준 ../references/ 폴더)
 참고 그림: sabre.png, effects/forge-slam.png, effects/impact.png, effects/crescent.png
 
 [레퍼런스 해석]

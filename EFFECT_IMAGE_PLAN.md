@@ -253,12 +253,22 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `29-mini-sword-saint` | 보스 친구 · `miniBossFriend` | 몸체 | 32×42 · 6프레임 루프 (192×42) | 프로토타입 참고: 기존 검성(swordsaint.png) + 플레이어 기사 비례 |
 | `30-soul-doll` | 적 아군화 · `allyConvert` | 몸체 | 24×28 · 4프레임 루프 (96×28) | 프로토타입 참고: 랜턴·청백색 검기 재질 |
 | `31-meteor-sword-fall` | 운석 내려찍기 · `meteorSlam` | 이펙트 | 48×64 · 6프레임 1회 (288×64) | 낙하 3 + 착지 충격 3, 검마다 위치·시작 시점은 코드 |
+| `32-gambler-chest` | 도박사의 상자 · `gamblerChest` | 아이콘 | 28×28 · 4프레임 1회 (112×28) | 현재 mapdraw.js 캔버스 사각형 대체, 닫힘→열림 |
+| `33-space-defense-shield` | 우주 방위대 · `spaceDefense` | 몸체 | 24×48 · 정적 | 프로토타입 참고: 기존 검 + 방패 파열 재질, 폭 2배 방패형 칼날 |
+| `34-firework-burst` | 폭죽 칼날 · `fireworkBlade` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 다색 방사 폭발, 범위 테두리 없음 |
+| `35-blade-tempest-swirl` | 칼바람 회오리 · `bladeTempest` | 이펙트 | 96×96 · 6프레임 반복 (576×96) | 끊어진 검풍 호만 사용, 일반 테두리 오라 금지(EFFECT_DESIGN.md) |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
 - 보스 소환권 · `bossSummonTicket`: 기존 보스 등장 연출을 그대로 사용합니다.
 - 고속도로 질주 · `highwayDash`: 기존 대시 잔상·구역 그리기를 사용합니다.
 - 자석맨 · `magnetMan`: 적의 기존 투사체 스프라이트가 궤도를 돕니다.
+- 무기 도둑 · `weaponThief` 파동: 기존 검기 파동 그림을 사용합니다.
+- 가위바위보 검 · `rpsSword` 형태: 기존 검 그림의 크기만 바꿔 씁니다.
+- 검의 합창 · `swordChorus` 합쳐진 칼날: 기존 칼날 그림을 확대해 씁니다.
+- 자폭 · `selfDestruct`: 기존 시체 폭발 소재를 사용합니다.
+- 공명 종 · `resonanceBell`: 기존 치명타 폭발 소재를 사용합니다.
+- 레이저 포인터 · `laserPointer`, 탄성 팔 · `elasticArm`, 칼끝 낚시 · `tipFishing`: 선형 구역과 코드로 그리는 선을 사용합니다.
 
 ## 새 생성 없이 기존 이미지를 가공·재사용할 것
 

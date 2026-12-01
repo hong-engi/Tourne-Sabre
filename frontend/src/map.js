@@ -268,7 +268,7 @@ class MapState {
     }
     if(row.easy!==undefined)player.easy=!!row.easy;
     if(row.mode)player.mode=row.mode;
-    const nextHpmax=stats(player.lv,player.augments,easyOn(player)).hpmax;
+    const nextHpmax=stats(player.lv,player.augments,easyOn(player),player.mode==='pvp').hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
     // level-up HP gain so the UI does not flash a phantom hurt effect.
     const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax))+Math.round(nextHpmax*.1)*(player.lv-row.lv):0;

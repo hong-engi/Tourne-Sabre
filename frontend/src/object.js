@@ -195,7 +195,7 @@ class Player{
             const gained=next-this.lv;
             const previousMax=this.hpmax;
             this.lv=next;
-            const max=stats(this.lv,this.augments,easyOn(this)).hpmax;
+            const max=stats(this.lv,this.augments,easyOn(this),this.mode==='pvp').hpmax;
             if(this.hp>0){
                 const levelHeal=gained*Math.round(max*.1);
                 this.hp=Math.min(hpCap(max,this.augments),this.hp+Math.max(0,max-previousMax)+levelHeal);

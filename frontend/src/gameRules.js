@@ -342,6 +342,19 @@ const AUGMENTS = [
   {id:'zeroGravitySpin',tree:'storm',name:'무중력 회전',tier:'transcendent',vals:{damage:.4,rx:180,ry:110,speed:2.4},description:'검이 몸에 붙지 않고 내 주위를 8자 궤도로 날아다니며 돕니다. 검 피해가 +40% 증가합니다.'},
   {id:'fireworkBlade',tree:'storm',name:'폭죽 칼날',tier:'gold',vals:{power:.5,radius:130,stunMs:500,slow:.7,slowMs:2000,bleed:.13,bleedMs:2000},description:'검으로 적을 처치할 때마다 폭죽이 터져 주변 적에게 공격력의 50% 피해를 주고 0.5초 기절, 2초간 이동 속도 30% 감소, 2초간 매초 공격력의 13% 출혈 중 하나를 겁니다.'},
   {id:'snowballSword',tree:'titan',name:'눈덩이 검',tier:'prismatic',vals:{length:.04,max:.5},description:'검으로 적을 처치할 때마다 검 크기가 +4% 커집니다(최대 +50%). 피해를 받으면 원래 크기로 돌아갑니다.'},
+  {id:'clockHands',tree:'storm',name:'시계바늘',tier:'transcendent',vals:{sectors:12,power:.3,rehitMs:300,len:420,width:44,minGapMs:100},description:'검이 시계의 정시 방향 12곳을 지날 때마다 그 방향으로 검기를 쏴 공격력의 30% 피해를 줍니다. 같은 적은 0.3초에 한 번 맞습니다.'},
+  {id:'bladeCloneBug',tree:'storm',name:'칼날 복제 버그',tier:'prismatic',needsAugment:['parry','reflexSplit','eraserSword'],vals:{durationMs:3000,power:.3,max:8,orbit:135,scale:.55},description:'검으로 쳐내거나 지운 적 투사체가 작은 아군 검으로 바뀌어 3초 동안 내 주위를 돌며 공격력의 30% 피해를 줍니다(최대 8자루).'},
+  {id:'anchorHook',tree:'resolve',name:'생명의 닻 낚시',tier:'gold',needsAugment:'lifeAnchor',vals:{radius:260,stunMs:2000,maxTargets:10},description:'생명의 닻으로 살아나면 원래 자리 주변의 적이 닻 자리로 끌려오고 2초 동안 기절합니다.'},
+  {id:'enemyInfighting',tree:'storm',name:'적 내분',tier:'gold',vals:{intervalMs:10000,share:.3,maxTargets:6,durationMs:4000,power:.3,hitMs:500,range:850},description:'10초마다 화면 안 일반 적의 30%(최대 6명)가 4초 동안 혼란에 빠져 서로 부딪히며 0.5초마다 공격력의 30% 피해를 주고받습니다.'},
+  {id:'bomberScout',tree:'resolve',name:'자폭병 스카우트',tier:'gold',vals:{power:1.5,radius:180},description:'적 자폭병의 폭발 피해를 받지 않으며, 자폭병이 폭발할 때 주변 적에게 공격력의 150% 피해를 줍니다.'},
+  {id:'shotBetrayal',tree:'resolve',name:'투사체 아군화',tier:'gold',vals:{delayMs:3000,power:.75,speed:520,flightMs:1500},description:'적이 쏜 투사체가 3초가 지나면 아군 투사체로 바뀌어 쏜 적에게 되돌아가 공격력의 75% 피해를 줍니다.'},
+  {id:'gravityToy',tree:'titan',name:'중력 장난감',tier:'gold',vals:{intervalMs:8000,durationMs:2000,speed:150},description:'8초마다 2초 동안 맵의 중력이 무작위 방향으로 쏠려, 모든 적과 적 투사체가 그 방향으로 미끄러집니다.'},
+  {id:'miniBoss',tree:'lance',name:'보스 미니화',tier:'prismatic',vals:{sizeScale:.5,hpCut:.15,speedScale:1.3},description:'보스의 크기가 절반으로, 체력이 15% 감소하는 대신 이동 속도가 1.3배가 됩니다.'},
+  {id:'xpBomb',tree:'storm',name:'경험치 폭탄',tier:'prismatic',vals:{fuseMs:10000,power:.25,radius:110,maxPerTick:5},description:'적이 떨어뜨린 경험치 결정을 10초 동안 먹지 않으면 폭발해 주변 적에게 공격력의 25% 피해를 주고 사라집니다.'},
+  {id:'monsterPacman',tree:'resolve',name:'몬스터 팩맨',tier:'gold',vals:{hpBelow:.15,heal:.01},description:'체력이 15% 이하인 일반 적에게 몸으로 부딪히면 접촉 피해를 받지 않고 즉시 처치하며 최대 체력의 1%를 회복합니다.'},
+  {id:'mirrorRoom',tree:'lance',name:'거울 방',tier:'gold',vals:{intervalMs:15000,durationMs:5000,damage:.25,extraFlightMs:1000},description:'15초마다 5초 동안 맵 테두리가 거울이 됩니다. 내 투사체와 날아가는 검기가 테두리에 닿으면 한 번 튕겨 나오며 피해가 +25% 증가합니다.'},
+  {id:'critLotto',tree:'lance',name:'치명타 로또',tier:'transcendent',vals:{chance:.05,critDamage:10},description:'치명타 확률이 5%로 고정되는 대신 치명타 피해가 10배가 됩니다.'},
+  {id:'deathAuction',tree:'resolve',name:'죽음의 경매',tier:'transcendent',vals:{durationMs:10000,kills:10},description:'피해를 받으면 10초 동안 받는 모든 피해를 모아 둡니다. 그 안에 적을 10명 처치하면 모은 피해가 사라지고, 못 하면 한꺼번에 받습니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
@@ -626,7 +639,7 @@ function modifiers(owned) {
   const silverCount=has('creatorGift')?Math.min(v('creatorGift').maxSilver,list.filter(id=>SILVER_IDS.has(id)).length):0;
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
-  const blessed=has('critBlessing')&&!steady,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
+  const lotto=has('critLotto'),blessed=has('critBlessing')&&!steady&&!lotto,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
   const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin'),
     hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
     lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
@@ -634,18 +647,18 @@ function modifiers(owned) {
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
-    giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse'),
+    giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse')*cut('giantShatter'),
     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst'),
     twinBladeCooldown:cut('xR01')*cut('frenzy')*cut('twinCross')*cut('twinCrossBlast'),
-    turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink'),
+    turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion'),
     slamCooldown:cut('xR03')*cut('aftershock'),
     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
     movement,
     damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
-    swordCrit, critChance:blessed?0:convertedCrit||steady?0:swordCrit, allCritChance:blessed?v('critBlessing').chance:allCritChance,
-    critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0),
+    swordCrit, critChance:lotto||blessed?0:convertedCrit||steady?0:swordCrit, allCritChance:lotto?v('critLotto').chance:blessed?v('critBlessing').chance:allCritChance,
+    critDamage:lotto?v('critLotto').critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0),
     blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm'),
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
@@ -672,10 +685,10 @@ function hpCap(hpmax,owned) {return Math.round((hpmax||100)*modifiers(owned).hpC
 // 쫄보 모드 (easy mode): chosen in the lobby, applies to PvE only so PvP stays fair.
 const EASY_MODE={hp:1.5,enemyHp:.5,xp:2};
 function easyOn(p) {return !!(p&&p.easy&&p.mode!=='pvp');}
-function stats(level,owned,easy=false) {
+function stats(level,owned,easy=false,pvp=false) {
   const mod=modifiers(owned);
   const gainedLevels=Math.max(0,(level||1)-1);
-  return {hpmax:mod.hpFixed||Math.round((100+8*gainedLevels*mod.statScale)*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels*mod.statScale};
+  return {hpmax:mod.hpFixed||Math.round((100+8*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels*(pvp?1:mod.statScale)};
 }
 function incomingDamageScale(p) {
   const mod=modifiers(p.augments);

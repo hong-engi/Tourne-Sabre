@@ -122,7 +122,7 @@ function syncSync(body) {
   const xp = Math.max(0, Number(body.xp) || 0);
   const previousLv=p.lv||1;
   const lv = rules.levelForXp(xp);
-  const hpmax = rules.stats(lv, p.augments, rules.easyOn(p)).hpmax;
+  const hpmax = rules.stats(lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax;
   const ack = body.physicsAck || {};
   const dx = (p.physicsX || 0) - (Number(ack.x) || 0);
   const dy = (p.physicsY || 0) - (Number(ack.y) || 0);
@@ -185,7 +185,7 @@ function chooseSync(id, augment) {
     }
   }
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
-  const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p)).hpmax;
+  const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax;
   p.hpmax = hpmax;
   if (p.augmentOffer.boss) {
     p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);
@@ -248,8 +248,10 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   // Heal restores over 5s: the arena's skill engine ticks it out.
   if (spellId === 'barrier') {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
+    const reflector = rules.modifiers(p.augments).own.barrierReflector, duration = spell.duration * (reflector ? V.barrierReflector.durationScale : 1);
     p.shield = Math.max(active, Math.round(p.hpmax * spell.amount)) + takeCarry(p);
-    p.shieldUntil = Math.max(p.shieldUntil || 0, now + spell.duration);
+    p.shieldUntil = Math.max(p.shieldUntil || 0, now + duration);
+    p.reflectUntil = reflector ? now + duration : 0;
     if (arena) arena.spellHooks(p, spellId, now);
     return p;
   }

@@ -92,7 +92,7 @@ class PlayLogger {
     s.samples.push({
       t:round((now-s.startedAt)/1000),at:new Date(now).toISOString(),
       lv:p.lv||1,xp:p.xp||0,hp:p.hp,hpmax:p.hpmax,minHp:Number.isFinite(w.minHp)?Math.min(w.minHp,p.hp):p.hp,
-      shield:p.shieldUntil>now?p.shield||0:0,attack:stats(p.lv||1,p.augments).damage,augments:(p.augments||[]).length,
+      shield:p.shieldUntil>now?p.shield||0:0,attack:stats(p.lv||1,p.augments,false,p.mode==='pvp').damage,augments:(p.augments||[]).length,
       threat:threat.level,enemies:arena.enemies.length,nearby,nearbyTypes:near,shotsNear,
       dealt:w.dealt,dps:round(dps),hits:w.hits,kills:w.kills,xpGain:w.xp,
       taken:w.taken,rawTaken:w.rawTaken,absorbed:w.absorbed,hitsTaken:w.hitsTaken,

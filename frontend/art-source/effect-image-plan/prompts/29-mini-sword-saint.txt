@@ -1,6 +1,6 @@
 Tourne-Sabre 외부 생성 요청: 보스 친구 · 아군 미니 검성
 
-첨부할 레퍼런스: 27-mini-sword-saint.png (이 TXT 기준 ../references/ 폴더)
+첨부할 레퍼런스: 29-mini-sword-saint.png (이 TXT 기준 ../references/ 폴더)
 참고 그림: knight.png, swordsaint.png, sabre.png
 
 [레퍼런스 해석]

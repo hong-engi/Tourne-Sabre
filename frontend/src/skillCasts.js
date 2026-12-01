@@ -329,6 +329,12 @@ export function applyBookResult(player,result,now){
     for(let i=0;i<f.soul;i++)s.soulSwords.push({until:now+v.durationMs});
     if(s.soulSwords.length>v.max)s.soulSwords.splice(0,s.soulSwords.length-v.max);
   }
+  if(f.cloneBug&&mod.own.bladeCloneBug){
+    const v=V.bladeCloneBug;
+    s.cloneBugs=(s.cloneBugs||[]).filter(g=>g.until>now);
+    for(let i=0;i<f.cloneBug;i++)s.cloneBugs.push({until:now+v.durationMs});
+    if(s.cloneBugs.length>v.max)s.cloneBugs.splice(0,s.cloneBugs.length-v.max);
+  }
   if(Array.isArray(f.splitAt)&&mod.own.splitClones){
     const v=V.splitClones;
     s.splitCl=(s.splitCl||[]).filter(g=>g.until>now);

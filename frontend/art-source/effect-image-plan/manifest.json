@@ -2600,5 +2600,256 @@
     "reference_context": "내려찍기를 쓰는 플레이어가 맥락입니다. 플레이어와 적은 그리지 않고, 위에서 떨어져 지면에 박히는 거대한 검 한 자루와 착지 충격만 생성합니다.",
     "prompt": "prompts/31-meteor-sword-fall.txt",
     "reference": "references/31-meteor-sword-fall.png"
+  },
+  {
+    "id": "32-gambler-chest",
+    "name": "도박사의 상자 · 황금 상자",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      28,
+      28
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 480,
+    "sheet_size": [
+      112,
+      28
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (gamblerChest)",
+      "frontend/src/mapdraw.js (현재 캔버스 사각형)"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/impact.png"
+    ],
+    "reason": "도박사의 상자 증강이 20초마다 근처에 놓는 황금 상자입니다. 현재는 mapdraw.js의 캔버스 사각형으로 그려지므로 닫힘·열림 프레임으로 대체합니다. 금빛 재질은 기존 보석(xp-gem.png)을 참고합니다. 열릴 때의 보상 효과(회복·피해 증가·경험치)는 기존 이펙트와 코드가 처리합니다.",
+    "frames_description": [
+      "닫힌 황금 상자, 정지 상태.",
+      "뚜껑이 살짝 들썩인다.",
+      "뚜껑이 활짝 열리고 안쪽이 밝게 보인다.",
+      "열린 상태에서 작은 금빛 조각 몇 개가 튀어 오른다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 상자를 여는 사람",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 충격 · 조각 모양",
+        "role": "style"
+      }
+    ],
+    "reference_context": "바닥에 놓이는 작은 보물 상자 한 개입니다. 플레이어는 크기 비교용이며 상자만 그립니다. 닫힘 1프레임 이후 열리는 동작을 한 번 재생합니다.",
+    "prompt": "prompts/32-gambler-chest.txt",
+    "reference": "references/32-gambler-chest.png"
+  },
+  {
+    "id": "33-space-defense-shield",
+    "name": "우주 방위대 · 방패 칼날",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      24,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1536
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (spaceDefense)"
+    ],
+    "art_references": [
+      "sabre.png",
+      "knight.png",
+      "effects/shield-break.png"
+    ],
+    "reason": "우주 방위대 증강이 추가 검을 넓은 방패 모양 칼날(너비 2배)로 바꿉니다. 현재 검 그림(sabre.png)을 늘려 쓰면 형태가 뭉개지므로 방패형 칼날 본체를 새로 등록합니다. 프로토타입 참고로 기존 검과 방패 파편 재질을 씁니다. 회전·밀치기·피해 판정은 코드가 처리합니다.",
+    "frames_description": [
+      "칼끝이 위를 향한 넓은 방패형 칼날 한 개. 회전과 위치는 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검의 주인",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "프로토타입 참고 · 기존 검 날 모양과 색",
+        "role": "style"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 방패 파열 · 방패 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 전용 방패 칼날이 아직 없어 기존 검(sabre.png)과 방패 파열 소재를 가장 가까운 디자인으로 삼습니다. 플레이어 주위를 도는 추가 검 한 자루가 폭이 넓은 방패 모양으로 바뀐 것입니다. 칼끝은 위, 손잡이는 아래입니다.",
+    "prompt": "prompts/33-space-defense-shield.txt",
+    "reference": "references/33-space-defense-shield.png"
+  },
+  {
+    "id": "34-firework-burst",
+    "name": "폭죽 칼날 · 폭죽 폭발",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 540,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (fireworkBlade)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/spark.png",
+      "effects/impact.png",
+      "effects/forge-flame.png"
+    ],
+    "reason": "폭죽 칼날 증강이 검으로 적을 처치할 때 터뜨리는 폭죽 폭발입니다. 기존 접촉 충격과 불꽃은 단색이라 폭죽다운 색 방사 형태가 없어 전용 한 번 재생 시트를 등록합니다. 폭발 크기와 상태 이상 표시는 코드가 처리합니다.",
+    "frames_description": [
+      "작은 불꽃 한 점이 위로 솟아 터지기 직전.",
+      "중심에서 짧은 불꽃 줄기가 사방으로 뻗는다.",
+      "붉은색·노란색·청색 줄기가 둥글게 가장 크게 퍼진다.",
+      "줄기 끝에서 작은 불씨가 갈라진다.",
+      "불씨가 흩어지며 중심이 어두워진다.",
+      "남은 불씨 몇 개가 사라진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 처치하는 사람",
+        "role": "caster"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 픽셀 밀도",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 충격 · 방사 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-flame.png",
+        "label": "기존 불꽃 · 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "적이 쓰러진 자리에서 터지는 폭죽 한 번의 폭발입니다. 플레이어와 적은 그리지 않습니다. 둥근 범위 테두리 대신 줄기와 불씨로만 표현합니다.",
+    "prompt": "prompts/34-firework-burst.txt",
+    "reference": "references/34-firework-burst.png"
+  },
+  {
+    "id": "35-blade-tempest-swirl",
+    "name": "칼바람 회오리 · 검풍 소용돌이",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 600,
+    "sheet_size": [
+      576,
+      96
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (bladeTempest)",
+      "EFFECT_DESIGN.md"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/crescent.png",
+      "effects/wind-wisp.png",
+      "sabre.png"
+    ],
+    "reason": "칼바람 회오리 증강이 검이 한 바퀴 돌 때마다 일으키는 검풍 소용돌이입니다. 기존 초승달 검기와 바람 소재를 참고해 회전하는 검풍 호 여러 줄을 반복 시트로 등록합니다. EFFECT_DESIGN.md에 따라 캐릭터 둘레를 두르는 일반 테두리 오라는 만들지 않고 끊어진 검풍 호와 검 조각만 씁니다. 크기·투명도·휩쓸림 방향은 코드가 처리합니다.",
+    "frames_description": [
+      "끊어진 검풍 호 세 줄이 중심에서 시계 방향으로 감긴다.",
+      "호가 조금 더 회전하고 작은 검 조각이 보인다.",
+      "호 끝이 가늘어지며 바깥으로 뻗는다.",
+      "호 사이의 간격이 바뀌며 검 조각이 한 칸 이동한다.",
+      "호가 한 바퀴 가까이 돌아 첫 프레임과 비슷해진다.",
+      "첫 프레임으로 이어지도록 호의 위치를 맞춘다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검을 돌리는 사람",
+        "role": "caster"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "기존 바람 · 흐름 모양",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 검 · 검 조각 모양",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검이 한 바퀴 돌 때 화면의 적들을 휩쓰는 검풍 소용돌이입니다. 플레이어는 맥락용이며 그리지 않습니다. 캐릭터를 둘러싸는 닫힌 원 테두리는 제외합니다.",
+    "prompt": "prompts/35-blade-tempest-swirl.txt",
+    "reference": "references/35-blade-tempest-swirl.png"
   }
 ]

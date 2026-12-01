@@ -146,6 +146,17 @@ const EXCLUSIVE = [
   {id:'judgmentSmite',tree:'storm',name:'심판의 벼락',tier:'transcendent',requires:'smite',exclusive:true,vals:{power:.3,range:900,maxTargets:30},description:'벼락이 화면 안의 모든 적(최대 30명)에게 동시에 떨어집니다. 각 벼락은 원래 피해의 30%를 줍니다.'},
   {id:'endlessFreeze',tree:'storm',name:'무한 동결',tier:'transcendent',requires:'freezeWave',exclusive:true,vals:{intervalMs:8000,power:.75,radius:170},description:'8초마다 동결 파동이 저절로 발동합니다. 얼어붙은 적을 때리면 얼음이 부서지며 주변에 공격력의 75% 피해를 줍니다(빙결마다 1회).'},
   {id:'bloodFuelOverdrive',tree:'resolve',name:'피의 연료 폭주',tier:'prismatic',requires:'bloodFuel',exclusive:true,vals:{hpBurn:.06,damage:.1,maxStacks:5,intervalMs:1000},description:'피의 연료 동안 매초 최대 체력의 6%를 소모하며 주는 피해가 +10% 증가합니다(최대 5회 중첩). 체력은 1 아래로 내려가지 않으며, 피의 연료가 끝나면 소모한 체력을 모두 돌려받습니다.'},
+  {id:'turretRebellion',tree:'titan',name:'포탑의 반란',tier:'prismatic',requires:'turret',exclusive:true,vals:{wakeMs:3000,durationScale:2,moveSpeed:180,cooldownCut:.1},description:'검 포탑이 세워진 뒤 3초가 지나면 가장 가까운 적을 쫓아다니며 싸웁니다. 검 포탑의 지속시간이 2배가 되고 재사용 대기시간이 10% 감소합니다.'},
+  {id:'decoyLegion',tree:'resolve',name:'미끼 군단',tier:'prismatic',requires:'decoy',exclusive:true,vals:{count:5,durationMs:8000,hpScale:.5,spreadRadius:220},description:'미끼를 쓰면 주변에 미끼 5개가 8초 동안 나타납니다. 각 미끼의 체력은 기존의 절반입니다.'},
+  {id:'boomerangPingPong',tree:'storm',name:'부메랑 핑퐁',tier:'transcendent',requires:'boomerang',exclusive:true,vals:{bounces:10,power:.5,maxHitsPerEnemy:2,range:420,speed:900,radius:42},description:'부메랑이 최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 10번 튕기며 공격력의 50% 피해를 줍니다. 같은 적은 한 번 던질 때 최대 2번 맞습니다.'},
+  {id:'giantShatter',tree:'titan',name:'거대 검 해방',tier:'prismatic',requires:'giant',exclusive:true,vals:{count:16,power:.4,maxHitsPerEnemy:3,range:420,speed:780,radius:24,cooldownCut:.1},description:'거대 검이 끝나면 검이 부서져 파편 16개가 사방으로 날아가 각각 공격력의 40% 피해를 줍니다. 같은 적은 최대 3개에 맞습니다. 거대 검의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'iaidoSpiritBomb',tree:'lance',name:'발도 원기옥',tier:'transcendent',requires:'iaido',exclusive:true,vals:{chargeMs:1500,lenScale:3,powerScale:2},description:'발도의 준비 시간이 1.5초로 늘어나는 대신 검기 길이가 3배, 피해가 2배가 됩니다.'},
+  {id:'swordWallPrison',tree:'titan',name:'검벽 감옥',tier:'transcendent',requires:'swordWall',exclusive:true,vals:{everyMs:250,power:.4,radius:140,ringWidth:45},description:'검벽이 직선 대신 나를 둥글게 감싸고 따라다니는 회전 톱니 장벽이 되어, 적 투사체를 막고 닿은 적에게 0.25초마다 공격력의 40% 피해를 줍니다.'},
+  {id:'sawSkate',tree:'storm',name:'톱날 스케이트',tier:'transcendent',requires:'sawThrow',exclusive:true,vals:{durationMs:1200,dist:520,everyMs:150,power:.3,radius:75},description:'톱날을 던지면 1.2초 동안 톱날에 올라타 던진 방향으로 빠르게 미끄러지며, 닿은 적에게 0.15초마다 공격력의 30% 피해를 줍니다.'},
+  {id:'parryPro',tree:'resolve',name:'받아치기 프로',tier:'prismatic',requires:'parryStance',exclusive:true,vals:{extendMs:500,maxExtendMs:3000,damage:.25,cooldownCut:.1},description:'받아치기 동안 공격을 막을 때마다 지속시간이 0.5초 늘어납니다(최대 +3초). 반격 피해가 +25% 증가하고 받아치기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'igniteFusion',tree:'storm',name:'점화 핵융합',tier:'prismatic',requires:'ignite',exclusive:true,vals:{power:2,radius:170,intervalMs:3000},description:'불타는 두 적이 서로 부딪히면 폭발해 주변 적에게 공격력의 200% 피해를 줍니다(적마다 3초에 한 번).'},
+  {id:'exhaustPandemic',tree:'resolve',name:'탈진 대유행',tier:'prismatic',requires:'exhaust',exclusive:true,vals:{durationScale:2},description:'탈진의 지속시간이 2배가 됩니다. 탈진에 걸린 적이 다른 적과 닿으면 남은 지속시간만큼 탈진을 옮깁니다(시전마다 적별 1회).'},
+  {id:'barrierReflector',tree:'resolve',name:'방벽 반사판',tier:'transcendent',requires:'barrier',exclusive:true,vals:{share:1.5,cap:2.5,durationScale:.5},description:'방벽의 지속시간이 절반으로 줄어드는 대신, 방벽이 유지되는 동안 받는 피해를 모두 무효화하고 그 피해의 150%를 공격한 적에게 돌려줍니다(공격당 최대 공격력의 250%).'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -270,6 +281,18 @@ const SPEC_TUNE={
     delete saw.flight;
     saw.bounce={speed:v.speed,max:v.maxBounces,rehitMs:v.rehitMs};
     saw.last=v.durationMs;saw.power=v.power;delete saw.ticks;delete saw.every;
+  },
+  iaidoSpiritBomb(spec,v){
+    const cut=spec.fx[0];
+    spec.speed=[0,v.chargeMs];spec.duration=v.chargeMs;
+    cut.delay=v.chargeMs;cut.len=Math.round(cut.len*v.lenScale);cut.power*=v.powerScale;
+  },
+  sawSkate(spec,v){
+    const saw=spec.fx[0];
+    delete saw.flight;
+    saw.follow=true;saw.r=v.radius;saw.every=v.everyMs;saw.ticks=Math.round(v.durationMs/v.everyMs);saw.power=v.power;saw.last=v.durationMs;
+    spec.duration=v.durationMs;
+    spec.move={kind:'dash',dist:v.dist,ms:v.durationMs};
   },
   sawTwin(spec,v){
     const saw=spec.fx[0];

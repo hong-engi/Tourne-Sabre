@@ -98,6 +98,9 @@ const OVERRIDES={
   selfDestruct:{lowHp:.15,spells:['heal'],crowd:true},augmentCopier:{crowd:true},gamblerChest:{crowd:true},lilliput:{crowd:true},brobdingnag:{crowd:true},endlessLevelUp:{levelUp:true,crowd:true},speedrunMode:{crowd:true},creatorGift:{crowd:true},
   bladeTempest:{crowd:true},rpsSword:{crowd:true},elasticArm:{far:true,crowd:true},weaponThief:{boss:true},spaceDefense:{augments:['extraBlade','bladeStorm'],shooters:true,crowd:true},fidgetSpinner:{crowd:true},chainsawMode:{crowd:true},invisibleGiantBlade:{shooters:true,crowd:true},
   boomerangMain:{far:true,crowd:true},tipFishing:{crowd:true},resonanceBell:{boss:true},laserPointer:{far:true,crowd:true},swordChorus:{augments:['extraBlade','bladeStorm'],crowd:true},zeroGravitySpin:{crowd:true},fireworkBlade:{crowd:true},snowballSword:{crowd:true},
+  clockHands:{crowd:true},bladeCloneBug:{augments:['parry'],shooters:true},turretRebellion:{crowd:true},decoyLegion:{crowd:true},boomerangPingPong:{crowd:true},giantShatter:{crowd:true},iaidoSpiritBomb:{far:true},swordWallPrison:{shooters:true,crowd:true},
+  sawSkate:{crowd:true},parryPro:{crowd:true},igniteFusion:{crowd:true},exhaustPandemic:{crowd:true},barrierReflector:{shooters:true,crowd:true},anchorHook:{augments:['lifeAnchor'],nearDeath:true,crowd:true},enemyInfighting:{crowd:true},bomberScout:{crowd:true},
+  shotBetrayal:{shooters:true},gravityToy:{crowd:true},miniBoss:{boss:true},xpBomb:{crowd:true},monsterPacman:{enemyLowHp:.12,crowd:true},mirrorRoom:{far:true,crowd:true},critLotto:{boss:true},deathAuction:{crowd:true,shooters:true},
 };
 
 function fromDescription(text=''){
