@@ -44,7 +44,13 @@ function AugmentCard({augment,owned,disabled,onClick,hotkey}){
   const Tag=onClick?'button':'div';
   return <Tag className={`augment-card augment-${augment.tier}`} style={{'--tier-color':tier.color,'--tree-color':tree.color}} disabled={onClick?disabled:undefined} onClick={onClick}>
     <span className="augment-card-meta"><span className="augment-card-tree">{tree.name}</span><span><PixelGem tier={tier.id}/>{tier.name}</span></span>
-    {cardSkills(augment).length>0&&<span className="augment-card-skills" aria-hidden="true">{cardSkills(augment).map(id=><SkillIcon key={id} id={id}/>)}</span>}
+    {cardSkills(augment).length>0&&<span className="augment-card-skills">{cardSkills(augment).map(id=>{
+      const used=augment.learn?0:rules.skillUpgrades(owned,id),label=`${rules.SKILLS.find(s=>s.id===id).name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`;
+      return <span key={id} className="augment-skill-mark" title={label}>
+        <SkillIcon id={id}/>
+        {!augment.learn&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><span key={i} className={i<used?'on':i===used?'next':''}/>)}</span>}
+      </span>;
+    })}</span>}
     <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     <span className="augment-card-description">{augment.description}</span>
     {hotkey&&<kbd className="augment-hotkey" aria-hidden="true">{hotkey}</kbd>}
@@ -143,7 +149,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     {error&&<p role="alert" className="join-error">{error}</p>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
     {offer&&<>
-      <div className="augment-offer">{offer.options.map((id,i)=>{
+      <div className={`augment-offer${offer.options.length>3?' augment-offer-four':''}`}>{offer.options.map((id,i)=>{
         // A card this page's build does not know yet (the server was updated
         // after the page loaded) still shows and can be picked.
         const a=find(id)||unknownCard(id,offer.tier),used=!!(offer.rerolled||[])[i];

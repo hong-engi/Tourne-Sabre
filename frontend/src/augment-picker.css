@@ -30,6 +30,7 @@
 .augment-close:active, .augment-reroll:active:enabled { transform:translateY(var(--px)); --hi:#0000003a; --lo:#ffffff12; }
 .augment-reroll:disabled { cursor:default; color:#6d837a; background:#152429; --hi:transparent; }
 
+.augment-panel:has(.augment-offer-four) { width:min(1180px,100%); }
 .augment-offer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
 .augment-choice { display:flex; flex-direction:column; gap:12px; }
 .augment-choice .augment-card { flex:1; }
@@ -120,6 +121,7 @@ button.augment-card:disabled { cursor:default; opacity:.6; }
 .augment-overlay-live { place-items:end center; background:transparent; pointer-events:none; }
 .augment-overlay-live .augment-panel { pointer-events:auto; max-height:58dvh; background:#0f1d24ee; }
 .augment-overlay-live .augment-card { min-height:0; }
+@media(min-width:701px) { .augment-offer.augment-offer-four { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; } }
 @media(max-width:700px) { .augment-offer { grid-template-columns:1fr; } .augment-card { min-height:0; } }
 @media(max-width:540px) { .augment-overlay { padding:12px; } .augment-panel { padding:15px; } .augment-header { flex-wrap:wrap; } }
 
@@ -145,3 +147,10 @@ button.augment-card:hover:not(:disabled) .augment-hotkey, button.augment-card:fo
 
 .augment-card-skills { display:flex; gap:6px; margin-top:6px; }
 .augment-card-skills .skill-icon { width:32px; height:32px; margin:0; }
+
+.augment-skill-mark { display:inline-flex; flex-direction:column; align-items:center; gap:3px; }
+.augment-skill-pips { display:flex; gap:7px; }
+.augment-skill-pips span { width:14px; height:8px; background:#0a141a; box-shadow:0 0 0 2px #5d7a72; }
+.augment-skill-pips span.on { background:var(--tier-color); box-shadow:0 0 0 2px var(--tier-color); }
+.augment-skill-pips span.next { background:repeating-linear-gradient(45deg,var(--tier-color) 0 2px,#0a141a 2px 4px); box-shadow:0 0 0 2px var(--tier-color); }
+.augment-skill-mark { gap:5px; }
