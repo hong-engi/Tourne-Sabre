@@ -37,7 +37,7 @@ test('threat scaling: health, damage and spawn rate keep rising',()=>{
   const l1=threatScale(1),l10=threatScale(10),l20=threatScale(20);
   assert.ok(l10.hp>l1.hp&&l20.hp>l10.hp,'hp keeps growing');
   assert.ok(l10.power>2&&l20.power>l10.power,'damage keeps growing');
-  assert.equal(l1.hp,.75);
+  assert.equal(l1.hp,1);
   assert.ok(spawnPlan(10).interval===1000&&spawnPlan(1).interval===1000&&spawnPlan(10).cap>spawnPlan(1).cap&&spawnPlan(10).pack>=spawnPlan(1).pack);
 });
 test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>{
@@ -504,8 +504,8 @@ test('elites and bosses gain HP at about half the regular rate, both steeper aft
   assert.equal(a.spawn(p,'swordsaint',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.swordsaint.hp*1.4));
   assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*1.94));
   assert.equal(a.spawn(p,'forge',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.forge.hp*2.3));
-  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*1.71));
-  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*3.55));
+  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*2.28));
+  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*4.7333333333));
   const s=threatScale(10);assert.ok(Math.abs(s.power-2.64)<1e-9);
 });
 test('swordsaint rushes harmlessly toward a far player and stops short of them',()=>{

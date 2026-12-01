@@ -26,13 +26,13 @@ const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const CHARGER_RUN_SECONDS=.7;
 const TYPES = {
-  spinner:  {r:24,hp:45,speed:88, xp:24,contact:13,unlock:2,mass:1.0},
-  charger:  {r:36,hp:55,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
-  stalker:  {r:17,hp:32,speed:120,xp:18,contact:9, unlock:1,mass:.65},
-  bomber:   {r:20,hp:26,speed:265,xp:18,contact:0, unlock:6,mass:.8},
-  spitter:  {r:21,hp:45,speed:72, xp:24,contact:8, unlock:1,mass:.9},
-  splitter: {r:30,hp:55,speed:48, xp:24,contact:12,unlock:13,mass:1.8,splitXp:8},
-  mite:     {r:13,hp:14,speed:185,xp:0, contact:6, unlock:Infinity,mass:.5},
+  spinner:  {r:24,hp:34,speed:88, xp:24,contact:13,unlock:2,mass:1.0},
+  charger:  {r:36,hp:41,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
+  stalker:  {r:17,hp:24,speed:120,xp:18,contact:9, unlock:1,mass:.65},
+  bomber:   {r:20,hp:20,speed:265,xp:18,contact:0, unlock:6,mass:.8},
+  spitter:  {r:21,hp:34,speed:72, xp:24,contact:8, unlock:1,mass:.9},
+  splitter: {r:30,hp:41,speed:48, xp:24,contact:12,unlock:13,mass:1.8,splitXp:8},
+  mite:     {r:13,hp:10,speed:185,xp:0, contact:6, unlock:Infinity,mass:.5},
   ...bestiary.SPECS,
 };
 // Client-triggered area attacks. The server owns radius, damage and cooldown.
@@ -69,12 +69,14 @@ const firstLevelForThreat=level=>Math.max(1,2*level-1);
 const SCALE_KNEE=5;
 function threatScale(level) {
   const n=Math.max(0,level-1),early=Math.min(n,SCALE_KNEE-1),late=Math.max(0,n-(SCALE_KNEE-1));
-  // Early-game ease (augment power was halved): regular enemies at threat 1
-  // have 25% less HP and (see spawn) deal 20% less damage, fading linearly to
-  // normal at threat 6. Elites and bosses are not eased.
+  // Regular enemies' base HP is 75% of the old values, so the threat-1 HP
+  // multiplier is exactly 1. The curve below is the old one divided by .75, so
+  // every threat keeps the same real HP as before. Damage still eases (see
+  // spawn): -20% at threat 1 up to normal at threat 6. Elites and bosses are
+  // not eased.
   const ease=Math.max(0,(SCALE_KNEE+1-level)/SCALE_KNEE);
   return {
-    hp:(1+.2*early+.35*late)*(1-.25*ease),
+    hp:(1+.2*early+.35*late)*(1-.25*ease)/.75,
     eliteHp:1+.1*early+.18*late,
     power:1+.16*early+.2*late,
     easePower:1-.2*ease,
