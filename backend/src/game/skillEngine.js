@@ -108,7 +108,7 @@ const methods={
     }
     const len=Math.hypot(burst.dx,burst.dy)||1,dx=burst.dx/len,dy=burst.dy/len;
     const origin=[burst.ox,burst.oy].every(Number.isFinite)&&Math.hypot(burst.ox-player.x,burst.oy-player.y)<700?{x:burst.ox,y:burst.oy}:{x:burst.x,y:burst.y};
-    const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,copy,echo:copy,base:this.skillBase(player,mod,sk,now)*scale};
+    const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,copy,echo:copy,base:this.skillBase(player,mod,sk,now)*scale*(scale===def('turret').damageScale&&mod.own.workshopHeart?1+V.workshopHeart.bonus:1)};
     if (sk.tipBuffUntil>now) {ctx.base*=V.tipWatch.damage;sk.tipBuffUntil=0;}
     const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(saved?V.savedMana.damage:0)+(perfect?V.perfectTiming.damage:0);
     if (bonus>0) {
@@ -2061,7 +2061,7 @@ const methods={
     if (kind==='giantBack') return own.xW01&&active('giant')?SK_BLADES[kind].power:0;
     if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?SK_BLADES[kind].power:0;
     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
-    if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power:0;
+    if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power*(1+V.workshopHeart.bonus):0;
     if (kind==='fanAfterimage') return own.fanAfterimage?SK_BLADES[kind].power:0;
     const slot=Number(blade.slice(blade.lastIndexOf('-')+1));
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;

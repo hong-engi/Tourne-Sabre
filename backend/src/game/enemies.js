@@ -146,7 +146,7 @@ function bladePoses(player,arena,now) {
       if(summon&&(!kit.includes('turret')||!mod.own.turretCommand))continue;
       const ownerState=arena&&arena.attackState.get(String(player._id));
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
-      const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE:1);
+      const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1);
       if (!power) continue;
       const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
@@ -164,7 +164,7 @@ function bladePoses(player,arena,now) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)};
+    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)};
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
@@ -1655,7 +1655,7 @@ class EnemyArena {
       const handleAt=portion=>tipBlade&&localY>centerY+pose.sw_h*(.5-portion);
       const tip=tipBlade&&(localY<centerY-pose.sw_h*.3||(mod.own.dualTip&&handleAt(V.dualTip.portion)));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
-      let factor=caster?(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
+      let factor=caster?(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale;
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;

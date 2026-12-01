@@ -51,16 +51,16 @@ test('Q whips one full turn in the reversed direction, then keeps the normal spe
   expect(Math.abs(travelled)).toBeCloseTo(Math.PI*2,1);expect(travelled).toBeGreaterThan(0);
   updateWeapon(p,Q_SPIN_MS+10,.01);expect(p.sw_speed).toBeCloseTo(-Math.PI);
 });
-test('팽이 charges to double spin and damage, then loses the bonus while moving',()=>{
+test('팽이 charges to 1.5x spin and damage, then loses the bonus while moving',()=>{
   const p=player();p.augments=['top'];
   updateWeapon(p,1000,1);
   expect(p.combatState.top).toBe(1);
-  expect(p.sw_speed).toBeCloseTo(Math.PI*2);
-  expect(p.attackMultiplier).toBe(2);
+  expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
+  expect(p.attackMultiplier).toBe(1.5);
   p.speed.x=14;
   updateWeapon(p,3500,2.5);
   expect(p.combatState.top).toBe(.5);
-  expect(p.attackMultiplier).toBe(1.5);
+  expect(p.attackMultiplier).toBe(1.25);
   updateWeapon(p,6000,2.5);
   expect(p.combatState.top).toBe(0);
   expect(p.attackMultiplier).toBe(1);
@@ -75,19 +75,19 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
   expect(p.sw_h).toBeCloseTo(110);
   expect(p.attackMultiplier).toBe(1);
 });
-test('질주 칼날 adds +100% blade length at rest and +15% at full speed, stacking additively with 장검',()=>{
+test('질주 칼날 adds +50% blade length at rest and +10% at full speed, stacking additively with 장검',()=>{
   const p=player();p.augments=['runner'];
   updateWeapon(p,100,0);
-  expect(p.sw_h).toBeCloseTo(220);
+  expect(p.sw_h).toBeCloseTo(165);
   p.speed.x=7;
   updateWeapon(p,200,0);
-  expect(p.sw_h).toBeCloseTo(173.25);
+  expect(p.sw_h).toBeCloseTo(143);
   p.speed.x=14;
   updateWeapon(p,300,0);
-  expect(p.sw_h).toBeCloseTo(126.5);
+  expect(p.sw_h).toBeCloseTo(121);
   p.augments=['runner','length'];p.speed.x=0;
   updateWeapon(p,400,0);
-  expect(p.sw_h).toBeCloseTo(236.5);
+  expect(p.sw_h).toBeCloseTo(181.5);
 });
 test('첫 박자 swells the blade while waiting and keeps it swollen through the 2s hit window',()=>{
   const p=player();p.augments=['firstBeat'];
@@ -286,8 +286,8 @@ test('dash invulnerability ends on time and thrust poses identify both attack le
 test('chain trims at most 80% of what is left after the spin-up ends',()=>{
   const p=loadoutPlayer(['accel','giant','thrust','reverse']);p.augments=['chain'];
   expect(activate(p,'KeyQ',0)).toBe('accel');
-  // 연쇄 itself cuts the 5000ms cooldown to 4500ms.
-  expect(p.skills.chainBudget).toBeCloseTo(.8*4500);
+  // 연쇄 itself cuts the 5000ms cooldown to 4750ms.
+  expect(p.skills.chainBudget).toBeCloseTo(.8*4750);
   const full=p.skills.cooldowns.accel,budget=p.skills.chainBudget;
   expect(budget).toBeGreaterThan(0);
   chainRefund(p,1000,100);
@@ -304,7 +304,7 @@ test('reverse scales with spin speed, xR01 spins opposite, xR02 keeps turret ali
   const p=loadoutPlayer(['reverse','twinBlade','turret','giant']);
   p.augments=['spin','spin','spin','spin','xR01','xR02'];
   expect(activate(p,'KeyQ',1000)).toBe('reverse');
-  expect(p.skills.until.reverse).toBe(1000+Math.round(300/2.2));
+  expect(p.skills.until.reverse).toBe(1000+Math.round(300/1.6));
   expect(activate(p,'KeyW',2000)).toBe('twinBlade');
   updateWeapon(p,2050,.05);
   const twin=p.blades.find(b=>b.blade==='twin');

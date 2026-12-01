@@ -47,11 +47,11 @@ test('the server applies 팽이 charge and 회오리 베기 damage to a reverse 
   const pose={blade:'main',sw_angle:0,sw_r:65,sw_w:40,sw_h:100,skillState};
   return a.attack({...player,poses:[pose]},1000).hits[0].damage;
  };
- assert.equal(damage(['top'],{top:1}),20);
+ assert.equal(damage(['top'],{top:1}),15);
  assert.equal(damage(['cyclone'],{whirl:true}),19,'reverse ×1.5 × cyclone ×1.25');
  assert.equal(damage(['cyclone'],{whirl:false}),10);
  assert.equal(damage(['cyclone'],{whirl:true,thrust:true}),24);
- assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),38);
+ assert.equal(damage(['top','cyclone'],{top:1,whirl:true}),28);
 });
 test('ignite burns targets hit by whirl, reverse and thrust sword poses',()=>{
  for (const skillState of [{whirl:true},{whirl:true,reverseToken:1},{thrust:true}]) {
@@ -195,9 +195,9 @@ test('revised augments: corpse bomb 100% attack, no chained corpse bombs, ripost
  const e=b.spawn(rp,'charger');e.hp=e.hpmax=500;e.x=0;e.y=-90;
  const swing={...rp,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
  b.attack(rp,900);
- assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],1000)[0].amount,20,'half damage');
+ assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],1000)[0].amount,30,'25% less damage');
  assert.equal(b.shapeIncoming([rp],[{id:'p',amount:40,source:'x'}],2000)[0].amount,40,'once per 5s');
- assert.equal(b.attack(swing,1500).hits[0].damage,20);assert.equal(b.attack(swing,1750).hits[0].damage,20,'every hit in the window');
+ assert.equal(b.attack(swing,1500).hits[0].damage,15);assert.equal(b.attack(swing,1750).hits[0].damage,15,'every hit in the window');
  assert.equal(b.attack(swing,2100).hits[0].damage,10,'window closed');
 });
 test('new augments: first beat, debt, storm math, breather',()=>{
@@ -207,7 +207,7 @@ test('new augments: first beat, debt, storm math, breather',()=>{
  let t=mk(['firstBeat']);
  assert.equal(t.a.attack(t.swing,5000).hits[0].damage,20,'first hit after 3s: +100%');assert.equal(t.a.attack(t.swing,5250).hits[0].damage,20,'2s window');
  assert.equal(t.a.attack(t.swing,7300).hits[0].damage,10,'window over');
- t=mk(['debt']);assert.equal(t.a.attack(t.swing,1000).hits[0].damage,15,'all damage x1.5');
+ t=mk(['debt']);assert.equal(t.a.attack(t.swing,1000).hits[0].damage,13,'all damage x1.25');
  t=mk(['stormMath']);const o=t.a.spawn(t.pl,'charger');o.hp=o.hpmax=5000;o.x=200;o.y=0;
  let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.stormMath.power))||bolt;
  assert.ok(bolt);
@@ -257,7 +257,7 @@ test('crit augments, guillotine, brink and gravity rework',()=>{
  const br=new EnemyArena(()=>.99);br.nextSpawn=Infinity;const bpl={...p(),hp:20,hpmax:100,augments:['brink']};
  const be=br.spawn(bpl,'charger');be.hp=be.hpmax=500;be.x=0;be.y=-90;
  const bres=br.attack({...bpl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1000);
- assert.equal(bres.hits[0].damage,Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.brink.damage));assert.equal(bres.heal,1,'5% of all damage dealt');
+ assert.equal(bres.hits[0].damage,Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.brink.damage));assert.equal(bres.heal,0,'2.5% of all damage dealt rounds down');
  assert.equal(br.shapeIncoming([bpl],[{id:'p',amount:50,source:'x'}],1000)[0].amount,30);
  const gr=new EnemyArena(()=>.99);gr.nextSpawn=Infinity;const grpl={...p(),augments:['gravity']};
  const gf=gr.spawn(grpl,'charger');gf.hp=gf.hpmax=500;gf.x=200;gf.y=0;
