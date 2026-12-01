@@ -38,6 +38,14 @@ const REGULAR_PACE=1.2,CATCHUP_FROM=450,CATCHUP_SPAN=450,CATCHUP_MAX=2,CATCHUP_C
 // stay empty as the way out. Count = RING_WAVE_BASE + threat, at most RING_WAVE_MAX.
 const RING_WAVE_EVERY_MS=30000,RING_WAVE_FIRST_MS=15000,RING_WAVE_WARN_MS=1000,RING_WAVE_R=470,RING_WAVE_BASE=7,RING_WAVE_MAX=14,RING_WAVE_GAP=2;
 const RING_WAVE_MIN=6,RING_WAVE_OVER=8;
+// Crowd spreading for ordinary PvE enemies. Each one keeps a fixed flank side
+// and slants its chase by up to FLANK_MAX radians while far (fading to a
+// straight line by FLANK_FADE_DIST) so a pack arrives from different angles
+// instead of single file. Neighbours closer than SEPARATE_GAP x (sum of radii)
+// push each other apart with up to SEPARATE_PUSH x speed; a heavy pile-up
+// (SEPARATE_ESCAPE) lets the squeezed enemy slip sideways out of it.
+const FLANK_MAX=.55,FLANK_NEAR=140,FLANK_FADE_DIST=520;
+const SEPARATE_GAP=1.8,SEPARATE_PUSH=.9,SEPARATE_CELL=120;
 // Share of random spawns placed ahead of a moving player (within +-RUN_AHEAD_DEG).
 const RUN_AHEAD_CHANCE=.6,RUN_AHEAD_DEG=70;
 // Threat steps went 50 s -> 35 s; ordinary PvE enemies give this much more XP so
@@ -113,10 +121,13 @@ function enemyXp(spec,threat) {
   return Math.round(spec.xp*cost/baseCost);
 }
 // Spawning cadence for a threat level (also used by tests and ENEMIES.md).
+// Hard ceiling on ordinary enemies alive at once: past this the screen is too
+// busy to read, so strength comes from threat scaling and elites instead.
+const MAX_ENEMIES=34;
 function spawnPlan(level,players=1){
   const n=Math.max(0,level-1);
   const pack=level<=2?1:level<=6?2:3;
-  return {cap:Math.min(44,6+players*2+2*n),interval:1000,pack};
+  return {cap:Math.min(MAX_ENEMIES,6+players*2+2*n),interval:1000,pack};
 }
 // Transform a circle into the sword's local coordinates, then test against
 // its actual rectangular envelope. This is also used by client-side players.
@@ -1168,6 +1179,7 @@ class EnemyArena {
       for (const o of this.enemies) if (o!==b&&!o.part&&o.hp>0&&Math.hypot(o.x-b.x,o.y-b.y)<220) hasted.add(o.id);
     const damage=[];
     const arena=this.arenaAugs(players);
+    const crowd=this.mode==='pve'?this.crowdGrid():null;
     this.enemies.forEach(e => {
       if (e.hp<=0) return;
       if (arena) this.sizeEnemy(e,arena);
@@ -1342,6 +1354,7 @@ class EnemyArena {
         e.vx = (nx * radial - ny * .55) * base;
         e.vy = (ny * radial + nx * .55) * base;
       }
+      if (crowd&&e.phase==='hunt'&&!e.tier&&!e.part&&!e.parentId&&!spec.fixed&&!(e.stunUntil>now)&&!(e.confuseUntil>now)) this.spreadOut(e,crowd,dist,nx,ny,base);
       const staggered=now<(e.staggerUntil||0);
       if(staggered){
         e.moveVx=0;e.moveVy=0;e.hopVx=0;e.hopVy=0;e.nextHop=0;e.vx=0;e.vy=0;e.recoveringMovement=true;
@@ -1584,6 +1597,53 @@ class EnemyArena {
   }
   // A point `d` from the player on a random bearing that stays inside the
   // field without being clamped back toward the player (small PvE map).
+  // Spatial hash of ordinary hunting enemies for spreadOut.
+  crowdGrid(){
+    const grid=new Map();
+    for (const e of this.enemies) {
+      if (e.hp<=0||e.tier||e.part||e.parentId||TYPES[e.type].fixed) continue;
+      const k=Math.floor(e.x/SEPARATE_CELL)*100003+Math.floor(e.y/SEPARATE_CELL);
+      (grid.get(k)||grid.set(k,[]).get(k)).push(e);
+    }
+    return grid;
+  }
+  // Slant the chase to the enemy's own flank and push away from neighbours.
+  spreadOut(e,grid,dist,nx,ny,base){
+    const speed=Math.hypot(e.vx,e.vy);
+    if (!(speed>0)) return;
+    if (e.flank==null) {let h=0;for (const c of String(e.id)) h=(h*31+c.charCodeAt(0))>>>0;e.flank=((h%2001)/1000-1);}
+    let vx=e.vx,vy=e.vy;
+    const far=Math.min(1,Math.max(0,(dist-FLANK_NEAR)/(FLANK_FADE_DIST-FLANK_NEAR)));
+    if (far>0) {
+      const a=e.flank*FLANK_MAX*far,c=Math.cos(a),s=Math.sin(a);
+      vx=e.vx*c-e.vy*s;vy=e.vx*s+e.vy*c;
+    }
+    let px=0,py=0,close=0;
+    const cx=Math.floor(e.x/SEPARATE_CELL),cy=Math.floor(e.y/SEPARATE_CELL);
+    for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++) {
+      const list=grid.get((cx+i)*100003+cy+j);
+      if (!list) continue;
+      for (const o of list) {
+        if (o===e) continue;
+        const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy),reach=(e.r+o.r)*SEPARATE_GAP;
+        if (d>=reach) continue;
+        const w=(1-d/reach)/(d||1);
+        px+=(d?dx:(e.flank||1))*w;py+=(d?dy:0)*w;close++;
+      }
+    }
+    if (close) {
+      const m=Math.hypot(px,py);
+      if (m>0) {
+        const push=Math.min(1,m)*SEPARATE_PUSH*base;
+        vx+=px/m*push;vy+=py/m*push;
+        // Wedged in: slip sideways (away from the pursuit line) to get out.
+        if (close>=3) {const side=Math.sign(e.flank)||1;vx+=-ny*side*push*.5;vy+=nx*side*push*.5;}
+      }
+    }
+    const out=Math.hypot(vx,vy),limit=Math.max(speed,base)*1.1;
+    if (out>limit) {vx*=limit/out;vy*=limit/out;}
+    e.vx=vx;e.vy=vy;
+  }
   // Speed factor for ordinary PvE enemies: REGULAR_PACE, plus catch-up when far.
   pace(e,dist){
     if (this.mode!=='pve'||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return 1;

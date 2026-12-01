@@ -627,3 +627,11 @@ test('elite encounters arrive as a pack of the coming boss theme elites',()=>{
   assert.equal(pack.length,2);
   assert.ok(pack.every(e=>THEME_ELITES.swordsaint.includes(e.type)));
 });
+test('a tight pack of ordinary enemies spreads out instead of stacking while it chases',()=>{
+  const arena=new EnemyArena(()=>0.5);const p=player();p.x=1200;arena.nextSpawn=Infinity;
+  const pack=Array.from({length:12},(_,i)=>{const e=arena.spawn(p,'stalker');e.x=-300+(i%3)*4;e.y=(i>>2)*4;return e;});
+  const spread=()=>{const cx=pack.reduce((s,e)=>s+e.x,0)/pack.length,cy=pack.reduce((s,e)=>s+e.y,0)/pack.length;return pack.reduce((s,e)=>s+Math.hypot(e.x-cx,e.y-cy),0)/pack.length;};
+  const before=spread();
+  for(let now=1000;now<=4000;now+=50)arena.step([p],now);
+  assert.ok(spread()>before*3,'pack is wider than the starting clump');
+});
