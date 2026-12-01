@@ -1,3 +1,4 @@
+const rules = require('../../../frontend/src/gameRules');
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -39,8 +40,8 @@ test('mode switching: PvE->PvP anytime with 5s stealth + 5m cooldown, PvP->PvE u
 
   runtime.switchMode('m1', 'pvp', 2000);
   assert.equal(p.mode, 'pvp');
-  assert.equal(p.stealthUntil, 7000);
-  assert.equal(p.pveCooldownUntil, 302000);
+  assert.equal(p.stealthUntil, 2000 + rules.PVP_STEALTH_MS);
+  assert.equal(p.pveCooldownUntil, 2000 + rules.PVP_EXIT_COOLDOWN_MS);
   assert.throws(() => runtime.switchMode('m1', 'pve', 10000), /대기 중/);
 
   // Boss last-hit grants 50% missing HP heal, 10s shield, 30s buff, and 30s free PvE switch.
@@ -48,9 +49,9 @@ test('mode switching: PvE->PvP anytime with 5s stealth + 5m cooldown, PvP->PvE u
   progression.applyBossKillReward('m1', 10000);
   assert.equal(p.hp, 70);
   assert.equal(p.shield, 50);
-  assert.equal(p.shieldUntil, 20000);
-  assert.equal(p.bossBuffUntil, 40000);
-  assert.equal(p.pveFreeUntil, 40000);
+  assert.equal(p.shieldUntil, 10000 + rules.BOSS_SHIELD_MS);
+  assert.equal(p.bossBuffUntil, 10000 + rules.BOSS_BUFF_MS);
+  assert.equal(p.pveFreeUntil, 10000 + rules.BOSS_PVE_FREE_MS);
 
   runtime.switchMode('m1', 'pve', 15000);
   assert.equal(p.mode, 'pve');
