@@ -26,7 +26,7 @@ test('weapon attacks apply cooldown, drop XP orb once, and remove dead enemies',
   e.x=0;e.y=-90;e.hp=10;
   const result=arena.attack(p,1000);
   assert.equal(result.hits[0].killed,true);
-  assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),18);
+  assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),25);// 18 x PVE_XP_PACE 1.4
   assert.equal(arena.enemies.length,0);assert.equal(arena.attack(p,1001).xp,0);
 });
 test('body contact triggers once until separation, then immediately damages and knocks back again',()=>{
@@ -195,11 +195,11 @@ test('splitter pays the same total XP with three or four dashing mites',()=>{
     const arena=new EnemyArena(()=>roll),p=player();
     const s=arena.spawn(p,'splitter',0,{x:0,y:-110},4);s.hp=1;
     arena.attack(p,1000);
-    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),24);
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),34);// 24 x PVE_XP_PACE 1.4
     assert.equal(arena.enemies.length,count);
     assert.ok(arena.enemies.every(e=>e.type==='mite'&&e.phase==='dash'&&e.level===s.level));
     for (const mite of arena.enemies) arena.damageEnemy(mite,mite.hp,p._id,{},1400);
-    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),32);
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),42);// mites keep their 8
   }
 });
 test('stalker accelerates within range up to a cap and resets on hit',()=>{
@@ -283,14 +283,16 @@ test('a dash launch interrupts a charge and moves the enemy through momentum',()
 
 test('a charger still accelerates if its recovery phase outlasts knockback stagger',()=>{
   const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;arena.startedAt=0;arena.lastTime=1000;
-  const e=arena.spawn(p,'charger',1000,{x:600,y:0});
+  // Inside CATCHUP_FROM (450) so distance catch-up does not mask the slow start.
+  const e=arena.spawn(p,'charger',1000,{x:400,y:0});
   e.phase='recover';e.phaseUntil=1600;e.staggerUntil=1250;e.pushVx=700;
   for(let now=1050;now<=1550;now+=50)arena.step([p],now);
   assert.equal(e.moveVx,0);
   arena.step([p],1600);
   assert.equal(e.phase,'hunt');
   const firstSpeed=-(e.vx-e.pushVx);
-  assert.ok(firstSpeed>0&&firstSpeed<10,'pursuit starts slowly after the stationary phase');
+  // Under ~30% of its hunt speed (38 x REGULAR_PACE 1.2 = 45.6).
+  assert.ok(firstSpeed>0&&firstSpeed<14,'pursuit starts slowly after the stationary phase');
   arena.step([p],1650);
   assert.ok(-(e.vx-e.pushVx)>firstSpeed);
 });
