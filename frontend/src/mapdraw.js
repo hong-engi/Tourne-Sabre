@@ -2012,6 +2012,16 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         ctx.lineWidth = 2;ctx.strokeStyle = '#e8fff0';ctx.stroke();
         ctx.fillStyle = '#e8fff0';ctx.fillRect(x - 1.5, y - r * .55, 3, r * 1.1);ctx.fillRect(x - r * .55, y - 1.5, r * 1.1, 3);
         ctx.restore();
+      } else if (orb.kind === 'chest') {
+        const bob = reduced ? 0 : Math.sin(time / 260) * 2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(240, 195, 106, 0.22)';
+        ctx.beginPath();ctx.arc(x, y + bob, 24, 0, Math.PI * 2);ctx.fill();
+        ctx.fillStyle = '#b9822f';ctx.fillRect(x - 15, y - 9 + bob, 30, 20);
+        ctx.fillStyle = '#e8bc3d';ctx.fillRect(x - 15, y - 9 + bob, 30, 7);
+        ctx.fillStyle = '#4a2f12';ctx.fillRect(x - 3, y - 3 + bob, 6, 8);
+        ctx.lineWidth = 2;ctx.strokeStyle = '#4a2f12';ctx.strokeRect(x - 15, y - 9 + bob, 30, 20);
+        ctx.restore();
       } else {
         // Elite and large enemies carry explicit reward appearance independent of XP.
         crystal(ctx, x, y, orb.xp, time, reduced, orb.id, ORB_ART[orb.kind]||'xp-chip', ORB_HEIGHT[orb.kind]||KILL_ORB_HEIGHT);

@@ -322,6 +322,7 @@ export function applyBookResult(player,result,now){
   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
   if(f.lunge)s.lungeUntil=now+f.lunge;
+  if(f.thief)s.thiefUntil=now+f.thief;
   if(f.soul&&mod.own.allSwords){
     const v=V.allSwords;
     s.soulSwords=(s.soulSwords||[]).filter(g=>g.until>now);

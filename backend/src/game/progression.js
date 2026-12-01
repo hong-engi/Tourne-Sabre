@@ -133,6 +133,7 @@ function syncSync(body) {
 
   p.x = clampCoord((Number(body.pos?.x) || 0) + dx,p.mode);
   p.y = clampCoord((Number(body.pos?.y) || 0) + dy,p.mode);
+  if ((p.augments || []).includes('giantEvolution') && p.giantEvoBase == null) p.giantEvoBase = p.lv || lv;
   p.r = Math.round(25 * rules.modifiers(p.augments).bodyScale * (1 + rules.giantEvoStacks(p.augments, lv, p.giantEvoBase) * rules.AUGMENT_VALS.giantEvolution.size) * 100) / 100;
   p.vx = speedX + dvx / 30;
   p.vy = speedY + dvy / 30;
@@ -166,6 +167,23 @@ function chooseSync(id, augment) {
   }
   const prevHpmax = p.hpmax;
   p.augments = [...p.augments, augment];
+  if (augment === 'augmentCopier') {
+    for (let i = 0; i < rules.AUGMENT_VALS.augmentCopier.copies; i++) {
+      const owned = p.augments;
+      const stackable = [...new Set(owned)].filter(aid => {
+        const a = rules.AUGMENTS.find(x => x.id === aid);
+        return a && rules.stackMax(a) > 1 && rules.rank(owned, aid) < rules.stackMax(a);
+      });
+      let pick = stackable.length ? stackable[Math.floor(Math.random() * stackable.length)] : null;
+      if (!pick) {
+        const pool = rules.AUGMENTS.filter(a => a.tier === 'gold' && rules.available(a, owned, kit(p)));
+        pick = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
+      }
+      if (!pick) break;
+      p.augments = [...owned, pick];
+      p.bonusAugments = (p.bonusAugments || 0) + 1;
+    }
+  }
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
   const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p)).hpmax;
   p.hpmax = hpmax;

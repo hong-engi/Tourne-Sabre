@@ -2432,5 +2432,173 @@
       }
     ],
     "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 가시덩굴 정원사가 심는 설치물(체력 30)입니다. 살아 있는 동안 정원사를 보호하고 속박 덩굴을 쏩니다."
+  },
+  {
+    "id": "29-mini-sword-saint",
+    "name": "보스 친구 · 아군 미니 검성",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [32, 42],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [192, 42],
+    "source_request_size": [1536, 1024],
+    "sources": [
+      "frontend/src/gameRules.js (miniBossFriend)",
+      "backend/src/game/skillEngine.js (miniBossFriend 구역, tag miniKing)"
+    ],
+    "art_references": [
+      "knight.png",
+      "swordsaint.png",
+      "sabre.png"
+    ],
+    "reason": "보스 친구 증강이 30초마다 10초간 불러내는 아군 미니 검성의 몸체입니다. 전용 몸체가 아직 없어 가장 가까운 기존 디자인(검성 swordsaint.png의 갑주·검 실루엣)을 프로토타입 참고로 쓰며, 플레이어 기사와 구분되도록 금색·붉은 포인트로 칠합니다. 효과 구역의 피해 판정과 1초 간격은 코드가 처리합니다.",
+    "frames_description": [
+      "서 있는 기본 자세, 검을 아래로 든다.",
+      "기본 자세에서 몸통이 1픽셀 내려앉는다.",
+      "검을 어깨 위로 들어 올리는 준비 자세.",
+      "검을 앞으로 크게 가르는 공격 중간.",
+      "검을 다 휘두른 직후 자세.",
+      "검을 거두며 기본 자세로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 따라다닐 대상 (비례 기준)",
+        "role": "caster"
+      },
+      {
+        "path": "swordsaint.png",
+        "label": "프로토타입 참고 · 검성 갑주와 검",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 검 · 날 모양",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 전용 아군 미니 검성 몸체가 아직 없어 기존 검성(swordsaint.png)을 가장 가까운 디자인으로 삼습니다. 플레이어를 따라다니는 작은 아군이며, 플레이어 기사와 같은 32×42 칸에 맞추되 색과 투구로 구분합니다.",
+    "prompt": "prompts/29-mini-sword-saint.txt",
+    "reference": "references/29-mini-sword-saint.png"
+  },
+  {
+    "id": "30-soul-doll",
+    "name": "적 아군화 · 영혼 인형",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [24, 28],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [96, 28],
+    "source_request_size": [1024, 1024],
+    "sources": [
+      "frontend/src/gameRules.js (allyConvert)",
+      "backend/src/game/skillEngine.js (soulDoll)"
+    ],
+    "art_references": [
+      "knight.png",
+      "lantern.png",
+      "effects/crescent.png"
+    ],
+    "reason": "적 아군화 증강으로 적이 죽은 자리에 10초 동안 남아 0.9초마다 주변 적을 공격하는 작은 영혼 인형의 몸체입니다. 전용 소재가 없어 기존 랜턴·청백색 검기의 재질을 참고하며 프로토타입 참고로 등록합니다. 생성·소멸 페이드와 공격 파동은 코드가 처리합니다.",
+    "frames_description": [
+      "인형이 가볍게 떠 있는 기본 자세.",
+      "몸통이 1픽셀 위로 떠오른다.",
+      "팔을 앞으로 내밀어 공격 직전 자세.",
+      "팔을 거두며 기본 자세로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "lantern.png",
+        "label": "프로토타입 참고 · 작은 발광 물체",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 전용 영혼 인형이 아직 없어 기존 랜턴과 청백색 검기를 가장 가까운 재질로 삼습니다. 적이 쓰러진 자리에 남는 작은 인형 한 개이며 플레이어 본체나 처치된 적은 그리지 않습니다.",
+    "prompt": "prompts/30-soul-doll.txt",
+    "reference": "references/30-soul-doll.png"
+  },
+  {
+    "id": "31-meteor-sword-fall",
+    "name": "운석 내려찍기 · 낙하하는 거대한 검",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [48, 64],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 540,
+    "sheet_size": [288, 64],
+    "source_request_size": [1536, 1024],
+    "sources": [
+      "frontend/src/skillBook.js (meteorSlam)",
+      "backend/src/game/skillEngine.js:333"
+    ],
+    "art_references": [
+      "sabre.png",
+      "effects/forge-slam.png",
+      "effects/impact.png",
+      "effects/crescent.png"
+    ],
+    "reason": "운석 내려찍기에서 내려찍기를 쓰면 범위 안에 거대한 검 10자루가 차례로 떨어집니다. 낙하와 착지 충격을 한 장 시퀀스로 만들어 검마다 위치·시작 시점만 코드에서 바꿔 재사용합니다. 기존 forge-slam·impact는 충격 형태 참고용입니다.",
+    "frames_description": [
+      "하늘 높이 칼끝을 아래로 한 거대한 검이 작게 보인다.",
+      "검이 커지며 내려온다.",
+      "칼끝이 지면에 닿기 직전의 가장 큰 모습.",
+      "칼끝이 지면에 박히며 첫 충격 섬광.",
+      "충격파와 파편이 가장 넓게 퍼진다.",
+      "박힌 검과 잔여 파편이 흩어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 내려찍기 사용자",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 검 · 날 모양과 색",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-slam.png",
+        "label": "기존 내려찍기 충격",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 충격",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      }
+    ],
+    "reference_context": "내려찍기를 쓰는 플레이어가 맥락입니다. 플레이어와 적은 그리지 않고, 위에서 떨어져 지면에 박히는 거대한 검 한 자루와 착지 충격만 생성합니다.",
+    "prompt": "prompts/31-meteor-sword-fall.txt",
+    "reference": "references/31-meteor-sword-fall.png"
   }
 ]

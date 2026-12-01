@@ -27,7 +27,8 @@ function vacuumOwner(map,me,orb){
 }
 export function gainXp(me,xp,now=performance.now()){
   const before=me.lv,offers=offerCount(before);
-  me.xpup(Math.round(xp*modifiers(me.augments).xpScale*(easyOn(me)?EASY_MODE.xp:1)));
+  const mod=modifiers(me.augments);
+  me.xpup(Math.round(xp*mod.xpScale*(me.mode==='pvp'?1:mod.pveXpScale)*(easyOn(me)?EASY_MODE.xp:1)));
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).
@@ -200,7 +201,8 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   // Kill-drop pull range is halved; 경험의 향기 triples the remaining range.
   const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*.5*(magnet?SCENT_PULL_MULTIPLIER:1);
   const takeOrb=orb=>{
-    if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
+    if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
+    else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
     else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
     map.collectOrb(orb.id);
   };
@@ -249,6 +251,10 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=rch){
         takeOrb(orb);
       }
+      continue;
+    }
+    if(orb.kind==='chest'){
+      if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS||me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})))takeOrb(orb);
       continue;
     }
     const orbCheck=Math.max(orbPull,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);

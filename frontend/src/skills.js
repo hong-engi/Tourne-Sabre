@@ -99,7 +99,7 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant'];
+const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
@@ -165,7 +165,33 @@ function swordTuning(player,mod,s,now,speed) {
     s.rubberAt=now;s.rubber=(s.rubber||0)+(f-(s.rubber||0))*Math.min(1,gap/150);
     t.orbit=1+(v.orbit-1)*s.rubber;t.flags.rubber=Math.round(s.rubber*100)/100;
   }
-  if (own.gravityGod||own.mirrorGiant) {
+  if (own.rpsSword) {
+    const v=V.rpsSword,mode=Math.floor(now/v.intervalMs)%3;
+    s.rpsMode=mode;t.flags.rps=mode;
+    if (mode===1) t.length*=v.greatLength;
+    if (mode===2) t.spin+=v.daggerSpin-1;
+  }
+  if (own.fidgetSpinner) {
+    const v=V.fidgetSpinner,dtS=Math.min(.2,Math.max(.001,(now-(s.fidAt||now))/1000));
+    s.fidAt=now;
+    if (speed>20&&player.speed) {
+      const ang=Math.atan2(player.speed.y,player.speed.x);
+      if (s.fidAng!==undefined) s.fidRate=(s.fidRate||0)+(Math.abs(wrapAngle(ang-s.fidAng))/dtS-(s.fidRate||0))*Math.min(1,dtS*4);
+      s.fidAng=ang;
+    } else {s.fidAng=undefined;s.fidRate=0;}
+    if ((s.fidRate||0)>=v.minTurnRad) {if (!s.fidSince) s.fidSince=now;s.fidLast=now;}
+    else if (s.fidSince&&now-(s.fidLast||0)>v.resetMs) s.fidSince=0;
+    if (s.fidSince) t.spin+=Math.min(v.maxStacks,Math.floor((now-s.fidSince)/v.stepMs))*v.spin;
+  }
+  if (own.snowballSword) {
+    const hp=player.hp||0,shield=now<(player.shieldUntil||0)?player.shield||0:0;
+    if (hp<(s.snowHp??hp)-.01||shield<(s.snowShield??shield)-.01) s.snowball=0;
+    s.snowHp=hp;s.snowShield=shield;
+    const k=1+(s.snowball||0);
+    t.length*=k;t.width*=k;
+  }
+  if (own.weaponThief&&now<(s.thiefUntil||0)) t.length*=V.weaponThief.length;
+  if (own.gravityGod||own.mirrorGiant||own.bladeTempest||own.weaponThief) {
     const rev=Math.floor((s.turnAcc||0)/TAU);
     t.flags.rev=rev;
     if (own.gravityGod) {
@@ -201,6 +227,12 @@ function stepSword(player,mod,s,now,dt,whirl) {
     const unit=s.arcPhase<Math.PI?-1+s.arcPhase/Math.PI*2:1-(s.arcPhase-Math.PI)/Math.PI*2;
     player.sw_angle=wrapAngle(s.arcCenter+dir*unit*half);
     s.edge=1-Math.abs(unit)<=v.edgeDeg*Math.PI/180/half;
+    player.sw_speed=dt>0?-wrapAngle(player.sw_angle-before)/dt:0;
+  } else if (own.chainsawMode&&!whirl) {
+    const v=V.chainsawMode,half=v.arcDeg*Math.PI/360,heading=s.heading||s.facing||{x:0,y:-1},aim=Math.atan2(-heading.x,-heading.y);
+    if (s.sawCenter===undefined) s.sawCenter=aim;
+    s.sawCenter+=wrapAngle(aim-s.sawCenter)*Math.min(1,dt*10);
+    player.sw_angle=wrapAngle(s.sawCenter+Math.sin(now/1000*TAU*v.vibeHz)*half);
     player.sw_speed=dt>0?-wrapAngle(player.sw_angle-before)/dt:0;
   } else player.sw_angle=(before-player.sw_speed*dt)%TAU;
   if (counts) {
@@ -322,7 +354,7 @@ export function activate(player,code,now) {
   const id=activateSkill(player,code,now);
   if (!id||player.stationary) return id;
   const own=modifiers(player.augments).own;
-  if (own.cooldownDecor) {
+  if (own.cooldownDecor&&!spellFor(player,code)) {
     const v=V.cooldownDecor,a=Math.random()*TAU;
     player.skills.kick={dx:Math.cos(a),dy:Math.sin(a),start:now,ms:v.kickMs,dist:v.kickDist,done:0};
   }
@@ -438,6 +470,7 @@ export function addKills(player,count,now) {
   for (const t of s.turrets) if (t.until>now) addKills(t.copy,count,now);
   // Frenzy: kills while the twin blade is out keep it out longer.
   if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=V.frenzy.extendMs*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=V.frenzy.extendMs*count;}
+  if (mod.own.snowballSword) s.snowball=Math.min(V.snowballSword.max,(s.snowball||0)+V.snowballSword.length*count);
   if (mod.own.bladeExtend) {
     const v=V.bladeExtend;
     s.bladeExtend=(s.bladeExtend||[]).filter(until=>until>now).concat(Array(Math.min(count,v.max)).fill(now+v.durationMs)).slice(-v.max);
@@ -493,8 +526,21 @@ function satelliteSwords(player,mod,s,now,dt,around) {
     chased=s.chase.id?enemyById(s.chase.id):null;
     if (chased) s.chaseAngle=((s.chaseAngle??player.sw_angle+Math.PI)-player.sw_speed*dt)%TAU;
   }
+  let merged=false;
+  if (own.swordChorus&&count>=V.swordChorus.minExtra) {
+    const v=V.swordChorus;
+    if (!s.chorusAt) s.chorusAt=now+v.intervalMs;
+    if (now>=s.chorusAt) {s.chorusStart=now;s.chorusAt=now+v.intervalMs;}
+    merged=now-(s.chorusStart??-1e9)<v.durationMs;
+    if (merged) {
+      s.chorusAngle=((s.chorusAngle??player.sw_angle)-s.direction*TAU/(v.durationMs/1000)*dt)%TAU;
+      const ch=player.sw_h*v.lengthScale;
+      free.push({blade:'sk-chorus-0',sw_angle:s.chorusAngle,sw_r:bladeOrbit(ch),sw_w:player.sw_w*2,sw_h:ch,power:v.power});
+    } else s.chorusAngle=undefined;
+  }
+  if (merged) return free;
   for (let i=0;i<count;i++) {
-    const b={blade:`storm-${i}`,sw_r:big>1?bladeOrbit(h):player.sw_r,sw_w:player.sw_w,sw_h:h,power:1};
+    const b={blade:`storm-${i}`,sw_r:big>1?bladeOrbit(h):player.sw_r,sw_w:player.sw_w*(own.spaceDefense?V.spaceDefense.widthScale:1),sw_h:h,power:1};
     if (flying&&i===count-1) {
       const v=V.boomerangSatellite,t=(now-flying.start)/v.flightMs,k=Math.sin(Math.PI*Math.max(0,Math.min(1,t))),base=t<.5?flying.from:player.pos;
       flying.angle=(flying.angle-14*s.direction*dt)%TAU;
@@ -551,6 +597,30 @@ function batch13Blades(player,mod,s,now,dt,blades) {
   const own=mod.own,r=player.r||25;
   if (player.stationary) return;
   if (own.bladeWalk) bladeWalk(player,mod,s,now,dt,blades);
+  if (own.rpsSword&&s.rpsMode===2) blades.push({blade:'sk-rpsDagger-0',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.rpsSword.daggerPower});
+  const floating=blades.find(b=>b.blade==='main');
+  if (floating&&floating.x==null&&own.zeroGravitySpin) {
+    const v=V.zeroGravitySpin,a=now/1000*v.speed;
+    floating.x=player.pos.x+Math.cos(a)*v.rx;floating.y=player.pos.y+Math.sin(2*a)*v.ry;
+    floating.sw_r=-r;
+  } else if (floating&&floating.x==null&&own.boomerangMain) {
+    const v=V.boomerangMain,heading=s.heading||s.facing||{x:0,y:-1};
+    if (!s.mainThrow&&now>=(s.mainThrowAt||(s.mainThrowAt=now+v.intervalMs))) {
+      s.mainThrow={start:now,dx:heading.x,dy:heading.y,angle:player.sw_angle};s.mainThrowAt=now+v.flightMs+v.intervalMs;
+    }
+    const w=s.mainThrow;
+    if (w) {
+      const t=(now-w.start)/v.flightMs;
+      if (t>=1) s.mainThrow=null;
+      else {
+        const k=Math.sin(Math.PI*t)*v.range;
+        w.angle=(w.angle-16*s.direction*dt)%TAU;
+        floating.x=player.pos.x+w.dx*k;floating.y=player.pos.y+w.dy*k;
+        floating.sw_angle=w.angle;floating.sw_r=-r;
+        floating.skillState={...floating.skillState,mainThrow:true};
+      }
+    }
+  }
   if (own.bodyBlade) {
     const i=blades.findIndex(b=>b.blade==='main');
     if (i>=0) blades.splice(i,1);
@@ -892,7 +962,7 @@ function autoAimRange(player,id) {
 export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
   if (!player || player.hp<=0 || player.augmentPaused) return [];
   const snap=skillSnapshot(player,now);
-  const codes=[],extras=[],volley=modifiers(player.augments).own.volleyCast;
+  const codes=[],extras=[],casts=[],volley=modifiers(player.augments).own.volleyCast;
   player.skills.volleyIds=[];
   for (const item of snap) {
     if (item.spell && !(autoCast&&autoCast[item.code])) continue;
@@ -911,10 +981,11 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
       if (item.id==='thrust') player.sw_angle=angleFacing(player.skills.facing);
     }
     codes.push(item.code);
+    if (!item.spell) casts.push(item);
   }
-  if (volley&&codes.length&&extras.length&&now>=(player.skills.volleyAt||0)) {
-    const take=extras.slice(0,V.volleyCast.maxExtra);
-    take.forEach(item=>codes.push(item.code));
+  if (volley&&casts.length&&(casts.length>1||extras.length)&&now>=(player.skills.volleyAt||0)) {
+    const take=casts.slice(1).concat(extras).slice(0,V.volleyCast.maxExtra);
+    take.forEach(item=>{if (!codes.includes(item.code)) codes.push(item.code);});
     player.skills.volleyIds=take.map(item=>item.id);
     player.skills.volleyAt=now+V.volleyCast.intervalMs;
   }

@@ -95,6 +95,9 @@ const OVERRIDES={
   meteorSlam:{crowd:true},earthSplitIaido:{far:true,crowd:true},merryGoRound:{crowd:true},highwayDash:{crowd:true},sawMayhem:{crowd:true},blinkPinball:{crowd:true},ghostRampage:{crowd:true},
   judgmentSmite:{crowd:true,far:true},endlessFreeze:{crowd:true},bloodFuelOverdrive:{lowHp:.5,crowd:true},bossSummonTicket:{boss:true},giantEvolution:{levelUp:true,crowd:true},antBody:{shooters:true},
   allyConvert:{enemyLowHp:.12,crowd:true},miniBossFriend:{crowd:true},pacifistCounter:{far:true,crowd:true},bodyBashKing:{crowd:true},magnetMan:{shooters:true},glassCannonApex:{shooters:true},
+  selfDestruct:{lowHp:.15,spells:['heal'],crowd:true},augmentCopier:{crowd:true},gamblerChest:{crowd:true},lilliput:{crowd:true},brobdingnag:{crowd:true},endlessLevelUp:{levelUp:true,crowd:true},speedrunMode:{crowd:true},creatorGift:{crowd:true},
+  bladeTempest:{crowd:true},rpsSword:{crowd:true},elasticArm:{far:true,crowd:true},weaponThief:{boss:true},spaceDefense:{augments:['extraBlade','bladeStorm'],shooters:true,crowd:true},fidgetSpinner:{crowd:true},chainsawMode:{crowd:true},invisibleGiantBlade:{shooters:true,crowd:true},
+  boomerangMain:{far:true,crowd:true},tipFishing:{crowd:true},resonanceBell:{boss:true},laserPointer:{far:true,crowd:true},swordChorus:{augments:['extraBlade','bladeStorm'],crowd:true},zeroGravitySpin:{crowd:true},fireworkBlade:{crowd:true},snowballSword:{crowd:true},
 };
 
 function fromDescription(text=''){

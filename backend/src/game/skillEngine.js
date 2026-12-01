@@ -114,8 +114,14 @@ const methods={
     const len=Math.hypot(burst.dx,burst.dy)||1,dx=burst.dx/len,dy=burst.dy/len;
     const origin=[burst.ox,burst.oy].every(Number.isFinite)&&Math.hypot(burst.ox-player.x,burst.oy-player.y)<700?{x:burst.ox,y:burst.oy}:{x:burst.x,y:burst.y};
     const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,copy,echo:copy,base:this.skillBase(player,mod,sk,now)*scale*(scale===def('turret').damageScale&&mod.own.workshopHeart?1+V.workshopHeart.bonus:1)};
+    if (mod.own.selfDestruct&&SPELL_IDS.has(spellId)&&!recast&&!copy&&!burst.source) this.selfDestruct(player,id,sk,mod,now);
     if (sk.tipBuffUntil>now) {ctx.base*=V.tipWatch.damage;sk.tipBuffUntil=0;}
-    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(saved?V.savedMana.damage:0)+(perfect?V.perfectTiming.damage:0);
+    let volleyBonus=0;
+    if (burst.volley===true&&mod.own.volleyCast&&!recast) {
+      const win=sk.volleyWin&&now-sk.volleyWin.at<V.volleyCast.intervalMs*.9?sk.volleyWin:(sk.volleyWin={at:now,n:0});
+      if (win.n<V.volleyCast.maxExtra) {win.n++;volleyBonus=V.volleyCast.damage;}
+    }
+    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(saved?V.savedMana.damage:0)+(perfect?V.perfectTiming.damage:0)+volleyBonus;
     if (bonus>0) {
       ctx.base*=1+bonus;
       if (!spec) sk.castBoost={factor:1+bonus,until:now+Math.max(600,d.duration||0)};
@@ -128,10 +134,6 @@ const methods={
         sk.moveShotUntil=0;ctx.base*=1+V.moveShot.damage;
         if (!spec) sk.buffs.push({dmg:V.moveShot.damage,steal:0,until:now+Math.max(600,d.duration||0)});
       }
-    }
-    if (burst.volley===true&&mod.own.volleyCast&&!recast) {
-      const win=sk.volleyWin&&now-sk.volleyWin.at<V.volleyCast.intervalMs*.9?sk.volleyWin:(sk.volleyWin={at:now,n:0});
-      if (win.n<V.volleyCast.maxExtra) {win.n++;ctx.base*=1+V.volleyCast.damage;}
     }
     if (recast) return this.recastSkill(ctx,spellId);
     if (spec) for (const f of spec.fx) this.applyFx(ctx,spellId,f,spec);
@@ -585,6 +587,7 @@ const methods={
     this.batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest});
     this.batch13Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch14Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    this.batch15Periodic(p,id,sk,mod,now,{ctxFor,timed});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -694,6 +697,7 @@ const methods={
         this.giveShield(ctx,V.secondDawn.shield*h,V.secondDawn.shieldMs,'dawn');sk.flags.dawn=V.secondDawn.speedMs;
       }
     }
+    if (own.selfDestruct) this.selfDestruct(player,id,sk,mod,now);
     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'});
     if (own.skillCopy) this.copyLast(player,state,mod,sk,now);
@@ -733,6 +737,7 @@ const methods={
   },
   // 전장의 지배자: shove on every level-up and run the cooldowns faster for a while.
   levelAugments(p,id,sk,mod,now){
+    if (mod.own.giantEvolution&&p.giantEvoBase==null) p.giantEvoBase=p.lv||1;
     const lv=p.lv||1,seen=sk.lvSeen;
     sk.lvSeen=lv;
     if (!(lv>seen)) return;
@@ -1468,6 +1473,15 @@ const methods={
     for (const b of sk.buffs) if (b.until>now) factor+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===id&&now<z.until&&near(z,player)<z.r) factor+=z.banner;
     const sks=ctx.skill;
+    if (ctx.sword&&own.weaponThief) {
+      if (e.tier&&now>=(e.thiefAt||0)) {e.thiefAt=now+V.weaponThief.cooldownMs;sk.stolenUntil=now+V.weaponThief.durationMs;sk.flags.thief=V.weaponThief.durationMs;}
+      if (ctx.main&&now<(sk.stolenUntil||0)) factor*=V.weaponThief.damage;
+    }
+    if (own.tipFishing&&ctx.main&&ctx.tip&&!e.tier&&!e.part) this.hookEnemy(e,sk,now);
+    if (own.resonanceBell&&ctx.sword) {
+      sk.bellHits=(sk.bellHits||0)+1;
+      if (sk.bellHits>=V.resonanceBell.hits&&this.icd(sk,'bell',V.resonanceBell.icdMs,now)) {sk.bellHits=0;this.bellRing(player,id,now);}
+    }
     if (sks&&(sks.giant||sks.fast||sks.thrust||sks.dash||sks.whirl||sks.twin)) {
       if (sk.castBoost&&now<sk.castBoost.until) factor*=sk.castBoost.factor;
       if (own.singleFocus) factor*=V.singleFocus.damage;
@@ -2002,6 +2016,7 @@ const methods={
     if (!mod||!killer) return;
     const state=this.attackState.get(credit);if (!state) return;
     const sk=this.sk(state),own=mod.own,boost=(info&&info.killBoost)||1;
+    if (own.fireworkBlade&&info&&info.sword&&!(flags&&flags.aug)) this.firework(e,credit,now);
     if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',V.scarCollector.intervalMs,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.scarCollector.heal*boost*(killer.hpmax||100)*mod.healScale);
     if (own.doom&&!(flags&&flags.aug)&&this.icd(sk,'doom',V.doom.intervalMs,now))
       this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power*boost,base:stats(killer.lv||1,killer.augments).damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
@@ -2043,6 +2058,11 @@ const methods={
     if (mod.own.gravityGod) {
       const v=V.gravityGod;
       this.addZone(this.ctxAt(player,id,sk,mod,now),'gravityGod',{shape:'circle',at:'self',r:v.range,every:50,ticks:Math.round(v.pullMs/50),power:0,pull:v.pull,last:v.pullMs,follow:true,tag:'pull'});
+    }
+    if (mod.own.bladeTempest) this.tempestSweep(player,id,sk,now);
+    if (mod.own.weaponThief&&now<(sk.stolenUntil||0)) {
+      const v=V.weaponThief,wx=-Math.sin(pose.sw_angle),wy=-Math.cos(pose.sw_angle);
+      this.addZone(this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},wx,wy),'weaponThief',{shape:'line',at:'self',len:v.waveLen,w:v.waveWidth,power:v.wavePower,once:true,tag:'thiefWave'},{aug:true});
     }
     if (mod.own.mirrorGiant) {
       const v=V.mirrorGiant,dx=-Math.sin(pose.sw_angle),dy=-Math.cos(pose.sw_angle),len=pose.sw_h*v.length,reach=Math.max((player.r||25)+pose.sw_r,(player.r||25)+8+len/2);
@@ -2183,6 +2203,7 @@ const methods={
     }
     while (now>=od.nextAt) {
       od.nextAt+=v.intervalMs;
+      if (od.stacks>=v.maxStacks) continue;
       const spend=Math.max(0,Math.min(Math.round(H(p)*v.hpBurn),(p.hp||0)-1-(sk.hpCost||0)));
       sk.hpCost=(sk.hpCost||0)+spend;od.spent+=spend;
       od.stacks=Math.min(v.maxStacks,od.stacks+1);
@@ -2261,6 +2282,124 @@ const methods={
       }
     }
   },
+  // 자폭 버튼: a spell at low health burns everything but one health point and blasts the crowd.
+  selfDestruct(player,id,sk,mod,now){
+    const v=V.selfDestruct;
+    if ((player.hp||0)>H(player)*v.hpBelow||!this.icd(sk,'selfDestruct',v.intervalMs,now)) return;
+    sk.hpCost=(sk.hpCost||0)+Math.max(0,(player.hp||0)-1-(sk.hpCost||0));
+    const base=this.skillBase(player,mod,sk,now);
+    this.reward(id).hits.push({id:`sd-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'corpse'});
+    this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,v.maxTargets).forEach(e=>{
+      this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'selfDestruct',shock:true,fromX:player.x,fromY:player.y}},now);
+    });
+  },
+  firework(e,credit,now){
+    const v=V.fireworkBlade,pick=Math.floor(this.random()*3);
+    const status=pick===0?{stun:v.stunMs}:pick===1?{slow:[v.slow,v.slowMs]}:{bleed:[v.bleed,v.bleedMs]};
+    this.boom(credit,'fireworkBlade',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'firework',status});
+  },
+  hammerBlow(e,nx,ny,invMass,now){
+    const v=V.rpsSword;
+    if (invMass>0&&!e.tier) {e.pushVx=(e.pushVx||0)+nx*175*(v.hammerKnock-1)*invMass;e.pushVy=(e.pushVy||0)+ny*175*(v.hammerKnock-1)*invMass;}
+    if (now>=(e.rpsStunAt||0)) {e.rpsStunAt=now+1000;this.applyStatus(e,{stun:v.hammerStunMs},now,null,0);}
+  },
+  hookEnemy(e,sk,now){
+    const v=V.tipFishing,list=(sk.hooked||[]).filter(id=>{const h=this.byId(id);return h&&h.hookedUntil>now&&id!==e.id;});
+    list.push(e.id);
+    while (list.length>v.max) {const old=this.byId(list.shift());if (old) old.hookedUntil=0;}
+    e.hookedUntil=now+v.durationMs;sk.hooked=list;
+  },
+  tempestSweep(player,id,sk,now){
+    const v=V.bladeTempest;
+    const list=this.enemies.filter(e=>e.hp>0&&!e.tier&&!e.part&&!e.fixed&&near(e,player)<v.range+e.r).slice(0,v.maxTargets);
+    for (const e of list) {e.sweptUntil=now+v.durationMs;e.sweptBy=id;}
+    sk.swept=list.map(e=>e.id);
+  },
+  bellRing(player,id,now){
+    const v=V.resonanceBell,bosses=new Set(),ids=new Set();
+    for (const e of this.enemies) {
+      if (!(e.hp>0)||near(e,player)>=v.range+e.r) continue;
+      if (e.tier==='boss') bosses.add(e.id);
+      else {ids.add(e.id);this.cancelDash(e,now);}
+    }
+    this.hazards=this.hazards.filter(h=>{
+      if (h.marker||!(h.armAt>now)) return true;
+      if (ids.has(h.sourceId)) return false;
+      if (bosses.has(h.sourceId)&&!h.bellDelayed) {h.bellDelayed=true;h.armAt+=v.bossDelayMs;h.until+=v.bossDelayMs;}
+      return true;
+    });
+    this.reward(id).hits.push({id:`bell-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'crit'});
+  },
+  // 도박사의 상자: opening one gives a random pick of heal, damage buff or experience.
+  openChest(p,now){
+    const id=String(p._id),v=V.gamblerChest,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);
+    if (pick===0) {sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(p)*v.heal*mod.healScale);return {};}
+    if (pick===1) {sk.buffs.push({dmg:v.damage,steal:0,until:now+v.buffMs});return {};}
+    return {xp:Math.max(1,Math.round(Math.max(0,rules.xpForLevel((p.lv||1)+1)-(p.xp||0))*v.xpShare))};
+  },
+  arenaAugs(players){
+    if (this.mode!=='pve') return null;
+    let lilli=false,brob=false,speed=false;
+    for (const p of players) {const own=modifiers(p.augments).own;lilli=lilli||!!own.lilliput;brob=brob||!!own.brobdingnag;speed=speed||!!own.speedrunMode;}
+    if (!lilli&&!brob&&!speed) return null;
+    return {lilli,brob,knock:lilli?V.lilliput.knockback:1,speed:(lilli?V.lilliput.slow:1)*(speed?V.speedrunMode.enemySpeed:1)};
+  },
+  sizeEnemy(e,a){
+    const done=e.arenaSized||(e.arenaSized={});
+    if (a.lilli&&!done.l) {done.l=1;if (!e.tier&&!e.part) e.r=Math.round(e.r*V.lilliput.sizeScale*10)/10;}
+    if (a.brob&&!done.b) {
+      done.b=1;
+      if (!e.tier&&!e.part) e.r=Math.round(e.r*V.brobdingnag.sizeScale*10)/10;
+      if (!e.part) {e.hp=Math.round(e.hp*V.brobdingnag.enemyHp);e.hpmax=Math.round(e.hpmax*V.brobdingnag.enemyHp);}
+    }
+  },
+  batch15Periodic(p,id,sk,mod,now,{ctxFor,timed}){
+    const own=mod.own,dt=Math.min(.15,Math.max(0,(now-(sk.b15At||now))/1000));
+    sk.b15At=now;
+    if (own.elasticArm) timed('elasticArm',V.elasticArm.intervalMs,ctx=>{
+      const v=V.elasticArm,t=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(b,p)-near(a,p))[0];
+      if (!t) {sk.icd.elasticArm=0;return;}
+      const d=near(t,p)||1;
+      ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
+      this.addZone(ctx,'elasticArm',{shape:'line',at:'self',len:Math.min(v.range,d+t.r),w:v.width,power:v.power,once:true,tag:'elastic'});
+    });
+    if (own.laserPointer) timed('laserPointer',V.laserPointer.intervalMs,ctx=>{
+      const v=V.laserPointer,a=p.sw_angle;
+      if (!Number.isFinite(a)) return;
+      const dx=-Math.sin(a),dy=-Math.cos(a),reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0);
+      ctx.dx=dx;ctx.dy=dy;ctx.pos={x:p.x+dx*reach,y:p.y+dy*reach};
+      this.addZone(ctx,'laserPointer',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,once:true,tag:'laser'});
+    });
+    if (own.gamblerChest) {
+      const v=V.gamblerChest;
+      this.orbs=this.orbs.filter(o=>o.kind!=='chest'||o.owner!==id||o.until>now);
+      timed('gamblerChest',v.intervalMs,()=>{
+        if (this.orbs.some(o=>o.kind==='chest'&&o.owner===id)) return;
+        const a=this.random()*Math.PI*2,lim=rules.worldLimit(this.mode)-40;
+        this.orbs.push({id:`o-${++this.sequence}`,kind:'chest',owner:id,x:Math.round(Math.max(-lim,Math.min(lim,p.x+Math.cos(a)*v.spawnDist))),y:Math.round(Math.max(-lim,Math.min(lim,p.y+Math.sin(a)*v.spawnDist))),r:22,xp:0,until:now+v.durationMs});
+      });
+    }
+    if (own.bladeTempest&&sk.swept&&sk.swept.length) {
+      const v=V.bladeTempest,dir=Math.sign(p.sw_speed)||1,lim=rules.worldLimit(this.mode);
+      sk.swept=sk.swept.filter(eid=>{
+        const e=this.byId(eid);
+        if (!e||e.sweptUntil<=now) return false;
+        const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,step=v.push*dt;
+        e.x=Math.max(-lim+e.r,Math.min(lim-e.r,e.x+-dy/d*dir*step));e.y=Math.max(-lim+e.r,Math.min(lim-e.r,e.y+dx/d*dir*step));
+        return true;
+      });
+    }
+    if (own.tipFishing&&sk.hooked&&sk.hooked.length) {
+      const v=V.tipFishing,keep=(p.r||25)+(p.sw_r||0)+(p.sw_h||0);
+      sk.hooked=sk.hooked.filter(eid=>{
+        const e=this.byId(eid);
+        if (!e||e.hookedUntil<=now) return false;
+        const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,step=Math.min(v.pullSpeed*dt,Math.max(0,d-keep-(e.r||0)));
+        e.x+=dx/d*step;e.y+=dy/d*step;
+        return true;
+      });
+    }
+  },
   skillBladeAllowed(blade,player,mod,castState){
     const m=/^sk-([a-zA-Z]+)-\d+$/.exec(blade);if (!m) return null;
     const kind=m[1],state=castState||this.attackState.get(String(player._id)),sk=state&&state.sk,now=this.lastTime??0,own=mod.own;
@@ -2271,6 +2410,8 @@ const methods={
     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
     if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power*(1+V.workshopHeart.bonus):0;
     if (kind==='fanAfterimage') return own.fanAfterimage?SK_BLADES[kind].power:0;
+    if (kind==='rpsDagger') return own.rpsSword?V.rpsSword.daggerPower*V.rpsSword.damage:0;
+    if (kind==='chorus') return own.swordChorus?V.swordChorus.power:0;
     const slot=Number(blade.slice(blade.lastIndexOf('-')+1));
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;
     if (kind==='cloneMaster') return own.cloneMastery&&slot<V.cloneMastery.max?V.cloneMastery.power:0;
