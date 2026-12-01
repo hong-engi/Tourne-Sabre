@@ -15,7 +15,8 @@
       'rearGuard','lightTrail','dashFlame','mirrorGiant','spaceSlash','ghostFleet','dragonBreath','voidSlash','clockHands',
       'clockSaw','bladeShards','giantShatter','boomerangSplit','bombCourier','wispEscort','magicalGirl','giantBoulder','runawayTrain',
       'bladeRing','dimShield','gravityFlip','portal','levelShock','iceSlide','treasureMap',
-      'allyConvert','copyPaste','miniBossFriend','trojanHorse','giantCactus','hornetNest','dogWalk']);
+      'allyConvert','copyPaste','miniBossFriend','trojanHorse','giantCactus','hornetNest','dogWalk',
+      'powerZone','explosiveBarrel','invulnBell','jumpPad','giantPad','shadowTrap','campfire','allyStake','elementReverse','floorDrawing']);
   const clamp=n=>Math.max(0,Math.min(1,n));
   function timing(z) {
     const active=-z.armIn,duration=Math.max(1,z.left-z.armIn);
@@ -139,6 +140,76 @@
   }
   // Returns false for an unknown zone so the existing range display remains
   // available for new skills. Range cues use the server hitbox; rain falls toward points inside it.
+  // Standing objects the augments drop on the floor (barrel, bell, pads, trap, fire, stake, red field).
+  function drawProp(ctx,z,t,r,reduced){
+    const tag=z.tag,a=reduced?0:t.active,pulse=reduced?.5:.5+.5*Math.sin(a/240);
+    const shadow=()=>{ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,r*.75,r*.9,r*.32,0,0,TAU);ctx.fill();};
+    if(tag==='barrel'){
+      shadow();
+      ctx.fillStyle='#b4562c';ctx.fillRect(-r*.7,-r,r*1.4,r*1.8);
+      ctx.fillStyle='#7c3a1c';ctx.fillRect(-r*.7,-r*.45,r*1.4,r*.18);ctx.fillRect(-r*.7,r*.2,r*1.4,r*.18);
+      ctx.strokeStyle='#3a1a0c';ctx.lineWidth=2;ctx.strokeRect(-r*.7,-r,r*1.4,r*1.8);
+      ctx.fillStyle='#ffd23d';ctx.beginPath();ctx.arc(0,-r*.1,r*.24,0,TAU);ctx.fill();
+      line(ctx,0,-r,r*.25,-r*1.45,'#3a1a0c',2);
+      ctx.beginPath();ctx.arc(r*.25,-r*1.5,2+2*pulse,0,TAU);ctx.fillStyle='#ff8a3d';ctx.fill();
+      return true;
+    }
+    if(tag==='bell'){
+      shadow();
+      ctx.save();ctx.translate(0,-r*.9);ctx.rotate(reduced?0:Math.sin(a/260)*.14);ctx.translate(0,r*.9);
+      ctx.beginPath();ctx.arc(0,-r*.2,r*.8,Math.PI,0);ctx.lineTo(r*1.05,r*.6);ctx.lineTo(-r*1.05,r*.6);ctx.closePath();
+      ctx.fillStyle='#e8c23c';ctx.fill();ctx.strokeStyle='#7a5a12';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,r*.72,r*.2,0,TAU);ctx.fillStyle='#7a5a12';ctx.fill();
+      ctx.restore();
+      return true;
+    }
+    if(tag==='jumpPad'||tag==='giantPad'){
+      const big=tag==='giantPad',fill=big?'rgba(255,214,70,':'rgba(90,230,200,',edge=big?'rgba(255,238,150,':'rgba(170,255,235,';
+      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=fill+(.2+.12*pulse)+')';ctx.fill();
+      arc(ctx,r,0,TAU,edge+.9+')',2.5);arc(ctx,r*(.55+.25*pulse),0,TAU,edge+(.5*(1-pulse))+')',1.5);
+      for(let i=0;i<2;i++){
+        const y=r*.35-i*r*.4;
+        ctx.beginPath();ctx.moveTo(-r*.4,y);ctx.lineTo(0,y-r*.35);ctx.lineTo(r*.4,y);ctx.strokeStyle=edge+'.95)';ctx.lineWidth=3;ctx.stroke();
+      }
+      return true;
+    }
+    if(tag==='shadowTrap'){
+      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(40,20,70,.4)';ctx.fill();
+      arc(ctx,r,0,TAU,'rgba(160,110,230,.85)',2);
+      for(let i=0;i<8;i++){
+        const ang=i*TAU/8;
+        ctx.beginPath();ctx.moveTo(Math.cos(ang-.18)*r*.95,Math.sin(ang-.18)*r*.95);ctx.lineTo(Math.cos(ang)*r*.5,Math.sin(ang)*r*.5);ctx.lineTo(Math.cos(ang+.18)*r*.95,Math.sin(ang+.18)*r*.95);
+        ctx.fillStyle='rgba(190,150,255,.65)';ctx.fill();
+      }
+      return true;
+    }
+    if(tag==='campfire'){
+      arc(ctx,r,0,TAU,'rgba(255,150,70,'+(.28+.2*pulse)+')',1.5);
+      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(255,140,60,.07)';ctx.fill();
+      line(ctx,-16,10,16,2,'#6b3f1f',5);line(ctx,-16,2,16,10,'#6b3f1f',5);
+      flames(ctx,34,40,a,reduced);
+      return true;
+    }
+    if(tag==='powerZone'){
+      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(255,80,80,'+(.12+.08*pulse)+')';ctx.fill();
+      ctx.setLineDash([8,6]);arc(ctx,r,0,TAU,'rgba(255,120,110,.85)',2);ctx.setLineDash([]);
+      for(let i=0;i<3;i++){
+        const y=((a/900+i/3)%1),h=r*.5*(1-y);
+        ctx.beginPath();ctx.moveTo(-r*.25,r*.3-y*r*.7+h*.2);ctx.lineTo(0,r*.3-y*r*.7-h*.25);ctx.lineTo(r*.25,r*.3-y*r*.7+h*.2);
+        ctx.strokeStyle='rgba(255,170,150,'+(.8*(1-y))+')';ctx.lineWidth=2.5;ctx.stroke();
+      }
+      return true;
+    }
+    if(tag==='allyStake'){
+      const beat=z.every?((Math.max(0,t.active)%z.every)/z.every):0;
+      arc(ctx,r*beat,0,TAU,'rgba(255,225,150,'+(.7*(1-beat))+')',3);
+      arc(ctx,r,0,TAU,'rgba(255,225,150,.18)',1);
+      ctx.beginPath();ctx.moveTo(-9,10);ctx.lineTo(0,-34);ctx.lineTo(9,10);ctx.closePath();ctx.fillStyle='#b78b52';ctx.fill();ctx.strokeStyle='#4d3418';ctx.lineWidth=2;ctx.stroke();
+      line(ctx,-13,10,13,10,'#4d3418',3);
+      return true;
+    }
+    return false;
+  }
   function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
@@ -153,6 +224,7 @@
     };
     ctx.globalAlpha*=warning?1:t.fade;
     ctx.lineCap='round';
+    if(!warning&&z.kind==='circle'&&drawProp(ctx,z,t,r,reduced)){ctx.restore();return true;}
     // Preparation fills over the actual server delay, rather than pulsing
     // identically to an active hit. Delayed projectiles stay hidden until fired.
     if(warning){

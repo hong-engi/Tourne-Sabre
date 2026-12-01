@@ -131,7 +131,7 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal'];
+const SWORD_AUGS=['circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
@@ -214,6 +214,35 @@ function swordTuning(player,mod,s,now,speed) {
     if ((s.fidRate||0)>=v.minTurnRad) {if (!s.fidSince) s.fidSince=now;s.fidLast=now;}
     else if (s.fidSince&&now-(s.fidLast||0)>v.resetMs) s.fidSince=0;
     if (s.fidSince) t.spin+=Math.min(v.maxStacks,Math.floor((now-s.fidSince)/v.stepMs))*v.spin;
+  }
+  if (own.circleMove||own.orbitMove) {
+    const dtS=Math.min(.2,Math.max(.001,(now-(s.moveTurnAt||now))/1000));
+    s.moveTurnAt=now;
+    let turn=0;
+    if (speed>20&&player.speed) {
+      const ang=Math.atan2(player.speed.y,player.speed.x);
+      if (s.moveTurnAng!==undefined) turn=wrapAngle(ang-s.moveTurnAng);
+      s.moveTurnAng=ang;
+    } else s.moveTurnAng=undefined;
+    if (own.circleMove) {
+      const v=V.circleMove;
+      if (turn!==0) {
+        const dir=Math.sign(turn);
+        if (s.cirDir&&dir!==s.cirDir) {
+          s.cirOpp=(s.cirOpp||0)+Math.abs(turn);
+          if (s.cirOpp>=v.flipRad) {s.cirStacks=0;s.cirAcc=0;s.cirDir=dir;s.cirOpp=0;}
+        } else {s.cirDir=dir;s.cirOpp=0;s.cirAcc=(s.cirAcc||0)+Math.abs(turn);s.cirTouch=now;}
+        if (s.cirAcc>=TAU) {s.cirAcc-=TAU;s.cirStacks=Math.min(v.maxStacks,(s.cirStacks||0)+1);}
+      }
+      if (now-(s.cirTouch||0)>v.resetMs) {s.cirStacks=0;s.cirAcc=0;}
+      t.spin+=(s.cirStacks||0)*v.spin;
+    }
+    if (own.orbitMove) {
+      const v=V.orbitMove;
+      s.orbRate=(s.orbRate||0)+(turn/dtS-(s.orbRate||0))*Math.min(1,dtS*4);
+      if (Math.abs(s.orbRate)>=v.minTurnRad) {s.orbDir=Math.sign(s.orbRate);s.orbUntil=now+v.holdMs;}
+      if (now<(s.orbUntil||0)) {if (s.orbDir>0) t.spin+=v.spin;else t.flags.ccwDmg=true;}
+    }
   }
   if (own.snowballSword) {
     const hp=player.hp||0,shield=now<(player.shieldUntil||0)?player.shield||0:0;
@@ -895,14 +924,15 @@ export function updateWeapon(player,now,dt) {
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
   if (primed) length*=V.firstBeat.length;
-  const hunting=(s.book?.giantHuntUntil||0)>now;
+  const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
   length*=evo;
   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
-  if (hunting) {
-    length*=V.giantHunt.size;
-    player.r=bodyR*V.giantHunt.size;
+  if (hunting||padBig) {
+    const size=(hunting?V.giantHunt.size:1)*(padBig?V.giantPad.size:1);
+    length*=size;
+    player.r=bodyR*size;
   } else player.r=bodyR;
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
   player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width*evo;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);

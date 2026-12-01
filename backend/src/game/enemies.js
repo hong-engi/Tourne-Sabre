@@ -190,7 +190,7 @@ function bladePoses(player,arena,now) {
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg'])if(q.skillState[k]===true)pose.skillState[k]=true;
       for(const k of ['halfToken','voidToken','rev','rps','sonicToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
@@ -585,7 +585,7 @@ class EnemyArena {
     }
     const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
     const burst=info.flags?.aug==='delayStamp',spread=info.flags?.aug==='overkill'||burst;
-    if (mod&&!burst) amount=this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit);
+    if (mod&&!burst) amount=this.batch22Damage(e,this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit),mod,now);
     if (mod&&mod.own.pacifistCounter&&info.flags?.aug!=='pacifistCounter') this.sk(this.combatState(credit,attacker.lv||1)).lastDealtAt=now;
     if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
     if (mod&&!spread) {
@@ -654,6 +654,7 @@ class EnemyArena {
     if (mod&&mod.own.soulBond&&credit&&info.flags?.aug!=='soulBond') this.soulShare(e,amount,credit,now);
     if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now);
     if (mod) this.batch21Hit(e,credit,mod,info,now);
+    if (mod) this.batch22Hit(e,credit,mod,info,now);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
@@ -1740,6 +1741,7 @@ class EnemyArena {
     const blades=bladePoses(player,this,now);this.attackSerial++;
     this.batch19Attack(player,id,mod,state,blades,now);
     this.batch20Attack(player,id,mod,state,blades,now);
+    this.batch22Attack(player,id,mod,state,blades,now);
     if (mod.own.gravityGod||mod.own.mirrorGiant||mod.own.bladeTempest||mod.own.weaponThief||mod.own.clockHands||mod.own.spinBoomerang) this.revolutions(player,state,mod,blades,now);
     if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
     if (mod.own.lifeLink) {
@@ -1843,6 +1845,7 @@ class EnemyArena {
       if (caster&&mod.own.fanSpread) factor*=V.fanSpread.power;
       if (!caster&&mod.own.shurikenForm&&/^storm-\d+$/.test(local)) factor*=V.shurikenForm.power;
       if (caster&&mod.own.spiralDrill&&skill.drill===true) factor*=V.spiralDrill.power;
+      if (caster&&mod.own.orbitMove&&skill.ccwDmg===true) factor*=1+V.orbitMove.damage;
       if (sword&&mod.own.halfGreatsword) factor*=V.halfGreatsword.damage;
       if (sword&&mod.own.glassSword) factor*=1+V.glassSword.damage;
       if (sword&&mod.own.reverseEdgeBlade) factor*=inner?1+V.reverseEdgeBlade.innerDamage:1-V.reverseEdgeBlade.outerCut;
@@ -1995,6 +1998,7 @@ class EnemyArena {
           if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<V.quake.radius) this.damageEnemy(other,Math.round(base*V.quake.power),id,{flags:{shock:true}},now);
         });
       }
+      if (solid&&mod.own.wallRebound&&e.hp>0&&invMass>0) this.batch22Rebound(e,pushX,pushY);
       if (solid&&mod.own.recoilSpin&&e.hp>0&&Math.abs((e.pushVx||0)-pushX)+Math.abs((e.pushVy||0)-pushY)>1) this.recoilSpin(ownerState,now);
     };
     const strike=(e,pose,blade)=>{
@@ -2104,6 +2108,7 @@ class EnemyArena {
       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
       if (mod.own.eraserSword&&orb<0&&blade!=='sk-bodyBlade-0') this.erase(player,state,poses,now);
       if (mod.own.mineDefuser&&orb<0&&blade==='main') this.defuse(player,state,poses,now);
+      if ((mod.own.explosiveBarrel||mod.own.invulnBell)&&orb<0&&blade==='main') this.batch22Props(player,state,poses,now);
       if (mod.own.spaceDefense&&/^storm-\d+$/.test(blade)) {
         for (const s of this.projectiles) {
           if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
@@ -2415,6 +2420,7 @@ require('./batch18').install(EnemyArena,SERVER_ONLY);
 require('./batch19').install(EnemyArena,SERVER_ONLY);
 require('./batch20').install(EnemyArena,SERVER_ONLY);
 require('./batch21').install(EnemyArena,SERVER_ONLY);
+require('./batch22').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

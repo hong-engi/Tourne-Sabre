@@ -164,6 +164,9 @@ const EXCLUSIVE = [
   {id:'boomerangDrag',tree:'storm',name:'부메랑 넉백',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.05,push:520,durationMs:400},description:'부메랑에 맞은 일반 적이 0.4초 동안 부메랑이 날아가는 방향으로 끌려갑니다. 부메랑의 재사용 대기시간이 5% 감소합니다.'},
   {id:'reverseConfuse',tree:'storm',name:'역회전 혼란',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.05,durationMs:1500},description:'역회전 베기에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.'},
   {id:'parryTaunt',tree:'resolve',name:'받아치기 도발',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05,durationMs:1000,radius:320,pull:140},description:'받아치기를 켜면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다. 받아치기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'blinkLightning',tree:'storm',name:'점멸 번개',tier:'silver',requires:'blink',exclusive:true,vals:{power:.6,width:80},preview:{fx:[{t:'hit',shape:'line',at:'self',len:300,w:80,power:.6,tag:'blinkBolt'}]},description:'점멸 경로를 따라 번개가 떨어져 닿은 적에게 공격력의 60% 피해를 줍니다.'},
+  {id:'decoySwap',tree:'resolve',name:'미끼 스왑',tier:'gold',requires:'decoy',exclusive:true,vals:{windowMs:10000},description:'미끼가 서 있는 동안 미끼 주문을 다시 누르면 미끼와 위치를 맞바꿉니다(미끼마다 1회).'},
+  {id:'turretTeleport',tree:'titan',name:'포탑 텔포',tier:'gold',requires:'turret',exclusive:true,vals:{power:.5,intervalMs:4000,range:480,minDist:140,width:70,cooldownCut:.075},description:'멀리 있는 검 포탑 쪽으로 이동하면 포탑 위치로 빠르게 이동하며 경로의 적에게 공격력의 50% 피해를 줍니다(4초마다). 검 포탑의 재사용 대기시간이 7.5% 감소합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -280,6 +283,7 @@ const SPEC_TUNE={
   parryTaunt(spec,v){
     spec.fx.push(hit({shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
   },
+  decoySwap(spec,v){spec.recast=v.windowMs;},
   iaidoBlink(spec,v){spec.move={kind:'nearest',range:v.range,stop:v.stop,optional:true};},
   earthSplitIaido(spec,v){
     const cut=spec.fx[0];

@@ -282,6 +282,9 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `58-shield-satellite` | 방패 위성 · `shieldSatellite` | 몸체 | 24×24 · 정적 | 프로토타입 참고. 가장자리가 칼날인 둥근 방패 |
 | `59-moon-blade-crescent` | 달빛 칼날 · `moonBlade` | 이펙트 | 48×48 · 6프레임 반복 (288×48) | 달빛 색 초승달 검기, 궤도는 코드 |
 | `60-magnet-mark` | 자석 검 · `magneticSword` | 아이콘 | 16×16 · 4프레임 반복 (64×16) | 끌려오는 적 머리 위 말굽자석 표식 |
+| `61-defused-mine` | 지뢰 해체반 · `mineDefuser` | 이펙트 | 24×24 · 4프레임 반복 (96×24) | 점등이 깜빡이는 작은 지뢰 |
+| `62-elemental-reaction` | 원소 반응 · `overloadReact` `meltReact` `superconductReact` `triElementBlast` | 이펙트 | 64×64 · 6열×4행 24프레임 1회 (384×256) | 행: 과부하(주황·보라) / 융해(주황·청록) / 초전도(청록·보라) / 삼원소 |
+| `63-stagger-mark` | 보스 기절·방어 붕괴 · `bossStagger` `shieldBreaker` | 아이콘 | 20×20 · 4프레임 1회 후 유지 (80×20) | 적 머리 위 금이 간 방패 표식 |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
@@ -326,6 +329,10 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 삼위일체 검 · `trinityBlades`, 광속 베기 · `lightspeedSlash`, 역회전 궤도 · `reverseOrbit`, 음속 검 · `sonicSword`, 검 공명 · `bladeResonance`: 원형 구역으로 처리합니다.
 - 별자리 연결 · `constellationLink`, 무한 찌르기 · `infiniteThrust`, 회전 부메랑 · `spinBoomerang`: 선형 구역으로 처리합니다.
 - 자살 위성 · `suicideSatellite`: 비행 원을 사용합니다.
+- 미끼 역풍 · `decoyBackfire`: 번개 선을 사용합니다.
+- 쳐내기 도발 · `parryTaunt`: 끌어당김 구역으로 처리합니다.
+- 전설의 검 · `legendarySword`: 더 긴 일반 검 그림을 사용합니다.
+- 사격 반역 · `shotTreason`: 플레이어 투사체를 사용합니다.
 
 ## 새 생성 없이 기존 이미지를 가공·재사용할 것
 

@@ -4532,5 +4532,194 @@
     "reference_context": "끌려오는 적의 머리 위에 겹쳐 표시하는 작은 자석 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.",
     "prompt": "prompts/60-magnet-mark.txt",
     "reference": "references/60-magnet-mark.png"
+  },
+  {
+    "id": "61-defused-mine",
+    "name": "지뢰 해체반 · 점멸하는 지뢰",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      96,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (mineDefuser)"
+    ],
+    "art_references": [
+      "knight.png",
+      "stake.png",
+      "effects/spark.png"
+    ],
+    "reason": "지뢰 해체반 증강이 깔아 두는 작은 지뢰입니다. 기존 말뚝(stake.png)과 불꽃 소재에는 지뢰와 점멸 표시가 없어 새로 등록하며, 위치와 폭발 판정은 코드가 처리합니다. 폭발은 기존 폭발 소재를 씁니다.",
+    "frames_description": [
+      "점등이 꺼진 지뢰.",
+      "점등이 꺼진 지뢰, 가시가 살짝 보인다.",
+      "점등이 밝게 켜진다.",
+      "점등이 켜진 채 다음 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "stake.png",
+        "label": "기존 설치물 · 금속 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 픽셀 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "바닥에 놓인 작은 지뢰 한 개입니다. 플레이어와 적은 그리지 않습니다.",
+    "prompt": "prompts/61-defused-mine.txt",
+    "reference": "references/61-defused-mine.png"
+  },
+  {
+    "id": "62-elemental-reaction",
+    "name": "원소 반응 · 과부하·융해·초전도·삼원소 폭발",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 24,
+    "columns": 6,
+    "rows": 4,
+    "mode": "once",
+    "duration_ms": 540,
+    "sheet_size": [
+      384,
+      256
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (overloadReact, meltReact, superconductReact, triElementBlast)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/forge-flame.png",
+      "effects/frost.png",
+      "effects/spark.png",
+      "effects/impact.png"
+    ],
+    "reason": "원소 반응 증강 네 가지가 터뜨리는 반응 폭발입니다. 한 시트에 4행(과부하·융해·초전도·삼원소) 6프레임씩 배치해 행으로 반응을 고르며, 기존 불꽃·서리·번개 소재의 색을 참고합니다. 크기와 피해 판정은 코드가 처리합니다.",
+    "frames_description": [
+      "1행 과부하(불꽃+번개, 주황·보라) 1~6: 작은 점에서 터져 가장 크게 퍼진 뒤 흩어진다.",
+      "2행 융해(불꽃+얼음, 주황·청록) 1~6: 증기와 물방울이 퍼진다.",
+      "3행 초전도(얼음+번개, 청록·보라) 1~6: 얼음 조각과 번개가 갈라진다.",
+      "4행 삼원소(세 원소 모두) 1~6: 세 색이 섞여 가장 크게 터진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 사용자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/forge-flame.png",
+        "label": "기존 불꽃 · 주황색",
+        "role": "style"
+      },
+      {
+        "path": "effects/frost.png",
+        "label": "기존 서리 · 청록색",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 번개 불꽃 · 보라 대용 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 충격 · 방사 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "네 가지 원소 반응 폭발을 4행으로 나열한 시트입니다. 플레이어와 적은 그리지 않습니다.",
+    "prompt": "prompts/62-elemental-reaction.txt",
+    "reference": "references/62-elemental-reaction.png"
+  },
+  {
+    "id": "63-stagger-mark",
+    "name": "기절·방어 붕괴 · 금 간 방패 표식",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      20,
+      20
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      80,
+      20
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (bossStagger, shieldBreaker)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/shield-break.png",
+      "effects/crescent.png"
+    ],
+    "reason": "보스 기절과 방어 붕괴 증강이 적의 머리 위에 표시하는 금이 간 방패 표식입니다. 기존 방패 파열 소재는 한 번 깨지는 조각이라 머리 위에 머무는 표식이 없어 한 번 재생 후 마지막 프레임을 유지하는 아이콘을 등록합니다. 표시 시간과 위치는 코드가 처리합니다.",
+    "frames_description": [
+      "온전한 청백색 방패.",
+      "금이 가기 시작한다.",
+      "크게 갈라진다.",
+      "조각이 벌어진 완성형, 이후 이 프레임을 유지한다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 방패 파열 · 깨지는 조각",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "적의 머리 위에 겹쳐 표시하는 금이 간 방패 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.",
+    "prompt": "prompts/63-stagger-mark.txt",
+    "reference": "references/63-stagger-mark.png"
   }
 ]
