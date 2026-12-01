@@ -364,3 +364,21 @@ h1 em { font-style: normal; }
 .pause-quit { --frame: #c9786a; background-color: #2b1716; }
 .pause-quit:hover:enabled { --frame: #ffab97; background-color: #3d1f1c; }
 .pause-quit-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 12px var(--font-pixel); color: #ffcbbd; }
+
+/* ---------- mobile lobby polish ---------- */
+.join-form .mode-option span, .join-form .mode-option strong { word-break: keep-all; }
+.join-form .loadout-slot span.loadout-slot-name {
+  white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  min-height: 2.4em; text-align: center;
+}
+@media (max-width: 540px) {
+  .lobby-layer { padding: 12px; }
+  .lobby-card { padding: 14px 18px 18px; }
+  /* The emblem shares the top row with the settings button instead of leaving an empty band. */
+  .lobby-emblem { height: 44px; margin: 0 auto 14px; }
+  .lobby-emblem img { width: 16px; height: 44px; left: 32px; }
+  .lobby-card .settings-menu { top: 10px; right: 10px; }
+  .join-form .mode-option { padding: 8px 9px; }
+  .join-form .mode-option span { font-size: 10px; }
+}
