@@ -77,23 +77,23 @@ test('selection keeps the room but pauses attacks and AI against that player',()
  assert.deepEqual(a.attack(player,1200),{hits:[],xp:0});
  assert.equal(resolveDamage({...player,hp:5},50,1200).hp,5);
 });
-test('offers are one rarity, three distinct choices, and only offered augments can be taken',()=>{
- const {rollOffer,rerollOffer,AUGMENTS}=require('../../../frontend/src/gameRules');
+test('offers are one rarity, OFFER_TOTAL distinct choices, and only offered augments can be taken',()=>{
+ const {rollOffer,rerollOffer,AUGMENTS,OFFER_TOTAL}=require('../../../frontend/src/gameRules');
  let seed=1;const random=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let i=0;i<50;i++){
   const offer=rollOffer([],random,{skills:['reverse','giant','accel','thrust'],spells:['blink','heal']});
-  assert.equal(offer.options.length,3);assert.equal(new Set(offer.options).size,3);
+  assert.equal(offer.options.length,OFFER_TOTAL);assert.equal(new Set(offer.options).size,OFFER_TOTAL);
   assert.ok(offer.options.every(id=>AUGMENTS.find(a=>a.id===id).tier===offer.tier));
   // Rerolling one card swaps only that card, once.
   const next=rerollOffer([],offer,1,random);
-  assert.equal(next.tier,offer.tier);assert.equal(next.options[0],offer.options[0]);assert.equal(next.options[2],offer.options[2]);
+  assert.equal(next.tier,offer.tier);assert.equal(next.options[0],offer.options[0]);assert.deepEqual(next.options.filter((_,k)=>k!==1),offer.options.filter((_,k)=>k!==1));
   assert.ok(!offer.options.includes(next.options[1]));assert.equal(AUGMENTS.find(a=>a.id===next.options[1]).tier,offer.tier);
-  assert.deepEqual(next.rerolled,[false,true,false]);
+  assert.deepEqual(next.rerolled,offer.options.map((_,k)=>k===1));
   assert.equal(rerollOffer([],next,1,random),null,'each card rerolls once');
   const last=rerollOffer([],rerollOffer([],next,0,random),2,random);
-  assert.deepEqual(last.rerolled,[true,true,true]);
+  assert.ok(last.rerolled.slice(0,3).every(Boolean));
   assert.ok(!last.options.includes(offer.options[1])&&!last.options.includes(offer.options[0]),'rerolled-away cards do not come back');
-  assert.equal(new Set(last.options).size,3);
+  assert.equal(new Set(last.options).size,OFFER_TOTAL);
  }
  const offer={tier:'gold',options:['thorns','tip','chain']};
  assert.equal(canChoose([],3,'thorns',offer),true);

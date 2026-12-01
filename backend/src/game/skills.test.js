@@ -42,13 +42,13 @@ test('every level-up gives an augment pick',()=>{
  for(let l=1;l<40;l++){assert.equal(rules.levelForXp(rules.xpForLevel(l)),l);if(l>1)assert.equal(rules.levelForXp(rules.xpForLevel(l)-1),l-1);}
 });
 const FOUR={skills:['reverse','giant','accel','thrust','dash','slam','turret','twinBlade'],spells:['blink','heal']};
-test('an offer always shows three cards, topping up a short tier from the next tiers',()=>{
+test('an offer always shows OFFER_TOTAL cards, topping up a short tier from the next tiers',()=>{
  const trans=rules.AUGMENTS.filter(a=>a.tier==='transcendent'&&!a.requires&&!a.requiresAll&&!a.needsAugment);
  const owned=trans.slice(1).map(a=>a.id);
  for(let i=0;i<50;i++){
   const random=seeded(100+i),o=rules.rollOffer(owned,()=>i%2?random():.999,FOUR,{},20);
-  assert.equal(o.options.length,3,JSON.stringify(o));
-  assert.equal(new Set(o.options).size,3);
+  assert.equal(o.options.length,rules.OFFER_TOTAL,JSON.stringify(o));
+  assert.equal(new Set(o.options).size,rules.OFFER_TOTAL);
   assert.ok(o.options.every(id=>!owned.includes(id)));
  }
  const o=rules.rollOffer(owned,()=>.999,FOUR,{},20);
@@ -252,9 +252,9 @@ test('turret copies cast expansion skills with their exclusive augments at the t
 test('offer sizes follow the combined kit and each acquisition includes an eligible same-tier augment',()=>{
  const skills=['reverse','giant','accel','thrust'],spells=['blink','heal'];
  const cases=[
-  [[],[],0,4],[[],['blink'],0,4],[['thrust'],['blink'],4,3],
-  [skills.slice(0,3),[],3,2],[skills,[],3,1],
-  [skills,['blink'],3,1],[skills.slice(0,3),spells,3,1],[skills,spells,3,0],
+  [[],[],1,3],[[],['blink'],1,3],[['thrust'],['blink'],1,3],
+  [skills.slice(0,3),[],2,2],[skills,[],3,1],
+  [skills,['blink'],3,1],[skills.slice(0,3),spells,3,1],[skills,spells,4,0],
  ];
  for(const [heldSkills,heldSpells,general,learn] of cases){
   const kit={skills:heldSkills,spells:heldSpells};
@@ -277,10 +277,11 @@ test('offer sizes follow the combined kit and each acquisition includes an eligi
  }
  const kit={skills:[],spells:[]};
  const offer=rules.rollOffer([],()=>.65,kit,{},5);
- const next=rules.rerollOffer([],offer,0,()=>0,kit);
- assert.ok(next&&next.acquisitions[next.options[0]]);
- assert.ok(!next.acquisitions[offer.options[0]]);
- assert.equal(rules.AUGMENTS.find(a=>a.id===next.options[0]).tier,offer.tier);
+ const at=offer.options.findIndex(id=>offer.acquisitions[id]);
+ const next=rules.rerollOffer([],offer,at,()=>0,kit);
+ assert.ok(next&&next.acquisitions[next.options[at]]);
+ assert.ok(!next.acquisitions[offer.options[at]]);
+ assert.equal(rules.AUGMENTS.find(a=>a.id===next.options[at]).tier,offer.tier);
 });
 test('skill slot augments retain their caps, and upgrades per skill stop at three',()=>{
  const full={skills:['reverse','giant','accel','thrust'],spells:['blink','heal']};

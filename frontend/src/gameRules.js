@@ -38,6 +38,7 @@ const BOSS_TARGET = {gold:24/41,prismatic:12/41,transcendent:5/41};
 const PITY_TIERS = ['gold','prismatic','transcendent'];
 const EARLY_RARE_WEIGHT = .5;
 const OFFER_SIZE = 3;
+const OFFER_TOTAL = 4,OFFER_MAX_SKILLS = 3;
 const CAPS = {};
 const DEFAULT_STACK = 3;
 // `stack: true` augments can be taken up to `max` times (3 when unset).
@@ -766,9 +767,9 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const early=abilityCount<2;
   // The Lv.1 starting pick offers four skills only (no spells).
   const startPick=abilityCount===0&&level<=1;
-  const baseSize=early?0:abilityCount===2?4:OFFER_SIZE;
-  const size=baseSize&&owned.includes('extraOfferSlots')?baseSize+AUGMENT_VALS.extraOfferSlots.size-OFFER_SIZE:baseSize;
-  const acquisitionSize=canAcquire?(early?4:abilityCount===2?3:abilityCount===3?2:1):0;
+  // Always OFFER_TOTAL cards; up to OFFER_MAX_SKILLS of them are 스킬 cards (the starting pick is all skills).
+  const size=owned.includes('extraOfferSlots')?OFFER_TOTAL+AUGMENT_VALS.extraOfferSlots.size-OFFER_SIZE:OFFER_TOTAL;
+  const acquisitionSize=canAcquire?(startPick?OFFER_TOTAL:Math.min(OFFER_MAX_SKILLS,early?4:abilityCount===2?3:abilityCount===3?2:1)):0;
   const tier=rollTier(pity,random,boss,goldUp,prismUp,early);
   const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
   const low=prismUp?['silver','gold']:boss||goldUp?['silver']:[];
@@ -784,7 +785,7 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   });
   const regular=[];
   // If a long run exhausts the rolled tier, fill the open slots from the remaining tiers.
-  const regularSize=size||(!acquiredOptions.length?OFFER_SIZE:0);
+  const regularSize=size-acquiredOptions.length;
   order.forEach(id=>{
     if (regular.length>=regularSize) return;
     drawAugments(owned,loadout,id,regularSize-regular.length,random,regular.concat(acquiredOptions))
@@ -1011,4 +1012,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={OFFER_TOTAL,OFFER_MAX_SKILLS,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

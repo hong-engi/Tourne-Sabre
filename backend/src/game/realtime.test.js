@@ -76,9 +76,10 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(synced.lv, 2);
   assert.equal(synced.hpmax, rules.stats(2, []).hpmax);
   assert.equal(synced.hp, rules.stats(2, []).hpmax);
-  assert.equal(synced.augmentOffer.options.length, 4);
+  assert.equal(synced.augmentOffer.options.length, rules.OFFER_TOTAL);
+  assert.ok(Object.keys(synced.augmentOffer.acquisitions).length <= rules.OFFER_MAX_SKILLS);
 
-  const firstOption = synced.augmentOffer.options[0];
+  const firstOption = Object.keys(synced.augmentOffer.acquisitions)[0];
   const learned = synced.augmentOffer.acquisitions[firstOption];
   const chosen = progression.chooseSync('p1', firstOption);
   assert.deepEqual(chosen.augments, [firstOption]);
