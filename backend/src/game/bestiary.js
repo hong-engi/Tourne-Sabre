@@ -54,7 +54,7 @@ const SPECS={
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
-  forge:     {r:42,hp:620,speed:35,xp:155,contact:18,tier:'boss',mass:6},
+  forge:     {r:42,hp:560,speed:35,xp:155,contact:18,tier:'boss',mass:6},
   stormray:  {r:40,hp:550,speed:70,xp:160,contact:16,tier:'boss',mass:5},
   maestro:   {r:36,hp:550,speed:45,xp:160,contact:14,tier:'boss',mass:5},
   crab:      {r:46,hp:590,speed:30,xp:165,contact:18,tier:'boss',mass:8},
@@ -128,8 +128,9 @@ function cycle(A,e,c,o){
 }
 
 const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_MS=800,FORGE_SPARK_MS=1600,FORGE_SLAG_SPEED=300,FORGE_SLAG_MS=2400,
-  FORGE_MORTAR_RANGE=420,FORGE_MORTAR_COOLDOWN=3500,FORGE_HUG_RANGE=150,FORGE_HUG_MS=1500,FORGE_ERUPT_COOLDOWN=5000;
+  FORGE_MORTAR_RANGE=420,FORGE_MORTAR_COOLDOWN=2600,FORGE_FAR_SPEED=3.5,FORGE_HUG_RANGE=150,FORGE_HUG_MS=1500,FORGE_ERUPT_COOLDOWN=5000;
 // A batted scrap shot that hits the forge: +1 heat (max 3) and a short stagger.
+const FORGE_ARENA_LIMIT=worldLimit('pve')-100;
 function slagHitsForge(e,now){if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
 const LANCER_STEP=110;
 // Clocktower swordmaster blade length (one blade, then two when enraged), the
@@ -897,13 +898,15 @@ const AI={
     }
     if (c.dist>FORGE_MORTAR_RANGE&&now>=(e.mortarReady||0)&&now>=(e.nextAttack||0)) {
       e.mortarReady=now+FORGE_MORTAR_COOLDOWN;aimAt(e,c);e.targetId=String(c.p._id);
-      // Second shell lands where the player is heading (or between them and the boss when still).
+      // Three shells: on the player, and two ahead of where they are running,
+      // so fleeing in a straight line is punished while a turn still dodges.
       const past=A.trailPoint&&A.trailPoint(String(c.p._id),now-250);
-      let mx=past?c.p.x-past.x:0,my=past?c.p.y-past.y:0,md=Math.hypot(mx,my);
-      if (md<8) {mx=-c.nx;my=-c.ny;md=1;}
-      const shells=[[c.p.x,c.p.y],[c.p.x+mx/md*140,c.p.y+my/md*140]];
-      shells.forEach(([x,y],i)=>{const arm=now+900+i*150;A.addHazard(e,{kind:'circle',x,y,r:80,armAt:arm,until:arm+150,damage:dmg(A,e,16,now),blast:true,art:'forgeSlam'});});
-      phase(e,'mortar',1350,now);stop(e);return;
+      let mx=past?(c.p.x-past.x)/.25:0,my=past?(c.p.y-past.y)/.25:0;
+      const sp=Math.hypot(mx,my),lead=sp>40?Math.min(sp,420)/sp:0;
+      const shells=[[c.p.x,c.p.y],[c.p.x+mx*lead*.9,c.p.y+my*lead*.9],[c.p.x+mx*lead*1.5,c.p.y+my*lead*1.5]]
+        .map(([x,y])=>[clamp(x,-FORGE_ARENA_LIMIT,FORGE_ARENA_LIMIT),clamp(y,-FORGE_ARENA_LIMIT,FORGE_ARENA_LIMIT)]);
+      shells.forEach(([x,y],i)=>{const arm=now+900+i*200;A.addHazard(e,{kind:'circle',x,y,r:80,armAt:arm,until:arm+150,damage:dmg(A,e,16,now),blast:true,art:'forgeSlam'});});
+      phase(e,'mortar',1500,now);stop(e);return;
     }
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<560) {
       aimAt(e,c);e.targetId=String(c.p._id);
@@ -946,7 +949,11 @@ const AI={
         e.slagAt=now+700;phase(e,'windup',1000,now);
       }
     }
-    if (e.phase==='hunt') keepRange(e,c,200,80,.4);else stop(e);
+    if (e.phase==='hunt') {
+      keepRange(e,c,200,80,.4);
+      // Far away the forge rolls forward (still slower than the player) so running only buys time.
+      if (c.dist>FORGE_MORTAR_RANGE) {e.vx*=FORGE_FAR_SPEED;e.vy*=FORGE_FAR_SPEED;}
+    } else stop(e);
   },
   forgeTurret(A,e,c){
     stop(e);

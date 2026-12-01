@@ -641,7 +641,7 @@ test('forge answers distance with mortar and hugging with an eruption, neither a
   const f=a.spawn(p,'forge',1000,{x:500,y:0});f.nextAttack=0;
   a.step([p],1050);
   assert.equal(f.phase,'mortar');assert.equal(f.heat,0);
-  assert.equal(a.hazards.filter(h=>h.r===80&&h.damage>0).length,2,'two mortar shells');
+  assert.equal(a.hazards.filter(h=>h.r===80&&h.damage>0).length,3,'three mortar shells');
   const b=quiet(),q=player();
   const g=b.spawn(q,'forge',1000,{x:120,y:0});g.nextAttack=99999;
   for (let now=1050;now<=2700;now+=50) b.step([q],now);
@@ -663,4 +663,25 @@ test('forge turrets and the swinging vent only appear below half health',()=>{
   const start=cone.angle;a.step([p],1200+750+400);
   assert.ok(Math.abs(cone.angle-start)>.1,'late vent swings');
   assert.ok(!('ventHazard' in a.snapshot(2350).find(e=>e.id===f.id)),'vent hazard stays on the server');
+});
+
+test('a fleeing player is chased and shelled ahead of their run',()=>{
+  const a=quiet(),p=player({x:-600,y:0});
+  const f=a.spawn(p,'forge',1000,{x:0,y:0});f.nextAttack=99999;f.mortarReady=1e9;
+  const startX=f.x;let now=1000,shells=null;
+  for (let i=0;i<10;i++) {now+=50;p.y-=15;a.step([p],now);}
+  f.nextAttack=0;f.mortarReady=0;
+  for (let i=0;i<40&&!shells;i++) {
+    now+=50;p.y-=15;a.step([p],now); // running along -y at 300 px/s
+    const hs=a.hazards.filter(h=>h.r===80&&h.damage>0);
+    if (hs.length) shells=hs;
+  }
+  assert.ok(shells&&shells.length===3,'three shells');
+  const ys=shells.map(h=>h.y).sort((x,y)=>x-y);
+  assert.ok(ys[0]<p.y-150,'a shell lands ahead of the runner');
+  for (let i=0;i<60;i++) {now+=50;a.step([p],now);}
+  assert.ok(f.x<startX||Math.hypot(f.x,f.y)>0,'forge keeps moving');
+  const far=quiet(),q=player({x:-900,y:0}),g=far.spawn(q,'forge',1000,{x:0,y:0});g.nextAttack=99999;g.mortarReady=1e9;
+  for (let t=1050;t<=3050;t+=50) far.step([q],t);
+  assert.ok(-g.x>80,'forge rolls toward a distant player');
 });
