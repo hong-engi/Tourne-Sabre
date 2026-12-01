@@ -151,7 +151,7 @@ test('bomber fuses when close, then explodes on the player and spares nearby mon
   arena.step([p],1050);assert.equal(b.phase,'fuse');
   assert.ok(arena.snapshot(1050).find(e=>e.id===b.id).fuseLeft>0);
   const events=arena.step([p],1050+1000);
-  assert.ok(events.some(e=>e.amount===26));assert.equal(other.hp,500,"blast spares other monsters");
+  assert.ok(events.some(e=>e.amount===21));assert.equal(other.hp,500,"blast spares other monsters");
   assert.ok(!arena.enemies.includes(b));assert.equal(arena.state(2050).blasts.length,1);
 });
 test('a bomber cut down by the sword is defused and does not explode',()=>{
@@ -308,7 +308,7 @@ test('spitter tracks player while aiming and fires a faster red shot every 3rd a
     const proj=arena.projectiles.at(-1);
     const spd=Math.hypot(proj.vx,proj.vy);
     if(shot<3){assert.ok(spd<300);assert.equal(proj.kind,undefined);}
-    else{assert.ok(spd>400,'3rd shot is faster');assert.equal(proj.kind,'spitRed');assert.equal(proj.damage,34);}
+    else{assert.ok(spd>400,'3rd shot is faster');assert.equal(proj.kind,'spitRed');assert.equal(proj.damage,27);}
     assert.equal(arena.state(t+600).projectiles.at(-1).kind,shot===3?'spitRed':'spit');
     arena.projectiles=[];t+=3000;
   }

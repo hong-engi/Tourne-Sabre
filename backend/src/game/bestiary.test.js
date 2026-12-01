@@ -37,7 +37,7 @@ test('threat scaling: health, damage and spawn rate keep rising',()=>{
   const l1=threatScale(1),l10=threatScale(10),l20=threatScale(20);
   assert.ok(l10.hp>l1.hp&&l20.hp>l10.hp,'hp keeps growing');
   assert.ok(l10.power>2&&l20.power>l10.power,'damage keeps growing');
-  assert.equal(l1.hp,1);
+  assert.equal(l1.hp,.75);
   assert.ok(spawnPlan(10).interval===1000&&spawnPlan(1).interval===1000&&spawnPlan(10).cap>spawnPlan(1).cap&&spawnPlan(10).pack>=spawnPlan(1).pack);
 });
 test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>{
@@ -70,7 +70,7 @@ test('lancer fires a separate spear, hides its held weapon, and hits along the f
   assert.ok(spear&&spear.pierce);assert.ok(Math.abs(Math.hypot(spear.vx,spear.vy)-720)<1e-8);
   p.x=spear.x;p.y=spear.y; // Walk into the already flying spear.
   const hits=a.step([p],2000);
-  assert.ok(hits.some(d=>d.source==='lancer'&&d.amount===18));
+  assert.ok(hits.some(d=>d.source==='lancer'&&d.amount===14));
 });
 test('elite and big drops visibly rise one tier without changing XP',()=>{
   const a=quiet();
@@ -291,7 +291,7 @@ test('shellback moves faster and bashes with its body only after the warning',()
   a.step([p],1750);assert.equal(e.phase,'active');assert.ok(e.x<start);
   const events=[];
   for(let t=1800;t<=2150;t+=50)events.push(...a.step([p],t));
-  assert.ok(events.some(d=>d.amount===16),'actual body impact deals bash damage');
+  assert.ok(events.some(d=>d.amount===13),'actual body impact deals bash damage');
 });
 
 test('mender continuously heals up to 3 allies without cooldown',()=>{
@@ -504,7 +504,7 @@ test('elites and bosses gain HP at about half the regular rate, both steeper aft
   assert.equal(a.spawn(p,'swordsaint',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.swordsaint.hp*1.4));
   assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*1.94));
   assert.equal(a.spawn(p,'forge',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.forge.hp*2.3));
-  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*1.8));
+  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*1.71));
   assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*3.55));
   const s=threatScale(10);assert.ok(Math.abs(s.power-2.64)<1e-9);
 });

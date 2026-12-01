@@ -69,10 +69,15 @@ const firstLevelForThreat=level=>Math.max(1,2*level-1);
 const SCALE_KNEE=5;
 function threatScale(level) {
   const n=Math.max(0,level-1),early=Math.min(n,SCALE_KNEE-1),late=Math.max(0,n-(SCALE_KNEE-1));
+  // Early-game ease (augment power was halved): regular enemies at threat 1
+  // have 25% less HP and (see spawn) deal 20% less damage, fading linearly to
+  // normal at threat 6. Elites and bosses are not eased.
+  const ease=Math.max(0,(SCALE_KNEE+1-level)/SCALE_KNEE);
   return {
-    hp:1+.2*early+.35*late,
+    hp:(1+.2*early+.35*late)*(1-.25*ease),
     eliteHp:1+.1*early+.18*late,
     power:1+.16*early+.2*late,
+    easePower:1-.2*ease,
     speed:Math.min(1.35,1+.03*n),
   };
 }
@@ -491,11 +496,12 @@ class EnemyArena {
         if(attempt===23&&fallback){spawnX=fallback.x;spawnY=fallback.y;}
       }
     }
-    const hp=Math.max(1,Math.round(spec.hp*(spec.tier==='elite'||spec.tier==='boss'?scale.eliteHp:scale.hp)*this.enemyHpScale));
+    const strong=spec.tier==='elite'||spec.tier==='boss',power=scale.power*(strong?1:scale.easePower);
+    const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*this.enemyHpScale));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
       vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level),
-      power: scale.power, speedScale: scale.speed, contact: Math.round(spec.contact*scale.power),
+      power, speedScale: scale.speed, contact: Math.round(spec.contact*power),
       angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
       nextShot: now + 1200 + this.random()*800};
     if (spec.tier) enemy.tier=spec.tier;
