@@ -40,7 +40,8 @@ The lobby shows `v<version>` in the bottom-left corner. The single source is `"v
 Run commands from the repository root:
 
 - `cd frontend && npm ci`: install frontend dependencies from its lockfile; repeat in `backend` for server dependencies.
-- `npm start --prefix frontend`: start the React development server at `http://localhost:3000`.
+- `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`: start the React development server at `http://localhost:3000` (`NODE_OPTIONS` needed on Node 18+ for `react-scripts 4`).
+- **개발 서버(3000) 실행 요청 시**: 별도 지시가 없으면 백엔드는 `npm run watch --prefix backend`(새로고침·사망 등으로 아레나가 비면 변경사항을 자동 반영), 프론트엔드는 `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`로 함께 띄운다.
 - `npm start --prefix backend`: start the unified API + Socket.IO server on `PORT` (default `8080`, also serves `frontend/build/` when present); requires MongoDB (`MONGODB_URI` or local `127.0.0.1:27017`).
 - `npm run watch --prefix backend`: same server under `src/supervisor.js`, which restarts it after edits to `backend/src` or the shared `gameRules.js`/`bodyPhysics.js`, but only once `GET /map/player` is empty (a restart wipes players).
 - `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend`: create the production bundle in `frontend/build/` (`NODE_OPTIONS` needed on Node 18+ for `react-scripts 4`).

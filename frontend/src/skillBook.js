@@ -335,7 +335,7 @@ function specFor(id,owned){
   if (id==='sawThrow') {
     spec.duration=Math.max(0,spec.duration);
     spec.fx.forEach(function(f){
-      if(f.tag!=='saw')return;
+      if(f.tag!=='saw'||!f.flight)return;
       f.ticks=Math.max(1,Math.floor(f.ticks));
       f.every=f.ticks>1?spec.duration/(f.ticks-1):0;
       f.flight.landMs=spec.duration;
