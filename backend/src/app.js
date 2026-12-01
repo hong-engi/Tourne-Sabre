@@ -208,7 +208,7 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
     socket.on('player:kill', payload => {
       const id = payload && (payload.id || payload);
       if (!id) return;
-      playLog.end(id, 'kill');
+      playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');
       runtime.removePveArena(id);
       playerdb.removeSync(id);
       if (socket.data.pid === String(id)) socket.data.pid = null;

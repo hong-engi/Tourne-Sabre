@@ -19,6 +19,11 @@ let runStartedAt;
 const joystickMove = {x: 0, y: 0};
 let autoCast = {};
 let lastAutoCastAt = {};
+let quitRequested = false;
+// Pause menu "게임 종료": end the run on the next frame and go back to the lobby.
+export function quitRun() {
+  if (player) quitRequested = true;
+}
 export function setAutoCast(next = {}) {
   autoCast = next && typeof next === 'object' ? {...next} : {};
 }
@@ -150,8 +155,10 @@ export default function Canvas({myref, onStatus}) {
     let deathScene;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clearJoystick = () => setJoystickMove(0, 0);
-    const endRun = (fallen, time) => {
+    const endRun = (fallen, time, quit = false) => {
+      quitRequested = false;
       deathScene = {
+        quit,
         fallen: {...fallen, pos: {x: fallen.pos.x, y: fallen.pos.y}},
         startedAt: time,
         result: {
@@ -164,7 +171,7 @@ export default function Canvas({myref, onStatus}) {
       player = null;
       lastAutoCastAt = {};
       clearJoystick();
-      map.kill(fallen);
+      map.kill(fallen, quit ? 'quit' : 'kill');
       onStatus(null, socket.connected);
     };
     const resize = () => {
@@ -199,7 +206,11 @@ export default function Canvas({myref, onStatus}) {
     const render = time => {
       const dt=previousTime===undefined?1/60:Math.min(1/30,Math.max(0,(time-previousTime)/1000));
       previousTime=time;
-      if(player){
+      if(player&&quitRequested){
+        // Quitting skips the death animation: show the result right away and fade out.
+        endRun(player,time,true);
+        deathScene.startedAt=time-DEATH_HOLD_MS;
+      } else if(player){
         deathScene = null;
         if (canvas.style.opacity) canvas.style.opacity = '';
         if(!player.dead()&&!player.augmentPaused)runAutoCast(performance.now());
@@ -211,7 +222,7 @@ export default function Canvas({myref, onStatus}) {
         const progress = Math.max(0, Math.min(1, (elapsed - DEATH_HOLD_MS) / DEATH_FADE_MS));
         const eased = progress * progress * (3 - 2 * progress);
         const zoomScale = reducedMotion.matches ? 1 : 1 - .22 * eased;
-        draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: elapsed, zoomScale});
+        draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: deathScene.quit ? undefined : elapsed, zoomScale});
         canvas.style.opacity = String(1 - eased);
         if (elapsed >= DEATH_HOLD_MS && !deathScene.resultShown) {
           deathScene.resultShown = true;

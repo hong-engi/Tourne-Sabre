@@ -335,3 +335,32 @@ h1 em { font-style: normal; }
 .lobby-card .settings-menu { top: 14px; right: 14px; }
 .lobby-card .settings-panel { text-align: left; }
 @media (max-height: 500px) { .lobby-card { padding-top: 54px; } .lobby-card .settings-menu { top: 10px; right: 10px; } }
+
+/* ---------- top-left pause button ---------- */
+.hud-pause-btn {
+  --px: 2px; --frame: #8fa785;
+  position: absolute; z-index: 6;
+  top: calc(14px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left));
+  width: 36px; height: 36px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 0; background: #172b33; cursor: pointer;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+  touch-action: manipulation;
+}
+.hud-pause-btn:hover:enabled { --frame: #d0e8af; background: #23404b; }
+.hud-pause-btn:active:enabled { transform: translateY(var(--px)); }
+.hud-pause-btn:focus-visible { outline: 2px solid #ffd87a; outline-offset: 4px; }
+.hud-pause-btn:disabled { opacity: .45; cursor: default; }
+/* Two 4x14 pixel bars. */
+.hud-pause-icon { display: block; width: 14px; height: 14px; background: linear-gradient(90deg, #e3efe4 0 4px, transparent 4px 10px, #e3efe4 10px 14px); box-shadow: 2px 2px 0 #08141c; }
+.touch-ui .hud-pause-btn { top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); width: 40px; height: 40px; }
+/* On touch the XP dock also sits top-left: move it right of the button. */
+.touch-ui .experience-dock { left: calc(64px + env(safe-area-inset-left)); width: min(240px, calc(46vw - 52px)); }
+
+/* ---------- pause menu: quit ---------- */
+.pause-quit { --frame: #c9786a; background-color: #2b1716; }
+.pause-quit:hover:enabled { --frame: #ffab97; background-color: #3d1f1c; }
+.pause-quit-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 12px var(--font-pixel); color: #ffcbbd; }

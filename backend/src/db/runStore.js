@@ -29,7 +29,7 @@ const runSchema = new mongoose.Schema({
   kills: Number,
   bosses: Number,
   died: Boolean,
-  reason: String,                           // death | kill | disconnect | shutdown | delete
+  reason: String,                           // death | kill | quit | disconnect | shutdown | delete
   augments: [String],
   loadout: [String],
   spells: [String],

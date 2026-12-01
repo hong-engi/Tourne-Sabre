@@ -31,10 +31,22 @@ const VOICE_ERRORS = {
 
 // Production builds show a plain pause screen with no memo/feedback box.
 export default function PauseMemo({feedback = FEEDBACK_ENABLED, ...props}) {
-  return feedback ? <MemoPanel {...props}/> : <PausePanel onResume={props.onResume} augments={props.augments || []}/>;
+  return feedback ? <MemoPanel {...props}/> : <PausePanel onResume={props.onResume} onQuit={props.onQuit} paused={props.paused !== false} augments={props.augments || []}/>;
 }
 
-function PausePanel({onResume, augments}) {
+// "게임 종료" with an inline confirm step, so a stray tap can't end the run.
+export function QuitControl({onQuit, beforeQuit}) {
+  const [confirm, setConfirm] = useState(false);
+  if (!onQuit) return null;
+  if (!confirm) return <button type="button" className="mode-switch-btn pause-quit" onClick={() => setConfirm(true)}>게임 종료</button>;
+  return <span className="pause-quit-confirm" role="group" aria-label="게임 종료 확인">
+    <span>이번 판을 끝낼까요?</span>
+    <button type="button" className="mode-switch-btn pause-quit pause-quit-yes" autoFocus onClick={async () => { if (!beforeQuit || (await beforeQuit()) !== false) onQuit(); }}>종료</button>
+    <button type="button" className="mode-switch-btn" onClick={() => setConfirm(false)}>취소</button>
+  </span>;
+}
+
+function PausePanel({onResume, onQuit, paused = true, augments}) {
   const resumeRef = useRef(null);
   useEffect(() => {
     const onKey = e => {
@@ -49,21 +61,22 @@ function PausePanel({onResume, augments}) {
   return <div className="augment-overlay pause-memo-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
     <div className="augment-panel pause-memo">
       <div className="augment-header" style={{display:'block'}}>
-        <h2>일시정지</h2>
-        <p>ESC를 누르면 다시 시작합니다.</p>
+        <h2>{paused ? '일시정지' : '메뉴'}</h2>
+        <p>{paused ? 'ESC를 누르면 다시 시작합니다.' : 'PvP에서는 게임이 멈추지 않습니다. ESC를 누르면 닫습니다.'}</p>
       </div>
       {augments.length > 0 && <div className="pause-memo-augments">
         <h3>내 증강</h3>
         <OwnedAugments owned={augments}/>
       </div>}
       <div className="pause-memo-actions">
-        <button ref={resumeRef} type="button" className="mode-switch-btn pause-memo-resume" onClick={onResume}>계속하기 (ESC)</button>
+        <QuitControl onQuit={onQuit}/>
+        <button ref={resumeRef} type="button" className="mode-switch-btn pause-memo-resume" onClick={onResume}>{paused ? '계속하기' : '닫기'} (ESC)</button>
       </div>
     </div>
   </div>;
 }
 
-function MemoPanel({onSave, onResume, listen = false, paused = true, context, augments = []}) {
+function MemoPanel({onSave, onResume, onQuit, listen = false, paused = true, context, augments = []}) {
   const [text, setText] = useState('');
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);
@@ -159,6 +172,11 @@ function MemoPanel({onSave, onResume, listen = false, paused = true, context, au
     onResume();
   }, [onResume, save, stopVoice]);
   resumeRef.current = resume;
+  // Quitting keeps the same rule: a draft that fails to save stops the quit.
+  const beforeQuit = useCallback(async () => {
+    stopVoice();
+    return !(currentText() && !(await save()));
+  }, [save, stopVoice]);
 
   // ESC anywhere on the pause screen saves the memo and resumes. Registered in
   // the capture phase so App's ESC toggle sees defaultPrevented and skips.
@@ -217,6 +235,7 @@ function MemoPanel({onSave, onResume, listen = false, paused = true, context, au
           </button>
         ) : <span className="pause-memo-hint">이 브라우저는 음성 입력을 지원하지 않습니다 (Chrome 권장).</span>}
         <button type="button" className="mode-switch-btn" onClick={save}>저장 (⌘/Ctrl+Enter)</button>
+        <QuitControl onQuit={onQuit} beforeQuit={beforeQuit}/>
         <button type="button" className="mode-switch-btn pause-memo-resume" onClick={resume}>계속하기 (ESC)</button>
       </div>
       {screenshot && <label className="pause-memo-shot">

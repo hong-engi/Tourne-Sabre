@@ -421,14 +421,14 @@ class MapState {
     }
     api.put(`/player/${player.id}/damage`,{dmg}).catch(err=>console.warn(err.message));
   }
-  kill(player){
+  kill(player,reason='kill'){
     this.activePlayer=null;
     this.playerList=this.playerList.filter(p=>p._id!==player.id);
     if(this.hasLiveSocket()){
-      this.socket.emit('player:kill',{id:player.id});
+      this.socket.emit('player:kill',{id:player.id,reason});
       return Promise.resolve();
     }
-    return api.delete(`/player/${player.id}/kill`).catch(err=>console.warn(err.message));
+    return api.delete(`/player/${player.id}/kill${reason==='quit'?'?reason=quit':''}`).catch(err=>console.warn(err.message));
   }
   collectOrb(id){
     if(!id)return;

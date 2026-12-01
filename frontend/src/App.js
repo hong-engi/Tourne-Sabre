@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,switchMode,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,switchMode,quitRun,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
 import SkillBar from './SkillBar';
@@ -141,6 +141,19 @@ export default function App() {
     if (paused) setManualPause(false);
   }, [memo]);
 
+  // Top-left pause button: same as ESC in PvE. PvP can't pause, so there it
+  // only opens the menu (for 게임 종료) while the fight keeps running.
+  const pauseDisabled = augmentOpen || moveHint;
+  const openPauseMenu = useCallback(() => {
+    if (pauseDisabled || memoShown) return;
+    openMemo(false, !isPvp, isPvp ? 'pvp' : 'pause');
+  }, [pauseDisabled, memoShown, isPvp, openMemo]);
+
+  const quitGame = useCallback(() => {
+    setMemo(null);
+    if (typeof quitRun === 'function') quitRun();
+  }, []);
+
   // First-run controls tutorial: shown on the first arena entry only (cookie-backed).
   useEffect(() => {
     if (active && !tutorialSeen()) setMoveHint(true);
@@ -204,6 +217,11 @@ export default function App() {
 
     {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
 
+    {active && hud && <button type="button" className="hud-pause-btn" onClick={openPauseMenu} disabled={pauseDisabled || memoShown}
+      aria-label={isPvp ? '메뉴 (PvP는 멈추지 않음)' : '일시정지'} title={isPvp ? '메뉴 · 게임 종료' : '일시정지 (ESC)'}>
+      <span className="hud-pause-icon" aria-hidden="true"/>
+    </button>}
+
     {active && hud && <div className="mode-hud" aria-label="게임 모드 상태">
       <Minimap touch={touchMode}/>
       <div className="mode-hud-row">
@@ -245,7 +263,7 @@ export default function App() {
     {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
     {FEEDBACK_ENABLED && active && hud && !isPvp && <DebugConsole/>}
     {active && hud && memoShown && (
-      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo}/>
+      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo} onQuit={quitGame}/>
     )}
   </main>;
 }

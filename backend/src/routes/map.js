@@ -125,7 +125,7 @@ router.post('/item/ate', (req, res) => {
 });
 
 router.delete('/player/:id/kill', (req, res) => {
-  playLog.end(req.params.id, 'kill');
+  playLog.end(req.params.id, req.query.reason === 'quit' ? 'quit' : 'kill');
   playerdb.removeSync(req.params.id);
   res.status(200).send();
 });
