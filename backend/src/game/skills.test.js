@@ -124,20 +124,20 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  // Storm lord strikes the three nearest every 1.5 seconds.
  const b=new EnemyArena(()=>0);b.nextSpawn=Infinity;b.startedAt=0;const lord=p({augments:['stormLord']});
  const foes=[0,1,2,3].map(i=>{const f=b.spawn(lord,'charger');f.hp=f.hpmax=500;f.x=100+i*60;f.y=0;return f;});
- b.step([lord],1000);assert.deepEqual(foes.map(f=>f.hp),[485,485,485,500]);
- b.step([lord],1500);assert.equal(foes[0].hp,485,'cooldown');
- b.step([lord],2500);assert.equal(foes[0].hp,470,'fires again at 1.5s');
+ b.step([lord],1000);assert.deepEqual(foes.map(f=>f.hp),[492,492,492,500]);
+ b.step([lord],1500);assert.equal(foes[0].hp,492,'cooldown');
+ b.step([lord],2500);assert.equal(foes[0].hp,484,'fires again at 1.5s');
  // Chain reaction: a kill explodes (200%); its kills explode once more at 100%, then stop.
  const c=new EnemyArena(()=>0);c.nextSpawn=Infinity;const boom=p({sw_angle:0,augments:['chainReaction']});
  const first=c.spawn(boom,'stalker'),second=c.spawn(boom,'stalker'),third=c.spawn(boom,'stalker');
  first.x=0;first.y=-110;first.hp=1;second.x=0;second.y=-220;second.hp=5;third.x=0;third.y=-330;third.hp=500;third.hpmax=500;
- const r=c.attack(boom,1000);assert.equal(second.hp,0);assert.equal(third.hp,490);assert.ok(c.orbs.reduce((s,o)=>s+o.xp,0)>=first.xp+second.xp);
- // Vampire lord heals 2% of all damage dealt (uncapped).
- const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:41,augments:['vampLord']});
+ const r=c.attack(boom,1000);assert.equal(second.hp,0);assert.equal(third.hp,495);assert.ok(c.orbs.reduce((s,o)=>s+o.xp,0)>=first.xp+second.xp);
+ // Vampire lord heals 1% of all damage dealt (uncapped).
+ const d=new EnemyArena(()=>0);d.nextSpawn=Infinity;const vamp=p({sw_angle:0,lv:81,augments:['vampLord']});
  const target=d.spawn(vamp,'charger');target.hp=target.hpmax=5000;target.x=0;target.y=-110;
- assert.equal(d.attack(vamp,1000).heal,Math.round(rules.stats(vamp.lv,[]).damage*.02));
+ assert.equal(d.attack(vamp,1000).heal,Math.round(rules.stats(vamp.lv,[]).damage*.01));
  // Non-sword damage (skills, procs) credited to the knight counts too.
- d.damageEnemy(target,1000,String(vamp._id));assert.equal(d.attack({...vamp,sw_angle:Math.PI},1100).heal,20);
+ d.damageEnemy(target,1000,String(vamp._id));assert.equal(d.attack({...vamp,sw_angle:Math.PI},1100).heal,10);
 });
 
 test('turret skills use 100% damage, including thrust, dash and copied blades',()=>{
@@ -180,9 +180,9 @@ test('two turrets slam and aftershock independently at their origins with server
  a.attack({...q,bursts},1000);assert.deepEqual(foes.map(e=>e.hp),[475,475,475]);
  a.attack({...q,bursts},1200);assert.deepEqual(foes.map(e=>e.hp),[475,475,475],'repeats blocked per caster');
  const after=bursts.map(b=>({...b,kind:'aftershock'}));
- a.attack({...q,bursts:after},1600);assert.deepEqual(foes.map(e=>e.hp),[460,460,460]);
- a.attack({...q,bursts:after},2200);assert.deepEqual(foes.map(e=>e.hp),[445,445,445]);
- a.attack({...q,bursts:after},2300);assert.deepEqual(foes.map(e=>e.hp),[445,445,445],'aftershock only twice');
+ a.attack({...q,bursts:after},1600);assert.deepEqual(foes.map(e=>e.hp),[467,467,467]);
+ a.attack({...q,bursts:after},2200);assert.deepEqual(foes.map(e=>e.hp),[459,459,459]);
+ a.attack({...q,bursts:after},2300);assert.deepEqual(foes.map(e=>e.hp),[459,459,459],'aftershock only twice');
  const b=new EnemyArena(()=>0);
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-3',x:900,y:0}]},1000).hits.length,0,'missing turret');
  assert.equal(b.attack({...q,bursts:[{kind:'slam',source:'turret-1',x:1000,y:0}]},1200).hits.length,0,'incorrect origin');
@@ -230,7 +230,7 @@ test('turret main swords inherit tip and main-hit augment hooks and keep their o
  const e=a.spawn(q,'charger',1000,{x:900,y:130});e.hp=500;
  const pose={blade:'turret-1',x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,skillState:{giant:true}};
  const hit=a.attack({...q,poses:[pose]},1000).hits.find(h=>h.id===e.id);
- assert.equal(hit.damage,27,'100% x giant 1.33 x tip 2');assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
+ assert.equal(hit.damage,20,'100% x giant 1.33 x tip 1.5');assert.equal(e.skSlow,.8);assert.ok(e.pushVy>0);
 });
 
 test('turret copies cast expansion skills with their exclusive augments at the turret position',()=>{

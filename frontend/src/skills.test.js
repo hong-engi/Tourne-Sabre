@@ -40,7 +40,7 @@ test('HUD snapshots distinguish instant cast, cooldown, and ready with augmented
   expect(skillSnapshot(p,3400)[0].state).toBe('ready');
   p.augments=['haste','duration'];activate(p,'KeyE',1200);activate(p,'KeyW',1200);
   const bar=skillSnapshot(p,1300);
-  expect(bar[2].cooldown).toBe(4500);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
+  expect(bar[2].cooldown).toBe(4750);expect(bar[1].duration).toBe(4000);expect(bar[1].activeRemaining).toBe(3900);
 });
 test('Q whips one full turn in the reversed direction, then keeps the normal speed',()=>{
   const {Player}=require('./object');const {createSkills,activate,updateWeapon,Q_SPIN_MS}=require('./skills');
@@ -70,7 +70,7 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
   expect(activate(p,'KeyQ',0)).toBe('reverse');
   updateWeapon(p,150,0);
   expect(p.sw_h).toBeCloseTo(275);
-  expect(p.attackMultiplier).toBeCloseTo(2.25); // reverse ×1.5 × cyclone ×1.5
+  expect(p.attackMultiplier).toBeCloseTo(1.875); // reverse ×1.5 × cyclone ×1.25
   updateWeapon(p,300,0);
   expect(p.sw_h).toBeCloseTo(110);
   expect(p.attackMultiplier).toBe(1);
@@ -106,7 +106,7 @@ test('쌍검 reduces both swords to 75%, preserves other blades and restores the
     activate(p,'KeyQ',0);activate(p,'KeyW',0);activate(p,'KeyE',0);updateWeapon(p,100,0);
     expect(p.blades.find(b=>b.blade==='main').power).toBe(.75);
     expect(p.blades.find(b=>b.blade==='twin').power).toBe(.75);
-    expect(p.blades.find(b=>b.blade==='back').power).toBe(.6);
+    expect(p.blades.find(b=>b.blade==='back').power).toBe(.3);
     expect(p.attackMultiplier).toBeCloseTo(1.33*.75);
     expect(p.sw_speed).toBeCloseTo(Math.PI*1.5);
     updateWeapon(p,3000,0);

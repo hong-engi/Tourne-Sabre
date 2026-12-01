@@ -475,7 +475,7 @@ test('orb volley fires a remaining orb after a block, hits the first enemy once,
   assert.deepEqual(a.state(1000).projectiles.map(s=>[s.kind,s.owner]),[['guardianOrb','player']]);
   assert.equal(a.projectiles[0].y,77);
   a.stepProjectiles([p],1040,.7);
-  assert.equal(near.hp,493);
+  assert.equal(near.hp,496);
   assert.equal(far.hp,500);
   assert.equal(a.projectiles.length,0);
   const spare={...forward,blade:'orb-2'};

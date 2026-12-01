@@ -16,10 +16,10 @@ test('war banner strengthens attacks inside its expanded area until it expires',
  const banner=a.zones.find(z=>z.skill==='warBanner');
  assert.ok(banner);
  assert.equal(banner.r,340);
- assert.equal(a.skillBase({...p,x:300},rules.modifiers(p.augments),a.sk(a.combatState('p',1)),2000),13.5);
+ assert.equal(Math.round(a.skillBase({...p,x:300},rules.modifiers(p.augments),a.sk(a.combatState('p',1)),2000)*100)/100,11.8);
  const e=foe(a,p,0,-110);e.fixed=true;
  const swing={...p,poses:[{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]};
- assert.equal(a.attack(swing,1050).hits[0].damage,14);
+ assert.equal(a.attack(swing,1050).hits[0].damage,12);
  assert.equal(a.attack(swing,8050).hits[0].damage,10);
 });
 
@@ -64,7 +64,7 @@ test('oath augment keeps 1 health after a lethal hit, then heals half and waits 
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],1000)[0].amount,99);
  assert.equal(a.shapeIncoming([{...p,hp:1}],[{id:'p',amount:500,source:'x'}],8000).length,0,'still undying');
  let healed=0;for (let t=9000;t<=10000;t+=500) healed+=a.attack(p,t).heal||0;
- assert.equal(healed,50,'heals 50% when it ends');
+ assert.equal(healed,25,'heals 25% when it ends');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],20000)[0].amount,500,'150s interval');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:500,source:'x'}],151000)[0].amount,99,'ready again');
 });
@@ -81,7 +81,7 @@ test('king\'s march blades are only accepted while the periodic augment is activ
  const blade={blade:'sk-kingsMarch-0',sw_angle:-Math.PI/2,sw_r:40,sw_w:22,sw_h:50};
  a.attack({...p,poses:[blade]},1000);assert.equal(e.hp,1000,'not started');
  a.step([p],1100);e.x=100;e.y=0;
- const r=a.attack({...p,poses:[blade]},1400);assert.ok(r.hits.some(h=>h.blade==='sk-kingsMarch-0'&&h.damage===7));
+ const r=a.attack({...p,poses:[blade]},1400);assert.ok(r.hits.some(h=>h.blade==='sk-kingsMarch-0'&&h.damage===3));
  assert.equal(r.flags.kingsMarch,7000);
  const other=arena(),q=pl(['crossScar','giant','accel','thrust']),f=foe(other,q,100,0);f.fixed=true;
  other.step([q],1100);f.x=100;f.y=0;other.attack({...q,poses:[blade]},1400);assert.equal(f.hp,1000,'not owned');
@@ -109,10 +109,10 @@ test('life anchor drops below 40% health and, with causal knot, saves lethal hit
  assert.ok(!a.state(950).skillZones.some(z=>z.skill==='lifeAnchor'),'not below 40% yet');
  a.shapeIncoming([{...p,hp:50,x:300}],[{id:'p',amount:20,source:'x'}],1000);
  const out=a.shapeIncoming([{...p,hp:30}],[{id:'p',amount:999,source:'x'}],1500);
- assert.equal(out[0].amount,10,'down to 20%');assert.ok(a.playerCorrections.some(c=>c.dx===300));
+ assert.equal(out[0].amount,20,'down to 10%');assert.ok(a.playerCorrections.some(c=>c.dx===300));
  a.playerCorrections=[];
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],3000)[0].amount,999,'10s lock between saves');
- assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],12000)[0].amount,65,'knot: 35%');
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],12000)[0].amount,82,'knot: 18%');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:999,source:'x'}],30000)[0].amount,999,'knot is once per run');
 });
 test('life anchor appears as a timed cosmetic marker and disappears when consumed or expired',()=>{
@@ -128,9 +128,9 @@ test('life anchor appears as a timed cosmetic marker and disappears when consume
  assert.ok(!b.state(9100).skillZones.some(z=>z.skill==='lifeAnchor'),'expired markers are omitted');
 });
 
-test('xQ01 cuts reverse cooldown by 15%',()=>{
+test('xQ01 cuts reverse cooldown by 7.5%',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['xQ01']);
- assert.equal(rules.modifiers(p.augments).reverseCooldown,0.85);
+ assert.equal(rules.modifiers(p.augments).reverseCooldown,0.925);
  a.attack({...p,bursts:[cast('reverse',{bladeAngle:1.2,spinDirection:-1})]},1000);
  assert.equal(a.zones.some(z=>z.tag==='afterSpin'),false);
 });
@@ -223,7 +223,7 @@ test('spell and skill hooks: time shell on heal, fortress shield on giant, phoen
  const a=arena(),p=pl(['giant','boomerang','accel','thrust'],['timeShell','fortress','phoenix','stormTrail'],['ghost','heal']);
  a.attack(p,900);a.castSpell(p,'heal',1000);
  const r=a.attack({...p,bursts:[cast('giant'),cast('boomerang'),cast('ghost')]},1000);
- assert.ok(r.shield>=25,'fortress shield');
+ assert.ok(r.shield>=13,'fortress shield');
  assert.equal(a.zones.filter(z=>z.skill==='phoenix').length,3);
  const state=a.attackState.get('p');assert.ok(state.sk.record&&state.sk.record.until===4000,'time shell');
  assert.ok(state.sk.trail&&state.sk.trail.until>1000,'storm trail');
@@ -252,14 +252,14 @@ test('thorn cloak cuts one hit by 90% every 3s and lobs a blade at every nearby 
  const a=arena(),p=pl(['crossScar','giant','accel','thrust'],['thornCloak']);const e=foe(a,p,80,0),f=foe(a,p,-200,0);a.attack(p,900);
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1000)[0].amount,4);
  assert.equal(1000-e.hp,0,'blade still in the air');
- a.step([p],1500);assert.equal(1000-e.hp,10);assert.equal(1000-f.hp,10);
+ a.step([p],1500);assert.equal(1000-e.hp,5);assert.equal(1000-f.hp,5);
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],2000)[0].amount,40,'3s apart');
 });
 test('magnet leap lands once per turret with a shove',()=>{
  const a=arena(),p=pl(['turret','giant','accel','thrust'],['magnetLeap']);const e=foe(a,p,60,0);e.fixed=false;
  a.attack({...p,bursts:[cast('turret')]},1000);
  a.attack({...p,bursts:[{kind:'recast',id:'turret',leap:true,x:0,y:0,ox:200,oy:0,dx:0,dy:-1}]},1500);
- a.step([p],1520);assert.equal(1000-e.hp,12);assert.ok(e.pushVx>100,'pushed outward');
+ a.step([p],1520);assert.equal(1000-e.hp,6);assert.ok(e.pushVx>100,'pushed outward');
  a.attack({...p,bursts:[{kind:'recast',id:'turret',leap:true,x:0,y:0,ox:200,oy:0,dx:0,dy:-1}]},1800);
  assert.equal(a.zones.filter(z=>z.skill==='magnetLeap'&&z.tag==='land').length,1,'once per turret');
 });
@@ -271,38 +271,38 @@ test('magnet leap cuts enemies on the path from the take-off point to the turret
  a.step([p],1520);
  assert.ok(mid.hp<1000,'enemy on the leap line is hit');assert.equal(off.hp,1000,'enemy off the line is untouched');
 });
-test('xW01 giantBack deals 200% attack power at full 70% scaled length',()=>{
+test('xW01 giantBack deals 100% attack power at full 70% scaled length',()=>{
  const a=arena(),p=pl(['giant','accel','reverse','thrust'],['xW01','colossus']);
  p.sw_h=264;
  const e=foe(a,p,0,200);e.fixed=true;
  a.attack({...p,bursts:[cast('giant')]},1000);
- const back={blade:'sk-giantBack-0',sw_angle:Math.PI,sw_r:15+264*.35,sw_w:58,sw_h:264*.7,power:2};
+ const back={blade:'sk-giantBack-0',sw_angle:Math.PI,sw_r:15+264*.35,sw_w:58,sw_h:264*.7,power:1};
  const r=a.attack({...p,poses:[back]},1100);
- assert.ok(r.hits.some(h=>h.blade==='sk-giantBack-0'&&h.damage===20),'200% base damage at scaled length');
+ assert.ok(r.hits.some(h=>h.blade==='sk-giantBack-0'&&h.damage===10),'100% base damage at scaled length');
 });
-test('endlessDance refunds 2s from all equipped QWER skills',()=>{
+test('endlessDance refunds 1s from all equipped QWER skills',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['endlessDance']);
  a.attack({...p,bursts:[cast('reverse')]},1000);
  a.attack({...p,bursts:[cast('giant')]},1500);
  const r=a.attack({...p,bursts:[cast('accel')]},2000);
- assert.ok(r.refunds.some(x=>x.allSkills&&x.ms===2000),'refunds all equipped skills by 2s');
+ assert.ok(r.refunds.some(x=>x.allSkills&&x.ms===1000),'refunds all equipped skills by 1s');
  assert.equal(r.flags.dance,4000);
  const sk=a.attackState.get('p').sk;
- assert.equal(sk.castAt.giant,-500,'server castAt shifted by 2s');
- assert.equal(sk.castAt.accel,0,'server castAt shifted by 2s');
+ assert.equal(sk.castAt.giant,500,'server castAt shifted by 1s');
+ assert.equal(sk.castAt.accel,1000,'server castAt shifted by 1s');
 });
-test('xW07 reflects 400% damage with -30% cooldown and no heal',()=>{
+test('xW07 reflects 200% damage with -15% cooldown and no heal',()=>{
  const spec=rules.specFor('mirrorShield',['xW07']);
- assert.equal(spec.cooldown,Math.round(13000*.7));
+ assert.equal(spec.cooldown,Math.round(13000*.85));
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['xW07'],['mirrorShield','heal']);
  const e=foe(a,p,200,0);e.fixed=true;
  a.attack({...p,bursts:[cast('mirrorShield')]},1000);
  const s=a.addShot(e,{kind:'orb',x:60,y:0,vx:-100,vy:0,r:8,damage:10,until:5000});
  a.step([p],1050);
- assert.equal(s.owner,'player');assert.equal(s.damage,40,'400% of base 10');
+ assert.equal(s.owner,'player');assert.equal(s.damage,20,'200% of base 10');
  assert.equal(a.attack(p,1100).heal,0,'no heal on reflect');
 });
-test('healToHarm grants 300% damage for 2s on non-vampire heal only, with no 5s ICD',()=>{
+test('healToHarm grants 200% damage for 2s on non-vampire heal only, with no 5s ICD',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['healToHarm','vampire'],['blink','heal']);
  p.hp=50;
  const e1=foe(a,p,0,-90,1);
@@ -311,9 +311,9 @@ test('healToHarm grants 300% damage for 2s on non-vampire heal only, with no 5s 
  assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},1200).hits[0].damage,10,'vampire kill heal does not trigger healToHarm');
  a.castSpell(p,'heal',2000);
  a.attack(p,3000); // first HoT tick heals -> activates 2s 300% buff
- assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},3500).hits[0].damage,30,'300% damage during 2s window');
+ assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},3500).hits[0].damage,20,'200% damage during 2s window');
  a.attack(p,4000); // second HoT tick refreshes window with no 5s ICD
- assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},4500).hits[0].damage,30,'refreshed without 5s ICD');
+ assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},4500).hits[0].damage,20,'refreshed without 5s ICD');
  // Drain remaining HoT ticks and check expiration >2s after the final tick.
  a.attackState.get('p').sk.hot=null;
  assert.equal(a.attack({...p,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]},6500).hits[0].damage,10,'expired after 2s');
