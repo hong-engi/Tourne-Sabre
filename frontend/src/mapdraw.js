@@ -1,3 +1,6 @@
+import smithUrl from './assets/pixel/smith.png';
+import bogrootUrl from './assets/pixel/bogroot.png';
+import saplingUrl from './assets/pixel/sapling.png';
 import {effectArt} from './effectArt';
 import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
@@ -149,6 +152,9 @@ Object.entries({
   knightCast: knightCastUrl, knightFall: knightFallUrl,
   knightDash: knightDashUrl, knightHurt: knightHurtUrl,
   enemy: enemyUrl, sabre: sabreUrl, duelistSabre: duelistSabreUrl, turretBase: turretBaseUrl, floor: floorUrl,
+  smith: smithUrl,
+  bogroot: bogrootUrl,
+  sapling: saplingUrl,
   charger: chargerUrl, stalker: stalkerUrl, bomber: bomberUrl, spitter: spitterUrl,
   splitter: splitterUrl, mite: miteUrl,
   shellback: shellbackUrl, lancer: lancerUrl, lancerSpear: lancerSpearUrl, flea: fleaUrl,

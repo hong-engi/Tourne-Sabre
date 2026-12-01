@@ -3,6 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { originalPath } = require('./originals');
 
 const ROOT = path.resolve(__dirname, '../..');
 const PLAN_DIR = path.join(ROOT, 'frontend/art-source/effect-image-plan');
@@ -48,6 +49,7 @@ function safeFileResponse(req, res, filePath, extraHeaders = {}) {
 
 function createServer(options = {}) {
   const planDir = path.resolve(options.planDir || PLAN_DIR);
+  const pixelDir = options.pixelDir;
   const server = http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       send(res, 405, 'Method not allowed', { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
@@ -112,6 +114,25 @@ function createServer(options = {}) {
         try { item = JSON.parse(raw).find((entry) => entry.id === id && entry.reference === `references/${id}.png`); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
         if (!item) { send(res, 404, 'Not found'); return; }
         safeFileResponse(req, res, path.join(planDir, 'references', `${id}.png`), { 'Cache-Control': 'no-store' });
+      });
+      return;
+    }
+
+    const originalMatch = /^\/originals\/([^/]+)\.png$/.exec(pathname);
+    if (originalMatch) {
+      let id;
+      try { id = decodeURIComponent(originalMatch[1]); } catch (_error) { send(res, 404, 'Not found'); return; }
+      if (!SAFE_ID.test(id)) { send(res, 404, 'Not found'); return; }
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (error, raw) => {
+        if (error) { send(res, 500, 'Manifest unavailable'); return; }
+        let item;
+        try { item = JSON.parse(raw).find((entry) => entry.id === id); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
+        const filePath = originalPath(item, planDir, pixelDir);
+        if (!filePath) { send(res, 404, 'Not found'); return; }
+        safeFileResponse(req, res, filePath, {
+          'Cache-Control': 'no-store',
+          'Content-Disposition': `inline; filename="${item.animation_source.split('/').pop()}"`
+        });
       });
       return;
     }

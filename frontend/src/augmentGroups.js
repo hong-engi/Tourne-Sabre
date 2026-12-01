@@ -90,14 +90,16 @@ function upgradeLines(items){
 
 // [{key,title,items}] in display order; empty groups are dropped. The skill view
 // lists a card under every skill it needs.
-function groupAugments(items,sort,rules){
+function groupAugments(items,sort,rules,synergyOpts){
   const rest=(title,groups)=>({key:'rest',title,items:items.filter(i=>!groups.some(g=>g.items.includes(i)))});
   let groups;
   if(sort==='concept'){
     groups=CONCEPTS.map(([key,title],n)=>({key,title,items:items.filter(i=>conceptRank(i.id)===n)}));
     groups.push(rest('미분류',groups));
   }else if(sort==='synergy'){
-    groups=rules.SYNERGIES.map(s=>({key:s.id,title:s.name,items:items.filter(i=>rules.synergiesOf(i.id).includes(s.id))}));
+    const list=(synergyOpts&&synergyOpts.synergies)||rules.SYNERGIES;
+    const ofId=(synergyOpts&&synergyOpts.synergiesOf)||rules.synergiesOf;
+    groups=list.map(s=>({key:s.id,title:s.name,description:s.description||'',custom:!!s.custom,color:s.color||'',items:items.filter(i=>ofId(i.id).includes(s.id))}));
     groups.push(rest('공용',groups));
   }else if(sort==='skill'){
     groups=rules.SKILLS.concat(rules.SPELLS).map(s=>({key:s.id,title:s.name,items:items.filter(i=>i.requires.includes(s.id))}));
@@ -109,7 +111,7 @@ function groupAugments(items,sort,rules){
   }else{
     groups=TIER_ORDER.map(t=>({key:t,title:rules.TIERS.find(x=>x.id===t).name,items:items.filter(i=>i.tier===t)}));
   }
-  return groups.filter(g=>g.items.length).map(g=>Object.assign(g,{items:g.items.slice().sort(byTier)}));
+  return groups.filter(g=>g.items.length||g.custom).map(g=>Object.assign(g,{items:g.items.slice().sort(byTier)}));
 }
 
 // Related augments for one card, grouped by the reason they are related.

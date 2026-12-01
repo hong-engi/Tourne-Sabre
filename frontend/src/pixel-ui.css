@@ -264,8 +264,7 @@ h1 em { font-style: normal; }
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo) !important;
 }
-.scoreboard-handle { --frame: #5f8a72; --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
-.scoreboard-handle:hover, .scoreboard-handle-open { --frame: #eacb79; }
+.scoreboard-handle { --frame: #eacb79; --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
 .scoreboard-handle:active { transform: translateX(var(--px)); }
 .scoreboard-handle-open:active { transform: translateX(calc(-1 * var(--px))); }
 @media(max-width: 1020px) {

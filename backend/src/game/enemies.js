@@ -279,6 +279,7 @@ class EnemyArena {
     this.enemies = [];
     this.projectiles = [];
     this.blasts = [];
+    this.renderZones=[];
     this.orbs = [];
     this.nextCaptureOrbAt = 0;
     this.sequence = 0;
@@ -373,7 +374,7 @@ class EnemyArena {
   debugJumpTo(threat,now){
     if (this.mode!=='pve') return false;
     const level=Math.max(1,Math.floor(Number(threat)||1));
-    this.enemies=[];this.projectiles=[];this.hazards=[];this.blasts=[];this.zones=[];this.walls=[];this.decoys=[];
+    this.enemies=[];this.projectiles=[];this.hazards=[];this.blasts=[];this.zones=[];this.renderZones=[];this.boulders=[];this.walls=[];this.decoys=[];
     this.bossRing=null;this.bossDelay=null;this.bleeds.clear();
     this.startedAt=now-(level-1)*PVE_WAVE_MS+DEBUG_LEAD_MS;
     this.encounters=new Set();
@@ -2513,6 +2514,17 @@ class EnemyArena {
     }
     if (now<(e.exhaustUntil||0)) row.exhausted=true;
     if (now<(e.commandMarkUntil||0)) row.commandMarked=true;
+    const remaining=until=>Math.max(0,Math.round(until-now));
+    if (e.magUntil>now) row.magnetizedLeft=remaining(e.magUntil);
+    if (e.guardBrokenUntil>now) row.guardBrokenLeft=remaining(e.guardBrokenUntil);
+    if (e.bossStaggerUntil>now) row.bossStaggerLeft=remaining(e.bossStaggerUntil);
+    if (e.superconductUntil>now) row.superconductLeft=remaining(e.superconductUntil);
+    if (e.superconductContactUntil>now) row.superconductContactLeft=remaining(e.superconductContactUntil);
+    if (e.snowman&&e.snowman.until>now) row.snowmanLeft=remaining(e.snowman.until);
+    const staggerStarts=[];
+    if(e.guardBrokenUntil>now&&Number.isFinite(e.guardBrokenAt))staggerStarts.push(e.guardBrokenAt);
+    if(e.bossStaggerUntil>now&&Number.isFinite(e.bossStaggerAt))staggerStarts.push(e.bossStaggerAt);
+    if (staggerStarts.length) row.staggerAge=Math.max(0,Math.round(now-Math.max(...staggerStarts)));
     if (e.type==='bomber'&&e.phase==='fuse') {row.fuseLeft=Math.round(Math.max(0,e.phaseUntil-now));row.fuseTotal=BOMB_FUSE_MS;}
     if (e.type==='shellback'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
     if (e.type==='flea'&&e.phase==='leap'&&e.phaseUntil>e.leapStart) {
@@ -2544,7 +2556,10 @@ class EnemyArena {
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
+        mine:!!z.mine,moving:!!(z.flight&&!z.landed),landed:!!z.landed,flightProgress:z.flight?Math.max(0,Math.min(1,z.flight.traveled/Math.max(1,z.flight.range))):undefined,
         echo:z.echo||null,follow:z.follow&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.tag==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;})
+        .concat((this.boulders||[]).map((b,i)=>{const v=V.giantBoulder;return {id:`boulder-${b.id||i}`,owner:b.owner,skill:'giantBoulder',kind:'circle',tag:'giantBoulder',renderOnly:1,x:wire(b.x),y:wire(b.y),r:v.radius,moving:1,vx:wire(b.dx*v.speed/1000),vy:wire(b.dy*v.speed/1000),age:Math.max(0,Math.round(now-(b.born||now))),left:Math.max(0,Math.round((v.range-b.traveled)/v.speed*1000))};}))
+        .concat((this.renderZones||[]).filter(z=>z.until>now).map(z=>compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.kind||'circle',tag:z.tag,renderOnly:1,x:z.x,y:z.y,r:z.r,age:Math.max(0,Math.round(now-z.born)),left:Math.max(0,Math.round(z.until-now)),variant:z.variant})))
         .concat([...this.attackState.entries()].flatMap(([owner,state])=>{
           const anchor=state.sk&&state.sk.anchor;
           if(!anchor||anchor.until<=now)return [];
@@ -2553,7 +2568,7 @@ class EnemyArena {
         })),
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
       decoys:this.decoys.filter(d=>!d.hidden).map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined})),
-      orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
+      orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,mystery:o.mystery||undefined,vending:o.vending||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
       physics:Object.fromEntries(this.physicsLedger||[]),
       ...(this.bossRing?{bossRing:{x:wire(this.bossRing.x),y:wire(this.bossRing.y),r:wire(this.bossRingRadius(now)),to:this.bossRing.r}}:{})};
   }

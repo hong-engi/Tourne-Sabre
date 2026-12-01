@@ -1,12 +1,14 @@
 Tourne-Sabre 외부 생성 요청 · 뿌리 왕관·늪지 뿌리괴 · 늪 가장자리
 
-첨부할 레퍼런스: 118-root-bog-ripple-animation.png (이 TXT 기준 ../references/ 폴더)
+[첨부 이미지 두 장]
+첨부 1. 스타일 참고판 118-root-bog-ripple-animation.png
+첨부 2. 애니메이션할 원본 root-bog.png
+두 번째 그림에서 실루엣·팔레트·장비·시점을 유지합니다. 첫 번째 그림은 게임의 픽셀 스타일과 사용 맥락을 보여 줍니다.
 
 [레퍼런스 해석]
 프로토타입 참고. 늪지 뿌리괴의 질감은 뿌리 왕관을 참조합니다. 넓고 읽기 쉬운 기존 늪의 중심은 비워 두고, 가장자리 진흙과 작은 녹갈색 거품만 움직입니다.
 - 시전자 / 사용자 · 뿌리 왕관 · 실제 시전자 (rootcrown.png)
 - 기존 형태·재질 · 뿌리선의 목질 · 뿌리괴 참고 (effects/root-strand.png)
-- 기존 형태·재질 · 기존 늪 · 형태와 색 (effects/root-bog.png)
 - 기존 형태·재질 · 작은 기포 · 크기와 밀도 (effects/18-poison-bubble.png)
 
 [제작물]

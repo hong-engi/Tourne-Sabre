@@ -1,5 +1,7 @@
-import React,{useState,useRef,useEffect} from 'react';
+import React,{useState,useRef,useEffect,useCallback} from 'react';
+import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
+import SynergyIcon from './synergyArt';
 const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
@@ -46,39 +48,92 @@ function isTouchUi(){
   if(typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(hover: none)').matches)return true;
   return false;
 }
-
-export function SynergyBar({owned=[]}){
+function anchorPopup(el,width,estHeight=160){
+  if(!el||!el.getBoundingClientRect)return null;
+  const rect=el.getBoundingClientRect();
+  const vw=typeof window!=='undefined'?window.innerWidth:1024;
+  const vh=typeof window!=='undefined'?window.innerHeight:768;
+  const boxW=Math.min(width,vw-24);
+  const left=Math.max(12,Math.min(rect.left,vw-boxW-12));
+  const above=rect.bottom+estHeight>vh&&rect.top>estHeight;
+  return {left,top:above?rect.top-8:rect.bottom+8,above};
+}
+function useAnchoredPopup(width,estHeight=160){
   const [selectedId,setSelectedId]=useState(null);
   const [hoveredId,setHoveredId]=useState(null);
+  const [pos,setPos]=useState(null);
+  const rootRef=useRef(null);
+  const popupRef=useRef(null);
+  const anchorRefs=useRef({});
+  const openId=selectedId||hoveredId;
+  const setAnchorRef=useCallback(id=>el=>{
+    if(el)anchorRefs.current[id]=el;
+    else delete anchorRefs.current[id];
+  },[]);
+  useEffect(()=>{
+    if(!openId){setPos(null);return undefined;}
+    const update=()=>setPos(anchorPopup(anchorRefs.current[openId],width,estHeight));
+    update();
+    window.addEventListener('scroll',update,true);
+    window.addEventListener('resize',update);
+    return()=>{
+      window.removeEventListener('scroll',update,true);
+      window.removeEventListener('resize',update);
+    };
+  },[openId,width,estHeight]);
+  useEffect(()=>{
+    if(!selectedId)return undefined;
+    const onDown=e=>{
+      if(rootRef.current?.contains(e.target)||popupRef.current?.contains(e.target))return;
+      setSelectedId(null);setHoveredId(null);
+    };
+    const onKey=e=>{
+      if(e.key==='Escape'){e.stopPropagation();setSelectedId(null);setHoveredId(null);}
+    };
+    window.addEventListener('pointerdown',onDown);
+    window.addEventListener('keydown',onKey,true);
+    return()=>{
+      window.removeEventListener('pointerdown',onDown);
+      window.removeEventListener('keydown',onKey,true);
+    };
+  },[selectedId]);
+  return {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef};
+}
+
+export function SynergyBar({owned=[]}){
+  const {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef}=useAnchoredPopup(360,220);
   const list=activeSynergies(owned);
   if(!list.length)return null;
-  const openId=selectedId||hoveredId;
   const openEntry=list.find(e=>e.synergy.id===openId)||null;
-  return <section className="synergy-bar" aria-label="시너지 현황" onMouseLeave={()=>setHoveredId(null)}>
+  return <section ref={rootRef} className="synergy-bar" aria-label="시너지 현황" onMouseLeave={()=>setHoveredId(null)}>
     <div className="synergy-bar-row">
       <span className="synergy-bar-label">시너지 현황</span>
       <div className="synergy-bar-chips">
         {list.map(({synergy,count,tier,nextTier})=>{
           const cap=nextTier||synergy.tiers[synergy.tiers.length-1];
           const isOpen=openId===synergy.id;
-          return <button key={synergy.id} type="button"
+          return <button key={synergy.id} ref={setAnchorRef(synergy.id)} type="button"
             className={`synergy-chip${tier>=2?' synergy-chip-active':''}${isOpen?' synergy-chip-open':''}`}
             style={{'--synergy-color':synergy.color}}
             aria-pressed={selectedId===synergy.id}
             onMouseEnter={()=>setHoveredId(synergy.id)}
+            onMouseLeave={()=>setHoveredId(cur=>cur===synergy.id?null:cur)}
             onFocus={()=>setHoveredId(synergy.id)}
             onBlur={()=>setHoveredId(cur=>cur===synergy.id?null:cur)}
             onClick={()=>setSelectedId(cur=>cur===synergy.id?null:synergy.id)}>
-            <span className="synergy-chip-dot"/>
+            <SynergyIcon id={synergy.id} className="synergy-chip-icon"/>
             <span className="synergy-chip-name">{synergy.name}</span>
             <span className="synergy-chip-count">{count}/{cap}</span>
           </button>;
         })}
       </div>
     </div>
-    {openEntry&&<div className="synergy-detail" style={{'--synergy-color':openEntry.synergy.color}}>
+    {openEntry&&pos&&createPortal(<div ref={popupRef}
+      className={`synergy-detail${pos.above?' above':''}${selectedId?' pinned':''}`}
+      style={{left:pos.left,top:pos.top,'--synergy-color':openEntry.synergy.color}}
+      role={selectedId?'region':'tooltip'} aria-label={`${openEntry.synergy.name} 시너지 효과`}>
       <div className="synergy-detail-head">
-        <span className="synergy-chip-dot"/>
+        <SynergyIcon id={openEntry.synergy.id} className="synergy-detail-icon"/>
         <span className="synergy-detail-name">{openEntry.synergy.name}</span>
         <span className="synergy-detail-count">{openEntry.count}개 활성</span>
       </div>
@@ -91,7 +146,7 @@ export function SynergyBar({owned=[]}){
           </li>;
         })}
       </ul>
-    </div>}
+    </div>,document.body)}
   </section>;
 }
 
@@ -157,14 +212,14 @@ function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier
       <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     </span>
     {triggers.length>0&&<span className="augment-card-triggers">
-      {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}>{t.synergy.name} {t.tier}세트!</span>)}
+      {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}><SynergyIcon id={t.synergy.id} className="augment-trigger-icon"/>{t.synergy.name} {t.tier}세트!</span>)}
     </span>}
     <span className="augment-card-description">{augment.description}</span>
     <span className="augment-card-bottom">
       {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
       <span className="augment-card-synergies">
         {syns.length>0
-          ? syns.map(s=><span key={s.id} className="augment-synergy-badge" style={{'--synergy-color':s.color}}><span className="augment-synergy-dot"/>{s.name}</span>)
+          ? syns.map(s=><span key={s.id} className="augment-synergy-badge" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)
           : <span className="augment-synergy-common">공용</span>}
       </span>
     </span>
@@ -174,27 +229,43 @@ function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier
 const ARROWS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 
 export function OwnedAugments({owned=[],compact=false}){
-  const [hover,setHover]=useState(null);
+  const {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef}=useAnchoredPopup(300,140);
   const list=[...new Set(owned)].map(find).filter(Boolean);
   const style=a=>({'--tier-color':tierOf(a.tier).color});
   const count=a=>{
     const max=stackMax(a);
     return max>1?<span className="augment-owned-count"><StackSlots count={rank(owned,a.id)} max={max} small/></span>:null;
   };
-  // While choosing, owned augments shrink to one-line chips; details show on hover.
+  // While choosing, owned augments shrink to one-line chips; details show in a floating popup.
   if(compact){
-    const shown=hover&&find(hover);
-    return <section className="augment-owned-list" aria-label="보유 증강" onMouseLeave={()=>setHover(null)}>
+    const shown=openId&&find(openId);
+    const shownSyns=shown?synergiesFor(shown.id):[];
+    return <section ref={rootRef} className="augment-owned-list" aria-label="보유 증강" onMouseLeave={()=>setHoveredId(null)}>
       <h3>보유 증강 <span>{owned.length}</span></h3>
       <ul className="augment-chips">{list.map(a=>{
         const syns=synergiesFor(a.id);
-        return <li key={a.id} className="augment-chip" style={style(a)} title={a.description} onMouseEnter={()=>setHover(a.id)} onClick={()=>setHover(cur=>cur===a.id?null:a.id)}>
+        return <li key={a.id} ref={setAnchorRef(a.id)} className={`augment-chip${openId===a.id?' augment-chip-open':''}`} style={style(a)}
+          onMouseEnter={()=>setHoveredId(a.id)}
+          onMouseLeave={()=>setHoveredId(cur=>cur===a.id?null:cur)}
+          onClick={()=>setSelectedId(cur=>cur===a.id?null:a.id)}>
           {syns.length>0
-            ? syns.map(s=><span key={s.id} className="augment-chip-dot" style={{'--synergy-color':s.color}}/>)
+            ? syns.map(s=><SynergyIcon key={s.id} id={s.id} className="augment-chip-icon"/>)
             : <span className="augment-chip-dot augment-chip-dot-common"/>}
           {a.name}{count(a)}</li>;
       })}</ul>
-      <p className="augment-chip-detail">{shown?<><b>{shown.name}</b> {shown.description}</>:'증강을 누르거나 마우스를 올리면 효과가 보여요'}</p>
+      {shown&&pos&&createPortal(<div ref={popupRef}
+        className={`augment-chip-popup${pos.above?' above':''}${selectedId?' pinned':''}`}
+        style={{left:pos.left,top:pos.top,'--tier-color':tierOf(shown.tier).color}}
+        role={selectedId?'region':'tooltip'} aria-label={shown.name}>
+        <div className="augment-chip-popup-head">
+          <span className="augment-chip-popup-name">{shown.name}</span>
+          {count(shown)}
+          {shownSyns.length>0&&<span className="augment-owned-badges">
+            {shownSyns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
+          </span>}
+        </div>
+        <p className="augment-chip-popup-desc">{shown.description}</p>
+      </div>,document.body)}
     </section>;
   }
   const groups=SYNERGIES.map(s=>({id:s.id,name:s.name,color:s.color,items:list.filter(a=>synergiesOf(a.id)[0]===s.id)}))
@@ -211,7 +282,7 @@ export function OwnedAugments({owned=[],compact=false}){
             <span className="augment-owned-head">
               <span className="augment-owned-name">{a.name}{count(a)}</span>
               {syns.length>1&&<span className="augment-owned-badges">
-                {syns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><span className="augment-synergy-dot"/>{s.name}</span>)}
+                {syns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
               </span>}
             </span>
             <span className="augment-owned-desc">{a.description}</span>
@@ -273,13 +344,8 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   function handleSkillHover(def,isAcquire,color,el){
     if(!el||!el.getBoundingClientRect)return;
     const anchor=el.closest('.augment-card-skill-row')?.querySelector('.augment-skill-mark')||el;
-    const rect=anchor.getBoundingClientRect();
-    const tipW=270;
-    const vw=typeof window!=='undefined'?window.innerWidth:1024;
-    const vh=typeof window!=='undefined'?window.innerHeight:768;
-    const left=Math.max(12,Math.min(rect.left,vw-tipW-12));
-    const above=rect.bottom+150>vh&&rect.top>160;
-    setSkillTip({def,isAcquire,color,left,top:above?rect.top-8:rect.bottom+8,above});
+    const pos=anchorPopup(anchor,270,150);
+    if(pos)setSkillTip({def,isAcquire,color,...pos});
   }
   function renderChoices(row){
     return <div className="augment-offer" style={{'--columns':Math.min(row.length,4)}}>{row.map(({id,index,acquisition})=>{

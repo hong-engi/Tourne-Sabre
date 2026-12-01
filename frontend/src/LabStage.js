@@ -66,7 +66,7 @@ export const LabPortrait=React.memo(function LabPortrait({info,width,height}){
 });
 
 // Fullscreen live arena canvas for the single selected enemy at 60fps.
-export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cameraMode,playable,meRef,keysRef,label,hint=DEFAULT_HINT}){
+export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cameraMode,playable,meRef,keysRef,label,hint=DEFAULT_HINT,children}){
   const wrapRef=useRef(null);
   const canvasRef=useRef(null);
   useEffect(()=>{
@@ -150,12 +150,12 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
   return <div className="lab-stage" ref={wrapRef}>
     <canvas ref={canvasRef} className="lab-stage-canvas" aria-label={label||`${ENEMY_NAMES[type]||type} 실시간 전투`}/>
     {playable&&hint&&<div className="lab-controls-hint">{hint}</div>}
+    {children}
   </div>;
 });
 
 
-// Collapsible sidebar section; open/closed is remembered per id so the memo
-// box stays easy to reach (training setup, stats and patterns start folded).
+// Open/closed is remembered per id so the memo box stays easy to reach.
 export function LabFold({id,title,children,defaultOpen=false}){
   const key=`lab-fold-${id}`;
   const [open,setOpen]=useState(()=>{

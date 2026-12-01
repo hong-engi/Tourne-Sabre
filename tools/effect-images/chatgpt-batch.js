@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const { execFileSync } = require('node:child_process');
+const { originalPath } = require('./originals');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const PLAN_DIR = path.join(REPO_ROOT, 'frontend', 'art-source', 'effect-image-plan');
@@ -239,6 +240,9 @@ function selectTargets(manifest, opts) {
 
     const promptPath = path.join(PLAN_DIR, item.prompt);
     const refPath = path.join(PLAN_DIR, item.reference);
+    const animationPath = item.animation_source
+      ? originalPath(item, PLAN_DIR, path.join(REPO_ROOT, 'frontend', 'src', 'assets', 'pixel'))
+      : null;
     const outputPath = path.join(SOURCES_DIR, `${item.id}.png`);
 
     if (!fs.existsSync(promptPath)) {
@@ -249,13 +253,16 @@ function selectTargets(manifest, opts) {
       console.warn(`[건너뜀] 레퍼런스 파일 없음: ${item.id} (${refPath})`);
       continue;
     }
+    if (item.animation_source && !animationPath) {
+      throw new Error(`필수 원본 이미지를 찾거나 허용 경로로 확인하지 못했습니다: ${item.id} (${item.animation_source})`);
+    }
 
     if (!opts.overwrite && !opts.sendOnly && fs.existsSync(outputPath)) {
       skippedExisting.push(item.id);
       continue;
     }
 
-    selected.push({ item, promptPath, refPath, outputPath });
+    selected.push({ item, promptPath, refPath, animationPath, outputPath });
     if (selected.length >= opts.limit) break;
   }
 
@@ -357,31 +364,42 @@ async function ensureReadyForPrompt(page, targetUrl) {
   }
 }
 
-async function hasAttachmentInComposer(composer) {
-  return composer.evaluate((el) => {
-    const form = el.closest('form') || el.parentElement?.parentElement || document;
+async function countAttachmentsInComposer(composer, strict = false) {
+  return composer.evaluate((el, strictCount) => {
+    const form = el.closest('form') || el.parentElement?.parentElement || (strictCount ? null : document);
+    if (!form) return 0;
     const imgs = Array.from(form.querySelectorAll('img')).filter((img) => {
       const rect = img.getBoundingClientRect();
-      return rect.width >= 20 && rect.height >= 20;
+      if (rect.width < 20 || rect.height < 20) return false;
+      return !strictCount || /^(blob:|data:image\/)/.test(img.src)
+        || /첨부|uploaded image|user attachment/i.test(img.alt)
+        || Boolean(img.closest('[data-testid*="attachment"]'));
     });
-    if (imgs.length > 0) return true;
-
-    const removeBtn = form.querySelector(
-      'button[aria-label*="Remove"], button[aria-label*="Delete"], button[aria-label*="제거"], button[aria-label*="삭제"], [data-testid*="attachment"]'
-    );
-    return Boolean(removeBtn);
-  }).catch(() => false);
+    if (!strictCount) {
+      return imgs.length || Number(Boolean(form.querySelector(
+        'button[aria-label*="Remove"], button[aria-label*="Delete"], button[aria-label*="제거"], button[aria-label*="삭제"], [data-testid*="attachment"]'
+      )));
+    }
+    const removeButtons = Array.from(form.querySelectorAll('button[aria-label]')).filter((button) => {
+      const label = button.getAttribute('aria-label') || '';
+      return /^(Remove|Delete)\b|(제거|삭제)$/i.test(label.trim()) && button.getClientRects().length > 0;
+    });
+    return Math.max(imgs.length, removeButtons.length);
+  }, strict).catch(() => 0);
 }
 
-async function waitForAttachmentPreview(composer, timeoutMs = 5000) {
+async function waitForAttachmentCount(composer, expected, timeoutMs = 5000, strict = false) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (await hasAttachmentInComposer(composer)) {
-      return true;
-    }
+    const count = await countAttachmentsInComposer(composer, strict);
+    if (strict ? count === expected : count >= expected) return true;
     await sleep(250);
   }
   return false;
+}
+
+async function waitForAttachmentPreview(composer, timeoutMs = 5000) {
+  return waitForAttachmentCount(composer, 1, timeoutMs);
 }
 
 // Playwright's click() waits for two identical requestAnimationFrame rects ("stable"). When the
@@ -478,7 +496,48 @@ async function dropImageOntoComposer(composer, refPath) {
   }, { b64: base64, name: fileName });
 }
 
-async function attachReferenceImage(page, composer, refPath) {
+async function attachReferenceImages(page, composer, imagePaths) {
+  if (imagePaths.length > 1) {
+    const clearAttachments = async () => {
+      await clearComposer(composer);
+      if (await countAttachmentsInComposer(composer, true)) {
+        throw new Error('기존 첨부가 입력창에 남아 있어 전송을 중단했습니다.');
+      }
+    };
+    await clearAttachments();
+    const formInputs = page.locator('form input[type="file"]');
+    const formCount = await formInputs.count();
+    for (let i = 0; i < formCount; i += 1) {
+      const accept = (await formInputs.nth(i).getAttribute('accept').catch(() => '')) || '';
+      if (accept.includes('audio')) continue;
+      await formInputs.nth(i).setInputFiles(imagePaths).catch(() => {});
+      if (await waitForAttachmentCount(composer, imagePaths.length, 5000, true)) return;
+      await clearAttachments();
+    }
+
+    const attachBtn = await findVisibleLocator(page, ATTACH_BUTTON_SELECTORS, 2500);
+    if (attachBtn) {
+      const chooserPromise = page.waitForEvent('filechooser', { timeout: 6000 }).catch(() => null);
+      await attachBtn.click({ timeout: 3000 }).catch(() => attachBtn.evaluate((b) => b.click()).catch(() => {}));
+      const chooser = await chooserPromise;
+      if (chooser) {
+        await chooser.setFiles(imagePaths).catch(() => {});
+        if (await waitForAttachmentCount(composer, imagePaths.length, 5000, true)) return;
+        await clearAttachments();
+      }
+    }
+
+    for (let i = 0; i < imagePaths.length; i += 1) {
+      await pasteImageIntoComposer(composer, imagePaths[i]).catch(() => {});
+      if (!(await waitForAttachmentCount(composer, i + 1, 5000, true))) {
+        await clearComposer(composer);
+        throw new Error(`이미지 ${i + 1}/${imagePaths.length}개를 붙여넣은 뒤 첨부 개수가 확인되지 않아 전송을 중단했습니다.`);
+      }
+    }
+    return;
+  }
+
+  const refPath = imagePaths[0];
   // 1) Synthetic clipboard paste onto the composer (same path as Cmd+V).
   await pasteImageIntoComposer(composer, refPath).catch(() => {});
   if (await waitForAttachmentPreview(composer, 4000)) {
@@ -856,9 +915,13 @@ async function runItem(page, entry, opts) {
   await clearComposer(composer);
   const baseline = await snapshotAssistantState(page, promptText);
 
-  await attachReferenceImage(page, composer, refPath);
+  await attachReferenceImages(page, composer, [refPath, ...(entry.animationPath ? [entry.animationPath] : [])]);
   await sleep(1000);
   await fillPrompt(page, composer, promptText);
+  if (entry.animationPath && !(await waitForAttachmentCount(composer, 2, 5000, true))) {
+    await clearComposer(composer);
+    throw new Error('프롬프트 입력 후 참고 그림과 일러스트 원본 두 장을 확인하지 못해 전송을 중단했습니다.');
+  }
   await waitAndClickSend(page, composer, 30000);
 
   if (opts.sendOnly) {
@@ -920,7 +983,8 @@ async function main() {
   for (let i = 0; i < selected.length; i += 1) {
     const { item } = selected[i];
     const size = Array.isArray(item.source_request_size) ? item.source_request_size.join('x') : '?';
-    console.log(`  ${String(i + 1).padStart(2, ' ')}. [${item.priority || '-'}] ${item.id} — ${item.name} (${size})`);
+    const attachments = selected[i].animationPath ? ` + ${path.relative(REPO_ROOT, selected[i].animationPath)}` : '';
+    console.log(`  ${String(i + 1).padStart(2, ' ')}. [${item.priority || '-'}] ${item.id} — ${item.name} (${size})${attachments}`);
   }
 
   if (selected.length === 0) {

@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import io
 import json
 import math
@@ -37,12 +38,15 @@ def source_anchor(entry, cell):
     return cell.width / 2, cell.height / 2
 
 
-def reconstruct(entry, process, probe):
-    source = Image.open(BASE / 'sources' / (entry['id'] + '.png')).convert('RGBA')
-    cells = cells_for(entry, source)
+def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=None):
+    if cells is None:
+        source = Image.open(BASE / 'sources' / (entry['id'] + '.png')).convert('RGBA')
+        cells = cells_for(entry, source)
     width, height = entry['frame_size']
-    target_anchor = (width / 2, height - 4) if entry['id'] == '09-local-flame' else (width / 2, height / 2)
-    anchors = [source_anchor(entry, cell) for cell in cells]
+    if target_anchor is None:
+        target_anchor = (width / 2, height - 4) if entry['id'] == '09-local-flame' else (width / 2, height / 2)
+    if anchors is None:
+        anchors = [source_anchor(entry, cell) for cell in cells]
     pitch = (probe['step_x'] + probe['step_y']) / 2
     # One isotropic pitch and one target anchor keep all frames on the same scale.
     for cell, (x, y) in zip(cells, anchors):
@@ -125,7 +129,7 @@ def cleanup(entry, frames, corrections):
     return edits
 
 
-def make_preview(entry, frames):
+def make_preview(entry, frames, groups=1):
     scale = max(3, min(8, 256 // max(frames[0].size)))
     preview = []
     if entry['mode'] == 'variants':
@@ -135,23 +139,84 @@ def make_preview(entry, frames):
             canvas.paste(frame, ((index % entry['columns']) * width, (index // entry['columns']) * height), frame)
         preview = [canvas.resize((canvas.width * scale, canvas.height * scale), Image.Resampling.NEAREST)]
     else:
-        for frame in frames:
-            canvas = Image.new('RGB', frame.size, '#15232d')
-            canvas.paste(frame, (0, 0), frame)
+        width, height = frames[0].size
+        steps = len(frames) // groups
+        for index in range(steps):
+            canvas = Image.new('RGB', (width, height * groups), '#15232d')
+            for group in range(groups):
+                frame = frames[group * steps + index]
+                canvas.paste(frame, (0, group * height), frame)
             preview.append(canvas.resize((canvas.width * scale, canvas.height * scale), Image.Resampling.NEAREST))
-    duration = max(40, round((entry['duration_ms'] or 400) / len(frames)))
+    duration = max(40, round((entry['duration_ms'] or 400) / len(preview)))
     preview[0].save(BASE / 'previews' / (entry['id'] + '.gif'), save_all=True, append_images=preview[1:],
                     loop=0, duration=duration, disposal=2)
+
+
+def source_cuts(weights, count):
+    size = len(weights)
+    cuts = [0]
+    for index in range(1, count):
+        middle = round(index * size / count)
+        drift = round(size / count * .24)
+        options = range(middle - drift, middle + drift + 1)
+        cuts.append(min(options, key=lambda p: (weights[p-1:p+2].sum(), abs(p-middle))))
+    return [*cuts, size]
+
+
+def received_cells(entry, source):
+    alpha = np.asarray(source.getchannel('A')) >= 128
+    rows = source_cuts(alpha.sum(axis=1), entry['rows'])
+    cells, boxes = [], []
+    for top, bottom in zip(rows, rows[1:]):
+        columns = source_cuts(alpha[top:bottom].sum(axis=0), entry['columns'])
+        for left, right in zip(columns, columns[1:]):
+            box = (left, top, right, bottom)
+            cell = source.crop(box)
+            mask = alpha[top:bottom,left:right].astype(np.uint8)
+            _, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+            if len(stats) < 2:
+                raise ValueError(f"{entry['id']} has a blank source cell at {box}")
+            flags = stats[:, cv2.CC_STAT_AREA] >= max(4, stats[1:, cv2.CC_STAT_AREA].max() * .001)
+            flags[0] = False
+            cell.putalpha(Image.fromarray(flags[labels].astype(np.uint8) * 255))
+            cells.append(cell)
+            boxes.append(box)
+    return cells, boxes
+
+
+def received_anchors(entry, cells, boxes):
+    bounds = [cell.getbbox() for cell in cells]
+    centers = [((left+right)/2, (top+bottom)/2) for left, top, right, bottom in bounds]
+    width, height = entry['frame_size']
+    id = entry['id']
+    if id in {'31-meteor-sword-fall', '42-meteor-rock', '53-anvil-drop'}:
+        ground = max(box[1]+bound[3] for box, bound in zip(boxes, bounds))
+        return [(x, ground-box[1]) for (x, _), box in zip(centers, boxes)], (width/2, height-4)
+    if id in {'29-mini-sword-saint', '32-gambler-chest', '44-mystery-box', '45-dog-walk', '50-trojan-horse', '52-vending-machine'}:
+        return [(x, bound[3]) for (x, _), bound in zip(centers, bounds)], (width/2, height-4)
+    if entry['mode'] == 'once' and id not in {'97-stagger-mark'}:
+        # A shrinking burst keeps its world origin when only off-centre sparks remain.
+        columns = entry['columns']
+        anchors = []
+        for start in range(0, len(cells), columns):
+            stop = start + columns
+            strongest = max(range(start, stop), key=lambda i: np.count_nonzero(cells[i].getchannel('A')))
+            y = centers[strongest][1]
+            anchors.extend((x, y) for x, _ in centers[start:stop])
+        return anchors, (width/2, height/2)
+    return centers, (width/2, height/2)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('fixer_python', type=Path)
     parser.add_argument('--only')
+    parser.add_argument('--received', action='store_true', help='Process received sources that have no finished sheet')
     args = parser.parse_args()
     sys.path.insert(0, str(args.fixer_python))
     from pixelfixer.api import process
     entries = json.loads((BASE / 'manifest.json').read_text())
+    redraws = {entry['redraw_of'] for entry in entries if 'redraw_of' in entry}
     probes = json.loads((BASE / 'fixer-probes/metadata.json').read_text())
     manual_path = BASE / 'manual-edits.json'
     corrections = json.loads(manual_path.read_text()) if manual_path.exists() else {}
@@ -159,10 +224,35 @@ def main():
         (BASE / folder).mkdir(exist_ok=True)
     record_path = BASE / 'processing-metadata.json'
     records = json.loads(record_path.read_text()) if record_path.exists() else {}
+    source_path = BASE / 'source-manifest.json'
+    sources = json.loads(source_path.read_text())
+    cv2.setNumThreads(1)
     for entry in entries:
-        if entry.get('source_kind', 'download') != 'download' or (args.only and entry['id'] != args.only):
+        id = entry['id']
+        if args.only and id != args.only:
             continue
-        frames, metadata = reconstruct(entry, process, probes[entry['id']])
+        groups = 1
+        if args.received:
+            path = BASE / 'sources' / (id + '.png')
+            if entry.get('processing') or id in redraws or not path.is_file():
+                continue
+            source = Image.open(path).convert('RGBA')
+            cells, boxes = received_cells(entry, source)
+            assert len(cells) == entry['frames'], id
+            anchors, target = received_anchors(entry, cells, boxes)
+            # The input frames are painted at different pitches. Fit one square
+            # pixel pitch to the actual source bounds and the shared cell budget.
+            frames, metadata = reconstruct(entry, process, {'step_x': 0, 'step_y': 0}, cells, anchors, target)
+            metadata['step_reason'] = '원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공'
+            metadata.pop('detected_step')
+            sources[id] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'source_size': list(source.size),
+                           'source_grid': [entry['columns'], entry['rows']], 'source_cells': boxes,
+                           'source_cell_bounds': [cell.getbbox() for cell in cells]}
+            groups = entry['rows'] if id == '96-elemental-reaction' else 1
+        else:
+            if id not in probes or entry.get('source_kind', 'download') != 'download':
+                continue
+            frames, metadata = reconstruct(entry, process, probes[id])
         frames = quantize_shared(frames)
         pack(frames).save(BASE / 'quantized' / (entry['id'] + '.png'))
         metadata['edits'] = cleanup(entry, frames, corrections)
@@ -172,19 +262,23 @@ def main():
         assert set(result.getchannel('A').getdata()) == {0, 255}
         assert all(frame.getbbox() for frame in frames)
         result.save(BASE / 'processed' / (entry['id'] + '.png'))
-        make_preview(entry, frames)
+        make_preview(entry, frames, groups)
         entry['status'] = '가공 완료'
         if entry.get('runtime'):
             entry['runtime']['connected'] = False
         entry['processing'] = {'output': f"processed/{entry['id']}.png", 'preview': f"previews/{entry['id']}.gif",
                                'frame_size': entry['frame_size'], 'frames': len(frames), 'columns': len(frames), 'rows': 1,
                                'sheet_size': list(result.size), 'status': '가공 완료', 'source': f"sources/{entry['id']}.png"}
+        if groups > 1:
+            entry['processing']['animation_groups'] = groups
         metadata.update({'frame_size': entry['frame_size'], 'frames_count': len(frames), 'colors': len(colors),
                          'sheet_size': list(result.size), 'mode': entry['mode'], 'runtime_connected': False})
         records[entry['id']] = metadata
-        (BASE / 'manifest.json').write_text(json.dumps(entries, ensure_ascii=False, indent=2) + '\n')
-        record_path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + '\n')
         print(entry['id'], result.size, len(colors), 'colors', len(metadata['edits']), 'local edits', flush=True)
+    (BASE / 'manifest.json').write_text(json.dumps(entries, ensure_ascii=False, indent=2) + '\n')
+    record_path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + '\n')
+    if args.received:
+        source_path.write_text(json.dumps(sources, ensure_ascii=False, indent=2) + '\n')
 
 
 if __name__ == '__main__':

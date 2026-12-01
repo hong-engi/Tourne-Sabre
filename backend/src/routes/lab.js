@@ -1,6 +1,6 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeDescription,readCoeffs,writeCoeff,writeEnemyStat}=require('../game/lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
@@ -83,5 +83,25 @@ router.post('/augment-ideas/delete',(req,res)=>{
 router.post('/augment-ideas/restore',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Ideas are read-only in production'});
   try {res.json(restoreAugmentIdeas((req.body||{}).removed));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.get('/synergies',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Synergies are unavailable in production'});
+  try {res.json(readLabSynergies());} catch (err) {res.status(500).json({error:err.message});}
+});
+router.post('/synergies',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Synergies are read-only in production'});
+  try {res.json(createCustomSynergy(req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.put('/synergies/augment/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Synergies are read-only in production'});
+  try {res.json(writeAugmentSynergies(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.put('/synergies/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Synergies are read-only in production'});
+  try {res.json(updateCustomSynergy(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.delete('/synergies/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Synergies are read-only in production'});
+  try {res.json(deleteCustomSynergy(req.params.id));} catch (err) {res.status(400).json({error:err.message});}
 });
 module.exports=router;

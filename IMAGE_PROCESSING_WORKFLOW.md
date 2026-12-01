@@ -36,6 +36,7 @@ node tools/effect-images/server.js
 
 - 검색·우선순위·이미지 형태 필터로 항목을 찾고 이전/다음 버튼이나 방향키로 이동합니다. `#07-gatekeeper-slam` 같은 항목 주소를 사용할 수 있습니다.
 - **레퍼런스 이미지 좌상단**의 이미지 복사 버튼으로 PNG를 복사합니다. 프롬프트는 고정된 상단 도구 모음이나 텍스트 패널에서 복사합니다.
+- 기존 일러스트 애니메이션은 **참고 그림**과 **일러스트 원본**을 각각 복사하거나 내려받아, 참고 그림을 먼저 첨부합니다. TXT에 두 파일의 역할과 순서가 표시됩니다.
 - 복사가 차단되면 PNG/TXT 다운로드와 수동 복사를 사용합니다. 클립보드 복사 실패를 성공으로 보고하지 않습니다.
 - 데이터·프롬프트·레퍼런스를 수정한 뒤에는 페이지를 새로고침해 현재 파일이 표시되는지 확인합니다.
 
@@ -58,7 +59,9 @@ node tools/effect-images/server.js
 - 시전자·대상 그림과 모양·재질 참고 영역을 구분합니다. 이펙트 요청에는 시전자 본체를 넣지 않도록 명시합니다. 몸체 스프라이트가 제작 대상이면 해당 몸체를 생성하도록 쓰며, 이펙트 전용 제외 문구를 그대로 복사하지 않습니다. `asset_type`에 `body`, `weapon`, `projectile`, `effect`, `icon`, `tile` 등 실제 용도를 기록합니다.
 - 프롬프트는 항목별 TXT 하나로 완결되게 작성합니다. 최종 픽셀 크기와 생성 원본 요청 크기를 구분하고 투명 PNG·제한 팔레트·여백을 지정합니다.
 - 형상 변화가 필요한 효과는 프레임 수·배열·셀 크기·최종 시트 크기·장면 순서·기준점·반복 여부를 명시합니다. 단순 회전·이동·색 변화는 코드나 후처리로 해결합니다.
+- 기존 그림에 동작을 추가할 때는 원본 PNG를 비교판과 별도 파일로 제시합니다. `animation_source`는 게임 스프라이트에 `pixel/<경로>.png`, 수령 원본에 `sources/<ID>.png`를 사용합니다. 비교판에는 스타일과 사용 맥락을 넣고, TXT에는 움직일 부위와 고정할 기준점을 적습니다. 배치 도구가 참고 그림, 일러스트 원본 순서로 두 장을 첨부합니다.
 - 새 항목은 기존 manifest·TXT·PNG 구조에 등록해 같은 Web UI에 나타나게 합니다. 별도 복사용 웹 도구나 대화 안의 임시 프롬프트 목록을 새 기준으로 만들지 않습니다.
+- 받은 원본의 실루엣이 목표 픽셀 크기에서 무너지면 재제작 요청에 새 ID를 부여하고 `redraw_of`에 기존 ID를 적습니다. 레퍼런스 비교판의 상단에는 받은 원본을, 아래에는 게임 픽셀 소재를 배치합니다. TXT에는 원본에서 유지할 부분과 최종 격자에서 다시 그릴 부분을 적습니다. 기존 원본과 재제작 원본은 각각의 ID로 보관합니다.
 - 사용자는 ChatGPT 웹에서 원본을 생성하는 방식을 기본으로 선택했습니다. **이미지 가공 요청만으로 유료 이미지 생성을 실행하지 않으며**, 사용자가 Codex에서 생성을 명시적으로 요청하면 그 요청에 따릅니다.
 
 ## 관리할 파일
@@ -69,7 +72,7 @@ node tools/effect-images/server.js
 | [manifest.json](frontend/art-source/effect-image-plan/manifest.json) | 항목 ID·규격·상태·시전자/대상·레퍼런스 맥락 |
 | `frontend/art-source/effect-image-plan/prompts/<ID>.txt` | 항목별 복사용 프롬프트 |
 | `frontend/art-source/effect-image-plan/references/<ID>.png` | 항목별 복사용 레퍼런스 |
-| [prepare_references.py](frontend/art-source/effect-image-plan/prepare_references.py) | 기존 게임 자산으로 레퍼런스 비교판 재구성 |
+| [prepare_references.py](frontend/art-source/effect-image-plan/prepare_references.py) | 기존 게임 자산과 재제작 대상 원본으로 레퍼런스 비교판 재구성 |
 | [tools/effect-images/README.md](tools/effect-images/README.md) | Web UI 실행·사용·검증 명령 |
 
 레퍼런스의 사용자·대상·스타일 경로를 바꾸면 `reference_subjects`, `reference_context`, `art_references`와 해당 TXT의 설명을 함께 갱신합니다. 경로는 `frontend/src/assets/pixel/` 기준입니다. 그다음 비교판을 다시 만듭니다.

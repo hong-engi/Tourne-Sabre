@@ -3,7 +3,7 @@ const rules=require('../../../frontend/src/gameRules');
 const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
-const SERVER_KEYS=['breakHits','guardBrokenUntil','clashUntil','clashCd','clashBy','bossStaggerUntil','bossStaggerCd','bossStaggerProcs','superconductUntil','overloadCd','meltCd','triElemCd','silenceCd','cutCd','baitCd','trapRootCd','decoyBackfireAt','stolenBy','stolenUntil','confuseUntil','confuseAngle'];
+const SERVER_KEYS=['breakHits','guardBrokenUntil','guardBrokenAt','clashUntil','clashCd','clashBy','bossStaggerUntil','bossStaggerAt','bossStaggerCd','bossStaggerProcs','superconductUntil','superconductContactUntil','overloadCd','meltCd','triElemCd','silenceCd','cutCd','baitCd','trapRootCd','decoyBackfireAt','stolenBy','stolenUntil','confuseUntil','confuseAngle'];
 const SUMMONERS=new Set(['brood','herald','sculptor']);
 const STRUCTURES=new Set(['stake','forgeTurret','pillar','resobell','knot','cannon']);
 const STATUS_KEYS=['root','stun','slow','burn','bleed'];
@@ -106,7 +106,10 @@ const methods={
       e.meltCd=now+v.cooldownMs;
       this.boom(credit,'meltReact',e,v.radius,v.power,now,{tag:'melt',hitIds:new Set([e.id]),once:true});
     }
-    if (own.superconductReact&&lightning&&(e.skSlowUntil>now||e.rootedUntil>now)) e.superconductUntil=now+V.superconductReact.durationMs;
+    if (own.superconductReact&&lightning&&(e.skSlowUntil>now||e.rootedUntil>now)) {
+      e.superconductUntil=now+V.superconductReact.durationMs;
+      e.superconductContactUntil=now+540;
+    }
   },
   // End of applyStatus: boss stagger counting and the three-element blast.
   batch21Status(e,st,now,by){
@@ -117,7 +120,7 @@ const methods={
       const v=V.bossStagger;
       e.bossStaggerProcs=(e.bossStaggerProcs||0)+1;
       if (e.bossStaggerProcs>=v.count) {
-        e.bossStaggerProcs=0;e.bossStaggerCd=now+v.cooldownMs;e.bossStaggerUntil=now+v.durationMs;
+        e.bossStaggerProcs=0;e.bossStaggerCd=now+v.cooldownMs;e.bossStaggerAt=now;e.bossStaggerUntil=now+v.durationMs;
         this.cancelHazards(e.id);
       }
     }
@@ -147,7 +150,7 @@ const methods={
     if (!owner||!modifiers(owner.augments).own.shieldBreaker) return;
     const v=V.shieldBreaker;
     e.breakHits=(e.breakHits||0)+1;
-    if (e.breakHits>=v.hits) {e.breakHits=0;e.guardBrokenUntil=now+v.durationMs;}
+    if (e.breakHits>=v.hits) {e.breakHits=0;e.guardBrokenAt=now;e.guardBrokenUntil=now+v.durationMs;}
   },
   batch21Strike(player,sk,mod,e,ctx,now){
     if (mod.own.summonerSilence&&ctx.sword&&SUMMONERS.has(e.type)&&(e.phase==='windup'||e.phase==='signal')&&now>=(e.silenceCd||0)) {

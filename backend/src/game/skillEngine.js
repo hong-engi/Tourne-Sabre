@@ -223,6 +223,13 @@ const methods={
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
   },
+  addRenderZone(skill,tag,at,now,duration,extra){
+    const z=Object.assign({id:`r-${++this.sequence}`,owner:null,skill,tag,x:at.x,y:at.y,born:now,until:now+duration},extra||{});
+    const zones=this.renderZones||(this.renderZones=[]);
+    zones.push(z);
+    if(zones.length>80)zones.splice(0,zones.length-80);
+    return z;
+  },
   applyFx(ctx,skill,f,spec){
     const {player,sk,now,mod}=ctx,h=H(player);
     if (f.t==='hit') return this.addZone(ctx,skill,f);
@@ -2559,6 +2566,10 @@ const methods={
   },
   // 도박사의 상자: opening one gives a random pick of heal, damage buff or experience.
   openChest(p,now,orb){
+    if(orb){
+      const skill=orb.mystery?'mysteryBoxAddict':orb.vending?'vendingMachine':'gamblerChest';
+      this.addRenderZone(skill,'chestOpen',{x:orb.x,y:orb.y},now,380,{owner:String(p._id),r:orb.r||22,variant:orb.mystery?'mystery':orb.vending?'vending':'gambler'});
+    }
     if (orb&&orb.mystery) {this.mysteryBox(p);return {};}
     if (orb&&orb.vending) return this.vendingCan(p,now);
     const id=String(p._id),v=V.gamblerChest,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);

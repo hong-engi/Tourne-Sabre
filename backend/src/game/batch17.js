@@ -27,7 +27,7 @@ const methods={
       const v=V.giantBoulder,a=this.random()*Math.PI*2,lim=rules.worldLimit(this.mode)-v.radius;
       const x=Math.max(-lim,Math.min(lim,p.x+Math.cos(a)*v.range/2)),y=Math.max(-lim,Math.min(lim,p.y+Math.sin(a)*v.range/2));
       const d=Math.hypot(p.x-x,p.y-y)||1;
-      (this.boulders=this.boulders||[]).push({owner:id,x,y,dx:(p.x-x)/d,dy:(p.y-y)/d,traveled:0,hit:new Set(),hitMe:false,base:this.skillBase(p,mod,sk,now),lastFx:0});
+      (this.boulders=this.boulders||[]).push({id:`b-${++this.sequence}`,owner:id,x,y,dx:(p.x-x)/d,dy:(p.y-y)/d,traveled:0,hit:new Set(),hitMe:false,base:this.skillBase(p,mod,sk,now),lastFx:0,born:now});
     });
     if (own.elementalist) timed('elementalist',V.elementalist.intervalMs,()=>{
       const v=V.elementalist,k=(sk.elemIdx=((sk.elemIdx||0)+1)%4),at={x:p.x,y:p.y};
@@ -161,6 +161,7 @@ const methods={
           this.playerCorrections.push({id:b.owner,dx:b.dx*v.selfPush*.4,dy:b.dy*v.selfPush*.4,dvx:0,dvy:0});
         }
         if (now-b.lastFx>=150) {b.lastFx=now;this.boom(b.owner,'giantBoulder',{x:b.x,y:b.y},v.radius,0,now,{tag:'boulder',until:now+250});}
+        if (b.traveled>=v.range) this.addRenderZone('giantShatter','boulderBreak',{x:b.x,y:b.y},now,420,{owner:b.owner,r:v.radius});
         return b.traveled<v.range;
       });
     }

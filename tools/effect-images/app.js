@@ -10,6 +10,8 @@
     frameSize: byId('frame-size'), frameCount: byId('frame-count'), gridSize: byId('grid-size'),
     sheetSize: byId('sheet-size'), duration: byId('duration'), image: byId('reference-image'), imageView: byId('image-view'),
     imageLoading: byId('image-loading'), copyImage: byId('copy-image'), copyPrompt: byId('copy-prompt'),
+    originalPanel: byId('original-panel'), originalDownload: byId('original-download'), originalView: byId('original-view'),
+    originalImage: byId('original-image'), originalLoading: byId('original-loading'), copyOriginal: byId('copy-original'),
     copyPromptQuick: byId('copy-prompt-quick'),
     prompt: byId('prompt-text'), promptFilename: byId('prompt-filename'), imageDownload: byId('image-download'),
     promptDownload: byId('prompt-download'),
@@ -30,6 +32,7 @@
   let modeFilter = 'all';
   let toastTimeout;
   let imageReadyId = null;
+  let originalReadyId = null;
   let imageBusy = false;
   let textBusy = false;
 
@@ -45,6 +48,7 @@
   function updateCopyButtons() {
     const item = currentItem();
     elements.copyImage.disabled = !item || imageBusy || imageReadyId !== selectedId;
+    elements.copyOriginal.disabled = !item || imageBusy || !item.animation_source || originalReadyId !== selectedId;
     elements.copyPrompt.disabled = !item || textBusy || !elements.prompt.value;
     elements.copyPromptQuick.disabled = elements.copyPrompt.disabled;
   }
@@ -99,6 +103,7 @@
     if (!item) return false;
     selectedId = id;
     imageReadyId = null;
+    originalReadyId = null;
     if (updateHash && window.location.hash !== `#${id}`) window.location.hash = id;
     renderList();
     renderDetail(item);
@@ -117,6 +122,7 @@
     if (!visible.length) {
       selectedId = null;
       imageReadyId = null;
+      originalReadyId = null;
       elements.prompt.value = '';
       elements.detail.hidden = true;
       elements.error.hidden = true;
@@ -213,6 +219,32 @@
     elements.imageLoading.hidden = false;
     elements.imageLoading.textContent = '레퍼런스 불러오는 중…';
     elements.image.src = `/references/${encodeURIComponent(item.id)}.png`;
+    const originalUrl = `/originals/${encodeURIComponent(item.id)}.png`;
+    elements.originalPanel.hidden = !item.animation_source;
+    elements.originalImage.hidden = true;
+    elements.originalLoading.hidden = !item.animation_source;
+    elements.originalLoading.textContent = '일러스트 원본 불러오는 중…';
+    elements.originalDownload.href = originalUrl;
+    elements.originalDownload.download = item.animation_source?.split('/').pop() || '';
+    elements.originalView.href = originalUrl;
+    elements.originalImage.alt = `${item.name} 일러스트 원본 PNG`;
+    elements.originalImage.onload = () => {
+      if (selectedId !== item.id) return;
+      originalReadyId = item.id;
+      elements.originalImage.hidden = false;
+      elements.originalLoading.hidden = true;
+      updateCopyButtons();
+    };
+    elements.originalImage.onerror = () => {
+      if (selectedId !== item.id) return;
+      originalReadyId = null;
+      elements.originalImage.hidden = true;
+      elements.originalLoading.hidden = false;
+      elements.originalLoading.textContent = '일러스트 원본을 표시할 수 없습니다.';
+      updateCopyButtons();
+    };
+    if (item.animation_source) elements.originalImage.src = originalUrl;
+    else elements.originalImage.removeAttribute('src');
     renderProcessedResult(item);
     elements.image.onload = () => {
       if (selectedId !== item.id) return;
@@ -269,25 +301,27 @@
     const next = visible[visibleIndex + delta];
     if (next) selectItem(next.id);
   }
-  function downloadImage(itemId) {
+  function downloadImage(item, isOriginal = false) {
     const link = document.createElement('a');
-    link.href = `/references/${encodeURIComponent(itemId)}.png`;
-    link.download = `${itemId}.png`;
+    link.href = `/${isOriginal ? 'originals' : 'references'}/${encodeURIComponent(item.id)}.png`;
+    link.download = isOriginal ? item.animation_source.split('/').pop() : `${item.id}.png`;
     document.body.append(link);
     link.click();
     link.remove();
   }
-  async function copyImage() {
+  async function copyImage(isOriginal = false) {
     const item = currentItem();
-    if (!item || imageBusy || imageReadyId !== item.id) return;
+    const readyId = isOriginal ? originalReadyId : imageReadyId;
+    if (!item || imageBusy || readyId !== item.id) return;
     const requestedId = item.id;
+    const assetRoute = isOriginal ? 'originals' : 'references';
     imageBusy = true;
     updateCopyButtons();
     try {
       if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
         throw new Error('unsupported');
       }
-      const blobPromise = fetch(`/references/${encodeURIComponent(requestedId)}.png`, { cache: 'no-store' }).then((response) => {
+      const blobPromise = fetch(`/${assetRoute}/${encodeURIComponent(requestedId)}.png`, { cache: 'no-store' }).then((response) => {
         if (!response.ok) throw new Error('fetch');
         return response.blob();
       }).then((blob) => {
@@ -297,10 +331,10 @@
       });
       const clipboardWrite = navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
       await clipboardWrite;
-      if (selectedId === requestedId) showToast('레퍼런스 PNG 원본을 클립보드에 복사했습니다.');
+      if (selectedId === requestedId) showToast(`${isOriginal ? '일러스트 원본' : '참고 그림'} PNG를 클립보드에 복사했습니다.`);
     } catch (_error) {
       if (selectedId !== requestedId) return;
-      downloadImage(requestedId);
+      downloadImage(item, isOriginal);
       showToast('클립보드 이미지 복사를 사용할 수 없어 PNG 다운로드를 요청했습니다.', 'error');
     } finally {
       imageBusy = false;
@@ -359,7 +393,8 @@
   }));
   elements.previous.addEventListener('click', () => moveSelection(-1));
   elements.next.addEventListener('click', () => moveSelection(1));
-  elements.copyImage.addEventListener('click', copyImage);
+  elements.copyImage.addEventListener('click', () => copyImage());
+  elements.copyOriginal.addEventListener('click', () => copyImage(true));
   elements.copyPrompt.addEventListener('click', copyPrompt);
   elements.copyPromptQuick.addEventListener('click', copyPrompt);
   window.addEventListener('hashchange', () => {

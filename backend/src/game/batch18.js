@@ -205,6 +205,7 @@ const methods={
       if ((p.hp||0)-amount<=v.hpBelow*H(p)&&this.icd(sk,'magicalGirl',v.intervalMs,now)) {
         const until=now+v.durationMs;
         sk.magicUntil=until;sk.hearts={at:now,left:Math.round(v.durationMs/v.everyMs)};
+        this.addRenderZone('magicalGirl','activate',{x:p.x,y:p.y},now,420,{owner:id});
         this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
         p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
         return true;

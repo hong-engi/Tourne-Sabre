@@ -431,6 +431,117 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 증강 배치 19~22 | 그림자 분신검과 크기·색 변형은 기존 검을 씁니다. 나선 드릴의 회전 궤적, 전류 연결, 배치된 구역의 범위는 코드로 표시합니다. 전설의 검에는 87번 성검을 재사용할 수 있습니다. |
 | 증강 배치 23~25 | 추가·부메랑 검은 기존 검, 포탑 지원 사격은 기존 초승달 검기, 내려찍기 변형은 07·08번, 운석 내려찍기·바늘 폭우는 31번을 사용합니다. 십자 검흔·발도·유도 바늘·톱날은 기존 검선·바늘·톱날을 공유하고, 실 꿰기의 연결선은 대상의 위치를 따라 코드로 그립니다. |
 
+## 원본 수령 후 픽셀 재제작 (120~134)
+
+받은 원본을 목표 격자로 줄인 미리보기에서 형태가 흐려지는 15종을 골랐습니다. Web UI에서 **픽셀 재제작**으로 검색하면 해당 요청을 볼 수 있습니다. 각 항목의 레퍼런스에는 다시 그릴 원본과 기존 게임의 픽셀 스타일을 함께 넣었습니다. 원본과 새로 받을 PNG는 각각의 ID로 보관합니다.
+
+| 재제작 ID | 기존 원본 ID | 작은 크기에서의 문제 |
+| --- | --- | --- |
+| `120-elite-bladedancer-pixel-redraw` | `23-elite-bladedancer` | 가느다란 곡도, 은발, 치맛단이 축소하면서 끊기고 몸체가 배경에 묻힙니다. |
+| `121-elite-scrapper-pixel-redraw` | `25-elite-scrapper` | 고글, 파이프, 갑옷 판의 작은 반사광이 48px 폭에서 얼룩처럼 합쳐집니다. |
+| `122-elite-gardener-pixel-redraw` | `26-elite-gardener` | 얽힌 덩굴과 장식이 여러 색의 가는 선으로 겹쳐, 모자와 낫의 경계가 흐려집니다. |
+| `123-blade-tempest-swirl-pixel-redraw` | `35-blade-tempest-swirl` | 부드러운 청백 광무리와 가늘게 번지는 검풍 끝이 외곽을 흐리게 만듭니다. |
+| `124-ignite-fusion-blast-pixel-redraw` | `38-ignite-fusion-blast` | 불꽃의 연속 그라디언트와 가는 빛줄기가 뭉치고, 큰 폭발 프레임의 파편이 이웃 칸에 걸칩니다. |
+| `125-infighting-mark-pixel-redraw` | `39-infighting-mark` | 16px에서 붉은 곡선과 검날·손잡이 반사가 겹쳐 교차한 검을 알아보기 어렵습니다. |
+| `126-space-rift-slash-pixel-redraw` | `43-space-rift-slash` | 발광 중심이 머리카락처럼 얇고 주변이 흐려서, 이진 알파로 줄이면 일부 프레임이 어두운 점 몇 개만 남습니다. |
+| `127-ghost-fleet-pixel-redraw` | `51-ghost-fleet` | 반투명 청록 돛과 선체 외곽의 무른 빛띠가 뒤섞여, 작은 크기에서 배의 윤곽이 흐려집니다. |
+| `128-elite-bladedancer-anim-pixel-redraw` | `65-elite-bladedancer-anim` | 가는 칼날과 은발·치마의 테두리가 자세마다 다르게 끊겨, 회전 중 밝은 점이 튑니다. |
+| `129-elite-sabre-sentinel-pixel-redraw` | `66-elite-sabre-sentinel` | 갑옷 장식과 치맛단에 고운 점이 많아 두 곡도와 몸통의 윤곽이 서로 섞입니다. |
+| `130-synergy-dominator-pixel-redraw` | `66-synergy-dominator` | 24px에서 쇠사슬의 고리, 보라색 소용돌이, 중앙 핵이 같은 밝기의 작은 점으로 뭉칩니다. |
+| `131-elite-root-binder-pixel-redraw` | `69-elite-root-binder` | 잔가지와 가는 뿌리가 축소 후 서로 끊기거나 겹쳐 몸통과 손의 경계가 사라집니다. |
+| `132-elite-wind-caller-pixel-redraw` | `74-elite-wind-caller` | 밝은 새깃과 작고 촘촘한 무늬가 한 색으로 뭉쳐 손의 깃칼과 몸이 분리되지 않습니다. |
+| `133-elite-rubble-guard-pixel-redraw` | `76-elite-rubble-guard` | 바위마다 잔금과 여러 반사광이 겹쳐, 작은 크기에서 양팔과 몸체가 같은 자갈 더미처럼 보입니다. |
+| `134-elite-rail-ravager-pixel-redraw` | `77-elite-rail-ravager` | 리벳과 판금 반짝임이 고르게 깔려 있어 축소하면 돌진 방향과 앞부분의 장갑이 구별되지 않습니다. |
+
+## 기존 일러스트 애니메이션 (135~202)
+
+기존 적·보스·부위·오브젝트와 받은 스프라이트에서 형태가 실제로 변하는 동작을 68종 등록했습니다. 모두 3프레임 가로 시트입니다. 스타일 참고판과 움직일 원본 PNG를 각각 첨부합니다. 추적자는 날개가 올라감 → 수평 → 내려감 순서로 그리고, 반복 재생은 가운데 자세를 다시 거쳐 첫 프레임으로 잇습니다.
+
+이미 등록한 정적 이펙트 애니메이션 12종에도 원본을 두 번째 첨부로 연결했습니다. 플레이어 기사 동작, 종루 검무사 회전, 움직임이 있는 증강 원본 및 기존 불숨·뿌리 파동·공명파 시트를 활용합니다. 재제작 대기 중인 정적 정예 몸체는 새 픽셀 원본이 나온 뒤 애니메이션의 기준으로 삼습니다. UI 아이콘·경험치 보석의 등급 표시와 바닥 타일은 작은 크기에서의 구별을 위해 정적으로 유지합니다. 검·쇠바퀴·포탄처럼 형태가 고정된 소재의 이동과 회전은 게임 코드가 처리합니다.
+
+### 게임에 적용된 적·보스·부위 49종
+
+| ID | 동작 | 셀 크기 | 재생 |
+| --- | --- | --- | --- |
+| `135-stalker-sprite-animation` | 추적자 · 날갯짓 | 72×68 | 반복 |
+| `136-spinner-sprite-animation` | 회전 검사 · 발걸음 | 40×48 | 반복 |
+| `137-charger-sprite-animation` | 돌격수 · 돌진 자세 | 52×68 | 반복 |
+| `138-bomber-sprite-animation` | 자폭병 · 도화선 불꽃 | 52×52 | 반복 |
+| `139-spitter-sprite-animation` | 사격수 · 입 압축 | 52×52 | 1회 |
+| `140-splitter-sprite-animation` | 분열체 · 분열선 움직임 | 40×40 | 반복 |
+| `141-mite-sprite-animation` | 진드기 · 눈과 가장자리 움직임 | 40×40 | 반복 |
+| `142-shellback-sprite-animation` | 방패 등딱지 · 등딱지 아래 교차 발걸음 | 52×52 | 반복 |
+| `143-lancer-sprite-animation` | 장창 파수꾼 · 파수 걸음 | 24×72 | 반복 |
+| `144-sickler-sprite-animation` | 회수칼 투척수 · 깡충 발걸음 | 48×56 | 반복 |
+| `145-flea-sprite-animation` | 도약 벼룩 · 도약 뒷다리 | 60×72 | 1회 |
+| `146-shroom-sprite-animation` | 균열 버섯 · 갓 펼침 | 56×56 | 반복 |
+| `147-lantern-sprite-animation` | 등불 해파리 · 아래 촉수 물결 | 44×56 | 반복 |
+| `148-leech-sprite-animation` | 궤도 거머리 · 꼬리 풀림 | 32×56 | 반복 |
+| `149-bell-sprite-animation` | 박자 종지기 · 종추 흔들림 | 44×56 | 반복 |
+| `150-banner-sprite-animation` | 깃발 운반꾼 · 깃발 운반 걸음 | 52×72 | 반복 |
+| `151-mender-sprite-animation` | 봉합 수도사 · 소매와 봉합 손동작 | 40×56 | 반복 |
+| `152-brood-sprite-animation` | 알집 운반충 · 복부와 다리 보행 | 36×56 | 반복 |
+| `153-magnet-sprite-animation` | 자석 골렘 · 자석팔 조임 | 56×36 | 반복 |
+| `154-seeder-sprite-animation` | 가시 씨앗꾼 · 씨앗 줄기 흔들림 | 56×52 | 반복 |
+| `155-roller-sprite-animation` | 고철 굴림꾼 · 굽혔다 펴는 추진다리 | 36×56 | 반복 |
+| `156-shotbug-sprite-animation` | 유리 산탄충 · 등판 열림 | 40×52 | 1회 |
+| `157-hound-sprite-animation` | 발자국 사냥개 · 네 발 주행 | 28×72 | 반복 |
+| `158-skeleton-sprite-animation` | 재조립 해골 · 어깨와 다리 보행 | 52×48 | 반복 |
+| `159-salamander-sprite-animation` | 화로 도롱뇽 · 꼬리 물결 | 32×56 | 반복 |
+| `160-sculptor-sprite-animation` | 진흙 조각가 · 삽 뜨고 내리는 동작 | 56×52 | 1회 |
+| `161-herald-sprite-animation` | 봉화 전령 · 나팔 불기 | 48×56 | 1회 |
+| `162-balloon-sprite-animation` | 풍선 등짐꾼 · 등짐꾼 공중 발짓 | 40×56 | 반복 |
+| `163-snail-sprite-animation` | 서리 달팽이 · 더듬이와 배발 물결 | 32×56 | 반복 |
+| `164-masker-sprite-animation` | 가면 미끼꾼 · 가면 아래 조용한 발걸음 | 40×56 | 반복 |
+| `165-warden-sprite-animation` | 사슬 간수 · 간수의 걸음과 사슬 여유 | 56×64 | 반복 |
+| `166-duelist-sprite-animation` | 거울 결투가 · 결투가의 발놀림 | 48×64 | 반복 |
+| `167-alchemist-sprite-animation` | 궤도 연금술사 · 손과 소맷자락 흔들림 | 60×64 | 반복 |
+| `168-gatekeeper-sprite-animation` | 쌍둥이 수문장 A · 수문장 A 보행 | 60×64 | 반복 |
+| `169-gatekeeper-b-sprite-animation` | 쌍둥이 수문장 B · 수문장 B 보행 | 60×64 | 반복 |
+| `170-swordsaint-sprite-animation` | 종루의 검성 · 검성의 옷자락과 자세 | 104×72 | 반복 |
+| `171-forge-sprite-animation` | 용광로 대포 · 보일러 피스톤 작동 | 76×104 | 반복 |
+| `172-maestro-sprite-animation` | 잔향 악단장 · 지휘봉과 코트 자락 | 72×104 | 반복 |
+| `173-rootcrown-sprite-animation` | 뿌리 왕관 · 가지관과 수피 움직임 | 96×104 | 반복 |
+| `174-stormray-sprite-animation` | 폭풍 가오리 · 가오리 날갯짓 | 104×96 | 반복 |
+| `175-crab-sprite-animation` | 이동성채 소라게 · 집게와 짧은 옆걸음 | 96×104 | 반복 |
+| `176-centipede-sprite-animation` | 철갑 지네왕 · 머리 큰턱 여닫기 | 84×104 | 반복 |
+| `177-banner-flag-sprite-animation` | 적이 떨어뜨린 깃발 · 적 깃발 천 펄럭임 | 52×72 | 반복 |
+| `178-balloon-part-sprite-animation` | 등짐꾼 풍선 · 풍선 천의 팽창 | 28×44 | 반복 |
+| `179-cannon-sprite-animation` | 이동성채 소라게 포신 · 포신 반동 | 32×44 | 1회 |
+| `180-egg-sprite-animation` | 알집 운반충의 알 · 부화 직전 알 균열 | 36×44 | 1회 |
+| `181-knot-sprite-animation` | 뿌리 매듭 · 뿌리 매듭 끝 펼침 | 44×40 | 반복 |
+| `182-resobell-sprite-animation` | 잔향 악단장 공명종 · 황금 공명종 울림 | 36×44 | 반복 |
+| `183-segment-sprite-animation` | 철갑 지네왕 마디 · 철갑 마디 다리 움직임 | 40×44 | 반복 |
+
+### 이미 받은 정적 원본 13종
+
+| ID | 동작 | 셀 크기 | 재생 |
+| --- | --- | --- | --- |
+| `184-elite-smith-sprite-animation` | 풀무 대장장이 · 풀무 개폐 | 56×64 | 반복 |
+| `185-elite-bogroot-sprite-animation` | 늪지 뿌리괴 · 무거운 뿌리 보행 | 64×64 | 반복 |
+| `186-elite-sapling-sprite-animation` | 덩굴 묘목 · 봉오리와 잎 흔들림 | 32×40 | 반복 |
+| `187-elite-slag-warden-sprite-animation` | 슬래그 감시자 · 포 쪽 어깨 반동 | 48×64 | 1회 |
+| `188-elite-vent-keeper-sprite-animation` | 증기 수호자 · 분사구 덮개 열림 | 48×64 | 1회 |
+| `189-elite-spore-shepherd-sprite-animation` | 포자 목자 · 갓과 포자 지팡이 움직임 | 48×64 | 반복 |
+| `190-elite-gate-marshal-sprite-animation` | 성문 원수 · 중갑 발걸음 | 48×64 | 반복 |
+| `191-elite-echo-drummer-sprite-animation` | 메아리 북지기 · 북채 타격 | 48×64 | 1회 |
+| `192-elite-gale-hunter-sprite-animation` | 질풍 사냥꾼 · 깃 망토 펼침 | 48×64 | 반복 |
+| `193-elite-mortar-hermit-sprite-animation` | 박격포 소라 · 등껍질 포신 반동 | 48×64 | 1회 |
+| `194-elite-plate-striker-sprite-animation` | 강판 타격자 · 철판 들어 올리기 | 48×64 | 반복 |
+| `195-forge-turret-sprite-animation` | 용광로 화염 포탑 · 불똥 포신 움직임 | 36×48 | 1회 |
+| `196-giant-cactus-sprite-animation` | 거대 선인장 · 꽃과 가시팔 움직임 | 48×48 | 반복 |
+
+### 기존 효과·오브젝트 6종
+
+| ID | 동작 | 셀 크기 | 재생 |
+| --- | --- | --- | --- |
+| `197-sword-turret-base-sprite-animation` | 검 포탑 · 동력핵과 축 회전감 | 80×76 | 반복 |
+| `198-04-blood-seal-effect-sprite-animation` | 혈인 표식 · 문양 새김 | 36×36 | 1회 |
+| `199-12-life-anchor-effect-sprite-animation` | 생명의 닻 · 고리와 갈고리 정착 | 36×52 | 1회 |
+| `200-lantern-effect-sprite-animation` | 등불 해파리 탄 · 불씨 흔들림 | 28×40 | 반복 |
+| `201-spark-effect-sprite-animation` | 용광로 불똥 · 불꽃 꼬리 갈라짐 | 24×40 | 반복 |
+| `202-crescent-effect-sprite-animation` | 초승달 검기 · 날끝 전개 | 56×28 | 1회 |
+
 ## 새 생성 없이 기존 이미지를 가공·재사용할 것
 
 아래는 누락이 아니라 **기존 소재 활용 대상**입니다. 별도 신규 생성 TXT를 늘리지 않았습니다.

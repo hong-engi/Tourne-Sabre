@@ -1,4 +1,4 @@
-"""Compose per-effect reference sheets from existing sprites; no art generation."""
+"""Compose per-effect reference sheets from existing sprites and received artwork."""
 from pathlib import Path
 import argparse
 import json
@@ -29,6 +29,23 @@ def get_fonts():
     raise SystemExit("한글 폰트가 필요합니다: AppleSDGothicNeo 또는 Noto Sans CJK를 설치하세요.")
 
 
+def draw_redraw_reference(sheet, draw, item_id, y, label_font, small):
+    sources = BASE / "sources"
+    path = (sources / f"{item_id}.png").resolve()
+    if path.parent != sources.resolve() or path.name != f"{item_id}.png":
+        raise ValueError(f"Invalid redraw source: {item_id}")
+    with Image.open(path) as original:
+        sprite = original.convert("RGBA")
+    bounds = sprite.getchannel("A").getbbox()
+    if bounds:
+        sprite = sprite.crop(bounds)
+    sprite.thumbnail((936, 320), Image.Resampling.LANCZOS)
+    draw.text((24, y), "다시 그릴 원본 · 실루엣과 동작 참고", font=label_font, fill="#88e2d1")
+    draw.rounded_rectangle((24, y + 36, 1000, y + 390), radius=10, fill="#142731")
+    sheet.paste(sprite, ((sheet.width - sprite.width) // 2, y + 204 - sprite.height // 2), sprite)
+    draw.text((38, y + 368), path.name, font=small, fill="#a6c7d4")
+
+
 def compose(entry, fonts):
     title, label_font, small = fonts
     subjects = entry["reference_subjects"]
@@ -38,9 +55,11 @@ def compose(entry, fonts):
               ("VISUAL LANGUAGE · 효과의 형태와 재질", styles)]
     # Labels and panels are reference UI, rendered at display resolution.
     width, columns, card_h, gap = 1024, 3, 238, 12
+    redraw_of = entry.get("redraw_of")
+    redraw_height = 408 if redraw_of else 0
     card_w = (width - 48 - gap * (columns - 1)) // columns
     height = 118 + sum(42 + math.ceil(len(items) / columns) * (card_h + gap)
-                       for _, items in groups if items) + 44
+                       for _, items in groups if items) + redraw_height + 44
     sheet = Image.new("RGB", (width, height), "#0b1220")
     draw = ImageDraw.Draw(sheet)
     draw.text((24, 18), entry["name"], font=title, fill="#eff8ff")
@@ -51,6 +70,9 @@ def compose(entry, fonts):
     draw.text((24, 83), f"참고 그림은 맥락·재질 기준입니다. 생성할 것은 {requested}입니다.",
               font=small, fill="#b3c8d5")
     y = 118
+    if redraw_of:
+        draw_redraw_reference(sheet, draw, redraw_of, y, label_font, small)
+        y += redraw_height
     for heading, items in groups:
         if not items:
             continue

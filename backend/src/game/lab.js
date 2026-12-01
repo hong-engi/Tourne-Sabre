@@ -451,4 +451,101 @@ function writeEnemyStat(type,{key,value}={},files=ENEMY_SPEC_FILES) {
   writeNumber(files[index],src,entry,value);
   return enemyStats(type,{[index]:fs.readFileSync(files[index],'utf8')});
 }
-module.exports={writeDescription,readCoeffs,writeCoeff,writeEnemyStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE};
+
+// Lab-only custom synergy tags & augment assignments (LAB_SYNERGIES.json).
+const LAB_SYNERGIES_FILE=process.env.LAB_SYNERGIES_FILE||path.join(__dirname,'../../../LAB_SYNERGIES.json');
+const CUSTOM_SYNERGY_COLORS=['#38bdf8','#f472b6','#a3e635','#facc15','#fb923c','#c084fc','#2dd4bf','#f87171'];
+const HEX_COLOR_RE=/^#[0-9a-fA-F]{6}$/;
+const sameIdList=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+function readLabSynergies(file=LAB_SYNERGIES_FILE) {
+  try {
+    const raw=JSON.parse(fs.readFileSync(file,'utf8'));
+    const custom=Array.isArray(raw?.custom)?raw.custom.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({
+      id:s.id,name:s.name,description:typeof s.description==='string'?s.description:'',
+      color:HEX_COLOR_RE.test(s.color)?s.color:CUSTOM_SYNERGY_COLORS[0],
+      ...(s.createdAt?{createdAt:s.createdAt}:{}),
+      ...(s.updatedAt?{updatedAt:s.updatedAt}:{}),
+    })):[];
+    const assign={};
+    if (raw?.assign&&typeof raw.assign==='object'&&!Array.isArray(raw.assign)) {
+      for (const [k,v] of Object.entries(raw.assign)) {
+        if (Array.isArray(v)) assign[k]=v.filter(id=>typeof id==='string'&&id);
+      }
+    }
+    return {custom,assign};
+  } catch (err) {
+    if (err.code==='ENOENT') return {custom:[],assign:{}};
+    throw err;
+  }
+}
+function writeLabSynergiesFile(data,file=LAB_SYNERGIES_FILE) {
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+}
+function nextCustomSynergyId(custom) {
+  const used=new Set([...Object.keys(rules.SYNERGY_MAP),...custom.map(s=>s.id)]);
+  let n=1;
+  while (used.has(`custom_${n}`)) n++;
+  return `custom_${n}`;
+}
+function checkDuplicateSynergyName(name,custom,excludeId=null) {
+  const lower=name.toLowerCase();
+  if (rules.SYNERGIES.some(s=>s.name.toLowerCase()===lower)) throw new Error(`duplicate synergy name ${name}`);
+  if (custom.some(s=>s.id!==excludeId&&s.name.toLowerCase()===lower)) throw new Error(`duplicate synergy name ${name}`);
+}
+function createCustomSynergy({name='',description='',color=''}={},file=LAB_SYNERGIES_FILE,now=new Date()) {
+  const cleanName=String(name).trim().slice(0,40);
+  if (!cleanName) throw new Error('empty synergy name');
+  const data=readLabSynergies(file);
+  checkDuplicateSynergyName(cleanName,data.custom);
+  const cleanDesc=String(description).replace(/\r\n?/g,'\n').trim().slice(0,2000);
+  const pickedColor=HEX_COLOR_RE.test(String(color))?String(color):CUSTOM_SYNERGY_COLORS[data.custom.length%CUSTOM_SYNERGY_COLORS.length];
+  const synergy={id:nextCustomSynergyId(data.custom),name:cleanName,description:cleanDesc,color:pickedColor,createdAt:now.toISOString()};
+  data.custom.push(synergy);
+  writeLabSynergiesFile(data,file);
+  return {synergy,custom:data.custom,assign:data.assign};
+}
+function updateCustomSynergy(id,{name,description,color}={},file=LAB_SYNERGIES_FILE,now=new Date()) {
+  const data=readLabSynergies(file);
+  const synergy=data.custom.find(s=>s.id===id);
+  if (!synergy) throw new Error(`unknown custom synergy ${id}`);
+  if (name!==undefined) {
+    const cleanName=String(name).trim().slice(0,40);
+    if (!cleanName) throw new Error('empty synergy name');
+    checkDuplicateSynergyName(cleanName,data.custom,id);
+    synergy.name=cleanName;
+  }
+  if (description!==undefined) synergy.description=String(description).replace(/\r\n?/g,'\n').trim().slice(0,2000);
+  if (color!==undefined&&HEX_COLOR_RE.test(String(color))) synergy.color=String(color);
+  synergy.updatedAt=now.toISOString();
+  writeLabSynergiesFile(data,file);
+  return {synergy,custom:data.custom,assign:data.assign};
+}
+function deleteCustomSynergy(id,file=LAB_SYNERGIES_FILE) {
+  const data=readLabSynergies(file);
+  const idx=data.custom.findIndex(s=>s.id===id);
+  if (idx<0) throw new Error(`unknown custom synergy ${id}`);
+  data.custom.splice(idx,1);
+  for (const augId of Object.keys(data.assign)) {
+    const filtered=data.assign[augId].filter(sid=>sid!==id);
+    if (sameIdList(filtered,rules.synergiesOf(augId))) delete data.assign[augId];
+    else data.assign[augId]=filtered;
+  }
+  writeLabSynergiesFile(data,file);
+  return {custom:data.custom,assign:data.assign};
+}
+function writeAugmentSynergies(augmentId,{synergies}={},file=LAB_SYNERGIES_FILE) {
+  if (!rules.AUGMENTS.some(a=>a.id===augmentId)) throw new Error(`unknown augment ${augmentId}`);
+  if (!Array.isArray(synergies)) throw new Error('synergies must be an array');
+  const data=readLabSynergies(file);
+  const valid=new Set([...Object.keys(rules.SYNERGY_MAP),...data.custom.map(s=>s.id)]);
+  const cleanIds=[];
+  for (const sid of synergies) {
+    if (typeof sid==='string'&&valid.has(sid)&&!cleanIds.includes(sid)) cleanIds.push(sid);
+  }
+  if (sameIdList(cleanIds,rules.synergiesOf(augmentId))) delete data.assign[augmentId];
+  else data.assign[augmentId]=cleanIds;
+  writeLabSynergiesFile(data,file);
+  return {id:augmentId,synergies:cleanIds,custom:data.custom,assign:data.assign};
+}
+module.exports={writeDescription,readCoeffs,writeCoeff,writeEnemyStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};

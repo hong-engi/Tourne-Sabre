@@ -57,7 +57,7 @@ const IdeaCard=React.memo(function IdeaCard({idea:i,checked,onOpen,onCheck,onDel
       {i.feedback&&<span className="codex-fb">{i.feedback}</span>}
     </button>
     <div className="idea-actions">
-      <input type="checkbox" aria-label={`${i.name} 선택`} title="선택 (Shift+클릭으로 범위 선택)" checked={checked} onChange={e=>onCheck(i.id,e.nativeEvent.shiftKey)}/>
+      <input type="checkbox" aria-label={`${i.name} 선택`} checked={checked} onChange={e=>onCheck(i.id,e.nativeEvent.shiftKey)}/>
       <button className="idea-delete" aria-label={`${i.name} 삭제`} onClick={()=>onDelete([i.id])}>삭제</button>
     </div>
   </li>;
@@ -102,18 +102,17 @@ function IdeaDetail({idea:i,position,error,save,pick,onStep,onClose,onDelete}){
           {IDEA_STATUS.map(([k,l])=><option key={k} value={k}>{l}</option>)}
         </select>
         <span className="lab-hint">{position}</span>
-        <button className="lab-ghost idea-danger" onClick={()=>onDelete(i.id)} title="삭제 (⌘+⌫)">삭제</button>
+        <button className="lab-ghost idea-danger" onClick={()=>onDelete(i.id)}>삭제</button>
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
     </header>
-    <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 (⌘+←/↑)">‹</button>
-    <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 (⌘+→/↓)">›</button>
+    <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 항목">‹</button>
+    <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 항목">›</button>
     <div className="idea-detail">
       {error&&<p className="lab-error" role="alert">{error}</p>}
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>
       {i.intent&&<p className="idea-intent">노림수: {i.intent}</p>}
       <label>피드백<DraftField className="idea-feedback" rows={10} autoFocus placeholder="피드백" value={i.feedback||''} onSave={feedback=>save(i.id,{feedback})}/></label>
-      <p className="lab-hint">자동 저장 · ⌘+화살표 이전/다음 · ⌘+1~4 실버·골드·프리즘·초월 · ⌘+⌫ 삭제 · ⌘+Z 삭제 취소 · Esc 목록</p>
     </div>
   </div>;
 }
@@ -250,7 +249,6 @@ export default function AugmentIdeas(){
         <button className="lab-ghost idea-danger" onClick={()=>remove(picked)}>선택 삭제 {picked.length}</button>
         <button className="lab-ghost" onClick={()=>setChecked(new Set())}>선택 해제</button>
       </>}
-      <span className="lab-hint codex-count">⌘+Z 삭제 취소 · 자동 저장 · <code>AUGMENT_IDEAS.json</code></span>
     </div>
     {error&&!current&&<p className="lab-error" role="alert">{error}</p>}
     <ul className={`lab-grid idea-grid${current?' hidden':''}`}>

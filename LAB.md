@@ -42,6 +42,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 - Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
 - Augment drafts: `GET /augment-ideas`, `PUT /augment-ideas/:id` (body: any of `effect`, `feedback`, `tier`, `status`, `reviewed`).
 - `POST /augment-ideas/delete` (body `{ids}`) removes drafts and returns `{removed}`; `POST /augment-ideas/restore` (body `{removed}`) puts them back.
+- Synergies (tag-only groups & augment assignments): `GET /synergies`, `POST /synergies` (body `{name, description, color?}`), `PUT /synergies/:id`, `DELETE /synergies/:id`, `PUT /synergies/augment/:id` (body `{synergies: [...]}`).
 - In production (`NODE_ENV=production`), the note and feedback writes return 403.
 
 ## How the arenas work
@@ -56,7 +57,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 ## Trigger situations (`codexScenario.js`)
 
-Some effects only appear under a condition. `scenarioFor` builds that condition from the description text and from `OVERRIDES`, and the user can still flip each one in the side panel.
+Some effects only appear under a condition. `scenarioFor` builds that condition from the description text and from `OVERRIDES`. Open **훈련장 상황** over the map for augments or in the sidebar for skills and spells to change these conditions.
 
 | Key | What the training ground does |
 | --- | --- |
@@ -107,6 +108,7 @@ The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric a
 | 스킬/주문/증강 | `tools/feedback/feedback.json` (`SKILL_FEEDBACK_FILE` overrides) | `{id: {text, at}}`; an older entry's `verdict` is kept |
 | 새 아이디어 (every tab) | `LAB_IDEAS.json` (`LAB_IDEAS_FILE` overrides) | `[{tab, text, at}]`; added with the bottom-right **+** button or ⌘+= (works inside other fields; Enter saves, Esc closes, focus returns to the previous field) (`IdeaMemo` in `EnemyLab.js`). Handling: [MEMO.md](MEMO.md) |
 | 증강 아이디어 | `AUGMENT_IDEAS.json` (`AUGMENT_IDEAS_FILE` overrides) | `[{id, source, group, name, effect, tier?, intent?, status?, feedback?, reviewed?, updatedAt?}]` (`intent`: 기획 의도, 카드와 상세 화면에 “노림수”로 표시). Opening a draft fullscreen saves `reviewed: true` and displays **✓ 열람 완료** on its card. `status` remains `review` (default) / `apply` / `hold`. Handling: [MEMO.md](MEMO.md) |
+| 증강 시너지 태그 | `LAB_SYNERGIES.json` (`LAB_SYNERGIES_FILE` overrides) | `{custom: [{id, name, description, color, createdAt, updatedAt?}], assign: {augmentId: [synergyId, ...]}}`; tag-only synergy groups & per-augment assignments edited in the 증강 tab |
 
 - **Enemy notes ready:** follow [.agents/skills/enemy-lab-workflow/SKILL.md](.agents/skills/enemy-lab-workflow/SKILL.md).
   - Apply every `todo` entry (and any `note` that clearly asks for a change) to `bestiary.js`/`enemies.js` and the art in `mapdraw.js`/`enemyArt.js`.

@@ -124,7 +124,7 @@ test('spell keys cast by physical code even with Korean characters (ㅇ on KeyD)
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 
-test('training setup and stats start folded so the memo box stays in view, and remember being opened', async () => {
+test('augment training setup and stats open over the map and remember being opened', async () => {
   window.localStorage.clear();
   window.history.replaceState(null, '', '/?lab&tab=augment&item=berserk');
   const {unmount}=render(<CodexLab section="augment" />);
@@ -132,7 +132,11 @@ test('training setup and stats start folded so the memo box stays in view, and r
   const trainingFolds=()=>[...screen.getByRole('dialog').querySelectorAll('details.lab-fold')].filter(d=>!/^(계수|연관)/.test(d.querySelector('summary').textContent));
   const folds=trainingFolds();
   expect(folds).toHaveLength(2);
-  folds.forEach(d=>expect(d.open).toBe(false));
+  expect(screen.getByLabelText('모션 감소').closest('.codex-stage-panels')).toBeInTheDocument();
+  folds.forEach(d=>{
+    expect(d.closest('.lab-stage')).toBeInTheDocument();
+    expect(d.open).toBe(false);
+  });
   expect(screen.getByLabelText('피드백')).toBeVisible();
   folds[0].open=true;
   fireEvent(folds[0], new Event('toggle'));

@@ -18,7 +18,53 @@ import shroomMistUrl from './assets/pixel/effects/17-shroom-teleport-mist.png';
 import poisonBubbleUrl from './assets/pixel/effects/18-poison-bubble.png';
 import bleedDropletUrl from './assets/pixel/effects/19-bleed-droplet-variants.png';
 import guardianOrbUrl from './assets/pixel/effects/20-guardian-orb.png';
+import miniSwordSaintUrl from './assets/pixel/effects/29-mini-sword-saint.png';
+import soulDollUrl from './assets/pixel/effects/30-soul-doll.png';
+import meteorSwordUrl from './assets/pixel/effects/31-meteor-sword-fall.png';
+import gamblerChestUrl from './assets/pixel/effects/32-gambler-chest.png';
+import spaceDefenseShieldUrl from './assets/pixel/effects/33-space-defense-shield.png';
+import fireworkBurstUrl from './assets/pixel/effects/34-firework-burst.png';
+import swordWallPrisonUrl from './assets/pixel/effects/36-sword-wall-prison.png';
+import giantSwordShardsUrl from './assets/pixel/effects/37-giant-sword-shards.png';
+import giantBoulderUrl from './assets/pixel/effects/40-giant-boulder.png';
+import catPawUrl from './assets/pixel/effects/41-cat-paw-slam.png';
+import meteorRockUrl from './assets/pixel/effects/42-meteor-rock.png';
+import mysteryBoxUrl from './assets/pixel/effects/44-mystery-box.png';
+import dogWalkUrl from './assets/pixel/effects/45-dog-walk.png';
+import hornetUrl from './assets/pixel/effects/46-hornet-nest.png';
+import giantCactusUrl from './assets/pixel/effects/47-giant-cactus.png';
+import ufoAbductUrl from './assets/pixel/effects/48-ufo-abduct.png';
+import wormMarchUrl from './assets/pixel/effects/49-worm-march.png';
+import trojanHorseUrl from './assets/pixel/effects/50-trojan-horse.png';
+import vendingMachineUrl from './assets/pixel/effects/52-vending-machine.png';
+import anvilDropUrl from './assets/pixel/effects/53-anvil-drop.png';
+import snowmanRollUrl from './assets/pixel/effects/54-snowman-roll.png';
+import rpsWeaponUrl from './assets/pixel/effects/55-rps-weapons.png';
+import bombCourierUrl from './assets/pixel/effects/56-bomb-courier.png';
 export const effectArt={
+  miniSwordSaint: {url:miniSwordSaintUrl,frames:6,duration:720,mode:'loop'},
+  soulDoll: {url:soulDollUrl,frames:4,duration:640,mode:'loop'},
+  meteorSword: {url:meteorSwordUrl,frames:6,duration:540,mode:'once'},
+  gamblerChest: {url:gamblerChestUrl,frames:4,duration:480,mode:'once'},
+  spaceDefenseShield: {url:spaceDefenseShieldUrl,frames:1,duration:0,mode:'static'},
+  fireworkBurst: {url:fireworkBurstUrl,frames:6,duration:540,mode:'once'},
+  swordWallPrison: {url:swordWallPrisonUrl,frames:6,duration:600,mode:'loop'},
+  giantSwordShards: {url:giantSwordShardsUrl,frames:6,duration:540,mode:'once'},
+  giantBoulder: {url:giantBoulderUrl,frames:6,duration:600,mode:'loop'},
+  catPaw: {url:catPawUrl,frames:6,duration:540,mode:'once'},
+  meteorRock: {url:meteorRockUrl,frames:6,duration:540,mode:'once'},
+  mysteryBox: {url:mysteryBoxUrl,frames:4,duration:480,mode:'once'},
+  dogWalk: {url:dogWalkUrl,frames:4,duration:480,mode:'loop'},
+  hornet: {url:hornetUrl,frames:4,duration:320,mode:'loop'},
+  giantCactus: {url:giantCactusUrl,frames:1,duration:0,mode:'static'},
+  ufoAbduct: {url:ufoAbductUrl,frames:4,duration:400,mode:'loop'},
+  wormMarch: {url:wormMarchUrl,frames:4,duration:360,mode:'loop'},
+  trojanHorse: {url:trojanHorseUrl,frames:2,duration:300,mode:'once'},
+  vendingMachine: {url:vendingMachineUrl,frames:2,duration:240,mode:'once'},
+  anvilDrop: {url:anvilDropUrl,frames:4,duration:280,mode:'once'},
+  snowmanRoll: {url:snowmanRollUrl,frames:4,duration:400,mode:'loop'},
+  rpsWeapon: {url:rpsWeaponUrl,frames:2,duration:0,mode:'variants'},
+  bombCourier: {url:bombCourierUrl,frames:4,duration:360,mode:'loop'},
   playerSaw: {url:playerSawUrl,frames:1,duration:0,mode:'static'},
   emberBloom: {url:emberBloomUrl,frames:6,duration:360,mode:'once'},
   gravityCore: {url:gravityCoreUrl,frames:4,duration:400,mode:'loop'},
