@@ -232,6 +232,15 @@ function dashCharges(player,now) {
   }
   return c;
 }
+function blinkCharges(player,now,cooldown) {
+  const s=player.skills,max=V.blinkCharge.charges;
+  const c=s.blinkStock||(s.blinkStock={left:max,next:0});
+  if (c.left<max && now>=c.next) {
+    const count=1+Math.floor((now-c.next)/cooldown);
+    c.left=Math.min(max,c.left+count);c.next+=count*cooldown;
+  }
+  return c;
+}
 function turretCharges(player,now) {
   const s=player.skills,cooldown=cooldownOf(player,'turret');
   const c=s.turretStock||(s.turretStock={left:TURRET_CHARGES,next:0});
@@ -271,7 +280,13 @@ function castSpell(player,spell,now) {
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
-  s.spellCooldowns[spell.id]=player.noCooldown?0:now+spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:1);
+  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:1)*mod.spellCooldown;
+  if (spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown) {
+    const c=blinkCharges(player,now,spellCd);
+    if (c.left<=0) return false;
+    if (c.left===V.blinkCharge.charges) c.next=now+spellCd;
+    c.left--;s.spellCooldowns.blink=c.left>0?0:c.next;
+  } else s.spellCooldowns[spell.id]=player.noCooldown?0:now+spellCd;
   s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?Math.round(spell.duration*V.xD02.durationBonus):0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
@@ -295,6 +310,7 @@ export function activate(player,code,now) {
   const skill=skillFor(player,code),mod=modifiers(player.augments);
   if (!skill) return false;
   if (mod.own.singleFocus&&lostSkillOf(player.augments,player.loadout)===skill.id) return false;
+  if (mod.own.disarm) return false;
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
@@ -365,8 +381,9 @@ export function activate(player,code,now) {
     if (mod.own.turretCommand) for (const buff of ['giant','accel','twinBlade','reverse']) {
       copy.skills.until[buff]=s.until[buff];copy.skills.castAt[buff]=s.castAt[buff];
     }
-    s.turrets.push({id:s.turretSeq,x:at.x,y:at.y,born:now,duration:s.until.turret-now,until:s.until.turret,copy});
-    while (s.turrets.length>(mod.turretTwin?V.turretTwin.turrets:1)) s.turrets.shift();
+    const endless=mod.own.endlessTurret,stay=3600000;
+    s.turrets.push({id:s.turretSeq,x:at.x,y:at.y,born:now,duration:endless?stay:s.until.turret-now,until:endless?now+stay:s.until.turret,copy});
+    while (s.turrets.length>Math.max(mod.turretTwin?V.turretTwin.turrets:1,endless?V.endlessTurret.max:1)) s.turrets.shift();
   }
   if (id==='boomerang') {
     const dist=Math.min(650,skill.distance*mod.longThrow);
@@ -693,18 +710,20 @@ export function skillSnapshot(player,now) {
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
       charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges,
-      ...((spec.id==='reverse'&&!active&&boomerangOut(player,now))||(mod.own.singleFocus&&lostSkillOf(player.augments,player.loadout)===spec.id)?{locked:true}:{})};
+      ...((spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&lostSkillOf(player.augments,player.loadout)===spec.id)||mod.own.disarm)?{locked:true}:{})};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);
     if (!spell) return null;
     const patched=specFor(spell.id,player.augments);
-    const cd=patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1);
+    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1))*mod.spellCooldown;
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
+    const stock=spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown?blinkCharges(player,now,cd):null;
     return {code:slot.code,key:slot.key,id:spell.id,name:spell.name,description:(patched||spell).description,icon:spell.id,spell:spell.id,cooldown:player.noCooldown?0:cd,duration:(patched||spell).duration,
       remaining,rechargeRemaining:remaining,activeRemaining,active:activeRemaining>0,
-      state:activeRemaining>0?'active':remaining>0?'cooldown':'ready'};
+      state:activeRemaining>0?'active':remaining>0?'cooldown':'ready',
+      ...(stock?{charges:stock.left,maxCharges:V.blinkCharge.charges,rechargeRemaining:stock.left<V.blinkCharge.charges?Math.max(0,stock.next-now):0}:{})};
   }).filter(Boolean);
   return [...skills,...spells];
 }

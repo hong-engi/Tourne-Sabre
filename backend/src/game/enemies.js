@@ -156,7 +156,7 @@ function bladePoses(player,arena,now) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)};
+    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)};
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
@@ -575,12 +575,17 @@ class EnemyArena {
     const r=this.reward(credit),hit=info.hitTarget||e;
     if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
     if (mod&&mod.own.bossLoot&&e.tier==='boss'&&e.hp>0) this.bossLootStage(e,credit,now);
+    if (mod&&info.flags?.crit&&mod.own.frostShatter&&e.stunUntil>now&&!(e.shatterEnd>now)) {
+      e.shatterEnd=e.stunUntil;
+      this.boom(credit,'frostShatter',e,V.frostShatter.radius,V.frostShatter.power,now,{hitIds:new Set([e.id]),once:true});
+    }
     if (mod&&info.flags?.crit) {
       if (mod.own.critStreak) this.critStreak(credit,now);
       if (mod.own.critChainBlast) e.critHits=(e.critHits||0)+1;
     }
     if (mod&&mod.own.comboMaster&&!spread&&!info.flags?.aug) this.comboMark(e,credit,attacker,mod,info,now);
     if (e.hp===0) this.onKilled(e,credit,now,{...info,overkill});
+    if (mod&&mod.own.soulBond&&credit&&info.flags?.aug!=='soulBond') this.soulShare(e,amount,credit,now);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
@@ -863,7 +868,12 @@ class EnemyArena {
         const low=e=>modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1;
         const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
           .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
-        this.damageEnemy(target,Math.round(full*low(target)),id,{flags:{smite:true}},now);
+        const own=modifiers(player.augments).own,exec=own.smiteExecute&&!target.tier&&!target.part&&target.hp<=target.hpmax*V.smiteExecute.hpBelow;
+        this.damageEnemy(target,exec?target.hp:Math.round(full*low(target)),id,{flags:{smite:true}},now);
+        if (exec) {
+          const sk=this.sk(this.combatState(id,lv));
+          sk.spellRefund=V.smiteExecute.refund;sk.refunds.push({id:'smite',pct:V.smiteExecute.refund});
+        }
         for (const e of forks) this.damageEnemy(e,Math.round(full*spell.forkPower*low(e)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
         this.enemies=this.enemies.filter(e=>e.hp>0);
       }
@@ -1018,6 +1028,12 @@ class EnemyArena {
     const damage=[];
     this.enemies.forEach(e => {
       if (e.hp<=0) return;
+      if (e.frozenUntil>now) {
+        const shift=dt*1000;
+        for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;
+        e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
+        return;
+      }
       // A committed attack keeps its target until it resolves.
       const locked=e.phase!=='hunt'&&e.targetId&&players.find(q=>String(q._id)===e.targetId);
       const p = locked || this.decoyFor(e,now) || players.reduce((best, p) => Math.hypot(p.x - e.x, p.y - e.y) < Math.hypot(best.x - e.x, best.y - e.y) ? p : best);
@@ -1306,7 +1322,9 @@ class EnemyArena {
           s.vx=dx/(d||1)*720;s.vy=dy/(d||1)*720;
         }
       }
-      const slow=s.owner==='enemy'?this.chronoSlow(s.x,s.y,players):1;
+      const frozen=s.frozenUntil>now;
+      if (frozen) s.until+=dt*1000;
+      const slow=s.owner==='enemy'?(frozen?0:this.chronoSlow(s.x,s.y,players)):1;
       // Sent with the shot so the client flies it at the slowed speed too.
       s.slow=slow;
       // Ease through zero velocity when the boomerang starts its return, then curve smoothly toward its owner.
@@ -1617,7 +1635,7 @@ class EnemyArena {
       const handleAt=portion=>tipBlade&&localY>centerY+pose.sw_h*(.5-portion);
       const tip=tipBlade&&(localY<centerY-pose.sw_h*.3||(mod.own.dualTip&&handleAt(V.dualTip.portion)));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
-      let factor=caster?(turret?TURRET_DAMAGE:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
+      let factor=caster?(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale;
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;
@@ -1752,7 +1770,10 @@ class EnemyArena {
             power:v.power,base,hitIds:new Set([e.id]),once:true,aug:true});
         }
       }
-      if (ignited && e.hp>0) this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs);
+      if (ignited && e.hp>0) {
+        this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs);
+        if (mod.own.igniteSpread) e.igniteBy=id;
+      }
       if (mod.lightning && this.random()<mod.lightningChance) {
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.lightning.radius)
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.lightning.targets);
@@ -2064,7 +2085,7 @@ class EnemyArena {
         harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null})),
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threat(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
-      skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
+      skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner||z.portal).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
         echo:z.echo||null,follow:z.follow&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.tag==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;})
         .concat([...this.attackState.entries()].flatMap(([owner,state])=>{
@@ -2074,7 +2095,7 @@ class EnemyArena {
             age:Math.max(0,Math.round(now-(anchor.born??now))),armIn:0,left:Math.round(anchor.until-now)}];
         })),
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
-      decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax})),
+      decoys:this.decoys.map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined})),
       orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,vac:o.vac||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
       physics:Object.fromEntries(this.physicsLedger||[]),
       ...(this.bossRing?{bossRing:{x:wire(this.bossRing.x),y:wire(this.bossRing.y),r:wire(this.bossRingRadius(now)),to:this.bossRing.r}}:{})};

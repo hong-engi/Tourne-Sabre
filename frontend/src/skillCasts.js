@@ -69,7 +69,7 @@ export function castBook(player,id,now){
   if(!spec)return false;
   if(spec.pveOnly&&player.mode==='pvp')return false;
   const b=bookState(s),mod=modifiers(player.augments),isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
-  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:1);
+  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown);
   // Recast inside the window instead of a new cast.
   const r=b.recast[id];
   if(r&&now<r.until&&r.left>0){
@@ -123,7 +123,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase'];
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard'];
 export function castClassic(player,id,now,from,lastCharge){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
@@ -266,7 +266,7 @@ export function applyBookResult(player,result,now){
     const spec=specFor(id,player.augments);
     if(spec&&spec.charges&&b.chargeAt[id]){
       const left=Math.max(0,b.chargeAt[id]-now),cut=ms||left*(pct||0);
-      const cd=spec.cooldown*(isQ?mod.hasteCooldown:1);
+      const cd=spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown);
       b.chargeAt[id]-=cut;
       while((b.charges[id]??spec.charges)<spec.charges&&now>=b.chargeAt[id]&&b.chargeAt[id]){
         b.charges[id]=(b.charges[id]??0)+1;

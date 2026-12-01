@@ -256,6 +256,31 @@ const AUGMENTS = [
   {id:'singleFocus',tree:'skill',name:'단일 스킬 집중',tier:'prismatic',vals:{damage:1.6,cooldownCut:.25},description:'Q·W·E·R 중 무작위 스킬 하나를 잃는 대신, 남은 스킬의 피해가 1.6배가 되고 재사용 대기시간이 25% 감소합니다.'},
   {id:'energyRelease',tree:'storm',name:'에너지 방출',tier:'prismatic',vals:{casts:4,rays:8,power:1.2,length:520,width:64},description:'Q·W·E·R 스킬을 4번 쓸 때마다 사방으로 검기 8개를 발사해 각각 공격력의 120% 피해를 줍니다. 같은 적은 한 번의 방출에서 검기에 한 번만 맞습니다.'},
   {id:'savedMana',tree:'lance',name:'저축된 마나',tier:'silver',vals:{idleMs:6000,damage:.6},description:'6초 동안 스킬을 쓰지 않으면 다음 스킬의 피해가 +60% 증가합니다.'},
+  {id:'oathReflect',tree:'resolve',name:'불굴의 맹세 반사',tier:'gold',needsAugment:'oath',vals:{share:1,range:260},description:'불굴의 맹세가 지속되는 동안 받은 피해의 100%를 공격한 적에게 되돌려 줍니다.'},
+  {id:'levelShock',tree:'titan',name:'레벨업 충격파',tier:'silver',vals:{durationMs:3000,radius:130,push:700,stunMs:500,tickMs:100},description:'레벨이 오르면 그 자리에 3초 동안 빛 기둥이 생깁니다. 빛 기둥에 처음 들어가는 적마다 밀쳐내고 0.5초 동안 기절시킵니다.'},
+  {id:'levelReset',tree:'storm',name:'레벨업 쿨초기화',tier:'gold',vals:{},description:'레벨이 오를 때마다 모든 Q·W·E·R 스킬의 남은 재사용 대기시간이 초기화됩니다.'},
+  {id:'frostShatter',tree:'storm',name:'빙결 쇄빙',tier:'silver',vals:{power:1.2,radius:160},description:'얼어붙은 적에게 치명타가 적중하면 얼음이 부서지며 주변 적에게 공격력의 120% 피해를 줍니다. 같은 적에게 빙결마다 한 번 발동합니다.'},
+  {id:'chaosAmp',tree:'storm',name:'혼돈의 증폭',tier:'prismatic',vals:{per:.15,max:.45},description:'적에게 걸린 상태 이상 종류 하나당 그 적이 받는 피해가 +15% 증가합니다. 최대 +45%까지 증가합니다.'},
+  {id:'dice',tree:'skill',name:'주사위',tier:'gold',vals:{extra:1},description:'증강 선택마다 카드 1장을 한 번 더 다시 뽑을 수 있습니다.'},
+  {id:'fateScale',tree:'skill',name:'운명의 저울',tier:'silver',vals:{uses:1},description:'다음 일반 증강 선택 1회에서 골드 이상의 등급만 나옵니다.'},
+  {id:'timeStop',tree:'storm',name:'시간 정지',tier:'prismatic',vals:{intervalMs:25000,durationMs:2000,radiusScale:2},description:'25초마다 2초 동안 기본 검 길이의 2배 이내에 있는 적과 적 투사체가 멈춥니다. 나는 움직이고 공격할 수 있습니다.'},
+  {id:'gravityFlip',tree:'titan',name:'중력 반전',tier:'prismatic',vals:{intervalMs:10000,radius:380,delayMs:500,power:2.6,push:900,pull:900},description:'10초마다 주변 적을 한 점으로 모았다가 0.5초 뒤 바깥으로 날려 보내며 공격력의 260% 피해를 줍니다.'},
+  {id:'luckySeven',tree:'storm',name:'행운의 숫자 7',tier:'silver',vals:{hits:7,damage:2,kills:77,heal:.2},description:'7번째 검 적중마다 피해가 2배가 되고, 적을 77명 처치할 때마다 최대 체력의 20%를 회복합니다.'},
+  {id:'mirrorWorld',tree:'storm',name:'거울 세계',tier:'gold',vals:{intervalMs:15000,durationMs:5000,power:.7,offset:110},description:'15초마다 5초 동안 나를 따라 싸우는 분신이 나타나 내 스킬을 70% 위력으로 따라 합니다.'},
+  {id:'disarm',tree:'skill',name:'무장 해제',tier:'prismatic',vals:{length:1.5,spin:1.5,damage:1.8},description:'Q·W·E·R 스킬을 쓸 수 없는 대신 검 길이가 1.5배, 검 회전 속도가 1.5배, 검 피해가 1.8배가 됩니다.'},
+  {id:'wizard',tree:'skill',name:'마법사 전직',tier:'transcendent',vals:{length:.5,cooldownCut:.4,damage:1.7},description:'검 길이가 절반이 되는 대신 모든 스킬과 주문의 재사용 대기시간이 40% 감소하고 스킬 피해가 1.7배가 됩니다.'},
+  {id:'bombMania',tree:'storm',name:'폭탄광',tier:'prismatic',vals:{intervalMs:5000,delayMs:1500,power:3.5,radius:150},description:'5초마다 내 자리에 폭탄을 설치하고, 폭탄은 1.5초 뒤 터져 주변에 공격력의 350% 피해를 줍니다.'},
+  {id:'waveShot',tree:'lance',name:'파동 발사',tier:'prismatic',vals:{intervalMs:8000,power:4,length:2400,width:80},description:'8초마다 이동 방향으로 맵 끝까지 날아가는 검기 파동을 쏴 닿은 적에게 공격력의 400% 피해를 줍니다.'},
+  {id:'meteorFall',tree:'storm',name:'유성 낙하',tier:'prismatic',vals:{intervalMs:6000,power:4,radius:130,delayMs:800,range:900,cluster:260},description:'6초마다 적이 가장 많이 모인 곳에 유성이 떨어져 공격력의 400% 피해를 줍니다.'},
+  {id:'tauntFlag',tree:'resolve',name:'도발의 깃발',tier:'gold',vals:{intervalMs:15000,durationMs:5000,radius:420,power:.3,cap:3,blastRadius:220,reach:200},description:'15초마다 깃발을 던져 꽂습니다. 5초 동안 주변 적이 깃발로 몰려가고, 깃발이 쓰러질 때 모인 적 1명당 공격력의 30%(최대 300%) 폭발이 일어납니다.'},
+  {id:'duelArena',tree:'resolve',name:'결투의 장',tier:'gold',vals:{radiusScale:2,damageCut:.2,sightRange:760},description:'보스나 정예와 처음 조우하면 그 자리에 기본 검 길이의 2배 범위로 결계가 생깁니다. 그 적이 살아 있는 동안 결계 안에서 받는 피해가 20% 감소합니다.'},
+  {id:'mirrorShard',tree:'resolve',name:'거울 파편',tier:'gold',vals:{count:6,power:.4,intervalMs:1000,length:300,width:36},description:'피해를 받을 때마다 사방으로 거울 파편 6개가 튀어 공격력의 40% 피해를 줍니다(1초에 한 번).'},
+  {id:'shockAbsorb',tree:'resolve',name:'충격 흡수기',tier:'gold',vals:{share:.5,cap:3},description:'받은 피해의 50%를 공격력의 300%까지 저장합니다. 다음 공격 스킬에 맞은 적마다 저장된 피해를 한 번 더 줍니다.'},
+  {id:'portal',tree:'storm',name:'차원문',tier:'prismatic',vals:{intervalMs:20000,durationMs:8000,gap:240,radius:70,power:2,useMs:2000,blastRadius:170},description:'20초마다 근처에 차원문 2개가 8초 동안 열립니다. 한쪽에 들어가면 다른 쪽으로 이동하며 양쪽 주변 적에게 공격력의 200% 피해를 줍니다. 2초마다 통과할 수 있고, 같은 적은 통과 한 번에 한쪽 차원문의 피해를 받습니다.'},
+  {id:'skillCopy',tree:'skill',name:'스킬 복사',tier:'prismatic',vals:{power:.7},description:'D·F 주문을 쓸 때 직전에 쓴 Q·W·E·R 스킬이 70% 위력으로 함께 나갑니다.'},
+  {id:'perfectTiming',tree:'skill',name:'완벽한 타이밍',tier:'gold',vals:{windowMs:500,damage:.4,earlyMs:150},description:'스킬이 준비된 직후 0.5초 안에 쓰면 그 스킬의 피해가 +40% 증가합니다.'},
+  {id:'bladeFall',tree:'storm',name:'칼날 비',tier:'transcendent',vals:{intervalMs:500,power:.8,range:700,radius:60,delayMs:250},description:'0.5초마다 가까운 적 머리 위로 작은 검이 떨어져 공격력의 80% 피해를 줍니다.'},
+  {id:'soulBond',tree:'storm',name:'영혼 결속',tier:'prismatic',vals:{intervalMs:2000,range:700,share:.5},description:'2초마다 가장 가까운 적 1명과 영혼이 이어집니다. 그동안 다른 적에게 주는 피해의 50%가 연결된 적에게도 들어갑니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Q W E R skills. Any four different ones can sit on the four keys.
 const SKILLS = [
@@ -363,10 +388,10 @@ function canChoose(owned,level,id,offer,bonus=0) {
 }
 // Odds in percent for the next offer. `pity` holds the miss counters of the
 // matching history (level offers or boss offers), `boss` picks the boss table.
-function tierOdds(pity,boss) {
+function tierOdds(pity,boss,goldUp) {
   const base=boss?BOSS_ODDS:TIER_ODDS,target=boss?BOSS_TARGET:TIER_TARGET;
-  const weights={silver:base.silver};
-  let total=base.silver;
+  const silver=goldUp?0:base.silver,weights={silver};
+  let total=silver;
   PITY_TIERS.forEach(id=>{
     const n=Math.max(0,Number(pity&&pity[id])||0),p=target[id];
     weights[id]=base[id]*(1+n*(n+1)*p*p/(1+p));
@@ -382,8 +407,8 @@ function nextPity(pity,tier) {
   PITY_TIERS.forEach(id=>{next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;});
   return next;
 }
-function rollTier(pity,random,boss) {
-  const odds=tierOdds(pity,boss);
+function rollTier(pity,random,boss,goldUp) {
+  const odds=tierOdds(pity,boss,goldUp);
   let roll=random()*100;
   const hit=TIERS.find(t=>odds[t.id]>0&&(roll-=odds[t.id])<0);
   return (hit||TIERS.slice().reverse().find(t=>odds[t.id]>0)||TIERS[0]).id;
@@ -405,13 +430,13 @@ function offerOptions(owned,tier,random,avoid=[],loadout) {
   return pick;
 }
 // `boss` offers come from a boss kill: gold or better, and the boss counters.
-function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false) {
+function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false) {
   owned=owned || [];
-  const tier=rollTier(pity,random,boss);
+  const tier=rollTier(pity,random,boss,goldUp);
   // Fall back to another tier if this one has nothing left to offer; a boss
   // offer tries the higher tiers first and silver only as a last resort.
   const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
-  const order=[tier].concat(boss?rest.filter(id=>id!=='silver').concat(['silver']):rest);
+  const order=[tier].concat(boss||goldUp?rest.filter(id=>id!=='silver').concat(['silver']):rest);
   for (let k=0;k<order.length;k++) {
     const id=order[k];
     const options=offerOptions(owned,id,random,[],loadout);
@@ -431,13 +456,15 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false) {
 // returns null when that card was already rerolled or nothing else is left.
 function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const options=(offer&&offer.options)||[],rerolled=(offer&&offer.rerolled)||options.map(()=>false);
-  if (!Number.isInteger(index) || index<0 || index>=options.length || rerolled[index]) return null;
+  const limit=1+((owned||[]).includes('dice')?AUGMENT_VALS.dice.extra:0),counts=(offer&&offer.rerollCount)||rerolled.map(done=>done?1:0);
+  if (!Number.isInteger(index) || index<0 || index>=options.length || (counts[index]||0)>=limit) return null;
   const seen=(offer.seen||[]).concat([options[index]]);
   const cardTier=(AUGMENTS.find(a=>a.id===options[index])||{}).tier||offer.tier;
   const pool=AUGMENTS.filter(a=>a.tier===cardTier && available(a,owned||[],loadout) && !options.includes(a.id) && !seen.includes(a.id));
   if (!pool.length) return null;
   const pick=pool[Math.floor(random()*pool.length)].id;
-  return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),rerolled:rerolled.map((done,i)=>done||i===index),seen});
+  const rerollCount=options.map((_,i)=>(counts[i]||0)+(i===index?1:0));
+  return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),rerolled:rerollCount.map(c=>c>=limit),rerollCount,seen});
 }
 const AUGMENT_STACK_MAX=new Map(AUGMENTS.map(a=>[a.id,stackMax(a)]));
 const AUGMENT_VALS=Object.fromEntries(AUGMENTS.map(a=>[a.id,a.vals||{}]));
@@ -473,10 +500,10 @@ function modifiers(owned) {
   const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist'))*scale('titanForm','movement');
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
-  const result={own, spin:1+v('spin').speed*n('spin')+wristSpin,
-    hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter')*cut('singleFocus'),
-    lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale'),
-    length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale'), width:scale('titanForm','width'),
+  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin)*scale('disarm','spin'),
+    hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
+    lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length'),
+    length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length'), width:scale('titanForm','width'),
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
@@ -492,10 +519,10 @@ function modifiers(owned) {
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:convertedCrit||steady?0:swordCrit, allCritChance,
     critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage'),
-    blinkCooldown:cut('blinkStrike')*cut('xD01'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
+    blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit'),
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
-    damageScale:scale('glassCannon','damage')*scale('titanForm','damage')*scale('debt','damage'),
+    damageScale:scale('glassCannon','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage'),
     healScale:scale('debt','heal'), magnet:has('scent'),
     thrustCharges:1+v('twin').charges*n('twin')+n('reach')+n('pierce')+(has('execute')?v('execute').charges:0), extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
