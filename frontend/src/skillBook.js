@@ -202,6 +202,28 @@ const EXCLUSIVE = [
   {id:'embeddedNeedles',tree:'lance',name:'박힌 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{durationMs:3000,max:6,power:.15,cooldownCut:.075},description:'바늘비에 맞은 바늘이 3초 동안 적에게 박힙니다(적마다 최대 6개). 그 적을 검으로 맞히면 박힌 바늘이 빠지며 바늘 하나당 공격력의 15% 피해를 더 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'heavyNeedles',tree:'titan',name:'묵직한 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{damage:.3,cooldownCut:.075},description:'바늘비가 적을 밀쳐내지 않는 대신 피해가 +30% 증가합니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'returningNeedles',tree:'lance',name:'돌아오는 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{delayMs:1000,power:.25,cooldownCut:.075},description:'바늘비 발사 1초 뒤 같은 경로로 바늘이 돌아오며 경로의 적에게 공격력의 25% 피해를 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'piercingNeedles',tree:'lance',name:'꿰뚫는 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{lenScale:1.35,perEnemy:.1,maxBonus:.3,cooldownCut:.075},description:'바늘비의 사거리가 +35% 늘어나고, 바늘이 적을 꿰뚫을 때마다 뒤쪽 적에게 주는 피해가 +10% 증가합니다(최대 +30%). 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'homingNeedles',tree:'lance',name:'유도 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{damage:.1,range:500,cooldownCut:.075},description:'바늘비의 각 바늘이 발사 순간 가장 가까운 적을 향해 자동 조준되며 피해가 +10% 증가합니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'needleDownpour',tree:'lance',name:'바늘 폭우',tier:'prismatic',requires:'needleRain',exclusive:true,vals:{casts:3,count:12,power:.45,maxHitsPerEnemy:4,radius:65,areaRadius:220,staggerMs:50,delayMs:400,cooldownCut:.1},description:'바늘비를 3번 쓸 때마다 마지막 발사가 넓은 범위에 떨어지는 바늘 12개로 바뀝니다. 각 바늘은 공격력의 45% 피해를 주며 같은 적은 최대 4번 맞습니다. 바늘비의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'threadBind',tree:'lance',name:'실 꿰기',tier:'prismatic',requires:'needleRain',exclusive:true,vals:{max:4,durationMs:2000,share:.15,cooldownCut:.1},description:'바늘비에 맞은 적 최대 4명이 2초 동안 실로 묶입니다. 묶인 적이 피해를 받으면 피해의 15%를 나머지 묶인 적도 받습니다(전달 피해는 재전달되지 않음). 바늘비의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'needleCurtain',tree:'lance',name:'바늘 장막',tier:'gold',requires:'needleRain',exclusive:true,vals:{count:10,power:.5,cooldownCut:.075},description:'바늘비가 내 주위 원형으로 바늘 10개를 퍼뜨려 각각 공격력의 50% 피해를 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'endlessRain',tree:'lance',name:'그치지 않는 비',tier:'transcendent',requires:'needleRain',exclusive:true,vals:{intervalMs:200,power:.25,range:420,movement:.75},description:'사거리 안에 적이 있으면 0.2초마다 가장 가까운 적에게 바늘을 계속 쏴 공격력의 25% 피해를 줍니다. 바늘을 쏘는 동안 이동 속도가 0.75배가 됩니다.'},
+  {id:'iaidoFocus',tree:'resolve',name:'정신 집중',tier:'silver',requires:'iaido',exclusive:true,vals:{damageCut:.25,cooldownCut:.05},description:'발도를 준비하는 동안 받는 피해가 25% 감소합니다. 발도의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'quietSheath',tree:'lance',name:'고요한 칼집',tier:'silver',requires:'iaido',exclusive:true,vals:{idleMs:3000,damage:.3,cooldownCut:.05},description:'3초 동안 아무 적도 맞히지 않았다면 다음 발도의 피해가 +30% 증가합니다. 발도의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'iaidoTrail',tree:'lance',name:'남은 칼자국',tier:'silver',requires:'iaido',exclusive:true,vals:{durationMs:2000,intervalMs:500,power:.2,cooldownCut:.05},description:'발도가 지나간 선에 2초 동안 칼자국이 남아 0.5초마다 공격력의 20% 피해를 줍니다. 발도의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'iaidoCircle',tree:'lance',name:'사방 발도',tier:'gold',requires:'iaido',exclusive:true,vals:{radius:260,powerScale:.7,cooldownCut:.075},description:'발도가 앞쪽 대신 내 주위 원형으로 벱니다. 피해는 0.7배가 되고 발도의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'iaidoCharge',tree:'lance',name:'모아 베기',tier:'gold',requires:'iaido',exclusive:true,vals:{chargeMs:1100,lenScale:1.5,powerScale:1.4,cooldownCut:.075},description:'발도의 준비 시간이 1.1초로 늘어나는 대신 범위가 1.5배, 피해가 1.4배가 됩니다. 발도의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'iaidoCounter',tree:'resolve',name:'반격 발도',tier:'prismatic',requires:'iaido',exclusive:true,vals:{damageScale:1.25,cooldownCut:.1},description:'발도를 준비하는 동안 공격을 받으면 그 공격을 막고 즉시 공격한 적 방향으로 1.25배 피해의 발도를 날립니다. 발도의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'iaidoChain',tree:'lance',name:'일섬 연계',tier:'prismatic',requires:'iaido',exclusive:true,vals:{delayMs:200,powerScale:.5,cooldownCut:.1},description:'발도로 적을 처치하면 0.2초 뒤 가장 가까운 적 방향으로 50% 위력의 발도가 한 번 더 나갑니다(시전당 1회). 발도의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'iaidoTimeSlow',tree:'storm',name:'멈춘 시간',tier:'prismatic',requires:'iaido',exclusive:true,vals:{slow:.2,radius:360,cooldownCut:.1},description:'발도를 준비하는 동안 주변 적의 이동 속도가 0.2배로 느려집니다. 발도의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'sawLinger',tree:'storm',name:'오래 머무는 날',tier:'gold',requires:'sawThrow',exclusive:true,vals:{extraTicks:2,extraMs:600,cooldownCut:.075},description:'톱날이 머무는 시간이 0.6초 늘어나 적을 두 번 더 타격합니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'sawRoll',tree:'storm',name:'굴러가는 톱날',tier:'silver',requires:'sawThrow',exclusive:true,vals:{durationMs:1000,everyMs:300,power:.2,speed:240,cooldownCut:.05},description:'머무는 시간이 끝나면 톱날이 앞으로 1초 동안 천천히 굴러가며 닿은 적에게 0.3초마다 공격력의 20% 피해를 줍니다. 톱날 투척의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'sawReturn',tree:'storm',name:'돌아오는 톱날',tier:'silver',requires:'sawThrow',exclusive:true,vals:{power:.75,width:70,cooldownCut:.05},description:'톱날이 사라질 때 내게 돌아오며 경로의 적에게 공격력의 75% 피해를 줍니다. 톱날 투척의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'sawBounce',tree:'storm',name:'튕기는 톱날',tier:'gold',requires:'sawThrow',exclusive:true,vals:{bounces:3,power:.35,range:320,speed:900,cooldownCut:.075},description:'톱날이 적에게 닿으면 가까운 적 사이를 최대 3번 튕기며 공격력의 35% 피해를 준 뒤 마지막 자리에 머뭅니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'sawRecallSlide',tree:'storm',name:'끌어오는 톱날',tier:'gold',requires:'sawThrow',exclusive:true,vals:{durationMs:900,everyMs:300,power:.28,cooldownCut:.075},description:'머무는 시간이 끝나면 톱날이 0.9초 동안 내 쪽으로 미끄러져 오며 경로의 적에게 0.3초마다 공격력의 28% 피해를 줍니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'sawGrow',tree:'titan',name:'검으로 키우기',tier:'gold',requires:'sawThrow',exclusive:true,vals:{sizeScale:1.5,extraTicks:3,extraMs:1000,cooldownCut:.075},description:'머무는 톱날에 내 검이 닿으면 톱날 크기가 1.5배가 되고 머무는 시간이 1초 늘어납니다(톱날마다 1회). 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'sawBleed',tree:'lance',name:'톱니 출혈',tier:'prismatic',requires:'sawThrow',exclusive:true,vals:{power:.1,maxStacks:4,durationMs:4000,cooldownCut:.1},description:'톱날이 적을 맞힐 때마다 출혈을 1중첩 쌓습니다(최대 4회). 출혈은 4초 동안 중첩마다 매초 공격력의 10% 피해를 줍니다. 톱날 투척의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'sawPierce',tree:'lance',name:'관통 회전톱',tier:'gold',requires:'sawThrow',exclusive:true,vals:{rangeScale:2,everyMs:100,power:.23,speed:520,cooldownCut:.075},description:'톱날이 멈추지 않고 던진 방향으로 기본 거리의 2배까지 관통해 날아가며 경로의 적에게 0.1초마다 공격력의 23% 피해를 줍니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -357,11 +379,49 @@ const SPEC_TUNE={
   heavyNeedles(spec,v){
     spec.fx.forEach(function(f){f.push=0;f.power=Math.round(f.power*(1+v.damage)*1000)/1000;});
   },
+  piercingNeedles(spec,v){
+    spec.fx.forEach(function(f){f.len=Math.round(f.len*v.lenScale);});
+  },
+  homingNeedles(spec,v){
+    spec.fx.forEach(function(f){f.power=Math.round(f.power*(1+v.damage)*1000)/1000;});
+  },
+  needleCurtain(spec,v){
+    const first=spec.fx[0];
+    spec.fx=Array.from({length:v.count},function(_,i){
+      return Object.assign({},first,{angle:i*2*Math.PI/v.count,delay:0,power:v.power,tag:'needle'+i});
+    });
+    spec.duration=100;
+  },
+  iaidoFocus(spec,v){
+    spec.fx.push({t:'guard',dr:v.damageCut,ms:spec.duration});
+  },
+  iaidoTrail(spec,v){
+    const cut=spec.fx[0];
+    spec.fx.push(hit({shape:'line',at:'self',len:cut.len,w:cut.w,delay:cut.delay+v.intervalMs,every:v.intervalMs,ticks:Math.max(1,Math.round(v.durationMs/v.intervalMs)),last:v.durationMs,power:v.power,tag:'iaidoTrail'}));
+  },
+  iaidoCircle(spec,v){
+    const cut=spec.fx[0];
+    cut.shape='circle';cut.r=v.radius;cut.power=Math.round(cut.power*v.powerScale*1000)/1000;
+  },
+  iaidoTimeSlow(spec,v){
+    const cut=spec.fx[0];
+    spec.fx.push(hit({shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(cut.delay/100)),every:100,power:0,status:{slow:[v.slow,300]},last:cut.delay,tag:'slowField'}));
+  },
+  sawLinger(spec,v){
+    spec.fx.forEach(function(f){if(f.tag==='saw'&&f.ticks)f.ticks+=v.extraTicks;});
+    spec.duration+=v.extraMs;
+  },
+  sawPierce(spec,v){
+    const saw=spec.fx[0],range=saw.flight.range*v.rangeScale;
+    delete saw.flight;
+    saw.drift=v.speed;saw.every=v.everyMs;saw.last=Math.round(range/v.speed*1000);saw.ticks=Math.floor(saw.last/v.everyMs);saw.power=v.power;
+  },
   sawTwin(spec,v){
     const saw=spec.fx[0];
     spec.fx=[-1,1].map(function(side){return Object.assign({},saw,{angle:side*v.angle*R,power:saw.power*(1-v.damageCut)});});
   },
 };
+SPEC_TUNE.iaidoCharge=SPEC_TUNE.iaidoSpiritBomb;
 const ALL=NEW_SKILLS.concat(NEW_SPELLS);
 function specFor(id,owned){
   const base=ALL.find(function(s){return s.id===id;});

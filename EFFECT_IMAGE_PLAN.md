@@ -291,6 +291,10 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 무기 도둑 · `weaponThief` 파동: 기존 검기 파동 그림을 사용합니다.
 - 가위바위보 검 · `rpsSword` 형태: 기존 검 그림의 크기만 바꿔 씁니다.
 - 검의 합창 · `swordChorus` 합쳐진 칼날: 기존 칼날 그림을 확대해 씁니다.
+- 포탑 지원 사격 · `turretSupportFire`: `effects/crescent.png` 검기를 사용합니다. 궤도 이탈 · `twinOrbitDetour`, 던져 세우기 · `throwTurret`, 미끼 포탑 · `decoyTurret`: 기존 검·포탑 그림과 코드 원으로 그립니다.
+- 갈라진 땅 · `crackedEarth`: `effects/08-gatekeeper-crack.png`, 지진 줄기 · `quakeLine`: `effects/07-gatekeeper-slam.png`를 사용합니다. 겹치는 진동 · `doubleTremor`, 모아 찍기 · `chargedSlam`: 기존 경고 고리와 코드 고리로 그립니다.
+- 남는 검흔 · `lingeringScar`: `skills/cross-scar.png`, 새겨진 X · `carvedX`: `effects/14-execution-cross.png`를 키워 사용합니다. 벌어진 상처 · `openWound`: 색을 바꾼 선 구역입니다.
+- 바늘 교차 · `crossNeedleBurst`, 돌아오는 바늘 · `returningNeedles`, 박힌 바늘 · `embeddedNeedles`: 바늘 비와 같은 코드 바늘 선(`skills/needle-rain.png` 참고)으로 그립니다.
 - 그림자 함정 · `shadowTrap`: `effects/seed-trap.png`를 짙은 보라로 재색칠합니다.
 - 모닥불 · `campfire`: `effects/09-local-flame.png`를 사용합니다.
 - 아군 말뚝 · `allyStake`: `pixel/stake.png`를 아군용 파랑으로 재색칠합니다.

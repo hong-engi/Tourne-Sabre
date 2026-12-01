@@ -109,6 +109,9 @@ const OVERRIDES={
   slamPullRim:{crowd:true},crackedEarth:{crowd:true},quakeLine:{far:true,crowd:true},reboundSlam:{crowd:true},slamInterrupt:{crowd:true},fallingSlamBlades:{crowd:true},chargedSlam:{crowd:true},doubleTremor:{crowd:true},
   openWound:{crowd:true},chainStroke:{crowd:true},crossBurst:{crowd:true},manualCross:{crowd:true},carvedX:{boss:true},critRhythmCross:{augments:['critEdge'],crowd:true},lingeringScar:{crowd:true},crossNeedleBurst:{crowd:true},
   crossExecution:{enemyLowHp:.15,boss:true,crowd:true},thousandScars:{crowd:true},embeddedNeedles:{boss:true,crowd:true},heavyNeedles:{crowd:true},returningNeedles:{crowd:true},
+  piercingNeedles:{crowd:true},homingNeedles:{crowd:true},needleDownpour:{crowd:true},threadBind:{crowd:true},needleCurtain:{crowd:true},endlessRain:{crowd:true},
+  iaidoFocus:{crowd:true},quietSheath:{far:true},iaidoTrail:{crowd:true},iaidoCircle:{crowd:true},iaidoCharge:{crowd:true},iaidoCounter:{shooters:true,crowd:true},iaidoChain:{enemyLowHp:.15,crowd:true},iaidoTimeSlow:{crowd:true},
+  sawLinger:{crowd:true},sawRoll:{crowd:true},sawReturn:{crowd:true},sawBounce:{crowd:true},sawRecallSlide:{crowd:true},sawGrow:{crowd:true},sawBleed:{boss:true},sawPierce:{crowd:true},
 };
 
 function fromDescription(text=''){

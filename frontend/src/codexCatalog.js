@@ -45,6 +45,21 @@ function catalog(r){
         :Array.from({length:sv.count},(_,i)=>Object.assign({t:'hit',shape:'line',len:sv.len,w:sv.width,power:sv.power,angle:i*Math.PI*2/sv.count},at));
       return {previewSkill:'crossScar',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
     }
+    if(a.id==='needleDownpour'){
+      const base=spec('needleRain');
+      return {previewSkill:'needleRain',fx:Object.assign({},base,{fx:Array.from({length:sv.count},(_,i)=>O({at:'point',off:200+Math.floor(i/4)*90,side:(i%4-1.5)*100,r:sv.radius,delay:sv.delayMs+i*sv.staggerMs,power:sv.power,warn:true,tag:'meteorSword'}))})};
+    }
+    if(a.id==='iaidoChain'){
+      const base=spec('iaido'),cut=base.fx[0];
+      return {previewSkill:'iaido',fx:Object.assign({},base,{fx:base.fx.concat(L({len:cut.len,w:cut.w,delay:cut.delay+700,power:cut.power*sv.powerScale,tag:'iaidoChain'}))})};
+    }
+    if(a.id==='sawReturn'||a.id==='sawRoll'||a.id==='sawRecallSlide'){
+      const base=spec('sawThrow',[a.id]),end=2450;
+      const extra=a.id==='sawReturn'?L({at:'point',off:300,angle:Math.PI,len:300,w:sv.width,delay:end,power:sv.power})
+        :a.id==='sawRoll'?O({at:'point',off:300,r:70,delay:end,every:sv.everyMs,ticks:3,last:sv.durationMs,power:sv.power,tag:'sawRoll'})
+          :O({at:'point',off:150,r:70,delay:end,every:sv.everyMs,ticks:3,last:sv.durationMs,power:sv.power,tag:'sawRecall'});
+      return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
+    }
     if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:true})};
     if(a.id==='mirror'||a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};

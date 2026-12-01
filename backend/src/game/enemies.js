@@ -681,6 +681,7 @@ class EnemyArena {
     if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now);
     if (mod) this.batch21Hit(e,credit,mod,info,now);
     if (mod) this.batch22Hit(e,credit,mod,info,now);
+    if (mod) this.batch25Hit(e,credit,mod,info,now,amount);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
@@ -2296,6 +2297,7 @@ class EnemyArena {
       if (mod.own.eraserSword&&orb<0&&blade!=='sk-bodyBlade-0') this.erase(player,state,poses,now);
       if (mod.own.mineDefuser&&orb<0&&blade==='main') this.defuse(player,state,poses,now);
       if ((mod.own.explosiveBarrel||mod.own.invulnBell)&&orb<0&&blade==='main') this.batch22Props(player,state,poses,now);
+      if (mod.own.sawGrow&&orb<0&&blade==='main') this.batch25SawGrow(player,state,poses,now);
       if (mod.own.spaceDefense&&/^storm-\d+$/.test(blade)) {
         for (const s of this.projectiles) {
           if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
@@ -2649,6 +2651,7 @@ require('./batch21').install(EnemyArena,SERVER_ONLY);
 require('./batch22').install(EnemyArena,SERVER_ONLY);
 require('./batch23').install(EnemyArena,SERVER_ONLY);
 require('./batch24').install(EnemyArena,SERVER_ONLY);
+require('./batch25').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

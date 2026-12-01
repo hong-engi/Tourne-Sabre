@@ -340,6 +340,7 @@ export function applyBookResult(player,result,now){
   if(f.legendSword&&mod.own.legendarySword)s.legendSword=true;
   if(f.sizeSteal&&mod.own.sizeSteal)s.sizeStealUntil=now+f.sizeSteal;
   if(f.enrageRev&&mod.own.enrageReversal){b.buffs=b.buffs.filter(x=>!x.enrageRev);b.buffs.push({speed:V.enrageReversal.movement,until:now+f.enrageRev,enrageRev:true});}
+  if(f.rainSlow&&mod.own.endlessRain){b.buffs=b.buffs.filter(x=>!x.rainSlow);b.buffs.push({speed:V.endlessRain.movement,until:now+f.rainSlow,rainSlow:true});}
   if(f.shotGrow&&mod.own.shotAbsorbBlade){
     const v=V.shotAbsorbBlade;
     s.shotGrow=(s.shotGrow||[]).filter(until=>until>now);

@@ -143,7 +143,7 @@ const methods={
       }
     }
     if (recast) return this.recastSkill(ctx,spellId);
-    if (spec) for (const f of this.batch24Fx(ctx,spellId,spec)) this.applyFx(ctx,spellId,f,spec);
+    if (spec) for (const f of this.batch25Fx(ctx,spellId,this.batch24Fx(ctx,spellId,spec))) this.applyFx(ctx,spellId,f,spec);
     if(spellId==='dash'&&scale===1){
       const until=now+mod.dashInvulnerable;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
@@ -220,6 +220,7 @@ const methods={
       flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,hitAt:new Map(),rehit:new Map()}:null,push:f.push,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,target:at.target},extra||{});
     this.zones.push(z);
     this.batch22Zone(z,ctx,f);
+    this.batch25Zone(z,ctx,f);
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
   },
@@ -439,6 +440,7 @@ const methods={
     }
     this.batch23Tail(ctx,skill);
     this.batch24Tail(ctx,skill);
+    this.batch25Tail(ctx,skill);
   },
   bladeHooks(e,blade,main,id,mod,state,base,now,hit){
     const own=mod.own,sk=this.sk(state);
@@ -666,6 +668,7 @@ const methods={
     this.batch20Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch21Periodic(p,id,sk,mod,now);
     this.batch22Periodic(p,id,sk,mod,now,{timed});
+    this.batch25Periodic(p,id,sk,mod,now,{ctxFor});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1033,19 +1036,20 @@ const methods={
       if(z.bounce&&z.bounce.left>=0&&now>=z.armAt)this.bounceZone(z,now,dt);
       if(z.flight&&!z.landed){
         const flight=z.flight,step=Math.min(flight.range-flight.traveled,flight.speed*dt);
-        let travel=step,collided=false;
+        let travel=step,collided=false,hitE=null;
         for(const e of this.enemies){
-          if(!(e.hp>0))continue;
+          if(!(e.hp>0)||(z.skipIds&&z.skipIds.has(e.id)))continue;
           const dx=z.x-e.x,dy=z.y-e.y,r=(z.r||0)+(e.r||0);
           const b=dx*z.dirX+dy*z.dirY,c=dx*dx+dy*dy-r*r,disc=b*b-c;
-          if(c<=0){travel=0;collided=true;break;}
-          if(disc>=0){const t=-b-Math.sqrt(disc);if(t>=0&&t<=travel){travel=t;collided=true;}}
+          if(c<=0){travel=0;collided=true;hitE=e;break;}
+          if(disc>=0){const t=-b-Math.sqrt(disc);if(t>=0&&t<=travel){travel=t;collided=true;hitE=e;}}
         }
         z.x+=z.dirX*travel;z.y+=z.dirY*travel;flight.traveled+=travel;
         if (!z.mirrored) {
           const mst=this.attackState.get(z.owner);
           if (mst&&mst.sk&&now<(mst.sk.mirrorUntil||0)) this.mirrorFlight(z);
         }
+        if(collided&&hitE&&this.batch25SawBounce(z,hitE,owner,now))continue;
         if(collided||flight.traveled>=flight.range){z.landed=true;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);}
         else continue;
       }
@@ -1064,7 +1068,7 @@ const methods={
         z.aimed=true;
         if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
         const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-z.x,e.y-z.y)<z.autoAim+e.r).sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
-        if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x);
+        if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x)+(z.aimOff||0);
       } else if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
       let stepEvery=z.every||0;
       if (stepEvery>0&&owner&&isSummonZone(z)) {
@@ -1080,6 +1084,7 @@ const methods={
     for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&z.landed&&expired(z)){
       const owner=byId.get(z.owner);
       if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:V.xQ10.radius,power:V.xQ10.power,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
+      if(owner)this.batch25SawEnd(z,owner,now);
     }
     this.batch22Expire(byId,now);
     this.zones=this.zones.filter(z=>!expired(z));
@@ -1298,7 +1303,9 @@ const methods={
     if (z.first&&hits.length) list=[hits.sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]];
     if (z.target) list=z.target.hp>0?[z.target]:[];
     const mod=owner?modifiers(owner.augments):null,state=owner?this.combatState(z.owner,owner.lv||1):null,sk=state?this.sk(state):null;
-    for (const e of list) {
+    const pierce=mod&&mod.own.piercingNeedles&&z.skill==='needleRain'&&z.shape==='line'&&!z.aug&&!z.copy;
+    if (pierce) list=list.slice().sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y));
+    for (const [rank,e] of list.entries()) {
       if (z.cap) {
         const used=z.cap.counts.get(e.id)||0;
         if (used>=z.cap.max) continue;
@@ -1325,6 +1332,7 @@ const methods={
           if (sumTier>=6&&e.commandMarkUntil>now&&e.commandMarkBy===z.owner) power*=1.35;
           if (sumTier>=9&&sk&&sk.synSummonFrenzyUntil>now) power*=1.5;
         }
+        if (pierce) power*=1+Math.min(V.piercingNeedles.maxBonus,rank*V.piercingNeedles.perEnemy);
         const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?V.weakSpot.damage:1)));
         const preHp=e.hp;
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,preHp);
@@ -1341,7 +1349,7 @@ const methods={
           z.storedSet.add(e.id);
           if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(z.stored)),z.owner,{flags:{aug:'shockAbsorb',fromX:z.x,fromY:z.y}},now);
         }
-        if (sk&&z.skill==='iaido'&&z.tag!=='scorch'&&sk.iaido&&!z.copy&&!z.sheath) {
+        if (sk&&z.skill==='iaido'&&z.tag!=='scorch'&&z.tag!=='iaidoTrail'&&z.tag!=='iaidoChain'&&sk.iaido&&!z.copy&&!z.sheath) {
           sk.iaido.hit=true;
           if (mod&&mod.own.xQ08&&!sk.iaido.sheathed) {
             sk.iaido.sheathed=true;
@@ -1389,8 +1397,10 @@ const methods={
       }
     }
     if (mod&&mod.own.embeddedNeedles&&z.skill==='needleRain'&&!z.copy) for (const e of list) this.batch24Embed(e,now);
+    if (mod&&mod.own.threadBind&&z.skill==='needleRain'&&!z.copy&&!z.rain) this.batch25Bind(list,sk,now);
+    if (mod&&mod.own.sawBleed&&z.skill==='sawThrow'&&z.tag==='saw'&&!z.copy) this.batch25Bleed(list,z,now);
     // Q07: X-Q07 stacks 0.5s stun on every needle hit.
-    if (mod&&mod.own.xQ07&&z.skill==='needleRain') for (const e of list) {
+    if (mod&&mod.own.xQ07&&z.skill==='needleRain'&&!z.rain) for (const e of list) {
       if (e.tier==='boss') this.applyStatus(e,{slow:[V.xQ07.bossSlow,V.xQ07.bossSlowMs]},now,z.owner,z.base);
       else {const ms=Math.round(V.xQ07.stunMs*domCtrlZ);e.stunUntil=Math.max(now,e.stunUntil||0)+ms;if (domTierZ>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,e.stunUntil+1500);}
     }
@@ -1472,6 +1482,7 @@ const methods={
       if (this.batch18Incoming(p,id,sk,mod,amount,now)) continue;
       if (this.batch19Incoming(p,id,sk,mod,amount,now)) continue;
       if (this.batch22Incoming(p,id,sk,mod,amount,now)) continue;
+      if (this.batch25Incoming(p,id,sk,mod,ev,now)) continue;
       if (wardOn(own)&&sk.wardReady&&amount>0) {
         sk.wardReady=false;sk.wardAt=now+wardMs(own);
         this.reward(id).hits.push({id:`ward-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
@@ -2272,6 +2283,7 @@ const methods={
       const c=sk.charges&&sk.charges.needleRain,spec=specFor('needleRain',killer.augments),max=(spec&&spec.charges)||0;
       if (c&&max) c.left=Math.min(max,c.left+1);
     }
+    this.batch25Kill(e,credit,killer,mod,sk,now,flags);
     this.huntKill(e,credit,killer,mod,sk,now,flags||{},boost);
     if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
       const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);
