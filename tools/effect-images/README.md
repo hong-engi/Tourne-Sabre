@@ -31,3 +31,34 @@ node --check tools/effect-images/app.js
 ```
 
 Entries with a valid `processing` manifest record also show a processed-result panel. It previews the GIF and reports the actual frame and sheet geometry, and the download button serves the processed PNG. Both processed routes require the manifest's exact ID-based output and preview paths; originals remain available.
+
+## ChatGPT 웹 배치 자동화 (`chatgpt-batch.js`)
+
+`manifest.json`의 `미제작` 항목(`references/<ID>.png` + `prompts/<ID>.txt`)을 ChatGPT 웹에 순서대로 첨부·전송하고, 생성된 이미지를 `frontend/art-source/effect-image-plan/sources/<ID>.png`로 저장합니다.
+
+최초 1회 설치:
+
+```sh
+npm install --prefix tools/effect-images
+```
+
+실행 예시:
+
+```sh
+# 1. 처리 대상 먼저 확인 (브라우저 실행 안 함)
+node tools/effect-images/chatgpt-batch.js --dry-run
+
+# 2. A 우선순위 3개만 시험 실행
+node tools/effect-images/chatgpt-batch.js --priority A --limit 3
+
+# 3. 특정 ID만 지정 + 저장 시 manifest 상태를 '원본 수령'으로 갱신
+node tools/effect-images/chatgpt-batch.js --only 23-elite-bladedancer,24-elite-smith --update-manifest
+
+# 4. 전체 미제작 항목 실행 (이미 sources/<ID>.png가 있으면 자동 건너뜀)
+node tools/effect-images/chatgpt-batch.js
+```
+
+- 첫 실행 시 Chrome 창이 열리며, 로그인이나 보안 확인이 필요하면 터미널이 일시정지합니다. 브라우저에서 직접 완료한 뒤 터미널에서 `Enter`를 누르면 이어서 진행합니다(로그인 세션은 `tools/effect-images/.chatgpt-profile/`에 유지되며 gitignore됩니다).
+- Google 로그인 등이 새 Chrome 프로필에서 제한될 때는 평소 Chrome을 디버깅 포트로 실행한 뒤 `--cdp http://127.0.0.1:9222`로 연결할 수 있습니다.
+- 특정 ChatGPT 프로젝트 폴더 안에서 생성하려면 `--url <프로젝트 URL>`을 넘깁니다.
+- 전체 옵션은 `node tools/effect-images/chatgpt-batch.js --help`로 확인합니다.

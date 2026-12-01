@@ -3,6 +3,8 @@
 # dependencies
 /node_modules
 frontend/node_modules/
+tools/effect-images/node_modules/
+tools/effect-images/.chatgpt-profile/
 /.pnp
 .pnp.js
 
