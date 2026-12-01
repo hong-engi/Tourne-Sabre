@@ -2060,5 +2060,377 @@
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
     }
+  },
+  {
+    "id": "23-elite-bladedancer",
+    "name": "종루 검무사",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "swordsaint.png",
+      "duelist.png",
+      "sabre.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/23-elite-bladedancer.txt",
+    "reference": "references/23-elite-bladedancer.png",
+    "reason": "종루의 검성 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "swordsaint.png",
+        "label": "종루의 검성 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "duelist.png",
+        "label": "거울 결투가 · 같은 테마 정예",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "검 · 칼날 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "초승달 검기 · 던지는 검기",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 검성 테마의 두 번째 정예입니다. 검성의 회전 검·검기 회수를 작게 보여 주는 무용수 검사입니다. 결투가(은색 가면)와 실루엣이 겹치지 않게 합니다."
+  },
+  {
+    "id": "24-elite-smith",
+    "name": "풀무 대장장이",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      56,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1170
+    ],
+    "source_scale": 18,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "salamander.png",
+      "effects/spark.png",
+      "effects/forge-slam.png"
+    ],
+    "prompt": "prompts/24-elite-smith.txt",
+    "reference": "references/24-elite-smith.png",
+    "reason": "용광로 대포 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "salamander.png",
+        "label": "화로 도롱뇽 · 같은 테마 적",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "불똥 · 불똥 부채 탄",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-slam.png",
+        "label": "모루 포격 · 망치 내려찍기 효과",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 용광로 테마 정예입니다. 망치로 내려찍고 풀무로 불똥을 뿜으며, 열이 쌓이면 등의 굴뚝으로 증기를 뿜고 식습니다."
+  },
+  {
+    "id": "25-elite-scrapper",
+    "name": "고철 포수",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      60
+    ],
+    "source_request_size": [
+      1024,
+      1280
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "roller.png",
+      "effects/cannonball.png",
+      "cannon.png"
+    ],
+    "prompt": "prompts/25-elite-scrapper.txt",
+    "reference": "references/25-elite-scrapper.png",
+    "reason": "용광로 대포 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "roller.png",
+        "label": "고철 굴림꾼 · 같은 테마 적",
+        "role": "style"
+      },
+      {
+        "path": "effects/cannonball.png",
+        "label": "포탄 · 고철 탄 참고",
+        "role": "style"
+      },
+      {
+        "path": "cannon.png",
+        "label": "소라게 대포 · 구별할 기존 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 용광로 테마 정예입니다. 어깨에 멘 작은 포로 무거운 고철 탄을 쏘고, 검으로 되친 탄에 맞으면 비틀거립니다."
+  },
+  {
+    "id": "26-elite-gardener",
+    "name": "가시덩굴 정원사",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      60
+    ],
+    "source_request_size": [
+      1024,
+      1280
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "knot.png",
+      "seeder.png",
+      "effects/root-strand.png"
+    ],
+    "prompt": "prompts/26-elite-gardener.txt",
+    "reference": "references/26-elite-gardener.png",
+    "reason": "뿌리 왕관 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "knot.png",
+        "label": "뿌리 매듭 · 보스의 방어 부위",
+        "role": "style"
+      },
+      {
+        "path": "seeder.png",
+        "label": "가시 씨앗꾼 · 같은 테마 적",
+        "role": "style"
+      },
+      {
+        "path": "effects/root-strand.png",
+        "label": "속박 덩굴 · 묘목이 쏘는 덩굴",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 뿌리 왕관 테마 정예입니다. 덩굴 묘목 두 개를 심어 보호받으며, 발밑에 가시를 터뜨립니다."
+  },
+  {
+    "id": "27-elite-bogroot",
+    "name": "늪지 뿌리괴",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 16,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "shroom.png",
+      "effects/root-bog.png",
+      "effects/root-burst.png"
+    ],
+    "prompt": "prompts/27-elite-bogroot.txt",
+    "reference": "references/27-elite-bogroot.png",
+    "reason": "뿌리 왕관 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "shroom.png",
+        "label": "균열 버섯 · 같은 테마 적",
+        "role": "style"
+      },
+      {
+        "path": "effects/root-bog.png",
+        "label": "둔화 늪 · 깔아 두는 늪",
+        "role": "style"
+      },
+      {
+        "path": "effects/root-burst.png",
+        "label": "뿌리 폭발 · 뿌리 길",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 뿌리 왕관 테마 정예입니다. 느리고 무거우며 둔화 늪과 뿌리 길을 깝니다."
+  },
+  {
+    "id": "28-elite-sapling",
+    "name": "덩굴 묘목",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      40
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "source_scale": 16,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "knot.png",
+      "stake.png",
+      "effects/root-strand.png"
+    ],
+    "prompt": "prompts/28-elite-sapling.txt",
+    "reference": "references/28-elite-sapling.png",
+    "reason": "뿌리 왕관 테마 정예 스프라이트. 지금은 16px 임시 그림입니다. 기존 정예 이미지로는 테마를 구별할 수 없어 새로 제작합니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knot.png",
+        "label": "뿌리 매듭 · 비슷한 역할의 부위",
+        "role": "style"
+      },
+      {
+        "path": "stake.png",
+        "label": "간수 말뚝 · 구별할 설치물",
+        "role": "style"
+      },
+      {
+        "path": "effects/root-strand.png",
+        "label": "속박 덩굴 · 묘목이 쏘는 덩굴",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 가시덩굴 정원사가 심는 설치물(체력 30)입니다. 살아 있는 동안 정원사를 보호하고 속박 덩굴을 쏩니다."
   }
 ]
