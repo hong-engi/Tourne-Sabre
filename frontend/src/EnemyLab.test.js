@@ -42,19 +42,20 @@ test('Cmd + Arrow keys switch enemies even in playable mode without stealing tex
   fireEvent.keyDown(window, {key: 'ArrowRight', code: 'ArrowRight'});
   expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('spinner');
 
+  // Enemies follow the boss-theme order: stalker, charger (기본), then spinner (검성), wrapping around.
   // Cmd + ArrowRight switches to the next enemy and calls preventDefault.
   const nextEv = new KeyboardEvent('keydown', {key: 'ArrowRight', code: 'ArrowRight', metaKey: true, bubbles: true, cancelable: true});
   window.dispatchEvent(nextEv);
   expect(nextEv.defaultPrevented).toBe(true);
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('charger'));
+  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('stalker'));
 
   // Cmd + ArrowDown also moves to the next enemy.
   fireEvent.keyDown(window, {key: 'ArrowDown', code: 'ArrowDown', metaKey: true});
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('stalker'));
+  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('charger'));
 
   // Cmd + ArrowLeft moves to the previous enemy.
   fireEvent.keyDown(window, {key: 'ArrowLeft', code: 'ArrowLeft', metaKey: true});
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('charger'));
+  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('stalker'));
 
   // Cmd + ArrowUp moves to the previous enemy.
   fireEvent.keyDown(window, {key: 'ArrowUp', code: 'ArrowUp', metaKey: true});
@@ -117,4 +118,14 @@ test('monster stats save on Enter and Escape cancels without closing the dialog'
   fireEvent.blur(speed);
   await waitFor(()=>expect(global.fetch.mock.calls.some(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT'&&JSON.parse(options.body).key==='speed')).toBe(true));
   expect(JSON.parse(global.fetch.mock.calls.filter(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT').at(-1)[1].body)).toEqual({key:'speed',value:0});
+});
+
+test('monster grid groups enemies under boss themes and can switch back to a flat list', async () => {
+  window.history.replaceState(null, '', '/?lab');
+  render(<EnemyLab />);
+  await waitFor(() => expect(screen.getByRole('heading', {name: /기본 3종/})).toBeInTheDocument());
+  expect(screen.getByRole('heading', {name: /종루의 검성/})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: '목록'}));
+  expect(screen.queryByRole('heading', {name: /종루의 검성/})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: '보스 컨셉'}));
 });

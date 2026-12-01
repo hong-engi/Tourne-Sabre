@@ -6,7 +6,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 | Tab | URL (dev server `:3000`) | Shows |
 | --- | --- | --- |
-| 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI |
+| 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI; 정렬 보스 컨셉 groups them by boss theme (boss, elite, theme enemies), 목록 shows a flat list |
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
 | 증강 | `/?lab&tab=augment&item=<id>` | every augment; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 강화 단계, and an opened augment lists 연관 증강 |
@@ -29,6 +29,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | Trigger situations | `frontend/src/codexScenario.js`: `scenarioFor(item)`, `SITUATIONS`, `OVERRIDES` |
 | Drawing | `drawLabScene` / `drawLabPortrait` in `frontend/src/mapdraw.js` (enemies, hazards, skill zones, walls, decoys, detached blades, level-up aura) |
 | Enemy names | `frontend/src/enemyNames.js` (`ENEMY_NAMES`, `ENEMY_SUMMARY`, `BOSS_PATTERNS`) |
+| Monster concept groups | `frontend/src/enemyThemes.js` (`ENEMY_THEMES`): add a new enemy type to its boss theme's `members`; an unlisted one shows under 미분류 |
 | Server sims | `backend/src/game/lab.js` (`EnemyLab`: `step`, `stepPlay`, `codexStep`, `codexReset`, notes and feedback stores) |
 | Routes | `backend/src/routes/lab.js` |
 | Tests | `frontend/src/EnemyLab.test.js`, `CodexLab.test.js`, `labScene.test.js`, `shared-modules.test.js`; `backend/src/game/lab.test.js` |

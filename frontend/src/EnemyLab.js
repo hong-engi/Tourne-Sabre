@@ -11,6 +11,7 @@ import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import CodexLab from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
+import {groupEnemies, themeOf} from './enemyThemes';
 import './EnemyLab.css';
 
 const API='http://localhost:8080/lab';
@@ -166,6 +167,8 @@ export default function EnemyLab(){
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const [error,setError]=useState(null);
   const [showAll,setShowAll]=useState(false);
+  const [byTheme,setByTheme]=useState(()=>{try{return localStorage.getItem('enemyLabSort')!=='list';}catch{return true;}});
+  const groupRefs=useRef({});
   const scenes=useRef({});
   const meRef=useRef(null);
   const keysRef=useRef({});
@@ -279,7 +282,10 @@ export default function EnemyLab(){
     if(k!=='enemy')setSelected(null);
   };
 
-  const shown=useMemo(()=>filterTypes(types,filter,notes,query),[types,filter,notes,query]);
+  const filtered=useMemo(()=>filterTypes(types,filter,notes,query),[types,filter,notes,query]);
+  const groups=useMemo(()=>byTheme?groupEnemies(filtered):[{key:'all',items:filtered}],[byTheme,filtered]);
+  const shown=useMemo(()=>groups.flatMap(g=>g.items),[groups]);
+  const changeSort=v=>{setByTheme(v);try{localStorage.setItem('enemyLabSort',v?'theme':'list');}catch{}};
   const current=types.find(t=>t.type===selected);
   const currentIdx=current?shown.findIndex(t=>t.type===current.type):-1;
   const counts=useMemo(()=>Object.fromEntries(TIERS.map(([k])=>[k,filterTypes(types,k,notes,'').length])),[types,notes]);
@@ -348,8 +354,16 @@ export default function EnemyLab(){
         {TIERS.map(([k,l])=><button key={k} role="tab" aria-selected={filter===k} className={filter===k?'on':''} onClick={()=>setFilter(k)}>{l}<em>{counts[k]||0}</em></button>)}
       </div>
       <input className="lab-search" type="search" placeholder="이름·설명·메모 검색" value={query} onChange={e=>setQuery(e.target.value)} aria-label="적 검색"/>
+      <div className="lab-tabs" role="group" aria-label="몬스터 정렬">
+        <span className="lab-hint">정렬</span>
+        <button type="button" aria-pressed={byTheme} className={byTheme?'on':''} onClick={()=>changeSort(true)}>보스 컨셉</button>
+        <button type="button" aria-pressed={!byTheme} className={!byTheme?'on':''} onClick={()=>changeSort(false)}>목록</button>
+      </div>
       <button className="lab-ghost" onClick={()=>setShowAll(v=>!v)}>메모 전체 {noted.length}</button>
     </div>
+    {byTheme&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="컨셉 바로가기">
+      {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
+    </nav>}
     {error&&<p className="lab-error" role="alert">{error}</p>}
     {showAll&&<section className="lab-allnotes" aria-label="모든 메모">
       {noted.length?noted.map(([t,n])=><button key={t} onClick={()=>{setSelected(t);setShowAll(false);}}>
@@ -357,7 +371,9 @@ export default function EnemyLab(){
         :<p className="lab-hint">아직 메모가 없습니다.</p>}
     </section>}
     <ul className={`lab-grid${current?' hidden':''}`}>
-      {shown.map(t=>{
+      {groups.map(g=><React.Fragment key={g.key}>
+      {g.title&&<li className="codex-group" ref={el=>{groupRefs.current[g.key]=el;}}><h2>{g.title}<em>{g.items.length}</em>{g.concept&&<small>{g.concept}</small>}</h2></li>}
+      {g.items.map(t=>{
         const note=notes[t.type];
         return <li key={t.type}>
           <button className={`lab-card ${selected===t.type?'on':''}`} onClick={()=>setSelected(t.type)} aria-pressed={selected===t.type}>
@@ -371,6 +387,7 @@ export default function EnemyLab(){
           </button>
         </li>;
       })}
+      </React.Fragment>)}
       {!shown.length&&!error&&<li className="lab-hint">조건에 맞는 적이 없습니다.</li>}
     </ul>
     {current&&<div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${ENEMY_NAMES[current.type]||current.type} 실시간 전투`}>
@@ -379,6 +396,7 @@ export default function EnemyLab(){
           <h2>{ENEMY_NAMES[current.type]||current.type}</h2>
           <code>{current.type}</code>
           <span className={`lab-tier ${labGroup(current)}`}>{TIERS.find(x=>x[0]===labGroup(current))?.[1]}</span>
+          {themeOf(current.type)&&<span className="lab-hint">{themeOf(current.type).title}</span>}
         </div>
         <div className="lab-modal-controls">
           <label><input type="checkbox" checked={playable} onChange={e=>setPlayable(e.target.checked)}/> 직접 조작</label>

@@ -93,6 +93,7 @@
 .codex-group{grid-column:1/-1}
 .codex-group h2{margin:14px 0 0;font-size:14px;color:#8fa59a;font-weight:600}
 .codex-group em{font-style:normal;opacity:.6;margin-left:6px;font-size:12px}
+.codex-group small{margin-left:10px;font-size:12px;font-weight:400;color:#6f8379}
 .codex-jump{margin-bottom:6px}
 .codex-related{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;font-size:12px;color:#8fa59a}
 .codex-related div{display:flex;flex-wrap:wrap;gap:4px}
