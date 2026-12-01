@@ -306,6 +306,18 @@ const AUGMENTS = [
   {id:'painEcho',tree:'resolve',name:'고통의 메아리',tier:'transcendent',vals:{share:.15,delayMs:1000,echoes:3,max:240},description:'적에게 준 피해의 15%가 1초, 2초, 3초 뒤에 각각 다시 들어갑니다. 메아리 피해로는 다시 발동하지 않습니다.'},
   {id:'bossPunch',tree:'titan',name:'보스 원펀맨',tier:'transcendent',vals:{max:50,power:.15},description:'일반 적을 처치할 때마다 1회 중첩되며 최대 50회 중첩됩니다. 보스를 처음 때릴 때 중첩을 모두 써서 중첩 1회당 공격력의 15% 피해를 줍니다.'},
   {id:'bloodStorm',tree:'titan',name:'피의 폭풍',tier:'prismatic',vals:{targets:3,range:320,intervalMs:1000,bleed:.25},description:'출혈 중인 적을 때리면 주변 적 최대 3명에게 같은 출혈을 옮깁니다(1초에 한 번). 출혈 피해가 +25% 증가합니다.'},
+  {id:'cooldownDecor',tree:'skill',name:'쿨타임은 장식',tier:'transcendent',vals:{cooldownCut:.275,kickDist:95,kickMs:120},description:'모든 스킬의 재사용 대기시간이 27.5% 감소하는 대신 스킬을 쓸 때마다 무작위 방향으로 짧게 튕겨 나갑니다.'},
+  {id:'volleyCast',tree:'skill',name:'일제 사격',tier:'transcendent',vals:{damage:.25,intervalMs:2000,maxExtra:4},description:'스킬이 시전되면 사거리와 관계없이 준비된 다른 스킬이 같은 방향으로 최대 4개까지 함께 시전되며, 함께 시전된 스킬의 피해가 +25% 증가합니다(2초마다).'},
+  {id:'cloneMastery',tree:'lance',name:'분신술 극의',tier:'transcendent',needsMove:true,vals:{count:4,durationMs:3000,power:.35,offset:90,max:4},description:'이동 스킬이나 점멸을 쓸 때마다 사방에 분신 4명이 나타나 3초 동안 공격력의 35% 피해를 주며 싸웁니다(최대 4명).'},
+  {id:'bossSummonTicket',tree:'skill',name:'보스 소환권',tier:'transcendent',vals:{rewards:2},description:'즉시 무작위 보스 1마리가 나타납니다. 그 보스를 처치하면 프리즘 이상 증강 선택을 2회 얻습니다.'},
+  {id:'giantEvolution',tree:'titan',name:'거인화 3단 변신',tier:'transcendent',vals:{size:.04,damage:.025,maxStacks:15},description:'레벨이 오를 때마다 몸과 검 크기가 +4%, 주는 피해가 +2.5% 증가합니다(최대 15회 중첩).'},
+  {id:'antBody',tree:'resolve',name:'개미 군단화',tier:'transcendent',vals:{bodyScale:.34,movement:.25},description:'몸 크기가 1/3로 줄어들고 이동 속도가 +25% 증가합니다. 검 길이는 줄어들지 않습니다.'},
+  {id:'allyConvert',tree:'storm',name:'적 아군화',tier:'gold',vals:{chance:.15,durationMs:10000,power:.3,intervalMs:900,radius:110,max:3},description:'일반 적을 처치하면 15% 확률로 그 자리에 영혼 인형이 10초 동안 남아 주변 적에게 0.9초마다 공격력의 30% 피해를 줍니다(최대 3개).'},
+  {id:'miniBossFriend',tree:'titan',name:'보스 친구',tier:'prismatic',vals:{intervalMs:30000,durationMs:10000,everyMs:1000,power:.75,radius:180,offset:90},description:'30초마다 10초 동안 아군 미니 검성이 나타나 나를 따라다니며 1초마다 주변 적에게 공격력의 75% 피해를 줍니다.'},
+  {id:'pacifistCounter',tree:'resolve',name:'평화주의자의 역습',tier:'prismatic',vals:{quietMs:3000,intervalMs:10000,power:2.5,range:900,maxTargets:35},description:'3초 동안 적에게 피해를 주지 않고 움직이면 화면 안 모든 적에게 공격력의 250% 피해를 줍니다(10초마다).'},
+  {id:'bodyBashKing',tree:'titan',name:'몸통 박치기 왕',tier:'transcendent',vals:{minSpeed:440,power:.75,push:1000,intervalMs:600},description:'기본 이동 속도보다 빠르게 움직일 때 적과 부딪히면 충돌 피해를 받지 않고 적을 밀쳐내며 공격력의 75% 피해를 줍니다(적마다 0.6초에 한 번).'},
+  {id:'magnetMan',tree:'resolve',name:'자석 인간',tier:'transcendent',vals:{radius:130,max:4,orbitMs:700,power:.75,speed:650,flightMs:1400},description:'내 주위 자기장이 적 투사체를 최대 4개까지 붙잡아 0.7초 동안 회전시킨 뒤 가장 가까운 적에게 날려 공격력의 75% 피해를 줍니다.'},
+  {id:'glassCannonApex',tree:'titan',name:'유리 대포의 극치',tier:'transcendent',vals:{hpFixed:1,wardIntervalMs:3000,damage:2},description:'최대 체력이 1로 고정되는 대신 3초마다 공격 1회를 막는 방어막을 얻고 주는 모든 피해가 2배가 됩니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
@@ -456,13 +468,13 @@ function canChoose(owned,level,id,offer,bonus=0) {
 }
 // Odds in percent for the next offer. `pity` holds the miss counters of the
 // matching history (level offers or boss offers), `boss` picks the boss table.
-function tierOdds(pity,boss,goldUp) {
+function tierOdds(pity,boss,goldUp,prismUp) {
   const base=boss?BOSS_ODDS:TIER_ODDS,target=boss?BOSS_TARGET:TIER_TARGET;
-  const silver=goldUp?0:base.silver,weights={silver};
+  const silver=goldUp||prismUp?0:base.silver,weights={silver};
   let total=silver;
   PITY_TIERS.forEach(id=>{
     const n=Math.max(0,Number(pity&&pity[id])||0),p=target[id];
-    weights[id]=base[id]*(1+n*(n+1)*p*p/(1+p));
+    weights[id]=id==='gold'&&prismUp?0:base[id]*(1+n*(n+1)*p*p/(1+p));
     total+=weights[id];
   });
   const odds={};
@@ -475,8 +487,8 @@ function nextPity(pity,tier) {
   PITY_TIERS.forEach(id=>{next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;});
   return next;
 }
-function rollTier(pity,random,boss,goldUp) {
-  const odds=tierOdds(pity,boss,goldUp);
+function rollTier(pity,random,boss,goldUp,prismUp) {
+  const odds=tierOdds(pity,boss,goldUp,prismUp);
   let roll=random()*100;
   const hit=TIERS.find(t=>odds[t.id]>0&&(roll-=odds[t.id])<0);
   return (hit||TIERS.slice().reverse().find(t=>odds[t.id]>0)||TIERS[0]).id;
@@ -510,13 +522,14 @@ function withLearnCard(offer,owned,random,loadout) {
   return Object.assign({},offer,{options:offer.options.concat([pick]),rerolled:offer.rerolled.concat([false])});
 }
 // `boss` offers come from a boss kill: gold or better, and the boss counters.
-function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false) {
+function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false,prismUp=false) {
   owned=owned || [];
-  const tier=rollTier(pity,random,boss,goldUp);
+  const tier=rollTier(pity,random,boss,goldUp,prismUp);
   // Fall back to another tier if this one has nothing left to offer; a boss
   // offer tries the higher tiers first and silver only as a last resort.
   const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
-  const order=[tier].concat(boss||goldUp?rest.filter(id=>id!=='silver').concat(['silver']):rest);
+  const low=prismUp?['silver','gold']:boss||goldUp?['silver']:[];
+  const order=[tier].concat(rest.filter(id=>!low.includes(id)),rest.filter(id=>low.includes(id)));
   for (let k=0;k<order.length;k++) {
     const id=order[k];
     const options=offerOptions(owned,id,random,[],loadout);
@@ -584,33 +597,33 @@ function modifiers(owned) {
   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
   const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
-  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0))*scale('titanForm','movement');
+  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0))*scale('titanForm','movement');
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
   const blessed=has('critBlessing')&&!steady,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
   const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin)*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin'),
-    hasteCooldown:cut('haste')*cut('perpetual')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
+    hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
     lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
     length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width'),
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
-    reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun'), cycloneDamage:scale('cyclone','damage'),
+    reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
     giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse'),
     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst'),
     twinBladeCooldown:cut('xR01')*cut('frenzy')*cut('twinCross')*cut('twinCrossBlast'),
     turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink'),
     slamCooldown:cut('xR03')*cut('aftershock'),
-    dashInvulnerable:SKILLS.find(s=>s.id==='dash').invulnerable+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
-    hpScale:scale('colossus','hpScale'), hpCapRatio:scale('glassCannon','hpCap'),
+    dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
+    hpScale:scale('colossus','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale'),
     movement,
     damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:blessed?0:convertedCrit||steady?0:swordCrit, allCritChance:blessed?v('critBlessing').chance:allCritChance,
     critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0),
     blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
-    vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit'),
+    vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm'),
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
-    damageScale:scale('glassCannon','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage'),
+    damageScale:scale('glassCannon','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage'),
     healScale:scale('debt','heal'), magnet:has('scent'),
     thrustCharges:1, extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
@@ -636,7 +649,7 @@ function easyOn(p) {return !!(p&&p.easy&&p.mode!=='pvp');}
 function stats(level,owned,easy=false) {
   const mod=modifiers(owned);
   const gainedLevels=Math.max(0,(level||1)-1);
-  return {hpmax:Math.round((100+8*gainedLevels)*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels};
+  return {hpmax:mod.hpFixed||Math.round((100+8*gainedLevels)*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels};
 }
 function incomingDamageScale(p) {
   const mod=modifiers(p.augments);
@@ -664,6 +677,16 @@ function resolveDamage(p,amount,now) {
 // PvE solo arena is a 2400x2400 square (was 4400); PvP stays 6000x6000.
 const PVE_WORLD_LIMIT=1200,PVP_WORLD_LIMIT=3000;
 function worldLimit(mode) {return mode==='pvp'?PVP_WORLD_LIMIT:PVE_WORLD_LIMIT;}
+function dashReach(x,y,dx,dy,mode,max,r=25) {
+  const edge=worldLimit(mode)-r;
+  const wallX=dx>0?(edge-x)/dx:dx<0?(-edge-x)/dx:Infinity,wallY=dy>0?(edge-y)/dy:dy<0?(-edge-y)/dy:Infinity;
+  return Math.max(0,Math.min(max,wallX,wallY));
+}
+function giantEvoStacks(owned,lv,baseLv) {
+  const v=AUGMENT_VALS.giantEvolution;
+  if (!(owned||[]).includes('giantEvolution')) return 0;
+  return Math.max(0,Math.min(v.maxStacks,(lv||1)-(Number.isFinite(baseLv)?baseLv:(lv||1))));
+}
 const CHARGE={speed:520,duration:550,distance:286};
 function chargeDestination(x,y,dx,dy,mode){
   const edge=worldLimit(mode)-50;
@@ -691,4 +714,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={AUGMENT_VALS,worldLimit,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

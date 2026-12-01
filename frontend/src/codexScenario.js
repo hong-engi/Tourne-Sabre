@@ -91,6 +91,10 @@ const OVERRIDES={
   reflexSplit:{crowd:true,shooters:true},blackHoleTip:{enemyLowHp:.12,crowd:true},lightTrail:{crowd:true},critBlessing:{crowd:true},nukeChain:{enemyLowHp:.12,crowd:true},
   damageCompound:{boss:true},deathDomino:{enemyLowHp:.12,crowd:true},heavenSmite:{crowd:true,boss:true,far:true},doomRoulette:{crowd:true},painEcho:{crowd:true},
   bossPunch:{boss:true,enemyLowHp:.12,crowd:true},bloodStorm:{augments:['critEdge','bleedingEdge'],crowd:true},
+  cooldownDecor:{crowd:true},volleyCast:{crowd:true,far:true},turretLegion:{crowd:true},cloneMastery:{skills:['dash'],cooldowns:true,crowd:true},boomerangSwarm:{crowd:true},
+  meteorSlam:{crowd:true},earthSplitIaido:{far:true,crowd:true},merryGoRound:{crowd:true},highwayDash:{crowd:true},sawMayhem:{crowd:true},blinkPinball:{crowd:true},ghostRampage:{crowd:true},
+  judgmentSmite:{crowd:true,far:true},endlessFreeze:{crowd:true},bloodFuelOverdrive:{lowHp:.5,crowd:true},bossSummonTicket:{boss:true},giantEvolution:{levelUp:true,crowd:true},antBody:{shooters:true},
+  allyConvert:{enemyLowHp:.12,crowd:true},miniBossFriend:{crowd:true},pacifistCounter:{far:true,crowd:true},bodyBashKing:{crowd:true},magnetMan:{shooters:true},glassCannonApex:{shooters:true},
 };
 
 function fromDescription(text=''){

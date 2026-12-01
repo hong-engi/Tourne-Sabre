@@ -134,6 +134,18 @@ const EXCLUSIVE = [
   {id:'wallBank',tree:'titan',name:'검벽 반사 강화',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.075,max:5,power:.3,speed:700,flightMs:900,radius:10},description:'검벽이 막은 투사체가 최대 5발까지 벽 앞에 쌓입니다. 검벽이 사라질 때 앞쪽으로 한꺼번에 발사하며, 투사체마다 공격력의 30% 피해를 줍니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'wallChase',tree:'titan',name:'검벽 추격',tier:'silver',requires:'swordWall',exclusive:true,vals:{cooldownCut:.05,speed:.35,baseSpeed:432},description:'검벽이 세워진 방향으로 기본 이동 속도의 0.35배로 전진합니다. 검벽의 재사용 대기시간이 5% 감소합니다.'},
   {id:'parryDash',tree:'resolve',name:'받아치기 이동',tier:'gold',requires:'parryStance',exclusive:true,vals:{cooldownCut:.075,power:.9,range:400,stopGap:30},description:'받아치기의 첫 반격이 성공하면 그 적에게 짧게 돌진하며 공격력의 90% 피해를 줍니다. 받아치기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'turretLegion',tree:'titan',name:'무한 포탑 군단',tier:'transcendent',requires:'turret',exclusive:true,vals:{max:4,damage:.7,orbitRadius:120,followSpeed:340},description:'검 포탑이 사라지지 않고 최대 4개까지 나를 따라다니며 싸웁니다. 포탑 피해가 30% 감소합니다.'},
+  {id:'boomerangSwarm',tree:'storm',name:'부메랑 떼',tier:'prismatic',requires:'boomerang',exclusive:true,vals:{count:5,spreadDeg:18,damageCut:.35,maxHitsPerEnemy:2,cooldownCut:.1},description:'부메랑을 던질 때 5개가 부채꼴로 날아갑니다. 부메랑마다 피해가 35% 감소하며, 같은 적은 한 번 던질 때 최대 2개에 맞습니다. 부메랑의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'meteorSlam',tree:'titan',name:'운석 내려찍기',tier:'transcendent',requires:'slam',exclusive:true,vals:{count:10,power:.6,radius:85,areaRadius:260,maxHitsPerEnemy:4,staggerMs:80},description:'내려찍기를 쓰면 범위 안에 거대한 검 10자루가 차례로 떨어져 각각 공격력의 60% 피해를 줍니다. 같은 적은 최대 4자루에 맞습니다.'},
+  {id:'earthSplitIaido',tree:'lance',name:'대지 가르기 발도',tier:'prismatic',requires:'iaido',exclusive:true,vals:{len:1400,durationMs:3000,intervalMs:500,power:.25,cooldownCut:.1},description:'발도의 베기 선이 화면 끝까지 뻗고, 지나간 자리가 3초 동안 불타 매초 공격력의 50% 피해를 줍니다. 발도의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'merryGoRound',tree:'storm',name:'회전목마',tier:'transcendent',requires:'reverse',exclusive:true,vals:{durationMs:3000,turns:10,cooldownCut:-.5,damageScale:.75},description:'역회전 베기가 3초 동안 멈추지 않고 10바퀴를 돌며, 도는 동안 움직일 수 있습니다. 이때 역회전 베기의 피해는 0.75배가 되고 재사용 대기시간이 1.5배가 됩니다.'},
+  {id:'highwayDash',tree:'lance',name:'고속도로 돌진',tier:'transcendent',requires:'dash',exclusive:true,vals:{maxDistance:1400,speed:1400,power:1.5,radius:180,maxCarry:12,invulnerableMs:660,corridor:130},description:'돌진 베기가 맵 끝까지 곧게 돌진하며 경로의 일반 적 최대 12명을 끌고 가 끝에서 공격력의 150% 피해를 줍니다. 돌진 중에는 방향을 바꿀 수 없으며 무적은 시작 후 0.66초 동안 유지됩니다.'},
+  {id:'sawMayhem',tree:'storm',name:'톱날 대소동',tier:'prismatic',requires:'sawThrow',exclusive:true,vals:{durationMs:6000,rehitMs:500,power:.45,speed:720,maxBounces:12,cooldownCut:-.5},description:'톱날이 벽이나 적에 닿을 때마다 튕기며 6초 동안 돌아다닙니다. 닿은 적에게 공격력의 45% 피해를 주며 같은 적에게는 0.5초마다 적중합니다. 톱날 투척의 재사용 대기시간이 1.5배가 됩니다.'},
+  {id:'blinkPinball',tree:'lance',name:'점멸 핀볼',tier:'transcendent',requires:'blink',exclusive:true,vals:{bounces:5,power:1,range:420,stepMs:80,radius:110},description:'점멸하면 적에서 적으로 최대 5번 순간이동하며 각각 공격력의 100% 피해를 주고 마지막 적 옆에 멈춥니다.'},
+  {id:'ghostRampage',tree:'storm',name:'유체화 영혼폭주',tier:'transcendent',requires:'ghost',exclusive:true,vals:{movement:1.75,power:1,rehitMs:500,radius:50},description:'유체화 동안 이동 속도가 1.75배가 되고, 통과한 적에게 공격력의 100% 피해를 줍니다(같은 적은 0.5초에 한 번).'},
+  {id:'judgmentSmite',tree:'storm',name:'심판의 벼락',tier:'transcendent',requires:'smite',exclusive:true,vals:{power:.3,range:900,maxTargets:30},description:'벼락이 화면 안의 모든 적(최대 30명)에게 동시에 떨어집니다. 각 벼락은 원래 피해의 30%를 줍니다.'},
+  {id:'endlessFreeze',tree:'storm',name:'무한 동결',tier:'transcendent',requires:'freezeWave',exclusive:true,vals:{intervalMs:8000,power:.75,radius:170},description:'8초마다 동결 파동이 저절로 발동합니다. 얼어붙은 적을 때리면 얼음이 부서지며 주변에 공격력의 75% 피해를 줍니다(빙결마다 1회).'},
+  {id:'bloodFuelOverdrive',tree:'resolve',name:'피의 연료 폭주',tier:'prismatic',requires:'bloodFuel',exclusive:true,vals:{hpBurn:.06,damage:.1,maxStacks:5,intervalMs:1000},description:'피의 연료 동안 매초 최대 체력의 6%를 소모하며 주는 피해가 +10% 증가합니다(최대 5회 중첩). 체력은 1 아래로 내려가지 않으며, 피의 연료가 끝나면 소모한 체력을 모두 돌려받습니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -248,6 +260,17 @@ const SPEC_TUNE={
     spec.duration=n*100;
   },
   iaidoBlink(spec,v){spec.move={kind:'nearest',range:v.range,stop:v.stop,optional:true};},
+  earthSplitIaido(spec,v){
+    const cut=spec.fx[0];
+    cut.len=v.len;
+    spec.fx.push(hit({shape:'line',at:'self',len:v.len,w:cut.w,delay:cut.delay,every:v.intervalMs,ticks:Math.round(v.durationMs/v.intervalMs),last:v.durationMs,power:v.power,tag:'scorch'}));
+  },
+  sawMayhem(spec,v){
+    const saw=spec.fx[0];
+    delete saw.flight;
+    saw.bounce={speed:v.speed,max:v.maxBounces,rehitMs:v.rehitMs};
+    saw.last=v.durationMs;saw.power=v.power;delete saw.ticks;delete saw.every;
+  },
   sawTwin(spec,v){
     const saw=spec.fx[0];
     spec.fx=[-1,1].map(function(side){return Object.assign({},saw,{angle:side*v.angle*R,power:saw.power*(1-v.damageCut)});});

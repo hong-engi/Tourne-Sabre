@@ -53,7 +53,7 @@ function drawWardRing(ctx,player,now,reduced){
 export function drawDefenseFx(ctx,player,now,reduced){
   const own=modifiers(player.augments).own;
   if(own.miniShield)drawMiniShields(ctx,player,now);
-  if(own.guardianAura&&player.skills?.wardReady)drawWardRing(ctx,player,now,reduced);
+  if((own.guardianAura||own.glassCannonApex)&&player.skills?.wardReady)drawWardRing(ctx,player,now,reduced);
   const states=defenseState(player,now);
   states.forEach((state,i)=>{
     const r=(player.r||25)+15+i*5;

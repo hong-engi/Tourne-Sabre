@@ -60,6 +60,7 @@ const BURSTS = {
   aftershock:{radius:V.aftershock.radius,power:V.aftershock.power,push:V.aftershock.push},
 };
 const TURRET_DAMAGE=skillDefs.turret.damageScale;
+const endlessFactor=mod=>mod.own.turretLegion?V.turretLegion.damage:mod.own.endlessTurret?V.endlessTurret.damage:1;
 // The server owns each extra blade's damage share; the client only says
 // which blade drew which pose.
 const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb.power;},clone:.8,twin:skillDefs.twinBlade.damageScale,storm:1,get guard(){return V.guardians.power;},turret:TURRET_DAMAGE,boomerang:skillDefs.boomerang.damageScale};
@@ -164,7 +165,7 @@ function bladePoses(player,arena,now) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1);
       if (!power) continue;
-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin)-/.test(blade);
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
@@ -180,7 +181,8 @@ function bladePoses(player,arena,now) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)};
+    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
+    if (blade==='boomerang'&&Number.isSafeInteger(q.turn)) pose.turn=q.turn;
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
@@ -577,6 +579,7 @@ class EnemyArena {
     }
     const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
     const spread=info.flags?.aug==='overkill';
+    if (mod&&mod.own.pacifistCounter&&info.flags?.aug!=='pacifistCounter') this.sk(this.combatState(credit,attacker.lv||1)).lastDealtAt=now;
     if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
     if (mod&&!spread) {
       const state=this.attackState.get(credit);
@@ -620,6 +623,10 @@ class EnemyArena {
     if (mod&&info.flags?.crit&&mod.own.frostShatter&&e.stunUntil>now&&!(e.shatterEnd>now)) {
       e.shatterEnd=e.stunUntil;
       this.boom(credit,'frostShatter',e,V.frostShatter.radius,V.frostShatter.power,now,{hitIds:new Set([e.id]),once:true});
+    }
+    if (mod&&mod.own.endlessFreeze&&e.rootedUntil>now&&e.shatterFor!==e.rootedUntil) {
+      e.shatterFor=e.rootedUntil;
+      this.boom(credit,'endlessFreeze',e,V.endlessFreeze.radius,V.endlessFreeze.power,now,{tag:'iceShatter',hitIds:new Set([e.id]),once:true});
     }
     if (mod&&info.flags?.crit) {
       if (mod.own.critStreak) this.critStreak(credit,now);
@@ -678,9 +685,11 @@ class EnemyArena {
     }
     if (e.tier==='boss'&&this.mode==='pve'&&encounterComplete) {
       const progression=require('./progression');
-      for (const id of e.participants||[]) {
+      const rewarded=new Set(e.participants||[]);
+      if (e.ticketOwner) rewarded.add(e.ticketOwner);
+      for (const id of rewarded) {
         const participant=this.lastPlayers.find(p=>String(p._id)===id&&p.hp>0);
-        if (participant) progression.grantBossChoiceSync(id);
+        if (participant) progression.grantBossChoiceSync(id,e.ticketOwner===id?V.bossSummonTicket.rewards:1,e.ticketOwner===id);
       }
     }
     const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
@@ -906,7 +915,15 @@ class EnemyArena {
     if (spellId==='smite') {
       const target=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<spell.radius+e.r)
         .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
-      if (target) {
+      const judge=modifiers(player.augments).own.judgmentSmite;
+      if (judge) {
+        this.playerInfo.set(id,player);
+        const v=V.judgmentSmite,full=spell.damage+spell.damagePerLevel*(player.lv||1);
+        this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-player.x,e.y-player.y)<v.range+e.r)
+          .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.maxTargets)
+          .forEach(e=>this.damageEnemy(e,Math.max(1,Math.round(full*v.power*(modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1))),id,{flags:{smite:true,fromX:player.x,fromY:player.y}},now));
+        this.enemies=this.enemies.filter(e=>e.hp>0);
+      } else if (target) {
         this.playerInfo.set(id,player);
         const lv=player.lv||1,full=spell.damage+spell.damagePerLevel*lv;
         const low=e=>modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1;
@@ -1001,6 +1018,16 @@ class EnemyArena {
         const player = players[Math.floor(this.random()*players.length)];
         const foe=this.spawn(player,encounter.type,now,this.aroundPlayer(player,520),m);
         this.bossRing=this.makeBossRing(player,foe,now);
+      }
+      // 보스 소환권: the summoned boss waits until no other boss is up.
+      if (!this.bossDelay&&!this.enemies.some(e=>e.tier==='boss'&&e.hp>0)) {
+        const buyer=players.find(p=>p.pendingBossSummon&&p.hp>0);
+        if (buyer) {
+          buyer.pendingBossSummon=false;
+          const foe=this.spawn(buyer,bestiary.BOSSES[Math.floor(this.random()*bestiary.BOSSES.length)],now,this.aroundPlayer(buyer,520),level);
+          foe.ticketOwner=String(buyer._id);
+          this.bossRing=this.makeBossRing(buyer,foe,now);
+        }
       }
     } else {
       const topPlayer = players.reduce((best, p) => (p.lv || 1) > (best.lv || 1) ? p : best, players[0]);
@@ -1652,7 +1679,7 @@ class EnemyArena {
     const state=this.combatState(id,player.lv||1),ignited=now<state.igniteUntil;
     if (mod.reverse && skill.reverseToken!==state.token) {state.token=skill.reverseToken;state.charges=V.reverse.hits;}
     const bossMult=(player.bossBuffUntil||0)>now?1.25:1;
-    const base=stats(player.lv,player.augments).damage*mod.damageScale*bossMult;
+    const base=stats(player.lv,player.augments).damage*mod.damageScale*bossMult*this.evoMult(player,mod);
     // Riposte: for 1s after a halved hit, sword hits deal +200%.
     const riposte=mod.riposte && now<(state.riposteUntil||0);
     // Berserk: x1.5 at 60% health or less, x2.5 at 30%, x4 at 10%.
@@ -1706,6 +1733,14 @@ class EnemyArena {
         seen.set(e.id,now+V.guardSword.intervalMs);
         if (seen.size>64) for (const [k,t] of seen) if (now>t) seen.delete(k);
       }
+      if (mod.own.boomerangSwarm&&(local==='boomerang'||local.startsWith('sk-boomSwarm-'))) {
+        const seen=ownerState.swarmSeen||(ownerState.swarmSeen=new Map()),row=seen.get(e.id);
+        if (row&&row.turn===pose.turn) {
+          if (row.n>=V.boomerangSwarm.maxHitsPerEnemy) return;
+          row.n++;
+        } else seen.set(e.id,{turn:pose.turn,n:1});
+        if (seen.size>120) for (const [k,v] of seen) if (v.turn!==pose.turn) seen.delete(k);
+      }
       if (local.startsWith('sk-boomSat-')) {
         const seen=ownerState.boomSeen||(ownerState.boomSeen=new Map());
         const lastTrip=seen.get(e.id);
@@ -1718,9 +1753,9 @@ class EnemyArena {
       const handleAt=portion=>tipBlade&&localY>centerY+pose.sw_h*(.5-portion);
       const tip=tipBlade&&(localY<centerY-pose.sw_h*.3||(mod.own.dualTip&&handleAt(V.dualTip.portion)));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
-      let factor=caster?(turret?TURRET_DAMAGE*(mod.own.endlessTurret?V.endlessTurret.damage:1)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
+      let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=skillDamageScale('twinBlade');
-      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale;
+      if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.own.merryGoRound?V.merryGoRound.damageScale:skillDefs.reverse.damageScale;
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.cycloneDamage;
       // Copies of the player's sword (twin, turret) share the giant bonus.

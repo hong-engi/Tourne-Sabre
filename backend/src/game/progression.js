@@ -106,7 +106,8 @@ function ensureOfferSync(id) {
   }
   const pityKey = boss ? 'bossPity' : 'tierPity';
   const goldUp = !boss && !p.fateUsed && (p.augments || []).includes('fateScale');
-  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss, goldUp);
+  const prismUp = boss && (p.prismaticOffersPending || 0) > 0;
+  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss, goldUp, prismUp);
   if (!offer) return p;
   if (goldUp) p.fateUsed = true;
   p.augmentOffer = offer;
@@ -132,7 +133,7 @@ function syncSync(body) {
 
   p.x = clampCoord((Number(body.pos?.x) || 0) + dx,p.mode);
   p.y = clampCoord((Number(body.pos?.y) || 0) + dy,p.mode);
-  p.r = 25;
+  p.r = Math.round(25 * rules.modifiers(p.augments).bodyScale * (1 + rules.giantEvoStacks(p.augments, lv, p.giantEvoBase) * rules.AUGMENT_VALS.giantEvolution.size) * 100) / 100;
   p.vx = speedX + dvx / 30;
   p.vy = speedY + dvy / 30;
   p.intentVx = Number.isFinite(body.impactIntent?.x) ? body.impactIntent.x : speedX * 30;
@@ -168,18 +169,24 @@ function chooseSync(id, augment) {
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
   const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p)).hpmax;
   p.hpmax = hpmax;
-  if (p.augmentOffer.boss) p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);
+  if (p.augmentOffer.boss) {
+    p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);
+    p.prismaticOffersPending = Math.max(0, (p.prismaticOffersPending || 0) - 1);
+  }
+  if (augment === 'giantEvolution') p.giantEvoBase = p.lv;
+  if (augment === 'bossSummonTicket' && p.mode !== 'pvp') p.pendingBossSummon = true;
   p.augmentOffer = null;
   // Glass cannon locks part of the bar; never let a pick kill the player.
   p.hp = Math.max(1, Math.min(rules.hpCap(hpmax, p.augments), p.hp + hpmax - prevHpmax));
   return ensureOfferSync(id);
 }
 
-function grantBossChoiceSync(id) {
+function grantBossChoiceSync(id,count=1,prismatic=false) {
   const p=playerdb.get(id);
   if (!p||p.hp<=0||p.mode==='pvp') return null;
-  p.bonusAugments=(p.bonusAugments||0)+1;
-  p.bossOffersPending=(p.bossOffersPending||0)+1;
+  p.bonusAugments=(p.bonusAugments||0)+count;
+  p.bossOffersPending=(p.bossOffersPending||0)+count;
+  if (prismatic) p.prismaticOffersPending=(p.prismaticOffersPending||0)+count;
   if (p.augmentOffer&&!p.augmentOffer.boss) {p.stashedOffer=p.augmentOffer;p.augmentOffer=null;}
   return ensureOfferSync(id);
 }

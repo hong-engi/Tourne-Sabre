@@ -17,8 +17,9 @@ export function bookState(s){
 }
 const facing=s=>{const f=s.facing||{x:0,y:-1},l=Math.hypot(f.x,f.y)||1;return {x:f.x/l,y:f.y/l};};
 function pushBurst(player,kind,id,extra,from){
-  const s=player.skills,f=facing(s);
-  s.bursts.push({kind,id,x:player.pos.x,y:player.pos.y,ox:from?from.x:player.pos.x,oy:from?from.y:player.pos.y,dx:f.x,dy:f.y,...(extra||{})});
+  const s=player.skills,f=facing(s),at=kind==='cast'&&s.volleyIds?s.volleyIds.indexOf(id):-1;
+  if(at>=0)s.volleyIds.splice(at,1);
+  s.bursts.push({kind,id,x:player.pos.x,y:player.pos.y,ox:from?from.x:player.pos.x,oy:from?from.y:player.pos.y,dx:f.x,dy:f.y,...(at>=0?{volley:true}:{}),...(extra||{})});
 }
 function teleport(player,x,y){player.pos.x=x;player.pos.y=y;if(player.bound)player.bound();}
 export function nearestEnemy(player,range){
@@ -124,7 +125,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard'];
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage'];
 export function castClassic(player,id,now,from,lastCharge){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
