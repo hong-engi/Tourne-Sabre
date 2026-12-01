@@ -4250,5 +4250,287 @@
     "reference_context": "저금통이 터져 금화가 흩어지는 한 번의 폭발입니다. 플레이어와 적은 그리지 않습니다.",
     "prompt": "prompts/55-coin-burst.txt",
     "reference": "references/55-coin-burst.png"
+  },
+  {
+    "id": "56-shadow-clone-blade",
+    "name": "그림자 분신검 · 그림자 검",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      18,
+      50
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      18,
+      50
+    ],
+    "source_request_size": [
+      1024,
+      1536
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (shadowCloneBlade)"
+    ],
+    "art_references": [
+      "sabre.png",
+      "knight.png"
+    ],
+    "reason": "그림자 분신검 증강이 만드는 플레이어 검의 어두운 복제입니다. 기존 검(sabre.png)과 같은 크기·기준점으로 만들되 어두운 색으로 구별하며, 반투명과 위치는 코드가 처리합니다. 프로토타입 참고로 기존 검을 씁니다.",
+    "frames_description": [
+      "칼끝이 위를 향한 어두운 그림자 검 한 자루."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검의 주인",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "프로토타입 참고 · 기존 검 날 모양과 크기",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 기존 검(sabre.png)과 같은 형태에 어두운 색 구성을 입힌 복제 검입니다. 플레이어는 그리지 않습니다.",
+    "prompt": "prompts/56-shadow-clone-blade.txt",
+    "reference": "references/56-shadow-clone-blade.png"
+  },
+  {
+    "id": "57-rear-guard-wing",
+    "name": "후방 호위 날개 · 깃털 칼날",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      16,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      1536
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (rearGuardWings)"
+    ],
+    "art_references": [
+      "sabre.png",
+      "knight.png",
+      "effects/wind-wisp.png"
+    ],
+    "reason": "후방 호위 날개 증강이 플레이어 뒤를 지키는 작은 깃털 모양 칼날입니다. 기존 검은 곧은 날이라 깃털 형태가 없어 프로토타입 참고로 검과 바람 소재를 쓰며 위치와 회전은 코드가 처리합니다.",
+    "frames_description": [
+      "칼끝이 위를 향한 깃털 모양 칼날 한 자루."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검의 주인",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "프로토타입 참고 · 기존 검 날 모양",
+        "role": "style"
+      },
+      {
+        "path": "effects/wind-wisp.png",
+        "label": "기존 바람 · 가벼운 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 전용 깃털 칼날이 없어 기존 검(sabre.png)을 작게 줄이고 깃털 형태를 입힙니다. 플레이어는 그리지 않습니다.",
+    "prompt": "prompts/57-rear-guard-wing.txt",
+    "reference": "references/57-rear-guard-wing.png"
+  },
+  {
+    "id": "58-shield-satellite",
+    "name": "방패 위성 · 칼날 방패",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (shieldSatellite)"
+    ],
+    "art_references": [
+      "sabre.png",
+      "knight.png",
+      "effects/shield-break.png"
+    ],
+    "reason": "방패 위성 증강이 플레이어 주위를 도는 작은 둥근 방패입니다. 가장자리 한쪽이 칼날로 이어진 기존에 없는 형태라 프로토타입 참고로 기존 검과 방패 파열 소재를 씁니다. 회전과 위치는 코드가 처리합니다.",
+    "frames_description": [
+      "가장자리 한쪽이 칼날로 이어진 작고 둥근 방패 한 개."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 주위를 도는 대상",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "프로토타입 참고 · 기존 검 날 모양",
+        "role": "style"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 방패 파열 · 방패 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 전용 방패 위성이 없어 기존 검과 방패 파열 소재를 가장 가까운 디자인으로 삼습니다. 방패 한 개만 그립니다.",
+    "prompt": "prompts/58-shield-satellite.txt",
+    "reference": "references/58-shield-satellite.png"
+  },
+  {
+    "id": "59-moon-blade-crescent",
+    "name": "달빛 칼날 · 초승달 검기",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 600,
+    "sheet_size": [
+      288,
+      48
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (moonBlade)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/crescent.png",
+      "sabre.png"
+    ],
+    "reason": "달빛 칼날 증강이 궤도를 도는 연한 초승달 검기입니다. 기존 초승달 검기(effects/crescent.png)는 청백색 정적 이미지라 달빛 색의 반복 시트를 새로 등록합니다. 궤도 반경과 위치는 코드가 처리합니다.",
+    "frames_description": [
+      "초승달이 오른쪽 위에 있다.",
+      "시계 방향으로 한 칸 돈 위치.",
+      "두 칸 돈 위치.",
+      "세 칸 돈 위치.",
+      "네 칸 돈 위치.",
+      "다섯 칸 돌아 첫 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 궤도 중심",
+        "role": "caster"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "기존 초승달 검기 · 형태와 날끝",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 검 · 날 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "궤도를 도는 달빛 초승달 한 개입니다. 플레이어는 그리지 않으며 달빛 색(연한 금청색)으로 기존 청백색 검기와 구별합니다.",
+    "prompt": "prompts/59-moon-blade-crescent.txt",
+    "reference": "references/59-moon-blade-crescent.png"
+  },
+  {
+    "id": "60-magnet-mark",
+    "name": "자석 검 · 끌림 표식",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      64,
+      16
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (magneticSword)"
+    ],
+    "art_references": [
+      "knight.png",
+      "magnet.png",
+      "effects/spark.png"
+    ],
+    "reason": "자석 검 증강으로 끌려오는 적의 머리 위에 표시하는 작은 말굽자석 표식입니다. 기존 자석 몬스터(magnet.png)의 색을 참고해 반복 아이콘으로 등록합니다. 표시 위치와 시간은 코드가 처리합니다.",
+    "frames_description": [
+      "말굽자석 아래 인력 호가 가장 바깥에 있다.",
+      "호가 한 칸 안쪽으로 모인다.",
+      "호가 자석 가까이 모인다.",
+      "호가 사라지고 다시 바깥에서 시작해 첫 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "magnet.png",
+        "label": "기존 자석 · 색과 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 픽셀 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "끌려오는 적의 머리 위에 겹쳐 표시하는 작은 자석 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.",
+    "prompt": "prompts/60-magnet-mark.txt",
+    "reference": "references/60-magnet-mark.png"
   }
 ]

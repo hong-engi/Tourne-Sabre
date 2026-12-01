@@ -61,6 +61,7 @@ const methods={
     for (const b of sk.buffs) if (b.until>now) mult+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===String(player._id)&&now<z.until&&near(z,player)<z.r) mult+=z.banner;
     if (mod.own.healToHarm&&now<(sk.harmUntil||0)) mult*=V.healToHarm.damage;
+    if (mod.own.enrageReversal&&sk.enrageRev) mult*=V.enrageReversal.damage;
     return stats(player.lv||1,player.augments,false,player.mode==='pvp').damage*mod.damageScale*mult*this.evoMult(player,mod);
   },
   evoMult(player,mod){
@@ -407,10 +408,11 @@ const methods={
       sk.liveTurrets.push({x:ctx.pos.x,y:ctx.pos.y,until:now+dur});
     }
   },
-  bladeHooks(e,blade,main,id,mod,state,base,now){
+  bladeHooks(e,blade,main,id,mod,state,base,now,hit){
     const own=mod.own,sk=this.sk(state);
     this.batch19Blade(e,blade,main,id,mod,base,now);
     this.batch20Blade(e,blade,main,id,mod,now);
+    this.batch21Blade(e,blade,id,mod,now,hit);
     if (own.boomerangSplit&&blade==='boomerang') {
       const seen=e.splitSeen||(e.splitSeen={});
       if (!seen[id]||now-seen[id]>3000) {
@@ -621,6 +623,7 @@ const methods={
     this.batch18Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch19Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch20Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    this.batch21Periodic(p,id,sk,mod,now);
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -935,6 +938,7 @@ const methods={
     }
     if (isQ&&own.doubleCast&&this.random()<V.doubleCast.chance) this.freeCast(ctx,skill);
     if (!isQ&&own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
+    this.batch21Cast(ctx,skill);
     if (own.heatLeft&&rules.MOVERS.includes(skill)&&this.icd(sk,'heatLeft',V.heatLeft.intervalMs,now))
       this.addZone(ctx,'heatLeft',{shape:'circle',at:'self',r:V.heatLeft.radius,delay:V.heatLeft.delayMs,power:V.heatLeft.power,warn:true});
     if (own.dawnForge&&isQ&&sk.forge>0&&this.icd(sk,'dawnForge',V.dawnForge.intervalMs,now)) {
@@ -1104,6 +1108,7 @@ const methods={
     this.batch18Tick(players,now,dt);
     this.batch19Tick(players,now,dt);
     this.batch20Tick(players,now,dt);
+    this.batch21Tick(players,now);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1321,6 +1326,7 @@ const methods={
     }
     if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1]);
     this.batch18Status(e,st,now,by);
+    this.batch21Status(e,st,now,by);
   },
   bleed(e,by,dmg,now,ms=3000){
     const owner=this.playerInfo.get(by);
@@ -1658,6 +1664,7 @@ const methods={
     this.batch17Strike(player,sk,mod,e,ctx,now);
     this.batch19Strike(player,sk,mod,e,ctx,now);
     this.batch20Strike(player,sk,mod,e,ctx,now);
+    this.batch21Strike(player,sk,mod,e,ctx,now);
     // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {
       const s=e.seal;e.seal=null;
@@ -1957,6 +1964,7 @@ const methods={
     if (own.allyConvert&&!e.tier&&!e.part&&this.random()<V.allyConvert.chance) this.soulDoll(e,credit,killer,mod,sk,now);
     this.batch17Kill(e,credit,killer,mod,sk,now);
     this.batch19Kill(e,credit,killer,mod,sk,now,boost);
+    this.batch21Kill(e,mod,sk);
     if (own.bossLoot&&e.tier==='boss') this.lootDrop(e,now);
     if (own.elitePredator&&e.tier==='elite') {
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.elitePredator.heal*boost*(killer.hpmax||100)*mod.healScale);
@@ -2038,6 +2046,7 @@ const methods={
           this.applyStatus(t,{stun:c.stunMs},now,by,0);
         }
       }
+      this.batch21Clash(e,by,pm,vx,vy,now);
       if (pm.own.knockbackBilliards) this.billiardTick(e,by,pusher,pm,now,edge,vx,vy);
       if (pm.own.chainKnock&&!e.bang.knocked&&(e.bang.depth||0)<k.maxChain&&Math.hypot(vx,vy)>=k.minSpeed) {
         const group=e.bang.group||(e.bang.group=new Set([e.id]));

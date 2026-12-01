@@ -131,7 +131,7 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang'];
+const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
@@ -260,6 +260,8 @@ function swordTuning(player,mod,s,now,speed) {
     t.length*=1+(s.antenna||0);
   }
   if (own.shotAbsorbBlade) t.length*=1+V.shotAbsorbBlade.length*(s.shotGrow||[]).filter(until=>until>now).length;
+  if (own.legendarySword&&s.legendSword) t.length*=V.legendarySword.lengthScale;
+  if (own.sizeSteal&&now<(s.sizeStealUntil||0)) t.length*=1+V.sizeSteal.length;
   if (own.accelSatellite&&now<(s.accelSatUntil||0)) t.spin+=V.accelSatellite.spin;
   if (own.windupClockBlade) {
     const v=V.windupClockBlade,phase=now%v.intervalMs;

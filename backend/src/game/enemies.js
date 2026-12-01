@@ -424,6 +424,7 @@ class EnemyArena {
   }
   stepHazards(players,now){
     const damage=[];
+    this.batch21Hazards(players,now);
     for (const h of this.hazards) {
       if (h.bomb && !h._blasted && now >= h.armAt && now <= h.until) {
         h._blasted = true;
@@ -434,6 +435,7 @@ class EnemyArena {
         const id=String(p._id);
         if (!h.tick&&h.hitIds.includes(id)) continue;
         if (!this.hazardTouches(h,p.x,p.y,p.r||25,now)) continue;
+        if (this.batch21Trap(p,now)) continue;
         if (h.dot) {this.applyDot(id,`${h.sourceType}:burn`,h.damage,500,1600,now);continue;}
         if (h.tick) {
           h.tickAt=h.tickAt||{};
@@ -583,7 +585,7 @@ class EnemyArena {
     }
     const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
     const burst=info.flags?.aug==='delayStamp',spread=info.flags?.aug==='overkill'||burst;
-    if (mod&&!burst) amount=this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now);
+    if (mod&&!burst) amount=this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit);
     if (mod&&mod.own.pacifistCounter&&info.flags?.aug!=='pacifistCounter') this.sk(this.combatState(credit,attacker.lv||1)).lastDealtAt=now;
     if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
     if (mod&&!spread) {
@@ -616,6 +618,8 @@ class EnemyArena {
     if (mod&&mod.own.oneShotDuel&&info.sword&&e.tier!=='boss') amount=Math.max(amount,e.hp);
     if (mod&&info.flags?.crit&&mod.own.critJackpot) amount=this.critJackpot(e,amount,credit,now);
     if (mod&&mod.own.delayStamp&&this.stampHit(e,amount,credit,info,now)) return amount;
+    if (mod) this.batch21Pre(e,credit,mod,info,now);
+    this.hitBy=credit;
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.type==='stalker'&&amount>0) e.ramp=0;
     if (e.hp-amount<=0&&bestiary.AI[e.type]&&bestiary.onLethal(this,e,amount-e.hp,now)) {
@@ -649,6 +653,7 @@ class EnemyArena {
     else if (mod&&mod.own.snowmanRoll&&info.sword) this.snowHit(e,credit,attacker,mod,now);
     if (mod&&mod.own.soulBond&&credit&&info.flags?.aug!=='soulBond') this.soulShare(e,amount,credit,now);
     if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now);
+    if (mod) this.batch21Hit(e,credit,mod,info,now);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
@@ -669,6 +674,7 @@ class EnemyArena {
     for (const other of this.enemies) if (other.parentId===e.id&&other.hp>0&&!other.keepAfterParent) {other.hp=0;other.silent=true;}
     if (e.part) {
       const parent=this.byId(e.parentId);
+      this.batch21Part(e,parent,credit,now);
       if (parent) bestiary.onPartKilled(this,parent,e,now);
       return;
     }
@@ -1162,6 +1168,7 @@ class EnemyArena {
       if (exhausted) this.cancelDash(e,now);
       if (e.type==='railCrawler') bestiary.stopRailRunIfInterrupted(this,e,now);
       if(e.stunUntil>now){e.vx=0;e.vy=0;}
+      else if (e.confuseUntil>now&&!e.tier&&!e.part&&!spec.fixed) {e.vx=Math.cos(e.confuseAngle||0)*base;e.vy=Math.sin(e.confuseAngle||0)*base;}
       else if (spec.fixed) {
         e.vx=0;e.vy=0;
         if (bestiary.AI[e.type]) bestiary.AI[e.type](this,e,ctx);
@@ -1405,11 +1412,12 @@ class EnemyArena {
   stepProjectiles(players,now,dt) {
     const damage=[];
     const shotBlockers=this.enemies.filter(e=>e.hp>0&&TYPES[e.type].blocksShots);
-    const betrayers=players.filter(p=>modifiers(p.augments).own.shotBetrayal),mirrors=new Set();
+    const betrayers=players.filter(p=>modifiers(p.augments).own.shotBetrayal),traitors=players.filter(p=>modifiers(p.augments).own.shotTreason),mirrors=new Set();
     for (const p of players) {const sk=this.attackState.get(String(p._id))?.sk;if (sk&&now<(sk.mirrorUntil||0)) mirrors.add(String(p._id));}
     for (const s of this.projectiles) {
       if(s.kind==='guardianOrb'){this.stepOrbShot(s,now,dt);continue;}
       if (betrayers.length&&s.owner==='enemy'&&!s.unblockable&&s.kind!=='sickle'&&s.kind!=='wheel') this.betrayShot(s,betrayers,now);
+      if (traitors.length&&s.owner==='enemy'&&s.until>now&&!s.unblockable&&s.kind!=='sickle'&&s.kind!=='wheel') this.treasonShot(s,traitors,now);
       if(s.recallBlade&&s.owner==='enemy'&&s.until>now){
         const owner=this.byId(s.sourceId);
         if(!owner){s.until=0;continue;}
@@ -1895,7 +1903,7 @@ class EnemyArena {
       const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
       const at={x:e.x,y:e.y};
       const flags=main?{}:{blade};if (crit) flags.crit=true;
-      const swordBonus=(sword&&mod.own.heavySwing?V.heavySwing.damage:0)+(inner&&mod.own.closeCombat?V.closeCombat.damage:0);
+      const swordBonus=(sword?mod.bladeEdgeBonus:0)+(sword&&mod.own.heavySwing?V.heavySwing.damage:0)+(inner&&mod.own.closeCombat?V.closeCombat.damage:0);
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip},now);
       hook.after.forEach(fn=>fn());
@@ -1930,8 +1938,9 @@ class EnemyArena {
         e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
       }
+      if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0) this.batch21Confuse(e,mod,now);
       if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0&&mod.own.reverseKnockStun) e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs,done:false};
-      if (landed) this.bladeHooks(e,blade,main,id,mod,ownerState,base,now);
+      if (landed) this.bladeHooks(e,blade,main,id,mod,ownerState,base,now,{pose,dx:dx/distance,dy:dy/distance});
       if (landed&&sword&&mod.own.splitClones&&!local.startsWith('sk-splitClone-')) this.splitClone(ownerState,e,now);
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.reverse.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.reverse.knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);}
       // Plain sword hits nudge too (70% of the old giant push, giant is now 130%),
@@ -2094,6 +2103,7 @@ class EnemyArena {
       }
       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
       if (mod.own.eraserSword&&orb<0&&blade!=='sk-bodyBlade-0') this.erase(player,state,poses,now);
+      if (mod.own.mineDefuser&&orb<0&&blade==='main') this.defuse(player,state,poses,now);
       if (mod.own.spaceDefense&&/^storm-\d+$/.test(blade)) {
         for (const s of this.projectiles) {
           if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
@@ -2404,6 +2414,7 @@ require('./batch17').install(EnemyArena);
 require('./batch18').install(EnemyArena,SERVER_ONLY);
 require('./batch19').install(EnemyArena,SERVER_ONLY);
 require('./batch20').install(EnemyArena,SERVER_ONLY);
+require('./batch21').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
-module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING};
+module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

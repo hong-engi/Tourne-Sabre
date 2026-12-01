@@ -447,6 +447,27 @@ const AUGMENTS = [
   {id:'spinBoomerang',tree:'storm',name:'회전 부메랑',tier:'gold',vals:{turns:4,power:.75,range:340,width:70,flightMs:900},description:'검이 4바퀴를 돌 때마다 부메랑 검기가 앞쪽으로 날아갔다 돌아오며 경로의 적에게 공격력의 75% 피해를 줍니다.'},
   {id:'lightspeedSlash',tree:'storm',name:'빛의 속도로 베기',tier:'prismatic',vals:{intervalMs:6000,ticks:5,everyMs:80,power:.3,radius:185},description:'6초마다 주변을 순식간에 5번 베어 타격마다 공격력의 30% 피해를 줍니다.'},
   {id:'bladeResonance',tree:'storm',name:'검의 공명',tier:'prismatic',needsAugment:['doubleEdge','extraBlade','bladeStorm','guardians'],vals:{windowMs:200,power:.75,radius:140,cooldownMs:1200},description:'서로 다른 검 2자루가 0.2초 안에 같은 적을 맞히면 공명 폭발이 일어나 주변에 공격력의 75% 피해를 줍니다(적마다 1.2초에 한 번).'},
+  {id:'legendarySword',tree:'titan',name:'전설의 검',tier:'transcendent',vals:{kills:250,lengthScale:2,damage:1.5},description:'이 증강을 고른 뒤 적을 250명 처치하면 검이 성검으로 진화해 검 길이가 2배, 검 피해가 1.5배가 됩니다.'},
+  {id:'bladeEdgeConvert',tree:'titan',name:'검의 끝',tier:'prismatic',vals:{ratio:.6,max:.45},description:'검 길이를 늘리는 효과가 모두 사라지는 대신, 사라진 길이 증가량의 60%만큼 검 피해가 증가합니다(최대 +45%).'},
+  {id:'shotTreason',tree:'resolve',name:'투사체 배신',tier:'silver',vals:{chance:.15,power:.5,speed:520,flightMs:1200},description:'적이 투사체를 쏠 때 15% 확률로 아군 투사체로 바뀌어 쏜 적이나 주변 적에게 날아가 공격력의 50% 피해를 줍니다.'},
+  {id:'decoyBackfire',tree:'lance',name:'분신 역이용',tier:'silver',vals:{hpShare:.05,cooldownMs:4000},description:'분신을 만드는 적의 가짜 분신을 맞히면 본체로 선이 이어지며 본체가 최대 체력의 5% 피해를 받습니다(본체마다 4초에 한 번).'},
+  {id:'healerSteal',tree:'resolve',name:'치유사 훔치기',tier:'silver',vals:{durationMs:2000,share:.5,cap:.06},description:'적 치유사를 때리면 2초 동안 그 치유사가 아군을 회복시키지 못하고, 대신 회복량의 50%만큼 내 체력을 회복합니다(2초에 최대 체력의 6%까지).'},
+  {id:'shieldBreaker',tree:'lance',name:'방패 뚫기',tier:'silver',vals:{hits:5,durationMs:5000,damage:.15},description:'방패나 등껍질에 막힌 공격이 5번 쌓이면 방어가 부서져, 5초 동안 그 적은 공격을 막지 못하고 받는 피해가 +15% 증가합니다.'},
+  {id:'summonerSilence',tree:'lance',name:'소환사 침묵',tier:'silver',vals:{power:.75,cooldownMs:3000},description:'소환을 준비하는 적을 검으로 맞히면 소환을 취소하고 공격력의 75% 피해를 추가로 줍니다(적마다 3초에 한 번).'},
+  {id:'centipedeCut',tree:'lance',name:'지네 마디 절단',tier:'silver',vals:{stunMs:1000,cooldownMs:4000},description:'지네형 적의 마디를 때리면 1초 동안 멈춥니다(지네마다 4초에 한 번).'},
+  {id:'pullStake',tree:'titan',name:'말뚝 뽑기',tier:'silver',vals:{power:1},description:'적이 세운 말뚝, 포탑, 기둥, 공명종을 부수면 그것을 세운 적에게 공격력의 100% 피해를 줍니다.'},
+  {id:'enemyClash',tree:'titan',name:'적 충돌 피해',tier:'gold',vals:{durationMs:500,damage:.15,intervalMs:1500,minSpeed:60,slow:.5},description:'밀쳐낸 적이 다른 적과 부딪히면 두 적이 0.5초 동안 붙어서 둔화되고, 그동안 받는 피해가 +15% 증가합니다(적마다 1.5초에 한 번).'},
+  {id:'trapReversal',tree:'resolve',name:'함정 역이용',tier:'prismatic',vals:{immuneMs:1500,intervalMs:5000,rootMs:1000,enemyCdMs:3000},description:'적의 덫이나 장판을 밟으면 1.5초 동안 적 장판 피해를 무시합니다(5초마다). 적이 적 장판 위에 올라오면 1초 동안 속박됩니다(적마다 3초에 한 번).'},
+  {id:'bossStagger',tree:'lance',name:'보스 무력화',tier:'gold',vals:{count:10,durationMs:2000,damage:.15,cooldownMs:8000},description:'보스에게 상태 이상을 10번 걸면 보스가 2초 동안 무력화되어 받는 피해가 +15% 증가합니다(보스마다 8초에 한 번).'},
+  {id:'bewildered',tree:'resolve',name:'어리둥절',tier:'silver',needsMove:true,vals:{durationMs:1000,radius:240,intervalMs:3000},description:'이동 스킬이나 점멸을 쓰면 출발한 자리 주변의 일반 적이 1초 동안 제자리에 멈춥니다(3초마다).'},
+  {id:'chargeBait',tree:'resolve',name:'돌진 유도',tier:'silver',vals:{grazeRadius:75,slideMs:1200,cooldownMs:5000,slideSpeed:380},description:'돌진 중인 적을 아슬아슬하게 피하면 그 적이 1.2초 동안 멈추지 못하고 미끄러집니다(적마다 5초에 한 번).'},
+  {id:'mineDefuser',tree:'resolve',name:'지뢰 해체반',tier:'silver',vals:{power:.75,radius:90,durationMs:8000,intervalMs:500},description:'적의 덫이나 원형 장판을 검으로 치면 지우고 그 자리에 아군 지뢰를 설치합니다. 적이 밟으면 폭발해 공격력의 75% 피해를 줍니다(0.5초마다).'},
+  {id:'sizeSteal',tree:'titan',name:'크기 훔치기',tier:'silver',vals:{length:.2,durationMs:10000},description:'거대 개체를 처치하면 10초 동안 검 길이가 +20% 늘어납니다.'},
+  {id:'enrageReversal',tree:'titan',name:'광폭화 역전',tier:'gold',vals:{damage:1.2,movement:1.2,hpBelow:.5},description:'보스의 체력이 50% 이하이거나 광폭화한 동안 주는 피해와 이동 속도가 1.2배가 됩니다.'},
+  {id:'overloadReact',tree:'storm',name:'과부하',tier:'gold',vals:{power:.6,radius:160,push:700,cooldownMs:1500},description:'불타는 적에게 번개 피해를 주면 폭발이 일어나 주변 적을 밀쳐내고 공격력의 60% 피해를 줍니다(적마다 1.5초에 한 번).'},
+  {id:'meltReact',tree:'storm',name:'융해',tier:'gold',vals:{power:.75,radius:150,cooldownMs:2000},description:'얼어붙거나 느려진 적에게 화상 피해를 주면 증기 폭발이 일어나 주변에 공격력의 75% 피해를 줍니다(적마다 2초에 한 번).'},
+  {id:'superconductReact',tree:'storm',name:'초전도',tier:'gold',vals:{durationMs:3000,damage:.125},description:'느려진 적에게 번개 피해를 주면 3초 동안 그 적이 받는 피해가 +12.5% 증가합니다.'},
+  {id:'triElementBlast',tree:'storm',name:'삼원소 대폭발',tier:'prismatic',vals:{power:2,radius:200,cooldownMs:5000},description:'한 적에게 화상, 출혈, 둔화가 동시에 걸리면 원소 대폭발이 일어나 주변에 공격력의 200% 피해를 줍니다(적마다 5초에 한 번).'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
@@ -793,7 +814,7 @@ function modifiers(owned) {
     lengthFlat:v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0), lengthScale:scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
     length:(1+v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0))*scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width')*(has('rapierForm')?1-v('rapierForm').widthCut:1),
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
-    reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound'), cycloneDamage:scale('cyclone','damage'),
+    reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound')*cut('reverseConfuse'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
     giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse')*cut('giantShatter')*cut('fixedGiantBlade'),
     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst'),
@@ -808,7 +829,7 @@ function modifiers(owned) {
     swordCrit, critChance:lotto||blessed||inverted?0:convertedCrit||steady?0:swordCrit, allCritChance:lotto?v('critLotto').chance:blessed?v('critBlessing').chance:inverted?1:allCritChance,
     critDamage:lotto?v('critLotto').critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0)+(inverted?Math.max(v('critInversion').minCritDamage-2,v('critInversion').bonusCritDamage-rawCrit*100*v('critInversion').penaltyPerPct):0),
     blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
-    vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm'),
+    vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm')*cut('boomerangDrag'),
     momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
     damageScale:(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0))*scale('glassCannon','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage')*scale('bloodAltar','damage')*(1+collected*(has('collectorDream')?v('collectorDream').damagePer:0)),
     healScale:scale('debt','heal'), magnet:has('scent'),
@@ -824,6 +845,12 @@ function modifiers(owned) {
     glassCannon:has('glassCannon'),mirror:has('mirror'),mirrorDash:has('mirrorDash'),chrono:has('chrono'),
     bladeStorm:has('bladeStorm'),stormLord:has('stormLord'),perpetual:has('perpetual'),titanForm:has('titanForm'),
     chainReaction:has('chainReaction'),firstBeat:has('firstBeat'),breather:has('breather'),critEdge:has('critEdge'),stormMath:has('stormMath'),brink:has('brink'),guardians:has('guardians'),vampLord:has('vampLord'),gravity:has('gravity')};
+  result.bladeEdgeBonus=0;
+  if (has('bladeEdgeConvert')) {
+    const edge=v('bladeEdgeConvert');
+    result.bladeEdgeBonus=Math.min(edge.max,Math.max(0,result.length-1)*edge.ratio);
+    result.lengthFlat=0;result.lengthScale=1;result.length=1;
+  }
   if (MODIFIERS_CACHE.size>=256) MODIFIERS_CACHE.delete(MODIFIERS_CACHE.keys().next().value);
   MODIFIERS_CACHE.set(cacheKey,result);
   return result;

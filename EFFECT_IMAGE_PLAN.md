@@ -277,6 +277,11 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `53-holy-light-sword` | 십자 성검 · `crossHolyBlades` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 흰색·금색 빛 |
 | `54-glass-shatter` | 유리 검 · `glassSword` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 유리 검이 깨져 흩어지는 파편 |
 | `55-coin-burst` | 돼지 저금통 · `damagePiggyBank` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 저금통이 터지며 금화가 흩어짐 |
+| `56-shadow-clone-blade` | 그림자 분신검 · `shadowCloneBlade` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 어두운 색 |
+| `57-rear-guard-wing` | 후방 호위 날개 · `rearGuardWings` | 몸체 | 16×40 · 정적 | 프로토타입 참고. 깃털 모양 칼날 |
+| `58-shield-satellite` | 방패 위성 · `shieldSatellite` | 몸체 | 24×24 · 정적 | 프로토타입 참고. 가장자리가 칼날인 둥근 방패 |
+| `59-moon-blade-crescent` | 달빛 칼날 · `moonBlade` | 이펙트 | 48×48 · 6프레임 반복 (288×48) | 달빛 색 초승달 검기, 궤도는 코드 |
+| `60-magnet-mark` | 자석 검 · `magneticSword` | 아이콘 | 16×16 · 4프레임 반복 (64×16) | 끌려오는 적 머리 위 말굽자석 표식 |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
@@ -316,6 +321,11 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 오라 낚싯줄 · `auraFishingLine`: 선형 구역으로 처리합니다.
 - 일격 결투 · `oneShotDuel`: 기존 보호막 적중 효과를 사용합니다.
 - 보스 러시 · `bossRush`: 지금은 별도 그림이 없습니다.
+- 무지개 프리즘 검 · `rainbowPrismBlade`: 무지개 색조를 입힙니다(각도에 따른 색조는 스프라이트가 아니라 코드 작업).
+- 포탑 검 합체 · `turretSwordMerge`: 일반 검 그림을 사용합니다.
+- 삼위일체 검 · `trinityBlades`, 광속 베기 · `lightspeedSlash`, 역회전 궤도 · `reverseOrbit`, 음속 검 · `sonicSword`, 검 공명 · `bladeResonance`: 원형 구역으로 처리합니다.
+- 별자리 연결 · `constellationLink`, 무한 찌르기 · `infiniteThrust`, 회전 부메랑 · `spinBoomerang`: 선형 구역으로 처리합니다.
+- 자살 위성 · `suicideSatellite`: 비행 원을 사용합니다.
 
 ## 새 생성 없이 기존 이미지를 가공·재사용할 것
 

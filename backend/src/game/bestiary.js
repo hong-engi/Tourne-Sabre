@@ -347,8 +347,13 @@ const AI={
       if (now>=(e.linkHealAt||0)) {
         e.linkHealAt=now+250;
         let healed=0;
-        for (const t of hurt) {const before=t.hp;t.hp=Math.min(t.hpmax,t.hp+Math.max(1,Math.round(t.hpmax*.03)));healed+=t.hp-before;}
-        if (A.enemyHealed) A.enemyHealed(e,healed,now);
+        if (e.stolenUntil>now) {
+          for (const t of hurt) healed+=Math.min(t.hpmax-t.hp,Math.max(1,Math.round(t.hpmax*.03)));
+          A.batch21Steal(e,healed,now);
+        } else {
+          for (const t of hurt) {const before=t.hp;t.hp=Math.min(t.hpmax,t.hp+Math.max(1,Math.round(t.hpmax*.03)));healed+=t.hp-before;}
+          if (A.enemyHealed) A.enemyHealed(e,healed,now);
+        }
       }
       stop(e);return;
     }
@@ -1547,15 +1552,16 @@ function onSpawn(A,e,player,now){
 // Damage hooks: return the amount that actually lands.
 function onDamage(A,e,amount,info,now){
   if (e.type==='decoy'||e.type==='drum'||e.type==='balloonPart') return 0;
-  if (e.type==='gatekeeper'&&e.role==='guard'&&amount>0) {info.flags={...(info.flags||{}),blocked:true,deflectSpin:true};return 0;}
+  const broken=e.guardBrokenUntil>now;
+  if (e.type==='gatekeeper'&&e.role==='guard'&&amount>0&&!broken) {info.flags={...(info.flags||{}),blocked:true,deflectSpin:true};A.batch21Guard(e,A.hitBy,now);return 0;}
   if (e.type==='balloon'&&amount>0) {
     const part=A.enemies.find(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart');
     if (part) {part.hp=0;part.silent=true;A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:16,at:now,kind:'pop'});return 0;}
   }
-  if (e.type==='shellback'&&e.guarding&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
+  if (e.type==='shellback'&&e.guarding&&!broken&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
     // info.n points from the attacker to the enemy: a frontal hit opposes facing.
     const facing=e.facing??0,dot=-(Math.cos(facing)*info.nx+Math.sin(facing)*info.ny);
-    if (dot>Math.cos(60*DEG)) {info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;return 0;}
+    if (dot>Math.cos(60*DEG)) {info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;A.batch21Guard(e,A.hitBy,now);return 0;}
   }
   if (e.type==='hound'&&amount>0) {e.spiralR=Math.min(280,(e.spiralR||180)+90);}
   if (e.type==='mender') {e.staggerUntil=now+300;e.nextAttack=now+500;}
