@@ -92,6 +92,13 @@ const ART={
   gatekeeperB:[['#4a2420','#8a4434','#e07858','#ffd480'],g=>{ellipse(g,8,9,5,5,1);ellipse(g,8,4,3,2.5,2);ellipse(g,13,9,2.5,5,3);px(g,[[2,4],[3,5]],3);eyes(g,4,7,9);}],
   duelist:[['#4a4e58','#8c929e','#e0e6ee','#9fd8ff'],g=>{ellipse(g,8,9,3.5,5,1);ellipse(g,8,4,2.5,2.5,2);line(g,12,0,12,10,3);px(g,[[11,0],[13,1]],'#ffffff');eyes(g,4,7,9,'#9fd8ff');}],
   alchemist:[['#3a2a4a','#6a4a8a','#b890e0','#80f0b0'],g=>{ellipse(g,8,9,4,5,1);ellipse(g,8,4,3,2.5,'#e8e0c8');ellipse(g,2,6,1.5,1.5,3);ellipse(g,14,6,1.5,1.5,'#ff9a6b');ellipse(g,8,14,1.5,1.5,'#9fd8ff');eyes(g,4,7,9,OUTLINE);}],
+  // Placeholders until the generated pixel art lands (assets/pixel/<type>.png).
+  bladedancer:[['#3a3a4a','#6a6a88','#c8c8e8','#ff6a6a'],g=>{ellipse(g,8,9,3,4.5,1);ellipse(g,8,4,2.5,2.5,2);line(g,1,2,5,6,3);line(g,15,2,11,6,3);line(g,1,14,5,10,3);line(g,15,14,11,10,3);eyes(g,4,7,9,'#ff9a9a');}],
+  smith:[['#3a2420','#7a4a34','#c08060','#ff8a3a'],g=>{ellipse(g,8,9,5,5.5,1);ellipse(g,8,4,3,2.5,2);rect(g,12,1,3,3,'#5a5a60');line(g,13,4,13,11,'#8a6a4a');rect(g,6,9,4,3,3);eyes(g,4,7,9,'#ffd35a');}],
+  scrapper:[['#2e2a26','#5e5248','#a89a88','#ff8a3a'],g=>{ellipse(g,8,10,4.5,4.5,1);ellipse(g,8,5,2.5,2.5,2);rect(g,10,2,5,3,'#4a4a50');px(g,[[14,3]],3);px(g,[[4,12],[11,12]],'#3a3a3a');eyes(g,4,7,9);}],
+  gardener:[['#2a3a1e','#4e6e34','#9ac070','#e07a9a'],g=>{ellipse(g,8,10,3.5,4.5,1);ellipse(g,8,5,3.5,2,'#8a6a3a');ellipse(g,8,6,2,2,2);line(g,12,4,14,13,'#6a4a2a');px(g,[[13,3],[14,4]],3);eyes(g,6,7,9);}],
+  bogroot:[['#2a2a1a','#4e4a2a','#8a8450','#80c060'],g=>{ellipse(g,8,8,6,6,1);ellipse(g,8,7,3,3,2);line(g,3,13,1,15,1);line(g,13,13,15,15,1);line(g,8,14,8,15,1);px(g,[[4,4],[12,5],[6,11]],3);eyes(g,5,7,9,'#c8f070');}],
+  sapling:[['#2a3a1e','#4e6e34','#9ac070','#e07a9a'],g=>{ellipse(g,8,12,4,2.5,'#6a4a2a');line(g,8,11,8,4,1);ellipse(g,5,5,2,1.5,2);ellipse(g,11,4,2,1.5,2);px(g,[[8,2]],3);}],
   swordsaint:[['#3a3640','#6e6878','#c0b8c8','#e8d070'],g=>{ellipse(g,8,9,5,5.5,1);ellipse(g,8,4,3,2.5,2);ellipse(g,8,11,3,3,3);line(g,8,9,8,11,0);line(g,8,11,10,11,0);eyes(g,4,7,9,'#ffdb76');}],
   rootcrown:[['#3a2a1a','#6a4a2a','#a87a4a','#ffe08a'],g=>{ellipse(g,8,9,6.5,6,1);ellipse(g,8,8,2.5,2.5,3);line(g,3,4,2,0,2);line(g,6,3,6,0,2);line(g,10,3,10,0,2);line(g,13,4,14,0,2);px(g,[[3,13],[12,14],[5,15],[10,15]],0);}],
   forge:[['#3a2a2a','#6a4a40','#a87a60','#ff8a3a'],g=>{ellipse(g,8,9,6,6,1);ellipse(g,8,3,3.5,2.5,2);rect(g,6,8,4,4,'#401a10');px(g,[[5,7],[8,7],[11,7]],3);rect(g,7,9,2,2,3);eyes(g,3,7,9,'#ffd35a');}],

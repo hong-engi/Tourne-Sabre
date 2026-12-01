@@ -431,7 +431,7 @@ export default function EnemyLab(){
           </div>
           <p className="lab-hint">Enter 저장 · Esc 취소 · 전투에는 백엔드 재시작 후 적용됩니다.</p>
           <dl className="lab-stats">
-            <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13…':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
+            <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13… (2~3마리 무리)':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
             <div><dt>피격</dt><dd>{stats[current.type]?.hits??0}회 / {stats[current.type]?.damage??0}</dd></div>
           </dl>
           </LabFold>

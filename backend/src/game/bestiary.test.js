@@ -686,3 +686,23 @@ test('a fleeing player is chased and shelled ahead of their run',()=>{
   for (let t=1050;t<=3050;t+=50) far.step([q],t);
   assert.ok(-g.x>80,'forge rolls toward a distant player');
 });
+test('theme elites: gardener saplings shield it, smith vents at 3 heat, batted slag staggers the scrap gunner',()=>{
+  const {slagHitsForge}=require('./bestiary');
+  let a=quiet(),p=player();
+  const g=a.spawn(p,'gardener',1000,{x:300,y:0});
+  a.step([p],1050);a.step([p],1100);
+  const saps=a.enemies.filter(o=>o.parentId===g.id&&o.type==='sapling');
+  assert.equal(saps.length,2);assert.equal(g.armor,.5);
+  for (const s of saps) s.hp=0;
+  a.step([p],1150);a.step([p],1200);
+  assert.equal(g.armor,1.5);
+  a=quiet();p=player();
+  const sm=a.spawn(p,'smith',1000,{x:150,y:0});
+  let t=1000;
+  while (sm.phase!=='cooled'&&t<12000) a.step([p],t+=50);
+  assert.equal(sm.phase,'cooled');a.step([p],t+50);assert.equal(sm.armor,1.6);
+  a=quiet();p=player();
+  const sc=a.spawn(p,'scrapper',1000,{x:300,y:0});
+  slagHitsForge(sc,2000);
+  assert.equal(sc.staggerUntil,3200);assert.equal(sc.vulnerableUntil,4200);
+});

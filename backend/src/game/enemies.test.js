@@ -611,14 +611,16 @@ test('debug jump clears the room and brings the requested boss through the norma
 });
 test('elite encounters arrive as a pack of the coming boss theme elites',()=>{
   const a=new EnemyArena(()=>.3,{mode:'pve'});
-  assert.deepEqual(a.elitePack(3),['duelist','duelist']);
-  // Forge has no elites of its own yet, so its pack borrows three different existing elites.
+  assert.deepEqual(a.elitePack(3).sort(),['bladedancer','duelist']);
   const forge=a.elitePack(8);
-  assert.equal(forge.length,3);assert.equal(new Set(forge).size,3);
+  assert.equal(forge.length,3);assert.ok(forge.every(t=>t==='smith'||t==='scrapper'));assert.equal(new Set(forge).size,2);
+  assert.ok(a.elitePack(13).every(t=>t==='gardener'||t==='bogroot'));
   assert.deepEqual(a.elitePack(18),['warden','warden','warden']);
+  // A theme without elites yet borrows the run's shuffled order of all elites.
+  assert.equal(new Set(a.elitePack(28)).size,3);
   const p={_id:'pack',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
   a.step([p],1000);a.debugJumpTo(3,2000);
   for (let now=2050;now<=12000;now+=50) a.step([p],now);
   assert.equal(a.threatLevel,3);
-  assert.equal(a.enemies.filter(e=>e.type==='duelist').length,2);
+  assert.deepEqual(a.enemies.filter(e=>e.tier==='elite').map(e=>e.type).sort(),['bladedancer','duelist']);
 });

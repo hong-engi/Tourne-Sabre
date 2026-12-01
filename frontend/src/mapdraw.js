@@ -1434,6 +1434,7 @@ const SPRITE_SIZE={
   shotbug:[40,48],hound:[38,56],skeleton:[46,54],salamander:[44,52],
   sculptor:[42,50],herald:[36,48],snail:[44,52],masker:[38,50],
   warden:[68,84],duelist:[64,78],alchemist:[48,75],
+  bladedancer:[52,70],smith:[56,72],scrapper:[48,64],gardener:[48,64],bogroot:[64,78],sapling:[36,48],
   gatekeeper:[56,75],gatekeeperB:[56,75],swordsaint:[80,125],crab:[92,125],
   rootcrown:[96,125],forge:[84,125],stormray:[80,125],maestro:[72,125],centipede:[60,125],
   egg:[24,38],balloonPart:[30,48],stake:[28,44],resobell:[32,44],cannon:[32,54],bannerFlag:[32,66],segment:[48,58],
@@ -1788,7 +1789,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     const faceLeft=e.leapDir?e.leapDir<0:(e.phase==='windup'&&Number.isFinite(e.aimX))?e.aimX<0:(e.vx||0)<-1;
     if(leapArc>0)ctx.rotate((faceLeft?-1:1)*leapArc*.22);
     ctx.scale(faceLeft?-zScale:zScale,zScale);
-  }else if(e.type==='shroom'||e.type==='sickler'||e.type==='banner'||e.type==='bannerFlag'||e.type==='mender'||e.type==='sculptor'||e.type==='herald'||e.type==='balloon'||e.type==='balloonPart'||e.type==='masker'||e.type==='decoy'||e.type==='warden'||e.type==='gatekeeper'||e.type==='duelist'||e.type==='alchemist'||e.type==='swordsaint'||e.type==='maestro'){
+  }else if(e.type==='shroom'||e.type==='sickler'||e.type==='banner'||e.type==='bannerFlag'||e.type==='mender'||e.type==='sculptor'||e.type==='herald'||e.type==='balloon'||e.type==='balloonPart'||e.type==='masker'||e.type==='decoy'||e.type==='warden'||e.type==='gatekeeper'||e.type==='duelist'||e.type==='alchemist'||e.type==='bladedancer'||e.type==='smith'||e.type==='scrapper'||e.type==='gardener'||e.type==='bogroot'||e.type==='sapling'||e.type==='swordsaint'||e.type==='maestro'){
     const sway=reduced?0:(e.type==='balloonPart'?Math.sin(time/260+(e.side||1))*.12:moving?Math.sin(time/160)*.08:0);
     ctx.rotate(sway);
     if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.4){const s=.5+e.tpProgress/.4*.5;ctx.scale(s,s);}

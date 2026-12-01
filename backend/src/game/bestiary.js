@@ -52,6 +52,11 @@ const SPECS={
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
   duelist:   {r:32,hp:120,speed:60,xp:48,contact:12,tier:'elite'},
   alchemist: {r:24,hp:110,speed:45,xp:45,contact:10,tier:'elite'},
+  bladedancer:{r:26,hp:110,speed:70,xp:45,contact:10,tier:'elite'},
+  smith:     {r:28,hp:140,speed:50,xp:45,contact:12,tier:'elite',mass:2},
+  scrapper:  {r:24,hp:100,speed:55,xp:42,contact:10,tier:'elite'},
+  gardener:  {r:24,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
+  bogroot:   {r:32,hp:160,speed:32,xp:48,contact:14,tier:'elite',mass:3},
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:40,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
@@ -66,6 +71,7 @@ const SPECS={
   decoy:     {r:19,hp:1, speed:60,xp:0,contact:0,tier:'part'},
   stake:     {r:14,hp:30,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   knot:      {r:22,hp:60,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
+  sapling:   {r:18,hp:30,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   resobell:  {r:16,hp:30,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   cannon:    {r:16,hp:70,speed:0,xp:0,contact:0,tier:'part',passThrough:true},
   debris:    {r:28,hp:45,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
@@ -77,10 +83,10 @@ const SPECS={
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince'];
-const ELITES=['duelist','warden','alchemist'];
+const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot'];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 // Each boss theme has its own elites (two per boss planned; empty = not built yet).
-const THEME_ELITES={swordsaint:['duelist'],forge:[],rootcrown:[],gatekeeper:['warden'],maestro:['alchemist'],stormray:[],crab:[],centipede:[]};
+const THEME_ELITES={swordsaint:['duelist','bladedancer'],forge:['smith','scrapper'],rootcrown:['gardener','bogroot'],gatekeeper:['warden'],maestro:['alchemist'],stormray:[],crab:[],centipede:[]};
 // Elite pack at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
 function encounterFor(level){
   if (level>=5 && level%5===0) return {tier:'boss',type:BOSSES[(level/5-1)%BOSSES.length]};
@@ -134,7 +140,11 @@ const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_M
   FORGE_MORTAR_RANGE=420,FORGE_MORTAR_COOLDOWN=2600,FORGE_FAR_SPEED=3.5,FORGE_HUG_RANGE=150,FORGE_HUG_MS=1500,FORGE_ERUPT_COOLDOWN=5000;
 // A batted scrap shot that hits the forge: +1 heat (max 3) and a short stagger.
 const FORGE_ARENA_LIMIT=worldLimit('pve')-100;
-function slagHitsForge(e,now){if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
+function A_cancel(e){e.phase='recover';e.phaseUntil=e.staggerUntil;e.slagAt=0;}
+// The scrap gunner is knocked out by its own batted slag: a long stagger and a weak spot.
+function slagHitsForge(e,now){
+  if (e.type==='scrapper') {e.staggerUntil=now+1200;e.vulnerableUntil=now+2200;A_cancel(e);return;}
+  if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
 const LANCER_STEP=110;
 // Clocktower swordmaster blade length (one blade, then two when enraged), the
 // slam's fan width per blade, and the dash slash reach/width/speed.
@@ -771,6 +781,139 @@ const AI={
       start:()=>{e.brewDamage=0;A.addHazard(e,{kind:'ring',x:c.p.x,y:c.p.y,from:360,to:25,band:24,gapAngle:A.random()*TAU,gapSize:34*DEG,armAt:now+850,until:now+1300,damage:dmg(A,e,16,now),art:'potionSplash'});}});
     e.brewing=e.phase==='windup';
     if (e.phase==='hunt') keepRange(e,c,300,90,.6);else stop(e);
+  },
+
+  // Bell-tower blade dancer (swordsaint theme): a ring telegraph then a full
+  // spinning sweep, and a crescent wave that flies out and comes back. While the
+  // wave is out the dancer is unarmed and takes 130% damage (the saint's blade recall).
+  bladedancer(A,e,c){
+    const now=c.now;
+    const waveOut=A.projectiles.some(s=>s.sourceId===e.id&&s.kind==='sabreWave'&&s.owner==='enemy'&&s.until>now);
+    e.unarmed=waveOut;e.armor=waveOut?1.3:1;
+    cycle(A,e,c,{windup:550,recover:700,cooldown:900,ready:()=>c.dist<(e.pattern?420:200),
+      start:()=>{
+        aimAt(e,c);
+        if (!e.pattern) {
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:135,armAt:now+550,until:now+550,damage:0,telegraph:true});
+          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:135,spread:TAU,armAt:now+550,until:now+850,damage:dmg(A,e,16,now),sweep:true,redSabre:true});
+        } else A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:330,width:30,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
+      },
+      strike:()=>{
+        if (e.pattern) A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+14),y:e.y+e.aimY*(e.r+14),vx:e.aimX*480,vy:e.aimY*480,r:13,
+          damage:dmg(A,e,15,now),until:now+2000,returnAt:now+700,returnSpeed:1.2,pierce:true,red:true});
+        e.pattern=e.pattern?0:1;
+      }});
+    if (e.phase==='hunt') {
+      if (c.dist>420) chase(e,c,1.25);else keepRange(e,c,e.pattern?300:120,80,.7);
+      e.facing=Math.atan2(c.ny,c.nx);
+    } else stop(e);
+  },
+  // Bellows smith (forge theme): hammer slam with a lava crack, swattable spark
+  // fan; every attack adds heat, and at 3 heat it vents steam and cools down
+  // for 2 s taking 160% damage (the forge's heat cycle in small).
+  smith(A,e,c){
+    const now=c.now;e.heat=e.heat||0;
+    e.armor=e.phase==='cooled'?1.6:1;
+    if (e.sparkAt&&now>=e.sparkAt) {
+      e.sparkAt=0;
+      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:9,damage:dmg(A,e,11,now),until:now+1400,finite:true,swattable:true});}
+    }
+    if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
+    if (e.phase==='vent') {phase(e,'cooled',2000,now);e.heat=0;stop(e);return;}
+    if (e.phase!=='hunt') {e.phase='hunt';e.nextAttack=now+700*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
+    if (now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<360)) {
+      aimAt(e,c);e.targetId=String(c.p._id);
+      if (e.heat>=3) {
+        phase(e,'vent',600+700,now);
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:260,spread:50*DEG,armAt:now+600,until:now+1300,damage:dmg(A,e,10,now),tick:true,fire:true,art:'flameJet'});
+        return;
+      }
+      e.heat++;
+      if (!e.pattern) {
+        const arm=now+650;
+        A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:70,armAt:arm,until:arm+150,damage:dmg(A,e,18,now),blast:true,art:'forgeSlam'});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(420,c.dist+140),width:26,armAt:arm+120,until:arm+1300,damage:dmg(A,e,6,now),tick:true,tickMs:400,fire:true,art:'forgeFlame'});
+        phase(e,'windup',900,now);
+      } else {
+        for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:280,width:10,armAt:now+450,until:now+450,damage:0,telegraph:true});}
+        e.sparkAt=now+450;phase(e,'windup',800,now);
+      }
+      e.pattern=e.pattern?0:1;
+      return;
+    }
+    keepRange(e,c,170,80,.5);
+  },
+  // Scrap gunner (forge theme): keeps its distance and fires one heavy slag ball
+  // at a time after an arrow telegraph. The sword bats it back; a batted slag
+  // that hits the gunner staggers it for 1.2 s with a 150% weak spot.
+  scrapper(A,e,c){
+    const now=c.now;
+    e.armor=now<(e.vulnerableUntil||0)?1.5:1;
+    if (now<(e.staggerUntil||0)) {stop(e);return;}
+    if (e.slagAt&&now>=e.slagAt) {
+      e.slagAt=0;
+      A.addShot(e,{kind:'slag',x:e.x+e.aimX*(e.r+20),y:e.y+e.aimY*(e.r+20),vx:e.aimX*320,vy:e.aimY*320,r:16,damage:dmg(A,e,16,now),
+        until:now+2200,finite:true,batable:true,pierce:true,unblockable:true});
+    }
+    const slagOut=A.projectiles.some(s=>s.kind==='slag'&&s.owner==='enemy'&&s.sourceId===e.id&&s.until>now);
+    cycle(A,e,c,{windup:700,recover:500,cooldown:1600,ready:()=>c.dist<560&&!slagOut,
+      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:34,armAt:now+700,until:now+700,damage:0,telegraph:true,arrow:true});},
+      strike:()=>{e.slagAt=now;}});
+    if (e.phase==='hunt') {keepRange(e,c,330,90,.7);aimAt(e,c);} else stop(e);
+  },
+  // Thorn gardener (rootcrown theme): plants two saplings that shoot binding
+  // vines; each living sapling cuts its damage taken by 25%. With both broken it
+  // takes 150% for 4 s, and new saplings grow back 8 s later (the crown's knots).
+  gardener(A,e,c){
+    const now=c.now,saplings=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='sapling');
+    const plant=()=>{for (const side of [-1,1]) {const a=(e.facing||0)+side*1.9,lim=edgeOf(A,120);
+      A.spawnPart(e,'sapling',{x:clamp(e.x+Math.cos(a)*110,-lim,lim),y:clamp(e.y+Math.sin(a)*110,-lim,lim)},now);}};
+    if (!e.planted) {e.planted=true;e.facing=Math.atan2(c.ny,c.nx);plant();return;}
+    if (!saplings.length&&!e.exposedUntil) {e.exposedUntil=now+4000;e.regrowAt=now+8000;}
+    if (e.regrowAt&&now>=e.regrowAt) {e.exposedUntil=0;e.regrowAt=0;plant();}
+    e.armor=now<(e.exposedUntil||0)?1.5:1-.25*saplings.length;
+    cycle(A,e,c,{windup:700,recover:800,cooldown:1500,ready:()=>c.dist<480,
+      start:()=>{
+        aimAt(e,c);
+        for (let i=0;i<3;i++) {
+          const a=TAU*i/3+A.random(),d=i?85:0,arm=now+700+i*110;
+          A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,r:48,angle:a,armAt:arm,until:arm+150,damage:dmg(A,e,14,now),root:true,blast:true,art:'rootBurst'});
+        }
+      }});
+    if (e.phase==='hunt') keepRange(e,c,280,90,.5);else stop(e);
+  },
+  sapling(A,e,c){
+    stop(e);
+    const now=c.now;
+    if (now>=(e.nextAttack||0)&&c.dist<460) {
+      e.nextAttack=now+4200+A.random()*1400;
+      const a=Math.atan2(c.p.y-e.y,c.p.x-e.x);
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:220,width:24,armAt:now+600,until:now+3600,damage:dmg(A,e,6,now),effect:'slow',force:.15,root:true,art:'rootStrand'});
+    }
+  },
+  // Bog root (rootcrown theme): a slow heavy walker that lays three slowing
+  // bogs around the player, then sends a binding root path along the ground
+  // toward them. After the path it rests 1.2 s taking 130% damage.
+  bogroot(A,e,c){
+    const now=c.now;
+    e.armor=e.phase==='recover'&&e.pattern===0?1.3:1;
+    cycle(A,e,c,{windup:750,recover:1200,cooldown:1400,ready:()=>c.dist<(e.pattern?520:460),
+      start:()=>{
+        aimAt(e,c);
+        if (!e.pattern) {
+          for (let i=0;i<3;i++) {
+            const a=i*TAU/3+A.random(),d=i?110:0;
+            A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,r:110,angle:a,armAt:now+650,until:now+4650,damage:0,effect:'slow',force:.5,art:'rootBog'});
+          }
+        } else {
+          for (let i=0;i<6;i++) {
+            const d=e.r+30+i*68;
+            A.addHazard(e,{kind:'circle',x:e.x+e.aimX*d,y:e.y+e.aimY*d,r:38,angle:e.facing,armAt:now+750+i*130,until:now+900+i*130,damage:dmg(A,e,16,now),root:true,blast:true,art:'rootBurst'});
+          }
+        }
+      },
+      strike:()=>{e.pattern=e.pattern?0:1;}});
+    if (e.phase==='hunt') chase(e,c,.9);else stop(e);
   },
 
   // 19 Clocktower swordmaster: upright boss with fast spinning blade(s) and 4 sword-skill patterns.

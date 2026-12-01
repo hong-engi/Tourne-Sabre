@@ -475,7 +475,8 @@ class EnemyArena {
   elitePack(m){
     const enc=bestiary.encounterFor(m),theme=bestiary.THEME_ELITES[enc.boss]||[];
     const pool=theme.length?theme.slice():[this.eliteFor(m),...this.eliteOrder.filter(t=>t!==this.eliteFor(m))];
-    return Array.from({length:enc.count||1},(_,i)=>pool[i%pool.length]);
+    const first=theme.length?Math.floor(this.random()*pool.length):0;
+    return Array.from({length:enc.count||1},(_,i)=>pool[(first+i)%pool.length]);
   }
   // Threat 3, 8, 13 each get a different elite, in an order shuffled per run.
   eliteFor(m){
