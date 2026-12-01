@@ -3945,5 +3945,310 @@
     "reference_context": "프로토타입 참고: 전용 선인장이 아직 없어 기존 뿌리 폭발과 식물 소재를 가장 가까운 디자인으로 삼습니다. 땅에서 자라나는 선인장 한 그루입니다.",
     "prompt": "prompts/50-giant-cactus.txt",
     "reference": "references/50-giant-cactus.png"
+  },
+  {
+    "id": "51-shuriken-blade",
+    "name": "수리검 변형 · 검날 수리검",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 240,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (shurikenForm)"
+    ],
+    "art_references": [
+      "sabre.png",
+      "knight.png",
+      "effects/crescent.png"
+    ],
+    "reason": "수리검 변형 증강이 검을 회전하는 네 갈래 수리검으로 바꿉니다. 기존 검 그림을 회전만 시켜서는 수리검 형태가 나오지 않아 검날 네 개로 이뤄진 몸체를 새로 등록합니다. 프로토타입 참고로 기존 검과 검기 재질을 씁니다. 위치와 회전 속도는 코드가 처리합니다.",
+    "frames_description": [
+      "날 끝이 위·오른쪽·아래·왼쪽을 향한다.",
+      "시계 방향으로 22.5도 돈 모습.",
+      "45도 돈 모습.",
+      "67.5도 돈 모습, 다음은 첫 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검의 주인",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "프로토타입 참고 · 기존 검 날 모양과 색",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 전용 수리검이 아직 없어 기존 검(sabre.png)과 검기 재질을 가장 가까운 디자인으로 삼습니다. 플레이어 주위를 도는 검이 변형된 네 갈래 표창 한 개입니다.",
+    "prompt": "prompts/51-shuriken-blade.txt",
+    "reference": "references/51-shuriken-blade.png"
+  },
+  {
+    "id": "52-nunchuck-blade",
+    "name": "쌍절곤 회전 · 사슬 관절 검",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      16,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      1536
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (nunchuckSpin)"
+    ],
+    "art_references": [
+      "sabre.png",
+      "knight.png",
+      "effects/shield-break.png"
+    ],
+    "reason": "쌍절곤 회전 증강의 검 두 자루가 사슬로 이어진 모습입니다. 기존 검 그림에는 관절과 사슬 고리가 없어 짧은 검과 사슬 한 칸이 붙은 몸체를 새로 등록합니다. 사슬의 길이와 회전은 코드가 처리합니다.",
+    "frames_description": [
+      "칼끝이 위를 향한 짧은 검 한 자루. 손잡이 아래에 사슬 고리 한 칸이 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검의 주인",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "프로토타입 참고 · 기존 검 날 모양과 색",
+        "role": "style"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 파열 · 금속 조각 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 전용 관절 검이 없어 기존 검(sabre.png)을 짧게 줄인 디자인으로 삼습니다. 검 한 자루와 사슬 한 칸만 그립니다.",
+    "prompt": "prompts/52-nunchuck-blade.txt",
+    "reference": "references/52-nunchuck-blade.png"
+  },
+  {
+    "id": "53-holy-light-sword",
+    "name": "십자 성검 · 빛의 검",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      18,
+      50
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      18,
+      50
+    ],
+    "source_request_size": [
+      1024,
+      1536
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (crossHolyBlades)"
+    ],
+    "art_references": [
+      "sabre.png",
+      "knight.png",
+      "effects/crescent.png"
+    ],
+    "reason": "십자 성검 증강이 십자로 배치하는 빛의 검입니다. 기존 검(sabre.png)과 같은 크기·기준점으로 만들되 흰색과 금색 빛의 색 구성으로 구별합니다. 프로토타입 참고로 기존 검을 씁니다. 배치와 회전은 코드가 처리합니다.",
+    "frames_description": [
+      "칼끝이 위를 향한 밝은 빛의 검 한 자루."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검의 주인",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "프로토타입 참고 · 기존 검 날 모양과 크기",
+        "role": "style"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색과 날끝",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 기존 검(sabre.png)과 같은 크기·형태에 흰색과 금색 빛의 색 구성을 입힙니다. 플레이어는 그리지 않습니다.",
+    "prompt": "prompts/53-holy-light-sword.txt",
+    "reference": "references/53-holy-light-sword.png"
+  },
+  {
+    "id": "54-glass-shatter",
+    "name": "유리 검 · 유리 파편 폭발",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 480,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (glassSword)"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/glass.png",
+      "effects/shield-break.png",
+      "effects/impact.png"
+    ],
+    "reason": "유리 검 증강에서 검이 깨지며 흩어지는 유리 파편입니다. 기존 유리 소재(effects/glass.png)는 정적 조각이라 깨지는 시퀀스가 없어 한 번 재생 시트를 등록합니다. 파편의 크기와 방향은 코드가 처리합니다.",
+    "frames_description": [
+      "금이 간 유리 검.",
+      "검이 큰 조각으로 갈라진다.",
+      "조각이 흩어지기 시작한다.",
+      "파편이 사방으로 퍼진다.",
+      "잔 파편이 가장자리로 흩어진다.",
+      "마지막 작은 파편만 남고 사라진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 검의 주인",
+        "role": "caster"
+      },
+      {
+        "path": "effects/glass.png",
+        "label": "기존 유리 · 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 파열 · 날카로운 조각",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 충격 · 방사 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "유리 검이 깨지는 한 번의 장면입니다. 플레이어와 적은 그리지 않습니다.",
+    "prompt": "prompts/54-glass-shatter.txt",
+    "reference": "references/54-glass-shatter.png"
+  },
+  {
+    "id": "55-coin-burst",
+    "name": "돼지 저금통 · 금화 폭발",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 540,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (damagePiggyBank)"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/impact.png",
+      "effects/spark.png"
+    ],
+    "reason": "돼지 저금통 증강에서 쌓인 피해를 터뜨릴 때의 금화 폭발입니다. 기존 보석과 충격 소재에는 금화와 저금통이 없어 한 번 재생 시트를 등록합니다. 폭발 크기는 코드가 처리합니다.",
+    "frames_description": [
+      "분홍색 저금통이 부푼다.",
+      "저금통에 금이 가며 갈라진다.",
+      "금화와 분홍색 조각이 튀어나간다.",
+      "금화가 사방으로 퍼진다.",
+      "금화가 작아지며 가장자리로 간다.",
+      "마지막 금화 몇 개가 사라진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 사용자",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/impact.png",
+        "label": "기존 접촉 충격 · 방사 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 픽셀 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "저금통이 터져 금화가 흩어지는 한 번의 폭발입니다. 플레이어와 적은 그리지 않습니다.",
+    "prompt": "prompts/55-coin-burst.txt",
+    "reference": "references/55-coin-burst.png"
   }
 ]

@@ -131,7 +131,7 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade'];
+const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
@@ -223,7 +223,7 @@ function swordTuning(player,mod,s,now,speed) {
     t.length*=k;t.width*=k;
   }
   if (own.weaponThief&&now<(s.thiefUntil||0)) t.length*=V.weaponThief.length;
-  if (own.gravityGod||own.mirrorGiant||own.bladeTempest||own.weaponThief) {
+  if (own.gravityGod||own.mirrorGiant||own.bladeTempest||own.weaponThief||own.spinBoomerang) {
     const rev=Math.floor((s.turnAcc||0)/TAU);
     t.flags.rev=rev;
     if (own.gravityGod) {
@@ -259,6 +259,19 @@ function swordTuning(player,mod,s,now,speed) {
     if (now-(s.lastHitAt||0)>=V.antennaBlade.resetMs) s.antenna=0;
     t.length*=1+(s.antenna||0);
   }
+  if (own.shotAbsorbBlade) t.length*=1+V.shotAbsorbBlade.length*(s.shotGrow||[]).filter(until=>until>now).length;
+  if (own.accelSatellite&&now<(s.accelSatUntil||0)) t.spin+=V.accelSatellite.spin;
+  if (own.windupClockBlade) {
+    const v=V.windupClockBlade,phase=now%v.intervalMs;
+    if (phase<v.fastMs) t.spin+=v.fastSpin;
+    else if (phase<v.fastMs+v.slowMs) t.spin-=v.slowCut;
+  }
+  if (own.sonicSword) {
+    const v=V.sonicSword;
+    if ((s.turnAcc||0)-Math.max(s.turnAtHit||0,s.sonicAt||0)>=v.turns*TAU) {s.sonicAt=s.turnAcc||0;s.sonicToken=(s.sonicToken||0)+1;}
+    t.flags.sonicToken=s.sonicToken||0;
+  }
+  if (own.bloodSword&&s.bloodSwordLeft>0) {t.length*=1+V.bloodSword.length;t.flags.bloodSword=true;}
   s.augSpin=t.spin;
   return t;
 }
@@ -281,6 +294,23 @@ function stepSword(player,mod,s,now,dt,whirl) {
     player.sw_angle=Math.atan2(-heading.x,-heading.y);
     player.sw_speed=0;
     counts=false;
+  } else if (own.fixedGiantBlade&&!whirl&&now<(s.until.giant||0)) {
+    const heading=s.heading||s.facing||{x:0,y:-1};
+    player.sw_angle=Math.atan2(-heading.x,-heading.y);
+    player.sw_speed=0;
+    counts=false;
+  } else if (own.angleLockSpin&&!whirl) {
+    const v=V.angleLockSpin,step=Math.abs(player.sw_speed)*dt;
+    if (!(player.speed&&Math.hypot(player.speed.x,player.speed.y)*30>=v.stillSpeed)) {
+      s.storedSpin=Math.min(v.maxTurns*TAU,(s.storedSpin||0)+step);
+      player.sw_speed=0;
+      counts=false;
+    } else {
+      const extra=Math.min(s.storedSpin||0,step*v.burstSpeed);
+      s.storedSpin=(s.storedSpin||0)-extra;
+      if (step>0&&extra>0) player.sw_speed*=extra/step;
+      player.sw_angle=(before-player.sw_speed*dt)%TAU;
+    }
   } else if (own.allRoundSlash&&!whirl&&!own.focusArc&&!own.pendulumArc&&now<(s.burstUntil||0)) {
     player.sw_speed=dir*TAU/(V.allRoundSlash.durationMs/1000);
     player.sw_angle=(before-player.sw_speed*dt)%TAU;
@@ -311,6 +341,7 @@ function stepSword(player,mod,s,now,dt,whirl) {
     const moved=Math.abs(wrapAngle(player.sw_angle-before));
     s.turnAcc=(s.turnAcc||0)+moved;
     if (s.hingeLeft>0) s.hingeLeft-=moved;
+    if (s.bloodSwordLeft>0) s.bloodSwordLeft-=moved;
     if (own.halfSwing) {s.halfAcc=(s.halfAcc||0)+moved;while (s.halfAcc>=Math.PI) {s.halfAcc-=Math.PI;s.halfToken=(s.halfToken||0)+1;}}
     if (s.launchLeft>0) s.launchLeft-=moved;
   }
@@ -431,6 +462,12 @@ export function activate(player,code,now) {
   if (own.cooldownDecor&&!spellFor(player,code)) {
     const v=V.cooldownDecor,a=Math.random()*TAU;
     player.skills.kick={dx:Math.cos(a),dy:Math.sin(a),start:now,ms:v.kickMs,dist:v.kickDist,done:0};
+  }
+  if (own.shadowCloneBlade&&!spellFor(player,code)) {
+    const v=V.shadowCloneBlade,list=player.skills.shadows=(player.skills.shadows||[]).filter(g=>g.until>now);
+    if (list.length>=v.max) list.shift();
+    const slot=Array.from({length:v.max},(_,i)=>i).find(i=>!list.some(g=>g.slot===i));
+    list.push({slot,x:player.pos.x,y:player.pos.y,angle:player.sw_angle,born:now,until:now+v.durationMs});
   }
   if (own.cloneMastery&&MOVERS.includes(id)) {
     const v=V.cloneMastery;
@@ -574,8 +611,8 @@ export function addBloodiedBladeKills(player,count,now) {
 // The extra swords that augments move off the shared ring: a giant one, four fixed ones,
 // one circling the nearest enemy, one flying out and back. The rest are pushed to `around`.
 function satelliteSwords(player,mod,s,now,dt,around) {
-  const own=mod.own,free=[],count=mod.extraBlades;
-  if (!count) return free;
+  const own=mod.own,free=[],count=mod.extraBlades-(own.suicideSatellite&&now<(s.satDownUntil||0)?1:0);
+  if (!(count>0)) return free;
   const big=own.giantSatellite?V.giantSatellite.length:1,h=player.sw_h*big;
   let flying=null,chased=null;
   if (own.boomerangSatellite) {
@@ -602,6 +639,10 @@ function satelliteSwords(player,mod,s,now,dt,around) {
   }
   if (own.shurikenForm) s.shuriAngle=((s.shuriAngle||0)-s.direction*V.shurikenForm.selfSpin*dt)%TAU;
   if (own.scissorCut) s.scissorAngle=((s.scissorAngle??player.sw_angle+Math.PI/count)+player.sw_speed*dt)%TAU;
+  if (own.accelSatellite) {
+    s.accelSatAngle=((s.accelSatAngle??player.sw_angle+Math.PI/count)+player.sw_speed*dt)%TAU;
+    for (let i=0;i<count;i++) if (Math.abs(wrapAngle(s.accelSatAngle+i*TAU/count-player.sw_angle))<=V.accelSatellite.overlapDeg*Math.PI/180) s.accelSatUntil=now+V.accelSatellite.durationMs;
+  }
   let merged=false;
   if (own.swordChorus&&count>=V.swordChorus.minExtra) {
     const v=V.swordChorus;
@@ -630,6 +671,8 @@ function satelliteSwords(player,mod,s,now,dt,around) {
       free.push({blade:b.blade,x:player.pos.x+d.x*reach,y:player.pos.y+d.y*reach,sw_angle:s.shuriAngle+i*1.3,sw_r:-(player.r||25),sw_w:b.sw_w,sw_h:b.sw_h,power:1});
     } else if (own.scissorCut) {
       free.push({...b,sw_angle:s.scissorAngle+i*TAU/count});
+    } else if (own.accelSatellite) {
+      free.push({...b,sw_angle:s.accelSatAngle+i*TAU/count});
     } else around.push(b);
   }
   return free;
@@ -751,6 +794,26 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     const n=s.soulSwords.length;
     for (let i=0;i<n;i++) blades.push({blade:`sk-soulSword-${i}`,sw_angle:s.soulAngle+i*TAU/n,sw_r:Math.max(0,v.orbit-r-h/2),sw_w:BASE_SWORD_W*v.scale,sw_h:h,power:v.power});
   }
+  if (own.shadowCloneBlade&&s.shadows) {
+    const v=V.shadowCloneBlade,h=player.sw_h;
+    s.shadows=s.shadows.filter(g=>g.until>now);
+    for (const g of s.shadows) {
+      g.angle=(g.angle-9*s.direction*dt)%TAU;
+      blades.push({blade:`sk-shadowBlade-${g.slot}`,x:g.x,y:g.y,sw_angle:g.angle,sw_r:bladeOrbit(h),sw_w:player.sw_w,sw_h:h,power:v.power,born:g.born,until:g.until,duration:v.durationMs});
+    }
+  }
+  if (own.rearGuardWings&&player.speed) {
+    const v=V.rearGuardWings,sp=Math.hypot(player.speed.x,player.speed.y);
+    if (sp*30>=v.minSpeed) {
+      const behind=Math.atan2(player.speed.x,player.speed.y),h=player.sw_h*v.scale;
+      for (let i=0;i<2;i++) blades.push({blade:`sk-rearWing-${i}`,sw_angle:behind+(i?1:-1)*v.spreadDeg*Math.PI/180,sw_r:bladeOrbit(h),sw_w:player.sw_w*v.scale,sw_h:h,power:v.power});
+    }
+  }
+  if (own.turretSwordMerge&&s.mergedTurrets) {
+    s.mergedTurrets=s.mergedTurrets.filter(g=>g.until>now);
+    const n=s.mergedTurrets.length;
+    s.mergedTurrets.forEach((g,i)=>blades.push({blade:`sk-mergedTurret-${i}`,sw_angle:player.sw_angle+(i+1)*TAU/(n+1),sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.turretSwordMerge.power}));
+  }
   if (own.bladeCloneBug&&s.cloneBugs) {
     const v=V.bladeCloneBug,h=BASE_SWORD_H*v.scale;
     s.cloneBugs=s.cloneBugs.filter(g=>g.until>now);
@@ -834,6 +897,7 @@ export function updateWeapon(player,now,dt) {
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
   length*=evo;
+  if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
   if (hunting) {
     length*=V.giantHunt.size;
     player.r=bodyR*V.giantHunt.size;
@@ -841,7 +905,7 @@ export function updateWeapon(player,now,dt) {
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
   player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width*evo;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
-  const twinPower=skillDef('twinBlade').damageScale;
+  const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?skillDef('accel').spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
@@ -870,12 +934,12 @@ export function updateWeapon(player,now,dt) {
     s.events.push({type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!mod.own.rainbowKing,tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
-  if (twin && !mod.own.xR01) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
+  if (twin && !mod.own.xR01 && !mod.own.twinBladeMerge) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
   const own=mod.own,free=satelliteSwords(player,mod,s,now,dt,around);
   if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r+player.sw_h*V.doubleEdge.orbit,sw_w:player.sw_w*V.doubleEdge.size,sw_h:player.sw_h*V.doubleEdge.size,power:V.doubleEdge.power});
   if (own.endlessScabbard) {
@@ -905,7 +969,7 @@ export function updateWeapon(player,now,dt) {
       blades.push({blade:`sk-fragment-${g.slot}`,x:g.x,y:g.y,sw_angle:g.angle,sw_r:bladeOrbit(h),sw_w:player.sw_w*v.scale,sw_h:h,power:v.power,born:g.born,until:g.until,duration:v.durationMs});
     }
   }
-  if (twin && mod.own.xR01) {
+  if (twin && mod.own.xR01 && !mod.own.twinBladeMerge) {
     s.twinAngle=((s.twinAngle??player.sw_angle+Math.PI)+player.sw_speed*dt)%(Math.PI*2);
     blades.push({blade:'twin',sw_angle:s.twinAngle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower,twinToken:s.twinToken});
   }
@@ -933,6 +997,11 @@ export function updateWeapon(player,now,dt) {
   s.turrets=s.turrets.filter(t=>t.until>now);
   for (const t of s.turrets) {
     const copy=t.copy;
+    if (mod.own.turretSwordMerge&&!t.merged&&now-t.born>=V.turretSwordMerge.graceMs&&Math.hypot(t.x-player.pos.x,t.y-player.pos.y)<=V.turretSwordMerge.radius+(player.r||25)) {
+      t.merged=true;t.until=now;
+      (s.mergedTurrets||(s.mergedTurrets=[])).push({until:now+V.turretSwordMerge.durationMs});
+      continue;
+    }
     if (mod.own.turretLegion) {
       const v=V.turretLegion,i=s.turrets.indexOf(t),n=s.turrets.length,a=i*TAU/n+now/4000;
       const tx=player.pos.x+Math.cos(a)*v.orbitRadius,ty=player.pos.y+Math.sin(a)*v.orbitRadius,gap=Math.hypot(tx-t.x,ty-t.y),step=Math.min(gap,v.followSpeed*dt*Math.max(1,gap/v.orbitRadius));

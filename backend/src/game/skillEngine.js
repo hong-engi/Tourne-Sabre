@@ -410,6 +410,7 @@ const methods={
   bladeHooks(e,blade,main,id,mod,state,base,now){
     const own=mod.own,sk=this.sk(state);
     this.batch19Blade(e,blade,main,id,mod,base,now);
+    this.batch20Blade(e,blade,main,id,mod,now);
     if (own.boomerangSplit&&blade==='boomerang') {
       const seen=e.splitSeen||(e.splitSeen={});
       if (!seen[id]||now-seen[id]>3000) {
@@ -619,6 +620,7 @@ const methods={
     this.batch17Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch18Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch19Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    this.batch20Periodic(p,id,sk,mod,now,{ctxFor,timed});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1101,6 +1103,7 @@ const methods={
     this.batch17Tick(players,now,dt);
     this.batch18Tick(players,now,dt);
     this.batch19Tick(players,now,dt);
+    this.batch20Tick(players,now,dt);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1526,6 +1529,7 @@ const methods={
   // 거울 파편, 충격 흡수기 and 불굴의 맹세 반사 react to the damage a knight actually takes.
   damageTakenAugments(p,id,sk,mod,amount,now){
     const own=mod.own,base=this.skillBase(p,mod,sk,now);
+    if (own.bloodSword) sk.flags.bloodSword=1;
     if (own.mirrorShard&&this.icd(sk,'mirrorShard',V.mirrorShard.intervalMs,now)) {
       const v=V.mirrorShard;
       for (let i=0;i<v.count;i++) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'mirrorShard',shape:'line',x:p.x,y:p.y,angle:i*Math.PI*2/v.count,len:v.length,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:v.power,base,hitIds:new Set(),aug:true});
@@ -1653,6 +1657,7 @@ const methods={
     }
     this.batch17Strike(player,sk,mod,e,ctx,now);
     this.batch19Strike(player,sk,mod,e,ctx,now);
+    this.batch20Strike(player,sk,mod,e,ctx,now);
     // A periodic blood seal triggers on the next direct sword hit.
     if (ctx.main&&e.seal&&e.seal.by===id&&e.seal.until>now&&++e.seal.hits>=e.seal.need) {
       const s=e.seal;e.seal=null;
@@ -2144,6 +2149,7 @@ const methods={
     if (sk.rev===undefined||rev<sk.rev) {sk.rev=rev;return;}
     if (rev===sk.rev) return;
     sk.rev=rev;
+    this.batch20Revolution(player,id,sk,mod,pose,rev,now);
     if (mod.own.gravityGod) {
       const v=V.gravityGod;
       this.addZone(this.ctxAt(player,id,sk,mod,now),'gravityGod',{shape:'circle',at:'self',r:v.range,every:50,ticks:Math.round(v.pullMs/50),power:0,pull:v.pull,last:v.pullMs,follow:true,tag:'pull'});
@@ -2647,6 +2653,9 @@ const methods={
     if (kind==='nunchuck') return own.nunchuckSpin?V.nunchuckSpin.power:0;
     if (kind==='cloneBug') return own.bladeCloneBug?V.bladeCloneBug.power:0;
     const slot=Number(blade.slice(blade.lastIndexOf('-')+1));
+    if (kind==='shadowBlade') return own.shadowCloneBlade&&slot<V.shadowCloneBlade.max?V.shadowCloneBlade.power:0;
+    if (kind==='rearWing') return own.rearGuardWings&&slot<2?V.rearGuardWings.power:0;
+    if (kind==='mergedTurret') return own.turretSwordMerge?V.turretSwordMerge.power:0;
     if (kind==='fanSpread') return own.fanSpread&&slot<V.fanSpread.count-1?V.fanSpread.power:0;
     if (kind==='holyCross') return own.crossHolyBlades&&slot<V.crossHolyBlades.count?V.crossHolyBlades.power:0;
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;

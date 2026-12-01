@@ -38,6 +38,8 @@ function catalog(r){
     if(a.id==='mirror'||a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};
     if(a.id==='xR02')return {previewSkill:'turret',fx:Object.assign({},ORIGINAL.turret,{fx:[{t:'hit',shape:'line',at:'point',off:160,angle:Math.PI,len:160,w:70,delay:900,last:300}]})};
+    if(a.id==='fixedGiantBlade')return {previewSkill:'giant',fx:Object.assign({},ORIGINAL.giant,{fx:[L({len:230,w:60,ticks:4,every:250,last:1000,power:.23})]})};
+    if(a.id==='twinBladeMerge')return {previewSkill:'twinBlade',fx:{length:[1.7,3000],fx:[]}};
     if(a.id==='echoArt'||a.id==='timeSplitter'){
       const base=spec('crossScar');
       return {previewSkill:'crossScar',fx:Object.assign({},base,{fx:base.fx.concat(base.fx.map(f=>Object.assign({},f,{delay:(f.delay||0)+600,echo:a.id,echoLead:true})))})};

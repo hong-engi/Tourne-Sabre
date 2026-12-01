@@ -182,4 +182,4 @@ function install(Arena,serverOnly){
   Object.assign(Arena.prototype,methods);
   for (const k of SERVER_KEYS) serverOnly.add(k);
 }
-module.exports={install,TRIAL_POOL};
+module.exports={install,TRIAL_POOL,segmentGap,tipOf};

@@ -332,6 +332,15 @@ export function applyBookResult(player,result,now){
   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
   if(f.hinge&&mod.own.elasticHinge){s.direction*=-1;s.hingeLeft=Math.PI*2;}
   if(f.glassBreak)s.glassUntil=now+f.glassBreak;
+  if(f.reverseOrbit&&mod.own.reverseOrbit)s.direction*=-1;
+  if(f.bloodSword&&mod.own.bloodSword)s.bloodSwordLeft=Math.PI*2;
+  if(f.satDown)s.satDownUntil=now+f.satDown;
+  if(f.shotGrow&&mod.own.shotAbsorbBlade){
+    const v=V.shotAbsorbBlade;
+    s.shotGrow=(s.shotGrow||[]).filter(until=>until>now);
+    for(let i=0;i<f.shotGrow;i++)s.shotGrow.push(now+v.durationMs);
+    if(s.shotGrow.length>v.max)s.shotGrow.splice(0,s.shotGrow.length-v.max);
+  }
   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
   if(f.lunge)s.lungeUntil=now+f.lunge;
   if(f.thief)s.thiefUntil=now+f.thief;
