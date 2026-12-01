@@ -416,12 +416,14 @@ const methods={
       }
       sk.liveTurrets.push({x:ctx.pos.x,y:ctx.pos.y,until:now+dur});
     }
+    this.batch23Tail(ctx,skill);
   },
   bladeHooks(e,blade,main,id,mod,state,base,now,hit){
     const own=mod.own,sk=this.sk(state);
     this.batch19Blade(e,blade,main,id,mod,base,now);
     this.batch20Blade(e,blade,main,id,mod,now);
     this.batch21Blade(e,blade,id,mod,now,hit);
+    this.batch23Blade(e,blade,id,mod,state,now,hit);
     if (own.boomerangSplit&&blade==='boomerang') {
       const seen=e.splitSeen||(e.splitSeen={});
       if (!seen[id]||now-seen[id]>3000) {
@@ -951,6 +953,7 @@ const methods={
     if (isQ&&own.doubleCast&&this.random()<V.doubleCast.chance) this.freeCast(ctx,skill);
     if (!isQ&&own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     this.batch21Cast(ctx,skill);
+    this.batch23Cast(ctx,skill);
     if (own.heatLeft&&rules.MOVERS.includes(skill)&&this.icd(sk,'heatLeft',V.heatLeft.intervalMs,now))
       this.addZone(ctx,'heatLeft',{shape:'circle',at:'self',r:V.heatLeft.radius,delay:V.heatLeft.delayMs,power:V.heatLeft.power,warn:true});
     if (own.dawnForge&&isQ&&sk.forge>0&&this.icd(sk,'dawnForge',V.dawnForge.intervalMs,now)) {
@@ -1368,7 +1371,7 @@ const methods={
     let best=null,gap=Infinity;
     for (const d of this.decoys) {
       const dist=Math.hypot(d.x-e.x,d.y-e.y);
-      if (now<d.until&&d.hp>0&&dist<d.r&&dist<gap&&(!d.scarecrow||this.scarecrowLure(e,d,now))) {gap=dist;best=d;}
+      if (now<d.until&&d.hp>0&&dist<d.r&&dist<gap&&(!d.scarecrow||this.scarecrowLure(e,d,now))&&(!d.normalOnly||!e.tier)) {gap=dist;best=d;}
     }
     return best?{_id:`decoy-${best.id}`,x:best.x,y:best.y,r:24,hp:best.hp,decoy:true}:null;
   },
@@ -2690,6 +2693,9 @@ const methods={
     if (kind==='boomSwarm') return own.boomerangSwarm&&slot<V.boomerangSwarm.count-1?def('boomerang').damageScale*(1-V.boomerangSwarm.damageCut):0;
     if (kind==='splitClone') return own.splitClones&&slot<V.splitClones.max?V.splitClones.power:0;
     if (kind==='reverseTwin') return own.reverseTwin&&slot<V.reverseTwin.count?V.reverseTwin.power:0;
+    if (kind==='lingerTwin') return own.lingeringTwin?V.lingeringTwin.power:0;
+    if (kind==='growTwin') return own.growingTwinBlades&&slot<V.growingTwinBlades.max?V.growingTwinBlades.power:0;
+    if (kind==='myriad') return own.myriadBladeDance&&slot<V.myriadBladeDance.maxExtra?V.myriadBladeDance.power:0;
     if (kind==='planet') return own.planetSystem&&slot<V.planetSystem.planets?V.planetSystem.planetPower:0;
     if (kind==='moon') return own.planetSystem&&slot<V.planetSystem.planets*V.planetSystem.moons?V.planetSystem.moonPower:0;
     if (BLADE_OWNER[kind]) return own[BLADE_OWNER[kind]]?SK_BLADES[kind].power:0;

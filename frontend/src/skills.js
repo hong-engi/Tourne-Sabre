@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks}=require('./gameRules');
+const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
@@ -215,6 +215,7 @@ function swordTuning(player,mod,s,now,speed) {
     else if (s.fidSince&&now-(s.fidLast||0)>v.resetMs) s.fidSince=0;
     if (s.fidSince) t.spin+=Math.min(v.maxStacks,Math.floor((now-s.fidSince)/v.stepMs))*v.spin;
   }
+  if (own.emptyHandWeight&&boomerangOut(player,now)) {t.spin+=V.emptyHandWeight.spin;t.flags.boomDmg=true;}
   if (own.circleMove||own.orbitMove) {
     const dtS=Math.min(.2,Math.max(.001,(now-(s.moveTurnAt||now))/1000));
     s.moveTurnAt=now;
@@ -402,7 +403,7 @@ function durationOf(player,id,now) {
   if (id==='dash'&&mod.own.highwayDash) return Math.max(skillDef(id).duration,Math.round(highwayReach(player)/V.highwayDash.speed*1000));
   if (id==='giant') return Math.round(mod.giantDuration*ts);
   if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
-  if (id==='twinBlade') return Math.round(skillDef(id).duration*ts);
+  if (id==='twinBlade') return Math.round(Math.max(skillDef(id).duration,mod.own.bladeDanceCycle?V.bladeDanceCycle.durationMs:0,mod.own.myriadBladeDance?V.myriadBladeDance.durationMs:0)*ts);
   if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts*(mod.own.turretRebellion?V.turretRebellion.durationScale:1));
   return skillDef(id).duration;
 }
@@ -519,6 +520,10 @@ function activateSkill(player,code,now) {
   if (mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===skill.id) return false;
   if (mod.own.disarm) return false;
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
+  if (id==='turret'&&mod.own.throwTurret) {
+    const lim=worldLimit(player.mode)-40,d=V.throwTurret.dist,f=s.facing;
+    at.x=Math.max(-lim,Math.min(lim,at.x+f.x*d));at.y=Math.max(-lim,Math.min(lim,at.y+f.y*d));
+  }
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
     if(mod.own.quickStart)s.launchLeft=TAU;
@@ -547,7 +552,13 @@ function activateSkill(player,code,now) {
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
     // 포병대: the turret cooldown runs from the cast, so two turrets can stand at once.
-    s.cooldowns[id]=player.noCooldown?0:now+(id==='turret'&&mod.turretTwin?0:dur)+cooldownOf(player,id);
+    let lead=id==='turret'&&mod.turretTwin?0:dur;
+    if (id==='twinBlade'&&mod.own.bladeDanceCycle) {
+      s.danceChain=now-(s.danceEnd??-1e9)<=V.bladeDanceCycle.chainGapMs?(s.danceChain||0)+1:1;
+      s.danceEnd=now+dur;
+      lead=s.danceChain>=V.bladeDanceCycle.maxChain?dur:0;
+    }
+    s.cooldowns[id]=player.noCooldown?0:now+lead+cooldownOf(player,id);
     if (dashStock) {
       if (dashStock.left===V.dashCharge.charges) dashStock.next=now+dur+cooldownOf(player,'dash');
       dashStock.left--;s.cooldowns.dash=dashStock.left>0?0:dashStock.next;lastCharge=dashStock.left===0;
@@ -612,6 +623,10 @@ export function addKills(player,count,now) {
   for (const t of s.turrets) if (t.until>now) addKills(t.copy,count,now);
   // Frenzy: kills while the twin blade is out keep it out longer.
   if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=V.frenzy.extendMs*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=V.frenzy.extendMs*count;}
+  if (mod.own.growingTwinBlades&&now<(s.until.twinBlade||0)) {
+    const v=V.growingTwinBlades;
+    s.growTwin=(s.growTwin||[]).filter(until=>until>now).concat(Array(Math.min(count,v.max)).fill(now+v.durationMs)).slice(-v.max);
+  }
   if (mod.own.snowballSword) s.snowball=Math.min(V.snowballSword.max,(s.snowball||0)+V.snowballSword.length*count);
   if (mod.own.bladeExtend) {
     const v=V.bladeExtend;
@@ -937,7 +952,7 @@ export function updateWeapon(player,now,dt) {
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
   player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width*evo;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
-  const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:skillDef('twinBlade').damageScale;
+  const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?skillDef('accel').spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
@@ -971,7 +986,8 @@ export function updateWeapon(player,now,dt) {
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
-  if (twin && !mod.own.xR01 && !mod.own.twinBladeMerge) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
+  const specialTwin=twin&&!mod.own.twinBladeMerge&&!mod.own.xR01&&!!(mod.own.houndTwinBlade||mod.own.shadowTwinBlade);
+  if (twin && !mod.own.xR01 && !mod.own.twinBladeMerge && !specialTwin) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
   const own=mod.own,free=satelliteSwords(player,mod,s,now,dt,around);
   if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r+player.sw_h*V.doubleEdge.orbit,sw_w:player.sw_w*V.doubleEdge.size,sw_h:player.sw_h*V.doubleEdge.size,power:V.doubleEdge.power});
   if (own.endlessScabbard) {
@@ -980,7 +996,39 @@ export function updateWeapon(player,now,dt) {
     if (now>=s.scabbardAt) {s.scabbardUntil=now+v.durationMs;s.scabbardAt=now+v.intervalMs;}
     if (now<(s.scabbardUntil||0)) around.push({blade:'sk-scabbard-0',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:v.power});
   }
+  if (own.lingeringTwin) {
+    const v=V.lingeringTwin,h=player.sw_h*v.size;
+    if (s.wasTwin&&!twin) s.lingerUntil=now+v.durationMs;
+    if (now<(s.lingerUntil||0)) around.push({blade:'sk-lingerTwin-0',sw_r:player.sw_r-(player.sw_h-h)/2,sw_w:player.sw_w*v.size,sw_h:h,power:v.power});
+  }
+  s.wasTwin=twin;
+  if (own.growingTwinBlades) {
+    s.growTwin=(s.growTwin||[]).filter(until=>until>now);
+    s.growTwin.forEach((until,i)=>around.push({blade:`sk-growTwin-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.growingTwinBlades.power}));
+  }
+  if (twin&&own.myriadBladeDance) {
+    const v=V.myriadBladeDance,total=1+around.length+free.length+(specialTwin||own.xR01?1:0),n=Math.min(v.maxExtra,Math.round(total*(v.mult-1)));
+    for (let i=0;i<n;i++) around.push({blade:`sk-myriad-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:v.power});
+  }
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
+  if (specialTwin) {
+    const hist=s.shadowHist||(s.shadowHist=[]),delay=own.shadowTwinBlade?V.shadowTwinBlade.delayMs:0;
+    hist.push({t:now,a:player.sw_angle});
+    while (hist.length>1&&hist[1].t<=now-delay) hist.shift();
+    let place=null;
+    if (own.houndTwinBlade) {
+      const v=V.houndTwinBlade;
+      let foe=s.houndId?enemyById(s.houndId):null;
+      if (foe&&Math.hypot(foe.x-player.pos.x,foe.y-player.pos.y)>v.range+(foe.r||0)+60) foe=null;
+      if (!foe) {foe=nearestEnemy(player,v.range);s.houndId=foe?foe.id:null;}
+      if (foe) {
+        s.houndAngle=((s.houndAngle??player.sw_angle+Math.PI)+player.sw_speed*dt*v.spinScale)%TAU;
+        place={x:foe.x,y:foe.y,sw_angle:s.houndAngle,sw_r:bladeOrbit(player.sw_h)};
+      }
+    }
+    if (!place) place={sw_angle:own.shadowTwinBlade?hist[0].a:player.sw_angle+Math.PI,sw_r:player.sw_r};
+    blades.push({blade:'twin',sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower,...place});
+  }
   free.forEach(b=>blades.push(b));
   if (own.mirrorSatellite) {
     const v=V.mirrorSatellite,hist=s.mirrorHist||(s.mirrorHist=[]);
@@ -1069,10 +1117,11 @@ export function updateWeapon(player,now,dt) {
   // the player is now. Moving after the throw does not bend the outbound leg.
   if (s.boomerang) {
     const b=s.boomerang,t=(now-b.start)/skillDef('boomerang').duration;
-    if (mod.own.boomerangPingPong&&!b.pp&&t>=.5) b.pp={x:b.apex.x,y:b.apex.y,left:V.boomerangPingPong.bounces,hits:{},last:null,tgt:null,back:false,age:0};
+    const pv=mod.own.boomerangPingPong?V.boomerangPingPong:mod.own.ricochetBoomerang?V.ricochetBoomerang:null;
+    if (pv&&!b.pp&&t>=.5) b.pp={x:b.apex.x,y:b.apex.y,left:pv.bounces,hits:{},last:null,tgt:null,back:false,age:0};
     if (t>=1&&!b.pp) s.boomerang=null;
     else {
-      const at=b.pp?pingPongPlace(player,b,V.boomerangPingPong,dt):boomerangPlace(player,b,t,mod);
+      const at=b.pp?pingPongPlace(player,b,pv,dt):boomerangPlace(player,b,t,mod);
       if (!at) s.boomerang=null;
       else if (!b.pp&&mod.own.boomerangCatch&&t>=.5&&Math.hypot(b.from.x-player.pos.x,b.from.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
         const left=(s.cooldowns.boomerang||0)-now;
@@ -1080,7 +1129,7 @@ export function updateWeapon(player,now,dt) {
         s.boomerang=null;
       } else {
         b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
-        blades.push({blade:'boomerang',x:at.x,y:at.y,sw_angle:b.angle,turn:b.turn,
+        blades.push({blade:'boomerang',x:at.x,y:at.y,sw_angle:b.angle,turn:b.turn,phase:b.pp?(b.pp.back?'back':'pp'):t>=.5?'back':'out',
           sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize,sw_h:BASE_SWORD_H*mod.throwSize,power:skillDef('boomerang').damageScale});
         if (mod.own.boomerangSwarm&&!b.pp) {
           const v=V.boomerangSwarm,ax=b.apex.x-b.from.x,ay=b.apex.y-b.from.y;
