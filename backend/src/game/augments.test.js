@@ -98,7 +98,7 @@ test('offers are one rarity, OFFER_TOTAL distinct choices, and only offered augm
  const offer={tier:'gold',options:['thorns','tip','chain']};
  assert.equal(canChoose([],3,'thorns',offer),true);
  assert.equal(canChoose([],3,'vampire',offer),false,'not offered');
- assert.equal(canChoose([],1,'thorns',offer),false,'no milestone yet');
+ assert.equal(canChoose(Array(GR.offerCount(1)).fill('armor'),1,'thorns',offer),false,'no pick left at this level');
  assert.equal(canChoose(['armor','armor','armor'],8,'armor',{tier:'silver',options:['armor']}),false,'max rank');
 });
 test('thorns cut body hits by 80% and hit back with 75% of attack power',()=>{

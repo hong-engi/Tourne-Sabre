@@ -84,7 +84,8 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   const chosen = progression.chooseSync('p1', firstOption);
   assert.deepEqual(chosen.augments, [firstOption]);
   assert.deepEqual([...chosen.loadout, ...chosen.spells], [learned]);
-  assert.equal(chosen.augmentOffer, null);
+  // The Lv.1 starting pick leaves one more pick pending at Lv.2.
+  assert.equal(chosen.augmentOffer === null, rules.offerCount(chosen.lv) <= chosen.augments.length);
 
   const dmg = progression.damageSync('p1', 30, 1000);
   assert.equal(dmg.before.hp - dmg.after.hp, 30);
