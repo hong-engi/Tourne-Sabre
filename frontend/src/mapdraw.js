@@ -2005,7 +2005,12 @@ function feedback(ctx,camera,width,height,time,reduced){
         }
         for(let i=0;i<8;i++){const a=(fx.seed||0)+i*TAU/8;ctx.strokeStyle=`rgba(200,160,90,${.7*(1-t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*30,y+Math.sin(a)*30);ctx.lineTo(x+Math.cos(a+.12)*150*snap,y+Math.sin(a+.12)*150*snap);ctx.lineTo(x+Math.cos(a-.05)*250*snap,y+Math.sin(a-.05)*250*snap);ctx.stroke();}
       }
-      const RINGS={aftershock:[170,'#f0a860',450],exhaust:[420,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450]};
+      if(fx.type==='aftershock'&&elapsed<450){
+        // Plain translucent yellow disc that spreads out to the full hit radius, then fades.
+        const t=elapsed/450,ease=1-(1-t)*(1-t),R=AUGMENT_VALS.aftershock.radius;
+        circle(ctx,x,y,R*(.2+.8*ease),`rgba(255,220,70,${.3*(1-t)})`,`rgba(255,235,120,${.85*(1-t)})`,3*(1-t)+1);
+      }
+      const RINGS={exhaust:[420,'#9aa7c7',550],turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='balloonPop'&&elapsed<240){
