@@ -121,6 +121,8 @@ import {HAZARD_FRAME_COUNTS,hazardFrame} from './hazardAnimation';
 import {createEnemySprite,NEW_ENEMY_ART} from './enemyArt';
 import {ENEMY_NAMES} from './enemyNames';
 import {LEVEL_UP_DURATION,drawLevelUpAura} from './levelUpEffect';
+// Share of a shroom's 450ms teleport during which it is invisible (gone from origin, not yet at arrival).
+const SHROOM_HIDE=.35;
 const {effectFrame}=require('./effectAnimation');
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
@@ -1915,6 +1917,12 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     const ox=size.width/2+e.tpFromX-me.pos.x,oy=size.height/2+e.tpFromY-me.pos.y;
     paintProcessedEffect(ctx,'shroomMist',ox,oy,e.r*2.8,tp*320,{left:(1-tp)*320,reduced});
     paintProcessedEffect(ctx,'shroomMist',x,y,e.r*2.8,tp*320,{left:(1-tp)*320,reduced});
+    // Red ring on the arrival spot (same look as the spawn marker) while the shroom is still gone.
+    if(tp<SHROOM_HIDE){
+      const k=tp/SHROOM_HIDE;
+      ctx.save();ctx.strokeStyle=`rgba(255,60,50,${.9-.4*k})`;ctx.fillStyle=`rgba(255,40,40,${.18*(1-k)})`;ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x,y,e.r*(1.7-.5*k),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+    }
   }
   if(e.type==='herald'&&e.phase==='signal'){
     ctx.save();
@@ -2060,7 +2068,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   }else if(e.type==='shroom'||e.type==='sickler'||e.type==='banner'||e.type==='bannerFlag'||e.type==='mender'||e.type==='sculptor'||e.type==='herald'||e.type==='balloon'||e.type==='balloonPart'||e.type==='masker'||e.type==='decoy'||e.type==='warden'||e.type==='gatekeeper'||e.type==='duelist'||e.type==='alchemist'||e.type==='clockhand'||e.type==='clockJudge'||e.type==='bellows'||e.type==='scrapCaptain'||e.type==='knotstump'||e.type==='rootlet'||e.type==='bladedancer'||e.type==='smith'||e.type==='scrapper'||e.type==='gardener'||e.type==='bogroot'||e.type==='sapling'||e.type==='swordsaint'||e.type==='maestro'){
     const sway=reduced?0:(e.type==='balloonPart'?Math.sin(time/260+(e.side||1))*.12:moving?Math.sin(time/160)*.08:0);
     ctx.rotate(sway);
-    if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.4){const s=.5+e.tpProgress/.4*.5;ctx.scale(s,s);}
+    if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.6){const s=Math.max(.01,(e.tpProgress-SHROOM_HIDE)/(.6-SHROOM_HIDE));ctx.scale(s,s);}
   }else if(e.type==='magnet'){
     ctx.rotate(direction - Math.PI/2);
   }else if(e.type==='egg'){

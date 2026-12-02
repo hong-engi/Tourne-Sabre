@@ -288,6 +288,7 @@ const AI={
         const curA=Math.atan2(e.y-c.p.y,e.x-c.p.x),side=A.random()<.5?1:-1;
         const a=curA+side*(1.5+A.random()*1.0),d=220+A.random()*80;
         e.x=clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150));e.y=clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150));
+        e.warp=(e.warp||0)+1;// clients snap instead of sliding across the jump
       }});
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },

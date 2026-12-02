@@ -327,6 +327,8 @@ class EnemyArena {
     for(const entry of h){if(entry.t<=t)a=entry;else{b=entry;break;}}
     const pa=a&&a.pos.get(e.id),pb=b.pos.get(e.id);
     if(!pa||!pb){const p=pa||pb;return p?{x:p.x,y:p.y,angle:p.angle||0}:live;}
+    // A warp (teleport) is a snap, never a slide: show the arrival spot.
+    if((pa.warp||0)!==(pb.warp||0))return {x:pb.x,y:pb.y,angle:pb.angle||0};
     const f=(t-a.t)/((b.t-a.t)||1),a0=pa.angle||0,a1=pb.angle||0;
     return {x:pa.x+(pb.x-pa.x)*f,y:pa.y+(pb.y-pa.y)*f,angle:a0+Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0))*f};
   }
@@ -1546,7 +1548,7 @@ class EnemyArena {
         this.markRevenge(id,e.id,now);
       }
     }));
-    this.posHistory.push({t:now,pos:new Map(this.enemies.map(e=>[e.id,{x:e.x,y:e.y,angle:e.angle}]))});
+    this.posHistory.push({t:now,pos:new Map(this.enemies.map(e=>[e.id,{x:e.x,y:e.y,angle:e.angle,warp:e.warp||0}]))});
     while(this.posHistory.length&&this.posHistory[0].t<now-REWIND_MS-60)this.posHistory.shift();
     return this.shapeIncoming(players,damage,now);
   }
@@ -2373,6 +2375,7 @@ class EnemyArena {
       const pa=br.a.pos.get(e.id),pb=br.b.pos.get(e.id);
       if (!pa&&!pb) return null;
       if (!pa||!pb) return pa||pb;
+      if ((pa.warp||0)!==(pb.warp||0)) return pb;
       return {x:pa.x+(pb.x-pa.x)*br.f,y:pa.y+(pb.y-pa.y)*br.f};
     };
     if (mod.own.vacuumSpin) this.vacuumPull(player,state,now);
