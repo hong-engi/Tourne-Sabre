@@ -1,4 +1,4 @@
-const {AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
+const {AUGMENT_VALS,holdBreathLength,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const bestiary=require('./bestiary');
@@ -204,7 +204,7 @@ function bladePoses(player,arena,now) {
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff'])if(q.skillState[k]===true)pose.skillState[k]=true;
       for(const k of ['halfToken','voidToken','rev','rps','sonicToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
@@ -1762,6 +1762,7 @@ class EnemyArena {
     const result=this.physics.resolve(players,this.enemies,now);
     this.updateBossRing(now);
     this.playerCorrections=result.corrections;
+    this.batch26Pin(result.corrections,now);
     const damage=[];
     for(const event of result.events){
       if(event.amount>0&&this.bodyBash(players,event,now))continue;
@@ -2008,7 +2009,10 @@ class EnemyArena {
       }
       // First beat: the first hit after 3s quiet opens a 2s +200% window. Twin blade
       // and extra swords count as the body sword here, same as main.
-      if (coreBlade && firstBeat) {state.firstBeatUntil=now+V.firstBeat.windowMs;firstBeat=false;}
+      if (coreBlade && firstBeat) {
+        const held=mod.own.holdBreath&&holdBreathLength(now-state.lastHitAt)>=V.holdBreath.extendAt;
+        state.firstBeatUntil=now+(held?V.holdBreath.windowMs:V.firstBeat.windowMs);firstBeat=false;
+      }
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=V.firstBeat.damage;
       // Critical hits: chance from the crit augments, x2 base damage.
       let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(sword&&mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0);
@@ -2050,6 +2054,9 @@ class EnemyArena {
       }
       if (coreBlade) state.lastHitAt=now;
       if (riposte && main) factor*=V.riposte.damage;
+      if (sword&&mod.own.markedRiposte&&hitTarget.riposteMarkBy===id&&now<(hitTarget.riposteMarkUntil||0)) factor*=V.markedRiposte.damage;
+      if (sword&&mod.own.parryRage&&now<(ownerState.sk?.parryRageUntil||0)) factor*=1+(ownerState.sk.parryRage||0)*V.parryRage.damage;
+      if (sword&&mod.own.stepOffBlade&&skill.stepOff===true) factor*=1+V.stepOffBlade.damage;
       const hook={now,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       factor*=this.strikeHooks(player,state,mod,e,hook);
       const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
@@ -2652,6 +2659,7 @@ require('./batch22').install(EnemyArena,SERVER_ONLY);
 require('./batch23').install(EnemyArena,SERVER_ONLY);
 require('./batch24').install(EnemyArena,SERVER_ONLY);
 require('./batch25').install(EnemyArena,SERVER_ONLY);
+require('./batch26').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

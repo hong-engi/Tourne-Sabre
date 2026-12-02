@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
+const {AUGMENT_VALS:V,holdBreathLength,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
@@ -673,7 +673,7 @@ export function addBloodiedBladeKills(player,count,now) {
 // The extra swords that augments move off the shared ring: a giant one, four fixed ones,
 // one circling the nearest enemy, one flying out and back. The rest are pushed to `around`.
 function satelliteSwords(player,mod,s,now,dt,around) {
-  const own=mod.own,free=[],count=mod.extraBlades-(own.suicideSatellite&&now<(s.satDownUntil||0)?1:0);
+  const own=mod.own,free=[],count=mod.extraBlades-(own.suicideSatellite&&now<(s.satDownUntil||0)?1:0)-(own.satelliteThrow&&now<(s.satThrowUntil||0)?1:0);
   if (!(count>0)) return free;
   const big=own.giantSatellite?V.giantSatellite.length:1,h=player.sw_h*big;
   let flying=null,chased=null;
@@ -937,7 +937,15 @@ export function updateWeapon(player,now,dt) {
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top charges in 1s at rest and drains over 5s while moving.
-  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<V.top.stillSpeed?dt/(V.top.rampMs/1000):-dt/(V.top.decayMs/1000)))):0;
+  const topStill=speed<V.top.stillSpeed;
+  const topGrace=mod.own.rootedTop&&!topStill&&now<(s.topGraceUntil||0);
+  if (mod.own.rootedTop) {
+    if (topStill&&s.topCharge>=1) {
+      s.topHoldMs=(s.topHoldMs||0)+dt*1000;
+      if (s.topHoldMs>=V.rootedTop.holdMs) s.topGraceUntil=now+V.rootedTop.graceMs;
+    } else if (!topGrace) s.topHoldMs=0;
+  }
+  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(topStill?dt/(V.top.rampMs/1000):topGrace?0:-dt/(V.top.decayMs/1000)))):0;
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
@@ -961,7 +969,13 @@ export function updateWeapon(player,now,dt) {
   const sumSpeed=(syn.summoner>=6?(mod.summonSpeedScale||1.25):1)*(sumFrenzy?1.5:1);
   const topBoost=1+s.topCharge*V.top.bonus;
   const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin)*srSpin*srOver*spinOver*chronoSpin;
-  const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(1-Math.min(1,speed/V.runner.fullSpeed)):0;
+  if (mod.own.stepOffBlade) {
+    const v=V.stepOffBlade;
+    if (s.stepIdle&&speed>=v.stillSpeed&&now>=(s.stepOffAt||0)) {s.stepOffUntil=now+v.durationMs;s.stepOffAt=now+v.intervalMs;}
+    s.stepIdle=speed<v.stillSpeed;
+  }
+  const stepOff=!!mod.own.stepOffBlade&&now<(s.stepOffUntil||0);
+  const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(stepOff?1:1-Math.min(1,speed/V.runner.fullSpeed)):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
   const revTotalMs=revMs*reverseTurns(mod);
   const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revTotalMs))) : 0;
@@ -973,7 +987,7 @@ export function updateWeapon(player,now,dt) {
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
-  if (primed&&!edgeOnly) length*=V.firstBeat.length;
+  if (primed&&!edgeOnly) length*=mod.own.holdBreath&&now>=(s.firstBeatUntil||0)?holdBreathLength(now-(s.lastHitAt||0)):V.firstBeat.length;
   const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
@@ -1027,7 +1041,7 @@ export function updateWeapon(player,now,dt) {
     s.events.push({type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.

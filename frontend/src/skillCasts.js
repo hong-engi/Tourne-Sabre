@@ -337,6 +337,8 @@ export function applyBookResult(player,result,now){
   if(f.reverseOrbit&&mod.own.reverseOrbit)s.direction*=-1;
   if(f.bloodSword&&mod.own.bloodSword)s.bloodSwordLeft=Math.PI*2;
   if(f.satDown)s.satDownUntil=now+f.satDown;
+  if(f.satThrow&&mod.own.satelliteThrow)s.satThrowUntil=now+f.satThrow;
+  if(f.parryDance&&mod.own.parryDance){b.buffs=b.buffs.filter(x=>!x.parryDance);b.buffs.push({spin:V.parryDance.spin,until:now+f.parryDance,parryDance:true});}
   if(f.legendSword&&mod.own.legendarySword)s.legendSword=true;
   if(f.sizeSteal&&mod.own.sizeSteal)s.sizeStealUntil=now+f.sizeSteal;
   if(f.enrageRev&&mod.own.enrageReversal){b.buffs=b.buffs.filter(x=>!x.enrageRev);b.buffs.push({speed:V.enrageReversal.movement,until:now+f.enrageRev,enrageRev:true});}

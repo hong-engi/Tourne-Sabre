@@ -5,7 +5,7 @@ import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,exe
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
-const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
+const {AUGMENT_VALS:V,holdBreathLength,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -186,7 +186,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(count){
       const hitNow=performance.now();
       // First beat: landing the trigger hit opens the same 2s window the server scores ×3 in.
-      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=V.firstBeat.idleMs)me.skills.firstBeatUntil=hitNow+V.firstBeat.windowMs;
+      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=V.firstBeat.idleMs)me.skills.firstBeatUntil=hitNow+(modifiers(me.augments).own.holdBreath&&holdBreathLength(hitNow-(me.skills.lastHitAt||0))>=V.holdBreath.extendAt?V.holdBreath.windowMs:V.firstBeat.windowMs);
       if(modifiers(me.augments).own.antennaBlade){const v=V.antennaBlade;me.skills.antenna=Math.min(v.max,(me.skills.antenna||0)+v.length*count);}
       me.skills.lastHitAt=hitNow;
     }

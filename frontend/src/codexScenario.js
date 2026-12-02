@@ -111,6 +111,9 @@ const OVERRIDES={
   crossExecution:{enemyLowHp:.15,boss:true,crowd:true},thousandScars:{crowd:true},embeddedNeedles:{boss:true,crowd:true},heavyNeedles:{crowd:true},returningNeedles:{crowd:true},
   piercingNeedles:{crowd:true},homingNeedles:{crowd:true},needleDownpour:{crowd:true},threadBind:{crowd:true},needleCurtain:{crowd:true},endlessRain:{crowd:true},
   iaidoFocus:{crowd:true},quietSheath:{far:true},iaidoTrail:{crowd:true},iaidoCircle:{crowd:true},iaidoCharge:{crowd:true},iaidoCounter:{shooters:true,crowd:true},iaidoChain:{enemyLowHp:.15,crowd:true},iaidoTimeSlow:{crowd:true},
+  sawNest:{crowd:true},parryPerfectBeat:{crowd:true},ironStance:{boss:true},parryShotReflect:{shooters:true},parryExtend:{crowd:true},parryRage:{crowd:true},parryDance:{crowd:true},parryPayback:{boss:true},parryAbsolute:{boss:true},
+  rearWall:{crowd:true},roundWall:{crowd:true},wallPinStun:{crowd:true},
+  rootedTop:{augments:['top'],frozen:true,crowd:true},stepOffBlade:{augments:['runner'],crowd:true},markedRiposte:{augments:['riposte'],crowd:true},holdBreath:{augments:['firstBeat'],far:true},satelliteThrow:{augments:['extraBlade'],crowd:true},brinkRoar:{augments:['berserk'],lowHp:.65,crowd:true},
   sawLinger:{crowd:true},sawRoll:{crowd:true},sawReturn:{crowd:true},sawBounce:{crowd:true},sawRecallSlide:{crowd:true},sawGrow:{crowd:true},sawBleed:{boss:true},sawPierce:{crowd:true},
 };
 

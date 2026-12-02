@@ -500,6 +500,12 @@ const AUGMENTS = [
   {id:'orbitMove',tree:'storm',name:'회전 이동',tier:'silver',vals:{spin:.075,damage:.075,holdMs:800,minTurnRad:.8},description:'시계 방향으로 원을 그리며 움직이면 검 회전 속도가 +7.5%, 반시계 방향이면 검 피해가 +7.5% 증가합니다.'},
   {id:'tightrope',tree:'lance',name:'줄타기',tier:'silver',vals:{damage:.125,durationMs:3000,nearRange:130,intervalMs:1500},description:'적과 적 사이의 좁은 틈을 지나갈 때마다 3초 동안 주는 피해가 +12.5% 증가합니다.'},
   {id:'cloneSwap',tree:'lance',name:'분신 스왑',tier:'gold',needsAugment:['mirror','mirrorDash'],vals:{invulnMs:400,cooldownMs:3000},description:'분신이 남아 있는 동안 피해를 받으면 그 피해를 무시하고 분신 자리로 이동하며 0.4초 동안 무적이 됩니다(3초마다).'},
+  {id:'rootedTop',tree:'storm',name:'뿌리 내린 팽이',tier:'gold',needsAugment:'top',vals:{holdMs:1000,graceMs:1000,rangeScale:2,pull:90,everyMs:100},description:'팽이 강화가 최대인 상태로 1초 이상 머무르면 발밑에 회전 진이 생겨 주변 적을 검 끝 쪽으로 끌어당깁니다. 움직이기 시작해도 1초 동안은 팽이 강화가 줄어들지 않습니다.'},
+  {id:'stepOffBlade',tree:'lance',name:'발 떼는 순간',tier:'silver',needsAugment:'runner',vals:{durationMs:600,damage:.3,intervalMs:3000,stillSpeed:20},description:'검이 최대 길이일 때 움직이기 시작하면 0.6초 동안 최대 길이가 유지되고 검 적중 피해가 +30% 증가합니다(3초마다).'},
+  {id:'markedRiposte',tree:'lance',name:'노려 둔 반격',tier:'gold',needsAugment:'riposte',vals:{damage:1.5,windowMs:1000},description:'반격이 발동하면 나를 때린 적에게 표식이 남습니다. 1초 안에 그 적을 검으로 맞히면 피해가 1.5배가 되고, 그 적을 처치하면 반격의 재사용 대기시간이 초기화됩니다.'},
+  {id:'holdBreath',tree:'lance',name:'길게 숨 참기',tier:'silver',needsAugment:'firstBeat',vals:{stepMs:1000,lengthStep:.125,maxLength:1.75,extendAt:1.5,windowMs:3000},description:'첫 박자가 준비된 뒤에도 검을 맞히지 않고 버티면 1초마다 첫 박자의 검 길이 배율이 +12.5% 올라 최대 1.75배까지 커집니다. 1.5배 이상일 때 맞히면 첫 박자의 피해 강화가 3초 동안 이어집니다.'},
+  {id:'satelliteThrow',tree:'storm',name:'위성 투창',tier:'gold',needsAugment:'extraBlade',vals:{power:.9,durationMs:1000,intervalMs:2000,range:520,speed:900,radius:42},description:'스킬을 쓰면 위성 검이 가장 가까운 적에게 날아가 꽂혀 공격력의 90% 피해를 주고 1초 뒤 돌아옵니다(2초마다). 날아간 동안 몸 주위 검이 1자루 줄어듭니다.'},
+  {id:'brinkRoar',tree:'resolve',name:'벼랑 끝 포효',tier:'prismatic',needsAugment:'berserk',vals:{damageCut:.25,durationMs:2000,cooldownMs:8000,radius:260,push:900},description:'체력이 60%, 30%, 15% 아래로 내려갈 때 포효해 주변 적을 밀쳐내고 2초 동안 받는 피해가 25% 감소합니다. 각 구간은 기준 이상 회복한 뒤 8초가 지나면 다시 발동합니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
@@ -632,6 +638,11 @@ function available(a,owned,loadout) {
   if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));
+}
+// 길게 숨 참기: the 첫 박자 length multiplier after `idleMs` without a hit.
+function holdBreathLength(idleMs) {
+  const v=AUGMENT_VALS.holdBreath,f=AUGMENT_VALS.firstBeat;
+  return Math.min(v.maxLength,f.length+Math.floor(Math.max(0,idleMs-f.idleMs)/v.stepMs)*v.lengthStep);
 }
 const MOVERS=['dash','blink','markShot'];
 function canChoose(owned,level,id,offer,bonus=0) {
@@ -1012,4 +1023,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={OFFER_TOTAL,OFFER_MAX_SKILLS,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

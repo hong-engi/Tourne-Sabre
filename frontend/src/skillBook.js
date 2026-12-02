@@ -224,6 +224,18 @@ const EXCLUSIVE = [
   {id:'sawGrow',tree:'titan',name:'검으로 키우기',tier:'gold',requires:'sawThrow',exclusive:true,vals:{sizeScale:1.5,extraTicks:3,extraMs:1000,cooldownCut:.075},description:'머무는 톱날에 내 검이 닿으면 톱날 크기가 1.5배가 되고 머무는 시간이 1초 늘어납니다(톱날마다 1회). 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'sawBleed',tree:'lance',name:'톱니 출혈',tier:'prismatic',requires:'sawThrow',exclusive:true,vals:{power:.1,maxStacks:4,durationMs:4000,cooldownCut:.1},description:'톱날이 적을 맞힐 때마다 출혈을 1중첩 쌓습니다(최대 4회). 출혈은 4초 동안 중첩마다 매초 공격력의 10% 피해를 줍니다. 톱날 투척의 재사용 대기시간이 10% 감소합니다.'},
   {id:'sawPierce',tree:'lance',name:'관통 회전톱',tier:'gold',requires:'sawThrow',exclusive:true,vals:{rangeScale:2,everyMs:100,power:.23,speed:520,cooldownCut:.075},description:'톱날이 멈추지 않고 던진 방향으로 기본 거리의 2배까지 관통해 날아가며 경로의 적에게 0.1초마다 공격력의 23% 피해를 줍니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'sawNest',tree:'titan',name:'톱날 둥지',tier:'prismatic',requires:'sawThrow',exclusive:true,vals:{casts:2,sizeScale:2,powerScale:1.5,durationMs:3000,cooldownCut:.1},description:'톱날 투척을 2번 쓸 때마다 크기 2배, 피해 1.5배의 거대한 톱날이 나가 3초 동안 머물며 갈아냅니다. 톱날 투척의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'parryPerfectBeat',tree:'lance',name:'칼끝 박자',tier:'silver',requires:'parryStance',exclusive:true,vals:{windowMs:200,damageScale:1.5,cooldownCut:.05},description:'받아치기 시작 후 0.2초 안에 받은 공격의 반격 피해가 1.5배가 됩니다. 받아치기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'ironStance',tree:'resolve',name:'철벽 자세',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05},description:'받아치기 동안 밀려나지 않고 기절과 감속에 걸리지 않습니다. 받아치기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'parryShotReflect',tree:'resolve',name:'투사체 반사',tier:'gold',requires:'parryStance',exclusive:true,vals:{power:1,speed:600,flightMs:1800,radius:55,cooldownCut:.075},description:'받아치기 동안 몸에 닿은 적 투사체를 쏜 적에게 되돌려 보내 공격력의 100% 피해를 줍니다. 받아치기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'parryExtend',tree:'resolve',name:'이어지는 막기',tier:'gold',requires:'parryStance',exclusive:true,vals:{extendMs:200,maxExtendMs:600,cooldownCut:.075},description:'받아치기 동안 공격을 막을 때마다 반격 구간이 0.2초 늘어납니다(최대 0.6초). 받아치기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'parryRage',tree:'titan',name:'쌓이는 분노',tier:'gold',requires:'parryStance',exclusive:true,vals:{damage:.075,maxStacks:5,durationMs:3000,cooldownCut:.075},description:'받아치기 동안 받은 공격 하나마다 다음 3초 동안 검 피해가 +7.5% 증가합니다(최대 +37.5%). 받아치기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'parryDance',tree:'storm',name:'반격 검무',tier:'gold',requires:'parryStance',exclusive:true,vals:{durationMs:800,spin:1.5,cooldownCut:.075},description:'받아치기 반격이 발동하면 0.8초 동안 무적이 되고 검 회전 속도가 1.5배가 됩니다. 받아치기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'parryPayback',tree:'resolve',name:'되갚음',tier:'prismatic',requires:'parryStance',exclusive:true,vals:{share:1.5,cap:3,radius:240,cooldownCut:.1},description:'받아치기가 끝나면 그동안 줄인 피해의 150%를 주변 적에게 돌려줍니다(최대 공격력의 300%). 받아치기의 재사용 대기시간이 10% 감소합니다.'},
+  {id:'parryAbsolute',tree:'resolve',name:'절대 패링',tier:'transcendent',requires:'parryStance',exclusive:true,vals:{power:3,stunMs:3000,bossStunMs:1500,refund:.5,range:320},description:'적이 공격을 예고하는 동안 받아치기를 쓰면 그 공격을 취소시키고 공격력의 300% 피해를 줍니다. 맞은 적은 3초, 보스는 1.5초 동안 기절하며 성공 시 받아치기의 남은 재사용 대기시간이 절반으로 줄어듭니다.'},
+  {id:'rearWall',tree:'resolve',name:'등 뒤 검벽',tier:'silver',requires:'swordWall',exclusive:true,vals:{lenScale:1.3,cooldownCut:.05},description:'검벽을 앞쪽 대신 이동 반대쪽에 세우고 검벽의 길이가 +30% 늘어납니다. 검벽의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'roundWall',tree:'resolve',name:'둥근 검벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{durationMs:2000,radius:120,cooldownCut:.075},description:'검벽이 직선 대신 2초 동안 내 주위를 원형으로 감쌉니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'wallPinStun',tree:'titan',name:'벽면 충격',tier:'silver',requires:'swordWall',exclusive:true,vals:{power:.6,stunMs:1000,windowMs:700,minSpeed:140,cooldownCut:.05},description:'검벽에 밀려난 적이 맵 경계나 다른 검벽에 부딪히면 공격력의 60% 피해를 받고 1초 동안 기절합니다(검벽당 적별 1회). 검벽의 재사용 대기시간이 5% 감소합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
@@ -419,7 +431,15 @@ const SPEC_TUNE={
   sawTwin(spec,v){
     const saw=spec.fx[0];
     spec.fx=[-1,1].map(function(side){return Object.assign({},saw,{angle:side*v.angle*R,power:saw.power*(1-v.damageCut)});});
+  },  ironStance(spec){spec.cleanse=spec.duration;},
+  rearWall(spec,v){
+    spec.fx.forEach(function(f){if(f.t==='wall'){f.len=Math.round(f.len*v.lenScale);f.off=-f.off;}});
   },
+  roundWall(spec,v){
+    spec.duration=v.durationMs;
+    spec.fx.forEach(function(f){if(f.t==='wall')f.ms=v.durationMs;});
+  },
+
 };
 SPEC_TUNE.iaidoCharge=SPEC_TUNE.iaidoSpiritBomb;
 const ALL=NEW_SKILLS.concat(NEW_SPELLS);

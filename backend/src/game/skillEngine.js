@@ -143,7 +143,7 @@ const methods={
       }
     }
     if (recast) return this.recastSkill(ctx,spellId);
-    if (spec) for (const f of this.batch25Fx(ctx,spellId,this.batch24Fx(ctx,spellId,spec))) this.applyFx(ctx,spellId,f,spec);
+    if (spec) for (const f of this.batch26Fx(ctx,spellId,this.batch25Fx(ctx,spellId,this.batch24Fx(ctx,spellId,spec)))) this.applyFx(ctx,spellId,f,spec);
     if(spellId==='dash'&&scale===1){
       const until=now+mod.dashInvulnerable;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
@@ -151,6 +151,7 @@ const methods={
     }
     this.castHooks(ctx,spellId,spec);
     this.castAugments(ctx,spellId,spec);
+    this.batch26Cast(ctx,spellId,spec);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -255,21 +256,27 @@ const methods={
     if (f.t==='wall') {
       const citadel=!!ctx.mod.own.wallCitadel,net=!!ctx.mod.own.wallNet;
       const group=`wg-${++this.sequence}`,ox=ctx.pos.x,oy=ctx.pos.y,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2;
-      const length=f.len,ms=f.ms;
+      const round=!!ctx.mod.own.roundWall,length=round?V.roundWall.radius:f.len,ms=f.ms;
       const add=(cx,cy,nx,ny,a,off=0)=>{
         const len=length*.35;
         const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:200,fullLen:length,
           x:cx-Math.cos(a)*len/2,y:cy-Math.sin(a)*len/2,cx,cy,angle:a,len,w:30,born:now,until:now+ms,nx,ny,
           power:f.power||0,push:f.push||0,base:ctx.base,bank:ctx.mod.own.wallBank?[]:null,chase:ctx.mod.own.wallChase?V.wallChase.speed*V.wallChase.baseSpeed:0,impact:!!ctx.mod.own.wallImpact,burn:!!ctx.mod.own.xW08,launch:!!ctx.mod.own.wallLaunch,
-          net,citadel,passage:!!ctx.mod.own.wallPassage,intercept:!!ctx.mod.own.wallIntercept,
+          net,citadel,pin:!!ctx.mod.own.wallPinStun,passage:!!ctx.mod.own.wallPassage,intercept:!!ctx.mod.own.wallIntercept,
           citadelCenter:citadel?{x:ox,y:oy}:null,citadelRadius:citadel?length/2:0};
         this.walls.push(w);
       };
       if (citadel) {
         const half=length/2;
         for(const [cx,cy,nx,ny,a] of [[ox,oy-half,0,-1,0],[ox+half,oy,1,0,Math.PI/2],[ox,oy+half,0,1,0],[ox-half,oy,-1,0,Math.PI/2]]) add(cx,cy,nx,ny,a);
+      } else if (round) {
+        const apothem=length*Math.cos(Math.PI/6);
+        for (let i=0;i<6;i++) {
+          const a=i*Math.PI/3,nx=Math.cos(a),ny=Math.sin(a);
+          add(ox+nx*apothem,oy+ny*apothem,nx,ny,a+Math.PI/2);
+        }
       } else add(ox,oy,ctx.dx,ctx.dy,angle,f.off||0);
-      if(net||citadel){
+      if(net||citadel||round){
         const groups=[...new Set(this.walls.filter(w=>w.owner===ctx.id&&!w.launched&&w.until>now).map(w=>w.group))];
         const removed=new Set(groups.slice(0,Math.max(0,groups.length-(net?2:1))));
         this.walls=this.walls.filter(w=>!removed.has(w.group));
@@ -669,6 +676,7 @@ const methods={
     this.batch21Periodic(p,id,sk,mod,now);
     this.batch22Periodic(p,id,sk,mod,now,{timed});
     this.batch25Periodic(p,id,sk,mod,now,{ctxFor});
+    this.batch26Periodic(p,id,sk,mod,now);
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1141,6 +1149,7 @@ const methods={
           if (e.hp>0&&!e.fixed&&w.push) {
             const mass=Math.max(.5,e.mass||1),k=w.push*(e.tier==='boss'?.35:1)/mass;
             e.pushVx=w.nx*side*k;e.pushVy=w.ny*side*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);e.bang=null;e.bangSkip=now+400;
+            if (w.pin&&!(e.pinGroups&&e.pinGroups.has(w.group))) e.pinKnock={by:w.owner,until:now+V.wallPinStun.windowMs,base:w.base,group:w.group};
             if (w.impact&&!e.wallPush) e.wallPush={owner:w.owner,until:now+V.wallImpact.windowMs,base:w.base,used:false};
           }
         }
@@ -1176,6 +1185,7 @@ const methods={
     this.batch20Tick(players,now,dt);
     this.batch21Tick(players,now);
     this.batch22Tick(players,now,dt);
+    this.batch26Tick(now);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1254,6 +1264,8 @@ const methods={
             if (t&&near(t,s)<V.xW07.range) {const d=near(t,s)||1;vx=(t.x-s.x)/d*spd;vy=(t.y-s.y)/d*spd;}
             Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*V.xW07.damage),until:now+V.xW07.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
             this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+          } else if (g.reflect) {
+            this.batch26Reflect(s,id,p,sk,mod,now);
           } else {
             this.clearShot(s,id,now);
             if (g.skill==='dimShield') this.dimBlast(p,id,sk,mod,now);
@@ -1501,7 +1513,7 @@ const methods={
       if (sk.parry&&now<sk.parry.until) {
         sk.parryAt=now;
         this.onResolveBlock(id,sk,mod,now);
-        const pr=sk.parry;
+        const pr=sk.parry,beat=this.batch26Parry(p,id,sk,mod,pr,now);
         if (own.parryPro) {
           const v=V.parryPro,add=Math.max(0,Math.min(v.extendMs,v.maxExtendMs-(pr.extended||0)));
           if (add>0) {
@@ -1509,7 +1521,7 @@ const methods={
             for (const g of sk.guards) if (g.skill==='parryStance') g.until+=add;
           }
         }
-        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1),base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set()});
+        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set()});
         if (own.parryDash&&!pr.dashed) {
           pr.dashed=true;
           const v=V.parryDash,t=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
@@ -1531,9 +1543,13 @@ const methods={
           }
         }
       }
+      this.batch26Saved(sk,own,amount,now);
       for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,p)<z.r) dr=1-(1-dr)*(1-z.sanctum.dr);
       // 반격: every 5s a hit lands at half strength and opens a 1s +200% window.
-      if (mod.riposte&&amount>0&&now>=(state.riposteAt||0)) {dr=1-(1-dr)*V.riposte.taken;state.riposteAt=now+V.riposte.cooldownMs;state.riposteUntil=now+V.riposte.windowMs;}
+      if (mod.riposte&&amount>0&&now>=(state.riposteAt||0)) {
+        dr=1-(1-dr)*V.riposte.taken;state.riposteAt=now+V.riposte.cooldownMs;state.riposteUntil=now+V.riposte.windowMs;
+        if (own.markedRiposte) this.batch26Mark(p,id,ev,now);
+      }
       // 보복 포화 (thornCloak): every 3s one hit is cut by 90% and lobs a blade at every nearby enemy.
       if (own.thornCloak&&amount>0&&this.icd(sk,'thornCloak',V.thornCloak.intervalMs,now)) {
         dr=1-(1-dr)*V.thornCloak.taken;
@@ -1543,12 +1559,14 @@ const methods={
             born:now,armAt:land,nextAt:land,ticksLeft:1,until:land+200,power:V.thornCloak.power,base,hitIds:new Set(),aug:true});
       }
       if (own.toughen&&now<(sk.toughUntil||0)) dr=1-(1-dr)*V.toughen.taken;
+      if (own.brinkRoar&&now<(sk.roarUntil||0)) dr=1-(1-dr)*(1-V.brinkRoar.damageCut);
       if (mod.brink&&(p.hp||0)<=h*V.brink.hpBelow) dr=1-(1-dr)*V.brink.taken;
       // No cap on damage reduction: reductions multiply, so dr stays below 100%.
       dr=Math.min(1,dr);
       amount=amount*(1-dr);
       if (own.toughen&&this.icd(sk,'toughen',V.toughen.intervalMs,now)) sk.toughUntil=now+V.toughen.durationMs;
       amount=Math.round(amount);
+      this.batch26Roar(p,id,sk,mod,amount,now);
       if (own.lifeLink&&amount>0) amount-=this.linkShare(p,id,sk,amount,now);
       if (own.damageSpread&&amount>0) {
         const v=V.damageSpread,limit=Math.round(h*v.hpShare);
@@ -2284,6 +2302,7 @@ const methods={
       if (c&&max) c.left=Math.min(max,c.left+1);
     }
     this.batch25Kill(e,credit,killer,mod,sk,now,flags);
+    this.batch26Kill(e,credit,now);
     this.huntKill(e,credit,killer,mod,sk,now,flags||{},boost);
     if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
       const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);

@@ -14,7 +14,7 @@ const ORIGINAL={
 };
 const COMBAT_PREVIEWS=new Set(['lightWrist','bloodiedBlade','heavySwing','ironOrbit','closeCombat','overloadSpin','decisiveHit',
   'criticalOpening','bleedingEdge','critHarvest','overkill','deathSentence','battleRhythm','bloodPrice']);
-const WALL_PREVIEWS=new Set(['wallLaunch','wallPassage','wallNet','wallIntercept','wallCitadel']);
+const WALL_PREVIEWS=new Set(['wallLaunch','wallPassage','wallNet','wallIntercept','wallCitadel','roundWall']);
 const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
 
 // Every skill, spell and augment as a card: {id, section, kind, name, group,
@@ -33,6 +33,10 @@ function catalog(r){
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
     const slamR=(r.SKILLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
+    if(a.id==='sawNest'){
+      const base=spec('sawThrow',[a.id]);
+      return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.map(f=>f.tag==='saw'?Object.assign({},f,{r:Math.round(f.r*sv.sizeScale),power:f.power*sv.powerScale}):f)})};
+    }
     if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
     if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
     if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
