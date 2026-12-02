@@ -15587,5 +15587,748 @@
     "reference_context": "시전자·매듭 본체를 생성 결과에 넣지 않습니다. 실제 반경 110px 경고 원과 진드기 2마리 소환은 코드가 처리합니다.",
     "prompt": "prompts/206-rootcrown-knot-spore-burst.txt",
     "reference": "references/206-rootcrown-knot-spore-burst.png"
+  },
+  {
+    "id": "203-pendulum",
+    "name": "진자 파수병",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "swordsaint.png",
+      "lancer.png",
+      "sabre.png"
+    ],
+    "prompt": "prompts/203-pendulum.txt",
+    "reference": "references/203-pendulum.png",
+    "reason": "종루의 검성 테마 일반 적 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "swordsaint.png",
+        "label": "종루의 검성 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "lancer.png",
+        "label": "장창 파수꾼 · 같은 테마 일반 적",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "검 · 칼날 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 검성 테마의 일반 적입니다. 앞쪽 150° 부채꼴만 진자 도끼로 쓸어내므로, 위에서 봐도 앞뒤가 바로 구분되어야 합니다."
+  },
+  {
+    "id": "204-clockhand",
+    "name": "태엽 시침병",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "swordsaint.png",
+      "sabre.png",
+      "lancer.png"
+    ],
+    "prompt": "prompts/204-clockhand.txt",
+    "reference": "references/204-clockhand.png",
+    "reason": "종루의 검성 테마 일반 적 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "swordsaint.png",
+        "label": "종루의 검성 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "검 · 칼날 재질",
+        "role": "style"
+      },
+      {
+        "path": "lancer.png",
+        "label": "장창 파수꾼 · 같은 테마 일반 적",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 검성 테마의 일반 적입니다. 태엽을 감은 뒤 긴 시침검으로 주위를 한 바퀴 벱니다."
+  },
+  {
+    "id": "205-elite-clock-judge",
+    "name": "시계탑 대심판관",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      1024,
+      1280
+    ],
+    "source_scale": 16,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "swordsaint.png",
+      "duelist.png",
+      "sabre.png"
+    ],
+    "prompt": "prompts/205-elite-clock-judge.txt",
+    "reference": "references/205-elite-clock-judge.png",
+    "reason": "종루의 검성 테마 정예 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "swordsaint.png",
+        "label": "종루의 검성 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "duelist.png",
+        "label": "거울 결투가 · 같은 테마 정예",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "검 · 칼날 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 검성 테마의 세 번째 정예입니다. 검성의 거대 검 찌르기와 양쪽 통로가 열린 고리 충격파를 정예 크기로 보여 줍니다. 결투가(은색 가면)·검무사(종 모양 망토)와 실루엣이 겹치지 않게 합니다."
+  },
+  {
+    "id": "206-bellows",
+    "name": "불씨 풀무병",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "smith.png",
+      "salamander.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/206-bellows.txt",
+    "reference": "references/206-bellows.png",
+    "reason": "용광로 대포 테마 일반 적 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "smith.png",
+        "label": "풀무 대장장이 · 같은 테마 정예",
+        "role": "style"
+      },
+      {
+        "path": "salamander.png",
+        "label": "화로 도롱뇽 · 같은 테마 일반 적",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "불똥 · 뿜는 투사체",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 용광로 테마의 일반 적입니다. 가슴 풀무를 부풀려 느린 불똥 3발을 뿜습니다."
+  },
+  {
+    "id": "207-elite-valve-knight",
+    "name": "증기 밸브 기사",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      1024,
+      1280
+    ],
+    "source_scale": 16,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "shellback.png",
+      "forge.png",
+      "smith.png"
+    ],
+    "prompt": "prompts/207-elite-valve-knight.txt",
+    "reference": "references/207-elite-valve-knight.png",
+    "reason": "용광로 대포 테마 정예 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "shellback.png",
+        "label": "방패 등딱지 · 정면 방패",
+        "role": "style"
+      },
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "smith.png",
+        "label": "풀무 대장장이 · 같은 테마 정예",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 용광로 테마의 정예입니다. 정면 방패로 막을 때마다 내압이 차고, 가득 차면 좌우 굴뚝으로 증기를 뿜은 뒤 방패를 엽니다. 내압 계기판과 방패 열림은 코드가 따로 그립니다."
+  },
+  {
+    "id": "208-elite-scrap-captain",
+    "name": "고철 포격장",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      1024,
+      1280
+    ],
+    "source_scale": 16,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "roller.png",
+      "effects/forge-slam.png"
+    ],
+    "prompt": "prompts/208-elite-scrap-captain.txt",
+    "reference": "references/208-elite-scrap-captain.png",
+    "reason": "용광로 대포 테마 정예 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "roller.png",
+        "label": "고철 굴림꾼 · 같은 테마 일반 적",
+        "role": "style"
+      },
+      {
+        "path": "effects/forge-slam.png",
+        "label": "모루 포격 · 내려찍기 효과",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 용광로 테마의 정예입니다. 모루 포격과 되칠 수 있는 고철 탄을 번갈아 씁니다. 고철 포수(작은 포수)와 구별되게 더 크고 무겁게 합니다."
+  },
+  {
+    "id": "209-knotstump",
+    "name": "결속 뿌리목",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "knot.png",
+      "seeder.png"
+    ],
+    "prompt": "prompts/209-knotstump.txt",
+    "reference": "references/209-knotstump.png",
+    "reason": "뿌리 왕관 테마 일반 적 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "knot.png",
+        "label": "뿌리 매듭 · 보스 부위",
+        "role": "style"
+      },
+      {
+        "path": "seeder.png",
+        "label": "가시 씨앗꾼 · 같은 테마 일반 적",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 뿌리 왕관 테마의 일반 적입니다. 양옆에 작은 뿌리 매듭 2개를 심어 몸을 지키고, 매듭이 모두 부서지면 껍질이 열립니다(열림은 코드가 금색 고리로 표시)."
+  },
+  {
+    "id": "210-rootlet",
+    "name": "작은 뿌리 매듭",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      1280
+    ],
+    "source_scale": 32,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "knot.png",
+      "sapling.png"
+    ],
+    "prompt": "prompts/210-rootlet.txt",
+    "reference": "references/210-rootlet.png",
+    "reason": "결속 뿌리목의 부위 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knot.png",
+        "label": "뿌리 매듭 · 보스 부위",
+        "role": "style"
+      },
+      {
+        "path": "sapling.png",
+        "label": "덩굴 묘목 · 비슷한 설치 부위",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 결속 뿌리목이 양옆에 심는 부서지는 부위입니다. 뿌리 왕관의 매듭을 작게 줄인 형태입니다."
+  },
+  {
+    "id": "211-galewing",
+    "name": "돌풍 날개충",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "stormray.png",
+      "lantern.png",
+      "effects/feather.png"
+    ],
+    "prompt": "prompts/211-galewing.txt",
+    "reference": "references/211-galewing.png",
+    "reason": "폭풍 가오리 테마 일반 적 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "lantern.png",
+        "label": "등불 해파리 · 비행 적",
+        "role": "style"
+      },
+      {
+        "path": "effects/feather.png",
+        "label": "깃칼 · 쏘는 투사체",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 폭풍 가오리 테마의 일반 적입니다. 바람 띠로 밀어내고 유도 깃칼 2개를 쏩니다."
+  },
+  {
+    "id": "212-rail-crawler",
+    "name": "선로 절지충",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "centipede.png",
+      "segment.png"
+    ],
+    "prompt": "prompts/212-rail-crawler.txt",
+    "reference": "references/212-rail-crawler.png",
+    "reason": "철갑 지네왕 테마 일반 적 (머리) 스프라이트. 지금은 enemyArt.js의 16px 임시 그림입니다.",
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철갑 지네왕 · 테마 보스",
+        "role": "style"
+      },
+      {
+        "path": "segment.png",
+        "label": "지네 마디 · 꼬리 마디(재사용)",
+        "role": "style"
+      }
+    ],
+    "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 철갑 지네왕 테마의 일반 적 머리입니다. 뒤따르는 마디 3개는 기존 지네 마디 그림을 줄여 씁니다."
+  },
+  {
+    "id": "213-energy-drink-can",
+    "name": "에너지 드링크 · 바닥의 캔",
+    "priority": "B",
+    "asset_type": "icon",
+    "frame_size": [
+      20,
+      28
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      80,
+      28
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/213-energy-drink-can.txt",
+    "reference": "references/213-energy-drink-can.png",
+    "reason": "에너지 드링크 증강이 20초마다 근처 바닥에 떨어뜨리는 캔 구슬입니다. 플레이어가 밟고 지나가며 마십니다. 기존 소재에는 음료 캔이 없어 새로 등록하며, 위치와 줍기 판정은 코드가 처리합니다.",
+    "frames_description": [
+      "바닥에 선 에너지 드링크 캔, 반짝임 없음.",
+      "캔 윗부분에 작은 흰 반짝임이 생긴다.",
+      "반짝임이 캔 가운데로 내려온다.",
+      "반짝임이 캔 아랫부분에서 사라진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 반짝임",
+        "role": "style"
+      }
+    ],
+    "reference_context": "바닥에 놓인 에너지 드링크 캔 한 개입니다. 플레이어는 크기 비교용이며 캔만 그립니다. 반짝임이 위에서 아래로 훑고 지나가는 반복입니다."
+  },
+  {
+    "id": "214-buff-roulette-wheel",
+    "name": "랜덤 버프 룰렛 · 작은 룰렛",
+    "priority": "B",
+    "asset_type": "icon",
+    "frame_size": [
+      28,
+      28
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      112,
+      28
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/214-buff-roulette-wheel.txt",
+    "reference": "references/214-buff-roulette-wheel.png",
+    "reason": "랜덤 버프 룰렛 증강이 10초마다 돌릴 때 플레이어 위에 뜨는 작은 룰렛입니다. 기존 effects/wheel.png는 적의 바퀴라 쓰지 않으며, 위치와 결과 표시는 코드가 처리합니다.",
+    "frames_description": [
+      "룰렛이 한 방향으로 놓여 있다.",
+      "룰렛이 약 90도 돌아간다.",
+      "룰렛이 약 180도 돌아간다.",
+      "룰렛이 약 270도 돌아가 첫 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 픽셀 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 머리 위에 뜨는 작은 룰렛 한 개입니다. 플레이어는 크기 비교용이며 룰렛만 그립니다. 4프레임이 이어져 계속 도는 반복입니다."
+  },
+  {
+    "id": "215-fate-coin-flip",
+    "name": "운명의 동전 · 던져진 동전",
+    "priority": "B",
+    "asset_type": "effect",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/215-fate-coin-flip.txt",
+    "reference": "references/215-fate-coin-flip.png",
+    "reason": "운명의 동전 증강이 10초마다 던지는 금화입니다. 89-coin-burst는 폭발이라 뒤집히는 동작이 없어 새로 등록합니다. 마지막 프레임은 앞면이며, 앞면·뒷면 결과 표시는 코드가 처리합니다.",
+    "frames_description": [
+      "동전이 손에서 떠올라 정면으로 보인다.",
+      "동전이 옆으로 기울어 얇게 보인다.",
+      "동전이 뒤집혀 뒷면이 보인다.",
+      "동전이 다시 얇게 보인다.",
+      "동전이 앞면으로 돌아오며 내려온다.",
+      "동전이 앞면으로 멈추고 작은 반짝임이 인다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 반짝임",
+        "role": "style"
+      }
+    ],
+    "reference_context": "공중에서 뒤집히는 금화 한 개입니다. 플레이어는 크기 비교용이며 동전만 그립니다. 6프레임을 한 번 재생하고 앞면에서 끝납니다."
   }
 ]

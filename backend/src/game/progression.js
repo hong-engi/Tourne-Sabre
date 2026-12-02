@@ -56,6 +56,7 @@ function playerRecord(p) {
     spells: p.spells,
     focusedSkill: p.focusedSkill,
     skipped: (p.skippedAugments || []).length,
+    lostAugments: p.lostAugments || [],
     augmentOffer: p.augmentOffer,
     bonusAugments: p.bonusAugments || 0,
     mode: p.mode || 'pve',
@@ -207,6 +208,11 @@ function chooseSync(id, augment) {
   if (augment === 'giantEvolution') p.giantEvoBase = p.lv;
   if (augment === 'bossSummonTicket' && p.mode !== 'pvp') p.pendingBossSummon = true;
   p.augmentOffer = null;
+  if (augment === 'riskyGamble') {
+    const v = rules.AUGMENT_VALS.riskyGamble;
+    p.hp = Math.max(1, Math.round(p.hp * (1 - v.hpCost)));
+    p.bonusAugments = (p.bonusAugments || 0) + v.bonusPicks;
+  }
   // Glass cannon locks part of the bar; never let a pick kill the player.
   p.hp = Math.max(1, Math.min(rules.hpCap(hpmax, p.augments), p.hp + hpmax - prevHpmax));
   return ensureOfferSync(id);
@@ -264,7 +270,11 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
     p.shield = Math.max(active, Math.round(p.hpmax * spell.amount)) + takeCarry(p);
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + duration);
     p.reflectUntil = reflector ? now + duration : 0;
-    if (arena) arena.spellHooks(p, spellId, now);
+    if (arena) {
+      arena.spellHooks(p, spellId, now);
+      const refund = arena.takeSpellRefund(id);
+      if (refund) spellTimes.set(key, now + Math.max(0, spellTimes.get(key) - now) * (1 - refund));
+    }
     return p;
   }
   if (arena) {

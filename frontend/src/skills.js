@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
-const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies}=require('./skillCasts');
+const {AUGMENT_VALS:V,holdBreathLength,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
+const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
@@ -67,17 +67,28 @@ function pingPongPlace(player,b,v,dt) {
   p.x+=dx/d*step;p.y+=dy/d*step;
   return {x:p.x,y:p.y};
 }
+const boomerangMs=mod=>skillDef('boomerang').duration*(mod.own.homingBoomerang?1-V.homingBoomerang.speedCut:1);
 export function boomerangPoint(player,now) {
   const b=player.skills&&player.skills.boomerang;
   if (!b) return null;
   if (b.pp) return {x:b.pp.x,y:b.pp.y};
-  const t=(now-b.start)/skillDef('boomerang').duration;
+  const mod=modifiers(player.augments),t=(now-b.start)/boomerangMs(mod);
   if (t<.5||t>=1) return null;
-  return boomerangPlace(player,b,t,modifiers(player.augments));
+  return boomerangPlace(player,b,t,mod);
 }
 export function boomerangOut(player,now) {
   const b=player.skills&&player.skills.boomerang;
-  return !!b&&(!!b.pp||now<b.start+skillDef('boomerang').duration);
+  return !!b&&(!!b.pp||now<b.start+boomerangMs(modifiers(player.augments)));
+}
+// 곡선 돌진: the dash direction follows the move input, within maxDeg of the first heading.
+function curveDashStep(d,facing,dt) {
+  const v=V.curveDash,lim=v.maxDeg*Math.PI/180;
+  if (d.a0===undefined) d.a0=Math.atan2(d.dir.y,d.dir.x);
+  const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const want=d.a0+Math.max(-lim,Math.min(lim,norm(Math.atan2(facing.y,facing.x)-d.a0)));
+  const cur=Math.atan2(d.dir.y,d.dir.x),turn=Math.max(-v.turnRate*dt,Math.min(v.turnRate*dt,norm(want-cur)));
+  d.dir={x:Math.cos(cur+turn),y:Math.sin(cur+turn)};
+  d.angle=angleFacing(d.dir);
 }
 export function createSkills() {
   return {direction:1,facing:{x:0,y:-1},cooldowns:{},until:{},charges:1,reverseToken:0,pursuitUntil:0,thrustAngle:0,castAt:{},
@@ -379,6 +390,15 @@ function stepSword(player,mod,s,now,dt,whirl) {
     if (s.launchLeft>0) s.launchLeft-=moved;
   }
 }
+function nearOwnWall(player,at,range) {
+  for (const w of liveWalls()||[]) {
+    if (player.id!=null&&w.owner!=null&&String(w.owner)!==String(player.id)) continue;
+    const len=w.length||0,ux=Math.cos(w.angle||0),uy=Math.sin(w.angle||0);
+    const k=Math.max(0,Math.min(len,(at.x-w.x)*ux+(at.y-w.y)*uy));
+    if (Math.hypot(at.x-(w.x+ux*k),at.y-(w.y+uy*k))<=range+(w.width||0)/2) return true;
+  }
+  return false;
+}
 const reverseTurns=mod=>mod.own.merryGoRound?V.merryGoRound.turns:mod.own.xQ01?V.xQ01.turns:1;
 function highwayReach(player) {
   const f=(player.skills&&player.skills.facing)||{x:0,y:-1},len=Math.hypot(f.x,f.y)||1;
@@ -406,6 +426,7 @@ function durationOf(player,id,now) {
   if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(Math.max(skillDef(id).duration,mod.own.bladeDanceCycle?V.bladeDanceCycle.durationMs:0,mod.own.myriadBladeDance?V.myriadBladeDance.durationMs:0)*ts);
   if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts*(mod.own.turretRebellion?V.turretRebellion.durationScale:1));
+  if (id==='boomerang') return boomerangMs(mod);
   return skillDef(id).duration;
 }
 function recharge(player,now) {
@@ -462,6 +483,15 @@ function spawnClone(player,at,now) {
 const angleFacing=dir=>Math.atan2(-dir.x,-dir.y);
 function castSpell(player,spell,now) {
   const s=player.skills,mod=modifiers(player.augments);
+  const back=spell.id==='blink'&&mod.own.blinkReturn&&s.blinkReturn;
+  if (back) {
+    s.blinkReturn=null;
+    if (now<back.until&&!player.stationary) {
+      player.pos.x=back.x;player.pos.y=back.y;
+      if (player.bound) player.bound();
+      return true;
+    }
+  }
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
@@ -480,6 +510,7 @@ function castSpell(player,spell,now) {
     startDash(player,spell.distance,spell.duration,now);
     s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+spell.invulnerabilityTailMs);
     s.lastBlink={from,to,at:now};
+    if (mod.own.blinkReturn) s.blinkReturn={x:from.x,y:from.y,until:now+V.blinkReturn.windowMs};
     if (mod.blinkStrike) s.bursts.push({kind:'blinkStrike',x:to.x,y:to.y});
     if (mod.mirror || mod.mirrorDash) spawnClone(player,from,now);
   }
@@ -584,7 +615,7 @@ function activateSkill(player,code,now) {
   if (id==='dash') s.dashInvulnerableUntil=now+mod.dashInvulnerable;
   // 태풍: the whole spin-up is invulnerable.
   if (id==='accel' && mod.own.tempest) s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,s.until.accel);
-  if (id==='dash') s.dash={dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
+  if (id==='dash') s.dash={from:{x:player.pos.x,y:player.pos.y},dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
   if (id==='turret') {
     s.turretSeq=(s.turretSeq+1)%1000;
     const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,focusedSkill:player.focusedSkill,
@@ -603,12 +634,16 @@ function activateSkill(player,code,now) {
     s.boomerang={start:now,from:at,apex:{x:at.x+s.facing.x*dist,y:at.y+s.facing.y*dist},angle:player.sw_angle,turn:s.boomTurn=((s.boomTurn||0)+1)%100000};
   }
   if (id==='slam') {
+    const leap=mod.own.leapSlam&&!mod.own.chargedSlam;
     if (mod.own.chargedSlam) {
       const v=V.chargedSlam;
       s.slamChargeAt=now+v.chargeMs;
       s.pursuitUntil=Math.max(s.pursuitUntil,now+v.chargeMs);s.pursuitMove=v.movement;
+    } else if (leap) {
+      startDash(player,V.leapSlam.dist,V.leapSlam.ms,now);
+      s.slamChargeAt=now+V.leapSlam.ms;s.slamLeap=true;
     } else s.bursts.push({kind:'slam',...at});
-    if (mod.aftershock&&!mod.own.chargedSlam) {
+    if (mod.aftershock&&!mod.own.chargedSlam&&!leap) {
       s.aftershocks.push({at:now+V.aftershock.firstMs,...at},{at:now+V.aftershock.secondMs,...at});
       s.aftershocks.sort((a,b)=>a.at-b.at);
     }
@@ -639,13 +674,15 @@ export function addKills(player,count,now) {
   }
   if (mod.own.endlessHunt) {
     const v=V.endlessHunt,ext=s.huntExt||(s.huntExt={});
-    for (const id of ['giant','accel','twinBlade']) {
+    for (const id of ['giant','accel','twinBlade','turret']) {
       if (!((s.until[id]||0)>now)) continue;
       const cur=ext[id]&&ext[id].castAt===s.castAt[id]?ext[id]:(ext[id]={castAt:s.castAt[id],ms:0});
       const add=Math.min(v.extendMs*count,v.maxMs-cur.ms);
       if (add<=0) continue;
       cur.ms+=add;s.until[id]+=add;
       if (s.cooldowns[id]) s.cooldowns[id]+=add;
+      // The standing turret from that cast lasts longer too.
+      if (id==='turret') for (const t of s.turrets||[]) if (t.born===s.castAt.turret&&t.until<3600000+now) {t.until+=add;t.duration+=add;}
     }
   }
   if (!mod.bloodlust) return;
@@ -662,7 +699,7 @@ export function addBloodiedBladeKills(player,count,now) {
 // The extra swords that augments move off the shared ring: a giant one, four fixed ones,
 // one circling the nearest enemy, one flying out and back. The rest are pushed to `around`.
 function satelliteSwords(player,mod,s,now,dt,around) {
-  const own=mod.own,free=[],count=mod.extraBlades-(own.suicideSatellite&&now<(s.satDownUntil||0)?1:0);
+  const own=mod.own,free=[],count=mod.extraBlades-(own.suicideSatellite&&now<(s.satDownUntil||0)?1:0)-(own.satelliteThrow&&now<(s.satThrowUntil||0)?1:0);
   if (!(count>0)) return free;
   const big=own.giantSatellite?V.giantSatellite.length:1,h=player.sw_h*big;
   let flying=null,chased=null;
@@ -860,6 +897,11 @@ function batch13Blades(player,mod,s,now,dt,blades) {
       for (let i=0;i<2;i++) blades.push({blade:`sk-rearWing-${i}`,sw_angle:behind+(i?1:-1)*v.spreadDeg*Math.PI/180,sw_r:bladeOrbit(h),sw_w:player.sw_w*v.scale,sw_h:h,power:v.power});
     }
   }
+  if (own.miniMe) {
+    const v=V.miniMe;
+    blades.push({blade:'sk-miniMe-0',sw_angle:player.sw_angle+Math.PI,sw_r:v.offset,sw_w:player.sw_w*v.scale,sw_h:player.sw_h*v.scale,power:v.power});
+  }
+  if (own.chaosBlade&&now<(s.chaosTwinUntil||0)) blades.push({blade:'sk-chaosTwin-0',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.chaosBlade.twinPower});
   if (own.turretSwordMerge&&s.mergedTurrets) {
     s.mergedTurrets=s.mergedTurrets.filter(g=>g.until>now);
     const n=s.mergedTurrets.length;
@@ -935,7 +977,15 @@ export function updateWeapon(player,now,dt) {
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top charges in 1s at rest and drains over 5s while moving.
-  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(speed<V.top.stillSpeed?dt/(V.top.rampMs/1000):-dt/(V.top.decayMs/1000)))):0;
+  const topStill=speed<V.top.stillSpeed;
+  const topGrace=mod.own.rootedTop&&!topStill&&now<(s.topGraceUntil||0);
+  if (mod.own.rootedTop) {
+    if (topStill&&s.topCharge>=1) {
+      s.topHoldMs=(s.topHoldMs||0)+dt*1000;
+      if (s.topHoldMs>=V.rootedTop.holdMs) s.topGraceUntil=now+V.rootedTop.graceMs;
+    } else if (!topGrace) s.topHoldMs=0;
+  }
+  s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(topStill?dt/(V.top.rampMs/1000):topGrace?0:-dt/(V.top.decayMs/1000)))):0;
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
@@ -959,24 +1009,32 @@ export function updateWeapon(player,now,dt) {
   const sumSpeed=(syn.summoner>=6?(mod.summonSpeedScale||1.25):1)*(sumFrenzy?1.5:1);
   const topBoost=1+s.topCharge*V.top.bonus;
   const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin)*srSpin*srOver*spinOver*chronoSpin;
-  const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(1-Math.min(1,speed/V.runner.fullSpeed)):0;
+  if (mod.own.stepOffBlade) {
+    const v=V.stepOffBlade;
+    if (s.stepIdle&&speed>=v.stillSpeed&&now>=(s.stepOffAt||0)) {s.stepOffUntil=now+v.durationMs;s.stepOffAt=now+v.intervalMs;}
+    s.stepIdle=speed<v.stillSpeed;
+  }
+  const stepOff=!!mod.own.stepOffBlade&&now<(s.stepOffUntil||0);
+  const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(stepOff?1:1-Math.min(1,speed/V.runner.fullSpeed)):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
   const revTotalMs=revMs*reverseTurns(mod);
   const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revTotalMs))) : 0;
   const bloodiedLength=(s.bloodiedBlade||[]).filter(until=>until>now).length*V.bloodiedBlade.length;
   const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
-  let length=(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
+  // 칼날 전환: augment length growth is gone (it became damage in modifiers()).
+  const edgeOnly=mod.own.bladeEdgeConvert;
+  let length=edgeOnly?book.length*Math.min(1,aug.length):(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
   // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
-  if (primed) length*=V.firstBeat.length;
-  const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now;
+  if (primed&&!edgeOnly) length*=mod.own.holdBreath&&now>=(s.firstBeatUntil||0)?holdBreathLength(now-(s.lastHitAt||0)):V.firstBeat.length;
+  const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
   length*=evo;
   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
-  if (hunting||padBig) {
-    const size=(hunting?V.giantHunt.size:1)*(padBig?V.giantPad.size:1);
+  if (hunting||padBig||bossForm) {
+    const size=(hunting?V.giantHunt.size:1)*(padBig?V.giantPad.size:1)*(bossForm?V.bossTransform.size:1);
     length*=size;
     player.r=bodyR*size;
   } else player.r=bodyR;
@@ -998,6 +1056,7 @@ export function updateWeapon(player,now,dt) {
     const t=Math.min(1,1-(s.until.dash-now)/(s.dash.dur||skillDef('dash').duration)),travel=s.dash.dist*(1-(1-t)**2);
     if (!player.stationary) {player.pos.x+=s.dash.dir.x*(travel-s.dash.done);player.pos.y+=s.dash.dir.y*(travel-s.dash.done);}
     s.dash.done=travel;
+    if (mod.own.curveDash&&s.facing) curveDashStep(s.dash,s.facing,dt);
     if (player.bound) player.bound();
     player.sw_angle=s.dash.angle+s.direction*(1.4-2.8*t);
     player.sw_r+=30*Math.sin(t*Math.PI);
@@ -1005,12 +1064,14 @@ export function updateWeapon(player,now,dt) {
   if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
   if (!dashing) s.dash=null;
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
-  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,player.pos,now);
+  // 거울 돌진: the clone stays where the dash started.
+  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,(s.dash&&s.dash.from)||player.pos,now);
   s.wasThrusting=thrust;s.wasDashing=dashing;
   if (s.slamChargeAt && now>=s.slamChargeAt) {
     s.slamChargeAt=0;
     const at=player.pos;
-    s.bursts.push({kind:'slam',x:at.x,y:at.y,charged:true});
+    s.bursts.push({kind:'slam',x:at.x,y:at.y,...(s.slamLeap?{}:{charged:true})});
+    s.slamLeap=false;
     if (mod.aftershock) {
       s.aftershocks.push({at:now+V.aftershock.firstMs,x:at.x,y:at.y},{at:now+V.aftershock.secondMs,x:at.x,y:at.y});
       s.aftershocks.sort((a,b)=>a.at-b.at);
@@ -1022,7 +1083,7 @@ export function updateWeapon(player,now,dt) {
     s.events.push({type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
+  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
@@ -1146,8 +1207,17 @@ export function updateWeapon(player,now,dt) {
     copy.pos.x=t.x;copy.pos.y=t.y;
     // Without 분신 지휘 the turret swings only its own sword.
     const command=mod.own.turretCommand;
+    // 성벽 포대: a turret standing near my own sword wall swings a longer blade.
+    const rampart=mod.own.combo2&&nearOwnWall(player,t,V.combo2.range)?1+V.combo2.length:1;
+    if (mod.own.comboTwinTurret) {
+      const main=copy.blades.find(x=>x.blade==='main');
+      if (main) {
+        const th=main.sw_h*sumSize*rampart;
+        blades.push({blade:`sk-twinTurret-${t.id}`,x:main.x??t.x,y:main.y??t.y,sw_angle:main.sw_angle+Math.PI,sw_w:main.sw_w*sumSize,sw_h:th,sw_r:sumSize>1?bladeOrbit(th):main.sw_r,power:V.comboTwinTurret.power});
+      }
+    }
     for (const blade of copy.blades) if (command||blade.blade==='main') {
-      const th=blade.sw_h*sumSize;
+      const th=blade.sw_h*sumSize*rampart;
       blades.push({...blade,
         blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
         x:blade.x??t.x,y:blade.y??t.y,sw_w:blade.sw_w*sumSize,sw_h:th,sw_r:sumSize>1?bladeOrbit(th):blade.sw_r,power:blade.power*skillDef('turret').damageScale,
@@ -1161,7 +1231,7 @@ export function updateWeapon(player,now,dt) {
   // space from where it was thrown to a fixed apex, then homes back to wherever
   // the player is now. Moving after the throw does not bend the outbound leg.
   if (s.boomerang) {
-    const b=s.boomerang,t=(now-b.start)/skillDef('boomerang').duration;
+    const b=s.boomerang,t=(now-b.start)/boomerangMs(mod);
     const pv=mod.own.boomerangPingPong?V.boomerangPingPong:mod.own.ricochetBoomerang?V.ricochetBoomerang:null;
     if (pv&&!b.pp&&t>=.5) b.pp={x:b.apex.x,y:b.apex.y,left:pv.bounces,hits:{},last:null,tgt:null,back:false,age:0};
     if (t>=1&&!b.pp) s.boomerang=null;

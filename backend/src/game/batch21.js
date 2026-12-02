@@ -122,6 +122,8 @@ const methods={
       e.bossStaggerProcs=(e.bossStaggerProcs||0)+1;
       if (e.bossStaggerProcs>=v.count) {
         e.bossStaggerProcs=0;e.bossStaggerCd=now+v.cooldownMs;e.bossStaggerAt=now;e.bossStaggerUntil=now+v.durationMs;
+        // 무력화: the boss stops moving and attacking for the stagger window.
+        e.stunUntil=Math.max(e.stunUntil||0,e.bossStaggerUntil);
         this.cancelHazards(e.id);
       }
     }
@@ -190,8 +192,10 @@ const methods={
     if (!pm.own.enemyClash||Math.hypot(vx,vy)<v.minSpeed||now<(e.clashCd||0)) return;
     const other=this.enemies.find(x=>x!==e&&foe(x)&&!x.fixed&&now>=(x.clashCd||0)&&near(x,e)<(x.r||20)+(e.r||20)+4);
     if (!other) return;
+    // Stuck together: both carry the shove as one block.
+    const px=((e.pushVx||0)+(other.pushVx||0))/2,py=((e.pushVy||0)+(other.pushVy||0))/2;
     for (const t of [e,other]) {
-      t.clashCd=now+v.intervalMs;t.clashUntil=now+v.durationMs;t.clashBy=by;
+      t.pushVx=px;t.pushVy=py;t.clashCd=now+v.intervalMs;t.clashUntil=now+v.durationMs;t.clashBy=by;
       this.applyStatus(t,{slow:[v.slow,v.durationMs]},now,by,0);
     }
   },

@@ -95,8 +95,12 @@ const methods={
         if (still>=v.stillMs) {
           m.switchOn=true;
           for (const e of this.enemies) if (e.hp>0&&!e.part&&near(e,p)<v.radius+e.r) this.applyStatus(e,{slow:[v.enemySlow,300]},now,id,0);
-          for (const s of this.projectiles) if (s.owner==='enemy'&&!s.sw17&&near(s,p)<v.radius) {s.sw17=true;s.vx=(s.vx||0)*v.enemySlow;s.vy=(s.vy||0)*v.enemySlow;}
-        } else if (m.switchOn&&moving) {m.switchOn=false;sk.flags.switchBoost=v.buffMs;}
+          for (const s of this.projectiles) if (s.owner==='enemy'&&!s.sw17&&near(s,p)<v.radius) {s.sw17=id;s.vx=(s.vx||0)*v.enemySlow;s.vy=(s.vy||0)*v.enemySlow;}
+        } else if (m.switchOn&&moving) {
+          m.switchOn=false;sk.flags.switchBoost=v.buffMs;
+          // Moving again ends the slow: projectiles this player slowed get their speed back.
+          for (const s of this.projectiles) if (s.sw17===id) {s.sw17=false;s.vx=(s.vx||0)/v.enemySlow;s.vy=(s.vy||0)/v.enemySlow;}
+        }
       }
       if (own.runawayTrain) {
         const v=V.runawayTrain;

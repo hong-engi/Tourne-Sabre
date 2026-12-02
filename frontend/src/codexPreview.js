@@ -49,6 +49,11 @@
     if(id==='wallCitadel'){
       wall(0,-175,0,until,t,210);wall(0,35,0,until,t,210);
       wall(-105,-70,Math.PI/2,until,t,210);wall(105,-70,Math.PI/2,until,t,210);
+    }else if(id==='roundWall'){
+      for(let i=0;i<6;i++){
+        const a=i*Math.PI/3,ap=v.radius*Math.cos(Math.PI/6)*1.5;
+        wall(Math.cos(a)*ap,-70+Math.sin(a)*ap,a+Math.PI/2,until,t,v.radius*1.5);
+      }
     }else if(id==='wallNet'){
       wall(0,-110,0,until,t);
       if(t>=550){

@@ -282,6 +282,9 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `98-explosive-barrel` | 자폭 배럴 · `explosiveBarrel` | 몸체 | 24×32 · 정적 | 붉은 띠·위험 표시·뚜껑 폭약통, 폭발은 05-bomb-explosion 재사용 |
 | `99-invuln-bell` | 무적의 종 · `invulnBell` | 몸체 | 28×32 · 5프레임 1회 (140×32) | 받침대 위 밝은 황동 아군 종, 타격 시 짧은 울림. 적 bell.png·resobell.png와 다르게 그림 |
 | `100-jump-pad` | 점프대·거대화 패드 · `jumpPad` `giantPad` | 몸체 | 40×40 · 4열×2행 8프레임 반복 (160×80) | 행: 점프대(청록) / 거대화 패드(노랑), 쉐브론 맥동 |
+| `213-energy-drink-can` | 에너지 드링크 · `energyDrink` | 아이콘 | 20×28 · 4프레임 반복 (80×28) | 바닥에 떨어지는 음료 캔 구슬, 반짝임이 위에서 아래로 훑음 |
+| `214-buff-roulette-wheel` | 랜덤 버프 룰렛 · `buffRoulette` | 아이콘 | 28×28 · 4프레임 반복 (112×28) | 플레이어 위에 뜨는 네 칸 룰렛, 적 `effects/wheel.png`와 별개 |
+| `215-fate-coin-flip` | 운명의 동전 · `fateCoin` | 이펙트 | 24×24 · 6프레임 1회 (144×24) | 공중에서 뒤집히는 금화, 앞면으로 끝남. `89-coin-burst`(폭발)와 별개 |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
@@ -291,6 +294,13 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 무기 도둑 · `weaponThief` 파동: 기존 검기 파동 그림을 사용합니다.
 - 가위바위보 검 · `rpsSword` 형태: 기존 검 그림의 크기만 바꿔 씁니다.
 - 검의 합창 · `swordChorus` 합쳐진 칼날: 기존 칼날 그림을 확대해 씁니다.
+- 포탑 지원 사격 · `turretSupportFire`: `effects/crescent.png` 검기를 사용합니다. 궤도 이탈 · `twinOrbitDetour`, 던져 세우기 · `throwTurret`, 미끼 포탑 · `decoyTurret`: 기존 검·포탑 그림과 코드 원으로 그립니다.
+- 갈라진 땅 · `crackedEarth`: `effects/08-gatekeeper-crack.png`, 지진 줄기 · `quakeLine`: `effects/07-gatekeeper-slam.png`를 사용합니다. 겹치는 진동 · `doubleTremor`, 모아 찍기 · `chargedSlam`: 기존 경고 고리와 코드 고리로 그립니다.
+- 남는 검흔 · `lingeringScar`: `skills/cross-scar.png`, 새겨진 X · `carvedX`: `effects/14-execution-cross.png`를 키워 사용합니다. 벌어진 상처 · `openWound`: 색을 바꾼 선 구역입니다.
+- 바늘 교차 · `crossNeedleBurst`, 돌아오는 바늘 · `returningNeedles`, 박힌 바늘 · `embeddedNeedles`: 바늘 비와 같은 코드 바늘 선(`skills/needle-rain.png` 참고)으로 그립니다.
+- 바늘 폭우 · `needleDownpour`: `31-meteor-sword-fall`을 사용합니다. 굴러가는·끌어오는·커지는 톱날 · `sawRoll`/`sawRecallSlide`/`sawGrow`: `01-saw-throw`, 톱니 출혈 · `sawBleed`: `19-bleed-droplet-variants`를 사용합니다. 그치지 않는 비 · `endlessRain`, 돌아오는 톱날 · `sawReturn`, 발도 연계·잔흔·반격 · `iaidoChain`/`iaidoTrail`/`iaidoCounter`, 멈춘 시간 · `iaidoTimeSlow`, 실 꿰기 · `threadBind`: 코드 선·원으로 그립니다.
+- 톱날 둥지 · `sawNest`: `01-saw-throw`를 2배로, 절대 패링 · `parryAbsolute`: `effects/impact.png`, 위성 투창 · `satelliteThrow`: `sabre.png`를 비행 경로에 그립니다. 투사체 반사 · `parryShotReflect`, 되갚음 · `parryPayback`, 둥근 검벽 · `roundWall`, 뿌리 내린 팽이 · `rootedTop`, 벼랑 끝 포효 · `brinkRoar`: 기존 투사체·코드 원·바람 커튼으로 그립니다.
+- 점멸 강하 · `comboBlinkSlam`: `13-blink-rift`와 착지 충격(B13 + A06/A07)을 사용합니다. 불사조의 깃털 · `phoenixFeather`: 부활 순간에 `119-deflect-impact-animation`, 무적 시간에 보호막 거품을 씁니다. 보호막 몰빵 · `shieldDump`: 기존 보호막 그림을 씁니다. 찌르기 돌진·질풍 발도·부메랑 튕겨치기·교차 바늘 사출 · `comboThrustDash`/`comboIaidoDash`/`comboThrustBoomerang`/`comboCrossNeedle`, 스킬 궤적 저장 · `skillEchoMark`: 코드 선·원으로 그립니다. 쌍검 포탑·미끼 포탑 전환 · `comboTwinTurret`/`comboDecoyTurret`: 기존 검 포탑 칼날을 씁니다.
 - 그림자 함정 · `shadowTrap`: `effects/seed-trap.png`를 짙은 보라로 재색칠합니다.
 - 모닥불 · `campfire`: `effects/09-local-flame.png`를 사용합니다.
 - 아군 말뚝 · `allyStake`: `pixel/stake.png`를 아군용 파랑으로 재색칠합니다.
@@ -311,6 +321,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 디스코볼 · `discoBall`: 선형 구역으로 처리합니다.
 - 폭주 열차 · `runawayTrain`, 음속 폭발 · `sonicBlast`, 원소술사 · `elementalist`, 가속 구역 · `accelZone`: 원형 구역과 정원 구역을 사용합니다.
 - 신의 쳐내기 · `godParry`: 기존 튕겨내기 적중 표식을 사용합니다.
+- 미니 나 · `miniMe`, 혼돈의 검 · `chaosBlade`: 크기를 줄인 기존 사브르 칼날을 씁니다. 미니 게임 · `ringMiniGame`: 코드로 그린 고리(giantPad 방식)입니다. 부메랑 공중 정지 · `boomerangHover`, 칼날 회오리 연계 · `comboBoomerangSaw`: 코드 원·소용돌이 구역으로 그립니다. 고양이 소환 · `catSpirit`: `41-cat-paw-slam`을 작게 그립니다. 그림자 군단 · `shadowLegion`: `30-soul-doll`을 사용합니다. 거대 보석 · `giantGem`: `pixel/xp-gem.png`를 키워 씁니다. 돌진 베기 잔상 · `dashPathEcho`: `skills/afterimage.png`를 사용합니다. 보스 변신 · `bossTransform`, 적 축소기 · `enemyShrinker`, 도깨비 방망이 · `goblinClub`, 피의 복권 · `bloodLottery`: 기존 크기 변화·밀치기·적중 표시만 씁니다.
 - 복사 붙여넣기 · `copyPaste`: 30번 영혼 인형을 사용합니다.
 - 공포의 시선 · `fearGaze`, 시간 순환 · `timeLoop`, 속도 전환 · `speedSwitch`, 춤추는 시간 · `danceTime`, 순간이동 타격 · `teleportStrike`: 코드로 그리거나 지금은 별도 그림이 없습니다.
 - 허수아비 파티 · `scarecrowParty`: 기존 분신 기사를 사용합니다.

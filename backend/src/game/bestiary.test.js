@@ -785,3 +785,53 @@ test('theme elites: gardener saplings shield it, smith vents at 3 heat, batted s
   slagHitsForge(sc,2000);
   assert.equal(sc.staggerUntil,3200);assert.equal(sc.vulnerableUntil,4200);
 });
+test('theme monsters: pendulum fan, valve knight pressure, knot stump rootlets, gale wind, rail crawler coil and flank chain',()=>{
+  const {THEME_TUNING:T,slagHitsForge,onDamage}=require('./bestiary');
+  const until=(a,p,done,from=1000,to=12000)=>{let t=from;while (!done()&&t<to) a.step([p],t+=50);return t;};
+  // Pendulum: the fan sweeps from the player's side.
+  // Spawned facing away, it cannot finish turning before its first swing.
+  let a=quiet(),p=player({y:100});
+  const pd=a.spawn(p,'pendulum',1000,{x:150,y:0});pd.facing=0;
+  until(a,p,()=>a.hazards.some(h=>h.sourceId===pd.id&&h.sweep));
+  const fan=a.hazards.find(h=>h.sourceId===pd.id&&h.sweep);
+  assert.equal(fan.spread,T.pendulum.spread);assert.equal(fan.length,T.pendulum.length);
+  const side=Math.sin(Math.atan2(p.y-fan.y,p.x-fan.x)-fan.angle);
+  assert.ok(Math.abs(side)>.1);assert.equal(!!fan.sweepReverse,side>0);
+  // Valve knight: frontal hits are blocked and fill the gauge; full pressure vents, then it opens up.
+  a=quiet();p=player();
+  const vk=a.spawn(p,'valveKnight',1000,{x:400,y:0});vk.facing=Math.PI;vk.guarding=true;
+  for (let i=0;i<T.valveKnight.maxPressure;i++) assert.equal(onDamage(a,vk,10,{nx:1,ny:0},1000+i*T.valveKnight.blockCdMs),0);
+  assert.equal(vk.heat,T.valveKnight.maxPressure);
+  assert.equal(onDamage(a,vk,10,{nx:-1,ny:0},2000),10,'the back is open');
+  const ventAt=until(a,p,()=>vk.phase==='cooled');
+  assert.equal(vk.phase,'cooled');a.step([p],ventAt+50);
+  assert.equal(vk.armor,T.valveKnight.cooledTaken);assert.equal(vk.heat,0);
+  // Scrap bombardier: its own batted slag staggers it.
+  const sc=a.spawn(p,'scrapCaptain',1000,{x:300,y:0});
+  slagHitsForge(sc,2000);assert.equal(sc.staggerUntil,2000+T.scrapCaptain.batStaggerMs);
+  // Knot stump: each rootlet guards it; with both cut it is exposed.
+  a=quiet();p=player();
+  const ks=a.spawn(p,'knotstump',1000,{x:300,y:0});
+  a.step([p],1050);a.step([p],1100);
+  const knots=a.enemies.filter(o=>o.parentId===ks.id&&o.type==='rootlet');
+  assert.equal(knots.length,T.knotstump.knots);assert.equal(ks.armor,1-T.knotstump.knotGuard*knots.length);
+  for (const k of knots) k.hp=0;
+  a.step([p],1150);a.step([p],1200);
+  assert.equal(ks.armor,T.knotstump.exposedTaken);
+  // Gale wing: a damage-free wind lane, then two cuttable homing feathers.
+  a=quiet();p=player();
+  const gw=a.spawn(p,'galewing',1000,{x:300,y:0});
+  until(a,p,()=>a.projectiles.some(s=>s.sourceId===gw.id));
+  const wind=a.hazards.find(h=>h.sourceId===gw.id&&h.effect==='wind');
+  assert.ok(wind&&wind.damage===0&&wind.force===T.galewing.windForce);
+  const feathers=a.projectiles.filter(s=>s.sourceId===gw.id);
+  assert.equal(feathers.length,2);assert.ok(feathers.every(s=>s.swattable&&s.homing===T.galewing.featherHoming));
+  // Rail crawler: a finished run coils into a weak spot; the next attack bursts along one flank.
+  a=quiet();p=player();
+  const rc=a.spawn(p,'railCrawler',1000,{x:200,y:0});
+  const coilAt=until(a,p,()=>rc.phase==='coil');
+  assert.equal(rc.phase,'coil');a.step([p],coilAt+50);assert.equal(rc.armor,T.railCrawler.coilTaken);
+  p.y=80;until(a,p,()=>rc.chain,coilAt+50);
+  const chain=a.hazards.filter(h=>h.sourceId===rc.id&&h.kind==='circle');
+  assert.equal(chain.length,4);
+});

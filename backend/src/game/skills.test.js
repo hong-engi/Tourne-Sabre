@@ -35,24 +35,27 @@ test('long-run tier shares match the plan targets',()=>{
  assert.ok(Math.abs(b.transcendent/40000-rules.BOSS_TARGET.transcendent)<.02);
 });
 test('every level-up gives an augment pick',()=>{
- assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[0,1,2,3,4,5,6,7,8,9,10,13]);
- assert.equal(rules.offerCount(8,1),8);
+ assert.deepEqual([1,2,3,4,5,6,7,8,9,10,11,14].map(l=>rules.offerCount(l)),[1,2,3,4,5,6,7,8,9,10,11,14]);
+ assert.equal(rules.offerCount(8,1),9);
  assert.deepEqual([2,4,5,6,7,8,9].map(rules.xpForLevel),[2,4,5,6,7,8,9].map(l=>rules.LEVEL_XP_TABLE[l-1]));
  for(let l=2;l<30;l++)assert.ok(rules.xpForLevel(l+1)>rules.xpForLevel(l),'xp needed keeps rising');
  for(let l=1;l<40;l++){assert.equal(rules.levelForXp(rules.xpForLevel(l)),l);if(l>1)assert.equal(rules.levelForXp(rules.xpForLevel(l)-1),l-1);}
 });
 const FOUR={skills:['reverse','giant','accel','thrust','dash','slam','turret','twinBlade'],spells:['blink','heal']};
-test('an offer always shows three cards, topping up a short tier from the next tiers',()=>{
+test('an offer always shows OFFER_TOTAL cards, topping up a short tier from the next tiers',()=>{
  const trans=rules.AUGMENTS.filter(a=>a.tier==='transcendent'&&!a.requires&&!a.requiresAll&&!a.needsAugment);
  const owned=trans.slice(1).map(a=>a.id);
  for(let i=0;i<50;i++){
   const random=seeded(100+i),o=rules.rollOffer(owned,()=>i%2?random():.999,FOUR,{},20);
-  assert.equal(o.options.length,3,JSON.stringify(o));
-  assert.equal(new Set(o.options).size,3);
+  assert.equal(o.options.length,rules.OFFER_TOTAL,JSON.stringify(o));
+  assert.equal(new Set(o.options).size,rules.OFFER_TOTAL);
   assert.ok(o.options.every(id=>!owned.includes(id)));
  }
  const o=rules.rollOffer(owned,()=>.999,FOUR,{},20);
- assert.equal(o.tier,'transcendent');assert.equal(o.options[0],trans[0].id);
+ // The rolled tier leads; the kit's own transcendent skill upgrades can share that pool with trans[0].
+ assert.equal(o.tier,'transcendent');
+ const first=rules.AUGMENTS.find(a=>a.id===o.options[0]);
+ assert.equal(first.tier,'transcendent');assert.ok(!owned.includes(first.id));
  const swapped=rules.rerollOffer(owned,o,1,()=>0,FOUR);
  assert.ok(swapped);assert.notEqual(swapped.options[1],o.options[1]);
  assert.equal(rules.AUGMENTS.find(a=>a.id===swapped.options[1]).tier,rules.AUGMENTS.find(a=>a.id===o.options[1]).tier,'a filled card rerolls within its own tier');
@@ -252,9 +255,9 @@ test('turret copies cast expansion skills with their exclusive augments at the t
 test('offer sizes follow the combined kit and each acquisition includes an eligible same-tier augment',()=>{
  const skills=['reverse','giant','accel','thrust'],spells=['blink','heal'];
  const cases=[
-  [[],[],0,4],[[],['blink'],0,4],[['thrust'],['blink'],4,3],
-  [skills.slice(0,3),[],3,2],[skills,[],3,1],
-  [skills,['blink'],3,1],[skills.slice(0,3),spells,3,1],[skills,spells,3,0],
+  [[],[],1,3],[[],['blink'],1,3],[['thrust'],['blink'],1,3],
+  [skills.slice(0,3),[],2,2],[skills,[],3,1],
+  [skills,['blink'],3,1],[skills.slice(0,3),spells,3,1],[skills,spells,4,0],
  ];
  for(const [heldSkills,heldSpells,general,learn] of cases){
   const kit={skills:heldSkills,spells:heldSpells};
@@ -277,10 +280,11 @@ test('offer sizes follow the combined kit and each acquisition includes an eligi
  }
  const kit={skills:[],spells:[]};
  const offer=rules.rollOffer([],()=>.65,kit,{},5);
- const next=rules.rerollOffer([],offer,0,()=>0,kit);
- assert.ok(next&&next.acquisitions[next.options[0]]);
- assert.ok(!next.acquisitions[offer.options[0]]);
- assert.equal(rules.AUGMENTS.find(a=>a.id===next.options[0]).tier,offer.tier);
+ const at=offer.options.findIndex(id=>offer.acquisitions[id]);
+ const next=rules.rerollOffer([],offer,at,()=>0,kit);
+ assert.ok(next&&next.acquisitions[next.options[at]]);
+ assert.ok(!next.acquisitions[offer.options[at]]);
+ assert.equal(rules.AUGMENTS.find(a=>a.id===next.options[at]).tier,offer.tier);
 });
 test('skill slot augments retain their caps, and upgrades per skill stop at three',()=>{
  const full={skills:['reverse','giant','accel','thrust'],spells:['blink','heal']};

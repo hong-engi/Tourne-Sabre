@@ -6,9 +6,9 @@ const {AUGMENT_VALS:V,modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS}=require('.
 
 const QWER=new Set(SKILLS.map(s=>s.id));
 const defOf=id=>SKILLS.find(s=>s.id===id)||SPELLS.find(s=>s.id===id);
-let world={enemies:[]};
+let world={enemies:[],walls:[]};
 // frameUpdater hands us the latest enemy snapshot for targeted moves.
-export function setWorld(enemies){world.enemies=enemies||[];}
+export function setWorld(enemies,walls){world.enemies=enemies||[];if(walls)world.walls=walls;}
 
 export function bookState(s){
   if(!s.book)s.book={buffs:[],blades:{},recast:{},moves:null,history:[],anchor:null,mark:null,charges:{},
@@ -28,6 +28,8 @@ export function nearestEnemy(player,range){
   return best;
 }
 export function liveEnemies(){return world.enemies;}
+// Server sword walls (검벽) seen this frame: 성벽 포대 lengthens turret blades next to one.
+export function liveWalls(){return world.walls;}
 export function enemyById(id){return world.enemies.find(e=>e.id===id&&e.hp>0)||null;}
 export function nearestGap(pos){
   let best=Infinity;
@@ -125,7 +127,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop'];
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw'];
 export function castClassic(player,id,now,from,lastCharge){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
@@ -335,9 +337,25 @@ export function applyBookResult(player,result,now){
   if(f.reverseOrbit&&mod.own.reverseOrbit)s.direction*=-1;
   if(f.bloodSword&&mod.own.bloodSword)s.bloodSwordLeft=Math.PI*2;
   if(f.satDown)s.satDownUntil=now+f.satDown;
+  if(f.satThrow&&mod.own.satelliteThrow)s.satThrowUntil=now+f.satThrow;
+  if(f.parryDance&&mod.own.parryDance){b.buffs=b.buffs.filter(x=>!x.parryDance);b.buffs.push({spin:V.parryDance.spin,until:now+f.parryDance,parryDance:true});}
   if(f.legendSword&&mod.own.legendarySword)s.legendSword=true;
   if(f.sizeSteal&&mod.own.sizeSteal)s.sizeStealUntil=now+f.sizeSteal;
   if(f.enrageRev&&mod.own.enrageReversal){b.buffs=b.buffs.filter(x=>!x.enrageRev);b.buffs.push({speed:V.enrageReversal.movement,until:now+f.enrageRev,enrageRev:true});}
+  if(f.smiteStep&&mod.own.smiteStep)startDash(player,V.smiteStep.dist,V.smiteStep.ms,now);
+  if(f.hitAccel&&mod.own.hitAccel){b.buffs=b.buffs.filter(x=>!x.hitAccel);b.buffs.push({speed:1+V.hitAccel.movement,spin:1+V.hitAccel.spin,until:now+f.hitAccel,hitAccel:true});}
+  if(f.bossForm&&mod.own.bossTransform)b.bossFormUntil=now+f.bossForm;
+  if(f.rouletteSpin&&mod.own.buffRoulette)b.buffs.push({spin:V.buffRoulette.spin,until:now+f.rouletteSpin});
+  if(f.rouletteMove&&mod.own.buffRoulette)b.buffs.push({speed:V.buffRoulette.movement,until:now+f.rouletteMove});
+  if(f.energyDrink&&mod.own.energyDrink){b.buffs=b.buffs.filter(x=>!x.energyDrink);b.buffs.push({speed:1+V.energyDrink.movement,spin:1+V.energyDrink.spin,until:now+f.energyDrink,energyDrink:true});}
+  if(f.chaos&&mod.own.chaosBlade){
+    const v=V.chaosBlade;
+    b.buffs=b.buffs.filter(x=>!x.chaos);
+    if(f.chaos.mode===0)b.buffs.push({length:v.length,until:now+f.chaos.ms,chaos:true});
+    else if(f.chaos.mode===2)b.buffs.push({spin:v.spin,until:now+f.chaos.ms,chaos:true});
+    else if(f.chaos.mode===1)s.chaosTwinUntil=now+f.chaos.ms;
+  }
+  if(f.rainSlow&&mod.own.endlessRain){b.buffs=b.buffs.filter(x=>!x.rainSlow);b.buffs.push({speed:V.endlessRain.movement,until:now+f.rainSlow,rainSlow:true});}
   if(f.shotGrow&&mod.own.shotAbsorbBlade){
     const v=V.shotAbsorbBlade;
     s.shotGrow=(s.shotGrow||[]).filter(until=>until>now);

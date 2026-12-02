@@ -4,8 +4,8 @@ import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
-const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8,KILL_ORB_PULL_RAMP_MS=3000;
-const {AUGMENT_VALS:V,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
+const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
+const {AUGMENT_VALS:V,holdBreathLength,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -91,13 +91,14 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const stealthed=(me.stealthUntil||0)>sNow;
   const bossBuff=(me.bossBuffUntil||0)>sNow;
   const ghost=stealthed||now<(me.skills.spellUntil.ghost||0)||now<(me.skills.synRunnersHighUntil||0)||!!me.combatState?.ghost;
-  setWorld(map.enemyList);
+  setWorld(map.enemyList,map.skillZones&&map.skillZones.walls);
   let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft),dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
   let length=Math.hypot(dx,dy),power=1;
   if(!length&&move){
     const mx=move.x||0,my=move.y||0,mLen=Math.hypot(mx,my);
     if(mLen>0){dx=mx;dy=my;length=mLen;power=Math.min(1,mLen);}
   }
+  if(length&&mod.own.invertedControls){dx=-dx;dy=-dy;}
   // Frost trails, magnet pulls and wind lanes act on the local body; the
   // server only decides damage. Hazard timing is relative to the last poll.
   const elapsed=now-(map.hazards.at||now);
@@ -186,7 +187,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(count){
       const hitNow=performance.now();
       // First beat: landing the trigger hit opens the same 2s window the server scores ×3 in.
-      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=V.firstBeat.idleMs)me.skills.firstBeatUntil=hitNow+V.firstBeat.windowMs;
+      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=V.firstBeat.idleMs)me.skills.firstBeatUntil=hitNow+(modifiers(me.augments).own.holdBreath&&holdBreathLength(hitNow-(me.skills.lastHitAt||0))>=V.holdBreath.extendAt?V.holdBreath.windowMs:V.firstBeat.windowMs);
       if(modifiers(me.augments).own.antennaBlade){const v=V.antennaBlade;me.skills.antenna=Math.min(v.max,(me.skills.antenna||0)+v.length*count);}
       me.skills.lastHitAt=hitNow;
     }
@@ -254,7 +255,6 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       }
     }
   }
-  const orbElapsed=Math.max(0,now-(map.orbsAt||now));
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac&&vacuumOwner(map,me,orb)){
@@ -274,8 +274,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS||me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})))takeOrb(orb);
       continue;
     }
-    const pullRamp=orb.age==null?1:Math.min(1,(orb.age+orbElapsed)/KILL_ORB_PULL_RAMP_MS);
-    const pullRange=orbPull*pullRamp;
+    const pullRange=orbPull;
     const orbCheck=Math.max(pullRange,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);
     if(Math.abs(orb.x-me.pos.x)>orbCheck||Math.abs(orb.y-me.pos.y)>orbCheck)continue;
     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;

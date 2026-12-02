@@ -14,7 +14,7 @@ const ORIGINAL={
 };
 const COMBAT_PREVIEWS=new Set(['lightWrist','bloodiedBlade','heavySwing','ironOrbit','closeCombat','overloadSpin','decisiveHit',
   'criticalOpening','bleedingEdge','critHarvest','overkill','deathSentence','battleRhythm','bloodPrice']);
-const WALL_PREVIEWS=new Set(['wallLaunch','wallPassage','wallNet','wallIntercept','wallCitadel']);
+const WALL_PREVIEWS=new Set(['wallLaunch','wallPassage','wallNet','wallIntercept','wallCitadel','roundWall']);
 const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
 
 // Every skill, spell and augment as a card: {id, section, kind, name, group,
@@ -33,6 +33,10 @@ function catalog(r){
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
     const slamR=(r.SKILLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
+    if(a.id==='sawNest'){
+      const base=spec('sawThrow',[a.id]);
+      return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.map(f=>f.tag==='saw'?Object.assign({},f,{r:Math.round(f.r*sv.sizeScale),power:f.power*sv.powerScale}):f)})};
+    }
     if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
     if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
     if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
@@ -44,6 +48,21 @@ function catalog(r){
       const extra=a.id==='crossBurst'?[Object.assign({t:'hit',shape:'circle',r:sv.radius,power:sv.power,delay:100},at)]
         :Array.from({length:sv.count},(_,i)=>Object.assign({t:'hit',shape:'line',len:sv.len,w:sv.width,power:sv.power,angle:i*Math.PI*2/sv.count},at));
       return {previewSkill:'crossScar',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
+    }
+    if(a.id==='needleDownpour'){
+      const base=spec('needleRain');
+      return {previewSkill:'needleRain',fx:Object.assign({},base,{fx:Array.from({length:sv.count},(_,i)=>O({at:'point',off:200+Math.floor(i/4)*90,side:(i%4-1.5)*100,r:sv.radius,delay:sv.delayMs+i*sv.staggerMs,power:sv.power,warn:true,tag:'meteorSword'}))})};
+    }
+    if(a.id==='iaidoChain'){
+      const base=spec('iaido'),cut=base.fx[0];
+      return {previewSkill:'iaido',fx:Object.assign({},base,{fx:base.fx.concat(L({len:cut.len,w:cut.w,delay:cut.delay+700,power:cut.power*sv.powerScale,tag:'iaidoChain'}))})};
+    }
+    if(a.id==='sawReturn'||a.id==='sawRoll'||a.id==='sawRecallSlide'){
+      const base=spec('sawThrow',[a.id]),end=2450;
+      const extra=a.id==='sawReturn'?L({at:'point',off:300,angle:Math.PI,len:300,w:sv.width,delay:end,power:sv.power})
+        :a.id==='sawRoll'?O({at:'point',off:300,r:70,delay:end,every:sv.everyMs,ticks:3,last:sv.durationMs,power:sv.power,tag:'sawRoll'})
+          :O({at:'point',off:150,r:70,delay:end,every:sv.everyMs,ticks:3,last:sv.durationMs,power:sv.power,tag:'sawRecall'});
+      return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
     }
     if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:true})};
     if(a.id==='mirror'||a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};

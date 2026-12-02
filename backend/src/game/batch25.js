@@ -1,0 +1,184 @@
+// Augment batch 25 (Gemini spec 12): installed onto EnemyArena beside batch24.js.
+const rules=require('../../../frontend/src/gameRules');
+const V=rules.AUGMENT_VALS;
+const {modifiers}=rules;
+const SERVER_KEYS=['sawBleedStacks','sawBleedUntil'];
+const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const foe=e=>e.hp>0&&!e.part&&!e.parentId;
+
+function put(A,owner,skill,x,y,now,base,extra){
+  const z=Object.assign({id:`z-${++A.sequence}`,owner,skill,shape:'circle',x,y,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+300,power:0,base,hitIds:new Set(),aug:true},extra);
+  A.zones.push(z);
+  if (A.zones.length>400) A.zones.splice(0,A.zones.length-400);
+  return z;
+}
+
+const methods={
+  // 유도 바늘: every needle picks its target when it fires, keeping its own fan offset.
+  batch25Zone(z,ctx,f){
+    if (z.skill!=='needleRain'||ctx.source||!f.len||!ctx.mod||!ctx.mod.own.homingNeedles) return;
+    z.autoAim=V.homingNeedles.range;
+    z.followOwner=true;
+    z.aimOff=f.angle||0;
+  },
+  // 바늘 폭우 counts casts and swaps the needles of every third one; 고요한 칼집 charges the next 발도.
+  batch25Fx(ctx,skill,fx){
+    const {mod,sk,now}=ctx,own=mod.own;
+    if (ctx.source||ctx.copy) return fx;
+    if (skill==='iaido'&&own.quietSheath&&now-(sk.lastHitAt||-Infinity)>=V.quietSheath.idleMs) ctx.base*=1+V.quietSheath.damage;
+    if (skill==='needleRain'&&own.needleDownpour) {
+      sk.downpour=(sk.downpour||0)+1;
+      if (sk.downpour%V.needleDownpour.casts===0) {
+        ctx.downpour=true;
+        return fx.filter(f=>f.t!=='hit');
+      }
+    }
+    return fx;
+  },
+  batch25Tail(ctx,skill){
+    if (ctx.source||!ctx.downpour||skill!=='needleRain') return;
+    const v=V.needleDownpour,pos=ctx.pos;
+    const t=this.enemies.filter(e=>foe(e)&&near(e,pos)<700+(e.r||0)).sort((a,b)=>near(a,pos)-near(b,pos))[0];
+    const center=t?{x:t.x,y:t.y}:{x:pos.x+ctx.dx*300,y:pos.y+ctx.dy*300};
+    const cap={counts:new Map(),max:v.maxHitsPerEnemy};
+    for (let i=0;i<v.count;i++) {
+      const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius;
+      this.addZone(ctx,'meteorSlam',{shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:v.power,warn:true,tag:'meteorSword'},
+        {aug:true,x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d,cap});
+    }
+  },
+  // 실 꿰기: needle hits tie up to a few enemies for a short while.
+  batch25Bind(list,sk,now){
+    const v=V.threadBind,bound=(sk.thread||[]).filter(b=>b.until>now&&this.byId(b.id));
+    for (const e of list) {
+      if (e.part) continue;
+      const b=bound.find(x=>x.id===e.id);
+      if (b) b.until=now+v.durationMs;
+      else if (bound.length<v.max) bound.push({id:e.id,until:now+v.durationMs});
+    }
+    sk.thread=bound;
+  },
+  // After the owner damaged an enemy: 실 꿰기 shares it, 고요한 칼집 notes the hit.
+  batch25Hit(e,credit,mod,info,now,amount){
+    const own=mod.own;
+    if (!own.threadBind&&!own.quietSheath) return;
+    const attacker=this.playerInfo.get(credit);
+    if (!attacker) return;
+    const sk=this.sk(this.combatState(credit,attacker.lv||1));
+    if (own.quietSheath) sk.lastHitAt=now;
+    if (!own.threadBind||(info.flags&&info.flags.aug==='threadBind')||!sk.thread||!(amount>0)) return;
+    if (!sk.thread.some(b=>b.id===e.id&&b.until>now)) return;
+    const share=Math.max(1,Math.round(amount*V.threadBind.share));
+    for (const b of sk.thread) {
+      if (b.id===e.id||b.until<=now) continue;
+      const o=this.byId(b.id);
+      if (o) this.damageEnemy(o,share,credit,{flags:{aug:'threadBind',fromX:e.x,fromY:e.y}},now);
+    }
+  },
+  // 반격 발도: an attack during the 발도 windup is blocked and the slash goes off at its source.
+  batch25Incoming(p,id,sk,mod,ev,now){
+    if (!mod.own.iaidoCounter||!(ev.amount>0)) return false;
+    const cut=this.zones.find(z=>z.owner===id&&z.skill==='iaido'&&!z.tag&&!z.aug&&!z.copy&&!z.source&&!z.countered&&z.ticksLeft>0&&now<z.armAt);
+    if (!cut) return false;
+    const type=String(ev.source||'').split(':')[0];
+    const foes=this.enemies.filter(foe);
+    const pool=foes.filter(e=>e.type===type);
+    const t=(pool.length?pool:foes).sort((a,b)=>near(a,p)-near(b,p))[0];
+    const angle=t?Math.atan2(t.y-cut.y,t.x-cut.x):cut.angle;
+    for (const z of this.zones) if (z.owner===id&&z.skill==='iaido'&&z.born===cut.born&&!z.aug&&!z.source&&z.shape==='line') z.angle=angle;
+    cut.countered=true;
+    cut.power*=V.iaidoCounter.damageScale;
+    cut.armAt=now;cut.nextAt=now;cut.until=Math.max(cut.until,now+300);
+    if (sk.iaido) sk.iaido.angle=angle;
+    this.reward(id).hits.push({id:`counter-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
+    return true;
+  },
+  // 일섬 연계: a kill by 발도 sends a weaker slash at the nearest enemy.
+  batch25Kill(e,credit,killer,mod,sk,now,flags){
+    if (!mod.own.iaidoChain||!flags||flags.skill!=='iaido'||flags.aug) return;
+    const key=sk.castAt.iaido;
+    if (sk.chainFor===key) return;
+    sk.chainFor=key;
+    const v=V.iaidoChain,cut=rules.specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');
+    (sk.later||(sk.later=[])).push({at:now+v.delayMs,run:t=>{
+      const p=this.playerInfo.get(credit);
+      if (!p||!(p.hp>0)) return;
+      const target=this.enemies.filter(foe).sort((a,b)=>near(a,p)-near(b,p))[0];
+      if (!target) return;
+      this.boom(credit,'iaido',{x:p.x,y:p.y},cut.r||0,cut.power*v.powerScale,t,{shape:cut.shape||'line',len:cut.len,w:cut.w,angle:Math.atan2(target.y-p.y,target.x-p.x),tag:'iaidoChain',warn:true,until:t+300});
+    }});
+  },
+  batch25Periodic(p,id,sk,mod,now,{ctxFor}){
+    if (!mod.own.endlessRain) return;
+    const v=V.endlessRain;
+    const t=this.enemies.filter(e=>foe(e)&&near(e,p)<v.range+(e.r||0)).sort((a,b)=>near(a,p)-near(b,p))[0];
+    if (!t||now<(sk.icd.endlessRain||0)) return;
+    sk.icd.endlessRain=now+v.intervalMs;
+    sk.flags.rainSlow=v.intervalMs*2;
+    const ctx=ctxFor(),d=near(t,p)||1;
+    ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
+    this.addZone(ctx,'needleRain',{shape:'line',at:'self',len:v.range,w:44,power:v.power,tag:'rainNeedle'},{aug:true,rain:true});
+  },
+  // 굴러가는 톱날, 돌아오는 톱날 and 끌어오는 톱날 start when a landed saw runs out.
+  batch25SawEnd(z,owner,now){
+    const own=modifiers(owner.augments).own;
+    if (own.sawRoll) {
+      const v=V.sawRoll;
+      put(this,z.owner,'sawThrow',z.x,z.y,now,z.base,{tag:'sawRoll',r:z.r,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,drift:v.speed,dirX:z.dirX,dirY:z.dirY,status:z.status});
+    }
+    const gap=near(z,owner);
+    if (own.sawReturn&&gap>1) {
+      const v=V.sawReturn;
+      put(this,z.owner,'sawThrow',z.x,z.y,now,z.base,{tag:'sawReturn',shape:'line',angle:Math.atan2(owner.y-z.y,owner.x-z.x),len:gap,w:v.width,power:v.power,once:true});
+    }
+    if (own.sawRecallSlide&&gap>1) {
+      const v=V.sawRecallSlide;
+      put(this,z.owner,'sawThrow',z.x,z.y,now,z.base,{tag:'sawRecall',r:z.r,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,drift:gap/(v.durationMs/1000),dirX:(owner.x-z.x)/gap,dirY:(owner.y-z.y)/gap,status:z.status});
+    }
+  },
+  // 튕기는 톱날: a flying saw turns toward a nearby enemy instead of landing. True when it did.
+  batch25SawBounce(z,e,owner,now){
+    if (z.tag!=='saw'||z.mirrored||z.source||!owner) return false;
+    const v=V.sawBounce,n=z.bounced||0;
+    if (n>=v.bounces||!modifiers(owner.augments).own.sawBounce) return false;
+    const next=this.enemies.filter(o=>o!==e&&foe(o)&&near(o,z)<v.range+(o.r||0)).sort((a,b)=>near(a,z)-near(b,z))[0];
+    if (!next) return false;
+    this.damageEnemy(e,Math.max(1,Math.round(z.base*v.power)),z.owner,{flags:{skill:'sawThrow',aug:'sawBounce',fromX:z.x,fromY:z.y}},now);
+    const d=near(next,z)||1;
+    z.bounced=n+1;
+    z.skipIds=new Set([e.id]);
+    z.dirX=(next.x-z.x)/d;z.dirY=(next.y-z.y)/d;
+    z.flight.speed=v.speed;
+    z.flight.range=z.flight.traveled+d+(next.r||20)+(z.r||0);
+    return true;
+  },
+  // 톱니 출혈: each saw hit adds a bleed stack.
+  batch25Bleed(list,z,now){
+    const v=V.sawBleed;
+    for (const e of list) {
+      if (!(e.hp>0)) continue;
+      const stacks=Math.min(v.maxStacks,(now<(e.sawBleedUntil||0)?e.sawBleedStacks||0:0)+1);
+      e.sawBleedStacks=stacks;e.sawBleedUntil=now+v.durationMs;
+      this.bleed(e,z.owner,Math.max(1,Math.round(z.base*v.power*stacks)),now,v.durationMs);
+    }
+  },
+  // 검으로 키우기: the owner's sword touching a landed saw grows it once.
+  batch25SawGrow(player,state,poses,now){
+    const {swordHits}=require('./enemies');
+    const id=String(player._id),v=V.sawGrow,r=player.r||25,last=poses.length-1,samples=[poses[last],poses[last>>1]];
+    const probe=q=>({x:q.x??player.x,y:q.y??player.y,r,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h});
+    for (const z of this.zones) {
+      if (z.owner!==id||z.skill!=='sawThrow'||z.tag!=='saw'||!z.landed||z.grown||now>=z.until) continue;
+      if (!samples.some(q=>swordHits(probe(q),{x:z.x,y:z.y,r:z.r}))) continue;
+      z.grown=true;
+      z.r=Math.round(z.r*v.sizeScale);
+      z.ticksLeft+=v.extraTicks;
+      z.until+=v.extraMs;
+    }
+  },
+};
+function install(Arena,serverOnly){
+  Object.assign(Arena.prototype,methods);
+  for (const k of SERVER_KEYS) serverOnly.add(k);
+}
+module.exports={install};

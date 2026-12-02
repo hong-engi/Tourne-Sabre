@@ -29,7 +29,7 @@ export function predictContactKnocks(player,contacts,now,{paused=false}={}){
   prune(state,now);
   const touching=new Set();
   let predicted=false;
-  const mod=modifiers(player.augments),gap=mod.contactGap,pinned=mod.own.anchorWeight||(mod.own.hardShell&&player.shield>0);
+  const mod=modifiers(player.augments),gap=mod.contactGap,pinned=mod.own.anchorWeight||(mod.own.hardShell&&player.shield>0)||(mod.own.ironStance&&player.cleansing);
   for(const {row,nx,ny} of contacts||[]){
     if(!row||!row.type||!(row.hp>0))continue; // other players never knock back
     const src=String(row.id);

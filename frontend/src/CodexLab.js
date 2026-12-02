@@ -490,7 +490,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
           if(!res.ok)throw new Error('step failed');
           const scene=await res.json(),at=performance.now();
           if(stop)return;
-          setWorld(scene.enemies||[]);
+          setWorld(scene.enemies||[],scene.walls||[]);
           (scene.attackHits||[]).forEach(showLabHit);
           const result={...(scene.attack||{}),hits:scene.attackHits||[]};
           applyBookResult(me,result,at);
