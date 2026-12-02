@@ -1915,6 +1915,7 @@ class EnemyArena {
     this.batch22Attack(player,id,mod,state,blades,now);
     this.batch23Attack(player,id,mod,state,blades,now);
     this.batch30Attack(player,id,mod,state,blades,now);
+    this.batch31Attack(player,id,mod,state,blades,now);
     if (mod.own.gravityGod||mod.own.mirrorGiant||mod.own.bladeTempest||mod.own.weaponThief||mod.own.clockHands||mod.own.spinBoomerang||(mod.synergy?.spinManiac>=4)) this.revolutions(player,state,mod,blades,now);
     const isExtraBladeName=name=>{
       if (name==='main'||name.includes('/')) return false;
@@ -2138,7 +2139,7 @@ class EnemyArena {
       if (sword&&mod.own.markedRiposte&&hitTarget.riposteMarkBy===id&&now<(hitTarget.riposteMarkUntil||0)) factor*=V.markedRiposte.damage;
       if (sword&&mod.own.parryRage&&now<(ownerState.sk?.parryRageUntil||0)) factor*=1+(ownerState.sk.parryRage||0)*V.parryRage.damage;
       if (sword&&mod.own.stepOffBlade&&skill.stepOff===true) factor*=1+V.stepOffBlade.damage;
-      const hook={now,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
+      const hook={now,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,token:pose.thrustToken,phase:pose.thrustPhase,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       factor*=this.strikeHooks(player,state,mod,e,hook);
       const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
       const at={x:e.x,y:e.y};
@@ -2194,7 +2195,7 @@ class EnemyArena {
           .forEach(o=>this.damageEnemy(o,Math.round(base*V.stormMath.power),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now));
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
-      const weightPush=mod.knockback&&now>=(e.weightReadyAt??0)&&!(skill.thrust&&mod.own.thrustPierce);
+      const weightPush=mod.knockback&&now>=(e.weightReadyAt??0)&&!(skill.thrust&&(mod.own.thrustPierce||mod.own.pierceLance||mod.own.stakePin));
       if ((weightPush||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {
         const club=weightPush&&mod.own.goblinClub,kb=(blade==='sk-giantRainbow-0'?V.rainbowKing.knockback:V.knockback.force)*(club?V.goblinClub.knockback:1);
         if (weightPush) e.weightReadyAt=now+(club?V.goblinClub.cooldownMs:V.knockback.cooldownMs);
@@ -2384,7 +2385,7 @@ class EnemyArena {
         if(thrust){if(pose)state.touching.set(key,now);}
         else if (!touching) state.touching.delete(key);
         else if (pose||!state.touching.has(key)) state.touching.set(key,now);
-        else if (!thrust&&now-state.touching.get(key)>=(this.batch19Rehit(blade,mod,poses)||this.batch20Rehit(blade,mod,poses)||(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?V.chainsawMode.rehitMs:REHIT_MS))) {pose=poses[poses.length-1];state.touching.set(key,now);}
+        else if (!thrust&&now-state.touching.get(key)>=(this.batch19Rehit(blade,mod,poses)||this.batch20Rehit(blade,mod,poses)||this.batch31Rehit(blade,mod,poses)||(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?V.chainsawMode.rehitMs:REHIT_MS))) {pose=poses[poses.length-1];state.touching.set(key,now);}
         if (pose) {strike(e,pose,blade);if (orb>=0) {popped=true;break;}}
       }
       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
@@ -2410,13 +2411,14 @@ class EnemyArena {
       // Swords alone cannot stop enemy shots: 반사 sends them back, 반짝이는
       // 파편 throws shards off them, and an orb eats one (or returns it with 반사).
       const whirling=orb<0&&mod.own.headwindReflect&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.whirl);
-      if (orb<0&&!whirling&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
+      const windbreak=orb<0&&mod.own.windbreakSpin&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.fast);
+      if (orb<0&&!whirling&&!windbreak&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
       for (const s of this.projectiles) {
         if (s.owner!=='enemy' || s.until<=now) continue;
         const sr=s.r||0;
         if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
         const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
-        if (orb<0&&!whirling&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable&&!s.batable) continue;
+        if (orb<0&&!whirling&&!windbreak&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable&&!s.batable) continue;
         if (orb>=0&&sturdy) continue;
         if (orb<0&&sturdy&&!s.batable&&(!mod.own.shards||s.shardedBy===id)) continue;
         if (orb<0&&!mod.parry&&!s.swattable&&!s.batable&&s.shardedBy===id) continue;
@@ -2431,6 +2433,7 @@ class EnemyArena {
         if (s.batable) {this.batShot(s,id,player,base,now);continue;}
         if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,now);break;}
         if (whirling&&!sturdy) {this.batch30Reflect(s,id,base,now);continue;}
+        if (windbreak&&!sturdy) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
         if (orb<0&&mod.own.reflexSplit&&!sturdy) {this.reflexShot(s,id,base,now);if (mod.own.bladeCloneBug||mod.own.shotAbsorbBlade) this.shotCut(state,mod);continue;}
         if (s.swattable&&!mod.parry&&!mod.own.shards) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});if (orb<0&&(mod.own.bladeCloneBug||mod.own.shotAbsorbBlade)) this.shotCut(state,mod);continue;}
         if (mod.own.shards) this.shatterShot(s,id,base,now);
@@ -2782,6 +2785,7 @@ require('./batch28').install(EnemyArena);
 require('./synergyExtra').install(EnemyArena);
 require('./batch29').install(EnemyArena);
 require('./batch30').install(EnemyArena,SERVER_ONLY);
+require('./batch31').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

@@ -156,6 +156,7 @@ const methods={
     this.batch27Cast(ctx,spellId);
     this.batch28Cast(ctx,spellId);
     this.batch30Cast(ctx,spellId);
+    this.batch31Cast(ctx,spellId);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -646,7 +647,7 @@ const methods={
         this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
       }
     }
-    if (own.rearGuard||own.waveShot||own.tauntFlag||own.sawPickup||own.shotConductor||own.eraOfBoomerang) {
+    if (own.rearGuard||own.waveShot||own.tauntFlag||own.sawPickup||own.shotConductor||own.eraOfBoomerang||own.sprintSpin) {
       const from=sk.headFrom;
       if (!from) sk.headFrom={x:p.x,y:p.y};
       else {
@@ -1207,6 +1208,7 @@ const methods={
     this.batch27Tick(now);
     this.batch28Tick(players,now,dt);
     this.batch30Tick(players,now,dt);
+    this.batch31Tick(now);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1611,6 +1613,7 @@ const methods={
       if (own.toughen&&now<(sk.toughUntil||0)) dr=1-(1-dr)*V.toughen.taken;
       if (own.brinkRoar&&now<(sk.roarUntil||0)) dr=1-(1-dr)*(1-V.brinkRoar.damageCut);
       if (mod.brink&&(p.hp||0)<=h*V.brink.hpBelow) dr=1-(1-dr)*V.brink.taken;
+      if (own.heavySteps&&p.skillState&&p.skillState.giant) dr=1-(1-dr)*(1-V.heavySteps.damageCut);
       // No cap on damage reduction: reductions multiply, so dr stays below 100%.
       dr=Math.min(1,dr);
       amount=amount*(1-dr);
@@ -1737,6 +1740,7 @@ const methods={
       const v=V.mirrorShard;
       for (let i=0;i<v.count;i++) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'mirrorShard',shape:'line',x:p.x,y:p.y,angle:i*Math.PI*2/v.count,len:v.length,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:v.power,base,hitIds:new Set(),aug:true});
     }
+    if (own.emergencyBrake) this.batch31Brake(p,id,sk,now);
     if (own.shockAbsorb) sk.stored=Math.min(V.shockAbsorb.cap*base,(sk.stored||0)+amount*V.shockAbsorb.share);
     if (own.oathReflect&&now<sk.undyingUntil) {
       const v=V.oathReflect,t=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
@@ -1829,6 +1833,7 @@ const methods={
       sk.flags.rainbowProc=pick+1;
     }
     factor*=this.batch30Strike(player,sk,mod,e,ctx,now);
+    factor*=this.batch31Strike(player,sk,mod,e,ctx,now);
     if (own.comboRhythm&&ctx.main) {
       const seen=sk.rhythmAt||(sk.rhythmAt=new Map()),last=seen.get(e.id);
       if (last!==undefined&&now-last<=V.comboRhythm.windowMs) sk.flags.rhythm=(sk.flags.rhythm||0)+1;

@@ -127,7 +127,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw','skillChainBurst','reverseChainReset','reverseRewind'];
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw','skillChainBurst','reverseChainReset','reverseRewind','earthPlant','giantSlayerBlade','centrifugalThrow','emergencyBrake','thousandSpears'];
 export function castClassic(player,id,now,from,lastCharge){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
@@ -200,6 +200,20 @@ export function bookWeapon(player,now,dt){
     if(b.banner.follow){b.banner.x=player.pos.x;b.banner.y=player.pos.y;}
     if(Math.hypot(player.pos.x-b.banner.x,player.pos.y-b.banner.y)<b.banner.r)speed*=V.warBanner.speed;
   }
+  const own=mod.own;
+  if(own.heavySteps&&now<(s.until.giant||0))speed*=V.heavySteps.movement;
+  if(now<(s.until.accel||0)){
+    if(own.sprintSpin)speed*=1+V.sprintSpin.movement;
+    if(own.whirlwindSaw)speed*=V.whirlwindSaw.movement;
+    if(own.accelLink){
+      const extra=dt*1000*(V.accelLink.rate-1);
+      for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&id!=='accel'&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
+      for(const id of Object.keys(b.chargeAt))if(QWER.has(id)&&id!=='accel'&&b.chargeAt[id]>now)b.chargeAt[id]-=extra;
+      if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
+      if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
+    }
+  }
+  if(b.windPathUntil>now)speed*=1+V.windPath.movement;
   // R11: cooldowns recover 25% faster inside the garden.
   if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r)
     for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=dt*1000*(b.garden.rate-1);
@@ -307,6 +321,9 @@ export function applyBookResult(player,result,now){
   const f=result.flags||{};
   if(result.wallPassageMs)b.wallPassageUntil=now+result.wallPassageMs;
   if(f.nebula)b.nebulaUntil=now+f.nebula;
+  if(f.windPath)b.windPathUntil=now+f.windPath;
+  if(f.giantExtend&&now<(s.until.giant||0))s.until.giant+=f.giantExtend;
+  if(f.stopAccel&&now<(s.until.accel||0))s.until.accel=now;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
   if(f.kingsMarch)b.blades.kingsMarch={count:V.kingsMarch.count,r:V.kingsMarch.radius,w:26,h:60,power:V.kingsMarch.power,until:now+f.kingsMarch,speed:1.8,angle:0};
   if(f.banner&&Number.isFinite(f.banner.x))b.banner={x:f.banner.x,y:f.banner.y,r:f.banner.r,until:now+f.banner.ms,follow:false};

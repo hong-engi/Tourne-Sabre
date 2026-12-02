@@ -406,12 +406,19 @@ function highwayReach(player) {
   const f=(player.skills&&player.skills.facing)||{x:0,y:-1},len=Math.hypot(f.x,f.y)||1;
   return dashReach(player.pos.x,player.pos.y,f.x/len,f.y/len,player.mode,V.highwayDash.maxDistance,player.r||25);
 }
+function accelSpin(mod,s,now) {
+  const own=mod.own,end=s.until.accel||0;
+  const scale=(own.whirlwindSaw?V.whirlwindSaw.spinScale:skillDef('accel').spinScale)+(own.mainspring?(s.springActive||0)*V.mainspring.spin:0);
+  if (now<end) return scale;
+  if (own.spinInertia&&end>0&&now-end<V.spinInertia.decayMs) return 1+(scale-1)*(1-(now-end)/V.spinInertia.decayMs);
+  return 1;
+}
 function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
   if (mod.own.merryGoRound) return Math.round(V.merryGoRound.durationMs/V.merryGoRound.turns);
-  const fast=now<(s.until.accel||0),bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
+  const bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?V.endlessDance.spin:1);
-  const rate=spinModifier(player,mod,now)*(1+(s.augSpin||0))*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*(fast?skillDef('accel').spinScale:1);
+  const rate=spinModifier(player,mod,now)*(1+(s.augSpin||0))*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*accelSpin(mod,s,now);
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(mod.own.heavySwing?.05:1,rate)));
 }
 function cooldownOf(player,id) {
@@ -425,7 +432,7 @@ function durationOf(player,id,now) {
   if (id==='reverse') return reverseSpinMs(player,now)*reverseTurns(mod);
   if (id==='dash'&&mod.own.highwayDash) return Math.max(skillDef(id).duration,Math.round(highwayReach(player)/V.highwayDash.speed*1000));
   if (id==='giant') return Math.round(mod.giantDuration*ts);
-  if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
+  if (id==='accel') return Math.round((mod.own.whirlwindSaw?V.whirlwindSaw.durationMs:skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(Math.max(skillDef(id).duration,mod.own.bladeDanceCycle?V.bladeDanceCycle.durationMs:0,mod.own.myriadBladeDance?V.myriadBladeDance.durationMs:0)*ts);
   if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts*(mod.own.turretRebellion?V.turretRebellion.durationScale:1));
   if (id==='boomerang') return boomerangMs(mod);
@@ -608,6 +615,14 @@ function activateSkill(player,code,now) {
   castClassic(player,id,now,at,lastCharge);
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id,now);
+  if (id==='accel'&&mod.own.mainspring) {
+    s.springActive=s.springStacks||0;s.springStacks=0;s.springAt=now;
+    s.until.accel+=s.springActive*V.mainspring.extendMs;
+  }
+  if (id==='accel') {
+    const burst=s.bursts[s.bursts.length-1];
+    if (burst&&burst.kind==='cast'&&burst.id==='accel') burst.dur=s.until.accel-now;
+  }
   if (id==='twinBlade') {s.frenzyBonus=0;s.twinAngle=player.sw_angle+Math.PI;s.twinToken=(s.twinToken||0)+1;}
   if (id==='reverse') {s.direction*=-1;s.reverseToken++;}
   if (id==='boomerang'&&s.book&&s.book.boomerangCarry>0&&!player.noCooldown) {
@@ -980,6 +995,11 @@ export function updateWeapon(player,now,dt) {
   const on=id=>now<(s.until[id] || 0);
   const giant=on('giant'),fast=on('accel'),thrust=on('thrust'),whirl=on('reverse'),dashing=on('dash')&&!!s.dash,twin=on('twinBlade');
   const dashInvulnerable=now<(s.dashInvulnerableUntil||0);
+  if (mod.own.mainspring) {
+    const v=V.mainspring;
+    if (fast||s.springAt===undefined||(s.springStacks||0)>=v.maxStacks) s.springAt=now;
+    else while (now-s.springAt>=v.stepMs&&(s.springStacks||0)<v.maxStacks) {s.springStacks=(s.springStacks||0)+1;s.springAt+=v.stepMs;}
+  }
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top charges in 1s at rest and drains over 5s while moving.
@@ -1046,13 +1066,14 @@ export function updateWeapon(player,now,dt) {
   } else player.r=bodyR;
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
   if (titanGiant) length*=1.5;
+  if (giant&&mod.own.mountainSplitter) length*=V.mountainSplitter.lengthScale/skillDef('giant').lengthScale;
   player.sw_w=(giant?skillDef('giant').width:PLAYER_BASE.swWidth)*mod.width*aug.width*evo*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*PLAYER_BASE.swLength*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   const baseSpin=PLAYER_BASE.swSpeedDeg*Math.PI/180;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):baseSpin*(fast?skillDef('accel').spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):baseSpin*accelSpin(mod,s,now)*(giant&&mod.own.mountainSplitter?V.mountainSplitter.spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*skillDef('thrust').distance*mod.reach;
