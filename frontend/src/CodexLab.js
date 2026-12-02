@@ -65,8 +65,13 @@ export function filterItems(items,{query='',written='all'},feedback){
     if(written==='done'&&!feedback[i.id])return false;
     if(written==='todo'&&feedback[i.id])return false;
     if(!q)return true;
-    return [i.id,i.name,i.description,i.meta,feedback[i.id]?.text].some(s=>s&&s.toLowerCase().includes(q));
+    return [i.id,i.name,i.description,i.meta,...(i.tags||[]).map(t=>t.name),feedback[i.id]?.text].some(s=>s&&s.toLowerCase().includes(q));
   });
+}
+
+function SynergyTags({tags}){
+  if(!tags?.length)return null;
+  return tags.map(t=><span key={t.id} className="codex-tag" style={t.color?{'--tag-color':t.color}:undefined}>{t.name}</span>);
 }
 
 // One requestAnimationFrame loop for every card canvas on screen.
@@ -292,6 +297,7 @@ function AugmentHoverPopup({item,pos}){
     style={{left:pos.left,top:pos.top,'--syn-color':TIER_COLOR[item.tier]||'#8fa59a'}} role="tooltip">
     <div className="codex-syn-popup-head">
       <span className="codex-syn-popup-name">{item.name}</span>
+      <SynergyTags tags={item.tags}/>
       <span className={`lab-tier codex-${item.tier||item.section}`}>{item.tier?TIER_LABEL[item.tier]:item.kind}</span>
     </div>
     {item.meta&&<p className="codex-aug-popup-meta">{item.meta}</p>}
@@ -624,6 +630,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
       <div className="lab-modal-title">
         {devTools&&onSaveName?<LabNameEditor name={item.name} onSave={name=>onSaveName(item.section,item.id,name)}/>:<h2>{item.name}</h2>}
         {devTools&&<code>{item.id}</code>}
+        <SynergyTags tags={item.tags}/>
         <span className={`lab-tier codex-${item.tier||item.section}`}>{item.group}</span>
       </div>
       <div className="lab-modal-controls">
@@ -692,14 +699,12 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
   const nameOf=useCallback(id=>displayRules.SKILLS.concat(displayRules.SPELLS).find(s=>s.id===id)?.name||id,[displayRules]);
   const items=useMemo(()=>catalog(displayRules).filter(i=>i.section===section).map(i=>{
     let next=descs[i.id]?{...i,description:descs[i.id]}:i;
-    if(section==='augment'&&Object.prototype.hasOwnProperty.call(synData.assign,i.id)){
-      const origSyn=rules.synergiesOf(i.id).map(id=>rules.SYNERGY_MAP[id]?.name).filter(Boolean).join(' · ')||'공용';
-      const newSyn=synData.assign[i.id].map(id=>synergyMap[id]?.name).filter(Boolean).join(' · ')||'공용';
-      const meta=next.meta===origSyn?newSyn:next.meta.startsWith(`${origSyn} · `)?`${newSyn}${next.meta.slice(origSyn.length)}`:next.meta;
-      next={...next,meta};
+    if(section==='augment'){
+      const tags=synergiesOfAugment(i.id).map(id=>synergyMap[id]).filter(Boolean).map(s=>({id:s.id,name:s.name,color:s.color}));
+      next={...next,tags:tags.length?tags:[{id:'common',name:'공용'}]};
     }
     return next;
-  }),[displayRules,section,descs,synData.assign,synergyMap]);
+  }),[displayRules,section,descs,synergiesOfAugment,synergyMap]);
   const saveDescription=useCallback(async(item,text)=>{
     const res=await fetch(`${API}/description/${item.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,section:item.section})});
     if(!res.ok)throw new Error('save failed');
@@ -824,12 +829,14 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
   const close=useCallback(()=>setSelected(null),[]);
 
   const card=i=>{
-    const metaLine=[devTools?i.id:'',i.meta,i.maxStack>1?`최대 ${i.maxStack}회 선택`:''].filter(Boolean).join(' · ');
+    const metaLine=[i.meta,i.maxStack>1?`최대 ${i.maxStack}회 선택`:''].filter(Boolean).join(' · ');
     return <button className="lab-card codex-card" onClick={()=>setSelected(i.id)}>
       {effectiveShowExample&&<canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>}
       <span className="codex-body">
         <span className="lab-card-title">
           <b>{i.name}</b>
+          {devTools&&<code className="codex-id">{i.id}</code>}
+          <SynergyTags tags={i.tags}/>
           {devTools&&feedback[i.id]&&<i className="lab-dot" title="피드백 있음"/>}
           <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
         </span>

@@ -109,13 +109,12 @@ function catalog(r){
     .concat(r.AUGMENTS.map(a=>{
       const needs=[].concat(a.requiresAll||a.requires||[]);
       const pv=previewOf(a,needs);
-      const synMeta=r.synergiesOf(a.id).map(id=>r.SYNERGY_MAP[id]&&r.SYNERGY_MAP[id].name).filter(Boolean).join(' · ')||'공용';
       return {id:a.id,section:'augment',kind:'증강',name:a.name,tier:a.tier,
-        maxStack:r.stackMax(a),
+        maxStack:r.stackMax(a),synergies:r.synergiesOf(a.id),
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
         group:TIER_NAMES[a.tier]+' 증강',
-        meta:[synMeta,a.code,a.requiresAll?'필요: '+a.requiresAll.map(abilityName).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(abilityName).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(augmentName).join(' 또는 '):'',a.needsAll?'필요: '+a.needsAll.map((id,i,list)=>{const n=augmentName(id);return i<list.length-1?n+((n.charCodeAt(n.length-1)-0xAC00)%28?'과':'와'):n;}).join(' ')+' 보유':''].filter(Boolean).join(' · '),
+        meta:[a.code,a.requiresAll?'필요: '+a.requiresAll.map(abilityName).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(abilityName).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(augmentName).join(' 또는 '):'',a.needsAll?'필요: '+a.needsAll.map((id,i,list)=>{const n=augmentName(id);return i<list.length-1?n+((n.charCodeAt(n.length-1)-0xAC00)%28?'과':'와'):n;}).join(' ')+' 보유':''].filter(Boolean).join(' · '),
         description:a.description};
     }));
 }
