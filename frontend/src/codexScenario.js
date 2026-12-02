@@ -115,6 +115,9 @@ const OVERRIDES={
   rearWall:{crowd:true},roundWall:{crowd:true},wallPinStun:{crowd:true},
   rootedTop:{augments:['top'],frozen:true,crowd:true},stepOffBlade:{augments:['runner'],crowd:true},markedRiposte:{augments:['riposte'],crowd:true},holdBreath:{augments:['firstBeat'],far:true},satelliteThrow:{augments:['extraBlade'],crowd:true},brinkRoar:{augments:['berserk'],lowHp:.65,crowd:true},
   sawLinger:{crowd:true},sawRoll:{crowd:true},sawReturn:{crowd:true},sawBounce:{crowd:true},sawRecallSlide:{crowd:true},sawGrow:{crowd:true},sawBleed:{boss:true},sawPierce:{crowd:true},
+  dashCancel:{skills:['thrust'],cooldowns:true,crowd:true},curveDash:{crowd:true},homingBoomerang:{crowd:true},sawPickup:{crowd:true},leapSlam:{crowd:true},markChainLeap:{enemyLowHp:.12,crowd:true},smiteStep:{enemyLowHp:.12,crowd:true},
+  phoenixFeather:{augments:['critEdge'],nearDeath:true,crowd:true},delayedPain:{crowd:true},bloodSpellCast:{crowd:true},bloodCraver:{far:true},hitAccel:{crowd:true},vitalSplit:{lowHp:.4,augments:['extraBlade'],crowd:true},shieldDump:{crowd:true},
+  comboThrustDash:{crowd:true},comboThrustBoomerang:{crowd:true},comboTwinTurret:{crowd:true},comboIaidoDash:{crowd:true},comboSawWall:{crowd:true},comboCrossNeedle:{crowd:true},comboBlinkSlam:{crowd:true},comboDecoyTurret:{crowd:true,shooters:true},passiveReverse:{crowd:true},skillEchoMark:{crowd:true},
 };
 
 function fromDescription(text=''){

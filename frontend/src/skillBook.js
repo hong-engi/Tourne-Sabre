@@ -236,11 +236,28 @@ const EXCLUSIVE = [
   {id:'rearWall',tree:'resolve',name:'등 뒤 검벽',tier:'silver',requires:'swordWall',exclusive:true,vals:{lenScale:1.3,cooldownCut:.05},description:'검벽을 앞쪽 대신 이동 반대쪽에 세우고 검벽의 길이가 +30% 늘어납니다. 검벽의 재사용 대기시간이 5% 감소합니다.'},
   {id:'roundWall',tree:'resolve',name:'둥근 검벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{durationMs:2000,radius:120,cooldownCut:.075},description:'검벽이 직선 대신 2초 동안 내 주위를 원형으로 감쌉니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'wallPinStun',tree:'titan',name:'벽면 충격',tier:'silver',requires:'swordWall',exclusive:true,vals:{power:.6,stunMs:1000,windowMs:700,minSpeed:140,cooldownCut:.05},description:'검벽에 밀려난 적이 맵 경계나 다른 검벽에 부딪히면 공격력의 60% 피해를 받고 1초 동안 기절합니다(검벽당 적별 1회). 검벽의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'dashCancel',tree:'lance',name:'돌진 캔슬',tier:'gold',requires:'dash',exclusive:true,vals:{damage:.1,windowMs:500,cooldownCut:.075},description:'돌진 베기 도중이나 끝난 직후 0.5초 안에 시전되는 다음 스킬의 피해가 +10% 증가합니다. 돌진 베기의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'curveDash',tree:'lance',name:'곡선 돌진',tier:'silver',requires:'dash',exclusive:true,vals:{maxDeg:45,turnRate:4,cooldownCut:.05},description:'돌진 베기 중 이동 방향을 바꾸면 처음 방향에서 최대 45도까지 방향을 꺾을 수 있습니다. 돌진 베기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'homingBoomerang',tree:'storm',name:'추적 부메랑',tier:'silver',requires:'boomerang',exclusive:true,vals:{speedCut:.2,cooldownCut:.05},description:'부메랑의 비행 시간이 20% 감소해 더 빠르게 돌아옵니다. 부메랑의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'sawPickup',tree:'storm',name:'톱날 탑승',tier:'gold',requires:'sawThrow',exclusive:true,vals:{damage:.25,pickupRadius:55,cooldownCut:.075},description:'멈춰 있는 톱날에 닿으면 집어 들어 이동 방향으로 다시 던집니다(톱날마다 1회). 다시 던진 톱날의 피해가 +25% 증가합니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'leapSlam',tree:'titan',name:'내려찍기 도약',tier:'silver',requires:'slam',exclusive:true,vals:{dist:140,ms:200,cooldownCut:.05},description:'내려찍기를 쓰면 이동 방향으로 짧게 도약한 뒤 내려찍습니다. 내려찍기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'markChainLeap',tree:'lance',name:'눈표 연속 도약',tier:'gold',requires:'markShot',exclusive:true,vals:{windowMs:1000,icdMs:5000},description:'눈표로 돌진한 뒤 1초 안에 적을 처치하면 눈표의 재사용 대기시간이 초기화됩니다(5초마다).'},
+  {id:'smiteStep',tree:'storm',name:'벼락 스텝',tier:'silver',requires:'smite',exclusive:true,vals:{dist:140,ms:150},description:'벼락으로 적을 처치하면 즉시 이동 방향으로 짧게 돌진합니다(시전마다 1회).'},
+  {id:'passiveReverse',tree:'storm',name:'자동 역회전',tier:'gold',requires:'reverse',exclusive:true,vals:{intervalMs:6000,power:.55,radius:180,push:280,cooldownCut:.075},description:'6초마다 재사용 대기시간과 별개로 주변에 적이 있으면 역회전 검기가 터져 공격력의 55% 피해를 주고 밀쳐냅니다. 역회전 베기의 재사용 대기시간이 7.5% 감소합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
+function Cx(id,name,tier,ids,description,extra){const c={id:id,tree:'skill',name:name,tier:tier,requiresAll:ids,exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
   C(2,'성벽 포대','gold','W08','R02','내 검 포탑이 검벽 가까이 있으면 포탑의 검이 25% 길어집니다.',{vals:{length:.25,range:200}}),
   C(5,'눈표 처형식','gold','D05','Q02','눈표로 돌진한 뒤 1초 안에 찌르기로 그 적을 맞히면 공격력의 60% 피해를 더 줍니다.',{vals:{power:.6,windowMs:1000}}),
+  Cx('comboThrustDash','찌르기 돌진 연계','prismatic',['thrust','dash'],'돌진 베기가 끝나는 지점에서 앞쪽으로 찌르기가 자동 발동해 공격력의 85% 피해를 주고 1초 동안 기절시킵니다.',{vals:{power:.85,len:255,width:44,stunMs:1000},preview:{fx:[hit({shape:'line',at:'self',len:255,w:44,delay:300,power:.85,status:{stun:1000},tag:'comboThrust'})]}}),
+  Cx('comboThrustBoomerang','부메랑 튕겨치기','silver',['thrust','boomerang'],'부메랑이 날아가는 동안 찌르기를 쓰면 찌른 방향으로 강화된 부메랑 검기가 추가로 날아가 공격력의 110% 피해를 줍니다(투척마다 1회).',{vals:{power:1.1,len:380,width:65,windowMs:900},preview:{fx:[hit({shape:'line',at:'self',len:380,w:65,power:1.1,tag:'comboBoomBlade'})]}}),
+  Cx('comboTwinTurret','쌍검 포탑','gold',['twinBlade','turret'],'검 포탑이 반대편에 추가 검 1자루를 더 들고 돕니다. 추가된 검은 공격력의 35% 피해를 줍니다.',{vals:{power:.35}}),
+  Cx('comboIaidoDash','질풍 발도','prismatic',['iaido','dash'],'발도를 준비하는 동안 돌진 베기가 시전되면 돌진 경로 전체를 발도로 베어 공격력의 210% 피해를 주고 1.5초 동안 기절시킵니다.',{vals:{power:2.1,width:110,windowMs:600,stunMs:1500},preview:{fx:[hit({shape:'line',at:'self',len:320,w:110,power:2.1,status:{stun:1500},tag:'comboIaido'})]}}),
+  Cx('comboSawWall','톱날 벽 반사','gold',['sawThrow','swordWall'],'톱날이 내 검벽에 닿으면 튕겨 나가며 크기가 1.5배 커지고 피해가 +25% 증가합니다(투척마다 1회).',{vals:{sizeScale:1.5,damage:.25}}),
+  Cx('comboCrossNeedle','교차 바늘 사출','silver',['crossScar','needleRain'],'십자 검흔의 교차점에서 사방으로 바늘 4개가 뿜어져 나가 각각 공격력의 25% 피해를 줍니다.',{vals:{count:4,power:.25,len:300,width:36},preview:{fx:[0,1,2,3].map(function(i){return hit({shape:'line',at:'nearestPoint',range:460,off:160,len:300,w:36,angle:i*Math.PI/2,power:.25,tag:'crossNeedle'});})}}),
+  Cx('comboBlinkSlam','점멸 강하','gold',['blink','slam'],'점멸이 끝난 자리에서 내려찍기가 자동 발동해 공격력의 90% 피해를 주고 적을 밀쳐내며 2초 동안 50% 느리게 만듭니다.',{vals:{power:.9,radius:260,push:1200,slow:.5,slowMs:2000},preview:{fx:[hit({shape:'circle',at:'point',off:200,r:260,delay:300,power:.9,push:1200,status:{slow:[.5,2000]},tag:'comboSlam'})]}}),
+  Cx('comboDecoyTurret','미끼 포탑 전환','gold',['decoy','turret'],'미끼가 부서지면 그 자리에 검 포탑이 4초 동안 세워져 0.5초마다 주변 적에게 공격력의 50% 피해를 줍니다.',{vals:{durationMs:4000,everyMs:500,power:.5,radius:135}}),
 ];
 function U(id,code,name,tier,tree,description,extra){const a={id:id,code:code,tree:tree,name:name,tier:tier,description:description};if(extra)Object.keys(extra).forEach(function(k){a[k]=extra[k];});return a;}
 const COMMONS = [

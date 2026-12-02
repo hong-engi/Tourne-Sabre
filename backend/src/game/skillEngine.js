@@ -128,7 +128,7 @@ const methods={
       const win=sk.volleyWin&&now-sk.volleyWin.at<V.volleyCast.intervalMs*.9?sk.volleyWin:(sk.volleyWin={at:now,n:0});
       if (win.n<V.volleyCast.maxExtra) {win.n++;volleyBonus=V.volleyCast.damage;}
     }
-    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(saved?V.savedMana.damage:0)+(perfect?V.perfectTiming.damage:0)+volleyBonus;
+    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(saved?V.savedMana.damage:0)+(perfect?V.perfectTiming.damage:0)+volleyBonus+this.batch27Bonus(sk,mod,spellId,recast,copy,burst.source,now);
     if (bonus>0) {
       ctx.base*=1+bonus;
       if (!spec) sk.castBoost={factor:1+bonus,until:now+Math.max(600,d.duration||0)};
@@ -152,6 +152,7 @@ const methods={
     this.castHooks(ctx,spellId,spec);
     this.castAugments(ctx,spellId,spec);
     this.batch26Cast(ctx,spellId,spec);
+    this.batch27Cast(ctx,spellId);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -222,6 +223,7 @@ const methods={
     this.zones.push(z);
     this.batch22Zone(z,ctx,f);
     this.batch25Zone(z,ctx,f);
+    this.batch27Zone(z,ctx,f);
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
   },
@@ -639,7 +641,7 @@ const methods={
         this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
       }
     }
-    if (own.rearGuard||own.waveShot||own.tauntFlag) {
+    if (own.rearGuard||own.waveShot||own.tauntFlag||own.sawPickup) {
       const from=sk.headFrom;
       if (!from) sk.headFrom={x:p.x,y:p.y};
       else {
@@ -677,6 +679,7 @@ const methods={
     this.batch22Periodic(p,id,sk,mod,now,{timed});
     this.batch25Periodic(p,id,sk,mod,now,{ctxFor});
     this.batch26Periodic(p,id,sk,mod,now);
+    this.batch27Periodic(p,id,sk,mod,now,{ctxFor,every});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -790,6 +793,7 @@ const methods={
     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'});
     if (own.skillCopy) this.copyLast(player,state,mod,sk,now);
+    this.batch27Spell(ctx,spellId,true);
     this.onChronoCast(player,id,sk,mod,now);
   },
   // 몸통 박치기: a body touch during a dash or blink shoves the enemy and cancels the contact hit.
@@ -922,6 +926,7 @@ const methods={
         d.until=now;
         const owner=this.lastPlayers.find(p=>String(p._id)===d.owner),mod=owner?modifiers(owner.augments):null;
         if (owner&&mod.own.trojanHorse&&!d.scarecrow) this.trojanSpawn(d,owner,mod,now);
+        if (owner&&mod.own.comboDecoyTurret&&!d.scarecrow&&!d.flag&&!d.mirror) this.batch27DecoyTurret(d,owner,mod,now);
         if (owner&&mod.own.xD04) {
           const state=this.combatState(d.owner,owner.lv||1),sk=this.sk(state);
           this.zones.push({id:`z-${++this.sequence}`,owner:d.owner,skill:'decoy',tag:'fake',shape:'circle',x:d.x,y:d.y,r:V.xD04.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:V.xD04.power,base:this.skillBase(owner,mod,sk,now),status:{slow:[V.xD04.slow,V.xD04.slowMs]},hitIds:new Set()});
@@ -1186,6 +1191,7 @@ const methods={
     this.batch21Tick(players,now);
     this.batch22Tick(players,now,dt);
     this.batch26Tick(now);
+    this.batch27Tick(now);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1576,6 +1582,7 @@ const methods={
           sk.spread=(sk.spread||[]).concat(Array.from({length:v.parts},(_,i)=>({at:now+(i+1)*v.gapMs,amount:part})));
         }
       }
+      if (own.delayedPain&&amount>0) amount=this.batch27Incoming(sk,mod,amount,now);
       if (own.deathAuction) {
         if (sk.auction&&now>=sk.auction.until) this.endAuction(out,id,sk);
         if (amount>0) {
@@ -1609,6 +1616,10 @@ const methods={
         this.playerCorrections.push({id,dx:back.x-p.x,dy:back.y-p.y,dvx:0,dvy:0});
         amount=Math.max(0,(p.hp||1)-Math.round(V.causalKnot.heal*h)+shield);
         this.invulnerableUntil.set(id,now+V.causalKnot.invulnerableMs);
+      } else if (lethal&&own.phoenixFeather&&now>=(sk.saveLock||0)&&this.batch27Phoenix(p,id,sk,h,now)) {
+        const target=Math.round(V.phoenixFeather.heal*h);
+        sk.pendingHeal=(sk.pendingHeal||0)+Math.max(0,target-(p.hp||0));
+        amount=Math.max(0,(p.hp||1)-target);
       }
       if (oathBlock>0&&own.oathReturn) {sk.oathBlocked=(sk.oathBlocked||0)+oathBlock;sk.oathReturnUntil=sk.undyingUntil;}
       if (shield>0&&amount>0) {sk.absorbed=(sk.absorbed||0)+Math.round(amount*rules.incomingDamageScale(p));this.onResolveBlock(id,sk,mod,now);}
@@ -1649,6 +1660,7 @@ const methods={
       if (amount+oathBlock>0) this.damageTakenAugments(p,id,sk,mod,amount+oathBlock,now);
       if (amount>0) out.push(Object.assign({},ev,{amount}));
     }
+    this.batch27Release(players,out,now);
     for (const p of players) {
       const st=this.attackState.get(String(p._id));
       if (st&&st.sk&&st.sk.auction&&now>=st.sk.auction.until) this.endAuction(out,String(p._id),st.sk);
@@ -1673,6 +1685,7 @@ const methods={
   // 거울 파편, 충격 흡수기 and 불굴의 맹세 반사 react to the damage a knight actually takes.
   damageTakenAugments(p,id,sk,mod,amount,now){
     const own=mod.own,base=this.skillBase(p,mod,sk,now);
+    this.batch27Taken(sk,mod);
     if (own.bloodSword) sk.flags.bloodSword=1;
     if (own.mirrorShard&&this.icd(sk,'mirrorShard',V.mirrorShard.intervalMs,now)) {
       const v=V.mirrorShard;
@@ -2303,6 +2316,7 @@ const methods={
     }
     this.batch25Kill(e,credit,killer,mod,sk,now,flags);
     this.batch26Kill(e,credit,now);
+    this.batch27Kill(e,credit,killer,mod,sk,now,flags||{});
     this.huntKill(e,credit,killer,mod,sk,now,flags||{},boost);
     if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
       const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);
@@ -2841,6 +2855,7 @@ const methods={
     if (kind==='shadowBlade') return own.shadowCloneBlade&&slot<V.shadowCloneBlade.max?V.shadowCloneBlade.power:0;
     if (kind==='rearWing') return own.rearGuardWings&&slot<2?V.rearGuardWings.power:0;
     if (kind==='mergedTurret') return own.turretSwordMerge?V.turretSwordMerge.power:0;
+    if (kind==='twinTurret') return own.comboTwinTurret?V.comboTwinTurret.power:0;
     if (kind==='fanSpread') return own.fanSpread&&slot<V.fanSpread.count-1?V.fanSpread.power:0;
     if (kind==='holyCross') return own.crossHolyBlades&&slot<V.crossHolyBlades.count?V.crossHolyBlades.power:0;
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;

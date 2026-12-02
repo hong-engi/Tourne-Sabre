@@ -277,7 +277,8 @@ class MapState {
       if(player.skills&&max!==previousMax)player.skills.charges=Math.min(max,player.skills.charges+Math.max(0,max-previousMax));
     }
     player.skipped=row.skipped||0;
-    setExtras(player.augments,{skipped:player.skipped});
+    player.lostAugments=row.lostAugments||[];
+    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments});
     if(row.easy!==undefined)player.easy=!!row.easy;
     if(row.mode)player.mode=row.mode;
     const nextHpmax=stats(player.lv,player.augments,easyOn(player),player.mode==='pvp').hpmax;

@@ -67,17 +67,28 @@ function pingPongPlace(player,b,v,dt) {
   p.x+=dx/d*step;p.y+=dy/d*step;
   return {x:p.x,y:p.y};
 }
+const boomerangMs=mod=>skillDef('boomerang').duration*(mod.own.homingBoomerang?1-V.homingBoomerang.speedCut:1);
 export function boomerangPoint(player,now) {
   const b=player.skills&&player.skills.boomerang;
   if (!b) return null;
   if (b.pp) return {x:b.pp.x,y:b.pp.y};
-  const t=(now-b.start)/skillDef('boomerang').duration;
+  const mod=modifiers(player.augments),t=(now-b.start)/boomerangMs(mod);
   if (t<.5||t>=1) return null;
-  return boomerangPlace(player,b,t,modifiers(player.augments));
+  return boomerangPlace(player,b,t,mod);
 }
 export function boomerangOut(player,now) {
   const b=player.skills&&player.skills.boomerang;
-  return !!b&&(!!b.pp||now<b.start+skillDef('boomerang').duration);
+  return !!b&&(!!b.pp||now<b.start+boomerangMs(modifiers(player.augments)));
+}
+// 곡선 돌진: the dash direction follows the move input, within maxDeg of the first heading.
+function curveDashStep(d,facing,dt) {
+  const v=V.curveDash,lim=v.maxDeg*Math.PI/180;
+  if (d.a0===undefined) d.a0=Math.atan2(d.dir.y,d.dir.x);
+  const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const want=d.a0+Math.max(-lim,Math.min(lim,norm(Math.atan2(facing.y,facing.x)-d.a0)));
+  const cur=Math.atan2(d.dir.y,d.dir.x),turn=Math.max(-v.turnRate*dt,Math.min(v.turnRate*dt,norm(want-cur)));
+  d.dir={x:Math.cos(cur+turn),y:Math.sin(cur+turn)};
+  d.angle=angleFacing(d.dir);
 }
 export function createSkills() {
   return {direction:1,facing:{x:0,y:-1},cooldowns:{},until:{},charges:1,reverseToken:0,pursuitUntil:0,thrustAngle:0,castAt:{},
@@ -415,6 +426,7 @@ function durationOf(player,id,now) {
   if (id==='accel') return Math.round((skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(Math.max(skillDef(id).duration,mod.own.bladeDanceCycle?V.bladeDanceCycle.durationMs:0,mod.own.myriadBladeDance?V.myriadBladeDance.durationMs:0)*ts);
   if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts*(mod.own.turretRebellion?V.turretRebellion.durationScale:1));
+  if (id==='boomerang') return boomerangMs(mod);
   return skillDef(id).duration;
 }
 function recharge(player,now) {
@@ -612,12 +624,16 @@ function activateSkill(player,code,now) {
     s.boomerang={start:now,from:at,apex:{x:at.x+s.facing.x*dist,y:at.y+s.facing.y*dist},angle:player.sw_angle,turn:s.boomTurn=((s.boomTurn||0)+1)%100000};
   }
   if (id==='slam') {
+    const leap=mod.own.leapSlam&&!mod.own.chargedSlam;
     if (mod.own.chargedSlam) {
       const v=V.chargedSlam;
       s.slamChargeAt=now+v.chargeMs;
       s.pursuitUntil=Math.max(s.pursuitUntil,now+v.chargeMs);s.pursuitMove=v.movement;
+    } else if (leap) {
+      startDash(player,V.leapSlam.dist,V.leapSlam.ms,now);
+      s.slamChargeAt=now+V.leapSlam.ms;s.slamLeap=true;
     } else s.bursts.push({kind:'slam',...at});
-    if (mod.aftershock&&!mod.own.chargedSlam) {
+    if (mod.aftershock&&!mod.own.chargedSlam&&!leap) {
       s.aftershocks.push({at:now+V.aftershock.firstMs,...at},{at:now+V.aftershock.secondMs,...at});
       s.aftershocks.sort((a,b)=>a.at-b.at);
     }
@@ -1016,6 +1032,7 @@ export function updateWeapon(player,now,dt) {
     const t=Math.min(1,1-(s.until.dash-now)/(s.dash.dur||skillDef('dash').duration)),travel=s.dash.dist*(1-(1-t)**2);
     if (!player.stationary) {player.pos.x+=s.dash.dir.x*(travel-s.dash.done);player.pos.y+=s.dash.dir.y*(travel-s.dash.done);}
     s.dash.done=travel;
+    if (mod.own.curveDash&&s.facing) curveDashStep(s.dash,s.facing,dt);
     if (player.bound) player.bound();
     player.sw_angle=s.dash.angle+s.direction*(1.4-2.8*t);
     player.sw_r+=30*Math.sin(t*Math.PI);
@@ -1029,7 +1046,8 @@ export function updateWeapon(player,now,dt) {
   if (s.slamChargeAt && now>=s.slamChargeAt) {
     s.slamChargeAt=0;
     const at=player.pos;
-    s.bursts.push({kind:'slam',x:at.x,y:at.y,charged:true});
+    s.bursts.push({kind:'slam',x:at.x,y:at.y,...(s.slamLeap?{}:{charged:true})});
+    s.slamLeap=false;
     if (mod.aftershock) {
       s.aftershocks.push({at:now+V.aftershock.firstMs,x:at.x,y:at.y},{at:now+V.aftershock.secondMs,x:at.x,y:at.y});
       s.aftershocks.sort((a,b)=>a.at-b.at);
@@ -1167,6 +1185,13 @@ export function updateWeapon(player,now,dt) {
     const command=mod.own.turretCommand;
     // 성벽 포대: a turret standing near my own sword wall swings a longer blade.
     const rampart=mod.own.combo2&&nearOwnWall(player,t,V.combo2.range)?1+V.combo2.length:1;
+    if (mod.own.comboTwinTurret) {
+      const main=copy.blades.find(x=>x.blade==='main');
+      if (main) {
+        const th=main.sw_h*sumSize*rampart;
+        blades.push({blade:`sk-twinTurret-${t.id}`,x:main.x??t.x,y:main.y??t.y,sw_angle:main.sw_angle+Math.PI,sw_w:main.sw_w*sumSize,sw_h:th,sw_r:sumSize>1?bladeOrbit(th):main.sw_r,power:V.comboTwinTurret.power});
+      }
+    }
     for (const blade of copy.blades) if (command||blade.blade==='main') {
       const th=blade.sw_h*sumSize*rampart;
       blades.push({...blade,
@@ -1182,7 +1207,7 @@ export function updateWeapon(player,now,dt) {
   // space from where it was thrown to a fixed apex, then homes back to wherever
   // the player is now. Moving after the throw does not bend the outbound leg.
   if (s.boomerang) {
-    const b=s.boomerang,t=(now-b.start)/skillDef('boomerang').duration;
+    const b=s.boomerang,t=(now-b.start)/boomerangMs(mod);
     const pv=mod.own.boomerangPingPong?V.boomerangPingPong:mod.own.ricochetBoomerang?V.ricochetBoomerang:null;
     if (pv&&!b.pp&&t>=.5) b.pp={x:b.apex.x,y:b.apex.y,left:pv.bounces,hits:{},last:null,tgt:null,back:false,age:0};
     if (t>=1&&!b.pp) s.boomerang=null;

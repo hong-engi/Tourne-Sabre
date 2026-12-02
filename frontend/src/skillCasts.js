@@ -127,7 +127,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire'];
+const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','dashCancel','comboThrustBoomerang','skillEchoMark'];
 export function castClassic(player,id,now,from,lastCharge){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
@@ -342,6 +342,8 @@ export function applyBookResult(player,result,now){
   if(f.legendSword&&mod.own.legendarySword)s.legendSword=true;
   if(f.sizeSteal&&mod.own.sizeSteal)s.sizeStealUntil=now+f.sizeSteal;
   if(f.enrageRev&&mod.own.enrageReversal){b.buffs=b.buffs.filter(x=>!x.enrageRev);b.buffs.push({speed:V.enrageReversal.movement,until:now+f.enrageRev,enrageRev:true});}
+  if(f.smiteStep&&mod.own.smiteStep)startDash(player,V.smiteStep.dist,V.smiteStep.ms,now);
+  if(f.hitAccel&&mod.own.hitAccel){b.buffs=b.buffs.filter(x=>!x.hitAccel);b.buffs.push({speed:1+V.hitAccel.movement,spin:1+V.hitAccel.spin,until:now+f.hitAccel,hitAccel:true});}
   if(f.rainSlow&&mod.own.endlessRain){b.buffs=b.buffs.filter(x=>!x.rainSlow);b.buffs.push({speed:V.endlessRain.movement,until:now+f.rainSlow,rainSlow:true});}
   if(f.shotGrow&&mod.own.shotAbsorbBlade){
     const v=V.shotAbsorbBlade;

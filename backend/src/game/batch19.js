@@ -23,7 +23,7 @@ const methods={
   // Borrowed-augment and skip-count facts that modifiers() reads beside the owned list.
   batch19Sync(p,now){
     const st=this.attackState.get(String(p._id)),t=st&&st.sk&&st.sk.trial;
-    rules.setExtras(p.augments,{trial:t&&now<t.until?t.id:null,skipped:(p.skippedAugments||[]).length});
+    rules.setExtras(p.augments,{trial:t&&now<t.until?t.id:null,skipped:(p.skippedAugments||[]).length,lost:p.lostAugments});
   },
   batch19Periodic(p,id,sk,mod,now,{timed}){
     const own=mod.own;
