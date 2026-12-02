@@ -35,18 +35,14 @@ function createEliteAI(helpers){
   return {
     sabreSentinel(A,e,c){
       const now=c.now;
+      const swing=(angle,arm,extra)=>A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle,spread:62*DEG,length:260,armAt:arm,until:arm+200,damage:dmg(A,e,16,now),sweep:true,...extra});
       if(e.phase==='windup'&&now>=e.phaseUntil){
-        const a=e.facing;
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:a,spread:62*DEG,length:260,armAt:now,until:now+200,damage:dmg(A,e,16,now),sweep:true});
+        swing(e.facing+Math.PI,now+360,{sweepReverse:true});
         phase(e,'secondTell',360,now);return;
       }
-      if(e.phase==='secondTell'&&now>=e.phaseUntil){
-        const a=e.facing+Math.PI;
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:a,spread:62*DEG,length:260,armAt:now,until:now+200,damage:dmg(A,e,16,now),sweep:true,sweepReverse:true});
-        phase(e,'recover',850,now);return;
-      }
+      if(e.phase==='secondTell'&&now>=e.phaseUntil){phase(e,'recover',850,now);return;}
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2200);
-      if(ready(A,e,c,now,330,2200)){lock(e,c);phase(e,'windup',520,now);}
+      if(ready(A,e,c,now,330,2200)){lock(e,c);phase(e,'windup',520,now);swing(e.facing,now+520);}
       if(e.phase==='hunt')chase(e,c,.85);else stop(e);
     },
     slagWarden(A,e,c){
@@ -58,14 +54,13 @@ function createEliteAI(helpers){
     },
     ventKeeper(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){
-        e.bodyActionAt=now-110;
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:310,spread:54*DEG,armAt:now,until:now+700,damage:dmg(A,e,4,now),tick:true,tickMs:260,art:'ventKeeperSteam'});
-        phase(e,'venting',700,now);return;
-      }
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now-110;phase(e,'venting',700,now);return;}
       if(e.phase==='venting'&&now>=e.phaseUntil)phase(e,'exposed',1100,now);
       if(e.phase==='exposed'&&now>=e.phaseUntil)finish(A,e,now,2200);
-      if(ready(A,e,c,now,310,2200)){lock(e,c);phase(e,'windup',760,now);}
+      if(ready(A,e,c,now,310,2200)){
+        lock(e,c);phase(e,'windup',760,now);
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:310,spread:54*DEG,armAt:now+760,until:now+1460,damage:dmg(A,e,4,now),tick:true,tickMs:260,art:'ventKeeperSteam'});
+      }
       if(e.phase==='hunt')chase(e,c,.65);else stop(e);
     },
     rootBinder(A,e,c){
@@ -83,17 +78,17 @@ function createEliteAI(helpers){
     },
     sporeShepherd(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){
-        const a=e.volleyA;
+      if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'recover',1050,now);return;}
+      if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2500);
+      if(ready(A,e,c,now,470,2500)){
+        lock(e,c);phase(e,'windup',780,now);
+        const a=e.facing;
         for(let i=0;i<3;i++){
           const side=i-1,px=clamp(e.lockX+Math.cos(a+Math.PI/2)*side*105,-edgeOf(A,75),edgeOf(A,75));
-          const py=clamp(e.lockY+Math.sin(a+Math.PI/2)*side*105,-edgeOf(A,75),edgeOf(A,75));
-          A.addHazard(e,{kind:'circle',x:px,y:py,r:62,armAt:now+i*340,until:now+i*340+260,damage:dmg(A,e,13,now),poison:true,art:'sporeShepherdImpact'});
+          const py=clamp(e.lockY+Math.sin(a+Math.PI/2)*side*105,-edgeOf(A,75),edgeOf(A,75)),arm=now+780+i*340;
+          A.addHazard(e,{kind:'circle',x:px,y:py,r:62,armAt:arm,until:arm+260,damage:dmg(A,e,13,now),poison:true,art:'sporeShepherdImpact'});
         }
-        phase(e,'recover',1050,now);return;
       }
-      if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2500);
-      if(ready(A,e,c,now,470,2500)){lock(e,c);e.volleyA=e.facing;phase(e,'windup',780,now);}
       if(e.phase==='hunt')keepRange(e,c,360,100,.5);else stop(e);
     },
     gateMarshal(A,e,c){
@@ -110,18 +105,17 @@ function createEliteAI(helpers){
     },
     echoDrummer(A,e,c){
       const now=c.now;
+      const beat=arm=>A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:72,armAt:arm,until:arm+190,damage:dmg(A,e,15,now),echo:true});
       if(e.phase==='windup'&&now>=e.phaseUntil){
-        e.bodyActionAt=now-100;
-        A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:72,armAt:now,until:now+190,damage:dmg(A,e,15,now),echo:true});
+        e.bodyActionAt=now-100;beat(now+480);
         phase(e,'echoTell',480,now);return;
       }
       if(e.phase==='echoTell'&&now>=e.phaseUntil){
         e.bodyActionAt=now-100;
-        A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:72,armAt:now,until:now+190,damage:dmg(A,e,15,now),echo:true});
         phase(e,'recover',900,now);return;
       }
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2400);
-      if(ready(A,e,c,now,390,2400)){lock(e,c);phase(e,'windup',760,now);}
+      if(ready(A,e,c,now,390,2400)){lock(e,c);phase(e,'windup',760,now);beat(now+760);}
       if(e.phase==='hunt')chase(e,c,.7);else stop(e);
     },
     galeHunter(A,e,c){
@@ -141,7 +135,6 @@ function createEliteAI(helpers){
     windCaller(A,e,c){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){
-        A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:145,armAt:now,until:now+420,damage:0,effect:'push',force:420,wind:true,art:'windWisp'});
         for(const off of [-.34,0,.34]){
           const a=e.facing+off;
           A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+5),y:e.y+Math.sin(a)*(e.r+5),vx:Math.cos(a)*300,vy:Math.sin(a)*300,
@@ -150,37 +143,40 @@ function createEliteAI(helpers){
         phase(e,'recover',900,now);return;
       }
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2200);
-      if(ready(A,e,c,now,460,2200)){lock(e,c);phase(e,'windup',720,now);}
+      if(ready(A,e,c,now,460,2200)){
+        lock(e,c);phase(e,'windup',720,now);
+        A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:145,armAt:now+720,until:now+1140,damage:0,effect:'push',force:420,wind:true,art:'windWisp'});
+        for(const off of [-.34,0,.34])A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off,length:320,width:18,armAt:now+720,until:now+720,damage:0,telegraph:true});
+      }
       if(e.phase==='hunt')keepRange(e,c,340,100,.65);else stop(e);
     },
     mortarHermit(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){
-        e.bodyActionAt=now-90;
-        const points=[[e.lockX,e.lockY],[e.lockX+95,e.lockY-65],[e.lockX-95,e.lockY+65]];
-        for(let i=0;i<points.length;i++){
-          const x=clamp(points[i][0],-edgeOf(A,80),edgeOf(A,80)),y=clamp(points[i][1],-edgeOf(A,80),edgeOf(A,80)),arm=now+i*390;
-          A.addHazard(e,{kind:'circle',x,y,r:68,armAt:arm,until:arm+190,damage:dmg(A,e,16,now),blast:true});
-        }
-        phase(e,'barrage',980,now);return;
-      }
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now-90;phase(e,'barrage',980,now);return;}
       if(e.phase==='barrage'&&now>=e.phaseUntil)phase(e,'exposed',1450,now);
       if(e.phase==='exposed'&&now>=e.phaseUntil)finish(A,e,now,2700);
-      if(ready(A,e,c,now,620,2700)){lock(e,c);phase(e,'windup',1000,now);}
+      if(ready(A,e,c,now,620,2700)){
+        lock(e,c);phase(e,'windup',1000,now);
+        const points=[[e.lockX,e.lockY],[e.lockX+95,e.lockY-65],[e.lockX-95,e.lockY+65]];
+        for(let i=0;i<points.length;i++){
+          const x=clamp(points[i][0],-edgeOf(A,80),edgeOf(A,80)),y=clamp(points[i][1],-edgeOf(A,80),edgeOf(A,80)),arm=now+1000+i*390;
+          A.addHazard(e,{kind:'circle',x,y,r:68,armAt:arm,until:arm+190,damage:dmg(A,e,16,now),blast:true});
+        }
+      }
       if(e.phase==='hunt')keepRange(e,c,440,100,.35);else stop(e);
     },
     rubbleGuard(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){
+      if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'recover',1000,now);return;}
+      if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2600);
+      if(ready(A,e,c,now,470,2600)){
+        lock(e,c);phase(e,'windup',850,now);
         const a=e.facing,sideX=-Math.sin(a),sideY=Math.cos(a);
         for(const s of [-1,1]){
           const x=clamp(e.lockX+sideX*s*100,-edgeOf(A,65),edgeOf(A,65)),y=clamp(e.lockY+sideY*s*100,-edgeOf(A,65),edgeOf(A,65));
-          A.addHazard(e,{kind:'circle',x,y,r:54,armAt:now,until:now+4300,damage:0,effect:'slow',force:.55});
+          A.addHazard(e,{kind:'circle',x,y,r:54,armAt:now+850,until:now+5150,damage:0,effect:'slow',force:.55});
         }
-        phase(e,'recover',1000,now);return;
       }
-      if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2600);
-      if(ready(A,e,c,now,470,2600)){lock(e,c);phase(e,'windup',850,now);}
       if(e.phase==='hunt')chase(e,c,.55);else stop(e);
     },
     railRavager(A,e,c){
@@ -205,16 +201,17 @@ function createEliteAI(helpers){
     },
     plateStriker(A,e,c){
       const now=c.now;
+      const strike=arm=>{
+        const a=e.facing+e.strikeSide*Math.PI/2,px=clamp(e.lockX+Math.cos(a)*112,-edgeOf(A,75),edgeOf(A,75)),py=clamp(e.lockY+Math.sin(a)*112,-edgeOf(A,75),edgeOf(A,75));
+        A.addHazard(e,{kind:'circle',x:px,y:py,r:88,armAt:arm,until:arm+210,damage:dmg(A,e,17,now),blast:true});
+      };
       if(e.phase==='windup'&&now>=e.phaseUntil){
-        const side=e.strikeSide||1,a=e.facing+side*Math.PI/2,px=clamp(e.lockX+Math.cos(a)*112,-edgeOf(A,75),edgeOf(A,75)),py=clamp(e.lockY+Math.sin(a)*112,-edgeOf(A,75),edgeOf(A,75));
-        A.addHazard(e,{kind:'circle',x:px,y:py,r:88,armAt:now,until:now+210,damage:dmg(A,e,17,now),blast:true});
-        e.strikeSide=-side;
-        if(e.strikesLeft>1){e.strikesLeft--;phase(e,'flankTell',430,now);}else phase(e,'recover',1150,now);
+        if(e.strikesLeft>1){e.strikesLeft--;e.strikeSide=-e.strikeSide;strike(now+820);phase(e,'flankTell',430,now);}else phase(e,'recover',1150,now);
         return;
       }
       if(e.phase==='flankTell'&&now>=e.phaseUntil)phase(e,'windup',390,now);
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2500);
-      if(ready(A,e,c,now,390,2500)){lock(e,c);e.strikesLeft=2;e.strikeSide=A.random()<.5?1:-1;phase(e,'windup',700,now);}
+      if(ready(A,e,c,now,390,2500)){lock(e,c);e.strikesLeft=2;e.strikeSide=A.random()<.5?1:-1;phase(e,'windup',700,now);strike(now+700);}
       if(e.phase==='hunt')chase(e,c,.75);else stop(e);
     },
   };
