@@ -129,7 +129,7 @@ const methods={
       const win=sk.volleyWin&&now-sk.volleyWin.at<V.volleyCast.intervalMs*.9?sk.volleyWin:(sk.volleyWin={at:now,n:0});
       if (win.n<V.volleyCast.maxExtra) {win.n++;volleyBonus=V.volleyCast.damage;}
     }
-    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(perfect?V.perfectTiming.damage:0)+volleyBonus+this.batch27Bonus(sk,mod,spellId,recast,copy,burst.source,now);
+    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(perfect?V.perfectTiming.damage:0)+volleyBonus+this.batch27Bonus(sk,mod,spellId,recast,copy,burst.source,now)+this.batch30Bonus(sk,mod,spellId,recast,copy,burst.source,now);
     if (bonus>0) {
       ctx.base*=1+bonus;
       if (!spec) sk.castBoost={factor:1+bonus,until:now+Math.max(600,d.duration||0)};
@@ -155,6 +155,7 @@ const methods={
     this.batch26Cast(ctx,spellId,spec);
     this.batch27Cast(ctx,spellId);
     this.batch28Cast(ctx,spellId);
+    this.batch30Cast(ctx,spellId);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -645,7 +646,7 @@ const methods={
         this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
       }
     }
-    if (own.rearGuard||own.waveShot||own.tauntFlag||own.sawPickup||own.shotConductor) {
+    if (own.rearGuard||own.waveShot||own.tauntFlag||own.sawPickup||own.shotConductor||own.eraOfBoomerang) {
       const from=sk.headFrom;
       if (!from) sk.headFrom={x:p.x,y:p.y};
       else {
@@ -686,6 +687,7 @@ const methods={
     this.batch27Periodic(p,id,sk,mod,now,{ctxFor,every});
     this.batch28Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch29Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    this.batch30Periodic(p,id,sk,mod,now,{ctxFor,timed,aimed,every,nearest});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1204,6 +1206,7 @@ const methods={
     this.batch26Tick(now);
     this.batch27Tick(now);
     this.batch28Tick(players,now,dt);
+    this.batch30Tick(players,now,dt);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1661,6 +1664,8 @@ const methods={
         const target=Math.round(V.phoenixFeather.heal*h);
         sk.pendingHeal=(sk.pendingHeal||0)+Math.max(0,target-(p.hp||0));
         amount=Math.max(0,(p.hp||1)-target);
+      } else if (lethal&&own.guardianSpirit&&this.batch30Spirit(p,id,sk,now)) {
+        amount=0;
       }
       if (oathBlock>0&&own.oathReturn) {sk.oathBlocked=(sk.oathBlocked||0)+oathBlock;sk.oathReturnUntil=sk.undyingUntil;}
       if (shield>0&&amount>0) {sk.absorbed=(sk.absorbed||0)+Math.round(amount*rules.incomingDamageScale(p));this.onResolveBlock(id,sk,mod,now);}
@@ -1823,6 +1828,7 @@ const methods={
       }
       sk.flags.rainbowProc=pick+1;
     }
+    factor*=this.batch30Strike(player,sk,mod,e,ctx,now);
     if (own.comboRhythm&&ctx.main) {
       const seen=sk.rhythmAt||(sk.rhythmAt=new Map()),last=seen.get(e.id);
       if (last!==undefined&&now-last<=V.comboRhythm.windowMs) sk.flags.rhythm=(sk.flags.rhythm||0)+1;
@@ -1963,6 +1969,7 @@ const methods={
     }
     if (sk&&own.endlessCombo&&info.sword) this.comboStep(attacker,credit,mod,sk,now);
     amount=this.batch28Hit(e,amount,credit,mod,now);
+    amount=this.batch30Hit(e,amount,credit,mod,now);
     return Math.max(1,Math.round(amount));
   },
   // 치유 방해: part of what a healer restores in its allies flows to the nearest knight.

@@ -142,7 +142,7 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal'];
+const SWORD_AUGS=['eyeOfTyphoon','circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
@@ -223,7 +223,7 @@ function swordTuning(player,mod,s,now,speed) {
     if (s.fidSince) t.spin+=Math.min(v.maxStacks,Math.floor((now-s.fidSince)/v.stepMs))*v.spin;
   }
   if (own.emptyHandWeight&&boomerangOut(player,now)) {t.spin+=V.emptyHandWeight.spin;t.flags.boomDmg=true;}
-  if (own.circleMove||own.orbitMove) {
+  if (own.circleMove||own.orbitMove||own.eyeOfTyphoon) {
     const dtS=Math.min(.2,Math.max(.001,(now-(s.moveTurnAt||now))/1000));
     s.moveTurnAt=now;
     let turn=0;
@@ -244,6 +244,13 @@ function swordTuning(player,mod,s,now,speed) {
       }
       if (now-(s.cirTouch||0)>v.resetMs) {s.cirStacks=0;s.cirAcc=0;}
       t.spin+=(s.cirStacks||0)*v.spin;
+    }
+    if (own.eyeOfTyphoon) {
+      const v=V.eyeOfTyphoon,log=s.typhoonLog||(s.typhoonLog=[]);
+      if (turn!==0) log.push({at:now,turn});
+      while (log.length&&now-log[0].at>v.windowMs) log.shift();
+      if (Math.abs(log.reduce((sum,x)=>sum+x.turn,0))>=TAU) {s.typhoonToken=(s.typhoonToken||0)+1;log.length=0;}
+      t.flags.typhoonToken=s.typhoonToken||0;
     }
     if (own.orbitMove) {
       const v=V.orbitMove;
