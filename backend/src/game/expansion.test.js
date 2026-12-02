@@ -52,14 +52,18 @@ test('delayed areas arm on time, ticking areas tick, and statuses slow or root e
  b.attack({...q,bursts:[cast('freezeWave')]},1000);b.step([q],1020);
  assert.ok(f.stunUntil>1500,'rooted');assert.equal(b.skillSpeedFactor(f,1300),0);assert.ok(b.skillSpeedFactor(f,2500)<1,'then slowed');
 });
-test('saw throw lands on contact and fits seven hits between landing and expiration',()=>{
+test('saw throw lands on center alignment and fits seven hits between landing and expiration',()=>{
  const a=arena(),p=pl(['sawThrow','giant','accel','thrust'],['xQ10']),target=foe(a,p,0,0);
- target.fixed=true;target.y=-(90+70+target.r);
+ target.fixed=true;target.y=-180;
  const spec=rules.specFor('sawThrow',p.augments),saw=spec.fx.find(f=>f.tag==='saw'),B=rules.stats(1,[]).damage;
  const tick=Math.round(B*saw.power),boom=Math.round(B*rules.AUGMENT_VALS.xQ10.power);
  a.attack({...p,bursts:[cast('sawThrow')]},900);
+ a.stepSkills([p],950,.1);
+ assert.equal(target.hp,1000,'does not stop early on outer-edge touch');
  a.stepSkills([p],1000,.1);
- assert.equal(target.hp,1000-tick,'first hit on contact at the end of a flight step');
+ const landedSaw=a.zones.find(z=>z.tag==='saw');
+ assert.ok(landedSaw&&landedSaw.landed&&landedSaw.y===target.y,'lands at enemy center');
+ assert.equal(target.hp,1000-tick,'first hit on center-aligned landing');
  for(let k=1;k<saw.ticks;k++){
   const time=1000+k*saw.every;
   const hp=target.hp;

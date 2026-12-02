@@ -71,12 +71,14 @@ const methods={
       const v=V.crossNeedleBurst,pt=ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160},base=Math.atan2(ctx.dy,ctx.dx);
       for (let i=0;i<v.count;i++) add('crossNeedleBurst',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
     }
-    if (skill==='needleRain'&&own.returningNeedles) {
+    if (skill==='needleRain'&&own.returningNeedles&&!ctx.downpour) {
       const v=V.returningNeedles,base=Math.atan2(ctx.dy,ctx.dx);
+      const dmgMult=(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1);
+      const backPower=Math.round(v.power*dmgMult*1000)/1000;
       for (const f of rules.specFor('needleRain',Object.keys(own)).fx) {
         if (f.t!=='hit'||!f.len) continue;
         const a=base+(f.angle||0);
-        add('returningNeedles',{shape:'line',at:'self',len:f.len,w:f.w,delay:(f.delay||0)+v.delayMs,power:v.power,tag:'needleBack'},{x:ctx.pos.x+Math.cos(a)*f.len,y:ctx.pos.y+Math.sin(a)*f.len,angle:a+Math.PI});
+        this.addZone(ctx,'needleRain',{shape:'line',at:'self',len:f.len,w:f.w,delay:(f.delay||0)+v.delayMs,power:backPower,tag:'needleBack'},{aug:true,x:ctx.pos.x+Math.cos(a)*f.len,y:ctx.pos.y+Math.sin(a)*f.len,angle:a+Math.PI});
       }
     }
   },

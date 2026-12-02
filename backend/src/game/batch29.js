@@ -39,51 +39,19 @@ exports.install = function(EnemyArena) {
       }
       if (skill === 'needleRain' && own.russianNeedles && out.length) {
         const v = V.russianNeedles;
-        const extra = Math.max(1, v.extraNeedles || 1);
         const clone = out.map(f => Object.assign({}, f));
-        const base = clone[0];
-        for (let i = 0; i < extra; i++) {
-          clone.push(Object.assign({}, base, { angle: (base.angle || 0) + (clone.length % 2 === 0 ? 1 : -1) * 0.14 * (i + 1), delay: clone.length * 100, tag: `russianExtra${i}` }));
-        }
-        const pick = Math.floor(this.random() * clone.length);
-        clone[pick] = Object.assign({}, clone[pick], {
-          power: (clone[pick].power || 0.4) * v.specialDamage,
-          status: Object.assign({}, clone[pick].status || {}, { stun: v.stunMs }),
-          tag: 'russianSpecial',
-        });
-        out = clone;
-        sk.flags.russianNeedles = 1;
-      }
-      if (skill === 'boomerang' && own.wildBoomerang && out.length) {
-        const v = V.wildBoomerang;
-        const pick = Math.floor(this.random() * 3);
-        const clone = out.map(f => Object.assign({}, f));
-        if (pick === 0) {
-          clone.forEach(f => {
-            f.power = (f.power || 1.5) * v.goldDamage;
-            f.tag = 'wildBoomGold';
-            f.goldDrop = { xp: v.goldCrystalXp, max: v.goldMaxCrystals };
+        const picks = Math.max(1, Math.floor(clone.length / Math.max(1, v.perNeedles || 6)));
+        const pool = clone.map((_, i) => i);
+        for (let p = 0; p < picks && pool.length; p++) {
+          const idx = pool.splice(Math.floor(this.random() * pool.length), 1)[0];
+          clone[idx] = Object.assign({}, clone[idx], {
+            power: (clone[idx].power || 0.4) * v.specialDamage,
+            status: Object.assign({}, clone[idx].status || {}, { stun: v.stunMs }),
+            russianSpecial: true,
           });
-          sk.flags.wildBoomerang = 'gold';
-        } else if (pick === 1) {
-          clone.forEach(f => {
-            f.w = Math.round((f.w || 40) * v.giantSize);
-            f.r = Math.round((f.r || 32) * v.giantSize);
-            f.status = Object.assign({}, f.status || {}, { stun: v.giantStunMs });
-            f.tag = 'wildBoomGiant';
-          });
-          sk.flags.wildBoomerang = 'giant';
-        } else {
-          clone.forEach(f => {
-            f.w = Math.round((f.w || 40) * v.dudSize);
-            f.r = Math.round((f.r || 32) * v.dudSize);
-            f.tag = 'wildBoomDud';
-          });
-          const cd = rules.specFor('boomerang', ctx.player.augments)?.cooldown || 2500;
-          this.shaveCooldowns(ctx, Math.round(cd * v.dudRefund), 'boomerang');
-          sk.flags.wildBoomerang = 'dud';
         }
         out = clone;
+        sk.flags.russianNeedles = picks;
       }
       return out;
     },
@@ -91,6 +59,17 @@ exports.install = function(EnemyArena) {
     batch29Tail(ctx, skill) {
       const { mod, sk, now } = ctx;
       const own = mod.own || {};
+      if (skill === 'boomerang' && own.wildBoomerang && !ctx.copy && !ctx.source) {
+        const v = V.wildBoomerang;
+        const valid = ['gold', 'giant', 'dud'];
+        const mode = valid.includes(ctx.burst && ctx.burst.wild) ? ctx.burst.wild : valid[Math.floor(this.random() * 3)];
+        sk.wildBoom = { mode, dropped: 0 };
+        sk.flags.wildBoomerang = mode;
+        if (mode === 'dud') {
+          const cd = (rules.SKILLS.find(s => s.id === 'boomerang')?.cooldown || 4000) * mod.boomerangCooldown * mod.hasteCooldown;
+          sk.castAt.boomerang = Math.min(sk.castAt.boomerang || now, now - Math.round(cd * v.dudRefund));
+        }
+      }
       if (!ctx.copy && !ctx.source && (mod.synergy?.anomaly || 0) >= 4) {
         sk.lastAnomalyCtx = { at: now, x: ctx.pos.x, y: ctx.pos.y, dx: ctx.dx, dy: ctx.dy, shape: 'circle', r: 165 };
       }

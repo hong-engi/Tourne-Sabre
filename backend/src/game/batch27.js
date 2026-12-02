@@ -144,7 +144,7 @@ const methods={
     z.landed=false;z.flight=null;z.ticksLeft=0;z.until=now;
     this.zones.push(thrown);
   },
-  // 미끼 포탑 전환: a broken decoy leaves a short-lived sword turret.
+  // 인형 포탑 전환: a broken decoy leaves a short-lived sword turret.
   batch27DecoyTurret(d,owner,mod,now){
     const v=V.comboDecoyTurret,id=d.owner,st=this.attackState.get(id),sk=st&&st.sk;
     if (!sk) return;

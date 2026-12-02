@@ -47,7 +47,7 @@ export function QuitControl({onQuit, beforeQuit}) {
   </span>;
 }
 
-function PausePanel({onResume, onQuit, paused = true, augments = [], spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange}) {
+function PausePanel({onResume, onQuit, paused = true, augments = [], augmentProgress, lostAugments, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange}) {
   const resumeRef = useRef(null);
   useEffect(() => {
     const onKey = e => {
@@ -69,7 +69,7 @@ function PausePanel({onResume, onQuit, paused = true, augments = [], spellAuto, 
       {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
       {augments.length > 0 && <div className="pause-memo-augments">
         <h3>내 증강</h3>
-        <OwnedAugments owned={augments}/>
+        <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments}/>
       </div>}
       <div className="pause-memo-actions">
         <QuitControl onQuit={onQuit}/>
@@ -79,7 +79,7 @@ function PausePanel({onResume, onQuit, paused = true, augments = [], spellAuto, 
   </div>;
 }
 
-function MemoPanel({onSave, onResume, onQuit, listen = false, paused = true, context, augments = [], spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange}) {
+function MemoPanel({onSave, onResume, onQuit, listen = false, paused = true, context, augments = [], augmentProgress, lostAugments, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange}) {
   const [text, setText] = useState('');
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);
@@ -219,7 +219,7 @@ function MemoPanel({onSave, onResume, onQuit, listen = false, paused = true, con
       {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
       {paused && augments.length > 0 && <div className="pause-memo-augments">
         <h3>내 증강</h3>
-        <OwnedAugments owned={augments}/>
+        <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments}/>
       </div>}
       <textarea
         ref={textRef}

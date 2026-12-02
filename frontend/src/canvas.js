@@ -8,6 +8,7 @@ import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {API_ORIGIN} from './apiConfig';
 import {reloadIfUpdated} from './updates';
+import augmentProgress from './augmentProgress';
 const {offerCount,LEARN_PREFIX,DEFAULT_SPELLS,DEFAULT_SKILLS,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
@@ -204,12 +205,14 @@ export default function Canvas({myref, onStatus}) {
     if (resizeObserver) resizeObserver.observe(canvas);
     const status = setInterval(() => {
       const sNow = map.serverNow();
-      const elapsed=player?Math.max(0,performance.now()-(player.skills.bonusSkillsAt||performance.now())):0;
+      const now = performance.now();
+      const elapsed=player?Math.max(0,now-(player.skills.bonusSkillsAt||now)):0;
       const bonusSkills=player&&Array.isArray(player.skills.bonusSkills)?player.skills.bonusSkills.map(bs=>({...bs,remaining:bs.active?0:Math.max(0,(bs.remaining||0)-elapsed),activeRemaining:bs.active?Math.max(0,(bs.activeRemaining||0)-elapsed):0})):[];
       onStatus(player ? {
         name: player.name, hp: player.hp, hpmax: player.hpmax, xp: player.xp, lv: player.lv,
-        skills: skillSnapshot(player, performance.now()), bonusSkills, direction: player.skills.direction,
+        skills: skillSnapshot(player, now), bonusSkills, direction: player.skills.direction,
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
+        augmentProgress: augmentProgress(player, now), lostAugments: player.lostAugments,
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
         manualPaused: !!player.manualPaused && !map.sharedArena(player.id),
         augmentOffer: player.augmentOffer || null, spells: player.spells, threat: map.threat,

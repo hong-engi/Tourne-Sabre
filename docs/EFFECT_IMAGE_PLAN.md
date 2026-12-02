@@ -849,6 +849,248 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 여명의 용광로 · `dawnForge` | 공용 검·보호막·불꽃/파열 재사용 |
 | 혼돈의 합주 · `chaosConcert` | 발생하는 기존 공격 소재 재사용 |
 
+## 상단 바 증강 아이콘
+
+2026-12-02 · 보유 증강의 자동 발동과 플레이어 단위 조건부 발동·충전을 상단 바에서 표시할 때 사용할 아트입니다. 독립 슬롯의 실루엣은 32×32픽셀 정지 아이콘으로 준비합니다. 기존 그림이 명확한 경우 정지 프레임을 뽑거나 색과 슬롯 표식을 보강해 사용합니다. 아래의 기존 PNG 경로는 `frontend/src/assets/pixel/` 기준입니다.
+
+- 자동 발동 108종 중 새로 등록한 39종과 기존 소재·제작 요청을 재사용하는 69종입니다.
+- 조건부 발동·충전 후보 중 새로 등록한 39종과 기존 소재를 재사용하는 44종입니다. 수호 구슬, 구슬 성좌, 별무리 사격은 하나의 충전 아이콘을 공유합니다.
+- 시너지 아이콘은 기존 문장과 등록된 제작 요청을 활용합니다. 발동이 두 가지인 변칙과 검의 공명은 같은 문장을 공유하고 슬롯 표시로 구분합니다.
+- 대상마다 따로 도는 대기시간과 활성 스킬·장판의 피해 틱은 개별 아이콘 요청에서 제외했습니다.
+
+### 제작 대기 · 자동 발동
+
+| 증강 | Web UI 항목 |
+| --- | --- |
+| 시간 정지 · `timeStop` | [224-augment-hud-time-stop](http://127.0.0.1:3003/#224-augment-hud-time-stop) |
+| 고무고무 팔 · `elasticArm` | [225-augment-hud-elastic-arm](http://127.0.0.1:3003/#225-augment-hud-elastic-arm) |
+| 레이저 포인터 · `laserPointer` | [226-augment-hud-laser-pointer](http://127.0.0.1:3003/#226-augment-hud-laser-pointer) |
+| 파멸의 룰렛 · `doomRoulette` | [227-augment-hud-doom-roulette](http://127.0.0.1:3003/#227-augment-hud-doom-roulette) |
+| 중력 반전 · `gravityFlip` | [228-augment-hud-gravity-flip](http://127.0.0.1:3003/#228-augment-hud-gravity-flip) |
+| 중력 장난감 · `gravityToy` | [229-augment-hud-gravity-toy](http://127.0.0.1:3003/#229-augment-hud-gravity-toy) |
+| 거울 방 · `mirrorRoom` | [230-augment-hud-mirror-room](http://127.0.0.1:3003/#230-augment-hud-mirror-room) |
+| 체력바 교환 · `hpSwap` | [231-augment-hud-hp-swap](http://127.0.0.1:3003/#231-augment-hud-hp-swap) |
+| 디스코 볼 · `discoBall` | [232-augment-hud-disco-ball](http://127.0.0.1:3003/#232-augment-hud-disco-ball) |
+| 원소 술사 · `elementalist` | [233-augment-hud-elementalist](http://127.0.0.1:3003/#233-augment-hud-elementalist) |
+| 드래곤 브레스 · `dragonBreath` | [234-augment-hud-dragon-breath](http://127.0.0.1:3003/#234-augment-hud-dragon-breath) |
+| 무작위 증강 체험 · `randomAugmentTrial` | [235-augment-hud-random-augment-trial](http://127.0.0.1:3003/#235-augment-hud-random-augment-trial) |
+| 스킬 룰렛 · `skillRoulette` | [236-augment-hud-skill-roulette](http://127.0.0.1:3003/#236-augment-hud-skill-roulette) |
+| 보스 러시 · `bossRush` | [237-augment-hud-boss-rush](http://127.0.0.1:3003/#237-augment-hud-boss-rush) |
+| 빛의 속도로 베기 · `lightspeedSlash` | [238-augment-hud-lightspeed-slash](http://127.0.0.1:3003/#238-augment-hud-lightspeed-slash) |
+| 자폭 위성 · `suicideSatellite` | [239-augment-hud-suicide-satellite](http://127.0.0.1:3003/#239-augment-hud-suicide-satellite) |
+| 파워 존 · `powerZone` | [240-augment-hud-power-zone](http://127.0.0.1:3003/#240-augment-hud-power-zone) |
+| 실시간 교체 · `spellSwapper` | [241-augment-hud-spell-swapper](http://127.0.0.1:3003/#241-augment-hud-spell-swapper) |
+| 보스 변신 · `bossTransform` | [242-augment-hud-boss-transform](http://127.0.0.1:3003/#242-augment-hud-boss-transform) |
+| 미니 게임 · `ringMiniGame` | [243-augment-hud-ring-mini-game](http://127.0.0.1:3003/#243-augment-hud-ring-mini-game) |
+| 스킬 복사기 · `skillCopier` | [244-augment-hud-skill-copier](http://127.0.0.1:3003/#244-augment-hud-skill-copier) |
+| 그림자 군단 · `shadowLegion` | [245-augment-hud-shadow-legion](http://127.0.0.1:3003/#245-augment-hud-shadow-legion) |
+| 혼돈의 검 · `chaosBlade` | [246-augment-hud-chaos-blade](http://127.0.0.1:3003/#246-augment-hud-chaos-blade) |
+| 더블 오어 낫싱 · `doubleOrNothing` | [247-augment-hud-double-or-nothing](http://127.0.0.1:3003/#247-augment-hud-double-or-nothing) |
+| 황금 양면 동전 · `goldenCoinFlip` | [248-augment-hud-golden-coin-flip](http://127.0.0.1:3003/#248-augment-hud-golden-coin-flip) |
+| 카지노 로얄 · `casinoRoyale` | [249-augment-hud-casino-royale](http://127.0.0.1:3003/#249-augment-hud-casino-royale) |
+| 무한의 검제 · `unlimitedBladeWorks` | [250-augment-hud-unlimited-blade-works](http://127.0.0.1:3003/#250-augment-hud-unlimited-blade-works) |
+| 영혼 결속 · `soulBond` | [251-augment-hud-soul-bond](http://127.0.0.1:3003/#251-augment-hud-soul-bond) |
+| 미래에서 빌린 힘 · `borrowedPower` | [252-augment-hud-borrowed-power](http://127.0.0.1:3003/#252-augment-hud-borrowed-power) |
+| 검집의 여유 · `sheath` | [253-augment-hud-sheath](http://127.0.0.1:3003/#253-augment-hud-sheath) |
+| 기어 변속 · `gearShift` | [254-augment-hud-gear-shift](http://127.0.0.1:3003/#254-augment-hud-gear-shift) |
+| 검들의 합창 · `swordChorus` | [255-augment-hud-sword-chorus](http://127.0.0.1:3003/#255-augment-hud-sword-chorus) |
+| 검의 산책 · `bladeWalk` | [256-augment-hud-blade-walk](http://127.0.0.1:3003/#256-augment-hud-blade-walk) |
+| 볼링공 변신 · `bowlingBall` | [257-augment-hud-bowling-ball](http://127.0.0.1:3003/#257-augment-hud-bowling-ball) |
+| 주사위 검술 · `diceSword` | [258-augment-hud-dice-sword](http://127.0.0.1:3003/#258-augment-hud-dice-sword) |
+| 무한 검집 · `endlessScabbard` | [259-augment-hud-endless-scabbard](http://127.0.0.1:3003/#259-augment-hud-endless-scabbard) |
+| 기계식 태엽 검 · `windupClockBlade` | [260-augment-hud-windup-clock-blade](http://127.0.0.1:3003/#260-augment-hud-windup-clock-blade) |
+| 무한 공방의 심장 · `workshopHeart` | [261-augment-hud-workshop-heart](http://127.0.0.1:3003/#261-augment-hud-workshop-heart) |
+| 저축된 마나 · `savedMana` | [262-augment-hud-saved-mana](http://127.0.0.1:3003/#262-augment-hud-saved-mana) |
+
+### 제작 대기 · 조건부 발동과 충전
+
+| 증강 | Web UI 항목 |
+| --- | --- |
+| 무게 중심 · `balance` | [263-augment-hud-balance](http://127.0.0.1:3003/#263-augment-hud-balance) |
+| 어리둥절 · `bewildered` | [264-augment-hud-bewildered](http://127.0.0.1:3003/#264-augment-hud-bewildered) |
+| 피의 방패 · `bloodShield` | [265-augment-hud-blood-shield](http://127.0.0.1:3003/#265-augment-hud-blood-shield) |
+| 피의 폭풍 · `bloodStorm` | [266-augment-hud-blood-storm](http://127.0.0.1:3003/#266-augment-hud-blood-storm) |
+| 혼돈의 합주 · `chaosConcert` | [267-augment-hud-chaos-concert](http://127.0.0.1:3003/#267-augment-hud-chaos-concert) |
+| 콤보 마스터 · `comboMaster` | [268-augment-hud-combo-master](http://127.0.0.1:3003/#268-augment-hud-combo-master) |
+| 충돌 반사 검 · `contactCounterBlade` | [269-augment-hud-contact-counter-blade](http://127.0.0.1:3003/#269-augment-hud-contact-counter-blade) |
+| 여명의 용광로 · `dawnForge` | [270-augment-hud-dawn-forge](http://127.0.0.1:3003/#270-augment-hud-dawn-forge) |
+| 죽음의 도미노 · `deathDomino` | [271-augment-hud-death-domino](http://127.0.0.1:3003/#271-augment-hud-death-domino) |
+| 지연된 파국 · `doom` | [272-augment-hud-doom](http://127.0.0.1:3003/#272-augment-hud-doom) |
+| 역류하는 원소 · `elementReverse` | [273-augment-hud-element-reverse](http://127.0.0.1:3003/#273-augment-hud-element-reverse) |
+| 끝나지 않는 검무 · `endlessDance` | [274-augment-hud-endless-dance](http://127.0.0.1:3003/#274-augment-hud-endless-dance) |
+| 네 가지 호흡 · `fourBreaths` | [275-augment-hud-four-breaths](http://127.0.0.1:3003/#275-augment-hud-four-breaths) |
+| 빗겨 맞히기 · `glance` | [276-augment-hud-glance](http://127.0.0.1:3003/#276-augment-hud-glance) |
+| 원한 · `grudge` | [277-augment-hud-grudge](http://127.0.0.1:3003/#277-augment-hud-grudge) |
+| 처치 연쇄 반응 · `killChain` | [278-augment-hud-kill-chain](http://127.0.0.1:3003/#278-augment-hud-kill-chain) |
+| 전투 회피 · `nearMiss` | [279-augment-hud-near-miss](http://127.0.0.1:3003/#279-augment-hud-near-miss) |
+| 칼날 성운 · `nebula` | [280-augment-hud-nebula](http://127.0.0.1:3003/#280-augment-hud-nebula) |
+| 평화주의자의 역습 · `pacifistCounter` | [281-augment-hud-pacifist-counter](http://127.0.0.1:3003/#281-augment-hud-pacifist-counter) |
+| 기세 축적 · `risingFervor` | [282-augment-hud-rising-fervor](http://127.0.0.1:3003/#282-augment-hud-rising-fervor) |
+| 상처 수집가 · `scarCollector` | [283-augment-hud-scar-collector](http://127.0.0.1:3003/#283-augment-hud-scar-collector) |
+| 즉석 복권 · `scratchTicket` | [284-augment-hud-scratch-ticket](http://127.0.0.1:3003/#284-augment-hud-scratch-ticket) |
+| 자폭 버튼 · `selfDestruct` | [285-augment-hud-self-destruct](http://127.0.0.1:3003/#285-augment-hud-self-destruct) |
+| 타임 루프 · `timeLoop` | [286-augment-hud-time-loop](http://127.0.0.1:3003/#286-augment-hud-time-loop) |
+| 아픈 만큼 단단하게 · `toughen` | [287-augment-hud-toughen](http://127.0.0.1:3003/#287-augment-hud-toughen) |
+| 회전의 경제 · `turnEconomy` | [288-augment-hud-turn-economy](http://127.0.0.1:3003/#288-augment-hud-turn-economy) |
+| 조커 주문 · `wildCardSpell` | [289-augment-hud-wild-card-spell](http://127.0.0.1:3003/#289-augment-hud-wild-card-spell) |
+| 일격 필살 · `oneStrikeKill` | [290-augment-hud-one-strike-kill](http://127.0.0.1:3003/#290-augment-hud-one-strike-kill) |
+| 역순 연쇄 초기화 · `reverseChainReset` | [291-augment-hud-reverse-chain-reset](http://127.0.0.1:3003/#291-augment-hud-reverse-chain-reset) |
+| 잭팟 폭주 · `jackpotOverdrive` | [292-augment-hud-jackpot-overdrive](http://127.0.0.1:3003/#292-augment-hud-jackpot-overdrive) |
+| 지우개 검 · `eraserSword` | [293-augment-hud-eraser-sword](http://127.0.0.1:3003/#293-augment-hud-eraser-sword) |
+| 줄타기 · `tightrope` | [294-augment-hud-tightrope](http://127.0.0.1:3003/#294-augment-hud-tightrope) |
+| 분신 스왑 · `cloneSwap` | [295-augment-hud-clone-swap](http://127.0.0.1:3003/#295-augment-hud-clone-swap) |
+| 바닥 그림 · `floorDrawing` | [296-augment-hud-floor-drawing](http://127.0.0.1:3003/#296-augment-hud-floor-drawing) |
+| 발 떼는 순간 · `stepOffBlade` | [297-augment-hud-step-off-blade](http://127.0.0.1:3003/#297-augment-hud-step-off-blade) |
+| 일제 사격 · `volleyCast` | [298-augment-hud-volley-cast](http://127.0.0.1:3003/#298-augment-hud-volley-cast) |
+| 유리 대포의 극치 · `glassCannonApex` | [299-augment-hud-glass-cannon-apex](http://127.0.0.1:3003/#299-augment-hud-glass-cannon-apex) |
+| 한 방 승부 · `oneShotDuel` | [300-augment-hud-one-shot-duel](http://127.0.0.1:3003/#300-augment-hud-one-shot-duel) |
+| 벼랑 끝 포효 · `brinkRoar` | [301-augment-hud-brink-roar](http://127.0.0.1:3003/#301-augment-hud-brink-roar) |
+
+### 기존 소재 · 자동 발동
+
+| 효과 | 기존 소재 또는 제작 요청 | 활용 방식 |
+| --- | --- | --- |
+| 수호 성역 · `sanctuary` | `skills/sanctuary.png` | 실루엣 재사용 |
+| 검우 · `bladeRain` | `skills/blade-rain.png` | 실루엣 재사용 |
+| 중력 우물 · `gravityWell` | `skills/gravity-well.png` | 실루엣 재사용 |
+| 집행 원 · `execCircle` | `skills/exec-circle.png` | 실루엣 재사용 |
+| 시간 정원 · `timeGarden` | `skills/time-garden.png` | 실루엣 재사용 |
+| 전투 깃발 · `warBanner` | `skills/war-banner.png` | 실루엣 재사용 |
+| 전방위 칼날 · `bladeRing` | `effects/36-sword-wall-prison.png` | 실루엣 재사용 |
+| 검왕의 행진 · `kingsMarch` | `skills/kings-march.png` | 실루엣 재사용 |
+| 칼날 비 · `bladeFall` | `effects/31-meteor-sword-fall.png` | 낙하 중인 검 한 프레임 |
+| 폭탄광 · `bombMania` | `effects/05-bomb-explosion.png` | 폭발 중심 프레임 |
+| 유성 낙하 · `meteorFall` | `effects/42-meteor-rock.png` | 유성 본체 프레임 |
+| 파동 발사 · `waveShot` | `effects/crescent.png` | 실루엣 재사용 |
+| 도발의 깃발 · `tauntFlag` | `banner-flag.png` | 적을 유인하는 깃발 실루엣 |
+| 거울 세계 · `mirrorWorld` | `skills/afterimage.png` | 실루엣 재사용 |
+| 차원문 · `portal` | `effects/81-dimensional-portal.png` | 실루엣 재사용 |
+| 칼날의 비 · `bladeShards` | `effects/37-giant-sword-shards.png` | 실루엣 재사용 |
+| 천벌 · `heavenSmite` | `effects/87-holy-light-sword.png` | 금빛 검을 칼끝이 아래로 향하게 배치 |
+| 무한 동결 · `endlessFreeze` | `skills/freeze-wave.png` | 실루엣 재사용 |
+| 보스 친구 · `miniBossFriend` | `effects/29-mini-sword-saint.png` | 실루엣 재사용 |
+| 도박사의 상자 · `gamblerChest` | `effects/32-gambler-chest.png` | 실루엣 재사용 |
+| 적 내분 · `enemyInfighting` | `effects/125-infighting-mark-pixel-redraw.png` | 실루엣 재사용 |
+| 거대 돌덩이 소환 · `giantBoulder` | `effects/40-giant-boulder.png` | 실루엣 재사용 |
+| 랜덤 박스 중독 · `mysteryBoxAddict` | `effects/44-mystery-box.png` | 실루엣 재사용 |
+| 차원 방패 · `dimShield` | `skills/mirror-shield.png` | 차원문 중심색을 써서 거울 방패 계열로 구분 |
+| 강아지 산책 · `dogWalk` | `effects/45-dog-walk.png` | 실루엣 재사용 |
+| 자판기 소환 · `vendingMachine` | `effects/52-vending-machine.png` | 실루엣 재사용 |
+| 유령 선단 · `ghostFleet` | `effects/127-ghost-fleet-pixel-redraw.png` | 실루엣 재사용 |
+| 폭탄 배달부 · `bombCourier` | `effects/56-bomb-courier.png` | 실루엣 재사용 |
+| 거대 선인장 · `giantCactus` | `effects/47-giant-cactus.png` | 실루엣 재사용 |
+| UFO 납치 · `ufoAbduct` | `effects/48-ufo-abduct.png` | 실루엣 재사용 |
+| 지렁이 대행진 · `wormMarch` | `effects/49-worm-march.png` | 실루엣 재사용 |
+| 해적의 보물지도 · `treasureMap` | `effects/82-treasure-map-mark.png` | 실루엣 재사용 |
+| 달의 검 · `moonBlade` | `effects/93-moon-blade-crescent.png` | 실루엣 재사용 |
+| 반전 궤도 · `reverseOrbit` | `skills/reverse.png` | 자동 역회전과 테두리 또는 작은 자동 발동 표식 구분 |
+| 사거리 무한 찌르기 · `infiniteThrust` | `skills/thrust.png` | 실루엣 재사용 |
+| 삼위일체 검 · `trinityBlades` | `synergies/58-synergy-sword-resonance.png` | 세 칼날과 공명 고리 실루엣 |
+| 자폭 배럴 · `explosiveBarrel` | `effects/98-explosive-barrel.png` | 실루엣 재사용 |
+| 무적의 종 · `invulnBell` | `effects/99-invuln-bell.png` | 실루엣 재사용 |
+| 점프대 · `jumpPad` | `effects/100-jump-pad.png` | 도약 발판 그룹의 정지 프레임 |
+| 거대화 패드 · `giantPad` | `effects/100-jump-pad.png` | 노란 거대화 발판 그룹의 정지 프레임 |
+| 그림자 덫 · `shadowTrap` | `effects/seed-trap.png` | 가시 덫 실루엣의 보라 계열 재색칠 |
+| 아군 말뚝 · `allyStake` | `stake.png` | 아군 말뚝 표시색 적용 |
+| 랜덤 버프 룰렛 · `buffRoulette` | 기존 미제작 요청 [214-buff-roulette-wheel](http://127.0.0.1:3003/#214-buff-roulette-wheel) | 실루엣 재사용 |
+| 운명의 동전 · `fateCoin` | 기존 미제작 요청 [215-fate-coin-flip](http://127.0.0.1:3003/#215-fate-coin-flip) | 동전 앞면의 정지 프레임 |
+| 고양이 소환 · `catSpirit` | `effects/41-cat-paw-slam.png` | 할퀴는 고양이 발이 드러나는 프레임 |
+| 에너지 드링크 · `energyDrink` | 기존 미제작 요청 [213-energy-drink-can](http://127.0.0.1:3003/#213-energy-drink-can) | 실루엣 재사용 |
+| 저주받은 20면체 · `cursedDice` | 기존 미제작 요청 [222-gambler-dice](http://127.0.0.1:3003/#222-gambler-dice) | 기존 요청의 20면체 구성 사용 |
+| 포탑의 시대 · `eraOfTurret` | `skills/turret.png` | 실루엣 재사용 |
+| 부메랑의 시대 · `eraOfBoomerang` | `skills/boomerang.png` | 실루엣 재사용 |
+| 벼락의 시대 · `eraOfSmite` | `skills/smite.png` | 실루엣 재사용 |
+| 톱날의 시대 · `eraOfSaw` | `skills/saw-throw.png` | 실루엣 재사용 |
+| 서리 갑주 · `frostMail` | `skills/frost-mail.png` | 실루엣 재사용 |
+| 혈인 · `bloodSeal` | `skills/blood-seal.png` | 실루엣 재사용 |
+| 무풍 지대 · `windlessZone` | `effects/119-deflect-impact-animation.png` | 튕겨 나가는 탄이 읽히는 프레임 |
+| 기계식 검 · `clockSaw` | `effects/80-clock-saw.png` | 실루엣 재사용 |
+| 사냥감 표식 · `preyMark` | `skills/mark-shot.png` | 실루엣 재사용 |
+| 점화 전염 · `igniteSpread` | `skills/ignite.png` | 점화 계열 표시를 공유하고 자동 발동 슬롯에서 구별 |
+| 별빛 폭발 · `devourerStar` | `effects/84-magical-girl-star.png` | 별 실루엣만 발췌해 청백색으로 조정 |
+| 중력장 · `gravity` | `effects/03-gravity-core.png` | 실루엣 재사용 |
+| 뇌신 · `stormLord` | `effects/06-smite-impact.png` | 낙뢰가 분명한 프레임 |
+| 피해량 저금통 · `damagePiggyBank` | `effects/89-coin-burst.png` | 수납 금화가 보이는 프레임 |
+| 보호막 몰빵 · `shieldDump` | `skills/barrier.png` | 실루엣 재사용 |
+| 자동 역회전 · `passiveReverse` | `skills/reverse.png` | 자동 발동 슬롯에서 재사용 |
+| 그치지 않는 비 · `endlessRain` | `skills/needle-rain.png` | 실루엣 재사용 |
+| 사방 베기 · `allRoundSlash` | `skills/accel.png` | 빠른 검 회전의 전용 아이콘 |
+| 부메랑 위성 · `boomerangSatellite` | `skills/boomerang.png` | 작은 위성점 추가 |
+| 부메랑 본체 · `boomerangMain` | `skills/boomerang.png` | 본체 검 표시를 추가 |
+| 가위바위보 검 · `rpsSword` | `effects/55-rps-weapons.png` | 망치와 대검 중 망치 프레임 사용 |
+| 유령 발걸음 · `ghostStep` | `skills/ghost.png` | 실루엣 재사용 |
+
+### 기존 소재 · 조건부 발동과 충전
+
+| 효과 | 기존 소재 또는 제작 요청 | 활용 방식 |
+| --- | --- | --- |
+| 블랙홀 칼끝 · `blackHoleTip` | `skills/gravity-well.png` | 중력 우물 모티브에 칼끝 표식만 추가 |
+| 연쇄 돌입 · `chainRush` | `skills/chain-rush.png` | 실루엣 재사용 |
+| 치명의 리듬 · `critRhythmCross` | `skills/cross-scar.png` | 치명 표식으로 자동 검흔과 구분 |
+| 연속 치명 · `critStreak` | `synergies/57-synergy-crit.png` | 치명타 효과군 문장 재사용 |
+| 드리프트 · `driftSpark` | `effects/114-rail-charge-sparks.png` | 불꽃이 한 곳으로 꺾이는 프레임 |
+| 메아리 검술 · `echoArt` | `skills/afterimage.png` | 동일한 동작이 반복되는 잔상 표현 |
+| 십자 검흔의 시대 · `eraOfCross` | `skills/cross-scar.png` | 실루엣 재사용 |
+| 피할 자리 · `escape` | `skills/retreat-gust.png` | 적을 밀치고 빠지는 방향이 같은 소재 |
+| 태풍의 중심 · `eyeOfTyphoon` | `effects/123-blade-tempest-swirl-pixel-redraw.png` | 실루엣 재사용 |
+| 빈틈 채우기 · `fillGap` | `skills/barrier.png` | 연속 시전 후 보호막 표시 |
+| 작은 서리 · `frostlet` | `effects/frost.png` | 작은 서리 파편 |
+| 수호령 · `guardianSpirit` | `effects/111-guardian-orb-core-animation.png` | 수호령이 떠오르는 맥동 프레임 |
+| 남겨진 열기 · `heatLeft` | `effects/09-local-flame.png` | 이동 후 남는 작은 불꽃 |
+| 벌집 건드리기 · `hornetNest` | `effects/46-hornet-nest.png` | 실루엣 재사용 |
+| 생명의 닻 · `lifeAnchor` | `skills/life-anchor.png` | 실루엣 재사용 |
+| 마법소녀 변신 · `magicalGirl` | `effects/103-magical-girl-heart.png` | 무적 상태의 고유 하트 투사체 |
+| 표식 연속 도약 · `markChainLeap` | `skills/mark-shot.png` | 눈표에 재사용 대기시간 감소 표시 |
+| 메테오 스텝 · `meteorStep` | `effects/31-meteor-sword-fall.png` | 발자국 쪽 낙하 소재 |
+| 거울 파편 · `mirrorShard` | `effects/glass.png` | 유리 파편이 갈라진 형태 |
+| 불굴의 맹세 · `oath` | `skills/oath.png` | 실루엣 재사용 |
+| 반동 회전 · `recoilSpin` | `skills/reverse.png` | 반동 발동 시 회전 방향 반전 |
+| 공명 종소리 · `resonanceBell` | `resobell.png` | 실루엣 재사용 |
+| 음파 공격 · `sonicBlast` | `effects/resonance-ripple-animation.png` | 음파 경계가 가장 또렷한 프레임 |
+| 공간 절단 · `spaceSlash` | `effects/126-space-rift-slash-pixel-redraw.png` | 실루엣 재사용 |
+| 보복 포화 · `thornCloak` | `skills/thorn-cloak.png` | 실루엣 재사용 |
+| 함정 역이용 · `trapReversal` | `effects/107-seed-trap-open-animation.png` | 덫이 열리는 프레임과 짧은 반전 표식 |
+| 반격 · `riposte` | `skills/parry-stance.png` | 실루엣 재사용 |
+| 직선 궤적 · `straightLunge` | `skills/thrust.png` | 실루엣 재사용 |
+| 중심 붕괴 · `collapse` | `effects/03-gravity-core.png` | 한 점으로 모이는 중심 프레임 |
+| 급선회 · `sharpTurn` | `skills/reverse.png` | 검 대신 이동 상태 표시를 덧붙임 |
+| 검벽의 시대 · `eraOfWall` | `skills/sword-wall.png` | 실루엣 재사용 |
+| 방패 위성 · `shieldSatellite` | `effects/92-shield-satellite.png` | 실루엣 재사용 |
+| 텔레포트 평타 · `teleportStrike` | `skills/blink.png` | 점멸 계열 시각을 재사용 |
+| 위성 투창 · `satelliteThrow` | `skills/boomerang.png` | 돌아오는 위성 검 표시와 투창 표시 |
+| 포탑 텔포 · `turretTeleport` | `skills/turret.png` | 포탑에 점멸 표시를 덧붙임 |
+| 지뢰 해체반 · `mineDefuser` | `effects/95-defused-mine.png` | 실루엣 재사용 |
+| 치명 폭발 · `critBurst` | `effects/15-critical-impact.png` | 치명 섬광 프레임 |
+| 수호 구슬 · `orb` | `effects/20-guardian-orb.png` | 실루엣 재사용 |
+| 구슬 성좌 · `orbPrism` | `effects/20-guardian-orb.png` | 수호 구슬의 강화와 충전을 같은 슬롯에서 표시 |
+| 별무리 사격 · `orbVolley` | `effects/20-guardian-orb.png` | 수호 구슬의 강화와 충전을 같은 슬롯에서 표시 |
+| 미니 방패 · `miniShield` | `skills/blade-veil.png` | 보호막 두 칸의 충전 표시와 함께 사용 |
+| 수호의 기운 · `guardianAura` | `skills/fortress.png` | 공격 차단 준비를 보호막 실루엣으로 표시 |
+| 도깨비불 호위 · `wispEscort` | `effects/83-wisp-escort.png` | 실루엣 재사용 |
+| 발도의 시대 · `eraOfIaido` | `skills/iaido.png` | 실루엣 재사용 |
+
+### 기존 소재 · 시너지
+
+| 효과 | 기존 소재 또는 제작 요청 | 활용 방식 |
+| --- | --- | --- |
+| 장난감 상자 · `toyBox` | 기존 미제작 요청 [217-synergy-toy](http://127.0.0.1:3003/#217-synergy-toy) | 실루엣 재사용 |
+| 운명의 주사위 · `fateDice` | 기존 미제작 요청 [216-synergy-gambler](http://127.0.0.1:3003/#216-synergy-gambler) | 실루엣 재사용 |
+| 글리치 잔상 · `glitchEcho` | 기존 미제작 요청 [218-synergy-anomaly](http://127.0.0.1:3003/#218-synergy-anomaly) | 잔상 상태는 슬롯 표시로 구분 |
+| 현실 글리치 · `realityGlitch` | 기존 미제작 요청 [218-synergy-anomaly](http://127.0.0.1:3003/#218-synergy-anomaly) | 현실 글리치 상태는 슬롯 표시로 구분 |
+| 만화 피버 · `cartoonFever` | 기존 미제작 요청 [219-synergy-cartoon](http://127.0.0.1:3003/#219-synergy-cartoon) | 실루엣 재사용 |
+| 공명 폭주 · `resonanceOverdrive` | `synergies/58-synergy-sword-resonance.png` | 실루엣 재사용 |
+| 빛의 검기 일제 발사 · `resonanceVolley` | `synergies/58-synergy-sword-resonance.png` | 일제 발사는 슬롯 표시로 구분 |
+| 총공격 호령 · `summonFrenzy` | `synergies/59-synergy-summoner.png` | 실루엣 재사용 |
+| 폭풍의 화신 · `spinOverdrive` | `synergies/60-synergy-spin-maniac.png` | 실루엣 재사용 |
+| 거신의 강림 · `titanGiant` | `synergies/62-synergy-titan.png` | 실루엣 재사용 |
+| 절대 지배 · `domBind` | `synergies/130-synergy-dominator-pixel-redraw.png` | 실루엣 재사용 |
+| 철벽 충전 · `ironCharge` | `synergies/67-synergy-resolve.png` | 실루엣 재사용 |
+| 치명 집중 · `critFocus` | `synergies/57-synergy-crit.png` | 실루엣 재사용 |
+| 바람 장막 · `windWard` | `synergies/61-synergy-speed-demon.png` | 실루엣 재사용 |
+| 생명 파동 · `lifeWave` | `synergies/68-synergy-immortal.png` | 실루엣 재사용 |
+| 만화경 모루 · `cartoonAnvil` | `effects/53-anvil-drop.png` | 실루엣 재사용 |
+| 도박사 경험치 결정 · `gamblerDrop` | `xp-gem.png` | 실루엣 재사용 |
+
 ## 가져온 이미지의 가공·검증 기준
 
 - 원본·실제 사용한 프롬프트를 별도 보존합니다. 웹에서 프롬프트를 수정했다면 수정본도 함께 전달합니다.

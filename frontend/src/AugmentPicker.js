@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
 import SkillStars from './SkillStars';
 import SynergyIcon from './synergyArt';
+import {percent as formatPercent} from './augmentProgress';
 const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
@@ -45,6 +46,49 @@ const abilities=new Map(rules.SKILLS.concat(rules.SPELLS).map(def=>[def.id,def])
 function cardSkills(a){
   if(a.learn)return [a.learn];
   return [].concat(a.requiresAll||a.requires||[]).filter(id=>abilities.has(id)).slice(0,2);
+}
+function stackedResult(a,count){
+  const vals=a.vals||{};
+  const parts=[];
+  const add=(label,key)=>{if(vals[key])parts.push(`${label} +${formatPercent(vals[key]*count)}`);};
+  switch(a.id){
+    case 'spin': add('검 회전 속도','speed'); break;
+    case 'haste': parts.push(`재사용 대기시간 ${formatPercent(1-(1-vals.cooldownCut)**count)} 감소`); break;
+    case 'length': add('검 길이','length'); break;
+    case 'reach':
+      add('찌르기 사거리','range');
+      parts.push(`찌르기 재사용 대기시간 ${formatPercent(1-(1-vals.cooldownCut)**count)} 감소`);
+      break;
+    case 'pierce':
+      add('찌르기 피해','damage');
+      parts.push(`찌르기 재사용 대기시간 ${formatPercent(1-(1-vals.cooldownCut)**count)} 감소`);
+      break;
+    case 'fleet': add('이동 속도','movement'); break;
+    case 'armor': parts.push(`받는 피해 ${formatPercent(1-(1-vals.damageCut)**count)} 감소`); break;
+    case 'longThrow':
+      add('부메랑 이동 거리','distance'); add('부메랑 크기','size');
+      parts.push(`부메랑 재사용 대기시간 ${formatPercent(1-(1-vals.cooldownCut)**count)} 감소`);
+      break;
+    case 'momentum':
+      add('돌진 베기 이동 거리','distance'); add('돌진 베기 피해','damage');
+      parts.push(`돌진 베기 재사용 대기시간 ${formatPercent(1-(1-vals.cooldownCut)**count)} 감소`);
+      break;
+    case 'vampire': parts.push(`처치 시 최대 체력의 ${formatPercent(vals.heal*count)} 회복`); break;
+    case 'keenEye': parts.push(`모든 공격 치명타 확률 +${formatPercent(vals.allChance*count)}`); break;
+    default: return `${count}스택`;
+  }
+  return parts.join(' · ');
+}
+function currentResult(a,count,augmentProgress){
+  if(!count)return '';
+  const live=augmentProgress?.[a.id];
+  if(live)return live;
+  const max=stackMax(a);
+  return max>1?stackedResult(a,Math.min(count,max)):'';
+}
+function descriptionWithCurrent(a,count,augmentProgress){
+  const result=currentResult(a,count,augmentProgress);
+  return result?`${a.description} (현재 ${result})`:a.description;
 }
 function isTouchUi(){
   if(typeof document!=='undefined'&&document.querySelector('.touch-ui'))return true;
@@ -154,8 +198,9 @@ export function SynergyBar({owned=[]}){
   </section>;
 }
 
-function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
+function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
   const tier=tierOf(augment.tier),count=rank(owned,augment.id);
+  const activeCount=Math.max(0,count-rank(lostAugments,augment.id));
   const syns=synergiesFor(augment.id);
   const max=stackMax(augment),ability=abilities.get(acquisition);
   const skillIds=ability?[ability.id]:cardSkills(augment);
@@ -216,7 +261,7 @@ function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier
     {triggers.length>0&&<span className="augment-card-triggers">
       {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}><SynergyIcon id={t.synergy.id} className="augment-trigger-icon"/>{t.synergy.name} {t.tier}세트!</span>)}
     </span>}
-    <span className="augment-card-description">{augment.description}</span>
+    <span className="augment-card-description">{descriptionWithCurrent(augment,max>1?activeCount:0,augmentProgress)}</span>
     <span className="augment-card-bottom">
       {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
       {!augment.learn&&<span className="augment-card-synergies">
@@ -230,11 +275,12 @@ function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier
 
 const ARROWS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 
-export function OwnedAugments({owned=[],compact=false}){
+export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAugments=[]}){
   const {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef}=useAnchoredPopup(300,140);
   const ownedAugments=owned.filter(id=>!String(id).startsWith(rules.LEARN_PREFIX));
   const list=[...new Set(ownedAugments)].map(find).filter(a=>a&&!a.learn);
   if(!list.length)return null;
+  const effectiveCount=a=>Math.max(0,rank(owned,a.id)-rank(lostAugments,a.id));
   const style=a=>({'--tier-color':tierOf(a.tier).color});
   const count=a=>{
     const max=stackMax(a);
@@ -268,7 +314,7 @@ export function OwnedAugments({owned=[],compact=false}){
             {shownSyns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
           </span>}
         </div>
-        <p className="augment-chip-popup-desc">{shown.description}</p>
+        <p className="augment-chip-popup-desc">{descriptionWithCurrent(shown,effectiveCount(shown),augmentProgress)}</p>
       </div>,document.body)}
     </section>;
   }
@@ -289,7 +335,7 @@ export function OwnedAugments({owned=[],compact=false}){
                 {syns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
               </span>}
             </span>
-            <span className="augment-owned-desc">{a.description}</span>
+            <span className="augment-owned-desc">{descriptionWithCurrent(a,effectiveCount(a),augmentProgress)}</span>
           </li>;
         })}</ul>
       </div>)}
@@ -359,7 +405,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
       const upgraded=offer.upgradedIndex===index;
       return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}`} key={id}>
-        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} disabled={busy} showTier={mixed||upgraded}
+        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy} showTier={mixed||upgraded}
           onClick={()=>run(()=>onChoose(id))}
           onSkillHover={handleSkillHover}
           onSkillLeave={()=>setSkillTip(null)}
@@ -398,7 +444,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
       {regular.length>0&&<h3>스킬·주문 획득</h3>}
       {renderChoices(acquisitions)}
     </section>}
-    {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0}/>}
+    {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}/>}
     {!pending&&!ownedAugments.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}
   </section>
   {skillTip&&!skillModal&&<div className={`augment-skill-tooltip${skillTip.above?' above':''}`} style={{left:skillTip.left,top:skillTip.top,'--tier-color':skillTip.color}} role="tooltip">

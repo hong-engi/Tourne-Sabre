@@ -54,7 +54,8 @@ function catalog(r){
     }
     if(a.id==='needleDownpour'){
       const base=spec('needleRain');
-      return {previewSkill:'needleRain',fx:Object.assign({},base,{fx:Array.from({length:sv.count},(_,i)=>O({at:'point',off:200+Math.floor(i/4)*90,side:(i%4-1.5)*100,r:sv.radius,delay:sv.delayMs+i*sv.staggerMs,power:sv.power,warn:true,tag:'meteorSword'}))})};
+      const total=base.fx.length+(sv.extraNeedles||0);
+      return {previewSkill:'needleRain',fx:Object.assign({},base,{fx:Array.from({length:total},(_,i)=>O({at:'point',off:200+Math.floor(i/4)*90,side:(i%4-1.5)*100,r:sv.radius,delay:sv.delayMs+i*sv.staggerMs,power:sv.power,warn:true,tag:'meteorSword'}))})};
     }
     if(a.id==='iaidoBlink'){
       const base=spec('iaido'),cut=base.fx[0];

@@ -178,7 +178,7 @@ class MapState {
     for(const o of this.orbs)if(o.pulled)pulled.set(o.id,o);
     this.orbs=Array.isArray(payload.orbs)?payload.orbs:[];
     this.orbsAt=at;
-    if(pulled.size)for(const o of this.orbs){const prev=pulled.get(o.id);if(prev){o.x=prev.x;o.y=prev.y;o.pulled=true;o.pullSpeed=prev.pullSpeed;}}
+    if(pulled.size)for(const o of this.orbs){const prev=pulled.get(o.id);if(prev){o.x=prev.x;o.y=prev.y;o.pulled=true;o.pullSpeed=prev.pullSpeed;if(prev.homing)o.homing=true;}}
     if(this.pendingOrbs.size){
       const live=new Set(this.orbs.map(o=>o.id));
       for(const id of this.pendingOrbs)if(!live.has(id))this.pendingOrbs.delete(id);

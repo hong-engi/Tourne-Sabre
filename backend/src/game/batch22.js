@@ -303,7 +303,7 @@ const methods={
     if (len<20) return;
     this.addZone(ctx,'blinkLightning',{shape:'line',at:'origin',len,w:v.width,power:v.power,once:true,tag:'blinkBolt'},{angle:Math.atan2(pos.y-origin.y,pos.x-origin.x),lightning:true,aug:true});
   },
-  // 미끼 스왑: the decoy and I trade places once.
+  // 인형 스왑: the decoy and I trade places once.
   batch22Swap(ctx){
     const {player,id,now,sk}=ctx;
     if (now-(sk.castAt.decoy??-Infinity)>=V.decoySwap.windowMs) return;

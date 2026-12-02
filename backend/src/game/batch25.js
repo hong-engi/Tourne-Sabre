@@ -5,6 +5,7 @@ const {modifiers}=rules;
 const SERVER_KEYS=['sawBleedStacks','sawBleedUntil'];
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const foe=e=>e.hp>0&&!e.part&&!e.parentId;
+const strongestCmp=pos=>(a,b)=>(b.tier==='boss'?3:b.tier==='elite'?2:1)-(a.tier==='boss'?3:a.tier==='elite'?2:1)||(b.hpmax||b.hp||0)-(a.hpmax||a.hp||0)||near(a,pos)-near(b,pos);
 
 function put(A,owner,skill,x,y,now,base,extra){
   const z=Object.assign({id:`z-${++A.sequence}`,owner,skill,shape:'circle',x,y,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+300,power:0,base,hitIds:new Set(),aug:true},extra);
@@ -14,12 +15,15 @@ function put(A,owner,skill,x,y,now,base,extra){
 }
 
 const methods={
-  // 유도 바늘: every needle picks its target when it fires, keeping its own fan offset.
+  // 유도 바늘 / 바늘비 집중: every needle picks its target when it fires, keeping its own fan offset.
   batch25Zone(z,ctx,f){
-    if (z.skill!=='needleRain'||ctx.source||!f.len||!ctx.mod||!ctx.mod.own.homingNeedles) return;
-    z.autoAim=V.homingNeedles.range;
+    if (z.skill!=='needleRain'||ctx.source||!f.len||!ctx.mod) return;
+    const own=ctx.mod.own;
+    if (!own.homingNeedles&&!own.needleFocus) return;
+    z.autoAim=Math.max(own.homingNeedles?V.homingNeedles.range:0,own.needleFocus?(f.len||420):0);
     z.followOwner=true;
-    z.aimOff=f.angle||0;
+    if (own.needleFocus) z.aimStrongest=true;
+    z.aimOff=own.homingNeedles&&own.needleCurtain?0:(f.angle||0);
   },
   // 바늘 폭우 counts casts and swaps the needles of every third one; 고요한 칼집 charges the next 발도.
   batch25Fx(ctx,skill,fx){
@@ -37,14 +41,28 @@ const methods={
   },
   batch25Tail(ctx,skill){
     if (ctx.source||!ctx.downpour||skill!=='needleRain') return;
-    const v=V.needleDownpour,pos=ctx.pos;
-    const t=this.enemies.filter(e=>foe(e)&&near(e,pos)<700+(e.r||0)).sort((a,b)=>near(a,pos)-near(b,pos))[0];
+    const v=V.needleDownpour,pos=ctx.pos,own=ctx.mod.own;
+    const spec=rules.specFor('needleRain',ctx.player.augments);
+    const baseN=spec&&spec.fx?spec.fx.filter(f=>f.t==='hit').length:5;
+    const total=baseN+(v.extraNeedles||0);
+    const dmgMult=(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1);
+    const specialSet=new Set();
+    if (own.russianNeedles) {
+      const picks=Math.max(1,Math.floor(total/Math.max(1,V.russianNeedles.perNeedles||6)));
+      const pool=Array.from({length:total},(_,i)=>i);
+      for (let p=0;p<picks&&pool.length;p++) specialSet.add(pool.splice(Math.floor(this.random()*pool.length),1)[0]);
+    }
+    const t=this.enemies.filter(e=>foe(e)&&near(e,pos)<700+(e.r||0)).sort(own.needleFocus?strongestCmp(pos):(a,b)=>near(a,pos)-near(b,pos))[0];
     const center=t?{x:t.x,y:t.y}:{x:pos.x+ctx.dx*300,y:pos.y+ctx.dy*300};
     const cap={counts:new Map(),max:v.maxHitsPerEnemy};
-    for (let i=0;i<v.count;i++) {
+    for (let i=0;i<total;i++) {
       const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius;
-      this.addZone(ctx,'meteorSlam',{shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:v.power,warn:true,tag:'meteorSword'},
-        {aug:true,x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d,cap});
+      const isLast=own.xQ07&&i===total-1,isSpecial=specialSet.has(i);
+      let pwr=(isLast?1.5:v.power)*dmgMult;
+      if (isSpecial) pwr*=V.russianNeedles.specialDamage;
+      const fx={shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:Math.round(pwr*1000)/1000,warn:true,tag:'meteorSword',red:isLast};
+      if (isSpecial) fx.status={stun:V.russianNeedles.stunMs};
+      this.addZone(ctx,'needleRain',fx,{aug:true,downpour:true,needleKey:`dp${i}`,x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d,cap});
     }
   },
   // 실 꿰기: needle hits tie up to a few enemies for a short while.
@@ -112,13 +130,15 @@ const methods={
   batch25Periodic(p,id,sk,mod,now,{ctxFor}){
     if (!mod.own.endlessRain) return;
     const v=V.endlessRain;
-    const t=this.enemies.filter(e=>foe(e)&&near(e,p)<v.range+(e.r||0)).sort((a,b)=>near(a,p)-near(b,p))[0];
+    const t=this.enemies.filter(e=>foe(e)&&near(e,p)<v.range+(e.r||0)).sort(mod.own.needleFocus?strongestCmp(p):(a,b)=>near(a,p)-near(b,p))[0];
     if (!t||now<(sk.icd.endlessRain||0)) return;
     sk.icd.endlessRain=now+v.intervalMs;
     sk.flags.rainSlow=v.intervalMs*2;
-    const ctx=ctxFor(),d=near(t,p)||1;
+    const ctx=ctxFor(),d=near(t,p)||1,own=mod.own;
     ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-    this.addZone(ctx,'needleRain',{shape:'line',at:'self',len:v.range,w:44,power:v.power,tag:'rainNeedle'},{aug:true,rain:true});
+    const rainLen=Math.round(v.range*(own.piercingNeedles?V.piercingNeedles.lenScale:1));
+    const rainPower=Math.round(v.power*(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1)*1000)/1000;
+    this.addZone(ctx,'needleRain',{shape:'line',at:'self',len:rainLen,w:44,power:rainPower,tag:'rainNeedle'},{aug:true,rain:true});
   },
   // 굴러가는 톱날, 돌아오는 톱날 and 끌어오는 톱날 start when a landed saw runs out.
   batch25SawEnd(z,owner,now){

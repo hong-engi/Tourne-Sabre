@@ -332,6 +332,7 @@ export default function App() {
     {FEEDBACK_ENABLED && active && hud && !isPvp && <DebugConsole/>}
     {active && hud && memoShown && (
       <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo} onQuit={quitGame}
+        augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}/>
     )}
   </main>;

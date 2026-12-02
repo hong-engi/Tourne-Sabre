@@ -142,7 +142,7 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['eyeOfTyphoon','circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal','bladeCorridor'];
+const SWORD_AUGS=['eyeOfTyphoon','circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal','bladeCorridor','emptyHandWeight'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
@@ -617,6 +617,7 @@ function activateSkill(player,code,now) {
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,V.hookStep.aimRange);
   if (id==='reverse') s.reverseDur=reverseSpinMs(player,now);
+  if (id==='boomerang') s.boomWild=mod.own.wildBoomerang?['gold','giant','dud'][Math.floor(Math.random()*3)]:null;
   castClassic(player,id,now,at,lastCharge);
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id,now);
@@ -653,7 +654,11 @@ function activateSkill(player,code,now) {
   }
   if (id==='boomerang') {
     const dist=Math.min(650,skill.distance*mod.longThrow);
-    s.boomerang={start:now,from:at,apex:{x:at.x+s.facing.x*dist,y:at.y+s.facing.y*dist},angle:player.sw_angle,turn:s.boomTurn=((s.boomTurn||0)+1)%100000};
+    s.boomerang={start:now,from:at,apex:{x:at.x+s.facing.x*dist,y:at.y+s.facing.y*dist},angle:player.sw_angle,turn:s.boomTurn=((s.boomTurn||0)+1)%100000,wild:s.boomWild};
+    if (s.boomWild==='dud'&&!player.noCooldown) {
+      const left=(s.cooldowns.boomerang||0)-now;
+      if (left>0) s.cooldowns.boomerang=now+left*(1-V.wildBoomerang.dudRefund);
+    }
   }
   if (id==='slam') {
     const leap=mod.own.leapSlam&&!mod.own.chargedSlam;
@@ -1100,10 +1105,11 @@ export function updateWeapon(player,now,dt) {
     player.sw_r+=30*Math.sin(t*Math.PI);
   } else stepSword(player,mod,s,now,dt,whirl);
   if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
+  const dashFrom=s.dash&&s.dash.from;
   if (!dashing) s.dash=null;
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
   // 거울 돌진: the clone stays where the dash started.
-  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,(s.dash&&s.dash.from)||player.pos,now);
+  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,dashFrom||player.pos,now);
   s.wasThrusting=thrust;s.wasDashing=dashing;
   if (s.slamChargeAt && now>=s.slamChargeAt) {
     s.slamChargeAt=0;
@@ -1282,15 +1288,16 @@ export function updateWeapon(player,now,dt) {
         s.boomerang=null;
       } else {
         b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
+        const wScale=b.wild==='giant'?V.wildBoomerang.giantSize:b.wild==='dud'?V.wildBoomerang.dudSize:1;
         blades.push({blade:'boomerang',x:at.x,y:at.y,sw_angle:b.angle,turn:b.turn,phase:b.pp?(b.pp.back?'back':'pp'):t>=.5?'back':'out',
-          sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize,sw_h:BASE_SWORD_H*mod.throwSize,power:skillDef('boomerang').damageScale});
+          sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.throwSize*wScale,power:skillDef('boomerang').damageScale});
         if (mod.own.boomerangSwarm&&!b.pp) {
           const v=V.boomerangSwarm,ax=b.apex.x-b.from.x,ay=b.apex.y-b.from.y;
           for (let i=0,slot=0;i<v.count;i++) {
             const turn=(i-(v.count-1)/2)*v.spreadDeg*Math.PI/180;
             if (!turn) continue;
             const c=Math.cos(turn),sn=Math.sin(turn),to=boomerangPlace(player,{...b,apex:{x:b.from.x+ax*c-ay*sn,y:b.from.y+ax*sn+ay*c}},t,mod);
-            blades.push({blade:`sk-boomSwarm-${slot++}`,x:to.x,y:to.y,sw_angle:b.angle,turn:b.turn,sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize,sw_h:BASE_SWORD_H*mod.throwSize,power:0});
+            blades.push({blade:`sk-boomSwarm-${slot++}`,x:to.x,y:to.y,sw_angle:b.angle,turn:b.turn,sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.throwSize*wScale,power:0});
           }
         }
       }

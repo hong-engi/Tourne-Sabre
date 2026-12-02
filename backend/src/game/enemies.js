@@ -1,6 +1,7 @@
 const {PLAYER_BASE,AUGMENT_VALS,holdBreathLength,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
+const augmentProgress=require('./augmentProgress');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
 const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
@@ -2059,6 +2060,7 @@ class EnemyArena {
       if (caster&&mod.own.spiralDrill&&skill.drill===true) factor*=V.spiralDrill.power;
       if (caster&&mod.own.orbitMove&&skill.ccwDmg===true) factor*=1+V.orbitMove.damage;
       if (sword&&blade!=='boomerang'&&mod.own.emptyHandWeight&&skill.boomDmg===true) factor*=1+V.emptyHandWeight.damage;
+      if ((local==='boomerang'||local.startsWith('sk-boomSwarm-'))&&mod.own.wildBoomerang&&this.sk(ownerState).wildBoom?.mode==='gold') factor*=V.wildBoomerang.goldDamage;
       const shadowed=this.batch23Shadow(e,blade,id,mod,skill,now);
       if (shadowed) factor*=V.shadowTwinBlade.damage;
       if (sword&&blade!=='boomerang'&&mod.own.returnStrike) factor*=this.batch23Return(ownerState);
@@ -2511,7 +2513,7 @@ class EnemyArena {
     const heal=Math.round((otherHeal+breathHeal)*healScale)+extra.heal;
     const healFeedback=mod.breather ? heal : Math.round(otherHeal*healScale)+extra.heal;
     return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
-      heal,healFeedback,
+      heal,healFeedback,augmentProgress:augmentProgress(this,player,mod,this.sk(state),now),
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
   }

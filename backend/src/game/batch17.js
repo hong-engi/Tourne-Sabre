@@ -211,6 +211,10 @@ const methods={
       ticksLeft:Math.round(v.durationMs/v.intervalMs),until:now+v.durationMs,power:v.power,base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true};
     this.zones.push(z);sk.copies.push(z);
   },
+  goldSupremacyBonus(){
+    const v=V.goldSupremacy;
+    return Math.min(v.max,Math.floor(this.orbs.filter(o=>o.kind!=='capture'&&o.kind!=='chest').length/v.step)*v.damage);
+  },
   // Outgoing-damage multipliers.
   batch17Damage(e,amount,mod,now){
     const own=mod.own;
@@ -218,10 +222,7 @@ const methods={
       const v=V.borrowedPower,t=(now-(this.b17Start||(this.b17Start=now)))%v.intervalMs;
       amount*=t>=v.intervalMs-v.penaltyMs?v.penaltyDamage:v.damage;
     }
-    if (own.goldSupremacy) {
-      const v=V.goldSupremacy;
-      amount*=1+Math.min(v.max,Math.floor(this.orbs.filter(o=>o.kind!=='capture'&&o.kind!=='chest').length/v.step)*v.damage);
-    }
+    if (own.goldSupremacy) amount*=1+this.goldSupremacyBonus();
     if (own.fearGaze&&e.fearUntil>now) amount*=1+V.fearGaze.damage;
     return Math.round(amount);
   },

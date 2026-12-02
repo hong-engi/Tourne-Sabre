@@ -16796,5 +16796,4395 @@
       }
     ],
     "reference_context": "플레이어 위에 씌우는 위에서 내려다본 우산 캐노피 한 개입니다. 플레이어는 크기 비교용이며 우산만 그립니다. 손잡이는 중심의 작은 꼭지만 보입니다."
+  },
+  {
+    "id": "224-augment-hud-time-stop",
+    "name": "상단 바 증강 아이콘 · 시간 정지",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "skills/freeze-wave.png"
+    ],
+    "reason": "자동 발동을 표시하는 시간 정지 전용 HUD 아이콘입니다. 멈춘 탄환과 굳은 모래가 시간 정지임을 보여 줍니다.",
+    "frames_description": [
+      "정지 1프레임. 서리처럼 굳어 멈춘 청백색 모래시계와 양쪽에 떠 있는 작은 탄환 한 쌍."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/freeze-wave.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시간 정지의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/224-augment-hud-time-stop.txt",
+    "reference": "references/224-augment-hud-time-stop.png",
+    "status": "미제작"
+  },
+  {
+    "id": "225-augment-hud-elastic-arm",
+    "name": "상단 바 증강 아이콘 · 고무고무 팔",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/thrust.png",
+      "sabre.png"
+    ],
+    "reason": "자동 발동을 표시하는 고무고무 팔 전용 HUD 아이콘입니다. 가늘게 늘어나는 검의 형태가 일반 찌르기와 구별됩니다.",
+    "frames_description": [
+      "정지 1프레임. 은색 검 한 자루가 완만한 S자로 휘어 화면 끝까지 늘어나고, 짧은 금색 손잡이가 한쪽 끝을 잡고 있는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/thrust.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "고무고무 팔의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/225-augment-hud-elastic-arm.txt",
+    "reference": "references/225-augment-hud-elastic-arm.png",
+    "status": "미제작"
+  },
+  {
+    "id": "226-augment-hud-laser-pointer",
+    "name": "상단 바 증강 아이콘 · 레이저 포인터",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/horizon.png",
+      "sabre.png"
+    ],
+    "reason": "자동 발동을 표시하는 레이저 포인터 전용 HUD 아이콘입니다. 검 끝에서 나가는 단일 광선으로 검기나 디스코 볼을 구분합니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 삼각형 검 끝에서 일직선으로 뻗는 선홍색 광선 한 줄과 흰색 발광핵."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/horizon.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "레이저 포인터의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/226-augment-hud-laser-pointer.txt",
+    "reference": "references/226-augment-hud-laser-pointer.png",
+    "status": "미제작"
+  },
+  {
+    "id": "227-augment-hud-doom-roulette",
+    "name": "상단 바 증강 아이콘 · 파멸의 룰렛",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "synergies/63-synergy-demolitionist.png"
+    ],
+    "reason": "자동 발동을 표시하는 파멸의 룰렛 전용 HUD 아이콘입니다. 해골과 바늘로 피해량 무작위 선택을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 검붉은 삼분할 회전판 중심의 해골과 굵은 뼈색 바늘."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "synergies/63-synergy-demolitionist.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "파멸의 룰렛의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/227-augment-hud-doom-roulette.txt",
+    "reference": "references/227-augment-hud-doom-roulette.png",
+    "status": "미제작"
+  },
+  {
+    "id": "228-augment-hud-gravity-flip",
+    "name": "상단 바 증강 아이콘 · 중력 반전",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/gravity-well.png",
+      "effects/03-gravity-core.png"
+    ],
+    "reason": "자동 발동을 표시하는 중력 반전 전용 HUD 아이콘입니다. 흡인 뒤 반발하는 두 방향이 한눈에 보여야 합니다.",
+    "frames_description": [
+      "정지 1프레임. 보라 원점 양옆의 청백색 안쪽 꺾쇠와 주황색 바깥쪽 꺾쇠."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/gravity-well.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/03-gravity-core.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "중력 반전의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/228-augment-hud-gravity-flip.txt",
+    "reference": "references/228-augment-hud-gravity-flip.png",
+    "status": "미제작"
+  },
+  {
+    "id": "229-augment-hud-gravity-toy",
+    "name": "상단 바 증강 아이콘 · 중력 장난감",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "effects/03-gravity-core.png",
+      "effects/20-guardian-orb.png"
+    ],
+    "reason": "자동 발동을 표시하는 중력 장난감 전용 HUD 아이콘입니다. 맵 전체가 한 방향으로 기우는 발동을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 비스듬히 기운 민트색 받침 위에서 보라 구슬 세 개가 같은 쪽으로 미끄러지는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/03-gravity-core.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/20-guardian-orb.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "중력 장난감의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/229-augment-hud-gravity-toy.txt",
+    "reference": "references/229-augment-hud-gravity-toy.png",
+    "status": "미제작"
+  },
+  {
+    "id": "230-augment-hud-mirror-room",
+    "name": "상단 바 증강 아이콘 · 거울 방",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/mirror-shield.png",
+      "skills/sword-wall.png"
+    ],
+    "reason": "자동 발동을 표시하는 거울 방 전용 HUD 아이콘입니다. 맵 경계에서 공격이 꺾여 반사되는 모양을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 직각으로 맞붙은 은청색 거울 벽 두 장과 L자로 한 번 반사되는 흰색 탄환 궤적."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/mirror-shield.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/sword-wall.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "거울 방의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/230-augment-hud-mirror-room.txt",
+    "reference": "references/230-augment-hud-mirror-room.png",
+    "status": "미제작"
+  },
+  {
+    "id": "231-augment-hud-hp-swap",
+    "name": "상단 바 증강 아이콘 · 체력바 교환",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch17.js"
+    ],
+    "art_references": [
+      "skills/heal.png",
+      "effects/potion-red.png"
+    ],
+    "reason": "자동 발동을 표시하는 체력바 교환 전용 HUD 아이콘입니다. 다른 두 체력 비율을 교환하는 동작이 필요합니다.",
+    "frames_description": [
+      "정지 1프레임. 반쯤 찬 빨간 체력 병과 가득 찬 청록 체력 병 사이의 짧은 왕복 화살표."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/heal.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/potion-red.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "체력바 교환의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/231-augment-hud-hp-swap.txt",
+    "reference": "references/231-augment-hud-hp-swap.png",
+    "status": "미제작"
+  },
+  {
+    "id": "232-augment-hud-disco-ball",
+    "name": "상단 바 증강 아이콘 · 디스코 볼",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch17.js"
+    ],
+    "art_references": [
+      "effects/20-guardian-orb.png",
+      "skills/horizon.png"
+    ],
+    "reason": "자동 발동을 표시하는 디스코 볼 전용 HUD 아이콘입니다. 중심 구체와 방사광으로 단일 광선과 구별합니다.",
+    "frames_description": [
+      "정지 1프레임. 은빛 격자 구체와 구체 사방에 뻗는 짧고 굵은 분홍·청록 광선."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/20-guardian-orb.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/horizon.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "디스코 볼의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/232-augment-hud-disco-ball.txt",
+    "reference": "references/232-augment-hud-disco-ball.png",
+    "status": "미제작"
+  },
+  {
+    "id": "233-augment-hud-elementalist",
+    "name": "상단 바 증강 아이콘 · 원소 술사",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch17.js"
+    ],
+    "art_references": [
+      "effects/96-elemental-reaction.png",
+      "skills/freeze-wave.png"
+    ],
+    "reason": "자동 발동을 표시하는 원소 술사 전용 HUD 아이콘입니다. 한 칸에서 순환하는 네 원소가 각각 다른 실루엣으로 보여야 합니다.",
+    "frames_description": [
+      "정지 1프레임. 청회색 마름모 안에 불꽃, 얼음 결정, 번개, 바람이 네 모서리를 향해 배치된 문장."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/96-elemental-reaction.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/freeze-wave.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "원소 술사의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/233-augment-hud-elementalist.txt",
+    "reference": "references/233-augment-hud-elementalist.png",
+    "status": "미제작"
+  },
+  {
+    "id": "234-augment-hud-dragon-breath",
+    "name": "상단 바 증강 아이콘 · 드래곤 브레스",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch18.js"
+    ],
+    "art_references": [
+      "skills/ignite.png",
+      "effects/115-forge-flame-line-animation.png"
+    ],
+    "reason": "자동 발동을 표시하는 드래곤 브레스 전용 HUD 아이콘입니다. 용의 입을 기준으로 점화와 화염 방출을 구분합니다.",
+    "frames_description": [
+      "정지 1프레임. 옆을 본 붉은 용의 입과 앞으로 넓어지는 짧은 주황 불길."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/ignite.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/115-forge-flame-line-animation.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "드래곤 브레스의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/234-augment-hud-dragon-breath.txt",
+    "reference": "references/234-augment-hud-dragon-breath.png",
+    "status": "미제작"
+  },
+  {
+    "id": "235-augment-hud-random-augment-trial",
+    "name": "상단 바 증강 아이콘 · 무작위 증강 체험",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch19.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "synergies/65-synergy-chronomancer.png"
+    ],
+    "reason": "자동 발동을 표시하는 무작위 증강 체험 전용 HUD 아이콘입니다. 한 장을 잠시 빌려 쓰는 동작을 한 칸에 담습니다.",
+    "frames_description": [
+      "정지 1프레임. 보랏빛 증강 카드 한 장이 손 없이 위쪽으로 들려 있고 아래에 작은 시간 모래 한 덩이."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "synergies/65-synergy-chronomancer.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "무작위 증강 체험의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/235-augment-hud-random-augment-trial.txt",
+    "reference": "references/235-augment-hud-random-augment-trial.png",
+    "status": "미제작"
+  },
+  {
+    "id": "236-augment-hud-skill-roulette",
+    "name": "상단 바 증강 아이콘 · 스킬 룰렛",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch19.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png",
+      "skills/accel.png"
+    ],
+    "reason": "자동 발동을 표시하는 스킬 룰렛 전용 HUD 아이콘입니다. 두 스킬의 즉시 발동을 검 두 자루로 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 은색 회전 원판에서 길이가 다른 청백색 검 두 자루가 동시에 튀어나오는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/twin-blade.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/accel.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "스킬 룰렛의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/236-augment-hud-skill-roulette.txt",
+    "reference": "references/236-augment-hud-skill-roulette.png",
+    "status": "미제작"
+  },
+  {
+    "id": "237-augment-hud-boss-rush",
+    "name": "상단 바 증강 아이콘 · 보스 러시",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch19.js"
+    ],
+    "art_references": [
+      "swordsaint.png",
+      "synergies/62-synergy-titan.png"
+    ],
+    "reason": "자동 발동을 표시하는 보스 러시 전용 HUD 아이콘입니다. 정예가 잇따라 나타나는 효과라서 한 명의 거대화와 다른 실루엣이 필요합니다.",
+    "frames_description": [
+      "정지 1프레임. 금빛 뿔 투구 두 개가 앞뒤로 겹쳐 앞으로 밀려오는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "swordsaint.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "synergies/62-synergy-titan.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 러시의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/237-augment-hud-boss-rush.txt",
+    "reference": "references/237-augment-hud-boss-rush.png",
+    "status": "미제작"
+  },
+  {
+    "id": "238-augment-hud-lightspeed-slash",
+    "name": "상단 바 증강 아이콘 · 빛의 속도로 베기",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch20.js"
+    ],
+    "art_references": [
+      "skills/iaido.png",
+      "skills/cross-scar.png"
+    ],
+    "reason": "자동 발동을 표시하는 빛의 속도로 베기 전용 HUD 아이콘입니다. 짧은 시간의 여러 베기가 모여 보이도록 합니다.",
+    "frames_description": [
+      "정지 1프레임. 짙은 남색 여백을 사이에 둔 청백색 사선 검흔 다섯 줄과 앞쪽 한 점의 섬광."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/iaido.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/cross-scar.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "빛의 속도로 베기의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/238-augment-hud-lightspeed-slash.txt",
+    "reference": "references/238-augment-hud-lightspeed-slash.png",
+    "status": "미제작"
+  },
+  {
+    "id": "239-augment-hud-suicide-satellite",
+    "name": "상단 바 증강 아이콘 · 자폭 위성",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch20.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "skills/boomerang.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "reason": "자동 발동을 표시하는 자폭 위성 전용 HUD 아이콘입니다. 폭탄이나 부메랑과 달리 터지는 물체가 위성 검임을 보여 줍니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 공전 검 한 자루가 사선으로 뛰쳐나와 금홍색 폭발 중심에 꽂히는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/boomerang.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "자폭 위성의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/239-augment-hud-suicide-satellite.txt",
+    "reference": "references/239-augment-hud-suicide-satellite.png",
+    "status": "미제작"
+  },
+  {
+    "id": "240-augment-hud-power-zone",
+    "name": "상단 바 증강 아이콘 · 파워 존",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch22.js"
+    ],
+    "art_references": [
+      "skills/sanctuary.png",
+      "skills/war-banner.png"
+    ],
+    "reason": "자동 발동을 표시하는 파워 존 전용 HUD 아이콘입니다. 바닥 위에서 받는 공격 보너스와 붉은 장판을 함께 보여 줍니다.",
+    "frames_description": [
+      "정지 1프레임. 비스듬히 내려다본 진홍색 사각 장판과 중심의 위를 향한 굵은 금색 검."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/sanctuary.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/war-banner.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "파워 존의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/240-augment-hud-power-zone.txt",
+    "reference": "references/240-augment-hud-power-zone.png",
+    "status": "미제작"
+  },
+  {
+    "id": "241-augment-hud-spell-swapper",
+    "name": "상단 바 증강 아이콘 · 실시간 교체",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch28.js"
+    ],
+    "art_references": [
+      "skills/smite.png",
+      "skills/exhaust.png"
+    ],
+    "reason": "자동 발동을 표시하는 실시간 교체 전용 HUD 아이콘입니다. 서로 다른 주문패를 교체하는 실루엣을 사용합니다.",
+    "frames_description": [
+      "정지 1프레임. 길쭉한 청록 주문패 한 장과 반쯤 드러난 보라 주문패 한 장 사이의 흰 교체 화살표."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/smite.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/exhaust.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "실시간 교체의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/241-augment-hud-spell-swapper.txt",
+    "reference": "references/241-augment-hud-spell-swapper.png",
+    "status": "미제작"
+  },
+  {
+    "id": "242-augment-hud-boss-transform",
+    "name": "상단 바 증강 아이콘 · 보스 변신",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/batch28.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "synergies/62-synergy-titan.png"
+    ],
+    "reason": "자동 발동을 표시하는 보스 변신 전용 HUD 아이콘입니다. 한 명이 보스 크기로 변하는 방향이 뚜렷해야 합니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 은색 투구 위로 솟는 거대한 보랏빛 뿔 투구와 위쪽 금색 상승 표시."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "synergies/62-synergy-titan.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 변신의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/242-augment-hud-boss-transform.txt",
+    "reference": "references/242-augment-hud-boss-transform.png",
+    "status": "미제작"
+  },
+  {
+    "id": "243-augment-hud-ring-mini-game",
+    "name": "상단 바 증강 아이콘 · 미니 게임",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch28.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "effects/resonance-ripple-animation.png"
+    ],
+    "reason": "자동 발동을 표시하는 미니 게임 전용 HUD 아이콘입니다. 세 고리를 통과하는 목표가 아이콘에도 보입니다.",
+    "frames_description": [
+      "정지 1프레임. 원근이 다른 금색 고리 세 개를 관통하는 한 줄의 민트색 진행 궤적."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple-animation.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "미니 게임의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/243-augment-hud-ring-mini-game.txt",
+    "reference": "references/243-augment-hud-ring-mini-game.png",
+    "status": "미제작"
+  },
+  {
+    "id": "244-augment-hud-skill-copier",
+    "name": "상단 바 증강 아이콘 · 스킬 복사기",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch28.js"
+    ],
+    "art_references": [
+      "skills/afterimage.png",
+      "skills/crescent.png"
+    ],
+    "reason": "자동 발동을 표시하는 스킬 복사기 전용 HUD 아이콘입니다. 반대편에서 복제되는 방향과 출력 차이를 담습니다.",
+    "frames_description": [
+      "정지 1프레임. 청백색 검기 한 줄과 좌우가 뒤집힌 더 작은 보라색 잔상 한 줄."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/crescent.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "스킬 복사기의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/244-augment-hud-skill-copier.txt",
+    "reference": "references/244-augment-hud-skill-copier.png",
+    "status": "미제작"
+  },
+  {
+    "id": "245-augment-hud-shadow-legion",
+    "name": "상단 바 증강 아이콘 · 그림자 군단",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch28.js"
+    ],
+    "art_references": [
+      "effects/30-soul-doll.png",
+      "skills/kings-march.png"
+    ],
+    "reason": "자동 발동을 표시하는 그림자 군단 전용 HUD 아이콘입니다. 소환된 작은 영혼들이 하나의 부대로 모이는 형태를 사용합니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 짙은 보라 기사 그림자 세 개가 짧은 뾰족 검을 들고 부채꼴로 정렬한 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/30-soul-doll.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/kings-march.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "그림자 군단의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/245-augment-hud-shadow-legion.txt",
+    "reference": "references/245-augment-hud-shadow-legion.png",
+    "status": "미제작"
+  },
+  {
+    "id": "246-augment-hud-chaos-blade",
+    "name": "상단 바 증강 아이콘 · 혼돈의 검",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/batch28.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png",
+      "skills/giant.png"
+    ],
+    "reason": "자동 발동을 표시하는 혼돈의 검 전용 HUD 아이콘입니다. 검 자체의 무작위 변화가 읽히는 실루엣을 사용합니다.",
+    "frames_description": [
+      "정지 1프레임. 끝이 두 방향으로 갈라진 비대칭 검 한 자루와 자루의 청록·자주색 이중 보석."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/twin-blade.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/giant.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "혼돈의 검의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/246-augment-hud-chaos-blade.txt",
+    "reference": "references/246-augment-hud-chaos-blade.png",
+    "status": "미제작"
+  },
+  {
+    "id": "247-augment-hud-double-or-nothing",
+    "name": "상단 바 증강 아이콘 · 더블 오어 낫싱",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch29.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png",
+      "synergies/57-synergy-crit.png"
+    ],
+    "reason": "자동 발동을 표시하는 더블 오어 낫싱 전용 HUD 아이콘입니다. 쌓이거나 한꺼번에 잃는 연승을 위아래 흐름으로 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 검은 바탕용 큼직한 금화 두 개가 위로 쌓이고 밑의 붉은 칩 하나가 밑으로 떨어지는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "synergies/57-synergy-crit.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "더블 오어 낫싱의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/247-augment-hud-double-or-nothing.txt",
+    "reference": "references/247-augment-hud-double-or-nothing.png",
+    "status": "미제작"
+  },
+  {
+    "id": "248-augment-hud-golden-coin-flip",
+    "name": "상단 바 증강 아이콘 · 황금 양면 동전",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch29.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png",
+      "skills/barrier.png"
+    ],
+    "reason": "자동 발동을 표시하는 황금 양면 동전 전용 HUD 아이콘입니다. 동전이 세워지는 세 번째 결과를 실루엣에 강조합니다.",
+    "frames_description": [
+      "정지 1프레임. 금화 한 개가 곧게 서서 두꺼운 모서리를 보이며 고정되고, 옆에 작은 청백색 섬광이 터지는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/barrier.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "황금 양면 동전의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/248-augment-hud-golden-coin-flip.txt",
+    "reference": "references/248-augment-hud-golden-coin-flip.png",
+    "status": "미제작"
+  },
+  {
+    "id": "249-augment-hud-casino-royale",
+    "name": "상단 바 증강 아이콘 · 카지노 로얄",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch29.js"
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "effects/89-coin-burst.png"
+    ],
+    "reason": "자동 발동을 표시하는 카지노 로얄 전용 HUD 아이콘입니다. 네 가지 카지노 규칙을 카드 네 장으로 알아볼 수 있어야 합니다.",
+    "frames_description": [
+      "정지 1프레임. 부채꼴로 펼친 검은 카드 네 장과 앞 카드 한 장의 큰 금색 왕관 문장."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "카지노 로얄의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/249-augment-hud-casino-royale.txt",
+    "reference": "references/249-augment-hud-casino-royale.png",
+    "status": "미제작"
+  },
+  {
+    "id": "250-augment-hud-unlimited-blade-works",
+    "name": "상단 바 증강 아이콘 · 무한의 검제",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch30.js"
+    ],
+    "art_references": [
+      "skills/needle-rain.png",
+      "skills/kings-march.png"
+    ],
+    "reason": "자동 발동을 표시하는 무한의 검제 전용 HUD 아이콘입니다. 칼날의 비와 달리 검 손잡이와 발사 방향을 보이게 합니다.",
+    "frames_description": [
+      "정지 1프레임. 원근이 다른 은청색 검 여러 자루가 등 뒤에서 길게 부채처럼 퍼진 뒤 한쪽을 향해 쏟아지는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/needle-rain.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/kings-march.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "무한의 검제의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/250-augment-hud-unlimited-blade-works.txt",
+    "reference": "references/250-augment-hud-unlimited-blade-works.png",
+    "status": "미제작"
+  },
+  {
+    "id": "251-augment-hud-soul-bond",
+    "name": "상단 바 증강 아이콘 · 영혼 결속",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "effects/83-wisp-escort.png",
+      "effects/12-life-anchor.png"
+    ],
+    "reason": "자동 발동을 표시하는 영혼 결속 전용 HUD 아이콘입니다. 영혼 두 개가 피해를 공유한다는 연결이 보여야 합니다.",
+    "frames_description": [
+      "정지 1프레임. 하늘색과 보라색 영혼 불씨 두 개가 한 줄의 은빛 결속선으로 맞물린 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/83-wisp-escort.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/12-life-anchor.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "영혼 결속의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/251-augment-hud-soul-bond.txt",
+    "reference": "references/251-augment-hud-soul-bond.png",
+    "status": "미제작"
+  },
+  {
+    "id": "252-augment-hud-borrowed-power",
+    "name": "상단 바 증강 아이콘 · 미래에서 빌린 힘",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch17.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "skills/reverse.png"
+    ],
+    "reason": "자동 발동을 표시하는 미래에서 빌린 힘 전용 HUD 아이콘입니다. 현재의 강한 힘과 뒤따르는 대가를 시간 되감기 모양으로 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 미래를 뜻하는 청록 모래시계와 외곽을 돌아 과거로 향하는 굵은 호박색 되감기 궤적."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "미래에서 빌린 힘의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/252-augment-hud-borrowed-power.txt",
+    "reference": "references/252-augment-hud-borrowed-power.png",
+    "status": "미제작"
+  },
+  {
+    "id": "253-augment-hud-sheath",
+    "name": "상단 바 증강 아이콘 · 검집의 여유",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/barrier.png"
+    ],
+    "reason": "자동 발동을 표시하는 검집의 여유 전용 HUD 아이콘입니다. 검을 잠시 넣고 보호막을 얻는 상태가 필요합니다.",
+    "frames_description": [
+      "정지 1프레임. 남색 장식 검집 입구로 은빛 날이 반쯤 들어가고 뒤에 둥근 청록 방패가 반만 보이는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/barrier.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검집의 여유의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/253-augment-hud-sheath.txt",
+    "reference": "references/253-augment-hud-sheath.png",
+    "status": "미제작"
+  },
+  {
+    "id": "254-augment-hud-gear-shift",
+    "name": "상단 바 증강 아이콘 · 기어 변속",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/enemies.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "effects/80-clock-saw.png",
+      "skills/giant.png"
+    ],
+    "reason": "자동 발동을 표시하는 기어 변속 전용 HUD 아이콘입니다. 톱니 발사와 달리 두 검 상태를 전환하는 레버를 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 변속 레버 하나가 갈라진 궤도의 가벼운 청록 날과 묵직한 금색 날 사이를 가리키는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/80-clock-saw.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/giant.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기어 변속의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/254-augment-hud-gear-shift.txt",
+    "reference": "references/254-augment-hud-gear-shift.png",
+    "status": "미제작"
+  },
+  {
+    "id": "255-augment-hud-sword-chorus",
+    "name": "상단 바 증강 아이콘 · 검들의 합창",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "skills/giant.png",
+      "skills/kings-march.png"
+    ],
+    "reason": "자동 발동을 표시하는 검들의 합창 전용 HUD 아이콘입니다. 회전하는 여러 검이 하나가 되는 형태가 필요합니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 청양 검 세 자루가 결합해 가운데의 커다란 빛 검 하나를 이루고 결합점에 밝은 섬광."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/giant.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/kings-march.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검들의 합창의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/255-augment-hud-sword-chorus.txt",
+    "reference": "references/255-augment-hud-sword-chorus.png",
+    "status": "미제작"
+  },
+  {
+    "id": "256-augment-hud-blade-walk",
+    "name": "상단 바 증강 아이콘 · 검의 산책",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/enemies.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/hook-step.png"
+    ],
+    "reason": "자동 발동을 표시하는 검의 산책 전용 HUD 아이콘입니다. 회전 궤도와 구별되도록 검이 자리를 떠나 이동하는 아이콘을 사용합니다.",
+    "frames_description": [
+      "정지 1프레임. 떠다니는 은청색 검 한 자루와 왼쪽 아래부터 이어지는 발자국 모양의 점 세 개."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/hook-step.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검의 산책의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/256-augment-hud-blade-walk.txt",
+    "reference": "references/256-augment-hud-blade-walk.png",
+    "status": "미제작"
+  },
+  {
+    "id": "257-augment-hud-bowling-ball",
+    "name": "상단 바 증강 아이콘 · 볼링공 변신",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/enemies.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "effects/40-giant-boulder.png",
+      "skills/slam.png"
+    ],
+    "reason": "자동 발동을 표시하는 볼링공 변신 전용 HUD 아이콘입니다. 돌덩이와 구별되는 매끈한 공과 정면 충돌을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 공으로 굴러 변한 은색 쇠구슬과 앞쪽에서 튀는 세 개의 굵은 충돌 조각."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/40-giant-boulder.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/slam.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "볼링공 변신의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/257-augment-hud-bowling-ball.txt",
+    "reference": "references/257-augment-hud-bowling-ball.png",
+    "status": "미제작"
+  },
+  {
+    "id": "258-augment-hud-dice-sword",
+    "name": "상단 바 증강 아이콘 · 주사위 검술",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "effects/20-guardian-orb.png",
+      "skills/twin-blade.png"
+    ],
+    "reason": "자동 발동을 표시하는 주사위 검술 전용 HUD 아이콘입니다. 도박사 주사위와 구별되는 검 모티브를 유지합니다.",
+    "frames_description": [
+      "정지 1프레임. 1~6 눈을 뜻하는 점이 넷 보이는 청록색 육면체와 주사위 위에 세로로 떠오르는 은색 검."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/20-guardian-orb.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/twin-blade.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "주사위 검술의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/258-augment-hud-dice-sword.txt",
+    "reference": "references/258-augment-hud-dice-sword.png",
+    "status": "미제작"
+  },
+  {
+    "id": "259-augment-hud-endless-scabbard",
+    "name": "상단 바 증강 아이콘 · 무한 검집",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png",
+      "sabre.png"
+    ],
+    "reason": "자동 발동을 표시하는 무한 검집 전용 HUD 아이콘입니다. 두 번째 검이 반복해서 나오는 점을 검집에 담습니다.",
+    "frames_description": [
+      "정지 1프레임. 한쪽은 비고 한쪽에는 작은 은색 검이 끝까지 들어간 쌍 검집과 뒤쪽의 짧은 무한 궤적."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/twin-blade.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "sabre.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "무한 검집의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/259-augment-hud-endless-scabbard.txt",
+    "reference": "references/259-augment-hud-endless-scabbard.png",
+    "status": "미제작"
+  },
+  {
+    "id": "260-augment-hud-windup-clock-blade",
+    "name": "상단 바 증강 아이콘 · 기계식 태엽 검",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "effects/80-clock-saw.png",
+      "skills/accel.png"
+    ],
+    "reason": "자동 발동을 표시하는 기계식 태엽 검 전용 HUD 아이콘입니다. 기계식 검의 탄환용 톱니바퀴와 구별되는 감개 실루엣입니다.",
+    "frames_description": [
+      "정지 1프레임. 말린 금색 태엽 끝에 청백색 검끝이 이어지고 오른쪽의 작은 감개 손잡이가 드러난 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/80-clock-saw.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/accel.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기계식 태엽 검의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/260-augment-hud-windup-clock-blade.txt",
+    "reference": "references/260-augment-hud-windup-clock-blade.png",
+    "status": "미제작"
+  },
+  {
+    "id": "261-augment-hud-workshop-heart",
+    "name": "상단 바 증강 아이콘 · 무한 공방의 심장",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/enemies.js",
+      "frontend/src/skillCasts.js"
+    ],
+    "art_references": [
+      "sword-turret-base.png",
+      "effects/30-soul-doll.png"
+    ],
+    "reason": "자동 발동을 표시하는 무한 공방의 심장 전용 HUD 아이콘입니다. 포탑과 별개로 인형 둘을 만드는 공방을 상징합니다.",
+    "frames_description": [
+      "정지 1프레임. 주물 금빛 기계 심장 아래에서 작고 둥근 청백색 검 인형 두 개가 빠져나오는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "sword-turret-base.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/30-soul-doll.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "무한 공방의 심장의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/261-augment-hud-workshop-heart.txt",
+    "reference": "references/261-augment-hud-workshop-heart.png",
+    "status": "미제작"
+  },
+  {
+    "id": "262-augment-hud-saved-mana",
+    "name": "상단 바 증강 아이콘 · 저축된 마나",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/enemies.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "xp-crown.png"
+    ],
+    "reason": "자동 발동을 표시하는 저축된 마나 전용 HUD 아이콘입니다. 마나를 잠시 모아 뒀다가 푸는 효과를 보여 줍니다.",
+    "frames_description": [
+      "정지 1프레임. 거꾸로 놓인 청색 마나 병의 좁은 입구가 잠겨 있고 병 아래에 모인 빛나는 청록 결정."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "xp-crown.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "저축된 마나의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/262-augment-hud-saved-mana.txt",
+    "reference": "references/262-augment-hud-saved-mana.png",
+    "status": "미제작"
+  },
+  {
+    "id": "263-augment-hud-balance",
+    "name": "상단 바 증강 아이콘 · 무게 중심",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/giant.png",
+      "skills/thrust.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 무게 중심 전용 HUD 아이콘입니다. 밀고 당긴 뒤 준비되는 추가 검 적중을 균형추로 보여 줍니다.",
+    "frames_description": [
+      "정지 1프레임. 황동 저울의 한쪽 접시에 얹힌 길쭉한 은빛 검과 반대쪽의 짙은 추가 세운 균형추."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/giant.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/thrust.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "무게 중심의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/263-augment-hud-balance.txt",
+    "reference": "references/263-augment-hud-balance.png",
+    "status": "미제작"
+  },
+  {
+    "id": "264-augment-hud-bewildered",
+    "name": "상단 바 증강 아이콘 · 어리둥절",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch21.js"
+    ],
+    "art_references": [
+      "skills/blink.png",
+      "effects/125-infighting-mark-pixel-redraw.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 어리둥절 전용 HUD 아이콘입니다. 적이 이동 스킬의 출발점에 잠깐 멈추는 모습을 표현합니다.",
+    "frames_description": [
+      "정지 1프레임. 발이 멈춘 쪽의 청록 수직선 두 개와 뒤로 말린 보라 느낌표 모양의 소용돌이."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/blink.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/125-infighting-mark-pixel-redraw.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "어리둥절의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/264-augment-hud-bewildered.txt",
+    "reference": "references/264-augment-hud-bewildered.png",
+    "status": "미제작"
+  },
+  {
+    "id": "265-augment-hud-blood-shield",
+    "name": "상단 바 증강 아이콘 · 피의 방패",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/barrier.png",
+      "effects/19-bleed-droplet-variants.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 피의 방패 전용 HUD 아이콘입니다. 낮은 체력에서 켜지는 혈액 보호막을 붉은 중심으로 구분합니다.",
+    "frames_description": [
+      "정지 1프레임. 둥글고 짙은 은색 방패 한가운데를 가득 채운 루비빛 피 한 방울."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/barrier.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/19-bleed-droplet-variants.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "피의 방패의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/265-augment-hud-blood-shield.txt",
+    "reference": "references/265-augment-hud-blood-shield.png",
+    "status": "미제작"
+  },
+  {
+    "id": "266-augment-hud-blood-storm",
+    "name": "상단 바 증강 아이콘 · 피의 폭풍",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "effects/19-bleed-droplet-variants.png",
+      "skills/blood-seal.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 피의 폭풍 전용 HUD 아이콘입니다. 단일 출혈과 구별되도록 출혈이 세 갈래로 번지는 모습을 담습니다.",
+    "frames_description": [
+      "정지 1프레임. 하나의 큼직한 붉은 물방울에서 옆의 세 작은 피 방울로 갈라지는 부채꼴 운반 궤적."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/19-bleed-droplet-variants.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/blood-seal.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "피의 폭풍의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/266-augment-hud-blood-storm.txt",
+    "reference": "references/266-augment-hud-blood-storm.png",
+    "status": "미제작"
+  },
+  {
+    "id": "267-augment-hud-chaos-concert",
+    "name": "상단 바 증강 아이콘 · 혼돈의 합주",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/kings-march.png",
+      "maestro.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 혼돈의 합주 전용 HUD 아이콘입니다. 연속 시전 후 터지는 여섯 방향 검풍을 지휘봉으로 상징합니다.",
+    "frames_description": [
+      "정지 1프레임. 연한 보라 지휘봉의 끝에서 여러 방향으로 뻗는 굵은 청백색 검풍."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/kings-march.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "maestro.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "혼돈의 합주의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/267-augment-hud-chaos-concert.txt",
+    "reference": "references/267-augment-hud-chaos-concert.png",
+    "status": "미제작"
+  },
+  {
+    "id": "268-augment-hud-combo-master",
+    "name": "상단 바 증강 아이콘 · 콤보 마스터",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "skills/smite.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 콤보 마스터 전용 HUD 아이콘입니다. 세 종류의 공격이 같은 곳에 모인다는 정보를 표현합니다.",
+    "frames_description": [
+      "정지 1프레임. 검, 주문 결정, 작은 문장이 한 점에 모여 선명한 황금 폭발을 만드는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/smite.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "콤보 마스터의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/268-augment-hud-combo-master.txt",
+    "reference": "references/268-augment-hud-combo-master.png",
+    "status": "미제작"
+  },
+  {
+    "id": "269-augment-hud-contact-counter-blade",
+    "name": "상단 바 증강 아이콘 · 충돌 반사 검",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "skills/iaido.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 충돌 반사 검 전용 HUD 아이콘입니다. 몸이 닿을 때 나가는 세 번의 반사 베기를 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 커다란 은색 견갑이 앞에서 부딪치고 그 위로 청백색 짧은 베기 셋이 붙는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/iaido.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "충돌 반사 검의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/269-augment-hud-contact-counter-blade.txt",
+    "reference": "references/269-augment-hud-contact-counter-blade.png",
+    "status": "미제작"
+  },
+  {
+    "id": "270-augment-hud-dawn-forge",
+    "name": "상단 바 증강 아이콘 · 여명의 용광로",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "forge.png",
+      "skills/heal.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 여명의 용광로 전용 HUD 아이콘입니다. 회복으로 힘을 모으는 용광로라는 조합이 필요합니다.",
+    "frames_description": [
+      "정지 1프레임. 입구가 금색으로 빛나는 작은 검 대장간 용광로와 가운데로 모여드는 한 줄의 녹색 회복광."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "forge.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/heal.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "여명의 용광로의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/270-augment-hud-dawn-forge.txt",
+    "reference": "references/270-augment-hud-dawn-forge.png",
+    "status": "미제작"
+  },
+  {
+    "id": "271-augment-hud-death-domino",
+    "name": "상단 바 증강 아이콘 · 죽음의 도미노",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "effects/14-execution-cross.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 죽음의 도미노 전용 HUD 아이콘입니다. 순서가 보이는 도미노 실루엣으로 일반 처치 폭발과 구분합니다.",
+    "frames_description": [
+      "정지 1프레임. 한 장이 먼저 기울면서 뒤의 작은 검은 표식 두 장을 넘어뜨리는 도미노."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/14-execution-cross.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "죽음의 도미노의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/271-augment-hud-death-domino.txt",
+    "reference": "references/271-augment-hud-death-domino.png",
+    "status": "미제작"
+  },
+  {
+    "id": "272-augment-hud-doom",
+    "name": "상단 바 증강 아이콘 · 지연된 파국",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "effects/05-bomb-explosion.png",
+      "skills/exec-circle.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 지연된 파국 전용 HUD 아이콘입니다. 바로 폭발하는 효과와 구분되도록 남은 심지를 강조합니다.",
+    "frames_description": [
+      "정지 1프레임. 두꺼운 주황 심지가 거의 타들어간 보라색 폭발 인장과 한 점의 밝은 불씨."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "지연된 파국의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/272-augment-hud-doom.txt",
+    "reference": "references/272-augment-hud-doom.png",
+    "status": "미제작"
+  },
+  {
+    "id": "273-augment-hud-element-reverse",
+    "name": "상단 바 증강 아이콘 · 역류하는 원소",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "effects/96-elemental-reaction.png",
+      "skills/reverse.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 역류하는 원소 전용 HUD 아이콘입니다. 상태 이상을 되돌리는 방향을 명확히 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 보라 독점과 파란 얼음 결정이 굵은 U자 궤적을 따라 돌아와 주황 불꽃이 되는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/96-elemental-reaction.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "역류하는 원소의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/273-augment-hud-element-reverse.txt",
+    "reference": "references/273-augment-hud-element-reverse.png",
+    "status": "미제작"
+  },
+  {
+    "id": "274-augment-hud-endless-dance",
+    "name": "상단 바 증강 아이콘 · 끝나지 않는 검무",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png",
+      "skills/accel.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 끝나지 않는 검무 전용 HUD 아이콘입니다. 세 스킬 콤보 뒤 이어지는 회전과 지속 효과를 표현합니다.",
+    "frames_description": [
+      "정지 1프레임. 서로 방향이 다른 휘어진 검 세 자루와 그 사이를 잇는 짧은 청록 무한 궤적."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/twin-blade.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/accel.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "끝나지 않는 검무의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/274-augment-hud-endless-dance.txt",
+    "reference": "references/274-augment-hud-endless-dance.png",
+    "status": "미제작"
+  },
+  {
+    "id": "275-augment-hud-four-breaths",
+    "name": "상단 바 증강 아이콘 · 네 가지 호흡",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "effects/116-wind-wisp-animation.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 네 가지 호흡 전용 HUD 아이콘입니다. 네 개를 이어 쓴 뒤 충전이 당겨지는 형태를 사용합니다.",
+    "frames_description": [
+      "정지 1프레임. 옅은 청록 입김 네 줄이 황금 모래시계의 좁은 목으로 모이는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/116-wind-wisp-animation.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "네 가지 호흡의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/275-augment-hud-four-breaths.txt",
+    "reference": "references/275-augment-hud-four-breaths.png",
+    "status": "미제작"
+  },
+  {
+    "id": "276-augment-hud-glance",
+    "name": "상단 바 증강 아이콘 · 빗겨 맞히기",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/blade-veil.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 빗겨 맞히기 전용 HUD 아이콘입니다. 칼끝 효과와 구별되도록 검의 안쪽과 보호막을 함께 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 가로로 비스듬한 검의 손잡이 바로 위에 작은 청록 보호막 한 조각."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/blade-veil.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "빗겨 맞히기의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/276-augment-hud-glance.txt",
+    "reference": "references/276-augment-hud-glance.png",
+    "status": "미제작"
+  },
+  {
+    "id": "277-augment-hud-grudge",
+    "name": "상단 바 증강 아이콘 · 원한",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "skills/mark-shot.png",
+      "effects/97-stagger-mark.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 원한 전용 HUD 아이콘입니다. 자신을 공격한 대상에게 향하는 원한을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 검붉게 갈라진 방패 뒤에서 가느다란 붉은 눈매가 한 방향을 노려보는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/mark-shot.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/97-stagger-mark.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "원한의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/277-augment-hud-grudge.txt",
+    "reference": "references/277-augment-hud-grudge.png",
+    "status": "미제작"
+  },
+  {
+    "id": "278-augment-hud-kill-chain",
+    "name": "상단 바 증강 아이콘 · 처치 연쇄 반응",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "effects/10-warden-chain.png",
+      "effects/resonance-ripple-animation.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 처치 연쇄 반응 전용 HUD 아이콘입니다. 연달아 일어난 세 처치를 사슬로 시각화합니다.",
+    "frames_description": [
+      "정지 1프레임. 서로 이어진 사슬 고리 세 개가 마지막 옅은 금색 충격파로 터지는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/10-warden-chain.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple-animation.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "처치 연쇄 반응의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/278-augment-hud-kill-chain.txt",
+    "reference": "references/278-augment-hud-kill-chain.png",
+    "status": "미제작"
+  },
+  {
+    "id": "279-augment-hud-near-miss",
+    "name": "상단 바 증강 아이콘 · 전투 회피",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/11-mark-arrow.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 전투 회피 전용 HUD 아이콘입니다. 투사체가 몸을 스친다는 발동 조건이 읽혀야 합니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 기사의 옆면 앞쪽을 상처 없이 통과하는 화살 한 발과 지나간 좁은 빈 틈."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/11-mark-arrow.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "전투 회피의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/279-augment-hud-near-miss.txt",
+    "reference": "references/279-augment-hud-near-miss.png",
+    "status": "미제작"
+  },
+  {
+    "id": "280-augment-hud-nebula",
+    "name": "상단 바 증강 아이콘 · 칼날 성운",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/kings-march.png",
+      "effects/84-magical-girl-star.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 칼날 성운 전용 HUD 아이콘입니다. 일반 위성 검과 구별되는 별구름 실루엣을 사용합니다.",
+    "frames_description": [
+      "정지 1프레임. 청록 별구름 중심의 작은 검 두 자루가 서로 비껴 도는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/kings-march.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/84-magical-girl-star.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "칼날 성운의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/280-augment-hud-nebula.txt",
+    "reference": "references/280-augment-hud-nebula.png",
+    "status": "미제작"
+  },
+  {
+    "id": "281-augment-hud-pacifist-counter",
+    "name": "상단 바 증강 아이콘 · 평화주의자의 역습",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "skills/parry-stance.png",
+      "effects/resonance-ripple-animation.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 평화주의자의 역습 전용 HUD 아이콘입니다. 공격을 잠시 쉬었다가 반격하는 효과를 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 은청색으로 열린 빈 손바닥 위에 멈춰 떠 있는 금색 검기 한 줄."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/parry-stance.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple-animation.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "평화주의자의 역습의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/281-augment-hud-pacifist-counter.txt",
+    "reference": "references/281-augment-hud-pacifist-counter.png",
+    "status": "미제작"
+  },
+  {
+    "id": "282-augment-hud-rising-fervor",
+    "name": "상단 바 증강 아이콘 · 기세 축적",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch29.js"
+    ],
+    "art_references": [
+      "xp-crown.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 기세 축적 전용 HUD 아이콘입니다. 기세 누적과 최고치 폭발을 한 실루엣으로 표현합니다.",
+    "frames_description": [
+      "정지 1프레임. 낮은 붉은 결정부터 높은 금빛 결정까지 계단처럼 쌓이는 결정 세 개."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "xp-crown.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기세 축적의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/282-augment-hud-rising-fervor.txt",
+    "reference": "references/282-augment-hud-rising-fervor.png",
+    "status": "미제작"
+  },
+  {
+    "id": "283-augment-hud-scar-collector",
+    "name": "상단 바 증강 아이콘 · 상처 수집가",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "effects/19-bleed-droplet-variants.png",
+      "skills/heal.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 상처 수집가 전용 HUD 아이콘입니다. 출혈이나 화상이 있는 적을 처치할 때 받는 회복을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 붉은 틈 세 줄이 표시된 붕대 조각과 옆의 작은 녹색 회복 방울."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/19-bleed-droplet-variants.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/heal.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "상처 수집가의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/283-augment-hud-scar-collector.txt",
+    "reference": "references/283-augment-hud-scar-collector.png",
+    "status": "미제작"
+  },
+  {
+    "id": "284-augment-hud-scratch-ticket",
+    "name": "상단 바 증강 아이콘 · 즉석 복권",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch29.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png",
+      "skills/exec-circle.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 즉석 복권 전용 HUD 아이콘입니다. 동전과 주사위와 구별되는 복권 모양이 필요합니다.",
+    "frames_description": [
+      "정지 1프레임. 모서리가 찢어진 금빛 복권 한 장에 긁힌 은색 사선 세 줄과 드러난 보라 별 한 개."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "즉석 복권의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/284-augment-hud-scratch-ticket.txt",
+    "reference": "references/284-augment-hud-scratch-ticket.png",
+    "status": "미제작"
+  },
+  {
+    "id": "285-augment-hud-self-destruct",
+    "name": "상단 바 증강 아이콘 · 자폭 버튼",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "effects/05-bomb-explosion.png",
+      "effects/56-bomb-courier.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 자폭 버튼 전용 HUD 아이콘입니다. 발동 주체가 자신임을 누름 버튼으로 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 황동 받침 위의 커다란 빨간 누름 버튼과 아래로 걸린 짧은 불붙은 도화선."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/56-bomb-courier.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "자폭 버튼의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/285-augment-hud-self-destruct.txt",
+    "reference": "references/285-augment-hud-self-destruct.png",
+    "status": "미제작"
+  },
+  {
+    "id": "286-augment-hud-time-loop",
+    "name": "상단 바 증강 아이콘 · 타임 루프",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch17.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "synergies/65-synergy-chronomancer.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 타임 루프 전용 HUD 아이콘입니다. 시간 정지와 구별되도록 이전 위치와 체력으로 되돌아가는 방향을 뜻합니다.",
+    "frames_description": [
+      "정지 1프레임. 단단한 청동 시계 한 개의 외곽 위를 거슬러 도는 민트색 되감기 화살표와 시계 내부의 작은 맥박선."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "synergies/65-synergy-chronomancer.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "타임 루프의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/286-augment-hud-time-loop.txt",
+    "reference": "references/286-augment-hud-time-loop.png",
+    "status": "미제작"
+  },
+  {
+    "id": "287-augment-hud-toughen",
+    "name": "상단 바 증강 아이콘 · 아픈 만큼 단단하게",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/iron-stance.png",
+      "effects/97-stagger-mark.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 아픈 만큼 단단하게 전용 HUD 아이콘입니다. 맞은 뒤 잠깐 단단해지는 효과를 중첩 판금으로 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 타격 자국이 있는 검은 판금 두 장 가운데 아래쪽 판금이 두껍게 겹친 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/iron-stance.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/97-stagger-mark.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "아픈 만큼 단단하게의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/287-augment-hud-toughen.txt",
+    "reference": "references/287-augment-hud-toughen.png",
+    "status": "미제작"
+  },
+  {
+    "id": "288-augment-hud-turn-economy",
+    "name": "상단 바 증강 아이콘 · 회전의 경제",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "skills/accel.png",
+      "skills/time-garden.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 회전의 경제 전용 HUD 아이콘입니다. 서로 다른 적을 차례로 맞혀 재사용 대기시간을 줄이는 효과를 담습니다.",
+    "frames_description": [
+      "정지 1프레임. 짧은 모래시계 아래에서 오방향으로 이어지는 은빛 베기와 끝에 붙은 청록 감소 표시."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/accel.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "회전의 경제의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/288-augment-hud-turn-economy.txt",
+    "reference": "references/288-augment-hud-turn-economy.png",
+    "status": "미제작"
+  },
+  {
+    "id": "289-augment-hud-wild-card-spell",
+    "name": "상단 바 증강 아이콘 · 조커 주문",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch29.js"
+    ],
+    "art_references": [
+      "skills/exhaust.png",
+      "skills/exec-circle.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 조커 주문 전용 HUD 아이콘입니다. 일반 무작위 주문과 구별되는 조커 모자를 사용합니다.",
+    "frames_description": [
+      "정지 1프레임. 은색 주문패 가운데의 보라색 두 갈래 조커 모자와 작은 청록 별 두 개."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/exhaust.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "조커 주문의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/289-augment-hud-wild-card-spell.txt",
+    "reference": "references/289-augment-hud-wild-card-spell.png",
+    "status": "미제작"
+  },
+  {
+    "id": "290-augment-hud-one-strike-kill",
+    "name": "상단 바 증강 아이콘 · 일격 필살",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch30.js"
+    ],
+    "art_references": [
+      "skills/iaido.png",
+      "skills/exec-circle.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 일격 필살 전용 HUD 아이콘입니다. 한 번의 검 적중으로 즉시 처치하는 모습을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 검 한 자루의 칼끝이 절반으로 갈린 짙은 적 표식을 단번에 통과하는 모습."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/iaido.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/exec-circle.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "일격 필살의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/290-augment-hud-one-strike-kill.txt",
+    "reference": "references/290-augment-hud-one-strike-kill.png",
+    "status": "미제작"
+  },
+  {
+    "id": "291-augment-hud-reverse-chain-reset",
+    "name": "상단 바 증강 아이콘 · 역순 연쇄 초기화",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch30.js"
+    ],
+    "art_references": [
+      "effects/10-warden-chain.png",
+      "skills/reverse.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 역순 연쇄 초기화 전용 HUD 아이콘입니다. 네 번째 시전만 초기화되는 지점을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 작은 연결 고리 네 개 중 마지막 고리가 청록색으로 열리며 굵은 되감기 궤적을 이루는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/10-warden-chain.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "역순 연쇄 초기화의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/291-augment-hud-reverse-chain-reset.txt",
+    "reference": "references/291-augment-hud-reverse-chain-reset.png",
+    "status": "미제작"
+  },
+  {
+    "id": "292-augment-hud-jackpot-overdrive",
+    "name": "상단 바 증강 아이콘 · 잭팟 폭주",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch29.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png",
+      "skills/ignite.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 잭팟 폭주 전용 HUD 아이콘입니다. 잭팟과 피버를 슬롯머신 실루엣 하나로 담습니다.",
+    "frames_description": [
+      "정지 1프레임. 황금 슬롯머신에서 세 창이 동시에 번쩍이고 위에 붉은 피버 불꽃이 튀는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/ignite.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "잭팟 폭주의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/292-augment-hud-jackpot-overdrive.txt",
+    "reference": "references/292-augment-hud-jackpot-overdrive.png",
+    "status": "미제작"
+  },
+  {
+    "id": "293-augment-hud-eraser-sword",
+    "name": "상단 바 증강 아이콘 · 지우개 검",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "effects/119-deflect-impact-animation.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 지우개 검 전용 HUD 아이콘입니다. 탄을 튕겨내는 효과와 구별되도록 절반이 사라지는 탄환을 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 검의 무딘 등으로 보라 탄환의 반쪽을 지우는 모습과 지워진 쪽 두세 픽셀."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "지우개 검의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/293-augment-hud-eraser-sword.txt",
+    "reference": "references/293-augment-hud-eraser-sword.png",
+    "status": "미제작"
+  },
+  {
+    "id": "294-augment-hud-tightrope",
+    "name": "상단 바 증강 아이콘 · 줄타기",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch22.js"
+    ],
+    "art_references": [
+      "skills/hook-step.png",
+      "knight.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 줄타기 전용 HUD 아이콘입니다. 두 적 사이 좁은 틈을 지나는 조건을 아이콘에 담습니다.",
+    "frames_description": [
+      "정지 1프레임. 서로 닿을 듯한 진회색 두 쐐기 사이로 좁은 금색 발자국 하나가 미끄러져 지나가는 모양."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/hook-step.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "knight.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "줄타기의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/294-augment-hud-tightrope.txt",
+    "reference": "references/294-augment-hud-tightrope.png",
+    "status": "미제작"
+  },
+  {
+    "id": "295-augment-hud-clone-swap",
+    "name": "상단 바 증강 아이콘 · 분신 스왑",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch22.js"
+    ],
+    "art_references": [
+      "skills/afterimage.png",
+      "knight.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 분신 스왑 전용 HUD 아이콘입니다. 분신과 위치를 바꾸는 동작이 일반 분신 소환과 구별됩니다.",
+    "frames_description": [
+      "정지 1프레임. 방향이 서로 반대인 은색·보라색 기사 투구 사이에 짧은 교대 화살표."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "knight.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "분신 스왑의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/295-augment-hud-clone-swap.txt",
+    "reference": "references/295-augment-hud-clone-swap.png",
+    "status": "미제작"
+  },
+  {
+    "id": "296-augment-hud-floor-drawing",
+    "name": "상단 바 증강 아이콘 · 바닥 그림",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch22.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "effects/14-execution-cross.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 바닥 그림 전용 HUD 아이콘입니다. 닫힌 이동 경로의 안쪽에서 효과가 터지는 형태입니다.",
+    "frames_description": [
+      "정지 1프레임. 바닥에 기울어 보이는 닫힌 청록 삼각형 궤적과 그 안의 밝은 타격 섬광."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/14-execution-cross.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "바닥 그림의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/296-augment-hud-floor-drawing.txt",
+    "reference": "references/296-augment-hud-floor-drawing.png",
+    "status": "미제작"
+  },
+  {
+    "id": "297-augment-hud-step-off-blade",
+    "name": "상단 바 증강 아이콘 · 발 떼는 순간",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/enemies.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "skills/thrust.png",
+      "skills/hook-step.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 발 떼는 순간 전용 HUD 아이콘입니다. 발을 떼는 시작 동작과 유지되는 검 길이를 함께 표현합니다.",
+    "frames_description": [
+      "정지 1프레임. 길게 펴진 청백색 검과 바로 아래 땅을 떼는 작은 발꿈치 및 짧은 먼지 꼬리."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/thrust.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/hook-step.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "발 떼는 순간의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/297-augment-hud-step-off-blade.txt",
+    "reference": "references/297-augment-hud-step-off-blade.png",
+    "status": "미제작"
+  },
+  {
+    "id": "298-augment-hud-volley-cast",
+    "name": "상단 바 증강 아이콘 · 일제 사격",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "skills/needle-rain.png",
+      "skills/kings-march.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 일제 사격 전용 HUD 아이콘입니다. 같은 쪽을 향한 여러 스킬의 동시 시전을 표현합니다.",
+    "frames_description": [
+      "정지 1프레임. 한쪽 방향으로 모이는 굵은 청백색 검기 넷, 각 끝에 작은 다른 색 광점."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/needle-rain.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/kings-march.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "일제 사격의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/298-augment-hud-volley-cast.txt",
+    "reference": "references/298-augment-hud-volley-cast.png",
+    "status": "미제작"
+  },
+  {
+    "id": "299-augment-hud-glass-cannon-apex",
+    "name": "상단 바 증강 아이콘 · 유리 대포의 극치",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "cannon.png",
+      "effects/88-glass-shatter.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 유리 대포의 극치 전용 HUD 아이콘입니다. 극단적으로 체력을 줄인 공격력과 재생 보호막을 유리 포신으로 상징합니다.",
+    "frames_description": [
+      "정지 1프레임. 맑은 얼음빛 소형 포신의 벽면에 큰 금빛 균열 한 줄과 보호막 조각."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "cannon.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/88-glass-shatter.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "유리 대포의 극치의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/299-augment-hud-glass-cannon-apex.txt",
+    "reference": "references/299-augment-hud-glass-cannon-apex.png",
+    "status": "미제작"
+  },
+  {
+    "id": "300-augment-hud-one-shot-duel",
+    "name": "상단 바 증강 아이콘 · 한 방 승부",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/batch19.js",
+      "backend/src/game/enemies.js"
+    ],
+    "art_references": [
+      "skills/parry-stance.png",
+      "skills/barrier.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 한 방 승부 전용 HUD 아이콘입니다. 한 방 승부와 세 개의 재충전 방어막을 함께 표현합니다.",
+    "frames_description": [
+      "정지 1프레임. 일직선으로 엇갈린 검 두 자루와 옆에 수직으로 쌓인 작은 방어막 판 셋."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/parry-stance.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/barrier.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "한 방 승부의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/300-augment-hud-one-shot-duel.txt",
+    "reference": "references/300-augment-hud-one-shot-duel.png",
+    "status": "미제작"
+  },
+  {
+    "id": "301-augment-hud-brink-roar",
+    "name": "상단 바 증강 아이콘 · 벼랑 끝 포효",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js",
+      "backend/src/game/skillEngine.js",
+      "backend/src/game/batch26.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/resonance-ripple-animation.png"
+    ],
+    "reason": "조건부 발동과 충전을 표시하는 벼랑 끝 포효 전용 HUD 아이콘입니다. 세 체력 구간에서 따로 발동하는 포효를 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 기사 투구의 벌어진 턱에서 나오는 청백색 굵은 파동과 낮은 체력 구간을 뜻하는 세 점."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple-animation.png",
+        "label": "재질과 기존 실루엣 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "벼랑 끝 포효의 재사용 대기와 발동을 상단 바에서 알려 줍니다. 기사는 사용 맥락이며 두 소재는 모티브·재질 비교용입니다.",
+    "prompt": "prompts/301-augment-hud-brink-roar.txt",
+    "reference": "references/301-augment-hud-brink-roar.png",
+    "status": "미제작"
   }
 ]

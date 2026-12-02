@@ -25,6 +25,42 @@ function vacuumOwner(map,me,orb){
   }
   return true;
 }
+function distToSegment(px,py,ax,ay,bx,by){
+  const dx=bx-ax,dy=by-ay,lenSq=dx*dx+dy*dy;
+  if(lenSq===0)return Math.hypot(px-ax,py-ay);
+  const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/lenSq));
+  return Math.hypot(px-(ax+dx*t),py-(ay+dy*t));
+}
+function buildSweptBlades(prevBlades,curBlades,prevPos,curPos){
+  const prevByName=new Map();
+  for(const b of prevBlades)if(b&&b.blade!=null&&!prevByName.has(b.blade))prevByName.set(b.blade,b);
+  const out=[];
+  for(const cur of curBlades){
+    out.push(cur);
+    const prev=cur&&cur.blade!=null?prevByName.get(cur.blade):null;
+    if(!prev)continue;
+    const px0=prev.x??prevPos.x,py0=prev.y??prevPos.y;
+    const px1=cur.x??curPos.x,py1=cur.y??curPos.y;
+    const moveDist=Math.hypot(px1-px0,py1-py0);
+    if(moveDist>=400)continue;
+    const turn=Math.atan2(Math.sin(cur.sw_angle-prev.sw_angle),Math.cos(cur.sw_angle-prev.sw_angle));
+    const dr=Math.abs((cur.sw_r||0)-(prev.sw_r||0));
+    const steps=Math.min(8,Math.max(1,Math.ceil(Math.max(Math.abs(turn)/.1,dr/15,moveDist/20))));
+    for(let k=0;k<steps;k++){
+      const f=k/steps;
+      out.push({
+        ...cur,
+        x:px0+(px1-px0)*f,
+        y:py0+(py1-py0)*f,
+        sw_angle:prev.sw_angle+turn*f,
+        sw_r:(prev.sw_r||0)+((cur.sw_r||0)-(prev.sw_r||0))*f,
+        sw_w:(prev.sw_w||0)+((cur.sw_w||0)-(prev.sw_w||0))*f,
+        sw_h:(prev.sw_h||0)+((cur.sw_h||0)-(prev.sw_h||0))*f,
+      });
+    }
+  }
+  return out;
+}
 export function gainXp(me,xp,now=performance.now()){
   const before=me.lv,offers=offerCount(before);
   const mod=modifiers(me.augments);
@@ -157,6 +193,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     map.sync(me,now);
     return;
   }
+  const prevBlades=Array.isArray(me.blades)?me.blades:[];
   updateWeapon(me,now,dt);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   // Every drawn blade pose is sent with the next attack so the server can
@@ -182,6 +219,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(me.swordPoses.length>400)me.swordPoses.splice(0,me.swordPoses.length-400);
   map.sync(me,now);
   map.attackEnemies(me,result=>{
+    if(result.augmentProgress)me.augmentProgress=result.augmentProgress;
     result.hits.forEach(hitEffect);
     if(result.hits.some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
     const resNow=performance.now();
@@ -222,51 +260,81 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     }
   }
   const magnet=!!mod.magnet,harvest=!!mod.harvest;
+  const frameMove=Math.hypot(me.pos.x-previousPosition.x,me.pos.y-previousPosition.y);
+  const playerSpeed=Math.max(Math.hypot(me.speed.x,me.speed.y)*30,dt>0?frameMove/dt:0);
+  const sweptBlades=harvest?buildSweptBlades(prevBlades,me.blades||[],previousPosition,me.pos):[];
   let bladeReach=0;
   if(harvest){
-    for(const b of me.blades){
-      const reach=me.r+(b.sw_r||0)+(b.sw_h||0)/2+(b.x!=null?Math.hypot(b.x-me.pos.x,b.y-me.pos.y):0);
+    for(const b of sweptBlades){
+      const reach=Math.hypot((b.sw_w||0)/2,Math.abs(me.r+(b.sw_r||0))+(b.sw_h||0)/2)+(b.x!=null?Math.hypot(b.x-me.pos.x,b.y-me.pos.y):0);
       if(reach>bladeReach)bladeReach=reach;
     }
   }
-  const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1),bladeReach+14);
+  const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove,bladeReach+14);
   // Kill-drop pull range ramps from 0 to 3x the previous base over 3s; 경험의 향기 triples it further.
   const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1);
   const takeOrb=orb=>{
+    if(map.pendingOrbs?.has(orb.id))return;
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
     else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
     else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
     map.collectOrb(orb.id);
   };
+  const takeItem=row=>{
+    if(map.pendingItems.has(row._id))return;
+    const item=Item.schemaItem(row);
+    const xp=item.xp;addEffect('pickup',item.pos,`+${xp} XP`);
+    item.init(Item.randomItem().pos);
+    row.homing=false;row.pullSpeed=0;
+    gainXp(me,xp,now);map.ate(item,me);
+  };
+  const bodyTouches=(x,y,reach)=>frameMove>1
+    ?distToSegment(x,y,previousPosition.x,previousPosition.y,me.pos.x,me.pos.y)<=reach
+    :Math.hypot(x-me.pos.x,y-me.pos.y)<=reach;
+  const swordTouches=(x,y,r)=>harvest&&sweptBlades.some(b=>bladeTouches(b,me.pos,me.r,{x,y,r}));
   if(mod.own.gravityGod&&now<(me.skills.gravUntil||0)){
-    const v=V.gravityGod,draw=row=>{
+    const v=V.gravityGod,pullSpeed=Math.max(v.pull,playerSpeed+250),draw=row=>{
       const gap=Math.hypot(me.pos.x-row.x,me.pos.y-row.y);
       if(gap>v.range||gap<1)return;
-      const step=Math.min(gap,v.pull*dt);
+      const step=Math.min(gap,pullSpeed*dt);
       row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;
+      row.pulled=true;
     };
-    for(const orb of map.orbs||[])if(!orb.heal&&orb.kind!=='capture'&&!map.pendingOrbs?.has(orb.id))draw(orb);
+    for(const orb of map.orbs||[])if(!orb.heal&&orb.kind!=='capture'&&orb.kind!=='chest'&&!map.pendingOrbs?.has(orb.id))draw(orb);
     for(const row of map.itemList)draw(row);
   }
   const swept=mod.own.boomerangMagnet?boomerangPoint(me,now):null;
   if(swept){
-    const reachR=V.boomerangMagnet.radius,pull=(row)=>{
-      const gap=Math.hypot(me.pos.x-row.x,me.pos.y-row.y)||1,step=Math.min(gap,1400*dt);
-      row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;
-    };
-    for(const orb of map.orbs||[])if(!orb.heal&&orb.kind!=='capture'&&!map.pendingOrbs?.has(orb.id)&&Math.hypot(orb.x-swept.x,orb.y-swept.y)<=reachR+(orb.r||6))pull(orb);
-    for(const row of map.itemList)if(Math.hypot(row.x-swept.x,row.y-swept.y)<=reachR+(row.r||6))pull(row);
+    const prev=me.skills.prevBoomerang||swept;
+    me.skills.prevBoomerang=swept;
+    const reachR=V.boomerangMagnet.radius;
+    for(const orb of map.orbs||[]){
+      if(orb.heal||orb.kind==='capture'||orb.kind==='chest'||map.pendingOrbs?.has(orb.id))continue;
+      if(distToSegment(orb.x,orb.y,prev.x,prev.y,swept.x,swept.y)<=reachR+(orb.r||6))takeOrb(orb);
+    }
+    for(const row of map.itemList){
+      if(distToSegment(row.x,row.y,prev.x,prev.y,swept.x,swept.y)<=reachR+(row.r||6))takeItem(row);
+    }
+  }else if(me.skills&&me.skills.prevBoomerang){
+    me.skills.prevBoomerang=null;
   }
   if(mod.own.decoyMagnet){
     const v=V.decoyMagnet,range=orbPull*v.pull;
     for(const d of map.skillZones?.decoys||[]){
       if(d.owner!==me.id||d.flag||d.mirror)continue;
       for(const orb of map.orbs||[]){
-        if(orb.kind==='capture'||orb.heal||map.pendingOrbs?.has(orb.id))continue;
+        if(orb.kind==='capture'||orb.heal||orb.kind==='chest'||orb.homing||map.pendingOrbs?.has(orb.id))continue;
         const gap=Math.hypot(orb.x-d.x,orb.y-d.y);
         if(gap>range||gap<30)continue;
         const step=Math.min(gap-20,v.speed*dt);
         orb.x+=(d.x-orb.x)/gap*step;orb.y+=(d.y-orb.y)/gap*step;orb.pulled=true;
+      }
+      for(const row of map.itemList){
+        if(row.homing||map.pendingItems.has(row._id))continue;
+        const gap=Math.hypot(row.x-d.x,row.y-d.y);
+        if(gap>range||gap<30)continue;
+        const step=Math.min(gap-20,v.speed*dt);
+        row.x+=(d.x-row.x)/gap*step;row.y+=(d.y-row.y)/gap*step;
       }
     }
   }
@@ -276,49 +344,56 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       // Boss start: every field orb streams to its nearest living player (~0.5s) and is collected normally.
       const g=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),rch=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
       if(g>rch){
-        orb.pullSpeed=Math.min(4000,(orb.pullSpeed||500)+6000*dt);orb.pulled=true;
+        orb.pullSpeed=Math.min(Math.max(4000,playerSpeed+600),(orb.pullSpeed||500)+6000*dt);orb.pulled=true;
         const st=Math.min(g-rch*.9,orb.pullSpeed*dt);
         orb.x+=(me.pos.x-orb.x)/g*st;orb.y+=(me.pos.y-orb.y)/g*st;
       }
-      if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=rch){
+      if(bodyTouches(orb.x,orb.y,rch)||swordTouches(orb.x,orb.y,orb.r||6)){
         takeOrb(orb);
       }
       continue;
     }
     if(orb.kind==='chest'){
-      if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS||me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})))takeOrb(orb);
+      const chestReach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
+      if(bodyTouches(orb.x,orb.y,chestReach)||me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})))takeOrb(orb);
       continue;
     }
     const pullRange=orbPull;
-    const orbCheck=Math.max(pullRange,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);
-    if(Math.abs(orb.x-me.pos.x)>orbCheck||Math.abs(orb.y-me.pos.y)>orbCheck)continue;
+    const orbCheck=Math.max(pullRange+frameMove,me.r+KILL_ORB_REACH_BONUS+frameMove,bladeReach)+(orb.r||6);
+    if(!orb.homing&&(Math.abs(orb.x-me.pos.x)>orbCheck||Math.abs(orb.y-me.pos.y)>orbCheck))continue;
     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
-    if(gap>reach&&gap<=pullRange+(orb.r||6)){
-      orb.pullSpeed=Math.min(700,(orb.pullSpeed||160)+1100*dt);
-      const step=Math.min(gap-reach*.9,orb.pullSpeed*dt);
-      orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;orb.pulled=true;
+    if(orb.homing||(gap>reach&&gap<=pullRange+(orb.r||6))){
+      orb.homing=true;orb.pulled=true;
+      const maxPull=Math.max(900,playerSpeed+450);
+      orb.pullSpeed=Math.min(maxPull,Math.max(orb.pullSpeed||260,playerSpeed*.85)+2200*dt);
+      if(gap>reach){
+        const step=Math.min(gap-reach*.9,orb.pullSpeed*dt);
+        orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;
+      }
     }
-    const bodyTouch=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=reach;
-    const touching=bodyTouch||
-      (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})));
-    if(touching){
+    const bodyTouch=bodyTouches(orb.x,orb.y,reach);
+    if(bodyTouch||swordTouches(orb.x,orb.y,orb.r||6)){
       if(!bodyTouch&&mod.own.harvestFestival&&!orb.heal)me.skills.bursts.push({kind:'harvestBlast',x:orb.x,y:orb.y});
       takeOrb(orb);
     }
   }
   for(const row of map.itemList){
-    if(Math.abs(row.x-me.pos.x)>maxItemCheck||Math.abs(row.y-me.pos.y)>maxItemCheck)continue;
+    if(!row.homing&&(Math.abs(row.x-me.pos.x)>maxItemCheck||Math.abs(row.y-me.pos.y)>maxItemCheck))continue;
     // 경험의 향기: crystals within three times the pickup reach fly to the player.
     const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=(me.r+row.r)*CRYSTAL_REACH;
-    if(magnet&&gap>reach&&gap<=reach*SCENT_PULL_MULTIPLIER){const step=Math.min(gap-reach*.9,640*dt);row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;}
-    const bodyTouch=Math.hypot(row.x-me.pos.x,row.y-me.pos.y)<=reach;
-    const touching=bodyTouch||
-      (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:row.x,y:row.y,r:row.r})));
-    if(touching&&!map.pendingItems.has(row._id)){
+    if(row.homing||(magnet&&gap>reach&&gap<=reach*SCENT_PULL_MULTIPLIER)){
+      row.homing=true;
+      const maxPull=Math.max(900,playerSpeed+450);
+      row.pullSpeed=Math.min(maxPull,Math.max(row.pullSpeed||640,playerSpeed*.85)+2200*dt);
+      if(gap>reach){
+        const step=Math.min(gap-reach*.9,row.pullSpeed*dt);
+        row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;
+      }
+    }
+    const bodyTouch=bodyTouches(row.x,row.y,reach);
+    if((bodyTouch||swordTouches(row.x,row.y,row.r))&&!map.pendingItems.has(row._id)){
       if(!bodyTouch&&mod.own.harvestFestival)me.skills.bursts.push({kind:'harvestBlast',x:row.x,y:row.y});
-      const item=Item.schemaItem(row);
-      const xp=item.xp;addEffect('pickup',item.pos,`+${xp} XP`);
-      item.init(Item.randomItem().pos);gainXp(me,xp);map.ate(item,me);
+      takeItem(row);
     }
   }
   me.lastPvpHit=me.lastPvpHit||{};

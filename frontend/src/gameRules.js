@@ -55,7 +55,7 @@ const AUGMENTS = [
   {id:'decisiveHit',tree:'titan',name:'확정된 일격',tier:'silver',vals:{hits:8},description:'검이 8번 적중할 때마다 다음 검 적중이 확정 치명타가 됩니다.'},
   {id:'criticalOpening',tree:'titan',name:'치명적 틈새',tier:'gold',vals:{chance:.15},description:'기절하거나 느려진 적에게 치명타 확률이 +15% 증가합니다.'},
   {id:'bleedingEdge',tree:'titan',name:'핏빛 칼날',tier:'gold',vals:{chance:.075,power:.15,durationMs:3000},description:'검 치명타 확률이 +7.5% 증가합니다. 검 치명타에 맞은 적은 3초 동안 매초 공격력의 15%에 해당하는 출혈 피해를 받습니다.'},
-  {id:'critHarvest',tree:'storm',name:'치명타 수확',tier:'silver',vals:{chance:0.5,refundMs:150},description:'검 치명타 확률이 +15% 증가합니다. 검 치명타가 적중하면 재사용 대기시간이 가장 많이 남은 스킬의 대기시간이 0.15초 줄어듭니다.'},
+  {id:'critHarvest',tree:'storm',name:'치명타 수확',tier:'silver',vals:{chance:.15,refundMs:150},description:'검 치명타 확률이 +15% 증가합니다. 검 치명타가 적중하면 재사용 대기시간이 가장 많이 남은 스킬의 대기시간이 0.15초 줄어듭니다.'},
   {id:'overkill',tree:'titan',name:'과잉 살상',tier:'prismatic',vals:{power:.35,targets:2},description:'적을 처치할 때 초과 피해의 35%를 가장 가까운 적 최대 2명에게 나눠 줍니다. 튕긴 피해는 이 효과를 다시 발동시키지 않습니다.'},
   {id:'deathSentence',tree:'titan',name:'사형 선고',tier:'silver',vals:{hpBelow:.5,damage:1.13},description:'체력이 50% 이하인 보스나 정예에게 주는 피해가 1.13배가 됩니다.'},
   {id:'battleRhythm',tree:'titan',name:'전투의 리듬',tier:'gold',vals:{windowMs:3000,kills:3,durationMs:4000,damage:.15},description:'3초 안에 서로 다른 적 3명을 처치하면 4초 동안 주는 피해가 +15% 증가합니다.'},
@@ -245,7 +245,7 @@ const AUGMENTS = [
   {id:'bloodShield',tree:'resolve',name:'피의 방패',tier:'silver',vals:{hpBelow:.5,shield:.075,shieldMs:4000,intervalMs:18000},description:'체력이 50% 이하로 떨어지면 4초 동안 최대 체력의 7.5% 보호막을 얻습니다. 18초에 한 번 발동합니다.'},
   {id:'guardianAura',tree:'resolve',name:'수호의 기운',tier:'gold',vals:{intervalMs:15000},description:'15초마다 적의 공격 1회를 완전히 막는 방어막을 얻습니다. 방어막은 1개까지 유지됩니다.'},
   {id:'shieldCarry',tree:'resolve',name:'보호막 이월',tier:'silver',vals:{cap:.2},description:'보호막이 시간이 다 되어 사라지면 남은 양이 다음에 얻는 보호막에 더해집니다. 최대 체력의 20%까지 이월됩니다.'},
-  {id:'lifeLink',tree:'resolve',name:'생명 공유',tier:'gold',vals:{share:.2},description:'검 포탑이나 미끼가 있는 동안 가장 가까운 소환물 1개가 내가 받는 피해의 20%를 대신 받습니다.'},
+  {id:'lifeLink',tree:'resolve',name:'생명 공유',tier:'gold',vals:{share:.2},description:'검 포탑이나 인형이 있는 동안 가장 가까운 소환물 1개가 내가 받는 피해의 20%를 대신 받습니다.'},
   {id:'quickAid',tree:'resolve',name:'신속 응급처치',tier:'gold',vals:{windowMs:2000,heal:.2},description:'피해를 받은 뒤 2초 안에 처음으로 적을 처치하면 방금 받은 피해의 20%를 회복합니다.'},
   {id:'healReflect',tree:'resolve',name:'회복 반사',tier:'prismatic',vals:{power:1.5,cap:1.5,intervalMs:1000,radius:260},description:'체력을 회복하면 주변 적에게 회복량의 150% 피해를 줍니다. 같은 적에게는 1초마다 공격력의 150%까지만 줍니다.'},
   {id:'nearMiss',tree:'storm',name:'전투 회피',tier:'silver',vals:{speed:1.3,durationMs:1000,intervalMs:2000,graze:25},description:'적의 투사체가 피해를 주지 않고 내 몸 가까이를 스쳐 지나가면 1초 동안 이동 속도가 +30% 증가합니다. 2초에 한 번 발동합니다.'},
@@ -1050,7 +1050,7 @@ function modifiers(owned) {
   const anomalyDamage=synergy.anomaly>=2?0.1:0;
   const cartoonKnockback=synergy.cartoon>=6?0.5:synergy.cartoon>=2?0.15:0;
   const cartoonSwordDamage=synergy.cartoon>=2?0.1:0;
-  const result={own, synergyCounts:sCounts, synergy, luck, stackRate, stackCapMult, stackFullDamage, anomalyDodge, anomalyDamage, cartoonKnockback, cartoonSwordDamage,
+  const result={own, synergyCounts:sCounts, synergy, luck, stackRate, stackCapMult, stackFullDamage, anomalyDodge, anomalyDamage, cartoonKnockback, cartoonSwordDamage, collected, silverCount,
     spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0)+(synergy.spinManiac>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
     hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard')*cut('invertedControls')*(synergy.chronomancer>=2?0.9:1), spellCooldown:cut('wizard')*cut('invertedControls'),
     lengthFlat, lengthScale, length, width,
