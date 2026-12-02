@@ -88,7 +88,7 @@ const AUGMENTS = [
   {id:'spoils',tree:'resolve',name:'전리품',tier:'silver',vals:{shield:.01,max:.1,ms:5000},description:'적을 처치할 때마다 5초 동안 최대 체력의 1%만큼 보호막을 얻습니다(최대 10%).'},
   {id:'thorns',tree:'resolve',name:'가시 갑옷',tier:'gold',vals:{power:.75,contactTaken:.2,contactKnockback:.2},description:'적과 부딪혀 받는 피해와 밀려나는 거리가 80% 감소합니다. 부딪힌 적에게 공격력의 75%에 해당하는 피해를 되돌려 줍니다.'},
   {id:'untouchable',tree:'resolve',name:'불가침',tier:'gold',vals:{gap:5},description:'돌진 중인 적을 제외하면 적을 밀어내 간격을 유지하고, 서로 접촉 피해를 주고받지 않습니다.'},
-  {id:'turretTwin',tree:'titan',name:'포병대',tier:'silver',requires:'turret',vals:{cooldownCut:.05,durationMs:3000,charges:2,turrets:2},description:'검 포탑의 지속시간이 3초 늘어나고 포탑을 2개까지 세워 둘 수 있습니다. 재사용 대기시간이 5% 감소합니다.'},
+  {id:'turretTwin',tree:'titan',name:'포병대',tier:'silver',requires:'turret',vals:{cooldownCut:.05,durationMs:3000,charges:2,turrets:2},description:'검 포탑의 지속시간이 3초 늘어나고 최대 포탑 수가 1개 늘어납니다. 재사용 대기시간이 5% 감소합니다.'},
   {id:'aftershock',tree:'titan',name:'여진',tier:'silver',requires:'slam',vals:{cooldownCut:.05,firstMs:600,secondMs:1200,radius:170,power:.75,push:600},description:'내려찍기 이후 같은 자리에 여진이 두 번 터져 각각 공격력의 75% 피해를 줍니다. 재사용 대기시간이 5% 감소합니다.'},
   {id:'wildfire',tree:'storm',name:'들불',tier:'silver',requires:'ignite',vals:{targets:2,radius:220,cooldownCut:.05},description:'불타는 적이 죽으면 주변 가까운 적 둘에게 불이 옮겨 붙습니다. 점화의 재사용 대기시간이 5% 감소합니다.'},
   {id:'frenzy',tree:'storm',name:'칼춤',tier:'silver',requires:'twinBlade',vals:{cooldownCut:.05,extendMs:500},description:'쌍검을 켠 동안 적을 처치하면 지속시간이 0.5초 늘어납니다. 재사용 대기시간이 5% 감소합니다.'},

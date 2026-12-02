@@ -556,6 +556,17 @@ export function activate(player,code,now) {
   }
   return id;
 }
+const maxTurrets=mod=>1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(mod.own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):mod.own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0);
+function castTurretCommand(t,player,code,now){
+  t.copy.augments=player.augments;
+  t.copy.pos.x=t.x;t.copy.pos.y=t.y;
+  t.copy.skills.facing={...player.skills.facing};
+  const prevNoCd=t.copy.noCooldown;
+  t.copy.noCooldown=true;
+  activateSkill(t.copy,code,now);
+  t.copy.noCooldown=prevNoCd;
+}
+
 function activateSkill(player,code,now) {
   const s=player.skills;
   if (!s || player.hp<=0 || player.augmentPaused) return false;
@@ -573,7 +584,7 @@ function activateSkill(player,code,now) {
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
     if(mod.own.quickStart)s.launchLeft=TAU;
-    if(mod.own.turretCommand)for(const t of s.turrets)if(t.until>now){t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};activateSkill(t.copy,code,now);}
+    if(mod.own.turretCommand)for(const t of s.turrets)if(t.until>now)castTurretCommand(t,player,code,now);
     return id;
   }
   recharge(player,now);
@@ -597,8 +608,9 @@ function activateSkill(player,code,now) {
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
-    // 포병대: the turret cooldown runs from the cast, so two turrets can stand at once.
-    let lead=id==='turret'&&mod.turretTwin?0:dur;
+    // 포병대·무한 포탑: the turret cooldown runs from the cast, so multiple turrets can stand at once.
+    const turretBaseDur=skill.duration+(mod.turretTwin?V.turretTwin.durationMs:0);
+    let lead=id==='turret'&&(mod.turretTwin||mod.own.endlessTurret||mod.own.turretLegion)?0:id==='turret'?turretBaseDur:dur;
     if (id==='twinBlade'&&mod.own.bladeDanceCycle) {
       s.danceChain=now-(s.danceEnd??-1e9)<=V.bladeDanceCycle.chainGapMs?(s.danceChain||0)+1:1;
       s.danceEnd=now+dur;
@@ -618,6 +630,7 @@ function activateSkill(player,code,now) {
   if (id==='dash' && mod.own.hookStep) aimNearest(player,V.hookStep.aimRange);
   if (id==='reverse') s.reverseDur=reverseSpinMs(player,now);
   if (id==='boomerang') s.boomWild=mod.own.wildBoomerang?['gold','giant','dud'][Math.floor(Math.random()*3)]:null;
+  if (id==='turret') {s.turretSeq=(s.turretSeq+1)%1000;s.lastTurretId=`turret-${s.turretSeq}`;}
   castClassic(player,id,now,at,lastCharge);
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id,now);
@@ -640,7 +653,6 @@ function activateSkill(player,code,now) {
   if (id==='accel' && mod.own.tempest) s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,s.until.accel);
   if (id==='dash') s.dash={from:{x:player.pos.x,y:player.pos.y},dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
   if (id==='turret') {
-    s.turretSeq=(s.turretSeq+1)%1000;
     const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,focusedSkill:player.focusedSkill,
       sw_angle:player.sw_angle,speed:{x:0,y:0},skills:createSkills(),stationary:true,noCooldown:!!player.noCooldown};
     copy.skills.direction=s.direction;copy.skills.giantEvoBase=s.giantEvoBase;
@@ -650,7 +662,7 @@ function activateSkill(player,code,now) {
     }
     const endless=mod.own.endlessTurret||mod.own.turretLegion,stay=3600000;
     s.turrets.push({id:s.turretSeq,x:at.x,y:at.y,born:now,duration:endless?stay:s.until.turret-now,until:endless?now+stay:s.until.turret,copy});
-    while (s.turrets.length>Math.max(mod.turretTwin?V.turretTwin.turrets:1,mod.own.turretLegion?V.turretLegion.max:endless?V.endlessTurret.max:1)) s.turrets.shift();
+    while (s.turrets.length>maxTurrets(mod)) s.turrets.shift();
   }
   if (id==='boomerang') {
     const dist=Math.min(650,skill.distance*mod.longThrow);
@@ -678,8 +690,7 @@ function activateSkill(player,code,now) {
   // 분신 지휘: the turret copies the caster's skills, excluding recursive summons.
   if (id!=='turret' && mod.own.turretCommand) for (const t of s.turrets) {
     if (t.until<=now) continue;
-    t.copy.augments=player.augments;t.copy.skills.facing={...s.facing};
-    activateSkill(t.copy,code,now);
+    castTurretCommand(t,player,code,now);
   }
   if (mod.own.quickStart) s.launchLeft=TAU;
   return id;
@@ -1224,25 +1235,35 @@ export function updateWeapon(player,now,dt) {
   s.turrets=s.turrets.filter(t=>t.until>now);
   for (const t of s.turrets) {
     const copy=t.copy;
-    if (mod.own.turretSwordMerge&&!t.merged&&now-t.born>=V.turretSwordMerge.graceMs&&Math.hypot(t.x-player.pos.x,t.y-player.pos.y)<=V.turretSwordMerge.radius+(player.r||25)) {
+    const pSpeed=Math.hypot(player.speed?.x||0,player.speed?.y||0);
+    const toward=((t.x-player.pos.x)*(player.speed?.x||0)+(t.y-player.pos.y)*(player.speed?.y||0))>0;
+    const canMerge=!mod.own.turretLegion||pSpeed<120||toward;
+    if (mod.own.turretSwordMerge&&!t.merged&&now-t.born>=V.turretSwordMerge.graceMs&&canMerge&&Math.hypot(t.x-player.pos.x,t.y-player.pos.y)<=V.turretSwordMerge.radius+(player.r||25)) {
       t.merged=true;t.until=now;
       (s.mergedTurrets||(s.mergedTurrets=[])).push({until:now+V.turretSwordMerge.durationMs});
       continue;
     }
-    if (mod.own.turretLegion) {
-      const v=V.turretLegion,i=s.turrets.indexOf(t),n=s.turrets.length,a=i*TAU/n+now/4000;
-      const tx=player.pos.x+Math.cos(a)*v.orbitRadius,ty=player.pos.y+Math.sin(a)*v.orbitRadius,gap=Math.hypot(tx-t.x,ty-t.y),step=Math.min(gap,v.followSpeed*dt*Math.max(1,gap/v.orbitRadius));
-      if (gap>1) {t.x+=(tx-t.x)/gap*step;t.y+=(ty-t.y)/gap*step;}
-    }
-    if (mod.own.turretRebellion&&now-t.born>=V.turretRebellion.wakeMs) {
+    const distFromOwner=Math.hypot(t.x-player.pos.x,t.y-player.pos.y);
+    let chased=false;
+    if (mod.own.turretRebellion&&now-t.born>=V.turretRebellion.wakeMs&&(!mod.own.turretLegion||distFromOwner<=420)) {
       const v=V.turretRebellion;
+      const foeRange=mod.own.turretLegion?360:PONG_LEASH*2;
       let foe=null,gap=Infinity;
       for (const e of liveEnemies()) {
-        if (!(e.hp>0)||Math.hypot(e.x-player.pos.x,e.y-player.pos.y)>PONG_LEASH*2) continue;
+        if (!(e.hp>0)||Math.hypot(e.x-player.pos.x,e.y-player.pos.y)>foeRange) continue;
         const d=Math.hypot(e.x-t.x,e.y-t.y);
         if (d<gap) {gap=d;foe=e;}
       }
-      if (foe&&gap>(foe.r||0)+30) {const step=Math.min(gap,v.moveSpeed*dt);t.x+=(foe.x-t.x)/gap*step;t.y+=(foe.y-t.y)/gap*step;}
+      if (foe) {
+        chased=true;
+        if (gap>(foe.r||0)+30) {const step=Math.min(gap,v.moveSpeed*dt);t.x+=(foe.x-t.x)/gap*step;t.y+=(foe.y-t.y)/gap*step;}
+      }
+    }
+    if (mod.own.turretLegion&&!chased) {
+      const v=V.turretLegion,i=s.turrets.indexOf(t),n=s.turrets.length,a=i*TAU/n+now/4000;
+      const orbitR=mod.own.turretSwordMerge?Math.max(v.orbitRadius,155):v.orbitRadius;
+      const tx=player.pos.x+Math.cos(a)*orbitR,ty=player.pos.y+Math.sin(a)*orbitR,gap=Math.hypot(tx-t.x,ty-t.y),step=Math.min(gap,v.followSpeed*dt*Math.max(1,gap/orbitR));
+      if (gap>1) {t.x+=(tx-t.x)/gap*step;t.y+=(ty-t.y)/gap*step;}
     }
     copy.augments=player.augments;copy.hp=player.hp;copy.lv=player.lv;
     copy.skills.bloodlust=[...s.bloodlust];

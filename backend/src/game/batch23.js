@@ -65,13 +65,12 @@ const methods={
     }
     if (skill!=='turret') return;
     if (own.throwTurret) {
-      const v=V.throwTurret,last=sk.liveTurrets&&sk.liveTurrets[sk.liveTurrets.length-1];
-      if (last) {last.x=ctx.origin.x;last.y=ctx.origin.y;}
+      const v=V.throwTurret;
       this.boom(id,'throwTurret',ctx.origin,v.radius,v.power,now,{tag:'blast'});
     }
     if (own.decoyTurret) {
       const v=V.decoyTurret,last=sk.liveTurrets&&sk.liveTurrets[sk.liveTurrets.length-1],at=last||ctx.pos;
-      this.decoys.push({id:`d-${++this.sequence}`,owner:id,x:at.x,y:at.y,r:v.radius,hp:1e9,hpmax:1e9,until:now+v.durationMs,hidden:true,normalOnly:true});
+      this.decoys.push({id:`d-${++this.sequence}`,owner:id,turretId:last?last.id:undefined,x:at.x,y:at.y,r:v.radius,hp:1e9,hpmax:1e9,until:now+v.durationMs,hidden:true,normalOnly:true});
     }
   },
   // 지원 사격: every standing turret fires a sword beam along a skill cast's direction.
@@ -79,7 +78,7 @@ const methods={
     const {mod,sk,now,id}=ctx;
     if (!mod.own.turretSupportFire||skill==='turret'||!SKILL_IDS.has(skill)||ctx.source||ctx.copy||ctx.echo) return;
     const v=V.turretSupportFire,cap={counts:new Map(),max:v.maxHitsPerEnemy};
-    for (const t of (sk.liveTurrets||[]).filter(t=>t.until>now).slice(-4)) {
+    for (const t of (sk.liveTurrets||[]).filter(t=>t.until>now)) {
       this.addZone(Object.assign({},ctx,{pos:{x:t.x,y:t.y}}),'turretSupportFire',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'support'},{cap,aug:true});
     }
     void id;

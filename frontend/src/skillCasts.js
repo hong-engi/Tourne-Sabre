@@ -39,7 +39,7 @@ export function nearestGap(pos){
 // Start a move. Returns false when it needs a target and has none.
 function startMove(player,move,now){
   const s=player.skills,b=bookState(s),f=facing(s),at={x:player.pos.x,y:player.pos.y};
-  if(!move)return true;
+  if(!move||player.stationary)return true;
   if(move.kind==='dash'){b.moves={dir:f,dist:move.dist,done:0,start:now,ms:move.ms||150};return true;}
   if(move.kind==='blink'){teleport(player,at.x+f.x*move.dist,at.y+f.y*move.dist);return true;}
   if(move.kind==='nearest'){
@@ -131,10 +131,11 @@ const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01'
 export function castClassic(player,id,now,from,lastCharge){
   const own=modifiers(player.augments).own;
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
-  pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction,reverseDur:player.skills.reverseDur}:id==='boomerang'&&player.skills.boomWild?{wild:player.skills.boomWild}:(lastCharge?{lastCharge:true}:{}),from);
+  pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction,reverseDur:player.skills.reverseDur}:id==='boomerang'&&player.skills.boomWild?{wild:player.skills.boomWild}:id==='turret'&&player.skills.lastTurretId?{turretId:player.skills.lastTurretId}:(lastCharge?{lastCharge:true}:{}),from);
 }
 // A straight dash along the facing (점멸).
 export function startDash(player,dist,ms,now){
+  if(player.stationary)return;
   bookState(player.skills).moves={dir:facing(player.skills),dist,done:0,start:now,ms:ms||150};
 }
 // Turn to face the nearest living enemy within range (갈고리 발걸음).

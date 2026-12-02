@@ -74,7 +74,7 @@ const methods={
   },
   icd(sk,key,ms,now){if (now<(sk.icd[key]||0)) return false;sk.icd[key]=now+ms;return true;},
   // ----- casting -----
-  castSkill(player,state,mod,burst,now,scale=1){
+  castSkill(player,state,mod,burst,now,scale=1,ownerSk=null){
     const id=String(player._id),sk=this.sk(state),kit=kitFor(player),spellId=burst.id;
     if (typeof spellId!=='string'||(!kit.includes(spellId)&&sk.rouletteNow!==spellId&&!this.batch28Allow(sk,spellId,now))) return;
     const d=def(spellId);if (!d) return;
@@ -88,7 +88,9 @@ const methods={
     const baseCd=spec?spec.cooldown:d.cooldown;
     let lastCharge=false,amp=false,perfect=false;
     const copy=burst.copy===true;
-    if (!recast&&!copy) {
+    const isTurretCopy=!!(burst.source&&/^turret-\d+$/.test(burst.source));
+    const ownerMatched=isTurretCopy&&ownerSk&&now-(ownerSk.castAt[spellId]??-Infinity)<1500;
+    if (!recast&&!copy&&!ownerMatched) {
       const maxCharges=(spec&&spec.charges)||d.charges;
       const rush=sk.cdRushUntil>now?V.warLord.rate:1;
       const chronoCut=(mod.synergy&&mod.synergy.chronomancer>=6&&sk.synChronoUntil>now)?0.67:1;
@@ -123,7 +125,7 @@ const methods={
     }
     const len=Math.hypot(burst.dx,burst.dy)||1,dx=burst.dx/len,dy=burst.dy/len;
     const origin=[burst.ox,burst.oy].every(Number.isFinite)&&Math.hypot(burst.ox-player.x,burst.oy-player.y)<700?{x:burst.ox,y:burst.oy}:{x:burst.x,y:burst.y};
-    const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,copy,echo:copy,base:this.skillBase(player,mod,sk,now)*scale*(scale===def('turret').damageScale&&mod.own.workshopHeart?1+V.workshopHeart.bonus:1)};
+    const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,copy,echo:copy,base:this.skillBase(player,mod,sk,now)*scale*(isTurretCopy&&mod.own.workshopHeart?1+V.workshopHeart.bonus:1)};
     if (mod.own.selfDestruct&&SPELL_IDS.has(spellId)&&!recast&&!copy&&!burst.source) this.selfDestruct(player,id,sk,mod,now);
     if (sk.tipBuffUntil>now) {ctx.base*=V.tipWatch.damage;sk.tipBuffUntil=0;}
     let volleyBonus=0;
@@ -440,26 +442,64 @@ const methods={
     }
     if (skill==='twinBlade'&&own.twinCrossBlast) sk.twinBlastUntil=now+def('twinBlade').duration;
     if (skill==='turret') {
-      const dur=(def('turret').duration+(mod.turretTwin?V.turretTwin.durationMs:0))*(own.turretRebellion?V.turretRebellion.durationScale:1);
-      sk.liveTurrets=(sk.liveTurrets||[]).filter(t=>t.until>now);
-      if (own.turretBlast) add({shape:'circle',at:'self',r:V.turretBlast.radius,delay:dur,power:V.turretBlast.power,tag:'blast'});
-      if (own.turretSlam) {
-        const v=V.turretSlam;
-        add({shape:'circle',at:'self',r:v.radius,delay:v.intervalMs,every:v.intervalMs,ticks:Math.max(1,Math.floor(dur/v.intervalMs)),power:v.power,tag:'slam'});
-      }
-      if (own.turretLink) {
-        const v=V.turretLink;
-        for (const t of sk.liveTurrets) {
-          const dx=ctx.pos.x-t.x,dy=ctx.pos.y-t.y,len=Math.hypot(dx,dy);
-          const ms=Math.min(t.until,now+dur)-now;
-          if (len>1&&ms>0) add({shape:'line',at:'self',len,w:v.width,every:v.intervalMs,ticks:Math.max(1,Math.floor(ms/v.intervalMs)),power:v.power,last:ms,tag:'link'},{x:t.x,y:t.y,angle:Math.atan2(dy,dx)});
-        }
-      }
-      sk.liveTurrets.push({x:ctx.pos.x,y:ctx.pos.y,until:now+dur});
+      const turretPos=own.throwTurret&&ctx.origin?ctx.origin:ctx.pos;
+      const endless=own.endlessTurret||own.turretLegion;
+      const dur=endless?3600000:(def('turret').duration+(mod.turretTwin?V.turretTwin.durationMs:0))*(own.turretRebellion?V.turretRebellion.durationScale:1);
+      const list=sk.liveTurrets||(sk.liveTurrets=[]);
+      const t={id:ctx.burst.turretId||`turret-s-${++this.sequence}`,x:turretPos.x,y:turretPos.y,born:now,seenAt:now,until:now+dur,nextSlamAt:now+V.turretSlam.intervalMs};
+      list.push(t);
+      const maxT=1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0);
+      while (list.length>maxT) this.onTurretRemoved(player,id,sk,mod,list.shift(),now);
     }
     this.batch23Tail(ctx,skill);
     this.batch24Tail(ctx,skill);
     this.batch25Tail(ctx,skill);
+  },
+  onTurretRemoved(player,id,sk,mod,t,now){
+    if (!t) return;
+    if (mod.own.turretBlast&&!t.blasted) {
+      t.blasted=true;
+      const c=this.ctxAt(player,id,sk,mod,now,t,0,-1);
+      this.addZone(c,'turret',{shape:'circle',at:'self',r:V.turretBlast.radius,power:V.turretBlast.power,tag:'blast'});
+    }
+    for (const z of this.zones) if (z.owner===id&&z.turretId===t.id) z.until=now;
+    for (const d of this.decoys) if (d.owner===id&&d.turretId===t.id) d.until=now;
+  },
+  syncLiveTurrets(player,id,state,mod,seenTurrets,now){
+    const sk=this.sk(state),list=sk.liveTurrets;
+    if (!list||!list.length) return;
+    const kept=[];
+    for (const t of list) {
+      const seen=seenTurrets&&seenTurrets.get(t.id);
+      if (seen) {t.x=seen.x;t.y=seen.y;t.seenAt=now;}
+      if (t.until<=now||(now-t.born>350&&!seen)) {
+        this.onTurretRemoved(player,id,sk,mod,t,now);
+        continue;
+      }
+      kept.push(t);
+      for (const z of this.zones) if (z.owner===id&&z.turretId===t.id&&now<z.until) {z.x=t.x;z.y=t.y;}
+      for (const d of this.decoys) if (d.owner===id&&d.turretId===t.id&&now<d.until) {d.x=t.x;d.y=t.y;}
+    }
+    sk.liveTurrets=kept;
+    if (mod.own.turretSlam) {
+      const v=V.turretSlam;
+      for (const t of kept) if (now>=(t.nextSlamAt||0)) {
+        t.nextSlamAt=now+v.intervalMs;
+        const c=this.ctxAt(player,id,sk,mod,now,t,0,-1);
+        this.addZone(c,'turret',{shape:'circle',at:'self',r:v.radius,power:v.power,tag:'slam'});
+      }
+    }
+    if (mod.own.turretLink&&kept.length>=2&&now>=(sk.nextTurretLinkAt||0)) {
+      const v=V.turretLink;
+      sk.nextTurretLinkAt=now+v.intervalMs;
+      for (let i=0;i<kept.length;i++) for (let j=i+1;j<kept.length;j++) {
+        const ti=kept[i],tj=kept[j],dx=tj.x-ti.x,dy=tj.y-ti.y,len=Math.hypot(dx,dy);
+        if (len>1) {
+          const c=this.ctxAt(player,id,sk,mod,now,ti,dx/len,dy/len);
+          this.addZone(c,'turret',{shape:'line',at:'self',len,w:v.width,power:v.power,last:v.intervalMs,tag:'link'});
+        }
+      }
+    }
   },
   bladeHooks(e,blade,main,id,mod,state,base,now,hit){
     const own=mod.own,sk=this.sk(state);
@@ -562,10 +602,14 @@ const methods={
     }
     if (skill==='blink'&&own.blinkPinball&&!ctx.source) this.pinballChain(ctx);
     if (skill==='blink'&&own.blinkLightning&&!ctx.source) this.batch22Blink(ctx);
-    if (skill==='giant'&&own.fortress) this.giveShield(ctx,V.fortress.shield*h,mod.giantDuration,'fortress');
+    if (skill==='giant'&&own.fortress&&!ctx.source) this.giveShield(ctx,V.fortress.shield*h,mod.giantDuration,'fortress');
     if (skill==='turret'&&own.turretWell) {
-      add('turretWell',V.turretWell.well);
-      add('turretWell',V.turretWell.blast);
+      const turretPos=own.throwTurret&&ctx.origin?ctx.origin:ctx.pos;
+      const tc=Object.assign({},ctx,{pos:turretPos});
+      const z1=this.addZone(tc,'turretWell',V.turretWell.well);
+      const z2=this.addZone(tc,'turretWell',V.turretWell.blast);
+      if (z1&&ctx.burst.turretId) z1.turretId=ctx.burst.turretId;
+      if (z2&&ctx.burst.turretId) z2.turretId=ctx.burst.turretId;
     }
     if (skill==='ghost') {
       // Remember the ghost window so 폭풍의 궤적 picked mid-ghost starts at once.

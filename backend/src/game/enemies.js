@@ -177,7 +177,7 @@ function bladePoses(player,arena,now) {
       if(summon&&(!kit.includes('turret')||!mod.own.turretCommand))continue;
       const ownerState=arena&&arena.attackState.get(String(player._id));
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
-      const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1);
+      const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1);
       if (!power) continue;
       const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm|rpsDagger|chorus|cloneBug|nunchuck|fanSpread|holyCross|shadowBlade|rearWing|mergedTurret|twinTurret|chaosTwin|lingerTwin|growTwin|myriad)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
@@ -1957,13 +1957,17 @@ class EnemyArena {
       if (mod.synergy?.summoner>=9) {sk.summonPoses=sumPoses;sk.summonPosesAt=now;}
     }
     if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
-    if (mod.own.lifeLink) {
-      const pts=[];
+    if (mod.own.lifeLink || kit.includes('turret') || (state.sk && state.sk.liveTurrets && state.sk.liveTurrets.length)) {
+      const pts=[],seenTurrets=new Map();
       for (const [name,poses] of blades) {
         const q=/^turret-\d+$/.test(name)&&poses[poses.length-1];
-        if (q&&Number.isFinite(q.x)&&Number.isFinite(q.y)) pts.push({x:q.x,y:q.y});
+        if (q&&Number.isFinite(q.x)&&Number.isFinite(q.y)) {
+          pts.push({x:q.x,y:q.y});
+          seenTurrets.set(name,{x:q.x,y:q.y});
+        }
       }
-      this.sk(state).turrets={at:now,pts};
+      if (mod.own.lifeLink) this.sk(state).turrets={at:now,pts};
+      this.syncLiveTurrets(player,id,state,mod,seenTurrets,now);
     }
     const alive=new Set(this.enemies.map(e=>e.id));
     for (const key of state.touching.keys()) if (!alive.has(key.split('|')[1])||(key.includes('|thrust:')&&now-state.touching.get(key)>1000)) state.touching.delete(key);
@@ -2472,14 +2476,16 @@ class EnemyArena {
         if (mod.parry&&!sturdy) {this.swatShot(s,id,player,mod,base,now);if (orb<0&&(mod.own.bladeCloneBug||mod.own.shotAbsorbBlade)) this.shotCut(state,mod);}
       }
     }
-    for (const burst of Array.isArray(player.bursts)?player.bursts.slice(0,12):[]) {
+    for (const burst of Array.isArray(player.bursts)?player.bursts.slice(0,32):[]) {
       if (burst&&(burst.kind==='cast'||burst.kind==='recast')){
         if(burst.source!==undefined){
           if(!/^turret-\d+$/.test(burst.source)||!kitFor(player).includes('turret')||!mod.own.turretCommand)continue;
-          const poses=blades.get(burst.source),origin=poses&&poses[poses.length-1];
+          const poses=blades.get(burst.source),poseOrigin=poses&&poses[poses.length-1];
+          const syncedOrigin=state.sk&&state.sk.liveTurrets&&state.sk.liveTurrets.find(t=>t.id===burst.source);
+          const origin=(poseOrigin&&Number.isFinite(poseOrigin.x)&&Number.isFinite(poseOrigin.y))?poseOrigin:syncedOrigin;
           if(!origin||Math.hypot(burst.x-origin.x,burst.y-origin.y)>420)continue;
-          const copy={...player,x:origin.x,y:origin.y,skillState:origin.skillState||{}};
-          this.castSkill(copy,this.combatState(burst.source,player.lv,turretStates),mod,burst,now,TURRET_DAMAGE);
+          const copy={...player,x:origin.x,y:origin.y,skillState:(poseOrigin&&poseOrigin.skillState)||{}};
+          this.castSkill(copy,this.combatState(burst.source,player.lv,turretStates),mod,burst,now,TURRET_DAMAGE*endlessFactor(mod),state.sk);
         }else this.castSkill(player,state,mod,burst,now);
       }
       else this.burst(player,state,mod,base,burst,now);

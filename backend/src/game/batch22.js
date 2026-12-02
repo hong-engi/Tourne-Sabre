@@ -170,8 +170,10 @@ const methods={
         if (best) {
           sk.icd.turretTeleport=now+v.intervalMs;
           const d=near(best,p);
-          zone(this,id,'turretTeleport',p.x,p.y,now,base(),{shape:'line',angle:Math.atan2(best.y-p.y,best.x-p.x),len:d,w:v.width,power:v.power,once:true,tag:'turretWarp'});
-          this.playerCorrections.push({id,dx:best.x-p.x,dy:best.y-p.y,dvx:0,dvy:0});
+          const go=own.turretSwordMerge?Math.max(0,d-(V.turretSwordMerge.radius+(p.r||25)+20)):d;
+          const ux=(best.x-p.x)/(d||1),uy=(best.y-p.y)/(d||1);
+          zone(this,id,'turretTeleport',p.x,p.y,now,base(),{shape:'line',angle:Math.atan2(best.y-p.y,best.x-p.x),len:go,w:v.width,power:v.power,once:true,tag:'turretWarp'});
+          this.playerCorrections.push({id,dx:ux*go,dy:uy*go,dvx:0,dvy:0});
         }
       }
       if (own.floorDrawing) this.drawLoop(p,id,sk,m,now,base);
