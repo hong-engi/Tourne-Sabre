@@ -63,14 +63,13 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-cooldown .skill-visual { color: #c4d0e0; font: bold 16px/24px monospace; }
 .skill-paused { --state-color: #718079; background: #142027db; color: #8c9a92; border-color: #46574e; }
 :root { --skill-gold: #ffd24a; }
-.skill-stars { --star-on: #9fe3c4; display: flex; justify-content: center; gap: 2px; }
-.skill-star { display: block; width: 7px; height: 7px; fill: #24363c; filter: drop-shadow(1px 1px 0 #000a); }
-.skill-star.on { fill: var(--star-on); }
-.skill-star.next { animation: skill-star-next 1s steps(2,end) infinite; }
-.skill-stars-mastered .skill-star { fill: var(--skill-gold); }
-.skill-stars-master-next .skill-star { animation: skill-star-master-next 1s steps(2,end) infinite; }
-@keyframes skill-star-next { 50% { fill: var(--star-on); opacity: .55; } }
-@keyframes skill-star-master-next { 50% { fill: var(--skill-gold); } }
+.skill-stars { --star-on: #82d9ba; display: flex; justify-content: center; align-items: center; gap: 2px; }
+.upgrade-gem { display: block; width: 7px; height: 7px; fill: #0a141a; stroke: #5d7a72; stroke-width: .35; }
+.upgrade-gem.on { fill: var(--star-on); stroke: none; }
+.upgrade-gem .gem-hi { fill: #fff; opacity: .75; stroke: none; }
+.upgrade-gem.next { animation: upgrade-gem-next 1s steps(2,end) infinite; }
+@keyframes upgrade-gem-next { 50% { fill: var(--star-on); stroke: none; opacity: .55; } }
+.skill-master-star { display: block; width: 9px; height: 9px; fill: var(--skill-gold); filter: drop-shadow(1px 1px 0 #000a); }
 .skill-slot .skill-stars { position: absolute; top: 4px; left: 0; right: 0; pointer-events: none; }
 .touch-skill-tile.skill-mastered { border-color: var(--skill-gold); }
 .skill-timer-track { position: absolute; bottom: 3px; left: 4px; right: 4px; height: 2px; background: #0007; }

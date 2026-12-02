@@ -192,7 +192,6 @@ function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
     {skillIds.length>0&&<span className="augment-card-skill-row">
       <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map(id=>{
-        const def=abilities.get(id);
         const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability;
         const used=showPips?rules.skillUpgrades(owned,id):0;
         return <span key={id} className="augment-skill-mark"

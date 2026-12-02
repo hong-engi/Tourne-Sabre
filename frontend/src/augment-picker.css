@@ -224,7 +224,7 @@
 .augment-card-head { display:flex; margin-top:0; }
 .augment-card-head .augment-card-name { margin:0; min-width:0; }
 .augment-skill-mark .skill-stars { --star-on:var(--tier-color); gap:3px; }
-.augment-skill-mark .skill-star { width:11px; height:11px; }
+.augment-skill-mark .upgrade-gem { width:9px; height:9px; }
 .augment-skill-frame.augment-skill-frame-master-next { animation:skill-frame-master-next 1s steps(2,end) infinite; }
 @keyframes skill-frame-master-next { 50% { box-shadow:0 0 0 2px var(--skill-gold), inset 0 0 0 2px #ffffff2a; } }
 
