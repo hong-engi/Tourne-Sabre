@@ -20,7 +20,9 @@ const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcende
 // Every skill, spell and augment as a card: {id, section, kind, name, group,
 // meta, description, fx (preview spec), tier?, requires?, requiresAll?}.
 function catalog(r){
-  const name=id=>(r.SKILLS.concat(r.SPELLS,r.AUGMENTS).find(s=>s.id===id)||{}).name||id;
+  const abilities=r.SKILLS.concat(r.SPELLS);
+  const abilityName=id=>(abilities.find(s=>s.id===id)||{}).name||id;
+  const augmentName=id=>(r.AUGMENTS.find(a=>a.id===id)||{}).name||id;
   // Expansion skills use their real fx data (with an exclusive augment's patch
   // applied); the original 16 use the sketches above.
   const spec=(id,owned)=>r.specFor(id,owned||[])||ORIGINAL[id]||null;
@@ -33,6 +35,7 @@ function catalog(r){
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
     const slamR=(r.SKILLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
+    if(a.id==='reverseGale')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{fx:[O({r:Math.round(r.PLAYER_BASE.swLength*sv.radiusScale),delay:ORIGINAL.reverse.spin[1],every:sv.tickMs,ticks:sv.ticks,power:sv.power,tag:'gale'})]})};
     if(a.id==='sawNest'){
       const base=spec('sawThrow',[a.id]);
       return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.map(f=>f.tag==='saw'?Object.assign({},f,{r:Math.round(f.r*sv.sizeScale),power:f.power*sv.powerScale}):f)})};
@@ -52,6 +55,13 @@ function catalog(r){
     if(a.id==='needleDownpour'){
       const base=spec('needleRain');
       return {previewSkill:'needleRain',fx:Object.assign({},base,{fx:Array.from({length:sv.count},(_,i)=>O({at:'point',off:200+Math.floor(i/4)*90,side:(i%4-1.5)*100,r:sv.radius,delay:sv.delayMs+i*sv.staggerMs,power:sv.power,warn:true,tag:'meteorSword'}))})};
+    }
+    if(a.id==='iaidoBlink'){
+      const base=spec('iaido'),cut=base.fx[0];
+      return {previewSkill:'iaido',fx:Object.assign({},base,{
+        move:{kind:'blink',dist:cut.len,delay:cut.delay},
+        fx:[Object.assign({},cut,{at:'origin'}),O({at:'dest',r:sv.radius,delay:cut.delay,power:sv.power,push:sv.push,tag:'iaidoBlink'})]
+      })};
     }
     if(a.id==='iaidoChain'){
       const base=spec('iaido'),cut=base.fx[0];
@@ -77,7 +87,7 @@ function catalog(r){
     if(a.id==='frostMail')return {previewSkill:'frostMail',fx:{fx:[{t:'shield',pct:.12,ms:3000},O({r:150,last:3000,power:0,status:{slow:[.65,600]}})]}};
     if(a.id==='bloodSeal')return {previewSkill:'bloodSeal',fx:{fx:[O({at:'nearest',r:30,tag:'seal'})]}};
     if(a.id==='thornBastion')return {previewSkill:'thornBastion',fx:{thornBastion:true,fx:[]}};
-    if(a.id==='orbVolley')return {previewSkill:'orbVolley',fx:{orbVolley:true,fx:[]}};
+    if(a.id==='orbVolley')return {previewSkill:'orbVolley',fx:{orbVolley:true,orbCount:r.AUGMENT_VALS.orbPrism.count,orbRegen:sv.regenMs,fx:[]}};
     if(a.id==='critConversion')return {previewSkill:'critEdge',fx:Object.assign({},spec('critEdge'),{critConversion:true})};
     if(a.id==='untouchable')return {previewSkill:null,fx:{untouchable:true,fx:[]}};
     // Former skills now sold as augments carry their own sketch, drawn on top
@@ -104,7 +114,7 @@ function catalog(r){
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
         group:TIER_NAMES[a.tier]+' 증강',
-        meta:[synMeta,a.code,a.requiresAll?'필요: '+a.requiresAll.map(name).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(name).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(name).join(' 또는 '):''].filter(Boolean).join(' · '),
+        meta:[synMeta,a.code,a.requiresAll?'필요: '+a.requiresAll.map(abilityName).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(abilityName).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(augmentName).join(' 또는 '):''].filter(Boolean).join(' · '),
         description:a.description};
     }));
 }

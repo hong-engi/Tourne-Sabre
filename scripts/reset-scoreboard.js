@@ -7,8 +7,8 @@ const DATABASE = 'tourne_sabre';
 const BOARDS = { pve: 'PvE', easy: '쫄보', pvp: 'PvP' };
 const LIMIT = 50;
 const SORT = { score: -1, durationSec: 1, endedAt: 1 };
-const ENV_FILE = path.join(__dirname, '.env.local');
-const USAGE = `사용법: node tools/stats/reset-scoreboard.js [--apply]
+const ENV_FILE = path.join(__dirname, '../tools/stats/.env.local');
+const USAGE = `사용법: node scripts/reset-scoreboard.js [--apply]
   옵션 없이 실행하면 초기화 대상만 확인합니다.
   --apply           PvE·쫄보·PvP 점수를 보관하고 순위에서 내립니다.
   접속 설정          tools/stats/.env.local에 MONGODB_URI=운영_Atlas_URI`;
@@ -102,7 +102,7 @@ async function main(args) {
   const uri = loadUri();
   let mongoose;
   try {
-    mongoose = require('../../backend/node_modules/mongoose');
+    mongoose = require('../backend/node_modules/mongoose');
   } catch {
     throw new ResetError('먼저 저장소 루트에서 npm ci --prefix backend를 실행하세요.');
   }

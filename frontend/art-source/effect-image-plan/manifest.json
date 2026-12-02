@@ -16330,5 +16330,362 @@
       }
     ],
     "reference_context": "공중에서 뒤집히는 금화 한 개입니다. 플레이어는 크기 비교용이며 동전만 그립니다. 6프레임을 한 번 재생하고 앞면에서 끝납니다."
+  },
+  {
+    "id": "216-synergy-gambler",
+    "name": "시너지 아이콘 · 도박사",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "sabre.png"
+    ],
+    "reason": "도박사 시너지(2/4/6/9) 전용 24x24 아이콘입니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 황금 주사위와 빛나는 다이아몬드 칩 엠블럼."
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/exec-circle.png",
+        "label": "아이콘 스타일 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 시너지 바에 쓰이는 24x24 정지 아이콘입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/216-synergy-gambler.txt",
+    "reference": "references/216-synergy-gambler.png",
+    "status": "미제작"
+  },
+  {
+    "id": "217-synergy-toy",
+    "name": "시너지 아이콘 · 장난감",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "sabre.png"
+    ],
+    "reason": "장난감 시너지(2/4/6/9) 전용 24x24 아이콘입니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 분홍·노랑 태엽 장난감 상자 엠블럼."
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/exec-circle.png",
+        "label": "아이콘 스타일 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 시너지 바에 쓰이는 24x24 정지 아이콘입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/217-synergy-toy.txt",
+    "reference": "references/217-synergy-toy.png",
+    "status": "미제작"
+  },
+  {
+    "id": "218-synergy-anomaly",
+    "name": "시너지 아이콘 · 변칙",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "sabre.png"
+    ],
+    "reason": "변칙 시너지(2/4/6/9) 전용 24x24 아이콘입니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 보라·시안 글리치 균열과 왜곡된 눈 엠블럼."
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/exec-circle.png",
+        "label": "아이콘 스타일 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 시너지 바에 쓰이는 24x24 정지 아이콘입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/218-synergy-anomaly.txt",
+    "reference": "references/218-synergy-anomaly.png",
+    "status": "미제작"
+  },
+  {
+    "id": "219-synergy-cartoon",
+    "name": "시너지 아이콘 · 만화경",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "sabre.png"
+    ],
+    "reason": "만화경 시너지(2/4/6/9) 전용 24x24 아이콘입니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 주황색 만화 모루와 별빛 충격 엠블럼."
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/exec-circle.png",
+        "label": "아이콘 스타일 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 시너지 바에 쓰이는 24x24 정지 아이콘입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/219-synergy-cartoon.txt",
+    "reference": "references/219-synergy-cartoon.png",
+    "status": "미제작"
+  },
+  {
+    "id": "220-synergy-stacking",
+    "name": "시너지 아이콘 · 축적",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      24
+    ],
+    "art_references": [
+      "skills/exec-circle.png",
+      "sabre.png"
+    ],
+    "reason": "축적 시너지(2/4/6/9) 전용 24x24 아이콘입니다.",
+    "frames_description": [
+      "정지 아이콘 1프레임. 위로 쌓이는 에메랄드 결정 블록 엠블럼."
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/exec-circle.png",
+        "label": "아이콘 스타일 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "증강 카드와 시너지 바에 쓰이는 24x24 정지 아이콘입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/220-synergy-stacking.txt",
+    "reference": "references/220-synergy-stacking.png",
+    "status": "미제작"
+  },
+  {
+    "id": "221-cartoon-anvil",
+    "name": "만화경 거대 모루",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "art_references": [
+      "knight.png"
+    ],
+    "reason": "만화경 4/6/9 시너지의 거대 모루 낙하 전용 스프라이트입니다.",
+    "frames_description": [
+      "정지 스프라이트 1프레임. 떨어지는 묵직한 강철 모루."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "크기 비교용 기사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "만화경 시너지에서 적 머리 위로 떨어지는 48x48 모루 이펙트입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/221-cartoon-anvil.txt",
+    "reference": "references/221-cartoon-anvil.png",
+    "status": "미제작"
+  },
+  {
+    "id": "222-gambler-dice",
+    "name": "운명의 주사위 · 20면체",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "art_references": [
+      "knight.png"
+    ],
+    "reason": "도박사 9시너지 및 저주받은 20면체 팝업 전용 스프라이트입니다.",
+    "frames_description": [
+      "정지 스프라이트 1프레임. 빛나는 황금·하늘빛 주사위."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "크기 비교용 기사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "도박사 시너지와 20면체 증강 발동 시 캐릭터 위에 표시되는 32x32 주사위입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/222-gambler-dice.txt",
+    "reference": "references/222-gambler-dice.png",
+    "status": "미제작"
+  },
+  {
+    "id": "223-toy-box",
+    "name": "장난감 상자 기믹",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      40,
+      40
+    ],
+    "art_references": [
+      "knight.png"
+    ],
+    "reason": "장난감 4/6/9 시너지의 점프대·미니 팽이·폭죽 상자 소환물 스프라이트입니다.",
+    "frames_description": [
+      "정지 스프라이트 1프레임. 뚜껑이 열린 분홍·노랑 장난감 상자."
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "크기 비교용 기사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "장난감 시너지에서 소환되는 40x40 장난감 기믹 스프라이트입니다.",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/synergies.js"
+    ],
+    "prompt": "prompts/223-toy-box.txt",
+    "reference": "references/223-toy-box.png",
+    "status": "미제작"
   }
 ]

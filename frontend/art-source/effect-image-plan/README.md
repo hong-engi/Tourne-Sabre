@@ -1,6 +1,6 @@
 # 외부 생성용 이펙트 이미지 계획
 
-전체 목록·우선순위·기존 소재 재사용·현재 능력 전체 대조는 [EFFECT_IMAGE_PLAN.md](../../../EFFECT_IMAGE_PLAN.md)를 확인하세요.
+전체 목록·우선순위·기존 소재 재사용·현재 능력 전체 대조는 [EFFECT_IMAGE_PLAN.md](../../../docs/EFFECT_IMAGE_PLAN.md)를 확인하세요.
 
 각 항목은 `prompts/<ID>.txt`의 전체 내용을 복사하고 같은 이름의 `references/<ID>.png`를 ChatGPT 웹에 첨부하면 됩니다. 프롬프트는 각각 독립적으로 사용할 수 있습니다. 13종은 애니메이션 시트, 6종은 단일 이미지, 1종은 정적 변형 모음입니다. 2026-11-30 원본 20개·68셀을 가공했으며 현재 상태는 게임 적용 완료입니다.
 
@@ -28,7 +28,7 @@
 python3 frontend/art-source/effect-image-plan/prepare_downloads.py /private/tmp/tourne-pixel-fixer-eval/python
 ```
 
-원본은 외부 생성기로 만들었고 Codex의 이미지 생성 도구는 사용하지 않았습니다. 완성 PNG를 게임 렌더러와 Lab의 공통 렌더 경로에 연결했습니다. 충돌·피해 계산은 유지했습니다. 새 콘텐츠에 필요한 스프라이트 등록은 [공통 지침](../../../IMAGE_PROCESSING_WORKFLOW.md#새-콘텐츠의-스프라이트-등록)을 따릅니다.
+원본은 외부 생성기로 만들었고 Codex의 이미지 생성 도구는 사용하지 않았습니다. 완성 PNG를 게임 렌더러와 Lab의 공통 렌더 경로에 연결했습니다. 충돌·피해 계산은 유지했습니다. 새 콘텐츠에 필요한 스프라이트 등록은 [공통 지침](../../../docs/IMAGE_PROCESSING_WORKFLOW.md#새-콘텐츠의-스프라이트-등록)을 따릅니다.
 
 
 ## 게임 연결 기록 · 2026-11-30

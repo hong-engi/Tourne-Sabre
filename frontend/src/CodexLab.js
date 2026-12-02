@@ -17,6 +17,7 @@ import {absorbLabDamage} from './defenseFx';
 import {SORTS, groupAugments, relatedAugments} from './augmentGroups';
 import {API_ORIGIN} from './apiConfig';
 import {FEEDBACK_ENABLED} from './buildFlags';
+import {LabNameEditor} from './LabControls';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
@@ -56,7 +57,7 @@ const LEVEL_UP_EVERY=3000;
 const SECTION_NAMES={skill:'스킬',spell:'주문',augment:'증강'};
 const TIER_LABEL={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
 const TIER_COLOR={silver:'#b8c4ce',gold:'#f2c14e',prismatic:'#d3a6ff',transcendent:'#ff9be2'};
-const nameOf=id=>[...rules.SKILLS,...rules.SPELLS].find(s=>s.id===id)?.name||id;
+const NO_NAMES={};
 
 export function filterItems(items,{query='',written='all'},feedback){
   const q=query.trim().toLowerCase();
@@ -151,13 +152,13 @@ export function DescriptionEditor({item,onSave}){
   </div>;
 }
 
-const COEFF_LABELS={cooldown:'재사용 대기(ms)',duration:'지속(ms)',charges:'충전',power:'피해 계수',range:'사거리',radius:'반경',distance:'거리',
+const COEFF_LABELS={cooldown:'재사용 대기(ms)',duration:'지속(ms)',durationMs:'지속 시간(ms)',charges:'충전',power:'피해 계수',range:'사거리',radius:'반경',distance:'거리',
   len:'길이',w:'폭',r:'반경',max:'최대 선택',delay:'지연(ms)',every:'간격(ms)',ticks:'타격 횟수',last:'유지(ms)',speed:'속도',count:'개수',
   cooldownCut:'재사용 대기 감소',damage:'피해',chance:'확률',heal:'회복',movement:'이동 속도',length:'검 길이',
   lengthScale:'검 길이 배율',width:'검 굵기',hpScale:'최대 체력 배율',hpCap:'체력 상한',giantMs:'지속 증가(ms)',invulnerableMs:'무적 증가(ms)',
-  damageCut:'받는 피해 감소',contactTaken:'접촉 피해 배율',critDamage:'치명타 피해',allChance:'전체 치명타 확률',xp:'경험치 배율',size:'크기',
+  damageCut:'받는 피해 감소',contactTaken:'접촉 피해 배율',contactKnockback:'접촉 넉백 배율',critDamage:'치명타 피해',allChance:'전체 치명타 확률',xp:'경험치 배율',size:'크기',
   blades:'검 개수',regenMs:'재생성(ms)',amount:'양',knockback:'넉백',spinScale:'회전 배율',damageScale:'피해 배율',burnPower:'화상 계수',invulnerable:'무적(ms)',
-  stunMs:'기절(ms)',staggerMs:'경직(ms)',slow:'이동 속도 배율',slowMs:'둔화(ms)',angleDeg:'각도(°)',
+  stunMs:'기절(ms)',staggerMs:'경직(ms)',tickMs:'타격 간격(ms)',slow:'이동 속도 배율',slowMs:'둔화(ms)',angleDeg:'각도(°)',
   'slow[0]':'이동 속도 배율','slow[1]':'둔화(ms)','speed[0]':'이동 속도 배율','speed[1]':'이동 속도 효과(ms)',
   'spin[0]':'회전 배율','spin[1]':'회전 효과(ms)',push:'밀쳐내는 힘',burnMs:'화상(ms)',
   damagePerLevel:'레벨당 피해',forks:'기본 연쇄 대상 수',levelsPerFork:'연쇄 대상 추가 레벨 간격',
@@ -336,7 +337,7 @@ export function CoeffEditor({item}){
   const [list,setList]=useState(null);
   const [draft,setDraft]=useState({});
   const [status,setStatus]=useState('');
-  const q=`name=${encodeURIComponent(item.name)}`;
+  const q=`section=${item.section}`;
   useEffect(()=>{
     let live=true;
     fetch(`${API}/coeffs/${item.id}?${q}`).then(r=>r.ok?r.json():[]).then(v=>{if(live){setList(Array.isArray(v)?v:[]);setDraft({});}}).catch(()=>live&&setList([]));
@@ -346,7 +347,7 @@ export function CoeffEditor({item}){
     const raw=draft[c.index];
     if(raw===undefined||Number(raw)===c.value||raw===''||!Number.isFinite(Number(raw))){setDraft(d=>{const n={...d};delete n[c.index];return n;});return;}
     try{
-      const res=await fetch(`${API}/coeffs/${item.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:item.name,index:c.index,value:Number(raw)})});
+      const res=await fetch(`${API}/coeffs/${item.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({section:item.section,index:c.index,value:Number(raw)})});
       if(!res.ok)throw new Error();
       setList(await res.json());setDraft(d=>{const n={...d};delete n[c.index];return n;});setStatus('저장됨');
     }catch(err){setStatus('저장 실패');}
@@ -384,8 +385,9 @@ function nearestEnemy(me,enemies){
   return best;
 }
 
-function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSave,onSaveDescription,showExample=true,onShowExample,devTools=FEEDBACK_ENABLED,synergyProps}){
-  const scenario=useMemo(()=>scenarioFor(item),[item]);
+function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedback,onSave,onSaveDescription,onSaveName,showExample=true,onShowExample,devTools=FEEDBACK_ENABLED,synergyProps}){
+  const scenario=useMemo(()=>scenarioFor(item,nameOf),[item,nameOf]);
+  const nameOfRef=useRef(nameOf);nameOfRef.current=nameOf;
   const [opts,setOpts]=useState(()=>initialOptions(scenario));
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const effectiveShowExample=devTools?showExample:true;
@@ -427,19 +429,19 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
       const from={x:me.pos.x,y:me.pos.y},id=activate(me,code,now);
       if(!id)return;
       if(id==='blink'){addEffect('blink',from,'');addEffect('blink',me.pos,'');}
-      if(id==='ghost')addEffect('ghost',me.pos,'유체화');
+      if(id==='ghost')addEffect('ghost',me.pos,nameOfRef.current(id));
       if(id==='slam')addEffect('slam',from,'');
       if(id==='turret')addEffect('turret',from,'');
-      if(id==='ignite')addEffect('ignite',me.pos,'점화');
-      if(id==='exhaust')addEffect('exhaust',me.pos,'탈진');
+      if(id==='ignite')addEffect('ignite',me.pos,nameOfRef.current(id));
+      if(id==='exhaust')addEffect('exhaust',me.pos,nameOfRef.current(id));
       if(id==='barrier'){
         const spell=spellFor(me,code);
         const active=me.shieldUntil>now?me.shield||0:0;
         me.shield=Math.max(active,Math.round(me.hpmax*spell.amount));
         me.shieldUntil=Math.max(me.shieldUntil||0,now+spell.duration);
-        addEffect('shield',me.pos,'방벽');
+        addEffect('shield',me.pos,nameOfRef.current(id));
       }
-      if(id==='heal')addEffect('heal',me.pos,'회복');
+      if(id==='heal')addEffect('heal',me.pos,nameOfRef.current(id));
       if(['ignite','exhaust','smite','heal'].includes(id))pendingSpells.current.push(id);
       return id;
     };
@@ -590,8 +592,7 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
 
   const metaLine=[item.meta,!devTools&&maxStack>1?`최대 ${maxStack}회 선택`:''].filter(Boolean).join(' · ');
   const isAugment=item.section==='augment';
-  const motionToggle=<label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>;
-  const trainingPanels=devTools&&effectiveShowExample&&<>
+  const stagePanels=devTools&&effectiveShowExample&&<div className="codex-stage-panels">
     <LabFold id="codex-situation" title={`훈련장 상황${scenario.situations.length?` · ${scenario.situations.length}개 적용`:''}`}>
       <section className="codex-situation" aria-label="발동 상황">
         {needs&&<p className="lab-hint">장착한 필요 스킬 · {needs}</p>}
@@ -614,21 +615,19 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
         <div><dt>받은 피해</dt><dd>{hud.hits}회 / {hud.taken}</dd></div>
       </dl>
     </LabFold>
-  </>;
+    {scenario.autoCodes.length>0&&<label><input type="checkbox" checked={opts.auto} onChange={toggle('auto')}/> 자동 시전</label>}
+    <label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>
+  </div>;
 
   return <div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${item.name} 실전 미리보기`}>
     <header className="lab-modal-bar">
       <div className="lab-modal-title">
-        <h2>{item.name}</h2>
+        {devTools&&onSaveName?<LabNameEditor name={item.name} onSave={name=>onSaveName(item.section,item.id,name)}/>:<h2>{item.name}</h2>}
         {devTools&&<code>{item.id}</code>}
         <span className={`lab-tier codex-${item.tier||item.section}`}>{item.group}</span>
       </div>
       <div className="lab-modal-controls">
-        {devTools&&<>
-          {scenario.autoCodes.length>0&&<label><input type="checkbox" checked={opts.auto} onChange={toggle('auto')}/> 자동 시전</label>}
-          <label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>
-          {!isAugment&&motionToggle}
-        </>}
+        {devTools&&<label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>}
         <button className="lab-ghost" onClick={restart}>처음부터</button>
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
@@ -636,15 +635,12 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
     {error&&<p className="lab-error codex-error" role="alert">{error}</p>}
     <div className={`lab-modal-body${effectiveShowExample?'':' codex-text-only'}`}>
       {canStep&&<>
-        <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 항목">‹</button>
-        <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 항목">›</button>
+        <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" data-tooltip="이전 항목">‹</button>
+        <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" data-tooltip="다음 항목">›</button>
       </>}
       {effectiveShowExample&&<LabStage type={key} tier={opts.boss?'boss':'normal'} scenes={scenes} reduced={effectiveReduced} cameraMode="player" playable
         meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={devTools?null:keyHint}>
-        {isAugment&&trainingPanels&&<div className="codex-stage-panels">
-          {trainingPanels}
-          {motionToggle}
-        </div>}
+        {stagePanels}
       </LabStage>}
       <aside className="lab-sidebar">
         {devTools?<DescriptionEditor item={item} onSave={onSaveDescription}/>:<p className="lab-summary codex-desc">{item.description}</p>}
@@ -671,21 +667,30 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
           </div>)}
           <AugmentHoverPopup item={relatedTip?.item} pos={relatedTip?.pos}/>
         </LabFold>}
-        {!isAugment&&trainingPanels}
         {devTools&&<FeedbackEditor key={item.id} id={item.id} entry={feedback} onSave={onSave}/>}
       </aside>
     </div>
   </div>;
 }
 
-export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
+export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAMES,onSaveName}){
   const [descs,setDescs]=useState({});
   const [synData,setSynData]=useState({custom:[],assign:{}});
   const [synOpen,setSynOpen]=useState(false);
   const allSynergies=useMemo(()=>[...rules.SYNERGIES,...synData.custom.map(s=>({...s,custom:true}))],[synData.custom]);
   const synergyMap=useMemo(()=>Object.fromEntries(allSynergies.map(s=>[s.id,s])),[allSynergies]);
   const synergiesOfAugment=useCallback(id=>Object.prototype.hasOwnProperty.call(synData.assign,id)?synData.assign[id]:rules.synergiesOf(id),[synData.assign]);
-  const items=useMemo(()=>catalog(rules).filter(i=>i.section===section).map(i=>{
+  const displayRules=useMemo(()=>{
+    if(names===NO_NAMES||!Object.keys(names).length)return rules;
+    const rename=(item,name)=>name&&item.name!==name?{...item,name}:item;
+    return {...rules,
+      SKILLS:rules.SKILLS.map(s=>rename(s,names[`skill:${s.id}`])),
+      SPELLS:rules.SPELLS.map(s=>rename(s,names[`spell:${s.id}`])),
+      AUGMENTS:rules.AUGMENTS.map(a=>rename(a,a.learn?names[`skill:${a.learn}`]:names[`augment:${a.id}`])),
+    };
+  },[names]);
+  const nameOf=useCallback(id=>displayRules.SKILLS.concat(displayRules.SPELLS).find(s=>s.id===id)?.name||id,[displayRules]);
+  const items=useMemo(()=>catalog(displayRules).filter(i=>i.section===section).map(i=>{
     let next=descs[i.id]?{...i,description:descs[i.id]}:i;
     if(section==='augment'&&Object.prototype.hasOwnProperty.call(synData.assign,i.id)){
       const origSyn=rules.synergiesOf(i.id).map(id=>rules.SYNERGY_MAP[id]?.name).filter(Boolean).join(' · ')||'공용';
@@ -694,9 +699,9 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
       next={...next,meta};
     }
     return next;
-  }),[section,descs,synData.assign,synergyMap]);
+  }),[displayRules,section,descs,synData.assign,synergyMap]);
   const saveDescription=useCallback(async(item,text)=>{
-    const res=await fetch(`${API}/description/${item.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,name:item.name})});
+    const res=await fetch(`${API}/description/${item.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,section:item.section})});
     if(!res.ok)throw new Error('save failed');
     const saved=await res.json();
     setDescs(d=>({...d,[item.id]:saved.description}));
@@ -745,9 +750,9 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
 
   const shown=useMemo(()=>filterItems(items,{query,written:devTools?written:'all'},devTools?feedback:{}),[items,query,written,feedback,devTools]);
   const current=items.find(i=>i.id===selected);
-  const groups=useMemo(()=>section==='augment'?groupAugments(shown,sort,rules,{synergies:allSynergies,synergiesOf:synergiesOfAugment}):[{key:'all',items:shown}],[section,shown,sort,allSynergies,synergiesOfAugment]);
+  const groups=useMemo(()=>section==='augment'?groupAugments(shown,sort,displayRules,{synergies:allSynergies,synergiesOf:synergiesOfAugment}):[{key:'all',items:shown}],[section,shown,sort,displayRules,allSynergies,synergiesOfAugment]);
   const ordered=useMemo(()=>Array.from(new Set(groups.flatMap(g=>g.items))),[groups]);
-  const related=useMemo(()=>current?.section==='augment'?relatedAugments(current,items,rules):[],[current,items]);
+  const related=useMemo(()=>current?.section==='augment'?relatedAugments(current,items,displayRules):[],[current,items,displayRules]);
   const isAugment=section==='augment';
   useEffect(()=>{setSynTip(null);},[sort,current,section]);
   const synForGroup=g=>{
@@ -876,7 +881,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED}){
       {!shown.length&&<li className="lab-hint">조건에 맞는 항목이 없습니다.</li>}
     </ul>
     {!current&&<SynergyHoverPopup synergy={synTip?.synergy} pos={synTip?.pos}/>}
-    {current&&<CodexArena key={current.id} item={current} related={related} onSelect={setSelected} onSaveDescription={saveDescription} onClose={close} onStep={step} canStep={(ordered.length||items.length)>1}
+    {current&&<CodexArena key={current.id} item={current} nameOf={nameOf} related={related} onSelect={setSelected} onSaveDescription={saveDescription} onSaveName={onSaveName} onClose={close} onStep={step} canStep={(ordered.length||items.length)>1}
       feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample} devTools={devTools}
       synergyProps={isAugment?{synergies:allSynergies,selectedIds:synergiesOfAugment(current.id),onToggle:toggleAugmentSynergy,onCreate:createCustomSynergy}:null}/>}
   </>;

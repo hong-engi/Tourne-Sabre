@@ -17,14 +17,17 @@
       'bladeRing','dimShield','gravityFlip','portal','levelShock','iceSlide','treasureMap',
       'allyConvert','copyPaste','miniBossFriend','trojanHorse','giantCactus','hornetNest','dogWalk',
       'powerZone','explosiveBarrel','invulnBell','jumpPad','giantPad','shadowTrap','campfire','allyStake','elementReverse','floorDrawing','ringMiniGame',
-      'swordWall','slam','mineDefuser','glassSword','damagePiggyBank','overloadReact','meltReact','triElementBlast']);
+      'swordWall','slam','mineDefuser','glassSword','damagePiggyBank','overloadReact','meltReact','triElementBlast',
+      'synToyBox','synAnomalyGlitch','synCartoon','synCartoonFever','synFateDice','scratchTicket','wildCardSpell','casinoRoyale','jackpotOverdrive','risingFervor']);
   const BURST_ART={catPunch:'catPaw',fireworkBlade:'fireworkBurst',igniteFusion:'igniteFusionBlast',
-    glassSword:'glassShatter',damagePiggyBank:'coinBurst'};
+    glassSword:'glassShatter',damagePiggyBank:'coinBurst',toyFireworkBox:'fireworkBurst',goldJackpot:'coinBurst',cartoonCrash:'fireworkBurst'};
   const REACTION_GROUP={overloadReact:0,meltReact:1,triElementBlast:3};
   const FALL_ART={
     meteorSword:{key:'meteorSword',frames:6,land:3},
     meteor:{key:'meteorRock',frames:6,land:3},
     anvil:{key:'anvilDrop',frames:4,land:1},
+    cartoonAnvil:{key:'anvilDrop',frames:4,land:1},
+    cartoonFeverDrop:{key:'anvilDrop',frames:4,land:1},
   };
   const clamp=n=>Math.max(0,Math.min(1,n));
   function timing(z) {
@@ -45,7 +48,10 @@
     if(['freezeWave','frostMail','corpseFrost','iceSlide'].includes(z.skill))return '166,226,255';
     if(z.skill==='bloodSeal')return '255,135,158';
     if(['gravityWell','turretWell','gravityFlip','portal','dimShield','spaceSlash','voidSlash','doom','ghostFleet'].includes(z.skill))return '196,172,255';
-    if(['heavenSmite','levelShock','xpBomb','treasureMap','clockSaw','clockHands','anvilDrop','miniBossFriend'].includes(z.skill))return '255,224,118';
+    if(['heavenSmite','levelShock','xpBomb','treasureMap','clockSaw','clockHands','anvilDrop','miniBossFriend','synFateDice','casinoRoyale','jackpotOverdrive','risingFervor','scratchTicket'].includes(z.skill))return '255,224,118';
+    if(['synToyBox'].includes(z.skill))return '244,114,182';
+    if(['synAnomalyGlitch','wildCardSpell'].includes(z.skill))return '168,85,247';
+    if(['synCartoon','synCartoonFever'].includes(z.skill))return '251,146,60';
     if(['giantCactus','hornetNest','ufoAbduct'].includes(z.skill))return '136,228,142';
     if(z.skill==='magicalGirl')return '255,155,210';
     if(z.skill==='elementalist'){
@@ -237,6 +243,21 @@
   function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
+    if(skill==='reverse'&&z.tag==='gale'){
+      if(warning||!z.every||t.active>=z.every*z.ticks)return true;
+      const beat=Math.floor(t.active/z.every),p=reduced?.4:t.beat,fade=1-p;
+      ctx.save();
+      ctx.globalAlpha*=fade;
+      ctx.lineCap='round';
+      arc(ctx,r,0,TAU,'rgba(181,228,255,.3)',1.5);
+      for(let i=0;i<3;i++){
+        const a=i*TAU/3-beat*.55-p*.7;
+        arc(ctx,r*(.52+p*.44),a,a+.95,'rgba(171,225,255,.56)',8);
+        arc(ctx,r*(.55+p*.44),a+.18,a+.95,'#eefaff',2.5);
+      }
+      ctx.restore();
+      return true;
+    }
     if(!SUPPORTED.has(skill)&&!z.echo)return false;
     if((skill==='slam'&&z.tag!=='meteorSword')||(skill==='swordWall'&&z.tag!=='prison'))return false;
     // The crescent rides on the dash: nothing shows until the slash goes off.
@@ -831,19 +852,24 @@
   }
   function topAura(ctx,radius,charge,angle,reduced=false){
     if(!(charge>0))return;
-    const foot=radius*.65,rx=radius*1.5,ry=radius*.55;
+    const foot=radius*.65,rx=radius*1.5,ry=radius*.55,full=charge>=.99;
     ctx.save();
     ctx.lineCap='round';
     ctx.beginPath();ctx.ellipse(0,foot,rx,ry,0,0,TAU);
-    ctx.fillStyle=`rgba(100,234,200,${.14*charge})`;ctx.fill();
-    ctx.strokeStyle=`rgba(105,234,204,${.28*charge})`;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=full?'rgba(120,255,214,.22)':`rgba(100,234,200,${.12*charge})`;ctx.fill();
+    ctx.strokeStyle=full?'rgba(155,255,224,.55)':`rgba(105,234,204,${.28*charge})`;ctx.lineWidth=full?2:1.5;ctx.stroke();
     ctx.beginPath();ctx.ellipse(0,foot,rx,ry,0,-Math.PI/2,-Math.PI/2+TAU*charge);
-    ctx.strokeStyle=`rgba(185,255,232,${.38+.54*charge})`;ctx.lineWidth=1+1.8*charge;ctx.stroke();
-    if(!reduced){
+    ctx.strokeStyle=full?'rgba(220,255,240,.98)':`rgba(185,255,232,${.45+.5*charge})`;ctx.lineWidth=full?3.2:1.5+1.5*charge;ctx.stroke();
+    const barW=radius*1.8,barH=5,barX=-barW/2,barY=foot+ry+8;
+    ctx.fillStyle='rgba(8,22,20,.72)';
+    ctx.fillRect(barX-1,barY-1,barW+2,barH+2);
+    ctx.fillStyle=full?'#a8ffdf':'#5de4c7';
+    ctx.fillRect(barX,barY,barW*Math.min(1,charge),barH);
+    if(full&&!reduced){
       for(let i=0;i<3;i++){
         const start=-angle+i*TAU/3;
-        ctx.beginPath();ctx.ellipse(0,foot-8,rx+5,ry+5,0,start,start+.3+.6*charge);
-        ctx.strokeStyle=`rgba(147,255,222,${.8*charge})`;ctx.lineWidth=2.5;ctx.stroke();
+        ctx.beginPath();ctx.ellipse(0,foot-8,rx+6,ry+6,0,start,start+.75);
+        ctx.strokeStyle='rgba(170,255,228,.9)';ctx.lineWidth=2.8;ctx.stroke();
       }
     }
     ctx.restore();

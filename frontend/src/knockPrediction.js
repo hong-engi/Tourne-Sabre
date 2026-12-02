@@ -40,7 +40,8 @@ export function predictContactKnocks(player,contacts,now,{paused=false}={}){
     if(pinned)continue;
     if(state.server.has(src)||state.last.has(src))continue;
     const {dvx,dvy}=contactKnockback(row,nx,ny);
-    player.speed.x+=dvx/30;player.speed.y+=dvy/30;
+    const scale=mod.contactKnockback??1;
+    player.speed.x+=dvx*scale/30;player.speed.y+=dvy*scale/30;
     state.pending.push({src,at:now});
     state.last.set(src,now);
     predicted=true;

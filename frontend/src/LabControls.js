@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 
 const icons={
   book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2ZM8 7h8m-8 4h6',
@@ -31,20 +31,53 @@ const icons={
 };
 
 export function LabIcon({name}){
-  return <svg className="lab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+  return <svg className="lab-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
     fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     <path d={icons[name]}/>
   </svg>;
 }
 
 export function LabIconButton({icon,label,className='',children,...props}){
-  return <button type="button" className={`lab-icon-button ${className}`} aria-label={label} title={label} {...props}>
+  return <button type="button" className={`lab-icon-button ${className}`} aria-label={label} data-tooltip={label} {...props}>
     <LabIcon name={icon}/>{children}
   </button>;
 }
 
+export function LabNameEditor({name,onSave}){
+  const [draft,setDraft]=useState(null);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState('');
+  const close=()=>{setDraft(null);setError('');};
+  const save=async()=>{
+    const clean=draft?.trim();
+    if(!clean||saving)return;
+    if(clean===name){close();return;}
+    setSaving(true);
+    try{await onSave(clean);close();}
+    catch(err){setError('이름을 저장하지 못했습니다.');}
+    finally{setSaving(false);}
+  };
+
+  if(draft===null)return <>
+    <h2>{name}</h2>
+    <LabIconButton icon="edit" label="이름 편집" onClick={()=>setDraft(name)}/>
+  </>;
+  return <div className="lab-name-editor">
+    <input autoFocus type="text" aria-label="이름" value={draft} readOnly={saving}
+      onChange={e=>{setDraft(e.target.value);setError('');}}
+      onKeyDown={e=>{
+        if(e.nativeEvent.isComposing||e.keyCode===229)return;
+        if(e.key==='Enter'){e.preventDefault();save();}
+        if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!saving)close();}
+      }}/>
+    <LabIconButton icon="enter" label="이름 저장" onClick={save} disabled={saving||!draft.trim()}/>
+    <LabIconButton icon="close" label="이름 편집 취소" onClick={close} disabled={saving}/>
+    {error&&<span className="lab-saved error" role="alert">{error}</span>}
+  </div>;
+}
+
 export function LabToggle({icon,label,checked,onChange}){
-  return <label className="lab-icon-toggle" title={label}>
+  return <label className="lab-icon-toggle" data-tooltip={label}>
     <input type="checkbox" aria-label={label} checked={checked} onChange={onChange}/>
     <LabIcon name={icon}/>
   </label>;

@@ -142,7 +142,6 @@ export function TouchJoystick({disabled, onMove}) {
 
 export function TouchFollow({disabled, onMove}) {
   const zoneRef = useRef(null);
-  const targetRef = useRef(null);
   const pointerIdRef = useRef(null);
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
@@ -151,9 +150,6 @@ export function TouchFollow({disabled, onMove}) {
   const reset = () => {
     pointerIdRef.current = null;
     setActive(false);
-    if (targetRef.current) {
-      targetRef.current.style.transform = 'translate3d(-9999px, -9999px, 0)';
-    }
     onMoveRef.current(0, 0);
   };
 
@@ -163,11 +159,6 @@ export function TouchFollow({disabled, onMove}) {
     const cx = rect && rect.width > 0 ? rect.left + rect.width / 2 : window.innerWidth / 2;
     const cy = rect && rect.height > 0 ? rect.top + rect.height / 2 : window.innerHeight / 2;
     const vec = computeJoystickVector(clientX - cx, clientY - cy, FOLLOW_MAX_RADIUS, FOLLOW_DEADZONE);
-    if (targetRef.current && rect) {
-      const tx = clientX - rect.left;
-      const ty = clientY - rect.top;
-      targetRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
-    }
     onMoveRef.current(vec.x, vec.y);
   };
 
@@ -223,11 +214,7 @@ export function TouchFollow({disabled, onMove}) {
       role="application"
       aria-label="터치 위치 이동"
       onPointerDown={handlePointerDown}
-    >
-      <div ref={targetRef} className="touch-follow-target" aria-hidden="true">
-        <span className="touch-follow-dot" />
-      </div>
-    </div>
+    />
   );
 }
 

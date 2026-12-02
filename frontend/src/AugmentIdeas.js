@@ -106,8 +106,8 @@ function IdeaDetail({idea:i,position,error,save,pick,onStep,onClose,onDelete}){
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
     </header>
-    <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" title="이전 항목">‹</button>
-    <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" title="다음 항목">›</button>
+    <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" data-tooltip="이전 항목">‹</button>
+    <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" data-tooltip="다음 항목">›</button>
     <div className="idea-detail">
       {error&&<p className="lab-error" role="alert">{error}</p>}
       <label>효과<DraftField className="idea-effect" rows={5} value={i.effect} onSave={effect=>save(i.id,{effect})}/></label>

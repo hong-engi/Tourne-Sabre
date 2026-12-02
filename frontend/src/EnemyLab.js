@@ -9,10 +9,11 @@ import {bindGameInput,LAB_CODES} from './input';
 import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
-import {LabIconButton, LabNavigation, LabSearch, LabToggle} from './LabControls';
+import {LabIconButton, LabNameEditor, LabNavigation, LabSearch, LabToggle} from './LabControls';
 import CodexLab from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
-import {groupEnemies, themeOf} from './enemyThemes';
+import PlayerLab from './PlayerLab';
+import {groupEnemies, themeOf, themeTitle} from './enemyThemes';
 import {API_ORIGIN} from './apiConfig';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import './EnemyLab.css';
@@ -22,7 +23,7 @@ const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
-export const SECTIONS=[['enemy','몬스터'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어']];
+export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어']];
 const PUBLIC_SECTIONS=SECTIONS.filter(([k])=>k!=='augmentIdea');
 export const sectionFromUrl=(search,devTools=FEEDBACK_ENABLED)=>{
   const t=new URLSearchParams(search).get('tab');
@@ -30,13 +31,14 @@ export const sectionFromUrl=(search,devTools=FEEDBACK_ENABLED)=>{
   return list.some(([k])=>k===t)?t:'enemy';
 };
 export const labGroup=t=>LEGACY.has(t.type)?'legacy':t.tier;
-export function filterTypes(types,filter,notes,query){
+const enemyName=type=>ENEMY_NAMES[type]||type;
+export function filterTypes(types,filter,notes,query,nameOf=enemyName){
   const q=query.trim().toLowerCase();
   return types.filter(t=>{
     if(filter==='noted'&&!notes[t.type])return false;
     if(!['all','noted'].includes(filter)&&labGroup(t)!==filter)return false;
     if(!q)return true;
-    return [t.type,ENEMY_NAMES[t.type],ENEMY_SUMMARY[t.type],notes[t.type]?.text].some(s=>s&&s.toLowerCase().includes(q));
+    return [t.type,nameOf(t.type),ENEMY_SUMMARY[t.type],notes[t.type]?.text].some(s=>s&&s.toLowerCase().includes(q));
   });
 }
 
@@ -168,6 +170,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const tiers=useMemo(()=>devTools?TIERS:TIERS.filter(([k])=>k!=='noted'),[devTools]);
   const [section,setSection]=useState(()=>sectionFromUrl(window.location.search,devTools));
   const [types,setTypes]=useState([]);
+  const [names,setNames]=useState({});
   const [notes,setNotes]=useState({});
   const [filter,setFilter]=useState('all');
   const [query,setQuery]=useState('');
@@ -300,11 +303,13 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     if(k!=='enemy')setSelected(null);
   };
 
-  const filtered=useMemo(()=>filterTypes(types,filter,notes,query),[types,filter,notes,query]);
-  const groups=useMemo(()=>byTheme?groupEnemies(filtered):[{key:'all',items:filtered}],[byTheme,filtered]);
+  const nameOf=useCallback(type=>names[`enemy:${type}`]||enemyName(type),[names]);
+  const filtered=useMemo(()=>filterTypes(types,filter,notes,query,nameOf),[types,filter,notes,query,nameOf]);
+  const groups=useMemo(()=>byTheme?groupEnemies(filtered,nameOf):[{key:'all',items:filtered}],[byTheme,filtered,nameOf]);
   const shown=useMemo(()=>groups.flatMap(g=>g.items),[groups]);
   const changeSort=v=>{setByTheme(v);try{localStorage.setItem('enemyLabSort',v?'theme':'list');}catch{}};
   const current=types.find(t=>t.type===selected);
+  const currentTheme=current&&themeOf(current.type);
   const currentIdx=current?shown.findIndex(t=>t.type===current.type):-1;
   const counts=useMemo(()=>Object.fromEntries(tiers.map(([k])=>[k,filterTypes(types,k,notes,'').length])),[tiers,types,notes]);
   const noted=Object.entries(notes);
@@ -332,6 +337,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     if(!res.ok)throw new Error('save failed');
     const saved=await res.json();
     setNotes(n=>{const next={...n};if(saved)next[type]=saved;else delete next[type];return next;});
+  },[]);
+  const saveName=useCallback(async(section,id,name)=>{
+    const res=await fetch(`${API}/name/${section}/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+    if(!res.ok)throw new Error('save failed');
+    const saved=await res.json();
+    setNames(items=>({...items,[`${saved.section}:${saved.id}`]:saved.name}));
   },[]);
   const saveEnemyStat=useCallback(async(type,key,value)=>{
     const res=await fetch(`${API}/types/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value})});
@@ -362,7 +373,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     </header>
     {devTools&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
     <div className="lab-main">
-    {devTools&&section==='augmentIdea'?<AugmentIdeas/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools}/>:<>
+    {devTools&&section==='augmentIdea'?<AugmentIdeas/>:section==='player'?<PlayerLab devTools={devTools}/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools} names={names} onSaveName={saveName}/>:<>
     <div className="lab-toolbar">
       <LabSearch label="적 검색" placeholder={devTools?'이름·설명·메모 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)}/>
       <div className="lab-tabs" role="tablist" aria-label="몬스터 등급">
@@ -382,7 +393,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     {error&&<p className="lab-error" role="alert">{error}</p>}
     {devTools&&showAll&&<section className="lab-allnotes" aria-label="모든 메모">
       {noted.length?noted.map(([t,n])=><button key={t} onClick={()=>{setSelected(t);setShowAll(false);}}>
-        <b>{ENEMY_NAMES[t]||t}</b><p>{n.text}</p></button>)
+        <b>{nameOf(t)}</b><p>{n.text}</p></button>)
         :<p className="lab-hint">아직 메모가 없습니다.</p>}
     </section>}
     <ul className={`lab-grid${current?' hidden':''}`}>
@@ -392,9 +403,9 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         const note=devTools?notes[t.type]:null;
         return <li key={t.type}>
           <button className={`lab-card enemy-card ${selected===t.type?'on':''}`} onClick={()=>setSelected(t.type)} aria-pressed={selected===t.type}>
-            <LabPortrait info={t} width={232} height={150}/>
+            <LabPortrait info={t} name={nameOf(t.type)} width={232} height={150}/>
             <span className="lab-card-title">
-              <b>{ENEMY_NAMES[t.type]||t.type}</b>
+              <b>{nameOf(t.type)}</b>
               {note&&<i className="lab-dot" title="메모 있음"/>}
               <span className={`lab-tier ${labGroup(t)}`}>{TIERS.find(x=>x[0]===labGroup(t))?.[1]}</span>
             </span>
@@ -405,13 +416,13 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       </React.Fragment>)}
       {!shown.length&&!error&&<li className="lab-hint">조건에 맞는 적이 없습니다.</li>}
     </ul>
-    {current&&<div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${ENEMY_NAMES[current.type]||current.type} 실시간 전투`}>
+    {current&&<div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${nameOf(current.type)} 실시간 전투`}>
       <header className="lab-modal-bar">
         <div className="lab-modal-title">
-          <h2>{ENEMY_NAMES[current.type]||current.type}</h2>
+          {devTools?<LabNameEditor key={current.type} name={nameOf(current.type)} onSave={name=>saveName('enemy',current.type,name)}/>:<h2>{nameOf(current.type)}</h2>}
           {devTools&&<code>{current.type}</code>}
           <span className={`lab-tier ${labGroup(current)}`}>{TIERS.find(x=>x[0]===labGroup(current))?.[1]}</span>
-          {themeOf(current.type)&&<span className="lab-hint">{themeOf(current.type).title}</span>}
+          {currentTheme&&<span className="lab-hint">{themeTitle(currentTheme,nameOf)}</span>}
         </div>
         <div className="lab-modal-controls">
           {devTools&&<>
@@ -423,7 +434,6 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               <LabToggle icon="sword" label="더미가 공격" checked={attack} onChange={e=>setAttack(e.target.checked)}/>
               <LabToggle icon="pause" label="더미 정지" checked={still} onChange={e=>setStill(e.target.checked)}/>
             </>}
-            <LabToggle icon="motion" label="모션 감소" checked={reduced} onChange={e=>setReduced(e.target.checked)}/>
           </>}
           <LabIconButton icon="reset" label="처음부터" onClick={()=>reset(current.type)}/>
           <LabIconButton icon="close" label="목록으로" onClick={()=>setSelected(null)}/>
@@ -432,7 +442,20 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       <div className="lab-modal-body">
         {shown.length>1&&<LabNavigation onStep={stepSelected} previous="이전 적" next="다음 적"/>}
         <LabStage type={current.type} tier={current.tier} scenes={scenes} reduced={effectiveReduced} cameraMode={effectiveCamera}
-          playable={effectivePlayable} meRef={meRef} keysRef={keysRef} hint={devTools?null:undefined}/>
+          playable={effectivePlayable} meRef={meRef} keysRef={keysRef} label={`${nameOf(current.type)} 실시간 전투`} hint={devTools?null:undefined}>
+          {devTools&&<div className="codex-stage-panels">
+            <LabFold id="enemy-stats" title="능력치 · 피격 통계">
+              <div className="codex-coeffs">
+                {ENEMY_STAT_FIELDS.map(([key,label])=><EnemyStatEditor key={`${current.type}-${key}`} type={current.type} field={key} label={label} value={current[key]} onSave={saveEnemyStat}/>)}
+              </div>
+              <dl className="lab-stats">
+                <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13… (2~3마리 무리)':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
+                <div><dt>피격</dt><dd>{stats[current.type]?.hits??0}회 / {stats[current.type]?.damage??0}</dd></div>
+              </dl>
+            </LabFold>
+            <label><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> 모션 감소</label>
+          </div>}
+        </LabStage>
         <aside className="lab-sidebar">
           <p className="lab-summary">{ENEMY_SUMMARY[current.type]}</p>
           {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
@@ -440,18 +463,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               {BOSS_PATTERNS[current.type].map(p=><li key={p.name}><b>{p.name}</b><p>{p.desc}</p></li>)}
             </ul>
           </section></LabFold>}
-          {devTools&&<>
-            <LabFold id="enemy-stats" title="능력치 · 피격 통계">
-            <div className="codex-coeffs">
-              {ENEMY_STAT_FIELDS.map(([key,label])=><EnemyStatEditor key={`${current.type}-${key}`} type={current.type} field={key} label={label} value={current[key]} onSave={saveEnemyStat}/>)}
-            </div>
-            <dl className="lab-stats">
-              <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13… (2~3마리 무리)':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
-              <div><dt>피격</dt><dd>{stats[current.type]?.hits??0}회 / {stats[current.type]?.damage??0}</dd></div>
-            </dl>
-            </LabFold>
-            <NoteEditor key={current.type} type={current.type} note={notes[current.type]} onSave={saveNote}/>
-          </>}
+          {devTools&&<NoteEditor key={current.type} type={current.type} note={notes[current.type]} onSave={saveNote}/>}
         </aside>
       </div>
     </div>}

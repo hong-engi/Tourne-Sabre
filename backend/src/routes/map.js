@@ -104,7 +104,8 @@ router.post('/player/add', (req, res) => {
 });
 
 router.post('/player/update', (req, res) => {
-  res.json(progression.syncSync(req.body));
+  const row = progression.syncSync(req.body);
+  res.json(row ? {...row, debuffs: arenaFor(row._id).playerDebuffs(row, Date.now()) ?? null} : row);
 });
 
 router.delete('/all', (req, res) => {

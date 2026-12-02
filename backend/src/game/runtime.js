@@ -238,10 +238,12 @@ function tick(now = Date.now()) {
       const pid = socket.data && socket.data.pid;
       const me = pid && playerdb.get(pid);
       if (!me) continue;
+      const playerArena = me.hp > 0 ? arenaFor(me._id) : null;
+      const debuffs = playerArena?.playerDebuffs(me, now) ?? null;
       // A dead player gets no more arena frames, but must still receive the
       // final hp=0 record below, or the client never learns it died.
       if (me.hp > 0 && me.mode === 'pve') {
-        const pveState = arenaFor(me._id).state(now);
+        const pveState = playerArena.state(now);
         pveState.mode = 'pve';
         pveState.t = now; // lets sword poses name the snapshot they were drawn against
         pveState.players = [progression.playerPublic(me, now)];
@@ -253,11 +255,16 @@ function tick(now = Date.now()) {
           pvpShared.t = now;
           pvpShared.players = pvpPlayers
             .filter(p => !progression.isStealthed(p, now))
-            .map(p => progression.playerPublic(p, now));
+            .map(p => {
+              const effects = pvpArena.playerDebuffs(p, now);
+              if (p.skillState?.ghost && effects?.slow) delete effects.slow;
+              const fieldSlow = !p.skillState?.ghost && !effects?.slow && pvpArena.slowOf(p, now) < 1;
+              return progression.playerPublic(p, now, fieldSlow ? {...effects, slow: now + 150} : effects);
+            });
         }
         (socket.volatile || socket).emit('arena:state', filterStateForPlayer(pvpShared, me));
       }
-      const record = progression.playerRecord(me);
+      const record = progression.playerRecord(me, debuffs);
       const key = JSON.stringify(record);
       if (socket.data.lastMe === key) continue;
       socket.data.lastMe = key;

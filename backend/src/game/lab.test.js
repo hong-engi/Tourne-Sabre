@@ -3,7 +3,7 @@ const assert=require('node:assert');
 const fs=require('fs');
 const os=require('os');
 const path=require('path');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readAugmentIdeas,writeAugmentIdea}=require('./lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,writeName,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readAugmentIdeas,writeAugmentIdea}=require('./lab');
 
 function seeded(seed=7) {
   return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -209,6 +209,22 @@ test('writeDescription rewrites the named entry when skill and augment ids colli
   const saved=writeDescription('reverse',{text:"새 'B'\r\n\r\n다음 줄",name:'역회전 베기'},[file]);
   assert.equal(saved.description,"새 'B'\n\n다음 줄");
   assert.equal(fs.readFileSync(file,'utf8'),"[{id:'reverse',name:'역류',description:'A'},\n{id:'reverse',name:'역회전 베기',description:'새 \\'B\\'\\n\\n다음 줄'}]");
+});
+
+test('renaming an entry keeps tooltip and coefficient edits scoped to its section', t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lab-name-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true}));
+  const file=path.join(dir,'rules.js');
+  fs.writeFileSync(file,`const AUGMENTS=[{id:'reverse',name:'역류',power:2,description:'증강'}];
+const SKILLS=[{id:'reverse',name:'역회전 베기',power:3,description:'스킬'}];
+module.exports={AUGMENTS,SKILLS};`);
+  assert.deepEqual(writeName('augment','learn_reverse',{name:' 역류 '},[file]),{section:'skill',id:'reverse',name:'역류'});
+  writeName('augment','reverse',{name:"밤의 '역류' \\"},[file]);
+  writeDescription('reverse',{section:'augment',text:'새 증강 설명'},[file]);
+  writeCoeff('reverse',{section:'skill',index:0,value:4},[file]);
+  const {AUGMENTS,SKILLS}=require(file);
+  assert.deepEqual(AUGMENTS,[{id:'reverse',name:"밤의 '역류' \\",power:2,description:'새 증강 설명'}]);
+  assert.deepEqual(SKILLS,[{id:'reverse',name:'역류',power:4,description:'스킬'}]);
 });
 
 test('coefficients come from the item literal, skip card previews, and write back in place', () => {

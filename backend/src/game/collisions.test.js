@@ -67,6 +67,24 @@ test('contact events carry the enemy knockback direction away from the player',(
   assert.ok(Math.abs(events[0].ny)<1e-12);
 });
 
+test('thorns reduce only player contact knockback and thorn bastion removes it',()=>{
+  const hit=augments=>{
+    const world=new CollisionWorld();
+    const player={id:'p',_id:'p',hp:100,x:0,y:0,r:25,augments};
+    const enemy={id:'e',type:'stalker',phase:'hunt',hp:100,x:30,y:0,r:20};
+    return {result:world.resolve([player],[enemy],1000),enemy};
+  };
+  const plain=hit([]),thorns=hit(['thorns']),bastion=hit(['thorns','thornBastion']);
+  assert.equal(thorns.result.events[0].amount,plain.result.events[0].amount);
+  assert.equal(bastion.result.events[0].amount,plain.result.events[0].amount);
+  assert.equal(thorns.result.corrections[0].dvx,plain.result.corrections[0].dvx*.2);
+  assert.equal(thorns.result.corrections[0].dvy,plain.result.corrections[0].dvy*.2);
+  assert.equal(bastion.result.corrections[0].dvx,0);
+  assert.equal(bastion.result.corrections[0].dvy,0);
+  assert.equal(thorns.enemy.pushVx,plain.enemy.pushVx);
+  assert.equal(bastion.enemy.pushVx,plain.enemy.pushVx);
+});
+
 test('glancing collisions still report contact when bodies slide out of range',()=>{
   const world=new CollisionWorld();
   const player={id:'p',_id:'p',hp:100,x:0,y:0,r:25};

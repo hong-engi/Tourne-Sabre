@@ -1,0 +1,1 @@
+32x32 pixel art game effect sprite on transparent background, max 16 colors, glowing golden and sky-blue polyhedral die with crisp dark outline, no character included.

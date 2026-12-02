@@ -106,7 +106,7 @@ class EnemyLab {
     sim.clock=t;
     for (const [key,other] of this.sims) if (now-other.seen>IDLE_DROP_MS) this.sims.delete(key);
     const state=arena.state(t);
-    return {...state,type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,...SWORD},hits:sim.hits,damage:sim.damage};
+    return {...state,t,type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,...SWORD,debuffs:arena.playerDebuffs(dummy,t)},hits:sim.hits,damage:sim.damage};
   }
   // Playable lab step: the user directly controls the knight and fights the spawned enemy.
   stepPlay(type,now=Date.now(),input={}) {
@@ -118,7 +118,7 @@ class EnemyLab {
   // carries the chosen kit and augments, against a respawning pack set up so
   // the effect's trigger (kills, low health, getting hit, a boss…) happens.
   codexReset(id,setup={},now=Date.now(),session='') {
-    if (!codexIds().has(id)) throw new Error(`unknown codex id ${id}`);
+    if (id!=='__player__'&&!codexIds().has(id)) throw new Error(`unknown codex id ${id}`);
     const clean=cleanSetup(setup);
     const arena=new EnemyArena(this.random);
     arena.noCooldown=true;
@@ -218,7 +218,7 @@ class EnemyLab {
     for (const [key,other] of this.sims) if (now-other.seen>IDLE_DROP_MS) this.sims.delete(key);
     const state=arena.state(t);
     const {hits:attackHits=[],...attack}=attackResult;
-    return {...state,type:sim.type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,sw_r:dummy.sw_r,sw_w:dummy.sw_w,sw_h:dummy.sw_h,poisoned:(dummy.poisonUntil||0)>t},
+    return {...state,t,type:sim.type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,sw_r:dummy.sw_r,sw_w:dummy.sw_w,sw_h:dummy.sw_h,poisoned:(dummy.poisonUntil||0)>t,debuffs:arena.playerDebuffs(dummy,t)},
       hits:sim.hits,damage:sim.damage,damageTaken,corrections,attackHits,attack};
   }
 }
@@ -258,7 +258,7 @@ function writeFeedback(id,{text=''}={},file=FEEDBACK_FILE,now=new Date()) {
 }
 // New-content ideas jotted from any Lab tab (LAB_IDEAS.json at the repo root).
 const IDEAS_FILE=process.env.LAB_IDEAS_FILE||path.join(__dirname,'../../../LAB_IDEAS.json');
-const IDEA_TABS=['enemy','skill','spell','augment'];
+const IDEA_TABS=['enemy','player','skill','spell','augment'];
 function readIdeas(file=IDEAS_FILE) {
   try {const v=JSON.parse(fs.readFileSync(file,'utf8'));return Array.isArray(v)?v:[];} catch (err) {return [];}
 }
@@ -314,64 +314,109 @@ function restoreAugmentIdeas(removed,file=AUGMENT_IDEAS_FILE) {
   fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
   return {restored};
 }
-// Tooltip text edited in the Lab is written back into the source literal so
-// the game, the Lab and tools/feedback all keep one description.
 const DESCRIPTION_FILES=[path.join(__dirname,'../../../frontend/src/gameRules.js'),path.join(__dirname,'../../../frontend/src/skillBook.js')];
-// Finds the item's object literal ({id:'x',...name:'y'...}) and returns its
-// source span; skill and augment ids can collide (reverse), so name picks one.
+const ENEMY_NAMES_FILE=path.join(__dirname,'../../../frontend/src/enemyNames.js');
+const ENTRY_BLOCKS={
+  skill:/\bconst (?:NEW_)?SKILLS\s*=\s*(?=\[)/g,
+  spell:/\bconst (?:NEW_)?SPELLS\s*=\s*(?=\[)/g,
+  augment:/\b(?:const (?:AUGMENTS|EXCLUSIVE|COMBOS|COMMONS|MOVED|TRANSCENDENT)\s*=\s*(?=\[)|AUGMENTS\.push(?=\(\s*\{))/g,
+};
 function matchClose(src,open) {
   let depth=0,quote=null;
   for (let i=open;i<src.length;i++) {
     const c=src[i];
     if (quote) {if (c==='\\') i++;else if (c===quote) quote=null;continue;}
+    if (c==='/'&&src[i+1]==='/') {const next=src.indexOf('\n',i+2);i=next<0?src.length:next;continue;}
+    if (c==='/'&&src[i+1]==='*') {const next=src.indexOf('*/',i+2);i=next<0?src.length:next+1;continue;}
     if (c==="'"||c==='"'||c==='`') quote=c;
     else if (c==='{'||c==='('||c==='[') depth++;
     else if ((c==='}'||c===')'||c===']')&&--depth===0) return i+1;
   }
   return src.length;
 }
-// Finds the item's literal: {id:'x',...} or a skillBook helper call U('x',…)/T('x',…).
-// Skill and augment ids can collide (reverse), so the name picks the entry.
-function findEntry(id,name,files) {
+function findEntry(id,{section,name},files) {
   if (!/^[A-Za-z0-9_]+$/.test(id)) throw new Error(`bad id ${id}`);
-  const esc=String(name||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const tail=name?`[^\\n]*?(?:name:)?'${esc}'`:'';
-  const heads=[[new RegExp(`\\{\\s*id:'${id}'`+tail),null],[new RegExp(`\\b([UT])\\('${id}'`+tail),'call']];
-  // X('Q01',…) builds the exclusive augment xQ01.
-  if (/^x[A-Z]\d\d$/.test(id)) heads.push([new RegExp(`\\b(X)\\('${id.slice(1)}'`+tail),'call']);
+  if (section&&!Object.hasOwn(ENTRY_BLOCKS,section)) throw new Error(`unknown codex section ${section}`);
+  const heads=[new RegExp(`\\{\\s*id\\s*:\\s*'${id}'`,'g'),new RegExp(`\\b(U|T|Cx)\\(\\s*'${id}'`,'g')];
+  if (/^x[A-Z]\d\d$/.test(id)) heads.push(new RegExp(`\\b(X)\\(\\s*'${id.slice(1)}'`,'g'));
   const combo=/^combo(\d+)$/.exec(id);
-  if (combo) heads.push([new RegExp(`\\b(C)\\(${combo[1]},`+tail),'call']);
+  if (combo) heads.push(new RegExp(`\\b(C)\\(\\s*${combo[1]}\\s*,`,'g'));
   for (const file of files) {
     const src=fs.readFileSync(file,'utf8');
-    for (const [re,kind] of heads) {
-      const m=re.exec(src);
-      if (!m) continue;
-      const open=kind?m.index+1:m.index;
-      return {file,src,start:open,end:matchClose(src,open),call:kind?m[1]:null};
+    const blocks=section?Array.from(src.matchAll(ENTRY_BLOCKS[section]),m=>{
+      const start=m.index+m[0].length;
+      return [start,matchClose(src,start)];
+    }):[[0,src.length]];
+    for (const head of heads) {
+      for (const m of src.matchAll(head)) {
+        const start=m.index+(m[1]?.length||0);
+        if (!blocks.some(([from,to])=>start>=from&&start<to)) continue;
+        const entry={file,src,start,end:matchClose(src,start),call:m[1]};
+        if (!section&&name&&entryText(entry,'name')?.literal!==quoteText(String(name))) continue;
+        return entry;
+      }
     }
   }
   throw new Error(`unknown codex id ${id}`);
 }
-const STRING_RE=/'((?:[^'\\\n]|\\.)*)'/g;
-function writeDescription(id,{text='',name=''}={},files=DESCRIPTION_FILES) {
+const ARG_FIELDS={U:{name:2,description:5},T:{name:2,description:3},X:{name:1,description:3},C:{name:1,description:5},Cx:{name:1,description:4}};
+const SINGLE_QUOTED=String.raw`'(?:[^'\\\r\n]|\\.)*'`;
+function entryText({src,start,end,call},field) {
+  const parts=/\/(?:\/[^\n]*|\*[\s\S]*?\*\/)|'(?:[^'\\]|\\[\s\S])*'|"(?:[^"\\]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`|[([{,]/g;
+  const literalRe=new RegExp(`^${call?'':`${field}\\s*:\\s*`}(${SINGLE_QUOTED})$`);
+  let at=start+1,index=0;
+  parts.lastIndex=at;
+  while (at<end-1) {
+    const token=parts.exec(src);
+    const stop=!token||token.index>=end-1;
+    if (stop||token[0]===',') {
+      const next=stop?end-1:token.index;
+      const part=src.slice(at,next).trimEnd();
+      const literal=literalRe.exec(part.trimStart())?.[1];
+      if (literal&&(!call||index===ARG_FIELDS[call][field])) return {at:at+part.length-literal.length,literal};
+      if (stop) break;
+      at=next+1;
+      index++;
+    } else if (token[0]==='{'||token[0]==='('||token[0]==='[') {
+      parts.lastIndex=matchClose(src,token.index);
+    }
+  }
+}
+function quoteText(value) {
+  return `'${value.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')}'`;
+}
+function writeEntryText(entry,field,value) {
+  const text=entryText(entry,field);
+  if (!text) throw new Error(`no ${field} literal`);
+  const {file,src}=entry;
+  fs.writeFileSync(file,src.slice(0,text.at)+quoteText(value)+src.slice(text.at+text.literal.length));
+}
+function writeDescription(id,{text='',section,name=''}={},files=DESCRIPTION_FILES) {
   const clean=String(text).replace(/\r\n?/g,'\n').trim().slice(0,2000);
   if (!clean) throw new Error('empty description');
-  const {file,src,start,end,call}=findEntry(id,name,files);
-  let d;
-  if (call) {
-    // U(id,code,name,tier,tree,description,…) / T(id,code,name,description) / X(code,name,tier,description) / C(n,name,tier,a,b,description)
-    const nth=call==='U'?5:call==='C'?4:3;STRING_RE.lastIndex=start;
-    for (let i=0;i<=nth;i++) d=STRING_RE.exec(src);
-    if (d) d={index:d.index,0:d[0],pre:''};
-  } else {
-    const re=/description:'((?:[^'\\\n]|\\.)*)'/g;re.lastIndex=start;
-    const m=re.exec(src);
-    if (m) d={index:m.index,0:m[0],pre:'description:'};
-  }
-  if (!d||d.index>end) throw new Error(`no description literal for ${id}`);
-  const lit=clean.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
-  fs.writeFileSync(file,src.slice(0,d.index)+`${d.pre}'${lit}'`+src.slice(d.index+d[0].length));
+  writeEntryText(findEntry(id,{section,name},files),'description',clean);
   return {id,description:clean};
+}
+function writeName(section,id,{name}={},files=DESCRIPTION_FILES,enemyFile=ENEMY_NAMES_FILE) {
+  const clean=typeof name==='string'?name.trim():'';
+  if (!clean||/[\x00-\x1f\x7f\u2028\u2029]/.test(clean)) throw new Error('invalid name');
+  if (section==='enemy') {
+    enemySpecIndex(id);
+    const src=fs.readFileSync(enemyFile,'utf8');
+    const head=/\bENEMY_NAMES\s*=\s*\{/.exec(src);
+    if (!head) throw new Error('missing ENEMY_NAMES');
+    const start=head.index+head[0].length-1,end=matchClose(src,start);
+    const entry={file:enemyFile,src,start,end};
+    if (entryText(entry,id)) writeEntryText(entry,id,clean);
+    else fs.writeFileSync(enemyFile,src.slice(0,start+1)+`\n  ${id}:${quoteText(clean)},`+src.slice(start+1));
+  } else {
+    if (!Object.hasOwn(ENTRY_BLOCKS,section)) throw new Error(`unknown codex section ${section}`);
+    if (section==='augment'&&id.startsWith(rules.LEARN_PREFIX)) {
+      return writeName('skill',id.slice(rules.LEARN_PREFIX.length),{name:clean},files,enemyFile);
+    }
+    writeEntryText(findEntry(id,{section},files),'name',clean);
+  }
+  return {section,id,name:clean};
 }
 // Every plain `key:number` inside the item's literal (top-level fields, vals,
 // fx parameters), in source order; `index` addresses one for writeCoeff.
@@ -405,17 +450,17 @@ function coeffList(src,start,end) {
   }
   return out;
 }
-function readCoeffs(id,{name=''}={},files=DESCRIPTION_FILES) {
-  const {src,start,end}=findEntry(id,name,files);
+function readCoeffs(id,{section,name=''}={},files=DESCRIPTION_FILES) {
+  const {src,start,end}=findEntry(id,{section,name},files);
   return coeffList(src,start,end).map(({key,value},index)=>({index,key,value}));
 }
-function writeCoeff(id,{name='',index,value}={},files=DESCRIPTION_FILES) {
+function writeCoeff(id,{section,name='',index,value}={},files=DESCRIPTION_FILES) {
   if (!Number.isFinite(value)||!Number.isInteger(index)||index<0) throw new Error('invalid coefficient');
-  const {file,src,start,end}=findEntry(id,name,files);
+  const {file,src,start,end}=findEntry(id,{section,name},files);
   const c=coeffList(src,start,end)[index];
   if (!c) throw new Error(`no coefficient ${index} for ${id}`);
   writeNumber(file,src,c,value);
-  return readCoeffs(id,{name},files);
+  return readCoeffs(id,{section,name},files);
 }
 function writeNumber(file,src,entry,value) {
   fs.writeFileSync(file,src.slice(0,entry.at)+String(value)+src.slice(entry.at+entry.len));
@@ -450,6 +495,31 @@ function writeEnemyStat(type,{key,value}={},files=ENEMY_SPEC_FILES) {
   if (!entry) throw new Error(`no ${key} literal for ${type}`);
   writeNumber(files[index],src,entry,value);
   return enemyStats(type,{[index]:fs.readFileSync(files[index],'utf8')});
+}
+
+const PLAYER_STAT_FILE=path.join(__dirname,'../../../frontend/src/gameRules.js');
+const PLAYER_STAT_FIELDS=['hp','hpPerLevel','damage','damagePerLevel','moveAccel','swSpeedDeg','swLength','swWidth','bladeGap','r','knockback'];
+function playerStatEntries(src) {
+  const head=/\bPLAYER_BASE\s*=\s*\{/.exec(src);
+  if (!head) return [];
+  const open=head.index+head[0].length-1;
+  return coeffList(src,open,matchClose(src,open)).filter(entry=>PLAYER_STAT_FIELDS.includes(entry.key));
+}
+function readPlayerStats(file=PLAYER_STAT_FILE) {
+  const src=fs.readFileSync(file,'utf8');
+  const entries=playerStatEntries(src);
+  return {...rules.PLAYER_BASE,...Object.fromEntries(entries.map(({key,value})=>[key,value]))};
+}
+function writePlayerStat({key,value}={},file=PLAYER_STAT_FILE) {
+  if (!PLAYER_STAT_FIELDS.includes(key)||!Number.isFinite(value)||value<0||(key==='hp'&&value<1)||(['r','swLength','swWidth','swSpeedDeg','moveAccel'].includes(key)&&value<=0)) {
+    throw new Error('invalid player stat');
+  }
+  const src=fs.readFileSync(file,'utf8');
+  const entry=playerStatEntries(src).find(e=>e.key===key);
+  if (!entry) throw new Error(`no ${key} literal for PLAYER_BASE`);
+  writeNumber(file,src,entry,value);
+  if (file===PLAYER_STAT_FILE&&rules.PLAYER_BASE) rules.PLAYER_BASE[key]=value;
+  return readPlayerStats(file);
 }
 
 // Lab-only custom synergy tags & augment assignments (LAB_SYNERGIES.json).
@@ -548,4 +618,4 @@ function writeAugmentSynergies(augmentId,{synergies}={},file=LAB_SYNERGIES_FILE)
   writeLabSynergiesFile(data,file);
   return {id:augmentId,synergies:cleanIds,custom:data.custom,assign:data.assign};
 }
-module.exports={writeDescription,readCoeffs,writeCoeff,writeEnemyStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};
+module.exports={writeName,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};

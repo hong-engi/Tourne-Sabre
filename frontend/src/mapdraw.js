@@ -15,6 +15,7 @@ import smithUrl from './assets/pixel/smith.png';
 import bogrootUrl from './assets/pixel/bogroot.png';
 import saplingUrl from './assets/pixel/sapling.png';
 import {effectArt} from './effectArt';
+import {drawDebuffEffects} from './debuffFx';
 import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
 import knightUrl from './assets/pixel/knight.png';
@@ -123,9 +124,10 @@ import {LEVEL_UP_DURATION,drawLevelUpAura} from './levelUpEffect';
 const {effectFrame}=require('./effectAnimation');
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
+const {hazardForces}=require('./hazardGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
-const {chargeTelegraph,modifiers,AUGMENT_VALS}=require('./gameRules');
+const {chargeTelegraph,modifiers,AUGMENT_VALS,PLAYER_BASE}=require('./gameRules');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
   if(shot.owner!=='player')return null;
@@ -393,6 +395,7 @@ const NEON_TONES={
   stealth:{color:'#2fd8ff',rim:'#8ff0ff',alpha:.75},
   ghost:{color:'#5aa8ff',rim:'#a8dcff',alpha:.8},
   poison:{color:'#a63dff',rim:'#c98bff',alpha:1},
+  burn:{color:'#ee642f',rim:'#ffae68',alpha:.85},
   bloodFuel:{color:'#ff1a3a',rim:'#ff4d63',alpha:1},
   bossBuff:{color:'#ffaa1a',rim:'#ffd36b',alpha:1},
 };
@@ -413,7 +416,6 @@ let renderEnemies=[];
 let renderEnemyById = new Map();
 let recentRecoilByTarget = new Map();
 let recentFlashIds = new Set();
-let frameWallNow = 0;
 const crystalPhaseCache = new Map();
 const KILL_ORB_HEIGHT = 38;
 const ORB_ART={chip:'xp-chip',gem:'xp-gem',super:'xp-cluster',elite:'xp-crown'};
@@ -421,7 +423,6 @@ const ORB_HEIGHT={chip:38,gem:44,super:50,elite:56};
 const enemyHealth = new Map();
 const seenShieldBreaks = new Map();
 function syncFrameLookups(enemies, time) {
-  frameWallNow = Date.now();
   renderEnemyById.clear();
   for (let i = 0; i < enemies.length; i++) renderEnemyById.set(enemies[i].id, enemies[i]);
   recentRecoilByTarget.clear();
@@ -807,7 +808,7 @@ function knightPose(direction, time, walking) {
   }
   return {key:'knight'};
 }
-function actor(ctx, p, own, x, y, time, reduced) {
+function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false}={}) {
   ctx.save(); ctx.translate(x, y);
   const recoil=effects.find(fx=>fx.targetId===p.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
   if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
@@ -841,10 +842,13 @@ function actor(ctx, p, own, x, y, time, reduced) {
   ctx.fillStyle = '#07101899'; ctx.fillRect(-width / 2 + 3, height / 2 - 3, width - 6, 9);
   const flashed = !reduced && ((hurtAge !== null && hurtAge < 50) || effects.some(fx => ['impact','kill'].includes(fx.type) && time-fx.born<150 && (fx.targetId===p.id || Math.hypot(fx.x-p.pos.x,fx.y-p.pos.y)<p.r)));
   const sNow=map.serverNow?map.serverNow():Date.now();
+  const statusTime=debuffNow??sNow;
   const stealthed=own&&(p.stealthUntil||0)>sNow;
   const bossBuff=own?(p.bossBuffUntil||0)>sNow:!!p.bossBuff;
-  const poisoned=own?(p.poisonUntil||0)>sNow||!!p.poisoned:!!p.poisoned;
+  const poisoned=debuffs?.poison>statusTime||(!debuffs&&(p.poisonUntil>sNow||!!p.poisoned));
+  const burning=debuffs?.burn>statusTime;
   const ghost=own&&p.combatState?.ghost;
+  const slowImmune=stealthed||ghost||(own&&(p.skills?.spellUntil?.ghost>time||p.skills?.synRunnersHighUntil>time));
   // 유체화 leaves a soft blue trail of body silhouettes along the path it moved.
   if(own){ctx.save();ctx.translate(-p.pos.x,-p.pos.y);
     silhouetteTrail(ctx,`ghost:${p.id}`,!!ghost,p.pos,body,width,height,{x:0,y:0},time,reduced,{ms:420,colors:['#8fe6ff'],alpha:.4,minGap:6});
@@ -855,7 +859,7 @@ function actor(ctx, p, own, x, y, time, reduced) {
   if(flashed)ctx.filter='brightness(2.8) saturate(.3)';
   else if(poisoned)ctx.filter='sepia(.7) saturate(2.5) hue-rotate(235deg) brightness(1.05)';
   // One body glow at a time, most urgent state first.
-  const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':own&&p.combatState?.bloodFuel?'bloodFuel':bossBuff?'bossBuff':null;
+  const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':burning?'burn':own&&p.combatState?.bloodFuel?'bloodFuel':bossBuff?'bossBuff':null;
   ctx.save();
   if (body.flip) ctx.scale(-1, 1);
   if(tone)neonBody(ctx,body.key,tone,-width / 2, -height / 2 - step, width, height,time,reduced,body.frame,body.frames);
@@ -908,6 +912,10 @@ function actor(ctx, p, own, x, y, time, reduced) {
   }
   else if(!own){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx, p, time, reduced);ctx.restore();}
   else blade(ctx, p, time, reduced);
+  drawDebuffEffects(ctx,debuffs,statusTime,time,reduced,{
+    top:hasMark?Math.min(-height/2-12,-p.r-34):-height/2-12,feet:height/2-2,side:width/2+8,
+    fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune,vulnerable,
+  });
   ctx.shadowBlur=0;
   const health = Math.max(0, Math.min(1, p.hp / p.hpmax));
   ctx.fillStyle = '#061018'; ctx.fillRect(-27, height / 2 + 10, 54, 7);
@@ -1787,13 +1795,29 @@ function drawRushTrail(ctx,e,me,size,time,reduced){
   silhouetteTrail(ctx,e.id,e.phase==='rush',e,{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
     {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
 }
-function drawEnemy(ctx, raw, me, size, time, reduced) {
+function drawEnemyMarks(ctx,e,x,y,time,reduced){
+  const marks=[];
+  if(e.sealLeft>0)marks.push(['bloodSeal',32,0]);
+  if(e.magnetizedLeft>0)marks.push(['magnetMark',25,time]);
+  if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
+  if(e.infightingLeft>0)marks.push(['infightingMark',25,time]);
+  if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
+  for(let i=0;i<marks.length;i++){
+    const [key,extent,age]=marks[i];
+    paintProcessedEffect(ctx,key,x+(i-(marks.length-1)/2)*23,y-e.r-15,extent,age,{reduced});
+  }
+  return marks.length>0;
+}
+function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   const e = enemyPose(raw, time);
   if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
   if (x < -400 || x > size.width+400 || y < -400 || y > size.height+400) return;
+  const vulnerable=e.armor>1||e.phase==='core';
+  const debuffs=e.debuffs;
+  const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced);
   if (e.type === 'spinner'&&!e.snowmanLeft) {
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:95}, false, x, y, time, reduced);
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark});
     return;
   }
   enemySprites();
@@ -1813,16 +1837,6 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
       circle(ctx,tx,ty,(t.r||20)+7,'rgba(156,240,184,.14)','#9cf0b8',2);
       ctx.restore();
     }
-  }
-  const marks=[];
-  if(e.sealLeft>0)marks.push(['bloodSeal',32,0]);
-  if(e.magnetizedLeft>0)marks.push(['magnetMark',25,time]);
-  if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
-  if(e.infightingLeft>0)marks.push(['infightingMark',25,time]);
-  if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
-  for(let i=0;i<marks.length;i++){
-    const [key,extent,age]=marks[i];
-    paintProcessedEffect(ctx,key,x+(i-(marks.length-1)/2)*23,y-e.r-15,extent,age,{reduced});
   }
   const motionAngle=Math.atan2(e.vy||0,e.vx||0);
   if((e.type==='railRavager'&&e.phase==='charge')||(e.type==='railCrawler'&&e.phase==='run')){
@@ -1911,19 +1925,6 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
     ctx.save();ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
     circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.65)',2);
-    ctx.restore();
-  }
-  if(e.exhausted){
-    // 탈진: a sagging violet shackle ring with drips falling off it.
-    const r=e.r+9,sag=reduced?0:Math.sin(time/260)*2;
-    ctx.save();
-    ctx.strokeStyle='rgba(176,126,240,.85)';ctx.lineWidth=2.5;ctx.setLineDash([5,4]);
-    ctx.beginPath();ctx.ellipse(0,e.r*.55+sag,r,r*.38,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-    for(let i=0;i<3;i++){
-      const k=reduced?.4:((time/900+i/3)%1),x=(i-1)*r*.55;
-      ctx.fillStyle=`rgba(190,150,255,${.8*(1-k)})`;
-      ctx.beginPath();ctx.arc(x,-e.r*.9+k*e.r*1.6,2.4,0,Math.PI*2);ctx.fill();
-    }
     ctx.restore();
   }
   if(e.type==='spitter'&&e.phase==='aim'){
@@ -2046,14 +2047,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }else{
     ctx.rotate(direction + Math.PI/2);
   }
-  const nowWall=frameWallNow||Date.now();
+  const burning=debuffs?.burn>debuffNow||(!debuffs&&e.burnUntil>debuffNow);
   if(!reduced && recentFlashIds.has(e.id))ctx.filter='brightness(2.8) saturate(.3)';
   else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter='brightness(2.2)';
   else if(e.type==='spitter'&&e.charged)ctx.filter='hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
   else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
-  else if(e.burnUntil>nowWall){const b=reduced?'1.10':(1.1+.15*Math.round(Math.sin(time/80)*2)/2).toFixed(2);ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${b})`;}
-  else if(e.exhausted||e.exhaustUntil>nowWall)ctx.filter='grayscale(.7) brightness(.8)';
+  else if(debuffs?.frozen>debuffNow)ctx.filter='sepia(.65) saturate(2) hue-rotate(150deg) brightness(1.15)';
+  else if(burning)ctx.filter='sepia(1) saturate(3) hue-rotate(-20deg) brightness(1.1)';
+  else if(debuffs?.exhaust>debuffNow||(!debuffs&&e.exhausted))ctx.filter='grayscale(.7) brightness(.8)';
   const drawn=enemySpriteExtent(art,e.r);
   const snowman=e.snowmanLeft>0&&paintProcessedEffect(ctx,'snowmanRoll',0,0,drawn*2,time,{reduced});
   if(!snowman&&e.type==='drum'){
@@ -2063,7 +2065,11 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   }else if(!snowman){
     const dancing=e.type==='bladedancer'&&e.bladeDanceLeft>0
       &&paintProcessedEffect(ctx,'bladedancerDance',0,0,drawn*2,e.bladeDanceAge||0,{left:e.bladeDanceLeft,reduced});
-    if(!dancing)sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.22:0),-drawn,drawn*2,drawn*2);
+    if(!dancing){
+      const body=sprites[art]?art:'enemy',bodyX=-drawn-(e.type==='duelist'?drawn*.22:0);
+      if(burning)neonBody(ctx,body,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced);
+      sprite(ctx,body,bodyX,-drawn,drawn*2,drawn*2);
+    }
     if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
       ctx.save();ctx.globalAlpha*=.48;
       spriteSilhouette(ctx,'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff');
@@ -2076,12 +2082,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     const duration=effectArt.elementalReaction.duration;
     paintProcessedEffect(ctx,'elementalReaction',0,0,e.r*2.5,duration-e.superconductContactLeft,{group:2,reduced});
   }
-  // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
-  if(e.type!=='lantern'&&(e.armor>1||e.phase==='core'))circle(ctx,0,0,e.r+5,null,'#ffd88a99',2);
-  if(e.overheated){
-    const pulse=reduced?0:Math.sin(time/90)*1.5;
-    circle(ctx,0,0,e.r+4+pulse,'rgba(251,146,60,.12)','rgba(251,146,60,.85)',2);
-  }
+  drawDebuffEffects(ctx,debuffs,debuffNow,time,reduced,{
+    top:hasMark?Math.min(-drawn-10,-e.r-34):-drawn-10,feet:Math.min(e.r+6,drawn*.75+5),side:Math.max(16,Math.min(drawn*.82+8,58)),vulnerable,
+  });
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
     const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
@@ -2249,6 +2252,8 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
   floor(ctx, width, height, camera, time, reduced);
   if (me) {
     const sNow=map.serverNow?map.serverNow():Date.now();
+    const enemyStatusTime=map.enemyMotion.stampAt(time)??sNow;
+    const playerStatusTime=map.playerMotion.stampAt(time)??sNow;
     for(const [id,stamp] of seenShieldBreaks)if(sNow-stamp>=1000)seenShieldBreaks.delete(id);
     showShieldBreak(me.id,me.shieldBreakAt,me.pos,me.r,sNow,time);
     if (lastPlayer && lastPlayer.id === me.id && me.hp < lastPlayer.hp) addEffect('hurt',{...me.pos,id:me.id},`−${Math.ceil(lastPlayer.hp-me.hp)}`,time);
@@ -2313,7 +2318,8 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       p.poisoned = !!row.poisoned;
       showShieldBreak(p.id,row.shieldBreakAt,p.pos,p.r,sNow,time);
       const x = width / 2 + p.pos.x - me.pos.x, y = height / 2 + p.pos.y - me.pos.y;
-      if (x > -200 && x < width + 200 && y > -200 && y < height + 200) actor(ctx, p, false, x, y, time, reduced);
+      const fieldSlow=!row.skillState?.ghost&&row.slowUntil>playerStatusTime&&row.slowFactor<1;
+      if (x > -200 && x < width + 200 && y > -200 && y < height + 200) actor(ctx, p, false, x, y, time, reduced,{debuffs:row.debuffs,debuffNow:playerStatusTime,fieldSlow});
       else {
         const angle = Math.atan2(p.pos.y - me.pos.y, p.pos.x - me.pos.x);
         const radius = Math.min((width / 2 - 28) / Math.max(.001, Math.abs(Math.cos(angle))), (height / 2 - 100) / Math.max(.001, Math.abs(Math.sin(angle))));
@@ -2324,7 +2330,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     drawBossRing(ctx,me,size,time,reduced,map.bossRing);
     drawHazards(ctx,me,size,time,reduced);
     drawSkillZones(ctx,me,size,time,reduced);
-    drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced));
+    drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced, enemyStatusTime));
     for(const shot of map.projectiles?.list||[]){
       // The rotating sword and the waves that split from it share the same render time.
       const renderTime=isSwordsaintWave(shot)?time-map.enemyMotion.delay:time;
@@ -2356,7 +2362,51 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       ctx.fillText('시작 위치',ox,oy-24);
       ctx.restore();
     }
-    if (deathElapsed === undefined) actor(ctx, me, true, width / 2, height / 2, time, reduced);
+    if (deathElapsed === undefined) {
+      actor(ctx, me, true, width / 2, height / 2, time, reduced);
+      const sk = me.skills || {};
+      if (sk.fervorStacks > 0) {
+        const stacks = Math.min(25, sk.fervorStacks);
+        const pips = Math.ceil(stacks / 5);
+        ctx.save();
+        for (let i = 0; i < pips; i++) {
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 1;
+          const px = width / 2 + 28, py = height / 2 + 12 - i * 6;
+          ctx.fillRect(px, py, 8, 4);
+          ctx.strokeRect(px, py, 8, 4);
+        }
+        ctx.restore();
+      }
+      if (Array.isArray(sk.gambleFx) && sk.gambleFx.length) {
+        ctx.save();
+        ctx.font = 'bold 12px monospace, sans-serif';
+        ctx.textAlign = 'center';
+        let idx = 0;
+        for (const gx of sk.gambleFx) {
+          if (gx.until <= time) continue;
+          const alpha = Math.max(0, Math.min(1, (gx.until - time) / 400));
+          const sx = gx.x != null ? width / 2 + gx.x - camera.x : width / 2;
+          const sy = (gx.y != null ? height / 2 + gx.y - camera.y : height / 2 - 42) - idx * 16;
+          idx++;
+          ctx.globalAlpha = alpha;
+          const text = gx.kind === 'slot' ? `[${(gx.data?.reels || []).map(r => r === 'sword' ? '검' : r === 'bolt' ? '⚡' : '♥').join(' ')}]`
+            : gx.kind === 'd20' ? `D20: ${gx.roll}`
+            : gx.kind === 'coin' ? (gx.mode === 'edge' ? '동전 섬!' : gx.mode === 'heads' ? '앞면!' : '뒷면!')
+            : gx.kind === 'card' ? `카지노: ${gx.rule}`
+            : gx.kind === 'dice' ? `주사위 ${gx.roll}`
+            : gx.kind === '777' ? '777!' : '';
+          if (text) {
+            ctx.fillStyle = '#09151d';
+            ctx.fillText(text, sx + 1, sy + 1);
+            ctx.fillStyle = gx.kind === 'd20' && gx.roll === 1 ? '#c084fc' : '#fde047';
+            ctx.fillText(text, sx, sy);
+          }
+        }
+        ctx.restore();
+      }
+    }
     else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced);
     feedback(ctx, camera, width, height, time, reduced);
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
@@ -2471,6 +2521,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   for(let gy=Math.floor((cy-world.height/2)/80)*80;gy<cy+world.height/2;gy+=80){const y=world.height/2+gy-cy;ctx.moveTo(0,y);ctx.lineTo(world.width,y);}
   ctx.stroke();
   const fxReduced=reduced||simple;
+  const labStatusTime=Number.isFinite(scene.t)?scene.t+time-at:Date.now();
   for(const orb of scene.orbs||[]){
     if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
   }
@@ -2490,8 +2541,12 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
       drawLevelUpAura(ctx,world.width/2+pos.x-cx,world.height/2+pos.y-cy,Math.max(0,time-fx.born),fxReduced,fx.seed);
     });
   }
-  actor(ctx,hero,true,dx,dy,time,fxReduced);
-  drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced));
+  const statusDelay=player?0:delay;
+  const fieldSlow=player?player.hazardSlow<1:hazardForces((scene.hazards||[]).map(h=>({
+    ...h,armIn:h.armIn-(time-at-statusDelay),left:h.left-(time-at-statusDelay),
+  })),d.x,d.y,d.r).slow<1;
+  actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow});
+  drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay));
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
     if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
@@ -2538,7 +2593,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
     }
   }
   const r=info.r||24;
-  const extent=type==='spinner'?Math.max(r*2,115):enemySpriteExtent(art,r)*1.35;
+  const extent=type==='spinner'?Math.max(r*2,r+54+PLAYER_BASE.swLength/2):enemySpriteExtent(art,r)*1.35;
   const zoom=Math.min(1.35,Math.max(.38,(Math.min(size.width,size.height)*.36)/Math.max(16,extent)));
   const world={width:size.width/zoom,height:size.height/zoom};
   const me={id:'lab-portrait',pos:{x:0,y:0}};

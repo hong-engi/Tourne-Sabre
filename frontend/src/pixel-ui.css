@@ -99,6 +99,7 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .join-form button { --frame: #8fb36d; --hi: #ffffff66; --lo: #3d6a2a88; font: 700 12px var(--font-pixel); letter-spacing: 1px; }
 .join-form button:hover:enabled { transform: none; --frame: #d0e8af; }
 .join-form button span { font-size: 12px; }
+.arena-entry-icon { margin-block: -4px; transform: rotate(45deg); }
 .join-form .mode-option { --frame: #56736a; }
 .join-form .mode-option strong { font: 700 12px var(--font-pixel); }
 .join-form .mode-option span { font: 10px/1.3 var(--font-pixel-sm); }

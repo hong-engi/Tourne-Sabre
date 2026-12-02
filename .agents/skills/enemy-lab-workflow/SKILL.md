@@ -7,9 +7,9 @@ description: >-
 
 # Enemy Lab & Bestiary Workflow
 
-Follow this procedure when applying enemy fix notes or adding/updating enemies in Tourne-Sabre. Read [LAB.md](../../../LAB.md) first for how the Lab (도감) is built and where its files live.
+Follow this procedure when applying enemy fix notes or adding/updating enemies in Tourne-Sabre. Read [docs/LAB.md](../../../docs/LAB.md) first for how the Lab (도감) is built and where its files live.
 
-몬스터 설계 단계에서 몸체·무기·투사체·이펙트·아이콘·애니메이션 필요 여부를 확인합니다. 기존 그림이나 국소 수정으로 충분하면 재사용 판단을 기록하고, 부족한 스프라이트는 구현 완료 전에 [공통 체크리스트](../../../IMAGE_PROCESSING_WORKFLOW.md#새-콘텐츠의-스프라이트-등록)에 따라 등록합니다. 사용자가 원본을 제공해 가공을 마칠 때까지 대기 상태로 두며, 명시적 요청 없이 ImageGen을 호출하지 않습니다.
+몬스터 설계 단계에서 몸체·무기·투사체·이펙트·아이콘·애니메이션 필요 여부를 확인합니다. 기존 그림이나 국소 수정으로 충분하면 재사용 판단을 기록하고, 부족한 스프라이트는 구현 완료 전에 [공통 체크리스트](../../../docs/IMAGE_PROCESSING_WORKFLOW.md#새-콘텐츠의-스프라이트-등록)에 따라 등록합니다. 사용자가 원본을 제공해 가공을 마칠 때까지 대기 상태로 두며, 명시적 요청 없이 ImageGen을 호출하지 않습니다.
 
 ## 1. Read Enemy Notes
 
@@ -24,9 +24,9 @@ Follow this procedure when applying enemy fix notes or adding/updating enemies i
 2. Update enemy rendering/art in `frontend/src/mapdraw.js` and `frontend/src/enemyArt.js`.
 3. When adding a new enemy type:
    - Add it to `ENEMY_NAMES` and `ENEMY_SUMMARY` in `frontend/src/enemyNames.js`.
-   - Document it in `ENEMIES.md`.
+   - Document it in `docs/ENEMIES.md`.
    - Note that Enemy Lab (`http://localhost:3000/?lab`, with `&enemy=<type>`) lists every non-part type from `TYPES` automatically.
-4. Update `ENEMIES.md` for any behavior/stat changes.
+4. Update `docs/ENEMIES.md` for any behavior/stat changes.
 
 ## 3. Update Status & Tests
 

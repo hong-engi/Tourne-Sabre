@@ -1,4 +1,4 @@
-const {levelForXp, stats, rollPickupXp, hpCap, worldLimit, easyOn}=require('./gameRules');
+const {PLAYER_BASE, levelForXp, stats, rollPickupXp, hpCap, worldLimit, easyOn}=require('./gameRules');
 const pickupLimit = 3000;
 function getRandomId(){
     var letters = 'HONGENGIisworkingreallyhard'
@@ -69,17 +69,17 @@ class Player{
         this.id = getRandomId();
         this.name = name;
         this.pos = new Pos(x,y);
-        this.r = 25;
+        this.r = PLAYER_BASE.r;
         this.speed = new Pos(0,0);
         this.sw_angle = 0 * (Math.PI/180);
-        this.sw_r = 70;
-        this.sw_w = 44;
-        this.sw_h = 110;
+        this.sw_r = PLAYER_BASE.bladeGap + PLAYER_BASE.swLength / 2;
+        this.sw_w = PLAYER_BASE.swWidth;
+        this.sw_h = PLAYER_BASE.swLength;
         this.sw_speed = 4 * (Math.PI/180);
-        this.hp = 100;
+        this.hp = PLAYER_BASE.hp;
         this.xp = 0;
         this.lv = 1;
-        this.hpmax = 100;
+        this.hpmax = PLAYER_BASE.hp;
         this.augments = [];
         this.bonusAugments = 0;
         this.physicsAck={seq:0,x:0,y:0,vx:0,vy:0};
@@ -202,7 +202,7 @@ class Player{
             }
             this.hpmax=max;
         }
-        this.r=25;
+        this.r=PLAYER_BASE.r;
     }
 
 }

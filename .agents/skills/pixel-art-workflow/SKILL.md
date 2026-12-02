@@ -7,9 +7,9 @@ description: >-
 
 # Pixel Art Asset Workflow
 
-Always read [PIXEL_ART_WORKFLOW.md](../../../PIXEL_ART_WORKFLOW.md) at the repository root before creating or modifying pixel artwork.
+Always read [docs/PIXEL_ART_WORKFLOW.md](../../../docs/PIXEL_ART_WORKFLOW.md) before creating or modifying pixel artwork.
 
-새 콘텐츠에 필요한 그림이면 기존 이미지나 국소 수정으로 충분한지 먼저 확인합니다. 부족한 스프라이트는 구현 완료 전에 기존 Web UI에 등록하고, 사용자가 원본을 제공해 가공을 마칠 때까지 대기 상태로 둡니다. [스프라이트 등록 체크리스트](../../../IMAGE_PROCESSING_WORKFLOW.md#새-콘텐츠의-스프라이트-등록)를 따르며, 사용자가 명시적으로 요청하지 않으면 ImageGen을 호출하지 않습니다.
+새 콘텐츠에 필요한 그림이면 기존 이미지나 국소 수정으로 충분한지 먼저 확인합니다. 부족한 스프라이트는 구현 완료 전에 기존 Web UI에 등록하고, 사용자가 원본을 제공해 가공을 마칠 때까지 대기 상태로 둡니다. [스프라이트 등록 체크리스트](../../../docs/IMAGE_PROCESSING_WORKFLOW.md#새-콘텐츠의-스프라이트-등록)를 따르며, 사용자가 명시적으로 요청하지 않으면 ImageGen을 호출하지 않습니다.
 
 ## Pipeline Summary
 

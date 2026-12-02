@@ -62,9 +62,10 @@ class CollisionWorld{
       const contactDmg=bashing?Math.round(16*(enemy.source.power||1)):charging?Math.round(CHARGE_DAMAGE*(enemy.source.power||1)):lunging?Math.round(12*(enemy.source.power||1)):enragedGate?Math.round(28*(enemy.source.power||1)):enemy.source.contact??13;
       events.push({id:player.id,sourceId:enemy.id,amount:contactDmg,nx,ny});
       // src lets the client skip a knockback it already predicted locally.
-      const own=modifiers(player.source.augments).own;
+      const playerMod=modifiers(player.source.augments),own=playerMod.own;
+      const contactKnockbackScale=playerMod.contactKnockback??1;
       const pinned=own.anchorWeight||(player.source.shieldUntil>now&&player.source.shield>0&&own.hardShell);
-      corrections.push({id:player.id,src:String(enemy.id),dx:0,dy:0,dvx:pinned?0:knock.dvx,dvy:pinned?0:knock.dvy});
+      corrections.push({id:player.id,src:String(enemy.id),dx:0,dy:0,dvx:pinned?0:knock.dvx*contactKnockbackScale,dvy:pinned?0:knock.dvy*contactKnockbackScale});
       if(!charging&&!bashing&&!enemy.source.fixed&&enemy.source.type!=='segment'){
         const push=ENEMY_PUSHBACK/Math.max(.6,mass);
         enemy.source.pushVx=(enemy.source.pushVx||0)+nx*push;

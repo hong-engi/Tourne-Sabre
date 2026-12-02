@@ -10,21 +10,21 @@ Tourne-Sabre is a browser game with two independent npm packages:
 - `frontend/src/*.test.js` and `setupTests.js`: frontend input, skills, and UI tests.
 - `backend/src/game/`: shared AI simulation, server loop, and Node.js combat tests.
 - `tools/feedback/`: standalone skill/augment feedback page; the same list lives in the Lab's 스킬/주문/증강 tabs.
-- [LAB.md](LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
-- [MEMO.md](MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read MEMO.md first and follow it.**
-- [GEMINI_PROMPT.md](GEMINI_PROMPT.md): how to hand analysis, spec, balance and review work to Gemini web (10-file attachment limit, `===== FILE:` bundles, prompt structure, JSON output, checking answers). **The user wants as much non-coding work as possible offloaded to Gemini; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**
-- [PVE_ROADMAP.md](PVE_ROADMAP.md): PvE progression, boss order, and enemy unlock/spawn design roadmap. **Read it whenever designing or changing the overall game flow, progression, boss order, or enemy spawn structure.**
-- [ENEMIES.md](ENEMIES.md): implemented enemy & boss roster, threat scaling, patterns, and weaknesses (display names/summaries in `frontend/src/enemyNames.js`). **Read it whenever designing combat/augment mechanics that depend on enemy types or patterns.**
-- [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md): repository-root guide for pixel asset generation, Fixer conversion, 16-color reduction, and direct pixel cleanup. Read it before creating or modifying pixel artwork.
-- [IMAGE_PROCESSING_WORKFLOW.md](IMAGE_PROCESSING_WORKFLOW.md): **이미지 제작 준비·가공·스프라이트 분할·게임 적용 요청 전에 읽는다. 기존 Web UI (`http://127.0.0.1:3003/`)를 기본 진입점으로 계속 사용하고, 항목별 레퍼런스·TXT·상태를 함께 관리한다. 기본은 사용자가 ChatGPT 웹에서 생성한 원본을 가져오고 에이전트가 가공하는 방식이다.**
-- [EFFECT_DESIGN.md](EFFECT_DESIGN.md): combat, status, and hazard visual effect guidelines (including avoiding generic border auras around characters). **Read it whenever designing or changing visual effects.**
-- [DEPLOY.md](DEPLOY.md): production deployment guide (single-port server, `Dockerfile`, `render.yaml`, MongoDB Atlas, and `MONGODB_URI` / `.env.local` handling).
+- [docs/LAB.md](docs/LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
+- [docs/MEMO.md](docs/MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read `docs/MEMO.md` first and follow it.**
+- [docs/GEMINI_PROMPT.md](docs/GEMINI_PROMPT.md): how to hand analysis, spec, balance and review work to Gemini web (10-file attachment limit, `===== FILE:` bundles, prompt structure, JSON output, checking answers). **The user wants as much non-coding work as possible offloaded to Gemini; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**
+- [docs/PVE_ROADMAP.md](docs/PVE_ROADMAP.md): PvE progression, boss order, and enemy unlock/spawn design roadmap. **Read it whenever designing or changing the overall game flow, progression, boss order, or enemy spawn structure.**
+- [docs/ENEMIES.md](docs/ENEMIES.md): implemented enemy & boss roster, threat scaling, patterns, and weaknesses (display names/summaries in `frontend/src/enemyNames.js`). **Read it whenever designing combat/augment mechanics that depend on enemy types or patterns.**
+- [docs/PIXEL_ART_WORKFLOW.md](docs/PIXEL_ART_WORKFLOW.md): guide for pixel asset generation, Fixer conversion, 16-color reduction, and direct pixel cleanup. Read it before creating or modifying pixel artwork.
+- [docs/IMAGE_PROCESSING_WORKFLOW.md](docs/IMAGE_PROCESSING_WORKFLOW.md): **이미지 제작 준비·가공·스프라이트 분할·게임 적용 요청 전에 읽는다. 기존 Web UI (`http://127.0.0.1:3003/`)를 기본 진입점으로 계속 사용하고, 항목별 레퍼런스·TXT·상태를 함께 관리한다. 기본은 사용자가 ChatGPT 웹에서 생성한 원본을 가져오고 에이전트가 가공하는 방식이다.**
+- [docs/EFFECT_DESIGN.md](docs/EFFECT_DESIGN.md): combat, status, and hazard visual effect guidelines (including avoiding generic border auras around characters). **Read it whenever designing or changing visual effects.**
+- [docs/DEPLOY.md](docs/DEPLOY.md): production deployment guide (single-port server, `Dockerfile`, `render.yaml`, MongoDB Atlas, and `MONGODB_URI` / `.env.local` handling).
 
 Game objects exist in both packages; check both implementations when changing shared fields or behavior. `frontend/src/gameRules.js` is a browser-safe CommonJS rules module also consumed by the backend; keep progression definitions shared.
 
-For pixel artwork, first use the existing Web UI as described in [IMAGE_PROCESSING_WORKFLOW.md](IMAGE_PROCESSING_WORKFLOW.md), then follow [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md): user-provided source (or explicitly requested ImageGen) → Pixel Art Fixer → at most 16 visible colors → direct pixel cleanup → in-game validation. Finish tips, outlines, gaps, and overlaps with localized pixel edits while preserving established proportions; do not regenerate the whole image for a few-pixel defect. Preserve edits separately from converter outputs. Keep UI text and animation at display resolution.
+For pixel artwork, first use the existing Web UI as described in [docs/IMAGE_PROCESSING_WORKFLOW.md](docs/IMAGE_PROCESSING_WORKFLOW.md), then follow [docs/PIXEL_ART_WORKFLOW.md](docs/PIXEL_ART_WORKFLOW.md): user-provided source (or explicitly requested ImageGen) → Pixel Art Fixer → at most 16 visible colors → direct pixel cleanup → in-game validation. Finish tips, outlines, gaps, and overlaps with localized pixel edits while preserving established proportions; do not regenerate the whole image for a few-pixel defect. Preserve edits separately from converter outputs. Keep UI text and animation at display resolution.
 
-몬스터·스킬·증강·주문 등 스프라이트(몸체·무기·투사체·이펙트·아이콘·애니메이션)가 필요한 콘텐츠를 추가·수정할 때 설계 단계에서 미술 리소스를 확인합니다. 기존 이미지나 국소 수정으로 충분하면 재사용 판단을 기록하고, 부족한 스프라이트는 구현 완료 전에 기존 Web UI에 등록합니다. 필수 manifest·프롬프트·레퍼런스·프레임 규격·대기 상태는 [IMAGE_PROCESSING_WORKFLOW.md](IMAGE_PROCESSING_WORKFLOW.md)의 체크리스트를 따릅니다. 사용자가 명시적으로 요청하지 않으면 ImageGen을 호출하지 않습니다.
+몬스터·스킬·증강·주문 등 스프라이트(몸체·무기·투사체·이펙트·아이콘·애니메이션)가 필요한 콘텐츠를 추가·수정할 때 설계 단계에서 미술 리소스를 확인합니다. 기존 이미지나 국소 수정으로 충분하면 재사용 판단을 기록하고, 부족한 스프라이트는 구현 완료 전에 기존 Web UI에 등록합니다. 필수 manifest·프롬프트·레퍼런스·프레임 규격·대기 상태는 [docs/IMAGE_PROCESSING_WORKFLOW.md](docs/IMAGE_PROCESSING_WORKFLOW.md)의 체크리스트를 따릅니다. 사용자가 명시적으로 요청하지 않으면 ImageGen을 호출하지 않습니다.
 
 ## Verification Policy
 
@@ -41,6 +41,7 @@ The lobby shows `v<version>` in the bottom-left corner. The single source is `"v
 Run commands from the repository root:
 
 - `cd frontend && npm ci`: install frontend dependencies from its lockfile; repeat in `backend` for server dependencies.
+- `./scripts/dev.sh`: start the React dev server on `3000` and the backend watcher on `8080` with an in-memory scoreboard.
 - `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`: start the React development server at `http://localhost:3000` (`NODE_OPTIONS` needed on Node 18+ for `react-scripts 4`).
 - **개발 서버(3000) 실행 요청 시**: 별도 지시가 없으면 백엔드는 `npm run watch --prefix backend`(새로고침·사망 등으로 아레나가 비면 변경사항을 자동 반영), 프론트엔드는 `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`로 함께 띄운다.
 - `npm start --prefix backend`: start the unified API + Socket.IO server on `PORT` (default `8080`, also serves `frontend/build/` when present); requires MongoDB (`MONGODB_URI` or local `127.0.0.1:27017`).
@@ -63,20 +64,28 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 - 보고: 리포트 파일을 전달하고, 대화에서는 눈에 띄는 것 3~5개만 짧게 요약한다(판 수 변화, 많이 죽는 위협도와 피해 출처, 픽률이나 점수 지수가 튀는 증강, 안 쓰이는 스킬·증강). 판 수가 적으면 그렇다고 밝힌다. 리포트 파일은 요청이 없으면 커밋하지 않는다.
 - 새로운 집계가 필요하면 `report.js`에 섹션을 추가한다. 문서 필드: `board`, `name`, `score`(=최종 XP), `lv`, `peakThreat`, `durationSec`, `kills`, `bosses`, `died`, `reason`, `easy`, `visitedPvp`, `augments`, `loadout`, `spells`, `startedAt`, `endedAt`, `stats`(플레이 로그 요약 전체: `takenBySource`, `spellsCast`, `killsByThreat`, `danger` 등).
 
+## Scoreboard reset (스코어보드 초기화)
+
+“스코어보드 초기화” 요청 시 `scripts/reset-scoreboard.js`를 실행한다.
+
+- 미리보기: `node scripts/reset-scoreboard.js` (PvE · 쫄보 · PvP 건수 확인)
+- 실제 적용: `node scripts/reset-scoreboard.js --apply` (기존 점수를 보관 처리하고 Render의 기존 순위를 내림)
+- 접속 정보: `tools/stats/.env.local`에 운영 Atlas의 `MONGODB_URI=mongodb+srv://...` 설정 필요 (gitignored).
+
 ## Memos (메모 반영)
 
-“메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 플레이 메모와 Lab 메모를 모두 가리킨다. 먼저 [MEMO.md](MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 검증 정책에 따른 확인 → 처리 기록·보고)를 따른다.
+“메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 플레이 메모와 Lab 메모를 모두 가리킨다. 먼저 [docs/MEMO.md](docs/MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 검증 정책에 따른 확인 → 처리 기록·보고)를 따른다.
 
 ## Lab (도감): enemies, skills, spells, augments
 
-**Before working on the Lab or acting on what the user wrote in it, read [LAB.md](LAB.md).** It covers URLs, files, routes, trigger situations, memo files and verification. The Lab is the in-game review page: `http://localhost:3000/?lab` (dev server). Its 몬스터 / 스킬 / 주문 / 증강 tabs show every item running on the real game code. It needs the backend.
+**Before working on the Lab or acting on what the user wrote in it, read [docs/LAB.md](docs/LAB.md).** It covers URLs, files, routes, trigger situations, memo files and verification. The Lab is the in-game review page: `http://localhost:3000/?lab` (dev server). Its 몬스터 / 스킬 / 주문 / 증강 tabs show every item running on the real game code. It needs the backend.
 
 - Enemy notes → `ENEMY_NOTES.json`; skill/spell/augment feedback → `tools/feedback/feedback.json` (the standalone page `node tools/feedback/server.js` on `:3002` shares it).
-- When the user says enemy notes or feedback are ready, follow LAB.md and the linked skills ([enemy-lab-workflow](.agents/skills/enemy-lab-workflow/SKILL.md), [feedback-workflow](.agents/skills/feedback-workflow/SKILL.md)). Preserve unresolved user text. Completed enemy memos are removed under the cleanup rule below; skill/spell/augment feedback, ideas and play memos are also deleted once applied and verified ([MEMO.md](MEMO.md) “수정 후 삭제”).
+- When the user says enemy notes or feedback are ready, follow `docs/LAB.md` and the linked skills ([enemy-lab-workflow](.agents/skills/enemy-lab-workflow/SKILL.md), [feedback-workflow](.agents/skills/feedback-workflow/SKILL.md)). Preserve unresolved user text. Completed enemy memos are removed under the cleanup rule below; skill/spell/augment feedback, ideas and play memos are also deleted once applied and verified ([docs/MEMO.md](docs/MEMO.md) “수정 후 삭제”).
 - `/lab-check`, `$lab-check`, 또는 “Lab 메모 확인·수정” 요청은 [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md)를 실행한다. 모든 Lab 메모를 확인·반영하고, **구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 `done`으로 남겨 두지 말고 삭제한다.** 미완료 메모와 작업 중 사용자가 변경한 메모는 원문을 보존한다. 이 완료 메모 정리는 별도 확인 없이 수행한다.
 - When the user requests verification of new enemies, skills, spells, or augments, use the corresponding Lab tab.
 - **스킬·주문·증강을 새로 추가할 때는 무조건 Lab 등록 과정을 거친다.** Lab 목록에 자동으로 나타나는 것만으로는 부족하며, 아래를 마치기 전에는 완료로 보지 않는다.
-  1. Lab의 해당 탭(`?lab&tab=skill|spell|augment&item=<id>`)에서 동작할 카드 미리보기와 훈련장 이펙트를 구성한다. 실제 화면 확인은 요청받았을 때 수행한다. 미리보기가 맞지 않으면 항목의 `fx`/`move`/`blades` 데이터나 `codexCatalog.js`/`codexPreview.js`를, 발동 조건이 필요하면 `codexScenario.js`를 고친다([LAB.md](LAB.md) “Trigger situations”).
+  1. Lab의 해당 탭(`?lab&tab=skill|spell|augment&item=<id>`)에서 동작할 카드 미리보기와 훈련장 이펙트를 구성한다. 실제 화면 확인은 요청받았을 때 수행한다. 미리보기가 맞지 않으면 항목의 `fx`/`move`/`blades` 데이터나 `codexCatalog.js`/`codexPreview.js`를, 발동 조건이 필요하면 `codexScenario.js`를 고친다([docs/LAB.md](docs/LAB.md) “Trigger situations”).
   2. 수치는 엔진 코드에 직접 쓰지 않고 `gameRules.js`/`skillBook.js`의 항목 정의(증강은 `vals`)에 두어 Lab의 계수 편집에 나오게 한다.
   3. 증강은 [augmentGroups.js](frontend/src/augmentGroups.js)의 `TAGS`에 id를 넣어 컨셉도 정한다(빠지면 `미분류`로 표시된다). 기존 증강의 상위형이나 하위형이면 `UPGRADES`에도 약한 것부터 순서대로 넣는다.
 
@@ -111,7 +120,7 @@ Use the agent definitions committed in `.claude/agents/` (`explorer.md`, `implem
 
 Use Codex's native subagent tools for the roles below. The Claude Code definitions and Haiku/Sonnet model assignments apply only to Claude Code; they are not Codex agent configuration. Minimize total usage through completion, including delegation, review, and repair; speed is not a priority. Roles without an explicit model assignment inherit the main agent's model and reasoning effort.
 
-- `explorer`: locate relevant code and return `file:line` references and a concise explanation; keep exploration read-only.
+- `explorer` (`gpt-6-luna`, reasoning effort `low`): locate relevant code and return `file:line` references and a concise explanation. Explicitly select this model and effort when spawning. Keep exploration read-only.
 - `implementer` (`gpt-6-luna`, reasoning effort `high`): implement a bounded change in explicitly assigned files, including relevant tests and local repairs. Explicitly select this model and effort when spawning. Provide the goal, allowed files, constraints, and done criteria; keep file ownership separate from other active work. Pass only the context needed for the assignment and return changed files, verification results, and unresolved decisions instead of full logs.
 - `test-runner`: run the relevant backend/frontend checks after the required edits are ready, and return the commands, results, and actionable failure details. Report failures to the main session before making any fixes.
 - Use native tools to spawn agents, send follow-up instructions, and collect results within the session's available concurrency limit. These role names describe delegated tasks; they do not require creating separate user-owned chats.
@@ -147,4 +156,4 @@ History uses short, informal subjects such as `kill added`; no strict convention
 
 ## Configuration & Data Safety
 
-Replace the hardcoded MongoDB connection with disposable local configuration before starting the backend: startup clears player/item collections and seeds items. Keep credentials out of commits (store personal `MONGODB_URI` only in gitignored `.env.local`; see [DEPLOY.md](DEPLOY.md)). Check client URL resolution in `apiConfig.js` and `setupProxy.js` when changing ports. Avoid incidental edits to tracked `backend/node_modules/` files.
+Replace the hardcoded MongoDB connection with disposable local configuration before starting the backend: startup clears player/item collections and seeds items. Keep credentials out of commits (store personal `MONGODB_URI` only in gitignored `.env.local`; see [docs/DEPLOY.md](docs/DEPLOY.md)). Check client URL resolution in `apiConfig.js` and `setupProxy.js` when changing ports. Avoid incidental edits to tracked `backend/node_modules/` files.

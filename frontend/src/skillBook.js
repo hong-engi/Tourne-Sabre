@@ -110,10 +110,10 @@ const EXCLUSIVE = [
   {id:'snowRaid',tree:'lance',name:'눈표 급습',tier:'silver',requires:'markShot',exclusive:true,vals:{damage:.4},description:'눈표 재사용 돌진의 피해가 적이 잃은 체력에 비례해 최대 +40% 증가합니다.'},
   {id:'wallShotBoost',tree:'lance',name:'검벽 투사체 강화',tier:'silver',requires:'swordWall',exclusive:true,vals:{cooldownCut:.05,boost:.3},description:'검벽을 통과한 내 투사체는 속도와 피해가 +30% 증가합니다. 투사체 하나당 한 번만 적용됩니다. 검벽의 재사용 대기시간이 5% 감소합니다.'},
   {id:'airFlip',tree:'storm',name:'공중 제비',tier:'silver',requires:'blink',exclusive:true,vals:{width:1.5},description:'점멸하면 평소 점멸 경로의 1.5배 폭 안에 있는 적 투사체도 지웁니다.'},
-  {id:'reverseGale',tree:'storm',name:'역회전 광풍',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.05,durationMs:500,tickMs:100,pull:.2},description:'역회전 베기가 끝난 뒤 0.5초 동안 바람이 남아 주변 적을 검 길이의 20%만큼 끌어당깁니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.'},
-  {id:'reverseKnockStun',tree:'titan',name:'역회전 넉백 강화',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.05,stunMs:1000,windowMs:1500,minSpeed:60},description:'역회전 베기에 밀려난 적이 벽이나 다른 적에게 처음 부딪히면 1초 동안 기절합니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'reverseGale',tree:'storm',name:'역회전 광풍',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.05,ticks:3,tickMs:150,power:.2,radiusScale:2.2},description:'역회전 베기가 끝나면 주변 적에게 공격력의 20% 피해를 세 번 줍니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'reverseKnockStun',tree:'titan',name:'충돌 베기',tier:'gold',requires:'reverse',exclusive:true,vals:{cooldownCut:.075,knockback:2,stunMs:1000,windowMs:1500,minSpeed:60},description:'역회전 베기에 맞은 적을 2배 멀리 밀쳐냅니다. 밀려난 일반 적이나 정예가 전장 벽이나 다른 적에 부딪히면 1초 동안 기절합니다. 역회전 베기의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'giantPulse',tree:'titan',name:'거대 검 파동',tier:'gold',requires:'giant',exclusive:true,vals:{cooldownCut:.075,power:.75,width:90},description:'거대 검을 켤 때와 끝날 때 앞쪽으로 검 길이만큼 충격파를 쏴 공격력의 75% 피해를 줍니다. 거대 검의 재사용 대기시간이 7.5% 감소합니다.'},
-  {id:'accelBurst',tree:'storm',name:'회전 가속 폭발',tier:'gold',requires:'accel',exclusive:true,vals:{cooldownCut:.075,power:.5,cap:3,radius:260},description:'회전 가속이 끝나면 주변 적에게 회전 가속 중 돈 바퀴당 공격력의 50%에 해당하는 피해를 줍니다. 회전 가속의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'accelBurst',tree:'storm',name:'회전 가속 폭발',tier:'gold',requires:'accel',exclusive:true,vals:{cooldownCut:.075,power:.5,cap:3,radius:260},description:'회전 가속이 끝나면 주변 적에게 회전 가속 중 돈 바퀴당 공격력의 50%에 해당하는 피해를 줍니다(최대 공격력의 300%). 회전 가속의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'thrustPierce',tree:'lance',name:'찌르기 관통',tier:'silver',requires:'thrust',exclusive:true,vals:{cooldownCut:.05,range:.3},description:'찌르기의 사거리가 +30% 늘어나고, 맞은 적을 밀쳐내지 않고 뚫고 지나갑니다. 찌르기의 재사용 대기시간이 5% 감소합니다.'},
   {id:'dashFlame',tree:'storm',name:'돌진 베기 잔광',tier:'silver',requires:'dash',exclusive:true,vals:{cooldownCut:.05,durationMs:1500,intervalMs:500,power:.15,width:70},description:'돌진 베기의 경로에 불꽃이 1.5초 동안 남아 0.5초마다 공격력의 15% 피해를 줍니다. 돌진 베기의 재사용 대기시간이 5% 감소합니다.'},
   {id:'dashCharge',tree:'lance',name:'돌진 베기 충전',tier:'gold',requires:'dash',exclusive:true,vals:{cooldownCut:-.1,charges:2},description:'돌진 베기를 2회까지 충전할 수 있습니다. 돌진 베기의 재사용 대기시간이 10% 늘어납니다.'},
@@ -129,7 +129,7 @@ const EXCLUSIVE = [
   {id:'crossStar',tree:'lance',name:'십자 검흔 확장',tier:'silver',requires:'crossScar',exclusive:true,vals:{cooldownCut:.05,power:.2},description:'십자 검흔에 선이 2줄 더 추가되어 별 모양으로 벱니다. 추가된 선은 각각 공격력의 20% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.'},
   {id:'needleScatter',tree:'lance',name:'바늘비 산탄',tier:'silver',requires:'needleRain',exclusive:true,vals:{cooldownCut:.05,needles:7,spread:8},description:'바늘비가 바늘을 5개 대신 7개, 더 넓은 부채꼴로 쏩니다. 바늘비의 재사용 대기시간이 5% 감소합니다.'},
   {id:'needleReload',tree:'lance',name:'바늘비 재장전',tier:'silver',requires:'needleRain',exclusive:true,vals:{intervalMs:3000},description:'바늘비로 적을 처치하면 바늘비 충전이 1회 회복됩니다. 3초에 한 번 발동합니다.'},
-  {id:'iaidoBlink',tree:'lance',name:'발도 순간이동',tier:'gold',requires:'iaido',exclusive:true,vals:{cooldownCut:.075,range:320,stop:40},description:'발도를 쓰면 기본 발도 사거리 안의 가장 가까운 적 바로 앞까지 이동한 뒤 벱니다. 발도의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'iaidoBlink',tree:'lance',name:'발도 순간이동',tier:'gold',requires:'iaido',exclusive:true,vals:{cooldownCut:.075,radius:200,power:1.5,push:1200,invulnerableMs:400},description:'발도가 발동할 때 베기가 끝나는 지점으로 순간이동하며, 도착한 주변에 공격력의 150% 피해를 주고 크게 밀쳐냅니다. 순간이동 직후 0.4초 동안 무적이 되며, 발도의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'sawTwin',tree:'storm',name:'톱날 다중 투척',tier:'gold',requires:'sawThrow',exclusive:true,vals:{cooldownCut:.075,angle:15,damageCut:.35},description:'톱날을 정면에서 좌우로 15도씩 벌려 하나씩, 총 2개 던집니다. 톱날마다 피해가 35% 감소합니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'wallBank',tree:'titan',name:'검벽 반사 강화',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.075,max:5,power:.3,speed:700,flightMs:900,radius:10},description:'검벽이 막은 투사체가 최대 5발까지 벽 앞에 쌓입니다. 검벽이 사라질 때 앞쪽으로 한꺼번에 발사하며, 투사체마다 공격력의 30% 피해를 줍니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'wallChase',tree:'titan',name:'검벽 추격',tier:'silver',requires:'swordWall',exclusive:true,vals:{cooldownCut:.05,speed:.35,baseSpeed:432},description:'검벽이 세워진 방향으로 기본 이동 속도의 0.35배로 전진합니다. 검벽의 재사용 대기시간이 5% 감소합니다.'},
@@ -162,7 +162,7 @@ const EXCLUSIVE = [
   {id:'twinBladeMerge',tree:'titan',name:'쌍검 합체',tier:'prismatic',requires:'twinBlade',exclusive:true,vals:{lengthScale:1.7,damageScale:1.85,cooldownCut:.1},description:'쌍검을 켜면 추가 검이 생기지 않고 두 검이 합쳐져 길이 1.7배, 피해 1.85배인 검 1자루로 돕니다. 쌍검의 재사용 대기시간이 10% 감소합니다.'},
   {id:'turretSwordMerge',tree:'titan',name:'포탑 검 합체',tier:'gold',requires:'turret',exclusive:true,vals:{durationMs:5000,radius:65,power:1,cooldownCut:.075,graceMs:500},preview:{blades:{count:1,r:100,ms:2600,speed:2.4},fx:[]},description:'검 포탑 바로 옆에 서면 포탑이 사라지고 5초 동안 그 검이 내 추가 검으로 합류합니다(포탑당 1회). 검 포탑의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'boomerangDrag',tree:'storm',name:'부메랑 넉백',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.05,push:520,durationMs:400},description:'부메랑에 맞은 일반 적이 0.4초 동안 부메랑이 날아가는 방향으로 끌려갑니다. 부메랑의 재사용 대기시간이 5% 감소합니다.'},
-  {id:'reverseConfuse',tree:'storm',name:'역회전 혼란',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.05,durationMs:1500},description:'역회전 베기에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'reverseConfuse',tree:'storm',name:'역회전 혼란',tier:'prismatic',requires:'reverse',exclusive:true,vals:{cooldownCut:.1,durationMs:1500},description:'역회전 베기에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다. 역회전 베기의 재사용 대기시간이 10% 감소합니다.'},
   {id:'parryTaunt',tree:'resolve',name:'받아치기 도발',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05,durationMs:1000,radius:320,pull:140},description:'받아치기를 켜면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다. 받아치기의 재사용 대기시간이 5% 감소합니다.'},
   {id:'blinkLightning',tree:'storm',name:'점멸 번개',tier:'silver',requires:'blink',exclusive:true,vals:{power:.6,width:80},preview:{fx:[{t:'hit',shape:'line',at:'self',len:300,w:80,power:.6,tag:'blinkBolt'}]},description:'점멸 경로를 따라 번개가 떨어져 닿은 적에게 공격력의 60% 피해를 줍니다.'},
   {id:'decoySwap',tree:'resolve',name:'미끼 스왑',tier:'gold',requires:'decoy',exclusive:true,vals:{windowMs:10000},description:'미끼가 서 있는 동안 미끼 주문을 다시 누르면 미끼와 위치를 맞바꿉니다(미끼마다 1회).'},
@@ -208,6 +208,8 @@ const EXCLUSIVE = [
   {id:'threadBind',tree:'lance',name:'실 꿰기',tier:'prismatic',requires:'needleRain',exclusive:true,vals:{max:4,durationMs:2000,share:.15,cooldownCut:.1},description:'바늘비에 맞은 적 최대 4명이 2초 동안 실로 묶입니다. 묶인 적이 피해를 받으면 피해의 15%를 나머지 묶인 적도 받습니다(전달 피해는 재전달되지 않음). 바늘비의 재사용 대기시간이 10% 감소합니다.'},
   {id:'needleCurtain',tree:'lance',name:'바늘 장막',tier:'gold',requires:'needleRain',exclusive:true,vals:{count:10,power:.5,cooldownCut:.075},description:'바늘비가 내 주위 원형으로 바늘 10개를 퍼뜨려 각각 공격력의 50% 피해를 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'endlessRain',tree:'lance',name:'그치지 않는 비',tier:'transcendent',requires:'needleRain',exclusive:true,vals:{intervalMs:200,power:.25,range:420,movement:.75},description:'사거리 안에 적이 있으면 0.2초마다 가장 가까운 적에게 바늘을 계속 쏴 공격력의 25% 피해를 줍니다. 바늘을 쏘는 동안 이동 속도가 0.75배가 됩니다.'},
+  {id:'russianNeedles',tree:'lance',name:'러시안 바늘비',tier:'silver',requires:'needleRain',exclusive:true,vals:{extraNeedles:1,specialDamage:2,stunMs:1000,cooldownCut:.05},description:'바늘비의 바늘이 1개 늘어나며, 발사되는 바늘 중 무작위 1개가 특수 바늘이 되어 피해가 2배가 되고 맞은 적을 1초 동안 기절시킵니다. 바늘비의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'wildBoomerang',tree:'storm',name:'야바위 부메랑',tier:'gold',requires:'boomerang',exclusive:true,vals:{goldDamage:1.6,goldCrystalXp:8,goldMaxCrystals:3,giantSize:1.6,giantStunMs:1000,dudSize:.7,dudRefund:.5,cooldownCut:.075},description:'부메랑을 던질 때마다 황금(피해 1.6배·적중마다 경험치 결정 드롭, 최대 3개), 거대(크기 1.6배·1초 기절), 불발(크기 0.7배·남은 재사용 대기시간 50% 감소) 중 하나가 무작위로 나갑니다. 부메랑의 재사용 대기시간이 7.5% 감소합니다.'},
   {id:'iaidoFocus',tree:'resolve',name:'정신 집중',tier:'silver',requires:'iaido',exclusive:true,vals:{damageCut:.25,cooldownCut:.05},description:'발도를 준비하는 동안 받는 피해가 25% 감소합니다. 발도의 재사용 대기시간이 5% 감소합니다.'},
   {id:'quietSheath',tree:'lance',name:'고요한 칼집',tier:'silver',requires:'iaido',exclusive:true,vals:{idleMs:3000,damage:.3,cooldownCut:.05},description:'3초 동안 아무 적도 맞히지 않았다면 다음 발도의 피해가 +30% 증가합니다. 발도의 재사용 대기시간이 5% 감소합니다.'},
   {id:'iaidoTrail',tree:'lance',name:'남은 칼자국',tier:'silver',requires:'iaido',exclusive:true,vals:{durationMs:2000,intervalMs:500,power:.2,cooldownCut:.05},description:'발도가 지나간 선에 2초 동안 칼자국이 남아 0.5초마다 공격력의 20% 피해를 줍니다. 발도의 재사용 대기시간이 5% 감소합니다.'},
@@ -269,12 +271,12 @@ function U(id,code,name,tier,tree,description,extra){const a={id:id,code:code,tr
 const COMMONS = [
   U('frostMail','U-G14','서리 갑주','gold','resolve','14초마다 3초 동안 최대 체력의 6%에 해당하는 보호막을 얻고, 주변 적 이동 속도를 0.65배로 낮춥니다.',{vals:{intervalMs:14000,shield:.06,shieldMs:3000,zone:{shape:'circle',at:'self',follow:true,r:150,ticks:6,every:500,power:0,status:{slow:[.65,600]},tag:'frost',last:3000}}}),
   U('bloodSeal','U-G13','혈인','gold','resolve','8초마다 가까운 적 최대 3명에게 4초 동안 핏빛 표식을 남깁니다. 표식이 남은 적을 검으로 베면 공격력의 60% 추가 피해를 주고 최대 체력의 2%를 회복합니다.',{vals:{intervalMs:8000,range:400,targets:3,durationMs:4000,power:.6,heal:.02}}),
-  U('sheath','U-S02','검집의 여유','silver','resolve','3초 동안 스킬을 쓰지 않고 버티면 최대 체력 3% 보호막을 3초 동안 얻습니다(6초에 한 번).',{vals:{idleMs:3000,shield:.03,shieldMs:3000,intervalMs:6000}}),
+  U('sheath','U-S02','검집의 여유','silver','resolve','18초마다 6초 동안 스킬을 사용하지 못하며, 이후 12초 동안 최대 체력의 15% 보호막을 얻습니다.',{vals:{cycleMs:18000,lockMs:6000,shieldMs:12000,shield:.15}}),
   U('toughen','U-S04','아픈 만큼 단단하게','silver','resolve','피해를 받으면 2초 동안 받는 피해에 0.92배가 적용됩니다. 5초마다 발동할 수 있습니다.',{vals:{taken:.92,durationMs:2000,intervalMs:5000}}),
   U('kindling','U-S05','마른 장작','silver','storm','같은 적을 4번 베면 그 적이 3초 동안 불타며 매초 공격력의 10% 피해를 받습니다.',{vals:{hits:4,power:.1,cooldownMs:4000}}),
   U('frostlet','U-S06','작은 서리','silver','storm','2초마다 다음 검 적중으로 적을 0.8초 동안 둔화시켜 이동 속도를 0.8배로 낮춥니다.',{vals:{intervalMs:2000,slow:.8,slowMs:800}}),
   U('glance','U-S08','빗겨 맞히기','silver','resolve','검의 안쪽(손잡이 쪽)으로 적을 맞히면 최대 체력 2% 보호막을 2초 동안 얻습니다(4초에 한 번).',{vals:{shield:.02,shieldMs:2000,intervalMs:4000}}),
-  U('tidy','U-S09','빠른 수습','silver','resolve','매초 최대 체력의 0.5%를 자동으로 회복합니다.',{vals:{heal:.005,intervalMs:1000}}),
+  U('tidy','U-S09','빠른 수습','silver','resolve','기본 체력 재생이 초당 최대 체력의 +0.5% 증가합니다.',{vals:{regen:.005}}),
   U('balance','U-S11','무게 중심','silver','titan','적을 밀치거나 끌어당긴 뒤 다음 검 적중이 공격력의 20% 피해를 더 줍니다(2초에 한 번).',{vals:{power:.2,intervalMs:2000}}),
   U('smallWin','U-S12','작은 승리','silver','resolve','적을 15명 처치할 때마다 최대 체력의 1%를 회복합니다.',{vals:{kills:15,heal:.01}}),
   U('heatLeft','U-G02','남겨진 열기','gold','lance','돌진이나 순간 이동이 끝난 자리에서 0.5초 뒤 열기가 터져 주변 적에게 공격력의 50% 피해를 줍니다(2초에 한 번). 이동 스킬이 있어야 나옵니다.',{vals:{radius:100,delayMs:500,power:.5,intervalMs:2000},needsMove:true}),
@@ -285,8 +287,8 @@ const COMMONS = [
   U('turnEconomy','U-G10','회전의 경제','gold','storm','서로 다른 적 5명을 베면 재사용 대기시간이 가장 많이 남은 스킬의 대기시간이 0.5초 줄어듭니다(1초에 한 번).',{vals:{targets:5,windowMs:1000,refundMs:500,intervalMs:1000}}),
   U('shards','U-G11','반짝이는 파편','gold','storm','적 투사체가 검이나 검벽에 닿으면 파편이 튀어 가까운 적 2명에게 공격력의 40% 피해를 줍니다. 투사체를 막아 주지는 않습니다(투사체 하나당 한 번).',{vals:{targets:2,power:.4,range:320}}),
   U('echoArt','U-P01','메아리 검술','prismatic','storm','8초마다, 다음에 쓰는 공격 스킬이 0.6초 뒤 같은 자리에서 23% 위력으로 한 번 더 터집니다.',{vals:{intervalMs:8000,power:.23}}),
-  U('nebula','U-P02','칼날 성운','prismatic','storm','검으로 8번 맞힐 때마다 3초 동안 작은 위성 검 2개가 내 주위를 돌며 공격력의 23% 피해를 줍니다.',{vals:{hits:8,intervalMs:5000,durationMs:3000,count:2,radius:95,power:.23}}),
-  U('healToHarm','U-P03','회복의 반대편','prismatic','resolve','흡혈을 제외한 방법으로 체력을 회복하면 2초 동안 주는 피해가 1.4배가 됩니다.',{vals:{damage:1.4,durationMs:2000}}),
+  U('nebula','U-P02','칼날 성운','prismatic','storm','검으로 8번 맞힐 때마다 3초 동안 작은 위성 검 2개가 내 주위를 돌며 공격력의 23% 피해를 줍니다. 5초마다 발동할 수 있습니다.',{vals:{hits:8,intervalMs:5000,durationMs:3000,count:2,radius:95,power:.23}}),
+  U('healToHarm','U-P03','회복의 반대편','prismatic','resolve','기본 체력 재생과 흡혈을 제외한 방법으로 체력을 회복하면 2초 동안 주는 피해가 1.4배가 됩니다.',{vals:{damage:1.4,durationMs:2000}}),
   U('weakSpot','U-P04','선명한 약점','prismatic','lance','검 적중의 치명타 확률이 +7.5% 증가합니다. 치명타를 맞은 적이 3초 동안 받는 피해에 1.08배가 적용됩니다.',{vals:{chance:.075,exposedMs:3000,damage:1.08}}),
   U('doom','U-P07','지연된 파국','prismatic','titan','10초마다, 다음에 처치한 적의 자리에서 1초 뒤 큰 폭발이 일어나 주변에 공격력의 175% 피해를 줍니다.',{vals:{intervalMs:10000,radius:240,delayMs:1000,power:1.75}}),
   U('fourBreaths','U-P08','네 가지 호흡','prismatic','storm','서로 다른 스킬 4개를 6초 안에 쓰면 재사용 대기시간이 가장 많이 남은 스킬의 남은 재사용 대기시간이 20% 감소합니다. 12초마다 발동할 수 있습니다.',{vals:{skills:4,windowMs:6000,refund:.2,intervalMs:12000}}),
@@ -347,7 +349,7 @@ function T(id,code,name,description,extra){return U(id,code,name,'transcendent',
 const TRANSCENDENT = [
   T('rainbowKing','T-01','일곱 빛의 검왕','같은 크기의 검 2자루가 더 생겨 모든 검이 무지개빛으로 빛납니다. 검으로 77번 맞힐 때마다 뭔가 터집니다!',{vals:{blades:2,hits:77,durationMs:7000,novaRadius:320,novaPower:5,novaPush:600,damage:.77,spinScale:1.77,heal:.15,shield:.2,speedScale:1.77,boltRange:420,boltCount:7,boltPower:7.77,rainRadius:340,rainIntervalMs:1000,rainTicks:7,rainPower:1.2,rainSlow:.6,rainSlowMs:700,needleSpread:10,needleLength:520,needleWidth:48,needlePower:4.9,needlePush:520,knockback:1100,giantPower:2,bladePower:.6}}),
   T('timeSplitter','T-02','시간을 가르는 자','모든 스킬의 재사용 대기시간이 7.5% 감소합니다. 공격 스킬을 쓰면 0.6초 뒤 같은 자리에서 35% 위력으로 한 번 더 터집니다. 지속형 스킬의 지속시간은 1.5배가 됩니다.',{vals:{cooldownCut:.075,echoPower:.35,durationScale:1.5}}),
-  T('endlessDance','T-03','끝나지 않는 검무','서로 다른 스킬을 4초 안에 3개 쓰면 4초 동안 검 회전 속도가 1.3배가 되고 주는 피해가 +13% 증가합니다. 모든 스킬의 남은 대기시간이 1초 줄어듭니다.',{vals:{skills:3,windowMs:4000,intervalMs:10000,damage:.13,refundMs:1000,spin:1.3}}),
+  T('endlessDance','T-03','끝나지 않는 검무','서로 다른 스킬을 4초 안에 3개 쓰면 4초 동안 검 회전 속도가 1.3배가 되고 주는 피해가 +13% 증가합니다. 모든 스킬의 남은 대기시간이 1초 줄어듭니다. 10초마다 발동할 수 있습니다.',{vals:{skills:3,windowMs:4000,intervalMs:10000,damage:.13,refundMs:1000,spin:1.3}}),
   T('workshopHeart','T-04','무한 공방의 심장','8초마다 작은 검 인형 2개가 3초 동안 나타나 싸웁니다(공격력의 55%). 검 포탑과 인형의 피해가 +35% 증가합니다.',{vals:{intervalMs:8000,count:2,radius:110,power:.55,bonus:.35,durationMs:3000}}),
   T('causalKnot','T-05','인과의 매듭','단 1회, 죽을 피해를 받으면 3초 전에 있던 자리로 돌아가 최대 체력의 50%로 살아나고 2.5초 동안 무적이 됩니다.',{vals:{rewindMs:3000,heal:.5,invulnerableMs:2500}}),
   T('devourerStar','T-06','별빛 폭발','2초마다 주변 적 최대 5명에게 별빛을 터뜨려 공격력의 100% 피해를 주고 밀쳐냅니다.',{vals:{intervalMs:2000,targets:5,range:240,power:1,push:120}}),
@@ -376,7 +378,6 @@ const SPEC_TUNE={
     spec.fx.push(hit({shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
   },
   decoySwap(spec,v){spec.recast=v.windowMs;},
-  iaidoBlink(spec,v){spec.move={kind:'nearest',range:v.range,stop:v.stop,optional:true};},
   earthSplitIaido(spec,v){
     const cut=spec.fx[0];
     cut.len=v.len;
@@ -419,6 +420,15 @@ const SPEC_TUNE={
   },
   homingNeedles(spec,v){
     spec.fx.forEach(function(f){f.power=Math.round(f.power*(1+v.damage)*1000)/1000;});
+  },
+  russianNeedles(spec,v){
+    const n=spec.fx.length+Math.max(1,v.extraNeedles||1),first=spec.fx[0],last=spec.fx[spec.fx.length-1];
+    if (!first) return;
+    const spread=8*R;
+    spec.fx=Array.from({length:n},function(_,i){
+      return Object.assign({},i===n-1?last:first,{angle:(i-(n-1)/2)*spread,delay:i*100,tag:i===0?'russianNeedle':(i===n-1?'needle4':'needle'+i)});
+    });
+    spec.duration=n*100;
   },
   needleCurtain(spec,v){
     const first=spec.fx[0];

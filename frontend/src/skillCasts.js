@@ -404,6 +404,47 @@ export function applyBookResult(player,result,now){
   if(f.giantHunt)b.giantHuntUntil=now+f.giantHunt;
   if(f.giantPad&&mod.own.giantPad)b.giantPadUntil=now+f.giantPad;
   if(f.nearMiss)b.buffs.push({speed:V.nearMiss.speed,until:now+f.nearMiss});
+  if(Array.isArray(f.bonusSkills)){s.bonusSkills=f.bonusSkills;s.bonusSkillsAt=now;}
+  if(f.doubleOrNothing){
+    b.buffs=b.buffs.filter(x=>!x.don);
+    if(f.doubleOrNothing.win&&f.doubleOrNothing.wins>0)b.buffs.push({length:1+f.doubleOrNothing.wins*V.doubleOrNothing.lengthStep,until:now+60000,don:true});
+    else if(!f.doubleOrNothing.win)b.buffs.push({length:V.doubleOrNothing.bustLength,until:now+f.doubleOrNothing.ms,don:true});
+  }
+  if(f.goldenCoinFlip&&(f.goldenCoinFlip.mode==='heads'||f.goldenCoinFlip.mode==='edge')){
+    b.buffs.push({spin:1+V.goldenCoinFlip.spin,until:now+f.goldenCoinFlip.ms});
+  }
+  if(f.cursedDice){
+    if(f.cursedDice.roll===1)b.buffs.push({speed:V.cursedDice.fumbleMove,until:now+f.cursedDice.ms});
+    else if(f.cursedDice.roll>=2&&f.cursedDice.roll<=10)b.buffs.push({length:1+V.cursedDice.lowLength,speed:1+V.cursedDice.lowMove,until:now+f.cursedDice.ms});
+  }
+  if(f.slotTripleSword){
+    b.blades.slotTripleSword={count:V.slotMachine.tripleBlades,r:95,w:22,h:52,power:0.6,until:now+f.slotTripleSword,speed:2.2,angle:0};
+  }
+  if(f.casinoRoyale){
+    b.buffs=b.buffs.filter(x=>!x.casino);
+    delete b.blades.casinoAllIn;
+    if(f.casinoRoyale.rule==='allIn'){
+      b.buffs.push({spin:V.casinoRoyale.allInSpin,until:now+f.casinoRoyale.ms,casino:true});
+      b.blades.casinoAllIn={count:V.casinoRoyale.allInBlades,r:105,w:24,h:54,power:0.6,until:now+f.casinoRoyale.ms,speed:2.5,angle:0};
+    }else if(f.casinoRoyale.rule==='bust'){
+      b.buffs.push({length:1-V.casinoRoyale.bustLengthCut,until:now+f.casinoRoyale.ms,casino:true});
+    }
+  }
+  if(f.bluffGuard&&!f.bluffGuard.ok)b.buffs.push({speed:1+V.bluffGuard.speed,until:now+f.bluffGuard.ms});
+  if(f.synFateDice){
+    const r=f.synFateDice.roll,ms=f.synFateDice.ms;
+    b.buffs.push({spin:r>=6?1.35:1.2,speed:r>=3?1.2:1,until:now+ms});
+  }
+  if(f.synRealityGlitch)b.buffs.push({length:1.25,until:now+f.synRealityGlitch});
+  if(f.risingFervor!==undefined)s.fervorStacks=f.risingFervor;
+  const gFx=s.gambleFx||(s.gambleFx=[]);
+  if(f.slotMachine)gFx.push({kind:'slot',data:f.slotMachine,until:now+1500});
+  if(f.cursedDice)gFx.push({kind:'d20',roll:f.cursedDice.roll,until:now+1400});
+  if(f.goldenCoinFlip)gFx.push({kind:'coin',mode:f.goldenCoinFlip.mode,until:now+1300});
+  if(f.casinoRoyale)gFx.push({kind:'card',rule:f.casinoRoyale.rule,until:now+1400});
+  if(f.synFateDice)gFx.push({kind:'dice',roll:f.synFateDice.roll,until:now+1500});
+  if(f.jackpot777)gFx.push({kind:'777',x:f.jackpot777.x,y:f.jackpot777.y,until:now+1100});
+  if(gFx.length>12)s.gambleFx=gFx.filter(x=>x.until>now).slice(-12);
   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
   // X-Q03: boomerang hits shave its cooldown; excess carries to the next cast.
   if(mod.own.xQ03&&s.boomerang){

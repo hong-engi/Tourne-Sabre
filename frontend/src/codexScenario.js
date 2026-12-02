@@ -88,7 +88,7 @@ const OVERRIDES={
   igniteBurst:{crowd:true},snowRaid:{crowd:true},anchorBlast:{augments:['lifeAnchor'],nearDeath:true,crowd:true},oathReturn:{augments:['oath'],nearDeath:true,crowd:true},
   allSwords:{enemyLowHp:.12,crowd:true},screenSword:{crowd:true},fanBlade:{crowd:true},bodyBlade:{crowd:true},splitClones:{crowd:true},reverseTwin:{crowd:true},rubberBlade:{crowd:true,far:true},
   gravityGod:{crowd:true,far:true},bladeWalk:{crowd:true,far:true},bladeShards:{crowd:true},planetSystem:{crowd:true},eraserSword:{crowd:true,shooters:true},mirrorGiant:{crowd:true},
-  reflexSplit:{crowd:true,shooters:true},blackHoleTip:{enemyLowHp:.12,crowd:true},lightTrail:{crowd:true},critBlessing:{crowd:true},nukeChain:{enemyLowHp:.12,crowd:true},
+  reflexSplit:{crowd:true,shooters:true},blackHoleTip:{enemyLowHp:.12,crowd:true},lightTrail:{crowd:true},critBlessing:{crowd:true},superCrit:{augments:['critEdge','critHeal','critChain'],crowd:true},nukeChain:{enemyLowHp:.12,crowd:true},
   damageCompound:{boss:true},deathDomino:{enemyLowHp:.12,crowd:true},heavenSmite:{crowd:true,boss:true,far:true},doomRoulette:{crowd:true},painEcho:{crowd:true},
   bossPunch:{boss:true,enemyLowHp:.12,crowd:true},bloodStorm:{augments:['critEdge','bleedingEdge'],crowd:true},
   cooldownDecor:{crowd:true},volleyCast:{crowd:true,far:true},turretLegion:{crowd:true},cloneMastery:{skills:['dash'],cooldowns:true,crowd:true},boomerangSwarm:{crowd:true},
@@ -110,7 +110,7 @@ const OVERRIDES={
   openWound:{crowd:true},chainStroke:{crowd:true},crossBurst:{crowd:true},manualCross:{crowd:true},carvedX:{boss:true},critRhythmCross:{augments:['critEdge'],crowd:true},lingeringScar:{crowd:true},crossNeedleBurst:{crowd:true},
   crossExecution:{enemyLowHp:.15,boss:true,crowd:true},thousandScars:{crowd:true},embeddedNeedles:{boss:true,crowd:true},heavyNeedles:{crowd:true},returningNeedles:{crowd:true},
   piercingNeedles:{crowd:true},homingNeedles:{crowd:true},needleDownpour:{crowd:true},threadBind:{crowd:true},needleCurtain:{crowd:true},endlessRain:{crowd:true},
-  iaidoFocus:{crowd:true},quietSheath:{far:true},iaidoTrail:{crowd:true},iaidoCircle:{crowd:true},iaidoCharge:{crowd:true},iaidoCounter:{shooters:true,crowd:true},iaidoChain:{enemyLowHp:.15,crowd:true},iaidoTimeSlow:{crowd:true},
+  iaidoBlink:{crowd:true},iaidoFocus:{crowd:true},quietSheath:{far:true},iaidoTrail:{crowd:true},iaidoCircle:{crowd:true},iaidoCharge:{crowd:true},iaidoCounter:{shooters:true,crowd:true},iaidoChain:{enemyLowHp:.15,crowd:true},iaidoTimeSlow:{crowd:true},
   sawNest:{crowd:true},parryPerfectBeat:{crowd:true},ironStance:{boss:true},parryShotReflect:{shooters:true},parryExtend:{crowd:true},parryRage:{crowd:true},parryDance:{crowd:true},parryPayback:{boss:true},parryAbsolute:{boss:true},
   rearWall:{crowd:true},roundWall:{crowd:true},wallPinStun:{crowd:true},
   rootedTop:{augments:['top'],frozen:true,crowd:true},stepOffBlade:{augments:['runner'],crowd:true},markedRiposte:{augments:['riposte'],crowd:true},holdBreath:{augments:['firstBeat'],far:true},satelliteThrow:{augments:['extraBlade'],crowd:true},brinkRoar:{augments:['berserk'],lowHp:.65,crowd:true},
@@ -119,6 +119,7 @@ const OVERRIDES={
   phoenixFeather:{augments:['critEdge'],nearDeath:true,crowd:true},delayedPain:{crowd:true},bloodSpellCast:{crowd:true},bloodCraver:{far:true},hitAccel:{crowd:true},vitalSplit:{lowHp:.4,augments:['extraBlade'],crowd:true},shieldDump:{crowd:true},
   boomerangHover:{crowd:true},dashPathEcho:{crowd:true},parryWhiffWave:{crowd:true},blinkReturn:{crowd:true},spellSwapper:{crowd:true},comboBoomerangSaw:{crowd:true},comboIaidoSpin:{crowd:true},bossTransform:{crowd:true},ringMiniGame:{crowd:true},enemyShrinker:{crowd:true},giantGem:{crowd:true},buffRoulette:{crowd:true},miniMe:{crowd:true},shotConductor:{crowd:true},invertedControls:{crowd:true},bloodLottery:{crowd:true},skillCopier:{crowd:true},fateCoin:{crowd:true},goblinClub:{crowd:true},shadowLegion:{boss:true},catSpirit:{crowd:true},endlessTrail:{crowd:true},chaosBlade:{crowd:true},energyDrink:{crowd:true},
   comboThrustDash:{crowd:true},comboThrustBoomerang:{crowd:true},comboTwinTurret:{crowd:true},comboIaidoDash:{crowd:true},comboSawWall:{crowd:true},comboCrossNeedle:{crowd:true},comboBlinkSlam:{crowd:true},comboDecoyTurret:{crowd:true,shooters:true},passiveReverse:{crowd:true},skillEchoMark:{crowd:true},
+  bluffGuard:{bigHit:true},scratchTicket:{crowd:true},russianNeedles:{crowd:true},doubleOrNothing:{boss:true},wildBoomerang:{crowd:true},slotMachine:{crowd:true},goldenCoinFlip:{crowd:true},cursedDice:{boss:true},highRoller:{crowd:true},wildCardSpell:{spells:true},casinoRoyale:{crowd:true},jackpotOverdrive:{crowd:true},persistentAim:{crowd:true},risingFervor:{crowd:true},
 };
 
 function fromDescription(text=''){
@@ -135,7 +136,7 @@ function fromDescription(text=''){
 }
 
 // -> {loadout, spells, augments, autoCodes, setup, situations:[label]}
-export function scenarioFor(item){
+export function scenarioFor(item,nameOf=id=>SPELLS.find(s=>s.id===id)?.name||id){
   const needs=item.section==='augment'?(item.requires||[]):[item.id];
   const extra={...fromDescription(item.description),...(OVERRIDES[item.id]||{})};
   const wantSkills=[...needs.filter(isSkill),...(extra.skills||[])],wantSpells=[...needs.filter(isSpell),...(extra.spells||[])];
@@ -161,6 +162,6 @@ export function scenarioFor(item){
   if(extra.shooters){setup.shooters=true;situations.push(SITUATIONS.shooters);}
   if(extra.bigHit){setup.hpmax=60;situations.push(SITUATIONS.bigHit);}
   if(extra.levelUp)situations.push(SITUATIONS.levelUp);
-  if(extra.spells)situations.push(`${extra.spells.map(id=>SPELLS.find(s=>s.id===id)?.name||id).join('·')} 주문 자동 시전`);
+  if(extra.spells)situations.push(`${extra.spells.map(nameOf).join('·')} 주문 자동 시전`);
   return {loadout,spells,augments:setup.augments,autoCodes,setup,hpRatio,cooldowns:!!extra.cooldowns,levelUp:!!extra.levelUp,situations};
 }

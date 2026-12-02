@@ -29,7 +29,20 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .run-summary { font-size: 12px; color: #ede7d3; padding: 12px; background: #d4b7900c; border: 1px solid #d4b79033; }
 .join-error { font-size: 12px; color: #ffb39f; }
 
-.skill-bar { position: absolute; bottom: calc(70px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 5px; width: min(416px, calc(100% - 24px)); }
+.skill-bar-stack { position: absolute; bottom: calc(70px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(440px, calc(100% - 24px)); pointer-events: none; }
+.skill-bar-stack > * { pointer-events: auto; }
+.skill-bar { position: relative; display: flex; gap: 5px; width: min(416px, 100%); }
+.bonus-skill-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.bonus-skill-slot { position: relative; width: 36px; height: 36px; display: grid; place-items: center; background: #0d1c24e6; border: 1.5px solid var(--bonus-color, #7dd3fc); color: #eef7f4; cursor: default; }
+.bonus-skill-slot:hover, .bonus-skill-slot:focus-visible { z-index: 20; }
+.bonus-skill-slot:hover .skill-tooltip, .bonus-skill-slot:focus-visible .skill-tooltip { display: block; }
+.bonus-skill-active { background: #4a3918eb; box-shadow: 0 0 10px var(--bonus-color, #ffe095); }
+.bonus-skill-cooldown { border-color: #3b4a5c; color: #8fa0b0; }
+.bonus-skill-glyph { font: bold 14px/1 monospace; color: var(--bonus-color, #7dd3fc); }
+.bonus-skill-cooldown .bonus-skill-glyph { opacity: .45; }
+.bonus-skill-timer { position: absolute; inset: 0; display: grid; place-items: center; font: bold 11px/1 monospace; color: #fff; text-shadow: 0 1px 2px #000; }
+.bonus-skill-track { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 2px; background: #0008; }
+.bonus-skill-track > span { display: block; height: 100%; background: var(--bonus-color, #7dd3fc); }
 .skill-slot { --state-color: #82d9ba; position: relative; isolation: isolate; flex: 1; min-width: 0; width: 64px; height: 74px; padding: 15px 3px 6px; background: #10232ad6; border: 1.5px solid var(--state-color); color: #e2f0e5; cursor: pointer; overflow: visible; transition: background .12s, border-color .12s; }
 .skill-slot kbd { position: absolute; top: 3px; left: 4px; width: 15px; height: 15px; font: bold 10px/15px monospace; z-index: 2; color: var(--state-color); border-color: var(--state-color); }
 .skill-visual { position: relative; display: block; height: 28px; font: 20px/28px system-ui, sans-serif; color: var(--state-color); }
@@ -78,7 +91,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   .lobby-layer { padding: 18px; }
   .lobby-card { width: 100%; padding: 24px; }
   h1 { font-size: 31px; letter-spacing: -1.5px; }
-  .skill-bar { gap: 4px; bottom: calc(64px + env(safe-area-inset-bottom)); width: min(352px, calc(100% - 16px)); }
+  .skill-bar-stack { bottom: calc(64px + env(safe-area-inset-bottom)); width: min(352px, calc(100% - 16px)); }
+  .skill-bar { gap: 4px; width: 100%; }
   .skill-slot { width: 54px; height: 66px; padding: 14px 2px 5px; }
   .skill-slot kbd { top: 2px; left: 3px; width: 13px; height: 14px; font-size: 9px; line-height: 14px; }
   .skill-visual { height: 24px; font-size: 18px; line-height: 24px; }
@@ -244,33 +258,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 }
 .touch-joystick-active .touch-joystick-knob {
   box-shadow: 0 0 16px #82d9baaa, 0 4px 12px #050b10aa;
-}
-.touch-follow-target {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 36px;
-  height: 36px;
-  margin: -18px 0 0 -18px;
-  border-radius: 50%;
-  border: 2px solid #a8f0d4cc;
-  background: #82d9ba1a;
-  box-shadow: 0 0 14px #82d9ba44;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(-9999px, -9999px, 0);
-  will-change: transform;
-  transition: opacity .1s;
-}
-.touch-follow-active .touch-follow-target { opacity: 1; }
-.touch-follow-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #e6fff4;
-  box-shadow: 0 0 8px #82d9ba;
 }
 
 .touch-skill-pad {
@@ -488,7 +475,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 }
 
 /* Skills auto-cast passively. Spell auto-cast state appears on the slot. */
-.skill-bar { width: auto; max-width: calc(100% - 24px); justify-content: center; }
+.skill-bar { width: auto; max-width: 100%; justify-content: center; }
 .skill-bar > .skill-slot, .skill-slot-wrap { flex: 0 1 64px; }
 .skill-auto-only { cursor: default; }
 .skill-slot-wrap { position: relative; display: flex; min-width: 0; }

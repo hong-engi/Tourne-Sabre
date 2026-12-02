@@ -1,6 +1,6 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies}=require('../game/lab');
+const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeName,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
@@ -10,6 +10,13 @@ router.get('/types',(req,res)=>{
 router.put('/types/:type',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Enemy stats are read-only in production'});
   try {res.json(writeEnemyStat(req.params.type,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.get('/player',(req,res)=>{
+  try {res.json(readPlayerStats());} catch (err) {res.status(500).json({error:err.message});}
+});
+router.put('/player',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Player stats are read-only in production'});
+  try {res.json(writePlayerStat(req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 // Several types per request: ?types=lancer,flea&attack=1&still=1
 router.get('/state',(req,res)=>{
@@ -52,9 +59,13 @@ router.put('/description/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Descriptions are read-only in production'});
   try {res.json(writeDescription(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
+router.put('/name/:section/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Names are read-only in production'});
+  try {res.json(writeName(req.params.section,req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
 router.get('/coeffs/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Coefficients are unavailable in production'});
-  try {res.json(readCoeffs(req.params.id,{name:String(req.query.name||'')}));} catch (err) {res.status(400).json({error:err.message});}
+  try {res.json(readCoeffs(req.params.id,{section:String(req.query.section||''),name:String(req.query.name||'')}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.put('/coeffs/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Coefficients are read-only in production'});

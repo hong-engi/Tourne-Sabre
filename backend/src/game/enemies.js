@@ -1,4 +1,4 @@
-const {AUGMENT_VALS,holdBreathLength,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
+const {PLAYER_BASE,AUGMENT_VALS,holdBreathLength,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const bestiary=require('./bestiary');
@@ -263,7 +263,7 @@ function healFactor(player,mod) {
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
 const SERVER_ONLY=new Set(['waveCast','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
-  'staggerUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
+  'staggerUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
@@ -487,6 +487,17 @@ class EnemyArena {
   applyBleed(playerId,tickDamage,now,source='hound:bleed'){
     this.applyDot(playerId,source,tickDamage,750,3050,now);
   }
+  playerDebuffs(player,now){
+    const id=String(player._id),debuffs={};
+    if (player.poisonUntil>now) debuffs.poison=player.poisonUntil;
+    if (player.slowUntil>now&&player.slowFactor<1) debuffs.slow=player.slowUntil;
+    for (const dot of this.bleeds.values()) {
+      if (dot.id!==id||dot.until<=now) continue;
+      const kind=dot.source.slice(dot.source.lastIndexOf(':')+1);
+      debuffs[kind]=Math.max(debuffs[kind]||0,dot.until);
+    }
+    return Object.keys(debuffs).length?debuffs:undefined;
+  }
   stepBleeds(players,now){
     const out=[],alive=new Set(players.map(p=>String(p._id)));
     for (const [key,b] of this.bleeds) {
@@ -629,17 +640,23 @@ class EnemyArena {
       }
       if (mod.synergy?.dominator>=4&&now<(e.dominatedUntil||0)) amount=Math.round(amount*(1+(mod.controlBonusDamage||0.2)));
       amount=this.huntDamage(e,amount,credit,attacker,mod,info,now);
+      const b29Pre=this.batch29PreHit(e,amount,credit,attacker,mod,info,now);
+      amount=b29Pre.amount;info=b29Pre.info;
+      amount=this.synergyExtraHit(e,amount,credit,attacker,mod,info,now);
     }
     let allCritChainMod=null;
     if (mod&&!mod.own.steadyDeal&&!info.critRolled&&!info.flags?.crit) {
       const chance=mod.allCritChance+this.conditionalCrit(attacker,mod,e,now);
       if (chance>0&&this.random()<chance) {
         const cState=this.attackState.get(credit),cFocus=mod.synergy?.crit>=4&&cState?.sk?.critFocusUntil>now?(mod.synergy.crit>=9?1.8:1.3):1;
-        amount=Math.round(amount*(mod.critDamage+Math.max(0,chance-1)*(.5+(mod.own.overCrit?V.overCrit.damage:0)))*cFocus);
-        info={...info,flags:{...info.flags,crit:true}};
-        if (mod.own.critChain&&info.flags.aug!=='critChain') allCritChainMod=mod;
+        const superHit=mod.own.superCrit&&this.random()<V.superCrit.chance;
+        const superMult=superHit?V.superCrit.damage:1;
+        amount=Math.round(amount*(mod.critDamage+Math.max(0,chance-1)*(.5+(mod.own.overCrit?V.overCrit.damage:0)))*cFocus*superMult);
+        info={...info,flags:{...info.flags,crit:true,...(superHit?{superCrit:true}:{})}};
+        if (mod.own.critChain&&info.flags.aug!=='critChain') allCritChainMod={mod,superMult};
       }
     }
+    if (mod) amount=this.batch29PostCrit(e,amount,credit,attacker,mod,info,now);
     if (info.sweep&&mod?.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=e.hpmax*V.guillotine.hpBelow) amount=Math.max(amount,e.hp);
     if (mod&&mod.own.oneShotDuel&&info.sword&&e.tier!=='boss') amount=Math.max(amount,e.hp);
     if (mod&&info.flags?.crit&&mod.own.critJackpot) amount=this.critJackpot(e,amount,credit,now);
@@ -689,17 +706,24 @@ class EnemyArena {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
         .sort((a,b)=>Math.hypot(a.x-hitAt.x,a.y-hitAt.y)-Math.hypot(b.x-hitAt.x,b.y-hitAt.y)).slice(0,V.critChain.targets);
-      for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(amount*V.critChain.power)),credit,{flags:{lightning:true,aug:'critChain',fromX:hitAt.x,fromY:hitAt.y}},now);
+      for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(amount*V.critChain.power*allCritChainMod.superMult)),credit,{flags:{lightning:true,aug:'critChain',fromX:hitAt.x,fromY:hitAt.y}},now);
     }
     return amount;
   }
   conditionalCrit(player,mod,e,now) {
     const opening=mod.own.criticalOpening&&(e.stunUntil>now||e.skSlowUntil>now||e.exhaustUntil>now)?V.criticalOpening.chance:0;
     const missing=player.hpmax>0?Math.max(0,1-player.hp/player.hpmax):0;
-    return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0);
+    const sk=this.attackState.get(String(player._id))?.sk;
+    const persist=(mod.own.persistentAim&&sk&&sk.persistCrit)||0;
+    const d20=(mod.own.cursedDice&&sk&&sk.d20&&sk.d20.until>now&&sk.d20.roll>=11&&sk.d20.roll<=19)?V.cursedDice.highCrit:0;
+    return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0)+persist+d20;
   }
   onKilled(e,credit,now,info={}) {
-    if (credit) this.isolationKill(e,credit,now);
+    if (credit) {
+      this.isolationKill(e,credit,now);
+      const killer=this.playerInfo.get(credit),kmod=killer&&modifiers(killer.augments),ksk=this.attackState.get(credit)?.sk;
+      if (kmod&&ksk) this.synergyExtraKill(e,credit,kmod,ksk,now);
+    }
     // Unfired attacks die with their owner; its parts collapse with it.
     this.cancelHazards(e.id, (e.type==='bell'||e.type==='rootcrown'||e.type==='knot') ? ()=>true : undefined);
     for (const other of this.enemies) if (other.parentId===e.id&&other.hp>0&&!other.keepAfterParent) {other.hp=0;other.silent=true;}
@@ -882,8 +906,9 @@ class EnemyArena {
   orbState(state,mod,now) {
     if (!mod.orbs) {state.orbs=null;return null;}
     let o=state.orbs;
-    if (!o||o.up.length!==mod.orbs) o=state.orbs={up:Array(mod.orbs).fill(true),nextAt:0};
-    o.regen=Math.round(mod.orbRegen/this.summonSpeedMult(mod,state.sk,now));
+    const regen=Math.round(mod.orbRegen/this.summonSpeedMult(mod,state.sk,now));
+    if (!o||o.up.length!==mod.orbs) o=state.orbs={up:Array(mod.orbs).fill(true),nextAt:now+regen};
+    o.regen=regen;
     const down=o.up.indexOf(false);
     if (down>=0&&now>=o.nextAt) {o.up[down]=true;o.nextAt=now+o.regen;}
     return o;
@@ -894,7 +919,7 @@ class EnemyArena {
     for (const key of state.touching.keys()) if (orbIndex(key.split('|')[0])===index) state.touching.delete(key);
   }
   fireOrb(player,state,mod,orbs,blades,base,now) {
-    if (!mod.own.orbVolley||!orbs||now<(state.orbVolleyAt??0)) return;
+    if (!mod.own.orbVolley||!orbs||now<orbs.nextAt||orbs.up.includes(false)) return;
     const spec=V.orbVolley;
     let target,range=spec.range;
     for (const enemy of this.enemies) {
@@ -912,17 +937,16 @@ class EnemyArena {
       const x=player.x-Math.sin(pose.sw_angle)*reach;
       const y=player.y-Math.cos(pose.sw_angle)*reach;
       const dx=target.x-x,dy=target.y-y,d=Math.hypot(dx,dy);
-      if (d<distance) {shot={i,x,y,dx,dy};distance=d;}
+      if (d<distance) {shot={x,y,dx,dy};distance=d;}
     }
     if (!shot) return;
     const speed=spec.speed/(distance||1);
-    const sumTier=mod.synergy?.summoner||0,sumSize=this.summonSizeMult(mod,state.sk,now),sumSpd=this.summonSpeedMult(mod,state.sk,now);
+    const sumTier=mod.synergy?.summoner||0,sumSize=this.summonSizeMult(mod,state.sk,now);
     const sumDmg=(sumTier>=2?mod.summonDamageScale:1)*(sumTier>=9&&now<(state.sk?.synSummonFrenzyUntil||0)?1.5:1);
     this.projectiles.push({id:`s-${++this.sequence}`,owner:'player',sourceId:String(player._id),kind:'guardianOrb',
       x:shot.x,y:shot.y,vx:shot.dx*speed,vy:shot.dy*speed,r:V.orb.diameter/2*sumSize,
       damage:Math.max(1,Math.round(base*BLADE_POWER.orb*sumDmg)),until:now+spec.flightMs});
-    this.popOrb(state,orbs,shot.i,now);
-    state.orbVolleyAt=now+Math.round(spec.fireMs/sumSpd);
+    orbs.nextAt=now+orbs.regen;
   }
   stepOrbShot(shot,now,dt) {
     if (now>=shot.until) return;
@@ -1212,7 +1236,9 @@ class EnemyArena {
       const dist = Math.hypot(dx, dy) || 1;
       const nx = dx / dist, ny = dy / dist;
       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
-      const slow=this.chronoSlow(e.x,e.y,players)*gravSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*(arena&&e.tier!=='boss'?arena.speed:1),speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
+      const areaSlow=this.chronoSlow(e.x,e.y,players)*gravSlow,arenaSpeed=arena&&e.tier!=='boss'?arena.speed:1;
+      e.fieldSlowed=areaSlow*arenaSpeed<1;
+      const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed,speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
         const bonus=dt*300;
@@ -1220,7 +1246,8 @@ class EnemyArena {
         if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
         if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
       }
-      if (e.type!=='swordsaint') {e.angularVelocity=2.7*slow;e.angle += dt * 2.7*slow;}
+      const stunned=e.stunUntil>now;
+      if (e.type!=='swordsaint') {e.angularVelocity=stunned&&e.type==='spinner'?0:2.7*slow;e.angle+=dt*e.angularVelocity;}
       const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow};
       // Leash: stragglers left far behind (off screen) jump back to a spot
       // just outside the view, never right next to the player. No effect is
@@ -1236,7 +1263,7 @@ class EnemyArena {
       const exhausted=now<(e.exhaustUntil||0);
       if (exhausted) this.cancelDash(e,now);
       if (e.type==='railCrawler') bestiary.stopRailRunIfInterrupted(this,e,now);
-      if(e.stunUntil>now){e.vx=0;e.vy=0;}
+      if(stunned){e.vx=0;e.vy=0;}
       else if (e.confuseUntil>now&&!e.tier&&!e.part&&!spec.fixed) {e.vx=Math.cos(e.confuseAngle||0)*base;e.vy=Math.sin(e.confuseAngle||0)*base;}
       else if (spec.fixed) {
         e.vx=0;e.vy=0;
@@ -1466,7 +1493,7 @@ class EnemyArena {
     // the spinner's separate weapon can produce an additional contact here.
     this.enemies.forEach(e=>players.forEach(target=>{
       const id=String(target._id);
-      if(e.type==='spinner'&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:95},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
+      if(e.type==='spinner'&&!(e.stunUntil>now)&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:PLAYER_BASE.swLength},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,e.contact,now),source:'spinner:blade'});
         this.markRevenge(id,e.id,now);
       }
@@ -1583,6 +1610,20 @@ class EnemyArena {
       }
       if (s.owner==='enemy') {
         if (s.magnet||!(s.damage>0)) continue;
+        // Anomaly 9 friendly-fire: enemy shots can hit other enemies near a glitched player.
+        const glitchedPlayer=players.find(p=>{const st=this.attackState.get(String(p._id));return st&&st.sk&&now<(st.sk.synRealityGlitchUntil||0)&&Math.hypot(p.x-s.x,p.y-s.y)<850;});
+        if (glitchedPlayer) {
+          s.hitIds=s.hitIds||[];
+          let hitAlly=false;
+          for (const e of this.enemies) {
+            if (e.hp<=0||e.id===s.sourceId||s.hitIds.includes(e.id)||Math.hypot(e.x-s.x,e.y-s.y)>=e.r+s.r) continue;
+            s.hitIds.push(e.id);
+            this.damageEnemy(e,Math.max(1,Math.round(s.damage*1.5)),String(glitchedPlayer._id),{flags:{aug:'synAnomalyInfight',shock:true}},now);
+            hitAlly=true;
+            if (!s.pierce) {s.until=0;break;}
+          }
+          if (hitAlly&&!s.pierce) continue;
+        }
         for (const p of players) {
           if (Math.hypot(p.x-s.x,p.y-s.y)>=(p.r||25)+s.r) continue;
           const id=String(p._id);
@@ -1774,7 +1815,7 @@ class EnemyArena {
   resolveContacts(players,now){
     const result=this.physics.resolve(players,this.enemies,now);
     this.updateBossRing(now);
-    this.playerCorrections=result.corrections;
+    this.playerCorrections.push(...result.corrections);
     this.batch26Pin(result.corrections,now);
     const damage=[];
     for(const event of result.events){
@@ -1786,7 +1827,15 @@ class EnemyArena {
       const mod=player&&modifiers(player.augments);
       if(mod&&mod.own.bodyBlade)continue;
       if(this.attackState.get(event.id)?.sk?.synRunnersHighUntil>now)continue;
-      if(mod&&mod.own.bowlingBall&&this.bowlingContact(player,e,event,now))continue;
+      if((mod?.synergy?.cartoon||0)>=9&&this.attackState.get(event.id)?.sk?.synCartoonFeverUntil>now){
+        if(e&&e.hp>0&&!TYPES[e.type].fixed&&!e.fixed&&e.type!=='segment'){
+          const push=1100/Math.max(.6,e.mass||1);
+          e.pushVx=(e.pushVx||0)+event.nx*push;e.pushVy=(e.pushVy||0)+event.ny*push;
+          e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+        }
+        continue;
+      }
+      if(mod&&mod.own.bowlingBall)this.bowlingContact(player,e,event,now);
       if(mod&&e&&mod.own.monsterPacman&&!e.tier&&!e.part&&!e.parentId&&e.hp<=e.hpmax*V.monsterPacman.hpBelow){
         this.damageEnemy(e,e.hp,event.id,{critRolled:true,flags:{aug:'monsterPacman',shock:true,fromX:player.x,fromY:player.y}},now);
         const sk=this.sk(this.combatState(event.id,player.lv||1));
@@ -1997,7 +2046,10 @@ class EnemyArena {
       if (sword&&mod.own.glassSword) factor*=1+V.glassSword.damage;
       if (sword&&mod.own.bossTransform&&now<(ownerState.sk&&ownerState.sk.bossFormUntil||0)) factor*=V.bossTransform.damage;
       if (sword&&mod.own.vitalSplit&&(player.hp>=player.hpmax*V.vitalSplit.hpSplit)!==!!main) factor*=V.vitalSplit.damage;
-      if (sword&&mod.own.reverseEdgeBlade) factor*=inner?1+V.reverseEdgeBlade.innerDamage:1-V.reverseEdgeBlade.outerCut;
+      if (sword&&mod.own.reverseEdgeBlade) factor*=inner?V.reverseEdgeBlade.innerScale:V.reverseEdgeBlade.outerScale;
+      if (sword&&mod.bladeEdgeScale>1) factor*=mod.bladeEdgeScale;
+      if (inner&&mod.own.closeCombat) factor*=V.closeCombat.scale;
+      if (mod.own.savedMana&&(now%V.savedMana.cycleMs)>=V.savedMana.lockMs) factor*=V.savedMana.damage;
       if (main&&skill.giant&&mod.own.fixedGiantBlade) factor*=V.fixedGiantBlade.power/skillDefs.giant.damageScale;
       const fixedBlade=sword&&!caster&&skill.fixed===true&&mod.own.fixedSatellite;
       if (fixedBlade) factor*=1+V.fixedSatellite.damage;
@@ -2055,12 +2107,15 @@ class EnemyArena {
       }
       const chaosCrit=sword&&mod.own.chaosBlade&&ownerState.sk&&ownerState.sk.chaosMode===3&&now<(ownerState.sk.chaosUntil||0);
       const crit=!mod.own.steadyDeal&&(guaranteed||chaosCrit||shadowed||prism===0||chase||resonant||tpStrike||(critChance>0&&this.random()<critChance));
+      let superMult=1,superHit=false;
       if (crit) {
         const excessCrit=Math.max(0,critChance-1);
         const synFocus=mod.synergy?.crit>=4&&now<(ownerState.sk?.critFocusUntil||0)?(mod.synergy.crit>=9?1.8:1.3):1;
-        factor*=(mod.critDamage+excessCrit*(.5+(mod.own.overCrit?V.overCrit.damage:0))+(satellite?V.resonanceSatellite.critDamage:0))*synFocus;
+        superHit=!!(mod.own.superCrit&&this.random()<V.superCrit.chance);
+        if (superHit) superMult=V.superCrit.damage;
+        factor*=(mod.critDamage+excessCrit*(.5+(mod.own.overCrit?V.overCrit.damage:0))+(satellite?V.resonanceSatellite.critDamage:0))*synFocus*superMult;
         if (caster&&mod.own.resonanceSatellite) ownerState.resonance={until:now+V.resonanceSatellite.windowMs,used:new Set()};
-        if (mod.own.weakSpot) e.exposedUntil=now+V.weakSpot.exposedMs;
+        if (mod.own.weakSpot) e.exposedUntil=now+V.weakSpot.exposedMs*superMult;
       }
       const isExtraBlade=sword&&!main&&!blade.includes('/')&&!/^(turret|clone|orb)-/.test(blade)&&!local.startsWith('sk-heart-');
       const isSummonBlade=/^turret-\d+/.test(blade)||/^(clone|orb)-/.test(local)||local.startsWith('sk-heart-');
@@ -2085,8 +2140,8 @@ class EnemyArena {
       factor*=this.strikeHooks(player,state,mod,e,hook);
       const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
       const at={x:e.x,y:e.y};
-      const flags=main?{}:{blade};if (crit) flags.crit=true;
-      const swordBonus=(sword?mod.bladeEdgeBonus:0)+(sword&&mod.own.heavySwing?V.heavySwing.damage:0)+(inner&&mod.own.closeCombat?V.closeCombat.damage:0);
+      const flags=main?{}:{blade};if (crit) flags.crit=true;if (superHit) flags.superCrit=true;
+      const swordBonus=sword&&mod.own.heavySwing?V.heavySwing.damage:0;
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
       hook.after.forEach(fn=>fn());
@@ -2115,14 +2170,14 @@ class EnemyArena {
         e.x+=gapX/gap*step;e.y+=gapY/gap*step;
         e.pulledBy=id;e.pulledAt=now;
       }
-      if (landed&&chase&&hitTarget.hp>0) this.applyStatus(hitTarget,{slow:[V.relentless.slow,V.relentless.slowMs]},now,id,0);
+      if (landed&&chase&&hitTarget.hp>0) this.applyStatus(hitTarget,{stun:V.relentless.stunMs},now,id,0);
       if (landed&&(prism>0||(blade==='main'&&mod.own.bloodSword))) this.batch20Landed({player,id,mod,e:hitTarget,base,now,sk:this.sk(ownerState),prism,main:blade==='main',skill,dx,dy,distance});
       if (landed&&crit&&sword) {
         if (mod.own.critRhythmCross) this.batch24CritRhythm(ownerState,now);
         if (mod.own.bleedingEdge&&hitTarget.hp>0) this.bleed(hitTarget,id,Math.round(stats(player.lv,player.augments,false,player.mode==='pvp').damage*V.bleedingEdge.power),now,V.bleedingEdge.durationMs);
-        if (mod.own.critHarvest) this.sk(ownerState).refunds.push({longest:true,ms:V.critHarvest.refundMs});
+        if (mod.own.critHarvest) this.sk(ownerState).refunds.push({longest:true,ms:V.critHarvest.refundMs*superMult});
       }
-      if (landed&&crit) this.critEffects(id,player,state,mod,e,at,landed,base,dx/distance,dy/distance,now);
+      if (landed&&crit) this.critEffects(id,player,state,mod,e,at,landed,base,dx/distance,dy/distance,now,superMult);
       if(caster&&(pose.thrustPhase||skill.thrust)&&e.hp>0){
         const domCtrl=(mod.synergy?.dominator>=2?mod.controlScale:1)||1;
         const stunMs=Math.round(skillDefs.thrust.stunMs*domCtrl);
@@ -2146,14 +2201,19 @@ class EnemyArena {
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
       }
       if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0) this.batch21Confuse(e,mod,now);
-      if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0&&mod.own.reverseKnockStun) e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs,done:false};
       if (landed) this.bladeHooks(e,blade,main,id,mod,ownerState,base,now,{pose,dx:dx/distance,dy:dy/distance});
       if (landed&&sword&&mod.own.splitClones&&!local.startsWith('sk-splitClone-')) this.splitClone(ownerState,e,now);
-      if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*skillDefs.reverse.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*skillDefs.reverse.knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);}
+      if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {
+        const impact=landed&&mod.own.reverseKnockStun;
+        const push=skillDefs.reverse.knockback*invMass*(impact?V.reverseKnockStun.knockback:1);
+        e.pushVx=(e.pushVx||0)+dx/distance*push;e.pushVy=(e.pushVy||0)+dy/distance*push;
+        e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);
+        if (impact&&e.tier!=='boss') e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs};
+      }
       // Plain sword hits nudge too (70% of the old giant push, giant is now 130%),
       // but never break a dash: no stagger, and dashing enemies are left alone.
       if (blade==='main' && !skill.giant && !skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0 && !DASH_PHASES.has(e.phase)) {
-        e.pushVx=(e.pushVx||0)+dx/distance*BASE_SWORD_KNOCKBACK*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);e.pushVy=(e.pushVy||0)+dy/distance*BASE_SWORD_KNOCKBACK*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);
+        e.pushVx=(e.pushVx||0)+dx/distance*PLAYER_BASE.knockback*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);e.pushVy=(e.pushVy||0)+dy/distance*PLAYER_BASE.knockback*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);
       }
       if (main && skill.giant && e.hp>0 && invMass>0) {const {knockback,staggerMs}=skillDefs.giant;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);}
       // Dash slash launches what it hits (scaled by mass).
@@ -2161,7 +2221,7 @@ class EnemyArena {
       if (landed&&e.hp>0) {
         if (invMass>0&&!DASH_PHASES.has(e.phase)) {
           const more=(handle?V.handleStrike.push-1:0)+(tip&&mod.own.maceTip?V.maceTip.push-1:0);
-          if (more>0) {e.pushVx=(e.pushVx||0)+dx/distance*BASE_SWORD_KNOCKBACK*more*invMass;e.pushVy=(e.pushVy||0)+dy/distance*BASE_SWORD_KNOCKBACK*more*invMass;}
+          if (more>0) {e.pushVx=(e.pushVx||0)+dx/distance*PLAYER_BASE.knockback*more*invMass;e.pushVy=(e.pushVy||0)+dy/distance*PLAYER_BASE.knockback*more*invMass;}
           if (wall) {
             e.pushVx=(e.pushVx||0)+dx/distance*V.spaceDefense.push*invMass;e.pushVy=(e.pushVy||0)+dy/distance*V.spaceDefense.push*invMass;
             e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
@@ -2497,24 +2557,24 @@ class EnemyArena {
     this.damageEnemy(e,Math.max(1,Math.round(this.skillBase(attacker,mod,sk,now)*V.bossPunch.power*stacks)),credit,{critRolled:true,flags:{aug:'bossPunch',shock:true}},now);
   }
   // Follow-ups of a critical sword hit (critHeal/critChain/critShock/critBurst).
-  critEffects(id,player,state,mod,e,at,damage,base,nx,ny,now) {
+  critEffects(id,player,state,mod,e,at,damage,base,nx,ny,now,superMult=1) {
     const own=mod.own;
     if (own.critHeal && e.hp<=0) {
-      state.critHeal=(state.critHeal||0)+Math.round((player.hpmax||100)*V.critHeal.heal);
+      state.critHeal=(state.critHeal||0)+Math.round((player.hpmax||100)*V.critHeal.heal*superMult);
     }
     if (own.critShock && e.hp>0 && !(TYPES[e.type].fixed||e.fixed) && now>=(e.critShockCdUntil||0)) {
       e.critShockCdUntil=now+V.critShock.cooldownMs;
       const invMass=1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       const domTier=mod.synergy?.dominator||0,domCtrl=domTier>=2?(mod.controlScale||1):1;
-      const stunMs=Math.round(V.critShock.stunMs*domCtrl);
-      e.pushVx=(e.pushVx||0)+nx*V.critShock.push*domCtrl*invMass;e.pushVy=(e.pushVy||0)+ny*V.critShock.push*domCtrl*invMass;
-      e.staggerUntil=Math.max(e.staggerUntil||0,now+V.critShock.staggerMs);e.stunUntil=Math.max(e.stunUntil||0,now+stunMs);
+      const stunMs=Math.round(V.critShock.stunMs*domCtrl*superMult);
+      e.pushVx=(e.pushVx||0)+nx*V.critShock.push*domCtrl*invMass*superMult;e.pushVy=(e.pushVy||0)+ny*V.critShock.push*domCtrl*invMass*superMult;
+      e.staggerUntil=Math.max(e.staggerUntil||0,now+V.critShock.staggerMs*superMult);e.stunUntil=Math.max(e.stunUntil||0,now+stunMs);
       if (domTier>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,now+stunMs+1500);
     }
     if (own.critChain) {
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.critChain.radius+o.r)
         .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.critChain.targets);
-      for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(damage*V.critChain.power)),id,{flags:{lightning:true,aug:'critChain',fromX:at.x,fromY:at.y}},now);
+      for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(damage*V.critChain.power*superMult)),id,{flags:{lightning:true,aug:'critChain',fromX:at.x,fromY:at.y}},now);
     }
     if (own.critBurst && now>=(state.critBurstAt||0)) {
       state.critBurstAt=now+V.critBurst.intervalMs;
@@ -2522,10 +2582,10 @@ class EnemyArena {
       const rad=Math.round(V.critBurst.radius*rScale);
       this.reward(id).hits.push({id:`${e.id}-crit`,x:at.x,y:at.y,damage:0,burst:'crit'});
       for (const o of [...this.enemies]) if (o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<rad+o.r) {
-        this.damageEnemy(o,Math.max(1,Math.round(base*V.critBurst.power*dScale)),id,{flags:{shock:true,aug:'critBurst'}},now);
+        this.damageEnemy(o,Math.max(1,Math.round(base*V.critBurst.power*dScale*superMult)),id,{flags:{shock:true,aug:'critBurst'}},now);
         if (demo>=4&&o.hp>0) this.applyDemoHit(o,{owner:id},mod,now);
       }
-      if (demo>=6) this.onDemoExplosion(id,player,mod,this.sk(state),at,rad,V.critBurst.power*dScale,now,null);
+      if (demo>=6) this.onDemoExplosion(id,player,mod,this.sk(state),at,rad,V.critBurst.power*dScale*superMult,now,null);
     }
   }
   breathe(id,player,state,mod,now) {
@@ -2535,7 +2595,7 @@ class EnemyArena {
     const seconds=Math.floor((now-state.regenAt)/1000);
     if (seconds<1) return 0;
     state.regenAt+=seconds*1000;
-    const rate=mod.breather?V.breather.regen:.01;
+    const rate=(mod.breather?V.breather.regen:.01)+(mod.own.tidy?V.tidy.regen:0);
     return Math.round((player.hpmax||100)*rate*Math.min(seconds,5));
   }
   burst(player,state,mod,base,burst,now) {
@@ -2624,8 +2684,31 @@ class EnemyArena {
     if (e.magUntil>now) row.magnetizedLeft=remaining(e.magUntil);
     if (e.guardBrokenUntil>now) row.guardBrokenLeft=remaining(e.guardBrokenUntil);
     if (e.bossStaggerUntil>now) row.bossStaggerLeft=remaining(e.bossStaggerUntil);
+    if (e.reverseStunUntil>now) row.reverseStunLeft=remaining(e.reverseStunUntil);
     if (e.superconductContactUntil>now) row.superconductContactLeft=remaining(e.superconductContactUntil);
     if (e.snowman&&e.snowman.until>now) row.snowmanLeft=remaining(e.snowman.until);
+    const debuffs={};
+    const active=(kind,...untils)=>{
+      const until=Math.max(0,...untils.map(t=>t||0));
+      if (until>now) debuffs[kind]=until;
+    };
+    active('stun',e.stunUntil,e.reverseStunUntil,e.phase==='stunned'?e.phaseUntil:0);
+    active('stagger',e.staggerUntil);
+    active('confusion',e.confuseUntil);
+    active('fear',e.fearUntil);
+    active('root',e.rootedUntil);
+    active('frozen',e.frozenUntil);
+    active('slow',e.skSlow<1?e.skSlowUntil:0,e.fieldSlowed?now+150:0,e.overheated?e.burnUntil:0);
+    active('exhaust',e.exhaustUntil);
+    active('burn',e.burnUntil);
+    active('overheat',e.overheated?e.burnUntil:0);
+    active('bleed',e.bleedUntil);
+    active('vulnerable',e.exposeUntil,e.exposedUntil,e.vulnerableUntil,e.dominatedUntil,e.clashUntil,e.superconductUntil,e.vacuumUntil,e.sweptUntil,e.hookedUntil,e.absZeroUntil,e.riposteMarkUntil);
+    active('shock',e.shockUntil);
+    active('shrink',e.shrinkUntil,e.anomalyShrinkUntil);
+    active('silence',e.silenceCd);
+    active('redirect',e.stolenUntil);
+    if (Object.keys(debuffs).length) row.debuffs=debuffs;
     const staggerStarts=[];
     if(e.guardBrokenUntil>now&&Number.isFinite(e.guardBrokenAt))staggerStarts.push(e.guardBrokenAt);
     if(e.bossStaggerUntil>now&&Number.isFinite(e.bossStaggerAt))staggerStarts.push(e.bossStaggerAt);
@@ -2660,7 +2743,7 @@ class EnemyArena {
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threat(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
-        age:Math.round(now-z.born),every:z.every,tag:z.tag,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
+        age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.tag==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
         mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,
         echo:z.echo||null,follow:z.follow&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.tag==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;})
         .concat((this.boulders||[]).map((b,i)=>{const v=V.giantBoulder;return {id:`boulder-${b.id||i}`,owner:b.owner,skill:'giantBoulder',kind:'circle',tag:'giantBoulder',renderOnly:1,x:wire(b.x),y:wire(b.y),r:v.radius,moving:1,vx:wire(b.dx*v.speed/1000),vy:wire(b.dy*v.speed/1000),age:Math.max(0,Math.round(now-(b.born||now))),left:Math.max(0,Math.round((v.range-b.traveled)/v.speed*1000))};}))
@@ -2691,6 +2774,8 @@ require('./batch25').install(EnemyArena,SERVER_ONLY);
 require('./batch26').install(EnemyArena,SERVER_ONLY);
 require('./batch27').install(EnemyArena);
 require('./batch28').install(EnemyArena);
+require('./synergyExtra').install(EnemyArena);
+require('./batch29').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

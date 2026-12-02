@@ -255,12 +255,13 @@ const methods={
   },
   bowlingContact(player,e,event,now){
     const v=V.bowlingBall;
-    if (Math.hypot(player.vx||0,player.vy||0)*30<v.minSpeed) return false;
+    if ((now%v.intervalMs)>=v.durationMs) return false;
     if (!e||now<(e.bowlAt||0)) return true;
-    e.bowlAt=now+v.intervalMs;
+    e.bowlAt=now+v.hitIntervalMs;
     const id=String(player._id),mod=modifiers(player.augments),sk=this.sk(this.combatState(id,player.lv||1));
     this.damageEnemy(e,Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power)),id,{flags:{aug:'bowlingBall',fromX:player.x,fromY:player.y}},now);
     knock(e,event.nx||0,event.ny||0,v.push,now);
+    if (e.hp>0) this.applyStatus(e,{stun:v.stunMs},now,id,0);
     return true;
   },
   // Outgoing-damage multiplier while the shield stands.

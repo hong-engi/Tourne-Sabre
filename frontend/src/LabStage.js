@@ -46,7 +46,7 @@ export function showLabHit(hit){
 }
 
 // Static still portrait for the grid (drawn once; zero polling or rAF overhead).
-export const LabPortrait=React.memo(function LabPortrait({info,width,height}){
+export const LabPortrait=React.memo(function LabPortrait({info,name,width,height}){
   const ref=useRef(null);
   useEffect(()=>{
     const canvas=ref.current;if(!canvas)return;
@@ -62,7 +62,7 @@ export const LabPortrait=React.memo(function LabPortrait({info,width,height}){
     paint();
     return ()=>{alive=false;};
   },[info,width,height]);
-  return <canvas ref={ref} style={{width,height}} className="lab-canvas" aria-label={`${ENEMY_NAMES[info.type]||info.type} 모습`}/>;
+  return <canvas ref={ref} style={{width,height}} className="lab-canvas" aria-label={`${name||ENEMY_NAMES[info.type]||info.type} 모습`}/>;
 });
 
 // Fullscreen live arena canvas for the single selected enemy at 60fps.

@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {makePlayer} from './canvas';
 import Loadout,{loadLoadout,saveLoadout} from './Loadout';
+import sabreSprite from './assets/pixel/sabre.png';
 const {DEFAULT_SKILLS} = require('./gameRules');
 
 const adjectives=['fluffy','sleepy','tiny','brave','happy','cozy','sunny','bouncy','gentle','lucky','speedy','curious','frosty','mellow','fuzzy','golden','sneaky','clever','silly','cosmic'];
@@ -52,7 +53,10 @@ export function Textbox({onJoin, disabled, autoCast, easy: controlledEasy}) {
       </button>
     </div>
     <Loadout loadout={loadout} onChange={change} disabled={joining} showSpells={mode === 'pvp'} autoCast={autoCast}/>
-    <button type="submit" disabled={disabled || joining}>{joining ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}<span aria-hidden="true">↗</span></button>
+    <button type="submit" disabled={disabled || joining}>
+      {joining ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
+      <img className="pixel-sprite arena-entry-icon" src={sabreSprite} alt="" width="9" height="25"/>
+    </button>
     {error && <p className="join-error" role="alert">{error}</p>}
   </form>;
 }

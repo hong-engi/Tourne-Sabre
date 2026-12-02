@@ -1,7 +1,7 @@
 # Tourne-Sabre 경험치·성장·스폰 밸런스 연구 및 진행 로그
 
 작성일: 2026-11-29  
-관련 문서: [PVE_ROADMAP.md](PVE_ROADMAP.md) · [ENEMIES.md](ENEMIES.md) · [AGENTS.md](AGENTS.md)
+관련 문서: [PVE_ROADMAP.md](PVE_ROADMAP.md) · [ENEMIES.md](ENEMIES.md) · [AGENTS.md](../AGENTS.md)
 
 이 문서는 `PVE_ROADMAP.md`의 문제 제기를 바탕으로 진행한 **장르 벤치마크 조사, 시스템 설계 결정, 1차 코드 적용 내역, 그리고 다음 세션에서 이어서 진행할 플레이테스트 로그 분석 및 후속 과제**를 정리한 인수인계 문서입니다.
 

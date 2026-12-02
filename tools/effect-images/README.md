@@ -1,6 +1,6 @@
 # Effect image planner UI
 
-A small, dependency-free local viewer for `EFFECT_IMAGE_PLAN.md` and the effect image plan data under `frontend/art-source/effect-image-plan/`.
+A small, dependency-free local viewer for `docs/EFFECT_IMAGE_PLAN.md` and the effect image plan data under `frontend/art-source/effect-image-plan/`.
 
 ## Run
 

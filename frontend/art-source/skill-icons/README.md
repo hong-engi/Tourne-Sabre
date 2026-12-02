@@ -1,6 +1,6 @@
 # Skill and spell icons
 
-Sixteen icons cover the selectable QWER combat skills and DF spells in `frontend/src/gameRules.js`. Artwork uses the repository's [ImageGen → Pixel Art Fixer → 16-color workflow](../../../PIXEL_ART_WORKFLOW.md).
+Sixteen icons cover the selectable QWER combat skills and DF spells in `frontend/src/gameRules.js`. Artwork uses the repository's [ImageGen → Pixel Art Fixer → 16-color workflow](../../../docs/PIXEL_ART_WORKFLOW.md).
 
 ## Artwork and meaning
 

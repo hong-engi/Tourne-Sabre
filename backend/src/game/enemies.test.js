@@ -1,7 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {EnemyArena,swordHits,TYPES,TUNING} = require('./enemies');
-const {CHARGE} = require('../../../frontend/src/gameRules');
+const {CHARGE,SKILLS,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
 const xpOf=type=>Math.round(TYPES[type].xp*TUNING.PVE_XP_PACE);
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
 test('all three archetypes spawn near an active player and stop when the room empties',()=>{
@@ -464,7 +464,7 @@ test('guardian orbs eat a shot, pop, and come back one slot every 1.5s',()=>{
   const back=a.attack({...p,sw_angle:Math.PI,poses:[orb0]},2600);
   assert.ok(foe.hp<hp,'the slot is back after 1.5s and strikes again');assert.equal(back.orbs[0],false,'popping on that enemy');
 });
-test('orb volley fires a remaining orb after a block, hits the first enemy once, and refills slots',()=>{
+test('orb volley refills spent slots before firing an extra orb without consuming a slot',()=>{
   const a=quietArena(),p={...player(),sw_angle:Math.PI,augments:['orb','orbPrism','orbVolley']};
   const near=a.spawn(p,'stalker',1000),far=a.spawn(p,'stalker',1000);
   Object.assign(near,{x:0,y:-310,hp:500});Object.assign(far,{x:0,y:-360,hp:500});
@@ -473,18 +473,55 @@ test('orb volley fires a remaining orb after a block, hits the first enemy once,
   a.projectiles.push(shotAt('deflected',0,-77));
   const result=a.attack({...p,poses:[forward,behind]},1000);
   assert.equal(result.orbs.length,12);
-  assert.deepEqual(result.orbs.slice(0,2),[false,false]);
+  assert.deepEqual(result.orbs.slice(0,2),[false,true]);
   assert.ok(result.hits.some(h=>h.deflect));
-  assert.deepEqual(a.state(1000).projectiles.map(s=>[s.kind,s.owner]),[['guardianOrb','player']]);
-  assert.equal(a.projectiles[0].y,77);
-  a.stepProjectiles([p],1040,.7);
-  assert.equal(near.hp,496);
+  assert.equal(a.projectiles.length,0);
+  assert.equal(a.attack({...p,poses:[forward,behind]},1490).orbs[0],false);
+  assert.ok(a.attack({...p,poses:[forward,behind]},1500).orbs.every(Boolean));
+  assert.equal(a.projectiles.length,0,'the refill consumes this interval');
+  assert.ok(a.attack({...p,poses:[forward,behind]},2000).orbs.every(Boolean));
+  assert.deepEqual(a.state(2000).projectiles.map(s=>[s.kind,s.owner]),[['guardianOrb','player']]);
+  assert.equal(a.projectiles[0].y,-77);
+  a.stepProjectiles([p],2040,.7);
+  const mod=modifiers(p.augments),summon=mod.synergy.summoner>=2?mod.summonDamageScale:1;
+  assert.equal(near.hp,500-Math.round(stats(1,p.augments).damage*V.orb.power*summon));
   assert.equal(far.hp,500);
   assert.equal(a.projectiles.length,0);
-  const spare={...forward,blade:'orb-2'};
-  assert.equal(a.attack({...p,poses:[spare]},1490).orbs[0],false);
-  assert.equal(a.projectiles.length,0);
-  assert.deepEqual(a.attack({...p,poses:[]},1550).orbs.slice(0,2),[true,false]);
+});
+test('reverse gale follows the caster and deals exactly three hits without pulling',()=>{
+  const a=quietArena(),p={...player(),loadout:['reverse'],augments:['reverseGale'],sw_angle:Math.PI};
+  const enemy=a.spawn(p,'stalker',1000);
+  Object.assign(enemy,{x:500,y:0,hp:500,hpmax:500});
+  a.attack({...p,bursts:[{kind:'cast',id:'reverse',x:0,y:0,dx:0,dy:-1,reverseDur:300}]},1000);
+  assert.equal(a.state(1000).skillZones.find(z=>z.tag==='gale').follow,1);
+  a.stepSkills([p],1299,.05);
+  assert.equal(enemy.hp,500);
+  p.x=300;
+  const perHit=Math.round(stats(1,p.augments).damage*V.reverseGale.power);
+  for(let i=0;i<3;i++){
+    a.stepSkills([p],1300+i*V.reverseGale.tickMs,.05);
+    assert.equal(enemy.hp,500-(i+1)*perHit);
+  }
+  a.stepSkills([p],1300+3*V.reverseGale.tickMs,.05);
+  assert.equal(enemy.hp,500-3*perHit);
+  assert.equal(enemy.pushVx||0,0);
+});
+test('reverse impact amplifies the shove and stuns on collision with an ordinary enemy',()=>{
+  const a=quietArena(),p={...player(),augments:['reverseKnockStun'],skillState:{whirl:true}};
+  const enemy=a.spawn(p,'stalker',1000),obstacle=a.spawn(p,'stalker',1000);
+  Object.assign(enemy,{x:0,y:-90,hp:500,hpmax:500});
+  Object.assign(obstacle,{x:0,y:-210,hp:500,hpmax:500});
+  a.attack(p,1000);
+  const reverse=SKILLS.find(s=>s.id==='reverse');
+  assert.ok(Math.abs(enemy.pushVy+reverse.knockback*V.reverseKnockStun.knockback/enemy.mass)<1e-6);
+  a.pushTick(1050);
+  assert.ok(!enemy.stunUntil);
+  enemy.y=obstacle.y+enemy.r+obstacle.r;
+  a.pushTick(1100);
+  assert.equal(enemy.stunUntil,1100+V.reverseKnockStun.stunMs);
+  assert.equal(a.snapshot(1100).find(e=>e.id===enemy.id).reverseStunLeft,V.reverseKnockStun.stunMs);
+  a.pushTick(1150);
+  assert.equal(enemy.stunUntil,1100+V.reverseKnockStun.stunMs);
 });
 test('an orb returns a shot with 반사',()=>{
   const a=quietArena(),p={...player(),augments:['orb','parry']};

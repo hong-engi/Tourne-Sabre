@@ -22,7 +22,7 @@ const STATIC_FILES = new Map([
   ['/index.html', path.join(__dirname, 'index.html')],
   ['/app.js', path.join(__dirname, 'app.js')],
   ['/style.css', path.join(__dirname, 'style.css')],
-  ['/plan.md', path.join(ROOT, 'EFFECT_IMAGE_PLAN.md')]
+  ['/plan.md', path.join(ROOT, 'docs', 'EFFECT_IMAGE_PLAN.md')]
 ]);
 const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

@@ -1,11 +1,11 @@
 import {Player,Item} from './object';
 import {map} from './map';
 import {addEffect} from './mapdraw';
-import {updateWeapon,addKills,addBloodiedBladeKills,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
+import {updateWeapon,addKills,addBloodiedBladeKills,noteBossKill,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
-const {AUGMENT_VALS:V,holdBreathLength,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,holdBreathLength,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -28,7 +28,22 @@ function vacuumOwner(map,me,orb){
 export function gainXp(me,xp,now=performance.now()){
   const before=me.lv,offers=offerCount(before);
   const mod=modifiers(me.augments);
-  const gamble=mod.own.xpGamble?(Math.random()<V.xpGamble.chance?V.xpGamble.high:V.xpGamble.low):1;
+  const luck=mod.luck||0;
+  let gamble=mod.own.xpGamble?(Math.random()<Math.min(0.95,V.xpGamble.chance*(1+luck))?V.xpGamble.high:V.xpGamble.low):1;
+  if(mod.own.highRoller){
+    const hr=V.highRoller,jackC=Math.min(0.95,0.1*(1+luck)),winC=Math.min(0.95,hr.winChance*(1+luck));
+    const r=Math.random();
+    if(r<jackC){
+      gamble*=hr.jackpotXp;
+      addEffect('levelUp',{...me.pos,id:me.id},'3× 대박!',now);
+    }else if(r<jackC+winC){
+      gamble*=hr.winXp;
+      const b=me.skills&&me.skills.book;
+      if(b){b.buffs=b.buffs.filter(x=>!x.highRoller);b.buffs.push({speed:1+hr.winMove,spin:1+hr.winSpin,until:now+hr.winMs,highRoller:true});}
+    }else{
+      gamble*=hr.loseXp;
+    }
+  }
   me.xpup(Math.round(xp*gamble*mod.xpScale*(me.mode==='pvp'?1:mod.pveXpScale)*(easyOn(me)?EASY_MODE.xp:1)));
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
@@ -114,7 +129,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     // when fully opposite), so turning back bites quickly.
     const sp=Math.hypot(me.speed.x,me.speed.y),against=sp>.5?-(dx*me.speed.x+dy*me.speed.y)/sp:0;
     const turnBoost=against>0?1+REVERSE_BOOST*against:1;
-    me.addSpeed(dx*dt*30*3.6*movement*power*turnBoost,dy*dt*30*3.6*movement*power*turnBoost);me.skills.facing={x:dx,y:dy};
+    me.addSpeed(dx*dt*30*PLAYER_BASE.moveAccel*movement*power*turnBoost,dy*dt*30*PLAYER_BASE.moveAccel*movement*power*turnBoost);me.skills.facing={x:dx,y:dy};
   }
   const previousPosition={x:me.pos.x,y:me.pos.y};
   const preparing=now<(me.skills.until.iaido||0);
@@ -198,7 +213,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(result.xp){addEffect('pickup',me.pos,`+${result.xp} XP`);gainXp(me,result.xp);}
     showHeal(me,result.healFeedback??result.heal,performance.now());
     if(result.shieldGained)addEffect('shield',me.pos,'보호막');
-    if(result.bossKill)addEffect('level',me.pos,'보스 처치 버프!');
+    if(result.bossKill){addEffect('level',me.pos,'보스 처치 버프!');noteBossKill(me);}
   },now);
   if(map.pendingOrbAwards&&map.pendingOrbAwards.length){
     for(const award of map.pendingOrbAwards.splice(0)){

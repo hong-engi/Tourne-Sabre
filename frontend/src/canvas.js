@@ -8,7 +8,7 @@ import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {API_ORIGIN} from './apiConfig';
 import {reloadIfUpdated} from './updates';
-const {offerCount,LEARN_PREFIX,DEFAULT_SPELLS,DEFAULT_SKILLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
+const {offerCount,LEARN_PREFIX,DEFAULT_SPELLS,DEFAULT_SKILLS,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
@@ -62,18 +62,19 @@ export function activateSkill(code) {
   if (!player || isStealthed(player)) return;
   const from={x:player.pos.x,y:player.pos.y};
   const cast=activate(player, code, performance.now());
+  const spellName=SPELLS.find(spell=>spell.id===cast)?.name;
   if (cast==='blink') {addEffect('blink',from,'');addEffect('blink',player.pos,'');}
-  if (cast==='ghost') addEffect('ghost',player.pos,'유체화');
+  if (cast==='ghost') addEffect('ghost',player.pos,spellName);
   if (cast==='slam') addEffect('slam',from,'');
   if (cast==='turret') addEffect('turret',from,'');
-  if (cast==='ignite') addEffect('ignite',player.pos,'점화');
-  if (cast==='exhaust') addEffect('exhaust',player.pos,'탈진');
+  if (cast==='ignite') addEffect('ignite',player.pos,spellName);
+  if (cast==='exhaust') addEffect('exhaust',player.pos,spellName);
   // Spells whose effect the server owns.
   if (['heal','barrier','ignite','exhaust','smite'].includes(cast)) {
     const current=player,before=current.hp;
     map.castSpell(current,cast).then(()=>{
-      if (cast==='heal') addEffect('heal',current.pos,'회복');void before;
-      if (cast==='barrier') addEffect('shield',current.pos,'방벽');
+      if (cast==='heal') addEffect('heal',current.pos,spellName);void before;
+      if (cast==='barrier') addEffect('shield',current.pos,spellName);
     }).catch(err=>console.warn('Spell:',err.message));
   }
 }
@@ -203,9 +204,11 @@ export default function Canvas({myref, onStatus}) {
     if (resizeObserver) resizeObserver.observe(canvas);
     const status = setInterval(() => {
       const sNow = map.serverNow();
+      const elapsed=player?Math.max(0,performance.now()-(player.skills.bonusSkillsAt||performance.now())):0;
+      const bonusSkills=player&&Array.isArray(player.skills.bonusSkills)?player.skills.bonusSkills.map(bs=>({...bs,remaining:bs.active?0:Math.max(0,(bs.remaining||0)-elapsed),activeRemaining:bs.active?Math.max(0,(bs.activeRemaining||0)-elapsed):0})):[];
       onStatus(player ? {
         name: player.name, hp: player.hp, hpmax: player.hpmax, xp: player.xp, lv: player.lv,
-        skills: skillSnapshot(player, performance.now()), direction: player.skills.direction,
+        skills: skillSnapshot(player, performance.now()), bonusSkills, direction: player.skills.direction,
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
         manualPaused: !!player.manualPaused && !map.sharedArena(player.id),

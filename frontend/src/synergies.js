@@ -398,6 +398,171 @@ const SYNERGIES = [
       },
     ],
   },
+  {
+    id: 'gambler',
+    name: '도박사',
+    summary: '운 상승 · 증강 도박 · 주사위',
+    color: '#38bdf8',
+    tiers: [2, 4, 6, 9],
+    effects: [
+      {
+        count: 2,
+        title: '행운의 시작',
+        description: '운이 10% 좋아집니다!',
+        vals: {luck: 0.1},
+      },
+      {
+        count: 4,
+        title: '승부사의 패',
+        description: '운이 15% 좋아집니다! 증강 선택 시 카드 선택지가 1장 늘어납니다.',
+        vals: {luck: 0.15, extraChoices: 1},
+      },
+      {
+        count: 6,
+        title: '황금 판돈',
+        description: '운이 20% 좋아집니다! 확률 발동과 적 처치 시 경험치 결정이 추가로 떨어지며 증강 선택마다 카드 1장을 한 번 더 다시 뽑을 수 있습니다.',
+        vals: {luck: 0.2, extraReroll: 1, dropChance: 0.2, dropXp: 6},
+      },
+      {
+        count: 9,
+        title: '운명의 주사위',
+        description: '운이 30% 좋아집니다! 15초마다 거대한 운명의 주사위를 굴려 눈(1~6)에 따른 잭팟 효과를 얻습니다.',
+        vals: {luck: 0.3, diceIntervalMs: 15000, diceDurationMs: 5000},
+      },
+    ],
+  },
+  {
+    id: 'toy',
+    name: '장난감',
+    summary: '장난감 상자 · 기믹 소환',
+    color: '#f472b6',
+    tiers: [2, 4, 6, 9],
+    effects: [
+      {
+        count: 2,
+        title: '태엽 감기',
+        description: '이동 속도가 +10%, 검 회전 속도가 +10% 증가합니다.',
+        vals: {movement: 0.1, spin: 0.1},
+      },
+      {
+        count: 4,
+        title: '장난감 상자',
+        description: '10초마다 장난감 상자가 열려 점프대·미니 팽이·폭죽 상자 중 하나를 소환하고, 4초 동안 적중 시 튕기는 장난감 충격파를 일으킵니다.',
+        vals: {intervalMs: 10000, durationMs: 4000, summonCount: 1, bouncePower: 0.65, bounceRadius: 150},
+      },
+      {
+        count: 6,
+        title: '더블 장난감',
+        description: '장난감 상자가 2종을 동시에 소환하며 장난감 기믹의 피해와 범위가 크게 증가합니다.',
+        vals: {intervalMs: 9000, durationMs: 4500, summonCount: 2, bouncePower: 0.95, bounceRadius: 190},
+      },
+      {
+        count: 9,
+        title: '놀이공원 개장',
+        description: '장난감 상자 재사용 대기시간이 7초로 줄어들며 3종을 모두 소환하고, 4초 동안 주변 적을 끌어당기는 회전목마 오라가 펼쳐집니다.',
+        vals: {intervalMs: 7000, durationMs: 4000, summonCount: 3, carouselRadius: 260, carouselPull: 340, bouncePower: 1.25},
+      },
+    ],
+  },
+  {
+    id: 'anomaly',
+    name: '변칙',
+    summary: '회피 · 글리치 잔상 · 현실 오류',
+    color: '#a855f7',
+    tiers: [2, 4, 6, 9],
+    effects: [
+      {
+        count: 2,
+        title: '오차 회피',
+        description: '회피율이 +10%, 주는 피해가 +10% 증가합니다.',
+        vals: {dodge: 0.1, damage: 0.1},
+      },
+      {
+        count: 4,
+        title: '글리치 잔상',
+        description: '6초마다 직전 검 궤적이나 스킬의 글리치 잔상이 0.8초 뒤 50% 위력으로 한 번 더 발동합니다.',
+        vals: {intervalMs: 6000, delayMs: 800, echoPower: 0.5},
+      },
+      {
+        count: 6,
+        title: '데이터 축소',
+        description: '회피율이 +20%로 증가하고, 글리치 발동 시 주변 적이 3초 동안 30% 작아지며 받는 피해가 +25% 증가합니다.',
+        vals: {dodge: 0.2, shrinkScale: 0.7, shrinkMs: 3000, vulnBonus: 0.25, shrinkRadius: 340},
+      },
+      {
+        count: 9,
+        title: '현실 글리치',
+        description: '회피율이 +30%, 글리치 잔상 주기가 4초·위력이 80%, 축소 적 받는 피해가 +40%로 강화됩니다. 12초마다 4초 동안 현실 글리치가 일어나 적이 버벅이고 중력이 왜곡되며 크기가 뒤틀리고 피아식별 오류로 적들끼리 충돌·공격 피해를 입습니다.',
+        vals: {dodge: 0.3, intervalMs: 4000, echoPower: 0.8, vulnBonus: 0.4, realityEveryMs: 12000, realityDurationMs: 4000, infightPower: 0.5},
+      },
+    ],
+  },
+  {
+    id: 'cartoon',
+    name: '만화경',
+    summary: '밀쳐내기 · 모루 · 만화 피버',
+    color: '#fb923c',
+    tiers: [2, 4, 6, 9],
+    effects: [
+      {
+        count: 2,
+        title: '과장된 타격',
+        description: '밀쳐내기 강도가 +15%, 검 피해가 +10% 증가합니다.',
+        vals: {knockback: 0.15, swordDamage: 0.1},
+      },
+      {
+        count: 4,
+        title: '거대 모루',
+        description: '15회 적중마다 대상 머리 위에 거대한 모루가 떨어져 큰 피해와 2초 기절을 줍니다.',
+        vals: {hits: 15, anvilPower: 2.0, stunMs: 2000, bossSlowMs: 2000},
+      },
+      {
+        count: 6,
+        title: '만화 충돌',
+        description: '밀쳐내기 강도가 +50%로 증가합니다. 모루 착지 시 주변에 작은 광역 피해와 넉백 충격파가 퍼지며, 밀려난 적이 벽이나 다른 적과 부딪히면 2차 만화 폭발과 1.5초 35% 둔화가 일어납니다.',
+        vals: {knockback: 0.5, aoeRadius: 175, aoePower: 0.55, aoePush: 720, crashRadius: 140, crashPower: 1.0, crashSlow: 0.65, crashSlowMs: 1500},
+      },
+      {
+        count: 9,
+        title: '만화 피버',
+        description: '20초마다 3.5초 동안 만화 피버가 발동해 접촉 피해를 받지 않고 부딪힌 적을 강하게 튕겨내며 이동 경로에 폭죽과 모루가 떨어집니다.',
+        vals: {feverEveryMs: 20000, feverDurationMs: 3500, feverPush: 1100, feverDropMs: 450},
+      },
+    ],
+  },
+  {
+    id: 'stacking',
+    name: '축적',
+    summary: '스택 가속 · 상한 확장',
+    color: '#22c55e',
+    tiers: [2, 4, 6, 9],
+    effects: [
+      {
+        count: 2,
+        title: '빠른 축적',
+        description: '모든 증강의 스택이 15% 더 빨리 쌓입니다.',
+        vals: {rate: 0.15},
+      },
+      {
+        count: 4,
+        title: '가속 축적',
+        description: '모든 증강의 스택이 30% 더 빨리 쌓입니다.',
+        vals: {rate: 0.3},
+      },
+      {
+        count: 6,
+        title: '한계 돌파',
+        description: '모든 증강의 스택이 50% 더 빨리 쌓이고, 스택 최대 상한이 1.3배가 됩니다.',
+        vals: {rate: 0.5, capMult: 1.3},
+      },
+      {
+        count: 9,
+        title: '만개한 축적',
+        description: '모든 증강의 스택이 100% 더 빨리 쌓이고, 스택 최대 상한이 2배가 되며 최대치에 도달한 증강 1개당 전체 피해가 +5% 증가합니다.',
+        vals: {rate: 1.0, capMult: 2.0, fullBonusPerAug: 0.05},
+      },
+    ],
+  },
 ];
 
 const SYNERGY_MAP = {};
@@ -409,9 +574,9 @@ const SYNERGY_TAGS = {
     'critEdge', 'keenEye', 'heavyCrit', 'critTip', 'critThrust',
     'critHeal', 'critChain', 'critExecute', 'critShock', 'critBurst',
     'critLord', 'critConversion', 'relentless', 'resonanceSatellite', 'overCrit',
-    'critStreak', 'critChainBlast', 'deadlyReflect', 'frostShatter', 'critBlessing',
+    'critStreak', 'critChainBlast', 'deadlyReflect', 'frostShatter', 'critBlessing', 'superCrit',
     'teleportStrike', 'critLotto', 'critJackpot', 'weakSpot', 'critInversion',
-    'rapierForm', 'shadowTwinBlade', 'critRhythmCross',
+    'rapierForm', 'shadowTwinBlade', 'critRhythmCross', 'jackpotOverdrive', 'persistentAim',
   ].join(' '),
 
   swordResonance: [
@@ -485,7 +650,7 @@ const SYNERGY_TAGS = {
     'fortress', 'rpsSword', 'weaponThief', 'rapierForm', 'whipBlade',
     'halfGreatsword', 'antennaBlade', 'shotAbsorbBlade', 'bloodSword', 'legendarySword',
     'bladeEdgeConvert', 'sizeSteal', 'giantPad', 'iaidoSpiritBomb', 'fixedGiantBlade',
-    'twinBladeMerge', 'chargedSlam', 'doubleTremor',
+    'twinBladeMerge', 'chargedSlam', 'doubleTremor', 'doubleOrNothing',
   ].join(' '),
 
   demolitionist: [
@@ -543,7 +708,7 @@ const SYNERGY_TAGS = {
     'superconductReact', 'absoluteZero', 'elementReverse', 'invulnBell', 'wallRebound',
     'allyStake', 'shadowTrap', 'wallLaunch', 'horizon', 'wallImpact',
     'boomerangDrag', 'reverseConfuse', 'parryTaunt', 'decoyTurret', 'boomerangPull',
-    'slamPullRim', 'slamInterrupt', 'crescent',
+    'slamPullRim', 'slamInterrupt', 'crescent', 'russianNeedles',
   ].join(' '),
 
   resolve: [
@@ -560,7 +725,7 @@ const SYNERGY_TAGS = {
     'glance', 'shards', 'thornCloak', 'sanctuary', 'fortress',
     'revengeBlade', 'grudge', 'anchorWeight', 'magicalGirl', 'shieldSatellite',
     'contactCounterBlade', 'shotTreason', 'trapReversal', 'invulnBell', 'cloneSwap',
-    'fillGap',
+    'fillGap', 'bluffGuard',
   ].join(' '),
 
   immortal: [
@@ -572,6 +737,62 @@ const SYNERGY_TAGS = {
     'sanctuary', 'timeShell', 'lifeAnchor', 'oath', 'secondDawn',
     'causalKnot', 'dawnForge', 'timeLoop', 'luckySeven', 'monsterPacman',
     'treasureMap', 'bloodAltar', 'healerSteal', 'campfire',
+  ].join(' '),
+
+  gambler: [
+    'doubleCast', 'gamblerSword', 'skillEcho', 'singleFocus', 'dice',
+    'fateScale', 'luckySeven', 'superCrit', 'doomRoulette', 'cooldownDecor',
+    'bossSummonTicket', 'augmentCopier', 'gamblerChest', 'rpsSword', 'fireworkBlade',
+    'gravityToy', 'gemcutter', 'bossOnePlusOne', 'mysteryBoxAddict', 'critLotto',
+    'deathAuction', 'vendingMachine', 'critJackpot', 'diceSword', 'allIn',
+    'xpGamble', 'allOrNothing', 'randomAugmentTrial', 'skillRoulette', 'oneShotDuel',
+    'phoenixFeather', 'riskyGamble', 'spellSwapper', 'buffRoulette', 'bloodLottery',
+    'fateCoin', 'chaosBlade', 'rainbowKing',
+    'bluffGuard', 'scratchTicket', 'russianNeedles', 'doubleOrNothing', 'wildBoomerang',
+    'slotMachine', 'goldenCoinFlip', 'cursedDice', 'highRoller', 'wildCardSpell',
+    'casinoRoyale', 'jackpotOverdrive', 'mysteryTicket', 'luckyReroll', 'augmentReforge',
+    'blackMarketBundle', 'prismaticPouch', 'silverAlchemy', 'gamblerChoice', 'goldenSack',
+    'forbiddenBox', 'tableFlip',
+  ].join(' '),
+
+  toy: [
+    'rpsSword', 'fireworkBlade', 'gravityToy', 'top', 'rootedTop',
+    'fidgetSpinner', 'merryGoRound', 'jumpPad', 'giantPad', 'iceSlide',
+    'ringMiniGame', 'floorDrawing', 'bowlingBall', 'blinkPinball', 'boomerangPingPong',
+    'knockbackBilliards', 'deathDomino', 'sawSkate', 'discoBall', 'windupClockBlade',
+    'metronomeBlade', 'trojanHorse', 'workshopHeart', 'snowmanRoll', 'snowballSword',
+    'rubberBlade', 'tipFishing', 'treasureMap',
+  ].join(' '),
+
+  anomaly: [
+    'bossOnePlusOne', 'eraserSword', 'bladeCloneBug', 'copyPaste', 'hpSwap',
+    'invertedControls', 'speedSwitch', 'xpBomb', 'monsterPacman', 'pacifistCounter',
+    'bossTransform', 'miniBoss', 'enemyShrinker', 'lilliput', 'brobdingnag',
+    'antBody', 'invisibleGiantBlade', 'bodyBlade', 'bladeWalk', 'screenSword',
+    'mirrorRoom', 'mirrorGiant', 'zeroGravitySpin', 'turretRebellion', 'allSwords',
+    'planetSystem',
+  ].join(' '),
+
+  cartoon: [
+    'vendingMachine', 'rainbowKing', 'fanBlade', 'chainsawMode', 'laserPointer',
+    'antennaBlade', 'clockHands', 'energyDrink', 'damagePiggyBank', 'anvilDrop',
+    'giantBoulder', 'ufoAbduct', 'catPunch', 'catSpirit', 'dogWalk',
+    'hornetNest', 'wormMarch', 'giantCactus', 'magicalGirl', 'iaidoSpiritBomb',
+    'elasticArm', 'spaceDefense', 'danceTime', 'miniBossFriend', 'miniMe',
+    'ghostFleet', 'bombCourier', 'scarecrowParty', 'goblinClub', 'magnetMan',
+    'rainbowPrismBlade',
+  ].join(' '),
+
+  stacking: [
+    'fidgetSpinner', 'snowballSword', 'eraserSword', 'enemyShrinker', 'antennaBlade',
+    'damagePiggyBank', 'bloodiedBlade', 'bloodlust', 'spoils', 'comboRhythm',
+    'accelPedal', 'bladeExtend', 'bladeHone', 'isolation', 'sustainedFire',
+    'bossPunch', 'giantEvolution', 'creatorGift', 'collectorDream', 'goldSupremacy',
+    'damageCompound', 'delayStamp', 'shotAbsorbBlade', 'zigzagRun', 'circleMove',
+    'holdBreath', 'bloodFuelOverdrive', 'growingTwinBlades', 'returnStrike', 'embeddedNeedles',
+    'sawBleed', 'parryRage', 'parryPayback', 'parryPro', 'oathReturn',
+    'dawnForge', 'wallBank', 'accelBurst', 'shieldBreaker', 'overhealShield',
+    'persistentAim', 'risingFervor',
   ].join(' '),
 };
 

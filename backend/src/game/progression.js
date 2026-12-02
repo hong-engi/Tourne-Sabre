@@ -12,7 +12,7 @@ function isStealthed(p, now = Date.now()) {
   return Boolean(p && (p.stealthUntil || 0) > now);
 }
 
-function playerPublic(p, now = Date.now()) {
+function playerPublic(p, now = Date.now(), debuffs) {
   if (!p) return null;
   return {
     _id: p._id,
@@ -36,10 +36,11 @@ function playerPublic(p, now = Date.now()) {
     bossBuff: (p.bossBuffUntil || 0) > now,
     invulnerable: (p.invulnerableUntil || 0) > now,
     poisoned: (p.poisonUntil || 0) > now,
+    ...(debuffs?{debuffs}:{}),
   };
 }
 
-function playerRecord(p) {
+function playerRecord(p, debuffs) {
   if (!p) return null;
   return {
     _id: p._id,
@@ -59,6 +60,7 @@ function playerRecord(p) {
     lostAugments: p.lostAugments || [],
     augmentOffer: p.augmentOffer,
     bonusAugments: p.bonusAugments || 0,
+    lastAugmentGrant: p.lastAugmentGrant || null,
     mode: p.mode || 'pve',
     easy: !!p.easy,
     stealthUntil: p.stealthUntil || 0,
@@ -69,6 +71,7 @@ function playerRecord(p) {
     poisonUntil: p.poisonUntil || 0,
     slowUntil: p.slowUntil || 0,
     slowFactor: p.slowFactor || 1,
+    ...(debuffs!==undefined?{debuffs}:{}),
     physicsSeq: p.physicsSeq,
     physicsX: p.physicsX,
     physicsY: p.physicsY,
@@ -161,6 +164,20 @@ function syncSync(body) {
   return ensureOfferSync(p._id);
 }
 
+function pickRandomAugment(p, tier, excludeSet) {
+  const owned = p.augments || [];
+  const k = kit(p);
+  const pool = rules.AUGMENTS.filter(a => a.tier === tier && (!excludeSet || !excludeSet.has(a.id)) && rules.available(a, owned, k));
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)].id;
+}
+
+function nextTierUp(tier) {
+  const order = ['silver', 'gold', 'prismatic', 'transcendent'];
+  const idx = order.indexOf(tier);
+  return idx >= 0 && idx < order.length - 1 ? order[idx + 1] : 'transcendent';
+}
+
 function chooseSync(id, augment) {
   const raw = playerdb.get(id);
   if (raw && raw.mode === 'pvp') {
@@ -172,10 +189,32 @@ function chooseSync(id, augment) {
     throw new Error('지금 제시된 증강 중에서 골라 주세요.');
   }
   const prevHpmax = p.hpmax;
+  const offerTier = p.augmentOffer.tier || 'silver';
   const ability = p.augmentOffer.acquisitions?.[augment];
   const acquired = ability && rules.acquireAbility(kit(p), p.augments, ability);
-  p.skippedAugments = [...new Set([...(p.skippedAugments || []), ...p.augmentOffer.options.filter(aid => aid !== augment && !String(aid).startsWith(rules.LEARN_PREFIX))])];
-  p.augments = [...p.augments, augment];
+  p.skippedAugments = [...new Set([...(p.skippedAugments || []), ...p.augmentOffer.options.filter(aid => aid !== augment && aid !== rules.GAMBLER_HIDDEN_ID && !String(aid).startsWith(rules.LEARN_PREFIX))])];
+  const grantAdded = [];
+  const grantReplaced = [];
+  if (augment === rules.GAMBLER_HIDDEN_ID) {
+    const exclude = new Set([rules.GAMBLER_HIDDEN_ID]);
+    const targetTier = offerTier === 'transcendent' ? 'transcendent' : nextTierUp(offerTier);
+    const first = pickRandomAugment(p, targetTier, exclude);
+    if (first) {
+      p.augments = [...p.augments, first];
+      grantAdded.push(first);
+      exclude.add(first);
+    }
+    if (offerTier === 'transcendent') {
+      const bonusGold = pickRandomAugment(p, 'gold', exclude);
+      if (bonusGold) {
+        p.augments = [...p.augments, bonusGold];
+        grantAdded.push(bonusGold);
+        p.bonusAugments = (p.bonusAugments || 0) + 1;
+      }
+    }
+  } else {
+    p.augments = [...p.augments, augment];
+  }
   if (acquired) {
     p.loadout = acquired.skills;
     p.spells = acquired.spells;
@@ -197,6 +236,129 @@ function chooseSync(id, augment) {
       p.augments = [...owned, pick];
       p.bonusAugments = (p.bonusAugments || 0) + 1;
     }
+  }
+  const luck = rules.modifiers(p.augments).luck || 0;
+  if (augment === 'mysteryTicket') {
+    const v = V.mysteryTicket;
+    const pC = Math.min(0.6, v.prismaticChance * (1 + luck));
+    const gC = Math.min(0.7, v.goldChance * (1 + luck * 0.5));
+    const r = Math.random();
+    const tier = r < pC ? 'prismatic' : r < pC + gC ? 'gold' : 'silver';
+    const pick = pickRandomAugment(p, tier);
+    if (pick) {
+      p.augments = [...p.augments, pick];
+      p.bonusAugments = (p.bonusAugments || 0) + 1;
+      grantAdded.push(pick);
+    }
+  } else if (augment === 'blackMarketBundle') {
+    const v = V.blackMarketBundle;
+    const gC = Math.min(0.8, v.goldChance * (1 + luck));
+    for (let i = 0; i < v.count; i++) {
+      const tier = Math.random() < gC ? 'gold' : 'silver';
+      const pick = pickRandomAugment(p, tier);
+      if (!pick) break;
+      p.augments = [...p.augments, pick];
+      p.bonusAugments = (p.bonusAugments || 0) + 1;
+      grantAdded.push(pick);
+    }
+  } else if (augment === 'prismaticPouch') {
+    const pick = pickRandomAugment(p, 'prismatic');
+    if (pick) {
+      p.augments = [...p.augments, pick];
+      p.bonusAugments = (p.bonusAugments || 0) + 1;
+      grantAdded.push(pick);
+    }
+  } else if (augment === 'goldenSack') {
+    for (let i = 0; i < V.goldenSack.count; i++) {
+      const pick = pickRandomAugment(p, 'gold');
+      if (!pick) break;
+      p.augments = [...p.augments, pick];
+      p.bonusAugments = (p.bonusAugments || 0) + 1;
+      grantAdded.push(pick);
+    }
+  } else if (augment === 'forbiddenBox') {
+    const pick = pickRandomAugment(p, 'transcendent');
+    if (pick) {
+      p.augments = [...p.augments, pick];
+      p.bonusAugments = (p.bonusAugments || 0) + 1;
+      grantAdded.push(pick);
+    }
+  } else if (augment === 'augmentReforge') {
+    const indices = [];
+    p.augments.forEach((aid, idx) => {
+      if (aid === 'augmentReforge' || String(aid).startsWith(rules.LEARN_PREFIX)) return;
+      const a = rules.AUGMENTS.find(x => x.id === aid);
+      if (a && a.tier !== 'transcendent') indices.push(idx);
+    });
+    const picks = [];
+    while (picks.length < V.augmentReforge.count && indices.length) {
+      picks.push(indices.splice(Math.floor(Math.random() * indices.length), 1)[0]);
+    }
+    const nextOwned = p.augments.slice();
+    for (const idx of picks) {
+      const oldId = nextOwned[idx];
+      const oldTier = (rules.AUGMENTS.find(x => x.id === oldId) || {}).tier || 'silver';
+      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier));
+      if (newId) {
+        nextOwned[idx] = newId;
+        grantReplaced.push(oldId);
+        grantAdded.push(newId);
+      }
+    }
+    p.augments = nextOwned;
+  } else if (augment === 'silverAlchemy') {
+    const indices = [];
+    p.augments.forEach((aid, idx) => {
+      if (String(aid).startsWith(rules.LEARN_PREFIX)) return;
+      const a = rules.AUGMENTS.find(x => x.id === aid);
+      if (a && a.tier === 'silver') indices.push(idx);
+    });
+    if (indices.length > 0) {
+      const nextOwned = p.augments.slice();
+      for (const idx of indices) {
+        const oldId = nextOwned[idx];
+        const newId = pickRandomAugment({ ...p, augments: nextOwned }, 'gold');
+        if (newId) {
+          nextOwned[idx] = newId;
+          grantReplaced.push(oldId);
+          grantAdded.push(newId);
+        }
+      }
+      p.augments = nextOwned;
+    } else {
+      const pick = pickRandomAugment(p, 'prismatic');
+      if (pick) {
+        p.augments = [...p.augments, pick];
+        p.bonusAugments = (p.bonusAugments || 0) + 1;
+        grantAdded.push(pick);
+      }
+    }
+  } else if (augment === 'tableFlip') {
+    const indices = [];
+    p.augments.forEach((aid, idx) => {
+      if (aid === 'tableFlip' || String(aid).startsWith(rules.LEARN_PREFIX)) return;
+      indices.push(idx);
+    });
+    const count = Math.round(indices.length * V.tableFlip.ratio);
+    const picks = [];
+    while (picks.length < count && indices.length) {
+      picks.push(indices.splice(Math.floor(Math.random() * indices.length), 1)[0]);
+    }
+    const nextOwned = p.augments.slice();
+    for (const idx of picks) {
+      const oldId = nextOwned[idx];
+      const oldTier = (rules.AUGMENTS.find(x => x.id === oldId) || {}).tier || 'silver';
+      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier), new Set([oldId]));
+      if (newId) {
+        nextOwned[idx] = newId;
+        grantReplaced.push(oldId);
+        grantAdded.push(newId);
+      }
+    }
+    p.augments = nextOwned;
+  }
+  if (grantAdded.length || grantReplaced.length) {
+    p.lastAugmentGrant = { at: Date.now(), source: augment, added: grantAdded, replaced: grantReplaced };
   }
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
   const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax;

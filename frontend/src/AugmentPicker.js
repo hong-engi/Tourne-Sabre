@@ -5,7 +5,9 @@ import SynergyIcon from './synergyArt';
 const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
-const find=id=>AUGMENTS.find(a=>a.id===id);
+const find=id=>id===rules.GAMBLER_HIDDEN_ID
+  ? {id,tier:'prismatic',name:'미지의 카드',description:'현재 제안보다 한 단계 높은 무작위 증강 1개를 얻습니다(초월 제안에서는 무작위 초월 1개와 무작위 골드 1개).'}
+  : AUGMENTS.find(a=>a.id===id);
 const synergiesFor=id=>synergiesOf(id).map(sid=>SYNERGY_MAP[sid]).filter(Boolean);
 const unknownCard=(id,tier)=>({id,tier,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});
 const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
@@ -353,16 +355,18 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     if(pos)setSkillTip({def,isAcquire,color,...pos});
   }
   function renderChoices(row){
-    return <div className="augment-offer" style={{'--columns':Math.min(row.length,4)}}>{row.map(({id,index,acquisition})=>{
+    return <div className="augment-offer" style={{'--columns':Math.min(row.length,5)}}>{row.map(({id,index,acquisition})=>{
+      const isHidden=id===rules.GAMBLER_HIDDEN_ID;
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
-      return <div className="augment-choice" key={id}>
-        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} disabled={busy} showTier={mixed}
+      const upgraded=offer.upgradedIndex===index;
+      return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}`} key={id}>
+        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} disabled={busy} showTier={mixed||upgraded}
           onClick={()=>run(()=>onChoose(id))}
           onSkillHover={handleSkillHover}
           onSkillLeave={()=>setSkillTip(null)}
           onSkillOpen={(def,isAcquire,color)=>setSkillModal({def,isAcquire,color})}/>
-        <button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
-          title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>
+        {!isHidden&&<button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
+          title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
       </div>;
     })}</div>;
   }

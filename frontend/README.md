@@ -2,7 +2,7 @@
 
 React canvas arena with server-managed AI opponents. Commands below run from the repository root.
 
-Pixel artwork follows the [ImageGen → Pixel Art Fixer → 16 colors → direct pixel cleanup workflow](../PIXEL_ART_WORKFLOW.md). Codex finishes blade tips, outlines, gaps, and overlaps with localized pixel edits before checking the actual game size. The guide covers source preservation, conversion commands, and integration. The [16 skill/spell icons](art-source/skill-icons/README.md) include retained sources, prompts, conversion metadata, and a HUD-size preview.
+Pixel artwork follows the [ImageGen → Pixel Art Fixer → 16 colors → direct pixel cleanup workflow](../docs/PIXEL_ART_WORKFLOW.md). Codex finishes blade tips, outlines, gaps, and overlaps with localized pixel edits before checking the actual game size. The guide covers source preservation, conversion commands, and integration. The [16 skill/spell icons](art-source/skill-icons/README.md) include retained sources, prompts, conversion metadata, and a HUD-size preview.
 
 ## Run locally
 

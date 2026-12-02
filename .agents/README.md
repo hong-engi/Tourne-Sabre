@@ -1,6 +1,6 @@
 # Tourne-Sabre Agent Customizations
 
-Project-level Antigravity customizations derived from `AGENTS.md` and `PIXEL_ART_WORKFLOW.md`.
+Project-level Antigravity customizations derived from `AGENTS.md` and `docs/PIXEL_ART_WORKFLOW.md`.
 
 ## Rules
 - `AGENTS.md` (repo root): Main repository guidelines.
@@ -8,8 +8,8 @@ Project-level Antigravity customizations derived from `AGENTS.md` and `PIXEL_ART
 - `backend/AGENTS.md`: Scoped backend conventions, Node tests, `supervisor.js` restart behavior, and MongoDB/data safety.
 
 ## Skills (`.agents/skills/`)
-- `feedback-workflow`: Applying `tools/feedback/feedback.json`, updating `gameRules.js`/`skillBook.js`, Korean descriptions, `AUGMENT.md`, `index.html` previews, and tests.
-- `enemy-lab-workflow`: Applying `ENEMY_NOTES.json`, updating `bestiary.js`/`enemies.js`/`mapdraw.js`/`enemyArt.js`/`enemyNames.js`, `ENEMIES.md`, `?lab` verification, and tests.
+- `feedback-workflow`: Applying `tools/feedback/feedback.json`, updating `gameRules.js`/`skillBook.js`, Korean descriptions, `docs/AUGMENT.md`, `index.html` previews, and tests.
+- `enemy-lab-workflow`: Applying `ENEMY_NOTES.json`, updating `bestiary.js`/`enemies.js`/`mapdraw.js`/`enemyArt.js`/`enemyNames.js`, `docs/ENEMIES.md`, `?lab` verification, and tests.
 - `pixel-art-workflow`: ImageGen → Pixel Art Fixer → ≤16 colors → localized pixel cleanup → `skillIconOutline.js` & display-size verification.
 - `verify-and-build`: Running frontend Jest tests, backend Node tests, and checking the production build.
 

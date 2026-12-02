@@ -21,12 +21,37 @@ export function slotView(spec,paused){
   return {state,charged,charging,progress,timer,blocked,recharge,cooldown,remaining,active};
 }
 
+const BONUS_GLYPHS={
+  toy:'★',dice:'◈',glitch:'⚡',error:'!',fever:'✦',resonance:'❖',summon:'◎',spin:'↻',titan:'▲',dominate:'▼',shield:'⛨',
+};
+
+export function BonusSkillBar({bonusSkills,paused}){
+  const list=bonusSkills||[];
+  if(!list.length)return null;
+  return <div className="bonus-skill-bar" aria-label="시너지 발동 스킬">
+    {list.map(bs=>{
+      const state=paused?'paused':bs.active?'active':bs.remaining>0?'cooldown':'ready';
+      const timer=bs.active?`${(bs.activeRemaining/1000).toFixed(1)}s`:bs.remaining>0?`${Math.ceil(bs.remaining/1000)}`:null;
+      const progress=bs.active?Math.max(0,Math.min(1,(bs.activeRemaining||0)/(bs.duration||1))):bs.remaining>0?Math.max(0,Math.min(1,1-(bs.remaining||0)/(bs.cooldown||1))):1;
+      const tipId=`bonus-skill-tip-${bs.id}`;
+      return <div key={bs.id} className={`bonus-skill-slot bonus-skill-${state}`} style={{'--bonus-color':bs.color||'#7dd3fc'}} role="group" tabIndex={0} aria-label={bs.name} aria-describedby={tipId}>
+        <span className="bonus-skill-glyph" aria-hidden="true">{BONUS_GLYPHS[bs.icon]||'◆'}</span>
+        {timer&&<span className="bonus-skill-timer">{timer}</span>}
+        <span className="bonus-skill-track" aria-hidden="true"><span style={{width:`${progress*100}%`}}/></span>
+        <SkillTooltip id={tipId} description={`${bs.name}: ${bs.description}`} cooldown={bs.cooldown}/>
+      </div>;
+    })}
+  </div>;
+}
+
 // Skills are passive tiles. Spell buttons remain available for manual casting
 // while enabled auto-cast spells are marked directly on their slot.
-export default function SkillBar({skills,onActivate,paused,autoCast}){
+export default function SkillBar({skills,bonusSkills,onActivate,paused,autoCast}){
   const list=skills||[];
   const main=list.filter(s=>!s.spell),spells=list.filter(s=>s.spell);
-  return <section className="skill-bar" aria-label="전투 스킬">
+  return <div className="skill-bar-stack">
+    <BonusSkillBar bonusSkills={bonusSkills} paused={paused}/>
+    <section className="skill-bar" aria-label="전투 스킬">
     {main.map(spec=>{
       const v=slotView(spec,paused),tooltipId=`skill-tooltip-${spec.code}`;
       const label=v.state==='paused'?'일시 정지':v.state==='active'?'발동 중':v.state==='cooldown'?'재사용 대기':'자동 시전 대기';
@@ -56,5 +81,6 @@ export default function SkillBar({skills,onActivate,paused,autoCast}){
         </button>
       </span>;
     })}
-  </section>;
+  </section>
+  </div>;
 }

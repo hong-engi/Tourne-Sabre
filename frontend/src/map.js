@@ -296,6 +296,7 @@ class MapState {
     player.bonusAugments=Math.max(previousBonus,Number(row.bonusAugments)||0);
     if(player.bonusAugments>previousBonus&&player.mode!=='pvp')player.augmentMenuAt=performance.now()+800;
     if(row.mode){
+      if(row.mode!==player.mode)player.debuffs=null;
       player.mode=row.mode;
       if(row.mode==='pvp'){player.augmentMenuOpen=false;player.manualPaused=false;player.augmentPaused=false;}
     }
@@ -307,6 +308,7 @@ class MapState {
     player.poisonUntil=row.poisonUntil||0;
     player.slowUntil=row.slowUntil||0;
     player.slowFactor=row.slowFactor||1;
+    if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
   async addPlayer(player){
     this.activePlayer=player;

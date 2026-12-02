@@ -7,6 +7,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | Tab | URL (dev server `:3000`) | Shows |
 | --- | --- | --- |
 | 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI; 정렬 보스 컨셉 groups them by boss theme (boss, elite, theme enemies), 목록 shows a flat list |
+| 플레이어 | `/?lab&tab=player` | live training ground with editable `PLAYER_BASE` stats (`hp`, `hpPerLevel`, `damage`, `damagePerLevel`, `moveAccel`, `swSpeedDeg`, `swLength`, `swWidth`, `bladeGap`, `r`, `knockback`) saved directly to `frontend/src/gameRules.js` (`PlayerLab.js`) |
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
 | 증강 | `/?lab&tab=augment&item=<id>` | every augment; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 강화 단계, and an opened augment lists 연관 증강 |
@@ -37,8 +38,10 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 ### Routes (`/lab/...`)
 
 - Enemies: `GET /types`, `PUT /types/:type` (body `{key, value}`), `GET /state?types=a,b&attack=1&still=1`, `POST /step/:type` (directly controlled knight), `POST /reset/:type`, `GET /notes`, `PUT /notes/:type`.
+- Player: `GET /player`, `PUT /player` (body `{key, value}`) reads/writes `PLAYER_BASE` in `frontend/src/gameRules.js`.
 - Codex: `POST /codex/:id/step` (body: knight pose, `poses`, `bursts`, `skillState`, `hp`, `setup`, `spellCasts`), `POST /codex/:id/reset`, `GET /feedback`, `PUT /feedback/:id`.
-- Tooltip: `PUT /description/:id` (body `{text, name}`) rewrites the `description:'…'` literal in `gameRules.js`/`skillBook.js`; `name` disambiguates colliding ids such as `reverse`.
+- Names: `PUT /name/:section/:id` (body `{name}`) saves the display name to `enemyNames.js`, `gameRules.js`, or `skillBook.js`.
+- Tooltip: `PUT /description/:id` (body `{text, section}`) rewrites the description in `gameRules.js` or `skillBook.js`. The section disambiguates IDs such as `reverse`.
 - Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
 - Augment drafts: `GET /augment-ideas`, `PUT /augment-ideas/:id` (body: any of `effect`, `feedback`, `tier`, `status`, `reviewed`).
 - `POST /augment-ideas/delete` (body `{ids}`) removes drafts and returns `{removed}`; `POST /augment-ideas/restore` (body `{removed}`) puts them back.
@@ -57,7 +60,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 ## Trigger situations (`codexScenario.js`)
 
-Some effects only appear under a condition. `scenarioFor` builds that condition from the description text and from `OVERRIDES`. Open **훈련장 상황** over the map for augments or in the sidebar for skills and spells to change these conditions.
+Some effects only appear under a condition. `scenarioFor` builds that condition from the description text and from `OVERRIDES`. Open **훈련장 상황** over the map to change these conditions.
 
 | Key | What the training ground does |
 | --- | --- |
@@ -78,7 +81,9 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 2. If it needs a condition the description regex does not catch, add an `OVERRIDES` entry.
 3. If it needs a condition that does not exist yet, add a new `SITUATIONS` key. Wire it through `setupFrom` in `CodexLab.js` and `cleanSetup`/`spawnPack` in `lab.js`.
 
-## Editing tooltips
+## Editing names and tooltips
+
+In the local Lab, open a monster, skill, spell, or augment and click the pencil next to its name. Press Enter or click **이름 저장** to save, and press Esc to cancel. The new name is saved in the game source. A legacy skill acquisition card (`learn_…`) shares its name with the skill it grants.
 
 Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened skill/spell/augment, click the description in the side panel to edit it. Shift+Enter inserts a line break, and Enter saves the text with its line breaks in the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities). Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
 
@@ -86,7 +91,7 @@ Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In 
 
 In an opened monster, edit health, speed, XP, contact damage, and radius in **능력치 · 피격 통계**. Enter or leaving the field saves directly to the type's definition in `enemies.js` or `bestiary.js`. Esc restores the last saved value. Combat uses the updated stats after the backend restarts.
 
-The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric array entries, and degree values written as `number*R` inside that item's source literal (`GET /lab/coeffs/:id?name=`, `PUT /lab/coeffs/:id` with `{name, index, value}`), skipping card-only `preview` sketches. Enter writes the number straight into `gameRules.js`/`skillBook.js`; entries built with `U()`/`T()`/`X()`/`C()` helpers are found too. Server-side effects apply after the backend restarts. The Lab still bypasses cooldowns during training. Tooltip numbers are separate text and must be matched by hand.
+The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric array entries, and degree values written as `number*R` inside that item's source literal (`GET /lab/coeffs/:id?section=`, `PUT /lab/coeffs/:id` with `{section, index, value}`), skipping card-only `preview` sketches. Enter writes the number straight into `gameRules.js`/`skillBook.js`. Entries built with `U()`/`T()`/`X()`/`C()`/`Cx()` helpers are found too. Server-side effects apply after the backend restarts. The Lab still bypasses cooldowns during training. Tooltip numbers are separate text and must be matched by hand.
 
 - Augment-only numbers live in the augment's `vals:{...}` and are read through `AUGMENT_VALS` in `modifiers()` (`v(id).key`, `cut(id)` for stacking cooldown cuts). When adding an augment or moving a hard-coded constant, put it in `vals` so the Lab can edit it.
 - Every cooldown reduction is `cooldownCut` (`.2` = 20% shorter, matching the tooltip's “20% 감소”), in augment `vals` and in skill `patch` alike; a stacking augment applies it once per stack. Don't add multiplier-style cooldown keys.
@@ -120,7 +125,7 @@ The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric a
   - Update the tests and `AUGMENT.md`.
 - Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Skill/spell/augment feedback that was applied and verified is deleted from `tools/feedback/feedback.json` too ([MEMO.md](MEMO.md) “수정 후 삭제”); unresolved text stays verbatim.
 - **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically. Check it there before calling it done.
-- **New skill, spell or augment:** it appears in its tab automatically. Follow the [player-facing description rules](AGENTS.md#skill-spell-and-augment-descriptions) and check its effect in the training ground.
+- **New skill, spell or augment:** it appears in its tab automatically. Follow the [player-facing description rules](../AGENTS.md#skill-spell-and-augment-descriptions) and check its effect in the training ground.
 
 ## Verifying Lab changes
 

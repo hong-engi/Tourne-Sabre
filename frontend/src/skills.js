@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {AUGMENT_VALS:V,holdBreathLength,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,holdBreathLength,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
@@ -20,10 +20,10 @@ export const isSkillCode=code=>typeof code==='string'&&(code.startsWith(SKILL_CO
 export const Q_SPIN_MS=skillDef('reverse').duration;
 export const CLONE_MS=2000;
 // Keep the blade's inner end a fixed gap off the body, so a longer blade only reaches farther out.
-export const BLADE_GAP=15;
-export const bladeOrbit=h=>BLADE_GAP+h/2;
+export const BLADE_GAP=PLAYER_BASE.bladeGap;
+export const bladeOrbit=h=>PLAYER_BASE.bladeGap+h/2;
 // Base (unbuffed) player sword size; every length/width bonus multiplies it.
-export const BASE_SWORD_W=44,BASE_SWORD_H=110;
+export const BASE_SWORD_W=PLAYER_BASE.swWidth,BASE_SWORD_H=PLAYER_BASE.swLength;
 function boomerangPlace(player,b,t,mod) {
   const k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?b.from:player.pos;
   let x=base.x+(b.apex.x-base.x)*k,y=base.y+(b.apex.y-base.y)*k;
@@ -189,17 +189,12 @@ function swordTuning(player,mod,s,now,speed) {
     if (gap<v.sideRange) t.width*=1+v.width;
   }
   if (own.mercuryBlade) {
-    const v=V.mercuryBlade,n=Math.max(1,Math.round((v.max-v.min)/v.step)),k=Math.floor(now/v.stepMs)%(2*n);
-    t.length*=1+v.min+(k<n?k:2*n-k)*v.step;
+    const v=V.mercuryBlade,phase=(now%v.periodMs)/v.periodMs,tri=phase<.5?phase*2:(1-phase)*2;
+    t.length*=v.min+(v.max-v.min)*tri;
   }
   if (own.reversedSize) t.length*=1+V.reversedSize.length*Math.max(0,Math.min(1,1-(player.hp||0)/(player.hpmax||100)));
   if (own.bladeExtend) t.length*=1+V.bladeExtend.length*(s.bladeExtend||[]).filter(until=>until>now).length;
-  if (own.bladeHone) {
-    const v=V.bladeHone;
-    if (!s.honeAt) s.honeAt=now+v.intervalMs;
-    while (now>=s.honeAt&&(s.honeCount||0)<v.max) {s.honeCount=(s.honeCount||0)+1;s.honeAt+=v.intervalMs;}
-    t.length*=1+v.length*(s.honeCount||0);
-  }
+  if (own.bladeHone) t.length*=1+V.bladeHone.perBoss*(s.honeBossKills||0);
   if (own.meteorBlade) {
     if ((now<(s.until.dash||0)&&!!s.dash)||!!(s.book&&s.book.moves)) s.meteorUntil=now+V.meteorBlade.tailMs;
     if (now<(s.meteorUntil||0)) t.length*=1+V.meteorBlade.length;
@@ -696,6 +691,10 @@ export function addBloodiedBladeKills(player,count,now) {
   const stacks=(s.bloodiedBlade||[]).filter(until=>until>now);
   s.bloodiedBlade=stacks.concat(Array(Math.min(count,v.maxStacks)).fill(now+v.durationMs)).slice(-v.maxStacks);
 }
+export function noteBossKill(player) {
+  if (!player||!player.skills) return;
+  player.skills.honeBossKills=(player.skills.honeBossKills||0)+1;
+}
 // The extra swords that augments move off the shared ring: a giant one, four fixed ones,
 // one circling the nearest enemy, one flying out and back. The rest are pushed to `around`.
 function satelliteSwords(player,mod,s,now,dt,around) {
@@ -839,7 +838,7 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     s.bodyAngle=((s.bodyAngle||0)+dt*9*s.direction)%TAU;
     for (let k=0;k<4;k++) blades.push({blade:`sk-bodyShard-${k}`,sw_angle:s.bodyAngle+k*TAU/4,sw_r:0,sw_w:20,sw_h:38,power:0});
   }
-  if (own.bowlingBall&&Math.hypot(player.speed.x,player.speed.y)*30>=V.bowlingBall.minSpeed) {
+  if (own.bowlingBall&&(now%V.bowlingBall.intervalMs)<V.bowlingBall.durationMs) {
     const i=blades.findIndex(b=>b.blade==='main');
     if (i>=0) blades.splice(i,1);
     s.bodyAngle=((s.bodyAngle||0)+dt*14*s.direction)%TAU;
@@ -1030,7 +1029,7 @@ export function updateWeapon(player,now,dt) {
   if (primed&&!edgeOnly) length*=mod.own.holdBreath&&now>=(s.firstBeatUntil||0)?holdBreathLength(now-(s.lastHitAt||0)):V.firstBeat.length;
   const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
-  const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
+  const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=PLAYER_BASE.r*mod.bodyScale*evo;
   length*=evo;
   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
   if (hunting||padBig||bossForm) {
@@ -1040,12 +1039,13 @@ export function updateWeapon(player,now,dt) {
   } else player.r=bodyR;
   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
   if (titanGiant) length*=1.5;
-  player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width*evo*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);
+  player.sw_w=(giant?skillDef('giant').width:PLAYER_BASE.swWidth)*mod.width*aug.width*evo*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*PLAYER_BASE.swLength*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
-  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):Math.PI*(fast?skillDef('accel').spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
+  const baseSpin=PLAYER_BASE.swSpeedDeg*Math.PI/180;
+  player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):baseSpin*(fast?skillDef('accel').spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*skillDef('thrust').distance*mod.reach;
@@ -1329,7 +1329,8 @@ function chargeInfo(player,spec,now,mod,cooldown) {
 export function skillSnapshot(player,now) {
   now=player.skills.pauseAt??now;
   recharge(player,now);
-  const state=player.skills,mod=modifiers(player.augments);
+  const state=player.skills,mod=modifiers(player.augments),own=mod.own;
+  const skillLocked=(own.savedMana&&(now%V.savedMana.cycleMs)<V.savedMana.lockMs)||(own.sheath&&(now%V.sheath.cycleMs)<V.sheath.lockMs);
   const skills=(player.loadout||DEFAULT_SKILLS).filter(id=>skillDef(id)).map(id=>{
     const slot={code:skillCode(id),key:''};
     const spec=skillDef(id),patched=specFor(spec.id,player.augments);
@@ -1342,7 +1343,7 @@ export function skillSnapshot(player,now) {
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
       charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges,
-      ...((spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===spec.id)||mod.own.disarm)?{locked:true}:{})};
+      ...((skillLocked||(spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===spec.id)||mod.own.disarm))?{locked:true}:{})};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);
