@@ -277,6 +277,7 @@ export default function App() {
       </button>
       {FEEDBACK_ENABLED && <button type="button" className="hud-memo-btn" onClick={() => openMemo(false)} disabled={menuBlocked}
         title="피드백 (T)">피드백</button>}
+      {hud.threat && !touchMode && <ThreatHud threat={hud.threat}/>}
     </div>}
 
     {active && hud && <div className="mode-hud">
@@ -285,7 +286,6 @@ export default function App() {
     </div>}
 
     {active && hud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>}
-    {active && hud && hud.threat && !touchMode && <div className="hud-corner"><ThreatHud threat={hud.threat}/></div>}
     {active && hud && <div className="combat-hud">
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill}/>}
       <AugmentHud augments={hud.augments}/>
