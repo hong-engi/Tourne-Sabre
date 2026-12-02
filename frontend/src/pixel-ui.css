@@ -61,9 +61,6 @@
 .skill-tooltip-cooldown { font: 12px/1 var(--font-pixel); padding-top: 9px; }
 
 /* ---------- combat HUD ---------- */
-.health-label, .experience-label { font: 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, 2px 2px 0 #0008; }
-.threat-hud { font: 12px var(--font-pixel); text-shadow: 1px 1px 0 #000; letter-spacing: 0; }
-.health-track, .experience-track { --px: 3px; height: 18px; padding: var(--px); }
 .health-track { --frame: #a95f50; background: #1a0b0be8; }
 .health-fill { background: linear-gradient(90deg, #a83a3a, #ec7a6a); box-shadow: inset 0 2px #ffd0c040; transition: width .15s linear; }
 .experience-track { --frame: #b39a5c; background: #08141e; }
@@ -74,8 +71,6 @@
   background-size: 12px 100%;
   transition: none;
 }
-.touch-ui .experience-track { height: 12px; padding: 2px; --px: 2px; }
-.touch-ui .experience-fill { box-shadow: inset 0 2px 0 #fff0b8, inset 0 -2px 0 #aa7b37; }
 
 /* ---------- top-right mode HUD ---------- */
 .mode-badge, .mode-switch-btn { --px: 2px; font: 12px/1 var(--font-pixel); padding: 5px 9px; background-color: #101d23; }
@@ -399,8 +394,6 @@ h1 em { font-style: normal; }
 .hud-pause-icon { display: block; width: 14px; height: 14px; background: linear-gradient(90deg, #e3efe4 0 4px, transparent 4px 10px, #e3efe4 10px 14px); box-shadow: 2px 2px 0 #08141c; }
 .touch-ui .hud-menu-buttons { top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-direction: column; }
 .touch-ui .hud-menu-buttons > button { width: 40px; height: 40px; }
-/* On touch the XP dock also sits top-left: move it right of the buttons. */
-.touch-ui .experience-dock { left: calc(64px + env(safe-area-inset-left)); width: min(240px, calc(46vw - 52px)); }
 
 /* ---------- pause menu: quit ---------- */
 .pause-quit { --frame: #c9786a; background-color: #2b1716; }

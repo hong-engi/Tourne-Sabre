@@ -287,6 +287,7 @@ const SERVER_ONLY=new Set(['waveCast','ventHazard','ventFrom','ventSweep','spark
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
+let unlocksByLevel=null;
 class EnemyArena {
   constructor(random = Math.random, options = {}) {
     this.random = random;
@@ -418,7 +419,7 @@ class EnemyArena {
     this.enemies=[];this.projectiles=[];this.hazards=[];this.blasts=[];this.zones=[];this.renderZones=[];this.boulders=[];this.walls=[];this.decoys=[];
     this.bossRing=null;this.bossDelay=null;this.bleeds.clear();
     this.startedAt=now-(level-1)*PVE_WAVE_MS+DEBUG_LEAD_MS;
-    this.encounters=new Set();
+    this.encounters=new Set();this.elitePacks=null;
     for (let m=1;m<level;m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
     this.seededMilestones=true;this.threatLevel=Math.max(1,level-1);
     this.nextSpawn=now+DEBUG_LEAD_MS;
@@ -539,6 +540,11 @@ class EnemyArena {
   // Elite pack for threat m: the coming boss's theme elites, cycled to fill the
   // pack; a theme with no elites yet borrows the run's shuffled elite order.
   elitePack(m){
+    if (!this.elitePacks) this.elitePacks=new Map();
+    if (!this.elitePacks.has(m)) this.elitePacks.set(m,this.rollElitePack(m));
+    return this.elitePacks.get(m);
+  }
+  rollElitePack(m){
     const enc=bestiary.encounterFor(m),theme=bestiary.THEME_ELITES[enc.boss]||[];
     const pool=theme.length?theme.slice():[this.eliteFor(m),...this.eliteOrder.filter(t=>t!==this.eliteFor(m))];
     const first=theme.length?Math.floor(this.random()*pool.length):0;
@@ -557,6 +563,25 @@ class EnemyArena {
     if (this.startedAt===null) return {level:1,elapsed:0};
     const elapsed=Math.max(0,now-this.startedAt);
     return {level:this.threatLevel||1,elapsed};
+  }
+  // HUD preview of the next PvE threat step: time left and who it brings.
+  // The elite pack is rolled here so the preview names the pack that spawns.
+  threatPreview(now){
+    const t=this.threat(now);
+    if (this.mode!=='pve') return t;
+    const next=t.level+1,enc=bestiary.encounterFor(next);
+    if (!unlocksByLevel) {
+      unlocksByLevel=new Map();
+      for (const [type,spec] of Object.entries(TYPES)) if (!spec.tier&&!spec.beta&&Number.isFinite(spec.unlock)) {
+        if (!unlocksByLevel.has(spec.unlock)) unlocksByLevel.set(spec.unlock,[]);
+        unlocksByLevel.get(spec.unlock).push(type);
+      }
+    }
+    return {...t,nextIn:Math.max(0,Math.round(PVE_WAVE_MS-t.elapsed%PVE_WAVE_MS)),next:compactObj({
+      boss:enc&&enc.tier==='boss'?enc.type:undefined,
+      elites:enc&&enc.tier==='elite'?this.elitePack(next):undefined,
+      types:unlocksByLevel.get(next),
+    })};
   }
   spawn(player, type, now=this.lastTime ?? 0, at, levelOverride) {
     const spec = TYPES[type],level=levelOverride!=null?levelOverride:this.threat(now).level,scale=threatScale(level);
@@ -1134,7 +1159,7 @@ class EnemyArena {
       this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];this.orbs=[];
       this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
-      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.attackState.clear();this.physics.clear();
+      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.elitePacks=null;this.attackState.clear();this.physics.clear();
       return [];
     }
     this.lastPlayers=living;
@@ -2846,7 +2871,7 @@ class EnemyArena {
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
         from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),
         harmful:h.damage>0||!!h.telegraph,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,art:h.art,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
-      blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threat(now),
+      blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threatPreview(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.tag==='concaveMirror'&&z.until>now)).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.tag==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,

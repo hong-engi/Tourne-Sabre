@@ -4,6 +4,7 @@ import AugmentPicker from './AugmentPicker';
 import PauseMenu from './PauseMenu';
 import PauseMemo, {isMemoShortcut} from './PauseMemo';
 import SkillBar from './SkillBar';
+import ThreatHud from './ThreatHud';
 import {AugmentHud} from './augmentIcon';
 import TouchControls from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
@@ -284,23 +285,21 @@ export default function App() {
     </div>}
 
     {active && hud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>}
+    {active && hud && hud.threat && !touchMode && <div className="hud-corner"><ThreatHud threat={hud.threat}/></div>}
     {active && hud && <div className="combat-hud">
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill}/>}
       <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
-        {hud.threat && <div className="threat-hud" title="전투 시간이 흐르면 위협도가 올라갑니다.">위협도 {hud.threat.level}</div>}
-        <div className="health-hud" title="체력">
-          <div className="health-label"><span>체력</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)} HP</span></div>
-          <div className="health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
+        {touchMode && hud.threat && <ThreatHud threat={hud.threat}/>}
+        <div className="vitals">
+          <div className="vital-bar health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
             <span className="health-fill" style={{width:`${Math.max(0,Math.min(100,(hud.hp/Math.max(1,hud.hpmax))*100))}%`}}/>
+            <span className="vital-text"><span>체력</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)}</span></span>
           </div>
-        </div>
-        <div className="experience-label">
-          <span>Lv. {level}</span>
-          <span>{hud.xp} / {xpNext} XP</span>
-        </div>
-        <div className="experience-track" role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
-          <span className="experience-fill" style={{width:`${xpProgress}%`}}/>
+          <div className="vital-bar experience-track" role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
+            <span className="experience-fill" style={{width:`${xpProgress}%`}}/>
+            <span className="vital-text"><span>Lv. {level}</span><span>{hud.xp} / {xpNext} XP</span></span>
+          </div>
         </div>
       </section>
     </div>}

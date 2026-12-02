@@ -96,13 +96,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-slot:hover, .skill-slot:focus-visible, .touch-skill-btn:hover, .touch-skill-btn:focus-visible { z-index: 15; }
 @keyframes skill-ready { from { box-shadow: 0 0 22px #a8f8cd88; } to { box-shadow: inset 0 0 18px #82d9ba12; } }
 
-.combat-hud { position: absolute; left: 24px; right: 24px; bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 10px; pointer-events: none; }
-.health-label, .experience-label { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 22px; margin-bottom: 6px; }
-.health-label > :last-child, .experience-label > :last-child { white-space: nowrap; }
-.health-label { color: #f2b7a6; }
-.experience-label { color: #f5e2aa; }
-.health-hud { margin-bottom: 8px; }
-.health-fill, .experience-fill { display: block; height: 100%; }
 
 @media(max-width:540px) {
   .lobby-layer { padding: 18px; }
@@ -117,7 +110,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   .skill-name { font-size: 9px; }
   .skill-detail { font-size: 8px; min-height: 10px; line-height: 10px; }
   .skill-cooldown-count { font-size: clamp(12px, 3.6vw, 15px); }
-  .combat-hud { left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
 @media(max-height:600px) {
   .lobby-card { padding: 24px 34px 20px; }
@@ -168,8 +160,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-spell.skill-cooldown { --state-color: #758da7; }
 .skill-spell.skill-active { --state-color: #ffe095; }
 
-.threat-hud { margin-bottom: 6px; color: #f0a989; }
-
 .mode-hud { position: absolute; top: 14px; right: 16px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
 .mode-badge { padding: 5px 10px; font: 700 11px 'SFMono-Regular', Consolas, monospace; border: 1px solid #56736880; background: #101d23e8; color: #d5e5d2; pointer-events: auto; }
 .mode-switch-btn { padding: 5px 11px; font: 600 11px system-ui, sans-serif; border: 1px solid #8fa78588; background: #172b33eb; color: #e2eee0; cursor: pointer; }
@@ -196,18 +186,15 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 
 .touch-ui .mode-hud { top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
 .touch-ui .combat-hud { display: contents; }
-.touch-ui .health-hud { display: none; }
 .touch-ui .experience-dock {
   position: absolute;
   top: calc(10px + env(safe-area-inset-top));
-  left: calc(12px + env(safe-area-inset-left));
+  left: calc(64px + env(safe-area-inset-left));
   right: auto;
   bottom: auto;
-  width: min(240px, 46vw);
+  width: min(240px, calc(46vw - 52px));
   z-index: 6;
 }
-.touch-ui .threat-hud { margin-bottom: 3px; font-size: 10px; }
-.touch-ui .experience-label { min-height: 0; margin-bottom: 4px; font-size: 11px; flex-wrap: wrap; }
 
 .touch-controls { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .touch-joystick-zone {
@@ -485,3 +472,65 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-skill-tile .skill-icon { width: 20px; height: 20px; }
 .touch-skill-tile.skill-cooldown .skill-icon { opacity: .35; }
 .touch-skill-tile .touch-skill-count { position: absolute; inset: 0; display: grid; place-items: center; color: #f1f5fc; font: 700 11px/1 var(--font-pixel, monospace); text-shadow: 1px 1px 0 #000; }
+
+/* ---------- combat HUD: threat top-left, vitals bottom-left, skills bottom-right ---------- */
+.combat-hud {
+  position: absolute; left: 24px; right: 24px; bottom: calc(18px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: ". aug" "vitals skills";
+  align-items: end; column-gap: 28px; row-gap: 8px; pointer-events: none;
+}
+.combat-hud > .skill-bar-stack { grid-area: skills; width: auto; margin: 0; align-items: flex-end; }
+.game-shell:not(.touch-ui) .combat-hud > .augment-hud { grid-area: aug; justify-self: end; width: auto; max-width: min(416px, 100%); margin: 0; }
+.combat-hud > .experience-dock { grid-area: vitals; max-width: 720px; }
+@media(max-width: 760px) {
+  .combat-hud { left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); grid-template-areas: "aug" "skills" "vitals"; }
+  .combat-hud > .skill-bar-stack { align-items: center; }
+  .game-shell:not(.touch-ui) .combat-hud > .augment-hud { justify-self: center; }
+  .combat-hud > .experience-dock { max-width: none; }
+}
+
+/* HP and XP share one frame; the XP frame's top edge doubles as the divider. */
+.vitals { display: grid; }
+.vital-bar { position: relative; --px: 3px; padding: var(--px); }
+.vital-bar.health-track { height: 26px; }
+.vital-bar.experience-track { height: 20px; margin-top: var(--px); }
+.health-fill, .experience-fill { display: block; height: 100%; }
+.vital-text {
+  position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px;
+  font: 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 2px 2px 0 #0008; white-space: nowrap; pointer-events: none;
+}
+.health-track .vital-text { color: #ffe2d9; }
+.experience-track .vital-text { color: #fff6d8; font-size: 11px; }
+
+.hud-corner { position: absolute; z-index: 6; top: calc(64px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left)); pointer-events: none; }
+.threat-hud {
+  --px: 2px; --frame: #a5675a; --hi: #ffffff10; --lo: #0006;
+  min-width: 210px; max-width: min(340px, 42vw); padding: 8px 10px; background: #0c1317e6; color: #f0a989;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+  font: 12px/1.2 var(--font-pixel); text-shadow: 1px 1px 0 #000; pointer-events: auto;
+}
+.threat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.threat-level { font-size: 15px; color: #ffb898; }
+.threat-timer { color: #b9aa9d; white-space: nowrap; }
+.threat-timer b { font-weight: normal; color: #ffe3a6; }
+.threat-next { display: grid; gap: 4px; margin: 7px 0 0; padding: 7px 0 0; list-style: none; border-top: 2px solid #ffffff14; }
+.threat-next li { display: flex; align-items: baseline; gap: 6px; font: 11px/1.35 var(--font-pixel-sm); }
+.threat-next-tag { flex: none; padding: 1px 4px; background: #27373d; color: #cfe0d6; }
+.threat-next-boss .threat-next-tag { background: #7c2b2b; color: #ffd9cc; }
+.threat-next-elite .threat-next-tag { background: #6a4d1c; color: #ffe7b0; }
+.threat-next-names { color: #e5ece6; }
+.threat-next-none .threat-next-names { color: #8b9d94; }
+
+.touch-ui .vitals .health-track { display: none; }
+.touch-ui .vital-bar.experience-track { height: 16px; margin-top: 0; --px: 2px; }
+.touch-ui .experience-fill { box-shadow: inset 0 2px 0 #fff0b8, inset 0 -2px 0 #aa7b37; }
+.touch-ui .vital-text { padding: 0 6px; font-size: 9px; }
+.touch-ui .threat-hud { min-width: 0; max-width: none; margin-bottom: 6px; padding: 4px 6px; font-size: 10px; }
+.touch-ui .threat-level { font-size: 11px; }
+.touch-ui .threat-next { display: flex; gap: 8px; margin-top: 3px; padding-top: 0; border-top: 0; overflow: hidden; white-space: nowrap; }
+.touch-ui .threat-next li { min-width: 0; font-size: 9px; }
+.touch-ui .threat-next-names { overflow: hidden; text-overflow: ellipsis; }
+.touch-ui .combat-hud > .augment-hud { top: calc(112px + env(safe-area-inset-top)); }
