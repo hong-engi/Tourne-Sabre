@@ -1957,7 +1957,7 @@ class EnemyArena {
       if (mod.synergy?.summoner>=9) {sk.summonPoses=sumPoses;sk.summonPosesAt=now;}
     }
     if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
-    if (mod.own.lifeLink || kit.includes('turret') || (state.sk && state.sk.liveTurrets && state.sk.liveTurrets.length)) {
+    if (mod.own.lifeLink || kitFor(player).includes('turret') || (state.sk && state.sk.liveTurrets && state.sk.liveTurrets.length)) {
       const pts=[],seenTurrets=new Map();
       for (const [name,poses] of blades) {
         const q=/^turret-\d+$/.test(name)&&poses[poses.length-1];
