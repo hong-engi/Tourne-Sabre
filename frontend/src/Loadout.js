@@ -87,17 +87,19 @@ function SkillPicker({slot,loadout,onPick,onClose}) {
 export default function Loadout({loadout,onChange,disabled,showSpells=true,autoCast}) {
   const [open,setOpen]=useState(null);
   return <div className="loadout">
-    <div className="loadout-label" id="loadout-label">{showSpells?'주문':'스킬 · 주문'} <span>{showSpells?'· PvP 주문 선택':'증강을 골라 획득합니다'}</span></div>
-    {showSpells&&<div className="loadout-slots" role="group" aria-labelledby="loadout-label">{SLOTS.map((slot,i)=>{
-      if (!slot.spell) return null;
-      const def=defAt(loadout,i),automatic=!!autoCast?.[slot.code];
-      return <button type="button" key={slot.code} className={`loadout-slot${slot.spell?' loadout-spell':''}`} disabled={disabled}
-        aria-haspopup="dialog" aria-label={`${automatic?'AUTO':slot.key}: ${def.name} — 바꾸기`} title={def.description} onClick={()=>setOpen(i)}>
-        {automatic?<span className="spell-auto-label" aria-hidden="true">AUTO</span>:<kbd>{slot.key}</kbd>}
-        <SkillIcon id={def.id} label={def.name}/>
-        <span className="loadout-slot-name">{def.name}</span>
-      </button>;
-    })}</div>}
+    {showSpells&&<>
+      <div className="loadout-label" id="loadout-label">주문 <span>· PvP 주문 선택</span></div>
+      <div className="loadout-slots" role="group" aria-labelledby="loadout-label">{SLOTS.map((slot,i)=>{
+        if (!slot.spell) return null;
+        const def=defAt(loadout,i),automatic=!!autoCast?.[slot.code];
+        return <button type="button" key={slot.code} className={`loadout-slot${slot.spell?' loadout-spell':''}`} disabled={disabled}
+          aria-haspopup="dialog" aria-label={`${automatic?'AUTO':slot.key}: ${def.name} — 바꾸기`} title={def.description} onClick={()=>setOpen(i)}>
+          {automatic?<span className="spell-auto-label" aria-hidden="true">AUTO</span>:<kbd>{slot.key}</kbd>}
+          <SkillIcon id={def.id} label={def.name}/>
+          <span className="loadout-slot-name">{def.name}</span>
+        </button>;
+      })}</div>
+    </>}
     {open!==null && <SkillPicker slot={open} loadout={loadout} onClose={()=>setOpen(null)}
       onPick={id=>{onChange(swapInto(loadout,open,id));setOpen(null);}}/>}
   </div>;

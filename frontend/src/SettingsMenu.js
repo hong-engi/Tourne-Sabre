@@ -23,7 +23,6 @@ export function SpellAutoToggle({enabled, onChange}) {
     role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}>
     <span className="easy-switch" aria-hidden="true"><span/></span>
     <strong>주문도 자동 시전</strong>
-    <span className="easy-desc">장착한 주문이 준비되면 자동으로 시전합니다</span>
   </button>;
 }
 
