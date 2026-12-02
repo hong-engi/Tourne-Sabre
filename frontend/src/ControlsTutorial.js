@@ -17,7 +17,6 @@ export function markTutorialSeen() {
 }
 
 const ARROWS = {ArrowUp: '↑', ArrowLeft: '←', ArrowDown: '↓', ArrowRight: '→'};
-const SKILL_KEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyR'];
 const SPELL_KEYS = ['KeyD', 'KeyF'];
 
 function Keycap({code, label, pressed, wide}) {
@@ -25,7 +24,7 @@ function Keycap({code, label, pressed, wide}) {
 }
 
 // The game waits behind this card; only 확인 closes it. Keys still light up the keycaps.
-export default function ControlsTutorial({touch, onClose}) {
+export default function ControlsTutorial({touch, spellAuto, onClose}) {
   const [pressed, setPressed] = useState({});
   const [done, setDone] = useState({move: false, skill: false});
 
@@ -33,7 +32,7 @@ export default function ControlsTutorial({touch, onClose}) {
     if (touch) return undefined;
     const down = e => {
       const code = e.code || e.key;
-      if (!ARROWS[code] && !SKILL_KEYS.includes(code) && !SPELL_KEYS.includes(code)) return;
+      if (!ARROWS[code] && !SPELL_KEYS.includes(code)) return;
       setPressed(p => ({...p, [code]: true}));
       setDone(d => ARROWS[code] ? {...d, move: true} : {...d, skill: true});
     };
@@ -54,8 +53,8 @@ export default function ControlsTutorial({touch, onClose}) {
         <span className="controls-tutorial-text">왼쪽 조이스틱을 끌어서 이동</span>
       </div>
       <div className="controls-tutorial-row">
-        <span className="tutorial-buttons" aria-hidden="true"><span/><span/><span className="tutorial-button-spell"/></span>
-        <span className="controls-tutorial-text">오른쪽 버튼을 눌러 스킬·주문 사용</span>
+        {!spellAuto && <span className="tutorial-buttons" aria-hidden="true"><span className="tutorial-button-spell"/><span className="tutorial-button-spell"/></span>}
+        <span className="controls-tutorial-text">{spellAuto ? '스킬·주문은 자동 시전' : '오른쪽 버튼을 눌러 주문 사용 · 스킬은 자동 시전'}</span>
       </div>
     </> : <>
       <div className={`controls-tutorial-row${done.move ? ' is-done' : ''}`}>
@@ -65,14 +64,14 @@ export default function ControlsTutorial({touch, onClose}) {
         </span>
         <span className="controls-tutorial-text">방향키로 이동</span>
       </div>
-      <div className={`controls-tutorial-row${done.skill ? ' is-done' : ''}`}>
-        <span className="keycap-group" aria-label="Q W E R D F">
-          {SKILL_KEYS.map(c => <Keycap key={c} code={c} label={c.slice(3)} pressed={pressed}/>)}
-          <span className="keycap-gap"/>
+      {spellAuto ? <div className="controls-tutorial-row">
+        <span className="controls-tutorial-text">스킬·주문은 자동 시전</span>
+      </div> : <div className={`controls-tutorial-row${done.skill ? ' is-done' : ''}`}>
+        <span className="keycap-group" aria-label="D F">
           {SPELL_KEYS.map(c => <Keycap key={c} code={c} label={c.slice(3)} pressed={pressed}/>)}
         </span>
-        <span className="controls-tutorial-text">QWER 스킬 · DF 주문 사용</span>
-      </div>
+        <span className="controls-tutorial-text">D·F 주문 사용 · 스킬은 자동 시전</span>
+      </div>}
     </>}
     <div className="controls-tutorial-confirm">
       <button type="button" ref={okRef} className="controls-tutorial-ok" onClick={onClose}>확인</button>

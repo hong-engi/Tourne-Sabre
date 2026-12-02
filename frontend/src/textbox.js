@@ -8,7 +8,10 @@ function randomNickname(){
 }
 
 const EASY_KEY='tourne-sabre-easy-mode';
-const ENTRY_HOLD_MS = 1000;
+const ENTRY_HOLD_MS = 500;
+const FLIGHT_MS = 640;
+const IMPACT_AT = 0.62;
+const CLASH_SCALE = 2;
 export function loadEasy(){try{return window.localStorage.getItem(EASY_KEY)==='1';}catch(err){return false;}}
 export function saveEasy(on){try{window.localStorage.setItem(EASY_KEY,on?'1':'0');}catch(err){/* private mode */}}
 
@@ -18,20 +21,37 @@ function flySabresToButton(emblem, button) {
   const {left, top, width, height} = button.getBoundingClientRect();
   const targetX = left + width / 2;
   const targetY = top + height / 2;
-  const pose = (x, y, angle) => `translate(${x}px, ${y}px) rotate(${angle}deg)`;
+  const pose = (x, y, angle, scale = 1) => `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`;
   return Array.from(emblem.children, (sabre, index) => {
     const direction = index === 0 ? 1 : -1;
     const bounds = sabre.getBoundingClientRect();
-    // At 135°, the sprite's top edge is offset from its centre on both axes.
-    const tipOffset = sabre.offsetHeight / 2 * Math.SQRT1_2;
-    const x = targetX - (bounds.left + bounds.width / 2) - direction * tipOffset;
-    const y = targetY - (bounds.top + bounds.height / 2) - tipOffset;
+    // Both sprite centres meet on the button, so the blades cross mid-length in an X.
+    const x = targetX - (bounds.left + bounds.width / 2);
+    const y = targetY - (bounds.top + bounds.height / 2);
     return sabre.animate([
       {transform: pose(0, 0, direction * 45), offset: 0, easing: 'ease-out'},
-      {transform: pose(-direction * 42, -8, direction * 80), offset: 0.32, easing: 'ease-in'},
-      {transform: pose(x, y, direction * 135), offset: 1},
-    ], {duration: 420, fill: 'forwards'});
+      {transform: pose(-direction * 42, -8, direction * 80, 1.4), offset: 0.25, easing: 'ease-in'},
+      {transform: pose(x, y, direction * 135, CLASH_SCALE), offset: IMPACT_AT, easing: 'ease-out'},
+      {transform: pose(x - direction * 16, y - 8, direction * 116, CLASH_SCALE), offset: 0.78, easing: 'ease-in-out'},
+      {transform: pose(x, y, direction * 135, CLASH_SCALE), offset: 1},
+    ], {duration: FLIGHT_MS, fill: 'forwards'});
   });
+}
+
+function playClash(button, spark) {
+  const delay = FLIGHT_MS * IMPACT_AT;
+  spark?.animate?.([
+    {opacity: 1, transform: 'translate(-50%, -50%) scale(.8)'},
+    {opacity: 1, transform: 'translate(-50%, -50%) scale(2.4)', offset: .35},
+    {opacity: 0, transform: 'translate(-50%, -50%) scale(3.2)'},
+  ], {duration: 320, delay, easing: 'ease-out'});
+  button?.animate?.([
+    {transform: 'translate(0, 0)'},
+    {transform: 'translate(-3px, 2px)'},
+    {transform: 'translate(3px, -1px)'},
+    {transform: 'translate(-2px, 1px)'},
+    {transform: 'translate(0, 0)'},
+  ], {duration: 200, delay, easing: 'linear'});
 }
 
 export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
@@ -39,6 +59,7 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
   const [joining, setJoining] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const entryButton = useRef(null);
   const clashSpark = useRef(null);
@@ -51,19 +72,19 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
     try {
       flight = flySabresToButton(emblemRef?.current, entryButton.current);
       if (flight.length) {
+        playClash(entryButton.current, clashSpark.current);
         await Promise.allSettled(flight.map(animation => animation.finished));
-        clashSpark.current?.animate?.([
-          {opacity: 1, transform: 'translate(-50%, -50%) scale(.65)'},
-          {opacity: 0, transform: 'translate(-50%, -50%) scale(2)'},
-        ], {duration: 200, easing: 'ease-out'});
       }
       await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
+      setLoading(true);
       await makePlayer(name.trim() || randomNickname(), easy);
       setJoining(false);
+      setLoading(false);
       onJoin();
     } catch (err) {
       setError('The arena is unavailable. Please try again.');
       setJoining(false);
+      setLoading(false);
     } finally {
       flight.forEach(animation => animation.cancel());
     }
@@ -72,7 +93,7 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
     <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
     <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={joining}/>
     <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || joining} aria-busy={joining}>
-      {joining ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
+      {loading ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
       <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
     </button>
     {error && <p className="join-error" role="alert">{error}</p>}

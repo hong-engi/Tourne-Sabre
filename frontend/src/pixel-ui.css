@@ -180,7 +180,6 @@ h1 em { font-style: normal; }
 .keycap-arrows { flex-direction: column; align-items: center; gap: 4px; }
 .keycap-arrows > span { display: flex; gap: 4px; justify-content: center; }
 .keycap-group { display: flex; gap: 4px; }
-.keycap-gap { width: 6px; }
 .keycap {
   display: inline-grid; place-items: center; width: 24px; height: 24px; padding-bottom: 3px;
   background: #d9e3d4; color: #17252b; font: 700 12px/1 var(--font-pixel);

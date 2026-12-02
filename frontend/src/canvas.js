@@ -249,6 +249,6 @@ export default function Canvas({myref, onStatus}) {
       input.dispose();
     };
   }, [myref, onStatus]);
-  return <canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move and Q W E R D F for skills."/>;
+  return <canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move. Skills cast automatically; with spell auto-cast off, D and F cast spells."/>;
 }
 export {makePlayer};

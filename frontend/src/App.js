@@ -267,7 +267,7 @@ export default function App() {
     </button>
     </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
 
-    {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
+    {active && moveHint && <ControlsTutorial touch={touchMode} spellAuto={spellAuto} onClose={closeTutorial}/>}
 
     {active && hud && <div className="hud-menu-buttons">
       <button type="button" className="hud-pause-btn" onClick={openPauseMenu} disabled={pauseDisabled}

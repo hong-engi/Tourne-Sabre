@@ -36,7 +36,7 @@ async function enterArena() {
   }
 }
 
-test('a blank name joins one second after both swords land and allows re-entry', async () => {
+test('a blank name joins half a second after both swords land and allows re-entry', async () => {
   jest.spyOn(Math,'random').mockReturnValue(0);
   render(<App/>);
   const title = screen.getByRole('heading', {level: 1, name: 'TOURNE SABRE'});
@@ -60,7 +60,7 @@ test('a blank name joins one second after both swords land and allows re-entry',
     act(() => {jest.advanceTimersByTime(1000);});
     expect(makePlayer).not.toHaveBeenCalled();
     await act(async () => {land[1]();});
-    act(() => {jest.advanceTimersByTime(999);});
+    act(() => {jest.advanceTimersByTime(499);});
     expect(makePlayer).not.toHaveBeenCalled();
     await act(async () => {jest.advanceTimersByTime(1);});
   } finally {
