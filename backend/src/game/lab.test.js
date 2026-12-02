@@ -255,13 +255,14 @@ test('enemy stat edits only replace the requested field in its definition file',
   t.after(()=>fs.rmSync(dir,{recursive:true}));
   const files=['enemies.js','bestiary.js'].map(name=>path.join(dir,name));
   const classic='const TYPES = {\n  spinner: {r:24,hp:45,speed:88,xp:24,contact:13,unlock:2},\n};';
-  const bestiary='const SPECS = {\n  lancer: {r:20,hp:45,speed:55,xp:26,contact:9,unlock:3},\n};';
+  const bestiary='const SPECS = {\n  lancer: {r:20,hp:45,speed:55,xp:26,contact:9,unlock:3},\n};\nconst THEME_TUNING={\n  lancer:{range:185,spread:150*DEG},\n};';
   fs.writeFileSync(files[0],classic);
   fs.writeFileSync(files[1],bestiary);
   assert.equal(writeEnemyStat('spinner',{key:'hp',value:99},files).hp,99);
   assert.equal(writeEnemyStat('lancer',{key:'speed',value:0},files).speed,0);
   assert.throws(()=>writeEnemyStat('lancer',{key:'r',value:0},files),/invalid enemy stat/);
   assert.throws(()=>writeEnemyStat('lancer',{key:'unlock',value:5},files),/invalid enemy stat/);
+  assert.deepEqual(writeEnemyStat('lancer',{key:'spreadDeg',value:120,tune:true},files).tune,[{key:'range',value:185},{key:'spreadDeg',value:120}]);
   assert.equal(fs.readFileSync(files[0],'utf8'),classic.replace('hp:45','hp:99'));
-  assert.equal(fs.readFileSync(files[1],'utf8'),bestiary.replace('speed:55','speed:0'));
+  assert.equal(fs.readFileSync(files[1],'utf8'),bestiary.replace('speed:55','speed:0').replace('150*DEG','120*DEG'));
 });

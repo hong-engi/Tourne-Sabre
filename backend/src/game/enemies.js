@@ -78,6 +78,7 @@ const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
+const spinnerBlade=()=>{const T=bestiary.THEME_TUNING.spinner;return {sw_r:T.swordOffset,sw_w:T.swordWidth,sw_h:T.swordLen};};
 const DEBUG_LEAD_MS=3000;
 const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
@@ -1265,7 +1266,7 @@ class EnemyArena {
         if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
       }
       const stunned=e.stunUntil>now;
-      if (e.type!=='swordsaint') {e.angularVelocity=stunned&&e.type==='spinner'?0:2.7*slow;e.angle+=dt*e.angularVelocity;}
+      if (e.type!=='swordsaint') {e.angularVelocity=e.type==='spinner'?(stunned?0:bestiary.THEME_TUNING.spinner.spin*slow):2.7*slow;e.angle+=dt*e.angularVelocity;}
       const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow};
       // Leash: stragglers left far behind (off screen) jump back to a spot
       // just outside the view, never right next to the player. No effect is
@@ -1511,7 +1512,7 @@ class EnemyArena {
     // the spinner's separate weapon can produce an additional contact here.
     this.enemies.forEach(e=>players.forEach(target=>{
       const id=String(target._id);
-      if(e.type==='spinner'&&!(e.stunUntil>now)&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:PLAYER_BASE.swLength},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
+      if(e.type==='spinner'&&!(e.stunUntil>now)&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...spinnerBlade()},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,e.contact,now),source:'spinner:blade'});
         this.markRevenge(id,e.id,now);
       }
@@ -2714,6 +2715,7 @@ class EnemyArena {
     for (const k in e) if (!SERVER_ONLY.has(k)&&e[k]!==false&&e[k]!=null) row[k]=wire(e[k]);
     // The charger's endpoint draws the windup arrow and the lane during the dash.
     if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
+    if (e.type==='spinner') {const b=spinnerBlade();row.spinBlade=[b.sw_r,b.sw_w,b.sw_h];}
     if(e.seal&&e.seal.until>now)row.sealLeft=e.seal.until-now;
     if(e.preyBy)row.prey=1;
     delete row.seal;

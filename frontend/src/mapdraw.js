@@ -1817,7 +1817,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   const debuffs=e.debuffs;
   const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced);
   if (e.type === 'spinner'&&!e.snowmanLeft) {
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark});
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:e.spinBlade?e.spinBlade[0]:54,sw_w:e.spinBlade?e.spinBlade[1]:22,sw_h:e.spinBlade?e.spinBlade[2]:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark});
     return;
   }
   enemySprites();

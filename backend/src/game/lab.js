@@ -459,7 +459,7 @@ function writeName(section,id,{name}={},files=DESCRIPTION_FILES,enemyFile=ENEMY_
 // fx parameters), in source order; `index` addresses one for writeCoeff.
 // Card-only preview sketches are skipped: the game never reads them.
 const NUMBER_LITERAL=String.raw`-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
-const COEFF_RE=new RegExp(String.raw`([A-Za-z_$][\w$]*)\s*:\s*(${NUMBER_LITERAL})(?:\s*\*\s*R)?(?=\s*[,})\]])|([A-Za-z_$][\w$]*)\s*:\s*\[\s*((?:${NUMBER_LITERAL}\s*,\s*)*${NUMBER_LITERAL})\s*\]`,'gi');
+const COEFF_RE=new RegExp(String.raw`([A-Za-z_$][\w$]*)\s*:\s*(${NUMBER_LITERAL})(?:\s*\*\s*(?:R|DEG))?(?=\s*[,})\]])|([A-Za-z_$][\w$]*)\s*:\s*\[\s*((?:${NUMBER_LITERAL}\s*,\s*)*${NUMBER_LITERAL})\s*\]`,'gi');
 function coeffList(src,start,end) {
   const out=[];
   let body=src.slice(start,end).replace(/'(?:[^'\\]|\\[\s\S])*'|"(?:[^"\\]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
@@ -476,7 +476,7 @@ function coeffList(src,start,end) {
     const at=start+m.index+m[0].indexOf(':')+1;
     if (m[1]) {
       const offset=m[0].indexOf(m[2],at-start-m.index);
-      const key=/\*\s*R$/.test(m[0])?`${m[1]}Deg`:m[1];
+      const key=/\*\s*(?:R|DEG)$/.test(m[0])?`${m[1]}Deg`:m[1];
       out.push({key,value:Number(m[2]),at:start+m.index+offset,len:m[2].length});
     } else {
       const offset=m[0].indexOf('[')+1;
@@ -515,23 +515,37 @@ function enemyStatEntries(type,src) {
   const open=head.index+head[0].length-1;
   return coeffList(src,open,matchClose(src,open)).filter(entry=>ENEMY_STATS.includes(entry.key));
 }
+// Per-type behaviour numbers (blade size, spin, attack reach...) in bestiary.js THEME_TUNING.
+const TUNE_FILE_INDEX=1;
+function enemyTuneEntries(type,src) {
+  const table=/\bTHEME_TUNING\s*=\s*\{/.exec(src);
+  if (!table) return [];
+  const tableOpen=table.index+table[0].length-1,tableEnd=matchClose(src,tableOpen);
+  const head=new RegExp(`^  ${type}:\\s*\\{`,'mg');
+  head.lastIndex=tableOpen;
+  const m=head.exec(src);
+  if (!m||m.index>=tableEnd) return [];
+  const open=m.index+m[0].length-1;
+  return coeffList(src,open,matchClose(src,open));
+}
 function enemyStats(type,sources) {
   const spec=TYPES[type];
   const entries=enemyStatEntries(type,sources[enemySpecIndex(type)]);
+  const tune=sources[TUNE_FILE_INDEX]==null?null:enemyTuneEntries(type,sources[TUNE_FILE_INDEX]).map(({key,value})=>({key,value}));
   return {type,tier:spec.tier||'normal',unlock:Number.isFinite(spec.unlock)?spec.unlock:null,
     ...Object.fromEntries(ENEMY_STATS.map(key=>[key,spec[key]])),
-    ...Object.fromEntries(entries.map(({key,value})=>[key,value]))};
+    ...Object.fromEntries(entries.map(({key,value})=>[key,value])),
+    ...(tune?{tune}:{})};
 }
-function writeEnemyStat(type,{key,value}={},files=ENEMY_SPEC_FILES) {
-  const index=enemySpecIndex(type);
-  if (!ENEMY_STATS.includes(key)||!Number.isFinite(value)||value<0||(key==='hp'&&value<1)||(key==='r'&&value===0)) {
-    throw new Error('invalid enemy stat');
-  }
+function writeEnemyStat(type,{key,value,tune=false}={},files=ENEMY_SPEC_FILES) {
+  const specIndex=enemySpecIndex(type),index=tune?TUNE_FILE_INDEX:specIndex;
+  if (typeof key!=='string'||!Number.isFinite(value)) throw new Error('invalid enemy stat');
+  if (!tune&&(!ENEMY_STATS.includes(key)||value<0||(key==='hp'&&value<1)||(key==='r'&&value===0))) throw new Error('invalid enemy stat');
   const src=fs.readFileSync(files[index],'utf8');
-  const entry=enemyStatEntries(type,src).find(entry=>entry.key===key);
+  const entry=(tune?enemyTuneEntries(type,src):enemyStatEntries(type,src)).find(entry=>entry.key===key);
   if (!entry) throw new Error(`no ${key} literal for ${type}`);
   writeNumber(files[index],src,entry,value);
-  return enemyStats(type,{[index]:fs.readFileSync(files[index],'utf8')});
+  return enemyStats(type,files.map(file=>fs.readFileSync(file,'utf8')));
 }
 
 const PLAYER_STAT_FILE=path.join(__dirname,'../../../frontend/src/gameRules.js');

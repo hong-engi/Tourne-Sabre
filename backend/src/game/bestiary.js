@@ -175,15 +175,19 @@ const THEME_TUNING={
   galewing:{keep:300,range:440,windup:700,windMs:1800,windLength:320,windWidth:110,windForce:230,recover:950,cooldown:1400,
     featherDelay:500,featherSpread:35*DEG,featherSpeed:240,featherHoming:1.8,featherR:9,featherMs:3200,featherDamage:12},
   railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:42,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
+  spinner:{swordLen:110,swordWidth:22,swordOffset:54,spin:155*DEG},
+  duelist:{range:480,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashLength:300,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
+  bladedancer:{spinR:135,spinDamage:16,waveSpeed:480,waveReturnMs:700,waveDamage:15,waveTaken:1.3},
+  // One blade, then two when enraged; the slam fan is per blade.
+  swordsaint:{swordLen:205,swordLenDual:240,swordWidth:32,spinSlow:143*DEG,spinFast:241*DEG,spinDash:286*DEG,slowMs:3600,fastMs:2800,
+    thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:110*DEG,slamDamage:24,dashLength:500,dashWidth:86,dashSpeed:960,dashMs:520,dashDamage:22,
+    waveSpeed:460,waveDamage:18,rushRange:380,rushSpeed:1500,rushCooldown:3200},
 };
-// Clocktower swordmaster blade length (one blade, then two when enraged), the
-// slam's fan width per blade, and the dash slash reach/width/speed.
-const SAINT_SWORD_H=205,SAINT_SWORD_H_DUAL=240,SAINT_SWORD_W=32,SAINT_SLAM_FAN=110*DEG,SAINT_SLAM_REACH=230;
-const SAINT_DASH_LENGTH=500,SAINT_DASH_WIDTH=86,SAINT_DASH_SPEED=960,SAINT_DASH_MS=520;
-const SAINT_RUSH_RANGE=380,SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_SPEED=1500,SAINT_RUSH_WINDUP=380,SAINT_RUSH_COOLDOWN=3200,SAINT_RUSH_FOLLOWUP=300;
+const SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_WINDUP=380,SAINT_RUSH_FOLLOWUP=300;
 // The blade sprite points along local -y, rotated by e.angle (see swordHits).
 function saintSwordDir(e){return -(e.angle||0)-Math.PI/2;}
-function saintSword(dual){return {sw_r:30+((dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H)-155)/2,sw_w:SAINT_SWORD_W,sw_h:dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H,dual:!!dual};}
+// sw_r keeps the hilt where the original 155-long blade had it, so longer blades grow outward.
+function saintSword(dual){const T=THEME_TUNING.swordsaint,h=dual?T.swordLenDual:T.swordLen;return {sw_r:30+(h-155)/2,sw_w:T.swordWidth,sw_h:h,dual:!!dual};}
 // Types that wind up and dash, and types that fire projectiles (for augments that read those states).
 const DASHERS=new Set(['charger','lancer','leech','hound','salamander','sculptor','gatekeeper','duelist','swordsaint','stormray','crab']);
 const SHOOTERS=new Set(['spitter','lancer','sickler','lantern','seeder','roller','shotbug','snail','masker','decoy','duelist','alchemist','swordsaint','forge','forgeTurret','rootcrown','stormray','crab']);
@@ -774,11 +778,11 @@ const AI={
   },
   // 17 Swordmaster duelist: cycles through 4 sword techniques (crescent sweep, iai dash slash, 3-way blade waves, full-moon ring).
   duelist(A,e,c){
-    const now=c.now;
+    const T=THEME_TUNING.duelist,now=c.now;
     e.armor=1;
     e.passThrough=e.phase==='dash';
     if (e.phase==='dash') {
-      e.vx=e.aimX*640;e.vy=e.aimY*640;
+      e.vx=e.aimX*T.dashSpeed;e.vy=e.aimY*T.dashSpeed;
       if (now>=e.phaseUntil) {e.passThrough=false;phase(e,'recover',650,now);}
       return;
     }
@@ -787,21 +791,21 @@ const AI={
       if (e.tech===2) {
         for (const off of [-22,0,22]) {
           const a=e.facing+off*DEG;
-          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+14),y:e.y+Math.sin(a)*(e.r+14),vx:Math.cos(a)*440,vy:Math.sin(a)*440,r:11,damage:dmg(A,e,16,now),until:now+1200,red:true});
+          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+14),y:e.y+Math.sin(a)*(e.r+14),vx:Math.cos(a)*T.waveSpeed,vy:Math.sin(a)*T.waveSpeed,r:11,damage:dmg(A,e,T.waveDamage,now),until:now+1200,red:true});
         }
       }
       phase(e,'recover',650,now);stop(e);return;
     }
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+900;}
-    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<480) {
+    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<T.range) {
       const tech=(e.pattern=((e.pattern??-1)+1)%3);
       e.tech=tech;aimAt(e,c);e.targetId=String(c.p._id);
       if (tech===0) {
         phase(e,'windup',550,now);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:220,spread:130*DEG,armAt:now+550,until:now+900,damage:dmg(A,e,16,now),sweep:true,redSabre:true});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.slashLength,spread:T.slashSpread,armAt:now+550,until:now+900,damage:dmg(A,e,T.slashDamage,now),sweep:true,redSabre:true});
       } else if (tech===1) {
         phase(e,'windup',550,now);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:300,width:46,armAt:now+550,until:now+970,damage:dmg(A,e,20,now),arrow:true,redSabre:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.dashLength,width:T.dashWidth,armAt:now+550,until:now+970,damage:dmg(A,e,T.dashDamage,now),arrow:true,redSabre:true});
       } else {
         phase(e,'windup',550,now);
         for (const off of [-22,0,22]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:18,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
@@ -835,21 +839,21 @@ const AI={
   // spinning sweep, and a crescent wave that flies out and comes back. While the
   // wave is out the dancer is unarmed and takes 130% damage (the saint's blade recall).
   bladedancer(A,e,c){
-    const now=c.now;
+    const T=THEME_TUNING.bladedancer,now=c.now;
     const waveOut=A.projectiles.some(s=>s.sourceId===e.id&&s.kind==='sabreWave'&&s.owner==='enemy'&&s.until>now);
-    e.unarmed=waveOut;e.armor=waveOut?1.3:1;
+    e.unarmed=waveOut;e.armor=waveOut?T.waveTaken:1;
     cycle(A,e,c,{windup:550,recover:700,cooldown:900,ready:()=>c.dist<(e.pattern?420:200),
       start:()=>{
         aimAt(e,c);
         if (!e.pattern) {
-          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:135,armAt:now+550,until:now+550,damage:0,telegraph:true});
-          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:135,spread:TAU,armAt:now+550,until:now+850,damage:dmg(A,e,16,now),sweep:true,redSabre:true});
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:T.spinR,armAt:now+550,until:now+550,damage:0,telegraph:true});
+          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.spinR,spread:TAU,armAt:now+550,until:now+850,damage:dmg(A,e,T.spinDamage,now),sweep:true,redSabre:true});
         } else A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:330,width:30,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
       },
       strike:()=>{
         if (!e.pattern) {e.bladeDanceAt=now;e.bladeDanceUntil=now+300;}
-        if (e.pattern) A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+14),y:e.y+e.aimY*(e.r+14),vx:e.aimX*480,vy:e.aimY*480,r:13,
-          damage:dmg(A,e,15,now),until:now+2000,returnAt:now+700,returnSpeed:1.2,pierce:true,red:true});
+        if (e.pattern) A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+14),y:e.y+e.aimY*(e.r+14),vx:e.aimX*T.waveSpeed,vy:e.aimY*T.waveSpeed,r:13,
+          damage:dmg(A,e,T.waveDamage,now),until:now+2000,returnAt:now+T.waveReturnMs,returnSpeed:1.2,pierce:true,red:true});
         e.pattern=e.pattern?0:1;
       }});
     if (e.phase==='hunt') {
@@ -1143,29 +1147,29 @@ const AI={
 
   // 19 Clocktower swordmaster: upright boss with fast spinning blade(s) and 4 sword-skill patterns.
   swordsaint(A,e,c){
-    const now=c.now,enraged=e.hp<=e.hpmax*.5,rest=enraged?.75:1;
-    e.blade=e.blade||{r:70,dir:1,speed:2.5};
+    const T=THEME_TUNING.swordsaint,now=c.now,enraged=e.hp<=e.hpmax*.5,rest=enraged?.75:1;
+    e.blade=e.blade||{r:70,dir:1,speed:T.spinSlow};
     if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
-    if (!e.phaseUntil) phase(e,'slow',3600*rest,now);
+    if (!e.phaseUntil) phase(e,'slow',T.slowMs*rest,now);
     // Gap closer: when the player gets far away, a short telegraph and then a
     // harmless high-speed rush (sandevistan afterimages on the client) that
     // stops short of the player and goes straight into the next pattern.
-    if ((e.phase==='slow'||e.phase==='fast')&&c.dist>SAINT_RUSH_RANGE&&now>=(e.rushReady||0)) {
-      aimAt(e,c);e.targetId=String(c.p._id);e.rushReady=now+SAINT_RUSH_COOLDOWN*rest;
+    if ((e.phase==='slow'||e.phase==='fast')&&c.dist>T.rushRange&&now>=(e.rushReady||0)) {
+      aimAt(e,c);e.targetId=String(c.p._id);e.rushReady=now+T.rushCooldown*rest;
       phase(e,'rushWindup',SAINT_RUSH_WINDUP,now);
       A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(SAINT_RUSH_MAX,c.dist-SAINT_RUSH_STOP),width:e.r*2,armAt:now+SAINT_RUSH_WINDUP,until:now+SAINT_RUSH_WINDUP,damage:0,telegraph:true,arrow:true});
     }
     if (e.phase==='rushWindup'&&now>=e.phaseUntil) {
       aimAt(e,c);e.rushLeft=Math.max(0,Math.min(SAINT_RUSH_MAX,c.dist-SAINT_RUSH_STOP));
-      phase(e,'rush',Math.ceil(e.rushLeft/SAINT_RUSH_SPEED*1000)+80,now);
+      phase(e,'rush',Math.ceil(e.rushLeft/T.rushSpeed*1000)+80,now);
     }
     if (e.phase==='rush') {
-      const step=Math.min(e.rushLeft,SAINT_RUSH_SPEED*c.dt);e.rushLeft-=step;
-      e.vx=e.aimX*SAINT_RUSH_SPEED;e.vy=e.aimY*SAINT_RUSH_SPEED;
+      const step=Math.min(e.rushLeft,T.rushSpeed*c.dt);e.rushLeft-=step;
+      e.vx=e.aimX*T.rushSpeed;e.vy=e.aimY*T.rushSpeed;
       if (e.rushLeft<=0||now>=e.phaseUntil) {stop(e);phase(e,'slow',SAINT_RUSH_FOLLOWUP,now);}
     } else if (e.phase==='rushWindup') stop(e);
     else if (e.phase==='dash') {
-      e.vx=e.aimX*SAINT_DASH_SPEED;e.vy=e.aimY*SAINT_DASH_SPEED;
+      e.vx=e.aimX*T.dashSpeed;e.vy=e.aimY*T.dashSpeed;
       if (now>=e.phaseUntil) phase(e,'recover',1000*rest,now);
     } else if (now>=e.phaseUntil) {
       if (e.phase==='slow') {
@@ -1193,21 +1197,21 @@ const AI={
           // along the same fans to the arena edge.
           phase(e,'slamWindup',600,now);e.slamStart=now;
           const blades=enraged?[0,Math.PI]:[0],dir=saintSwordDir(e);
-          for (const off of blades) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:dir+off,length:SAINT_SLAM_REACH,spread:SAINT_SLAM_FAN,armAt:now+600,until:now+780,damage:dmg(A,e,24,now),style:'saintSlam'});
+          for (const off of blades) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:dir+off,length:T.slamReach,spread:T.slamFan,armAt:now+600,until:now+780,damage:dmg(A,e,T.slamDamage,now),style:'saintSlam'});
           const waveTo=A.bossRing?A.bossRing.r+Math.hypot(e.x-A.bossRing.x,e.y-A.bossRing.y):560;
-          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-SAINT_SLAM_FAN,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now),style:'saintSlam'});
+          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-T.slamFan,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now),style:'saintSlam'});
         } else {
           // Pattern 4: Dash slash with arrow telegraph.
           phase(e,'dashWindup',700,now);
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:SAINT_DASH_LENGTH,width:SAINT_DASH_WIDTH,armAt:now+700,until:now+700+SAINT_DASH_MS,damage:dmg(A,e,22,now),arrow:true});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.dashLength,width:T.dashWidth,armAt:now+700,until:now+700+T.dashMs,damage:dmg(A,e,T.dashDamage,now),arrow:true});
         }
       }
       else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'reverseStrike',300,now);}
-      else if (e.phase==='reverseStrike') phase(e,'fast',2800*rest,now);
+      else if (e.phase==='reverseStrike') phase(e,'fast',T.fastMs*rest,now);
       else if (e.phase==='fast') {
         // Follow fast reverse spin with Giant Sword Thrust.
         phase(e,'windup',750,now);aimAt(e,c);e.targetId=String(c.p._id);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:360,width:46,armAt:now+750,until:now+980,damage:dmg(A,e,28,now),bar:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+750,until:now+980,damage:dmg(A,e,T.thrustDamage,now),bar:true});
       }
       else if (e.phase==='windup') {
         phase(e,'recover',1100*rest,now);
@@ -1219,25 +1223,24 @@ const AI={
           const origin=saintWaveOrigin(e,heading);
           for (const off of SAINT_WAVE_FAN) {
             const a=heading+off,center=off===0;
-            A.addShot(e,{kind:'sabreWave',...origin,vx:Math.cos(a)*460,vy:Math.sin(a)*460,r:16,damage:dmg(A,e,18,now),until:now+(center?1900:1300),pierce:true,
+            A.addShot(e,{kind:'sabreWave',...origin,vx:Math.cos(a)*T.waveSpeed,vy:Math.sin(a)*T.waveSpeed,r:16,damage:dmg(A,e,T.waveDamage,now),until:now+(center?1900:1300),pierce:true,
               ...(center?{recallBlade:true,recallAt:now+600,bladeOffset:side}:{})});
           }
         }
         e.waveCast=null;e.bladeAway=true;phase(e,'recover',1900,now);
       }
       else if (e.phase==='slamWindup') phase(e,'recover',1100*rest,now);
-      else if (e.phase==='dashWindup') phase(e,'dash',SAINT_DASH_MS,now);
-      else phase(e,'slow',3600*rest,now);
+      else if (e.phase==='dashWindup') phase(e,'dash',T.dashMs,now);
+      else phase(e,'slow',T.slowMs*rest,now);
     }
     const spinning=['slow','fast','dash','reverseStrike'].includes(e.phase);
     const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1;
     let targetR=spinning||e.phase==='reverse'?76:30;
     if(thrust)targetR=30+Math.max(0,1-(e.phaseUntil-now)/750)*45;
     if(thrustRecover)targetR=30+285*Math.max(0,1-(now-(e.phaseUntil-1100*rest))/310);
-    // Longer blades grow outward: keep the hilt where the 155-long blade had it.
     targetR+=(saintSword(enraged).sw_h-155)/2;
     if(!e.waveCast)e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
-    e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?2.5:e.phase==='fast'?4.2:e.phase==='dash'?5:e.phase==='reverse'?.6:1.2;
+    e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?T.spinSlow:e.phase==='fast'?T.spinFast:e.phase==='dash'?T.spinDash:e.phase==='reverse'?.6:1.2;
     // The slam's fans were aimed at the blades, so they hold still until it lands.
     const slamHold=e.phase==='slamWindup';
     e.angularVelocity=(thrust||thrustRecover||slamHold||e.bladeAway)?0:e.blade.speed*e.blade.dir;

@@ -50,12 +50,28 @@ const ENEMY_STAT_FIELDS=[
   ['r','반경',value=>value>0],
 ];
 
-function EnemyStatEditor({type,field,label,value,onSave}){
+// Behaviour numbers from bestiary.js THEME_TUNING; `Deg` keys are degrees in the source (`150*DEG`).
+const TUNE_LABELS={
+  swordLen:'검 길이',swordLenDual:'쌍검 길이',swordWidth:'검 두께',swordOffset:'검 거리',
+  spinDeg:'회전 속도 °/s',spinSlowDeg:'느린 회전 °/s',spinFastDeg:'빠른 회전 °/s',spinDashDeg:'돌진 회전 °/s',
+  slowMs:'느린 회전 ms',fastMs:'빠른 회전 ms',
+  thrustLength:'찌르기 길이',thrustWidth:'찌르기 폭',thrustDamage:'찌르기 피해',thrustRange:'찌르기 거리',
+  slamReach:'내려찍기 사거리',slamFanDeg:'내려찍기 각도°',slamDamage:'내려찍기 피해',
+  slashLength:'베기 길이',slashSpreadDeg:'베기 각도°',slashDamage:'베기 피해',
+  dashLength:'돌진 길이',dashWidth:'돌진 폭',dashSpeed:'돌진 속도',dashMs:'돌진 ms',dashDamage:'돌진 피해',
+  waveSpeed:'검기 속도',waveDamage:'검기 피해',waveReturnMs:'검기 회수 ms',waveTaken:'검기 중 받는 피해×',
+  spinR:'회전 베기 반경',spinDamage:'회전 베기 피해',
+  rushRange:'추격 시작 거리',rushSpeed:'추격 속도',rushCooldown:'추격 쿨 ms',
+  range:'공격 거리',keep:'유지 거리',turn:'선회 rad/s',windup:'예고 ms',active:'공격 ms',recover:'후딜 ms',cooldown:'재사용 ms',
+  length:'공격 길이',spreadDeg:'공격 각도°',damage:'피해',r:'반경',speed:'투사체 속도',lifeMs:'투사체 ms',
+};
+const tuneLabel=key=>TUNE_LABELS[key]||key;
+
+function EnemyStatEditor({type,field,label,value,onSave,isValid=ENEMY_STAT_FIELDS.find(([key])=>key===field)?.[2]||Number.isFinite}){
   const [draft,setDraft]=useState(String(value));
   const [status,setStatus]=useState('');
   const saving=useRef(false);
   useEffect(()=>{setDraft(String(value));},[value]);
-  const [, , isValid]=ENEMY_STAT_FIELDS.find(([key])=>key===field);
   const save=async()=>{
     if(saving.current||draft===String(value))return;
     const number=Number(draft);
@@ -67,8 +83,8 @@ function EnemyStatEditor({type,field,label,value,onSave}){
     catch(err){setStatus('error');}
     finally{saving.current=false;}
   };
-  return <label>{label}
-    <input type="number" step="any" min={field==='hp'?1:0} value={draft} readOnly={status==='saving'} aria-label={label}
+  return <label title={field}>{label}
+    <input type="number" step="any" min={field==='hp'?1:undefined} value={draft} readOnly={status==='saving'} aria-label={label}
       onChange={e=>{setDraft(e.target.value);setStatus('');}}
       onBlur={save}
       onKeyDown={e=>{
@@ -365,6 +381,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     const updated=await res.json();
     setTypes(items=>items.map(item=>item.type===type?{...item,[key]:updated[key]}:item));
   },[]);
+  const saveEnemyTune=useCallback(async(type,key,value)=>{
+    const res=await fetch(`${API}/types/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value,tune:true})});
+    if(!res.ok)throw new Error('save failed');
+    const updated=await res.json();
+    setTypes(items=>items.map(item=>item.type===type?{...item,tune:updated.tune}:item));
+  },[]);
   const reset=type=>{
     const entry=scenes.current[type];
     if(entry){entry.enemyMotion.clear();entry.dummyMotion.clear();entry.projectiles={list:[],at:0};entry.seenBlasts?.clear();entry.resetCamera=true;}
@@ -463,6 +485,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               <div className="codex-coeffs">
                 {ENEMY_STAT_FIELDS.map(([key,label])=><EnemyStatEditor key={`${current.type}-${key}`} type={current.type} field={key} label={label} value={current[key]} onSave={saveEnemyStat}/>)}
               </div>
+              {current.tune?.length>0&&<>
+                <h4 className="lab-tune-title">세부 수치</h4>
+                <div className="codex-coeffs">
+                  {current.tune.map(({key,value})=><EnemyStatEditor key={`${current.type}-tune-${key}`} type={current.type} field={key} label={tuneLabel(key)} value={value} onSave={saveEnemyTune} isValid={Number.isFinite}/>)}
+                </div>
+              </>}
               <dl className="lab-stats">
                 <div><dt>등장</dt><dd>{current.tier==='boss'?'위협 5배수':current.tier==='elite'?'위협 3·8·13… (2~3마리 무리)':current.unlock?`위협 ${current.unlock}+`:'소환'}</dd></div>
                 <div><dt>피격</dt><dd>{stats[current.type]?.hits??0}회 / {stats[current.type]?.damage??0}</dd></div>
