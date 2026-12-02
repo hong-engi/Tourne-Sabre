@@ -575,7 +575,28 @@ function currentSabre(p,paint){
     paint(ctx,w,h,radius);paint(ctx,w,h,radius);ctx.restore();
   };
 }
-const paintSaintSabre=(ctx,w,h,radius)=>sprite(ctx,sprites.saintSabre?'saintSabre':'sabre',-w/2,-radius-h/2,w,h);
+// sprite() keeps the art's proportions, so a thin, long enemy blade would be
+// drawn shorter than its hitbox. Past the art's natural length, stretch only
+// the straight blade rows (5-30 of the 50-row sabre) and keep tip and hilt.
+const SABRE_BLADE_ROWS=[5,31];
+function paintLongBlade(ctx,key,w,h,radius){
+  const img=sprites[key],sw=img&&(img.naturalWidth||img.width),sh=img&&(img.naturalHeight||img.height);
+  const s=sw?w/sw:0;
+  if(!sw||!sh||img.complete===false||h<=sh*s+.5){sprite(ctx,key,-w/2,-radius-h/2,w,h);return;}
+  const filter=typeof ctx.filter==='string'&&ctx.filter!=='none'?ctx.filter:'';
+  const prepared=getPreparedSprite(ctx,key,w,sh*s,filter);
+  if(!prepared)return;
+  const [a,b]=SABRE_BLADE_ROWS,k=prepared.height/sh,top=-radius-h/2,tipH=a*s,hiltH=(sh-b)*s;
+  ctx.save();
+  if(filter)ctx.filter='none';
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(prepared,0,0,prepared.width,a*k,-w/2,top,w,tipH);
+  ctx.drawImage(prepared,0,a*k,prepared.width,(b-a)*k,-w/2,top+tipH,w,h-tipH-hiltH);
+  ctx.drawImage(prepared,0,b*k,prepared.width,(sh-b)*k,-w/2,top+h-hiltH,w,hiltH);
+  ctx.restore();
+}
+const paintSaintSabre=(ctx,w,h,radius)=>paintLongBlade(ctx,sprites.saintSabre?'saintSabre':'sabre',w,h,radius);
+const paintEnemySabre=(ctx,w,h,radius)=>paintLongBlade(ctx,'sabre',w,h,radius);
 const paintDuelistSabre=(ctx,w,h,radius)=>sprite(ctx,'duelistSabre',-w/2,-radius-h/2,w,h);
 const DUELIST_SABRE_RGB='179,110,109';
 function paintOrb(ctx,w,h,radius,time,reduced){
@@ -604,7 +625,7 @@ function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
   const rps=p.combatState?.rps;
-  const paint=rps===0?paintHammer:rps===1?paintGreatsword:paintSabre;
+  const paint=rps===0?paintHammer:rps===1?paintGreatsword:p.longBlade?paintEnemySabre:paintSabre;
   const paintCurrent=currentSabre(p,paint);
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
@@ -1817,7 +1838,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   const debuffs=e.debuffs;
   const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced);
   if (e.type === 'spinner'&&!e.snowmanLeft) {
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:e.spinBlade?e.spinBlade[0]:54,sw_w:e.spinBlade?e.spinBlade[1]:22,sw_h:e.spinBlade?e.spinBlade[2]:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark});
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},longBlade:true,sw_angle:e.angle,sw_r:e.spinBlade?e.spinBlade[0]:54,sw_w:e.spinBlade?e.spinBlade[1]:22,sw_h:e.spinBlade?e.spinBlade[2]:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark});
     return;
   }
   enemySprites();
@@ -1946,7 +1967,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     ctx.translate(0,e.type==='flea'?-leapArc*78:e.type==='swordsaint'?-leapArc*75:-6);
   }
   if(e.sword){
-    const paint=e.type==='swordsaint'?paintSaintSabre:paintSabre;
+    const paint=e.type==='swordsaint'?paintSaintSabre:paintEnemySabre;
     trailed(ctx,e.id,e.angle,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paint);
     if(e.sword.dual)trailed(ctx,`${e.id}:2`,e.angle+Math.PI,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paint);
   }
