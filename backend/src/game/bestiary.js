@@ -1414,7 +1414,7 @@ const AI={
   resobell(A,e,c){stop(e);if (c.now>=e.expireAt) {e.hp=0;e.silent=true;}},
   // 20 Root crown: three knots at r=260 armour the core (-20% each) and shoot tethers; cycles 3 patterns (30-deg 3-way wave, rot swamp + swattable seeds, targeted root path) + close shockwave & egg spawns.
   rootcrown(A,e,c){
-    const now=c.now,knots=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='knot');
+    const now=c.now,liveKnots=()=>A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='knot');
     stop(e);
     const lim=edgeOf(A,60);
     const spawnKnots=()=>{
@@ -1429,6 +1429,7 @@ const AI={
       e.planted=true;e.knotAngle=A.random()*TAU;spawnKnots();
       e.nextSpecial=now+12000;
     }
+    let knots=liveKnots();
     if (!knots.length&&!e.exposedUntil) {
       e.exposedUntil=now+5000;e.regrowAt=now+9000;e.hugSince=0;e.secondPathAt=0;e.nextAttack=now+5600;
       A.cancelHazards(e.id);
@@ -1436,6 +1437,7 @@ const AI={
     }
     if (e.regrowAt&&now>=e.regrowAt) {
       e.exposedUntil=0;e.regrowAt=0;e.knotAngle=(e.knotAngle||0)+Math.PI/3;spawnKnots();
+      knots=liveKnots();
     }
     e.armor=now<(e.exposedUntil||0)?1.6:Math.max(.4,1-.2*knots.length);
     if (now<(e.exposedUntil||0)) {e.hugSince=0;return;}

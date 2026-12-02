@@ -433,6 +433,7 @@ test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; 
   assert.equal(seeds.length,3,'pattern 1: 3 swattable thorn seeds');
   assert.ok(seeds.every(s=>s.swattable),'seeds are swattable');
   a.clearShot(seeds[0],p._id,3110);
+  a.step([p],3110);
   assert.equal(a.projectiles.filter(s=>s.sourceId===rc.id&&s.kind==='seed').length,2,'swatting seed removes it before landing');
 
   const k0=knots[0];

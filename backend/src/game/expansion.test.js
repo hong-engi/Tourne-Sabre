@@ -292,14 +292,14 @@ test('magnet leap cuts enemies on the path from the take-off point to the turret
  a.step([p],1520);
  assert.ok(mid.hp<1000,'enemy on the leap line is hit');assert.equal(off.hp,1000,'enemy off the line is untouched');
 });
-test('xW01 giantBack deals 100% attack power at full 70% scaled length',()=>{
+test('xW01 giantBack deals 150% attack power at full 70% scaled length',()=>{
  const a=arena(),p=pl(['giant','accel','reverse','thrust'],['xW01','colossus']);
  p.sw_h=264;
  const e=foe(a,p,0,200);e.fixed=true;
  a.attack({...p,bursts:[cast('giant')]},1000);
- const back={blade:'sk-giantBack-0',sw_angle:Math.PI,sw_r:15+264*.35,sw_w:58,sw_h:264*.7,power:1};
+ const back={blade:'sk-giantBack-0',sw_angle:Math.PI,sw_r:15+264*.35,sw_w:58,sw_h:264*.7,power:1.5};
  const r=a.attack({...p,poses:[back]},1100);
- assert.ok(r.hits.some(h=>h.blade==='sk-giantBack-0'&&h.damage===10),'100% base damage at scaled length');
+ assert.ok(r.hits.some(h=>h.blade==='sk-giantBack-0'&&h.damage===15),'150% base damage at scaled length');
 });
 test('endlessDance refunds 1s from all equipped QWER skills',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['endlessDance']);
