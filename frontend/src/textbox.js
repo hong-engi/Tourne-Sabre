@@ -30,10 +30,10 @@ function flySabresToButton(emblem, button) {
     const y = targetY - (bounds.top + bounds.height / 2);
     return sabre.animate([
       {transform: pose(0, 0, direction * 45), offset: 0, easing: 'ease-out'},
-      {transform: pose(-direction * 42, -8, direction * 80, 1.4), offset: 0.25, easing: 'ease-in'},
-      {transform: pose(x, y, direction * 135, CLASH_SCALE), offset: IMPACT_AT, easing: 'ease-out'},
-      {transform: pose(x - direction * 16, y - 8, direction * 116, CLASH_SCALE), offset: 0.78, easing: 'ease-in-out'},
-      {transform: pose(x, y, direction * 135, CLASH_SCALE), offset: 1},
+      {transform: pose(-direction * 42, -8, direction * 5, 1.4), offset: 0.25, easing: 'ease-in'},
+      {transform: pose(x, y, direction * 45, CLASH_SCALE), offset: IMPACT_AT, easing: 'ease-out'},
+      {transform: pose(x - direction * 16, y - 8, direction * 26, CLASH_SCALE), offset: 0.78, easing: 'ease-in-out'},
+      {transform: pose(x, y, direction * 45, CLASH_SCALE), offset: 1},
     ], {duration: FLIGHT_MS, fill: 'forwards'});
   });
 }
