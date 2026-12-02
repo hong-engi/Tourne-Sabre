@@ -483,6 +483,15 @@ function spawnClone(player,at,now) {
 const angleFacing=dir=>Math.atan2(-dir.x,-dir.y);
 function castSpell(player,spell,now) {
   const s=player.skills,mod=modifiers(player.augments);
+  const back=spell.id==='blink'&&mod.own.blinkReturn&&s.blinkReturn;
+  if (back) {
+    s.blinkReturn=null;
+    if (now<back.until&&!player.stationary) {
+      player.pos.x=back.x;player.pos.y=back.y;
+      if (player.bound) player.bound();
+      return true;
+    }
+  }
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
@@ -501,6 +510,7 @@ function castSpell(player,spell,now) {
     startDash(player,spell.distance,spell.duration,now);
     s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+spell.invulnerabilityTailMs);
     s.lastBlink={from,to,at:now};
+    if (mod.own.blinkReturn) s.blinkReturn={x:from.x,y:from.y,until:now+V.blinkReturn.windowMs};
     if (mod.blinkStrike) s.bursts.push({kind:'blinkStrike',x:to.x,y:to.y});
     if (mod.mirror || mod.mirrorDash) spawnClone(player,from,now);
   }
@@ -887,6 +897,11 @@ function batch13Blades(player,mod,s,now,dt,blades) {
       for (let i=0;i<2;i++) blades.push({blade:`sk-rearWing-${i}`,sw_angle:behind+(i?1:-1)*v.spreadDeg*Math.PI/180,sw_r:bladeOrbit(h),sw_w:player.sw_w*v.scale,sw_h:h,power:v.power});
     }
   }
+  if (own.miniMe) {
+    const v=V.miniMe;
+    blades.push({blade:'sk-miniMe-0',sw_angle:player.sw_angle+Math.PI,sw_r:v.offset,sw_w:player.sw_w*v.scale,sw_h:player.sw_h*v.scale,power:v.power});
+  }
+  if (own.chaosBlade&&now<(s.chaosTwinUntil||0)) blades.push({blade:'sk-chaosTwin-0',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.chaosBlade.twinPower});
   if (own.turretSwordMerge&&s.mergedTurrets) {
     s.mergedTurrets=s.mergedTurrets.filter(g=>g.until>now);
     const n=s.mergedTurrets.length;
@@ -1004,13 +1019,13 @@ export function updateWeapon(player,now,dt) {
   // through the 2s ×3 window the trigger hit opens.
   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
   if (primed&&!edgeOnly) length*=mod.own.holdBreath&&now>=(s.firstBeatUntil||0)?holdBreathLength(now-(s.lastHitAt||0)):V.firstBeat.length;
-  const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now;
+  const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
   length*=evo;
   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
-  if (hunting||padBig) {
-    const size=(hunting?V.giantHunt.size:1)*(padBig?V.giantPad.size:1);
+  if (hunting||padBig||bossForm) {
+    const size=(hunting?V.giantHunt.size:1)*(padBig?V.giantPad.size:1)*(bossForm?V.bossTransform.size:1);
     length*=size;
     player.r=bodyR*size;
   } else player.r=bodyR;

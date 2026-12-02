@@ -64,6 +64,7 @@ const methods={
     for (const b of sk.buffs) if (b.until>now) mult+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===String(player._id)&&now<z.until&&near(z,player)<z.r) mult+=z.banner;
     if (mod.own.healToHarm&&now<(sk.harmUntil||0)) mult*=V.healToHarm.damage;
+    if (mod.own.bossTransform&&now<(sk.bossFormUntil||0)) mult*=V.bossTransform.damage;
     if (mod.own.enrageReversal&&sk.enrageRev) mult*=V.enrageReversal.damage;
     return stats(player.lv||1,player.augments,false,player.mode==='pvp').damage*mod.damageScale*mult*this.evoMult(player,mod);
   },
@@ -74,7 +75,7 @@ const methods={
   // ----- casting -----
   castSkill(player,state,mod,burst,now,scale=1){
     const id=String(player._id),sk=this.sk(state),kit=kitFor(player),spellId=burst.id;
-    if (typeof spellId!=='string'||(!kit.includes(spellId)&&sk.rouletteNow!==spellId)) return;
+    if (typeof spellId!=='string'||(!kit.includes(spellId)&&sk.rouletteNow!==spellId&&!this.batch28Allow(sk,spellId,now))) return;
     const d=def(spellId);if (!d) return;
     if (![burst.x,burst.y,burst.dx,burst.dy].every(Number.isFinite)) return;
     if (near(burst,player)>420) return;
@@ -153,6 +154,7 @@ const methods={
     this.castAugments(ctx,spellId,spec);
     this.batch26Cast(ctx,spellId,spec);
     this.batch27Cast(ctx,spellId);
+    this.batch28Cast(ctx,spellId);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -641,7 +643,7 @@ const methods={
         this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
       }
     }
-    if (own.rearGuard||own.waveShot||own.tauntFlag||own.sawPickup) {
+    if (own.rearGuard||own.waveShot||own.tauntFlag||own.sawPickup||own.shotConductor) {
       const from=sk.headFrom;
       if (!from) sk.headFrom={x:p.x,y:p.y};
       else {
@@ -680,6 +682,7 @@ const methods={
     this.batch25Periodic(p,id,sk,mod,now,{ctxFor});
     this.batch26Periodic(p,id,sk,mod,now);
     this.batch27Periodic(p,id,sk,mod,now,{ctxFor,every});
+    this.batch28Periodic(p,id,sk,mod,now,{ctxFor,timed});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1192,6 +1195,7 @@ const methods={
     this.batch22Tick(players,now,dt);
     this.batch26Tick(now);
     this.batch27Tick(now);
+    this.batch28Tick(players,now,dt);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1922,6 +1926,7 @@ const methods={
       else if (now-sk.hungerAt>=V.battleHunger.idleMs) {amount*=1+V.battleHunger.damage;sk.hungerAt=now;}
     }
     if (sk&&own.endlessCombo&&info.sword) this.comboStep(attacker,credit,mod,sk,now);
+    amount=this.batch28Hit(e,amount,credit,mod,now);
     return Math.max(1,Math.round(amount));
   },
   // 치유 방해: part of what a healer restores in its allies flows to the nearest knight.
@@ -2317,6 +2322,7 @@ const methods={
     this.batch25Kill(e,credit,killer,mod,sk,now,flags);
     this.batch26Kill(e,credit,now);
     this.batch27Kill(e,credit,killer,mod,sk,now,flags||{});
+    this.batch28Kill(e,credit,killer,mod,sk,now);
     this.huntKill(e,credit,killer,mod,sk,now,flags||{},boost);
     if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
       const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);
@@ -2627,6 +2633,7 @@ const methods={
       this.addRenderZone(skill,'chestOpen',{x:orb.x,y:orb.y},now,380,{owner:String(p._id),r:orb.r||22,variant:orb.mystery?'mystery':orb.vending?'vending':'gambler'});
     }
     if (orb&&orb.mystery) {this.mysteryBox(p);return {};}
+    if (orb&&orb.energy) return this.batch28Can(p,now);
     if (orb&&orb.vending) return this.vendingCan(p,now);
     const id=String(p._id),v=V.gamblerChest,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);
     if (pick===0) {sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(p)*v.heal*mod.healScale);return {};}
@@ -2856,6 +2863,8 @@ const methods={
     if (kind==='rearWing') return own.rearGuardWings&&slot<2?V.rearGuardWings.power:0;
     if (kind==='mergedTurret') return own.turretSwordMerge?V.turretSwordMerge.power:0;
     if (kind==='twinTurret') return own.comboTwinTurret?V.comboTwinTurret.power:0;
+    if (kind==='miniMe') return own.miniMe?V.miniMe.power:0;
+    if (kind==='chaosTwin') return own.chaosBlade&&sk&&sk.chaosMode===1&&now<(sk.chaosUntil||0)+500?V.chaosBlade.twinPower:0;
     if (kind==='fanSpread') return own.fanSpread&&slot<V.fanSpread.count-1?V.fanSpread.power:0;
     if (kind==='holyCross') return own.crossHolyBlades&&slot<V.crossHolyBlades.count?V.crossHolyBlades.power:0;
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;

@@ -16,7 +16,7 @@
       'clockSaw','bladeShards','giantShatter','boomerangSplit','bombCourier','wispEscort','magicalGirl','giantBoulder','runawayTrain',
       'bladeRing','dimShield','gravityFlip','portal','levelShock','iceSlide','treasureMap',
       'allyConvert','copyPaste','miniBossFriend','trojanHorse','giantCactus','hornetNest','dogWalk',
-      'powerZone','explosiveBarrel','invulnBell','jumpPad','giantPad','shadowTrap','campfire','allyStake','elementReverse','floorDrawing']);
+      'powerZone','explosiveBarrel','invulnBell','jumpPad','giantPad','shadowTrap','campfire','allyStake','elementReverse','floorDrawing','ringMiniGame']);
   const clamp=n=>Math.max(0,Math.min(1,n));
   function timing(z) {
     const active=-z.armIn,duration=Math.max(1,z.left-z.armIn);
@@ -163,8 +163,8 @@
       ctx.restore();
       return true;
     }
-    if(tag==='jumpPad'||tag==='giantPad'){
-      const big=tag==='giantPad',fill=big?'rgba(255,214,70,':'rgba(90,230,200,',edge=big?'rgba(255,238,150,':'rgba(170,255,235,';
+    if(tag==='jumpPad'||tag==='giantPad'||tag==='miniRing'){
+      const big=tag!=='jumpPad',fill=big?'rgba(255,214,70,':'rgba(90,230,200,',edge=big?'rgba(255,238,150,':'rgba(170,255,235,';
       ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=fill+(.2+.12*pulse)+')';ctx.fill();
       arc(ctx,r,0,TAU,edge+.9+')',2.5);arc(ctx,r*(.55+.25*pulse),0,TAU,edge+(.5*(1-pulse))+')',1.5);
       for(let i=0;i<2;i++){

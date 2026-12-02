@@ -178,7 +178,7 @@ function bladePoses(player,arena,now) {
       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1);
       if (!power) continue;
-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm|rpsDagger|chorus|cloneBug|nunchuck|fanSpread|holyCross|shadowBlade|rearWing|mergedTurret|twinTurret|lingerTwin|growTwin|myriad)-/.test(blade);
+      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm|rpsDagger|chorus|cloneBug|nunchuck|fanSpread|holyCross|shadowBlade|rearWing|mergedTurret|twinTurret|chaosTwin|lingerTwin|growTwin|myriad)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
@@ -1982,6 +1982,7 @@ class EnemyArena {
       if (sword&&blade!=='boomerang'&&mod.own.returnStrike) factor*=this.batch23Return(ownerState);
       if (sword&&mod.own.halfGreatsword) factor*=V.halfGreatsword.damage;
       if (sword&&mod.own.glassSword) factor*=1+V.glassSword.damage;
+      if (sword&&mod.own.bossTransform&&now<(ownerState.sk&&ownerState.sk.bossFormUntil||0)) factor*=V.bossTransform.damage;
       if (sword&&mod.own.vitalSplit&&(player.hp>=player.hpmax*V.vitalSplit.hpSplit)!==!!main) factor*=V.vitalSplit.damage;
       if (sword&&mod.own.reverseEdgeBlade) factor*=inner?1+V.reverseEdgeBlade.innerDamage:1-V.reverseEdgeBlade.outerCut;
       if (main&&skill.giant&&mod.own.fixedGiantBlade) factor*=V.fixedGiantBlade.power/skillDefs.giant.damageScale;
@@ -2031,7 +2032,8 @@ class EnemyArena {
       const resonant=satellite&&resonance&&now<resonance.until&&!resonance.used.has(local);
       if (resonant) resonance.used.add(local);
       const prism=sword&&blade==='main'&&mod.own.rainbowPrismBlade?this.batch20Prism(mod,this.sk(ownerState),pose,hitTarget,now):-1;
-      const crit=!mod.own.steadyDeal&&(guaranteed||shadowed||prism===0||chase||resonant||(critChance>0&&this.random()<critChance));
+      const chaosCrit=sword&&mod.own.chaosBlade&&ownerState.sk&&ownerState.sk.chaosMode===3&&now<(ownerState.sk.chaosUntil||0);
+      const crit=!mod.own.steadyDeal&&(guaranteed||chaosCrit||shadowed||prism===0||chase||resonant||(critChance>0&&this.random()<critChance));
       if (crit) {
         const excessCrit=Math.max(0,critChance-1);
         const synFocus=mod.synergy?.crit>=4&&now<(ownerState.sk?.critFocusUntil||0)?(mod.synergy.crit>=9?1.8:1.3):1;
@@ -2116,8 +2118,9 @@ class EnemyArena {
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       const weightPush=mod.knockback&&now>=(e.weightReadyAt??0)&&!(skill.thrust&&mod.own.thrustPierce);
       if ((weightPush||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {
-        const kb=blade==='sk-giantRainbow-0'?V.rainbowKing.knockback:V.knockback.force;
-        if (weightPush) e.weightReadyAt=now+V.knockback.cooldownMs;
+        const club=weightPush&&mod.own.goblinClub,kb=(blade==='sk-giantRainbow-0'?V.rainbowKing.knockback:V.knockback.force)*(club?V.goblinClub.knockback:1);
+        if (weightPush) e.weightReadyAt=now+(club?V.goblinClub.cooldownMs:V.knockback.cooldownMs);
+        if (club) this.applyStatus(e,{stun:V.goblinClub.stunMs},now,id,0);
         e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
       }
@@ -2662,6 +2665,7 @@ require('./batch24').install(EnemyArena,SERVER_ONLY);
 require('./batch25').install(EnemyArena,SERVER_ONLY);
 require('./batch26').install(EnemyArena,SERVER_ONLY);
 require('./batch27').install(EnemyArena);
+require('./batch28').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

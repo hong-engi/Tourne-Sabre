@@ -98,6 +98,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const mx=move.x||0,my=move.y||0,mLen=Math.hypot(mx,my);
     if(mLen>0){dx=mx;dy=my;length=mLen;power=Math.min(1,mLen);}
   }
+  if(length&&mod.own.invertedControls){dx=-dx;dy=-dy;}
   // Frost trails, magnet pulls and wind lanes act on the local body; the
   // server only decides damage. Hazard timing is relative to the last poll.
   const elapsed=now-(map.hazards.at||now);
