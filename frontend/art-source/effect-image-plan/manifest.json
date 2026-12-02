@@ -16689,7 +16689,7 @@
     "status": "미제작"
   },
   {
-    "id": "224-electrified-charge-mark",
+    "id": "302-electrified-charge-mark",
     "name": "대전 · 감전 표식",
     "priority": "B",
     "asset_type": "icon",
@@ -16718,8 +16718,8 @@
       "enemy.png",
       "effects/spark.png"
     ],
-    "prompt": "prompts/224-electrified-charge-mark.txt",
-    "reference": "references/224-electrified-charge-mark.png",
+    "prompt": "prompts/302-electrified-charge-mark.txt",
+    "reference": "references/302-electrified-charge-mark.png",
     "reason": "대전 증강이 전기를 입힌 적의 머리 위에 띄우는 작은 번개 표식입니다. 94-magnet-mark·102-summoner-command-mark와 같은 표식 크기이며, 자성(붉은 말굽)·지휘(보라 깃발)와 구별되는 황백색 번개입니다.",
     "frames_description": [
       "황백색 번개 한 줄기가 작게 뜬다.",
@@ -16748,7 +16748,7 @@
     "reference_context": "대전된 적의 머리 위에 떠 있는 황백색 번개 표식입니다. 94-magnet-mark와 같은 16×16 표식 크기이며 번쩍임만 반복합니다. 글자와 원형 테두리는 그리지 않습니다."
   },
   {
-    "id": "225-umbrella-canopy",
+    "id": "303-umbrella-canopy",
     "name": "우산 아래 · 우산 지붕",
     "priority": "B",
     "asset_type": "effect",
@@ -16776,8 +16776,8 @@
       "knight.png",
       "effects/crescent.png"
     ],
-    "prompt": "prompts/225-umbrella-canopy.txt",
-    "reference": "references/225-umbrella-canopy.png",
+    "prompt": "prompts/303-umbrella-canopy.txt",
+    "reference": "references/303-umbrella-canopy.png",
     "reason": "우산 아래 증강이 칼날 비가 내리는 동안 플레이어 위로 펼치는 작은 우산 지붕입니다. 위에서 내려다본 시점에서도 우산으로 읽히는 살 모양 캐노피 한 장을 제작합니다. 떠오르는 움직임과 투명도는 코드가 처리합니다.",
     "frames_description": [
       "위에서 내려다본 작은 우산 캐노피 한 개. 살이 중심에서 퍼지고 가장자리가 물결 모양이다."
