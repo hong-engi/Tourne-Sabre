@@ -466,10 +466,20 @@
         if(!paintFx?.(ctx,'phoenixFlight',Math.max(0,reach-22),0,Math.min(w,76),t.active,{angle:Math.PI/2,reduced}))
           paintArt?.(ctx,'phoenix',Math.max(0,reach-22),0,Math.min(w,54),Math.PI/2,.9);
       }else if(skill==='crossScar'){
-        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len*.5,-w*.32);ctx.lineTo(len,0);ctx.lineTo(len*.5,w*.32);ctx.closePath();
+        // Per-stroke seed from the zone id keeps the brushed shape stable across snapshots.
+        let h=0;for(const c of String(z.id||''))h=(h*31+c.charCodeAt(0))>>>0;
+        const rnd=k=>((Math.sin(h*.0137+k*12.9898)*43758.5453)%1+1)%1;
+        const peak=len*(.3+.35*rnd(1)),bow=w*(rnd(2)-.5)*.5,top=w*(.22+.18*rnd(3)),bot=w*(.18+.18*rnd(4));
+        const draw=reduced?len:len*clamp((t.active+40)/150);
+        ctx.save();ctx.beginPath();ctx.rect(0,-w,draw,w*2);ctx.clip();
+        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(peak*.6,-top*.9+bow,peak,-top+bow);ctx.quadraticCurveTo(len*.8,-top*.35+bow*.5,len,bow*.3);
+        ctx.quadraticCurveTo(len*.75,bot*.4+bow*.5,peak,bot+bow);ctx.quadraticCurveTo(peak*.5,bot*.8,0,0);ctx.closePath();
         ctx.fillStyle=ink(.35*fade);ctx.fill();
-        line(ctx,0,0,len,0,'rgba(235,255,255,.95)',Math.max(2,7*fade));
-        line(ctx,len*.36,-w*.2,len*.64,w*.2,ink(.8*fade),2);
+        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(peak,bow*.8,len,bow*.3);
+        ctx.strokeStyle='rgba(235,255,255,.95)';ctx.lineWidth=Math.max(1.5,(3+6*rnd(5))*fade);ctx.lineCap='round';ctx.stroke();
+        const sx=len*(.15+.3*rnd(6)),sl=len*(.2+.25*rnd(7));
+        line(ctx,sx,-top*.45+bow*.6,sx+sl,top*.15+bow*.6,ink(.75*fade),1+1.5*rnd(8));
+        ctx.restore();
       }else if(skill==='needleRain'||skill==='markShot'){
         line(ctx,Math.max(0,travel-100),0,travel,0,ink(.4),3);
         const bladeLength=Math.min(65,len*.2);

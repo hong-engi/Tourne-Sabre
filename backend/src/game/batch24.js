@@ -84,12 +84,20 @@ const methods={
   batch24Fx(ctx,skill,spec){
     const {mod,sk,now}=ctx,own=mod.own;
     if (skill!=='crossScar'||ctx.source||ctx.copy) return spec.fx;
+    const J=spec.scarJitter,rand=(a,b)=>a+Math.random()*(b-a);
+    // Hand-drawn look: each stroke gets its own tilt, length and width so the X never reads as a clean 45° stamp.
+    const scar=list=>J?list.map(f=>f.t==='hit'&&f.shape==='line'&&f.centered?Object.assign({},f,{
+      angle:(f.angle||0)+rand(-J.angleDeg,J.angleDeg)*Math.PI/180,
+      len:Math.round(f.len*rand(J.lenMin,J.lenMax)),
+      w:Math.round(f.w*rand(J.wMin,J.wMax)),
+      side:(f.side||0)+rand(-J.side,J.side),
+    }):f):list;
     let fx=spec.fx;
     if (own.chainStroke&&now<(sk.chainStrokeUntil||0)) {
       sk.chainStrokeUntil=0;
       fx=fx.map(f=>f.t==='hit'&&f.len?Object.assign({},f,{len:Math.round(f.len*(1+V.chainStroke.length))}):f);
     }
-    if (!own.thousandScars) return fx;
+    if (!own.thousandScars) return scar(fx);
     const v=V.thousandScars,pos=ctx.pos;
     const targets=this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-pos.x,e.y-pos.y)<v.range+(e.r||0))
       .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y)).slice(0,v.targets);
@@ -97,7 +105,7 @@ const methods={
     const cap={counts:new Map(),max:2};
     for (const t of targets) {
       ctx._nearestPoint={x:t.x,y:t.y};
-      for (const f of fx) if (f.t==='hit') this.addZone(ctx,skill,Object.assign({},f,{power:f.power*v.damageScale}),{cap});
+      for (const f of scar(fx)) if (f.t==='hit') this.addZone(ctx,skill,Object.assign({},f,{power:f.power*v.damageScale}),{cap});
     }
     ctx._nearestPoint={x:targets[0].x,y:targets[0].y};
     return fx.filter(f=>f.t!=='hit');
