@@ -32,6 +32,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .desc-stat-crit { --stat-color: #ffb347; color: var(--stat-color); }
 .desc-stat-swordCrit { --stat-color: #ffb347; color: var(--stat-color); }
 .desc-stat-speed { --stat-color: #b9e874; color: var(--stat-color); }
+.desc-stat-slow { --stat-color: #6cb8ff; color: var(--stat-color); }
 .desc-stat-spin { --stat-color: #c99eff; color: var(--stat-color); }
 .desc-stat-def { --stat-color: #d4b886; color: var(--stat-color); }
 .desc-stat-critDmg { --stat-color: #ff8e42; color: var(--stat-color); }

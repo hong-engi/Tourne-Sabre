@@ -216,7 +216,7 @@ const SYNERGIES = [
       {
         count: 4,
         title: '충격 여파',
-        description: '폭발 {atk=+30%}, 폭발 범위 +30%, 폭발에 맞은 적 2초 동안 {speed=-30%}.',
+        description: '폭발 {atk=+30%}, 폭발 범위 +30%, 폭발에 맞은 적 2초 동안 {slow=-30%}.',
         vals: {damage: 0.3, radius: 0.3, slow: 0.7, slowMs: 2000},
       },
       {
@@ -255,7 +255,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '과열',
-        description: '열기 축적 속도가 1초마다 +30%로 빨라지고, 최대치에 도달한 적은 과열 상태가 되어 {speed=-30%}.',
+        description: '열기 축적 속도가 1초마다 +30%로 빨라지고, 최대치에 도달한 적은 과열 상태가 되어 {slow=-30%}.',
         vals: {heatPerSec: 0.3, overheatSlow: 0.7},
       },
       {
@@ -282,7 +282,7 @@ const SYNERGIES = [
       {
         count: 4,
         title: '시간 왜곡',
-        description: '스킬을 20회 시전할 때마다 4초 동안 시간 왜곡이 발동해 모든 적과 적 투사체 {speed=×0.7}.',
+        description: '스킬을 20회 시전할 때마다 4초 동안 시간 왜곡이 발동해 모든 적과 적 투사체 {slow=×0.7}.',
         vals: {castsNeeded: 20, durationMs: 4000, enemySlow: 0.7},
       },
       {
@@ -294,7 +294,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '시간 지배',
-        description: '시간 왜곡 중 적과 적 투사체 {speed=×0.45}, 내 {speed=+30%}, {spin=+30%}. 돌입 순간 모든 스킬의 남은 {cd} 절반 감소.',
+        description: '시간 왜곡 중 적과 적 투사체 {slow=×0.45}, 내 {speed=+30%}, {spin=+30%}. 돌입 순간 모든 스킬의 남은 {cd} 절반 감소.',
         vals: {enemySlow: 0.45, selfMoveBonus: 0.3, selfSpinBonus: 0.3, enterRefund: 0.5},
       },
     ],
@@ -387,7 +387,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '생명의 샘',
-        description: '생명 파동의 피해와 범위가 커지고, 파동에 맞은 적 2초 동안 {speed=-30%}.',
+        description: '생명 파동의 피해와 범위가 커지고, 파동에 맞은 적 2초 동안 {slow=-30%}.',
         vals: {radius: 300, power: 1.65, slow: 0.7, slowMs: 2000},
       },
       {
@@ -519,7 +519,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '만화 충돌',
-        description: '밀쳐내기 강도 +50%. 모루 착지 시 주변에 작은 광역 피해와 넉백 충격파가 퍼지며, 밀려난 적이 벽이나 다른 적과 부딪히면 2차 만화 폭발과 1.5초 {speed=-35%} 둔화가 일어납니다.',
+        description: '밀쳐내기 강도 +50%. 모루 착지 시 주변에 작은 광역 피해와 넉백 충격파가 퍼지며, 밀려난 적이 벽이나 다른 적과 부딪히면 2차 만화 폭발이 일어나고 1.5초 동안 {slow=-35%}.',
         vals: {knockback: 0.5, aoeRadius: 175, aoePower: 0.55, aoePush: 720, crashRadius: 140, crashPower: 1.0, crashSlow: 0.65, crashSlowMs: 1500},
       },
       {

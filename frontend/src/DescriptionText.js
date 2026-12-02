@@ -13,6 +13,7 @@ export const DESCRIPTION_ICONS = [
   { id: 'swordCrit', token: '{swordCrit=}', label: '검 치명타 확률', sample: '{swordCrit=+10%}' },
   { id: 'critDmg', token: '{critDmg=}', label: '치명타 피해', sample: '{critDmg=+25%}' },
   { id: 'speed', token: '{speed=}', label: '이동 속도', sample: '{speed=×1.5}' },
+  { id: 'slow', token: '{slow=}', label: '둔화', sample: '{slow=×0.6}' },
   { id: 'spin', token: '{spin=}', label: '회전 속도', sample: '{spin=+20%}' },
   { id: 'len', token: '{len=}', label: '검 길이', sample: '{len=+15%}' },
 ];
@@ -31,6 +32,7 @@ export const ICON_PATHS = {
   crit: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v2H7zM6 3h4v2H6zM5 5h6v1H5zM3 6h10v1H3zM1 7h14v2H1zM3 9h10v1H3zM5 10h6v1H5zM6 11h4v2H6zM7 13h2v2H7z' },
   critDmg: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v3H7zM2 2h2v2H2zM12 2h2v2h-2zM4 4h2v2H4zM10 4h2v2h-2zM6 5h4v6H6zM1 7h5v2H1zM10 7h5v2h-5zM4 10h2v2H4zM10 10h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM7 12h2v3H7z' },
   speed: { vb: '3 0 10 16', w: 10, h: 16, d: 'M8 1h4v2H8zM7 3h4v2H7zM5 5h5v2H5zM3 7h10v2H3zM6 9h5v2H6zM5 11h4v2H5zM4 13h4v2H4z' },
+  slow: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v14H7zM1 7h14v2H1zM5 2h6v1H5zM5 13h6v1H5zM2 5h1v6H2zM13 5h1v6h-1zM4 4h2v2H4zM10 4h2v2h-2zM4 10h2v2H4zM10 10h2v2h-2z' },
   spin: { vb: '1 0 14 16', w: 14, h: 16, d: 'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v1h-2zM9 3h5v2H9zM2 4h2v1H2zM1 5h2v6H1zM2 11h2v2H2zM3 12h2v2H3zM5 13h6v2H5zM11 12h2v2h-2zM12 10h2v2h-2z' },
   len: { vb: '1 0 14 16', w: 14, h: 16, d: 'M1 4h2v8H1zM13 4h2v8h-2zM5 5h2v2H5zM9 5h2v2H9zM3 7h10v2H3zM5 9h2v2H5zM9 9h2v2H9z' },
 };
