@@ -10,7 +10,7 @@ import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {LabIconButton, LabNameEditor, LabNavigation, LabSearch, LabToggle} from './LabControls';
-import CodexLab, {DescriptionEditor} from './CodexLab';
+import CodexLab, {commitThen, DescriptionEditor, isComposingKey} from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
 import IconLab from './IconLab';
 import PlayerLab from './PlayerLab';
@@ -336,16 +336,18 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
 
   useEffect(()=>{
     const onKey=e=>{
-      if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
       if(section!=='enemy')return;
+      const typing=['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName);
+      const metaStep=e.metaKey&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key);
+      if(typing&&!metaStep)return;
       if(e.key==='Escape')setSelected(null);
       else if(selected&&shown.length>1){
         const prev=(e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowUp'))||(!effectivePlayable&&!e.metaKey&&e.key==='ArrowLeft');
         const next=(e.metaKey&&(e.key==='ArrowRight'||e.key==='ArrowDown'))||(!effectivePlayable&&!e.metaKey&&e.key==='ArrowRight');
         if(prev||next){
-          e.preventDefault();
+          if(!isComposingKey(e))e.preventDefault();
           const idx=shown.findIndex(t=>t.type===selected);
-          if(idx>=0)setSelected(shown[(idx+(next?1:-1)+shown.length)%shown.length].type);
+          if(idx>=0){const to=shown[(idx+(next?1:-1)+shown.length)%shown.length].type;commitThen(e.target,()=>setSelected(to),e);}
         }
       }
     };

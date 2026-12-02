@@ -145,13 +145,17 @@ export function DescriptionEditor({item,onSave}){
   const [text,setText]=useState(item.description);
   const [error,setError]=useState('');
   const textareaRef=useRef(null);
+  const busy=useRef(false);
   useEffect(()=>{setText(item.description);},[item.description]);
   const save=async()=>{
+    if(busy.current)return;
     const clean=text.trim();
     if(!clean||clean===item.description){setEditing(false);return;}
+    busy.current=true;
     try{await onSave(item,clean);setEditing(false);setError('');}catch(err){setError('저장 실패');}
+    finally{busy.current=false;}
   };
-  const cancel=()=>{setText(item.description);setError('');setEditing(false);};
+  const cancel=()=>{busy.current=true;setText(item.description);setError('');setEditing(false);setTimeout(()=>{busy.current=false;},0);};
   const insertToken=icon=>{
     const el=textareaRef.current;
     const start=typeof el?.selectionStart==='number'?el.selectionStart:text.length;
@@ -181,6 +185,7 @@ export function DescriptionEditor({item,onSave}){
       </button>
     </div>
     <textarea ref={textareaRef} autoFocus value={text} aria-label="툴팁 설명" rows={4} onChange={e=>setText(e.target.value)}
+      onBlur={e=>{if(document.activeElement!==e.target)save();}}
       onKeyDown={e=>{
         if(e.nativeEvent.isComposing||e.keyCode===229)return;
         if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();save();}
@@ -191,8 +196,8 @@ export function DescriptionEditor({item,onSave}){
     </div>
     <div className="codex-desc-actions">
       <span className="codex-desc-hint">Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소</span>
-      <button type="button" className="lab-ghost" onClick={cancel}>취소</button>
-      <button type="button" className="lab-ghost codex-desc-save" onClick={save}>저장</button>
+      <button type="button" className="lab-ghost" onMouseDown={e=>e.preventDefault()} onClick={cancel}>취소</button>
+      <button type="button" className="lab-ghost codex-desc-save" onMouseDown={e=>e.preventDefault()} onClick={save}>저장</button>
     </div>
     {error&&<p className="lab-saved error" role="alert">{error}</p>}
   </div>;

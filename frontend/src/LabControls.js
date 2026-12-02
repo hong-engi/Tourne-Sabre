@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 
 const icons={
   book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2ZM8 7h8m-8 4h6',
@@ -47,15 +47,17 @@ export function LabNameEditor({name,onSave}){
   const [draft,setDraft]=useState(null);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState('');
+  const busy=useRef(false);
   const close=()=>{setDraft(null);setError('');};
+  const cancel=()=>{busy.current=true;close();setTimeout(()=>{busy.current=false;},0);};
   const save=async()=>{
     const clean=draft?.trim();
-    if(!clean||saving)return;
+    if(!clean||busy.current)return;
     if(clean===name){close();return;}
-    setSaving(true);
+    busy.current=true;setSaving(true);
     try{await onSave(clean);close();}
     catch(err){setError('이름을 저장하지 못했습니다.');}
-    finally{setSaving(false);}
+    finally{busy.current=false;setSaving(false);}
   };
 
   if(draft===null)return <>
@@ -65,13 +67,14 @@ export function LabNameEditor({name,onSave}){
   return <div className="lab-name-editor">
     <input autoFocus type="text" aria-label="이름" value={draft} readOnly={saving}
       onChange={e=>{setDraft(e.target.value);setError('');}}
+      onBlur={e=>{if(document.activeElement!==e.target)save();}}
       onKeyDown={e=>{
         if(e.nativeEvent.isComposing||e.keyCode===229)return;
         if(e.key==='Enter'){e.preventDefault();save();}
-        if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!saving)close();}
+        if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!saving)cancel();}
       }}/>
-    <LabIconButton icon="enter" label="이름 저장" onClick={save} disabled={saving||!draft.trim()}/>
-    <LabIconButton icon="close" label="이름 편집 취소" onClick={close} disabled={saving}/>
+    <LabIconButton icon="enter" label="이름 저장" onMouseDown={e=>e.preventDefault()} onClick={save} disabled={saving||!draft.trim()}/>
+    <LabIconButton icon="close" label="이름 편집 취소" onMouseDown={e=>e.preventDefault()} onClick={cancel} disabled={saving}/>
     {error&&<span className="lab-saved error" role="alert">{error}</span>}
   </div>;
 }
