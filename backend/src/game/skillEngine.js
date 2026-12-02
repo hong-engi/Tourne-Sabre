@@ -157,6 +157,7 @@ const methods={
     this.batch28Cast(ctx,spellId);
     this.batch30Cast(ctx,spellId);
     this.batch31Cast(ctx,spellId);
+    this.batch32Cast(ctx,spellId);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -625,11 +626,11 @@ const methods={
     }
     timed('sanctuary',V.sanctuary.intervalMs,ctx=>this.applyFx(ctx,'sanctuary',{t:'sanctum',r:V.sanctuary.radius,ms:V.sanctuary.durationMs,heal:V.sanctuary.heal,dr:V.sanctuary.damageCut}));
     aimed('bladeRain',V.bladeRain.intervalMs,V.bladeRain.range,ctx=>this.addZone(ctx,'bladeRain',V.bladeRain.zone));
-    aimed('gravityWell',V.gravityWell.intervalMs,V.gravityWell.range,ctx=>{
+    if (!own.gravityTarget) aimed('gravityWell',V.gravityWell.intervalMs,V.gravityWell.range,ctx=>{
       this.addZone(ctx,'gravityWell',V.gravityWell.well);
       this.addZone(ctx,'gravityWell',V.gravityWell.blast);
     });
-    aimed('execCircle',V.execCircle.intervalMs,V.execCircle.range,ctx=>this.addZone(ctx,'execCircle',V.execCircle.zone));
+    aimed('execCircle',V.execCircle.intervalMs,V.execCircle.range,ctx=>this.batch32Exec(ctx));
     timed('timeGarden',V.timeGarden.intervalMs,ctx=>{
       this.addZone(ctx,'timeGarden',V.timeGarden.zone);
       sk.flags.garden={x:p.x,y:p.y,r:V.timeGarden.zone.r,ms:V.timeGarden.zone.last};
@@ -689,6 +690,7 @@ const methods={
     this.batch28Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch29Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch30Periodic(p,id,sk,mod,now,{ctxFor,timed,aimed,every,nearest});
+    this.batch32Periodic(p,id,sk,mod,now,{ctxFor,timed,every,nearest});
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1209,6 +1211,7 @@ const methods={
     this.batch28Tick(players,now,dt);
     this.batch30Tick(players,now,dt);
     this.batch31Tick(now);
+    this.batch32Tick(players,now,dt);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1360,6 +1363,7 @@ const methods={
       if (z.power>0) {
         let power=z.power;
         if (z.low&&e.hp<=e.hpmax*z.low[0]) power+=z.low[1];
+        if (z.shoved&&z.shoved.has(e.id)) power+=z.shovedBonus;
         if (z.lostScale) power*=1+z.lostScale*Math.max(0,1-e.hp/e.hpmax);
         if (mod&&isSummonZone(z)) {
           const sumTier=mod.synergy&&mod.synergy.summoner||0;
@@ -1383,6 +1387,7 @@ const methods={
           if (gain>0) {z.waveHealed=used+gain;sk.pendingHeal=(sk.pendingHeal||0)+gain;sk.immortalSelfHeal=(sk.immortalSelfHeal||0)+gain;}
         }
         if (z.isExplosion&&e.hp>0&&mod) this.applyDemoHit(e,z,mod,now);
+        if (z.settle&&e.hp>0) this.batch32Settle(e,z,now);
         if (z.domPulse&&e.hp>0&&now>=(e.domStunCd||0)) {e.domStunCd=now+3000;this.applyStatus(e,{stun:600},now,z.owner,0);}
         if (z.stored>0&&!z.storedSet.has(e.id)) {
           z.storedSet.add(e.id);
@@ -1573,7 +1578,7 @@ const methods={
             for (const g of sk.guards) if (g.skill==='parryStance') g.until+=add;
           }
         }
-        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set()});
+        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set(),counter:true});
         if (own.parryDash&&!pr.dashed) {
           pr.dashed=true;
           const v=V.parryDash,t=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
@@ -1796,7 +1801,10 @@ const methods={
     if (own.frostlet&&ctx.main&&this.icd(sk,'frostlet',V.frostlet.intervalMs,now)) this.applyStatus(e,{slow:[V.frostlet.slow,V.frostlet.slowMs]},now,id,0);
     if (own.combo5&&ctx.main&&ctx.thrust&&now-(sk.eyeDashAt||-Infinity)<V.combo5.windowMs&&e.combo5!==sk.eyeDashAt) {e.combo5=sk.eyeDashAt;ctx.extra+=V.combo5.power;}
     if (own.xF08&&ctx.main&&e.rootedBy===id&&e.rootedUntil>now&&!e.iceBroken) {e.iceBroken=true;ctx.extra+=V.xF08.power;}
-    if (own.xQ02&&ctx.main&&ctx.thrust) this.bleed(e,id,Math.round(ctx.base*V.xQ02.power),now,V.xQ02.durationMs);
+    if (own.xQ02&&ctx.main&&ctx.thrust) {
+      if (own.pullStitches) this.batch32Stitch(e,id,ctx,now);
+      this.bleed(e,id,Math.round(ctx.base*V.xQ02.power),now,V.xQ02.durationMs);
+    }
     if (own.glance&&ctx.main&&ctx.inner&&this.icd(sk,'glance',V.glance.intervalMs,now)) this.giveShield({sk,player,now},V.glance.shield*H(player),V.glance.shieldMs);
     if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=V.tipWatch.hits) {sk.tipHits=0;sk.tipBuffUntil=now+V.tipWatch.durationMs;}
     if (own.kindling) {const k=e.kindle&&e.kindle.by===id?e.kindle:{by:id,n:0,at:0};k.n++;if (k.n>=V.kindling.hits&&now>=k.at){k.n=0;k.at=now+V.kindling.cooldownMs;this.burn(e,id,Math.max(1,Math.round(ctx.base*V.kindling.power)),now);}e.kindle=k;}
@@ -1834,6 +1842,7 @@ const methods={
     }
     factor*=this.batch30Strike(player,sk,mod,e,ctx,now);
     factor*=this.batch31Strike(player,sk,mod,e,ctx,now);
+    factor*=this.batch32Strike(player,sk,mod,e,ctx,now);
     if (own.comboRhythm&&ctx.main) {
       const seen=sk.rhythmAt||(sk.rhythmAt=new Map()),last=seen.get(e.id);
       if (last!==undefined&&now-last<=V.comboRhythm.windowMs) sk.flags.rhythm=(sk.flags.rhythm||0)+1;
@@ -2365,7 +2374,7 @@ const methods={
     const sk=this.sk(state),own=mod.own,boost=(info&&info.killBoost)||1;
     if (own.fireworkBlade&&info&&info.sword&&!(flags&&flags.aug)) this.firework(e,credit,now);
     if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',V.scarCollector.intervalMs,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.scarCollector.heal*boost*(killer.hpmax||100)*mod.healScale);
-    if (own.doom&&!(flags&&flags.aug)&&this.icd(sk,'doom',V.doom.intervalMs,now))
+    if (own.doom&&!own.doomReserve&&!(flags&&flags.aug)&&this.icd(sk,'doom',V.doom.intervalMs,now))
       this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power*boost,base:stats(killer.lv||1,killer.augments,false,killer.mode==='pvp').damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
     if (own.blackHoleTip&&info&&info.tip&&info.sword&&!(flags&&flags.aug)&&this.icd(sk,'blackHole',V.blackHoleTip.cooldownMs,now)) {
       const v=V.blackHoleTip,ctx=this.ctxAt(killer,credit,sk,mod,now,{x:e.x,y:e.y});
@@ -2388,6 +2397,7 @@ const methods={
     this.batch26Kill(e,credit,now);
     this.batch27Kill(e,credit,killer,mod,sk,now,flags||{});
     this.batch28Kill(e,credit,killer,mod,sk,now);
+    this.batch32Kill(e,credit,killer,mod,sk,now,flags,info);
     this.huntKill(e,credit,killer,mod,sk,now,flags||{},boost);
     if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
       const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);

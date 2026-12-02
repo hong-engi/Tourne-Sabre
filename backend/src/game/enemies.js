@@ -702,6 +702,7 @@ class EnemyArena {
     if (mod) this.batch21Hit(e,credit,mod,info,now);
     if (mod) this.batch22Hit(e,credit,mod,info,now);
     if (mod) this.batch25Hit(e,credit,mod,info,now,amount);
+    if (mod) this.batch32Hit(e,credit,mod,info,now);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
@@ -996,6 +997,7 @@ class EnemyArena {
     let vx=-s.vx,vy=-s.vy;
     if (normal) {const dot=s.vx*normal.x+s.vy*normal.y;vx=s.vx-2*dot*normal.x;vy=s.vy-2*dot*normal.y;}
     Object.assign(s,{owner:'player',sourceId:id,vx:vx*V.parry.speed,vy:vy*V.parry.speed,damage:Math.round(base*V.parry.power),until:now+V.parry.flightMs,hitIds:[]});
+    if (mod.own.aimedParry) s.aimedParry=V.aimedParry.maxHits;
   }
   // 반짝이는 파편: a shot meeting the player's sword throws shards at the two
   // nearest enemies, once per shot.
@@ -2000,7 +2002,7 @@ class EnemyArena {
       if (caster&&skill.reflux==='fwd') return;
       const centerY=-player.r-pose.sw_r;
       const handleAt=portion=>tipBlade&&localY>centerY+pose.sw_h*(.5-portion);
-      const tip=tipBlade&&(localY<centerY-pose.sw_h*.3||(mod.own.dualTip&&handleAt(V.dualTip.portion)));
+      const tip=tipBlade&&(localY<centerY-pose.sw_h*.3||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
       let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDamageScale('twinBlade');
@@ -2199,6 +2201,7 @@ class EnemyArena {
       if ((weightPush||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {
         const club=weightPush&&mod.own.goblinClub,kb=(blade==='sk-giantRainbow-0'?V.rainbowKing.knockback:V.knockback.force)*(club?V.goblinClub.knockback:1);
         if (weightPush) e.weightReadyAt=now+(club?V.goblinClub.cooldownMs:V.knockback.cooldownMs);
+        if (weightPush&&mod.own.billiardKnockback) e.weightBang={by:id,until:now+V.billiardKnockback.windowMs};
         if (club) this.applyStatus(e,{stun:V.goblinClub.stunMs},now,id,0);
         e.pushVx=(e.pushVx||0)+dx/distance*kb*invMass;e.pushVy=(e.pushVy||0)+dy/distance*kb*invMass;
         e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
@@ -2637,10 +2640,12 @@ class EnemyArena {
       if (!this.noCooldown&&now<(state.burstAt.blinkStrike||0)) return;
       state.burstAt.blinkStrike=now+SPELLS.find(s=>s.id==='blink').cooldown*mod.blinkCooldown*.8;
     }
+    const follow=burst.kind==='aftershock'&&source===undefined&&mod.own.followingAftershock;
+    if (follow) burst={...burst,x:player.x,y:player.y};
     const id=String(player._id),isSlam=burst.kind==='slam',charged=isSlam&&burst.charged===true&&mod.own.chargedSlam;
     const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
     const radius=spec.radius*(charged?V.chargedSlam.radiusScale:1);
-    const reach=demo>=2?Math.round(radius*rScale):radius,power=spec.power*(charged?V.chargedSlam.damageScale:1)*dScale;
+    const reach=demo>=2?Math.round(radius*rScale):radius,power=(follow?V.followingAftershock.power:spec.power)*(charged?V.chargedSlam.damageScale:1)*dScale;
     let hits=0;
     this.reward(id).hits.push({id:burst.kind,x:burst.x,y:burst.y,damage:0,burst:burst.kind,...(isSlam&&mod.own.xR03?{center:true}:{})});
     for (const e of [...this.enemies]) {
@@ -2786,6 +2791,7 @@ require('./synergyExtra').install(EnemyArena);
 require('./batch29').install(EnemyArena);
 require('./batch30').install(EnemyArena,SERVER_ONLY);
 require('./batch31').install(EnemyArena,SERVER_ONLY);
+require('./batch32').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

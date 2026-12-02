@@ -276,6 +276,13 @@ const EXCLUSIVE = [
   {id:'thousandSpears',tree:'lance',name:'천 개의 창',tier:'transcendent',requires:'thrust',exclusive:true,vals:{count:5,spreadDeg:16,rangeScale:1.6,damageScale:1.5},description:'찌르기가 부채꼴로 다섯 갈래 나가며 사거리가 1.6배, 피해가 1.5배가 됩니다. 같은 적은 한 번 맞고, 가운데 갈래에 맞으면 기절합니다.',preview:{fx:[-2,-1,1,2].map(function(k){return hit({shape:'line',at:'self',len:255,w:44,angle:k*16*R,power:3.6,tag:'spear'});})}},
   {id:'windPath',tree:'storm',name:'바람길',tier:'prismatic',requires:'dash',exclusive:true,vals:{durationMs:1500,movement:.2,everyMs:250,power:.2,width:85,cooldownCut:.1},description:'돌진 베기 경로에 1.5초 동안 바람길이 남습니다. 바람길 위에서 이동 속도가 +20% 증가하고, 적은 0.25초마다 공격력의 20% 피해를 받습니다. 돌진 베기의 재사용 대기시간이 10% 감소합니다.',preview:{fx:[hit({shape:'line',at:'origin',len:320,w:85,delay:260,every:250,ticks:6,last:1500,power:.2,tag:'windPath'})]}},
   {id:'flashSlash',tree:'lance',name:'섬광 일섬',tier:'transcendent',requires:'dash',exclusive:true,vals:{distScale:2,delayMs:500,power:2.5},description:'돌진 베기의 거리가 2배가 됩니다. 돌진에 맞은 적은 0.5초 뒤 공격력의 250% 일섬 피해를 한 번 더 받습니다.',preview:{fx:[hit({shape:'line',at:'origin',len:640,w:80,delay:760,power:2.5,tag:'flashSlash'})]}},
+  {id:'cycloneTail',tree:'storm',name:'회오리 꼬리',tier:'gold',requires:'reverse',needsAugment:'cyclone',exclusive:true,vals:{durationMs:1500,everyMs:300,power:0.2,pull:110,cooldownCut:0.075},description:'회오리 베기의 회전이 끝나면 검 끝이 그린 범위에 1.5초 동안 회오리가 남아 0.3초마다 공격력의 20% 피해를 주고 적을 안쪽으로 끌어당깁니다. 역회전 베기의 재사용 대기시간이 7.5% 감소합니다.',preview:{fx:[hit({shape:'circle',at:'self',r:330,delay:300,every:300,ticks:5,last:1500,power:.2,pull:110,tag:'gale'})]}},
+  {id:'piercingExecute',tree:'lance',name:'꿰뚫는 처형',tier:'gold',requires:'thrust',needsAugment:'execute',exclusive:true,vals:{power:0.9,maxChains:2,len:240,width:48,cooldownCut:0.075},description:'찌르기로 적을 처치하면 그 적을 지나 같은 방향으로 한 번 더 뻗어 공격력의 90% 피해를 줍니다(시전당 최대 2회). 찌르기의 재사용 대기시간이 7.5% 감소합니다.',preview:{fx:[hit({shape:'line',at:'self',len:240,w:48,delay:400,power:.9,tag:'pierce'})]}},
+  {id:'followingAftershock',tree:'titan',name:'따라오는 여진',tier:'gold',requires:'slam',needsAugment:'aftershock',exclusive:true,vals:{power:0.9,cooldownCut:0.075},description:'여진이 내려찍은 자리 대신 터지는 순간 내가 있는 자리에서 일어나며 공격력의 90% 피해를 줍니다. 내려찍기의 재사용 대기시간이 7.5% 감소합니다.',preview:{fx:[hit({shape:'circle',at:'self',r:170,delay:600,power:.9,push:600})]}},
+  {id:'returningFlames',tree:'storm',name:'되돌아오는 불꽃',tier:'gold',requires:'boomerang',needsAugment:'phoenix',exclusive:true,vals:{power:0.5,delayMs:450,cooldownCut:0.075},description:'불사조 검무의 불꽃 검풍이 돌아오며 공격력의 50% 피해를 주고, 맞은 적의 남은 화상 피해를 한꺼번에 터뜨립니다. 부메랑의 재사용 대기시간이 7.5% 감소합니다.',preview:{fx:[-1,0,1].map(function(k){return hit({shape:'line',at:'self',len:360,w:60,angle:k*20*R,delay:450,power:.5,tag:'phoenix'});})}},
+  {id:'sheathStillness',tree:'resolve',name:'칼집 속 정적',tier:'gold',requires:'iaido',needsAugment:'horizon',exclusive:true,vals:{damageCut:0.25,damageScale:1.15,cooldownCut:0.075},description:'발도를 준비하는 동안 받는 피해가 25% 감소하고, 준비 중 공격을 받으면 즉시 1.15배 피해로 발도합니다. 발도의 재사용 대기시간이 7.5% 감소합니다.'},
+  {id:'pullStitches',tree:'lance',name:'실 당기기',tier:'silver',requires:'thrust',needsAugment:'xQ02',exclusive:true,vals:{cooldownMs:2000,cooldownCut:0.05},description:'출혈 중인 적을 찌르기로 다시 맞히면 남은 출혈 피해를 한꺼번에 주고 출혈을 새로 겁니다(적마다 2초에 한 번). 찌르기의 재사용 대기시간이 5% 감소합니다.'},
+  {id:'beatContinue',tree:'resolve',name:'박자 이어가기',tier:'prismatic',requires:'parryStance',needsAugment:'xW02',exclusive:true,vals:{extendMs:500,maxProcs:2,cooldownCut:0.1},description:'완벽한 박자의 반격이 적을 맞히면 받아치기 지속시간과 반격 구간이 0.5초 늘어납니다(시전당 최대 2회). 받아치기의 재사용 대기시간이 10% 감소합니다.'},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 function Cx(id,name,tier,ids,description,extra){const c={id:id,tree:'skill',name:name,tier:tier,requiresAll:ids,exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
@@ -501,6 +508,7 @@ const SPEC_TUNE={
 
 };
 SPEC_TUNE.iaidoCharge=SPEC_TUNE.iaidoSpiritBomb;
+SPEC_TUNE.sheathStillness=SPEC_TUNE.iaidoFocus;
 const ALL=NEW_SKILLS.concat(NEW_SPELLS);
 function specFor(id,owned){
   const base=ALL.find(function(s){return s.id===id;});

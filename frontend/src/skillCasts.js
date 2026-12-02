@@ -197,7 +197,11 @@ export function bookWeapon(player,now,dt){
   if(b.after&&now>=b.after.at&&now<b.after.at+b.after.ms)speed*=b.after.mult;
   if(b.danceUntil>now)spin*=V.endlessDance.spin;
   if(b.banner&&now<b.banner.until){
-    if(b.banner.follow){b.banner.x=player.pos.x;b.banner.y=player.pos.y;}
+    if(mod.own.bannerRun&&!b.banner.moved&&!b.banner.follow&&Math.hypot(player.pos.x-b.banner.x,player.pos.y-b.banner.y)>=b.banner.r){b.banner.moved=true;b.banner.follow=true;b.banner.plantAt=now+V.bannerRun.carryMs;}
+    if(b.banner.follow){
+      b.banner.x=player.pos.x;b.banner.y=player.pos.y;
+      if(b.banner.plantAt&&now>=b.banner.plantAt){b.banner.follow=false;b.banner.plantAt=0;}
+    }
     if(Math.hypot(player.pos.x-b.banner.x,player.pos.y-b.banner.y)<b.banner.r)speed*=V.warBanner.speed;
   }
   const own=mod.own;
@@ -322,6 +326,7 @@ export function applyBookResult(player,result,now){
   if(result.wallPassageMs)b.wallPassageUntil=now+result.wallPassageMs;
   if(f.nebula)b.nebulaUntil=now+f.nebula;
   if(f.windPath)b.windPathUntil=now+f.windPath;
+  if(f.umbrellaSpin)b.buffs.push({spin:1+V.underUmbrella.spin,until:now+f.umbrellaSpin});
   if(f.giantExtend&&now<(s.until.giant||0))s.until.giant+=f.giantExtend;
   if(f.stopAccel&&now<(s.until.accel||0))s.until.accel=now;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.

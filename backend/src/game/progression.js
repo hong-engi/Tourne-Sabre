@@ -475,13 +475,16 @@ function applyAttackOutcome(id, result, now = Date.now()) {
       p.shieldUntil = Math.max(p.shieldUntil || 0, now + v.durationMs);
     }
     // 흡혈 군주: half of overheal becomes a shield (stacking up to 12% max HP).
-    if (over > 0 && rules.modifiers(p.augments).vampLord) {
+    const lordMod = over > 0 ? rules.modifiers(p.augments) : null;
+    if (lordMod && lordMod.vampLord) {
       const bonus = Math.round(over * V.vampLord.shieldShare);
       if (bonus > 0) {
         const active = p.shieldUntil > now ? p.shield || 0 : 0;
         const maxOver = Math.round((p.hpmax || 100) * V.vampLord.shieldCap);
         p.shield = Math.max(active, Math.min(maxOver, active + bonus));
         p.shieldUntil = Math.max(p.shieldUntil || 0, now + 86400000);
+        const spilled = bonus - Math.max(0, p.shield - active);
+        if (spilled > 0 && lordMod.own.overflowingCup) p.overflowPool = Math.min((p.overflowPool || 0) + spilled, (p.hpmax || 100) * 10);
       }
     }
   }

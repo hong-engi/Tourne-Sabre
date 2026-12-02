@@ -77,7 +77,8 @@ const methods={
   },
   // 반격 발도: an attack during the 발도 windup is blocked and the slash goes off at its source.
   batch25Incoming(p,id,sk,mod,ev,now){
-    if (!mod.own.iaidoCounter||!(ev.amount>0)) return false;
+    const scale=mod.own.iaidoCounter?V.iaidoCounter.damageScale:mod.own.sheathStillness?V.sheathStillness.damageScale:0;
+    if (!scale||!(ev.amount>0)) return false;
     const cut=this.zones.find(z=>z.owner===id&&z.skill==='iaido'&&!z.tag&&!z.aug&&!z.copy&&!z.source&&!z.countered&&z.ticksLeft>0&&now<z.armAt);
     if (!cut) return false;
     const type=String(ev.source||'').split(':')[0];
@@ -87,11 +88,11 @@ const methods={
     const angle=t?Math.atan2(t.y-cut.y,t.x-cut.x):cut.angle;
     for (const z of this.zones) if (z.owner===id&&z.skill==='iaido'&&z.born===cut.born&&!z.aug&&!z.source&&z.shape==='line') z.angle=angle;
     cut.countered=true;
-    cut.power*=V.iaidoCounter.damageScale;
+    cut.power*=scale;
     cut.armAt=now;cut.nextAt=now;cut.until=Math.max(cut.until,now+300);
     if (sk.iaido) sk.iaido.angle=angle;
     this.reward(id).hits.push({id:`counter-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
-    return true;
+    return !!mod.own.iaidoCounter;
   },
   // 일섬 연계: a kill by 발도 sends a weaker slash at the nearest enemy.
   batch25Kill(e,credit,killer,mod,sk,now,flags){

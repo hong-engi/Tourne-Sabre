@@ -705,7 +705,7 @@ export function addKills(player,count,now) {
   if (!mod.bloodlust) return;
   // Every kill while the streak lasts refreshes all stacks.
   const stacks=Math.min(V.bloodlust.max,s.bloodlust.filter(t=>t>now).length+count);
-  s.bloodlust=Array(stacks).fill(now+V.bloodlust.durationMs);
+  s.bloodlust=mod.own.uncooledBlood?Array.from({length:stacks},(_,i)=>now+V.bloodlust.durationMs+i*V.uncooledBlood.decayMs):Array(stacks).fill(now+V.bloodlust.durationMs);
 }
 export function addBloodiedBladeKills(player,count,now) {
   if (!count||!modifiers(player.augments).own.bloodiedBlade) return;
@@ -1108,7 +1108,7 @@ export function updateWeapon(player,now,dt) {
   while (s.aftershocks.length && now>=s.aftershocks[0].at) {
     const {x,y}=s.aftershocks.shift();
     s.bursts.push({kind:'aftershock',x,y});
-    s.events.push({type:'aftershock',x,y});
+    s.events.push(mod.own.followingAftershock?{type:'aftershock',x:player.pos.x,y:player.pos.y}:{type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
   player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
@@ -1300,6 +1300,7 @@ export function updateWeapon(player,now,dt) {
   }
   player.combatState.boomerang=!!s.boomerang;
   player.combatState.mainHidden=!blades.some(b=>b.blade==='main')||!!s.walk;
+  player.combatState.bloodMax=!!mod.own.uncooledBlood&&s.bloodlust.length>=V.bloodlust.max;
   player.combatState.synCritFocus=now<(s.synCritFocusUntil||0);
   player.combatState.synResonanceOver=srOver>1;
   player.combatState.synSpinOver=spinOver>1;
