@@ -2191,7 +2191,7 @@ class EnemyArena {
         e.x+=gapX/gap*step;e.y+=gapY/gap*step;
         e.pulledBy=id;e.pulledAt=now;
       }
-      if (landed&&chase&&hitTarget.hp>0) this.applyStatus(hitTarget,{stun:V.relentless.stunMs},now,id,0);
+      if (landed&&chase&&hitTarget.hp>0) this.applyStatus(hitTarget,{slow:[V.relentless.slow,V.relentless.slowMs]},now,id,0);
       if (landed&&(prism>0||(blade==='main'&&mod.own.bloodSword))) this.batch20Landed({player,id,mod,e:hitTarget,base,now,sk:this.sk(ownerState),prism,main:blade==='main',skill,dx,dy,distance});
       if (landed&&crit&&tip&&sword&&mod.own.tipMastery) this.batch33TipSlash(player,id,e,base,dx/distance,dy/distance,now);
       if (landed&&crit&&sword) {

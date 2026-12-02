@@ -141,7 +141,7 @@ const AUGMENTS = [
   {id:'guardians',tree:'lance',name:'수호 검진',tier:'prismatic',vals:{power:1,radius:150,length:80},description:'넓은 궤도를 가진 검 2자루를 추가합니다.'},
   {id:'vampLord',tree:'resolve',name:'흡혈 군주',tier:'prismatic',vals:{lifesteal:.01,shieldShare:.5,shieldCap:.12},description:'주는 모든 피해의 1%만큼 체력을 회복합니다. 회복으로 최대 체력을 넘친 양의 절반은 보호막이 됩니다(최대 체력의 12%까지).'},
   {id:'gravity',tree:'resolve',name:'중력장',tier:'prismatic',vals:{radius:320,slow:.6,intervalMs:1000,power:.4},description:'주변 적 이동 속도에 0.6배가 적용되고, 1초마다 공격력의 40%에 해당하는 피해를 줍니다.'},
-  {id:'relentless',tree:'lance',name:'무자비한 추격',tier:'gold',vals:{stunMs:1000},description:'체력이 가득 찬 적을 검으로 맞히면 반드시 치명타가 터지고, 그 적이 1초 동안 기절합니다.'},
+  {id:'relentless',tree:'lance',name:'무자비한 추격',tier:'gold',vals:{slow:.7,slowMs:2000},description:'체력이 가득 찬 적을 검으로 맞히면 반드시 치명타가 터지고, 그 적은 2초 동안 30% 느려집니다.'},
   {id:'hardShell',tree:'resolve',name:'단단한 껍질',tier:'gold',vals:{speed:.5,durationMs:1000},description:'보호막이 있는 동안 적에게 밀려나지 않습니다. 보호막이 깨지면 1초 동안 이동 속도가 +50% 증가합니다.'},
   {id:'shardMail',tree:'resolve',name:'파편 갑주',tier:'silver',vals:{radius:260,push:900,stunMs:800},description:'보호막이 적의 공격으로 깨지면 주변 적을 밀쳐내고 0.8초 동안 기절시킵니다.'},
   {id:'bodyBash',tree:'lance',name:'몸통 박치기',tier:'gold',requires:['dash','blink'],vals:{power:.75,push:900},description:'돌진이나 점멸 중에 적과 부딪히면 충돌 피해를 받지 않고, 그 적을 밀쳐내며 공격력의 75% 피해를 줍니다. 한 번의 돌진이나 점멸 동안 같은 적에게 한 번 발동합니다.'},
