@@ -74,7 +74,7 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 
 ## Memos (메모 반영)
 
-“메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 플레이 메모와 Lab 메모를 모두 가리킨다. 먼저 [docs/MEMO.md](docs/MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 검증 정책에 따른 확인 → 처리 기록·보고)를 따른다.
+“메모 확인해 줘”, “메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 메모 출처 다섯 곳을 모두 가리킨다: 플레이 메모(`backend/logs/play/memos.jsonl`), Lab 몬스터 메모(`ENEMY_NOTES.json`), 스킬/주문/증강 피드백(`tools/feedback/feedback.json`), 새 아이디어(`LAB_IDEAS.json`), **증강 아이디어 초안(`AUGMENT_IDEAS.json`의 열람 완료·적용 요청 항목)**. 시작할 때 `node tools/memo/pending.js`로 다섯 곳의 남은 메모를 한 번에 뽑는다. 먼저 [docs/MEMO.md](docs/MEMO.md)를 읽고 그 순서(동시 작업 확인 → 새 메모 수집·스크린샷 확인 → 용어집으로 해석 → 서브에이전트로 위치 찾기·분담 → 검증 정책에 따른 확인 → 처리 기록·보고)를 따른다.
 
 ## Lab (도감): enemies, skills, spells, augments
 
@@ -82,7 +82,7 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 
 - Enemy notes → `ENEMY_NOTES.json`; skill/spell/augment feedback → `tools/feedback/feedback.json` (the standalone page `node tools/feedback/server.js` on `:3002` shares it).
 - When the user says enemy notes or feedback are ready, follow `docs/LAB.md` and the linked skills ([enemy-lab-workflow](.agents/skills/enemy-lab-workflow/SKILL.md), [feedback-workflow](.agents/skills/feedback-workflow/SKILL.md)). Preserve unresolved user text. Completed enemy memos are removed under the cleanup rule below; skill/spell/augment feedback, ideas and play memos are also deleted once applied and verified ([docs/MEMO.md](docs/MEMO.md) “수정 후 삭제”).
-- `/lab-check`, `$lab-check`, 또는 “Lab 메모 확인·수정” 요청은 [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md)를 실행한다. 모든 Lab 메모를 확인·반영하고, **구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 `done`으로 남겨 두지 말고 삭제한다.** 미완료 메모와 작업 중 사용자가 변경한 메모는 원문을 보존한다. 이 완료 메모 정리는 별도 확인 없이 수행한다.
+- `/lab-check`, `$lab-check`, 또는 “Lab 메모 확인·수정” 요청은 [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md)를 실행한다. 몬스터 메모뿐 아니라 피드백·새 아이디어·증강 아이디어 초안까지 모든 Lab 메모를 확인·반영하고, **구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 `done`으로 남겨 두지 말고 삭제한다.** 미완료 메모와 작업 중 사용자가 변경한 메모는 원문을 보존한다. 이 완료 메모 정리는 별도 확인 없이 수행한다.
 - When the user requests verification of new enemies, skills, spells, or augments, use the corresponding Lab tab.
 - **스킬·주문·증강을 새로 추가할 때는 무조건 Lab 등록 과정을 거친다.** Lab 목록에 자동으로 나타나는 것만으로는 부족하며, 아래를 마치기 전에는 완료로 보지 않는다.
   1. Lab의 해당 탭(`?lab&tab=skill|spell|augment&item=<id>`)에서 동작할 카드 미리보기와 훈련장 이펙트를 구성한다. 실제 화면 확인은 요청받았을 때 수행한다. 미리보기가 맞지 않으면 항목의 `fx`/`move`/`blades` 데이터나 `codexCatalog.js`/`codexPreview.js`를, 발동 조건이 필요하면 `codexScenario.js`를 고친다([docs/LAB.md](docs/LAB.md) “Trigger situations”).
