@@ -64,7 +64,6 @@ const methods={
     for (const b of sk.buffs) if (b.until>now) mult+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===String(player._id)&&now<z.until&&near(z,player)<z.r) mult+=z.banner;
     if (mod.own.healToHarm&&now<(sk.harmUntil||0)) mult*=V.healToHarm.damage;
-    if (mod.own.enrageReversal&&sk.enrageRev) mult*=V.enrageReversal.damage;
     return stats(player.lv||1,player.augments,false,player.mode==='pvp').damage*mod.damageScale*mult*this.evoMult(player,mod);
   },
   evoMult(player,mod){
@@ -397,6 +396,7 @@ const methods={
       later(mod.giantDuration,t=>{
         const p=this.playerInfo.get(id);
         if (!p||!(p.hp>0)) return;
+        this.addRenderZone('giantShatter','giantShatterBurst',{x:p.x,y:p.y},t,420,{owner:id,r:v.radius});
         const m=modifiers(p.augments),s=this.sk(this.combatState(id,p.lv||1)),cap={counts:new Map(),max:v.maxHitsPerEnemy},c=this.ctxAt(p,id,s,m,t,{x:p.x,y:p.y},1,0);
         for (let i=0;i<v.count;i++) this.addZone(c,'giantShatter',{shape:'circle',at:'self',r:v.radius,angle:i*Math.PI*2/v.count,flight:{range:v.range,speed:v.speed},power:v.power,tag:'shard'},{cap,aug:true,landMs:300});
       });
@@ -773,6 +773,7 @@ const methods={
     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'});
     if (own.skillCopy) this.copyLast(player,state,mod,sk,now);
+    this.tryTimeLoop(player,id,sk,mod,now);
     this.onChronoCast(player,id,sk,mod,now);
   },
   // 몸통 박치기: a body touch during a dash or blink shoves the enemy and cancels the contact hit.
@@ -1039,7 +1040,10 @@ const methods={
           const mst=this.attackState.get(z.owner);
           if (mst&&mst.sk&&now<(mst.sk.mirrorUntil||0)) this.mirrorFlight(z);
         }
-        if(collided||flight.traveled>=flight.range){z.landed=true;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);}
+        if(collided||flight.traveled>=flight.range){
+          z.landed=true;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
+          if(z.skill==='bombCourier')z.impactAt=now;
+        }
         else continue;
       }
       if (z.follow&&owner) {z.x=owner.x;z.y=owner.y;}
@@ -1411,19 +1415,20 @@ const methods={
     if (domTier>=4&&ccEnd>now) e.dominatedUntil=Math.max(e.dominatedUntil||0,ccEnd+1500);
     if (st.burn) {
       const dmg=Math.max(1,Math.round(base*st.burn[0]));
-      if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now);
+      if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now,3000,true);
     }
-    if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1]);
+    if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1],true);
     this.batch18Status(e,st,now,by);
     this.batch21Status(e,st,now,by);
     this.batch22Status(e,st,now,by,slowedBefore);
   },
-  bleed(e,by,dmg,now,ms=3000){
+  bleed(e,by,dmg,now,ms=3000,fromStatus=false){
     const owner=this.playerInfo.get(by);
     if (owner&&modifiers(owner.augments).own.bloodStorm) dmg=Math.max(1,Math.round(dmg*(1+V.bloodStorm.bleed)));
     const active=e.bleedUntil>now;
     if (!active) e.bleedTick=now+1000;
     e.bleedUntil=now+ms;e.bleedBy=by;e.bleedDamage=Math.max(active?e.bleedDamage||0:0,dmg);
+    if (!fromStatus&&by) this.batch21Status(e,{bleed:true},now,by);
   },
   applyMark(e,m,by,now,base){
     if (m.tag==='eye') {const r=this.reward(by);if (r) r.marks=(r.marks||[]).concat([{id:e.id,x:e.x,y:e.y,tag:'eye'}]);return;}
@@ -2546,6 +2551,7 @@ const methods={
   tempestSweep(player,id,sk,now){
     const v=V.bladeTempest;
     const list=this.enemies.filter(e=>e.hp>0&&!e.tier&&!e.part&&!e.fixed&&near(e,player)<v.range+e.r).slice(0,v.maxTargets);
+    this.addRenderZone('bladeTempest','tempestSweep',{x:player.x,y:player.y},now,500,{owner:id,r:v.range});
     for (const e of list) {e.sweptUntil=now+v.durationMs;e.sweptBy=id;}
     sk.swept=list.map(e=>e.id);
   },
@@ -2570,7 +2576,7 @@ const methods={
       const skill=orb.mystery?'mysteryBoxAddict':orb.vending?'vendingMachine':'gamblerChest';
       this.addRenderZone(skill,'chestOpen',{x:orb.x,y:orb.y},now,380,{owner:String(p._id),r:orb.r||22,variant:orb.mystery?'mystery':orb.vending?'vending':'gambler'});
     }
-    if (orb&&orb.mystery) {this.mysteryBox(p);return {};}
+    if (orb&&orb.mystery) {this.mysteryBox(p,now);return {};}
     if (orb&&orb.vending) return this.vendingCan(p,now);
     const id=String(p._id),v=V.gamblerChest,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);
     if (pick===0) {sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(p)*v.heal*mod.healScale);return {};}
@@ -2586,7 +2592,7 @@ const methods={
   },
   sizeEnemy(e,a){
     const done=e.arenaSized||(e.arenaSized={});
-    if (a.lilli&&!done.l) {done.l=1;if (!e.tier&&!e.part) e.r=Math.round(e.r*V.lilliput.sizeScale*10)/10;}
+    if (a.lilli&&!done.l) {done.l=1;if (e.tier!=='boss'&&!e.part) e.r=Math.round(e.r*V.lilliput.sizeScale*10)/10;}
     if (a.mini&&!done.m) {
       done.m=1;
       if (e.tier==='boss'&&!e.part&&!e.parentId) {
@@ -2596,7 +2602,7 @@ const methods={
     }
     if (a.brob&&!done.b) {
       done.b=1;
-      if (!e.tier&&!e.part) e.r=Math.round(e.r*V.brobdingnag.sizeScale*10)/10;
+      if (e.tier!=='boss'&&!e.part) e.r=Math.round(e.r*V.brobdingnag.sizeScale*10)/10;
       if (!e.part) {e.hp=Math.round(e.hp*V.brobdingnag.enemyHp);e.hpmax=Math.round(e.hpmax*V.brobdingnag.enemyHp);}
     }
   },

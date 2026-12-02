@@ -84,7 +84,7 @@ const EXCLUSIVE = [
   {id:'horizon',code:'X-Q08-H',tree:'skill',name:'지평선 절단',tier:'gold',requires:'iaido',exclusive:true,description:'발도의 범위가 2배 넓어지며, 공격력의 500%에 해당하는 피해를 주고 3초 동안 기절시킵니다. 재사용 대기시간이 10% 감소합니다.',patch:{scaleT:{hit:{len:2,w:2}},cooldownCut:.1}},
   X('Q08','납도','gold','발도로 적을 맞히면 잠시 뒤 같은 길을 한 번 더 베어 공격력의 75%에 해당하는 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.',{vals:{delayMs:350,power:.75},patch:{cooldownCut:.1}}),
   X('Q10','이빨의 왕','prismatic','톱날이 머무는 동안 주변 적을 끌어당기고, 사라질 때 폭발해 주변에 공격력의 90%에 해당하는 피해를 줍니다. 톱날 투척의 재사용 대기시간이 10% 감소합니다.',{vals:{radius:160,power:.9},patch:{setTag:{saw:{pull:90}},cooldownCut:.1}}),
-  X('W01','거인의 뒷날','gold','거대 검을 쓰는 동안 반대편에 본체 검 길이의 70%인 검이 생겨 공격력의 100%에 해당하는 피해를 줍니다. 재사용 대기시간이 5% 감소합니다.',{vals:{cooldownCut:.05,length:.7,offset:.35,power:1}}),
+  X('W01','거인의 뒷날','gold','거대 검을 쓰는 동안 반대편에 본체 검 길이의 70%인 검이 생겨 공격력의 150%에 해당하는 피해를 줍니다. 재사용 대기시간이 5% 감소합니다.',{vals:{cooldownCut:.05,length:.7,offset:.35,power:1.5}}),
   X('W02','완벽한 박자','gold','받아치기의 반격이 주변에 공격력의 150%에 해당하는 피해를 줍니다. 맞은 적의 이동 속도는 1초 동안 0.6배가 됩니다. 재사용 대기시간이 10% 감소합니다.',{patch:{setT:{parry:{power:1.5,r:230,slow:[.6,1000]}},cooldownCut:.1}}),
   X('W03','깨지는 칼집','silver','검막 보호막이 깨지면 파편 3개가 터져 주변 적에게 공격력의 50%에 해당하는 피해를 주고 크게 밀쳐냅니다. 재사용 대기시간이 5% 감소합니다.',{vals:{targets:3,length:200,width:60,power:.5,push:1100},patch:{cooldownCut:.05}}),
   X('W07','오목 거울','prismatic','거울 방패가 더 넓어지고 3초 동안 투사체를 계속 막습니다. 막은 투사체는 가까운 적에게 공격력의 200%에 해당하는 피해로 되돌아갑니다. 재사용 대기시간이 15% 감소합니다.',{vals:{speed:1.5,minSpeed:450,range:700,damage:2,flightMs:2000},patch:{setT:{shots:{r:180,ms:3000,max:99}},cooldownCut:.15}}),

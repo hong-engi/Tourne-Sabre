@@ -135,6 +135,7 @@ export function SynergyBar({owned=[]}){
       <div className="synergy-detail-head">
         <SynergyIcon id={openEntry.synergy.id} className="synergy-detail-icon"/>
         <span className="synergy-detail-name">{openEntry.synergy.name}</span>
+        {openEntry.synergy.summary&&<span className="synergy-detail-summary">{openEntry.synergy.summary}</span>}
         <span className="synergy-detail-count">{openEntry.count}개 활성</span>
       </div>
       <ul className="synergy-detail-tiers">

@@ -233,7 +233,7 @@ const methods={
   },
   anvilFor(e,by,now){
     const owner=this.playerInfo.get(by);
-    if (!owner||!alive(e)||!(e.stunUntil>now)||now<(e.anvilCd||0)) return;
+    if (!owner||!alive(e)||!(e.stunUntil>now||e.rootedUntil>now)||now<(e.anvilCd||0)) return;
     const mod=modifiers(owner.augments);
     if (!mod.own.anvilDrop) return;
     const v=V.anvilDrop,sk=this.sk(this.combatState(by,owner.lv||1));
@@ -283,7 +283,7 @@ const methods={
   },
   snowHit(e,credit,attacker,mod,now){
     const v=V.snowmanRoll;
-    if (!attacker||!normal(e)||e.snowman||!(e.skSlowUntil>now||e.rootedUntil>now)) return;
+    if (!attacker||!normal(e)||e.snowman||!(e.skSlowUntil>now||e.rootedUntil>now||e.frozenUntil>now||e.exhaustUntil>now)) return;
     e.snowHits=Math.min(v.hits,(e.snowHits||0)+1);
     if (e.snowHits<v.hits||now<(e.snowCd||0)) return;
     e.snowHits=0;e.snowCd=now+v.cooldownMs;

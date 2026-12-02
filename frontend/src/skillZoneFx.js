@@ -16,10 +16,19 @@
       'clockSaw','bladeShards','giantShatter','boomerangSplit','bombCourier','wispEscort','magicalGirl','giantBoulder','runawayTrain',
       'bladeRing','dimShield','gravityFlip','portal','levelShock','iceSlide','treasureMap',
       'allyConvert','copyPaste','miniBossFriend','trojanHorse','giantCactus','hornetNest','dogWalk',
-      'powerZone','explosiveBarrel','invulnBell','jumpPad','giantPad','shadowTrap','campfire','allyStake','elementReverse','floorDrawing']);
+      'powerZone','explosiveBarrel','invulnBell','jumpPad','giantPad','shadowTrap','campfire','allyStake','elementReverse','floorDrawing',
+      'swordWall','slam','mineDefuser','glassSword','damagePiggyBank','overloadReact','meltReact','triElementBlast']);
+  const BURST_ART={catPunch:'catPaw',fireworkBlade:'fireworkBurst',igniteFusion:'igniteFusionBlast',
+    glassSword:'glassShatter',damagePiggyBank:'coinBurst'};
+  const REACTION_GROUP={overloadReact:0,meltReact:1,triElementBlast:3};
+  const FALL_ART={
+    meteorSword:{key:'meteorSword',frames:6,land:3},
+    meteor:{key:'meteorRock',frames:6,land:3},
+    anvil:{key:'anvilDrop',frames:4,land:1},
+  };
   const clamp=n=>Math.max(0,Math.min(1,n));
   function timing(z) {
-    const active=-z.armIn,duration=Math.max(1,z.left-z.armIn);
+    const active=z.impactAge??-z.armIn,duration=Math.max(1,z.left+active);
     return {active,duration,progress:clamp(active/duration),
       charge:z.armIn>0?clamp((z.age||0)/Math.max(1,(z.age||0)+z.armIn)):1,
       fade:clamp(z.left/Math.min(180,duration)),
@@ -141,11 +150,12 @@
   // Returns false for an unknown zone so the existing range display remains
   // available for new skills. Range cues use the server hitbox; rain falls toward points inside it.
   // Standing objects the augments drop on the floor (barrel, bell, pads, trap, fire, stake, red field).
-  function drawProp(ctx,z,t,r,reduced){
+  function drawProp(ctx,z,t,r,reduced,paintFx){
     const tag=z.tag,a=reduced?0:t.active,pulse=reduced?.5:.5+.5*Math.sin(a/240);
     const shadow=()=>{ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,r*.75,r*.9,r*.32,0,0,TAU);ctx.fill();};
     if(tag==='barrel'){
       shadow();
+      if(paintFx?.(ctx,'explosiveBarrel',0,0,r*2.5))return true;
       ctx.fillStyle='#b4562c';ctx.fillRect(-r*.7,-r,r*1.4,r*1.8);
       ctx.fillStyle='#7c3a1c';ctx.fillRect(-r*.7,-r*.45,r*1.4,r*.18);ctx.fillRect(-r*.7,r*.2,r*1.4,r*.18);
       ctx.strokeStyle='#3a1a0c';ctx.lineWidth=2;ctx.strokeRect(-r*.7,-r,r*1.4,r*1.8);
@@ -156,6 +166,7 @@
     }
     if(tag==='bell'){
       shadow();
+      if(paintFx?.(ctx,'invulnBell',0,0,r*2.5,0,{frame:0}))return true;
       ctx.save();ctx.translate(0,-r*.9);ctx.rotate(reduced?0:Math.sin(a/260)*.14);ctx.translate(0,r*.9);
       ctx.beginPath();ctx.arc(0,-r*.2,r*.8,Math.PI,0);ctx.lineTo(r*1.05,r*.6);ctx.lineTo(-r*1.05,r*.6);ctx.closePath();
       ctx.fillStyle='#e8c23c';ctx.fill();ctx.strokeStyle='#7a5a12';ctx.lineWidth=2;ctx.stroke();
@@ -163,9 +174,14 @@
       ctx.restore();
       return true;
     }
+    if(tag==='bellRing'){
+      arc(ctx,r,0,TAU,'rgba(255,238,150,.55)',2);
+      if(paintFx?.(ctx,'invulnBell',0,0,Math.min(76,r*1.2),t.active,{left:z.left,reduced}))return true;
+    }
     if(tag==='jumpPad'||tag==='giantPad'){
       const big=tag==='giantPad',fill=big?'rgba(255,214,70,':'rgba(90,230,200,',edge=big?'rgba(255,238,150,':'rgba(170,255,235,';
       ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=fill+(.2+.12*pulse)+')';ctx.fill();
+      if(paintFx?.(ctx,'jumpPad',0,0,r*2.15,a,{group:big?1:0,reduced}))return true;
       arc(ctx,r,0,TAU,edge+.9+')',2.5);arc(ctx,r*(.55+.25*pulse),0,TAU,edge+(.5*(1-pulse))+')',1.5);
       for(let i=0;i<2;i++){
         const y=r*.35-i*r*.4;
@@ -210,10 +226,19 @@
     }
     return false;
   }
+  function drawFallingSprite(ctx,z,t,r,reduced,paintFx){
+    const fall=FALL_ART[z.tag];
+    if(!fall||!paintFx||z.armIn>300)return false;
+    const frame=z.armIn>0
+      ? Math.min(fall.land-1,Math.floor((1-z.armIn/300)*fall.land))
+      : fall.land+Math.min(fall.frames-fall.land-1,Math.floor(t.progress*(fall.frames-fall.land)));
+    return paintFx(ctx,fall.key,0,-r*.65,r*2,0,{frame:reduced?(z.armIn>0?0:fall.land):frame});
+  }
   function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
     if(!SUPPORTED.has(skill)&&!z.echo)return false;
+    if((skill==='slam'&&z.tag!=='meteorSword')||(skill==='swordWall'&&z.tag!=='prison'))return false;
     // The crescent rides on the dash: nothing shows until the slash goes off.
     if(skill==='crescent'&&warning)return true;
     ctx.save();
@@ -224,7 +249,12 @@
     };
     ctx.globalAlpha*=warning?1:t.fade;
     ctx.lineCap='round';
-    if(!warning&&z.kind==='circle'&&drawProp(ctx,z,t,r,reduced)){ctx.restore();return true;}
+    if(!warning&&z.kind==='circle'&&drawProp(ctx,z,t,r,reduced,paintFx)){ctx.restore();return true;}
+    if(warning&&(z.tag==='soulDoll'||z.tag==='trojan')){
+      const key=z.tag==='trojan'?'trojanHorse':'soulDoll';
+      const options=z.tag==='trojan'?{frame:0}:{reduced};
+      if(paintFx?.(ctx,key,0,0,z.tag==='trojan'?77:49,z.age,options)){ctx.restore();return true;}
+    }
     // Preparation fills over the actual server delay, rather than pulsing
     // identically to an active hit. Delayed projectiles stay hidden until fired.
     if(warning){
@@ -288,8 +318,13 @@
           }
           ctx.restore();return true;
         }
+        if(FALL_ART[z.tag])ctx.setLineDash([6,6]);
         arc(ctx,r,0,TAU,ink(.2),1);
         arc(ctx,r,-Math.PI/2,-Math.PI/2+TAU*t.charge,ink(.8),3);
+        if(FALL_ART[z.tag]){
+          ctx.setLineDash([]);
+          drawFallingSprite(ctx,z,t,r,reduced,paintFx);
+        }
         if(skill==='afterimage'){
           ctx.save();ctx.globalAlpha*=.3+.42*t.charge;
           ghost({mode:'echo',warning:true,charge:t.charge,reduced});
@@ -303,6 +338,15 @@
       ctx.restore();return true;
     }
     if(z.echo&&z.echoLead!==false)drawEchoCaster(ctx,z,t,ink,ghost,reduced);
+    if(drawFallingSprite(ctx,z,t,r,reduced,paintFx)){
+      arc(ctx,r,0,TAU,ink(.55),1.5);
+      ctx.restore();return true;
+    }
+    const burst=BURST_ART[skill],reaction=REACTION_GROUP[skill];
+    if((burst||reaction!=null)&&paintFx?.(ctx,burst||'elementalReaction',0,0,r*2,t.active,{left:z.left,group:reaction,reduced})){
+      arc(ctx,r,0,TAU,ink(.45),1.5);
+      ctx.restore();return true;
+    }
     if(skill==='crescent'&&z.kind==='cone'){
       // A blade arc swept across the real hit cone: the bright head travels
       // from one edge to the other in 0.2s, leaving a thinning crescent behind.
@@ -331,7 +375,8 @@
         const reach=reduced?len:len*clamp((t.active+80)/220);
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(reach*.5,-w*.5,reach,0);ctx.quadraticCurveTo(reach*.5,w*.5,0,0);ctx.fillStyle=ink(.3);ctx.fill();
         for(let i=-1;i<=1;i++)line(ctx,Math.max(0,reach-len*.55),i*w*.15,reach-8,0,ink(i===0?.95:.5),i===0?5:2);
-        paintArt?.(ctx,'phoenix',Math.max(0,reach-22),0,Math.min(w,54),Math.PI/2,.9);
+        if(!paintFx?.(ctx,'phoenixFlight',Math.max(0,reach-22),0,Math.min(w,76),t.active,{angle:Math.PI/2,reduced}))
+          paintArt?.(ctx,'phoenix',Math.max(0,reach-22),0,Math.min(w,54),Math.PI/2,.9);
       }else if(skill==='crossScar'){
         ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len*.5,-w*.32);ctx.lineTo(len,0);ctx.lineTo(len*.5,w*.32);ctx.closePath();
         ctx.fillStyle=ink(.35*fade);ctx.fill();
@@ -381,17 +426,21 @@
         }
       }else if(skill==='spaceSlash'||skill==='voidSlash'||skill==='mirrorGiant'){
         ctx.fillStyle=ink(.22*fade);ctx.fillRect(0,-w/2,len,w);
-        line(ctx,0,0,len,0,'rgba(240,250,255,.95)',Math.max(2,w*.2*fade));
-        line(ctx,len*.15,-w*.28,len*.85,w*.28,ink(.7*fade),1.5);
+        if(skill!=='spaceSlash'||!paintFx?.(ctx,'spaceRiftSlash',len/2,0,Math.min(len,w*3),t.active,{left:z.left,reduced})){
+          line(ctx,0,0,len,0,'rgba(240,250,255,.95)',Math.max(2,w*.2*fade));
+          line(ctx,len*.15,-w*.28,len*.85,w*.28,ink(.7*fade),1.5);
+        }
       }else if(skill==='clockHands'){
         line(ctx,0,0,len,0,ink(.85*fade),Math.max(3,w*.18));
         for(let i=1;i<=4;i++){const px=len*i/5;line(ctx,px,-w*.22,px,w*.22,ink(.65*fade),1.5);}
       }else if(skill==='ghostFleet'){
         ctx.fillStyle=ink(.14*fade);ctx.fillRect(0,-w/2,len,w);
-        line(ctx,0,-w*.25,travel,-w*.25,ink(.7*fade),2);
-        line(ctx,0,w*.25,travel,w*.25,ink(.7*fade),2);
-        ctx.beginPath();ctx.moveTo(travel+10,0);ctx.lineTo(travel-14,-w*.3);ctx.lineTo(travel-14,w*.3);ctx.closePath();
-        ctx.fillStyle=ink(.55*fade);ctx.fill();
+        if(!paintFx?.(ctx,'ghostFleet',travel,0,Math.min(94,w*1.5),t.active,{reduced})){
+          line(ctx,0,-w*.25,travel,-w*.25,ink(.7*fade),2);
+          line(ctx,0,w*.25,travel,w*.25,ink(.7*fade),2);
+          ctx.beginPath();ctx.moveTo(travel+10,0);ctx.lineTo(travel-14,-w*.3);ctx.lineTo(travel-14,w*.3);ctx.closePath();
+          ctx.fillStyle=ink(.55*fade);ctx.fill();
+        }
       }else{
         ctx.fillStyle=ink(.08);ctx.fillRect(0,-w/2,len,w);
         const slant=skill==='crossScar'?w*.3:0;
@@ -488,8 +537,10 @@
         line(ctx,0,0,Math.cos(spin)*r*.5,Math.sin(spin)*r*.5,ink(.45),2);
         line(ctx,0,0,Math.sin(spin)*r*.28,-Math.cos(spin)*r*.28,ink(.65),3);
       }else if(skill==='warBanner'){
-        line(ctx,0,14,0,-45,ink(.95),4);
-        ctx.beginPath();ctx.moveTo(0,-45);ctx.lineTo(35,-35);ctx.lineTo(0,-23);ctx.closePath();ctx.fillStyle=ink(.65);ctx.fill();
+        if(!paintFx?.(ctx,'warBannerWave',0,-22,76,t.active,{reduced})){
+          line(ctx,0,14,0,-45,ink(.95),4);
+          ctx.beginPath();ctx.moveTo(0,-45);ctx.lineTo(35,-35);ctx.lineTo(0,-23);ctx.closePath();ctx.fillStyle=ink(.65);ctx.fill();
+        }
       }else{
         line(ctx,-14,0,14,0,ink(.75),5);line(ctx,0,-14,0,14,ink(.75),5);
       }
@@ -577,6 +628,7 @@
       }
     }else if(skill==='clockSaw'){
       const spin=reduced?0:t.active/90;
+      if(paintFx?.(ctx,'clockSaw',0,0,r*2.14,0,{angle:spin})){ctx.restore();return true;}
       ctx.save();ctx.rotate(spin);
       ctx.beginPath();
       for(let i=0;i<24;i++){
@@ -587,10 +639,14 @@
       ctx.restore();
       line(ctx,0,0,Math.cos(spin*.6)*r*.55,Math.sin(spin*.6)*r*.55,ink(.9),2.5);
       line(ctx,0,0,Math.cos(-spin*.2)*r*.35,Math.sin(-spin*.2)*r*.35,ink(.7),3);
-    }else if(skill==='bladeRing'){
+    }else if(skill==='bladeRing'||z.tag==='prison'){
       const spin=reduced?0:t.active/140;
       arc(ctx,r,0,TAU,ink(.3),1.5);
-      arc(ctx,z.ring||r*.36,0,TAU,ink(.2),1);
+      if(z.tag==='moon'||z.tag==='prison'){
+        const key=z.tag==='moon'?'moonBlade':'swordWallPrison';
+        if(paintFx?.(ctx,key,0,0,r*2.12,t.active,{reduced})){ctx.restore();return true;}
+      }
+      if(z.tag!=='prison')arc(ctx,z.ring||r*.36,0,TAU,ink(.2),1);
       for(let i=0;i<6;i++){
         const a=spin+i*TAU/6,br=r*.72;
         sword(ctx,Math.cos(a)*br,Math.sin(a)*br,a+Math.PI/2,36,ink(.88));
@@ -616,10 +672,12 @@
     }else if(skill==='portal'){
       const spin=reduced?0:t.active/320;
       arc(ctx,r,0,TAU,ink(.8),2.5);
+      if(z.tag==='gate'&&paintFx?.(ctx,'dimensionalPortal',0,0,r*2,t.active,{reduced})){ctx.restore();return true;}
       for(let i=0;i<3;i++){arc(ctx,r*(.3+.25*i),spin+i,spin+i+Math.PI*1.3,ink(.65),2);}
       ctx.beginPath();ctx.arc(0,0,r*.2,0,TAU);ctx.fillStyle=ink(.55);ctx.fill();
     }else if(skill==='treasureMap'){
       ctx.setLineDash([6,6]);arc(ctx,r,0,TAU,ink(.7),2);ctx.setLineDash([]);
+      if(paintFx?.(ctx,'treasureMapMark',0,0,Math.min(60,r),t.active,{reduced})){ctx.restore();return true;}
       const s=Math.min(26,r*.45);
       line(ctx,-s,-s,s,s,'rgba(255,220,95,.95)',5);line(ctx,-s,s,s,-s,'rgba(255,220,95,.95)',5);
     }else if(skill==='iceSlide'){
@@ -641,16 +699,20 @@
       arc(ctx,r,0,TAU,ink(.6),2);
       ctx.beginPath();ctx.moveTo(-r*.22,-r*.85);ctx.lineTo(r*.22,-r*.85);ctx.lineTo(r*.55,0);ctx.lineTo(-r*.55,0);ctx.closePath();
       ctx.fillStyle=ink(.18);ctx.fill();
-      ctx.beginPath();ctx.ellipse(0,-r*.88,r*.38,r*.14,0,0,TAU);ctx.fillStyle=ink(.85);ctx.fill();
+      if(!paintFx?.(ctx,'ufoAbduct',0,-r*.9,Math.min(118,r*1.1),t.active,{reduced})){
+        ctx.beginPath();ctx.ellipse(0,-r*.88,r*.38,r*.14,0,0,TAU);ctx.fillStyle=ink(.85);ctx.fill();
+      }
     }else if(skill==='bladeFall'){
       const drop=reduced?0:(1-clamp(t.active/160))*r*1.1;
       arc(ctx,r*clamp(t.active/160),0,TAU,ink(.7),2.5);
       sword(ctx,0,-drop,Math.PI,Math.min(72,r*.9),ink(.92));
     }else if(skill==='wispEscort'){
+      if(paintFx?.(ctx,'wispEscort',0,0,r*1.5,t.active,{reduced})){ctx.restore();return true;}
       ctx.beginPath();ctx.arc(0,0,r*.55,0,TAU);ctx.fillStyle=ink(.45);ctx.fill();
       ctx.beginPath();ctx.arc(0,0,r*.28,0,TAU);ctx.fillStyle='rgba(255,245,215,.9)';ctx.fill();
       flames(ctx,r*.9,r*.9,t.active,reduced,paintFx);
     }else if(skill==='magicalGirl'){
+      if(z.tag==='heart'&&paintFx?.(ctx,'magicalGirlHeart',0,0,r*1.45)){ctx.restore();return true;}
       const spin=reduced?0:t.active/150;
       arc(ctx,r*.75,0,TAU,ink(.7),2);
       for(let i=0;i<5;i++){const a=spin+i*TAU/5;line(ctx,0,0,Math.cos(a)*r*.7,Math.sin(a)*r*.7,'rgba(255,220,245,.9)',2.5);}
@@ -676,18 +738,38 @@
       }
     }else if(skill==='giantCactus'){
       arc(ctx,r*.7,0,TAU,ink(.55),2);
-      for(let i=0;i<8;i++){const a=i*TAU/8;line(ctx,Math.cos(a)*r*.4,Math.sin(a)*r*.4,Math.cos(a)*r*.95,Math.sin(a)*r*.95,ink(.9),2.5);}
+      if(!paintFx?.(ctx,'giantCactus',0,0,Math.min(115,r*1.75)))
+        for(let i=0;i<8;i++){const a=i*TAU/8;line(ctx,Math.cos(a)*r*.4,Math.sin(a)*r*.4,Math.cos(a)*r*.95,Math.sin(a)*r*.95,ink(.9),2.5);}
     }else if(skill==='hornetNest'){
       arc(ctx,r*.75,0,TAU,ink(.35),1.5);
       for(let i=0;i<5;i++){
         const a=i*TAU/5+(reduced?0:t.active/110),d=r*.45;
-        ctx.beginPath();ctx.arc(Math.cos(a)*d,Math.sin(a)*d,4,0,TAU);ctx.fillStyle='rgba(255,218,75,.95)';ctx.fill();
+        const x=Math.cos(a)*d,y=Math.sin(a)*d;
+        if(!paintFx?.(ctx,'hornet',x,y,25,t.active+i*57,{angle:a+Math.PI/2,reduced})){
+          ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fillStyle='rgba(255,218,75,.95)';ctx.fill();
+        }
       }
     }else if(skill==='allyConvert'||skill==='copyPaste'||skill==='miniBossFriend'||skill==='trojanHorse'||skill==='dogWalk'){
       arc(ctx,r*.85,0,TAU,ink(.65),2);
+      const key=z.tag==='soulDoll'?'soulDoll':skill==='miniBossFriend'?'miniSwordSaint':skill==='dogWalk'?'dogWalk':skill==='trojanHorse'?'trojanHorse':null;
+      const options=skill==='trojanHorse'?{frame:1}:{reduced};
+      if(key&&paintFx?.(ctx,key,0,0,Math.min(85,r*1.7),t.active,options)){ctx.restore();return true;}
       arc(ctx,r*.45,0,TAU,ink(.4),1.5);
       ctx.beginPath();ctx.arc(0,0,Math.max(4,r*.18),0,TAU);ctx.fillStyle=ink(.85);ctx.fill();
+    }else if(skill==='wormMarch'){
+      arc(ctx,r,0,TAU,ink(.52),2);
+      paintFx?.(ctx,'wormMarch',0,0,Math.min(110,r*1.3),t.active,{reduced});
+    }else if(skill==='mineDefuser'){
+      if(z.mine){
+        if(!paintFx?.(ctx,'defusedMine',0,0,Math.min(42,r),t.active,{reduced}))arc(ctx,9,0,TAU,ink(.72),2);
+      }else{
+        arc(ctx,r,0,TAU,ink(.66),2);
+        paintFx?.(ctx,'bombExplosion',0,0,r*1.85,t.active,{left:z.left,reduced});
+      }
     }else if(skill==='meteorFall'||skill==='meteorStep'||skill==='meteorSlam'||skill==='bombMania'||skill==='igniteFusion'||skill==='dawnForge'||skill==='heatLeft'||skill==='bombCourier'){
+      if(skill==='bombCourier'&&z.moving&&paintFx?.(ctx,'bombCourier',0,0,Math.min(64,r*1.2),t.active,{reduced})){
+        ctx.restore();return true;
+      }
       const expand=reduced?1:clamp(t.active/180);
       arc(ctx,r*expand,0,TAU,ink(.75),3);
       if(!paintFx?.(ctx,'bombExplosion',0,0,r*1.85,t.active,{left:z.left,reduced})){

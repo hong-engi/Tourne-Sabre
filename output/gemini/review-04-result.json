@@ -1,0 +1,42 @@
+[
+  {
+    "id": "timeLoop",
+    "kind": "bug",
+    "file": "backend/src/game/skillEngine.js",
+    "function": "spellHooks",
+    "problem": "batch17Cast가 castSkill에서만 호출되고 spellHooks에서는 호출되지 않습니다. 회복·방벽·점멸·탈진·벼락·점화 등 기본 주문은 castSpellSync → spellHooks 경로로 실행되므로, 기본 주문을 써도 타임 루프 되감기가 발동하지 않습니다.",
+    "fix": "spellHooks 안에서도 timeLoop 되감기 판정을 실행하도록 공용 헬퍼(예: this.tryTimeLoop(player, id, sk, mod, now))를 호출합니다."
+  },
+  {
+    "id": "godParry",
+    "kind": "bug",
+    "file": "backend/src/game/skillEngine.js",
+    "function": "spellHooks",
+    "problem": "batch17Cast가 castSkill에서만 호출되어, spellHooks 경로로 시전되는 기본 주문 점멸(blink)을 써도 sk.parryUntil이 설정되지 않습니다. 툴팁·명세의 '이동 스킬이나 점멸로 적중하면' 조건에서 점멸이 빠지게 됩니다.",
+    "fix": "spellHooks에도 if (own.godParry && rules.MOVERS.includes(spellId)) sk.parryUntil = now + 700; 을 추가합니다."
+  },
+  {
+    "id": "mysteryBoxAddict",
+    "kind": "bug",
+    "file": "frontend/src/skills.js",
+    "function": "updateWeapon",
+    "problem": "batch17.js의 mysteryBox가 전체 주문 풀이 아니라 플레이어가 장착한 주문(p.spells, 2개)에서만 중복 허용으로 3개를 뽑고, updateWeapon에서 s.spellCooldowns[id]=0; castSpell(player,spell,now); 를 호출해 시전 직후 장착 주문에 정상 재사용 대기시간이 걸립니다('재사용 대기시간 없이' 위배).",
+    "fix": "mysteryBox는 자동 시전 가능한 주문 풀에서 서로 다른 3개를 뽑도록 바꾸고, updateWeapon에서는 castSpell 호출 전후로 기존 s.spellCooldowns[id] 값을 보존·복원하거나 무료 시전 플래그를 넘깁니다."
+  },
+  {
+    "id": "spaceSlash",
+    "kind": "bug",
+    "file": "backend/src/game/batch17.js",
+    "function": "batch17Strike",
+    "problem": "(추정) addZone을 거치지 않고 this.zones.push에 shape:'line'과 angle:a만 직접 넣어 dirX·dirY가 비어 있습니다. skillEngine의 선형 장판이 dirX·dirY를 읽는 구조라면 균열 판정이 NaN이 되어 적에게 적중하지 않습니다.",
+    "fix": "this.addZone(this.ctxAt(player,id,sk,mod,now,{x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2},Math.cos(a),Math.sin(a)),'spaceSlash',...)를 쓰거나 dirX:Math.cos(a), dirY:Math.sin(a)를 함께 넣습니다."
+  },
+  {
+    "id": "teleportStrike",
+    "kind": "bug",
+    "file": "backend/src/game/batch17.js",
+    "function": "batch17Strike",
+    "problem": "(추정) ctx.extra += v.power * mod.critDamage; 로 처리하고 있어, strikeHooks가 ctx.extra를 읽지 않으면 추가 피해가 전혀 들어가지 않고, 읽더라도 실제 치명타 플래그(crit)를 확정하지 않아 치명타 연동 증강이 발동하지 않거나 일반 치명타와 이중 곱연산이 됩니다.",
+    "fix": "enemies.js의 attack(치명타·배율 판정 지점)에서 teleportStrike 쿨다운 통과 시 crit = true로 확정하고 factor *= V.teleportStrike.power를 적용하며 playerCorrections로 순간이동합니다."
+  }
+]

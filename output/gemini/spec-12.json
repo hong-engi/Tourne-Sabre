@@ -34,7 +34,8 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "기존 바늘비 선형 장판이 이미 적을 관통하므로 사거리 연장과 관통 추가 피해(절반 기준 최대 +30%), 골드 전용 쿨감 7.5%로 차별화했습니다."
+  "notes": "기존 바늘비 선형 장판이 이미 적을 관통하므로 사거리 연장과 관통 추가 피해(절반 기준 최대 +30%), 골드 전용 쿨감 7.5%로 차별화했습니다.",
+  "synergies": []
  },
  {
   "draftId": "s087",
@@ -70,7 +71,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "피해 증가(+20% → +10%)와 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용하고 기존 autoAim 훅을 재사용합니다."
+  "notes": "피해 증가(+20% → +10%)와 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용하고 기존 autoAim 훅을 재사용합니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "needleScatter(산탄)·needleCurtain(원형)과 동시 보유 시 z.autoAim이 z.angle 분산을 덮어쓸 수 있음"
+  ]
  },
  {
   "draftId": "s088",
@@ -111,7 +116,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "충전 3회 조건을 자동 시전 구조에 맞춰 3번째 시전마다 발동으로 바꾸고, 피해(90% → 45%)와 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다."
+  "notes": "충전 3회 조건을 자동 시전 구조에 맞춰 3번째 시전마다 발동으로 바꾸고, 피해(90% → 45%)와 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "툴팁은 '마지막 발사가 바뀐다'고 명시하나 castHooks 구현은 기본 발사를 대체하지 않고 추가 생성하는 구조로 불일치"
+  ]
  },
  {
   "draftId": "s089",
@@ -153,7 +162,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "피해 전달 비율(30% → 15%)과 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다."
+  "notes": "피해 전달 비율(30% → 15%)과 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "soulBond·painEcho는 자기 aug만 제외하므로 상호 재귀(핑퐁) 방지를 위한 공유 전달 제외 플래그 필요"
+  ]
  },
  {
   "draftId": "s090",
@@ -184,7 +197,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "바늘당 피해 50%는 기본 바늘비와 동일하므로 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다."
+  "notes": "바늘당 피해 50%는 기본 바늘비와 동일하므로 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "SPEC_TUNE이 보유 순으로 실행되므로 spec.fx 통째 교체 시 needleScatter·xQ07·needleFocus 적용 순서 충돌 주의"
+  ]
  },
  {
   "draftId": "s091",
@@ -221,12 +238,17 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "키 홀드가 없는 자동 시전 구조에 맞춰 사거리 내 적 감지 시 연속 자동 사격으로 변환하고, 바늘당 피해를 25%로 조정했습니다."
+  "notes": "키 홀드가 없는 자동 시전 구조에 맞춰 사거리 내 적 감지 시 연속 자동 사격으로 변환하고, 바늘당 피해를 25%로 조정했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "기본 바늘비 자동 시전과 병행/대체 여부 및 0.2초 주기 바늘의 기본 넉백 적용 여부 명시 필요"
+  ]
  },
  {
   "draftId": "s092",
   "action": "skip",
-  "notes": "이미 구현된 골드 증강 발도 순간이동(iaidoBlink, 가장 가까운 적 앞까지 이동 후 발도)과 중복됩니다."
+  "notes": "이미 구현된 골드 증강 발도 순간이동(iaidoBlink, 가장 가까운 적 앞까지 이동 후 발도)과 중복됩니다.",
+  "duplicateOf": "iaidoBlink"
  },
  {
   "draftId": "s093",
@@ -256,7 +278,13 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "받는 피해 감소(50% → 25%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다."
+  "notes": "받는 피해 감소(50% → 25%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다.",
+  "synergies": [
+   "resolve"
+  ],
+  "precheckNotes": [
+   "iaidoCharge·iaidoSpiritBomb으로 준비 시간이 늘어날 때 spec.duration이 아닌 실제 준비 시간(cut.delay)과 동기화 필요"
+  ]
  },
  {
   "draftId": "s094",
@@ -292,7 +320,11 @@
    "upgradeOf": null,
    "scenario": "far"
   },
-  "notes": "피해 증가(+60% → +30%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다."
+  "notes": "피해 증가(+60% → +30%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "state.lastHitAt이 본체 검 적중(coreBlade)만 기록하므로 툴팁('아무 적도')과 일치 확인(툴팁 '검으로' 명시 또는 전체 적중 추적)"
+  ]
  },
  {
   "draftId": "s095",
@@ -324,7 +356,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "틱당 피해(40% → 20%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다."
+  "notes": "틱당 피해(40% → 20%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "iaidoCircle(원형 발도)과 동시 보유 시 직선 칼자국 장판이 원형 베기 형태와 어긋날 수 있음"
+  ]
  },
  {
   "draftId": "s096",
@@ -355,7 +391,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "대가(피해 0.7배)는 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다."
+  "notes": "대가(피해 0.7배)는 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "horizon·iaidoCharge·iaidoSpiritBomb·earthSplitIaido 등 직선 길이(len) 증폭 발도 증강과의 반경 환산 호환 정의 필요"
+  ]
  },
  {
   "draftId": "s097",
@@ -385,9 +425,14 @@
   "lab": {
    "tag": "skill",
    "upgradeOf": null,
-   "scenario": "crowd"
+   "scenario": "crowd",
+   "upgradeTo": "iaidoSpiritBomb"
   },
-  "notes": "u29(iaidoSpiritBomb, 초월)의 골드 하위형으로 같은 메커니즘을 공유하며 피해 증가분(1.8배 → 1.4배)과 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다."
+  "notes": "u29(iaidoSpiritBomb, 초월)의 골드 하위형으로 같은 메커니즘을 공유하며 피해 증가분(1.8배 → 1.4배)과 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "기존 초월 증강 iaidoSpiritBomb의 하위형이므로 UPGRADES 체인(iaidoCharge iaidoSpiritBomb) 연결 및 동시 보유 덮어쓰기 규칙 확인"
+  ]
  },
  {
   "draftId": "s098",
@@ -422,7 +467,13 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "피해 증가분(1.5배 → 1.25배)과 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다."
+  "notes": "피해 증가분(1.5배 → 1.25배)과 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다.",
+  "synergies": [
+   "resolve"
+  ],
+  "precheckNotes": [
+   "장판·DoT·투사체 등 공격자(sourceId)가 없거나 원거리인 피격 시 반격 방향 폴백 및 오발동 방지 조건 필요"
+  ]
  },
  {
   "draftId": "s099",
@@ -458,7 +509,11 @@
    "upgradeOf": null,
    "scenario": "enemyLowHp"
   },
-  "notes": "자동 시전 구조에 맞춰 처치 시 자동 추가 발도로 바꾸고 추가 발도 위력(50%)과 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다."
+  "notes": "자동 시전 구조에 맞춰 처치 시 자동 추가 발도로 바꾸고 추가 발도 위력(50%)과 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "훅의 power: 5 * powerScale 하드코딩 대신 실제 cut.power * powerScale을 사용해 horizon·iaidoCharge·iaidoSpiritBomb 배율 누락 방지"
+  ]
  },
  {
   "draftId": "s100",
@@ -489,17 +544,26 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다."
+  "notes": "프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다.",
+  "synergies": [
+   "chronomancer",
+   "dominator"
+  ],
+  "precheckNotes": [
+   "skillEngine.js st.slow는 보스 감속 상한 없이 0.2배 그대로 적용되므로 보스/PvP 감속 상한 또는 예외 처리 검토"
+  ]
  },
  {
   "draftId": "s101",
   "action": "skip",
-  "notes": "배치 1에서 이미 구현된 t27(earthSplitIaido, 대지 가르기 발도)과 중복됩니다."
+  "notes": "배치 1에서 이미 구현된 t27(earthSplitIaido, 대지 가르기 발도)과 중복됩니다.",
+  "duplicateOf": "earthSplitIaido"
  },
  {
   "draftId": "s102",
   "action": "skip",
-  "notes": "이미 구현된 골드 증강 톱날 다중 투척(sawTwin)과 중복됩니다."
+  "notes": "이미 구현된 골드 증강 톱날 다중 투척(sawTwin)과 중복됩니다.",
+  "duplicateOf": "sawTwin"
  },
  {
   "draftId": "s103",
@@ -529,7 +593,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "지속시간·타격 횟수는 절반 기준 예외이므로 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다."
+  "notes": "지속시간·타격 횟수는 절반 기준 예외이므로 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "착지 후 z.until이 landMs ?? 1200으로 고정되므로 SPEC_TUNE에서 ticks만 늘리지 말고 landMs도 +600ms 함께 연장해야 2타 추가 발동"
+  ]
  },
  {
   "draftId": "s104",
@@ -567,7 +635,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "틱당 피해(40% → 20%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다."
+  "notes": "틱당 피해(40% → 20%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "stepSkills 만료 훅이 tag === 'saw'를 검사하므로 새 굴러가는 톱날 장판은 별도 tag를 써서 sawRoll·sawReturn·sawRecallSlide 재귀 방지"
+  ]
  },
  {
   "draftId": "s105",
@@ -603,7 +675,8 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "피해(150% → 75%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다."
+  "notes": "피해(150% → 75%)와 실버 전용 쿨감(10% → 5%)에 절반 기준을 적용했습니다.",
+  "synergies": []
  },
  {
   "draftId": "s106",
@@ -641,7 +714,11 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "튕김 피해(70% → 35%)와 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다."
+  "notes": "튕김 피해(70% → 35%)와 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "sawMayhem(톱날 대소동)·sawPierce(관통 회전톱)와 동시 보유 시 비행/착지 전환 상태 충돌 처리 필요"
+  ]
  },
  {
   "draftId": "s107",
@@ -678,7 +755,11 @@
    "upgradeOf": "sawReturn",
    "scenario": "crowd"
   },
-  "notes": "자동 시전 구조에 재입력 키가 없어 머무는 시간 종료 시 자동 귀환으로 변환하고, 피해(55% → 28%)와 쿨감(15% → 7.5%)에 절반 기준을 적용해 돌아오는 톱날의 상위형으로 연결했습니다."
+  "notes": "자동 시전 구조에 재입력 키가 없어 머무는 시간 종료 시 자동 귀환으로 변환하고, 피해(55% → 28%)와 쿨감(15% → 7.5%)에 절반 기준을 적용해 돌아오는 톱날의 상위형으로 연결했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "귀환 원형 장판 만료 시 sawRecallSlide·sawRoll 등 만료 훅 재귀 방지를 위해 별도 tag 지정 필수 (sawReturn 상위형 UPGRADES 연결)"
+  ]
  },
  {
   "draftId": "s108",
@@ -714,7 +795,10 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "크기(1.5배)·지속시간(+1초)은 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다."
+  "notes": "크기(1.5배)·지속시간(+1초)은 유지하고 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다.",
+  "synergies": [
+   "titan"
+  ]
  },
  {
   "draftId": "s109",
@@ -751,7 +835,11 @@
    "upgradeOf": null,
    "scenario": "boss"
   },
-  "notes": "중첩당 출혈 피해(20% → 10%)와 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다."
+  "notes": "중첩당 출혈 피해(20% → 10%)와 프리즘 전용 쿨감(20% → 10%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "bleed()가 e.sawBleedStacks를 초기화하지 않으므로 출혈 만료 시(!(e.bleedUntil > now)) 스택 리셋 로직 필수"
+  ]
  },
  {
   "draftId": "s110",
@@ -784,6 +872,10 @@
    "upgradeOf": null,
    "scenario": "crowd"
   },
-  "notes": "틱당 피해(45% → 23%)와 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다."
+  "notes": "틱당 피해(45% → 23%)와 골드 전용 쿨감(15% → 7.5%)에 절반 기준을 적용했습니다.",
+  "synergies": [],
+  "precheckNotes": [
+   "flight 제거로 landed 상태가 생기지 않아 sawGrow·sawRoll·sawReturn 등 착지 전제 톱날 증강과 비호환 처리 필요"
+  ]
  }
 ]

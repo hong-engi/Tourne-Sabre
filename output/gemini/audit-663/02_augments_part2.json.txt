@@ -1,0 +1,4809 @@
+[
+  {
+    "index": 333,
+    "id": "accelZone",
+    "name": "가속 구역",
+    "tier": "transcendent",
+    "tree": "storm",
+    "description": "스킬을 쓰면 그 자리에 5초 동안 시간 왜곡 지대가 생깁니다. 지대 안에서는 스킬의 재사용 대기시간이 1.75배 빠르게 줄어듭니다.",
+    "vals": {
+      "durationMs": 5000,
+      "radius": 240,
+      "rate": 1.75
+    }
+  },
+  {
+    "index": 334,
+    "id": "spaceSlash",
+    "name": "공간 절단",
+    "tier": "prismatic",
+    "tree": "lance",
+    "description": "검이 적중할 때 15% 확률로 공간이 찢어져 1초 뒤 그 선을 따라 균열이 폭발해 공격력의 125% 피해를 줍니다.",
+    "vals": {
+      "chance": 0.15,
+      "delayMs": 1000,
+      "power": 1.25,
+      "len": 260,
+      "width": 56,
+      "icdMs": 400
+    }
+  },
+  {
+    "index": 335,
+    "id": "teleportStrike",
+    "name": "텔레포트 평타",
+    "tier": "prismatic",
+    "tree": "lance",
+    "description": "3초마다 다음 검 적중 시 맞힌 적의 등 뒤로 순간이동하며 확정 치명타로 공격력의 150% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 3000,
+      "power": 1.5,
+      "behindGap": 45
+    }
+  },
+  {
+    "index": 336,
+    "id": "speedSwitch",
+    "name": "배속 스위치",
+    "tier": "transcendent",
+    "tree": "storm",
+    "description": "0.8초 동안 멈춰 서 있으면 주변 적과 투사체의 속도가 0.4배가 됩니다. 다시 움직이면 2초 동안 이동 속도와 검 회전 속도가 +25% 증가합니다.",
+    "vals": {
+      "stillMs": 800,
+      "stillSpeed": 20,
+      "enemySlow": 0.4,
+      "radius": 380,
+      "buffMs": 2000,
+      "moveBoost": 0.25,
+      "spinBoost": 0.25
+    }
+  },
+  {
+    "index": 337,
+    "id": "borrowedPower",
+    "name": "미래에서 빌린 힘",
+    "tier": "transcendent",
+    "tree": "titan",
+    "description": "주는 모든 피해가 1.5배가 되지만, 30초마다 5초 동안 주는 피해가 절반이 됩니다.",
+    "vals": {
+      "damage": 1.5,
+      "intervalMs": 30000,
+      "penaltyMs": 5000,
+      "penaltyDamage": 0.5
+    }
+  },
+  {
+    "index": 338,
+    "id": "critLotto",
+    "name": "치명타 로또",
+    "tier": "transcendent",
+    "tree": "lance",
+    "description": "치명타 확률이 5%로 고정되는 대신 치명타 피해가 10배가 됩니다.",
+    "vals": {
+      "chance": 0.05,
+      "critDamage": 10
+    }
+  },
+  {
+    "index": 339,
+    "id": "deathAuction",
+    "name": "죽음의 경매",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "description": "피해를 받으면 10초 동안 받는 모든 피해를 모아 둡니다. 그 안에 적을 10명 처치하면 모은 피해가 사라지고, 못 하면 한꺼번에 받습니다.",
+    "vals": {
+      "durationMs": 10000,
+      "kills": 10
+    }
+  },
+  {
+    "index": 340,
+    "id": "delayStamp",
+    "name": "지연 폭발 도장",
+    "tier": "transcendent",
+    "tree": "titan",
+    "description": "검 피해가 바로 들어가지 않고 3초 동안 쌓였다가 1.4배가 되어 한꺼번에 터집니다.",
+    "vals": {
+      "delayMs": 3000,
+      "damage": 1.4
+    }
+  },
+  {
+    "index": 341,
+    "id": "dimShield",
+    "name": "차원 방패",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "description": "8초마다 2.5초 동안 차원 거울이 생겨 적 투사체를 최대 5개까지 삼킵니다. 삼킨 투사체마다 무작위 적의 머리 위로 떨어져 공격력의 100% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 8000,
+      "durationMs": 2500,
+      "max": 5,
+      "radius": 130,
+      "power": 1,
+      "delayMs": 350,
+      "blastRadius": 75,
+      "range": 750
+    }
+  },
+  {
+    "index": 342,
+    "id": "dogWalk",
+    "name": "강아지 산책",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "2.5초마다 강아지가 가까운 적을 물어 공격력의 50% 피해를 주고 1초 동안 속박합니다. 멀리 있는 경험치 결정도 최대 3개까지 물어다 줍니다.",
+    "vals": {
+      "intervalMs": 2500,
+      "power": 0.5,
+      "rootMs": 1000,
+      "range": 420,
+      "radius": 50,
+      "orbRange": 500,
+      "orbCount": 3
+    }
+  },
+  {
+    "index": 343,
+    "id": "bowlingBall",
+    "name": "볼링공 변신",
+    "tier": "transcendent",
+    "tree": "titan",
+    "description": "이동 속도가 기본의 1.3배를 넘으면 검이 쇠공으로 변해 접촉 피해를 받지 않고, 부딪힌 적을 밀쳐내며 공격력의 125% 피해를 줍니다(적마다 0.5초에 한 번).",
+    "vals": {
+      "minSpeed": 560,
+      "power": 1.25,
+      "push": 1200,
+      "intervalMs": 500
+    }
+  },
+  {
+    "index": 344,
+    "id": "vendingMachine",
+    "name": "자판기 소환",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "25초마다 근처에 자판기가 나타나 캔을 떨어뜨립니다. 캔을 주우면 최대 체력의 15% 회복, 최대 체력의 15% 보호막 5초, 2초 무적 중 하나를 얻습니다.",
+    "vals": {
+      "intervalMs": 25000,
+      "heal": 0.15,
+      "shield": 0.15,
+      "shieldMs": 5000,
+      "invulnMs": 2000,
+      "spawnDist": 220,
+      "durationMs": 20000
+    }
+  },
+  {
+    "index": 345,
+    "id": "ghostFleet",
+    "name": "유령 선단",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "15초마다 유령 해적선 떼가 화면을 가로지르며 경로의 적에게 공격력의 250% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 15000,
+      "power": 2.5,
+      "lanes": 3,
+      "spacing": 110,
+      "len": 1400,
+      "width": 85,
+      "delayMs": 700
+    }
+  },
+  {
+    "index": 346,
+    "id": "bombCourier",
+    "name": "폭탄 배달부",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "5초마다 폭탄 골렘이 나타나 가장 강한 적에게 달려가 자폭해 주변에 공격력의 200% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 5000,
+      "power": 2,
+      "radius": 140,
+      "range": 750,
+      "speed": 420
+    }
+  },
+  {
+    "index": 347,
+    "id": "scarecrowParty",
+    "name": "허수아비 파티",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "description": "스킬을 쓸 때마다 주변에 허수아비가 1.5초 동안 나타나 주변 일반 적을 유인합니다(적마다 3초에 한 번).",
+    "vals": {
+      "durationMs": 1500,
+      "radius": 260,
+      "cooldownMs": 3000,
+      "max": 2
+    }
+  },
+  {
+    "index": 348,
+    "id": "hornetNest",
+    "name": "벌집 건드리기",
+    "tier": "transcendent",
+    "tree": "storm",
+    "description": "피해를 받으면 벌떼가 4초 동안 나를 때린 적을 쫓아가며 0.5초마다 공격력의 50% 피해를 줍니다(5초마다).",
+    "vals": {
+      "durationMs": 4000,
+      "everyMs": 500,
+      "power": 0.5,
+      "radius": 90,
+      "intervalMs": 5000,
+      "speed": 360
+    }
+  },
+  {
+    "index": 349,
+    "id": "giantCactus",
+    "name": "거대 선인장",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "10초마다 내 자리에 선인장이 8초 동안 자랍니다. 닿은 적은 공격력의 75% 피해를 받고 밀려나며 3초 동안 매초 공격력의 15% 출혈 피해를 받습니다(적마다 2초에 한 번).",
+    "vals": {
+      "intervalMs": 10000,
+      "durationMs": 8000,
+      "power": 0.75,
+      "bleed": 0.15,
+      "bleedMs": 3000,
+      "rehitMs": 2000,
+      "radius": 95,
+      "push": 700,
+      "max": 2,
+      "everyMs": 250
+    }
+  },
+  {
+    "index": 350,
+    "id": "wispEscort",
+    "name": "도깨비불 호위",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "내 주위를 도깨비불 5개가 돌고, 적이 가까이 오면 하나씩 날아가 공격력의 125% 피해를 주고 화상을 입힙니다(2초마다 1개 재생).",
+    "vals": {
+      "count": 5,
+      "regenMs": 2000,
+      "range": 360,
+      "power": 1.25,
+      "speed": 680,
+      "flightMs": 900,
+      "radius": 14,
+      "fireMs": 250,
+      "burn": 0.15
+    }
+  },
+  {
+    "index": 351,
+    "id": "dragonBreath",
+    "name": "드래곤 브레스",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "4초마다 이동 방향으로 화염 브레스를 뿜어 부채꼴 안의 적에게 공격력의 200% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 4000,
+      "power": 2,
+      "len": 360,
+      "spreadDeg": 70
+    }
+  },
+  {
+    "index": 352,
+    "id": "magicalGirl",
+    "name": "마법소녀 변신",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "description": "체력이 30% 이하가 되면 5초 동안 무적이 되고, 1초마다 사방으로 하트 6개를 쏴 각각 공격력의 30% 피해를 줍니다(적마다 파동당 최대 2개 적중, 60초마다).",
+    "vals": {
+      "hpBelow": 0.3,
+      "durationMs": 5000,
+      "everyMs": 1000,
+      "count": 6,
+      "power": 0.3,
+      "maxHitsPerEnemy": 2,
+      "intervalMs": 60000,
+      "range": 420,
+      "speed": 620,
+      "radius": 18
+    }
+  },
+  {
+    "index": 353,
+    "id": "iceSlide",
+    "name": "투명 미끄럼틀",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "이동 경로에 3초 동안 얼음 미끄럼틀이 남습니다. 밟은 적은 옆으로 미끄러지며 1초 동안 기절합니다(적마다 4초에 한 번).",
+    "vals": {
+      "durationMs": 3000,
+      "stunMs": 1000,
+      "cooldownMs": 4000,
+      "radius": 50,
+      "spacing": 65,
+      "push": 550,
+      "maxZones": 12,
+      "everyMs": 200
+    }
+  },
+  {
+    "index": 354,
+    "id": "ufoAbduct",
+    "name": "UFO 납치",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "15초마다 UFO가 나타나 화면 안 일반 적 최대 3마리를 빨아올려 즉시 처치합니다.",
+    "vals": {
+      "intervalMs": 15000,
+      "targets": 3,
+      "range": 700,
+      "delayMs": 400,
+      "radius": 55
+    }
+  },
+  {
+    "index": 355,
+    "id": "anvilDrop",
+    "name": "모루 낙하",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "기절하거나 속박된 적의 머리 위로 0.5초 뒤 모루가 떨어져 공격력의 200% 피해를 줍니다(적마다 3초에 한 번).",
+    "vals": {
+      "delayMs": 500,
+      "power": 2,
+      "radius": 85,
+      "cooldownMs": 3000
+    }
+  },
+  {
+    "index": 356,
+    "id": "snowmanRoll",
+    "name": "눈사람 만들기",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "얼어붙거나 느려진 일반 적을 3번 때리면 3초 동안 눈사람으로 굴러갑니다. 다른 적과 부딪히면 둘 다 공격력의 100% 피해를 받습니다(눈사람당 적별 1회).",
+    "vals": {
+      "hits": 3,
+      "durationMs": 3000,
+      "power": 1,
+      "push": 900,
+      "cooldownMs": 5000,
+      "rollSpeed": 360
+    }
+  },
+  {
+    "index": 357,
+    "id": "wormMarch",
+    "name": "지렁이 대행진",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "3초마다 내가 지나간 자리에 2초 뒤 거대한 지렁이가 튀어나와 주변 적에게 공격력의 200% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 3000,
+      "delayMs": 2000,
+      "power": 2,
+      "radius": 120
+    }
+  },
+  {
+    "index": 358,
+    "id": "treasureMap",
+    "name": "해적의 보물지도",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "30초마다 근처에 X 표시가 나타납니다. 그 위에 1초 동안 서 있으면 다음 레벨까지 필요한 경험치의 15%를 얻고 최대 체력의 15%를 회복합니다.",
+    "vals": {
+      "intervalMs": 30000,
+      "durationMs": 20000,
+      "holdMs": 1000,
+      "xpShare": 0.15,
+      "heal": 0.15,
+      "radius": 65,
+      "spawnDist": 380
+    }
+  },
+  {
+    "index": 359,
+    "id": "critJackpot",
+    "name": "크리티컬 잭팟",
+    "tier": "prismatic",
+    "tree": "lance",
+    "description": "치명타가 터질 때 5% 확률로 잭팟이 터져 그 적중의 피해가 5배가 되고 경험치 결정 3개가 떨어집니다.",
+    "vals": {
+      "chance": 0.05,
+      "damage": 5,
+      "coins": 3,
+      "coinXp": 5
+    }
+  },
+  {
+    "index": 360,
+    "id": "diceSword",
+    "name": "주사위 검술",
+    "tier": "transcendent",
+    "tree": "storm",
+    "description": "3초마다 주사위를 굴려 나온 눈(1~6)만큼 3초 동안 추가 검을 얻습니다. 추가 검마다 공격력의 33% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 3000,
+      "min": 1,
+      "max": 6,
+      "power": 0.33,
+      "durationMs": 3000,
+      "scale": 0.8,
+      "orbit": 130
+    }
+  },
+  {
+    "index": 361,
+    "id": "allIn",
+    "name": "올인",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "description": "최대 체력이 10%로 줄어들고 줄어든 만큼 보호막을 얻습니다. 4초 동안 피해를 받지 않으면 매초 원래 최대 체력의 5%만큼 보호막이 재생됩니다. 보호막이 남아 있는 동안 주는 피해가 1.5배가 됩니다.",
+    "vals": {
+      "hpScale": 0.1,
+      "shieldShare": 0.9,
+      "idleMs": 4000,
+      "regen": 0.05,
+      "damage": 1.5
+    }
+  },
+  {
+    "index": 362,
+    "id": "xpGamble",
+    "name": "경험치 도박",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "경험치 결정을 획득할 때마다 50% 확률로 2배, 50% 확률로 0.5배의 경험치를 얻습니다.",
+    "vals": {
+      "chance": 0.5,
+      "high": 2,
+      "low": 0.5
+    }
+  },
+  {
+    "index": 363,
+    "id": "allOrNothing",
+    "name": "100% 또는 0%",
+    "tier": "transcendent",
+    "tree": "storm",
+    "description": "검이 적중할 때마다 50% 확률로 피해가 2.75배가 되고, 50% 확률로 피해가 1이 됩니다.",
+    "vals": {
+      "chance": 0.5,
+      "high": 2.75,
+      "lowDamage": 1
+    }
+  },
+  {
+    "index": 364,
+    "id": "critInversion",
+    "name": "치명타 역전",
+    "tier": "transcendent",
+    "tree": "lance",
+    "description": "치명타 확률이 100%로 고정되고 치명타 피해가 +50% 증가하지만, 다른 증강으로 얻은 치명타 확률 1%마다 치명타 피해가 2% 감소합니다(최소 1배).",
+    "vals": {
+      "bonusCritDamage": 0.5,
+      "penaltyPerPct": 0.02,
+      "minCritDamage": 1
+    }
+  },
+  {
+    "index": 365,
+    "id": "damagePiggyBank",
+    "name": "피해량 저금통",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "적에게 준 피해의 15%를 모아 두었다가 10초마다 내 주변에 터뜨립니다(최대 공격력의 800%). 이 폭발 피해는 다시 모이지 않습니다.",
+    "vals": {
+      "intervalMs": 10000,
+      "share": 0.15,
+      "radius": 260,
+      "cap": 8
+    }
+  },
+  {
+    "index": 366,
+    "id": "randomAugmentTrial",
+    "name": "무작위 증강 체험",
+    "tier": "prismatic",
+    "tree": "skill",
+    "description": "20초마다 보유하지 않은 무작위 전투 초월 증강 1개의 효과를 5초 동안 빌려 씁니다.",
+    "vals": {
+      "intervalMs": 20000,
+      "durationMs": 5000
+    }
+  },
+  {
+    "index": 367,
+    "id": "skillRoulette",
+    "name": "스킬 룰렛",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "10초마다 보유하지 않은 무작위 스킬 2개를 즉시 시전합니다.",
+    "vals": {
+      "intervalMs": 10000,
+      "count": 2
+    }
+  },
+  {
+    "index": 368,
+    "id": "oneShotDuel",
+    "name": "한 방 승부",
+    "tier": "transcendent",
+    "tree": "lance",
+    "description": "최대 체력이 1로 고정되는 대신 보스를 제외한 모든 적을 한 방에 처치합니다. 공격 1회를 막는 방어막 3개를 얻으며 30초마다 1개씩 다시 채워집니다.",
+    "vals": {
+      "wards": 3,
+      "regenMs": 30000,
+      "hpFixed": 1
+    }
+  },
+  {
+    "index": 369,
+    "id": "bossRush",
+    "name": "보스 러시",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "일반 적 최대 수가 절반으로 줄어드는 대신 60초마다 정예 미니 보스가 나타납니다(최대 4마리). 처치할 때마다 경험치 결정 5개와 골드 이상 증강 선택 1회를 얻습니다.",
+    "vals": {
+      "capScale": 0.5,
+      "intervalMs": 60000,
+      "maxSpawns": 4,
+      "crystals": 5,
+      "xp": 30
+    }
+  },
+  {
+    "index": 370,
+    "id": "bloodAltar",
+    "name": "피의 제단",
+    "tier": "transcendent",
+    "tree": "titan",
+    "description": "매초 최대 체력의 2%를 잃는 대신 주는 모든 피해가 1.5배가 되고, 적을 처치할 때마다 최대 체력의 1.5%를 회복합니다. 이 효과로 체력이 1 아래로 내려가지 않습니다.",
+    "vals": {
+      "drain": 0.02,
+      "intervalMs": 1000,
+      "damage": 1.5,
+      "killHeal": 0.015
+    }
+  },
+  {
+    "index": 371,
+    "id": "collectorDream",
+    "name": "수집가의 꿈",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "증강 선택에서 고르지 않고 지나친 증강 1종마다 주는 피해 +1.5%, 검 회전 속도 +1.5%, 이동 속도 +1%가 증가합니다(최대 20종).",
+    "vals": {
+      "damagePer": 0.015,
+      "spinPer": 0.015,
+      "movePer": 0.01,
+      "max": 20
+    }
+  },
+  {
+    "index": 372,
+    "id": "rapierForm",
+    "name": "레이피어 변환",
+    "tier": "silver",
+    "tree": "lance",
+    "description": "검 폭이 30% 줄어드는 대신 검 길이가 +15% 늘어나고 검 치명타 확률이 +5% 증가합니다.",
+    "vals": {
+      "widthCut": 0.3,
+      "length": 0.15,
+      "chance": 0.05
+    }
+  },
+  {
+    "index": 373,
+    "id": "whipBlade",
+    "name": "채찍 검",
+    "tier": "gold",
+    "tree": "lance",
+    "description": "이동 방향을 60도 이상 꺾으면 0.8초 동안 검 길이가 +20% 늘어나고 검 끝 피해가 +15% 증가합니다.",
+    "vals": {
+      "minDeg": 60,
+      "durationMs": 800,
+      "length": 0.2,
+      "tipDamage": 0.15
+    }
+  },
+  {
+    "index": 374,
+    "id": "nunchuckSpin",
+    "name": "쌍절곤 회전",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "검 끝에 작은 바깥 마디 검이 연결되어 본체보다 2배 빠르게 따로 돌며 공격력의 20% 피해를 줍니다.",
+    "vals": {
+      "power": 0.2,
+      "speedScale": 2,
+      "scale": 0.5
+    }
+  },
+  {
+    "index": 375,
+    "id": "fanSpread",
+    "name": "부채꼴 산개",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "본체 검이 30도 간격으로 펼친 검 3자루 한 묶음으로 바뀝니다. 각 검은 본체 검 피해의 45% 피해를 줍니다.",
+    "vals": {
+      "count": 3,
+      "spreadDeg": 30,
+      "power": 0.45
+    }
+  },
+  {
+    "index": 376,
+    "id": "shurikenForm",
+    "name": "수리검 화신",
+    "tier": "prismatic",
+    "tree": "storm",
+    "needsAugment": [
+      "extraBlade",
+      "bladeStorm"
+    ],
+    "description": "추가 검이 빠르게 자전하는 수리검으로 바뀌어, 닿은 적에게 0.25초마다 공격력의 18% 피해를 줍니다.",
+    "vals": {
+      "rehitMs": 250,
+      "power": 0.18,
+      "selfSpin": 16
+    }
+  },
+  {
+    "index": 377,
+    "id": "crossHolyBlades",
+    "name": "십자가 성검",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "내 주위를 기본 길이의 절반인 빛의 검 4자루가 함께 돌며 각각 공격력의 15% 피해를 줍니다.",
+    "vals": {
+      "count": 4,
+      "scale": 0.5,
+      "power": 0.15,
+      "orbit": 130
+    }
+  },
+  {
+    "index": 378,
+    "id": "pendulumArc",
+    "name": "시계추 진자",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "검이 이동 방향 앞 180도를 1.25배 속도로 왕복합니다.",
+    "vals": {
+      "arcDeg": 180,
+      "speed": 1.25
+    }
+  },
+  {
+    "index": 379,
+    "id": "spiralDrill",
+    "name": "나선 드릴",
+    "tier": "transcendent",
+    "tree": "lance",
+    "description": "앞으로 곧게 달리는 동안 검이 앞쪽에 고정되어 드릴처럼 돌며, 닿은 적에게 0.15초마다 공격력의 18% 피해를 줍니다.",
+    "vals": {
+      "rehitMs": 150,
+      "power": 0.18,
+      "minStraightMs": 300,
+      "maxTurnCos": 0.94
+    }
+  },
+  {
+    "index": 380,
+    "id": "elasticHinge",
+    "name": "탄성 힌지",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "검이 보스, 정예, 거대 개체에 닿으면 회전 방향이 반대로 바뀌며 다음 한 바퀴 동안 검 회전 속도가 +35% 증가합니다(적마다 2초에 한 번).",
+    "vals": {
+      "spin": 0.35,
+      "cooldownMs": 2000
+    }
+  },
+  {
+    "index": 381,
+    "id": "scissorCut",
+    "name": "가위질",
+    "tier": "prismatic",
+    "tree": "lance",
+    "needsAugment": [
+      "extraBlade",
+      "bladeStorm"
+    ],
+    "description": "추가 검이 본체 검과 반대 방향으로 돌며, 두 검이 엇갈릴 때 사이에 낀 적에게 본체 검 피해의 2배 피해를 줍니다(적마다 1초에 한 번).",
+    "vals": {
+      "damage": 2,
+      "windowMs": 250,
+      "cooldownMs": 1000
+    }
+  },
+  {
+    "index": 382,
+    "id": "metronomeBlade",
+    "name": "메트로놈",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "검이 0.5초마다 90도씩 끊어 돌며, 멈추는 자리에서 적을 두 번 베어 각각 검 피해의 55% 피해를 줍니다.",
+    "vals": {
+      "stepMs": 500,
+      "stepDeg": 90,
+      "power": 0.55
+    }
+  },
+  {
+    "index": 383,
+    "id": "auraFishingLine",
+    "name": "검기 낚시줄",
+    "tier": "gold",
+    "tree": "lance",
+    "needsAugment": [
+      "extraBlade",
+      "bladeStorm"
+    ],
+    "description": "본체 검과 추가 검 사이에 빛의 실이 이어져, 실에 스친 일반 적을 실 쪽으로 끌어당깁니다(적마다 1.5초에 한 번).",
+    "vals": {
+      "pull": 220,
+      "cooldownMs": 1500,
+      "width": 28
+    }
+  },
+  {
+    "index": 384,
+    "id": "magnetTip",
+    "name": "자석 칼끝",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "검 끝 부근을 지나는 적 투사체를 1.2초마다 1개씩 지워 줍니다.",
+    "vals": {
+      "radius": 55,
+      "intervalMs": 1200
+    }
+  },
+  {
+    "index": 385,
+    "id": "halfGreatsword",
+    "name": "반토막 대검",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "검 길이가 절반이 되는 대신 검 피해가 1.5배, 검이 밀쳐내는 힘이 2배가 됩니다.",
+    "vals": {
+      "length": 0.5,
+      "damage": 1.5,
+      "knockback": 2
+    }
+  },
+  {
+    "index": 386,
+    "id": "antennaBlade",
+    "name": "확장식 안테나 검",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "적을 연속으로 맞힐 때마다 검 길이가 +5% 늘어납니다(최대 +15%). 2초 동안 적을 맞히지 못하면 원래대로 돌아갑니다.",
+    "vals": {
+      "length": 0.05,
+      "max": 0.15,
+      "resetMs": 2000
+    }
+  },
+  {
+    "index": 387,
+    "id": "glassSword",
+    "name": "유리 검",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "검 피해가 +30% 증가하지만, 검이 20번 적중할 때마다 1초 동안 깨져 사라집니다. 깨질 때 주변에 공격력의 50% 피해를 줍니다.",
+    "vals": {
+      "damage": 0.3,
+      "hits": 20,
+      "breakMs": 1000,
+      "power": 0.5,
+      "radius": 180
+    }
+  },
+  {
+    "index": 388,
+    "id": "rainbowPrismBlade",
+    "name": "무지개 프리즘 검",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "검이 회전하며 일곱 색으로 바뀝니다. 적중 시 색에 따라 확정 치명타, 2초 동안 매초 공격력의 15% 화상 또는 출혈, 1초 동안 이동 속도 25% 감소, 공격력의 25% 감전, 밀쳐내기, 최대 체력의 0.5% 회복 중 하나가 적용됩니다(적마다 1.5초, 회복은 2초에 한 번).",
+    "vals": {
+      "burn": 0.15,
+      "bleed": 0.15,
+      "dotMs": 2000,
+      "slow": 0.75,
+      "slowMs": 1000,
+      "shock": 0.25,
+      "push": 750,
+      "heal": 0.005,
+      "enemyCdMs": 1500,
+      "healCdMs": 2000
+    }
+  },
+  {
+    "index": 389,
+    "id": "shadowCloneBlade",
+    "name": "그림자 분신 검",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "스킬을 쓰면 검의 그림자가 그 자리에 남아 3초 동안 돌며 공격력의 25% 피해를 줍니다(최대 2개).",
+    "vals": {
+      "durationMs": 3000,
+      "power": 0.25,
+      "max": 2
+    }
+  },
+  {
+    "index": 390,
+    "id": "rearGuardWings",
+    "name": "후방 방어 날개",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "이동하는 동안 등 뒤 양옆으로 날개 검 2자루가 펼쳐져 뒤따라오는 적에게 공격력의 30% 피해를 줍니다(적마다 1.2초에 한 번).",
+    "vals": {
+      "power": 0.3,
+      "rehitMs": 1200,
+      "spreadDeg": 35,
+      "scale": 0.75,
+      "minSpeed": 20
+    }
+  },
+  {
+    "index": 391,
+    "id": "angleLockSpin",
+    "name": "회전 각도 고정",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "제자리에 멈춰 서면 검이 회전을 멈추고 한 방향을 겨누며 회전력을 모읍니다. 다시 움직이면 모은 바퀴(최대 3바퀴)를 3배 속도로 한꺼번에 몰아 돕니다.",
+    "vals": {
+      "stillSpeed": 20,
+      "maxTurns": 3,
+      "burstSpeed": 3
+    }
+  },
+  {
+    "index": 392,
+    "id": "moonBlade",
+    "name": "달의 검",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "10초마다 2초 동안 검이 보름달처럼 원형으로 펼쳐져 주변 적에게 0.25초마다 공격력의 23% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 10000,
+      "durationMs": 2000,
+      "everyMs": 250,
+      "power": 0.23,
+      "radius": 200
+    }
+  },
+  {
+    "index": 393,
+    "id": "shotAbsorbBlade",
+    "name": "투사체 흡수 검",
+    "tier": "silver",
+    "tree": "titan",
+    "needsAugment": [
+      "parry",
+      "reflexSplit",
+      "eraserSword"
+    ],
+    "description": "검으로 적 투사체를 쳐내거나 지울 때마다 2초 동안 검 길이가 +2.5% 늘어납니다(최대 +12.5%).",
+    "vals": {
+      "length": 0.025,
+      "max": 5,
+      "durationMs": 2000
+    }
+  },
+  {
+    "index": 394,
+    "id": "trinityBlades",
+    "name": "삼위일체 검",
+    "tier": "prismatic",
+    "tree": "titan",
+    "needsAugment": "bladeStorm",
+    "description": "추가 검이 2자루 이상이면 세 검이 이루는 영역 안의 적이 0.35초마다 공격력의 18% 피해를 받습니다.",
+    "vals": {
+      "minExtra": 2,
+      "everyMs": 350,
+      "power": 0.18,
+      "radiusScale": 1.1
+    }
+  },
+  {
+    "index": 395,
+    "id": "constellationLink",
+    "name": "별자리 연결",
+    "tier": "prismatic",
+    "tree": "storm",
+    "needsAugment": [
+      "bladeStorm",
+      "rainbowKing"
+    ],
+    "description": "추가 검이 3자루 이상이면 검과 검 사이에 빛의 선이 이어져, 닿은 적에게 0.4초마다 공격력의 20% 피해를 줍니다.",
+    "vals": {
+      "minExtra": 3,
+      "everyMs": 400,
+      "power": 0.2,
+      "width": 32
+    }
+  },
+  {
+    "index": 396,
+    "id": "suicideSatellite",
+    "name": "자폭 위성",
+    "tier": "gold",
+    "tree": "titan",
+    "needsAugment": [
+      "extraBlade",
+      "bladeStorm"
+    ],
+    "description": "8초마다 추가 검 1자루가 가장 강한 적에게 날아가 자폭해 주변에 공격력의 200% 피해를 주고, 4초 뒤 다시 생깁니다.",
+    "vals": {
+      "intervalMs": 8000,
+      "regenMs": 4000,
+      "power": 2,
+      "radius": 140,
+      "range": 700,
+      "speed": 720
+    }
+  },
+  {
+    "index": 397,
+    "id": "shieldSatellite",
+    "name": "방패 위성",
+    "tier": "gold",
+    "tree": "resolve",
+    "needsAugment": [
+      "extraBlade",
+      "bladeStorm"
+    ],
+    "description": "추가 검 1자루가 방패로 바뀌어 닿는 적 투사체를 막아 지웁니다(0.8초마다).",
+    "vals": {
+      "cooldownMs": 800
+    }
+  },
+  {
+    "index": 398,
+    "id": "accelSatellite",
+    "name": "가속 위성",
+    "tier": "prismatic",
+    "tree": "storm",
+    "needsAugment": [
+      "extraBlade",
+      "bladeStorm"
+    ],
+    "description": "추가 검이 본체 검과 반대 방향으로 돌며, 본체 검과 겹칠 때마다 0.5초 동안 검 회전 속도가 +30% 증가합니다.",
+    "vals": {
+      "durationMs": 500,
+      "spin": 0.3,
+      "overlapDeg": 12
+    }
+  },
+  {
+    "index": 399,
+    "id": "reverseEdgeBlade",
+    "name": "역날 검",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "검의 안쪽 절반으로 맞힌 적에게 주는 피해가 +33% 증가하고, 바깥쪽 절반으로 맞힌 적에게 주는 피해는 15% 감소합니다.",
+    "vals": {
+      "innerDamage": 0.33,
+      "outerCut": 0.15
+    }
+  },
+  {
+    "index": 400,
+    "id": "reverseOrbit",
+    "name": "반전 궤도",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "3초마다 검 회전 방향이 바뀌며 주변에 충격파가 터져 공격력의 30% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 3000,
+      "power": 0.3,
+      "radius": 170
+    }
+  },
+  {
+    "index": 401,
+    "id": "infiniteThrust",
+    "name": "사거리 무한 찌르기",
+    "tier": "prismatic",
+    "tree": "lance",
+    "description": "6초마다 가장 가까운 적 방향으로 검이 화면 끝까지 뻗어 일직선 위의 모든 적에게 공격력의 150% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 6000,
+      "power": 1.5,
+      "len": 1600,
+      "width": 52
+    }
+  },
+  {
+    "index": 402,
+    "id": "bloodSword",
+    "name": "혈검",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "피해를 받으면 다음 한 바퀴 동안 검 길이가 +25% 늘어나고, 그 바퀴에 맞은 적은 2초 동안 매초 공격력의 13% 출혈 피해를 받습니다.",
+    "vals": {
+      "length": 0.25,
+      "bleed": 0.13,
+      "bleedMs": 2000
+    }
+  },
+  {
+    "index": 403,
+    "id": "contactCounterBlade",
+    "name": "충돌 반사 검",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "적과 몸이 부딪히면 그 적을 빠르게 3번 베어 타격마다 공격력의 25% 피해를 줍니다(2초마다).",
+    "vals": {
+      "hits": 3,
+      "power": 0.25,
+      "gapMs": 100,
+      "intervalMs": 2000
+    }
+  },
+  {
+    "index": 404,
+    "id": "windupClockBlade",
+    "name": "기계식 태엽 검",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "15초마다 5초 동안 검 회전 속도가 +50% 증가하고, 그 뒤 3초 동안 30% 감소합니다.",
+    "vals": {
+      "intervalMs": 15000,
+      "fastMs": 5000,
+      "slowMs": 3000,
+      "fastSpin": 0.5,
+      "slowCut": 0.3
+    }
+  },
+  {
+    "index": 405,
+    "id": "magneticSword",
+    "name": "자성 검",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "검에 맞은 적은 2초 동안 자성을 띠어 주변 일반 적 최대 2명을 끌어당깁니다(적마다 3초에 한 번).",
+    "vals": {
+      "durationMs": 2000,
+      "targets": 2,
+      "radius": 220,
+      "pull": 140,
+      "cooldownMs": 3000
+    }
+  },
+  {
+    "index": 406,
+    "id": "sonicSword",
+    "name": "음향 검",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "검이 적을 맞히지 못한 채 5바퀴를 돌면 파열음이 터져 주변 적에게 공격력의 50% 피해를 줍니다.",
+    "vals": {
+      "turns": 5,
+      "power": 0.5,
+      "radius": 240
+    }
+  },
+  {
+    "index": 407,
+    "id": "spinBoomerang",
+    "name": "회전 부메랑",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "검이 4바퀴를 돌 때마다 부메랑 검기가 앞쪽으로 날아갔다 돌아오며 경로의 적에게 공격력의 75% 피해를 줍니다.",
+    "vals": {
+      "turns": 4,
+      "power": 0.75,
+      "range": 340,
+      "width": 70,
+      "flightMs": 900
+    }
+  },
+  {
+    "index": 408,
+    "id": "lightspeedSlash",
+    "name": "빛의 속도로 베기",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "6초마다 주변을 순식간에 5번 베어 타격마다 공격력의 30% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 6000,
+      "ticks": 5,
+      "everyMs": 80,
+      "power": 0.3,
+      "radius": 185
+    }
+  },
+  {
+    "index": 409,
+    "id": "bladeResonance",
+    "name": "검의 공명",
+    "tier": "prismatic",
+    "tree": "storm",
+    "needsAugment": [
+      "doubleEdge",
+      "extraBlade",
+      "bladeStorm",
+      "guardians"
+    ],
+    "description": "서로 다른 검 2자루가 0.2초 안에 같은 적을 맞히면 공명 폭발이 일어나 주변에 공격력의 75% 피해를 줍니다(적마다 1.2초에 한 번).",
+    "vals": {
+      "windowMs": 200,
+      "power": 0.75,
+      "radius": 140,
+      "cooldownMs": 1200
+    }
+  },
+  {
+    "index": 410,
+    "id": "legendarySword",
+    "name": "전설의 검",
+    "tier": "transcendent",
+    "tree": "titan",
+    "description": "이 증강을 고른 뒤 적을 250명 처치하면 검이 성검으로 진화해 검 길이가 2배, 검 피해가 1.5배가 됩니다.",
+    "vals": {
+      "kills": 250,
+      "lengthScale": 2,
+      "damage": 1.5
+    }
+  },
+  {
+    "index": 411,
+    "id": "bladeEdgeConvert",
+    "name": "검의 끝",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "검 길이를 늘리는 효과가 모두 사라지는 대신, 사라진 길이 증가량의 60%만큼 검 피해가 증가합니다(최대 +45%).",
+    "vals": {
+      "ratio": 0.6,
+      "max": 0.45
+    }
+  },
+  {
+    "index": 412,
+    "id": "shotTreason",
+    "name": "투사체 배신",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "적이 투사체를 쏠 때 15% 확률로 아군 투사체로 바뀌어 쏜 적이나 주변 적에게 날아가 공격력의 50% 피해를 줍니다.",
+    "vals": {
+      "chance": 0.15,
+      "power": 0.5,
+      "speed": 520,
+      "flightMs": 1200
+    }
+  },
+  {
+    "index": 413,
+    "id": "decoyBackfire",
+    "name": "분신 역이용",
+    "tier": "silver",
+    "tree": "lance",
+    "description": "분신을 만드는 적의 가짜 분신을 맞히면 본체로 선이 이어지며 본체가 최대 체력의 5% 피해를 받습니다(본체마다 4초에 한 번).",
+    "vals": {
+      "hpShare": 0.05,
+      "cooldownMs": 4000
+    }
+  },
+  {
+    "index": 414,
+    "id": "healerSteal",
+    "name": "치유사 훔치기",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "적 치유사를 때리면 2초 동안 그 치유사가 아군을 회복시키지 못하고, 대신 회복량의 50%만큼 내 체력을 회복합니다(2초에 최대 체력의 6%까지).",
+    "vals": {
+      "durationMs": 2000,
+      "share": 0.5,
+      "cap": 0.06
+    }
+  },
+  {
+    "index": 415,
+    "id": "shieldBreaker",
+    "name": "방패 뚫기",
+    "tier": "silver",
+    "tree": "lance",
+    "description": "방패나 등껍질에 막힌 공격이 5번 쌓이면 방어가 부서져, 5초 동안 그 적은 공격을 막지 못하고 받는 피해가 +15% 증가합니다.",
+    "vals": {
+      "hits": 5,
+      "durationMs": 5000,
+      "damage": 0.15
+    }
+  },
+  {
+    "index": 416,
+    "id": "summonerSilence",
+    "name": "소환사 침묵",
+    "tier": "silver",
+    "tree": "lance",
+    "description": "소환을 준비하는 적을 검으로 맞히면 소환을 취소하고 공격력의 75% 피해를 추가로 줍니다(적마다 3초에 한 번).",
+    "vals": {
+      "power": 0.75,
+      "cooldownMs": 3000
+    }
+  },
+  {
+    "index": 417,
+    "id": "centipedeCut",
+    "name": "지네 마디 절단",
+    "tier": "silver",
+    "tree": "lance",
+    "description": "지네형 적의 마디를 때리면 1초 동안 멈춥니다(지네마다 4초에 한 번).",
+    "vals": {
+      "stunMs": 1000,
+      "cooldownMs": 4000
+    }
+  },
+  {
+    "index": 418,
+    "id": "pullStake",
+    "name": "말뚝 뽑기",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "적이 세운 말뚝, 포탑, 기둥, 공명종을 부수면 그것을 세운 적에게 공격력의 100% 피해를 줍니다.",
+    "vals": {
+      "power": 1
+    }
+  },
+  {
+    "index": 419,
+    "id": "enemyClash",
+    "name": "적 충돌 피해",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "밀쳐낸 적이 다른 적과 부딪히면 두 적이 0.5초 동안 붙어서 둔화되고, 그동안 받는 피해가 +15% 증가합니다(적마다 1.5초에 한 번).",
+    "vals": {
+      "durationMs": 500,
+      "damage": 0.15,
+      "intervalMs": 1500,
+      "minSpeed": 60,
+      "slow": 0.5
+    }
+  },
+  {
+    "index": 420,
+    "id": "trapReversal",
+    "name": "함정 역이용",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "description": "적의 덫이나 장판을 밟으면 1.5초 동안 적 장판 피해를 무시합니다(5초마다). 적이 적 장판 위에 올라오면 1초 동안 속박됩니다(적마다 3초에 한 번).",
+    "vals": {
+      "immuneMs": 1500,
+      "intervalMs": 5000,
+      "rootMs": 1000,
+      "enemyCdMs": 3000
+    }
+  },
+  {
+    "index": 421,
+    "id": "bossStagger",
+    "name": "보스 무력화",
+    "tier": "gold",
+    "tree": "lance",
+    "description": "보스에게 상태 이상을 10번 걸면 보스가 2초 동안 무력화되어 받는 피해가 +15% 증가합니다(보스마다 8초에 한 번).",
+    "vals": {
+      "count": 10,
+      "durationMs": 2000,
+      "damage": 0.15,
+      "cooldownMs": 8000
+    }
+  },
+  {
+    "index": 422,
+    "id": "bewildered",
+    "name": "어리둥절",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "이동 스킬이나 점멸을 쓰면 출발한 자리 주변의 일반 적이 1초 동안 제자리에 멈춥니다(3초마다).",
+    "vals": {
+      "durationMs": 1000,
+      "radius": 240,
+      "intervalMs": 3000
+    }
+  },
+  {
+    "index": 423,
+    "id": "chargeBait",
+    "name": "돌진 유도",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "돌진 중인 적을 아슬아슬하게 피하면 그 적이 1.2초 동안 멈추지 못하고 미끄러집니다(적마다 5초에 한 번).",
+    "vals": {
+      "grazeRadius": 75,
+      "slideMs": 1200,
+      "cooldownMs": 5000,
+      "slideSpeed": 380
+    }
+  },
+  {
+    "index": 424,
+    "id": "mineDefuser",
+    "name": "지뢰 해체반",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "적의 덫이나 원형 장판을 검으로 치면 지우고 그 자리에 아군 지뢰를 설치합니다. 적이 밟으면 폭발해 공격력의 75% 피해를 줍니다(0.5초마다).",
+    "vals": {
+      "power": 0.75,
+      "radius": 90,
+      "durationMs": 8000,
+      "intervalMs": 500
+    }
+  },
+  {
+    "index": 425,
+    "id": "sizeSteal",
+    "name": "크기 훔치기",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "거대 개체를 처치하면 10초 동안 검 길이가 +20% 늘어납니다.",
+    "vals": {
+      "length": 0.2,
+      "durationMs": 10000
+    }
+  },
+  {
+    "index": 426,
+    "id": "enrageReversal",
+    "name": "광폭화 역전",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "보스의 체력이 50% 이하이거나 광폭화한 동안 주는 피해와 이동 속도가 1.2배가 됩니다.",
+    "vals": {
+      "damage": 1.2,
+      "movement": 1.2,
+      "hpBelow": 0.5
+    }
+  },
+  {
+    "index": 427,
+    "id": "overloadReact",
+    "name": "과부하",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "불타는 적에게 번개 피해를 주면 폭발이 일어나 주변 적을 밀쳐내고 공격력의 60% 피해를 줍니다(적마다 1.5초에 한 번).",
+    "vals": {
+      "power": 0.6,
+      "radius": 160,
+      "push": 700,
+      "cooldownMs": 1500
+    }
+  },
+  {
+    "index": 428,
+    "id": "meltReact",
+    "name": "융해",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "얼어붙거나 느려진 적에게 화상 피해를 주면 증기 폭발이 일어나 주변에 공격력의 75% 피해를 줍니다(적마다 2초에 한 번).",
+    "vals": {
+      "power": 0.75,
+      "radius": 150,
+      "cooldownMs": 2000
+    }
+  },
+  {
+    "index": 429,
+    "id": "superconductReact",
+    "name": "초전도",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "느려진 적에게 번개 피해를 주면 3초 동안 그 적이 받는 피해가 +12.5% 증가합니다.",
+    "vals": {
+      "durationMs": 3000,
+      "damage": 0.125
+    }
+  },
+  {
+    "index": 430,
+    "id": "triElementBlast",
+    "name": "삼원소 대폭발",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "한 적에게 화상, 출혈, 둔화가 동시에 걸리면 원소 대폭발이 일어나 주변에 공격력의 200% 피해를 줍니다(적마다 5초에 한 번).",
+    "vals": {
+      "power": 2,
+      "radius": 200,
+      "cooldownMs": 5000
+    }
+  },
+  {
+    "index": 431,
+    "id": "staticCharge",
+    "name": "정전기 축적",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "일정 거리를 이동할 때마다 가까운 적 최대 3명에게 번개를 쏴 공격력의 60% 피해를 줍니다.",
+    "vals": {
+      "dist": 1700,
+      "targets": 3,
+      "power": 0.6,
+      "range": 420
+    }
+  },
+  {
+    "index": 432,
+    "id": "currentLink",
+    "name": "전류 고리",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "번개 피해를 받은 적 두 명이 가까이 있으면 3초 동안 둘 사이에 전류가 이어져, 닿은 적에게 0.5초마다 공격력의 20% 피해를 줍니다.",
+    "vals": {
+      "shockMs": 3000,
+      "linkRange": 260,
+      "everyMs": 500,
+      "power": 0.2,
+      "width": 36,
+      "maxLinks": 4
+    }
+  },
+  {
+    "index": 433,
+    "id": "absoluteZero",
+    "name": "절대 영도",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "둔화 상태인 적이 다시 둔화되거나 이동 속도가 절반 이하로 느려지면 2초 동안 얼어붙고, 그동안 받는 피해가 1.15배가 됩니다(적마다 7초에 한 번).",
+    "vals": {
+      "slowThreshold": 0.5,
+      "rootMs": 2000,
+      "damage": 1.15,
+      "cooldownMs": 7000
+    }
+  },
+  {
+    "index": 434,
+    "id": "elementReverse",
+    "name": "역류하는 원소",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "둔화, 화상, 출혈, 중독에 걸리면 주변 적에게 2초간 이동 속도 60% 감소와 3초간 매초 공격력의 30% 화상 피해를 되돌려 줍니다(5초마다).",
+    "vals": {
+      "slow": 0.4,
+      "slowMs": 2000,
+      "burn": 0.3,
+      "burnMs": 3000,
+      "radius": 280,
+      "intervalMs": 5000
+    }
+  },
+  {
+    "index": 435,
+    "id": "powerZone",
+    "name": "파워 존",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "20초마다 근처에 8초 동안 붉은 장판이 생깁니다. 장판 위에 서 있는 동안 주는 피해가 +25% 증가합니다.",
+    "vals": {
+      "intervalMs": 20000,
+      "durationMs": 8000,
+      "damage": 0.25,
+      "radius": 170,
+      "spawnDist": 280
+    }
+  },
+  {
+    "index": 436,
+    "id": "explosiveBarrel",
+    "name": "자폭 배럴",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "15초마다 근처에 폭약통이 떨어집니다(최대 2개). 검으로 치면 폭발해 주변 적에게 공격력의 150% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 15000,
+      "power": 1.5,
+      "radius": 190,
+      "max": 2,
+      "spawnDist": 260,
+      "barrelRadius": 28,
+      "durationMs": 25000
+    }
+  },
+  {
+    "index": 437,
+    "id": "jumpPad",
+    "name": "점프대",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "20초마다 근처에 도약 발판이 생깁니다(최대 1개). 밟으면 이동 방향으로 멀리 도약해 착지 지점 주변 적에게 공격력의 50% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 20000,
+      "dist": 360,
+      "power": 0.5,
+      "radius": 150,
+      "max": 1,
+      "padRadius": 48,
+      "spawnDist": 240,
+      "durationMs": 20000
+    }
+  },
+  {
+    "index": 438,
+    "id": "invulnBell",
+    "name": "무적의 종",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "30초마다 근처에 종이 나타납니다(최대 1개). 검으로 치면 2초 동안 무적이 되고 주변 적이 1초 동안 기절합니다.",
+    "vals": {
+      "intervalMs": 30000,
+      "invulnMs": 2000,
+      "stunMs": 1000,
+      "radius": 260,
+      "max": 1,
+      "bellRadius": 28,
+      "spawnDist": 260,
+      "durationMs": 25000
+    }
+  },
+  {
+    "index": 439,
+    "id": "campfire",
+    "name": "모닥불",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "2초 동안 제자리에 서 있으면 발밑에 8초 동안 모닥불이 피어납니다(최대 1개). 불 위에서는 매초 최대 체력의 1%를 회복하고, 주변 적은 매초 공격력의 20% 화상 피해를 받습니다.",
+    "vals": {
+      "stillMs": 2000,
+      "stillSpeed": 20,
+      "heal": 0.01,
+      "burn": 0.2,
+      "burnMs": 2000,
+      "radius": 150,
+      "durationMs": 8000,
+      "max": 1
+    }
+  },
+  {
+    "index": 440,
+    "id": "wallRebound",
+    "name": "벽 반사 보너스",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "맵 경계 근처의 적에게는 밀쳐내기가 2배로 적용되고, 벽에 부딪힌 적은 1초 동안 움직이지 못합니다(적마다 3초에 한 번).",
+    "vals": {
+      "nearWall": 220,
+      "knockback": 2,
+      "rootMs": 1000,
+      "cooldownMs": 3000,
+      "minSpeed": 60
+    }
+  },
+  {
+    "index": 441,
+    "id": "allyStake",
+    "name": "아군 말뚝",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "15초마다 내 자리에 20초 동안 아군 말뚝을 박습니다(최대 3개). 말뚝은 2초마다 파동을 뿜어 주변 적에게 공격력의 30% 피해를 주고 밀쳐냅니다.",
+    "vals": {
+      "intervalMs": 15000,
+      "everyMs": 2000,
+      "durationMs": 20000,
+      "max": 3,
+      "power": 0.3,
+      "radius": 170,
+      "push": 650
+    }
+  },
+  {
+    "index": 442,
+    "id": "floorDrawing",
+    "name": "바닥 그림",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "5초 안에 이동 궤적으로 닫힌 도형을 그리면 그 안의 모든 적에게 공격력의 150% 피해를 줍니다(4초마다).",
+    "vals": {
+      "windowMs": 5000,
+      "minAgeMs": 900,
+      "closeDist": 65,
+      "minArea": 15000,
+      "power": 1.5,
+      "intervalMs": 4000,
+      "maxRadius": 340
+    }
+  },
+  {
+    "index": 443,
+    "id": "shadowTrap",
+    "name": "그림자 덫",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "5초마다 발밑에 그림자 덫을 깝니다(최대 2개). 덫을 처음 밟은 적은 1.5초 동안 움직이지 못합니다.",
+    "vals": {
+      "intervalMs": 5000,
+      "rootMs": 1500,
+      "max": 2,
+      "radius": 65,
+      "durationMs": 15000
+    }
+  },
+  {
+    "index": 444,
+    "id": "mobileZone",
+    "name": "이동식 장판",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "내가 만드는 지속 바닥 장판이 제자리에 머물지 않고 나를 따라다닙니다. 대신 장판의 지속시간이 30% 감소합니다.",
+    "vals": {
+      "durationCut": 0.3
+    }
+  },
+  {
+    "index": 445,
+    "id": "zoneDetonate",
+    "name": "장판 폭파",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "내가 깐 지속 장판이 사라질 때 폭발해 위에 있는 적에게 공격력의 50% 피해를 줍니다(적마다 0.8초에 한 번).",
+    "vals": {
+      "power": 0.5,
+      "enemyCdMs": 800,
+      "minLifeMs": 800
+    }
+  },
+  {
+    "index": 446,
+    "id": "giantPad",
+    "name": "거대화 패드",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "20초마다 근처에 노란 발판이 생깁니다(최대 1개). 밟으면 5초 동안 몸과 검이 1.4배 커집니다.",
+    "vals": {
+      "intervalMs": 20000,
+      "durationMs": 5000,
+      "size": 1.4,
+      "padRadius": 50,
+      "spawnDist": 260,
+      "padLifeMs": 20000,
+      "max": 1
+    }
+  },
+  {
+    "index": 447,
+    "id": "zigzagRun",
+    "name": "지그재그 달리기",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "이동 방향을 60도 이상 꺾을 때마다 2초 동안 회피율이 +2.5% 증가합니다(최대 +10%).",
+    "vals": {
+      "minDeg": 60,
+      "durationMs": 2000,
+      "dodge": 0.025,
+      "maxStacks": 4,
+      "stepMs": 200,
+      "minMove": 30
+    }
+  },
+  {
+    "index": 448,
+    "id": "circleMove",
+    "name": "원형 무빙",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "같은 방향으로 원을 한 바퀴 그릴 때마다 검 회전 속도가 +5% 증가합니다(최대 +25%). 반대 방향으로 돌거나 3초 동안 원을 그리지 않으면 초기화됩니다.",
+    "vals": {
+      "spin": 0.05,
+      "maxStacks": 5,
+      "resetMs": 3000,
+      "flipRad": 0.8
+    }
+  },
+  {
+    "index": 449,
+    "id": "driftSpark",
+    "name": "드리프트",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "이동 방향을 90도 이상 급하게 꺾으면 그 자리에 불꽃이 튀어 주변 적에게 공격력의 25% 피해를 줍니다(0.9초마다).",
+    "vals": {
+      "minDeg": 90,
+      "power": 0.25,
+      "radius": 150,
+      "intervalMs": 900,
+      "stepMs": 200,
+      "minMove": 30
+    }
+  },
+  {
+    "index": 450,
+    "id": "orbitMove",
+    "name": "회전 이동",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "시계 방향으로 원을 그리며 움직이면 검 회전 속도가 +7.5%, 반시계 방향이면 검 피해가 +7.5% 증가합니다.",
+    "vals": {
+      "spin": 0.075,
+      "damage": 0.075,
+      "holdMs": 800,
+      "minTurnRad": 0.8
+    }
+  },
+  {
+    "index": 451,
+    "id": "tightrope",
+    "name": "줄타기",
+    "tier": "silver",
+    "tree": "lance",
+    "description": "적과 적 사이의 좁은 틈을 지나갈 때마다 3초 동안 주는 피해가 +12.5% 증가합니다.",
+    "vals": {
+      "damage": 0.125,
+      "durationMs": 3000,
+      "nearRange": 130,
+      "intervalMs": 1500
+    }
+  },
+  {
+    "index": 452,
+    "id": "cloneSwap",
+    "name": "분신 스왑",
+    "tier": "gold",
+    "tree": "lance",
+    "needsAugment": [
+      "mirror",
+      "mirrorDash"
+    ],
+    "description": "분신이 남아 있는 동안 피해를 받으면 그 피해를 무시하고 분신 자리로 이동하며 0.4초 동안 무적이 됩니다(3초마다).",
+    "vals": {
+      "invulnMs": 400,
+      "cooldownMs": 3000
+    }
+  },
+  {
+    "index": 453,
+    "id": "wallLaunch",
+    "name": "날아가는 벽",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "검벽이 끝나면 앞으로 날아가며 경로의 적을 밀어내고 공격력의 125%에 해당하는 피해를 줍니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "power": 1.25,
+      "speed": 650,
+      "durationMs": 550,
+      "push": 900
+    }
+  },
+  {
+    "index": 454,
+    "id": "wallPassage",
+    "name": "칼날 통로",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "내 검벽을 통과하면 2초 동안 검 길이와 검 피해가 +15% 증가합니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "durationMs": 2000,
+      "length": 0.15,
+      "damage": 0.15
+    }
+  },
+  {
+    "index": 455,
+    "id": "wallNet",
+    "name": "두 겹 검벽",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "검벽의 최대 충전량이 1회 늘어납니다. 두 검벽의 중앙을 잇는 칼날 띠에 닿은 적은 0.3초마다 공격력의 30%에 해당하는 피해를 받고 이동 속도가 0.5배가 됩니다. 검벽의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.1,
+      "charges": 1,
+      "power": 0.3,
+      "everyMs": 300,
+      "slow": 0.5,
+      "width": 55
+    }
+  },
+  {
+    "index": 456,
+    "id": "wallIntercept",
+    "name": "보스 저지",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "적이 검벽에 처음 닿으면 1.5초 동안 기절합니다. 보스에게도 발동합니다. 검벽의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.1,
+      "stunMs": 1500
+    }
+  },
+  {
+    "index": 457,
+    "id": "wallCitadel",
+    "name": "성역의 요새",
+    "tier": "transcendent",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "검벽이 사방을 감싸는 성채로 5초 동안 세워집니다. 성채 안에 있는 동안 주는 피해가 +50% 증가합니다.",
+    "vals": {
+      "durationMs": 5000,
+      "damage": 0.5
+    }
+  },
+  {
+    "index": 458,
+    "id": "blinkCharge",
+    "name": "점멸 2연속",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "blink",
+    "description": "점멸을 최대 2회까지 충전할 수 있지만 재사용 대기시간이 20% 늘어납니다.",
+    "vals": {
+      "cooldownCut": -0.2,
+      "charges": 2
+    }
+  },
+  {
+    "index": 459,
+    "id": "igniteSpread",
+    "name": "점화 전염",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "ignite",
+    "description": "점화로 직접 불을 붙인 적은 2초마다 주변 적 1명에게 화상을 옮깁니다. 옮겨 붙은 적은 3초 동안 매초 공격력의 30% 피해를 받습니다.",
+    "vals": {
+      "intervalMs": 2000,
+      "range": 260,
+      "power": 0.3,
+      "durationMs": 3000
+    }
+  },
+  {
+    "index": 460,
+    "id": "smiteExecute",
+    "name": "강타 처형",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "smite",
+    "description": "벼락으로 체력 30% 이하인 일반 적을 맞히면 즉시 처치하고 벼락의 남은 재사용 대기시간이 절반으로 줄어듭니다.",
+    "vals": {
+      "hpBelow": 0.3,
+      "refund": 0.5
+    }
+  },
+  {
+    "index": 461,
+    "id": "decoyMagnet",
+    "name": "미끼 자석",
+    "tier": "silver",
+    "tree": "resolve",
+    "requires": "decoy",
+    "description": "미끼가 서 있는 동안 기본 경험치 결정 획득 거리의 3배 이내에 있는 경험치 결정을 미끼 주변으로 모읍니다.",
+    "vals": {
+      "pull": 3,
+      "speed": 520
+    }
+  },
+  {
+    "index": 462,
+    "id": "endlessTurret",
+    "name": "무한 포탑",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑이 사라지지 않고 남는 대신 포탑 피해가 40% 감소합니다(최대 2개).",
+    "vals": {
+      "max": 2,
+      "damage": 0.6
+    }
+  },
+  {
+    "index": 463,
+    "id": "xQ01",
+    "name": "역회전 잔상",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "reverse",
+    "description": "역회전 베기가 두 바퀴를 휘두릅니다. 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "turns": 2
+    }
+  },
+  {
+    "index": 464,
+    "id": "xQ02",
+    "name": "꿰맨 상처",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "thrust",
+    "description": "찌르기에 맞은 적은 3초 동안 매초 공격력의 23%에 해당하는 출혈 피해를 받습니다. 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.1,
+      "power": 0.23,
+      "durationMs": 3000
+    }
+  },
+  {
+    "index": 465,
+    "id": "xQ03",
+    "name": "손끝 조종",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "boomerang",
+    "description": "부메랑이 적을 맞힐 때마다 부메랑 재사용 대기시간이 0.13초 줄어듭니다.",
+    "vals": {
+      "refundMs": 130
+    }
+  },
+  {
+    "index": 466,
+    "id": "splitSword",
+    "name": "분리되는 검",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑을 던져도 몸 주위에 예비 검 1자루가 남아 계속 돌며 공격력의 35% 피해를 줍니다.",
+    "vals": {
+      "power": 0.35
+    }
+  },
+  {
+    "index": 467,
+    "id": "xQ05",
+    "name": "정확한 교점",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "crossScar",
+    "description": "십자 검흔에 맞은 적에게 0.6초 기절이 추가됩니다. 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "stunMs": 600,
+      "fullStunMs": 1600
+    }
+  },
+  {
+    "index": 468,
+    "id": "xQ07",
+    "name": "마지막 바늘",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "needleRain",
+    "description": "바늘비가 적을 0.5초 동안 기절시키며, 마지막 검은 공격력의 150%에 해당하는 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "stunMs": 500,
+      "bossSlow": 0.7,
+      "bossSlowMs": 500
+    }
+  },
+  {
+    "index": 469,
+    "id": "horizon",
+    "name": "지평선 절단",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "iaido",
+    "description": "발도의 범위가 2배 넓어지며, 공격력의 500%에 해당하는 피해를 주고 3초 동안 기절시킵니다. 재사용 대기시간이 10% 감소합니다."
+  },
+  {
+    "index": 470,
+    "id": "xQ08",
+    "name": "납도",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "iaido",
+    "description": "발도로 적을 맞히면 잠시 뒤 같은 길을 한 번 더 베어 공격력의 75%에 해당하는 피해를 줍니다. 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "delayMs": 350,
+      "power": 0.75
+    }
+  },
+  {
+    "index": 471,
+    "id": "xQ10",
+    "name": "이빨의 왕",
+    "tier": "prismatic",
+    "tree": "skill",
+    "requires": "sawThrow",
+    "description": "톱날이 머무는 동안 주변 적을 끌어당기고, 사라질 때 폭발해 주변에 공격력의 90%에 해당하는 피해를 줍니다. 톱날 투척의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "radius": 160,
+      "power": 0.9
+    }
+  },
+  {
+    "index": 472,
+    "id": "xW01",
+    "name": "거인의 뒷날",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "giant",
+    "description": "거대 검을 쓰는 동안 반대편에 본체 검 길이의 70%인 검이 생겨 공격력의 150%에 해당하는 피해를 줍니다. 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "length": 0.7,
+      "offset": 0.35,
+      "power": 1.5
+    }
+  },
+  {
+    "index": 473,
+    "id": "xW02",
+    "name": "완벽한 박자",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "parryStance",
+    "description": "받아치기의 반격이 주변에 공격력의 150%에 해당하는 피해를 줍니다. 맞은 적의 이동 속도는 1초 동안 0.6배가 됩니다. 재사용 대기시간이 10% 감소합니다."
+  },
+  {
+    "index": 474,
+    "id": "xW03",
+    "name": "깨지는 칼집",
+    "tier": "silver",
+    "tree": "skill",
+    "requires": "bladeVeil",
+    "description": "검막 보호막이 깨지면 파편 3개가 터져 주변 적에게 공격력의 50%에 해당하는 피해를 주고 크게 밀쳐냅니다. 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "targets": 3,
+      "length": 200,
+      "width": 60,
+      "power": 0.5,
+      "push": 1100
+    }
+  },
+  {
+    "index": 475,
+    "id": "xW07",
+    "name": "오목 거울",
+    "tier": "prismatic",
+    "tree": "skill",
+    "requires": "mirrorShield",
+    "description": "거울 방패가 더 넓어지고 3초 동안 투사체를 계속 막습니다. 막은 투사체는 가까운 적에게 공격력의 200%에 해당하는 피해로 되돌아갑니다. 재사용 대기시간이 15% 감소합니다.",
+    "vals": {
+      "speed": 1.5,
+      "minSpeed": 450,
+      "range": 700,
+      "damage": 2,
+      "flightMs": 2000
+    }
+  },
+  {
+    "index": 476,
+    "id": "xW08",
+    "name": "불타는 검벽",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "swordWall",
+    "description": "검벽에 닿은 적은 3초 동안 매초 공격력의 30%에 해당하는 화상 피해를 받습니다. 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "burn": 0.3,
+      "burnMs": 3000
+    }
+  },
+  {
+    "index": 477,
+    "id": "xE02",
+    "name": "급정거",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "dash",
+    "description": "돌진 베기 동안 검 길이가 1.2배가 됩니다. 넓어진 베기 범위에 공격력의 50%에 해당하는 추가 피해를 주고, 맞은 적의 이동 속도를 1초 동안 0.6배로 낮춥니다. 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "length": 240,
+      "spread": 160,
+      "delayMs": 120,
+      "power": 0.5,
+      "slow": 0.6,
+      "slowMs": 1000,
+      "lengthScale": 1.2
+    }
+  },
+  {
+    "index": 478,
+    "id": "xR01",
+    "name": "엇박 쌍검",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "twinBlade",
+    "description": "쌍검의 추가 검이 본체 검과 반대 방향으로 돕니다. 적마다 추가 검의 첫 적중 피해에 1.5배가 적용됩니다. 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "firstHit": 1.5
+    }
+  },
+  {
+    "index": 479,
+    "id": "xR02",
+    "name": "회수 명령",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "turret",
+    "description": "검 포탑 스킬을 다시 누르면 포탑이 내 자리로 돌아와 경로상의 적에게 공격력의 70%에 해당하는 피해를 줍니다. 포탑은 남은 지속시간 동안 계속 싸웁니다. 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "width": 70,
+      "power": 0.7,
+      "maxDistance": 1500,
+      "windowMs": 9000
+    }
+  },
+  {
+    "index": 480,
+    "id": "xR03",
+    "name": "중심 타격",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "slam",
+    "description": "내려찍기의 중심에서 주변에 맞은 적에게는 피해가 1.3배로 적용됩니다. 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "centerRadius": 70,
+      "centerPower": 1.3
+    }
+  },
+  {
+    "index": 481,
+    "id": "xD01",
+    "name": "접힌 출발점",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "blink",
+    "description": "점멸로 떠난 자리에 1초 동안 검 흔적이 남아 닿은 적에게 공격력의 50%에 해당하는 피해를 줍니다. 재사용 대기시간이 15% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.15,
+      "radius": 110,
+      "ticks": 5,
+      "intervalMs": 200,
+      "power": 0.5,
+      "durationMs": 1000
+    }
+  },
+  {
+    "index": 482,
+    "id": "xD02",
+    "name": "긴 보폭",
+    "tier": "silver",
+    "tree": "skill",
+    "requires": "ghost",
+    "description": "유체화의 지속시간에 1.1배, 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "durationBonus": 0.1
+    }
+  },
+  {
+    "index": 483,
+    "id": "xD03",
+    "name": "정밀 벼락",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "smite",
+    "description": "벼락이 체력 40% 이하인 적에게 주는 피해에 1.2배가 적용됩니다. 벼락으로 적을 처치하면 남은 대기시간이 1.5초 줄어듭니다.",
+    "vals": {
+      "hpBelow": 0.4,
+      "damage": 1.2,
+      "refundMs": 1500
+    }
+  },
+  {
+    "index": 484,
+    "id": "xD04",
+    "name": "가짜의 최후",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "decoy",
+    "description": "미끼가 부서질 때 폭발해 주변 적에게 공격력의 90%에 해당하는 피해를 주고, 1초 동안 이동 속도를 0.7배로 낮춥니다.",
+    "vals": {
+      "radius": 180,
+      "power": 0.9,
+      "slow": 0.7,
+      "slowMs": 1000
+    }
+  },
+  {
+    "index": 485,
+    "id": "xD05",
+    "name": "눈길 개척",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "markShot",
+    "description": "눈표로 돌진한 길에 2초 동안 냉기가 남습니다. 그 위에 있는 적의 이동 속도가 0.6배가 됩니다.",
+    "vals": {
+      "width": 60,
+      "ticks": 4,
+      "intervalMs": 500,
+      "slow": 0.6,
+      "slowMs": 600,
+      "durationMs": 2000
+    }
+  },
+  {
+    "index": 486,
+    "id": "xF02",
+    "name": "방벽 파편",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "barrier",
+    "description": "방벽 보호막이 적의 공격으로 깨지면 가까운 적 4명에게 공격력의 40% 피해를 줍니다.",
+    "vals": {
+      "targets": 4,
+      "power": 0.4,
+      "radius": 400
+    }
+  },
+  {
+    "index": 487,
+    "id": "xF03",
+    "name": "탈진 고리",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "exhaust",
+    "description": "탈진에 걸린 적 주변에 2초 동안 장판이 생깁니다. 장판 안의 다른 적은 이동 속도가 0.65배가 됩니다.",
+    "vals": {
+      "range": 300,
+      "radius": 180,
+      "ticks": 4,
+      "intervalMs": 500,
+      "slow": 0.65,
+      "slowMs": 600,
+      "durationMs": 2000
+    }
+  },
+  {
+    "index": 488,
+    "id": "xF04",
+    "name": "재점화",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "ignite",
+    "description": "점화로 불타는 적을 3번 베면 불꽃이 터져 공격력의 50% 피해를 줍니다.",
+    "vals": {
+      "hits": 3,
+      "power": 0.5
+    }
+  },
+  {
+    "index": 489,
+    "id": "xF07",
+    "name": "불완전 연소",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "bloodFuel",
+    "description": "피의 연료가 9초 동안 주는 피해를 +65% 늘리고 준 피해의 20%만큼 회복합니다. 재사용 대기시간이 12.5% 감소합니다."
+  },
+  {
+    "index": 490,
+    "id": "xF08",
+    "name": "빙판 깨기",
+    "tier": "gold",
+    "tree": "skill",
+    "requires": "freezeWave",
+    "description": "동결 파동에 얼어붙은 적을 처음 검으로 벨 때 공격력의 60% 피해를 더 줍니다.",
+    "vals": {
+      "power": 0.6
+    }
+  },
+  {
+    "index": 491,
+    "id": "needleFocus",
+    "name": "바늘비 집중",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "needleRain",
+    "description": "바늘비의 바늘 5개가 모두 같은 적에게 맞으면 마지막 바늘이 터져 주변에 공격력의 50% 피해를 줍니다. 바늘비의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "power": 0.5,
+      "radius": 150,
+      "needles": 5
+    }
+  },
+  {
+    "index": 492,
+    "id": "wallImpact",
+    "name": "검벽 충격",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "검벽에 밀려난 적이 다른 적과 부딪히면 두 적 모두 공격력의 50% 피해를 받습니다. 한 번의 밀치기에서 첫 충돌에만 발동합니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "power": 0.5,
+      "windowMs": 700
+    }
+  },
+  {
+    "index": 493,
+    "id": "ghostSlam",
+    "name": "유체화 강타",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "ghost",
+    "description": "유체화가 끝나면 그동안 이동한 거리에 비례해 주변 적에게 최대 공격력의 160% 피해를 줍니다. 유체화의 기본 최대 속도로 3초간 이동한 거리에서 최대 위력에 도달합니다.",
+    "vals": {
+      "power": 1.6,
+      "radius": 240,
+      "fullDistance": 2350
+    }
+  },
+  {
+    "index": 494,
+    "id": "igniteBurst",
+    "name": "점화 폭발",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "ignite",
+    "description": "점화에 걸린 적에게 다시 점화나 화상을 걸면 이전 화상의 남은 피해를 즉시 한꺼번에 줍니다. 같은 적에게는 3초에 한 번 발동합니다.",
+    "vals": {
+      "intervalMs": 3000
+    }
+  },
+  {
+    "index": 495,
+    "id": "snowRaid",
+    "name": "눈표 급습",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "markShot",
+    "description": "눈표 재사용 돌진의 피해가 적이 잃은 체력에 비례해 최대 +40% 증가합니다.",
+    "vals": {
+      "damage": 0.4
+    }
+  },
+  {
+    "index": 496,
+    "id": "wallShotBoost",
+    "name": "검벽 투사체 강화",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "swordWall",
+    "description": "검벽을 통과한 내 투사체는 속도와 피해가 +30% 증가합니다. 투사체 하나당 한 번만 적용됩니다. 검벽의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "boost": 0.3
+    }
+  },
+  {
+    "index": 497,
+    "id": "airFlip",
+    "name": "공중 제비",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "blink",
+    "description": "점멸하면 평소 점멸 경로의 1.5배 폭 안에 있는 적 투사체도 지웁니다.",
+    "vals": {
+      "width": 1.5
+    }
+  },
+  {
+    "index": 498,
+    "id": "reverseGale",
+    "name": "역회전 광풍",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "reverse",
+    "description": "역회전 베기가 끝난 뒤 0.5초 동안 바람이 남아 주변 적을 검 길이의 20%만큼 끌어당깁니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "durationMs": 500,
+      "tickMs": 100,
+      "pull": 0.2
+    }
+  },
+  {
+    "index": 499,
+    "id": "reverseKnockStun",
+    "name": "역회전 넉백 강화",
+    "tier": "silver",
+    "tree": "titan",
+    "requires": "reverse",
+    "description": "역회전 베기에 밀려난 적이 벽이나 다른 적에게 처음 부딪히면 1초 동안 기절합니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "stunMs": 1000,
+      "windowMs": 1500,
+      "minSpeed": 60
+    }
+  },
+  {
+    "index": 500,
+    "id": "giantPulse",
+    "name": "거대 검 파동",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "giant",
+    "description": "거대 검을 켤 때와 끝날 때 앞쪽으로 검 길이만큼 충격파를 쏴 공격력의 75% 피해를 줍니다. 거대 검의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "power": 0.75,
+      "width": 90
+    }
+  },
+  {
+    "index": 501,
+    "id": "accelBurst",
+    "name": "회전 가속 폭발",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "accel",
+    "description": "회전 가속이 끝나면 주변 적에게 회전 가속 중 돈 바퀴당 공격력의 50%에 해당하는 피해를 줍니다. 회전 가속의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "power": 0.5,
+      "cap": 3,
+      "radius": 260
+    }
+  },
+  {
+    "index": 502,
+    "id": "thrustPierce",
+    "name": "찌르기 관통",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "thrust",
+    "description": "찌르기의 사거리가 +30% 늘어나고, 맞은 적을 밀쳐내지 않고 뚫고 지나갑니다. 찌르기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "range": 0.3
+    }
+  },
+  {
+    "index": 503,
+    "id": "dashFlame",
+    "name": "돌진 베기 잔광",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "dash",
+    "description": "돌진 베기의 경로에 불꽃이 1.5초 동안 남아 0.5초마다 공격력의 15% 피해를 줍니다. 돌진 베기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "durationMs": 1500,
+      "intervalMs": 500,
+      "power": 0.15,
+      "width": 70
+    }
+  },
+  {
+    "index": 504,
+    "id": "dashCharge",
+    "name": "돌진 베기 충전",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기를 2회까지 충전할 수 있습니다. 돌진 베기의 재사용 대기시간이 10% 늘어납니다.",
+    "vals": {
+      "cooldownCut": -0.1,
+      "charges": 2
+    }
+  },
+  {
+    "index": 505,
+    "id": "twinCross",
+    "name": "쌍검 교차",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검이 끝날 때 두 검이 합쳐지며 주변을 크게 베어 공격력의 100% 피해를 줍니다. 쌍검의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "power": 1,
+      "radius": 240
+    }
+  },
+  {
+    "index": 506,
+    "id": "twinCrossBlast",
+    "name": "쌍검 교차 폭발",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검의 두 검이 1.1초 안에 같은 적을 엇갈려 베면 그 적 주위에 작은 충격파가 터져 공격력의 25% 피해를 줍니다. 같은 적에게는 2초에 한 번 발동합니다. 쌍검의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "windowMs": 1100,
+      "intervalMs": 2000,
+      "power": 0.25,
+      "radius": 130
+    }
+  },
+  {
+    "index": 507,
+    "id": "turretBlast",
+    "name": "검 포탑 자폭",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑이 지속시간이 끝나 사라질 때 폭발해 주변에 공격력의 125% 피해를 줍니다. 검 포탑의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "power": 1.25,
+      "radius": 240
+    }
+  },
+  {
+    "index": 508,
+    "id": "turretSlam",
+    "name": "포탑 강화",
+    "tier": "silver",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑이 4초마다 주변을 내려찍어 공격력의 60% 피해를 줍니다. 검 포탑의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "intervalMs": 4000,
+      "power": 0.6,
+      "radius": 200
+    }
+  },
+  {
+    "index": 509,
+    "id": "turretLink",
+    "name": "포탑 연계",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "turret",
+    "needsAugment": "turretTwin",
+    "description": "검 포탑이 2개 이상 있으면 포탑 사이에 전기가 흘러 닿은 적에게 0.5초마다 공격력의 20% 피해를 줍니다. 검 포탑의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "intervalMs": 500,
+      "power": 0.2,
+      "width": 50
+    }
+  },
+  {
+    "index": 510,
+    "id": "boomerangOrbit",
+    "name": "부메랑 궤도",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑이 내 주위를 나선으로 한 바퀴 돌며 날아갔다가 나선으로 한 바퀴 돌며 돌아옵니다. 사거리가 +20% 늘어나고 부메랑의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "range": 0.2,
+      "turns": 1,
+      "radius": 90
+    }
+  },
+  {
+    "index": 511,
+    "id": "boomerangMagnet",
+    "name": "부메랑 자석",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "boomerang",
+    "description": "부메랑이 돌아오는 경로에 있는 경험치 결정을 모두 회수해 옵니다. 부메랑의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "radius": 90
+    }
+  },
+  {
+    "index": 512,
+    "id": "boomerangCatch",
+    "name": "부메랑 회수 가속",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "boomerang",
+    "description": "돌아오는 부메랑을 던진 자리에서 벗어나 직접 마중 나가 받으면 부메랑의 남은 재사용 대기시간이 30% 감소합니다.",
+    "vals": {
+      "catchCut": 0.3,
+      "awayDistance": 140,
+      "catchRadius": 60
+    }
+  },
+  {
+    "index": 513,
+    "id": "boomerangSplit",
+    "name": "부메랑 분열",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑이 각 적에게 처음 닿을 때 파편 2개가 양옆으로 튕겨 나가 각각 공격력의 20%에 해당하는 피해를 줍니다. 부메랑의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "power": 0.2,
+      "range": 300,
+      "speed": 900,
+      "radius": 26
+    }
+  },
+  {
+    "index": 514,
+    "id": "crossStar",
+    "name": "십자 검흔 확장",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔에 선이 2줄 더 추가되어 별 모양으로 벱니다. 추가된 선은 각각 공격력의 20% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "power": 0.2
+    }
+  },
+  {
+    "index": 515,
+    "id": "needleScatter",
+    "name": "바늘비 산탄",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "needleRain",
+    "description": "바늘비가 바늘을 5개 대신 7개, 더 넓은 부채꼴로 쏩니다. 바늘비의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "needles": 7,
+      "spread": 8
+    }
+  },
+  {
+    "index": 516,
+    "id": "needleReload",
+    "name": "바늘비 재장전",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "needleRain",
+    "description": "바늘비로 적을 처치하면 바늘비 충전이 1회 회복됩니다. 3초에 한 번 발동합니다.",
+    "vals": {
+      "intervalMs": 3000
+    }
+  },
+  {
+    "index": 517,
+    "id": "iaidoBlink",
+    "name": "발도 순간이동",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "iaido",
+    "description": "발도를 쓰면 기본 발도 사거리 안의 가장 가까운 적 바로 앞까지 이동한 뒤 벱니다. 발도의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "range": 320,
+      "stop": 40
+    }
+  },
+  {
+    "index": 518,
+    "id": "sawTwin",
+    "name": "톱날 다중 투척",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "sawThrow",
+    "description": "톱날을 정면에서 좌우로 15도씩 벌려 하나씩, 총 2개 던집니다. 톱날마다 피해가 35% 감소합니다. 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "angle": 15,
+      "damageCut": 0.35
+    }
+  },
+  {
+    "index": 519,
+    "id": "wallBank",
+    "name": "검벽 반사 강화",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "검벽이 막은 투사체가 최대 5발까지 벽 앞에 쌓입니다. 검벽이 사라질 때 앞쪽으로 한꺼번에 발사하며, 투사체마다 공격력의 30% 피해를 줍니다. 검벽의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "max": 5,
+      "power": 0.3,
+      "speed": 700,
+      "flightMs": 900,
+      "radius": 10
+    }
+  },
+  {
+    "index": 520,
+    "id": "wallChase",
+    "name": "검벽 추격",
+    "tier": "silver",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "검벽이 세워진 방향으로 기본 이동 속도의 0.35배로 전진합니다. 검벽의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "speed": 0.35,
+      "baseSpeed": 432
+    }
+  },
+  {
+    "index": 521,
+    "id": "parryDash",
+    "name": "받아치기 이동",
+    "tier": "gold",
+    "tree": "resolve",
+    "requires": "parryStance",
+    "description": "받아치기의 첫 반격이 성공하면 그 적에게 짧게 돌진하며 공격력의 90% 피해를 줍니다. 받아치기의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "power": 0.9,
+      "range": 400,
+      "stopGap": 30
+    }
+  },
+  {
+    "index": 522,
+    "id": "turretLegion",
+    "name": "무한 포탑 군단",
+    "tier": "transcendent",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑이 사라지지 않고 최대 4개까지 나를 따라다니며 싸웁니다. 포탑 피해가 30% 감소합니다.",
+    "vals": {
+      "max": 4,
+      "damage": 0.7,
+      "orbitRadius": 120,
+      "followSpeed": 340
+    }
+  },
+  {
+    "index": 523,
+    "id": "boomerangSwarm",
+    "name": "부메랑 떼",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑을 던질 때 5개가 부채꼴로 날아갑니다. 부메랑마다 피해가 35% 감소하며, 같은 적은 한 번 던질 때 최대 2개에 맞습니다. 부메랑의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "count": 5,
+      "spreadDeg": 18,
+      "damageCut": 0.35,
+      "maxHitsPerEnemy": 2,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 524,
+    "id": "meteorSlam",
+    "name": "운석 내려찍기",
+    "tier": "transcendent",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍기를 쓰면 범위 안에 거대한 검 10자루가 차례로 떨어져 각각 공격력의 60% 피해를 줍니다. 같은 적은 최대 4자루에 맞습니다.",
+    "vals": {
+      "count": 10,
+      "power": 0.6,
+      "radius": 85,
+      "areaRadius": 260,
+      "maxHitsPerEnemy": 4,
+      "staggerMs": 80
+    }
+  },
+  {
+    "index": 525,
+    "id": "earthSplitIaido",
+    "name": "대지 가르기 발도",
+    "tier": "prismatic",
+    "tree": "lance",
+    "requires": "iaido",
+    "description": "발도의 베기 선이 화면 끝까지 뻗고, 지나간 자리가 3초 동안 불타 매초 공격력의 50% 피해를 줍니다. 발도의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "len": 1400,
+      "durationMs": 3000,
+      "intervalMs": 500,
+      "power": 0.25,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 526,
+    "id": "merryGoRound",
+    "name": "회전목마",
+    "tier": "transcendent",
+    "tree": "storm",
+    "requires": "reverse",
+    "description": "역회전 베기가 3초 동안 멈추지 않고 10바퀴를 돌며, 도는 동안 움직일 수 있습니다. 이때 역회전 베기의 피해는 0.75배가 되고 재사용 대기시간이 1.5배가 됩니다.",
+    "vals": {
+      "durationMs": 3000,
+      "turns": 10,
+      "cooldownCut": -0.5,
+      "damageScale": 0.75
+    }
+  },
+  {
+    "index": 527,
+    "id": "highwayDash",
+    "name": "고속도로 돌진",
+    "tier": "transcendent",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기가 맵 끝까지 곧게 돌진하며 경로의 일반 적 최대 12명을 끌고 가 끝에서 공격력의 150% 피해를 줍니다. 돌진 중에는 방향을 바꿀 수 없으며 무적은 시작 후 0.66초 동안 유지됩니다.",
+    "vals": {
+      "maxDistance": 1400,
+      "speed": 1400,
+      "power": 1.5,
+      "radius": 180,
+      "maxCarry": 12,
+      "invulnerableMs": 660,
+      "corridor": 130
+    }
+  },
+  {
+    "index": 528,
+    "id": "sawMayhem",
+    "name": "톱날 대소동",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "sawThrow",
+    "description": "톱날이 벽이나 적에 닿을 때마다 튕기며 6초 동안 돌아다닙니다. 닿은 적에게 공격력의 45% 피해를 주며 같은 적에게는 0.5초마다 적중합니다. 톱날 투척의 재사용 대기시간이 1.5배가 됩니다.",
+    "vals": {
+      "durationMs": 6000,
+      "rehitMs": 500,
+      "power": 0.45,
+      "speed": 720,
+      "maxBounces": 12,
+      "cooldownCut": -0.5
+    }
+  },
+  {
+    "index": 529,
+    "id": "blinkPinball",
+    "name": "점멸 핀볼",
+    "tier": "transcendent",
+    "tree": "lance",
+    "requires": "blink",
+    "description": "점멸하면 적에서 적으로 최대 5번 순간이동하며 각각 공격력의 100% 피해를 주고 마지막 적 옆에 멈춥니다.",
+    "vals": {
+      "bounces": 5,
+      "power": 1,
+      "range": 420,
+      "stepMs": 80,
+      "radius": 110
+    }
+  },
+  {
+    "index": 530,
+    "id": "ghostRampage",
+    "name": "유체화 영혼폭주",
+    "tier": "transcendent",
+    "tree": "storm",
+    "requires": "ghost",
+    "description": "유체화 동안 이동 속도가 1.75배가 되고, 통과한 적에게 공격력의 100% 피해를 줍니다(같은 적은 0.5초에 한 번).",
+    "vals": {
+      "movement": 1.75,
+      "power": 1,
+      "rehitMs": 500,
+      "radius": 50
+    }
+  },
+  {
+    "index": 531,
+    "id": "judgmentSmite",
+    "name": "심판의 벼락",
+    "tier": "transcendent",
+    "tree": "storm",
+    "requires": "smite",
+    "description": "벼락이 화면 안의 모든 적(최대 30명)에게 동시에 떨어집니다. 각 벼락은 원래 피해의 30%를 줍니다.",
+    "vals": {
+      "power": 0.3,
+      "range": 900,
+      "maxTargets": 30
+    }
+  },
+  {
+    "index": 532,
+    "id": "endlessFreeze",
+    "name": "무한 동결",
+    "tier": "transcendent",
+    "tree": "storm",
+    "requires": "freezeWave",
+    "description": "8초마다 동결 파동이 저절로 발동합니다. 얼어붙은 적을 때리면 얼음이 부서지며 주변에 공격력의 75% 피해를 줍니다(빙결마다 1회).",
+    "vals": {
+      "intervalMs": 8000,
+      "power": 0.75,
+      "radius": 170
+    }
+  },
+  {
+    "index": 533,
+    "id": "bloodFuelOverdrive",
+    "name": "피의 연료 폭주",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "requires": "bloodFuel",
+    "description": "피의 연료 동안 매초 최대 체력의 6%를 소모하며 주는 피해가 +10% 증가합니다(최대 5회 중첩). 체력은 1 아래로 내려가지 않으며, 피의 연료가 끝나면 소모한 체력을 모두 돌려받습니다.",
+    "vals": {
+      "hpBurn": 0.06,
+      "damage": 0.1,
+      "maxStacks": 5,
+      "intervalMs": 1000
+    }
+  },
+  {
+    "index": 534,
+    "id": "turretRebellion",
+    "name": "포탑의 반란",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑이 세워진 뒤 3초가 지나면 가장 가까운 적을 쫓아다니며 싸웁니다. 검 포탑의 지속시간이 2배가 되고 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "wakeMs": 3000,
+      "durationScale": 2,
+      "moveSpeed": 180,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 535,
+    "id": "decoyLegion",
+    "name": "미끼 군단",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "requires": "decoy",
+    "description": "미끼를 쓰면 주변에 미끼 5개가 8초 동안 나타납니다. 각 미끼의 체력은 기존의 절반입니다.",
+    "vals": {
+      "count": 5,
+      "durationMs": 8000,
+      "hpScale": 0.5,
+      "spreadRadius": 220
+    }
+  },
+  {
+    "index": 536,
+    "id": "boomerangPingPong",
+    "name": "부메랑 핑퐁",
+    "tier": "transcendent",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑이 최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 10번 튕기며 공격력의 50% 피해를 줍니다. 같은 적은 한 번 던질 때 최대 2번 맞습니다.",
+    "vals": {
+      "bounces": 10,
+      "power": 0.5,
+      "maxHitsPerEnemy": 2,
+      "range": 420,
+      "speed": 900,
+      "radius": 42
+    }
+  },
+  {
+    "index": 537,
+    "id": "giantShatter",
+    "name": "거대 검 해방",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "giant",
+    "description": "거대 검이 끝나면 검이 부서져 파편 16개가 사방으로 날아가 각각 공격력의 40% 피해를 줍니다. 같은 적은 최대 3개에 맞습니다. 거대 검의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "count": 16,
+      "power": 0.4,
+      "maxHitsPerEnemy": 3,
+      "range": 420,
+      "speed": 780,
+      "radius": 24,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 538,
+    "id": "iaidoSpiritBomb",
+    "name": "발도 원기옥",
+    "tier": "transcendent",
+    "tree": "lance",
+    "requires": "iaido",
+    "description": "발도의 준비 시간이 1.5초로 늘어나는 대신 검기 길이가 3배, 피해가 2배가 됩니다.",
+    "vals": {
+      "chargeMs": 1500,
+      "lenScale": 3,
+      "powerScale": 2
+    }
+  },
+  {
+    "index": 539,
+    "id": "swordWallPrison",
+    "name": "검벽 감옥",
+    "tier": "transcendent",
+    "tree": "titan",
+    "requires": "swordWall",
+    "description": "검벽이 직선 대신 나를 둥글게 감싸고 따라다니는 회전 톱니 장벽이 되어, 적 투사체를 막고 닿은 적에게 0.25초마다 공격력의 40% 피해를 줍니다.",
+    "vals": {
+      "everyMs": 250,
+      "power": 0.4,
+      "radius": 140,
+      "ringWidth": 45
+    }
+  },
+  {
+    "index": 540,
+    "id": "sawSkate",
+    "name": "톱날 스케이트",
+    "tier": "transcendent",
+    "tree": "storm",
+    "requires": "sawThrow",
+    "description": "톱날을 던지면 1.2초 동안 톱날에 올라타 던진 방향으로 빠르게 미끄러지며, 닿은 적에게 0.15초마다 공격력의 30% 피해를 줍니다.",
+    "vals": {
+      "durationMs": 1200,
+      "dist": 520,
+      "everyMs": 150,
+      "power": 0.3,
+      "radius": 75
+    }
+  },
+  {
+    "index": 541,
+    "id": "parryPro",
+    "name": "받아치기 프로",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "requires": "parryStance",
+    "description": "받아치기 동안 공격을 막을 때마다 지속시간이 0.5초 늘어납니다(최대 +3초). 반격 피해가 +25% 증가하고 받아치기의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "extendMs": 500,
+      "maxExtendMs": 3000,
+      "damage": 0.25,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 542,
+    "id": "igniteFusion",
+    "name": "점화 핵융합",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "ignite",
+    "description": "불타는 두 적이 서로 부딪히면 폭발해 주변 적에게 공격력의 200% 피해를 줍니다(적마다 3초에 한 번).",
+    "vals": {
+      "power": 2,
+      "radius": 170,
+      "intervalMs": 3000
+    }
+  },
+  {
+    "index": 543,
+    "id": "exhaustPandemic",
+    "name": "탈진 대유행",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "requires": "exhaust",
+    "description": "탈진의 지속시간이 2배가 됩니다. 탈진에 걸린 적이 다른 적과 닿으면 남은 지속시간만큼 탈진을 옮깁니다(시전마다 적별 1회).",
+    "vals": {
+      "durationScale": 2
+    }
+  },
+  {
+    "index": 544,
+    "id": "barrierReflector",
+    "name": "방벽 반사판",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "requires": "barrier",
+    "description": "방벽의 지속시간이 절반으로 줄어드는 대신, 방벽이 유지되는 동안 받는 피해를 모두 무효화하고 그 피해의 150%를 공격한 적에게 돌려줍니다(공격당 최대 공격력의 250%).",
+    "vals": {
+      "share": 1.5,
+      "cap": 2.5,
+      "durationScale": 0.5
+    }
+  },
+  {
+    "index": 545,
+    "id": "trojanHorse",
+    "name": "트로이의 목마",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "decoy",
+    "description": "미끼가 부서지면 그 자리에서 아군 전사들이 6초 동안 싸우며 0.6초마다 주변 적에게 공격력의 40% 피해를 줍니다.",
+    "vals": {
+      "durationMs": 6000,
+      "power": 0.4,
+      "radius": 150,
+      "everyMs": 600
+    }
+  },
+  {
+    "index": 546,
+    "id": "fixedGiantBlade",
+    "name": "거대 검 고정",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "giant",
+    "description": "거대 검을 켜면 검이 이동 방향으로 고정되어 앞쪽 적 투사체를 막고, 닿은 적에게 0.25초마다 공격력의 23% 피해를 줍니다. 거대 검의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "rehitMs": 250,
+      "power": 0.23,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 547,
+    "id": "twinBladeMerge",
+    "name": "쌍검 합체",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "twinBlade",
+    "description": "쌍검을 켜면 추가 검이 생기지 않고 두 검이 합쳐져 길이 1.7배, 피해 1.85배인 검 1자루로 돕니다. 쌍검의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "lengthScale": 1.7,
+      "damageScale": 1.85,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 548,
+    "id": "turretSwordMerge",
+    "name": "포탑 검 합체",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑 바로 옆에 서면 포탑이 사라지고 5초 동안 그 검이 내 추가 검으로 합류합니다(포탑당 1회). 검 포탑의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "durationMs": 5000,
+      "radius": 65,
+      "power": 1,
+      "cooldownCut": 0.075,
+      "graceMs": 500
+    }
+  },
+  {
+    "index": 549,
+    "id": "boomerangDrag",
+    "name": "부메랑 넉백",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑에 맞은 일반 적이 0.4초 동안 부메랑이 날아가는 방향으로 끌려갑니다. 부메랑의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "push": 520,
+      "durationMs": 400
+    }
+  },
+  {
+    "index": 550,
+    "id": "reverseConfuse",
+    "name": "역회전 혼란",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "reverse",
+    "description": "역회전 베기에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "durationMs": 1500
+    }
+  },
+  {
+    "index": 551,
+    "id": "parryTaunt",
+    "name": "받아치기 도발",
+    "tier": "silver",
+    "tree": "resolve",
+    "requires": "parryStance",
+    "description": "받아치기를 켜면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다. 받아치기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "cooldownCut": 0.05,
+      "durationMs": 1000,
+      "radius": 320,
+      "pull": 140
+    }
+  },
+  {
+    "index": 552,
+    "id": "blinkLightning",
+    "name": "점멸 번개",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "blink",
+    "description": "점멸 경로를 따라 번개가 떨어져 닿은 적에게 공격력의 60% 피해를 줍니다.",
+    "vals": {
+      "power": 0.6,
+      "width": 80
+    }
+  },
+  {
+    "index": 553,
+    "id": "decoySwap",
+    "name": "미끼 스왑",
+    "tier": "gold",
+    "tree": "resolve",
+    "requires": "decoy",
+    "description": "미끼가 서 있는 동안 미끼 주문을 다시 누르면 미끼와 위치를 맞바꿉니다(미끼마다 1회).",
+    "vals": {
+      "windowMs": 10000
+    }
+  },
+  {
+    "index": 554,
+    "id": "turretTeleport",
+    "name": "포탑 텔포",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "멀리 있는 검 포탑 쪽으로 이동하면 포탑 위치로 빠르게 이동하며 경로의 적에게 공격력의 50% 피해를 줍니다(4초마다). 검 포탑의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "power": 0.5,
+      "intervalMs": 4000,
+      "range": 480,
+      "minDist": 140,
+      "width": 70,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 555,
+    "id": "lingeringTwin",
+    "name": "남은 검",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검이 끝나도 추가 검이 크기 0.6배로 3초 동안 남아 공격력의 38% 피해를 줍니다. 쌍검의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "durationMs": 3000,
+      "size": 0.6,
+      "power": 0.38,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 556,
+    "id": "twinOrbitDetour",
+    "name": "궤도 이탈",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검이 끝날 때 추가 검이 이동 방향으로 날아가 1.5초 동안 그 자리에서 돌며 0.3초마다 공격력의 38% 피해를 줍니다. 쌍검의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "durationMs": 1500,
+      "dist": 220,
+      "power": 0.38,
+      "everyMs": 300,
+      "radius": 95,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 557,
+    "id": "shadowTwinBlade",
+    "name": "그림자 쌍검",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "twinBlade",
+    "description": "쌍검의 추가 검이 본체 검의 궤적을 0.3초 늦게 따라갑니다. 본체 검에 맞은 적을 0.65초 안에 추가 검으로 맞히면 확정 치명타가 되고 피해가 1.13배가 됩니다. 쌍검의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "delayMs": 300,
+      "windowMs": 650,
+      "damage": 1.13,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 558,
+    "id": "growingTwinBlades",
+    "name": "불어나는 칼날",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검 동안 적을 처치할 때마다 2초 동안 공격력의 38% 피해를 주는 추가 검이 1자루 더 생깁니다(최대 3자루). 쌍검의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "durationMs": 2000,
+      "max": 3,
+      "power": 0.38,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 559,
+    "id": "bladeDanceCycle",
+    "name": "검무 순환",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검이 4초 동안 지속되며 검당 피해 배율이 0.88배가 됩니다. 쌍검을 켠 동안에도 재사용 대기시간이 흘러, 끝날 때 준비되어 있으면 바로 다시 켜집니다(연속 3회까지).",
+    "vals": {
+      "durationMs": 4000,
+      "damageScale": 0.88,
+      "maxChain": 3,
+      "chainGapMs": 250
+    }
+  },
+  {
+    "index": 560,
+    "id": "houndTwinBlade",
+    "name": "사냥개 검",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검의 추가 검이 가장 가까운 적의 주위를 1.5배 빠르게 돌며 피해 배율이 0.88배가 됩니다. 대상이 쓰러지면 다음 적에게 옮겨 갑니다. 쌍검의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "spinScale": 1.5,
+      "damageScale": 0.88,
+      "range": 480,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 561,
+    "id": "myriadBladeDance",
+    "name": "만검 무도",
+    "tier": "transcendent",
+    "tree": "storm",
+    "requires": "twinBlade",
+    "description": "쌍검의 지속시간이 4초가 되고, 현재 가진 검 개수를 3배로 늘립니다(추가 검 최대 8자루). 늘어난 검은 각각 공격력의 38% 피해를 줍니다.",
+    "vals": {
+      "durationMs": 4000,
+      "mult": 3,
+      "maxExtra": 8,
+      "power": 0.38
+    }
+  },
+  {
+    "index": 562,
+    "id": "decoyTurret",
+    "name": "미끼 포탑",
+    "tier": "silver",
+    "tree": "resolve",
+    "requires": "turret",
+    "description": "검 포탑을 세운 뒤 2초 동안 주변 일반 적이 포탑 쪽으로 다가갑니다. 검 포탑의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "durationMs": 2000,
+      "radius": 280,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 563,
+    "id": "throwTurret",
+    "name": "던져 세우기",
+    "tier": "silver",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑을 발밑 대신 이동 방향 앞쪽에 던져 세우고, 떨어진 자리의 적에게 공격력의 40% 피해를 줍니다. 검 포탑의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "dist": 240,
+      "power": 0.4,
+      "radius": 110,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 564,
+    "id": "turretSupportFire",
+    "name": "지원 사격",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑이 서 있는 동안 다른 스킬을 쓰면 각 포탑이 같은 방향으로 검기를 날려 공격력의 60% 피해를 줍니다(적마다 최대 2회 적중). 검 포탑의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "power": 0.6,
+      "len": 400,
+      "width": 52,
+      "maxHitsPerEnemy": 2,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 565,
+    "id": "boomerangPull",
+    "name": "끌고 오기",
+    "tier": "silver",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "돌아오는 부메랑에 맞은 일반 적이 내 쪽으로 끌려옵니다. 부메랑의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "pull": 420,
+      "durationMs": 300,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 566,
+    "id": "ricochetBoomerang",
+    "name": "튕기는 칼",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑이 최대 거리에 이르면 가까운 적 사이를 최대 3번 튕기며 공격력의 53% 피해를 줍니다. 부메랑의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "bounces": 3,
+      "power": 0.53,
+      "range": 340,
+      "speed": 840,
+      "radius": 42,
+      "maxHitsPerEnemy": 2,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 567,
+    "id": "emptyHandWeight",
+    "name": "빈손의 무게",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑이 날아가 있는 동안 몸 주위에 남은 검의 회전 속도가 +50%, 검 피해가 +15% 증가합니다. 부메랑의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "spin": 0.5,
+      "damage": 0.15,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 568,
+    "id": "returnStrike",
+    "name": "귀환 일격",
+    "tier": "prismatic",
+    "tree": "lance",
+    "requires": "boomerang",
+    "description": "부메랑이 돌아오면 이번 투척의 적중 횟수당 다음 검 적중 3회의 피해가 +17.5% 증가합니다(최대 +70%). 부메랑의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "perHit": 0.175,
+      "max": 0.7,
+      "charges": 3,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 569,
+    "id": "slamPullRim",
+    "name": "끌어들이는 테두리",
+    "tier": "silver",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍기 반경의 바깥쪽 25%에 맞은 일반 적은 밀려나는 대신 중심 쪽으로 끌려옵니다. 내려찍기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "outerRatio": 0.75,
+      "pull": 900,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 570,
+    "id": "crackedEarth",
+    "name": "갈라진 땅",
+    "tier": "silver",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍은 자리에 4초 동안 균열이 남아, 균열 위의 적이 받는 피해가 +15% 증가합니다. 내려찍기의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "durationMs": 4000,
+      "damage": 0.15,
+      "radius": 260,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 571,
+    "id": "quakeLine",
+    "name": "지진 줄기",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍기의 충격이 이동 방향으로 세 번 이어서 뻗어 나가 각각 공격력의 75% 피해를 줍니다. 내려찍기의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "count": 3,
+      "step": 140,
+      "delayStepMs": 150,
+      "power": 0.75,
+      "radius": 120,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 572,
+    "id": "reboundSlam",
+    "name": "반동 도약",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍기로 적을 3명 이상 맞히면 0.5초 뒤 현재 자리에서 한 번 더 내려찍어 공격력의 75% 피해를 줍니다. 내려찍기의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "minTargets": 3,
+      "delayMs": 500,
+      "power": 0.75,
+      "radius": 260,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 573,
+    "id": "slamInterrupt",
+    "name": "돌진 끊기",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "돌진 중인 적을 내려찍기로 맞히면 피해가 1.5배가 되고 2초 동안 기절시킵니다(보스는 기절하지 않습니다). 내려찍기의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "damage": 1.5,
+      "stunMs": 2000,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 574,
+    "id": "fallingSlamBlades",
+    "name": "떨어지는 검",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍은 0.4초 뒤 범위 안에 검 3자루가 떨어져 각각 공격력의 90% 피해를 줍니다(적마다 최대 2회 적중). 내려찍기의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "count": 3,
+      "delayMs": 400,
+      "power": 0.9,
+      "radius": 95,
+      "areaRadius": 220,
+      "maxHitsPerEnemy": 2,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 575,
+    "id": "chargedSlam",
+    "name": "모아 찍기",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍기가 0.8초 동안 힘을 모은 뒤 범위 1.6배, 피해 1.75배로 내려찍습니다. 모으는 동안 이동 속도가 0.5배가 되며 내려찍기의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "chargeMs": 800,
+      "radiusScale": 1.6,
+      "damageScale": 1.75,
+      "movement": 0.5,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 576,
+    "id": "doubleTremor",
+    "name": "겹치는 진동",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "slam",
+    "description": "내려찍은 2초 뒤 같은 자리가 한 번 더 울려 1.5배 넓은 범위에 공격력의 200% 피해를 줍니다. 내려찍기의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "delayMs": 2000,
+      "radiusScale": 1.5,
+      "power": 2,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 577,
+    "id": "openWound",
+    "name": "벌어진 상처",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔이 지나간 자리에 2초 동안 흔적이 남아, 흔적 위의 적이 받는 검 피해가 +20% 증가합니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "durationMs": 2000,
+      "damage": 0.2,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 578,
+    "id": "chainStroke",
+    "name": "연속 긋기",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔 교차점에 적을 맞히면 5초 안에 쓰는 다음 십자 검흔의 줄 길이가 +30% 늘어납니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "length": 0.3,
+      "windowMs": 5000,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 579,
+    "id": "crossBurst",
+    "name": "교점 폭발",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔 교차점에서 두 줄에 맞은 적 주변에 폭발이 일어나 공격력의 30% 피해를 줍니다(십자 검흔 한 번에 최대 6회). 십자 검흔의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "power": 0.3,
+      "radius": 115,
+      "maxPerCast": 6,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 580,
+    "id": "manualCross",
+    "name": "내 손으로 긋기",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔이 가까운 적 대신 이동 방향 앞쪽에 그어지고 줄 길이가 +40% 늘어납니다. 십자 검흔의 재사용 대기시간이 5% 감소합니다.",
+    "vals": {
+      "length": 0.4,
+      "cooldownCut": 0.05
+    }
+  },
+  {
+    "index": 581,
+    "id": "carvedX",
+    "name": "새겨진 X",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "같은 적이 십자 검흔 교차점에 세 번 맞으면 1초 뒤 큰 X가 터지며 공격력의 225% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "hits": 3,
+      "delayMs": 1000,
+      "power": 2.25,
+      "radius": 130,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 582,
+    "id": "critRhythmCross",
+    "name": "치명의 리듬",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "crossScar",
+    "description": "검 치명타가 적중하면 십자 검흔의 남은 재사용 대기시간이 0.5초 줄어듭니다(0.75초마다).",
+    "vals": {
+      "refundMs": 500,
+      "intervalMs": 750
+    }
+  },
+  {
+    "index": 583,
+    "id": "lingeringScar",
+    "name": "남는 검흔",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔이 1.5초 동안 남아 지나가는 적에게 0.5초마다 공격력의 25% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "durationMs": 1500,
+      "everyMs": 500,
+      "power": 0.25,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 584,
+    "id": "crossNeedleBurst",
+    "name": "바늘 교차",
+    "tier": "prismatic",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔의 교차점에서 사방으로 작은 검 4개가 뿜어져 나가 각각 공격력의 60% 피해를 줍니다. 십자 검흔의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "count": 4,
+      "power": 0.6,
+      "len": 340,
+      "width": 44,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 585,
+    "id": "crossExecution",
+    "name": "처형 표식",
+    "tier": "prismatic",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔 교차점에 맞은 일반·정예 적의 체력이 20% 이하이면 즉시 처치합니다. 보스에게는 교차점 피해가 1.6배가 되며 십자 검흔의 재사용 대기시간이 10% 감소합니다.",
+    "vals": {
+      "hpBelow": 0.2,
+      "bossDamage": 1.6,
+      "cooldownCut": 0.1
+    }
+  },
+  {
+    "index": 586,
+    "id": "thousandScars",
+    "name": "천 갈래 검흔",
+    "tier": "transcendent",
+    "tree": "lance",
+    "requires": "crossScar",
+    "description": "십자 검흔이 가까운 적 최대 3명에게 동시에 그어지고 각 줄의 피해가 1.5배가 됩니다. 같은 적은 십자 검흔 한 개의 피해만 받습니다.",
+    "vals": {
+      "targets": 3,
+      "damageScale": 1.5,
+      "range": 520
+    }
+  },
+  {
+    "index": 587,
+    "id": "embeddedNeedles",
+    "name": "박힌 바늘",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "needleRain",
+    "description": "바늘비에 맞은 바늘이 3초 동안 적에게 박힙니다(적마다 최대 6개). 그 적을 검으로 맞히면 박힌 바늘이 빠지며 바늘 하나당 공격력의 15% 피해를 더 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "durationMs": 3000,
+      "max": 6,
+      "power": 0.15,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 588,
+    "id": "heavyNeedles",
+    "name": "묵직한 바늘",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "needleRain",
+    "description": "바늘비가 적을 밀쳐내지 않는 대신 피해가 +30% 증가합니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "damage": 0.3,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 589,
+    "id": "returningNeedles",
+    "name": "돌아오는 바늘",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "needleRain",
+    "description": "바늘비 발사 1초 뒤 같은 경로로 바늘이 돌아오며 경로의 적에게 공격력의 25% 피해를 줍니다. 바늘비의 재사용 대기시간이 7.5% 감소합니다.",
+    "vals": {
+      "delayMs": 1000,
+      "power": 0.25,
+      "cooldownCut": 0.075
+    }
+  },
+  {
+    "index": 590,
+    "id": "combo2",
+    "name": "성벽 포대",
+    "tier": "gold",
+    "tree": "skill",
+    "description": "내 검 포탑이 검벽 가까이 있으면 포탑의 검이 25% 길어집니다."
+  },
+  {
+    "index": 591,
+    "id": "combo5",
+    "name": "눈표 처형식",
+    "tier": "gold",
+    "tree": "skill",
+    "description": "눈표로 돌진한 뒤 1초 안에 찌르기로 그 적을 맞히면 공격력의 60% 피해를 더 줍니다.",
+    "vals": {
+      "power": 0.6,
+      "windowMs": 1000
+    }
+  },
+  {
+    "index": 592,
+    "id": "frostMail",
+    "name": "서리 갑주",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "14초마다 3초 동안 최대 체력의 6%에 해당하는 보호막을 얻고, 주변 적 이동 속도를 0.65배로 낮춥니다.",
+    "vals": {
+      "intervalMs": 14000,
+      "shield": 0.06,
+      "shieldMs": 3000,
+      "zone": {
+        "shape": "circle",
+        "at": "self",
+        "follow": true,
+        "r": 150,
+        "ticks": 6,
+        "every": 500,
+        "power": 0,
+        "status": {
+          "slow": [
+            0.65,
+            600
+          ]
+        },
+        "tag": "frost",
+        "last": 3000
+      }
+    }
+  },
+  {
+    "index": 593,
+    "id": "bloodSeal",
+    "name": "혈인",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "8초마다 가까운 적 최대 3명에게 4초 동안 핏빛 표식을 남깁니다. 표식이 남은 적을 검으로 베면 공격력의 60% 추가 피해를 주고 최대 체력의 2%를 회복합니다.",
+    "vals": {
+      "intervalMs": 8000,
+      "range": 400,
+      "targets": 3,
+      "durationMs": 4000,
+      "power": 0.6,
+      "heal": 0.02
+    }
+  },
+  {
+    "index": 594,
+    "id": "sheath",
+    "name": "검집의 여유",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "3초 동안 스킬을 쓰지 않고 버티면 최대 체력 3% 보호막을 3초 동안 얻습니다(6초에 한 번).",
+    "vals": {
+      "idleMs": 3000,
+      "shield": 0.03,
+      "shieldMs": 3000,
+      "intervalMs": 6000
+    }
+  },
+  {
+    "index": 595,
+    "id": "toughen",
+    "name": "아픈 만큼 단단하게",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "피해를 받으면 2초 동안 받는 피해에 0.92배가 적용됩니다. 5초마다 발동할 수 있습니다.",
+    "vals": {
+      "taken": 0.92,
+      "durationMs": 2000,
+      "intervalMs": 5000
+    }
+  },
+  {
+    "index": 596,
+    "id": "kindling",
+    "name": "마른 장작",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "같은 적을 4번 베면 그 적이 3초 동안 불타며 매초 공격력의 10% 피해를 받습니다.",
+    "vals": {
+      "hits": 4,
+      "power": 0.1,
+      "cooldownMs": 4000
+    }
+  },
+  {
+    "index": 597,
+    "id": "frostlet",
+    "name": "작은 서리",
+    "tier": "silver",
+    "tree": "storm",
+    "description": "2초마다 다음 검 적중으로 적을 0.8초 동안 둔화시켜 이동 속도를 0.8배로 낮춥니다.",
+    "vals": {
+      "intervalMs": 2000,
+      "slow": 0.8,
+      "slowMs": 800
+    }
+  },
+  {
+    "index": 598,
+    "id": "glance",
+    "name": "빗겨 맞히기",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "검의 안쪽(손잡이 쪽)으로 적을 맞히면 최대 체력 2% 보호막을 2초 동안 얻습니다(4초에 한 번).",
+    "vals": {
+      "shield": 0.02,
+      "shieldMs": 2000,
+      "intervalMs": 4000
+    }
+  },
+  {
+    "index": 599,
+    "id": "tidy",
+    "name": "빠른 수습",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "매초 최대 체력의 0.5%를 자동으로 회복합니다.",
+    "vals": {
+      "heal": 0.005,
+      "intervalMs": 1000
+    }
+  },
+  {
+    "index": 600,
+    "id": "balance",
+    "name": "무게 중심",
+    "tier": "silver",
+    "tree": "titan",
+    "description": "적을 밀치거나 끌어당긴 뒤 다음 검 적중이 공격력의 20% 피해를 더 줍니다(2초에 한 번).",
+    "vals": {
+      "power": 0.2,
+      "intervalMs": 2000
+    }
+  },
+  {
+    "index": 601,
+    "id": "smallWin",
+    "name": "작은 승리",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "적을 15명 처치할 때마다 최대 체력의 1%를 회복합니다.",
+    "vals": {
+      "kills": 15,
+      "heal": 0.01
+    }
+  },
+  {
+    "index": 602,
+    "id": "heatLeft",
+    "name": "남겨진 열기",
+    "tier": "gold",
+    "tree": "lance",
+    "description": "돌진이나 순간 이동이 끝난 자리에서 0.5초 뒤 열기가 터져 주변 적에게 공격력의 50% 피해를 줍니다(2초에 한 번). 이동 스킬이 있어야 나옵니다.",
+    "vals": {
+      "radius": 100,
+      "delayMs": 500,
+      "power": 0.5,
+      "intervalMs": 2000
+    }
+  },
+  {
+    "index": 603,
+    "id": "scarCollector",
+    "name": "상처 수집가",
+    "tier": "silver",
+    "tree": "resolve",
+    "description": "불타거나 피 흘리는 적을 처치하면 최대 체력의 1%를 회복합니다.",
+    "vals": {
+      "heal": 0.01,
+      "intervalMs": 500
+    }
+  },
+  {
+    "index": 604,
+    "id": "fillGap",
+    "name": "빈틈 채우기",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "서로 다른 스킬 두 개를 2초 안에 이어 쓰면 최대 체력 4% 보호막을 3초 동안 얻습니다(6초에 한 번).",
+    "vals": {
+      "skills": 2,
+      "windowMs": 2000,
+      "shield": 0.04,
+      "shieldMs": 3000,
+      "intervalMs": 6000
+    }
+  },
+  {
+    "index": 605,
+    "id": "tipWatch",
+    "name": "끝을 보는 자",
+    "tier": "gold",
+    "tree": "lance",
+    "description": "검 끝으로 적을 5번 맞힐 때마다 4초 안에 쓰는 다음 스킬의 피해에 1.18배가 적용됩니다.",
+    "vals": {
+      "hits": 5,
+      "damage": 1.18,
+      "durationMs": 4000
+    }
+  },
+  {
+    "index": 606,
+    "id": "escape",
+    "name": "피할 자리",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "체력이 35% 아래로 떨어지면 주변 적을 밀어내고 이동 속도를 0.3배로 낮춥니다. 20초마다 발동할 수 있습니다.",
+    "vals": {
+      "hpBelow": 0.35,
+      "slow": 0.3,
+      "slowMs": 1000,
+      "push": 500,
+      "radius": 200,
+      "intervalMs": 20000
+    }
+  },
+  {
+    "index": 607,
+    "id": "turnEconomy",
+    "name": "회전의 경제",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "서로 다른 적 5명을 베면 재사용 대기시간이 가장 많이 남은 스킬의 대기시간이 0.5초 줄어듭니다(1초에 한 번).",
+    "vals": {
+      "targets": 5,
+      "windowMs": 1000,
+      "refundMs": 500,
+      "intervalMs": 1000
+    }
+  },
+  {
+    "index": 608,
+    "id": "shards",
+    "name": "반짝이는 파편",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "적 투사체가 검이나 검벽에 닿으면 파편이 튀어 가까운 적 2명에게 공격력의 40% 피해를 줍니다. 투사체를 막아 주지는 않습니다(투사체 하나당 한 번).",
+    "vals": {
+      "targets": 2,
+      "power": 0.4,
+      "range": 320
+    }
+  },
+  {
+    "index": 609,
+    "id": "echoArt",
+    "name": "메아리 검술",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "8초마다, 다음에 쓰는 공격 스킬이 0.6초 뒤 같은 자리에서 23% 위력으로 한 번 더 터집니다.",
+    "vals": {
+      "intervalMs": 8000,
+      "power": 0.23
+    }
+  },
+  {
+    "index": 610,
+    "id": "nebula",
+    "name": "칼날 성운",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "검으로 8번 맞힐 때마다 3초 동안 작은 위성 검 2개가 내 주위를 돌며 공격력의 23% 피해를 줍니다.",
+    "vals": {
+      "hits": 8,
+      "intervalMs": 5000,
+      "durationMs": 3000,
+      "count": 2,
+      "radius": 95,
+      "power": 0.23
+    }
+  },
+  {
+    "index": 611,
+    "id": "healToHarm",
+    "name": "회복의 반대편",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "description": "흡혈을 제외한 방법으로 체력을 회복하면 2초 동안 주는 피해가 1.4배가 됩니다.",
+    "vals": {
+      "damage": 1.4,
+      "durationMs": 2000
+    }
+  },
+  {
+    "index": 612,
+    "id": "weakSpot",
+    "name": "선명한 약점",
+    "tier": "prismatic",
+    "tree": "lance",
+    "description": "검 적중의 치명타 확률이 +7.5% 증가합니다. 치명타를 맞은 적이 3초 동안 받는 피해에 1.08배가 적용됩니다.",
+    "vals": {
+      "chance": 0.075,
+      "exposedMs": 3000,
+      "damage": 1.08
+    }
+  },
+  {
+    "index": 613,
+    "id": "doom",
+    "name": "지연된 파국",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "10초마다, 다음에 처치한 적의 자리에서 1초 뒤 큰 폭발이 일어나 주변에 공격력의 175% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 10000,
+      "radius": 240,
+      "delayMs": 1000,
+      "power": 1.75
+    }
+  },
+  {
+    "index": 614,
+    "id": "fourBreaths",
+    "name": "네 가지 호흡",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "서로 다른 스킬 4개를 6초 안에 쓰면 재사용 대기시간이 가장 많이 남은 스킬의 남은 재사용 대기시간이 20% 감소합니다. 12초마다 발동할 수 있습니다.",
+    "vals": {
+      "skills": 4,
+      "windowMs": 6000,
+      "refund": 0.2,
+      "intervalMs": 12000
+    }
+  },
+  {
+    "index": 615,
+    "id": "thornCloak",
+    "name": "보복 포화",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "3초마다 한 번, 피해를 받으면 그 피해가 50% 감소하고 주변의 모든 적에게 칼날을 포물선으로 던져 공격력의 50%에 해당하는 피해를 줍니다.",
+    "vals": {
+      "taken": 0.5,
+      "power": 0.5,
+      "range": 320,
+      "radius": 40,
+      "intervalMs": 3000,
+      "flightMs": 450
+    }
+  },
+  {
+    "index": 616,
+    "id": "sanctuary",
+    "name": "수호 성역",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "12초마다 발밑에 5초 동안 수호 성역이 펼쳐집니다. 성역 안에서는 매초 최대 체력의 1.5%를 회복하고 받는 피해가 15% 감소합니다.",
+    "vals": {
+      "intervalMs": 12000,
+      "radius": 160,
+      "durationMs": 5000,
+      "heal": 0.015,
+      "damageCut": 0.15
+    }
+  },
+  {
+    "index": 617,
+    "id": "timeShell",
+    "name": "시간 갑피",
+    "tier": "gold",
+    "tree": "resolve",
+    "requires": "heal",
+    "description": "회복을 쓰면 3초 동안 시간을 감아 둡니다. 그동안 잃은 체력의 50%를 끝날 때 되돌려 받습니다.",
+    "vals": {
+      "durationMs": 3000,
+      "share": 0.5
+    }
+  },
+  {
+    "index": 618,
+    "id": "fortress",
+    "name": "움직이는 성채",
+    "tier": "prismatic",
+    "tree": "titan",
+    "requires": "giant",
+    "description": "거대 검을 쓰면 지속시간 동안 최대 체력의 13%에 해당하는 보호막을 얻고 검 길이에 1.3배가 적용됩니다.",
+    "vals": {
+      "lengthScale": 1.3,
+      "shield": 0.13
+    }
+  },
+  {
+    "index": 619,
+    "id": "hookStep",
+    "name": "갈고리 발걸음",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기가 앞쪽의 가장 가까운 적을 향해 저절로 방향을 잡습니다. 그 적에게 공격력의 40% 피해를 더 주고, 돌진 무적 시간이 0.4초 늘어납니다.",
+    "vals": {
+      "invulnerableMs": 400,
+      "range": 420,
+      "radius": 60,
+      "delayMs": 200,
+      "power": 0.4,
+      "aimRange": 400
+    }
+  },
+  {
+    "index": 620,
+    "id": "afterimage",
+    "name": "잔영 보법",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기를 쓰면 출발한 자리에 잔영이 남습니다. 0.6초 뒤 잔영이 주변을 베어 공격력의 50% 피해를 줍니다.",
+    "vals": {
+      "radius": 100,
+      "delayMs": 600,
+      "power": 0.5
+    }
+  },
+  {
+    "index": 621,
+    "id": "chainRush",
+    "name": "연쇄 돌입",
+    "tier": "prismatic",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기로 적을 맞히면 돌진 베기 대기시간이 바로 돌아와 한 번 더 돌진할 수 있습니다(4초에 한 번). 돌진 무적 시간도 0.4초 늘어납니다.",
+    "vals": {
+      "invulnerableMs": 400,
+      "intervalMs": 4000,
+      "refundMs": 60000
+    }
+  },
+  {
+    "index": 622,
+    "id": "retreatGust",
+    "name": "후퇴 검풍",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기가 끝나면 가장 가까운 적을 향해 검풍이 저절로 날아가 공격력의 90% 피해를 줍니다.",
+    "vals": {
+      "power": 0.9,
+      "length": 460,
+      "spread": 50,
+      "delayMs": 260,
+      "aimRange": 450
+    }
+  },
+  {
+    "index": 623,
+    "id": "beatWalk",
+    "name": "박자 걷기",
+    "tier": "silver",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기를 쓰면 1.5초 동안 공격 피해가 +25% 증가합니다.",
+    "vals": {
+      "damage": 0.25,
+      "durationMs": 1500
+    }
+  },
+  {
+    "index": 624,
+    "id": "magnetLeap",
+    "name": "자력 도약",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑이 서 있을 때 포탑 스킬을 다시 누르면 포탑 자리로 도약합니다. 지나간 길 위의 적에게 공격력의 50%, 착지한 곳 주변 적에게 공격력의 60% 피해를 주고 밀쳐냅니다(포탑 하나에 한 번).",
+    "vals": {
+      "radius": 140,
+      "landPower": 0.6,
+      "pathPower": 0.5,
+      "pathWidth": 80,
+      "push": 520,
+      "windowMs": 9000
+    }
+  },
+  {
+    "index": 625,
+    "id": "turretWell",
+    "name": "포탑 중력장",
+    "tier": "gold",
+    "tree": "titan",
+    "requires": "turret",
+    "description": "검 포탑을 세우면 포탑 자리에 3초 동안 중력 우물이 생깁니다. 주변 적을 포탑 쪽으로 끌어당기고, 끝날 때 폭발해 공격력의 110% 피해를 줍니다.",
+    "vals": {
+      "well": {
+        "shape": "circle",
+        "at": "self",
+        "r": 240,
+        "ticks": 15,
+        "every": 200,
+        "power": 0,
+        "pull": 80,
+        "tag": "well",
+        "last": 3000
+      },
+      "blast": {
+        "shape": "circle",
+        "at": "self",
+        "r": 240,
+        "delay": 3000,
+        "power": 1.1,
+        "tag": "wellEnd"
+      }
+    }
+  },
+  {
+    "index": 626,
+    "id": "stormTrail",
+    "name": "폭풍의 궤적",
+    "tier": "gold",
+    "tree": "storm",
+    "requires": "ghost",
+    "description": "유체화하는 동안 지나간 길에 2초 동안 검풍이 남아, 그 위의 적에게 매초 공격력의 45% 피해를 줍니다.",
+    "vals": {
+      "radius": 55,
+      "durationMs": 2000,
+      "power": 0.45,
+      "spacing": 60,
+      "intervalMs": 1000,
+      "ticks": 2
+    }
+  },
+  {
+    "index": 627,
+    "id": "phoenix",
+    "name": "불사조 검무",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "boomerang",
+    "description": "부메랑을 던질 때 세 갈래 불꽃 검풍이 함께 날아갑니다. 갈래마다 공격력의 75% 피해를 주고, 맞은 적은 3초 동안 불타며 매초 공격력의 20% 피해를 받습니다.",
+    "vals": {
+      "power": 0.75,
+      "length": 360,
+      "width": 60,
+      "spread": 20,
+      "burn": 0.2,
+      "burnMs": 3000
+    }
+  },
+  {
+    "index": 628,
+    "id": "bladeRain",
+    "name": "검우",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "10초마다 가장 가까운 적 위치에 4초 동안 검의 비가 내립니다. 0.5초마다 주변 적에게 공격력의 28%에 해당하는 피해를 주고 이동 속도를 0.6배로 낮춥니다.",
+    "vals": {
+      "intervalMs": 10000,
+      "range": 500,
+      "zone": {
+        "shape": "circle",
+        "at": "self",
+        "r": 180,
+        "delay": 300,
+        "ticks": 8,
+        "every": 500,
+        "power": 0.28,
+        "status": {
+          "slow": [
+            0.6,
+            700
+          ]
+        },
+        "tag": "rain",
+        "last": 4000
+      }
+    }
+  },
+  {
+    "index": 629,
+    "id": "gravityWell",
+    "name": "중력 우물",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "12초마다 가장 가까운 적 자리에 3초 동안 중력 우물이 저절로 생깁니다. 주변 적을 가운데로 끌어당기고, 끝날 때 폭발해 공격력의 110% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 12000,
+      "range": 500,
+      "well": {
+        "shape": "circle",
+        "at": "self",
+        "r": 240,
+        "ticks": 15,
+        "every": 200,
+        "power": 0,
+        "pull": 80,
+        "tag": "well",
+        "last": 3000
+      },
+      "blast": {
+        "shape": "circle",
+        "at": "self",
+        "r": 240,
+        "delay": 3000,
+        "power": 1.1,
+        "tag": "wellEnd"
+      }
+    }
+  },
+  {
+    "index": 630,
+    "id": "execCircle",
+    "name": "집행 원",
+    "tier": "prismatic",
+    "tree": "titan",
+    "description": "12초마다 가장 가까운 적 위치에 집행 원을 그립니다. 0.9초 뒤 주변 적에게 공격력의 210%에 해당하는 피해를 줍니다. 체력이 30% 이하인 적에게는 피해 계수에 +75%가 더해집니다.",
+    "vals": {
+      "intervalMs": 12000,
+      "range": 450,
+      "zone": {
+        "shape": "circle",
+        "at": "self",
+        "r": 190,
+        "delay": 900,
+        "power": 2.1,
+        "low": [
+          0.3,
+          0.75
+        ],
+        "warn": true
+      }
+    }
+  },
+  {
+    "index": 631,
+    "id": "timeGarden",
+    "name": "시간 정원",
+    "tier": "gold",
+    "tree": "storm",
+    "description": "20초마다 발밑에 5초 동안 시간 정원이 펼쳐집니다. 정원 안에서는 스킬의 재사용 대기시간 회복 속도가 +25% 증가하고, 적의 이동 속도는 0.7배가 됩니다.",
+    "vals": {
+      "intervalMs": 20000,
+      "rate": 1.25,
+      "zone": {
+        "shape": "circle",
+        "at": "self",
+        "r": 220,
+        "ticks": 10,
+        "every": 500,
+        "power": 0,
+        "status": {
+          "slow": [
+            0.7,
+            600
+          ]
+        },
+        "tag": "garden",
+        "last": 5000
+      }
+    }
+  },
+  {
+    "index": 632,
+    "id": "kingsMarch",
+    "name": "검왕의 행진",
+    "tier": "prismatic",
+    "tree": "storm",
+    "description": "18초마다 7초 동안 작은 검 5개가 내 주위를 넓게 돌며, 닿은 적에게 공격력의 33% 피해를 줍니다.",
+    "vals": {
+      "intervalMs": 18000,
+      "durationMs": 7000,
+      "count": 5,
+      "radius": 230,
+      "power": 0.33
+    }
+  },
+  {
+    "index": 633,
+    "id": "crescent",
+    "name": "초승달 검기",
+    "tier": "gold",
+    "tree": "lance",
+    "requires": "dash",
+    "description": "돌진 베기가 끝나면 앞쪽에 초승달 검기를 휘둘러 공격력의 70%에 해당하는 피해를 줍니다. 맞은 적의 이동 속도는 2초 동안 0.5배가 됩니다.",
+    "vals": {
+      "power": 0.7,
+      "length": 220,
+      "spread": 110,
+      "delayMs": 260,
+      "slow": 0.5,
+      "slowMs": 2000
+    }
+  },
+  {
+    "index": 634,
+    "id": "warBanner",
+    "name": "전투 깃발",
+    "tier": "gold",
+    "tree": "titan",
+    "description": "12초마다 발밑에 7초 동안 전투 깃발이 꽂히며, 범위 안에서는 주는 피해가 +18% 증가하고 이동 속도에 1.2배가 적용됩니다.",
+    "vals": {
+      "intervalMs": 12000,
+      "radius": 340,
+      "durationMs": 7000,
+      "damage": 0.18,
+      "speed": 1.2
+    }
+  },
+  {
+    "index": 635,
+    "id": "emberBloom",
+    "name": "잿불 꽃",
+    "tier": "prismatic",
+    "tree": "storm",
+    "requires": "ignite",
+    "description": "점화를 쓰면 주변에 불꽃이 터져 공격력의 80% 피해를 주고, 3초 동안 불태워 매초 공격력의 18% 피해를 줍니다.",
+    "vals": {
+      "radius": 250,
+      "power": 0.8,
+      "burn": 0.18,
+      "burnMs": 3000
+    }
+  },
+  {
+    "index": 636,
+    "id": "lifeAnchor",
+    "name": "생명의 닻",
+    "tier": "gold",
+    "tree": "resolve",
+    "description": "체력이 40% 아래일 때 피해를 받으면 그 자리에 8초 동안 생명의 닻을 내립니다. 닻이 있는 동안 죽을 피해를 받으면 닻 자리로 돌아가 최대 체력의 10%로 살아나고 0.5초 동안 무적이 됩니다. 40초마다 발동할 수 있습니다.",
+    "vals": {
+      "hpBelow": 0.4,
+      "durationMs": 8000,
+      "heal": 0.1,
+      "invulnerableMs": 500,
+      "intervalMs": 40000
+    }
+  },
+  {
+    "index": 637,
+    "id": "oath",
+    "name": "불굴의 맹세",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "description": "죽을 피해를 받으면 8초 동안 어떤 공격을 받아도 체력이 1 아래로 내려가지 않고, 끝나면 최대 체력의 25%를 회복합니다. 150초마다 발동할 수 있습니다.",
+    "vals": {
+      "durationMs": 8000,
+      "heal": 0.25,
+      "intervalMs": 150000
+    }
+  },
+  {
+    "index": 638,
+    "id": "secondDawn",
+    "name": "두 번째 새벽",
+    "tier": "gold",
+    "tree": "resolve",
+    "requires": "heal",
+    "description": "회복을 쓰면 최대 체력의 10%에 해당하는 보호막을 4초 동안 얻고 상태이상이 풀립니다. 이동 속도에 4초 동안 1.2배가 적용됩니다.",
+    "vals": {
+      "shield": 0.1,
+      "shieldMs": 4000,
+      "speed": 1.2,
+      "speedMs": 4000
+    }
+  },
+  {
+    "index": 639,
+    "id": "rainbowKing",
+    "name": "일곱 빛의 검왕",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "같은 크기의 검 2자루가 더 생겨 모든 검이 무지개빛으로 빛납니다. 검으로 77번 맞힐 때마다 뭔가 터집니다!",
+    "vals": {
+      "blades": 2,
+      "hits": 77,
+      "durationMs": 7000,
+      "novaRadius": 320,
+      "novaPower": 5,
+      "novaPush": 600,
+      "damage": 0.77,
+      "spinScale": 1.77,
+      "heal": 0.15,
+      "shield": 0.2,
+      "speedScale": 1.77,
+      "boltRange": 420,
+      "boltCount": 7,
+      "boltPower": 7.77,
+      "rainRadius": 340,
+      "rainIntervalMs": 1000,
+      "rainTicks": 7,
+      "rainPower": 1.2,
+      "rainSlow": 0.6,
+      "rainSlowMs": 700,
+      "needleSpread": 10,
+      "needleLength": 520,
+      "needleWidth": 48,
+      "needlePower": 4.9,
+      "needlePush": 520,
+      "knockback": 1100,
+      "giantPower": 2,
+      "bladePower": 0.6
+    }
+  },
+  {
+    "index": 640,
+    "id": "timeSplitter",
+    "name": "시간을 가르는 자",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "모든 스킬의 재사용 대기시간이 7.5% 감소합니다. 공격 스킬을 쓰면 0.6초 뒤 같은 자리에서 35% 위력으로 한 번 더 터집니다. 지속형 스킬의 지속시간은 1.5배가 됩니다.",
+    "vals": {
+      "cooldownCut": 0.075,
+      "echoPower": 0.35,
+      "durationScale": 1.5
+    }
+  },
+  {
+    "index": 641,
+    "id": "endlessDance",
+    "name": "끝나지 않는 검무",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "서로 다른 스킬을 4초 안에 3개 쓰면 4초 동안 검 회전 속도가 1.3배가 되고 주는 피해가 +13% 증가합니다. 모든 스킬의 남은 대기시간이 1초 줄어듭니다.",
+    "vals": {
+      "skills": 3,
+      "windowMs": 4000,
+      "intervalMs": 10000,
+      "damage": 0.13,
+      "refundMs": 1000,
+      "spin": 1.3
+    }
+  },
+  {
+    "index": 642,
+    "id": "workshopHeart",
+    "name": "무한 공방의 심장",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "8초마다 작은 검 인형 2개가 3초 동안 나타나 싸웁니다(공격력의 55%). 검 포탑과 인형의 피해가 +35% 증가합니다.",
+    "vals": {
+      "intervalMs": 8000,
+      "count": 2,
+      "radius": 110,
+      "power": 0.55,
+      "bonus": 0.35,
+      "durationMs": 3000
+    }
+  },
+  {
+    "index": 643,
+    "id": "causalKnot",
+    "name": "인과의 매듭",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "단 1회, 죽을 피해를 받으면 3초 전에 있던 자리로 돌아가 최대 체력의 50%로 살아나고 2.5초 동안 무적이 됩니다.",
+    "vals": {
+      "rewindMs": 3000,
+      "heal": 0.5,
+      "invulnerableMs": 2500
+    }
+  },
+  {
+    "index": 644,
+    "id": "devourerStar",
+    "name": "별빛 폭발",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "2초마다 주변 적 최대 5명에게 별빛을 터뜨려 공격력의 100% 피해를 주고 밀쳐냅니다.",
+    "vals": {
+      "intervalMs": 2000,
+      "targets": 5,
+      "range": 240,
+      "power": 1,
+      "push": 120
+    }
+  },
+  {
+    "index": 645,
+    "id": "dawnForge",
+    "name": "여명의 용광로",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "체력을 회복할 때마다 회복량의 2배만큼 힘을 모아 둡니다. 다음 스킬을 쓰면 모은 힘을 소모해 주변에 최대 공격력의 400% 피해를 주는 폭발이 일어납니다(2초에 한 번).",
+    "vals": {
+      "intervalMs": 2000,
+      "radius": 220,
+      "gain": 2,
+      "cap": 4,
+      "power": 1
+    }
+  },
+  {
+    "index": 646,
+    "id": "chaosConcert",
+    "name": "혼돈의 합주",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "서로 다른 스킬 4개를 8초 안에 쓰면 6방향으로 공격력의 50% 피해를 주는 검풍이 터지고 최대 체력의 10% 보호막을 4초 동안 얻습니다. 이후 6초 동안 주는 피해가 +30% 증가합니다(16초에 한 번).",
+    "vals": {
+      "skills": 4,
+      "windowMs": 8000,
+      "intervalMs": 16000,
+      "rays": 6,
+      "length": 300,
+      "width": 60,
+      "power": 0.5,
+      "shield": 0.1,
+      "shieldMs": 4000,
+      "damage": 0.3,
+      "buffMs": 6000
+    }
+  },
+  {
+    "index": 647,
+    "id": "skillSlots6",
+    "name": "여섯 갈래 검술",
+    "tier": "prismatic",
+    "tree": "skill",
+    "description": "스킬을 최대 6개까지 얻을 수 있습니다.",
+    "vals": {
+      "cap": 6
+    }
+  },
+  {
+    "index": 648,
+    "id": "skillSlots8",
+    "name": "여덟 갈래 검술",
+    "tier": "transcendent",
+    "tree": "skill",
+    "description": "스킬을 최대 8개까지 얻을 수 있습니다.",
+    "vals": {
+      "cap": 8
+    }
+  },
+  {
+    "index": 649,
+    "id": "learn_reverse",
+    "name": "역회전 베기",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "검이 반대 방향으로 한 바퀴를 휘두르며 피해에 1.5배가 적용되고 맞은 적을 밀쳐냅니다."
+  },
+  {
+    "index": 650,
+    "id": "learn_giant",
+    "name": "거대 검",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "3초 동안 검 길이에 1.65배, 피해에 1.33배가 적용되고 맞은 적을 밀쳐냅니다."
+  },
+  {
+    "index": 651,
+    "id": "learn_accel",
+    "name": "회전 가속",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "3초 동안 검 회전 속도에 1.5배가 적용됩니다."
+  },
+  {
+    "index": 652,
+    "id": "learn_thrust",
+    "name": "찌르기",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "검을 길게 찌르고 거두며 같은 적을 왕복 한 번씩 공격합니다. 각 공격의 피해에 2.4배가 적용되고 맞은 적을 2초 동안 기절시킵니다."
+  },
+  {
+    "index": 653,
+    "id": "learn_dash",
+    "name": "돌진 베기",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "이동 방향으로 돌진하며 크게 베어 피해에 1.8배가 적용되고 맞은 적을 밀쳐냅니다. 돌진 중과 종료 후 0.4초 동안 무적이 됩니다."
+  },
+  {
+    "index": 654,
+    "id": "learn_twinBlade",
+    "name": "쌍검",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "3초 동안 같은 크기의 검이 하나 더 돌며, 본체 검과 추가 검의 피해에 각각 0.75배가 적용됩니다."
+  },
+  {
+    "index": 655,
+    "id": "learn_turret",
+    "name": "검 포탑",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "6초 동안 제자리에서 검을 휘두르는 분신 포탑을 세웁니다. 포탑은 공격력의 100% 피해를 줍니다."
+  },
+  {
+    "index": 656,
+    "id": "learn_boomerang",
+    "name": "부메랑",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "검 하나를 이동 방향으로 던집니다. 피해 150%. 돌아올 때까지 몸 주위의 검이 하나 줄어듭니다."
+  },
+  {
+    "index": 657,
+    "id": "learn_slam",
+    "name": "내려찍기",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "주변 땅을 내리쳐 공격력 250% 피해를 줍니다. 돌진 중인 적도 크게 밀쳐내고 3초 동안 50% 느리게 만듭니다."
+  },
+  {
+    "index": 658,
+    "id": "learn_crossScar",
+    "name": "십자 검흔",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "가까운 적을 향해 X자 검흔을 긋습니다. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절합니다."
+  },
+  {
+    "index": 659,
+    "id": "learn_needleRain",
+    "name": "바늘비",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "0.5초 동안 작은 검 5개를 연달아 쏩니다. 검마다 공격력의 50% 피해를 주고 적을 밀쳐냅니다."
+  },
+  {
+    "index": 660,
+    "id": "learn_iaido",
+    "name": "발도",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "제자리에서 0.6초 동안 준비한 뒤 앞쪽을 크게 벱니다. 공격력의 500% 피해, 맞은 적은 3초 기절합니다."
+  },
+  {
+    "index": 661,
+    "id": "learn_sawThrow",
+    "name": "톱날 투척",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "톱날이 멈추는 즉시 타격을 시작해 2.1초 동안 총 7번 공격력의 70% 피해를 줍니다. 맞은 적은 70% 느려집니다."
+  },
+  {
+    "index": 662,
+    "id": "learn_parryStance",
+    "name": "받아치기",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "1초 동안 받는 피해가 90% 줄어듭니다. 처음 0.5초 동안 받는 모든 공격마다 주변 적에게 공격력의 120%로 반격합니다."
+  },
+  {
+    "index": 663,
+    "id": "learn_swordWall",
+    "name": "검벽",
+    "tier": "silver",
+    "tree": "skill",
+    "description": "앞쪽에 바람처럼 일렁이는 검의 장벽을 3초 동안 세웁니다. 투사체를 막을 수 있으며, 벽에 닿은 적은 피해(공격력의 80%)를 입고 밀려납니다. 보스는 지나오지만 피해는 받습니다."
+  }
+]

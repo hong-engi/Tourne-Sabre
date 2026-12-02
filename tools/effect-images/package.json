@@ -1,12 +1,14 @@
 {
   "name": "tourne-sabre-effect-images",
   "private": true,
-  "description": "Local viewer and ChatGPT batch helper for Tourne-Sabre effect image plan",
+  "description": "Local viewer and ChatGPT/Gemini batch helpers for Tourne-Sabre effect image plan",
   "scripts": {
     "serve": "node server.js",
     "test": "node --test server.test.js",
     "chrome": "open -na \"Google Chrome\" --args --remote-debugging-port=9222 --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling --user-data-dir=\"$PWD/.chatgpt-profile\" https://chatgpt.com/",
-    "chatgpt": "node chatgpt-batch.js"
+    "chatgpt": "node chatgpt-batch.js",
+    "chrome:gemini": "open -na \"Google Chrome\" --args --remote-debugging-port=9222 --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling --user-data-dir=\"$PWD/.chatgpt-profile\" https://gemini.google.com/app",
+    "gemini": "node gemini-batch.js"
   },
   "dependencies": {
     "playwright-core": "^1.52.0"

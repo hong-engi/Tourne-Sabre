@@ -1,0 +1,920 @@
+[
+ {
+  "draftId": "b24",
+  "action": "implement",
+  "id": "rainbowPrismBlade",
+  "name": "무지개 프리즘 검",
+  "tier": "prismatic",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "burn": 0.15,
+   "bleed": 0.15,
+   "dotMs": 2000,
+   "slow": 0.75,
+   "slowMs": 1000,
+   "shock": 0.25,
+   "push": 750,
+   "heal": 0.005,
+   "enemyCdMs": 1500,
+   "healCdMs": 2000
+  },
+  "description": "검이 회전하며 일곱 색으로 바뀝니다. 적중 시 색에 따라 확정 치명타, 2초간 매초 공격력의 15% 화상 또는 출혈, 1초간 이동 속도 25% 감소, 공격력의 25% 감전, 밀쳐내기, 최대 체력의 0.5% 회복 중 하나가 적용됩니다(적마다 1.5초, 회복은 2초에 한 번).",
+  "hooks": [
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "본체 검 각도를 7등분해 색 인덱스(0~6)를 정하고, 적별 enemyCdMs(회복은 sk healCdMs)를 통과하면 해당 색 효과를 적용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "status",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "화상·출혈(30% → 15%), 감전(50% → 25%), 회복(1% → 0.5%)에 절반 기준을 적용하고 지속시간·감속은 유지했습니다."
+ },
+ {
+  "draftId": "b25",
+  "action": "implement",
+  "id": "shadowCloneBlade",
+  "name": "그림자 분신 검",
+  "tier": "gold",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "durationMs": 3000,
+   "power": 0.25,
+   "max": 2
+  },
+  "description": "스킬을 쓰면 검의 그림자가 그 자리에 남아 3초 동안 돌며 공격력의 25% 피해를 줍니다(최대 2개).",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "activate",
+    "what": "스킬 시전 시 현재 위치에 durationMs 수명의 그림자 검을 max개 한도로 추가하고 updateWeapon에서 sk-shadowBlade-i로 회전시켜 전송합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "skillBladeAllowed",
+    "what": "sk-shadowBlade-0..1 검을 V.shadowCloneBlade.power 위력으로 허용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blades",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "피해를 절반 기준(50% → 25%)으로 조정하고 지속시간(3초)·최대 개수(2개)는 유지했습니다."
+ },
+ {
+  "draftId": "b27",
+  "action": "implement",
+  "id": "rearGuardWings",
+  "name": "후방 방어 날개",
+  "tier": "silver",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "power": 0.3,
+   "rehitMs": 1200,
+   "spreadDeg": 35,
+   "scale": 0.75
+  },
+  "description": "이동하는 동안 등 뒤 양옆으로 날개 검 2자루가 펼쳐져 뒤따라오는 적에게 공격력의 30% 피해를 줍니다(적마다 1.2초에 한 번).",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "batch13Blades",
+    "what": "이동 속도가 20 이상일 때 이동 반대 방향 ±spreadDeg 각도에 크기 scale배인 sk-rearWing-0..1 검 2자루를 고정 배치합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "skillBladeAllowed",
+    "what": "sk-rearWing-0..1 검을 V.rearGuardWings.power 위력으로 허용합니다."
+   },
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "sk-rearWing 검 적중 시 적별 rehitMs 쿨다운을 적용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blades",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "피해를 절반 기준(60% → 30%)으로 조정하고, 이동 중 본체 검을 없애지 않는 보조 날개 검 형태로 구현했습니다."
+ },
+ {
+  "draftId": "b28",
+  "action": "implement",
+  "id": "angleLockSpin",
+  "name": "회전 각도 고정",
+  "tier": "gold",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "stillSpeed": 20,
+   "maxTurns": 3,
+   "burstSpeed": 3
+  },
+  "description": "제자리에 멈춰 서면 검이 회전을 멈추고 한 방향을 겨누며 회전력을 모읍니다. 다시 움직이면 모은 바퀴(최대 3바퀴)를 3배 속도로 한꺼번에 몰아 돕니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "stepSword",
+    "what": "이동 속도가 stillSpeed 미만이면 검 각도를 고정하고 원래 돌았어야 할 각도를 s.storedSpin(최대 maxTurns * TAU)에 누적합니다. 다시 움직이면 s.storedSpin이 남는 동안 burstSpeed배 속도로 소모하며 회전합니다."
+   }
+  ],
+  "lab": {
+   "tag": "spin",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "수동 홀드 키가 없는 조작 구조에 맞춰 제자리 정지로 각도 고정·충전하고 이동 재개 시 몰아 도는 방식으로 변환했습니다."
+ },
+ {
+  "draftId": "b30",
+  "action": "upgrade",
+  "id": "moonBlade",
+  "name": "달의 검",
+  "tier": "prismatic",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "intervalMs": 10000,
+   "durationMs": 2000,
+   "everyMs": 250,
+   "power": 0.23,
+   "radius": 200
+  },
+  "description": "10초마다 2초 동안 검이 보름달처럼 원형으로 펼쳐져 주변 적에게 0.25초마다 공격력의 23% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "intervalMs마다 플레이어를 따라다니는 원형 장판(radius, every: everyMs, ticks: 8, last: durationMs, power, tag: 'moonBlade')을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "auto",
+   "upgradeOf": "bladeRing",
+   "scenario": "crowd"
+  },
+  "notes": "틱당 피해를 절반 기준(45% → 23%)으로 낮추고 전방위 칼날(bladeRing)의 프리즘 상위형으로 연결했습니다."
+ },
+ {
+  "draftId": "b36",
+  "action": "implement",
+  "id": "shotAbsorbBlade",
+  "name": "투사체 흡수 검",
+  "tier": "silver",
+  "tree": "titan",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": [
+   "parry",
+   "reflexSplit",
+   "eraserSword"
+  ],
+  "stack": null,
+  "vals": {
+   "length": 0.025,
+   "max": 5,
+   "durationMs": 2000
+  },
+  "description": "검으로 적 투사체를 쳐내거나 지울 때마다 2초 동안 검 길이가 +2.5% 늘어납니다(최대 +12.5%).",
+  "hooks": [
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "검으로 적 투사체를 쳐내거나 지울 때 sk.flags.shotGrow = 1을 보냅니다."
+   },
+   {
+    "file": "frontend/src/skillCasts.js",
+    "function": "applyBookResult",
+    "what": "f.shotGrow 수신 시 s.shotGrow 스택(최대 max개, 수명 durationMs)을 추가합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "swordTuning",
+    "what": "유효한 s.shotGrow 스택 수 × length만큼 t.length를 증가시킵니다."
+   }
+  ],
+  "lab": {
+   "tag": "reach",
+   "upgradeOf": null,
+   "scenario": "shooters"
+  },
+  "notes": "실버 검 길이 증강(칼날 연장술 +2.5%·최대 +12.5%)에 맞춰 절반 기준을 적용하고, 투사체 대응 수단이 필요하므로 needsAugment를 지정했습니다."
+ },
+ {
+  "draftId": "b42",
+  "action": "implement",
+  "id": "trinityBlades",
+  "name": "삼위일체 검",
+  "tier": "prismatic",
+  "tree": "titan",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": "bladeStorm",
+  "stack": null,
+  "vals": {
+   "minExtra": 2,
+   "everyMs": 350,
+   "power": 0.18,
+   "radiusScale": 1.1
+  },
+  "description": "추가 검이 2자루 이상이면 세 검이 이루는 영역 안의 적이 0.35초마다 공격력의 18% 피해를 받습니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "mod.extraBlades >= minExtra이면 everyMs마다 플레이어 중심 검 궤도 반경(SWORD_LEN * mod.length * radiusScale) 안의 적에게 power 피해를 주는 원형 장판을 발동합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blades",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "피해를 절반 기준(35% → 18%)으로 조정하고, 추가 검 2자루가 필요하므로 needsAugment에 검의 폭풍을 지정했습니다."
+ },
+ {
+  "draftId": "b43",
+  "action": "implement",
+  "id": "constellationLink",
+  "name": "별자리 연결",
+  "tier": "prismatic",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": [
+   "bladeStorm",
+   "rainbowKing"
+  ],
+  "stack": null,
+  "vals": {
+   "minExtra": 3,
+   "everyMs": 400,
+   "power": 0.2,
+   "width": 32
+  },
+  "description": "추가 검이 3자루 이상이면 검과 검 사이에 빛의 선이 이어져, 닿은 적에게 0.4초마다 공격력의 20% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "추가 검 3자루 이상이고 icd(everyMs)를 통과하면 인접한 검 끝들을 잇는 선분(width)에 닿은 적에게 1회당 base * power 피해를 줍니다."
+   }
+  ],
+  "lab": {
+   "tag": "blades",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "피해를 절반 기준(40% → 20%)으로 조정하고, 추가 검 3자루 조건을 충족할 수 있는 needsAugment를 지정했습니다."
+ },
+ {
+  "draftId": "b45",
+  "action": "implement",
+  "id": "suicideSatellite",
+  "name": "자폭 위성",
+  "tier": "gold",
+  "tree": "titan",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": [
+   "extraBlade",
+   "bladeStorm"
+  ],
+  "stack": null,
+  "vals": {
+   "intervalMs": 8000,
+   "regenMs": 4000,
+   "power": 2,
+   "radius": 140,
+   "range": 700,
+   "speed": 720
+  },
+  "description": "8초마다 추가 검 1자루가 가장 강한 적에게 날아가 자폭해 주변에 공격력의 200% 피해를 주고, 4초 뒤 다시 생깁니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "intervalMs마다 range 내 체력이 가장 많은 적에게 비행 자폭 장판(flight: {range, speed}, tag: 'satBomb')을 발사하고 sk.flags.satDown = regenMs를 보냅니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "stepSkills",
+    "what": "tag === 'satBomb' 장판이 착지하면 boom(radius, power) 폭발을 일으킵니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "satelliteSwords",
+    "what": "satDownUntil > now인 동안 추가 검 1자루를 숨깁니다."
+   }
+  ],
+  "lab": {
+   "tag": "blast",
+   "upgradeOf": null,
+   "scenario": "boss"
+  },
+  "notes": "폭발 피해를 절반 기준(400% → 200%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b46",
+  "action": "implement",
+  "id": "shieldSatellite",
+  "name": "방패 위성",
+  "tier": "gold",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": [
+   "extraBlade",
+   "bladeStorm"
+  ],
+  "stack": null,
+  "vals": {
+   "cooldownMs": 800
+  },
+  "description": "추가 검 1자루가 방패로 바뀌어 닿는 적 투사체를 막아 지웁니다(0.8초마다).",
+  "hooks": [
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "shieldSatellite 보유 시 storm-0 검이 적 투사체에 닿고 sk.shieldSatCd <= now이면 clearShot으로 지우고 sk.shieldSatCd = now + cooldownMs를 설정합니다."
+   }
+  ],
+  "lab": {
+   "tag": "projectile",
+   "upgradeOf": null,
+   "scenario": "shooters"
+  },
+  "notes": "방어 유틸리티이므로 0.8초 대기시간을 그대로 유지하고 추가 검 조건(needsAugment)을 달았습니다."
+ },
+ {
+  "draftId": "b47",
+  "action": "implement",
+  "id": "accelSatellite",
+  "name": "가속 위성",
+  "tier": "prismatic",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": [
+   "extraBlade",
+   "bladeStorm"
+  ],
+  "stack": null,
+  "vals": {
+   "durationMs": 500,
+   "spin": 0.3
+  },
+  "description": "추가 검이 본체 검과 반대 방향으로 돌며, 본체 검과 겹칠 때마다 0.5초 동안 검 회전 속도가 +30% 증가합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "satelliteSwords",
+    "what": "accelSatellite 보유 시 storm-i 검이 반대 방향으로 돌며, 본체 검 각도와 12도 이내로 겹칠 때마다 s.accelSatUntil = now + durationMs를 갱신합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "swordTuning",
+    "what": "s.accelSatUntil > now이면 t.spin += V.accelSatellite.spin을 더합니다."
+   }
+  ],
+  "lab": {
+   "tag": "spin",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "회전 속도 증가분을 절반 기준(1.6배 → +30%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b52",
+  "action": "implement",
+  "id": "reverseEdgeBlade",
+  "name": "역날 검",
+  "tier": "silver",
+  "tree": "titan",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "innerDamage": 0.33,
+   "outerCut": 0.15
+  },
+  "description": "검의 안쪽 절반으로 맞힌 적에게 주는 피해가 +33% 증가하고, 바깥쪽 절반으로 맞힌 적에게 주는 피해는 15% 감소합니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "검 적중 시 inner이면 factor *= 1 + innerDamage, 아니면 factor *= 1 - outerCut을 적용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "damage",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "안쪽 피해 증가를 절반 기준(+65% → +33%)으로 조정하고 대가(바깥쪽 15% 감소)는 유지했습니다."
+ },
+ {
+  "draftId": "b55",
+  "action": "implement",
+  "id": "reverseOrbit",
+  "name": "반전 궤도",
+  "tier": "silver",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "intervalMs": 3000,
+   "power": 0.3,
+   "radius": 170
+  },
+  "description": "3초마다 검 회전 방향이 바뀌며 주변에 충격파가 터져 공격력의 30% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "stepSword",
+    "what": "intervalMs마다 s.direction *= -1로 회전 방향을 반전합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "동일한 intervalMs마다 플레이어 중심에 boom(radius, power) 충격파를 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "spin",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "충격파 피해를 절반 기준(60% → 30%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b57",
+  "action": "implement",
+  "id": "infiniteThrust",
+  "name": "사거리 무한 찌르기",
+  "tier": "prismatic",
+  "tree": "lance",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "intervalMs": 6000,
+   "power": 1.5,
+   "len": 1600,
+   "width": 52
+  },
+  "description": "6초마다 가장 가까운 적 방향으로 검이 화면 끝까지 뻗어 일직선 위의 모든 적에게 공격력의 150% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "intervalMs마다 가장 가까운 적 방향으로 len·width·power 선형 관통 장판(once: true, tag: 'infThrust')을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "auto",
+   "upgradeOf": null,
+   "scenario": "far"
+  },
+  "notes": "피해를 절반 기준(300% → 150%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b59",
+  "action": "implement",
+  "id": "bloodSword",
+  "name": "혈검",
+  "tier": "silver",
+  "tree": "titan",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "length": 0.25,
+   "bleed": 0.13,
+   "bleedMs": 2000
+  },
+  "description": "피해를 받으면 다음 한 바퀴 동안 검 길이가 +25% 늘어나고, 그 바퀴에 맞은 적은 2초 동안 매초 공격력의 13% 출혈 피해를 받습니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "damageTakenAugments",
+    "what": "피해를 받으면 sk.flags.bloodSword = 1을 보내고 sk.bloodSwordActive = true로 표시합니다."
+   },
+   {
+    "file": "frontend/src/skillCasts.js",
+    "function": "applyBookResult",
+    "what": "f.bloodSword 수신 시 s.bloodSwordLeft = TAU를 설정해 swordTuning에서 다음 1바퀴 동안 t.length *= 1 + length와 t.flags.bloodSword = true를 적용합니다."
+   },
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "skill.bloodSword === true인 검 적중 시 대상에게 bleed(base * bleed, bleedMs)를 겁니다."
+   }
+  ],
+  "lab": {
+   "tag": "status",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "출혈 피해를 절반 기준(25% → 13%)으로 조정하고 1바퀴 검 길이 증가(+25%)는 유지했습니다."
+ },
+ {
+  "draftId": "b65",
+  "action": "implement",
+  "id": "contactCounterBlade",
+  "name": "충돌 반사 검",
+  "tier": "silver",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "hits": 3,
+   "power": 0.25,
+   "gapMs": 100,
+   "intervalMs": 2000
+  },
+  "description": "적과 몸이 부딪히면 그 적을 빠르게 3번 베어 타격마다 공격력의 25% 피해를 줍니다(2초마다).",
+  "hooks": [
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "resolveContacts",
+    "what": "contactCounterBlade 보유 시 적과 접촉하고 icd(intervalMs)를 통과하면 sk.later에 gapMs 간격으로 hits회 damageEnemy(base * power)를 예약합니다."
+   }
+  ],
+  "lab": {
+   "tag": "guard",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "타격당 피해를 절반 기준(50% → 25%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b67",
+  "action": "implement",
+  "id": "windupClockBlade",
+  "name": "기계식 태엽 검",
+  "tier": "silver",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "intervalMs": 15000,
+   "fastMs": 5000,
+   "slowMs": 3000,
+   "fastSpin": 0.5,
+   "slowCut": 0.3
+  },
+  "description": "15초마다 5초 동안 검 회전 속도가 +50% 증가하고, 그 뒤 3초 동안 30% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "swordTuning",
+    "what": "intervalMs 주기 안에서 처음 fastMs 동안 t.spin += fastSpin, 이어서 slowMs 동안 t.spin -= slowCut을 적용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "spin",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "회전 속도 증가분을 절반 기준(2배 → +50%)으로 낮추고 대가(30% 감소)는 유지했습니다."
+ },
+ {
+  "draftId": "b69",
+  "action": "implement",
+  "id": "magneticSword",
+  "name": "자성 검",
+  "tier": "gold",
+  "tree": "titan",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "durationMs": 2000,
+   "targets": 2,
+   "radius": 220,
+   "pull": 140,
+   "cooldownMs": 3000
+  },
+  "description": "검에 맞은 적은 2초 동안 자성을 띠어 주변 일반 적 최대 2명을 끌어당깁니다(적마다 3초에 한 번).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "strikeHooks",
+    "what": "검 적중 시 e.magCd <= now이면 e.magUntil = now + durationMs, e.magCd = now + cooldownMs를 설정합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "stepSkills",
+    "what": "e.magUntil > now인 적 주변 radius 안의 일반 적 최대 targets명을 그 적 쪽으로 pull 속도로 끌어당깁니다."
+   }
+  ],
+  "lab": {
+   "tag": "control",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "제어 효과(개수·지속시간)이므로 초안 수치를 유지했습니다."
+ },
+ {
+  "draftId": "b74",
+  "action": "implement",
+  "id": "sonicSword",
+  "name": "음향 검",
+  "tier": "silver",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "turns": 5,
+   "power": 0.5,
+   "radius": 240
+  },
+  "description": "검이 적을 맞히지 못한 채 5바퀴를 돌면 파열음이 터져 주변 적에게 공격력의 50% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "swordTuning",
+    "what": "voidSlash와 같은 빈 회전 카운트를 사용해 (turnAcc - turnAtHit) >= turns * TAU가 될 때마다 t.flags.sonicToken을 1 올리고 turnAtHit을 갱신합니다."
+   },
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "pose.skillState.sonicToken이 state.sonicUsed보다 크면 boom(radius, power)을 터뜨립니다."
+   }
+  ],
+  "lab": {
+   "tag": "blast",
+   "upgradeOf": null,
+   "scenario": "far"
+  },
+  "notes": "피해를 절반 기준(100% → 50%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b75",
+  "action": "implement",
+  "id": "spinBoomerang",
+  "name": "회전 부메랑",
+  "tier": "gold",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "turns": 4,
+   "power": 0.75,
+   "range": 340,
+   "flightMs": 900
+  },
+  "description": "검이 4바퀴를 돌 때마다 부메랑 검기가 앞쪽으로 날아갔다 돌아오며 경로의 적에게 공격력의 75% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "swordTuning",
+    "what": "turns 바퀴마다 t.flags.rev를 전송해 서버에서 4바퀴 주기를 감지하게 합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "revolutions",
+    "what": "rev % turns === 0일 때 이동 방향으로 왕복 비행하는 원형 장판(range, power, tag: 'spinBoom')을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "auto",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "피해를 절반 기준(150% → 75%)으로 조정하고, 본체 검이 사라지지 않는 검기 투척으로 처리해 조작 공백을 줄였습니다."
+ },
+ {
+  "draftId": "b77",
+  "action": "implement",
+  "id": "fixedGiantBlade",
+  "name": "거대 검 고정",
+  "tier": "prismatic",
+  "tree": "titan",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "giant",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "rehitMs": 250,
+   "power": 0.23,
+   "cooldownCut": 0.1
+  },
+  "description": "거대 검을 켜면 검이 이동 방향으로 고정되어 앞쪽 적 투사체를 막고, 닿은 적에게 0.25초마다 공격력의 23% 피해를 줍니다. 거대 검의 재사용 대기시간이 10% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "giantCooldown에 cut('fixedGiantBlade')를 곱합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "stepSword",
+    "what": "giant 활성 중 fixedGiantBlade 보유 시 본체 검 각도를 이동 방향으로 고정합니다."
+   },
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "giant 활성 중 fixedGiantBlade 보유 시 본체 검이 닿는 적 투사체를 clearShot으로 지우고, 재적중 간격을 rehitMs로 줄이며 피해 배율에 power를 적용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "guard",
+   "upgradeOf": null,
+   "scenario": "shooters"
+  },
+  "notes": "틱당 피해를 절반 기준(45% → 23%)으로 조정하고 프리즘 전용 재사용 대기시간 감소 10%를 붙였습니다."
+ },
+ {
+  "draftId": "b78",
+  "action": "implement",
+  "id": "twinBladeMerge",
+  "name": "쌍검 합체",
+  "tier": "prismatic",
+  "tree": "titan",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "lengthScale": 1.7,
+   "damageScale": 1.85,
+   "cooldownCut": 0.1
+  },
+  "description": "쌍검을 켜면 추가 검이 생기지 않고 두 검이 합쳐져 길이 1.7배, 피해 1.85배인 검 1자루로 돕니다. 쌍검의 재사용 대기시간이 10% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "twinBladeCooldown에 cut('twinBladeMerge')를 곱합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "updateWeapon",
+    "what": "twin 활성 중 twinBladeMerge 보유 시 twin 검을 추가하지 않고 본체 검 길이에 lengthScale을 곱합니다."
+   },
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "twin 활성 중 twinBladeMerge 보유 시 본체 검 피해 배율에 0.75 대신 V.twinBladeMerge.damageScale을 적용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "reach",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "기본 쌍검(2자루×0.75 = 1.5배) 대비 증가분(+0.7배)을 절반 기준(+0.35배 → 1.85배)으로 조정하고 프리즘 전용 쿨감 10%를 붙였습니다."
+ },
+ {
+  "draftId": "b79",
+  "action": "implement",
+  "id": "turretSwordMerge",
+  "name": "포탑 검 합체",
+  "tier": "gold",
+  "tree": "titan",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "turret",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "durationMs": 5000,
+   "radius": 65,
+   "power": 1,
+   "cooldownCut": 0.075
+  },
+  "description": "검 포탑 바로 옆에 서면 포탑이 사라지고 5초 동안 그 검이 내 추가 검으로 합류합니다(포탑당 1회). 검 포탑의 재사용 대기시간이 7.5% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "turretCooldown에 cut('turretSwordMerge')를 곱합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "updateWeapon",
+    "what": "설치 후 0.5초가 지난 포탑과 플레이어 거리가 radius 이내이면 포탑을 제거하고 durationMs 동안 도는 sk-mergedTurret-0 검을 추가합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "skillBladeAllowed",
+    "what": "sk-mergedTurret-0 검을 V.turretSwordMerge.power 위력으로 허용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blades",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "설치 직후 바로 흡수되지 않도록 0.5초 유예를 두고 골드 전용 쿨감 7.5%를 붙였습니다."
+ },
+ {
+  "draftId": "b95",
+  "action": "implement",
+  "id": "lightspeedSlash",
+  "name": "빛의 속도로 베기",
+  "tier": "prismatic",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "intervalMs": 6000,
+   "ticks": 5,
+   "everyMs": 80,
+   "power": 0.3,
+   "radius": 185
+  },
+  "description": "6초마다 주변을 순식간에 5번 베어 타격마다 공격력의 30% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "intervalMs마다 플레이어를 따라다니며 everyMs 간격으로 ticks회 radius 범위에 power 피해를 주는 원형 장판(tag: 'lightSlash')을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "auto",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "타격당 피해를 절반 기준(60% → 30%, 총 150%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b97",
+  "action": "implement",
+  "id": "bladeResonance",
+  "name": "검의 공명",
+  "tier": "prismatic",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": [
+   "doubleEdge",
+   "extraBlade",
+   "bladeStorm",
+   "guardians"
+  ],
+  "stack": null,
+  "vals": {
+   "windowMs": 200,
+   "power": 0.75,
+   "radius": 140,
+   "cooldownMs": 1200
+  },
+  "description": "서로 다른 검 2자루가 0.2초 안에 같은 적을 맞히면 공명 폭발이 일어나 주변에 공격력의 75% 피해를 줍니다(적마다 1.2초에 한 번).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "bladeHooks",
+    "what": "적마다 마지막 적중 검 id와 시각을 기록해, 다른 검이 windowMs 안에 적중하고 e.resCd <= now이면 e.resCd = now + cooldownMs 후 boom(radius, power)을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blast",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "폭발 피해를 절반 기준(150% → 75%)으로 조정하고, 추가 검이 1자루도 없을 때 헛나오지 않도록 needsAugment를 지정했습니다."
+ }
+]

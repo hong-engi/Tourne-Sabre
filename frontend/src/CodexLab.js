@@ -55,6 +55,7 @@ const AUTO_EVERY=350;
 const LEVEL_UP_EVERY=3000;
 const SECTION_NAMES={skill:'스킬',spell:'주문',augment:'증강'};
 const TIER_LABEL={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
+const TIER_COLOR={silver:'#b8c4ce',gold:'#f2c14e',prismatic:'#d3a6ff',transcendent:'#ff9be2'};
 const nameOf=id=>[...rules.SKILLS,...rules.SPELLS].find(s=>s.id===id)?.name||id;
 
 export function filterItems(items,{query='',written='all'},feedback){
@@ -268,6 +269,7 @@ function SynergyHoverPopup({synergy,pos}){
     <div className="codex-syn-popup-head">
       <span className="codex-syn-dot" style={{background:synergy.color||'#8fa59a'}}/>
       <span className="codex-syn-popup-name">{synergy.name}</span>
+      {synergy.summary&&<span className="codex-syn-popup-summary">{synergy.summary}</span>}
       {synergy.custom
         ?<span className="codex-syn-tag">태그</span>
         :tierSummary&&<span className="codex-syn-popup-tiers-label">{tierSummary}</span>}
@@ -280,6 +282,19 @@ function SynergyHoverPopup({synergy,pos}){
         </li>)}
       </ul>
       :<p className="codex-syn-popup-desc">{synergy.description||'설명이 아직 없습니다.'}</p>}
+  </div>,document.body);
+}
+
+function AugmentHoverPopup({item,pos}){
+  if(!item||!pos)return null;
+  return createPortal(<div className={`codex-syn-popup codex-aug-popup${pos.above?' above':''}`}
+    style={{left:pos.left,top:pos.top,'--syn-color':TIER_COLOR[item.tier]||'#8fa59a'}} role="tooltip">
+    <div className="codex-syn-popup-head">
+      <span className="codex-syn-popup-name">{item.name}</span>
+      <span className={`lab-tier codex-${item.tier||item.section}`}>{item.tier?TIER_LABEL[item.tier]:item.kind}</span>
+    </div>
+    {item.meta&&<p className="codex-aug-popup-meta">{item.meta}</p>}
+    <p className="codex-syn-popup-desc">{item.description}</p>
   </div>,document.body);
 }
 
@@ -378,6 +393,12 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
   const [error,setError]=useState(null);
   const [run,setRun]=useState(0);
   const [hud,setHud]=useState({hp:0,hpmax:1,hits:0,taken:0});
+  const [relatedTip,setRelatedTip]=useState(null);
+  useEffect(()=>{setRelatedTip(null);},[item.id]);
+  const showRelatedTip=(r,el)=>{
+    const pos=anchorLabPopup(el,290,140);
+    if(pos)setRelatedTip({item:r,pos});
+  };
   const scenes=useRef({});
   const meRef=useRef(null);
   const keysRef=useRef({});
@@ -641,9 +662,14 @@ function CodexArena({related,onSelect,item,onClose,onStep,canStep,feedback,onSav
         {related.length>0&&<LabFold id="codex-related" title="연관 증강" defaultOpen={!devTools}>
           {related.map(g=><div key={g.key} className="codex-related" role="group" aria-label={g.title}>
             <span>{g.title}</span>
-            <div>{g.items.map(r=><button key={r.id} type="button" className={`lab-ghost codex-related-${r.tier}`} title={r.description}
-              onClick={()=>commitThen(document.activeElement,()=>onSelect(r.id))}>{r.name}</button>)}</div>
+            <div>{g.items.map(r=><button key={r.id} type="button" className={`lab-ghost codex-related-${r.tier}`}
+              onMouseEnter={e=>showRelatedTip(r,e.currentTarget)}
+              onMouseLeave={()=>setRelatedTip(cur=>cur?.item?.id===r.id?null:cur)}
+              onFocus={e=>showRelatedTip(r,e.currentTarget)}
+              onBlur={()=>setRelatedTip(cur=>cur?.item?.id===r.id?null:cur)}
+              onClick={()=>{setRelatedTip(null);commitThen(document.activeElement,()=>onSelect(r.id));}}>{r.name}</button>)}</div>
           </div>)}
+          <AugmentHoverPopup item={relatedTip?.item} pos={relatedTip?.pos}/>
         </LabFold>}
         {!isAugment&&trainingPanels}
         {devTools&&<FeedbackEditor key={item.id} id={item.id} entry={feedback} onSave={onSave}/>}

@@ -1,3 +1,16 @@
+import bladedancerUrl from './assets/pixel/bladedancer.png';
+import scrapperUrl from './assets/pixel/scrapper.png';
+import gardenerUrl from './assets/pixel/gardener.png';
+import sabreSentinelUrl from './assets/pixel/sabre-sentinel.png';
+import slagWardenUrl from './assets/pixel/slag-warden.png';
+import ventKeeperUrl from './assets/pixel/vent-keeper.png';
+import sporeShepherdUrl from './assets/pixel/spore-shepherd.png';
+import gateMarshalUrl from './assets/pixel/gate-marshal.png';
+import echoDrummerUrl from './assets/pixel/echo-drummer.png';
+import galeHunterUrl from './assets/pixel/gale-hunter.png';
+import mortarHermitUrl from './assets/pixel/mortar-hermit.png';
+import plateStrikerUrl from './assets/pixel/plate-striker.png';
+import forgeTurretUrl from './assets/pixel/forge-turret.png';
 import smithUrl from './assets/pixel/smith.png';
 import bogrootUrl from './assets/pixel/bogroot.png';
 import saplingUrl from './assets/pixel/sapling.png';
@@ -155,6 +168,19 @@ Object.entries({
   smith: smithUrl,
   bogroot: bogrootUrl,
   sapling: saplingUrl,
+  slagWarden: slagWardenUrl,
+  ventKeeper: ventKeeperUrl,
+  sporeShepherd: sporeShepherdUrl,
+  gateMarshal: gateMarshalUrl,
+  echoDrummer: echoDrummerUrl,
+  galeHunter: galeHunterUrl,
+  mortarHermit: mortarHermitUrl,
+  plateStriker: plateStrikerUrl,
+  forgeTurret: forgeTurretUrl,
+  bladedancer: bladedancerUrl,
+  scrapper: scrapperUrl,
+  gardener: gardenerUrl,
+  sabreSentinel: sabreSentinelUrl,
   charger: chargerUrl, stalker: stalkerUrl, bomber: bomberUrl, spitter: spitterUrl,
   splitter: splitterUrl, mite: miteUrl,
   shellback: shellbackUrl, lancer: lancerUrl, lancerSpear: lancerSpearUrl, flea: fleaUrl,
@@ -539,39 +565,62 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
   ctx.save();ctx.rotate(-angle);paintCurrent(ctx,w,h,radius);ctx.restore();
 }
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
-const paintIgnitedSabre=(ctx,w,h,radius)=>{
-  ctx.save();ctx.shadowColor=IGNITE_NEON;ctx.shadowBlur=20;
-  paintSabre(ctx,w,h,radius);paintSabre(ctx,w,h,radius);ctx.restore();
-};
-const paintBloodSabre=(ctx,w,h,radius)=>{
-  ctx.save();ctx.shadowColor=BLOOD_NEON;ctx.shadowBlur=20;
-  paintSabre(ctx,w,h,radius);paintSabre(ctx,w,h,radius);ctx.restore();
-};
 // The glow is static, so it stays on with reduced motion.
-const currentSabre=p=>p.combatState?.bloodFuel?paintBloodSabre:p.combatState?.ignite?paintIgnitedSabre:paintSabre;
+function currentSabre(p,paint){
+  const color=p.combatState?.bloodFuel?BLOOD_NEON:p.combatState?.ignite?IGNITE_NEON:null;
+  if(!color)return paint;
+  return (ctx,w,h,radius)=>{
+    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;
+    paint(ctx,w,h,radius);paint(ctx,w,h,radius);ctx.restore();
+  };
+}
 const paintSaintSabre=(ctx,w,h,radius)=>sprite(ctx,sprites.saintSabre?'saintSabre':'sabre',-w/2,-radius-h/2,w,h);
 const paintDuelistSabre=(ctx,w,h,radius)=>sprite(ctx,'duelistSabre',-w/2,-radius-h/2,w,h);
 const DUELIST_SABRE_RGB='179,110,109';
-const paintOrb=(ctx,w,h,radius)=>{if(paintProcessedEffect(ctx,'guardianOrb',0,-radius,w*1.35))return;circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);};
+function paintOrb(ctx,w,h,radius,time,reduced){
+  if(time!=null&&paintProcessedEffect(ctx,'guardianOrbCore',0,-radius,w*1.35,time,{reduced}))return;
+  if(paintProcessedEffect(ctx,'guardianOrb',0,-radius,w*1.35))return;
+  circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);
+}
+function paintBladeArt(key,{variant,round=false}={}){
+  return (ctx,w,h,radius)=>{
+    const image=sprites[key],spec=effectArt[key];
+    if(!image?.complete||!image.naturalWidth){paintSabre(ctx,w,h,radius);return;}
+    const width=round?Math.min(h,w*2):Math.max(w,h*(image.naturalWidth/spec.frames)/image.naturalHeight);
+    const height=round?width:h;
+    sprite(ctx,key,-width/2,-radius-height/2,width,height,effectFrame(spec,0,{variant}),spec.frames);
+  };
+}
+const paintHammer=paintBladeArt('rpsWeapon',{variant:0});
+const paintGreatsword=paintBladeArt('rpsWeapon',{variant:1});
+const paintHolySword=paintBladeArt('holyLightSword');
+const paintRearWing=paintBladeArt('rearGuardWing');
+const paintSpaceShield=paintBladeArt('spaceDefenseShield');
+const paintShieldSatellite=paintBladeArt('shieldSatellite',{round:true});
+const paintShuriken=paintBladeArt('shurikenBlade',{round:true});
+const paintNunchuck=paintBladeArt('nunchuckBlade');
 function blade(ctx,p,time,reduced){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-  const paintCurrent=currentSabre(p);
-  trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paintSabre,paintCurrent);
+  const rps=p.combatState?.rps;
+  const paint=rps===0?paintHammer:rps===1?paintGreatsword:paintSabre;
+  const paintCurrent=currentSabre(p,paint);
+  trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
-  if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,reduced);
+  if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,reduced,paint);
 }
-function paintTip(ctx,angle,radius,w,h,reduced){
+function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre){
   const tip=-radius-h/2,glow=reduced?0:12;
   ctx.save();ctx.rotate(-angle);
   ctx.beginPath();ctx.rect(-w-glow,tip-glow,w*2+glow*2,h*.2+glow);ctx.clip();
   ctx.filter='sepia(1) saturate(4) hue-rotate(145deg) brightness(1.4)';
   if(glow){ctx.shadowColor='#32caff';ctx.shadowBlur=glow;}
-  paintSabre(ctx,w,h,radius);
+  paint(ctx,w,h,radius);
   ctx.restore();
 }
 // The doubleEdge back blade and orbs travel with the player.
 function extraBlades(ctx,p,time,reduced){
+  const augments=p.augments||[];
   for(const b of p.blades||[]){
     if(b.blade==='main'||b.x!=null)continue;
     if(b.ghost){
@@ -617,11 +666,15 @@ function extraBlades(ctx,p,time,reduced){
     // T-01 rainbow swords: all swords shimmer with rainbow hues (quantized for sprite cache hits).
     const isRainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
     if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-    const paint=orb?paintOrb:paintSabre;
-    const paintCurrent=orb?paint:currentSabre(p);
+    let paint=orb?paintOrb:paintSabre;
+    if(b.blade.startsWith('sk-holyCross-'))paint=paintHolySword;
+    else if(b.blade.startsWith('sk-rearWing-'))paint=paintRearWing;
+    else if(b.blade==='storm-0'&&augments.includes('shieldSatellite'))paint=paintShieldSatellite;
+    else if(b.blade.startsWith('storm-')&&augments.includes('spaceDefense'))paint=paintSpaceShield;
+    const paintCurrent=orb?(c,w,h,r)=>paintOrb(c,w,h,r,time,reduced):currentSabre(p,paint);
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
     if(isRainbow)ctx.restore();
-    if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,reduced);
+    if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,reduced,paint);
   }
 }
 function drawSpectralKnight(ctx,{r=25,faceLeft=false,filter='none',glow=null,alpha=1,chroma=false,scanlines=false,sword=null,reduced=false}={}){
@@ -944,9 +997,13 @@ function paintEffectArt(ctx,key,x,y,size,angle,alpha,frame=0,frames=1) {
 function paintProcessedEffect(ctx,key,x,y,size,age=0,options={}){
   const spec=effectArt[key];
   if(!spec)return false;
+  const frame=options.frame??effectFrame(spec,age,options);
   return paintEffectArt(ctx,key,x,y,size,options.angle||0,options.alpha??1,
-    effectFrame(spec,age,options),spec.frames);
+    frame+(options.group||0)*spec.frames,spec.frames*(spec.groups||1));
 }
+
+const CHEST_ART={gambler:'gamblerChest',mystery:'mysteryBox',vending:'vendingMachine'};
+const chestArt=orb=>CHEST_ART[orb.vending?'vending':orb.mystery?'mystery':'gambler'];
 
 function followAnchor(owner,hero,me){
   for(const p of [hero,me])if(p&&p.pos&&p.id===owner)return p.pos;
@@ -959,7 +1016,9 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
   for(const raw of sz.list||[]){
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
+    if(raw.impactAge!=null)z.impactAge=raw.impactAge+elapsed;
     if(z.left<0)continue;
+    if(z.renderOnly&&z.moving){z.x+=(z.vx||0)*elapsed;z.y+=(z.vy||0)*elapsed;}
     if(z.follow){
       // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
       // drawn, not the server's last snapshot: the local hero is the
@@ -969,6 +1028,20 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     }
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
+    if(z.renderOnly){
+      if(z.tag==='chestOpen'){
+        const key=CHEST_ART[z.variant];
+        paintProcessedEffect(ctx,key,x,y,(z.r||22)*2.5,z.age,{left:z.left,reduced});
+      }else if(z.tag==='giantBoulder'){
+        paintProcessedEffect(ctx,'giantBoulder',x,y,z.r*2.1,z.age,{reduced});
+      }else if(z.tag==='tempestSweep'){
+        paintProcessedEffect(ctx,'bladeTempest',x,y,z.r*2,z.age,{reduced,alpha:Math.min(1,z.left/120)});
+      }else if(z.tag==='giantShatterBurst'||z.tag==='activate'){
+        const key=z.tag==='giantShatterBurst'?'giantSwordShards':'magicalGirlStar';
+        paintProcessedEffect(ctx,key,x,y,z.r*2,z.age,{left:z.left,reduced});
+      }
+      continue;
+    }
     const synTint=z.skill==='synCritWave'?'255,107,107':z.skill==='synResonance'?'125,211,252':z.skill==='synSummonPulse'?'192,132,252':z.skill==='synWindWave'?'94,234,212':z.skill==='synSpeedWave'?'251,191,36':(z.skill==='synDemoEcho'||z.skill==='synDemoMega')?'251,113,133':z.skill==='synSolarPillar'?'251,146,60':(z.skill==='synDomPulse'||z.skill==='synDomBind')?'167,139,250':z.skill==='synResolveWave'?'134,239,172':z.skill==='synResolveAegis'?'253,224,71':z.skill==='synLifeWave'?'244,63,94':null;
     const own=z.owner===hero.id,tint=synTint||(z.support?'140,220,150':own?'120,230,220':'190,160,255');
     if(z.skill==='synDomBind'){
@@ -994,7 +1067,9 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       ctx.save();ctx.translate(x,y);
       ctx.fillStyle=`rgba(255,214,102,${(.32*fade).toFixed(3)})`;ctx.beginPath();ctx.arc(0,0,rad*(.45+.55*u),0,TAU);ctx.fill();
       ctx.strokeStyle=`rgba(${tint},${(.9*fade).toFixed(3)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,rad,0,TAU);ctx.stroke();
-      ctx.fillStyle=`rgba(255,244,196,${(.45*fade).toFixed(3)})`;ctx.fillRect(-rad*.28,-rad*1.6,rad*.56,rad*1.6);
+      if(!paintProcessedEffect(ctx,'solarPillar',0,-rad*.75,rad*2,z.age,{left:z.left,reduced})){
+        ctx.fillStyle=`rgba(255,244,196,${(.45*fade).toFixed(3)})`;ctx.fillRect(-rad*.28,-rad*1.6,rad*.56,rad*1.6);
+      }
       ctx.restore();continue;
     }
     if(z.tag==='lob'&&z.castX!=null){
@@ -1122,6 +1197,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
 // Blades that stand apart from the player: mirror clones, turrets, the
 // boomerang. `origin` is the world point at the centre of the view.
 function drawDetachedBlades(ctx,me,origin,size,time,reduced){
+  const augments=me.augments||[];
   for(const c of me.blades||[]){
     if(c.x==null)continue;
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
@@ -1163,16 +1239,27 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
       }
       sprite(ctx,'turretBase',-20,-20,40,40);
     }
-    trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paintSabre);
+    const paint=c.blade==='sk-nunchuck-0'?paintNunchuck
+      : kind==='storm'&&c.sw_r===-me.r&&augments.includes('shurikenForm')?paintShuriken
+      : c.blade==='storm-0'&&augments.includes('shieldSatellite')?paintShieldSatellite
+      : kind==='storm'&&augments.includes('spaceDefense')?paintSpaceShield:paintSabre;
+    trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paint);
     if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
     ctx.restore();
   }
 }
 function hazardSprite(h,reduced){
-  const frame=hazardFrame(h.art,-h.armIn,h.left,reduced);
   const key=`${h.art}Animation`;
-  const image=sprites[key];
-  if(frame!==null&&image?.complete&&image.naturalWidth)return {key,frame,frames:HAZARD_FRAME_COUNTS[h.art]};
+  const image=sprites[key],spec=effectArt[key],age=-h.armIn;
+  if(image?.complete&&image.naturalWidth){
+    if(spec){
+      const matchLifetime=h.art==='forgeSlam'||h.art==='burrowStrike';
+      const frame=effectFrame(spec,age,{reduced,left:matchLifetime?h.left:undefined});
+      return {key,frame,frames:spec.frames};
+    }
+    const frame=hazardFrame(h.art,age,h.left,reduced);
+    if(frame!==null)return {key,frame,frames:HAZARD_FRAME_COUNTS[h.art]};
+  }
   return {key:h.art,frame:0,frames:1};
 }
 
@@ -1206,7 +1293,7 @@ function drawHazardArt(ctx,h,reduced){
   if(line){
     const count=Math.ceil(h.length/(rhythm?200:h.width*3));
     const span=h.length/count;
-    for(let i=0;i<count;i++)sprite(ctx,h.art,i*span,-h.width/2,span,h.width);
+    for(let i=0;i<count;i++)sprite(ctx,key,i*span,-h.width/2,span,h.width,frame,frames);
   }else if(trap){
     const age=Math.max(0,-h.armIn);
     const pop=reduced||age>=220?1:age<120?.35+(age/120)*.85:1.2-((age-120)/100)*.2;
@@ -1254,7 +1341,7 @@ function drawHazardAccents(ctx,h,radius,reduced){
       const angle=i*TAU/8;
       const progress=reduced?.6:((age/690+i*.23)%1);
       const distance=h.r*(.2+.7*progress);
-      paintEffectArt(ctx,h.art,Math.cos(angle)*distance,Math.sin(angle)*distance,h.r*.31,angle,.32+.43*Math.sin(Math.PI*progress));
+      paintEffectArt(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,h.r*.31,angle,.32+.43*Math.sin(Math.PI*progress),frame,frames);
     }
   }else if(h.kind==='line'){
     ctx.rotate(h.angle);
@@ -1262,7 +1349,7 @@ function drawHazardAccents(ctx,h,radius,reduced){
     for(let i=0;i<3;i++){
       const fraction=reduced?(i+1)/4:progress-i*.135;
       if(fraction<0)continue;
-      paintEffectArt(ctx,h.art,h.length*fraction,(i-1)*h.width*.18,h.width*1.65,0,.9-i*.19);
+      paintEffectArt(ctx,key,h.length*fraction,(i-1)*h.width*.18,h.width*1.65,0,.9-i*.19,frame,frames);
     }
   }
   ctx.restore();
@@ -1566,6 +1653,7 @@ const PROJECTILE_ART = {
   glass: 'glassShot', feather: 'featherShot',
   spit: 'spitShot', spitRed: 'spitRedShot', lantern: 'lanternShot', mud: 'mudShot',
   frost: 'frostShot', spark: 'sparkShot', cannonball: 'cannonballShot',
+  slag: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
 function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
@@ -1579,7 +1667,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
       ctx.strokeStyle=trail;ctx.lineWidth=r*.65;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,r*3);ctx.stroke();
     }
-    paintOrb(ctx,r*2,r*2,0);
+    paintOrb(ctx,r*2,r*2,0,time,reduced);
     ctx.restore();return;
   }
   const art=PROJECTILE_ART[shot.kind];
@@ -1702,7 +1790,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
   if (x < -400 || x > size.width+400 || y < -400 || y > size.height+400) return;
-  if (e.type === 'spinner') {
+  if (e.type === 'spinner'&&!e.snowmanLeft) {
     actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r:54,sw_w:22,sw_h:95}, false, x, y, time, reduced);
     return;
   }
@@ -1724,7 +1812,24 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
       ctx.restore();
     }
   }
-  if(e.sealLeft>0)paintProcessedEffect(ctx,'bloodSeal',x,y-e.r-14,32);
+  const marks=[];
+  if(e.sealLeft>0)marks.push(['bloodSeal',32,0]);
+  if(e.magnetizedLeft>0)marks.push(['magnetMark',25,time]);
+  if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
+  if(e.infightingLeft>0)marks.push(['infightingMark',25,time]);
+  if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
+  for(let i=0;i<marks.length;i++){
+    const [key,extent,age]=marks[i];
+    paintProcessedEffect(ctx,key,x+(i-(marks.length-1)/2)*23,y-e.r-15,extent,age,{reduced});
+  }
+  const motionAngle=Math.atan2(e.vy||0,e.vx||0);
+  if((e.type==='railRavager'&&e.phase==='charge')||(e.type==='railCrawler'&&e.phase==='run')){
+    paintProcessedEffect(ctx,'railChargeSparks',x-Math.cos(motionAngle)*e.r,y-Math.sin(motionAngle)*e.r,e.r*2.1,time,
+      {angle:motionAngle+Math.PI,reduced});
+  }else if(e.type==='galeHunter'&&e.phase==='glide'){
+    paintProcessedEffect(ctx,'windWispAnimation',x-Math.cos(motionAngle)*e.r,y-Math.sin(motionAngle)*e.r,e.r*2.4,time,
+      {angle:motionAngle,reduced,alpha:.8});
+  }
   if(e.prey){
     ctx.save();ctx.translate(x,y);
     const pulse=reduced?0:Math.sin(time/160)*2.5,rr=e.r+9+pulse;
@@ -1752,6 +1857,19 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
       const hx=px+(e.side||(x<px?-1:1))*p.r*.85,hy=py-p.r*.25;
       ctx.save();ctx.strokeStyle='#d6c9b4cc';ctx.lineWidth=1.6;
       ctx.beginPath();ctx.moveTo(x,y+e.r*.4);ctx.quadraticCurveTo((x+hx)/2,(y+hy)/2+6,hx,hy);ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if(e.type==='knot'&&e.parentId){
+    const p=renderEnemyById.get(e.parentId);
+    if(p){
+      const px=size.width/2+p.x-me.pos.x,py=size.height/2+p.y-me.pos.y;
+      const mx=(x+px)/2-(py-y)*.12,my=(y+py)/2+(px-x)*.12;
+      ctx.save();ctx.lineCap='round';
+      ctx.strokeStyle='#3e5235cc';ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(mx,my,x,y);ctx.stroke();
+      ctx.strokeStyle='#88b848aa';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(mx,my,x,y);ctx.stroke();
       ctx.restore();
     }
   }
@@ -1866,6 +1984,20 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     }
     for(let i=0;i<3;i++)circle(ctx,(i-1)*12,-e.r-12,4,!cooled&&i<h?'#ff9e3a':'rgba(30,20,16,.65)',!cooled&&i<h?'#ffe6a0':'#665040',1.4);
   }
+  if(e.type==='rootcrown'){
+    if(e.armor>0&&e.armor<1){
+      const pct=Math.round((1-e.armor)*100);
+      ctx.save();
+      ctx.font='700 11px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle='#1e1b24cc';ctx.strokeStyle='#88b848';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.roundRect(-22,-e.r-22,44,18,6);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#d8f2a0';ctx.fillText(`-${pct}%`,0,-e.r-13);
+      ctx.restore();
+    }else if(e.armor>1){
+      const beat=reduced?1:.75+.25*Math.sin(time/110);
+      circle(ctx,0,0,e.r*.28*beat,'#c84b6bcc','#ffd88a',1.8);
+    }
+  }
   if(e.type==='shellback'&&e.guarding){
     const f=e.facing||0,flash=!!e.blockFlash;
     ctx.save();
@@ -1921,12 +2053,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
   else if(e.burnUntil>nowWall){const b=reduced?'1.10':(1.1+.15*Math.round(Math.sin(time/80)*2)/2).toFixed(2);ctx.filter=`sepia(1) saturate(3) hue-rotate(-20deg) brightness(${b})`;}
   else if(e.exhausted||e.exhaustUntil>nowWall)ctx.filter='grayscale(.7) brightness(.8)';
   const drawn=enemySpriteExtent(art,e.r);
-  if(e.type==='drum'){
+  const snowman=e.snowmanLeft>0&&paintProcessedEffect(ctx,'snowmanRoll',0,0,drawn*2,time,{reduced});
+  if(!snowman&&e.type==='drum'){
     const beat=reduced?1:1+.08*Math.sin(time/110+(e.seed||0));
     circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);
     circle(ctx,0,0,e.r*.62*beat,'#f2dfb0','#c68a3c',1.5);
-  }else{
-    sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.22:0),-drawn,drawn*2,drawn*2);
+  }else if(!snowman){
+    const dancing=e.type==='bladedancer'&&e.bladeDanceLeft>0
+      &&paintProcessedEffect(ctx,'bladedancerDance',0,0,drawn*2,e.bladeDanceAge||0,{left:e.bladeDanceLeft,reduced});
+    if(!dancing)sprite(ctx,sprites[art] ? art : 'enemy',-drawn-(e.type==='duelist'?drawn*.22:0),-drawn,drawn*2,drawn*2);
     if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
       ctx.save();ctx.globalAlpha*=.48;
       spriteSilhouette(ctx,'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff');
@@ -1935,13 +2070,12 @@ function drawEnemy(ctx, raw, me, size, time, reduced) {
     if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.12,-drawn*.68,drawn*1.22,drawn*1.22);
   }
   ctx.restore();ctx.globalAlpha=1;
+  if(e.superconductContactLeft>0){
+    const duration=effectArt.elementalReaction.duration;
+    paintProcessedEffect(ctx,'elementalReaction',0,0,e.r*2.5,duration-e.superconductContactLeft,{group:2,reduced});
+  }
   // Vulnerable windows read the same everywhere: a gold ring (lantern uses a closed shield instead).
   if(e.type!=='lantern'&&(e.armor>1||e.phase==='core'))circle(ctx,0,0,e.r+5,null,'#ffd88a99',2);
-  if(e.commandMarked){
-    const my=-e.r-14;
-    ctx.strokeStyle='#d8b4fe';ctx.lineWidth=2;ctx.beginPath();
-    ctx.moveTo(-6,my-4);ctx.lineTo(0,my+2);ctx.lineTo(6,my-4);ctx.stroke();
-  }
   if(e.overheated){
     const pulse=reduced?0:Math.sin(time/90)*1.5;
     circle(ctx,0,0,e.r+4+pulse,'rgba(251,146,60,.12)','rgba(251,146,60,.85)',2);
@@ -1982,6 +2116,8 @@ function feedback(ctx,camera,width,height,time,reduced){
       critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],slam:['gatekeeperSlam',520,500],burn:['localFlame',36,300],blink:['blinkRift',72,360]};
     const art=fxArt[fx.type];
     if(art&&elapsed<art[2])paintProcessedEffect(ctx,art[0],x,y,art[1],elapsed,{left:art[2]-elapsed,reduced});
+    const deflect=fx.type==='deflect'&&elapsed<effectArt.deflectImpact.duration
+      &&paintProcessedEffect(ctx,'deflectImpact',x,y,46,elapsed,{angle:fx.seed,reduced});
     if(fx.type==='heal'&&elapsed<400){
       for(let i=0;i<(reduced?1:3);i++)paintProcessedEffect(ctx,'healingMote',x+(i-1)*12,y-(reduced?8:elapsed/22)-i*5,20,elapsed,{reduced});
     }
@@ -2035,7 +2171,7 @@ function feedback(ctx,camera,width,height,time,reduced){
         for(let i=1;i<6;i++)ctx.lineTo(x+Math.sin(fx.seed*9+i*2.1)*12,y-260+i*52);
         ctx.stroke();
       }
-      if(fx.type==='deflect'&&elapsed<250){
+      if(fx.type==='deflect'&&!deflect&&elapsed<effectArt.deflectImpact.duration){
         if(!paintEffectArt(ctx,'impact',x,y,32,fx.seed,1-elapsed/250)){
           ctx.save();ctx.translate(x,y);ctx.rotate(fx.seed);ctx.fillStyle='#fff6d8';ctx.fillRect(-14,-1.5,28,3);ctx.restore();
         }
@@ -2083,6 +2219,19 @@ function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced) {
       ctx.fillRect(Math.round(Math.cos(angle) * distance), Math.round(Math.sin(angle) * distance - 12 * progress), side, side);
     }
   }
+  ctx.restore();
+}
+
+function drawChest(ctx,orb,x,y,time,reduced){
+  const bob=reduced?0:Math.sin(time/260)*2;
+  if(paintProcessedEffect(ctx,chestArt(orb),x,y+bob,(orb.r||22)*2.5,0,{frame:0}))return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(240, 195, 106, 0.22)';
+  ctx.beginPath();ctx.arc(x, y + bob, 24, 0, Math.PI * 2);ctx.fill();
+  ctx.fillStyle = '#b9822f';ctx.fillRect(x - 15, y - 9 + bob, 30, 20);
+  ctx.fillStyle = '#e8bc3d';ctx.fillRect(x - 15, y - 9 + bob, 30, 7);
+  ctx.fillStyle = '#4a2f12';ctx.fillRect(x - 3, y - 3 + bob, 6, 8);
+  ctx.lineWidth = 2;ctx.strokeStyle = '#4a2f12';ctx.strokeRect(x - 15, y - 9 + bob, 30, 20);
   ctx.restore();
 }
 
@@ -2141,15 +2290,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         ctx.fillStyle = '#e8fff0';ctx.fillRect(x - 1.5, y - r * .55, 3, r * 1.1);ctx.fillRect(x - r * .55, y - 1.5, r * 1.1, 3);
         ctx.restore();
       } else if (orb.kind === 'chest') {
-        const bob = reduced ? 0 : Math.sin(time / 260) * 2;
-        ctx.save();
-        ctx.fillStyle = 'rgba(240, 195, 106, 0.22)';
-        ctx.beginPath();ctx.arc(x, y + bob, 24, 0, Math.PI * 2);ctx.fill();
-        ctx.fillStyle = '#b9822f';ctx.fillRect(x - 15, y - 9 + bob, 30, 20);
-        ctx.fillStyle = '#e8bc3d';ctx.fillRect(x - 15, y - 9 + bob, 30, 7);
-        ctx.fillStyle = '#4a2f12';ctx.fillRect(x - 3, y - 3 + bob, 6, 8);
-        ctx.lineWidth = 2;ctx.strokeStyle = '#4a2f12';ctx.strokeRect(x - 15, y - 9 + bob, 30, 20);
-        ctx.restore();
+        drawChest(ctx,orb,x,y,time,reduced);
       } else {
         // Elite and large enemies carry explicit reward appearance independent of XP.
         crystal(ctx, x, y, orb.xp, time, reduced, orb.id, ORB_ART[orb.kind]||'xp-chip', ORB_HEIGHT[orb.kind]||KILL_ORB_HEIGHT);
@@ -2328,6 +2469,9 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   for(let gy=Math.floor((cy-world.height/2)/80)*80;gy<cy+world.height/2;gy+=80){const y=world.height/2+gy-cy;ctx.moveTo(0,y);ctx.lineTo(world.width,y);}
   ctx.stroke();
   const fxReduced=reduced||simple;
+  for(const orb of scene.orbs||[]){
+    if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
+  }
   drawHazards(ctx,me,world,time,fxReduced,{list:scene.hazards||[],at:at+delay});
   // Skill areas, walls and decoys from the server skill engine (codex tabs).
   if(scene.skillZones?.length||scene.walls?.length||scene.decoys?.length)

@@ -251,12 +251,12 @@ function healFactor(player,mod) {
 // AI bookkeeping the client never reads (timers, internal targets, movement
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
-const SERVER_ONLY=new Set(['waveCast','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+const SERVER_ONLY=new Set(['waveCast','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'staggerUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
-  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock']);
+  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock','infightUntil','infightBy','infightHitAt','bladeDanceAt','bladeDanceUntil']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
@@ -411,6 +411,9 @@ class EnemyArena {
     const part=this.spawn(null,type,now,at,parent.level);
     part.parentId=parent.id;part.part=true;part.xp=0;part.power=parent.power;
     return part;
+  }
+  bossPartHp(parent,baseHp){
+    return Math.max(1,Math.round(baseHp*threatScale(parent.level).eliteHp*this.enemyHpScale));
   }
   trailPoint(playerId,at){
     const trail=this.trails.get(playerId);
@@ -683,8 +686,13 @@ class EnemyArena {
   onKilled(e,credit,now,info={}) {
     if (credit) this.isolationKill(e,credit,now);
     // Unfired attacks die with their owner; its parts collapse with it.
-    this.cancelHazards(e.id, e.type==='bell' ? ()=>true : undefined);
+    this.cancelHazards(e.id, (e.type==='bell'||e.type==='rootcrown'||e.type==='knot') ? ()=>true : undefined);
     for (const other of this.enemies) if (other.parentId===e.id&&other.hp>0&&!other.keepAfterParent) {other.hp=0;other.silent=true;}
+    if (e.type==='rootcrown') {
+      for (const other of this.enemies) if (other.summonerId===e.id&&other.hp>0) {other.hp=0;other.silent=true;}
+      for (const s of this.projectiles) if (s.sourceId===e.id) s.until=0;
+      for (const h of this.hazards) if (h.parentBossId===e.id) h.until=0;
+    }
     if (e.part) {
       const parent=this.byId(e.parentId);
       this.batch21Part(e,parent,credit,now);
@@ -839,7 +847,7 @@ class EnemyArena {
   }
   // Exhausted enemies hit softer.
   outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1));}
-  burn(e,by,damage,now,duration=3000) {
+  burn(e,by,damage,now,duration=3000,fromStatus=false) {
     if (e.burnUntil>now&&now>=(e.igniteBurstAt||0)) {
       const caster=by&&this.playerInfo.get(by);
       if (caster&&modifiers(caster.augments).own.igniteBurst) {
@@ -851,6 +859,7 @@ class EnemyArena {
     }
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
     e.burnUntil=now+duration;e.burnBy=by;e.burnDamage=Math.max(1,damage);e.emberGen=0;
+    if (!fromStatus&&by) this.batch21Status(e,{burn:true},now,by);
   }
   // A spent orb starts a shared refill timer for all missing slots.
   orbState(state,mod,now) {
@@ -1545,7 +1554,11 @@ class EnemyArena {
       // Seeds and frost orbs that land unswatted become hazards where they land.
       if (s.land&&s.owner==='enemy'&&s.until>0&&now+50>=s.until) {
         const l=s.land,src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType};
-        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,trap:l.trap,effect:l.effect,force:l.force,frost:l.frost,art:l.art});
+        if (l.maxTraps) {
+          const active=this.hazards.filter(h=>h.sourceId===src.id&&h.art===l.art&&h.until>now);
+          if (active.length>=l.maxTraps) active[0].until=0;
+        }
+        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,trap:l.trap,root:l.root,noIframes:l.noIframes,effect:l.effect,force:l.force,frost:l.frost,art:l.art});
         s.until=0;continue;
       }
       if (s.owner==='enemy') {
@@ -1958,7 +1971,15 @@ class EnemyArena {
       const resonant=satellite&&resonance&&now<resonance.until&&!resonance.used.has(local);
       if (resonant) resonance.used.add(local);
       const prism=sword&&blade==='main'&&mod.own.rainbowPrismBlade?this.batch20Prism(mod,this.sk(ownerState),pose,hitTarget,now):-1;
-      const crit=!mod.own.steadyDeal&&(guaranteed||shadowed||prism===0||chase||resonant||(critChance>0&&this.random()<critChance));
+      const ownerSk=mod.own.teleportStrike&&main?this.sk(ownerState):null;
+      const tpStrike=!!(ownerSk&&now>=(ownerSk.tpAt||0)&&e.hp>0);
+      if (tpStrike) {
+        const v=V.teleportStrike,d=Math.hypot(e.x-player.x,e.y-player.y)||1,go=e.r+(player.r||25)+v.behindGap;
+        ownerSk.tpAt=now+v.intervalMs;
+        factor*=v.power;
+        this.playerCorrections.push({id,dx:e.x+(e.x-player.x)/d*go-player.x,dy:e.y+(e.y-player.y)/d*go-player.y,dvx:0,dvy:0});
+      }
+      const crit=!mod.own.steadyDeal&&(guaranteed||shadowed||prism===0||chase||resonant||tpStrike||(critChance>0&&this.random()<critChance));
       if (crit) {
         const excessCrit=Math.max(0,critChance-1);
         const synFocus=mod.synergy?.crit>=4&&now<(ownerState.sk?.critFocusUntil||0)?(mod.synergy.crit>=9?1.8:1.3):1;
@@ -2515,10 +2536,14 @@ class EnemyArena {
     if (now<(e.exhaustUntil||0)) row.exhausted=true;
     if (now<(e.commandMarkUntil||0)) row.commandMarked=true;
     const remaining=until=>Math.max(0,Math.round(until-now));
+    if (e.infightUntil>now&&!e.tier) row.infightingLeft=remaining(e.infightUntil);
+    if (e.type==='bladedancer'&&e.bladeDanceUntil>now) {
+      row.bladeDanceLeft=remaining(e.bladeDanceUntil);
+      row.bladeDanceAge=Math.max(0,Math.round(now-e.bladeDanceAt));
+    }
     if (e.magUntil>now) row.magnetizedLeft=remaining(e.magUntil);
     if (e.guardBrokenUntil>now) row.guardBrokenLeft=remaining(e.guardBrokenUntil);
     if (e.bossStaggerUntil>now) row.bossStaggerLeft=remaining(e.bossStaggerUntil);
-    if (e.superconductUntil>now) row.superconductLeft=remaining(e.superconductUntil);
     if (e.superconductContactUntil>now) row.superconductContactLeft=remaining(e.superconductContactUntil);
     if (e.snowman&&e.snowman.until>now) row.snowmanLeft=remaining(e.snowman.until);
     const staggerStarts=[];
@@ -2556,7 +2581,7 @@ class EnemyArena {
       // Player skill areas, drawn in the owner's colours (timing relative).
       skillZones:this.zones.filter(z=>z.power>0||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
-        mine:!!z.mine,moving:!!(z.flight&&!z.landed),landed:!!z.landed,flightProgress:z.flight?Math.max(0,Math.min(1,z.flight.traveled/Math.max(1,z.flight.range))):undefined,
+        mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,
         echo:z.echo||null,follow:z.follow&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.tag==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;return row;})
         .concat((this.boulders||[]).map((b,i)=>{const v=V.giantBoulder;return {id:`boulder-${b.id||i}`,owner:b.owner,skill:'giantBoulder',kind:'circle',tag:'giantBoulder',renderOnly:1,x:wire(b.x),y:wire(b.y),r:v.radius,moving:1,vx:wire(b.dx*v.speed/1000),vy:wire(b.dy*v.speed/1000),age:Math.max(0,Math.round(now-(b.born||now))),left:Math.max(0,Math.round((v.range-b.traveled)/v.speed*1000))};}))
         .concat((this.renderZones||[]).filter(z=>z.until>now).map(z=>compactObj({id:z.id,owner:z.owner,skill:z.skill,kind:z.kind||'circle',tag:z.tag,renderOnly:1,x:z.x,y:z.y,r:z.r,age:Math.max(0,Math.round(now-z.born)),left:Math.max(0,Math.round(z.until-now)),variant:z.variant})))

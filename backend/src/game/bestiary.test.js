@@ -406,7 +406,7 @@ test('duelist cycles through sword techniques without record phase',()=>{
   assert.equal(a.state(2350).projectiles.filter(s=>s.kind==='sabreWave'&&s.red).length,3,'tech 2: clients receive all three red blade waves');
 });
 
-test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; rootcrown has 60-deg wave, push, and knot root lines',()=>{
+test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; rootcrown rework patterns, expose, seeds, and phase 2',()=>{
   const a=quiet(),p=player();
   const al=a.spawn(p,'alchemist',1000,{x:250,y:0});al.nextSpecial=0;al.nextAttack=Infinity;
   for(let t=1050;t<=1900;t+=120)a.step([p],t);
@@ -418,19 +418,56 @@ test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; 
   assert.equal(ss.sword.dual,true,'enraged swordsaint wields dual blades');
   assert.ok(Math.abs(ss.angularVelocity)>=2.4,'faster blade rotation');
 
-  const rc=a.spawn(p,'rootcrown',3000,{x:300,y:0});rc.nextAttack=0;rc.nextSpecial=Infinity;
+  const rc=a.spawn(p,'rootcrown',3000,{x:300,y:0},15);rc.nextAttack=0;rc.nextSpecial=Infinity;
   a.step([p],3050);
-  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.blast).length,21,'pattern 0: 3x7 60-deg wave');
-  assert.equal(a.state(3050).hazards.filter(h=>h.art==='rootBurst'&&h.r===42&&h.armIn>0).length,21);
+  const knots=a.enemies.filter(o=>o.parentId===rc.id&&o.type==='knot'&&o.hp>0);
+  assert.equal(knots.length,3,'spawns 3 knots');
+  assert.ok(Math.abs(Math.hypot(knots[0].x-rc.x,knots[0].y-rc.y)-260)<2,'knots at radius 260');
+  assert.equal(rc.armor,0.4,'3 knots give 0.4 armor');
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.kind==='line'&&h.art==='rootStrand').length,3,'pattern 0: 3-way 30-deg line wave');
+
   rc.nextAttack=3100;a.hazards=[];
   a.step([p],3100);
-  assert.ok(a.hazards.some(h=>h.sourceId===rc.id&&h.effect==='push'),'pattern 1: push wave');
-  const knot=a.enemies.find(o=>o.parentId===rc.id&&o.type==='knot');
-  knot.nextAttack=0;a.step([p],3150);
-  assert.ok(a.hazards.some(h=>h.sourceId===knot.id&&h.effect==='slow'),'knot fires rooting line');
-  assert.ok(a.state(3150).hazards.some(h=>h.art==='rootStrand'&&h.kind==='line'&&h.length===240));
-  rc.nextAttack=3200;a.hazards=[];a.step([p],3200);
-  assert.equal(a.state(3200).hazards.filter(h=>h.art==='rootBog'&&h.effect==='slow'&&!h.harmful).length,3);
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.art==='rootBog').length,1,'pattern 1: rot swamp');
+  const seeds=a.projectiles.filter(s=>s.sourceId===rc.id&&s.kind==='seed');
+  assert.equal(seeds.length,3,'pattern 1: 3 swattable thorn seeds');
+  assert.ok(seeds.every(s=>s.swattable),'seeds are swattable');
+  a.clearShot(seeds[0],p._id,3110);
+  assert.equal(a.projectiles.filter(s=>s.sourceId===rc.id&&s.kind==='seed').length,2,'swatting seed removes it before landing');
+
+  const k0=knots[0];
+  k0.nextAttack=0;a.step([p],3150);
+  assert.ok(a.hazards.some(h=>h.sourceId===k0.id&&h.rootTether&&h.length===480),'knot fires 480px root tether');
+
+  // Armor scaling & expose/regrow
+  a.damageEnemy(knots[0],9999,p._id,{},3160);
+  a.step([p],3170);
+  assert.equal(rc.armor,0.6,'2 knots give 0.6 armor');
+  a.damageEnemy(knots[1],9999,p._id,{},3180);
+  a.step([p],3190);
+  assert.equal(rc.armor,0.8,'1 knot gives 0.8 armor');
+  rc.hp=Math.round(rc.hpmax*.4);
+  a.damageEnemy(knots[2],9999,p._id,{},3200);
+  assert.ok(a.enemies.filter(o=>o.parentId===rc.id&&o.type==='mite'&&o.hp>0).length===2,'phase 2 knot kill spawns 2 mites');
+  assert.ok(a.hazards.some(h=>h.sourceId===rc.id&&h.art==='sporeBurst'&&h.r===110),'phase 2 knot kill spawns spore burst');
+  a.step([p],3210);
+  assert.equal(rc.armor,1.6,'0 knots exposes core to 1.6');
+  assert.ok(rc.exposedUntil>3210,'exposed for 5s');
+  a.step([p],12220);
+  assert.equal(a.enemies.filter(o=>o.parentId===rc.id&&o.type==='knot'&&o.hp>0).length,3,'knots regrow after 9s');
+
+  // Phase 2 targeted root path 2 lines
+  rc.nextAttack=12300;a.hazards=[];
+  rc.pattern=1;
+  a.step([p],12300);
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.art==='rootBurst').length,6,'first root path line');
+  a.step([p],12760);
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.art==='rootBurst').length,12,'phase 2 second root path line after 450ms');
+
+  // Death cleanup
+  a.damageEnemy(rc,999999,p._id,{},12800);
+  assert.equal(a.enemies.filter(o=>(o.parentId===rc.id||o.summonerId===rc.id)&&o.hp>0).length,0,'all knots/summons cleared on boss death');
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id||h.parentBossId===rc.id).length,0,'all boss hazards cleared on death');
 });
 
 test('forge exposes heat and faster patterns; stormray fires swattable homing feathers and infinite standard shots',()=>{

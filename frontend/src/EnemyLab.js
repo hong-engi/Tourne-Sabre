@@ -9,7 +9,7 @@ import {bindGameInput,LAB_CODES} from './input';
 import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
-import {LabIcon, LabIconButton, LabNavigation, LabSearch, LabToggle} from './LabControls';
+import {LabIconButton, LabNavigation, LabSearch, LabToggle} from './LabControls';
 import CodexLab from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
 import {groupEnemies, themeOf} from './enemyThemes';
@@ -24,7 +24,6 @@ const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed',
 
 export const SECTIONS=[['enemy','몬스터'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어']];
 const PUBLIC_SECTIONS=SECTIONS.filter(([k])=>k!=='augmentIdea');
-const SECTION_ICONS={enemy:'monster',skill:'sword',spell:'spell',augment:'gem',augmentIdea:'idea'};
 export const sectionFromUrl=(search,devTools=FEEDBACK_ENABLED)=>{
   const t=new URLSearchParams(search).get('tab');
   const list=devTools?SECTIONS:PUBLIC_SECTIONS;
@@ -354,12 +353,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
 
   return <div className="lab">
     <header className="lab-header">
-      <h1 className="lab-brand"><LabIcon name="book"/>도감</h1>
+      <h1>도감</h1>
       <nav className="lab-sections" role="tablist" aria-label="도감 종류">
         {sections.map(([k,l])=><button key={k} role="tab" aria-selected={section===k} className={section===k?'on':''}
-          onClick={()=>openSection(k)}><LabIcon name={SECTION_ICONS[k]}/>{l}</button>)}
+          onClick={()=>openSection(k)}>{l}</button>)}
       </nav>
-      <a className="lab-icon-button lab-back" href={window.location.pathname} aria-label="게임으로" title="게임으로"><LabIcon name="enter"/></a>
+      <a className="lab-back" href={window.location.pathname}>게임으로</a>
     </header>
     {devTools&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
     <div className="lab-main">

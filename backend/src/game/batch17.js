@@ -161,7 +161,6 @@ const methods={
           this.playerCorrections.push({id:b.owner,dx:b.dx*v.selfPush*.4,dy:b.dy*v.selfPush*.4,dvx:0,dvy:0});
         }
         if (now-b.lastFx>=150) {b.lastFx=now;this.boom(b.owner,'giantBoulder',{x:b.x,y:b.y},v.radius,0,now,{tag:'boulder',until:now+250});}
-        if (b.traveled>=v.range) this.addRenderZone('giantShatter','boulderBreak',{x:b.x,y:b.y},now,420,{owner:b.owner,r:v.radius});
         return b.traveled<v.range;
       });
     }
@@ -179,23 +178,19 @@ const methods={
       const v=V.spaceSlash,a=this.random()*Math.PI;
       this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'spaceSlash',tag:'rift',shape:'line',x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2,angle:a,len:v.len,w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,ticksLeft:1,until:now+v.delayMs+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true,warn:true});
     }
-    if (own.teleportStrike&&now>=(sk.tpAt||0)&&e.hp>0) {
-      const v=V.teleportStrike,d=near(e,player)||1,go=e.r+(player.r||25)+v.behindGap;
-      sk.tpAt=now+v.intervalMs;
-      this.playerCorrections.push({id,dx:e.x+(e.x-player.x)/d*go-player.x,dy:e.y+(e.y-player.y)/d*go-player.y,dvx:0,dvy:0});
-      ctx.extra+=v.power*mod.critDamage;
-    }
+  },
+  tryTimeLoop(player,id,sk,mod,now){
+    if (!mod.own.timeLoop||!sk.m17||!sk.m17.loop||now>=sk.m17.loop.until||!this.icd(sk,'timeLoop',V.timeLoop.intervalMs,now)) return;
+    const l=sk.m17.loop;
+    sk.m17.loop=null;
+    this.playerCorrections.push({id,dx:l.x-player.x,dy:l.y-player.y,dvx:0,dvy:0});
+    if (l.hp>player.hp) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(l.hp-player.hp);
   },
   // Skill and spell casts; ctx is the castSkill context.
   batch17Cast(ctx,spellId){
     const {player,id,sk,now,mod}=ctx,own=mod.own,isQ=QWER.has(spellId);
     if (own.godParry&&rules.MOVERS.includes(spellId)) sk.parryUntil=now+700;
-    if (own.timeLoop&&!isQ&&sk.m17&&sk.m17.loop&&now<sk.m17.loop.until&&this.icd(sk,'timeLoop',V.timeLoop.intervalMs,now)) {
-      const l=sk.m17.loop;
-      sk.m17.loop=null;
-      this.playerCorrections.push({id,dx:l.x-player.x,dy:l.y-player.y,dvx:0,dvy:0});
-      if (l.hp>player.hp) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(l.hp-player.hp);
-    }
+    if (!isQ) this.tryTimeLoop(player,id,sk,mod,now);
     if (!isQ||ctx.copy) return;
     if (own.sonicBlast&&this.icd(sk,'sonicBlast',V.sonicBlast.icdMs,now)) {
       const v=V.sonicBlast;
@@ -239,11 +234,31 @@ const methods={
     sk.refunds.push({allSkills:true,pct:1});
     sk.flags.resetAll=1;
   },
-  mysteryBox(p){
-    const sk=this.sk(this.combatState(String(p._id),p.lv||1));
-    const spells=rules.validSpells(p.spells).filter(id=>SPELLS.some(s=>s.id===id));
-    if (!spells.length) return;
-    sk.flags.mystery=Array.from({length:V.mysteryBoxAddict.count},()=>spells[Math.floor(this.random()*spells.length)]);
+  mysteryBox(p,now=this.lastTime||Date.now()){
+    const id=String(p._id),state=this.combatState(id,p.lv||1),sk=this.sk(state),mod=modifiers(p.augments);
+    const pool=SPELLS.filter(s=>!(s.pveOnly&&this.mode==='pvp'));
+    if (!pool.length) return;
+    const picks=[];
+    while (picks.length<V.mysteryBoxAddict.count&&pool.length) picks.push(pool.splice(Math.floor(this.random()*pool.length),1)[0]);
+    const t=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<700).sort((a,b)=>near(a,p)-near(b,p))[0],d=t?near(t,p)||1:1;
+    const dx=t?(t.x-p.x)/d:0,dy=t?(t.y-p.y)/d:-1,clientPicks=[];
+    for (const spell of picks) {
+      if (spell.id==='barrier') {
+        const duration=spell.duration*(mod.own.barrierReflector?V.barrierReflector.durationScale:1);
+        this.giveShield({sk,player:p,now},spell.amount*H(p),duration);
+        if (mod.own.barrierReflector) p.reflectUntil=Math.max(p.reflectUntil||0,now+duration);
+        this.spellHooks(p,'barrier',now);
+      } else if (['heal','ignite','exhaust','smite'].includes(spell.id)) {
+        this.castSpell(p,spell.id,now);
+      } else if (rules.specFor(spell.id)) {
+        sk.rouletteNow=spell.id;
+        this.castSkill(p,state,mod,{kind:'cast',id:spell.id,x:p.x,y:p.y,ox:p.x,oy:p.y,dx,dy,copy:true},now);
+        sk.rouletteNow=null;
+      } else {
+        clientPicks.push(spell.id);
+      }
+    }
+    if (clientPicks.length) sk.flags.mystery=clientPicks;
   },
   // 보스 1+1: the first boss each player meets arrives as a pair.
   batch17Boss(A,e,player,now){

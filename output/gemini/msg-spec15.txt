@@ -1,0 +1,16 @@
+Add augment batch 28: 24 Lab drafts from Gemini spec 15
+
+b654 boomerangHover, b656 dashPathEcho, b660 parryWhiffWave, b667 blinkReturn,
+b681 spellSwapper, b692 comboBoomerangSaw, b693 comboIaidoSpin,
+b701 bossTransform, b703 ringMiniGame, b704 enemyShrinker, b705 giantGem,
+b708 buffRoulette, b709 miniMe, b710 shotConductor, b713 invertedControls,
+b715 bloodLottery, b721 skillCopier, b723 fateCoin, b724 goblinClub,
+b728 shadowLegion, b729 catSpirit, b733 endlessTrail, b735 chaosBlade,
+b737 energyDrink (b648 skipped: duplicates skillEcho)
+
+New server module batch28.js holds skill-cast zones, the boomerang/saw vortex, mini-game rings, enemy shrinking, kill rewards and periodic effects.
+castSkill accepts a temporary unequipped spell (spellSwapper) through batch28Allow; chests gain an energy can variant; huntDamage applies the shrinker damage bonus.
+goblinClub joins UPGRADES under knockback and reuses its push path in enemies.js; chaosBlade adds forced crits and a chaosTwin blade.
+Client: blinkReturn teleports back, invertedControls flips the move vector, miniMe/chaosTwin blades, boss-form size, and new book-result flags.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

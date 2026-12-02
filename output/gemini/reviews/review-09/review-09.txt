@@ -1,0 +1,1342 @@
+commit 8c6812b23bf72c1f26c23b47f85e79638cf7f243
+Author: 홍은기 <stonegi@users-MacBook-Air-3.local>
+Date:   Tue Dec 1 23:38:55 2026 +0900
+
+    Add augment batch 22: 25 Lab drafts from Gemini spec 09
+    
+    b213 staticCharge, b222 currentLink, b223 absoluteZero, b238 elementReverse,
+    b263 blinkLightning, b302 powerZone, b306 explosiveBarrel, b310 jumpPad,
+    b312 invulnBell, b320 campfire, b322 wallRebound, b343 allyStake,
+    b351 floorDrawing, b364 shadowTrap, b373 mobileZone, b374 zoneDetonate,
+    b388 giantPad, b402 zigzagRun, b404 circleMove, b406 driftSpark,
+    b434 orbitMove, b438 tightrope, b443 decoySwap, b444 turretTeleport,
+    b445 cloneSwap.
+    
+    New server hook module backend/src/game/batch22.js is installed on the
+    arena and called from skillEngine.js and enemies.js. Barrels, bells, pads
+    and traps are prop zones that never fire on their own. fireZone passes a
+    lightning flag for blinkLightning lines, applyStatus reports the slow
+    that was active before the new status, and ccwDmg joins the whitelisted
+    skill state flags. skillZoneFx.js gains drawProp for the new props, and
+    the sword tuning in skills.js tracks signed turns for circleMove and
+    orbitMove.
+    
+    Registers batch 21 sprites 61-63 in the image Web UI manifest as 미제작.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/AUGMENT.md b/AUGMENT.md
+index 96651021..99d16624 100644
+--- a/AUGMENT.md
++++ b/AUGMENT.md
+@@ -4,7 +4,7 @@
+ 
+ 이 문서는 세 부분으로 되어 있다.
+ 
+-1. **현재 게임에 적용된 증강 586개**: `frontend/src/gameRules.js` · `frontend/src/skillBook.js` 기준. 아래 표는 실제 코드에서 자동으로 뽑았다.
++1. **현재 게임에 적용된 증강 611개**: `frontend/src/gameRules.js` · `frontend/src/skillBook.js` 기준. 아래 표는 실제 코드에서 자동으로 뽑았다.
+ 2. **이번 개편에서 바뀐 점**: 레드팀 검토를 반영해 실제 코드에 적용한 변경과, 일부러 적용하지 않은 것.
+ 3. **부록: 스킬·증강 확장 기획안 원문**: `SKILL_AUGMENT_EXPANSION_DESIGN.md`의 내용을 그대로 실었다. 단, 2장의 "확장 기획안 수정 방침"이 원문과 충돌하면 2장을 따른다.
+ 
+@@ -49,10 +49,11 @@
+ - 검·치명타·주기 발동 증강 25개(증강 배치 19): 새 서버 모듈 `backend/src/game/batch19.js`가 주기 발동(피해량 저금통·무작위 증강 체험·스킬 룰렛·피의 제단·보스 러시), 검 적중(탄성 힌지·유리 검·가위질), 공격 때마다 검 끝 계산(자석 칼끝·검기 낚시줄·유리 검 파손)과 받는 피해(한 방 승부 방어막)를 처리합니다. 무작위 증강 체험은 서버 전용 초월 8종만 빌리며(`setExtras`), 수집가의 꿈은 지나친 증강 수를 서버가 세어 클라이언트에 `skipped`로 보냅니다. 새 검(쌍절곤·부채꼴·성검)은 `sk-nunchuck/fanSpread/holyCross-n`으로 그려지고 서버가 위력을 정합니다.
+ - 검 회전·추가 검·주기 발동 증강 25개(증강 배치 20): 새 서버 모듈 `backend/src/game/batch20.js`가 주기 발동(`batch20Periodic`: 달의 검·빛의 속도로 베기·반전 궤도·사거리 무한 찌르기·삼위일체 검·자폭 위성), 자성 검의 끌어당김(`batch20Tick`), 검 적중(`batch20Strike`·`batch20Blade`: 자성 검·검의 공명), 공격 때마다 검 계산(`batch20Attack`: 음향 검·방패 위성·거대 검 고정·별자리 연결), 무지개 프리즘 검의 일곱 색 효과(`batch20Prism`·`batch20Landed`), 충돌 반사 검(`contactCounter`), 투사체 흡수 검(`shotCut`: 칼날 복제 버그와 같은 지점에서 호출), 회전 부메랑(`batch20Revolution`)을 처리합니다. 클라이언트는 그림자 분신·후방 날개·포탑 합체 검을 `sk-shadowBlade/rearWing/mergedTurret-n`으로 그리고, 회전 각도 고정·거대 검 고정은 `stepSword`가, 쌍검 합체는 `updateWeapon`이 처리합니다. 자폭 위성·반전 궤도·혈검·투사체 흡수 검은 서버가 `flags.satDown/reverseOrbit/bloodSword/shotGrow`로 알려 줍니다.
+ - 적 약점·반응·기믹 증강 24개(증강 배치 21): 새 서버 모듈 `backend/src/game/batch21.js`가 피해 배율(`batch21Damage`: 전설의 검·방패 뚫기·적 충돌 피해·보스 무력화·초전도), 피격 전 처리(`batch21Pre`: 분신 역이용·치유사 훔치기·지네 마디 절단), 원소 반응(`batch21Hit`: 과부하·융해·초전도), 상태 부여 뒤 처리(`batch21Status`: 보스 무력화 횟수·삼원소 대폭발), 처치(`batch21Kill`: 전설의 검·크기 훔치기)와 구조물 파괴(`batch21Part`: 말뚝 뽑기), 검 적중(`batch21Strike`: 소환사 침묵, `batch21Blade`: 부메랑 넉백), 주기 발동(`batch21Periodic`: 광폭화 역전·돌진 유도), 지뢰(`defuse`·`batch21Tick`), 장판 무시와 속박(`batch21Trap`·`batch21Hazards`), 이동기 정지(`batch21Cast`), 투사체 배신(`treasonShot`)을 처리합니다. 방패 뚫기는 `bestiary.js`의 `onDamage`가 막은 횟수를 세고, 치유사 훔치기는 `mender`의 회복을 가로채며, 역회전 혼란은 `enemies.js`의 `step`이 걷는 방향을 정합니다. 검 길이를 되돌리는 검의 끝은 `modifiers()`가 `bladeEdgeBonus`로 바꿔 검 피해에 더합니다. 클라이언트는 전설의 검·크기 훔치기의 검 길이를 `swordTuning`에서, 광폭화 역전의 이동 속도를 `applyBookResult`에서 서버가 보낸 `flags.legendSword/sizeSteal/enrageRev`로 처리합니다. 부메랑 넉백·역회전 혼란·받아치기 도발은 각 스킬의 재사용 대기시간을 줄이며, 받아치기 도발의 끌어당김은 `skillBook.js`의 `parryTaunt`가 받아치기에 장판을 더합니다. 새 스프라이트는 만들지 않았습니다.
++- 이동·장판·설치물 증강 25개(증강 배치 22): 새 서버 모듈 `backend/src/game/batch22.js`가 주기 발동(`batch22Periodic`: 파워 존·폭약통·종·점프대·거대화 패드·그림자 덫·아군 말뚝·전류 고리 연결)과 이동 감지(`batch22Tick`: 이동 거리 번개·모닥불·지그재그·드리프트·줄타기·포탑 텔포·발판 밟기·그림자 덫 작동·바닥 그림 `drawLoop`)를 처리합니다. 폭약통과 종은 `enemies.js`의 `attack`에서 `batch22Props`가 본체 검의 접촉을 검사해 터뜨립니다. 피해 배율(`batch22Damage`: 절대 영도), 번개 표식(`batch22Hit`: 전류 고리), 둔화 뒤 처리(`batch22Status`: 절대 영도), 피격 회피와 분신 스왑(`batch22Incoming`·`batch22Attack`), 받는 상태 이상 반사(`batch22Defense`: 역류하는 원소), 점멸 번개(`batch22Blink`), 미끼 스왑(`batch22Swap`), 이동식 장판(`batch22Zone`·`mobilize`), 장판 폭파(`batch22Expire`), 벽 밀침(`batch22Wall`·`batch22Rebound`)이 기존 흐름에 한 줄씩 끼어듭니다. `fireZone`은 장판에 `lightning`이 켜져 있으면 번개 피해로 취급합니다. 클라이언트는 원형 무빙·회전 이동을 `swordTuning`의 이동 방향 누적 회전에서 계산하고(반시계 피해는 `combatState.ccwDmg`로 서버에 전달), 거대화 패드의 크기는 서버가 보낸 `flags.giantPad`를 `applyBookResult`가 받아 거인 사냥과 같은 방식으로 적용합니다. 설치물과 발판은 `skillZoneFx.js`의 `drawProp`이 그립니다. 역류하는 원소는 둔화 역전의 상위형으로 `UPGRADES`에 묶었습니다.
+ 
+-## 1. 현재 증강·스킬 목록 (증강 586개)
++## 1. 현재 증강·스킬 목록 (증강 611개)
+ 
+-### 실버 166개
++### 실버 178개
+ 
+ | ID | 기획 번호 | 이름 | 계열 | 중첩 | 필요 스킬·주문 | 효과 |
+ | --- | --- | --- | --- | --- | --- | --- |
+@@ -222,8 +223,20 @@
+ | `boomerangDrag` | b187 | 부메랑 넉백 | 폭풍 | 1회 | 부메랑 | 부메랑에 맞은 일반 적이 0.4초 동안 부메랑이 날아가는 방향으로 끌려갑니다. 부메랑의 재사용 대기시간이 5% 감소합니다. |
+ | `reverseConfuse` | b195 | 역회전 혼란 | 폭풍 | 1회 | 역회전 베기 | 역회전 베기에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다. |
+ | `parryTaunt` | b199 | 받아치기 도발 | 불굴 | 1회 | 받아치기 | 받아치기를 켜면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다. 받아치기의 재사용 대기시간이 5% 감소합니다. |
+-
+-### 골드 192개
++| `currentLink` | b222 | 전류 고리 | 폭풍 | 1회 | - | 번개 피해를 받은 적 두 명이 가까이 있으면 3초 동안 둘 사이에 전류가 이어져, 닿은 적에게 0.5초마다 공격력의 20% 피해를 줍니다. |
++| `blinkLightning` | b263 | 점멸 번개 | 폭풍 | 1회 | 점멸 | 점멸 경로를 따라 번개가 떨어져 닿은 적에게 공격력의 60% 피해를 줍니다. |
++| `powerZone` | b302 | 파워 존 | 거신 | 1회 | - | 20초마다 근처에 8초 동안 붉은 장판이 생깁니다. 장판 위에 서 있는 동안 주는 피해가 +25% 증가합니다. |
++| `jumpPad` | b310 | 점프대 | 폭풍 | 1회 | - | 20초마다 근처에 도약 발판이 생깁니다(최대 1개). 밟으면 이동 방향으로 멀리 도약해 착지 지점 주변 적에게 공격력의 50% 피해를 줍니다. |
++| `wallRebound` | b322 | 벽 반사 보너스 | 거신 | 1회 | - | 맵 경계 근처의 적에게는 밀쳐내기가 2배로 적용되고, 벽에 부딪힌 적은 1초 동안 움직이지 못합니다(적마다 3초에 한 번). |
++| `shadowTrap` | b364 | 그림자 덫 | 불굴 | 1회 | - | 5초마다 발밑에 그림자 덫을 깝니다(최대 2개). 덫을 처음 밟은 적은 1.5초 동안 움직이지 못합니다. |
++| `zoneDetonate` | b374 | 장판 폭파 | 거신 | 1회 | - | 내가 깐 지속 장판이 사라질 때 폭발해 위에 있는 적에게 공격력의 50% 피해를 줍니다(적마다 0.8초에 한 번). |
++| `giantPad` | b388 | 거대화 패드 | 거신 | 1회 | - | 20초마다 근처에 노란 발판이 생깁니다(최대 1개). 밟으면 5초 동안 몸과 검이 1.4배 커집니다. |
++| `zigzagRun` | b402 | 지그재그 달리기 | 폭풍 | 1회 | - | 이동 방향을 60도 이상 꺾을 때마다 2초 동안 회피율이 +2.5% 증가합니다(최대 +10%). |
++| `circleMove` | b404 | 원형 무빙 | 폭풍 | 1회 | - | 같은 방향으로 원을 한 바퀴 그릴 때마다 검 회전 속도가 +5% 증가합니다(최대 +25%). 반대 방향으로 돌거나 3초 동안 원을 그리지 않으면 초기화됩니다. |
++| `orbitMove` | b434 | 회전 이동 | 폭풍 | 1회 | - | 시계 방향으로 원을 그리며 움직이면 검 회전 속도가 +7.5%, 반시계 방향이면 검 피해가 +7.5% 증가합니다. |
++| `tightrope` | b438 | 줄타기 | 관통 | 1회 | - | 적과 적 사이의 좁은 틈을 지나갈 때마다 3초 동안 주는 피해가 +12.5% 증가합니다. |
++
++### 골드 202개
+ 
+ | ID | 기획 번호 | 이름 | 계열 | 중첩 | 필요 스킬·주문 | 효과 |
+ | --- | --- | --- | --- | --- | --- | --- |
+@@ -418,8 +431,18 @@
+ | `overloadReact` | b204 | 과부하 | 폭풍 | 1회 | - | 불타는 적에게 번개 피해를 주면 폭발이 일어나 주변 적을 밀쳐내고 공격력의 60% 피해를 줍니다(적마다 1.5초에 한 번). |
+ | `meltReact` | b205 | 융해 | 폭풍 | 1회 | - | 얼어붙거나 느려진 적에게 화상 피해를 주면 증기 폭발이 일어나 주변에 공격력의 75% 피해를 줍니다(적마다 2초에 한 번). |
+ | `superconductReact` | b206 | 초전도 | 폭풍 | 1회 | - | 느려진 적에게 번개 피해를 주면 3초 동안 그 적이 받는 피해가 +12.5% 증가합니다. |
+-
+-### 프리즘 132개
++| `staticCharge` | b213 | 정전기 축적 | 폭풍 | 1회 | - | 일정 거리를 이동할 때마다 가까운 적 최대 3명에게 번개를 쏴 공격력의 60% 피해를 줍니다. |
++| `elementReverse` | b238 | 역류하는 원소 | 불굴 | 1회 | - | 둔화, 화상, 출혈, 중독에 걸리면 주변 적에게 2초간 이동 속도 60% 감소와 3초간 매초 공격력의 30% 화상 피해를 되돌려 줍니다(5초마다). |
++| `explosiveBarrel` | b306 | 자폭 배럴 | 거신 | 1회 | - | 15초마다 근처에 폭약통이 떨어집니다(최대 2개). 검으로 치면 폭발해 주변 적에게 공격력의 150% 피해를 줍니다. |
++| `invulnBell` | b312 | 무적의 종 | 불굴 | 1회 | - | 30초마다 근처에 종이 나타납니다(최대 1개). 검으로 치면 2초 동안 무적이 되고 주변 적이 1초 동안 기절합니다. |
++| `campfire` | b320 | 모닥불 | 불굴 | 1회 | - | 2초 동안 제자리에 서 있으면 발밑에 8초 동안 모닥불이 피어납니다(최대 1개). 불 위에서는 매초 최대 체력의 1%를 회복하고, 주변 적은 매초 공격력의 20% 화상 피해를 받습니다. |
++| `allyStake` | b343 | 아군 말뚝 | 거신 | 1회 | - | 15초마다 내 자리에 20초 동안 아군 말뚝을 박습니다(최대 3개). 말뚝은 2초마다 파동을 뿜어 주변 적에게 공격력의 30% 피해를 주고 밀쳐냅니다. |
++| `driftSpark` | b406 | 드리프트 | 폭풍 | 1회 | - | 이동 방향을 90도 이상 급하게 꺾으면 그 자리에 불꽃이 튀어 주변 적에게 공격력의 25% 피해를 줍니다(0.9초마다). |
++| `decoySwap` | b443 | 미끼 스왑 | 불굴 | 1회 | 미끼 | 미끼가 서 있는 동안 미끼 주문을 다시 누르면 미끼와 위치를 맞바꿉니다(미끼마다 1회). |
++| `turretTeleport` | b444 | 포탑 텔포 | 거신 | 1회 | 검 포탑 | 멀리 있는 검 포탑 쪽으로 이동하면 포탑 위치로 빠르게 이동하며 경로의 적에게 공격력의 50% 피해를 줍니다(4초마다). 검 포탑의 재사용 대기시간이 7.5% 감소합니다. |
++| `cloneSwap` | b445 | 분신 스왑 | 관통 | 1회 | 분신 찌르기 또는 분신 돌진 보유 | 분신이 남아 있는 동안 피해를 받으면 그 피해를 무시하고 분신 자리로 이동하며 0.4초 동안 무적이 됩니다(3초마다). |
++
++### 프리즘 135개
+ 
+ | ID | 기획 번호 | 이름 | 계열 | 중첩 | 필요 스킬·주문 | 효과 |
+ | --- | --- | --- | --- | --- | --- | --- |
+@@ -555,6 +578,9 @@
+ | `bladeEdgeConvert` | b100 | 검의 끝 | 거신 | 1회 | - | 검 길이를 늘리는 효과가 모두 사라지는 대신, 사라진 길이 증가량의 60%만큼 검 피해가 증가합니다(최대 +45%). |
+ | `trapReversal` | b120 | 함정 역이용 | 불굴 | 1회 | - | 적의 덫이나 장판을 밟으면 1.5초 동안 적 장판 피해를 무시합니다(5초마다). 적이 적 장판 위에 올라오면 1초 동안 속박됩니다(적마다 3초에 한 번). |
+ | `triElementBlast` | b210 | 삼원소 대폭발 | 폭풍 | 1회 | - | 한 적에게 화상, 출혈, 둔화가 동시에 걸리면 원소 대폭발이 일어나 주변에 공격력의 200% 피해를 줍니다(적마다 5초에 한 번). |
++| `absoluteZero` | b223 | 절대 영도 | 폭풍 | 1회 | - | 둔화 상태인 적이 다시 둔화되거나 이동 속도가 절반 이하로 느려지면 2초 동안 얼어붙고, 그동안 받는 피해가 1.15배가 됩니다(적마다 7초에 한 번). |
++| `floorDrawing` | b351 | 바닥 그림 | 폭풍 | 1회 | - | 5초 안에 이동 궤적으로 닫힌 도형을 그리면 그 안의 모든 적에게 공격력의 150% 피해를 줍니다(4초마다). |
++| `mobileZone` | b373 | 이동식 장판 | 폭풍 | 1회 | - | 내가 만드는 지속 바닥 장판이 제자리에 머물지 않고 나를 따라다닙니다. 대신 장판의 지속시간이 30% 감소합니다. |
+ 
+ ### 초월 96개
+ 
+diff --git a/EFFECT_IMAGE_PLAN.md b/EFFECT_IMAGE_PLAN.md
+index 2085458e..68a1260b 100644
+--- a/EFFECT_IMAGE_PLAN.md
++++ b/EFFECT_IMAGE_PLAN.md
+@@ -282,6 +282,9 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. 
+ | `58-shield-satellite` | 방패 위성 · `shieldSatellite` | 몸체 | 24×24 · 정적 | 프로토타입 참고. 가장자리가 칼날인 둥근 방패 |
+ | `59-moon-blade-crescent` | 달빛 칼날 · `moonBlade` | 이펙트 | 48×48 · 6프레임 반복 (288×48) | 달빛 색 초승달 검기, 궤도는 코드 |
+ | `60-magnet-mark` | 자석 검 · `magneticSword` | 아이콘 | 16×16 · 4프레임 반복 (64×16) | 끌려오는 적 머리 위 말굽자석 표식 |
++| `61-defused-mine` | 지뢰 해체반 · `mineDefuser` | 이펙트 | 24×24 · 4프레임 반복 (96×24) | 점등이 깜빡이는 작은 지뢰 |
++| `62-elemental-reaction` | 원소 반응 · `overloadReact` `meltReact` `superconductReact` `triElementBlast` | 이펙트 | 64×64 · 6열×4행 24프레임 1회 (384×256) | 행: 과부하(주황·보라) / 융해(주황·청록) / 초전도(청록·보라) / 삼원소 |
++| `63-stagger-mark` | 보스 기절·방어 붕괴 · `bossStagger` `shieldBreaker` | 아이콘 | 20×20 · 4프레임 1회 후 유지 (80×20) | 적 머리 위 금이 간 방패 표식 |
+ 
+ 새 제작 없이 기존 소재를 재사용하는 항목:
+ 
+@@ -326,6 +329,10 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. 
+ - 삼위일체 검 · `trinityBlades`, 광속 베기 · `lightspeedSlash`, 역회전 궤도 · `reverseOrbit`, 음속 검 · `sonicSword`, 검 공명 · `bladeResonance`: 원형 구역으로 처리합니다.
+ - 별자리 연결 · `constellationLink`, 무한 찌르기 · `infiniteThrust`, 회전 부메랑 · `spinBoomerang`: 선형 구역으로 처리합니다.
+ - 자살 위성 · `suicideSatellite`: 비행 원을 사용합니다.
++- 미끼 역풍 · `decoyBackfire`: 번개 선을 사용합니다.
++- 쳐내기 도발 · `parryTaunt`: 끌어당김 구역으로 처리합니다.
++- 전설의 검 · `legendarySword`: 더 긴 일반 검 그림을 사용합니다.
++- 사격 반역 · `shotTreason`: 플레이어 투사체를 사용합니다.
+ 
+ ## 새 생성 없이 기존 이미지를 가공·재사용할 것
+ 
+diff --git a/backend/src/game/batch22.js b/backend/src/game/batch22.js
+new file mode 100644
+index 00000000..39ea28b8
+--- /dev/null
++++ b/backend/src/game/batch22.js
+@@ -0,0 +1,366 @@
++// Augment batch 22 (Gemini spec 09): installed onto EnemyArena beside batch21.js.
++const rules=require('../../../frontend/src/gameRules');
++const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
++const {modifiers}=rules,V=rules.AUGMENT_VALS;
++const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
++const TAU=Math.PI*2;
++const MAX_STEP=60;
++const SERVER_KEYS=['shockUntil','shockBy','absZeroUntil','absZeroCd','wallPinCd','zoneDetCd'];
++const foe=e=>e.hp>0&&!e.part;
++const clampTo=(n,lim)=>Math.max(-lim,Math.min(lim,n));
++
++function zone(A,owner,skill,x,y,now,base,extra){
++  const z=Object.assign({id:`z-${++A.sequence}`,owner,skill,shape:'circle',x,y,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+300,power:0,base,hitIds:new Set(),aug:true},extra);
++  A.zones.push(z);
++  if (A.zones.length>400) A.zones.splice(0,A.zones.length-400);
++  return z;
++}
++// Standing objects (barrel, bell, pads, traps): no ticks, only a body the server tests by hand.
++const propOf=(A,id,skill,tag,at,r,ms,now,extra)=>zone(A,id,skill,at.x,at.y,now,0,Object.assign({r,status:{},ticksLeft:0,until:now+ms,tag},extra));
++const zoneShape=z=>({kind:z.shape==='ring'?'circle':z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread});
++
++// Heading change between two samples of the player's path, in degrees; null until a heading exists.
++function sampleTurn(s,p,now,stepMs,minMove){
++  if (!s.at) {s.at=now;s.x=p.x;s.y=p.y;return null;}
++  if (now-s.at<stepMs) return null;
++  const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy);
++  s.at=now;s.x=p.x;s.y=p.y;
++  if (d<minMove) {s.hx=undefined;return null;}
++  const nx=dx/d,ny=dy/d;
++  let deg=null;
++  if (s.hx!==undefined) deg=Math.acos(Math.max(-1,Math.min(1,s.hx*nx+s.hy*ny)))*180/Math.PI;
++  s.hx=nx;s.hy=ny;
++  return deg;
++}
++const polyArea=pts=>{
++  let a=0;
++  for (let i=0;i<pts.length;i++) {const q=pts[i],r=pts[(i+1)%pts.length];a+=q.x*r.y-r.x*q.y;}
++  return Math.abs(a)/2;
++};
++const inPoly=(pts,x,y)=>{
++  let inside=false;
++  for (let i=0,j=pts.length-1;i<pts.length;j=i++) {
++    const a=pts[i],b=pts[j];
++    if ((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x) inside=!inside;
++  }
++  return inside;
++};
++
++const methods={
++  batch22Periodic(p,id,sk,mod,now,{timed}){
++    const own=mod.own,lim=rules.worldLimit(this.mode)-40,base=()=>this.skillBase(p,mod,sk,now);
++    const spot=dist=>{const a=this.random()*TAU;return {x:Math.round(clampTo(p.x+Math.cos(a)*dist,lim)),y:Math.round(clampTo(p.y+Math.sin(a)*dist,lim))};};
++    const mine=tag=>this.zones.filter(z=>z.tag===tag&&z.owner===id&&z.until>now);
++    const keep=(tag,max)=>{const list=mine(tag).sort((a,b)=>a.born-b.born);while (list.length>=max) list.shift().until=now;};
++    timed('powerZone',V.powerZone.intervalMs,()=>{
++      const v=V.powerZone,at=spot(v.spawnDist);
++      zone(this,id,'powerZone',at.x,at.y,now,0,{r:v.radius,until:now+v.durationMs,banner:v.damage,ticksLeft:0,red:true,tag:'powerZone'});
++    });
++    timed('explosiveBarrel',V.explosiveBarrel.intervalMs,()=>{
++      const v=V.explosiveBarrel;
++      if (mine('barrel').length>=v.max) return;
++      propOf(this,id,'explosiveBarrel','barrel',spot(v.spawnDist),v.barrelRadius,v.durationMs,now);
++    });
++    timed('invulnBell',V.invulnBell.intervalMs,()=>{
++      const v=V.invulnBell;
++      if (mine('bell').length>=v.max) return;
++      propOf(this,id,'invulnBell','bell',spot(v.spawnDist),v.bellRadius,v.durationMs,now);
++    });
++    timed('jumpPad',V.jumpPad.intervalMs,()=>{
++      const v=V.jumpPad;
++      if (mine('jumpPad').length>=v.max) return;
++      propOf(this,id,'jumpPad','jumpPad',spot(v.spawnDist),v.padRadius,v.durationMs,now);
++    });
++    timed('giantPad',V.giantPad.intervalMs,()=>{
++      const v=V.giantPad;
++      if (mine('giantPad').length>=v.max) return;
++      propOf(this,id,'giantPad','giantPad',spot(v.spawnDist),v.padRadius,v.padLifeMs,now);
++    });
++    timed('shadowTrap',V.shadowTrap.intervalMs,()=>{
++      const v=V.shadowTrap;
++      keep('shadowTrap',v.max);
++      propOf(this,id,'shadowTrap','shadowTrap',{x:p.x,y:p.y},v.radius,v.durationMs,now);
++    });
++    timed('allyStake',V.allyStake.intervalMs,()=>{
++      const v=V.allyStake;
++      keep('allyStake',v.max);
++      zone(this,id,'allyStake',p.x,p.y,now,base(),{r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,push:v.push,pushOut:true,tag:'allyStake'});
++    });
++    timed('currentLink',V.currentLink.everyMs,()=>{
++      const v=V.currentLink,shocked=this.enemies.filter(e=>foe(e)&&e.shockBy===id&&e.shockUntil>now&&near(e,p)<1200).sort((a,b)=>near(a,p)-near(b,p)).slice(0,14),pairs=[];
++      for (let i=0;i<shocked.length;i++) for (let j=i+1;j<shocked.length;j++) {
++        const d=near(shocked[i],shocked[j]);
++        if (d<=v.linkRange) pairs.push({a:shocked[i],b:shocked[j],d});
++      }
++      const b=base();
++      for (const l of pairs.sort((x,y)=>x.d-y.d).slice(0,v.maxLinks))
++        zone(this,id,'currentLink',l.a.x,l.a.y,now,b,{shape:'line',angle:Math.atan2(l.b.y-l.a.y,l.b.x-l.a.x),len:Math.max(10,l.d),w:v.width,power:v.power,once:true,tag:'link'});
++    });
++  },
++  // Movement-driven augments: path distance, standing still, turns, pads, drawing a loop.
++  batch22Tick(players,now,dt){
++    for (const p of players) {
++      if (!(p.hp>0)) continue;
++      const id=String(p._id),st=this.attackState.get(id),sk=st&&st.sk;
++      if (!sk) continue;
++      const mod=modifiers(p.augments),own=mod.own;
++      const m=sk.m22||(sk.m22={x:p.x,y:p.y,dx:0,dy:-1,moveAt:-1e9,dist:0,stillAt:0,fireDone:false,pts:[],zig:{},drift:{}});
++      const moved=near(m,p),speed=moved/Math.max(.001,dt);
++      if (speed>=20) {m.dx=(p.x-m.x)/moved;m.dy=(p.y-m.y)/moved;m.moveAt=now;}
++      m.x=p.x;m.y=p.y;
++      const moving=now-m.moveAt<250,base=()=>this.skillBase(p,mod,sk,now);
++      if (own.staticCharge) {
++        const v=V.staticCharge;
++        m.dist=Math.min(v.dist,m.dist+Math.min(moved,MAX_STEP));
++        if (m.dist>=v.dist) {
++          const list=this.enemies.filter(e=>foe(e)&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets);
++          if (list.length) {
++            m.dist=0;
++            const amount=Math.max(1,Math.round(base()*v.power));
++            for (const e of list) this.damageEnemy(e,amount,id,{flags:{lightning:true,aug:'staticCharge',fromX:p.x,fromY:p.y}},now);
++          }
++        }
++      }
++      if (own.campfire) {
++        const v=V.campfire;
++        if (speed<v.stillSpeed) {
++          if (!m.stillAt) m.stillAt=now;
++          if (!m.fireDone&&now-m.stillAt>=v.stillMs) {
++            m.fireDone=true;
++            for (const z of this.zones) if (z.tag==='campfire'&&z.owner===id) z.until=now;
++            zone(this,id,'campfire',p.x,p.y,now,base(),{r:v.radius,until:now+v.durationMs,sanctum:{heal:v.heal,dr:0},ticksLeft:0,tag:'campfire'});
++          }
++        } else {m.stillAt=0;m.fireDone=false;}
++        for (const z of this.zones) {
++          if (z.tag!=='campfire'||z.owner!==id||now>=z.until||now<(z.fireAt||0)) continue;
++          z.fireAt=now+1000;
++          const dmg=Math.max(1,Math.round(z.base*v.burn));
++          for (const e of this.enemies) if (foe(e)&&near(e,z)<z.r+e.r) this.burn(e,id,dmg,now,v.burnMs);
++        }
++      }
++      if (own.zigzagRun) {
++        const v=V.zigzagRun,deg=sampleTurn(m.zig,p,now,v.stepMs,v.minMove);
++        if (deg!==null&&deg>=v.minDeg) sk.dodgeStacks=(sk.dodgeStacks||[]).filter(u=>u>now).concat(now+v.durationMs).slice(-v.maxStacks);
++      }
++      if (own.driftSpark) {
++        const v=V.driftSpark,deg=sampleTurn(m.drift,p,now,v.stepMs,v.minMove);
++        if (deg!==null&&deg>=v.minDeg&&this.icd(sk,'driftSpark',v.intervalMs,now)) this.boom(id,'driftSpark',{x:p.x,y:p.y},v.radius,v.power,now,{tag:'drift'});
++      }
++      if (own.tightrope&&moving&&now>=(sk.icd.tightrope||0)) {
++        const v=V.tightrope,list=this.enemies.filter(e=>foe(e)&&near(e,p)<v.nearRange+e.r).slice(0,10);
++        let gap=false;
++        for (let i=0;i<list.length&&!gap;i++) for (let j=i+1;j<list.length&&!gap;j++) {
++          const ax=list[i].x-p.x,ay=list[i].y-p.y,bx=list[j].x-p.x,by=list[j].y-p.y,la=Math.hypot(ax,ay)||1,lb=Math.hypot(bx,by)||1;
++          gap=(ax*bx+ay*by)/(la*lb)<-.3;
++        }
++        if (gap) {
++          sk.icd.tightrope=now+v.intervalMs;
++          sk.buffs=sk.buffs.filter(b=>b.until>now).concat({dmg:v.damage,steal:0,until:now+v.durationMs});
++        }
++      }
++      if (own.turretTeleport&&moving&&now>=(sk.icd.turretTeleport||0)&&sk.liveTurrets&&sk.liveTurrets.length) {
++        const v=V.turretTeleport;
++        let best=null,bestDot=.85;
++        for (const t of sk.liveTurrets) {
++          const d=near(t,p);
++          if (t.until<=now||d<v.minDist||d>v.range) continue;
++          const dot=((t.x-p.x)*m.dx+(t.y-p.y)*m.dy)/d;
++          if (dot>bestDot) {best=t;bestDot=dot;}
++        }
++        if (best) {
++          sk.icd.turretTeleport=now+v.intervalMs;
++          const d=near(best,p);
++          zone(this,id,'turretTeleport',p.x,p.y,now,base(),{shape:'line',angle:Math.atan2(best.y-p.y,best.x-p.x),len:d,w:v.width,power:v.power,once:true,tag:'turretWarp'});
++          this.playerCorrections.push({id,dx:best.x-p.x,dy:best.y-p.y,dvx:0,dvy:0});
++        }
++      }
++      if (own.floorDrawing) this.drawLoop(p,id,sk,m,now,base);
++      for (const z of this.zones) {
++        if (z.owner!==id||now>=z.until||z.used) continue;
++        if (z.tag==='jumpPad'&&own.jumpPad&&near(p,z)<z.r+(p.r||25)) {
++          z.used=true;z.until=now;
++          const v=V.jumpPad,lim=rules.worldLimit(this.mode)-40,land={x:clampTo(p.x+m.dx*v.dist,lim),y:clampTo(p.y+m.dy*v.dist,lim)};
++          this.playerCorrections.push({id,dx:land.x-p.x,dy:land.y-p.y,dvx:0,dvy:0});
++          this.boom(id,'jumpPad',land,v.radius,v.power,now,{tag:'padLand',armAt:now+150,nextAt:now+150,until:now+450});
++        } else if (z.tag==='giantPad'&&own.giantPad&&near(p,z)<z.r+(p.r||25)) {
++          z.used=true;z.until=now;
++          sk.flags.giantPad=V.giantPad.durationMs;
++        } else if (z.tag==='shadowTrap'&&own.shadowTrap) {
++          const e=this.enemies.find(x=>foe(x)&&!x.fixed&&x.type!=='segment'&&near(x,z)<z.r+(x.r||20));
++          if (e) {
++            z.used=true;z.until=now;
++            this.applyStatus(e,{root:V.shadowTrap.rootMs},now,id,0);
++          }
++        }
++      }
++    }
++  },
++  // 바닥 그림: the path of the last few seconds, closed on itself, hits everyone inside.
++  drawLoop(p,id,sk,m,now,base){
++    const v=V.floorDrawing,last=m.pts[m.pts.length-1];
++    if (!last||near(last,p)>=20) {m.pts.push({x:p.x,y:p.y,t:now});if (m.pts.length>400) m.pts.shift();}
++    while (m.pts.length&&now-m.pts[0].t>v.windowMs) m.pts.shift();
++    if (now<(sk.icd.floorDrawing||0)||m.pts.length<8) return;
++    const i=m.pts.findIndex(q=>now-q.t>=v.minAgeMs&&near(q,p)<=v.closeDist);
++    if (i<0) return;
++    const poly=m.pts.slice(i).concat({x:p.x,y:p.y});
++    if (polyArea(poly)<v.minArea) return;
++    const c={x:poly.reduce((s,q)=>s+q.x,0)/poly.length,y:poly.reduce((s,q)=>s+q.y,0)/poly.length};
++    const reach=Math.max(...poly.map(q=>near(q,c)));
++    if (reach>v.maxRadius) return;
++    sk.icd.floorDrawing=now+v.intervalMs;
++    m.pts=[];
++    const amount=Math.max(1,Math.round(base()*v.power));
++    for (const e of this.enemies.filter(x=>foe(x)&&near(x,c)<reach+x.r&&inPoly(poly,x.x,x.y)).slice(0,40))
++      this.damageEnemy(e,amount,id,{flags:{aug:'floorDrawing',fromX:c.x,fromY:c.y}},now);
++    zone(this,id,'floorDrawing',c.x,c.y,now,0,{r:Math.round(reach),status:{},ticksLeft:0,until:now+500,tag:'floorDraw'});
++  },
++  // Sword contact with the barrel and the bell.
++  batch22Props(player,state,poses,now){
++    const {swordHits}=require('./enemies');
++    const id=String(player._id),v=V.explosiveBarrel,b=V.invulnBell,r=player.r||25,last=poses.length-1,samples=[poses[last],poses[last>>1]];
++    const probe=q=>({x:q.x??player.x,y:q.y??player.y,r,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h});
++    for (const z of this.zones) {
++      if (z.owner!==id||now>=z.until||(z.tag!=='barrel'&&z.tag!=='bell')) continue;
++      if (!samples.some(q=>swordHits(probe(q),{x:z.x,y:z.y,r:z.r}))) continue;
++      z.until=now;
++      if (z.tag==='barrel') {this.boom(id,'explosiveBarrel',z,v.radius,v.power,now,{tag:'barrelBlast'});continue;}
++      const until=now+b.invulnMs;
++      this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
++      player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
++      for (const e of this.enemies) if (foe(e)&&near(e,z)<b.radius+e.r) this.applyStatus(e,{stun:b.stunMs},now,id,0);
++      zone(this,id,'invulnBell',z.x,z.y,now,0,{r:b.radius,status:{},ticksLeft:0,until:now+350,tag:'bellRing'});
++    }
++  },
++  // Clone positions the client reported with its latest attack, for 분신 스왑.
++  batch22Attack(player,id,mod,state,blades,now){
++    if (!mod.own.cloneSwap) return;
++    const sk=this.sk(state),pts=[];
++    for (const [name,poses] of blades) {
++      if (!/^clone-\d+$/.test(name)) continue;
++      const q=poses[poses.length-1];
++      if (Number.isFinite(q.x)&&Number.isFinite(q.y)) pts.push({x:q.x,y:q.y});
++    }
++    sk.clonePts=pts;sk.cloneAt=now;
++  },
++  // True when this hit is swallowed (회피, 분신 스왑).
++  batch22Incoming(p,id,sk,mod,amount,now){
++    if (!(amount>0)) return false;
++    const own=mod.own,spark=()=>this.reward(id).hits.push({id:`dodge-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
++    if (own.zigzagRun&&sk.dodgeStacks) {
++      const n=sk.dodgeStacks.filter(u=>u>now).length;
++      if (n>0&&this.random()<n*V.zigzagRun.dodge) {spark();return true;}
++    }
++    if (own.cloneSwap&&sk.clonePts&&sk.clonePts.length&&now-sk.cloneAt<600&&now>=(sk.icd.cloneSwap||0)) {
++      const v=V.cloneSwap,safety=c=>this.enemies.reduce((m,e)=>foe(e)?Math.min(m,near(e,c)):m,1e9);
++      const c=sk.clonePts.slice().sort((a,b)=>safety(b)-safety(a))[0];
++      sk.icd.cloneSwap=now+v.cooldownMs;
++      this.playerCorrections.push({id,dx:c.x-p.x,dy:c.y-p.y,dvx:0,dvy:0});
++      const until=now+v.invulnMs;
++      this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
++      p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
++      sk.clonePts=[];
++      spark();
++      return true;
++    }
++    return false;
++  },
++  // Damage multipliers other augments leave on an enemy.
++  batch22Damage(e,amount,mod,now){
++    if (mod.own.absoluteZero&&e.absZeroUntil>now) amount*=V.absoluteZero.damage;
++    return Math.round(amount);
++  },
++  // After the hit landed: lightning marks the enemy for the current link.
++  batch22Hit(e,credit,mod,info,now){
++    const f=info.flags||{};
++    if (!mod.own.currentLink||!credit||!(e.hp>0)||!(f.lightning||f.smite)||f.aug==='currentLink') return;
++    e.shockUntil=now+V.currentLink.shockMs;e.shockBy=credit;
++  },
++  // End of applyStatus: a second slow, or a slow past the threshold, freezes the enemy.
++  batch22Status(e,st,now,by,wasSlowed){
++    const owner=st.slow&&by&&this.playerInfo.get(by);
++    if (!owner||!modifiers(owner.augments).own.absoluteZero) return;
++    const v=V.absoluteZero;
++    if (now<(e.absZeroCd||0)||!(wasSlowed||st.slow[0]<=v.slowThreshold||e.skSlow<=v.slowThreshold)) return;
++    e.absZeroCd=now+v.cooldownMs;e.absZeroUntil=now+v.rootMs;
++    this.applyStatus(e,{root:v.rootMs},now,by,0);
++  },
++  // 역류하는 원소: being slowed, burnt, bled or poisoned throws slow and burn back at the crowd.
++  batch22Defense(p,id,sk,mod,now){
++    const v=V.elementReverse;
++    const afflicted=this.slowOf(p,now)<1||p.poisonUntil>now||[...this.bleeds.values()].some(b=>b.id===id);
++    if (!afflicted||!this.icd(sk,'elementReverse',v.intervalMs,now)) return;
++    const dmg=Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*v.burn));
++    for (const e of this.enemies) {
++      if (!foe(e)||near(e,p)>=v.radius+e.r) continue;
++      this.applyStatus(e,{slow:[v.slow,v.slowMs]},now,id,0);
++      this.burn(e,id,dmg,now,v.burnMs);
++    }
++    zone(this,id,'elementReverse',p.x,p.y,now,0,{r:v.radius,status:{},ticksLeft:0,until:now+400,tag:'reverse'});
++  },
++  batch22Blink(ctx){
++    const {origin,pos}=ctx,v=V.blinkLightning,len=near(origin,pos);
++    if (len<20) return;
++    this.addZone(ctx,'blinkLightning',{shape:'line',at:'origin',len,w:v.width,power:v.power,once:true,tag:'blinkBolt'},{angle:Math.atan2(pos.y-origin.y,pos.x-origin.x),lightning:true,aug:true});
++  },
++  // 미끼 스왑: the decoy and I trade places once.
++  batch22Swap(ctx){
++    const {player,id,now,sk}=ctx;
++    if (now-(sk.castAt.decoy??-Infinity)>=V.decoySwap.windowMs) return;
++    const d=this.decoys.find(x=>x.owner===id&&!x.flag&&!x.mirror&&!x.scarecrow&&!x.swapped&&now<x.until&&x.hp>0);
++    if (!d) return;
++    this.playerCorrections.push({id,dx:d.x-player.x,dy:d.y-player.y,dvx:0,dvy:0});
++    d.x=player.x;d.y=player.y;d.swapped=true;
++  },
++  // 이동식 장판: long-lived zones follow me and live shorter.
++  batch22Zone(z,ctx,f){
++    if (!ctx.mod||!ctx.mod.own.mobileZone||ctx.source||z.flight||z.bounce||z.target||f.tag==='dimMirror') return;
++    if (!(f.last>0||(f.ticks||1)>1)||!(z.power>0||z.status||z.pull||z.push)) return;
++    this.mobilize(z,ctx.now);
++  },
++  mobilize(z,now){
++    const keep=1-V.mobileZone.durationCut;
++    z.follow=true;
++    z.until=now+Math.round((z.until-now)*keep);
++    if (z.ticksLeft>1) z.ticksLeft=Math.max(1,Math.round(z.ticksLeft*keep));
++  },
++  // 장판 폭파: a long-lived damaging zone of mine blows up where it ends.
++  batch22Expire(byId,now){
++    let n=0;
++    for (const z of this.zones) {
++      if (now<z.until||z.det||!(z.power>0)||z.copy||z.echo||(z.flight&&!z.landed)||n>=8) continue;
++      const owner=byId.get(z.owner);
++      if (!owner||!modifiers(owner.augments).own.zoneDetonate) continue;
++      z.det=true;
++      const v=V.zoneDetonate;
++      if (z.until-z.born<v.minLifeMs) continue;
++      n++;
++      const amount=Math.max(1,Math.round(z.base*v.power)),shape=zoneShape(z);
++      for (const e of this.enemies) {
++        if (!foe(e)||now<(e.zoneDetCd||0)||!hazardTouches(shape,e.x,e.y,e.r||20,0)) continue;
++        e.zoneDetCd=now+v.enemyCdMs;
++        this.damageEnemy(e,amount,z.owner,{flags:{aug:'zoneDetonate',fromX:z.x,fromY:z.y}},now);
++      }
++    }
++  },
++  // 벽 반사 보너스: a shoved enemy that hits the map edge is pinned.
++  batch22Wall(e,by,vx,vy,lim,now){
++    const v=V.wallRebound;
++    if (Math.hypot(vx,vy)<v.minSpeed||now<(e.wallPinCd||0)) return;
++    if (!((e.x>=lim&&vx>0)||(e.x<=-lim&&vx<0)||(e.y>=lim&&vy>0)||(e.y<=-lim&&vy<0))) return;
++    e.wallPinCd=now+v.cooldownMs;
++    this.applyStatus(e,{root:v.rootMs},now,by,0);
++  },
++  // Doubles the shove a sword hit just gave an enemy standing near the map edge.
++  batch22Rebound(e,pushX,pushY){
++    const v=V.wallRebound,edge=rules.worldLimit(this.mode)-v.nearWall;
++    if (Math.abs(e.x)<edge&&Math.abs(e.y)<edge) return;
++    e.pushVx=pushX+((e.pushVx||0)-pushX)*v.knockback;
++    e.pushVy=pushY+((e.pushVy||0)-pushY)*v.knockback;
++  },
++};
++function install(Arena,serverOnly){
++  Object.assign(Arena.prototype,methods);
++  for (const k of SERVER_KEYS) serverOnly.add(k);
++}
++module.exports={install};
+diff --git a/backend/src/game/enemies.js b/backend/src/game/enemies.js
+index ffa0f999..34fd4eba 100644
+--- a/backend/src/game/enemies.js
++++ b/backend/src/game/enemies.js
+@@ -190,7 +190,7 @@ function bladePoses(player,arena,now) {
+       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
+       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
+       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
+-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword'])if(q.skillState[k]===true)pose.skillState[k]=true;
++      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg'])if(q.skillState[k]===true)pose.skillState[k]=true;
+       for(const k of ['halfToken','voidToken','rev','rps','sonicToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
+       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
+       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
+@@ -585,7 +585,7 @@ class EnemyArena {
+     }
+     const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
+     const burst=info.flags?.aug==='delayStamp',spread=info.flags?.aug==='overkill'||burst;
+-    if (mod&&!burst) amount=this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit);
++    if (mod&&!burst) amount=this.batch22Damage(e,this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit),mod,now);
+     if (mod&&mod.own.pacifistCounter&&info.flags?.aug!=='pacifistCounter') this.sk(this.combatState(credit,attacker.lv||1)).lastDealtAt=now;
+     if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
+     if (mod&&!spread) {
+@@ -654,6 +654,7 @@ class EnemyArena {
+     if (mod&&mod.own.soulBond&&credit&&info.flags?.aug!=='soulBond') this.soulShare(e,amount,credit,now);
+     if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now);
+     if (mod) this.batch21Hit(e,credit,mod,info,now);
++    if (mod) this.batch22Hit(e,credit,mod,info,now);
+     if (allCritChainMod) {
+       const hitAt=info.hitTarget||e;
+       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
+@@ -1740,6 +1741,7 @@ class EnemyArena {
+     const blades=bladePoses(player,this,now);this.attackSerial++;
+     this.batch19Attack(player,id,mod,state,blades,now);
+     this.batch20Attack(player,id,mod,state,blades,now);
++    this.batch22Attack(player,id,mod,state,blades,now);
+     if (mod.own.gravityGod||mod.own.mirrorGiant||mod.own.bladeTempest||mod.own.weaponThief||mod.own.clockHands||mod.own.spinBoomerang) this.revolutions(player,state,mod,blades,now);
+     if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
+     if (mod.own.lifeLink) {
+@@ -1843,6 +1845,7 @@ class EnemyArena {
+       if (caster&&mod.own.fanSpread) factor*=V.fanSpread.power;
+       if (!caster&&mod.own.shurikenForm&&/^storm-\d+$/.test(local)) factor*=V.shurikenForm.power;
+       if (caster&&mod.own.spiralDrill&&skill.drill===true) factor*=V.spiralDrill.power;
++      if (caster&&mod.own.orbitMove&&skill.ccwDmg===true) factor*=1+V.orbitMove.damage;
+       if (sword&&mod.own.halfGreatsword) factor*=V.halfGreatsword.damage;
+       if (sword&&mod.own.glassSword) factor*=1+V.glassSword.damage;
+       if (sword&&mod.own.reverseEdgeBlade) factor*=inner?1+V.reverseEdgeBlade.innerDamage:1-V.reverseEdgeBlade.outerCut;
+@@ -1995,6 +1998,7 @@ class EnemyArena {
+           if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<V.quake.radius) this.damageEnemy(other,Math.round(base*V.quake.power),id,{flags:{shock:true}},now);
+         });
+       }
++      if (solid&&mod.own.wallRebound&&e.hp>0&&invMass>0) this.batch22Rebound(e,pushX,pushY);
+       if (solid&&mod.own.recoilSpin&&e.hp>0&&Math.abs((e.pushVx||0)-pushX)+Math.abs((e.pushVy||0)-pushY)>1) this.recoilSpin(ownerState,now);
+     };
+     const strike=(e,pose,blade)=>{
+@@ -2104,6 +2108,7 @@ class EnemyArena {
+       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
+       if (mod.own.eraserSword&&orb<0&&blade!=='sk-bodyBlade-0') this.erase(player,state,poses,now);
+       if (mod.own.mineDefuser&&orb<0&&blade==='main') this.defuse(player,state,poses,now);
++      if ((mod.own.explosiveBarrel||mod.own.invulnBell)&&orb<0&&blade==='main') this.batch22Props(player,state,poses,now);
+       if (mod.own.spaceDefense&&/^storm-\d+$/.test(blade)) {
+         for (const s of this.projectiles) {
+           if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
+@@ -2415,6 +2420,7 @@ require('./batch18').install(EnemyArena,SERVER_ONLY);
+ require('./batch19').install(EnemyArena,SERVER_ONLY);
+ require('./batch20').install(EnemyArena,SERVER_ONLY);
+ require('./batch21').install(EnemyArena,SERVER_ONLY);
++require('./batch22').install(EnemyArena,SERVER_ONLY);
+ // Balance constants the tests compare against, so a retune never breaks them.
+ const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
+ module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};
+diff --git a/backend/src/game/skillEngine.js b/backend/src/game/skillEngine.js
+index ce601d28..69c6d6b8 100644
+--- a/backend/src/game/skillEngine.js
++++ b/backend/src/game/skillEngine.js
+@@ -209,6 +209,7 @@ const methods={
+       power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:f.flight&&f.angle?Math.cos(angle):ctx.dx,dirY:f.flight&&f.angle?Math.sin(angle):ctx.dy,
+       flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,hitAt:new Map(),rehit:new Map()}:null,push:f.push,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,target:at.target},extra||{});
+     this.zones.push(z);
++    this.batch22Zone(z,ctx,f);
+     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
+     return z;
+   },
+@@ -257,7 +258,12 @@ const methods={
+       }
+       return;
+     }
+-    if (f.t==='sanctum') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()});return;}
++    if (f.t==='sanctum') {
++      const z={id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,sanctum:{heal:f.heal,dr:f.dr},power:0,ticksLeft:0,hitIds:new Set()};
++      this.zones.push(z);
++      if (mod.own.mobileZone&&!ctx.source) this.mobilize(z,now);
++      return;
++    }
+     if (f.t==='record') {sk.record={until:now+f.ms,taken:0,share:f.share,max:f.max,base:ctx.base};return;}
+     if (f.t==='clearShots') {for (const s of this.projectiles) if (s.owner==='enemy'&&Math.hypot(s.x-ctx.pos.x,s.y-ctx.pos.y)<f.r) this.clearShot(s,ctx.id,now);return;}
+     if (f.t==='decoy') {
+@@ -276,8 +282,11 @@ const methods={
+     }
+     if (f.t==='trail') {sk.trail={until:now+f.ms,r:f.r,last:f.last,power:f.power,base:ctx.base,lx:null,ly:null};return;}
+     if (f.t==='beat') {sk.beat={until:now+f.ms,power:f.power,used:false,hits:0};return;}
+-    if (f.t==='banner') {this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,banner:f.dmg,follow:!!(spec&&spec.follow),power:0,ticksLeft:0,hitIds:new Set()});return;}
+-    void mod;
++    if (f.t==='banner') {
++      const z={id:`z-${++this.sequence}`,owner:ctx.id,skill,shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:f.r,born:now,armAt:now,until:now+f.ms,banner:f.dmg,follow:!!(spec&&spec.follow),power:0,ticksLeft:0,hitIds:new Set()};
++      this.zones.push(z);
++      if (mod.own.mobileZone&&!ctx.source) this.mobilize(z,now);
++    }
+   },
+   giveShield(ctx,amount,ms,src){
+     const sk=ctx.sk,h=H(ctx.player);
+@@ -496,6 +505,7 @@ const methods={
+       sk.reflectUntil=until;
+     }
+     if (skill==='blink'&&own.blinkPinball&&!ctx.source) this.pinballChain(ctx);
++    if (skill==='blink'&&own.blinkLightning&&!ctx.source) this.batch22Blink(ctx);
+     if (skill==='giant'&&own.fortress) this.giveShield(ctx,V.fortress.shield*h,mod.giantDuration,'fortress');
+     if (skill==='turret'&&own.turretWell) {
+       add('turretWell',V.turretWell.well);
+@@ -624,6 +634,7 @@ const methods={
+     this.batch19Periodic(p,id,sk,mod,now,{ctxFor,timed});
+     this.batch20Periodic(p,id,sk,mod,now,{ctxFor,timed});
+     this.batch21Periodic(p,id,sk,mod,now);
++    this.batch22Periodic(p,id,sk,mod,now,{timed});
+   },
+   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
+     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
+@@ -879,6 +890,7 @@ const methods={
+     const {sk,now,mod}=ctx,own=mod.own,cast=sk.castAt[skill]??-Infinity,f=(o)=>this.addZone(ctx,skill,o);
+     const n=(sk.recasts[skill]||0);
+     const within=ms=>now-cast<ms;
++    if (skill==='decoy'&&own.decoySwap) return this.batch22Swap(ctx);
+     if (skill==='markShot'&&within(def(skill).recast)&&n<1) {
+       sk.recasts[skill]=1;sk.eyeDashAt=now;
+       // The dash is invulnerable and lands with a shove.
+@@ -1022,6 +1034,7 @@ const methods={
+       const owner=byId.get(z.owner);
+       if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:V.xQ10.radius,power:V.xQ10.power,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
+     }
++    this.batch22Expire(byId,now);
+     this.zones=this.zones.filter(z=>!expired(z));
+     // Walls cut and knock back whatever touches them, hold non-boss enemies
+     // out and eat enemy shots.
+@@ -1109,6 +1122,7 @@ const methods={
+     this.batch19Tick(players,now,dt);
+     this.batch20Tick(players,now,dt);
+     this.batch21Tick(players,now);
++    this.batch22Tick(players,now,dt);
+     this.echoTick(now);
+     for (const e of this.enemies) {
+       const wp=e.wallPush;
+@@ -1258,7 +1272,7 @@ const methods={
+         if (z.lostScale) power*=1+z.lostScale*Math.max(0,1-e.hp/e.hpmax);
+         const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?V.weakSpot.damage:1)));
+         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,e.hp);
+-        this.damageEnemy(e,amount,z.owner,{flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{})},now);
++        this.damageEnemy(e,amount,z.owner,{flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{},z.lightning?{lightning:true}:{})},now);
+         if (z.stored>0&&!z.storedSet.has(e.id)) {
+           z.storedSet.add(e.id);
+           if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(z.stored)),z.owner,{flags:{aug:'shockAbsorb',fromX:z.x,fromY:z.y}},now);
+@@ -1306,7 +1320,7 @@ const methods={
+     }
+   },
+   applyStatus(e,st,now,by,base){
+-    const boss=e.tier==='boss';
++    const boss=e.tier==='boss',slowedBefore=e.skSlowUntil>now;
+     // Repeated hard control within 3s halves, then becomes a 30% slow.
+     const hard=ms=>{
+       e.ccCount=now-(e.ccAt||-Infinity)<3000?(e.ccCount||0)+1:1;e.ccAt=now;
+@@ -1327,6 +1341,7 @@ const methods={
+     if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1]);
+     this.batch18Status(e,st,now,by);
+     this.batch21Status(e,st,now,by);
++    this.batch22Status(e,st,now,by,slowedBefore);
+   },
+   bleed(e,by,dmg,now,ms=3000){
+     const owner=this.playerInfo.get(by);
+@@ -1369,6 +1384,7 @@ const methods={
+       let amount=ev.amount;
+       if (this.batch18Incoming(p,id,sk,mod,amount,now)) continue;
+       if (this.batch19Incoming(p,id,sk,mod,amount,now)) continue;
++      if (this.batch22Incoming(p,id,sk,mod,amount,now)) continue;
+       if (wardOn(own)&&sk.wardReady&&amount>0) {
+         sk.wardReady=false;sk.wardAt=now+wardMs(own);
+         this.reward(id).hits.push({id:`ward-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
+@@ -1819,6 +1835,7 @@ const methods={
+     if (own.miniShield) this.miniTick(p,id,sk,now,dt);
+     if (own.nearMiss) this.grazeTick(p,id,sk,now);
+     if (own.wallShotBoost) this.wallShotTick(id,now);
++    if (own.elementReverse) this.batch22Defense(p,id,sk,mod,now);
+     if (own.slowReverse) {
+       const slowed=this.slowOf(p,now)<1;
+       if (slowed&&!sk.slowedNow) sk.slowLoad={left:V.slowReverse.hits,until:now+V.slowReverse.windowMs,factor:this.slowOf(p,now)};
+@@ -2038,6 +2055,7 @@ const methods={
+       const by=e.bang.by,pusher=by&&this.playerInfo.get(by),pm=pusher&&modifiers(pusher.augments);
+       if (!pm) continue;
+       const lim=edge-(e.r||0)-.5;
++      if (pm.own.wallRebound) this.batch22Wall(e,by,vx,vy,lim,now);
+       if (pm.own.wallBang&&!e.bang.hit&&Math.hypot(vx,vy)>=v.minSpeed&&((e.x>=lim&&vx>0)||(e.x<=-lim&&vx<0)||(e.y>=lim&&vy>0)||(e.y<=-lim&&vy<0))) this.wallBangHit(e,by,pusher,pm,now);
+       if (pm.own.chainCollision&&Math.hypot(vx,vy)>=c.minSpeed&&now>=(e.collideAt||0)) {
+         const other=this.enemies.find(x=>x!==e&&x.hp>0&&!x.part&&now>=(x.collideAt||0)&&near(x,e)<(x.r||20)+(e.r||20)+4);
+diff --git a/frontend/art-source/effect-image-plan/manifest.json b/frontend/art-source/effect-image-plan/manifest.json
+index 71c40751..5053eaac 100644
+--- a/frontend/art-source/effect-image-plan/manifest.json
++++ b/frontend/art-source/effect-image-plan/manifest.json
+@@ -4532,5 +4532,194 @@
+     "reference_context": "끌려오는 적의 머리 위에 겹쳐 표시하는 작은 자석 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.",
+     "prompt": "prompts/60-magnet-mark.txt",
+     "reference": "references/60-magnet-mark.png"
++  },
++  {
++    "id": "61-defused-mine",
++    "name": "지뢰 해체반 · 점멸하는 지뢰",
++    "asset_type": "effect",
++    "priority": "B",
++    "frame_size": [
++      24,
++      24
++    ],
++    "frames": 4,
++    "columns": 4,
++    "rows": 1,
++    "mode": "loop",
++    "duration_ms": 640,
++    "sheet_size": [
++      96,
++      24
++    ],
++    "source_request_size": [
++      1024,
++      1024
++    ],
++    "sources": [
++      "frontend/src/gameRules.js (mineDefuser)"
++    ],
++    "art_references": [
++      "knight.png",
++      "stake.png",
++      "effects/spark.png"
++    ],
++    "reason": "지뢰 해체반 증강이 깔아 두는 작은 지뢰입니다. 기존 말뚝(stake.png)과 불꽃 소재에는 지뢰와 점멸 표시가 없어 새로 등록하며, 위치와 폭발 판정은 코드가 처리합니다. 폭발은 기존 폭발 소재를 씁니다.",
++    "frames_description": [
++      "점등이 꺼진 지뢰.",
++      "점등이 꺼진 지뢰, 가시가 살짝 보인다.",
++      "점등이 밝게 켜진다.",
++      "점등이 켜진 채 다음 프레임으로 이어진다."
++    ],
++    "status": "미제작",
++    "reference_subjects": [
++      {
++        "path": "knight.png",
++        "label": "플레이어 · 크기 비교",
++        "role": "caster"
++      },
++      {
++        "path": "stake.png",
++        "label": "기존 설치물 · 금속 재질",
++        "role": "style"
++      },
++      {
++        "path": "effects/spark.png",
++        "label": "기존 불꽃 · 픽셀 밀도",
++        "role": "style"
++      }
++    ],
++    "reference_context": "바닥에 놓인 작은 지뢰 한 개입니다. 플레이어와 적은 그리지 않습니다.",
++    "prompt": "prompts/61-defused-mine.txt",
++    "reference": "references/61-defused-mine.png"
++  },
++  {
++    "id": "62-elemental-reaction",
++    "name": "원소 반응 · 과부하·융해·초전도·삼원소 폭발",
++    "asset_type": "effect",
++    "priority": "B",
++    "frame_size": [
++      64,
++      64
++    ],
++    "frames": 24,
++    "columns": 6,
++    "rows": 4,
++    "mode": "once",
++    "duration_ms": 540,
++    "sheet_size": [
++      384,
++      256
++    ],
++    "source_request_size": [
++      1536,
++      1024
++    ],
++    "sources": [
++      "frontend/src/gameRules.js (overloadReact, meltReact, superconductReact, triElementBlast)"
++    ],
++    "art_references": [
++      "knight.png",
++      "effects/forge-flame.png",
++      "effects/frost.png",
++      "effects/spark.png",
++      "effects/impact.png"
++    ],
++    "reason": "원소 반응 증강 네 가지가 터뜨리는 반응 폭발입니다. 한 시트에 4행(과부하·융해·초전도·삼원소) 6프레임씩 배치해 행으로 반응을 고르며, 기존 불꽃·서리·번개 소재의 색을 참고합니다. 크기와 피해 판정은 코드가 처리합니다.",
++    "frames_description": [
++      "1행 과부하(불꽃+번개, 주황·보라) 1~6: 작은 점에서 터져 가장 크게 퍼진 뒤 흩어진다.",
++      "2행 융해(불꽃+얼음, 주황·청록) 1~6: 증기와 물방울이 퍼진다.",
++      "3행 초전도(얼음+번개, 청록·보라) 1~6: 얼음 조각과 번개가 갈라진다.",
++      "4행 삼원소(세 원소 모두) 1~6: 세 색이 섞여 가장 크게 터진다."
++    ],
++    "status": "미제작",
++    "reference_subjects": [
++      {
++        "path": "knight.png",
++        "label": "플레이어 · 사용자",
++        "role": "caster"
++      },
++      {
++        "path": "effects/forge-flame.png",
++        "label": "기존 불꽃 · 주황색",
++        "role": "style"
++      },
++      {
++        "path": "effects/frost.png",
++        "label": "기존 서리 · 청록색",
++        "role": "style"
++      },
++      {
++        "path": "effects/spark.png",
++        "label": "기존 번개 불꽃 · 보라 대용 형태",
++        "role": "style"
++      },
++      {
++        "path": "effects/impact.png",
++        "label": "기존 접촉 충격 · 방사 형태",
++        "role": "style"
++      }
++    ],
++    "reference_context": "네 가지 원소 반응 폭발을 4행으로 나열한 시트입니다. 플레이어와 적은 그리지 않습니다.",
++    "prompt": "prompts/62-elemental-reaction.txt",
++    "reference": "references/62-elemental-reaction.png"
++  },
++  {
++    "id": "63-stagger-mark",
++    "name": "기절·방어 붕괴 · 금 간 방패 표식",
++    "asset_type": "icon",
++    "priority": "B",
++    "frame_size": [
++      20,
++      20
++    ],
++    "frames": 4,
++    "columns": 4,
++    "rows": 1,
++    "mode": "once",
++    "duration_ms": 400,
++    "sheet_size": [
++      80,
++      20
++    ],
++    "source_request_size": [
++      1024,
++      1024
++    ],
++    "sources": [
++      "frontend/src/gameRules.js (bossStagger, shieldBreaker)"
++    ],
++    "art_references": [
++      "knight.png",
++      "effects/shield-break.png",
++      "effects/crescent.png"
++    ],
++    "reason": "보스 기절과 방어 붕괴 증강이 적의 머리 위에 표시하는 금이 간 방패 표식입니다. 기존 방패 파열 소재는 한 번 깨지는 조각이라 머리 위에 머무는 표식이 없어 한 번 재생 후 마지막 프레임을 유지하는 아이콘을 등록합니다. 표시 시간과 위치는 코드가 처리합니다.",
++    "frames_description": [
++      "온전한 청백색 방패.",
++      "금이 가기 시작한다.",
++      "크게 갈라진다.",
++      "조각이 벌어진 완성형, 이후 이 프레임을 유지한다."
++    ],
++    "status": "미제작",
++    "reference_subjects": [
++      {
++        "path": "knight.png",
++        "label": "플레이어 · 크기 비교",
++        "role": "caster"
++      },
++      {
++        "path": "effects/shield-break.png",
++        "label": "기존 방패 파열 · 깨지는 조각",
++        "role": "style"
++      },
++      {
++        "path": "effects/crescent.png",
++        "label": "청백색 검기 · 색",
++        "role": "style"
++      }
++    ],
++    "reference_context": "적의 머리 위에 겹쳐 표시하는 금이 간 방패 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.",
++    "prompt": "prompts/63-stagger-mark.txt",
++    "reference": "references/63-stagger-mark.png"
+   }
+ ]
+diff --git a/frontend/art-source/effect-image-plan/prompts/61-defused-mine.txt b/frontend/art-source/effect-image-plan/prompts/61-defused-mine.txt
+new file mode 100644
+index 00000000..1a89f1a4
+--- /dev/null
++++ b/frontend/art-source/effect-image-plan/prompts/61-defused-mine.txt
+@@ -0,0 +1,36 @@
++Tourne-Sabre 외부 생성 요청: 지뢰 해체반 · 점멸하는 지뢰
++
++첨부할 레퍼런스: 61-defused-mine.png (이 TXT 기준 ../references/ 폴더)
++참고 그림: knight.png, stake.png, effects/spark.png
++
++[레퍼런스 해석]
++바닥에 놓인 작은 지뢰 한 개입니다. 플레이어와 적은 그리지 않습니다.
++- 시전자/사용자: 플레이어 · 크기 비교 (knight.png)
++- 기존 효과/형태·재질 참고: 기존 설치물 · 금속 재질 (stake.png)
++- 기존 효과/형태·재질 참고: 기존 불꽃 · 픽셀 밀도 (effects/spark.png)
++
++[제작물]
++이 파일의 항목 한 종류만 제작하세요. 게임 화면에 그대로 겹쳐 그릴 실제 이펙트 소재입니다. 레퍼런스의 형태·재질·픽셀 밀도를 참고하되 어두운 패널·번호·글자를 복사하지 마세요.
++
++유형: 반복 애니메이션
++최종 가공 목표: 셀당 24×24px
++셀 수: 4
++배열: 4열 × 1행, 왼쪽→오른쪽 순서
++최종 시트 크기: 96×24px
++생성 원본 요청 크기: 1024×1024px (한 장에 모든 프레임을 같은 간격으로 배치하고, 이후 에이전트가 최종 격자로 가공)
++프레임당 160ms, 전체 640ms.
++
++[스타일과 배경]
++같은 크기의 또렷한 사각 픽셀, 간결한 명암, 전체에서 보이는 색은 최대 16색입니다. 안티앨리어싱, 블러, 부드러운 그라디언트, 디더링, 반투명 광무리, 배경, 바닥 그림자, 글자와 숫자, UI 테두리는 제외합니다. 배경은 실제 투명 알파 PNG입니다. 투명한 척하는 체크무늬를 그리지 마세요. 각 셀 가장자리에는 최종 격자 기준 최소 2px의 투명 여백을 남기고 모든 프레임에서 기준점과 크기를 같게 유지합니다. 밝기 페이드와 위치 이동은 게임 코드에서 처리합니다.
++
++[형태]
++바닥에 놓인 작은 둥근 지뢰 한 개입니다. 짙은 회색 금속 몸통과 윗면 중앙의 작은 빨간 점등 한 개, 가장자리의 짧은 가시 네 개를 씁니다. 1~2번은 점등이 꺼져 있고 3~4번은 점등이 밝게 켜집니다. 지뢰의 위치와 크기는 모든 프레임에서 같고 그림자·폭발은 그리지 않습니다.
++
++[셀별 내용]
++1. 점등이 꺼진 지뢰.
++2. 점등이 꺼진 지뢰, 가시가 살짝 보인다.
++3. 점등이 밝게 켜진다.
++4. 점등이 켜진 채 다음 프레임으로 이어진다.
++
++[출력]
++최종 결과는 위 순서를 지킨 투명 PNG 한 장으로 출력하세요. 배경 합성 미리보기나 설명 글자는 이미지에 넣지 마세요.
+diff --git a/frontend/art-source/effect-image-plan/prompts/62-elemental-reaction.txt b/frontend/art-source/effect-image-plan/prompts/62-elemental-reaction.txt
+new file mode 100644
+index 00000000..86bb655e
+--- /dev/null
++++ b/frontend/art-source/effect-image-plan/prompts/62-elemental-reaction.txt
+@@ -0,0 +1,38 @@
++Tourne-Sabre 외부 생성 요청: 원소 반응 · 과부하·융해·초전도·삼원소 폭발
++
++첨부할 레퍼런스: 62-elemental-reaction.png (이 TXT 기준 ../references/ 폴더)
++참고 그림: knight.png, effects/forge-flame.png, effects/frost.png, effects/spark.png, effects/impact.png
++
++[레퍼런스 해석]
++네 가지 원소 반응 폭발을 4행으로 나열한 시트입니다. 플레이어와 적은 그리지 않습니다.
++- 시전자/사용자: 플레이어 · 사용자 (knight.png)
++- 기존 효과/형태·재질 참고: 기존 불꽃 · 주황색 (effects/forge-flame.png)
++- 기존 효과/형태·재질 참고: 기존 서리 · 청록색 (effects/frost.png)
++- 기존 효과/형태·재질 참고: 기존 번개 불꽃 · 보라 대용 형태 (effects/spark.png)
++- 기존 효과/형태·재질 참고: 기존 접촉 충격 · 방사 형태 (effects/impact.png)
++
++[제작물]
++이 파일의 항목 한 종류만 제작하세요. 게임 화면에 그대로 겹쳐 그릴 실제 이펙트 소재입니다. 레퍼런스의 형태·재질·픽셀 밀도를 참고하되 어두운 패널·번호·글자를 복사하지 마세요.
++
++유형: 1회 재생 애니메이션
++최종 가공 목표: 셀당 64×64px
++셀 수: 24
++배열: 6열 × 4행, 왼쪽→오른쪽 순서
++최종 시트 크기: 384×256px
++생성 원본 요청 크기: 1536×1024px (한 장에 모든 프레임을 같은 간격으로 배치하고, 이후 에이전트가 최종 격자로 가공)
++프레임당 22ms, 전체 540ms.
++
++[스타일과 배경]
++같은 크기의 또렷한 사각 픽셀, 간결한 명암, 전체에서 보이는 색은 최대 16색입니다. 안티앨리어싱, 블러, 부드러운 그라디언트, 디더링, 반투명 광무리, 배경, 바닥 그림자, 글자와 숫자, UI 테두리는 제외합니다. 배경은 실제 투명 알파 PNG입니다. 투명한 척하는 체크무늬를 그리지 마세요. 각 셀 가장자리에는 최종 격자 기준 최소 2px의 투명 여백을 남기고 모든 프레임에서 기준점과 크기를 같게 유지합니다. 밝기 페이드와 위치 이동은 게임 코드에서 처리합니다.
++
++[형태]
++원소 반응 폭발 4종을 4행으로 나열한 시트입니다. 모든 행은 6프레임이고 중심은 각 셀 중앙이며 둥근 범위 테두리는 그리지 않습니다. 1행(과부하)은 주황과 보라 불꽃·번개 줄기가 사방으로 터집니다. 2행(융해)은 주황과 청록 증기와 물방울이 퍼집니다. 3행(초전도)은 청록과 보라 얼음 조각과 번개가 갈라집니다. 4행(삼원소)은 불꽃·얼음·번개 세 색이 한곳에서 섞여 가장 크게 터집니다. 각 행은 작은 점에서 시작해 3~4번에서 가장 크고 6번에서 흩어집니다.
++
++[셀별 내용]
++1. 1행 과부하(불꽃+번개, 주황·보라) 1~6: 작은 점에서 터져 가장 크게 퍼진 뒤 흩어진다.
++2. 2행 융해(불꽃+얼음, 주황·청록) 1~6: 증기와 물방울이 퍼진다.
++3. 3행 초전도(얼음+번개, 청록·보라) 1~6: 얼음 조각과 번개가 갈라진다.
++4. 4행 삼원소(세 원소 모두) 1~6: 세 색이 섞여 가장 크게 터진다.
++
++[출력]
++최종 결과는 위 순서를 지킨 투명 PNG 한 장으로 출력하세요. 배경 합성 미리보기나 설명 글자는 이미지에 넣지 마세요.
+diff --git a/frontend/art-source/effect-image-plan/prompts/63-stagger-mark.txt b/frontend/art-source/effect-image-plan/prompts/63-stagger-mark.txt
+new file mode 100644
+index 00000000..562a665a
+--- /dev/null
++++ b/frontend/art-source/effect-image-plan/prompts/63-stagger-mark.txt
+@@ -0,0 +1,36 @@
++Tourne-Sabre 외부 생성 요청: 기절·방어 붕괴 · 금 간 방패 표식
++
++첨부할 레퍼런스: 63-stagger-mark.png (이 TXT 기준 ../references/ 폴더)
++참고 그림: knight.png, effects/shield-break.png, effects/crescent.png
++
++[레퍼런스 해석]
++적의 머리 위에 겹쳐 표시하는 금이 간 방패 표식 한 개입니다. 적과 플레이어는 그리지 않습니다.
++- 시전자/사용자: 플레이어 · 크기 비교 (knight.png)
++- 기존 효과/형태·재질 참고: 기존 방패 파열 · 깨지는 조각 (effects/shield-break.png)
++- 기존 효과/형태·재질 참고: 청백색 검기 · 색 (effects/crescent.png)
++
++[제작물]
++이 파일의 항목 한 종류만 제작하세요. 게임 화면에 그대로 겹쳐 그릴 실제 아이콘 소재입니다. 레퍼런스의 형태·재질·픽셀 밀도를 참고하되 어두운 패널·번호·글자를 복사하지 마세요.
++
++유형: 1회 재생 애니메이션
++최종 가공 목표: 셀당 20×20px
++셀 수: 4
++배열: 4열 × 1행, 왼쪽→오른쪽 순서
++최종 시트 크기: 80×20px
++생성 원본 요청 크기: 1024×1024px (한 장에 모든 프레임을 같은 간격으로 배치하고, 이후 에이전트가 최종 격자로 가공)
++프레임당 100ms, 전체 400ms.
++
++[스타일과 배경]
++같은 크기의 또렷한 사각 픽셀, 간결한 명암, 전체에서 보이는 색은 최대 16색입니다. 안티앨리어싱, 블러, 부드러운 그라디언트, 디더링, 반투명 광무리, 배경, 바닥 그림자, 글자와 숫자, UI 테두리는 제외합니다. 배경은 실제 투명 알파 PNG입니다. 투명한 척하는 체크무늬를 그리지 마세요. 각 셀 가장자리에는 최종 격자 기준 최소 2px의 투명 여백을 남기고 모든 프레임에서 기준점과 크기를 같게 유지합니다. 밝기 페이드와 위치 이동은 게임 코드에서 처리합니다.
++
++[형태]
++적의 머리 위에 표시되는 금이 간 방패 표식입니다. 1번은 온전한 청백색 방패, 2번은 금이 가기 시작, 3번은 크게 갈라짐, 4번은 조각이 벌어진 완성형이며 4번을 이후 그대로 유지합니다. 짙은 남색 경계와 3단계 음영을 쓰고 글자·숫자는 제외합니다. 모든 프레임에서 방패 위치와 크기를 같게 둡니다.
++
++[셀별 내용]
++1. 온전한 청백색 방패.
++2. 금이 가기 시작한다.
++3. 크게 갈라진다.
++4. 조각이 벌어진 완성형, 이후 이 프레임을 유지한다.
++
++[출력]
++최종 결과는 위 순서를 지킨 투명 PNG 한 장으로 출력하세요. 배경 합성 미리보기나 설명 글자는 이미지에 넣지 마세요.
+diff --git a/frontend/art-source/effect-image-plan/references/61-defused-mine.png b/frontend/art-source/effect-image-plan/references/61-defused-mine.png
+new file mode 100644
+index 00000000..499bd189
+Binary files /dev/null and b/frontend/art-source/effect-image-plan/references/61-defused-mine.png differ
+diff --git a/frontend/art-source/effect-image-plan/references/62-elemental-reaction.png b/frontend/art-source/effect-image-plan/references/62-elemental-reaction.png
+new file mode 100644
+index 00000000..7bd966e3
+Binary files /dev/null and b/frontend/art-source/effect-image-plan/references/62-elemental-reaction.png differ
+diff --git a/frontend/art-source/effect-image-plan/references/63-stagger-mark.png b/frontend/art-source/effect-image-plan/references/63-stagger-mark.png
+new file mode 100644
+index 00000000..b319f610
+Binary files /dev/null and b/frontend/art-source/effect-image-plan/references/63-stagger-mark.png differ
+diff --git a/frontend/src/augmentGroups.js b/frontend/src/augmentGroups.js
+index cb2ae7c4..101888c5 100644
+--- a/frontend/src/augmentGroups.js
++++ b/frontend/src/augmentGroups.js
+@@ -11,19 +11,19 @@ const CONCEPTS=[
+ // The first concept decides where a card is listed.
+ const TAGS={
+   crit:'critEdge keenEye heavyCrit critTip critThrust critHeal critChain critExecute critShock critBurst critLord weakSpot critConversion decisiveHit criticalOpening bleedingEdge critHarvest bloodPrice relentless overCrit critStreak steadyDeal critBlessing critLotto critJackpot critInversion',
+-  damage:'pierce tip riposte firstBeat glassCannon berserk debt guillotine brink healToHarm tipWatch balance beatWalk warBanner heavySwing closeCombat deathSentence battleRhythm wallCitadel halfSwing straightLunge voidSlash handleStrike maceTip twinTip dualTip firstMeet revengeBlade gamblerSword exposeWeakness chargeBreaker quantumStrike battleHunger isolation giantHunt segmentCut cloneSight chargeSnipe hazardReversal stackBlast sustainedFire counterWindow grudge chaosAmp luckySeven perfectTiming damageCompound deathDomino bossPunch bloodFuelOverdrive glassCannonApex creatorGift weaponThief miniBoss borrowedPower goldSupremacy fearGaze delayStamp allOrNothing oneShotDuel bloodAltar halfGreatsword glassSword reverseEdgeBlade bladeEdgeConvert decoyBackfire shieldBreaker bossStagger enrageReversal',
+-  reach:'length runner reach colossus titanForm duration bloodiedBlade wallPassage offsetOrbit ellipseSlash twinOrbit shortBlade adaptiveLength bladeExtend reversedSize mercuryBlade bladeHone meteorBlade screenSword rubberBlade giantEvolution invisibleGiantBlade snowballSword rapierForm whipBlade antennaBlade shotAbsorbBlade twinBladeMerge legendarySword sizeSteal',
+-  spin:'spin top cyclone bloodlust lightWrist overloadSpin comboRhythm quickStart recoilSpin gearShift accelPedal allRoundSlash centerShift crescentOrbit refluxBlade focusArc fanBlade merryGoRound fidgetSpinner chainsawMode zeroGravitySpin clockHands pendulumArc spiralDrill elasticHinge metronomeBlade angleLockSpin accelSatellite reverseOrbit windupClockBlade',
++  damage:'pierce tip riposte firstBeat glassCannon berserk debt guillotine brink healToHarm tipWatch balance beatWalk warBanner heavySwing closeCombat deathSentence battleRhythm wallCitadel halfSwing straightLunge voidSlash handleStrike maceTip twinTip dualTip firstMeet revengeBlade gamblerSword exposeWeakness chargeBreaker quantumStrike battleHunger isolation giantHunt segmentCut cloneSight chargeSnipe hazardReversal stackBlast sustainedFire counterWindow grudge chaosAmp luckySeven perfectTiming damageCompound deathDomino bossPunch bloodFuelOverdrive glassCannonApex creatorGift weaponThief miniBoss borrowedPower goldSupremacy fearGaze delayStamp allOrNothing oneShotDuel bloodAltar halfGreatsword glassSword reverseEdgeBlade bladeEdgeConvert decoyBackfire shieldBreaker bossStagger enrageReversal powerZone tightrope',
++  reach:'length runner reach colossus titanForm duration bloodiedBlade wallPassage offsetOrbit ellipseSlash twinOrbit shortBlade adaptiveLength bladeExtend reversedSize mercuryBlade bladeHone meteorBlade screenSword rubberBlade giantEvolution invisibleGiantBlade snowballSword rapierForm whipBlade antennaBlade shotAbsorbBlade twinBladeMerge legendarySword sizeSteal giantPad',
++  spin:'spin top cyclone bloodlust lightWrist overloadSpin comboRhythm quickStart recoilSpin gearShift accelPedal allRoundSlash centerShift crescentOrbit refluxBlade focusArc fanBlade merryGoRound fidgetSpinner chainsawMode zeroGravitySpin clockHands pendulumArc spiralDrill elasticHinge metronomeBlade angleLockSpin accelSatellite reverseOrbit windupClockBlade circleMove orbitMove',
+   blades:'doubleEdge extraBlade bladeStorm guardians nebula kingsMarch rainbowKing orb orbPrism orbVolley mirror mirrorDash afterimage turretTwin turretCommand frenzy xW01 xR01 combo2 workshopHeart fanAfterimage mirrorSatellite guardSword rearGuard endlessScabbard splitSword boomerangSatellite fixedSatellite chaseSatellite resonanceSatellite splitFragments giantSatellite summonBoost mirrorWorld soulBond endlessTurret allSwords splitClones reverseTwin planetSystem bladeWalk bodyBlade turretLegion cloneMastery allyConvert rpsSword boomerangMain swordChorus bladeCloneBug turretRebellion copyPaste trojanHorse diceSword nunchuckSpin fanSpread shurikenForm crossHolyBlades scissorCut shadowCloneBlade rearGuardWings trinityBlades constellationLink turretSwordMerge',
+   skill:'longThrow momentum reverse xQ01 horizon xQ08 xR02 xR03 echoArt timeSplitter combo5 crescent retreatGust phoenix emberBloom xF07 endlessDance moveShot needleFocus lastCharge skillAmp skillEcho singleFocus energyRelease savedMana thrustPierce boomerangOrbit crossStar needleScatter sawTwin skillCopy disarm wizard shockAbsorb volleyCast boomerangSwarm earthSplitIaido sawMayhem boomerangPingPong iaidoSpiritBomb randomAugmentTrial skillRoulette collectorDream',
+   cast:'haste perpetual chain execute twin xQ03 chainRush turnEconomy fourBreaths timeGarden critHarvest manaLoop doubleCast warLord elitePredator sweepAll endlessHunt dashCharge boomerangCatch needleReload levelReset dice fateScale cooldownDecor augmentCopier accelZone',
+-  move:'fleet pursuit pursuitDash hookStep xD02 xD05 stormTrail magnetLeap bodyBash ghostSlam snowRaid ghostStep sharpTurn centrifugal iaidoBlink wallChase parryDash blinkCharge highwayDash blinkPinball ghostRampage bodyBashKing antBody sawSkate meteorStep godParry runawayTrain teleportStrike speedSwitch bowlingBall',
+-  auto:'stormLord gravity bladeRain execCircle bloodSeal devourerStar sanctuary clockSaw bladeRing dashFlame turretSlam turretLink timeStop bombMania meteorFall bladeFall waveShot bladeShards heavenSmite doomRoulette lightTrail mirrorGiant miniBossFriend elasticArm laserPointer discoBall giantBoulder elementalist dogWalk ghostFleet hornetNest giantCactus wispEscort dragonBreath ufoAbduct wormMarch moonBlade infiniteThrust spinBoomerang lightspeedSlash',
+-  blast:'corpseBomb chainReaction doom lightning stormMath aftershock blinkStrike heatLeft dawnForge overkill chaosConcert xF02 xF04 xD04 xW02 xE02 frictionHeat tipBlast flexBlade chainBlade critChainBlast comboMaster soulFlame killChain endlessCombo collapse shotBurst giantPulse accelBurst twinCross twinCrossBlast turretBlast boomerangSplit smiteExecute frostShatter gravityFlip portal mirrorShard nukeChain painEcho meteorSlam judgmentSmite pacifistCounter selfDestruct fireworkBlade giantShatter bomberScout xpBomb catPunch sonicBlast spaceSlash bombCourier anvilDrop damagePiggyBank suicideSatellite sonicSword bladeResonance pullStake mineDefuser overloadReact meltReact triElementBlast',
+-  status:'xQ02 kindling wildfire xW08 bleedingEdge igniteBurst emberSpread healSiphon igniteSpread bloodStorm igniteFusion rainbowPrismBlade bloodSword healerSteal superconductReact',
+-  control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03 wallLaunch wallNet wallIntercept centripetal vacuumSpin sharpTip wallImpact corpseFrost chainCollision wallBang chainKnock collisionRebound preemptiveBump anchorWeight slowReverse reverseGale reverseKnockStun levelShock gravityGod blackHoleTip endlessFreeze lilliput bladeTempest tipFishing resonanceBell exhaustPandemic anchorHook enemyInfighting gravityToy knockbackBilliards danceTime iceSlide snowmanRoll auraFishingLine magneticSword summonerSilence centipedeCut enemyClash trapReversal bewildered chargeBait boomerangDrag reverseConfuse parryTaunt',
+-  heal:'vampire vampLord breather tidy smallWin scarCollector immortal lifeAnchor oath causalKnot secondDawn anchorBlast oathReturn overhealShield bloodShield quickAid healReflect lifeLink oathReflect monsterPacman hpSwap timeLoop vendingMachine',
+-  guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap frostMail fortress timeShell escape untouchable xW03 ironOrbit hardShell shardMail shieldRetort damageSpread guardianAura shieldCarry tauntFlag duelArena decoyLegion swordWallPrison parryPro barrierReflector deathAuction scarecrowParty magicalGirl allIn contactCounterBlade fixedGiantBlade',
++  move:'fleet pursuit pursuitDash hookStep xD02 xD05 stormTrail magnetLeap bodyBash ghostSlam snowRaid ghostStep sharpTurn centrifugal iaidoBlink wallChase parryDash blinkCharge highwayDash blinkPinball ghostRampage bodyBashKing antBody sawSkate meteorStep godParry runawayTrain teleportStrike speedSwitch bowlingBall staticCharge jumpPad decoySwap turretTeleport cloneSwap',
++  auto:'stormLord gravity bladeRain execCircle bloodSeal devourerStar sanctuary clockSaw bladeRing dashFlame turretSlam turretLink timeStop bombMania meteorFall bladeFall waveShot bladeShards heavenSmite doomRoulette lightTrail mirrorGiant miniBossFriend elasticArm laserPointer discoBall giantBoulder elementalist dogWalk ghostFleet hornetNest giantCactus wispEscort dragonBreath ufoAbduct wormMarch moonBlade infiniteThrust spinBoomerang lightspeedSlash allyStake mobileZone',
++  blast:'corpseBomb chainReaction doom lightning stormMath aftershock blinkStrike heatLeft dawnForge overkill chaosConcert xF02 xF04 xD04 xW02 xE02 frictionHeat tipBlast flexBlade chainBlade critChainBlast comboMaster soulFlame killChain endlessCombo collapse shotBurst giantPulse accelBurst twinCross twinCrossBlast turretBlast boomerangSplit smiteExecute frostShatter gravityFlip portal mirrorShard nukeChain painEcho meteorSlam judgmentSmite pacifistCounter selfDestruct fireworkBlade giantShatter bomberScout xpBomb catPunch sonicBlast spaceSlash bombCourier anvilDrop damagePiggyBank suicideSatellite sonicSword bladeResonance pullStake mineDefuser overloadReact meltReact triElementBlast blinkLightning explosiveBarrel floorDrawing zoneDetonate driftSpark',
++  status:'xQ02 kindling wildfire xW08 bleedingEdge igniteBurst emberSpread healSiphon igniteSpread bloodStorm igniteFusion rainbowPrismBlade bloodSword healerSteal superconductReact currentLink',
++  control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03 wallLaunch wallNet wallIntercept centripetal vacuumSpin sharpTip wallImpact corpseFrost chainCollision wallBang chainKnock collisionRebound preemptiveBump anchorWeight slowReverse reverseGale reverseKnockStun levelShock gravityGod blackHoleTip endlessFreeze lilliput bladeTempest tipFishing resonanceBell exhaustPandemic anchorHook enemyInfighting gravityToy knockbackBilliards danceTime iceSlide snowmanRoll auraFishingLine magneticSword summonerSilence centipedeCut enemyClash trapReversal bewildered chargeBait boomerangDrag reverseConfuse parryTaunt absoluteZero elementReverse wallRebound shadowTrap',
++  heal:'vampire vampLord breather tidy smallWin scarCollector immortal lifeAnchor oath causalKnot secondDawn anchorBlast oathReturn overhealShield bloodShield quickAid healReflect lifeLink oathReflect monsterPacman hpSwap timeLoop vendingMachine campfire',
++  guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap frostMail fortress timeShell escape untouchable xW03 ironOrbit hardShell shardMail shieldRetort damageSpread guardianAura shieldCarry tauntFlag duelArena decoyLegion swordWallPrison parryPro barrierReflector deathAuction scarecrowParty magicalGirl allIn contactCounterBlade fixedGiantBlade invulnBell zigzagRun',
+   projectile:'parry shards xW07 chrono windlessZone deadlyReflect recycleShot nearMiss miniShield wallBank eraserSword reflexSplit magnetMan spaceDefense shotBetrayal mirrorRoom dimShield magnetTip shieldSatellite shotTreason',
+   growth:'harvest scent bossLoot preyMark boomerangMagnet decoyMagnet bossSummonTicket gamblerChest brobdingnag endlessLevelUp speedrunMode gemcutter mysteryBoxAddict extraOfferSlots bossOnePlusOne treasureMap xpGamble bossRush',
+ };
+@@ -66,6 +66,7 @@ const UPGRADES=[
+   ['연쇄 넉백','chainKnock knockbackBilliards'],
+   ['적 아군화','allyConvert copyPaste'],
+   ['시간 정원','timeGarden accelZone'],
++  ['둔화 역전','slowReverse elementReverse'],
+   ['도박사의 검','gamblerSword allOrNothing'],
+   ['집중된 궤도','focusArc pendulumArc'],
+   ['전방위 칼날','bladeRing moonBlade'],
+diff --git a/frontend/src/codexScenario.js b/frontend/src/codexScenario.js
+index df26b0c0..67d02aee 100644
+--- a/frontend/src/codexScenario.js
++++ b/frontend/src/codexScenario.js
+@@ -104,6 +104,7 @@ const OVERRIDES={
+   hpSwap:{crowd:true,lowHp:.5},knockbackBilliards:{augments:['chainKnock'],crowd:true},godParry:{shooters:true,crowd:true},bossOnePlusOne:{boss:true},discoBall:{crowd:true},catPunch:{crowd:true},meteorStep:{crowd:true},fearGaze:{crowd:true},danceTime:{lowHp:.5,crowd:true},giantBoulder:{crowd:true},copyPaste:{augments:['allyConvert'],crowd:true},goldSupremacy:{crowd:true},runawayTrain:{crowd:true},sonicBlast:{crowd:true},elementalist:{crowd:true},timeLoop:{shooters:true,crowd:true},accelZone:{augments:['timeGarden'],crowd:true},spaceSlash:{crowd:true},teleportStrike:{crowd:true},speedSwitch:{shooters:true,crowd:true},borrowedPower:{crowd:true},
+   delayStamp:{boss:true},dimShield:{shooters:true,crowd:true},dogWalk:{far:true,crowd:true},bowlingBall:{crowd:true},vendingMachine:{lowHp:.5},ghostFleet:{crowd:true},bombCourier:{boss:true,crowd:true},scarecrowParty:{crowd:true},hornetNest:{crowd:true},giantCactus:{crowd:true},wispEscort:{crowd:true},dragonBreath:{crowd:true},magicalGirl:{lowHp:.25,crowd:true},iceSlide:{crowd:true},ufoAbduct:{crowd:true},anvilDrop:{skills:['thrust'],cooldowns:true,crowd:true},snowmanRoll:{augments:['frostlet'],crowd:true},wormMarch:{crowd:true},trojanHorse:{crowd:true},treasureMap:{lowHp:.5},critJackpot:{augments:['critEdge'],crowd:true},diceSword:{crowd:true},allIn:{crowd:true},xpGamble:{crowd:true},
+   allOrNothing:{crowd:true},critInversion:{crowd:true},damagePiggyBank:{crowd:true},randomAugmentTrial:{crowd:true},skillRoulette:{crowd:true},oneShotDuel:{crowd:true,shooters:true},bossRush:{boss:true},bloodAltar:{crowd:true},collectorDream:{crowd:true},whipBlade:{crowd:true},nunchuckSpin:{crowd:true},fanSpread:{crowd:true},shurikenForm:{augments:['extraBlade'],crowd:true},crossHolyBlades:{crowd:true},pendulumArc:{crowd:true},spiralDrill:{crowd:true},elasticHinge:{boss:true,crowd:true},scissorCut:{augments:['extraBlade'],crowd:true},metronomeBlade:{crowd:true},auraFishingLine:{augments:['extraBlade'],crowd:true},magnetTip:{shooters:true},halfGreatsword:{crowd:true},antennaBlade:{crowd:true},glassSword:{crowd:true},rainbowPrismBlade:{crowd:true},shadowCloneBlade:{crowd:true},rearGuardWings:{crowd:true},angleLockSpin:{crowd:true},moonBlade:{crowd:true},shotAbsorbBlade:{augments:['parry'],shooters:true},trinityBlades:{augments:['bladeStorm'],crowd:true},constellationLink:{augments:['extraBlade','bladeStorm'],crowd:true},suicideSatellite:{augments:['extraBlade'],boss:true,crowd:true},shieldSatellite:{augments:['extraBlade'],shooters:true},accelSatellite:{augments:['extraBlade'],crowd:true},reverseEdgeBlade:{crowd:true},reverseOrbit:{crowd:true},infiniteThrust:{far:true,crowd:true},bloodSword:{crowd:true,bigHit:true},contactCounterBlade:{crowd:true},windupClockBlade:{crowd:true},magneticSword:{crowd:true},sonicSword:{far:true},spinBoomerang:{crowd:true},fixedGiantBlade:{shooters:true,crowd:true},twinBladeMerge:{crowd:true},turretSwordMerge:{crowd:true},lightspeedSlash:{crowd:true},bladeResonance:{augments:['extraBlade'],crowd:true},legendarySword:{crowd:true},bladeEdgeConvert:{crowd:true},shotTreason:{shooters:true},decoyBackfire:{crowd:true},healerSteal:{crowd:true},shieldBreaker:{crowd:true},summonerSilence:{crowd:true},centipedeCut:{boss:true},pullStake:{boss:true},enemyClash:{crowd:true},trapReversal:{crowd:true},bossStagger:{boss:true},bewildered:{crowd:true},chargeBait:{crowd:true},mineDefuser:{crowd:true},sizeSteal:{crowd:true},enrageReversal:{boss:true},boomerangDrag:{crowd:true},reverseConfuse:{crowd:true},parryTaunt:{crowd:true},overloadReact:{augments:['kindling','lightning'],crowd:true},meltReact:{augments:['kindling','frostlet'],crowd:true},superconductReact:{augments:['frostlet','lightning'],crowd:true},triElementBlast:{augments:['kindling','frostlet','bleedingEdge'],crowd:true},
++  staticCharge:{crowd:true},currentLink:{crowd:true},absoluteZero:{crowd:true},elementReverse:{crowd:true,shooters:true},blinkLightning:{crowd:true},powerZone:{crowd:true},explosiveBarrel:{crowd:true},jumpPad:{crowd:true},invulnBell:{crowd:true},campfire:{lowHp:.5,crowd:true},wallRebound:{crowd:true},allyStake:{crowd:true},floorDrawing:{crowd:true},shadowTrap:{crowd:true},mobileZone:{augments:['bladeRing'],crowd:true},zoneDetonate:{augments:['bladeRing'],crowd:true},giantPad:{crowd:true},zigzagRun:{shooters:true,crowd:true},circleMove:{crowd:true},driftSpark:{crowd:true},orbitMove:{crowd:true},tightrope:{crowd:true},decoySwap:{crowd:true},turretTeleport:{crowd:true},cloneSwap:{augments:['mirror'],shooters:true,crowd:true},
+ };
+ 
+ function fromDescription(text=''){
+diff --git a/frontend/src/gameRules.js b/frontend/src/gameRules.js
+index 882449db..49fd2103 100644
+--- a/frontend/src/gameRules.js
++++ b/frontend/src/gameRules.js
+@@ -468,6 +468,28 @@ const AUGMENTS = [
+   {id:'meltReact',tree:'storm',name:'융해',tier:'gold',vals:{power:.75,radius:150,cooldownMs:2000},description:'얼어붙거나 느려진 적에게 화상 피해를 주면 증기 폭발이 일어나 주변에 공격력의 75% 피해를 줍니다(적마다 2초에 한 번).'},
+   {id:'superconductReact',tree:'storm',name:'초전도',tier:'gold',vals:{durationMs:3000,damage:.125},description:'느려진 적에게 번개 피해를 주면 3초 동안 그 적이 받는 피해가 +12.5% 증가합니다.'},
+   {id:'triElementBlast',tree:'storm',name:'삼원소 대폭발',tier:'prismatic',vals:{power:2,radius:200,cooldownMs:5000},description:'한 적에게 화상, 출혈, 둔화가 동시에 걸리면 원소 대폭발이 일어나 주변에 공격력의 200% 피해를 줍니다(적마다 5초에 한 번).'},
++  {id:'staticCharge',tree:'storm',name:'정전기 축적',tier:'gold',vals:{dist:1700,targets:3,power:.6,range:420},description:'일정 거리를 이동할 때마다 가까운 적 최대 3명에게 번개를 쏴 공격력의 60% 피해를 줍니다.'},
++  {id:'currentLink',tree:'storm',name:'전류 고리',tier:'silver',vals:{shockMs:3000,linkRange:260,everyMs:500,power:.2,width:36,maxLinks:4},description:'번개 피해를 받은 적 두 명이 가까이 있으면 3초 동안 둘 사이에 전류가 이어져, 닿은 적에게 0.5초마다 공격력의 20% 피해를 줍니다.'},
++  {id:'absoluteZero',tree:'storm',name:'절대 영도',tier:'prismatic',vals:{slowThreshold:.5,rootMs:2000,damage:1.15,cooldownMs:7000},description:'둔화 상태인 적이 다시 둔화되거나 이동 속도가 절반 이하로 느려지면 2초 동안 얼어붙고, 그동안 받는 피해가 1.15배가 됩니다(적마다 7초에 한 번).'},
++  {id:'elementReverse',tree:'resolve',name:'역류하는 원소',tier:'gold',vals:{slow:.4,slowMs:2000,burn:.3,burnMs:3000,radius:280,intervalMs:5000},description:'둔화, 화상, 출혈, 중독에 걸리면 주변 적에게 2초간 이동 속도 60% 감소와 3초간 매초 공격력의 30% 화상 피해를 되돌려 줍니다(5초마다).'},
++  {id:'powerZone',tree:'titan',name:'파워 존',tier:'silver',vals:{intervalMs:20000,durationMs:8000,damage:.25,radius:170,spawnDist:280},description:'20초마다 근처에 8초 동안 붉은 장판이 생깁니다. 장판 위에 서 있는 동안 주는 피해가 +25% 증가합니다.'},
++  {id:'explosiveBarrel',tree:'titan',name:'자폭 배럴',tier:'gold',vals:{intervalMs:15000,power:1.5,radius:190,max:2,spawnDist:260,barrelRadius:28,durationMs:25000},description:'15초마다 근처에 폭약통이 떨어집니다(최대 2개). 검으로 치면 폭발해 주변 적에게 공격력의 150% 피해를 줍니다.'},
++  {id:'jumpPad',tree:'storm',name:'점프대',tier:'silver',vals:{intervalMs:20000,dist:360,power:.5,radius:150,max:1,padRadius:48,spawnDist:240,durationMs:20000},description:'20초마다 근처에 도약 발판이 생깁니다(최대 1개). 밟으면 이동 방향으로 멀리 도약해 착지 지점 주변 적에게 공격력의 50% 피해를 줍니다.'},
++  {id:'invulnBell',tree:'resolve',name:'무적의 종',tier:'gold',vals:{intervalMs:30000,invulnMs:2000,stunMs:1000,radius:260,max:1,bellRadius:28,spawnDist:260,durationMs:25000},description:'30초마다 근처에 종이 나타납니다(최대 1개). 검으로 치면 2초 동안 무적이 되고 주변 적이 1초 동안 기절합니다.'},
++  {id:'campfire',tree:'resolve',name:'모닥불',tier:'gold',vals:{stillMs:2000,stillSpeed:20,heal:.01,burn:.2,burnMs:2000,radius:150,durationMs:8000,max:1},description:'2초 동안 제자리에 서 있으면 발밑에 8초 동안 모닥불이 피어납니다(최대 1개). 불 위에서는 매초 최대 체력의 1%를 회복하고, 주변 적은 매초 공격력의 20% 화상 피해를 받습니다.'},
++  {id:'wallRebound',tree:'titan',name:'벽 반사 보너스',tier:'silver',vals:{nearWall:220,knockback:2,rootMs:1000,cooldownMs:3000,minSpeed:60},description:'맵 경계 근처의 적에게는 밀쳐내기가 2배로 적용되고, 벽에 부딪힌 적은 1초 동안 움직이지 못합니다(적마다 3초에 한 번).'},
++  {id:'allyStake',tree:'titan',name:'아군 말뚝',tier:'gold',vals:{intervalMs:15000,everyMs:2000,durationMs:20000,max:3,power:.3,radius:170,push:650},description:'15초마다 내 자리에 20초 동안 아군 말뚝을 박습니다(최대 3개). 말뚝은 2초마다 파동을 뿜어 주변 적에게 공격력의 30% 피해를 주고 밀쳐냅니다.'},
++  {id:'floorDrawing',tree:'storm',name:'바닥 그림',tier:'prismatic',vals:{windowMs:5000,minAgeMs:900,closeDist:65,minArea:15000,power:1.5,intervalMs:4000,maxRadius:340},description:'5초 안에 이동 궤적으로 닫힌 도형을 그리면 그 안의 모든 적에게 공격력의 150% 피해를 줍니다(4초마다).'},
++  {id:'shadowTrap',tree:'resolve',name:'그림자 덫',tier:'silver',vals:{intervalMs:5000,rootMs:1500,max:2,radius:65,durationMs:15000},description:'5초마다 발밑에 그림자 덫을 깝니다(최대 2개). 덫을 처음 밟은 적은 1.5초 동안 움직이지 못합니다.'},
++  {id:'mobileZone',tree:'storm',name:'이동식 장판',tier:'prismatic',vals:{durationCut:.3},description:'내가 만드는 지속 바닥 장판이 제자리에 머물지 않고 나를 따라다닙니다. 대신 장판의 지속시간이 30% 감소합니다.'},
++  {id:'zoneDetonate',tree:'titan',name:'장판 폭파',tier:'silver',vals:{power:.5,enemyCdMs:800,minLifeMs:800},description:'내가 깐 지속 장판이 사라질 때 폭발해 위에 있는 적에게 공격력의 50% 피해를 줍니다(적마다 0.8초에 한 번).'},
++  {id:'giantPad',tree:'titan',name:'거대화 패드',tier:'silver',vals:{intervalMs:20000,durationMs:5000,size:1.4,padRadius:50,spawnDist:260,padLifeMs:20000,max:1},description:'20초마다 근처에 노란 발판이 생깁니다(최대 1개). 밟으면 5초 동안 몸과 검이 1.4배 커집니다.'},
++  {id:'zigzagRun',tree:'storm',name:'지그재그 달리기',tier:'silver',vals:{minDeg:60,durationMs:2000,dodge:.025,maxStacks:4,stepMs:200,minMove:30},description:'이동 방향을 60도 이상 꺾을 때마다 2초 동안 회피율이 +2.5% 증가합니다(최대 +10%).'},
++  {id:'circleMove',tree:'storm',name:'원형 무빙',tier:'silver',vals:{spin:.05,maxStacks:5,resetMs:3000,flipRad:.8},description:'같은 방향으로 원을 한 바퀴 그릴 때마다 검 회전 속도가 +5% 증가합니다(최대 +25%). 반대 방향으로 돌거나 3초 동안 원을 그리지 않으면 초기화됩니다.'},
++  {id:'driftSpark',tree:'storm',name:'드리프트',tier:'gold',vals:{minDeg:90,power:.25,radius:150,intervalMs:900,stepMs:200,minMove:30},description:'이동 방향을 90도 이상 급하게 꺾으면 그 자리에 불꽃이 튀어 주변 적에게 공격력의 25% 피해를 줍니다(0.9초마다).'},
++  {id:'orbitMove',tree:'storm',name:'회전 이동',tier:'silver',vals:{spin:.075,damage:.075,holdMs:800,minTurnRad:.8},description:'시계 방향으로 원을 그리며 움직이면 검 회전 속도가 +7.5%, 반시계 방향이면 검 피해가 +7.5% 증가합니다.'},
++  {id:'tightrope',tree:'lance',name:'줄타기',tier:'silver',vals:{damage:.125,durationMs:3000,nearRange:130,intervalMs:1500},description:'적과 적 사이의 좁은 틈을 지나갈 때마다 3초 동안 주는 피해가 +12.5% 증가합니다.'},
++  {id:'cloneSwap',tree:'lance',name:'분신 스왑',tier:'gold',needsAugment:['mirror','mirrorDash'],vals:{invulnMs:400,cooldownMs:3000},description:'분신이 남아 있는 동안 피해를 받으면 그 피해를 무시하고 분신 자리로 이동하며 0.4초 동안 무적이 됩니다(3초마다).'},
+ ].concat(BOOK.NEW_AUGMENTS);
+ // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
+ // fourth card of an offer while below the cap), not picked in the lobby.
+@@ -819,7 +841,7 @@ function modifiers(owned) {
+     giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse')*cut('giantShatter')*cut('fixedGiantBlade'),
+     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst'),
+     twinBladeCooldown:cut('xR01')*cut('frenzy')*cut('twinCross')*cut('twinCrossBlast')*cut('twinBladeMerge'),
+-    turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge'),
++    turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge')*cut('turretTeleport'),
+     slamCooldown:cut('xR03')*cut('aftershock'),
+     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
+     hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('oneShotDuel')?v('oneShotDuel').hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
+diff --git a/frontend/src/skillBook.js b/frontend/src/skillBook.js
+index 3a38a368..62dfd70b 100644
+--- a/frontend/src/skillBook.js
++++ b/frontend/src/skillBook.js
+@@ -164,6 +164,9 @@ const EXCLUSIVE = [
+   {id:'boomerangDrag',tree:'storm',name:'부메랑 넉백',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.05,push:520,durationMs:400},description:'부메랑에 맞은 일반 적이 0.4초 동안 부메랑이 날아가는 방향으로 끌려갑니다. 부메랑의 재사용 대기시간이 5% 감소합니다.'},
+   {id:'reverseConfuse',tree:'storm',name:'역회전 혼란',tier:'silver',requires:'reverse',exclusive:true,vals:{cooldownCut:.05,durationMs:1500},description:'역회전 베기에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다. 역회전 베기의 재사용 대기시간이 5% 감소합니다.'},
+   {id:'parryTaunt',tree:'resolve',name:'받아치기 도발',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05,durationMs:1000,radius:320,pull:140},description:'받아치기를 켜면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다. 받아치기의 재사용 대기시간이 5% 감소합니다.'},
++  {id:'blinkLightning',tree:'storm',name:'점멸 번개',tier:'silver',requires:'blink',exclusive:true,vals:{power:.6,width:80},preview:{fx:[{t:'hit',shape:'line',at:'self',len:300,w:80,power:.6,tag:'blinkBolt'}]},description:'점멸 경로를 따라 번개가 떨어져 닿은 적에게 공격력의 60% 피해를 줍니다.'},
++  {id:'decoySwap',tree:'resolve',name:'미끼 스왑',tier:'gold',requires:'decoy',exclusive:true,vals:{windowMs:10000},description:'미끼가 서 있는 동안 미끼 주문을 다시 누르면 미끼와 위치를 맞바꿉니다(미끼마다 1회).'},
++  {id:'turretTeleport',tree:'titan',name:'포탑 텔포',tier:'gold',requires:'turret',exclusive:true,vals:{power:.5,intervalMs:4000,range:480,minDist:140,width:70,cooldownCut:.075},description:'멀리 있는 검 포탑 쪽으로 이동하면 포탑 위치로 빠르게 이동하며 경로의 적에게 공격력의 50% 피해를 줍니다(4초마다). 검 포탑의 재사용 대기시간이 7.5% 감소합니다.'},
+ ];
+ function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
+ const COMBOS = [
+@@ -280,6 +283,7 @@ const SPEC_TUNE={
+   parryTaunt(spec,v){
+     spec.fx.push(hit({shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
+   },
++  decoySwap(spec,v){spec.recast=v.windowMs;},
+   iaidoBlink(spec,v){spec.move={kind:'nearest',range:v.range,stop:v.stop,optional:true};},
+   earthSplitIaido(spec,v){
+     const cut=spec.fx[0];
+diff --git a/frontend/src/skillCasts.js b/frontend/src/skillCasts.js
+index f1073507..e86ed14e 100644
+--- a/frontend/src/skillCasts.js
++++ b/frontend/src/skillCasts.js
+@@ -384,6 +384,7 @@ export function applyBookResult(player,result,now){
+   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
+   if(f.knotUsed)b.knotUsed=true;
+   if(f.giantHunt)b.giantHuntUntil=now+f.giantHunt;
++  if(f.giantPad&&mod.own.giantPad)b.giantPadUntil=now+f.giantPad;
+   if(f.nearMiss)b.buffs.push({speed:V.nearMiss.speed,until:now+f.nearMiss});
+   for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
+   // X-Q03: boomerang hits shave its cooldown; excess carries to the next cast.
+diff --git a/frontend/src/skillZoneFx.js b/frontend/src/skillZoneFx.js
+index 32a618b2..25724f0a 100644
+--- a/frontend/src/skillZoneFx.js
++++ b/frontend/src/skillZoneFx.js
+@@ -15,7 +15,8 @@
+       'rearGuard','lightTrail','dashFlame','mirrorGiant','spaceSlash','ghostFleet','dragonBreath','voidSlash','clockHands',
+       'clockSaw','bladeShards','giantShatter','boomerangSplit','bombCourier','wispEscort','magicalGirl','giantBoulder','runawayTrain',
+       'bladeRing','dimShield','gravityFlip','portal','levelShock','iceSlide','treasureMap',
+-      'allyConvert','copyPaste','miniBossFriend','trojanHorse','giantCactus','hornetNest','dogWalk']);
++      'allyConvert','copyPaste','miniBossFriend','trojanHorse','giantCactus','hornetNest','dogWalk',
++      'powerZone','explosiveBarrel','invulnBell','jumpPad','giantPad','shadowTrap','campfire','allyStake','elementReverse','floorDrawing']);
+   const clamp=n=>Math.max(0,Math.min(1,n));
+   function timing(z) {
+     const active=-z.armIn,duration=Math.max(1,z.left-z.armIn);
+@@ -139,6 +140,76 @@
+   }
+   // Returns false for an unknown zone so the existing range display remains
+   // available for new skills. Range cues use the server hitbox; rain falls toward points inside it.
++  // Standing objects the augments drop on the floor (barrel, bell, pads, trap, fire, stake, red field).
++  function drawProp(ctx,z,t,r,reduced){
++    const tag=z.tag,a=reduced?0:t.active,pulse=reduced?.5:.5+.5*Math.sin(a/240);
++    const shadow=()=>{ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,r*.75,r*.9,r*.32,0,0,TAU);ctx.fill();};
++    if(tag==='barrel'){
++      shadow();
++      ctx.fillStyle='#b4562c';ctx.fillRect(-r*.7,-r,r*1.4,r*1.8);
++      ctx.fillStyle='#7c3a1c';ctx.fillRect(-r*.7,-r*.45,r*1.4,r*.18);ctx.fillRect(-r*.7,r*.2,r*1.4,r*.18);
++      ctx.strokeStyle='#3a1a0c';ctx.lineWidth=2;ctx.strokeRect(-r*.7,-r,r*1.4,r*1.8);
++      ctx.fillStyle='#ffd23d';ctx.beginPath();ctx.arc(0,-r*.1,r*.24,0,TAU);ctx.fill();
++      line(ctx,0,-r,r*.25,-r*1.45,'#3a1a0c',2);
++      ctx.beginPath();ctx.arc(r*.25,-r*1.5,2+2*pulse,0,TAU);ctx.fillStyle='#ff8a3d';ctx.fill();
++      return true;
++    }
++    if(tag==='bell'){
++      shadow();
++      ctx.save();ctx.translate(0,-r*.9);ctx.rotate(reduced?0:Math.sin(a/260)*.14);ctx.translate(0,r*.9);
++      ctx.beginPath();ctx.arc(0,-r*.2,r*.8,Math.PI,0);ctx.lineTo(r*1.05,r*.6);ctx.lineTo(-r*1.05,r*.6);ctx.closePath();
++      ctx.fillStyle='#e8c23c';ctx.fill();ctx.strokeStyle='#7a5a12';ctx.lineWidth=2;ctx.stroke();
++      ctx.beginPath();ctx.arc(0,r*.72,r*.2,0,TAU);ctx.fillStyle='#7a5a12';ctx.fill();
++      ctx.restore();
++      return true;
++    }
++    if(tag==='jumpPad'||tag==='giantPad'){
++      const big=tag==='giantPad',fill=big?'rgba(255,214,70,':'rgba(90,230,200,',edge=big?'rgba(255,238,150,':'rgba(170,255,235,';
++      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=fill+(.2+.12*pulse)+')';ctx.fill();
++      arc(ctx,r,0,TAU,edge+.9+')',2.5);arc(ctx,r*(.55+.25*pulse),0,TAU,edge+(.5*(1-pulse))+')',1.5);
++      for(let i=0;i<2;i++){
++        const y=r*.35-i*r*.4;
++        ctx.beginPath();ctx.moveTo(-r*.4,y);ctx.lineTo(0,y-r*.35);ctx.lineTo(r*.4,y);ctx.strokeStyle=edge+'.95)';ctx.lineWidth=3;ctx.stroke();
++      }
++      return true;
++    }
++    if(tag==='shadowTrap'){
++      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(40,20,70,.4)';ctx.fill();
++      arc(ctx,r,0,TAU,'rgba(160,110,230,.85)',2);
++      for(let i=0;i<8;i++){
++        const ang=i*TAU/8;
++        ctx.beginPath();ctx.moveTo(Math.cos(ang-.18)*r*.95,Math.sin(ang-.18)*r*.95);ctx.lineTo(Math.cos(ang)*r*.5,Math.sin(ang)*r*.5);ctx.lineTo(Math.cos(ang+.18)*r*.95,Math.sin(ang+.18)*r*.95);
++        ctx.fillStyle='rgba(190,150,255,.65)';ctx.fill();
++      }
++      return true;
++    }
++    if(tag==='campfire'){
++      arc(ctx,r,0,TAU,'rgba(255,150,70,'+(.28+.2*pulse)+')',1.5);
++      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(255,140,60,.07)';ctx.fill();
++      line(ctx,-16,10,16,2,'#6b3f1f',5);line(ctx,-16,2,16,10,'#6b3f1f',5);
++      flames(ctx,34,40,a,reduced);
++      return true;
++    }
++    if(tag==='powerZone'){
++      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(255,80,80,'+(.12+.08*pulse)+')';ctx.fill();
++      ctx.setLineDash([8,6]);arc(ctx,r,0,TAU,'rgba(255,120,110,.85)',2);ctx.setLineDash([]);
++      for(let i=0;i<3;i++){
++        const y=((a/900+i/3)%1),h=r*.5*(1-y);
++        ctx.beginPath();ctx.moveTo(-r*.25,r*.3-y*r*.7+h*.2);ctx.lineTo(0,r*.3-y*r*.7-h*.25);ctx.lineTo(r*.25,r*.3-y*r*.7+h*.2);
++        ctx.strokeStyle='rgba(255,170,150,'+(.8*(1-y))+')';ctx.lineWidth=2.5;ctx.stroke();
++      }
++      return true;
++    }
++    if(tag==='allyStake'){
++      const beat=z.every?((Math.max(0,t.active)%z.every)/z.every):0;
++      arc(ctx,r*beat,0,TAU,'rgba(255,225,150,'+(.7*(1-beat))+')',3);
++      arc(ctx,r,0,TAU,'rgba(255,225,150,.18)',1);
++      ctx.beginPath();ctx.moveTo(-9,10);ctx.lineTo(0,-34);ctx.lineTo(9,10);ctx.closePath();ctx.fillStyle='#b78b52';ctx.fill();ctx.strokeStyle='#4d3418';ctx.lineWidth=2;ctx.stroke();
++      line(ctx,-13,10,13,10,'#4d3418',3);
++      return true;
++    }
++    return false;
++  }
+   function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
+     if(z.left<=0)return true;
+     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
+@@ -153,6 +224,7 @@
+     };
+     ctx.globalAlpha*=warning?1:t.fade;
+     ctx.lineCap='round';
++    if(!warning&&z.kind==='circle'&&drawProp(ctx,z,t,r,reduced)){ctx.restore();return true;}
+     // Preparation fills over the actual server delay, rather than pulsing
+     // identically to an active hit. Delayed projectiles stay hidden until fired.
+     if(warning){
+diff --git a/frontend/src/skills.js b/frontend/src/skills.js
+index ade99d8c..de5b8d1f 100644
+--- a/frontend/src/skills.js
++++ b/frontend/src/skills.js
+@@ -131,7 +131,7 @@ function spinModifier(player,mod,now) {
+   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
+ }
+ const TAU=Math.PI*2;
+-const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal'];
++const SWORD_AUGS=['circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal'];
+ const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ // The blade angle's world direction.
+ const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
+@@ -215,6 +215,35 @@ function swordTuning(player,mod,s,now,speed) {
+     else if (s.fidSince&&now-(s.fidLast||0)>v.resetMs) s.fidSince=0;
+     if (s.fidSince) t.spin+=Math.min(v.maxStacks,Math.floor((now-s.fidSince)/v.stepMs))*v.spin;
+   }
++  if (own.circleMove||own.orbitMove) {
++    const dtS=Math.min(.2,Math.max(.001,(now-(s.moveTurnAt||now))/1000));
++    s.moveTurnAt=now;
++    let turn=0;
++    if (speed>20&&player.speed) {
++      const ang=Math.atan2(player.speed.y,player.speed.x);
++      if (s.moveTurnAng!==undefined) turn=wrapAngle(ang-s.moveTurnAng);
++      s.moveTurnAng=ang;
++    } else s.moveTurnAng=undefined;
++    if (own.circleMove) {
++      const v=V.circleMove;
++      if (turn!==0) {
++        const dir=Math.sign(turn);
++        if (s.cirDir&&dir!==s.cirDir) {
++          s.cirOpp=(s.cirOpp||0)+Math.abs(turn);
++          if (s.cirOpp>=v.flipRad) {s.cirStacks=0;s.cirAcc=0;s.cirDir=dir;s.cirOpp=0;}
++        } else {s.cirDir=dir;s.cirOpp=0;s.cirAcc=(s.cirAcc||0)+Math.abs(turn);s.cirTouch=now;}
++        if (s.cirAcc>=TAU) {s.cirAcc-=TAU;s.cirStacks=Math.min(v.maxStacks,(s.cirStacks||0)+1);}
++      }
++      if (now-(s.cirTouch||0)>v.resetMs) {s.cirStacks=0;s.cirAcc=0;}
++      t.spin+=(s.cirStacks||0)*v.spin;
++    }
++    if (own.orbitMove) {
++      const v=V.orbitMove;
++      s.orbRate=(s.orbRate||0)+(turn/dtS-(s.orbRate||0))*Math.min(1,dtS*4);
++      if (Math.abs(s.orbRate)>=v.minTurnRad) {s.orbDir=Math.sign(s.orbRate);s.orbUntil=now+v.holdMs;}
++      if (now<(s.orbUntil||0)) {if (s.orbDir>0) t.spin+=v.spin;else t.flags.ccwDmg=true;}
++    }
++  }
+   if (own.snowballSword) {
+     const hp=player.hp||0,shield=now<(player.shieldUntil||0)?player.shield||0:0;
+     if (hp<(s.snowHp??hp)-.01||shield<(s.snowShield??shield)-.01) s.snowball=0;
+@@ -895,14 +924,15 @@ export function updateWeapon(player,now,dt) {
+   // through the 2s ×3 window the trigger hit opens.
+   const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
+   if (primed) length*=V.firstBeat.length;
+-  const hunting=(s.book?.giantHuntUntil||0)>now;
++  const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now;
+   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
+   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=25*mod.bodyScale*evo;
+   length*=evo;
+   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
+-  if (hunting) {
+-    length*=V.giantHunt.size;
+-    player.r=bodyR*V.giantHunt.size;
++  if (hunting||padBig) {
++    const size=(hunting?V.giantHunt.size:1)*(padBig?V.giantPad.size:1);
++    length*=size;
++    player.r=bodyR*size;
+   } else player.r=bodyR;
+   if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
+   player.sw_w=(giant?skillDef('giant').width:BASE_SWORD_W)*mod.width*aug.width*evo;player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*BASE_SWORD_H*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||25)+bladeOrbit(player.sw_h))-(player.r||25):bladeOrbit(player.sw_h);

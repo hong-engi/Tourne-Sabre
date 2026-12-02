@@ -164,7 +164,12 @@ def source_cuts(weights, count):
 
 
 def received_cells(entry, source):
-    alpha = np.asarray(source.getchannel('A')) >= 128
+    rgba = np.asarray(source)
+    alpha = rgba[:, :, 3] >= 128
+    if entry['id'] == '118-root-bog-ripple-animation':
+        rgb = rgba[:, :, :3]
+        # The pale opaque corners are remnants of the generated background.
+        alpha &= ~((rgb.min(axis=2) > 200) & (np.ptp(rgb, axis=2) < 12))
     rows = source_cuts(alpha.sum(axis=1), entry['rows'])
     cells, boxes = [], []
     for top, bottom in zip(rows, rows[1:]):
@@ -234,7 +239,7 @@ def main():
         groups = 1
         if args.received:
             path = BASE / 'sources' / (id + '.png')
-            if entry.get('processing') or id in redraws or not path.is_file():
+            if id in redraws or not path.is_file() or (entry.get('processing') and not args.only):
                 continue
             source = Image.open(path).convert('RGBA')
             cells, boxes = received_cells(entry, source)
@@ -248,7 +253,7 @@ def main():
             sources[id] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'source_size': list(source.size),
                            'source_grid': [entry['columns'], entry['rows']], 'source_cells': boxes,
                            'source_cell_bounds': [cell.getbbox() for cell in cells]}
-            groups = entry['rows'] if id == '96-elemental-reaction' else 1
+            groups = entry['rows'] if id in {'96-elemental-reaction', '100-jump-pad'} else 1
         else:
             if id not in probes or entry.get('source_kind', 'download') != 'download':
                 continue

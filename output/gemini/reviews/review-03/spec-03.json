@@ -1,0 +1,874 @@
+[
+  {
+    "draftId": "u19",
+    "action": "implement",
+    "id": "clockHands",
+    "name": "시계바늘",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "sectors": 12,
+      "power": 0.3,
+      "rehitMs": 300,
+      "len": 420,
+      "width": 44,
+      "minGapMs": 100
+    },
+    "description": "검이 시계의 정시 방향 12곳을 지날 때마다 그 방향으로 검기를 쏴 공격력의 30% 피해를 줍니다. 같은 적에게는 0.3초마다 적중합니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "revolutions",
+        "what": "본체 검 각도의 30도(sectors) 단위 섹터가 바뀔 때마다 minGapMs 상한 내에서 해당 방향으로 선형 검기 장판(len, width, power)을 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "fireZone",
+        "what": "clockHands 장판 적중 시 적별 rehitMs 쿨다운을 검사해 중복 타격을 제한합니다."
+      }
+    ],
+    "lab": {
+      "tag": "auto",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(60% → 30%)으로 조정하고, 고속 회전 시 서버 부하를 막기 위해 최소 발사 간격(100ms) 상한을 두었습니다."
+  },
+  {
+    "draftId": "u20",
+    "action": "implement",
+    "id": "bladeCloneBug",
+    "name": "칼날 복제 버그",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": [
+      "parry",
+      "reflexSplit",
+      "eraserSword"
+    ],
+    "stack": null,
+    "vals": {
+      "durationMs": 3000,
+      "power": 0.3,
+      "max": 8,
+      "orbit": 135,
+      "scale": 0.55
+    },
+    "description": "검으로 쳐내거나 지운 적 투사체가 아군 작은 검으로 바뀌어 3초 동안 내 주위를 돌며 공격력의 30% 피해를 줍니다(최대 8자루).",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "attack",
+        "what": "검으로 적 투사체를 반사·제거할 때 sk.flags.cloneBug를 1 증가시킵니다."
+      },
+      {
+        "file": "frontend/src/skillCasts.js",
+        "function": "applyBookResult",
+        "what": "f.cloneBug만큼 durationMs 수명의 작은 검을 max 상한 내에서 등록합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "batch13Blades",
+        "what": "등록된 검을 sk-cloneBug-i로 회전시키며, skillBladeAllowed에서 V.bladeCloneBug.power를 반환합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blades",
+      "upgradeOf": null,
+      "scenario": "shooters"
+    },
+    "notes": "검으로 투사체를 쳐내는 수단이 필요하므로 needsAugment를 지정하고, 피해를 절반 기준(60% → 30%)으로 조정했습니다."
+  },
+  {
+    "draftId": "u21",
+    "action": "skip",
+    "notes": "Q·W·E·R 수동 키 입력을 전제로 하며, 자동 시전 구조로 변환한 t22(volleyCast, 일제 사격)와 메커니즘이 중복됩니다."
+  },
+  {
+    "draftId": "u22",
+    "action": "implement",
+    "id": "turretRebellion",
+    "name": "포탑의 반란",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "turret",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "wakeMs": 3000,
+      "durationScale": 2,
+      "moveSpeed": 180,
+      "cooldownCut": 0.1
+    },
+    "description": "검 포탑이 세워진 뒤 3초가 지나면 가장 가까운 적을 쫓아다니며 싸웁니다. 검 포탑의 지속시간이 2배가 되고 재사용 대기시간이 10% 감소합니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "turretCooldown에 cut('turretRebellion')를 곱합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "durationOf",
+        "what": "turretRebellion 보유 시 turret 지속시간에 durationScale을 곱합니다."
+      },
+      {
+        "file": "frontend/src/skills.js",
+        "function": "updateWeapon",
+        "what": "설치 후 wakeMs가 지난 포탑의 x, y 좌표를 가장 가까운 적 방향으로 moveSpeed 속도로 이동시킵니다."
+      }
+    ],
+    "lab": {
+      "tag": "blades",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "지속시간 2배는 절반 기준 예외이므로 유지하고 프리즘 전용 재사용 대기시간 감소 10%를 추가했습니다."
+  },
+  {
+    "draftId": "u23",
+    "action": "implement",
+    "id": "decoyLegion",
+    "name": "미끼 군단",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "decoy",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "count": 5,
+      "durationMs": 8000,
+      "hpScale": 0.5,
+      "spreadRadius": 220
+    },
+    "description": "미끼를 쓰면 주변에 미끼 5개가 8초 동안 나타납니다. 각 미끼의 체력은 기존의 절반입니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "applyFx",
+        "what": "t === 'decoy' 처리 시 decoyLegion 보유면 기존 미끼를 정리하고 플레이어 주위 spreadRadius 원 위에 체력 hpScale배, 수명 durationMs인 미끼 count개를 생성합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "decoyFor",
+        "what": "사거리 내 여러 미끼 중 적과 가장 가까운 미끼를 반환해 적들이 자연스럽게 분산 추적하도록 합니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "개수(5개)·지속시간(8초)·대가(체력 절반) 모두 절반 기준 예외이므로 초안 수치를 유지했습니다."
+  },
+  {
+    "draftId": "u24",
+    "action": "implement",
+    "id": "boomerangPingPong",
+    "name": "부메랑 핑퐁",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "boomerang",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "bounces": 10,
+      "power": 0.5,
+      "maxHitsPerEnemy": 2,
+      "range": 420,
+      "speed": 900,
+      "radius": 42
+    },
+    "description": "부메랑이 최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 10번 튕기며 공격력의 50% 피해를 줍니다. 같은 적은 한 번 던질 때 최대 2번 맞습니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "castHooks",
+        "what": "boomerang 시전 시 정점 도달 시점에 핑퐁 비행 장판(bounces, power, maxHitsPerEnemy, range, speed)을 생성하도록 예약합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "핑퐁 장판이 목표 적에 닿으면 피해를 주고, 남은 bounces가 있으면 range 내 maxHitsPerEnemy 미만인 가장 가까운 다음 적에게 방향을 전환합니다."
+      }
+    ],
+    "lab": {
+      "tag": "skill",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "튕김 피해를 절반 기준(100% → 50%)으로 조정하고 튕김 횟수(10회)와 적별 상한(2회)을 유지했습니다."
+  },
+  {
+    "draftId": "u28",
+    "action": "upgrade",
+    "id": "giantShatter",
+    "name": "거대 검 해방",
+    "tier": "prismatic",
+    "tree": "titan",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "giant",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "count": 16,
+      "power": 0.4,
+      "maxHitsPerEnemy": 3,
+      "range": 420,
+      "speed": 780,
+      "radius": 24,
+      "cooldownCut": 0.1
+    },
+    "description": "거대 검이 끝나면 검이 부서져 파편 16개가 사방으로 날아가 각각 공격력의 40% 피해를 줍니다. 같은 적은 최대 3개에 맞습니다. 거대 검의 재사용 대기시간이 10% 감소합니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "giantCooldown에 cut('giantShatter')를 곱합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "skillTailHooks",
+        "what": "giant 종료 시점에 사방 count개의 비행 파편 장판(power, range, speed)을 생성하고 공유 적중 카운터로 적별 maxHitsPerEnemy를 제한합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": "giantPulse",
+      "scenario": "crowd"
+    },
+    "notes": "파편 피해를 절반 기준(80% → 40%)으로 낮추고 프리즘 전용 쿨감 10%를 붙였으며, 서버 부하 방지를 위해 파편 수를 20개 → 16개로 조정했습니다."
+  },
+  {
+    "draftId": "u29",
+    "action": "upgrade",
+    "id": "iaidoSpiritBomb",
+    "name": "발도 원기옥",
+    "tier": "transcendent",
+    "tree": "lance",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "iaido",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "chargeMs": 1500,
+      "lenScale": 3,
+      "powerScale": 2
+    },
+    "description": "발도의 준비 시간이 1.5초로 늘어나는 대신 검기 길이가 3배, 피해가 2배가 됩니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skillBook.js",
+        "function": "SPEC_TUNE",
+        "what": "iaido의 duration·speed 정지 시간·hit delay를 chargeMs(1500ms)로 늘리고 len에 lenScale(3), power에 powerScale(2)을 곱합니다."
+      }
+    ],
+    "lab": {
+      "tag": "skill",
+      "upgradeOf": "earthSplitIaido",
+      "scenario": "far"
+    },
+    "notes": "자동 시전 구조에는 키 홀드가 없으므로 긴 준비 시간(1.5초) 뒤 초대형 발도를 시전하는 구조로 바꾸고, 피해 배율 증가분을 절반 기준(3배 → 2배)으로 조정했습니다."
+  },
+  {
+    "draftId": "u30",
+    "action": "implement",
+    "id": "swordWallPrison",
+    "name": "검벽 감옥",
+    "tier": "transcendent",
+    "tree": "titan",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "swordWall",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "everyMs": 250,
+      "power": 0.4,
+      "radius": 140,
+      "ringWidth": 45
+    },
+    "description": "검벽이 직선 대신 나를 둥글게 감싸고 따라다니는 회전 톱니 장벽이 되어, 적 투사체를 막고 닿은 적에게 0.25초마다 공격력의 40% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "applyFx",
+        "what": "t === 'wall' 처리 시 swordWallPrison 보유면 직선 벽 대신 플레이어를 따라다니는 원형 링 장판(radius, ring: ringWidth, every: everyMs, power)과 투사체 차단(shots, max: 99)을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(80% → 40%)으로 조정했습니다."
+  },
+  {
+    "draftId": "u31",
+    "action": "implement",
+    "id": "sawSkate",
+    "name": "톱날 스케이트",
+    "tier": "transcendent",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "sawThrow",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationMs": 1200,
+      "dist": 520,
+      "everyMs": 150,
+      "power": 0.3,
+      "radius": 75
+    },
+    "description": "톱날을 던지면 1.2초 동안 톱날에 올라타 던진 방향으로 빠르게 미끄러지며, 닿은 적에게 0.15초마다 공격력의 30% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skillBook.js",
+        "function": "SPEC_TUNE",
+        "what": "sawThrow에 move: {kind:'dash', dist, ms: durationMs}를 설정하고 saw 장판을 flight 없이 follow: true, every: everyMs, ticks: 8, power로 변경합니다."
+      }
+    ],
+    "lab": {
+      "tag": "move",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "피해를 절반 기준(60% → 30%)으로 조정했습니다."
+  },
+  {
+    "draftId": "u34",
+    "action": "upgrade",
+    "id": "parryPro",
+    "name": "받아치기 프로",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "parryStance",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "extendMs": 500,
+      "maxExtendMs": 3000,
+      "damage": 0.25,
+      "cooldownCut": 0.1
+    },
+    "description": "받아치기 동안 공격을 막을 때마다 지속시간이 0.5초 늘어납니다(최대 +3초). 반격 피해가 +25% 증가하고 받아치기의 재사용 대기시간이 10% 감소합니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/skillBook.js",
+        "function": "specFor",
+        "what": "cooldownCut(0.1)을 받아치기 재사용 대기시간에 적용합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "shapeIncoming",
+        "what": "sk.parry 발동 시 반격 장판 power에 1 + V.parryPro.damage를 곱하고, 시전당 maxExtendMs 한도 내에서 sk.parry.until과 해당 guard.until을 extendMs만큼 연장합니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": "xW02",
+      "scenario": "crowd"
+    },
+    "notes": "반격 피해 증가를 절반 기준(+50% → +25%)으로 낮추고 프리즘 전용 쿨감 10%를 붙였으며 완벽한 박자의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "u36",
+    "action": "implement",
+    "id": "igniteFusion",
+    "name": "점화 핵융합",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "ignite",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "power": 2,
+      "radius": 170,
+      "intervalMs": 3000
+    },
+    "description": "불타는 두 적이 서로 부딪히면 폭발해 주변 적에게 공격력의 200% 피해를 줍니다(적마다 3초에 한 번).",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "emberTick",
+        "what": "igniteFusion 보유자의 화상이 걸린 두 적이 접촉했고 양쪽 모두 fusionAt <= now이면, 두 적의 fusionAt을 now + intervalMs로 설정하고 중간 위치에 boom(radius, power)을 생성합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "폭발 피해를 절반 기준(400% → 200%)으로 조정했습니다."
+  },
+  {
+    "draftId": "u37",
+    "action": "upgrade",
+    "id": "exhaustPandemic",
+    "name": "탈진 대유행",
+    "tier": "prismatic",
+    "tree": "resolve",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "exhaust",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationScale": 2
+    },
+    "description": "탈진의 지속시간이 2배가 됩니다. 탈진에 걸린 적이 다른 적과 닿으면 남은 지속시간만큼 탈진을 옮깁니다(시전마다 적별 1회).",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "castSpell",
+        "what": "exhaust 시전 시 exhaustPandemic 보유면 지속시간에 durationScale을 곱하고 시전 ID(exhaustCastId)를 적에게 기록합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "탈진 중인 적이 같은 exhaustCastId를 받지 않은 다른 적과 접촉하면 남은 exhaustUntil과 exhaustCastId를 전파합니다."
+      }
+    ],
+    "lab": {
+      "tag": "control",
+      "upgradeOf": "xF03",
+      "scenario": "crowd"
+    },
+    "notes": "지속시간 2배는 절반 기준 예외이므로 유지하고 탈진 고리의 상위형으로 연결했습니다."
+  },
+  {
+    "draftId": "u39",
+    "action": "upgrade",
+    "id": "barrierReflector",
+    "name": "방벽 반사판",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "defineIn": "skillBook(EXCLUSIVE)",
+    "requires": "barrier",
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "share": 1.5,
+      "cap": 2.5,
+      "durationScale": 0.5
+    },
+    "description": "방벽의 지속시간이 절반으로 줄어드는 대신, 방벽이 유지되는 동안 받는 피해를 모두 무효화하고 그 피해의 150%를 공격한 적에게 돌려줍니다(공격당 최대 공격력의 250%).",
+    "hooks": [
+      {
+        "file": "backend/src/game/progression.js",
+        "function": "castSpellSync",
+        "what": "barrier 시전 시 barrierReflector 보유면 보호막 지속시간에 durationScale(0.5)을 곱합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "shapeIncoming",
+        "what": "sk.shieldSrc === 'barrier'이고 보호막이 남아 있으면 피해를 0으로 무효화하고, 공격한 적에게 Math.min(base * cap, rawAmount * share) 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": "xF02",
+      "scenario": "crowd"
+    },
+    "notes": "반사율(300% → 150%)과 상한(500% → 250%)에 절반 기준을 적용하고, 대가(지속시간 50% 감소)는 그대로 유지했습니다."
+  },
+  {
+    "draftId": "u40",
+    "action": "implement",
+    "id": "anchorHook",
+    "name": "생명의 닻 낚시",
+    "tier": "gold",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": "lifeAnchor",
+    "stack": null,
+    "vals": {
+      "radius": 260,
+      "stunMs": 2000,
+      "maxTargets": 10
+    },
+    "description": "생명의 닻으로 살아나면 원래 자리 주변의 적이 닻 자리로 끌려오고 2초 동안 기절합니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "shapeIncoming",
+        "what": "lifeAnchor 부활 발동 시 원래 위치 반경 radius 안의 일반·정예 적 최대 maxTargets명을 닻 위치 근처로 이동시키고 applyStatus로 stunMs 기절을 겁니다."
+      }
+    ],
+    "lab": {
+      "tag": "control",
+      "upgradeOf": null,
+      "scenario": "nearDeath"
+    },
+    "notes": "제어·지속시간(2초)은 절반 기준 예외이므로 유지하고, 끌려오는 적 상한(10명)을 두었습니다."
+  },
+  {
+    "draftId": "u41",
+    "action": "implement",
+    "id": "enemyInfighting",
+    "name": "적 내분",
+    "tier": "gold",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 10000,
+      "share": 0.3,
+      "maxTargets": 6,
+      "durationMs": 4000,
+      "power": 0.3,
+      "hitMs": 500,
+      "range": 850
+    },
+    "description": "10초마다 화면 안 일반 적의 30%(최대 6명)가 4초 동안 혼란에 빠져 서로 부딪히며 0.5초마다 공격력의 30% 피해를 주고받습니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 range 내 일반 적 중 최대 min(maxTargets, ceil(n * share))명에게 infightUntil = now + durationMs를 부여합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "step",
+        "what": "infightUntil > now인 적은 플레이어 대신 가장 가까운 다른 적을 향해 이동하며, 접촉 시 hitMs 간격으로 양쪽에 base * power 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "control",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "엔진에 적 전용 공격 패턴의 적-적 타겟팅이 없어, 혼란 상태 적이 서로를 추격해 접촉 피해를 주고받는 형태로 단순화하고 최대 6명 상한을 두었습니다."
+  },
+  {
+    "draftId": "u42",
+    "action": "implement",
+    "id": "bomberScout",
+    "name": "자폭병 스카우트",
+    "tier": "gold",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "power": 1.5,
+      "radius": 180
+    },
+    "description": "적 자폭병의 폭발 피해를 받지 않으며, 자폭병이 폭발할 때 주변 적에게 공격력의 150% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "explode",
+        "what": "bomberScout 보유 플레이어는 자폭 폭발 피해 대상에서 제외하고, 해당 플레이어 명의로 폭발 반경 radius 안의 다른 적들에게 base * power 피해를 줍니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "폭발 피해를 플레이어 공격력 기준 절반 조정값(150%)으로 표준화했습니다."
+  },
+  {
+    "draftId": "u43",
+    "action": "implement",
+    "id": "shotBetrayal",
+    "name": "투사체 아군화",
+    "tier": "gold",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "delayMs": 3000,
+      "power": 0.75,
+      "speed": 520,
+      "flightMs": 1500
+    },
+    "description": "적이 쏜 투사체가 3초가 지나면 아군 투사체로 바뀌어 쏜 적에게 되돌아가 공격력의 75% 피해를 줍니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "addShot",
+        "what": "적 투사체 생성 시 born: now를 기록합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "stepProjectiles",
+        "what": "shotBetrayal 보유 플레이어가 있고 적 투사체가 now - s.born >= delayMs에 도달하면 쏜 적(없으면 가장 가까운 적)을 향해 speed로 날아가는 power 피해 아군 투사체로 전환합니다."
+      }
+    ],
+    "lab": {
+      "tag": "projectile",
+      "upgradeOf": null,
+      "scenario": "shooters"
+    },
+    "notes": "피해를 절반 기준(150% → 75%)으로 조정했습니다."
+  },
+  {
+    "draftId": "u44",
+    "action": "implement",
+    "id": "gravityToy",
+    "name": "중력 장난감",
+    "tier": "gold",
+    "tree": "titan",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 8000,
+      "durationMs": 2000,
+      "speed": 150
+    },
+    "description": "8초마다 2초 동안 맵의 중력이 무작위 방향으로 쏠려, 모든 적과 적 투사체가 그 방향으로 미끄러집니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 무작위 각도로 durationMs 동안 유지되는 sk.gravToy 방향 벡터를 설정합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "step",
+        "what": "gravToy 활성 중 비고정 적의 위치에 gravToy 방향 * speed * dt를 더합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "stepProjectiles",
+        "what": "gravToy 활성 중 적 투사체 위치에도 gravToy 방향 * speed * dt를 더합니다."
+      }
+    ],
+    "lab": {
+      "tag": "control",
+      "upgradeOf": null,
+      "scenario": "shooters"
+    },
+    "notes": "절대 속도 수치를 툴팁에서 생략하고 내 기본 이동 속도의 35%(150)를 vals.speed에 두었습니다."
+  },
+  {
+    "draftId": "u45",
+    "action": "implement",
+    "id": "miniBoss",
+    "name": "보스 미니화",
+    "tier": "prismatic",
+    "tree": "lance",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "sizeScale": 0.5,
+      "hpCut": 0.15,
+      "speedScale": 1.3
+    },
+    "description": "보스의 크기가 절반으로, 체력이 15% 감소하는 대신 이동 속도가 +30% 증가합니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "spawn",
+        "what": "PvE 플레이어가 miniBoss 보유 시 tier === 'boss' 적의 r에 sizeScale, hp·hpmax에 1 - hpCut, speedScale에 speedScale을 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "damage",
+      "upgradeOf": null,
+      "scenario": "boss"
+    },
+    "notes": "보스 체력 감소를 절반 기준(30% → 15%)으로 조정하고 크기(50%)와 대가(이속 +30%)는 그대로 유지했습니다."
+  },
+  {
+    "draftId": "u46",
+    "action": "implement",
+    "id": "xpBomb",
+    "name": "경험치 폭탄",
+    "tier": "prismatic",
+    "tree": "storm",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "fuseMs": 10000,
+      "power": 0.25,
+      "radius": 110,
+      "maxPerTick": 5
+    },
+    "description": "적이 떨어뜨린 경험치 결정을 10초 동안 먹지 않으면 폭발해 주변 적에게 공격력의 25% 피해를 주고 사라집니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "dropOrb",
+        "what": "드랍 오브 생성 시 born: now를 기록합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "step",
+        "what": "xpBomb 보유 플레이어가 있으면 now - orb.born >= fuseMs인 일반 경험치 오브를 틱당 최대 maxPerTick개 폭발(boom(radius, power))시키고 제거합니다."
+      }
+    ],
+    "lab": {
+      "tag": "blast",
+      "upgradeOf": null,
+      "scenario": "crowd"
+    },
+    "notes": "폭발 피해를 절반 기준(50% → 25%)으로 낮추고 서버 부하 방지를 위해 틱당 최대 5개 상한을 두었습니다."
+  },
+  {
+    "draftId": "u48",
+    "action": "implement",
+    "id": "monsterPacman",
+    "name": "몬스터 팩맨",
+    "tier": "gold",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "hpBelow": 0.15,
+      "heal": 0.01
+    },
+    "description": "체력이 15% 이하인 일반 적에게 몸으로 부딪히면 접촉 피해를 받지 않고 즉시 처치하며 최대 체력의 1%를 회복합니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "resolveContacts",
+        "what": "monsterPacman 보유 시 충돌한 적이 일반 적이고 hp <= hpmax * hpBelow이면 접촉 피해를 건너뛰고 damageEnemy로 즉시 처치한 뒤 pendingHeal에 최대 체력의 heal을 더합니다."
+      }
+    ],
+    "lab": {
+      "tag": "heal",
+      "upgradeOf": null,
+      "scenario": "enemyLowHp"
+    },
+    "notes": "회복량을 절반 기준(2% → 1%)으로 조정했습니다."
+  },
+  {
+    "draftId": "u49",
+    "action": "implement",
+    "id": "mirrorRoom",
+    "name": "거울 방",
+    "tier": "gold",
+    "tree": "lance",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "intervalMs": 15000,
+      "durationMs": 5000,
+      "damage": 0.25,
+      "extraFlightMs": 1000
+    },
+    "description": "15초마다 5초 동안 맵 테두리가 거울이 됩니다. 내 투사체와 날아가는 검기가 테두리에 닿으면 한 번 튕겨 나오며 피해가 +25% 증가합니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "periodicAugments",
+        "what": "intervalMs마다 durationMs 동안 sk.mirrorRoomUntil을 활성화합니다."
+      },
+      {
+        "file": "backend/src/game/enemies.js",
+        "function": "stepProjectiles",
+        "what": "mirrorRoomUntil > now일 때 아군 투사체가 worldLimit 경계에 닿으면 1회(mirrored 플래그) 속도를 반사하고 damage *= 1 + damage, until += extraFlightMs를 적용합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "stepSkills",
+        "what": "비행(flight) 중인 아군 장판도 경계 도달 시 1회 반사하고 power *= 1 + damage를 적용합니다."
+      }
+    ],
+    "lab": {
+      "tag": "projectile",
+      "upgradeOf": null,
+      "scenario": "far"
+    },
+    "notes": "피해 증가를 절반 기준(+50% → +25%)으로 조정했습니다."
+  },
+  {
+    "draftId": "u50",
+    "action": "implement",
+    "id": "critLotto",
+    "name": "치명타 로또",
+    "tier": "transcendent",
+    "tree": "lance",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "chance": 0.05,
+      "critDamage": 10
+    },
+    "description": "치명타 확률이 5%로 고정되는 대신 치명타 피해가 10배가 됩니다.",
+    "hooks": [
+      {
+        "file": "frontend/src/gameRules.js",
+        "function": "modifiers",
+        "what": "critLotto 보유 시 critChance = 0, allCritChance = V.critLotto.chance, critDamage = V.critLotto.critDamage로 덮어씁니다."
+      }
+    ],
+    "lab": {
+      "tag": "crit",
+      "upgradeOf": null,
+      "scenario": "boss"
+    },
+    "notes": "치명타 피해 배율을 절반 기준(평균 기대 DPS 증가분 +95% → +45% 수준, 20배 → 10배)으로 조정했습니다."
+  },
+  {
+    "draftId": "u51",
+    "action": "upgrade",
+    "id": "deathAuction",
+    "name": "죽음의 경매",
+    "tier": "transcendent",
+    "tree": "resolve",
+    "defineIn": "gameRules(AUGMENTS)",
+    "requires": null,
+    "needsAugment": null,
+    "stack": null,
+    "vals": {
+      "durationMs": 10000,
+      "kills": 10
+    },
+    "description": "피해를 받으면 10초 동안 받는 모든 피해를 모아 둡니다. 그 안에 적을 10명 처치하면 모은 피해가 사라지고, 못 하면 한꺼번에 받습니다.",
+    "hooks": [
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "shapeIncoming",
+        "what": "ev.spread가 아닌 피해를 받으면 경매를 시작(until: now + durationMs)하고, 진행 중인 동안은 모든 피해를 sk.auctionPool에 누적한 뒤 즉시 피해를 0으로 돌립니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "huntKill",
+        "what": "경매 진행 중 처치 수를 세어 kills에 도달하면 sk.auctionPool과 경매를 즉시 초기화합니다."
+      },
+      {
+        "file": "backend/src/game/skillEngine.js",
+        "function": "endOfEffects",
+        "what": "경매 만료 시 남은 sk.auctionPool이 있으면 spread: true 지연 피해로 1회 지급합니다."
+      }
+    ],
+    "lab": {
+      "tag": "guard",
+      "upgradeOf": "damageSpread",
+      "scenario": "crowd"
+    },
+    "notes": "지속시간(10초)과 처치 수(10명)는 절반 기준 예외이므로 유지하고 피해 분산(damageSpread)의 초월 상위형으로 연결했습니다."
+  }
+]

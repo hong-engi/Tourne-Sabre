@@ -1,0 +1,860 @@
+[
+ {
+  "draftId": "b455",
+  "action": "implement",
+  "id": "dashCancel",
+  "name": "돌진 캔슬",
+  "tier": "gold",
+  "tree": "lance",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "dash",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "damage": 0.1,
+   "windowMs": 500,
+   "cooldownCut": 0.075
+  },
+  "description": "돌진 베기 도중이나 끝난 직후 0.5초 안에 시전되는 다음 스킬의 피해가 +10% 증가합니다. 돌진 베기의 재사용 대기시간이 7.5% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "dashCooldown에 cut('dashCancel')를 곱합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "castSkill",
+    "what": "dash 시전 시 sk.dashCancelUntil = now + def('dash').duration + windowMs를 설정하고, 그 안에 다른 스킬이 시전되면 ctx.base와 !spec용 sk.castBoost에 1 + damage를 적용한 뒤 소모합니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "자동 시전 구조에서는 수동 캔슬 대신 돌진 중·직후 연계 스킬 강화로 변환하고, 피해 증가(+20% → +10%)에 절반 기준과 골드 전용 쿨감 7.5%를 적용했습니다."
+ },
+ {
+  "draftId": "b463",
+  "action": "implement",
+  "id": "curveDash",
+  "name": "곡선 돌진",
+  "tier": "silver",
+  "tree": "lance",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "dash",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "maxDeg": 45,
+   "turnRate": 4,
+   "cooldownCut": 0.05
+  },
+  "description": "돌진 베기 중 이동 키로 처음 방향에서 최대 45도까지 방향을 꺾을 수 있습니다. 돌진 베기의 재사용 대기시간이 5% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "dashCooldown에 cut('curveDash')를 곱합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "updateWeapon",
+    "what": "dashing 중 curveDash 보유 시 현재 입력 방향(s.facing) 쪽으로 처음 돌진 각도 ±maxDeg 한도 내에서 s.dash.dir을 turnRate * dt만큼 회전시킵니다."
+   }
+  ],
+  "lab": {
+   "tag": "move",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "실버 스킬 전용 규칙에 따라 돌진 베기 재사용 대기시간 5% 감소를 추가했습니다."
+ },
+ {
+  "draftId": "b466",
+  "action": "implement",
+  "id": "homingBoomerang",
+  "name": "추적 부메랑",
+  "tier": "silver",
+  "tree": "storm",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "speedCut": 0.2,
+   "cooldownCut": 0.05
+  },
+  "description": "부메랑의 비행 시간이 20% 빨라져 더 빠르게 돌아옵니다. 부메랑의 재사용 대기시간이 5% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "boomerangCooldown에 cut('homingBoomerang')를 곱합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "updateWeapon",
+    "what": "homingBoomerang 보유 시 부메랑 진행 시간 계산의 기본 duration에 1 - speedCut을 곱해 더 빠르게 왕복시킵니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "부메랑의 플레이어 귀환 추적은 기본 내장되어 있으므로 비행 시간 단축(+20% 빠름)과 실버 전용 쿨감 5%로 정리했습니다."
+ },
+ {
+  "draftId": "b467",
+  "action": "implement",
+  "id": "sawPickup",
+  "name": "톱날 탑승",
+  "tier": "gold",
+  "tree": "storm",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "sawThrow",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "damage": 0.25,
+   "pickupRadius": 55,
+   "cooldownCut": 0.075
+  },
+  "description": "멈춰 있는 톱날에 닿으면 집어 들어 이동 방향으로 다시 던집니다(톱날마다 1회). 다시 던진 톱날의 피해가 +25% 증가하고 톱날 투척의 재사용 대기시간이 7.5% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skillBook.js",
+    "function": "specFor",
+    "what": "cooldownCut(0.075)을 톱날 투척 재사용 대기시간에 적용합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "stepSkills",
+    "what": "sawThrow 장판이 landed 상태이고 !z.rethrown이며 소유자가 pickupRadius 안에 닿으면 z.rethrown = true로 표시하고 이동 방향으로 새 비행(flight)과 1 + damage 배율의 톱날 장판을 다시 던집니다."
+   }
+  ],
+  "lab": {
+   "tag": "move",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "재투척 피해 증가(+50% → +25%)에 절반 기준을 적용하고 골드 전용 쿨감 7.5%를 붙였습니다."
+ },
+ {
+  "draftId": "b473",
+  "action": "implement",
+  "id": "leapSlam",
+  "name": "내려찍기 도약",
+  "tier": "silver",
+  "tree": "titan",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "slam",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "dist": 140,
+   "ms": 200,
+   "cooldownCut": 0.05
+  },
+  "description": "내려찍기를 쓰면 이동 방향으로 짧게 도약한 뒤 내려찍습니다. 내려찍기의 재사용 대기시간이 5% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "slamCooldown에 cut('leapSlam')를 곱합니다."
+   },
+   {
+    "file": "frontend/src/skills.js",
+    "function": "activate",
+    "what": "slam 시전 시 leapSlam 보유면 이동 방향으로 dist·ms 도약 이동(startDash)을 시작하고, 도약이 끝나는 시점에 slam burst를 예약합니다."
+   }
+  ],
+  "lab": {
+   "tag": "move",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "마우스 조준이 없으므로 이동 방향 도약으로 변경하고 실버 전용 쿨감 5%를 붙였습니다."
+ },
+ {
+  "draftId": "b475",
+  "action": "implement",
+  "id": "markChainLeap",
+  "name": "눈표 연속 도약",
+  "tier": "gold",
+  "tree": "lance",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "markShot",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "windowMs": 1000,
+   "icdMs": 5000
+  },
+  "description": "눈표로 돌진한 뒤 1초 안에 적을 처치하면 눈표의 재사용 대기시간이 초기화됩니다(5초마다).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "huntKill",
+    "what": "markChainLeap 보유 시 now - (sk.eyeDashAt || -Infinity) <= windowMs이고 icd(icdMs)를 통과하면 sk.refunds.push({id: 'markShot', pct: 1})로 재사용 대기시간을 초기화합니다."
+   }
+  ],
+  "lab": {
+   "tag": "move",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "재시전 표식이 이미 소모된 상태이므로 쿨타임 즉시 초기화(5초 내부 대기)로 구현했습니다."
+ },
+ {
+  "draftId": "b483",
+  "action": "implement",
+  "id": "smiteStep",
+  "name": "벼락 스텝",
+  "tier": "silver",
+  "tree": "storm",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "smite",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "dist": 140,
+   "ms": 150
+  },
+  "description": "벼락으로 적을 처치하면 즉시 이동 방향으로 짧게 돌진합니다(시전마다 1회).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "onSkillKill",
+    "what": "flags.smite 처치 시 smiteStep 보유이고 시전당 1회 미발동이면 sk.flags.smiteStep = 1을 보냅니다."
+   },
+   {
+    "file": "frontend/src/skillCasts.js",
+    "function": "applyBookResult",
+    "what": "f.smiteStep 수신 시 startDash(player, V.smiteStep.dist, V.smiteStep.ms, now)를 실행합니다."
+   }
+  ],
+  "lab": {
+   "tag": "move",
+   "upgradeOf": null,
+   "scenario": "enemyLowHp"
+  },
+  "notes": "게임 내 주문 명칭에 맞춰 '강타 스텝'을 '벼락 스텝'으로 바꿨습니다."
+ },
+ {
+  "draftId": "b512",
+  "action": "implement",
+  "id": "phoenixFeather",
+  "name": "불사조의 깃털",
+  "tier": "prismatic",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "uses": 2,
+   "heal": 0.25,
+   "invulnerableMs": 1000
+  },
+  "description": "죽을 피해를 받으면 보유한 증강 중 무작위 1개를 잃고 최대 체력의 25%로 살아나며 1초 동안 무적이 됩니다(한 판에 최대 2회).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "shapeIncoming",
+    "what": "치명상 우선순위에서 causalKnot 다음, immortal 직전에 phoenixFeather 잔여 횟수(uses)와 제거 가능한 다른 증강이 있으면 무작위 1개를 p.augments에서 제거하고 최대 체력의 heal로 생존시키며 invulnerableMs 무적을 부여합니다."
+   }
+  ],
+  "lab": {
+   "tag": "heal",
+   "upgradeOf": null,
+   "scenario": "nearDeath"
+  },
+  "notes": "부활 회복량을 절반 기준(50% → 25%)으로 조정하고 횟수(2회)는 유지했습니다."
+ },
+ {
+  "draftId": "b529",
+  "action": "implement",
+  "id": "delayedPain",
+  "name": "고통 지연",
+  "tier": "gold",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "share": 0.3,
+   "delayMs": 4000
+  },
+  "description": "받은 피해의 30%가 4초 뒤에 들어오며, 그 사이에 적을 처치하면 남은 지연 피해가 사라집니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "shapeIncoming",
+    "what": "!ev.spread 피해의 share 비율을 떼어내 sk.painQueue에 {at: now + delayMs, amount}로 넣고, 만료 시 spread: true 피해로 방출합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "huntKill",
+    "what": "적 처치 시 sk.painQueue를 비워 남은 지연 피해를 모두 제거합니다."
+   }
+  ],
+  "lab": {
+   "tag": "guard",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "피해 분산(damageSpread)의 spread 지연 피해 구조를 재사용합니다."
+ },
+ {
+  "draftId": "b536",
+  "action": "implement",
+  "id": "bloodSpellCast",
+  "name": "선혈의 시전",
+  "tier": "gold",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "hpCost": 0.15,
+   "cooldownMs": 30000
+  },
+  "description": "주문을 쓴 뒤 30초마다 한 번, 현재 체력의 15%를 소모해 그 주문의 재사용 대기시간을 즉시 초기화합니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "spellHooks",
+    "what": "bloodSpellCast 보유 시 주문별 cooldownMs가 지났고 체력이 1보다 크면 현재 체력의 hpCost를 sk.hpCost에 추가하고 sk.spellRefund = 1과 sk.refunds.push({id: spellId, pct: 1})를 설정합니다."
+   }
+  ],
+  "lab": {
+   "tag": "cast",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "기존 증강 '피의 대가'(bloodPrice)와 이름이 겹쳐 '선혈의 시전'으로 개명하고, 별도 재사용 입력 없이 주문 시전 직후 자동 쿨타임 초기화로 단순화했습니다."
+ },
+ {
+  "draftId": "b550",
+  "action": "implement",
+  "id": "riskyGamble",
+  "name": "위험한 도박",
+  "tier": "prismatic",
+  "tree": "skill",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "hpCost": 0.3,
+   "bonusPicks": 1
+  },
+  "description": "이 증강을 고르면 현재 체력의 30%를 잃는 대신 즉시 증강 선택권 1회를 추가로 얻습니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/progression.js",
+    "function": "chooseSync",
+    "what": "augment === 'riskyGamble' 선택 시 p.hp = Math.max(1, Math.round(p.hp * (1 - V.riskyGamble.hpCost)))로 줄이고 p.bonusAugments += bonusPicks를 지급합니다."
+   }
+  ],
+  "lab": {
+   "tag": "growth",
+   "upgradeOf": null,
+   "scenario": null
+  },
+  "notes": "증강 선택창 UI에 별도 버튼을 추가하지 않고, 선택 시 현재 체력 30%를 대가로 즉시 추가 선택권 1회를 지급하는 형태로 구현했습니다."
+ },
+ {
+  "draftId": "b563",
+  "action": "implement",
+  "id": "bloodCraver",
+  "name": "피의 갈망자",
+  "tier": "silver",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "idleMs": 5000,
+   "drain": 0.01,
+   "maxDrain": 0.1,
+   "returnScale": 1.5,
+   "intervalMs": 1000
+  },
+  "description": "5초 동안 적을 처치하지 못하면 매초 최대 체력의 1%를 잃습니다(최대 10%, 체력 1 미만으로 감소하지 않음). 다음 처치 시 잃은 체력의 1.5배를 회복합니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "마지막 처치 후 idleMs가 지났으면 intervalMs마다 maxDrain 한도 내에서 sk.hpCost와 sk.cravedLoss에 최대 체력의 drain을 누적합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "huntKill",
+    "what": "처치 시 sk.lastKillAt = now를 갱신하고 sk.cravedLoss > 0이면 pendingHeal에 Math.round(sk.cravedLoss * returnScale * mod.healScale)을 더한 뒤 초기화합니다."
+   }
+  ],
+  "lab": {
+   "tag": "heal",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "순이익(+100% → +50%)에 절반 기준을 적용해 반환 배율을 2배 → 1.5배로 조정했습니다."
+ },
+ {
+  "draftId": "b567",
+  "action": "implement",
+  "id": "hitAccel",
+  "name": "피격 가속",
+  "tier": "silver",
+  "tree": "storm",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "movement": 0.15,
+   "spin": 0.15,
+   "durationMs": 2000
+  },
+  "description": "피해를 받으면 2초 동안 이동 속도와 검 회전 속도가 +15% 증가합니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "damageTakenAugments",
+    "what": "피해를 받으면 sk.flags.hitAccel = V.hitAccel.durationMs를 보냅니다."
+   },
+   {
+    "file": "frontend/src/skillCasts.js",
+    "function": "applyBookResult",
+    "what": "f.hitAccel 수신 시 b.buffs에 speed: 1 + movement, spin: 1 + spin(durationMs)을 추가합니다."
+   }
+  ],
+  "lab": {
+   "tag": "spin",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "이동·회전 속도 증가를 절반 기준(+30% → +15%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b574",
+  "action": "implement",
+  "id": "vitalSplit",
+  "name": "생명력 분배",
+  "tier": "prismatic",
+  "tree": "titan",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "hpSplit": 0.5,
+   "damage": 1.25
+  },
+  "description": "체력이 50% 이상이면 추가 검의 피해가 1.25배가 되고, 50% 미만이면 본체 검의 피해가 1.25배가 됩니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/enemies.js",
+    "function": "attack",
+    "what": "vitalSplit 보유 시 player.hp >= player.hpmax * hpSplit이면 비본체 검(!main && sword)에, 미만이면 본체 검(main)에 damage(1.25)를 곱합니다."
+   }
+  ],
+  "lab": {
+   "tag": "damage",
+   "upgradeOf": null,
+   "scenario": "lowHp"
+  },
+  "notes": "피해 배율 증가분을 절반 기준(1.5배 → 1.25배)으로 조정했습니다."
+ },
+ {
+  "draftId": "b583",
+  "action": "implement",
+  "id": "shieldDump",
+  "name": "보호막 몰빵",
+  "tier": "transcendent",
+  "tree": "resolve",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "hpScale": 0.5,
+   "shieldShare": 0.25,
+   "intervalMs": 5000,
+   "shieldMs": 5000
+  },
+  "description": "최대 체력이 절반으로 줄어드는 대신, 5초마다 원래 최대 체력의 25%에 해당하는 보호막을 5초 동안 얻습니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "hpScale에 V.shieldDump.hpScale(0.5)을 곱합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "intervalMs마다 giveShield(ctx, (H(p) / hpScale) * shieldShare, shieldMs, 'shieldDump')로 보호막을 지급합니다."
+   }
+  ],
+  "lab": {
+   "tag": "guard",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "보호막 회복량을 절반 기준(원래 최대 체력의 50% → 25%)으로 조정하고 대가(최대 체력 절반)는 유지했습니다."
+ },
+ {
+  "draftId": "b603",
+  "action": "implement",
+  "id": "comboThrustDash",
+  "name": "찌르기 돌진 연계",
+  "tier": "prismatic",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "thrust",
+   "dash"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "power": 0.85,
+   "len": 255,
+   "width": 44,
+   "stunMs": 1000
+  },
+  "description": "돌진 베기가 끝나는 지점에서 앞쪽으로 찌르기가 자동 발동해 공격력의 85% 피해를 주고 1초 동안 기절시킵니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "skillTailHooks",
+    "what": "dash 시전 시 comboThrustDash 보유면 돌진 종료 시점에 앞쪽으로 선형 장판(len * mod.reach, width, power * mod.pierce, status: {stun: stunMs}, tag: 'comboThrust')을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['thrust', 'dash']로 등록합니다. 기본 찌르기(240%)의 70%(168%)에 절반 기준을 적용해 85%로 조정했습니다."
+ },
+ {
+  "draftId": "b604",
+  "action": "implement",
+  "id": "comboThrustBoomerang",
+  "name": "부메랑 튕겨치기",
+  "tier": "silver",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "thrust",
+   "boomerang"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "power": 1.1,
+   "len": 380,
+   "width": 65
+  },
+  "description": "부메랑이 날아가는 동안 찌르기를 쓰면 찌른 방향으로 강화된 부메랑 검기가 추가로 날아가 공격력의 110% 피해를 줍니다(투척마다 1회).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "castHooks",
+    "what": "thrust 시전 시 최근 0.9초 안에 boomerang을 시전했고 이번 투척에서 미발동이면 찌르기 방향으로 선형 장판(len, width, power)을 발사합니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['thrust', 'boomerang']로 등록합니다. 자동 시전에서 칼끝과 부메랑 충돌 타이밍을 맞추기 어려워 부메랑 비행 중 찌르기 시전 조건으로 완화했습니다."
+ },
+ {
+  "draftId": "b605",
+  "action": "implement",
+  "id": "comboTwinTurret",
+  "name": "쌍검 포탑",
+  "tier": "gold",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "twinBlade",
+   "turret"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "power": 0.35
+  },
+  "description": "검 포탑이 반대편에 추가 검 1자루를 더 들고 돕니다. 추가된 검은 공격력의 35% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/skills.js",
+    "function": "updateWeapon",
+    "what": "포탑 검 목록을 추가할 때 comboTwinTurret 보유면 반대 각도(sw_angle + Math.PI)에 sk-turretTwin-i 검을 함께 추가합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "skillBladeAllowed",
+    "what": "sk-turretTwin-i 검을 V.comboTwinTurret.power 위력으로 허용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blades",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['twinBlade', 'turret']로 등록하고 추가 검 위력을 절반 기준(70% → 35%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b614",
+  "action": "implement",
+  "id": "comboIaidoDash",
+  "name": "질풍 발도",
+  "tier": "prismatic",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "iaido",
+   "dash"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "power": 2.1,
+   "width": 110
+  },
+  "description": "발도를 준비하는 동안 돌진 베기가 시전되면 돌진 경로 전체를 발도로 베어 공격력의 210% 피해를 주고 1.5초 동안 기절시킵니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "castHooks",
+    "what": "dash 시전 시 최근 0.6초 안에 iaido를 시전했다면 돌진 경로를 따라 선형 장판(len: def('dash').distance * mod.momentum, width, power, status: {stun: 1500})을 즉시 발동합니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['iaido', 'dash']로 등록하고 기본 발도(500%)의 85%에 절반 기준(210%)을 적용했습니다."
+ },
+ {
+  "draftId": "b615",
+  "action": "implement",
+  "id": "comboSawWall",
+  "name": "톱날 벽 반사",
+  "tier": "gold",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "sawThrow",
+   "swordWall"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "sizeScale": 1.5,
+   "damage": 0.25
+  },
+  "description": "톱날이 내 검벽에 닿으면 튕겨 나가며 크기가 1.5배 커지고 피해가 +25% 증가합니다(투척마다 1회).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "stepSkills",
+    "what": "비행 중인 sawThrow 장판이 소유자의 swordWall에 닿고 !z.wallBounced이면 반사 방향으로 방향을 꺾고 r *= sizeScale, power *= 1 + damage를 적용합니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['sawThrow', 'swordWall']로 등록하고 피해 증가(+50% → +25%)에 절반 기준을 적용했습니다."
+ },
+ {
+  "draftId": "b616",
+  "action": "implement",
+  "id": "comboCrossNeedle",
+  "name": "교차 바늘 사출",
+  "tier": "silver",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "crossScar",
+   "needleRain"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "count": 4,
+   "power": 0.25,
+   "len": 300,
+   "width": 36
+  },
+  "description": "십자 검흔의 교차점에서 사방으로 바늘 4개가 뿜어져 나가 각각 공격력의 25% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "castHooks",
+    "what": "crossScar 시전 시 comboCrossNeedle 보유면 교차점 위치(ctx._nearestPoint)에서 4방향으로 선형 장판(len, width, power)을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['crossScar', 'needleRain']로 등록하고 바늘 피해를 절반 기준(50% → 25%)으로 조정했습니다."
+ },
+ {
+  "draftId": "b619",
+  "action": "implement",
+  "id": "comboBlinkSlam",
+  "name": "점멸 강하",
+  "tier": "gold",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "blink",
+   "slam"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "power": 0.9,
+   "radius": 260,
+   "push": 1200,
+   "slow": 0.5,
+   "slowMs": 2000
+  },
+  "description": "점멸이 끝난 자리에서 내려찍기가 자동 발동해 공격력의 90% 피해를 주고 적을 밀쳐내며 2초 동안 50% 느리게 만듭니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "movedAugmentHooks",
+    "what": "blink 시전 시 comboBlinkSlam 보유면 도착 지점에 delay: def('blink').duration, radius, power, push(pushOut: true), status: {slow: [slow, slowMs]} 원형 장판을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blast",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['blink', 'slam']로 등록하고 기본 내려찍기(250%)의 70%에 절반 기준(90%)을 적용했습니다."
+ },
+ {
+  "draftId": "b628",
+  "action": "implement",
+  "id": "comboDecoyTurret",
+  "name": "미끼 포탑 전환",
+  "tier": "gold",
+  "tree": "skill",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": [
+   "decoy",
+   "turret"
+  ],
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "durationMs": 4000,
+   "everyMs": 500,
+   "power": 0.5,
+   "radius": 135
+  },
+  "description": "미끼가 부서지면 그 자리에 검 포탑이 4초 동안 세워져 0.5초마다 주변 적에게 공격력의 50% 피해를 줍니다.",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "decoyDamage",
+    "what": "미끼가 파괴될 때 comboDecoyTurret 보유면 그 자리에 durationMs 동안 everyMs마다 radius 범위에 power 피해를 주는 원형 회전 포탑 장판(tag: 'decoyTurret')을 생성합니다."
+   }
+  ],
+  "lab": {
+   "tag": "blades",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "skillBook.js COMBOS에 requiresAll: ['decoy', 'turret']로 등록하고 서버 측 독립 포탑 장판으로 처리해 클라이언트 동기화 부담을 없앴습니다."
+ },
+ {
+  "draftId": "b641",
+  "action": "implement",
+  "id": "passiveReverse",
+  "name": "자동 역회전",
+  "tier": "gold",
+  "tree": "storm",
+  "defineIn": "skillBook(EXCLUSIVE)",
+  "requires": "reverse",
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "intervalMs": 6000,
+   "power": 0.55,
+   "radius": 180,
+   "push": 280,
+   "cooldownCut": 0.075
+  },
+  "description": "6초마다 재사용 대기시간과 별개로 주변에 역회전 검기가 터져 공격력의 55% 피해를 주고 밀쳐냅니다. 역회전 베기의 재사용 대기시간이 7.5% 감소합니다.",
+  "hooks": [
+   {
+    "file": "frontend/src/gameRules.js",
+    "function": "modifiers",
+    "what": "reverseCooldown에 cut('passiveReverse')를 곱합니다."
+   },
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "periodicAugments",
+    "what": "intervalMs마다 적이 radius 안에 있으면 플레이어 중심에 power·push(pushOut: true) 원형 역회전 검기 장판을 발동합니다."
+   }
+  ],
+  "lab": {
+   "tag": "auto",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "스킬이 이미 자동 시전되므로 쿨타임과 독립된 주기적 추가 발동으로 재해석하고, 기본 역회전(150%)의 70%에 절반 기준(55%)과 골드 전용 쿨감 7.5%를 적용했습니다."
+ },
+ {
+  "draftId": "b647",
+  "action": "implement",
+  "id": "skillEchoMark",
+  "name": "스킬 궤적 저장",
+  "tier": "prismatic",
+  "tree": "skill",
+  "defineIn": "gameRules(AUGMENTS)",
+  "requires": null,
+  "needsAugment": null,
+  "stack": null,
+  "vals": {
+   "delayMs": 5000,
+   "power": 0.3,
+   "max": 4
+  },
+  "description": "스킬을 쓰면 시전한 자리에 표식이 남아 5초 뒤 그 스킬을 30% 위력으로 한 번 더 발동합니다(최대 4개).",
+  "hooks": [
+   {
+    "file": "backend/src/game/skillEngine.js",
+    "function": "castAugments",
+    "what": "비복제 스킬 시전 시 활성 skillEchoMark 표식이 max 미만이면 시전 위치와 공격 장판(또는 기존 스킬 메아리)을 delayMs 뒤 power 비율로 실행하도록 예약합니다."
+   }
+  ],
+  "lab": {
+   "tag": "skill",
+   "upgradeOf": null,
+   "scenario": "crowd"
+  },
+  "notes": "메아리 위력을 절반 기준(60% → 30%)으로 조정하고 기존 timeSplitter/echoArt의 복제 구조를 재사용합니다."
+ }
+]

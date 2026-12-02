@@ -5,6 +5,7 @@ const SYNERGIES = [
   {
     id: 'crit',
     name: '치명',
+    summary: '치명타 피해 · 집중 검기',
     color: '#ff6b6b',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -37,6 +38,7 @@ const SYNERGIES = [
   {
     id: 'swordResonance',
     name: '검의 공명',
+    summary: '추가 검 수 비례 강화',
     color: '#7dd3fc',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -69,6 +71,7 @@ const SYNERGIES = [
   {
     id: 'summoner',
     name: '소환사',
+    summary: '소환물 강화 · 표식',
     color: '#c084fc',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -101,6 +104,7 @@ const SYNERGIES = [
   {
     id: 'spinManiac',
     name: '회전광',
+    summary: '회전 가속 · 검풍 파동',
     color: '#5eead4',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -133,6 +137,7 @@ const SYNERGIES = [
   {
     id: 'speedDemon',
     name: '폭주족',
+    summary: '이동 속도 · 질주 파동',
     color: '#fbbf24',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -165,6 +170,7 @@ const SYNERGIES = [
   {
     id: 'titan',
     name: '거신',
+    summary: '거대 검 · 대지 분쇄',
     color: '#f59e0b',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -197,6 +203,7 @@ const SYNERGIES = [
   {
     id: 'demolitionist',
     name: '폭파광',
+    summary: '폭발 강화 · 연쇄 유폭',
     color: '#fb7185',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -229,6 +236,7 @@ const SYNERGIES = [
   {
     id: 'pyromancer',
     name: '화염술사',
+    summary: '화상 · 과열 불기둥',
     color: '#fb923c',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -261,6 +269,7 @@ const SYNERGIES = [
   {
     id: 'chronomancer',
     name: '시간술사',
+    summary: '재사용 단축 · 시간 왜곡',
     color: '#60a5fa',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -293,6 +302,7 @@ const SYNERGIES = [
   {
     id: 'dominator',
     name: '지배자',
+    summary: '군중 제어 · 제압 증폭',
     color: '#a78bfa',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -325,6 +335,7 @@ const SYNERGIES = [
   {
     id: 'resolve',
     name: '불굴',
+    summary: '최대 체력 · 철벽 방어',
     color: '#86efac',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -357,6 +368,7 @@ const SYNERGIES = [
   {
     id: 'immortal',
     name: '불사신',
+    summary: '회복 증폭 · 생명 파동',
     color: '#f43f5e',
     tiers: [2, 4, 6, 9],
     effects: [
@@ -398,7 +410,8 @@ const SYNERGY_TAGS = {
     'critHeal', 'critChain', 'critExecute', 'critShock', 'critBurst',
     'critLord', 'critConversion', 'relentless', 'resonanceSatellite', 'overCrit',
     'critStreak', 'critChainBlast', 'deadlyReflect', 'frostShatter', 'critBlessing',
-    'teleportStrike', 'critLotto', 'critJackpot', 'weakSpot',
+    'teleportStrike', 'critLotto', 'critJackpot', 'weakSpot', 'critInversion',
+    'rapierForm', 'shadowTwinBlade', 'critRhythmCross',
   ].join(' '),
 
   swordResonance: [
@@ -408,7 +421,11 @@ const SYNERGY_TAGS = {
     'splitFragments', 'giantSatellite', 'allSwords', 'splitClones', 'reverseTwin',
     'planetSystem', 'spaceDefense', 'swordChorus', 'bladeCloneBug', 'diceSword',
     'splitSword', 'xW01', 'xR01', 'twinCross', 'twinCrossBlast',
-    'nebula', 'kingsMarch', 'rainbowKing', 'workshopHeart',
+    'nebula', 'kingsMarch', 'rainbowKing', 'workshopHeart', 'fanSpread',
+    'shurikenForm', 'crossHolyBlades', 'scissorCut', 'auraFishingLine', 'rearGuardWings',
+    'trinityBlades', 'constellationLink', 'suicideSatellite', 'shieldSatellite', 'accelSatellite',
+    'bladeResonance', 'twinBladeMerge', 'turretSwordMerge', 'lingeringTwin', 'twinOrbitDetour',
+    'shadowTwinBlade', 'growingTwinBlades', 'bladeDanceCycle', 'houndTwinBlade', 'myriadBladeDance',
   ].join(' '),
 
   summoner: [
@@ -419,7 +436,9 @@ const SYNERGY_TAGS = {
     'giantCactus', 'wispEscort', 'decoyMagnet', 'endlessTurret', 'xR02',
     'xD04', 'turretBlast', 'turretSlam', 'turretLink', 'turretLegion',
     'turretRebellion', 'decoyLegion', 'trojanHorse', 'combo2', 'afterimage',
-    'magnetLeap', 'turretWell', 'workshopHeart',
+    'magnetLeap', 'turretWell', 'workshopHeart', 'shadowCloneBlade', 'cloneSwap',
+    'turretSwordMerge', 'decoySwap', 'turretTeleport', 'decoyTurret', 'throwTurret',
+    'turretSupportFire',
   ].join(' '),
 
   spinManiac: [
@@ -430,7 +449,12 @@ const SYNERGY_TAGS = {
     'vacuumSpin', 'refluxBlade', 'shortBlade', 'disarm', 'fanBlade',
     'speedrunMode', 'creatorGift', 'bladeTempest', 'fidgetSpinner', 'zeroGravitySpin',
     'clockHands', 'speedSwitch', 'xQ01', 'reverseGale', 'accelBurst',
-    'merryGoRound', 'endlessDance',
+    'merryGoRound', 'endlessDance', 'voidSlash', 'focusArc', 'endlessCombo',
+    'bladeShards', 'chainsawMode', 'collectorDream', 'nunchuckSpin', 'shurikenForm',
+    'pendulumArc', 'spiralDrill', 'elasticHinge', 'scissorCut', 'metronomeBlade',
+    'angleLockSpin', 'accelSatellite', 'reverseOrbit', 'windupClockBlade', 'sonicSword',
+    'spinBoomerang', 'circleMove', 'orbitMove', 'boomerangOrbit', 'twinOrbitDetour',
+    'houndTwinBlade', 'emptyHandWeight',
   ].join(' '),
 
   speedDemon: [
@@ -443,7 +467,10 @@ const SYNERGY_TAGS = {
     'xE02', 'xD01', 'xD02', 'xD05', 'ghostSlam',
     'snowRaid', 'airFlip', 'dashFlame', 'highwayDash', 'blinkPinball',
     'ghostRampage', 'sawSkate', 'combo5', 'heatLeft', 'hookStep',
-    'afterimage', 'chainRush', 'magnetLeap', 'stormTrail',
+    'afterimage', 'chainRush', 'magnetLeap', 'stormTrail', 'portal',
+    'collectorDream', 'spiralDrill', 'enrageReversal', 'staticCharge', 'jumpPad',
+    'floorDrawing', 'zigzagRun', 'circleMove', 'driftSpark', 'orbitMove',
+    'iaidoBlink', 'blinkLightning', 'decoySwap', 'turretTeleport', 'warBanner',
   ].join(' '),
 
   titan: [
@@ -455,7 +482,10 @@ const SYNERGY_TAGS = {
     'giantSatellite', 'giantHunt', 'disarm', 'screenSword', 'rubberBlade',
     'mirrorGiant', 'giantEvolution', 'invisibleGiantBlade', 'swordChorus', 'snowballSword',
     'wallPassage', 'xW01', 'xE02', 'giantPulse', 'giantShatter',
-    'fortress',
+    'fortress', 'rpsSword', 'weaponThief', 'rapierForm', 'whipBlade',
+    'halfGreatsword', 'antennaBlade', 'shotAbsorbBlade', 'bloodSword', 'legendarySword',
+    'bladeEdgeConvert', 'sizeSteal', 'giantPad', 'iaidoSpiritBomb', 'fixedGiantBlade',
+    'twinBladeMerge', 'chargedSlam', 'doubleTremor',
   ].join(' '),
 
   demolitionist: [
@@ -469,7 +499,9 @@ const SYNERGY_TAGS = {
     'ghostSlam', 'igniteBurst', 'giantPulse', 'accelBurst', 'twinCrossBlast',
     'turretBlast', 'meteorSlam', 'endlessFreeze', 'giantShatter', 'igniteFusion',
     'heatLeft', 'doom', 'turretWell', 'gravityWell', 'emberBloom',
-    'devourerStar', 'dawnForge',
+    'devourerStar', 'dawnForge', 'suicideSatellite', 'bladeResonance', 'mineDefuser',
+    'overloadReact', 'meltReact', 'triElementBlast', 'explosiveBarrel', 'zoneDetonate',
+    'crossBurst', 'carvedX',
   ].join(' '),
 
   pyromancer: [
@@ -477,7 +509,8 @@ const SYNERGY_TAGS = {
     'elementalist', 'wispEscort', 'dragonBreath', 'igniteSpread', 'xW08',
     'xF04', 'igniteBurst', 'dashFlame', 'earthSplitIaido', 'igniteFusion',
     'kindling', 'scarCollector', 'phoenix', 'emberBloom', 'meteorFall',
-    'chaosAmp',
+    'chaosAmp', 'overloadReact', 'meltReact', 'triElementBlast', 'elementReverse',
+    'campfire',
   ].join(' '),
 
   chronomancer: [
@@ -487,6 +520,9 @@ const SYNERGY_TAGS = {
     'wizard', 'skillCopy', 'perfectTiming', 'cooldownDecor', 'volleyCast',
     'timeLoop', 'accelZone', 'turnEconomy', 'echoArt', 'fourBreaths',
     'timeShell', 'timeGarden', 'timeSplitter', 'endlessDance', 'chaosConcert',
+    'execute', 'twin', 'lastCharge', 'savedMana', 'gemcutter',
+    'mysteryBoxAddict', 'skillRoulette', 'smiteExecute', 'xQ03', 'xD03',
+    'boomerangCatch', 'bladeDanceCycle', 'critRhythmCross', 'fillGap',
   ].join(' '),
 
   dominator: [
@@ -502,6 +538,12 @@ const SYNERGY_TAGS = {
     'xQ10', 'xF03', 'xF08', 'reverseKnockStun', 'endlessFreeze',
     'exhaustPandemic', 'frostlet', 'balance', 'escape', 'bladeRain',
     'gravityWell', 'frostMail', 'dogWalk', 'timeStop', 'xD05',
+    'rpsSword', 'auraFishingLine', 'halfGreatsword', 'magneticSword', 'centipedeCut',
+    'enemyClash', 'trapReversal', 'bossStagger', 'bewildered', 'chargeBait',
+    'superconductReact', 'absoluteZero', 'elementReverse', 'invulnBell', 'wallRebound',
+    'allyStake', 'shadowTrap', 'wallLaunch', 'horizon', 'wallImpact',
+    'boomerangDrag', 'reverseConfuse', 'parryTaunt', 'decoyTurret', 'boomerangPull',
+    'slamPullRim', 'slamInterrupt', 'crescent',
   ].join(' '),
 
   resolve: [
@@ -516,6 +558,9 @@ const SYNERGY_TAGS = {
     'xW07', 'xF02', 'wallBank', 'parryDash', 'swordWallPrison',
     'parryPro', 'barrierReflector', 'frostMail', 'sheath', 'toughen',
     'glance', 'shards', 'thornCloak', 'sanctuary', 'fortress',
+    'revengeBlade', 'grudge', 'anchorWeight', 'magicalGirl', 'shieldSatellite',
+    'contactCounterBlade', 'shotTreason', 'trapReversal', 'invulnBell', 'cloneSwap',
+    'fillGap',
   ].join(' '),
 
   immortal: [
@@ -525,7 +570,8 @@ const SYNERGY_TAGS = {
     'hpSwap', 'danceTime', 'vendingMachine', 'xF07', 'bloodFuelOverdrive',
     'bloodSeal', 'tidy', 'smallWin', 'scarCollector', 'healToHarm',
     'sanctuary', 'timeShell', 'lifeAnchor', 'oath', 'secondDawn',
-    'causalKnot', 'dawnForge', 'timeLoop',
+    'causalKnot', 'dawnForge', 'timeLoop', 'luckySeven', 'monsterPacman',
+    'treasureMap', 'bloodAltar', 'healerSteal', 'campfire',
   ].join(' '),
 };
 

@@ -9,7 +9,7 @@ const STRUCTURES=new Set(['stake','forgeTurret','pillar','resobell','knot','cann
 const STATUS_KEYS=['root','stun','slow','burn','bleed'];
 const foe=e=>e.hp>0&&!e.part;
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
-const slowed=(e,now)=>e.skSlowUntil>now||e.rootedUntil>now||e.exhaustUntil>now;
+const slowed=(e,now)=>e.skSlowUntil>now||e.rootedUntil>now||e.exhaustUntil>now||e.frozenUntil>now;
 
 const methods={
   batch21Periodic(p,id,sk,mod,now){
@@ -39,7 +39,7 @@ const methods={
     for (const z of this.zones) {
       if (!z.mine||now>=z.until) continue;
       if (!this.enemies.some(e=>foe(e)&&e.tier!=='boss'&&near(e,z)<z.r+(e.r||0))) continue;
-      z.mine=false;z.ticksLeft=1;z.nextAt=now;z.until=now+300;
+      z.mine=false;z.impactAt=now;z.ticksLeft=1;z.nextAt=now;z.until=now+300;
     }
     void players;
   },
@@ -68,6 +68,7 @@ const methods={
   // Damage multipliers that other augments leave on an enemy.
   batch21Damage(e,amount,attacker,mod,now,info,credit){
     const own=mod.own;
+    if (own.enrageReversal&&credit&&this.sk(this.combatState(credit,attacker.lv||1)).enrageRev) amount*=V.enrageReversal.damage;
     if (own.legendarySword&&info.sword&&credit&&this.sk(this.combatState(credit,attacker.lv||1)).legendDone) amount*=V.legendarySword.damage;
     if (own.shieldBreaker&&e.guardBrokenUntil>now) amount*=1+V.shieldBreaker.damage;
     if (own.enemyClash&&e.clashUntil>now) amount*=1+V.enemyClash.damage;

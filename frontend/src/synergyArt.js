@@ -3,11 +3,28 @@ import swordResonance from './assets/pixel/synergies/58-synergy-sword-resonance.
 import summoner from './assets/pixel/synergies/59-synergy-summoner.png';
 import spinManiac from './assets/pixel/synergies/60-synergy-spin-maniac.png';
 
+import speedDemon from './assets/pixel/synergies/61-synergy-speed-demon.png';
+import titan from './assets/pixel/synergies/62-synergy-titan.png';
+import demolitionist from './assets/pixel/synergies/63-synergy-demolitionist.png';
+import pyromancer from './assets/pixel/synergies/64-synergy-pyromancer.png';
+import chronomancer from './assets/pixel/synergies/65-synergy-chronomancer.png';
+import resolve from './assets/pixel/synergies/67-synergy-resolve.png';
+import immortal from './assets/pixel/synergies/68-synergy-immortal.png';
+import dominator from './assets/pixel/synergies/130-synergy-dominator-pixel-redraw.png';
+
 const synergyArt = {
   crit,
   swordResonance,
   summoner,
   spinManiac,
+  speedDemon,
+  titan,
+  demolitionist,
+  pyromancer,
+  chronomancer,
+  resolve,
+  immortal,
+  dominator,
 };
 
 export default function SynergyIcon({id,className=''}){

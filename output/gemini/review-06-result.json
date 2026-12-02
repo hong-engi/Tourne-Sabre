@@ -1,0 +1,26 @@
+[
+  {
+    "id": "randomAugmentTrial",
+    "kind": "bug",
+    "file": "backend/src/game/batch19.js",
+    "function": "batch19Periodic",
+    "problem": "(추정) 같은 함수의 bossRush나 이전 배치들과 달리 timed('randomAugmentTrial', ...) 앞에 if (own.randomAugmentTrial) 검사가 빠져 있습니다. timed가 내부에서 own을 검사하지 않는다면 미보유 플레이어에게도 20초마다 초월 증강 체험이 적용됩니다.",
+    "fix": "호출 앞에 소유 여부 확인을 붙입니다: if (own.randomAugmentTrial) timed('randomAugmentTrial', V.randomAugmentTrial.intervalMs, () => { ... });"
+  },
+  {
+    "id": "skillRoulette",
+    "kind": "bug",
+    "file": "backend/src/game/batch19.js",
+    "function": "batch19Periodic",
+    "problem": "(추정) timed('skillRoulette', ...) 앞에 if (own.skillRoulette) 검사가 빠져 있습니다. timed가 내부에서 own을 검사하지 않는다면 미보유 플레이어에게도 10초마다 무작위 스킬 2개가 시전됩니다.",
+    "fix": "호출 앞에 소유 여부 확인을 붙입니다: if (own.skillRoulette) timed('skillRoulette', V.skillRoulette.intervalMs, ctx => { ... });"
+  },
+  {
+    "id": "bloodAltar",
+    "kind": "bug",
+    "file": "backend/src/game/batch19.js",
+    "function": "batch19Periodic",
+    "problem": "(추정) timed('bloodAltar', ...) 앞에 if (own.bloodAltar) 검사가 빠져 있습니다. timed가 내부에서 own을 검사하지 않는다면 미보유 플레이어도 매초 최대 체력의 2%를 잃게 됩니다.",
+    "fix": "호출 앞에 소유 여부 확인을 붙입니다: if (own.bloodAltar) timed('bloodAltar', V.bloodAltar.intervalMs, () => { ... });"
+  }
+]

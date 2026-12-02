@@ -41,7 +41,97 @@ import anvilDropUrl from './assets/pixel/effects/53-anvil-drop.png';
 import snowmanRollUrl from './assets/pixel/effects/54-snowman-roll.png';
 import rpsWeaponUrl from './assets/pixel/effects/55-rps-weapons.png';
 import bombCourierUrl from './assets/pixel/effects/56-bomb-courier.png';
+import clockSawUrl from './assets/pixel/effects/80-clock-saw.png';
+import dimensionalPortalUrl from './assets/pixel/effects/81-dimensional-portal.png';
+import treasureMapMarkUrl from './assets/pixel/effects/82-treasure-map-mark.png';
+import wispEscortUrl from './assets/pixel/effects/83-wisp-escort.png';
+import magicalGirlStarUrl from './assets/pixel/effects/84-magical-girl-star.png';
+import shurikenBladeUrl from './assets/pixel/effects/85-shuriken-blade.png';
+import nunchuckBladeUrl from './assets/pixel/effects/86-nunchuck-blade.png';
+import holyLightSwordUrl from './assets/pixel/effects/87-holy-light-sword.png';
+import glassShatterUrl from './assets/pixel/effects/88-glass-shatter.png';
+import coinBurstUrl from './assets/pixel/effects/89-coin-burst.png';
+import rearGuardWingUrl from './assets/pixel/effects/91-rear-guard-wing.png';
+import shieldSatelliteUrl from './assets/pixel/effects/92-shield-satellite.png';
+import moonBladeUrl from './assets/pixel/effects/93-moon-blade-crescent.png';
+import magnetMarkUrl from './assets/pixel/effects/94-magnet-mark.png';
+import defusedMineUrl from './assets/pixel/effects/95-defused-mine.png';
+import elementalReactionUrl from './assets/pixel/effects/96-elemental-reaction.png';
+import staggerMarkUrl from './assets/pixel/effects/97-stagger-mark.png';
+import explosiveBarrelUrl from './assets/pixel/effects/98-explosive-barrel.png';
+import invulnBellUrl from './assets/pixel/effects/99-invuln-bell.png';
+import jumpPadUrl from './assets/pixel/effects/100-jump-pad.png';
+import solarPillarUrl from './assets/pixel/effects/101-solar-pillar.png';
+import summonerCommandMarkUrl from './assets/pixel/effects/102-summoner-command-mark.png';
+import magicalGirlHeartUrl from './assets/pixel/effects/103-magical-girl-heart.png';
+import slagShotUrl from './assets/pixel/effects/104-forge-slag-projectile.png';
+import phoenixFlightUrl from './assets/pixel/effects/105-phoenix-flight-animation.png';
+import warBannerWaveUrl from './assets/pixel/effects/106-war-banner-wave-animation.png';
+import seedTrapAnimationUrl from './assets/pixel/effects/107-seed-trap-open-animation.png';
+import forgeSlamAnimationUrl from './assets/pixel/effects/108-forge-slam-animation.png';
+import burrowStrikeAnimationUrl from './assets/pixel/effects/109-centipede-burrow-strike-animation.png';
+import potionSplashAnimationUrl from './assets/pixel/effects/110-alchemist-potion-splash-animation.png';
+import guardianOrbCoreUrl from './assets/pixel/effects/111-guardian-orb-core-animation.png';
+import ventKeeperSteamAnimationUrl from './assets/pixel/effects/112-vent-keeper-steam.png';
+import sporeShepherdImpactAnimationUrl from './assets/pixel/effects/113-spore-shepherd-spore-impact.png';
+import railChargeSparksUrl from './assets/pixel/effects/114-rail-charge-sparks.png';
+import forgeFlameAnimationUrl from './assets/pixel/effects/115-forge-flame-line-animation.png';
+import windWispAnimationUrl from './assets/pixel/effects/116-wind-wisp-animation.png';
+import rootStrandAnimationUrl from './assets/pixel/effects/117-root-strand-rise-animation.png';
+import rootBogAnimationUrl from './assets/pixel/effects/118-root-bog-ripple-animation.png';
+import deflectImpactUrl from './assets/pixel/effects/119-deflect-impact-animation.png';
+import bladeTempestUrl from './assets/pixel/effects/123-blade-tempest-swirl-pixel-redraw.png';
+import igniteFusionBlastUrl from './assets/pixel/effects/124-ignite-fusion-blast-pixel-redraw.png';
+import infightingMarkUrl from './assets/pixel/effects/125-infighting-mark-pixel-redraw.png';
+import spaceRiftSlashUrl from './assets/pixel/effects/126-space-rift-slash-pixel-redraw.png';
+import ghostFleetUrl from './assets/pixel/effects/127-ghost-fleet-pixel-redraw.png';
+import bladedancerDanceUrl from './assets/pixel/effects/128-elite-bladedancer-anim-pixel-redraw.png';
 export const effectArt={
+  explosiveBarrel: {url:explosiveBarrelUrl,frames:1,duration:0,mode:'static'},
+  invulnBell: {url:invulnBellUrl,frames:5,duration:500,mode:'once'},
+  jumpPad: {url:jumpPadUrl,frames:4,duration:640,mode:'loop',groups:2},
+  solarPillar: {url:solarPillarUrl,frames:6,duration:420,mode:'once'},
+  summonerCommandMark: {url:summonerCommandMarkUrl,frames:1,duration:0,mode:'static'},
+  magicalGirlHeart: {url:magicalGirlHeartUrl,frames:1,duration:0,mode:'static'},
+  slagShot: {url:slagShotUrl,frames:1,duration:0,mode:'static'},
+  phoenixFlight: {url:phoenixFlightUrl,frames:4,duration:280,mode:'loop'},
+  warBannerWave: {url:warBannerWaveUrl,frames:4,duration:480,mode:'loop'},
+  seedTrapAnimation: {url:seedTrapAnimationUrl,frames:4,duration:220,mode:'once'},
+  forgeSlamAnimation: {url:forgeSlamAnimationUrl,frames:6,duration:150,mode:'once'},
+  burrowStrikeAnimation: {url:burrowStrikeAnimationUrl,frames:4,duration:150,mode:'once'},
+  potionSplashAnimation: {url:potionSplashAnimationUrl,frames:4,duration:360,mode:'loop'},
+  guardianOrbCore: {url:guardianOrbCoreUrl,frames:4,duration:440,mode:'loop'},
+  ventKeeperSteamAnimation: {url:ventKeeperSteamAnimationUrl,frames:6,duration:420,mode:'loop'},
+  sporeShepherdImpactAnimation: {url:sporeShepherdImpactAnimationUrl,frames:4,duration:260,mode:'once'},
+  railChargeSparks: {url:railChargeSparksUrl,frames:4,duration:240,mode:'loop'},
+  forgeFlameAnimation: {url:forgeFlameAnimationUrl,frames:4,duration:240,mode:'loop'},
+  windWispAnimation: {url:windWispAnimationUrl,frames:4,duration:320,mode:'loop'},
+  rootStrandAnimation: {url:rootStrandAnimationUrl,frames:4,duration:180,mode:'once'},
+  rootBogAnimation: {url:rootBogAnimationUrl,frames:4,duration:720,mode:'loop'},
+  deflectImpact: {url:deflectImpactUrl,frames:4,duration:220,mode:'once'},
+  bladeTempest: {url:bladeTempestUrl,frames:6,duration:600,mode:'loop'},
+  igniteFusionBlast: {url:igniteFusionBlastUrl,frames:6,duration:540,mode:'once'},
+  infightingMark: {url:infightingMarkUrl,frames:4,duration:480,mode:'loop'},
+  spaceRiftSlash: {url:spaceRiftSlashUrl,frames:6,duration:480,mode:'once'},
+  ghostFleet: {url:ghostFleetUrl,frames:4,duration:480,mode:'loop'},
+  bladedancerDance: {url:bladedancerDanceUrl,frames:4,duration:560,mode:'once'},
+  clockSaw: {url:clockSawUrl,frames:1,duration:0,mode:'static'},
+  dimensionalPortal: {url:dimensionalPortalUrl,frames:4,duration:400,mode:'loop'},
+  treasureMapMark: {url:treasureMapMarkUrl,frames:4,duration:480,mode:'loop'},
+  wispEscort: {url:wispEscortUrl,frames:4,duration:320,mode:'loop'},
+  magicalGirlStar: {url:magicalGirlStarUrl,frames:4,duration:320,mode:'once'},
+  shurikenBlade: {url:shurikenBladeUrl,frames:1,duration:0,mode:'static'},
+  nunchuckBlade: {url:nunchuckBladeUrl,frames:1,duration:0,mode:'static'},
+  holyLightSword: {url:holyLightSwordUrl,frames:1,duration:0,mode:'static'},
+  glassShatter: {url:glassShatterUrl,frames:6,duration:480,mode:'once'},
+  coinBurst: {url:coinBurstUrl,frames:6,duration:540,mode:'once'},
+  rearGuardWing: {url:rearGuardWingUrl,frames:1,duration:0,mode:'static'},
+  shieldSatellite: {url:shieldSatelliteUrl,frames:1,duration:0,mode:'static'},
+  moonBlade: {url:moonBladeUrl,frames:6,duration:600,mode:'loop'},
+  magnetMark: {url:magnetMarkUrl,frames:4,duration:480,mode:'loop'},
+  defusedMine: {url:defusedMineUrl,frames:4,duration:640,mode:'loop'},
+  elementalReaction: {url:elementalReactionUrl,frames:6,duration:540,mode:'once',groups:4},
+  staggerMark: {url:staggerMarkUrl,frames:4,duration:400,mode:'once'},
   miniSwordSaint: {url:miniSwordSaintUrl,frames:6,duration:720,mode:'loop'},
   soulDoll: {url:soulDollUrl,frames:4,duration:640,mode:'loop'},
   meteorSword: {url:meteorSwordUrl,frames:6,duration:540,mode:'once'},

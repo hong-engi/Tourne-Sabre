@@ -59,7 +59,7 @@ function createEliteAI(helpers){
     ventKeeper(A,e,c){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:310,spread:54*DEG,armAt:now,until:now+700,damage:dmg(A,e,4,now),tick:true,tickMs:260});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:310,spread:54*DEG,armAt:now,until:now+700,damage:dmg(A,e,4,now),tick:true,tickMs:260,art:'ventKeeperSteam'});
         phase(e,'venting',700,now);return;
       }
       if(e.phase==='venting'&&now>=e.phaseUntil)phase(e,'exposed',1100,now);
@@ -72,7 +72,7 @@ function createEliteAI(helpers){
       if(e.phase==='windup'&&now>=e.phaseUntil){
         const a=e.facing,px=e.lockX,py=e.lockY,dx=Math.cos(a),dy=Math.sin(a),sideX=-dy,sideY=dx;
         for(let i=-1;i<=1;i++)A.addHazard(e,{kind:'line',x:px+sideX*i*70,y:py+sideY*i*70,angle:a,length:370,width:30,
-          armAt:now+Math.abs(i)*170,until:now+Math.abs(i)*170+190,damage:dmg(A,e,14,now),root:true});
+          armAt:now+Math.abs(i)*170,until:now+Math.abs(i)*170+190,damage:dmg(A,e,14,now),root:true,art:'rootStrand'});
         phase(e,'rooting',520,now);return;
       }
       if(e.phase==='rooting'&&now>=e.phaseUntil)phase(e,'recover',750,now);
@@ -87,7 +87,7 @@ function createEliteAI(helpers){
         for(let i=0;i<3;i++){
           const side=i-1,px=clamp(e.lockX+Math.cos(a+Math.PI/2)*side*105,-edgeOf(A,75),edgeOf(A,75));
           const py=clamp(e.lockY+Math.sin(a+Math.PI/2)*side*105,-edgeOf(A,75),edgeOf(A,75));
-          A.addHazard(e,{kind:'circle',x:px,y:py,r:62,armAt:now+i*340,until:now+i*340+260,damage:dmg(A,e,13,now),poison:true});
+          A.addHazard(e,{kind:'circle',x:px,y:py,r:62,armAt:now+i*340,until:now+i*340+260,damage:dmg(A,e,13,now),poison:true,art:'sporeShepherdImpact'});
         }
         phase(e,'recover',1050,now);return;
       }
@@ -138,7 +138,7 @@ function createEliteAI(helpers){
     windCaller(A,e,c){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){
-        A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:145,armAt:now,until:now+420,damage:0,effect:'push',force:420,wind:true});
+        A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:145,armAt:now,until:now+420,damage:0,effect:'push',force:420,wind:true,art:'windWisp'});
         for(const off of [-.34,0,.34]){
           const a=e.facing+off;
           A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+5),y:e.y+Math.sin(a)*(e.r+5),vx:Math.cos(a)*300,vy:Math.sin(a)*300,

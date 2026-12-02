@@ -62,6 +62,16 @@ python3 frontend/art-source/effect-image-plan/prepare_downloads.py /private/tmp/
 
 검증: 프런트엔드 전체 151개·백엔드 전체 193개 통과 후, 수문장 시트의 예고/타격/종료·모션 감소 프레임 렌더 통합 테스트 1개 추가 통과. 생산 빌드 생성. 브라우저에서 Lab 톱날·생명 닻·점화 및 모션 감소를 확인했고, :3001 실제 게임의 이동·처치·회복/불꽃 표시·콘솔 오류 없음과 접속 종료 후 빈 플레이어 목록을 확인했습니다. 각 20개 효과를 모두 수동으로 발동시킨 것은 아니며 나머지는 공통 렌더 경로와 타이밍/이벤트 테스트로 검증했습니다.
 
-## 테마 정예 몸체 · 2026-12-01 등록 (미제작)
+## 테마 정예 몸체 · 2026-12-01 등록
 
-`23-elite-bladedancer`~`28-elite-sapling`은 보스 1~3 테마의 새 정예 5종과 정원사의 묘목 몸체 스프라이트입니다. 아직 몸체가 없어 레퍼런스는 같은 테마의 보스·적·기술 효과를 쓰는 프로토타입 참고입니다. 지금 게임에는 `frontend/src/enemyArt.js`의 16px 임시 그림이 나옵니다. 원본을 받으면 `frontend/src/assets/pixel/<type>.png`로 가공해 `mapdraw.js`의 `sprites`에 등록합니다. 레퍼런스는 `prepare_references.py --only <ID>`로 다시 만들 수 있습니다.
+`23-elite-bladedancer`~`28-elite-sapling`은 보스 1~3 테마의 정예 5종과 정원사의 묘목 몸체입니다. 처음에는 같은 테마의 보스·적·효과를 레퍼런스로 삼았습니다. 풀무 대장장이·늪지 뿌리괴·덩굴 묘목은 처음 받은 원본으로, 종루 검무사·고철 포수·가시덩굴 정원사는 재제작 원본으로 연결했습니다.
+
+## 저장 원본 추가 적용 · 2026-12-02
+
+Web UI에 저장된 원본에서 새 시트 96개를 가공해 게임과 Lab의 공통 렌더러 및 증강 선택의 시너지 UI에 연결했습니다. 몸체는 `frontend/src/assets/pixel/`, 효과·소품은 `effects/`, 시너지 아이콘은 `synergies/`에 있습니다. 항목별 실제 사용 경로는 `manifest.json`의 `runtime`에 기록했습니다. 재제작 원본이 들어온 11종은 새 원본을 연결했습니다. 뿌리 구속자·바람 부름꾼·잔해 수호자·철로 약탈자는 재제작 원본을 기다리고 있습니다.
+
+```sh
+python3 frontend/art-source/effect-image-plan/prepare_downloads.py /private/tmp/tourne-pixel-fixer-eval/python --received
+```
+
+투명 구간에서 원본 셀을 분리하고, 셀에 맞는 공통 등방 격자로 픽셀을 복원합니다. 낙하 이펙트는 착지점을 고정하고, 상자와 소환수는 밑변을 정렬합니다. 늪 테두리 두 프레임에 남은 흰 배경은 색과 알파를 기준으로 제거했습니다. 공통 팔레트는 최대 16색이며 알파는 이진입니다. 원소 반응과 점프 발판은 가로 시트에 묶여 있고 GIF에서 각 동작을 동시에 볼 수 있습니다. 항목별 추출 영역, 격자와 픽셀 정리 내역은 `source-manifest.json`과 `processing-metadata.json`에 있습니다.

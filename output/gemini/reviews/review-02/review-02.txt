@@ -1,0 +1,1314 @@
+commit 19f05ec7aca054435ebdf943327ac63efd4b9c76
+Author: 홍은기 <stonegi@users-MacBook-Air-3.local>
+Date:   Tue Dec 1 18:12:19 2026 +0900
+
+    Add augment batch 15: 24 Lab drafts from Gemini spec 02
+    
+    t72 selfDestruct, t73 augmentCopier, t74 gamblerChest, t76 lilliput,
+    t77 brobdingnag, t78 endlessLevelUp, t79 speedrunMode, t80 creatorGift,
+    u1 bladeTempest, u2 rpsSword, u3 elasticArm, u4 weaponThief,
+    u5 spaceDefense, u6 fidgetSpinner, u7 chainsawMode,
+    u9 invisibleGiantBlade, u10 boomerangMain, u11 tipFishing,
+    u12 resonanceBell, u13 laserPointer, u14 swordChorus, u15 zeroGravitySpin,
+    u16 fireworkBlade, u17 snowballSword (u8 skipped: duplicates lightTrail).
+    
+    Pickup orbs now carry a kind: the gamblerChest chest opens through
+    orb:collect and openChest, ready for later vending-can and box augments.
+    Arena-wide enemy size, speed and knockback changes (lilliput,
+    brobdingnag, speedrunMode) apply only in the owner's PvE arena. The
+    invisibleGiantBlade body scale multiplies antBody's, and zeroGravitySpin
+    wins over boomerangMain when both detach the main sword.
+    
+    Also fixes 8 Gemini review issues from batch 14.
+    Registers batch 14 sprites (miniBossFriend, allyConvert, meteorSlam)
+    in the image Web UI manifest as 미제작.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/AUGMENT.md b/AUGMENT.md
+index f2045f62..28e0cf92 100644
+--- a/AUGMENT.md
++++ b/AUGMENT.md
+@@ -4,7 +4,7 @@
+ 
+ 이 문서는 세 부분으로 되어 있다.
+ 
+-1. **현재 게임에 적용된 증강 416개**: `frontend/src/gameRules.js` · `frontend/src/skillBook.js` 기준. 아래 표는 실제 코드에서 자동으로 뽑았다.
++1. **현재 게임에 적용된 증강 440개**: `frontend/src/gameRules.js` · `frontend/src/skillBook.js` 기준. 아래 표는 실제 코드에서 자동으로 뽑았다.
+ 2. **이번 개편에서 바뀐 점**: 레드팀 검토를 반영해 실제 코드에 적용한 변경과, 일부러 적용하지 않은 것.
+ 3. **부록: 스킬·증강 확장 기획안 원문**: `SKILL_AUGMENT_EXPANSION_DESIGN.md`의 내용을 그대로 실었다. 단, 2장의 "확장 기획안 수정 방침"이 원문과 충돌하면 2장을 따른다.
+ 
+@@ -39,7 +39,9 @@
+ 
+ - 이동·스킬·몸체·보스 소환 증강 24개(증강 배치 14): 분신술 극의·톱날 대소동·고속도로 돌진·점멸 핀볼은 기존 분신 검·선형 장판·`playerCorrections`를 재사용하고, 톱날 대소동의 튕김은 장판에 `bounce`(벽·적 반사, 적별 재적중 대기)를 달아 처리한다. 개미 군단화와 거인화 3단 변신은 몸 반경을 클라이언트(`updateWeapon`)와 서버(`syncSync`)에서 같은 배율로 맞춘다. 유리 대포의 극치는 수호의 기운의 방어막 슬롯을 3초 주기로 재사용한다. 보스 소환권은 PvE에서 선택 즉시 보스를 불러내고, 그 보스를 처치하면 프리즘 이상만 나오는 보스 보상을 2회 준다.
+ 
+-## 1. 현재 증강·스킬 목록 (증강 416개)
++- 자폭·상자·적 크기·경험치·검 모양 증강 24개(증강 배치 15): 소인국·거인국·스피드런은 PvE 아레나의 적에게만 크기·체력·속도·밀쳐내기를 한 번씩 반영하고(보스는 크기·속도 제외), 도박사의 상자는 `kind:'chest'` 오브를 `orb:collect`로 열어 회복·피해 증가·경험치 중 하나를 준다(이후 상자·자판기류가 같은 경로를 쓴다). 가위바위보 검·전기톱 모드는 본체 검 움직임을 바꾸고 `skillState.rps`로 서버가 모드를 읽는다. 부메랑 본체와 무중력 회전은 둘 다 본체 검을 몸에서 떼므로 둘을 함께 가지면 무중력 회전이 이긴다. 검들의 합창·우주 방위대는 추가 검을 합치거나 방패로 넓힌다.
++
++## 1. 현재 증강·스킬 목록 (증강 440개)
+ 
+ ### 실버 140개
+ 
+@@ -186,7 +188,7 @@
+ | `luckySeven` | a751 | 행운의 숫자 7 | 폭풍 | 1회 | - | 7번째 검 적중마다 피해가 2배가 되고, 적을 77명 처치할 때마다 최대 체력의 20%를 회복합니다. |
+ | `decoyMagnet` | a715 | 미끼 자석 | 불굴 | 1회 | 미끼 | 미끼가 서 있는 동안 기본 경험치 결정 획득 거리의 3배 이내에 있는 경험치 결정을 미끼 주변으로 모읍니다. |
+ 
+-### 골드 154개
++### 골드 158개
+ 
+ | ID | 기획 번호 | 이름 | 계열 | 중첩 | 필요 스킬·주문 | 효과 |
+ | --- | --- | --- | --- | --- | --- | --- |
+@@ -343,8 +345,12 @@
+ | `igniteSpread` | a710 | 점화 전염 | 폭풍 | 1회 | 점화 | 점화로 직접 불을 붙인 적은 2초마다 주변 적 1명에게 화상을 옮깁니다. 옮겨 붙은 적은 3초 동안 매초 공격력의 60% 피해를 받습니다. |
+ | `smiteExecute` | a712 | 강타 처형 | 관통 | 1회 | 벼락 | 벼락으로 체력 30% 이하인 일반 적을 맞히면 즉시 처치하고 벼락의 남은 재사용 대기시간이 절반으로 줄어듭니다. |
+ | `allyConvert` | t65 | 적 아군화 | 폭풍 | 1회 | - | 일반 적을 처치하면 15% 확률로 그 자리에 영혼 인형이 10초 동안 남아 주변 적에게 0.9초마다 공격력의 30% 피해를 줍니다(최대 3개). |
++| `augmentCopier` | t73 | 증강 복사기 | 스킬 | 1회 | - | 보유한 중첩 가능 증강 중 무작위 1개를 한 번 더 얻습니다. 중첩 가능한 증강이 없으면 무작위 골드 증강 1개를 얻습니다. |
++| `brobdingnag` | t77 | 거인국 | 불굴 | 1회 | - | 모든 적의 크기가 1.5배, 체력이 +20% 증가하는 대신 경험치 획득량이 1.5배가 됩니다. |
++| `speedrunMode` | t79 | 스피드런 | 폭풍 | 1회 | - | 내 이동 속도와 검 회전 속도가 +25%, 적 이동 속도가 1.25배 빨라지며 경험치 획득량이 1.5배가 됩니다. |
++| `fireworkBlade` | u16 | 폭죽 칼날 | 폭풍 | 1회 | - | 검으로 적을 처치할 때마다 폭죽이 터져 주변 적에게 공격력의 50% 피해를 주고 0.5초 기절, 2초간 이동 속도 30% 감소, 2초간 매초 공격력의 13% 출혈 중 하나를 겁니다. |
+ 
+-### 프리즘 72개
++### 프리즘 79개
+ 
+ | ID | 기획 번호 | 이름 | 계열 | 중첩 | 필요 스킬·주문 | 효과 |
+ | --- | --- | --- | --- | --- | --- | --- |
+@@ -420,8 +426,15 @@
+ | `bloodFuelOverdrive` | t39 | 피의 연료 폭주 | 불굴 | 1회 | 피의 연료 | 피의 연료 동안 매초 최대 체력의 6%를 소모해 주는 피해가 +10% 증가합니다(최대 5회 중첩). 체력은 1 아래로 내려가지 않으며, 피의 연료가 끝나면 소모한 체력을 모두 돌려받습니다. |
+ | `miniBossFriend` | t66 | 보스 친구 | 거신 | 1회 | - | 30초마다 10초 동안 아군 미니 검성이 나타나 나를 따라다니며 1초마다 주변 적에게 공격력의 75% 피해를 줍니다. |
+ | `pacifistCounter` | t67 | 평화주의자의 역습 | 불굴 | 1회 | - | 3초 동안 적에게 피해를 주지 않고 움직이면 화면 안 모든 적에게 공격력의 250% 피해를 줍니다(10초마다). |
++| `selfDestruct` | t72 | 자폭 버튼 | 거신 | 1회 | - | 체력이 20% 이하일 때 주문을 쓰면 체력을 1 남기고 자폭해 화면 안 모든 적에게 공격력의 400% 피해를 줍니다(25초마다). |
++| `gamblerChest` | t74 | 도박사의 상자 | 스킬 | 1회 | - | 20초마다 근처에 황금 상자가 나타납니다. 상자를 열면 최대 체력의 25% 회복, 10초 동안 주는 피해 +50%, 다음 레벨까지 필요한 경험치의 25% 획득 중 하나가 발동합니다. |
++| `lilliput` | t76 | 소인국 | 거신 | 1회 | - | 모든 적의 크기가 절반이 되고 이동 속도가 15% 감소합니다. 적에게 주는 밀쳐내기가 2배가 됩니다. |
++| `elasticArm` | u3 | 고무고무 팔 | 관통 | 1회 | - | 3초마다 검이 길게 늘어나 화면 안의 가장 먼 적을 찌르고 돌아와 경로의 적에게 공격력의 200% 피해를 줍니다. |
++| `tipFishing` | u11 | 칼끝 낚시 | 관통 | 1회 | - | 검 끝에 맞은 일반 적 최대 3명이 2초 동안 내 이동을 따라 끌려다니며, 그동안 받는 피해가 1.5배가 됩니다. |
++| `swordChorus` | u14 | 검들의 합창 | 폭풍 | 1회 | 추가 검 보유 | 추가 검이 3자루 이상이면 10초마다 2초 동안 합체해 거대한 빛의 검 1자루로 한 바퀴 돌며 공격력의 225% 피해를 줍니다. |
++| `snowballSword` | u17 | 눈덩이 검 | 거신 | 1회 | - | 검으로 적을 처치할 때마다 검 크기가 +4% 커집니다(최대 +50%). 피해를 받으면 원래 크기로 돌아갑니다. |
+ 
+-### 초월 50개
++### 초월 63개
+ 
+ | ID | 기획 번호 | 이름 | 계열 | 중첩 | 필요 스킬·주문 | 효과 |
+ | --- | --- | --- | --- | --- | --- | --- |
+@@ -461,7 +474,7 @@
+ | `cooldownDecor` | t21 | 쿨타임은 장식 | 스킬 | 1회 | - | 모든 스킬의 재사용 대기시간이 27.5% 감소하는 대신 스킬을 쓸 때마다 무작위 방향으로 짧게 튕겨 나갑니다. |
+ | `volleyCast` | t22 | 일제 사격 | 스킬 | 1회 | - | 스킬이 시전되면 사거리와 관계없이 준비된 다른 스킬이 같은 방향으로 최대 4개까지 함께 시전되며, 함께 시전된 스킬의 피해가 +25% 증가합니다(2초마다). |
+ | `turretLegion` | t23 | 무한 포탑 군단 | 거신 | 1회 | 검 포탑 | 검 포탑이 사라지지 않고 최대 4개까지 나를 따라다니며 싸웁니다. 포탑 피해가 30% 감소합니다. |
+-| `cloneMastery` | t24 | 분신술 극의 | 관통 | 1회 | - | 이동 스킬이나 점멸을 쓸 때마다 사방에 분신 4명이 나타나 3초 동안 공격력의 35% 피해를 주며 싸웁니다(최대 4명). |
++| `cloneMastery` | t24 | 분신술 극의 | 관통 | 1회 | 이동 스킬 | 이동 스킬이나 점멸을 쓸 때마다 사방에 분신 4명이 나타나 3초 동안 공격력의 35% 피해를 주며 싸웁니다(최대 4명). |
+ | `meteorSlam` | t26 | 운석 내려찍기 | 거신 | 1회 | 내려찍기 | 내려찍기를 쓰면 범위 안에 거대한 검 10자루가 차례로 떨어져 각각 공격력의 60% 피해를 줍니다. 같은 적은 최대 4자루에 맞습니다. |
+ | `merryGoRound` | t28 | 회전목마 | 폭풍 | 1회 | 역회전 베기 | 역회전 베기가 3초 동안 멈추지 않고 10바퀴를 돌며, 도는 동안 움직일 수 있습니다. 이때 역회전 베기의 피해는 0.75배가 되고 재사용 대기시간이 1.5배가 됩니다. |
+ | `highwayDash` | t29 | 고속도로 돌진 | 관통 | 1회 | 돌진 베기 | 돌진 베기가 맵 끝까지 곧게 돌진하며 경로의 일반 적 최대 12명을 끌고 가 끝에서 공격력의 150% 피해를 줍니다. 돌진 중에는 방향을 바꿀 수 없으며 무적은 시작 후 0.66초 동안 유지됩니다. |
+@@ -475,6 +488,19 @@
+ | `bodyBashKing` | t68 | 몸통 박치기 왕 | 거신 | 1회 | - | 기본 이동 속도보다 빠르게 움직일 때 적과 부딪히면 충돌 피해를 받지 않고 적을 밀쳐내며 공격력의 75% 피해를 줍니다(적마다 0.6초에 한 번). |
+ | `magnetMan` | t69 | 자석 인간 | 불굴 | 1회 | - | 내 주위 자기장이 적 투사체를 최대 4개까지 붙잡아 0.7초 동안 회전시킨 뒤 가장 가까운 적에게 날려 공격력의 75% 피해를 줍니다. |
+ | `glassCannonApex` | t70 | 유리 대포의 극치 | 거신 | 1회 | - | 최대 체력이 1로 고정되는 대신 3초마다 공격 1회를 막는 방어막을 얻고 주는 모든 피해가 2배가 됩니다. |
++| `endlessLevelUp` | t78 | 무한 레벨업 | 스킬 | 1회 | - | 경험치 획득량이 2배가 되는 대신 레벨업으로 오르는 체력과 공격력이 30% 감소합니다. |
++| `creatorGift` | t80 | 제작자의 선물 | 스킬 | 1회 | - | 보유한 실버 증강 1개당 주는 피해와 검 회전 속도가 +7.5% 증가합니다(최대 10개까지 적용). |
++| `bladeTempest` | u1 | 칼바람 회오리 | 폭풍 | 1회 | - | 검이 한 바퀴 돌 때마다 화면 안의 일반 적이 1초 동안 검 회전 방향으로 휩쓸리며, 그동안 받는 피해가 +25% 증가합니다. |
++| `rpsSword` | u2 | 가위바위보 검 | 거신 | 1회 | - | 5초마다 검이 망치, 대검, 쌍단검 중 하나로 바뀌며 피해가 1.25배가 됩니다. 망치는 밀쳐내기 2배와 0.5초 기절, 대검은 검 길이 2배, 쌍단검은 두 자루가 1.4배 빠르게 돌며 각 65% 피해를 줍니다. |
++| `weaponThief` | u4 | 무기 도둑 | 관통 | 1회 | - | 정예나 보스를 맞히면 5초 동안 그 적의 힘을 빼앗아 검 길이가 1.6배, 검 피해가 1.5배가 되고 한 바퀴 돌 때마다 앞쪽으로 공격력의 75% 검기를 쏩니다(적마다 12초에 한 번). |
++| `spaceDefense` | u5 | 우주 방위대 | 불굴 | 1회 | 추가 검 보유 | 추가 검이 모두 거대한 방패로 바뀌어 적 투사체를 막습니다. 방패에 닿은 일반 적은 크게 밀려나며 공격력의 75% 피해를 받습니다(적마다 0.75초에 한 번). |
++| `fidgetSpinner` | u6 | 피젯 스피너 | 폭풍 | 1회 | - | 원을 그리며 움직이는 동안 1초마다 검 회전 속도가 +10% 증가합니다(최대 +90%). 원 운동을 1초 동안 멈추면 초기화됩니다. |
++| `chainsawMode` | u7 | 전기톱 모드 | 거신 | 1회 | - | 검이 회전하지 않고 앞쪽 60도 안에서 빠르게 진동하며, 닿은 적에게 0.1초마다 공격력의 20% 피해를 줍니다. |
++| `invisibleGiantBlade` | u9 | 투명 인간과 거대한 칼 | 거신 | 1회 | - | 몸 크기가 1/4로 줄어들고 검 길이가 3배가 되는 대신 최대 체력이 50% 감소합니다. |
++| `boomerangMain` | u10 | 부메랑 본체 | 관통 | 1회 | - | 2초마다 본체 검이 앞쪽으로 멀리 날아갔다 돌아오며 경로의 적에게 공격력의 150% 피해를 줍니다. 날아간 동안 몸 주위에는 검이 없습니다. |
++| `resonanceBell` | u12 | 공명 종소리 | 불굴 | 1회 | - | 검이 10번 적중할 때마다 종소리가 울려 화면 안의 일반·정예 적의 공격 준비를 취소합니다. 보스는 준비 중인 공격의 경고 시간이 1초 늘어납니다(2초마다). |
++| `laserPointer` | u13 | 레이저 포인터 | 관통 | 1회 | - | 검 끝에서 화면 끝까지 레이저가 뻗어, 닿은 적에게 0.2초마다 공격력의 20% 피해를 줍니다. |
++| `zeroGravitySpin` | u15 | 무중력 회전 | 폭풍 | 1회 | - | 검이 몸에 붙지 않고 내 주위를 8자 궤도로 날아다니며 돕니다. 검 피해가 +40% 증가합니다. |
+ 
+ ### 스킬 15개 · 주문 13개
+ 
+diff --git a/EFFECT_IMAGE_PLAN.md b/EFFECT_IMAGE_PLAN.md
+index ea181ccc..660540ae 100644
+--- a/EFFECT_IMAGE_PLAN.md
++++ b/EFFECT_IMAGE_PLAN.md
+@@ -244,6 +244,22 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. 
+ - 생성 원본 요청: **1536×1536px**. 최종 셀 **24×24px**, 1셀, 단일.
+ - 근거: [frontend/src/mapdraw.js:471](frontend/src/mapdraw.js#L471), [frontend/src/mapdraw.js:535](frontend/src/mapdraw.js#L535).
+ 
++## 증강 스프라이트
++
++새 증강에서 필요한 스프라이트를 등록했습니다. 모두 상태는 `미제작`이며 생성 원본은 아직 없습니다. 23~26번은 로컬 작업용으로 비워 두었습니다.
++
++| ID | 증강 | 유형 | 셀 · 프레임 | 비고 |
++| --- | --- | --- | --- | --- |
++| `29-mini-sword-saint` | 보스 친구 · `miniBossFriend` | 몸체 | 32×42 · 6프레임 루프 (192×42) | 프로토타입 참고: 기존 검성(swordsaint.png) + 플레이어 기사 비례 |
++| `30-soul-doll` | 적 아군화 · `allyConvert` | 몸체 | 24×28 · 4프레임 루프 (96×28) | 프로토타입 참고: 랜턴·청백색 검기 재질 |
++| `31-meteor-sword-fall` | 운석 내려찍기 · `meteorSlam` | 이펙트 | 48×64 · 6프레임 1회 (288×64) | 낙하 3 + 착지 충격 3, 검마다 위치·시작 시점은 코드 |
++
++새 제작 없이 기존 소재를 재사용하는 항목:
++
++- 보스 소환권 · `bossSummonTicket`: 기존 보스 등장 연출을 그대로 사용합니다.
++- 고속도로 질주 · `highwayDash`: 기존 대시 잔상·구역 그리기를 사용합니다.
++- 자석맨 · `magnetMan`: 적의 기존 투사체 스프라이트가 궤도를 돕니다.
++
+ ## 새 생성 없이 기존 이미지를 가공·재사용할 것
+ 
+ 아래는 누락이 아니라 **기존 소재 활용 대상**입니다. 별도 신규 생성 TXT를 늘리지 않았습니다.
+diff --git a/backend/src/app.js b/backend/src/app.js
+index c9285360..be43ad06 100644
+--- a/backend/src/app.js
++++ b/backend/src/app.js
+@@ -185,7 +185,10 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
+       const p = playerdb.get(pid);
+       if (!p || p.hp <= 0 || progression.isStealthed(p, Date.now())) return;
+       const orb = runtime.arenaFor(pid).collectOrb(payload.id);
+-      if (orb && orb.heal) {
++      if (orb && orb.kind === 'chest') {
++        const opened = runtime.arenaFor(pid).openChest(p, Date.now());
++        if (opened.xp) socket.emit('orb:award', { xp: opened.xp, x: orb.x, y: orb.y });
++      } else if (orb && orb.heal) {
+         const heal = Math.round((p.hpmax || 100) * orb.heal * rules.modifiers(p.augments).healScale);
+         progression.applyAttackOutcome(pid, { heal });
+         runtime.arenaFor(pid).healEvent(p, heal, Date.now());
+diff --git a/backend/src/game/enemies.js b/backend/src/game/enemies.js
+index fbc0626c..1a3a3dbd 100644
+--- a/backend/src/game/enemies.js
++++ b/backend/src/game/enemies.js
+@@ -167,7 +167,7 @@ function bladePoses(player,arena,now) {
+       const sourceState=summon&&ownerState&&ownerState.turretStates&&ownerState.turretStates.get(blade.split('/')[0]);
+       const power=arena&&arena.skillBladeAllowed(summon?summon[1]:blade,player,mod,sourceState)*(summon?TURRET_DAMAGE*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1);
+       if (!power) continue;
+-      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm)-/.test(blade);
++      const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm|rpsDagger|chorus)-/.test(blade);
+       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
+       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
+       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
+@@ -190,8 +190,8 @@ function bladePoses(player,arena,now) {
+       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
+       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
+       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
+-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk'])if(q.skillState[k]===true)pose.skillState[k]=true;
+-      for(const k of ['halfToken','voidToken','rev'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
++      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow'])if(q.skillState[k]===true)pose.skillState[k]=true;
++      for(const k of ['halfToken','voidToken','rev','rps'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
+       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
+       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
+     }
+@@ -253,7 +253,7 @@ const SERVER_ONLY=new Set(['ventHazard','ventFrom','ventSweep','sparkAt','slagAt
+   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
+   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
+   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt',
+-  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt']);
++  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt']);
+ // Two decimals are plenty on screen and halve the size of every float.
+ const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
+ const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
+@@ -300,7 +300,7 @@ class EnemyArena {
+       const ref=this.lastPlayers[0]||{x:0,y:0};
+       let far=this.orbs[0],farD=-1;
+       for (const o of this.orbs) {
+-        if (o.kind==='capture') continue;
++        if (o.kind==='capture'||o.kind==='chest') continue;
+         const d=(o.x-ref.x)**2+(o.y-ref.y)**2;
+         if (d>farD) {farD=d;far=o;}
+       }
+@@ -594,6 +594,8 @@ class EnemyArena {
+       amount=Math.round(amount*(1+(info.swordBonus||0)+rhythm+wall+opening)*execution);
+       if (mod.own.steadyDeal) amount=Math.round(amount*V.steadyDeal.damage);
+       if (mod.own.gamblerSword&&info.sword) amount=Math.max(1,Math.round(amount*(V.gamblerSword.min+this.random()*(V.gamblerSword.max-V.gamblerSword.min))));
++      if (mod.own.bladeTempest&&e.sweptUntil>now) amount=Math.round(amount*(1+V.bladeTempest.damage));
++      if (mod.own.tipFishing&&e.hookedUntil>now) amount=Math.round(amount*V.tipFishing.damage);
+       if (mod.own.exposeWeakness&&first) e.exposeUntil=now+V.exposeWeakness.durationMs;
+       (e.seen||(e.seen={}))[credit]=true;
+       amount=this.huntDamage(e,amount,credit,attacker,mod,info,now);
+@@ -1029,6 +1031,7 @@ class EnemyArena {
+           buyer.pendingBossSummon=false;
+           const foe=this.spawn(buyer,bestiary.BOSSES[Math.floor(this.random()*bestiary.BOSSES.length)],now,this.aroundPlayer(buyer,520),level);
+           foe.ticketOwner=String(buyer._id);
++          if (foe.pairId) {const twin=this.byId(foe.pairId);if (twin) twin.ticketOwner=foe.ticketOwner;}
+           this.bossRing=this.makeBossRing(buyer,foe,now);
+         }
+       }
+@@ -1098,8 +1101,10 @@ class EnemyArena {
+     for (const b of this.enemies) if ((b.type==='banner'||b.type==='bannerFlag')&&b.hp>0)
+       for (const o of this.enemies) if (o!==b&&!o.part&&o.hp>0&&Math.hypot(o.x-b.x,o.y-b.y)<220) hasted.add(o.id);
+     const damage=[];
++    const arena=this.arenaAugs(players);
+     this.enemies.forEach(e => {
+       if (e.hp<=0) return;
++      if (arena) this.sizeEnemy(e,arena);
+       if (e.frozenUntil>now) {
+         const shift=dt*1000;
+         for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;
+@@ -1113,7 +1118,7 @@ class EnemyArena {
+       const dist = Math.hypot(dx, dy) || 1;
+       const nx = dx / dist, ny = dy / dist;
+       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
+-      const slow=this.chronoSlow(e.x,e.y,players)*gravSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now),speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
++      const slow=this.chronoSlow(e.x,e.y,players)*gravSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*(arena&&e.tier!=='boss'?arena.speed:1),speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
+       e.hasted=hasted.has(e.id);
+       if (e.hasted) {
+         const bonus=dt*300;
+@@ -1288,7 +1293,7 @@ class EnemyArena {
+       e.pushVx=pushX*decay;e.pushVy=pushY*decay;
+       // Integrate the decaying impulse over the whole tick; keep the velocity
+       // at the tick's end in snapshots for client interpolation/extrapolation.
+-      const pushStep=(1-decay)/PUSH_DRAG;
++      const pushStep=(1-decay)/PUSH_DRAG*(arena?arena.knock:1);
+       if(e.type==='segment'){e.pushVx=0;e.pushVy=0;return;}
+       if(e.type==='bomber'&&e.phase==='fuse'){
+         e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
+@@ -1470,7 +1475,7 @@ class EnemyArena {
+         s.until=0;continue;
+       }
+       if (s.owner==='enemy') {
+-        if (!(s.damage>0)) continue;
++        if (s.magnet||!(s.damage>0)) continue;
+         for (const p of players) {
+           if (Math.hypot(p.x-s.x,p.y-s.y)>=(p.r||25)+s.r) continue;
+           const id=String(p._id);
+@@ -1691,7 +1696,7 @@ class EnemyArena {
+     // First beat: the first main-blade hit after 3s without one.
+     let firstBeat=mod.firstBeat && now-state.lastHitAt>=V.firstBeat.idleMs;
+     const blades=bladePoses(player,this,now);this.attackSerial++;
+-    if (mod.own.gravityGod||mod.own.mirrorGiant) this.revolutions(player,state,mod,blades,now);
++    if (mod.own.gravityGod||mod.own.mirrorGiant||mod.own.bladeTempest||mod.own.weaponThief) this.revolutions(player,state,mod,blades,now);
+     if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
+     if (mod.own.lifeLink) {
+       const pts=[];
+@@ -1770,6 +1775,25 @@ class EnemyArena {
+       const breaker=sword&&mod.own.chargeBreaker&&DASH_PHASES.has(hitTarget.phase)&&now>=(hitTarget.breakAt||0);
+       if (breaker) {factor*=1+V.chargeBreaker.damage;hitTarget.breakAt=now+V.chargeBreaker.intervalMs;}
+       factor*=part;
++      const wall=!caster&&sword&&mod.own.spaceDefense&&/^storm-\d+$/.test(local);
++      if (wall) {
++        if (e.tier) return;
++        const seen=ownerState.wallSeen||(ownerState.wallSeen=new Map());
++        if (now<(seen.get(e.id)||0)) return;
++        seen.set(e.id,now+V.spaceDefense.intervalMs);
++        if (seen.size>80) for (const [k,t] of seen) if (now>t) seen.delete(k);
++        factor*=V.spaceDefense.power;
++      }
++      if (caster&&main&&mod.own.chainsawMode) {
++        const seen=ownerState.sawSeen||(ownerState.sawSeen=new Map());
++        if (now<(seen.get(e.id)||0)) return;
++        seen.set(e.id,now+V.chainsawMode.rehitMs);
++        if (seen.size>80) for (const [k,t] of seen) if (now>t) seen.delete(k);
++        factor*=V.chainsawMode.power;
++      }
++      if (caster&&main&&mod.own.rpsSword&&Number.isSafeInteger(skill.rps)) factor*=V.rpsSword.damage*(skill.rps===2?V.rpsSword.daggerPower:1);
++      if (caster&&main&&mod.own.zeroGravitySpin) factor*=1+V.zeroGravitySpin.damage;
++      if (caster&&main&&mod.own.boomerangMain&&skill.mainThrow===true) factor*=V.boomerangMain.power;
+       const fixedBlade=sword&&!caster&&skill.fixed===true&&mod.own.fixedSatellite;
+       if (fixedBlade) factor*=1+V.fixedSatellite.damage;
+       const reverseState=turret?(state.turretReverse||(state.turretReverse=new Map())):null;
+@@ -1875,6 +1899,11 @@ class EnemyArena {
+         if (invMass>0&&!DASH_PHASES.has(e.phase)) {
+           const more=(handle?V.handleStrike.push-1:0)+(tip&&mod.own.maceTip?V.maceTip.push-1:0);
+           if (more>0) {e.pushVx=(e.pushVx||0)+dx/distance*BASE_SWORD_KNOCKBACK*more*invMass;e.pushVy=(e.pushVy||0)+dy/distance*BASE_SWORD_KNOCKBACK*more*invMass;}
++          if (wall) {
++            e.pushVx=(e.pushVx||0)+dx/distance*V.spaceDefense.push*invMass;e.pushVy=(e.pushVy||0)+dy/distance*V.spaceDefense.push*invMass;
++            e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
++          }
++          if (caster&&main&&mod.own.rpsSword&&skill.rps===0) this.hammerBlow(e,dx/distance,dy/distance,invMass,now);
+           if (local.startsWith('sk-guardSword-')) {
+             e.pushVx=(e.pushVx||0)+dx/distance*V.guardSword.push*invMass;e.pushVy=(e.pushVy||0)+dy/distance*V.guardSword.push*invMass;
+             e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
+@@ -2011,11 +2040,26 @@ class EnemyArena {
+         if(thrust){if(pose)state.touching.set(key,now);}
+         else if (!touching) state.touching.delete(key);
+         else if (pose||!state.touching.has(key)) state.touching.set(key,now);
+-        else if (!thrust&&now-state.touching.get(key)>=(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:REHIT_MS)) {pose=poses[poses.length-1];state.touching.set(key,now);}
++        else if (!thrust&&now-state.touching.get(key)>=(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?V.chainsawMode.rehitMs:REHIT_MS)) {pose=poses[poses.length-1];state.touching.set(key,now);}
+         if (pose) {strike(e,pose,blade);if (orb>=0) {popped=true;break;}}
+       }
+       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
+       if (mod.own.eraserSword&&orb<0&&blade!=='sk-bodyBlade-0') this.erase(player,state,poses,now);
++      if (mod.own.spaceDefense&&/^storm-\d+$/.test(blade)) {
++        for (const s of this.projectiles) {
++          if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
++          const sr=s.r||0;
++          if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
++          let cut=false;
++          for (let i=0;i<poses.length&&!cut;i++) {
++            const q=poses[i];
++            probe.x=q.x??pxDefault;probe.y=q.y??pyDefault;
++            probe.sw_angle=q.sw_angle;probe.sw_r=q.sw_r;probe.sw_w=q.sw_w;probe.sw_h=q.sw_h;
++            cut=swordHits(probe,s);
++          }
++          if (cut) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});}
++        }
++      }
+       // Swords alone cannot stop enemy shots: 반사 sends them back, 반짝이는
+       // 파편 throws shards off them, and an orb eats one (or returns it with 반사).
+       if (orb<0&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
+diff --git a/backend/src/game/progression.js b/backend/src/game/progression.js
+index 7f3f17c4..e3b68f8e 100644
+--- a/backend/src/game/progression.js
++++ b/backend/src/game/progression.js
+@@ -133,6 +133,7 @@ function syncSync(body) {
+ 
+   p.x = clampCoord((Number(body.pos?.x) || 0) + dx,p.mode);
+   p.y = clampCoord((Number(body.pos?.y) || 0) + dy,p.mode);
++  if ((p.augments || []).includes('giantEvolution') && p.giantEvoBase == null) p.giantEvoBase = p.lv || lv;
+   p.r = Math.round(25 * rules.modifiers(p.augments).bodyScale * (1 + rules.giantEvoStacks(p.augments, lv, p.giantEvoBase) * rules.AUGMENT_VALS.giantEvolution.size) * 100) / 100;
+   p.vx = speedX + dvx / 30;
+   p.vy = speedY + dvy / 30;
+@@ -166,6 +167,23 @@ function chooseSync(id, augment) {
+   }
+   const prevHpmax = p.hpmax;
+   p.augments = [...p.augments, augment];
++  if (augment === 'augmentCopier') {
++    for (let i = 0; i < rules.AUGMENT_VALS.augmentCopier.copies; i++) {
++      const owned = p.augments;
++      const stackable = [...new Set(owned)].filter(aid => {
++        const a = rules.AUGMENTS.find(x => x.id === aid);
++        return a && rules.stackMax(a) > 1 && rules.rank(owned, aid) < rules.stackMax(a);
++      });
++      let pick = stackable.length ? stackable[Math.floor(Math.random() * stackable.length)] : null;
++      if (!pick) {
++        const pool = rules.AUGMENTS.filter(a => a.tier === 'gold' && rules.available(a, owned, kit(p)));
++        pick = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
++      }
++      if (!pick) break;
++      p.augments = [...owned, pick];
++      p.bonusAugments = (p.bonusAugments || 0) + 1;
++    }
++  }
+   p.loadout = rules.learnedSkills(p.loadout, p.augments);
+   const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p)).hpmax;
+   p.hpmax = hpmax;
+diff --git a/backend/src/game/skillEngine.js b/backend/src/game/skillEngine.js
+index cd602a47..94375d31 100644
+--- a/backend/src/game/skillEngine.js
++++ b/backend/src/game/skillEngine.js
+@@ -114,8 +114,14 @@ const methods={
+     const len=Math.hypot(burst.dx,burst.dy)||1,dx=burst.dx/len,dy=burst.dy/len;
+     const origin=[burst.ox,burst.oy].every(Number.isFinite)&&Math.hypot(burst.ox-player.x,burst.oy-player.y)<700?{x:burst.ox,y:burst.oy}:{x:burst.x,y:burst.y};
+     const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,copy,echo:copy,base:this.skillBase(player,mod,sk,now)*scale*(scale===def('turret').damageScale&&mod.own.workshopHeart?1+V.workshopHeart.bonus:1)};
++    if (mod.own.selfDestruct&&SPELL_IDS.has(spellId)&&!recast&&!copy&&!burst.source) this.selfDestruct(player,id,sk,mod,now);
+     if (sk.tipBuffUntil>now) {ctx.base*=V.tipWatch.damage;sk.tipBuffUntil=0;}
+-    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(saved?V.savedMana.damage:0)+(perfect?V.perfectTiming.damage:0);
++    let volleyBonus=0;
++    if (burst.volley===true&&mod.own.volleyCast&&!recast) {
++      const win=sk.volleyWin&&now-sk.volleyWin.at<V.volleyCast.intervalMs*.9?sk.volleyWin:(sk.volleyWin={at:now,n:0});
++      if (win.n<V.volleyCast.maxExtra) {win.n++;volleyBonus=V.volleyCast.damage;}
++    }
++    const bonus=(lastCharge&&mod.own.lastCharge?V.lastCharge.damage:0)+(amp?V.skillAmp.damage:0)+(saved?V.savedMana.damage:0)+(perfect?V.perfectTiming.damage:0)+volleyBonus;
+     if (bonus>0) {
+       ctx.base*=1+bonus;
+       if (!spec) sk.castBoost={factor:1+bonus,until:now+Math.max(600,d.duration||0)};
+@@ -129,10 +135,6 @@ const methods={
+         if (!spec) sk.buffs.push({dmg:V.moveShot.damage,steal:0,until:now+Math.max(600,d.duration||0)});
+       }
+     }
+-    if (burst.volley===true&&mod.own.volleyCast&&!recast) {
+-      const win=sk.volleyWin&&now-sk.volleyWin.at<V.volleyCast.intervalMs*.9?sk.volleyWin:(sk.volleyWin={at:now,n:0});
+-      if (win.n<V.volleyCast.maxExtra) {win.n++;ctx.base*=1+V.volleyCast.damage;}
+-    }
+     if (recast) return this.recastSkill(ctx,spellId);
+     if (spec) for (const f of spec.fx) this.applyFx(ctx,spellId,f,spec);
+     if(spellId==='dash'&&scale===1){
+@@ -585,6 +587,7 @@ const methods={
+     this.batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest});
+     this.batch13Periodic(p,id,sk,mod,now,{ctxFor,timed});
+     this.batch14Periodic(p,id,sk,mod,now,{ctxFor,timed});
++    this.batch15Periodic(p,id,sk,mod,now,{ctxFor,timed});
+   },
+   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
+     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
+@@ -694,6 +697,7 @@ const methods={
+         this.giveShield(ctx,V.secondDawn.shield*h,V.secondDawn.shieldMs,'dawn');sk.flags.dawn=V.secondDawn.speedMs;
+       }
+     }
++    if (own.selfDestruct) this.selfDestruct(player,id,sk,mod,now);
+     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
+     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'});
+     if (own.skillCopy) this.copyLast(player,state,mod,sk,now);
+@@ -733,6 +737,7 @@ const methods={
+   },
+   // 전장의 지배자: shove on every level-up and run the cooldowns faster for a while.
+   levelAugments(p,id,sk,mod,now){
++    if (mod.own.giantEvolution&&p.giantEvoBase==null) p.giantEvoBase=p.lv||1;
+     const lv=p.lv||1,seen=sk.lvSeen;
+     sk.lvSeen=lv;
+     if (!(lv>seen)) return;
+@@ -1468,6 +1473,15 @@ const methods={
+     for (const b of sk.buffs) if (b.until>now) factor+=b.dmg;
+     for (const z of this.zones) if (z.banner&&z.owner===id&&now<z.until&&near(z,player)<z.r) factor+=z.banner;
+     const sks=ctx.skill;
++    if (ctx.sword&&own.weaponThief) {
++      if (e.tier&&now>=(e.thiefAt||0)) {e.thiefAt=now+V.weaponThief.cooldownMs;sk.stolenUntil=now+V.weaponThief.durationMs;sk.flags.thief=V.weaponThief.durationMs;}
++      if (ctx.main&&now<(sk.stolenUntil||0)) factor*=V.weaponThief.damage;
++    }
++    if (own.tipFishing&&ctx.main&&ctx.tip&&!e.tier&&!e.part) this.hookEnemy(e,sk,now);
++    if (own.resonanceBell&&ctx.sword) {
++      sk.bellHits=(sk.bellHits||0)+1;
++      if (sk.bellHits>=V.resonanceBell.hits&&this.icd(sk,'bell',V.resonanceBell.icdMs,now)) {sk.bellHits=0;this.bellRing(player,id,now);}
++    }
+     if (sks&&(sks.giant||sks.fast||sks.thrust||sks.dash||sks.whirl||sks.twin)) {
+       if (sk.castBoost&&now<sk.castBoost.until) factor*=sk.castBoost.factor;
+       if (own.singleFocus) factor*=V.singleFocus.damage;
+@@ -2002,6 +2016,7 @@ const methods={
+     if (!mod||!killer) return;
+     const state=this.attackState.get(credit);if (!state) return;
+     const sk=this.sk(state),own=mod.own,boost=(info&&info.killBoost)||1;
++    if (own.fireworkBlade&&info&&info.sword&&!(flags&&flags.aug)) this.firework(e,credit,now);
+     if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',V.scarCollector.intervalMs,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.scarCollector.heal*boost*(killer.hpmax||100)*mod.healScale);
+     if (own.doom&&!(flags&&flags.aug)&&this.icd(sk,'doom',V.doom.intervalMs,now))
+       this.zones.push({id:`z-${++this.sequence}`,owner:credit,skill:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power*boost,base:stats(killer.lv||1,killer.augments).damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true});
+@@ -2044,6 +2059,11 @@ const methods={
+       const v=V.gravityGod;
+       this.addZone(this.ctxAt(player,id,sk,mod,now),'gravityGod',{shape:'circle',at:'self',r:v.range,every:50,ticks:Math.round(v.pullMs/50),power:0,pull:v.pull,last:v.pullMs,follow:true,tag:'pull'});
+     }
++    if (mod.own.bladeTempest) this.tempestSweep(player,id,sk,now);
++    if (mod.own.weaponThief&&now<(sk.stolenUntil||0)) {
++      const v=V.weaponThief,wx=-Math.sin(pose.sw_angle),wy=-Math.cos(pose.sw_angle);
++      this.addZone(this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},wx,wy),'weaponThief',{shape:'line',at:'self',len:v.waveLen,w:v.waveWidth,power:v.wavePower,once:true,tag:'thiefWave'},{aug:true});
++    }
+     if (mod.own.mirrorGiant) {
+       const v=V.mirrorGiant,dx=-Math.sin(pose.sw_angle),dy=-Math.cos(pose.sw_angle),len=pose.sw_h*v.length,reach=Math.max((player.r||25)+pose.sw_r,(player.r||25)+8+len/2);
+       const ctx=this.ctxAt(player,id,sk,mod,now,{x:player.x-dx*reach,y:player.y-dy*reach},dx,dy);
+@@ -2183,6 +2203,7 @@ const methods={
+     }
+     while (now>=od.nextAt) {
+       od.nextAt+=v.intervalMs;
++      if (od.stacks>=v.maxStacks) continue;
+       const spend=Math.max(0,Math.min(Math.round(H(p)*v.hpBurn),(p.hp||0)-1-(sk.hpCost||0)));
+       sk.hpCost=(sk.hpCost||0)+spend;od.spent+=spend;
+       od.stacks=Math.min(v.maxStacks,od.stacks+1);
+@@ -2261,6 +2282,124 @@ const methods={
+       }
+     }
+   },
++  // 자폭 버튼: a spell at low health burns everything but one health point and blasts the crowd.
++  selfDestruct(player,id,sk,mod,now){
++    const v=V.selfDestruct;
++    if ((player.hp||0)>H(player)*v.hpBelow||!this.icd(sk,'selfDestruct',v.intervalMs,now)) return;
++    sk.hpCost=(sk.hpCost||0)+Math.max(0,(player.hp||0)-1-(sk.hpCost||0));
++    const base=this.skillBase(player,mod,sk,now);
++    this.reward(id).hits.push({id:`sd-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'corpse'});
++    this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,v.maxTargets).forEach(e=>{
++      this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'selfDestruct',shock:true,fromX:player.x,fromY:player.y}},now);
++    });
++  },
++  firework(e,credit,now){
++    const v=V.fireworkBlade,pick=Math.floor(this.random()*3);
++    const status=pick===0?{stun:v.stunMs}:pick===1?{slow:[v.slow,v.slowMs]}:{bleed:[v.bleed,v.bleedMs]};
++    this.boom(credit,'fireworkBlade',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'firework',status});
++  },
++  hammerBlow(e,nx,ny,invMass,now){
++    const v=V.rpsSword;
++    if (invMass>0&&!e.tier) {e.pushVx=(e.pushVx||0)+nx*175*(v.hammerKnock-1)*invMass;e.pushVy=(e.pushVy||0)+ny*175*(v.hammerKnock-1)*invMass;}
++    if (now>=(e.rpsStunAt||0)) {e.rpsStunAt=now+1000;this.applyStatus(e,{stun:v.hammerStunMs},now,null,0);}
++  },
++  hookEnemy(e,sk,now){
++    const v=V.tipFishing,list=(sk.hooked||[]).filter(id=>{const h=this.byId(id);return h&&h.hookedUntil>now&&id!==e.id;});
++    list.push(e.id);
++    while (list.length>v.max) {const old=this.byId(list.shift());if (old) old.hookedUntil=0;}
++    e.hookedUntil=now+v.durationMs;sk.hooked=list;
++  },
++  tempestSweep(player,id,sk,now){
++    const v=V.bladeTempest;
++    const list=this.enemies.filter(e=>e.hp>0&&!e.tier&&!e.part&&!e.fixed&&near(e,player)<v.range+e.r).slice(0,v.maxTargets);
++    for (const e of list) {e.sweptUntil=now+v.durationMs;e.sweptBy=id;}
++    sk.swept=list.map(e=>e.id);
++  },
++  bellRing(player,id,now){
++    const v=V.resonanceBell,bosses=new Set(),ids=new Set();
++    for (const e of this.enemies) {
++      if (!(e.hp>0)||near(e,player)>=v.range+e.r) continue;
++      if (e.tier==='boss') bosses.add(e.id);
++      else {ids.add(e.id);this.cancelDash(e,now);}
++    }
++    this.hazards=this.hazards.filter(h=>{
++      if (h.marker||!(h.armAt>now)) return true;
++      if (ids.has(h.sourceId)) return false;
++      if (bosses.has(h.sourceId)&&!h.bellDelayed) {h.bellDelayed=true;h.armAt+=v.bossDelayMs;h.until+=v.bossDelayMs;}
++      return true;
++    });
++    this.reward(id).hits.push({id:`bell-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'crit'});
++  },
++  // 도박사의 상자: opening one gives a random pick of heal, damage buff or experience.
++  openChest(p,now){
++    const id=String(p._id),v=V.gamblerChest,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);
++    if (pick===0) {sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(p)*v.heal*mod.healScale);return {};}
++    if (pick===1) {sk.buffs.push({dmg:v.damage,steal:0,until:now+v.buffMs});return {};}
++    return {xp:Math.max(1,Math.round(Math.max(0,rules.xpForLevel((p.lv||1)+1)-(p.xp||0))*v.xpShare))};
++  },
++  arenaAugs(players){
++    if (this.mode!=='pve') return null;
++    let lilli=false,brob=false,speed=false;
++    for (const p of players) {const own=modifiers(p.augments).own;lilli=lilli||!!own.lilliput;brob=brob||!!own.brobdingnag;speed=speed||!!own.speedrunMode;}
++    if (!lilli&&!brob&&!speed) return null;
++    return {lilli,brob,knock:lilli?V.lilliput.knockback:1,speed:(lilli?V.lilliput.slow:1)*(speed?V.speedrunMode.enemySpeed:1)};
++  },
++  sizeEnemy(e,a){
++    const done=e.arenaSized||(e.arenaSized={});
++    if (a.lilli&&!done.l) {done.l=1;if (!e.tier&&!e.part) e.r=Math.round(e.r*V.lilliput.sizeScale*10)/10;}
++    if (a.brob&&!done.b) {
++      done.b=1;
++      if (!e.tier&&!e.part) e.r=Math.round(e.r*V.brobdingnag.sizeScale*10)/10;
++      if (!e.part) {e.hp=Math.round(e.hp*V.brobdingnag.enemyHp);e.hpmax=Math.round(e.hpmax*V.brobdingnag.enemyHp);}
++    }
++  },
++  batch15Periodic(p,id,sk,mod,now,{ctxFor,timed}){
++    const own=mod.own,dt=Math.min(.15,Math.max(0,(now-(sk.b15At||now))/1000));
++    sk.b15At=now;
++    if (own.elasticArm) timed('elasticArm',V.elasticArm.intervalMs,ctx=>{
++      const v=V.elasticArm,t=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(b,p)-near(a,p))[0];
++      if (!t) {sk.icd.elasticArm=0;return;}
++      const d=near(t,p)||1;
++      ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
++      this.addZone(ctx,'elasticArm',{shape:'line',at:'self',len:Math.min(v.range,d+t.r),w:v.width,power:v.power,once:true,tag:'elastic'});
++    });
++    if (own.laserPointer) timed('laserPointer',V.laserPointer.intervalMs,ctx=>{
++      const v=V.laserPointer,a=p.sw_angle;
++      if (!Number.isFinite(a)) return;
++      const dx=-Math.sin(a),dy=-Math.cos(a),reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0);
++      ctx.dx=dx;ctx.dy=dy;ctx.pos={x:p.x+dx*reach,y:p.y+dy*reach};
++      this.addZone(ctx,'laserPointer',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,once:true,tag:'laser'});
++    });
++    if (own.gamblerChest) {
++      const v=V.gamblerChest;
++      this.orbs=this.orbs.filter(o=>o.kind!=='chest'||o.owner!==id||o.until>now);
++      timed('gamblerChest',v.intervalMs,()=>{
++        if (this.orbs.some(o=>o.kind==='chest'&&o.owner===id)) return;
++        const a=this.random()*Math.PI*2,lim=rules.worldLimit(this.mode)-40;
++        this.orbs.push({id:`o-${++this.sequence}`,kind:'chest',owner:id,x:Math.round(Math.max(-lim,Math.min(lim,p.x+Math.cos(a)*v.spawnDist))),y:Math.round(Math.max(-lim,Math.min(lim,p.y+Math.sin(a)*v.spawnDist))),r:22,xp:0,until:now+v.durationMs});
++      });
++    }
++    if (own.bladeTempest&&sk.swept&&sk.swept.length) {
++      const v=V.bladeTempest,dir=Math.sign(p.sw_speed)||1,lim=rules.worldLimit(this.mode);
++      sk.swept=sk.swept.filter(eid=>{
++        const e=this.byId(eid);
++        if (!e||e.sweptUntil<=now) return false;
++        const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,step=v.push*dt;
++        e.x=Math.max(-lim+e.r,Math.min(lim-e.r,e.x+-dy/d*dir*step));e.y=Math.max(-lim+e.r,Math.min(lim-e.r,e.y+dx/d*dir*step));
++        return true;
++      });
++    }
++    if (own.tipFishing&&sk.hooked&&sk.hooked.length) {
++      const v=V.tipFishing,keep=(p.r||25)+(p.sw_r||0)+(p.sw_h||0);
++      sk.hooked=sk.hooked.filter(eid=>{
++        const e=this.byId(eid);
++        if (!e||e.hookedUntil<=now) return false;
++        const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,step=Math.min(v.pullSpeed*dt,Math.max(0,d-keep-(e.r||0)));
++        e.x+=dx/d*step;e.y+=dy/d*step;
++        return true;
++      });
++    }
++  },
+   skillBladeAllowed(blade,player,mod,castState){
+     const m=/^sk-([a-zA-Z]+)-\d+$/.exec(blade);if (!m) return null;
+     const kind=m[1],state=castState||this.attackState.get(String(player._id)),sk=state&&state.sk,now=this.lastTime??0,own=mod.own;
+@@ -2271,6 +2410,8 @@ const methods={
+     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
+     if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power*(1+V.workshopHeart.bonus):0;
+     if (kind==='fanAfterimage') return own.fanAfterimage?SK_BLADES[kind].power:0;
++    if (kind==='rpsDagger') return own.rpsSword?V.rpsSword.daggerPower*V.rpsSword.damage:0;
++    if (kind==='chorus') return own.swordChorus?V.swordChorus.power:0;
+     const slot=Number(blade.slice(blade.lastIndexOf('-')+1));
+     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;
+     if (kind==='cloneMaster') return own.cloneMastery&&slot<V.cloneMastery.max?V.cloneMastery.power:0;
+diff --git a/frontend/art-source/effect-image-plan/manifest.json b/frontend/art-source/effect-image-plan/manifest.json
+index 843c14e6..57d92ad4 100644
+--- a/frontend/art-source/effect-image-plan/manifest.json
++++ b/frontend/art-source/effect-image-plan/manifest.json
+@@ -2432,5 +2432,173 @@
+       }
+     ],
+     "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 가시덩굴 정원사가 심는 설치물(체력 30)입니다. 살아 있는 동안 정원사를 보호하고 속박 덩굴을 쏩니다."
++  },
++  {
++    "id": "29-mini-sword-saint",
++    "name": "보스 친구 · 아군 미니 검성",
++    "asset_type": "body",
++    "priority": "B",
++    "frame_size": [32, 42],
++    "frames": 6,
++    "columns": 6,
++    "rows": 1,
++    "mode": "loop",
++    "duration_ms": 720,
++    "sheet_size": [192, 42],
++    "source_request_size": [1536, 1024],
++    "sources": [
++      "frontend/src/gameRules.js (miniBossFriend)",
++      "backend/src/game/skillEngine.js (miniBossFriend 구역, tag miniKing)"
++    ],
++    "art_references": [
++      "knight.png",
++      "swordsaint.png",
++      "sabre.png"
++    ],
++    "reason": "보스 친구 증강이 30초마다 10초간 불러내는 아군 미니 검성의 몸체입니다. 전용 몸체가 아직 없어 가장 가까운 기존 디자인(검성 swordsaint.png의 갑주·검 실루엣)을 프로토타입 참고로 쓰며, 플레이어 기사와 구분되도록 금색·붉은 포인트로 칠합니다. 효과 구역의 피해 판정과 1초 간격은 코드가 처리합니다.",
++    "frames_description": [
++      "서 있는 기본 자세, 검을 아래로 든다.",
++      "기본 자세에서 몸통이 1픽셀 내려앉는다.",
++      "검을 어깨 위로 들어 올리는 준비 자세.",
++      "검을 앞으로 크게 가르는 공격 중간.",
++      "검을 다 휘두른 직후 자세.",
++      "검을 거두며 기본 자세로 이어진다."
++    ],
++    "status": "미제작",
++    "reference_subjects": [
++      {
++        "path": "knight.png",
++        "label": "플레이어 · 따라다닐 대상 (비례 기준)",
++        "role": "caster"
++      },
++      {
++        "path": "swordsaint.png",
++        "label": "프로토타입 참고 · 검성 갑주와 검",
++        "role": "style"
++      },
++      {
++        "path": "sabre.png",
++        "label": "기존 검 · 날 모양",
++        "role": "style"
++      }
++    ],
++    "reference_context": "프로토타입 참고: 전용 아군 미니 검성 몸체가 아직 없어 기존 검성(swordsaint.png)을 가장 가까운 디자인으로 삼습니다. 플레이어를 따라다니는 작은 아군이며, 플레이어 기사와 같은 32×42 칸에 맞추되 색과 투구로 구분합니다.",
++    "prompt": "prompts/29-mini-sword-saint.txt",
++    "reference": "references/29-mini-sword-saint.png"
++  },
++  {
++    "id": "30-soul-doll",
++    "name": "적 아군화 · 영혼 인형",
++    "asset_type": "body",
++    "priority": "B",
++    "frame_size": [24, 28],
++    "frames": 4,
++    "columns": 4,
++    "rows": 1,
++    "mode": "loop",
++    "duration_ms": 640,
++    "sheet_size": [96, 28],
++    "source_request_size": [1024, 1024],
++    "sources": [
++      "frontend/src/gameRules.js (allyConvert)",
++      "backend/src/game/skillEngine.js (soulDoll)"
++    ],
++    "art_references": [
++      "knight.png",
++      "lantern.png",
++      "effects/crescent.png"
++    ],
++    "reason": "적 아군화 증강으로 적이 죽은 자리에 10초 동안 남아 0.9초마다 주변 적을 공격하는 작은 영혼 인형의 몸체입니다. 전용 소재가 없어 기존 랜턴·청백색 검기의 재질을 참고하며 프로토타입 참고로 등록합니다. 생성·소멸 페이드와 공격 파동은 코드가 처리합니다.",
++    "frames_description": [
++      "인형이 가볍게 떠 있는 기본 자세.",
++      "몸통이 1픽셀 위로 떠오른다.",
++      "팔을 앞으로 내밀어 공격 직전 자세.",
++      "팔을 거두며 기본 자세로 이어진다."
++    ],
++    "status": "미제작",
++    "reference_subjects": [
++      {
++        "path": "knight.png",
++        "label": "플레이어 · 크기 비교",
++        "role": "caster"
++      },
++      {
++        "path": "lantern.png",
++        "label": "프로토타입 참고 · 작은 발광 물체",
++        "role": "style"
++      },
++      {
++        "path": "effects/crescent.png",
++        "label": "청백색 검기 · 색",
++        "role": "style"
++      }
++    ],
++    "reference_context": "프로토타입 참고: 전용 영혼 인형이 아직 없어 기존 랜턴과 청백색 검기를 가장 가까운 재질로 삼습니다. 적이 쓰러진 자리에 남는 작은 인형 한 개이며 플레이어 본체나 처치된 적은 그리지 않습니다.",
++    "prompt": "prompts/30-soul-doll.txt",
++    "reference": "references/30-soul-doll.png"
++  },
++  {
++    "id": "31-meteor-sword-fall",
++    "name": "운석 내려찍기 · 낙하하는 거대한 검",
++    "asset_type": "effect",
++    "priority": "B",
++    "frame_size": [48, 64],
++    "frames": 6,
++    "columns": 6,
++    "rows": 1,
++    "mode": "once",
++    "duration_ms": 540,
++    "sheet_size": [288, 64],
++    "source_request_size": [1536, 1024],
++    "sources": [
++      "frontend/src/skillBook.js (meteorSlam)",
++      "backend/src/game/skillEngine.js:333"
++    ],
++    "art_references": [
++      "sabre.png",
++      "effects/forge-slam.png",
++      "effects/impact.png",
++      "effects/crescent.png"
++    ],
++    "reason": "운석 내려찍기에서 내려찍기를 쓰면 범위 안에 거대한 검 10자루가 차례로 떨어집니다. 낙하와 착지 충격을 한 장 시퀀스로 만들어 검마다 위치·시작 시점만 코드에서 바꿔 재사용합니다. 기존 forge-slam·impact는 충격 형태 참고용입니다.",
++    "frames_description": [
++      "하늘 높이 칼끝을 아래로 한 거대한 검이 작게 보인다.",
++      "검이 커지며 내려온다.",
++      "칼끝이 지면에 닿기 직전의 가장 큰 모습.",
++      "칼끝이 지면에 박히며 첫 충격 섬광.",
++      "충격파와 파편이 가장 넓게 퍼진다.",
++      "박힌 검과 잔여 파편이 흩어진다."
++    ],
++    "status": "미제작",
++    "reference_subjects": [
++      {
++        "path": "knight.png",
++        "label": "플레이어 · 내려찍기 사용자",
++        "role": "caster"
++      },
++      {
++        "path": "sabre.png",
++        "label": "기존 검 · 날 모양과 색",
++        "role": "style"
++      },
++      {
++        "path": "effects/forge-slam.png",
++        "label": "기존 내려찍기 충격",
++        "role": "style"
++      },
++      {
++        "path": "effects/impact.png",
++        "label": "기존 접촉 충격",
++        "role": "style"
++      },
++      {
++        "path": "effects/crescent.png",
++        "label": "청백색 검기 · 색과 날끝",
++        "role": "style"
++      }
++    ],
++    "reference_context": "내려찍기를 쓰는 플레이어가 맥락입니다. 플레이어와 적은 그리지 않고, 위에서 떨어져 지면에 박히는 거대한 검 한 자루와 착지 충격만 생성합니다.",
++    "prompt": "prompts/31-meteor-sword-fall.txt",
++    "reference": "references/31-meteor-sword-fall.png"
+   }
+ ]
+diff --git a/frontend/art-source/effect-image-plan/prompts/29-mini-sword-saint.txt b/frontend/art-source/effect-image-plan/prompts/29-mini-sword-saint.txt
+new file mode 100644
+index 00000000..6476d2c9
+--- /dev/null
++++ b/frontend/art-source/effect-image-plan/prompts/29-mini-sword-saint.txt
+@@ -0,0 +1,41 @@
++Tourne-Sabre 외부 생성 요청: 보스 친구 · 아군 미니 검성
++
++첨부할 레퍼런스: 27-mini-sword-saint.png (이 TXT 기준 ../references/ 폴더)
++참고 그림: knight.png, swordsaint.png, sabre.png
++
++[레퍼런스 해석]
++프로토타입 참고: 전용 아군 미니 검성 몸체가 아직 없어 기존 검성(swordsaint.png)을 가장 가까운 디자인으로 삼습니다. 플레이어를 따라다니는 작은 아군이며, 플레이어 기사와 같은 32×42 칸에 맞추되 색과 투구로 구분합니다.
++- 시전자/사용자: 플레이어 · 따라다닐 대상 (비례 기준) (knight.png)
++- 기존 효과/형태·재질 참고: 프로토타입 참고 · 검성 갑주와 검 (swordsaint.png)
++- 기존 효과/형태·재질 참고: 기존 검 · 날 모양 (sabre.png)
++
++[프로토타입 참고]
++전용 디자인이 아직 없어 위 참고 그림을 가장 가까운 기존 디자인으로 쓰는 프로토타입입니다. 참고 그림을 그대로 복사하지 말고 비례·팔레트·픽셀 밀도만 따르세요.
++
++[제작물]
++이 파일의 항목 한 종류만 제작하세요. 게임 화면에 그대로 겹쳐 그릴 실제 몸체 스프라이트입니다. 레퍼런스의 형태·재질·픽셀 밀도를 참고하되 어두운 패널·번호·글자를 복사하지 마세요.
++
++유형: 반복 애니메이션
++최종 가공 목표: 셀당 32×42px
++셀 수: 6
++배열: 6열 × 1행, 왼쪽→오른쪽 순서
++최종 시트 크기: 192×42px
++생성 원본 요청 크기: 1536×1024px (한 장에 모든 프레임을 같은 간격으로 배치하고, 이후 에이전트가 최종 격자로 가공)
++프레임당 120ms, 전체 720ms.
++
++[스타일과 배경]
++같은 크기의 또렷한 사각 픽셀, 간결한 명암, 전체에서 보이는 색은 최대 16색입니다. 안티앨리어싱, 블러, 부드러운 그라디언트, 디더링, 반투명 광무리, 배경, 바닥 그림자, 글자와 숫자, UI 테두리는 제외합니다. 배경은 실제 투명 알파 PNG입니다. 투명한 척하는 체크무늬를 그리지 마세요. 각 셀 가장자리에는 최종 격자 기준 최소 2px의 투명 여백을 남기고 모든 프레임에서 기준점과 크기를 같게 유지합니다. 밝기 페이드와 위치 이동은 게임 코드에서 처리합니다.
++
++[형태]
++플레이어 기사보다 약간 작은 아군 미니 검성입니다. 투구와 갑주는 검성의 실루엣을 줄여 쓰고, 금색과 붉은 포인트로 플레이어 기사(청록)와 구별합니다. 정면 시점, 검은 몸에 붙여 그립니다. 지면 그림자·글자·UI는 제외합니다.
++
++[셀별 내용]
++1. 서 있는 기본 자세, 검을 아래로 든다.
++2. 기본 자세에서 몸통이 1픽셀 내려앉는다.
++3. 검을 어깨 위로 들어 올리는 준비 자세.
++4. 검을 앞으로 크게 가르는 공격 중간.
++5. 검을 다 휘두른 직후 자세.
++6. 검을 거두며 기본 자세로 이어진다.
++
++[출력]
++최종 결과는 위 순서를 지킨 투명 PNG 한 장으로 출력하세요. 배경 합성 미리보기나 설명 글자는 이미지에 넣지 마세요.
+diff --git a/frontend/art-source/effect-image-plan/prompts/30-soul-doll.txt b/frontend/art-source/effect-image-plan/prompts/30-soul-doll.txt
+new file mode 100644
+index 00000000..ebd4eac7
+--- /dev/null
++++ b/frontend/art-source/effect-image-plan/prompts/30-soul-doll.txt
+@@ -0,0 +1,39 @@
++Tourne-Sabre 외부 생성 요청: 적 아군화 · 영혼 인형
++
++첨부할 레퍼런스: 28-soul-doll.png (이 TXT 기준 ../references/ 폴더)
++참고 그림: knight.png, lantern.png, effects/crescent.png
++
++[레퍼런스 해석]
++프로토타입 참고: 전용 영혼 인형이 아직 없어 기존 랜턴과 청백색 검기를 가장 가까운 재질로 삼습니다. 적이 쓰러진 자리에 남는 작은 인형 한 개이며 플레이어 본체나 처치된 적은 그리지 않습니다.
++- 시전자/사용자: 플레이어 · 크기 비교 (knight.png)
++- 기존 효과/형태·재질 참고: 프로토타입 참고 · 작은 발광 물체 (lantern.png)
++- 기존 효과/형태·재질 참고: 청백색 검기 · 색 (effects/crescent.png)
++
++[프로토타입 참고]
++전용 디자인이 아직 없어 위 참고 그림을 가장 가까운 기존 디자인으로 쓰는 프로토타입입니다. 참고 그림을 그대로 복사하지 말고 비례·팔레트·픽셀 밀도만 따르세요.
++
++[제작물]
++이 파일의 항목 한 종류만 제작하세요. 게임 화면에 그대로 겹쳐 그릴 실제 몸체 스프라이트입니다. 레퍼런스의 형태·재질·픽셀 밀도를 참고하되 어두운 패널·번호·글자를 복사하지 마세요.
++
++유형: 반복 애니메이션
++최종 가공 목표: 셀당 24×28px
++셀 수: 4
++배열: 4열 × 1행, 왼쪽→오른쪽 순서
++최종 시트 크기: 96×28px
++생성 원본 요청 크기: 1024×1024px (한 장에 모든 프레임을 같은 간격으로 배치하고, 이후 에이전트가 최종 격자로 가공)
++프레임당 160ms, 전체 640ms.
++
++[스타일과 배경]
++같은 크기의 또렷한 사각 픽셀, 간결한 명암, 전체에서 보이는 색은 최대 16색입니다. 안티앨리어싱, 블러, 부드러운 그라디언트, 디더링, 반투명 광무리, 배경, 바닥 그림자, 글자와 숫자, UI 테두리는 제외합니다. 배경은 실제 투명 알파 PNG입니다. 투명한 척하는 체크무늬를 그리지 마세요. 각 셀 가장자리에는 최종 격자 기준 최소 2px의 투명 여백을 남기고 모든 프레임에서 기준점과 크기를 같게 유지합니다. 밝기 페이드와 위치 이동은 게임 코드에서 처리합니다.
++
++[형태]
++청백색으로 은은히 빛나는 작은 영혼 인형 한 개입니다. 둥근 머리와 짧은 몸통, 작은 팔, 아랫부분이 흩어지듯 떠 있는 형태이며 얼굴은 점 두세 개로만 표현합니다. 짙은 남색 경계와 3단계 청색·흰 음영을 쓰고 큰 빛무리는 그리지 않습니다.
++
++[셀별 내용]
++1. 인형이 가볍게 떠 있는 기본 자세.
++2. 몸통이 1픽셀 위로 떠오른다.
++3. 팔을 앞으로 내밀어 공격 직전 자세.
++4. 팔을 거두며 기본 자세로 이어진다.
++
++[출력]
++최종 결과는 위 순서를 지킨 투명 PNG 한 장으로 출력하세요. 배경 합성 미리보기나 설명 글자는 이미지에 넣지 마세요.
+diff --git a/frontend/art-source/effect-image-plan/prompts/31-meteor-sword-fall.txt b/frontend/art-source/effect-image-plan/prompts/31-meteor-sword-fall.txt
+new file mode 100644
+index 00000000..36208f56
+--- /dev/null
++++ b/frontend/art-source/effect-image-plan/prompts/31-meteor-sword-fall.txt
+@@ -0,0 +1,40 @@
++Tourne-Sabre 외부 생성 요청: 운석 내려찍기 · 낙하하는 거대한 검
++
++첨부할 레퍼런스: 29-meteor-sword-fall.png (이 TXT 기준 ../references/ 폴더)
++참고 그림: sabre.png, effects/forge-slam.png, effects/impact.png, effects/crescent.png
++
++[레퍼런스 해석]
++내려찍기를 쓰는 플레이어가 맥락입니다. 플레이어와 적은 그리지 않고, 위에서 떨어져 지면에 박히는 거대한 검 한 자루와 착지 충격만 생성합니다.
++- 시전자/사용자: 플레이어 · 내려찍기 사용자 (knight.png)
++- 기존 효과/형태·재질 참고: 기존 검 · 날 모양과 색 (sabre.png)
++- 기존 효과/형태·재질 참고: 기존 내려찍기 충격 (effects/forge-slam.png)
++- 기존 효과/형태·재질 참고: 기존 접촉 충격 (effects/impact.png)
++- 기존 효과/형태·재질 참고: 청백색 검기 · 색과 날끝 (effects/crescent.png)
++
++[제작물]
++이 파일의 항목 한 종류만 제작하세요. 게임 화면에 그대로 겹쳐 그릴 실제 이펙트 소재입니다. 레퍼런스의 형태·재질·픽셀 밀도를 참고하되 어두운 패널·번호·글자를 복사하지 마세요.
++
++유형: 1회 재생 애니메이션
++최종 가공 목표: 셀당 48×64px
++셀 수: 6
++배열: 6열 × 1행, 왼쪽→오른쪽 순서
++최종 시트 크기: 288×64px
++생성 원본 요청 크기: 1536×1024px (한 장에 모든 프레임을 같은 간격으로 배치하고, 이후 에이전트가 최종 격자로 가공)
++프레임당 90ms, 전체 540ms.
++
++[스타일과 배경]
++같은 크기의 또렷한 사각 픽셀, 간결한 명암, 전체에서 보이는 색은 최대 16색입니다. 안티앨리어싱, 블러, 부드러운 그라디언트, 디더링, 반투명 광무리, 배경, 바닥 그림자, 글자와 숫자, UI 테두리는 제외합니다. 배경은 실제 투명 알파 PNG입니다. 투명한 척하는 체크무늬를 그리지 마세요. 각 셀 가장자리에는 최종 격자 기준 최소 2px의 투명 여백을 남기고 모든 프레임에서 기준점과 크기를 같게 유지합니다. 밝기 페이드와 위치 이동은 게임 코드에서 처리합니다.
++
++[형태]
++청백색 강철 거대한 검 한 자루가 칼끝을 아래로 하고 수직으로 낙하해 지면에 박히는 장면입니다. 1~3번은 검이 커지며 내려오고, 4~6번은 착지 충격과 파편입니다. 지면 기준선은 셀 아래에서 4px 위로 고정합니다. 플레이어·적·원형 범위 테두리·글자는 제외합니다.
++
++[셀별 내용]
++1. 하늘 높이 칼끝을 아래로 한 거대한 검이 작게 보인다.
++2. 검이 커지며 내려온다.
++3. 칼끝이 지면에 닿기 직전의 가장 큰 모습.
++4. 칼끝이 지면에 박히며 첫 충격 섬광.
++5. 충격파와 파편이 가장 넓게 퍼진다.
++6. 박힌 검과 잔여 파편이 흩어진다.
++
++[출력]
++최종 결과는 위 순서를 지킨 투명 PNG 한 장으로 출력하세요. 배경 합성 미리보기나 설명 글자는 이미지에 넣지 마세요.
+diff --git a/frontend/art-source/effect-image-plan/references/29-mini-sword-saint.png b/frontend/art-source/effect-image-plan/references/29-mini-sword-saint.png
+new file mode 100644
+index 00000000..cc2df6c9
+Binary files /dev/null and b/frontend/art-source/effect-image-plan/references/29-mini-sword-saint.png differ
+diff --git a/frontend/art-source/effect-image-plan/references/30-soul-doll.png b/frontend/art-source/effect-image-plan/references/30-soul-doll.png
+new file mode 100644
+index 00000000..beae3c3a
+Binary files /dev/null and b/frontend/art-source/effect-image-plan/references/30-soul-doll.png differ
+diff --git a/frontend/art-source/effect-image-plan/references/31-meteor-sword-fall.png b/frontend/art-source/effect-image-plan/references/31-meteor-sword-fall.png
+new file mode 100644
+index 00000000..c4d21538
+Binary files /dev/null and b/frontend/art-source/effect-image-plan/references/31-meteor-sword-fall.png differ
+diff --git a/frontend/src/augmentGroups.js b/frontend/src/augmentGroups.js
+index e176c4ff..d82f93e1 100644
+--- a/frontend/src/augmentGroups.js
++++ b/frontend/src/augmentGroups.js
+@@ -11,21 +11,21 @@ const CONCEPTS=[
+ // The first concept decides where a card is listed.
+ const TAGS={
+   crit:'critEdge keenEye heavyCrit critTip critThrust critHeal critChain critExecute critShock critBurst critLord weakSpot critConversion decisiveHit criticalOpening bleedingEdge critHarvest bloodPrice relentless overCrit critStreak steadyDeal critBlessing',
+-  damage:'pierce tip riposte firstBeat glassCannon berserk debt guillotine brink healToHarm tipWatch balance beatWalk warBanner heavySwing closeCombat deathSentence battleRhythm wallCitadel halfSwing straightLunge voidSlash handleStrike maceTip twinTip dualTip firstMeet revengeBlade gamblerSword exposeWeakness chargeBreaker quantumStrike battleHunger isolation giantHunt segmentCut cloneSight chargeSnipe hazardReversal stackBlast sustainedFire counterWindow grudge chaosAmp luckySeven perfectTiming damageCompound deathDomino bossPunch bloodFuelOverdrive glassCannonApex',
+-  reach:'length runner reach colossus titanForm duration bloodiedBlade wallPassage offsetOrbit ellipseSlash twinOrbit shortBlade adaptiveLength bladeExtend reversedSize mercuryBlade bladeHone meteorBlade screenSword rubberBlade giantEvolution',
+-  spin:'spin top cyclone bloodlust lightWrist overloadSpin comboRhythm quickStart recoilSpin gearShift accelPedal allRoundSlash centerShift crescentOrbit refluxBlade focusArc fanBlade merryGoRound',
+-  blades:'doubleEdge extraBlade bladeStorm guardians nebula kingsMarch rainbowKing orb orbPrism orbVolley mirror mirrorDash afterimage turretTwin turretCommand frenzy xW01 xR01 combo2 workshopHeart fanAfterimage mirrorSatellite guardSword rearGuard endlessScabbard splitSword boomerangSatellite fixedSatellite chaseSatellite resonanceSatellite splitFragments giantSatellite summonBoost mirrorWorld soulBond endlessTurret allSwords splitClones reverseTwin planetSystem bladeWalk bodyBlade turretLegion cloneMastery allyConvert',
++  damage:'pierce tip riposte firstBeat glassCannon berserk debt guillotine brink healToHarm tipWatch balance beatWalk warBanner heavySwing closeCombat deathSentence battleRhythm wallCitadel halfSwing straightLunge voidSlash handleStrike maceTip twinTip dualTip firstMeet revengeBlade gamblerSword exposeWeakness chargeBreaker quantumStrike battleHunger isolation giantHunt segmentCut cloneSight chargeSnipe hazardReversal stackBlast sustainedFire counterWindow grudge chaosAmp luckySeven perfectTiming damageCompound deathDomino bossPunch bloodFuelOverdrive glassCannonApex creatorGift weaponThief',
++  reach:'length runner reach colossus titanForm duration bloodiedBlade wallPassage offsetOrbit ellipseSlash twinOrbit shortBlade adaptiveLength bladeExtend reversedSize mercuryBlade bladeHone meteorBlade screenSword rubberBlade giantEvolution invisibleGiantBlade snowballSword',
++  spin:'spin top cyclone bloodlust lightWrist overloadSpin comboRhythm quickStart recoilSpin gearShift accelPedal allRoundSlash centerShift crescentOrbit refluxBlade focusArc fanBlade merryGoRound fidgetSpinner chainsawMode zeroGravitySpin',
++  blades:'doubleEdge extraBlade bladeStorm guardians nebula kingsMarch rainbowKing orb orbPrism orbVolley mirror mirrorDash afterimage turretTwin turretCommand frenzy xW01 xR01 combo2 workshopHeart fanAfterimage mirrorSatellite guardSword rearGuard endlessScabbard splitSword boomerangSatellite fixedSatellite chaseSatellite resonanceSatellite splitFragments giantSatellite summonBoost mirrorWorld soulBond endlessTurret allSwords splitClones reverseTwin planetSystem bladeWalk bodyBlade turretLegion cloneMastery allyConvert rpsSword boomerangMain swordChorus',
+   skill:'longThrow momentum reverse xQ01 horizon xQ08 xR02 xR03 echoArt timeSplitter combo5 crescent retreatGust phoenix emberBloom xF07 endlessDance moveShot needleFocus lastCharge skillAmp skillEcho singleFocus energyRelease savedMana thrustPierce boomerangOrbit crossStar needleScatter sawTwin skillCopy disarm wizard shockAbsorb volleyCast boomerangSwarm earthSplitIaido sawMayhem',
+-  cast:'haste perpetual chain execute twin xQ03 chainRush turnEconomy fourBreaths timeGarden critHarvest manaLoop doubleCast warLord elitePredator sweepAll endlessHunt dashCharge boomerangCatch needleReload levelReset dice fateScale cooldownDecor',
++  cast:'haste perpetual chain execute twin xQ03 chainRush turnEconomy fourBreaths timeGarden critHarvest manaLoop doubleCast warLord elitePredator sweepAll endlessHunt dashCharge boomerangCatch needleReload levelReset dice fateScale cooldownDecor augmentCopier',
+   move:'fleet pursuit pursuitDash hookStep xD02 xD05 stormTrail magnetLeap bodyBash ghostSlam snowRaid ghostStep sharpTurn centrifugal iaidoBlink wallChase parryDash blinkCharge highwayDash blinkPinball ghostRampage bodyBashKing antBody',
+-  auto:'stormLord gravity bladeRain execCircle bloodSeal devourerStar sanctuary clockSaw bladeRing dashFlame turretSlam turretLink timeStop bombMania meteorFall bladeFall waveShot bladeShards heavenSmite doomRoulette lightTrail mirrorGiant miniBossFriend',
+-  blast:'corpseBomb chainReaction doom lightning stormMath aftershock blinkStrike heatLeft dawnForge overkill chaosConcert xF02 xF04 xD04 xW02 xE02 frictionHeat tipBlast flexBlade chainBlade critChainBlast comboMaster soulFlame killChain endlessCombo collapse shotBurst giantPulse accelBurst twinCross twinCrossBlast turretBlast boomerangSplit smiteExecute frostShatter gravityFlip portal mirrorShard nukeChain painEcho meteorSlam judgmentSmite pacifistCounter',
++  auto:'stormLord gravity bladeRain execCircle bloodSeal devourerStar sanctuary clockSaw bladeRing dashFlame turretSlam turretLink timeStop bombMania meteorFall bladeFall waveShot bladeShards heavenSmite doomRoulette lightTrail mirrorGiant miniBossFriend elasticArm laserPointer',
++  blast:'corpseBomb chainReaction doom lightning stormMath aftershock blinkStrike heatLeft dawnForge overkill chaosConcert xF02 xF04 xD04 xW02 xE02 frictionHeat tipBlast flexBlade chainBlade critChainBlast comboMaster soulFlame killChain endlessCombo collapse shotBurst giantPulse accelBurst twinCross twinCrossBlast turretBlast boomerangSplit smiteExecute frostShatter gravityFlip portal mirrorShard nukeChain painEcho meteorSlam judgmentSmite pacifistCounter selfDestruct fireworkBlade',
+   status:'xQ02 kindling wildfire xW08 bleedingEdge igniteBurst emberSpread healSiphon igniteSpread bloodStorm',
+-  control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03 wallLaunch wallNet wallIntercept centripetal vacuumSpin sharpTip wallImpact corpseFrost chainCollision wallBang chainKnock collisionRebound preemptiveBump anchorWeight slowReverse reverseGale reverseKnockStun levelShock gravityGod blackHoleTip endlessFreeze',
++  control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03 wallLaunch wallNet wallIntercept centripetal vacuumSpin sharpTip wallImpact corpseFrost chainCollision wallBang chainKnock collisionRebound preemptiveBump anchorWeight slowReverse reverseGale reverseKnockStun levelShock gravityGod blackHoleTip endlessFreeze lilliput bladeTempest tipFishing resonanceBell',
+   heal:'vampire vampLord breather tidy smallWin scarCollector immortal lifeAnchor oath causalKnot secondDawn anchorBlast oathReturn overhealShield bloodShield quickAid healReflect lifeLink oathReflect',
+   guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap frostMail fortress timeShell escape untouchable xW03 ironOrbit hardShell shardMail shieldRetort damageSpread guardianAura shieldCarry tauntFlag duelArena',
+-  projectile:'parry shards xW07 chrono windlessZone deadlyReflect recycleShot nearMiss miniShield wallBank eraserSword reflexSplit magnetMan',
+-  growth:'harvest scent bossLoot preyMark boomerangMagnet decoyMagnet bossSummonTicket',
++  projectile:'parry shards xW07 chrono windlessZone deadlyReflect recycleShot nearMiss miniShield wallBank eraserSword reflexSplit magnetMan spaceDefense',
++  growth:'harvest scent bossLoot preyMark boomerangMagnet decoyMagnet bossSummonTicket gamblerChest brobdingnag endlessLevelUp speedrunMode',
+ };
+ 
+ // Weaker to stronger forms of one effect. Only a pair joined by needsAugment is
+@@ -55,6 +55,9 @@ const UPGRADES=[
+   ['몸통 박치기','bodyBash bodyBashKing'],
+   ['반사','parry magnetMan'],
+   ['유리 대포','glassCannon glassCannonApex'],
++  ['화면 끝까지 검','screenSword invisibleGiantBlade'],
++  ['중력 검신','gravityGod bladeTempest'],
++  ['피 묻은 칼날','bloodiedBlade snowballSword'],
+ ];
+ const words=s=>s.split(' ');
+ const conceptsOf=id=>CONCEPTS.filter(([k])=>words(TAGS[k]).includes(id)).map(([k])=>k);
+diff --git a/frontend/src/codexScenario.js b/frontend/src/codexScenario.js
+index 91d6ce6d..f10d0089 100644
+--- a/frontend/src/codexScenario.js
++++ b/frontend/src/codexScenario.js
+@@ -95,6 +95,9 @@ const OVERRIDES={
+   meteorSlam:{crowd:true},earthSplitIaido:{far:true,crowd:true},merryGoRound:{crowd:true},highwayDash:{crowd:true},sawMayhem:{crowd:true},blinkPinball:{crowd:true},ghostRampage:{crowd:true},
+   judgmentSmite:{crowd:true,far:true},endlessFreeze:{crowd:true},bloodFuelOverdrive:{lowHp:.5,crowd:true},bossSummonTicket:{boss:true},giantEvolution:{levelUp:true,crowd:true},antBody:{shooters:true},
+   allyConvert:{enemyLowHp:.12,crowd:true},miniBossFriend:{crowd:true},pacifistCounter:{far:true,crowd:true},bodyBashKing:{crowd:true},magnetMan:{shooters:true},glassCannonApex:{shooters:true},
++  selfDestruct:{lowHp:.15,spells:['heal'],crowd:true},augmentCopier:{crowd:true},gamblerChest:{crowd:true},lilliput:{crowd:true},brobdingnag:{crowd:true},endlessLevelUp:{levelUp:true,crowd:true},speedrunMode:{crowd:true},creatorGift:{crowd:true},
++  bladeTempest:{crowd:true},rpsSword:{crowd:true},elasticArm:{far:true,crowd:true},weaponThief:{boss:true},spaceDefense:{augments:['extraBlade','bladeStorm'],shooters:true,crowd:true},fidgetSpinner:{crowd:true},chainsawMode:{crowd:true},invisibleGiantBlade:{shooters:true,crowd:true},
++  boomerangMain:{far:true,crowd:true},tipFishing:{crowd:true},resonanceBell:{boss:true},laserPointer:{far:true,crowd:true},swordChorus:{augments:['extraBlade','bladeStorm'],crowd:true},zeroGravitySpin:{crowd:true},fireworkBlade:{crowd:true},snowballSword:{crowd:true},
+ };
+ 
+ function fromDescription(text=''){
+diff --git a/frontend/src/frameUpdater.js b/frontend/src/frameUpdater.js
+index eb968644..af442702 100644
+--- a/frontend/src/frameUpdater.js
++++ b/frontend/src/frameUpdater.js
+@@ -27,7 +27,8 @@ function vacuumOwner(map,me,orb){
+ }
+ export function gainXp(me,xp,now=performance.now()){
+   const before=me.lv,offers=offerCount(before);
+-  me.xpup(Math.round(xp*modifiers(me.augments).xpScale*(easyOn(me)?EASY_MODE.xp:1)));
++  const mod=modifiers(me.augments);
++  me.xpup(Math.round(xp*mod.xpScale*(me.mode==='pvp'?1:mod.pveXpScale)*(easyOn(me)?EASY_MODE.xp:1)));
+   if(me.lv>before){
+     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
+     // Nova: every level-up detonates around the player (the server checks it).
+@@ -200,7 +201,8 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
+   // Kill-drop pull range is halved; 경험의 향기 triples the remaining range.
+   const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*.5*(magnet?SCENT_PULL_MULTIPLIER:1);
+   const takeOrb=orb=>{
+-    if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
++    if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
++    else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
+     else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
+     map.collectOrb(orb.id);
+   };
+@@ -251,6 +253,10 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
+       }
+       continue;
+     }
++    if(orb.kind==='chest'){
++      if(Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS||me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})))takeOrb(orb);
++      continue;
++    }
+     const orbCheck=Math.max(orbPull,me.r+KILL_ORB_REACH_BONUS,bladeReach)+(orb.r||6);
+     if(Math.abs(orb.x-me.pos.x)>orbCheck||Math.abs(orb.y-me.pos.y)>orbCheck)continue;
+     const gap=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),reach=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
+diff --git a/frontend/src/gameRules.js b/frontend/src/gameRules.js
+index 9facc6db..13d4408a 100644
+--- a/frontend/src/gameRules.js
++++ b/frontend/src/gameRules.js
+@@ -318,6 +318,30 @@ const AUGMENTS = [
+   {id:'bodyBashKing',tree:'titan',name:'몸통 박치기 왕',tier:'transcendent',vals:{minSpeed:440,power:.75,push:1000,intervalMs:600},description:'기본 이동 속도보다 빠르게 움직일 때 적과 부딪히면 충돌 피해를 받지 않고 적을 밀쳐내며 공격력의 75% 피해를 줍니다(적마다 0.6초에 한 번).'},
+   {id:'magnetMan',tree:'resolve',name:'자석 인간',tier:'transcendent',vals:{radius:130,max:4,orbitMs:700,power:.75,speed:650,flightMs:1400},description:'내 주위 자기장이 적 투사체를 최대 4개까지 붙잡아 0.7초 동안 회전시킨 뒤 가장 가까운 적에게 날려 공격력의 75% 피해를 줍니다.'},
+   {id:'glassCannonApex',tree:'titan',name:'유리 대포의 극치',tier:'transcendent',vals:{hpFixed:1,wardIntervalMs:3000,damage:2},description:'최대 체력이 1로 고정되는 대신 3초마다 공격 1회를 막는 방어막을 얻고 주는 모든 피해가 2배가 됩니다.'},
++  {id:'selfDestruct',tree:'titan',name:'자폭 버튼',tier:'prismatic',vals:{hpBelow:.2,power:4,intervalMs:25000,range:900,maxTargets:35},description:'체력이 20% 이하일 때 주문을 쓰면 체력을 1 남기고 자폭해 화면 안 모든 적에게 공격력의 400% 피해를 줍니다(25초마다).'},
++  {id:'augmentCopier',tree:'skill',name:'증강 복사기',tier:'gold',vals:{copies:1},description:'보유한 중첩 가능 증강 중 무작위 1개를 한 번 더 얻습니다. 중첩 가능한 증강이 없으면 무작위 골드 증강 1개를 얻습니다.'},
++  {id:'gamblerChest',tree:'skill',name:'도박사의 상자',tier:'prismatic',vals:{intervalMs:20000,durationMs:15000,heal:.25,damage:.5,buffMs:10000,xpShare:.25,spawnDist:260},description:'20초마다 근처에 황금 상자가 나타납니다. 상자를 열면 최대 체력의 25% 회복, 10초 동안 주는 피해 +50%, 다음 레벨까지 필요한 경험치의 25% 획득 중 하나가 발동합니다.'},
++  {id:'lilliput',tree:'titan',name:'소인국',tier:'prismatic',vals:{sizeScale:.5,slow:.85,knockback:2},description:'모든 적의 크기가 절반이 되고 이동 속도가 15% 감소합니다. 적에게 주는 밀쳐내기가 2배가 됩니다.'},
++  {id:'brobdingnag',tree:'resolve',name:'거인국',tier:'gold',vals:{sizeScale:1.5,xp:1.5,enemyHp:1.2},description:'모든 적의 크기가 1.5배, 체력이 +20% 증가하는 대신 경험치 획득량이 1.5배가 됩니다.'},
++  {id:'endlessLevelUp',tree:'skill',name:'무한 레벨업',tier:'transcendent',vals:{xp:2,statScale:.7},description:'경험치 획득량이 2배가 되는 대신 레벨업으로 오르는 체력과 공격력이 30% 감소합니다.'},
++  {id:'speedrunMode',tree:'storm',name:'스피드런',tier:'gold',vals:{movement:.25,spin:.25,enemySpeed:1.25,xp:1.5},description:'내 이동 속도와 검 회전 속도가 +25%, 적 이동 속도가 1.25배 빨라지며 경험치 획득량이 1.5배가 됩니다.'},
++  {id:'creatorGift',tree:'skill',name:'제작자의 선물',tier:'transcendent',vals:{damagePerSilver:.075,spinPerSilver:.075,maxSilver:10},description:'보유한 실버 증강 1개당 주는 피해와 검 회전 속도가 +7.5% 증가합니다(최대 10개까지 적용).'},
++  {id:'bladeTempest',tree:'storm',name:'칼바람 회오리',tier:'transcendent',vals:{durationMs:1000,damage:.25,range:760,push:360,maxTargets:30},description:'검이 한 바퀴 돌 때마다 화면 안의 일반 적이 1초 동안 검 회전 방향으로 휩쓸리며, 그동안 받는 피해가 +25% 증가합니다.'},
++  {id:'rpsSword',tree:'titan',name:'가위바위보 검',tier:'transcendent',vals:{intervalMs:5000,damage:1.25,hammerKnock:2,hammerStunMs:500,greatLength:2,daggerSpin:1.4,daggerPower:.65},description:'5초마다 검이 망치, 대검, 쌍단검 중 하나로 바뀌며 피해가 1.25배가 됩니다. 망치는 밀쳐내기 2배와 0.5초 기절, 대검은 검 길이 2배, 쌍단검은 두 자루가 1.4배 빠르게 돌며 각 65% 피해를 줍니다.'},
++  {id:'elasticArm',tree:'lance',name:'고무고무 팔',tier:'prismatic',vals:{intervalMs:3000,power:2,range:850,width:52},description:'3초마다 검이 길게 늘어나 화면 안의 가장 먼 적을 찌르고 돌아와 경로의 적에게 공격력의 200% 피해를 줍니다.'},
++  {id:'weaponThief',tree:'lance',name:'무기 도둑',tier:'transcendent',vals:{durationMs:5000,cooldownMs:12000,damage:1.5,length:1.6,wavePower:.75,waveLen:420,waveWidth:70},description:'정예나 보스를 맞히면 5초 동안 그 적의 힘을 빼앗아 검 길이가 1.6배, 검 피해가 1.5배가 되고 한 바퀴 돌 때마다 앞쪽으로 공격력의 75% 검기를 쏩니다(적마다 12초에 한 번).'},
++  {id:'spaceDefense',tree:'resolve',name:'우주 방위대',tier:'transcendent',needsAugment:['extraBlade','bladeStorm'],vals:{power:.75,push:1500,intervalMs:750,widthScale:2},description:'추가 검이 모두 거대한 방패로 바뀌어 적 투사체를 막습니다. 방패에 닿은 일반 적은 크게 밀려나며 공격력의 75% 피해를 받습니다(적마다 0.75초에 한 번).'},
++  {id:'fidgetSpinner',tree:'storm',name:'피젯 스피너',tier:'transcendent',vals:{spin:.1,stepMs:1000,maxStacks:9,resetMs:1000,minTurnRad:1.2},description:'원을 그리며 움직이는 동안 1초마다 검 회전 속도가 +10% 증가합니다(최대 +90%). 원 운동을 1초 동안 멈추면 초기화됩니다.'},
++  {id:'chainsawMode',tree:'titan',name:'전기톱 모드',tier:'transcendent',vals:{arcDeg:60,rehitMs:100,power:.2,vibeHz:12},description:'검이 회전하지 않고 앞쪽 60도 안에서 빠르게 진동하며, 닿은 적에게 0.1초마다 공격력의 20% 피해를 줍니다.'},
++  {id:'invisibleGiantBlade',tree:'titan',name:'투명 인간과 거대한 칼',tier:'transcendent',vals:{bodyScale:.25,lengthScale:3,hpScale:.5},description:'몸 크기가 1/4로 줄어들고 검 길이가 3배가 되는 대신 최대 체력이 50% 감소합니다.'},
++  {id:'boomerangMain',tree:'lance',name:'부메랑 본체',tier:'transcendent',vals:{intervalMs:2000,flightMs:850,range:680,power:1.5},description:'2초마다 본체 검이 앞쪽으로 멀리 날아갔다 돌아오며 경로의 적에게 공격력의 150% 피해를 줍니다. 날아간 동안 몸 주위에는 검이 없습니다.'},
++  {id:'tipFishing',tree:'lance',name:'칼끝 낚시',tier:'prismatic',vals:{max:3,durationMs:2000,damage:1.5,pullSpeed:420},description:'검 끝에 맞은 일반 적 최대 3명이 2초 동안 내 이동을 따라 끌려다니며, 그동안 받는 피해가 1.5배가 됩니다.'},
++  {id:'resonanceBell',tree:'resolve',name:'공명 종소리',tier:'transcendent',vals:{hits:10,bossDelayMs:1000,range:900,icdMs:2000},description:'검이 10번 적중할 때마다 종소리가 울려 화면 안의 일반·정예 적의 공격 준비를 취소합니다. 보스는 준비 중인 공격의 경고 시간이 1초 늘어납니다(2초마다).'},
++  {id:'laserPointer',tree:'lance',name:'레이저 포인터',tier:'transcendent',vals:{intervalMs:200,power:.2,len:950,width:24},description:'검 끝에서 화면 끝까지 레이저가 뻗어, 닿은 적에게 0.2초마다 공격력의 20% 피해를 줍니다.'},
++  {id:'swordChorus',tree:'storm',name:'검들의 합창',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{minExtra:3,intervalMs:10000,durationMs:2000,power:2.25,lengthScale:3},description:'추가 검이 3자루 이상이면 10초마다 2초 동안 합체해 거대한 빛의 검 1자루로 한 바퀴 돌며 공격력의 225% 피해를 줍니다.'},
++  {id:'zeroGravitySpin',tree:'storm',name:'무중력 회전',tier:'transcendent',vals:{damage:.4,rx:180,ry:110,speed:2.4},description:'검이 몸에 붙지 않고 내 주위를 8자 궤도로 날아다니며 돕니다. 검 피해가 +40% 증가합니다.'},
++  {id:'fireworkBlade',tree:'storm',name:'폭죽 칼날',tier:'gold',vals:{power:.5,radius:130,stunMs:500,slow:.7,slowMs:2000,bleed:.13,bleedMs:2000},description:'검으로 적을 처치할 때마다 폭죽이 터져 주변 적에게 공격력의 50% 피해를 주고 0.5초 기절, 2초간 이동 속도 30% 감소, 2초간 매초 공격력의 13% 출혈 중 하나를 겁니다.'},
++  {id:'snowballSword',tree:'titan',name:'눈덩이 검',tier:'prismatic',vals:{length:.04,max:.5},description:'검으로 적을 처치할 때마다 검 크기가 +4% 커집니다(최대 +50%). 피해를 받으면 원래 크기로 돌아갑니다.'},
+ ].concat(BOOK.NEW_AUGMENTS);
+ // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
+ // fourth card of an offer while below the cap), not picked in the lobby.
+@@ -566,6 +590,7 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
+   const rerollCount=options.map((_,i)=>(counts[i]||0)+(i===index?1:0));
+   return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),rerolled:rerollCount.map(c=>c>=limit),rerollCount,seen});
+ }
++const SILVER_IDS=new Set(AUGMENTS.filter(a=>a.tier==='silver'&&!a.learn).map(a=>a.id));
+ const AUGMENT_STACK_MAX=new Map(AUGMENTS.map(a=>[a.id,stackMax(a)]));
+ const AUGMENT_VALS=Object.fromEntries(AUGMENTS.map(a=>[a.id,a.vals||{}]));
+ const MODIFIERS_CACHE=new Map();
+@@ -597,14 +622,15 @@ function modifiers(owned) {
+   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
+   const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
+   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
+-  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0))*scale('titanForm','movement');
++  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0))*scale('titanForm','movement');
++  const silverCount=has('creatorGift')?Math.min(v('creatorGift').maxSilver,list.filter(id=>SILVER_IDS.has(id)).length):0;
+   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
+   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
+   const blessed=has('critBlessing')&&!steady,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
+-  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin)*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin'),
++  const result={own, spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin'),
+     hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard'), spellCooldown:cut('wizard'),
+-    lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
+-    length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width'),
++    lengthFlat:v('length').length*n('length'), lengthScale:scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'),
++    length:(1+v('length').length*n('length'))*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length'), width:scale('titanForm','width'),
+     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
+     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound'), cycloneDamage:scale('cyclone','damage'),
+     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce'),
+@@ -614,7 +640,7 @@ function modifiers(owned) {
+     turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink'),
+     slamCooldown:cut('xR03')*cut('aftershock'),
+     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0), pierce:1+v('pierce').damage*n('pierce'),
+-    hpScale:scale('colossus','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale'),
++    hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale'), hpCapRatio:scale('glassCannon','hpCap'), hpFixed:has('glassCannonApex')?v('glassCannonApex').hpFixed:0, bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
+     movement,
+     damageTaken:(1-v('armor').damageCut)**n('armor'), thornsPower:thorns?.power||0,
+     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
+@@ -622,8 +648,8 @@ function modifiers(owned) {
+     critDamage:(2+v('heavyCrit').critDamage*n('heavyCrit'))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0),
+     blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
+     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm'),
+-    momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
+-    damageScale:scale('glassCannon','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage'),
++    momentum:1+v('momentum').distance*n('momentum'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge'), xpScale:scale('harvest','xp')*scale('scent','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
++    damageScale:(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0))*scale('glassCannon','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage'),
+     healScale:scale('debt','heal'), magnet:has('scent'),
+     thrustCharges:1, extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
+     reverse:has('reverse'),chain:has('chain'),tempest:has('tempest'),knockback:has('knockback'),
+@@ -649,7 +675,7 @@ function easyOn(p) {return !!(p&&p.easy&&p.mode!=='pvp');}
+ function stats(level,owned,easy=false) {
+   const mod=modifiers(owned);
+   const gainedLevels=Math.max(0,(level||1)-1);
+-  return {hpmax:mod.hpFixed||Math.round((100+8*gainedLevels)*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels};
++  return {hpmax:mod.hpFixed||Math.round((100+8*gainedLevels*mod.statScale)*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels*mod.statScale};
+ }
+ function incomingDamageScale(p) {
+   const mod=modifiers(p.augments);
+@@ -714,4 +740,4 @@ function levelToThreat(lv){
+ function timeToThreat(elapsedMs){
+   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
+ }
+-module.exports={TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
++module.exports={available,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+diff --git a/frontend/src/mapdraw.js b/frontend/src/mapdraw.js
+index ff1b02ef..e03f8f54 100644
+--- a/frontend/src/mapdraw.js
++++ b/frontend/src/mapdraw.js
+@@ -2012,6 +2012,16 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
+         ctx.lineWidth = 2;ctx.strokeStyle = '#e8fff0';ctx.stroke();
+         ctx.fillStyle = '#e8fff0';ctx.fillRect(x - 1.5, y - r * .55, 3, r * 1.1);ctx.fillRect(x - r * .55, y - 1.5, r * 1.1, 3);
+         ctx.restore();
++      } else if (orb.kind === 'chest') {
++        const bob = reduced ? 0 : Math.sin(time / 260) * 2;
++        ctx.save();
++        ctx.fillStyle = 'rgba(240, 195, 106, 0.22)';
++        ctx.beginPath();ctx.arc(x, y + bob, 24, 0, Math.PI * 2);ctx.fill();
++        ctx.fillStyle = '#b9822f';ctx.fillRect(x - 15, y - 9 + bob, 30, 20);
++        ctx.fillStyle = '#e8bc3d';ctx.fillRect(x - 15, y - 9 + bob, 30, 7);
++        ctx.fillStyle = '#4a2f12';ctx.fillRect(x - 3, y - 3 + bob, 6, 8);
++        ctx.lineWidth = 2;ctx.strokeStyle = '#4a2f12';ctx.strokeRect(x - 15, y - 9 + bob, 30, 20);
++        ctx.restore();
+       } else {
+         // Elite and large enemies carry explicit reward appearance independent of XP.
+         crystal(ctx, x, y, orb.xp, time, reduced, orb.id, ORB_ART[orb.kind]||'xp-chip', ORB_HEIGHT[orb.kind]||KILL_ORB_HEIGHT);
+diff --git a/frontend/src/skillCasts.js b/frontend/src/skillCasts.js
+index 9f45c81c..d5522fff 100644
+--- a/frontend/src/skillCasts.js
++++ b/frontend/src/skillCasts.js
+@@ -322,6 +322,7 @@ export function applyBookResult(player,result,now){
+   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
+   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
+   if(f.lunge)s.lungeUntil=now+f.lunge;
++  if(f.thief)s.thiefUntil=now+f.thief;
+   if(f.soul&&mod.own.allSwords){
+     const v=V.allSwords;
+     s.soulSwords=(s.soulSwords||[]).filter(g=>g.until>now);
+diff --git a/frontend/src/skills.js b/frontend/src/skills.js
+index 8c56e9dd..5147523b 100644
+--- a/frontend/src/skills.js
++++ b/frontend/src/skills.js
+@@ -99,7 +99,7 @@ function spinModifier(player,mod,now) {
+   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
+ }
+ const TAU=Math.PI*2;
+-const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant'];
++const SWORD_AUGS=['comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode'];
+ const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ // The blade angle's world direction.
+ const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
+@@ -165,7 +165,33 @@ function swordTuning(player,mod,s,now,speed) {
+     s.rubberAt=now;s.rubber=(s.rubber||0)+(f-(s.rubber||0))*Math.min(1,gap/150);
+     t.orbit=1+(v.orbit-1)*s.rubber;t.flags.rubber=Math.round(s.rubber*100)/100;
+   }
+-  if (own.gravityGod||own.mirrorGiant) {
++  if (own.rpsSword) {
++    const v=V.rpsSword,mode=Math.floor(now/v.intervalMs)%3;
++    s.rpsMode=mode;t.flags.rps=mode;
++    if (mode===1) t.length*=v.greatLength;
++    if (mode===2) t.spin+=v.daggerSpin-1;
++  }
++  if (own.fidgetSpinner) {
++    const v=V.fidgetSpinner,dtS=Math.min(.2,Math.max(.001,(now-(s.fidAt||now))/1000));
++    s.fidAt=now;
++    if (speed>20&&player.speed) {
++      const ang=Math.atan2(player.speed.y,player.speed.x);
++      if (s.fidAng!==undefined) s.fidRate=(s.fidRate||0)+(Math.abs(wrapAngle(ang-s.fidAng))/dtS-(s.fidRate||0))*Math.min(1,dtS*4);
++      s.fidAng=ang;
++    } else {s.fidAng=undefined;s.fidRate=0;}
++    if ((s.fidRate||0)>=v.minTurnRad) {if (!s.fidSince) s.fidSince=now;s.fidLast=now;}
++    else if (s.fidSince&&now-(s.fidLast||0)>v.resetMs) s.fidSince=0;
++    if (s.fidSince) t.spin+=Math.min(v.maxStacks,Math.floor((now-s.fidSince)/v.stepMs))*v.spin;
++  }
++  if (own.snowballSword) {
++    const hp=player.hp||0,shield=now<(player.shieldUntil||0)?player.shield||0:0;
++    if (hp<(s.snowHp??hp)-.01||shield<(s.snowShield??shield)-.01) s.snowball=0;
++    s.snowHp=hp;s.snowShield=shield;
++    const k=1+(s.snowball||0);
++    t.length*=k;t.width*=k;
++  }
++  if (own.weaponThief&&now<(s.thiefUntil||0)) t.length*=V.weaponThief.length;
++  if (own.gravityGod||own.mirrorGiant||own.bladeTempest||own.weaponThief) {
+     const rev=Math.floor((s.turnAcc||0)/TAU);
+     t.flags.rev=rev;
+     if (own.gravityGod) {
+@@ -202,6 +228,12 @@ function stepSword(player,mod,s,now,dt,whirl) {
+     player.sw_angle=wrapAngle(s.arcCenter+dir*unit*half);
+     s.edge=1-Math.abs(unit)<=v.edgeDeg*Math.PI/180/half;
+     player.sw_speed=dt>0?-wrapAngle(player.sw_angle-before)/dt:0;
++  } else if (own.chainsawMode&&!whirl) {
++    const v=V.chainsawMode,half=v.arcDeg*Math.PI/360,heading=s.heading||s.facing||{x:0,y:-1},aim=Math.atan2(-heading.x,-heading.y);
++    if (s.sawCenter===undefined) s.sawCenter=aim;
++    s.sawCenter+=wrapAngle(aim-s.sawCenter)*Math.min(1,dt*10);
++    player.sw_angle=wrapAngle(s.sawCenter+Math.sin(now/1000*TAU*v.vibeHz)*half);
++    player.sw_speed=dt>0?-wrapAngle(player.sw_angle-before)/dt:0;
+   } else player.sw_angle=(before-player.sw_speed*dt)%TAU;
+   if (counts) {
+     const moved=Math.abs(wrapAngle(player.sw_angle-before));
+@@ -322,7 +354,7 @@ export function activate(player,code,now) {
+   const id=activateSkill(player,code,now);
+   if (!id||player.stationary) return id;
+   const own=modifiers(player.augments).own;
+-  if (own.cooldownDecor) {
++  if (own.cooldownDecor&&!spellFor(player,code)) {
+     const v=V.cooldownDecor,a=Math.random()*TAU;
+     player.skills.kick={dx:Math.cos(a),dy:Math.sin(a),start:now,ms:v.kickMs,dist:v.kickDist,done:0};
+   }
+@@ -438,6 +470,7 @@ export function addKills(player,count,now) {
+   for (const t of s.turrets) if (t.until>now) addKills(t.copy,count,now);
+   // Frenzy: kills while the twin blade is out keep it out longer.
+   if (mod.frenzy && now<(s.until.twinBlade||0)) {s.until.twinBlade+=V.frenzy.extendMs*count;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=V.frenzy.extendMs*count;}
++  if (mod.own.snowballSword) s.snowball=Math.min(V.snowballSword.max,(s.snowball||0)+V.snowballSword.length*count);
+   if (mod.own.bladeExtend) {
+     const v=V.bladeExtend;
+     s.bladeExtend=(s.bladeExtend||[]).filter(until=>until>now).concat(Array(Math.min(count,v.max)).fill(now+v.durationMs)).slice(-v.max);
+@@ -493,8 +526,21 @@ function satelliteSwords(player,mod,s,now,dt,around) {
+     chased=s.chase.id?enemyById(s.chase.id):null;
+     if (chased) s.chaseAngle=((s.chaseAngle??player.sw_angle+Math.PI)-player.sw_speed*dt)%TAU;
+   }
++  let merged=false;
++  if (own.swordChorus&&count>=V.swordChorus.minExtra) {
++    const v=V.swordChorus;
++    if (!s.chorusAt) s.chorusAt=now+v.intervalMs;
++    if (now>=s.chorusAt) {s.chorusStart=now;s.chorusAt=now+v.intervalMs;}
++    merged=now-(s.chorusStart??-1e9)<v.durationMs;
++    if (merged) {
++      s.chorusAngle=((s.chorusAngle??player.sw_angle)-s.direction*TAU/(v.durationMs/1000)*dt)%TAU;
++      const ch=player.sw_h*v.lengthScale;
++      free.push({blade:'sk-chorus-0',sw_angle:s.chorusAngle,sw_r:bladeOrbit(ch),sw_w:player.sw_w*2,sw_h:ch,power:v.power});
++    } else s.chorusAngle=undefined;
++  }
++  if (merged) return free;
+   for (let i=0;i<count;i++) {
+-    const b={blade:`storm-${i}`,sw_r:big>1?bladeOrbit(h):player.sw_r,sw_w:player.sw_w,sw_h:h,power:1};
++    const b={blade:`storm-${i}`,sw_r:big>1?bladeOrbit(h):player.sw_r,sw_w:player.sw_w*(own.spaceDefense?V.spaceDefense.widthScale:1),sw_h:h,power:1};
+     if (flying&&i===count-1) {
+       const v=V.boomerangSatellite,t=(now-flying.start)/v.flightMs,k=Math.sin(Math.PI*Math.max(0,Math.min(1,t))),base=t<.5?flying.from:player.pos;
+       flying.angle=(flying.angle-14*s.direction*dt)%TAU;
+@@ -551,6 +597,30 @@ function batch13Blades(player,mod,s,now,dt,blades) {
+   const own=mod.own,r=player.r||25;
+   if (player.stationary) return;
+   if (own.bladeWalk) bladeWalk(player,mod,s,now,dt,blades);
++  if (own.rpsSword&&s.rpsMode===2) blades.push({blade:'sk-rpsDagger-0',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.rpsSword.daggerPower});
++  const floating=blades.find(b=>b.blade==='main');
++  if (floating&&floating.x==null&&own.zeroGravitySpin) {
++    const v=V.zeroGravitySpin,a=now/1000*v.speed;
++    floating.x=player.pos.x+Math.cos(a)*v.rx;floating.y=player.pos.y+Math.sin(2*a)*v.ry;
++    floating.sw_r=-r;
++  } else if (floating&&floating.x==null&&own.boomerangMain) {
++    const v=V.boomerangMain,heading=s.heading||s.facing||{x:0,y:-1};
++    if (!s.mainThrow&&now>=(s.mainThrowAt||(s.mainThrowAt=now+v.intervalMs))) {
++      s.mainThrow={start:now,dx:heading.x,dy:heading.y,angle:player.sw_angle};s.mainThrowAt=now+v.flightMs+v.intervalMs;
++    }
++    const w=s.mainThrow;
++    if (w) {
++      const t=(now-w.start)/v.flightMs;
++      if (t>=1) s.mainThrow=null;
++      else {
++        const k=Math.sin(Math.PI*t)*v.range;
++        w.angle=(w.angle-16*s.direction*dt)%TAU;
++        floating.x=player.pos.x+w.dx*k;floating.y=player.pos.y+w.dy*k;
++        floating.sw_angle=w.angle;floating.sw_r=-r;
++        floating.skillState={...floating.skillState,mainThrow:true};
++      }
++    }
++  }
+   if (own.bodyBlade) {
+     const i=blades.findIndex(b=>b.blade==='main');
+     if (i>=0) blades.splice(i,1);
+@@ -892,7 +962,7 @@ function autoAimRange(player,id) {
+ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
+   if (!player || player.hp<=0 || player.augmentPaused) return [];
+   const snap=skillSnapshot(player,now);
+-  const codes=[],extras=[],volley=modifiers(player.augments).own.volleyCast;
++  const codes=[],extras=[],casts=[],volley=modifiers(player.augments).own.volleyCast;
+   player.skills.volleyIds=[];
+   for (const item of snap) {
+     if (item.spell && !(autoCast&&autoCast[item.code])) continue;
+@@ -911,10 +981,11 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
+       if (item.id==='thrust') player.sw_angle=angleFacing(player.skills.facing);
+     }
+     codes.push(item.code);
++    if (!item.spell) casts.push(item);
+   }
+-  if (volley&&codes.length&&extras.length&&now>=(player.skills.volleyAt||0)) {
+-    const take=extras.slice(0,V.volleyCast.maxExtra);
+-    take.forEach(item=>codes.push(item.code));
++  if (volley&&casts.length&&(casts.length>1||extras.length)&&now>=(player.skills.volleyAt||0)) {
++    const take=casts.slice(1).concat(extras).slice(0,V.volleyCast.maxExtra);
++    take.forEach(item=>{if (!codes.includes(item.code)) codes.push(item.code);});
+     player.skills.volleyIds=take.map(item=>item.id);
+     player.skills.volleyAt=now+V.volleyCast.intervalMs;
+   }

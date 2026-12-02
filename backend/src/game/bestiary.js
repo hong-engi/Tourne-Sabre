@@ -85,7 +85,7 @@ const SPECS={
 };
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
-  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince'];
+  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt'];
 const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel'],forge:['smith','scrapper','slagWarden','ventKeeper'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
@@ -158,7 +158,7 @@ function saintSwordDir(e){return -(e.angle||0)-Math.PI/2;}
 function saintSword(dual){return {sw_r:30+((dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H)-155)/2,sw_w:SAINT_SWORD_W,sw_h:dual?SAINT_SWORD_H_DUAL:SAINT_SWORD_H,dual:!!dual};}
 // Types that wind up and dash, and types that fire projectiles (for augments that read those states).
 const DASHERS=new Set(['charger','lancer','leech','hound','salamander','sculptor','gatekeeper','duelist','swordsaint','stormray','crab']);
-const SHOOTERS=new Set(['spitter','lancer','sickler','lantern','seeder','roller','shotbug','snail','masker','decoy','duelist','alchemist','swordsaint','forge','forgeTurret','stormray','crab']);
+const SHOOTERS=new Set(['spitter','lancer','sickler','lantern','seeder','roller','shotbug','snail','masker','decoy','duelist','alchemist','swordsaint','forge','forgeTurret','rootcrown','stormray','crab']);
 const SAINT_WAVE_WINDUP=650;
 const SAINT_WAVE_FAN=[-36,-18,0,18,36].map(angle=>angle*DEG);
 function saintWaveOrigin(e,heading){
@@ -379,9 +379,16 @@ const AI={
     stop(e);
     if (c.now>=e.hatchAt) {
       e.hp=0;e.silent=true;
-      const kid=A.spawn(null,'leech',c.now,{x:e.x,y:e.y});
+      const kid=A.spawn(null,'leech',c.now,{x:e.x,y:e.y},e.level);
       kid.xp=0;
       kid.motherId=e.motherId;
+      if (e.summonerId) {
+        kid.summonerId=e.summonerId;
+        if (e.bossEgg) {
+          const boss=A.byId(e.summonerId);
+          if (boss) kid.hp=kid.hpmax=A.bossPartHp(boss,24);
+        }
+      }
     }
   },
   // 13 Magnet golem: continuous pull cone, then a wide close blast slam.
@@ -812,6 +819,7 @@ const AI={
         } else A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:330,width:30,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
       },
       strike:()=>{
+        if (!e.pattern) {e.bladeDanceAt=now;e.bladeDanceUntil=now+300;}
         if (e.pattern) A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+14),y:e.y+e.aimY*(e.r+14),vx:e.aimX*480,vy:e.aimY*480,r:13,
           damage:dmg(A,e,15,now),until:now+2000,returnAt:now+700,returnSpeed:1.2,pierce:true,red:true});
         e.pattern=e.pattern?0:1;
@@ -1200,62 +1208,97 @@ const AI={
     stop(e);
   },
   resobell(A,e,c){stop(e);if (c.now>=e.expireAt) {e.hp=0;e.silent=true;}},
-  // 20 Root crown: three knots armour the core and shoot rooting lines; cycles 4 patterns (60-deg 3-way, push wave, slow patches, targeted roots).
+  // 20 Root crown: three knots at r=260 armour the core (-20% each) and shoot tethers; cycles 3 patterns (30-deg 3-way wave, rot swamp + swattable seeds, targeted root path) + close shockwave & egg spawns.
   rootcrown(A,e,c){
     const now=c.now,knots=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='knot');
     stop(e);
+    const lim=edgeOf(A,60);
+    const spawnKnots=()=>{
+      for (let i=0;i<3;i++) {
+        const a=(e.knotAngle||0)+i*TAU/3;
+        const k=A.spawnPart(e,'knot',{x:clamp(e.x+Math.cos(a)*260,-lim,lim),y:clamp(e.y+Math.sin(a)*260,-lim,lim)},now);
+        k.hp=k.hpmax=A.bossPartHp(e,SPECS.knot.hp);
+        k.nextAttack=now+1400*(i+1);
+      }
+    };
     if (!e.planted) {
-      e.planted=true;
-      for (let i=0;i<3;i++) {const a=i*TAU/3;A.spawnPart(e,'knot',{x:e.x+Math.cos(a)*170,y:e.y+Math.sin(a)*170},now);}
+      e.planted=true;e.knotAngle=A.random()*TAU;spawnKnots();
+      e.nextSpecial=now+12000;
     }
-    if (!knots.length&&!e.exposedUntil) {e.exposedUntil=now+5000;e.regrowAt=now+9000;}
+    if (!knots.length&&!e.exposedUntil) {
+      e.exposedUntil=now+5000;e.regrowAt=now+9000;e.hugSince=0;e.secondPathAt=0;e.nextAttack=now+5600;
+      A.cancelHazards(e.id);
+      for (const h of A.hazards) if (h.rootTether&&h.parentBossId===e.id) h.until=0;
+    }
     if (e.regrowAt&&now>=e.regrowAt) {
-      e.exposedUntil=0;e.regrowAt=0;
-      for (let i=0;i<3;i++) {const a=i*TAU/3+.5;A.spawnPart(e,'knot',{x:e.x+Math.cos(a)*170,y:e.y+Math.sin(a)*170},now);}
+      e.exposedUntil=0;e.regrowAt=0;e.knotAngle=(e.knotAngle||0)+Math.PI/3;spawnKnots();
     }
-    e.armor=now<(e.exposedUntil||0)?1.6:1-.2*knots.length;
+    e.armor=now<(e.exposedUntil||0)?1.6:Math.max(.4,1-.2*knots.length);
+    if (now<(e.exposedUntil||0)) {e.hugSince=0;return;}
+    const enraged=e.hp<e.hpmax*.5;
+    const fireRootPath=a=>{
+      for (let i=0;i<6;i++) {
+        const d=80+i*80,arm=now+650+i*140;
+        A.addHazard(e,{kind:'circle',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,r:68,angle:a,armAt:arm,until:arm+150,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootBurst'});
+      }
+    };
+    if (e.secondPathAt&&now>=e.secondPathAt) {
+      e.secondPathAt=0;
+      fireRootPath(Math.atan2(c.p.y-e.y,c.p.x-e.x));
+    }
+    if (c.dist<=180) e.hugSince=e.hugSince||now;else e.hugSince=0;
+    if (e.hugSince&&now-e.hugSince>=1600&&now>=(e.shockReady||0)) {
+      e.shockReady=now+5500;e.hugSince=0;
+      A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:210,armAt:now+650,until:now+800,damage:dmg(A,e,14,now),effect:'push',force:650,blast:true,art:'rootShockwave'});
+    }
     if (now>=(e.nextAttack||0)) {
-      e.nextAttack=now+(e.hp<e.hpmax*.5?2500:3200);
-      e.pattern=((e.pattern??-1)+1)%4;
+      e.nextAttack=now+2400;
+      e.pattern=((e.pattern??-1)+1)%3;
       const baseA=Math.atan2(c.p.y-e.y,c.p.x-e.x);
       if (e.pattern===0) {
-        for (const off of [-60*DEG,0,60*DEG]) {
-          const a=baseA+off;
-          for (let i=0;i<7;i++) {
-            const d=e.r+30+i*70;
-            A.addHazard(e,{kind:'circle',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,r:42,angle:a,armAt:now+800+i*120,until:now+950+i*120,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootBurst'});
-          }
+        for (const off of [-30*DEG,0,30*DEG]) {
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:baseA+off,length:540,width:42,armAt:now+750,until:now+1050,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootStrand'});
         }
       } else if (e.pattern===1) {
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,armAt:now+600,until:now+1050,damage:dmg(A,e,14,now),effect:'push',force:650,blast:true});
-      } else if (e.pattern===2) {
-        for (let i=0;i<3;i++) {
-          const a=i*TAU/3+A.random(),d=i?120:0;
-          A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,r:145,angle:a,armAt:now+650,until:now+5650,damage:0,effect:'slow',force:.5,art:'rootBog'});
+        const bogs=A.hazards.filter(h=>h.sourceId===e.id&&h.art==='rootBog'&&h.until>now);
+        if (bogs.length>=2) bogs[0].until=0;
+        A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:110,armAt:now+850,until:now+7350,damage:dmg(A,e,4,now),tick:true,tickMs:500,effect:'slow',force:.5,art:'rootBog'});
+        for (const off of [-40*DEG,0,40*DEG]) {
+          const a=baseA+off;
+          A.addShot(e,{kind:'seed',x:e.x,y:e.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:9,damage:dmg(A,e,8,now),until:now+1000,swattable:true,
+            land:{kind:'circle',r:68,arm:700,last:7000,damage:dmg(A,e,13,now),once:true,trap:true,root:true,noIframes:true,art:'seedTrap',maxTraps:6}});
         }
       } else {
-        const lines=e.hp<e.hpmax*.5?2:1;
-        for (let l=0;l<lines;l++) {
-          const a=baseA+(l?.45:0);
-          for (let i=0;i<7;i++) {
-            const d=e.r+30+i*70;
-            A.addHazard(e,{kind:'circle',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,r:40,angle:a,armAt:now+850+i*140+l*450,until:now+1000+i*140+l*450,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootBurst'});
-          }
-        }
+        fireRootPath(baseA);
+        if (enraged) e.secondPathAt=now+450;
       }
     }
     if (now>=(e.nextSpecial||0)) {
-      e.nextSpecial=now+12000;
-      A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:340,armAt:now+600,until:now+1050,damage:dmg(A,e,16,now),effect:'push',force:750,blast:true});
+      e.nextSpecial=now+(enraged?9000:12000);
+      const cap=enraged?4:3;
+      const active=A.enemies.filter(o=>o.hp>0&&o.summonerId===e.id&&(o.type==='egg'||o.type==='leech')).length;
+      const count=Math.min(2,cap-active);
+      for (let i=0;i<count;i++) {
+        let sx=e.x+340,sy=e.y;
+        for (let t=0;t<8;t++) {
+          const a=A.random()*TAU;
+          const cx=clamp(e.x+Math.cos(a)*340,-lim,lim),cy=clamp(e.y+Math.sin(a)*340,-lim,lim);
+          sx=cx;sy=cy;
+          if (Math.hypot(cx-c.p.x,cy-c.p.y)>=200) break;
+        }
+        const egg=A.spawnPart(e,'egg',{x:sx,y:sy},now);
+        egg.hp=egg.hpmax=8;egg.r=16;egg.hatchAt=now+2200;egg.summonerId=e.id;egg.bossEgg=true;
+      }
     }
   },
   knot(A,e,c){
     stop(e);
     const now=c.now;
-    if (now>=(e.nextAttack||0)&&c.dist<520) {
-      e.nextAttack=now+4500+A.random()*1500;
+    if (c.dist>520) for (const h of A.hazards) if (h.sourceId===e.id&&h.rootTether&&h.until>now) h.until=0;
+    if (now>=(e.nextAttack||0)&&c.dist<=480) {
+      e.nextAttack=now+4200;
       const a=Math.atan2(c.p.y-e.y,c.p.x-e.x);
-      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:240,width:28,armAt:now+600,until:now+4600,damage:dmg(A,e,8,now),effect:'slow',force:.15,root:true,art:'rootStrand'});
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:480,width:24,armAt:now+650,until:now+4650,damage:dmg(A,e,5,now),tick:true,tickMs:500,effect:'slow',force:.4,root:true,rootTether:true,parentBossId:e.parentId,art:'rootStrand'});
     }
   },
   // 32 Storm ray: repelling wind + minions around itself, 7-way homing swattable feathers, and glide into immediate feather burst.
@@ -1585,5 +1628,17 @@ function onPartKilled(A,parent,part,now){
     phase(parent,'stunned',3000,now);parent.vulnerableUntil=now+3000;
   }
   if (parent.type==='crab'&&part.type==='cannon') parent.staggerUntil=now+600;
+  if (parent.type==='rootcrown'&&part.type==='knot'&&!part.silent) {
+    A.cancelHazards(part.id,()=>true);
+    if (parent.hp<parent.hpmax*.5) {
+      A.addHazard(parent,{kind:'circle',x:part.x,y:part.y,r:110,armAt:now+600,until:now+750,damage:dmg(A,parent,14,now),blast:true,art:'sporeBurst'});
+      for (const side of [-1,1]) {
+        const a=Math.atan2(part.y-parent.y,part.x-parent.x)+side*.6;
+        const m=A.spawn(null,'mite',now,{x:part.x+Math.cos(a)*24,y:part.y+Math.sin(a)*24},parent.level);
+        m.part=true;m.parentId=parent.id;m.summonerId=parent.id;m.xp=0;m.invulnUntil=now+350;
+        m.pushVx=Math.cos(a)*260;m.pushVy=Math.sin(a)*260;
+      }
+    }
+  }
 }
 module.exports={slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};

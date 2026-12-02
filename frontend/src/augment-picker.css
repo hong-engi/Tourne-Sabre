@@ -168,10 +168,11 @@
 .synergy-detail.pinned { pointer-events:auto; }
 .synergy-detail-head { display:flex; align-items:center; gap:7px; margin-bottom:8px; padding-bottom:6px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--synergy-color) 55%,transparent) 50%,transparent 0) bottom/6px 2px repeat-x; }
-.synergy-detail-name { font-size:12px; font-weight:700; color:var(--synergy-color); }
+.synergy-detail-name { flex:none; font-size:12px; font-weight:700; color:var(--synergy-color); }
+.synergy-detail-summary { font-size:12px; color:#8ea69a; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .synergy-detail-icon { width:24px; height:24px; }
 .synergy-detail-icon.synergy-icon-fallback { width:6px; height:6px; }
-.synergy-detail-count { margin-left:auto; font-size:12px; color:#9cb3a7; }
+.synergy-detail-count { flex:none; margin-left:auto; font-size:12px; color:#9cb3a7; white-space:nowrap; }
 .synergy-detail-tiers { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
 .synergy-tier-row { display:flex; align-items:flex-start; gap:8px; font-size:12px; line-height:1.55; color:#6d837a; word-break:keep-all; }
 .synergy-tier-row b { color:#8ea69a; margin-right:5px; }

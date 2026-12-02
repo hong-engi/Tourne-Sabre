@@ -912,7 +912,16 @@ export function updateWeapon(player,now,dt) {
   recharge(player,now);
   if (s.freeSpells&&s.freeSpells.length) {
     const ids=s.freeSpells.splice(0);
-    for (const id of ids) {const spell=SPELLS.find(x=>x.id===id);if (spell) {s.spellCooldowns[id]=0;castSpell(player,spell,now);}}
+    for (const id of ids) {
+      const spell=SPELLS.find(x=>x.id===id);
+      if (!spell) continue;
+      const prevCd=s.spellCooldowns[id],prevBlink=id==='blink'&&s.blinkStock?{...s.blinkStock}:null;
+      s.spellCooldowns[id]=0;
+      if (prevBlink) s.blinkStock.left=Math.max(1,s.blinkStock.left);
+      castSpell(player,spell,now);
+      s.spellCooldowns[id]=prevCd;
+      if (prevBlink) Object.assign(s.blinkStock,prevBlink);
+    }
   }
   if (s.kick) {
     const k=s.kick,t=Math.min(1,(now-k.start)/k.ms),travel=k.dist*t;

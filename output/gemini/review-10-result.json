@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bladeDanceCycle",
+    "kind": "spec",
+    "file": "frontend/skillBook.js",
+    "function": null,
+    "problem": "명세의 vals에는 chainGapMs 키가 없으나, skillBook.js의 bladeDanceCycle 정의에는 chainGapMs:250이 추가되어 있고 skills.js의 activateSkill에서 참조합니다.",
+    "fix": "명세 vals에 chainGapMs: 250을 반영해 일치시킵니다."
+  },
+  {
+    "id": "boomerangPull",
+    "kind": "spec",
+    "file": "frontend/skillBook.js",
+    "function": null,
+    "problem": "명세의 vals에는 durationMs 키가 없으나, skillBook.js의 boomerangPull 정의에는 durationMs:300이 추가되어 있고 batch23.js의 batch23Blade에서 v.durationMs를 참조합니다.",
+    "fix": "명세 vals에 durationMs: 300을 반영해 일치시킵니다."
+  },
+  {
+    "id": "ricochetBoomerang",
+    "kind": "spec",
+    "file": "frontend/skillBook.js",
+    "function": null,
+    "problem": "명세의 vals에는 maxHitsPerEnemy 키가 없으나, skillBook.js의 ricochetBoomerang 정의에는 maxHitsPerEnemy:2가 추가되어 있고 enemies.js에서 참조합니다.",
+    "fix": "명세 vals에 maxHitsPerEnemy: 2를 반영해 일치시킵니다."
+  }
+]

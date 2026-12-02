@@ -65,3 +65,19 @@ node tools/effect-images/chatgpt-batch.js
 - Google 로그인 등이 새 Chrome 프로필에서 제한될 때는 평소 Chrome을 디버깅 포트로 실행한 뒤 `--cdp http://127.0.0.1:9222`로 연결할 수 있습니다.
 - 특정 ChatGPT 프로젝트 폴더 안에서 생성하려면 `--url <프로젝트 URL>`을 넘깁니다.
 - 전체 옵션은 `node tools/effect-images/chatgpt-batch.js --help`로 확인합니다.
+
+## Gemini 웹 배치 자동화 (`gemini-batch.js`)
+
+`chatgpt-batch.js`와 같은 대상·옵션으로 Gemini 웹에 첨부·전송하고 생성 이미지를 `sources/<ID>.png`로 저장합니다. 공통 로직은 `batch-common.js`에 있습니다.
+
+```sh
+npm run chrome:gemini --prefix tools/effect-images   # 백그라운드 옵션을 켠 디버깅 Chrome
+node tools/effect-images/gemini-batch.js --cdp http://127.0.0.1:9222 --no-new-chat --update-manifest --timeout 300 --max-restarts 3
+```
+
+- 연결한 탭의 계정(`/u/N/`)으로 새 채팅 주소를 정합니다. 다른 주소는 `--url`로 넘깁니다.
+- 프롬프트 앞에 이미지 생성 지시와 "배경은 순수 마젠타(#FF00FF) 단색" 지시를 붙입니다. 바꾸려면 `--prefix "<문장>"`, 빼려면 `--no-prefix`.
+- Gemini는 투명 PNG를 만들지 못하므로 저장할 때 테두리에서 배경색(단색 또는 가짜 체크무늬)을 찾아 가장자리부터 이어진 부분을 투명 처리합니다(`background.js`). 받은 그대로의 원본은 `sources/raw/<ID>.png`에 남깁니다. 끄려면 `--keep-background`, 너무 많이/적게 지워지면 `--bg-tolerance <N>`(기본 48)을 조정합니다.
+- 모든 조작을 DOM 이벤트로 하므로 Chrome 창이 다른 데스크톱(Space)에 있거나 다른 창 뒤에 있어도 동작합니다. Gemini 탭은 그 창에서 선택된 탭으로 둡니다. 기본으로 탭을 앞으로 가져오지 않으며, 필요하면 `--front`를 줍니다.
+- 이미지가 없는 답이 끝나면(거절·한도 등) 답 내용을 보여 주고 재시도·건너뛰기를 묻습니다.
+- 저장하는 이미지는 화면에 표시된 생성 이미지입니다(Gemini가 `blob:` 주소를 바로 해제하므로 canvas로 복사). 오른쪽 아래 워터마크가 남으면 가공 단계에서 정리합니다.

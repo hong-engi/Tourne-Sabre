@@ -1,6 +1,6 @@
 .lab{height:100%;display:flex;flex-direction:column;overflow:hidden;background:#0c161c;color:#e4e9df;font:14px/1.45 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;box-sizing:border-box}
 .lab *{box-sizing:border-box}
-.lab-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 24px 12px;border-bottom:1px solid #1d2e36;flex-shrink:0}
+.lab-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px 12px;border-bottom:1px solid #1d2e36;flex-shrink:0}
 .lab-main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 24px 48px;position:relative}
 .lab:has(.lab-modal) .lab-header{padding:10px 20px;align-items:center}
 .lab:has(.lab-modal) .lab-header p{display:none}
@@ -254,12 +254,15 @@ li.idea-item.checked .lab-card{background:#1b3038;border-color:#c4eca6}
 .codex-syn-popup{position:fixed;z-index:80;width:340px;max-width:calc(100vw - 24px);padding:10px 12px;background:#0b161c;color:#d8e6dc;border:1px solid var(--syn-color,#3f6253);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none;font-size:12px;line-height:1.5}
 .codex-syn-popup.above{transform:translateY(-100%)}
 .codex-syn-popup-head{display:flex;align-items:center;gap:7px;padding-bottom:6px;margin-bottom:7px;border-bottom:1px solid #1d2e36}
-.codex-syn-popup-name{font-weight:700;font-size:13px;color:var(--syn-color,#e4e9df)}
-.codex-syn-popup-tiers-label{margin-left:auto;font-size:11px;color:#8fa59a}
+.codex-syn-popup-name{flex:none;font-weight:700;font-size:13px;color:var(--syn-color,#e4e9df)}
+.codex-syn-popup-summary{font-size:11.5px;color:#9fb3a8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.codex-syn-popup-tiers-label{flex:none;margin-left:auto;font-size:11px;color:#8fa59a;white-space:nowrap}
 .codex-syn-popup-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .codex-syn-popup-list li{display:flex;align-items:flex-start;gap:7px;word-break:keep-all;color:#bfd0c4}
 .codex-syn-popup-list b{color:#eef5ef;margin-right:4px}
 .codex-syn-popup-num{flex:none;min-width:19px;padding:1px 4px;border-radius:4px;text-align:center;font-size:11px;font-weight:700;color:#0c161c;background:var(--syn-color,#8fa59a)}
 .codex-syn-popup-desc{margin:0;color:#bfd0c4;word-break:keep-all}
+.codex-aug-popup{width:290px}
+.codex-aug-popup-meta{margin:0 0 5px;font-size:11px;color:#8fa59a}
 .codex-group-syn-label{cursor:help}
 @media (max-width:640px){.idea-grid{grid-template-columns:1fr}}

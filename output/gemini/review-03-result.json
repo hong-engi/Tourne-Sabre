@@ -1,0 +1,10 @@
+[
+  {
+    "id": "barrierReflector",
+    "kind": "bug",
+    "file": "backend/src/game/progression.js",
+    "function": "castSpellSync",
+    "problem": "(추정) progression.js의 다른 함수(syncSync, chooseSync)는 모두 rules.AUGMENT_VALS를 쓰는데 castSpellSync에서만 V.barrierReflector.durationScale로 참조하고 있어, 파일 상단에 V 별칭이 없다면 방벽 시전 시 ReferenceError가 발생합니다.",
+    "fix": "V.barrierReflector.durationScale을 rules.AUGMENT_VALS.barrierReflector.durationScale로 바꿉니다."
+  }
+]
