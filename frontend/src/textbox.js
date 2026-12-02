@@ -9,8 +9,8 @@ function randomNickname(){
 
 const EASY_KEY='tourne-sabre-easy-mode';
 const ENTRY_HOLD_MS = 500;
-const FLIGHT_MS = 640;
-const IMPACT_AT = 0.62;
+const FLIGHT_MS = 760;
+const IMPACT_AT = 0.66;
 const CLASH_SCALE = 2;
 export function loadEasy(){try{return window.localStorage.getItem(EASY_KEY)==='1';}catch(err){return false;}}
 export function saveEasy(on){try{window.localStorage.setItem(EASY_KEY,on?'1':'0');}catch(err){/* private mode */}}
@@ -30,7 +30,7 @@ function flySabresToButton(emblem, button) {
     const y = targetY - (bounds.top + bounds.height / 2);
     return sabre.animate([
       {transform: pose(0, 0, direction * 45), offset: 0, easing: 'ease-out'},
-      {transform: pose(-direction * 42, -8, direction * 5, 1.4), offset: 0.25, easing: 'ease-in'},
+      {transform: pose(-direction * 120, -14, -direction * 20, 1.4), offset: 0.32, easing: 'ease-in'},
       {transform: pose(x, y, direction * 45, CLASH_SCALE), offset: IMPACT_AT, easing: 'ease-out'},
       {transform: pose(x - direction * 16, y - 8, direction * 26, CLASH_SCALE), offset: 0.78, easing: 'ease-in-out'},
       {transform: pose(x, y, direction * 45, CLASH_SCALE), offset: 1},
