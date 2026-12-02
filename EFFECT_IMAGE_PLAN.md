@@ -297,6 +297,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 바늘 교차 · `crossNeedleBurst`, 돌아오는 바늘 · `returningNeedles`, 박힌 바늘 · `embeddedNeedles`: 바늘 비와 같은 코드 바늘 선(`skills/needle-rain.png` 참고)으로 그립니다.
 - 바늘 폭우 · `needleDownpour`: `31-meteor-sword-fall`을 사용합니다. 굴러가는·끌어오는·커지는 톱날 · `sawRoll`/`sawRecallSlide`/`sawGrow`: `01-saw-throw`, 톱니 출혈 · `sawBleed`: `19-bleed-droplet-variants`를 사용합니다. 그치지 않는 비 · `endlessRain`, 돌아오는 톱날 · `sawReturn`, 발도 연계·잔흔·반격 · `iaidoChain`/`iaidoTrail`/`iaidoCounter`, 멈춘 시간 · `iaidoTimeSlow`, 실 꿰기 · `threadBind`: 코드 선·원으로 그립니다.
 - 톱날 둥지 · `sawNest`: `01-saw-throw`를 2배로, 절대 패링 · `parryAbsolute`: `effects/impact.png`, 위성 투창 · `satelliteThrow`: `sabre.png`를 비행 경로에 그립니다. 투사체 반사 · `parryShotReflect`, 되갚음 · `parryPayback`, 둥근 검벽 · `roundWall`, 뿌리 내린 팽이 · `rootedTop`, 벼랑 끝 포효 · `brinkRoar`: 기존 투사체·코드 원·바람 커튼으로 그립니다.
+- 점멸 강하 · `comboBlinkSlam`: `13-blink-rift`와 착지 충격(B13 + A06/A07)을 사용합니다. 불사조의 깃털 · `phoenixFeather`: 부활 순간에 `119-deflect-impact-animation`, 무적 시간에 보호막 거품을 씁니다. 보호막 몰빵 · `shieldDump`: 기존 보호막 그림을 씁니다. 찌르기 돌진·질풍 발도·부메랑 튕겨치기·교차 바늘 사출 · `comboThrustDash`/`comboIaidoDash`/`comboThrustBoomerang`/`comboCrossNeedle`, 스킬 궤적 저장 · `skillEchoMark`: 코드 선·원으로 그립니다. 쌍검 포탑·미끼 포탑 전환 · `comboTwinTurret`/`comboDecoyTurret`: 기존 검 포탑 칼날을 씁니다.
 - 그림자 함정 · `shadowTrap`: `effects/seed-trap.png`를 짙은 보라로 재색칠합니다.
 - 모닥불 · `campfire`: `effects/09-local-flame.png`를 사용합니다.
 - 아군 말뚝 · `allyStake`: `pixel/stake.png`를 아군용 파랑으로 재색칠합니다.
