@@ -172,6 +172,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const [types,setTypes]=useState([]);
   const [names,setNames]=useState({});
   const [summaries,setSummaries]=useState({});
+  const [patternDescs,setPatternDescs]=useState({});
   const [notes,setNotes]=useState({});
   const [filter,setFilter]=useState('all');
   const [query,setQuery]=useState('');
@@ -352,6 +353,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     const saved=await res.json();
     setSummaries(items=>({...items,[saved.id]:saved.description}));
   },[]);
+  const savePattern=useCallback(async(type,index,text)=>{
+    const res=await fetch(`${API}/boss-pattern/${type}/${index}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    if(!res.ok)throw new Error('save failed');
+    const saved=await res.json();
+    setPatternDescs(items=>({...items,[`${saved.type}:${saved.index}`]:saved.desc}));
+  },[]);
   const saveEnemyStat=useCallback(async(type,key,value)=>{
     const res=await fetch(`${API}/types/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value})});
     if(!res.ok)throw new Error('save failed');
@@ -468,7 +475,10 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
           {devTools?<DescriptionEditor key={current.type} item={{description:summaryOf(current.type)||''}} onSave={(_,text)=>saveSummary(current.type,text)}/>:<p className="lab-summary">{summaryOf(current.type)}</p>}
           {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
             <ul>
-              {BOSS_PATTERNS[current.type].map(p=><li key={p.name}><b>{p.name}</b><p>{p.desc}</p></li>)}
+              {BOSS_PATTERNS[current.type].map((p,i)=>{
+                const desc=patternDescs[`${current.type}:${i}`]??p.desc;
+                return <li key={p.name}><b>{p.name}</b>{devTools?<DescriptionEditor key={`${current.type}-${i}`} item={{description:desc}} onSave={(_,text)=>savePattern(current.type,i,text)}/>:<p>{desc}</p>}</li>;
+              })}
             </ul>
           </section></LabFold>}
           {devTools&&<NoteEditor key={current.type} type={current.type} note={notes[current.type]} onSave={saveNote}/>}

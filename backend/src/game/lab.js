@@ -408,6 +408,39 @@ function writeDescription(id,{text='',section,name=''}={},files=DESCRIPTION_FILE
   else writeEntryText(findEntry(id,{section,name},files),'description',clean);
   return {id,description:clean};
 }
+function topLevelObjects(src,open,close) {
+  const out=[];
+  for (let i=open+1;i<close-1;i++) {
+    const c=src[i];
+    if (c==="'"||c==='"'||c==='`'||c==='/'&&(src[i+1]==='/'||src[i+1]==='*')) {
+      const skip=/^(?:'(?:[^'\\]|\\[\s\S])*'|"(?:[^"\\]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\/)/.exec(src.slice(i));
+      if (skip) i+=skip[0].length-1;
+    } else if (c==='{'||c==='['||c==='(') {
+      const end=matchClose(src,i);
+      if (c==='{') out.push([i,end]);
+      i=end-1;
+    }
+  }
+  return out;
+}
+function writeBossPattern(type,index,{text=''}={},enemyFile=ENEMY_NAMES_FILE) {
+  enemySpecIndex(type);
+  const clean=String(text).replace(/\r\n?/g,'\n').trim().slice(0,2000);
+  if (!clean) throw new Error('empty description');
+  const src=fs.readFileSync(enemyFile,'utf8');
+  const head=/\bBOSS_PATTERNS\s*=\s*\{/.exec(src);
+  if (!head) throw new Error('missing BOSS_PATTERNS');
+  const table=head.index+head[0].length-1,tableEnd=matchClose(src,table);
+  const key=new RegExp(`(?:[{,]\\s*)${type}\\s*:\\s*\\[`,'g');
+  key.lastIndex=table;
+  const m=key.exec(src);
+  if (!m||m.index>=tableEnd) throw new Error(`no boss patterns for ${type}`);
+  const open=m.index+m[0].length-1;
+  const at=Number(index),pattern=Number.isInteger(at)?topLevelObjects(src,open,matchClose(src,open))[at]:null;
+  if (!pattern) throw new Error(`no pattern ${index}`);
+  writeEntryText({file:enemyFile,src,start:pattern[0],end:pattern[1]},'desc',clean);
+  return {type,index:at,desc:clean};
+}
 function writeName(section,id,{name}={},files=DESCRIPTION_FILES,enemyFile=ENEMY_NAMES_FILE) {
   const clean=typeof name==='string'?name.trim():'';
   if (!clean||/[\x00-\x1f\x7f\u2028\u2029]/.test(clean)) throw new Error('invalid name');
@@ -622,4 +655,4 @@ function writeAugmentSynergies(augmentId,{synergies}={},file=LAB_SYNERGIES_FILE)
   writeLabSynergiesFile(data,file);
   return {id:augmentId,synergies:cleanIds,custom:data.custom,assign:data.assign};
 }
-module.exports={writeName,writeDescription,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};
+module.exports={writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};
