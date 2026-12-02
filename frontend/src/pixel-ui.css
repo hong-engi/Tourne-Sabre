@@ -41,6 +41,7 @@
 .skill-slot { --px: 2px; --frame: var(--state-color); }
 .skill-cooldown { --frame: #3b4a5c; }
 .skill-paused { --frame: #46574e; }
+.skill-slot.skill-mastered { --frame: var(--skill-gold); }
 .skill-ready { animation: none; }
 .skill-active { --hi: #fff3c440; }
 .skill-slot kbd, .join-form .loadout-slot kbd { border: 0; background: var(--state-color, #82d9ba); color: #08141c; font: 10px/15px var(--font-pixel-sm); }

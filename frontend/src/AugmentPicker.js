@@ -1,6 +1,7 @@
 import React,{useState,useRef,useEffect,useCallback} from 'react';
 import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
+import SkillStars from './SkillStars';
 import SynergyIcon from './synergyArt';
 const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
@@ -194,13 +195,12 @@ function AugmentCard({augment,acquisition,owned,counts,disabled,onClick,showTier
         const def=abilities.get(id);
         const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability;
         const used=showPips?rules.skillUpgrades(owned,id):0;
-        const label=showPips?`${def.name} 강화 ${used}/${rules.SKILL_UPGRADE_MAX}회`:def?.name;
         return <span key={id} className="augment-skill-mark"
           onMouseEnter={e=>hoverSkill(id,e)}
           onMouseLeave={()=>onSkillLeave?.()}
           onClick={e=>triggerSkill(id,e)}>
-          <span className="augment-skill-frame"><SkillIcon id={id}/></span>
-          {showPips&&<span className="augment-skill-pips" role="img" aria-label={label}>{Array.from({length:rules.SKILL_UPGRADE_MAX},(_,i)=><svg key={i} className={`upgrade-gem${i<used?' on':''}`} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1z"/>{i<used&&<rect className="gem-hi" x="1" y="2" width="1" height="1"/>}</svg>)}</span>}
+          <span className={`augment-skill-frame${showPips&&used+1>=rules.SKILL_UPGRADE_MAX?' augment-skill-frame-master-next':''}`}><SkillIcon id={id}/></span>
+          {showPips&&<SkillStars used={used} next/>}
         </span>;
       })}</span>
       {ability&&<span className="augment-skill-label-col"

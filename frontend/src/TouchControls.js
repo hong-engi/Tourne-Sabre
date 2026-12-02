@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import SkillIcon from './SkillIcon';
 import SkillTooltip from './SkillTooltip';
 import ChargePips from './ChargePips';
+import {skillMastered} from './SkillStars';
 const rules=require('./gameRules');
 const abilityDescription=id=>{
   const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
@@ -226,7 +227,7 @@ export function sortByAutoCast(items, autoCast) {
     .map(entry => entry.item);
 }
 
-export default function TouchControls({skills, autoCast, onActivate, onMove, paused, movePaused, moveMode = 'joystick'}) {
+export default function TouchControls({skills, augments, autoCast, onActivate, onMove, paused, movePaused, moveMode = 'joystick'}) {
   const list = skills || [];
   const lastCastRef = useRef({});
 
@@ -254,7 +255,7 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
     const remaining = spec.remaining || 0;
     const state = paused ? 'paused' : spec.active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
     return (
-      <span key={spec.code} className={`touch-skill-tile skill-${state}`} data-state={state} title={`${spec.name} (자동 시전)`} aria-label={`${spec.name} (자동 시전)`} role="img">
+      <span key={spec.code} className={`touch-skill-tile skill-${state}${skillMastered(rules.skillUpgrades(augments, spec.id)) ? ' skill-mastered' : ''}`} data-state={state} title={`${spec.name} (자동 시전)`} aria-label={`${spec.name} (자동 시전)`} role="img">
         <SkillIcon id={spec.icon || spec.id} code={spec.code} />
         {state === 'cooldown' && <span className="touch-skill-count">{Math.ceil(remaining / 1000)}</span>}
       </span>

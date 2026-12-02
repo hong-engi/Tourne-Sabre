@@ -716,7 +716,7 @@ function levelRewards(level) {
 }
 function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.floor(Number(bonus)||0));}
 // Skills an augment upgrades: the skill it requires (or both of a combo's).
-const SKILL_UPGRADE_MAX = 3;
+const SKILL_UPGRADE_MAX = 5;
 function upgradeTargets(a) {
   if (!a||a.learn) return [];
   return [].concat(a.requiresAll||a.requires||[]).filter(id=>SKILLS.some(s=>s.id===id));

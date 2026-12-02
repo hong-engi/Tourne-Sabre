@@ -62,6 +62,17 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-cooldown { --state-color: #758da7; background: #0a121bd6; color: #8794a4; border-color: #3b4a5c; }
 .skill-cooldown .skill-visual { color: #c4d0e0; font: bold 16px/24px monospace; }
 .skill-paused { --state-color: #718079; background: #142027db; color: #8c9a92; border-color: #46574e; }
+:root { --skill-gold: #ffd24a; }
+.skill-stars { --star-on: #9fe3c4; display: flex; justify-content: center; gap: 2px; }
+.skill-star { display: block; width: 7px; height: 7px; fill: #24363c; filter: drop-shadow(1px 1px 0 #000a); }
+.skill-star.on { fill: var(--star-on); }
+.skill-star.next { animation: skill-star-next 1s steps(2,end) infinite; }
+.skill-stars-mastered .skill-star { fill: var(--skill-gold); }
+.skill-stars-master-next .skill-star { animation: skill-star-master-next 1s steps(2,end) infinite; }
+@keyframes skill-star-next { 50% { fill: var(--star-on); opacity: .55; } }
+@keyframes skill-star-master-next { 50% { fill: var(--skill-gold); } }
+.skill-slot .skill-stars { position: absolute; top: 4px; left: 0; right: 0; pointer-events: none; }
+.touch-skill-tile.skill-mastered { border-color: var(--skill-gold); }
 .skill-timer-track { position: absolute; bottom: 3px; left: 4px; right: 4px; height: 2px; background: #0007; }
 .skill-timer-track > span { display: block; height: 100%; background: var(--state-color); transition: width .1s linear; }
 .skill-tooltip { display: none; position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: min(250px, 72vw); padding: 9px 11px; border: 1px solid #91b4a0; background: #09151df5; color: #e3efe4; box-shadow: 0 5px 18px #000b; font: 12px/1.5 system-ui, sans-serif; text-align: left; white-space: normal; pointer-events: none; }

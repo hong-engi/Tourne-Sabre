@@ -2,6 +2,7 @@ import React from 'react';
 import SkillIcon from './SkillIcon';
 import SkillTooltip from './SkillTooltip';
 import ChargePips from './ChargePips';
+import SkillStars,{skillMastered} from './SkillStars';
 const rules=require('./gameRules');
 const abilityDescription=id=>{
   const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
@@ -46,7 +47,7 @@ export function BonusSkillBar({bonusSkills,paused}){
 
 // Skills are passive tiles. Spell buttons remain available for manual casting
 // while enabled auto-cast spells are marked directly on their slot.
-export default function SkillBar({skills,bonusSkills,onActivate,paused,autoCast}){
+export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,autoCast}){
   const list=skills||[];
   const main=list.filter(s=>!s.spell),spells=list.filter(s=>s.spell);
   return <div className="skill-bar-stack">
@@ -55,7 +56,9 @@ export default function SkillBar({skills,bonusSkills,onActivate,paused,autoCast}
     {main.map(spec=>{
       const v=slotView(spec,paused),tooltipId=`skill-tooltip-${spec.code}`;
       const label=v.state==='paused'?'일시 정지':v.state==='active'?'발동 중':v.state==='cooldown'?'재사용 대기':'자동 시전 대기';
-      return <div key={spec.code} className={`skill-slot skill-${v.state} skill-auto-only`} data-state={v.state} role="group" tabIndex={0} aria-label={`${spec.name} (자동 시전)`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
+      const upgrades=rules.skillUpgrades(augments,spec.id);
+      return <div key={spec.code} className={`skill-slot skill-${v.state} skill-auto-only${skillMastered(upgrades)?' skill-mastered':''}`} data-state={v.state} role="group" tabIndex={0} aria-label={`${spec.name} (자동 시전)`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
+        {upgrades>0&&<SkillStars used={upgrades}/>}
         <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{v.state==='cooldown'&&<span className="skill-cooldown-count">{v.timer}</span>}</span>
         <span className="skill-name">{spec.name}</span>
         <span id={`skill-status-${spec.code}`} className="skill-state-label">{label}</span>

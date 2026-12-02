@@ -223,10 +223,10 @@
 .augment-skill-hint { font-size:12px; color:#8ea69a; }
 .augment-card-head { display:flex; margin-top:0; }
 .augment-card-head .augment-card-name { margin:0; min-width:0; }
-.augment-skill-pips { display:flex; gap:3px; }
-.upgrade-gem { width:9px; height:9px; fill:#0a141a; stroke:#5d7a72; stroke-width:.35; }
-.upgrade-gem.on { fill:var(--tier-color); stroke:none; }
-.upgrade-gem .gem-hi { fill:#fff; opacity:.75; stroke:none; }
+.augment-skill-mark .skill-stars { --star-on:var(--tier-color); gap:3px; }
+.augment-skill-mark .skill-star { width:11px; height:11px; }
+.augment-skill-frame.augment-skill-frame-master-next { animation:skill-frame-master-next 1s steps(2,end) infinite; }
+@keyframes skill-frame-master-next { 50% { box-shadow:0 0 0 2px var(--skill-gold), inset 0 0 0 2px #ffffff2a; } }
 
 .augment-choice .augment-reroll { align-self:center; display:grid; place-items:center; width:44px; height:44px; padding:0; }
 .augment-reroll svg { width:22px; height:20px; }

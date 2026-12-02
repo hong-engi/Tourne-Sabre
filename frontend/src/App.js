@@ -305,8 +305,8 @@ export default function App() {
     </div>}
 
     {active && hud && (touchMode
-      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>
-      : <SkillBar skills={hud && hud.skills} bonusSkills={hud && hud.bonusSkills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
+      ? <TouchControls skills={hud && hud.skills} augments={hud && hud.augments} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>
+      : <SkillBar skills={hud && hud.skills} augments={hud && hud.augments} bonusSkills={hud && hud.bonusSkills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
     )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">
       {hud.threat&&<div className="threat-hud" title="레벨에 따라 적이 강해집니다"><span>위협 {hud.threat.level}</span><span>{isPvp ? '주변 최대 레벨 기준' : '내 레벨 기준'}</span></div>}
