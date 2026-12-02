@@ -534,3 +534,25 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-ui .threat-next li { min-width: 0; font-size: 9px; }
 .touch-ui .threat-next-names { overflow: hidden; text-overflow: ellipsis; }
 .touch-ui .combat-hud > .augment-hud { top: calc(112px + env(safe-area-inset-top)); }
+
+/* Desktop skill bar: auto-cast tiles stay compact; manual spells are larger at the right end. */
+.combat-hud .skill-bar { align-items: flex-end; gap: 5px; }
+.combat-hud .skill-bar > .skill-slot, .combat-hud .skill-slot-wrap { flex: none; }
+.combat-hud .skill-auto-only, .combat-hud .skill-slot.skill-autocast { width: 50px; height: 60px; padding: 12px 2px 5px; }
+.combat-hud .skill-auto-only .skill-visual, .combat-hud .skill-autocast .skill-visual { height: 22px; font-size: 16px; line-height: 22px; }
+.combat-hud .skill-auto-only .skill-icon, .combat-hud .skill-autocast .skill-icon { width: 22px; height: 22px; }
+.combat-hud .skill-auto-only .skill-name, .combat-hud .skill-autocast .skill-name { font-size: 9px; }
+.combat-hud .skill-auto-only .skill-detail, .combat-hud .skill-autocast .skill-detail { font-size: 8px; min-height: 9px; line-height: 9px; }
+.combat-hud .skill-auto-only .skill-cooldown-count, .combat-hud .skill-autocast .skill-cooldown-count { font-size: 12px; }
+.combat-hud .skill-manual-first { margin-left: 12px; }
+.combat-hud .skill-manual-wrap > .skill-slot { width: 76px; height: 92px; padding: 20px 4px 7px; }
+.combat-hud .skill-manual-wrap .skill-visual { height: 40px; font-size: 28px; line-height: 40px; }
+.combat-hud .skill-manual-wrap .skill-icon { width: 40px; height: 40px; }
+.combat-hud .skill-manual-wrap .skill-name { font-size: 11px; line-height: 14px; }
+.combat-hud .skill-manual-wrap kbd { top: 3px; left: 4px; width: 18px; height: 18px; font-size: 12px; line-height: 18px; }
+.combat-hud .skill-manual-wrap .skill-cooldown-count { font-size: 18px; }
+@media(max-width: 540px) {
+  .combat-hud .skill-manual-wrap > .skill-slot { width: 64px; height: 80px; padding-top: 18px; }
+  .combat-hud .skill-manual-wrap .skill-visual { height: 32px; line-height: 32px; }
+  .combat-hud .skill-manual-wrap .skill-icon { width: 32px; height: 32px; }
+}
