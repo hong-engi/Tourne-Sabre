@@ -245,6 +245,33 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-joystick-active .touch-joystick-knob {
   box-shadow: 0 0 16px #82d9baaa, 0 4px 12px #050b10aa;
 }
+.touch-follow-target {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  border: 2px solid #a8f0d4cc;
+  background: #82d9ba1a;
+  box-shadow: 0 0 14px #82d9ba44;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  will-change: transform;
+  transition: opacity .1s;
+}
+.touch-follow-active .touch-follow-target { opacity: 1; }
+.touch-follow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e6fff4;
+  box-shadow: 0 0 8px #82d9ba;
+}
 
 .touch-skill-pad {
   position: absolute;
@@ -280,6 +307,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   overflow: visible;
   cursor: pointer;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .touch-skill-btn.skill-spell { --state-color: #9fd8ff; width: 52px; height: 52px; border-radius: 50%; }
 .touch-skill-btn.skill-ready { box-shadow: 0 4px 12px #050b1088, inset 0 0 14px #82d9ba1a; }

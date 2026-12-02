@@ -27,7 +27,20 @@ export function SpellAutoToggle({enabled, onChange}) {
   </button>;
 }
 
-export default function SettingsMenu({easy, onEasyChange, controlMode, onControlModeChange, spellAuto, onSpellAutoChange}) {
+export function TouchMoveSelector({mode, onChange}) {
+  if (!onChange) return null;
+  return <div className="settings-row">
+    <span className="settings-label" id="settings-touch-move-label">터치 이동</span>
+    <div className="settings-segment" role="radiogroup" aria-labelledby="settings-touch-move-label">
+      {[['joystick', '조이스틱'], ['follow', '터치 위치']].map(([value, label]) =>
+        <button key={value} type="button" role="radio" aria-checked={mode === value}
+          className={`settings-option${mode === value ? ' settings-option-on' : ''}`}
+          onClick={() => onChange(value)}>{label}</button>)}
+    </div>
+  </div>;
+}
+
+export default function SettingsMenu({easy, onEasyChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -61,6 +74,7 @@ export default function SettingsMenu({easy, onEasyChange, controlMode, onControl
               onClick={() => onControlModeChange(value)}>{label}</button>)}
         </div>
       </div>
+      {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
     </div>}
   </div>;
 }

@@ -11,6 +11,8 @@ const abilityDescription=id=>{
 const MAX_RADIUS = 44;
 const DEADZONE = 0.14;
 const FULL_AT = 0.85;
+const FOLLOW_MAX_RADIUS = 48;
+const FOLLOW_DEADZONE = 0.25;
 
 export function computeJoystickVector(dx, dy, maxRadius = MAX_RADIUS, deadzone = DEADZONE) {
   const dist = Math.hypot(dx, dy);
@@ -138,6 +140,97 @@ export function TouchJoystick({disabled, onMove}) {
   );
 }
 
+export function TouchFollow({disabled, onMove}) {
+  const zoneRef = useRef(null);
+  const targetRef = useRef(null);
+  const pointerIdRef = useRef(null);
+  const onMoveRef = useRef(onMove);
+  onMoveRef.current = onMove;
+  const [active, setActive] = useState(false);
+
+  const reset = () => {
+    pointerIdRef.current = null;
+    setActive(false);
+    if (targetRef.current) {
+      targetRef.current.style.transform = 'translate3d(-9999px, -9999px, 0)';
+    }
+    onMoveRef.current(0, 0);
+  };
+
+  const steer = (clientX, clientY) => {
+    const zone = zoneRef.current;
+    const rect = zone && zone.getBoundingClientRect();
+    const cx = rect && rect.width > 0 ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const cy = rect && rect.height > 0 ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    const vec = computeJoystickVector(clientX - cx, clientY - cy, FOLLOW_MAX_RADIUS, FOLLOW_DEADZONE);
+    if (targetRef.current && rect) {
+      const tx = clientX - rect.left;
+      const ty = clientY - rect.top;
+      targetRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+    }
+    onMoveRef.current(vec.x, vec.y);
+  };
+
+  useEffect(() => {
+    if (disabled) reset();
+  }, [disabled]);
+
+  useEffect(() => {
+    const move = event => {
+      if (pointerIdRef.current === null || event.pointerId !== pointerIdRef.current) return;
+      if (event.cancelable) event.preventDefault();
+      steer(event.clientX, event.clientY);
+    };
+    const end = event => {
+      if (pointerIdRef.current === null || event.pointerId !== pointerIdRef.current) return;
+      reset();
+    };
+    const blur = () => {
+      if (pointerIdRef.current !== null) reset();
+    };
+    window.addEventListener('pointermove', move, {passive: false});
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      window.removeEventListener('blur', blur);
+      onMoveRef.current(0, 0);
+    };
+  }, []);
+
+  const handlePointerDown = event => {
+    if (disabled) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (pointerIdRef.current !== null) return;
+    if (event.cancelable) event.preventDefault();
+    pointerIdRef.current = event.pointerId;
+    setActive(true);
+    try {
+      zoneRef.current?.setPointerCapture?.(event.pointerId);
+    } catch (_) {
+      // Ignore if pointer capture is unavailable (e.g. synthetic test events).
+    }
+    steer(event.clientX, event.clientY);
+  };
+
+  return (
+    <div
+      ref={zoneRef}
+      className={`touch-joystick-zone touch-follow-zone${active ? ' touch-follow-active' : ''}${disabled ? ' touch-joystick-disabled' : ''}`}
+      role="application"
+      aria-label="터치 위치 이동"
+      onPointerDown={handlePointerDown}
+    >
+      <div ref={targetRef} className="touch-follow-target" aria-hidden="true">
+        <span className="touch-follow-dot" />
+      </div>
+    </div>
+  );
+}
+
 export function sortByAutoCast(items, autoCast) {
   if (!autoCast) return items;
   return items
@@ -146,7 +239,7 @@ export function sortByAutoCast(items, autoCast) {
     .map(entry => entry.item);
 }
 
-export default function TouchControls({skills, autoCast, onActivate, onMove, paused, movePaused}) {
+export default function TouchControls({skills, autoCast, onActivate, onMove, paused, movePaused, moveMode = 'joystick'}) {
   const list = skills || [];
   const lastCastRef = useRef({});
 
@@ -243,7 +336,9 @@ export default function TouchControls({skills, autoCast, onActivate, onMove, pau
 
   return (
     <div className="touch-controls">
-      <TouchJoystick disabled={!!movePaused} onMove={onMove} />
+      {moveMode === 'follow'
+        ? <TouchFollow disabled={!!movePaused} onMove={onMove} />
+        : <TouchJoystick disabled={!!movePaused} onMove={onMove} />}
       <section className="touch-skill-pad" aria-label="전투 스킬">
         <div className="touch-skill-row touch-spell-row" aria-label="주문">{spells.map(spec => (
           <span key={spec.code} className="touch-spell-wrap">

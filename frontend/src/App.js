@@ -78,6 +78,10 @@ const CONTROL_KEY = 'tourne-sabre-control-mode';
 function loadControlMode() {
   try { const v = window.localStorage.getItem(CONTROL_KEY); return v === 'touch' || v === 'keyboard' ? v : null; } catch (e) { return null; }
 }
+const TOUCH_MOVE_KEY = 'tourne-sabre-touch-move-mode';
+function loadTouchMoveMode() {
+  try { const v = window.localStorage.getItem(TOUCH_MOVE_KEY); return v === 'follow' ? 'follow' : 'joystick'; } catch (e) { return 'joystick'; }
+}
 
 function getHudDerived(hud, memo, moveHint) {
   const level = hud ? hud.lv : 1;
@@ -116,11 +120,17 @@ export default function App() {
   const [memo, setMemo] = useState(null);
   const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
+  const [touchMoveMode, setTouchMoveModeState] = useState(loadTouchMoveMode);
   const [easy, setEasyState] = useState(loadEasy);
   const setEasy = useCallback(on => { setEasyState(on); saveEasy(on); }, []);
   const setControlMode = useCallback(mode => {
     setTouchOverride(mode === 'touch');
     try { window.localStorage.setItem(CONTROL_KEY, mode); } catch (e) { /* private mode */ }
+  }, []);
+  const setTouchMoveMode = useCallback(mode => {
+    const next = mode === 'follow' ? 'follow' : 'joystick';
+    setTouchMoveModeState(next);
+    try { window.localStorage.setItem(TOUCH_MOVE_KEY, next); } catch (e) { /* private mode */ }
   }, []);
   const touchMode = touchOverride !== null ? touchOverride : detectedTouch;
 
@@ -245,6 +255,7 @@ export default function App() {
     {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       <SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+        touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
       <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
       {lastRun && <h1 id="lobby-title">Reign Ended</h1>}
@@ -294,7 +305,7 @@ export default function App() {
     </div>}
 
     {active && hud && (touchMode
-      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} onMove={onJoystickMove} onActivate={activateSkill}/>
+      ? <TouchControls skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>
       : <SkillBar skills={hud && hud.skills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
     )}
     {active && hud && <section className="experience-dock" aria-label="경험치 상태">
@@ -321,7 +332,7 @@ export default function App() {
     {FEEDBACK_ENABLED && active && hud && !isPvp && <DebugConsole/>}
     {active && hud && memoShown && (
       <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo} onQuit={quitGame}
-        spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
+        spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}/>
     )}
   </main>;
 }
