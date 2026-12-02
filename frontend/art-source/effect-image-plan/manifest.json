@@ -16687,5 +16687,114 @@
     "prompt": "prompts/223-toy-box.txt",
     "reference": "references/223-toy-box.png",
     "status": "미제작"
+  },
+  {
+    "id": "224-electrified-charge-mark",
+    "name": "대전 · 감전 표식",
+    "priority": "B",
+    "asset_type": "icon",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      64,
+      16
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "enemy.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/224-electrified-charge-mark.txt",
+    "reference": "references/224-electrified-charge-mark.png",
+    "reason": "대전 증강이 전기를 입힌 적의 머리 위에 띄우는 작은 번개 표식입니다. 94-magnet-mark·102-summoner-command-mark와 같은 표식 크기이며, 자성(붉은 말굽)·지휘(보라 깃발)와 구별되는 황백색 번개입니다.",
+    "frames_description": [
+      "황백색 번개 한 줄기가 작게 뜬다.",
+      "번개 가장자리가 밝아지고 옆에 불꽃 한 점이 튄다.",
+      "번개가 어두워지며 불꽃이 사라진다.",
+      "번개가 다시 밝아지기 직전의 어두운 상태로 첫 프레임에 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "대전 대상 · 기본 적",
+        "role": "target"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 픽셀 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "대전된 적의 머리 위에 떠 있는 황백색 번개 표식입니다. 94-magnet-mark와 같은 16×16 표식 크기이며 번쩍임만 반복합니다. 글자와 원형 테두리는 그리지 않습니다."
+  },
+  {
+    "id": "225-umbrella-canopy",
+    "name": "우산 아래 · 우산 지붕",
+    "priority": "B",
+    "asset_type": "effect",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/crescent.png"
+    ],
+    "prompt": "prompts/225-umbrella-canopy.txt",
+    "reference": "references/225-umbrella-canopy.png",
+    "reason": "우산 아래 증강이 칼날 비가 내리는 동안 플레이어 위로 펼치는 작은 우산 지붕입니다. 위에서 내려다본 시점에서도 우산으로 읽히는 살 모양 캐노피 한 장을 제작합니다. 떠오르는 움직임과 투명도는 코드가 처리합니다.",
+    "frames_description": [
+      "위에서 내려다본 작은 우산 캐노피 한 개. 살이 중심에서 퍼지고 가장자리가 물결 모양이다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "effects/crescent.png",
+        "label": "청백색 검기 · 색 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 위에 씌우는 위에서 내려다본 우산 캐노피 한 개입니다. 플레이어는 크기 비교용이며 우산만 그립니다. 손잡이는 중심의 작은 꼭지만 보입니다."
   }
 ]
