@@ -14762,5 +14762,184 @@
       }
     ],
     "reference_context": "프로토타입 참고: 아직 몸체가 없어 가장 가까운 기존 디자인을 참고로 씁니다. 철갑 지네왕 테마의 일반 적 머리입니다. 뒤따르는 마디 3개는 기존 지네 마디 그림을 줄여 씁니다."
+  },
+  {
+    "id": "213-energy-drink-can",
+    "name": "에너지 드링크 · 바닥의 캔",
+    "priority": "B",
+    "asset_type": "icon",
+    "frame_size": [
+      20,
+      28
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      80,
+      28
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/213-energy-drink-can.txt",
+    "reference": "references/213-energy-drink-can.png",
+    "reason": "에너지 드링크 증강이 20초마다 근처 바닥에 떨어뜨리는 캔 구슬입니다. 플레이어가 밟고 지나가며 마십니다. 기존 소재에는 음료 캔이 없어 새로 등록하며, 위치와 줍기 판정은 코드가 처리합니다.",
+    "frames_description": [
+      "바닥에 선 에너지 드링크 캔, 반짝임 없음.",
+      "캔 윗부분에 작은 흰 반짝임이 생긴다.",
+      "반짝임이 캔 가운데로 내려온다.",
+      "반짝임이 캔 아랫부분에서 사라진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 반짝임",
+        "role": "style"
+      }
+    ],
+    "reference_context": "바닥에 놓인 에너지 드링크 캔 한 개입니다. 플레이어는 크기 비교용이며 캔만 그립니다. 반짝임이 위에서 아래로 훑고 지나가는 반복입니다."
+  },
+  {
+    "id": "214-buff-roulette-wheel",
+    "name": "랜덤 버프 룰렛 · 작은 룰렛",
+    "priority": "B",
+    "asset_type": "icon",
+    "frame_size": [
+      28,
+      28
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      112,
+      28
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/214-buff-roulette-wheel.txt",
+    "reference": "references/214-buff-roulette-wheel.png",
+    "reason": "랜덤 버프 룰렛 증강이 10초마다 돌릴 때 플레이어 위에 뜨는 작은 룰렛입니다. 기존 effects/wheel.png는 적의 바퀴라 쓰지 않으며, 위치와 결과 표시는 코드가 처리합니다.",
+    "frames_description": [
+      "룰렛이 한 방향으로 놓여 있다.",
+      "룰렛이 약 90도 돌아간다.",
+      "룰렛이 약 180도 돌아간다.",
+      "룰렛이 약 270도 돌아가 첫 프레임으로 이어진다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 픽셀 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 머리 위에 뜨는 작은 룰렛 한 개입니다. 플레이어는 크기 비교용이며 룰렛만 그립니다. 4프레임이 이어져 계속 도는 반복입니다."
+  },
+  {
+    "id": "215-fate-coin-flip",
+    "name": "운명의 동전 · 던져진 동전",
+    "priority": "B",
+    "asset_type": "effect",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      24
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "xp-gem.png",
+      "effects/spark.png"
+    ],
+    "prompt": "prompts/215-fate-coin-flip.txt",
+    "reference": "references/215-fate-coin-flip.png",
+    "reason": "운명의 동전 증강이 10초마다 던지는 금화입니다. 89-coin-burst는 폭발이라 뒤집히는 동작이 없어 새로 등록합니다. 마지막 프레임은 앞면이며, 앞면·뒷면 결과 표시는 코드가 처리합니다.",
+    "frames_description": [
+      "동전이 손에서 떠올라 정면으로 보인다.",
+      "동전이 옆으로 기울어 얇게 보인다.",
+      "동전이 뒤집혀 뒷면이 보인다.",
+      "동전이 다시 얇게 보인다.",
+      "동전이 앞면으로 돌아오며 내려온다.",
+      "동전이 앞면으로 멈추고 작은 반짝임이 인다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 크기 비교",
+        "role": "caster"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "기존 보석 · 금빛 명암",
+        "role": "style"
+      },
+      {
+        "path": "effects/spark.png",
+        "label": "기존 불꽃 · 반짝임",
+        "role": "style"
+      }
+    ],
+    "reference_context": "공중에서 뒤집히는 금화 한 개입니다. 플레이어는 크기 비교용이며 동전만 그립니다. 6프레임을 한 번 재생하고 앞면에서 끝납니다."
   }
 ]

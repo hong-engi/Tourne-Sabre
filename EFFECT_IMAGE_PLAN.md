@@ -282,6 +282,9 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `98-explosive-barrel` | 자폭 배럴 · `explosiveBarrel` | 몸체 | 24×32 · 정적 | 붉은 띠·위험 표시·뚜껑 폭약통, 폭발은 05-bomb-explosion 재사용 |
 | `99-invuln-bell` | 무적의 종 · `invulnBell` | 몸체 | 28×32 · 5프레임 1회 (140×32) | 받침대 위 밝은 황동 아군 종, 타격 시 짧은 울림. 적 bell.png·resobell.png와 다르게 그림 |
 | `100-jump-pad` | 점프대·거대화 패드 · `jumpPad` `giantPad` | 몸체 | 40×40 · 4열×2행 8프레임 반복 (160×80) | 행: 점프대(청록) / 거대화 패드(노랑), 쉐브론 맥동 |
+| `213-energy-drink-can` | 에너지 드링크 · `energyDrink` | 아이콘 | 20×28 · 4프레임 반복 (80×28) | 바닥에 떨어지는 음료 캔 구슬, 반짝임이 위에서 아래로 훑음 |
+| `214-buff-roulette-wheel` | 랜덤 버프 룰렛 · `buffRoulette` | 아이콘 | 28×28 · 4프레임 반복 (112×28) | 플레이어 위에 뜨는 네 칸 룰렛, 적 `effects/wheel.png`와 별개 |
+| `215-fate-coin-flip` | 운명의 동전 · `fateCoin` | 이펙트 | 24×24 · 6프레임 1회 (144×24) | 공중에서 뒤집히는 금화, 앞면으로 끝남. `89-coin-burst`(폭발)와 별개 |
 
 새 제작 없이 기존 소재를 재사용하는 항목:
 
@@ -318,6 +321,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 디스코볼 · `discoBall`: 선형 구역으로 처리합니다.
 - 폭주 열차 · `runawayTrain`, 음속 폭발 · `sonicBlast`, 원소술사 · `elementalist`, 가속 구역 · `accelZone`: 원형 구역과 정원 구역을 사용합니다.
 - 신의 쳐내기 · `godParry`: 기존 튕겨내기 적중 표식을 사용합니다.
+- 미니 나 · `miniMe`, 혼돈의 검 · `chaosBlade`: 크기를 줄인 기존 사브르 칼날을 씁니다. 미니 게임 · `ringMiniGame`: 코드로 그린 고리(giantPad 방식)입니다. 부메랑 공중 정지 · `boomerangHover`, 칼날 회오리 연계 · `comboBoomerangSaw`: 코드 원·소용돌이 구역으로 그립니다. 고양이 소환 · `catSpirit`: `41-cat-paw-slam`을 작게 그립니다. 그림자 군단 · `shadowLegion`: `30-soul-doll`을 사용합니다. 거대 보석 · `giantGem`: `pixel/xp-gem.png`를 키워 씁니다. 돌진 베기 잔상 · `dashPathEcho`: `skills/afterimage.png`를 사용합니다. 보스 변신 · `bossTransform`, 적 축소기 · `enemyShrinker`, 도깨비 방망이 · `goblinClub`, 피의 복권 · `bloodLottery`: 기존 크기 변화·밀치기·적중 표시만 씁니다.
 - 복사 붙여넣기 · `copyPaste`: 30번 영혼 인형을 사용합니다.
 - 공포의 시선 · `fearGaze`, 시간 순환 · `timeLoop`, 속도 전환 · `speedSwitch`, 춤추는 시간 · `danceTime`, 순간이동 타격 · `teleportStrike`: 코드로 그리거나 지금은 별도 그림이 없습니다.
 - 허수아비 파티 · `scarecrowParty`: 기존 분신 기사를 사용합니다.
