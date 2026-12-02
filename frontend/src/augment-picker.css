@@ -19,7 +19,19 @@
 
 .augment-panel { width:min(900px,100%); max-height:92dvh; overflow:auto; padding:21px 24px 24px; background:#0f1d24; --frame:#5b8170; scrollbar-color:#5b8170 #0b151a; }
 .augment-header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:21px; padding-bottom:15px;
-  background:linear-gradient(90deg,#5b817055 50%,transparent 0) bottom/6px 3px repeat-x; }
+  background:linear-gradient(90deg,var(--panel-rule,#5b817055) 50%,transparent 0) bottom/6px 3px repeat-x; }
+.augment-panel-silver, .augment-panel-gold, .augment-panel-prismatic { --frame:var(--tier-color); --panel-rule:color-mix(in srgb,var(--tier-color) 45%,transparent);
+  scrollbar-color:var(--tier-color) #0b151a; }
+.augment-panel-gold { background:#16201d; }
+.augment-panel-prismatic { background-color:#141c2a;
+  background-image:repeating-conic-gradient(#d6a2ff0d 0 25%,transparent 0 50%); background-size:calc(2*var(--px)) calc(2*var(--px)); }
+/* border-image instead of the cards' ::before ring: the panel scrolls, and an
+   absolutely positioned ring would scroll away with its content. */
+.augment-panel-transcendent { --frame:transparent; --panel-rule:#ffffff55; scrollbar-color:#fff #0b151a;
+  border:calc(2*var(--px)) solid transparent;
+  border-image:repeating-linear-gradient(45deg,#ff5a5a 0 calc(4*var(--px)),#ffa64d 0 calc(8*var(--px)),#ffe95a 0 calc(12*var(--px)),
+    #6be36b 0 calc(16*var(--px)),#5ad2ff 0 calc(20*var(--px)),#5a7bff 0 calc(24*var(--px)),#b45aff 0 calc(28*var(--px))) 1;
+  box-shadow:inset 0 0 0 var(--px) #fff6,inset calc(2*var(--px)) calc(2*var(--px)) 0 var(--hi),inset calc(-2*var(--px)) calc(-2*var(--px)) 0 var(--lo); }
 .augment-header h2 { display:flex; align-items:center; gap:12px; margin:0 0 9px; font-size:24px; font-weight:700; line-height:1; color:#f1f4dd; text-shadow:var(--px) var(--px) 0 var(--ink); }
 .augment-header p { margin:0; font-size:12px; color:#9cb3a7; }
 .augment-tier-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 9px 4px; font-size:12px; font-weight:700; text-shadow:none;
