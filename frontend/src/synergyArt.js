@@ -11,6 +11,11 @@ import chronomancer from './assets/pixel/synergies/65-synergy-chronomancer.png';
 import resolve from './assets/pixel/synergies/67-synergy-resolve.png';
 import immortal from './assets/pixel/synergies/68-synergy-immortal.png';
 import dominator from './assets/pixel/synergies/130-synergy-dominator-pixel-redraw.png';
+import gambler from './assets/pixel/synergies/216-synergy-gambler.png';
+import toy from './assets/pixel/synergies/217-synergy-toy.png';
+import anomaly from './assets/pixel/synergies/218-synergy-anomaly.png';
+import cartoon from './assets/pixel/synergies/219-synergy-cartoon.png';
+import stacking from './assets/pixel/synergies/220-synergy-stacking.png';
 
 const synergyArt = {
   crit,
@@ -25,6 +30,11 @@ const synergyArt = {
   resolve,
   immortal,
   dominator,
+  gambler,
+  toy,
+  anomaly,
+  cartoon,
+  stacking,
 };
 
 export default function SynergyIcon({id,className=''}){

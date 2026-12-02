@@ -58,13 +58,9 @@ const methods={
     const own=mod.own,id=String(player._id);
     let factor=1;
     if (!ctx.sword) return factor;
-    if (own.eraOfIaido) {
-      const v=V.eraOfIaido,idle=now-(sk.swordHit29??-Infinity)>=v.idleMs;
-      sk.swordHit29=now;
-      if (ctx.main&&idle) {
-        const d=near(e,player)||1;
-        this.addZone(this.ctxAt(player,id,sk,mod,now,null,(e.x-player.x)/d,(e.y-player.y)/d),'eraOfIaido',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'eraIaido'},{aug:true});
-      }
+    if (own.eraOfIaido&&ctx.main&&this.icd(sk,'eraOfIaido',V.eraOfIaido.intervalMs,now)) {
+      const v=V.eraOfIaido,d=near(e,player)||1;
+      this.addZone(this.ctxAt(player,id,sk,mod,now,null,(e.x-player.x)/d,(e.y-player.y)/d),'eraOfIaido',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'eraIaido'},{aug:true});
     }
     if (own.vortexEye&&e.vortexUntil>now&&e.vortexBy===id&&!(ctx.skill&&ctx.skill.whirl)) {factor*=1+V.vortexEye.damage;e.vortexUntil=0;}
     if (own.perfectFinale&&e.tier==='boss'&&!e.finaleUsed&&e.hp<=e.hpmax*V.perfectFinale.hpBelow) {

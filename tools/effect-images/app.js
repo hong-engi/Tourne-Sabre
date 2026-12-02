@@ -8,10 +8,10 @@
     detail: byId('detail'), name: byId('item-name'), reason: byId('item-reason'),
     priority: byId('priority-badge'), mode: byId('mode-label'), status: byId('status-label'),
     frameSize: byId('frame-size'), frameCount: byId('frame-count'), gridSize: byId('grid-size'),
-    sheetSize: byId('sheet-size'), duration: byId('duration'), image: byId('reference-image'), imageView: byId('image-view'),
+    sheetSize: byId('sheet-size'), duration: byId('duration'), referencePanel: byId('reference-panel'), image: byId('reference-image'), imageView: byId('image-view'),
     imageLoading: byId('image-loading'), copyImage: byId('copy-image'), copyPrompt: byId('copy-prompt'),
     originalPanel: byId('original-panel'), originalDownload: byId('original-download'), originalView: byId('original-view'),
-    originalImage: byId('original-image'), originalLoading: byId('original-loading'), copyOriginal: byId('copy-original'),
+    originalImage: byId('original-image'), originalLoading: byId('original-loading'), copyOriginal: byId('copy-original'), originalNote: byId('original-note'),
     copyPromptQuick: byId('copy-prompt-quick'),
     prompt: byId('prompt-text'), promptFilename: byId('prompt-filename'), imageDownload: byId('image-download'),
     promptDownload: byId('prompt-download'),
@@ -47,7 +47,7 @@
   }
   function updateCopyButtons() {
     const item = currentItem();
-    elements.copyImage.disabled = !item || imageBusy || imageReadyId !== selectedId;
+    elements.copyImage.disabled = !item || item.attach_reference === false || imageBusy || imageReadyId !== selectedId;
     elements.copyOriginal.disabled = !item || imageBusy || !item.animation_source || originalReadyId !== selectedId;
     elements.copyPrompt.disabled = !item || textBusy || !elements.prompt.value;
     elements.copyPromptQuick.disabled = elements.copyPrompt.disabled;
@@ -212,15 +212,27 @@
     elements.prompt.value = typeof item.prompt_text === 'string' ? item.prompt_text : '';
     elements.promptFilename.textContent = `prompts/${item.id}.txt`;
     elements.promptDownload.href = `/prompts/${encodeURIComponent(item.id)}.txt`;
+    const hideReference = item.attach_reference === false;
+    elements.referencePanel.hidden = hideReference;
     elements.imageDownload.href = `/references/${encodeURIComponent(item.id)}.png`;
     elements.imageView.href = elements.imageDownload.href;
     elements.image.alt = `${item.name} 제작 레퍼런스 PNG`;
     elements.image.hidden = true;
-    elements.imageLoading.hidden = false;
+    elements.imageLoading.hidden = hideReference;
     elements.imageLoading.textContent = '레퍼런스 불러오는 중…';
-    elements.image.src = `/references/${encodeURIComponent(item.id)}.png`;
+    if (hideReference) elements.image.removeAttribute('src');
+    else elements.image.src = `/references/${encodeURIComponent(item.id)}.png`;
     const originalUrl = `/originals/${encodeURIComponent(item.id)}.png`;
     elements.originalPanel.hidden = !item.animation_source;
+    if (elements.originalNote) {
+      if (hideReference) {
+        elements.originalNote.textContent = '이 원본 이미지 1장만 첨부하세요. 다른 캐릭터 참고 그림은 첨부하지 않습니다.';
+      } else if (item.attach_order === 'original-first') {
+        elements.originalNote.textContent = '이 원본을 먼저(1번) 첨부하고, 참고 그림을 두 번째(2번)로 첨부하세요.';
+      } else {
+        elements.originalNote.textContent = '참고 그림 다음에 이 원본을 첨부하세요.';
+      }
+    }
     elements.originalImage.hidden = true;
     elements.originalLoading.hidden = !item.animation_source;
     elements.originalLoading.textContent = '일러스트 원본 불러오는 중…';

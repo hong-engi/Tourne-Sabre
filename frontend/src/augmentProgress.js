@@ -4,14 +4,14 @@ const number = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 2});
 export const percent = ratio => `${number.format(ratio * 100)}%`;
 const bonus = (label, ratio) => `${label} ${ratio > 0 ? '+' : ''}${percent(ratio)}`;
 const stacks = count => `${number.format(count)}스택`;
-const stackBonus = (label, count, perStack) => `${bonus(label, count * perStack)} · ${stacks(count)}`;
+const stackBonus = (label, count, perStack) => bonus(label, count * perStack);
 const liveCount = (timers, now) => timers?.filter(until => until > now).length || 0;
 
 const serverLabels = {
   persistentAim: value => bonus('검 치명타 확률', value),
   risingFervor: count => stackBonus('주는 피해', count, V.risingFervor.damagePerStack),
   doubleOrNothing: value => bonus('검 피해', value),
-  bossPunch: count => `공격력의 ${percent(count * V.bossPunch.power)} 추가 피해 · ${stacks(count)}`,
+  bossPunch: stacks,
   eraserSword: count => stackBonus('검 피해', count, V.eraserSword.damage),
   zigzagRun: count => stackBonus('회피율', count, V.zigzagRun.dodge),
   bloodFuelOverdrive: count => stackBonus('주는 피해', count, V.bloodFuelOverdrive.damage),
@@ -19,7 +19,6 @@ const serverLabels = {
   parryPayback: value => `막아 낸 피해 ${number.format(value)}`,
   returnStrike: value => bonus('다음 검 적중 피해', value),
   shockAbsorb: value => `저장 피해 ${number.format(value)}`,
-  shieldCarry: value => `이월 보호막 ${number.format(value)}`,
   shieldRetort: value => `막아 낸 피해 ${number.format(value)}`,
   dawnForge: value => `저장 피해 ${number.format(value)}`,
   damagePiggyBank: value => `폭발 피해 공격력의 ${percent(value)}`,
@@ -45,7 +44,7 @@ const localLabels = {
   top: s => bonus('검 회전 속도와 공격 피해', (s.topCharge || 0) * V.top.bonus),
   snowballSword: s => bonus('검 크기', s.snowball || 0),
   antennaBlade: s => bonus('검 길이', s.antenna || 0),
-  bladeHone: s => `${bonus('보스 처치로 늘어난 검 길이', (s.honeBossKills || 0) * V.bladeHone.perBoss)} · 보스 ${s.honeBossKills || 0}회 처치`,
+  bladeHone: s => bonus('보스 처치로 늘어난 검 길이', (s.honeBossKills || 0) * V.bladeHone.perBoss),
   growingTwinBlades: (s, now) => `추가 검 ${liveCount(s.growTwin, now)}자루`,
   diceSword: (s, now) => `추가 검 ${s.dice?.until > now ? s.dice.count : 0}자루`,
   creatorGift: (s, now, {silverCount}) => `${bonus('주는 피해', silverCount * V.creatorGift.damagePerSilver)} · ${bonus('검 회전 속도', silverCount * V.creatorGift.spinPerSilver)}`,

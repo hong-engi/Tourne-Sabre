@@ -29,7 +29,7 @@ const methods={
   batch25Fx(ctx,skill,fx){
     const {mod,sk,now}=ctx,own=mod.own;
     if (ctx.source||ctx.copy) return fx;
-    if (skill==='iaido'&&own.quietSheath&&now-(sk.lastHitAt||-Infinity)>=V.quietSheath.idleMs) ctx.base*=1+V.quietSheath.damage;
+    if (skill==='iaido'&&own.quietSheath&&now-(sk.hurtAt??-Infinity)>=V.quietSheath.idleMs) ctx.base*=1+V.quietSheath.damage;
     if (skill==='needleRain'&&own.needleDownpour) {
       sk.downpour=(sk.downpour||0)+1;
       if (sk.downpour%V.needleDownpour.casts===0) {
@@ -60,7 +60,7 @@ const methods={
       const isLast=own.xQ07&&i===total-1,isSpecial=specialSet.has(i);
       let pwr=(isLast?1.5:v.power)*dmgMult;
       if (isSpecial) pwr*=V.russianNeedles.specialDamage;
-      const fx={shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:Math.round(pwr*1000)/1000,warn:true,tag:'meteorSword',red:isLast};
+      const fx={shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:Math.round(pwr*1000)/1000,warn:true,tag:'needleDownpour',red:isLast};
       if (isSpecial) fx.status={stun:V.russianNeedles.stunMs};
       this.addZone(ctx,'needleRain',fx,{aug:true,downpour:true,needleKey:`dp${i}`,x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d,cap});
     }
@@ -76,15 +76,14 @@ const methods={
     }
     sk.thread=bound;
   },
-  // After the owner damaged an enemy: 실 꿰기 shares it, 고요한 칼집 notes the hit.
+  // After the owner damaged an enemy: 실 꿰기 shares it.
   batch25Hit(e,credit,mod,info,now,amount){
     const own=mod.own;
-    if (!own.threadBind&&!own.quietSheath) return;
+    if (!own.threadBind) return;
     const attacker=this.playerInfo.get(credit);
     if (!attacker) return;
     const sk=this.sk(this.combatState(credit,attacker.lv||1));
-    if (own.quietSheath) sk.lastHitAt=now;
-    if (!own.threadBind||(info.flags&&info.flags.aug==='threadBind')||!sk.thread||!(amount>0)) return;
+    if ((info.flags&&info.flags.aug==='threadBind')||!sk.thread||!(amount>0)) return;
     if (!sk.thread.some(b=>b.id===e.id&&b.until>now)) return;
     const share=Math.max(1,Math.round(amount*V.threadBind.share));
     for (const b of sk.thread) {
@@ -95,8 +94,8 @@ const methods={
   },
   // 반격 발도: an attack during the 발도 windup is blocked and the slash goes off at its source.
   batch25Incoming(p,id,sk,mod,ev,now){
-    const scale=mod.own.iaidoCounter?V.iaidoCounter.damageScale:mod.own.sheathStillness?V.sheathStillness.damageScale:0;
-    if (!scale||!(ev.amount>0)) return false;
+    if ((!mod.own.iaidoCounter&&!mod.own.sheathStillness)||!(ev.amount>0)) return false;
+    const scale=(mod.own.iaidoCounter?V.iaidoCounter.damageScale:1)*(mod.own.sheathStillness?V.sheathStillness.damageScale:1);
     const cut=this.zones.find(z=>z.owner===id&&z.skill==='iaido'&&!z.tag&&!z.aug&&!z.copy&&!z.source&&!z.countered&&z.ticksLeft>0&&now<z.armAt);
     if (!cut) return false;
     const type=String(ev.source||'').split(':')[0];
@@ -104,7 +103,12 @@ const methods={
     const pool=foes.filter(e=>e.type===type);
     const t=(pool.length?pool:foes).sort((a,b)=>near(a,p)-near(b,p))[0];
     const angle=t?Math.atan2(t.y-cut.y,t.x-cut.x):cut.angle;
-    for (const z of this.zones) if (z.owner===id&&z.skill==='iaido'&&z.born===cut.born&&!z.aug&&!z.source&&z.shape==='line') z.angle=angle;
+    for (const z of this.zones) if (z.owner===id&&z.skill==='iaido'&&z.born===cut.born&&!z.source) {
+      if (!z.aug&&z.shape==='line') z.angle=angle;
+      if (z.tag==='scorch') {z.armAt=now;z.nextAt=now;}
+      else if (z.tag==='iaidoTrail') {const step=z.every||500;z.armAt=now+step;z.nextAt=now+step;}
+      else if (z.tag==='slowField') z.until=now;
+    }
     cut.countered=true;
     cut.power*=scale;
     cut.armAt=now;cut.nextAt=now;cut.until=Math.max(cut.until,now+300);

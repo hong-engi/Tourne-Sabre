@@ -1,0 +1,168 @@
+[
+  {
+    "id": "304-needle-downpour-pixel-redraw",
+    "name": "바늘 폭우 · 낙하 바늘 픽셀 재제작",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      24,
+      32
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 550,
+    "sheet_size": [
+      144,
+      32
+    ],
+    "source_request_size": [
+      144,
+      32
+    ],
+    "sources": [
+      "backend/src/game/batch25.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/31-meteor-sword-fall.png",
+      "skills/needle-rain.png"
+    ],
+    "reason": "24×32 픽셀 격자에서 가는 바늘과 작은 착지 섬광을 구별하기 쉽게 그렸습니다.",
+    "frames_description": [
+      "높은 곳에 보이는 바늘",
+      "아래로 이동하는 바늘",
+      "착지 직전의 바늘",
+      "청백색 착지 섬광",
+      "양옆으로 퍼지는 파편",
+      "남은 파편"
+    ],
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/31-meteor-sword-fall.png",
+        "label": "기존에 공유한 거대 검 시트",
+        "role": "style"
+      },
+      {
+        "path": "skills/needle-rain.png",
+        "label": "바늘비의 칼날 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "위의 공유 원본에서는 낙하와 착지 순서를 참고합니다. 검의 두께와 충격 규모를 줄여 바늘비의 실루엣으로 그립니다. 기사는 효과의 사용자입니다.",
+    "prompt": "prompts/304-needle-downpour-pixel-redraw.txt",
+    "reference": "references/304-needle-downpour-pixel-redraw.png",
+    "processing": {
+      "output": "processed/304-needle-downpour-pixel-redraw.png",
+      "preview": "previews/304-needle-downpour-pixel-redraw.gif",
+      "frame_size": [
+        24,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        32
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "draw_native_augments.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/304-needle-downpour-pixel-redraw.png",
+      "key": "needleDownpour",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    },
+    "redraw_of": "31-meteor-sword-fall"
+  },
+  {
+    "id": "305-concave-mirror-facet",
+    "name": "오목 거울 · 방패 둘레의 거울 조각",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      32,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      16
+    ],
+    "source_request_size": [
+      32,
+      16
+    ],
+    "sources": [
+      "frontend/src/skillBook.js (xW07)",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "skills/mirror-shield.png",
+      "effects/119-deflect-impact-animation.png"
+    ],
+    "reason": "오목 거울의 실제 투사체 방어 경계 안쪽을 도는 거울 면입니다. 코드가 회전과 배치를 처리합니다.",
+    "frames_description": [
+      "정지 1장. 가운데가 바깥을 향해 휘어진 청백색 유리 조각."
+    ],
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/mirror-shield.png",
+        "label": "거울 방패의 유리 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "투사체 반사 색상",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사는 사용자입니다. 기존 거울 방패의 색과 반사 효과를 참고해 작은 곡면 거울 한 조각을 그립니다.",
+    "prompt": "prompts/305-concave-mirror-facet.txt",
+    "reference": "references/305-concave-mirror-facet.png",
+    "processing": {
+      "output": "processed/305-concave-mirror-facet.png",
+      "preview": "previews/305-concave-mirror-facet.gif",
+      "frame_size": [
+        32,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        16
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "draw_native_augments.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/305-concave-mirror-facet.png",
+      "key": "concaveMirror",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
+  }
+]

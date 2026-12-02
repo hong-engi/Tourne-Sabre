@@ -1,11 +1,11 @@
-import {Player,Item} from './object';
+import {Item} from './object';
 import {map} from './map';
 import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,addBloodiedBladeKills,noteBossKill,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
-const {PLAYER_BASE,AUGMENT_VALS:V,holdBreathLength,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -15,16 +15,6 @@ const CRYSTAL_REACH=3;
 // Let the level-up burst (and any nova damage numbers) land before the picker.
 export const LEVEL_UP_MENU_DELAY=800;
 export const NOVA_MENU_DELAY=LEVEL_UP_MENU_DELAY;
-// True when `me` is the nearest living player to the orb (single-player: always).
-function vacuumOwner(map,me,orb){
-  const d=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y);
-  for(const row of map.playerList||[]){
-    if(!row||row._id===me.id||!(row.hp>0)||row.x==null)continue;
-    const od=Math.hypot(orb.x-row.x,orb.y-row.y);
-    if(od<d||(od===d&&String(row._id)<String(me.id)))return false;
-  }
-  return true;
-}
 function distToSegment(px,py,ax,ay,bx,by){
   const dx=bx-ax,dy=by-ay,lenSq=dx*dx+dy*dy;
   if(lenSq===0)return Math.hypot(px-ax,py-ay);
@@ -80,26 +70,21 @@ export function gainXp(me,xp,now=performance.now()){
       gamble*=hr.loseXp;
     }
   }
-  me.xpup(Math.round(xp*gamble*mod.xpScale*(me.mode==='pvp'?1:mod.pveXpScale)*(easyOn(me)?EASY_MODE.xp:1)));
+  me.xpup(Math.round(xp*gamble*mod.xpScale*mod.pveXpScale*(easyOn(me)?EASY_MODE.xp:1)));
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).
   }
-  if(offerCount(me.lv)<=offers||me.mode==='pvp')return;
+  if(offerCount(me.lv)<=offers)return;
   // Opening the picker covers the arena, so leave the visual cue time to read.
   me.augmentMenuAt=me.augmentMenuAt||now+LEVEL_UP_MENU_DELAY;
 }
-// Opens a scheduled picker and returns whether it pauses this frame. With
-// other players around the picker never pauses, so it does not pop up on its
-// own either: the pending badge waits for the player to open it.
-export function updateAugmentMenu(me,now,shared){
+export function updateAugmentMenu(me,now){
   if(me.augmentMenuAt&&now>=me.augmentMenuAt){
     me.augmentMenuAt=0;
-    if(shared)addEffect('level',me.pos,'증강 선택 가능');
-    else me.augmentMenuOpen=true;
+    me.augmentMenuOpen=true;
   }
-  if(shared&&me.manualPaused)me.manualPaused=false;
-  setSkillPause(me,(!!me.augmentMenuOpen||!!me.manualPaused)&&!shared,now);
+  setSkillPause(me,!!me.augmentMenuOpen||!!me.manualPaused,now);
   return me.augmentPaused;
 }
 export function hitEffect(hit){
@@ -136,12 +121,10 @@ export function holdInBossRing(me,ring){
 export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/30,move=null){
   if(!me)return;
   if(me.dead()){onDeath(me,now);return;}
-  if(updateAugmentMenu(me,now,!!(map.sharedArena&&map.sharedArena(me.id)))){map.sync(me,now);return;}
+  if(updateAugmentMenu(me,now)){map.sync(me,now);return;}
   const mod=modifiers(me.augments);
   const sNow=map.serverNow?map.serverNow():Date.now();
-  const stealthed=(me.stealthUntil||0)>sNow;
-  const bossBuff=(me.bossBuffUntil||0)>sNow;
-  const ghost=stealthed||now<(me.skills.spellUntil.ghost||0)||now<(me.skills.synRunnersHighUntil||0)||!!me.combatState?.ghost;
+  const ghost=now<(me.skills.spellUntil.ghost||0)||now<(me.skills.synRunnersHighUntil||0)||!!me.combatState?.ghost;
   setWorld(map.enemyList,map.skillZones&&map.skillZones.walls);
   let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft),dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
   let length=Math.hypot(dx,dy),power=1;
@@ -160,7 +143,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(length){
     dx/=length;dy/=length;
     const chronoMove=mod.synergy?.chronomancer>=9&&now<(me.skills.synChronoUntil||0)?1.3:1;
-    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement):1)*(bossBuff?1.15:1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
+    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement):1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
     // Input against the current velocity pushes harder (up to 1+REVERSE_BOOST
     // when fully opposite), so turning back bites quickly.
     const sp=Math.hypot(me.speed.x,me.speed.y),against=sp>.5?-(dx*me.speed.x+dy*me.speed.y)/sp:0;
@@ -178,7 +161,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   // does not occur before the approaching body is visible at that position.
   let touched=[];
   if(!ghost){
-    const obstacles=[...map.enemyMotion.sample(now),...map.playerMotion.sample(now)];
+    const obstacles=map.enemyMotion.sample(now);
     touched=predictPlayer(me,obstacles,previousPosition)||[];
   }
   // Knock the player back the moment it touches an enemy here; the server's
@@ -189,10 +172,6 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const turned=!heading!==!lastHeading||(heading&&lastHeading&&heading.x*lastHeading.x+heading.y*lastHeading.y<.5);
   me.syncHeading=heading;
   if((urgentContact||turned)&&map.requestSync)map.requestSync();
-  if(stealthed){
-    map.sync(me,now);
-    return;
-  }
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
   updateWeapon(me,now,dt);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
@@ -206,7 +185,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const vt=Number.isFinite(viewStamp)?Math.round(viewStamp):undefined;
   for(const blade of me.blades){
     me.swordPoses.push({
-      blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,turn:blade.turn,phase:blade.phase,
+      blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,dashPath:blade.dashPath,turn:blade.turn,phase:blade.phase,
       x:r2(blade.x??me.pos.x),
       y:r2(blade.y??me.pos.y),
       sw_angle:r2(blade.sw_angle),
@@ -239,8 +218,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
     if(count){
       const hitNow=performance.now();
-      // First beat: landing the trigger hit opens the same 2s window the server scores ×3 in.
-      if(modifiers(me.augments).firstBeat&&hitNow-(me.skills.lastHitAt||0)>=V.firstBeat.idleMs)me.skills.firstBeatUntil=hitNow+(modifiers(me.augments).own.holdBreath&&holdBreathLength(hitNow-(me.skills.lastHitAt||0))>=V.holdBreath.extendAt?V.holdBreath.windowMs:V.firstBeat.windowMs);
+      const fbMod=modifiers(me.augments);
+      if(fbMod.firstBeat&&hitNow>=(me.skills.firstBeatReadyAt||0)){
+        me.skills.firstBeatUntil=hitNow+(fbMod.own.holdBreath?V.holdBreath.windowMs:V.firstBeat.windowMs);
+        me.skills.firstBeatReadyAt=hitNow+V.firstBeat.intervalMs+(fbMod.own.holdBreath?V.holdBreath.extraIntervalMs:0);
+      }
       if(modifiers(me.augments).own.antennaBlade){const v=V.antennaBlade;me.skills.antenna=Math.min(v.max,(me.skills.antenna||0)+v.length*count);}
       me.skills.lastHitAt=hitNow;
     }
@@ -340,7 +322,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   }
   for(const orb of map.orbs||[]){
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
-    if(orb.vac&&vacuumOwner(map,me,orb)){
+    if(orb.vac){
       // Boss start: every field orb streams to its nearest living player (~0.5s) and is collected normally.
       const g=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y),rch=me.r+(orb.r||6)+KILL_ORB_REACH_BONUS;
       if(g>rch){
@@ -394,16 +376,6 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if((bodyTouch||swordTouches(row.x,row.y,row.r))&&!map.pendingItems.has(row._id)){
       if(!bodyTouch&&mod.own.harvestFestival)me.skills.bursts.push({kind:'harvestBlast',x:row.x,y:row.y});
       takeItem(row);
-    }
-  }
-  me.lastPvpHit=me.lastPvpHit||{};
-  if(me.mode==='pvp'&&!stealthed){
-    for(const row of map.playerList){
-      if(row._id===me.id||!(row.hp>0))continue;
-      const other=Player.schemaPlayer(row);
-      if(me.trytohit(other)&&now-(me.lastPvpHit[other.id]||-Infinity)>=250){
-        me.lastPvpHit[other.id]=now;map.damage(other,Math.round((me.lv+9)*me.attackMultiplier));
-      }
     }
   }
 }

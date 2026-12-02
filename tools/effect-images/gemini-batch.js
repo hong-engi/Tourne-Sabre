@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   parseArgs: parseCommonArgs,
+  attachmentPaths,
   sleep,
   askTerminal,
   writeNormalizedPng,
@@ -440,7 +441,7 @@ async function runItem(page, entry, opts) {
   await clearComposer(page, composer);
   const baseline = await snapshotConversation(page);
 
-  const images = [refPath, ...(entry.animationPath ? [entry.animationPath] : [])];
+  const images = attachmentPaths(entry);
   await attachImages(page, composer, images);
   await fillPrompt(page, composer, promptText);
   if (!(await waitForAttachments(page, images.length, 30000))) {

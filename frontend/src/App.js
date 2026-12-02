@@ -1,14 +1,16 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,switchMode,quitRun,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
-import PauseMemo, {VOICE_MEMO_CODE} from './PauseMemo';
+import PauseMenu from './PauseMenu';
+import PauseMemo, {isMemoShortcut} from './PauseMemo';
 import SkillBar from './SkillBar';
+import {AugmentHud} from './augmentIcon';
 import TouchControls from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
 import SettingsMenu from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
-import DebugConsole from './DebugConsole';
+import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox, loadEasy, saveEasy} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
@@ -18,7 +20,7 @@ import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
 import {GAME_VERSION} from './version';
-const {offerCount,xpForLevel,LEARN_PREFIX}=require('./gameRules');
+const {offerCount,xpForLevel}=require('./gameRules');
 
 const BOOK_ICON = [
   '.######.',
@@ -83,40 +85,29 @@ function loadTouchMoveMode() {
   try { const v = window.localStorage.getItem(TOUCH_MOVE_KEY); return v === 'follow' ? 'follow' : 'joystick'; } catch (e) { return 'joystick'; }
 }
 
-function getHudDerived(hud, memo, moveHint) {
+function getHudDerived(hud) {
   const level = hud ? hud.lv : 1;
-  const mode = (hud && hud.mode) || 'pve';
-  const isPvp = mode === 'pvp';
   const pending = hud ? Math.max(0, offerCount(level, hud.bonusAugments || 0) - (hud.augments || []).length) : 0;
-  const ownedAugmentCount = hud ? (hud.augments || []).filter(id => !String(id).startsWith(LEARN_PREFIX)).length : 0;
   const xpFloor = xpForLevel(level);
   const xpNext = xpForLevel(level + 1);
   const xpProgress = hud ? Math.min(100, Math.max(0, (hud.xp - xpFloor) / (xpNext - xpFloor) * 100)) : 0;
-  const stealthLeft = (hud && hud.stealthLeft) || 0;
-  const pveCooldownLeft = (hud && hud.pveCooldownLeft) || 0;
-  const pveFreeLeft = (hud && hud.pveFreeLeft) || 0;
-  const bossBuffLeft = (hud && hud.bossBuffLeft) || 0;
-  const canExitPvp = pveFreeLeft > 0 || pveCooldownLeft <= 0;
   const manualPaused = !!(hud && hud.manualPaused);
-  const skillPaused = (hud && hud.augmentMenuOpen && !hud.augmentLive) || manualPaused || stealthLeft > 0;
-  const movePaused = !!(hud && ((hud.augmentMenuOpen && !hud.augmentLive) || manualPaused));
-  const augmentOpen = !!(hud && !isPvp && hud.augmentMenuOpen);
-  const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp && !moveHint);
-  return {level, isPvp, pending, ownedAugmentCount, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown};
+  const augmentOpen = !!(hud && hud.augmentMenuOpen);
+  const paused = manualPaused || (augmentOpen && !hud.augmentLive);
+  return {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen};
 }
 
 export default function App() {
   const myref = useRef({});
+  const lobbyEmblem = useRef(null);
   const [active, setActive] = useState(false);
   const [lastRun, setLastRun] = useState(takeSavedRun);
   const [scoreboardOpen, setScoreboardOpen] = useState(false);
   const [moveHint, setMoveHint] = useState(false);
   const [hud, setHud] = useState(null);
   const [connected, setConnected] = useState(false);
-  const [switching, setSwitching] = useState(false);
-  const [switchError, setSwitchError] = useState('');
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
-  // Open memo: {listen, paused, context: {screen, offer, screenshot}}.
+  const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [memo, setMemo] = useState(null);
   const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
@@ -171,36 +162,45 @@ export default function App() {
   myref.current.appearThis = (result) => {
     setLastRun(result);
     setActive(false);
-    setSwitching(false);
-    setSwitchError('');
+    setPauseMenuOpen(false);
     setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
-  const {level, isPvp, pending, ownedAugmentCount, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown} = getHudDerived(hud, memo, moveHint);
+  const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen} = getHudDerived(hud);
+  const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun;
+  const menuBlocked = pauseMenuOpen || !!memo || moveHint;
+  const pauseDisabled = menuBlocked || augmentOpen;
 
-  const openMemo = useCallback((listen, pause, screen) => {
-    const context = {screen, screenshot: FEEDBACK_ENABLED ? (captureScreenshot() || undefined) : undefined};
-    if (screen === 'augment' && hud && hud.augmentOffer) context.offer = hud.augmentOffer.options;
-    setMemo({listen, paused: pause, context});
-    if (pause) setManualPause(true);
-  }, [hud]);
+  const openMemo = useCallback(listen => {
+    const context = {screen: augmentOpen ? 'augment' : 'play', screenshot: captureScreenshot() || undefined};
+    if (augmentOpen && hud?.augmentOffer) context.offer = hud.augmentOffer.options;
+    const pausesRun = !augmentOpen;
+    setMemo({listen, pausesRun, context});
+    if (pausesRun) setManualPause(true);
+  }, [augmentOpen, hud]);
 
   const closeMemo = useCallback(() => {
-    const paused = memo ? memo.paused : true;
     setMemo(null);
-    if (paused) setManualPause(false);
+    if (memo?.pausesRun) setManualPause(false);
   }, [memo]);
 
-  // Top-left pause button: same as ESC in PvE. PvP can't pause, so there it
-  // only opens the menu (for 게임 종료) while the fight keeps running.
-  const pauseDisabled = augmentOpen || moveHint;
+  const closePauseMenu = useCallback(() => {
+    setPauseMenuOpen(false);
+    setManualPause(false);
+  }, []);
+
+  const openPauseAugments = useCallback(() => {
+    setAugmentMenu(true);
+    closePauseMenu();
+  }, [closePauseMenu]);
+
   const openPauseMenu = useCallback(() => {
-    if (pauseDisabled || memoShown) return;
-    openMemo(false, !isPvp, isPvp ? 'pvp' : 'pause');
-  }, [pauseDisabled, memoShown, isPvp, openMemo]);
+    if (pauseDisabled) return;
+    setPauseMenuOpen(true);
+    setManualPause(true);
+  }, [pauseDisabled]);
 
   const quitGame = useCallback(() => {
-    setMemo(null);
     if (typeof quitRun === 'function') quitRun();
   }, []);
 
@@ -218,37 +218,26 @@ export default function App() {
   const onJoystickMove = useCallback((x, y) => setJoystickMove(x, y), []);
 
   useEffect(() => {
-    if (!active || !hud) return;
+    if (!active || !hud || menuBlocked) return;
     const onKeyDown = e => {
-      if (e.defaultPrevented || memoShown || moveHint) return;
+      if (e.defaultPrevented || e.repeat) return;
       if (e.key === 'Escape' || e.code === 'Escape') {
-        if (isPvp || augmentOpen) return;
+        if (pauseDisabled) return;
         e.preventDefault();
-        openMemo(false, true, 'pause');
-      } else if (FEEDBACK_ENABLED && e.code === VOICE_MEMO_CODE && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey
-        && !(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]'))) {
-        // Voice memo shortcut, everywhere in a run: dictate right away. PvE play
-        // pauses; the augment screen is already paused; PvP keeps running.
+        openPauseMenu();
+      } else if (FEEDBACK_ENABLED && isMemoShortcut(e)) {
         e.preventDefault();
-        openMemo(true, !isPvp && !augmentOpen, isPvp ? 'pvp' : augmentOpen ? 'augment' : 'play');
+        openMemo(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, hud, isPvp, augmentOpen, memoShown, openMemo, moveHint]);
+  }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu, openMemo]);
 
-  async function handleModeSwitch(target) {
-    if (switching) return;
-    setSwitching(true);
-    setSwitchError('');
-    try {
-      await switchMode(target);
-    } catch (err) {
-      setSwitchError(err.message || '모드 전환에 실패했습니다.');
-    } finally {
-      setSwitching(false);
-    }
-  }
+  const emblem = <span ref={lobbyEmblem} className="lobby-emblem" aria-hidden="true">
+    <img className="pixel-sprite" src={sabreSprite} alt=""/>
+    <img className="pixel-sprite" src={sabreSprite} alt=""/>
+  </span>;
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus}/>
@@ -257,13 +246,14 @@ export default function App() {
       <SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
         touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
-      <div className="lobby-emblem" aria-hidden="true"><img className="pixel-sprite" src={sabreSprite} alt=""/><img className="pixel-sprite" src={sabreSprite} alt=""/></div>
-      {lastRun && <h1 id="lobby-title">Reign Ended</h1>}
+      {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
+        <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">TOURNE {emblem} SABRE</h1>
+      )}
       {lastRun && <p className="run-summary" role="status">
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
-      <Textbox disabled={!connected} easy={easy} autoCast={autoCast} onJoin={() => {setActive(true); setLastRun(null); setScoreboardOpen(false);}}/>
+      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} onJoin={() => {setActive(true); setLastRun(null); setScoreboardOpen(false);}}/>
     </section>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
@@ -279,61 +269,51 @@ export default function App() {
 
     {active && moveHint && <ControlsTutorial touch={touchMode} onClose={closeTutorial}/>}
 
-    {active && hud && <button type="button" className="hud-pause-btn" onClick={openPauseMenu} disabled={pauseDisabled || memoShown}
-      aria-label={isPvp ? '메뉴 (PvP는 멈추지 않음)' : '일시정지'} title={isPvp ? '메뉴 · 게임 종료' : '일시정지 (ESC)'}>
-      <span className="hud-pause-icon" aria-hidden="true"/>
-    </button>}
-
-    {active && hud && <div className="mode-hud" aria-label="게임 모드 상태">
-      <Minimap touch={touchMode}/>
-      <div className="mode-hud-row">
-        <span className={`mode-badge ${isPvp?'mode-pvp':'mode-pve'}`}>{isPvp ? 'PvP 멀티' : 'PvE 솔로'}</span>
-        {hud.easy && <span className="mode-badge mode-easy" title={isPvp ? 'PvP에서는 쫄보 모드 효과가 적용되지 않습니다.' : '체력 1.5배 · 적 체력 절반 · 경험치 2배'}>{isPvp ? '쫄보 (PvP 미적용)' : '쫄보 모드'}</span>}
-        {!isPvp ? (
-          <button type="button" className="mode-switch-btn" disabled={switching} onClick={()=>handleModeSwitch('pvp')}>
-            {switching ? '이동 중…' : 'PvP로 이동'}
-          </button>
-        ) : (
-          <button type="button" className={`mode-switch-btn ${pveFreeLeft>0?'mode-switch-free':''}`} disabled={switching || !canExitPvp} onClick={()=>handleModeSwitch('pve')}>
-            {switching ? '이동 중…' : pveFreeLeft > 0 ? `PvE로 이동 (무료 ${Math.ceil(pveFreeLeft/1000)}s)` : pveCooldownLeft > 0 ? `PvE 전환 ${formatClock(Math.ceil(pveCooldownLeft / 1000))}` : 'PvE로 이동'}
-          </button>
-        )}
-      </div>
-      {stealthLeft > 0 && <div className="mode-pill mode-pill-stealth">은신 {(stealthLeft/1000).toFixed(1)}초 · 이동만 가능</div>}
-      {bossBuffLeft > 0 && <div className="mode-pill mode-pill-buff">보스 처치 버프 {Math.ceil(bossBuffLeft/1000)}초 (+25% 공 · +15% 이속)</div>}
-      {switchError && <div className="mode-pill mode-pill-error" role="alert">{switchError}</div>}
+    {active && hud && <div className="hud-menu-buttons">
+      <button type="button" className="hud-pause-btn" onClick={openPauseMenu} disabled={pauseDisabled}
+        aria-label="일시정지" title="일시정지 (Esc)">
+        <span className="hud-pause-icon" aria-hidden="true"/>
+      </button>
+      {FEEDBACK_ENABLED && <button type="button" className="hud-memo-btn" onClick={() => openMemo(false)} disabled={menuBlocked}
+        title="피드백 (T)">피드백</button>}
     </div>}
 
-    {active && hud && (touchMode
-      ? <TouchControls skills={hud && hud.skills} augments={hud && hud.augments} autoCast={autoCast} paused={skillPaused} movePaused={movePaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>
-      : <SkillBar skills={hud && hud.skills} augments={hud && hud.augments} bonusSkills={hud && hud.bonusSkills} autoCast={autoCast} paused={skillPaused} onActivate={activateSkill}/>
-    )}
-    {active && hud && <section className="experience-dock" aria-label="경험치 상태">
-      {hud.threat&&<div className="threat-hud" title="레벨에 따라 적이 강해집니다"><span>위협 {hud.threat.level}</span><span>{isPvp ? '주변 최대 레벨 기준' : '내 레벨 기준'}</span></div>}
-      <div className="health-hud" title="체력">
-        <div className="health-label"><span>HP</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)}</span></div>
-        <div className="health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
-          <span className="health-fill" style={{width:`${Math.max(0,Math.min(100,(hud.hp/Math.max(1,hud.hpmax))*100))}%`}}/>
+    {active && hud && <div className="mode-hud">
+      <Minimap touch={touchMode}/>
+      {hud.easy && <span className="mode-badge mode-easy" title="체력 1.5배 · 적 체력 절반 · 경험치 2배">쫄보 모드</span>}
+    </div>}
+
+    {active && hud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>}
+    {active && hud && <div className="combat-hud">
+      {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill}/>}
+      <AugmentHud augments={hud.augments}/>
+      <section className="experience-dock" aria-label="체력 및 경험치 상태">
+        {hud.threat && <div className="threat-hud" title="전투 시간이 흐르면 위협도가 올라갑니다.">위협도 {hud.threat.level}</div>}
+        <div className="health-hud" title="체력">
+          <div className="health-label"><span>체력</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)} HP</span></div>
+          <div className="health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
+            <span className="health-fill" style={{width:`${Math.max(0,Math.min(100,(hud.hp/Math.max(1,hud.hpmax))*100))}%`}}/>
+          </div>
         </div>
-      </div>
-      <div className="experience-label">
-        <span>Lv. {level} {isPvp ? (
-          <button className="augment-open augment-locked" disabled title="PvP에서는 증강을 선택할 수 없습니다">증강 {pending?`+${pending}`:ownedAugmentCount} (PvE 전용)</button>
-        ) : (
-          <button className={`augment-open ${pending?"augment-pending":""}`} onClick={()=>setAugmentMenu(true)}>증강 {pending?`+${pending}`:ownedAugmentCount}</button>
-        )}</span>
-        <span>{hud.xp} / {xpNext} XP</span>
-      </div>
-      <div className="experience-track" role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
-        <span className="experience-fill" style={{width:`${xpProgress}%`}}/>
-      </div>
-    </section>}
-    {active && hud && !isPvp && hud.augmentMenuOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
-    {FEEDBACK_ENABLED && active && hud && !isPvp && <DebugConsole/>}
-    {active && hud && memoShown && (
-      <PauseMemo listen={!!(memo && memo.listen)} paused={memo ? memo.paused : true} context={memo ? memo.context : undefined} augments={hud.augments||[]} onSave={sendPlaytestMemo} onResume={closeMemo} onQuit={quitGame}
-        augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}
-        spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}/>
+        <div className="experience-label">
+          <span>Lv. {level}</span>
+          <span>{hud.xp} / {xpNext} XP</span>
+        </div>
+        <div className="experience-track" role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
+          <span className="experience-fill" style={{width:`${xpProgress}%`}}/>
+        </div>
+      </section>
+    </div>}
+    {active && hud && augmentOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
+    {active && hud && pauseMenuOpen && (
+      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame}
+        augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
+        spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}>
+        {DEBUG_CONSOLE_ENABLED && <DebugConsole/>}
+      </PauseMenu>
+    )}
+    {FEEDBACK_ENABLED && active && hud && memo && (
+      <PauseMemo listen={memo.listen} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
   </main>;
 }

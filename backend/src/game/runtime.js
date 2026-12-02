@@ -2,9 +2,6 @@ const { EnemyArena } = require('./enemies');
 const playerdb = require('../db/playerdb');
 const progression = require('./progression');
 const { playLog } = require('./playLog');
-const rules = require('../../../frontend/src/gameRules');
-
-const pvpArena = new EnemyArena(Math.random, { mode: 'pvp' });
 const pveArenas = new Map();
 let timer = null;
 let ioRef = null;
@@ -27,129 +24,30 @@ function removePveArena(id) {
 
 function arenaFor(id) {
   const p = id != null ? playerdb.get(id) : null;
-  if (p && p.mode === 'pve') {
-    return pveArenas.get(String(p._id)) || createPveArena(p._id, !!p.easy);
-  }
-  return pvpArena;
-}
-
-function initPlayerMode(record, mode, now = Date.now()) {
-  if (!record) return null;
-  const target = mode === 'pvp' ? 'pvp' : 'pve';
-  if (target === 'pvp') {
-    removePveArena(record._id);
-    record.mode = 'pvp';
-    record.choosingAugment = false;
-    record.stealthOrigin = { x: record.x, y: record.y };
-    record.stealthUntil = now + rules.PVP_STEALTH_MS;
-    record.pvpEnteredAt = now;
-    record.pveCooldownUntil = now + rules.PVP_EXIT_COOLDOWN_MS;
-    record.pveFreeUntil = 0;
-  } else {
-    record.mode = 'pve';
-    record.stealthUntil = 0;
-    record.stealthOrigin = null;
-    record.pveCooldownUntil = 0;
-    record.pveFreeUntil = 0;
-    record.bossBuffUntil = 0;
-    createPveArena(record._id, !!record.easy);
-  }
-  return record;
-}
-
-function switchMode(id, targetMode, now = Date.now()) {
-  const p = playerdb.get(id);
-  if (!p || p.hp <= 0) throw new Error('플레이어를 찾을 수 없습니다.');
-  const target = targetMode === 'pvp' ? 'pvp' : targetMode === 'pve' ? 'pve' : null;
-  if (!target) throw new Error('잘못된 모드입니다.');
-  if (p.mode === target) return p;
-
-  if (target === 'pvp') {
-    removePveArena(p._id);
-    p.x = Math.round((Math.random() * 2 - 1) * 1600);
-    p.y = Math.round((Math.random() * 2 - 1) * 1600);
-    p.vx = 0;
-    p.vy = 0;
-    p.physicsX = 0;
-    p.physicsY = 0;
-    p.physicsVx = 0;
-    p.physicsVy = 0;
-    p.physicsSeq = (p.physicsSeq || 0) + 1;
-    initPlayerMode(p, 'pvp', now);
-    return p;
-  }
-
-  const locked = now < (p.pveCooldownUntil || 0) && now >= (p.pveFreeUntil || 0);
-  if (locked) {
-    const leftSec = Math.ceil((p.pveCooldownUntil - now) / 1000);
-    throw new Error(`PvE 전환 대기 중입니다 (${leftSec}초 남음).`);
-  }
-  p.x = 0;
-  p.y = 0;
-  p.vx = 0;
-  p.vy = 0;
-  p.physicsX = 0;
-  p.physicsY = 0;
-  p.physicsVx = 0;
-  p.physicsVy = 0;
-  p.physicsSeq = (p.physicsSeq || 0) + 1;
-  initPlayerMode(p, 'pve', now);
-  progression.ensureOfferSync(p._id);
-  return p;
+  if (!p || p.mode !== 'pve') return null;
+  return pveArenas.get(String(p._id)) || createPveArena(p._id, !!p.easy);
 }
 
 function reset() {
   pveArenas.clear();
-  pvpArena.enemies = [];
-  pvpArena.projectiles = [];
-  pvpArena.hazards = [];
-  pvpArena.blasts = [];
-  pvpArena.orbs = [];
-  pvpArena.nextCaptureOrbAt = 0;
-  pvpArena.posHistory = [];
-  pvpArena.encounters.clear();
-  pvpArena.bossKills = [];
-  pvpArena.threatLevel = 1;
-  pvpArena.seededMilestones = false;
-  pvpArena.nextPvpEliteAt = 0;
-  pvpArena.nextPvpBossAt = 0;
-  pvpArena.startedAt = null;
-}
-
-function drainBossKills(targetArena, now) {
-  if (!targetArena.bossKills || !targetArena.bossKills.length) return [];
-  const killers = targetArena.bossKills.splice(0);
-  for (const killerId of killers) {
-    progression.applyBossKillReward(killerId, now);
-    playLog.boss(killerId, now);
-  }
-  return killers;
 }
 
 function handleAttack(body, now = Date.now()) {
   const stored = body && playerdb.get(body.id);
-  const attacker = stored ? { ...stored } : null;
-  const pos = (body && body.pos) || {};
-  if (attacker && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+  if (!stored || stored.hp <= 0 || stored.mode !== 'pve') throw new Error('Active PvE player not found.');
+  const attacker = { ...stored, poses: body.poses, bursts: body.bursts };
+  const pos = body.pos || {};
+  if (Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
     attacker.x = pos.x;
     attacker.y = pos.y;
   }
-  if (attacker) {
-    attacker.poses = body.poses;
-    attacker.bursts = body.bursts;
-  }
-  const targetArena = arenaFor(body && body.id);
+  const targetArena = arenaFor(stored._id);
   const result = targetArena.attack(attacker, now);
-  const killers = drainBossKills(targetArena, now);
-  const attackerGotBoss = attacker && killers.includes(String(attacker._id));
-  if (attacker) {
-    playLog.attack(attacker._id, result, now, targetArena.threat(now).level);
-    const updated = progression.applyAttackOutcome(attacker._id, result, now);
-    if (updated && result.heal > 0) targetArena.healEvent(updated, result.heal, now);
-    if (updated && (attackerGotBoss || result.heal || result.hpCost || result.shield || result.shieldAdd || result.shieldGained)) {
-      result.record = progression.playerRecord(updated);
-    }
-    if (attackerGotBoss) result.bossKill = true;
+  playLog.attack(attacker._id, result, now, targetArena.threat(now).level);
+  const updated = progression.applyAttackOutcome(attacker._id, result, now);
+  if (updated && result.heal > 0) targetArena.healEvent(updated, result.heal, now);
+  if (updated && (result.heal || result.hpCost || result.shield || result.shieldAdd || result.shieldGained)) {
+    result.record = progression.playerRecord(updated);
   }
   return result;
 }
@@ -190,7 +88,6 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
     const change = progression.damageSync(event.id, event.amount, now);
     if (change) playLog.damage(event.id, { source: event.source, raw: event.amount, ...change });
   }
-  drainBossKills(targetArena, now);
 }
 
 function filterStateForPlayer(state, me, range = 1600) {
@@ -212,6 +109,20 @@ function filterStateForPlayer(state, me, range = 1600) {
   };
 }
 
+function arenaState(arena, me, now) {
+  const state = arena.state(now);
+  state.mode = 'pve';
+  state.t = now; // lets sword poses name the snapshot they were drawn against
+  state.players = [progression.playerPublic(me, now)];
+  return filterStateForPlayer(state, me);
+}
+
+function stateForPlayer(id, now = Date.now()) {
+  const me = playerdb.get(id);
+  if (!me || me.hp <= 0 || me.mode !== 'pve') return null;
+  return arenaState(arenaFor(me._id), me, now);
+}
+
 function tick(now = Date.now()) {
   for (const id of pveArenas.keys()) {
     const p = playerdb.get(id);
@@ -219,21 +130,16 @@ function tick(now = Date.now()) {
   }
 
   const players = playerdb.listLiving();
-  const pvpPlayers = players.filter(p => p.mode === 'pvp');
-  const pvePlayers = players.filter(p => p.mode !== 'pvp');
+  const pvePlayers = players.filter(p => p.mode === 'pve');
   const connected = ioRef ? ioRef.engine.clientsCount : 0;
   // Save idle CPU when all arenas are completely empty and nobody is connected.
-  if (!players.length && !pvpArena.enemies.length && !pveArenas.size && !connected) return;
+  if (!players.length && !pveArenas.size && !connected) return;
 
-  if (pvpPlayers.length || pvpArena.enemies.length) {
-    applyArenaStep(pvpArena, pvpPlayers, now);
-  }
   for (const p of pvePlayers) {
     applyArenaStep(arenaFor(p._id), [p], now);
   }
 
   if (ioRef && connected > 0) {
-    let pvpShared = null;
     for (const socket of ioRef.sockets.sockets.values()) {
       const pid = socket.data && socket.data.pid;
       const me = pid && playerdb.get(pid);
@@ -242,27 +148,8 @@ function tick(now = Date.now()) {
       const debuffs = playerArena?.playerDebuffs(me, now) ?? null;
       // A dead player gets no more arena frames, but must still receive the
       // final hp=0 record below, or the client never learns it died.
-      if (me.hp > 0 && me.mode === 'pve') {
-        const pveState = playerArena.state(now);
-        pveState.mode = 'pve';
-        pveState.t = now; // lets sword poses name the snapshot they were drawn against
-        pveState.players = [progression.playerPublic(me, now)];
-        (socket.volatile || socket).emit('arena:state', filterStateForPlayer(pveState, me));
-      } else if (me.hp > 0) {
-        if (!pvpShared) {
-          pvpShared = pvpArena.state(now);
-          pvpShared.mode = 'pvp';
-          pvpShared.t = now;
-          pvpShared.players = pvpPlayers
-            .filter(p => !progression.isStealthed(p, now))
-            .map(p => {
-              const effects = pvpArena.playerDebuffs(p, now);
-              if (p.skillState?.ghost && effects?.slow) delete effects.slow;
-              const fieldSlow = !p.skillState?.ghost && !effects?.slow && pvpArena.slowOf(p, now) < 1;
-              return progression.playerPublic(p, now, fieldSlow ? {...effects, slow: now + 150} : effects);
-            });
-        }
-        (socket.volatile || socket).emit('arena:state', filterStateForPlayer(pvpShared, me));
+      if (playerArena) {
+        (socket.volatile || socket).emit('arena:state', arenaState(playerArena, me, now));
       }
       const record = progression.playerRecord(me, debuffs);
       const key = JSON.stringify(record);
@@ -292,19 +179,16 @@ function stop() {
 }
 
 module.exports = {
-  arena: pvpArena,
-  pvpArena,
   pveArenas,
   arenaFor,
   createPveArena,
   removePveArena,
-  initPlayerMode,
-  switchMode,
   reset,
   start,
   stop,
   tick,
   setIo,
   handleAttack,
+  stateForPlayer,
   filterStateForPlayer,
 };

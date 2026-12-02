@@ -19,7 +19,7 @@ Open <http://127.0.0.1:3003>. Set `EFFECT_IMAGES_PORT` to use another port. The 
 - Use previous/next buttons in the sticky toolbar or the left/right arrow keys outside editable fields. Navigation follows the filtered list.
 - The top-left image button copies the reference PNG. The sticky toolbar also copies the prompt without scrolling to its text panel.
 - Click the reference image to view the full PNG in a separate tab.
-- Animation entries with `animation_source` show the style reference and the original sprite in separate panels. Each panel has its own PNG copy and download controls.
+- Animation entries with `animation_source` show the original sprite panel with separate PNG copy/download controls. Entries with `attach_reference: false` hide the style reference panel (attach the original sprite only), while `attach_order: "original-first"` entries instruct attaching the original first and the context reference second.
 
 Clipboard image writing requires a browser that supports `ClipboardItem` for `image/png` and permits clipboard access. If it is unavailable or denied, the UI downloads the reference PNG and reports that clipboard copy did not succeed. Prompt copy selects the read-only text as a manual fallback.
 
@@ -37,7 +37,12 @@ Entries with a valid `processing` manifest record also show a processed-result p
 
 `manifest.json`의 `미제작` 항목(`references/<ID>.png` + `prompts/<ID>.txt`)을 ChatGPT 웹에 순서대로 첨부·전송하고, 생성된 이미지를 `frontend/art-source/effect-image-plan/sources/<ID>.png`로 저장합니다.
 
-`animation_source`가 있는 항목은 스타일 참고판과 일러스트 원본 두 장을 순서대로 첨부합니다. `--dry-run` 출력에서 해당 항목의 원본 파일을 확인할 수 있습니다.
+`animation_source`가 있는 항목은 `manifest.json` 설정에 따라 첨부 방식이 달라집니다.
+- `attach_reference: false`: 일러스트 원본 1장만 첨부합니다(타 캐릭터 스타일 참고 제외).
+- `attach_order: "original-first"`: 일러스트 원본(1번) → 맥락 참고판(2번) 순서로 첨부합니다.
+- 기본값(구형 항목): 참고판(1번) → 일러스트 원본(2번) 순서로 첨부합니다.
+
+`--dry-run` 출력에서 각 항목의 실제 첨부 파일 목록과 순서를 확인할 수 있습니다.
 
 최초 1회 설치:
 

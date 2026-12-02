@@ -51,7 +51,7 @@ function createEliteAI(helpers){
     },
     slagWarden(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){lineShot(A,e,c,now);phase(e,'recover',1000,now);}
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now-100;lineShot(A,e,c,now);phase(e,'recover',1000,now);}
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2100);
       if(ready(A,e,c,now,470,2100))targetLine(A,e,c,now,390,34,700,0);
       if(e.phase==='hunt'){keepRange(e,c,350,90,.55);aimAt(e,c);}else stop(e);
@@ -59,6 +59,7 @@ function createEliteAI(helpers){
     ventKeeper(A,e,c){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){
+        e.bodyActionAt=now-110;
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:310,spread:54*DEG,armAt:now,until:now+700,damage:dmg(A,e,4,now),tick:true,tickMs:260,art:'ventKeeperSteam'});
         phase(e,'venting',700,now);return;
       }
@@ -110,10 +111,12 @@ function createEliteAI(helpers){
     echoDrummer(A,e,c){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){
+        e.bodyActionAt=now-100;
         A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:72,armAt:now,until:now+190,damage:dmg(A,e,15,now),echo:true});
         phase(e,'echoTell',480,now);return;
       }
       if(e.phase==='echoTell'&&now>=e.phaseUntil){
+        e.bodyActionAt=now-100;
         A.addHazard(e,{kind:'circle',x:e.lockX,y:e.lockY,r:72,armAt:now,until:now+190,damage:dmg(A,e,15,now),echo:true});
         phase(e,'recover',900,now);return;
       }
@@ -153,6 +156,7 @@ function createEliteAI(helpers){
     mortarHermit(A,e,c){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){
+        e.bodyActionAt=now-90;
         const points=[[e.lockX,e.lockY],[e.lockX+95,e.lockY-65],[e.lockX-95,e.lockY+65]];
         for(let i=0;i<points.length;i++){
           const x=clamp(points[i][0],-edgeOf(A,80),edgeOf(A,80)),y=clamp(points[i][1],-edgeOf(A,80),edgeOf(A,80)),arm=now+i*390;

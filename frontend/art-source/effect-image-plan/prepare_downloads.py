@@ -11,6 +11,13 @@ import numpy as np
 import cv2
 
 BASE = Path(__file__).resolve().parent
+HUD_BACKDROP_CROPS = {
+    '226-augment-hud-laser-pointer': (270, 270, 756, 755),
+    '234-augment-hud-dragon-breath': (180, 210, 845, 817),
+    '253-augment-hud-sheath': (183, 180, 844, 845),
+    '257-augment-hud-bowling-ball': (158, 200, 866, 820),
+    '269-augment-hud-contact-counter-blade': (205, 215, 813, 790),
+}
 
 
 def cells_for(entry, source):
@@ -166,6 +173,26 @@ def source_cuts(weights, count):
 def received_cells(entry, source):
     rgba = np.asarray(source)
     alpha = rgba[:, :, 3] >= 128
+    asset_number = int(entry['id'].split('-', 1)[0])
+    if asset_number >= 131:
+        rgb = rgba[:, :, :3]
+        red, green, blue = rgb.transpose(2, 0, 1)
+        # These Web UI sources retain magenta backing in gaps and an isolated
+        # generator stamp 96 source pixels in from the lower-right edges.
+        alpha &= ~((red > 220) & (green < 130) & (blue > 210))
+        x, y = source.width - 144, source.height - 144
+        stamp = alpha[y:y+48, x:x+48]
+        if stamp.shape == (48, 48) and 650 <= int(stamp.sum()) <= 1000:
+            stamp[:] = False
+        if entry['id'] in HUD_BACKDROP_CROPS:
+            left, top, right, bottom = HUD_BACKDROP_CROPS[entry['id']]
+            alpha[:top] = alpha[bottom:] = False
+            alpha[:, :left] = alpha[:, right:] = False
+        if entry['id'] == '302-electrified-charge-mark':
+            for edge in np.linspace(0, source.width, entry['columns'] + 1, dtype=int):
+                alpha[:, max(0, edge-25):edge+25] = False
+            alpha[:20] = False
+            alpha[-20:] = False
     if entry['id'] == '118-root-bog-ripple-animation':
         rgb = rgba[:, :, :3]
         # The pale opaque corners are remnants of the generated background.
@@ -197,7 +224,7 @@ def received_anchors(entry, cells, boxes):
     if id in {'31-meteor-sword-fall', '42-meteor-rock', '53-anvil-drop'}:
         ground = max(box[1]+bound[3] for box, bound in zip(boxes, bounds))
         return [(x, ground-box[1]) for (x, _), box in zip(centers, boxes)], (width/2, height-4)
-    if id in {'29-mini-sword-saint', '32-gambler-chest', '44-mystery-box', '45-dog-walk', '50-trojan-horse', '52-vending-machine'}:
+    if id in {'29-mini-sword-saint', '32-gambler-chest', '44-mystery-box', '45-dog-walk', '50-trojan-horse', '52-vending-machine', '213-energy-drink-can'}:
         return [(x, bound[3]) for (x, _), bound in zip(centers, bounds)], (width/2, height-4)
     if entry['mode'] == 'once' and id not in {'97-stagger-mark'}:
         # A shrinking burst keeps its world origin when only off-centre sparks remain.

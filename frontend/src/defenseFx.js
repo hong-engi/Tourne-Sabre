@@ -1,11 +1,12 @@
 const {specFor,modifiers,AUGMENT_VALS:V}=require('./gameRules');
 
 export function absorbLabDamage(player,damage,now){
+  const expired=(player.shield||0)>0&&!(player.shieldUntil>now);
   const shield=player.shieldUntil>now?player.shield||0:0;
   // The hit that breaks a shield is absorbed whole.
   const absorbed=shield>0?damage:0;
   player.shield=Math.max(0,shield-damage);
-  return {damage:damage-absorbed,shieldBroken:shield>0&&player.shield===0};
+  return {damage:damage-absorbed,shieldBroken:expired||(shield>0&&player.shield===0)};
 }
 
 // Defensive casts have no damage zone until they are hit. Draw their local

@@ -74,7 +74,10 @@ export default function ControlsTutorial({touch, onClose}) {
         <span className="controls-tutorial-text">QWER 스킬 · DF 주문 사용</span>
       </div>
     </>}
-    <div className="controls-tutorial-note">확인을 누르면 게임이 시작돼요</div>
-    <button type="button" ref={okRef} className="controls-tutorial-ok" onClick={onClose}>확인</button>
+    <div className="controls-tutorial-confirm">
+      <button type="button" ref={okRef} className="controls-tutorial-ok" onClick={onClose}>확인</button>
+      <span className="controls-tutorial-spark" aria-hidden="true"/>
+      <span className="controls-tutorial-hand" aria-hidden="true"/>
+    </div>
   </div>;
 }

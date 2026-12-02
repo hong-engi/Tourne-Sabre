@@ -669,4 +669,24 @@ function writeAugmentSynergies(augmentId,{synergies}={},file=LAB_SYNERGIES_FILE)
   writeLabSynergiesFile(data,file);
   return {id:augmentId,synergies:cleanIds,custom:data.custom,assign:data.assign};
 }
-module.exports={writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};
+const ICON_BADGES_FILE=process.env.ICON_BADGES_FILE||path.join(__dirname,'../../../frontend/src/iconBadges.json');
+function readIconBadges(file=ICON_BADGES_FILE) {
+  try {return JSON.parse(fs.readFileSync(file,'utf8'));} catch (err) {if (err.code==='ENOENT') return {}; throw err;}
+}
+function writeIconBadge(id,{base=null,layers=[],cut=''}={},file=ICON_BADGES_FILE) {
+  if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(String(id))) throw new Error('invalid icon id');
+  if (base!=null&&!/^[A-Za-z][A-Za-z0-9_]*$/.test(String(base))) throw new Error('invalid base icon');
+  if (!Array.isArray(layers)) throw new Error('layers must be an array');
+  const clean=layers.filter(l=>l&&l.d).map(l=>{
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(l.fill))) throw new Error('invalid fill');
+    if (!/^(M-?\d+ -?\d+h\d+v\d+H-?\d+z)+$/.test(String(l.d))) throw new Error('invalid path');
+    return {fill:String(l.fill).toLowerCase(),d:String(l.d)};
+  });
+  if (cut&&!/^(M-?\d+ -?\d+h\d+v\d+H-?\d+z)+$/.test(String(cut))) throw new Error('invalid cut path');
+  const all=readIconBadges(file);
+  if (!clean.length&&!base&&!cut) delete all[id];
+  else all[id]={...(base?{base:String(base)}:{}),...(cut?{cut:String(cut)}:{}),layers:clean};
+  fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
+  return all;
+}
+module.exports={readIconBadges,writeIconBadge,ICON_BADGES_FILE,writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};

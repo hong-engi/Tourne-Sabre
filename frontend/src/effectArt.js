@@ -21,6 +21,8 @@ import guardianOrbUrl from './assets/pixel/effects/20-guardian-orb.png';
 import miniSwordSaintUrl from './assets/pixel/effects/29-mini-sword-saint.png';
 import soulDollUrl from './assets/pixel/effects/30-soul-doll.png';
 import meteorSwordUrl from './assets/pixel/effects/31-meteor-sword-fall.png';
+import needleDownpourUrl from './assets/pixel/effects/304-needle-downpour-pixel-redraw.png';
+import concaveMirrorUrl from './assets/pixel/effects/305-concave-mirror-facet.png';
 import gamblerChestUrl from './assets/pixel/effects/32-gambler-chest.png';
 import spaceDefenseShieldUrl from './assets/pixel/effects/33-space-defense-shield.png';
 import fireworkBurstUrl from './assets/pixel/effects/34-firework-burst.png';
@@ -86,7 +88,44 @@ import infightingMarkUrl from './assets/pixel/effects/125-infighting-mark-pixel-
 import spaceRiftSlashUrl from './assets/pixel/effects/126-space-rift-slash-pixel-redraw.png';
 import ghostFleetUrl from './assets/pixel/effects/127-ghost-fleet-pixel-redraw.png';
 import bladedancerDanceUrl from './assets/pixel/effects/128-elite-bladedancer-anim-pixel-redraw.png';
+import giantCactusAnimationUrl from './assets/pixel/effects/196-giant-cactus-sprite-animation.png';
+import turretBaseAnimationUrl from './assets/pixel/effects/197-sword-turret-base-sprite-animation.png';
+import bloodSealAnimationUrl from './assets/pixel/effects/198-04-blood-seal-effect-sprite-animation.png';
+import lifeAnchorAnimationUrl from './assets/pixel/effects/199-12-life-anchor-effect-sprite-animation.png';
+import lanternShotAnimationUrl from './assets/pixel/effects/200-lantern-effect-sprite-animation.png';
+import sparkShotAnimationUrl from './assets/pixel/effects/201-spark-effect-sprite-animation.png';
+import crescentAnimationUrl from './assets/pixel/effects/202-crescent-effect-sprite-animation.png';
+import rootWaveAnimationUrl from './assets/pixel/effects/204-rootcrown-wave-spike.png';
+import rootShockwaveAnimationUrl from './assets/pixel/effects/205-rootcrown-shockwave-ring.png';
+import sporeBurstAnimationUrl from './assets/pixel/effects/206-rootcrown-knot-spore-burst.png';
+import energyDrinkUrl from './assets/pixel/effects/213-energy-drink-can.png';
+import buffRouletteUrl from './assets/pixel/effects/214-buff-roulette-wheel.png';
+import fateCoinUrl from './assets/pixel/effects/215-fate-coin-flip.png';
+import cartoonAnvilUrl from './assets/pixel/effects/221-cartoon-anvil.png';
+import gamblerDiceUrl from './assets/pixel/effects/222-gambler-dice.png';
+import toyBoxUrl from './assets/pixel/effects/223-toy-box.png';
+import electrifiedMarkUrl from './assets/pixel/effects/302-electrified-charge-mark.png';
+import umbrellaCanopyUrl from './assets/pixel/effects/303-umbrella-canopy.png';
+
 export const effectArt={
+  giantCactusAnimation: {url:giantCactusAnimationUrl,frames:3,duration:540,mode:'loop'},
+  turretBaseAnimation: {url:turretBaseAnimationUrl,frames:3,duration:480,mode:'loop'},
+  bloodSealAnimation: {url:bloodSealAnimationUrl,frames:3,duration:210,mode:'once'},
+  lifeAnchorAnimation: {url:lifeAnchorAnimationUrl,frames:3,duration:240,mode:'once'},
+  lanternShotAnimation: {url:lanternShotAnimationUrl,frames:3,duration:240,mode:'loop'},
+  sparkShotAnimation: {url:sparkShotAnimationUrl,frames:3,duration:240,mode:'loop'},
+  crescentAnimation: {url:crescentAnimationUrl,frames:3,duration:180,mode:'once'},
+  rootWaveAnimation: {url:rootWaveAnimationUrl,frames:4,duration:300,mode:'once'},
+  rootShockwaveAnimation: {url:rootShockwaveAnimationUrl,frames:4,duration:220,mode:'once'},
+  sporeBurstAnimation: {url:sporeBurstAnimationUrl,frames:4,duration:260,mode:'once'},
+  energyDrink: {url:energyDrinkUrl,frames:4,duration:640,mode:'loop'},
+  buffRoulette: {url:buffRouletteUrl,frames:4,duration:480,mode:'loop'},
+  fateCoin: {url:fateCoinUrl,frames:6,duration:720,mode:'once'},
+  cartoonAnvil: {url:cartoonAnvilUrl,frames:1,duration:0,mode:'static'},
+  gamblerDice: {url:gamblerDiceUrl,frames:1,duration:0,mode:'static'},
+  toyBox: {url:toyBoxUrl,frames:1,duration:0,mode:'static'},
+  electrifiedMark: {url:electrifiedMarkUrl,frames:4,duration:480,mode:'loop'},
+  umbrellaCanopy: {url:umbrellaCanopyUrl,frames:1,duration:0,mode:'static'},
   explosiveBarrel: {url:explosiveBarrelUrl,frames:1,duration:0,mode:'static'},
   invulnBell: {url:invulnBellUrl,frames:5,duration:500,mode:'once'},
   jumpPad: {url:jumpPadUrl,frames:4,duration:640,mode:'loop',groups:2},
@@ -135,6 +174,8 @@ export const effectArt={
   miniSwordSaint: {url:miniSwordSaintUrl,frames:6,duration:720,mode:'loop'},
   soulDoll: {url:soulDollUrl,frames:4,duration:640,mode:'loop'},
   meteorSword: {url:meteorSwordUrl,frames:6,duration:540,mode:'once'},
+  needleDownpour: {url:needleDownpourUrl,frames:6,duration:550,mode:'once'},
+  concaveMirror: {url:concaveMirrorUrl,frames:1,duration:0,mode:'static'},
   gamblerChest: {url:gamblerChestUrl,frames:4,duration:480,mode:'once'},
   spaceDefenseShield: {url:spaceDefenseShieldUrl,frames:1,duration:0,mode:'static'},
   fireworkBurst: {url:fireworkBurstUrl,frames:6,duration:540,mode:'once'},

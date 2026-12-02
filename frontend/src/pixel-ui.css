@@ -11,8 +11,8 @@
 .game-shell { -webkit-font-smoothing: none; font-smooth: never; }
 
 /* ---------- frame utility ---------- */
-.skill-slot, .skill-tooltip, .experience-track, .lobby-card, .join-form input, .join-form button,
-.mode-badge, .mode-switch-btn, .mode-pill, .augment-open, .control-mode-toggle,
+.skill-slot, .skill-tooltip, .health-track, .experience-track, .lobby-card, .join-form input, .join-form button,
+.mode-badge, .mode-switch-btn, .control-mode-toggle,
 .skill-picker, .skill-card, .skill-card-icon, .skill-picker-close, .pause-memo-text, .pause-memo-augments,
 .touch-skill-btn, .touch-joystick-base, .touch-joystick-knob, .run-summary {
   --frame: #56736a;
@@ -25,7 +25,7 @@
   background-image: none;
   transition: none;
 }
-.join-form button:active:enabled, .mode-switch-btn:active:enabled, .augment-open:active,
+.join-form button:active:enabled, .mode-switch-btn:active:enabled,
 .skill-picker-close:active, .skill-card:active, .control-mode-toggle:active,
 .skill-slot.skill-ready:active, .touch-skill-btn.skill-ready:active { transform: translateY(var(--px)); }
 
@@ -60,10 +60,13 @@
 .skill-tooltip { --frame: #91b4a0; background: #09151d; font: 12px/1.5 var(--font-pixel); padding: 10px 12px; filter: drop-shadow(4px 4px 0 #000a); }
 .skill-tooltip-cooldown { font: 12px/1 var(--font-pixel); padding-top: 9px; }
 
-/* ---------- experience / threat HUD ---------- */
-.experience-label { font: 12px var(--font-pixel); text-shadow: 1px 1px 0 #000, 2px 2px 0 #0008; }
+/* ---------- combat HUD ---------- */
+.health-label, .experience-label { font: 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, 2px 2px 0 #0008; }
 .threat-hud { font: 12px var(--font-pixel); text-shadow: 1px 1px 0 #000; letter-spacing: 0; }
-.experience-track { --frame: #b39a5c; --px: 3px; height: 18px; padding: 3px; background: #08141e; }
+.health-track, .experience-track { --px: 3px; height: 18px; padding: var(--px); }
+.health-track { --frame: #a95f50; background: #1a0b0be8; }
+.health-fill { background: linear-gradient(90deg, #a83a3a, #ec7a6a); box-shadow: inset 0 2px #ffd0c040; transition: width .15s linear; }
+.experience-track { --frame: #b39a5c; background: #08141e; }
 .experience-fill {
   background: #eacb79;
   box-shadow: inset 0 3px 0 #fff0b8, inset 0 -3px 0 #aa7b37;
@@ -75,18 +78,9 @@
 .touch-ui .experience-fill { box-shadow: inset 0 2px 0 #fff0b8, inset 0 -2px 0 #aa7b37; }
 
 /* ---------- top-right mode HUD ---------- */
-.mode-badge, .mode-switch-btn, .mode-pill, .augment-open { --px: 2px; font: 12px/1 var(--font-pixel); padding: 5px 9px; background-color: #101d23; }
-.mode-pve { --frame: #82d9ba; }
-.mode-pvp { --frame: #ed9a7d; }
+.mode-badge, .mode-switch-btn { --px: 2px; font: 12px/1 var(--font-pixel); padding: 5px 9px; background-color: #101d23; }
 .mode-switch-btn { --frame: #8fa785; background-color: #172b33; }
 .mode-switch-btn:hover:enabled { --frame: #d0e8af; background-color: #23404b; }
-.mode-switch-free { --frame: #ffd87a; background-color: #3b3018; }
-.mode-pill-stealth { --frame: #7eeeff; }
-.mode-pill-buff { --frame: #ffd87a; }
-.mode-pill-error { --frame: #ff9b87; }
-.augment-open { --frame: #8fa785; margin-left: 12px; }
-.augment-pending { --frame: #e7ca79; background-color: #3b3018; animation: px-blink 1s steps(2) infinite; }
-@keyframes px-blink { 50% { --frame: #fff3c4; color: #fff3c4; } }
 .control-toggle-on { --frame: #82d9ba; }
 
 /* ---------- lobby ---------- */
@@ -100,11 +94,6 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .join-form button { --frame: #8fb36d; --hi: #ffffff66; --lo: #3d6a2a88; font: 700 12px var(--font-pixel); letter-spacing: 1px; }
 .join-form button:hover:enabled { transform: none; --frame: #d0e8af; }
 .join-form button span { font-size: 12px; }
-.arena-entry-icon { margin-block: -4px; transform: rotate(45deg); }
-.join-form .mode-option { --frame: #56736a; }
-.join-form .mode-option strong { font: 700 12px var(--font-pixel); }
-.join-form .mode-option span { font: 10px/1.3 var(--font-pixel-sm); }
-.join-form .mode-option.mode-selected { --frame: #b7d993; --hi: #b7d99333; }
 .join-form .loadout-slot { --frame: #56736a; --px: 2px; }
 .join-form .loadout-slot:hover:enabled { --frame: var(--slot-color); transform: translateY(-2px); }
 .join-form .loadout-slot kbd { --state-color: var(--slot-color); padding: 0 3px; }
@@ -136,7 +125,7 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .pause-memo-augments { --px: 2px; --frame: #789783; background: #0b171d; }
 .pause-memo-text { --px: 2px; --frame: #789783; font: 12px/1.5 var(--font-pixel); }
 .pause-memo-text:focus { --frame: #c9b46a; outline: none; }
-.pause-memo-hint, .pause-memo-auto, .pause-memo-status, .pause-memo-shot { font: 12px var(--font-pixel); }
+.pause-memo-hint, .pause-memo-status, .pause-memo-shot { font: 12px var(--font-pixel); }
 .pause-memo-shot img { border-radius: 0; image-rendering: pixelated; }
 .pause-memo-actions .mode-switch-btn { font-size: 12px; padding: 8px 12px; }
 .pause-memo-mic.listening { --frame: #e0605f; }
@@ -160,7 +149,6 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .touch-skill-pad, .touch-skill-row { gap: 9px; }
 @media(max-width: 410px), (max-height: 430px) { .touch-skill-pad, .touch-skill-row { gap: 8px; } }
 h1 em { font-style: normal; }
-.mode-hud-row, .touch-ui .mode-hud-row { gap: 8px; }
 .mode-hud { gap: 9px; }
 
 /* ---------- lobby layout: centered, name prompt inside the input ---------- */
@@ -208,16 +196,50 @@ h1 em { font-style: normal; }
 .tutorial-buttons > span { width: 24px; height: 24px; background: #10232a; box-shadow: 0 -2px 0 #82d9ba, 0 2px 0 #82d9ba, -2px 0 0 #82d9ba, 2px 0 0 #82d9ba; }
 .tutorial-buttons > .tutorial-button-spell { box-shadow: 0 -2px 0 #9fd8ff, 0 2px 0 #9fd8ff, -2px 0 0 #9fd8ff, 2px 0 0 #9fd8ff; animation: tutorial-tap 1.2s steps(1) infinite; }
 @keyframes tutorial-tap { 50% { background: #9fd8ff; transform: translateY(2px); } }
+.controls-tutorial-confirm {
+  --tap-cycle: 1.4s;
+  position: relative; align-self: center; margin: 2px 0 10px;
+}
 .controls-tutorial-ok {
-  --frame: #8fb36d; --px: 2px; align-self: center; margin-top: 2px; padding: 6px 18px; border: 0; cursor: pointer;
+  --frame: #8fb36d; --px: 2px; display: block; padding: 6px 18px; border: 0; cursor: pointer;
   background: #d0e8af; color: #1b3224; font: 700 12px var(--font-pixel);
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 #ffffff66, inset -2px -2px 0 #3d6a2a88;
+  animation: tutorial-confirm-press var(--tap-cycle) steps(1) infinite;
 }
-.controls-tutorial-ok:active { transform: translateY(2px); }
+.controls-tutorial-ok:active { transform: translateY(2px) !important; filter: brightness(.88) !important; }
+.controls-tutorial-hand, .controls-tutorial-spark { position: absolute; top: 50%; pointer-events: none; }
+.controls-tutorial-hand {
+  left: calc(100% - 17px); width: 24px; height: 24px; transform: translate(8px, 8px);
+  filter: drop-shadow(-1px -1px 0 #0b1418) drop-shadow(2px 2px 0 #0b1418);
+  animation: tutorial-confirm-hand var(--tap-cycle) infinite;
+}
+.controls-tutorial-hand::before {
+  content: ''; display: block; width: 100%; height: 100%; background: #fff3d2;
+  clip-path: polygon(6px 0, 10px 0, 10px 8px, 14px 8px, 14px 10px, 18px 10px,
+    18px 12px, 22px 12px, 22px 18px, 20px 18px, 20px 24px, 10px 24px, 10px 20px,
+    8px 20px, 8px 18px, 6px 18px, 6px 16px, 4px 16px, 4px 12px, 6px 12px);
+}
+.controls-tutorial-spark {
+  left: calc(100% - 10px); width: 2px; height: 2px; opacity: 0;
+  box-shadow: -6px -3px 0 #fff3c4, 0 -7px 0 #fff3c4, 6px -3px 0 #fff3c4;
+  animation: tutorial-confirm-spark var(--tap-cycle) infinite;
+}
+@keyframes tutorial-confirm-hand {
+  20%, 60% { transform: translate(8px, 8px); }
+  32%, 44% { transform: translateY(2px); }
+}
+@keyframes tutorial-confirm-press {
+  32% { transform: translateY(2px); filter: brightness(.88); }
+  44% { transform: none; filter: none; }
+}
+@keyframes tutorial-confirm-spark {
+  31% { opacity: 0; transform: translateY(2px); }
+  32% { opacity: 1; transform: translateY(2px); }
+  52%, 100% { opacity: 0; transform: translateY(-3px); }
+}
 @media (max-width: 540px), (max-height: 430px) { .controls-tutorial { top: 14%; gap: 10px; padding: 12px 14px; } .controls-tutorial-row > :first-child { min-width: 80px; } }
 .controls-tutorial-row > .tutorial-joystick { min-width: 0; width: 44px; margin: 0 32px; display: block; }
 @media (max-width: 540px), (max-height: 430px) { .controls-tutorial-row > .tutorial-joystick { margin: 0 18px; } }
-.controls-tutorial-note { text-align: center; color: #9fb3a9; font: 10px var(--font-pixel-sm); margin-bottom: -4px; }
 .controls-tutorial { z-index: 12; }
 .controls-tutorial { outline: 200vmax solid #07101880; outline-offset: 3px; }
 
@@ -280,7 +302,7 @@ h1 em { font-style: normal; }
 .scoreboard-tab-on { --frame: #b7d993; }
 .scoreboard-tab-easy.scoreboard-tab-on { --frame: #f0c97a; }
 .scoreboard-table { font: 12px/1.3 var(--font-pixel); }
-.scoreboard-table th, .scoreboard-name em, .scoreboard-empty, .scoreboard-note { font: 10px/1.4 var(--font-pixel-sm); }
+.scoreboard-table th, .scoreboard-empty, .scoreboard-note { font: 10px/1.4 var(--font-pixel-sm); }
 
 /* ---------- minimap (top-right, above the mode badges) ---------- */
 .minimap {
@@ -353,11 +375,13 @@ h1 em { font-style: normal; }
 .lobby-codex-icon { width: 16px; height: 16px; fill: currentColor; }
 @media (max-height: 500px) { .lobby-card { padding-top: 54px; } .lobby-card .settings-menu { top: 10px; right: 10px; } .lobby-codex-link { top: 10px; left: 10px; } }
 
-/* ---------- top-left pause button ---------- */
-.hud-pause-btn {
-  --px: 2px; --frame: #8fa785;
+.hud-menu-buttons {
   position: absolute; z-index: 6;
   top: calc(14px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left));
+  display: flex; gap: 10px;
+}
+.hud-menu-buttons > button {
+  --px: 2px; --frame: #8fa785;
   width: 36px; height: 36px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   border: 0; border-radius: 0; background: #172b33; cursor: pointer;
@@ -367,14 +391,16 @@ h1 em { font-style: normal; }
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
   touch-action: manipulation;
 }
-.hud-pause-btn:hover:enabled { --frame: #d0e8af; background: #23404b; }
-.hud-pause-btn:active:enabled { transform: translateY(var(--px)); }
-.hud-pause-btn:focus-visible { outline: 2px solid #ffd87a; outline-offset: 4px; }
-.hud-pause-btn:disabled { opacity: .45; cursor: default; }
+.hud-menu-buttons > button:hover:enabled { --frame: #d0e8af; background: #23404b; }
+.hud-menu-buttons > button:active:enabled { transform: translateY(var(--px)); }
+.hud-menu-buttons > button:focus-visible { outline: 2px solid #ffd87a; outline-offset: 4px; }
+.hud-menu-buttons > button:disabled { opacity: .45; cursor: default; }
+.hud-memo-btn { color: #e3efe4; font: 10px var(--font-pixel); }
 /* Two 4x14 pixel bars. */
 .hud-pause-icon { display: block; width: 14px; height: 14px; background: linear-gradient(90deg, #e3efe4 0 4px, transparent 4px 10px, #e3efe4 10px 14px); box-shadow: 2px 2px 0 #08141c; }
-.touch-ui .hud-pause-btn { top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); width: 40px; height: 40px; }
-/* On touch the XP dock also sits top-left: move it right of the button. */
+.touch-ui .hud-menu-buttons { top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-direction: column; }
+.touch-ui .hud-menu-buttons > button { width: 40px; height: 40px; }
+/* On touch the XP dock also sits top-left: move it right of the buttons. */
 .touch-ui .experience-dock { left: calc(64px + env(safe-area-inset-left)); width: min(240px, calc(46vw - 52px)); }
 
 /* ---------- pause menu: quit ---------- */
@@ -383,7 +409,6 @@ h1 em { font-style: normal; }
 .pause-quit-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 12px var(--font-pixel); color: #ffcbbd; }
 
 /* ---------- mobile lobby polish ---------- */
-.join-form .mode-option span, .join-form .mode-option strong { word-break: keep-all; }
 .join-form .loadout-slot span.loadout-slot-name {
   white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
@@ -397,6 +422,4 @@ h1 em { font-style: normal; }
   .lobby-emblem img { width: 16px; height: 44px; left: 32px; }
   .lobby-card .settings-menu { top: 10px; right: 10px; }
   .lobby-codex-link { top: 10px; left: 10px; }
-  .join-form .mode-option { padding: 8px 9px; }
-  .join-form .mode-option span { font-size: 10px; }
 }

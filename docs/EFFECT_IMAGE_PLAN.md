@@ -300,7 +300,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 갈라진 땅 · `crackedEarth`: `effects/08-gatekeeper-crack.png`, 지진 줄기 · `quakeLine`: `effects/07-gatekeeper-slam.png`를 사용합니다. 겹치는 진동 · `doubleTremor`, 모아 찍기 · `chargedSlam`: 기존 경고 고리와 코드 고리로 그립니다.
 - 남는 검흔 · `lingeringScar`: `skills/cross-scar.png`, 새겨진 X · `carvedX`: `effects/14-execution-cross.png`를 키워 사용합니다. 벌어진 상처 · `openWound`: 색을 바꾼 선 구역입니다.
 - 바늘 교차 · `crossNeedleBurst`, 돌아오는 바늘 · `returningNeedles`, 박힌 바늘 · `embeddedNeedles`: 바늘 비와 같은 코드 바늘 선(`skills/needle-rain.png` 참고)으로 그립니다.
-- 바늘 폭우 · `needleDownpour`: `31-meteor-sword-fall`을 사용합니다. 굴러가는·끌어오는·커지는 톱날 · `sawRoll`/`sawRecallSlide`/`sawGrow`: `01-saw-throw`, 톱니 출혈 · `sawBleed`: `19-bleed-droplet-variants`를 사용합니다. 그치지 않는 비 · `endlessRain`, 돌아오는 톱날 · `sawReturn`, 발도 연계·잔흔·반격 · `iaidoChain`/`iaidoTrail`/`iaidoCounter`, 멈춘 시간 · `iaidoTimeSlow`, 실 꿰기 · `threadBind`: 코드 선·원으로 그립니다.
+- 바늘 폭우 · `needleDownpour`: `304-needle-downpour-pixel-redraw`의 24×32 낙하 바늘과 착지 섬광을 사용합니다. 굴러가는·끌어오는·커지는 톱날 · `sawRoll`/`sawRecallSlide`/`sawGrow`: `01-saw-throw`, 톱니 출혈 · `sawBleed`: `19-bleed-droplet-variants`를 사용합니다. 그치지 않는 비 · `endlessRain`, 돌아오는 톱날 · `sawReturn`, 발도 연계·잔흔·반격 · `iaidoChain`/`iaidoTrail`/`iaidoCounter`, 멈춘 시간 · `iaidoTimeSlow`, 실 꿰기 · `threadBind`: 코드 선·원으로 그립니다.
 - 톱날 둥지 · `sawNest`: `01-saw-throw`를 2배로, 절대 패링 · `parryAbsolute`: `effects/impact.png`, 위성 투창 · `satelliteThrow`: `sabre.png`를 비행 경로에 그립니다. 투사체 반사 · `parryShotReflect`, 되갚음 · `parryPayback`, 둥근 검벽 · `roundWall`, 뿌리 내린 팽이 · `rootedTop`, 벼랑 끝 포효 · `brinkRoar`: 기존 투사체·코드 원·바람 커튼으로 그립니다.
 - 점멸 강하 · `comboBlinkSlam`: `13-blink-rift`와 착지 충격(B13 + A06/A07)을 사용합니다. 불사조의 깃털 · `phoenixFeather`: 부활 순간에 `119-deflect-impact-animation`, 무적 시간에 보호막 거품을 씁니다. 보호막 몰빵 · `shieldDump`: 기존 보호막 그림을 씁니다. 찌르기 돌진·질풍 발도·부메랑 튕겨치기·교차 바늘 사출 · `comboThrustDash`/`comboIaidoDash`/`comboThrustBoomerang`/`comboCrossNeedle`, 스킬 궤적 저장 · `skillEchoMark`: 코드 선·원으로 그립니다. 쌍검 포탑·미끼 포탑 전환 · `comboTwinTurret`/`comboDecoyTurret`: 기존 검 포탑 칼날을 씁니다.
 - 그림자 함정 · `shadowTrap`: `effects/seed-trap.png`를 짙은 보라로 재색칠합니다.
@@ -442,7 +442,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 질풍 사냥꾼·바람 부름꾼 | 활공과 밀치기는 116번, 깃칼은 기존 `feather.png`를 사용합니다. |
 | 박격포 소라·잔해 수호자 | 박격포는 공용 폭발 05번, 잔해 지대는 `debris.png`와 `shard.png`를 사용합니다. |
 | 증강 배치 19~22 | 그림자 분신검과 크기·색 변형은 기존 검을 씁니다. 나선 드릴의 회전 궤적, 전류 연결, 배치된 구역의 범위는 코드로 표시합니다. 전설의 검에는 87번 성검을 재사용할 수 있습니다. |
-| 증강 배치 23~25 | 추가·부메랑 검은 기존 검, 포탑 지원 사격은 기존 초승달 검기, 내려찍기 변형은 07·08번, 운석 내려찍기·바늘 폭우는 31번을 사용합니다. 십자 검흔·발도·유도 바늘·톱날은 기존 검선·바늘·톱날을 공유하고, 실 꿰기의 연결선은 대상의 위치를 따라 코드로 그립니다. |
+| 증강 배치 23~25 | 추가·부메랑 검은 기존 검, 포탑 지원 사격은 기존 초승달 검기, 내려찍기 변형은 07·08번, 운석 내려찍기는 31번, 바늘 폭우는 전용 304번을 사용합니다. 십자 검흔·발도·유도 바늘·톱날은 기존 검선·바늘·톱날을 공유하고, 실 꿰기의 연결선은 대상의 위치를 따라 코드로 그립니다. |
 | 증강 배치 30~31 | 새 이미지 없이 재사용합니다. 미니 포탑은 197번 받침과 `sword-turret.png`, 미니 부메랑·원심 투척·무한의 검제는 `sabre.png`, 톱날의 시대는 01번, 태풍의 중심은 123번 소용돌이와 116번 바람, 발도·십자·되감기·산을 쪼개는 자·섬광 일섬의 검선은 `crescent.png`와 14번·13번, 수호령은 20·111번 구슬과 99번 종, 대지 꽂기는 31번 마지막 프레임, 천 개의 창·되찌르기는 `lancer-spear.png`, 바람길은 116번, 급제동은 05번 청백색 재색칠, 말뚝 박기는 `stake.png`를 씁니다. 태풍의 중심이 토네이도로 읽히지 않거나 섬광 일섬이 초승달로 어색하면 그때 302번 이후 번호로 새로 등록합니다. |
 | 증강 배치 32 | 새 이미지는 대전 표식 302번과 우산 캐노피 303번만 등록합니다. 회오리 꼬리는 123번 소용돌이와 116번 바람, 돌아오는 불꽃은 105번 불사조 비행, 넘치는 잔은 05번 진홍 재색칠, 대전의 연결선은 코드와 끝점 06번, 거인의 발걸음은 07·08번, 꿰뚫는 처형은 코드 선과 14번, 깃발 들고 달리기는 106번과 `banner-flag.png`, 성역 울타리는 코드 룬을 씁니다. |
 
@@ -513,7 +513,8 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `167-alchemist-sprite-animation` | 궤도 연금술사 · 손과 소맷자락 흔들림 | 60×64 | 반복 |
 | `168-gatekeeper-sprite-animation` | 쌍둥이 수문장 A · 수문장 A 보행 | 60×64 | 반복 |
 | `169-gatekeeper-b-sprite-animation` | 쌍둥이 수문장 B · 수문장 B 보행 | 60×64 | 반복 |
-| `170-swordsaint-sprite-animation` | 종루의 검성 · 검성의 옷자락과 자세 | 104×72 | 반복 |
+| `170-swordsaint-sprite-animation` | 종루의 검성 · 검성의 옷자락과 자세 (`306-swordsaint-sprite-animation-redraw`로 대체) | 104×72 | 반복 |
+| `306-swordsaint-sprite-animation-redraw` | 종루의 검성 · 검성의 옷자락과 자세 (재제작 · 가슴팍 배색 고정) | 104×72 | 반복 |
 | `171-forge-sprite-animation` | 용광로 대포 · 보일러 피스톤 작동 | 76×104 | 반복 |
 | `172-maestro-sprite-animation` | 잔향 악단장 · 지휘봉과 코트 자락 | 72×104 | 반복 |
 | `173-rootcrown-sprite-animation` | 뿌리 왕관 · 가지관과 수피 움직임 | 96×104 | 반복 |
@@ -776,7 +777,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 거인의 뒷날 · `xW01` | 공용 처리 · 별도 신규 생성 없음 |
 | 완벽한 박자 · `xW02` | 공용 처리 · 별도 신규 생성 없음 |
 | 깨지는 칼집 · `xW03` | 기존 shield-break/glass |
-| 오목 거울 · `xW07` | 공용 처리 · 별도 신규 생성 없음 |
+| 오목 거울 · `xW07` | `305-concave-mirror-facet` · 32×16 거울 조각을 실제 방어 경계 안쪽에 여섯 개 배치합니다. |
 | 불타는 검벽 · `xW08` | 코드 검벽 + A09 공유 |
 | 급정거 · `xE02` | 공용 처리 · 별도 신규 생성 없음 |
 | 엇박 쌍검 · `xR01` | 공용 처리 · 별도 신규 생성 없음 |

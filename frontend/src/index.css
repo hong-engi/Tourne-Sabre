@@ -20,3 +20,20 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   --hi: #ffffff1f;
   --lo: #0000006b;
 }
+.desc-icon { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; position: relative; top: -0.07em; width: auto; height: 1.22em; margin: 0 1px; }
+.desc-icon svg { width: auto; height: 100%; display: block; image-rendering: pixelated; }
+.desc-stat { display: inline-flex; align-items: center; vertical-align: middle; position: relative; top: -0.07em; line-height: 1; gap: 2px; white-space: nowrap; }
+.desc-stat .desc-icon { position: static; top: auto; vertical-align: 0; margin: 0; width: auto; height: 1.22em; flex: none; }
+.desc-stat-val { display: inline-flex; align-items: center; font-size: 0.88em; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.desc-stat-atk { --stat-color: #ff6b5b; color: var(--stat-color); }
+.desc-stat-hp { --stat-color: #63db78; color: var(--stat-color); }
+.desc-stat-shield { --stat-color: #78caff; color: var(--stat-color); }
+.desc-stat-cd { --stat-color: #9fd8ff; color: var(--stat-color); }
+.desc-stat-crit { --stat-color: #ffb347; color: var(--stat-color); }
+.desc-stat-swordCrit { --stat-color: #ffb347; color: var(--stat-color); }
+.desc-stat-speed { --stat-color: #b9e874; color: var(--stat-color); }
+.desc-stat-spin { --stat-color: #c99eff; color: var(--stat-color); }
+.desc-stat-def { --stat-color: #d4b886; color: var(--stat-color); }
+.desc-stat-critDmg { --stat-color: #ff8e42; color: var(--stat-color); }
+.desc-stat-len { --stat-color: #7fe8d6; color: var(--stat-color); }
+.desc-text-bold { color: #ffffff; font-weight: 700; }

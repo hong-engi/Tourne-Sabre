@@ -1,5 +1,5 @@
 import {render,screen,fireEvent,waitFor,act} from '@testing-library/react';
-import AugmentPicker from './AugmentPicker';
+import AugmentPicker,{SynergyBar} from './AugmentPicker';
 
 const armed=()=>act(()=>new Promise(r=>setTimeout(r,750)));
 
@@ -63,18 +63,35 @@ test('while choosing, owned augments collapse into chips with stack counts',()=>
   fireEvent.mouseEnter(owned.querySelector('.augment-chip'));
   expect(owned).toHaveTextContent('단단한 피부');
 });
+test('a second tap closes a mobile synergy detail while its button stays focused',()=>{
+  render(<div className="touch-ui"><SynergyBar owned={['armor']}/></div>);
+  const chip=screen.getByRole('button');
+  fireEvent.mouseOver(chip);
+  fireEvent.focusIn(chip);
+  expect(screen.queryByLabelText(/시너지 효과/)).not.toBeInTheDocument();
+  fireEvent.click(chip);
+  expect(screen.getByRole('region',{name:/시너지 효과/})).toBeInTheDocument();
+  fireEvent.click(chip);
+  expect(screen.queryByLabelText(/시너지 효과/)).not.toBeInTheDocument();
+});
 test('a boss reward offer is titled as a boss kill reward',()=>{
   const hud={lv:2,bonusAugments:1,augments:[],augmentOffer:{tier:'gold',boss:true,options:['thorns','tip','chain'],rerolled:[]}};
   render(<AugmentPicker hud={hud} onChoose={jest.fn()} onReroll={jest.fn()} onClose={jest.fn()}/>);
   expect(screen.getByRole('heading',{name:/보스 처치 보상/})).toBeInTheDocument();
 });
-test('opens with no card focused and number keys 1-3 pick cards',async()=>{
+test('lists augments and skill acquisitions in offer order and picks them by number',async()=>{
   const choose=jest.fn(()=>Promise.resolve());
-  const hud={lv:3,augments:[],augmentOffer:{tier:'silver',options:['spoils','tip','vampire'],rerolled:[]}};
+  const hud={lv:3,augments:[],augmentOffer:{tier:'silver',options:['spoils','thrustPierce','vampire'],acquisitions:{thrustPierce:'thrust'},rerolled:[]}};
   render(<AugmentPicker hud={hud} onChoose={choose} onReroll={jest.fn()} onClose={jest.fn()}/>);
   expect(screen.getByRole('dialog')).toHaveFocus();
-  screen.getAllByRole('button',{name:/실버/}).forEach(card=>expect(card).not.toHaveFocus());
+  const cards=screen.getAllByRole('button',{name:/실버/});
+  expect(cards).toHaveLength(3);
+  expect(cards[1]).toHaveTextContent('찌르기 습득');
+  cards.forEach(card=>{
+    expect(card).not.toHaveFocus();
+    expect(card.closest('.augment-offer')).toBe(cards[0].closest('.augment-offer'));
+  });
   await armed();
-  fireEvent.keyDown(window,{key:'3',code:'Digit3'});
-  await waitFor(()=>expect(choose).toHaveBeenCalledWith('vampire'));
+  fireEvent.keyDown(window,{key:'2',code:'Digit2'});
+  await waitFor(()=>expect(choose).toHaveBeenCalledWith('thrustPierce'));
 });

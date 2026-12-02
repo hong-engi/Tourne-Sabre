@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {PLAYER_BASE,AUGMENT_VALS:V,holdBreathLength,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
@@ -176,10 +176,9 @@ function swordTuning(player,mod,s,now,speed) {
   if (own.twinOrbit&&Math.floor((s.turnAcc||0)/TAU)%V.twinOrbit.turns===V.twinOrbit.turns-1) {t.length*=V.twinOrbit.length;t.flags.outer=true;}
   if (own.halfSwing) t.flags.halfToken=s.halfToken||0;
   if (own.voidSlash) {
-    const ready=((s.turnAcc||0)-(s.turnAtHit||0))>=V.voidSlash.turns*TAU;
-    if (ready&&!s.voidWas) s.voidToken=(s.voidToken||0)+1;
-    s.voidWas=ready;
-    if (ready) {t.flags.voidReady=true;t.flags.voidToken=s.voidToken;}
+    const bucket=Math.floor((s.turnAcc||0)/(V.voidSlash.turns*TAU));
+    if (bucket>(s.voidBucket||0)) {s.voidBucket=bucket;s.voidToken=(s.voidToken||0)+1;}
+    if ((s.voidToken||0)>0) {t.flags.voidReady=true;t.flags.voidToken=s.voidToken;}
   }
   if (own.refluxBlade&&s.reflux) t.flags.reflux=s.reflux.phase;
   if (own.shortBlade) {t.length*=1-V.shortBlade.length;t.spin+=V.shortBlade.spin;}
@@ -319,7 +318,7 @@ function swordTuning(player,mod,s,now,speed) {
   }
   if (own.sonicSword) {
     const v=V.sonicSword;
-    if ((s.turnAcc||0)-Math.max(s.turnAtHit||0,s.sonicAt||0)>=v.turns*TAU) {s.sonicAt=s.turnAcc||0;s.sonicToken=(s.sonicToken||0)+1;}
+    if ((s.turnAcc||0)-(s.sonicAt||0)>=v.turns*TAU) {s.sonicAt=s.turnAcc||0;s.sonicToken=(s.sonicToken||0)+1;}
     t.flags.sonicToken=s.sonicToken||0;
   }
   if (own.bloodSword&&s.bloodSwordLeft>0) {t.length*=1+V.bloodSword.length;t.flags.bloodSword=true;}
@@ -635,7 +634,7 @@ function activateSkill(player,code,now) {
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id,now);
   if (id==='accel'&&mod.own.mainspring) {
-    s.springActive=s.springStacks||0;s.springStacks=0;s.springAt=now;
+    s.springActive=s.springStacks||0;s.springStacks=0;s.springTurn=s.turnAcc||0;
     s.until.accel+=s.springActive*V.mainspring.extendMs;
   }
   if (id==='accel') {
@@ -1015,11 +1014,13 @@ export function updateWeapon(player,now,dt) {
   }
   const on=id=>now<(s.until[id] || 0);
   const giant=on('giant'),fast=on('accel'),thrust=on('thrust'),whirl=on('reverse'),dashing=on('dash')&&!!s.dash,twin=on('twinBlade');
+  const dashSwing=!!s.dash&&(dashing||s.dash.done<s.dash.dist);
+  let dashPath;
   const dashInvulnerable=now<(s.dashInvulnerableUntil||0);
   if (mod.own.mainspring) {
-    const v=V.mainspring;
-    if (fast||s.springAt===undefined||(s.springStacks||0)>=v.maxStacks) s.springAt=now;
-    else while (now-s.springAt>=v.stepMs&&(s.springStacks||0)<v.maxStacks) {s.springStacks=(s.springStacks||0)+1;s.springAt+=v.stepMs;}
+    const v=V.mainspring,step=(v.turnsPerStack||1)*TAU;
+    if (fast||s.springTurn===undefined||(s.springStacks||0)>=v.maxStacks) s.springTurn=s.turnAcc||0;
+    else while ((s.turnAcc||0)-s.springTurn>=step&&(s.springStacks||0)<v.maxStacks) {s.springStacks=(s.springStacks||0)+1;s.springTurn+=step;}
   }
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
@@ -1076,10 +1077,8 @@ export function updateWeapon(player,now,dt) {
   // 칼날 전환: augment length growth is gone (it became damage in modifiers()).
   const edgeOnly=mod.own.bladeEdgeConvert;
   let length=edgeOnly?book.length*Math.min(1,aug.length):(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
-  // 첫 박자: swells the blade while waiting out the 3s quiet, and keeps it swollen
-  // through the 2s ×3 window the trigger hit opens.
-  const primed=mod.firstBeat&&(now-(s.lastHitAt||0)>=V.firstBeat.idleMs||now<(s.firstBeatUntil||0));
-  if (primed&&!edgeOnly) length*=mod.own.holdBreath&&now>=(s.firstBeatUntil||0)?holdBreathLength(now-(s.lastHitAt||0)):V.firstBeat.length;
+  const primed=mod.firstBeat&&(now>=(s.firstBeatReadyAt||0)||now<(s.firstBeatUntil||0));
+  if (primed&&!edgeOnly) length*=mod.own.holdBreath?V.holdBreath.length:V.firstBeat.length;
   const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=PLAYER_BASE.r*mod.bodyScale*evo;
@@ -1090,13 +1089,13 @@ export function updateWeapon(player,now,dt) {
     length*=size;
     player.r=bodyR*size;
   } else player.r=bodyR;
-  if (dashing && mod.own.xE02) length*=V.xE02.lengthScale;
+  if (dashSwing && mod.own.xE02) length*=V.xE02.lengthScale;
   if (titanGiant) length*=1.5;
   if (giant&&mod.own.mountainSplitter) length*=V.mountainSplitter.lengthScale/skillDef('giant').lengthScale;
   player.sw_w=(giant?skillDef('giant').width:PLAYER_BASE.swWidth)*mod.width*aug.width*evo*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*PLAYER_BASE.swLength*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
-  const cycloneDamage=whirl&&!thrust&&!dashing?mod.cycloneDamage:1;
+  const cycloneDamage=whirl&&!thrust&&!dashSwing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
-  player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
+  player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashSwing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashSwing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   const baseSpin=PLAYER_BASE.swSpeedDeg*Math.PI/180;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):baseSpin*accelSpin(mod,s,now)*(giant&&mod.own.mountainSplitter?V.mountainSplitter.spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
@@ -1104,16 +1103,19 @@ export function updateWeapon(player,now,dt) {
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*skillDef('thrust').distance*mod.reach;
     player.sw_angle=s.thrustAngle;
-  } else if (dashing) {
+  } else if (dashSwing) {
     // Dash: lunge along the facing direction while the blade sweeps across
     // the front, from one side to the other in the spin direction.
-    const t=Math.min(1,1-(s.until.dash-now)/(s.dash.dur||skillDef('dash').duration)),travel=s.dash.dist*(1-(1-t)**2);
-    if (!player.stationary) {player.pos.x+=s.dash.dir.x*(travel-s.dash.done);player.pos.y+=s.dash.dir.y*(travel-s.dash.done);}
+    const dash=skillDef('dash'),t=Math.min(1,1-(s.until.dash-now)/(s.dash.dur||dash.duration)),travel=s.dash.dist*(1-(1-t)**2);
+    if (!player.stationary) {
+      if (!mod.own.highwayDash) dashPath={x:player.pos.x,y:player.pos.y,progress:t,token:s.castAt.dash};
+      player.pos.x+=s.dash.dir.x*(travel-s.dash.done);player.pos.y+=s.dash.dir.y*(travel-s.dash.done);
+    }
     s.dash.done=travel;
     if (mod.own.curveDash&&s.facing) curveDashStep(s.dash,s.facing,dt);
     if (player.bound) player.bound();
-    player.sw_angle=s.dash.angle+s.direction*(1.4-2.8*t);
-    player.sw_r+=30*Math.sin(t*Math.PI);
+    player.sw_angle=s.dash.angle+s.direction*dash.sweepHalfAngle*(1-2*t);
+    player.sw_r+=dash.lungeReach*Math.sin(t*Math.PI);
   } else stepSword(player,mod,s,now,dt,whirl);
   if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
   const dashFrom=s.dash&&s.dash.from;
@@ -1140,7 +1142,7 @@ export function updateWeapon(player,now,dt) {
   player.hpCapRatio=mod.hpCapRatio;
   player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
   // Every blade drawn this frame; the server re-checks each one's hits.
-  const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState},...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
+  const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState,dash:dashSwing},...(dashPath?{x:player.pos.x,y:player.pos.y,dashPath}:{}),...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
   const specialTwin=twin&&!mod.own.twinBladeMerge&&!mod.own.xR01&&!!(mod.own.houndTwinBlade||mod.own.shadowTwinBlade);

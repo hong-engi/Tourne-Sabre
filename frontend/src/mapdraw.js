@@ -15,6 +15,7 @@ import smithUrl from './assets/pixel/smith.png';
 import bogrootUrl from './assets/pixel/bogroot.png';
 import saplingUrl from './assets/pixel/sapling.png';
 import {effectArt} from './effectArt';
+import {enemySheetArt} from './enemySheetArt';
 import {drawDebuffEffects} from './debuffFx';
 import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
@@ -129,7 +130,7 @@ const skillZoneFx=require('./skillZoneFx');
 const {hazardForces}=require('./hazardGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
-const {chargeTelegraph,modifiers,AUGMENT_VALS,PLAYER_BASE}=require('./gameRules');
+const {chargeTelegraph,modifiers,AUGMENT_VALS,PLAYER_BASE,SKILLS}=require('./gameRules');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
   if(shot.owner!=='player')return null;
@@ -165,6 +166,7 @@ const {bookVisuals}=require('./skillCasts');
 const sprites = {};
 Object.entries({
   ...Object.fromEntries(Object.entries(effectArt).map(([key,spec])=>[key,spec.url])),
+  ...Object.fromEntries(Object.entries(enemySheetArt).map(([key,spec])=>[`enemy-sheet:${key}`,spec.url])),
   knight: knightUrl, knightWalk: knightWalkUrl, knightDirections: knightDirectionsUrl,
   knightCast: knightCastUrl, knightFall: knightFallUrl,
   knightDash: knightDashUrl, knightHurt: knightHurtUrl,
@@ -745,6 +747,7 @@ function dashArc(ctx,p){
   const d=p.skills?.dash;
   if(!d||!p.combatState?.dash)return;
   const dir=p.skills.direction||1,canvas=a=>-Math.PI/2-a;
+  const sweep=SKILLS.find(s=>s.id==='dash').sweepHalfAngle;
   // The main sword and every extra sword orbiting the player (back blade,
   // twin, storm, nebula…) sweep their own crescent, offset by their angle.
   const swords=[{off:0,sw_r:p.sw_r,sw_h:p.sw_h}];
@@ -755,7 +758,7 @@ function dashArc(ctx,p){
   ctx.save();
   for(const sw of swords){
     const outer=p.r+sw.sw_r+sw.sw_h/2,inner=Math.max(p.r,p.r+sw.sw_r-sw.sw_h/2);
-    const start=canvas(d.angle+sw.off+dir*1.4),end=canvas(d.angle+sw.off-dir*1.4),now=canvas(p.sw_angle+sw.off);
+    const start=canvas(d.angle+sw.off+dir*sweep),end=canvas(d.angle+sw.off-dir*sweep),now=canvas(p.sw_angle+sw.off);
     const crescent=(from,to,fill,stroke)=>{
       const ccw=to<from;
       ctx.beginPath();ctx.arc(0,0,outer,from,to,ccw);ctx.arc(0,0,inner,to,from,!ccw);ctx.closePath();
@@ -831,7 +834,7 @@ function knightPose(direction, time, walking) {
   }
   return {key:'knight'};
 }
-function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false}={}) {
+function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyBody}={}) {
   ctx.save(); ctx.translate(x, y);
   const recoil=effects.find(fx=>fx.targetId===p.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
   if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
@@ -857,7 +860,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     else if (p.speed.x < -25) faceLeft = true;
     else if (p.speed.x > 25) faceLeft = false;
     actorFacing.set(p.id, faceLeft);
-    body = {key:'enemy', flip:faceLeft};
+    body = enemyBody || {key:'enemy', flip:faceLeft};
   }
   const step = own || reduced || !moving ? 0 : Math.sin(time / 130) * 1.5;
   const height = p.r * 2 + 12;
@@ -937,7 +940,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   else blade(ctx, p, time, reduced);
   drawDebuffEffects(ctx,debuffs,statusTime,time,reduced,{
     top:hasMark?Math.min(-height/2-12,-p.r-34):-height/2-12,feet:height/2-2,side:width/2+8,
-    fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune,vulnerable,
+    fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune,
   });
   ctx.shadowBlur=0;
   const health = Math.max(0, Math.min(1, p.hp / p.hpmax));
@@ -957,6 +960,18 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     ctx.fillStyle='#eaf5ff';ctx.fillRect(-24+start*48,height/2+11,shieldFrac*48,5);
     ctx.fillStyle='#8fc2f5';ctx.fillRect(-24+start*48,height/2+15,shieldFrac*48,1);
   }
+  if(vulnerable||debuffs?.vulnerable>statusTime)drawVulnerableBar(ctx,-27,height/2+10,54,7,time,reduced);
+  ctx.restore();
+}
+function drawVulnerableBar(ctx,x,y,w,h,time=0,reduced=true){
+  const alpha=reduced?.92:.7+.3*Math.sin(time/120);
+  ctx.save();
+  ctx.strokeStyle=`rgba(255,130,86,${alpha})`;ctx.lineWidth=1.5;
+  ctx.strokeRect(x-1,y-1,w+2,h+2);
+  const cx=x+w+6,cy=y+h/2;
+  ctx.beginPath();ctx.moveTo(cx-3,cy-2.5);ctx.lineTo(cx+3,cy-2.5);ctx.lineTo(cx,cy+2.5);ctx.closePath();
+  ctx.strokeStyle='#071018';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#ffd88a';ctx.fill();
   ctx.restore();
 }
 const BOMB_RADIUS=155;
@@ -996,7 +1011,10 @@ function hazardShape(ctx,h,radius){
   if(h.kind==='circle')ctx.arc(0,0,h.r,0,TAU);
   else if(h.kind==='line'&&h.arrow){ctx.save();ctx.rotate(h.angle);arrowPath(ctx,h.length,h.width);ctx.restore();}
   else if(h.kind==='line'){ctx.save();ctx.rotate(h.angle);ctx.rect(0,-h.width/2,h.length,h.width);ctx.restore();}
-  else if(h.kind==='cone'){ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.angle-h.spread/2,h.angle+h.spread/2);ctx.closePath();}
+  else if(h.kind==='cone'){
+    if((h.spread||0)>=TAU-.02)ctx.arc(0,0,h.length,0,TAU);
+    else{ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.angle-h.spread/2,h.angle+h.spread/2);ctx.closePath();}
+  }
   else if(h.kind==='ring'){
     const gaps=h.gapCount||1,step=TAU/gaps,inner=Math.max(0,radius-h.band/2),outer=radius+h.band/2;
     for(let g=0;g<gaps;g++){
@@ -1035,6 +1053,7 @@ function paintProcessedEffect(ctx,key,x,y,size,age=0,options={}){
 
 const CHEST_ART={gambler:'gamblerChest',mystery:'mysteryBox',vending:'vendingMachine'};
 const chestArt=orb=>CHEST_ART[orb.vending?'vending':orb.mystery?'mystery':'gambler'];
+const RENDER_ZONE_ART={buffRoulette:-56,fateCoin:-56,cartoonAnvil:-16,gamblerDice:-56,toyBox:-20};
 
 function followAnchor(owner,hero,me){
   for(const p of [hero,me])if(p&&p.pos&&p.id===owner)return p.pos;
@@ -1070,6 +1089,9 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       }else if(z.tag==='giantShatterBurst'||z.tag==='activate'){
         const key=z.tag==='giantShatterBurst'?'giantSwordShards':'magicalGirlStar';
         paintProcessedEffect(ctx,key,x,y,z.r*2,z.age,{left:z.left,reduced});
+      }else if(Number.isFinite(RENDER_ZONE_ART[z.tag])){
+        const alpha=Math.min(1,z.left/140);
+        paintProcessedEffect(ctx,z.tag,x,y+RENDER_ZONE_ART[z.tag],z.r*2,z.age,{alpha,reduced});
       }
       continue;
     }
@@ -1135,6 +1157,10 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       ctx.restore();continue;
     }
     ctx.save();ctx.translate(x,y);
+    if(z.umbrella&&z.armIn<=0){
+      const anchor=followAnchor(z.owner,hero,me);
+      if(anchor)paintProcessedEffect(ctx,'umbrellaCanopy',anchor.x-z.x,anchor.y-z.y-18,56,0,{alpha:.86});
+    }
     if(skillZoneFx.draw(ctx,z,{tint,reduced,paintArt:paintEffectArt,paintFx:paintProcessedEffect,paintGhost:(c,opts={})=>{
       const mode=opts.mode||'echo';
       const styles={
@@ -1268,7 +1294,9 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
         ctx.beginPath();ctx.arc(0,0,24,-Math.PI/2,-Math.PI/2+TAU*life);
         ctx.strokeStyle='rgba(235,218,145,.88)';ctx.lineWidth=2.2;ctx.stroke();
       }
-      sprite(ctx,'turretBase',-20,-20,40,40);
+      if(!paintProcessedEffect(ctx,'turretBaseAnimation',0,0,40,time,{reduced})){
+        sprite(ctx,'turretBase',-20,-20,40,40);
+      }
     }
     const paint=c.blade==='sk-nunchuck-0'?paintNunchuck
       : kind==='storm'&&c.sw_r===-me.r&&augments.includes('shurikenForm')?paintShuriken
@@ -1284,7 +1312,7 @@ function hazardSprite(h,reduced){
   const image=sprites[key],spec=effectArt[key],age=-h.armIn;
   if(image?.complete&&image.naturalWidth){
     if(spec){
-      const matchLifetime=h.art==='forgeSlam'||h.art==='burrowStrike';
+      const matchLifetime=['forgeSlam','burrowStrike','rootWave','rootShockwave','sporeBurst'].includes(h.art);
       const frame=effectFrame(spec,age,{reduced,left:matchLifetime?h.left:undefined});
       return {key,frame,frames:spec.frames};
     }
@@ -1324,7 +1352,10 @@ function drawHazardArt(ctx,h,reduced){
   if(line){
     const count=Math.ceil(h.length/(rhythm?200:h.width*3));
     const span=h.length/count;
-    for(let i=0;i<count;i++)sprite(ctx,key,i*span,-h.width/2,span,h.width,frame,frames);
+    for(let i=0;i<count;i++){
+      const height=h.art==='rootWave'?h.width*1.8:h.width;
+      sprite(ctx,key,i*span,-height/2,span,height,frame,frames);
+    }
   }else if(trap){
     const age=Math.max(0,-h.armIn);
     const pop=reduced||age>=220?1:age<120?.35+(age/120)*.85:1.2-((age-120)/100)*.2;
@@ -1411,7 +1442,9 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
           ctx.beginPath();ctx.arc(0,0,rOut,a0,a1);ctx.arc(0,0,rIn,a1,a0,true);ctx.closePath();ctx.fill();ctx.stroke();
         }
       }else{
-        ctx.beginPath();ctx.arc(0,0,rOut,0,TAU);ctx.arc(0,0,rIn,TAU,0,true);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,rOut,0,TAU);ctx.moveTo(rIn,0);ctx.arc(0,0,rIn,TAU,0,true);ctx.fill();
+        ctx.beginPath();ctx.arc(0,0,rOut,0,TAU);ctx.stroke();
+        if(rIn>0){ctx.beginPath();ctx.arc(0,0,rIn,0,TAU);ctx.stroke();}
       }
       ctx.restore();
     }
@@ -1703,7 +1736,11 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
     paintOrb(ctx,r*2,r*2,0,time,reduced);
     ctx.restore();return;
   }
-  const art=PROJECTILE_ART[shot.kind];
+  const baseArt=PROJECTILE_ART[shot.kind];
+  const animatedArt=`${baseArt}Animation`;
+  const spec=effectArt[animatedArt],animation=sprites[animatedArt];
+  const animated=spec&&animation?.complete&&animation.naturalWidth>0;
+  const art=animated?animatedArt:baseArt;
   const image=sprites[art];
   const ready=image?.complete&&image.naturalWidth>0;
   const sabreWave=shot.kind==='sabreWave';
@@ -1722,9 +1759,11 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
     else if(sabreWave){(duelistWave?paintDuelistSabre:paintSaintSabre)(ctx,48,124,0);}
     else {
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11*(shot.sizeScale||1):1);
-      sprite(ctx,art,-half,-half,half*2,half*2);
+      const frame=animated?effectFrame(spec,time-(shot.firstSeenAt??0),{reduced}):0;
+      const frames=animated?spec.frames:1;
+      sprite(ctx,art,-half,-half,half*2,half*2,frame,frames);
       // A returned shot takes on its owner's colour.
-      if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint);}
+      if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint,frame,frames);}
     }
     ctx.restore();
     if(mine&&ready)circle(ctx,x,y,r+2,null,tint||'#ffe4a488',1.5);
@@ -1735,7 +1774,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   circle(ctx,x,y,r,fill,edge,2);
 }
 
-function bossBar(ctx,size,me,zoom=1){
+function bossBar(ctx,size,me,zoom=1,time=0,reduced=true){
   const boss=renderEnemies.find(e=>e.tier==='boss'&&e.hp>0);
   if(!boss)return;
   const group=renderEnemies.filter(e=>e.hp>0&&(e.id===boss.id||(boss.type==='gatekeeper'&&e.id===boss.pairId)));
@@ -1745,9 +1784,11 @@ function bossBar(ctx,size,me,zoom=1){
   // the space left of it instead.
   const reserve=(size.width<=410||size.height<=430||size.width<640)?132:172;
   if(x+w>size.width-reserve){const room=size.width-reserve-24;w=Math.max(120,Math.min(w,room));x=24+(room-w)/2;}
+  const bossVuln=boss.armor>1||(boss.debuffs?.vulnerable>(map.enemies.at||0));
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
-  ctx.fillStyle=boss.armor>1?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,health/maximum),8);
+  ctx.fillStyle=bossVuln?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,health/maximum),8);
+  if(bossVuln)drawVulnerableBar(ctx,x,y,w,8,time,reduced);
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f3e2c8';ctx.shadowColor='#050b10';ctx.shadowBlur=4;
   ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,x+w/2,y-8);
   if(me&&me.pos){
@@ -1767,6 +1808,35 @@ function bossBar(ctx,size,me,zoom=1){
 }
 function enemyPose(enemy) {return enemy;}
 const enemyArtKey = e => e.type==='decoy'?'masker':e.type==='gatekeeper'&&e.twinB?'gatekeeperB':e.type;
+function enemySheetPose(e,art,time,reduced,statusTime){
+  const selected=art==='rootcrown'&&e.armor>1?'rootcrownExposed':art;
+  let key=`enemy-sheet:${selected}`,spec=enemySheetArt[selected];
+  if(selected!==art&&!sprites[key]?.naturalWidth){
+    key=`enemy-sheet:${art}`;spec=enemySheetArt[art];
+  }
+  const image=sprites[key];
+  if(!spec||!image?.complete||!image.naturalWidth)return null;
+  const offset=(Number(String(e.id).split('-').pop())||0)*73;
+  const actionAge=Number.isFinite(e.bodyActionAt)?statusTime-e.bodyActionAt:-1;
+  let frame=0;
+  if(art==='charger'){
+    if(e.phase==='charge')frame=reduced?1:Math.floor((time+offset)/240)%2;
+    else if(e.phase==='windup')frame=0;
+    else frame=2;
+  }else if(art==='duelist'){
+    const dirX=Number.isFinite(e.aimX)?e.aimX:Math.abs(e.vx||0)>1?e.vx:Math.cos(e.facing||0);
+    if(e.phase==='dash')frame=dirX<0?2:0;
+    else if(e.phase==='windup')frame=e.tech===1?(dirX<0?0:2):(dirX<0?2:0);
+    else frame=1;
+  }else if(spec.mode==='loop'){
+    frame=effectFrame(spec,time+offset,{reduced});
+  }else if(art==='egg'&&e.hatchLeft!=null){
+    frame=effectFrame(spec,Math.max(0,spec.duration-e.hatchLeft),{reduced});
+  }else if(actionAge>=0&&actionAge<spec.duration){
+    frame=effectFrame(spec,actionAge,{reduced});
+  }
+  return {key,frame,frames:spec.frames};
+}
 // Boss arena wall: the field outside is dimmed and the edge is a solid line
 // (a real boundary, so a ring is allowed by EFFECT_DESIGN.md).
 let ringDrawnR=0;
@@ -1818,16 +1888,19 @@ function drawRushTrail(ctx,e,me,size,time,reduced){
   silhouetteTrail(ctx,e.id,e.phase==='rush',e,{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
     {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
 }
-function drawEnemyMarks(ctx,e,x,y,time,reduced){
+function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
   const marks=[];
-  if(e.sealLeft>0)marks.push(['bloodSeal',32,0]);
+  if(e.sealLeft>0)marks.push(['bloodSealAnimation',32,e.sealAt!=null?statusTime-e.sealAt:210,'bloodSeal']);
+  if(e.electrifiedUntil>statusTime)marks.push(['electrifiedMark',24,time]);
   if(e.magnetizedLeft>0)marks.push(['magnetMark',25,time]);
   if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
   if(e.infightingLeft>0)marks.push(['infightingMark',25,time]);
   if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
   for(let i=0;i<marks.length;i++){
-    const [key,extent,age]=marks[i];
-    paintProcessedEffect(ctx,key,x+(i-(marks.length-1)/2)*23,y-e.r-15,extent,age,{reduced});
+    const [key,extent,age,fallback]=marks[i],mx=x+(i-(marks.length-1)/2)*23,my=y-e.r-15;
+    if(!paintProcessedEffect(ctx,key,mx,my,extent,age,{reduced})&&fallback){
+      paintProcessedEffect(ctx,fallback,mx,my,extent);
+    }
   }
   return marks.length>0;
 }
@@ -1838,13 +1911,14 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   if (x < -400 || x > size.width+400 || y < -400 || y > size.height+400) return;
   const vulnerable=e.armor>1||e.phase==='core';
   const debuffs=e.debuffs;
-  const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced);
+  const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced,debuffNow);
+  const art = enemyArtKey(e);
+  const bodyPose=enemySheetPose(e,art,time,reduced,debuffNow);
   if (e.type === 'spinner'&&!e.snowmanLeft) {
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},longBlade:true,sw_angle:e.angle,sw_r:e.spinBlade?e.spinBlade[0]:54,sw_w:e.spinBlade?e.spinBlade[1]:22,sw_h:e.spinBlade?e.spinBlade[2]:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark});
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},longBlade:true,sw_angle:e.angle,sw_r:e.spinBlade?e.spinBlade[0]:54,sw_w:e.spinBlade?e.spinBlade[1]:22,sw_h:e.spinBlade?e.spinBlade[2]:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose});
     return;
   }
   enemySprites();
-  const art = enemyArtKey(e);
   if(!sprites[art]){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
   // Support links: mender threads, banner aura, herald trumpet.
   const menderLinks=e.linkIds||(e.linkId?[e.linkId]:[]);
@@ -2025,7 +2099,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
       ctx.beginPath();ctx.roundRect(-22,-e.r-22,44,18,6);ctx.fill();ctx.stroke();
       ctx.fillStyle='#d8f2a0';ctx.fillText(`-${pct}%`,0,-e.r-13);
       ctx.restore();
-    }else if(e.armor>1){
+    }else if(e.armor>1&&bodyPose?.key!=='enemy-sheet:rootcrownExposed'){
       const beat=reduced?1:.75+.25*Math.sin(time/110);
       circle(ctx,0,0,e.r*.28*beat,'#c84b6bcc','#ffd88a',1.8);
     }
@@ -2095,13 +2169,14 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     const dancing=e.type==='bladedancer'&&e.bladeDanceLeft>0
       &&paintProcessedEffect(ctx,'bladedancerDance',0,0,drawn*2,e.bladeDanceAge||0,{left:e.bladeDanceLeft,reduced});
     if(!dancing){
-      const body=sprites[art]?art:'enemy',bodyX=-drawn-(e.type==='duelist'?drawn*.22:0);
-      if(burning)neonBody(ctx,body,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced);
-      sprite(ctx,body,bodyX,-drawn,drawn*2,drawn*2);
+      const {key,frame,frames}=bodyPose||{key:sprites[art]?art:'enemy'};
+      const bodyX=-drawn-(key==='duelist'?drawn*.22:0);
+      if(burning)neonBody(ctx,key,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced,frame,frames);
+      sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
     }
     if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
       ctx.save();ctx.globalAlpha*=.48;
-      spriteSilhouette(ctx,'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff');
+      spriteSilhouette(ctx,bodyPose?.key||'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff',bodyPose?.frame,bodyPose?.frames);
       ctx.restore();
     }
     if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.12,-drawn*.68,drawn*1.22,drawn*1.22);
@@ -2112,13 +2187,14 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     paintProcessedEffect(ctx,'elementalReaction',0,0,e.r*2.5,duration-e.superconductContactLeft,{group:2,reduced});
   }
   drawDebuffEffects(ctx,debuffs,debuffNow,time,reduced,{
-    top:hasMark?Math.min(-drawn-10,-e.r-34):-drawn-10,feet:Math.min(e.r+6,drawn*.75+5),side:Math.max(16,Math.min(drawn*.82+8,58)),vulnerable,
+    top:hasMark?Math.min(-drawn-10,-e.r-34):-drawn-10,feet:Math.min(e.r+6,drawn*.75+5),side:Math.max(16,Math.min(drawn*.82+8,58)),
   });
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
     const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
     ctx.fillStyle = '#071018'; ctx.fillRect(-w/2,barY,w,5);
     ctx.fillStyle = e.tier==='elite'?'#e6c87f':(e.part&&e.type!=='decoy')?'#9aa7b8':HEALTH_COLORS[e.type] || '#b99adc'; ctx.fillRect(-w/2,barY,w*Math.max(0,e.hp/e.hpmax),5);
+    if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,-w/2,barY,w,5,time,reduced);
     if(e.type==='egg'&&e.hatchLeft!=null){
       const ratio=Math.max(0,Math.min(1,1-e.hatchLeft/(e.hatchTotal||2200)));
       ctx.fillStyle='#071018';ctx.fillRect(-w/2,barY+7,w,4);
@@ -2263,6 +2339,7 @@ function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced) {
 
 function drawChest(ctx,orb,x,y,time,reduced){
   const bob=reduced?0:Math.sin(time/260)*2;
+  if(orb.energy&&paintProcessedEffect(ctx,'energyDrink',x,y,(orb.r||22)*1.65,time,{reduced}))return;
   if(paintProcessedEffect(ctx,chestArt(orb),x,y+bob,(orb.r||22)*2.5,0,{frame:0}))return;
   ctx.save();
   ctx.fillStyle = 'rgba(240, 195, 106, 0.22)';
@@ -2507,7 +2584,7 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
   });
   ctx.globalAlpha = 1;
   ctx.restore();
-  if (deathElapsed === undefined) bossBar(ctx,size,me,zoom);
+  if (deathElapsed === undefined) bossBar(ctx,size,me,zoom,time,reduced);
 }
 
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.
@@ -2616,6 +2693,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
   const art=enemyArtKey({type});
   if(!sprites[art]&&type!=='spinner'){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
   const needed=type==='spinner'?[sprites.enemy,sprites.sabre]:[sprites[art]||sprites.enemy];
+  needed.push(sprites[`enemy-sheet:${art}`]);
   if(onReady){
     for(const img of needed){
       if(img&&img.complete===false)img.addEventListener('load',onReady,{once:true});

@@ -3,7 +3,9 @@ import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
 import SkillStars from './SkillStars';
 import SynergyIcon from './synergyArt';
+import DescriptionText,{DescIcon,extractDescriptionIcons} from './DescriptionText';
 import {percent as formatPercent} from './augmentProgress';
+import {AugmentIcon,augmentIconSrc} from './augmentIcon';
 const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
@@ -152,7 +154,7 @@ export function SynergyBar({owned=[]}){
   const list=activeSynergies(owned);
   if(!list.length)return null;
   const openEntry=list.find(e=>e.synergy.id===openId)||null;
-  return <section ref={rootRef} className="synergy-bar" aria-label="시너지 현황" onMouseLeave={()=>setHoveredId(null)}>
+  return <section ref={rootRef} className="synergy-bar" aria-label="시너지 현황">
     <div className="synergy-bar-row">
       <span className="synergy-bar-label">시너지 현황</span>
       <div className="synergy-bar-chips">
@@ -163,11 +165,14 @@ export function SynergyBar({owned=[]}){
             className={`synergy-chip${tier>=2?' synergy-chip-active':''}${isOpen?' synergy-chip-open':''}`}
             style={{'--synergy-color':synergy.color}}
             aria-pressed={selectedId===synergy.id}
-            onMouseEnter={()=>setHoveredId(synergy.id)}
-            onMouseLeave={()=>setHoveredId(cur=>cur===synergy.id?null:cur)}
-            onFocus={()=>setHoveredId(synergy.id)}
+            onPointerEnter={event=>{if(event.pointerType==='mouse')setHoveredId(synergy.id);}}
+            onPointerLeave={()=>setHoveredId(cur=>cur===synergy.id?null:cur)}
+            onFocus={()=>{if(!isTouchUi())setHoveredId(synergy.id);}}
             onBlur={()=>setHoveredId(cur=>cur===synergy.id?null:cur)}
-            onClick={()=>setSelectedId(cur=>cur===synergy.id?null:synergy.id)}>
+            onClick={()=>{
+              setHoveredId(null);
+              setSelectedId(cur=>cur===synergy.id?null:synergy.id);
+            }}>
             <SynergyIcon id={synergy.id} className="synergy-chip-icon"/>
             <span className="synergy-chip-name">{synergy.name}</span>
             <span className="synergy-chip-count">{count}/{cap}</span>
@@ -190,7 +195,7 @@ export function SynergyBar({owned=[]}){
           const on=openEntry.count>=eff.count;
           return <li key={eff.count} className={`synergy-tier-row${on?' synergy-tier-on':''}`}>
             <span className="synergy-tier-num">{eff.count}</span>
-            <span className="synergy-tier-text"><b>{eff.title}</b> {eff.description}</span>
+            <span className="synergy-tier-text"><b>{eff.title}</b> <DescriptionText text={eff.description}/></span>
           </li>;
         })}
       </ul>
@@ -234,6 +239,7 @@ function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugme
     aria-disabled={clickable&&disabled?true:undefined}
     onClick={clickable&&!disabled?onClick:undefined}
     onKeyDown={onKeyDown}>
+    <span className="augment-card-shine" aria-hidden="true"/>
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
     {skillIds.length>0&&<span className="augment-card-skill-row">
       <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map(id=>{
@@ -256,12 +262,13 @@ function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugme
       </span>}
     </span>}
     <span className="augment-card-head">
+      <AugmentIcon id={augment.id} name={augment.name} className="augment-card-icon"/>
       <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
     </span>
     {triggers.length>0&&<span className="augment-card-triggers">
       {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}><SynergyIcon id={t.synergy.id} className="augment-trigger-icon"/>{t.synergy.name} {t.tier}세트!</span>)}
     </span>}
-    <span className="augment-card-description">{descriptionWithCurrent(augment,max>1?activeCount:0,augmentProgress)}</span>
+    <span className="augment-card-description"><DescriptionText text={descriptionWithCurrent(augment,max>1?activeCount:0,augmentProgress)}/></span>
     <span className="augment-card-bottom">
       {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
       {!augment.learn&&<span className="augment-card-synergies">
@@ -298,6 +305,7 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
           onMouseEnter={()=>setHoveredId(a.id)}
           onMouseLeave={()=>setHoveredId(cur=>cur===a.id?null:cur)}
           onClick={()=>setSelectedId(cur=>cur===a.id?null:a.id)}>
+          {augmentIconSrc(a.id)&&<AugmentIcon id={a.id} name={a.name} className="augment-chip-icon"/>}
           {syns.length>0
             ? syns.map(s=><SynergyIcon key={s.id} id={s.id} className="augment-chip-icon"/>)
             : <span className="augment-chip-dot augment-chip-dot-common"/>}
@@ -314,7 +322,7 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
             {shownSyns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
           </span>}
         </div>
-        <p className="augment-chip-popup-desc">{descriptionWithCurrent(shown,effectiveCount(shown),augmentProgress)}</p>
+        <p className="augment-chip-popup-desc"><DescriptionText text={descriptionWithCurrent(shown,effectiveCount(shown),augmentProgress)}/></p>
       </div>,document.body)}
     </section>;
   }
@@ -330,17 +338,31 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
           const syns=synergiesFor(a.id);
           return <li key={a.id} className="augment-owned-row" style={style(a)}>
             <span className="augment-owned-head">
-              <span className="augment-owned-name">{a.name}{count(a)}</span>
+              <span className="augment-owned-name"><AugmentIcon id={a.id} name={a.name} className="augment-owned-icon"/>{a.name}{count(a)}</span>
               {syns.length>1&&<span className="augment-owned-badges">
                 {syns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
               </span>}
             </span>
-            <span className="augment-owned-desc">{descriptionWithCurrent(a,effectiveCount(a),augmentProgress)}</span>
+            <span className="augment-owned-desc"><DescriptionText text={descriptionWithCurrent(a,effectiveCount(a),augmentProgress)}/></span>
           </li>;
         })}</ul>
       </div>)}
     </div>
   </section>;
+}
+
+function AugmentIconLegend({texts}){
+  const icons=extractDescriptionIcons(texts);
+  if(!icons.length)return null;
+  return <div className="augment-icon-legend" aria-label="기호 설명">
+    {icons.map((icon,idx)=><React.Fragment key={icon.id}>
+      {idx>0&&<span className="augment-legend-sep" aria-hidden="true">|</span>}
+      <span className={`augment-legend-item desc-stat-${icon.id}`}>
+        <span className="desc-icon" aria-hidden="true"><DescIcon id={icon.id}/></span>
+        <span className="augment-legend-label">{icon.label}</span>
+      </span>
+    </React.Fragment>)}
+  </div>;
 }
 
 // On touch screens a finger still held from moving lands on a card the moment the picker appears.
@@ -357,12 +379,10 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   const synCounts=synergyCounts(owned);
   const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
   const skillOnly=!!(offer&&(offer.skillOnly||(offer.options&&offer.options.length>0&&offer.options.every(id=>String(id).startsWith(rules.LEARN_PREFIX)))));
-  const choices=(offer?.options||[]).map((id,index)=>({id,index,acquisition:offer.acquisitions?.[id]}));
-  const regular=choices.filter(choice=>!choice.acquisition);
-  const acquisitions=choices.filter(choice=>choice.acquisition);
-  const mixed=choices.some(({id})=>find(id)?.tier!==offer.tier);
-  const wide=regular.length>3||acquisitions.length>3;
-  const offerKey=offer?offer.options.join():'';
+  const choices=offer?.options||[];
+  const mixed=choices.some(id=>find(id)?.tier!==offer.tier);
+  const wide=choices.length>3;
+  const offerKey=offer?`${owned.length}:${choices.join()}`:'';
   useEffect(()=>{setSkillTip(null);setSkillModal(null);},[offerKey]);
   useEffect(()=>{const old=document.activeElement;return()=>old?.focus();},[]);
   // Focus the panel itself, not a card, so no card looks preselected; keys
@@ -371,7 +391,6 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
   useEffect(()=>{
     if(!panel.current.contains(document.activeElement)||document.activeElement.disabled)panel.current.focus();
   },[offerKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Desktop: number keys pick the corresponding card across both rows.
   const pickRef=useRef(null);
   pickRef.current=index=>{
     const id=offer&&offer.options[index];
@@ -399,24 +418,8 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     const pos=anchorPopup(anchor,270,150);
     if(pos)setSkillTip({def,isAcquire,color,...pos});
   }
-  function renderChoices(row){
-    return <div className="augment-offer" style={{'--columns':Math.min(row.length,5)}}>{row.map(({id,index,acquisition})=>{
-      const isHidden=id===rules.GAMBLER_HIDDEN_ID;
-      const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
-      const upgraded=offer.upgradedIndex===index;
-      return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}`} key={id}>
-        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy} showTier={mixed||upgraded}
-          onClick={()=>run(()=>onChoose(id))}
-          onSkillHover={handleSkillHover}
-          onSkillLeave={()=>setSkillTip(null)}
-          onSkillOpen={(def,isAcquire,color)=>setSkillModal({def,isAcquire,color})}/>
-        {!isHidden&&<button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
-          title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
-      </div>;
-    })}</div>;
-  }
   const live=!!hud.augmentLive;
-  return <div className={`augment-overlay${live?' augment-overlay-live':''}`}><section ref={panel} tabIndex={-1} className={`augment-panel${wide?' augment-panel-wide':''}${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
+  return <div className={`augment-overlay${live?' augment-overlay-live':''}${pending?' augment-overlay-picking':''}${skillOnly?' augment-overlay-skill':''}`}><section ref={panel} tabIndex={-1} className={`augment-panel${wide?' augment-panel-wide':''}${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
     // A pending pick must be made: no closing until then.
     if(event.key==='Escape'){event.stopPropagation();if(skillModal){setSkillModal(null);return;}if(!pending)onClose();}
     // Held movement keys must not scroll the panel.
@@ -439,12 +442,23 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     {error&&<p role="alert" className="join-error">{error}</p>}
     {pending>0&&<SynergyBar owned={owned}/>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
-    {regular.length>0&&renderChoices(regular)}
-    {acquisitions.length>0&&<section className="augment-acquisitions" aria-label="스킬·주문 획득">
-      {regular.length>0&&<h3>스킬·주문 획득</h3>}
-      {renderChoices(acquisitions)}
-    </section>}
+    {choices.length>0&&<div className="augment-offer" key={owned.length}>{choices.map((id,index)=>{
+      const isHidden=id===rules.GAMBLER_HIDDEN_ID;
+      const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
+      const upgraded=offer.upgradedIndex===index;
+      return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}`} key={id} style={{'--augment-choice-index':index}}>
+        <AugmentCard augment={a} acquisition={offer.acquisitions?.[id]} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy} showTier={mixed||upgraded}
+          onClick={()=>run(()=>onChoose(id))}
+          onSkillHover={handleSkillHover}
+          onSkillLeave={()=>setSkillTip(null)}
+          onSkillOpen={(def,isAcquire,color)=>setSkillModal({def,isAcquire,color})}/>
+        {!isHidden&&<button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
+          title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
+      </div>;
+    })}</div>}
+    {choices.length>0&&<AugmentIconLegend texts={choices.map(id=>find(id)?.description)}/>}
     {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}/>}
+    {!pending&&ownedAugments.length>0&&<AugmentIconLegend texts={[...new Set(ownedAugments)].map(id=>find(id)?.description)}/>}
     {!pending&&!ownedAugments.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}
   </section>
   {skillTip&&!skillModal&&<div className={`augment-skill-tooltip${skillTip.above?' above':''}`} style={{left:skillTip.left,top:skillTip.top,'--tier-color':skillTip.color}} role="tooltip">
@@ -455,7 +469,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
         {skillTip.isAcquire&&<div className="augment-skill-popup-sub">스킬 습득</div>}
       </div>
     </div>
-    <p className="augment-skill-popup-desc">{skillTip.def.description}</p>
+    <p className="augment-skill-popup-desc"><DescriptionText text={skillTip.def.description}/></p>
   </div>}
   {skillModal&&<div className="augment-skill-modal-backdrop" onClick={()=>setSkillModal(null)}>
     <div className="augment-skill-modal" style={{'--tier-color':skillModal.color}} role="dialog" aria-modal="true" aria-label={skillModal.def.name} onClick={e=>e.stopPropagation()}>
@@ -467,7 +481,7 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
           {skillModal.isAcquire&&<div className="augment-skill-popup-sub">스킬 습득</div>}
         </div>
       </div>
-      <p className="augment-skill-popup-desc">{skillModal.def.description}</p>
+      <p className="augment-skill-popup-desc"><DescriptionText text={skillModal.def.description}/></p>
     </div>
   </div>}
   </div>;

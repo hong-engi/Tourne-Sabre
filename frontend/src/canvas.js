@@ -9,7 +9,7 @@ import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause}
 import {API_ORIGIN} from './apiConfig';
 import {reloadIfUpdated} from './updates';
 import augmentProgress from './augmentProgress';
-const {offerCount,LEARN_PREFIX,DEFAULT_SPELLS,DEFAULT_SKILLS,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
+const {offerCount,LEARN_PREFIX,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
@@ -32,19 +32,13 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.x = Number.isFinite(x) ? x : 0;
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
-const isStealthed = p => Boolean(p && (p.stealthUntil || 0) > map.serverNow());
-const makePlayer = async (name, loadout=null, mode='pve', easy=false) => {
+const makePlayer = async (name, easy=false) => {
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
-  const startingKit=loadout||{
-    skills:mode==='pvp'?DEFAULT_SKILLS:[],
-    spells:mode==='pvp'?DEFAULT_SPELLS:[],
-  };
   const next = new Player(name);
-  next.loadout = [...startingKit.skills];
-  next.spells = [...startingKit.spells];
+  next.loadout = [];
+  next.spells = [];
   next.skills = createSkills();
-  next.mode = mode === 'pvp' ? 'pvp' : 'pve';
   next.easy = !!easy;
   next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
   next.augmentMenuOpen=false;
@@ -55,12 +49,12 @@ const makePlayer = async (name, loadout=null, mode='pve', easy=false) => {
   runStartedAt = performance.now();
   player = next;
   // PvE starts with a skill pick (four cards, like an augment offer).
-  if (next.mode==='pve'&&!next.loadout.length) next.augmentMenuAt=performance.now()+400;
+  if (!next.loadout.length) next.augmentMenuAt=performance.now()+400;
   map.setActivePlayer(player);
   resetEffects();
 };
 export function activateSkill(code) {
-  if (!player || isStealthed(player)) return;
+  if (!player) return;
   const from={x:player.pos.x,y:player.pos.y};
   const cast=activate(player, code, performance.now());
   const spellName=SPELLS.find(spell=>spell.id===cast)?.name;
@@ -80,7 +74,7 @@ export function activateSkill(code) {
   }
 }
 export function runAutoCast(now = performance.now(), targetPlayer = player, castFn = activateSkill, mapAuto = autoCast) {
-  if (!targetPlayer || isStealthed(targetPlayer)) return [];
+  if (!targetPlayer) return [];
   const castCodes = nextAutoCastCodes(targetPlayer, mapAuto, now, lastAutoCastAt);
   for (const code of castCodes) {
     lastAutoCastAt[code] = now;
@@ -90,33 +84,24 @@ export function runAutoCast(now = performance.now(), targetPlayer = player, cast
 }
 export function setAugmentMenu(open) {
   if(!player)return;
-  if(open && player.mode === 'pvp') return;
   player.augmentMenuOpen=open;player.augmentMenuAt=0;
-  setSkillPause(player,(open||!!player.manualPaused)&&!map.sharedArena(player.id),performance.now());
+  setSkillPause(player,open||!!player.manualPaused,performance.now());
 }
 export function setManualPause(paused) {
-  if(!player || player.mode === 'pvp' || map.sharedArena(player.id)) return;
+  if(!player)return;
   player.manualPaused=!!paused;
-  setSkillPause(player,(!!player.augmentMenuOpen||!!player.manualPaused)&&!map.sharedArena(player.id),performance.now());
+  setSkillPause(player,!!player.augmentMenuOpen||player.manualPaused,performance.now());
 }
 export function toggleManualPause() {
-  if(!player || player.mode === 'pvp' || map.sharedArena(player.id)) return;
+  if(!player)return;
   setManualPause(!player.manualPaused);
-}
-export async function switchMode(targetMode) {
-  const current = player;
-  if(!current)return;
-  await map.switchMode(current, targetMode);
-  if (player !== current) return;
-  resetEffects();
-  addEffect('level', player.pos, targetMode === 'pvp' ? 'PvP 진입 · 5초 은신' : '새 PvE 아레나 시작');
 }
 export async function chooseAugment(id) {
   if(!player)return;
   const current=player;
   await map.chooseAugment(current,id);
   current.augmentMenuOpen=current.augments.length<offerCount(current.lv,current.bonusAugments);
-  setSkillPause(current,current.augmentMenuOpen&&!map.sharedArena(current.id),performance.now());
+  setSkillPause(current,current.augmentMenuOpen,performance.now());
   addEffect('level',current.pos,String(id).startsWith(LEARN_PREFIX)?'스킬 획득':'증강 획득');
 }
 // JPEG of the game canvas for playtest memos (long side capped at 1600px).
@@ -204,7 +189,6 @@ export default function Canvas({myref, onStatus}) {
     const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
     if (resizeObserver) resizeObserver.observe(canvas);
     const status = setInterval(() => {
-      const sNow = map.serverNow();
       const now = performance.now();
       const elapsed=player?Math.max(0,now-(player.skills.bonusSkillsAt||now)):0;
       const bonusSkills=player&&Array.isArray(player.skills.bonusSkills)?player.skills.bonusSkills.map(bs=>({...bs,remaining:bs.active?0:Math.max(0,(bs.remaining||0)-elapsed),activeRemaining:bs.active?Math.max(0,(bs.activeRemaining||0)-elapsed):0})):[];
@@ -214,14 +198,9 @@ export default function Canvas({myref, onStatus}) {
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
         augmentProgress: augmentProgress(player, now), lostAugments: player.lostAugments,
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
-        manualPaused: !!player.manualPaused && !map.sharedArena(player.id),
+        manualPaused: !!player.manualPaused,
         augmentOffer: player.augmentOffer || null, spells: player.spells, threat: map.threat,
-        mode: player.mode || 'pve',
         easy: !!player.easy,
-        stealthLeft: Math.max(0, (player.stealthUntil || 0) - sNow),
-        pveCooldownLeft: Math.max(0, (player.pveCooldownUntil || 0) - sNow),
-        pveFreeLeft: Math.max(0, (player.pveFreeUntil || 0) - sNow),
-        bossBuffLeft: Math.max(0, (player.bossBuffUntil || 0) - sNow),
       } : null, socket.connected);
     }, 100);
     const render = time => {

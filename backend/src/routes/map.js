@@ -2,11 +2,17 @@ const express = require('express');
 const itemdb = require('../db/itemdb');
 const playerdb = require('../db/playerdb');
 const router = express.Router();
-const { arena, arenaFor, handleAttack } = require('../game/runtime');
+const { arenaFor, createPveArena, handleAttack, stateForPlayer } = require('../game/runtime');
 const progression = require('../game/progression');
 const { playLog } = require('../game/playLog');
 
-router.get('/enemy', (req, res) => res.json(arena.state(Date.now())));
+router.get('/enemy', (req, res) => {
+  const id = req.query.id;
+  if (!id) return res.status(400).json({ error: 'Player id is required.' });
+  const state = stateForPlayer(id, Date.now());
+  if (!state) return res.status(404).json({ error: 'Active PvE player not found.' });
+  res.json(state);
+});
 
 router.post('/enemy/attack', (req, res) => {
   try {
@@ -98,14 +104,17 @@ router.post('/test', (req, res) => {
 });
 
 router.post('/player/add', (req, res) => {
+  if (req.body && req.body.mode === 'pvp') return res.status(400).json({ error: 'PvP mode is no longer available.' });
   const newItem = playerdb.addSync(req.body);
+  createPveArena(newItem._id, newItem.easy);
   playLog.start(newItem);
   res.json(newItem);
 });
 
 router.post('/player/update', (req, res) => {
   const row = progression.syncSync(req.body);
-  res.json(row ? {...row, debuffs: arenaFor(row._id).playerDebuffs(row, Date.now()) ?? null} : row);
+  const arena = row && arenaFor(row._id);
+  res.json(row ? {...row, debuffs: arena?.playerDebuffs(row, Date.now()) ?? null} : row);
 });
 
 router.delete('/all', (req, res) => {
@@ -128,12 +137,6 @@ router.post('/item/ate', (req, res) => {
 router.delete('/player/:id/kill', (req, res) => {
   playLog.end(req.params.id, req.query.reason === 'quit' ? 'quit' : 'kill');
   playerdb.removeSync(req.params.id);
-  res.status(200).send();
-});
-
-router.put('/player/:id/damage', (req, res) => {
-  const change = progression.damageSync(req.params.id, req.body.dmg);
-  if (change) playLog.damage(req.params.id, { source: 'pvp', raw: Number(req.body.dmg) || 0, ...change });
   res.status(200).send();
 });
 

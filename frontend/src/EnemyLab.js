@@ -12,6 +12,7 @@ import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTE
 import {LabIconButton, LabNameEditor, LabNavigation, LabSearch, LabToggle} from './LabControls';
 import CodexLab, {DescriptionEditor} from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
+import IconLab from './IconLab';
 import PlayerLab from './PlayerLab';
 import {groupEnemies, themeOf, themeTitle} from './enemyThemes';
 import {API_ORIGIN} from './apiConfig';
@@ -23,8 +24,8 @@ const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
-export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어']];
-const PUBLIC_SECTIONS=SECTIONS.filter(([k])=>k!=='augmentIdea');
+export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어'],['icon','아이콘']];
+const PUBLIC_SECTIONS=SECTIONS.filter(([k])=>k!=='augmentIdea'&&k!=='icon');
 export const sectionFromUrl=(search,devTools=FEEDBACK_ENABLED)=>{
   const t=new URLSearchParams(search).get('tab');
   const list=devTools?SECTIONS:PUBLIC_SECTIONS;
@@ -408,9 +409,9 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       </nav>
       <a className="lab-back" href={window.location.pathname}>게임으로</a>
     </header>
-    {devTools&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
+    {devTools&&section!=='icon'&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
     <div className="lab-main">
-    {devTools&&section==='augmentIdea'?<AugmentIdeas/>:section==='player'?<PlayerLab devTools={devTools}/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools} names={names} onSaveName={saveName}/>:<>
+    {devTools&&section==='augmentIdea'?<AugmentIdeas/>:devTools&&section==='icon'?<IconLab/>:section==='player'?<PlayerLab devTools={devTools}/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools} names={names} onSaveName={saveName}/>:<>
     <div className="lab-toolbar">
       <LabSearch label="적 검색" placeholder={devTools?'이름·설명·메모 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)}/>
       <div className="lab-tabs" role="tablist" aria-label="몬스터 등급">

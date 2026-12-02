@@ -8,7 +8,6 @@ jest.mock('./canvas',()=>({death:jest.fn()}));
 jest.mock('./mapdraw',()=>({addEffect:jest.fn()}));
 jest.mock('./skills',()=>({updateWeapon:jest.fn(),addKills:jest.fn(),bladeTouches:jest.fn(),chainRefund:jest.fn(),executeRefund:jest.fn(),setSkillPause:jest.requireActual('./skills').setSkillPause}));
 
-// Every level-up is an augment reward; a level-up in PvP is not.
 const hero=augments=>({id:'hero',lv:1,augments,pos:{x:0,y:0},skills:{bursts:[]},augmentMenuOpen:false,dead:()=>false,xpup(){this.lv=2;}});
 beforeEach(()=>jest.clearAllMocks());
 
@@ -28,13 +27,6 @@ test('every level-up schedules the picker again',()=>{
   expect(addEffect).toHaveBeenCalledWith('levelUp',{x:0,y:0,id:'hero'},'Lv. 3',1000);
   expect(me.augmentMenuAt).toBe(1000+LEVEL_UP_MENU_DELAY);
 });
-test('PvP level-ups show the effect without scheduling an augment picker',()=>{
-  const me=hero([]);me.lv=2;me.mode='pvp';me.xpup=function(){this.lv=3;};
-  gainXp(me,40,1000);
-  expect(addEffect).toHaveBeenCalledWith('levelUp',{x:0,y:0,id:'hero'},'Lv. 3',1000);
-  expect(me.augmentMenuOpen).toBe(false);
-  expect(me.augmentMenuAt).toBeUndefined();
-});
 
 test('XP without a level-up does not emit the level-up effect',()=>{
   const me=hero([]);me.xpup=()=>{};
@@ -43,9 +35,9 @@ test('XP without a level-up does not emit the level-up effect',()=>{
   expect(me.augmentMenuAt).toBeUndefined();
 });
 
-test('PvP pulls experience crystals with scent and multiplies both XP bonuses',()=>{
+test('pulls experience crystals with scent and multiplies both XP bonuses',()=>{
   const me=Object.assign(hero(['scent','harvest']),{
-    mode:'pvp',r:25,speed:{x:0,y:0},blades:[],move:()=>{},xpup:jest.fn(),
+    mode:'pve',r:25,speed:{x:0,y:0},blades:[],move:()=>{},xpup:jest.fn(),
     skills:{bursts:[],spellUntil:{},until:{},events:[]},
   });
   bladeTouches.mockReturnValue(false);
@@ -90,17 +82,14 @@ test('further XP does not postpone an already scheduled picker',()=>{
   expect(addEffect).toHaveBeenLastCalledWith('levelUp',{x:0,y:0,id:'hero'},'Lv. 6',1200);
 });
 
-test('in a shared arena the picker neither pops up nor pauses',()=>{
+test('the picker pauses when it opens and resumes when it closes',()=>{
   const me=hero([]);
   gainXp(me,100,1000);
-  expect(updateAugmentMenu(me,1000+LEVEL_UP_MENU_DELAY,true)).toBe(false);
-  expect(me.augmentMenuOpen).toBe(false);
+  expect(updateAugmentMenu(me,1000+LEVEL_UP_MENU_DELAY)).toBe(true);
+  expect(me.augmentMenuOpen).toBe(true);
   expect(me.augmentMenuAt).toBe(0);
-  expect(addEffect).toHaveBeenLastCalledWith('level',{x:0,y:0},'증강 선택 가능');
-  me.augmentMenuOpen=true;
-  expect(updateAugmentMenu(me,2000,true)).toBe(false);
-  expect(me.augmentPaused).toBe(false);
-  expect(updateAugmentMenu(me,2000,false)).toBe(true);
+  me.augmentMenuOpen=false;
+  expect(updateAugmentMenu(me,2000)).toBe(false);
 });
 
 test('game and Lab route bleed before critical while preserving hit feedback',()=>{

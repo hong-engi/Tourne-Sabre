@@ -1,6 +1,6 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies}=require('../game/lab');
+const {readIconBadges,writeIconBadge,EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
@@ -58,6 +58,13 @@ router.put('/feedback/:id',(req,res)=>{
 router.put('/description/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Descriptions are read-only in production'});
   try {res.json(writeDescription(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
+});
+router.get('/icon-badges',(req,res)=>{
+  try {res.json(readIconBadges());} catch (err) {res.status(500).json({error:err.message});}
+});
+router.put('/icon-badges/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Icons are read-only in production'});
+  try {res.json(writeIconBadge(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.put('/boss-pattern/:type/:index',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Boss patterns are read-only in production'});

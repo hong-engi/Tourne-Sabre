@@ -26,6 +26,20 @@ const STATIC_FILES = new Map([
 ]);
 const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+async function readProcessingRecords(planDir) {
+  try {
+    return JSON.parse(await fs.promises.readFile(path.join(planDir, 'processing-metadata.json'), 'utf8'));
+  } catch (_error) {
+    return {};
+  }
+}
+
+function restoreProcessing(entry, records) {
+  if (!entry || entry.processing) return entry;
+  const catalog = records[entry.id]?.catalog;
+  return catalog ? { ...entry, ...catalog } : entry;
+}
+
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { 'X-Content-Type-Options': 'nosniff', ...headers });
   res.end(body);
@@ -65,7 +79,7 @@ function createServer(options = {}) {
     }
 
     if (pathname === '/api/items') {
-      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (manifestError, raw) => {
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', async (manifestError, raw) => {
         if (manifestError) {
           send(res, 500, 'Manifest unavailable', { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
           return;
@@ -78,7 +92,9 @@ function createServer(options = {}) {
           send(res, 500, 'Invalid manifest', { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
           return;
         }
-        Promise.all(entries.map(async (entry) => {
+        const records = await readProcessingRecords(planDir);
+        Promise.all(entries.map(async (rawEntry) => {
+          const entry = restoreProcessing(rawEntry, records);
           const id = entry && entry.id;
           if (typeof id !== 'string' || !SAFE_ID.test(id) || entry.prompt !== `prompts/${id}.txt`) {
             return { ...entry, prompt_text: '' };
@@ -143,10 +159,11 @@ function createServer(options = {}) {
       let id;
       try { id = decodeURIComponent(encodedId); } catch (_error) { send(res, 404, 'Not found'); return; }
       if (!SAFE_ID.test(id)) { send(res, 404, 'Not found'); return; }
-      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (error, raw) => {
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', async (error, raw) => {
         if (error) { send(res, 500, 'Manifest unavailable'); return; }
         let item;
         try { item = JSON.parse(raw).find((entry) => entry.id === id); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
+        if (item && !item.processing) item = restoreProcessing(item, await readProcessingRecords(planDir));
         const processing = item && item.processing;
         const expectedPath = kind === 'processed' ? `processed/${id}.png` : `previews/${id}.gif`;
         const expectedExtension = kind === 'processed' ? 'png' : 'gif';

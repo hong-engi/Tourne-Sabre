@@ -9,8 +9,9 @@ test('lab damage breaks an active shield once and the breaking hit spills nothin
   expect(absorbLabDamage(p,15,1100)).toEqual({damage:0,shieldBroken:true});
   expect(absorbLabDamage(p,15,1200)).toEqual({damage:15,shieldBroken:false});
   p.shield=20;
-  expect(absorbLabDamage(p,10,2000)).toEqual({damage:10,shieldBroken:false});
+  expect(absorbLabDamage(p,10,2000)).toEqual({damage:10,shieldBroken:true});
   expect(p.shield).toBe(0);
+  expect(absorbLabDamage(p,10,2100)).toEqual({damage:10,shieldBroken:false});
 });
 
 test('parry cast immediately shows the counter window, then guard, and can restart without cooldown',()=>{

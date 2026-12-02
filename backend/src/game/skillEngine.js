@@ -148,6 +148,31 @@ const methods={
       }
     }
     if (recast) return this.recastSkill(ctx,spellId);
+    if (spellId==='iaido'&&spec) {
+      const cut=spec.fx.find(f=>f.t==='hit');
+      if (cut) {
+        const range=cut.shape==='circle'?(cut.r||260):(cut.len||380),lockMs=cut.delay||600;
+        const lock=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,ctx.pos)<=range+(e.r||0))
+          .sort((a,b)=>(b.hp||0)-(a.hp||0)||(b.hpmax||0)-(a.hpmax||0)||near(a,ctx.pos)-near(b,ctx.pos))[0];
+        if (lock) {
+          lock.rootUntil=Math.max(lock.rootUntil||0,now+lockMs);
+          this.cancelDash(lock,now);
+          if (cut.shape!=='circle') {
+            const ld=Math.hypot(lock.x-ctx.pos.x,lock.y-ctx.pos.y)||1;
+            ctx.dx=(lock.x-ctx.pos.x)/ld;ctx.dy=(lock.y-ctx.pos.y)/ld;
+          }
+        }
+        if (mod.own.iaidoSpiritBomb&&!ctx.source) {
+          const until=now+lockMs;
+          this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
+          player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
+          for (const e of this.enemies) if (e.hp>0&&!e.part&&near(e,ctx.pos)<=950) {
+            e.rootUntil=Math.max(e.rootUntil||0,until);
+            this.cancelDash(e,now);
+          }
+        }
+      }
+    }
     if (spec) for (const f of this.batch29Fx(ctx,spellId,this.batch26Fx(ctx,spellId,this.batch25Fx(ctx,spellId,this.batch24Fx(ctx,spellId,spec))))) this.applyFx(ctx,spellId,f,spec);
     if(spellId==='dash'&&scale===1){
       const until=now+mod.dashInvulnerable;
@@ -229,7 +254,7 @@ const methods={
     const z=Object.assign({id:`z-${++this.sequence}`,owner:ctx.id,skill,tag:f.tag,shape:f.shape,x:at.x,y:at.y,angle,len:f.len,w:f.w,r:f.r,spread:f.spread,ring:f.ring,
       born:ctx.now,armAt:ctx.now+delay,nextAt:ctx.now+delay,every,ticksLeft:f.bounce?0:ticks,until:ctx.now+Math.max(delay+every*(ticks-1)+250,f.last?delay+f.last:0),
       power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:f.flight&&f.angle?Math.cos(angle):ctx.dx,dirY:f.flight&&f.angle?Math.sin(angle):ctx.dy,
-      flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,hitAt:new Map(),rehit:new Map()}:null,push:f.push,goldDrop:f.goldDrop,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,target:at.target},extra||{});
+      flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,pierce:!!f.bounce.pierce,hitAt:new Map(),rehit:new Map()}:null,push:f.push,goldDrop:f.goldDrop,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,spiritBomb:!!f.spiritBomb,target:at.target},extra||{});
     this.zones.push(z);
     this.batch22Zone(z,ctx,f);
     this.batch25Zone(z,ctx,f);
@@ -256,38 +281,54 @@ const methods={
     if (f.t==='cost') {sk.hpCost=(sk.hpCost||0)+Math.floor((player.hp||0)*f.pct);return;}
     if (f.t==='shots') {
       const guard={r:f.r,until:now+f.ms,left:f.max,skill};sk.shots.push(guard);
-      if(skill==='mirrorShield')guard.zone=this.addZone(ctx,skill,{shape:'circle',at:'self',follow:true,r:f.r,power:0,last:f.ms});
+      if(skill==='mirrorShield')guard.zone=this.addZone(ctx,skill,{shape:'circle',at:'self',follow:true,r:f.r,power:0,last:f.ms,tag:f.tag});
       return;
     }
     if (f.t==='wall'&&ctx.mod.own.swordWallPrison) {
-      const v=V.swordWallPrison;
-      this.addZone(ctx,skill,{shape:'circle',at:'self',follow:true,r:v.radius,ring:v.ringWidth,every:v.everyMs,ticks:Math.max(1,Math.floor(f.ms/v.everyMs)),power:v.power,last:f.ms,tag:'prison'});
-      sk.shots.push({r:v.radius,until:now+f.ms,left:99,skill});
+      const v=V.swordWallPrison,own=ctx.mod.own;
+      const r=own.rearWall?Math.round(v.radius*V.rearWall.lenScale):v.radius;
+      const z=this.addZone(ctx,skill,{shape:'circle',at:'self',follow:true,r,ring:v.ringWidth,every:v.everyMs,ticks:Math.max(1,Math.floor(f.ms/v.everyMs)),power:v.power,last:f.ms,status:own.xW08?{burn:[V.xW08.burn,V.xW08.burnMs]}:undefined,tag:'prison'},
+        {prisonIntercept:!!own.wallIntercept,intercepted:new Set(),prisonCitadel:!!own.wallCitadel,prisonLaunch:!!own.wallLaunch,prisonBank:own.wallBank?[]:null});
+      sk.shots.push({r,until:now+f.ms,left:99,skill,prisonZone:z});
       return;
     }
     if (f.t==='wall') {
-      const citadel=!!ctx.mod.own.wallCitadel,net=!!ctx.mod.own.wallNet;
-      const group=`wg-${++this.sequence}`,ox=ctx.pos.x,oy=ctx.pos.y,angle=Math.atan2(ctx.dy,ctx.dx)+Math.PI/2;
-      const round=!!ctx.mod.own.roundWall,length=round?V.roundWall.radius:f.len,ms=f.ms;
-      const add=(cx,cy,nx,ny,a,off=0)=>{
-        const len=length*.35;
-        const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:200,fullLen:length,
+      const citadel=!!ctx.mod.own.wallCitadel,net=!!ctx.mod.own.wallNet,round=!!ctx.mod.own.roundWall;
+      const group=`wg-${++this.sequence}`,ox=ctx.pos.x,oy=ctx.pos.y,ms=f.ms;
+      const groupCenter={x:ox,y:oy};
+      let firstInGroup=true;
+      const add=(cx,cy,nx,ny,a,off=0,lenArg=f.len)=>{
+        const len=lenArg*.35;
+        const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:200,fullLen:lenArg,
           x:cx-Math.cos(a)*len/2,y:cy-Math.sin(a)*len/2,cx,cy,angle:a,len,w:30,born:now,until:now+ms,nx,ny,
+          moveDx:(citadel||round)?ctx.dx:nx,moveDy:(citadel||round)?ctx.dy:ny,centerLeader:firstInGroup,groupCenter,
           power:f.power||0,push:f.push||0,base:ctx.base,bank:ctx.mod.own.wallBank?[]:null,chase:ctx.mod.own.wallChase?V.wallChase.speed*V.wallChase.baseSpeed:0,impact:!!ctx.mod.own.wallImpact,burn:!!ctx.mod.own.xW08,launch:!!ctx.mod.own.wallLaunch,
           net,citadel,pin:!!ctx.mod.own.wallPinStun,passage:!!ctx.mod.own.wallPassage,intercept:!!ctx.mod.own.wallIntercept,
-          citadelCenter:citadel?{x:ox,y:oy}:null,citadelRadius:citadel?length/2:0};
+          citadelCenter:citadel?groupCenter:null,citadelRadius:citadel?(round?Math.round((f.len/2)*1.2):f.len/2):0};
+        firstInGroup=false;
         this.walls.push(w);
       };
-      if (citadel) {
-        const half=length/2;
-        for(const [cx,cy,nx,ny,a] of [[ox,oy-half,0,-1,0],[ox+half,oy,1,0,Math.PI/2],[ox,oy+half,0,1,0],[ox-half,oy,-1,0,Math.PI/2]]) add(cx,cy,nx,ny,a);
-      } else if (round) {
-        const apothem=length*Math.cos(Math.PI/6);
+      if (citadel&&round) {
+        const hexR=Math.round((f.len/2)*1.2),apothem=hexR*Math.cos(Math.PI/6);
         for (let i=0;i<6;i++) {
           const a=i*Math.PI/3,nx=Math.cos(a),ny=Math.sin(a);
-          add(ox+nx*apothem,oy+ny*apothem,nx,ny,a+Math.PI/2);
+          add(ox+nx*apothem,oy+ny*apothem,nx,ny,a+Math.PI/2,0,hexR);
         }
-      } else add(ox,oy,ctx.dx,ctx.dy,angle,f.off||0);
+      } else if (citadel) {
+        const half=f.len/2;
+        for(const [cx,cy,nx,ny,a] of [[ox,oy-half,0,-1,0],[ox+half,oy,1,0,Math.PI/2],[ox,oy+half,0,1,Math.PI],[ox-half,oy,-1,0,-Math.PI/2]]) add(cx,cy,nx,ny,a,0,f.len);
+      } else if (round) {
+        const rLen=V.roundWall.radius,apothem=rLen*Math.cos(Math.PI/6);
+        for (let i=0;i<6;i++) {
+          const a=i*Math.PI/3,nx=Math.cos(a),ny=Math.sin(a);
+          add(ox+nx*apothem,oy+ny*apothem,nx,ny,a+Math.PI/2,0,rLen);
+        }
+      } else {
+        const rear=!!ctx.mod.own.rearWall;
+        const wnx=rear?-ctx.dx:ctx.dx,wny=rear?-ctx.dy:ctx.dy;
+        const wAngle=Math.atan2(wny,wnx)+Math.PI/2;
+        add(ox,oy,wnx,wny,wAngle,Math.abs(f.off||0),f.len);
+      }
       if(net||citadel||round){
         const groups=[...new Set(this.walls.filter(w=>w.owner===ctx.id&&!w.launched&&w.until>now).map(w=>w.group))];
         const removed=new Set(groups.slice(0,Math.max(0,groups.length-(net?2:1))));
@@ -382,7 +423,7 @@ const methods={
     }
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
-    if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),len:cut.len,w:cut.w,hit:false};}
+    if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};}
     if (spec&&spec.blades) {sk.activeUntil=sk.activeUntil||{};sk.activeUntil[skill]=now+spec.blades.ms;}
     if (skill==='giant') {sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giant=now+mod.giantDuration;}
     this.movedAugmentHooks(ctx,skill);
@@ -677,7 +718,7 @@ const methods={
       if(targets.length){
         sk.icd.bloodSeal=now+every(V.bloodSeal.intervalMs);
         const base=this.skillBase(p,mod,sk,now);
-        for(const target of targets)target.seal={by:id,until:now+V.bloodSeal.durationMs,need:1,hits:0,power:V.bloodSeal.power,base,heal:V.bloodSeal.heal};
+        for(const target of targets)target.seal={by:id,born:now,until:now+V.bloodSeal.durationMs,need:1,hits:0,power:V.bloodSeal.power,base,heal:V.bloodSeal.heal};
       }
     }
     const sanctuaryFx=ctx=>this.applyFx(ctx,'sanctuary',{t:'sanctum',r:V.sanctuary.radius,ms:V.sanctuary.durationMs,heal:V.sanctuary.heal,dr:V.sanctuary.damageCut});
@@ -860,6 +901,10 @@ const methods={
         this.giveShield(ctx,V.secondDawn.shield*h,V.secondDawn.shieldMs,'dawn');sk.flags.dawn=V.secondDawn.speedMs;
       }
     }
+    if (spellId==='barrier') {
+      const dur=def('barrier').duration*(own.barrierReflector?V.barrierReflector.durationScale:1);
+      sk.shieldSrc='barrier';sk.shieldSrcUntil=Math.max(player.shieldUntil||0,now+dur);
+    }
     if (own.selfDestruct) this.selfDestruct(player,id,sk,mod,now);
     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'});
@@ -890,10 +935,11 @@ const methods={
     }
     return true;
   },
-  // A shield that an enemy attack breaks: 단단한 껍질 speeds up, 파편 갑주 shoves and stuns.
-  shieldBroke(p,id,sk,own,now){
+  // A shield that breaks or expires: triggers shatter augments, skill shards, and the break visual.
+  shieldBroke(p,id,sk,mod,now){
+    const own=mod.own;
     if (own.shieldRetort) {
-      const v=V.shieldRetort,mod=modifiers(p.augments),base=this.skillBase(p,mod,sk,now);
+      const v=V.shieldRetort,base=this.skillBase(p,mod,sk,now);
       if (base>0&&sk.absorbed>0) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'shieldRetort',shape:'circle',x:p.x,y:p.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,
         power:Math.min(v.cap,sk.absorbed*v.share/base),base,hitIds:new Set(),aug:true});
     }
@@ -901,6 +947,19 @@ const methods={
     if (own.hardShell) sk.flags.hardShell=V.hardShell.durationMs;
     if (own.shardMail) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'shardMail',tag:'shardMail',shape:'circle',x:p.x,y:p.y,r:V.shardMail.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:0,base:0,
       push:V.shardMail.push,pushOut:true,status:{stun:V.shardMail.stunMs},hitIds:new Set(),aug:true});
+    if (sk.shieldSrc) {
+      const base=this.skillBase(p,mod,sk,now);
+      if (sk.shieldSrc==='veil'&&own.xW03) {
+        const targets=this.enemies.filter(e=>e.hp>0).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xW03.targets);
+        for (let i=0;i<V.xW03.targets;i++) {
+          const t=targets[i],angle=t?Math.atan2(t.y-p.y,t.x-p.x):i*Math.PI*2/V.xW03.targets;
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',tag:'veilShard',shape:'line',x:p.x,y:p.y,angle,len:V.xW03.length,w:V.xW03.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:V.xW03.power,push:V.xW03.push,base,hitIds:new Set(),aug:true});
+        }
+      }
+      if (sk.shieldSrc==='barrier'&&own.xF02) this.enemies.filter(e=>e.hp>0&&near(e,p)<V.xF02.radius).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xF02.targets).forEach(e=>this.damageEnemy(e,Math.round(base*V.xF02.power),id,{flags:{aug:'barrierShard'}},now));
+      sk.shieldSrc=null;
+    }
+    p.shieldBreakAt=now;
   },
   // 전장의 지배자: shove on every level-up and run the cooldowns faster for a while.
   levelAugments(p,id,sk,mod,now){
@@ -1112,6 +1171,7 @@ const methods={
       const c=w.citadelCenter;
       if(Math.abs(player.x-c.x)<=w.citadelRadius&&Math.abs(player.y-c.y)<=w.citadelRadius){bonus+=V.wallCitadel.damage;break;}
     }
+    for(const z of this.zones)if(z.owner===id&&z.tag==='prison'&&z.prisonCitadel&&z.until>now){bonus+=V.wallCitadel.damage;break;}
     return bonus;
   },
   stepSkills(players,now,dt){
@@ -1181,11 +1241,26 @@ const methods={
       this.fireZone(z,owner,now);
     }
     const expired=z=>now>=z.until&&!(z.landed&&z.flight?.landMs!=null&&z.ticksLeft>0);
-    for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&z.landed&&expired(z)){
+    for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&(z.landed||!z.flight)&&expired(z)){
       const owner=byId.get(z.owner);
       if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:V.xQ10.radius,power:V.xQ10.power,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
       if(owner)this.batch25SawEnd(z,owner,now);
       if(owner&&modifiers(owner.augments).own.sawChainBurst)this.batch33SawBurst(z,owner,now);
+    }
+    for(const z of [...this.zones])if(z.tag==='prison'&&expired(z)){
+      if(z.prisonLaunch&&!z.prisonLaunched){
+        z.prisonLaunched=true;
+        this.boom(z.owner,'swordWall',{x:z.x,y:z.y},Math.round((z.r||140)*1.45),V.wallLaunch.power,now,{push:V.wallLaunch.push,pushOut:true,tag:'wallLaunch'});
+      }
+      if(z.prisonBank&&z.prisonBank.length&&!z.bankFired){
+        z.bankFired=true;
+        const v=V.wallBank,n=z.prisonBank.length;
+        for(let i=0;i<n;i++){
+          const angle=i*Math.PI*2/n;
+          this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'swordWall',tag:'bank',shape:'circle',x:z.x,y:z.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+v.flightMs+1500,
+            power:v.power,base:z.base,dirX:Math.cos(angle),dirY:Math.sin(angle),flight:{range:v.speed*v.flightMs/1000,speed:v.speed,traveled:0},hitIds:new Set(),aug:true});
+        }
+      }
     }
     this.batch22Expire(byId,now);
     this.zones=this.zones.filter(z=>!expired(z));
@@ -1201,7 +1276,11 @@ const methods={
             power:v.power,base:w.base,dirX:w.nx,dirY:w.ny,flight:{range:v.speed*v.flightMs/1000,speed:v.speed,traveled:0},hitIds:new Set(),aug:true});
         }
       }
-      if (w.chase&&!w.launched&&now<w.until) {w.ox+=w.nx*w.chase*dt;w.oy+=w.ny*w.chase*dt;}
+      if (w.chase&&!w.launched&&now<w.until) {
+        const mdx=w.moveDx??w.nx,mdy=w.moveDy??w.ny;
+        w.ox+=mdx*w.chase*dt;w.oy+=mdy*w.chase*dt;
+        if (w.groupCenter&&w.centerLeader) {w.groupCenter.x+=mdx*w.chase*dt;w.groupCenter.y+=mdy*w.chase*dt;}
+      }
       if (now>=w.until) {
         if(!w.launch||w.launched)continue;
         w.launched=true;w.until=now+V.wallLaunch.durationMs;w.launchHits=new Set();
@@ -1301,7 +1380,8 @@ const methods={
       if(!w.net||w.launched)continue;
       if(!netGroups.has(w.owner))netGroups.set(w.owner,new Map());
       const groups=netGroups.get(w.owner);
-      if(!groups.has(w.group))groups.set(w.group,w);
+      const pt=w.groupCenter||w.citadelCenter||{x:w.cx,y:w.cy};
+      if(!groups.has(w.group))groups.set(w.group,{id:w.id,cx:pt.x,cy:pt.y,until:w.until,base:w.base});
     }
     const nets=[];
     for(const [owner,groups] of netGroups){
@@ -1366,6 +1446,7 @@ const methods={
           } else if (g.reflect) {
             this.batch26Reflect(s,id,p,sk,mod,now);
           } else {
+            if (g.prisonZone&&g.prisonZone.prisonBank&&g.prisonZone.prisonBank.length<V.wallBank.max) g.prisonZone.prisonBank.push(1);
             this.clearShot(s,id,now);
             if (g.skill==='dimShield') this.dimBlast(p,id,sk,mod,now);
           }
@@ -1479,12 +1560,22 @@ const methods={
           z.storedSet.add(e.id);
           if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(z.stored)),z.owner,{flags:{aug:'shockAbsorb',fromX:z.x,fromY:z.y}},now);
         }
+        if (z.skill==='iaido'&&z.spiritBomb&&!z.spiritStunned) {
+          z.spiritStunned=true;
+          const stunMs=V.iaidoSpiritBomb.stunMs||3000;
+          for (const e of this.enemies) if (e.hp>0) e.stunUntil=Math.max(e.stunUntil||0,now+stunMs);
+        }
         if (sk&&z.skill==='iaido'&&z.tag!=='scorch'&&z.tag!=='iaidoTrail'&&z.tag!=='iaidoChain'&&z.tag!=='iaidoBlink'&&sk.iaido&&!z.copy&&!z.sheath) {
           sk.iaido.hit=true;
           if (mod&&mod.own.xQ08&&!sk.iaido.sheathed) {
             sk.iaido.sheathed=true;
-            this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'iaido',shape:'line',x:sk.iaido.x+Math.cos(sk.iaido.angle)*sk.iaido.len,y:sk.iaido.y+Math.sin(sk.iaido.angle)*sk.iaido.len,
-              angle:sk.iaido.angle+Math.PI,len:sk.iaido.len,w:sk.iaido.w,born:now,armAt:now+V.xQ08.delayMs,nextAt:now+V.xQ08.delayMs,every:0,ticksLeft:1,until:now+600,power:V.xQ08.power,base:z.base,hitIds:new Set(),sheath:true,warn:true});
+            if (sk.iaido.shape==='circle') {
+              this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'iaido',shape:'circle',x:sk.iaido.x,y:sk.iaido.y,
+                r:sk.iaido.r||260,born:now,armAt:now+V.xQ08.delayMs,nextAt:now+V.xQ08.delayMs,every:0,ticksLeft:1,until:now+600,power:V.xQ08.power,base:z.base,hitIds:new Set(),sheath:true,warn:true});
+            } else {
+              this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'iaido',shape:'line',x:sk.iaido.x+Math.cos(sk.iaido.angle)*sk.iaido.len,y:sk.iaido.y+Math.sin(sk.iaido.angle)*sk.iaido.len,
+                angle:sk.iaido.angle+Math.PI,len:sk.iaido.len,w:sk.iaido.w,born:now,armAt:now+V.xQ08.delayMs,nextAt:now+V.xQ08.delayMs,every:0,ticksLeft:1,until:now+600,power:V.xQ08.power,base:z.base,hitIds:new Set(),sheath:true,warn:true});
+            }
           }
         }
       }
@@ -1520,7 +1611,14 @@ const methods={
     }
     if (mod&&mod.own.embeddedNeedles&&z.skill==='needleRain'&&!z.copy) for (const e of list) this.batch24Embed(e,now);
     if (mod&&mod.own.threadBind&&z.skill==='needleRain'&&!z.copy&&!z.rain) this.batch25Bind(list,sk,now);
-    if (mod&&mod.own.sawBleed&&z.skill==='sawThrow'&&z.tag==='saw'&&!z.copy) this.batch25Bleed(list,z,now);
+    if (mod&&mod.own.sawBleed&&z.skill==='sawThrow'&&!z.copy) this.batch25Bleed(list,z,now);
+    if (z.tag==='prison'&&z.prisonIntercept) for (const e of list) {
+      if (e.hp>0&&!z.intercepted.has(e.id)) {
+        z.intercepted.add(e.id);
+        this.cancelDash(e,now);
+        e.stunUntil=Math.max(e.stunUntil||0,now+V.wallIntercept.stunMs);
+      }
+    }
     // Q07: X-Q07 stacks 0.5s stun on every needle hit.
     if (mod&&mod.own.xQ07&&z.skill==='needleRain'&&!z.rain) for (const e of list) {
       if (e.tier==='boss') this.applyStatus(e,{slow:[V.xQ07.bossSlow,V.xQ07.bossSlowMs]},now,z.owner,z.base);
@@ -1591,7 +1689,7 @@ const methods={
   },
   applyMark(e,m,by,now,base){
     if (m.tag==='eye') {const r=this.reward(by);if (r) r.marks=(r.marks||[]).concat([{id:e.id,x:e.x,y:e.y,tag:'eye'}]);return;}
-    e.seal={by,until:now+m.ms,need:m.hits,hits:0,power:m.power,base};
+    e.seal={by,born:now,until:now+m.ms,need:m.hits,hits:0,power:m.power,base};
   },
   skillSpeedFactor(e,now){
     if (e.stunUntil>now) return 0;
@@ -1759,20 +1857,7 @@ const methods={
       }
       if (oathBlock>0&&own.oathReturn) {sk.oathBlocked=(sk.oathBlocked||0)+oathBlock;sk.oathReturnUntil=sk.undyingUntil;}
       if (shield>0&&amount>0) {sk.absorbed=(sk.absorbed||0)+Math.round(amount*rules.incomingDamageScale(p));this.onResolveBlock(id,sk,mod,now);}
-      if (shield>0&&amount>0&&!(p.invulnerableUntil>now)&&Math.round(amount*rules.incomingDamageScale(p))>=shield) this.shieldBroke(p,id,sk,own,now);
-      // Shield breaks (W03 X, F02 X).
-      if (shield>0&&amount>=shield&&sk.shieldSrc&&now<sk.shieldSrcUntil) {
-        const base=this.skillBase(p,mod,sk,now);
-        if (sk.shieldSrc==='veil'&&own.xW03) {
-          const targets=this.enemies.filter(e=>e.hp>0).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xW03.targets);
-          for (let i=0;i<V.xW03.targets;i++) {
-            const t=targets[i],angle=t?Math.atan2(t.y-p.y,t.x-p.x):i*Math.PI*2/V.xW03.targets;
-            this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',tag:'veilShard',shape:'line',x:p.x,y:p.y,angle,len:V.xW03.length,w:V.xW03.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:V.xW03.power,push:V.xW03.push,base,hitIds:new Set(),aug:true});
-          }
-        }
-        if (sk.shieldSrc==='barrier'&&own.xF02) this.enemies.filter(e=>e.hp>0&&near(e,p)<V.xF02.radius).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xF02.targets).forEach(e=>this.damageEnemy(e,Math.round(base*V.xF02.power),id,{flags:{aug:'barrierShard'}},now));
-        sk.shieldSrc=null;
-      }
+      if (shield>0&&amount>0&&!(p.invulnerableUntil>now)&&Math.round(amount*rules.incomingDamageScale(p))>=shield) this.shieldBroke(p,id,sk,mod,now);
       const hpLoss=shield>0?0:amount;
       if (own.quickAid&&hpLoss>0) sk.aid={amount:hpLoss,until:now+V.quickAid.windowMs};
       if (hpLoss>0&&(own.grudge||own.bloodShield)) {
@@ -2017,7 +2102,7 @@ const methods={
     const steal=sk.buffs.filter(b=>b.until>now).reduce((m,b)=>Math.max(m,b.steal),0);
     if (steal&&sk.dealt) heal+=Math.min(Math.round(sk.dealt*steal),Math.round(.1*h));
     sk.dealt=0;
-    if (sk.shieldSrc&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;
+    if (sk.shieldSrc&&!(player.shield>0)&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;
     if (own.healToHarm&&nonVampHeal>0) sk.harmUntil=now+V.healToHarm.durationMs;
     if (heal+nonVampExtra>0&&own.dawnForge) sk.forge=Math.min(V.dawnForge.cap*this.skillBase(player,mod,sk,now),(sk.forge||0)+(heal+nonVampExtra)*V.dawnForge.gain);
     const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,flags:sk.flags,
@@ -2113,16 +2198,16 @@ const methods={
       this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'shotBurst',shard:true,fromX:s.x,fromY:s.y}},now);
     }
   },
-  // Guards that run every tick: 수호의 기운, 보호막 이월, 미니 방패, 전투 회피, 검벽 투사체 강화, 둔화 역전.
+  // Guards that run every tick: 수호의 기운, 보호막 만료, 미니 방패, 전투 회피, 검벽 투사체 강화, 둔화 역전.
   defenseTick(p,id,sk,mod,now,dt){
-    const own=mod.own,h=H(p);
+    const own=mod.own;
     if (wardOn(own)) {
       if (sk.wardAt===undefined) sk.wardAt=now+wardMs(own);
       if (!sk.wardReady&&now>=sk.wardAt) sk.wardReady=true;
     }
     if (own.magnetMan) this.magnetTick(p,id,sk,now);
-    if (own.shieldCarry&&p.shield>0&&!(p.shieldUntil>now)) {
-      p.shieldCarry=Math.min(V.shieldCarry.cap*h,p.shield);
+    if (p.shield>0&&!(p.shieldUntil>now)) {
+      this.shieldBroke(p,id,sk,mod,now);
       p.shield=0;
     }
     if (!(p.shield>0&&p.shieldUntil>now)) sk.absorbed=0;
@@ -2579,14 +2664,15 @@ const methods={
       });
     });
   },
-  // 톱날 대소동: the saw keeps moving and turns around at the arena edge and at each enemy it meets.
+  // 톱날 대소동: the saw keeps moving, turns around at arena/leash edges, and redirects at enemy centers.
   bounceZone(z,now,dt){
-    const b=z.bounce;
+    const b=z.bounce,owner=this.playerInfo.get(z.owner),omod=owner?modifiers(owner.augments):null;
     for (const e of this.enemies) {
       if (!(e.hp>0)||!touches(z,e)||now<(b.rehit.get(e.id)||0)) continue;
       b.rehit.set(e.id,now+b.rehitMs);
       this.damageEnemy(e,Math.max(1,Math.round(z.base*z.power)),z.owner,{flags:{skill:z.skill,aug:z.skill,fromX:z.x,fromY:z.y}},now);
       if (e.hp>0&&z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
+      if (omod&&omod.own.sawBleed&&!z.copy&&e.hp>0) this.batch25Bleed([e],z,now);
     }
     if (b.rehit.size>96) for (const [k,t] of b.rehit) if (now>t) b.rehit.delete(k);
     if (b.left<=0) return;
@@ -2595,13 +2681,40 @@ const methods={
     let turned=false;
     if (Math.abs(z.x)>lim) {z.x=Math.max(-lim,Math.min(lim,z.x));z.dirX=-z.dirX;turned=true;}
     if (Math.abs(z.y)>lim) {z.y=Math.max(-lim,Math.min(lim,z.y));z.dirY=-z.dirY;turned=true;}
-    if (!turned) for (const e of this.enemies) {
-      if (!(e.hp>0)||e.part) continue;
+    const leash=520;
+    if (!turned&&owner&&owner.hp>0) {
+      const od=near(z,owner);
+      if (od>leash) {
+        const nx=(z.x-owner.x)/od,ny=(z.y-owner.y)/od;
+        z.x=owner.x+nx*leash;z.y=owner.y+ny*leash;
+        const target=this.enemies.filter(o=>o.hp>0&&!o.part&&near(o,owner)<=leash+120).sort((a,c)=>near(a,z)-near(c,z))[0];
+        if (target) {
+          const td=near(target,z)||1;
+          z.dirX=(target.x-z.x)/td;z.dirY=(target.y-z.y)/td;
+        } else {
+          const dot=z.dirX*nx+z.dirY*ny;
+          if (dot>0) {z.dirX-=2*dot*nx;z.dirY-=2*dot*ny;}
+          else {z.dirX=-nx;z.dirY=-ny;}
+        }
+        turned=true;
+      }
+    }
+    if (!turned&&!b.pierce) for (const e of this.enemies) {
+      if (!(e.hp>0)||e.part||now<(b.hitAt.get(e.id)||0)) continue;
       const d=near(z,e);
-      if (d>=(z.r||0)+(e.r||0)||now<(b.hitAt.get(e.id)||0)) continue;
+      if (d>=(z.r||0)+(e.r||0)) continue;
+      const nearCenter=d<=Math.max(e.r||16,(z.r||0)*.45)||(z.x-e.x)*z.dirX+(z.y-e.y)*z.dirY>=0;
+      if (!nearCenter) continue;
       b.hitAt.set(e.id,now+300);
-      const nx=(z.x-e.x)/(d||1),ny=(z.y-e.y)/(d||1),dot=z.dirX*nx+z.dirY*ny;
-      if (dot<0) {z.dirX-=2*dot*nx;z.dirY-=2*dot*ny;turned=true;}
+      const next=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&near(o,z)<650).sort((a,c)=>near(a,z)-near(c,z))[0];
+      if (next) {
+        const nd=near(next,z)||1;
+        z.dirX=(next.x-z.x)/nd;z.dirY=(next.y-z.y)/nd;
+        turned=true;
+      } else {
+        const nx=(z.x-e.x)/(d||1),ny=(z.y-e.y)/(d||1),dot=z.dirX*nx+z.dirY*ny;
+        if (dot<0) {z.dirX-=2*dot*nx;z.dirY-=2*dot*ny;turned=true;}
+      }
       break;
     }
     if (b.hitAt.size>64) b.hitAt.clear();
@@ -2736,13 +2849,13 @@ const methods={
     if (own.pacifistCounter) {
       const v=V.pacifistCounter,from=sk.quietFrom,moving=!!from&&Math.hypot(p.x-from.x,p.y-from.y)>.5;
       sk.quietFrom={x:p.x,y:p.y};
-      if (sk.lastDealtAt===undefined) sk.lastDealtAt=now;
-      if (moving&&now-sk.lastDealtAt>=v.quietMs&&this.icd(sk,'pacifist',v.intervalMs,now)) {
+      if (sk.pacifistStart===undefined) sk.pacifistStart=now;
+      const lastHurt=Math.max(sk.hurtAt??-Infinity,sk.pacifistStart);
+      if (moving&&now-lastHurt>=v.quietMs&&this.icd(sk,'pacifist',v.intervalMs,now)) {
         const base=this.skillBase(p,mod,sk,now);
         this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.maxTargets).forEach(e=>{
           this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'pacifistCounter',shock:true,fromX:p.x,fromY:p.y}},now);
         });
-        sk.lastDealtAt=now;
       }
     }
   },

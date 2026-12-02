@@ -96,6 +96,7 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
 
     socket.on('player:join', (payload, ack) => {
       try {
+        if (payload && payload.mode === 'pvp') throw new Error('PvP mode is no longer available.');
         const now = Date.now();
         const id = payload && String(payload.id ?? payload._id);
         keep(id);
@@ -103,17 +104,12 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
         const record = existing || playerdb.addSync(payload);
         socket.data.pid = record._id;
         if (!existing) {
-          const requestedMode = payload && payload.mode === 'pvp' ? 'pvp' : 'pve';
-          runtime.initPlayerMode(record, requestedMode, now);
+          runtime.createPveArena(record._id, record.easy);
           playLog.start(record);
-        } else if (record.mode === 'pve') {
+        } else {
           runtime.arenaFor(record._id);
         }
-        const players = record.mode === 'pve'
-          ? [progression.playerPublic(record, now)]
-          : playerdb.list()
-            .filter(p => p.mode === 'pvp' && (!progression.isStealthed(p, now) || p._id === record._id))
-            .map(p => progression.playerPublic(p, now));
+        const players = [progression.playerPublic(record, now)];
         if (typeof ack === 'function') {
           ack({ ok: true, player: progression.playerRecord(record), players, serverTime: now });
         }
@@ -123,22 +119,7 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
     });
 
     socket.on('mode:switch', (payload, ack) => {
-      try {
-        const now = Date.now();
-        const id = (payload && payload.id) || socket.data.pid;
-        const row = runtime.switchMode(id, payload && payload.mode, now);
-        socket.data.lastMe = null;
-        if (typeof ack === 'function') {
-          ack({
-            ok: true,
-            player: progression.playerRecord(row),
-            pos: { x: row.x, y: row.y },
-            serverTime: now,
-          });
-        }
-      } catch (err) {
-        if (typeof ack === 'function') ack({ ok: false, error: err.message });
-      }
+      if (typeof ack === 'function') ack({ ok: false, error: 'PvP mode is no longer available.' });
     });
 
     socket.on('player:sync', payload => {
@@ -196,19 +177,6 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
         progression.applyAttackOutcome(pid, { heal });
         runtime.arenaFor(pid).healEvent(p, heal, Date.now());
       } else if (orb) playLog.orbXp(pid, orb.xp);
-    });
-
-    socket.on('player:damage', payload => {
-      if (!payload || !payload.id) return;
-      const now = Date.now();
-      const target = playerdb.get(payload.id);
-      const attacker = socket.data && socket.data.pid ? playerdb.get(socket.data.pid) : null;
-      if (!target || target.mode !== 'pvp' || progression.isStealthed(target, now)) return;
-      if (attacker && (attacker.mode !== 'pvp' || progression.isStealthed(attacker, now))) return;
-      const buffScale = attacker && (attacker.bossBuffUntil || 0) > now ? 1.25 : 1;
-      const raw = (Number(payload.dmg) || 0) * buffScale;
-      const change = progression.damageSync(payload.id, raw, now);
-      if (change) playLog.damage(payload.id, { source: 'pvp', raw, ...change });
     });
 
     socket.on('player:kill', payload => {
@@ -294,7 +262,7 @@ function boot() {
 
   const port = Number(process.env.PORT) || 8080;
   server.listen(port, () => {
-    console.log(`Listening on port ${port} (in-memory store ready, kill-drop & capture orbs active)`);
+    console.log(`Listening on port ${port} (in-memory PvE arenas ready)`);
   });
   return { server, io };
 }

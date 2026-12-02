@@ -26,9 +26,14 @@ const methods={
     sk.sawNest=(sk.sawNest||0)+1;
     if (sk.sawNest%v.casts!==0) return fx;
     return fx.map(f=>{
-      if (f.tag!=='saw'||!f.flight) return f;
+      if (f.tag!=='saw') return f;
       const every=f.every||v.durationMs;
-      return Object.assign({},f,{r:Math.round(f.r*v.sizeScale),power:f.power*v.powerScale,ticks:Math.max(1,Math.round(v.durationMs/every)+1),flight:Object.assign({},f.flight,{landMs:v.durationMs})});
+      if (f.flight) {
+        return Object.assign({},f,{r:Math.round(f.r*v.sizeScale),power:f.power*v.powerScale,ticks:Math.max(1,Math.round(v.durationMs/every)+1),flight:Object.assign({},f.flight,{landMs:v.durationMs})});
+      }
+      const nextLast=(f.last||0)+Math.round(v.durationMs*.5);
+      const nextTicks=(f.every&&f.ticks)?Math.max(f.ticks,Math.round(nextLast/f.every)):f.ticks;
+      return Object.assign({},f,{r:Math.round(f.r*v.sizeScale),power:f.power*v.powerScale,last:nextLast,...(nextTicks!==undefined?{ticks:nextTicks}:{})});
     });
   },
   batch26Cast(ctx,skill,spec){

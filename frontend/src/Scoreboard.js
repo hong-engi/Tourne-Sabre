@@ -7,7 +7,6 @@ import {API_ORIGIN} from './apiConfig';
 export const BOARDS = [
   {id: 'pve', label: 'PvE', title: 'PvE 솔로 (일반)'},
   {id: 'easy', label: '쫄보', title: 'PvE 솔로 · 쫄보 모드 (경험치 2배라 따로 집계)'},
-  {id: 'pvp', label: 'PvP', title: 'PvP 멀티로 시작한 판'},
 ];
 const LIMIT = 10;
 
@@ -35,8 +34,8 @@ export function formatDuration(sec) {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export default function Scoreboard({id, highlightId, refreshKey, initialBoard = 'pve'}) {
-  const [board, setBoard] = useState(initialBoard);
+export default function Scoreboard({id, highlightId, refreshKey}) {
+  const [board, setBoard] = useState('pve');
   const [state, setState] = useState({loading: true, entries: [], storage: null, error: false});
 
   useEffect(() => {
@@ -67,7 +66,7 @@ export default function Scoreboard({id, highlightId, refreshKey, initialBoard = 
         <tbody>
           {entries.map((e, i) => <tr key={e.id || `${e.playerId}-${i}`} className={highlightId && e.playerId === highlightId ? 'scoreboard-mine' : undefined}>
             <td className="scoreboard-rank">{i + 1}</td>
-            <td className="scoreboard-name" title={e.visitedPvp ? `${e.name} (도중에 PvP 이동)` : e.name}>{e.name}{e.visitedPvp && board !== 'pvp' ? <em>PvP</em> : null}</td>
+            <td className="scoreboard-name" title={e.visitedPvp ? `${e.name} (이전 혼합 모드 기록)` : e.name}>{e.name}</td>
             <td className="scoreboard-score">{Number(e.score || 0).toLocaleString()}</td>
             <td>{e.peakThreat}</td>
             <td>{e.lv}</td>

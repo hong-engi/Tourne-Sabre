@@ -1,8 +1,5 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {makePlayer} from './canvas';
-import Loadout,{loadLoadout,saveLoadout} from './Loadout';
-import sabreSprite from './assets/pixel/sabre.png';
-const {DEFAULT_SKILLS} = require('./gameRules');
 
 const adjectives=['fluffy','sleepy','tiny','brave','happy','cozy','sunny','bouncy','gentle','lucky','speedy','curious','frosty','mellow','fuzzy','golden','sneaky','clever','silly','cosmic'];
 const nouns=['bunny','fox','otter','panda','tiger','badger','raven','gecko','koala','kitten','puppy','turtle','falcon','robin','hedgehog','ferret','hamster','sparrow','capybara','penguin'];
@@ -11,51 +8,72 @@ function randomNickname(){
 }
 
 const EASY_KEY='tourne-sabre-easy-mode';
+const ENTRY_HOLD_MS = 1000;
 export function loadEasy(){try{return window.localStorage.getItem(EASY_KEY)==='1';}catch(err){return false;}}
 export function saveEasy(on){try{window.localStorage.setItem(EASY_KEY,on?'1':'0');}catch(err){/* private mode */}}
 
-export function Textbox({onJoin, disabled, autoCast, easy: controlledEasy}) {
+function flySabresToButton(emblem, button) {
+  if (!emblem?.offsetHeight || typeof button?.animate !== 'function'
+    || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return [];
+  const {left, top, width, height} = button.getBoundingClientRect();
+  const targetX = left + width / 2;
+  const targetY = top + height / 2;
+  const pose = (x, y, angle) => `translate(${x}px, ${y}px) rotate(${angle}deg)`;
+  return Array.from(emblem.children, (sabre, index) => {
+    const direction = index === 0 ? 1 : -1;
+    const bounds = sabre.getBoundingClientRect();
+    // At 135°, the sprite's top edge is offset from its centre on both axes.
+    const tipOffset = sabre.offsetHeight / 2 * Math.SQRT1_2;
+    const x = targetX - (bounds.left + bounds.width / 2) - direction * tipOffset;
+    const y = targetY - (bounds.top + bounds.height / 2) - tipOffset;
+    return sabre.animate([
+      {transform: pose(0, 0, direction * 45), offset: 0, easing: 'ease-out'},
+      {transform: pose(-direction * 42, -8, direction * 80), offset: 0.32, easing: 'ease-in'},
+      {transform: pose(x, y, direction * 135), offset: 1},
+    ], {duration: 420, fill: 'forwards'});
+  });
+}
+
+export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
   const [name, setName] = useState('');
-  const [mode, setMode] = useState('pve');
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
-  // Keep the direct PvP spell loadout between visits.
-  const [loadout, setLoadout] = useState(loadLoadout);
-  function change(next) {setLoadout(next);saveLoadout(next);}
+  const entryButton = useRef(null);
+  const clashSpark = useRef(null);
   async function submit(event) {
     event.preventDefault();
     if (joining || disabled) return;
     setJoining(true);
     setError('');
+    let flight = [];
     try {
-      // PvP has no augments, so a lobby PvP run starts with the default skills.
-      await makePlayer(name.trim() || randomNickname(), {skills: mode === 'pvp' ? DEFAULT_SKILLS : [], spells: mode === 'pvp' ? loadout.spells : []}, mode, easy);
+      flight = flySabresToButton(emblemRef?.current, entryButton.current);
+      if (flight.length) {
+        await Promise.allSettled(flight.map(animation => animation.finished));
+        clashSpark.current?.animate?.([
+          {opacity: 1, transform: 'translate(-50%, -50%) scale(.65)'},
+          {opacity: 0, transform: 'translate(-50%, -50%) scale(2)'},
+        ], {duration: 200, easing: 'ease-out'});
+      }
+      await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
+      await makePlayer(name.trim() || randomNickname(), easy);
       setJoining(false);
       onJoin();
     } catch (err) {
       setError('The arena is unavailable. Please try again.');
       setJoining(false);
+    } finally {
+      flight.forEach(animation => animation.cancel());
     }
   }
   return <form className="join-form" onSubmit={submit}>
     <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
     <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={joining}/>
-    <div className="mode-select" role="group" aria-label="게임 모드 선택">
-      <button type="button" className={`mode-option ${mode==='pve'?'mode-selected':''}`} onClick={()=>setMode('pve')} disabled={joining}>
-        <strong>PvE 솔로</strong>
-        <span>혼자 플레이 · 증강 선택</span>
-      </button>
-      <button type="button" className={`mode-option ${mode==='pvp'?'mode-selected':''}`} onClick={()=>setMode('pvp')} disabled={joining}>
-        <strong>PvP 멀티</strong>
-        <span>경쟁 · 보스 쟁탈 · 증강 잠금</span>
-      </button>
-    </div>
-    <Loadout loadout={loadout} onChange={change} disabled={joining} showSpells={mode === 'pvp'} autoCast={autoCast}/>
-    <button type="submit" disabled={disabled || joining}>
+    <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || joining} aria-busy={joining}>
       {joining ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
-      <img className="pixel-sprite arena-entry-icon" src={sabreSprite} alt="" width="9" height="25"/>
+      <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
     </button>
     {error && <p className="join-error" role="alert">{error}</p>}
   </form>;

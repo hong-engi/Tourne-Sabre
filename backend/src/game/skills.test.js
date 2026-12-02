@@ -86,6 +86,21 @@ test('dash slash hits harder and launches the enemy',()=>{
  assert.ok(e.pushVy<-1000&&e.staggerUntil>1000);
  a.lastTime=1000;a.step([{...player,x:0,y:400}],1100);assert.ok(e.y<-150,`flew back to ${e.y}`);
 });
+test('dash movement hits on both sides at the landing slash width',()=>{
+ const a=new EnemyArena(()=>0),dash=SK('dash'),sw_r=65,sw_h=100;
+ const width=(25+sw_r+sw_h/2)*Math.sin(dash.sweepHalfAngle);
+ const q=p({x:160,loadout:['dash']});
+ const place=(x,y)=>{const e=a.spawn(q,'stalker');Object.assign(e,{x,y,r:1,hp:500,hpmax:500});return e;};
+ const left=place(80,width-2),right=place(80,2-width),outside=place(80,width+2),landing=place(240,width-2);
+ const pose=(from,x,progress)=>({blade:'main',x,y:0,sw_angle:-Math.PI/2,sw_r:sw_r+dash.lungeReach*Math.sin(progress*Math.PI),sw_w:40,sw_h,skillState:{dash:true},dashPath:{x:from,y:0,progress,token:500}});
+ const first=a.attack({...q,poses:[pose(0,160,.5)]},1000).hits;
+ assert.deepEqual(first.map(h=>h.id).sort(),[left.id,right.id].sort());
+ assert.ok(first.every(h=>h.damage===R(B*dash.damageScale)));
+ left.x=240;right.x=240;
+ const last=a.attack({...q,x:320,poses:[pose(160,320,1)]},1100).hits;
+ assert.deepEqual(last.map(h=>h.id),[landing.id]);
+ assert.equal(outside.hp,500);
+});
 test('slam needs the skill, respects its cooldown, pushes enemies, and two aftershocks use the original impact position',()=>{
  const a=new EnemyArena(()=>0);const e=a.spawn(p(),'charger');e.hp=e.hpmax=500;e.x=100;e.y=0;
  const slam={kind:'slam',x:0,y:0},kit=['slam','giant','accel','thrust'];

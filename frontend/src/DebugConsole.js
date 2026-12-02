@@ -3,9 +3,6 @@ import {debugJumpToBoss} from './canvas';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import './debug-console.css';
 
-// Dev-only playtest console (` key or the DEBUG button): jump a PvE run straight
-// to a boss. Hidden in production builds and on anything but localhost; the
-// server refuses the call there too.
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 export const DEBUG_CONSOLE_ENABLED = FEEDBACK_ENABLED
   && typeof window !== 'undefined' && LOCAL_HOSTS.has(window.location.hostname);
@@ -41,9 +38,8 @@ export default function DebugConsole() {
       setStatus(`실패: ${msg || (err && err.message) || err}`);
     }
   };
-  if (!DEBUG_CONSOLE_ENABLED) return null;
   return <div className="debug-console">
-    <button type="button" className="debug-console-toggle" onClick={() => setOpen(v => !v)} title="디버그 콘솔 (` 키)">DEBUG</button>
+    <button type="button" className="debug-console-toggle" onClick={() => setOpen(v => !v)} aria-expanded={open} title="디버그 콘솔 (` 키)">DEBUG</button>
     {open && <section className="debug-console-panel" aria-label="디버그 콘솔">
       <header>디버그 · localhost 전용</header>
       {BOSSES.map(b => <button type="button" key={b.order} className="mode-switch-btn" onClick={() => jump(b)}>

@@ -84,7 +84,7 @@
         const pulse=reduce?1:.8+.2*Math.sin(t/170),g=ctx.createRadialGradient(x,y,2,x,y,16);
         g.addColorStop(0,'rgba(255,60,80,'+(.55*pulse)+')');g.addColorStop(.55,'rgba(255,31,61,'+(.28*pulse)+')');g.addColorStop(1,'rgba(255,31,61,0)');
         ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill();break;}
-      case 'shots':{ctx.translate(x,y);ctx.scale(SC,SC);zoneFx.draw(ctx,{skill:'mirrorShield',kind:'circle',r:f.r||120,age:t,armIn:-t,left:ms-t},{reduced:reduce});break;}
+      case 'shots':{ctx.translate(x,y);ctx.scale(SC,SC);zoneFx.draw(ctx,{skill:'mirrorShield',tag:f.tag,kind:'circle',r:f.r||120,age:t,armIn:-t,left:ms-t},{reduced:reduce});break;}
       case 'sanctum':case 'banner':{ctx.translate(x,y);ctx.scale(SC,SC);
         zoneFx.draw(ctx,{skill:f.t==='banner'?'warBanner':'sanctuary',kind:'circle',r:f.r||160,age:t,armIn:-t,left:ms-t},{reduced:reduce,tint:'140,220,150'});break;}
       case 'wall':{const pwx=P(me.x,me.y-(f.off||120)),wx=pwx[0],wy=pwx[1];ctx.translate(wx-(f.len||220)*SC/2,wy);ctx.scale(SC,SC);zoneFx.wall(ctx,f.len||220,30,ms-t,reduce,t);break;}

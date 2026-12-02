@@ -12,6 +12,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
 | 증강 | `/?lab&tab=augment&item=<id>` | every augment; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 강화 단계, and an opened augment lists 연관 증강 |
 | 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next and mark the draft being left 적용 요청 (unless it is already 적용 요청 or 보류), Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several; ⌘+1–4 sets its tier (silver to transcendent), ⌘+Backspace deletes it; ⌘+Z undoes deletes until the page is reloaded (`AugmentIdeas.js`) |
+| 아이콘 | `/?lab&tab=icon&item=<id>` | dev-only pixel editor for the description stat icons (`{atk=}`, `{len=}` …): the base icon from `ICON_PATHS` itself is never rewritten: erasing base pixels saves a per-icon `cut` mask, and paint goes to `layers` on top (tools 연필 B / 지우개 E (also right click) / 원본 복구 R / 스포이드 I (also ⌥Option+click); arrows move the painted layer; 자동 테두리 adds a dark outline without covering base pixels; 원본 칸 보호 blocks edits on base pixels; ⌘Z/⌘S). 원본 can point an icon at another icon's base (e.g. `swordCrit` → `crit`). Saved to `frontend/src/iconBadges.json` via `PUT /lab/icon-badges/:id` (`IconLab.js`) |
 
 - Every tab needs the backend on `:8080` (`npm run watch --prefix backend`). The supervisor restarts it only once `GET /map/player` is empty. A restart wipes players.
 - Header buttons switch tabs, and the tab is kept in the URL. In an opened item, ⌘+arrow keys move to the previous or next item, and Esc closes it.
@@ -86,7 +87,7 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 
 In the local Lab, open a monster, skill, spell, or augment and click the pencil next to its name. Press Enter or click **이름 저장** to save, and press Esc to cancel. The new name is saved in the game source. A legacy skill acquisition card (`learn_…`) shares its name with the skill it grants.
 
-Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened monster, click its summary in the side panel to edit `ENEMY_SUMMARY` the same way; a boss's 보스 패턴 descriptions are edited the same way, one per pattern. In an opened skill/spell/augment, click the description in the side panel to edit it. Shift+Enter inserts a line break, and Enter saves the text with its line breaks in the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities). Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
+Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened monster, click its summary in the side panel to edit `ENEMY_SUMMARY` the same way; a boss's 보스 패턴 descriptions are edited the same way, one per pattern. In an opened skill/spell/augment, click the description in the side panel to edit it. Shift+Enter inserts a line break, and Enter saves the text with its line breaks in the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities). Esc cancels. Use `{atk=150%}` or `({atk=150%})` (and `{hp=}`, `{shield=}`, `{cd=}`, `{crit=}`, `{speed=}`, `{spin=}`) to render a single-color pixel stat icon paired with bold smaller numbers (including enclosing parentheses when wrapped) across tooltips, cards, and the Lab; the description editor provides insert/wrap toolbar buttons and a live preview. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
 
 ## Editing coefficients
 
@@ -128,7 +129,11 @@ The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric a
   - Update the tests and `AUGMENT.md`.
 - Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Skill/spell/augment feedback that was applied and verified is deleted from `tools/feedback/feedback.json` too ([MEMO.md](MEMO.md) “수정 후 삭제”); unresolved text stays verbatim.
 - **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically. Check it there before calling it done.
-- **New skill, spell or augment:** it appears in its tab automatically. Follow the [player-facing description rules](../AGENTS.md#skill-spell-and-augment-descriptions) and check its effect in the training ground.
+- **New skill, spell or augment:** it appears in its tab automatically, but adding the item alone is not enough — complete all three before calling it done:
+  1. Configure the card preview and training-ground effect for `?lab&tab=skill|spell|augment&item=<id>` (update `fx`/`move`/`blades` data or `codexCatalog.js`/`codexPreview.js`, and `codexScenario.js` for trigger situations). Check the rendered UI only when requested.
+  2. Put numbers in the item definition (`gameRules.js`/`skillBook.js`, `vals` for augments) rather than hard-coding them in the engine so Lab coefficient editing works.
+  3. For augments, add the id to `TAGS` in `frontend/src/augmentGroups.js` (otherwise it displays as `미분류`), and add it in weak-to-strong order to `UPGRADES` if it is a tier of an existing augment.
+  4. Follow [DESCRIPTION_STYLE.md](DESCRIPTION_STYLE.md) for player-facing descriptions.
 
 ## Verifying Lab changes
 

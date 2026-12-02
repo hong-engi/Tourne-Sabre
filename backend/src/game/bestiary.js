@@ -59,17 +59,17 @@ const SPECS={
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
   duelist:   {r:32,hp:120,speed:60,xp:48,contact:12,tier:'elite'},
   alchemist: {r:24,hp:110,speed:45,xp:45,contact:10,tier:'elite'},
-  bladedancer:{r:26,hp:110,speed:70,xp:45,contact:10,tier:'elite'},
+  bladedancer:{r:40,hp:110,speed:70,xp:45,contact:10,tier:'elite'},
   smith:     {r:28,hp:140,speed:50,xp:45,contact:12,tier:'elite',mass:2},
   scrapper:  {r:24,hp:100,speed:55,xp:42,contact:10,tier:'elite'},
   gardener:  {r:24,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
   bogroot:   {r:32,hp:160,speed:32,xp:48,contact:14,tier:'elite',mass:3},
-  clockJudge:{r:32,hp:125,speed:54,xp:48,contact:12,tier:'elite',mass:2.6},
+  clockJudge:{r:50,hp:125,speed:54,xp:48,contact:12,tier:'elite',mass:2.6},
   valveKnight:{r:32,hp:150,speed:52,xp:48,contact:14,tier:'elite',mass:2.8},
   scrapCaptain:{r:32,hp:135,speed:44,xp:46,contact:12,tier:'elite',mass:2.4},
   ...ELITE_SPECS,
   gatekeeper:{r:28,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
-  swordsaint:{r:40,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
+  swordsaint:{r:60,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
   rootcrown: {r:48,hp:520,speed:0, xp:165,contact:16,tier:'boss',mass:60,fixed:true},
   forge:     {r:42,hp:560,speed:35,xp:155,contact:18,tier:'boss',mass:6},
   stormray:  {r:40,hp:550,speed:70,xp:160,contact:16,tier:'boss',mass:5},
@@ -176,11 +176,11 @@ const THEME_TUNING={
     featherDelay:500,featherSpread:35*DEG,featherSpeed:240,featherHoming:1.8,featherR:9,featherMs:3200,featherDamage:12},
   railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:42,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
   spinner:{swordLen:110,swordWidth:22,swordOffset:54,spin:155*DEG},
-  duelist:{range:480,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashLength:300,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
+  duelist:{range:400,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
   bladedancer:{spinR:135,spinDamage:16,waveSpeed:480,waveReturnMs:700,waveDamage:15,waveTaken:1.3},
   // One blade, then two when enraged; the slam fan is per blade.
-  swordsaint:{swordLen:205,swordLenDual:240,swordWidth:32,spinSlow:143*DEG,spinFast:241*DEG,spinDash:286*DEG,slowMs:3600,fastMs:2800,
-    thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:110*DEG,slamDamage:24,dashLength:500,dashWidth:86,dashSpeed:960,dashMs:520,dashDamage:22,
+  swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:60*DEG,spinFast:241*DEG,spinDash:286*DEG,slowMs:3600,fastMs:2800,
+    thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:90*DEG,slamDamage:24,dashLength:500,dashWidth:86,dashSpeed:960,dashMs:520,dashDamage:22,
     waveSpeed:460,waveDamage:18,rushRange:380,rushSpeed:1500,rushCooldown:3200},
 };
 const SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_WINDUP=380,SAINT_RUSH_FOLLOWUP=300;
@@ -267,6 +267,7 @@ const AI={
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+900;}
     if (e.phase==='windup'&&now>=e.phaseUntil) {
       e.phase='leap';e.leapStart=now;e.phaseUntil=now+550;e.airborne=true;e.passThrough=true;
+      e.bodyActionAt=now;
       e.leapFromX=e.x;e.leapFromY=e.y;
       e.vx=(e.leapToX-e.leapFromX)/.55;e.vy=(e.leapToY-e.leapFromY)/.55;
       return;
@@ -469,6 +470,7 @@ const AI={
     cycle(A,e,c,{windup:650,active:260,recover:700,cooldown:1400,ready:()=>c.dist<520,
       start:()=>{aimAt(e,c);for (const off of [-28,-14,0,14,28]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:off===0?14:6,armAt:now+650,until:now+650,damage:0,telegraph:true});},
       strike:()=>{
+        e.bodyActionAt=now-90;
         for (const off of [-28,-14,0,14,28]) {
           const a=e.facing+off*DEG,center=off===0;
           A.addShot(e,{kind:'glass',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*(center?320:280),vy:Math.sin(a)*(center?320:280),
@@ -574,6 +576,7 @@ const AI={
       },
       strike:()=>{
         const blocked=[...A.enemies].some(o=>o.hp>0&&Math.hypot(o.x-e.buildX,o.y-e.buildY)<o.r+28)||A.lastPlayers.some(p=>Math.hypot(p.x-e.buildX,p.y-e.buildY)<(p.r||25)+28);
+        e.bodyActionAt=now-160;
         if (!blocked) {const p=A.spawnPart(e,'pillar',{x:e.buildX,y:e.buildY},now);p.expireAt=now+11000;if (!e.nextSpecial) e.nextSpecial=now+2200;}
       }});
     if (e.phase==='hunt') keepRange(e,c,280,90,.5);else stop(e);
@@ -624,7 +627,7 @@ const AI={
         reinforcement.xp=0;
       }
     }
-    if (!e.arriveAt&&now>=(e.nextAttack||0)&&c.dist<480) {phase(e,'signal',1500,now);return;}
+    if (!e.arriveAt&&now>=(e.nextAttack||0)&&c.dist<480) {phase(e,'signal',1500,now);e.bodyActionAt=now;return;}
     keepRange(e,c,360,90,.6);
   },
   // 28 Balloon porter: starts with 2 balloons, grows 1 every 3s (max 5); hits pop balloons first.
@@ -1355,6 +1358,7 @@ const AI={
     if (c.now>=e.expireAt) {e.hp=0;e.silent=true;return;}
     if (c.now>=(e.nextShot||0)&&c.dist<520) {
       e.nextShot=c.now+1700;
+      e.bodyActionAt=c.now-80;
       A.addShot(e,{kind:'spark',x:e.x+c.nx*(e.r+6),y:e.y+c.ny*(e.r+6),vx:c.nx*260,vy:c.ny*260,r:8,damage:dmg(A,e,10,c.now),until:c.now+2200});
     }
   },
@@ -1467,7 +1471,7 @@ const AI={
       const baseA=Math.atan2(c.p.y-e.y,c.p.x-e.x);
       if (e.pattern===0) {
         for (const off of [-30*DEG,0,30*DEG]) {
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:baseA+off,length:540,width:42,armAt:now+750,until:now+1050,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootStrand'});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:baseA+off,length:540,width:42,armAt:now+750,until:now+1050,damage:dmg(A,e,18,now),root:true,blast:true,art:'rootWave'});
         }
       } else if (e.pattern===1) {
         const bogs=A.hazards.filter(h=>h.sourceId===e.id&&h.art==='rootBog'&&h.until>now);
@@ -1559,6 +1563,7 @@ const AI={
       e.cannonVolleyAt=0;
       cannons.forEach(g=>{
         const a=g.aimAngle!=null?g.aimAngle:Math.atan2(c.p.y-g.y,c.p.x-g.x);
+        g.bodyActionAt=now-80;
         A.addShot(e,{kind:'cannonball',x:g.x+Math.cos(a)*(g.r+10),y:g.y+Math.sin(a)*(g.r+10),vx:Math.cos(a)*420,vy:Math.sin(a)*420,r:16,damage:dmg(A,e,22,now),until:now+3200});
       });
     }

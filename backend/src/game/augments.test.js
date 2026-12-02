@@ -212,8 +212,9 @@ test('new augments: first beat, debt, storm math, breather',()=>{
   const e=a.spawn(pl,'charger');e.hp=e.hpmax=5000;e.x=0;e.y=-90;
   return {a,pl,e,swing:{...pl,poses:[{sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100},{sw_angle:0,sw_r:65,sw_w:40,sw_h:100}]}};};
  let t=mk(['firstBeat']);
- assert.equal(t.a.attack(t.swing,5000).hits[0].damage,R(B*V.firstBeat.damage),'first hit after 3s: +100%');assert.equal(t.a.attack(t.swing,5250).hits[0].damage,R(B*V.firstBeat.damage),'2s window');
+ assert.equal(t.a.attack(t.swing,5000).hits[0].damage,R(B*V.firstBeat.damage),'first hit: x1.5');assert.equal(t.a.attack(t.swing,5250).hits[0].damage,R(B*V.firstBeat.damage),'2s window');
  assert.equal(t.a.attack(t.swing,7300).hits[0].damage,B,'window over');
+ assert.equal(t.a.attack(t.swing,13100).hits[0].damage,R(B*V.firstBeat.damage),'ready again after 8s');
  t=mk(['debt']);assert.equal(t.a.attack(t.swing,1000).hits[0].damage,R(B*V.debt.damage),'all damage x1.25');
  t=mk(['stormMath']);const o=t.a.spawn(t.pl,'charger');o.hp=o.hpmax=5000;o.x=200;o.y=0;
  let bolt=false;for(let i=0;i<10;i++)bolt=t.a.attack(t.swing,1000+i*250).hits.some(h=>h.lightning&&h.damage===Math.round(10*require('../../../frontend/src/gameRules').AUGMENT_VALS.stormMath.power))||bolt;

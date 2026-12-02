@@ -3,6 +3,8 @@ import SkillIcon from './SkillIcon';
 import SkillTooltip from './SkillTooltip';
 import ChargePips from './ChargePips';
 import SkillStars,{skillMastered} from './SkillStars';
+import toyBox from './assets/pixel/effects/223-toy-box.png';
+import gamblerDice from './assets/pixel/effects/222-gambler-dice.png';
 const rules=require('./gameRules');
 const abilityDescription=id=>{
   const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
@@ -25,6 +27,7 @@ export function slotView(spec,paused){
 const BONUS_GLYPHS={
   toy:'★',dice:'◈',glitch:'⚡',error:'!',fever:'✦',resonance:'❖',summon:'◎',spin:'↻',titan:'▲',dominate:'▼',shield:'⛨',
 };
+const BONUS_ART={toy:toyBox,dice:gamblerDice};
 
 export function BonusSkillBar({bonusSkills,paused}){
   const list=bonusSkills||[];
@@ -36,7 +39,9 @@ export function BonusSkillBar({bonusSkills,paused}){
       const progress=bs.active?Math.max(0,Math.min(1,(bs.activeRemaining||0)/(bs.duration||1))):bs.remaining>0?Math.max(0,Math.min(1,1-(bs.remaining||0)/(bs.cooldown||1))):1;
       const tipId=`bonus-skill-tip-${bs.id}`;
       return <div key={bs.id} className={`bonus-skill-slot bonus-skill-${state}`} style={{'--bonus-color':bs.color||'#7dd3fc'}} role="group" tabIndex={0} aria-label={bs.name} aria-describedby={tipId}>
-        <span className="bonus-skill-glyph" aria-hidden="true">{BONUS_GLYPHS[bs.icon]||'◆'}</span>
+        {BONUS_ART[bs.icon]
+          ? <img className="bonus-skill-icon" src={BONUS_ART[bs.icon]} alt="" aria-hidden="true" draggable="false"/>
+          : <span className="bonus-skill-glyph" aria-hidden="true">{BONUS_GLYPHS[bs.icon]||'◆'}</span>}
         {timer&&<span className="bonus-skill-timer">{timer}</span>}
         <span className="bonus-skill-track" aria-hidden="true"><span style={{width:`${progress*100}%`}}/></span>
         <SkillTooltip id={tipId} description={`${bs.name}: ${bs.description}`} cooldown={bs.cooldown}/>

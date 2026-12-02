@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   parseArgs: parseCommonArgs,
+  attachmentPaths,
   sleep,
   askTerminal,
   writeNormalizedPng,
@@ -611,12 +612,13 @@ async function runItem(page, entry, opts) {
   await clearComposer(composer);
   const baseline = await snapshotAssistantState(page, promptText);
 
-  await attachReferenceImages(page, composer, [refPath, ...(entry.animationPath ? [entry.animationPath] : [])]);
+  const images = attachmentPaths(entry);
+  await attachReferenceImages(page, composer, images);
   await sleep(1000);
   await fillPrompt(page, composer, promptText);
-  if (entry.animationPath && !(await waitForAttachmentCount(composer, 2, 5000, true))) {
+  if (images.length > 1 && !(await waitForAttachmentCount(composer, images.length, 5000, true))) {
     await clearComposer(composer);
-    throw new Error('프롬프트 입력 후 참고 그림과 일러스트 원본 두 장을 확인하지 못해 전송을 중단했습니다.');
+    throw new Error(`프롬프트 입력 후 첨부 ${images.length}장을 확인하지 못해 전송을 중단했습니다.`);
   }
   await waitAndClickSend(page, composer, 30000);
 

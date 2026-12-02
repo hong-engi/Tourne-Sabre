@@ -77,3 +77,13 @@ python3 frontend/art-source/effect-image-plan/prepare_downloads.py /private/tmp/
 ```
 
 투명 구간에서 원본 셀을 분리하고, 셀에 맞는 공통 등방 격자로 픽셀을 복원합니다. 낙하 이펙트는 착지점을 고정하고, 상자와 소환수는 밑변을 정렬합니다. 늪 테두리 두 프레임에 남은 흰 배경은 색과 알파를 기준으로 제거했습니다. 공통 팔레트는 최대 16색이며 알파는 이진입니다. 원소 반응과 점프 발판은 가로 시트에 묶여 있고 GIF에서 각 동작을 동시에 볼 수 있습니다. 항목별 추출 영역, 격자와 픽셀 정리 내역은 `source-manifest.json`과 `processing-metadata.json`에 있습니다.
+
+## 바늘 폭우와 오목 거울 · 네이티브 픽셀
+
+`304-needle-downpour-pixel-redraw`는 24×32 셀 6장으로 낙하와 착지를 그립니다. `305-concave-mirror-facet`는 32×16 거울 한 조각을 제작하고, 렌더러가 투사체 방어 범위에 여섯 번 배치합니다. 두 원본은 `draw_native_augments.py`의 문자 격자에 보존합니다. 원본과 완성 PNG가 같은 크기이며, 각 PNG는 공통 단색 6개와 이진 알파를 사용합니다. GIF 미리보기만 정수 배율로 확대합니다.
+
+```sh
+python3 frontend/art-source/effect-image-plan/draw_native_augments.py
+```
+
+이미 실행 중인 이미지 일괄 작업이 이전 목록으로 덮어쓴 경우, 일괄 작업이 끝난 뒤 `draw_native_augments.py --register`를 실행하면 `native-augment-items.json`의 두 항목을 목록에 복원합니다.

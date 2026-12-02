@@ -716,7 +716,7 @@ const SYNERGY_TAGS = {
     'untouchable', 'orb', 'parry', 'thornBastion', 'brink',
     'hardShell', 'shardMail', 'windlessZone', 'guardSword', 'rearGuard',
     'deadlyReflect', 'oathReturn', 'overhealShield', 'shieldRetort', 'damageSpread',
-    'bloodShield', 'guardianAura', 'shieldCarry', 'lifeLink', 'collisionRebound',
+    'bloodShield', 'guardianAura', 'lifeLink', 'collisionRebound',
     'miniShield', 'oathReflect', 'duelArena', 'mirrorShard', 'shockAbsorb',
     'eraserSword', 'reflexSplit', 'magnetMan', 'spaceDefense', 'shotBetrayal',
     'dimShield', 'allIn', 'wallCitadel', 'xW02', 'xW03',

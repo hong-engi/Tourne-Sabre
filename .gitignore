@@ -31,3 +31,4 @@ backend/logs/
 
 # Gemini prompt bundles and answers (docs/GEMINI_PROMPT.md)
 output/gemini/
+__pycache__/

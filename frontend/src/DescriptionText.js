@@ -1,0 +1,223 @@
+import React from 'react';
+import ICON_BADGES from './iconBadges.json';
+
+export { ICON_BADGES };
+
+export const DESCRIPTION_ICONS = [
+  { id: 'atk', token: '{atk=}', label: '공격력', sample: '{atk=150%}' },
+  { id: 'hp', token: '{hp=}', label: '체력', sample: '{hp=+15%}' },
+  { id: 'shield', token: '{shield=}', label: '보호막', sample: '{shield=15%}' },
+  { id: 'def', token: '{def=}', label: '받는 피해', sample: '{def=-10%}' },
+  { id: 'cd', token: '{cd=}', label: '재사용 대기시간', sample: '{cd=-5%}' },
+  { id: 'crit', token: '{crit=}', label: '모든 치명타 확률', sample: '{crit=+10%}' },
+  { id: 'swordCrit', token: '{swordCrit=}', label: '검 치명타 확률', sample: '{swordCrit=+10%}' },
+  { id: 'critDmg', token: '{critDmg=}', label: '치명타 피해', sample: '{critDmg=+25%}' },
+  { id: 'speed', token: '{speed=}', label: '이동 속도', sample: '{speed=×1.5}' },
+  { id: 'spin', token: '{spin=}', label: '회전 속도', sample: '{spin=+20%}' },
+  { id: 'len', token: '{len=}', label: '검 길이', sample: '{len=+15%}' },
+];
+
+const ICON_BY_ID = Object.fromEntries(DESCRIPTION_ICONS.map(icon => [icon.id, icon]));
+ICON_BY_ID.sword = ICON_BY_ID.atk;
+
+const TOKEN_RE = /(\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
+
+export const ICON_PATHS = {
+  atk: { vb: '3 0 10 16', w: 10, h: 16, d: 'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z' },
+  hp: { vb: '1 0 14 16', w: 14, h: 16, d: 'M3 2h3v1H3zM10 2h3v1h-3zM2 3h5v1H2zM9 3h5v1H9zM1 4h14v3H1zM2 7h12v2H2zM3 9h10v1H3zM4 10h8v1H4zM5 11h6v1H5zM6 12h4v1H6zM7 13h2v1H7z' },
+  shield: { vb: '2 0 12 16', w: 12, h: 16, d: 'M2 1h12v7H2zM3 8h10v2H3zM4 10h8v2H4zM5 12h6v1H5zM6 13h4v1H6zM7 14h2v1H7z' },
+  def: { vb: '1 0 14 16', w: 14, h: 16, d: 'M3 2h3v2H3zM10 2h3v2h-3zM1 4h5v4H1zM10 4h5v4h-5zM5 5h6v3H5zM4 8h8v5H4zM3 13h10v2H3z' },
+  cd: { vb: '1 0 14 16', w: 14, h: 16, d: 'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v2h-2zM2 3h2v2H2zM12 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM2 11h2v2H2zM12 11h2v2h-2zM3 12h2v2H3zM11 12h2v2h-2zM5 13h6v2H5zM7 4h2v5H7zM9 7h3v2H9z' },
+  crit: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v2H7zM6 3h4v2H6zM5 5h6v1H5zM3 6h10v1H3zM1 7h14v2H1zM3 9h10v1H3zM5 10h6v1H5zM6 11h4v2H6zM7 13h2v2H7z' },
+  critDmg: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v3H7zM2 2h2v2H2zM12 2h2v2h-2zM4 4h2v2H4zM10 4h2v2h-2zM6 5h4v6H6zM1 7h5v2H1zM10 7h5v2h-5zM4 10h2v2H4zM10 10h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM7 12h2v3H7z' },
+  speed: { vb: '3 0 10 16', w: 10, h: 16, d: 'M8 1h4v2H8zM7 3h4v2H7zM5 5h5v2H5zM3 7h10v2H3zM6 9h5v2H6zM5 11h4v2H5zM4 13h4v2H4z' },
+  spin: { vb: '1 0 14 16', w: 14, h: 16, d: 'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v1h-2zM9 3h5v2H9zM2 4h2v1H2zM1 5h2v6H1zM2 11h2v2H2zM3 12h2v2H3zM5 13h6v2H5zM11 12h2v2h-2zM12 10h2v2h-2z' },
+  len: { vb: '1 0 14 16', w: 14, h: 16, d: 'M1 4h2v8H1zM13 4h2v8h-2zM5 5h2v2H5zM9 5h2v2H9zM3 7h10v2H3zM5 9h2v2H5zM9 9h2v2H9z' },
+};
+
+const RECT_RE = /M(-?\d+) (-?\d+)h(\d+)v(\d+)(?:H-?\d+|h-?\d+)z/g;
+
+export function pathCells(d) {
+  const cells = [];
+  for (const m of String(d || '').matchAll(RECT_RE)) {
+    const [x, y, w, h] = m.slice(1).map(Number);
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) cells.push([i, j]);
+  }
+  return cells;
+}
+
+export function cellsPath(cells) {
+  const runs = [];
+  const rows = new Map();
+  for (const [x, y] of cells) rows.set(y, [...(rows.get(y) || []), x]);
+  for (const y of [...rows.keys()].sort((a, b) => a - b)) {
+    const xs = [...new Set(rows.get(y))].sort((a, b) => a - b);
+    for (let i = 0; i < xs.length;) {
+      let j = i;
+      while (j + 1 < xs.length && xs[j + 1] === xs[j] + 1) j++;
+      const run = runs.find(r => r.x === xs[i] && r.w === xs[j] - xs[i] + 1 && r.y + r.h === y);
+      if (run) run.h++;
+      else runs.push({ x: xs[i], y, w: xs[j] - xs[i] + 1, h: 1 });
+      i = j + 1;
+    }
+  }
+  return runs.map(r => `M${r.x} ${r.y}h${r.w}v${r.h}H${r.x}z`).join('');
+}
+
+// iconBadges.json (drawn in the Lab 아이콘 tab): `cut` removes base pixels for this icon only, `layers` are painted on top.
+export function badgedShape(id, badge = ICON_BADGES[id]) {
+  const base = ICON_PATHS[(badge && badge.base) || id];
+  if (!base) return null;
+  const layers = (badge && badge.layers) || [];
+  const cut = badge && badge.cut;
+  if (!layers.length && !cut) return base;
+  let d = base.d;
+  if (cut) {
+    const gone = new Set(pathCells(cut).map(([x, y]) => `${x},${y}`));
+    d = cellsPath(pathCells(base.d).filter(([x, y]) => !gone.has(`${x},${y}`)));
+  }
+  let x0 = Number(base.vb.split(' ')[0]);
+  let x1 = x0 + base.w;
+  for (const layer of layers) for (const [x] of pathCells(layer.d)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); }
+  return { ...base, d, vb: `${x0} 0 ${x1 - x0} 16`, w: x1 - x0, layers };
+}
+
+export function IconSvg({ shape }) {
+  if (!shape) return null;
+  return (
+    <svg viewBox={shape.vb} width={shape.w} height={shape.h} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d={shape.d} />
+      {shape.layers?.map((layer, i) => <path key={i} fill={layer.fill} d={layer.d} />)}
+    </svg>
+  );
+}
+
+function parseToken(part) {
+  let parens = false;
+  let inner = part;
+  if (inner.startsWith('({') && inner.endsWith('})')) {
+    parens = true;
+    inner = inner.slice(2, -2);
+  } else if (inner.startsWith('{(') && inner.endsWith(')}')) {
+    parens = true;
+    inner = inner.slice(2, -2);
+  } else if (inner.startsWith('{') && inner.endsWith('}')) {
+    inner = inner.slice(1, -1);
+  } else {
+    return null;
+  }
+  const eq = inner.indexOf('=');
+  const rawId = eq >= 0 ? inner.slice(0, eq) : inner;
+  let val = eq >= 0 ? inner.slice(eq + 1).trim() : '';
+  if (!parens && val.startsWith('(') && val.endsWith(')')) {
+    parens = true;
+    val = val.slice(1, -1).trim();
+  }
+  if (rawId === 'text') {
+    return { textOnly: true, val, parens };
+  }
+  const icon = ICON_BY_ID[rawId];
+  if (!icon) return null;
+  return { icon, val, parens };
+}
+
+export function DescIcon({ id }) {
+  const icon = ICON_BY_ID[id];
+  return icon ? <IconSvg shape={badgedShape(icon.id)} /> : null;
+}
+
+export function plainDescription(text) {
+  if (!text) return '';
+  return String(text).replace(TOKEN_RE, full => {
+    const parsed = parseToken(full);
+    if (!parsed) return full;
+    if (parsed.textOnly) return parsed.parens ? `(${parsed.val})` : parsed.val;
+    const core = parsed.val ? `${parsed.icon.label} ${parsed.val}` : parsed.icon.label;
+    return parsed.parens ? `(${core})` : core;
+  });
+}
+
+export function extractDescriptionIcons(texts) {
+  const seen = new Set();
+  for (const text of texts || []) {
+    if (!text) continue;
+    const parts = String(text).split(TOKEN_RE);
+    for (const part of parts) {
+      const parsed = parseToken(part);
+      if (parsed && parsed.icon) seen.add(parsed.icon.id);
+    }
+  }
+  return DESCRIPTION_ICONS.filter(icon => seen.has(icon.id));
+}
+
+function renderDescriptionLine(text) {
+  const parts = String(text).split(TOKEN_RE);
+  return parts.map((part, idx) => {
+    const parsed = parseToken(part);
+    if (!parsed) return part;
+    if (parsed.textOnly) {
+      return (
+        <span key={idx} className="desc-text-bold">
+          {parsed.parens ? `(${parsed.val})` : parsed.val}
+        </span>
+      );
+    }
+    const { icon, val, parens } = parsed;
+    if (parens) {
+      return (
+        <span
+          key={idx}
+          className={`desc-stat desc-stat-${icon.id}`}
+          title={val ? `${icon.label} ${val}` : icon.label}
+        >
+          <span className="desc-stat-val">(</span>
+          <span className="desc-icon" aria-hidden="true">
+            <DescIcon id={icon.id} />
+          </span>
+          <span className="desc-stat-val">{val ? `${val})` : ')'}</span>
+        </span>
+      );
+    }
+    if (val) {
+      return (
+        <span
+          key={idx}
+          className={`desc-stat desc-stat-${icon.id}`}
+          title={`${icon.label} ${val}`}
+        >
+          <span className="desc-icon" aria-hidden="true">
+            <DescIcon id={icon.id} />
+          </span>
+          <span className="desc-stat-val">{val}</span>
+        </span>
+      );
+    }
+    return (
+      <span
+        key={idx}
+        className={`desc-icon desc-stat-${icon.id}`}
+        role="img"
+        aria-label={icon.label}
+        title={icon.label}
+      >
+        <DescIcon id={icon.id} />
+      </span>
+    );
+  });
+}
+
+export default function DescriptionText({ text }) {
+  if (!text) return null;
+  const lines = String(text).split('\n');
+  if (lines.length === 1) return <>{renderDescriptionLine(lines[0])}</>;
+  return (
+    <>
+      {lines.map((line, lineIdx) => (
+        <React.Fragment key={lineIdx}>
+          {lineIdx > 0 && <br />}
+          {renderDescriptionLine(line)}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}

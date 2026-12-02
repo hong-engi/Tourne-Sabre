@@ -14,7 +14,6 @@ const readers = {
   parryPayback: ({sk}) => sk.parrySaved || 0,
   returnStrike: ({sk}) => sk.returnStrike?.left > 0 ? sk.returnStrike.bonus : 0,
   shockAbsorb: ({sk}) => sk.stored || 0,
-  shieldCarry: ({player}) => player.shieldCarry || 0,
   shieldRetort: ({sk, player, now}) => player.shieldUntil > now && player.shield > 0 ? sk.absorbed || 0 : 0,
   dawnForge: ({sk}) => sk.forge || 0,
   damagePiggyBank: ({sk, player, mod, arena, now}) => Math.min(

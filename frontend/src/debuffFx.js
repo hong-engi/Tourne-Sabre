@@ -101,11 +101,6 @@ const GLYPHS = {
       ctx.beginPath(); ctx.arc(i === 0 ? -3 : 3, y, i === 0 ? 3 : 2, 0, TAU); ctx.stroke();
     }
   }],
-  vulnerable: ['#ffd78b', ctx => {
-    line(ctx, -3, -6, 1, -2, -2, 1, 3, 6);
-    line(ctx, 1, -2, 5, -3);
-    line(ctx, -2, 1, -5, 3);
-  }],
   shock: ['#83eaff', ctx => {
     line(ctx, 1, -7, -4, 0, 3, -1, -1, 6);
   }],
@@ -118,17 +113,17 @@ const GLYPHS = {
 const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect'];
 const FEET = ['root', 'frozen', 'slow', 'exhaust', 'shrink'];
 const LEFT = ['burn', 'overheat', 'bleed', 'poison'];
-const RIGHT = ['vulnerable', 'shock', 'stagger'];
+const RIGHT = ['shock', 'stagger'];
 
-export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, side, fieldSlow, ignoreSlow, vulnerable}) {
-  if (!effects && !fieldSlow && !vulnerable) return;
+export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, side, fieldSlow, ignoreSlow}) {
+  if (!effects && !fieldSlow) return;
   const has = kind => effects?.[kind] > now;
   const active = kind => {
     if (kind === 'stun') return has('stun') && !(has('root') && effects.root >= effects.stun);
     if (kind === 'stagger') return has('stagger') && !has('stun') && !has('root') && !has('frozen');
     if (kind === 'slow') return !ignoreSlow && (has(kind) || fieldSlow);
     if (kind === 'burn') return has(kind) && !has('overheat');
-    return has(kind) || (kind === 'vulnerable' && vulnerable);
+    return has(kind);
   };
   const phase = reduced ? 0 : time;
   const row = (group, x, y, dx, dy) => {

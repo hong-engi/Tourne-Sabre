@@ -176,6 +176,7 @@ const methods={
     });
     if (own.buffRoulette) timed('buffRoulette',V.buffRoulette.intervalMs,()=>{
       const v=V.buffRoulette,pick=Math.floor(this.random()*4);
+      this.addRenderZone('buffRoulette','buffRoulette',p,now,720,{owner:id,follow:true,r:23});
       if (pick===0) sk.flags.rouletteSpin=v.durationMs;
       else if (pick===1) sk.buffs.push({dmg:v.damage,steal:0,until:now+v.durationMs});
       else if (pick===2) sk.flags.rouletteMove=v.durationMs;
@@ -208,6 +209,7 @@ const methods={
     });
     if (own.fateCoin) timed('fateCoin',V.fateCoin.intervalMs,ctx=>{
       const v=V.fateCoin;
+      this.addRenderZone('fateCoin','fateCoin',p,now,720,{owner:id,follow:true,r:20});
       if (this.random()<.5) sk.buffs.push({dmg:v.damage,steal:0,until:now+v.durationMs});
       else this.giveShield(ctx,H(p)*v.shield,v.durationMs,'fateCoin');
     });

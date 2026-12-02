@@ -1,4 +1,3 @@
-const rules = require('../../../frontend/src/gameRules');
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -23,39 +22,14 @@ beforeEach(() => {
   runtime.reset();
 });
 
-test('the augment picker pauses every PvE arena but never PvP', () => {
+test('player records are always PvE and the augment picker pauses them', () => {
   playerdb.addSync(join('a', 'pve'));
   assert.equal(progression.syncSync(sync('a', true)).choosingAugment, true, 'solo PvE: paused');
   playerdb.addSync(join('c', 'pve'));
   assert.equal(progression.syncSync(sync('a', true)).choosingAugment, true, 'another PvE player online: still paused');
-  playerdb.addSync(join('b', 'pvp'));
-  assert.equal(progression.syncSync(sync('b', true)).choosingAugment, false, 'PvP: never pauses');
-  assert.throws(() => progression.chooseSync('b', 'vitality'), /PvP/);
-});
-
-test('mode switching: PvE->PvP anytime with 5s stealth + 5m cooldown, PvP->PvE unlocked by boss kill', () => {
-  const p = playerdb.addSync(join('m1', 'pve'));
-  runtime.initPlayerMode(p, 'pve', 1000);
-  assert.equal(p.mode, 'pve');
-
-  runtime.switchMode('m1', 'pvp', 2000);
-  assert.equal(p.mode, 'pvp');
-  assert.equal(p.stealthUntil, 2000 + rules.PVP_STEALTH_MS);
-  assert.equal(p.pveCooldownUntil, 2000 + rules.PVP_EXIT_COOLDOWN_MS);
-  assert.throws(() => runtime.switchMode('m1', 'pve', 10000), /대기 중/);
-
-  // Boss last-hit grants 50% missing HP heal, 10s shield, 30s buff, and 30s free PvE switch.
-  p.hp = 40;
-  progression.applyBossKillReward('m1', 10000);
-  assert.equal(p.hp, 70);
-  assert.equal(p.shield, 50);
-  assert.equal(p.shieldUntil, 10000 + rules.BOSS_SHIELD_MS);
-  assert.equal(p.bossBuffUntil, 10000 + rules.BOSS_BUFF_MS);
-  assert.equal(p.pveFreeUntil, 10000 + rules.BOSS_PVE_FREE_MS);
-
-  runtime.switchMode('m1', 'pve', 15000);
-  assert.equal(p.mode, 'pve');
-  assert.equal(p.stealthUntil, 0);
+  const legacy = playerdb.addSync(join('b', 'pvp'));
+  assert.equal(legacy.mode, 'pve', 'legacy callers cannot create a PvP record');
+  assert.equal(progression.syncSync(sync('b', true)).choosingAugment, true);
 });
 
 function listen(options) {
@@ -130,6 +104,45 @@ test('a client the server forgot is told to rejoin and keeps its progress', { sk
     assert.deepEqual(playerdb.get('ghost').augments, ['spoils']);
     assert.equal(playerdb.get('ghost').hp, 70);
     assert.ok(res.players.some(p => p._id === 'ghost'), 'visible to everyone again');
+  } finally {
+    await close(ctx, ...sockets);
+  }
+});
+
+test('socket and HTTP joins reject PvP and PvE arena snapshots are per player', { skip: !ioClient && 'socket.io-client not installed' }, async () => {
+  let ctx = null;
+  const sockets = [];
+  try {
+    ctx = await listen({ reconnectGraceMs: 0 });
+    const s = await connect(ctx.url);
+    sockets.push(s);
+    const rejected = await ask(s, 'player:join', join('legacy-pvp', 'pvp'));
+    assert.deepEqual(rejected, { ok: false, error: 'PvP mode is no longer available.' });
+    assert.equal(playerdb.get('legacy-pvp'), null);
+    assert.equal((await ask(s, 'player:join', join('legacy-pve'))).ok, true);
+    playerdb.addSync(join('other-pve'));
+    const missingId = await fetch(`${ctx.url}/map/enemy`);
+    assert.equal(missingId.status, 400);
+    const unknownId = await fetch(`${ctx.url}/map/enemy?id=unknown`);
+    assert.equal(unknownId.status, 404);
+    const arenaResponse = await fetch(`${ctx.url}/map/enemy?id=legacy-pve`);
+    assert.equal(arenaResponse.status, 200);
+    const arenaState = await arenaResponse.json();
+    assert.equal(arenaState.mode, 'pve');
+    assert.ok(Number.isFinite(arenaState.t));
+    assert.deepEqual(arenaState.players.map(player => player._id), ['legacy-pve']);
+    assert.deepEqual(await ask(s, 'mode:switch', { id: 'legacy-pve', mode: 'pvp' }), {
+      ok: false,
+      error: 'PvP mode is no longer available.',
+    });
+    const httpRejected = await fetch(`${ctx.url}/map/player/add`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(join('http-pvp', 'pvp')),
+    });
+    assert.equal(httpRejected.status, 400);
+    assert.equal((await httpRejected.json()).error, 'PvP mode is no longer available.');
+    assert.equal(playerdb.get('http-pvp'), null);
   } finally {
     await close(ctx, ...sockets);
   }

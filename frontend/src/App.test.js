@@ -1,8 +1,7 @@
-import {render, screen, fireEvent, waitFor} from '@testing-library/react';
+import {act, render, screen, fireEvent, waitFor} from '@testing-library/react';
 import App from './App';
 import {makePlayer, activateSkill, setManualPause, setAutoCast, sendPlaytestMemo, captureScreenshot} from './canvas';
-import {DEFAULT_SKILLS, DEFAULT_SPELLS, xpForLevel} from './gameRules';
-const defaults = {skills: [], spells: []};
+import {xpForLevel} from './gameRules';
 
 jest.mock('./canvas', () => {
   const React = require('react');
@@ -19,7 +18,6 @@ jest.mock('./canvas', () => {
     toggleManualPause: jest.fn(),
     captureScreenshot: jest.fn(() => 'data:image/jpeg;base64,AAAA'),
     sendPlaytestMemo: jest.fn(() => Promise.resolve({ok: true, t: 5, screenshot: 'shots/x.jpg'})),
-    switchMode: jest.fn(() => Promise.resolve()),
   };
 });
 
@@ -28,19 +26,50 @@ beforeEach(() => {document.cookie = 'ts_controls_tutorial=1; path=/';});
 
 afterEach(() => {delete global.mockHudExtra;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
 
-test('a blank name joins with a random adjective+noun nickname and allows re-entry', async () => {
+async function enterArena() {
+  jest.useFakeTimers();
+  try {
+    fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+    await act(async () => {jest.advanceTimersByTime(1000);});
+  } finally {
+    jest.useRealTimers();
+  }
+}
+
+test('a blank name joins one second after both swords land and allows re-entry', async () => {
   jest.spyOn(Math,'random').mockReturnValue(0);
   render(<App/>);
-  expect(screen.queryByRole('heading', {level: 1})).not.toBeInTheDocument();
+  const title = screen.getByRole('heading', {level: 1, name: 'TOURNE SABRE'});
+  const emblem = title.querySelector('.lobby-emblem');
+  expect(emblem.children).toHaveLength(2);
   expect(screen.getByPlaceholderText('CHOOSE YOUR NAME')).toBeInTheDocument();
   const enter = screen.getByRole('button', {name: /enter the arena/i});
   expect(enter).toBeEnabled();
   expect(screen.getByLabelText('CHOOSE YOUR NAME')).not.toBeRequired();
-  fireEvent.click(enter);
-  await waitFor(() => expect(screen.queryByLabelText('CHOOSE YOUR NAME')).not.toBeInTheDocument());
-  expect(makePlayer).toHaveBeenCalledWith('fluffybunny', defaults, 'pve', false);
+  Object.defineProperty(emblem, 'offsetHeight', {value: 44});
+  enter.animate = jest.fn();
+  const land = [];
+  for (const sword of emblem.children) {
+    const finished = new Promise(resolve => land.push(resolve));
+    sword.animate = jest.fn(() => ({finished, cancel: jest.fn()}));
+  }
+  jest.useFakeTimers();
+  try {
+    fireEvent.click(enter);
+    await act(async () => {land[0]();});
+    act(() => {jest.advanceTimersByTime(1000);});
+    expect(makePlayer).not.toHaveBeenCalled();
+    await act(async () => {land[1]();});
+    act(() => {jest.advanceTimersByTime(999);});
+    expect(makePlayer).not.toHaveBeenCalled();
+    await act(async () => {jest.advanceTimersByTime(1);});
+  } finally {
+    jest.useRealTimers();
+  }
+  expect(screen.queryByLabelText('CHOOSE YOUR NAME')).not.toBeInTheDocument();
+  expect(makePlayer).toHaveBeenCalledWith('fluffybunny', false);
   expect(screen.getByRole('region', {name:'전투 스킬'})).toBeInTheDocument();
-  expect(screen.queryByRole('progressbar', {name: 'Health'})).not.toBeInTheDocument();
+  expect(screen.getByRole('progressbar', {name: 'Health'})).toHaveAttribute('aria-valuenow', '80');
   expect(screen.queryByRole('region', {name: 'Player status'})).not.toBeInTheDocument();
   expect(screen.getByRole('progressbar', {name: 'Experience'})).toHaveAttribute('aria-valuemax', String(xpForLevel(3)));
   fireEvent.click(screen.getByRole('button', {name: 'Simulate death'}));
@@ -56,21 +85,24 @@ test('the 쫄보 모드 toggle joins in easy mode and is remembered', async () =
   expect(toggle).toHaveAttribute('aria-checked', 'false');
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute('aria-checked', 'true');
-  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
-  await waitFor(() => expect(makePlayer).toHaveBeenCalledWith(expect.any(String), defaults, 'pve', true));
+  await enterArena();
+  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), true);
   unmount();
   render(<App/>);
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   expect(screen.getByRole('switch', {name: /쫄보 모드/})).toHaveAttribute('aria-checked', 'true');
 });
 
-test('keeps the join form available when the backend rejects entry and supports selecting PvP mode', async () => {
+test('keeps the PvE join form available when the backend rejects entry', async () => {
   makePlayer.mockRejectedValueOnce(new Error('offline'));
   render(<App/>);
-  fireEvent.click(screen.getByRole('button', {name: /PvP 멀티/i}));
+  expect(screen.queryByRole('group', {name: '게임 모드 선택'})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: '순위표 펼치기'}));
+  expect(screen.getByRole('tab', {name: 'PvE'})).toBeInTheDocument();
+  expect(screen.queryByRole('tab', {name: 'PvP'})).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('CHOOSE YOUR NAME'), {target: {value: '  Sabre  '}});
-  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
-  expect(makePlayer).toHaveBeenCalledWith('Sabre', {skills: DEFAULT_SKILLS, spells: DEFAULT_SPELLS}, 'pvp', false);
+  await enterArena();
+  expect(makePlayer).toHaveBeenCalledWith('Sabre', false);
   expect(await screen.findByRole('alert')).toHaveTextContent('unavailable');
   expect(screen.getByRole('button', {name: /enter the arena/i})).toBeEnabled();
 });
@@ -80,7 +112,7 @@ test('T (ㅅ) opens a memo with a screenshot on the augment screen without chang
   captureScreenshot.mockReturnValue('data:image/jpeg;base64,AAAA');
   sendPlaytestMemo.mockResolvedValue({ok: true, t: 5});
   render(<App/>);
-  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+  await enterArena();
   await waitFor(() => expect(screen.getByRole('dialog', {name: /증강/})).toBeInTheDocument());
   fireEvent.keyDown(document.body, {key: 'ㅅ', code: 'KeyT'});
   const dialog = await screen.findByRole('dialog', {name: '플레이 메모'});
@@ -94,21 +126,28 @@ test('T (ㅅ) opens a memo with a screenshot on the augment screen without chang
   expect(screen.getByRole('dialog', {name: /증강/})).toBeInTheDocument();
 });
 
-test('T during PvE play pauses and resumes after the memo', async () => {
+test('T during PvE play pauses for feedback and resumes after closing it', async () => {
   render(<App/>);
-  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+  await enterArena();
   await waitFor(() => expect(screen.getByRole('region', {name:'전투 스킬'})).toBeInTheDocument());
   fireEvent.keyDown(document.body, {key: 'ㅅ', code: 'KeyT'});
-  expect(await screen.findByRole('dialog', {name: '일시정지'})).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', {name: '플레이 메모'})).toBeInTheDocument();
+  expect(screen.queryByRole('dialog', {name: '일시정지'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', {name: '게임 종료'})).not.toBeInTheDocument();
   expect(setManualPause).toHaveBeenCalledWith(true);
   fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
   await waitFor(() => expect(setManualPause).toHaveBeenCalledWith(false));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-test('the pause button lets players turn both spell slots on and off', async () => {
+test('Esc opens the pause menu with spell settings and keeps feedback separate', async () => {
   render(<App/>);
-  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
-  fireEvent.click(await screen.findByRole('button', {name: '일시정지'}));
+  await enterArena();
+  await screen.findByRole('button', {name: '일시정지'});
+  fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
+  expect(screen.getByRole('dialog', {name: '일시정지'})).toBeInTheDocument();
+  expect(captureScreenshot).not.toHaveBeenCalled();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(setManualPause).toHaveBeenCalledWith(true);
   const toggle = screen.getByRole('switch', {name: /주문도 자동 시전/});
   expect(toggle).toHaveAttribute('aria-checked', 'false');
@@ -119,12 +158,18 @@ test('the pause button lets players turn both spell slots on and off', async () 
   expect(toggle).toHaveAttribute('aria-checked', 'false');
   expect(setAutoCast).toHaveBeenLastCalledWith(expect.objectContaining({KeyD: false, KeyF: false}));
   expect(JSON.parse(window.localStorage.getItem('tourne-sabre-autocast'))).toMatchObject({KeyD: false, KeyF: false});
+  fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(setManualPause).toHaveBeenLastCalledWith(false);
+  fireEvent.click(screen.getByRole('button', {name: '피드백'}));
+  expect(screen.getByRole('dialog', {name: '플레이 메모'})).toBeInTheDocument();
+  expect(screen.getByRole('textbox', {name: '플레이테스트 메모'})).toHaveFocus();
 });
 
 test('first entry shows the controls tutorial and keeps the run paused until 확인', async () => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   render(<App/>);
-  fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+  await enterArena();
   await waitFor(() => expect(screen.getByRole('dialog', {name: '조작 방법'})).toBeInTheDocument());
   expect(setManualPause).toHaveBeenCalledWith(true);
   expect(setManualPause).not.toHaveBeenCalledWith(false);

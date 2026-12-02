@@ -213,6 +213,7 @@ const methods={
         const o=byId.get(z.owner),st=this.attackState.get(z.owner);
         if (!owns(o,'underUmbrella')||!st||!st.sk||near(o,z)>=z.r) continue;
         st.sk.flags.umbrellaSpin=300;
+        z.umbrellaUntil=now+300;
         for (const s of this.projectiles) {
           if (s.owner!=='enemy'||!(s.until>now)||s.unblockable||near(s,z)>=z.r+(s.r||0)) continue;
           this.clearShot(s,z.owner,now);

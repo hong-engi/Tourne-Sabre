@@ -1,7 +1,7 @@
 # 세 번째 보스 기획: 뿌리 왕관
 
 상태: **구현됨 (2026-12-02, 플레이테스트 전 수치)** · 기존 스프라이트(`rootcrown.png`, `knot.png`, `egg.png`, `mite.png`, `effects/seed.png`, `effects/seed-trap.png`, `effects/root-bog.png`, `effects/root-burst.png`, `effects/root-strand.png`)를 재사용하고 신규 4종을 Web UI(`#203-rootcrown-exposed-state` ~ `#206-rootcrown-knot-spore-burst`, 상태 `미제작`)에 등록했다.
-작성일: 2026-12-02 · 관련 문서: [PVE_ROADMAP.md](PVE_ROADMAP.md#보스-순서와-보스별-해금출현-구조) · [ENEMIES.md](ENEMIES.md#5-보스-8종) · [BOSS2_FORGE_PLAN.md](BOSS2_FORGE_PLAN.md)
+작성일: 2026-12-02 · 관련 문서: [PVE_ROADMAP.md](../PVE_ROADMAP.md#보스-순서와-보스별-해금출현-구조) · [ENEMIES.md](../ENEMIES.md#5-보스-8종) · [BOSS2_FORGE_PLAN.md](BOSS2_FORGE_PLAN.md)
 
 `뿌리 왕관`(`rootcrown`)은 1차 구현이 이미 있다([bestiary.js](backend/src/game/bestiary.js)). 이 문서는 1·2보스(`종루의 검성`, `용광로 대포`)의 개편 기준(보스 아레나 반지름 560, `threatScale` 배율, 거리·캠핑 대응, 큰 기믹 파훼 뒤의 분명한 빈틈)에 맞춰 3보스의 수치·패턴·테마 연계를 구현 가능한 수준으로 다듬은 기획이다.
 
@@ -63,7 +63,7 @@
 
 ## 4. 패턴
 
-모든 큰 공격은 [통일된 경고 이펙트](ENEMIES.md#14-통일된-경고-이펙트)(점선 외곽선 → 채움 농도 증가 → 발동 시 밝은 테두리, 노출 상태는 금색 고리)를 따른다.
+모든 큰 공격은 [통일된 경고 이펙트](../ENEMIES.md#14-통일된-경고-이펙트)(점선 외곽선 → 채움 농도 증가 → 발동 시 밝은 테두리, 노출 상태는 금색 고리)를 따른다.
 
 ### 전투 주기 (순환)
 
@@ -133,7 +133,7 @@
 
 ## 6. 픽셀 아트·이펙트 스프라이트 목록
 
-[PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md)(ImageGen → Fixer → 16색 → 수작업 보정)를 따른다. 권장 팔레트는 짙은 나무껍질·이끼·독포자·붉은 핵의 4계열(`#1e1b24`, `#3e5235`, `#88b848`, `#c84b6b`)을 중심으로 16색 이내로 제한한다.
+[PIXEL_ART_WORKFLOW.md](../PIXEL_ART_WORKFLOW.md)(ImageGen → Fixer → 16색 → 수작업 보정)를 따른다. 권장 팔레트는 짙은 나무껍질·이끼·독포자·붉은 핵의 4계열(`#1e1b24`, `#3e5235`, `#88b848`, `#c84b6b`)을 중심으로 16색 이내로 제한한다.
 
 | 구분 | 에셋명 (제안) | 게임 내 크기 | 상세 묘사 및 필요 프레임 |
 | --- | --- | --- | --- |

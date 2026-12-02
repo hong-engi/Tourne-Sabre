@@ -94,15 +94,17 @@ test('질주 칼날 adds +50% blade length at rest and +10% at full speed, stack
   updateWeapon(p,400,0);
   expect(p.sw_h).toBeCloseTo(H*(1+r.base+r.bonus+modifiers(p.augments).lengthFlat));
 });
-test('첫 박자 swells the blade while waiting and keeps it swollen through the 2s hit window',()=>{
+test('첫 박자 swells the blade while ready and keeps it swollen through the 2s hit window',()=>{
   const p=player();p.augments=['firstBeat'];
-  updateWeapon(p,3100,0);
+  updateWeapon(p,0,0);
   expect(p.sw_h).toBeCloseTo(137.5);
-  p.skills.lastHitAt=3100;p.skills.firstBeatUntil=5100;
-  updateWeapon(p,3200,0);
+  p.skills.firstBeatReadyAt=8000;p.skills.firstBeatUntil=2000;
+  updateWeapon(p,1000,0);
   expect(p.sw_h).toBeCloseTo(137.5);
-  updateWeapon(p,5101,0);
+  updateWeapon(p,2001,0);
   expect(p.sw_h).toBeCloseTo(H);
+  updateWeapon(p,8000,0);
+  expect(p.sw_h).toBeCloseTo(137.5);
 });
 const loadoutPlayer=(skills,spells=['blink','heal'])=>{const p=player();p.loadout=skills;p.spells=spells;p.augments=[];p.sw_angle=0;return p;};
 test('쌍검 reduces both swords to 75%, preserves other blades and restores the main sword on expiry',()=>{
@@ -151,7 +153,14 @@ test('dash lunges along the facing direction and sweeps the blade across the fro
   expect(Math.sign(side(angles[0]-Math.PI/2))).not.toBe(0);
   expect(angles[0]).toBeGreaterThan(angles[angles.length-1]);
   expect(p.attackMultiplier).toBeCloseTo(1.8);
-  updateWeapon(p,300,.02);expect(p.combatState.dash).toBe(false);const x=p.pos.x;updateWeapon(p,320,.02);expect(p.pos.x).toBe(x);
+  updateWeapon(p,300,.02);
+  expect(p.combatState.dash).toBe(false);
+  const landing=p.blades.find(b=>b.blade==='main');
+  expect(landing.dashPath.progress).toBe(1);
+  expect(landing.x).toBeCloseTo(320);
+  updateWeapon(p,320,.02);
+  expect(p.pos.x).toBeCloseTo(320);
+  expect(p.blades.find(b=>b.blade==='main').dashPath).toBeUndefined();
 });
 test('turret stands where it was placed, twin blade mirrors the sword, boomerang flies out and back',()=>{
   const p=loadoutPlayer(['turret','twinBlade','boomerang','thrust']);p.pos.x=50;p.pos.y=60;p.skills.facing={x:0,y:-1};

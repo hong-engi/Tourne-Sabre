@@ -18,7 +18,6 @@ beforeEach(() => {
 
 test('쫄보 모드 gives 1.5x max HP in PvE, set by the server', () => {
   const p = playerdb.addSync(join('e', 'pve', true));
-  runtime.initPlayerMode(p, 'pve');
   assert.equal(p.hpmax, EASY_HP);
   assert.equal(progression.playerRecord(p).easy, true);
   const leveled = progression.syncSync(sync('e', rules.xpForLevel(5)));
@@ -30,13 +29,6 @@ test('쫄보 모드 cannot inflate HP beyond its own max', () => {
   const p = playerdb.addSync(join('e', 'pve', true, { hp: 9999, hpmax: 9999 }));
   assert.equal(p.hpmax, EASY_HP);
   assert.equal(p.hp, EASY_HP);
-});
-
-test('쫄보 모드 does nothing in PvP', () => {
-  const p = playerdb.addSync(join('e', 'pvp', true));
-  runtime.initPlayerMode(p, 'pvp');
-  assert.equal(p.hpmax, rules.stats(1, []).hpmax);
-  assert.equal(progression.syncSync(sync('e')).hpmax, rules.stats(1, []).hpmax);
 });
 
 test('쫄보 모드 arenas spawn enemies with half HP', () => {
@@ -51,10 +43,8 @@ test('쫄보 모드 arenas spawn enemies with half HP', () => {
 });
 
 test('an easy PvE player gets an easy arena', () => {
-  const p = playerdb.addSync(join('e', 'pve', true));
-  runtime.initPlayerMode(p, 'pve');
+  playerdb.addSync(join('e', 'pve', true));
   assert.equal(runtime.arenaFor('e').enemyHpScale, rules.EASY_MODE.enemyHp);
-  const q = playerdb.addSync(join('n', 'pve', false));
-  runtime.initPlayerMode(q, 'pve');
+  playerdb.addSync(join('n', 'pve', false));
   assert.equal(runtime.arenaFor('n').enemyHpScale, 1);
 });

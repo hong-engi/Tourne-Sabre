@@ -47,7 +47,8 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(p._id, 'p1');
   assert.deepEqual(p.loadout, []);
   assert.deepEqual(p.spells, []);
-  assert.throws(() => progression.castSpellSync('p1', 'heal', runtime.arena, 1000), /사용할 수 없습니다/);
+  const arena = runtime.arenaFor('p1');
+  assert.throws(() => progression.castSpellSync('p1', 'heal', arena, 1000), /사용할 수 없습니다/);
 
   // Server applies knockback while client has not yet acked seq 1.
   playerdb.applyPhysicsCorrection({ id: 'p1', dx: 40, dy: -15, dvx: 90, dvy: 0 });
@@ -95,9 +96,9 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(progression.playerRecord(p).spells.at(-1), 'heal');
   const restored = playerdb.addSync({...p,id:'restored-spells',rejoin:true});
   assert.deepEqual(restored.spells,p.spells);
-  const healed = progression.castSpellSync('p1', 'heal', runtime.arena, 2000);
+  const healed = progression.castSpellSync('p1', 'heal', arena, 2000);
   // Heal restores over five seconds through the arena's skill engine.
-  const hot = [...runtime.arena.attackState.values()].map(st => st.sk && st.sk.hot).find(Boolean);
+  const hot = [...arena.attackState.values()].map(st => st.sk && st.sk.hot).find(Boolean);
   assert.ok(healed && hot && hot.left === 5, 'heal-over-time started');
 });
 
@@ -123,9 +124,8 @@ test('shield break is reported only when damage depletes a live shield', () => {
   assert.equal(p.shieldBreakAt, 1100);
 });
 
-test('runtime tick broadcasts pvp arena:state and isolated pve arena:state per socket', () => {
-  const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
-  runtime.initPlayerMode(p, 'pve', 1000);
+test('runtime tick broadcasts only each socket player’s private PvE arena state', () => {
+  playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
   const emitted = [];
   const fakeSocket = {
     data: { pid: 'p1' },
@@ -160,8 +160,7 @@ test('runtime tick broadcasts pvp arena:state and isolated pve arena:state per s
 });
 
 test('a player killed on the server still receives the final hp=0 record', () => {
-  const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
-  runtime.initPlayerMode(p, 'pve', 1000);
+  playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
   const emitted = [];
   const fakeSocket = { data: { pid: 'p1' }, emit(event, payload) { emitted.push({ event, payload }); } };
   runtime.setIo({ engine: { clientsCount: 1 }, sockets: { sockets: new Map([['s1', fakeSocket]]) } });
@@ -209,7 +208,6 @@ test('burn snapshots preserve the visual timer without sending damage bookkeepin
 
 test('runtime handleAttack applies heal/shield outcomes directly in memory and returns updated record', () => {
   const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 50, hpmax: 100, xp: 0, lv: 1 });
-  runtime.initPlayerMode(p, 'pve', 5000);
   p.augments = ['spoils'];
   const enemy = runtime.arenaFor('p1').spawn(p, 'stalker');
   enemy.x = 0;
@@ -274,8 +272,7 @@ test('snapshot omits unused enemy fields and default values', () => {
 });
 
 test('runtime skips lobby sockets and filters out-of-range non-boss enemies', () => {
-  const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
-  runtime.initPlayerMode(p, 'pve', 1000);
+  playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos: { x: 0, y: 0 }, speed: { x: 0, y: 0 }, hp: 100, hpmax: 100, xp: 0, lv: 1 });
 
   const lobbyEmitted = [];
   const playerEmitted = [];

@@ -21,7 +21,7 @@ Follow this procedure when applying user feedback or updating skills, spells, an
 
 1. Update shared rules and definitions in `frontend/src/gameRules.js` and `frontend/src/skillBook.js` (plus `backend/src/game/skillEngine.js` / `progression.js` as needed).
 2. If feedback asks to remove a skill or spell, also remove any augments and combos that depend on it.
-3. When writing or editing a skill, spell, or augment description, follow the [player-facing description rules](../../../AGENTS.md#skill-spell-and-augment-descriptions).
+3. When writing or editing a skill, spell, or augment description, follow the [player-facing description rules](../../../docs/DESCRIPTION_STYLE.md).
 4. When adding `fx` fields or new abilities, keep the animated card preview in `frontend/src/codexPreview.js` (and `ORIGINAL` sketches in `frontend/src/codexCatalog.js` if applicable) in step. Both the Lab codex tabs and `tools/feedback` use them. If an effect only shows under a condition (low health, kills, a boss…), add it to `OVERRIDES` in `frontend/src/codexScenario.js` so the Lab training ground builds that situation.
 5. Update `docs/AUGMENT.md` to reflect rule/augment changes.
 

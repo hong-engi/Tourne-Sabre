@@ -1,7 +1,7 @@
 import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
-import {reconcileServerKnocks,clearKnockPrediction} from './knockPrediction';
+import {reconcileServerKnocks} from './knockPrediction';
 const {modifiers,stats,hpCap,easyOn,learnedSkills,setExtras}=require('./gameRules');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
@@ -50,7 +50,6 @@ function compactPlayerJoin(player){
     color:player.color,
     spells:player.spells,
     loadout:player.loadout,
-    mode:player.mode||'pve',
     easy:!!player.easy,
   };
 }
@@ -225,13 +224,6 @@ class MapState {
     }catch(err){console.warn('Rejoin:',err.message);}
     finally{this.rejoining=false;}
   }
-  // True when another living player shares the arena: the augment picker
-  // then must not pause the game (PvP).
-  // Only PvP shares its arena. Every PvE player has their own arena, so other
-  // players online (e.g. in the REST fallback's global list) never lift the pause.
-  sharedArena(){
-    return !!(this.activePlayer&&this.activePlayer.mode==='pvp');
-  }
   hasLiveSocket(){
     return !!(this.socket&&this.socket.connected);
   }
@@ -280,8 +272,7 @@ class MapState {
     player.lostAugments=row.lostAugments||[];
     setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments});
     if(row.easy!==undefined)player.easy=!!row.easy;
-    if(row.mode)player.mode=row.mode;
-    const nextHpmax=stats(player.lv,player.augments,easyOn(player),player.mode==='pvp').hpmax;
+    const nextHpmax=stats(player.lv,player.augments,easyOn(player)).hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
     // level-up HP gain so the UI does not flash a phantom hurt effect.
     const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax))+Math.round(nextHpmax*.1)*(player.lv-row.lv):0;
@@ -294,17 +285,7 @@ class MapState {
     player.hpmax=nextHpmax;
     const previousBonus=player.bonusAugments||0;
     player.bonusAugments=Math.max(previousBonus,Number(row.bonusAugments)||0);
-    if(player.bonusAugments>previousBonus&&player.mode!=='pvp')player.augmentMenuAt=performance.now()+800;
-    if(row.mode){
-      if(row.mode!==player.mode)player.debuffs=null;
-      player.mode=row.mode;
-      if(row.mode==='pvp'){player.augmentMenuOpen=false;player.manualPaused=false;player.augmentPaused=false;}
-    }
-    player.stealthUntil=row.stealthUntil||0;
-    player.stealthOrigin=row.stealthOrigin||null;
-    player.pveCooldownUntil=row.pveCooldownUntil||0;
-    player.pveFreeUntil=row.pveFreeUntil||0;
-    player.bossBuffUntil=row.bossBuffUntil||0;
+    if(player.bonusAugments>previousBonus)player.augmentMenuAt=performance.now()+800;
     player.poisonUntil=row.poisonUntil||0;
     player.slowUntil=row.slowUntil||0;
     player.slowFactor=row.slowFactor||1;
@@ -323,23 +304,7 @@ class MapState {
     }
     const {data:row}=await api.post('/player/add',compactPlayerJoin(player));
     if (row) this.applyRecord(player,row);
-    this.playerList=(await api.get('/player')).data;
     if(!this.itemList.length)this.applyItemList((await api.get('/item')).data);
-  }
-  async switchMode(player,targetMode){
-    if(!this.hasLiveSocket())throw new Error('소켓이 연결되어 있지 않습니다.');
-    const res=await this.emitWithAck('mode:switch',{id:player.id,mode:targetMode});
-    if(!res||!res.ok)throw new Error((res&&res.error)||'모드 전환에 실패했습니다.');
-    if(Number.isFinite(res.serverTime))this.clockOffset=res.serverTime-Date.now();
-    this.enemyList=[];this.enemyMotion.clear();this.playerMotion.clear();
-    this.projectiles={list:[],at:0};this.hazards={list:[],at:0};
-    this.skillZones={list:[],walls:[],decoys:[],at:0};
-    if(res.pos){player.pos.x=res.pos.x;player.pos.y=res.pos.y;}
-    player.speed.x=0;player.speed.y=0;
-    player.physicsAck={seq:res.player?.physicsSeq||0,x:0,y:0,vx:0,vy:0};
-    clearKnockPrediction(player);
-    if(res.player)this.applyRecord(player,res.player);
-    return res.player;
   }
   async chooseAugment(player,augment){
     if(this.hasLiveSocket()){
@@ -400,13 +365,14 @@ class MapState {
     // Fallback HTTP polling if WebSocket is unavailable.
     if(!this.enemyPending&&now>=this.nextEnemy){
       this.nextEnemy=now+50;this.enemyPending=true;
-      api.get('/enemy').then(r=>this.applyArenaState(r.data,performance.now())).catch(err=>console.warn('Enemy sync:',err.message)).finally(()=>{this.enemyPending=false;});
+      api.get('/enemy',{params:{id:player.id}}).then(r=>{
+        if(this.activePlayer===player&&!this.hasLiveSocket())this.applyArenaState(r.data,performance.now());
+      }).catch(err=>console.warn('Enemy sync:',err.message)).finally(()=>{this.enemyPending=false;});
     }
     if(this.syncPending||now<this.nextSync)return;
     this.nextSync=now+100;this.syncPending=true;
     Promise.all([
       api.post('/player/update',{...compactPlayerSync(player),vt:this.viewStamp()}).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row)this.applyRecord(player,row);}),
-      api.get('/player').then(r=>{this.playerList=r.data;this.playerMotion.push(r.data.map(p=>({...p,vx:p.vx*30,vy:p.vy*30})),performance.now());}),
       now>=this.nextItems?(this.nextItems=now+500,api.get('/item').then(r=>{this.applyItemList(r.data);})):Promise.resolve(),
     ]).catch(err=>console.warn('Arena sync:',err.message)).finally(()=>{this.syncPending=false;});
   }
@@ -435,13 +401,6 @@ class MapState {
         onResult(r.data);
       }
     }).catch(err=>console.warn('Attack sync:',err.message)).finally(()=>{this.attackPending=false;});
-  }
-  damage(player,dmg){
-    if(this.hasLiveSocket()){
-      this.socket.emit('player:damage',{id:player.id,dmg});
-      return;
-    }
-    api.put(`/player/${player.id}/damage`,{dmg}).catch(err=>console.warn(err.message));
   }
   kill(player,reason='kill'){
     this.activePlayer=null;

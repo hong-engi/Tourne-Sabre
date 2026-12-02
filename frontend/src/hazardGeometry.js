@@ -1,4 +1,4 @@
-// Shared (browser + backend) geometry for telegraphed enemy hazards. Keep it
+// Shared (browser + backend) geometry for enemy hazards and dash slash. Keep it
 // plain CommonJS without spread or for...of: the production build and the
 // Node server both load it.
 function angleDiff(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
@@ -27,6 +27,20 @@ function hazardTouches(h,x,y,r,radius){
   }
   return false;
 }
+function dashPathHitbox(pose,bodyRadius,dash){
+  var path=pose.dashPath,dx=pose.x-path.x,dy=pose.y-path.y,length=Math.hypot(dx,dy);
+  if (!(length>0)) return null;
+  var endReach=bodyRadius+pose.sw_r+pose.sw_h/2-dash.lungeReach*Math.sin(path.progress*Math.PI);
+  var halfWidth=endReach*Math.sin(Math.min(dash.sweepHalfAngle,Math.PI/2));
+  return halfWidth>0?{x:path.x,y:path.y,dx:dx/length,dy:dy/length,length:length,halfWidth:halfWidth}:null;
+}
+function dashPathTouches(path,circle){
+  var dx=circle.x-path.x,dy=circle.y-path.y;
+  var along=dx*path.dx+dy*path.dy,across=-dx*path.dy+dy*path.dx;
+  var beyondEnd=Math.max(0,-along,along-path.length);
+  var beyondSide=Math.max(0,Math.abs(across)-path.halfWidth);
+  return beyondEnd*beyondEnd+beyondSide*beyondSide<=circle.r*circle.r;
+}
 // Movement effects on the local player from armed hazards: frost slows (the
 // strongest one only, never stacking), magnets pull, wind pushes. Returns a
 // speed multiplier and a velocity push in units per second.
@@ -47,4 +61,4 @@ function hazardForces(list,x,y,r){
   }
   return {slow:slow,px:px,py:py};
 }
-module.exports={angleDiff:angleDiff,ringRadius:ringRadius,hazardTouches:hazardTouches,hazardForces:hazardForces};
+module.exports={angleDiff:angleDiff,ringRadius:ringRadius,hazardTouches:hazardTouches,hazardForces:hazardForces,dashPathHitbox:dashPathHitbox,dashPathTouches:dashPathTouches};

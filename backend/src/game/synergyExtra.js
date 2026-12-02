@@ -127,6 +127,7 @@ exports.install = function(EnemyArena) {
         }
         sk.synFateDice = { roll, until: now + 5000 };
         sk.flags.synFateDice = { roll, ms: 5000 };
+        this.addRenderZone('synFateDice','gamblerDice',p,now,700,{owner:id,follow:true,r:22});
         if (roll >= 5) {
           this.boom(id, 'synFateDice', { x: p.x, y: p.y }, 260, roll === 6 ? 2.2 : 1.8, now, { tag: 'goldJackpot' });
         }
@@ -149,6 +150,7 @@ exports.install = function(EnemyArena) {
         sk.synToyBoxAt = now + every(cd);
         sk.synToyBounceUntil = now + dur;
         sk.flags.synToyBox = dur;
+        this.addRenderZone('synToyBox','toyBox',p,now,550,{owner:id,r:25});
         const pool = ['jumpPad', 'miniTop', 'fireworkBox'];
         const chosen = [];
         while (chosen.length < count && pool.length) {
@@ -314,6 +316,7 @@ exports.install = function(EnemyArena) {
           sk.cartoonHits = 0;
           const base = this.skillBase(attacker, mod, sk, now);
           const anvilDmg = Math.max(1, Math.round(base * 2.0));
+          this.addRenderZone('synCartoon','cartoonAnvil',e,now,280,{owner:credit,r:32});
           this.damageEnemy(e, anvilDmg, credit, { flags: { aug: 'cartoonAnvil', shock: true, fromX: e.x, fromY: e.y } }, now);
           if (e.hp > 0) {
             if (e.tier === 'boss') {

@@ -146,8 +146,14 @@ function loadManifest() {
   return data;
 }
 
-function saveManifest(items) {
-  fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
+function markSourceReceived(id) {
+  const items = loadManifest();
+  const item = items.find(entry => entry.id === id);
+  if (item?.status !== '미제작') return;
+  item.status = '원본 수령';
+  const staged = `${MANIFEST_PATH}.${process.pid}.tmp`;
+  fs.writeFileSync(staged, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
+  fs.renameSync(staged, MANIFEST_PATH);
 }
 
 function selectTargets(manifest, opts) {
@@ -175,7 +181,7 @@ function selectTargets(manifest, opts) {
       console.warn(`[건너뜀] 프롬프트 파일 없음: ${item.id} (${promptPath})`);
       continue;
     }
-    if (!fs.existsSync(refPath)) {
+    if (item.attach_reference !== false && !fs.existsSync(refPath)) {
       console.warn(`[건너뜀] 레퍼런스 파일 없음: ${item.id} (${refPath})`);
       continue;
     }
@@ -193,6 +199,19 @@ function selectTargets(manifest, opts) {
   }
 
   return { selected, skippedExisting };
+}
+
+function attachmentPaths(entry) {
+  if (entry.animationPath) {
+    if (entry.item && entry.item.attach_reference === false) {
+      return [entry.animationPath];
+    }
+    if (entry.item && entry.item.attach_order === 'original-first') {
+      return [entry.animationPath, entry.refPath];
+    }
+    return [entry.refPath, entry.animationPath];
+  }
+  return [entry.refPath];
 }
 
 function sleep(ms) {
@@ -355,8 +374,10 @@ async function runBatch(opts, site) {
   for (let i = 0; i < selected.length; i += 1) {
     const { item } = selected[i];
     const size = Array.isArray(item.source_request_size) ? item.source_request_size.join('x') : '?';
-    const attachments = selected[i].animationPath ? ` + ${path.relative(REPO_ROOT, selected[i].animationPath)}` : '';
-    console.log(`  ${String(i + 1).padStart(2, ' ')}. [${item.priority || '-'}] ${item.id} — ${item.name} (${size})${attachments}`);
+    const attachments = attachmentPaths(selected[i])
+      .map((p) => path.relative(REPO_ROOT, p))
+      .join(' -> ');
+    console.log(`  ${String(i + 1).padStart(2, ' ')}. [${item.priority || '-'}] ${item.id} — ${item.name} (${size}) [${attachments}]`);
   }
 
   if (selected.length === 0) {
@@ -400,7 +421,7 @@ async function runBatch(opts, site) {
             summary.saved.push(item.id);
             if (opts.updateManifest && item.status === '미제작') {
               item.status = '원본 수령';
-              saveManifest(manifest);
+              markSourceReceived(item.id);
             }
           } else if (res.outcome === 'sent') {
             console.log('   전송 완료 (--send-only)');
@@ -452,6 +473,7 @@ module.exports = {
   PLAN_DIR,
   SOURCES_DIR,
   parseArgs,
+  attachmentPaths,
   sleep,
   askTerminal,
   writeNormalizedPng,

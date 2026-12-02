@@ -433,7 +433,7 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   if (spellId === 'barrier') {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
     const reflector = rules.modifiers(p.augments).own.barrierReflector, duration = spell.duration * (reflector ? V.barrierReflector.durationScale : 1);
-    p.shield = Math.max(active, Math.round(p.hpmax * spell.amount)) + takeCarry(p);
+    p.shield = Math.max(active, Math.round(p.hpmax * spell.amount));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + duration);
     p.reflectUntil = reflector ? now + duration : 0;
     if (arena) {
@@ -449,13 +449,6 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
     if (refund) spellTimes.set(key, now + Math.max(0, spellTimes.get(key) - now) * (1 - refund));
   }
   return p;
-}
-
-// 보호막 이월: what a timed-out shield had left joins the next one the knight gains.
-function takeCarry(p) {
-  const carry = p.shieldCarry || 0;
-  p.shieldCarry = 0;
-  return carry;
 }
 
 function applyAttackOutcome(id, result, now = Date.now()) {
@@ -500,14 +493,14 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if ((result.shield || result.shieldAdd) && p.hp > 0) {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
     const cap = Math.round((p.hpmax || 100) * 0.6);
-    p.shield = Math.min(cap, Math.max(active, result.shield || 0) + (result.shieldAdd || 0) + takeCarry(p));
+    p.shield = Math.min(cap, Math.max(active, result.shield || 0) + (result.shieldAdd || 0));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + (result.shieldMs || (active ? 0 : 2000)));
   }
   if (result.shieldGained) {
     // Spoils stacks up to 20% max health but never shrinks a bigger shield (barrier).
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
     const spoilsMax = V.spoils.max + (rules.modifiers(p.augments).own.devourShield ? V.devourShield.shieldCapBonus : 0);
-    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * spoilsMax), active + result.shieldGained + takeCarry(p)));
+    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * spoilsMax), active + result.shieldGained));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + V.spoils.ms);
   }
   return p;

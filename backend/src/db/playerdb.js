@@ -8,18 +8,14 @@ const players = new Map();
 function createRecord(player) {
   const id = String(player.id ?? player._id);
   const easy = player.easy === true;
-  const mode = player.mode === 'pvp' ? 'pvp' : 'pve';
   const restoring = player.rejoin === true;
   const augments = restoring && Array.isArray(player.augments) ? [...player.augments] : [];
   const loadout = restoring
     ? rules.learnedSkills(player.loadout, augments)
-    : mode === 'pvp' ? rules.DEFAULT_SKILLS.slice() : [];
-  const savedSpells = rules.validSpells(player.spells);
-  const spells = restoring ? savedSpells : mode === 'pvp'
-    ? (savedSpells.length === rules.DEFAULT_SPELLS.length ? savedSpells : rules.DEFAULT_SPELLS.slice())
     : [];
+  const spells = restoring ? rules.validSpells(player.spells) : [];
   // 쫄보 모드: the server sets max HP itself instead of trusting the client.
-  const hpmax = rules.easyOn({ easy, mode })
+  const hpmax = easy
     ? rules.stats(Math.max(1, Number(player.lv) || 1), augments, true).hpmax
     : Number(player.hpmax) || 100;
   return {
@@ -64,13 +60,7 @@ function createRecord(player) {
     invulnerableUntil: 0,
     reviveUsed: false,
     choosingAugment: false,
-    mode,
-    stealthUntil: Number(player.stealthUntil) || 0,
-    stealthOrigin: player.stealthOrigin || null,
-    pvpEnteredAt: Number(player.pvpEnteredAt) || 0,
-    pveCooldownUntil: Number(player.pveCooldownUntil) || 0,
-    pveFreeUntil: Number(player.pveFreeUntil) || 0,
-    bossBuffUntil: Number(player.bossBuffUntil) || 0,
+    mode: 'pve',
     skillState: {},
     hp: Number.isFinite(Number(player.hp)) ? (easy ? Math.min(Number(player.hp), hpmax) : Number(player.hp)) : hpmax,
     hpmax,

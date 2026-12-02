@@ -18,6 +18,9 @@ import {SORTS, groupAugments, relatedAugments} from './augmentGroups';
 import {API_ORIGIN} from './apiConfig';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import {LabNameEditor} from './LabControls';
+import DescriptionText,{DESCRIPTION_ICONS,DescIcon,plainDescription} from './DescriptionText';
+import SynergyIcon from './synergyArt';
+import {AugmentIcon,augmentIconSrc} from './augmentIcon';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
 const preview=require('./codexPreview');
@@ -65,13 +68,15 @@ export function filterItems(items,{query='',written='all'},feedback){
     if(written==='done'&&!feedback[i.id])return false;
     if(written==='todo'&&feedback[i.id])return false;
     if(!q)return true;
-    return [i.id,i.name,i.description,i.meta,...(i.tags||[]).map(t=>t.name),feedback[i.id]?.text].some(s=>s&&s.toLowerCase().includes(q));
+    return [i.id,i.name,i.description,plainDescription(i.description),i.meta,...(i.tags||[]).map(t=>t.name),feedback[i.id]?.text].some(s=>s&&s.toLowerCase().includes(q));
   });
 }
 
 function SynergyTags({tags}){
   if(!tags?.length)return null;
-  return tags.map(t=><span key={t.id} className="codex-tag" style={t.color?{'--tag-color':t.color}:undefined}>{t.name}</span>);
+  return tags.map(t=><span key={t.id} className="codex-tag" style={t.color?{'--tag-color':t.color}:undefined}>
+    {rules.SYNERGY_MAP[t.id]&&<SynergyIcon id={t.id} className="codex-tag-icon"/>}{t.name}
+  </span>);
 }
 
 // One requestAnimationFrame loop for every card canvas on screen.
@@ -139,20 +144,56 @@ export function DescriptionEditor({item,onSave}){
   const [editing,setEditing]=useState(false);
   const [text,setText]=useState(item.description);
   const [error,setError]=useState('');
+  const textareaRef=useRef(null);
   useEffect(()=>{setText(item.description);},[item.description]);
   const save=async()=>{
     const clean=text.trim();
     if(!clean||clean===item.description){setEditing(false);return;}
     try{await onSave(item,clean);setEditing(false);setError('');}catch(err){setError('저장 실패');}
   };
-  if(!editing)return <p className="lab-summary codex-desc-edit" onClick={()=>setEditing(true)}>{item.description}</p>;
+  const cancel=()=>{setText(item.description);setError('');setEditing(false);};
+  const insertToken=icon=>{
+    const el=textareaRef.current;
+    const start=typeof el?.selectionStart==='number'?el.selectionStart:text.length;
+    const end=typeof el?.selectionEnd==='number'?el.selectionEnd:start;
+    const selected=text.slice(start,end);
+    const token=selected?`{${icon.id}=${selected}}`:`{${icon.id}=}`;
+    const next=text.slice(0,start)+token+text.slice(end);
+    const caret=selected?start+token.length:start+icon.id.length+2;
+    setText(next);
+    requestAnimationFrame(()=>{
+      if(!textareaRef.current)return;
+      textareaRef.current.focus();
+      textareaRef.current.setSelectionRange(caret,caret);
+    });
+  };
+  if(!editing)return <p className="lab-summary codex-desc-edit" onClick={()=>setEditing(true)}><DescriptionText text={item.description}/></p>;
   return <div className="codex-desc-editor">
-    <textarea autoFocus value={text} aria-label="툴팁 설명" rows={4} onChange={e=>setText(e.target.value)}
+    <div className="codex-desc-toolbar" role="toolbar" aria-label="아이콘 삽입">
+      {DESCRIPTION_ICONS.map(icon=><button key={icon.id} type="button" className={`codex-desc-insert desc-stat-${icon.id}`}
+        title={icon.sample} onMouseDown={e=>e.preventDefault()} onClick={()=>insertToken(icon)}>
+        <span className="desc-icon"><DescIcon id={icon.id}/></span>
+        <span className="codex-desc-insert-label">{icon.label}</span>
+      </button>)}
+      <button type="button" className="codex-desc-insert desc-text-bold"
+        title="{text=강조}" onMouseDown={e=>e.preventDefault()} onClick={()=>insertToken({id:'text'})}>
+        <span className="codex-desc-insert-label">B 텍스트</span>
+      </button>
+    </div>
+    <textarea ref={textareaRef} autoFocus value={text} aria-label="툴팁 설명" rows={4} onChange={e=>setText(e.target.value)}
       onKeyDown={e=>{
         if(e.nativeEvent.isComposing||e.keyCode===229)return;
         if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();save();}
-        else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setText(item.description);setEditing(false);}
+        else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}
       }}/>
+    <div className="codex-desc-preview" aria-label="미리보기">
+      {text.trim()?<DescriptionText text={text}/>:<span className="codex-desc-preview-empty">설명을 입력하세요</span>}
+    </div>
+    <div className="codex-desc-actions">
+      <span className="codex-desc-hint">Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소</span>
+      <button type="button" className="lab-ghost" onClick={cancel}>취소</button>
+      <button type="button" className="lab-ghost codex-desc-save" onClick={save}>저장</button>
+    </div>
     {error&&<p className="lab-saved error" role="alert">{error}</p>}
   </div>;
 }
@@ -284,10 +325,10 @@ function SynergyHoverPopup({synergy,pos}){
       ?<ul className="codex-syn-popup-list">
         {effects.map(eff=><li key={eff.count}>
           <span className="codex-syn-popup-num">{eff.count}</span>
-          <span><b>{eff.title}</b> {eff.description}</span>
+          <span><b>{eff.title}</b> <DescriptionText text={eff.description}/></span>
         </li>)}
       </ul>
-      :<p className="codex-syn-popup-desc">{synergy.description||'설명이 아직 없습니다.'}</p>}
+      :<p className="codex-syn-popup-desc">{synergy.description?<DescriptionText text={synergy.description}/>:'설명이 아직 없습니다.'}</p>}
   </div>,document.body);
 }
 
@@ -301,7 +342,7 @@ function AugmentHoverPopup({item,pos}){
       <span className={`lab-tier codex-${item.tier||item.section}`}>{item.tier?TIER_LABEL[item.tier]:item.kind}</span>
     </div>
     {item.meta&&<p className="codex-aug-popup-meta">{item.meta}</p>}
-    <p className="codex-syn-popup-desc">{item.description}</p>
+    <p className="codex-syn-popup-desc"><DescriptionText text={item.description}/></p>
   </div>,document.body);
 }
 
@@ -650,7 +691,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
         {stagePanels}
       </LabStage>}
       <aside className="lab-sidebar">
-        {devTools?<DescriptionEditor item={item} onSave={onSaveDescription}/>:<p className="lab-summary codex-desc">{item.description}</p>}
+        {devTools?<DescriptionEditor item={item} onSave={onSaveDescription}/>:<p className="lab-summary codex-desc"><DescriptionText text={item.description}/></p>}
         {devTools&&<CoeffEditor key={`${item.section}:${item.id}`} item={item}/>}
         {metaLine&&<p className="lab-hint">{metaLine}</p>}
         {devTools&&maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
@@ -834,6 +875,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
       {effectiveShowExample&&<canvas ref={el=>attach(el,i)} className="lab-canvas codex-canvas" style={{width:preview.W,height:preview.H}} aria-label={`${i.name} 이펙트 미리보기`}/>}
       <span className="codex-body">
         <span className="lab-card-title">
+          {isAugment&&augmentIconSrc(i.id)&&<AugmentIcon id={i.id}/>}
           <b>{i.name}</b>
           {devTools&&<code className="codex-id">{i.id}</code>}
           <SynergyTags tags={i.tags}/>
@@ -841,7 +883,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
           <span className={`lab-tier codex-${i.tier||i.section}`}>{i.tier?TIER_LABEL[i.tier]:i.kind}</span>
         </span>
         {metaLine&&<span className="lab-card-sub codex-meta">{metaLine}</span>}
-        <span className="lab-card-sub codex-desc">{i.description}</span>
+        <span className="lab-card-sub codex-desc"><DescriptionText text={i.description}/></span>
         {devTools&&feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
       </span>
     </button>;

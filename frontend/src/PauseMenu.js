@@ -1,0 +1,49 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {OwnedAugments} from './AugmentPicker';
+import {SpellAutoToggle, TouchMoveSelector} from './SettingsMenu';
+
+function QuitControl({onQuit}) {
+  const [confirm, setConfirm] = useState(false);
+  if (!onQuit) return null;
+  if (!confirm) return <button type="button" className="mode-switch-btn pause-quit" onClick={() => setConfirm(true)}>게임 종료</button>;
+  return <span className="pause-quit-confirm" role="group" aria-label="게임 종료 확인">
+    <span>이번 판을 끝낼까요?</span>
+    <button type="button" className="mode-switch-btn pause-quit pause-quit-yes" autoFocus onClick={onQuit}>종료</button>
+    <button type="button" className="mode-switch-btn" onClick={() => setConfirm(false)}>취소</button>
+  </span>;
+}
+
+export default function PauseMenu({onResume, onQuit, augments = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
+  const resumeRef = useRef(null);
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key !== 'Escape' && e.code !== 'Escape') return;
+      e.preventDefault();
+      if (!e.repeat) onResume();
+    };
+    window.addEventListener('keydown', onKey, true);
+    resumeRef.current.focus();
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onResume]);
+
+  const canChoose = pendingAugments > 0 && onChooseAugment;
+  return <div className="augment-overlay pause-memo-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
+    <div className="augment-panel pause-memo">
+      <div className="augment-header" style={{display:'block'}}>
+        <h2>일시정지</h2>
+      </div>
+      <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
+      {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
+      {children}
+      {(augments.length > 0 || canChoose) && <div className="pause-memo-augments">
+        <h3>내 증강</h3>
+        <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments}/>
+        {canChoose && <button type="button" className="mode-switch-btn" onClick={onChooseAugment}>증강 선택 ({pendingAugments}회)</button>}
+      </div>}
+      <div className="pause-memo-actions">
+        <QuitControl onQuit={onQuit}/>
+        <button ref={resumeRef} type="button" className="mode-switch-btn pause-memo-resume" onClick={onResume}>계속하기 (Esc)</button>
+      </div>
+    </div>
+  </div>;
+}

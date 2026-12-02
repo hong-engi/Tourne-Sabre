@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {SLOTS} from './skills';
 import SkillIcon from './SkillIcon';
+import DescriptionText,{plainDescription} from './DescriptionText';
 const {SKILLS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,validSkills,validSpells}=require('./gameRules');
 
 const STORAGE_KEY='tourne-sabre-loadout';
@@ -75,7 +76,7 @@ function SkillPicker({slot,loadout,onPick,onClose}) {
           <span className="skill-card-icon"><SkillIcon id={def.id} label={def.name}/></span>
           <span className="skill-card-body">
             <span className="skill-card-title">{def.name}{tag&&<span className="skill-card-tag">{tag}</span>}</span>
-            <span className="skill-card-desc">{def.description}</span>
+            <span className="skill-card-desc"><DescriptionText text={def.description}/></span>
             <span className="skill-card-meta">재사용 {def.cooldown/1000}초{def.duration>0?` · 지속 ${def.duration/1000}초`:''}</span>
           </span>
         </button>;
@@ -93,7 +94,7 @@ export default function Loadout({loadout,onChange,disabled,showSpells=true,autoC
         if (!slot.spell) return null;
         const def=defAt(loadout,i),automatic=!!autoCast?.[slot.code];
         return <button type="button" key={slot.code} className={`loadout-slot${slot.spell?' loadout-spell':''}`} disabled={disabled}
-          aria-haspopup="dialog" aria-label={`${automatic?'AUTO':slot.key}: ${def.name} — 바꾸기`} title={def.description} onClick={()=>setOpen(i)}>
+          aria-haspopup="dialog" aria-label={`${automatic?'AUTO':slot.key}: ${def.name} — 바꾸기`} title={plainDescription(def.description)} onClick={()=>setOpen(i)}>
           {automatic?<span className="spell-auto-label" aria-hidden="true">AUTO</span>:<kbd>{slot.key}</kbd>}
           <SkillIcon id={def.id} label={def.name}/>
           <span className="loadout-slot-name">{def.name}</span>
