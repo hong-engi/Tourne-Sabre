@@ -1,6 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {EnemyArena,swordHits,TYPES,TUNING} = require('./enemies');
+const {EnemyArena,swordHits,TYPES,TUNING,REWIND_MS,SABRE_EDGE} = require('./enemies');
+const {THEME_TUNING} = require('./bestiary');
 const {CHARGE,SKILLS,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
 const xpOf=type=>Math.round(TYPES[type].xp*TUNING.PVE_XP_PACE);
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
@@ -371,6 +372,39 @@ test('spinner closes the old dead zone and brings its short blade into range',()
     if(events.some(d=>d.source==='spinner:blade'))bladeHit=true;
   }
   assert.ok(bladeHit,'its own blade can reach a stationary player');
+});
+
+test('enemy blades hit the player where that player saw them (view-lag rewind)',()=>{
+  const T=THEME_TUNING.spinner,blade={sw_r:T.swordOffset,sw_w:T.swordWidth*SABRE_EDGE,sw_h:T.swordLen};
+  const at={x:0,y:-(25+T.swordOffset+T.swordLen*.5)};
+  // An angle whose blade covers the player, and the opposite one that misses.
+  let aim=null;
+  for(let k=0;k<360&&aim===null;k++){const a=k*Math.PI/180;if(swordHits({...at,r:25,sw_angle:a,...blade},{x:0,y:0,r:25})&&!swordHits({...at,r:25,sw_angle:a+Math.PI,...blade},{x:0,y:0,r:25}))aim=a;}
+  assert.notEqual(aim,null);
+  const run=viewLag=>{
+    const a=new EnemyArena(()=>0),p={...player(),viewLag};a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+    const e=a.spawn(p,'spinner',1000,at);
+    e.angle=aim+Math.PI; // the live blade points away
+    a.posHistory=[{t:1000,pos:new Map([[e.id,{...at,angle:aim}]])},{t:1040,pos:new Map([[e.id,{...at,angle:aim}]])}];
+    return a.step([p],1050).filter(d=>d.source==='spinner:blade').length;
+  };
+  assert.equal(run(30),1,'the blade drawn on their screen was on them');
+  assert.equal(run(0),0,'the live blade is elsewhere');
+  assert.ok(REWIND_MS>=500,'covers a phone view delay plus a round trip');
+});
+test('seenPose interpolates enemy position and blade angle along the shorter arc',()=>{
+  const a=new EnemyArena(()=>0),e={id:'x',x:50,y:50,angle:3};
+  a.posHistory=[{t:100,pos:new Map([['x',{x:0,y:0,angle:Math.PI-.1}]])},{t:200,pos:new Map([['x',{x:10,y:20,angle:-Math.PI+.1}]])}];
+  const s=a.seenPose(e,150);
+  assert.ok(Math.abs(s.x-5)<1e-9&&Math.abs(s.y-10)<1e-9);
+  assert.ok(Math.abs(Math.abs(s.angle)-Math.PI)<1e-9,'crosses ±π, not through 0');
+  assert.deepEqual(a.seenPose(e,250),{x:50,y:50,angle:3},'newer than history: live pose');
+});
+test('enemy sabres hurt only where the drawn blade is, not the guard-wide sprite box',()=>{
+  const T=THEME_TUNING.spinner,e={x:0,y:0,r:20,sw_angle:0,sw_r:T.swordOffset,sw_h:T.swordLen};
+  const mid=-(e.r+T.swordOffset),beside=T.swordWidth/2-1;
+  assert.equal(swordHits({...e,sw_w:T.swordWidth},{x:beside+2,y:mid,r:2}),true,'old box reached past the steel');
+  assert.equal(swordHits({...e,sw_w:T.swordWidth*SABRE_EDGE},{x:beside+2,y:mid,r:2}),false);
 });
 
 test('red spit and boomerangs survive a blade with or without reflection',()=>{

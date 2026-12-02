@@ -9,7 +9,13 @@ const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
 const REHIT_MS=900;
 // Sword poses carry the server time of the enemies on the player's screen
 // (vt); hits are checked against enemies rewound to that time, at most this far.
-const REWIND_MS=450;
+// On phones a pose reaches the server view delay (up to 200ms) + a round trip
+// + the wait for the previous attack packet after it was drawn, which often
+// passed 450ms; the clamp then tested enemies far from where they were drawn.
+const REWIND_MS=1000;
+// sabre.png is 18 columns wide but only the middle 8 are blade (the rest is
+// the guard's width). Enemy blades hurt the player only where steel is drawn.
+const SABRE_EDGE=8/18;
 // Keep launch momentum separate from AI steering. Returning to pursuit takes
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
@@ -311,6 +317,18 @@ class EnemyArena {
     this.physics=new CollisionWorld(this.mode);this.playerCorrections=[];this.skillInit();
     this.hazards=[];this.trails=new Map();this.bleeds=new Map();this.lastPlayers=[];this.encounters=new Set();this.attackSerial=0;
     this.posHistory=[];
+  }
+  // Enemy position and blade angle at server time t, from posHistory (the
+  // live values when t is now, or the enemy is newer than the history).
+  seenPose(e,t){
+    const live={x:e.x,y:e.y,angle:e.angle||0},h=this.posHistory;
+    if(!h.length||!(t<h[h.length-1].t))return live;
+    let a=null,b=null;
+    for(const entry of h){if(entry.t<=t)a=entry;else{b=entry;break;}}
+    const pa=a&&a.pos.get(e.id),pb=b.pos.get(e.id);
+    if(!pa||!pb){const p=pa||pb;return p?{x:p.x,y:p.y,angle:p.angle||0}:live;}
+    const f=(t-a.t)/((b.t-a.t)||1),a0=pa.angle||0,a1=pb.angle||0;
+    return {x:pa.x+(pb.x-pa.x)*f,y:pa.y+(pb.y-pa.y)*f,angle:a0+Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0))*f};
   }
   dropOrb(x,y,xp,tierBonus=0) {
     if (!(xp>0)) return null;
@@ -1511,17 +1529,24 @@ class EnemyArena {
     // Body collision damage is handled once by the solid-body solver. Only
     // the spinner's separate weapon can produce an additional contact here.
     this.enemies.forEach(e=>players.forEach(target=>{
+      if(e.type!=='spinner'&&!e.sword)return;
       const id=String(target._id);
-      if(e.type==='spinner'&&!(e.stunUntil>now)&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...spinnerBlade()},{x:target.x,y:target.y,r:target.r})&&this.tryHit(id,e.id,now)){
+      // Check the blade where this player sees it: their screen shows enemies
+      // ~viewLag ms in the past (interpolation delay + latency). A spinning
+      // blade turns 155-290°/s, so on a phone the live angle was often half a
+      // turn away from the drawn one.
+      const seen=this.seenPose(e,now-Math.min(REWIND_MS,Math.max(0,Number(target.viewLag)||0)));
+      const hurtBy=(blade,turn=0)=>swordHits({x:seen.x,y:seen.y,r:e.r,sw_angle:seen.angle+turn,...blade,sw_w:blade.sw_w*SABRE_EDGE},{x:target.x,y:target.y,r:target.r});
+      if(e.type==='spinner'&&!(e.stunUntil>now)&&hurtBy(spinnerBlade())&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,e.contact,now),source:'spinner:blade'});
         this.markRevenge(id,e.id,now);
       }
-      if(e.sword&&!e.sword.harmless&&(swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle,...e.sword},{x:target.x,y:target.y,r:target.r})||(e.sword.dual&&swordHits({x:e.x,y:e.y,r:e.r,sw_angle:e.angle+Math.PI,...e.sword},{x:target.x,y:target.y,r:target.r})))&&this.tryHit(id,e.id,now)){
+      if(e.sword&&!e.sword.harmless&&(hurtBy(e.sword)||(e.sword.dual&&hurtBy(e.sword,Math.PI)))&&this.tryHit(id,e.id,now)){
         damage.push({id,amount:this.outgoing(e,22*(e.power||1),now),source:`${e.type}:blade`});
         this.markRevenge(id,e.id,now);
       }
     }));
-    this.posHistory.push({t:now,pos:new Map(this.enemies.map(e=>[e.id,{x:e.x,y:e.y}]))});
+    this.posHistory.push({t:now,pos:new Map(this.enemies.map(e=>[e.id,{x:e.x,y:e.y,angle:e.angle}]))});
     while(this.posHistory.length&&this.posHistory[0].t<now-REWIND_MS-60)this.posHistory.shift();
     return this.shapeIncoming(players,damage,now);
   }
@@ -2836,4 +2861,4 @@ require('./batch32').install(EnemyArena,SERVER_ONLY);
 require('./batch33').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
-module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};
+module.exports = {EnemyArena, SERVER_ONLY, swordHits, REWIND_MS, SABRE_EDGE, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

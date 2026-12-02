@@ -378,6 +378,12 @@ class MapState {
     const row=(await api.post('/augment/reroll',{id:player.id,index})).data;
     this.applyRecord(player,row);return row;
   }
+  // Server time of the enemies drawn right now; the server checks enemy
+  // blades against this player where they were on screen.
+  viewStamp(){
+    const t=this.enemyMotion.stampAt?this.enemyMotion.stampAt(performance.now()):undefined;
+    return Number.isFinite(t)?Math.round(t):undefined;
+  }
   sync(player,now){
     this.activePlayer=player;
     // Fast path: stream player state over WebSocket; arena/player/item updates
@@ -387,7 +393,7 @@ class MapState {
       // waiting for the next 50ms slot (at most once per ~frame).
       if(now>=this.nextSync||(this.urgentSync&&now-this.lastSyncAt>=16)){
         this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
-        this.socket.emit('player:sync',compactPlayerSync(player));
+        this.socket.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp()});
       }
       return;
     }
@@ -399,7 +405,7 @@ class MapState {
     if(this.syncPending||now<this.nextSync)return;
     this.nextSync=now+100;this.syncPending=true;
     Promise.all([
-      api.post('/player/update',compactPlayerSync(player)).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row)this.applyRecord(player,row);}),
+      api.post('/player/update',{...compactPlayerSync(player),vt:this.viewStamp()}).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row)this.applyRecord(player,row);}),
       api.get('/player').then(r=>{this.playerList=r.data;this.playerMotion.push(r.data.map(p=>({...p,vx:p.vx*30,vy:p.vy*30})),performance.now());}),
       now>=this.nextItems?(this.nextItems=now+500,api.get('/item').then(r=>{this.applyItemList(r.data);})):Promise.resolve(),
     ]).catch(err=>console.warn('Arena sync:',err.message)).finally(()=>{this.syncPending=false;});

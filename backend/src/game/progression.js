@@ -152,6 +152,10 @@ function syncSync(body) {
   p.sw_w = body.sw_w;
   p.sw_h = body.sw_h;
   p.sw_speed = body.sw_speed;
+  // vt: server time of the enemies on this player's screen when the sync left.
+  // The arena checks enemy blades against the player where they were drawn.
+  const vt = Number(body.vt);
+  if (Number.isFinite(vt)) p.viewLag = Math.max(0, Date.now() - vt);
   p.skillState = body.combatState || {};
   // Every PvE player has their own arena, so the augment picker always pauses it,
   // whoever else is online. PvP never opens or pauses for augments.
