@@ -114,9 +114,9 @@ function ensureOfferSync(id) {
   const prismUp = boss && (p.prismaticOffersPending || 0) > 0;
   const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss, goldUp, prismUp);
   if (!offer) return p;
-  if (goldUp) p.fateUsed = true;
+  if (goldUp && !offer.skillOnly) p.fateUsed = true;
   p.augmentOffer = offer;
-  p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
+  if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
   return p;
 }
 

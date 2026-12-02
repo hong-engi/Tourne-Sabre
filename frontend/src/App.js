@@ -18,7 +18,7 @@ import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
 import {GAME_VERSION} from './version';
-const {offerCount,xpForLevel}=require('./gameRules');
+const {offerCount,xpForLevel,LEARN_PREFIX}=require('./gameRules');
 
 const BOOK_ICON = [
   '.######.',
@@ -84,6 +84,7 @@ function getHudDerived(hud, memo, moveHint) {
   const mode = (hud && hud.mode) || 'pve';
   const isPvp = mode === 'pvp';
   const pending = hud ? Math.max(0, offerCount(level, hud.bonusAugments || 0) - (hud.augments || []).length) : 0;
+  const ownedAugmentCount = hud ? (hud.augments || []).filter(id => !String(id).startsWith(LEARN_PREFIX)).length : 0;
   const xpFloor = xpForLevel(level);
   const xpNext = xpForLevel(level + 1);
   const xpProgress = hud ? Math.min(100, Math.max(0, (hud.xp - xpFloor) / (xpNext - xpFloor) * 100)) : 0;
@@ -97,7 +98,7 @@ function getHudDerived(hud, memo, moveHint) {
   const movePaused = !!(hud && ((hud.augmentMenuOpen && !hud.augmentLive) || manualPaused));
   const augmentOpen = !!(hud && !isPvp && hud.augmentMenuOpen);
   const memoShown = !!memo || (manualPaused && !augmentOpen && !isPvp && !moveHint);
-  return {level, isPvp, pending, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown};
+  return {level, isPvp, pending, ownedAugmentCount, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown};
 }
 
 export default function App() {
@@ -165,7 +166,7 @@ export default function App() {
     setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
-  const {level, isPvp, pending, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown} = getHudDerived(hud, memo, moveHint);
+  const {level, isPvp, pending, ownedAugmentCount, xpFloor, xpNext, xpProgress, stealthLeft, pveCooldownLeft, pveFreeLeft, bossBuffLeft, canExitPvp, skillPaused, movePaused, augmentOpen, memoShown} = getHudDerived(hud, memo, moveHint);
 
   const openMemo = useCallback((listen, pause, screen) => {
     const context = {screen, screenshot: FEEDBACK_ENABLED ? (captureScreenshot() || undefined) : undefined};
@@ -306,9 +307,9 @@ export default function App() {
       </div>
       <div className="experience-label">
         <span>Lv. {level} {isPvp ? (
-          <button className="augment-open augment-locked" disabled title="PvP에서는 증강을 선택할 수 없습니다">증강 {pending?`+${pending}`:(hud.augments||[]).length} (PvE 전용)</button>
+          <button className="augment-open augment-locked" disabled title="PvP에서는 증강을 선택할 수 없습니다">증강 {pending?`+${pending}`:ownedAugmentCount} (PvE 전용)</button>
         ) : (
-          <button className={`augment-open ${pending?"augment-pending":""}`} onClick={()=>setAugmentMenu(true)}>증강 {pending?`+${pending}`:(hud.augments||[]).length}</button>
+          <button className={`augment-open ${pending?"augment-pending":""}`} onClick={()=>setAugmentMenu(true)}>증강 {pending?`+${pending}`:ownedAugmentCount}</button>
         )}</span>
         <span>{hud.xp} / {xpNext} XP</span>
       </div>

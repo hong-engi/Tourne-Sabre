@@ -803,11 +803,20 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const skills=kit.filter(id=>SKILLS.some(s=>s.id===id)).length;
   const canAcquire=skills<skillCap(owned)||abilityCount-skills<SPELL_CAP;
   const early=abilityCount<2;
-  // The Lv.1 starting pick offers four skills only (no spells).
-  const startPick=abilityCount===0&&level<=1;
-  // Always OFFER_TOTAL cards; up to OFFER_MAX_SKILLS of them are 스킬 cards (the starting pick is all skills).
+  // The Lv.1 starting pick offers four pure skill cards (no augments or spells).
+  const startPick=!boss&&abilityCount===0&&level<=1;
+  if (startPick) {
+    const pool=LEARN_CARDS.filter(a=>offerOptionAvailable(owned,loadout,a.id));
+    const remaining=pool.slice(),options=[];
+    while (options.length<OFFER_TOTAL&&remaining.length) {
+      options.push(remaining.splice(Math.floor(random()*remaining.length),1)[0].id);
+    }
+    if (!options.length) return null;
+    return {tier:'silver',options,acquisitions:{},abilityCount,skillOnly:true,rerolled:options.map(()=>false),seen:[],boss:false};
+  }
+  // Always OFFER_TOTAL cards; up to OFFER_MAX_SKILLS of them are 스킬 cards.
   const size=owned.includes('extraOfferSlots')?OFFER_TOTAL+AUGMENT_VALS.extraOfferSlots.size-OFFER_SIZE:OFFER_TOTAL;
-  const acquisitionSize=canAcquire?(startPick?OFFER_TOTAL:Math.min(OFFER_MAX_SKILLS,early?4:abilityCount===2?3:abilityCount===3?2:1)):0;
+  const acquisitionSize=canAcquire?Math.min(OFFER_MAX_SKILLS,early?4:abilityCount===2?3:abilityCount===3?2:1):0;
   const tier=rollTier(pity,random,boss,goldUp,prismUp,early);
   const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
   const low=prismUp?['silver','gold']:boss||goldUp?['silver']:[];
@@ -815,7 +824,7 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const acquisitions={},acquiredOptions=[];
   order.forEach(id=>{
     while (acquiredOptions.length<acquisitionSize) {
-      const pair=drawAcquisition(owned,loadout,id,random,acquiredOptions,Object.values(acquisitions),startPick);
+      const pair=drawAcquisition(owned,loadout,id,random,acquiredOptions,Object.values(acquisitions));
       if (!pair) break;
       acquiredOptions.push(pair.id);
       acquisitions[pair.id]=pair.ability;
@@ -844,7 +853,11 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const cardTier=(AUGMENTS.find(a=>a.id===previous)||{}).tier||offer.tier;
   const blockedIds=options.concat(seen);
   let pick;
-  if (acquisitions[previous]||String(previous).startsWith(LEARN_PREFIX)) {
+  if (String(previous).startsWith(LEARN_PREFIX)) {
+    const pool=LEARN_CARDS.filter(a=>!blockedIds.includes(a.id)&&offerOptionAvailable(owned,loadout,a.id));
+    if (!pool.length) return null;
+    pick=pool[Math.floor(random()*pool.length)].id;
+  } else if (acquisitions[previous]) {
     delete acquisitions[previous];
     const pair=drawAcquisition(owned,loadout,cardTier,random,blockedIds,Object.values(acquisitions));
     if (!pair) return null;
@@ -979,15 +992,17 @@ function modifiers(owned) {
   MODIFIERS_CACHE.set(cacheKey,result);
   return result;
 }
+// Base player stats; editable from the Lab's 플레이어 tab.
+const PLAYER_BASE={hp:100,hpPerLevel:8,damage:15,damagePerLevel:0.8,moveAccel:3.6,swSpeedDeg:180,swLength:110,swWidth:44,bladeGap:15,r:25,knockback:175};
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
-function hpCap(hpmax,owned) {return Math.round((hpmax||100)*modifiers(owned).hpCapRatio);}
+function hpCap(hpmax,owned) {return Math.round((hpmax||PLAYER_BASE.hp)*modifiers(owned).hpCapRatio);}
 // 쫄보 모드 (easy mode): chosen in the lobby, applies to PvE only so PvP stays fair.
 const EASY_MODE={hp:1.5,enemyHp:.5,xp:2};
 function easyOn(p) {return !!(p&&p.easy&&p.mode!=='pvp');}
 function stats(level,owned,easy=false,pvp=false) {
   const mod=modifiers(owned);
   const gainedLevels=Math.max(0,(level||1)-1);
-  return {hpmax:mod.hpFixed||Math.round((100+8*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:10+.8*gainedLevels*(pvp?1:mod.statScale)};
+  return {hpmax:mod.hpFixed||Math.round((PLAYER_BASE.hp+PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*(easy?EASY_MODE.hp:1)), damage:PLAYER_BASE.damage+PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale)};
 }
 function incomingDamageScale(p) {
   const mod=modifiers(p.augments);
@@ -1052,4 +1067,4 @@ function levelToThreat(lv){
 function timeToThreat(elapsedMs){
   return Math.max(1,1+Math.floor(Math.max(0,Number(elapsedMs)||0)/PVE_WAVE_MS));
 }
-module.exports={holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

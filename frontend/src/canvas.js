@@ -8,7 +8,7 @@ import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {API_ORIGIN} from './apiConfig';
 import {reloadIfUpdated} from './updates';
-const {offerCount,DEFAULT_SPELLS,DEFAULT_SKILLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
+const {offerCount,LEARN_PREFIX,DEFAULT_SPELLS,DEFAULT_SKILLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
@@ -115,7 +115,7 @@ export async function chooseAugment(id) {
   await map.chooseAugment(current,id);
   current.augmentMenuOpen=current.augments.length<offerCount(current.lv,current.bonusAugments);
   setSkillPause(current,current.augmentMenuOpen&&!map.sharedArena(current.id),performance.now());
-  addEffect('level',current.pos,'증강 획득');
+  addEffect('level',current.pos,String(id).startsWith(LEARN_PREFIX)?'스킬 획득':'증강 획득');
 }
 // JPEG of the game canvas for playtest memos (long side capped at 1600px).
 export function captureScreenshot(maxSide=1600) {
