@@ -240,9 +240,76 @@
       : fall.land+Math.min(fall.frames-fall.land-1,Math.floor(t.progress*(fall.frames-fall.land)));
     return paintFx(ctx,fall.key,0,-r*.65,r*2,0,{frame:reduced?(z.armIn>0?0:fall.land):frame});
   }
+  // Augment zones that borrow existing art instead of their own sprites.
+  const ALIAS={returningFlames:'phoenix',eraOfCross:'crossScar'};
+  const BOOM_ART={
+    emergencyBrake:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'},
+    overflowingCup:{key:'bombExplosion',filter:'hue-rotate(-25deg) saturate(1.6) brightness(.9)'},
+    titanSteps:{key:'gatekeeperSlam'},cannonCorpse:{key:'bombExplosion'}};
+  const SLASH_LINES=new Set(['eraOfIaido','mountainSplitter','reverseRewind','tipMastery','piercingExecute']);
+  const THROWN_LINES={rethrust:'lancerSpear',thousandSpears:'lancerSpear',centrifugalThrow:'sabre'};
+  const REUSE_ZONES=new Set(['eraOfTurret','eraOfBoomerang','eraOfSaw','unlimitedBladeWorks','eyeOfTyphoon','cycloneTail','earthPlant',
+    'windPath',...Object.keys(BOOM_ART),...SLASH_LINES,...Object.keys(THROWN_LINES)]);
+  function drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint){
+    const skill=z.skill,color=style(z,tint),ink=a=>`rgba(${color},${a})`,spin=reduced?0:t.active;
+    if(z.kind==='line'&&!SLASH_LINES.has(skill)&&!THROWN_LINES[skill]&&skill!=='windPath')return false;
+    ctx.save();
+    ctx.globalAlpha*=t.fade;
+    ctx.lineCap='round';
+    const boom=BOOM_ART[skill];
+    if(z.kind==='line'){
+      ctx.rotate(z.angle||0);
+      if(z.centered)ctx.translate(-(z.length||0)/2,0);
+      const len=z.length||100,w=z.width||24,travel=reduced?len*.65:len*clamp(t.active/180),fade=1-t.progress;
+      if(SLASH_LINES.has(skill)){
+        ctx.fillStyle=ink(.1*fade);ctx.fillRect(0,-w/2,len,w);
+        line(ctx,0,0,len,0,ink(.3),Math.max(3,w*.5*fade));
+        line(ctx,0,0,len,0,'rgba(240,252,255,.95)',Math.max(2,w*.12*fade));
+        paintArt?.(ctx,'crescent',travel,0,Math.min(90,w*1.6),Math.PI/2,fade);
+        if(skill==='reverseRewind')paintFx?.(ctx,'blinkRift',len,0,Math.min(70,w*1.4),t.active,{left:z.left,reduced});
+        if(skill==='piercingExecute')paintFx?.(ctx,'executionCross',0,0,Math.min(80,w*1.6),t.active,{left:z.left,reduced});
+      }else if(THROWN_LINES[skill]){
+        line(ctx,Math.max(0,travel-120),0,travel,0,ink(.4*fade),3);
+        if(!paintArt?.(ctx,THROWN_LINES[skill],travel,0,THROWN_LINES[skill]==='sabre'?44:48,Math.PI/2,1))
+          sword(ctx,Math.max(0,travel-44),0,Math.PI/2,44,ink(.95));
+      }else{
+        ctx.fillStyle=ink(.08*fade);ctx.fillRect(0,-w/2,len,w);
+        const n=Math.max(2,Math.round(len/60));
+        for(let i=0;i<n;i++)if(!paintFx?.(ctx,'windWispAnimation',len*(i+.5)/n,0,Math.min(56,w*1.6),t.active+i*80,{reduced}))
+          line(ctx,len*i/n+6,0,len*(i+1)/n-6,0,ink(.5*fade),2);
+      }
+    }else if(boom){
+      if(boom.filter)ctx.filter=boom.filter;
+      paintFx?.(ctx,boom.key,0,0,r*1.9,t.active,{left:z.left,reduced});
+      ctx.filter='none';
+      arc(ctx,r,0,TAU,ink(.4),1.5);
+    }else{
+      arc(ctx,r,0,TAU,ink(.2),1);
+      if(skill==='eraOfTurret'){
+        paintArt?.(ctx,'turretBase',0,0,40,0,1);
+        paintArt?.(ctx,'sabre',0,0,34,spin/90,1);
+      }else if(skill==='eraOfBoomerang'){
+        if(!paintArt?.(ctx,'sabre',0,0,Math.max(26,r*.9),spin/45,1))arc(ctx,r*.6,0,TAU,ink(.8),3);
+      }else if(skill==='eraOfSaw'){
+        paintFx?.(ctx,'playerSaw',0,0,r*2,0,{angle:spin/70});
+      }else if(skill==='unlimitedBladeWorks'){
+        if(z.moving)paintArt?.(ctx,'sabre',0,0,40,(z.angle||0)+Math.PI/2,1);
+        else paintFx?.(ctx,'giantSwordShards',0,0,r*3,z.impactAge??t.active,{reduced});
+      }else if(skill==='eyeOfTyphoon'||skill==='cycloneTail'){
+        paintFx?.(ctx,'bladeTempest',0,0,r*2,t.active,{reduced});
+      }else if(skill==='earthPlant'){
+        arc(ctx,r,0,TAU,ink(.35),2);
+        paintFx?.(ctx,'meteorSword',0,-Math.min(r*.3,40),Math.min(r*.6,96),0,{frame:5});
+      }
+    }
+    ctx.restore();
+    return true;
+  }
   function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
+    if(ALIAS[skill])return draw(ctx,{...z,skill:ALIAS[skill]},{tint,reduced,paintGhost,paintArt,paintFx});
+    if(!warning&&REUSE_ZONES.has(skill)&&drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint))return true;
     if(skill==='reverse'&&z.tag==='gale'){
       if(warning||!z.every||t.active>=z.every*z.ticks)return true;
       const beat=Math.floor(t.active/z.every),p=reduced?.4:t.beat,fade=1-p;
