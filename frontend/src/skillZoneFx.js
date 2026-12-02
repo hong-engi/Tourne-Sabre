@@ -249,7 +249,7 @@
   const SLASH_LINES=new Set(['eraOfIaido','mountainSplitter','reverseRewind','tipMastery','piercingExecute']);
   const THROWN_LINES={rethrust:'lancerSpear',thousandSpears:'lancerSpear',centrifugalThrow:'sabre'};
   const REUSE_ZONES=new Set(['eraOfTurret','eraOfBoomerang','eraOfSaw','unlimitedBladeWorks','eyeOfTyphoon','cycloneTail','earthPlant',
-    'windPath',...Object.keys(BOOM_ART),...SLASH_LINES,...Object.keys(THROWN_LINES)]);
+    'windPath',].concat(Object.keys(BOOM_ART),Array.from(SLASH_LINES),Object.keys(THROWN_LINES)));
   function drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint){
     const skill=z.skill,color=style(z,tint),ink=a=>`rgba(${color},${a})`,spin=reduced?0:t.active;
     if(z.kind==='line'&&!SLASH_LINES.has(skill)&&!THROWN_LINES[skill]&&skill!=='windPath')return false;
@@ -308,7 +308,7 @@
   function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
     if(z.left<=0)return true;
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
-    if(ALIAS[skill])return draw(ctx,{...z,skill:ALIAS[skill]},{tint,reduced,paintGhost,paintArt,paintFx});
+    if(ALIAS[skill])return draw(ctx,Object.assign({},z,{skill:ALIAS[skill]}),{tint,reduced,paintGhost,paintArt,paintFx});
     if(!warning&&REUSE_ZONES.has(skill)&&drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint))return true;
     if(skill==='reverse'&&z.tag==='gale'){
       if(warning||!z.every||t.active>=z.every*z.ticks)return true;
@@ -467,7 +467,7 @@
           paintArt?.(ctx,'phoenix',Math.max(0,reach-22),0,Math.min(w,54),Math.PI/2,.9);
       }else if(skill==='crossScar'){
         // Per-stroke seed from the zone id keeps the brushed shape stable across snapshots.
-        let h=0;for(const c of String(z.id||''))h=(h*31+c.charCodeAt(0))>>>0;
+        let h=0;{const sid=String(z.id||'');for(let i=0;i<sid.length;i++)h=(h*31+sid.charCodeAt(i))>>>0;}
         const rnd=k=>((Math.sin(h*.0137+k*12.9898)*43758.5453)%1+1)%1;
         const peak=len*(.3+.35*rnd(1)),bow=w*(rnd(2)-.5)*.5,top=w*(.22+.18*rnd(3)),bot=w*(.18+.18*rnd(4));
         const draw=reduced?len:len*clamp((t.active+40)/150);
