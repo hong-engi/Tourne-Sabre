@@ -502,7 +502,8 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if (result.shieldGained) {
     // Spoils stacks up to 20% max health but never shrinks a bigger shield (barrier).
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * V.spoils.max), active + result.shieldGained + takeCarry(p)));
+    const spoilsMax = V.spoils.max + (rules.modifiers(p.augments).own.devourShield ? V.devourShield.shieldCapBonus : 0);
+    p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * spoilsMax), active + result.shieldGained + takeCarry(p)));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + V.spoils.ms);
   }
   return p;

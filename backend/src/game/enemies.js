@@ -199,12 +199,13 @@ function bladePoses(player,arena,now) {
     if (blade==='boomerang'&&(q.phase==='back'||q.phase==='pp')) pose.phase=q.phase;
     if (blade==='boomerang'&&q.phase==='pp'&&mod.own.ricochetBoomerang) pose.power*=V.ricochetBoomerang.power/skillDefs.boomerang.damageScale;
     if (local==='twin'&&mod.twinScale) pose.power*=mod.twinScale/skillDefs.twinBlade.damageScale;
+    if (local==='back'&&mod.own.triBladeFormation) pose.power=V.triBladeFormation.backPower;
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff','bloodMax','silentStorm'])if(q.skillState[k]===true)pose.skillState[k]=true;
       for(const k of ['halfToken','voidToken','rev','rps','sonicToken','typhoonToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
@@ -657,7 +658,11 @@ class EnemyArena {
       }
     }
     if (mod) amount=this.batch29PostCrit(e,amount,credit,attacker,mod,info,now);
-    if (info.sweep&&mod?.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=e.hpmax*V.guillotine.hpBelow) amount=Math.max(amount,e.hp);
+    if (info.sweep&&mod?.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=e.hpmax*(mod.own.executionerEye?V.executionerEye.hpBelow:V.guillotine.hpBelow)) {
+      if (mod.own.executionerEye&&e.hp>amount) this.batch33Mark(e,credit,now);
+      amount=Math.max(amount,e.hp);
+    }
+    if (info.sweep&&mod&&mod.own.executionerEye&&e.execMarkBy===credit&&e.execMarkUntil>now&&e.tier!=='boss'&&e.hp<=e.hpmax*V.executionerEye.markHpBelow) {e.execMarkUntil=0;amount=Math.max(amount,e.hp);}
     if (mod&&mod.own.oneShotDuel&&info.sword&&e.tier!=='boss') amount=Math.max(amount,e.hp);
     if (mod&&info.flags?.crit&&mod.own.critJackpot) amount=this.critJackpot(e,amount,credit,now);
     if (mod&&mod.own.delayStamp&&this.stampHit(e,amount,credit,info,now)) return amount;
@@ -703,6 +708,7 @@ class EnemyArena {
     if (mod) this.batch22Hit(e,credit,mod,info,now);
     if (mod) this.batch25Hit(e,credit,mod,info,now,amount);
     if (mod) this.batch32Hit(e,credit,mod,info,now);
+    if (this.gardens33&&this.gardens33.length&&credit) this.batch33Pool(e,amount-overkill,credit,now);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
       const nexts=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-hitAt.x,o.y-hitAt.y)<V.critChain.radius+o.r)
@@ -824,19 +830,26 @@ class EnemyArena {
         this.damageEnemy(target,amount,credit,{critRolled:true,flags:{lightning:true,aug:'overkill',fromX:e.x,fromY:e.y}},now);
       });
     }
-    if (mod && mod.chainReaction && (!generated || flags.aug==='chain1')) {
-      const second=flags.aug==='chain1',demo=mod.synergy?.demolitionist||0;
+    const chainPrev=/^chain(\d)$/.exec(flags.aug||''),chainGen=chainPrev?Number(chainPrev[1])+1:1,chainMax=mod&&mod.own.criticalMass?V.criticalMass.maxGen:2;
+    let chainOk=!!(mod&&mod.chainReaction&&(!generated||(chainPrev&&chainGen<=chainMax)));
+    if (chainOk&&chainGen>1&&mod.own.criticalMass) {
+      if (this.chainFrame!==now) {this.chainFrame=now;this.chainCount=0;}
+      chainOk=++this.chainCount<=V.criticalMass.maxPerFrame;
+    }
+    const cannon=mod&&mod.own.cannonCorpse&&!generated&&info.sword&&this.batch33Corpse(e,credit,killer,mod,info,now,r);
+    if (chainOk) {
+      const second=chainGen>1,demo=mod.synergy?.demolitionist||0;
       const dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
-      const pwr=(second?V.chainReaction.secondPower:V.chainReaction.power)*boost,rad=Math.round(V.chainReaction.radius*rScale);
+      const pwr=(chainGen>1?(mod.own.criticalMass?V.criticalMass.power:V.chainReaction.secondPower):V.chainReaction.power)*boost,rad=Math.round(V.chainReaction.radius*rScale*(chainGen>1&&mod.own.criticalMass?1+(chainGen-1)*V.criticalMass.radiusStep:1));
       const amount=Math.round(stats(killer.lv||1,killer.augments,false,killer.mode==='pvp').damage*mod.damageScale*pwr*dScale);
       if (r) r.hits.push({id:`${e.id}-chain`,x:e.x,y:e.y,damage:0,burst:'corpse'});
       for (const other of [...this.enemies]) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad+other.r) {
-        this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:second?'chain2':'chain1'}},now);
+        this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:`chain${chainGen}`}},now);
         if (demo>=4&&other.hp>0) this.applyDemoHit(other,{owner:credit},mod,now);
       }
       if (demo>=6&&killer) this.onDemoExplosion(credit,killer,mod,this.sk(this.combatState(credit,killer.lv||1)),{x:e.x,y:e.y},rad,pwr*dScale,now,second?{demoEcho:true}:null);
     }
-    if (mod && mod.corpseBomb>0 && !generated) {
+    if (mod && mod.corpseBomb>0 && !generated && !cannon) {
       // 시체 폭발: 200% of the killer's attack.
       const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
       const rad=Math.round(V.corpseBomb.radius*rScale);
@@ -901,6 +914,7 @@ class EnemyArena {
     }
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
     e.burnUntil=now+duration;e.burnBy=by;e.burnDamage=Math.max(1,damage);e.emberGen=0;
+    if (by&&e.skSlowUntil>now) this.batch33Thermal(e,by,now);
     if (!fromStatus&&by) this.batch21Status(e,{burn:true},now,by);
   }
   // A spent orb starts a shared refill timer for all missing slots.
@@ -1061,6 +1075,7 @@ class EnemyArena {
   chronoSlow(x,y,players) {
     let best=1;
     const now=this.lastTime??0;
+    if (this.gardens33) for (const z of this.gardens33) if (now<z.until&&Math.hypot(z.x-x,z.y-y)<z.r) best=Math.min(best,z.frozenSlow);
     for (const p of players) {
       const st=this.attackState.get(String(p._id));
       if (st?.sk?.synRunnersHighUntil>now) best=Math.min(best,0.45);
@@ -1822,6 +1837,7 @@ class EnemyArena {
     const damage=[];
     for(const event of result.events){
       if(event.amount>0&&this.bodyBash(players,event,now))continue;
+      if(event.amount>0){const tp=players.find(p=>String(p._id)===event.id);if(tp)this.batch33Trample(tp,this.enemies.find(x=>x.id===event.sourceId),event,now);}
       if(!(event.amount>0)||now<(this.invulnerableUntil.get(event.id)||0))continue;
       const player=players.find(p=>String(p._id)===event.id),e=this.enemies.find(e=>e.id===event.sourceId);
       if(now<(player?.invulnerableUntil||0))continue;
@@ -2002,7 +2018,7 @@ class EnemyArena {
       if (caster&&skill.reflux==='fwd') return;
       const centerY=-player.r-pose.sw_r;
       const handleAt=portion=>tipBlade&&localY>centerY+pose.sw_h*(.5-portion);
-      const tip=tipBlade&&(localY<centerY-pose.sw_h*.3||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
+      const tip=tipBlade&&(localY<centerY-pose.sw_h*(mod.own.tipMastery?0.5-V.tipMastery.tipZone:0.3)||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
       let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDamageScale('twinBlade');
@@ -2062,7 +2078,7 @@ class EnemyArena {
       if(reverseState&&!reverseState.has(blade))reverseState.set(blade,{token:null,charges:0});
       const reverse=reverseState?reverseState.get(blade):state;
       if(mod.reverse&&Number.isFinite(skill.reverseToken)&&reverse.token!==skill.reverseToken){reverse.token=skill.reverseToken;reverse.charges=V.reverse.hits;}
-      if (main && reverse.charges>0) {factor*=V.reverse.damage;reverse.charges--;}
+      if (main && reverse.charges>0) {factor*=V.reverse.damage;if (!(mod.own.refluxCyclone&&skill.whirl)) reverse.charges--;}
       factor*=berserk;
       if (brink) factor*=V.brink.damage;
       if (sword&&mod.own.gearShift&&skill.heavy===true) factor*=1+V.gearShift.damage;
@@ -2177,6 +2193,7 @@ class EnemyArena {
       }
       if (landed&&chase&&hitTarget.hp>0) this.applyStatus(hitTarget,{stun:V.relentless.stunMs},now,id,0);
       if (landed&&(prism>0||(blade==='main'&&mod.own.bloodSword))) this.batch20Landed({player,id,mod,e:hitTarget,base,now,sk:this.sk(ownerState),prism,main:blade==='main',skill,dx,dy,distance});
+      if (landed&&crit&&tip&&sword&&mod.own.tipMastery) this.batch33TipSlash(player,id,e,base,dx/distance,dy/distance,now);
       if (landed&&crit&&sword) {
         if (mod.own.critRhythmCross) this.batch24CritRhythm(ownerState,now);
         if (mod.own.bleedingEdge&&hitTarget.hp>0) this.bleed(hitTarget,id,Math.round(stats(player.lv,player.augments,false,player.mode==='pvp').damage*V.bleedingEdge.power),now,V.bleedingEdge.durationMs);
@@ -2194,7 +2211,10 @@ class EnemyArena {
         state.stormHits=0;
         this.enemies.filter(o=>o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.stormMath.radius)
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.stormMath.targets)
-          .forEach(o=>this.damageEnemy(o,Math.round(base*V.stormMath.power),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now));
+          .forEach(o=>{
+            this.damageEnemy(o,Math.round(base*V.stormMath.power),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
+            if (mod.own.thunderLedger) {o.ledgerBy=id;o.ledgerUntil=now+V.thunderLedger.markMs;}
+          });
       }
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       const weightPush=mod.knockback&&now>=(e.weightReadyAt??0)&&!(skill.thrust&&(mod.own.thrustPierce||mod.own.pierceLance||mod.own.stakePin));
@@ -2208,6 +2228,7 @@ class EnemyArena {
       }
       if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0) {this.batch21Confuse(e,mod,now);this.batch30Whirl(e,player,id,mod,ownerState,skill,now);}
       if (landed) this.bladeHooks(e,blade,main,id,mod,ownerState,base,now,{pose,dx:dx/distance,dy:dy/distance});
+      if (landed&&sword&&mod.own.triBladeFormation&&e.hp>0) this.batch33Tri(e,blade,id,mod,base,now);
       if (landed&&sword&&mod.own.splitClones&&!local.startsWith('sk-splitClone-')) this.splitClone(ownerState,e,now);
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {
         const impact=landed&&mod.own.reverseKnockStun;
@@ -2271,6 +2292,7 @@ class EnemyArena {
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.lightning.radius)
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.lightning.targets);
         for (const o of targets) this.damageEnemy(o,Math.max(1,Math.round(base*V.lightning.power)),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
+        if (mod.own.thunderLedger) state.stormHits+=targets.length;
       }
       if (caster && mod.quake && skill.giant && tip) {
         this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,damage:0,shockwave:true});
@@ -2434,7 +2456,12 @@ class EnemyArena {
         }
         if (!hitShot) continue;
         if (s.batable) {this.batShot(s,id,player,base,now);continue;}
-        if (orb>=0) {this.swatShot(s,id,player,mod,base,now);this.popOrb(state,orbs,orb,now);break;}
+        if (orb>=0) {
+          this.swatShot(s,id,player,mod,base,now);
+          if (mod.own.reflectOrbs&&mod.parry&&s.owner==='player') s.damage=Math.round(s.damage*(1+V.reflectOrbs.bonusPower));
+          else this.popOrb(state,orbs,orb,now);
+          break;
+        }
         if (whirling&&!sturdy) {this.batch30Reflect(s,id,base,now);continue;}
         if (windbreak&&!sturdy) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
         if (orb<0&&mod.own.reflexSplit&&!sturdy) {this.reflexShot(s,id,base,now);if (mod.own.bladeCloneBug||mod.own.shotAbsorbBlade) this.shotCut(state,mod);continue;}
@@ -2610,6 +2637,10 @@ class EnemyArena {
     return Math.round((player.hpmax||100)*rate*Math.min(seconds,5));
   }
   burst(player,state,mod,base,burst,now) {
+    if (burst&&burst.kind==='harvestBlast') {
+      if (Number.isFinite(burst.x)&&Number.isFinite(burst.y)) this.batch33Harvest(player,mod,burst,now);
+      return;
+    }
     const spec=BURSTS[burst&&burst.kind];
     if (!spec || !Number.isFinite(burst.x) || !Number.isFinite(burst.y)) return;
     const source=burst.source;
@@ -2716,7 +2747,7 @@ class EnemyArena {
     active('burn',e.burnUntil);
     active('overheat',e.overheated?e.burnUntil:0);
     active('bleed',e.bleedUntil);
-    active('vulnerable',e.exposeUntil,e.exposedUntil,e.vulnerableUntil,e.dominatedUntil,e.clashUntil,e.superconductUntil,e.vacuumUntil,e.sweptUntil,e.hookedUntil,e.absZeroUntil,e.riposteMarkUntil);
+    active('vulnerable',e.exposeUntil,e.exposedUntil,e.vulnerableUntil,e.dominatedUntil,e.clashUntil,e.superconductUntil,e.vacuumUntil,e.sweptUntil,e.hookedUntil,e.absZeroUntil,e.riposteMarkUntil,e.execMarkUntil);
     active('shock',e.shockUntil);
     active('shrink',e.shrinkUntil,e.anomalyShrinkUntil);
     active('silence',e.silenceCd);
@@ -2792,6 +2823,7 @@ require('./batch29').install(EnemyArena);
 require('./batch30').install(EnemyArena,SERVER_ONLY);
 require('./batch31').install(EnemyArena,SERVER_ONLY);
 require('./batch32').install(EnemyArena,SERVER_ONLY);
+require('./batch33').install(EnemyArena,SERVER_ONLY);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

@@ -327,6 +327,7 @@ export function applyBookResult(player,result,now){
   if(f.nebula)b.nebulaUntil=now+f.nebula;
   if(f.windPath)b.windPathUntil=now+f.windPath;
   if(f.umbrellaSpin)b.buffs.push({spin:1+V.underUmbrella.spin,until:now+f.umbrellaSpin});
+  if(f.counterSpin)b.buffs.push({spin:V.counterRhythm.spin,until:now+f.counterSpin});
   if(f.giantExtend&&now<(s.until.giant||0))s.until.giant+=f.giantExtend;
   if(f.stopAccel&&now<(s.until.accel||0))s.until.accel=now;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.

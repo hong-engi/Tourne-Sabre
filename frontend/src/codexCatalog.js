@@ -114,7 +114,7 @@ function catalog(r){
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
         group:TIER_NAMES[a.tier]+' 증강',
-        meta:[synMeta,a.code,a.requiresAll?'필요: '+a.requiresAll.map(abilityName).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(abilityName).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(augmentName).join(' 또는 '):''].filter(Boolean).join(' · '),
+        meta:[synMeta,a.code,a.requiresAll?'필요: '+a.requiresAll.map(abilityName).join(' + '):a.requires?'필요: '+[].concat(a.requires).map(abilityName).join(' 또는 '):'',a.needsAugment?'필요: '+[].concat(a.needsAugment).map(augmentName).join(' 또는 '):'',a.needsAll?'필요: '+a.needsAll.map((id,i,list)=>{const n=augmentName(id);return i<list.length-1?n+((n.charCodeAt(n.length-1)-0xAC00)%28?'과':'와'):n;}).join(' ')+' 보유':''].filter(Boolean).join(' · '),
         description:a.description};
     }));
 }

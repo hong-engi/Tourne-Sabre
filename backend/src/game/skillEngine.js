@@ -158,6 +158,7 @@ const methods={
     this.batch30Cast(ctx,spellId);
     this.batch31Cast(ctx,spellId);
     this.batch32Cast(ctx,spellId);
+    this.batch33Cast(ctx,spellId);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -624,17 +625,21 @@ const methods={
         for(const target of targets)target.seal={by:id,until:now+V.bloodSeal.durationMs,need:1,hits:0,power:V.bloodSeal.power,base,heal:V.bloodSeal.heal};
       }
     }
-    timed('sanctuary',V.sanctuary.intervalMs,ctx=>this.applyFx(ctx,'sanctuary',{t:'sanctum',r:V.sanctuary.radius,ms:V.sanctuary.durationMs,heal:V.sanctuary.heal,dr:V.sanctuary.damageCut}));
+    const sanctuaryFx=ctx=>this.applyFx(ctx,'sanctuary',{t:'sanctum',r:V.sanctuary.radius,ms:V.sanctuary.durationMs,heal:V.sanctuary.heal,dr:V.sanctuary.damageCut});
+    const gardenFx=ctx=>{
+      const z=this.addZone(ctx,'timeGarden',own.frozenGarden?{...V.timeGarden.zone,status:null}:V.timeGarden.zone);
+      if (own.frozenGarden&&z) this.batch33Garden(z);
+      sk.flags.garden={x:p.x,y:p.y,r:V.timeGarden.zone.r,ms:V.timeGarden.zone.last};
+    };
+    if (!own.sereneYard) timed('sanctuary',V.sanctuary.intervalMs,sanctuaryFx);
     aimed('bladeRain',V.bladeRain.intervalMs,V.bladeRain.range,ctx=>this.addZone(ctx,'bladeRain',V.bladeRain.zone));
     if (!own.gravityTarget) aimed('gravityWell',V.gravityWell.intervalMs,V.gravityWell.range,ctx=>{
       this.addZone(ctx,'gravityWell',V.gravityWell.well);
       this.addZone(ctx,'gravityWell',V.gravityWell.blast);
     });
     aimed('execCircle',V.execCircle.intervalMs,V.execCircle.range,ctx=>this.batch32Exec(ctx));
-    timed('timeGarden',V.timeGarden.intervalMs,ctx=>{
-      this.addZone(ctx,'timeGarden',V.timeGarden.zone);
-      sk.flags.garden={x:p.x,y:p.y,r:V.timeGarden.zone.r,ms:V.timeGarden.zone.last};
-    });
+    if (!own.sereneYard) timed('timeGarden',own.frozenGarden?V.frozenGarden.intervalMs:V.timeGarden.intervalMs,gardenFx);
+    this.batch33Periodic(p,id,sk,mod,now,{timed,sanctuaryFx,gardenFx});
     timed('warBanner',V.warBanner.intervalMs,ctx=>{
       this.applyFx(ctx,'warBanner',{t:'banner',r:V.warBanner.radius,ms:V.warBanner.durationMs,dmg:V.warBanner.damage});
       sk.flags.banner={x:p.x,y:p.y,r:V.warBanner.radius,ms:V.warBanner.durationMs};
@@ -1114,6 +1119,7 @@ const methods={
       const owner=byId.get(z.owner);
       if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push({...z,id:`z-${++this.sequence}`,tag:'sawKing',flight:null,r:V.xQ10.radius,power:V.xQ10.power,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()});
       if(owner)this.batch25SawEnd(z,owner,now);
+      if(owner&&modifiers(owner.augments).own.sawChainBurst)this.batch33SawBurst(z,owner,now);
     }
     this.batch22Expire(byId,now);
     this.zones=this.zones.filter(z=>!expired(z));
@@ -1212,6 +1218,7 @@ const methods={
     this.batch30Tick(players,now,dt);
     this.batch31Tick(now);
     this.batch32Tick(players,now,dt);
+    this.batch33Tick(players,now);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -1221,7 +1228,7 @@ const methods={
       const other=this.enemies.find(x=>x!==e&&x.hp>0&&x.parentId!==e.parentId&&x.id!==e.parentId&&x.parentId!==e.id&&near(x,e)<(x.r||20)+(e.r||20)+4);
       if (!other) continue;
       wp.used=true;
-      for (const t of [e,other]) this.damageEnemy(t,Math.max(1,Math.round(wp.base*V.wallImpact.power)),wp.owner,{flags:{aug:'wallImpact',fromX:e.x,fromY:e.y}},now);
+      for (const t of [e,other]) this.damageEnemy(t,Math.max(1,Math.round(wp.base*(wp.power||V.wallImpact.power))),wp.owner,{flags:{aug:wp.aug||'wallImpact',fromX:e.x,fromY:e.y}},now);
     }
     const netGroups=new Map();
     for(const w of this.walls){
@@ -1408,6 +1415,7 @@ const methods={
         const domTier=mod&&mod.synergy&&mod.synergy.dominator||0,domCtrl=(domTier>=2?(mod.controlScale||1):1)*(1+(mod?.cartoonKnockback||0));
         if(z.pushSide){const ax=Math.cos(z.angle),ay=Math.sin(z.angle),side=Math.sign((e.x-z.x)*-ay+(e.y-z.y)*ax)||1;dx=ax*.45-ay*side*.9;dy=ay*.45+ax*side*.9;}e.pushVx=(e.pushVx||0)+dx*z.push*domCtrl/mass;e.pushVy=(e.pushVy||0)+dy*z.push*domCtrl/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
         if(domTier>=4)e.dominatedUntil=Math.max(e.dominatedUntil||0,now+1750);
+        if(z.collide&&!e.wallPush)e.wallPush={owner:z.owner,until:now+V.wallImpact.windowMs,base:z.base,used:false,power:V.tempestEye.collidePower,aug:'tempestEye'};
         if(z.windKnock)e.windKnock={by:z.owner,until:now+900,done:false,base:z.base};
         // 균형: a push arms the next sword hit just like a pull does.
         if(sk)sk.balanceReady=true;}
@@ -1492,6 +1500,7 @@ const methods={
       ccEnd=Math.max(ccEnd,now+dur);
     }
     if (domTier>=4&&ccEnd>now) e.dominatedUntil=Math.max(e.dominatedUntil||0,ccEnd+1500);
+    if (st.slow&&mod&&mod.own.thermalShock) this.batch33Thermal(e,by,now);
     if (st.burn) {
       const dmg=Math.max(1,Math.round(base*st.burn[0]));
       // Burns keep their own duration (burn:[power,ms]); 3s when none is given.
@@ -1604,7 +1613,8 @@ const methods={
       for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,p)<z.r) dr=1-(1-dr)*(1-z.sanctum.dr);
       // 반격: every 5s a hit lands at half strength and opens a 1s +200% window.
       if (mod.riposte&&amount>0&&now>=(state.riposteAt||0)) {
-        dr=1-(1-dr)*V.riposte.taken;state.riposteAt=now+V.riposte.cooldownMs;state.riposteUntil=now+V.riposte.windowMs;
+        dr=1-(1-dr)*V.riposte.taken;state.riposteAt=now+(own.counterRhythm?V.counterRhythm.cooldownMs:V.riposte.cooldownMs);state.riposteUntil=now+V.riposte.windowMs;
+        if (own.counterRhythm) sk.flags.counterSpin=V.riposte.windowMs;
         if (own.markedRiposte) this.batch26Mark(p,id,ev,now);
       }
       // 보복 포화 (thornCloak): every 3s one hit is cut by 90% and lobs a blade at every nearby enemy.
@@ -1622,7 +1632,7 @@ const methods={
       // No cap on damage reduction: reductions multiply, so dr stays below 100%.
       dr=Math.min(1,dr);
       amount=amount*(1-dr);
-      if (own.toughen&&this.icd(sk,'toughen',V.toughen.intervalMs,now)) sk.toughUntil=now+V.toughen.durationMs;
+      if (own.toughen&&this.icd(sk,'toughen',own.counterRhythm?V.counterRhythm.cooldownMs:V.toughen.intervalMs,now)) sk.toughUntil=now+V.toughen.durationMs;
       amount=Math.round(amount);
       this.batch26Roar(p,id,sk,mod,amount,now);
       if (own.lifeLink&&amount>0) amount-=this.linkShare(p,id,sk,amount,now);
@@ -1674,6 +1684,8 @@ const methods={
         amount=Math.max(0,(p.hp||1)-target);
       } else if (lethal&&own.guardianSpirit&&this.batch30Spirit(p,id,sk,now)) {
         amount=0;
+      } else if (lethal&&own.kingOfBrink&&this.batch33Brink(p,id,sk,h,now)) {
+        amount=Math.max(0,(p.hp||1)-1);
       }
       if (oathBlock>0&&own.oathReturn) {sk.oathBlocked=(sk.oathBlocked||0)+oathBlock;sk.oathReturnUntil=sk.undyingUntil;}
       if (shield>0&&amount>0) {sk.absorbed=(sk.absorbed||0)+Math.round(amount*rules.incomingDamageScale(p));this.onResolveBlock(id,sk,mod,now);}
@@ -1789,7 +1801,16 @@ const methods={
     // 박자 걷기: every sword hit deals +50% for 1.5s after casting dash.
     if (sk.beat&&now<sk.beat.until) factor+=sk.beat.power;
     // 연쇄 돌입: a dash that connects comes straight back (once per 4s).
-    if (own.chainRush&&ctx.main&&ctx.skill.dash&&this.icd(sk,'chainRush',V.chainRush.intervalMs,now)) sk.refunds.push({id:'dash',ms:V.chainRush.refundMs});
+    if (own.chainRush&&ctx.main&&ctx.skill.dash) {
+      if (own.endlessRush&&now<(sk.rushUntil||0)) factor*=1+(sk.rushStacks||0)*V.endlessRush.damage;
+      if (this.icd(sk,'chainRush',own.endlessRush?V.endlessRush.intervalMs:V.chainRush.intervalMs,now)) {
+        sk.refunds.push({id:'dash',ms:V.chainRush.refundMs});
+        if (own.endlessRush) {
+          sk.rushStacks=Math.min(V.endlessRush.maxStacks,(now<(sk.rushUntil||0)?sk.rushStacks||0:0)+1);
+          sk.rushUntil=now+V.endlessRush.windowMs;
+        }
+      }
+    }
     // weakSpot's crit chance joins the shared crit roll in enemies.js attack().
     if (own.balance&&sk.balanceReady&&this.icd(sk,'balance',V.balance.intervalMs,now)) {sk.balanceReady=false;ctx.extra+=V.balance.power;}
     if (own.healToHarm&&now<(sk.harmUntil||0)) factor*=V.healToHarm.damage;
@@ -1843,6 +1864,7 @@ const methods={
     factor*=this.batch30Strike(player,sk,mod,e,ctx,now);
     factor*=this.batch31Strike(player,sk,mod,e,ctx,now);
     factor*=this.batch32Strike(player,sk,mod,e,ctx,now);
+    factor*=this.batch33Strike(player,sk,mod,e,ctx,now);
     if (own.comboRhythm&&ctx.main) {
       const seen=sk.rhythmAt||(sk.rhythmAt=new Map()),last=seen.get(e.id);
       if (last!==undefined&&now-last<=V.comboRhythm.windowMs) sk.flags.rhythm=(sk.flags.rhythm||0)+1;

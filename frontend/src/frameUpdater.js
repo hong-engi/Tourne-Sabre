@@ -298,9 +298,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       const step=Math.min(gap-reach*.9,orb.pullSpeed*dt);
       orb.x+=(me.pos.x-orb.x)/gap*step;orb.y+=(me.pos.y-orb.y)/gap*step;orb.pulled=true;
     }
-    const touching=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=reach||
+    const bodyTouch=Math.hypot(orb.x-me.pos.x,orb.y-me.pos.y)<=reach;
+    const touching=bodyTouch||
       (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:orb.x,y:orb.y,r:orb.r||6})));
     if(touching){
+      if(!bodyTouch&&mod.own.harvestFestival&&!orb.heal)me.skills.bursts.push({kind:'harvestBlast',x:orb.x,y:orb.y});
       takeOrb(orb);
     }
   }
@@ -309,9 +311,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     // 경험의 향기: crystals within three times the pickup reach fly to the player.
     const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=(me.r+row.r)*CRYSTAL_REACH;
     if(magnet&&gap>reach&&gap<=reach*SCENT_PULL_MULTIPLIER){const step=Math.min(gap-reach*.9,640*dt);row.x+=(me.pos.x-row.x)/gap*step;row.y+=(me.pos.y-row.y)/gap*step;}
-    const touching=Math.hypot(row.x-me.pos.x,row.y-me.pos.y)<=reach||
+    const bodyTouch=Math.hypot(row.x-me.pos.x,row.y-me.pos.y)<=reach;
+    const touching=bodyTouch||
       (harvest&&me.blades.some(b=>bladeTouches(b,me.pos,me.r,{x:row.x,y:row.y,r:row.r})));
     if(touching&&!map.pendingItems.has(row._id)){
+      if(!bodyTouch&&mod.own.harvestFestival)me.skills.bursts.push({kind:'harvestBlast',x:row.x,y:row.y});
       const item=Item.schemaItem(row);
       const xp=item.xp;addEffect('pickup',item.pos,`+${xp} XP`);
       item.init(Item.randomItem().pos);gainXp(me,xp);map.ate(item,me);
