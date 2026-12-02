@@ -10,7 +10,7 @@ import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {LabIconButton, LabNameEditor, LabNavigation, LabSearch, LabToggle} from './LabControls';
-import CodexLab from './CodexLab';
+import CodexLab, {DescriptionEditor} from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
 import PlayerLab from './PlayerLab';
 import {groupEnemies, themeOf, themeTitle} from './enemyThemes';
@@ -32,13 +32,13 @@ export const sectionFromUrl=(search,devTools=FEEDBACK_ENABLED)=>{
 };
 export const labGroup=t=>LEGACY.has(t.type)?'legacy':t.tier;
 const enemyName=type=>ENEMY_NAMES[type]||type;
-export function filterTypes(types,filter,notes,query,nameOf=enemyName){
+export function filterTypes(types,filter,notes,query,nameOf=enemyName,summaryOf=type=>ENEMY_SUMMARY[type]){
   const q=query.trim().toLowerCase();
   return types.filter(t=>{
     if(filter==='noted'&&!notes[t.type])return false;
     if(!['all','noted'].includes(filter)&&labGroup(t)!==filter)return false;
     if(!q)return true;
-    return [t.type,nameOf(t.type),ENEMY_SUMMARY[t.type],notes[t.type]?.text].some(s=>s&&s.toLowerCase().includes(q));
+    return [t.type,nameOf(t.type),summaryOf(t.type),notes[t.type]?.text].some(s=>s&&s.toLowerCase().includes(q));
   });
 }
 
@@ -171,6 +171,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const [section,setSection]=useState(()=>sectionFromUrl(window.location.search,devTools));
   const [types,setTypes]=useState([]);
   const [names,setNames]=useState({});
+  const [summaries,setSummaries]=useState({});
   const [notes,setNotes]=useState({});
   const [filter,setFilter]=useState('all');
   const [query,setQuery]=useState('');
@@ -304,7 +305,8 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   };
 
   const nameOf=useCallback(type=>names[`enemy:${type}`]||enemyName(type),[names]);
-  const filtered=useMemo(()=>filterTypes(types,filter,notes,query,nameOf),[types,filter,notes,query,nameOf]);
+  const summaryOf=useCallback(type=>summaries[type]??ENEMY_SUMMARY[type],[summaries]);
+  const filtered=useMemo(()=>filterTypes(types,filter,notes,query,nameOf,summaryOf),[types,filter,notes,query,nameOf,summaryOf]);
   const groups=useMemo(()=>byTheme?groupEnemies(filtered,nameOf):[{key:'all',items:filtered}],[byTheme,filtered,nameOf]);
   const shown=useMemo(()=>groups.flatMap(g=>g.items),[groups]);
   const changeSort=v=>{setByTheme(v);try{localStorage.setItem('enemyLabSort',v?'theme':'list');}catch{}};
@@ -343,6 +345,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     if(!res.ok)throw new Error('save failed');
     const saved=await res.json();
     setNames(items=>({...items,[`${saved.section}:${saved.id}`]:saved.name}));
+  },[]);
+  const saveSummary=useCallback(async(type,text)=>{
+    const res=await fetch(`${API}/description/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,section:'enemy'})});
+    if(!res.ok)throw new Error('save failed');
+    const saved=await res.json();
+    setSummaries(items=>({...items,[saved.id]:saved.description}));
   },[]);
   const saveEnemyStat=useCallback(async(type,key,value)=>{
     const res=await fetch(`${API}/types/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value})});
@@ -409,7 +417,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               {note&&<i className="lab-dot" title="메모 있음"/>}
               <span className={`lab-tier ${labGroup(t)}`}>{TIERS.find(x=>x[0]===labGroup(t))?.[1]}</span>
             </span>
-            <span className="lab-card-sub">{ENEMY_SUMMARY[t.type]}</span>
+            <span className="lab-card-sub">{summaryOf(t.type)}</span>
           </button>
         </li>;
       })}
@@ -457,7 +465,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
           </div>}
         </LabStage>
         <aside className="lab-sidebar">
-          <p className="lab-summary">{ENEMY_SUMMARY[current.type]}</p>
+          {devTools?<DescriptionEditor key={current.type} item={{description:summaryOf(current.type)||''}} onSave={(_,text)=>saveSummary(current.type,text)}/>:<p className="lab-summary">{summaryOf(current.type)}</p>}
           {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
             <ul>
               {BOSS_PATTERNS[current.type].map(p=><li key={p.name}><b>{p.name}</b><p>{p.desc}</p></li>)}

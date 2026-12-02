@@ -391,24 +391,28 @@ function writeEntryText(entry,field,value) {
   const {file,src}=entry;
   fs.writeFileSync(file,src.slice(0,text.at)+quoteText(value)+src.slice(text.at+text.literal.length));
 }
-function writeDescription(id,{text='',section,name=''}={},files=DESCRIPTION_FILES) {
+function writeEnemyText(table,type,value,enemyFile) {
+  enemySpecIndex(type);
+  const src=fs.readFileSync(enemyFile,'utf8');
+  const head=new RegExp(`\\b${table}\\s*=\\s*\\{`).exec(src);
+  if (!head) throw new Error(`missing ${table}`);
+  const start=head.index+head[0].length-1,end=matchClose(src,start);
+  const entry={file:enemyFile,src,start,end};
+  if (entryText(entry,type)) writeEntryText(entry,type,value);
+  else fs.writeFileSync(enemyFile,src.slice(0,start+1)+`\n  ${type}:${quoteText(value)},`+src.slice(start+1));
+}
+function writeDescription(id,{text='',section,name=''}={},files=DESCRIPTION_FILES,enemyFile=ENEMY_NAMES_FILE) {
   const clean=String(text).replace(/\r\n?/g,'\n').trim().slice(0,2000);
   if (!clean) throw new Error('empty description');
-  writeEntryText(findEntry(id,{section,name},files),'description',clean);
+  if (section==='enemy') writeEnemyText('ENEMY_SUMMARY',id,clean,enemyFile);
+  else writeEntryText(findEntry(id,{section,name},files),'description',clean);
   return {id,description:clean};
 }
 function writeName(section,id,{name}={},files=DESCRIPTION_FILES,enemyFile=ENEMY_NAMES_FILE) {
   const clean=typeof name==='string'?name.trim():'';
   if (!clean||/[\x00-\x1f\x7f\u2028\u2029]/.test(clean)) throw new Error('invalid name');
   if (section==='enemy') {
-    enemySpecIndex(id);
-    const src=fs.readFileSync(enemyFile,'utf8');
-    const head=/\bENEMY_NAMES\s*=\s*\{/.exec(src);
-    if (!head) throw new Error('missing ENEMY_NAMES');
-    const start=head.index+head[0].length-1,end=matchClose(src,start);
-    const entry={file:enemyFile,src,start,end};
-    if (entryText(entry,id)) writeEntryText(entry,id,clean);
-    else fs.writeFileSync(enemyFile,src.slice(0,start+1)+`\n  ${id}:${quoteText(clean)},`+src.slice(start+1));
+    writeEnemyText('ENEMY_NAMES',id,clean,enemyFile);
   } else {
     if (!Object.hasOwn(ENTRY_BLOCKS,section)) throw new Error(`unknown codex section ${section}`);
     if (section==='augment'&&id.startsWith(rules.LEARN_PREFIX)) {

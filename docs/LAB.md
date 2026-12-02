@@ -41,7 +41,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 - Player: `GET /player`, `PUT /player` (body `{key, value}`) reads/writes `PLAYER_BASE` in `frontend/src/gameRules.js`.
 - Codex: `POST /codex/:id/step` (body: knight pose, `poses`, `bursts`, `skillState`, `hp`, `setup`, `spellCasts`), `POST /codex/:id/reset`, `GET /feedback`, `PUT /feedback/:id`.
 - Names: `PUT /name/:section/:id` (body `{name}`) saves the display name to `enemyNames.js`, `gameRules.js`, or `skillBook.js`.
-- Tooltip: `PUT /description/:id` (body `{text, section}`) rewrites the description in `gameRules.js` or `skillBook.js`. The section disambiguates IDs such as `reverse`.
+- Tooltip: `PUT /description/:id` (body `{text, section}`) rewrites the description in `gameRules.js` or `skillBook.js`. The section disambiguates IDs such as `reverse`; `section: 'enemy'` rewrites the monster's `ENEMY_SUMMARY` line in `enemyNames.js`.
 - Ideas: `GET /ideas`, `POST /ideas` (body `{tab, text}`).
 - Augment drafts: `GET /augment-ideas`, `PUT /augment-ideas/:id` (body: any of `effect`, `feedback`, `tier`, `status`, `reviewed`).
 - `POST /augment-ideas/delete` (body `{ids}`) removes drafts and returns `{removed}`; `POST /augment-ideas/restore` (body `{removed}`) puts them back.
@@ -85,7 +85,7 @@ Some effects only appear under a condition. `scenarioFor` builds that condition 
 
 In the local Lab, open a monster, skill, spell, or augment and click the pencil next to its name. Press Enter or click **이름 저장** to save, and press Esc to cancel. The new name is saved in the game source. A legacy skill acquisition card (`learn_…`) shares its name with the skill it grants.
 
-Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened skill/spell/augment, click the description in the side panel to edit it. Shift+Enter inserts a line break, and Enter saves the text with its line breaks in the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities). Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
+Turning off 실제 예시 also hides the 훈련장 상황 and 통계 panels. In an opened monster, click its summary in the side panel to edit `ENEMY_SUMMARY` the same way. In an opened skill/spell/augment, click the description in the side panel to edit it. Shift+Enter inserts a line break, and Enter saves the text with its line breaks in the source literal (`gameRules.js` for augments and classic spells/skills, `skillBook.js` for the newer abilities). Esc cancels. These are the user's own edits: keep them, follow them when touching that item, and include them in commits.
 
 ## Editing coefficients
 
