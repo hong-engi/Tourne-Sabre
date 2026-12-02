@@ -26,7 +26,7 @@ function hit(o){o.t='hit';return o;}
 const NEW_SKILLS = [
   // Q: precise strikes
   {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,duration:0,stunMs:1000,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'가까운 적을 향해 X자 검흔을 긋습니다. 각 줄은 공격력의 110% 피해를 주고, 교차점에서 두 줄을 맞은 적은 1초 기절합니다.',
-    fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:45*R,power:1.1})]},
+    fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검마다 공격력의 50% 피해를 주고 적을 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
   {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 0.6초 동안 준비한 뒤 앞쪽을 크게 벱니다. 공격력의 500% 피해, 맞은 적은 3초 기절합니다.',
@@ -404,7 +404,7 @@ function clone(o){return JSON.parse(JSON.stringify(o));}
 // Exclusive augments that reshape a skill from their own coefficients, so Lab edits take effect.
 const SPEC_TUNE={
   crossStar(spec,v){
-    [0,90].forEach(function(deg){spec.fx.push(hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:280,w:60,angle:deg*R,power:v.power,tag:'star'}));});
+    [0,90].forEach(function(deg){spec.fx.push(hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:deg*R,power:v.power,tag:'star'}));});
   },
   // 마지막 바늘 patches the tag 'needle4', so the final needle keeps that tag.
   needleScatter(spec,v){
