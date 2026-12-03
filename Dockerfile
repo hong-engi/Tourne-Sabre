@@ -14,7 +14,9 @@ COPY backend/package.json backend/package-lock.json ./backend/
 RUN npm ci --prefix backend --omit=dev
 
 COPY backend/src ./backend/src
-COPY frontend/src/gameRules.js frontend/src/bodyPhysics.js frontend/src/hazardGeometry.js frontend/src/skillBook.js frontend/src/synergies.js ./frontend/src/
+# The backend requires shared modules from frontend/src; a missing one crashes
+# startup and Render silently keeps serving the previous deploy.
+COPY frontend/src/*.js frontend/src/*.json ./frontend/src/
 COPY --from=frontend-build /app/frontend/build ./frontend/build
 COPY ENEMY_NOTES.json ./ENEMY_NOTES.json
 
