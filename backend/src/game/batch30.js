@@ -8,25 +8,16 @@ const H=p=>p.hpmax||100;
 const SERVER_KEYS=['finaleUsed','vortexUntil','vortexBy','dizzyUntil','dizzyBy'];
 const regular=e=>!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
 
-// Distinct skills cast inside the window since this key last fired.
-function chainFull(sk,key,v,now){
-  const mark=sk.chain29||(sk.chain29={}),from=Math.max(now-v.windowMs,mark[key]||-Infinity),seen=new Set();
-  for (const c of sk.casts) if (c.at>from) seen.add(c.id);
-  if (seen.size<v.skills) return false;
-  mark[key]=now;
-  return true;
-}
 
 const methods={
   batch30Bonus(sk,mod,skill,recast,copy,source,now){
     if (!mod.own.skillChainBurst||recast||copy||source||!QWER.has(skill)) return 0;
-    return chainFull(sk,'burst',V.skillChainBurst,now)?V.skillChainBurst.damage-1:0;
+    return this.rotationStep(sk,'skillChainBurst',skill,V.skillChainBurst.skills)?V.skillChainBurst.damage-1:0;
   },
   batch30Cast(ctx,skill){
     const {mod,sk,now,id,player}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
-    if (own.reverseChainReset&&QWER.has(skill)&&now>=(sk.icd.reverseChainReset||0)&&chainFull(sk,'reset',V.reverseChainReset,now)) {
-      sk.icd.reverseChainReset=now+V.reverseChainReset.intervalMs;
+    if (own.reverseChainReset&&QWER.has(skill)&&this.rotationStep(sk,'reverseChainReset',skill,V.reverseChainReset.skills)) {
       this.freeCast(ctx,skill);
     }
     if (skill==='reverse'&&own.reverseRewind) {

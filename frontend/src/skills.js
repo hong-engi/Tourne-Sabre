@@ -93,6 +93,13 @@ function curveDashStep(d,facing,dt) {
   d.dir={x:Math.cos(cur+turn),y:Math.sin(cur+turn)};
   d.angle=angleFacing(d.dir);
 }
+// 고속도로 돌진 steers only slowly toward the move input, so the charge bends like a rolling snowball.
+function highwayTurnStep(d,facing,dt) {
+  const cur=Math.atan2(d.dir.y,d.dir.x),diff=Math.atan2(facing.y,facing.x)-cur;
+  const turn=Math.max(-V.highwayDash.turnRate*dt,Math.min(V.highwayDash.turnRate*dt,Math.atan2(Math.sin(diff),Math.cos(diff))));
+  d.dir={x:Math.cos(cur+turn),y:Math.sin(cur+turn)};
+  d.angle=angleFacing(d.dir);
+}
 export function createSkills() {
   return {direction:1,facing:{x:0,y:-1},cooldowns:{},until:{},charges:1,reverseToken:0,pursuitUntil:0,thrustAngle:0,castAt:{},
     spellCooldowns:{},spellUntil:{},topCharge:0,bloodlust:[],clones:[],cloneSeq:0,orbAngle:0,bursts:[],events:[],
@@ -1112,7 +1119,8 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
       player.pos.x+=s.dash.dir.x*(travel-s.dash.done);player.pos.y+=s.dash.dir.y*(travel-s.dash.done);
     }
     s.dash.done=travel;
-    if (mod.own.curveDash&&s.facing) curveDashStep(s.dash,s.facing,dt);
+    if (mod.own.highwayDash&&s.facing) highwayTurnStep(s.dash,s.facing,dt);
+    else if (mod.own.curveDash&&s.facing) curveDashStep(s.dash,s.facing,dt);
     if (player.bound) player.bound();
     player.sw_angle=s.dash.angle+s.direction*dash.sweepHalfAngle*(1-2*t);
     player.sw_r+=dash.lungeReach*Math.sin(t*Math.PI);

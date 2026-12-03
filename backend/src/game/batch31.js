@@ -66,8 +66,8 @@ const methods={
       }
     }
     if (skill==='dash'&&own.windPath) {
-      const v=V.windPath,d=def('dash');
-      add('windPath',{shape:'line',at:'origin',len:Math.round(d.distance*mod.momentum),w:v.width,delay:d.duration,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'windPath'});
+      const v=V.windPath;
+      this.dashPathAt(ctx,(c,len)=>this.addZone(c,'windPath',{shape:'line',at:'origin',len,w:v.width,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'windPath'},{aug:true}));
     }
   },
   // 벼락의 시대: sword hits charge an enemy; the fifth charge calls down a forking bolt.

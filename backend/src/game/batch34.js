@@ -28,6 +28,26 @@ const methods={
     e.dashMarkUntil=0;
     ctx.after.push(()=>{if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{aug:'dashMark',crit:true}},now);});
   },
+  // Dash trail augments are laid once the dash lands, from the start to where the knight
+  // really stopped, so steered and highway dashes leave the trail on the road they took.
+  dashPathAt(ctx,run){
+    const own=ctx.mod.own,dash=rules.SKILLS.find(s=>s.id==='dash'),from={x:ctx.origin.x,y:ctx.origin.y},sk=ctx.sk;
+    let ms=dash.duration;
+    if (own.highwayDash) {
+      const v=V.highwayDash;
+      ms=Math.max(ms,Math.round(rules.dashReach(from.x,from.y,ctx.dx,ctx.dy,this.mode,v.maxDistance)/v.speed*1000));
+    }
+    (sk.later||(sk.later=[])).push({at:ctx.now+ms+60,run:t=>{
+      const p=this.playerInfo.get(ctx.id)||ctx.player,ex=p.x-from.x,ey=p.y-from.y,len=Math.hypot(ex,ey);
+      const dx=len>1?ex/len:ctx.dx,dy=len>1?ey/len:ctx.dy;
+      run(Object.assign({},ctx,{now:t,origin:from,pos:{x:p.x,y:p.y},dx,dy}),Math.max(40,Math.round(len)));
+    }});
+  },
+  // 분신 돌격대: the other five 60° headings each get a clone dash of the same reach.
+  dashSquadCast(ctx){
+    const v=V.dashSquad,dash=rules.SKILLS.find(s=>s.id==='dash'),len=Math.round(dash.distance*ctx.mod.momentum+dash.lungeReach);
+    for (let k=1;k<=v.clones;k++) this.addZone(ctx,'dashSquad',{shape:'line',at:'origin',angle:k*TAU/(v.clones+1),len,w:v.width,delay:120,power:v.power,last:dash.duration,tag:'squad'},{aug:true});
+  },
   toyRelease(e){
     if (e) {e.tether=null;e.tetherBy=null;}
   },

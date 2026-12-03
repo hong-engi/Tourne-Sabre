@@ -120,7 +120,11 @@ const methods={
       if (own.timeLoop) {
         const v=V.timeLoop;
         if (now>=m.histAt) {m.histAt=now+200;m.hist.push({x:p.x,y:p.y,hp:p.hp,at:now});m.hist=m.hist.filter(h=>now-h.at<=800);}
-        if (p.hp<m.hp-.5&&!(m.loop&&now<m.loop.until)&&m.hist.length) {
+        if (m.loop&&now>=m.loop.until) {
+          const l=m.loop;m.loop=null;
+          if (l.hp>p.hp+.5&&now>=(m.loopReadyAt||0)) {m.loopReadyAt=now+v.intervalMs;sk.pendingHeal=(sk.pendingHeal||0)+Math.round(l.hp-p.hp);}
+        }
+        if (p.hp<m.hp-.5&&!m.loop&&now>=(m.loopReadyAt||0)&&m.hist.length) {
           const prev=m.hist.reduce((a,h)=>h.hp>=a.hp?h:a,m.hist[0]);
           m.loop={x:prev.x,y:prev.y,hp:prev.hp,until:now+v.windowMs};
         }
@@ -183,18 +187,10 @@ const methods={
       this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'spaceSlash',tag:'rift',shape:'line',x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2,angle:a,len:v.len,w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,ticksLeft:1,until:now+v.delayMs+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true,warn:true});
     }
   },
-  tryTimeLoop(player,id,sk,mod,now){
-    if (!mod.own.timeLoop||!sk.m17||!sk.m17.loop||now>=sk.m17.loop.until||!this.icd(sk,'timeLoop',V.timeLoop.intervalMs,now)) return;
-    const l=sk.m17.loop;
-    sk.m17.loop=null;
-    this.playerCorrections.push({id,dx:l.x-player.x,dy:l.y-player.y,dvx:0,dvy:0});
-    if (l.hp>player.hp) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(l.hp-player.hp);
-  },
   // Skill and spell casts; ctx is the castSkill context.
   batch17Cast(ctx,spellId){
     const {player,id,sk,now,mod}=ctx,own=mod.own,isQ=QWER.has(spellId);
     if (own.godParry&&rules.MOVERS.includes(spellId)) sk.parryUntil=now+700;
-    if (!isQ) this.tryTimeLoop(player,id,sk,mod,now);
     if (!isQ||ctx.copy) return;
     if (own.sonicBlast&&this.icd(sk,'sonicBlast',V.sonicBlast.icdMs,now)) {
       const v=V.sonicBlast;

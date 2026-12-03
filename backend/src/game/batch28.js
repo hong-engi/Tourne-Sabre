@@ -35,7 +35,7 @@ const methods={
       const reach=def('dash').distance*mod.momentum,dur=def('dash').duration;
       if (own.dashPathEcho) {
         const v=V.dashPathEcho;
-        add('dashPathEcho',{shape:'line',at:'origin',len:Math.round(reach),w:v.width,delay:dur+v.delayMs,power:v.power,tag:'dashEcho'});
+        this.dashPathAt(ctx,(c,len)=>this.addZone(c,'dashPathEcho',{shape:'line',at:'origin',len,w:v.width,delay:v.delayMs,power:v.power,tag:'dashEcho'},{aug:true}));
       }
       if (own.comboIaidoSpin) {
         const v=V.comboIaidoSpin;

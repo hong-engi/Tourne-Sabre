@@ -324,6 +324,22 @@
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
     if(ALIAS[skill])return draw(ctx,Object.assign({},z,{skill:ALIAS[skill]}),{tint,reduced,paintGhost,paintArt,paintFx});
     if(!warning&&REUSE_ZONES.has(skill)&&drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint))return true;
+    if(skill==='dashSquad'){
+      const run=260,fade=t.active>run?1-(t.active-run)/240:1;
+      if(warning||fade<=0)return true;
+      const len=z.length||320,w=z.width||90,a=z.angle||0,p=Math.min(1,t.active/run),x=len*(1-(1-p)**2);
+      ctx.save();
+      ctx.globalAlpha*=fade;
+      ctx.lineCap='round';
+      ctx.save();ctx.rotate(a);
+      line(ctx,Math.max(0,x-150),0,x,0,'rgba(160,215,255,.3)',w*.45);
+      line(ctx,Math.max(0,x-100),0,x,0,'rgba(235,250,255,.85)',3);
+      ctx.restore();
+      ctx.translate(Math.cos(a)*x,Math.sin(a)*x);
+      if(!reduced)paintGhost?.(ctx,{mode:'echo2',angle:a});
+      ctx.restore();
+      return true;
+    }
     if(skill==='reverse'&&z.tag==='reverseEcho'){
       const spin=300,a0=z.bladeAngle||0,dir=z.spinDirection||1;
       if(warning||t.active>spin+200)return true;

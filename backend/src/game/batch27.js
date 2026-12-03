@@ -53,16 +53,17 @@ const methods={
         const v=V.comboThrustDash;
         add('comboThrustDash',{shape:'line',at:'point',off:reach,len:Math.round(v.len*mod.reach),w:v.width,delay:def('dash').duration,power:v.power*mod.pierce,status:{stun:v.stunMs},tag:'comboThrust'},{followOwner:true});
       }
-      if (own.comboIaidoDash&&now-(sk.castAt.iaido??-Infinity)<=V.comboIaidoDash.windowMs) {
+      if (own.comboIaidoDash) {
         const v=V.comboIaidoDash;
-        add('comboIaidoDash',{shape:'line',at:'origin',len:Math.round(reach),w:v.width,power:v.power,status:{stun:v.stunMs},tag:'comboIaido'});
+        this.dashPathAt(ctx,(c,len)=>this.addZone(c,'comboIaidoDash',{shape:'line',at:'origin',len,w:v.width,power:v.power,status:{stun:v.stunMs},tag:'comboIaido'},{aug:true}));
       }
     }
-    if (skill==='boomerang'&&own.comboThrustBoomerang) {sk.boomCastAt=now;sk.boomUsed=false;}
-    if (skill==='thrust'&&own.comboThrustBoomerang&&!sk.boomUsed&&now-(sk.boomCastAt??-Infinity)<=V.comboThrustBoomerang.windowMs) {
+    if (skill==='boomerang'&&own.comboThrustBoomerang&&!ctx.source) {
       const v=V.comboThrustBoomerang;
-      sk.boomUsed=true;
-      add('comboThrustBoomerang',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'comboBoomBlade'});
+      (sk.later||(sk.later=[])).push({at:now+def('boomerang').duration,run:t=>{
+        const p=this.playerInfo.get(ctx.id)||ctx.player;
+        if (p.hp>0) this.addZone(Object.assign({},ctx,{now:t,pos:{x:p.x,y:p.y}}),'comboThrustBoomerang',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'comboBoomBlade'},{aug:true});
+      }});
     }
     if (skill==='crossScar'&&own.comboCrossNeedle&&!own.crossNeedleBurst) {
       const v=V.comboCrossNeedle,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);

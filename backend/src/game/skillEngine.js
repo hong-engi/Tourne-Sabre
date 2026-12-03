@@ -75,6 +75,14 @@ const methods={
     return mod.own.giantEvolution?1+rules.giantEvoStacks(player.augments,player.lv,player.giantEvoBase)*V.giantEvolution.damage:1;
   },
   icd(sk,key,ms,now){if (now<(sk.icd[key]||0)) return false;sk.icd[key]=now+ms;return true;},
+  // Rotation augments fire once every n different skills, however long that takes; repeats don't count.
+  rotationStep(sk,key,skill,n){
+    const r=sk.rotation||(sk.rotation={}),seen=r[key]||(r[key]=new Set());
+    seen.add(skill);
+    if (seen.size<n) return false;
+    r[key]=new Set();
+    return true;
+  },
   // ----- casting -----
   castSkill(player,state,mod,burst,now,scale=1,ownerSk=null){
     const id=String(player._id),sk=this.sk(state),kit=kitFor(player),spellId=burst.id;
@@ -111,13 +119,14 @@ const methods={
       }
       const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||(spellId==='dash'&&mod.own.dashCharge);
       const skillCdMult=mod[`${spellId}Cooldown`]??1;
-      const hasRefund=(spellId==='accel'&&mod.own.chain)||(spellId==='thrust'&&mod.own.execute)||(spellId==='boomerang'&&(mod.own.xQ03||mod.own.boomerangCatch||mod.own.wildBoomerang))||(spellId==='crossScar'&&mod.own.critRhythmCross)||(spellId==='parryStance'&&mod.own.parryAbsolute);
+      const hasRefund=(spellId==='accel'&&mod.own.chain)||(spellId==='thrust'&&mod.own.execute)||(spellId==='boomerang'&&(mod.own.xQ03||mod.own.boomerangCatch||mod.own.wildBoomerang))||(spellId==='crossScar'&&mod.own.critRhythmCross)||(spellId==='parryStance'&&mod.own.parryAbsolute)||(spellId==='dash'&&mod.own.dashRefund);
       const gap=baseCd*skillCdMult*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*chronoCut*(hasRefund?.15:.6)*(charged?0:1)/rush;
       const freed=sk.free&&sk.free[spellId];
       if (freed) sk.free[spellId]=false;
       if (!this.noCooldown&&!freed&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
+      if (spellId==='dash') {sk.rushChain=freed&&now-(sk.rushHitAt||0)<=V.chainRush.windowMs?(sk.rushChain||0)+1:0;sk.rushHit=false;sk.dashRefundSeen=new Set();}
       if (QWER.has(spellId)) {
-        amp=!!mod.own.skillAmp&&sk.casts.some(c=>c.id!==spellId&&now-c.at<=V.skillAmp.windowMs);
+        amp=!!mod.own.skillAmp&&!recast&&!copy&&!burst.source&&this.rotationStep(sk,'skillAmp',spellId,V.skillAmp.skills);
         perfect=!!mod.own.perfectTiming&&!charged&&this.perfectTimed(sk,spellId,baseCd*mod.hasteCooldown*chronoCut/rush,now);
       }
       if (burst.lastCharge===true&&spellId==='dash'&&mod.own.dashCharge) lastCharge=true;
@@ -130,7 +139,7 @@ const methods={
     const origin=[burst.ox,burst.oy].every(Number.isFinite)&&Math.hypot(burst.ox-player.x,burst.oy-player.y)<700?{x:burst.ox,y:burst.oy}:{x:burst.x,y:burst.y};
     const ctx={player,id,state,sk,mod,now,dx,dy,pos:{x:burst.x,y:burst.y},origin,burst,source:burst.source,copy,echo:copy,base:this.skillBase(player,mod,sk,now)*scale*(isTurretCopy&&mod.own.workshopHeart?1+V.workshopHeart.bonus:1)};
     if (mod.own.selfDestruct&&SPELL_IDS.has(spellId)&&!recast&&!copy&&!burst.source) this.selfDestruct(player,id,sk,mod,now);
-    if (sk.tipBuffUntil>now) {ctx.base*=V.tipWatch.damage;sk.tipBuffUntil=0;}
+    if (sk.tipBuffReady) {ctx.base*=V.tipWatch.damage;sk.tipBuffReady=false;}
     let volleyBonus=0;
     if (burst.volley===true&&mod.own.volleyCast&&!recast) {
       const win=sk.volleyWin&&now-sk.volleyWin.at<V.volleyCast.intervalMs*.9?sk.volleyWin:(sk.volleyWin={at:now,n:0});
@@ -144,9 +153,9 @@ const methods={
     if (mod.own.singleFocus&&QWER.has(spellId)) ctx.base*=V.singleFocus.damage;
     if (mod.own.wizard&&QWER.has(spellId)) ctx.base*=V.wizard.damage;
     if (mod.own.moveShot) {
-      if (rules.MOVERS.includes(spellId)) sk.moveShotUntil=now+V.moveShot.windowMs;
-      else if (!recast&&now<(sk.moveShotUntil||0)&&QWER.has(spellId)&&(!spec||spec.fx.some(f=>f.power>0))) {
-        sk.moveShotUntil=0;ctx.base*=1+V.moveShot.damage;
+      if (rules.MOVERS.includes(spellId)) sk.moveShotReady=true;
+      else if (!recast&&sk.moveShotReady&&QWER.has(spellId)&&(!spec||spec.fx.some(f=>f.power>0))) {
+        sk.moveShotReady=false;ctx.base*=1+V.moveShot.damage;
         if (!spec) sk.buffs.push({dmg:V.moveShot.damage,steal:0,until:now+Math.max(600,d.duration||0)});
       }
     }
@@ -488,6 +497,7 @@ const methods={
     }
     if (skill==='reverse'&&own.reverseEcho&&!ctx.source&&!ctx.copy&&!ctx.echo) this.reverseEchoCast(ctx);
     if (skill==='dash'&&own.highwayDash&&!ctx.source) this.highwayStart(ctx);
+    if (skill==='dash'&&own.dashSquad&&!ctx.source) this.dashSquadCast(ctx);
     if (skill==='giant'&&own.giantPulse) {
       const v=V.giantPulse,len=Math.round(SWORD_LEN*def('giant').lengthScale*mod.length);
       [0,mod.giantDuration].forEach(delay=>{
@@ -512,7 +522,7 @@ const methods={
     }
     if (skill==='dash'&&own.dashFlame) {
       const v=V.dashFlame;
-      add({shape:'line',at:'origin',len:Math.round(def('dash').distance*mod.momentum),w:v.width,every:v.intervalMs,ticks:Math.max(1,Math.round(v.durationMs/v.intervalMs)),delay:def('dash').duration,power:v.power,last:v.durationMs,tag:'flame'});
+      this.dashPathAt(ctx,(c,len)=>this.addZone(c,skill,{shape:'line',at:'origin',len,w:v.width,every:v.intervalMs,ticks:Math.max(1,Math.round(v.durationMs/v.intervalMs)),power:v.power,last:v.durationMs,tag:'flame'}));
     }
     if (skill==='turret') {
       const turretPos=own.throwTurret&&ctx.origin?ctx.origin:ctx.pos;
@@ -943,7 +953,6 @@ const methods={
     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (spellId==='ignite'&&own.emberBloom) this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'});
     if (own.skillCopy) this.copyLast(player,state,mod,sk,now);
-    this.tryTimeLoop(player,id,sk,mod,now);
     this.batch27Spell(ctx,spellId,true);
     this.batch29Spell(ctx,spellId);
     this.onChronoCast(player,id,sk,mod,now);
@@ -1114,6 +1123,7 @@ const methods={
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,now+def(skill).dashInvulnerabilityMs));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,now+def(skill).dashInvulnerabilityMs);
       const land=f({shape:'circle',at:'self',r:def(skill).landingRadius,power:def(skill).landingPower,push:def(skill).landingPush,tag:'eyeLand'});
       if (land) {land.pushOut=true;if (own.snowRaid) land.lostScale=V.snowRaid.damage;}
+      if (own.combo5) this.addZone(ctx,'combo5',{shape:'line',at:'self',len:Math.round(V.combo5.len*mod.reach),w:V.combo5.width,power:V.combo5.power,tag:'combo5'},{aug:true});
       if (own.xD05) f({shape:'line',at:'origin',len:Math.max(10,near(ctx.origin,ctx.pos)),w:V.xD05.width,ticks:V.xD05.ticks,every:V.xD05.intervalMs,power:0,status:{slow:[V.xD05.slow,V.xD05.slowMs]},last:V.xD05.durationMs,tag:'snowPath'});
     }
     // 자력 도약: one leap onto the standing turret, landing with a shove.
@@ -1176,19 +1186,19 @@ const methods={
       this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill:'dawnForge',shape:'circle',x:ctx.pos.x,y:ctx.pos.y,r:V.dawnForge.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:V.dawnForge.power,base:amount,hitIds:new Set(),aug:true});
     }
     if (!isQ) return;
-    const distinct=n=>ms=>new Set(sk.casts.filter(c=>now-c.at<ms).map(c=>c.id)).size>=n;
-    if (own.fillGap&&distinct(V.fillGap.skills)(V.fillGap.windowMs)&&this.icd(sk,'fillGap',V.fillGap.intervalMs,now)) this.giveShield(ctx,V.fillGap.shield*H(player),V.fillGap.shieldMs);
-    if (own.fourBreaths&&distinct(V.fourBreaths.skills)(V.fourBreaths.windowMs)&&this.icd(sk,'fourBreaths',V.fourBreaths.intervalMs,now)) sk.refunds.push({longest:true,pct:V.fourBreaths.refund});
-    if (own.endlessDance&&distinct(V.endlessDance.skills)(V.endlessDance.windowMs)&&this.icd(sk,'endlessDance',V.endlessDance.intervalMs,now)) {
+    const turn=(key,n)=>own[key]&&!ctx.copy&&!ctx.source&&!ctx.echo&&this.rotationStep(sk,key,skill,n);
+    if (turn('fillGap',V.fillGap.skills)) this.giveShield(ctx,V.fillGap.shield*H(player),V.fillGap.shieldMs);
+    if (turn('fourBreaths',V.fourBreaths.skills)) sk.refunds.push({longest:true,pct:V.fourBreaths.refund});
+    if (turn('endlessDance',V.endlessDance.skills)) {
       const dance=V.endlessDance;
-      sk.buffs.push({dmg:dance.damage,steal:0,until:now+dance.windowMs});sk.refunds.push({allSkills:true,ms:dance.refundMs});sk.flags.dance=dance.windowMs;
+      sk.buffs.push({dmg:dance.damage,steal:0,until:now+dance.durationMs});sk.refunds.push({allSkills:true,ms:dance.refundMs});sk.flags.dance=dance.durationMs;
       for (const sid of rules.validSkills(player.loadout)) {
         if (sk.castAt[sid]) sk.castAt[sid]-=dance.refundMs;
         if (sk.charges&&sk.charges[sid]&&sk.charges[sid].next) sk.charges[sid].next-=dance.refundMs;
         if (sid==='slam'&&ctx.state.burstAt&&ctx.state.burstAt.slam) ctx.state.burstAt.slam-=dance.refundMs;
       }
     }
-    if (own.chaosConcert&&distinct(V.chaosConcert.skills)(V.chaosConcert.windowMs)&&this.icd(sk,'chaosConcert',V.chaosConcert.intervalMs,now)) {
+    if (turn('chaosConcert',V.chaosConcert.skills)) {
       const concert=V.chaosConcert;
       for (let k=0;k<concert.rays;k++) {
         const a=k*Math.PI/3;
@@ -2049,16 +2059,21 @@ const methods={
     if (own.openWound&&e.bleedUntil>now) factor*=1+V.openWound.vuln;
     // 박자 걷기: every sword hit deals +50% for 1.5s after casting dash.
     if (sk.beat&&now<sk.beat.until) factor+=sk.beat.power;
-    // 연쇄 돌입: a dash that connects comes straight back (once per 4s).
+    // 연쇄 돌입: a dash that connects comes straight back; the chain length is capped so
+    // the stacked dash invulnerability can never run forever.
     if (own.chainRush&&ctx.main&&ctx.skill.dash) {
-      if (own.endlessRush&&now<(sk.rushUntil||0)) factor*=1+(sk.rushStacks||0)*V.endlessRush.damage;
-      if (this.icd(sk,'chainRush',own.endlessRush?V.endlessRush.intervalMs:V.chainRush.intervalMs,now)) {
+      const chain=sk.rushChain||0;
+      if (own.endlessRush) factor*=1+chain*V.endlessRush.damage;
+      if (!sk.rushHit&&chain<(own.endlessRush?V.endlessRush.maxChains:V.chainRush.maxChains)) {
+        sk.rushHit=true;sk.rushHitAt=now;
         sk.refunds.push({id:'dash',ms:V.chainRush.refundMs});sk.free=sk.free||{};sk.free.dash=true;
-        if (own.endlessRush) {
-          sk.rushStacks=Math.min(V.endlessRush.maxStacks,(now<(sk.rushUntil||0)?sk.rushStacks||0:0)+1);
-          sk.rushUntil=now+V.endlessRush.windowMs;
-        }
       }
+    }
+    if (own.dashRefund&&ctx.main&&ctx.skill.dash&&sk.dashRefundSeen&&!sk.dashRefundSeen.has(e.id)) {
+      const v=V.dashRefund,n=sk.dashRefundSeen.size;
+      sk.dashRefundSeen.add(e.id);
+      const before=1-Math.pow(1-v.perHit,n),after=Math.min(v.max,1-Math.pow(1-v.perHit,n+1));
+      if (after>before) sk.refunds.push({id:'dash',pct:(after-before)/(1-before)});
     }
     // weakSpot's crit chance joins the shared crit roll in enemies.js attack().
     if (own.balance&&sk.balanceReady&&this.icd(sk,'balance',V.balance.intervalMs,now)) {sk.balanceReady=false;ctx.extra+=V.balance.power;}
@@ -2069,14 +2084,13 @@ const methods={
       this.applyStatus(e,{slow:[sk.slowLoad.factor,V.slowReverse.slowMs]},now,id,0);
     }
     if (own.frostlet&&ctx.main&&this.icd(sk,'frostlet',V.frostlet.intervalMs,now)) this.applyStatus(e,{slow:[V.frostlet.slow,V.frostlet.slowMs]},now,id,0);
-    if (own.combo5&&ctx.main&&ctx.thrust&&now-(sk.eyeDashAt||-Infinity)<V.combo5.windowMs&&e.combo5!==sk.eyeDashAt) {e.combo5=sk.eyeDashAt;ctx.extra+=V.combo5.power;}
     if (own.xF08&&ctx.main&&e.rootedBy===id&&e.rootedUntil>now&&!e.iceBroken) {e.iceBroken=true;ctx.extra+=V.xF08.power;}
     if (own.xQ02&&ctx.main&&ctx.thrust) {
       if (own.pullStitches) this.batch32Stitch(e,id,ctx,now);
       this.bleed(e,id,Math.round(ctx.base*V.xQ02.power),now,V.xQ02.durationMs);
     }
     if (own.glance&&ctx.main&&ctx.inner&&this.icd(sk,'glance',V.glance.intervalMs,now)) this.giveShield({sk,player,now},V.glance.shield*H(player),V.glance.shieldMs);
-    if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=V.tipWatch.hits) {sk.tipHits=0;sk.tipBuffUntil=now+V.tipWatch.durationMs;}
+    if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=V.tipWatch.hits) {sk.tipHits=0;sk.tipBuffReady=true;}
     if (own.kindling) {const k=e.kindle&&e.kindle.by===id?e.kindle:{by:id,n:0,at:0};k.n++;if (k.n>=V.kindling.hits&&now>=k.at){k.n=0;k.at=now+V.kindling.cooldownMs;this.burn(e,id,Math.max(1,Math.round(ctx.base*V.kindling.power)),now);}e.kindle=k;}
     if (own.xF04&&e.burnUntil>now&&state.igniteUntil>now) {const r=e.reignite&&e.reignite.by===id?e.reignite:{by:id,n:0};r.n++;if (r.n>=V.xF04.hits){r.n=0;ctx.after.push(()=>this.damageEnemy(e,Math.round(ctx.base*V.xF04.power),id,{flags:{aug:'reignite'}},now));}e.reignite=r;}
     if (own.rainbowKing&&now>=(sk.rainbowPauseUntil||0)&&++sk.sevenHits>=V.rainbowKing.hits) {
@@ -2815,12 +2829,7 @@ const methods={
     const dist=rules.dashReach(origin.x,origin.y,dx,dy,this.mode,v.maxDistance);
     if (dist<40) return;
     const ms=Math.round(dist/v.speed*1000);
-    const ids=this.enemies.filter(e=>{
-      if (!(e.hp>0)||e.part||e.tier||e.fixed) return false;
-      const along=(e.x-origin.x)*dx+(e.y-origin.y)*dy,side=Math.abs(-(e.x-origin.x)*dy+(e.y-origin.y)*dx);
-      return along>=0&&along<=dist&&side<v.corridor+(e.r||20);
-    }).sort((a,b)=>((a.x-origin.x)*dx+(a.y-origin.y)*dy)-((b.x-origin.x)*dx+(b.y-origin.y)*dy)).slice(0,v.maxCarry).map(e=>e.id);
-    sk.carry={ids,until:now+ms,dx,dy};
+    sk.carry={ids:[],until:now+ms,dx,dy,lx:player.x,ly:player.y};
     (sk.later||(sk.later=[])).push({at:now+ms,run:t=>{
       const at=this.playerInfo.get(id)||player;
       this.boom(id,'highwayDash',{x:at.x,y:at.y},v.radius,v.power,t,{tag:'highway',push:700,pushOut:true});
@@ -2829,6 +2838,16 @@ const methods={
   carryTick(p,sk,now){
     const c=sk.carry;
     if (now>=c.until) {sk.carry=null;return;}
+    const v=V.highwayDash,mx=p.x-c.lx,my=p.y-c.ly,m=Math.hypot(mx,my);
+    if (m>2) {c.dx=mx/m;c.dy=my/m;}
+    c.lx=p.x;c.ly=p.y;
+    // Like a rolling snowball: enemies are swept up as the knight reaches them, in the steered direction.
+    if (c.ids.length<v.maxCarry) for (const e of this.enemies) {
+      if (c.ids.length>=v.maxCarry) break;
+      if (!(e.hp>0)||e.part||e.tier||e.fixed||c.ids.includes(e.id)) continue;
+      const ox=e.x-p.x,oy=e.y-p.y;
+      if (ox*c.dx+oy*c.dy>-(e.r||20)&&Math.hypot(ox,oy)<(p.r||25)+v.corridor+(e.r||20)) c.ids.push(e.id);
+    }
     c.ids.forEach((eid,i)=>{
       const e=this.byId(eid);
       if (!e||!(e.hp>0)) return;
