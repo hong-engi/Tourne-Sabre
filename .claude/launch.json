@@ -16,6 +16,12 @@
       "port": 3001
     },
     {
+      "name": "effect-images",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/effect-images/server.js"],
+      "port": 3003
+    },
+    {
       "name": "backend-watch",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "watch", "--prefix", "backend"],

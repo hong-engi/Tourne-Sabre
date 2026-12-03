@@ -25469,7 +25469,7 @@
       "상체가 1~2px만 미세하게 가라앉으며 호흡하고, 어깨 천과 좌우 아래 옷자락·허리띠 술이 바깥으로 살짝 벌어짐(가슴팍 색·무늬는 1번 프레임과 완전히 동일).",
       "상체가 기준 높이로 돌아오며 어깨 천과 아래 옷자락·허리띠 술이 안쪽으로 부드럽게 모여 1번 프레임으로 자연스럽게 이어짐(가슴팍 색·무늬는 1번 프레임과 완전히 동일)."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료",
     "reference_subjects": [
       {
         "path": "duelist.png",
@@ -25487,157 +25487,945 @@
     "reference": "references/306-swordsaint-sprite-animation-redraw.png",
     "animation_source": "pixel/swordsaint-body.png",
     "attach_reference": false,
-    "redraw_of": "170-swordsaint-sprite-animation"
+    "redraw_of": "170-swordsaint-sprite-animation",
+    "processing": {
+      "output": "processed/306-swordsaint-sprite-animation-redraw.png",
+      "preview": "previews/306-swordsaint-sprite-animation-redraw.gif",
+      "frame_size": [
+        104,
+        72
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/306-swordsaint-sprite-animation-redraw.png"
+    },
+    "runtime": {
+      "key": "swordsaint",
+      "asset": "frontend/src/assets/pixel/enemies/306-swordsaint-sprite-animation-redraw.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "종루의 검성 몸체와 돌진 잔상 · 3프레임 × 160ms",
+      "connected": true
+    }
   },
   {
     "id": "307-swordsaint-sword",
     "name": "종루의 검성 · 전용 검",
     "asset_type": "weapon",
     "priority": "A",
-    "frame_size": [24, 64],
+    "frame_size": [
+      24,
+      64
+    ],
     "frames": 1,
     "columns": 1,
     "rows": 1,
     "mode": "static",
     "duration_ms": 0,
-    "sheet_size": [24, 64],
-    "source_request_size": [24, 64],
-    "sources": ["frontend/src/mapdraw.js", "backend/src/game/bestiary.js"],
-    "art_references": ["swordsaint-body.png", "weapons/307-swordsaint-sword.png"],
+    "sheet_size": [
+      24,
+      64
+    ],
+    "source_request_size": [
+      24,
+      64
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js",
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "swordsaint-body.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
     "reason": "검성의 회전 검과 검기에 쓸 전용 무기입니다. 검정과 금색으로 한쪽에만 날이 있는 직선검을 그립니다.",
-    "frames_description": ["검은 칼등과 한쪽의 어두운 금색 날이 평행인 직선 외날검. 비스듬한 칼끝을 위로 둡니다. 회전과 크기 조절은 코드가 처리합니다."],
+    "frames_description": [
+      "검은 칼등과 한쪽의 어두운 금색 날이 평행인 직선 외날검. 비스듬한 칼끝을 위로 둡니다. 회전과 크기 조절은 코드가 처리합니다."
+    ],
     "status": "게임 연결 완료",
-    "reference_subjects": [{"path": "swordsaint-body.png", "label": "종루의 검성 · 실제 캐릭터 외형", "role": "caster"}, {"path": "weapons/307-swordsaint-sword.png", "label": "한쪽에 날이 있는 직선검", "role": "style"}],
+    "reference_subjects": [
+      {
+        "path": "swordsaint-body.png",
+        "label": "종루의 검성 · 실제 캐릭터 외형",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "한쪽에 날이 있는 직선검",
+        "role": "style"
+      }
+    ],
     "reference_context": "종루의 검성의 종 모양 갓과 어두운 도포를 팔레트 기준으로 삼습니다. 무기 참고의 곧은 칼등과 한쪽 절삭면을 유지합니다.",
     "prompt": "prompts/307-swordsaint-sword.txt",
     "reference": "references/307-swordsaint-sword.png",
-    "processing": {"output": "processed/307-swordsaint-sword.png", "preview": "previews/307-swordsaint-sword.gif", "frame_size": [24, 64], "frames": 1, "columns": 1, "rows": 1, "sheet_size": [24, 64], "status": "게임 연결 완료", "source": "draw_enemy_weapons.py"},
-    "runtime": {"asset": "frontend/src/assets/pixel/weapons/307-swordsaint-sword.png", "key": "swordsaint", "renderer": "frontend/src/mapdraw.js", "connected": true}
+    "processing": {
+      "output": "processed/307-swordsaint-sword.png",
+      "preview": "previews/307-swordsaint-sword.gif",
+      "frame_size": [
+        24,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        24,
+        64
+      ],
+      "status": "게임 연결 완료",
+      "source": "draw_enemy_weapons.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/weapons/307-swordsaint-sword.png",
+      "key": "swordsaint",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "308-spinner-sword",
     "name": "회전 검사 · 전용 검",
     "asset_type": "weapon",
     "priority": "A",
-    "frame_size": [20, 48],
+    "frame_size": [
+      20,
+      48
+    ],
     "frames": 1,
     "columns": 1,
     "rows": 1,
     "mode": "static",
     "duration_ms": 0,
-    "sheet_size": [20, 48],
-    "source_request_size": [20, 48],
-    "sources": ["frontend/src/mapdraw.js", "backend/src/game/bestiary.js"],
-    "art_references": ["enemy.png", "enemies/136-spinner-sprite-animation.png"],
+    "sheet_size": [
+      20,
+      48
+    ],
+    "source_request_size": [
+      20,
+      48
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js",
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "enemy.png",
+      "enemies/136-spinner-sprite-animation.png"
+    ],
     "reason": "회전 검사가 플레이어의 칼날을 짧게 늘여 공유합니다. 주황색 갑옷과 뿔 투구에 맞춰 짧고 넓은 검을 제작합니다.",
-    "frames_description": ["녹슨 구리와 적갈색의 짧고 넓은 칼날, 전진 방향을 향한 사선 칼날 끝과 작은 뿔 장식 가드, 짙은 가죽 손잡이. 칼끝을 위로 두고 고정합니다. 회전은 코드가 처리합니다."],
+    "frames_description": [
+      "녹슨 구리와 적갈색의 짧고 넓은 칼날, 전진 방향을 향한 사선 칼날 끝과 작은 뿔 장식 가드, 짙은 가죽 손잡이. 칼끝을 위로 두고 고정합니다. 회전은 코드가 처리합니다."
+    ],
     "status": "게임 연결 완료",
-    "reference_subjects": [{"path": "enemy.png", "label": "회전 검사 · 실제 캐릭터 팔레트", "role": "caster"}, {"path": "enemies/136-spinner-sprite-animation.png", "label": "회전 검사 · 애니메이션 원본", "role": "caster"}],
+    "reference_subjects": [
+      {
+        "path": "enemy.png",
+        "label": "회전 검사 · 실제 캐릭터 팔레트",
+        "role": "caster"
+      },
+      {
+        "path": "enemies/136-spinner-sprite-animation.png",
+        "label": "회전 검사 · 애니메이션 원본",
+        "role": "caster"
+      }
+    ],
     "reference_context": "실제 주황색 갑옷과 검은 뿔을 단 검사 몸체를 기준으로 짧고 무거운 검 한 자루를 제작합니다. 몸체의 색을 검 전체에 복사하지 말고 녹슨 금속 팔레트를 사용합니다.",
     "prompt": "prompts/308-spinner-sword.txt",
     "reference": "references/308-spinner-sword.png",
-    "processing": {"output": "processed/308-spinner-sword.png", "preview": "previews/308-spinner-sword.gif", "frame_size": [20, 48], "frames": 1, "columns": 1, "rows": 1, "sheet_size": [20, 48], "status": "게임 연결 완료", "source": "draw_enemy_weapons.py"},
-    "runtime": {"asset": "frontend/src/assets/pixel/weapons/308-spinner-sword.png", "key": "spinner", "renderer": "frontend/src/mapdraw.js", "connected": true}
+    "processing": {
+      "output": "processed/308-spinner-sword.png",
+      "preview": "previews/308-spinner-sword.gif",
+      "frame_size": [
+        20,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        20,
+        48
+      ],
+      "status": "게임 연결 완료",
+      "source": "draw_enemy_weapons.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/weapons/308-spinner-sword.png",
+      "key": "spinner",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "309-duelist-sword",
     "name": "거울 결투가 · 전용 검",
     "asset_type": "weapon",
     "priority": "A",
-    "frame_size": [18, 60],
+    "frame_size": [
+      18,
+      60
+    ],
     "frames": 1,
     "columns": 1,
     "rows": 1,
     "mode": "static",
     "duration_ms": 0,
-    "sheet_size": [18, 60],
-    "source_request_size": [18, 60],
-    "sources": ["frontend/src/mapdraw.js", "backend/src/game/bestiary.js"],
-    "art_references": ["duelist.png"],
+    "sheet_size": [
+      18,
+      60
+    ],
+    "source_request_size": [
+      18,
+      60
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js",
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "duelist.png"
+    ],
     "reason": "거울 결투가의 붉은 전용 칼과 플레이어 칼날 계열 표현을 통일해 결투가의 흰 옷과 버건디 장식에 어울리는 독립 무기로 정리합니다.",
-    "frames_description": ["가늘고 곧은 아이보리색 검신, 중앙의 버건디색 가는 무늬, 살짝 휜 십자 가드와 와인색 손잡이. 칼끝을 위로 둡니다. 회전·이동은 코드가 처리합니다."],
+    "frames_description": [
+      "가늘고 곧은 아이보리색 검신, 중앙의 버건디색 가는 무늬, 살짝 휜 십자 가드와 와인색 손잡이. 칼끝을 위로 둡니다. 회전·이동은 코드가 처리합니다."
+    ],
     "status": "게임 연결 완료",
-    "reference_subjects": [{"path": "duelist.png", "label": "거울 결투가 · 실제 캐릭터 외형", "role": "caster"}],
+    "reference_subjects": [
+      {
+        "path": "duelist.png",
+        "label": "거울 결투가 · 실제 캐릭터 외형",
+        "role": "caster"
+      }
+    ],
     "reference_context": "거울 결투가의 흰 천과 적갈색 장식을 참고해 아이보리와 버건디색의 가는 검을 별도로 제작합니다. 몸체 자체는 생성 결과에 넣지 않습니다.",
     "prompt": "prompts/309-duelist-sword.txt",
     "reference": "references/309-duelist-sword.png",
-    "processing": {"output": "processed/309-duelist-sword.png", "preview": "previews/309-duelist-sword.gif", "frame_size": [18, 60], "frames": 1, "columns": 1, "rows": 1, "sheet_size": [18, 60], "status": "게임 연결 완료", "source": "draw_enemy_weapons.py"},
-    "runtime": {"asset": "frontend/src/assets/pixel/weapons/309-duelist-sword.png", "key": "duelist", "renderer": "frontend/src/mapdraw.js", "connected": true}
+    "processing": {
+      "output": "processed/309-duelist-sword.png",
+      "preview": "previews/309-duelist-sword.gif",
+      "frame_size": [
+        18,
+        60
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        18,
+        60
+      ],
+      "status": "게임 연결 완료",
+      "source": "draw_enemy_weapons.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/weapons/309-duelist-sword.png",
+      "key": "duelist",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "310-bladedancer-sword",
     "name": "종루 검무사 · 전용 검",
     "asset_type": "weapon",
     "priority": "A",
-    "frame_size": [20, 52],
+    "frame_size": [
+      20,
+      52
+    ],
     "frames": 1,
     "columns": 1,
     "rows": 1,
     "mode": "static",
     "duration_ms": 0,
-    "sheet_size": [20, 52],
-    "source_request_size": [20, 52],
-    "sources": ["frontend/src/mapdraw.js", "backend/src/game/bestiary.js"],
-    "art_references": ["bladedancer.png", "effects/128-elite-bladedancer-anim-pixel-redraw.png"],
+    "sheet_size": [
+      20,
+      52
+    ],
+    "source_request_size": [
+      20,
+      52
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js",
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "bladedancer.png",
+      "effects/128-elite-bladedancer-anim-pixel-redraw.png"
+    ],
     "reason": "검무사가 기존 공용 검 표현을 사용합니다. 회백색 몸체와 짙은 보라색 낫 같은 천자락에 맞는 우아한 곡선을 가진 검을 제작합니다.",
-    "frames_description": ["가볍게 굽은 은백색 칼날, 보라색 그림자 홈과 얇은 금색 가드, 짙은 자주색 손잡이. 칼끝을 위로 두고 고정합니다. 회전과 검무 궤적은 코드가 처리합니다."],
+    "frames_description": [
+      "가볍게 굽은 은백색 칼날, 보라색 그림자 홈과 얇은 금색 가드, 짙은 자주색 손잡이. 칼끝을 위로 두고 고정합니다. 회전과 검무 궤적은 코드가 처리합니다."
+    ],
     "status": "게임 연결 완료",
-    "reference_subjects": [{"path": "bladedancer.png", "label": "종루 검무사 · 실제 캐릭터 외형", "role": "caster"}, {"path": "effects/128-elite-bladedancer-anim-pixel-redraw.png", "label": "종루 검무사 · 보존된 동작 참고", "role": "caster"}],
+    "reference_subjects": [
+      {
+        "path": "bladedancer.png",
+        "label": "종루 검무사 · 실제 캐릭터 외형",
+        "role": "caster"
+      },
+      {
+        "path": "effects/128-elite-bladedancer-anim-pixel-redraw.png",
+        "label": "종루 검무사 · 보존된 동작 참고",
+        "role": "caster"
+      }
+    ],
     "reference_context": "종루 검무사의 회백색 갑옷과 보라색 망토가 읽히는 가벼운 곡검 한 자루를 만듭니다. 검은 몸체와 분리된 투명 이미지로 그립니다.",
     "prompt": "prompts/310-bladedancer-sword.txt",
     "reference": "references/310-bladedancer-sword.png",
-    "processing": {"output": "processed/310-bladedancer-sword.png", "preview": "previews/310-bladedancer-sword.gif", "frame_size": [20, 52], "frames": 1, "columns": 1, "rows": 1, "sheet_size": [20, 52], "status": "게임 연결 완료", "source": "draw_enemy_weapons.py"},
-    "runtime": {"asset": "frontend/src/assets/pixel/weapons/310-bladedancer-sword.png", "key": "bladedancer", "renderer": "frontend/src/mapdraw.js", "connected": true}
+    "processing": {
+      "output": "processed/310-bladedancer-sword.png",
+      "preview": "previews/310-bladedancer-sword.gif",
+      "frame_size": [
+        20,
+        52
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        20,
+        52
+      ],
+      "status": "게임 연결 완료",
+      "source": "draw_enemy_weapons.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/weapons/310-bladedancer-sword.png",
+      "key": "bladedancer",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "311-sabre-sentinel-sword",
     "name": "사브르 파수꾼 · 전용 검",
     "asset_type": "weapon",
     "priority": "A",
-    "frame_size": [22, 52],
+    "frame_size": [
+      22,
+      52
+    ],
     "frames": 1,
     "columns": 1,
     "rows": 1,
     "mode": "static",
     "duration_ms": 0,
-    "sheet_size": [22, 52],
-    "source_request_size": [22, 52],
-    "sources": ["frontend/src/mapdraw.js", "backend/src/game/bossElites.js"],
-    "art_references": ["sabre-sentinel.png"],
+    "sheet_size": [
+      22,
+      52
+    ],
+    "source_request_size": [
+      22,
+      52
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js",
+      "backend/src/game/bossElites.js"
+    ],
+    "art_references": [
+      "sabre-sentinel.png"
+    ],
     "reason": "사브르 파수꾼이 공용 적 검을 사용합니다. 검은 남색 장갑과 금색 외장에 맞춰 금빛 곡선을 가진 사브르를 제작합니다.",
-    "frames_description": ["금빛 초승달형 곡선 칼날, 안쪽에 어두운 남색 음영, 둥근 금색 가드와 남색 손잡이. 칼끝을 위로 두고 고정합니다. 베기 방향과 이동은 코드가 처리합니다."],
+    "frames_description": [
+      "금빛 초승달형 곡선 칼날, 안쪽에 어두운 남색 음영, 둥근 금색 가드와 남색 손잡이. 칼끝을 위로 두고 고정합니다. 베기 방향과 이동은 코드가 처리합니다."
+    ],
     "status": "게임 연결 완료",
-    "reference_subjects": [{"path": "sabre-sentinel.png", "label": "사브르 파수꾼 · 실제 캐릭터 외형", "role": "caster"}],
+    "reference_subjects": [
+      {
+        "path": "sabre-sentinel.png",
+        "label": "사브르 파수꾼 · 실제 캐릭터 외형",
+        "role": "caster"
+      }
+    ],
     "reference_context": "실제 금색 판금과 남색 천을 참고해 이 파수꾼 전용의 짧은 금빛 사브르 한 자루를 제작합니다. 가드와 손잡이는 본체의 장식과 맞춥니다.",
     "prompt": "prompts/311-sabre-sentinel-sword.txt",
     "reference": "references/311-sabre-sentinel-sword.png",
-    "processing": {"output": "processed/311-sabre-sentinel-sword.png", "preview": "previews/311-sabre-sentinel-sword.gif", "frame_size": [22, 52], "frames": 1, "columns": 1, "rows": 1, "sheet_size": [22, 52], "status": "게임 연결 완료", "source": "draw_enemy_weapons.py"},
-    "runtime": {"asset": "frontend/src/assets/pixel/weapons/311-sabre-sentinel-sword.png", "key": "sabreSentinel", "renderer": "frontend/src/mapdraw.js", "connected": true}
+    "processing": {
+      "output": "processed/311-sabre-sentinel-sword.png",
+      "preview": "previews/311-sabre-sentinel-sword.gif",
+      "frame_size": [
+        22,
+        52
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        22,
+        52
+      ],
+      "status": "게임 연결 완료",
+      "source": "draw_enemy_weapons.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/weapons/311-sabre-sentinel-sword.png",
+      "key": "sabreSentinel",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "312-clock-judge-sword",
     "name": "시계탑 대심판관 · 분침 검",
     "asset_type": "weapon",
     "priority": "A",
-    "frame_size": [18, 60],
+    "frame_size": [
+      18,
+      60
+    ],
     "frames": 1,
     "columns": 1,
     "rows": 1,
     "mode": "static",
     "duration_ms": 0,
-    "sheet_size": [18, 60],
-    "source_request_size": [18, 60],
-    "sources": ["frontend/src/mapdraw.js", "backend/src/game/bestiary.js"],
-    "art_references": ["enemies/205-elite-clock-judge.png"],
+    "sheet_size": [
+      18,
+      60
+    ],
+    "source_request_size": [
+      18,
+      60
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js",
+      "backend/src/game/bestiary.js"
+    ],
+    "art_references": [
+      "enemies/205-elite-clock-judge.png"
+    ],
     "reason": "시계탑 대심판관의 분침 찌르기에 본체에서 들고 있는 검처럼 어두운 칼날을 표시합니다.",
-    "frames_description": ["거의 검은색인 가는 분침형 칼날과 어두운 황동 문자판 가드, 검은 손잡이. 칼끝을 위로 둡니다. 찌르기 길이와 방향은 코드가 처리합니다."],
+    "frames_description": [
+      "거의 검은색인 가는 분침형 칼날과 어두운 황동 문자판 가드, 검은 손잡이. 칼끝을 위로 둡니다. 찌르기 길이와 방향은 코드가 처리합니다."
+    ],
     "status": "게임 연결 완료",
-    "reference_subjects": [{"path": "enemies/205-elite-clock-judge.png", "label": "시계탑 대심판관 · 실제 캐릭터 외형", "role": "caster"}],
+    "reference_subjects": [
+      {
+        "path": "enemies/205-elite-clock-judge.png",
+        "label": "시계탑 대심판관 · 실제 캐릭터 외형",
+        "role": "caster"
+      }
+    ],
     "reference_context": "시계탑 대심판관이 실제로 든 어두운 칼날을 기준으로 길고 가는 분침 검 한 자루를 만듭니다. 황동은 가드와 작은 장식에만 사용합니다.",
     "prompt": "prompts/312-clock-judge-sword.txt",
     "reference": "references/312-clock-judge-sword.png",
-    "processing": {"output": "processed/312-clock-judge-sword.png", "preview": "previews/312-clock-judge-sword.gif", "frame_size": [18, 60], "frames": 1, "columns": 1, "rows": 1, "sheet_size": [18, 60], "status": "게임 연결 완료", "source": "draw_enemy_weapons.py"},
-    "runtime": {"asset": "frontend/src/assets/pixel/weapons/312-clock-judge-sword.png", "key": "clockJudge", "renderer": "frontend/src/mapdraw.js", "connected": true}
+    "processing": {
+      "output": "processed/312-clock-judge-sword.png",
+      "preview": "previews/312-clock-judge-sword.gif",
+      "frame_size": [
+        18,
+        60
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        18,
+        60
+      ],
+      "status": "게임 연결 완료",
+      "source": "draw_enemy_weapons.py"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/weapons/312-clock-judge-sword.png",
+      "key": "clockJudge",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "313-teal-glass-boomerang",
+    "name": "부메랑 · 청록색 유리 투척검",
+    "asset_type": "weapon",
+    "priority": "A",
+    "frame_size": [
+      26,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      26,
+      64
+    ],
+    "source_request_size": [
+      416,
+      1024
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js (drawDetachedBlades)",
+      "frontend/src/skills.js (boomerang)"
+    ],
+    "art_references": [
+      "knight.png",
+      "sabre.png",
+      "effects/glass.png"
+    ],
+    "reason": "부메랑 스킬이 던지는 본체에 청록색 유리 재질을 적용합니다. 부메랑 분열의 파편이 같은 투척검에서 깨져 나온 조각으로 읽히도록 맞춥니다.",
+    "frames_description": [
+      "칼끝이 위를 향한 청록색 유리 투척검 한 자루를 셀 중앙에 둡니다. 완만하게 휜 칼날과 짧은 손잡이가 한 실루엣을 이루며, 회전과 왕복 이동은 게임 코드가 처리합니다."
+    ],
+    "status": "게임 연결 완료",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 기사 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 투척검 · 길이와 폭",
+        "role": "style"
+      },
+      {
+        "path": "effects/glass.png",
+        "label": "부메랑 분열 파편 · 유리 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 기사는 게임 스타일의 기준입니다. 기존 사브르의 세로 비율을 참고하고, 분열 파편의 어두운 외곽선과 밝은 유리 단면을 본체의 청록색 칼날에 반영합니다.",
+    "prompt": "prompts/313-teal-glass-boomerang.txt",
+    "reference": "references/313-teal-glass-boomerang.png",
+    "processing": {
+      "output": "processed/313-teal-glass-boomerang.png",
+      "preview": "previews/313-teal-glass-boomerang.gif",
+      "frame_size": [
+        26,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        26,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/313-teal-glass-boomerang.png"
+    },
+    "runtime": {
+      "key": "glassBoomerang",
+      "asset": "frontend/src/assets/pixel/weapons/313-teal-glass-boomerang.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "부메랑 스킬의 투척검과 군집 투척 · 칼날 마스크 공유",
+      "connected": true
+    }
+  },
+  {
+    "id": "314-glass-sword",
+    "name": "유리 검 · 투명 유리 본검 (금 가는 4단계)",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      18,
+      50
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "state",
+    "duration_ms": 0,
+    "sheet_size": [
+      72,
+      50
+    ],
+    "source_request_size": [
+      1152,
+      800
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (glassSword)",
+      "backend/src/game/batch19.js (glassSword 깨짐)",
+      "frontend/src/mapdraw.js (currentSabre)"
+    ],
+    "art_references": [
+      "knight.png",
+      "sabre.png",
+      "weapons/313-teal-glass-boomerang.png"
+    ],
+    "reason": "유리 검 증강(프리즘)을 고르면 본검을 투명 유리 검으로 바꿔 그립니다. 검은 50번 적중마다 깨지므로 적중 수에 따라 금이 가는 4단계를 프레임으로 둡니다. 깨져 흩어지는 순간은 기존 88-glass-shatter(게임 연결 완료)를 재사용하므로 이 시트에는 넣지 않습니다. 부메랑의 청록 유리 투척검(313)과 구분되도록 무색에 가까운 투명 유리로 만듭니다.",
+    "frames_description": [
+      "1: 금 없는 온전한 유리 검",
+      "2: 칼날 가운데에 짧은 금 1~2줄",
+      "3: 금이 칼날 길이의 절반 이상으로 번지고 가지가 갈라짐",
+      "4: 칼날 전체에 거미줄 같은 금, 곧 깨질 듯 밝은 균열선이 두드러짐. 실루엣은 1단계와 같음"
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 기사 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 본검 · 길이와 폭",
+        "role": "style"
+      },
+      {
+        "path": "weapons/313-teal-glass-boomerang.png",
+        "label": "청록 유리 투척검 · 유리 표현(색은 따르지 않음)",
+        "role": "style"
+      }
+    ],
+    "reference_context": "플레이어 기사는 픽셀 밀도의 기준입니다. 현재 사브르와 같은 길이·폭·손잡이 위치를 유지하고, 청록 유리 투척검의 각진 유리 단면 표현만 참고합니다. 색은 청록이 아니라 무색에 가까운 투명 유리입니다.",
+    "prompt": "prompts/314-glass-sword.txt",
+    "reference": "references/314-glass-sword.png"
+  },
+  {
+    "id": "315-swordsaint-reverse-slash",
+    "name": "종루의 검성 · 역회전 베기",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1440,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/bestiary.js (AI.swordsaint)",
+      "frontend/src/mapdraw.js (drawLabScene)"
+    ],
+    "art_references": [
+      "swordsaint-body.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "swordsaint-body.png",
+        "label": "종루의 검성 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "검성의 검 · 검정과 금색 재질",
+        "role": "style"
+      }
+    ],
+    "reference_pinned": true,
+    "reference_context": "게임의 검성 AI와 렌더러에서 캡처한 공격 단계입니다. 예고선은 타이밍과 범위를 확인하는 참고이고 생성 대상은 공격 효과 한 종류입니다.",
+    "reason": "원형 예고 직후 0.3초 동안 회전하는 검이 남기는 짧고 끊어진 쓸기 궤적",
+    "frames_description": [
+      "날 끝에 금빛 잔광이 맺힌다.",
+      "잔광이 짧은 열린 호로 이어진다.",
+      "보랏빛 가장자리에 얇은 금색 절삭선이 가장 또렷하다.",
+      "뒤쪽부터 밝은 선이 짧아진다.",
+      "두 개의 작은 호 조각으로 남는다.",
+      "끝에 가는 잔광만 남는다."
+    ],
+    "prompt": "prompts/315-swordsaint-reverse-slash.txt",
+    "reference": "references/315-swordsaint-reverse-slash.png",
+    "status": "미제작"
+  },
+  {
+    "id": "316-swordsaint-giant-thrust",
+    "name": "종루의 검성 · 거대 검 찌르기",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      96,
+      24
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      288,
+      48
+    ],
+    "source_request_size": [
+      1728,
+      288
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/bestiary.js (AI.swordsaint)",
+      "frontend/src/mapdraw.js (drawLabScene)"
+    ],
+    "art_references": [
+      "swordsaint-body.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "swordsaint-body.png",
+        "label": "종루의 검성 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "검성의 검 · 검정과 금색 재질",
+        "role": "style"
+      }
+    ],
+    "reference_pinned": true,
+    "reference_context": "게임의 검성 AI와 렌더러에서 캡처한 공격 단계입니다. 예고선은 타이밍과 범위를 확인하는 참고이고 생성 대상은 공격 효과 한 종류입니다.",
+    "reason": "직선 예고가 끝난 순간 같은 검이 앞으로 빠르게 뻗었다가 돌아올 때의 찌르기 속도선",
+    "frames_description": [
+      "왼쪽에 작은 집속광이 맺힌다.",
+      "오른쪽을 향해 가는 직선이 뻗는다.",
+      "오른쪽 끝에 얇고 날카로운 섬광이 생긴다.",
+      "칼이 멈춘 끝에서 가는 금색 선이 잦아든다.",
+      "보라색 속도선이 조각으로 끊어진다.",
+      "중앙의 가는 흔적 하나가 남는다."
+    ],
+    "prompt": "prompts/316-swordsaint-giant-thrust.txt",
+    "reference": "references/316-swordsaint-giant-thrust.png",
+    "status": "미제작"
+  },
+  {
+    "id": "317-swordsaint-wave-trail",
+    "name": "종루의 검성 · 5갈래 검기",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      40,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      80,
+      48
+    ],
+    "source_request_size": [
+      800,
+      480
+    ],
+    "source_scale": 10,
+    "sources": [
+      "backend/src/game/bestiary.js (AI.swordsaint)",
+      "frontend/src/mapdraw.js (drawLabScene)"
+    ],
+    "art_references": [
+      "swordsaint-body.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "swordsaint-body.png",
+        "label": "종루의 검성 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "검성의 검 · 검정과 금색 재질",
+        "role": "style"
+      }
+    ],
+    "reference_pinned": true,
+    "reference_context": "게임의 검성 AI와 렌더러에서 캡처한 공격 단계입니다. 예고선은 타이밍과 범위를 확인하는 참고이고 생성 대상은 공격 효과 한 종류입니다.",
+    "reason": "실제 전용 검을 쓰는 검기 한 발 뒤에서 반복되는 비행 잔광",
+    "frames_description": [
+      "오른쪽 접점에서 짧은 보라 꼬리가 시작된다.",
+      "꼬리 중간이 두 겹으로 갈라진다.",
+      "멀리 있는 한 조각이 작아지고 새 꼬리가 생긴다.",
+      "첫 프레임과 이어지게 접점과 꼬리 밝기를 되돌린다."
+    ],
+    "prompt": "prompts/317-swordsaint-wave-trail.txt",
+    "reference": "references/317-swordsaint-wave-trail.png",
+    "status": "미제작"
+  },
+  {
+    "id": "318-swordsaint-slam-impact",
+    "name": "종루의 검성 · 부채꼴 내려찍기",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      80,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 180,
+    "sheet_size": [
+      240,
+      144
+    ],
+    "source_request_size": [
+      1440,
+      864
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/bestiary.js (AI.swordsaint)",
+      "frontend/src/mapdraw.js (drawLabScene)"
+    ],
+    "art_references": [
+      "swordsaint-body.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "swordsaint-body.png",
+        "label": "종루의 검성 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "검성의 검 · 검정과 금색 재질",
+        "role": "style"
+      }
+    ],
+    "reference_pinned": true,
+    "reference_context": "게임의 검성 AI와 렌더러에서 캡처한 공격 단계입니다. 예고선은 타이밍과 범위를 확인하는 참고이고 생성 대상은 공격 효과 한 종류입니다.",
+    "reason": "도약 후 바닥에 착지하는 프레임의 부채꼴 파열",
+    "frames_description": [
+      "충돌점 한 곳이 밝아진다.",
+      "접점에서 짧은 보라 파열이 위쪽으로 갈라진다.",
+      "쐐기 모양 바닥 파편이 가장 넓게 퍼진다.",
+      "밝은 중심과 바깥 파편이 분리된다.",
+      "성긴 파편 둘이나 셋이 빠르게 옅어진다.",
+      "접점에 작은 잔광만 남는다."
+    ],
+    "prompt": "prompts/318-swordsaint-slam-impact.txt",
+    "reference": "references/318-swordsaint-slam-impact.png",
+    "status": "미제작"
+  },
+  {
+    "id": "319-swordsaint-slam-shockwave",
+    "name": "종루의 검성 · 내려찍기 확산 충격파",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      48,
+      24
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 500,
+    "sheet_size": [
+      144,
+      48
+    ],
+    "source_request_size": [
+      1440,
+      480
+    ],
+    "source_scale": 10,
+    "sources": [
+      "backend/src/game/bestiary.js (AI.swordsaint)",
+      "frontend/src/mapdraw.js (drawLabScene)"
+    ],
+    "art_references": [
+      "swordsaint-body.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "swordsaint-body.png",
+        "label": "종루의 검성 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "검성의 검 · 검정과 금색 재질",
+        "role": "style"
+      }
+    ],
+    "reference_pinned": true,
+    "reference_context": "게임의 검성 AI와 렌더러에서 캡처한 공격 단계입니다. 예고선은 타이밍과 범위를 확인하는 참고이고 생성 대상은 공격 효과 한 종류입니다.",
+    "reason": "내려찍기 직후 같은 부채꼴에서 바깥으로 퍼지는 충격파의 짧은 앞마루",
+    "frames_description": [
+      "얇은 보라 파면이 형성된다.",
+      "중앙 파면이 두꺼워지고 가장자리가 밝아진다.",
+      "앞마루가 가장 밝고 두께는 얇게 유지된다.",
+      "뒤의 파편이 성기게 분리된다.",
+      "파면의 금색 강조가 짧아진다.",
+      "가느다란 보라 파면만 남는다."
+    ],
+    "prompt": "prompts/319-swordsaint-slam-shockwave.txt",
+    "reference": "references/319-swordsaint-slam-shockwave.png",
+    "status": "미제작"
+  },
+  {
+    "id": "320-swordsaint-dash-slash",
+    "name": "종루의 검성 · 돌진 베기",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      96,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      288,
+      96
+    ],
+    "source_request_size": [
+      1728,
+      576
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/bestiary.js (AI.swordsaint)",
+      "frontend/src/mapdraw.js (drawLabScene)"
+    ],
+    "art_references": [
+      "swordsaint-body.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "swordsaint-body.png",
+        "label": "종루의 검성 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "검성의 검 · 검정과 금색 재질",
+        "role": "style"
+      }
+    ],
+    "reference_pinned": true,
+    "reference_context": "게임의 검성 AI와 렌더러에서 캡처한 공격 단계입니다. 예고선은 타이밍과 범위를 확인하는 참고이고 생성 대상은 공격 효과 한 종류입니다.",
+    "reason": "화살표 예고 후 검성이 돌진하며 휘두른 검의 짧은 베기 잔광",
+    "frames_description": [
+      "짧고 낮은 출발 섬광이 점화된다.",
+      "오른쪽 날 끝에서 사선 절삭광이 뻗는다.",
+      "절삭광과 왼쪽에 남는 얇은 잔광이 가장 또렷하다.",
+      "왼쪽 잔광이 두 줄로 끊어진다.",
+      "기운이 빠지며 짧은 보라색 조각만 남는다.",
+      "한두 개의 미세한 잔광만 남는다."
+    ],
+    "prompt": "prompts/320-swordsaint-dash-slash.txt",
+    "reference": "references/320-swordsaint-dash-slash.png",
+    "status": "미제작"
   },
   {
     "id": "321-variant-icon-big",

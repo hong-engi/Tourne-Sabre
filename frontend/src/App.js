@@ -282,7 +282,7 @@ export default function App() {
 
     {active && hud && <div className="mode-hud">
       <Minimap touch={touchMode}/>
-      {hud.easy && <span className="mode-badge mode-easy" title="체력 1.5배 · 적 체력 절반 · 경험치 2배">쫄보 모드</span>}
+      {hud.easy && <span className="mode-badge mode-easy" title="체력 1.5배 · 적 체력 절반 · 경험치 1.3배">쫄보 모드</span>}
     </div>}
 
     {active && hud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>}

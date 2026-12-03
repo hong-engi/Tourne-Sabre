@@ -329,6 +329,8 @@ export function applyBookResult(player,result,now){
   if(f.windPath)b.windPathUntil=now+f.windPath;
   if(f.umbrellaSpin)b.buffs.push({spin:1+V.underUmbrella.spin,until:now+f.umbrellaSpin});
   if(f.counterSpin)b.buffs.push({spin:V.counterRhythm.spin,until:now+f.counterSpin});
+  if(f.parryStride)b.buffs.push({speed:1+V.parryStride.speed,until:now+f.parryStride});
+  if(f.rebound){b.buffs=b.buffs.filter(x=>!x.rebound);if(f.rebound>1)b.buffs.push({spin:1+(f.rebound-1)*V.reverseRebound.per,until:now+V.reverseRebound.durationMs,rebound:true});}
   if(f.giantExtend&&now<(s.until.giant||0))s.until.giant+=f.giantExtend;
   if(f.stopAccel&&now<(s.until.accel||0))s.until.accel=now;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
@@ -362,7 +364,7 @@ export function applyBookResult(player,result,now){
     if(s.rhythm.length>v.max)s.rhythm=s.rhythm.slice(-v.max);
   }
   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
-  if(f.hinge&&mod.own.elasticHinge){s.direction*=-1;s.hingeLeft=Math.PI*2;}
+  if(f.hinge&&mod.own.elasticHinge)s.hingeUntil=now+f.hinge;
   if(f.glassBreak)s.glassUntil=now+f.glassBreak;
   if(f.reverseOrbit&&mod.own.reverseOrbit)s.direction*=-1;
   if(f.bloodSword&&mod.own.bloodSword)s.bloodSwordLeft=Math.PI*2;

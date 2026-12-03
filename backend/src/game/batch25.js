@@ -1,5 +1,6 @@
 // Augment batch 25 (Gemini spec 12): installed onto EnemyArena beside batch24.js.
 const rules=require('../../../frontend/src/gameRules');
+const {playerWeaponTouches}=require('../../../frontend/src/playerWeaponGeometry');
 const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const SERVER_KEYS=['sawBleedStacks','sawBleedUntil'];
@@ -188,13 +189,11 @@ const methods={
     }
   },
   // 검으로 키우기: the owner's sword touching a landed saw grows it once.
-  batch25SawGrow(player,state,poses,now){
-    const {swordHits}=require('./enemies');
-    const id=String(player._id),v=V.sawGrow,r=player.r||25,last=poses.length-1,samples=[poses[last],poses[last>>1]];
-    const probe=q=>({x:q.x??player.x,y:q.y??player.y,r,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h});
+  batch25SawGrow(player,weapons,now){
+    const id=String(player._id),v=V.sawGrow,last=weapons.length-1,samples=[weapons[last],weapons[last>>1]];
     for (const z of this.zones) {
       if (z.owner!==id||z.skill!=='sawThrow'||z.tag!=='saw'||!z.landed||z.grown||now>=z.until) continue;
-      if (!samples.some(q=>swordHits(probe(q),{x:z.x,y:z.y,r:z.r}))) continue;
+      if (!samples.some(q=>playerWeaponTouches(q,z))) continue;
       z.grown=true;
       z.r=Math.round(z.r*v.sizeScale);
       z.ticksLeft+=v.extraTicks;

@@ -1,5 +1,6 @@
 // Augment batch 21 (Gemini spec 08): installed onto EnemyArena beside batch20.js.
 const rules=require('../../../frontend/src/gameRules');
+const {playerWeaponTouches}=require('../../../frontend/src/playerWeaponGeometry');
 const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
@@ -221,18 +222,13 @@ const methods={
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
   },
   // 지뢰 해체반: a main-sword touch on an enemy trap or round zone turns it into my mine.
-  defuse(player,state,poses,now){
+  defuse(player,state,weapons,now){
     const sk=this.sk(state),v=V.mineDefuser;
     if (now<(sk.icd.mineDefuser||0)) return;
-    const id=String(player._id),r=player.r||25,last=poses.length-1,samples=[poses[last],poses[last>>1]];
-    const probe=q=>({x:q.x??player.x,y:q.y??player.y,r,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h});
+    const id=String(player._id),last=weapons.length-1,samples=[weapons[last],weapons[last>>1]];
     for (const h of this.hazards) {
       if (h.kind!=='circle'||h.marker||!(h.damage>0)||h.until<=now) continue;
-      const hit=samples.some(q=>{
-        const p=probe(q),reach=r+q.sw_r,dx=-Math.sin(q.sw_angle),dy=-Math.cos(q.sw_angle);
-        return [-.5,0,.5].some(k=>this.hazardTouches(h,p.x+dx*(reach+q.sw_h*k),p.y+dy*(reach+q.sw_h*k),q.sw_w/2,now));
-      });
-      if (!hit) continue;
+      if (!samples.some(q=>playerWeaponTouches(q,h))) continue;
       this.hazards=this.hazards.filter(x=>x!==h);
       sk.icd.mineDefuser=now+v.intervalMs;
       const z=this.boom(id,'mineDefuser',{x:h.x,y:h.y},v.radius,v.power,now,{tag:'mine',once:true});

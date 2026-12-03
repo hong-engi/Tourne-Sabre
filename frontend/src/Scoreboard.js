@@ -6,7 +6,7 @@ import {API_ORIGIN} from './apiConfig';
 // Score = XP at the end of the run (the number on the Reign Ended screen).
 export const BOARDS = [
   {id: 'pve', label: 'PvE', title: 'PvE 솔로 (일반)'},
-  {id: 'easy', label: '쫄보', title: 'PvE 솔로 · 쫄보 모드 (경험치 2배라 따로 집계)'},
+  {id: 'easy', label: '쫄보', title: 'PvE 솔로 · 쫄보 모드 (경험치 1.3배라 따로 집계)'},
 ];
 const LIMIT = 10;
 

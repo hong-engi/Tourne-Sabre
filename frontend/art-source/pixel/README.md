@@ -24,7 +24,9 @@ Approved pipeline: high-resolution source → Pixel Art Fixer reconstruction →
 
 Run `python3 frontend/art-source/pixel/prepare_fixer_assets.py` to install the preserved comparison outputs. `fixer-assets.json` records native dimensions, visible color counts, and alpha values. The original game assets are preserved under `output/pixel-tool-comparison/baseline/`; the comparison scripts continue to use that historical baseline.
 
-`mapdraw.js` prepares each pixel sprite at display resolution with nearest-neighbor enlargement, then uses smooth transforms for movement and rotation. The world and all text render directly at device resolution; there is no full-screen pixelation pass. Weapon dimensions and orbit still use the original collision fields; sprite sizes do not alter game physics.
+`mapdraw.js` prepares each pixel sprite at display resolution with nearest-neighbor enlargement, then uses smooth transforms for movement and rotation. The world and all text render directly at device resolution; there is no full-screen pixelation pass.
+
+`python3 frontend/art-source/pixel/prepare_weapon_bounds.py` extracts the current player weapon silhouettes into `frontend/src/playerWeaponBounds.json`. The combat code scales those rectangles with the drawn blade and checks the coarse bounds before checking contact. `handleStrike` and `dualTip` also enable contact on the visible grip. Update the guard row in the extraction script when editing a weapon silhouette.
 
 Verified: local entry, arrow-key movement, rotating sword, HUD icons, transparent edges, and browser error logs. Existing UI tests and production build pass.
 

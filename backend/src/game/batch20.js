@@ -1,5 +1,7 @@
 // Augment batch 20 (Gemini spec 07): installed onto EnemyArena beside batch19.js.
 const rules=require('../../../frontend/src/gameRules');
+const {preparePlayerAttackWeapon,playerWeaponTouches}=require('../../../frontend/src/playerWeaponGeometry');
+const {shotBladePose,bladeTouchesSword}=require('../../../frontend/src/enemyWeaponGeometry');
 const {segmentGap,tipOf}=require('./batch19');
 const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -134,12 +136,13 @@ const methods={
         }
       }
     }
-    const {swordHits}=require('./enemies'),r=player.r||25;
-    const probe=pose=>({x:pose.x??player.x,y:pose.y??player.y,r,sw_angle:pose.sw_angle,sw_r:pose.sw_r,sw_w:pose.sw_w,sw_h:pose.sw_h});
-    const eat=(pose,all)=>{
+    const eat=(idOfBlade,pose,all)=>{
+      const weapon=preparePlayerAttackWeapon(player,pose,idOfBlade,own);
       let ate=false;
       for (const s of this.projectiles) {
-        if (s.owner!=='enemy'||s.until<=now||s.unblockable||!swordHits(probe(pose),s)) continue;
+        if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
+        const blade=shotBladePose(s);
+        if (!(blade?bladeTouchesSword(blade,weapon):playerWeaponTouches(weapon,s))) continue;
         this.clearShot(s,id,now);
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
         ate=true;
@@ -149,9 +152,9 @@ const methods={
     };
     if (own.shieldSatellite&&now>=(sk.shieldSatCd||0)) {
       const poses=blades.get('storm-0'),s0=poses&&poses[poses.length-1];
-      if (s0&&eat(s0)) sk.shieldSatCd=now+V.shieldSatellite.cooldownMs;
+      if (s0&&eat('storm-0',s0)) sk.shieldSatCd=now+V.shieldSatellite.cooldownMs;
     }
-    if (own.fixedGiantBlade&&q&&q.skillState&&q.skillState.giant) for (const pose of main.slice(-3)) eat(pose,true);
+    if (own.fixedGiantBlade&&q&&q.skillState&&q.skillState.giant) for (const pose of main.slice(-3)) eat('main',pose,true);
     if (own.constellationLink&&mod.extraBlades>=V.constellationLink.minExtra) this.constellation(player,id,mod,sk,blades,now);
   },
   constellation(player,id,mod,sk,blades,now){

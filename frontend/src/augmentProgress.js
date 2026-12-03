@@ -48,6 +48,7 @@ const localLabels = {
   growingTwinBlades: (s, now) => `추가 검 ${liveCount(s.growTwin, now)}자루`,
   diceSword: (s, now) => `추가 검 ${s.dice?.until > now ? s.dice.count : 0}자루`,
   creatorGift: (s, now, {silverCount}) => `${bonus('주는 피해', silverCount * V.creatorGift.damagePerSilver)} · ${bonus('검 회전 속도', silverCount * V.creatorGift.spinPerSilver)}`,
+  bladeEdgeConvert: (s, now, mod) => `${bonus('검 길이', -(mod.bladeEdgeScale - 1))} · ${bonus('검 피해', mod.bladeEdgeScale - 1)}`,
   collectorDream: (s, now, {collected}) => `${bonus('주는 피해', collected * V.collectorDream.damagePer)} · ${bonus('검 회전 속도', collected * V.collectorDream.spinPer)} · ${bonus('이동 속도', collected * V.collectorDream.movePer)}`,
 };
 

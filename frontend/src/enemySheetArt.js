@@ -37,6 +37,7 @@ import duelistUrl from './assets/pixel/enemies/166-duelist-sprite-animation.png'
 import alchemistUrl from './assets/pixel/enemies/167-alchemist-sprite-animation.png';
 import gatekeeperUrl from './assets/pixel/enemies/168-gatekeeper-sprite-animation.png';
 import gatekeeperBUrl from './assets/pixel/enemies/169-gatekeeper-b-sprite-animation.png';
+import swordsaintUrl from './assets/pixel/enemies/306-swordsaint-sprite-animation-redraw.png';
 import forgeUrl from './assets/pixel/enemies/171-forge-sprite-animation.png';
 import maestroUrl from './assets/pixel/enemies/172-maestro-sprite-animation.png';
 import rootcrownUrl from './assets/pixel/enemies/173-rootcrown-sprite-animation.png';
@@ -114,6 +115,7 @@ export const enemySheetArt={
   alchemist: {url:alchemistUrl,frames:3,duration:480,mode:'loop'},
   gatekeeper: {url:gatekeeperUrl,frames:3,duration:480,mode:'loop'},
   gatekeeperB: {url:gatekeeperBUrl,frames:3,duration:480,mode:'loop'},
+  swordsaint: {url:swordsaintUrl,frames:3,duration:480,mode:'loop'},
   forge: {url:forgeUrl,frames:3,duration:540,mode:'loop'},
   maestro: {url:maestroUrl,frames:3,duration:480,mode:'loop'},
   rootcrown: {url:rootcrownUrl,frames:3,duration:600,mode:'loop'},

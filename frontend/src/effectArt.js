@@ -106,6 +106,7 @@ import gamblerDiceUrl from './assets/pixel/effects/222-gambler-dice.png';
 import toyBoxUrl from './assets/pixel/effects/223-toy-box.png';
 import electrifiedMarkUrl from './assets/pixel/effects/302-electrified-charge-mark.png';
 import umbrellaCanopyUrl from './assets/pixel/effects/303-umbrella-canopy.png';
+import glassBoomerangUrl from './assets/pixel/weapons/313-teal-glass-boomerang.png';
 
 export const effectArt={
   giantCactusAnimation: {url:giantCactusAnimationUrl,frames:3,duration:540,mode:'loop'},
@@ -126,6 +127,7 @@ export const effectArt={
   toyBox: {url:toyBoxUrl,frames:1,duration:0,mode:'static'},
   electrifiedMark: {url:electrifiedMarkUrl,frames:4,duration:480,mode:'loop'},
   umbrellaCanopy: {url:umbrellaCanopyUrl,frames:1,duration:0,mode:'static'},
+  glassBoomerang: {url:glassBoomerangUrl,frames:1,duration:0,mode:'static'},
   explosiveBarrel: {url:explosiveBarrelUrl,frames:1,duration:0,mode:'static'},
   invulnBell: {url:invulnBellUrl,frames:5,duration:500,mode:'once'},
   jumpPad: {url:jumpPadUrl,frames:4,duration:640,mode:'loop',groups:2},

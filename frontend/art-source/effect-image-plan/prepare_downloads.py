@@ -234,6 +234,8 @@ def received_anchors(entry, cells, boxes):
     centers = [((left+right)/2, (top+bottom)/2) for left, top, right, bottom in bounds]
     width, height = entry['frame_size']
     id = entry['id']
+    if id == '306-swordsaint-sprite-animation-redraw':
+        return [(x, bound[3]) for (x, _), bound in zip(centers, bounds)], (width/2, height-3)
     if id in {'31-meteor-sword-fall', '42-meteor-rock', '53-anvil-drop'}:
         ground = max(box[1]+bound[3] for box, bound in zip(boxes, bounds))
         return [(x, ground-box[1]) for (x, _), box in zip(centers, boxes)], (width/2, height-4)

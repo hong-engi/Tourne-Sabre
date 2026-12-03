@@ -1,5 +1,6 @@
 // Augment batch 22 (Gemini spec 09): installed onto EnemyArena beside batch21.js.
 const rules=require('../../../frontend/src/gameRules');
+const {playerWeaponTouches}=require('../../../frontend/src/playerWeaponGeometry');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -232,13 +233,11 @@ const methods={
     zone(this,id,'floorDrawing',c.x,c.y,now,0,{r:Math.round(reach),status:{},ticksLeft:0,until:now+500,tag:'floorDraw'});
   },
   // Sword contact with the barrel and the bell.
-  batch22Props(player,state,poses,now){
-    const {swordHits}=require('./enemies');
-    const id=String(player._id),v=V.explosiveBarrel,b=V.invulnBell,r=player.r||25,last=poses.length-1,samples=[poses[last],poses[last>>1]];
-    const probe=q=>({x:q.x??player.x,y:q.y??player.y,r,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h});
+  batch22Props(player,weapons,now){
+    const id=String(player._id),v=V.explosiveBarrel,b=V.invulnBell,last=weapons.length-1,samples=[weapons[last],weapons[last>>1]];
     for (const z of this.zones) {
       if (z.owner!==id||now>=z.until||(z.tag!=='barrel'&&z.tag!=='bell')) continue;
-      if (!samples.some(q=>swordHits(probe(q),{x:z.x,y:z.y,r:z.r}))) continue;
+      if (!samples.some(q=>playerWeaponTouches(q,z))) continue;
       z.until=now;
       if (z.tag==='barrel') {this.boom(id,'explosiveBarrel',z,v.radius,v.power,now,{tag:'barrelBlast'});continue;}
       const until=now+b.invulnMs;

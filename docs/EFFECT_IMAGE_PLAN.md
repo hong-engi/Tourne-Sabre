@@ -270,6 +270,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `86-nunchuck-blade` | 쌍절곤 회전 · `nunchuckSpin` | 몸체 | 16×40 · 정적 | 프로토타입 참고. 짧은 검 + 사슬 한 칸 |
 | `87-holy-light-sword` | 십자 성검 · `crossHolyBlades` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 흰색·금색 빛 |
 | `88-glass-shatter` | 유리 검 · `glassSword` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 유리 검이 깨져 흩어지는 파편 |
+| `314-glass-sword` | 유리 검 · `glassSword` | 무기 | 18×50 · 4프레임 상태 (72×50) | 투명 유리 본검. 적중 수에 따라 금 가는 4단계(깨짐은 `88-glass-shatter` 재사용) |
 | `89-coin-burst` | 돼지 저금통 · `damagePiggyBank` | 이펙트 | 64×64 · 6프레임 1회 (384×64) | 저금통이 터지며 금화가 흩어짐 |
 | `90-shadow-clone-blade` | 그림자 분신검 · `shadowCloneBlade` | 몸체 | 18×50 · 정적 | 프로토타입 참고. 기존 검과 같은 크기, 어두운 색 |
 | `91-rear-guard-wing` | 후방 호위 날개 · `rearGuardWings` | 몸체 | 16×40 · 정적 | 프로토타입 참고. 깃털 모양 칼날 |
@@ -314,6 +315,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 검 복제 벌레 · `bladeCloneBug`: 기존 검 그림의 크기만 바꿔 씁니다.
 - 시곗바늘 · `clockHands`: 선형 구역으로 처리합니다.
 - 부메랑 핑퐁 · `boomerangPingPong`: 기존 부메랑 칼날 스프라이트를 사용합니다.
+- 부메랑 분열 · `boomerangSplit`: 비행하는 파편에 청백색 `effects/glass.png`를 재사용합니다.
 - 분신 군단 · `decoyLegion`: 기존 분신 스프라이트를 사용합니다.
 - 포탑 반란 · `turretRebellion`: 기존 포탑 스프라이트를 사용합니다.
 - 경험치 폭탄 · `xpBomb`: 기존 경험치 구슬을 사용합니다.
@@ -330,7 +332,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 폭탄 배달부 · `bombCourier`: 원형 구역으로 처리하며 기존 폭탄 소재를 쓸 수 있습니다.
 - 용의 숨결 · `dragonBreath`: 부채꼴 구역으로 처리합니다.
 - 벌레 행진 · `wormMarch`, 얼음 미끄럼 · `iceSlide`, 마법소녀 · `magicalGirl`, 차원 방패 · `dimShield`, 말벌 둥지 · `hornetNest`, 트로이 목마 · `trojanHorse`, 보물 지도 · `treasureMap`: 지금은 구역으로 처리합니다.
-- 볼링공 · `bowlingBall`: 기존 몸체 파편을 사용합니다.
+- 볼링공 · `bowlingBall`: `40-giant-boulder.png`를 플레이어 몸체의 원형 접촉 반경에 맞춰 사용합니다.
 - 자판기 · `vendingMachine`: 상자 구슬(32번)을 사용합니다.
 - 치명타 대박 · `critJackpot`: 기존 치명타 폭발을 사용합니다.
 - 주사위 검 · `diceSword`: 기존 검 그림을 사용합니다.
@@ -458,6 +460,19 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | [310 종루 검무사](http://127.0.0.1:3003/#310-bladedancer-sword) | bladedancer | 은빛 곡선 날과 보라색 홈의 가벼운 검 |
 | [311 사브르 파수꾼](http://127.0.0.1:3003/#311-sabre-sentinel-sword) | sabreSentinel | 남색 손잡이와 금빛 곡선 날의 사브르 |
 | [312 시계탑 대심판관](http://127.0.0.1:3003/#312-clock-judge-sword) | clockJudge | 거의 검은 분침형 칼날과 황동 문자판 가드 |
+
+### 종루의 검성 공격 이펙트 (315~320)
+
+실제 검성 AI의 공격을 도감과 같은 렌더러로 그려 예고, 타격, 후속 장면을 각 레퍼런스에 담았습니다. 체력이 절반 이하일 때 양방향으로 나가는 검기와 충격파도 포함합니다. 생성 원본에는 효과만 담고, 예고선과 공격 범위, 전용 검은 게임에서 표현합니다.
+
+| Web UI | 생성 소재 | 셀과 재생 |
+| --- | --- | --- |
+| [315 역회전 베기](http://127.0.0.1:3003/#315-swordsaint-reverse-slash) | 원형 예고 직후 검 한 자루의 열린 쓸기 궤적 | 80×80 · 6장 · 300ms |
+| [316 거대 검 찌르기](http://127.0.0.1:3003/#316-swordsaint-giant-thrust) | 검이 앞으로 뻗었다 돌아올 때의 직선 섬광 | 96×24 · 6장 · 230ms |
+| [317 5갈래 검기](http://127.0.0.1:3003/#317-swordsaint-wave-trail) | 각 검기 뒤에 붙고 중앙 검 복귀에도 쓸 비행 잔광 | 40×24 · 4장 · 320ms 반복 |
+| [318 부채꼴 내려찍기](http://127.0.0.1:3003/#318-swordsaint-slam-impact) | 도약 뒤 땅에 닿는 부채꼴 파열 | 80×72 · 6장 · 180ms |
+| [319 내려찍기 충격파](http://127.0.0.1:3003/#319-swordsaint-slam-shockwave) | 바깥으로 전진하는 파동 띠에 반복 배치할 앞마루 한 조각 | 48×24 · 6장 · 500ms |
+| [320 돌진 베기](http://127.0.0.1:3003/#320-swordsaint-dash-slash) | 돌진 중 전용 검이 남기는 사선 절삭광과 짧은 잔상 | 96×48 · 6장 · 360ms |
 
 ## 원본 수령 후 픽셀 재제작 (120~134)
 
@@ -677,7 +692,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 돌진 베기 · `dash` | 기존 sabre + 실제 자세 기반 리본 |
 | 쌍검 · `twinBlade` | 기존 sabre 복제 |
 | 검 포탑 · `turret` | 기존 sword-turret/base + sabre |
-| 부메랑 · `boomerang` | 기존 sabre 회전·왕복 |
+| 부메랑 · `boomerang` | `313-teal-glass-boomerang`의 청록색 유리 투척검(26×64)을 기본 투척과 부메랑 군집에 씁니다. 보이는 날의 픽셀 외곽을 직사각형으로 묶어 공격 판정에 적용합니다. |
 | 내려찍기 · `slam` | A07/A08 재색칠, 실제 충격 범위는 코드 |
 | 십자 검흔 · `crossScar` | 기존 crescent/impact 편집 + 가변 선 |
 | 바늘비 · `needleRain` | 기존 sabre 축소, 마지막 바늘 재색칠 |

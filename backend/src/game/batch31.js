@@ -5,7 +5,7 @@ const {modifiers}=rules;
 const def=id=>rules.SKILLS.find(s=>s.id===id);
 const SWORD_LEN=110;
 const THRUST_LEN=255;
-const SERVER_KEYS=['pinUntil','pinBy','pinX','pinY','gearBy','gearId','gearAt','gearStacks','flashUntil'];
+const SERVER_KEYS=['pinUntil','pinBy','pinX','pinY','gearBy','gearId','gearAt','gearStacks','flashUntil','smiteCharge','launch'];
 
 const lineHasEnemy=(arena,p,dx,dy,len,w)=>arena.enemies.some(e=>{
   if (!(e.hp>0)) return false;
@@ -33,6 +33,15 @@ const methods={
     if (skill==='accel') {
       const dur=ctx.burst&&Number.isFinite(ctx.burst.dur)&&ctx.burst.dur>0?Math.min(10000,ctx.burst.dur):def('accel').duration;
       sk.accelEnd31=now+dur;
+      if (own.accelOverload) {
+        const v=V.accelOverload,run=sk.overload31={hits:0};
+        (sk.later||(sk.later=[])).push({at:now+dur,run:t=>{
+          if (sk.overload31!==run) return;
+          sk.overload31=null;
+          const p=this.playerInfo.get(id),power=Math.min(v.max,run.hits*v.perHit);
+          if (p&&p.hp>0&&power>0) this.boom(id,'accelOverload',{x:p.x,y:p.y},v.radius,power,t,{tag:'overload'});
+        }});
+      }
       if (own.centrifugalThrow) {
         const v=V.centrifugalThrow,seen=new Set();
         for (let i=0;i<v.count;i++) {
@@ -40,6 +49,13 @@ const methods={
           if (z) z.followOwner=true;
         }
       }
+    }
+    if (skill==='reverse'&&own.reverseWindBlade) {
+      const v=V.reverseWindBlade,seen=new Set();
+      for (let i=0;i<4;i++) add('reverseWindBlade',{shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI/2,power:v.power,once:true,tag:'windBlade'},{hitIds:seen});
+    }
+    if (skill==='reverse'&&own.reverseRebound) {
+      sk.rebound31=new Set();
     }
     if (skill==='thrust'&&own.thousandSpears) {
       const v=V.thousandSpears,seen=new Set();
@@ -53,6 +69,18 @@ const methods={
       const v=V.windPath,d=def('dash');
       add('windPath',{shape:'line',at:'origin',len:Math.round(d.distance*mod.momentum),w:v.width,delay:d.duration,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'windPath'});
     }
+  },
+  // 벼락의 시대: sword hits charge an enemy; the fifth charge calls down a forking bolt.
+  batch31Smite(player,id,mod,sk,e,now){
+    if (!(e.hp>0)) return;
+    const v=V.eraOfSmite,c=e.smiteCharge||(e.smiteCharge={});
+    c[id]=(c[id]||0)+1;
+    if (c[id]<v.charges) return;
+    c[id]=0;
+    const base=this.skillBase(player,mod,sk,now);
+    this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{smite:true,aug:'eraOfSmite'}},now);
+    const forks=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&Math.hypot(o.x-e.x,o.y-e.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,v.forks);
+    for (const o of forks) this.damageEnemy(o,Math.max(1,Math.round(base*v.forkPower)),id,{flags:{lightning:true,aug:'eraOfSmite',fromX:e.x,fromY:e.y}},now);
   },
   batch31Brake(p,id,sk,now){
     const v=V.emergencyBrake,end=sk.accelEnd31||0;
@@ -94,6 +122,16 @@ const methods={
       }
     }
     if (own.stakePin&&e.pinBy===id&&e.pinUntil>now) factor*=V.stakePin.damage;
+    if (own.accelOverload&&skill.fast&&sk.overload31) sk.overload31.hits++;
+    if (own.reverseRebound&&skill.whirl&&!skill.thrust&&!skill.dash&&sk.rebound31&&!sk.rebound31.has(e.id)) {
+      const v=V.reverseRebound;
+      sk.rebound31.add(e.id);
+      const n=sk.rebound31.size;
+      sk.buffs=sk.buffs.filter(b=>b.tag!=='rebound');
+      sk.buffs.push({dmg:n*v.per,steal:0,until:now+v.durationMs,tag:'rebound'});
+      sk.flags.rebound=n+1;
+    }
+    if (own.eraOfSmite) ctx.after.push(()=>this.batch31Smite(player,id,mod,sk,e,now));
     if (skill.thrust) {
       if (own.stakePin) {
         const v=V.stakePin;
@@ -155,7 +193,22 @@ const methods={
     this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'mountainSplitter',tag:'split',shape:'line',x,y,angle:Math.atan2(dy,dx),len:Math.round(q.sw_h),w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,every:0,
       ticksLeft:1,until:now+v.delayMs+300,power:v.echoPower,base:this.skillBase(player,mod,sk,now),hitIds:sk.split31.seen,once:true,aug:true});
   },
+  // 띄워 올리기: the enemy hangs in the air (stunned), then lands with a shockwave.
+  batch31Launch(e,id,now){
+    const v=V.slamLaunch;
+    e.launch={by:id,start:now,until:now+v.airMs};e.liftArc=0;
+    e.pushVx=0;e.pushVy=0;e.stunUntil=Math.max(e.stunUntil||0,now+v.airMs);
+  },
   batch31Tick(now){
+    for (const e of this.enemies) {
+      if (!e.launch) continue;
+      const l=e.launch,v=V.slamLaunch;
+      if (!(e.hp>0)) {e.launch=null;e.liftArc=0;continue;}
+      e.pushVx=0;e.pushVy=0;
+      if (now<l.until) {e.liftArc=Math.round(Math.sin(Math.PI*(now-l.start)/(l.until-l.start))*100)/100;continue;}
+      e.launch=null;e.liftArc=0;
+      this.boom(l.by,'slamLaunch',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'launchLand'});
+    }
     for (const e of this.enemies) {
       if (!(e.pinUntil>0)) continue;
       if (!(e.hp>0)||now>=e.pinUntil) {e.pinUntil=0;continue;}

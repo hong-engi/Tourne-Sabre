@@ -602,7 +602,7 @@ const SYNERGY_TAGS = {
     'xD04', 'turretBlast', 'turretSlam', 'turretLink', 'turretLegion',
     'turretRebellion', 'decoyLegion', 'trojanHorse', 'combo2', 'afterimage',
     'magnetLeap', 'turretWell', 'workshopHeart', 'shadowCloneBlade', 'cloneSwap',
-    'turretSwordMerge', 'decoySwap', 'turretTeleport', 'decoyTurret', 'throwTurret',
+    'turretSwordMerge', 'decoySwap', 'turretTeleport', 'turretGate', 'decoyTurret', 'throwTurret',
     'turretSupportFire',
   ].join(' '),
 
@@ -635,7 +635,7 @@ const SYNERGY_TAGS = {
     'afterimage', 'chainRush', 'magnetLeap', 'stormTrail', 'portal',
     'collectorDream', 'spiralDrill', 'enrageReversal', 'staticCharge', 'jumpPad',
     'floorDrawing', 'zigzagRun', 'circleMove', 'driftSpark', 'orbitMove',
-    'iaidoBlink', 'blinkLightning', 'decoySwap', 'turretTeleport', 'warBanner',
+    'iaidoBlink', 'blinkLightning', 'decoySwap', 'turretTeleport', 'turretGate', 'warBanner',
   ].join(' '),
 
   titan: [

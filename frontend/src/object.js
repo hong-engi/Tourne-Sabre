@@ -1,4 +1,5 @@
 const {PLAYER_BASE, levelForXp, stats, rollPickupXp, hpCap, worldLimit, easyOn}=require('./gameRules');
+const {mainWeaponType,preparePlayerWeapon,playerWeaponTouches}=require('./playerWeaponGeometry');
 const pickupLimit = 3000;
 function getRandomId(){
     var letters = 'HONGENGIisworkingreallyhard'
@@ -136,13 +137,9 @@ class Player{
 
     trytohit(enemy){
         if(enemy.id === this.id||this.combatState?.mainHidden)return false;
-        const dx = enemy.pos.x - this.pos.x, dy = enemy.pos.y - this.pos.y;
-        const c = Math.cos(this.sw_angle), s = Math.sin(this.sw_angle);
-        const x = c * dx - s * dy, y = s * dx + c * dy;
-        const nx = Math.max(-this.sw_w/2, Math.min(this.sw_w/2, x));
-        const center = -this.r - this.sw_r;
-        const ny = Math.max(center-this.sw_h/2, Math.min(center+this.sw_h/2, y));
-        return (x-nx)**2 + (y-ny)**2 <= enemy.r**2;
+        const includeHandle=(this.augments||[]).some(id=>id==='handleStrike'||id==='dualTip');
+        const weapon=preparePlayerWeapon(this,this.pos,this.r,mainWeaponType(this.combatState?.rps),includeHandle);
+        return playerWeaponTouches(weapon,{x:enemy.pos.x,y:enemy.pos.y,r:enemy.r});
     }
 
     trytoeat(item){

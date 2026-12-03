@@ -115,10 +115,8 @@ const methods={
   // Sword-hit hooks; ctx is the strikeHooks context.
   batch19Strike(player,sk,mod,e,ctx,now){
     const own=mod.own,id=String(player._id);
-    if (own.elasticHinge&&ctx.main&&(e.tier==='boss'||e.tier==='elite'||e.big)&&now>=(e.hingeCd||0)) {
-      e.hingeCd=now+V.elasticHinge.cooldownMs;
-      sk.flags.hinge=1;
-    }
+    // A vanished shadow variant is not there to touch.
+    if (own.elasticHinge&&ctx.main&&(e.variant||e.big)&&!(e.hiddenUntil>now)) sk.flags.hinge=V.elasticHinge.durationMs;
     if (own.glassSword&&ctx.sword&&now>=(sk.glassUntil||0)) {
       const v=V.glassSword;
       sk.glassHits=(sk.glassHits||0)+1;

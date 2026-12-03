@@ -12629,5 +12629,83 @@
         840
       ]
     ]
+  },
+  "306-swordsaint-sprite-animation-redraw": {
+    "sha256": "de893ed8904006cd13d83b5df0a699a27332fa5327428224d6f2d0cb30a686fa",
+    "source_size": [
+      2188,
+      718
+    ],
+    "source_grid": [
+      3,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        729,
+        718
+      ],
+      [
+        729,
+        0,
+        1459,
+        718
+      ],
+      [
+        1459,
+        0,
+        2188,
+        718
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        175,
+        74,
+        574,
+        573
+      ],
+      [
+        157,
+        86,
+        567,
+        573
+      ],
+      [
+        154,
+        74,
+        554,
+        573
+      ]
+    ]
+  },
+  "313-teal-glass-boomerang": {
+    "sha256": "2c9fe049f555a15308ec7a37203fea6e80e58dfb12abb6f244dac7012f3b2b0a",
+    "source_size": [
+      799,
+      1967
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        799,
+        1967
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        261,
+        76,
+        564,
+        1888
+      ]
+    ]
   }
 }

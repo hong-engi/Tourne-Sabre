@@ -28393,5 +28393,222 @@
         "connected": true
       }
     }
+  },
+  "306-swordsaint-sprite-animation-redraw": {
+    "force_step": 7.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      52.0,
+      69
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          374.5,
+          573
+        ],
+        "source_crop": [
+          -28,
+          38,
+          778,
+          596
+        ],
+        "fixer": {
+          "cols": 104,
+          "rows": 72,
+          "step_x": 7.75,
+          "step_y": 7.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.165
+        }
+      },
+      {
+        "source_anchor": [
+          362.0,
+          573
+        ],
+        "source_crop": [
+          -41,
+          38,
+          765,
+          596
+        ],
+        "fixer": {
+          "cols": 104,
+          "rows": 72,
+          "step_x": 7.75,
+          "step_y": 7.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.863
+        }
+      },
+      {
+        "source_anchor": [
+          354.0,
+          573
+        ],
+        "source_crop": [
+          -49,
+          38,
+          757,
+          596
+        ],
+        "fixer": {
+          "cols": 104,
+          "rows": 72,
+          "step_x": 7.75,
+          "step_y": 7.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.77
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      104,
+      72
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      312,
+      72
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/306-swordsaint-sprite-animation-redraw.png",
+    "catalog": {
+      "status": "게임 연결 완료",
+      "processing": {
+        "output": "processed/306-swordsaint-sprite-animation-redraw.png",
+        "preview": "previews/306-swordsaint-sprite-animation-redraw.gif",
+        "frame_size": [
+          104,
+          72
+        ],
+        "frames": 3,
+        "columns": 3,
+        "rows": 1,
+        "sheet_size": [
+          312,
+          72
+        ],
+        "status": "가공 완료",
+        "source": "sources/306-swordsaint-sprite-animation-redraw.png"
+      },
+      "runtime": {
+        "key": "swordsaint",
+        "asset": "frontend/src/assets/pixel/enemies/306-swordsaint-sprite-animation-redraw.png",
+        "renderer": "frontend/src/mapdraw.js",
+        "trigger": "종루의 검성 몸체와 돌진 잔상 · 3프레임 × 160ms",
+        "connected": true
+      }
+    }
+  },
+  "313-teal-glass-boomerang": {
+    "force_step": 30.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      13.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          412.5,
+          982.0
+        ],
+        "source_crop": [
+          13,
+          -2,
+          813,
+          1966
+        ],
+        "fixer": {
+          "cols": 26,
+          "rows": 64,
+          "step_x": 30.75,
+          "step_y": 30.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.194
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          10,
+          31
+        ],
+        "rgba": [
+          200,
+          239,
+          219,
+          255
+        ],
+        "reason": "유리 날의 절삭면이 꺾이는 곳에서 한 픽셀 끊긴 민트색 반사선을 연결",
+        "before": [
+          11,
+          167,
+          170,
+          255
+        ],
+        "after": [
+          200,
+          239,
+          219,
+          255
+        ]
+      }
+    ],
+    "frame_size": [
+      26,
+      64
+    ],
+    "frames_count": 1,
+    "colors": 15,
+    "sheet_size": [
+      26,
+      64
+    ],
+    "mode": "static",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/weapons/313-teal-glass-boomerang.png",
+    "catalog": {
+      "status": "게임 연결 완료",
+      "processing": {
+        "output": "processed/313-teal-glass-boomerang.png",
+        "preview": "previews/313-teal-glass-boomerang.gif",
+        "frame_size": [
+          26,
+          64
+        ],
+        "frames": 1,
+        "columns": 1,
+        "rows": 1,
+        "sheet_size": [
+          26,
+          64
+        ],
+        "status": "가공 완료",
+        "source": "sources/313-teal-glass-boomerang.png"
+      },
+      "runtime": {
+        "key": "glassBoomerang",
+        "asset": "frontend/src/assets/pixel/weapons/313-teal-glass-boomerang.png",
+        "renderer": "frontend/src/mapdraw.js",
+        "trigger": "부메랑 스킬의 투척검과 군집 투척 · 칼날 마스크 공유",
+        "connected": true
+      }
+    }
   }
 }

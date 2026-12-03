@@ -265,6 +265,12 @@ const methods={
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
   },
+  rescarCut(z,e,now){
+    const v=V.rescar,seen=new Set(),len=z.len||220,at=now+v.delayMs;
+    for (const a of [z.angle||0,(z.angle||0)+Math.PI/2])
+      this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'crossScar',tag:'rescar',shape:'line',x:e.x-Math.cos(a)*len/2,y:e.y-Math.sin(a)*len/2,angle:a,len,w:z.w,
+        born:now,armAt:at,nextAt:at,every:0,ticksLeft:1,until:at+300,power:(z.power||0)*v.power,base:z.base,hitIds:seen,once:true,aug:true});
+  },
   addRenderZone(skill,tag,at,now,duration,extra){
     const z=Object.assign({id:`r-${++this.sequence}`,owner:null,skill,tag,x:at.x,y:at.y,born:now,until:now+duration},extra||{});
     const zones=this.renderZones||(this.renderZones=[]);
@@ -304,7 +310,7 @@ const methods={
         const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:200,fullLen:lenArg,
           x:cx-Math.cos(a)*len/2,y:cy-Math.sin(a)*len/2,cx,cy,angle:a,len,w:30,born:now,until:now+ms,nx,ny,
           moveDx:(citadel||round)?ctx.dx:nx,moveDy:(citadel||round)?ctx.dy:ny,centerLeader:firstInGroup,groupCenter,
-          power:f.power||0,push:f.push||0,base:ctx.base,bank:ctx.mod.own.wallBank?[]:null,chase:ctx.mod.own.wallChase?V.wallChase.speed*V.wallChase.baseSpeed:0,impact:!!ctx.mod.own.wallImpact,burn:!!ctx.mod.own.xW08,launch:!!ctx.mod.own.wallLaunch,
+          power:f.power||0,push:f.push||0,base:ctx.base,bank:ctx.mod.own.wallBank?[]:null,chase:ctx.mod.own.wallChase?V.wallChase.speed*V.wallChase.baseSpeed:0,impact:!!ctx.mod.own.wallImpact,burn:!!ctx.mod.own.xW08,chill:!!ctx.mod.own.wallChill,launch:!!ctx.mod.own.wallLaunch,
           net,citadel,pin:!!ctx.mod.own.wallPinStun,passage:!!ctx.mod.own.wallPassage,intercept:!!ctx.mod.own.wallIntercept,
           citadelCenter:citadel?groupCenter:null,citadelRadius:citadel?(round?Math.round((f.len/2)*1.2):f.len/2):0};
         firstInGroup=false;
@@ -681,7 +687,7 @@ const methods={
     if (skill==='ghost') {
       // Remember the ghost window so 폭풍의 궤적 picked mid-ghost starts at once.
       const ghost=def('ghost'),dur=(ghost&&ghost.duration)||6000;
-      sk.ghostUntil=now+dur+(own.xD02?Math.round(dur*V.xD02.durationBonus):0);
+      sk.ghostUntil=now+dur;
       if (own.stormTrail) sk.trail={until:sk.ghostUntil,r:V.stormTrail.radius,last:V.stormTrail.durationMs,power:V.stormTrail.power,base:ctx.base,lx:null,ly:null};
       if (own.ghostSlam) sk.ghostSlam={until:sk.ghostUntil,dist:0,lx:ctx.pos.x,ly:ctx.pos.y};
       if (own.ghostRampage&&!ctx.source) {
@@ -807,6 +813,7 @@ const methods={
     this.batch16Periodic(p,id,sk,mod,now,{timed});
     this.batch17Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch18Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    if (mod.own.hammerThrow||mod.own.yoyoEnemy||sk.hammer34||sk.yoyo34||(sk.flying34&&sk.flying34.length)) this.toyPeriodic(p,id,sk,mod,now);
     this.batch19Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch20Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch21Periodic(p,id,sk,mod,now);
@@ -1346,6 +1353,7 @@ const methods={
         if (w.power>0) {
           this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
           if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs]},now,w.owner,w.base);
+          if (w.chill&&e.hp>0) this.applyStatus(e,{slow:[V.wallChill.slow,V.wallChill.slowMs]},now,w.owner,w.base);
           if (e.hp>0&&!e.fixed&&w.push) {
             const mass=Math.max(.5,e.mass||1),k=w.push*(e.tier==='boss'?.35:1)/mass;
             e.pushVx=w.nx*side*k;e.pushVy=w.ny*side*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);e.bang=null;e.bangSkip=now+400;
@@ -1596,6 +1604,8 @@ const methods={
           const gain=Math.min(cap-used,Math.max(1,Math.round(Math.min(dealtAmt,preHp)*0.12)));
           if (gain>0) {z.waveHealed=used+gain;sk.pendingHeal=(sk.pendingHeal||0)+gain;sk.immortalSelfHeal=(sk.immortalSelfHeal||0)+gain;}
         }
+        // 덧그은 흉터: only a real cross-scar stroke re-cuts, so the echo's own kills never chain.
+        if (mod&&mod.own.rescar&&z.skill==='crossScar'&&!z.tag&&!z.copy&&preHp>0&&!(e.hp>0)) this.rescarCut(z,e,now);
         if (z.isExplosion&&e.hp>0&&mod) this.applyDemoHit(e,z,mod,now);
         if (z.settle&&e.hp>0) this.batch32Settle(e,z,now);
         if (z.domPulse&&e.hp>0&&now>=(e.domStunCd||0)) {e.domStunCd=now+3000;this.applyStatus(e,{stun:600},now,z.owner,0);}
@@ -1816,6 +1826,7 @@ const methods={
           }
         }
         this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set(),counter:true});
+        if (own.parryStride) sk.flags.parryStride=V.parryStride.durationMs;
         if (own.parryDash&&!pr.dashed) {
           pr.dashed=true;
           const v=V.parryDash,t=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
@@ -2022,6 +2033,7 @@ const methods={
       if (ctx.main&&now<(sk.stolenUntil||0)) factor*=V.weaponThief.damage;
     }
     if (own.tipFishing&&ctx.main&&ctx.tip&&!e.tier&&!e.part) this.hookEnemy(e,sk,now);
+    if ((own.hammerThrow||own.yoyoEnemy)&&ctx.main&&ctx.sword&&!e.tier&&!e.part) this.toyCatch(e,player,id,sk,mod,now);
     if (own.resonanceBell&&ctx.sword) {
       sk.bellHits=(sk.bellHits||0)+1;
       if (sk.bellHits>=V.resonanceBell.hits&&this.icd(sk,'bell',V.resonanceBell.icdMs,now)) {sk.bellHits=0;this.bellRing(player,id,now);}
@@ -3126,17 +3138,34 @@ const methods={
     const f=this.sk(state).flags;
     f.cloneBug=Math.min(V.bladeCloneBug.max,(f.cloneBug||0)+1);
   },
-  betrayShot(s,betrayers,now){
-    if (!s.bornAt) {s.bornAt=now;return;}
-    const v=V.shotBetrayal;
-    if (now-s.bornAt<v.delayMs) return;
-    const owner=betrayers.sort((a,b)=>near(a,s)-near(b,s))[0],id=String(owner._id),mod=modifiers(owner.augments);
+  // 투사체 아군화: once a second, each owner turns the enemy shot nearest to them.
+  betrayShots(betrayers,now){
+    const v=V.shotBetrayal,shots=[];
+    for (const s of this.projectiles) {
+      if (s.owner!=='enemy'||s.until<=now||s.unblockable||s.kind==='sickle'||s.kind==='wheel'||s.kind==='guardianOrb'||s.recallBlade) continue;
+      if (!s.bornAt) s.bornAt=now;
+      if (now-s.bornAt>=v.minAgeMs) shots.push(s);
+    }
+    for (const owner of betrayers) {
+      const st=this.attackState.get(String(owner._id));
+      if (!st||!shots.length) continue;
+      const sk=this.sk(st);
+      if (now<(sk.betrayAt||0)) continue;
+      let best=null,bd=Infinity;
+      for (const s of shots) {const d=near(owner,s);if (s.owner==='enemy'&&d<bd) {bd=d;best=s;}}
+      if (!best) continue;
+      sk.betrayAt=now+v.intervalMs;
+      this.betrayShot(best,owner,now);
+    }
+  },
+  betrayShot(s,owner,now){
+    const v=V.shotBetrayal,id=String(owner._id),mod=modifiers(owner.augments);
     const t=this.byId(s.sourceId)||this.enemies.filter(e=>e.hp>0&&!e.part).sort((a,b)=>near(a,s)-near(b,s))[0];
     if (!t) return;
     const d=near(t,s)||1;
     Object.assign(s,{owner:'player',sourceId:id,vx:(t.x-s.x)/d*v.speed,vy:(t.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(owner,mod,this.sk(this.combatState(id,owner.lv||1)),now)*v.power)),
       until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
-    this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+    this.reward(id).hits.push({id:`betray-${++this.sequence}`,x:s.x,y:s.y,toX:t.x,toY:t.y,damage:0,burst:'betray'});
   },
   mirrorShot(s){
     const lim=rules.worldLimit(this.mode),v=V.mirrorRoom;

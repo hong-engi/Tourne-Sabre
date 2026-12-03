@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
@@ -300,7 +300,7 @@ function swordTuning(player,mod,s,now,speed) {
     s.drilling=!!s.drillSince&&now-s.drillSince>=v.minStraightMs;
     if (s.drilling) t.flags.drill=true;
   }
-  if (own.elasticHinge&&s.hingeLeft>0) t.spin+=V.elasticHinge.spin;
+  if (own.elasticHinge&&now<(s.hingeUntil||0)) t.spin+=V.elasticHinge.spin;
   if (own.antennaBlade) {
     if (now-(s.lastHitAt||0)>=V.antennaBlade.resetMs) s.antenna=0;
     t.length*=1+(s.antenna||0);
@@ -392,7 +392,6 @@ function stepSword(player,mod,s,now,dt,whirl) {
   if (counts) {
     const moved=Math.abs(wrapAngle(player.sw_angle-before));
     s.turnAcc=(s.turnAcc||0)+moved;
-    if (s.hingeLeft>0) s.hingeLeft-=moved;
     if (s.bloodSwordLeft>0) s.bloodSwordLeft-=moved;
     if (own.halfSwing) {s.halfAcc=(s.halfAcc||0)+moved;while (s.halfAcc>=Math.PI) {s.halfAcc-=Math.PI;s.halfToken=(s.halfToken||0)+1;}}
     if (s.launchLeft>0) s.launchLeft-=moved;
@@ -518,7 +517,7 @@ function castSpell(player,spell,now) {
     if (c.left===V.blinkCharge.charges) c.next=now+spellCd;
     c.left--;s.spellCooldowns.blink=c.left>0?0:c.next;
   } else s.spellCooldowns[spell.id]=player.noCooldown?0:now+spellCd;
-  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?Math.round(spell.duration*V.xD02.durationBonus):0);
+  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ignite'&&mod.own.burningWeakness?Math.round(spell.duration*V.burningWeakness.durationBonus):0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
     // 돌격 is a fast invulnerable dash; the server shoves the path and bounces shots.
@@ -540,8 +539,10 @@ export function activate(player,code,now) {
   player.skills.bodyCast={id,at:now};
   const own=modifiers(player.augments).own;
   if (own.cooldownDecor&&!spellFor(player,code)) {
-    const v=V.cooldownDecor,a=Math.random()*TAU;
-    player.skills.kick={dx:Math.cos(a),dy:Math.sin(a),start:now,ms:v.kickMs,dist:v.kickDist,done:0};
+    const v=V.cooldownDecor,sp=player.speed||{x:0,y:0},len=Math.hypot(sp.x,sp.y),a=Math.random()*TAU;
+    player.skills.kick=len>20?{dx:sp.x/len,dy:sp.y/len}:{dx:Math.cos(a),dy:Math.sin(a)};
+    Object.assign(player.skills.kick,{start:now,ms:v.kickMs,dist:v.kickDist,done:0});
+    player.skills.dashInvulnerableUntil=Math.max(player.skills.dashInvulnerableUntil||0,now+v.kickMs);
   }
   if (own.shadowCloneBlade&&!spellFor(player,code)) {
     const v=V.shadowCloneBlade,list=player.skills.shadows=(player.skills.shadows||[]).filter(g=>g.until>now);
@@ -650,7 +651,7 @@ function activateSkill(player,code,now) {
   if (id==='dash') s.dashInvulnerableUntil=now+mod.dashInvulnerable;
   // 태풍: the whole spin-up is invulnerable.
   if (id==='accel' && mod.own.tempest) s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,s.until.accel);
-  if (id==='sawThrow'&&mod.own.sawSkate) s.skate={dir:{...s.facing},start:now,done:0};
+  if (id==='sawThrow'&&mod.own.sawSkate) {s.skate={dir:{...s.facing},start:now,done:0};s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+V.sawSkate.durationMs);}
   if (id==='dash') s.dash={from:{x:player.pos.x,y:player.pos.y},dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
   if (id==='turret') {
     const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,focusedSkill:player.focusedSkill,
@@ -881,11 +882,9 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     s.bodyAngle=((s.bodyAngle||0)+dt*9*s.direction)%TAU;
     for (let k=0;k<4;k++) blades.push({blade:`sk-bodyShard-${k}`,sw_angle:s.bodyAngle+k*TAU/4,sw_r:0,sw_w:20,sw_h:38,power:0});
   }
-  if (own.bowlingBall&&(now%V.bowlingBall.intervalMs)<V.bowlingBall.durationMs) {
+  if (player.combatState.bowlingBall) {
     const i=blades.findIndex(b=>b.blade==='main');
     if (i>=0) blades.splice(i,1);
-    s.bodyAngle=((s.bodyAngle||0)+dt*14*s.direction)%TAU;
-    for (let k=0;k<4;k++) blades.push({blade:`sk-bodyShard-${k}`,sw_angle:s.bodyAngle+k*TAU/4,sw_r:0,sw_w:20,sw_h:38,power:0});
   }
   if (own.nunchuckSpin) {
     const v=V.nunchuckSpin,main=blades.find(b=>b.blade==='main');
@@ -991,7 +990,7 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     }
   }
 }
-export function updateWeapon(player,now,dt) {
+export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const s=player.skills,mod=modifiers(player.augments);
   recharge(player,now);
   if (s.freeSpells&&s.freeSpells.length) {
@@ -1148,6 +1147,7 @@ export function updateWeapon(player,now,dt) {
   }
   player.hpCapRatio=mod.hpCapRatio;
   player.combatState={giant,fast,thrust,whirl,whirlLast:whirl&&!!mod.own.xQ01&&!mod.own.merryGoRound&&now-(s.castAt.reverse??now)>=revTotalMs-revMs,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),aoeStore:mod.own.aoeAbsorb?s.aoeStore||0:0,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
+  player.combatState.bowlingBall=!!mod.own.bowlingBall&&!mod.own.bodyBlade&&bowlingBallActive(serverTime);
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState,dash:dashSwing},...(dashPath?{x:player.pos.x,y:player.pos.y,dashPath}:{}),...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
@@ -1278,7 +1278,7 @@ export function updateWeapon(player,now,dt) {
     }
     copy.augments=player.augments;copy.hp=player.hp;copy.lv=player.lv;
     copy.skills.bloodlust=[...s.bloodlust];
-    updateWeapon(copy,now,dt*sumSpeed);
+    updateWeapon(copy,now,dt*sumSpeed,serverTime);
     // Dash reproduces the slash without moving the installed base.
     copy.pos.x=t.x;copy.pos.y=t.y;
     // Without 분신 지휘 the turret swings only its own sword.

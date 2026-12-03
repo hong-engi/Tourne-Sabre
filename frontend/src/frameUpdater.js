@@ -143,7 +143,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(length){
     dx/=length;dy/=length;
     const chronoMove=mod.synergy?.chronomancer>=9&&now<(me.skills.synChronoUntil||0)?1.3:1;
-    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement):1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
+    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement)*(mod.own.xD02?1+V.xD02.speed:1):1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
     // Input against the current velocity pushes harder (up to 1+REVERSE_BOOST
     // when fully opposite), so turning back bites quickly.
     const sp=Math.hypot(me.speed.x,me.speed.y),against=sp>.5?-(dx*me.speed.x+dy*me.speed.y)/sp:0;
@@ -173,7 +173,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   me.syncHeading=heading;
   if((urgentContact||turned)&&map.requestSync)map.requestSync();
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
-  updateWeapon(me,now,dt);
+  updateWeapon(me,now,dt,sNow);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   // Every drawn blade pose is sent with the next attack so the server can
   // sweep the whole arc of every blade instead of one sampled angle.

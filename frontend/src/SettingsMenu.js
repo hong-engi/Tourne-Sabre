@@ -61,7 +61,7 @@ export default function SettingsMenu({easy, onEasyChange, controlMode, onControl
       <button type="button" className={`easy-toggle${easy ? ' easy-on' : ''}`} role="switch" aria-checked={easy} onClick={() => onEasyChange(!easy)}>
         <span className="easy-switch" aria-hidden="true"><span/></span>
         <strong>쫄보 모드</strong>
-        <span className="easy-desc">체력 1.5배 · 적 체력 절반 · 경험치 2배 (PvE)</span>
+        <span className="easy-desc">체력 1.5배 · 적 체력 절반 · 경험치 1.3배 (PvE)</span>
       </button>
       <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
       <div className="settings-row">

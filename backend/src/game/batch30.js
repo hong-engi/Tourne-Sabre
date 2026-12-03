@@ -167,11 +167,6 @@ const methods={
       ctx.dx=h.x;ctx.dy=h.y;
       this.addZone(ctx,'eraOfBoomerang',{shape:'circle',at:'self',r:v.radius,drift:v.speed,every:v.tickMs,ticks:Math.max(1,Math.round(ms/v.tickMs)),last:ms,power:v.power,once:true,tag:'miniBoom'},{aug:true});
     });
-    aimed('eraOfSmite',V.eraOfSmite.intervalMs,V.eraOfSmite.range,()=>{
-      const v=V.eraOfSmite,t=nearest(v.range),spell=rules.SPELLS.find(s=>s.id==='smite');
-      if (!t||!spell) return;
-      this.damageEnemy(t,Math.max(1,Math.round((spell.damage+spell.damagePerLevel*(p.lv||1))*v.power)),id,{flags:{smite:true,aug:'eraOfSmite'}},now);
-    });
     if (own.eraOfWall) {
       const v=V.eraOfWall;
       let w=sk.wall29;

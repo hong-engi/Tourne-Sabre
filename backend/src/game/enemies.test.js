@@ -69,6 +69,33 @@ test('a stretched player sword hits only up to the fitted sprite point',()=>{
   assert.equal(hit(4,tip+.25),false,'transparent pixels beside the point miss');
   assert.equal(hit(0,tip-5),false,'the unused length of the rectangle misses');
 });
+test('player weapon contact follows the active metal and enables the grip for handle augments',()=>{
+  const reflect=x=>{
+    const a=new EnemyArena(()=>0),p={...player(),augments:['parry']};
+    const shot={id:'test-shot',kind:'seed',owner:'enemy',sourceId:'shooter',x,y:-105,vx:0,vy:100,r:1,damage:10,until:2000};
+    a.projectiles.push(shot);a.attack(p,1000);
+    return shot.owner;
+  };
+  const grip=augments=>{
+    const a=new EnemyArena(()=>0),p={...player(),augments};
+    const target=a.spawn(p,'stalker',1000,{x:0,y:-45});target.r=.25;
+    return a.attack(p,1000).hits.length;
+  };
+  assert.equal(reflect(0),'player');
+  assert.equal(reflect(16),'enemy');
+  assert.equal(grip([]),0);
+  assert.equal(grip(['handleStrike']),1);
+  assert.equal(grip(['dualTip']),1);
+});
+test('bowling contact mode suppresses the fallback sword until the shared phase ends',()=>{
+  const hit=now=>{
+    const a=new EnemyArena(()=>0),p={...player(),augments:['bowlingBall']};
+    a.spawn(p,'stalker',now,{x:0,y:-110});
+    return a.attack(p,now).hits.length;
+  };
+  assert.equal(hit(V.bowlingBall.intervalMs),0);
+  assert.equal(hit(V.bowlingBall.intervalMs+V.bowlingBall.durationMs),1);
+});
 
 test('charge destination stays fixed, remaining distance shrinks, and movement cannot overshoot',()=>{
   const arena=new EnemyArena(()=>0),p=player(),e=arena.spawn(p,'charger');

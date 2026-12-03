@@ -64,22 +64,27 @@ function bladeTouches(pose,x,y,r,travel=0) {
   return false;
 }
 
-function bladeTouchesSword(pose,sword) {
-  const playerHeading=-sword.sw_angle-Math.PI/2,reach=sword.r+sword.sw_r;
-  const dx=sword.x+Math.cos(playerHeading)*reach-pose.x;
-  const dy=sword.y+Math.sin(playerHeading)*reach-pose.y;
+function bladeTouchesSword(pose,weapon) {
+  const reach=Math.hypot(pose.width/2,pose.length/2);
+  if (pose.x+reach<weapon.minX||pose.x-reach>weapon.maxX||pose.y+reach<weapon.minY||pose.y-reach>weapon.maxY) return false;
+  const dx=weapon.x-pose.x,dy=weapon.y-pose.y;
   const c=Math.cos(pose.heading),s=Math.sin(pose.heading);
   const x=c*dy-s*dx,y=-c*dx-s*dy;
-  const cos=Math.cos(playerHeading-pose.heading),sin=Math.sin(playerHeading-pose.heading);
-  const cAbs=Math.abs(cos),sAbs=Math.abs(sin),halfW=sword.sw_w/2,halfH=sword.sw_h/2;
-  const art=bounds[pose.type],width=weaponSpriteWidth(pose.type,pose.width,pose.length);
-  const sx=width/art.size[0],sy=pose.length/art.size[1],top=-pose.radius-pose.length/2;
-  for (const [left,first,right,last] of art.rectangles) {
-    const ox=x-((left+right)*sx-width)/2,oy=y-(top+(first+last)*sy/2);
-    const boxW=(right-left)*sx/2,boxH=(last-first)*sy/2;
-    if (Math.abs(ox)<=boxW+halfW*cAbs+halfH*sAbs&&Math.abs(oy)<=boxH+halfW*sAbs+halfH*cAbs&&
-        Math.abs(ox*cos+oy*sin)<=halfW+boxW*cAbs+boxH*sAbs&&
-        Math.abs(oy*cos-ox*sin)<=halfH+boxW*sAbs+boxH*cAbs) return true;
+  const cos=-(weapon.s*c+weapon.c*s),sin=weapon.s*s-weapon.c*c;
+  const cAbs=Math.abs(cos),sAbs=Math.abs(sin);
+  const target=localBladeRects(pose.type,pose.width,pose.length,pose.radius);
+  const rects=weapon.rects;
+  for (let i=0;i<rects.length;i+=4) {
+    const midX=(rects[i]+rects[i+2])/2,midY=(rects[i+1]+rects[i+3])/2;
+    const halfW=(rects[i+2]-rects[i])/2,halfH=(rects[i+3]-rects[i+1])/2;
+    const centerX=x+cos*midX-sin*midY,centerY=y+sin*midX+cos*midY;
+    for (const [left,top,width,height] of target) {
+      const boxW=width/2,boxH=height/2;
+      const ox=centerX-left-boxW,oy=centerY-top-boxH;
+      if (Math.abs(ox)<=boxW+halfW*cAbs+halfH*sAbs&&Math.abs(oy)<=boxH+halfW*sAbs+halfH*cAbs&&
+          Math.abs(ox*cos+oy*sin)<=halfW+boxW*cAbs+boxH*sAbs&&
+          Math.abs(oy*cos-ox*sin)<=halfH+boxW*sAbs+boxH*cAbs) return true;
+    }
   }
   return false;
 }

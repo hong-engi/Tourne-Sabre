@@ -130,6 +130,7 @@ const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./rev
 const skillZoneFx=require('./skillZoneFx');
 const {hazardForces}=require('./hazardGeometry');
 const {weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose}=require('./enemyWeaponGeometry');
+const {mainWeaponType,playerWeaponType,playerWeaponFrame}=require('./playerWeaponGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
 const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS}=require('./gameRules');
@@ -517,6 +518,41 @@ function drawAoeRelease(ctx,x,y,r,elapsed,seed,reduced){
   }
   ctx.restore();
 }
+const BETRAY_MS=520,GATE_MS=480;
+// 투사체 아군화: the enemy shot flips from red to the player's ice blue with a
+// flash, and an aim line runs back to the enemy that fired it.
+function drawBetray(ctx,x,y,tx,ty,elapsed,seed,reduced){
+  const t=elapsed/BETRAY_MS,fade=1-t,turn=Math.min(1,t/.35),rgb=mixRgb(AOE_ENEMY,AOE_HERO,turn);
+  ctx.save();ctx.lineCap='round';
+  if(t<.2){const k=1-t/.2;circle(ctx,x,y,10+14*(1-k),`rgba(255,255,255,${.9*k})`);}
+  circle(ctx,x,y,26-12*turn,null,`rgba(${rgb},${fade})`,3*fade+1);
+  if(!reduced)for(let i=0;i<6;i++){const a=seed+i/6*TAU,r0=12+20*turn,r1=r0+10*fade;ctx.strokeStyle=`rgba(${rgb},${fade})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ctx.stroke();}
+  const d=Math.hypot(tx-x,ty-y);
+  if(d>1){
+    const grow=Math.min(1,t/.3),ux=(tx-x)/d,uy=(ty-y)/d,ex=x+ux*d*grow,ey=y+uy*d*grow;
+    ctx.setLineDash([10,8]);ctx.lineDashOffset=-elapsed*.08;
+    ctx.strokeStyle=`rgba(${AOE_HERO.join(',')},${.85*fade})`;ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+    if(grow>=1){
+      const k=Math.min(1,(t-.3)/.2);
+      circle(ctx,tx,ty,30-10*k,null,`rgba(${AOE_HERO.join(',')},${fade})`,2.5);
+      for(let i=0;i<4;i++){const a=i*TAU/4+Math.PI/4;ctx.beginPath();ctx.moveTo(tx+Math.cos(a)*(14-4*k),ty+Math.sin(a)*(14-4*k));ctx.lineTo(tx+Math.cos(a)*(26-6*k),ty+Math.sin(a)*(26-6*k));ctx.stroke();}
+    }
+  }
+  ctx.restore();
+}
+// 포탑 관문: a collapsing ring where the knight entered and an opening ring where it exits.
+function drawTurretGate(ctx,x,y,tx,ty,elapsed,reduced){
+  const t=elapsed/GATE_MS,fade=1-t,hero=AOE_HERO.join(',');
+  ctx.save();
+  circle(ctx,x,y,56*(1-t*.8),null,`rgba(${hero},${fade})`,4*fade+1);
+  circle(ctx,x,y,30*(1-t),`rgba(${hero},${.25*fade})`);
+  const k=Math.min(1,t/.4);
+  if(t<.15)circle(ctx,tx,ty,28*(1+t*3),`rgba(255,255,255,${.8*(1-t/.15)})`);
+  circle(ctx,tx,ty,20+50*k,null,`rgba(${hero},${fade})`,4*fade+1);
+  if(!reduced){ctx.strokeStyle=`rgba(${hero},${.5*fade})`;ctx.lineWidth=2;ctx.setLineDash([6,10]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);}
+  ctx.restore();
+}
 function circle(ctx, x, y, r, fill, stroke, width = 1) {
   ctx.beginPath();
   ctx.arc(x, y, Math.max(0, r), 0, TAU);
@@ -640,37 +676,43 @@ function paintOrb(ctx,w,h,radius,time,reduced){
   if(paintProcessedEffect(ctx,'guardianOrb',0,-radius,w*1.35))return;
   circle(ctx,0,-radius,w/2+3,'#8be9ff33');circle(ctx,0,-radius,w/2,'#bff4ff','#4fc3dd',2);
 }
-function paintBladeArt(key,{variant,round=false}={}){
+function paintBladeArt(type,key,frame=0){
   return (ctx,w,h,radius)=>{
     const image=sprites[key],spec=effectArt[key];
     if(!image?.complete||!image.naturalWidth){paintSabre(ctx,w,h,radius);return;}
-    const width=round?Math.min(h,w*2):Math.max(w,h*(image.naturalWidth/spec.frames)/image.naturalHeight);
-    const height=round?width:h;
-    sprite(ctx,key,-width/2,-radius-height/2,width,height,effectFrame(spec,0,{variant}),spec.frames);
+    const {width,height}=playerWeaponFrame(type,w,h);
+    sprite(ctx,key,-width/2,-radius-height/2,width,height,frame,spec.frames);
   };
 }
-const paintHammer=paintBladeArt('rpsWeapon',{variant:0});
-const paintGreatsword=paintBladeArt('rpsWeapon',{variant:1});
-const paintHolySword=paintBladeArt('holyLightSword');
-const paintRearWing=paintBladeArt('rearGuardWing');
-const paintSpaceShield=paintBladeArt('spaceDefenseShield');
-const paintShieldSatellite=paintBladeArt('shieldSatellite',{round:true});
-const paintShuriken=paintBladeArt('shurikenBlade',{round:true});
-const paintNunchuck=paintBladeArt('nunchuckBlade');
+const playerWeaponPainters={
+  sabre:paintSabre,
+  hammer:paintBladeArt('hammer','rpsWeapon'),
+  greatsword:paintBladeArt('greatsword','rpsWeapon',1),
+  holySword:paintBladeArt('holySword','holyLightSword'),
+  rearWing:paintBladeArt('rearWing','rearGuardWing'),
+  spaceShield:paintBladeArt('spaceShield','spaceDefenseShield'),
+  shieldSatellite:paintBladeArt('shieldSatellite','shieldSatellite'),
+  shuriken:paintBladeArt('shuriken','shurikenBlade'),
+  nunchuck:paintBladeArt('nunchuck','nunchuckBlade'),
+  boomerang:paintBladeArt('boomerang','glassBoomerang'),
+};
+function weaponAugments(augments){
+  return {shurikenForm:augments.includes('shurikenForm'),shieldSatellite:augments.includes('shieldSatellite'),spaceDefense:augments.includes('spaceDefense')};
+}
 function blade(ctx,p,time,reduced,paintOverride){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-  const rps=p.combatState?.rps;
-  const paint=paintOverride||(rps===0?paintHammer:rps===1?paintGreatsword:paintSabre);
+  const type=mainWeaponType(p.combatState?.rps);
+  const paint=paintOverride||playerWeaponPainters[type];
   const paintCurrent=currentSabre(p,paint);
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
-  if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,reduced,paint);
+  if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,reduced,paint,type);
 }
-function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre){
-  const tip=-radius-h/2,glow=reduced?0:12;
+function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
+  const {tip,hilt}=playerWeaponFrame(type,w,h),glow=reduced?0:12;
   ctx.save();ctx.rotate(-angle);
-  ctx.beginPath();ctx.rect(-w-glow,tip-glow,w*2+glow*2,h*.2+glow);ctx.clip();
+  ctx.beginPath();ctx.rect(-w-glow,tip-radius-glow,w*2+glow*2,(hilt-tip)*.2+glow);ctx.clip();
   ctx.filter='sepia(1) saturate(4) hue-rotate(145deg) brightness(1.4)';
   if(glow){ctx.shadowColor='#32caff';ctx.shadowBlur=glow;}
   paint(ctx,w,h,radius);
@@ -678,7 +720,7 @@ function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre){
 }
 // The doubleEdge back blade and orbs travel with the player.
 function extraBlades(ctx,p,time,reduced){
-  const augments=p.augments||[];
+  const augments=weaponAugments(p.augments||[]);
   for(const b of p.blades||[]){
     if(b.blade==='main'||b.x!=null)continue;
     if(b.ghost){
@@ -724,15 +766,12 @@ function extraBlades(ctx,p,time,reduced){
     // T-01 rainbow swords: all swords shimmer with rainbow hues (quantized for sprite cache hits).
     const isRainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
     if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-    let paint=orb?paintOrb:paintSabre;
-    if(b.blade.startsWith('sk-holyCross-'))paint=paintHolySword;
-    else if(b.blade.startsWith('sk-rearWing-'))paint=paintRearWing;
-    else if(b.blade==='storm-0'&&augments.includes('shieldSatellite'))paint=paintShieldSatellite;
-    else if(b.blade.startsWith('storm-')&&augments.includes('spaceDefense'))paint=paintSpaceShield;
+    const type=playerWeaponType(b.blade,b,p.r,augments)||'sabre';
+    const paint=orb?paintOrb:playerWeaponPainters[type];
     const paintCurrent=orb?(c,w,h,r)=>paintOrb(c,w,h,r,time,reduced):currentSabre(p,paint);
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
     if(isRainbow)ctx.restore();
-    if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,reduced,paint);
+    if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,reduced,paint,type);
   }
 }
 function drawSpectralKnight(ctx,{r=25,faceLeft=false,filter='none',glow=null,alpha=1,chroma=false,scanlines=false,sword=null,reduced=false}={}){
@@ -890,10 +929,11 @@ function drawGhostTrail(ctx, player, active, x, y, time, reduced) {
 }
 function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyBody, bladePaint}={}) {
   const ghost=own&&p.combatState?.ghost;
+  const bowling=p.combatState?.bowlingBall;
   if(own)drawGhostTrail(ctx,p,ghost,x,y,time,reduced);
   ctx.save(); ctx.translate(x, y);
   const recoil=effects.find(fx=>fx.targetId===p.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
-  if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
+  if(recoil&&!reduced&&!bowling){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
   const moving = Math.hypot(p.speed.x, p.speed.y) > .5;
   const hurtAge = own ? recentPlayerHurt(p.id, time) : null;
   let body;
@@ -941,9 +981,16 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   if(own&&!reduced&&p.combatState?.whirl&&p.augments?.includes('merryGoRound')){
     ctx.rotate(-(p.sw_angle-(p.skills?.reverseFrom??p.sw_angle)));
   }
-  if (body.flip) ctx.scale(-1, 1);
-  if(tone)neonBody(ctx,body.key,tone,-width / 2, -height / 2 - step, width, height,time,reduced,body.frame,body.frames);
-  sprite(ctx, body.key, -width / 2, -height / 2 - step, width, height, body.frame, body.frames);
+  if(bowling){
+    ctx.beginPath();ctx.arc(0,0,p.r,0,TAU);
+    ctx.fillStyle='#414a56';ctx.fill();ctx.clip();
+    // The boulder's 56px opaque diameter sits in a 64px frame.
+    paintProcessedEffect(ctx,'giantBoulder',0,0,p.r*2*64/56,time,{reduced:reduced||!moving});
+  }else{
+    if (body.flip) ctx.scale(-1, 1);
+    if(tone)neonBody(ctx,body.key,tone,-width / 2, -height / 2 - step, width, height,time,reduced,body.frame,body.frames);
+    sprite(ctx, body.key, -width / 2, -height / 2 - step, width, height, body.frame, body.frames);
+  }
   ctx.restore();
   if(flashed||poisoned)ctx.filter='none';
   if(stealthed||ghost)ctx.globalAlpha=1;
@@ -1328,7 +1375,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
 // Blades that stand apart from the player: mirror clones, turrets, the
 // boomerang. `origin` is the world point at the centre of the view.
 function drawDetachedBlades(ctx,me,origin,size,time,reduced){
-  const augments=me.augments||[];
+  const augments=weaponAugments(me.augments||[]);
   for(const c of me.blades||[]){
     if(c.x==null)continue;
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
@@ -1372,11 +1419,9 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
         sprite(ctx,'turretBase',-20,-20,40,40);
       }
     }
-    const paint=c.blade==='sk-nunchuck-0'?paintNunchuck
-      : kind==='storm'&&c.sw_r===-me.r&&augments.includes('shurikenForm')?paintShuriken
-      : c.blade==='storm-0'&&augments.includes('shieldSatellite')?paintShieldSatellite
-      : kind==='storm'&&augments.includes('spaceDefense')?paintSpaceShield:paintSabre;
-    trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paint);
+    const type=playerWeaponType(c.blade,c,me.r,augments);
+    const paint=playerWeaponPainters[type]||paintSabre;
+    trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:type==='boomerang'?90:120,alpha:.3},paint);
     if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
     ctx.restore();
   }
@@ -1939,9 +1984,9 @@ function silhouetteTrail(ctx,key,active,pos,pose,drawW,drawH,origin,time,reduced
   });
   ctx.restore();
 }
-function drawRushTrail(ctx,e,me,size,time,reduced){
+function drawRushTrail(ctx,e,me,size,time,reduced,bodyPose){
   const drawn=enemySpriteExtent('swordsaint',e.r);
-  silhouetteTrail(ctx,e.id,e.phase==='rush',e,{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
+  silhouetteTrail(ctx,e.id,e.phase==='rush',e,bodyPose||{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
     {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
 }
 // 변칙 개체 (server `variant`): a sprite tint plus particles drawn on the body,
@@ -2154,14 +2199,27 @@ function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
 }
 function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   const e = enemyPose(raw, time);
-  if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
-  if (x < -400 || x > size.width+400 || y < -400 || y > size.height+400) return;
+  const offscreen=x<-400||x>size.width+400||y<-400||y>size.height+400;
+  if(offscreen&&e.type!=='swordsaint')return;
+  const art = enemyArtKey(e);
+  const bodyPose=enemySheetPose(e,art,time,reduced,debuffNow);
+  if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced,bodyPose);
+  if(offscreen)return;
+  const tether=raw.tether||e.tether;
+  if(tether){
+    const hammer=tether==='hammer';
+    ctx.save();
+    ctx.lineCap='round';
+    ctx.strokeStyle=hammer?'rgba(150,160,175,.95)':'rgba(255,245,225,.9)';
+    ctx.lineWidth=hammer?4:1.5;
+    if(hammer)ctx.setLineDash([7,5]);
+    ctx.beginPath();ctx.moveTo(size.width/2,size.height/2);ctx.lineTo(x,y);ctx.stroke();
+    ctx.restore();
+  }
   const vulnerable=e.armor>1||e.phase==='core';
   const debuffs=e.debuffs;
   const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced,debuffNow);
-  const art = enemyArtKey(e);
-  const bodyPose=enemySheetPose(e,art,time,reduced,debuffNow);
   if (e.type === 'spinner'&&!e.snowmanLeft) {
     const [sw_r,sw_w,sw_h]=e.spinBlade||SPINNER_BLADE;
     actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose,bladePaint:paintSpinnerSword});
@@ -2297,6 +2355,13 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   const leapArc=e.type==='flea'?(e.leapArc||0):e.type==='swordsaint'?(e.slamArc||0):0;
   if(airborne){
     ctx.translate(0,e.type==='flea'?-leapArc*78:e.type==='swordsaint'?-leapArc*75:-6);
+  }
+  // 띄워 올리기: the shadow stays on the ground while the body rises and falls.
+  const lift=e.liftArc||0;
+  if(lift>0){
+    ctx.save();ctx.fillStyle=`rgba(0,0,0,${.3*(1-lift*.4)})`;
+    ctx.beginPath();ctx.ellipse(0,e.r*.5,e.r*(1-lift*.3),e.r*.36*(1-lift*.3),0,0,TAU);ctx.fill();ctx.restore();
+    ctx.translate(0,-lift*70);ctx.scale(1+lift*.15,1+lift*.15);
   }
   if(e.sword){
     const blade=orbitalBladePose(e.type,e,e.sword);
@@ -2487,6 +2552,8 @@ function feedback(ctx,camera,width,height,time,reduced){
       const anchor=absorbAnchor||{x:fx.toX,y:fx.toY};
       ctx.save();ctx.globalAlpha=1;drawAoeAbsorb(ctx,x,y,width/2+anchor.x-camera.x,height/2+anchor.y-camera.y,fx.r||60,elapsed/AOE_ABSORB_MS,fx.seed,reduced);ctx.restore();
     }
+    if(fx.type==='betray'&&elapsed<BETRAY_MS){ctx.save();ctx.globalAlpha=1;drawBetray(ctx,x,y,width/2+(fx.toX??fx.x)-camera.x,height/2+(fx.toY??fx.y)-camera.y,elapsed,fx.seed||0,reduced);ctx.restore();}
+    if(fx.type==='turretGate'&&elapsed<GATE_MS){ctx.save();ctx.globalAlpha=1;drawTurretGate(ctx,x,y,width/2+(fx.toX??fx.x)-camera.x,height/2+(fx.toY??fx.y)-camera.y,elapsed,reduced);ctx.restore();}
     if(fx.type==='aoeRelease'&&elapsed<AOE_RELEASE_MS){ctx.save();ctx.globalAlpha=1;drawAoeRelease(ctx,x,y,fx.r||60,elapsed,fx.seed,reduced);ctx.restore();}
     const deflect=fx.type==='deflect'&&elapsed<effectArt.deflectImpact.duration
       &&paintProcessedEffect(ctx,'deflectImpact',x,y,46,elapsed,{angle:fx.seed,reduced});

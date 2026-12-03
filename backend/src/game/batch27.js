@@ -36,6 +36,11 @@ const methods={
     const {mod,sk,now}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
+    if (own.cooldownDecor&&!SPELL_IDS.has(skill)) {
+      const until=now+V.cooldownDecor.kickMs;
+      this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));
+      ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
+    }
     if (skill==='sawThrow'&&own.sawSkate) {
       const v=V.sawSkate,until=now+v.durationMs;
       add('sawSkate',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.round(v.durationMs/v.everyMs),power:v.power,last:v.durationMs,follow:true,tag:'skate'});

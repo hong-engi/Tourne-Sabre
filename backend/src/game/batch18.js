@@ -255,7 +255,7 @@ const methods={
   },
   bowlingContact(player,e,event,now){
     const v=V.bowlingBall;
-    if ((now%v.intervalMs)>=v.durationMs) return false;
+    if (!rules.bowlingBallActive(now)) return false;
     if (!e||now<(e.bowlAt||0)) return true;
     e.bowlAt=now+v.hitIntervalMs;
     const id=String(player._id),mod=modifiers(player.augments),sk=this.sk(this.combatState(id,player.lv||1));

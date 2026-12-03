@@ -934,13 +934,14 @@
       }
     }else if(skill==='boomerangSplit'){
       ctx.rotate(z.angle||0);
-      const spin=reduced?0:t.active/55;
-      line(ctx,-24,0,6,0,ink(.38*t.fade),3);
-      ctx.save();ctx.rotate(spin);
-      ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-6);ctx.lineTo(-4,0);ctx.lineTo(-8,6);ctx.closePath();
-      ctx.fillStyle='rgba(235,253,255,.95)';ctx.fill();
-      ctx.strokeStyle=ink(.9);ctx.lineWidth=1.8;ctx.stroke();
-      ctx.restore();
+      const spin=reduced?0:t.active/75;
+      if(!reduced&&z.moving)line(ctx,-r*1.25,0,-r*.2,0,ink(.45),2.5);
+      if(!paintArt?.(ctx,'glassShot',0,0,r*1.7,spin+Math.PI/2,1)){
+        ctx.rotate(spin);
+        ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-6);ctx.lineTo(-4,0);ctx.lineTo(-8,6);ctx.closePath();
+        ctx.fillStyle='rgba(235,253,255,.95)';ctx.fill();
+        ctx.strokeStyle=ink(.9);ctx.lineWidth=1.8;ctx.stroke();
+      }
     }else if(skill==='shardMail'||skill==='bladeShards'||skill==='giantShatter'){
       const expand=reduced?1:clamp(t.active/180);
       arc(ctx,r*expand,0,TAU,ink(.55),2);

@@ -1,0 +1,108 @@
+// Toy augments that turn a caught enemy into a weapon: 해머 던지기 and 요요.
+const rules=require('../../../frontend/src/gameRules');
+const V=rules.AUGMENT_VALS;
+const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const foe=e=>e.hp>0&&!e.part;
+const TAU=Math.PI*2;
+const SLOTS={hammerThrow:'hammer34',yoyoEnemy:'yoyo34'};
+
+const methods={
+  toyCatch(e,p,id,sk,mod,now){
+    if (!foe(e)||e.tier||e.fixed||e.tether||e.toyFly) return;
+    sk.icd=sk.icd||{};
+    for (const kind of ['hammerThrow','yoyoEnemy']) {
+      const slot=SLOTS[kind];
+      if (!mod.own[kind]||sk[slot]||now<(sk.icd[kind]||0)) continue;
+      const v=V[kind],a=Math.atan2(e.y-p.y,e.x-p.x);
+      sk.icd[kind]=now+v.intervalMs;
+      sk[slot]={eid:e.id,start:now,until:now+(kind==='hammerThrow'?v.spinMs:v.durationMs),a,dirX:Math.cos(a),dirY:Math.sin(a)};
+      e.tether=kind==='hammerThrow'?'hammer':'yoyo';e.tetherBy=id;
+      return;
+    }
+  },
+  toyRelease(e){
+    if (e) {e.tether=null;e.tetherBy=null;}
+  },
+  // A held enemy is pinned in place each tick, so it neither walks nor attacks while swung.
+  toyHold(e,x,y,now){
+    const lim=rules.worldLimit(this.mode);
+    e.x=Math.max(-lim+e.r,Math.min(lim-e.r,x));e.y=Math.max(-lim+e.r,Math.min(lim-e.r,y));
+    e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
+    e.stunUntil=Math.max(e.stunUntil||0,now+200);
+  },
+  toyBump(src,id,kind,power,base,now){
+    for (const o of this.enemies) {
+      if (o===src||!foe(o)||near(o,src)>=o.r+src.r||now<(o.toyHitAt||0)) continue;
+      o.toyHitAt=now+V[kind].rehitMs;
+      this.damageEnemy(o,Math.max(1,Math.round(base*power)),id,{flags:{aug:kind,fromX:src.x,fromY:src.y}},now);
+      if (o.hp>0&&!o.fixed&&o.tier!=='boss') {
+        const d=near(o,src)||1,inv=1/Math.max(.5,o.mass||1);
+        o.pushVx=(o.pushVx||0)+(o.x-src.x)/d*V[kind].push*inv;o.pushVy=(o.pushVy||0)+(o.y-src.y)/d*V[kind].push*inv;
+        o.staggerUntil=Math.max(o.staggerUntil||0,now+250);
+      }
+    }
+  },
+  toyPeriodic(p,id,sk,mod,now){
+    const dt=Math.min(.1,Math.max(0,(now-(sk.toyAt||now))/1000));
+    sk.toyAt=now;
+    const own=mod.own;
+    let base=null;
+    const atk=()=>base??(base=this.skillBase(p,mod,sk,now));
+    const H=sk.hammer34;
+    if (H) {
+      const e=this.byId(H.eid),v=V.hammerThrow;
+      if (!e||!foe(e)||!own.hammerThrow) {this.toyRelease(e);sk.hammer34=null;}
+      else if (now<H.until) {
+        H.a+=v.turnsPerSec*TAU*dt;
+        this.toyHold(e,p.x+Math.cos(H.a)*v.radius,p.y+Math.sin(H.a)*v.radius,now);
+        this.toyBump(e,id,'hammerThrow',v.power,atk(),now);
+      } else {
+        this.toyRelease(e);sk.hammer34=null;
+        e.toyFly={by:id,vx:-Math.sin(H.a)*v.throwSpeed,vy:Math.cos(H.a)*v.throwSpeed,until:now+v.flyMs};
+        (sk.flying34||(sk.flying34=[])).push(e.id);
+      }
+    }
+    if (sk.flying34&&sk.flying34.length) {
+      const v=V.hammerThrow,lim=rules.worldLimit(this.mode);
+      sk.flying34=sk.flying34.filter(eid=>{
+        const e=this.byId(eid),f=e&&e.toyFly;
+        if (!f||!foe(e)||now>=f.until) {if (e) e.toyFly=null;return false;}
+        const x=e.x+f.vx*dt,y=e.y+f.vy*dt;
+        if (Math.abs(x)>lim-e.r||Math.abs(y)>lim-e.r) {e.toyFly=null;return false;}
+        this.toyHold(e,x,y,now);
+        const o=this.enemies.find(q=>q!==e&&foe(q)&&near(q,e)<q.r+e.r);
+        if (!o) return true;
+        const dmg=Math.max(1,Math.round(atk()*v.throwPower));
+        for (const t of [o,e]) {
+          this.damageEnemy(t,dmg,id,{flags:{aug:'hammerThrow',fromX:e.x,fromY:e.y}},now);
+          if (t.hp>0) this.applyStatus(t,{stun:v.stunMs},now,id,0);
+        }
+        if (o.hp>0&&!o.fixed&&o.tier!=='boss') {
+          const s=Math.hypot(f.vx,f.vy)||1,inv=1/Math.max(.5,o.mass||1);
+          o.pushVx=(o.pushVx||0)+f.vx/s*v.push*inv;o.pushVy=(o.pushVy||0)+f.vy/s*v.push*inv;
+        }
+        e.toyFly=null;
+        return false;
+      });
+    }
+    const Y=sk.yoyo34;
+    if (Y) {
+      const e=this.byId(Y.eid),v=V.yoyoEnemy;
+      if (!e||!foe(e)||!own.yoyoEnemy||now>=Y.until) {this.toyRelease(e);sk.yoyo34=null;}
+      else {
+        const sp=Math.hypot(p.vx||0,p.vy||0);
+        if (sp>.5) {Y.dirX=p.vx/sp;Y.dirY=p.vy/sp;}
+        const keep=(p.r||25)+e.r+10,phase=((now-Y.start)%v.periodMs)/v.periodMs;
+        const d=keep+(v.reach-keep)*(.5-.5*Math.cos(phase*TAU));
+        this.toyHold(e,p.x+Y.dirX*d,p.y+Y.dirY*d,now);
+        this.toyBump(e,id,'yoyoEnemy',v.power,atk(),now);
+      }
+    }
+  },
+};
+const SERVER_KEYS=['toyHitAt','toyFly'];
+function install(Arena,serverOnly){
+  Object.assign(Arena.prototype,methods);
+  for (const k of SERVER_KEYS) serverOnly.add(k);
+}
+module.exports={install};
