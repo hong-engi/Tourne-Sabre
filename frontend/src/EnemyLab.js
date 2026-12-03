@@ -22,6 +22,7 @@ import './EnemyLab.css';
 const API=`${API_ORIGIN}/lab`;
 const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','정예'],['boss','보스'],['noted','메모 있음']];
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
+const LAB_VARIANTS=[['','기본 개체'],['big','거대'],['swift','질풍'],['frenzy','광란'],['fire','화염'],['frost','냉기'],['toxic','역병'],['split','분열'],['shadow','그림자'],['rift','균열'],['golden','황금']];
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
 export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어'],['icon','아이콘']];
@@ -197,6 +198,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const [playable,setPlayable]=useState(true);
   const [attack,setAttack]=useState(false);
   const [still,setStill]=useState(false);
+  const [variant,setVariant]=useState(()=>new URLSearchParams(window.location.search).get('variant')||'');
   const [cameraMode,setCameraMode]=useState('player');
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const effectivePlayable=devTools?playable:true;
@@ -249,7 +251,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
             const body={
               x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
               sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
-              poses,bursts,skillState:me.combatState,session:LAB_SESSION,
+              poses,bursts,skillState:me.combatState,session:LAB_SESSION,variant,
             };
             const res=await fetch(`${API}/step/${selected}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
             scene=await res.json();at=performance.now();
@@ -267,7 +269,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
             }
             me.poisoned=!!scene.dummy?.poisoned;
           }else{
-            const params=new URLSearchParams({types:selected,attack:attack?'1':'0',still:still?'1':'0',session:LAB_SESSION});
+            const params=new URLSearchParams({types:selected,attack:attack?'1':'0',still:still?'1':'0',session:LAB_SESSION,variant});
             const data=await fetch(`${API}/state?${params}`).then(r=>r.json());
             at=performance.now();
             if(stop)return;
@@ -304,14 +306,15 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     };
     poll();
     return ()=>{stop=true;clearTimeout(timer);};
-  },[attack,still,selected,effectivePlayable,devTools]);
+  },[attack,still,selected,effectivePlayable,devTools,variant]);
 
   useEffect(()=>{
     const url=new URL(window.location.href);
     if(selected&&section==='enemy')url.searchParams.set('enemy',selected);else url.searchParams.delete('enemy');
     if(section==='enemy')url.searchParams.delete('tab');else url.searchParams.set('tab',section);
+    if(variant&&section==='enemy')url.searchParams.set('variant',variant);else url.searchParams.delete('variant');
     window.history.replaceState(null,'',url);
-  },[selected,section]);
+  },[selected,section,variant]);
   const openSection=k=>{
     if(k!==section){
       const url=new URL(window.location.href);
@@ -394,7 +397,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     const entry=scenes.current[type];
     if(entry){entry.enemyMotion.clear();entry.dummyMotion.clear();entry.projectiles={list:[],at:0};entry.seenBlasts?.clear();entry.resetCamera=true;}
     if(effectivePlayable){meRef.current=makeLabPlayer();resetEffects();}
-    return fetch(`${API}/reset/${type}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:LAB_SESSION})});
+    return fetch(`${API}/reset/${type}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:LAB_SESSION,variant})});
   };
 
   const stepSelected=delta=>{
@@ -475,6 +478,9 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               <LabToggle icon="pause" label="더미 정지" checked={still} onChange={e=>setStill(e.target.checked)}/>
             </>}
           </>}
+          <select value={variant} aria-label="변칙 개체" onChange={e=>setVariant(e.target.value)}>
+            {LAB_VARIANTS.map(([v,l])=><option key={v} value={v}>{l}</option>)}
+          </select>
           <LabIconButton icon="reset" label="처음부터" onClick={()=>reset(current.type)}/>
           <LabIconButton icon="close" label="목록으로" onClick={()=>setSelected(null)}/>
         </div>

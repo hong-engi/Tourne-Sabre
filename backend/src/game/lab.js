@@ -30,13 +30,16 @@ function cleanSetup(setup={}) {
   };
 }
 
+const LAB_VARIANTS=new Set(['big',...require('./variants').KINDS]);
+const labVariant=v=>v==null?undefined:LAB_VARIANTS.has(v)?v:'';
+
 class EnemyLab {
   constructor({random=Math.random}={}) {this.random=random;this.sims=new Map();}
   types() {
     const sources=ENEMY_SPEC_FILES.map(file=>fs.readFileSync(file,'utf8'));
     return Object.keys(TYPES).filter(type=>TYPES[type].tier!=='part').map(type=>enemyStats(type,sources));
   }
-  reset(type,now=Date.now(),session='') {
+  reset(type,now=Date.now(),session='',variant='') {
     if (!TYPES[type]) throw new Error(`unknown enemy type ${type}`);
     const arena=new EnemyArena(this.random);
     arena.noCooldown=true;
@@ -44,12 +47,21 @@ class EnemyLab {
     arena.nextSpawn=Infinity;arena.startedAt=now;arena.lastTime=now;
     for (let l=1;l<=200;l++) arena.encounters.add(l);
     const dummy={_id:'lab-dummy',name:'dummy',x:0,y:0,r:25,hp:100,hpmax:100,lv:5,augments:[],sw_angle:0,...SWORD};
-    const sim={type,arena,dummy,clock:now,last:now,seen:now,angle:0,hits:0,damage:0};
+    const sim={type,arena,dummy,clock:now,last:now,seen:now,angle:0,hits:0,damage:0,variant:labVariant(variant)||''};
     this.sims.set(simKey(type,session),sim);
     this.spawnSubject(sim,now);
     return sim;
   }
   spawnSubject(sim,now) {
+    const before=new Set(sim.arena.enemies);
+    this.spawnSubjectBodies(sim,now);
+    if (!sim.variant) return;
+    for (const e of sim.arena.enemies) if (!before.has(e)&&e.type===sim.type) {
+      if (sim.variant==='big') sim.arena.makeBig(e,1);
+      else sim.arena.applyVariant(e,sim.variant,now);
+    }
+  }
+  spawnSubjectBodies(sim,now) {
     const tier=TYPES[sim.type].tier,d=tier==='boss'?330:260;
     if (sim.type==='stalker') {
       for (let i=0;i<3;i++) sim.arena.spawn(sim.dummy,'stalker',now,{x:d+i*28,y:-70+i*38});
@@ -72,9 +84,10 @@ class EnemyLab {
     sim.arena.spawn(sim.dummy,sim.type,now,{x:d,y:-40});
   }
   // Advance a type's simulation to `now` (bounded steps) and return its state.
-  step(type,now=Date.now(),{attack=false,move=true,session=''}={}) {
+  step(type,now=Date.now(),{attack=false,move=true,session='',variant}={}) {
     let sim=this.sims.get(simKey(type,session));
-    if (!sim) sim=this.reset(type,now,session);
+    variant=labVariant(variant);
+    if (!sim||(variant!=null&&sim.variant!==variant)) sim=this.reset(type,now,session,variant);
     const {arena,dummy}=sim;
     sim.seen=now;
     // A tab that stopped polling resumes from now instead of replaying.
@@ -111,7 +124,8 @@ class EnemyLab {
   // Playable lab step: the user directly controls the knight and fights the spawned enemy.
   stepPlay(type,now=Date.now(),input={}) {
     let sim=this.sims.get(simKey(type,input.session));
-    if (!sim) sim=this.reset(type,now,input.session);
+    const variant=labVariant(input.variant);
+    if (!sim||(variant!=null&&sim.variant!==variant)) sim=this.reset(type,now,input.session,variant);
     return this.play(sim,now,input);
   }
   // Skill/spell/augment codex: a private training ground where the knight

@@ -435,6 +435,7 @@ class EnemyArena {
     const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
     const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
     const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
+    if (e.variant==='frenzy'&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
     this.hazards.push(hazard);return hazard;
   }
   hazardCount(sourceId){return this.hazards.filter(h=>h.sourceId===sourceId&&h.damage>0).length;}
@@ -791,6 +792,7 @@ class EnemyArena {
     // Unfired attacks die with their owner; its parts collapse with it.
     this.cancelHazards(e.id, (e.type==='bell'||e.type==='rootcrown'||e.type==='knot') ? ()=>true : undefined);
     for (const other of this.enemies) if (other.parentId===e.id&&other.hp>0&&!other.keepAfterParent) {other.hp=0;other.silent=true;}
+    if (e.variant) this.variantKilled(e,now);
     if (e.type==='rootcrown') {
       for (const other of this.enemies) if (other.summonerId===e.id&&other.hp>0) {other.hp=0;other.silent=true;}
       for (const s of this.projectiles) if (s.sourceId===e.id) s.until=0;
@@ -809,7 +811,7 @@ class EnemyArena {
     const encounterComplete=(e.type!=='gatekeeper'&&!e.onePlus)||!this.byId(e.pairId);
     const prey=credit&&e.preyBy===credit&&this.playerInfo.get(credit),preyScale=prey&&modifiers(prey.augments).own.preyMark?V.preyMark.xp:1;
     const dropXp=Math.round(((e.loot||0)+(encounterComplete?e.xp:0))*preyScale);
-    if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big?1:0);
+    if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big||e.variant==='golden'?1:0);
     const r=this.reward(credit);
     if (r) {
       if (this.mode!=='pve') r.xp+=dropXp;
@@ -956,6 +958,7 @@ class EnemyArena {
     if (own&&own.grudge) this.noteAttacker(String(playerId),e.id,now);
     // 벌집: the swarm chases whoever hit this player last.
     if (own&&own.hornetNest) (this.lastAttacker||(this.lastAttacker=new Map())).set(String(playerId),{id:e.id,at:now});
+    if (e.variant) this.variantHit(playerId,e,now);
   }
   // Exhausted enemies hit softer.
   outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1));}
@@ -1276,7 +1279,7 @@ class EnemyArena {
                 this.spawn(player,'stalker',now,{x:clampWorld(lead.x+Math.cos(a)*d,this.mode,20),y:clampWorld(lead.y+Math.sin(a)*d,this.mode,20)},spawnLevel);
               }
               i+=limit-1;
-            } else this.makeBig(this.spawn(player, picked, now, undefined, spawnLevel));
+            } else this.rollVariant(this.spawn(player, picked, now, undefined, spawnLevel),now);
           }
         }
       }
@@ -1314,7 +1317,7 @@ class EnemyArena {
       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
       const areaSlow=this.chronoSlow(e.x,e.y,players)*gravSlow,arenaSpeed=arena&&e.tier!=='boss'?arena.speed:1;
       e.fieldSlowed=areaSlow*arenaSpeed<1;
-      const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed,speedScale=(e.speedScale||1)*slow*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
+      const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed,speedScale=(e.speedScale||1)*slow*this.variantSpeed(e,now)*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
         const bonus=dt*300;
@@ -1340,7 +1343,10 @@ class EnemyArena {
       const exhausted=now<(e.exhaustUntil||0);
       if (exhausted) this.cancelDash(e,now);
       if (e.type==='railCrawler') bestiary.stopRailRunIfInterrupted(this,e,now);
+      const variantDrives=e.variant&&this.variantTick(e,ctx);
+      if (e.hp<=0) return;
       if(stunned||rooted){e.vx=0;e.vy=0;}
+      else if (variantDrives) {}
       else if (e.confuseUntil>now&&!e.tier&&!e.part&&!spec.fixed) {e.vx=Math.cos(e.confuseAngle||0)*base;e.vy=Math.sin(e.confuseAngle||0)*base;}
       else if (spec.fixed) {
         e.vx=0;e.vy=0;
@@ -1909,6 +1915,7 @@ class EnemyArena {
       if(!(event.amount>0)||now<(this.invulnerableUntil.get(event.id)||0))continue;
       const player=players.find(p=>String(p._id)===event.id),e=this.enemies.find(e=>e.id===event.sourceId);
       if(now<(player?.invulnerableUntil||0))continue;
+      if(e&&(e.variant==='golden'||e.hiddenUntil>now))continue;
       if(e&&e.type==='stalker')e.ramp=0;
       const mod=player&&modifiers(player.augments);
       if(mod&&mod.own.bodyBlade)continue;
@@ -2815,6 +2822,12 @@ class EnemyArena {
     if (e.reverseStunUntil>now) row.reverseStunLeft=remaining(e.reverseStunUntil);
     if (e.superconductContactUntil>now) row.superconductContactLeft=remaining(e.superconductContactUntil);
     if (e.snowman&&e.snowman.until>now) row.snowmanLeft=remaining(e.snowman.until);
+    delete row.hiddenUntil;delete row.riftAt;delete row.riftDoneAt;delete row.variantUntil;delete row.riftWarnMs;
+    if (e.hiddenUntil>now) row.hiddenLeft=remaining(e.hiddenUntil);
+    if (e.riftTo) {row.riftLeft=remaining(e.riftAt);row.riftWarnMs=e.riftWarnMs;}
+    if (e.riftDoneAt&&now-e.riftDoneAt<450) row.riftAge=Math.round(now-e.riftDoneAt);
+    else {delete row.riftFromX;delete row.riftFromY;}
+    if (e.variant==='golden') row.goldLeft=remaining(e.variantUntil);
     const debuffs={};
     const active=(kind,...untils)=>{
       const until=Math.max(0,...untils.map(t=>t||0));
@@ -2895,6 +2908,7 @@ require('./batch18').install(EnemyArena,SERVER_ONLY);
 require('./batch19').install(EnemyArena,SERVER_ONLY);
 require('./batch20').install(EnemyArena,SERVER_ONLY);
 require('./batch21').install(EnemyArena,SERVER_ONLY);
+require('./variants').install(EnemyArena,SERVER_ONLY,{TYPES,clampWorld});
 require('./batch22').install(EnemyArena,SERVER_ONLY);
 require('./batch23').install(EnemyArena,SERVER_ONLY);
 require('./batch24').install(EnemyArena,SERVER_ONLY);

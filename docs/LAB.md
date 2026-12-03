@@ -6,7 +6,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 | Tab | URL (dev server `:3000`) | Shows |
 | --- | --- | --- |
-| 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI; 정렬 보스 컨셉 groups them by boss theme (boss, elite, theme enemies), 목록 shows a flat list |
+| 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI; 정렬 보스 컨셉 groups them by boss theme (boss, elite, theme enemies), 목록 shows a flat list; the opened enemy's **변칙 개체** menu (`&variant=<id>`) respawns it as a variant (거대·질풍·광란 …, see [ENEMIES.md](ENEMIES.md) 1.3a) |
 | 플레이어 | `/?lab&tab=player` | live training ground with editable `PLAYER_BASE` stats (`hp`, `hpPerLevel`, `damage`, `damagePerLevel`, `moveAccel`, `swSpeedDeg`, `swLength`, `swWidth`, `bladeGap`, `r`, `knockback`) saved directly to `frontend/src/gameRules.js` (`PlayerLab.js`) |
 | 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
 | 주문 | `/?lab&tab=spell&item=<id>` | every spell |
