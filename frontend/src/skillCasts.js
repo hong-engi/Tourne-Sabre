@@ -364,7 +364,6 @@ export function applyBookResult(player,result,now){
   if(f.satThrow&&mod.own.satelliteThrow)s.satThrowUntil=now+f.satThrow;
   if(f.parryDance&&mod.own.parryDance){b.buffs=b.buffs.filter(x=>!x.parryDance);b.buffs.push({spin:V.parryDance.spin,until:now+f.parryDance,parryDance:true});}
   if(f.legendSword&&mod.own.legendarySword)s.legendSword=true;
-  if(f.sizeSteal&&mod.own.sizeSteal)s.sizeStealUntil=now+f.sizeSteal;
   if(f.enrageRev&&mod.own.enrageReversal){b.buffs=b.buffs.filter(x=>!x.enrageRev);b.buffs.push({speed:V.enrageReversal.movement,until:now+f.enrageRev,enrageRev:true});}
   if(f.smiteStep&&mod.own.smiteStep)startDash(player,V.smiteStep.dist,V.smiteStep.ms,now);
   if(f.hitAccel&&mod.own.hitAccel){b.buffs=b.buffs.filter(x=>!x.hitAccel);b.buffs.push({speed:1+V.hitAccel.movement,spin:1+V.hitAccel.spin,until:now+f.hitAccel,hitAccel:true});}
@@ -425,7 +424,6 @@ export function applyBookResult(player,result,now){
   if(f.rainbowSpeed)b.buffs.push({speed:V.rainbowKing.speedScale,until:now+f.rainbowSpeed});
   if(f.giantRainbow)b.giantRainbowUntil=now+f.giantRainbow;
   if(f.knotUsed)b.knotUsed=true;
-  if(f.giantHunt)b.giantHuntUntil=now+f.giantHunt;
   if(f.giantPad&&mod.own.giantPad)b.giantPadUntil=now+f.giantPad;
   if(f.nearMiss)b.buffs.push({speed:V.nearMiss.speed,until:now+f.nearMiss});
   if(Array.isArray(f.bonusSkills)){s.bonusSkills=f.bonusSkills;s.bonusSkillsAt=now;}

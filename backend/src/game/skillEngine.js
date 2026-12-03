@@ -2389,12 +2389,6 @@ const methods={
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.elitePredator.heal*boost*(killer.hpmax||100)*mod.healScale);
       sk.refunds.push({allSkills:true,pct:1});
     }
-    if (own.giantHunt&&e.big) {
-      const v=V.giantHunt;
-      sk.buffs.push({dmg:v.damage,steal:0,until:now+v.durationMs});
-      sk.buffs=sk.buffs.filter(b=>b.until>now);
-      sk.flags.giantHunt=v.durationMs;
-    }
     if (own.preyMark&&e.preyBy===credit) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.preyMark.heal*boost*(killer.hpmax||100)*mod.healScale);
     if (own.corpseFrost) {
       const v=V.corpseFrost,ticks=Math.max(1,Math.round(v.durationMs/v.intervalMs));

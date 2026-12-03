@@ -145,7 +145,7 @@ function spinModifier(player,mod,now) {
   return (mod.spin+cooling*V.overloadSpin.spin)*(mod.own.heavySwing?1-V.heavySwing.spinCut:1);
 }
 const TAU=Math.PI*2;
-const SWORD_AUGS=['eyeOfTyphoon','circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','sizeSteal','bladeCorridor','emptyHandWeight'];
+const SWORD_AUGS=['eyeOfTyphoon','circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','bladeCorridor','emptyHandWeight'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
@@ -307,7 +307,6 @@ function swordTuning(player,mod,s,now,speed) {
   }
   if (own.shotAbsorbBlade) t.length*=1+V.shotAbsorbBlade.length*(s.shotGrow||[]).filter(until=>until>now).length;
   if (own.legendarySword&&s.legendSword) t.length*=V.legendarySword.lengthScale;
-  if (own.sizeSteal&&now<(s.sizeStealUntil||0)) t.length*=1+V.sizeSteal.length;
   if (own.bladeCorridor) {
     const v=V.bladeCorridor,blades=Math.min(v.maxBlades,1+mod.extraBlades);
     t.spin+=blades*v.spinPerBlade;
@@ -1077,13 +1076,13 @@ export function updateWeapon(player,now,dt) {
   let length=edgeOnly?book.length*Math.min(1,aug.length):(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
   const primed=mod.firstBeat&&(now>=(s.firstBeatReadyAt||0)||now<(s.firstBeatUntil||0));
   if (primed&&!edgeOnly) length*=mod.own.holdBreath?V.holdBreath.length:V.firstBeat.length;
-  const hunting=(s.book?.giantHuntUntil||0)>now,padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;
+  const padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=PLAYER_BASE.r*mod.bodyScale*evo;
   length*=evo;
   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
-  if (hunting||padBig||bossForm) {
-    const size=(hunting?V.giantHunt.size:1)*(padBig?V.giantPad.size:1)*(bossForm?V.bossTransform.size:1);
+  if (padBig||bossForm) {
+    const size=(padBig?V.giantPad.size:1)*(bossForm?V.bossTransform.size:1);
     length*=size;
     player.r=bodyR*size;
   } else player.r=bodyR;

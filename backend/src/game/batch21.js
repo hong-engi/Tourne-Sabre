@@ -136,7 +136,6 @@ const methods={
   batch21Kill(e,mod,sk){
     const own=mod.own;
     if (own.legendarySword&&!sk.legendDone&&(sk.legendKills=(sk.legendKills||0)+1)>=V.legendarySword.kills) {sk.legendDone=true;sk.flags.legendSword=1;}
-    if (own.sizeSteal&&e.big) sk.flags.sizeSteal=V.sizeSteal.durationMs;
   },
   // A structure an enemy built was destroyed: the builder pays for it (말뚝 뽑기).
   batch21Part(e,parent,credit,now){
