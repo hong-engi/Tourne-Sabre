@@ -25,7 +25,7 @@ function hit(o){o.t='hit';return o;}
 
 const NEW_SKILLS = [
   // Q: precise strikes
-  {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:3500,duration:0,stunMs:1000,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=110%} 피해를 가하고, 교차점에 존재하는 적은 1초 기절합니다.',
+  {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:3500,duration:0,stunMs:1000,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=110%} 피해와 3초간 매초 {atk=25%} 출혈을 주며(교차점 적중 시 2중첩), 교차점에 존재하는 적은 1초 기절합니다.',
     fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검은 처음 맞힌 적 하나에게 {atk=50%} 피해를 주고 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
@@ -122,8 +122,8 @@ const EXCLUSIVE = [
   {id:'boomerangOrbit',tree:'storm',name:'부메랑 궤도',tier:'gold',requires:'boomerang',exclusive:true,vals:{cooldownCut:.075,range:.2,turns:1},description:'부메랑이 던진 자리를 중심으로 점점 넓게 한 바퀴 돌며 날아갔다가, 다시 한 바퀴 좁혀 돌며 돌아옵니다. 사거리가 +20% 늘어납니다.\n{cd=-7.5%}'},
   {id:'boomerangMagnet',tree:'lance',name:'부메랑 자석',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.05,radius:90},description:'부메랑이 돌아오는 경로에 있는 경험치 결정을 모두 회수해 옵니다.\n{cd=-5%}'},
   {id:'boomerangCatch',tree:'lance',name:'부메랑 회수 가속',tier:'silver',requires:'boomerang',exclusive:true,vals:{catchCut:.3,awayDistance:140,catchRadius:60},description:'돌아오는 부메랑을 던진 자리에서 벗어나 직접 마중 나가 받으면 남은 재사용 대기시간이 {cd=-30%} 줄어듭니다.'},
-  {id:'crossStar',tree:'lance',name:'십자 검흔 확장',tier:'silver',requires:'crossScar',exclusive:true,vals:{cooldownCut:.05,power:.2},description:'십자 검흔에 선이 2줄 더 추가되어 별 모양으로 벱니다. 추가된 선은 각각 {atk=20%} 피해를 줍니다.\n{cd=-5%}'},
   {id:'boomerangSplit',tree:'storm',name:'부메랑 분열',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.05,power:.55,range:340,speed:980,radius:26},description:'부메랑이 적에게 처음 닿을 때 파편 2개가 양옆으로 튕겨 나가 각각 {atk=55%} 피해를 줍니다.\n{cd=-5%}'},
+  {id:'crossStar',tree:'lance',name:'십자 검흔 확장',tier:'silver',requires:'crossScar',exclusive:true,vals:{cooldownCut:.05,power:.5},description:'십자 검흔에 선이 2줄 더 추가되어 별 모양으로 벱니다. 추가된 선은 각각 {atk=50%} 피해를 줍니다.\n{cd=-5%}'},
   {id:'needleScatter',tree:'lance',name:'바늘비 산탄',tier:'silver',requires:'needleRain',exclusive:true,vals:{cooldownCut:.05,extraNeedles:2,spread:8},description:'바늘비의 바늘이 2개 늘어나고 더 넓은 부채꼴로 쏩니다.\n{cd=-5%}'},
   {id:'needleReload',tree:'lance',name:'바늘비 재장전',tier:'silver',requires:'needleRain',exclusive:true,vals:{intervalMs:3000},description:'바늘비로 적을 처치하면 바늘비 충전이 1회 회복됩니다. 3초에 한 번 발동합니다.'},
   {id:'iaidoBlink',tree:'lance',name:'발도 순간이동',tier:'gold',requires:'iaido',exclusive:true,vals:{cooldownCut:.075,radius:200,power:1.5,push:1200,invulnerableMs:400},description:'발도가 발동할 때 베기가 끝나는 지점으로 순간이동하며, 도착한 주변에 {atk=150%} 피해를 주고 크게 밀쳐냅니다. 순간이동 직후 0.4초 동안 무적이 됩니다.\n{cd=-7.5%}'},
@@ -186,15 +186,13 @@ const EXCLUSIVE = [
   {id:'fallingSlamBlades',tree:'titan',name:'떨어지는 검',tier:'gold',requires:'slam',exclusive:true,vals:{count:3,delayMs:400,power:.9,radius:95,areaRadius:220,maxHitsPerEnemy:2,cooldownCut:.075},description:'내려찍은 0.4초 뒤 범위 안에 검 3자루가 떨어져 각각 {atk=90%} 피해를 줍니다(적마다 최대 2회 적중).\n{cd=-7.5%}'},
   {id:'chargedSlam',tree:'titan',name:'모아 찍기',tier:'prismatic',requires:'slam',exclusive:true,vals:{chargeMs:800,radiusScale:1.6,damageScale:1.75,movement:.5,cooldownCut:.1},description:'내려찍기가 0.8초 동안 힘을 모은 뒤 범위 1.6배, {atk=×1.75}로 내려찍습니다. 모으는 동안 {speed=×0.5}로 느려집니다.\n{cd=-10%}'},
   {id:'doubleTremor',tree:'titan',name:'겹치는 진동',tier:'prismatic',requires:'slam',exclusive:true,vals:{delayMs:2000,radiusScale:1.5,power:2,cooldownCut:.1},description:'내려찍은 2초 뒤 같은 자리가 한 번 더 울려 1.5배 넓은 범위에 {atk=200%} 피해를 줍니다.\n{cd=-10%}'},
-  {id:'openWound',tree:'lance',name:'벌어진 상처',tier:'silver',requires:'crossScar',exclusive:true,vals:{durationMs:2000,damage:.2,cooldownCut:.05},description:'십자 검흔이 지나간 자리에 2초 동안 흔적이 남아, 흔적 위의 적이 받는 검 피해가 {atk=+20%} 늘어납니다.\n{cd=-5%}'},
-  {id:'chainStroke',tree:'lance',name:'연속 긋기',tier:'silver',requires:'crossScar',exclusive:true,vals:{length:.3,windowMs:5000,cooldownCut:.05},description:'십자 검흔 교차점에 적을 맞히면 5초 안에 쓰는 다음 십자 검흔의 줄 길이가 +30% 늘어납니다.\n{cd=-5%}'},
-  {id:'crossBurst',tree:'lance',name:'교점 폭발',tier:'silver',requires:'crossScar',exclusive:true,vals:{power:.3,radius:115,maxPerCast:6,cooldownCut:.05},description:'십자 검흔 교차점에서 두 줄에 맞은 적 주변에 폭발이 일어나 {atk=30%} 피해를 줍니다(십자 검흔 한 번에 최대 6회).\n{cd=-5%}'},
-  {id:'manualCross',tree:'lance',name:'내 손으로 긋기',tier:'silver',requires:'crossScar',exclusive:true,vals:{length:.4,cooldownCut:.05},description:'십자 검흔이 가까운 적 대신 이동 방향 앞쪽에 그어지고 줄 길이가 +40% 늘어납니다.\n{cd=-5%}'},
-  {id:'carvedX',tree:'lance',name:'새겨진 X',tier:'gold',requires:'crossScar',exclusive:true,vals:{hits:3,delayMs:1000,power:2.25,radius:130,cooldownCut:.075},description:'같은 적이 십자 검흔 교차점에 세 번 맞으면 1초 뒤 큰 X가 터지며 {atk=225%} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'critRhythmCross',tree:'storm',name:'치명의 리듬',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{refundMs:500,intervalMs:750},description:'검 {crit}가 적중하면 십자 검흔의 재사용 대기시간이 {cd=-0.5초} 줄어듭니다(0.75초마다).'},
-  {id:'lingeringScar',tree:'lance',name:'남는 검흔',tier:'gold',requires:'crossScar',exclusive:true,vals:{durationMs:1500,everyMs:500,power:.25,cooldownCut:.075},description:'십자 검흔이 1.5초 동안 남아 지나가는 적에게 0.5초마다 {atk=25%} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'crossNeedleBurst',tree:'lance',name:'바늘 교차',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{count:4,power:.6,len:340,width:44,cooldownCut:.1},description:'십자 검흔의 교차점에서 사방으로 작은 검 4개가 뿜어져 나가 각각 {atk=60%} 피해를 줍니다.\n{cd=-10%}'},
-  {id:'crossExecution',tree:'lance',name:'처형 표식',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{hpBelow:.2,bossDamage:1.6,cooldownCut:.1},description:'십자 검흔 교차점에 맞은 일반·정예 적의 {hp} 20% 이하이면 즉시 처치합니다. 보스에게는 교차점이 {atk=×1.6} 피해를 줍니다.\n{cd=-10%}'},
+  {id:'openWound',tree:'lance',name:'벌어진 상처',tier:'silver',requires:'crossScar',exclusive:true,vals:{bleedBonus:.6,vuln:.15,cooldownCut:.05},description:'십자참의 출혈 피해가 +60% 증가하고, 출혈 중인 적이 받는 모든 피해가 +15% 증가합니다.\n{cd=-5%}'},
+  {id:'chainStroke',tree:'lance',name:'연속 긋기',tier:'silver',requires:'crossScar',exclusive:true,vals:{length:.4,cooldownCut:.05},description:'십자참의 줄 길이가 +40% 늘어납니다.\n{cd=-5%}'},
+  {id:'crossBurst',tree:'lance',name:'교점 폭발',tier:'silver',requires:'crossScar',exclusive:true,vals:{power:.45,radius:115,icdMs:1000,cooldownCut:.05},description:'출혈 중인 적을 내 검으로 맞히면 적 주변에 폭발이 일어나 {atk=45%} 피해를 줍니다(적마다 1초에 1회).\n{cd=-5%}'},
+  {id:'carvedX',tree:'lance',name:'새겨진 X',tier:'gold',requires:'crossScar',exclusive:true,vals:{durationMs:4000,power:1.0,radius:130,cooldownCut:.075},description:'십자참에 맞은 적에게 4초 동안 X 표식이 남습니다. 표식이 남은 적을 내 검으로 베면 표식이 터지며 주변에 {atk=100%} 피해를 줍니다.\n{cd=-7.5%}'},
+  {id:'critRhythmCross',tree:'storm',name:'치명의 리듬',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{critChance:.25,buffMs:3000,refundPct:.1},description:'십자참이 항상 치명타로 적중하고, 시전 후 3초 동안 검 {crit} 확률이 +25% 증가합니다. 검 {crit}가 적중할 때마다 십자참의 남은 재사용 대기시간이 10% 감소합니다.'},
+  {id:'lingeringScar',tree:'lance',name:'남는 검흔',tier:'gold',requires:'crossScar',exclusive:true,vals:{durationMs:3000,everyMs:500,power:.125,slow:.3,slowMs:600,cooldownCut:.075},description:'십자참이 3초 동안 남아 지나가는 적에게 0.5초마다 {atk=12.5%} 피해를 주고 이동 속도를 70% 늦춥니다.\n{cd=-7.5%}'},
+  {id:'crossExecution',tree:'lance',name:'처형 표식',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{hpBelow:.25,bossDamage:3,refundPct:.3,cooldownCut:.1},description:'십자참에 맞은 일반·정예 적의 {hp} 25% 이하이면 즉시 처치하고 십자참의 남은 재사용 대기시간이 30% 감소합니다. 보스에게는 십자참이 {atk=×3} 피해를 줍니다.\n{cd=-10%}'},
   {id:'thousandScars',tree:'lance',name:'천 갈래 검흔',tier:'transcendent',requires:'crossScar',exclusive:true,vals:{targets:3,damageScale:1.5,range:520},description:'십자 검흔이 가까운 적 최대 3명에게 동시에 그어지고 각 줄이 {atk=×1.5} 피해를 줍니다. 같은 적은 십자 검흔 한 개의 피해만 받습니다.'},
   {id:'embeddedNeedles',tree:'lance',name:'박힌 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{durationMs:3000,max:6,power:.15,cooldownCut:.075},description:'바늘비에 맞은 바늘이 3초 동안 적에게 박힙니다(적마다 최대 6개). 그 적을 검으로 맞히면 박힌 바늘이 빠지며 바늘 하나당 {atk=15%} 피해를 더 줍니다.\n{cd=-7.5%}'},
   {id:'heavyNeedles',tree:'titan',name:'묵직한 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{damage:.3,cooldownCut:.075},description:'바늘비가 적을 밀쳐내지 않는 대신 피해가 {atk=+30%} 늘어납니다.\n{cd=-7.5%}'},
@@ -299,6 +297,7 @@ const COMBOS = [
   Cx('comboIaidoDash','질풍 발도','prismatic',['iaido','dash'],'발도를 준비하는 동안 돌진 베기가 시전되면 돌진 경로 전체를 발도로 베어 {atk=210%} 피해를 주고 1.5초 동안 기절시킵니다.',{vals:{power:2.1,width:110,windowMs:600,stunMs:1500},preview:{fx:[hit({shape:'line',at:'self',len:320,w:110,power:2.1,status:{stun:1500},tag:'comboIaido'})]}}),
   Cx('comboSawWall','톱날 벽 반사','gold',['sawThrow','swordWall'],'톱날이 내 검벽에 닿으면 튕겨 나가며 크기가 1.5배 커지고 피해가 {atk=+25%} 늘어납니다(투척마다 1회).',{vals:{sizeScale:1.5,damage:.25}}),
   Cx('comboCrossNeedle','교차 바늘 사출','silver',['crossScar','needleRain'],'십자 검흔의 교차점에서 사방으로 바늘 4개가 뿜어져 나가 각각 {atk=25%} 피해를 줍니다.',{vals:{count:4,power:.25,len:300,width:36},preview:{fx:[0,1,2,3].map(function(i){return hit({shape:'line',at:'nearestPoint',range:460,off:160,len:300,w:36,angle:i*Math.PI/2,power:.25,tag:'crossNeedle'});})}}),
+  Cx('crossNeedleBurst','바늘 교차','prismatic',['crossScar','needleRain'],'십자참의 교차점에서 사방으로 작은 검 4개가 뿜어져 나가 각각 {atk=60%} 피해를 줍니다. 바늘비 증강의 피해·길이 효과를 함께 적용받습니다.\n{cd=-10%}',{vals:{count:4,power:.6,len:340,width:44,cooldownCut:.1}}),
   Cx('comboBlinkSlam','점멸 강하','gold',['blink','slam'],'점멸이 끝난 자리에서 내려찍기가 자동 발동해 {atk=90%} 피해를 주고 적을 밀쳐내며 2초 동안 {slow=-50%} 느리게 합니다.',{vals:{power:.9,radius:260,push:1200,slow:.5,slowMs:2000},preview:{fx:[hit({shape:'circle',at:'point',off:200,r:260,delay:300,power:.9,push:1200,status:{slow:[.5,2000]},tag:'comboSlam'})]}}),
   Cx('comboDecoyTurret','인형 포탑 전환','gold',['decoy','turret'],'인형이 부서지면 그 자리에 검 포탑이 4초 동안 세워져 0.5초마다 주변 적에게 {atk=50%} 피해를 줍니다.',{vals:{durationMs:4000,everyMs:500,power:.5,radius:135}}),
   Cx('comboBoomerangSaw','칼날 회오리 연계','gold',['boomerang','sawThrow'],'날아가는 부메랑이 톱날과 만나면 그 자리에 2초 동안 칼날 회오리가 생겨 0.25초마다 {atk=30%} 피해를 줍니다(투척마다 1회).',{vals:{durationMs:2000,everyMs:250,power:.3,radius:130},preview:{fx:[hit({shape:'circle',at:'point',off:200,r:130,every:250,ticks:8,last:2000,power:.3,tag:'vortex'})]}}),
@@ -400,24 +399,10 @@ const NEW_AUGMENTS = EXCLUSIVE.concat(COMBOS,COMMONS,MOVED,TRANSCENDENT);
 function clone(o){return JSON.parse(JSON.stringify(o));}
 // Exclusive augments that reshape a skill from their own coefficients, so Lab edits take effect.
 const SPEC_TUNE={
-  crossStar(spec,v){
-    [0,90].forEach(function(deg){spec.fx.push(hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:deg*R,power:v.power,tag:'star'}));});
-  },
   parryTaunt(spec,v){
     spec.fx.push(hit({shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
   },
   decoySwap(spec,v){spec.recast=v.windowMs;},
-  openWound(spec,v){
-    spec.fx.forEach(function(f){f.last=v.durationMs;f.tag='openWound';});
-  },
-  manualCross(spec,v){
-    spec.fx.forEach(function(f){f.at='point';f.len=Math.round(f.len*(1+v.length));});
-  },
-  lingeringScar(spec,v){
-    spec.fx=spec.fx.concat(spec.fx.slice(0,2).map(function(f){
-      return Object.assign({},f,{delay:v.everyMs,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'scarEcho'});
-    }));
-  },
   ironStance(spec){spec.cleanse=spec.duration;},
 
 };
@@ -628,6 +613,42 @@ function tuneIaido(spec, owned) {
     spec.fx.push(hit({shape: 'circle', at: 'self', follow: true, r: tsv.radius, ticks: Math.max(1, Math.round(cut.delay / 100)), every: 100, power: 0, status: {slow: [tsv.slow, 300]}, last: cut.delay, tag: 'slowField'}));
   }
 }
+function tuneCrossScar(spec, owned) {
+  const set = new Set(owned || []);
+  const valOf = function(aid) {
+    const a = NEW_AUGMENTS.find(function(x){return x.id===aid;});
+    return a && a.vals ? a.vals : {};
+  };
+  if (set.has('crossStar')) {
+    const sv = valOf('crossStar');
+    [0, 90].forEach(function(deg) {
+      spec.fx.push(hit({shape: 'line', at: 'nearestPoint', range: 460, off: 160, centered: true, len: 400, w: 84, angle: deg * R, power: sv.power, tag: 'star'}));
+    });
+  }
+  if (set.has('chainStroke')) {
+    const cv = valOf('chainStroke');
+    spec.fx.forEach(function(f) {
+      if (f.t === 'hit' && f.len) f.len = Math.round(f.len * (1 + (cv.length || 0.4)));
+    });
+  }
+  if (set.has('lingeringScar')) {
+    const lv = valOf('lingeringScar');
+    const echoes = spec.fx.filter(function(f){return f.t==='hit';}).map(function(f) {
+      return Object.assign({}, clone(f), {
+        delay: lv.everyMs, every: lv.everyMs,
+        ticks: Math.max(1, Math.round(lv.durationMs / lv.everyMs)),
+        last: lv.durationMs, power: lv.power,
+        status: {slow: [lv.slow || 0.3, lv.slowMs || 600]},
+        tag: 'scarEcho'
+      });
+    });
+    spec.fx = spec.fx.concat(echoes);
+  }
+  if (set.has('crossNeedleBurst')) {
+    const nv = valOf('crossNeedleBurst');
+    if (nv.cooldownCut) spec.cooldown = Math.round(spec.cooldown * (1 - nv.cooldownCut));
+  }
+}
 const ALL=NEW_SKILLS.concat(NEW_SPELLS);
 function specFor(id,owned){
   const base=ALL.find(function(s){return s.id===id;});
@@ -656,6 +677,7 @@ function specFor(id,owned){
   if (id === 'sawThrow') tuneSawThrow(spec, owned);
   if (id === 'swordWall') tuneSwordWall(spec, owned);
   if (id === 'iaido') tuneIaido(spec, owned);
+  if (id === 'crossScar') tuneCrossScar(spec, owned);
   if ((owned||[]).indexOf('timeSplitter')>=0&&(id==='parryStance'||id==='swordWall')) {
     if (spec.duration) spec.duration=Math.round(spec.duration*1.5);
     spec.fx.forEach(function(f){if(f.ms)f.ms=Math.round(f.ms*1.5);});

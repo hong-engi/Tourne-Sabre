@@ -2172,7 +2172,7 @@ class EnemyArena {
       }
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=V.firstBeat.damage;
       // Critical hits: chance from the crit augments, x2 base damage.
-      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(sword&&mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0);
+      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(sword&&mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0)+(sword&&mod.own.critRhythmCross&&now<(state.sk.crossCritUntil||0)?V.critRhythmCross.critChance:0);
       critChance+=this.conditionalCrit(player,mod,hitTarget,now);
       // Orb hits keep only the crit chance that is not sword-only (치명타 군주, 과잉 치명).
       if (!sword&&!mod.own.critConversion&&mod.critChance>0) {

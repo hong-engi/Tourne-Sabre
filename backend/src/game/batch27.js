@@ -56,8 +56,8 @@ const methods={
       add('comboThrustBoomerang',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'comboBoomBlade'});
     }
     if (skill==='crossScar'&&own.comboCrossNeedle&&!own.crossNeedleBurst) {
-      const v=V.comboCrossNeedle,pt=ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160},base=Math.atan2(ctx.dy,ctx.dx);
-      for (let i=0;i<v.count;i++) add('comboCrossNeedle',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
+      const v=V.comboCrossNeedle,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);
+      for (const pt of centers) for (let i=0;i<v.count;i++) add('comboCrossNeedle',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
     }
     if (skill==='blink'&&own.comboBlinkSlam) {
       const v=V.comboBlinkSlam,d=def('blink');

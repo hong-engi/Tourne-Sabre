@@ -68,8 +68,10 @@ const methods={
       }
     }
     if (skill==='crossScar'&&own.crossNeedleBurst) {
-      const v=V.crossNeedleBurst,pt=ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160},base=Math.atan2(ctx.dy,ctx.dx);
-      for (let i=0;i<v.count;i++) add('crossNeedleBurst',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
+      const v=V.crossNeedleBurst,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);
+      const dmgMult=(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1);
+      const len=own.piercingNeedles?Math.round(v.len*V.piercingNeedles.lenScale):v.len;
+      for (const pt of centers) for (let i=0;i<v.count;i++) add('crossNeedleBurst',{shape:'line',at:'self',len,w:v.width,power:v.power*dmgMult,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count,pierce:!!own.piercingNeedles});
     }
     if (skill==='needleRain'&&own.returningNeedles&&!ctx.downpour) {
       const v=V.returningNeedles,base=Math.atan2(ctx.dy,ctx.dx);
@@ -82,9 +84,9 @@ const methods={
       }
     }
   },
-  // 연속 긋기 / 천 갈래 검흔: the lines a crossScar cast actually draws.
+  // 천 갈래 검흔: the lines a crossScar cast actually draws.
   batch24Fx(ctx,skill,spec){
-    const {mod,sk,now}=ctx,own=mod.own;
+    const {mod}=ctx,own=mod.own;
     if (skill!=='crossScar'||ctx.source||ctx.copy) return spec.fx;
     const J=spec.scarJitter,rand=(a,b)=>a+Math.random()*(b-a);
     // Hand-drawn look: each stroke gets its own tilt, length and width so the X never reads as a clean 45° stamp.
@@ -94,46 +96,26 @@ const methods={
       w:Math.round(f.w*rand(J.wMin,J.wMax)),
       side:(f.side||0)+rand(-J.side,J.side),
     }):f):list;
-    let fx=spec.fx;
-    if (own.chainStroke&&now<(sk.chainStrokeUntil||0)) {
-      sk.chainStrokeUntil=0;
-      fx=fx.map(f=>f.t==='hit'&&f.len?Object.assign({},f,{len:Math.round(f.len*(1+V.chainStroke.length))}):f);
-    }
+    const fx=spec.fx;
     if (!own.thousandScars) return scar(fx);
     const v=V.thousandScars,pos=ctx.pos;
     const targets=this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-pos.x,e.y-pos.y)<v.range+(e.r||0))
       .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y)).slice(0,v.targets);
-    if (!targets.length) return fx;
-    const cap={counts:new Map(),max:2};
+    if (!targets.length) return scar(fx);
+    ctx._crossCenters=targets.map(t=>({x:t.x,y:t.y}));
+    const baseCount=fx.filter(f=>f.t==='hit'&&f.tag!=='scarEcho').length||2;
+    const cap={counts:new Map(),max:baseCount};
     for (const t of targets) {
       ctx._nearestPoint={x:t.x,y:t.y};
-      for (const f of scar(fx)) if (f.t==='hit') this.addZone(ctx,skill,Object.assign({},f,{power:f.power*v.damageScale}),{cap});
+      for (const f of scar(fx)) if (f.t==='hit') {
+        this.addZone(ctx,skill,Object.assign({},f,{power:f.power*v.damageScale}),f.tag==='scarEcho'?undefined:{cap});
+      }
     }
     ctx._nearestPoint={x:targets[0].x,y:targets[0].y};
     return fx.filter(f=>f.t!=='hit');
   },
   // Called when an enemy is struck by both lines of one crossScar cast.
-  batch24Cross(z,e,mod,sk,now){
-    const own=mod.own,id=z.owner;
-    if (own.chainStroke) sk.chainStrokeUntil=now+V.chainStroke.windowMs;
-    if (own.crossBurst) {
-      const v=V.crossBurst,key=`${id}:${z.born}`,b=sk.crossBursts&&sk.crossBursts.key===key?sk.crossBursts:(sk.crossBursts={key,n:0});
-      if (b.n<v.maxPerCast) {b.n++;this.boom(id,'crossBurst',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'burst'});}
-    }
-    if (own.carvedX&&!e.part) {
-      const v=V.carvedX;
-      e.carvedHits=(e.carvedHits||0)+1;
-      if (e.carvedHits>=v.hits) {
-        e.carvedHits=0;
-        this.boom(id,'carvedX',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'carved',armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,warn:true});
-      }
-    }
-    if (own.crossExecution&&e.hp>0) {
-      const v=V.crossExecution;
-      if (e.tier==='boss') this.damageEnemy(e,Math.max(1,Math.round(z.base*z.power*(v.bossDamage-1))),id,{flags:{skill:'crossScar',aug:'crossExecution',fromX:z.x,fromY:z.y}},now);
-      else if (!e.part&&!e.parentId&&e.hp<=e.hpmax*v.hpBelow) this.damageEnemy(e,e.hp,id,{flags:{skill:'crossScar',aug:'crossExecution',fromX:z.x,fromY:z.y}},now);
-    }
-  },
+  batch24Cross(){},
   // 박힌 바늘: each needle that lands stays in the enemy for a while.
   batch24Embed(e,now){
     const v=V.embeddedNeedles,live=(e.embedded||[]).filter(t=>t>now);
@@ -143,18 +125,24 @@ const methods={
   // 벌어진 상처 and 박힌 바늘 on a sword hit: returns the damage factor, the needles go into ctx.extra.
   batch24Strike(id,mod,e,ctx,now){
     if (!ctx.sword) return 1;
-    let factor=1;
-    if (mod.own.openWound&&this.zones.some(z=>z.owner===id&&z.skill==='crossScar'&&z.tag==='openWound'&&now>=z.armAt&&now<z.until&&onZone(z,e))) factor*=1+V.openWound.damage;
+    if (mod.own.crossBurst&&e.bleedUntil>now&&now>=(e.crossBurstCd||0)) {
+      e.crossBurstCd=now+V.crossBurst.icdMs;
+      this.boom(id,'crossBurst',{x:e.x,y:e.y},V.crossBurst.radius,V.crossBurst.power,now,{tag:'burst'});
+    }
+    if (mod.own.carvedX&&e.carvedMark&&e.carvedMark.by===id&&now<e.carvedMark.until) {
+      e.carvedMark=null;
+      this.boom(id,'carvedX',{x:e.x,y:e.y},V.carvedX.radius,V.carvedX.power,now,{tag:'carved'});
+    }
     if (mod.own.embeddedNeedles&&e.embedded&&e.embedded.length) {
       const live=e.embedded.filter(t=>t>now).length;
       e.embedded=null;
       ctx.extra+=live*V.embeddedNeedles.power;
     }
-    return factor;
+    return 1;
   },
-  batch24CritRhythm(state,now){
-    const v=V.critRhythmCross,sk=this.sk(state);
-    if (this.icd(sk,'critRhythmCross',v.intervalMs,now)) sk.refunds.push({id:'crossScar',ms:v.refundMs});
+  batch24CritRhythm(state){
+    const sk=this.sk(state);
+    sk.refunds.push({id:'crossScar',pct:V.critRhythmCross.refundPct});
   },
 };
 function install(Arena,serverOnly){

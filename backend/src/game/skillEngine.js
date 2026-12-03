@@ -423,6 +423,7 @@ const methods={
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
     if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};}
+    if (skill==='crossScar'&&mod.own.critRhythmCross) sk.crossCritUntil=now+V.critRhythmCross.buffMs;
     if (spec&&spec.blades) {sk.activeUntil=sk.activeUntil||{};sk.activeUntil[skill]=now+spec.blades.ms;}
     if (skill==='giant') {sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giant=now+mod.giantDuration;}
     this.movedAugmentHooks(ctx,skill);
@@ -1474,9 +1475,22 @@ const methods={
         });
       }
     }
-    // Statuses: bleed ticks.
+    // Statuses: bleed ticks (independent per source).
     for (const e of this.enemies) {
-      if (e.hp<=0||!(e.bleedUntil>0)||e.bleedTick>e.bleedUntil||e.bleedTick>now) continue;
+      if (e.hp<=0) continue;
+      if (e.bleeds&&e.bleeds.length) {
+        e.bleeds=e.bleeds.filter(b=>b.until>now);
+        for (const b of e.bleeds) {
+          if (now>=b.nextTick&&b.nextTick<=b.until) {
+            b.nextTick+=this.dotGap(e,b.by,now);
+            this.damageEnemy(e,b.dmg,b.by,{flags:{bleed:true}},now);
+          }
+        }
+        e.bleedUntil=e.bleeds.length?Math.max(...e.bleeds.map(b=>b.until)):0;
+        e.bleedDamage=e.bleeds.reduce((s,b)=>s+b.dmg,0);
+        continue;
+      }
+      if (!(e.bleedUntil>0)||e.bleedTick>e.bleedUntil||e.bleedTick>now) continue;
       e.bleedTick+=this.dotGap(e,e.bleedBy,now);
       this.damageEnemy(e,e.bleedDamage,e.bleedBy,{flags:{bleed:true}},now);
     }
@@ -1533,8 +1547,10 @@ const methods={
           power*=1+prev*V.needleFocus.damagePerHit;
           e.needleFocusStacks=prev+1;
         }
-        const zoneCrit=!!(z.crit&&mod&&!mod.own.steadyDeal);
-        const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?V.weakSpot.damage:1)*(zoneCrit?mod.critDamage:1)));
+        const zoneCrit=!!((z.crit||(z.skill==='crossScar'&&mod&&mod.own.critRhythmCross))&&mod&&!mod.own.steadyDeal);
+        const crossBossMult=(z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod&&mod.own.crossExecution&&e.tier==='boss')?V.crossExecution.bossDamage:1;
+        const openWoundMult=(mod&&mod.own.openWound&&e.bleedUntil>now)?1+V.openWound.vuln:1;
+        const amount=Math.max(1,Math.round(z.base*power*crossBossMult*openWoundMult*(e.exposedUntil>now?V.weakSpot.damage:1)*(zoneCrit?mod.critDamage:1)));
         const preHp=e.hp;
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,preHp);
         const fireFlag=!!(z.fire||z.tag==='flame'||z.tag==='scorch'||z.tag==='ember'||z.skill==='synSolarPillar');
@@ -1597,6 +1613,14 @@ const methods={
     // The two actual X strokes share a cast timestamp and caster.
     if (z.skill==='crossScar'&&z.tag!=='scarEcho') for (const e of list) {
       const key=z.owner+':'+(z.source||'main')+':'+z.born;e.crossHits=(e.crossCast===key?e.crossHits:0)+1;e.crossCast=key;
+      const bleedDmg=Math.max(1,Math.round(z.base*.25*(mod&&mod.own.openWound?1+V.openWound.bleedBonus:1)));
+      if (e.crossHits===1) this.bleed(e,z.owner,bleedDmg,now,3000,false,'crossScar:1');
+      else if (e.crossHits===2) this.bleed(e,z.owner,bleedDmg,now,3000,false,'crossScar:2');
+      if (mod&&mod.own.carvedX&&!e.part&&e.hp>0) e.carvedMark={by:z.owner,until:now+V.carvedX.durationMs,base:z.base};
+      if (mod&&mod.own.crossExecution&&e.hp>0&&e.tier!=='boss'&&!e.part&&!e.parentId&&e.hp<=e.hpmax*V.crossExecution.hpBelow) {
+        this.damageEnemy(e,e.hp,z.owner,{flags:{skill:'crossScar',aug:'crossExecution',fromX:z.x,fromY:z.y}},now);
+        if (sk) sk.refunds.push({id:'crossScar',pct:V.crossExecution.refundPct});
+      }
       if (e.crossHits===1&&mod&&mod.own.xQ05) {const ms=Math.round(V.xQ05.stunMs*domCtrlZ);e.stunUntil=Math.max(e.stunUntil||0,now+ms);if (domTierZ>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,now+ms+1500);}
       if (e.crossHits===2) {
         const ms=Math.round((mod&&mod.own.xQ05?V.xQ05.fullStunMs:def('crossScar').stunMs)*domCtrlZ);e.stunUntil=Math.max(e.stunUntil||0,now+ms);
@@ -1674,12 +1698,18 @@ const methods={
     this.batch21Status(e,st,now,by);
     this.batch22Status(e,st,now,by,slowedBefore);
   },
-  bleed(e,by,dmg,now,ms=3000,fromStatus=false){
+  bleed(e,by,dmg,now,ms=3000,fromStatus=false,source='default'){
     const owner=this.playerInfo.get(by);
     if (owner&&modifiers(owner.augments).own.bloodStorm) dmg=Math.max(1,Math.round(dmg*(1+V.bloodStorm.bleed)));
     const active=e.bleedUntil>now;
+    e.bleeds=(e.bleeds||[]).filter(b=>b.until>now);
+    const cur=e.bleeds.find(b=>b.source===source&&b.by===by);
+    if (cur) {cur.dmg=dmg;cur.until=now+ms;}
+    else e.bleeds.push({source,by,dmg,until:now+ms,nextTick:now+1000});
     if (!active) e.bleedTick=now+1000;
-    e.bleedUntil=now+ms;e.bleedBy=by;e.bleedDamage=Math.max(active?e.bleedDamage||0:0,dmg);
+    e.bleedUntil=Math.max(...e.bleeds.map(b=>b.until),0);
+    e.bleedBy=by;
+    e.bleedDamage=e.bleeds.reduce((s,b)=>s+b.dmg,0);
     if (!fromStatus&&by) this.batch21Status(e,{bleed:true},now,by);
   },
   applyMark(e,m,by,now,base){
@@ -1948,6 +1978,7 @@ const methods={
       if (own.wizard) factor*=V.wizard.damage;
     }
     if (e.exposedUntil>now) factor*=V.weakSpot.damage;
+    if (own.openWound&&e.bleedUntil>now) factor*=1+V.openWound.vuln;
     // 박자 걷기: every sword hit deals +50% for 1.5s after casting dash.
     if (sk.beat&&now<sk.beat.until) factor+=sk.beat.power;
     // 연쇄 돌입: a dash that connects comes straight back (once per 4s).
@@ -2140,7 +2171,7 @@ const methods={
     if (sk&&own.bloodStorm&&!dot&&e.bleedUntil>now&&flags.aug!=='bloodStorm'&&this.icd(sk,'bloodStorm',V.bloodStorm.intervalMs,now)) {
       const v=V.bloodStorm;
       this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!(o.bleedUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e)).slice(0,v.targets).forEach(o=>{
-        o.bleedUntil=e.bleedUntil;o.bleedTick=now+1000;o.bleedBy=e.bleedBy;o.bleedDamage=e.bleedDamage;
+        this.bleed(o,e.bleedBy,e.bleedDamage,now,Math.max(1000,e.bleedUntil-now),false,'bloodStorm');
       });
     }
     if (sk&&own.sustainedFire&&e.tier==='boss') {
