@@ -5,6 +5,9 @@ export { ICON_BADGES };
 
 export const DESCRIPTION_ICONS = [
   { id: 'atk', token: '{atk=}', label: '공격력', sample: '{atk=150%}' },
+  { id: 'sword', token: '{sword=}', label: '검 피해', sample: '{sword=+15%}' },
+  { id: 'damage', token: '{damage=}', label: '피해', sample: '{damage=+10%}' },
+  { id: 'damage_minus', token: '{damage_minus=}', label: '주는 피해 감소', sample: '{damage_minus=40%}' },
   { id: 'hp', token: '{hp=}', label: '체력', sample: '{hp=+15%}' },
   { id: 'shield', token: '{shield=}', label: '보호막', sample: '{shield=15%}' },
   { id: 'guard', token: '{guard=}', label: '피해 감소', sample: '{guard=-10%}' },
@@ -20,12 +23,12 @@ export const DESCRIPTION_ICONS = [
 ];
 
 const ICON_BY_ID = Object.fromEntries(DESCRIPTION_ICONS.map(icon => [icon.id, icon]));
-ICON_BY_ID.sword = ICON_BY_ID.atk;
 
 const TOKEN_RE = /(\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
 
 export const ICON_PATHS = {
   atk: { vb: '3 0 10 16', w: 10, h: 16, d: 'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z' },
+  damage: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v2H7zM2 2h1v1H2zM13 2h1v1H13zM3 3h1v1H3zM6 3h4v1H6zM12 3h1v1H12zM3 4h10v1H3zM4 5h8v1H4zM2 6h12v1H2zM1 7h14v2H1zM2 9h12v1H2zM4 10h8v1H4zM3 11h10v1H3zM3 12h1v1H3zM6 12h4v1H6zM12 12h1v1H12zM2 13h1v1H2zM7 13h2v2H7zM13 13h1v1H13z' },
   hp: { vb: '1 0 14 16', w: 14, h: 16, d: 'M3 2h3v1H3zM10 2h3v1h-3zM2 3h5v1H2zM9 3h5v1H9zM1 4h14v3H1zM2 7h12v2H2zM3 9h10v1H3zM4 10h8v1H4zM5 11h6v1H5zM6 12h4v1H6zM7 13h2v1H7z' },
   shield: { vb: '2 0 12 16', w: 12, h: 16, d: 'M2 1h12v7H2zM3 8h10v2H3zM4 10h8v2H4zM5 12h6v1H5zM6 13h4v1H6zM7 14h2v1H7z' },
   guard: { vb: '1 0 14 16', w: 14, h: 16, d: 'M3 2h3v2H3zM10 2h3v2h-3zM1 4h5v4H1zM10 4h5v4h-5zM5 5h6v3H5zM4 8h8v5H4zM3 13h10v2H3z' },

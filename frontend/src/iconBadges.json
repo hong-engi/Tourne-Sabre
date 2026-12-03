@@ -97,5 +97,39 @@
         "d": "M7 5h1v1H7zM5 6h1v1H5zM7 6h8v1H7zM5 7h11v1H5zM5 8h1v1H5zM7 8h8v1H7zM7 9h1v1H7z"
       }
     ]
+  },
+  "sword": {
+    "base": "atk",
+    "layers": [
+      {
+        "fill": "#ffe3dc",
+        "d": "M10 1h2v1H10zM12 2h1v1H12zM13 3h1v2H13zM14 5h1v3H14zM13 8h1v1H13z"
+      }
+    ]
+  },
+  "damage": {
+    "layers": [
+      {
+        "fill": "#ffd166",
+        "d": "M6 6h4v1H6zM5 7h6v2H5zM6 9h4v1H6z"
+      }
+    ]
+  },
+  "damage_minus": {
+    "base": "damage",
+    "layers": [
+      {
+        "fill": "#140e16",
+        "d": "M8 11h9v1H8zM8 12h1v2H8zM16 12h1v2H16zM8 14h9v1H8z"
+      },
+      {
+        "fill": "#ffd166",
+        "d": "M6 6h4v1H6zM5 7h6v2H5zM6 9h4v1H6z"
+      },
+      {
+        "fill": "#ffffff",
+        "d": "M9 12h7v2H9z"
+      }
+    ]
   }
 }

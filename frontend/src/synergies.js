@@ -45,13 +45,13 @@ const SYNERGIES = [
       {
         count: 2,
         title: '공명 칼날',
-        description: '추가 검의 피해가 {atk=+15%} 늘어납니다.',
+        description: '추가 검의 피해가 {sword=+15%} 늘어납니다.',
         vals: {extraBladeDamage: 0.15},
       },
       {
         count: 4,
         title: '동조 회전',
-        description: '현재 돌고 있는 추가 검 1자루당 모든 검이 {spin=+4%} 빨리 돌고 피해가 {atk=+3%} 늘어납니다(최대 10자루 적용).',
+        description: '현재 돌고 있는 추가 검 1자루당 모든 검이 {spin=+4%} 빨리 돌고 피해가 {sword=+3%} 늘어납니다(최대 10자루 적용).',
         vals: {spinPerBlade: 0.04, damagePerBlade: 0.03, maxBlades: 10},
       },
       {
@@ -63,7 +63,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '공명 폭주',
-        description: '추가 검 1자루당 검이 {spin=+6%} 빨리 돌고 피해가 {atk=+5%} 늘어납니다(최대 14자루 적용). 검기 발사 주기가 4초로 줄어들며, 12초마다 4초 동안 모든 검이 공명 폭주합니다.',
+        description: '추가 검 1자루당 검이 {spin=+6%} 빨리 돌고 피해가 {sword=+5%} 늘어납니다(최대 14자루 적용). 검기 발사 주기가 4초로 줄어들며, 12초마다 4초 동안 모든 검이 공명 폭주합니다.',
         vals: {spinPerBlade: 0.06, damagePerBlade: 0.05, maxBlades: 14, intervalMs: 4000, boltPower: 1.0, overdriveEveryMs: 12000, overdriveDurationMs: 4000, overdriveSpinMult: 1.5, overdriveDamageMult: 1.35},
       },
     ],
@@ -78,7 +78,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '영혼 결속',
-        description: '모든 소환물의 피해가 {atk=+15%} 늘어납니다.',
+        description: '모든 소환물의 피해가 {damage=+15%} 늘어납니다.',
         vals: {summonDamage: 0.15},
       },
       {
@@ -210,25 +210,25 @@ const SYNERGIES = [
       {
         count: 2,
         title: '화약 증폭',
-        description: '폭발 {atk=+15%}, 폭발 범위 +15%.',
+        description: '폭발 {damage=+15%}, 폭발 범위 +15%.',
         vals: {damage: 0.15, radius: 0.15},
       },
       {
         count: 4,
         title: '충격 여파',
-        description: '폭발 피해가 {atk=+30%}, 폭발 범위가 30% 늘어나고, 폭발에 맞은 적은 2초 동안 {slow=30%} 느려집니다.',
+        description: '폭발 피해가 {damage=+30%}, 폭발 범위가 30% 늘어나고, 폭발에 맞은 적은 2초 동안 {slow=30%} 느려집니다.',
         vals: {damage: 0.3, radius: 0.3, slow: 0.7, slowMs: 2000},
       },
       {
         count: 6,
         title: '2차 유폭',
-        description: '폭발 피해가 {atk=+45%}, 폭발 범위가 45% 늘어나고, 폭발이 일어난 자리에 잠시 뒤 2차 폭발이 한 번 더 터집니다. 폭발에 맞은 적은 30% 확률로 1초 동안 기절합니다(적마다 3초 면역).',
+        description: '폭발 피해가 {damage=+45%}, 폭발 범위가 45% 늘어나고, 폭발이 일어난 자리에 잠시 뒤 2차 폭발이 한 번 더 터집니다. 폭발에 맞은 적은 30% 확률로 1초 동안 기절합니다(적마다 3초 면역).',
         vals: {damage: 0.45, radius: 0.45, echoDelayMs: 400, echoPowerRatio: 0.55, stunChance: 0.3, stunMs: 1000, stunCooldownMs: 3000},
       },
       {
         count: 9,
         title: '초대형 대폭발',
-        description: '폭발 피해가 {atk=+60%}, 폭발 범위가 60% 늘어나고, 폭발이 12회 일어날 때마다 그 자리에 초대형 3단 폭발이 터져 넓은 범위에 큰 피해와 확정 1.5초 기절을 줍니다(적마다 3초 면역).',
+        description: '폭발 피해가 {damage=+60%}, 폭발 범위가 60% 늘어나고, 폭발이 12회 일어날 때마다 그 자리에 초대형 3단 폭발이 터져 넓은 범위에 큰 피해와 확정 1.5초 기절을 줍니다(적마다 3초 면역).',
         vals: {damage: 0.6, radius: 0.6, count: 12, megaRadius: 300, megaPower: 2.0, megaStages: 3, megaStunMs: 1500, stunCooldownMs: 3000},
       },
     ],
@@ -243,7 +243,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '화염 증폭',
-        description: '화염과 화상 피해가 {atk=+15%} 늘어납니다.',
+        description: '화염과 화상 피해가 {damage=+15%} 늘어납니다.',
         vals: {fireDamage: 0.15},
       },
       {
@@ -315,7 +315,7 @@ const SYNERGIES = [
       {
         count: 4,
         title: '제압',
-        description: '밀쳐내기 강도와 둔화·기절 지속시간이 40% 늘어나고, 제어 효과에 걸린 적에게 주는 모든 피해가 {atk=+20%} 늘어납니다(종료 후 1.5초 유지).',
+        description: '밀쳐내기 강도와 둔화·기절 지속시간이 40% 늘어나고, 제어 효과에 걸린 적에게 주는 모든 피해가 {damage=+20%} 늘어납니다(종료 후 1.5초 유지).',
         vals: {controlBonus: 0.4, bonusDamage: 0.2, lingerMs: 1500},
       },
       {
@@ -327,7 +327,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '절대 지배',
-        description: '밀쳐내기 강도와 둔화·기절 지속시간이 2배가 되고, 제압 추가 피해가 {atk=+50%} 늘어납니다. 12초마다 화면 안 모든 적을 1.5초 동안 속박·기절시키며(보스는 강한 둔화) 제압을 강제 발동합니다.',
+        description: '밀쳐내기 강도와 둔화·기절 지속시간이 2배가 되고, 제압 추가 피해가 {damage=+50%} 늘어납니다. 12초마다 화면 안 모든 적을 1.5초 동안 속박·기절시키며(보스는 강한 둔화) 제압을 강제 발동합니다.',
         vals: {controlBonus: 1.0, bonusDamage: 0.5, everyMs: 12000, stunMs: 1500, bossSlow: 0.45, bossSlowMs: 2500},
       },
     ],
@@ -474,7 +474,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '오차 회피',
-        description: '회피율이 10% 오르고 주는 피해가 {atk=+10%} 늘어납니다.',
+        description: '회피율이 10% 오르고 주는 피해가 {damage=+10%} 늘어납니다.',
         vals: {dodge: 0.1, damage: 0.1},
       },
       {
@@ -507,7 +507,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '과장된 타격',
-        description: '밀쳐내기 강도가 15%, 검 피해가 {atk=+10%} 늘어납니다.',
+        description: '밀쳐내기 강도가 15%, 검 피해가 {sword=+10%} 늘어납니다.',
         vals: {knockback: 0.15, swordDamage: 0.1},
       },
       {
@@ -558,7 +558,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '만개한 축적',
-        description: '모든 증강의 스택이 100% 더 빨리 쌓이고, 스택 최대 상한이 2배가 되며 최대치에 도달한 증강 1개당 전체 피해가 {atk=+5%} 늘어납니다.',
+        description: '모든 증강의 스택이 100% 더 빨리 쌓이고, 스택 최대 상한이 2배가 되며 최대치에 도달한 증강 1개당 전체 피해가 {damage=+5%} 늘어납니다.',
         vals: {rate: 1.0, capMult: 2.0, fullBonusPerAug: 0.05},
       },
     ],
