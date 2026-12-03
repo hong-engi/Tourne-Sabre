@@ -10,6 +10,7 @@ Tourne-Sabre is a browser game with two independent npm packages:
 - `frontend/src/*.test.js` and `setupTests.js`: frontend input, skills, and UI tests.
 - `backend/src/game/`: shared AI simulation, server loop, and Node.js combat tests.
 - `tools/feedback/`: standalone skill/augment feedback page; the same list lives in the Lab's 스킬/주문/증강 tabs.
+- **코드 색인 (`INDEX.md`)**: [frontend/src](frontend/src/INDEX.md), [backend/src](backend/src/INDEX.md), [backend/src/game](backend/src/game/INDEX.md), [tools·scripts](tools/INDEX.md). Each row gives a file's line count, a one-line role and its grep-able symbols. **Before searching code, read the matching `INDEX.md` first to pick files and symbols, then `grep -n <symbol> <file> | cut -c1-200` and read only around those lines.** The files are generated: when you add, delete or repurpose a file, update `tools/codeindex/descriptions.json` and run `node tools/codeindex/build.js` (`--check` lists files with no description). Never edit an `INDEX.md` by hand.
 - **워크플로우·규칙**
   - [docs/LAB.md](docs/LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
   - [docs/MEMO.md](docs/MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read `docs/MEMO.md` first and follow it.**

@@ -20,7 +20,7 @@ function checkRead(input) {
   try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return; }
   const lines = text.split('\n').length;
   if (lines <= MAX_LINES) return;
-  deny(`token-guard: ${file} has ${lines} lines. Read it with offset/limit around the lines you need (find them with grep -n first), or hand wide exploration to the explorer subagent.`);
+  deny(`token-guard: ${file} has ${lines} lines. Read it with offset/limit around the lines you need (pick the file and symbol from that directory's INDEX.md, find the line with grep -n), or hand wide exploration to the explorer subagent.`);
 }
 
 const GREP = /(^|[|;&(\s])(grep|rg|egrep|fgrep)\s/;
