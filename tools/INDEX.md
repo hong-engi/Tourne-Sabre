@@ -9,7 +9,8 @@
 | [../scripts/dev.sh](../scripts/dev.sh) | 20 | 백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행 |  |
 | [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 130 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |
-| [codeindex/descriptions.json](codeindex/descriptions.json) | 148 | 코드 맵의 파일별 한 줄 설명 원본 |  |
+| [codeindex/descriptions.json](codeindex/descriptions.json) | 149 | 코드 맵의 파일별 한 줄 설명 원본 |  |
+| [codeindex/find.js](codeindex/find.js) | 81 | 심볼·id 조회 CLI: 정의(+앞뒤 몇 줄)와 사용처를 길이 제한해 출력 | `grep` `isDefinition` `lines` |
 | [effect-images/app.js](effect-images/app.js) | 443 | 효과 이미지 제작실 웹 UI 클라이언트 스크립트 | `currentItem` `dimensions` `showToast` `updateCopyButtons` `filteredItems` `renderList` `selectItem` `updateNavigation` `applyFilters` `renderProcessedResult` `renderDetail` `moveSelection` … |
 | [effect-images/background.js](effect-images/background.js) | 117 | 이미지 테두리 배경색 플러드필 제거(투명화) 함수 | `keyOutBackground` |
 | [effect-images/batch-common.js](effect-images/batch-common.js) | 484 | ChatGPT·Gemini 일괄 생성 공통 인자·매니페스트 처리 | `REPO_ROOT` `PLAN_DIR` `SOURCES_DIR` `parseArgs` `attachmentPaths` `sleep` `askTerminal` `writeNormalizedPng` `findVisibleLocator` `fetchImageInPage` `runBatch` |

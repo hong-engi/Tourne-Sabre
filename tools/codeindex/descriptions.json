@@ -129,6 +129,7 @@
   "scripts/dev.sh": "백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행",
   "scripts/reset-scoreboard.js": "운영 스코어보드 점수 보관·순위 내림 초기화 CLI",
   "tools/codeindex/build.js": "디렉터리별 INDEX.md 코드 맵 생성·검사 CLI",
+  "tools/codeindex/find.js": "심볼·id 조회 CLI: 정의(+앞뒤 몇 줄)와 사용처를 길이 제한해 출력",
   "tools/codeindex/descriptions.json": "코드 맵의 파일별 한 줄 설명 원본",
   "tools/effect-images/app.js": "효과 이미지 제작실 웹 UI 클라이언트 스크립트",
   "tools/effect-images/background.js": "이미지 테두리 배경색 플러드필 제거(투명화) 함수",
