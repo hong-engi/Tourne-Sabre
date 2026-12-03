@@ -20,8 +20,8 @@ const SPECS={
   // Swordsaint
   lancer:    {r:20,hp:34,speed:55,xp:26,contact:9, unlock:3},
   sickler:   {r:19,hp:32,speed:70,xp:26,contact:8, unlock:4},
-  pendulum:  {r:22,hp:36,speed:58,xp:27,contact:10,unlock:3,mass:1.3},
-  clockhand: {r:20,hp:32,speed:64,xp:26,contact:9, unlock:4},
+  pendulum:  {r:45,hp:36,speed:300,xp:27,contact:10,unlock:3,mass:1.3},
+  clockhand: {r:40,hp:32,speed:64,xp:26,contact:9, unlock:4},
   // Forge
   bellows:   {r:22,hp:34,speed:56,xp:27,contact:8, unlock:6},
   roller:    {r:22,hp:40,speed:50,xp:29,contact:9, unlock:7},
@@ -59,13 +59,13 @@ const SPECS={
   duelist:   {r:32,hp:120,speed:60,xp:48,contact:12,tier:'elite'},
   alchemist: {r:24,hp:110,speed:45,xp:45,contact:10,tier:'elite'},
   bladedancer:{r:40,hp:110,speed:70,xp:45,contact:10,tier:'elite'},
-  smith:     {r:28,hp:140,speed:50,xp:45,contact:12,tier:'elite',mass:2},
-  scrapper:  {r:24,hp:100,speed:55,xp:42,contact:10,tier:'elite'},
+  smith:     {r:40,hp:140,speed:50,xp:45,contact:12,tier:'elite',mass:2},
+  scrapper:  {r:40,hp:100,speed:55,xp:42,contact:10,tier:'elite'},
   gardener:  {r:24,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
   bogroot:   {r:32,hp:160,speed:32,xp:48,contact:14,tier:'elite',mass:3},
   clockJudge:{r:50,hp:125,speed:54,xp:48,contact:12,tier:'elite',mass:2.6},
   valveKnight:{r:32,hp:150,speed:52,xp:48,contact:14,tier:'elite',mass:2.8},
-  scrapCaptain:{r:32,hp:135,speed:44,xp:46,contact:12,tier:'elite',mass:2.4},
+  scrapCaptain:{r:50,hp:135,speed:44,xp:46,contact:12,tier:'elite',mass:2.4},
   ...ELITE_SPECS,
   gatekeeper:{r:32,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:60,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
@@ -179,9 +179,9 @@ function slagHitsForge(e,now){
 // Theme monsters added 2026-12-01 (normals for bosses 1, 2, 3, 6, 8 and elites
 // for bosses 1-2). Tests import these instead of repeating the numbers.
 const THEME_TUNING={
-  lancer:{range:380,keep:320,dashLength:190,dashSpeed:620,windup:450,speed:960,lifeMs:600},
-  pendulum:{range:185,turn:1.6,windup:650,active:550,recover:950,cooldown:900,length:175,spread:150*DEG,damage:15},
-  clockhand:{range:240,keep:215,windup:750,active:650,recover:1050,cooldown:1100,r:155,damage:14},
+  lancer:{range:350,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000},
+  pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
+  clockhand:{range:240,keep:150,windup:500,active:650,recover:1050,cooldown:1100,r:300,damage:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:750,thrustLength:340,thrustWidth:42,thrustMs:220,thrustDamage:24,thrustRecover:900,
     ringRange:340,ringWindup:850,ringFrom:60,ringTo:360,ringBand:28,ringGap:80*DEG,ringMs:650,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
   bellows:{range:440,keep:290,windup:600,recover:1000,cooldown:1100,spread:18*DEG,speed:290,r:8,lifeMs:1600,damage:11},
