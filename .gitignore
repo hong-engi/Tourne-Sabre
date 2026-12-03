@@ -27,7 +27,10 @@ yarn-debug.log*
 yarn-error.log*
 
 # Per-run play logs for balance tuning
-backend/logs/
+backend/logs/*
+!backend/logs/play/
+backend/logs/play/*
+!backend/logs/play/memos.jsonl
 
 # Gemini prompt bundles and answers (docs/GEMINI_PROMPT.md)
 output/gemini/
