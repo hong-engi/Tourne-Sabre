@@ -49,7 +49,7 @@ const OVERRIDES={
   bladeRain:{crowd:true},gravityWell:{crowd:true,far:true},turretWell:{crowd:true,far:true},hookStep:{far:true},retreatGust:{far:true},
   timeGarden:{crowd:true},kingsMarch:{crowd:true},magnetLeap:{crowd:true},
   lastCharge:{crowd:true},skillAmp:{crowd:true},skillEcho:{crowd:true},energyRelease:{crowd:true},savedMana:{crowd:true},singleFocus:{crowd:true},
-  reverseGale:{crowd:true},reverseKnockStun:{crowd:true},giantPulse:{crowd:true},accelBurst:{crowd:true},thrustPierce:{crowd:true},dashFlame:{crowd:true},dashCharge:{crowd:true},
+  reverseGale:{crowd:true},reverseEcho:{crowd:true},reverseCrit:{crowd:true},reverseKnockStun:{crowd:true},giantPulse:{crowd:true},accelBurst:{crowd:true},thrustPierce:{crowd:true},dashFlame:{crowd:true},dashCharge:{crowd:true},
   twinCross:{crowd:true},twinCrossBlast:{crowd:true},turretBlast:{crowd:true},turretSlam:{crowd:true},turretLink:{augments:['turretTwin'],crowd:true},
   boomerangOrbit:{crowd:true},boomerangMagnet:{crowd:true},boomerangCatch:{crowd:true},boomerangSplit:{crowd:true},needleReload:{crowd:true},wallBank:{crowd:true,shooters:true},parryDash:{crowd:true,shooters:true},
   wildfire:{crowd:true},tempest:{crowd:true},corpseBomb:{crowd:true},chainReaction:{crowd:true},

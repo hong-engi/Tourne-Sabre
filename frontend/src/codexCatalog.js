@@ -35,6 +35,7 @@ function catalog(r){
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:170,delay:600}),O({r:170,delay:1200}))}};
     const slamR=(r.SKILLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
+    if(a.id==='reverseEcho')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{fx:[O({r:r.PLAYER_BASE.swLength+r.PLAYER_BASE.r,delay:ORIGINAL.reverse.spin[1]+sv.delayMs,power:r.SKILLS.find(x=>x.id==='reverse').damageScale*sv.power})]})};
     if(a.id==='reverseGale')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{fx:[O({r:Math.round(r.PLAYER_BASE.swLength*sv.radiusScale),delay:ORIGINAL.reverse.spin[1],every:sv.tickMs,ticks:sv.ticks,power:sv.power,tag:'gale'})]})};
     if(a.id==='sawNest'){
       const base=spec('sawThrow',[a.id]);

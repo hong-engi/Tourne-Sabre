@@ -324,6 +324,19 @@
     const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
     if(ALIAS[skill])return draw(ctx,Object.assign({},z,{skill:ALIAS[skill]}),{tint,reduced,paintGhost,paintArt,paintFx});
     if(!warning&&REUSE_ZONES.has(skill)&&drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint))return true;
+    if(skill==='reverse'&&z.tag==='reverseEcho'){
+      const spin=300,a0=z.bladeAngle||0,dir=z.spinDirection||1;
+      if(warning||t.active>spin+200)return true;
+      const p=Math.min(1,t.active/spin),fade=t.active>spin?1-(t.active-spin)/200:1,a=-(a0+dir*p*TAU);
+      ctx.save();
+      ctx.globalAlpha*=.7*fade;
+      ctx.lineCap='round';
+      arc(ctx,r*.92,Math.min(a,a+dir*1.4),Math.max(a,a+dir*1.4),'rgba(181,228,255,.4)',10);
+      ctx.rotate(a);
+      line(ctx,0,0,r,0,'rgba(225,245,255,.9)',5);
+      ctx.restore();
+      return true;
+    }
     if(skill==='reverse'&&z.tag==='gale'){
       if(warning||!z.every||t.active>=z.every*z.ticks)return true;
       const beat=Math.floor(t.active/z.every),p=reduced?.4:t.beat,fade=1-p;

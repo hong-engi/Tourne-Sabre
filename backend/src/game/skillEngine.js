@@ -441,6 +441,35 @@ const methods={
     const n=Number(burst&&burst.reverseTurns);
     return Number.isInteger(n)?Math.max(V.merryGoRound.turns,Math.min(Math.round(V.merryGoRound.durationMs/60),n)):V.merryGoRound.turns;
   },
+  // 메아리 회전: a ghost repeats the reverse slash at the cast spot, with the slash's own add-ons.
+  reverseEchoCast(ctx){
+    const {mod,burst}=ctx,own=mod.own,v=V.reverseEcho,rev=def('reverse');
+    const turnMs=Number.isFinite(burst?.reverseDur)&&burst.reverseDur>0?burst.reverseDur:rev.duration;
+    const at=turnMs*this.reverseTurnCount(own,burst)+v.delayMs,add=o=>this.addZone(ctx,'reverse',o);
+    const crit=own.reverseCrit&&!own.steadyDeal;
+    const power=rev.damageScale*v.power*(own.merryGoRound?V.merryGoRound.damageScale:1)*(mod.cycloneDamage||1)*(crit?1+V.reverseCrit.critDamage/mod.critDamage:1);
+    const z=add({shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length)+PLAYER_BASE.r,delay:at,last:500,power,
+      push:rev.knockback*(own.reverseKnockStun?V.reverseKnockStun.knockback:1),tag:'reverseEcho'});
+    if (!z) return;
+    Object.assign(z,{aug:true,pushOut:true,reverseEcho:true,crit,spinDirection:burst&&burst.spinDirection,bladeAngle:burst&&burst.bladeAngle});
+    if (own.reverseGale) {
+      const g=V.reverseGale;
+      add({shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length*g.radiusScale),delay:at+turnMs,every:g.tickMs,ticks:g.ticks,power:g.power,tag:'gale'});
+    }
+    if (own.reverseWindBlade&&V.reverseWindBlade) {
+      const w=V.reverseWindBlade,seen=new Set();
+      for (let i=0;i<4;i++) this.addZone(ctx,'reverseWindBlade',{shape:'line',at:'self',len:w.len,w:w.width,angle:i*Math.PI/2,delay:at,power:w.power,once:true,tag:'windBlade'},{hitIds:seen});
+    }
+    if (own.cycloneTail) {
+      const c=V.cycloneTail;
+      this.addZone(ctx,'cycloneTail',{shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*(1+mod.lengthFlat+V.cyclone.lengthBonus)*mod.lengthScale),delay:at+turnMs,every:c.everyMs,ticks:Math.max(1,Math.round(c.durationMs/c.everyMs)),last:c.durationMs,power:c.power,pull:c.pull,tag:'gale'},{aug:true});
+    }
+  },
+  reverseEchoHit(z,e,owner,mod,state,now){
+    this.batch30Whirl(e,owner,z.owner,mod,state,{whirl:true,reverseToken:z.id},now);
+    if (mod.own.reverseKnockStun&&e.tier!=='boss') e.reverseKnock={by:z.owner,until:now+V.reverseKnockStun.windowMs};
+    e.staggerUntil=Math.max(e.staggerUntil||0,now+def('reverse').staggerMs);
+  },
   skillTailHooks(ctx,skill){
     const {mod,sk,now,burst}=ctx,own=mod.own;
     const add=(o,extra)=>this.addZone(ctx,skill,o,extra);
@@ -451,6 +480,7 @@ const methods={
       const turns=this.reverseTurnCount(own,burst);
       add({shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length*v.radiusScale),delay:turnMs*turns,every:v.tickMs,ticks:v.ticks,power:v.power,tag:'gale',follow:true});
     }
+    if (skill==='reverse'&&own.reverseEcho&&!ctx.source&&!ctx.copy&&!ctx.echo) this.reverseEchoCast(ctx);
     if (skill==='dash'&&own.highwayDash&&!ctx.source) this.highwayStart(ctx);
     if (skill==='giant'&&own.giantPulse) {
       const v=V.giantPulse,len=Math.round(SWORD_LEN*def('giant').lengthScale*mod.length);
@@ -1593,6 +1623,7 @@ const methods={
         }
       }
       if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
+      if (z.reverseEcho&&owner&&e.hp>0) this.reverseEchoHit(z,e,owner,mod,state,now);
       if(z.push&&e.hp>0&&!e.fixed){
         if(sk&&mod&&mod.own.recoilSpin)this.recoilSpin(state,now);const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1;let dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle);const mass=Math.max(.5,e.mass||1);
         const domTier=mod&&mod.synergy&&mod.synergy.dominator||0,domCtrl=(domTier>=2?(mod.controlScale||1):1)*(1+(mod?.cartoonKnockback||0));

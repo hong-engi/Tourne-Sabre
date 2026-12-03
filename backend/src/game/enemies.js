@@ -2271,6 +2271,8 @@ class EnemyArena {
         critChance-=Math.max(0,mod.critChance-general);
       }
       if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
+      const revCrit=mod.own.reverseCrit&&caster&&skill.whirl&&!skill.thrust&&!skill.dash;
+      if (revCrit) critChance=Math.max(critChance,1);
       const guaranteed=sword&&mod.own.decisiveHit&&(ownerState.decisiveHits||0)>=V.decisiveHit.hits;
       const chase=sword&&mod.own.relentless&&hitTarget.hp>=hitTarget.hpmax;
       const satellite=sword&&!caster&&/^(storm-\d+|twin|sk-scabbard-0)$/.test(local)&&mod.own.resonanceSatellite;
@@ -2294,7 +2296,7 @@ class EnemyArena {
         const synFocus=mod.synergy?.crit>=4&&now<(ownerState.sk?.critFocusUntil||0)?(mod.synergy.crit>=9?1.8:1.3):1;
         superHit=!!(mod.own.superCrit&&this.random()<V.superCrit.chance);
         if (superHit) superMult=V.superCrit.damage;
-        factor*=(mod.critDamage+excessCrit*(.5+(mod.own.overCrit?V.overCrit.damage:0))+(satellite?V.resonanceSatellite.critDamage:0))*synFocus*superMult;
+        factor*=(mod.critDamage+excessCrit*(.5+(mod.own.overCrit?V.overCrit.damage:0))+(satellite?V.resonanceSatellite.critDamage:0)+(revCrit?V.reverseCrit.critDamage:0))*synFocus*superMult;
         if (caster&&mod.own.resonanceSatellite) ownerState.resonance={until:now+V.resonanceSatellite.windowMs,used:new Set()};
         if (mod.own.weakSpot) e.exposedUntil=now+V.weakSpot.exposedMs*superMult;
       }

@@ -1072,7 +1072,7 @@ function modifiers(owned) {
     controlScale:1+(synergy.dominator>=9?1.0:synergy.dominator>=4?0.4:synergy.dominator>=2?0.2:0),
     controlBonusDamage:synergy.dominator>=9?0.5:synergy.dominator>=4?0.2:0,
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
-    reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound')*cut('reverseConfuse')*cut('passiveReverse')*cut('reverseRewind')*cut('headwindReflect')*cut('vortexEye')*cut('breakFlow')*cut('reverseHarvest')*cut('dizzyVortex')*cut('cycloneTail')*cut('refluxCyclone'), cycloneDamage:scale('cyclone','damage'),
+    reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound')*cut('reverseConfuse')*cut('passiveReverse')*cut('reverseRewind')*cut('headwindReflect')*cut('vortexEye')*cut('breakFlow')*cut('reverseHarvest')*cut('dizzyVortex')*cut('cycloneTail')*cut('refluxCyclone')*cut('reverseEcho')*cut('reverseCrit'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce')*cut('stakePin')*cut('pierceLance')*cut('piercingExecute')*cut('pullStitches'),
     giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse')*cut('giantShatter')*cut('fixedGiantBlade')*cut('tipWeight')*cut('heavySteps')*cut('earthPlant')*cut('giantSlayerBlade')*cut('quakeGiant'),
     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst')*cut('spinInertia')*cut('windbreakSpin')*cut('sprintSpin')*cut('centrifugalThrow')*cut('emergencyBrake')*cut('gearTeeth')*cut('mainspring')*cut('tempestEye'),
