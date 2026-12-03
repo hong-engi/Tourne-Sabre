@@ -180,27 +180,51 @@ export function SynergyBar({owned=[]}){
         })}
       </div>
     </div>
-    {openEntry&&pos&&createPortal(<div ref={popupRef}
-      className={`synergy-detail${pos.above?' above':''}${selectedId?' pinned':''}`}
-      style={{left:pos.left,top:pos.top,'--synergy-color':openEntry.synergy.color}}
-      role={selectedId?'region':'tooltip'} aria-label={`${openEntry.synergy.name} 시너지 효과`}>
-      <div className="synergy-detail-head">
-        <SynergyIcon id={openEntry.synergy.id} className="synergy-detail-icon"/>
-        <span className="synergy-detail-name">{openEntry.synergy.name}</span>
-        {openEntry.synergy.summary&&<span className="synergy-detail-summary">{openEntry.synergy.summary}</span>}
-        <span className="synergy-detail-count">{openEntry.count}개 활성</span>
-      </div>
-      <ul className="synergy-detail-tiers">
-        {openEntry.synergy.effects.map(eff=>{
-          const on=openEntry.count>=eff.count;
-          return <li key={eff.count} className={`synergy-tier-row${on?' synergy-tier-on':''}`}>
-            <span className="synergy-tier-num">{eff.count}</span>
-            <span className="synergy-tier-text"><b>{eff.title}</b> <DescriptionText text={eff.description}/></span>
-          </li>;
-        })}
-      </ul>
-    </div>,document.body)}
+    {openEntry&&pos&&<SynergyDetail popupRef={popupRef} synergy={openEntry.synergy} count={openEntry.count} pos={pos} pinned={!!selectedId}/>}
   </section>;
+}
+
+function SynergyDetail({popupRef,synergy,count,pos,pinned}){
+  return createPortal(<div ref={popupRef}
+    className={`synergy-detail${pos.above?' above':''}${pinned?' pinned':''}`}
+    style={{left:pos.left,top:pos.top,'--synergy-color':synergy.color}}
+    role={pinned?'region':'tooltip'} aria-label={`${synergy.name} 시너지 효과`}
+    onClick={event=>event.stopPropagation()}>
+    <div className="synergy-detail-head">
+      <SynergyIcon id={synergy.id} className="synergy-detail-icon"/>
+      <span className="synergy-detail-name">{synergy.name}</span>
+      {synergy.summary&&<span className="synergy-detail-summary">{synergy.summary}</span>}
+      <span className="synergy-detail-count">{count}개 활성</span>
+    </div>
+    <ul className="synergy-detail-tiers">
+      {synergy.effects.map(eff=>{
+        const on=count>=eff.count;
+        return <li key={eff.count} className={`synergy-tier-row${on?' synergy-tier-on':''}`}>
+          <span className="synergy-tier-num">{eff.count}</span>
+          <span className="synergy-tier-text"><b>{eff.title}</b> <DescriptionText text={eff.description}/></span>
+        </li>;
+      })}
+    </ul>
+  </div>,document.body);
+}
+
+// Badges sit inside a clickable card, so a click or tap pins the popup instead of picking the card.
+function CardSynergyBadges({syns,counts}){
+  const {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef}=useAnchoredPopup(360,220);
+  const open=syns.find(s=>s.id===openId)||null;
+  return <span ref={rootRef} className="augment-card-synergies">
+    {syns.map(s=><span key={s.id} ref={setAnchorRef(s.id)}
+      className={`augment-synergy-badge augment-synergy-badge-hover${openId===s.id?' augment-synergy-badge-open':''}`}
+      style={{'--synergy-color':s.color}}
+      onPointerEnter={event=>{if(event.pointerType==='mouse')setHoveredId(s.id);}}
+      onPointerLeave={()=>setHoveredId(cur=>cur===s.id?null:cur)}
+      onClick={event=>{
+        event.stopPropagation();
+        setHoveredId(null);
+        setSelectedId(cur=>cur===s.id?null:s.id);
+      }}><SynergyIcon id={s.id}/>{s.name}</span>)}
+    {open&&pos&&<SynergyDetail popupRef={popupRef} synergy={open} count={counts[open.id]||0} pos={pos} pinned={!!selectedId}/>}
+  </span>;
 }
 
 function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
@@ -240,7 +264,12 @@ function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugme
     onClick={clickable&&!disabled?onClick:undefined}
     onKeyDown={onKeyDown}>
     <span className="augment-card-shine" aria-hidden="true"/>
+    {clickable&&<span className="augment-card-hitpad" aria-hidden="true"/>}
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
+    <span className="augment-card-head">
+      <AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>
+      <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
+    </span>
     {skillIds.length>0&&<span className="augment-card-skill-row">
       <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map(id=>{
         const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability;
@@ -261,21 +290,15 @@ function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugme
         <span className="augment-skill-hint">{isTouchUi()?'눌러서 설명 보기':'마우스 올려서 보기'}</span>
       </span>}
     </span>}
-    <span className="augment-card-head">
-      <AugmentIcon id={augment.id} name={augment.name} className="augment-card-icon"/>
-      <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
-    </span>
     {triggers.length>0&&<span className="augment-card-triggers">
       {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}><SynergyIcon id={t.synergy.id} className="augment-trigger-icon"/>{t.synergy.name} {t.tier}세트!</span>)}
     </span>}
     <span className="augment-card-description"><DescriptionText text={descriptionWithCurrent(augment,max>1?activeCount:0,augmentProgress)}/></span>
     <span className="augment-card-bottom">
       {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
-      {!augment.learn&&<span className="augment-card-synergies">
-        {syns.length>0
-          ? syns.map(s=><span key={s.id} className="augment-synergy-badge" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)
-          : <span className="augment-synergy-common">공용</span>}
-      </span>}
+      {!augment.learn&&(syns.length>0
+        ? <CardSynergyBadges syns={syns} counts={synCounts}/>
+        : <span className="augment-card-synergies"><span className="augment-synergy-common">공용</span></span>)}
     </span>
   </div>;
 }
@@ -338,7 +361,7 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
           const syns=synergiesFor(a.id);
           return <li key={a.id} className={`augment-owned-row augment-owned-${a.tier}`} style={style(a)}>
             <span className="augment-owned-head">
-              <span className="augment-owned-name"><AugmentIcon id={a.id} name={a.name} className="augment-owned-icon"/>{a.name}{count(a)}</span>
+              <span className="augment-owned-name"><AugmentIcon id={a.id} name={a.name} tier={a.tier} className="augment-owned-icon"/>{a.name}{count(a)}</span>
               {syns.length>1&&<span className="augment-owned-badges">
                 {syns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
               </span>}
@@ -354,15 +377,15 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
 function AugmentIconLegend({texts}){
   const icons=extractDescriptionIcons(texts);
   if(!icons.length)return null;
-  return <div className="augment-icon-legend" aria-label="기호 설명">
-    {icons.map((icon,idx)=><React.Fragment key={icon.id}>
-      {idx>0&&<span className="augment-legend-sep" aria-hidden="true">|</span>}
-      <span className={`augment-legend-item desc-stat-${icon.id}`}>
+  return <section className="augment-icon-legend" aria-label="아이콘 설명">
+    <div className="augment-legend-title">아이콘 설명</div>
+    <div className="augment-legend-list">
+      {icons.map(icon=><span key={icon.id} className={`augment-legend-item desc-stat-${icon.id}`}>
         <span className="desc-icon" aria-hidden="true"><DescIcon id={icon.id}/></span>
         <span className="augment-legend-label">{icon.label}</span>
-      </span>
-    </React.Fragment>)}
-  </div>;
+      </span>)}
+    </div>
+  </section>;
 }
 
 // On touch screens a finger still held from moving lands on a card the moment the picker appears.

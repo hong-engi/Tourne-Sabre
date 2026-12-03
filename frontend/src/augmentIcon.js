@@ -61,6 +61,22 @@ import risingFervor from './assets/pixel/augments/282-augment-hud-rising-fervor.
 import scarCollector from './assets/pixel/augments/283-augment-hud-scar-collector.png';
 import scratchTicket from './assets/pixel/augments/284-augment-hud-scratch-ticket.png';
 import selfDestruct from './assets/pixel/augments/285-augment-hud-self-destruct.png';
+import timeLoop from './assets/pixel/augments/286-augment-hud-time-loop.png';
+import toughen from './assets/pixel/augments/287-augment-hud-toughen.png';
+import turnEconomy from './assets/pixel/augments/288-augment-hud-turn-economy.png';
+import wildCardSpell from './assets/pixel/augments/289-augment-hud-wild-card-spell.png';
+import oneStrikeKill from './assets/pixel/augments/290-augment-hud-one-strike-kill.png';
+import reverseChainReset from './assets/pixel/augments/291-augment-hud-reverse-chain-reset.png';
+import jackpotOverdrive from './assets/pixel/augments/292-augment-hud-jackpot-overdrive.png';
+import eraserSword from './assets/pixel/augments/293-augment-hud-eraser-sword.png';
+import tightrope from './assets/pixel/augments/294-augment-hud-tightrope.png';
+import cloneSwap from './assets/pixel/augments/295-augment-hud-clone-swap.png';
+import floorDrawing from './assets/pixel/augments/296-augment-hud-floor-drawing.png';
+import stepOffBlade from './assets/pixel/augments/297-augment-hud-step-off-blade.png';
+import volleyCast from './assets/pixel/augments/298-augment-hud-volley-cast.png';
+import glassCannonApex from './assets/pixel/augments/299-augment-hud-glass-cannon-apex.png';
+import oneShotDuel from './assets/pixel/augments/300-augment-hud-one-shot-duel.png';
+import brinkRoar from './assets/pixel/augments/301-augment-hud-brink-roar.png';
 
 const rules=require('./gameRules');
 
@@ -74,15 +90,81 @@ const augmentArt={
   contactCounterBlade,dawnForge,deathDomino,doom,elementReverse,
   endlessDance,fourBreaths,glance,grudge,killChain,nearMiss,
   nebula,pacifistCounter,risingFervor,scarCollector,scratchTicket,selfDestruct,
+  timeLoop,toughen,turnEconomy,wildCardSpell,oneStrikeKill,reverseChainReset,jackpotOverdrive,
+  eraserSword,tightrope,cloneSwap,floorDrawing,stepOffBlade,volleyCast,glassCannonApex,oneShotDuel,brinkRoar,
 };
 
 export function augmentIconSrc(id){return augmentArt[id]||null;}
 
-export function AugmentIcon({id,name,className=''}){
+const TIER_ART={
+  silver:{pal:{o:'#0b1619',w:'#ffffff',l:'#e4ecf1',m:'#aebcc6',d:'#77889a'},rows:[
+    '............',
+    '.....oo.....',
+    '....owlo....',
+    '...owllmo...',
+    '..owlllmmo..',
+    '.owllllmmmo.',
+    '.ollllmmmdo.',
+    '..olllmmdo..',
+    '...ollmmo...',
+    '....olmo....',
+    '.....oo.....',
+    '............']},
+  gold:{pal:{o:'#3a2208',w:'#fffbe0',l:'#ffe08a',m:'#f0b544',d:'#b8741c'},rows:[
+    '............',
+    '...oooooo...',
+    '..owllmmmo..',
+    '.owlllmmmdo.',
+    'oddddddddddo',
+    '.ollllmmmdo.',
+    '..olllmmdo..',
+    '...ollmdo...',
+    '....olmo....',
+    '.....oo.....',
+    '............',
+    '............']},
+  prismatic:{pal:{o:'#2a1240',w:'#ffffff',l:'#efd9ff',m:'#c78bf5',d:'#8a4fc9'},rows:[
+    '.....oo.....',
+    '....owlo....',
+    '...owllmo...',
+    '..owlllmmo..',
+    '..olllmmmo..',
+    '..ommmmddo..',
+    '..olmmmddo..',
+    '..ommmdddo..',
+    '...ommddo...',
+    '....omdo....',
+    '.....oo.....',
+    '............']},
+  transcendent:{pal:{o:'#2a1240',w:'#ffffff',p:'#ff8ad8',c:'#7ee8ff',y:'#ffe27a',v:'#a98bff',g:'#8dffb0'},rows:[
+    '.....oo.....',
+    '....owpo....',
+    '...owppco...',
+    '..owppccco..',
+    '..opppccco..',
+    '..oyyygvvo..',
+    '..oyyygvvo..',
+    '..oyyggvvo..',
+    '...oyggvo...',
+    '....ogvo....',
+    '.....oo.....',
+    '............']},
+};
+
+export function TierIcon({tier,className='',title}){
+  const art=TIER_ART[tier]||TIER_ART.silver;
+  return <svg className={`augment-tier-icon${className?` ${className}`:''}`} data-tier={tier} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+    {title&&<title>{title}</title>}
+    {art.rows.flatMap((row,y)=>[...row].map((c,x)=>c==='.'?null:<rect key={x+','+y} x={x} y={y} width="1" height="1" fill={art.pal[c]}/>))}
+  </svg>;
+}
+
+// Augments without their own art show their tier's icon instead.
+export function AugmentIcon({id,name,tier,className=''}){
   const src=augmentIconSrc(id);
-  return src
-    ? <img className={`augment-icon${className?` ${className}`:''}`} src={src} alt="" aria-hidden="true" draggable="false" title={name}/>
-    : <span className={`augment-icon augment-icon-fallback${className?` ${className}`:''}`} aria-hidden="true" title={name}/>;
+  if(src)return <img className={`augment-icon${className?` ${className}`:''}`} src={src} alt="" aria-hidden="true" draggable="false" title={name}/>;
+  const t=tier||rules.AUGMENTS.find(a=>a.id===id)?.tier;
+  return <TierIcon tier={t} title={name} className={`augment-icon augment-icon-fallback${className?` ${className}`:''}`}/>;
 }
 
 export function AugmentHud({augments=[]}){

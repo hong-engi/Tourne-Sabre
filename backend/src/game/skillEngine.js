@@ -1505,6 +1505,7 @@ const methods={
     }
     const pierce=mod&&mod.own.piercingNeedles&&z.skill==='needleRain'&&z.shape==='line'&&!z.copy&&(!z.aug||z.tag==='needleBack'||z.rain);
     if (pierce) list=list.slice().sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y));
+    else if (z.skill==='needleRain'&&z.shape==='line'&&list.length>1) list=[list.slice().sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]];
     for (const [rank,e] of list.entries()) {
       if (z.cap) {
         const used=z.cap.counts.get(e.id)||0;

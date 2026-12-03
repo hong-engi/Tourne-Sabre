@@ -108,21 +108,30 @@ const GLYPHS = {
     line(ctx, -5, 0, -2, -3);
     line(ctx, -1, 4, 4, -1);
   }],
+  vulnerable: ['#ffd88a', (ctx, phase) => {
+    const bob = Math.sin(phase / 180) * 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -4 + bob); ctx.lineTo(6, -4 + bob); ctx.lineTo(0, 5 + bob); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#071018'; ctx.lineWidth = 1.5;
+    line(ctx, -1, -4 + bob, 1, -1 + bob, -1, 1 + bob);
+  }],
 };
 
-const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect'];
+const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
 const FEET = ['root', 'frozen', 'slow', 'exhaust', 'shrink'];
 const LEFT = ['burn', 'overheat', 'bleed', 'poison'];
 const RIGHT = ['shock', 'stagger'];
 
-export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, side, fieldSlow, ignoreSlow}) {
-  if (!effects && !fieldSlow) return;
+export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, side, fieldSlow, ignoreSlow, vulnerable}) {
+  if (!effects && !fieldSlow && !vulnerable) return;
   const has = kind => effects?.[kind] > now;
   const active = kind => {
     if (kind === 'stun') return has('stun') && !(has('root') && effects.root >= effects.stun);
     if (kind === 'stagger') return has('stagger') && !has('stun') && !has('root') && !has('frozen');
     if (kind === 'slow') return !ignoreSlow && (has(kind) || fieldSlow);
     if (kind === 'burn') return has(kind) && !has('overheat');
+    if (kind === 'vulnerable') return vulnerable || has(kind);
     return has(kind);
   };
   const phase = reduced ? 0 : time;

@@ -948,7 +948,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   else blade(ctx, p, time, reduced);
   drawDebuffEffects(ctx,debuffs,statusTime,time,reduced,{
     top:hasMark?Math.min(-height/2-12,-p.r-34):-height/2-12,feet:height/2-2,side:width/2+8,
-    fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune,
+    fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune,vulnerable,
   });
   ctx.shadowBlur=0;
   const health = Math.max(0, Math.min(1, p.hp / p.hpmax));
@@ -976,10 +976,6 @@ function drawVulnerableBar(ctx,x,y,w,h,time=0,reduced=true){
   ctx.save();
   ctx.strokeStyle=`rgba(255,130,86,${alpha})`;ctx.lineWidth=1.5;
   ctx.strokeRect(x-1,y-1,w+2,h+2);
-  const cx=x+w+6,cy=y+h/2;
-  ctx.beginPath();ctx.moveTo(cx-3,cy-2.5);ctx.lineTo(cx+3,cy-2.5);ctx.lineTo(cx,cy+2.5);ctx.closePath();
-  ctx.strokeStyle='#071018';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#ffd88a';ctx.fill();
   ctx.restore();
 }
 const BOMB_RADIUS=155;
@@ -1069,8 +1065,28 @@ function followAnchor(owner,hero,me){
   return null;
 }
 
+// 보스 친구's mini sword saint trails the owner. The server only moves it 20×/s
+// against its own lagging copy of the knight, so it stuttered; the client runs
+// the same trailing rule per frame against the drawn knight instead.
+const miniKings=new Map();
+function trailMiniKing(z,anchor,time){
+  const v=AUGMENT_VALS.miniBossFriend;
+  let m=miniKings.get(z.id);
+  if(!m){m={x:z.x,y:z.y,hx:0,hy:1,fx:anchor.x,fy:anchor.y,t:time};miniKings.set(z.id,m);}
+  const dt=Math.max(0,Math.min(200,time-m.t));m.t=time;m.seen=time;
+  const d=Math.hypot(anchor.x-m.fx,anchor.y-m.fy);
+  if(d>6){m.hx=(anchor.x-m.fx)/d;m.hy=(anchor.y-m.fy)/d;m.fx=anchor.x;m.fy=anchor.y;}
+  const k=1-Math.pow(.8,dt/50);
+  m.x+=(anchor.x-m.hx*v.offset-m.x)*k;m.y+=(anchor.y-m.hy*v.offset-m.y)*k;
+  z.x=m.x;z.y=m.y;
+}
+function pruneMiniKings(time){
+  for(const [id,m] of miniKings)if(time-m.seen>1000||m.seen>time)miniKings.delete(id);
+}
+
 function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   const sz=source||{list:[]},elapsed=Math.max(0,time-(sz.at||time));
+  if(miniKings.size)pruneMiniKings(time);
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
   for(const raw of sz.list||[]){
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
@@ -1083,6 +1099,9 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       // client-predicted position, others the interpolated one.
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor){z.x=anchor.x;z.y=anchor.y;}
+    }else if(z.tag==='miniKing'){
+      const anchor=followAnchor(z.owner,hero,me);
+      if(anchor)trailMiniKing(z,anchor,time);
     }
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
@@ -1730,8 +1749,14 @@ const PROJECTILE_ART = {
   slag: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
+const SABRE_TURN_MS=260;
 function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
-  const direction=Math.atan2(shot.vy||0,shot.vx||0)+Math.PI/2;
+  let direction=Math.atan2(shot.vy||0,shot.vx||0)+Math.PI/2;
+  // The server reverses a returning wave in one tick; spin the blade through the turn instead of snapping it.
+  if(shot.turnAt!=null&&!reduced){
+    const k=(time-shot.turnAt)/SABRE_TURN_MS;
+    if(k>=0&&k<1)direction-=Math.PI*(1-k)**3;
+  }
   const r=shot.r||8, mine=shot.owner==='player';
   if(shot.kind==='guardianOrb'){
     ctx.save();ctx.translate(x,y);ctx.rotate(direction);
@@ -1792,7 +1817,7 @@ function bossBar(ctx,size,me,zoom=1,time=0,reduced=true){
   // the space left of it instead.
   const reserve=(size.width<=410||size.height<=430||size.width<640)?132:172;
   if(x+w>size.width-reserve){const room=size.width-reserve-24;w=Math.max(120,Math.min(w,room));x=24+(room-w)/2;}
-  const bossVuln=boss.armor>1||(boss.debuffs?.vulnerable>(map.enemies.at||0));
+  const bossVuln=boss.armor>1||(boss.debuffs?.vulnerable>(map.enemyMotion?.stampAt(time)??(map.serverNow?map.serverNow():Date.now())));
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
   ctx.fillStyle=bossVuln?'#ffd88a':'#e8735a';ctx.fillRect(x,y,w*Math.max(0,health/maximum),8);
@@ -1831,6 +1856,10 @@ function enemySheetPose(e,art,time,reduced,statusTime){
     if(e.phase==='charge')frame=reduced?1:Math.floor((time+offset)/240)%2;
     else if(e.phase==='windup')frame=0;
     else frame=2;
+  }else if(art==='lancer'){
+    // The three cells differ only in cloak folds; cycling them reads as a flapping flag,
+    // so the pose changes only on the sidestep and the throw.
+    frame=e.phase==='dash'?1:e.phase==='windup'?2:0;
   }else if(art==='duelist'){
     const dirX=Number.isFinite(e.aimX)?e.aimX:Math.abs(e.vx||0)>1?e.vx:Math.cos(e.facing||0);
     if(e.phase==='dash')frame=dirX<0?2:0;
@@ -2195,7 +2224,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     paintProcessedEffect(ctx,'elementalReaction',0,0,e.r*2.5,duration-e.superconductContactLeft,{group:2,reduced});
   }
   drawDebuffEffects(ctx,debuffs,debuffNow,time,reduced,{
-    top:hasMark?Math.min(-drawn-10,-e.r-34):-drawn-10,feet:Math.min(e.r+6,drawn*.75+5),side:Math.max(16,Math.min(drawn*.82+8,58)),
+    top:hasMark?Math.min(-drawn-10,-e.r-34):-drawn-10,feet:Math.min(e.r+6,drawn*.75+5),side:Math.max(16,Math.min(drawn*.82+8,58)),vulnerable,
   });
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;

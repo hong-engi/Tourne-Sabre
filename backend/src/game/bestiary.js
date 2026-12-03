@@ -175,7 +175,7 @@ const THEME_TUNING={
   galewing:{keep:300,range:440,windup:700,windMs:1800,windLength:320,windWidth:110,windForce:230,recover:950,cooldown:1400,
     featherDelay:500,featherSpread:35*DEG,featherSpeed:240,featherHoming:1.8,featherR:9,featherMs:3200,featherDamage:12},
   railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:42,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
-  spinner:{swordLen:110,swordWidth:22,swordOffset:54,spin:155*DEG},
+  spinner:{swordLen:61,swordWidth:22,swordOffset:54,spin:155*DEG},
   duelist:{range:400,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
   bladedancer:{spinR:135,spinDamage:16,waveSpeed:480,waveReturnMs:700,waveDamage:15,waveTaken:1.3},
   // One blade, then two when enraged; the slam fan is per blade.
@@ -850,7 +850,6 @@ const AI={
       start:()=>{
         aimAt(e,c);
         if (!e.pattern) {
-          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:T.spinR,armAt:now+550,until:now+550,damage:0,telegraph:true});
           A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.spinR,spread:TAU,armAt:now+550,until:now+850,damage:dmg(A,e,T.spinDamage,now),sweep:true,redSabre:true});
         } else A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:330,width:30,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
       },
@@ -998,7 +997,6 @@ const AI={
     cycle(A,e,c,{windup:T.windup,active:T.active,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
       start:()=>{
         aimAt(e,c);
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:T.r,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.r,spread:TAU,armAt:now+T.windup,until:now+T.windup+T.active,damage:dmg(A,e,T.damage,now),sweep:true});
       }});
     e.wound=e.phase==='windup'||e.phase==='active';

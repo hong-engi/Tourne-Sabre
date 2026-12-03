@@ -17,6 +17,7 @@ HUD_BACKDROP_CROPS = {
     '253-augment-hud-sheath': (183, 180, 844, 845),
     '257-augment-hud-bowling-ball': (158, 200, 866, 820),
     '269-augment-hud-contact-counter-blade': (205, 215, 813, 790),
+    '293-augment-hud-eraser-sword': (175, 175, 860, 860),
 }
 
 

@@ -69,6 +69,10 @@ export function mergeShots(previous,rows,at,retainMs=0){
     seen.add(row.id);
     const old=known.get(row.id);
     if(isSwordsaintWave(row))row={...row,firstSeenAt:old?.firstSeenAt??at};
+    if(row.kind==='sabreWave'&&old){
+      if(old.vx*row.vx+old.vy*row.vy<0)row={...row,turnAt:at};
+      else if(old.turnAt!=null)row={...row,turnAt:old.turnAt};
+    }
     // The server holds shots still while the room is paused (augment choice).
     // Two polls can land in one server tick, so only a position unchanged
     // for 150ms counts as paused.

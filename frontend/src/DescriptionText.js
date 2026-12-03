@@ -152,6 +152,41 @@ export function extractDescriptionIcons(texts) {
   return DESCRIPTION_ICONS.filter(icon => seen.has(icon.id));
 }
 
+// Native title tooltips appear after a delay in the system font, so one shared element follows hovered [data-tip] tokens instead.
+function installDescTip() {
+  if (typeof document === 'undefined' || document.__descTipInstalled) return;
+  document.__descTipInstalled = true;
+  let tip = null;
+  let target = null;
+  const hide = () => {
+    target = null;
+    if (tip) tip.style.display = 'none';
+  };
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target instanceof Element ? e.target.closest('[data-tip]') : null;
+    if (!el) { if (target) hide(); return; }
+    if (el === target) return;
+    target = el;
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'desc-tip';
+      tip.setAttribute('role', 'tooltip');
+      document.body.appendChild(tip);
+    }
+    tip.textContent = el.getAttribute('data-tip');
+    tip.style.display = 'block';
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    const left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2));
+    const top = r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  });
+  document.addEventListener('scroll', hide, true);
+  window.addEventListener('blur', hide);
+}
+
 function renderDescriptionLine(text) {
   const parts = String(text).split(TOKEN_RE);
   return parts.map((part, idx) => {
@@ -170,7 +205,7 @@ function renderDescriptionLine(text) {
         <span
           key={idx}
           className={`desc-stat desc-stat-${icon.id}`}
-          title={val ? `${icon.label} ${val}` : icon.label}
+          data-tip={val ? `${icon.label} ${val}` : icon.label}
         >
           <span className="desc-stat-val">(</span>
           <span className="desc-icon" aria-hidden="true">
@@ -185,7 +220,7 @@ function renderDescriptionLine(text) {
         <span
           key={idx}
           className={`desc-stat desc-stat-${icon.id}`}
-          title={`${icon.label} ${val}`}
+          data-tip={`${icon.label} ${val}`}
         >
           <span className="desc-icon" aria-hidden="true">
             <DescIcon id={icon.id} />
@@ -200,7 +235,7 @@ function renderDescriptionLine(text) {
         className={`desc-icon desc-stat-${icon.id}`}
         role="img"
         aria-label={icon.label}
-        title={icon.label}
+        data-tip={icon.label}
       >
         <DescIcon id={icon.id} />
       </span>
@@ -209,6 +244,7 @@ function renderDescriptionLine(text) {
 }
 
 export default function DescriptionText({ text }) {
+  installDescTip();
   if (!text) return null;
   const lines = String(text).split('\n');
   if (lines.length === 1) return <>{renderDescriptionLine(lines[0])}</>;

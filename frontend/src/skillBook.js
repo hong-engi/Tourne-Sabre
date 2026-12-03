@@ -25,9 +25,9 @@ function hit(o){o.t='hit';return o;}
 
 const NEW_SKILLS = [
   // Q: precise strikes
-  {id:'crossScar',code:'Q05',line:'Q',name:'십자 검흔',cooldown:3500,duration:0,stunMs:1000,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'가까운 적을 향해 X자 검흔을 긋습니다. 각 줄 ({atk=110%}), 교차점에서 두 줄을 맞은 적은 1초 기절합니다.',
+  {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:3500,duration:0,stunMs:1000,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=110%} 피해를 가하고, 교차점에 존재하는 적은 1초 기절합니다.',
     fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:1.1})]},
-  {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검마다 {atk=50%} 피해를 주고 적을 밀쳐냅니다.',
+  {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검은 처음 맞힌 적 하나에게 {atk=50%} 피해를 주고 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
   {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 0.6초 동안 준비하며 범위 내 가장 {hp}이 높은 적을 고정하고, 그 적 방향으로 크게 베어 ({atk=500%})과 3초 기절을 줍니다.',
     speed:[0,600],fx:[hit({shape:'line',at:'self',len:320,w:110,delay:600,power:5,status:{stun:3000},warn:true})]},
@@ -202,7 +202,7 @@ const EXCLUSIVE = [
   {id:'embeddedNeedles',tree:'lance',name:'박힌 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{durationMs:3000,max:6,power:.15,cooldownCut:.075},description:'바늘비에 맞은 바늘이 3초 동안 적에게 박힙니다(적마다 최대 6개). 그 적을 검으로 맞히면 박힌 바늘이 빠지며 바늘 하나당 {atk=15%} 피해를 더 줍니다.\n{cd=-7.5%}'},
   {id:'heavyNeedles',tree:'titan',name:'묵직한 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{damage:.3,cooldownCut:.075},description:'바늘비가 적을 밀쳐내지 않는 대신 피해가 {atk=+30%} 늘어납니다.\n{cd=-7.5%}'},
   {id:'returningNeedles',tree:'lance',name:'돌아오는 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{delayMs:1000,power:.25,cooldownCut:.075},description:'바늘비 발사 1초 뒤 같은 경로로 바늘이 돌아오며 경로의 적에게 {atk=25%} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'piercingNeedles',tree:'lance',name:'꿰뚫는 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{lenScale:1.35,perEnemy:.1,maxBonus:.3,cooldownCut:.075},description:'바늘비의 사거리가 +35% 늘어나고, 바늘이 적을 꿰뚫을 때마다 뒤쪽 적에게 주는 피해가 {atk=+10%} 늘어납니다(최대 +30%).\n{cd=-7.5%}'},
+  {id:'piercingNeedles',tree:'lance',name:'꿰뚫는 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{lenScale:1.35,perEnemy:.1,maxBonus:.3,cooldownCut:.075},description:'바늘비의 바늘이 적을 꿰뚫고 사거리가 +35% 늘어나며, 적을 꿰뚫을 때마다 뒤쪽 적에게 주는 피해가 {atk=+10%} 늘어납니다(최대 +30%).\n{cd=-7.5%}'},
   {id:'homingNeedles',tree:'lance',name:'유도 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{damage:.1,range:500,cooldownCut:.075},description:'바늘비의 각 바늘이 발사 순간 가장 가까운 적을 향해 자동 조준되며 피해가 {atk=+10%} 늘어납니다.\n{cd=-7.5%}'},
   {id:'needleDownpour',tree:'lance',name:'바늘 폭우',tier:'prismatic',requires:'needleRain',exclusive:true,vals:{casts:3,extraNeedles:7,power:.45,maxHitsPerEnemy:4,radius:65,areaRadius:220,staggerMs:50,delayMs:400,cooldownCut:.1},description:'바늘비를 3번 쓸 때마다 마지막 발사가 넓은 범위에 떨어지는 폭우로 바뀌고 바늘이 7개 늘어납니다. 각 바늘은 {atk=45%} 피해를 주며 같은 적은 최대 4번 맞습니다.\n{cd=-10%}'},
   {id:'threadBind',tree:'lance',name:'실 꿰기',tier:'prismatic',requires:'needleRain',exclusive:true,vals:{max:4,durationMs:2000,share:.15,cooldownCut:.1},description:'바늘비에 맞은 적 최대 4명이 2초 동안 실로 묶입니다. 묶인 적이 피해를 받으면 피해의 15%를 나머지 묶인 적도 받습니다(전달 피해는 재전달되지 않음).\n{cd=-10%}'},
