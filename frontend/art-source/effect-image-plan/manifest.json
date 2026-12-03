@@ -28828,5 +28828,308 @@
     "prompt": "prompts/353-maestro-music-note.txt",
     "reference": "references/353-maestro-music-note.png",
     "status": "미제작"
+  },
+  {
+    "priority": "B",
+    "mode": "static",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "duration_ms": 0,
+    "source_request_size": [
+      512,
+      1536
+    ],
+    "status": "미제작",
+    "id": "354-lancer-long-spear",
+    "name": "창병 · 길게 든 손창",
+    "asset_type": "weapon",
+    "frame_size": [
+      15,
+      66
+    ],
+    "sheet_size": [
+      15,
+      66
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (THEME_TUNING.lancer.heldLength)",
+      "backend/src/game/collisions.js (heldSpearHits)",
+      "frontend/src/mapdraw.js (lancer held spear)"
+    ],
+    "art_references": [
+      "lancer.png",
+      "lancer-spear.png",
+      "enemies/143-lancer-sprite-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/143-lancer-sprite-animation.png",
+        "label": "창병 · 실제 사용자",
+        "role": "caster"
+      },
+      {
+        "path": "lancer-spear.png",
+        "label": "현재 손창 · 길이를 세로로 늘려 쓰는 중",
+        "role": "style"
+      }
+    ],
+    "reference_context": "창병이 손에 든 창입니다. 지금은 15×45 창을 세로로 1.46배 늘려 그려 촉과 깃이 뭉개집니다. 같은 굵기로 더 긴 창이 필요합니다.",
+    "reason": "플레이 메모: 창병이 창을 더 길게 들고, 창에 닿으면 피해를 받게 해 달라. 판정 길이(123)는 코드에 반영했고 그림만 늘려 쓰는 중입니다.",
+    "frames_description": [
+      "정지 1프레임. 위쪽이 창끝. 아래 8px이 손잡이 꼬리, 그 위가 창대, 맨 위 12px 정도가 금속 창촉. 현재 창과 같은 색·굵기."
+    ],
+    "prompt": "prompts/354-lancer-long-spear.txt",
+    "reference": "references/354-lancer-long-spear.png"
+  },
+  {
+    "priority": "B",
+    "mode": "static",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "duration_ms": 0,
+    "source_request_size": [
+      512,
+      1536
+    ],
+    "status": "미제작",
+    "id": "355-pendulum-axe",
+    "name": "진자 처형인 · 휘두르는 도끼",
+    "asset_type": "weapon",
+    "frame_size": [
+      32,
+      96
+    ],
+    "sheet_size": [
+      32,
+      96
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (pendulum sector, length 175, spread 240°)",
+      "frontend/src/mapdraw.js (FACED pendulum)"
+    ],
+    "art_references": [
+      "enemies/203-pendulum.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/203-pendulum.png",
+        "label": "진자 · 실제 사용자 (등에 작은 도끼)",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "진자의 240° 휘두르기 판정은 길이 175의 부채꼴인데, 지금은 휘두르는 무기 그림이 없어 장판만 보입니다. 몸 옆에서 회전시킬 큰 도끼 한 자루를 그립니다.",
+    "reason": "Lab 몬스터 메모(pendulum): 얘는 도끼 만들어야 할 듯.",
+    "frames_description": [
+      "정지 1프레임. 셀 아래 중앙이 회전 축(손잡이 끝), 위쪽으로 긴 나무 자루와 맨 위 넓은 반달 도끼날. 날은 오른쪽을 향함. 등의 작은 도끼와 같은 강철·갈색 나무 팔레트."
+    ],
+    "prompt": "prompts/355-pendulum-axe.txt",
+    "reference": "references/355-pendulum-axe.png"
+  },
+  {
+    "priority": "B",
+    "mode": "static",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "duration_ms": 0,
+    "source_request_size": [
+      512,
+      2048
+    ],
+    "status": "미제작",
+    "id": "356-clockhand-sword",
+    "name": "시곗바늘 검사 · 시곗바늘 검",
+    "asset_type": "weapon",
+    "frame_size": [
+      24,
+      112
+    ],
+    "sheet_size": [
+      24,
+      112
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (clockhand sweep, r 300)",
+      "frontend/src/enemySheetArt.js (204-clockhand.png)"
+    ],
+    "art_references": [
+      "enemies/204-clockhand.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/204-clockhand.png",
+        "label": "시곗바늘 · 실제 사용자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "시곗바늘의 공격은 한 바퀴 도는 판정인데, 손에 가는 막대만 있고 휘두르는 검이 그려지지 않습니다. 회전시킬 시곗바늘 모양 검 한 자루를 그립니다.",
+    "reason": "Lab 몬스터 메모(clockhand): 너 검 왜 추가 안됐어.",
+    "frames_description": [
+      "정지 1프레임. 셀 아래 중앙이 회전 축(둥근 황동 축 고리), 위쪽으로 길고 가는 시곗바늘 칼날, 끝은 화살촉처럼 뾰족. 몸체와 같은 황동·구리 팔레트."
+    ],
+    "prompt": "prompts/356-clockhand-sword.txt",
+    "reference": "references/356-clockhand-sword.png"
+  },
+  {
+    "priority": "B",
+    "mode": "once",
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "duration_ms": 280,
+    "source_request_size": [
+      2048,
+      512
+    ],
+    "status": "미제작",
+    "id": "357-rps-hammer-impact",
+    "name": "가위바위보 검 · 망치 타격 충격",
+    "asset_type": "effect",
+    "frame_size": [
+      64,
+      64
+    ],
+    "sheet_size": [
+      256,
+      64
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js (hammerBlow)",
+      "frontend/src/playerWeaponGeometry.js (HAMMER_SCALE)"
+    ],
+    "art_references": [
+      "effects/55-rps-weapons.png",
+      "knight.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 망치 사용자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/55-rps-weapons.png",
+        "label": "가위바위보 검 · 망치(1번 칸)",
+        "role": "style"
+      }
+    ],
+    "reference_context": "망치가 적을 칠 때 맞은 자리에 한 번 재생할 충격 이펙트입니다. 망치·기사 본체는 그리지 않습니다.",
+    "reason": "플레이 메모: 망치 타격감이 너무 없어요. 망치 크기·기절·밀치기는 코드에서 키웠고, 맞는 순간을 보여 줄 그림이 없습니다.",
+    "frames_description": [
+      "1. 작은 흰 섬광 점과 짧은 금빛 파편 4개",
+      "2. 납작한 충격 고리가 셀의 절반까지 퍼짐, 먼지 덩어리",
+      "3. 고리가 셀 가장자리 근처, 금이 간 바닥 조각 몇 개",
+      "4. 흩어지는 먼지 몇 픽셀만 남음"
+    ],
+    "prompt": "prompts/357-rps-hammer-impact.txt",
+    "reference": "references/357-rps-hammer-impact.png"
+  },
+  {
+    "priority": "B",
+    "mode": "static",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "duration_ms": 0,
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "status": "미제작",
+    "id": "358-augment-hud-golden-age",
+    "name": "상단 바 증강 아이콘 · 황금의 시대",
+    "asset_type": "icon",
+    "frame_size": [
+      32,
+      32
+    ],
+    "sheet_size": [
+      32,
+      32
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (goldenAge)",
+      "backend/src/game/batchAnomaly.js"
+    ],
+    "art_references": [
+      "variants/330-variant-icon-golden.png",
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      },
+      {
+        "path": "variants/330-variant-icon-golden.png",
+        "label": "황금 변칙 아이콘 · 색 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "황금의 시대 스택(황금 개체 처치 수)을 상단 바에 표시합니다.",
+    "reason": "새 초월 증강 황금의 시대 전용 HUD 아이콘입니다.",
+    "frames_description": [
+      "정지 1프레임. 금빛 왕관을 쓴 작은 적 실루엣 위로 위를 향한 검, 반짝이는 금 조각 두세 개."
+    ],
+    "prompt": "prompts/358-augment-hud-golden-age.txt",
+    "reference": "references/358-augment-hud-golden-age.png"
+  },
+  {
+    "priority": "B",
+    "mode": "static",
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "duration_ms": 0,
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "status": "미제작",
+    "id": "359-augment-hud-anomaly-devour",
+    "name": "상단 바 증강 아이콘 · 변칙 포식",
+    "asset_type": "icon",
+    "frame_size": [
+      32,
+      32
+    ],
+    "sheet_size": [
+      32,
+      32
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (anomalyDevour)",
+      "backend/src/game/batchAnomaly.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "아이콘을 쓰는 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "형태와 픽셀 밀도 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "변칙 포식으로 흡수한 변칙 수(최대 11)를 상단 바에 표시합니다.",
+    "reason": "새 초월 증강 변칙 포식 전용 HUD 아이콘입니다.",
+    "frames_description": [
+      "정지 1프레임. 보라색 소용돌이 입이 여러 색(파랑·빨강·초록·금) 작은 변칙 조각을 빨아들이는 모습."
+    ],
+    "prompt": "prompts/359-augment-hud-anomaly-devour.txt",
+    "reference": "references/359-augment-hud-anomaly-devour.png"
   }
 ]
