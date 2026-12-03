@@ -21,7 +21,7 @@ const methods={
     if (skill==='reverse'&&own.cycloneTail) {
       const v=V.cycloneTail,burst=ctx.burst;
       const turnMs=Number.isFinite(burst&&burst.reverseDur)&&burst.reverseDur>0?burst.reverseDur:rules.SKILLS.find(s=>s.id==='reverse').duration;
-      const turns=own.merryGoRound?V.merryGoRound.turns:own.xQ01?V.xQ01.turns:1;
+      const turns=this.reverseTurnCount(own,burst);
       const r=Math.round(PLAYER_BASE.swLength*(1+mod.lengthFlat+V.cyclone.lengthBonus)*mod.lengthScale);
       this.addZone(ctx,'cycloneTail',{shape:'circle',at:'self',r,delay:turnMs*turns,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,pull:v.pull,follow:true,tag:'gale'},{aug:true});
     }

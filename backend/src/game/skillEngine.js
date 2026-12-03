@@ -436,6 +436,11 @@ const methods={
     if (skill==='barrier') {sk.shieldSrc='barrier';sk.shieldSrcUntil=now+3000;}
     if (spec&&spec.after) sk.afterSpeed=spec.after;
   },
+  reverseTurnCount(own,burst){
+    if (!own.merryGoRound) return own.xQ01?V.xQ01.turns:1;
+    const n=Number(burst&&burst.reverseTurns);
+    return Number.isInteger(n)?Math.max(V.merryGoRound.turns,Math.min(Math.round(V.merryGoRound.durationMs/60),n)):V.merryGoRound.turns;
+  },
   skillTailHooks(ctx,skill){
     const {mod,sk,now,burst}=ctx,own=mod.own;
     const add=(o,extra)=>this.addZone(ctx,skill,o,extra);
@@ -443,7 +448,7 @@ const methods={
     if (skill==='reverse'&&own.reverseGale) {
       const v=V.reverseGale;
       const turnMs=Number.isFinite(burst?.reverseDur)&&burst.reverseDur>0?burst.reverseDur:def('reverse').duration;
-      const turns=own.merryGoRound?V.merryGoRound.turns:own.xQ01?V.xQ01.turns:1;
+      const turns=this.reverseTurnCount(own,burst);
       add({shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length*v.radiusScale),delay:turnMs*turns,every:v.tickMs,ticks:v.ticks,power:v.power,tag:'gale',follow:true});
     }
     if (skill==='dash'&&own.highwayDash&&!ctx.source) this.highwayStart(ctx);

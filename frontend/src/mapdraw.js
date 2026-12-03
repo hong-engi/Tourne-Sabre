@@ -938,6 +938,9 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   // One body glow at a time, most urgent state first.
   const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':burning?'burn':own&&p.combatState?.bloodFuel?'bloodFuel':bossBuff?'bossBuff':null;
   ctx.save();
+  if(own&&!reduced&&p.combatState?.whirl&&p.augments?.includes('merryGoRound')){
+    ctx.rotate(-(p.sw_angle-(p.skills?.reverseFrom??p.sw_angle)));
+  }
   if (body.flip) ctx.scale(-1, 1);
   if(tone)neonBody(ctx,body.key,tone,-width / 2, -height / 2 - step, width, height,time,reduced,body.frame,body.frames);
   sprite(ctx, body.key, -width / 2, -height / 2 - step, width, height, body.frame, body.frames);

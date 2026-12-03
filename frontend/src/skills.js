@@ -407,7 +407,7 @@ function nearOwnWall(player,at,range) {
   }
   return false;
 }
-const reverseTurns=mod=>mod.own.merryGoRound?V.merryGoRound.turns:mod.own.xQ01?V.xQ01.turns:1;
+const reverseTurns=(mod,s)=>mod.own.merryGoRound?(s&&s.reverseTurns)||V.merryGoRound.turns:mod.own.xQ01?V.xQ01.turns:1;
 function highwayReach(player) {
   const f=(player.skills&&player.skills.facing)||{x:0,y:-1},len=Math.hypot(f.x,f.y)||1;
   return dashReach(player.pos.x,player.pos.y,f.x/len,f.y/len,player.mode,V.highwayDash.maxDistance,player.r||25);
@@ -421,10 +421,11 @@ function accelSpin(mod,s,now) {
 }
 function reverseSpinMs(player,now) {
   const s=player.skills,mod=modifiers(player.augments);
-  if (mod.own.merryGoRound) return Math.round(V.merryGoRound.durationMs/V.merryGoRound.turns);
   const bloodlust=(s.bloodlust||[]).filter(t=>t>now).length;
   const bookSpin=((s.book&&s.book.buffs)||[]).reduce((m,b)=>b.until>now&&b.spin?Math.max(m,b.spin):m,1)*((s.book&&s.book.danceUntil)>now?V.endlessDance.spin:1);
   const rate=spinModifier(player,mod,now)*(1+(s.augSpin||0))*(1+(s.topCharge||0)*V.top.bonus)*(1+V.bloodlust.spin*bloodlust)*bookSpin*accelSpin(mod,s,now);
+  // 회전목마 keeps its fixed run time; spin bonuses add turns instead of shortening it.
+  if (mod.own.merryGoRound) return Math.max(60,Math.round(V.merryGoRound.durationMs/V.merryGoRound.turns/Math.max(1,rate)));
   return Math.max(60,Math.round(Q_SPIN_MS/Math.max(mod.own.heavySwing?.05:1,rate)));
 }
 function cooldownOf(player,id) {
@@ -435,7 +436,7 @@ function cooldownOf(player,id) {
 }
 function durationOf(player,id,now) {
   const mod=modifiers(player.augments),ts=mod.own.timeSplitter?V.timeSplitter.durationScale:1;
-  if (id==='reverse') return reverseSpinMs(player,now)*reverseTurns(mod);
+  if (id==='reverse') return mod.own.merryGoRound?V.merryGoRound.durationMs:reverseSpinMs(player,now)*reverseTurns(mod);
   if (id==='dash'&&mod.own.highwayDash) return Math.max(skillDef(id).duration,Math.round(highwayReach(player)/V.highwayDash.speed*1000));
   if (id==='giant') return Math.round(mod.giantDuration*ts);
   if (id==='accel') return Math.round((mod.own.whirlwindSaw?V.whirlwindSaw.durationMs:skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
@@ -626,7 +627,7 @@ function activateSkill(player,code,now) {
   if (id==='dash' && mod.pursuitDash) {s.pursuitUntil=now+V.pursuitDash.durationMs;s.pursuitMove=V.pursuitDash.movement;}
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
   if (id==='dash' && mod.own.hookStep) aimNearest(player,V.hookStep.aimRange);
-  if (id==='reverse') s.reverseDur=reverseSpinMs(player,now);
+  if (id==='reverse') {s.reverseDur=reverseSpinMs(player,now);s.reverseFrom=player.sw_angle;s.reverseTurns=mod.own.merryGoRound?Math.max(V.merryGoRound.turns,Math.round(V.merryGoRound.durationMs/s.reverseDur)):reverseTurns(mod);}
   if (id==='boomerang') s.boomWild=mod.own.wildBoomerang?['gold','giant','dud'][Math.floor(Math.random()*3)]:null;
   if (id==='turret') {s.turretSeq=(s.turretSeq+1)%1000;s.lastTurretId=`turret-${s.turretSeq}`;}
   castClassic(player,id,now,at,lastCharge);
@@ -1070,7 +1071,7 @@ export function updateWeapon(player,now,dt) {
   const stepOff=!!mod.own.stepOffBlade&&now<(s.stepOffUntil||0);
   const runnerBonus=mod.runner?V.runner.base+V.runner.bonus*(stepOff?1:silentW+(1-silentW)*(1-Math.min(1,speed/V.runner.fullSpeed))):0;
   const revMs=s.reverseDur||Q_SPIN_MS;
-  const revTotalMs=revMs*reverseTurns(mod);
+  const revTotalMs=revMs*reverseTurns(mod,s);
   const cycloneBonus=mod.cyclone && whirl ? V.cyclone.lengthBonus*Math.sin(Math.PI*Math.max(0,Math.min(1,(now-(s.castAt.reverse??now))/revTotalMs))) : 0;
   const bloodiedLength=(s.bloodiedBlade||[]).filter(until=>until>now).length*V.bloodiedBlade.length;
   const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
@@ -1146,7 +1147,7 @@ export function updateWeapon(player,now,dt) {
     s.events.push(mod.own.followingAftershock?{type:'aftershock',x:player.pos.x,y:player.pos.y}:{type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),aoeStore:mod.own.aoeAbsorb?s.aoeStore||0:0,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
+  player.combatState={giant,fast,thrust,whirl,whirlLast:whirl&&!!mod.own.xQ01&&!mod.own.merryGoRound&&now-(s.castAt.reverse??now)>=revTotalMs-revMs,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),aoeStore:mod.own.aoeAbsorb?s.aoeStore||0:0,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twin?twinPower:1,skillState:{...player.combatState,dash:dashSwing},...(dashPath?{x:player.pos.x,y:player.pos.y,dashPath}:{}),...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.

@@ -90,12 +90,8 @@ const methods={
     }
     if (own.vortexEye) {e.vortexUntil=now+V.vortexEye.windowMs;e.vortexBy=id;}
     if (own.breakFlow&&!e.part) {
-      if (e.tier==='boss') {
-        for (const h of this.hazards) if (h.sourceId===e.id&&!h.marker&&h.armAt>now&&!h.flowDelayed) {h.flowDelayed=true;h.armAt+=V.breakFlow.bossDelayMs;h.until+=V.breakFlow.bossDelayMs;}
-      } else {
-        this.cancelHazards(e.id,h=>!h.marker&&h.armAt>now);
-        this.cancelDash(e,now);
-      }
+      this.cancelHazards(e.id,h=>!h.marker&&h.armAt>now);
+      this.cancelDash(e,now);
     }
     if (own.reverseHarvest) {
       const v=V.reverseHarvest;

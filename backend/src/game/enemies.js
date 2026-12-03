@@ -291,7 +291,7 @@ function bladePoses(player,arena,now) {
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff','bloodMax','silentStorm'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff','bloodMax','silentStorm','whirlLast'])if(q.skillState[k]===true)pose.skillState[k]=true;
       for(const k of ['halfToken','voidToken','rev','rps','sonicToken','typhoonToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
@@ -2391,8 +2391,10 @@ class EnemyArena {
       if (landed&&sword&&mod.own.triBladeFormation&&e.hp>0) this.batch33Tri(e,blade,id,mod,base,now);
       if (landed&&sword&&mod.own.splitClones&&!local.startsWith('sk-splitClone-')) this.splitClone(ownerState,e,now);
       if (caster && skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0) {
-        const impact=landed&&mod.own.reverseKnockStun;
-        const push=(mod.own.vortexEye?-V.vortexEye.pull:skillDefs.reverse.knockback*(impact?V.reverseKnockStun.knockback:1))*invMass;
+        // 역회전 잔상 pushes only on its last turn so the first turn doesn't knock enemies out of the second.
+        const hold=mod.own.xQ01&&!mod.own.merryGoRound&&!skill.whirlLast;
+        const impact=!hold&&landed&&mod.own.reverseKnockStun;
+        const push=hold?0:(mod.own.vortexEye?-V.vortexEye.pull:skillDefs.reverse.knockback*(impact?V.reverseKnockStun.knockback:1))*invMass;
         e.pushVx=(e.pushVx||0)+dx/distance*push;e.pushVy=(e.pushVy||0)+dy/distance*push;
         e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);
         if (impact&&e.tier!=='boss') e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs};
