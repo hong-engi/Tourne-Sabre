@@ -345,6 +345,7 @@ export function applyBookResult(player,result,now){
     s.cooldowns.parryStance=now+(f.parryAuto.ms||0);
     s.castAt.parryStance=at;
     s.until.parryStance=at+((spec&&spec.duration)||0);
+    if(spec&&spec.cleanse)b.cleanseUntil=Math.max(b.cleanseUntil,at+spec.cleanse);
   }
   if(f.resetAll){
     for(const id of Object.keys(s.cooldowns))s.cooldowns[id]=0;
@@ -366,6 +367,7 @@ export function applyBookResult(player,result,now){
   if(f.recoil){s.direction*=-1;s.recoilUntil=now+f.recoil;}
   if(f.hinge&&mod.own.elasticHinge)s.hingeUntil=now+f.hinge;
   if(f.glassBreak)s.glassUntil=now+f.glassBreak;
+  if(f.glassHits!==undefined)s.glassHits=f.glassHits;
   if(f.reverseOrbit&&mod.own.reverseOrbit)s.direction*=-1;
   if(f.bloodSword&&mod.own.bloodSword)s.bloodSwordLeft=Math.PI*2;
   if(f.satDown)s.satDownUntil=now+f.satDown;

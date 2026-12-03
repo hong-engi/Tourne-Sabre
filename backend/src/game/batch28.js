@@ -1,6 +1,5 @@
 // Augment batch 28 (Gemini spec 15): installed onto EnemyArena beside batch27.js.
 const rules=require('../../../frontend/src/gameRules');
-const BOOK=require('../../../frontend/src/skillBook');
 const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
@@ -43,13 +42,13 @@ const methods={
       }
     }
     if (skill==='parryStance'&&own.parryWhiffWave) {
-      const spec=BOOK.specFor('parryStance',Object.keys(own)),v=V.parryWhiffWave;
-      (sk.later||(sk.later=[])).push({at:now+((spec&&spec.duration)||def('parryStance')?.duration||1000),run:t=>{
-        if ((sk.parryAt??-Infinity)>now) return;
+      const v=V.parryWhiffWave;
+      this.atParryEnd(sk,now,t=>{
         const owner=this.playerInfo.get(id);
         if (!owner||!(owner.hp>0)) return;
-        this.boom(id,'parryWhiffWave',{x:owner.x,y:owner.y},v.radius,v.power,t,{tag:'parryWave'});
-      }});
+        const extra=Math.min(v.maxBonus,Math.max(0,(sk.parryBlocks||0)-1)*v.perBlock);
+        this.boom(id,'parryWhiffWave',{x:owner.x,y:owner.y},v.radius,v.power*(1+extra),t,{tag:'parryWave'});
+      });
     }
   },
   // 스킬 복사기 and friends need to be allowed to cast what the knight does not carry.

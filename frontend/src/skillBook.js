@@ -34,8 +34,8 @@ const NEW_SKILLS = [
   {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:2100,description:'톱날이 멈추는 즉시 타격을 시작해 2.1초 동안 총 7번 {atk=×0.7} 피해를 줍니다. 맞은 적은 {slow=70%} 느려집니다.',
     fx:[hit({shape:'circle',at:'self',r:70,flight:{range:300,speed:900,centerStop:true},ticks:7,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
   // W: defence and blade buffs
-  {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:1000,description:'직접 쓰지 않습니다. 준비된 상태에서 공격을 받으면 자동으로 발동해, 그 공격부터 1초 동안 받는 피해가 {guard=-90%} 줄어듭니다. 발동 후 0.5초 동안 공격을 받을 때마다 주변 적에게 반격해 {atk=120%} 피해를 줍니다.',
-    fx:[{t:'guard',dr:.9,ms:1000},{t:'parry',ms:500,power:1.2,r:150}]},
+  {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:700,description:'직접 쓰지 않습니다. 준비된 상태에서 공격을 받으면 자동으로 발동해, 그 공격부터 0.7초 동안 받는 피해가 {guard=-90%} 줄어듭니다. 그동안 공격을 받을 때마다 주변 적에게 반격해 {atk=120%} 피해를 줍니다.',
+    fx:[{t:'guard',dr:.9,ms:700},{t:'parry',ms:700,power:1.2,r:150}]},
   {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 바람처럼 일렁이는 검의 장벽을 3초 동안 세웁니다. 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=80%} 피해를 받고 밀려납니다. 보스는 지나오지만 피해는 받습니다.',
     fx:[{t:'wall',off:120,len:240,ms:3000,power:.8,push:620}]},
 ];
@@ -164,6 +164,7 @@ const EXCLUSIVE = [
   {id:'reverseConfuse',tree:'storm',name:'역회전 혼란',tier:'prismatic',requires:'reverse',exclusive:true,vals:{cooldownCut:.1,durationMs:1500},description:'역회전 베기에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다.\n{cd=-10%}'},
   {id:'reverseRebound',tree:'storm',name:'반동 회전',tier:'prismatic',requires:'reverse',exclusive:true,vals:{per:.1,durationMs:5000,cooldownCut:.1},description:'역회전 베기로 맞힌 적 1명마다 5초 동안 검이 {spin=+10%} 빨리 돌고 주는 피해가 {damage=+10%} 늘어납니다.\n{cd=-10%}'},
   {id:'reverseWindBlade',tree:'storm',name:'사방 검풍',tier:'gold',requires:'reverse',exclusive:true,vals:{power:.6,len:320,width:50,cooldownCut:.075},description:'역회전 베기를 쓰면 네 방향으로 검풍이 뻗어 나가 닿은 적에게 {atk=60%} 피해를 줍니다.\n{cd=-7.5%}'},
+  {id:'parryReach',tree:'resolve',name:'넓은 반격',tier:'silver',requires:'parryStance',exclusive:true,vals:{radius:.4,cooldownCut:.05},description:'받아치기 반격의 범위가 40% 넓어집니다.\n{cd=-5%}'},
   {id:'parryTaunt',tree:'resolve',name:'받아치기 도발',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05,durationMs:1000,radius:320,pull:140},description:'받아치기가 발동하면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다.\n{cd=-5%}'},
   {id:'blinkLightning',tree:'storm',name:'돌격 번개',tier:'silver',requires:'blink',exclusive:true,vals:{power:.6,width:80},preview:{fx:[{t:'hit',shape:'line',at:'self',len:300,w:80,power:.6,tag:'blinkBolt'}]},description:'돌격 경로를 따라 번개가 떨어져 닿은 적에게 {atk=60%} 피해를 줍니다.'},
   {id:'decoySwap',tree:'resolve',name:'인형 스왑',tier:'gold',requires:'decoy',exclusive:true,vals:{windowMs:10000},description:'인형이 서 있는 동안 인형 소환을 다시 누르면 인형과 위치를 맞바꿉니다(인형마다 1회).'},
@@ -235,11 +236,11 @@ const EXCLUSIVE = [
   {id:'parryStride',tree:'lance',name:'받아치기 발걸음',tier:'silver',requires:'parryStance',exclusive:true,vals:{speed:.3,durationMs:1000,cooldownCut:.05},description:'받아치기가 발동하면 1초 동안 {speed=+30%} 빨라집니다.\n{cd=-5%}'},
   {id:'ironStance',tree:'resolve',name:'철벽 자세',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05},description:'받아치기 동안 밀려나지 않고 기절과 감속에 걸리지 않습니다.\n{cd=-5%}'},
   {id:'parryShotReflect',tree:'resolve',name:'투사체 반사',tier:'gold',requires:'parryStance',exclusive:true,vals:{power:1,speed:600,flightMs:1800,radius:55,cooldownCut:.075},description:'받아치기가 준비된 상태에서 적 투사체가 닿으면 맞기 전에 발동합니다. 받아치기 동안 닿은 적 투사체는 쏜 적에게 되돌아가 {atk=100%} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'parryExtend',tree:'resolve',name:'이어지는 막기',tier:'gold',requires:'parryStance',exclusive:true,vals:{extendMs:200,maxExtendMs:600,cooldownCut:.075},description:'받아치기 동안 공격을 막을 때마다 반격 구간이 0.2초 늘어납니다(최대 0.6초).\n{cd=-7.5%}'},
-  {id:'parryRage',tree:'titan',name:'쌓이는 분노',tier:'gold',requires:'parryStance',exclusive:true,vals:{damage:.075,maxStacks:5,durationMs:3000,cooldownCut:.075},description:'받아치기 동안 받은 공격 하나마다 다음 3초 동안 검 피해가 {sword=+7.5%} 늘어납니다(최대 +37.5%).\n{cd=-7.5%}'},
-  {id:'parryDance',tree:'storm',name:'반격 검무',tier:'gold',requires:'parryStance',exclusive:true,vals:{durationMs:800,spin:1.5,cooldownCut:.075},description:'받아치기 반격이 발동하면 0.8초 동안 무적이 되고 검이 {spin=×1.5} 빨리 돕니다.\n{cd=-7.5%}'},
+  {id:'parryExtend',tree:'resolve',name:'이어지는 막기',tier:'gold',requires:'parryStance',exclusive:true,vals:{extendMs:500,cooldownCut:.075},description:'받아치기 지속시간이 0.5초 늘어납니다.\n{cd=-7.5%}'},
+  {id:'parryRage',tree:'titan',name:'쌓이는 분노',tier:'gold',requires:'parryStance',exclusive:true,vals:{damage:.075,maxStacks:5,durationMs:3000,cooldownCut:.075},description:'받아치기 반격에 맞은 적 1명당 3초 동안 검 피해가 {sword=+7.5%} 늘어납니다(최대 +37.5%).\n{cd=-7.5%}'},
+  {id:'parryDance',tree:'storm',name:'반격 검무',tier:'gold',requires:'parryStance',exclusive:true,vals:{durationMs:800,spin:1.5,cooldownCut:.075},description:'받아치기 반격이 발동하면 0.8초 동안 검이 {spin=×1.5} 빨리 돌고, 받아치기가 끝나면 0.8초 동안 무적이 됩니다.\n{cd=-7.5%}'},
   {id:'parryPayback',tree:'resolve',name:'되갚음',tier:'prismatic',requires:'parryStance',exclusive:true,vals:{share:1.5,cap:3,radius:240,cooldownCut:.1},description:'받아치기가 끝나면 그동안 줄인 피해의 150%를 주변 적에게 돌려줍니다(최대 {atk=300%}).\n{cd=-10%}'},
-  {id:'parryAbsolute',tree:'resolve',name:'절대 패링',tier:'transcendent',requires:'parryStance',exclusive:true,vals:{power:3,stunMs:3000,bossStunMs:1500,refund:.5,range:320},description:'보스나 정예의 공격으로 받아치기가 발동하면 그 적의 공격을 끊고 {atk=300%} 피해를 줍니다. 맞은 적은 3초, 보스는 1.5초 동안 기절하며 성공 시 받아치기의 남은 {cd} 절반 감소.'},
+  {id:'parryAbsolute',tree:'resolve',name:'절대 패링',tier:'transcendent',requires:'parryStance',exclusive:true,vals:{power:3,stunMs:3000,bossStunMs:1500,refund:.5,range:320},description:'받아치기 동안 처음 막은 보스나 정예의 공격을 끊고 그 적에게 {atk=300%} 피해를 줍니다. 맞은 적은 3초, 보스는 1.5초 동안 기절하며, 성공하면 받아치기의 남은 {cd}이 절반으로 줄어듭니다.'},
   {id:'rearWall',tree:'resolve',name:'등 뒤 검벽',tier:'silver',requires:'swordWall',exclusive:true,vals:{lenScale:1.3,cooldownCut:.05},description:'검벽을 앞쪽 대신 이동 반대쪽에 세우고 검벽의 길이가 +30% 늘어납니다.\n{cd=-5%}'},
   {id:'roundWall',tree:'resolve',name:'둥근 검벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{durationMs:2000,radius:120,cooldownCut:.075},description:'검벽이 직선 대신 2초 동안 내 주위를 원형으로 감쌉니다.\n{cd=-7.5%}'},
   {id:'wallPinStun',tree:'titan',name:'벽면 충격',tier:'silver',requires:'swordWall',exclusive:true,vals:{power:.6,stunMs:1000,windowMs:700,minSpeed:140,cooldownCut:.05},description:'검벽에 밀려난 적이 맵 경계나 다른 검벽에 부딪히면 {atk=60%} 피해를 받고 1초 동안 기절합니다(검벽당 적별 1회).\n{cd=-5%}'},
@@ -257,7 +258,7 @@ const EXCLUSIVE = [
   {id:'passiveReverse',tree:'storm',name:'자동 역회전',tier:'gold',requires:'reverse',exclusive:true,vals:{intervalMs:6000,power:.55,radius:180,push:280,cooldownCut:.075},description:'6초마다 {cd}과 별개로 주변에 적이 있으면 역회전 검기가 터져 {atk=55%} 피해를 주고 밀쳐냅니다.\n{cd=-7.5%}'},
   {id:'boomerangHover',tree:'storm',name:'부메랑 공중 정지',tier:'gold',requires:'boomerang',exclusive:true,vals:{durationMs:1000,everyMs:200,power:.25,radius:80,cooldownCut:.075},description:'부메랑이 최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아 0.2초마다 {atk=25%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'circle',at:'point',off:320,r:80,delay:450,every:200,ticks:5,last:1000,power:.25,tag:'hover'})]}},
   {id:'dashPathEcho',tree:'lance',name:'돌진 베기 잔상',tier:'gold',requires:'dash',exclusive:true,vals:{delayMs:1000,power:.65,width:80,cooldownCut:.075},description:'돌진 베기가 끝나고 1초 뒤 같은 경로를 잔상이 한 번 더 베어 {atk=65%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'line',at:'origin',len:320,w:80,delay:1260,power:.65,tag:'dashEcho'})]}},
-  {id:'parryWhiffWave',tree:'resolve',name:'받아치기 충격파',tier:'silver',requires:'parryStance',exclusive:true,vals:{power:.8,radius:200,cooldownCut:.05},description:'받아치기를 발동시킨 공격 말고 추가로 받은 공격이 없으면, 끝날 때 주변 적에게 {atk=80%} 피해를 주는 충격파를 냅니다.\n{cd=-5%}'},
+  {id:'parryWhiffWave',tree:'resolve',name:'받아치기 충격파',tier:'silver',requires:'parryStance',exclusive:true,vals:{power:.8,radius:200,perBlock:.2,maxBonus:1,cooldownCut:.05},description:'받아치기가 끝나면 주변 적에게 {atk=80%} 피해를 주는 충격파를 냅니다. 받아치기 동안 추가로 막은 공격 1회당 충격파 피해가 20% 늘어납니다(최대 +100%).\n{cd=-5%}'},
   {id:'blinkReturn',tree:'lance',name:'돌격 2타',tier:'silver',requires:'blink',exclusive:true,vals:{windowMs:2000,cooldownCut:-.25},description:'돌격 도착 후 2초 안에 돌격을 다시 쓰면 원래 자리로 돌아옵니다. 돌격의 재사용 대기시간이 {cd=+25%} 늘어납니다.'},
   {id:'reverseRewind',tree:'storm',name:'되감기',tier:'gold',requires:'reverse',exclusive:true,vals:{rewindMs:1000,power:.6,width:70,cooldownCut:.075},description:'역회전 베기를 쓰면 1초 전에 있던 자리로 돌아가며 경로의 적에게 {atk=60%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'headwindReflect',tree:'storm',name:'역풍 반사',tier:'silver',requires:'reverse',exclusive:true,vals:{power:.75,speed:1.3,flightMs:1800,cooldownCut:.05},description:'역회전 베기가 도는 동안 검에 닿은 적 투사체를 되돌려 보내 {atk=75%} 피해를 줍니다.\n{cd=-5%}'},
@@ -419,6 +420,10 @@ function clone(o){return JSON.parse(JSON.stringify(o));}
 const SPEC_TUNE={
   parryTaunt(spec,v){
     spec.fx.push(hit({shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
+  },
+  parryExtend(spec,v){
+    spec.duration+=v.extendMs;
+    spec.fx.forEach(function(f){if(f.t==='guard'||f.t==='parry')f.ms+=v.extendMs;});
   },
   decoySwap(spec,v){spec.recast=v.windowMs;},
   ironStance(spec){spec.cleanse=spec.duration;},
@@ -696,6 +701,10 @@ function specFor(id,owned){
   if (id === 'swordWall') tuneSwordWall(spec, owned);
   if (id === 'iaido') tuneIaido(spec, owned);
   if (id === 'crossScar') tuneCrossScar(spec, owned);
+  if (id==='parryStance'&&(owned||[]).indexOf('parryReach')>=0) {
+    const reach=EXCLUSIVE.find(function(x){return x.id==='parryReach';}).vals.radius;
+    spec.fx.forEach(function(f){if(f.t==='parry')f.r=Math.round(f.r*(1+reach));});
+  }
   if ((owned||[]).indexOf('timeSplitter')>=0&&(id==='parryStance'||id==='swordWall')) {
     if (spec.duration) spec.duration=Math.round(spec.duration*1.5);
     spec.fx.forEach(function(f){if(f.ms)f.ms=Math.round(f.ms*1.5);});

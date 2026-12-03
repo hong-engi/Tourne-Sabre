@@ -1828,7 +1828,7 @@ const methods={
       if (sk.parry&&now<sk.parry.until) {
         sk.parryAt=now;
         this.onResolveBlock(id,sk,mod,now);
-        const pr=sk.parry,beat=this.batch26Parry(p,id,sk,mod,pr,now);
+        const pr=sk.parry,beat=this.batch26Parry(p,id,sk,mod,pr,now,ev);
         if (own.parryPro) {
           const v=V.parryPro,add=Math.max(0,Math.min(v.extendMs,v.maxExtendMs-(pr.extended||0)));
           if (add>0) {

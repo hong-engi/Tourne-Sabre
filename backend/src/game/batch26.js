@@ -40,9 +40,8 @@ const methods={
     const {mod,sk,now}=ctx,own=mod.own;
     if (ctx.source||ctx.copy) return;
     if (skill==='parryStance') {
-      sk.parrySaved=0;
+      sk.parrySaved=0;sk.parryBlocks=0;
       if (own.parryShotReflect) sk.shots.push({r:V.parryShotReflect.radius,until:now+((spec&&spec.duration)||0),left:99,skill,reflect:true});
-      if (own.parryAbsolute) this.batch26Absolute(ctx);
     }
     if (own.satelliteThrow&&SKILL_IDS.has(skill)) this.batch26Satellite(ctx);
   },
@@ -75,17 +74,17 @@ const methods={
       sk.parryAutoAt=0;
     }
   },
-  // 절대 패링: a boss or elite attack that sets 받아치기 off is cut short; its owner is hurt and stunned.
-  batch26Absolute(ctx){
-    const {player,id,sk,now}=ctx,v=V.parryAbsolute,ev=sk.parryTrigger;
-    const src=ev&&this.byId(ev.sourceId);
-    const t=src&&foe(src)&&(src.tier==='boss'||src.tier==='elite')?src:null;
+  // 절대 패링: the first boss or elite attack blocked during 받아치기 is cut short; its owner is hurt and stunned.
+  batch26Absolute(player,id,sk,pr,sourceId,now){
+    const v=V.parryAbsolute,src=sourceId&&this.byId(sourceId);
+    const t=!pr.absolute&&src&&foe(src)&&(src.tier==='boss'||src.tier==='elite')?src:null;
     if (!t) return;
+    pr.absolute=true;
     this.cancelHazards(t.id,()=>true);
     this.cancelDash(t,now);
     const ms=t.tier==='boss'?v.bossStunMs:v.stunMs;
     t.phase='recover';t.phaseUntil=now+ms;t.stunUntil=Math.max(t.stunUntil||0,now+ms);
-    this.damageEnemy(t,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{skill:'parryStance',aug:'parryAbsolute',fromX:player.x,fromY:player.y}},now);
+    this.damageEnemy(t,Math.max(1,Math.round(pr.base*v.power)),id,{flags:{skill:'parryStance',aug:'parryAbsolute',fromX:player.x,fromY:player.y}},now);
     sk.refunds.push({id:'parryStance',pct:v.refund});
     this.reward(id).hits.push({id:`parry-${++this.sequence}`,x:t.x,y:t.y,damage:0,deflect:true});
   },
@@ -101,27 +100,37 @@ const methods={
     this.addZone(c,'satelliteThrow',{shape:'circle',at:'self',r:v.radius,flight:{range:travel,speed:v.speed},power:v.power,once:true,tag:'satThrow'},{aug:true,landMs:v.durationMs});
     sk.flags.satThrow=Math.round(v.durationMs+travel/v.speed*2000);
   },
-  // Counter hit during 받아치기: 칼끝 박자 scales it, 이어지는 막기, 쌓이는 분노 and 반격 검무 react.
-  batch26Parry(p,id,sk,mod,pr,now){
+  // Runs once 받아치기 is really over, following any extension granted meanwhile.
+  atParryEnd(sk,now,run){
+    const end=()=>Math.max(sk.parry?sk.parry.until:0,...sk.guards.filter(g=>g.skill==='parryStance').map(g=>g.until));
+    const step=t=>{const e=end();if (e>t) sk.later.push({at:e,run:step});else run(t);};
+    (sk.later||(sk.later=[])).push({at:Math.max(now,end()),run:step});
+  },
+  // Counter hit during 받아치기: 쌓이는 분노 and 반격 검무 react, 절대 패링 checks the attacker.
+  batch26Parry(p,id,sk,mod,pr,now,ev){
     const own=mod.own;
-    let scale=1;
-    if (own.parryPerfectBeat&&now>(sk.parryCast||0)&&now-(sk.parryCast||0)<=V.parryPerfectBeat.windowMs) scale*=V.parryPerfectBeat.damageScale;
-    if (own.parryExtend) {
-      const v=V.parryExtend,add=Math.max(0,Math.min(v.extendMs,v.maxExtendMs-(pr.extendedBy||0)));
-      pr.extendedBy=(pr.extendedBy||0)+add;pr.until+=add;
-    }
+    sk.parryBlocks=(sk.parryBlocks||0)+1;
     if (own.parryRage) {
-      const v=V.parryRage;
-      sk.parryRage=Math.min(v.maxStacks,(now<(sk.parryRageUntil||0)?sk.parryRage||0:0)+1);
-      sk.parryRageUntil=now+v.durationMs;
+      const v=V.parryRage,hit=this.enemies.filter(e=>foe(e)&&near(e,p)<pr.r+e.r).length;
+      if (hit>0) {
+        sk.parryRage=Math.min(v.maxStacks,(now<(sk.parryRageUntil||0)?sk.parryRage||0:0)+hit);
+        sk.parryRageUntil=now+v.durationMs;
+      }
     }
     if (own.parryDance) {
-      const until=now+V.parryDance.durationMs;
-      this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
-      p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
       sk.flags.parryDance=V.parryDance.durationMs;
+      // The invulnerability waits for the stance to end so it never swallows blocks the other parry augments feed on.
+      if (!pr.danceQueued) {
+        pr.danceQueued=true;
+        this.atParryEnd(sk,now,t=>{
+          const until=t+V.parryDance.durationMs,me=this.playerInfo.get(id)||p;
+          this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
+          me.invulnerableUntil=Math.max(me.invulnerableUntil||0,until);
+        });
+      }
     }
-    return scale;
+    if (own.parryAbsolute&&ev) this.batch26Absolute(p,id,sk,pr,ev.sourceId,now);
+    return 1;
   },
   // 되갚음: damage the guard cut is stored until the stance ends.
   batch26Saved(sk,own,amount,now){
@@ -133,6 +142,7 @@ const methods={
     const v=V.parryShotReflect;
     const src=this.byId(s.sourceId)||this.enemies.filter(foe).sort((a,b)=>near(a,s)-near(b,s))[0];
     const dx=src?src.x-s.x:-(s.vx||0),dy=src?src.y-s.y:-(s.vy||0),d=Math.hypot(dx,dy)||1;
+    if (mod.own.parryAbsolute&&sk.parry&&now<sk.parry.until) this.batch26Absolute(p,id,sk,sk.parry,s.sourceId,now);
     Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*v.speed,vy:dy/d*v.speed,damage:Math.round(this.skillBase(p,mod,sk,now)*v.power),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
   },
