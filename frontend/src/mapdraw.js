@@ -246,6 +246,16 @@ else if(sprites.sabre)sprites.sabre.addEventListener?.('load',buildSaintSabre);
 // those prepared sprites at display resolution so rotation does not re-sample
 // a tiny source or quantize the entire world onto a coarse pixel grid.
 const scaledSprites = new Map();
+// iOS Safari caps total canvas memory and only frees an evicted canvas on GC;
+// past the cap getContext('2d') returns null. Zeroing the size frees it now.
+function cacheSprite(key, canvas) {
+  if (scaledSprites.size >= 512) {
+    const oldest = scaledSprites.keys().next().value, old = scaledSprites.get(oldest);
+    scaledSprites.delete(oldest);
+    if (old) { old.width = 0; old.height = 0; }
+  }
+  scaledSprites.set(key, canvas);
+}
 let enemySpritesReady = false;
 function enemySprites() {
   if (enemySpritesReady) return;
@@ -268,12 +278,12 @@ function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1) {
     prepared = document.createElement('canvas');
     prepared.width = w; prepared.height = h;
     const buffer = prepared.getContext('2d');
+    if (!buffer) return null;
     buffer.imageSmoothingEnabled = false;
     if (filter) buffer.filter = filter;
     if (frames > 1) buffer.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
     else buffer.drawImage(img, 0, 0, w, h);
-    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
-    scaledSprites.set(cacheKey, prepared);
+    cacheSprite(cacheKey, prepared);
   }
   return prepared;
 }
@@ -332,8 +342,7 @@ function spriteSilhouette(ctx, key, x, y, width, height, fill, frame=0, frames=1
     buffer.globalCompositeOperation = 'source-in';
     buffer.fillStyle = fill;
     buffer.fillRect(0, 0, w, h);
-    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
-    scaledSprites.set(cacheKey, prepared);
+    cacheSprite(cacheKey, prepared);
   }
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
@@ -384,8 +393,7 @@ function spriteNeon(ctx, key, x, y, width, height, color, rim, frame=0, frames=1
     sctx2.fillStyle = rim; sctx2.fillRect(0, 0, w, h);
     const d = Math.max(1, Math.round(1.6 * dpr));
     for (const [ox, oy] of [[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,d],[-d,d],[d,-d]]) buffer.drawImage(sil, pad + ox, pad + oy);
-    if (scaledSprites.size >= 512) scaledSprites.delete(scaledSprites.keys().next().value);
-    scaledSprites.set(cacheKey, prepared);
+    cacheSprite(cacheKey, prepared);
   }
   const padCss = pad / dpr;
   ctx.imageSmoothingEnabled = true;

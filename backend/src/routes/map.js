@@ -33,6 +33,20 @@ router.post('/player/:id/spell', (req, res) => {
 });
 
 // Playtest memo from the pause screen (typed or dictated). Dev only.
+// Client render-loop exceptions, so phone-only failures show up in the server log.
+let clientErrorCount = 0;
+router.post('/client-error', (req, res) => {
+  const body = req.body || {};
+  const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+  if (clientErrorCount++ < 500) {
+    console.error('Client frame error:', JSON.stringify({
+      player: clip(body.player, 40), threat: body.threat, lv: body.lv,
+      message: clip(body.message, 300), stack: clip(body.stack, 1500), ua: clip(body.ua, 200),
+    }));
+  }
+  res.status(204).end();
+});
+
 router.post('/player/:id/memo', (req, res) => {
   if (process.env.NODE_ENV === 'production') return res.status(403).json({ error: 'Memos are disabled in production' });
   const body = req.body || {};

@@ -330,6 +330,9 @@ class MapState {
   async debugBoss(player,boss){
     return (await api.post(`/player/${player.id}/debug/boss`,{boss})).data;
   }
+  reportClientError(player,info){
+    api.post('/client-error',{player:player&&player.id,...info}).catch(()=>{});
+  }
   async sendMemo(player,text,ctx,screenshot){
     return (await api.post(`/player/${player.id}/memo`,screenshot?{text,ctx,screenshot}:{text,ctx})).data;
   }

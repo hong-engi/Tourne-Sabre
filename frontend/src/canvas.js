@@ -21,6 +21,18 @@ const joystickMove = {x: 0, y: 0};
 let autoCast = {};
 let lastAutoCastAt = {};
 let quitRequested = false;
+const reportedFrameErrors = new Set();
+function reportFrameError(err) {
+  const message = String((err && err.message) || err);
+  if (reportedFrameErrors.has(message) || reportedFrameErrors.size >= 5) return;
+  reportedFrameErrors.add(message);
+  console.error('Frame failed:', err);
+  map.reportClientError(player, {
+    message, stack: String((err && err.stack) || '').slice(0, 1500),
+    threat: map.threat && map.threat.level, lv: player && player.lv,
+    ua: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+  });
+}
 // Pause menu "게임 종료": end the run on the next frame and go back to the lobby.
 export function quitRun() {
   if (player) quitRequested = true;
@@ -203,7 +215,19 @@ export default function Canvas({myref, onStatus}) {
         easy: !!player.easy,
       } : null, socket.connected);
     }, 100);
+    // Schedule the next frame first: one exception used to end the loop for good,
+    // freezing the arena while the React HUD stayed clickable (seen on phones at the first boss).
     const render = time => {
+      animation = window.requestAnimationFrame(render);
+      try {
+        renderFrame(time);
+      } catch (err) {
+        // A throw can leave ctx.save() unbalanced; resizing the canvas resets its whole state.
+        canvas.width = canvas.width;
+        reportFrameError(err);
+      }
+    };
+    const renderFrame = time => {
       const dt=previousTime===undefined?1/60:Math.min(1/30,Math.max(0,(time-previousTime)/1000));
       previousTime=time;
       if(player&&quitRequested){
@@ -236,7 +260,6 @@ export default function Canvas({myref, onStatus}) {
       } else if (canvas.style.opacity !== '0') {
         draw(ctx, player, size, time, reducedMotion.matches);
       }
-      animation = window.requestAnimationFrame(render);
     };
     animation = window.requestAnimationFrame(render);
     return () => {
