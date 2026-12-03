@@ -25,22 +25,25 @@ export const bladeOrbit=h=>PLAYER_BASE.bladeGap+h/2;
 // Base (unbuffed) player sword size; every length/width bonus multiplies it.
 export const BASE_SWORD_W=PLAYER_BASE.swWidth,BASE_SWORD_H=PLAYER_BASE.swLength;
 function boomerangPlace(player,b,t,mod) {
-  const k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?b.from:player.pos;
-  let x=base.x+(b.apex.x-base.x)*k,y=base.y+(b.apex.y-base.y)*k;
+  const ct=Math.max(0,Math.min(1,t));
   if (mod.own.boomerangOrbit) {
-    const v=V.boomerangOrbit,ax=b.apex.x-base.x,ay=b.apex.y-base.y,len=Math.hypot(ax,ay);
-    if (len>1) {
-      const th=(t<.5?1:-1)*v.turns*Math.PI*2*k,rho=v.radius*Math.sin(Math.PI*k),ux=ax/len,uy=ay/len;
-      x+=(-uy*Math.cos(th)+ux*Math.sin(th))*rho;y+=(ux*Math.cos(th)+uy*Math.sin(th))*rho;
+    const ax=b.apex.x-b.from.x,ay=b.apex.y-b.from.y,maxR=Math.hypot(ax,ay);
+    if (maxR>1) {
+      const cx=ct<.5?b.from.x:b.from.x+(player.pos.x-b.from.x)*((ct-.5)*2);
+      const cy=ct<.5?b.from.y:b.from.y+(player.pos.y-b.from.y)*((ct-.5)*2);
+      const a0=Math.atan2(ay,ax),turns=V.boomerangOrbit.turns||1;
+      const theta=a0+ct*Math.PI*2*turns*2,r=maxR*Math.sin(Math.PI*ct);
+      return {x:cx+Math.cos(theta)*r,y:cy+Math.sin(theta)*r};
     }
   }
-  return {x,y};
+  const k=Math.sin(Math.PI*ct),base=ct<.5?b.from:player.pos;
+  return {x:base.x+(b.apex.x-base.x)*k,y:base.y+(b.apex.y-base.y)*k};
 }
 const PONG_LEASH=600;
 function pingPongTarget(p,v,px,py,skip) {
   let best=null,bd=Infinity;
   for (const e of liveEnemies()) {
-    if (!(e.hp>0)||e.id===skip||(p.hits[e.id]||0)>=v.maxHitsPerEnemy||Math.hypot(e.x-px,e.y-py)>PONG_LEASH) continue;
+    if (!(e.hp>0)||e.id===skip||Math.hypot(e.x-px,e.y-py)>PONG_LEASH) continue;
     const d=Math.hypot(e.x-p.x,e.y-p.y);
     if (d<v.range+(e.r||0)&&d<bd) {bd=d;best=e;}
   }
@@ -1299,13 +1302,15 @@ export function updateWeapon(player,now,dt) {
   // the player is now. Moving after the throw does not bend the outbound leg.
   if (s.boomerang) {
     const b=s.boomerang,t=(now-b.start)/boomerangMs(mod);
-    const pv=mod.own.boomerangPingPong?V.boomerangPingPong:mod.own.ricochetBoomerang?V.ricochetBoomerang:null;
+    const pv=(mod.own.boomerangPingPong&&mod.own.ricochetBoomerang)
+      ?{...V.boomerangPingPong,bounces:V.boomerangPingPong.bounces+V.ricochetBoomerang.bounces}
+      :mod.own.boomerangPingPong?V.boomerangPingPong:mod.own.ricochetBoomerang?V.ricochetBoomerang:null;
     if (pv&&!b.pp&&t>=.5) b.pp={x:b.apex.x,y:b.apex.y,left:pv.bounces,hits:{},last:null,tgt:null,back:false,age:0};
     if (t>=1&&!b.pp) s.boomerang=null;
     else {
       const at=b.pp?pingPongPlace(player,b,pv,dt):boomerangPlace(player,b,t,mod);
       if (!at) s.boomerang=null;
-      else if (!b.pp&&mod.own.boomerangCatch&&t>=.5&&Math.hypot(b.from.x-player.pos.x,b.from.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
+      else if (((!b.pp&&t>=.5)||(b.pp&&b.pp.back))&&mod.own.boomerangCatch&&Math.hypot(b.from.x-player.pos.x,b.from.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
         const left=(s.cooldowns.boomerang||0)-now;
         if (left>0&&!player.noCooldown) s.cooldowns.boomerang=now+left*(1-V.boomerangCatch.catchCut);
         s.boomerang=null;
@@ -1314,13 +1319,13 @@ export function updateWeapon(player,now,dt) {
         const wScale=b.wild==='giant'?V.wildBoomerang.giantSize:b.wild==='dud'?V.wildBoomerang.dudSize:1;
         blades.push({blade:'boomerang',x:at.x,y:at.y,sw_angle:b.angle,turn:b.turn,phase:b.pp?(b.pp.back?'back':'pp'):t>=.5?'back':'out',
           sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.throwSize*wScale,power:skillDef('boomerang').damageScale});
-        if (mod.own.boomerangSwarm&&!b.pp) {
+        if (mod.own.boomerangSwarm&&t<1) {
           const v=V.boomerangSwarm,ax=b.apex.x-b.from.x,ay=b.apex.y-b.from.y;
           for (let i=0,slot=0;i<v.count;i++) {
             const turn=(i-(v.count-1)/2)*v.spreadDeg*Math.PI/180;
             if (!turn) continue;
             const c=Math.cos(turn),sn=Math.sin(turn),to=boomerangPlace(player,{...b,apex:{x:b.from.x+ax*c-ay*sn,y:b.from.y+ax*sn+ay*c}},t,mod);
-            blades.push({blade:`sk-boomSwarm-${slot++}`,x:to.x,y:to.y,sw_angle:b.angle,turn:b.turn,sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.throwSize*wScale,power:0});
+            blades.push({blade:`sk-boomSwarm-${slot++}`,x:to.x,y:to.y,sw_angle:b.angle,turn:b.turn,phase:t>=.5?'back':'out',sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.throwSize*wScale,power:0});
           }
         }
       }

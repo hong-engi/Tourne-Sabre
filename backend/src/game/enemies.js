@@ -192,6 +192,7 @@ function bladePoses(player,arena,now) {
       const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
       if (Number.isFinite(q.vt)) pose.vt=q.vt;
       if (Number.isSafeInteger(q.turn)) pose.turn=q.turn;
+      if (blade.startsWith('sk-boomSwarm-')&&(q.phase==='back'||q.phase==='out')) pose.phase=q.phase;
       if (Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(summon?2200:700)) {pose.x=q.x;pose.y=q.y;}
       if (!groups.has(blade)) groups.set(blade,[]);
       groups.get(blade).push(pose);
@@ -202,10 +203,13 @@ function bladePoses(player,arena,now) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)*(blade==='boomerang'&&mod.own.boomerangPingPong?V.boomerangPingPong.power/skillDefs.boomerang.damageScale:1)};
+    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
     if (blade==='boomerang'&&Number.isSafeInteger(q.turn)) pose.turn=q.turn;
     if (blade==='boomerang'&&(q.phase==='back'||q.phase==='pp')) pose.phase=q.phase;
-    if (blade==='boomerang'&&q.phase==='pp'&&mod.own.ricochetBoomerang) pose.power*=V.ricochetBoomerang.power/skillDefs.boomerang.damageScale;
+    if (blade==='boomerang'&&q.phase==='pp'&&(mod.own.boomerangPingPong||mod.own.ricochetBoomerang)) {
+      const ppPow=Math.max(mod.own.boomerangPingPong?V.boomerangPingPong.power:0,mod.own.ricochetBoomerang?V.ricochetBoomerang.power:0);
+      pose.power*=ppPow/skillDefs.boomerang.damageScale;
+    }
     if (local==='twin'&&mod.twinScale) pose.power*=mod.twinScale/skillDefs.twinBlade.damageScale;
     if (local==='back'&&mod.own.triBladeFormation) pose.power=V.triBladeFormation.backPower;
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
@@ -2065,15 +2069,6 @@ class EnemyArena {
         if (now<(seen.get(e.id)||0)) return;
         seen.set(e.id,now+V.guardSword.intervalMs);
         if (seen.size>64) for (const [k,t] of seen) if (now>t) seen.delete(k);
-      }
-      const throwCap=mod.own.boomerangSwarm&&(local==='boomerang'||local.startsWith('sk-boomSwarm-'))?V.boomerangSwarm.maxHitsPerEnemy:mod.own.boomerangPingPong&&local==='boomerang'?V.boomerangPingPong.maxHitsPerEnemy:mod.own.ricochetBoomerang&&local==='boomerang'?V.ricochetBoomerang.maxHitsPerEnemy:0;
-      if (throwCap) {
-        const seen=ownerState.swarmSeen||(ownerState.swarmSeen=new Map()),row=seen.get(e.id);
-        if (row&&row.turn===pose.turn) {
-          if (row.n>=throwCap) return;
-          row.n++;
-        } else seen.set(e.id,{turn:pose.turn,n:1});
-        if (seen.size>120) for (const [k,v] of seen) if (v.turn!==pose.turn) seen.delete(k);
       }
       if (local.startsWith('sk-boomSat-')) {
         const seen=ownerState.boomSeen||(ownerState.boomSeen=new Map());

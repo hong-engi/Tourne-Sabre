@@ -556,15 +556,15 @@ const methods={
         this.applyStatus(e,{stun:v.giantStunMs},now,id,0);
       }
     }
-    if (own.boomerangSplit&&blade==='boomerang') {
+    if (own.boomerangSplit&&(blade==='boomerang'||blade.startsWith('sk-boomSwarm-'))) {
       const seen=e.splitSeen||(e.splitSeen={});
       if (!seen[id]||now-seen[id]>3000) {
         seen[id]=now;
         const v=V.boomerangSplit,src=this.playerInfo.get(id)||e,a=Math.atan2(e.y-src.y,e.x-src.x);
         [-1,1].forEach(side=>{
           const ang=a+side*Math.PI/2;
-          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'boomerangSplit',tag:'shard',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+v.range/v.speed*1000+1500,
-            power:v.power,base,dirX:Math.cos(ang),dirY:Math.sin(ang),flight:{range:v.range,speed:v.speed,traveled:0},hitIds:new Set([e.id]),aug:true});
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'boomerangSplit',tag:'shard',shape:'circle',x:e.x,y:e.y,r:v.radius,angle:ang,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+v.range/v.speed*1000+1500,
+            power:v.power,base,dirX:Math.cos(ang),dirY:Math.sin(ang),skipIds:new Set([e.id]),flight:{range:v.range,speed:v.speed,traveled:0,landMs:60},hitIds:new Set([e.id]),aug:true});
         });
       }
     }

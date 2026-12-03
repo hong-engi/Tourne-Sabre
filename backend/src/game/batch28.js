@@ -112,8 +112,15 @@ const methods={
   batch28Vortex(p,id,sk,mod,now){
     const f=sk.boomFlight;
     if (!f||f.sawed||now>=f.start+f.ms) return;
-    const t=(now-f.start)/f.ms,k=Math.sin(Math.PI*Math.max(0,t)),base=t<.5?f.from:p;
-    const at={x:base.x+(f.apex.x-base.x)*k,y:base.y+(f.apex.y-base.y)*k};
+    const t=Math.max(0,Math.min(1,(now-f.start)/f.ms)),k=Math.sin(Math.PI*t),base=t<.5?f.from:p;
+    let at={x:base.x+(f.apex.x-base.x)*k,y:base.y+(f.apex.y-base.y)*k};
+    // Must match boomerangPlace in frontend/src/skills.js so the combo fires where the spiral blade is drawn.
+    if (mod.own.boomerangOrbit) {
+      const ax=f.apex.x-f.from.x,ay=f.apex.y-f.from.y,u=t<.5?0:(t-.5)*2;
+      const cx=f.from.x+(p.x-f.from.x)*u,cy=f.from.y+(p.y-f.from.y)*u;
+      const th=Math.atan2(ay,ax)+t*Math.PI*4*(V.boomerangOrbit.turns||1),r=Math.hypot(ax,ay)*k;
+      at={x:cx+Math.cos(th)*r,y:cy+Math.sin(th)*r};
+    }
     const saw=this.zones.find(z=>z.owner===id&&z.skill==='sawThrow'&&z.tag==='saw'&&now<z.until&&near(z,at)<(z.r||30)+30);
     if (!saw) return;
     f.sawed=true;

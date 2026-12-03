@@ -166,7 +166,7 @@ const methods={
   },
   // Boomerang hits drag regular enemies along the flight direction.
   batch21Blade(e,blade,id,mod,now,hit){
-    if (!mod.own.boomerangDrag||blade!=='boomerang'||!regularFoe(e)||!hit) return;
+    if (!mod.own.boomerangDrag||(blade!=='boomerang'&&!blade.startsWith('sk-boomSwarm-'))||!regularFoe(e)||!hit) return;
     const v=V.boomerangDrag,sk=this.sk(this.combatState(id,(this.playerInfo.get(id)||{}).lv||1)),prev=sk.boomPrev,pose=hit.pose||{};
     let dx=hit.dx,dy=hit.dy;
     if (Number.isFinite(pose.x)&&Number.isFinite(pose.y)) {

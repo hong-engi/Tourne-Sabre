@@ -919,7 +919,16 @@
         const expand=reduced?(.4+.25*i):clamp((t.active-i*45)/200);
         if(expand>0)arc(ctx,r*expand,0,TAU,ink(.85*(1-expand*.6)),3-i*.6);
       }
-    }else if(skill==='shardMail'||skill==='bladeShards'||skill==='giantShatter'||skill==='boomerangSplit'){
+    }else if(skill==='boomerangSplit'){
+      ctx.rotate(z.angle||0);
+      const spin=reduced?0:t.active/55;
+      line(ctx,-24,0,6,0,ink(.38*t.fade),3);
+      ctx.save();ctx.rotate(spin);
+      ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-6);ctx.lineTo(-4,0);ctx.lineTo(-8,6);ctx.closePath();
+      ctx.fillStyle='rgba(235,253,255,.95)';ctx.fill();
+      ctx.strokeStyle=ink(.9);ctx.lineWidth=1.8;ctx.stroke();
+      ctx.restore();
+    }else if(skill==='shardMail'||skill==='bladeShards'||skill==='giantShatter'){
       const expand=reduced?1:clamp(t.active/180);
       arc(ctx,r*expand,0,TAU,ink(.55),2);
       for(let i=0;i<6;i++){
