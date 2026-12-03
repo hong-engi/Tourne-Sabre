@@ -5,7 +5,7 @@
 The user wants subagents used by default in this project (this counts as their explicit request for both Claude Code and Codex). The main session orchestrates: it owns judgment, design, effect/pixel-art decisions, and edits to shared hot files. Apply the tool-specific section for the current client.
 
 - Never let two agents edit the same file at once. Changes to `mapdraw.js`, `gameRules.js`, `skills.js`, effects, and pixel art stay in the main session unless they are the only work in flight.
-- `.claude/hooks/token-guard.js` (PreToolUse, registered in `.claude/settings.json`) blocks reading a file over 400 lines without `limit` and grep output with no `| cut -c… | head` (or `-c`/`-l`/`-o`/`-m`). Find the lines with `grep -n … | cut -c1-200 | head` first, then read just that range.
+- `.claude/hooks/token-guard.js` (PreToolUse, registered in `.claude/settings.json`) blocks reading a file over 400 lines or 24KB without `limit`, re-reading the same unchanged file range within 20 minutes (read a different range if it really left context), and grep output with no `| cut -c… | head` (or `-c`/`-l`/`-o`/`-m`). Find the lines with `grep -n … | cut -c1-200 | head` first, then read just that range. `TOKEN_GUARD_DISABLED=1` turns the guard off.
 - Small tasks (a handful of tool calls) stay in the main session; delegating them costs more than it saves.
 - Check a subagent's report against the actual diff/test output before telling the user it is done.
 
