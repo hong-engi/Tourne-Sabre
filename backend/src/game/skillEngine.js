@@ -1620,7 +1620,7 @@ const methods={
           power*=1+prev*V.needleFocus.damagePerHit;
           e.needleFocusStacks=prev+1;
         }
-        const zoneCrit=!!((z.crit||(z.skill==='crossScar'&&mod&&mod.own.critRhythmCross))&&mod&&!mod.own.steadyDeal);
+        const zoneCrit=!!((z.crit||(z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod&&mod.own.critRhythmCross))&&mod&&!mod.own.steadyDeal);
         const crossBossMult=(z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod&&mod.own.crossExecution&&e.tier==='boss')?V.crossExecution.bossDamage:1;
         const openWoundMult=(mod&&mod.own.openWound&&e.bleedUntil>now)?1+V.openWound.vuln:1;
         const amount=Math.max(1,Math.round(z.base*power*crossBossMult*openWoundMult*(e.exposedUntil>now?V.weakSpot.damage:1)*(zoneCrit?mod.critDamage:1)));
@@ -1637,8 +1637,8 @@ const methods={
           const gain=Math.min(cap-used,Math.max(1,Math.round(Math.min(dealtAmt,preHp)*0.12)));
           if (gain>0) {z.waveHealed=used+gain;sk.pendingHeal=(sk.pendingHeal||0)+gain;sk.immortalSelfHeal=(sk.immortalSelfHeal||0)+gain;}
         }
-        // 덧그은 흉터: only a real cross-scar stroke re-cuts, so the echo's own kills never chain.
-        if (mod&&mod.own.rescar&&z.skill==='crossScar'&&!z.tag&&!z.copy&&preHp>0&&!(e.hp>0)) this.rescarCut(z,e,now);
+        // 덧그은 흉터: only a real stroke (base or star line) re-cuts, so echo and re-cut kills never chain.
+        if (mod&&mod.own.rescar&&z.skill==='crossScar'&&(!z.tag||z.tag==='star')&&!z.copy&&preHp>0&&!(e.hp>0)) this.rescarCut(z,e,now);
         if (z.isExplosion&&e.hp>0&&mod) this.applyDemoHit(e,z,mod,now);
         if (z.settle&&e.hp>0) this.batch32Settle(e,z,now);
         if (z.domPulse&&e.hp>0&&now>=(e.domStunCd||0)) {e.domStunCd=now+3000;this.applyStatus(e,{stun:600},now,z.owner,0);}

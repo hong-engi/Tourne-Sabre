@@ -96,12 +96,22 @@ const methods={
     if (skill!=='crossScar'||ctx.source||ctx.copy) return spec.fx;
     const J=spec.scarJitter,rand=(a,b)=>a+Math.random()*(b-a);
     // Hand-drawn look: each stroke gets its own tilt, length and width so the X never reads as a clean 45° stamp.
-    const scar=list=>J?list.map(f=>f.t==='hit'&&f.shape==='line'&&f.centered?Object.assign({},f,{
-      angle:(f.angle||0)+rand(-J.angleDeg,J.angleDeg)*Math.PI/180,
-      len:Math.round(f.len*rand(J.lenMin,J.lenMax)),
-      w:Math.round(f.w*rand(J.wMin,J.wMax)),
-      side:(f.side||0)+rand(-J.side,J.side),
-    }):f):list;
+    // 남는 검흔 copies its stroke's jitter so the lingering scar sits exactly on the line that was drawn.
+    const scar=list=>{
+      if (!J) return list;
+      const drawn=new Map();
+      const out=list.map(f=>f.t==='hit'&&f.shape==='line'&&f.centered&&f.tag!=='scarEcho'?Object.assign({},f,{
+        angle:(f.angle||0)+rand(-J.angleDeg,J.angleDeg)*Math.PI/180,
+        len:Math.round(f.len*rand(J.lenMin,J.lenMax)),
+        w:Math.round(f.w*rand(J.wMin,J.wMax)),
+        side:(f.side||0)+rand(-J.side,J.side),
+      }):f);
+      for (const f of out) if (f.scarId!=null&&f.tag!=='scarEcho') drawn.set(f.scarId,f);
+      return out.map(f=>{
+        const src=f.tag==='scarEcho'&&drawn.get(f.echoOf);
+        return src?Object.assign({},f,{angle:src.angle,len:src.len,w:src.w,side:src.side}):f;
+      });
+    };
     const fx=spec.fx;
     if (!own.thousandScars) return scar(fx);
     const v=V.thousandScars,pos=ctx.pos;
