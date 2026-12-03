@@ -2812,7 +2812,8 @@ class EnemyArena {
     const rate=(mod.breather?V.breather.regen:.01)+(mod.own.tidy?V.tidy.regen:0);
     return Math.round((player.hpmax||100)*rate*Math.min(seconds,5));
   }
-  burst(player,state,mod,base,burst,now) {
+  // `combo` is only ever set by the server (돌격 강하), never by a client packet.
+  burst(player,state,mod,base,burst,now,combo=null) {
     if (burst&&burst.kind==='harvestBlast') {
       if (Number.isFinite(burst.x)&&Number.isFinite(burst.y)) this.batch33Harvest(player,mod,burst,now);
       return;
@@ -2832,9 +2833,13 @@ class EnemyArena {
     }
     if (burst.kind!=='aftershock' && Math.hypot(burst.x-origin.x,burst.y-origin.y)>(source?1:400)) return;
     castState.aftershocks=(castState.aftershocks||[]).filter(shock=>now<shock.expires);
-    if (burst.kind==='slam') {
+    if (burst.kind==='slam'&&combo) {
+      scale*=combo.scale;
+    } else if (burst.kind==='slam') {
       if (!kitFor(player).includes('slam') || (!this.noCooldown&&now<(castState.burstAt.slam||0))) return;
       castState.burstAt.slam=now+SKILLS.find(s=>s.id==='slam').cooldown*mod.hasteCooldown*mod.slamCooldown*.8;
+    }
+    if (burst.kind==='slam') {
       if (mod.aftershock) for (const delay of [V.aftershock.firstMs,V.aftershock.secondMs]) {
         castState.aftershocks.push({x:burst.x,y:burst.y,readyAt:now+delay-150,expires:now+delay+600});
       }
@@ -2860,7 +2865,7 @@ class EnemyArena {
       const dx=e.x-burst.x,dy=e.y-burst.y,distance=Math.hypot(dx,dy);
       if (distance>=reach+e.r) continue;
       hits++;
-      const center=isSlam&&mod.own.xR03&&distance<V.xR03.centerRadius+e.r?V.xR03.centerPower:1;
+      const center=isSlam&&mod.own.xR03&&distance<V.xR03.centerRadius*reach/spec.radius+e.r?V.xR03.centerPower:1;
       const slamHit=isSlam?this.batch24SlamHit(e,distance,reach,mod,now):{mult:1,pull:false};
       this.damageEnemy(e,Math.round(base*power*scale*center*slamHit.mult),id,{flags:{shock:true}},now);
       if(isSlam&&e.hp>0)this.applyStatus(e,{slow:[spec.slow,spec.slowMs]},now,id,base);
@@ -2874,6 +2879,7 @@ class EnemyArena {
       }
     }
     if (isSlam) this.batch24Rebound(state,player,mod,burst,hits,now);
+    if (isSlam&&source===undefined) this.batch24SlamLand(player,id,state,mod,burst,reach,now);
     if (demo>=6) this.onDemoExplosion(id,player,mod,this.sk(state),{x:burst.x,y:burst.y},reach,power*scale,now,burst.kind==='aftershock'?{demoEcho:true}:null);
   }
   snapshot(now=this.lastTime??0) {return this.enemies.map(e => {

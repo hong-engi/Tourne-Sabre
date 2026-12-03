@@ -64,8 +64,20 @@ const methods={
       for (const pt of centers) for (let i=0;i<v.count;i++) add('comboCrossNeedle',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
     }
     if (skill==='blink'&&own.comboBlinkSlam) {
-      const v=V.comboBlinkSlam,d=def('blink');
-      add('comboBlinkSlam',{shape:'circle',at:'point',off:d.distance,r:v.radius,delay:d.duration,power:v.power,push:v.push,status:{slow:[v.slow,v.slowMs]},tag:'comboSlam'},{pushOut:true,followOwner:true});
+      // A real slam where the charge actually stopped, so every slam augment and the aftershocks apply.
+      const id=ctx.id;
+      (sk.later||(sk.later=[])).push({at:now+def('blink').duration,run:t=>{
+        const p=this.playerInfo.get(id);
+        if (!p||!(p.hp>0)) return;
+        const state=this.combatState(id,p.lv||1),m=modifiers(p.augments),s=this.sk(state);
+        this.burst(p,state,m,this.skillBase(p,m,s,t),{kind:'slam',x:p.x,y:p.y},t,{scale:V.comboBlinkSlam.power/def('slam').power});
+        if (m.aftershock) for (const delay of [V.aftershock.firstMs,V.aftershock.secondMs]) {
+          s.later.push({at:t+delay,run:t2=>{
+            const q=this.playerInfo.get(id);
+            if (q&&q.hp>0) this.burst(q,state,modifiers(q.augments),this.skillBase(q,modifiers(q.augments),s,t2),{kind:'aftershock',x:p.x,y:p.y},t2);
+          }});
+        }
+      }});
     }
     if (own.skillEchoMark&&QWER.has(skill)) this.batch27Echo(ctx,skill);
     if (own.bloodSpellCast&&SPELL_IDS.has(skill)&&!SERVER_SPELLS.has(skill)) this.batch27Spell(ctx,skill,false);

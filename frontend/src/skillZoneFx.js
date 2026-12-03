@@ -10,7 +10,7 @@
       'tipBlast','comboMaster','critChainBlast','anchorBlast','oathReturn','killChain','shieldRetort','shardMail',
       'fireworkBlade','xpBomb','catPunch','sonicBlast','ghostSlam','igniteFusion','dawnForge','elementalist',
       'highwayDash','tauntFlag','rainbowKing','doom','heatLeft','blinkPinball',
-      'bladeFall','bombMania','meteorFall','meteorStep','meteorSlam','heavenSmite','anvilDrop','ufoAbduct','wormMarch',
+      'bladeFall','bombMania','meteorFall','meteorStep','meteorSlam','fallingSlamBlades','heavenSmite','anvilDrop','ufoAbduct','wormMarch',
       'energyRelease','waveShot','mirrorShard','elasticArm','laserPointer','discoBall','chaosConcert','endlessCombo',
       'rearGuard','lightTrail','dashFlame','mirrorGiant','spaceSlash','ghostFleet','dragonBreath','voidSlash','clockHands',
       'clockSaw','bladeShards','giantShatter','boomerangSplit','bombCourier','wispEscort','magicalGirl','giantBoulder','runawayTrain',
@@ -45,7 +45,7 @@
     if(z.skill==='blink')return '140,185,255';
     if(z.skill==='decoy')return '155,220,255';
     if(z.skill==='afterimage'&&z.tag==='echo2')return '165,200,255';
-    if(['phoenix','emberBloom','meteorFall','meteorStep','meteorSlam','dashFlame','heatLeft','igniteFusion','dawnForge','dragonBreath','bombMania','wispEscort','bombCourier','fireworkBlade'].includes(z.skill))return '255,152,82';
+    if(['phoenix','emberBloom','meteorFall','meteorStep','meteorSlam','fallingSlamBlades','dashFlame','heatLeft','igniteFusion','dawnForge','dragonBreath','bombMania','wispEscort','bombCourier','fireworkBlade'].includes(z.skill))return '255,152,82';
     if(['freezeWave','frostMail','corpseFrost','iceSlide'].includes(z.skill))return '166,226,255';
     if(z.skill==='bloodSeal')return '255,135,158';
     if(['gravityWell','turretWell','gravityFlip','portal','dimShield','spaceSlash','voidSlash','doom','ghostFleet'].includes(z.skill))return '196,172,255';
@@ -340,7 +340,7 @@
       return true;
     }
     if(!SUPPORTED.has(skill)&&!z.echo)return false;
-    if((skill==='slam'&&z.tag!=='meteorSword')||(skill==='swordWall'&&z.tag!=='prison'))return false;
+    if((skill==='slam'&&z.tag!=='meteorSword'&&z.tag!=='meteor')||(skill==='swordWall'&&z.tag!=='prison'))return false;
     // The crescent rides on the dash: nothing shows until the slash goes off.
     if(skill==='crescent'&&warning)return true;
     ctx.save();
@@ -974,7 +974,7 @@
         arc(ctx,r,0,TAU,ink(.66),2);
         paintFx?.(ctx,'bombExplosion',0,0,r*1.85,t.active,{left:z.left,reduced});
       }
-    }else if(skill==='meteorFall'||skill==='meteorStep'||skill==='meteorSlam'||skill==='bombMania'||skill==='igniteFusion'||skill==='dawnForge'||skill==='heatLeft'||skill==='bombCourier'){
+    }else if(skill==='meteorFall'||skill==='meteorStep'||skill==='meteorSlam'||skill==='fallingSlamBlades'||skill==='bombMania'||skill==='igniteFusion'||skill==='dawnForge'||skill==='heatLeft'||skill==='bombCourier'){
       if(skill==='bombCourier'&&z.moving&&paintFx?.(ctx,'bombCourier',0,0,Math.min(64,r*1.2),t.active,{reduced})){
         ctx.restore();return true;
       }

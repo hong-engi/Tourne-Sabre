@@ -446,13 +446,6 @@ const methods={
       const turns=own.merryGoRound?V.merryGoRound.turns:own.xQ01?V.xQ01.turns:1;
       add({shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length*v.radiusScale),delay:turnMs*turns,every:v.tickMs,ticks:v.ticks,power:v.power,tag:'gale',follow:true});
     }
-    if (skill==='slam'&&own.meteorSlam&&!ctx.source) {
-      const v=V.meteorSlam,cap={counts:new Map(),max:v.maxHitsPerEnemy};
-      for (let i=0;i<v.count;i++) {
-        const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius;
-        add({shape:'circle',at:'self',r:v.radius,delay:300+i*v.staggerMs,power:v.power,warn:true,tag:'meteorSword'},{x:ctx.pos.x+Math.cos(a)*d,y:ctx.pos.y+Math.sin(a)*d,cap});
-      }
-    }
     if (skill==='dash'&&own.highwayDash&&!ctx.source) this.highwayStart(ctx);
     if (skill==='giant'&&own.giantPulse) {
       const v=V.giantPulse,len=Math.round(SWORD_LEN*def('giant').lengthScale*mod.length);

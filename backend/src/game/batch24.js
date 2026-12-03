@@ -42,31 +42,37 @@ const methods={
     }
     return amount;
   },
+  // Slam add-ons go off where and when the slam lands (모아 찍기 lands 0.8s after the cast), sized to its real reach.
+  batch24SlamLand(player,id,state,mod,at,reach,now){
+    const own=mod.own,sk=this.sk(state),k=reach/SLAM_RADIUS,aim=sk.slamAim||{x:0,y:-1};
+    const ctx=this.ctxAt(player,id,sk,mod,now,{x:at.x,y:at.y},aim.x,aim.y);
+    const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
+    const drop=(name,v,delayOf)=>{
+      for (let i=0;i<v.count;i++) {
+        const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius*k;
+        add(name,{shape:'circle',at:'self',r:v.radius,delay:delayOf(i),power:v.power,warn:true,tag:'meteor'},{x:at.x+Math.cos(a)*d,y:at.y+Math.sin(a)*d});
+      }
+    };
+    if (own.crackedEarth) {
+      const v=V.crackedEarth;
+      add('crackedEarth',{shape:'circle',at:'self',r:Math.round(v.radius*k),power:0,last:v.durationMs,tag:'crack'},{crack:true});
+    }
+    if (own.quakeLine) {
+      const v=V.quakeLine;
+      for (let i=1;i<=v.count;i++) add('quakeLine',{shape:'circle',at:'point',off:i*v.step,r:v.radius,delay:i*v.delayStepMs,power:v.power,warn:true,tag:'quake'});
+    }
+    if (own.fallingSlamBlades) drop('fallingSlamBlades',V.fallingSlamBlades,()=>V.fallingSlamBlades.delayMs);
+    if (own.meteorSlam) drop('meteorSlam',V.meteorSlam,i=>300+i*V.meteorSlam.staggerMs);
+    if (own.doubleTremor) {
+      const v=V.doubleTremor;
+      add('doubleTremor',{shape:'circle',at:'self',r:Math.round(SLAM_RADIUS*v.radiusScale*k),delay:v.delayMs,power:v.power,warn:true,tag:'tremor'});
+    }
+  },
   batch24Tail(ctx,skill){
     const {mod,now}=ctx,own=mod.own;
     if (ctx.source) return;
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
-    if (skill==='slam') {
-      if (own.crackedEarth) {
-        const v=V.crackedEarth;
-        add('crackedEarth',{shape:'circle',at:'self',r:v.radius,power:0,last:v.durationMs,tag:'crack'},{crack:true});
-      }
-      if (own.quakeLine) {
-        const v=V.quakeLine;
-        for (let i=1;i<=v.count;i++) add('quakeLine',{shape:'circle',at:'point',off:i*v.step,r:v.radius,delay:i*v.delayStepMs,power:v.power,warn:true,tag:'quake'});
-      }
-      if (own.fallingSlamBlades) {
-        const v=V.fallingSlamBlades,cap={counts:new Map(),max:v.maxHitsPerEnemy};
-        for (let i=0;i<v.count;i++) {
-          const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius;
-          add('meteorSlam',{shape:'circle',at:'self',r:v.radius,delay:v.delayMs,power:v.power,warn:true,tag:'meteorSword'},{x:ctx.pos.x+Math.cos(a)*d,y:ctx.pos.y+Math.sin(a)*d,cap});
-        }
-      }
-      if (own.doubleTremor) {
-        const v=V.doubleTremor;
-        add('doubleTremor',{shape:'circle',at:'self',r:Math.round(SLAM_RADIUS*v.radiusScale),delay:v.delayMs,power:v.power,warn:true,tag:'tremor'});
-      }
-    }
+    if (skill==='slam') ctx.sk.slamAim={x:ctx.dx,y:ctx.dy};
     if (skill==='crossScar'&&own.crossNeedleBurst) {
       const v=V.crossNeedleBurst,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);
       const dmgMult=(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1);

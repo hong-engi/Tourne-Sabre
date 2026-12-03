@@ -37,7 +37,7 @@ const methods={
       }
     }
     timed('randomAugmentTrial',V.randomAugmentTrial.intervalMs,()=>{
-      const pool=TRIAL_POOL.filter(a=>!(p.augments||[]).includes(a));
+      const pool=TRIAL_POOL.filter(a=>!rules.RETIRED.has(a)&&!(p.augments||[]).includes(a));
       if (!pool.length) return;
       sk.trial={id:pool[Math.floor(this.random()*pool.length)],until:now+V.randomAugmentTrial.durationMs};
       this.batch19Sync(p,now);

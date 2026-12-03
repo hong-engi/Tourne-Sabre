@@ -43,7 +43,7 @@ function catalog(r){
     if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
     if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
     if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
-    if(a.id==='fallingSlamBlades')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'self',side:(i-(sv.count-1)/2)*sv.areaRadius*.7,r:sv.radius,delay:sv.delayMs,power:sv.power})))}};
+    if(a.id==='fallingSlamBlades')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'self',side:(i-(sv.count-1)/2)*sv.areaRadius*.7,r:sv.radius,delay:sv.delayMs,power:sv.power,warn:true,tag:'meteor'})))}};
     if(a.id==='doubleTremor')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:Math.round(slamR*sv.radiusScale),delay:sv.delayMs,power:sv.power,warn:true}))}};
     if(a.id==='chargedSlam')return {previewSkill:'slam',fx:{fx:[O({r:Math.round(slamR*sv.radiusScale),delay:sv.chargeMs,status:{slow:[.5,3000]}})]}};
     if(a.id==='crossBurst'||a.id==='crossNeedleBurst'){
@@ -106,7 +106,7 @@ function catalog(r){
     meta:`대기 ${s.cooldown/1000}초${s.charges?` · 충전 ${s.charges}회`:''}`,description:s.description});
   return r.SKILLS.map(s=>skill(s,'스킬','skill'))
     .concat(r.SPELLS.map(s=>skill(s,'주문','spell')))
-    .concat(r.AUGMENTS.map(a=>{
+    .concat(r.AUGMENTS.filter(a=>!r.RETIRED.has(a.id)).map(a=>{
       const needs=[].concat(a.requiresAll||a.requires||[]);
       const pv=previewOf(a,needs);
       return {id:a.id,section:'augment',kind:'증강',name:a.name,tier:a.tier,
