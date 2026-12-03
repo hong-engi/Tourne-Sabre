@@ -819,6 +819,7 @@ class EnemyArena {
     if (mod) this.batch21Pre(e,credit,mod,info,now);
     this.hitBy=credit;
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
+    if (e.variant==='shield') amount=this.variantDamage(e,amount,info,now);
     if (e.type==='stalker'&&amount>0) e.ramp=0;
     if (e.hp-amount<=0&&bestiary.AI[e.type]&&bestiary.onLethal(this,e,amount-e.hp,now)) {
       const r=this.reward(credit);
@@ -2934,6 +2935,7 @@ class EnemyArena {
     if (e.riftDoneAt&&now-e.riftDoneAt<450) row.riftAge=Math.round(now-e.riftDoneAt);
     else {delete row.riftFromX;delete row.riftFromY;}
     if (e.variant==='golden') row.goldLeft=remaining(e.variantUntil);
+    if (e.variant==='shield'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
     const debuffs={};
     const active=(kind,...untils)=>{
       const until=Math.max(0,...untils.map(t=>t||0));

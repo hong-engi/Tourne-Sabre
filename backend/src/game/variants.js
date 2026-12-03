@@ -13,13 +13,17 @@ const VARIANTS={
   split:  {chance:.02,hp:1.3,xp:1,childR:.7,childHp:.35,childXp:.35,spread:26},
   shadow: {chance:.02,hp:1.2,xp:1.8,every:4000,hideMs:1200,hideSpeed:1.5},
   rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12},
-  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:1.15},
+  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:90,turnDeg:40},
+  // Rolled on its own, so effects that raise other variants' share never change it.
+  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:1.15,separate:true},
 };
 const KINDS=Object.keys(VARIANTS);
+const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
 // Types that already die into something, or whose body is the attack, would
 // fight the twist.
 const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag']);
 const NO_GOLD=new Set(['bomber']);
+const NO_SHIELD=new Set(['shellback','valveKnight']);
 const SERVER_KEYS=['variantNextAt','tearAt','tearX','tearY'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
 
@@ -29,15 +33,17 @@ function fits(kind,e){
   if (kind==='frenzy') return !!(bestiary.AI[e.type]||PLAIN_ATTACKERS.has(e.type));
   if (kind==='split') return !NO_SPLIT.has(e.type);
   if (kind==='golden') return !NO_GOLD.has(e.type);
+  if (kind==='shield') return !NO_SHIELD.has(e.type);
   return true;
 }
 
 const methods={
   rollVariant(e,now=this.lastTime??0){
     if (!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
+    if (this.random()<VARIANTS.golden.chance&&fits('golden',e)) return this.applyVariant(e,'golden',now);
     if (this.makeBig(e).big) return e;
     let roll=this.random();
-    for (const kind of KINDS) {
+    for (const kind of POOL) {
       roll-=VARIANTS[kind].chance;
       if (roll<0) return fits(kind,e)?this.applyVariant(e,kind,now):e;
     }
@@ -53,6 +59,7 @@ const methods={
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
     if (kind==='shadow'||kind==='rift') e.variantNextAt=now+v.every*.5+this.random()*(v.jitter||800);
     if (kind==='golden') {e.variantUntil=now+v.lifeMs;e.contact=0;}
+    if (kind==='shield') {e.shieldAngle=Math.round(this.random()*628)/100;e.shieldTurn=this.random()<.5?-1:1;}
     return e;
   },
   // Runs every tick before the enemy's own AI. Returns true when the variant
@@ -64,6 +71,10 @@ const methods={
       if (e.nextAttack>now) e.nextAttack=Math.max(now,e.nextAttack-bonus);
       if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
       if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
+      return false;
+    }
+    if (e.variant==='shield') {
+      e.shieldAngle=((e.shieldAngle||0)+e.shieldTurn*v.turnDeg*Math.PI/180*dt*(c.slow||1))%(Math.PI*2);
       return false;
     }
     if (e.variant==='shadow') {
@@ -107,6 +118,21 @@ const methods={
     }
     return false;
   },
+  // Shield: a slowly turning 90° front plate blocks hits from that side; the
+  // rest, and damage with no direction, lands reduced.
+  variantDamage(e,amount,info,now){
+    if (e.variant!=='shield'||!(amount>0)) return amount;
+    const v=VARIANTS.shield;
+    if (!(e.guardBrokenUntil>now)&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
+      const a=e.shieldAngle||0,dot=-(Math.cos(a)*info.nx+Math.sin(a)*info.ny);
+      if (dot>Math.cos(v.arcDeg/2*Math.PI/180)) {
+        info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;
+        if (this.batch21Guard) this.batch21Guard(e,this.hitBy,now);
+        return 0;
+      }
+    }
+    return Math.max(1,Math.round(amount*v.taken));
+  },
   variantSpeed(e,now){
     return e.variant==='shadow'&&e.hiddenUntil>now?VARIANTS.shadow.hideSpeed:1;
   },
@@ -148,4 +174,4 @@ function install(Arena,serverOnly,deps){
   Object.assign(Arena.prototype,methods);
   for (const k of SERVER_KEYS) serverOnly.add(k);
 }
-module.exports={install,VARIANTS,KINDS};
+module.exports={install,VARIANTS,KINDS,POOL};

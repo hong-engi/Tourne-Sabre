@@ -1956,6 +1956,7 @@ const VARIANT_FILTER={
   shadow:'grayscale(.7) brightness(.42) contrast(1.25)',
   rift:'saturate(1.7) hue-rotate(140deg) brightness(1.15)',
   golden:'sepia(1) saturate(3.2) hue-rotate(5deg) brightness(1.35)',
+  shield:'grayscale(.45) brightness(1.12) contrast(1.1)',
 };
 let variantOuter=null;
 const variantSeed=e=>{const n=Number(String(e.id).replace(/\D/g,''));return Number.isFinite(n)?n%97:0;};
@@ -2106,6 +2107,19 @@ function drawVariantFront(ctx,e,drawn,time,reduced){
         ctx.restore();
       }
       break;
+    case 'shield': {
+      const a=e.shieldAngle||0,half=Math.PI/4,R=Math.max(e.r,drawn*.8)+7,flash=!!e.blockFlash;
+      ctx.save();ctx.lineCap='butt';
+      ctx.strokeStyle='#1a2230';ctx.lineWidth=9;
+      ctx.beginPath();ctx.arc(0,0,R,a-half,a+half);ctx.stroke();
+      ctx.strokeStyle=flash?'#f4fbff':'#9fb2c4';ctx.lineWidth=6;
+      ctx.beginPath();ctx.arc(0,0,R,a-half,a+half);ctx.stroke();
+      ctx.strokeStyle=flash?'#ffffff':'#e2ecf4';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(0,0,R-2,a-half*.8,a);ctx.stroke();
+      for(const k of [-1,0,1]){const b=a+k*half*.6;pixel(ctx,Math.cos(b)*R,Math.sin(b)*R,3,flash?'#ffffff':'#d8b66a');}
+      ctx.restore();
+      break;
+    }
     case 'swift': {
       const sp=Math.hypot(e.vx||0,e.vy||0);
       if(reduced||sp<30)break;
