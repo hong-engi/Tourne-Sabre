@@ -1,8 +1,14 @@
 const bounds=require('./playerWeaponBounds.json');
-const weaponRows=Object.fromEntries(Object.entries(bounds).map(([type,{rectangles,handle}])=>[type,{
-  tip:Math.min(...rectangles.map(rect=>rect[1])),
-  hilt:Math.max(...rectangles.map(rect=>rect[3]),...handle.map(rect=>rect[3])),
-}]));
+// CommonJS shared with the backend: no array destructuring, spread or for-of,
+// or the production build injects ESM helpers and module.exports throws (blank page).
+const weaponRows={};
+Object.keys(bounds).forEach(type=>{
+  const {rectangles,handle}=bounds[type];
+  let tip=Infinity,hilt=-Infinity;
+  rectangles.forEach(rect=>{tip=Math.min(tip,rect[1]);hilt=Math.max(hilt,rect[3]);});
+  handle.forEach(rect=>{hilt=Math.max(hilt,rect[3]);});
+  weaponRows[type]={tip,hilt};
+});
 
 function mainWeaponType(rps) {
   return rps===0?'hammer':rps===1?'greatsword':'sabre';
@@ -25,7 +31,7 @@ function playerWeaponType(id,pose,r,own,rps) {
 }
 
 function playerWeaponFrame(type,width,height) {
-  const [w,h]=bounds[type].size;
+  const w=bounds[type].size[0],h=bounds[type].size[1];
   let scale=height/h;
   if (type==='sabre'||type==='boomerang') scale=Math.min(scale,width/w);
   if (type==='shieldSatellite'||type==='shuriken') scale=Math.min(height,width*2)/Math.max(w,h);
@@ -47,7 +53,7 @@ function preparePlayerWeapon(pose,origin,r,type,includeHandle=false) {
     const {rectangles,handle,size}=bounds[type],frame=playerWeaponFrame(type,pose.sw_w,pose.sw_h);
     const sx=frame.width/size[0],sy=frame.height/size[1],originX=-frame.width/2,originY=center-frame.height/2;
     const mask=includeHandle?rectangles.concat(handle):rectangles;
-    for(const [x0,y0,x1,y1] of mask) add(originX+x0*sx,originY+y0*sy,originX+x1*sx,originY+y1*sy);
+    for(let i=0;i<mask.length;i++){const m=mask[i];add(originX+m[0]*sx,originY+m[1]*sy,originX+m[2]*sx,originY+m[3]*sy);}
     tipY=center+frame.tip;hiltY=center+frame.hilt;
   } else {
     add(-pose.sw_w/2,center-pose.sw_h/2,pose.sw_w/2,center+pose.sw_h/2);

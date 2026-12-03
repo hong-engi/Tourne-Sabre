@@ -1,14 +1,16 @@
 const bounds=require('./enemyWeaponBounds.json');
 
+// CommonJS shared with the backend: no array destructuring, spread or for-of,
+// or the production build injects ESM helpers and module.exports throws (blank page).
 function weaponSpriteWidth(type,width,length) {
-  const [w,h]=bounds[type].size;
-  return Math.min(width,length*w/h);
+  const size=bounds[type].size;
+  return Math.min(width,length*size[0]/size[1]);
 }
 
 function localBladeRects(type,width,length,radius) {
   const art=bounds[type],drawWidth=weaponSpriteWidth(type,width,length);
   const sx=drawWidth/art.size[0],sy=length/art.size[1],top=-radius-length/2;
-  return art.rectangles.map(([left,first,right,last])=>[left*sx-drawWidth/2,top+first*sy,(right-left)*sx,(last-first)*sy]);
+  return art.rectangles.map(r=>[r[0]*sx-drawWidth/2,top+r[1]*sy,(r[2]-r[0])*sx,(r[3]-r[1])*sy]);
 }
 
 function orbitalBladePose(type,enemy,sword,offset=0) {
@@ -56,7 +58,8 @@ function bladeTouches(pose,x,y,r,travel=0) {
   const sx=drawWidth/art.size[0],sy=length/art.size[1];
   const top=-radius-length/2;
   if (Math.abs(localX)>drawWidth/2+r||localY<top+Math.min(0,travel)-r||localY>top+length+Math.max(0,travel)+r) return false;
-  for (const [left,first,right,last] of art.rectangles) {
+  for (let i=0;i<art.rectangles.length;i++) {
+    const rect=art.rectangles[i],left=rect[0],first=rect[1],right=rect[2],last=rect[3];
     const gapX=Math.max(0,left*sx-drawWidth/2-localX,localX-(right*sx-drawWidth/2));
     const gapY=Math.max(0,top+first*sy+Math.min(0,travel)-localY,localY-(top+last*sy+Math.max(0,travel)));
     if (gapX*gapX+gapY*gapY<=r*r) return true;
@@ -78,7 +81,8 @@ function bladeTouchesSword(pose,weapon) {
     const midX=(rects[i]+rects[i+2])/2,midY=(rects[i+1]+rects[i+3])/2;
     const halfW=(rects[i+2]-rects[i])/2,halfH=(rects[i+3]-rects[i+1])/2;
     const centerX=x+cos*midX-sin*midY,centerY=y+sin*midX+cos*midY;
-    for (const [left,top,width,height] of target) {
+    for (let j=0;j<target.length;j++) {
+      const left=target[j][0],top=target[j][1],width=target[j][2],height=target[j][3];
       const boxW=width/2,boxH=height/2;
       const ox=centerX-left-boxW,oy=centerY-top-boxH;
       if (Math.abs(ox)<=boxW+halfW*cAbs+halfH*sAbs&&Math.abs(oy)<=boxH+halfW*sAbs+halfH*cAbs&&

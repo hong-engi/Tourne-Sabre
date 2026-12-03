@@ -110,6 +110,8 @@ Render는 `main`이 아니라 `release` 브랜치에서 배포한다(`render.yam
 
 - 사용자가 **"배포해줘"**라고 하면 최신 `main`을 `release`에 푸시한다: `git fetch origin main && git push origin origin/main:release`.
 - 사용자 요청 없이는 `release` 브랜치를 절대 건드리지 않는다.
+- **배포 사이트: https://tourne-sabre-sg.onrender.com/** — 배포 뒤나 사용자가 "접속이 안 된다"·"서버가 죽었다"·"배포판에서 멈춘다"고 하면 추측하지 말고 내장 브라우저로 직접 들어가 확인한다(별도 허락 불필요). 순서: ① 페이지를 열어 콘솔 오류와 로비 화면이 뜨는지 확인 ② `/healthz` 응답 확인 ③ 서빙 중인 번들(`static/js/main.*.js`)의 `last-modified`가 최신 `release` 커밋 이후인지 확인(이전이면 배포 실패로 옛 버전이 떠 있는 것). 서버는 정상인데 빈 화면이면 대개 CommonJS 공유 모듈에 Babel 헬퍼가 들어간 것이다(아래 참고).
+- `frontend/src`의 CommonJS 모듈(`module.exports`, 백엔드·도구와 공유)에는 배열 구조 분해, 전개(`...`), `for...of`를 쓰지 않는다. 프로덕션 빌드가 헬퍼 import를 넣어 ES 모듈로 바뀌고 `module.exports` 대입이 터져 배포판이 빈 화면이 된다(`shared-modules.test.js`가 모든 CommonJS 모듈을 검사). 백엔드가 새로 require하는 `frontend/src` 파일은 Dockerfile이 `*.js`/`*.json`을 통째로 복사하므로 따로 추가할 필요는 없지만, 하위 폴더에 두면 이미지에 빠진다.
 
 History uses short, informal subjects such as `kill added`; no strict convention is established. Write descriptive subjects. PRs should explain behavior changes, link relevant issues, list validation performed, and include screenshots for UI changes.
 
