@@ -477,11 +477,6 @@ const methods={
       const v=V.dashFlame;
       add({shape:'line',at:'origin',len:Math.round(def('dash').distance*mod.momentum),w:v.width,every:v.intervalMs,ticks:Math.max(1,Math.round(v.durationMs/v.intervalMs)),delay:def('dash').duration,power:v.power,last:v.durationMs,tag:'flame'});
     }
-    if (skill==='twinBlade'&&own.twinCross) {
-      const v=V.twinCross,z=add({shape:'circle',at:'self',r:v.radius,delay:def('twinBlade').duration,power:v.power,tag:'cross'});
-      if (z) z.followOwner=true;
-    }
-    if (skill==='twinBlade'&&own.twinCrossBlast) sk.twinBlastUntil=now+def('twinBlade').duration;
     if (skill==='turret') {
       const turretPos=own.throwTurret&&ctx.origin?ctx.origin:ctx.pos;
       const endless=own.endlessTurret||own.turretLegion;
@@ -577,7 +572,7 @@ const methods={
         this.damageEnemy(e,Math.max(1,Math.round(base*v.crossPower)),id,{flags:{aug:'reverseTwin',shock:true,fromX:e.x,fromY:e.y}},now);
       }
     }
-    if (own.twinCrossBlast&&(blade==='twin'||main)&&now<(sk.twinBlastUntil||0)) {
+    if (own.twinCrossBlast&&(blade==='twin'||main)&&sk.twinOn) {
       const v=V.twinCrossBlast,t=e.twinHit||(e.twinHit={});
       t[blade==='twin'?'twin':'main']=now;
       if (t.twin&&t.main&&Math.abs(t.twin-t.main)<=v.windowMs&&now>=(t.blastAt||0)) {
@@ -3207,7 +3202,7 @@ const methods={
     if (kind==='reverseTwin') return own.reverseTwin&&slot<V.reverseTwin.count?V.reverseTwin.power:0;
     if (kind==='lingerTwin') return own.lingeringTwin?V.lingeringTwin.power:0;
     if (kind==='growTwin') return own.growingTwinBlades&&slot<V.growingTwinBlades.max?V.growingTwinBlades.power:0;
-    if (kind==='myriad') return own.myriadBladeDance&&slot<V.myriadBladeDance.maxExtra?V.myriadBladeDance.power:0;
+    if (kind==='myriad') return own.myriadBladeDance?V.myriadBladeDance.power:0;
     if (kind==='planet') return own.planetSystem&&slot<V.planetSystem.planets?V.planetSystem.planetPower:0;
     if (kind==='moon') return own.planetSystem&&slot<V.planetSystem.planets*V.planetSystem.moons?V.planetSystem.moonPower:0;
     if (BLADE_OWNER[kind]) return own[BLADE_OWNER[kind]]?SK_BLADES[kind].power:0;

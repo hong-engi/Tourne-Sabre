@@ -4,7 +4,6 @@ const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const SERVER_KEYS=['shadowAt'];
 const SKILL_IDS=new Set(rules.SKILLS.map(s=>s.id));
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
-const twinMs=mod=>Math.max(rules.SKILLS.find(s=>s.id==='twinBlade').duration,mod.own.bladeDanceCycle?V.bladeDanceCycle.durationMs:0,mod.own.myriadBladeDance?V.myriadBladeDance.durationMs:0);
 
 const methods={
   // 그림자 쌍검: a main-blade hit arms the enemy; the twin blade landing inside the window crits for sure and is consumed.
@@ -16,6 +15,26 @@ const methods={
     delete marks[id];
     return true;
   },
+  // The client reports when 쌍검 is out, so its end follows 칼춤 extensions, 검무 순환 and 시간 분열 without re-deriving them here.
+  batch23TwinEdge(player,id,mod,state,blades,now){
+    const own=mod.own;
+    if (!own.twinCross&&!own.twinCrossBlast&&!own.twinOrbitDetour) return;
+    const sk=this.sk(state),main=blades.get('main')||[];
+    const on=main.some(p=>p&&p.skillState&&p.skillState.twin);
+    const was=!!sk.twinOn;
+    sk.twinOn=on;
+    if (!was||on||!(player.hp>0)) return;
+    if (own.twinCross) {
+      const v=V.twinCross,c=this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},0,-1);
+      this.addZone(c,'twinBlade',{shape:'circle',at:'self',r:v.radius,power:v.power,tag:'cross'});
+    }
+    if (own.twinOrbitDetour) {
+      const v=V.twinOrbitDetour,h=sk.heading||{x:0,y:-1},lim=rules.worldLimit(this.mode)-40;
+      const at={x:Math.max(-lim,Math.min(lim,player.x+h.x*v.dist)),y:Math.max(-lim,Math.min(lim,player.y+h.y*v.dist))};
+      const c=this.ctxAt(player,id,sk,mod,now,at,h.x,h.y);
+      this.addZone(c,'twinOrbitDetour',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),power:v.power,last:v.durationMs,tag:'detour'},{aug:true});
+    }
+  },
   // 귀환 일격: the bonus carried over from the last throw, spent over the next hits of the other blades.
   batch23Return(state){
     const sk=this.sk(state),r=sk.returnStrike;
@@ -24,6 +43,7 @@ const methods={
     return 1+r.bonus;
   },
   batch23Attack(player,id,mod,state,blades,now){
+    this.batch23TwinEdge(player,id,mod,state,blades,now);
     if (!mod.own.returnStrike) return;
     const sk=this.sk(state);
     if (blades.get('boomerang')) {sk.rsSeen=now;return;}
@@ -52,17 +72,6 @@ const methods={
   batch23Tail(ctx,skill){
     const {mod,sk,now,id}=ctx,own=mod.own;
     if (ctx.source) return;
-    if (skill==='twinBlade'&&own.twinOrbitDetour) {
-      const v=V.twinOrbitDetour;
-      (sk.later||(sk.later=[])).push({at:now+twinMs(mod),run:t=>{
-        const p=this.playerInfo.get(id);
-        if (!p||!(p.hp>0)) return;
-        const m=modifiers(p.augments),s=this.sk(this.combatState(id,p.lv||1)),h=s.heading||{x:0,y:-1},lim=rules.worldLimit(this.mode)-40;
-        const at={x:Math.max(-lim,Math.min(lim,p.x+h.x*v.dist)),y:Math.max(-lim,Math.min(lim,p.y+h.y*v.dist))};
-        const c=this.ctxAt(p,id,s,m,t,at,h.x,h.y);
-        this.addZone(c,'twinOrbitDetour',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),power:v.power,last:v.durationMs,tag:'detour'},{aug:true});
-      }});
-    }
     if (skill!=='turret') return;
     if (own.throwTurret) {
       const v=V.throwTurret;

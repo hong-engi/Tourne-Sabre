@@ -626,7 +626,7 @@ const GAMBLER_HIDDEN_ID = '__gambler_hidden__';
 const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
 // Cards that only made sense with QWER keys or skill charges. Kept for old
 // runs and the Lab, never offered.
-const RETIRED = new Set(['twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming']);
+const RETIRED = new Set(['twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge']);
 AUGMENTS.push(
   {id:'skillSlots6',tree:'skill',name:'여섯 갈래 검술',tier:'prismatic',vals:{cap:6},description:'스킬을 최대 6개까지 얻을 수 있습니다.'},
   {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'스킬을 최대 8개까지 얻을 수 있습니다.'},
@@ -740,6 +740,7 @@ function available(a,owned,loadout) {
     if (count<(a.vals?.minOwned||10)) return false;
   }
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
+  if (a.conflicts && a.conflicts.some(id=>(owned||[]).includes(id))) return false;
   if (a.needsAugment && ![].concat(a.needsAugment).some(id=>(owned||[]).includes(id))&&!(a.orKit||[]).some(id=>kit.includes(id))) return false;
   if (a.needsAll && !a.needsAll.every(id=>(owned||[]).includes(id))) return false;
   if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;

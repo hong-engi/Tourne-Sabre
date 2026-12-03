@@ -1160,8 +1160,9 @@ export function updateWeapon(player,now,dt) {
   }
   if (own.lingeringTwin) {
     const v=V.lingeringTwin,h=player.sw_h*v.size;
-    if (s.wasTwin&&!twin) s.lingerUntil=now+v.durationMs;
-    if (now<(s.lingerUntil||0)) around.push({blade:'sk-lingerTwin-0',sw_r:player.sw_r-(player.sw_h-h)/2,sw_w:player.sw_w*v.size,sw_h:h,power:v.power});
+    // With 궤도 이탈 the same blade first flies off, then comes back to linger.
+    if (s.wasTwin&&!twin) {s.lingerFrom=now+(own.twinOrbitDetour?V.twinOrbitDetour.durationMs:0);s.lingerUntil=s.lingerFrom+v.durationMs;}
+    if (now>=(s.lingerFrom||0)&&now<(s.lingerUntil||0)) around.push({blade:'sk-lingerTwin-0',sw_r:player.sw_r-(player.sw_h-h)/2,sw_w:player.sw_w*v.size,sw_h:h,power:v.power});
   }
   s.wasTwin=twin;
   if (own.growingTwinBlades) {
@@ -1169,7 +1170,8 @@ export function updateWeapon(player,now,dt) {
     s.growTwin.forEach((until,i)=>around.push({blade:`sk-growTwin-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.growingTwinBlades.power}));
   }
   if (twin&&own.myriadBladeDance) {
-    const v=V.myriadBladeDance,total=1+around.length+free.length+(specialTwin||own.xR01?1:0),n=Math.min(v.maxExtra,Math.round(total*(v.mult-1)));
+    // Every sword counts, including the ones pushed after this point (twin variants, mirror, guard, guardians).
+    const v=V.myriadBladeDance,total=1+around.length+free.length+(specialTwin||own.xR01?1:0)+(own.mirrorSatellite?1:0)+(own.guardSword?1:0)+(mod.guardians?2:0),n=Math.round(total*(v.mult-1));
     for (let i=0;i<n;i++) around.push({blade:`sk-myriad-${i}`,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:v.power});
   }
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
