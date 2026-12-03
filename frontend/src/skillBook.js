@@ -40,8 +40,6 @@ const NEW_SKILLS = [
     fx:[{t:'wall',off:120,len:240,ms:3000,power:.8,push:620}]},
 ];
 const NEW_SPELLS = [
-  {id:'mirrorShield',code:'W07',line:'D',name:'거울 방패',cooldown:13000,duration:2000,description:'2초 동안 내 주변으로 날아오는 적의 투사체를 최대 4개까지 지워 줍니다.',
-    fx:[{t:'shots',r:120,ms:2000,max:4}]},
   {id:'bladeVeil',code:'W03',line:'D',name:'검막',cooldown:12000,duration:4000,description:'4초 동안 {hp=18%} 피해를 대신 막아 주는 {shield=}을 두르고, 그동안 검이 {spin=15%} 빨리 돕니다. {shield}가 깨질 때 남는 초과 피해는 체력으로 넘어오지 않습니다.',
     spin:[1.15,4000],fx:[{t:'shield',pct:.18,ms:4000,src:'veil'}]},
   {id:'decoy',code:'D04',line:'D',name:'인형 소환',cooldown:20000,duration:0,description:'내 최대 {hp=×3}를 가지는 인형을 세웁니다. 주변 적은 해당 인형을 대신 공격합니다.',fx:[{t:'decoy',r:300,hp:3}]},
@@ -87,7 +85,6 @@ const EXCLUSIVE = [
   X('W01','거인의 뒷날','gold','거대 검을 쓰는 동안 반대편에 본체 {len=70%}인 검이 생겨 {atk=150%} 피해를 줍니다.\n{cd=-5%}',{vals:{cooldownCut:.05,length:.7,offset:.35,power:1.5}}),
   X('W02','완벽한 박자','gold','받아치기의 반격이 주변에 {atk=150%} 피해를 줍니다. 맞은 적은 1초 동안 {slow=×0.6}로 느려집니다.\n{cd=-10%}',{patch:{setT:{parry:{power:1.5,r:230,slow:[.6,1000]}},cooldownCut:.1}}),
   X('W03','깨지는 칼집','silver','검막 {shield}이 깨지거나 사라지면 파편 3개가 터져 주변 적에게 {atk=50%} 피해를 주고 크게 밀쳐냅니다.\n{cd=-5%}',{vals:{targets:3,length:200,width:60,power:.5,push:1100},patch:{cooldownCut:.05}}),
-  X('W07','오목 거울','prismatic','거울 방패가 더 넓어지고 3초 동안 투사체를 계속 막습니다. 막은 투사체는 가까운 적에게 {atk=200%} 피해로 되돌아갑니다.\n{cd=-15%}',{vals:{speed:1.5,minSpeed:450,range:700,damage:2,flightMs:2000},patch:{setT:{shots:{r:180,ms:3000,max:99,tag:'concaveMirror'}},cooldownCut:.15}}),
   X('W08','불타는 검벽','gold','검벽에 닿은 적은 3초 동안 매초 {atk=30%}에 해당하는 화상 피해를 받습니다.\n{cd=-10%}',{vals:{burn:.3,burnMs:3000},patch:{cooldownCut:.1}}),
   X('E02','급정거','gold','돌진 베기 동안 검이 {len=×1.2} 길어집니다. 넓어진 베기 범위에 {atk=50%} 피해를 주고, 맞은 적은 1초 동안 {slow=×0.6}로 느려집니다.\n{cd=-5%}',{vals:{cooldownCut:.05,length:240,spread:160,delayMs:120,power:.5,slow:.6,slowMs:1000,lengthScale:1.2}}),
   X('R01','엇박 쌍검','gold','쌍검의 추가 검이 본체 검과 반대 방향으로 돕니다. 적마다 추가 검의 첫 적중이 {atk=×1.5} 피해를 줍니다.\n{cd=-5%}',{vals:{cooldownCut:.05,firstHit:1.5}}),

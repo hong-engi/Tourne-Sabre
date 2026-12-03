@@ -281,7 +281,6 @@ const methods={
     if (f.t==='cost') {sk.hpCost=(sk.hpCost||0)+Math.floor((player.hp||0)*f.pct);return;}
     if (f.t==='shots') {
       const guard={r:f.r,until:now+f.ms,left:f.max,skill};sk.shots.push(guard);
-      if(skill==='mirrorShield')guard.zone=this.addZone(ctx,skill,{shape:'circle',at:'self',follow:true,r:f.r,power:0,last:f.ms,tag:f.tag});
       return;
     }
     if (f.t==='wall'&&ctx.mod.own.swordWallPrison) {
@@ -1427,7 +1426,7 @@ const methods={
       if (n>0) this.boom(d.owner,'tauntFlag',d,v.blastRadius,Math.min(v.cap,n*v.power),now);
     }
     this.decoys=this.decoys.filter(d=>now<d.until);
-    // Personal projectile guards (W07, X-W12) and R11 slow-time.
+    // Personal projectile guards (X-W12, 거울 방패) and R11 slow-time.
     for (const p of players) {
       const id=String(p._id),state=this.attackState.get(id);if (!state||!state.sk) continue;
       const sk=state.sk,mod=modifiers(p.augments);
@@ -1436,14 +1435,7 @@ const methods={
         for (const s of this.projectiles) {
           if (g.left<=0||s.owner!=='enemy'||s.until<=now||Math.hypot(s.x-p.x,s.y-p.y)>g.r+(s.r||8)) continue;
           g.left--;
-          if (mod.own.xW07&&g.skill==='mirrorShield') {
-            const t=this.enemies.filter(e=>e.hp>0).sort((a,b)=>near(a,s)-near(b,s))[0];
-            const spd=Math.max(V.xW07.minSpeed,Math.hypot(s.vx||0,s.vy||0)*V.xW07.speed);
-            let vx=-(s.vx||0)*V.xW07.speed,vy=-(s.vy||0)*V.xW07.speed;
-            if (t&&near(t,s)<V.xW07.range) {const d=near(t,s)||1;vx=(t.x-s.x)/d*spd;vy=(t.y-s.y)/d*spd;}
-            Object.assign(s,{owner:'player',sourceId:id,vx,vy,damage:Math.round(this.skillBase(p,mod,sk,now)*V.xW07.damage),until:now+V.xW07.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
-            this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-          } else if (g.reflect) {
+          if (g.reflect) {
             this.batch26Reflect(s,id,p,sk,mod,now);
           } else {
             if (g.prisonZone&&g.prisonZone.prisonBank&&g.prisonZone.prisonBank.length<V.wallBank.max) g.prisonZone.prisonBank.push(1);
@@ -1452,6 +1444,7 @@ const methods={
           }
         }
       }
+      if (mod.own.mirrorGuard) this.mirrorGuardTick(p,id,sk,mod,now);
       for(const g of sk.shots)if(g.zone&&(g.left<=0||now>=g.until))g.zone.until=now;
       sk.shots=sk.shots.filter(g=>now<g.until&&g.left>0);
       this.periodicAugments(p,id,sk,mod,now);
@@ -1540,11 +1533,12 @@ const methods={
           power*=1+prev*V.needleFocus.damagePerHit;
           e.needleFocusStacks=prev+1;
         }
-        const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?V.weakSpot.damage:1)));
+        const zoneCrit=!!(z.crit&&mod&&!mod.own.steadyDeal);
+        const amount=Math.max(1,Math.round(z.base*power*(e.exposedUntil>now?V.weakSpot.damage:1)*(zoneCrit?mod.critDamage:1)));
         const preHp=e.hp;
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,preHp);
         const fireFlag=!!(z.fire||z.tag==='flame'||z.tag==='scorch'||z.tag==='ember'||z.skill==='synSolarPillar');
-        const dealtAmt=this.damageEnemy(e,amount,z.owner,{flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
+        const dealtAmt=this.damageEnemy(e,amount,z.owner,{...(zoneCrit?{critRolled:true}:{}),flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},zoneCrit?{crit:true}:{},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
         if (z.goldDrop&&dealtAmt>0&&(z.goldDropped||0)<z.goldDrop.max) {
           z.goldDropped=(z.goldDropped||0)+1;
           this.reward(z.owner).drops.push({id:`wb-${++this.sequence}`,x:e.x,y:e.y,xp:z.goldDrop.xp});
@@ -2788,6 +2782,31 @@ const methods={
       od.buff.dmg=od.stacks*v.damage;
     }
   },
+  // 거울 방패: charges block shots at the body and send them back; 오목 거울 adds charges and aims at the nearest enemy.
+  mirrorGuardTick(p,id,sk,mod,now){
+    const v=V.mirrorGuard,cv=mod.own.concaveMirror?V.concaveMirror:null,max=cv?cv.charges:v.charges,regen=cv?cv.regenMs:v.regenMs;
+    const m=sk.mirrorGuard||(sk.mirrorGuard={n:max,nextAt:0});
+    while (m.n<max&&m.nextAt&&now>=m.nextAt) {m.n++;m.nextAt=m.n<max?m.nextAt+regen:0;}
+    if (m.n>max) m.n=max;
+    if (m.n<=0) return;
+    const reach=(p.r||25)+v.radius;
+    let blocked=false;
+    for (const s of this.projectiles) {
+      if (m.n<=0) break;
+      if (s.owner!=='enemy'||s.until<=now||s.unblockable||s.magnet||Math.hypot(s.x-p.x,s.y-p.y)>reach+(s.r||8)) continue;
+      m.n--;if (!m.nextAt) m.nextAt=now+regen;
+      const alive=e=>e&&e.hp>0&&!e.part,src=this.byId(s.sourceId);
+      const t=cv?this.enemies.filter(e=>alive(e)&&near(e,s)<cv.range).sort((a,b)=>near(a,s)-near(b,s))[0]
+        :alive(src)?src:this.enemies.filter(alive).sort((a,b)=>near(a,s)-near(b,s))[0];
+      const spd=cv?Math.max(cv.minSpeed,Math.hypot(s.vx||0,s.vy||0)*cv.speed):v.speed;
+      let dx=t?t.x-s.x:-(s.vx||0),dy=t?t.y-s.y:-(s.vy||0);const d=Math.hypot(dx,dy)||1;
+      Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*spd,vy:dy/d*spd,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*(cv?cv.power:v.power))),until:now+(cv?cv.flightMs:v.flightMs),
+        hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+      this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+      blocked=true;
+    }
+    if (blocked) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'mirrorShield',shape:'circle',x:p.x,y:p.y,r:reach,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+350,power:0,base:0,hitIds:new Set(),aug:true,tag:cv?'concaveMirror':undefined});
+  },
   // 자석 인간: enemy shots near the knight orbit it for a moment, then fly at the nearest enemy.
   magnetTick(p,id,sk,now){
     const v=V.magnetMan;
@@ -2805,7 +2824,7 @@ const methods={
         const mod=modifiers(p.augments),target=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,s)<1200).sort((a,b)=>near(a,s)-near(b,s))[0];
         if (!target) {s.magnet=null;this.clearShot(s,id,now);continue;}
         const d=near(target,s)||1;
-        Object.assign(s,{owner:'player',sourceId:id,magnet:null,frozenUntil:0,vx:(target.x-s.x)/d*v.speed,vy:(target.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*v.power)),until:now+v.flightMs,hitIds:[],crit:false});
+        Object.assign(s,{owner:'player',sourceId:id,magnet:null,frozenUntil:0,vx:(target.x-s.x)/d*v.speed,vy:(target.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*v.power)),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
         continue;
       }
@@ -3036,7 +3055,7 @@ const methods={
     if (!t) return;
     const d=near(t,s)||1;
     Object.assign(s,{owner:'player',sourceId:id,vx:(t.x-s.x)/d*v.speed,vy:(t.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(owner,mod,this.sk(this.combatState(id,owner.lv||1)),now)*v.power)),
-      until:now+v.flightMs,hitIds:[],crit:false,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+      until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
   },
   mirrorShot(s){

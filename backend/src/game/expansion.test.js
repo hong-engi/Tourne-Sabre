@@ -160,7 +160,7 @@ test('xQ01 cuts reverse cooldown by 7.5%',()=>{
  assert.equal(a.zones.some(z=>z.tag==='afterSpin'),false);
 });
 
-test('lab feedback batch: crossScar aim, xQ05/xQ07/xQ08/xQ10, xW01/xW02/xW03/xW07/xW08, xR01, bladeVeil',()=>{
+test('lab feedback batch: crossScar aim, xQ05/xQ07/xQ08/xQ10, xW01/xW02/xW03/xW08, xR01, bladeVeil',()=>{
  const a=arena(),p=pl(['crossScar','needleRain','iaido','sawThrow'],['xQ05','xQ07','xQ08','xQ10']);
  const target=foe(a,p,200,200,2000);target.fixed=true;
  a.attack({...p,bursts:[cast('crossScar')]},1000);
@@ -169,7 +169,7 @@ test('lab feedback batch: crossScar aim, xQ05/xQ07/xQ08/xQ10, xW01/xW02/xW03/xW0
  a.attack({...p,bursts:[cast('iaido',{dx:1,dy:1})]},2000);
  a.step([p],2650);
  assert.ok(a.zones.some(z=>z.skill==='iaido'&&z.sheath),'xQ08 auto-sheaths on hit');
- const b=arena(),q=pl(['swordWall','parryStance','reverse','giant'],['xW01','xW03','xW07','xW08'],['mirrorShield','bladeVeil']);
+ const b=arena(),q=pl(['swordWall','parryStance','reverse','giant'],['xW01','xW03','xW08'],['blink','bladeVeil']);
  q.hp=100;q.hpmax=100;q.shield=18;q.shieldUntil=5000;
  b.attack({...q,bursts:[cast('bladeVeil')]},1000);
  const inc=b.shapeIncoming([q],[{id:'p',amount:90,source:'x'}],1100);
@@ -316,16 +316,28 @@ test('endlessDance refunds 1s from all equipped QWER skills',()=>{
  assert.equal(sk.castAt.giant,500,'server castAt shifted by 1s');
  assert.equal(sk.castAt.accel,1000,'server castAt shifted by 1s');
 });
-test('xW07 reflects 200% damage with -15% cooldown and no heal',()=>{
- const spec=rules.specFor('mirrorShield',['xW07']);
- assert.equal(spec.cooldown,Math.round(13000*.85));
- const a=arena(),p=pl(['reverse','giant','accel','thrust'],['xW07'],['mirrorShield','heal']);
+test('mirrorGuard spends a charge to send a shot back; concaveMirror aims it for 200%',()=>{
+ const a=arena(),p=pl(['reverse','giant','accel','thrust'],['mirrorGuard']);
  const e=foe(a,p,200,0);e.fixed=true;
- a.attack({...p,bursts:[cast('mirrorShield')]},1000);
+ a.attack(p,1000);
  const s=a.addShot(e,{kind:'orb',x:60,y:0,vx:-100,vy:0,r:8,damage:10,until:5000});
  a.step([p],1050);
- assert.equal(s.owner,'player');assert.equal(s.damage,20,'200% of base 10');
- assert.equal(a.attack(p,1100).heal,0,'no heal on reflect');
+ const base=a.skillBase(p,rules.modifiers(p.augments),a.sk(a.combatState('p',1)),1050);
+ assert.equal(s.owner,'player');assert.equal(s.damage,Math.round(base*.6));
+ assert.equal(a.attackState.get('p').sk.mirrorGuard.n,2);
+ const b=arena(),q=pl(['reverse','giant','accel','thrust'],['mirrorGuard','concaveMirror']);
+ const f=foe(b,q,200,0);f.fixed=true;
+ b.attack(q,1000);
+ const t=b.addShot(f,{kind:'orb',x:60,y:0,vx:-100,vy:0,r:8,damage:10,until:5000});
+ b.step([q],1050);
+ assert.equal(t.damage,Math.round(b.skillBase(q,rules.modifiers(q.augments),b.sk(b.combatState('p',1)),1050)*2));
+ assert.equal(b.attackState.get('p').sk.mirrorGuard.n,4);
+});
+test('deadlyReflect is offered with any reflect augment or the blink spell',()=>{
+ const dr=rules.AUGMENTS.find(x=>x.id==='deadlyReflect');
+ assert.equal(rules.available(dr,['shotTreason'],{skills:[],spells:['heal','ghost']}),true);
+ assert.equal(rules.available(dr,[],{skills:[],spells:['blink','heal']}),true);
+ assert.equal(rules.available(dr,[],{skills:[],spells:['heal','ghost']}),false);
 });
 test('healToHarm grants 140% damage for 2s on non-vampire heal only, with no 5s ICD',()=>{
  const a=arena(),p=pl(['reverse','giant','accel','thrust'],['healToHarm','vampire'],['blink','heal']);

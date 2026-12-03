@@ -1035,7 +1035,9 @@ class EnemyArena {
     if (target) {
       const owner=shot.sourceId&&this.playerInfo.get(shot.sourceId),omod=owner&&modifiers(owner.augments);
       const marked=omod?.synergy?.summoner>=6&&target.commandMarkUntil>now&&target.commandMarkBy===shot.sourceId?1.35:1;
-      this.damageEnemy(target,Math.max(1,Math.round(shot.damage*marked)),shot.sourceId,shot.aug?{flags:{aug:shot.aug}}:{},now);
+      const crit=shot.crit&&omod&&!omod.own.steadyDeal;
+      const info=crit?{critRolled:true,flags:{...(shot.aug?{aug:shot.aug}:{}),crit:true}}:shot.aug?{flags:{aug:shot.aug}}:{};
+      this.damageEnemy(target,Math.max(1,Math.round(shot.damage*marked*(crit?omod.critDamage:1))),shot.sourceId,info,now);
       shot.until=0;
     } else {shot.x+=dx;shot.y+=dy;}
   }
@@ -2541,9 +2543,9 @@ class EnemyArena {
           else this.popOrb(state,orbs,orb,now);
           break;
         }
-        if (whirling&&!sturdy) {this.batch30Reflect(s,id,base,now);continue;}
+        if (whirling&&!sturdy) {this.batch30Reflect(s,id,base,now,mod);continue;}
         if (windbreak&&!sturdy) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
-        if (orb<0&&mod.own.reflexSplit&&!sturdy) {this.reflexShot(s,id,base,now);if (mod.own.bladeCloneBug||mod.own.shotAbsorbBlade) this.shotCut(state,mod);continue;}
+        if (orb<0&&mod.own.reflexSplit&&!sturdy) {this.reflexShot(s,id,base,now,mod);if (mod.own.bladeCloneBug||mod.own.shotAbsorbBlade) this.shotCut(state,mod);continue;}
         if (s.swattable&&!mod.parry&&!mod.own.shards) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});if (orb<0&&(mod.own.bladeCloneBug||mod.own.shotAbsorbBlade)) this.shotCut(state,mod);continue;}
         if (mod.own.shards) this.shatterShot(s,id,base,now);
         if (mod.parry&&!sturdy) {this.swatShot(s,id,player,mod,base,now);if (orb<0&&(mod.own.bladeCloneBug||mod.own.shotAbsorbBlade)) this.shotCut(state,mod);}
@@ -2628,7 +2630,7 @@ class EnemyArena {
     }
   }
   // 반사 신경 1000%: a shot cut by the sword splits into fast shots that fly back at its shooter.
-  reflexShot(s,id,base,now) {
+  reflexShot(s,id,base,now,mod) {
     const v=V.reflexSplit,from=this.byId(s.sourceId)||this.enemies.filter(e=>e.hp>0)
       .sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y))[0];
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
@@ -2637,7 +2639,7 @@ class EnemyArena {
     for (let i=0;i<v.count;i++) {
       const t=a+(i-(v.count-1)/2)*v.spread;
       this.projectiles.push({id:`s-${++this.sequence}`,owner:'player',sourceId:id,kind:'guardianOrb',x:s.x,y:s.y,vx:Math.cos(t)*v.speed,vy:Math.sin(t)*v.speed,r:10,
-        damage:Math.max(1,Math.round(base*v.power)),until:now+v.flightMs,aug:'reflexSplit'});
+        damage:Math.max(1,Math.round(base*v.power)),until:now+v.flightMs,aug:'reflexSplit',crit:!!mod?.own.deadlyReflect});
     }
   }
   // 핵폭발 연쇄: a kill blows up; a blast that kills sets off a bigger one, a few times over.

@@ -720,7 +720,7 @@ const SYNERGY_TAGS = {
     'miniShield', 'oathReflect', 'duelArena', 'mirrorShard', 'shockAbsorb',
     'eraserSword', 'reflexSplit', 'magnetMan', 'spaceDefense', 'shotBetrayal',
     'dimShield', 'allIn', 'wallCitadel', 'xW02', 'xW03',
-    'xW07', 'xF02', 'wallBank', 'parryDash', 'swordWallPrison',
+    'mirrorGuard', 'concaveMirror', 'xF02', 'wallBank', 'parryDash', 'swordWallPrison',
     'parryPro', 'barrierReflector', 'frostMail', 'sheath', 'toughen',
     'glance', 'shards', 'thornCloak', 'sanctuary', 'fortress',
     'revengeBlade', 'grudge', 'anchorWeight', 'magicalGirl', 'shieldSatellite',

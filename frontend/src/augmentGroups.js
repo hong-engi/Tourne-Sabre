@@ -24,7 +24,7 @@ const TAGS={
   control:'knockback tempest quake frostlet gravityWell turretWell xQ05 xQ07 xQ10 xF03 xF08 xD01 xD03 wallLaunch wallNet wallIntercept centripetal vacuumSpin sharpTip wallImpact corpseFrost chainCollision wallBang chainKnock collisionRebound preemptiveBump anchorWeight slowReverse reverseGale reverseKnockStun levelShock gravityGod blackHoleTip endlessFreeze lilliput bladeTempest tipFishing resonanceBell exhaustPandemic anchorHook enemyInfighting gravityToy knockbackBilliards danceTime iceSlide snowmanRoll auraFishingLine magneticSword summonerSilence centipedeCut enemyClash trapReversal bewildered chargeBait boomerangDrag reverseConfuse parryTaunt absoluteZero elementReverse wallRebound shadowTrap decoyTurret boomerangPull slamPullRim slamInterrupt iaidoTimeSlow parryAbsolute wallPinStun goblinClub vortexEye breakFlow dizzyVortex billiardKnockback gravityTarget cycloneTail frozenGarden colossusDescent',
   heal:'vampire vampLord breather tidy smallWin scarCollector immortal lifeAnchor oath causalKnot secondDawn anchorBlast oathReturn overhealShield bloodShield quickAid healReflect lifeLink oathReflect monsterPacman hpSwap timeLoop vendingMachine campfire phoenixFeather bloodCraver bloodLottery guardianSpirit kingOfBrink',
   guard:'armor spoils thorns thornBastion thornCloak toughen sheath glance fillGap frostMail fortress timeShell escape untouchable xW03 ironOrbit hardShell shardMail shieldRetort damageSpread guardianAura tauntFlag duelArena decoyLegion swordWallPrison parryPro barrierReflector deathAuction scarecrowParty magicalGirl allIn contactCounterBlade fixedGiantBlade invulnBell zigzagRun iaidoFocus iaidoCounter ironStance parryExtend rearWall roundWall brinkRoar delayedPain shieldDump bluffGuard eraOfWall reverseHarvest heavySteps sanctuaryFence sheathStillness beatContinue devourShield sereneYard',
-  projectile:'parry shards xW07 chrono windlessZone deadlyReflect recycleShot nearMiss miniShield wallBank eraserSword reflexSplit magnetMan spaceDefense shotBetrayal mirrorRoom dimShield magnetTip shieldSatellite shotTreason parryShotReflect shotConductor magicBullet headwindReflect windbreakSpin underUmbrella aimedParry reflectOrbs',
+  projectile:'parry shards mirrorGuard concaveMirror chrono windlessZone deadlyReflect recycleShot nearMiss miniShield wallBank eraserSword reflexSplit magnetMan spaceDefense shotBetrayal mirrorRoom dimShield magnetTip shieldSatellite shotTreason parryShotReflect shotConductor magicBullet headwindReflect windbreakSpin underUmbrella aimedParry reflectOrbs',
   growth:'harvest scent bossLoot preyMark boomerangMagnet decoyMagnet bossSummonTicket gamblerChest brobdingnag endlessLevelUp speedrunMode gemcutter mysteryBoxAddict extraOfferSlots bossOnePlusOne treasureMap xpGamble bossRush riskyGamble giantGem highRoller mysteryTicket luckyReroll augmentReforge blackMarketBundle prismaticPouch silverAlchemy gamblerChoice goldenSack forbiddenBox tableFlip',
 };
 
@@ -32,6 +32,7 @@ const TAGS={
 // a real prerequisite; the rest are offered independently.
 const UPGRADES=[
   ['수호 구슬','orb orbPrism orbVolley reflectOrbs'],
+  ['거울 방패','mirrorGuard concaveMirror'],
   ['가시 반격','thorns thornBastion'],
   ['추가 검','doubleEdge extraBlade satelliteThrow bladeStorm rainbowKing triBladeFormation bladeCorridor'],
   ['재사용 대기시간','haste perpetual cooldownDecor'],

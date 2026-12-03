@@ -104,7 +104,7 @@ const methods={
     const v=V.parryShotReflect;
     const src=this.byId(s.sourceId)||this.enemies.filter(foe).sort((a,b)=>near(a,s)-near(b,s))[0];
     const dx=src?src.x-s.x:-(s.vx||0),dy=src?src.y-s.y:-(s.vy||0),d=Math.hypot(dx,dy)||1;
-    Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*v.speed,vy:dy/d*v.speed,damage:Math.round(this.skillBase(p,mod,sk,now)*v.power),until:now+v.flightMs,hitIds:[],crit:false});
+    Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*v.speed,vy:dy/d*v.speed,damage:Math.round(this.skillBase(p,mod,sk,now)*v.power),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
   },
   // 노려 둔 반격: the enemy that triggered 반격 gets a mark.

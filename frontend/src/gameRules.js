@@ -208,7 +208,7 @@ const AUGMENTS = [
   {id:'chargeBreaker',tree:'resolve',name:'돌진 파괴자',tier:'silver',vals:{damage:.3,intervalMs:3000},description:'돌진 중인 적을 검으로 맞히면 돌진을 끊고 그 적중의 피해가 {atk=+30%} 늘어납니다. 같은 적에게는 3초에 한 번 발동합니다.'},
   {id:'critChainBlast',tree:'storm',name:'연쇄 치명 폭발',tier:'gold',vals:{power:.2,max:5,radius:110,gapMs:150},description:'{crit}로 적을 처치하면 그 적에게 맞힌 {crit} 횟수만큼 작은 폭발이 연달아 터져 {atk=20%} 피해를 줍니다. 최대 5번까지 터집니다.'},
   {id:'quantumStrike',tree:'lance',name:'양자 타격',tier:'transcendent',vals:{power:.63},description:'검의 공격 한 번이 각각 {atk=63%} 두 번의 적중으로 나뉩니다. 각 적중이 적중 효과를 한 번씩 발동시킵니다.'},
-  {id:'deadlyReflect',tree:'resolve',name:'치명적 반사',tier:'silver',needsAugment:['parry','xW07'],vals:{},description:'투사체를 되받아치면 확정 {crit}가 터집니다.'},
+  {id:'deadlyReflect',tree:'resolve',name:'치명적 반사',tier:'silver',needsAugment:['parry','mirrorGuard','parryShotReflect','headwindReflect','reflexSplit','magnetMan','shotBetrayal','shotTreason','dimShield'],orKit:['blink'],vals:{},description:'내가 되돌려 보낸 적 투사체는 확정 {crit}가 터집니다.'},
   {id:'anchorBlast',tree:'resolve',name:'생명의 닻 폭발',tier:'gold',needsAugment:'lifeAnchor',vals:{power:1.5,radius:200},description:'생명의 닻으로 살아날 때 원래 자리와 닻 자리에서 폭발이 일어나 각각 {atk=150%} 피해를 줍니다.'},
   {id:'oathReturn',tree:'resolve',name:'불굴의 반격',tier:'gold',needsAugment:'oath',vals:{share:.5,cap:5,radius:260},description:'불굴의 맹세가 끝나면 맹세로 막아 낸 피해의 50%를 주변 적에게 돌려줍니다(최대 {atk=500%}).'},
   {id:'soulFlame',tree:'storm',name:'영혼의 불꽃',tier:'gold',vals:{power:.45,range:700},description:'적을 처치하면 불꽃이 가장 가까운 적에게 날아가 {atk=45%} 피해를 줍니다. 불꽃으로 처치한 적에게서는 발동하지 않습니다.'},
@@ -388,6 +388,8 @@ const AUGMENTS = [
   {id:'critLotto',tree:'lance',name:'치명타 로또',tier:'transcendent',vals:{chance:.1,critDamage:5},description:'치명타 확률이 {crit=10%}로 고정되는 대신 치명타 피해가 {critDmg=×5}로 늘어납니다.'},
   {id:'deathAuction',tree:'resolve',name:'죽음의 경매',tier:'transcendent',vals:{durationMs:10000,kills:10},description:'피해를 받으면 10초 동안 받는 모든 피해를 모아 둡니다. 그 안에 적을 10명 처치하면 모은 피해가 사라지고, 못 하면 한꺼번에 받습니다.'},
   {id:'delayStamp',tree:'titan',name:'지연 폭발 도장',tier:'transcendent',vals:{delayMs:3000,damage:1.4},description:'검 피해가 바로 들어가지 않고 3초 동안 쌓였다가 {atk=×1.4}로 한꺼번에 터집니다.'},
+  {id:'mirrorGuard',tree:'resolve',name:'거울 방패',tier:'gold',vals:{charges:3,regenMs:4000,radius:60,power:.6,speed:600,flightMs:1800},description:'거울 조각 3개가 내 몸에 닿는 적 투사체를 1개씩 막아 쏜 적에게 되돌려 보내고, {atk=60%} 피해를 줍니다. 쓴 조각은 4초마다 1개씩 다시 생깁니다.'},
+  {id:'concaveMirror',tree:'resolve',name:'오목 거울',tier:'prismatic',needsAugment:'mirrorGuard',vals:{charges:5,regenMs:2500,power:2,range:700,speed:1.5,minSpeed:450,flightMs:2000},description:'거울 방패의 조각이 5개로 늘고 2.5초마다 다시 생깁니다. 되돌린 투사체는 가까운 적을 노려 {atk=200%} 피해를 줍니다.'},
   {id:'dimShield',tree:'resolve',name:'차원 방패',tier:'prismatic',vals:{intervalMs:8000,durationMs:2500,max:5,radius:130,power:1,delayMs:350,blastRadius:75,range:750},description:'8초마다 2.5초 동안 차원 거울이 생겨 적 투사체를 최대 5개까지 삼킵니다. 삼킨 투사체마다 무작위 적의 머리 위로 떨어져 {atk=100%} 피해를 줍니다.'},
   {id:'dogWalk',tree:'resolve',name:'강아지 산책',tier:'gold',vals:{intervalMs:2500,power:.5,rootMs:1000,range:420,radius:50,orbRange:500,orbCount:3},description:'2.5초마다 강아지가 가까운 적을 물어 {atk=50%} 피해를 주고 1초 동안 속박합니다. 멀리 있는 경험치 결정도 최대 3개까지 물어다 줍니다.'},
   {id:'bowlingBall',tree:'titan',name:'볼링공 변신',tier:'transcendent',vals:{intervalMs:12000,durationMs:3000,power:1.25,push:1200,hitIntervalMs:500,stunMs:3000},description:'12초마다 3초 동안 검이 쇠공으로 변해 부딪힌 적을 밀쳐내며 {atk=125%} 피해를 주고 3초 동안 기절시킵니다(적마다 0.5초에 한 번).'},
@@ -738,7 +740,7 @@ function available(a,owned,loadout) {
     if (count<(a.vals?.minOwned||10)) return false;
   }
   if (a.requiresAll && !a.requiresAll.every(id=>kit.includes(id))) return false;
-  if (a.needsAugment && ![].concat(a.needsAugment).some(id=>(owned||[]).includes(id))) return false;
+  if (a.needsAugment && ![].concat(a.needsAugment).some(id=>(owned||[]).includes(id))&&!(a.orKit||[]).some(id=>kit.includes(id))) return false;
   if (a.needsAll && !a.needsAll.every(id=>(owned||[]).includes(id))) return false;
   if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;
   if (a.id==='bladeSlide'&&rank(owned,'length')<3) return false;

@@ -224,7 +224,7 @@ const methods={
     const v=V.dimShield,list=this.enemies.filter(e=>alive(e)&&near(e,p)<v.range+e.r);
     if (!list.length) return;
     const e=list[Math.floor(this.random()*list.length)];
-    zone(this,id,'dimShield',e.x,e.y,now,this.skillBase(p,mod,sk,now),Object.assign({r:v.blastRadius,power:v.power,warn:true,tag:'dimBlast'},later(v.delayMs,now)));
+    zone(this,id,'dimShield',e.x,e.y,now,this.skillBase(p,mod,sk,now),Object.assign({r:v.blastRadius,power:v.power,warn:true,tag:'dimBlast',crit:!!mod.own.deadlyReflect},later(v.delayMs,now)));
   },
   trojanSpawn(d,owner,mod,now){
     const v=V.trojanHorse,sk=this.sk(this.combatState(d.owner,owner.lv||1));

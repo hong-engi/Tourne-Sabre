@@ -78,6 +78,7 @@ import glassCannonApex from './assets/pixel/augments/299-augment-hud-glass-canno
 import oneShotDuel from './assets/pixel/augments/300-augment-hud-one-shot-duel.png';
 import brinkRoar from './assets/pixel/augments/301-augment-hud-brink-roar.png';
 
+import mirrorGuard from './assets/pixel/skills/mirror-shield.png';
 const rules=require('./gameRules');
 
 const augmentArt={
@@ -91,7 +92,7 @@ const augmentArt={
   endlessDance,fourBreaths,glance,grudge,killChain,nearMiss,
   nebula,pacifistCounter,risingFervor,scarCollector,scratchTicket,selfDestruct,
   timeLoop,toughen,turnEconomy,wildCardSpell,oneStrikeKill,reverseChainReset,jackpotOverdrive,
-  eraserSword,tightrope,cloneSwap,floorDrawing,stepOffBlade,volleyCast,glassCannonApex,oneShotDuel,brinkRoar,
+  eraserSword,tightrope,cloneSwap,floorDrawing,stepOffBlade,volleyCast,glassCannonApex,oneShotDuel,brinkRoar,mirrorGuard,
 };
 
 export function augmentIconSrc(id){return augmentArt[id]||null;}

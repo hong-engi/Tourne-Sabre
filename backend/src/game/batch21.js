@@ -218,7 +218,7 @@ const methods={
     const d=near(t,s)||1;
     s.treason=true;
     Object.assign(s,{owner:'player',sourceId:id,vx:(t.x-s.x)/d*v.speed,vy:(t.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(owner,mod,this.sk(this.combatState(id,owner.lv||1)),now)*v.power)),
-      until:now+v.flightMs,hitIds:[],crit:false,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+      until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
   },
   // 지뢰 해체반: a main-sword touch on an enemy trap or round zone turns it into my mine.

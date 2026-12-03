@@ -29,7 +29,6 @@ import bladeVeil from './assets/pixel/skills/blade-veil.png';
 import ironStance from './assets/pixel/skills/iron-stance.png';
 import frostMail from './assets/pixel/skills/frost-mail.png';
 import bloodPact from './assets/pixel/skills/blood-pact.png';
-import mirrorShield from './assets/pixel/skills/mirror-shield.png';
 import swordWall from './assets/pixel/skills/sword-wall.png';
 import thornCloak from './assets/pixel/skills/thorn-cloak.png';
 import sanctuary from './assets/pixel/skills/sanctuary.png';
@@ -65,7 +64,7 @@ const ALL_DEFS=SKILL_DEFS.concat(SPELL_DEFS);
 const ICONS = {reverse,giant,accel,thrust,dash,twinBlade,turret,boomerang,slam,
   blink,ghost,heal,ignite,barrier,exhaust,smite,crescent,decoy,
   crossScar,needleRain,iaido,sawThrow,bloodSeal,horizon,parryStance,bladeVeil,ironStance,frostMail,bloodPact,
-  mirrorShield,swordWall,thornCloak,sanctuary,timeShell,fortress,
+  swordWall,thornCloak,sanctuary,timeShell,fortress,
   hookStep,afterimage,chainRush,magnetLeap,retreatGust,beatWalk,stormTrail,
   bladeRain,gravityWell,phoenix,execCircle,timeGarden,kingsMarch,
   markShot,anchor,warBanner,twinGate,bloodFuel,freezeWave,oath,emberBloom,lifeAnchor,secondDawn};
