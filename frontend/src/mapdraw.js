@@ -2486,10 +2486,11 @@ function feedback(ctx,camera,width,height,time,reduced){
         if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?110:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
       }
       if(fx.type==='slam'&&elapsed<500){
-        // The whole hit area (radius 260) flashes at once; a fast ring snaps to its edge.
+        // The whole hit area flashes at once; a fast ring snaps to its edge.
         const t=elapsed/500,snap=Math.min(1,elapsed/140);
-        circle(ctx,x,y,260,`rgba(230,200,127,${.22*(1-t)})`,`rgba(245,220,150,${.9*(1-t)})`,3*(1-t)+1);
-        circle(ctx,x,y,260*snap,null,`rgba(255,240,200,${.8*(1-t)})`,5*(1-snap)+1);
+        const R=fx.r||260;
+        circle(ctx,x,y,R,`rgba(230,200,127,${.22*(1-t)})`,`rgba(245,220,150,${.9*(1-t)})`,3*(1-t)+1);
+        circle(ctx,x,y,R*snap,null,`rgba(255,240,200,${.8*(1-t)})`,5*(1-snap)+1);
         if(fx.center){
           circle(ctx,x,y,70,`rgba(255,195,90,${.38*(1-t)})`,`rgba(255,225,130,${.95*(1-t)})`,4*(1-t)+1);
           circle(ctx,x,y,70*snap,null,`rgba(255,250,210,${.95*(1-t)})`,5*(1-snap)+1);

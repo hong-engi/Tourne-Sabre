@@ -72,7 +72,7 @@ export function activateSkill(code) {
   const spellName=SPELLS.find(spell=>spell.id===cast)?.name;
   if (cast==='blink') {addEffect('blink',from,'');addEffect('blink',player.pos,'');}
   if (cast==='ghost') addEffect('ghost',player.pos,spellName);
-  if (cast==='slam') addEffect('slam',from,'');
+  if (cast==='slam') addEffect('slam',{...from,r:260*((player.augments||[]).includes('wideSlam')?1.2:1)},'');
   if (cast==='turret') addEffect('turret',from,'');
   if (cast==='ignite') addEffect('ignite',player.pos,spellName);
   if (cast==='exhaust') addEffect('exhaust',player.pos,spellName);

@@ -2856,7 +2856,7 @@ class EnemyArena {
     if (follow) burst={...burst,x:player.x,y:player.y};
     const id=String(player._id),isSlam=burst.kind==='slam',charged=isSlam&&burst.charged===true&&mod.own.chargedSlam;
     const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
-    const radius=spec.radius*(charged?V.chargedSlam.radiusScale:1);
+    const radius=spec.radius*(charged?V.chargedSlam.radiusScale:1)*(isSlam&&mod.own.wideSlam?1+V.wideSlam.radius:1);
     const reach=demo>=2?Math.round(radius*rScale):radius,power=(follow?V.followingAftershock.power:spec.power)*(charged?V.chargedSlam.damageScale:1)*dScale;
     let hits=0;
     this.reward(id).hits.push({id:burst.kind,x:burst.x,y:burst.y,damage:0,burst:burst.kind,...(isSlam&&mod.own.xR03?{center:true}:{})});
@@ -2879,6 +2879,11 @@ class EnemyArena {
       }
     }
     if (isSlam) this.batch24Rebound(state,player,mod,burst,hits,now);
+    if (isSlam&&!combo&&source===undefined&&mod.own.slamEcho&&hits>0) {
+      const pct=Math.min(V.slamEcho.max,hits*V.slamEcho.perHit);
+      castState.burstAt.slam=now+Math.max(0,(castState.burstAt.slam||0)-now)*(1-pct);
+      this.sk(state).refunds.push({id:'slam',pct});
+    }
     if (isSlam&&source===undefined) this.batch24SlamLand(player,id,state,mod,burst,reach,now);
     if (demo>=6) this.onDemoExplosion(id,player,mod,this.sk(state),{x:burst.x,y:burst.y},reach,power*scale,now,burst.kind==='aftershock'?{demoEcho:true}:null);
   }

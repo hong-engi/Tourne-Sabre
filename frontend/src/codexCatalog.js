@@ -44,6 +44,7 @@ function catalog(r){
     if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
     if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
     if(a.id==='fallingSlamBlades')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({at:'self',side:(i-(sv.count-1)/2)*sv.areaRadius*.7,r:sv.radius,delay:sv.delayMs,power:sv.power,warn:true,tag:'meteor'})))}};
+    if(a.id==='wideSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.map(f=>Object.assign({},f,{r:Math.round(f.r*(1+sv.radius))}))}};
     if(a.id==='doubleTremor')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({r:Math.round(slamR*sv.radiusScale),delay:sv.delayMs,power:sv.power,warn:true}))}};
     if(a.id==='chargedSlam')return {previewSkill:'slam',fx:{fx:[O({r:Math.round(slamR*sv.radiusScale),delay:sv.chargeMs,status:{slow:[.5,3000]}})]}};
     if(a.id==='crossBurst'||a.id==='crossNeedleBurst'){
