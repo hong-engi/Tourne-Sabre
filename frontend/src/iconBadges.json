@@ -18,7 +18,7 @@
       },
       {
         "fill": "#ff6b5b",
-        "d": "M3 2h1v1H3zM1 3h1v1H1zM3 3h11v1H3zM1 4h14v1H1zM1 5h1v1H1zM3 5h11v1H3zM3 6h1v1H3z"
+        "d": "M3 1h1v1H3zM1 2h1v1H1zM3 2h11v1H3zM1 3h14v2H1zM1 5h1v1H1zM3 5h11v1H3zM3 6h1v1H3z"
       }
     ]
   },

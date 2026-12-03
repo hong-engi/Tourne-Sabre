@@ -1164,7 +1164,7 @@
   },
   {
     "id": "13-blink-rift",
-    "name": "점멸 공간 균열",
+    "name": "돌격 공간 균열",
     "priority": "B",
     "frame_size": [
       32,
@@ -1220,7 +1220,7 @@
       },
       {
         "path": "skills/blink.png",
-        "label": "점멸 · 주제",
+        "label": "돌격 · 주제",
         "role": "style"
       },
       {
@@ -1234,7 +1234,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "플레이어 점멸과 접힌 출발점의 공간 균열입니다. 실제 플레이어 잔영은 게임 코드가 그리므로 공간이 찢어지는 틈만 생성합니다.",
+    "reference_context": "플레이어 돌격과 접힌 출발점의 공간 균열입니다. 실제 플레이어 잔영은 게임 코드가 그리므로 공간이 찢어지는 틈만 생성합니다.",
     "processing": {
       "output": "processed/13-blink-rift.png",
       "preview": "previews/13-blink-rift.gif",
@@ -3731,7 +3731,7 @@
       "effects/crescent.png",
       "effects/13-blink-rift.png"
     ],
-    "reason": "공간 베기 증강이 가로 직선으로 갈라 내는 짙은 보라색 공간 균열입니다. 기존 점멸 균열(13-blink-rift)은 순간이동용 형태라 길게 열리고 닫히는 가로 띠가 없어 새 시트를 등록합니다. 코드가 회전·길이를 조절하는 가로 띠입니다.",
+    "reason": "공간 베기 증강이 가로 직선으로 갈라 내는 짙은 보라색 공간 균열입니다. 기존 돌격 균열(13-blink-rift)은 순간이동용 형태라 길게 열리고 닫히는 가로 띠가 없어 새 시트를 등록합니다. 코드가 회전·길이를 조절하는 가로 띠입니다.",
     "frames_description": [
       "중앙에 가는 균열 한 점이 생긴다.",
       "균열이 좌우로 길어진다.",
@@ -3754,7 +3754,7 @@
       },
       {
         "path": "effects/13-blink-rift.png",
-        "label": "기존 점멸 균열 · 공간 틈",
+        "label": "기존 돌격 균열 · 공간 틈",
         "role": "style"
       }
     ],
@@ -4077,7 +4077,7 @@
     "runtime": {
       "asset": "frontend/src/assets/pixel/knight-dash.png",
       "key": "knightDash",
-      "trigger": "내 플레이어의 돌진 베기와 점멸의 이동 구간",
+      "trigger": "내 플레이어의 돌진 베기와 돌격의 이동 구간",
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
     }
@@ -5485,7 +5485,7 @@
       },
       {
         "path": "skills/blink.png",
-        "label": "점멸 · 번쩍이는 이동 궤적",
+        "label": "돌격 · 번쩍이는 이동 궤적",
         "role": "style"
       },
       {
@@ -5868,7 +5868,7 @@
     "reference_subjects": [
       {
         "path": "skills/blink.png",
-        "label": "점멸 · 푸른빛 시간 왜곡 색감",
+        "label": "돌격 · 푸른빛 시간 왜곡 색감",
         "role": "style"
       },
       {
@@ -8398,7 +8398,7 @@
   },
   {
     "id": "95-defused-mine",
-    "name": "지뢰 해체반 · 점멸하는 지뢰",
+    "name": "지뢰 해체반 · 돌격하는 지뢰",
     "asset_type": "effect",
     "priority": "B",
     "frame_size": [
@@ -8426,7 +8426,7 @@
       "stake.png",
       "effects/spark.png"
     ],
-    "reason": "지뢰 해체반 증강이 깔아 두는 작은 지뢰입니다. 기존 말뚝(stake.png)과 불꽃 소재에는 지뢰와 점멸 표시가 없어 새로 등록하며, 위치와 폭발 판정은 코드가 처리합니다. 폭발은 기존 폭발 소재를 씁니다.",
+    "reason": "지뢰 해체반 증강이 깔아 두는 작은 지뢰입니다. 기존 말뚝(stake.png)과 불꽃 소재에는 지뢰와 돌격 표시가 없어 새로 등록하며, 위치와 폭발 판정은 코드가 처리합니다. 폭발은 기존 폭발 소재를 씁니다.",
     "frames_description": [
       "점등이 꺼진 지뢰.",
       "점등이 꺼진 지뢰, 가시가 살짝 보인다.",
@@ -11046,7 +11046,7 @@
       },
       {
         "path": "effects/13-blink-rift.png",
-        "label": "기존 점멸 균열 · 공간 틈",
+        "label": "기존 돌격 균열 · 공간 틈",
         "role": "style"
       }
     ],

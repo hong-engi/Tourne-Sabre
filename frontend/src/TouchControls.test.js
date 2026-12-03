@@ -103,7 +103,7 @@ test('TouchJoystick tracks a single active pointer, ignores secondary touches, a
 test('touch skill and spell controls expose their full descriptions and cooldowns on focus',()=>{
   const p=new Player('hero');p.skills=createSkills();
   render(<TouchControls skills={skillSnapshot(p,0)} onActivate={jest.fn()} onMove={jest.fn()}/>);
-  const spell=screen.getByRole('button',{name:'점멸'});
+  const spell=screen.getByRole('button',{name:'돌격'});
   spell.focus();
   expect(spell).toHaveFocus();
   expect(document.getElementById('touch-skill-tooltip-KeyD')).toHaveTextContent('재사용 대기시간 12.0초');
@@ -143,9 +143,9 @@ test('TouchControls marks auto-cast spells on their buttons and keeps skills pas
   const mainRow = pad.querySelector('.touch-main-row');
   expect(within(mainRow).queryAllByRole('button')).toHaveLength(0);
   expect(within(mainRow).getAllByRole('img').map(i => i.getAttribute('aria-label'))).toEqual(['역회전 베기 (자동 시전)', '거대 검 (자동 시전)', '회전 가속 (자동 시전)', '찌르기 (자동 시전)']);
-  const blink=screen.getByRole('button',{name:'점멸 (자동 시전)'});
+  const blink=screen.getByRole('button',{name:'돌격 (자동 시전)'});
   expect(within(blink).getByText('AUTO')).toBeInTheDocument();
-  expect(screen.queryByRole('button',{name:'점멸 자동 시전'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'돌격 자동 시전'})).not.toBeInTheDocument();
   fireEvent.click(blink);
   expect(cast).toHaveBeenCalledWith('KeyD');
   fireEvent.click(screen.getByRole('button',{name:'회복'}));

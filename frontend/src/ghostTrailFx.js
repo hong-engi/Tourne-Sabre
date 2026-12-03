@@ -1,0 +1,59 @@
+(function () {
+  const lifetime = 440;
+  const layers = [
+    {offset: 0, spread: 1.4, color: '#387dff', alpha: .12},
+    {offset: 0, spread: .95, color: '#5aa8ff', alpha: .23},
+    {offset: -.64, spread: .105, color: '#8fdcff', alpha: .75},
+    {offset: .58, spread: .08, color: '#a8dcff', alpha: .72},
+    {offset: 0, spread: .16, color: '#e0f7ff', alpha: .92},
+  ];
+
+  function curve(ctx, edge) {
+    for (let i = 1; i < edge.length - 1; i++) {
+      const p = edge[i], next = edge[i + 1];
+      ctx.quadraticCurveTo(p.x, p.y, (p.x + next.x) / 2, (p.y + next.y) / 2);
+    }
+    const end = edge[edge.length - 1];
+    ctx.lineTo(end.x, end.y);
+  }
+
+  function draw(ctx, points, time, x, y, width) {
+    if (points.length < 2) return;
+    const start = points[0], end = points[points.length - 1];
+    const fade = 1 - (time - end.t) / lifetime;
+    if (fade <= 0 || end.t <= start.t) return;
+
+    const span = end.t - start.t;
+    const path = points.map((p, i) => {
+      const prev = points[i - 1] || p, next = points[i + 1] || p;
+      let dx = next.x - prev.x, dy = next.y - prev.y;
+      if (Math.hypot(dx, dy) < 1) { dx = next.x - p.x; dy = next.y - p.y; }
+      const length = Math.hypot(dx, dy) || 1;
+      const taper = Math.pow((p.t - start.t) / span, .85) * Math.min(1, span / 130);
+      return {x: p.x, y: p.y, nx: -dy / length * taper * width, ny: dx / length * taper * width};
+    });
+    const edgeAt = (offset) => path.map(p => ({x: p.x + p.nx * offset, y: p.y + p.ny * offset}));
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = 'lighter';
+    const alpha = ctx.globalAlpha * fade;
+    layers.forEach(layer => {
+      const left = edgeAt(layer.offset + layer.spread), right = edgeAt(layer.offset - layer.spread).reverse();
+      ctx.beginPath();
+      ctx.moveTo(left[0].x, left[0].y);
+      curve(ctx, left);
+      ctx.lineTo(right[0].x, right[0].y);
+      curve(ctx, right);
+      ctx.closePath();
+      ctx.fillStyle = layer.color;
+      ctx.globalAlpha = alpha * layer.alpha;
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  const api = {draw, lifetime};
+  if (typeof module !== 'undefined') module.exports = api;
+  else window.ghostTrailFx = api;
+}());

@@ -33,7 +33,7 @@ python3 frontend/art-source/effect-image-plan/prepare_downloads.py /private/tmp/
 
 ## 게임 연결 기록 · 2026-11-30
 
-`frontend/src/effectArt.js`가 실제 가로 시트와 프레임 규격을 등록하고 `effectAnimation.js`가 재생 시간을 계산합니다. 단발 효과는 서버 공격의 실제 남은 시간에 맞추고, 반복 효과는 고정 주기를 유지합니다. 점멸의 지속 균열은 열림 → 중간 반복 → 닫힘으로 재생하며 피방울은 4개 정적 변형 중 하나를 고정해서 사용합니다. 모션 감소에서는 안정 프레임을 표시합니다.
+`frontend/src/effectArt.js`가 실제 가로 시트와 프레임 규격을 등록하고 `effectAnimation.js`가 재생 시간을 계산합니다. 단발 효과는 서버 공격의 실제 남은 시간에 맞추고, 반복 효과는 고정 주기를 유지합니다. 돌격의 지속 균열은 열림 → 중간 반복 → 닫힘으로 재생하며 피방울은 4개 정적 변형 중 하나를 고정해서 사용합니다. 모션 감소에서는 안정 프레임을 표시합니다.
 
 | 소재 | 실제 발생 경로 |
 | --- | --- |
@@ -49,7 +49,7 @@ python3 frontend/art-source/effect-image-plan/prepare_downloads.py /private/tmp/
 | 간수 사슬 고리 소재 | chain 직선 위험 구역 |
 | 눈표 전용 표식 화살 | markShot 직선 화살 |
 | 생명의 닻 | 서버 lifeAnchor 위치 |
-| 점멸 공간 균열 | blink 접점 / xD01 지속 균열 |
+| 돌격 공간 균열 | blink 접점 / xD01 지속 균열 |
 | 집행 교차 섬광 | execCircle 집행 |
 | 치명타 접촉 섬광 | hit.crit 일반 치명타 |
 | 회복·재생 공용 작은 입자 | result.heal / 기존 heal 이벤트 |

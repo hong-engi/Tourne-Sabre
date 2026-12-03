@@ -440,7 +440,7 @@ function durationOf(player,id,now) {
   if (id==='giant') return Math.round(mod.giantDuration*ts);
   if (id==='accel') return Math.round((mod.own.whirlwindSaw?V.whirlwindSaw.durationMs:skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(Math.max(skillDef(id).duration,mod.own.bladeDanceCycle?V.bladeDanceCycle.durationMs:0,mod.own.myriadBladeDance?V.myriadBladeDance.durationMs:0)*ts);
-  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0))*ts*(mod.own.turretRebellion?V.turretRebellion.durationScale:1));
+  if (id==='turret') return Math.round((skillDef(id).duration+(mod.turretTwin?V.turretTwin.durationMs:0)+(mod.own.turretGate?V.turretGate.durationMs:0))*ts*(mod.own.turretRebellion?V.turretRebellion.durationScale:1));
   if (id==='boomerang') return boomerangMs(mod);
   return skillDef(id).duration;
 }
@@ -520,7 +520,7 @@ function castSpell(player,spell,now) {
   s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ghost'&&mod.own.xD02?Math.round(spell.duration*V.xD02.durationBonus):0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
-    // 점멸 is a fast invulnerable dash; the server shoves the path and bounces shots.
+    // 돌격 is a fast invulnerable dash; the server shoves the path and bounces shots.
     const from={x:player.pos.x,y:player.pos.y},to={x:from.x+s.facing.x*spell.distance,y:from.y+s.facing.y*spell.distance};
     startDash(player,spell.distance,spell.duration,now);
     s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+spell.invulnerabilityTailMs);
@@ -557,7 +557,7 @@ export function activate(player,code,now) {
   }
   return id;
 }
-const maxTurrets=mod=>1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(mod.own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):mod.own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0);
+const maxTurrets=mod=>1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(mod.own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):mod.own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0)+(mod.own.turretGate?V.turretGate.max-1:0);
 function castTurretCommand(t,player,code,now){
   t.copy.augments=player.augments;
   t.copy.pos.x=t.x;t.copy.pos.y=t.y;
@@ -612,8 +612,8 @@ function activateSkill(player,code,now) {
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
     // 포병대·무한 포탑: the turret cooldown runs from the cast, so multiple turrets can stand at once.
-    const turretBaseDur=skill.duration+(mod.turretTwin?V.turretTwin.durationMs:0);
-    let lead=id==='turret'&&(mod.turretTwin||mod.own.endlessTurret||mod.own.turretLegion)?0:id==='turret'?turretBaseDur:dur;
+    const turretBaseDur=skill.duration+(mod.turretTwin?V.turretTwin.durationMs:0)+(mod.own.turretGate?V.turretGate.durationMs:0);
+    let lead=id==='turret'&&(mod.turretTwin||mod.own.endlessTurret||mod.own.turretLegion||mod.own.turretGate)?0:id==='turret'?turretBaseDur:dur;
     s.cooldowns[id]=player.noCooldown?0:now+lead+cooldownOf(player,id);
     if (dashStock) {
       if (dashStock.left===V.dashCharge.charges) dashStock.next=now+dur+cooldownOf(player,'dash');
@@ -649,6 +649,7 @@ function activateSkill(player,code,now) {
   if (id==='dash') s.dashInvulnerableUntil=now+mod.dashInvulnerable;
   // 태풍: the whole spin-up is invulnerable.
   if (id==='accel' && mod.own.tempest) s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,s.until.accel);
+  if (id==='sawThrow'&&mod.own.sawSkate) s.skate={dir:{...s.facing},start:now,done:0};
   if (id==='dash') s.dash={from:{x:player.pos.x,y:player.pos.y},dir:{...s.facing},dist:mod.own.highwayDash?highwayReach(player):skill.distance*mod.momentum,done:0,angle:angleFacing(s.facing),dur:s.until.dash-now};
   if (id==='turret') {
     const copy={pos:{...at},r:player.r,hp:player.hp,hpmax:player.hpmax,lv:player.lv,augments:player.augments,loadout:player.loadout,spells:player.spells,focusedSkill:player.focusedSkill,
@@ -1119,6 +1120,12 @@ export function updateWeapon(player,now,dt) {
   if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
   const dashFrom=s.dash&&s.dash.from;
   if (!dashing) s.dash=null;
+  if (s.skate) {
+    const v=V.sawSkate,t=Math.min(1,(now-s.skate.start)/v.durationMs),travel=v.dist*(1-(1-t)**1.5);
+    if (!player.stationary) {player.pos.x+=s.skate.dir.x*(travel-s.skate.done);player.pos.y+=s.skate.dir.y*(travel-s.skate.done);if (player.bound) player.bound();}
+    s.skate.done=travel;
+    if (t>=1) s.skate=null;
+  }
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
   // 거울 돌진: the clone stays where the dash started.
   if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,dashFrom||player.pos,now);

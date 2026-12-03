@@ -133,7 +133,7 @@ export function castClassic(player,id,now,from,lastCharge){
   if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
   pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction,reverseDur:player.skills.reverseDur}:id==='boomerang'&&player.skills.boomWild?{wild:player.skills.boomWild}:id==='turret'&&player.skills.lastTurretId?{turretId:player.skills.lastTurretId}:(lastCharge?{lastCharge:true}:{}),from);
 }
-// A straight dash along the facing (점멸).
+// A straight dash along the facing (돌격).
 export function startDash(player,dist,ms,now){
   if(player.stationary)return;
   bookState(player.skills).moves={dir:facing(player.skills),dist,done:0,start:now,ms:ms||150};

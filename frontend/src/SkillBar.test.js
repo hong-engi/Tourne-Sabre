@@ -17,11 +17,11 @@ test('skills are passive tiles and spells keep their manual cast buttons',()=>{
   view.rerender(<SkillBar skills={skillSnapshot(p,3400)} onActivate={cast}/>);
   expect(q()).toHaveAttribute('data-state','ready');
   view.rerender(<SkillBar skills={skillSnapshot(p,3400)} onActivate={cast} autoCast={{KeyD:false}}/>);
-  fireEvent.click(screen.getByRole('button',{name:'D 점멸'}));expect(cast).toHaveBeenCalledWith('KeyD');
+  fireEvent.click(screen.getByRole('button',{name:'D 돌격'}));expect(cast).toHaveBeenCalledWith('KeyD');
   view.rerender(<SkillBar skills={skillSnapshot(p,3400)} onActivate={cast} autoCast={{KeyD:true}}/>);
   expect(screen.getByText('AUTO')).toBeInTheDocument();
   expect(screen.queryByText('D')).not.toBeInTheDocument();
-  expect(screen.queryByRole('button',{name:'점멸 자동 시전'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'돌격 자동 시전'})).not.toBeInTheDocument();
 });
 test('skill and spell descriptions include cooldown details on hover and keyboard focus',()=>{
   const p=new Player('test');p.skills=createSkills();

@@ -78,7 +78,7 @@
 
 | ID · 소재 | 셀당 픽셀 | 셀 수 · 방식 | 배열 | 최종 시트 | 프롬프트 | 첨부 레퍼런스 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 13-blink-rift · 점멸 공간 균열 | 32×64 | 6 · 일회성 | 3열×2행 | 96×128 | [TXT](frontend/art-source/effect-image-plan/prompts/13-blink-rift.txt) | [PNG](frontend/art-source/effect-image-plan/references/13-blink-rift.png) |
+| 13-blink-rift · 돌격 공간 균열 | 32×64 | 6 · 일회성 | 3열×2행 | 96×128 | [TXT](frontend/art-source/effect-image-plan/prompts/13-blink-rift.txt) | [PNG](frontend/art-source/effect-image-plan/references/13-blink-rift.png) |
 | 14-execution-cross · 집행 교차 섬광 | 64×64 | 4 · 일회성 | 2열×2행 | 128×128 | [TXT](frontend/art-source/effect-image-plan/prompts/14-execution-cross.txt) | [PNG](frontend/art-source/effect-image-plan/references/14-execution-cross.png) |
 | 15-critical-impact · 치명타 접촉 섬광 | 32×32 | 4 · 일회성 | 2열×2행 | 64×64 | [TXT](frontend/art-source/effect-image-plan/prompts/15-critical-impact.txt) | [PNG](frontend/art-source/effect-image-plan/references/15-critical-impact.png) |
 | 16-healing-mote · 회복·재생 공용 작은 입자 | 16×16 | 4 · 일회성 | 2열×2행 | 32×32 | [TXT](frontend/art-source/effect-image-plan/prompts/16-healing-mote.txt) | [PNG](frontend/art-source/effect-image-plan/references/16-healing-mote.png) |
@@ -181,7 +181,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 생성 원본 요청: **1024×1536px**. 최종 셀 **32×48px**, 1셀, 단일.
 - 근거: [frontend/src/mapdraw.js:879](frontend/src/mapdraw.js#L879), [frontend/src/skillCasts.js:285](frontend/src/skillCasts.js#L285).
 
-### 13-blink-rift · 점멸 공간 균열
+### 13-blink-rift · 돌격 공간 균열
 
 현재 마름모 균열과 도형·기존 기사 잔영입니다. 중심 균열만 선택적으로 교체합니다.
 
@@ -302,12 +302,12 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 바늘 교차 · `crossNeedleBurst`, 돌아오는 바늘 · `returningNeedles`, 박힌 바늘 · `embeddedNeedles`: 바늘 비와 같은 코드 바늘 선(`skills/needle-rain.png` 참고)으로 그립니다.
 - 바늘 폭우 · `needleDownpour`: `304-needle-downpour-pixel-redraw`의 24×32 낙하 바늘과 착지 섬광을 사용합니다. 굴러가는·끌어오는·커지는 톱날 · `sawRoll`/`sawRecallSlide`/`sawGrow`: `01-saw-throw`, 톱니 출혈 · `sawBleed`: `19-bleed-droplet-variants`를 사용합니다. 그치지 않는 비 · `endlessRain`, 돌아오는 톱날 · `sawReturn`, 발도 연계·잔흔·반격 · `iaidoChain`/`iaidoTrail`/`iaidoCounter`, 멈춘 시간 · `iaidoTimeSlow`, 실 꿰기 · `threadBind`: 코드 선·원으로 그립니다.
 - 톱날 둥지 · `sawNest`: `01-saw-throw`를 2배로, 절대 패링 · `parryAbsolute`: `effects/impact.png`, 위성 투창 · `satelliteThrow`: `sabre.png`를 비행 경로에 그립니다. 투사체 반사 · `parryShotReflect`, 되갚음 · `parryPayback`, 둥근 검벽 · `roundWall`, 뿌리 내린 팽이 · `rootedTop`, 벼랑 끝 포효 · `brinkRoar`: 기존 투사체·코드 원·바람 커튼으로 그립니다.
-- 점멸 강하 · `comboBlinkSlam`: `13-blink-rift`와 착지 충격(B13 + A06/A07)을 사용합니다. 불사조의 깃털 · `phoenixFeather`: 부활 순간에 `119-deflect-impact-animation`, 무적 시간에 보호막 거품을 씁니다. 보호막 몰빵 · `shieldDump`: 기존 보호막 그림을 씁니다. 찌르기 돌진·질풍 발도·부메랑 튕겨치기·교차 바늘 사출 · `comboThrustDash`/`comboIaidoDash`/`comboThrustBoomerang`/`comboCrossNeedle`, 스킬 궤적 저장 · `skillEchoMark`: 코드 선·원으로 그립니다. 쌍검 포탑·미끼 포탑 전환 · `comboTwinTurret`/`comboDecoyTurret`: 기존 검 포탑 칼날을 씁니다.
+- 돌격 강하 · `comboBlinkSlam`: `13-blink-rift`와 착지 충격(B13 + A06/A07)을 사용합니다. 불사조의 깃털 · `phoenixFeather`: 부활 순간에 `119-deflect-impact-animation`, 무적 시간에 보호막 거품을 씁니다. 보호막 몰빵 · `shieldDump`: 기존 보호막 그림을 씁니다. 찌르기 돌진·질풍 발도·부메랑 튕겨치기·교차 바늘 사출 · `comboThrustDash`/`comboIaidoDash`/`comboThrustBoomerang`/`comboCrossNeedle`, 스킬 궤적 저장 · `skillEchoMark`: 코드 선·원으로 그립니다. 쌍검 포탑·미끼 포탑 전환 · `comboTwinTurret`/`comboDecoyTurret`: 기존 검 포탑 칼날을 씁니다.
 - 그림자 함정 · `shadowTrap`: `effects/seed-trap.png`를 짙은 보라로 재색칠합니다.
 - 모닥불 · `campfire`: `effects/09-local-flame.png`를 사용합니다.
 - 아군 말뚝 · `allyStake`: `pixel/stake.png`를 아군용 파랑으로 재색칠합니다.
 - 힘의 구역 · `powerZone`, 바닥 그리기 · `floorDrawing`: 코드로 그립니다.
-- 전류 연결 · `currentLink`, 점멸 번개 · `blinkLightning`: 불꽃은 `effects/06-smite-impact.png`, 연결선은 코드로 그립니다.
+- 전류 연결 · `currentLink`, 돌격 번개 · `blinkLightning`: 불꽃은 `effects/06-smite-impact.png`, 연결선은 코드로 그립니다.
 - 자폭 · `selfDestruct`: 기존 시체 폭발 소재를 사용합니다.
 - 공명 종 · `resonanceBell`: 기존 치명타 폭발 소재를 사용합니다.
 - 레이저 포인터 · `laserPointer`, 탄성 팔 · `elasticArm`, 칼끝 낚시 · `tipFishing`: 선형 구역과 코드로 그리는 선을 사용합니다.
@@ -397,7 +397,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | `92-shield-satellite` | 방패 위성 · 칼날 방패 | 24×24 | 1 · 정적 단일 |
 | `93-moon-blade-crescent` | 달의 검 · 보름달 검풍 | 48×48 | 6 · 반복 애니메이션 |
 | `94-magnet-mark` | 자성 검 · 자성 원점 표식 | 16×16 | 4 · 반복 애니메이션 |
-| `95-defused-mine` | 지뢰 해체반 · 점멸하는 지뢰 | 24×24 | 4 · 반복 애니메이션 |
+| `95-defused-mine` | 지뢰 해체반 · 돌격하는 지뢰 | 24×24 | 4 · 반복 애니메이션 |
 | `96-elemental-reaction` | 원소 반응 · 폭발 3종과 초전도 착탄 | 64×64 | 24 · 1회 재생 애니메이션 · 6열×4행 |
 | `97-stagger-mark` | 보스 무력화·방패 뚫기 · 금 간 방패 표식 | 20×20 | 4 · 1회 재생 애니메이션 |
 | `98-explosive-barrel` | 자폭 배럴 · 폭약통 | 24×32 | 1 · 정적 단일 |
@@ -595,7 +595,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 착지 충격·자력 도약 착지·이빨의 왕 폭발 | A05/A07의 중심 파열을 청백색으로 가공, A06 착탄 공유 | 충격파·가변 번개·도착 위치 |
 | 포탑 중력장·중력 우물 종료 폭발 | A03 중심과 A05의 재색칠 파열 공유 | 흡입 범위·종료 시점 |
 | 점화·재점화·들불·피의 연료·불타는 검벽·지면 잔불 | A09 부착 불꽃 공유, 기존 `spark.png` 불씨도 활용 | 배치 수·몸과 검 부착·화상 시간 |
-| 점멸·착지 충격·접힌 출발점 | B13 균열 + A06/A07 접촉 공유 | 기존 기사 잔영·회전 검·재사용 대기시간 |
+| 돌격·착지 충격·접힌 출발점 | B13 균열 + A06/A07 접촉 공유 | 기존 기사 잔영·회전 검·재사용 대기시간 |
 | 시체 폭발의 보라 잔연 | B17을 재색칠하거나 생략 | 폭발 중심은 A05와 공유 |
 | 체력 재생·회복·두 번째 새벽·성역·흡혈·치명 회복 | B16 입자 공유. 과밀하면 회복 표시 빈도 제한 | 실제 회복 발생 이벤트 연결 필요 |
 | 기절·감속·탈진 | 기존 몸 색변경과 소수의 국소 입자. 탈진 방울은 B18을 재색칠 가능 | 캐릭터 전체를 둘러싼 새로운 고리 추가 금지 |
@@ -685,7 +685,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 톱날 투척 · `sawThrow` | A01 |
 | 받아치기 · `parryStance` | 코드 방어 타이밍 + 기존 impact |
 | 검벽 · `swordWall` | 코드 바람 커튼 + 기존 wind-wisp/A09 |
-| 점멸 · `blink` | B13 선택, 기존 기사·검 유지 |
+| 돌격 · `blink` | B13 선택, 기존 기사·검 유지 |
 | 유체화 · `ghost` | 기존 knight 실루엣 |
 | 회복 · `heal` | B16 선택, 새 입자 이벤트 연결 필요 |
 | 점화 · `ignite` | A09 |
@@ -1074,9 +1074,9 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | 급선회 · `sharpTurn` | `skills/reverse.png` | 검 대신 이동 상태 표시를 덧붙임 |
 | 검벽의 시대 · `eraOfWall` | `skills/sword-wall.png` | 실루엣 재사용 |
 | 방패 위성 · `shieldSatellite` | `effects/92-shield-satellite.png` | 실루엣 재사용 |
-| 텔레포트 평타 · `teleportStrike` | `skills/blink.png` | 점멸 계열 시각을 재사용 |
+| 텔레포트 평타 · `teleportStrike` | `skills/blink.png` | 돌격 계열 시각을 재사용 |
 | 위성 투창 · `satelliteThrow` | `skills/boomerang.png` | 돌아오는 위성 검 표시와 투창 표시 |
-| 포탑 텔포 · `turretTeleport` | `skills/turret.png` | 포탑에 점멸 표시를 덧붙임 |
+| 포탑 텔포 · `turretTeleport` | `skills/turret.png` | 포탑에 돌격 표시를 덧붙임 |
 | 지뢰 해체반 · `mineDefuser` | `effects/95-defused-mine.png` | 실루엣 재사용 |
 | 치명 폭발 · `critBurst` | `effects/15-critical-impact.png` | 치명 섬광 프레임 |
 | 수호 구슬 · `orb` | `effects/20-guardian-orb.png` | 실루엣 재사용 |
@@ -1118,7 +1118,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 - 애니메이션은 시트와 개별 프레임, 실제 속도 미리보기로 확인합니다. 크기 확대·알파 변화만으로 애니메이션을 대체하지 않습니다.
 - 최종 출력은 `frontend/src/assets/pixel/effects/`에 연결했습니다. `effectArt.js`의 소재 등록, `effectAnimation.js`의 프레임 선택과 게임·Lab의 실제 발생 이벤트를 함께 사용합니다.
 - 회복·출혈·일반 치명 접촉처럼 새 피드백인 항목은 단순 이미지 교체가 아닙니다. 실제 회복/출혈 발생과 일치시켜 과도한 입자 생성을 제한해야 합니다.
-- 적용 시 [이펙트 디자인 규칙](EFFECT_DESIGN.md)을 따르고, `reduced` 모드에서는 안정 프레임을 사용하며 이동·반복 점멸을 줄입니다. 새 일반 상태 고리를 추가하지 않습니다.
+- 적용 시 [이펙트 디자인 규칙](EFFECT_DESIGN.md)을 따르고, `reduced` 모드에서는 안정 프레임을 사용하며 이동·반복 돌격을 줄입니다. 새 일반 상태 고리를 추가하지 않습니다.
 - 구현 완료 여부는 실제 게임과 해당 Lab 장면에서 검증한 뒤 기록합니다. 20종 연결 내역과 검증 범위는 [가공 기록](frontend/art-source/effect-image-plan/README.md#게임-연결-기록--2026-11-30)에 기록했습니다.
 
 ## 파일 구조

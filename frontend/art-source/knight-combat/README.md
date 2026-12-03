@@ -8,5 +8,5 @@ python3 frontend/art-source/knight-combat/prepare.py
 
 Pillow가 필요합니다. 게임용 `knight-dash.png`와 `knight-hurt.png`, 두 Web UI 항목 `25-knight-dash`, `26-knight-hurt`의 시트와 미리보기를 저장합니다. GIF는 왼쪽부터 위, 왼쪽, 아래, 오른쪽 방향입니다.
 
-- 돌진은 도약·질주·착지 3프레임입니다. 돌진 베기는 50ms, 140ms, 70ms로 표시하고, 점멸은 같은 비율을 실제 이동 시간에 맞춥니다.
+- 돌진은 도약·질주·착지 3프레임입니다. 돌진 베기는 50ms, 140ms, 70ms로 표시하고, 돌격은 같은 비율을 실제 이동 시간에 맞춥니다.
 - 피격은 움찔·회복 2프레임입니다. 기존 피격 표시 신호에서 70ms와 80ms를 재생합니다.

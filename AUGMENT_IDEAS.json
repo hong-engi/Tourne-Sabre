@@ -4,10 +4,13 @@
     "source": "변칙 개체 1차",
     "group": "변칙 공략",
     "name": "변칙 감별사",
-    "effect": "변칙 개체(거대 포함)에게 주는 피해 +20%.",
+    "effect": "변칙 개체에게 주는 피해 +20%.",
     "tier": "silver",
     "intent": "변칙 개체가 나오면 먼저 잡고 싶어지게 하는 가장 단순한 입문용 증강.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:46:29.686Z",
+    "feedback": "40%로 하죠. 25% 나오는데 20%는 좀.."
   },
   {
     "id": "goldenLeash",
@@ -17,7 +20,10 @@
     "effect": "황금 개체의 이동속도 -40%, 사라지기까지 시간 +4초.",
     "tier": "silver",
     "intent": "1% 확률로 나오는 황금 개체를 놓치지 않게 해 준다. 경험치 빌드의 보험.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:46:44.705Z",
+    "feedback": "황금 개체가 3배 더 나온다고 해야 할 듯"
   },
   {
     "id": "thermalAdapt",
@@ -27,7 +33,10 @@
     "effect": "화염·냉기 개체가 거는 화상·둔화의 지속시간 -60%.",
     "tier": "silver",
     "intent": "화염·냉기 변칙에 시달리는 판에서 고르는 방어 증강.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:47:57.427Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "shadowStep",
@@ -37,7 +46,10 @@
     "effect": "그림자 개체가 다시 나타나면 1.5초 기절하고, 그동안 받는 피해 +30%.",
     "tier": "silver",
     "intent": "사라졌다 나타나는 순간을 노리는 타이밍 플레이를 보상한다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:47:59.480Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "riftSense",
@@ -47,7 +59,10 @@
     "effect": "균열 개체의 순간이동 예고 시간 +0.5초, 떠난 자리의 균열 폭발 피해 무효.",
     "tier": "silver",
     "intent": "균열 개체의 위협을 줄여 따라잡고 베기 쉽게 만든다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:48:00.387Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "splitHarvest",
@@ -57,7 +72,10 @@
     "effect": "분열 개체가 갈라지지 않고, 갈라질 2마리 몫의 경험치를 즉시 준다.",
     "tier": "gold",
     "intent": "귀찮은 분열을 정리하면서 경험치 손해도 없게 하는 편의형.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:48:01.817Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "plagueCleanse",
@@ -67,7 +85,10 @@
     "effect": "역병 개체가 남긴 독 구름이 플레이어에게 해롭지 않고, 대신 안에 있는 적에게 독 피해를 준다.",
     "tier": "gold",
     "intent": "피해야 할 장판을 내가 이용하는 장판으로 뒤집는다. 적을 구름으로 끌어들이는 플레이 유도.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:48:09.581Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "emberHarvest",
@@ -77,7 +98,10 @@
     "effect": "화염 개체를 처치하면 6초간 내 칼이 화상을 건다.",
     "tier": "gold",
     "intent": "화염 개체를 잡으면 그 불을 빼앗는 느낌. 화상 시너지 빌드와 연결.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:48:10.757Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "frostBurstKill",
@@ -87,7 +111,10 @@
     "effect": "냉기 개체를 처치하면 그 자리에서 반경 160 냉기 폭발: 적 1.5초 빙결.",
     "tier": "gold",
     "intent": "냉기 개체 처치가 주변 무리 정리의 신호가 된다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:48:13.530Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "frenzyDrain",
@@ -97,17 +124,23 @@
     "effect": "광란 개체를 처치하면 6초간 스킬·주문 재사용 대기시간이 40% 빨리 돈다.",
     "tier": "gold",
     "intent": "위험한 광란 개체를 먼저 잡을 이유를 주고, 잡은 뒤 폭발적인 구간을 만든다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:48:14.926Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "anomalyMimic",
     "source": "변칙 개체 1차",
     "group": "변칙 공략",
     "name": "변칙 흉내",
-    "effect": "변칙 개체를 처치하면 10초간 그 변칙의 축소판 효과를 얻는다. 질풍: 이동속도 +25% / 광란: 공격 회전 +25% / 화염: 칼에 화상 / 냉기: 칼에 둔화 / 역병: 처치한 적 자리에 독 구름 / 분열: 칼 1개 추가 / 그림자: 4초마다 0.6초 무적 / 균열: 점멸 재사용 대기 초기화 / 황금: 경험치 +30% / 거대: 칼 길이 +20%.",
+    "effect": "변칙 개체를 처치하면 10초간 그 변칙의 축소판 효과를 얻는다. 질풍: 이동속도 +25% / 광란: 공격 회전 +25% / 화염: 칼에 화상 / 냉기: 칼에 둔화 / 역병: 처치한 적 자리에 독 구름 / 분열: 칼 1개 추가 / 그림자: 4초마다 0.6초 무적 / 균열: 돌격 재사용 대기 초기화 / 황금: 경험치 +30% / 거대: 칼 길이 +20%.",
     "tier": "prismatic",
     "intent": "어떤 변칙이 나오느냐에 따라 매번 다른 버프를 얻는 수집형 재미.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:48:53.488Z",
+    "feedback": "그림자는 달라져야 할 듯. 10초간 얻는다면서 4초마다 0.6초 무적은 놀리는 것도 아니고.\n황금도 좀 다른 게 좋을 듯?"
   },
   {
     "id": "goldRush",
@@ -117,7 +150,10 @@
     "effect": "황금 개체 등장 확률 3배. 황금 개체를 처치하면 경험치와 함께 증강 새로고침 1회를 얻는다.",
     "tier": "prismatic",
     "intent": "황금 개체 쫓기를 판의 주요 목표로 만든다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:49:42.098Z",
+    "feedback": "증강 새로고침 1회는 조금 위험한데. 논의 필요."
   },
   {
     "id": "riftThief",
@@ -127,7 +163,10 @@
     "effect": "균열 개체를 처치하면 그 자리에 균열 문이 8초간 남는다. 밟으면 가장 적이 많이 모인 곳 옆으로 순간이동하고, 도착 지점이 폭발한다(공격력 200%).",
     "tier": "prismatic",
     "intent": "적의 순간이동을 빼앗아 내 이동기·광역기로 쓰는 재미.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:50:04.842Z",
+    "feedback": "아이디어 자체는 엄청 좋은데.. 해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "shadowPact",
@@ -137,7 +176,10 @@
     "effect": "그림자 개체를 처치하면 3초간 나도 그림자가 된다: 피해를 받지 않고 이동속도 +50%, 끝날 때 주변 반경 180을 벤다(공격력 150%).",
     "tier": "prismatic",
     "intent": "적이 쓰던 회피를 그대로 받아 위기 탈출과 역습에 쓴다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:50:08.599Z",
+    "feedback": "해당 개체들이 나올 확률이 많지 않음. 논의 필요."
   },
   {
     "id": "anomalyChain",
@@ -147,7 +189,10 @@
     "effect": "변칙 개체가 죽을 때 그 변칙이 반경 200 안의 적에게 번진다. 화염: 화상 / 냉기: 빙결 1초 / 역병: 적에게만 독 / 분열·질풍·광란·그림자·균열·황금: 공격력 120% 폭발.",
     "tier": "prismatic",
     "intent": "변칙 개체를 무리 한가운데에서 잡는 위치 선정을 보상한다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:50:22.179Z",
+    "feedback": " 분열·질풍·광란·그림자·균열·황금: 공격력 120% 폭발. => 이거 너무 대충이잖아"
   },
   {
     "id": "anomalyAge",
@@ -157,7 +202,9 @@
     "effect": "이후 등장하는 일반 적이 모두 변칙 개체가 된다. 변칙 개체에게 주는 피해 +40%, 변칙 개체 경험치 +50%.",
     "tier": "transcendent",
     "intent": "판 전체를 변칙 개체 축제로 바꾸는 고위험 고보상 선택.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:50:27.194Z"
   },
   {
     "id": "goldenAge",
@@ -167,17 +214,22 @@
     "effect": "일반 적을 처치하면 4% 확률로 그 자리에 황금 개체가 나타난다. 황금 개체를 처치할 때마다 공격력이 영구히 1% 오른다(최대 30%).",
     "tier": "transcendent",
     "intent": "처치가 곧 황금 사냥으로 이어져 판이 길어질수록 강해진다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:51:08.503Z",
+    "feedback": ""
   },
   {
     "id": "anomalyDevour",
     "source": "변칙 개체 1차",
     "group": "변칙 공략",
     "name": "변칙 포식",
-    "effect": "변칙 개체를 처치하면 그 변칙을 영구히 흡수한다(종류마다 1번). 질풍: 이동속도 +10% / 광란: 재사용 대기시간 -10% / 화염: 칼에 화상 / 냉기: 칼에 둔화 / 역병: 처치한 적 자리에 독 구름 / 분열: 칼 1개 추가 / 그림자: 8초마다 1초 무적 / 균열: 10초마다 바라보는 방향으로 자동 점멸 / 황금: 경험치 +20% / 거대: 최대 체력 +15%.",
+    "effect": "변칙 개체를 처치하면 그 변칙을 영구히 흡수한다(종류마다 1번). 질풍: 이동속도 +10% / 광란: 재사용 대기시간 -10% / 화염: 칼에 화상 / 냉기: 칼에 둔화 / 역병: 처치한 적 자리에 독 구름 / 분열: 칼 1개 추가 / 그림자: 8초마다 1초 무적 / 균열: 10초마다 바라보는 방향으로 자동 돌격 / 황금: 경험치 +20% / 거대: 최대 체력 +15%.",
     "tier": "transcendent",
     "intent": "10종을 모두 모으는 수집 목표가 생기고, 모을수록 빌드가 완성된다.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:50:48.912Z"
   },
   {
     "id": "riftLord",
@@ -187,7 +239,10 @@
     "effect": "6초마다 적이 가장 많이 모인 곳 옆으로 순간이동한다. 떠난 자리와 도착 자리가 0.5초 뒤 폭발한다(공격력 250%, 반경 140). 균열 개체는 더 이상 나오지 않는다.",
     "tier": "transcendent",
     "intent": "균열 개체의 능력을 내 것으로 만드는 전투 스타일 전환형.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:50:53.276Z",
+    "feedback": ""
   },
   {
     "id": "anomalyTamer",
@@ -197,6 +252,8 @@
     "effect": "변칙 개체를 처치하면 같은 변칙을 지닌 아군으로 되살아나 15초간 적과 싸운다(최대 3마리, 체력 50%). 아군의 변칙 효과는 적에게 적용된다.",
     "tier": "transcendent",
     "intent": "잡은 변칙 개체로 작은 군단을 꾸리는 소환형 판타지.",
-    "status": "review"
+    "status": "apply",
+    "reviewed": true,
+    "updatedAt": "2026-12-03T04:50:54.422Z"
   }
 ]

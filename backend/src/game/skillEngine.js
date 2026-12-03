@@ -630,7 +630,7 @@ const methods={
         if (z) z.followOwner=true;
       }
     }
-    // 점멸 is now a short invulnerable dash: shove the path, bounce shots back.
+    // 돌격 is now a short invulnerable dash: shove the path, bounce shots back.
     if (skill==='blink') {
       const d=def('blink'),len=d.distance,dur=d.duration;
       const until=now+dur+d.invulnerabilityTailMs;
@@ -1458,7 +1458,7 @@ const methods={
       this.synergyTick(p,id,sk,mod,now,dt);
       if (sk.lvSeen===undefined) sk.lvSeen=p.lv||1;
       else this.levelAugments(p,id,sk,mod,now);
-      // 점멸 dash: enemy shots that touch the player fly back at enemies.
+      // 돌격 dash: enemy shots that touch the player fly back at enemies.
       if (sk.reflectUntil>now) for (const s of this.projectiles) {
         if (s.owner!=='enemy'||s.until<=now) continue;
         const reach=(p.r||25)+(s.r||8)+40,gap=Math.hypot(s.x-p.x,s.y-p.y);
@@ -2794,7 +2794,7 @@ const methods={
       e.frozenUntil=now+150;e.pushVx=0;e.pushVy=0;
     });
   },
-  // 점멸 핀볼: a chain of nearest-enemy strikes, ending beside the last one.
+  // 돌격 핀볼: a chain of nearest-enemy strikes, ending beside the last one.
   pinballChain(ctx){
     const {player,id,sk,now}=ctx,v=V.blinkPinball,blink=def('blink'),seen=new Set(),targets=[];
     let at={x:ctx.pos.x,y:ctx.pos.y};
