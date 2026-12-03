@@ -613,11 +613,6 @@ function activateSkill(player,code,now) {
     // 포병대·무한 포탑: the turret cooldown runs from the cast, so multiple turrets can stand at once.
     const turretBaseDur=skill.duration+(mod.turretTwin?V.turretTwin.durationMs:0);
     let lead=id==='turret'&&(mod.turretTwin||mod.own.endlessTurret||mod.own.turretLegion)?0:id==='turret'?turretBaseDur:dur;
-    if (id==='twinBlade'&&mod.own.bladeDanceCycle) {
-      s.danceChain=now-(s.danceEnd??-1e9)<=V.bladeDanceCycle.chainGapMs?(s.danceChain||0)+1:1;
-      s.danceEnd=now+dur;
-      lead=s.danceChain>=V.bladeDanceCycle.maxChain?dur:0;
-    }
     s.cooldowns[id]=player.noCooldown?0:now+lead+cooldownOf(player,id);
     if (dashStock) {
       if (dashStock.left===V.dashCharge.charges) dashStock.next=now+dur+cooldownOf(player,'dash');
