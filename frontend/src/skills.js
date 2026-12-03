@@ -627,7 +627,7 @@ function activateSkill(player,code,now) {
   if (id==='thrust' && mod.pursuit) {s.pursuitUntil=now+V.pursuit.durationMs;s.pursuitMove=V.pursuit.movement;}
   if (id==='dash' && mod.pursuitDash) {s.pursuitUntil=now+V.pursuitDash.durationMs;s.pursuitMove=V.pursuitDash.movement;}
   // 갈고리 발걸음: the dash turns toward the nearest enemy in front.
-  if (id==='dash' && mod.own.hookStep) aimNearest(player,V.hookStep.aimRange);
+  if (id==='dash') aimNearest(player,skillDef('dash').aimRange);
   if (id==='reverse') {s.reverseDur=reverseSpinMs(player,now);s.reverseFrom=player.sw_angle;s.reverseTurns=mod.own.merryGoRound?Math.max(V.merryGoRound.turns,Math.round(V.merryGoRound.durationMs/s.reverseDur)):reverseTurns(mod);}
   if (id==='boomerang') s.boomWild=mod.own.wildBoomerang?['gold','giant','dud'][Math.floor(Math.random()*3)]:null;
   if (id==='turret') {s.turretSeq=(s.turretSeq+1)%1000;s.lastTurretId=`turret-${s.turretSeq}`;}

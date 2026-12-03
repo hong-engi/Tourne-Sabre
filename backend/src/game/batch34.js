@@ -20,6 +20,14 @@ const methods={
       return;
     }
   },
+  // 표적 돌파: a dash hit marks the enemy; the next non-dash sword hit pops it.
+  dashMarkHit(e,id,ctx,now){
+    const v=V.dashMark;
+    if (ctx.skill&&ctx.skill.dash) {e.dashMarkBy=id;e.dashMarkUntil=now+v.durationMs;return;}
+    if (e.dashMarkBy!==id||!(e.dashMarkUntil>now)) return;
+    e.dashMarkUntil=0;
+    ctx.after.push(()=>{if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{aug:'dashMark',crit:true}},now);});
+  },
   toyRelease(e){
     if (e) {e.tether=null;e.tetherBy=null;}
   },
@@ -100,7 +108,7 @@ const methods={
     }
   },
 };
-const SERVER_KEYS=['toyHitAt','toyFly'];
+const SERVER_KEYS=['toyHitAt','toyFly','dashMarkBy'];
 function install(Arena,serverOnly){
   Object.assign(Arena.prototype,methods);
   for (const k of SERVER_KEYS) serverOnly.add(k);

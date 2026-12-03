@@ -659,6 +659,7 @@ const methods={
         if (z) {z.autoAim=V.retreatGust.aimRange;z.followOwner=true;}
       }
       if (own.beatWalk) sk.beat={until:now+V.beatWalk.durationMs,power:V.beatWalk.damage};
+      if (own.dashGuard&&!ctx.source) (sk.later||(sk.later=[])).push({at:now+def('dash').duration,run:t=>this.giveShield({sk,player:ctx.player,now:t},V.dashGuard.shield*H(ctx.player),V.dashGuard.shieldMs)});
       if (own.crescent) {
         const z=add('crescent',{shape:'cone',at:'point',off:reach,len:V.crescent.length,spread:V.crescent.spread*Math.PI/180,delay:V.crescent.delayMs,power:V.crescent.power,status:{slow:[V.crescent.slow,V.crescent.slowMs]},tag:'crescent'});
         if (z) z.followOwner=true;
@@ -2033,6 +2034,7 @@ const methods={
       if (ctx.main&&now<(sk.stolenUntil||0)) factor*=V.weaponThief.damage;
     }
     if (own.tipFishing&&ctx.main&&ctx.tip&&!e.tier&&!e.part) this.hookEnemy(e,sk,now);
+    if (own.dashMark&&ctx.sword) this.dashMarkHit(e,id,ctx,now);
     if ((own.hammerThrow||own.yoyoEnemy)&&ctx.main&&ctx.sword&&!e.tier&&!e.part) this.toyCatch(e,player,id,sk,mod,now);
     if (own.resonanceBell&&ctx.sword) {
       sk.bellHits=(sk.bellHits||0)+1;

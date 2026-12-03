@@ -37,7 +37,7 @@ const methods={
         const v=V.dashPathEcho;
         add('dashPathEcho',{shape:'line',at:'origin',len:Math.round(reach),w:v.width,delay:dur+v.delayMs,power:v.power,tag:'dashEcho'});
       }
-      if (own.comboIaidoSpin&&now-(sk.castAt.iaido??-Infinity)<=V.comboIaidoSpin.windowMs) {
+      if (own.comboIaidoSpin) {
         const v=V.comboIaidoSpin;
         add('comboIaidoSpin',{shape:'circle',at:'point',off:Math.round(reach),r:v.radius,delay:dur,power:v.power,tag:'iaidoSpin'},{followOwner:true});
       }

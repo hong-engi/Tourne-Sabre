@@ -2195,7 +2195,14 @@ function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
       paintProcessedEffect(ctx,fallback,mx,my,extent);
     }
   }
-  return marks.length>0;
+  if(e.dashMarkUntil>statusTime){
+    const my=y-e.r-(marks.length?36:15),k=reduced?1:1+.12*Math.sin(time/120);
+    ctx.save();ctx.translate(x,my);ctx.scale(k,k);
+    ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,0);ctx.lineTo(0,8);ctx.lineTo(-7,0);ctx.closePath();
+    ctx.fillStyle='rgba(150,220,255,.35)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(215,245,255,.95)';ctx.stroke();
+    ctx.restore();
+  }
+  return marks.length>0||e.dashMarkUntil>statusTime;
 }
 function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null) {
   const e = enemyPose(raw, time);
