@@ -53,6 +53,35 @@ test('low HP opens a danger window that closes on recovery; shields and revives 
   assert.equal(summary.danger.lowHpCount, 1); assert.equal(summary.danger.lowHpSec, 7); assert.equal(summary.danger.minHpRatio, .01);
 });
 
+test('run timing excludes repeated and still-open pauses', () => {
+  const out = memory(), log = new PlayLogger({dir:'/logs', write:out.write});
+  const arena = new EnemyArena(()=>0), p = player();
+  log.start(p, 0);
+  log.attack(p._id, {hits:[{damage:30,killed:true}]}, 1500);
+  log.damage(p._id, {raw:80, before:{hp:100,hpmax:100}, after:{hp:20}}, 1500);
+
+  log.setPaused(p._id, true, 2000);
+  log.setPaused(p._id, true, 5000);
+  log.tick([{...p, hp:20, choosingAugment:true}], arena, 12000);
+  const [sample] = log.get(p._id).samples;
+  assert.equal(sample.t, 2);
+  assert.equal(sample.paused, true);
+  assert.equal(sample.dps, 15);
+  assert.equal(log.memo(p._id, '전투 메모', {}, 13000).t, 2);
+
+  log.setPaused(p._id, false, 14000);
+  log.tick([{...p, hp:60}], arena, 15000);
+  log.setPaused(p._id, true, 16000);
+  const summary = log.end(p._id, 'quit', 26000);
+  assert.equal(summary.durationSec, 4);
+  assert.equal(summary.endedAt, new Date(26000).toISOString());
+  assert.equal(summary.avgDps, 7.5);
+  assert.equal(summary.killsPerMin, 15);
+  assert.equal(summary.takenPerMin, 1200);
+  assert.equal(summary.danger.lowHpSec, 1.5);
+  assert.equal(JSON.parse(out.files['/logs/index.jsonl']).durationSec, 4);
+});
+
 test('very short runs without samples are not written, and logging can be disabled', () => {
   const out = memory();
   const log = new PlayLogger({write:out.write});

@@ -6,6 +6,7 @@ import {addEffect, drawLabPortrait, drawLabScene} from './mapdraw';
 import {Player} from './object';
 import {createSkills, updateWeapon} from './skills';
 import {ENEMY_NAMES} from './enemyNames';
+import {holdInBossRing} from './frameUpdater';
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
 const {modifiers,SPELLS}=require('./gameRules');
@@ -121,9 +122,11 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           if(preparing){me.speed.x=0;me.speed.y=0;}
           else me.move(dt);
           if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
+          holdInBossRing(me,entry.scene.bossRing,previousPosition);
           me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
           if(!ghost)predictPlayer(me,enemies,previousPosition);
           updateWeapon(me,time,dt,Number.isFinite(entry.scene.t)?entry.scene.t+elapsed:Date.now());
+          holdInBossRing(me,entry.scene.bossRing);
           for(const ev of me.skills.events.splice(0))addEffect(ev.type,ev,'');
           me.swordPoses=me.swordPoses||[];
           for(const b of me.blades||[])me.swordPoses.push(b);

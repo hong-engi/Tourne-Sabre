@@ -26059,7 +26059,7 @@
       "3: 금이 칼날 길이의 절반 이상으로 번지고 가지가 갈라짐",
       "4: 칼날 전체에 거미줄 같은 금, 곧 깨질 듯 밝은 균열선이 두드러짐. 실루엣은 1단계와 같음"
     ],
-    "status": "원본 수령",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -26079,7 +26079,31 @@
     ],
     "reference_context": "플레이어 기사는 픽셀 밀도의 기준입니다. 현재 사브르와 같은 길이·폭·손잡이 위치를 유지하고, 청록 유리 투척검의 각진 유리 단면 표현만 참고합니다. 색은 청록이 아니라 무색에 가까운 투명 유리입니다.",
     "prompt": "prompts/314-glass-sword.txt",
-    "reference": "references/314-glass-sword.png"
+    "reference": "references/314-glass-sword.png",
+    "processing": {
+      "output": "processed/314-glass-sword.png",
+      "preview": "previews/314-glass-sword.gif",
+      "frame_size": [
+        18,
+        50
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        72,
+        50
+      ],
+      "status": "가공 완료",
+      "source": "sources/314-glass-sword.png"
+    },
+    "runtime": {
+      "key": "glassSword",
+      "asset": "frontend/src/assets/pixel/weapons/314-glass-sword.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "유리 검 증강의 본검 · 서버 적중 수에 따른 균열 4단계",
+      "connected": true
+    }
   },
   {
     "id": "315-swordsaint-reverse-slash",
@@ -26137,7 +26161,31 @@
     ],
     "prompt": "prompts/315-swordsaint-reverse-slash.txt",
     "reference": "references/315-swordsaint-reverse-slash.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/315-swordsaint-reverse-slash.png",
+      "preview": "previews/315-swordsaint-reverse-slash.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/315-swordsaint-reverse-slash.png"
+    },
+    "runtime": {
+      "key": "saintReverse",
+      "asset": "frontend/src/assets/pixel/effects/315-swordsaint-reverse-slash.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "종루의 검성의 역회전 타격 중 회전 검의 쓸기 궤적",
+      "connected": true
+    }
   },
   {
     "id": "316-swordsaint-giant-thrust",
@@ -26195,7 +26243,31 @@
     ],
     "prompt": "prompts/316-swordsaint-giant-thrust.txt",
     "reference": "references/316-swordsaint-giant-thrust.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/316-swordsaint-giant-thrust.png",
+      "preview": "previews/316-swordsaint-giant-thrust.gif",
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/316-swordsaint-giant-thrust.png"
+    },
+    "runtime": {
+      "key": "saintThrust",
+      "asset": "frontend/src/assets/pixel/effects/316-swordsaint-giant-thrust.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "종루의 검성의 거대 검 찌르기 실제 타격 구간",
+      "connected": true
+    }
   },
   {
     "id": "317-swordsaint-wave-trail",
@@ -26251,7 +26323,31 @@
     ],
     "prompt": "prompts/317-swordsaint-wave-trail.txt",
     "reference": "references/317-swordsaint-wave-trail.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/317-swordsaint-wave-trail.png",
+      "preview": "previews/317-swordsaint-wave-trail.gif",
+      "frame_size": [
+        40,
+        24
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        160,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/317-swordsaint-wave-trail.png"
+    },
+    "runtime": {
+      "key": "saintWaveTrail",
+      "asset": "frontend/src/assets/pixel/effects/317-swordsaint-wave-trail.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "종루의 검성이 발사한 검기와 복귀 검의 비행 잔광",
+      "connected": true
+    }
   },
   {
     "id": "318-swordsaint-slam-impact",
@@ -26309,7 +26405,31 @@
     ],
     "prompt": "prompts/318-swordsaint-slam-impact.txt",
     "reference": "references/318-swordsaint-slam-impact.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/318-swordsaint-slam-impact.png",
+      "preview": "previews/318-swordsaint-slam-impact.gif",
+      "frame_size": [
+        80,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/318-swordsaint-slam-impact.png"
+    },
+    "runtime": {
+      "key": "saintSlamImpact",
+      "asset": "frontend/src/assets/pixel/effects/318-swordsaint-slam-impact.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "종루의 검성의 부채꼴 내려찍기 착지 지점",
+      "connected": true
+    }
   },
   {
     "id": "319-swordsaint-slam-shockwave",
@@ -26367,7 +26487,31 @@
     ],
     "prompt": "prompts/319-swordsaint-slam-shockwave.txt",
     "reference": "references/319-swordsaint-slam-shockwave.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/319-swordsaint-slam-shockwave.png",
+      "preview": "previews/319-swordsaint-slam-shockwave.gif",
+      "frame_size": [
+        48,
+        24
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/319-swordsaint-slam-shockwave.png"
+    },
+    "runtime": {
+      "key": "saintSlamWave",
+      "asset": "frontend/src/assets/pixel/effects/319-swordsaint-slam-shockwave.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "종루의 검성이 내려찍은 뒤 전진하는 충격파 띠",
+      "connected": true
+    }
   },
   {
     "id": "320-swordsaint-dash-slash",
@@ -26425,7 +26569,31 @@
     ],
     "prompt": "prompts/320-swordsaint-dash-slash.txt",
     "reference": "references/320-swordsaint-dash-slash.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/320-swordsaint-dash-slash.png",
+      "preview": "previews/320-swordsaint-dash-slash.gif",
+      "frame_size": [
+        96,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/320-swordsaint-dash-slash.png"
+    },
+    "runtime": {
+      "key": "saintDash",
+      "asset": "frontend/src/assets/pixel/effects/320-swordsaint-dash-slash.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "종루의 검성의 돌진 베기 중 시전자 위치",
+      "connected": true
+    }
   },
   {
     "id": "321-variant-icon-big",
@@ -26482,7 +26650,31 @@
     "reference_context": "거대 개체(big)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/321-variant-icon-big.txt",
     "reference": "references/321-variant-icon-big.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/321-variant-icon-big.png",
+      "preview": "previews/321-variant-icon-big.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/321-variant-icon-big.png"
+    },
+    "runtime": {
+      "key": "big",
+      "asset": "frontend/src/assets/pixel/variants/321-variant-icon-big.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "322-variant-icon-swift",
@@ -26539,7 +26731,31 @@
     "reference_context": "질풍 개체(swift)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/322-variant-icon-swift.txt",
     "reference": "references/322-variant-icon-swift.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/322-variant-icon-swift.png",
+      "preview": "previews/322-variant-icon-swift.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/322-variant-icon-swift.png"
+    },
+    "runtime": {
+      "key": "swift",
+      "asset": "frontend/src/assets/pixel/variants/322-variant-icon-swift.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "323-variant-icon-frenzy",
@@ -26596,7 +26812,31 @@
     "reference_context": "광란 개체(frenzy)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/323-variant-icon-frenzy.txt",
     "reference": "references/323-variant-icon-frenzy.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/323-variant-icon-frenzy.png",
+      "preview": "previews/323-variant-icon-frenzy.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/323-variant-icon-frenzy.png"
+    },
+    "runtime": {
+      "key": "frenzy",
+      "asset": "frontend/src/assets/pixel/variants/323-variant-icon-frenzy.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "324-variant-icon-fire",
@@ -26653,7 +26893,31 @@
     "reference_context": "화염 개체(fire)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/324-variant-icon-fire.txt",
     "reference": "references/324-variant-icon-fire.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/324-variant-icon-fire.png",
+      "preview": "previews/324-variant-icon-fire.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/324-variant-icon-fire.png"
+    },
+    "runtime": {
+      "key": "fire",
+      "asset": "frontend/src/assets/pixel/variants/324-variant-icon-fire.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "325-variant-icon-frost",
@@ -26710,7 +26974,31 @@
     "reference_context": "냉기 개체(frost)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/325-variant-icon-frost.txt",
     "reference": "references/325-variant-icon-frost.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/325-variant-icon-frost.png",
+      "preview": "previews/325-variant-icon-frost.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/325-variant-icon-frost.png"
+    },
+    "runtime": {
+      "key": "frost",
+      "asset": "frontend/src/assets/pixel/variants/325-variant-icon-frost.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "326-variant-icon-toxic",
@@ -26767,7 +27055,31 @@
     "reference_context": "역병 개체(toxic)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/326-variant-icon-toxic.txt",
     "reference": "references/326-variant-icon-toxic.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/326-variant-icon-toxic.png",
+      "preview": "previews/326-variant-icon-toxic.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/326-variant-icon-toxic.png"
+    },
+    "runtime": {
+      "key": "toxic",
+      "asset": "frontend/src/assets/pixel/variants/326-variant-icon-toxic.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "327-variant-icon-split",
@@ -26824,7 +27136,31 @@
     "reference_context": "분열 개체(split)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/327-variant-icon-split.txt",
     "reference": "references/327-variant-icon-split.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/327-variant-icon-split.png",
+      "preview": "previews/327-variant-icon-split.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/327-variant-icon-split.png"
+    },
+    "runtime": {
+      "key": "split",
+      "asset": "frontend/src/assets/pixel/variants/327-variant-icon-split.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "328-variant-icon-shadow",
@@ -26881,7 +27217,31 @@
     "reference_context": "그림자 개체(shadow)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/328-variant-icon-shadow.txt",
     "reference": "references/328-variant-icon-shadow.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/328-variant-icon-shadow.png",
+      "preview": "previews/328-variant-icon-shadow.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/328-variant-icon-shadow.png"
+    },
+    "runtime": {
+      "key": "shadow",
+      "asset": "frontend/src/assets/pixel/variants/328-variant-icon-shadow.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "329-variant-icon-rift",
@@ -26938,7 +27298,31 @@
     "reference_context": "균열 개체(rift)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/329-variant-icon-rift.txt",
     "reference": "references/329-variant-icon-rift.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/329-variant-icon-rift.png",
+      "preview": "previews/329-variant-icon-rift.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/329-variant-icon-rift.png"
+    },
+    "runtime": {
+      "key": "rift",
+      "asset": "frontend/src/assets/pixel/variants/329-variant-icon-rift.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "330-variant-icon-golden",
@@ -26995,7 +27379,31 @@
     "reference_context": "황금 개체(golden)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/330-variant-icon-golden.txt",
     "reference": "references/330-variant-icon-golden.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/330-variant-icon-golden.png",
+      "preview": "previews/330-variant-icon-golden.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/330-variant-icon-golden.png"
+    },
+    "runtime": {
+      "key": "golden",
+      "asset": "frontend/src/assets/pixel/variants/330-variant-icon-golden.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
   },
   {
     "id": "331-variant-icon-shield",
@@ -27052,6 +27460,1373 @@
     "reference_context": "방패 개체(shield)를 한눈에 구분하게 하는 아이콘입니다. 대표 적은 맥락이며 아이콘에는 특정 몬스터를 그리지 않고 변칙의 성질만 그립니다.",
     "prompt": "prompts/331-variant-icon-shield.txt",
     "reference": "references/331-variant-icon-shield.png",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/331-variant-icon-shield.png",
+      "preview": "previews/331-variant-icon-shield.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/331-variant-icon-shield.png"
+    },
+    "runtime": {
+      "key": "shield",
+      "asset": "frontend/src/assets/pixel/variants/331-variant-icon-shield.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/EnemyLab.js",
+      "trigger": "전투 체력바와 도감 변칙 카드·상세 화면",
+      "connected": true
+    }
+  },
+  {
+    "id": "332-forge-steam-vent",
+    "name": "용광로 대포 · 과열 증기 배출",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      96,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      288,
+      112
+    ],
+    "source_request_size": [
+      1440,
+      560
+    ],
+    "source_scale": 5,
+    "sources": [
+      "backend/src/game/bestiary.js (forge)"
+    ],
+    "art_references": [
+      "forge.png",
+      "effects/112-vent-keeper-steam.png",
+      "effects/115-forge-flame-line-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/112-vent-keeper-steam.png",
+        "label": "압축 증기 · 입자와 재질",
+        "role": "style"
+      },
+      {
+        "path": "effects/115-forge-flame-line-animation.png",
+        "label": "화염선 · 용광로의 색 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 열이 셋 찬 용광로가 0.75초 예고 뒤 0.8초간 55° 부채꼴로 증기를 뿜습니다. 후반에는 분사 방향이 30° 회전합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 분사 방향의 회전과 부채꼴 전체 범위는 게임에서 적용합니다. 기존 지면 화염선과 구분되는 둥글고 층이 진 증기 가장자리를 그립니다.",
+    "reason": "열이 셋 찬 용광로가 0.75초 예고 뒤 0.8초간 55° 부채꼴로 증기를 뿜습니다. 후반에는 분사 방향이 30° 회전합니다.",
+    "frames_description": [
+      "왼쪽 좁은 분사구에 밝은 매듭이 생긴다.",
+      "가느다란 두 줄기의 끝이 갈라진다.",
+      "오른쪽 바깥에서 밝은 증기 덩이가 앞쪽을 채운다.",
+      "덩이가 두 갈래로 말리고 안쪽에 여백이 열린다.",
+      "먼쪽 덩어리 사이가 갈라지고 다음 압축 줄기가 솟는다.",
+      "앞쪽 덩어리가 흩어지며 왼쪽에 작은 매듭이 돌아온다."
+    ],
+    "prompt": "prompts/332-forge-steam-vent.txt",
+    "reference": "references/332-forge-steam-vent.png",
+    "status": "미제작"
+  },
+  {
+    "id": "333-forge-slag-rebound-impact",
+    "name": "용광로 대포 · 되친 고철 탄 착탄",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      64,
+      56
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      128,
+      112
+    ],
+    "source_request_size": [
+      1536,
+      1344
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/bestiary.js (forge)",
+      "backend/src/game/bestiary.js (slagHitsForge)",
+      "backend/src/game/enemies.js (되친 고철 탄의 적중)"
+    ],
+    "art_references": [
+      "forge.png",
+      "effects/104-forge-slag-projectile.png",
+      "effects/108-forge-slam-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/104-forge-slag-projectile.png",
+        "label": "고철 탄 · 가열된 금속",
+        "role": "style"
+      },
+      {
+        "path": "effects/108-forge-slam-animation.png",
+        "label": "모루 파열 · 쇳조각 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 검으로 되친 고철 탄이 용광로에 닿아 열이 하나 오르고 0.4초 동안 경직되는 순간입니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 비행하는 고철 탄 실루엣과 열 게이지는 기존 스프라이트와 UI를 사용합니다.",
+    "reason": "검으로 되친 고철 탄이 용광로에 닿아 열이 하나 오르고 0.4초 동안 경직되는 순간입니다.",
+    "frames_description": [
+      "중앙에 납작한 주황 섬광이 생긴다.",
+      "위아래로 각진 쇳조각 두세 개가 튄다.",
+      "섬광이 끊기고 쇳조각 가장자리만 붉게 남는다.",
+      "중앙에 작은 불똥 두 점이 남는다."
+    ],
+    "prompt": "prompts/333-forge-slag-rebound-impact.txt",
+    "reference": "references/333-forge-slag-rebound-impact.png",
+    "status": "미제작"
+  },
+  {
+    "id": "334-forge-cooling-exhaust",
+    "name": "용광로 대포 · 냉각기 잔류 배기",
+    "priority": "B",
+    "asset_type": "effect",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 1200,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/bestiary.js (forge)"
+    ],
+    "art_references": [
+      "forge.png",
+      "effects/112-vent-keeper-steam.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "forge.png",
+        "label": "용광로 대포 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/112-vent-keeper-steam.png",
+        "label": "증기 · 덩어리 형태 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 과열 배출이 끝난 뒤 3초 동안 용광로가 멈춰 냉각되며 피해에 취약해집니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 붉은 중심부와 노출 표시는 기존 렌더링을 사용합니다. 배기 소재는 몸 가장자리의 작은 영역에만 붙습니다.",
+    "reason": "과열 배출이 끝난 뒤 3초 동안 용광로가 멈춰 냉각되며 피해에 취약해집니다.",
+    "frames_description": [
+      "하단에 짧은 김 한 마디가 선다.",
+      "위쪽에 가는 C자 굴곡 한 개가 열린다.",
+      "굴곡이 두 점으로 갈라지고 밑동에 새 김이 생긴다.",
+      "윗부분이 끊어지고 낮은 김 한 줄이 다시 남는다."
+    ],
+    "prompt": "prompts/334-forge-cooling-exhaust.txt",
+    "reference": "references/334-forge-cooling-exhaust.png",
+    "status": "미제작"
+  },
+  {
+    "id": "335-rootcrown-path-burst",
+    "name": "뿌리 왕관 · 조준 뿌리 길 파열",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      72,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      216,
+      128
+    ],
+    "source_request_size": [
+      1512,
+      896
+    ],
+    "source_scale": 7,
+    "sources": [
+      "backend/src/game/bestiary.js (rootcrown)"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "effects/root-burst.png",
+      "effects/204-rootcrown-wave-spike.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/root-burst.png",
+        "label": "기존 뿌리 파열 · 흙 방향",
+        "role": "style"
+      },
+      {
+        "path": "effects/204-rootcrown-wave-spike.png",
+        "label": "뿌리 파동 · 같은 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 조준한 뿌리 길을 따라 여섯 지점이 140ms 간격으로 터집니다. 후반 두 번째 길에도 같은 셀을 씁니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 한 지점만 그립니다. 3갈래 직선 뿌리 파동의 길고 촘촘한 가시와 구분되도록 독립된 흙 파열을 그립니다.",
+    "reason": "조준한 뿌리 길을 따라 여섯 지점이 140ms 간격으로 터집니다. 후반 두 번째 길에도 같은 셀을 씁니다.",
+    "frames_description": [
+      "중앙 흙이 오른쪽으로 한 번 들린다.",
+      "나뭇결이 있는 굵은 뿌리 끝 하나가 솟는다.",
+      "뒤쪽에서 더 짧은 뿌리와 흙덩이가 터진다.",
+      "주 뿌리 끝이 최대 높이에서 오른쪽으로 굽는다.",
+      "뿌리가 흙 속으로 내려가며 이파리 두 장이 떨어진다.",
+      "끊어진 잔뿌리와 짧은 흙 균열만 남는다."
+    ],
+    "prompt": "prompts/335-rootcrown-path-burst.txt",
+    "reference": "references/335-rootcrown-path-burst.png",
+    "status": "미제작"
+  },
+  {
+    "id": "336-rootcrown-knot-regrowth",
+    "name": "뿌리 왕관 · 뿌리 매듭 재생",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 420,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js (rootcrown)"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "knot.png",
+      "effects/root-strand.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "knot.png",
+        "label": "뿌리 매듭 · 재생 대상",
+        "role": "target"
+      },
+      {
+        "path": "effects/root-strand.png",
+        "label": "뿌리선 · 수피와 녹색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 마지막 매듭 파괴로부터 9초 뒤에 세 매듭이 이전 자리에서 60° 돌아간 위치에 재생합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 완성된 뿌리 매듭은 기존 스프라이트를 사용합니다. 공격 장판처럼 보이는 가시나 원형 경계를 그리지 않습니다.",
+    "reason": "마지막 매듭 파괴로부터 9초 뒤에 세 매듭이 이전 자리에서 60° 돌아간 위치에 재생합니다.",
+    "frames_description": [
+      "중앙에 낮고 밝은 새순 끝이 보인다.",
+      "가는 뿌리 두 줄이 위와 양옆으로 갈라진다.",
+      "뿌리 사이에 작은 잎이 한 쌍 열린다.",
+      "두 줄이 중앙 기둥 주위를 감싸고 흙이 흩어진다.",
+      "위의 잎은 옆으로 눕고 밑동이 짧아진다.",
+      "새로 난 잎 한두 장과 흙 점만 남는다."
+    ],
+    "prompt": "prompts/336-rootcrown-knot-regrowth.txt",
+    "reference": "references/336-rootcrown-knot-regrowth.png",
+    "status": "미제작"
+  },
+  {
+    "id": "337-rootcrown-egg-hatch",
+    "name": "뿌리 왕관 · 거머리 알 부화",
+    "priority": "B",
+    "asset_type": "effect",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      80,
+      80
+    ],
+    "source_request_size": [
+      960,
+      960
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/bestiary.js (rootcrown)",
+      "backend/src/game/bestiary.js (egg)"
+    ],
+    "art_references": [
+      "rootcrown.png",
+      "egg.png",
+      "effects/107-seed-trap-open-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "rootcrown.png",
+        "label": "뿌리 왕관 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "egg.png",
+        "label": "알 · 부화 기준점",
+        "role": "target"
+      },
+      {
+        "path": "effects/107-seed-trap-open-animation.png",
+        "label": "씨앗 덫 · 껍질의 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 뿌리 왕관이 놓은 알이 2.2초 후 부화해 궤도 거머리가 나오는 순간입니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 알 본체, 부화한 거머리, 피해 범위는 결과에 포함하지 않습니다. 체력 절반 이하의 매듭 포자 폭발과 구별되는 작은 규모로 그립니다.",
+    "reason": "뿌리 왕관이 놓은 알이 2.2초 후 부화해 궤도 거머리가 나오는 순간입니다.",
+    "frames_description": [
+      "중앙에 짧은 올리브색 틈이 보인다.",
+      "금이 두 갈래로 갈라져 껍질이 좌우로 한 조각씩 튄다.",
+      "조각이 낮게 떨어지며 밝은 습기 점이 흩어진다.",
+      "바닥에 작은 껍질과 점이 남는다."
+    ],
+    "prompt": "prompts/337-rootcrown-egg-hatch.txt",
+    "reference": "references/337-rootcrown-egg-hatch.png",
+    "status": "미제작"
+  },
+  {
+    "id": "338-gatekeeper-twin-resonance",
+    "name": "쌍둥이 수문장 · 쌍둥이 공명파",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      56,
+      24
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 200,
+    "sheet_size": [
+      168,
+      48
+    ],
+    "source_request_size": [
+      1512,
+      432
+    ],
+    "source_scale": 9,
+    "sources": [
+      "backend/src/game/bestiary.js (gatekeeper)"
+    ],
+    "art_references": [
+      "gatekeeper.png",
+      "gatekeeper-b.png",
+      "effects/08-gatekeeper-crack.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "gatekeeper.png",
+        "label": "쌍둥이 수문장 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "gatekeeper-b.png",
+        "label": "수문장 B · 두 번째 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/08-gatekeeper-crack.png",
+        "label": "십자 균열 · 비교할 기존 효과",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 두 수문장이 살아 있고 합산 체력이 절반 미만이면 역할 교대 때 둘을 잇는 직선이 0.85초 예고 뒤 0.2초간 활성화됩니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 두 수문장과 둘 사이 전체 길이는 게임에서 배치합니다. 기존 십자 충격파처럼 지면이 갈라지는 그림이나 한 방향 질주 궤적을 그리지 않습니다.",
+    "reason": "두 수문장이 살아 있고 합산 체력이 절반 미만이면 역할 교대 때 둘을 잇는 직선이 0.85초 예고 뒤 0.2초간 활성화됩니다.",
+    "frames_description": [
+      "중앙 높이에 양쪽에서 짧고 가는 빛이 모인다.",
+      "두 색의 톱니가 중앙에서 맞물린다.",
+      "가운데에 가장 밝고 단단한 띠가 생긴다.",
+      "중앙 띠에서 짧은 금속성 진동이 옆으로 퍼진다.",
+      "큰 띠가 끊기며 두 색의 파편으로 분리된다.",
+      "같은 중심 높이에 가느다란 흔적이 남는다."
+    ],
+    "prompt": "prompts/338-gatekeeper-twin-resonance.txt",
+    "reference": "references/338-gatekeeper-twin-resonance.png",
+    "status": "미제작"
+  },
+  {
+    "id": "339-gatekeeper-shield-rush-front",
+    "name": "쌍둥이 수문장 · 방패 돌진 선두",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      72,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      216,
+      96
+    ],
+    "source_request_size": [
+      1512,
+      672
+    ],
+    "source_scale": 7,
+    "sources": [
+      "backend/src/game/bestiary.js (gatekeeper)"
+    ],
+    "art_references": [
+      "gatekeeper.png",
+      "gatekeeper-b.png",
+      "effects/07-gatekeeper-slam.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "gatekeeper.png",
+        "label": "쌍둥이 수문장 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "gatekeeper-b.png",
+        "label": "수문장 B · 방패 색 참고",
+        "role": "caster"
+      },
+      {
+        "path": "effects/07-gatekeeper-slam.png",
+        "label": "수문장 파열 · 석재 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 끌림 이후 수호 수문장이 돌진할 때 방패 앞에 붙는 압력과 파편입니다. 홀로 남은 수문장의 격노 돌진에도 같은 그림을 방향에 맞춰 쓸 수 있습니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 방패 본체와 달려가는 경로, 끝 지점의 내려찍기 파열은 기존 그림과 게임에서 처리합니다.",
+    "reason": "끌림 이후 수호 수문장이 돌진할 때 방패 앞에 붙는 압력과 파편입니다. 홀로 남은 수문장의 격노 돌진에도 같은 그림을 방향에 맞춰 쓸 수 있습니다.",
+    "frames_description": [
+      "중앙 오른쪽에 작은 압력선이 선다.",
+      "선이 오른쪽을 향해 짧게 휘어진다.",
+      "굵어진 호 아래에서 돌가루가 왼쪽으로 튄다.",
+      "호 위아래 가장자리가 벌어지며 중앙선이 남는다.",
+      "호가 두 조각과 작은 먼지로 끊어진다.",
+      "앞쪽에 얇은 단면과 먼지 한두 점이 남는다."
+    ],
+    "prompt": "prompts/339-gatekeeper-shield-rush-front.txt",
+    "reference": "references/339-gatekeeper-shield-rush-front.png",
+    "status": "미제작"
+  },
+  {
+    "id": "340-gatekeeper-rift-revival",
+    "name": "쌍둥이 수문장 · 균열 핵 부활",
+    "priority": "B",
+    "asset_type": "effect",
+    "frame_size": [
+      72,
+      72
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      144,
+      144
+    ],
+    "source_request_size": [
+      1440,
+      1440
+    ],
+    "source_scale": 10,
+    "sources": [
+      "backend/src/game/bestiary.js (gatekeeper)",
+      "backend/src/game/bestiary.js (onKilled에서 균열 핵 생성)"
+    ],
+    "art_references": [
+      "gatekeeper.png",
+      "gatekeeper-b.png",
+      "effects/13-blink-rift.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "gatekeeper.png",
+        "label": "쌍둥이 수문장 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "gatekeeper-b.png",
+        "label": "수문장 B · 부활 가능",
+        "role": "caster"
+      },
+      {
+        "path": "effects/13-blink-rift.png",
+        "label": "공간 균열 · 열린 단면",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 첫 사망 뒤 생긴 균열 핵을 3초 안에 파괴하지 못해 수문장이 체력 25%로 부활할 때 표시합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 세로 균열은 복구를 보여 주는 짧은 비공격성 효과입니다. 균열 핵과 돌아온 본체는 게임에서 따로 표시합니다.",
+    "reason": "첫 사망 뒤 생긴 균열 핵을 3초 안에 파괴하지 못해 수문장이 체력 25%로 부활할 때 표시합니다.",
+    "frames_description": [
+      "네 모서리 쪽에 작은 석편의 방향이 안쪽으로 꺾인다.",
+      "석편이 중앙에서 만나며 가는 균열이 선다.",
+      "세로 균열의 가운데 선이 접히며 위아래 끝만 남는다.",
+      "부활 위치에 짧은 호박색 조각이 남는다."
+    ],
+    "prompt": "prompts/340-gatekeeper-rift-revival.txt",
+    "reference": "references/340-gatekeeper-rift-revival.png",
+    "status": "미제작"
+  },
+  {
+    "id": "341-maestro-echo-drum-impact",
+    "name": "잔향 악단장 · 메아리 북 타격",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      72,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 160,
+    "sheet_size": [
+      216,
+      144
+    ],
+    "source_request_size": [
+      1512,
+      1008
+    ],
+    "source_scale": 7,
+    "sources": [
+      "backend/src/game/bestiary.js (maestro)"
+    ],
+    "art_references": [
+      "maestro.png",
+      "effects/resonance-ripple.png",
+      "echo-drummer.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "maestro.png",
+        "label": "잔향 악단장 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/resonance-ripple.png",
+        "label": "공명 · 열린 호의 형태",
+        "role": "style"
+      },
+      {
+        "path": "echo-drummer.png",
+        "label": "북지기의 북 · 가죽과 황동",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 지정된 위치의 첫 북 타격과 같은 자리에 늦게 발생하는 두 번째 타격에 각각 한 번 재생합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 한 번의 타격만 그립니다. 북 몸체나 여러 위치를 그리지 않습니다.",
+    "reason": "지정된 위치의 첫 북 타격과 같은 자리에 늦게 발생하는 두 번째 타격에 각각 한 번 재생합니다.",
+    "frames_description": [
+      "중앙에 눌린 작은 황동 불꽃이 맺힌다.",
+      "불꽃 주변의 보라색 호가 세 조각으로 튄다.",
+      "바깥쪽 호 세 조각의 가장자리가 밝아진다.",
+      "호가 퍼지되 서로 닿지 않고 중앙이 빈다.",
+      "띠가 끊기고 가는 황동 점이 남는다.",
+      "두세 점의 짧은 메아리만 남는다."
+    ],
+    "prompt": "prompts/341-maestro-echo-drum-impact.txt",
+    "reference": "references/341-maestro-echo-drum-impact.png",
+    "status": "미제작"
+  },
+  {
+    "id": "342-maestro-rest-march-beat",
+    "name": "잔향 악단장 · 쉼표 행진 박자 띠",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      48,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 160,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/bestiary.js (maestro)"
+    ],
+    "art_references": [
+      "maestro.png",
+      "effects/rhythm-bar.png",
+      "effects/resonance-ripple.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "maestro.png",
+        "label": "잔향 악단장 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/rhythm-bar.png",
+        "label": "기존 행진 소재 · 보라색 막대",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple.png",
+        "label": "공명 · 황동빛 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 네 줄 중 안전한 한 줄을 남겨 두고 나머지 줄이 차례로 터지는 순간, 활성 줄에만 반복 배치합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 쉼표 줄과 점선 예고에는 이 그림을 사용하지 않습니다. 전체 네 줄, 글자, 박자 번호, 오선보는 그리지 않습니다.",
+    "reason": "네 줄 중 안전한 한 줄을 남겨 두고 나머지 줄이 차례로 터지는 순간, 활성 줄에만 반복 배치합니다.",
+    "frames_description": [
+      "중앙에서 보라 띠 한 조각이 짧게 밝아진다.",
+      "황동 마디 두 개가 띠를 타고 오른쪽으로 이어진다.",
+      "띠 양끝이 끊기고 작은 가로 조각이 남는다.",
+      "중앙 높이에 성긴 가로 흔적 두 점이 남는다."
+    ],
+    "prompt": "prompts/342-maestro-rest-march-beat.txt",
+    "reference": "references/342-maestro-rest-march-beat.png",
+    "status": "미제작"
+  },
+  {
+    "id": "343-maestro-intermission-pulse",
+    "name": "잔향 악단장 · 막간 환영 출현 파동",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      72,
+      72
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      144,
+      144
+    ],
+    "source_request_size": [
+      1440,
+      1440
+    ],
+    "source_scale": 10,
+    "sources": [
+      "backend/src/game/bestiary.js (maestro)"
+    ],
+    "art_references": [
+      "maestro.png",
+      "effects/13-blink-rift.png",
+      "effects/resonance-ripple.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "maestro.png",
+        "label": "잔향 악단장 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/13-blink-rift.png",
+        "label": "공간 절개 · 분리된 면",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple.png",
+        "label": "공명 · 악단장 팔레트",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 막간 환영의 본체와 분신이 자리 잡은 세 지점에서 0.7초 예고 뒤 짧게 타격할 때 같은 효과를 재생합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 본체의 그림자는 판별 단서로 유지됩니다. 결과에 인물이나 그림자, 진짜와 가짜를 구분하는 별도 표시를 넣지 않습니다.",
+    "reason": "막간 환영의 본체와 분신이 자리 잡은 세 지점에서 0.7초 예고 뒤 짧게 타격할 때 같은 효과를 재생합니다.",
+    "frames_description": [
+      "중앙에 짧은 자주색 절단선이 보인다.",
+      "양옆으로 연무 두 장이 위쪽으로 젖혀진다.",
+      "낮은 쪽이 비고 위쪽 연무가 조각으로 분리된다.",
+      "왼쪽과 오른쪽 위에 작은 잔광이 남는다."
+    ],
+    "prompt": "prompts/343-maestro-intermission-pulse.txt",
+    "reference": "references/343-maestro-intermission-pulse.png",
+    "status": "미제작"
+  },
+  {
+    "id": "344-stormray-wind-current",
+    "name": "폭풍 가오리 · 폭풍 기류의 흡입과 밀침",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      56,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      112,
+      64
+    ],
+    "source_request_size": [
+      1344,
+      768
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (stormray)"
+    ],
+    "art_references": [
+      "stormray.png",
+      "effects/116-wind-wisp-animation.png",
+      "effects/feather.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/116-wind-wisp-animation.png",
+        "label": "바람 줄기 · 투명 여백",
+        "role": "style"
+      },
+      {
+        "path": "effects/feather.png",
+        "label": "깃칼 · 폭풍의 청회색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 기류에 닿으면 바깥으로 밀립니다. 후반에는 0.7초 흡입 뒤 0.9초 밀치므로 같은 소재를 반대 방향으로 돌려 흐름을 구별합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 게임이 줄기를 실제 힘의 방향에 맞춰 바깥쪽이나 안쪽으로 배치합니다. 완전한 원과 가오리의 실루엣은 그리지 않습니다.",
+    "reason": "기류에 닿으면 바깥으로 밀립니다. 후반에는 0.7초 흡입 뒤 0.9초 밀치므로 같은 소재를 반대 방향으로 돌려 흐름을 구별합니다.",
+    "frames_description": [
+      "중앙 왼쪽에 짧고 굽은 바람 가닥이 보인다.",
+      "앞끝이 오른쪽을 향해 뾰족하게 뻗는다.",
+      "두 번째 가닥이 낮게 굽고 첫 줄기 끝이 갈라진다.",
+      "앞쪽 조각이 흩어지며 왼쪽 낮은 곳에 가닥이 다시 생긴다."
+    ],
+    "prompt": "prompts/344-stormray-wind-current.txt",
+    "reference": "references/344-stormray-wind-current.png",
+    "status": "미제작"
+  },
+  {
+    "id": "345-stormray-glide-shear",
+    "name": "폭풍 가오리 · 활공 날개 끝과 잔류 칼바람",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      88,
+      40
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      264,
+      80
+    ],
+    "source_request_size": [
+      1320,
+      400
+    ],
+    "source_scale": 5,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (stormray)"
+    ],
+    "art_references": [
+      "stormray.png",
+      "effects/116-wind-wisp-animation.png",
+      "effects/feather.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/116-wind-wisp-animation.png",
+        "label": "바람 줄기 · 기존 활공 소재",
+        "role": "style"
+      },
+      {
+        "path": "effects/feather.png",
+        "label": "깃칼 · 날의 방향과 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 0.85초 예고 뒤 활공할 때 날개 끝의 바람을 그립니다. 후반에는 착지 뒤 남는 위험 구간에도 같은 소재를 경로를 따라 배치할 수 있습니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 잔류 경로는 게임에서 실제 위험 폭에 맞춰 잘라 그립니다. 빠른 이동과 닿는 판정을 표현하는 별도 범위 선은 포함하지 않습니다.",
+    "reason": "0.85초 예고 뒤 활공할 때 날개 끝의 바람을 그립니다. 후반에는 착지 뒤 남는 위험 구간에도 같은 소재를 경로를 따라 배치할 수 있습니다.",
+    "frames_description": [
+      "오른쪽 중앙에서 짧은 가는 선 두 개가 갈라진다.",
+      "두 줄이 왼쪽으로 뻗고 바깥 끝이 가늘어진다.",
+      "앞부분이 밝고 뒤쪽의 두 줄이 가장 길어진다.",
+      "뒷부분이 휘면서 선 사이의 빈 공간이 넓어진다.",
+      "왼쪽 조각 두 개가 떨어져 나간다.",
+      "오른쪽에 가는 새 줄기 두 개가 돌아온다."
+    ],
+    "prompt": "prompts/345-stormray-glide-shear.txt",
+    "reference": "references/345-stormray-glide-shear.png",
+    "status": "미제작"
+  },
+  {
+    "id": "346-stormray-dive-impact",
+    "name": "폭풍 가오리 · 도약 낙하 착지",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      80,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 180,
+    "sheet_size": [
+      240,
+      128
+    ],
+    "source_request_size": [
+      1440,
+      768
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (stormray)"
+    ],
+    "art_references": [
+      "stormray.png",
+      "effects/07-gatekeeper-slam.png",
+      "effects/116-wind-wisp-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/07-gatekeeper-slam.png",
+        "label": "공통 강타 · 파열의 박자",
+        "role": "style"
+      },
+      {
+        "path": "effects/116-wind-wisp-animation.png",
+        "label": "착지 뒤 바람 · 청회색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 폭풍 가오리가 도약해 지정 위치에 내려찍는 순간 재생합니다. 직후 남는 밀침 기류는 별도로 표현합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 이 그림에는 순간 충격만 넣습니다. 갈라진 바깥 호는 닫힌 고리가 되지 않게 그립니다.",
+    "reason": "폭풍 가오리가 도약해 지정 위치에 내려찍는 순간 재생합니다. 직후 남는 밀침 기류는 별도로 표현합니다.",
+    "frames_description": [
+      "중앙에 얇은 압력 쐐기가 닿는다.",
+      "쐐기 밑부분이 좌우로 벌어진다.",
+      "중앙이 밝아지고 양쪽으로 작은 호가 튄다.",
+      "가운데가 열리고 좌우 잔상이 더 멀어진다.",
+      "양쪽의 호가 짧은 점으로 끊어진다.",
+      "지면에 낮고 짧은 바람 한 가닥이 남는다."
+    ],
+    "prompt": "prompts/346-stormray-dive-impact.txt",
+    "reference": "references/346-stormray-dive-impact.png",
+    "status": "미제작"
+  },
+  {
+    "id": "347-crab-cannon-muzzle",
+    "name": "이동성채 소라게 · 직선 대포 발사 화염",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      56,
+      36
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 160,
+    "sheet_size": [
+      112,
+      72
+    ],
+    "source_request_size": [
+      1344,
+      864
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (crab)"
+    ],
+    "art_references": [
+      "crab.png",
+      "cannon.png",
+      "effects/cannonball.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "crab.png",
+        "label": "이동성채 소라게 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "cannon.png",
+        "label": "대포 · 부착 위치",
+        "role": "target"
+      },
+      {
+        "path": "effects/cannonball.png",
+        "label": "포탄 · 화약과 포신 재질",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 살아 있는 대포가 직선 포탄을 쏘는 순간 발사구에 붙입니다. 부서진 대포에서는 재생되지 않습니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 포신과 포탄은 기존 그림을 사용합니다. 섬광은 포신에 붙는 짧은 효과입니다.",
+    "reason": "살아 있는 대포가 직선 포탄을 쏘는 순간 발사구에 붙입니다. 부서진 대포에서는 재생되지 않습니다.",
+    "frames_description": [
+      "왼쪽 발사구에 아주 작은 밝은 점이 생긴다.",
+      "황주홍 섬광이 오른쪽으로 접힌 부채 모양으로 터진다.",
+      "섬광이 짧아지며 회색 연기 두 덩이가 앞으로 밀려난다.",
+      "옅은 연기 조각과 불똥 한 점이 남는다."
+    ],
+    "prompt": "prompts/347-crab-cannon-muzzle.txt",
+    "reference": "references/347-crab-cannon-muzzle.png",
+    "status": "미제작"
+  },
+  {
+    "id": "348-crab-debris-slam",
+    "name": "이동성채 소라게 · 잔해를 밀어내는 내려찍기",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      88,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 180,
+    "sheet_size": [
+      264,
+      144
+    ],
+    "source_request_size": [
+      1320,
+      720
+    ],
+    "source_scale": 5,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (crab)"
+    ],
+    "art_references": [
+      "crab.png",
+      "debris.png",
+      "effects/07-gatekeeper-slam.png",
+      "effects/frost.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "crab.png",
+        "label": "이동성채 소라게 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "debris.png",
+        "label": "실제 잔해 · 파편 참조",
+        "role": "target"
+      },
+      {
+        "path": "effects/07-gatekeeper-slam.png",
+        "label": "강타 · 충돌 타이밍",
+        "role": "style"
+      },
+      {
+        "path": "effects/frost.png",
+        "label": "서리 결정 · 소금기",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 잔해 투하 뒤 본체 앞을 내려찍고 주변의 잔해가 바깥으로 미끄러지기 시작하는 순간입니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 엄폐용 잔해 본체의 이동은 게임에서 그립니다. 이 그림에는 먼지와 작은 파편만 남깁니다.",
+    "reason": "잔해 투하 뒤 본체 앞을 내려찍고 주변의 잔해가 바깥으로 미끄러지기 시작하는 순간입니다.",
+    "frames_description": [
+      "중앙의 낮은 먼지가 눌려 퍼진다.",
+      "작은 판자 먼지와 물방울이 오른쪽으로 갈라진다.",
+      "깨진 소금 결정이 부채꼴의 앞쪽으로 튄다.",
+      "바닥 쪽에 짧은 갈색 파열이 벌어진다.",
+      "먼지 흐름 사이에 크게 빈 공간이 열린다.",
+      "연회색 점 몇 개와 낮은 파편이 남는다."
+    ],
+    "prompt": "prompts/348-crab-debris-slam.txt",
+    "reference": "references/348-crab-debris-slam.png",
+    "status": "미제작"
+  },
+  {
+    "id": "349-crab-shell-suture",
+    "name": "이동성채 소라게 · 갑각 봉합의 틈새",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      56,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 600,
+    "sheet_size": [
+      112,
+      80
+    ],
+    "source_request_size": [
+      1344,
+      960
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (crab)",
+      "backend/src/game/lateBossCombat.js (onLateBossDamage에서 봉합 중단)"
+    ],
+    "art_references": [
+      "crab.png",
+      "skills/heal.png",
+      "effects/frost.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "crab.png",
+        "label": "이동성채 소라게 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "skills/heal.png",
+        "label": "회복 · 청록빛 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/frost.png",
+        "label": "소라게 효과의 저채도 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 체력이 낮은 소라게가 1.8초 동안 갑각을 봉합하는 중에 표시합니다. 본체를 공격해 중단하면 즉시 사라집니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 보호막이나 공격 범위 대신 가까이에서 읽을 수 있는 국소 이음매로 표현합니다. 보스 본체와 체력 표시는 기존 것을 사용합니다.",
+    "reason": "체력이 낮은 소라게가 1.8초 동안 갑각을 봉합하는 중에 표시합니다. 본체를 공격해 중단하면 즉시 사라집니다.",
+    "frames_description": [
+      "짧은 틈 양옆 끝에 청록빛 점이 맺힌다.",
+      "실금 두 줄이 양옆의 끝에서 중앙으로 이어진다.",
+      "중앙에서 실금이 맞물려 작은 이음매가 밝아진다.",
+      "중앙 섬광이 가라앉고 양옆에 낮은 빛이 남는다."
+    ],
+    "prompt": "prompts/349-crab-shell-suture.txt",
+    "reference": "references/349-crab-shell-suture.png",
+    "status": "미제작"
+  },
+  {
+    "id": "350-centipede-cross-plate-impact",
+    "name": "철갑 지네왕 · 강판 교차 내려치기",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      80,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 160,
+    "sheet_size": [
+      240,
+      128
+    ],
+    "source_request_size": [
+      1440,
+      768
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (centipede)"
+    ],
+    "art_references": [
+      "centipede.png",
+      "segment.png",
+      "effects/109-centipede-burrow-strike-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철갑 지네왕 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "segment.png",
+        "label": "지네 마디 · 강판 색",
+        "role": "target"
+      },
+      {
+        "path": "effects/109-centipede-burrow-strike-animation.png",
+        "label": "옆다리 찍기 · 기존 효과와 비교",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 플레이어 양옆에서 0.4초 간격으로 한 번씩 터지는 강판 타격입니다. 한 지점용 그림을 두 번 회전 배치합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 양쪽 지점과 순서는 게임이 지정합니다. 다리, 강판 본체, 지면 전체는 결과에 넣지 않습니다.",
+    "reason": "플레이어 양옆에서 0.4초 간격으로 한 번씩 터지는 강판 타격입니다. 한 지점용 그림을 두 번 회전 배치합니다.",
+    "frames_description": [
+      "중앙에 비스듬하고 낮은 은회색 단면이 나타난다.",
+      "단면 양끝에서 적동색 불꽃이 터진다.",
+      "각진 쇳조각 두어 개가 중앙 오른쪽으로 납작하게 튄다.",
+      "쇳조각 사이가 벌어지고 접촉선이 끊긴다.",
+      "바닥으로 떨어지는 조각과 불씨만 남는다.",
+      "중앙 근처에 작은 쇳조각 한 점이 남는다."
+    ],
+    "prompt": "prompts/350-centipede-cross-plate-impact.txt",
+    "reference": "references/350-centipede-cross-plate-impact.png",
+    "status": "미제작"
+  },
+  {
+    "id": "351-centipede-glass-volley-flash",
+    "name": "철갑 지네왕 · 유리 산탄의 발사 섬광",
+    "priority": "A",
+    "asset_type": "effect",
+    "frame_size": [
+      64,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 160,
+    "sheet_size": [
+      128,
+      80
+    ],
+    "source_request_size": [
+      1536,
+      960
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (centipede)"
+    ],
+    "art_references": [
+      "centipede.png",
+      "effects/glass.png",
+      "effects/88-glass-shatter.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철갑 지네왕 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/glass.png",
+        "label": "유리 산탄 · 결정의 면",
+        "role": "style"
+      },
+      {
+        "path": "effects/88-glass-shatter.png",
+        "label": "유리 파열 · 각진 조각",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 중앙 대형탄 한 발과 옆쪽 산탄 네 발이 동시에 나가는 순간, 머리 앞에서 한 번 재생합니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 날아가는 유리 파편과 중앙탄은 기존 투사체를 사용합니다. 산탄의 회전·거리와 검에 쳐내는 판정은 게임에서 처리합니다.",
+    "reason": "중앙 대형탄 한 발과 옆쪽 산탄 네 발이 동시에 나가는 순간, 머리 앞에서 한 번 재생합니다.",
+    "frames_description": [
+      "왼쪽 중앙에 작고 각진 빛이 맺힌다.",
+      "중앙에서 오른쪽으로 긴 섬광이 한 번 뻗는다.",
+      "주 섬광 주변의 짧은 산란선이 벌어진다.",
+      "밑동에 보라빛 결정 점만 남는다."
+    ],
+    "prompt": "prompts/351-centipede-glass-volley-flash.txt",
+    "reference": "references/351-centipede-glass-volley-flash.png",
+    "status": "미제작"
+  },
+  {
+    "id": "352-centipede-rail-brake",
+    "name": "철갑 지네왕 · 철로 질주 급정지",
+    "priority": "B",
+    "asset_type": "effect",
+    "frame_size": [
+      72,
+      44
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      144,
+      88
+    ],
+    "source_request_size": [
+      1440,
+      880
+    ],
+    "source_scale": 10,
+    "sources": [
+      "backend/src/game/lateBossCombat.js (centipede)"
+    ],
+    "art_references": [
+      "centipede.png",
+      "segment.png",
+      "effects/114-rail-charge-sparks.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "centipede.png",
+        "label": "철갑 지네왕 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "segment.png",
+        "label": "지네 마디 · 접지 소재",
+        "role": "target"
+      },
+      {
+        "path": "effects/114-rail-charge-sparks.png",
+        "label": "질주 중 마찰 · 같은 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 철로 질주 끝에서 웅크림으로 전환하는 순간 재생해 공격 기회를 알립니다. 기존 게임 그림을 시전자와 재질 참고로 사용합니다. 질주 중 흐르는 불꽃은 기존 마찰 소재를 사용합니다. 이 그림은 멈추는 한 순간에만 붙이며, 몸체와 철로를 그리지 않습니다.",
+    "reason": "철로 질주 끝에서 웅크림으로 전환하는 순간 재생해 공격 기회를 알립니다.",
+    "frames_description": [
+      "중앙 접지점에 눌린 적동색 불티가 보인다.",
+      "불티가 왼쪽 뒤로 길어지며 쇳가루가 낮게 따라간다.",
+      "밝은 선이 나뉘고 작은 조각 몇 개가 가라앉는다.",
+      "중앙 뒤편에 낮고 짧은 잔광만 남는다."
+    ],
+    "prompt": "prompts/352-centipede-rail-brake.txt",
+    "reference": "references/352-centipede-rail-brake.png",
+    "status": "미제작"
+  },
+  {
+    "id": "353-maestro-music-note",
+    "name": "잔향 악단장 · 막간 환영 음표탄",
+    "priority": "A",
+    "asset_type": "projectile",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "source_scale": 32,
+    "sources": [
+      "backend/src/game/bestiary.js (maestro intermission)",
+      "frontend/src/mapdraw.js (PROJECTILE_ART)"
+    ],
+    "art_references": [
+      "maestro.png",
+      "effects/feather.png",
+      "effects/resonance-ripple.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "maestro.png",
+        "label": "잔향 악단장 · 실제 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "effects/feather.png",
+        "label": "깃칼 · 현재 공용 투사체",
+        "role": "style"
+      },
+      {
+        "path": "effects/resonance-ripple.png",
+        "label": "공명파 · 황동빛과 보라색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 이펙트 · 투사체 한 발만 그립니다. 게임은 같은 그림을 악단장 본체와 분신에 모두 사용합니다. 투사체 방향과 쳐내기 윤곽은 코드가 처리합니다.",
+    "reason": "막간 환영에서 악단장 본체와 분신이 각각 쏘는 다섯 갈래 음표탄을 폭풍 가오리의 깃칼과 구분합니다.",
+    "frames_description": [
+      "중앙에 황동색 음표 머리와 위로 솟은 자줏빛 기둥 하나가 있는 정지 셀입니다."
+    ],
+    "prompt": "prompts/353-maestro-music-note.txt",
+    "reference": "references/353-maestro-music-note.png",
     "status": "미제작"
   }
 ]

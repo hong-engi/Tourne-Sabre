@@ -20,8 +20,8 @@ function hazardTouches(h,x,y,r,radius){
   if (h.kind==='ring') {
     if (Math.abs(d-radius)>h.band/2+r) return false;
     var gaps=h.gapCount||1;
-    for (var g=0;g<gaps;g++) {
-      if (Math.abs(angleDiff(a,h.gapAngle+g*(Math.PI*2/gaps)))<=h.gapSize/2) return false;
+    for (var g=0;h.gapSize>0&&g<gaps;g++) {
+      if (Math.abs(angleDiff(a,(h.gapAngle||0)+g*(Math.PI*2/gaps)))<=h.gapSize/2) return false;
     }
     return true;
   }
@@ -45,7 +45,7 @@ function dashPathTouches(path,circle){
 // strongest one only, never stacking), magnets pull, wind pushes. Returns a
 // speed multiplier and a velocity push in units per second.
 function hazardForces(list,x,y,r){
-  var slow=1,px=0,py=0,pulled=false;
+  var slow=1,px=0,py=0,pulled=false,push=0,pushX=0,pushY=0;
   for (var i=0;i<list.length;i++) {
     var h=list[i];
     if (!h.effect||h.armIn>0||h.left<0||!hazardTouches(h,x,y,r,0)) continue;
@@ -55,10 +55,14 @@ function hazardForces(list,x,y,r){
       var dx=h.x-x,dy=h.y-y,d=Math.hypot(dx,dy)||1;pulled=true;
       px+=dx/d*(h.force||150);py+=dy/d*(h.force||150);
     } else if (h.effect==='push') {
-      var rx=x-h.x,ry=y-h.y,rd=Math.hypot(rx,ry)||1;
-      px+=rx/rd*(h.force||300);py+=ry/rd*(h.force||300);
+      var rx=x-h.x,ry=y-h.y,rd=Math.hypot(rx,ry)||1,force=h.force||300;
+      if(h.onePush){
+        if(force>push){push=force;pushX=rx/rd*force;pushY=ry/rd*force;}
+      }else{
+        px+=rx/rd*force;py+=ry/rd*force;
+      }
     } else if (h.effect==='wind') {px+=Math.cos(h.angle)*(h.force||200);py+=Math.sin(h.angle)*(h.force||200);}
   }
-  return {slow:slow,px:px,py:py};
+  return {slow:slow,px:px+pushX,py:py+pushY};
 }
 module.exports={angleDiff:angleDiff,ringRadius:ringRadius,hazardTouches:hazardTouches,hazardForces:hazardForces,dashPathHitbox:dashPathHitbox,dashPathTouches:dashPathTouches};

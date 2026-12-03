@@ -41,4 +41,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .desc-stat-def { --stat-color: #ff8f8f; color: var(--stat-color); }
 .desc-stat-critDmg { --stat-color: #ff8e42; color: var(--stat-color); }
 .desc-stat-len { --stat-color: #7fe8d6; color: var(--stat-color); }
+.desc-stat-range { --stat-color: #8fd0ff; color: var(--stat-color); }
 .desc-text-bold { color: #ffffff; font-weight: 700; }

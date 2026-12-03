@@ -34,7 +34,7 @@
 | [TouchControls.js](TouchControls.js) | 341 | 모바일 가상 조이스틱·터치 스킬 패드 | `computeJoystickVector` `TouchJoystick` `TouchFollow` `sortByAutoCast` `TouchControls` |
 | [apiConfig.js](apiConfig.js) | 23 | 백엔드 API origin 자동 결정(개발 포트 분기) | `getServerOrigin` `API_ORIGIN` |
 | [arenaArt.js](arenaArt.js) | 239 | 보스 아레나 바닥·벽 색과 아레나 그리기 | `drawBossArena` `outline` `path` `oval` `pavers` `bellSquare` `forgeDeck` `roots` `gateHall` `operaStage` `stormAltar` `reef` … |
-| [arenaGeometry.js](arenaGeometry.js) | 174 | 아레나 다각형 경계·충돌·반경 계산(공유 모듈) | `arenaRadiusAt` `getArenaVertices` `arenaExtents` `firstCircleHit` `clampArenaPoint` `limitArenaVelocity` |
+| [arenaGeometry.js](arenaGeometry.js) | 183 | 아레나 다각형 경계·충돌·반경 계산(공유 모듈) | `arenaRadiusAt` `getArenaVertices` `arenaExtents` `firstCircleHit` `clampArenaPoint` `limitArenaVelocity` |
 | [augmentGroups.js](augmentGroups.js) | 173 | Lab 증강 탭의 개념 분류와 카드 정렬 규칙 | `CONCEPTS` `TAGS` `UPGRADES` `SORTS` `conceptsOf` `groupAugments` `relatedAugments` |
 | [augmentIcon.js](augmentIcon.js) | 185 | 증강 등급·아이콘 이미지 매핑과 증강 HUD | `augmentIconSrc` `TierIcon` `AugmentIcon` `AugmentHud` |
 | [augmentProgress.js](augmentProgress.js) | 68 | 증강 진행 수치를 플레이어 표시 문구로 변환 | `percent` `augmentProgress` |
@@ -42,7 +42,7 @@
 | [buildFlags.js](buildFlags.js) | 4 | 개발 전용 기능 노출 여부 플래그(프로덕션 제외) | `FEEDBACK_ENABLED` |
 | [canvas.js](canvas.js) | 278 | 게임 캔버스 루프와 외부에서 호출하는 조작 함수 | `quitRun` `setAutoCast` `setJoystickMove` `activateSkill` `runAutoCast` `setAugmentMenu` `setManualPause` `toggleManualPause` `chooseAugment` `captureScreenshot` `sendPlaytestMemo` `debugJumpToBoss` … |
 | [codexCatalog.js](codexCatalog.js) | 124 | Lab 도감·피드백용 스킬·주문·증강 카탈로그(공유) | `ORIGINAL` `TIER_NAMES` `catalog` |
-| [codexPreview.js](codexPreview.js) | 277 | 도감 카드의 루프 이펙트 미리보기 캔버스 그리기 | `timeline` `moveAt` `ghostPathAt` `drawGhostPath` `anchorPos` `drawSword` `drawWallAugment` `drawAux` `draw` |
+| [codexPreview.js](codexPreview.js) | 276 | 도감 카드의 루프 이펙트 미리보기 캔버스 그리기 | `timeline` `moveAt` `ghostPathAt` `drawGhostPath` `anchorPos` `drawSword` `drawWallAugment` `drawAux` `draw` |
 | [codexScenario.js](codexScenario.js) | 178 | 도감 훈련장 상황 설정(체력·적·보스 등) | `SKILL_CODES` `SPELL_CODES` `SITUATIONS` `scenarioFor` |
 | [debuffFx.js](debuffFx.js) | 161 | 상태이상(화상·둔화 등) 이펙트 그리기 | `drawDebuffEffects` `line` `diamond` |
 | [defenseFx.js](defenseFx.js) | 80 | 방어 스킬 발동·보호막 흡수 계산과 그리기 | `absorbLabDamage` `defenseState` `drawDefenseFx` |
@@ -59,14 +59,14 @@
 | [gameRules.js](gameRules.js) | 1200 | 진행·증강·스킬 규칙의 공유 원본(서버와 공용) | `PLAYER_BASE` `holdBreathLength` `OFFER_TOTAL` `OFFER_MAX_SKILLS` `GAMBLER_HIDDEN_ID` `setExtras` `SYNERGIES` `SYNERGY_MAP` `SYNERGY_TAGS` `synergiesOf` `synergyCounts` `synergyTier` … |
 | [ghostTrailFx.js](ghostTrailFx.js) | 60 | 검 궤적 잔상 이펙트 캔버스 그리기 | `curve` `draw` |
 | [hazardAnimation.js](hazardAnimation.js) | 20 | 장판 위험 지대 프레임 선택 계산 | `HAZARD_FRAME_COUNTS` `hazardFrame` |
-| [hazardGeometry.js](hazardGeometry.js) | 65 | 위험 지대 판정·힘 계산(브라우저·서버 공유) | `angleDiff` `ringRadius` `hazardTouches` `hazardForces` `dashPathHitbox` `dashPathTouches` |
+| [hazardGeometry.js](hazardGeometry.js) | 69 | 위험 지대 판정·힘 계산(브라우저·서버 공유) | `angleDiff` `ringRadius` `hazardTouches` `hazardForces` `dashPathHitbox` `dashPathTouches` |
 | [iconBadges.json](iconBadges.json) | 136 | 설명 아이콘 배지 레이어 픽셀 데이터 |  |
 | [index.js](index.js) | 15 | React 진입점: 일반 게임 또는 Lab 화면 선택 |  |
 | [input.js](input.js) | 27 | 키보드 입력 바인딩과 게임·Lab 키 목록 | `LAB_CODES` `bindGameInput` |
 | [knockPrediction.js](knockPrediction.js) | 76 | 적 접촉 넉백의 클라이언트 즉시 예측과 서버 보정 | `predictContactKnocks` `reconcileServerKnocks` `clearKnockPrediction` |
 | [levelUpEffect.js](levelUpEffect.js) | 75 | 레벨업 오라 링 이펙트 그리기 | `LEVEL_UP_DURATION` `drawLevelUpAura` `ring` |
 | [map.js](map.js) | 442 | 서버 맵 동기화 요청과 적·투사체 스냅샷 병합 | `compactPlayerSync` `isSwordsaintWave` `mergeShots` `shotAt` `map` `MapState` `constructor` `serverNow` `reset` `setActivePlayer` `applyItemList` `applyItemPatch` … |
-| [mapdraw.js](mapdraw.js) | 3187 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `addEffect` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
+| [mapdraw.js](mapdraw.js) | 3189 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `addEffect` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
 | [motion.js](motion.js) | 129 | 서버 스냅샷 보간 버퍼와 지터 적응 처리 | `MotionBuffer` `constructor` `clear` `push` `adapt` `currentDelay` `timeline` `bracket` `stampAt` `sample` |
 | [object.js](object.js) | 243 | 클라이언트 플레이어·아이템 객체 정의 | `Player` `Pos` `Item` |
 | [playerWeaponBounds.json](playerWeaponBounds.json) | 13 | 플레이어 무기 스프라이트 충돌 사각형 데이터 |  |
@@ -76,8 +76,8 @@
 | [setupProxy.js](setupProxy.js) | 14 | 개발 서버의 /api 요청을 백엔드로 프록시 |  |
 | [setupTests.js](setupTests.js) | 6 | Jest 테스트 환경 설정(jest-dom 로드) |  |
 | [shieldFx.js](shieldFx.js) | 99 | 보호막 버블과 깨지는 이펙트 그리기 | `shieldRotation` `drawShieldBubble` `drawShieldShatter` |
-| [skillBook.js](skillBook.js) | 715 | 확장 스킬·주문·증강 데이터(서버와 공유) | `NEW_SKILLS` `NEW_SPELLS` `NEW_AUGMENTS` `EXCLUSIVE` `COMBOS` `COMMONS` `MOVED` `TRANSCENDENT` `CODES` `specFor` `Cx` `U` … |
-| [skillCasts.js](skillCasts.js) | 511 | 확장 스킬 클라이언트 동작·쿨다운 표시 | `setWorld` `bookState` `nearestEnemy` `liveEnemies` `liveWalls` `enemyById` `nearestGap` `castBook` `castClassic` `startDash` `aimNearest` `leapToTurret` … |
+| [skillBook.js](skillBook.js) | 724 | 확장 스킬·주문·증강 데이터(서버와 공유) | `NEW_SKILLS` `NEW_SPELLS` `NEW_AUGMENTS` `EXCLUSIVE` `COMBOS` `COMMONS` `MOVED` `TRANSCENDENT` `CODES` `specFor` `Cx` `U` … |
+| [skillCasts.js](skillCasts.js) | 512 | 확장 스킬 클라이언트 동작·쿨다운 표시 | `setWorld` `bookState` `nearestEnemy` `liveEnemies` `liveWalls` `enemyById` `nearestGap` `castBook` `castClassic` `startDash` `aimNearest` `leapToTurret` … |
 | [skillIconOutline.js](skillIconOutline.js) | 80 | Fixer 스프라이트 아이콘 외곽선 정리 | `OUTLINE_COLOR` `normalizeIconOutline` `prepareIcon` |
 | [skillZoneFx.js](skillZoneFx.js) | 1097 | 스킬 장판·구역 이펙트 캔버스 그리기 | `timing` `style` `arc` `line` `sword` `flames` `crescentRibbon` `fallbackGhost` `drawEchoCaster` `drawProp` `drawFallingSprite` `drawReuse` … |
 | [skills.js](skills.js) | 1508 | 스킬·주문 입력 슬롯과 클라이언트 시전 처리 | `SLOTS` `SKILL_KEYS` `SPELL_KEYS` `SKILL_CODE` `skillCode` `isSkillCode` `Q_SPIN_MS` `CLONE_MS` `BLADE_GAP` `bladeOrbit` `BASE_SWORD_W` `boomerangPoint` … |

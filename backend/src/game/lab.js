@@ -81,7 +81,8 @@ class EnemyLab {
       sim.arena.spawn(sim.dummy,'spitter',now,{x:d+10,y:85});
       return;
     }
-    sim.arena.spawn(sim.dummy,sim.type,now,{x:d,y:-40});
+    const enemy=sim.arena.spawn(sim.dummy,sim.type,now,{x:d,y:-40});
+    if(tier==='boss')sim.arena.bossRing=sim.arena.makeBossRing(sim.dummy,enemy,now);
   }
   // Advance a type's simulation to `now` (bounded steps) and return its state.
   step(type,now=Date.now(),{attack=false,move=true,session='',variant}={}) {
@@ -182,7 +183,7 @@ class EnemyLab {
     if (t<sim.respawnAt) return;
     sim.respawnAt=0;
     if (sim.codex) {sim.arena.enemies=sim.arena.enemies.filter(e=>e.hp>0);this.spawnPack(sim,t,gone);return;}
-    sim.arena.enemies=[];sim.arena.hazards=[];sim.arena.projectiles=[];this.spawnSubject(sim,t);
+    sim.arena.enemies=[];sim.arena.hazards=[];sim.arena.projectiles=[];sim.arena.bossRing=null;this.spawnSubject(sim,t);
   }
   play(sim,now,input={}) {
     const {arena,dummy}=sim;
@@ -687,7 +688,7 @@ const ICON_BADGES_FILE=process.env.ICON_BADGES_FILE||path.join(__dirname,'../../
 function readIconBadges(file=ICON_BADGES_FILE) {
   try {return JSON.parse(fs.readFileSync(file,'utf8'));} catch (err) {if (err.code==='ENOENT') return {}; throw err;}
 }
-function writeIconBadge(id,{base=null,layers=[],cut=''}={},file=ICON_BADGES_FILE) {
+function writeIconBadge(id,{base=null,layers=[],cut='',color=''}={},file=ICON_BADGES_FILE) {
   if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(String(id))) throw new Error('invalid icon id');
   if (base!=null&&!/^[A-Za-z][A-Za-z0-9_]*$/.test(String(base))) throw new Error('invalid base icon');
   if (!Array.isArray(layers)) throw new Error('layers must be an array');
@@ -697,9 +698,10 @@ function writeIconBadge(id,{base=null,layers=[],cut=''}={},file=ICON_BADGES_FILE
     return {fill:String(l.fill).toLowerCase(),d:String(l.d)};
   });
   if (cut&&!/^(M-?\d+ -?\d+h\d+v\d+H-?\d+z)+$/.test(String(cut))) throw new Error('invalid cut path');
+  if (color&&!/^#[0-9a-fA-F]{6}$/.test(String(color))) throw new Error('invalid color');
   const all=readIconBadges(file);
-  if (!clean.length&&!base&&!cut) delete all[id];
-  else all[id]={...(base?{base:String(base)}:{}),...(cut?{cut:String(cut)}:{}),layers:clean};
+  if (!clean.length&&!base&&!cut&&!color) delete all[id];
+  else all[id]={...(base?{base:String(base)}:{}),...(cut?{cut:String(cut)}:{}),...(color?{color:String(color).toLowerCase()}:{}),layers:clean};
   fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
   return all;
 }

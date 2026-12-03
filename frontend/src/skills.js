@@ -1359,6 +1359,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   }
   player.combatState.boomerang=!!s.boomerang;
   player.combatState.mainHidden=!blades.some(b=>b.blade==='main')||!!s.walk;
+  player.combatState.glassCrack=mod.own.glassSword?Math.min(3,Math.floor((s.glassHits||0)*4/V.glassSword.hits)):undefined;
   player.combatState.bloodMax=!!mod.own.uncooledBlood&&s.bloodlust.length>=V.bloodlust.max;
   player.combatState.silentStorm=silent&&silentW>0&&s.topCharge>0;
   player.combatState.synCritFocus=now<(s.synCritFocusUntil||0);

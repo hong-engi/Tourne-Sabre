@@ -7,6 +7,7 @@
 // cooldown, then owns every number: zones, statuses, shields, heals, buffs.
 const rules=require('../../../frontend/src/gameRules');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
+const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
 const {modifiers,stats,specFor,SKILLS,SPELLS,PLAYER_BASE}=rules,V=rules.AUGMENT_VALS;
 const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS),SPELL_IDS=new Set(SPELLS.map(s=>s.id));
 const def=id=>ALL.find(s=>s.id===id);
@@ -1514,7 +1515,7 @@ const methods={
           continue;
         }
         const d=Math.hypot(s.x-p.x,s.y-p.y)||1;
-        Object.assign(s,{owner:'player',sourceId:id,vx:(s.x-p.x)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),vy:(s.y-p.y)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),damage:Math.round(this.skillBase(p,mod,sk,now)*2),until:now+1600,hitIds:[],crit:!!mod.own.deadlyReflect});
+        this.reflectShot(s,id,now,mod,{vx:(s.x-p.x)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),vy:(s.y-p.y)/d*Math.max(420,Math.hypot(s.vx||0,s.vy||0)*1.3),damage:Math.round(this.skillBase(p,mod,sk,now)*2),until:now+1600,hitIds:[],crit:!!mod.own.deadlyReflect});
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
       }
       // T-06 devourer star pulses.
@@ -1703,9 +1704,8 @@ const methods={
       let ty=z.shape==='line'?z.y+Math.sin(z.angle)*z.len:z.y;
       tx=Math.max(-lim,Math.min(lim,tx));ty=Math.max(-lim,Math.min(lim,ty));
       if (this.bossRing) {
-        const g=this.bossRing,R=Math.max(0,this.bossRingRadius(now)-(owner.r||25));
-        const rdx=tx-g.x,rdy=ty-g.y,rd=Math.hypot(rdx,rdy);
-        if (rd>R&&rd>0) {tx=g.x+rdx/rd*R;ty=g.y+rdy/rd*R;}
+        const point=clampArenaPoint(this.currentBossArena(now),tx,ty,owner.r||25);
+        tx=point.x;ty=point.y;
       }
       const dx=tx-owner.x,dy=ty-owner.y;
       if (dx||dy) {this.playerCorrections.push({id:z.owner,dx,dy,dvx:0,dvy:0});owner.x=tx;owner.y=ty;}
@@ -2293,14 +2293,20 @@ const methods={
     if (sk.grudge&&now<sk.grudge.until) sk.grudge.ids.add(enemyId);
     if (seen.size>40) for (const [k,t] of seen) if (now-t>V.grudge.recentMs) seen.delete(k);
   },
-  // An enemy shot the knight removed: 투사체 폭발 turns it into a blast.
   clearShot(s,id,now){
     s.until=0;
     const p=this.playerInfo.get(id),mod=p&&modifiers(p.augments),st=p&&this.attackState.get(id);
     if (st&&mod) this.onResolveBlock(id,this.sk(st),mod,now);
-    const state=mod&&mod.own.shotBurst&&st;
-    if (!state) return;
-    const v=V.shotBurst,base=this.skillBase(p,mod,this.sk(state),now);
+    if (st&&mod.own.shotBurst) this.shotBurst(s,id,p,mod,st,now);
+  },
+  reflectShot(s,id,now,mod,flight){
+    Object.assign(s,flight,{owner:'player',sourceId:id});
+    if (!mod?.own.shotBurst) return;
+    const p=this.playerInfo.get(id),st=p&&this.attackState.get(id);
+    if (st) this.shotBurst(s,id,p,mod,st,now);
+  },
+  shotBurst(s,id,p,mod,st,now){
+    const v=V.shotBurst,base=this.skillBase(p,mod,this.sk(st),now);
     this.reward(id).hits.push({id:`sb-${++this.sequence}`,x:s.x,y:s.y,damage:0,burst:'corpse'});
     for (const e of [...this.enemies]) {
       if (!(e.hp>0)||e.part||e.invulnUntil>now||near(e,s)>=v.radius+e.r||now<(e.shotBurstAt||0)) continue;
@@ -2913,7 +2919,7 @@ const methods={
         :alive(src)?src:this.enemies.filter(alive).sort((a,b)=>near(a,s)-near(b,s))[0];
       const spd=cv?Math.max(cv.minSpeed,Math.hypot(s.vx||0,s.vy||0)*cv.speed):v.speed;
       let dx=t?t.x-s.x:-(s.vx||0),dy=t?t.y-s.y:-(s.vy||0);const d=Math.hypot(dx,dy)||1;
-      Object.assign(s,{owner:'player',sourceId:id,vx:dx/d*spd,vy:dy/d*spd,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*(cv?cv.power:v.power))),until:now+(cv?cv.flightMs:v.flightMs),
+      this.reflectShot(s,id,now,mod,{vx:dx/d*spd,vy:dy/d*spd,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*(cv?cv.power:v.power))),until:now+(cv?cv.flightMs:v.flightMs),
         hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
       this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
       blocked=true;
@@ -2937,7 +2943,7 @@ const methods={
         const mod=modifiers(p.augments),target=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,s)<1200).sort((a,b)=>near(a,s)-near(b,s))[0];
         if (!target) {s.magnet=null;this.clearShot(s,id,now);continue;}
         const d=near(target,s)||1;
-        Object.assign(s,{owner:'player',sourceId:id,magnet:null,frozenUntil:0,vx:(target.x-s.x)/d*v.speed,vy:(target.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*v.power)),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
+        this.reflectShot(s,id,now,mod,{magnet:null,frozenUntil:0,vx:(target.x-s.x)/d*v.speed,vy:(target.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*v.power)),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
         continue;
       }

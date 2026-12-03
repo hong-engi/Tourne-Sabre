@@ -8,7 +8,7 @@ const path=require('path');
 const BACKEND=path.join(__dirname,'..');
 const SHARED=path.join(BACKEND,'..','frontend','src');
 // Frontend modules the backend requires (CommonJS, shared rules/physics).
-const SHARED_FILES=new Set(['gameRules.js','skillBook.js','bodyPhysics.js']);
+const SHARED_FILES=new Set(['gameRules.js','skillBook.js','bodyPhysics.js','arenaGeometry.js','hazardGeometry.js']);
 const PLAYERS_URL=process.env.SUPERVISOR_PLAYERS_URL||'http://127.0.0.1:8080/map/player';
 
 // A change matters if it is backend source (not a test) or a shared module.

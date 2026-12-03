@@ -631,11 +631,14 @@ test('reverse impact amplifies the shove and stuns on collision with an ordinary
   a.pushTick(1150);
   assert.equal(enemy.stunUntil,1100+V.reverseKnockStun.stunMs);
 });
-test('an orb returns a shot with 반사',()=>{
-  const a=quietArena(),p={...player(),augments:['orb','parry']};
+test('an orb returns a shot with 반사 and triggers 투사체 폭발 at the same time',()=>{
+  const a=quietArena(),p={...player(),augments:['orb','parry','shotBurst']};
+  const foe=a.spawn(p,'lantern',0,{x:65,y:-77}),hp=foe.hp;
   const shot=shotAt('s-orb2',0,-77);a.projectiles.push(shot);
-  a.attack({...p,sw_angle:Math.PI,poses:[{blade:'orb-0',sw_angle:0,sw_r:52,sw_w:22,sw_h:22}]},1000);
-  assert.equal(shot.owner,'player');assert.ok(shot.vx>0);
+  const r=a.attack({...p,sw_angle:Math.PI,poses:[{blade:'orb-0',sw_angle:0,sw_r:52,sw_w:22,sw_h:22}]},1000);
+  assert.equal(shot.owner,'player');assert.ok(shot.vx>0);assert.ok(shot.until>1000);
+  assert.deepEqual(r.hits.filter(h=>h.burst==='corpse').map(h=>[h.x,h.y]),[[shot.x,shot.y]]);
+  assert.ok(r.hits.some(h=>h.aug==='shotBurst'&&h.damage>0));assert.ok(foe.hp<hp);
 });
 test('반짝이는 파편 throws shards once per shot without stopping it',()=>{
   const a=quietArena(),p={...player(),augments:['shards']};

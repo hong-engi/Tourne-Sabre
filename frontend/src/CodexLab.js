@@ -18,7 +18,7 @@ import {SORTS, groupAugments, relatedAugments} from './augmentGroups';
 import {API_ORIGIN} from './apiConfig';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import {LabNameEditor} from './LabControls';
-import DescriptionText,{DESCRIPTION_ICONS,DescIcon,plainDescription} from './DescriptionText';
+import DescriptionText,{DESCRIPTION_ICONS,DescIcon,plainDescription,statColorStyle} from './DescriptionText';
 import SynergyIcon from './synergyArt';
 import {AugmentIcon,augmentIconSrc} from './augmentIcon';
 const rules=require('./gameRules');
@@ -200,7 +200,7 @@ export function DescriptionEditor({item,onSave}){
   if(!editing)return <p className="lab-summary codex-desc-edit" onClick={()=>setEditing(true)}><DescriptionText text={item.description}/></p>;
   return <div className="codex-desc-editor">
     <div className="codex-desc-toolbar" role="toolbar" aria-label="아이콘 삽입">
-      {DESCRIPTION_ICONS.map(icon=><button key={icon.id} type="button" className={`codex-desc-insert desc-stat-${icon.id}`}
+      {DESCRIPTION_ICONS.map(icon=><button key={icon.id} type="button" className={`codex-desc-insert desc-stat-${icon.id}`} style={statColorStyle(icon.id)}
         title={icon.sample} onMouseDown={e=>e.preventDefault()} onClick={()=>insertToken(icon)}>
         <span className="desc-icon"><DescIcon id={icon.id}/></span>
         <span className="codex-desc-insert-label">{icon.label}</span>

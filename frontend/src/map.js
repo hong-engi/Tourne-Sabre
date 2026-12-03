@@ -174,8 +174,8 @@ class MapState {
       // A delayed snapshot carries the countdown from when it was sent.
       const sentAt=stamp===undefined?at:Math.min(at,stamp+this.enemyMotion.offset);
       this.hazards={list:payload.hazards||[],at:sentAt,stamp};
+      this.bossRing=payload.bossRing||null;
     }
-    this.bossRing=payload.bossRing||null;
     this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],at};
     // Keep the client-side position of orbs already being pulled toward the player.
     const pulled=new Map();
@@ -293,7 +293,7 @@ class MapState {
     if(player.bonusAugments>previousBonus)player.augmentMenuAt=performance.now()+800;
     player.poisonUntil=row.poisonUntil||0;
     player.slowUntil=row.slowUntil||0;
-    player.slowFactor=row.slowFactor||1;
+    player.slowFactor=row.slowFactor??1;
     if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
   async addPlayer(player){

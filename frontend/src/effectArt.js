@@ -107,6 +107,13 @@ import toyBoxUrl from './assets/pixel/effects/223-toy-box.png';
 import electrifiedMarkUrl from './assets/pixel/effects/302-electrified-charge-mark.png';
 import umbrellaCanopyUrl from './assets/pixel/effects/303-umbrella-canopy.png';
 import glassBoomerangUrl from './assets/pixel/weapons/313-teal-glass-boomerang.png';
+import glassSwordUrl from './assets/pixel/weapons/314-glass-sword.png';
+import saintReverseUrl from './assets/pixel/effects/315-swordsaint-reverse-slash.png';
+import saintThrustUrl from './assets/pixel/effects/316-swordsaint-giant-thrust.png';
+import saintWaveTrailUrl from './assets/pixel/effects/317-swordsaint-wave-trail.png';
+import saintSlamImpactUrl from './assets/pixel/effects/318-swordsaint-slam-impact.png';
+import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwave.png';
+import saintDashUrl from './assets/pixel/effects/320-swordsaint-dash-slash.png';
 
 export const effectArt={
   giantCactusAnimation: {url:giantCactusAnimationUrl,frames:3,duration:540,mode:'loop'},
@@ -128,6 +135,13 @@ export const effectArt={
   electrifiedMark: {url:electrifiedMarkUrl,frames:4,duration:480,mode:'loop'},
   umbrellaCanopy: {url:umbrellaCanopyUrl,frames:1,duration:0,mode:'static'},
   glassBoomerang: {url:glassBoomerangUrl,frames:1,duration:0,mode:'static'},
+  glassSword: {url:glassSwordUrl,frames:4,duration:0,mode:'variants'},
+  saintReverse: {url:saintReverseUrl,frames:6,duration:300,mode:'once'},
+  saintThrust: {url:saintThrustUrl,frames:6,duration:230,mode:'once'},
+  saintWaveTrail: {url:saintWaveTrailUrl,frames:4,duration:320,mode:'loop'},
+  saintSlamImpact: {url:saintSlamImpactUrl,frames:6,duration:180,mode:'once'},
+  saintSlamWave: {url:saintSlamWaveUrl,frames:6,duration:500,mode:'once'},
+  saintDash: {url:saintDashUrl,frames:6,duration:360,mode:'once'},
   explosiveBarrel: {url:explosiveBarrelUrl,frames:1,duration:0,mode:'static'},
   invulnBell: {url:invulnBellUrl,frames:5,duration:500,mode:'once'},
   jumpPad: {url:jumpPadUrl,frames:4,duration:640,mode:'loop',groups:2},

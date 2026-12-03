@@ -124,6 +124,7 @@ const methods={
         sk.glassHits=0;sk.glassUntil=now+v.breakMs;sk.flags.glassBreak=v.breakMs;
         this.boom(id,'glassSword',{x:player.x,y:player.y},v.radius,v.power,now,{tag:'glass'});
       }
+      sk.flags.glassHits=sk.glassHits;
     }
   },
   // Cross-hit between the body sword and a satellite sword; called for every landed blade hit.

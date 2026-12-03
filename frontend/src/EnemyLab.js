@@ -8,6 +8,7 @@ import {mergeShots} from './map';
 import {bindGameInput,LAB_CODES} from './input';
 import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS, VARIANTS} from './enemyNames';
+import {variantIconUrls} from './variantArt';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {LabIconButton, LabNameEditor, LabNavigation, LabSearch, LabToggle} from './LabControls';
 import CodexLab, {commitThen, DescriptionEditor, isComposingKey} from './CodexLab';
@@ -457,7 +458,9 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       {filter==='variant'?variantCards.map(v=><li key={v.id}>
         <button className={`lab-card enemy-card ${selected&&variant===v.id?'on':''}`} onClick={()=>openVariant(v)}>
           <LabPortrait info={v.info} name={v.name} width={232} height={150}/>
-          <span className="lab-card-title"><b>{v.name}</b><span className="lab-tier variant">변칙</span></span>
+          <span className="lab-card-title"><b>{v.name}</b><span className="lab-tier variant">변칙</span>
+            <img className="lab-variant-icon" src={variantIconUrls[v.id]} alt="" aria-hidden="true"/>
+          </span>
           <span className="lab-card-sub">{v.summary}</span>
         </button>
       </li>):groups.map(g=><React.Fragment key={g.key}>
@@ -485,7 +488,10 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
           {devTools?<LabNameEditor key={current.type} name={nameOf(current.type)} onSave={name=>saveName('enemy',current.type,name)}/>:<h2>{nameOf(current.type)}</h2>}
           {devTools&&<code>{current.type}</code>}
           <span className={`lab-tier ${labGroup(current)}`}>{TIERS.find(x=>x[0]===labGroup(current))?.[1]}</span>
-          {currentVariant&&<span className="lab-tier variant">{currentVariant.name}</span>}
+          {currentVariant&&<>
+            <span className="lab-tier variant">{currentVariant.name}</span>
+            <img className="lab-variant-icon detail" src={variantIconUrls[currentVariant.id]} alt="" aria-hidden="true"/>
+          </>}
           {currentTheme&&<span className="lab-hint">{themeTitle(currentTheme,nameOf)}</span>}
         </div>
         <div className="lab-modal-controls">

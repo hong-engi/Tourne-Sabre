@@ -2,6 +2,7 @@ import {useEffect, useRef} from 'react';
 import {map} from './map';
 import {arenaZoom} from './mapdraw';
 const {worldLimit} = require('./gameRules');
+const {getArenaVertices} = require('./arenaGeometry');
 
 // Top-right minimap. Drawn on a tiny native-resolution canvas (one canvas
 // pixel = one art pixel) and scaled up 2x with pixelated rendering, so it
@@ -49,14 +50,8 @@ export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [
     ctx.strokeRect(a.x + .5, a.y + .5, Math.max(1, b.x - a.x), Math.max(1, b.y - a.y));
   }
   if (bossRing && bossRing.r > 0) {
-    // Pixel circle: plot the outline point by point (no anti-aliasing).
-    const c = minimapPoint(bossRing.x, bossRing.y, limit, size), r = bossRing.r * scale;
-    const steps = Math.max(24, Math.ceil(r * 7));
-    ctx.fillStyle = COLORS.ring;
-    for (let i = 0; i < steps; i++) {
-      const a = i / steps * Math.PI * 2, x = Math.round(c.x + Math.cos(a) * r), y = Math.round(c.y + Math.sin(a) * r);
-      if (x >= 1 && y >= 1 && x < size - 1 && y < size - 1) ctx.fillRect(x, y, 1, 1);
-    }
+    const steps=Math.max(96,Math.ceil(bossRing.r*scale*7));
+    for(const vertex of getArenaVertices(bossRing,steps))dot(vertex.x,vertex.y,COLORS.ring);
   }
   for (const o of orbs) {
     if (o.vac || o.pulled) continue;

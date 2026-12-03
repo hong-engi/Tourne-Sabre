@@ -90,6 +90,7 @@ def compose(entry, fonts):
             scale = max(1, min(5, 172 // max(sprite.size)))
             preview = sprite.resize((sprite.width * scale, sprite.height * scale),
                                     Image.Resampling.NEAREST)
+            preview.thumbnail((card_w - 28, 172), Image.Resampling.NEAREST)
             sheet.paste(preview, (x + card_w // 2 - preview.width // 2,
                                  cy + 92 - preview.height // 2), preview)
             draw.text((x + 14, cy + 174), item["label"], font=label_font,

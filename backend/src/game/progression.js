@@ -1,4 +1,5 @@
 const playerdb = require('../db/playerdb');
+const { playLog } = require('./playLog');
 const rules = require('../../../frontend/src/gameRules');
 const V = rules.AUGMENT_VALS;
 
@@ -73,7 +74,7 @@ function playerRecord(p, debuffs) {
     bossBuffUntil: p.bossBuffUntil || 0,
     poisonUntil: p.poisonUntil || 0,
     slowUntil: p.slowUntil || 0,
-    slowFactor: p.slowFactor || 1,
+    slowFactor: p.slowFactor ?? 1,
     ...(debuffs!==undefined?{debuffs}:{}),
     physicsSeq: p.physicsSeq,
     physicsX: p.physicsX,
@@ -163,6 +164,7 @@ function syncSync(body) {
   // Every PvE player has their own arena, so the augment picker always pauses it,
   // whoever else is online. PvP never opens or pauses for augments.
   p.choosingAugment = p.mode !== 'pvp' && !!body.augmentMenuOpen;
+  playLog.setPaused(p._id, p.choosingAugment);
   p.xp = xp;
   p.lv = lv;
   const levelHeal=Math.max(0,lv-previousLv)*Math.round(hpmax*.1);

@@ -1,9 +1,9 @@
-import React,{useState,useRef,useEffect,useCallback} from 'react';
+import React,{useState,useRef,useEffect,useLayoutEffect,useCallback} from 'react';
 import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
 import SkillStars from './SkillStars';
 import SynergyIcon from './synergyArt';
-import DescriptionText,{DescIcon,extractDescriptionIcons} from './DescriptionText';
+import DescriptionText,{DescIcon,extractDescriptionIcons,statColorStyle} from './DescriptionText';
 import {percent as formatPercent} from './augmentProgress';
 import {AugmentIcon,augmentIconSrc} from './augmentIcon';
 const rules=require('./gameRules');
@@ -16,6 +16,25 @@ const synergiesFor=id=>synergiesOf(id).map(sid=>SYNERGY_MAP[sid]).filter(Boolean
 const unknownCard=(id,tier)=>({id,tier,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});
 const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
 const COMMON_COLOR='#8ea69a';
+
+function FitName({children}){
+  const ref=useRef(null);
+  useLayoutEffect(()=>{
+    const el=ref.current;
+    if(!el)return undefined;
+    const fit=()=>{
+      el.style.fontSize='';
+      let size=parseFloat(getComputedStyle(el).fontSize);
+      while(el.scrollWidth>el.clientWidth&&size>12)el.style.fontSize=(--size)+'px';
+    };
+    fit();
+    if(typeof ResizeObserver==='undefined'||!el.parentElement)return undefined;
+    const ro=new ResizeObserver(fit);
+    ro.observe(el.parentElement);
+    return ()=>ro.disconnect();
+  },[children]);
+  return <span ref={ref} className="augment-card-name">{children}</span>;
+}
 
 // 5x5 pixel gem drawn on a grid (like the tooltip clock) so tier labels stay crisp.
 // Transcendent swaps the body for rainbow rows.
@@ -268,7 +287,7 @@ function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugme
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
     <span className="augment-card-head">
       <AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>
-      <span className="augment-card-name">{augment.learn?`${augment.name} 습득`:augment.name}</span>
+      <FitName>{augment.learn?`${augment.name} 습득`:augment.name}</FitName>
     </span>
     {skillIds.length>0&&<span className="augment-card-skill-row">
       <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map(id=>{
@@ -380,7 +399,7 @@ function AugmentIconLegend({texts}){
   return <section className="augment-icon-legend" aria-label="아이콘 설명">
     <div className="augment-legend-title">아이콘 설명</div>
     <div className="augment-legend-list">
-      {icons.map(icon=><span key={icon.id} className={`augment-legend-item desc-stat-${icon.id}`}>
+      {icons.map(icon=><span key={icon.id} className={`augment-legend-item desc-stat-${icon.id}`} style={statColorStyle(icon.id)}>
         <span className="desc-icon" aria-hidden="true"><DescIcon id={icon.id}/></span>
         <span className="augment-legend-label">{icon.label}</span>
       </span>)}

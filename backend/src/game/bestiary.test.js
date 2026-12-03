@@ -305,7 +305,7 @@ test('centipede segments maintain fixed chain spacing and bend limit through tur
     const segs=head.body.map(id=>a.byId(id));
     assert.equal(segs.length,9,tag);
     for (let i=0;i<segs.length;i++) {
-      const anchor=i===0?head:segs[i-1],seg=segs[i],want=i===0?46:42;
+      const anchor=i===0?head:segs[i-1],seg=segs[i],want=i===0?48:39;
       const dist=Math.hypot(seg.x-anchor.x,seg.y-anchor.y);
       assert.ok(Math.abs(dist-want)<0.5,`${tag} seg ${i} dist=${dist}`);
       const back=(anchor.facing||0)+Math.PI;
@@ -475,54 +475,55 @@ test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; 
   assert.equal(knots.length,3,'spawns 3 knots');
   assert.ok(Math.abs(Math.hypot(knots[0].x-rc.x,knots[0].y-rc.y)-260)<2,'knots at radius 260');
   assert.equal(rc.armor,0.4,'3 knots give 0.4 armor');
-  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.kind==='line'&&h.art==='rootStrand').length,3,'pattern 0: 3-way 30-deg line wave');
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.kind==='line'&&h.art==='rootWave').length,3,'pattern 0: 3-way 30-deg line wave');
 
   rc.nextAttack=3100;a.hazards=[];
   a.step([p],3100);
   assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.art==='rootBog').length,1,'pattern 1: rot swamp');
+  a.step([p],3800);
   const seeds=a.projectiles.filter(s=>s.sourceId===rc.id&&s.kind==='seed');
   assert.equal(seeds.length,3,'pattern 1: 3 swattable thorn seeds');
   assert.ok(seeds.every(s=>s.swattable),'seeds are swattable');
-  a.clearShot(seeds[0],p._id,3110);
-  a.step([p],3110);
+  a.clearShot(seeds[0],p._id,3810);
+  a.step([p],3810);
   assert.equal(a.projectiles.filter(s=>s.sourceId===rc.id&&s.kind==='seed').length,2,'swatting seed removes it before landing');
 
   const k0=knots[0];
-  k0.nextAttack=0;a.step([p],3150);
+  k0.nextAttack=0;a.step([p],3850);
   assert.ok(a.hazards.some(h=>h.sourceId===k0.id&&h.rootTether&&h.length===480),'knot fires 480px root tether');
 
   // Armor scaling & expose/regrow
-  a.damageEnemy(knots[0],9999,p._id,{},3160);
-  a.step([p],3170);
+  a.damageEnemy(knots[0],9999,p._id,{},3860);
+  a.step([p],3870);
   assert.equal(rc.armor,0.6,'2 knots give 0.6 armor');
-  a.damageEnemy(knots[1],9999,p._id,{},3180);
-  a.step([p],3190);
+  a.damageEnemy(knots[1],9999,p._id,{},3880);
+  a.step([p],3890);
   assert.equal(rc.armor,0.8,'1 knot gives 0.8 armor');
   rc.hp=Math.round(rc.hpmax*.4);
-  a.damageEnemy(knots[2],9999,p._id,{},3200);
+  a.damageEnemy(knots[2],9999,p._id,{},3900);
   assert.ok(a.enemies.filter(o=>o.parentId===rc.id&&o.type==='mite'&&o.hp>0).length===2,'phase 2 knot kill spawns 2 mites');
   assert.ok(a.hazards.some(h=>h.sourceId===rc.id&&h.art==='sporeBurst'&&h.r===110),'phase 2 knot kill spawns spore burst');
-  a.step([p],3210);
+  a.step([p],3910);
   assert.equal(rc.armor,1.6,'0 knots exposes core to 1.6');
-  assert.ok(rc.exposedUntil>3210,'exposed for 5s');
-  a.step([p],12220);
+  assert.ok(rc.exposedUntil>3910,'exposed for 5s');
+  a.step([p],12920);
   assert.equal(a.enemies.filter(o=>o.parentId===rc.id&&o.type==='knot'&&o.hp>0).length,3,'knots regrow after 9s');
 
   // Phase 2 targeted root path 2 lines
-  rc.nextAttack=12300;a.hazards=[];
+  rc.nextAttack=13000;a.hazards=[];
   rc.pattern=1;
-  a.step([p],12300);
+  a.step([p],13000);
   assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.art==='rootBurst').length,6,'first root path line');
-  a.step([p],12760);
-  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.art==='rootBurst').length,12,'phase 2 second root path line after 450ms');
+  a.step([p],14100);
+  assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.art==='rootBurst'&&h.armAt>=14750).length,6,'phase 2 second root path line after first arm + 450ms');
 
   // Death cleanup
-  a.damageEnemy(rc,999999,p._id,{},12800);
+  a.damageEnemy(rc,999999,p._id,{},14200);
   assert.equal(a.enemies.filter(o=>(o.parentId===rc.id||o.summonerId===rc.id)&&o.hp>0).length,0,'all knots/summons cleared on boss death');
   assert.equal(a.hazards.filter(h=>h.sourceId===rc.id||h.parentBossId===rc.id).length,0,'all boss hazards cleared on death');
 });
 
-test('forge exposes heat and faster patterns; stormray fires swattable homing feathers and infinite standard shots',()=>{
+test('forge exposes heat and stormray fires seven swattable feathers with a timed turn',()=>{
   const a=quiet(),p=player();
   const f=a.spawn(p,'forge',1000,{x:200,y:0});f.nextAttack=0;
   a.step([p],1050);
@@ -535,21 +536,26 @@ test('forge exposes heat and faster patterns; stormray fires swattable homing fe
   sr.pattern=1;sr.nextAttack=0;
   a.step([p],2050);a.step([p],2700);
   const feathers=a.projectiles.filter(s=>s.kind==='feather');
-  assert.ok(feathers.length>0,'feathers are fired');
-  assert.ok(feathers[0].until>=20000,'standard shots live to arena edge');
+  assert.equal(feathers.length,7,'feathers are fired in seven directions');
+  assert.equal(feathers[0].until,5300,'feathers expire after 2.6 seconds');
+  assert.ok(feathers.every(s=>s.swattable&&s.homingAt===2900&&s.homingUntil===4100));
   feathers[0].x=0;feathers[0].y=-110;
   const r=a.attack(p,2750);
   assert.ok(r.hits.some(h=>h.deflect),'homing feathers can be swatted by sword');
 });
 
-test('art for the resonance trial preserves the ring gap and timed ward',()=>{
+test('destroying the resonance bell cancels its three rings and exposes the maestro',()=>{
   const a=quiet(),p=player();
   const maestro=a.spawn(p,'maestro',1000,{x:250,y:0});
-  Object.assign(maestro,{phase:'hunt',pattern:3,nextAttack:0});
+  Object.assign(maestro,{phase:'hunt',pattern:2,nextAttack:0});
   a.step([p],1050);
   const rings=a.state(1050).hazards.filter(h=>h.art==='resonanceRipple');
-  assert.deepEqual(rings.map(h=>h.armIn),[600,1450,2300]);
-  assert.ok(rings.every(h=>h.kind==='ring'&&h.from===240&&h.to===30&&Math.abs(h.gapSize-85*Math.PI/180)<.01));
+  assert.deepEqual(rings.map(h=>h.armIn),[600,1700,2800]);
+  assert.ok(rings.every(h=>h.kind==='ring'&&h.from===50&&h.to===520&&h.gapCount===2&&Math.abs(h.gapSize-80*Math.PI/180)<.01));
+  a.damageEnemy(a.byId(maestro.bellId),999,p._id,{},1100);
+  assert.equal(maestro.phase,'stunned');
+  assert.equal(maestro.vulnerableUntil,4100);
+  assert.ok(!a.hazards.some(h=>h.art==='resonanceRipple'));
 });
 
 test('twin gatekeepers are a boss encounter and award the PvP boss buff only after both die',()=>{
@@ -562,13 +568,15 @@ test('twin gatekeepers are a boss encounter and award the PvP boss buff only aft
   assert.equal(first.hpmax+second.hpmax,TYPES.gatekeeper.hp*2);
   first.role=second.role='attack';
   a.damageEnemy(first,10000,p._id,{},1100);
+  assert.equal(first.phase,'core');
   assert.deepEqual(a.bossKills,[]);
   assert.equal(a.reward(p._id).xp,0);
-  a.step([p],1150);assert.equal(second.enraged,true);
-  a.damageEnemy(second,10000,p._id,{},1200);
+  a.damageEnemy(first,10000,p._id,{},1650);
+  a.step([p],1700);assert.equal(second.enraged,true);
+  a.damageEnemy(second,10000,p._id,{},1750);
   assert.deepEqual(a.bossKills,[p._id]);
   assert.equal(a.reward(p._id).xp,TYPES.gatekeeper.xp);
-  assert.equal(a.nextPvpBossAt,1200+TUNING.PVP_BOSS_EVERY_MS);
+  assert.equal(a.nextPvpBossAt,1750+TUNING.PVP_BOSS_EVERY_MS);
 });
 
 test('a same-type pack reaching range together winds up at staggered times',()=>{

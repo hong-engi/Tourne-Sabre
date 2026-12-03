@@ -20,6 +20,7 @@ export const DESCRIPTION_ICONS = [
   { id: 'slow', token: '{slow=}', label: '둔화', sample: '{slow=×0.6}' },
   { id: 'spin', token: '{spin=}', label: '회전 속도', sample: '{spin=+20%}' },
   { id: 'len', token: '{len=}', label: '검 길이', sample: '{len=+15%}' },
+  { id: 'range', token: '{range}', label: '범위', sample: '{range}' },
 ];
 
 const ICON_BY_ID = Object.fromEntries(DESCRIPTION_ICONS.map(icon => [icon.id, icon]));
@@ -39,6 +40,7 @@ export const ICON_PATHS = {
   speed: { vb: '3 0 10 16', w: 10, h: 16, d: 'M8 1h4v2H8zM7 3h4v2H7zM5 5h5v2H5zM3 7h10v2H3zM6 9h5v2H6zM5 11h4v2H5zM4 13h4v2H4z' },
   slow: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v14H7zM1 7h14v2H1zM5 2h6v1H5zM5 13h6v1H5zM2 5h1v6H2zM13 5h1v6h-1zM4 4h2v2H4zM10 4h2v2h-2zM4 10h2v2H4zM10 10h2v2h-2z' },
   spin: { vb: '1 0 14 16', w: 14, h: 16, d: 'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v1h-2zM9 3h5v2H9zM2 4h2v1H2zM1 5h2v6H1zM2 11h2v2H2zM3 12h2v2H3zM5 13h6v2H5zM11 12h2v2h-2zM12 10h2v2h-2z' },
+  range: { vb: '2 0 12 16', w: 12, h: 16, d: 'M5 2h6v1H5zM3 3h2v1H3zM11 3h2v1h-2zM2 4h1v8H2zM13 4h1v8h-1zM3 12h2v1H3zM11 12h2v1h-2zM5 13h6v1H5zM7 7h2v2H7z' },
   len: { vb: '1 0 14 16', w: 14, h: 16, d: 'M1 4h2v8H1zM13 4h2v8h-2zM5 5h2v2H5zM9 5h2v2H9zM3 7h10v2H3zM5 9h2v2H5zM9 9h2v2H9z' },
 };
 
@@ -88,6 +90,8 @@ export function badgedShape(id, badge = ICON_BADGES[id]) {
   for (const layer of layers) for (const [x] of pathCells(layer.d)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); }
   return { ...base, d, vb: `${x0} 0 ${x1 - x0} 16`, w: x1 - x0, layers };
 }
+
+export const statColorStyle = id => (ICON_BADGES[id] && ICON_BADGES[id].color ? { color: ICON_BADGES[id].color } : undefined);
 
 export function IconSvg({ shape }) {
   if (!shape) return null;
@@ -210,6 +214,7 @@ function renderDescriptionLine(text) {
         <span
           key={idx}
           className={`desc-stat desc-stat-${icon.id}`}
+          style={statColorStyle(icon.id)}
           data-tip={val ? `${icon.label} ${val}` : icon.label}
         >
           <span className="desc-stat-val">(</span>
@@ -225,6 +230,7 @@ function renderDescriptionLine(text) {
         <span
           key={idx}
           className={`desc-stat desc-stat-${icon.id}`}
+          style={statColorStyle(icon.id)}
           data-tip={`${icon.label} ${val}`}
         >
           <span className="desc-icon" aria-hidden="true">
@@ -238,6 +244,7 @@ function renderDescriptionLine(text) {
       <span
         key={idx}
         className={`desc-icon desc-stat-${icon.id}`}
+        style={statColorStyle(icon.id)}
         role="img"
         aria-label={icon.label}
         data-tip={icon.label}

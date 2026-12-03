@@ -17,6 +17,7 @@ const MAX_EVENTS=5000;
 
 const round=(v,d=1)=>{const f=10**d;return Math.round((Number(v)||0)*f)/f;};
 const emptyWindow=()=>({dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,minHp:Infinity});
+const activeMs=(s,now)=>Math.max(0,Math.min(now,s.pausedAt??now)-s.startedAt-s.pausedMs);
 
 class PlayLogger {
   constructor({dir=process.env.PLAY_LOG_DIR||path.join(__dirname,'../../logs/play'),enabled=process.env.PLAY_LOG!=='0',write}={}) {
@@ -31,6 +32,7 @@ class PlayLogger {
     const id=String(player._id??player.id);
     if (this.sessions.has(id)) return this.sessions.get(id);
     const s={id,name:player.name||'',mode:player.mode==='pvp'?'pvp':'pve',easy:!!player.easy,visitedPvp:player.mode==='pvp',bosses:0,startedAt:now,lastSample:now,loadout:player.loadout||[],spells:player.spells||[],
+      pausedAt:player.choosingAugment?now:null,pausedMs:0,lastSampleActiveMs:0,
       samples:[],events:[],window:emptyWindow(),recent:[],lastBurstAt:-Infinity,
       low:null,last:{hp:player.hp,hpmax:player.hpmax,lv:player.lv||1,xp:player.xp||0,augments:[...(player.augments||[])],reviveUsed:!!player.reviveUsed},
       totals:{dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,heal:0,shieldGained:0,spells:{},takenBySource:{},killsByThreat:{}},
@@ -40,9 +42,18 @@ class PlayLogger {
     return s;
   }
   get(id) {return this.sessions.get(String(id));}
+  setPaused(id,paused,now=Date.now()) {
+    const s=this.get(id);
+    if (!s || s.diedAt!==null || paused===(s.pausedAt!==null)) return;
+    if (paused) s.pausedAt=now;
+    else {
+      s.pausedMs+=Math.max(0,now-s.pausedAt);
+      s.pausedAt=null;
+    }
+  }
   event(s,now,type,data={}) {
     if (!s) return;
-    s.events.push({t:round((now-s.startedAt)/1000),at:new Date(now).toISOString(),type,...data});
+    s.events.push({t:round(activeMs(s,now)/1000),at:new Date(now).toISOString(),type,...data});
     if (s.events.length>MAX_EVENTS) s.events.splice(0,s.events.length-MAX_EVENTS);
   }
   note(id,type,data,now=Date.now()) {this.event(this.get(id),now,type,data);}
@@ -72,7 +83,7 @@ class PlayLogger {
     const ratio=p.hpmax>0?p.hp/p.hpmax:1;
     s.minHpRatio=Math.min(s.minHpRatio,ratio);
     if (!s.low && ratio>0 && ratio<LOW_HP) {
-      s.low={since:now,minHp:p.hp,minRatio:ratio};s.lowHpCount++;
+      s.low={since:activeMs(s,now),minHp:p.hp,minRatio:ratio};s.lowHpCount++;
       this.event(s,now,'danger',{kind:'lowHp',hp:p.hp,hpmax:p.hpmax,ratio:round(ratio,2)});
     } else if (s.low) {
       if (p.hp<s.low.minHp) {s.low.minHp=p.hp;s.low.minRatio=ratio;}
@@ -80,28 +91,28 @@ class PlayLogger {
     }
   }
   closeLow(s,now,how,p) {
-    const ms=now-s.low.since;s.lowHpMs+=ms;
+    const ms=activeMs(s,now)-s.low.since;s.lowHpMs+=ms;
     this.event(s,now,how==='recovered'?'recovered':'dangerEnd',{kind:'lowHp',durationSec:round(ms/1000),minHp:s.low.minHp,minRatio:round(s.low.minRatio,2),hp:p?.hp});
     s.low=null;
   }
   sample(s,p,arena,threat,now) {
-    const w=s.window,sec=Math.max(.001,(now-s.lastSample)/1000);
+    const w=s.window,elapsed=activeMs(s,now),sec=(elapsed-s.lastSampleActiveMs)/1000;
     const near={};let nearby=0,shotsNear=0;
     for (const e of arena.enemies) if (e.hp>0 && Math.hypot(e.x-p.x,e.y-p.y)<NEARBY_RADIUS) {nearby++;near[e.type]=(near[e.type]||0)+1;}
     for (const sh of arena.projectiles) if (sh.owner==='enemy' && Math.hypot(sh.x-p.x,sh.y-p.y)<NEARBY_RADIUS) shotsNear++;
-    const dps=w.dealt/sec;
+    const dps=sec>0?w.dealt/sec:0;
     s.peak.nearby=Math.max(s.peak.nearby,nearby);s.peak.dps=Math.max(s.peak.dps,dps);
     s.samples.push({
-      t:round((now-s.startedAt)/1000),at:new Date(now).toISOString(),
+      t:round(elapsed/1000),at:new Date(now).toISOString(),
       lv:p.lv||1,xp:p.xp||0,hp:p.hp,hpmax:p.hpmax,minHp:Number.isFinite(w.minHp)?Math.min(w.minHp,p.hp):p.hp,
       shield:p.shieldUntil>now?p.shield||0:0,attack:stats(p.lv||1,p.augments,false,p.mode==='pvp').damage,augments:(p.augments||[]).length,
       threat:threat.level,enemies:arena.enemies.length,nearby,nearbyTypes:near,shotsNear,
       dealt:w.dealt,dps:round(dps),hits:w.hits,kills:w.kills,xpGain:w.xp,
       taken:w.taken,rawTaken:w.rawTaken,absorbed:w.absorbed,hitsTaken:w.hitsTaken,
-      paused:!!p.choosingAugment,danger:!!s.low,
+      paused:s.pausedAt!==null,danger:!!s.low,
     });
     if (s.samples.length>MAX_SAMPLES) s.samples.splice(0,s.samples.length-MAX_SAMPLES);
-    s.window=emptyWindow();s.lastSample=now;
+    s.window=emptyWindow();s.lastSample=now;s.lastSampleActiveMs=elapsed;
   }
 
   // Result of arena.attack() for one player.
@@ -129,21 +140,22 @@ class PlayLogger {
     t.takenBySource[source]=(t.takenBySource[source]||0)+lost;
     const hpmax=before.hpmax||s.last.hpmax||100;
     // Burst: a big share of max HP lost within a few seconds.
-    s.recent.push({at:now,lost});s.recent=s.recent.filter(r=>now-r.at<=BURST_WINDOW_MS);
+    const elapsed=activeMs(s,now);
+    s.recent.push({at:elapsed,lost});s.recent=s.recent.filter(r=>elapsed-r.at<=BURST_WINDOW_MS);
     const burst=s.recent.reduce((a,r)=>a+r.lost,0);
-    if (burst>=hpmax*BURST_SHARE && now-s.lastBurstAt>BURST_WINDOW_MS) {
-      s.lastBurstAt=now;s.bursts++;
+    if (burst>=hpmax*BURST_SHARE && elapsed-s.lastBurstAt>BURST_WINDOW_MS) {
+      s.lastBurstAt=elapsed;s.bursts++;
       this.event(s,now,'danger',{kind:'burst',lost:burst,windowSec:BURST_WINDOW_MS/1000,hp:after.hp,hpmax,lastSource:source});
     }
     if (after.reviveUsed && !before.reviveUsed) this.event(s,now,'danger',{kind:'revive',source,hp:after.hp,hpmax});
     const ratio=hpmax>0?after.hp/hpmax:1;
     s.minHpRatio=Math.min(s.minHpRatio,ratio);
     if (!s.low && after.hp>0 && ratio<LOW_HP) {
-      s.low={since:now,minHp:after.hp,minRatio:ratio};s.lowHpCount++;
+      s.low={since:elapsed,minHp:after.hp,minRatio:ratio};s.lowHpCount++;
       this.event(s,now,'danger',{kind:'lowHp',hp:after.hp,hpmax,ratio:round(ratio,2),source});
     } else if (s.low && after.hp<s.low.minHp) {s.low.minHp=after.hp;s.low.minRatio=ratio;}
     s.last.hp=after.hp;
-    if (after.hp<=0 && !s.diedAt) {s.diedAt=now;this.event(s,now,'death',{source,raw,lv:s.last.lv,hpmax});}
+    if (after.hp<=0 && s.diedAt===null) {s.diedAt=now;this.event(s,now,'death',{source,raw,lv:s.last.lv,hpmax});}
   }
   boss(id,now=Date.now()) {
     const s=this.get(id);if (!s) return;
@@ -167,7 +179,7 @@ class PlayLogger {
     const body=String(text||'').trim().slice(0,4000);
     if (!body) return null;
     const s=this.get(id);
-    const t=s?round((now-s.startedAt)/1000):null;
+    const t=s?round(activeMs(s,now)/1000):null;
     const context={lv:s?s.last.lv:undefined,hp:s?s.last.hp:undefined,hpmax:s?s.last.hpmax:undefined,augments:s?s.last.augments:undefined,...ctx};
     if (shot && shot.data && shot.data.length && this.enabled) {
       const stamp=new Date(now).toISOString().replace(/[:.]/g,'-');
@@ -184,13 +196,13 @@ class PlayLogger {
     return row;
   }
 
-  summary(s,now,reason) {
-    const sec=Math.max(.001,((s.diedAt||now)-s.startedAt)/1000),t=s.totals;
-    return {id:s.id,name:s.name,mode:s.mode,easy:s.easy,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(s.diedAt||now).toISOString(),
-      durationSec:round(sec),died:!!s.diedAt,memos:s.memos||0,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
+  summary(s,endedAt,reason) {
+    const sec=activeMs(s,endedAt)/1000,perSec=sec>0?1/sec:0,t=s.totals;
+    return {id:s.id,name:s.name,mode:s.mode,easy:s.easy,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(endedAt).toISOString(),
+      durationSec:round(sec),died:s.diedAt!==null,memos:s.memos||0,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
       loadout:s.loadout,spells:s.spells,augments:s.last.augments,
-      kills:t.kills,killsPerMin:round(t.kills/sec*60,2),damageDealt:t.dealt,avgDps:round(t.dealt/sec),peakDps:round(s.peak.dps),
-      damageTaken:t.taken,rawDamageTaken:t.rawTaken,shieldAbsorbed:t.absorbed,hitsTaken:t.hitsTaken,takenPerMin:round(t.taken/sec*60),
+      kills:t.kills,killsPerMin:round(t.kills*60*perSec,2),damageDealt:t.dealt,avgDps:round(t.dealt*perSec),peakDps:round(s.peak.dps),
+      damageTaken:t.taken,rawDamageTaken:t.rawTaken,shieldAbsorbed:t.absorbed,hitsTaken:t.hitsTaken,takenPerMin:round(t.taken*60*perSec),
       takenBySource:t.takenBySource,killsByThreat:t.killsByThreat,healFromAttacks:t.heal,shieldGained:t.shieldGained,spellsCast:t.spells,
       danger:{lowHpCount:s.lowHpCount,lowHpSec:round(s.lowHpMs/1000),bursts:s.bursts,minHpRatio:round(s.minHpRatio,2),peakNearby:s.peak.nearby}};
   }
@@ -198,11 +210,12 @@ class PlayLogger {
   end(id,reason='end',now=Date.now()) {
     const s=this.get(id);if (!s) return null;
     this.sessions.delete(String(id));
-    if (s.low) this.closeLow(s,s.diedAt||now,'dangerEnd');
-    const summary=this.summary(s,now,s.diedAt?'death':reason);
-    this.event(s,s.diedAt||now,'end',{reason:summary.reason});
+    const endedAt=s.diedAt??now;
+    if (s.low) this.closeLow(s,endedAt,'dangerEnd');
+    const summary=this.summary(s,endedAt,s.diedAt!==null?'death':reason);
+    this.event(s,endedAt,'end',{reason:summary.reason});
     // Drop accidental runs (joined and left immediately).
-    if (summary.durationSec<3 && !s.samples.length) return summary;
+    if (round((endedAt-s.startedAt)/1000)<3 && !s.samples.length) return summary;
     const stamp=new Date(s.startedAt).toISOString().replace(/[:.]/g,'-');
     const safe=String(s.name||'player').replace(/[^\w가-힣-]+/g,'_').slice(0,24)||'player';
     const file=path.join(this.dir,`${stamp}_${safe}_${s.id.slice(0,8)}.json`);

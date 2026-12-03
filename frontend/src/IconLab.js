@@ -23,11 +23,11 @@ export function cellsToLayers(cells){
   for(const [k,fill] of cells)byFill.set(fill,[...(byFill.get(fill)||[]),k.split(',').map(Number)]);
   return [...byFill.keys()].sort((a,b)=>a===OUTLINE?-1:b===OUTLINE?1:a.localeCompare(b)).map(fill=>({fill,d:cellsPath(byFill.get(fill))}));
 }
-const savedDraft=(id,badge)=>({base:badge?.base||(ICON_PATHS[id]?null:'crit'),cells:badgeCells(badge),cut:new Set(pathCells(badge?.cut).map(([x,y])=>key(x,y)))});
-const sameDraft=(a,b)=>a.base===b.base&&a.cells.size===b.cells.size&&[...a.cells].every(([k,c])=>b.cells.get(k)===c)&&
+const savedDraft=(id,badge)=>({base:badge?.base||(ICON_PATHS[id]?null:'crit'),color:badge?.color||'',cells:badgeCells(badge),cut:new Set(pathCells(badge?.cut).map(([x,y])=>key(x,y)))});
+const sameDraft=(a,b)=>a.base===b.base&&a.color===b.color&&a.cells.size===b.cells.size&&[...a.cells].every(([k,c])=>b.cells.get(k)===c)&&
   a.cut.size===b.cut.size&&[...a.cut].every(k=>b.cut.has(k));
 const cutPath=cut=>cellsPath([...cut].map(k=>k.split(',').map(Number)));
-const draftBadge=d=>({base:d.base,cut:cutPath(d.cut),layers:cellsToLayers(d.cells)});
+const draftBadge=d=>({base:d.base,color:d.color||'',cut:cutPath(d.cut),layers:cellsToLayers(d.cells)});
 
 function lineCells([x0,y0],[x1,y1]){
   const out=[],dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;
@@ -41,9 +41,18 @@ function lineCells([x0,y0],[x1,y1]){
   }
 }
 
-function StatSample({id,shape,size}){
+function defaultColor(id){
+  const el=document.createElement('span');
+  el.className=`desc-stat-${id}`;
+  document.body.appendChild(el);
+  const m=getComputedStyle(el).color.match(/\d+/g)||[0,0,0];
+  el.remove();
+  return '#'+m.slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join('');
+}
+
+function StatSample({id,shape,size,color}){
   return <span className="icon-lab-sample" style={{fontSize:size}}>
-    <span className={`desc-stat desc-stat-${id}`}>
+    <span className={`desc-stat desc-stat-${id}`} style={color?{color}:undefined}>
       <span className="desc-icon" aria-hidden="true"><IconSvg shape={shape}/></span>
       <span className="desc-stat-val">+10%</span>
     </span> {LABEL[id]}
@@ -206,7 +215,7 @@ export default function IconLab(){
   return <div className="icon-lab">
     <aside className="icon-lab-list" aria-label="아이콘 목록">
       {DESCRIPTION_ICONS.map(({id,label})=><button key={id} className={id===selected?'on':''} onClick={()=>{setSelected(id);setStatus('');}}>
-        <span className={`icon-lab-thumb desc-stat-${id}`}><IconSvg shape={shapeOf(id)}/></span>
+        <span className={`icon-lab-thumb desc-stat-${id}`} style={draftOf(id).color?{color:draftOf(id).color}:undefined}><IconSvg shape={shapeOf(id)}/></span>
         <span>{label}</span>
         {dirty(id)&&<em aria-label="저장 안 됨">●</em>}
       </button>)}
@@ -242,11 +251,15 @@ export default function IconLab(){
             {Object.keys(ICON_PATHS).filter(k=>k!==selected).map(k=><option key={k} value={k}>{LABEL[k]||k}</option>)}
           </select>
         </label>
+        <label title="원본 아이콘 칸과 수치 글자에 쓰이는 색입니다">글자 색
+          <input type="color" value={draft.color||defaultColor(selected)} onChange={e=>setDraft(cur=>({...cur,color:e.target.value.toLowerCase()}))}/>
+          <button type="button" disabled={!draft.color} onClick={()=>{remember();setDraft(cur=>({...cur,color:''}));}}>기본색</button>
+        </label>
         <label><input type="checkbox" checked={protect} onChange={e=>setProtect(e.target.checked)}/> 원본 칸 보호</label>
         <label><input type="checkbox" checked={dimBase} onChange={e=>setDimBase(e.target.checked)}/> 원본 흐리게</label>
       </div>
 
-      <div className={`icon-lab-canvas desc-stat-${selected}`}>
+      <div className={`icon-lab-canvas desc-stat-${selected}`} style={draft.color?{color:draft.color}:undefined}>
         <svg ref={svgRef} viewBox={`${X0} 0 ${COLS} ${ROWS}`} width={COLS*CELL} height={ROWS*CELL} shapeRendering="crispEdges"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endStroke} onPointerCancel={endStroke}
           onPointerLeave={()=>setHover(null)} onContextMenu={e=>e.preventDefault()}>
@@ -270,11 +283,11 @@ export default function IconLab(){
     <aside className="icon-lab-preview">
       <h3>미리보기</h3>
       <div className="icon-lab-tooltip">
-        <StatSample id={selected} shape={shape} size={13}/>
-        <StatSample id={selected} shape={shape} size={16}/>
-        <StatSample id={selected} shape={shape} size={22}/>
+        <StatSample id={selected} shape={shape} size={13} color={draft.color}/>
+        <StatSample id={selected} shape={shape} size={16} color={draft.color}/>
+        <StatSample id={selected} shape={shape} size={22} color={draft.color}/>
       </div>
-      <div className={`icon-lab-big desc-stat-${selected}`}><IconSvg shape={shape}/></div>
+      <div className={`icon-lab-big desc-stat-${selected}`} style={draft.color?{color:draft.color}:undefined}><IconSvg shape={shape}/></div>
       <div className="icon-lab-save">
         <button className="primary" onClick={save} disabled={!dirty(selected)}>저장</button>
         <span>{status.startsWith('저장')?status:dirty(selected)?'저장 안 됨':''}</span>

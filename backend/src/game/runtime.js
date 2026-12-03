@@ -59,6 +59,7 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
   for (const c of targetArena.playerCorrections) {
     playerdb.applyPhysicsCorrection(c);
   }
+  for(const p of arenaPlayers)targetArena.clampBossPlayer(p,now);
   targetArena.physicsLedger = new Map(
     arenaPlayers.map(p => [
       String(p._id),

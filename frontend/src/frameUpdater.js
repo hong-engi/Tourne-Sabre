@@ -10,6 +10,7 @@ const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
 const {hazardForces}=require('./hazardGeometry');
+const {clampArenaPoint,limitArenaVelocity}=require('./arenaGeometry');
 const {setWorld,applyBookResult}=require('./skillCasts');
 const CRYSTAL_REACH=3;
 // Let the level-up burst (and any nova damage numbers) land before the picker.
@@ -106,16 +107,13 @@ export function showHeal(me,amount,now=performance.now()){
   addEffect('heal',me.pos,'',now);
   return true;
 }
-// PvE boss fights close the field into a ring (server sends its centre and
-// current radius); movement is client-side, so the player is held here.
-export function holdInBossRing(me,ring){
-  if(!ring||!(ring.r>0))return false;
-  const dx=me.pos.x-ring.x,dy=me.pos.y-ring.y,d=Math.hypot(dx,dy),lim=Math.max(0,ring.r-me.r);
-  if(d<=lim||d===0)return false;
-  me.pos.x=ring.x+dx/d*lim;me.pos.y=ring.y+dy/d*lim;
-  // Drop the outward part of the velocity so the player slides along the wall.
-  const nx=dx/d,ny=dy/d,out=me.speed.x*nx+me.speed.y*ny;
-  if(out>0){me.speed.x-=out*nx;me.speed.y-=out*ny;}
+export function holdInBossRing(me,ring,from){
+  if(!ring)return false;
+  const point=clampArenaPoint(ring,me.pos.x,me.pos.y,me.r,{from});
+  if(!point.normals.length)return false;
+  me.pos.x=point.x;me.pos.y=point.y;
+  const velocity=limitArenaVelocity(point,me.speed);
+  me.speed.x=velocity.x;me.speed.y=velocity.y;
   return true;
 }
 export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/30,move=null){
@@ -143,7 +141,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(length){
     dx/=length;dy/=length;
     const chronoMove=mod.synergy?.chronomancer>=9&&now<(me.skills.synChronoUntil||0)?1.3:1;
-    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement)*(mod.own.xD02?1+V.xD02.speed:1):1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor||1):1);
+    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement)*(mod.own.xD02?1+V.xD02.speed:1):1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor??1):1);
     // Input against the current velocity pushes harder (up to 1+REVERSE_BOOST
     // when fully opposite), so turning back bites quickly.
     const sp=Math.hypot(me.speed.x,me.speed.y),against=sp>.5?-(dx*me.speed.x+dy*me.speed.y)/sp:0;
@@ -155,7 +153,8 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(preparing){me.speed.x=0;me.speed.y=0;}
   else me.move(dt);
   if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
-  holdInBossRing(me,map.bossRing);
+  holdInBossRing(me,map.bossRing,previousPosition);
+  const beforeContact=map.bossRing?{x:me.pos.x,y:me.pos.y}:undefined;
   me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
   // Use the same obstacle positions as the renderer so a predicted bump
   // does not occur before the approaching body is visible at that position.
@@ -164,6 +163,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const obstacles=map.enemyMotion.sample(now);
     touched=predictPlayer(me,obstacles,previousPosition)||[];
   }
+  holdInBossRing(me,map.bossRing,beforeContact);
   // Knock the player back the moment it touches an enemy here; the server's
   // matching knockback is skipped when it arrives. Either a contact or a sharp
   // change of input direction sends the position right away.
@@ -174,6 +174,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if((urgentContact||turned)&&map.requestSync)map.requestSync();
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
   updateWeapon(me,now,dt,sNow);
+  holdInBossRing(me,map.bossRing);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   // Every drawn blade pose is sent with the next attack so the server can
   // sweep the whole arc of every blade instead of one sampled angle.

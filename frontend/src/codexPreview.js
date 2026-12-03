@@ -110,7 +110,6 @@
         ctx.globalAlpha=.72;ctx.fillStyle='rgba(120,210,255,.32)';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
         ctx.fillStyle='#8fd0ff';ctx.beginPath();ctx.arc(x,y-2,5,0,7);ctx.fill();
         ctx.fillRect(x-4,y+2,8,7);
-        drawSword(ctx,x,y,Math.PI/4,.8,'#b6eaff');
         break;
       }
       case 'trail':{ctx.fillStyle='rgba(200,230,255,.25)';ctx.fillRect(x-3,y,6,40);break;}

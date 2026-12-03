@@ -30,7 +30,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '절대 집중',
-        description: '집중 상태 지속시간이 6초가 되고 치명타 피해가 {critDmg=×1.8}로 늘어납니다. 집중 상태에 돌입하면 주변 넓은 범위에 확정 {crit} 일섬을 터뜨립니다.',
+        description: '집중 상태 지속시간이 6초가 되고 치명타 피해가 {critDmg=×1.8}로 늘어납니다. 집중 상태에 돌입하면 주변 넓은 {range}에 확정 {crit} 일섬을 터뜨립니다.',
         vals: {durationMs: 6000, focusCritMult: 1.8, novaRadius: 340, novaPower: 2.2},
       },
     ],
@@ -84,7 +84,7 @@ const SYNERGIES = [
       {
         count: 4,
         title: '거대 소환',
-        description: '모든 소환물의 크기와 공격 범위가 +25% 증가합니다.',
+        description: '모든 소환물의 크기와 공격 {range}가 +25% 증가합니다.',
         vals: {summonSize: 0.25},
       },
       {
@@ -123,13 +123,13 @@ const SYNERGIES = [
       {
         count: 6,
         title: '광풍 방출',
-        description: '검풍 파동의 범위와 피해가 커지고 주변 적과 적 투사체를 바깥으로 밀쳐냅니다.',
+        description: '검풍 파동의 {range}와 피해가 커지고 주변 적과 적 투사체를 바깥으로 밀쳐냅니다.',
         vals: {radius: 300, power: 1.6, push: 900},
       },
       {
         count: 9,
         title: '폭풍의 화신',
-        description: '검풍 범위와 피해가 더 커지고 밀려난 적이 벽이나 다른 적과 부딪히면 추가 충돌 피해를 입습니다. 10초마다 3초 동안 검이 {spin=×2} 빨리 돕니다.',
+        description: '검풍 {range}와 피해가 더 커지고 밀려난 적이 벽이나 다른 적과 부딪히면 추가 충돌 피해를 입습니다. 10초마다 3초 동안 검이 {spin=×2} 빨리 돕니다.',
         vals: {radius: 370, power: 2.2, push: 1200, collisionPower: 0.9, overdriveEveryMs: 10000, overdriveDurationMs: 3000, overdriveSpinMult: 2.0},
       },
     ],
@@ -156,7 +156,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '바람 장막',
-        description: '질주 파동의 범위와 피해가 커지고, 일정 거리를 이동할 때마다 피해를 1회 막는 바람 장막이 생성됩니다.',
+        description: '질주 파동의 {range}와 피해가 커지고, 일정 거리를 이동할 때마다 피해를 1회 막는 바람 장막이 생성됩니다.',
         vals: {radius: 240, power: 1.35, wardDist: 2200},
       },
       {
@@ -189,7 +189,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '대지 쪼개기',
-        description: '검으로 20회 적중할 때마다 칼날 궤적 전체를 따라 지면 충격파가 터져 넓은 범위에 큰 피해를 줍니다.',
+        description: '검으로 20회 적중할 때마다 칼날 궤적 전체를 따라 지면 충격파가 터져 넓은 {range}에 큰 피해를 줍니다.',
         vals: {hits: 20, power: 2.2, width: 120},
       },
       {
@@ -210,25 +210,25 @@ const SYNERGIES = [
       {
         count: 2,
         title: '화약 증폭',
-        description: '폭발 {damage=+15%}, 폭발 범위 +15%.',
+        description: '폭발 {damage=+15%}, 폭발 {range} +15%.',
         vals: {damage: 0.15, radius: 0.15},
       },
       {
         count: 4,
         title: '충격 여파',
-        description: '폭발 피해가 {damage=+30%}, 폭발 범위가 30% 늘어나고, 폭발에 맞은 적은 2초 동안 {slow=30%} 느려집니다.',
+        description: '폭발 피해가 {damage=+30%}, 폭발 {range}가 30% 늘어나고, 폭발에 맞은 적은 2초 동안 {slow=30%} 느려집니다.',
         vals: {damage: 0.3, radius: 0.3, slow: 0.7, slowMs: 2000},
       },
       {
         count: 6,
         title: '2차 유폭',
-        description: '폭발 피해가 {damage=+45%}, 폭발 범위가 45% 늘어나고, 폭발이 일어난 자리에 잠시 뒤 2차 폭발이 한 번 더 터집니다. 폭발에 맞은 적은 30% 확률로 1초 동안 기절합니다(적마다 3초 면역).',
+        description: '폭발 피해가 {damage=+45%}, 폭발 {range}가 45% 늘어나고, 폭발이 일어난 자리에 잠시 뒤 2차 폭발이 한 번 더 터집니다. 폭발에 맞은 적은 30% 확률로 1초 동안 기절합니다(적마다 3초 면역).',
         vals: {damage: 0.45, radius: 0.45, echoDelayMs: 400, echoPowerRatio: 0.55, stunChance: 0.3, stunMs: 1000, stunCooldownMs: 3000},
       },
       {
         count: 9,
         title: '초대형 대폭발',
-        description: '폭발 피해가 {damage=+60%}, 폭발 범위가 60% 늘어나고, 폭발이 12회 일어날 때마다 그 자리에 초대형 3단 폭발이 터져 넓은 범위에 큰 피해와 확정 1.5초 기절을 줍니다(적마다 3초 면역).',
+        description: '폭발 피해가 {damage=+60%}, 폭발 {range}가 60% 늘어나고, 폭발이 12회 일어날 때마다 그 자리에 초대형 3단 폭발이 터져 넓은 {range}에 큰 피해와 확정 1.5초 기절을 줍니다(적마다 3초 면역).',
         vals: {damage: 0.6, radius: 0.6, count: 12, megaRadius: 300, megaPower: 2.0, megaStages: 3, megaStunMs: 1500, stunCooldownMs: 3000},
       },
     ],
@@ -354,7 +354,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '금강불괴',
-        description: '철벽 충전 주기가 4초로 줄어들고 충전마다 {shield=15%}를 얻습니다. 5스택 철벽 파동의 범위와 피해가 커지며 주변 적 투사체를 모두 소멸시킵니다.',
+        description: '철벽 충전 주기가 4초로 줄어들고 충전마다 {shield=15%}를 얻습니다. 5스택 철벽 파동의 {range}와 피해가 커지며 주변 적 투사체를 모두 소멸시킵니다.',
         vals: {intervalMs: 4000, shieldPct: 0.15, waveRadius: 310, wavePower: 1.8, wavePush: 1000},
       },
       {
@@ -387,7 +387,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '생명의 샘',
-        description: '생명 파동의 피해와 범위가 커지고, 파동에 맞은 적은 2초 동안 {slow=30%} 느려집니다.',
+        description: '생명 파동의 피해와 {range}가 커지고, 파동에 맞은 적은 2초 동안 {slow=30%} 느려집니다.',
         vals: {radius: 300, power: 1.65, slow: 0.7, slowMs: 2000},
       },
       {
@@ -453,7 +453,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '더블 장난감',
-        description: '장난감 상자가 2종을 동시에 소환하며 장난감 기믹의 피해와 범위가 크게 증가합니다.',
+        description: '장난감 상자가 2종을 동시에 소환하며 장난감 기믹의 피해와 {range}가 크게 증가합니다.',
         vals: {intervalMs: 9000, durationMs: 4500, summonCount: 2, bouncePower: 0.95, bounceRadius: 190},
       },
       {

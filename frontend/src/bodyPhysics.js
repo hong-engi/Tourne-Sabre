@@ -2,7 +2,7 @@
 const {worldLimit,modifiers}=require('./gameRules');
 const WORLD_LIMIT=worldLimit();
 const CONTACT_TOLERANCE=.75;
-const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide']);
+const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide','guardRush','enrageDash']);
 function isRushing(e){return RUSH_PHASES.has(e.phase)||(e.phase==='active'&&(e.type==='shellback'||e.type==='shotbug'));}
 function isDashing(e){return isRushing(e)||e.phase==='dashSweep'||e.phase==='rush';}
 function hasIntangibleBody(e){return e.type==='lancer'&&e.phase==='dash';}
@@ -166,7 +166,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
 const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=1520;
 function contactKnockback(enemy,nx,ny){
   const type=enemy.type,phase=enemy.phase;
-  const charging=phase==='charge',bashing=type==='shellback'&&phase==='active',lunging=type==='leech'&&phase==='lunge',enragedGate=type==='gatekeeper'&&!!enemy.enraged;
+  const charging=phase==='charge'&&type!=='crab',bashing=type==='shellback'&&phase==='active',lunging=type==='leech'&&phase==='lunge',enragedGate=type==='gatekeeper'&&phase==='enrageDash';
   const mass=lunging?2.0:(enemy.mass??(type==='charger'?2.4:type==='stalker'?.65:1))||1;
   let kx=-nx,ky=-ny;
   if((charging||lunging||bashing)&&Number.isFinite(enemy.aimX)&&Number.isFinite(enemy.aimY)){

@@ -142,13 +142,12 @@
 .augment-card-triggers { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:-4px; }
 .augment-synergy-trigger { --px:2px; display:inline-flex; align-items:center; padding:3px 7px 2px; font-size:12px; font-weight:700; line-height:1.1;
   color:var(--ink); background:var(--synergy-color); --frame:var(--ink); --hi:#ffffff66; --lo:#0000003a; }
-.augment-card-head { display:flex; align-items:center; justify-content:center; gap:9px; text-align:center; }
-.augment-card-name { margin:0; font-size:24px; font-weight:700; line-height:1.15; color:#fbfbef; text-shadow:var(--px) var(--px) 0 var(--ink); word-break:keep-all; }
+.augment-card-head { position:relative; display:flex; align-items:center; justify-content:center; padding:0 34px; text-align:center; }
+.augment-card-name { margin:0; font-size:24px; font-weight:700; line-height:1.15; color:#fbfbef; text-shadow:var(--px) var(--px) 0 var(--ink); white-space:nowrap; overflow:hidden; min-width:0; max-width:100%; }
 .augment-icon { display:block; flex:none; width:24px; height:24px; image-rendering:pixelated; object-fit:contain; }
 .augment-card-icon { width:32px; height:32px; }
 .augment-card-icon.augment-icon-fallback { width:24px; height:24px; margin:0 4px; }
-/* Mirrors the 32px icon slot so the title itself, not title+icon, sits centered. */
-.augment-card-head::after { content:''; flex:none; width:32px; }
+.augment-card-head > .augment-card-icon { position:absolute; left:0; top:50%; transform:translateY(-50%); }
 .augment-card-description { flex:1; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
 .augment-card-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:2px; }
 .augment-card-rank { align-self:flex-start; display:flex; }
@@ -330,10 +329,25 @@
 .augment-choice .augment-reroll { align-self:center; display:grid; place-items:center; width:44px; height:44px; padding:0; }
 .augment-reroll svg { width:22px; height:20px; }
 
-/* Symmetric padding keeps the title centered clear of the corner reroll button. */
-.touch-ui .augment-card-head { padding:0 48px; }
-.touch-ui .augment-choice .augment-reroll { position:absolute; top:14px; right:14px; z-index:2; width:40px; height:40px; }
-.touch-ui .augment-reroll svg { width:20px; height:18px; }
+.touch-ui .augment-overlay-picking { padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
+.touch-ui .augment-overlay-picking .augment-panel { padding:12px; }
+.touch-ui .augment-overlay-live.augment-overlay-picking .augment-panel { max-height:88dvh; }
+.touch-ui .augment-overlay-picking .augment-header { gap:8px; margin-bottom:12px; padding-bottom:9px; }
+.touch-ui .augment-offer { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; gap:10px; padding:6px; overflow:visible; }
+.touch-ui .augment-choice .augment-card { min-height:0; gap:8px; padding:10px; }
+.touch-ui .augment-choice .augment-card-head { justify-content:flex-start; gap:6px; padding:0; text-align:left; }
+.touch-ui .augment-choice .augment-card-head > .augment-card-icon { position:static; transform:none; }
+.touch-ui .augment-choice .augment-card-name { font-size:16px; }
+.touch-ui .augment-choice .augment-card-icon { width:24px; height:24px; }
+.touch-ui .augment-choice .augment-card-icon.augment-icon-fallback { width:20px; height:20px; margin:0 2px; }
+.touch-ui .augment-choice .augment-card-description { line-height:1.5; }
+.touch-ui .augment-choice .augment-card-skill-row { flex-wrap:wrap; gap:8px; }
+.touch-ui .augment-choice .augment-skill-frame { width:38px; height:38px; }
+.touch-ui .augment-choice .augment-skill-frame .skill-icon { width:30px; height:30px; }
+
+/* The button stays outside the card's selection target while sitting inside its frame. */
+.touch-ui .augment-choice:not(.augment-choice-hidden) .augment-card { padding-bottom:62px; }
+.touch-ui .augment-choice .augment-reroll { position:absolute; right:14px; bottom:14px; z-index:2; }
 
 .augment-skill-tooltip { position:fixed; z-index:30; width:270px; max-width:calc(100vw - 24px); padding:12px; background:#0b161c; color:#dce8de;
   pointer-events:none; --frame:#89b09f; font-family:var(--font-pixel); -webkit-font-smoothing:none; }
