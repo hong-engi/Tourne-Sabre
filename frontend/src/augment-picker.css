@@ -5,6 +5,7 @@
 
 .augment-overlay { --px:3px; --ink:#06100f; }
 .augment-overlay { position:absolute; inset:0; z-index:10; display:grid; place-items:center; padding:24px; background:#071018d9; }
+.augment-owned-list { --rainbow-steps:repeating-linear-gradient(45deg,#ff5a5a 0 6px,#ffa64d 0 12px,#ffe95a 0 18px,#6be36b 0 24px,#5ad2ff 0 30px,#5a7bff 0 36px,#b45aff 0 42px); }
 .augment-panel, .augment-panel button { font-family:var(--font-pixel); -webkit-font-smoothing:none; }
 
 /* Notched pixel frame: four hard shadows leave the corner pixel empty. */
@@ -214,6 +215,13 @@
 .augment-tree-col ul { display:flex; flex-direction:column; gap:9px; }
 .augment-owned-row { --px:2px; display:flex; flex-direction:column; gap:3px; padding:6px 8px 5px 11px; background:#16282f; --frame:#0a1418;
   background-image:linear-gradient(var(--tier-color),var(--tier-color)); background-size:4px 100%; background-repeat:no-repeat; }
+.augment-owned-row.augment-owned-gold, .augment-owned-row.augment-owned-prismatic { --frame:color-mix(in srgb,var(--tier-color) 45%,#0a1418); }
+/* Transcendent's tier color is white, which reads as silver grey; it gets the rainbow instead. */
+.augment-owned-transcendent { --frame:transparent; border:var(--px) solid transparent; border-image:var(--rainbow-steps) 1; }
+.augment-owned-row.augment-owned-transcendent { background-color:#1f1d33; background-size:4px 100%;
+  background-image:linear-gradient(#ff5a5a 0 14%,#ffa64d 0 28%,#ffe95a 0 42%,#6be36b 0 57%,#5ad2ff 0 71%,#5a7bff 0 85%,#b45aff 0); }
+.augment-chip.augment-owned-transcendent { background:#241f38; }
+.augment-chip.augment-owned-transcendent:hover, .augment-chip.augment-owned-transcendent.augment-chip-open { background:#2f2848; }
 .augment-owned-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
 .augment-owned-badges { display:inline-flex; flex-wrap:wrap; gap:4px; }
 .augment-owned-name { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#e3ece1; }

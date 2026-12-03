@@ -301,7 +301,7 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
       <h3>보유 증강 <span>{ownedAugments.length}</span></h3>
       <ul className="augment-chips">{list.map(a=>{
         const syns=synergiesFor(a.id);
-        return <li key={a.id} ref={setAnchorRef(a.id)} className={`augment-chip${openId===a.id?' augment-chip-open':''}`} style={style(a)}
+        return <li key={a.id} ref={setAnchorRef(a.id)} className={`augment-chip augment-owned-${a.tier}${openId===a.id?' augment-chip-open':''}`} style={style(a)}
           onMouseEnter={()=>setHoveredId(a.id)}
           onMouseLeave={()=>setHoveredId(cur=>cur===a.id?null:cur)}
           onClick={()=>setSelectedId(cur=>cur===a.id?null:a.id)}>
@@ -336,7 +336,7 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
         <h3>{g.name}</h3>
         <ul>{g.items.map(a=>{
           const syns=synergiesFor(a.id);
-          return <li key={a.id} className="augment-owned-row" style={style(a)}>
+          return <li key={a.id} className={`augment-owned-row augment-owned-${a.tier}`} style={style(a)}>
             <span className="augment-owned-head">
               <span className="augment-owned-name"><AugmentIcon id={a.id} name={a.name} className="augment-owned-icon"/>{a.name}{count(a)}</span>
               {syns.length>1&&<span className="augment-owned-badges">
