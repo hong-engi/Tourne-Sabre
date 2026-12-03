@@ -2949,7 +2949,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
       if(img&&img.complete===false)img.addEventListener('load',onReady,{once:true});
     }
   }
-  const r=info.r||24;
+  const r=(info.r||24)*(info.variant==='big'?1.35:info.variant==='swift'?.7:1);
   const extent=type==='spinner'?Math.max(r*2,r+SPINNER_BLADE[0]+SPINNER_BLADE[2]/2):enemySpriteExtent(art,r)*1.35;
   const zoom=Math.min(1.35,Math.max(.38,(Math.min(size.width,size.height)*.36)/Math.max(16,extent)));
   const world={width:size.width/zoom,height:size.height/zoom};
@@ -2959,7 +2959,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
   for(let gx=Math.floor((-world.width/2)/80)*80;gx<world.width/2;gx+=80){const x=world.width/2+gx;ctx.moveTo(x,0);ctx.lineTo(x,world.height);}
   for(let gy=Math.floor((-world.height/2)/80)*80;gy<world.height/2;gy+=80){const y=world.height/2+gy;ctx.moveTo(0,y);ctx.lineTo(world.width,y);}
   ctx.stroke();
-  const dummyEnemy={id:`portrait-${type}`,type,tier:info.tier||'normal',x:0,y:0,r,hp:info.hp||100,hpmax:info.hp||100,vx:0,vy:0,angle:.5,facing:-Math.PI/2,phase:'hunt'};
+  const dummyEnemy={id:`portrait-${type}`,type,tier:info.tier||'normal',x:0,y:0,r,hp:info.hp||100,hpmax:info.hp||100,vx:0,vy:0,angle:.5,facing:-Math.PI/2,phase:'hunt',variant:info.variant&&info.variant!=='big'?info.variant:undefined};
   const saved=renderEnemies;renderEnemies=[dummyEnemy];
   syncFrameLookups(renderEnemies, 0);
   drawEnemy(ctx,dummyEnemy,me,world,0,true);

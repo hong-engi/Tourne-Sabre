@@ -60,6 +60,20 @@ export const ENEMY_SUMMARY={
   centipede:'머리 뒤로 체력을 공유하는 마디 9개가 경로를 그대로 따라오는 보스. ① 1.1초 화살표 예고 후 고속 철로 질주 돌진 → 직후 1.4초(후반 1초) 웅크림(받는 피해 140%) ② 몸 마디 옆으로 원이 앞에서 뒤로 차례대로 연쇄 폭발.',
 };
 // Detailed per-pattern breakdown shown in Enemy Lab's boss pattern panel.
+// 변칙 개체: a twist any regular enemy can roll at spawn (backend/src/game/variants.js).
+// `type` is the enemy the Lab shows it on.
+export const VARIANTS=[
+  {id:'big',name:'거대 개체',type:'charger',summary:'몸과 공격 범위가 커지고 체력·피해·경험치가 크게 늘어납니다.'},
+  {id:'swift',name:'질풍 개체',type:'charger',summary:'작고 매우 빠릅니다. 체력은 낮지만 맞히기 어렵습니다.'},
+  {id:'frenzy',name:'광란 개체',type:'spitter',summary:'공격 대기와 회복이 빨라 쉴 틈 없이 공격합니다. 예고 시간은 같습니다.'},
+  {id:'fire',name:'화염 개체',type:'lancer',summary:'몸에 닿거나 공격에 맞으면 화상을 입습니다.'},
+  {id:'frost',name:'냉기 개체',type:'lancer',summary:'몸에 닿거나 공격에 맞으면 잠시 느려집니다.'},
+  {id:'toxic',name:'역병 개체',type:'lancer',summary:'죽고 잠시 뒤 그 자리에 독 구름이 퍼집니다.'},
+  {id:'split',name:'분열 개체',type:'lancer',summary:'죽으면 작은 개체 둘로 갈라집니다.'},
+  {id:'shadow',name:'그림자 개체',type:'lancer',summary:'주기적으로 사라져 피해를 받지 않고 빠르게 움직입니다.'},
+  {id:'rift',name:'균열 개체',type:'lancer',summary:'균열을 예고한 뒤 주변으로 순간이동하고, 떠난 자리가 터집니다.'},
+  {id:'golden',name:'황금 개체',type:'charger',summary:'공격하지 않고 도망치다 8초 뒤 사라집니다. 잡으면 경험치를 많이 줍니다.'},
+];
 export const BOSS_PATTERNS={
   gatekeeper:[
     {name:'① 쌍둥이 역할 교대',desc:'3초마다 역할을 정한다. 플레이어에게 가까운 수문장은 방패를 들어 모든 피해를 막고 닿은 검의 회전 방향을 튕겨낸다. 먼 수문장은 공격을 맡아 내려찍기를 준비한다.'},

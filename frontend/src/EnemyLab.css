@@ -63,6 +63,7 @@
 .lab-tier.elite{background:#3a3220;color:#e6c87f}
 .lab-tier.boss{background:#3a1a18;color:#f3a08a}
 .lab-tier.legacy{background:#1b2535;color:#a4b8d6}
+.lab-tier.variant{background:#2a1f38;color:#e2b8ff}
 .lab-dot{width:8px;height:8px;border-radius:50%;background:#9fb3d1}
 .lab-modal{position:absolute;inset:0;z-index:20;background:#0c161c;display:flex;flex-direction:column;overflow:hidden}
 .lab-modal-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:12px 20px;border-bottom:1px solid #1d2e36;background:#0e1b22;flex-shrink:0}

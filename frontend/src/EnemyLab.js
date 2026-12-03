@@ -7,7 +7,7 @@ import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput,LAB_CODES} from './input';
 import {activate} from './skills';
-import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS} from './enemyNames';
+import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS, VARIANTS} from './enemyNames';
 import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {LabIconButton, LabNameEditor, LabNavigation, LabSearch, LabToggle} from './LabControls';
 import CodexLab, {commitThen, DescriptionEditor, isComposingKey} from './CodexLab';
@@ -20,9 +20,10 @@ import {FEEDBACK_ENABLED} from './buildFlags';
 import './EnemyLab.css';
 
 const API=`${API_ORIGIN}/lab`;
-const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','정예'],['boss','보스'],['noted','메모 있음']];
+const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','정예'],['boss','보스'],['variant','변칙'],['noted','메모 있음']];
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
-const LAB_VARIANTS=[['','기본 개체'],['big','거대'],['swift','질풍'],['frenzy','광란'],['fire','화염'],['frost','냉기'],['toxic','역병'],['split','분열'],['shadow','그림자'],['rift','균열'],['golden','황금']];
+const LAB_VARIANTS=[['','기본 개체'],...VARIANTS.map(v=>[v.id,v.name])];
+const variantOf=id=>VARIANTS.find(v=>v.id===id);
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
 export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어'],['icon','아이콘']];
@@ -334,7 +335,15 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const current=types.find(t=>t.type===selected);
   const currentTheme=current&&themeOf(current.type);
   const currentIdx=current?shown.findIndex(t=>t.type===current.type):-1;
-  const counts=useMemo(()=>Object.fromEntries(tiers.map(([k])=>[k,filterTypes(types,k,notes,'').length])),[tiers,types,notes]);
+  const counts=useMemo(()=>Object.fromEntries(tiers.map(([k])=>[k,k==='variant'?VARIANTS.length:filterTypes(types,k,notes,'').length])),[tiers,types,notes]);
+  const variantCards=useMemo(()=>{
+    if(filter!=='variant')return [];
+    const q=query.trim().toLowerCase();
+    return VARIANTS.filter(v=>!q||[v.id,v.name,v.summary].some(s=>s.toLowerCase().includes(q)))
+      .map(v=>({...v,info:{...(types.find(t=>t.type===v.type)||{type:v.type}),variant:v.id}}));
+  },[filter,query,types]);
+  const openVariant=v=>{setVariant(v.id);setSelected(v.type);};
+  const currentVariant=variantOf(variant);
   const noted=Object.entries(notes);
 
   useEffect(()=>{
@@ -401,6 +410,11 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   };
 
   const stepSelected=delta=>{
+    if(filter==='variant'){
+      const i=Math.max(0,VARIANTS.findIndex(v=>v.id===variant));
+      openVariant(VARIANTS[(i+delta+VARIANTS.length)%VARIANTS.length]);
+      return;
+    }
     if(currentIdx<0||shown.length<2)return;
     setSelected(shown[(currentIdx+delta+shown.length)%shown.length].type);
   };
@@ -440,12 +454,18 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         :<p className="lab-hint">아직 메모가 없습니다.</p>}
     </section>}
     <ul className={`lab-grid${current?' hidden':''}`}>
-      {groups.map(g=><React.Fragment key={g.key}>
+      {filter==='variant'?variantCards.map(v=><li key={v.id}>
+        <button className={`lab-card enemy-card ${selected&&variant===v.id?'on':''}`} onClick={()=>openVariant(v)}>
+          <LabPortrait info={v.info} name={v.name} width={232} height={150}/>
+          <span className="lab-card-title"><b>{v.name}</b><span className="lab-tier variant">변칙</span></span>
+          <span className="lab-card-sub">{v.summary}</span>
+        </button>
+      </li>):groups.map(g=><React.Fragment key={g.key}>
       {g.title&&<li className="codex-group" ref={el=>{groupRefs.current[g.key]=el;}}><h2>{g.title}<em>{g.items.length}</em>{g.concept&&<small>{g.concept}</small>}</h2></li>}
       {g.items.map(t=>{
         const note=devTools?notes[t.type]:null;
         return <li key={t.type}>
-          <button className={`lab-card enemy-card ${selected===t.type?'on':''}`} onClick={()=>setSelected(t.type)} aria-pressed={selected===t.type}>
+          <button className={`lab-card enemy-card ${selected===t.type?'on':''}`} onClick={()=>{setVariant('');setSelected(t.type);}} aria-pressed={selected===t.type}>
             <LabPortrait info={t} name={nameOf(t.type)} width={232} height={150}/>
             <span className="lab-card-title">
               <b>{nameOf(t.type)}</b>
@@ -457,7 +477,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         </li>;
       })}
       </React.Fragment>)}
-      {!shown.length&&!error&&<li className="lab-hint">조건에 맞는 적이 없습니다.</li>}
+      {(filter==='variant'?!variantCards.length:!shown.length)&&!error&&<li className="lab-hint">조건에 맞는 적이 없습니다.</li>}
     </ul>
     {current&&<div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${nameOf(current.type)} 실시간 전투`}>
       <header className="lab-modal-bar">
@@ -465,6 +485,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
           {devTools?<LabNameEditor key={current.type} name={nameOf(current.type)} onSave={name=>saveName('enemy',current.type,name)}/>:<h2>{nameOf(current.type)}</h2>}
           {devTools&&<code>{current.type}</code>}
           <span className={`lab-tier ${labGroup(current)}`}>{TIERS.find(x=>x[0]===labGroup(current))?.[1]}</span>
+          {currentVariant&&<span className="lab-tier variant">{currentVariant.name}</span>}
           {currentTheme&&<span className="lab-hint">{themeTitle(currentTheme,nameOf)}</span>}
         </div>
         <div className="lab-modal-controls">
@@ -486,7 +507,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         </div>
       </header>
       <div className="lab-modal-body">
-        {shown.length>1&&<LabNavigation onStep={stepSelected} previous="이전 적" next="다음 적"/>}
+        {(filter==='variant'||shown.length>1)&&<LabNavigation onStep={stepSelected} previous={filter==='variant'?'이전 변칙':'이전 적'} next={filter==='variant'?'다음 변칙':'다음 적'}/>}
         <LabStage type={current.type} tier={current.tier} scenes={scenes} reduced={effectiveReduced} cameraMode={effectiveCamera}
           playable={effectivePlayable} meRef={meRef} keysRef={keysRef} label={`${nameOf(current.type)} 실시간 전투`} hint={devTools?null:undefined}>
           {devTools&&<div className="codex-stage-panels">
@@ -509,6 +530,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
           </div>}
         </LabStage>
         <aside className="lab-sidebar">
+          {currentVariant&&<p className="lab-summary"><b>{currentVariant.name}</b> · {currentVariant.summary}</p>}
           {devTools?<DescriptionEditor key={current.type} item={{description:summaryOf(current.type)||''}} onSave={(_,text)=>saveSummary(current.type,text)}/>:<p className="lab-summary">{summaryOf(current.type)}</p>}
           {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
             <ul>
