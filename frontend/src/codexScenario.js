@@ -129,6 +129,7 @@ const OVERRIDES={
   refluxCyclone:{augments:['cyclone','reverse'],crowd:true},quakeGiant:{augments:['quake','duration'],crowd:true},cannonCorpse:{augments:['knockback','corpseBomb'],crowd:true},triBladeFormation:{augments:['extraBlade','doubleEdge'],boss:true},
   sereneYard:{augments:['timeGarden','sanctuary'],crowd:true},twinEndBlink:{augments:['blinkStrike','xD01'],crowd:true},reflectOrbs:{augments:['orb','parry'],shooters:true},executionerEye:{augments:['guillotine','critExecute'],enemyLowHp:.2,crowd:true},
   kingOfBrink:{augments:['berserk','brink'],lowHp:.28,crowd:true},thunderLedger:{augments:['lightning','stormMath'],crowd:true},colossusDescent:{augments:['colossus','titanForm'],crowd:true},houndDash:{augments:['chainRush','hookStep'],crowd:true},
+  hammerThrow:{crowd:true},yoyoEnemy:{crowd:true},
 };
 
 function fromDescription(text=''){

@@ -708,7 +708,7 @@ const SYNERGY_TAGS = {
     'superconductReact', 'absoluteZero', 'elementReverse', 'invulnBell', 'wallRebound',
     'allyStake', 'shadowTrap', 'wallLaunch', 'horizon', 'wallImpact',
     'boomerangDrag', 'reverseConfuse', 'parryTaunt', 'decoyTurret', 'boomerangPull',
-    'slamPullRim', 'slamInterrupt', 'crescent', 'russianNeedles',
+    'slamPullRim', 'slamInterrupt', 'crescent', 'russianNeedles', 'hammerThrow', 'yoyoEnemy',
   ].join(' '),
 
   resolve: [
@@ -761,7 +761,7 @@ const SYNERGY_TAGS = {
     'ringMiniGame', 'floorDrawing', 'bowlingBall', 'blinkPinball', 'boomerangPingPong',
     'knockbackBilliards', 'deathDomino', 'sawSkate', 'discoBall', 'windupClockBlade',
     'metronomeBlade', 'trojanHorse', 'workshopHeart', 'snowmanRoll', 'snowballSword',
-    'rubberBlade', 'tipFishing', 'treasureMap',
+    'rubberBlade', 'tipFishing', 'treasureMap', 'hammerThrow', 'yoyoEnemy',
   ].join(' '),
 
   anomaly: [

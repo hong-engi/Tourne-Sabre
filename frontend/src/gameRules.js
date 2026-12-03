@@ -601,6 +601,8 @@ const AUGMENTS = [
   {id:'kingOfBrink',tree:'resolve',name:'벼랑의 왕',tier:'transcendent',needsAll:['berserk','brink'],vals:{hpBelow:0.3,damage:1.25,invulnMs:1000,intervalMs:30000},description:'{hp} 30% 이하일 때 주는 피해가 {damage=×1.25}로 늘어납니다. 이 상태에서 죽을 피해를 받으면 {hp} 1로 버티고 1초 동안 무적이 됩니다(30초마다).'},
   {id:'thunderLedger',tree:'storm',name:'뇌전 장부',tier:'transcendent',needsAll:['lightning','stormMath'],vals:{markMs:3000,cooldownMs:600,power:0.3},description:'연쇄 번개 적중도 폭풍의 계산 횟수에 포함됩니다. 폭풍의 계산 벼락에 맞은 적을 3초 안에 직접 공격하면 {atk=30%} 추가 번개가 떨어집니다(적마다 0.6초에 한 번).'},
   {id:'colossusDescent',tree:'titan',name:'거신 강림',tier:'prismatic',needsAll:['colossus','titanForm'],vals:{power:0.75,push:950,cooldownMs:1000},description:'보스가 아닌 적과 몸이 부딪혀도 밀려나지 않고, 그 적을 짓밟아 {atk=75%} 피해를 주고 밀쳐냅니다(적마다 1초에 한 번).'},
+  {id:'hammerThrow',tree:'titan',name:'해머 던지기',tier:'prismatic',vals:{intervalMs:7000,spinMs:2000,turnsPerSec:1.5,radius:155,power:0.7,rehitMs:350,push:550,throwSpeed:900,flyMs:700,throwPower:1.5,stunMs:1500},description:'본체 검에 맞은 일반 적 하나를 사슬로 묶어 2초 동안 주위로 돌리며, 부딪힌 적에게 {atk=70%} 피해를 주고 밀쳐냅니다. 끝날 때 그 적을 던져 다른 적과 부딪히면 둘 다 {atk=150%} 피해를 입고 1.5초 동안 기절합니다(7초마다).'},
+  {id:'yoyoEnemy',tree:'lance',name:'요요',tier:'prismatic',vals:{intervalMs:7000,durationMs:3600,periodMs:900,reach:280,power:0.8,rehitMs:350,push:450},description:'본체 검에 맞은 일반 적 하나를 실로 묶어 3.6초 동안 이동 방향으로 요요처럼 앞뒤로 튕기며, 부딪힌 적에게 {atk=80%} 피해를 주고 밀쳐냅니다(7초마다).'},
 ].concat(BOOK.NEW_AUGMENTS);
 // Skills are auto-aimed and auto-cast. They are learned from 스킬 카드 (the
 // fourth card of an offer while below the cap), not picked in the lobby.
@@ -754,7 +756,7 @@ function holdBreathLength() {
 const MOVERS=['dash','blink','markShot'];
 // Status reactions only show up once the kit or an owned augment can apply that status.
 const STATUS_SOURCES={
-  stun:['slamLaunch','thrust','crossScar','iaido','freezeWave','critShock','shardMail','sharpTip','chainCollision','preemptiveBump','levelShock','rpsSword','godParry','discoBall','dogWalk','bowlingBall','iceSlide','invulnBell','wallRebound','shadowTrap','goblinClub','wallIntercept','xQ07','horizon','reverseKnockStun','iaidoSpiritBomb','slamInterrupt','russianNeedles','wallPinStun','earthPlant','thousandSpears','comboThrustDash','comboIaidoDash','absoluteZero','elementalist','fireworkBlade','trapReversal'],
+  stun:['slamLaunch','thrust','crossScar','iaido','freezeWave','critShock','shardMail','sharpTip','chainCollision','preemptiveBump','levelShock','rpsSword','godParry','discoBall','dogWalk','bowlingBall','iceSlide','invulnBell','wallRebound','shadowTrap','goblinClub','wallIntercept','xQ07','horizon','reverseKnockStun','iaidoSpiritBomb','slamInterrupt','russianNeedles','wallPinStun','earthPlant','thousandSpears','comboThrustDash','comboIaidoDash','absoluteZero','elementalist','fireworkBlade','trapReversal','hammerThrow'],
   slow:['wallChill','slam','sawThrow','exhaust','markShot','freezeWave','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist'],
   burn:['ignite','wispEscort','emberBloom','elementalist','rainbowPrismBlade','frictionHeat'],
   bleed:['crossScar','bleedingEdge','giantCactus','catSpirit','xQ02','sawBleed','bloodSword','fireworkBlade','rainbowPrismBlade'],

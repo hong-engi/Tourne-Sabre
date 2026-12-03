@@ -26059,7 +26059,7 @@
       "3: 금이 칼날 길이의 절반 이상으로 번지고 가지가 갈라짐",
       "4: 칼날 전체에 거미줄 같은 금, 곧 깨질 듯 밝은 균열선이 두드러짐. 실루엣은 1단계와 같음"
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "knight.png",
@@ -26137,7 +26137,7 @@
     ],
     "prompt": "prompts/315-swordsaint-reverse-slash.txt",
     "reference": "references/315-swordsaint-reverse-slash.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "316-swordsaint-giant-thrust",

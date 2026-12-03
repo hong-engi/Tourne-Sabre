@@ -2197,7 +2197,7 @@ function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
   }
   return marks.length>0;
 }
-function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
+function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null) {
   const e = enemyPose(raw, time);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
   const offscreen=x<-400||x>size.width+400||y<-400||y>size.height+400;
@@ -2208,13 +2208,24 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   if(offscreen)return;
   const tether=raw.tether||e.tether;
   if(tether){
+    const anchor=followAnchor(raw.tetherBy||e.tetherBy,hero,me)||(hero&&hero.pos)||me.pos;
+    const ax=size.width/2+anchor.x-me.pos.x,ay=size.height/2+anchor.y-me.pos.y;
     const hammer=tether==='hammer';
     ctx.save();
     ctx.lineCap='round';
-    ctx.strokeStyle=hammer?'rgba(150,160,175,.95)':'rgba(255,245,225,.9)';
-    ctx.lineWidth=hammer?4:1.5;
-    if(hammer)ctx.setLineDash([7,5]);
-    ctx.beginPath();ctx.moveTo(size.width/2,size.height/2);ctx.lineTo(x,y);ctx.stroke();
+    if(hammer){
+      ctx.strokeStyle='rgba(75,85,100,.85)';
+      ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
+      ctx.strokeStyle='rgba(195,212,230,.95)';
+      ctx.lineWidth=2.5;
+      ctx.setLineDash([7,5]);
+      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
+    }else{
+      ctx.strokeStyle='rgba(220,244,255,.92)';
+      ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
+    }
     ctx.restore();
   }
   const vulnerable=e.armor>1||e.phase==='core';
@@ -2983,7 +2994,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     ...h,armIn:h.armIn-(time-at-statusDelay),left:h.left-(time-at-statusDelay),
   })),d.x,d.y,d.r).slow<1;
   actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow});
-  drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay));
+  drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero));
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
     if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
