@@ -691,7 +691,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   dominator: [
-    'criticalOpening', 'knockback', 'untouchable', 'tempest', 'critShock',
+    'criticalOpening', 'knockback', 'untouchable', 'tempest', 'critShock', 'smiteStun',
     'gravity', 'relentless', 'shardMail', 'recoilSpin', 'centripetal',
     'vacuumSpin', 'sharpTip', 'handleStrike', 'maceTip', 'chargeBreaker',
     'corpseFrost', 'chainCollision', 'wallBang', 'chainKnock', 'collapse',
