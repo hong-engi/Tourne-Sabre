@@ -97,28 +97,62 @@ const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
 
 const firstLevelForThreat=level=>Math.max(1,2*level-1);
 
-// Enemy scaling by threat (PVE_ROADMAP.md "레벨업마다 증강 이후의 위협도 배율").
-// Up to threat 5 (the first boss) HP grows +20% a threat (elites and bosses
-// +10%) and damage +16%. Since every level-up gives an augment, players after
-// the first boss carry about twice the picks they used to, so from threat 6 on
-// HP grows +35% a threat (elites and bosses +18%) and damage +20%. That takes
-// back roughly 60% of the extra power and leaves the rest as the felt gain.
-const SCALE_KNEE=5;
+// See PVE_ROADMAP.md for the observed opening and the assumptions used for later waves.
+const PVE_LEVEL_ESTIMATES=[[1,1],[2,3],[3,6],[4,7.5],[5,9],[10,13.5],[15,18]];
+const PVE_LATE_XP_PER_THREAT=.9*(xpForLevel(19)-xpForLevel(18));
+const AVG_AUGMENT_DPS_GAIN=.075,AVG_AUGMENT_EFFECTIVE_HP_GAIN=.03;
+function expectedPveLevel(threat) {
+  const upper=PVE_LEVEL_ESTIMATES.findIndex(([step])=>step>=threat);
+  if (upper===0) return 1;
+  if (upper>0) {
+    const [fromStep,fromLevel]=PVE_LEVEL_ESTIMATES[upper-1];
+    const [toStep,toLevel]=PVE_LEVEL_ESTIMATES[upper];
+    return fromLevel+(toLevel-fromLevel)*(threat-fromStep)/(toStep-fromStep);
+  }
+  const xp=xpForLevel(18)+(threat-15)*PVE_LATE_XP_PER_THREAT;
+  let level=18;
+  while (level<1000&&xpForLevel(level+1)<=xp) level++;
+  return Math.min(1000,level+(xp-xpForLevel(level))/(xpForLevel(level+1)-xpForLevel(level)));
+}
 const REGULAR_DAMAGE=.8;
-function threatScale(level) {
-  const n=Math.max(0,level-1),early=Math.min(n,SCALE_KNEE-1),late=Math.max(0,n-(SCALE_KNEE-1));
+function expectedPveGrowth(threat) {
+  const levelsGained=expectedPveLevel(threat)-1;
+  const augments=levelsGained+Math.floor((threat-1)/5);
+  const playerDamage=1+levelsGained*PLAYER_BASE.damagePerLevel/PLAYER_BASE.damage;
+  const playerHp=1+levelsGained*PLAYER_BASE.hpPerLevel/PLAYER_BASE.hp;
+  return {
+    dps:playerDamage*(1+augments*AVG_AUGMENT_DPS_GAIN),
+    effectiveHp:playerHp*(1+augments*AVG_AUGMENT_EFFECTIVE_HP_GAIN),
+  };
+}
+const FIRST_BOSS_GROWTH=expectedPveGrowth(5);
+function scaleFromFirstBoss(growth,firstBossGrowth,firstBossScale) {
+  return growth<=firstBossGrowth
+    ? 1+(firstBossScale-1)*(growth-1)/(firstBossGrowth-1)
+    : firstBossScale*growth/firstBossGrowth;
+}
+function threatScale(level,mode='pvp') {
+  const n=Math.max(0,level-1);
+  const speed=Math.min(1.35,1+.03*n);
+  if (mode==='pve') {
+    const growth=expectedPveGrowth(level);
+    const eliteHp=scaleFromFirstBoss(growth.dps,FIRST_BOSS_GROWTH.dps,1.4);
+    const damage=scaleFromFirstBoss(growth.effectiveHp,FIRST_BOSS_GROWTH.effectiveHp,1.64);
+    return {hp:growth.dps,eliteHp,power:damage/REGULAR_DAMAGE,elitePower:damage,speed};
+  }
   // Regular enemies' base HP is 75% of the old values and their base damage
   // REGULAR_DAMAGE (80%) of the old values, so the threat-1 multipliers are
   // exactly 1. The curves below are the old ones divided by those factors, so
   // every threat keeps the same real numbers as before. Elites and bosses use
   // the old curves unchanged (elitePower).
+  const early=Math.min(n,4),late=Math.max(0,n-4);
   const ease=Math.max(0,(SCALE_KNEE+1-level)/SCALE_KNEE);
   return {
     hp:(1+.2*early+.35*late)*(1-.25*ease)/.75,
     eliteHp:1+.1*early+.18*late,
     power:(1+.16*early+.2*late)*(1-.2*ease)/REGULAR_DAMAGE,
     elitePower:1+.16*early+.2*late,
-    speed:Math.min(1.35,1+.03*n),
+    speed,
   };
 }
 
@@ -311,7 +345,6 @@ const SERVER_ONLY=new Set(['waveCast','thrustStart','ventHazard','ventFrom','ven
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
-let unlocksByLevel=null;
 class EnemyArena {
   constructor(random = Math.random, options = {}) {
     this.random = random;
@@ -320,11 +353,14 @@ class EnemyArena {
     this.enemyHpScale = this.mode === 'pve' && options.easy ? EASY_MODE.enemyHp : 1;
     this.nearbyRadius = options.nearbyRadius || 1200;
     this.threatLevel = 1;
+    this.pveThreatOffset = 0;
+    this.pveBossMilestone = null;
     this.seededMilestones = false;
     this.nextPvpEliteAt = 0;
     this.nextPvpBossAt = 0;
     this.pvpEliteIndex = 0;
     this.pvpBossIndex = 0;
+    this.pveBossOrder = [];
     // Elite order is shuffled once per run so threat 3 is not always the same elite.
     this.eliteOrder = null;
     this.bossKills = [];
@@ -440,12 +476,22 @@ class EnemyArena {
   // Dev-only playtest shortcut: clear the room and set the PvE clock just
   // before `threat`, so its boss arrives through the normal boss path
   // (vacuum, arena ring) in a few seconds. Earlier milestones count as done.
-  debugJumpTo(threat,now){
+  debugJumpTo(threat,now,boss){
     if (this.mode!=='pve') return false;
     const level=Math.max(1,Math.floor(Number(threat)||1));
+    if (boss&&level>5&&level%5===0) {
+      const slot=level/5-1;
+      this.pveBossAt(level);
+      const cycleStart=slot-slot%bestiary.BOSSES.length;
+      const from=this.pveBossOrder.indexOf(boss,cycleStart);
+      if (from>=cycleStart&&from<cycleStart+bestiary.BOSSES.length&&from!==slot&&(cycleStart>0||from>0)) {
+        [this.pveBossOrder[slot],this.pveBossOrder[from]]=[this.pveBossOrder[from],this.pveBossOrder[slot]];
+      }
+    }
     this.enemies=[];this.projectiles=[];this.hazards=[];this.blasts=[];this.zones=[];this.renderZones=[];this.boulders=[];this.walls=[];this.decoys=[];
-    this.bossRing=null;this.bossDelay=null;this.bleeds.clear();
+    this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;this.bleeds.clear();
     this.startedAt=now-(level-1)*PVE_WAVE_MS+DEBUG_LEAD_MS;
+    this.pveThreatOffset=0;this.pveBossMilestone=null;
     this.encounters=new Set();this.elitePacks=null;
     for (let m=1;m<level;m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
     this.seededMilestones=true;this.threatLevel=Math.max(1,level-1);
@@ -480,10 +526,13 @@ class EnemyArena {
   spawnPart(parent,type,at,now){
     const part=this.spawn(null,type,now,at,parent.level);
     part.parentId=parent.id;part.part=true;part.xp=0;part.power=parent.power;
+    if (this.mode==='pve'&&(parent.tier==='boss'||parent.tier==='elite')) {
+      part.hp=part.hpmax=this.bossPartHp(parent,TYPES[type].hp);
+    }
     return part;
   }
   bossPartHp(parent,baseHp){
-    return Math.max(1,Math.round(baseHp*threatScale(parent.level).eliteHp*this.enemyHpScale));
+    return Math.max(1,Math.round(baseHp*threatScale(parent.level,this.mode).eliteHp*this.enemyHpScale));
   }
   trailPoint(playerId,at){
     const trail=this.trails.get(playerId);
@@ -586,7 +635,7 @@ class EnemyArena {
     return this.elitePacks.get(m);
   }
   rollElitePack(m){
-    const enc=bestiary.encounterFor(m),theme=bestiary.THEME_ELITES[enc.boss]||[];
+    const enc=this.pveEncounter(m),theme=bestiary.THEME_ELITES[enc.boss]||[];
     const pool=theme.length?theme.slice():[this.eliteFor(m),...this.eliteOrder.filter(t=>t!==this.eliteFor(m))];
     const first=theme.length?Math.floor(this.random()*pool.length):0;
     return Array.from({length:enc.count||1},(_,i)=>pool[(first+i)%pool.length]);
@@ -600,6 +649,31 @@ class EnemyArena {
     }
     return this.eliteOrder[Math.floor((m-3)/5)%this.eliteOrder.length];
   }
+  pveBossAt(level){
+    const slot=Math.floor((level-1)/5);
+    if (slot===0) return bestiary.BOSSES[0];
+    while (this.pveBossOrder.length<=slot) {
+      const firstCycle=this.pveBossOrder.length===0;
+      const cycle=firstCycle?bestiary.BOSSES.slice(1):bestiary.BOSSES.slice();
+      for (let i=cycle.length-1;i>0;i--) {
+        const j=Math.floor(this.random()*(i+1));
+        [cycle[i],cycle[j]]=[cycle[j],cycle[i]];
+      }
+      if (firstCycle) cycle.unshift(bestiary.BOSSES[0]);
+      else if (cycle[0]===this.pveBossOrder[this.pveBossOrder.length-1]) {
+        [cycle[0],cycle[1]]=[cycle[1],cycle[0]];
+      }
+      this.pveBossOrder.push(...cycle);
+    }
+    return this.pveBossOrder[slot];
+  }
+  pveEncounter(level){
+    if (level%5!==0&&level%5!==3) return null;
+    return bestiary.encounterFor(level,this.pveBossAt(level));
+  }
+  pveNormalPool(level){
+    return bestiary.pveNormalPool(this.pveBossAt(level),level);
+  }
   threat(now) {
     if (this.startedAt===null) return {level:1,elapsed:0};
     const elapsed=Math.max(0,now-this.startedAt);
@@ -609,23 +683,38 @@ class EnemyArena {
   // The elite pack is rolled here so the preview names the pack that spawns.
   threatPreview(now){
     const t=this.threat(now);
-    if (this.mode!=='pve') return t;
-    const next=t.level+1,enc=bestiary.encounterFor(next);
-    if (!unlocksByLevel) {
-      unlocksByLevel=new Map();
-      for (const [type,spec] of Object.entries(TYPES)) if (!spec.tier&&!spec.beta&&Number.isFinite(spec.unlock)) {
-        if (!unlocksByLevel.has(spec.unlock)) unlocksByLevel.set(spec.unlock,[]);
-        unlocksByLevel.get(spec.unlock).push(type);
-      }
+    if (this.mode!=='pve') {
+      const roster={types:this.normalTypes(t.level)};
+      const elites=[...new Set(this.enemies.filter(e=>e.hp>0&&e.tier==='elite'&&!e.part).map(e=>e.type))];
+      const boss=this.enemies.find(e=>e.hp>0&&e.tier==='boss'&&!e.part)?.type;
+      if (elites.length) roster.elites=elites;
+      if (boss) roster.boss=boss;
+      return {...t,roster};
     }
-    return {...t,nextIn:Math.max(0,Math.round(PVE_WAVE_MS-t.elapsed%PVE_WAVE_MS)),next:compactObj({
+    const next=t.level+1,enc=this.pveEncounter(next);
+    const current=this.pveNormalPool(t.level);
+    const arrivals=this.pveNormalPool(next).filter(type=>!current.includes(type));
+    const bossLocked=this.pveBossMilestone!==null;
+    const nextIn=bossLocked?null:Math.max(0,Math.round(t.level*PVE_WAVE_MS-t.elapsed+this.pveThreatOffset));
+    const roster={types:current};
+    const currentEncounter=this.pveEncounter(t.level);
+    if (currentEncounter&&currentEncounter.tier==='elite') {
+      const pack=this.elitePacks?.get(t.level);
+      if (pack?.length) roster.elites=pack;
+    }
+    if (currentEncounter&&currentEncounter.tier==='boss') roster.boss=currentEncounter.type;
+    const summons=[];
+    if (current.includes('splitter')) summons.push('mite');
+    if (current.includes('brood')||roster.boss==='rootcrown'||roster.boss==='stormray') summons.push('leech');
+    if (summons.length) roster.summons=summons;
+    return {...t,nextIn,next:compactObj({
       boss:enc&&enc.tier==='boss'?enc.type:undefined,
       elites:enc&&enc.tier==='elite'?this.elitePack(next):undefined,
-      types:unlocksByLevel.get(next),
-    })};
+      types:arrivals.length?arrivals:undefined,
+    }),roster};
   }
   spawn(player, type, now=this.lastTime ?? 0, at, levelOverride) {
-    const spec = TYPES[type],level=levelOverride!=null?levelOverride:this.threat(now).level,scale=threatScale(level);
+    const spec = TYPES[type],level=levelOverride!=null?levelOverride:this.threat(now).level,scale=threatScale(level,this.mode);
     if (!spec) throw new Error(`unknown enemy type ${type}`);
     let spawnX,spawnY;
     if (at) {spawnX=at.x;spawnY=at.y;}
@@ -663,9 +752,10 @@ class EnemyArena {
     }
     const strong=spec.tier==='elite'||spec.tier==='boss',power=strong?scale.elitePower:scale.power*REGULAR_DAMAGE;
     const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*this.enemyHpScale));
+    const xpScale=this.mode==='pve'&&!strong?(level===5?0:PVE_XP_PACE):1;
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
-      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: Math.round(enemyXp(spec,level)*(this.mode==='pve'&&!strong?PVE_XP_PACE:1)),
+      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: Math.round(enemyXp(spec,level)*xpScale),
       power, speedScale: scale.speed, contact: Math.round(spec.contact*power),
       angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
       nextShot: now + 1200 + this.random()*800};
@@ -685,9 +775,12 @@ class EnemyArena {
     e.power=(e.power||1)*1.3;e.contact=Math.round(e.contact*1.3);e.xp=Math.round(e.xp*2.5);
     return e;
   }
-  // Random spawns draw from normal types unlocked at this threat level.
+  normalTypes(level,exclude=[]) {
+    return this.mode==='pve'?this.pveNormalPool(level).filter(type=>!exclude.includes(type))
+      :Object.entries(TYPES).filter(([type,spec])=>!spec.tier&&!spec.beta&&spec.unlock<=level&&!exclude.includes(type)).map(([type])=>type);
+  }
   pickType(level,exclude=[]) {
-    const open=Object.entries(TYPES).filter(([type,spec])=>!spec.tier&&!spec.beta&&spec.unlock<=level&&!exclude.includes(type)).map(([type])=>type);
+    const open=this.normalTypes(level,exclude);
     return open[Math.floor(this.random()*open.length)];
   }
   reward(playerId) {
@@ -868,6 +961,12 @@ class EnemyArena {
       this.nextPvpEliteAt=Math.max(this.nextPvpEliteAt||0,now+90000);
     }
     if (e.tier==='boss'&&this.mode==='pve'&&encounterComplete) {
+      if (!e.ticketOwner&&e.level===this.pveBossMilestone) {
+        // Start the next threat step at the kill time without changing the recorded combat time.
+        this.pveThreatOffset=now-this.startedAt-e.level*PVE_WAVE_MS;
+        this.threatLevel=e.level+1;
+        this.pveBossMilestone=null;
+      }
       const progression=require('./progression');
       const rewarded=new Set(e.participants||[]);
       if (e.ticketOwner) rewarded.add(e.ticketOwner);
@@ -1203,6 +1302,8 @@ class EnemyArena {
       this.posHistory=[];
       this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
+      this.pveThreatOffset=0;this.pveBossMilestone=null;
+      this.pveBossOrder=[];
       this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.elitePacks=null;this.attackState.clear();this.physics.clear();
       return [];
     }
@@ -1228,29 +1329,32 @@ class EnemyArena {
     if (this.startedAt===null) this.startedAt=now;
     const elapsed=Math.max(0,now-this.startedAt);
     const roomMaxLv = Math.max(...players.map(p => p.lv || 1));
-    const level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timeToThreat(elapsed):levelToThreat(roomMaxLv));
+    const timedLevel=this.pveBossMilestone??timeToThreat(elapsed-this.pveThreatOffset);
+    let level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timedLevel:levelToThreat(roomMaxLv));
     this.threatLevel = level;
-    const plan=spawnPlan(level,players.length);
     if (this.mode === 'pve') {
       if (!this.seededMilestones) {
         this.seededMilestones = true;
         for (let m = 1; m < level; m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
       }
       for (let m = 1; m <= level; m++) {
-        const encounter = bestiary.encounterFor(m);
+        const encounter = this.pveEncounter(m);
         if (encounter && !this.encounters.has(m)) {
           this.encounters.add(m);
           if (encounter.tier==='boss') {
+            this.pveBossMilestone=m;
+            level=m;
+            this.threatLevel=level;
             // Field XP is vacuumed into the players first; the boss arrives once it has settled.
             for (const o of this.orbs) if (o.kind!=='capture') o.vac=true;
             this.bossDelay={m,encounter,at:now+BOSS_VACUUM_MS};
-            continue;
+            break;
           }
           const player = players[Math.floor(this.random()*players.length)];
           for (const type of this.elitePack(m)) this.spawn(player,type,now,this.aroundPlayer(player,460),m);
         }
       }
-      if (this.bossDelay&&now>=this.bossDelay.at) {
+      if (this.bossDelay&&now>=this.bossDelay.at&&!this.enemies.some(e=>e.tier==='boss'&&e.hp>0)) {
         const {m,encounter}=this.bossDelay;this.bossDelay=null;
         const player = players[Math.floor(this.random()*players.length)];
         const foe=this.spawn(player,encounter.type,now,this.aroundPlayer(player,520),m);
@@ -1282,6 +1386,7 @@ class EnemyArena {
         this.nextPvpBossAt = now + PVP_BOSS_EVERY_MS;
       }
     }
+    const plan=spawnPlan(level,players.length);
     const bossUp=this.enemies.some(e=>e.tier==='boss'&&e.hp>0);
     if (this.mode==='pve') this.stepRingWave(players,level,now,bossUp);
     const regular=this.enemies.filter(e=>!e.part).length;
@@ -1296,7 +1401,7 @@ class EnemyArena {
       const spawnCadence = spawnPlan(spawnLevel, players.length);
       const cap = this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
       if (regular < cap) {
-        if (!this.enemies.length) ['stalker','charger','spitter'].forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
+        if (!this.enemies.length&&(this.mode==='pvp'||spawnLevel===1)) bestiary.PVE_STARTERS.forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
         else {
           // Packs grow gently with threat; refill +1 faster when the arena is less than half full.
           const refillBonus=regular<Math.floor(cap*.5)?1:0;
@@ -1305,6 +1410,7 @@ class EnemyArena {
             const currentRegular=this.enemies.filter(e=>!e.part).length;
             if (currentRegular>=cap) break;
             const picked=this.pickType(spawnLevel);
+            if (!picked) break;
             if (picked==='stalker') {
               const baseSwarm=Math.min(7,2+spawnLevel);
               const swarm=this.random()<.12?8:Math.min(8,baseSwarm+Math.floor(this.random()*2));
@@ -1843,6 +1949,10 @@ class EnemyArena {
   }
   // Encirclement wave: mark a ring of spots with one gap, then fill them.
   stepRingWave(players,level,now,bossUp){
+    if (this.ringWave&&this.ringWave.level!==level) {
+      this.ringWave=null;
+      this.cancelHazards('ringWave',()=>true);
+    }
     if (this.ringWave&&now>=this.ringWave.at) {
       const w=this.ringWave;this.ringWave=null;
       const player=players.find(p=>String(p._id)===w.playerId)||players[0];
@@ -1858,18 +1968,20 @@ class EnemyArena {
     if (count<RING_WAVE_MIN) return;
     const player=players[Math.floor(this.random()*players.length)],slots=count+RING_WAVE_GAP;
     const start=this.random()*Math.PI*2,spots=[];
-    const open=Object.entries(TYPES).filter(([,spec])=>!spec.tier&&!spec.beta&&!spec.fixed&&spec.unlock<=level).map(([type])=>type);
+    const open=this.pveNormalPool(level).filter(type=>!TYPES[type].fixed);
+    if (!open.length) return;
+    const chasers=open.filter(type=>type==='stalker'||type==='charger');
     for (let i=0;i<count;i++) {
       const a=start+(i+1)*Math.PI*2/slots;
       const x=clampWorld(player.x+Math.cos(a)*RING_WAVE_R,this.mode,30),y=clampWorld(player.y+Math.sin(a)*RING_WAVE_R,this.mode,30);
       // Spots squashed against a wall would land on the player: the wall closes that side anyway.
       if (Math.hypot(x-player.x,y-player.y)<RING_WAVE_R*.6) continue;
-      // Mostly fast chasers so the ring actually closes in.
-      const type=this.random()<.5?(this.random()<.5?'stalker':'charger'):open[Math.floor(this.random()*open.length)];
+      const pool=chasers.length&&this.random()<.5?chasers:open;
+      const type=pool[Math.floor(this.random()*pool.length)];
       spots.push({x,y,type});
       this.addHazard({id:'ringWave',type:'ringWave'},{kind:'circle',x,y,r:(TYPES[type].r||20)+10,armAt:now+RING_WAVE_WARN_MS,until:now+RING_WAVE_WARN_MS,damage:0,telegraph:true});
     }
-    this.ringWave={at:now+RING_WAVE_WARN_MS,playerId:String(player._id),spots};
+    if (spots.length) this.ringWave={at:now+RING_WAVE_WARN_MS,playerId:String(player._id),level,spots};
   }
   aroundPlayer(player,d,pad=40){
     let best=null,bestD=-1;

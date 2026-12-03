@@ -511,9 +511,43 @@ h1 em { font-weight: 400; color: #bdd2a7; }
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
   font: 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000; pointer-events: auto;
 }
-.threat-head { display: flex; align-items: center; gap: 12px; height: 100%; white-space: nowrap; }
+.threat-head {
+  display: flex; align-items: center; gap: 12px; height: 100%; margin: 0 -12px; padding: 0 12px;
+  border: 0; background: transparent; color: inherit; font: inherit; text-shadow: inherit; white-space: nowrap; cursor: pointer;
+}
+.threat-head:hover, .threat-head[aria-expanded="true"] { background: #50312b80; }
 .threat-level { color: #ffb898; }
 .threat-timer { color: #ffe3a6; }
+.threat-chevron { width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.threat-head[aria-expanded="true"] .threat-chevron { transform: rotate(225deg); }
+.threat-roster {
+  position: absolute; z-index: 2; left: 0; top: calc(100% + 8px);
+  display: flex; flex-direction: column; width: min(310px, calc(100vw - 144px)); max-height: min(420px, calc(100vh - 82px));
+  color: #e5ece6; background: #10191e; border: 2px solid var(--frame); box-shadow: 4px 4px 0 #0009;
+  font: 13px/1.45 system-ui, sans-serif; text-shadow: none;
+}
+.threat-roster-head {
+  display: flex; flex: none; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 4px 7px 4px 12px; background: #252122; border-bottom: 1px solid #62443f;
+}
+.threat-roster h2 { margin: 0; font: 13px/1.3 var(--font-pixel); color: #ffbe9e; }
+.threat-roster button { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.threat-roster-head button { min-width: 30px; min-height: 30px; font-size: 19px; }
+.threat-roster-list { min-height: 0; padding: 8px 9px; overflow: auto; overscroll-behavior: contain; }
+.threat-roster h3 { margin: 6px 3px 3px; color: #d9a995; font-size: 11px; }
+.threat-roster ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.threat-roster li button {
+  width: 100%; height: 100%; min-height: 34px; padding: 4px 7px;
+  background: #19272d; border: 1px solid #354049; text-align: left;
+}
+.threat-roster button:hover, .threat-roster li button[aria-expanded="true"] { background: #44322c; border-color: #a5675a; }
+.threat-hud button:focus-visible { outline: 2px solid #ffe3a6; outline-offset: -2px; }
+.threat-enemy-info {
+  flex: none; max-height: min(132px, 26vh); overflow: auto; overscroll-behavior: contain;
+  border-top: 1px solid #62443f; padding: 8px 12px; background: #192124;
+}
+.threat-enemy-info strong { color: #ffe3a6; }
+.threat-roster p { margin: 4px 0; overflow-wrap: anywhere; }
 .threat-arrived {
   position: absolute; top: calc(100% + 8px); left: 0; z-index: 1;
   display: grid; gap: 4px; margin: 0; padding: 6px 8px; list-style: none; background: #0c1317e6; white-space: nowrap;
@@ -529,8 +563,10 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-ui .vital-bar.experience-track { height: 16px; margin-top: 0; --px: 2px; }
 .touch-ui .experience-fill { box-shadow: inset 0 2px 0 #fff0b8, inset 0 -2px 0 #aa7b37; }
 .touch-ui .vital-text { padding: 0 6px; font-size: 9px; }
-.touch-ui .threat-hud { display: inline-block; height: 22px; margin-bottom: 6px; padding: 0 6px; font-size: 10px; }
-.touch-ui .threat-head { gap: 8px; }
+.touch-ui .threat-hud { display: inline-block; height: 26px; margin-bottom: 6px; padding: 0 6px; font-size: 10px; }
+.touch-ui .threat-head { gap: 8px; margin: 0 -6px; padding: 0 6px; }
+.touch-ui .threat-roster { width: min(310px, calc(100vw - 86px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+.touch-ui .threat-roster li button { min-height: 40px; }
 .touch-ui .threat-arrived { top: auto; bottom: calc(100% + 6px); padding: 4px 6px; }
 .touch-ui .threat-arrived li { font-size: 9px; }
 .touch-ui .combat-hud > .augment-hud { top: calc(112px + env(safe-area-inset-top)); }

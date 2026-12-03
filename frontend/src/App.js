@@ -290,7 +290,7 @@ export default function App() {
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill}/>}
       <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
-        {touchMode && hud.threat && <ThreatHud threat={hud.threat}/>}
+        {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
         <div className="vitals">
           <div className="vital-bar health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
             <span className="health-fill" style={{width:`${Math.max(0,Math.min(100,(hud.hp/Math.max(1,hud.hpmax))*100))}%`}}/>

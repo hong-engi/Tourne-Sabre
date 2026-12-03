@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {EnemyArena,TYPES,TUNING,threatScale,spawnPlan}=require('./enemies');
-const {SPECS,AI,encounterFor}=require('./bestiary');
+const {SPECS,AI,BOSSES,pveNormalPool,encounterFor}=require('./bestiary');
 const {stats,xpForLevel}=require('../../../frontend/src/gameRules');
 const playerdb=require('../db/playerdb');
 const progression=require('./progression');
@@ -23,8 +23,8 @@ test('every new type spawns, acts and survives a long simulated fight without er
     void e;
   }
 });
-test('normal types unlock by threat level; elites and bosses arrive at milestones',()=>{
-  let seed=7;const a=new EnemyArena(()=>(seed=(seed*16807)%2147483647)/2147483647);
+test('PvP type unlocks stay cumulative and default encounters retain their milestones',()=>{
+  let seed=7;const a=new EnemyArena(()=>(seed=(seed*16807)%2147483647)/2147483647,{mode:'pvp'});
   const early=new Set(),late=new Set();
   for (let i=0;i<400;i++) {early.add(a.pickType(1));late.add(a.pickType(20));}
   assert.ok(!early.has('magnet')&&late.has('magnet'));
@@ -33,6 +33,44 @@ test('normal types unlock by threat level; elites and bosses arrive at milestone
   assert.equal(encounterFor(8).boss,'forge');assert.equal(encounterFor(8).count,3);
   assert.deepEqual(encounterFor(5),{tier:'boss',type:'swordsaint'});
   assert.equal(encounterFor(4),null);
+});
+test('PvE boss cycles use matching themes and expose each boss once per cycle',()=>{
+  const a=new EnemyArena(()=>.37,{mode:'pve'});
+  assert.equal(a.pveBossAt(5),'swordsaint');
+  assert.notDeepEqual(Array.from({length:8},(_,i)=>a.pveBossAt(i*5+5)),BOSSES);
+  for(const start of [0,8,16]){
+    const cycle=Array.from({length:8},(_,i)=>a.pveBossAt((start+i)*5+5));
+    assert.equal(new Set(cycle).size,8);
+    assert.deepEqual(new Set(cycle),new Set(BOSSES));
+    if(start) assert.notEqual(cycle[0],a.pveBossAt(start*5));
+    for (const [i,boss] of cycle.entries()) {
+      const bossThreat=(start+i+1)*5;
+      assert.equal(a.pveEncounter(bossThreat).type,boss);
+      assert.equal(a.pveEncounter(bossThreat-2).boss,boss);
+      for (let threat=bossThreat-4;threat<=bossThreat;threat++) {
+        const pool=a.pveNormalPool(threat);
+        assert.ok(pool.length>=3&&pool.length<=4);
+        assert.deepEqual(pool,pveNormalPool(boss,threat));
+      }
+    }
+  }
+});
+test('PvE spawns use the current roster even when enemies from earlier threats survive',()=>{
+  const a=new EnemyArena(()=>.4,{mode:'pve'});
+  const normal=a.pveNormalPool(20);
+  a.enemies=['spinner','sickler','lancer','pendulum','clockhand'].map(type=>({type,hp:10}));
+  assert.equal(a.pickType(20),normal[1]);
+  a.ringWave={level:19,at:1000,playerId:'p',spots:[{type:'spinner',x:300,y:0}]};
+  a.stepRingWave([player()],20,1000,false);
+  assert.equal(a.ringWave,null);
+  assert.equal(a.enemies.length,5);
+  for (const boss of BOSSES) {
+    for (let threat=1;threat<=5;threat++) {
+      const pool=pveNormalPool(boss,threat);
+      const summonTypes=pool.includes('splitter')?2:1;
+      assert.ok(pool.length+summonTypes<=5);
+    }
+  }
 });
 test('threat scaling: health, damage and spawn rate keep rising',()=>{
   const l1=threatScale(1),l10=threatScale(10),l20=threatScale(20);
@@ -551,14 +589,19 @@ test('far chasers curve in from their own side instead of a straight line',()=>{
   }
   assert.ok(dirs.has(1)&&dirs.has(-1),'packs fan out to both sides');
 });
-test('elites and bosses gain HP at about half the regular rate, both steeper after the first boss',()=>{
+test('PvE enemy spawns and boss parts use the forecast for their threat',()=>{
   const a=quiet(),p=player();
-  assert.equal(a.spawn(p,'swordsaint',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.swordsaint.hp*threatScale(5).eliteHp));
-  assert.equal(a.spawn(p,'warden',1000,{x:300,y:0},8).hpmax,Math.round(TYPES.warden.hp*threatScale(8).eliteHp));
-  assert.equal(a.spawn(p,'forge',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.forge.hp*threatScale(10).eliteHp));
-  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},5).hpmax,Math.round(TYPES.stalker.hp*threatScale(5).hp));
-  assert.equal(a.spawn(p,'stalker',1000,{x:300,y:0},10).hpmax,Math.round(TYPES.stalker.hp*threatScale(10).hp));
-  const s=threatScale(10);assert.ok(Math.abs(s.power*TUNING.REGULAR_DAMAGE-s.elitePower)<1e-9);
+  const firstBoss=threatScale(5,'pve'),later=threatScale(10,'pve');
+  assert.equal(firstBoss.eliteHp,1.4);
+  assert.equal(firstBoss.elitePower,1.64);
+  assert.ok(later.hp>firstBoss.hp&&later.eliteHp>firstBoss.eliteHp&&later.elitePower>firstBoss.elitePower);
+  const forge=a.spawn(p,'forge',1000,{x:300,y:0},10);
+  const turret=a.spawnPart(forge,'forgeTurret',{x:300,y:100},1000);
+  const stalker=a.spawn(p,'stalker',1000,{x:300,y:0},10);
+  assert.equal(forge.hpmax,Math.round(TYPES.forge.hp*later.eliteHp));
+  assert.equal(turret.hpmax,Math.round(TYPES.forgeTurret.hp*later.eliteHp));
+  assert.equal(stalker.hpmax,Math.round(TYPES.stalker.hp*later.hp));
+  assert.ok(Math.abs(stalker.power-forge.power)<1e-9);
 });
 test('swordsaint rushes harmlessly toward a far player and stops short of them',()=>{
   const a=quiet(),p=player();

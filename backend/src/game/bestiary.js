@@ -14,44 +14,42 @@ const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
 // tier: normal (random spawns), elite/boss (threat-level encounters), part
 // (pieces and summons that belong to another enemy: no XP, no kill effects).
-// unlock: first threat level at which a normal type joins the spawn pool.
+// unlock: first PvP threat level at which a normal type joins the spawn pool.
 const SPECS={
-  // One new normal type per threat level; the four levels before each boss
-  // (every 5th) preview its theme.
-  // Threat 2-4 (Swordsaint prep): spinner, lancer, sickler, pendulum, clockhand
+  // Swordsaint
   lancer:    {r:20,hp:34,speed:55,xp:26,contact:9, unlock:3},
   sickler:   {r:19,hp:32,speed:70,xp:26,contact:8, unlock:4},
   pendulum:  {r:22,hp:36,speed:58,xp:27,contact:10,unlock:3,mass:1.3},
   clockhand: {r:20,hp:32,speed:64,xp:26,contact:9, unlock:4},
-  // Threat 6-9 (Forge prep): bomber, bellows, roller, salamander, balloon
+  // Forge
   bellows:   {r:22,hp:34,speed:56,xp:27,contact:8, unlock:6},
   roller:    {r:22,hp:40,speed:50,xp:29,contact:9, unlock:7},
   salamander:{r:22,hp:41,speed:55,xp:31,contact:10,unlock:8},
   balloon:   {r:25,hp:56,speed:70,xp:37,contact:6, unlock:9},
-  // Threat 11-14 (Rootcrown prep): shroom, seeder, splitter, knotstump, brood
+  // Rootcrown
   shroom:    {r:24,hp:34,speed:35,xp:26,contact:10,unlock:11},
   seeder:    {r:21,hp:34,speed:45,xp:26,contact:8, unlock:12},
   knotstump: {r:24,hp:40,speed:28,xp:32,contact:9, unlock:13,mass:3},
   brood:     {r:23,hp:50,speed:40,xp:34,contact:10,unlock:14},
-  // Threat 16-19 (Gatekeeper prep): shellback, banner, magnet, skeleton
+  // Gatekeeper
   shellback: {r:26,hp:41,speed:85,xp:31,contact:12,unlock:16,mass:1.6},
   banner:    {r:18,hp:26,speed:65,xp:20,contact:6, unlock:17},
   magnet:    {r:30,hp:64,speed:30,xp:38,contact:14,unlock:18,mass:2.4},
   skeleton:  {r:23,hp:41,speed:68,xp:30,contact:12,unlock:19},
-  // Threat 21-24 (Maestro prep): bell, masker, herald, lantern
+  // Maestro
   bell:      {r:26,hp:44,speed:30,xp:31,contact:10,unlock:21,mass:2},
   masker:    {r:19,hp:46,speed:60,xp:32,contact:10,unlock:22},
   herald:    {r:18,hp:32,speed:60,xp:28,contact:6, unlock:23},
   lantern:   {r:22,hp:29,speed:95,xp:25,contact:8, unlock:24},
-  // Threat 26-28 (Stormray prep): flea, hound, galewing (+ leech summon)
+  // Stormray
   flea:      {r:16,hp:24,speed:80,xp:19,contact:8, unlock:26,mass:.7},
   hound:     {r:19,hp:32,speed:185,xp:24,contact:11,unlock:27},
   galewing:  {r:24,hp:34,speed:70,xp:28,contact:8, unlock:28},
-  // Threat 31-33 (Crab prep): sculptor, snail, mender
+  // Crab
   sculptor:  {r:21,hp:47,speed:40,xp:34,contact:8, unlock:31},
   snail:     {r:22,hp:48,speed:32,xp:32,contact:9, unlock:32,mass:1.6},
   mender:    {r:19,hp:26,speed:78,xp:25,contact:6, unlock:33},
-  // Threat 36-37 (Centipede prep): shotbug, railCrawler
+  // Centipede
   shotbug:   {r:20,hp:34,speed:60,xp:27,contact:8, unlock:36},
   railCrawler: {r:17,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2},
   leech:     {r:15,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
@@ -98,10 +96,29 @@ const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt'
 const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
+const PVE_STARTERS=['stalker','charger','spitter'];
+const PVE_THEME_INTROS={
+  swordsaint:[[],['spinner'],['lancer','pendulum'],['sickler','clockhand']],
+  forge:[['bomber','bellows'],['roller'],['salamander'],['balloon']],
+  rootcrown:[['shroom'],['seeder'],['splitter','knotstump'],['brood']],
+  gatekeeper:[['shellback'],['banner'],['magnet'],['skeleton']],
+  maestro:[['bell'],['masker'],['herald'],['lantern']],
+  stormray:[['flea'],['hound'],['galewing'],[]],
+  crab:[['sculptor'],['snail'],['mender'],[]],
+  centipede:[['shotbug'],['railCrawler'],[],[]],
+};
+function pveNormalPool(boss,level){
+  const stage=(level-1)%5+1;
+  const introductions=PVE_THEME_INTROS[boss].slice(0,stage).flat();
+  // Leave room for leeches and, when splitters appear, their mites.
+  const poolSize=introductions.includes('splitter')?3:4;
+  return [...PVE_STARTERS,...introductions].slice(-poolSize);
+}
 // Elite pack at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
-function encounterFor(level){
-  if (level>=5 && level%5===0) return {tier:'boss',type:BOSSES[(level/5-1)%BOSSES.length]};
-  if (level>=3 && level%5===3) return {tier:'elite',type:ELITES[((level-3)/5)%ELITES.length],boss:BOSSES[((level-3)/5)%BOSSES.length],count:level===3?2:3};
+function encounterFor(level,boss){
+  const chosenBoss=BOSSES.includes(boss)?boss:null;
+  if (level>=5 && level%5===0) return {tier:'boss',type:chosenBoss||BOSSES[(level/5-1)%BOSSES.length]};
+  if (level>=3 && level%5===3) return {tier:'elite',type:ELITES[((level-3)/5)%ELITES.length],boss:chosenBoss||BOSSES[((level-3)/5)%BOSSES.length],count:level===3?2:3};
   return null;
 }
 
@@ -625,9 +642,10 @@ const AI={
       e.arriveAt=0;
       e.callCount=(e.callCount||0)+1;
       const count=Math.min(5,1+e.callCount);
+      const threatLevel=A.mode==='pve'?A.threat(now).level:e.level;
       for (let i=0;i<count;i++) {
         const a=i*TAU/count,d=count>1?34:0;
-        const pick=A.random()<.1?ELITES[Math.floor(A.random()*ELITES.length)]:A.pickType(e.level,['herald']);
+        const pick=A.random()<.1?ELITES[Math.floor(A.random()*ELITES.length)]:A.pickType(threatLevel,['herald']);
         const reinforcement=A.spawn(c.p,pick,now,{x:clamp(e.arriveX+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(e.arriveY+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},e.level);
         reinforcement.xp=0;
       }
@@ -1511,7 +1529,8 @@ const AI={
           if (Math.hypot(cx-c.p.x,cy-c.p.y)>=200) break;
         }
         const egg=A.spawnPart(e,'egg',{x:sx,y:sy},now);
-        egg.hp=egg.hpmax=8;egg.r=16;egg.hatchAt=now+2200;egg.summonerId=e.id;egg.bossEgg=true;
+        egg.hp=egg.hpmax=A.mode==='pve'?A.bossPartHp(e,8):8;
+        egg.r=16;egg.hatchAt=now+2200;egg.summonerId=e.id;egg.bossEgg=true;
       }
     }
   },
@@ -1902,4 +1921,4 @@ function onPartKilled(A,parent,part,now){
     }
   }
 }
-module.exports={THEME_TUNING,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};
+module.exports={THEME_TUNING,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};

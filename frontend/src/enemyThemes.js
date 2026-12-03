@@ -1,7 +1,7 @@
 import {ENEMY_NAMES} from './enemyNames';
 
 // Lab 몬스터 탭의 컨셉 묶음: 보스 하나를 중심으로 그 보스의 정예와 예습용 일반 적을 모은다.
-// 순서는 런에서 보스가 나오는 순서(bestiary.js BOSSES)와 일반 적 해금 순서(SPECS unlock)를 따른다.
+// 테마 순서는 Lab에서 묶음을 보여주는 시각적 순서이며, 런타임 등장 순서와 무관하다.
 // 새 적을 추가하면 여기 members에 넣는다. 빠진 적은 '미분류' 묶음에 나온다.
 export const ENEMY_THEMES=[
   {key:'base',title:'기본 3종',concept:'시작부터 나오는 기본 추격·돌진·사격',members:['stalker','charger','spitter']},
@@ -15,7 +15,7 @@ export const ENEMY_THEMES=[
   {key:'centipede',concept:'다절 갑충 · 철로 질주',members:['centipede','shotbug','railCrawler']},
 ];
 export const themeOf=type=>ENEMY_THEMES.find(t=>t.members.includes(type))||null;
-export const themeTitle=(theme,nameOf=type=>ENEMY_NAMES[type]||type)=>theme.title||`${ENEMY_THEMES.indexOf(theme)} · ${nameOf(theme.key)}`;
+export const themeTitle=(theme,nameOf=type=>ENEMY_NAMES[type]||type)=>theme.title||nameOf(theme.key);
 // Groups the shown enemies by theme, keeping each theme's member order; unknown types go last.
 export function groupEnemies(types,nameOf){
   const byType=new Map(types.map(t=>[t.type,t]));

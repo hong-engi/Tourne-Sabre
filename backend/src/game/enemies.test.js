@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {EnemyArena,swordHits,TYPES,TUNING,REWIND_MS} = require('./enemies');
 const {orbitalBladePose,hazardBladePose,shotBladePose,bladeTouches}=require('../../../frontend/src/enemyWeaponGeometry');
 const {THEME_TUNING} = require('./bestiary');
-const {CHARGE,SKILLS,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
+const {CHARGE,SKILLS,PVE_WAVE_MS,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
 const xpOf=type=>Math.round(TYPES[type].xp*TUNING.PVE_XP_PACE);
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
 test('all three archetypes spawn near an active player and stop when the room empties',()=>{
@@ -743,11 +743,51 @@ test('the arc between two attack packets is swept',()=>{
   assert.equal(arena.attack({...p,poses:[pose(2.2)]},1050).hits.length,1);
 });
 
+test('a PvE boss holds its threat until both paired bosses die, then starts a fresh wave',()=>{
+  const a=new EnemyArena(()=>.3),p={...player(),augments:['bossOnePlusOne']};
+  a.nextSpawn=Infinity;
+  a.step([p],0);
+  a.step([p],4*PVE_WAVE_MS);
+  a.step([p],4*PVE_WAVE_MS+1000);
+  const bosses=a.enemies.filter(e=>e.tier==='boss');
+  assert.equal(bosses.length,2);
+  const killAt=10*PVE_WAVE_MS;
+  a.step([p],killAt);
+  assert.equal(a.threatPreview(killAt).level,5);
+  assert.equal(a.threatPreview(killAt).nextIn,null);
+  assert.ok(!a.encounters.has(10));
+  a.damageEnemy(bosses[0],bosses[0].hp,p._id,{},killAt);
+  assert.equal(a.threatPreview(killAt).level,5);
+  a.damageEnemy(bosses[1],bosses[1].hp,p._id,{},killAt);
+  const next=a.threatPreview(killAt);
+  assert.equal(next.level,6);
+  assert.equal(next.nextIn,PVE_WAVE_MS);
+  assert.equal(next.elapsed,killAt);
+  a.step([p],killAt+PVE_WAVE_MS-1);
+  assert.equal(a.threatLevel,6);
+  a.step([p],killAt+PVE_WAVE_MS);
+  assert.equal(a.threatLevel,7);
+});
+test('ordinary PvE enemies spawned at threat 5 stay XP-free after the threat changes',()=>{
+  const a=new EnemyArena(()=>.3),p=player(),at={x:500,y:0};
+  a.step([p],0);
+  const earlier=a.spawn(p,'stalker',0,at,4);
+  const ordinary=a.spawn(p,'stalker',0,at,5);
+  a.applyVariant(ordinary,'golden',0);
+  a.threatLevel=6;
+  a.damageEnemy(ordinary,ordinary.hp,p._id,{},1000);
+  assert.equal(a.orbs.length,0);
+  a.damageEnemy(earlier,earlier.hp,p._id,{},1000);
+  assert.equal(a.orbs.reduce((sum,o)=>sum+o.xp,0),xpOf('stalker'));
+  assert.equal(a.spawn(p,'stalker',1000,at).xp,xpOf('stalker'));
+  assert.ok(a.spawn(p,'swordsaint',1000,at,5).xp>0);
+  assert.ok(new EnemyArena(()=>.3,{mode:'pvp'}).spawn(p,'stalker',1000,at,5).xp>0);
+});
 test('debug jump clears the room and brings the requested boss through the normal boss path',()=>{
   const a=new EnemyArena(()=>.3,{mode:'pve'});
   const p={_id:'dbg',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100};
   a.step([p],1000);a.spawn(p,'stalker',1000,{x:300,y:0});
-  assert.ok(a.debugJumpTo(10,2000));
+  assert.ok(a.debugJumpTo(10,2000,'forge'));
   assert.equal(a.enemies.length,0);
   assert.ok(a.encounters.has(5)&&a.encounters.has(8)&&!a.encounters.has(10));
   for (let now=2050;now<=12000;now+=50) a.step([p],now);
@@ -760,7 +800,8 @@ test('debug jump clears the room and brings the requested boss through the norma
 test('elite encounters arrive as a pack of the coming boss theme elites',()=>{
   const a=new EnemyArena(()=>.3,{mode:'pve'});
   const {THEME_ELITES}=require('./bestiary');
-  for(const [threat,boss] of [[3,'swordsaint'],[8,'forge'],[13,'rootcrown'],[18,'gatekeeper'],[28,'stormray']]){
+  for(const threat of [3,8,13,18,28]){
+    const boss=a.pveEncounter(threat).boss;
     const theme=THEME_ELITES[boss],pack=a.elitePack(threat);
     assert.equal(pack.length,threat===3?2:3);
     assert.ok(pack.every(t=>theme.includes(t)));

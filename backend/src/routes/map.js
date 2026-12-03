@@ -3,6 +3,7 @@ const itemdb = require('../db/itemdb');
 const playerdb = require('../db/playerdb');
 const router = express.Router();
 const { arenaFor, createPveArena, handleAttack, stateForPlayer } = require('../game/runtime');
+const { BOSSES } = require('../game/bestiary');
 const progression = require('../game/progression');
 const { playLog } = require('../game/playLog');
 
@@ -74,7 +75,8 @@ router.post('/player/:id/debug/boss', (req, res) => {
   const order = Math.max(1, Math.floor(Number(req.body && req.body.boss) || 1));
   const threat = order * 5;
   const arena = arenaFor(p._id);
-  if (!arena.debugJumpTo(threat, Date.now())) return res.status(400).json({ error: 'PvE 방이 아닙니다' });
+  const bossType = order <= BOSSES.length ? BOSSES[order - 1] : undefined;
+  if (!arena.debugJumpTo(threat, Date.now(), bossType)) return res.status(400).json({ error: 'PvE 방이 아닙니다' });
   // Earlier bosses' rewards (one gold+ pick each), once.
   while ((p.bonusAugments || 0) < order - 1) progression.grantBossChoiceSync(p._id);
   res.json({ ok: true, threat, bonusAugments: p.bonusAugments || 0 });
