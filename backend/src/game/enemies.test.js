@@ -1,6 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {EnemyArena,swordHits,TYPES,TUNING,REWIND_MS,SABRE_EDGE} = require('./enemies');
+const {EnemyArena,swordHits,TYPES,TUNING,REWIND_MS} = require('./enemies');
+const {orbitalBladePose,hazardBladePose,shotBladePose,bladeTouches}=require('../../../frontend/src/enemyWeaponGeometry');
 const {THEME_TUNING} = require('./bestiary');
 const {CHARGE,SKILLS,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
 const xpOf=type=>Math.round(TYPES[type].xp*TUNING.PVE_XP_PACE);
@@ -55,6 +56,18 @@ test('sword geometry follows size',()=>{
   const p=player();
   assert.equal(swordHits(p,{x:0,y:-180,r:5}),false);
   assert.equal(swordHits({...p,sw_h:190},{x:0,y:-180,r:5}),true);
+});
+test('a stretched player sword hits only up to the fitted sprite point',()=>{
+  const p={...player(),sw_h:190,sw_r:110};
+  const tip=-(p.r+p.sw_r+p.sw_w*50/18/2);
+  const hit=(x,y)=>{
+    const arena=new EnemyArena(()=>0),e=arena.spawn(p,'stalker',1000,{x,y});
+    e.r=.25;
+    return arena.attack(p,1000).hits.length>0;
+  };
+  assert.equal(hit(0,tip+.25),true,'the visible point hits');
+  assert.equal(hit(4,tip+.25),false,'transparent pixels beside the point miss');
+  assert.equal(hit(0,tip-5),false,'the unused length of the rectangle misses');
 });
 
 test('charge destination stays fixed, remaining distance shrinks, and movement cannot overshoot',()=>{
@@ -374,37 +387,71 @@ test('spinner closes the old dead zone and brings its short blade into range',()
   assert.ok(bladeHit,'its own blade can reach a stationary player');
 });
 
-test('enemy blades hit the player where that player saw them (view-lag rewind)',()=>{
-  const T=THEME_TUNING.spinner,blade={sw_r:T.swordOffset,sw_w:T.swordWidth*SABRE_EDGE,sw_h:T.swordLen};
-  const at={x:0,y:-(25+T.swordOffset+T.swordLen*.5)};
-  // An angle whose blade covers the player, and the opposite one that misses.
-  let aim=null;
-  for(let k=0;k<360&&aim===null;k++){const a=k*Math.PI/180;if(swordHits({...at,r:25,sw_angle:a,...blade},{x:0,y:0,r:25})&&!swordHits({...at,r:25,sw_angle:a+Math.PI,...blade},{x:0,y:0,r:25}))aim=a;}
-  assert.notEqual(aim,null);
-  const run=viewLag=>{
-    const a=new EnemyArena(()=>0),p={...player(),viewLag};a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+test('enemy blade hits use the enemy and player positions from the same rendered frame',()=>{
+  const T=THEME_TUNING.spinner;
+  const at={x:0,y:-(TYPES.spinner.r+T.swordOffset+T.swordLen*.5)},aim=Math.PI;
+  const run=(enemyView,x=0)=>{
+    const a=new EnemyArena(()=>0),p={...player(),x,enemyView};a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
     const e=a.spawn(p,'spinner',1000,at);
-    e.angle=aim+Math.PI; // the live blade points away
-    a.posHistory=[{t:1000,pos:new Map([[e.id,{...at,angle:aim}]])},{t:1040,pos:new Map([[e.id,{...at,angle:aim}]])}];
+    e.angle=aim;
+    a.recordPoses(1000);
+    e.angle=aim+Math.PI;
+    a.recordPoses(1040);
     return a.step([p],1050).filter(d=>d.source==='spinner:blade').length;
   };
-  assert.equal(run(30),1,'the blade drawn on their screen was on them');
-  assert.equal(run(0),0,'the live blade is elsewhere');
-  assert.ok(REWIND_MS>=500,'covers a phone view delay plus a round trip');
+  const view={t:1000,x:0,y:0,r:25};
+  assert.equal(run(view,100),1,'the blade overlapped the player before a position correction');
+  assert.equal(run({...view,x:100}),0,'the rendered player was clear of the blade');
+  assert.equal(run({...view,t:1040}),0,'the next frame shows the blade pointing away');
+  assert.equal(run({...view,t:1050-REWIND_MS-1}),0,'a stale client frame falls back to the live pose');
 });
 test('seenPose interpolates enemy position and blade angle along the shorter arc',()=>{
   const a=new EnemyArena(()=>0),e={id:'x',x:50,y:50,angle:3};
-  a.posHistory=[{t:100,pos:new Map([['x',{x:0,y:0,angle:Math.PI-.1}]])},{t:200,pos:new Map([['x',{x:10,y:20,angle:-Math.PI+.1}]])}];
+  const newest={x:10,y:20,angle:-Math.PI+.1};
+  a.posHistory=[{t:100,pos:new Map([['x',{x:0,y:0,angle:Math.PI-.1}]])},{t:200,pos:new Map([['x',newest],['new',newest]])}];
   const s=a.seenPose(e,150);
   assert.ok(Math.abs(s.x-5)<1e-9&&Math.abs(s.y-10)<1e-9);
   assert.ok(Math.abs(Math.abs(s.angle)-Math.PI)<1e-9,'crosses ±π, not through 0');
-  assert.deepEqual(a.seenPose(e,250),{x:50,y:50,angle:3},'newer than history: live pose');
+  assert.deepEqual(a.seenPose(e,200),newest);
+  assert.equal(a.seenPose({id:'new'},150),undefined,'an enemy appearing in the next frame cannot hit early');
 });
-test('enemy sabres hurt only where the drawn blade is, not the guard-wide sprite box',()=>{
-  const T=THEME_TUNING.spinner,e={x:0,y:0,r:20,sw_angle:0,sw_r:T.swordOffset,sw_h:T.swordLen};
-  const mid=-(e.r+T.swordOffset),beside=T.swordWidth/2-1;
-  assert.equal(swordHits({...e,sw_w:T.swordWidth},{x:beside+2,y:mid,r:2}),true,'old box reached past the steel');
-  assert.equal(swordHits({...e,sw_w:T.swordWidth*SABRE_EDGE},{x:beside+2,y:mid,r:2}),false);
+test('enemy orbit blades hit the sprite metal and leave the hilt clear',()=>{
+  const T=THEME_TUNING.spinner,e={x:0,y:0,r:24,angle:Math.PI};
+  const pose=orbitalBladePose('spinner',e,{sw_w:T.swordWidth,sw_h:T.swordLen,sw_r:T.swordOffset});
+  assert.equal(bladeTouches(pose,0,93,2),true,'the exposed blade reaches players inside its visible edge');
+  assert.equal(bladeTouches(pose,0,57,2),false,'the short hilt and guard do not extend the hitbox');
+});
+test('curved enemy sabres use the mirrored pixel blade during each sweep direction',()=>{
+  const hazard={kind:'cone',x:0,y:0,angle:0,length:260,spread:Math.PI/2,bladeArt:'sabreSentinel'};
+  const forward=hazardBladePose(hazard,.5),reverse=hazardBladePose({...hazard,sweepReverse:true},.5);
+  assert.equal(bladeTouches(forward,198,14,2),true,'the curved blade reaches the forward sweep position');
+  assert.equal(bladeTouches(reverse,198,-14,2),true,'the mirrored curve reaches the reversed sweep position');
+  assert.equal(bladeTouches(forward,198,-14,2),false,'the visible inner curve leaves the opposite side clear');
+  assert.equal(bladeTouches(reverse,198,14,2),false,'the reversed curve keeps its opposite side clear');
+});
+test('enemy sword-wave collision follows the projectile blade and excludes its grip',()=>{
+  const shot={kind:'sabreWave',sourceType:'duelist',x:0,y:0,vx:100,vy:0};
+  const pose=shotBladePose(shot);
+  assert.equal(bladeTouches(pose,60,0,1),true,'the blade tip travels with the sword wave');
+  assert.equal(bladeTouches(pose,10,0,1),true,'the central blade travels with the sword wave');
+  assert.equal(bladeTouches(pose,-25,0,1),false,'the projectile origin behind its blade stays clear');
+});
+test('swordsaint uses the blade presence and reach from the rendered frame',()=>{
+  const hit=viewTime=>{
+    const a=new EnemyArena(()=>0),p={...player(),y:-205,enemyView:{t:viewTime,x:0,y:-205,r:25}};
+    a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+    const e=a.spawn(p,'swordsaint',1000,{x:0,y:0});
+    const sword={sw_w:50,sw_h:130,sw_r:12};
+    Object.assign(e,{angle:0,sword,phase:'slow',phaseUntil:2000,blade:{r:200,dir:1}});
+    a.recordPoses(1000);
+    e.sword={...sword,sw_r:130};
+    a.recordPoses(1040);
+    e.phase='rushWindup';
+    return a.step([p],1050).some(d=>d.source==='swordsaint:blade');
+  };
+  assert.equal(hit(1020),false,'the earlier blade did not reach the player');
+  assert.equal(hit(1040),true,'the rendered blade still reaches the player during a live windup');
+  assert.equal(hit(1050),false,'the windup blade is harmless');
 });
 
 test('red spit and boomerangs survive a blade with or without reflection',()=>{
@@ -644,9 +691,9 @@ test('poison puddle applies lingering poisonUntil and DoT damage after stepping 
   assert.equal(a.step([p],3050).length,0);
 });
 test('sword poses hit enemies where the player saw them (view-time rewind)',()=>{
-  const make=()=>{
+  const make=(liveX=300)=>{
     const arena=new EnemyArena(()=>0);const p=player();const e=arena.spawn(p,'stalker');
-    e.x=300;e.y=-90;e.hp=1000;e.hpmax=1000;
+    e.x=liveX;e.y=-90;e.hp=1000;e.hpmax=1000;
     arena.posHistory=[{t:1100,pos:new Map([[e.id,{x:0,y:-90}]])},{t:1250,pos:new Map([[e.id,{x:300,y:-90}]])}];
     return {arena,p};
   };
@@ -657,6 +704,8 @@ test('sword poses hit enemies where the player saw them (view-time rewind)',()=>
   assert.equal(arena.attack({...p,poses:[{...pose,vt:1250}]},1300).hits.length,0,'later view: enemy already gone');
   ({arena,p}=make());
   assert.equal(arena.attack({...p,poses:[{...pose,vt:1175}]},1300).hits.length,0,'interpolated halfway (x=150) misses');
+  ({arena,p}=make(0));
+  assert.equal(arena.attack({...p,poses:[{...pose,vt:1250}]},1300).hits.length,0,'live overlap does not replace the rendered position');
 });
 test('the arc between two attack packets is swept',()=>{
   const arena=new EnemyArena(()=>0);const p=player();const e=arena.spawn(p,'stalker');

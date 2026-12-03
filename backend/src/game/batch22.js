@@ -176,6 +176,20 @@ const methods={
           this.playerCorrections.push({id,dx:ux*go,dy:uy*go,dvx:0,dvy:0});
         }
       }
+      if (own.turretGate&&sk.liveTurrets&&sk.liveTurrets.length) {
+        const v=V.turretGate,live=sk.liveTurrets.filter(t=>t.until>now),reach=v.enterRadius+(p.r||25);
+        // A turret arms once the player has stepped off it, so placing one underfoot never warps.
+        for (const t of live) if (near(t,p)>reach+20) t.gateArmed=true;
+        const from=moving&&live.length>1&&now>=(sk.icd.turretGate||0)&&live.find(t=>t.gateArmed&&near(t,p)<reach);
+        if (from) {
+          const to=live[(live.indexOf(from)+1)%live.length],lim=rules.worldLimit(this.mode)-40,d=near(to,from)||1;
+          const land={x:clampTo(to.x+m.dx*(reach+10),lim),y:clampTo(to.y+m.dy*(reach+10),lim)};
+          sk.icd.turretGate=now+v.intervalMs;to.gateArmed=false;from.gateArmed=false;
+          zone(this,id,'turretGate',from.x,from.y,now,base(),{shape:'line',angle:Math.atan2(to.y-from.y,to.x-from.x),len:d,w:v.width,power:v.power,once:true,tag:'turretWarp'});
+          this.reward(id).hits.push({id:`gate-${++this.sequence}`,x:from.x,y:from.y,toX:land.x,toY:land.y,damage:0,burst:'turretGate'});
+          this.playerCorrections.push({id,dx:land.x-p.x,dy:land.y-p.y,dvx:0,dvy:0});
+        }
+      }
       if (own.floorDrawing) this.drawLoop(p,id,sk,m,now,base);
       for (const z of this.zones) {
         if (z.owner!==id||now>=z.until||z.used) continue;

@@ -20,7 +20,7 @@ http.createServer((req,res)=>{
   const send=(code,body,type='application/json')=>{res.writeHead(code,{'Content-Type':type+'; charset=utf-8'});res.end(body);};
   if(req.method==='GET'&&req.url==='/') return send(200,fs.readFileSync(PAGE),'text/html');
   // Canvas helpers shared with the game and the Lab, served as plain scripts.
-  if(req.method==='GET'&&['/skillZoneFx.js','/reverseAfterimage.js','/codexPreview.js'].includes(req.url))
+  if(req.method==='GET'&&['/skillZoneFx.js','/reverseAfterimage.js','/ghostTrailFx.js','/codexPreview.js'].includes(req.url))
     return send(200,fs.readFileSync(path.join(__dirname,'../../frontend/src',req.url)),'application/javascript');
   if(req.method==='GET'&&req.url==='/api/items') return send(200,JSON.stringify({items:catalog(),feedback:load()}));
   if(req.method==='POST'&&req.url==='/api/feedback'){

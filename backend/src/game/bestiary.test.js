@@ -51,26 +51,39 @@ test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>
   a.step([p],200);
   assert.equal(a.enemies.filter(e=>e.type==='swordsaint').length,1);
 });
-test('lancer fires a separate spear, hides its held weapon, and hits along the flight path',()=>{
+test('lancer starts its long-range attack, sidesteps, and throws a fast long-lived spear',()=>{
   const a=quiet(),p=player();
-  const e=a.spawn(p,'lancer',1000,{x:200,y:0});e.nextAttack=0;
+  const e=a.spawn(p,'lancer',1000,{x:379,y:0});e.nextAttack=0;
+  const attackStart={x:e.x,y:e.y},startDist=Math.hypot(e.x-p.x,e.y-p.y);
   a.step([p],1050);
   assert.equal(e.phase,'dash');assert.equal(e.unarmed,true);
-  const before={x:e.x,y:e.y},startDist=Math.hypot(e.x-p.x,e.y-p.y);
-  assert.ok(Math.hypot(e.dashToX-p.x,e.dashToY-p.y)>=Math.max(startDist,240)-1,'sidestep never closes in on the target');
-  assert.ok(Math.hypot(e.dashToX-e.x,e.dashToY-e.y)<160,'sidestep is a short reposition, not a long dash');
+  assert.ok(startDist>280&&startDist<=380,'attack starts beyond the old range and at the new limit');
+  assert.ok(Math.hypot(e.dashToX-p.x,e.dashToY-p.y)>=320-1,'dash destination stays outside preferred range');
+  const deltaX=e.dashToX-attackStart.x,deltaY=e.dashToY-attackStart.y;
+  assert.ok(Math.abs(Math.hypot(deltaX,deltaY)-190)<12,'sidestep follows the broad sideways arc');
+  assert.ok(Math.abs(Math.hypot(e.vx,e.vy)-620)<1e-8,'dash uses the intended speed');
   assert.equal(a.step([p],1200).length,0,'approach dash deals no early damage');
-  assert.ok(Math.hypot(e.x-before.x,e.y-before.y)>0,'lancer moves during the approach dash');
-  a.step([p],1450);
+  const dashEndAt=Math.ceil(e.phaseUntil/50)*50;
+  a.step([p],dashEndAt);
   assert.equal(e.phase,'windup');
   const h=a.hazards.find(h=>h.sourceId===e.id);
   assert.equal(h.kind,'line');assert.equal(h.bar,true);assert.equal(h.damage,0);
-  assert.equal(a.step([p],1650).length,0,'warning deals no early damage');
-  a.step([p],1950);
+  assert.equal(h.length,(e.r+10)+576,'warning covers spear origin plus its flight distance');
+  const launchAt=Math.ceil(h.armAt/50)*50;
+  for(let now=dashEndAt+50;now<launchAt;now+=50){
+    const hits=a.step([p],now);
+    if(now===launchAt-50) assert.equal(hits.length,0,'warning deals no early damage');
+  }
+  // The aim is locked at windup start; move far down that line before release.
+  p.x=h.x+Math.cos(h.angle)*512;p.y=h.y+Math.sin(h.angle)*512;
+  a.step([p],launchAt);
   const spear=a.projectiles.find(s=>s.kind==='spear');
-  assert.ok(spear&&spear.pierce);assert.ok(Math.abs(Math.hypot(spear.vx,spear.vy)-720)<1e-8);
-  p.x=spear.x;p.y=spear.y; // Walk into the already flying spear.
-  const hits=a.step([p],2000);
+  assert.ok(spear&&spear.pierce);
+  assert.ok(Math.abs(Math.hypot(spear.vx,spear.vy)-960)<1e-8);
+  assert.equal(spear.until,launchAt+600,'spear remains active for 600ms');
+  assert.ok(Math.hypot(spear.x-p.x,spear.y-p.y)>720*.45+spear.r+p.r,'target is beyond the old throw reach');
+  let hits=[];
+  for(let now=launchAt+50;now<=launchAt+550;now+=50) hits.push(...a.step([p],now));
   assert.ok(hits.some(d=>d.source==='lancer'&&d.amount===14));
 });
 test('elite and big drops visibly rise one tier without changing XP',()=>{

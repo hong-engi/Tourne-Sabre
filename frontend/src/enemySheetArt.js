@@ -87,7 +87,7 @@ export const enemySheetArt={
   splitter: {url:splitterUrl,frames:3,duration:420,mode:'loop'},
   mite: {url:miteUrl,frames:3,duration:330,mode:'loop'},
   shellback: {url:shellbackUrl,frames:3,duration:390,mode:'loop'},
-  lancer: {url:lancerUrl,frames:3,duration:420,mode:'loop'},
+  lancer: {url:lancerUrl,frames:4,duration:960,mode:'loop'},
   sickler: {url:sicklerUrl,frames:3,duration:360,mode:'loop'},
   flea: {url:fleaUrl,frames:3,duration:270,mode:'once'},
   shroom: {url:shroomUrl,frames:3,duration:540,mode:'loop'},

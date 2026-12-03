@@ -338,6 +338,12 @@ export function applyBookResult(player,result,now){
   if(f.dawn){b.buffs.push({speed:V.secondDawn.speed,until:now+f.dawn});b.cleanseUntil=Math.max(b.cleanseUntil,now+1000);}
   if(f.garden&&Number.isFinite(f.garden.x))b.garden={x:f.garden.x,y:f.garden.y,r:f.garden.r,rate:f.garden.rate||V.timeGarden.rate,until:now+f.garden.ms};
   if(f.dance)b.danceUntil=now+f.dance;
+  if(f.parryAuto){
+    const at=now-(f.parryAuto.age||0),spec=specFor('parryStance',player.augments);
+    s.cooldowns.parryStance=now+(f.parryAuto.ms||0);
+    s.castAt.parryStance=at;
+    s.until.parryStance=at+((spec&&spec.duration)||0);
+  }
   if(f.resetAll){
     for(const id of Object.keys(s.cooldowns))s.cooldowns[id]=0;
     for(const id of Object.keys(s.spellCooldowns))s.spellCooldowns[id]=0;
@@ -388,6 +394,8 @@ export function applyBookResult(player,result,now){
   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
   if(f.lunge)s.lungeUntil=now+f.lunge;
   if(f.thief)s.thiefUntil=now+f.thief;
+  if(f.aoeRelease)s.aoeStore=0;
+  if(f.aoeStore)s.aoeStore=f.aoeStore;
   if(f.soul&&mod.own.allSwords){
     const v=V.allSwords;
     s.soulSwords=(s.soulSwords||[]).filter(g=>g.until>now);

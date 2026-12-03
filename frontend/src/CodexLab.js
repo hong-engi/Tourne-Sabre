@@ -171,6 +171,32 @@ export function DescriptionEditor({item,onSave}){
       textareaRef.current.setSelectionRange(caret,caret);
     });
   };
+  const toggleBold=()=>{
+    const el=textareaRef.current;
+    if(!el)return;
+    const value=el.value;
+    let start=el.selectionStart,end=el.selectionEnd;
+    const open='{text=';
+    let inner,from,to;
+    const whole=/^\{text=([\s\S]*)\}$/.exec(value.slice(start,end));
+    if(whole){inner=whole[1];from=start;to=end;}
+    else if(value.slice(start-open.length,start)===open&&value[end]==='}'){inner=value.slice(start,end);from=start-open.length;to=end+1;}
+    let next,selStart,selEnd;
+    if(inner!==undefined){
+      next=value.slice(0,from)+inner+value.slice(to);
+      selStart=from;selEnd=from+inner.length;
+    }else{
+      const selected=value.slice(start,end);
+      next=value.slice(0,start)+open+selected+'}'+value.slice(end);
+      selStart=start+open.length;selEnd=selStart+selected.length;
+    }
+    setText(next);
+    requestAnimationFrame(()=>{
+      if(!textareaRef.current)return;
+      textareaRef.current.focus();
+      textareaRef.current.setSelectionRange(selStart,selEnd);
+    });
+  };
   if(!editing)return <p className="lab-summary codex-desc-edit" onClick={()=>setEditing(true)}><DescriptionText text={item.description}/></p>;
   return <div className="codex-desc-editor">
     <div className="codex-desc-toolbar" role="toolbar" aria-label="아이콘 삽입">
@@ -180,13 +206,15 @@ export function DescriptionEditor({item,onSave}){
         <span className="codex-desc-insert-label">{icon.label}</span>
       </button>)}
       <button type="button" className="codex-desc-insert desc-text-bold"
-        title="{text=강조}" onMouseDown={e=>e.preventDefault()} onClick={()=>insertToken({id:'text'})}>
+        title="{text=강조} (⌘B)" onMouseDown={e=>e.preventDefault()} onClick={()=>insertToken({id:'text'})}>
         <span className="codex-desc-insert-label">B 텍스트</span>
       </button>
     </div>
     <textarea ref={textareaRef} autoFocus value={text} aria-label="툴팁 설명" rows={4} onChange={e=>setText(e.target.value)}
       onBlur={e=>{if(document.activeElement!==e.target)save();}}
       onKeyDown={e=>{
+        // e.code, not e.key: with the Korean IME the B key reports 'ㅠ' and arrives mid-composition.
+        if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.code==='KeyB'){e.preventDefault();toggleBold();return;}
         if(e.nativeEvent.isComposing||e.keyCode===229)return;
         if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();save();}
         else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}
@@ -195,7 +223,7 @@ export function DescriptionEditor({item,onSave}){
       {text.trim()?<DescriptionText text={text}/>:<span className="codex-desc-preview-empty">설명을 입력하세요</span>}
     </div>
     <div className="codex-desc-actions">
-      <span className="codex-desc-hint">Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소</span>
+      <span className="codex-desc-hint">Enter 저장 · Shift+Enter 줄바꿈 · ⌘B 굵게 · Esc 취소</span>
       <button type="button" className="lab-ghost" onMouseDown={e=>e.preventDefault()} onClick={cancel}>취소</button>
       <button type="button" className="lab-ghost codex-desc-save" onMouseDown={e=>e.preventDefault()} onClick={save}>저장</button>
     </div>

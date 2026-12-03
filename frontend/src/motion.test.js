@@ -43,6 +43,7 @@ test('stampAt reports the server time of what is on screen',()=>{
   const m=new MotionBuffer(60);
   m.push([{id:'a',x:0,y:0}],1000,5000);
   m.push([{id:'a',x:10,y:0}],1050,5050);
+  m.push([{id:'a',x:0,y:0}],1080,5000);
   expect(m.stampAt(1085)).toBeCloseTo(5025);
   expect(m.stampAt(1200)).toBeCloseTo(5050+90);
 });

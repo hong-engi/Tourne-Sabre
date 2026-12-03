@@ -1,4 +1,4 @@
-const {PLAYER_BASE, levelForXp, stats, rollPickupXp, hpCap, worldLimit}=require('../../frontend/src/gameRules');
+const {PLAYER_BASE, levelForXp, stats, rollPickupXp, hpCap, worldLimit, AUGMENT_VALS}=require('../../frontend/src/gameRules');
 const pickupLimit = 3000;
 function getRandomId(){
     var letters = 'HONGENGIisworkingreallyhard'
@@ -187,7 +187,7 @@ class Player{
             const gained=next-this.lv;
             const previousMax=this.hpmax;
             this.lv=next;
-            const max=stats(this.lv,this.augments,false,this.mode==='pvp').hpmax;
+            const max=Math.round(stats(this.lv,this.augments,false,this.mode==='pvp').hpmax*(1+(this.smallWinStacks||0)*AUGMENT_VALS.smallWin.hp));
             if(this.hp>0){
                 const levelHeal=gained*Math.round(max*.1);
                 this.hp=Math.min(hpCap(max,this.augments),this.hp+Math.max(0,max-previousMax)+levelHeal);

@@ -73,6 +73,25 @@ test('MapState applies items:init and incremental items:patch in place', () => {
   expect(state.itemList[0]).toEqual({ _id: 'i1', x: 500, y: -300, color: '#AAAAFF', xp: 12, r: 9 });
 });
 
+test('player sync stamps the position with the timestamp used for drawing the frame', () => {
+  const state = new MapState();
+  const socket = createMockSocket();
+  state.attachSocket(socket);
+  state.applyArenaState({ t: 5000 }, 1000);
+  state.applyArenaState({ t: 5050 }, 1050);
+  state.sync(new Player('Hero'), 1085);
+  expect(socket.sent[0].payload.vt).toBe(5025);
+});
+
+test('delayed hazard packets preserve the countdown on the arena clock', () => {
+  const state = new MapState();
+  state.applyArenaState({ t: 5000, hazards: [{ id: 'h', armIn: 200 }] }, 1000);
+  state.applyArenaState({ t: 5050, hazards: [{ id: 'h', armIn: 150 }] }, 1170);
+  state.applyArenaState({ t: 5025, hazards: [] }, 1171);
+  expect(state.hazards.at).toBe(1050);
+  expect(state.hazards.list[0].armIn - (1170 - state.hazards.at)).toBe(30);
+});
+
 test('MapState streams player:sync and enemy:attack over WebSocket and preserves pending level-up HP', async () => {
   const state = new MapState();
   const socket = createMockSocket();

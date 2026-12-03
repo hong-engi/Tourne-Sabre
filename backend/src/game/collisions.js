@@ -1,4 +1,4 @@
-const {separateBodies,isRushing,isDashing,contactKnockback}=require('../../../frontend/src/bodyPhysics');
+const {separateBodies,isRushing,isDashing,contactKnockback,hasIntangibleBody}=require('../../../frontend/src/bodyPhysics');
 const {modifiers,AUGMENT_VALS:V}=require('../../../frontend/src/gameRules');
 // Player positions are owned by their client, which already slides around
 // enemies locally. The server therefore treats players as immovable: it only
@@ -29,7 +29,7 @@ class CollisionWorld{
       }
     }
     const bodies=[...living.map(p=>({id:String(p._id),kind:'player',source:p,x:p.x,y:p.y,r:p.r||25,fixed:true})),
-      ...enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:'enemy',type:e.type,phase:e.phase,source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
+      ...enemies.filter(e=>e.hp>0&&!hasIntangibleBody(e)).map(e=>({id:e.id,kind:'enemy',type:e.type,phase:e.phase,source:e,x:e.x,y:e.y,r:e.r,mass:e.mass??(e.type==='charger'?2.4:e.type==='stalker' ? .65 : 1)}))];
     const ignore=(a,b)=>(a.kind!==b.kind&&(a.kind==='enemy'?a:b).source.passThrough)||(a.kind==='enemy'&&b.kind==='enemy'&&(isRushing(a)||isRushing(b)||a.source.type==='segment'||b.source.type==='segment'));
     const contactGaps=new Map();
     let maxGap=0;

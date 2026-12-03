@@ -8,7 +8,7 @@ const ORIGINAL={
   reverse:{classicReverse:true,spin:[-20/3,300],fx:[]}, giant:{length:[1.6,3000],fx:[]}, accel:{spin:[1.5,3000],fx:[]},
   thrust:{fx:[L({len:230,w:40})]}, dash:{move:{kind:'dash',dist:320,ms:260},fx:[{t:'hit',shape:'cone',at:'dest',len:150,spread:1.6}]},
   twinBlade:{twin:true,fx:[]}, turret:{turret:true,fx:[]}, boomerang:{fx:[L({len:300,w:50}),L({len:300,w:50,delay:450})]},
-  slam:{fx:[O({r:260,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'dash',dist:210,ms:180},fx:[{t:'hit',shape:'line',at:'origin',len:250,w:110,power:0}]}, ghost:{speed:[1.45,6000],phase:6000,fx:[]},
+  slam:{fx:[O({r:260,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'dash',dist:210,ms:180},fx:[{t:'hit',shape:'line',at:'origin',len:250,w:110,power:0}]}, ghost:{speed:[1.45,6000],phase:6000,ghostTrail:true,fx:[]},
   heal:{fx:[{t:'heal'}]}, barrier:{fx:[{t:'shield'}]}, exhaust:{fx:[O({r:200,power:0,status:{slow:[.4,3000]}})]},
   smite:{fx:[{t:'hit',shape:'circle',at:'nearest',r:60}]}, ignite:{fire:true,fx:[]},
 };

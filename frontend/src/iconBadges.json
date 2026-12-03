@@ -43,7 +43,7 @@
       }
     ]
   },
-  "def": {
+  "guard": {
     "cut": "M9 7h1v6H9z",
     "layers": [
       {
@@ -57,6 +57,14 @@
       {
         "fill": "#d4b886",
         "d": "M11 6h1v1H11zM8 7h2v1H8zM9 8h1v5H9z"
+      }
+    ]
+  },
+  "def": {
+    "layers": [
+      {
+        "fill": "#ff3b4e",
+        "d": "M7 6h2v1H7zM6 7h4v1H6zM6 8h4v1H6zM7 9h2v1H7z"
       }
     ]
   },

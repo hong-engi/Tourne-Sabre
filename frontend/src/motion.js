@@ -8,13 +8,15 @@
 // grows with the delivery jitter measured over the last few seconds, so a
 // connection that stalls for ~150ms every second still plays smoothly.
 const JITTER_WINDOW=4000; // ms of arrivals that set the clock offset and delay
-const MAX_DELAY=200;      // keeps shots/contact readable; server rewinds 450ms
+const MAX_DELAY=200;
 const ADAPT_RATE=.06;     // delay/offset may drift 6% of real time (barely visible)
 export class MotionBuffer {
   constructor(delay=120){this.minDelay=delay;this.delay=delay;this.frames=[];this.arrivals=[];this.offset=undefined;this.lastNow=undefined;}
   clear(){this.frames=[];this.arrivals=[];this.offset=undefined;this.delay=this.minDelay;this.lastNow=undefined;}
   // time: local performance.now() on arrival; stamp: server time it describes.
   push(rows,time,stamp){
+    const stamped=Number.isFinite(stamp),last=this.frames[this.frames.length-1];
+    if(stamped&&Number.isFinite(last?.stamp)&&stamp<=last.stamp)return;
     const copied=new Array(rows.length);
     const byId=new Map();
     for(let i=0;i<rows.length;i++){
@@ -22,14 +24,10 @@ export class MotionBuffer {
       copied[i]=copy;
       byId.set(copy.id||copy._id,copy);
     }
-    const stamped=Number.isFinite(stamp);
     if(stamped){
       this.arrivals.push({time,lag:time-stamp,stamp});
       while(this.arrivals.length>1&&this.arrivals[0].time<time-JITTER_WINDOW)this.arrivals.shift();
       if(this.offset===undefined)this.offset=time-stamp;
-      // A stamp older than the newest one (reordered/stale) adds nothing.
-      const last=this.frames[this.frames.length-1];
-      if(last&&Number.isFinite(last.stamp)&&stamp<=last.stamp)return;
     }
     this.frames.push({rows:copied,byId,time,stamp:stamped?stamp:undefined});
     if(this.frames.length>24)this.frames.shift();

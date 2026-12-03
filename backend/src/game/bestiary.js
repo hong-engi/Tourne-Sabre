@@ -157,10 +157,10 @@ function slagHitsForge(e,now){
   if (e.type==='scrapCaptain') {e.staggerUntil=now+THEME_TUNING.scrapCaptain.batStaggerMs;A_cancel(e);return;}
   if (e.type==='scrapper') {e.staggerUntil=now+1200;e.vulnerableUntil=now+2200;A_cancel(e);return;}
   if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
-const LANCER_STEP=110;
 // Theme monsters added 2026-12-01 (normals for bosses 1, 2, 3, 6, 8 and elites
 // for bosses 1-2). Tests import these instead of repeating the numbers.
 const THEME_TUNING={
+  lancer:{range:380,keep:320,dashLength:190,dashSpeed:620,windup:450,speed:960,lifeMs:600},
   pendulum:{range:185,turn:1.6,windup:650,active:550,recover:950,cooldown:900,length:175,spread:150*DEG,damage:15},
   clockhand:{range:240,keep:215,windup:750,active:650,recover:1050,cooldown:1100,r:155,damage:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:750,thrustLength:340,thrustWidth:42,thrustMs:220,thrustDamage:24,thrustRecover:900,
@@ -208,37 +208,42 @@ const AI={
     else if(e.phase==='active'){e.vx=e.aimX*440*c.slow;e.vy=e.aimY*440*c.slow;}
     else stop(e);
   },
-  // 02 Lancer: keeps mid range, sidesteps briefly, then throws its spear down a locked line.
   lancer(A,e,c){
-    const now=c.now;
+    const T=THEME_TUNING.lancer,now=c.now,launchOffset=e.r+10;
     if (e.phase==='dash'&&now>=e.phaseUntil) {
-      e.x=e.dashToX;e.y=e.dashToY;stop(e);phase(e,'windup',450,now);aimAt(e,c);
-      e.targetId=String(c.p._id);
-      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:26,armAt:now+450,until:now+450,damage:0,telegraph:true,bar:true});
+      e.x=e.dashToX;e.y=e.dashToY;phase(e,'windup',T.windup,now);
+      const angle=Math.atan2(c.p.y-e.y,c.p.x-e.x);
+      aimAt(e,{nx:Math.cos(angle),ny:Math.sin(angle)});
+      const warning=A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle,width:26,armAt:e.phaseUntil,until:e.phaseUntil,damage:0,telegraph:true,bar:true});
+      // The spear travels the same distance for every body size.
+      warning.length=launchOffset+T.speed*T.lifeMs/1000;
     } else if (e.phase==='windup'&&now>=e.phaseUntil) {
-      A.addShot(e,{kind:'spear',x:e.x+e.aimX*(e.r+10),y:e.y+e.aimY*(e.r+10),vx:e.aimX*720,vy:e.aimY*720,r:13,damage:dmg(A,e,18,now),until:now+450,pierce:true});
+      A.addShot(e,{kind:'spear',x:e.x+e.aimX*launchOffset,y:e.y+e.aimY*launchOffset,vx:e.aimX*T.speed,vy:e.aimY*T.speed,r:13,damage:dmg(A,e,18,now),until:now+T.lifeMs,pierce:true});
       phase(e,'recover',850,now);
     } else if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+600*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
-    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<280)) {
-      // A short harmless sidestep before the throw: slide ~110px around the target on a
-      // random side, never closer than now (and at least 240 away), so it repositions
-      // instead of rushing at the player.
-      const edge=worldLimit(A.mode)-e.r,curA=Math.atan2(e.y-c.p.y,e.x-c.p.x),R=Math.max(c.dist,240);
-      const step=LANCER_STEP/R,first=A.random()<.5?1:-1;
-      let tx=e.x,ty=e.y;
+    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<T.range)) {
+      const edge=worldLimit(A.mode)-e.r,curA=Math.atan2(e.y-c.p.y,e.x-c.p.x),radius=Math.max(c.dist,T.keep);
+      const step=T.dashLength/radius,first=A.random()<.5?1:-1;
+      e.dashToX=e.x;e.dashToY=e.y;
+      let landingDist=c.dist;
       for (const side of [first,-first]) {
         const a=curA+side*step;
-        tx=clamp(c.p.x+Math.cos(a)*R,-edge,edge);ty=clamp(c.p.y+Math.sin(a)*R,-edge,edge);
-        if (Math.hypot(tx-c.p.x,ty-c.p.y)>=c.dist-1) break;
+        const x=clamp(c.p.x+Math.cos(a)*radius,-edge,edge),y=clamp(c.p.y+Math.sin(a)*radius,-edge,edge);
+        const dist=Math.hypot(x-c.p.x,y-c.p.y);
+        if (dist<radius-1&&dist<=landingDist) continue;
+        e.dashToX=x;e.dashToY=y;landingDist=dist;
+        if (dist>=radius-1) break;
       }
-      e.dashToX=tx;e.dashToY=ty;
-      const dx=e.dashToX-e.x,dy=e.dashToY-e.y,d=Math.hypot(dx,dy)||1;
-      const duration=Math.max(160,Math.min(300,d/480*1000));
-      e.vx=dx/duration*1000;e.vy=dy/duration*1000;phase(e,'dash',duration,now);
+      const distance=Math.hypot(e.dashToX-e.x,e.dashToY-e.y);
+      e.targetId=String(c.p._id);
+      phase(e,'dash',Math.max(160,distance/T.dashSpeed*1000),now);
     }
     e.unarmed=e.phase==='dash'||e.phase==='windup'||e.phase==='recover';
-    if (e.phase==='hunt') {keepRange(e,c,220,70,.4);aimAt(e,c);}
-    else if (e.phase!=='dash') stop(e);
+    if (e.phase==='hunt') {keepRange(e,c,T.keep,70,.4);aimAt(e,c);}
+    else if (e.phase==='dash') {
+      const seconds=Math.max(c.dt,(e.phaseUntil-now)/1000);
+      e.vx=(e.dashToX-e.x)/seconds;e.vy=(e.dashToY-e.y)/seconds;
+    } else stop(e);
   },
   // 03 Sickler: the sickle flies out, pierces, and zips back along the same line.
   sickler(A,e,c){
@@ -1017,7 +1022,7 @@ const AI={
             armAt:now+T.ringWindup,until:now+T.ringWindup+T.ringMs,damage:dmg(A,e,T.ringDamage,now),style:'saintSlam'});
         } else {
           A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+T.thrustWindup,until:now+T.thrustWindup+T.thrustMs,
-            damage:dmg(A,e,T.thrustDamage,now),bar:true,hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
+            damage:dmg(A,e,T.thrustDamage,now),bar:true,bladeArt:'clockJudge',hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
         }
       },
       strike:()=>{e.pattern=ring?0:1;}});
@@ -1213,10 +1218,10 @@ const AI={
       else if (e.phase==='fast') {
         // Follow fast reverse spin with Giant Sword Thrust.
         phase(e,'windup',750,now);aimAt(e,c);e.targetId=String(c.p._id);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+750,until:now+980,damage:dmg(A,e,T.thrustDamage,now),bar:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+750,until:now+750,telegraph:true,bar:true});
       }
       else if (e.phase==='windup') {
-        phase(e,'recover',1100*rest,now);
+        e.thrustStart=now;phase(e,'recover',1100*rest,now);
       }
       else if (e.phase==='waveWindup') {
         const {from,turn,fans}=e.waveCast;
@@ -1237,10 +1242,16 @@ const AI={
     }
     const spinning=['slow','fast','dash','reverseStrike'].includes(e.phase);
     const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1;
+    const sword=saintSword(e.waveCast?e.waveCast.fans.length===2:enraged);
+    const thrustAge=thrustRecover?now-(e.thrustStart??(e.phaseUntil-1100*rest)):Infinity;
+    const thrustStriking=thrustRecover&&thrustAge<=230;
     let targetR=spinning||e.phase==='reverse'?76:30;
     if(thrust)targetR=30+Math.max(0,1-(e.phaseUntil-now)/750)*45;
-    if(thrustRecover)targetR=30+285*Math.max(0,1-(now-(e.phaseUntil-1100*rest))/310);
-    targetR+=(saintSword(enraged).sw_h-155)/2;
+    targetR+=(sword.sw_h-155)/2;
+    if(thrustRecover){
+      const extension=Math.max(0,Math.min(thrustAge/90,(310-thrustAge)/220));
+      targetR+=Math.max(0,T.thrustLength-e.r-sword.sw_h/2-targetR)*extension;
+    }
     if(!e.waveCast)e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
     e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?T.spinSlow:e.phase==='fast'?T.spinFast:e.phase==='dash'?T.spinDash:e.phase==='reverse'?.6:1.2;
     // The slam's fans were aimed at the blades, so they hold still until it lands.
@@ -1259,7 +1270,8 @@ const AI={
       const turn=angleDiff(-e.facing-Math.PI/2,e.angle||0);
       e.angle=(e.angle||0)+turn*Math.min(1,c.dt*12);
     }else e.angle=(e.angle||0)+c.dt*e.angularVelocity;
-    e.sword=e.bladeAway?null:{...saintSword(e.waveCast?e.waveCast.fans.length===2:enraged),sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustRecover};
+    e.sword=e.bladeAway?null:{...sword,sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustStriking,
+      ...(thrustRecover?{backRadius:sword.sw_r}:{}),...(thrustStriking?{damage:T.thrustDamage}:{})};
     if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash'&&e.phase!=='rush') stop(e);
   },
   // 31 Forge cannon (BOSS2_FORGE_PLAN.md): anvil → spark fan → scrap shot in a

@@ -16,6 +16,7 @@ import bogrootUrl from './assets/pixel/bogroot.png';
 import saplingUrl from './assets/pixel/sapling.png';
 import {effectArt} from './effectArt';
 import {enemySheetArt} from './enemySheetArt';
+import {enemyWeaponArt} from './enemyWeaponArt';
 import {drawDebuffEffects} from './debuffFx';
 import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
@@ -36,7 +37,7 @@ import bannerUrl from './assets/pixel/banner.png';
 import bannerFlagUrl from './assets/pixel/banner-flag.png';
 import stalkerUrl from './assets/pixel/stalker.png';
 import houndUrl from './assets/pixel/hound.png';
-import swordsaintUrl from './assets/pixel/swordsaint.png';
+import swordsaintUrl from './assets/pixel/swordsaint-body.png';
 import crabUrl from './assets/pixel/crab.png';
 import forgeUrl from './assets/pixel/forge.png';
 import maestroUrl from './assets/pixel/maestro.png';
@@ -81,7 +82,6 @@ import thiefUrl from './assets/pixel/thief.png';
 import broodUrl from './assets/pixel/brood.png';
 import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
-import duelistSabreUrl from './assets/pixel/duelist-sabre.png';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_PICKUPS, getXpPickup} from './xpPickups';
 import floorUrl from './assets/pixel/floor.png';
@@ -122,15 +122,17 @@ import {HAZARD_FRAME_COUNTS,hazardFrame} from './hazardAnimation';
 import {createEnemySprite,NEW_ENEMY_ART} from './enemyArt';
 import {ENEMY_NAMES} from './enemyNames';
 import {LEVEL_UP_DURATION,drawLevelUpAura} from './levelUpEffect';
+import ghostTrailFx from './ghostTrailFx';
 // Share of a shroom's 450ms teleport during which it is invisible (gone from origin, not yet at arrival).
 const SHROOM_HIDE=.35;
 const {effectFrame}=require('./effectAnimation');
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
 const {hazardForces}=require('./hazardGeometry');
+const {weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose}=require('./enemyWeaponGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
-const {chargeTelegraph,modifiers,AUGMENT_VALS,PLAYER_BASE,SKILLS}=require('./gameRules');
+const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS}=require('./gameRules');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
   if(shot.owner!=='player')return null;
@@ -158,7 +160,7 @@ function drawGravityField(ctx,p,x,y,time,reduced){
   ctx.beginPath();ctx.arc(x,y,AUGMENT_VALS.gravity.radius,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.restore();
 }
-const {separateBodies}=require('./bodyPhysics');
+const {separateBodies,hasIntangibleBody}=require('./bodyPhysics');
 const {ringRadius}=require('./hazardGeometry');
 const {worldLimit}=require('./gameRules');
 const {bookVisuals}=require('./skillCasts');
@@ -167,10 +169,11 @@ const sprites = {};
 Object.entries({
   ...Object.fromEntries(Object.entries(effectArt).map(([key,spec])=>[key,spec.url])),
   ...Object.fromEntries(Object.entries(enemySheetArt).map(([key,spec])=>[`enemy-sheet:${key}`,spec.url])),
+  ...Object.fromEntries(Object.entries(enemyWeaponArt).map(([key,spec])=>[`enemy-weapon:${key}`,spec.url])),
   knight: knightUrl, knightWalk: knightWalkUrl, knightDirections: knightDirectionsUrl,
   knightCast: knightCastUrl, knightFall: knightFallUrl,
   knightDash: knightDashUrl, knightHurt: knightHurtUrl,
-  enemy: enemyUrl, sabre: sabreUrl, duelistSabre: duelistSabreUrl, turretBase: turretBaseUrl, floor: floorUrl,
+  enemy: enemyUrl, sabre: sabreUrl, turretBase: turretBaseUrl, floor: floorUrl,
   smith: smithUrl,
   bogroot: bogrootUrl,
   sapling: saplingUrl,
@@ -219,29 +222,6 @@ Object.entries({
   img.src = url;
   sprites[key] = img;
 });
-function buildSaintSabre(){
-  try{
-    const img=sprites.sabre,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
-    if(!w||!h||typeof document==='undefined')return;
-    const c=document.createElement('canvas');c.width=w;c.height=h;
-    const g=c.getContext('2d');if(!g)return;
-    g.drawImage(img,0,0);
-    const data=g.getImageData(0,0,w,h),px=data.data;
-    const ramp=[[42,20,66],[86,46,128],[140,88,196],[196,156,240],[236,220,255]];
-    for(let i=0;i<px.length;i+=4){
-      if(!px[i+3])continue;
-      const r=px[i],gg=px[i+1],bb=px[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);
-      // Every pixel, the gold guard included, goes onto the purple ramp so the
-      // whole sword reads as one colour; saturated guard pixels sit one step darker.
-      const t=Math.max(0,Math.min(ramp.length-1,Math.floor(mx/256*ramp.length)-(mx-mn>40?1:0)));
-      px[i]=ramp[t][0];px[i+1]=ramp[t][1];px[i+2]=ramp[t][2];
-    }
-    g.putImageData(data,0,0);
-    sprites.saintSabre=c;
-  }catch(err){/* no canvas (tests): fall back to the plain sabre */}
-}
-if(sprites.sabre&&sprites.sabre.complete&&sprites.sabre.naturalWidth)buildSaintSabre();
-else if(sprites.sabre)sprites.sabre.addEventListener?.('load',buildSaintSabre);
 // Enlarge the source pixel art once with nearest-neighbor sampling. Transform
 // those prepared sprites at display resolution so rotation does not re-sample
 // a tiny source or quantize the entire world onto a coarse pixel grid.
@@ -411,7 +391,7 @@ const NEON_TONES={
   bloodFuel:{color:'#ff1a3a',rim:'#ff4d63',alpha:1},
   bossBuff:{color:'#ffaa1a',rim:'#ffd36b',alpha:1},
 };
-const BLOOD_NEON=NEON_TONES.bloodFuel.color,IGNITE_NEON='#ff7a2a';
+const BLOOD_NEON=NEON_TONES.bloodFuel.color,IGNITE_NEON='#ff7a2a',AOE_NEON='#7fe8ff';
 function neonBody(ctx,key,tone,x,y,width,height,time,reduced,frame=0,frames=1){
   const t=NEON_TONES[tone];if(!t)return;
   const pulse=reduced?1:.8+.2*Math.sin(time/170);
@@ -423,6 +403,8 @@ function neonBody(ctx,key,tone,x,y,width,height,time,reduced,frame=0,frames=1){
 const TAU = Math.PI * 2;
 let effects = [];
 let lastPlayer = null;
+// The drawn knight, so an absorbed area flies into where the hero is now.
+let absorbAnchor = null;
 let renderPlayers=[];
 let renderEnemies=[];
 let renderEnemyById = new Map();
@@ -452,6 +434,7 @@ export function resetEffects() {
   effects = [];
   trails.clear();
   lastPlayer = null;
+  absorbAnchor = null;
   enemyHealth.clear();
   seenShieldBreaks.clear();
   recentRecoilByTarget.clear();
@@ -483,6 +466,54 @@ function drawNova(ctx,x,y,t,seed){
       for(let k=1;k<=5;k++){const d=len*k/5,j=k<5?Math.sin(seed*13+i*7+k*3.1)*.16:0;ctx.lineTo(x+Math.cos(a+j)*d,y+Math.sin(a+j)*d);}
       ctx.stroke();
     }
+  }
+  ctx.restore();
+}
+const AOE_ABSORB_MS=560,AOE_RELEASE_MS=620;
+const mixRgb=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(',');
+const AOE_ENEMY=[255,92,72],AOE_HERO=[127,232,255];
+// 광역 흡수: the enemy's burst circle flashes, then collapses and flies into the
+// knight while its color turns from enemy red to the player's ice blue.
+function drawAoeAbsorb(ctx,x,y,tx,ty,r,t,seed,reduced){
+  const hold=.28,f=t<hold?0:Math.min(1,(t-hold)/(1-hold)),pull=f*f*(3-2*f);
+  const cx=x+(tx-x)*pull,cy=y+(ty-y)*pull,rad=Math.max(4,r*(1-pull)*(t<hold?1-.12*t/hold:1));
+  const rgb=mixRgb(AOE_ENEMY,AOE_HERO,Math.min(1,t/.55));
+  ctx.save();
+  const fill=ctx.createRadialGradient(cx,cy,rad*.2,cx,cy,rad);
+  fill.addColorStop(0,`rgba(${rgb},${.05+.25*pull})`);fill.addColorStop(1,`rgba(${rgb},${.28*(1-pull*.5)})`);
+  circle(ctx,cx,cy,rad,fill);
+  circle(ctx,cx,cy,rad,null,`rgba(${rgb},${.95})`,2.5+2*(1-pull));
+  if(!reduced){
+    ctx.lineCap='round';
+    for(let i=0;i<12;i++){
+      const a=seed+i/12*TAU,lag=(i%3)*.06,p=Math.max(0,Math.min(1,(t-hold*.6-lag)/(1-hold*.6-lag))),e=p*p;
+      if(p<=0||p>=1)continue;
+      const ox=x+Math.cos(a)*r,oy=y+Math.sin(a)*r,bend=Math.sin(p*Math.PI)*r*.35;
+      const px=ox+(tx-ox)*e-Math.sin(a)*bend,py=oy+(ty-oy)*e+Math.cos(a)*bend;
+      const qx=ox+(tx-ox)*Math.max(0,e-.18)-Math.sin(a)*bend*.8,qy=oy+(ty-oy)*Math.max(0,e-.18)+Math.cos(a)*bend*.8;
+      ctx.strokeStyle=`rgba(${mixRgb(AOE_ENEMY,AOE_HERO,p)},${.9*(1-p*.4)})`;ctx.lineWidth=3*(1-p)+1;
+      ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(px,py);ctx.stroke();
+    }
+  }
+  if(t>.82){const k=(t-.82)/.18;circle(ctx,tx,ty,14+22*k,null,`rgba(220,250,255,${1-k})`,3*(1-k)+1);}
+  ctx.restore();
+}
+// Release: the same circle bursts at the struck enemy, bomber-style blast art
+// recolored to the player's ice blue, with a solid edge at the exact radius.
+function drawAoeRelease(ctx,x,y,r,elapsed,seed,reduced){
+  const t=elapsed/AOE_RELEASE_MS,grow=1-(1-Math.min(1,t/.3))**3,fade=1-t,rad=r*(.2+.8*grow);
+  ctx.save();
+  if(t<.16){const k=1-t/.16;circle(ctx,x,y,r*.35*(1+.6*(1-k)),`rgba(255,255,255,${.85*k})`);}
+  const glow=ctx.createRadialGradient(x,y,rad*.25,x,y,rad);
+  glow.addColorStop(0,`rgba(${AOE_HERO.join(',')},${.1*fade})`);glow.addColorStop(1,`rgba(${AOE_HERO.join(',')},${.38*fade})`);
+  circle(ctx,x,y,rad,glow);
+  ctx.save();ctx.filter='hue-rotate(175deg) saturate(1.3) brightness(1.3)';
+  paintProcessedEffect(ctx,'bombExplosion',x,y,r*2,elapsed*480/AOE_RELEASE_MS,{left:AOE_RELEASE_MS-elapsed,reduced});
+  ctx.restore();
+  circle(ctx,x,y,rad,null,`rgba(225,250,255,${fade})`,4*fade+1);
+  if(!reduced&&t<.5){
+    const k=1-t/.5;ctx.strokeStyle=`rgba(${AOE_HERO.join(',')},${k})`;ctx.lineWidth=2.5*k+.5;ctx.lineCap='round';
+    for(let i=0;i<10;i++){const a=seed+i/10*TAU;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*rad*.55,y+Math.sin(a)*rad*.55);ctx.lineTo(x+Math.cos(a)*rad*1.08,y+Math.sin(a)*rad*1.08);ctx.stroke();}
   }
   ctx.restore();
 }
@@ -580,37 +611,30 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
 // The glow is static, so it stays on with reduced motion.
 function currentSabre(p,paint){
-  const color=p.combatState?.bloodFuel?BLOOD_NEON:p.combatState?.ignite?IGNITE_NEON:null;
+  const color=p.combatState?.bloodFuel?BLOOD_NEON:p.combatState?.ignite?IGNITE_NEON:p.combatState?.aoeStore?AOE_NEON:null;
   if(!color)return paint;
   return (ctx,w,h,radius)=>{
     ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;
     paint(ctx,w,h,radius);paint(ctx,w,h,radius);ctx.restore();
   };
 }
-// sprite() keeps the art's proportions, so a thin, long enemy blade would be
-// drawn shorter than its hitbox. Past the art's natural length, stretch only
-// the straight blade rows (5-30 of the 50-row sabre) and keep tip and hilt.
-const SABRE_BLADE_ROWS=[5,31];
-function paintLongBlade(ctx,key,w,h,radius){
-  const img=sprites[key],sw=img&&(img.naturalWidth||img.width),sh=img&&(img.naturalHeight||img.height);
-  const s=sw?w/sw:0;
-  if(!sw||!sh||img.complete===false||h<=sh*s+.5){sprite(ctx,key,-w/2,-radius-h/2,w,h);return;}
-  const filter=typeof ctx.filter==='string'&&ctx.filter!=='none'?ctx.filter:'';
-  const prepared=getPreparedSprite(ctx,key,w,sh*s,filter);
-  if(!prepared)return;
-  const [a,b]=SABRE_BLADE_ROWS,k=prepared.height/sh,top=-radius-h/2,tipH=a*s,hiltH=(sh-b)*s;
+function paintEnemyWeapon(ctx,type,w,h,radius){
+  const key=`enemy-weapon:${type}`;
+  const width=weaponSpriteWidth(type,w,h);
+  const prepared=getPreparedSprite(ctx,key,width,h,'');
   ctx.save();
-  if(filter)ctx.filter='none';
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(prepared,0,0,prepared.width,a*k,-w/2,top,w,tipH);
-  ctx.drawImage(prepared,0,a*k,prepared.width,(b-a)*k,-w/2,top+tipH,w,h-tipH-hiltH);
-  ctx.drawImage(prepared,0,b*k,prepared.width,(sh-b)*k,-w/2,top+h-hiltH,w,hiltH);
+  if(prepared){
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(prepared,-width/2,-radius-h/2,width,h);
+  }else{
+    ctx.fillStyle=`rgb(${enemyWeaponArt[type].tint||'223,149,111'})`;
+    for(const [x,y,bw,bh] of localBladeRects(type,w,h,radius))ctx.fillRect(x,y,bw,bh);
+  }
   ctx.restore();
 }
-const paintSaintSabre=(ctx,w,h,radius)=>paintLongBlade(ctx,sprites.saintSabre?'saintSabre':'sabre',w,h,radius);
-const paintEnemySabre=(ctx,w,h,radius)=>paintLongBlade(ctx,'sabre',w,h,radius);
-const paintDuelistSabre=(ctx,w,h,radius)=>sprite(ctx,'duelistSabre',-w/2,-radius-h/2,w,h);
-const DUELIST_SABRE_RGB='179,110,109';
+const paintSaintSword=(ctx,w,h,radius)=>paintEnemyWeapon(ctx,'swordsaint',w,h,radius);
+const paintSpinnerSword=(ctx,w,h,radius)=>paintEnemyWeapon(ctx,'spinner',w,h,radius);
+const SPINNER_BLADE=[54,22,61];
 function paintOrb(ctx,w,h,radius,time,reduced){
   if(time!=null&&paintProcessedEffect(ctx,'guardianOrbCore',0,-radius,w*1.35,time,{reduced}))return;
   if(paintProcessedEffect(ctx,'guardianOrb',0,-radius,w*1.35))return;
@@ -633,11 +657,11 @@ const paintSpaceShield=paintBladeArt('spaceDefenseShield');
 const paintShieldSatellite=paintBladeArt('shieldSatellite',{round:true});
 const paintShuriken=paintBladeArt('shurikenBlade',{round:true});
 const paintNunchuck=paintBladeArt('nunchuckBlade');
-function blade(ctx,p,time,reduced){
+function blade(ctx,p,time,reduced,paintOverride){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
   const rps=p.combatState?.rps;
-  const paint=rps===0?paintHammer:rps===1?paintGreatsword:p.longBlade?paintEnemySabre:paintSabre;
+  const paint=paintOverride||(rps===0?paintHammer:rps===1?paintGreatsword:paintSabre);
   const paintCurrent=currentSabre(p,paint);
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
@@ -842,7 +866,31 @@ function knightPose(direction, time, walking) {
   }
   return {key:'knight'};
 }
-function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyBody}={}) {
+const ghostTrails = new WeakMap();
+function drawGhostTrail(ctx, player, active, x, y, time, reduced) {
+  if (reduced) { ghostTrails.delete(player); return; }
+  let trail = ghostTrails.get(player);
+  if (active && !trail?.active) {
+    trail = {active: true, points: []};
+    ghostTrails.set(player, trail);
+  }
+  if (!trail) return;
+  trail.active = active;
+  const {points} = trail, pos = player.pos;
+  while (points.length && time - points[0].t >= ghostTrailFx.lifetime) points.shift();
+  if (active) {
+    const last = points[points.length - 1];
+    const distance = last ? Math.hypot(pos.x - last.x, pos.y - last.y) : Infinity;
+    if (distance > 110) points.length = 0;
+    if (distance >= 4) points.push({x: pos.x, y: pos.y, t: time});
+  } else if (!points.length) {
+    ghostTrails.delete(player);
+  }
+  ghostTrailFx.draw(ctx, points, time, x - pos.x, y - pos.y, player.r * .55);
+}
+function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyBody, bladePaint}={}) {
+  const ghost=own&&p.combatState?.ghost;
+  if(own)drawGhostTrail(ctx,p,ghost,x,y,time,reduced);
   ctx.save(); ctx.translate(x, y);
   const recoil=effects.find(fx=>fx.targetId===p.id&&['impact','kill'].includes(fx.type)&&time-fx.born<150);
   if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
@@ -881,12 +929,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   const bossBuff=own?(p.bossBuffUntil||0)>sNow:!!p.bossBuff;
   const poisoned=debuffs?.poison>statusTime||(!debuffs&&(p.poisonUntil>sNow||!!p.poisoned));
   const burning=debuffs?.burn>statusTime;
-  const ghost=own&&p.combatState?.ghost;
   const slowImmune=stealthed||ghost||(own&&(p.skills?.spellUntil?.ghost>time||p.skills?.synRunnersHighUntil>time));
-  // 유체화 leaves a soft blue trail of body silhouettes along the path it moved.
-  if(own){ctx.save();ctx.translate(-p.pos.x,-p.pos.y);
-    silhouetteTrail(ctx,`ghost:${p.id}`,!!ghost,p.pos,body,width,height,{x:0,y:0},time,reduced,{ms:420,colors:['#8fe6ff'],alpha:.4,minGap:6});
-    ctx.restore();}
   if(stealthed)ctx.globalAlpha*=.42;
   else if(ghost)ctx.globalAlpha=.5;
   if(p.combatState?.top>0)skillZoneFx.topAura(ctx,p.r,p.combatState.top,p.sw_angle,reduced);
@@ -944,8 +987,8 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     ctx.font='bold 11px monospace, sans-serif';ctx.fillStyle='#9ff3ff';ctx.textAlign='center';
     ctx.fillText(`은신 ${leftSec}s`,0,-height/2-12);
   }
-  else if(!own){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx, p, time, reduced);ctx.restore();}
-  else blade(ctx, p, time, reduced);
+  else if(!own&&!bladePaint){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx, p, time, reduced);ctx.restore();}
+  else blade(ctx, p, time, reduced, bladePaint);
   drawDebuffEffects(ctx,debuffs,statusTime,time,reduced,{
     top:hasMark?Math.min(-height/2-12,-p.r-34):-height/2-12,feet:height/2-2,side:width/2+8,
     fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune,vulnerable,
@@ -1092,6 +1135,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(raw.impactAge!=null)z.impactAge=raw.impactAge+elapsed;
     if(z.left<0)continue;
+    if(z.skill==='aoeAbsorb')continue;
     if(z.renderOnly&&z.moving){z.x+=(z.vx||0)*elapsed;z.y+=(z.vy||0)*elapsed;}
     if(z.follow){
       // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
@@ -1445,7 +1489,7 @@ function drawHazardAccents(ctx,h,radius,reduced){
 }
 
 function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
-  const elapsed=Math.max(0,time-(source.at||time));
+  const elapsed=Math.max(0,time-(source.at??time));
   for(const raw of source.list||[]){
     const h={...raw,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(h.left<0)continue;
@@ -1453,9 +1497,25 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     const reach=(h.length||0)+(h.r||0)+Math.max(h.from||0,h.to||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const tint=HAZARD_TINT[h.style]||'255,120,80',warning=h.armIn>0;
+    const bladeType=bladeHazardType(h);
     const saintSlam=h.style==='saintSlam';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
+    if(!warning&&bladeType){
+      const progress=Math.max(0,Math.min(1,-h.armIn/Math.max(1,h.left-h.armIn)));
+      const blade=hazardBladePose(h,progress);
+      const ghosts=!reduced&&h.kind==='cone'?3:0;
+      for(let k=ghosts;k>=0;k--){
+        const angle=blade.heading+(blade.mirrored?1:-1)*k*.16;
+        if(k>0&&Math.abs(angle-h.angle)>h.spread/2)continue;
+        ctx.save();ctx.globalAlpha*=k?.22/k:1;
+        ctx.rotate(angle+Math.PI/2);
+        if(blade.mirrored)ctx.scale(-1,1);
+        paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);
+        ctx.restore();
+      }
+      ctx.restore();continue;
+    }
     if(!warning&&h.art&&drawHazardArt(ctx,h,reduced)){
       ctx.restore();continue;
     }
@@ -1569,48 +1629,13 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     }else if(h.kind==='cone'&&h.sweep){
       const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
       const a0=h.angle-h.spread/2,a1=h.angle+h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
-      const slashTint=h.redSabre?DUELIST_SABRE_RGB:tint;
       hazardShape(ctx,h,radius);
-      ctx.fillStyle=`rgba(${slashTint},.08)`;ctx.fill();
-      ctx.strokeStyle=`rgba(${slashTint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
-      if(h.redSabre){
-        // The swing itself is the effect: a red enemy sword sweeping the cone
-        // with a few fading afterimages and no trailing arc line.
-        const dir=h.sweepReverse?-1:1;
-        for(let k=reduced?0:3;k>=0;k--){
-          const at=cur-dir*k*.16;
-          if(at<a0-.01||at>a1+.01)continue;
-          ctx.save();ctx.globalAlpha*=k?.22/k:1;
-          ctx.rotate(at+Math.PI/2);
-          ctx.translate(0,-h.length);
-          ctx.scale(44/18,h.length*.8/50);
-          sprite(ctx,'duelistSabre',-9,0,18,50);
-          ctx.restore();
-        }
-      }else{
-        ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
-        ctx.fillStyle=`rgba(${slashTint},.45)`;ctx.fill();
-        ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
-        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
-      }
-    }else if(h.kind==='line'&&h.redSabre){
-      const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
-      const fade=Math.min(1,h.left/160);
-      ctx.save();
-      ctx.globalAlpha*=fade;
-      ctx.rotate(h.angle);
-      const reach=h.length*Math.min(1,f*1.3);
-      const grad=ctx.createLinearGradient(0,0,reach,0);
-      grad.addColorStop(0,`rgba(${DUELIST_SABRE_RGB},.08)`);
-      grad.addColorStop(1,`rgba(${DUELIST_SABRE_RGB},.48)`);
-      ctx.fillStyle=grad;ctx.fillRect(0,-h.width/2,reach,h.width);
-      ctx.strokeStyle='rgba(216,155,147,.75)';ctx.lineWidth=1.5;ctx.strokeRect(0,-h.width/2,h.length,h.width);
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha*=fade;
-      ctx.rotate(h.angle+Math.PI/2);
-      paintDuelistSabre(ctx,32,110,40+f*Math.max(0,h.length-85));
-      ctx.restore();
+      ctx.fillStyle=`rgba(${tint},.08)`;ctx.fill();
+      ctx.strokeStyle=`rgba(${tint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
+      ctx.fillStyle=`rgba(${tint},.45)`;ctx.fill();
+      ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
     }else if(h.style==='fire'&&h.kind==='cone'){
       const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
       const rad=h.length,halfSp=h.spread*.5;
@@ -1749,14 +1774,9 @@ const PROJECTILE_ART = {
   slag: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
-const SABRE_TURN_MS=260;
 function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
-  let direction=Math.atan2(shot.vy||0,shot.vx||0)+Math.PI/2;
-  // The server reverses a returning wave in one tick; spin the blade through the turn instead of snapping it.
-  if(shot.turnAt!=null&&!reduced){
-    const k=(time-shot.turnAt)/SABRE_TURN_MS;
-    if(k>=0&&k<1)direction-=Math.PI*(1-k)**3;
-  }
+  const blade=shotBladePose(shot);
+  const direction=(blade?.heading??Math.atan2(shot.vy||0,shot.vx||0))+Math.PI/2;
   const r=shot.r||8, mine=shot.owner==='player';
   if(shot.kind==='guardianOrb'){
     ctx.save();ctx.translate(x,y);ctx.rotate(direction);
@@ -1776,20 +1796,18 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   const art=animated?animatedArt:baseArt;
   const image=sprites[art];
   const ready=image?.complete&&image.naturalWidth>0;
-  const sabreWave=shot.kind==='sabreWave';
-  const duelistWave=sabreWave&&!isSwordsaintWave(shot);
-  if(shot.kind==='spear'||sabreWave||ready){
+  if(shot.kind==='spear'||blade||ready){
     ctx.save();
     ctx.translate(x,y);
     const spinning=shot.kind==='wheel'||shot.kind==='sickle'||shot.kind==='slag';
     ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
-    if(mine||sabreWave){
-      const glow=sabreWave?(duelistWave?`rgb(${DUELIST_SABRE_RGB})`:'#c49cf0'):'#ffe4a4';
+    if(mine||blade){
+      const glow=blade?`rgb(${enemyWeaponArt[blade.type].tint})`:'#ffe4a4';
       ctx.shadowColor=mine&&tint?tint:glow;
       ctx.shadowBlur=reduced?0:8;
     }
     if(shot.kind==='spear'){const scale=shot.sizeScale||1;sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale);}
-    else if(sabreWave){(duelistWave?paintDuelistSabre:paintSaintSabre)(ctx,48,124,0);}
+    else if(blade){paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);}
     else {
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11*(shot.sizeScale||1):1);
       const frame=animated?effectFrame(spec,time-(shot.firstSeenAt??0),{reduced}):0;
@@ -1857,9 +1875,9 @@ function enemySheetPose(e,art,time,reduced,statusTime){
     else if(e.phase==='windup')frame=0;
     else frame=2;
   }else if(art==='lancer'){
-    // The three cells differ only in cloak folds; cycling them reads as a flapping flag,
-    // so the pose changes only on the sidestep and the throw.
-    frame=e.phase==='dash'?1:e.phase==='windup'?2:0;
+    if(!reduced&&e.phase==='hunt'&&Math.hypot(e.vx||0,e.vy||0)>8){
+      frame=effectFrame(spec,time+offset);
+    }
   }else if(art==='duelist'){
     const dirX=Number.isFinite(e.aimX)?e.aimX:Math.abs(e.vx||0)>1?e.vx:Math.cos(e.facing||0);
     if(e.phase==='dash')frame=dirX<0?2:0;
@@ -1893,15 +1911,13 @@ function drawBossRing(ctx,me,size,time,reduced,ring){
 // Swordsaint gap-close rush: sandevistan-style afterimages, a short trail of
 // body silhouettes cycling cyan → magenta → lime that fade within 0.5s.
 const RUSH_TRAIL_MS=520,RUSH_COLORS=['#5ef2ff','#ff5ee8','#a6ff6e'];
-// Body-silhouette afterimages shared by the swordsaint rush and the player's
-// 유체화: while `active`, sample the actor's world position; each sample fades out.
 const silhouetteTrails=new Map();
-function silhouetteTrail(ctx,key,active,pos,pose,drawW,drawH,origin,time,reduced,{ms,colors,alpha,minGap=0}){
+function silhouetteTrail(ctx,key,active,pos,pose,drawW,drawH,origin,time,reduced,{ms,colors,alpha}){
   let trail=silhouetteTrails.get(key);
   if(active){
     if(!trail)silhouetteTrails.set(key,trail=[]);
     const last=trail[trail.length-1];
-    if(!last||(time-last.t>=28&&Math.hypot(pos.x-last.x,pos.y-last.y)>=minGap))trail.push({x:pos.x,y:pos.y,t:time,pose});
+    if(!last||time-last.t>=28)trail.push({x:pos.x,y:pos.y,t:time,pose});
   }
   if(!trail)return;
   while(trail.length&&time-trail[0].t>ms)trail.shift();
@@ -1924,22 +1940,6 @@ function drawRushTrail(ctx,e,me,size,time,reduced){
   const drawn=enemySpriteExtent('swordsaint',e.r);
   silhouetteTrail(ctx,e.id,e.phase==='rush',e,{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
     {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
-}
-function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
-  const marks=[];
-  if(e.sealLeft>0)marks.push(['bloodSealAnimation',32,e.sealAt!=null?statusTime-e.sealAt:210,'bloodSeal']);
-  if(e.electrifiedUntil>statusTime)marks.push(['electrifiedMark',24,time]);
-  if(e.magnetizedLeft>0)marks.push(['magnetMark',25,time]);
-  if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
-  if(e.infightingLeft>0)marks.push(['infightingMark',25,time]);
-  if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
-  for(let i=0;i<marks.length;i++){
-    const [key,extent,age,fallback]=marks[i],mx=x+(i-(marks.length-1)/2)*23,my=y-e.r-15;
-    if(!paintProcessedEffect(ctx,key,mx,my,extent,age,{reduced})&&fallback){
-      paintProcessedEffect(ctx,fallback,mx,my,extent);
-    }
-  }
-  return marks.length>0;
 }
 // 변칙 개체 (server `variant`): a sprite tint plus particles drawn on the body,
 // never a ring around it (docs/EFFECT_DESIGN.md).
@@ -2119,6 +2119,22 @@ function drawVariantFront(ctx,e,drawn,time,reduced){
     default:
   }
 }
+function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
+  const marks=[];
+  if(e.sealLeft>0)marks.push(['bloodSealAnimation',32,e.sealAt!=null?statusTime-e.sealAt:210,'bloodSeal']);
+  if(e.electrifiedUntil>statusTime)marks.push(['electrifiedMark',24,time]);
+  if(e.magnetizedLeft>0)marks.push(['magnetMark',25,time]);
+  if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
+  if(e.infightingLeft>0)marks.push(['infightingMark',25,time]);
+  if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
+  for(let i=0;i<marks.length;i++){
+    const [key,extent,age,fallback]=marks[i],mx=x+(i-(marks.length-1)/2)*23,my=y-e.r-15;
+    if(!paintProcessedEffect(ctx,key,mx,my,extent,age,{reduced})&&fallback){
+      paintProcessedEffect(ctx,fallback,mx,my,extent);
+    }
+  }
+  return marks.length>0;
+}
 function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   const e = enemyPose(raw, time);
   if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced);
@@ -2130,7 +2146,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   const art = enemyArtKey(e);
   const bodyPose=enemySheetPose(e,art,time,reduced,debuffNow);
   if (e.type === 'spinner'&&!e.snowmanLeft) {
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},longBlade:true,sw_angle:e.angle,sw_r:e.spinBlade?e.spinBlade[0]:54,sw_w:e.spinBlade?e.spinBlade[1]:22,sw_h:e.spinBlade?e.spinBlade[2]:PLAYER_BASE.swLength}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose});
+    const [sw_r,sw_w,sw_h]=e.spinBlade||SPINNER_BLADE;
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose,bladePaint:paintSpinnerSword});
     return;
   }
   enemySprites();
@@ -2227,6 +2244,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     ctx.restore();
   }
   ctx.save(); ctx.translate(x,y);
+  if(e.variant)drawVariantBack(ctx,e,time,reduced);
   const lane=chargeTelegraph(e);
   // Windup only: red arrow to the endpoint. The charge itself draws no lane (the arrow already showed it).
   if(lane && lane.length>.5 && e.phase==='windup'){
@@ -2244,7 +2262,6 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     ctx.save();ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
     circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.65)',2);
     ctx.restore();
-  if(e.variant)drawVariantBack(ctx,e,time,reduced);
   }
   if(e.type==='spitter'&&e.phase==='aim'){
     const lineLen=Math.hypot(size.width,size.height)+200;
@@ -2265,9 +2282,12 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     ctx.translate(0,e.type==='flea'?-leapArc*78:e.type==='swordsaint'?-leapArc*75:-6);
   }
   if(e.sword){
-    const paint=e.type==='swordsaint'?paintSaintSabre:paintEnemySabre;
-    trailed(ctx,e.id,e.angle,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paint);
-    if(e.sword.dual)trailed(ctx,`${e.id}:2`,e.angle+Math.PI,e.r+e.sword.sw_r,e.sword.sw_w,e.sword.sw_h,time,reduced,{length:140,alpha:.25},paint);
+    const blade=orbitalBladePose(e.type,e,e.sword);
+    trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced,{length:140,alpha:.25},paintSaintSword);
+    if(e.sword.dual){
+      const back=orbitalBladePose(e.type,e,e.sword,Math.PI);
+      trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced,{length:140,alpha:.25},paintSaintSword);
+    }
   }
   if(e.type==='gatekeeper'&&e.role==='guard'){
     const g=ctx.createRadialGradient(0,0,e.r*.45,0,0,e.r+12);
@@ -2375,6 +2395,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   else if(debuffs?.frozen>debuffNow)ctx.filter='sepia(.65) saturate(2) hue-rotate(150deg) brightness(1.15)';
   else if(burning)ctx.filter='sepia(1) saturate(3) hue-rotate(-20deg) brightness(1.1)';
   else if(debuffs?.exhaust>debuffNow||(!debuffs&&e.exhausted))ctx.filter='grayscale(.7) brightness(.8)';
+  else if(VARIANT_FILTER[e.variant])ctx.filter=VARIANT_FILTER[e.variant];
+  if(e.hiddenLeft>0)ctx.globalAlpha*=.2;
   const drawn=enemySpriteExtent(art,e.r);
   const snowman=e.snowmanLeft>0&&paintProcessedEffect(ctx,'snowmanRoll',0,0,drawn*2,time,{reduced});
   if(!snowman&&e.type==='drum'){
@@ -2388,6 +2410,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
       const {key,frame,frames}=bodyPose||{key:sprites[art]?art:'enemy'};
       const bodyX=-drawn-(key==='duelist'?drawn*.22:0);
       if(burning)neonBody(ctx,key,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced,frame,frames);
+      if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,reduced);
       sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
     }
     if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){
@@ -2395,11 +2418,10 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
       spriteSilhouette(ctx,bodyPose?.key||'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff',bodyPose?.frame,bodyPose?.frames);
       ctx.restore();
     }
-  else if(VARIANT_FILTER[e.variant])ctx.filter=VARIANT_FILTER[e.variant];
-  if(e.hiddenLeft>0)ctx.globalAlpha*=.2;
     if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.12,-drawn*.68,drawn*1.22,drawn*1.22);
   }
   ctx.restore();ctx.globalAlpha=1;
+  if(e.variant)drawVariantFront(ctx,e,drawn,time,reduced);
   if(e.superconductContactLeft>0){
     const duration=effectArt.elementalReaction.duration;
     paintProcessedEffect(ctx,'elementalReaction',0,0,e.r*2.5,duration-e.superconductContactLeft,{group:2,reduced});
@@ -2410,7 +2432,6 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
     const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
-      if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,reduced);
     ctx.fillStyle = '#071018'; ctx.fillRect(-w/2,barY,w,5);
     ctx.fillStyle = e.tier==='elite'?'#e6c87f':(e.part&&e.type!=='decoy')?'#9aa7b8':HEALTH_COLORS[e.type] || '#b99adc'; ctx.fillRect(-w/2,barY,w*Math.max(0,e.hp/e.hpmax),5);
     if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,-w/2,barY,w,5,time,reduced);
@@ -2421,7 +2442,6 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now()) {
     }
   }
   ctx.restore();
-  if(e.variant)drawVariantFront(ctx,e,drawn,time,reduced);
 }
 function nameplate(ctx, p, own, x, y) {
   if(p.type || String(p.id || p._id || '').startsWith('ai-'))return;
@@ -2446,6 +2466,11 @@ function feedback(ctx,camera,width,height,time,reduced){
       critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],slam:['gatekeeperSlam',520,500],burn:['localFlame',36,300],blink:['blinkRift',72,360]};
     const art=fxArt[fx.type];
     if(art&&elapsed<art[2])paintProcessedEffect(ctx,art[0],x,y,art[1],elapsed,{left:art[2]-elapsed,reduced});
+    if(fx.type==='aoeAbsorb'&&elapsed<AOE_ABSORB_MS){
+      const anchor=absorbAnchor||{x:fx.toX,y:fx.toY};
+      ctx.save();ctx.globalAlpha=1;drawAoeAbsorb(ctx,x,y,width/2+anchor.x-camera.x,height/2+anchor.y-camera.y,fx.r||60,elapsed/AOE_ABSORB_MS,fx.seed,reduced);ctx.restore();
+    }
+    if(fx.type==='aoeRelease'&&elapsed<AOE_RELEASE_MS){ctx.save();ctx.globalAlpha=1;drawAoeRelease(ctx,x,y,fx.r||60,elapsed,fx.seed,reduced);ctx.restore();}
     const deflect=fx.type==='deflect'&&elapsed<effectArt.deflectImpact.duration
       &&paintProcessedEffect(ctx,'deflectImpact',x,y,46,elapsed,{angle:fx.seed,reduced});
     if(fx.type==='heal'&&elapsed<400){
@@ -2585,6 +2610,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     if (lastPlayer && lastPlayer.id === me.id && me.hp < lastPlayer.hp) addEffect('hurt',{...me.pos,id:me.id},`−${Math.ceil(lastPlayer.hp-me.hp)}`,time);
     if(lastPlayer && !lastPlayer.reviveUsed && me.reviveUsed)addEffect('level',me.pos,'불사');
     lastPlayer = {id: me.id, hp: me.hp,reviveUsed:me.reviveUsed};
+    absorbAnchor = me.pos;
     map.itemList.forEach(item => {
       const x = width / 2 + item.x - me.pos.x, y = height / 2 + item.y - me.pos.y;
       if (x > -30 && x < width + 30 && y > -30 && y < height + 30) crystal(ctx, x, y, item.xp, time, reduced, item._id);
@@ -2761,7 +2787,7 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
     const visual=[{id:me.id,x:mx,y:my,r:me.r,fixed:true}];
     for(let i=0;i<renderEnemies.length;i++){
       const e=renderEnemies[i];
-      if(e.hp>0&&!e.passThrough&&Math.abs(e.x-mx)<=halfW&&Math.abs(e.y-my)<=halfH)visual.push(e);
+      if(e.hp>0&&!e.passThrough&&!hasIntangibleBody(e)&&Math.abs(e.x-mx)<=halfW&&Math.abs(e.y-my)<=halfH)visual.push(e);
     }
     for(let i=0;i<renderPlayers.length;i++){
       const p=renderPlayers[i];
@@ -2912,7 +2938,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
   const type=info.type;
   const art=enemyArtKey({type});
   if(!sprites[art]&&type!=='spinner'){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
-  const needed=type==='spinner'?[sprites.enemy,sprites.sabre]:[sprites[art]||sprites.enemy];
+  const needed=[sprites[art]||sprites.enemy,sprites[`enemy-weapon:${type}`]];
   needed.push(sprites[`enemy-sheet:${art}`]);
   if(onReady){
     for(const img of needed){
@@ -2920,7 +2946,7 @@ export function drawLabPortrait(ctx,info,size,onReady){
     }
   }
   const r=info.r||24;
-  const extent=type==='spinner'?Math.max(r*2,r+54+PLAYER_BASE.swLength/2):enemySpriteExtent(art,r)*1.35;
+  const extent=type==='spinner'?Math.max(r*2,r+SPINNER_BLADE[0]+SPINNER_BLADE[2]/2):enemySpriteExtent(art,r)*1.35;
   const zoom=Math.min(1.35,Math.max(.38,(Math.min(size.width,size.height)*.36)/Math.max(16,extent)));
   const world={width:size.width/zoom,height:size.height/zoom};
   const me={id:'lab-portrait',pos:{x:0,y:0}};

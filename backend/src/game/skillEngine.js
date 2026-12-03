@@ -13,6 +13,8 @@ const def=id=>ALL.find(s=>s.id===id);
 const QUIET_PHASES=new Set(['hunt','recover','stunned','rest','cooled','exposed','open','closed','slow']);
 const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
 const NOT_SUMMON=new Set(['segment','decoy','balloonPart','drum']);
+// Bosses that leave killable summons or parts (고립 유도 stacks on them; the rest get a flat bonus).
+const SUMMON_BOSSES=new Set(['rootcrown','forge','stormray','maestro','crab']);
 const SUMMON_SKILLS=new Set(['turret','allyConvert','miniBossFriend','copyPaste','dogWalk','bombCourier','scarecrowParty','hornetNest','giantCactus','wispEscort','trojanHorse','decoy','tauntFlag','turretBlast','turretSlam','turretLink','turretWell','orb','orbVolley']);
 const FIRE_DAMAGE_SOURCES=new Set(['ignite','emberBloom','dashFlame','dragonBreath','frictionHeat','heatLeft','phoenix','xW08','reignite','soulFlame','igniteBurst','igniteFusion','meteorFall','meteorSlam','synSolarPillar','fireworkBlade']);
 const isSummonZone=z=>!!(z&&(SUMMON_SKILLS.has(z.skill)||(z.source&&/^turret-\d+/.test(z.source))));
@@ -61,7 +63,7 @@ const methods={
   },
   skillBase(player,mod,sk,now){
     let mult=1;
-    for (const b of sk.buffs) if (b.until>now) mult+=b.dmg;
+    for (const b of sk.buffs) if (b.until>now&&!(b.from>now)) mult+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===String(player._id)&&now<z.until&&near(z,player)<z.r) mult+=z.banner;
     if (mod.own.healToHarm&&now<(sk.harmUntil||0)) mult*=V.healToHarm.damage;
     if (mod.own.savedMana&&(now%V.savedMana.cycleMs)>=V.savedMana.lockMs) mult*=V.savedMana.damage;
@@ -76,6 +78,7 @@ const methods={
   // ----- casting -----
   castSkill(player,state,mod,burst,now,scale=1,ownerSk=null){
     const id=String(player._id),sk=this.sk(state),kit=kitFor(player),spellId=burst.id;
+    if (spellId==='parryStance'&&!burst.auto&&!burst.copy&&!burst.source) return;
     if (typeof spellId!=='string'||(!kit.includes(spellId)&&sk.rouletteNow!==spellId&&!this.batch28Allow(sk,spellId,now))) return;
     const d=def(spellId);if (!d) return;
     if (![burst.x,burst.y,burst.dx,burst.dy].every(Number.isFinite)) return;
@@ -422,7 +425,7 @@ const methods={
     }
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
-    if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};}
+    if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};sk.iaidoChargeUntil=now+def('iaido').duration;}
     if (skill==='crossScar'&&mod.own.critRhythmCross) sk.crossCritUntil=now+V.critRhythmCross.buffMs;
     if (spec&&spec.blades) {sk.activeUntil=sk.activeUntil||{};sk.activeUntil[skill]=now+spec.blades.ms;}
     if (skill==='giant') {sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giant=now+mod.giantDuration;}
@@ -480,11 +483,11 @@ const methods={
     if (skill==='turret') {
       const turretPos=own.throwTurret&&ctx.origin?ctx.origin:ctx.pos;
       const endless=own.endlessTurret||own.turretLegion;
-      const dur=endless?3600000:(def('turret').duration+(mod.turretTwin?V.turretTwin.durationMs:0))*(own.turretRebellion?V.turretRebellion.durationScale:1);
+      const dur=endless?3600000:(def('turret').duration+(mod.turretTwin?V.turretTwin.durationMs:0)+(own.turretGate?V.turretGate.durationMs:0))*(own.turretRebellion?V.turretRebellion.durationScale:1);
       const list=sk.liveTurrets||(sk.liveTurrets=[]);
       const t={id:ctx.burst.turretId||`turret-s-${++this.sequence}`,x:turretPos.x,y:turretPos.y,born:now,seenAt:now,until:now+dur,nextSlamAt:now+V.turretSlam.intervalMs};
       list.push(t);
-      const maxT=1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0);
+      const maxT=1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0)+(own.turretGate?V.turretGate.max-1:0);
       while (list.length>maxT) this.onTurretRemoved(player,id,sk,mod,list.shift(),now);
     }
     this.batch23Tail(ctx,skill);
@@ -915,7 +918,9 @@ const methods={
     if (!player||!sk) return false;
     const mod=modifiers(player.augments);
     const inWindow=!!sk.bash&&now<sk.bash.until&&mod.own.bodyBash;
-    const king=!inWindow&&mod.own.bodyBashKing&&Math.hypot(player.intentVx||0,player.intentVy||0)>V.bodyBashKing.minSpeed;
+    // The client's damped top speed is 4 frames of acceleration (×0.8 damping), in px per second.
+    const topSpeed=PLAYER_BASE.moveAccel*4*30*(mod.movement||1);
+    const king=!inWindow&&mod.own.bodyBashKing&&Math.hypot(player.intentVx||0,player.intentVy||0)>=topSpeed*V.bodyBashKing.speedRatio;
     if (!inWindow&&!king) return false;
     const e=this.enemies.find(x=>x.id===event.sourceId);
     const v=inWindow?V.bodyBash:V.bodyBashKing,seen=king&&e?(e.kingBash||(e.kingBash={})):null;
@@ -1426,6 +1431,10 @@ const methods={
     for (const p of players) {
       const id=String(p._id),state=this.attackState.get(id);if (!state||!state.sk) continue;
       const sk=state.sk,mod=modifiers(p.augments);
+      if (mod.own.parryShotReflect) {
+        const s=this.projectiles.find(s=>s.owner==='enemy'&&s.until>now&&Math.hypot(s.x-p.x,s.y-p.y)<=V.parryShotReflect.radius+(s.r||8));
+        if (s) this.batch26AutoParry(p,id,state,sk,mod,now,{sourceId:s.sourceId});
+      }
       for (const g of sk.shots) {
         if (now>=g.until||g.left<=0) continue;
         for (const s of this.projectiles) {
@@ -1741,6 +1750,7 @@ const methods={
       if (!p||!state||ev.spread) {out.push(ev);continue;}
       const sk=this.sk(state),mod=modifiers(p.augments),own=mod.own,id=String(ev.id),h=H(p);
       let amount=ev.amount;
+      if (this.absorbArea(p,id,sk,own,ev,now)) continue;
       if (this.batch18Incoming(p,id,sk,mod,amount,now)) continue;
       if (this.batch19Incoming(p,id,sk,mod,amount,now)) continue;
       if (this.batch22Incoming(p,id,sk,mod,amount,now)) continue;
@@ -1763,6 +1773,7 @@ const methods={
         this.reflectBarrier(p,id,sk,mod,ev,amount,now);
         continue;
       }
+      if (amount>0) this.batch26AutoParry(p,id,state,sk,mod,now,ev);
       // During the opening half-second, every received attack produces a counter.
       if (sk.parry&&now<sk.parry.until) {
         sk.parryAt=now;
@@ -1814,6 +1825,7 @@ const methods={
             born:now,armAt:land,nextAt:land,ticksLeft:1,until:land+200,power:V.thornCloak.power,base,hitIds:new Set(),aug:true});
       }
       if (own.toughen&&now<(sk.toughUntil||0)) dr=1-(1-dr)*V.toughen.taken;
+      if (own.iaidoFocus&&now<(sk.iaidoChargeUntil||0)) dr=1-(1-dr)*(1-V.iaidoFocus.damageCut);
       if (own.brinkRoar&&now<(sk.roarUntil||0)) dr=1-(1-dr)*(1-V.brinkRoar.damageCut);
       if (mod.brink&&(p.hp||0)<=h*V.brink.hpBelow) dr=1-(1-dr)*V.brink.taken;
       if (own.heavySteps&&p.skillState&&p.skillState.giant) dr=1-(1-dr)*(1-V.heavySteps.damageCut);
@@ -1952,12 +1964,30 @@ const methods={
   },
   // ----- per-attack bookkeeping -----
   // Extra multiplier and side effects for one sword strike. Returns the factor.
+  // 광역 흡수: swallow an enemy area burst and keep only its circle for the next sword hit.
+  absorbArea(p,id,sk,own,ev,now){
+    if (!own.aoeAbsorb||!ev.aoe||!(ev.amount>0)||now<(sk.aoeAbsorbAt||0)) return false;
+    const r=Math.round(ev.aoe.r);
+    sk.aoeAbsorbAt=now+V.aoeAbsorb.cooldownMs;
+    sk.aoeStore={r};
+    sk.flags.aoeStore=r;
+    this.reward(id).hits.push({id:`absorb-${++this.sequence}`,x:ev.aoe.x,y:ev.aoe.y,r,toX:p.x,toY:p.y,damage:0,burst:'aoeAbsorb'});
+    return true;
+  },
+  releaseArea(id,sk,e,now){
+    const {r}=sk.aoeStore;
+    sk.aoeStore=null;
+    sk.flags.aoeRelease=1;
+    this.boom(id,'aoeAbsorb',{x:e.x,y:e.y},r,V.aoeAbsorb.power,now,{noDemoScale:true});
+    this.reward(id).hits.push({id:`release-${++this.sequence}`,x:e.x,y:e.y,r,damage:0,burst:'aoeRelease'});
+  },
   strikeHooks(player,state,mod,e,ctx){
     const sk=this.sk(state),own=mod.own,now=ctx.now,id=String(player._id);
     let factor=1;
-    for (const b of sk.buffs) if (b.until>now) factor+=b.dmg;
+    for (const b of sk.buffs) if (b.until>now&&!(b.from>now)) factor+=b.dmg;
     for (const z of this.zones) if (z.banner&&z.owner===id&&now<z.until&&near(z,player)<z.r) factor+=z.banner;
     const sks=ctx.skill;
+    if (ctx.sword&&sk.aoeStore) this.releaseArea(id,sk,e,now);
     if (ctx.sword&&own.weaponThief) {
       if (e.tier&&now>=(e.thiefAt||0)) {e.thiefAt=now+V.weaponThief.cooldownMs;sk.stolenUntil=now+V.weaponThief.durationMs;sk.flags.thief=V.weaponThief.durationMs;}
       if (ctx.main&&now<(sk.stolenUntil||0)) factor*=V.weaponThief.damage;
@@ -2112,7 +2142,8 @@ const methods={
     const kills=result.kills||0;
     if (kills&&own.smallWin) {
       sk.kills+=kills;
-      while (sk.kills>=V.smallWin.kills) {sk.kills-=V.smallWin.kills;heal+=Math.round(V.smallWin.heal*h*mod.healScale);}
+      // Growth lives on the player so progression.syncSync folds it into hpmax.
+      while (sk.kills>=V.smallWin.kills) {sk.kills-=V.smallWin.kills;player.smallWinStacks=(player.smallWinStacks||0)+1;}
     }
     if (kills&&own.luckySeven) {
       sk.luckyKills=(sk.luckyKills||0)+kills;
@@ -2126,6 +2157,7 @@ const methods={
     if (sk.shieldSrc&&!(player.shield>0)&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;
     if (own.healToHarm&&nonVampHeal>0) sk.harmUntil=now+V.healToHarm.durationMs;
     if (heal+nonVampExtra>0&&own.dawnForge) sk.forge=Math.min(V.dawnForge.cap*this.skillBase(player,mod,sk,now),(sk.forge||0)+(heal+nonVampExtra)*V.dawnForge.gain);
+    this.batch26ParrySync(sk,now);
     const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,flags:sk.flags,
       ...(own.miniShield&&sk.mini?{mini:{up:sk.mini.back.map(t=>now>=t),a:now/1000*V.miniShield.turnSpeed%(Math.PI*2)}}:{}),...(wardOn(own)?{ward:!!sk.wardReady}:{})};
     if (sk.immortalSelfHeal>0) {sk.immortalWaveHeal=(sk.immortalWaveHeal||0)+sk.immortalSelfHeal;sk.immortalSelfHeal=0;}
@@ -2150,9 +2182,9 @@ const methods={
     if (own.chargeSnipe&&this.dashWindup(e)) amount*=1+V.chargeSnipe.damage;
     // 분신 간파: the decoys share the masker's health bar, so each live decoy's 25% lands on that bar.
     if (own.cloneSight) amount*=1+V.cloneSight.power*this.enemies.filter(o=>o.parentId===e.id&&o.type==='decoy'&&o.hp>0).length;
-    if (own.isolation&&e.isolate) {
-      const n=(e.isolate[credit]||[]).filter(t=>t>now).length;
-      if (n) amount*=1+Math.min(V.isolation.max,n*V.isolation.damage);
+    if (own.isolation&&e.tier==='boss') {
+      if (!SUMMON_BOSSES.has(e.type)) amount*=1+V.isolation.solo;
+      else if (e.isolate&&e.isolate[credit]) amount*=1+e.isolate[credit]*V.isolation.damage;
     }
     if (own.hazardReversal&&this.onHazard(attacker,now)) amount*=1+V.hazardReversal.damage;
     if (own.chaosAmp) amount*=1+Math.min(V.chaosAmp.max,this.statusKinds(e,now)*V.chaosAmp.per);
@@ -2348,9 +2380,8 @@ const methods={
     if (!killer||!modifiers(killer.augments).own.isolation) return;
     const boss=this.summonerBoss(e);
     if (!boss) return;
-    const v=V.isolation,map=boss.isolate||(boss.isolate={}),list=(map[credit]||[]).filter(t=>t>now);
-    list.push(now+v.durationMs);
-    map[credit]=list.slice(-Math.ceil(v.max/v.damage));
+    const map=boss.isolate||(boss.isolate={});
+    map[credit]=(map[credit]||0)+1;
   },
   // 보스 전리품: one heal orb and a few crystals at the boss.
   bossLootStage(e,credit,now){

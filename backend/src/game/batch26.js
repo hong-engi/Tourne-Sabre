@@ -46,11 +46,40 @@ const methods={
     }
     if (own.satelliteThrow&&SKILL_IDS.has(skill)) this.batch26Satellite(ctx);
   },
-  // 절대 패링: parrying a telegraphed attack cancels it, hurts and stuns its owner.
+  // 받아치기 has no key: while it is off cooldown, the first hit taken sets it off.
+  batch26AutoParry(p,id,state,sk,mod,now,ev){
+    if (p.hp<=0||p.choosingAugment||!(p.loadout||[]).includes('parryStance')) return false;
+    if ((sk.parry&&now<sk.parry.until)||sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)) return false;
+    if (!this.noCooldown&&now<(sk.parryReadyAt||0)) return false;
+    const a=Number.isFinite(p.sw_angle)?p.sw_angle:0;
+    sk.parryTrigger=ev||null;
+    this.castSkill(p,state,mod,{id:'parryStance',kind:'cast',auto:true,x:p.x,y:p.y,ox:p.x,oy:p.y,dx:-Math.sin(a),dy:-Math.cos(a)},now);
+    sk.parryTrigger=null;
+    if (sk.parryCast!==now) return false;
+    const spec=rules.specFor('parryStance',p.augments);
+    sk.parryReadyAt=now+((spec&&spec.cooldown)||9000)*mod.hasteCooldown;
+    sk.parryAutoAt=now;
+    return true;
+  },
+  // The server owns 받아치기's timeline, so cooldown refunds sent to the client also move it here.
+  batch26ParrySync(sk,now){
+    if (!(sk.parryReadyAt>now)&&!sk.parryAutoAt) return;
+    if (sk.flags.resetAll) sk.parryReadyAt=0;
+    for (const r of sk.refunds) {
+      if (r.id!=='parryStance'&&!r.allSkills) continue;
+      const left=Math.max(0,(sk.parryReadyAt||0)-now);
+      sk.parryReadyAt=now+Math.max(0,left-(r.ms||left*(r.pct||0)));
+    }
+    if (sk.parryAutoAt) {
+      sk.flags.parryAuto={ms:Math.max(0,Math.round((sk.parryReadyAt||0)-now)),age:Math.max(0,now-sk.parryAutoAt)};
+      sk.parryAutoAt=0;
+    }
+  },
+  // 절대 패링: a boss or elite attack that sets 받아치기 off is cut short; its owner is hurt and stunned.
   batch26Absolute(ctx){
-    const {player,id,sk,now}=ctx,v=V.parryAbsolute;
-    const t=this.enemies.filter(e=>foe(e)&&near(e,player)<v.range+(e.r||0)&&(e.phase==='windup'||this.hazards.some(h=>h.sourceId===e.id&&h.armAt>now)))
-      .sort((a,b)=>near(a,player)-near(b,player))[0];
+    const {player,id,sk,now}=ctx,v=V.parryAbsolute,ev=sk.parryTrigger;
+    const src=ev&&this.byId(ev.sourceId);
+    const t=src&&foe(src)&&(src.tier==='boss'||src.tier==='elite')?src:null;
     if (!t) return;
     this.cancelHazards(t.id,()=>true);
     this.cancelDash(t,now);
@@ -76,7 +105,7 @@ const methods={
   batch26Parry(p,id,sk,mod,pr,now){
     const own=mod.own;
     let scale=1;
-    if (own.parryPerfectBeat&&now-(sk.parryCast||0)<=V.parryPerfectBeat.windowMs) scale*=V.parryPerfectBeat.damageScale;
+    if (own.parryPerfectBeat&&now>(sk.parryCast||0)&&now-(sk.parryCast||0)<=V.parryPerfectBeat.windowMs) scale*=V.parryPerfectBeat.damageScale;
     if (own.parryExtend) {
       const v=V.parryExtend,add=Math.max(0,Math.min(v.extendMs,v.maxExtendMs-(pr.extendedBy||0)));
       pr.extendedBy=(pr.extendedBy||0)+add;pr.until+=add;

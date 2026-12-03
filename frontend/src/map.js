@@ -3,6 +3,7 @@ import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks} from './knockPrediction';
 const {modifiers,stats,hpCap,easyOn,learnedSkills,setExtras}=require('./gameRules');
+const {bladeShotType}=require('./enemyWeaponGeometry');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
 const r2=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -55,8 +56,7 @@ function compactPlayerJoin(player){
 }
 
 export function isSwordsaintWave(shot){
-  // On older servers only the duelist's radius distinguishes the two waves.
-  return shot.kind==='sabreWave'&&!(shot.red??(shot.r===11));
+  return bladeShotType(shot)==='swordsaint';
 }
 
 // Shots fly straight at a constant speed, so the client moves them itself.
@@ -69,10 +69,6 @@ export function mergeShots(previous,rows,at,retainMs=0){
     seen.add(row.id);
     const old=known.get(row.id);
     if(isSwordsaintWave(row))row={...row,firstSeenAt:old?.firstSeenAt??at};
-    if(row.kind==='sabreWave'&&old){
-      if(old.vx*row.vx+old.vy*row.vy<0)row={...row,turnAt:at};
-      else if(old.turnAt!=null)row={...row,turnAt:old.turnAt};
-    }
     // The server holds shots still while the room is paused (augment choice).
     // Two polls can land in one server tick, so only a position unchanged
     // for 150ms counts as paused.
@@ -173,7 +169,12 @@ class MapState {
     }
     this.projectiles=mergeShots(this.projectiles,payload.projectiles||[],at,this.enemyMotion.delay);
     if(payload.threat)this.threat={...payload.threat,at};
-    this.hazards={list:payload.hazards||[],at};
+    const stamp=Number.isFinite(payload.t)?payload.t:undefined;
+    if(stamp===undefined||this.hazards.stamp===undefined||stamp>=this.hazards.stamp){
+      // A delayed snapshot carries the countdown from when it was sent.
+      const sentAt=stamp===undefined?at:Math.min(at,stamp+this.enemyMotion.offset);
+      this.hazards={list:payload.hazards||[],at:sentAt,stamp};
+    }
     this.bossRing=payload.bossRing||null;
     this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],at};
     // Keep the client-side position of orbs already being pulled toward the player.
@@ -352,8 +353,8 @@ class MapState {
   }
   // Server time of the enemies drawn right now; the server checks enemy
   // blades against this player where they were on screen.
-  viewStamp(){
-    const t=this.enemyMotion.stampAt?this.enemyMotion.stampAt(performance.now()):undefined;
+  viewStamp(now){
+    const t=this.enemyMotion.stampAt(now);
     return Number.isFinite(t)?Math.round(t):undefined;
   }
   sync(player,now){
@@ -365,7 +366,7 @@ class MapState {
       // waiting for the next 50ms slot (at most once per ~frame).
       if(now>=this.nextSync||(this.urgentSync&&now-this.lastSyncAt>=16)){
         this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
-        this.socket.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp()});
+        this.socket.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp(now)});
       }
       return;
     }
@@ -379,7 +380,7 @@ class MapState {
     if(this.syncPending||now<this.nextSync)return;
     this.nextSync=now+100;this.syncPending=true;
     Promise.all([
-      api.post('/player/update',{...compactPlayerSync(player),vt:this.viewStamp()}).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row)this.applyRecord(player,row);}),
+      api.post('/player/update',{...compactPlayerSync(player),vt:this.viewStamp(now)}).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row)this.applyRecord(player,row);}),
       now>=this.nextItems?(this.nextItems=now+500,api.get('/item').then(r=>{this.applyItemList(r.data);})):Promise.resolve(),
     ]).catch(err=>console.warn('Arena sync:',err.message)).finally(()=>{this.syncPending=false;});
   }

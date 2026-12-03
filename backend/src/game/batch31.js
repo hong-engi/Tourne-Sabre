@@ -93,12 +93,14 @@ const methods={
         factor*=1+e.gearStacks*v.damage;
       }
     }
+    if (own.stakePin&&e.pinBy===id&&e.pinUntil>now) factor*=V.stakePin.damage;
     if (skill.thrust) {
       if (own.stakePin) {
         const v=V.stakePin;
-        if (e.pinBy===id&&e.pinUntil>now) factor*=v.damage;
         ctx.after.push(()=>{
-          if (e.hp>0) {e.pinBy=id;e.pinUntil=now+v.pinMs;e.pinX=e.x;e.pinY=e.y;}
+          if (!(e.hp>0)) return;
+          e.pinBy=id;e.pinUntil=now+v.pinMs;e.pinX=e.x;e.pinY=e.y;
+          if (e.tier!=='boss') e.stunUntil=Math.max(e.stunUntil||0,e.pinUntil);
         });
       }
       if (own.pierceLance&&ctx.token!==undefined) {

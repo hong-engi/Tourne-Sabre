@@ -342,7 +342,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '강철 체격',
-        description: '최대 체력이 {hp=+15%} 늘고 받는 피해가 {def=-8%} 줄어듭니다.',
+        description: '최대 체력이 {hp=+15%} 늘고 받는 피해가 {guard=-8%} 줄어듭니다.',
         vals: {hpBonus: 0.15, damageCut: 0.08},
       },
       {
@@ -360,7 +360,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '불굴의 요새',
-        description: '최대 체력이 {hp=+30%} 늘고 받는 피해가 {def=-15%} 줄어듭니다. 철벽 충전이 3초마다 {shield=20%}로 강화되며, 5스택 철벽 파동 시 3초 동안 무적이 되고 황금 충격 고리가 유지됩니다.',
+        description: '최대 체력이 {hp=+30%} 늘고 받는 피해가 {guard=-15%} 줄어듭니다. 철벽 충전이 3초마다 {shield=20%}로 강화되며, 5스택 철벽 파동 시 3초 동안 무적이 되고 황금 충격 고리가 유지됩니다.',
         vals: {hpBonus: 0.3, damageCut: 0.15, intervalMs: 3000, shieldPct: 0.2, invulnerableMs: 3000, ringRadius: 200, ringPush: 1100, ringPower: 0.8},
       },
     ],
@@ -658,7 +658,7 @@ const SYNERGY_TAGS = {
     'chainReaction', 'frictionHeat', 'tipBlast', 'comboMaster', 'critChainBlast',
     'anchorBlast', 'killChain', 'collapse', 'shieldRetort', 'shotBurst',
     'frostShatter', 'gravityFlip', 'bombMania', 'meteorFall', 'tauntFlag',
-    'nukeChain', 'selfDestruct', 'fireworkBlade', 'bomberScout', 'xpBomb',
+    'nukeChain', 'selfDestruct', 'fireworkBlade', 'aoeAbsorb', 'xpBomb',
     'meteorStep', 'sonicBlast', 'spaceSlash', 'delayStamp', 'bombCourier',
     'xQ10', 'xR03', 'xD04', 'xF04', 'needleFocus',
     'ghostSlam', 'igniteBurst', 'giantPulse', 'accelBurst', 'twinCrossBlast',

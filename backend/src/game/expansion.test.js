@@ -77,12 +77,16 @@ test('saw throw lands on center alignment and fits seven hits between landing an
  a.stepSkills([p],1000+(saw.ticks-1)*saw.every+50,.05);
  assert.equal(target.hp,1000-saw.ticks*tick-boom,'explosion damage follows the last regular hit');
 });
-test('parry stance cuts damage by 90% and counters early hits',()=>{
+test('parry stance cannot be cast; the first hit sets it off, cuts damage by 90% and counters',()=>{
  const a=arena(),p=pl(['parryStance','giant','accel','thrust']);
  a.attack({...p,bursts:[cast('parryStance')]},1000);
- assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1050)[0].amount,4,'90% guard');
+ assert.ok(!a.zones.some(z=>z.skill==='parryStance'),'a sent cast does nothing');
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1050)[0].amount,4,'the triggering hit is guarded');
  assert.ok(a.zones.some(z=>z.skill==='parryStance'&&z.power===1.2),'counter');
  assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],1700)[0].amount,4,'still guarded');
+ assert.equal(a.attack(p,1800).flags.parryAuto.ms,8250,'the client learns the cooldown');
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],5000)[0].amount,40,'on cooldown');
+ assert.equal(a.shapeIncoming([p],[{id:'p',amount:40,source:'x'}],10100)[0].amount,4,'ready again');
 });
 test('oath augment keeps 1 health after a lethal hit, then heals half and waits its interval',()=>{
  const a=arena(),p=pl(rules.DEFAULT_SKILLS,['oath']);a.attack(p,900);

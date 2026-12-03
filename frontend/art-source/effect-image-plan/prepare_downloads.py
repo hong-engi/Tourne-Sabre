@@ -137,6 +137,18 @@ def cleanup(entry, frames, corrections):
     return edits
 
 
+def lancer_walk(frames):
+    left, ready, right = frames
+    width, height = ready.size
+    left_step = ready.copy()
+    left_step.paste(left.crop((0, 55, width, height)), (0, 55))
+    right_step = ready.copy()
+    right_step.paste(right.crop((0, 55, width, height)), (0, 55))
+    # Match the planted foot to the portrait's baseline without moving the coat hem.
+    right_step.paste(right.crop((0, 62, width, height)), (0, 61))
+    return [ready, left_step, ready, right_step]
+
+
 def make_preview(entry, frames, groups=1):
     scale = max(3, min(8, 256 // max(frames[0].size)))
     preview = []
@@ -289,6 +301,8 @@ def main():
         frames = quantize_shared(frames)
         pack(frames).save(BASE / 'quantized' / (entry['id'] + '.png'))
         metadata['edits'] = cleanup(entry, frames, corrections)
+        if id == '143-lancer-sprite-animation':
+            frames = lancer_walk(frames)
         result = pack(frames)
         colors = {p[:3] for p in result.getdata() if p[3]}
         assert len(colors) <= 16

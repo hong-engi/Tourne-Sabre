@@ -35,7 +35,7 @@ function createEliteAI(helpers){
   return {
     sabreSentinel(A,e,c){
       const now=c.now;
-      const swing=(angle,arm,extra)=>A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle,spread:62*DEG,length:260,armAt:arm,until:arm+200,damage:dmg(A,e,16,now),sweep:true,...extra});
+      const swing=(angle,arm,extra)=>A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle,spread:62*DEG,length:260,armAt:arm,until:arm+200,damage:dmg(A,e,16,now),sweep:true,bladeArt:'sabreSentinel',...extra});
       if(e.phase==='windup'&&now>=e.phaseUntil){
         swing(e.facing+Math.PI,now+360,{sweepReverse:true});
         phase(e,'secondTell',360,now);return;

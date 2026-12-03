@@ -10,7 +10,9 @@
   /* eslint-disable global-require */
   const zoneFx=node?require('./skillZoneFx'):window.skillZoneFx;
   const afterimage=node?require('./reverseAfterimage'):window.reverseAfterimage;
+  const ghostTrailFx=node?require('./ghostTrailFx'):window.ghostTrailFx;
   const W=220,H=165,SC=.24,PX=W/2,PY=H*.74,DEFAULT_LOOP=2600;
+  const GHOST_RUN_MS=1350;
   const TIER={silver:'#c9d1db',gold:'#f2c14e',prismatic:'#c58cff',transcendent:'#ff7ad9'};
   const FOES=[[0,-230],[-110,-170],[105,-300],[-40,-420]];
   const loops=new WeakMap();
@@ -29,6 +31,20 @@
     const mt=m.delay?t-m.delay:t;
     const k=m.kind==='dash'?Math.min(1,Math.max(0,mt)/(m.ms||180)):(mt>0?1:0);
     return {x:tx*k,y:ty*k,end:{x:tx,y:ty}};}
+  function ghostPathAt(t){
+    const p=Math.min(1,Math.max(0,t/GHOST_RUN_MS));
+    return {x:150*Math.sin(p*2*Math.PI),y:-410*p,t};
+  }
+  function drawGhostPath(ctx,t){
+    const end=Math.min(t,GHOST_RUN_MS),start=Math.max(0,t-ghostTrailFx.lifetime);
+    if(end<=start)return;
+    const points=[];
+    for(let at=start;at<end;at+=20)points.push(ghostPathAt(at));
+    points.push(ghostPathAt(end));
+    ctx.save();ctx.translate(PX,PY);ctx.scale(SC,SC);
+    ghostTrailFx.draw(ctx,points,t,0,0,14);
+    ctx.restore();
+  }
   function anchorPos(f,me,end){
     if(f.at==='origin')return {x:0,y:0};
     if(f.at==='dest')return end;
@@ -111,7 +127,8 @@
     ctx.fillStyle='#1d2129';ctx.fillRect(0,0,W,H);
     const P=(x,y)=>[PX+x*SC,PY+y*SC];
     ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;for(let x=0;x<W;x+=22){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-    const mv=moveAt(spec,Math.max(t,-1));const me={x:mv.x,y:mv.y};
+    const mv=moveAt(spec,Math.max(t,-1));const me=spec.ghostTrail?ghostPathAt(t):{x:mv.x,y:mv.y};
+    if(spec.ghostTrail&&!reduce)drawGhostPath(ctx,t);
     const aug=spec.combatAugment,wallAugment=spec.wallAugment,v=spec.vals||{};
     if(aug==='lightWrist')me.x=Math.sin(Math.max(0,t)/500)*v.movement*470;
     if(wallAugment==='wallPassage')me.y=-Math.min(190,Math.max(0,t-250)/5);

@@ -8,6 +8,9 @@ const clampCoord = (v,mode='pve') => Math.max(-rules.worldLimit(mode)+25, Math.m
 
 const wire = v => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v);
 
+// 작은 승리: permanent max-hp stacks earned from kills during the run.
+const grownHp = (p, hpmax) => Math.round(hpmax * (1 + (p.smallWinStacks || 0) * rules.AUGMENT_VALS.smallWin.hp));
+
 function isStealthed(p, now = Date.now()) {
   return Boolean(p && (p.stealthUntil || 0) > now);
 }
@@ -130,17 +133,19 @@ function syncSync(body) {
   const xp = Math.max(0, Number(body.xp) || 0);
   const previousLv=p.lv||1;
   const lv = rules.levelForXp(xp);
-  const hpmax = rules.stats(lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax;
+  const hpmax = grownHp(p, rules.stats(lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax);
   const ack = body.physicsAck || {};
   const dx = (p.physicsX || 0) - (Number(ack.x) || 0);
   const dy = (p.physicsY || 0) - (Number(ack.y) || 0);
   const dvx = (p.physicsVx || 0) - (Number(ack.vx) || 0);
   const dvy = (p.physicsVy || 0) - (Number(ack.vy) || 0);
+  const x = Number(body.pos?.x) || 0;
+  const y = Number(body.pos?.y) || 0;
   const speedX = Number(body.speed?.x) || 0;
   const speedY = Number(body.speed?.y) || 0;
 
-  p.x = clampCoord((Number(body.pos?.x) || 0) + dx,p.mode);
-  p.y = clampCoord((Number(body.pos?.y) || 0) + dy,p.mode);
+  p.x = clampCoord(x + dx,p.mode);
+  p.y = clampCoord(y + dy,p.mode);
   if ((p.augments || []).includes('giantEvolution') && p.giantEvoBase == null) p.giantEvoBase = p.lv || lv;
   p.r = Math.round(25 * rules.modifiers(p.augments).bodyScale * (1 + rules.giantEvoStacks(p.augments, lv, p.giantEvoBase) * rules.AUGMENT_VALS.giantEvolution.size) * 100) / 100;
   p.vx = speedX + dvx / 30;
@@ -152,10 +157,8 @@ function syncSync(body) {
   p.sw_w = body.sw_w;
   p.sw_h = body.sw_h;
   p.sw_speed = body.sw_speed;
-  // vt: server time of the enemies on this player's screen when the sync left.
-  // The arena checks enemy blades against the player where they were drawn.
-  const vt = Number(body.vt);
-  if (Number.isFinite(vt)) p.viewLag = Math.max(0, Date.now() - vt);
+  // Keep the drawn position paired with its enemy snapshot, before pending server corrections.
+  p.enemyView = Number.isFinite(body.vt)?{t:body.vt,x:clampCoord(x,p.mode),y:clampCoord(y,p.mode),r:p.r}:null;
   p.skillState = body.combatState || {};
   // Every PvE player has their own arena, so the augment picker always pauses it,
   // whoever else is online. PvP never opens or pauses for augments.
@@ -365,7 +368,7 @@ function chooseSync(id, augment) {
     p.lastAugmentGrant = { at: Date.now(), source: augment, added: grantAdded, replaced: grantReplaced };
   }
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
-  const hpmax = rules.stats(p.lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax;
+  const hpmax = grownHp(p, rules.stats(p.lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax);
   p.hpmax = hpmax;
   if (p.augmentOffer.boss) {
     p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);

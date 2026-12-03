@@ -13081,10 +13081,10 @@
       24,
       72
     ],
-    "frames_count": 3,
-    "colors": 16,
+    "frames_count": 4,
+    "colors": 15,
     "sheet_size": [
-      72,
+      96,
       72
     ],
     "mode": "loop",
@@ -13098,11 +13098,11 @@
           24,
           72
         ],
-        "frames": 3,
-        "columns": 3,
+        "frames": 4,
+        "columns": 4,
         "rows": 1,
         "sheet_size": [
-          72,
+          96,
           72
         ],
         "status": "게임 연결 완료 · 빌드 확인",

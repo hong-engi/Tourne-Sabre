@@ -27,6 +27,7 @@ const readers = {
   bloodCraver: ({sk, mod}) => Math.round((sk.cravedLoss || 0) * V.bloodCraver.returnScale * mod.healScale),
   oneShotDuel: ({sk}) => sk.duelWards ?? V.oneShotDuel.wards,
   wispEscort: ({sk}) => sk.wisp?.n ?? V.wispEscort.count,
+  smallWin: ({player}) => player.smallWinStacks || 0,
 };
 const entries = Object.entries(readers);
 

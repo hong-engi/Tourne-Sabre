@@ -45,7 +45,7 @@ const methods={
     if (skill==='parryStance'&&own.parryWhiffWave) {
       const spec=BOOK.specFor('parryStance',Object.keys(own)),v=V.parryWhiffWave;
       (sk.later||(sk.later=[])).push({at:now+((spec&&spec.duration)||def('parryStance')?.duration||1000),run:t=>{
-        if ((sk.parryAt??-Infinity)>=now) return;
+        if ((sk.parryAt??-Infinity)>now) return;
         const owner=this.playerInfo.get(id);
         if (!owner||!(owner.hp>0)) return;
         this.boom(id,'parryWhiffWave',{x:owner.x,y:owner.y},v.radius,v.power,t,{tag:'parryWave'});

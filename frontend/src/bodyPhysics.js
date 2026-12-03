@@ -5,6 +5,7 @@ const CONTACT_TOLERANCE=.75;
 const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide']);
 function isRushing(e){return RUSH_PHASES.has(e.phase)||(e.phase==='active'&&(e.type==='shellback'||e.type==='shotbug'));}
 function isDashing(e){return isRushing(e)||e.phase==='dashSweep'||e.phase==='rush';}
+function hasIntangibleBody(e){return e.type==='lancer'&&e.phase==='dash';}
 function pairGap(a,b,contactGap){
   if(!((a.kind==='player'&&b.kind==='enemy')||(a.kind==='enemy'&&b.kind==='player')))return 0;
   const gap=typeof contactGap==='function'?contactGap(a,b):contactGap;
@@ -189,7 +190,7 @@ function predictPlayer(player,obstacles,previousPosition){
   // CommonJS module into an ES module and crashes the production bundle.
   for(let i=0;i<obstacles.length;i++){
     const b=obstacles[i];
-    if(!(b.hp>0)||b.passThrough||(b.id||b._id)===player.id)continue;
+    if(!(b.hp>0)||b.passThrough||hasIntangibleBody(b)||(b.id||b._id)===player.id)continue;
     const gap=b.type&&contactGap&&!isDashing(b)?contactGap:0;
     const reach=body.r+b.r+gap+80;
     if(b.x<minX-reach||b.x>maxX+reach||b.y<minY-reach||b.y>maxY+reach)continue;
@@ -212,4 +213,4 @@ function predictPlayer(player,obstacles,previousPosition){
   }
   return touched;
 }
-module.exports={WORLD_LIMIT,inverseMass,separateBodies,predictPlayer,contactKnockback,isRushing,isDashing};
+module.exports={WORLD_LIMIT,inverseMass,separateBodies,predictPlayer,contactKnockback,isRushing,isDashing,hasIntangibleBody};

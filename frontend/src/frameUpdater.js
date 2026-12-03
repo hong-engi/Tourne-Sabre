@@ -134,8 +134,8 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   }
   if(length&&mod.own.invertedControls){dx=-dx;dy=-dy;}
   // Frost trails, magnet pulls and wind lanes act on the local body; the
-  // server only decides damage. Hazard timing is relative to the last poll.
-  const elapsed=now-(map.hazards.at||now);
+  // server only decides damage.
+  const elapsed=Math.max(0,now-(map.hazards.at??now));
   const forces=ghost?{slow:1,px:0,py:0}:hazardForces((map.hazards.list||[]).map(h=>({...h,armIn:h.armIn-elapsed,left:h.left-elapsed})),me.pos.x,me.pos.y,me.r);
   if(me.cleansing){forces.slow=1;forces.px=0;forces.py=0;}
   me.hazardSlow=forces.slow;

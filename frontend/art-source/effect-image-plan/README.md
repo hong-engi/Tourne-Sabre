@@ -88,6 +88,12 @@ python3 frontend/art-source/effect-image-plan/draw_native_augments.py
 
 이미 실행 중인 이미지 일괄 작업이 이전 목록으로 덮어쓴 경우, 일괄 작업이 끝난 뒤 `draw_native_augments.py --register`를 실행하면 `native-augment-items.json`의 두 항목을 목록에 복원합니다.
 
+## 적 전용 검 · 307~312
+
+`python3 frontend/art-source/effect-image-plan/draw_enemy_weapons.py`가 캐릭터별 전용 검, Web UI 미리보기와 게임 PNG를 만듭니다. 코드에 최종 픽셀 좌표, 색, 외곽선을 보존했습니다. 종루의 검성은 기존 `swordsaint.png`의 검과 손 부분만 정리한 `swordsaint-body.png`를 씁니다. 이 몸체가 306번 애니메이션의 첨부 레퍼런스입니다.
+
+같은 명령으로 `frontend/src/enemyWeaponBounds.json`도 갱신합니다. 손잡이 위의 칼날에서 같은 폭이 연속되는 픽셀 행을 하나의 직사각형으로 묶습니다. 검을 편집할 때 가드 시작 행을 함께 확인합니다.
+
 ## 몬스터 애니메이션과 증강 아이콘 추가 적용 · 2026-12-03
 
 Web UI에 수령한 원본 중 176개를 게임에 연결했습니다. 몬스터 몸체·부위·노출 상태 75개, 전투 효과·투사체·소품 18개, 시너지 아이콘 5개, 증강 아이콘 78개입니다. `224`~`301` 증강 아이콘은 보유 증강 HUD, 선택 화면, 도감 카드에 표시됩니다. 몬스터와 전투 효과는 게임과 도감이 같은 렌더러에서 그립니다.

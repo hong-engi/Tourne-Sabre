@@ -20,14 +20,12 @@ function put(A,owner,skill,x,y,now,base,extra){
 }
 
 const methods={
-  // 돌진 캔슬: damage bonus a cast gets on top of the other cast bonuses.
+  // 돌진 여세: a damage buff that starts when the dash ends.
   batch27Bonus(sk,mod,skill,recast,copy,source,now){
-    if (!mod.own.dashCancel||recast||copy||source||!QWER.has(skill)) return 0;
-    const v=V.dashCancel;
-    if (skill==='dash') {sk.dashCancelUntil=now+def('dash').duration+v.windowMs;return 0;}
-    if (now>=(sk.dashCancelUntil||0)) return 0;
-    sk.dashCancelUntil=0;
-    return v.damage;
+    if (!mod.own.dashCancel||skill!=='dash'||recast||copy||source) return 0;
+    const v=V.dashCancel,end=now+def('dash').duration;
+    sk.buffs=sk.buffs.filter(b=>b.until>now&&b.tag!=='dashCancel').concat({dmg:v.damage,steal:0,from:end,until:end+v.durationMs,tag:'dashCancel'});
+    return 0;
   },
   // 톱날 탑승: remember how a saw zone was built so a picked-up one can be thrown again.
   batch27Zone(z,ctx,f){
@@ -38,6 +36,12 @@ const methods={
     const {mod,sk,now}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
+    if (skill==='sawThrow'&&own.sawSkate) {
+      const v=V.sawSkate,until=now+v.durationMs;
+      add('sawSkate',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.round(v.durationMs/v.everyMs),power:v.power,last:v.durationMs,follow:true,tag:'skate'});
+      this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));
+      ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
+    }
     if (skill==='dash') {
       const reach=def('dash').distance*mod.momentum;
       if (own.comboThrustDash) {
