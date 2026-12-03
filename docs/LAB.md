@@ -39,6 +39,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 ### Routes (`/lab/...`)
 
 - Enemies: `GET /types`, `PUT /types/:type` (body `{key, value}`), `GET /state?types=a,b&attack=1&still=1`, `POST /step/:type` (directly controlled knight), `POST /reset/:type`, `GET /notes`, `PUT /notes/:type`.
+- Variants (변칙): `GET /variants` returns each variant's numeric fields; `POST /variants/:id` (body `{key, value}`, 403 in production) rewrites the literal in `backend/src/game/variants.js` and applies it live. Shown in the enemy tab's 변칙 filter under 능력치.
 - Player: `GET /player`, `PUT /player` (body `{key, value}`) reads/writes `PLAYER_BASE` in `frontend/src/gameRules.js`.
 - Codex: `POST /codex/:id/step` (body: knight pose, `poses`, `bursts`, `skillState`, `hp`, `setup`, `spellCasts`), `POST /codex/:id/reset`, `GET /feedback`, `PUT /feedback/:id`.
 - Boss patterns: `PUT /boss-pattern/:type/:index` (body `{text}`) rewrites that pattern's `desc` in `BOSS_PATTERNS` (`enemyNames.js`).

@@ -7,7 +7,16 @@ const stacks = count => `${number.format(count)}스택`;
 const stackBonus = (label, count, perStack) => bonus(label, count * perStack);
 const liveCount = (timers, now) => timers?.filter(until => until > now).length || 0;
 
+// Same bit order as DEVOUR_KINDS in backend/src/game/batchAnomaly.js.
+const DEVOUR_NAMES = ['질풍', '광란', '화염', '냉기', '역병', '분열', '그림자', '균열', '방패', '황금', '거대'];
+const devourLabel = mask => {
+  const names = DEVOUR_NAMES.filter((name, i) => mask & (1 << i));
+  return `흡수 ${names.length}/${DEVOUR_NAMES.length}${names.length ? ` · ${names.join(' ')}` : ''}`;
+};
+
 const serverLabels = {
+  goldenAge: count => `${stacks(count)} · ${bonus('주는 피해', count * V.goldenAge.damage)}`,
+  anomalyDevour: devourLabel,
   persistentAim: value => bonus('검 치명타 확률', value),
   risingFervor: count => stackBonus('주는 피해', count, V.risingFervor.damagePerStack),
   doubleOrNothing: value => bonus('검 피해', value),

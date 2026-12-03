@@ -1,11 +1,18 @@
 // Enemy lab (bestiary page): live per-type simulations and editable notes.
 const express=require('express');
-const {readIconBadges,writeIconBadge,EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies}=require('../game/lab');
+const {readVariantStats,writeVariantStat,readIconBadges,writeIconBadge,EnemyLab,readNotes,writeNote,readFeedback,writeFeedback,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies}=require('../game/lab');
 const router=express.Router();
 const lab=new EnemyLab();
 
 router.get('/types',(req,res)=>{
   try {res.json(lab.types());} catch (err) {res.status(500).json({error:err.message});}
+});
+router.get('/variants',(req,res)=>{
+  try {res.json(readVariantStats());} catch (err) {res.status(500).json({error:err.message});}
+});
+router.post('/variants/:id',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Variant stats are read-only in production'});
+  try {res.json(writeVariantStat(req.params.id,req.body||{}));} catch (err) {res.status(400).json({error:err.message});}
 });
 router.put('/types/:type',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Enemy stats are read-only in production'});

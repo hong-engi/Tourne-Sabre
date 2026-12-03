@@ -6,6 +6,7 @@ const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
 const normal=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed;
 const FLEE_SPEED=240;
+const STILL_SPEED=20,TRAIN_GRACE_MS=350,TRAIN_HEADING_STEP=14;
 
 const methods={
   batch17Periodic(p,id,sk,mod,now,{ctxFor,timed}){
@@ -60,7 +61,7 @@ const methods={
       if (!sk) continue;
       const own=modifiers(p.augments).own;
       const m=sk.m17||(sk.m17={x:p.x,y:p.y,moveAt:now,acc:0,dx:0,dy:-1,anchor:null,since:now,hp:p.hp,hist:[],histAt:0,danceAt:0,switchOn:false,born:now});
-      const moved=Math.hypot(p.x-m.x,p.y-m.y),moving=moved/Math.max(.001,dt)>=V.danceTime.stillSpeed;
+      const mvx=p.x-m.x,mvy=p.y-m.y,moved=Math.hypot(mvx,mvy),moving=moved/Math.max(.001,dt)>=STILL_SPEED;
       if (moving) {m.dx=(p.x-m.x)/moved;m.dy=(p.y-m.y)/moved;m.moveAt=now;}
       const still=now-m.moveAt;
       m.x=p.x;m.y=p.y;
@@ -104,15 +105,24 @@ const methods={
       }
       if (own.runawayTrain) {
         const v=V.runawayTrain;
-        if (!moving) m.anchor=null;
-        else if (!m.anchor||m.anchor.dx*m.dx+m.anchor.dy*m.dy<v.maxTurnCos) {m.anchor={dx:m.dx,dy:m.dy};m.since=now;}
-        if (m.anchor&&now-m.since>=v.chargeMs) {
-          const front={x:p.x+m.dx*((p.r||25)+v.radius),y:p.y+m.dy*((p.r||25)+v.radius)},base=this.skillBase(p,modifiers(p.augments),sk,now);
+        // Positions arrive at the client's pace, so most ticks see no movement: a short grace keeps the run alive,
+        // and the heading is sampled over a distance so joystick jitter does not read as a turn.
+        if (moving) {
+          m.trainMoveAt=now;
+          const a=m.hAcc||(m.hAcc={x:0,y:0});
+          a.x+=mvx;a.y+=mvy;
+          const len=Math.hypot(a.x,a.y);
+          if (len>=TRAIN_HEADING_STEP) {m.th={dx:a.x/len,dy:a.y/len};a.x=0;a.y=0;}
+        }
+        if (now-(m.trainMoveAt??-Infinity)>TRAIN_GRACE_MS) {m.anchor=null;m.th=null;m.hAcc=null;}
+        else if (m.th&&(!m.anchor||m.anchor.dx*m.th.dx+m.anchor.dy*m.th.dy<v.maxTurnCos)) {m.anchor={dx:m.th.dx,dy:m.th.dy};m.since=now;}
+        if (m.anchor&&m.th&&now-m.since>=v.chargeMs) {
+          const front={x:p.x+m.th.dx*((p.r||25)+v.radius),y:p.y+m.th.dy*((p.r||25)+v.radius)},base=this.skillBase(p,modifiers(p.augments),sk,now);
           for (const e of this.enemies) {
             if (!(e.hp>0)||e.part||now<(e.trainAt||0)||near(e,front)>=v.radius+e.r) continue;
             e.trainAt=now+v.rehitMs;
             this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'runawayTrain',fromX:p.x,fromY:p.y}},now);
-            if (e.hp>0&&!e.fixed) {const k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+m.dx*k;e.pushVy=(e.pushVy||0)+m.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
+            if (e.hp>0&&!e.fixed) {const k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+m.th.dx*k;e.pushVy=(e.pushVy||0)+m.th.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
           }
           if (this.icd(sk,'trainFx',250,now)) this.boom(id,'runawayTrain',front,v.radius,0,now,{tag:'train'});
         }
@@ -161,7 +171,7 @@ const methods={
           if (!(e.hp>0)||e.part||b.hit.has(e.id)||near(e,b)>=v.radius+e.r) continue;
           b.hit.add(e.id);
           this.damageEnemy(e,Math.max(1,Math.round(b.base*v.power)),b.owner,{flags:{aug:'giantBoulder',fromX:b.x-b.dx*v.radius,fromY:b.y-b.dy*v.radius}},now);
-          if (e.hp>0&&!e.fixed) {const k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+b.dx*k;e.pushVy=(e.pushVy||0)+b.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
+          if (e.hp>0&&!e.fixed) {const k=v.push/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+b.dx*k;e.pushVy=(e.pushVy||0)+b.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
         }
         const me=this.playerInfo.get(b.owner);
         if (me&&!b.hitMe&&near(me,b)<v.radius+(me.r||25)) {

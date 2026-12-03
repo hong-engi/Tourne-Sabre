@@ -406,3 +406,16 @@ test('rainbowKing adds 2 full-size blades and triggers a random effect every 77 
  }
  assert.ok(procs>=1,'77th hit triggers one of 5 random effects');
 });
+test('변칙 포식 absorbs each variant once and 황금의 시대 counts golden kills',()=>{
+ const V=rules.AUGMENT_VALS;
+ const a=arena(),p=pl(rules.DEFAULT_SKILLS,['anomalyDevour','goldenAge']);
+ a.attack(p,1000);
+ const kill=(variant,t)=>{const e=foe(a,p,300,0,10);if(variant)a.applyVariant(e,variant,t);a.damageEnemy(e,99999,'p',{flags:{}},t);};
+ kill('swift',1100);kill('swift',1200);kill('golden',1300);
+ assert.deepEqual(p.devoured,['swift','golden']);
+ assert.equal(p.goldenKills,1);
+ rules.setExtras(p.augments,{devoured:p.devoured,goldenKills:p.goldenKills});
+ const plain=rules.modifiers(['anomalyDevour','goldenAge']),mod=rules.modifiers(p.augments);
+ assert.equal(mod.movement/plain.movement,1+V.anomalyDevour.swift);
+ assert.equal(mod.damageScale/plain.damageScale,1+V.goldenAge.damage);
+});

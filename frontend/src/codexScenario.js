@@ -24,7 +24,7 @@ export const SITUATIONS={
 
 // Hand-picked situations, on top of what the description implies.
 const OVERRIDES={
-  healSiphon:{crowd:true},stackBlast:{crowd:true},grudge:{crowd:true},sustainedFire:{crowd:true},summonBoost:{augments:['turretTwin'],crowd:true},
+  goldenAge:{enemyLowHp:.12,crowd:true},anomalyDevour:{enemyLowHp:.12,crowd:true},healSiphon:{crowd:true},stackBlast:{crowd:true},grudge:{crowd:true},sustainedFire:{crowd:true},summonBoost:{augments:['turretTwin'],crowd:true},
   chainKnock:{crowd:true},collapse:{crowd:true},counterWindow:{boss:true},overhealShield:{spells:['heal'],lowHp:.6,crowd:true},
   shieldRetort:{spells:['barrier'],crowd:true,bigHit:true},damageSpread:{crowd:true,bigHit:true},bloodShield:{crowd:true},guardianAura:{crowd:true,shooters:true},
   lifeLink:{augments:['turretTwin'],crowd:true},quickAid:{lowHp:.5,crowd:true},healReflect:{spells:['heal'],lowHp:.5,crowd:true},

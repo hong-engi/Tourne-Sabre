@@ -275,7 +275,8 @@ class MapState {
     }
     player.skipped=row.skipped||0;
     player.lostAugments=row.lostAugments||[];
-    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments});
+    player.devoured=row.devoured||[];player.goldenKills=row.goldenKills||0;
+    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills});
     if(row.easy!==undefined)player.easy=!!row.easy;
     const nextHpmax=stats(player.lv,player.augments,easyOn(player)).hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the

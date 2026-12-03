@@ -30,9 +30,12 @@ function playerWeaponType(id,pose,r,own,rps) {
   return 'sabre';
 }
 
+// Playtest: the hammer head read as too small to land hits; drawing and hit area share this frame.
+const HAMMER_SCALE=1.2;
 function playerWeaponFrame(type,width,height) {
   const w=bounds[type].size[0],h=bounds[type].size[1];
   let scale=height/h;
+  if (type==='hammer') scale*=HAMMER_SCALE;
   if (type==='sabre'||type==='boomerang') scale=Math.min(scale,width/w);
   if (type==='shieldSatellite'||type==='shuriken') scale=Math.min(height,width*2)/Math.max(w,h);
   const {tip,hilt}=weaponRows[type];

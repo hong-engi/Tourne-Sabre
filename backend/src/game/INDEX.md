@@ -5,8 +5,8 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [augmentProgress.js](augmentProgress.js) | 42 | 증강별 누적 진행도(스택·타이머) 수치 계산 | `augmentProgress` |
-| [batch17.js](batch17.js) | 303 | 증강 17차 서버 구현(HP 교환·디스코볼·거대 바위 등) | `install` `batch17Periodic` `batch17Tick` `batch17Strike` `batch17Cast` `batch17Kill` `goldSupremacyBonus` `batch17Damage` `gemRoll` `goldenGem` `batch17Boss` `billiardTick` |
+| [augmentProgress.js](augmentProgress.js) | 44 | 증강별 누적 진행도(스택·타이머) 수치 계산 | `augmentProgress` |
+| [batch17.js](batch17.js) | 313 | 증강 17차 서버 구현(HP 교환·디스코볼·거대 바위 등) | `install` `batch17Periodic` `batch17Tick` `batch17Strike` `batch17Cast` `batch17Kill` `goldSupremacyBonus` `batch17Damage` `gemRoll` `goldenGem` `batch17Boss` `billiardTick` |
 | [batch18.js](batch18.js) | 303 | 증강 18차 서버 구현(존 생성·넉백·주변 공격 등) | `install` `batch18Periodic` `batch18Tick` `batch18Cast` `scarecrowLure` `batch18Incoming` `dimBlast` `trojanSpawn` `batch18Status` `anvilFor` `vendingCan` `bowlingContact` … |
 | [batch19.js](batch19.js) | 185 | 증강 19차 서버 구현, 차용 증강 풀과 칼 거리 계산 | `install` `TRIAL_POOL` `segmentGap` `tipOf` `batch19Sync` `batch19Periodic` `batch19Tick` `batch19Incoming` `batch19Dealt` `batch19Kill` `rushReward` `batch19Cap` … |
 | [batch20.js](batch20.js) | 207 | 증강 20차 서버 구현(달빛 칼날·광속 베기·역회전 궤도 등) | `install` `batch20Periodic` `batch20Tick` `batch20Strike` `batch20Blade` `batch20Prism` `batch20Landed` `shotCut` `contactCounter` `batch20Attack` `constellation` `batch20Rehit` … |
@@ -24,17 +24,18 @@
 | [batch32.js](batch32.js) | 262 | 증강 32차 서버 구현(무게 추·돌진 충전·울타리 등) | `install` `batch32Cast` `batch32Strike` `batch32Stitch` `batch32Settle` `batch32Hit` `batch32Kill` `batch32Exec` `batch32Periodic` `batch32Tick` |
 | [batch33.js](batch33.js) | 220 | 증강 33차 서버 구현(존 생성·상태 효과 계열) | `install` `batch33Cast` `batch33Hound` `batch33Strike` `batch33TipSlash` `batch33Tri` `batch33Corpse` `batch33Mark` `batch33Thermal` `batch33Brink` `batch33Trample` `batch33Harvest` … |
 | [batch34.js](batch34.js) | 137 | 증강 34차 서버 구현(해머 던지기·요요, 적을 무기로) | `install` `toyCatch` `dashMarkHit` `dashPathAt` `dashSquadCast` `toyRelease` `toyHold` `toyBump` `toyPeriodic` |
-| [bestiary.js](bestiary.js) | 2002 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` `THEME_ELITES` `PVE_STARTERS` … |
+| [batchAnomaly.js](batchAnomaly.js) | 78 | 황금의 시대·변칙 포식: 황금 개체 소환·처치 누적, 변칙 흡수 효과(화상·둔화·독 구름·그림자 무적·균열 돌격) | `install` `DEVOUR_KINDS` `devourMask` `batchAnomalyHit` `batchAnomalyKill` `batchAnomalyPeriodic` |
+| [bestiary.js](bestiary.js) | 2006 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
 | [bossArenas.js](bossArenas.js) | 63 | 보스별 아레나 경계 프로필과 가장자리 충돌 처리 | `bossArenaProfile` `edgeClearance` `cocoons` |
 | [bossElites.js](bossElites.js) | 221 | 정예 적 사양 목록과 정예 AI 핸들러 | `ELITE_SPECS` `createEliteAI` |
-| [collisions.js](collisions.js) | 91 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` |
-| [enemies.js](enemies.js) | 3197 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
-| [lab.js](lab.js) | 708 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readPlayerStats` `writePlayerStat` `DESCRIPTION_FILES` … |
+| [collisions.js](collisions.js) | 112 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` `heldSpearHits` |
+| [enemies.js](enemies.js) | 3204 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [lab.js](lab.js) | 737 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
 | [lateBossCombat.js](lateBossCombat.js) | 423 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
-| [playLog.js](playLog.js) | 223 | 런별 플레이 로그 기록과 종료 시 파일 저장 | `PlayLogger` `playLog` `SAMPLE_MS` `LOW_HP` `RECOVERED_HP` `get` `event` `watchHealth` `closeLow` `sample` `orbXp` `onEnd` … |
-| [progression.js](progression.js) | 559 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `grantBossChoiceSync` `reroll` `rerollSync` `ensureOffer` `ensureOfferSync` `castSpell` … |
+| [playLog.js](playLog.js) | 236 | 런별 플레이 로그 기록과 종료 시 파일 저장 | `PlayLogger` `playLog` `SAMPLE_MS` `LOW_HP` `RECOVERED_HP` `get` `event` `watchHealth` `closeLow` `sample` `orbXp` `onEnd` … |
+| [progression.js](progression.js) | 564 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `grantBossChoiceSync` `reroll` `rerollSync` `ensureOffer` `ensureOfferSync` `castSpell` … |
 | [runtime.js](runtime.js) | 196 | PvE 아레나 관리·틱 루프·공격 처리 런타임 | `pveArenas` `arenaFor` `createPveArena` `removePveArena` `reset` `start` `stop` `tick` `setIo` `handleAttack` `stateForPlayer` `filterStateForPlayer` |
-| [skillEngine.js](skillEngine.js) | 3709 | 스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일) | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `castSkill` `perfectTimed` `copyLast` … |
+| [skillEngine.js](skillEngine.js) | 3737 | 스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일) | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `castSkill` `perfectTimed` `copyLast` … |
 | [synergyExtra.js](synergyExtra.js) | 360 | 스택·확률 등 시너지용 보너스 스킬 계산 | `install` `near` `luckChance` `stackStep` `stackCap` `countFullStacks` `buildBonusSkills` |
 | [variants.js](variants.js) | 178 | 변칙 개체(변종) 정의와 일반 스폰 대체 롤 | `install` `VARIANTS` `KINDS` `POOL` `rollVariant` `applyVariant` `variantTick` `variantDamage` `variantSpeed` `variantHit` `variantKilled` |
 

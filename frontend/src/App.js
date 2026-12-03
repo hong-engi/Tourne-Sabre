@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
+import GrantNotice from './GrantNotice';
 import PauseMenu from './PauseMenu';
 import PauseMemo, {isMemoShortcut} from './PauseMemo';
 import SkillBar from './SkillBar';
@@ -168,6 +169,15 @@ export default function App() {
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
   const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen} = getHudDerived(hud);
+  // Augments granted by another augment (hud.lastAugmentGrant): reveal them once; a grant older than the first sync is ignored.
+  const [grantSeen, setGrantSeen] = useState(undefined);
+  const grantAt = hud?.lastAugmentGrant?.at;
+  useEffect(() => {
+    if (!hud) { setGrantSeen(undefined); return; }
+    if (grantSeen === undefined) setGrantSeen(grantAt && Date.now() - grantAt > 15000 ? grantAt : 0);
+  }, [hud, grantAt, grantSeen]);
+  const grantShown = active && !!hud && grantSeen !== undefined && !!grantAt && grantAt !== grantSeen
+    && ((hud.lastAugmentGrant.added || []).length > 0 || (hud.lastAugmentGrant.replaced || []).length > 0);
   const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun;
   const menuBlocked = pauseMenuOpen || !!memo || moveHint;
   const pauseDisabled = menuBlocked || augmentOpen;
@@ -303,7 +313,8 @@ export default function App() {
         </div>
       </section>
     </div>}
-    {active && hud && augmentOpen && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
+    {grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
+    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
     {active && hud && pauseMenuOpen && (
       <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}

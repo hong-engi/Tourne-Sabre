@@ -246,7 +246,7 @@ function CardSynergyBadges({syns,counts}){
   </span>;
 }
 
-function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
+export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
   const tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const activeCount=Math.max(0,count-rank(lostAugments,augment.id));
   const syns=synergiesFor(augment.id);

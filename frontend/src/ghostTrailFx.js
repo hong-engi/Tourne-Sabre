@@ -17,7 +17,13 @@
     ctx.lineTo(end.x, end.y);
   }
 
-  function draw(ctx, points, time, x, y, width) {
+  const slowLayers = [
+    {offset: 0, spread: 1.2, color: '#2f6fb8', alpha: .1},
+    {offset: 0, spread: .8, color: '#6fc4f0', alpha: .2},
+    {offset: 0, spread: .18, color: '#d4f4ff', alpha: .6},
+  ];
+
+  function draw(ctx, points, time, x, y, width, palette) {
     if (points.length < 2) return;
     const start = points[0], end = points[points.length - 1];
     const fade = 1 - (time - end.t) / lifetime;
@@ -38,7 +44,7 @@
     ctx.translate(x, y);
     ctx.globalCompositeOperation = 'lighter';
     const alpha = ctx.globalAlpha * fade;
-    layers.forEach(layer => {
+    (palette || layers).forEach(layer => {
       const left = edgeAt(layer.offset + layer.spread), right = edgeAt(layer.offset - layer.spread).reverse();
       ctx.beginPath();
       ctx.moveTo(left[0].x, left[0].y);
@@ -53,7 +59,7 @@
     ctx.restore();
   }
 
-  const api = {draw, lifetime};
+  const api = {draw, lifetime, slowLayers};
   if (typeof module !== 'undefined') module.exports = api;
   else window.ghostTrailFx = api;
 }());

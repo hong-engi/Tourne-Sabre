@@ -26,6 +26,25 @@ const H=p=>p.hpmax||100;
 const wardMs=own=>Math.min(own.guardianAura?V.guardianAura.intervalMs:Infinity,own.glassCannonApex?V.glassCannonApex.wardIntervalMs:Infinity);
 const wardOn=own=>!!(own.guardianAura||own.glassCannonApex);
 const SWORD_LEN=110;
+// The client only starts the rewind after the flag round-trips; sweep hits before then must not count either.
+const REFLUX_LATENCY_MS=500;
+// 검벽: bosses walk through but are slowed (not in the swordWall vals).
+const WALL_BOSS_SLOW=.7,WALL_BOSS_SLOW_MS=1500;
+// Playtest: hammer hits felt weak, so stun and knockback exceed the rpsSword vals.
+// 무장 해제: mirrors disarmedSkillOf in frontend/src/skills.js; keep both in step.
+function disarmedSkillOf(owned,loadout){
+  const list=(owned||[]).filter(a=>a!=='singleFocus');
+  if (!list.includes('disarm')) return null;
+  const swapped=list.map(a=>a==='disarm'?'singleFocus':a);
+  const lost=rules.lostSkillOf(swapped,loadout);
+  if (lost) return lost;
+  const learned=rules.validSkills(loadout),at=swapped.indexOf('singleFocus');
+  for (let i=at+1;i<swapped.length;i++) {
+    const a=swapped[i];
+    if (a.startsWith(rules.LEARN_PREFIX)&&learned.includes(a.slice(rules.LEARN_PREFIX.length))) return a.slice(rules.LEARN_PREFIX.length);
+  }
+  return null;
+}
 // Sword-shaped augment blades the client may draw, and the augment each one belongs to.
 const BLADE_OWNER={mirrorSat:'mirrorSatellite',guardSword:'guardSword',boomSat:'boomerangSatellite',scabbard:'endlessScabbard',splitSword:'splitSword',fragment:'splitFragments'};
 const SUMMON_POWER={turret:1.35};
@@ -95,7 +114,7 @@ const methods={
     const recast=burst.kind==='recast';
     if (d.pveOnly&&this.mode==='pvp') return;
     if (mod.own.singleFocus&&QWER.has(spellId)&&(player.focusedSkill||rules.lostSkillOf(player.augments,player.loadout))===spellId) return;
-    if (mod.own.disarm&&QWER.has(spellId)) return;
+    if (QWER.has(spellId)&&disarmedSkillOf(player.augments,player.loadout)===spellId) return;
     const spec=specFor(spellId,player.augments);
     const baseCd=spec?spec.cooldown:d.cooldown;
     let lastCharge=false,amp=false,perfect=false;
@@ -837,6 +856,7 @@ const methods={
     this.batch29Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch30Periodic(p,id,sk,mod,now,{ctxFor,timed,aimed,every,nearest});
     this.batch32Periodic(p,id,sk,mod,now,{ctxFor,timed,every,nearest});
+    this.batchAnomalyPeriodic(p,id,sk,mod,now);
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
@@ -1366,6 +1386,7 @@ const methods={
           this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
           if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs]},now,w.owner,w.base);
           if (w.chill&&e.hp>0) this.applyStatus(e,{slow:[V.wallChill.slow,V.wallChill.slowMs]},now,w.owner,w.base);
+          if (e.tier==='boss'&&e.hp>0) this.applyStatus(e,{slow:[WALL_BOSS_SLOW,WALL_BOSS_SLOW_MS]},now,w.owner,w.base);
           if (e.hp>0&&!e.fixed&&w.push) {
             const mass=Math.max(.5,e.mass||1),k=w.push*(e.tier==='boss'?.35:1)/mass;
             e.pushVx=w.nx*side*k;e.pushVy=w.ny*side*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);e.bang=null;e.bangSkip=now+400;
@@ -2141,7 +2162,7 @@ const methods={
         status:{burn:[v.burn,v.burnMs]},hitIds:new Set(),aug:true});
     }
     if (own.refluxBlade&&ctx.main&&!ctx.skill.reflux&&now>=(sk.refluxLockUntil||0)&&(sk.refluxHits=(sk.refluxHits||0)+1)>=V.refluxBlade.hits) {
-      sk.refluxHits=0;sk.refluxLockUntil=now+V.refluxBlade.rewindMs*2+200;sk.flags.reflux=1;
+      sk.refluxHits=0;sk.refluxLockUntil=now+V.refluxBlade.rewindMs*2+REFLUX_LATENCY_MS;sk.flags.reflux=1;
     }
     if (own.straightLunge&&ctx.main&&now>=(sk.lungeAt||0)) {
       sk.lungeAt=now+V.straightLunge.intervalMs;sk.flags.lunge=V.straightLunge.reachMs;factor*=V.straightLunge.damage;
@@ -2685,6 +2706,7 @@ const methods={
     this.batch27Kill(e,credit,killer,mod,sk,now,flags||{});
     this.batch28Kill(e,credit,killer,mod,sk,now);
     this.batch32Kill(e,credit,killer,mod,sk,now,flags,info);
+    this.batchAnomalyKill(e,credit,killer,mod,sk,now);
     this.huntKill(e,credit,killer,mod,sk,now,flags||{},boost);
     if (own.critChainBlast&&flags&&flags.crit&&!flags.aug) {
       const v=V.critChainBlast,base=this.skillBase(killer,mod,sk,now);
@@ -3017,7 +3039,7 @@ const methods={
   hammerBlow(e,nx,ny,invMass,now){
     const v=V.rpsSword;
     if (invMass>0&&!e.tier) {e.pushVx=(e.pushVx||0)+nx*175*(v.hammerKnock-1)*invMass;e.pushVy=(e.pushVy||0)+ny*175*(v.hammerKnock-1)*invMass;}
-    if (now>=(e.rpsStunAt||0)) {e.rpsStunAt=now+1000;this.applyStatus(e,{stun:v.hammerStunMs},now,null,0);}
+    if (now>=(e.rpsStunAt||0)) {e.rpsStunAt=now+1000;this.applyStatus(e,{stun:V.rpsSword.hammerStunMs},now,null,0);}
   },
   hookEnemy(e,sk,now){
     const v=V.tipFishing,list=(sk.hooked||[]).filter(id=>{const h=this.byId(id);return h&&h.hookedUntil>now&&id!==e.id;});

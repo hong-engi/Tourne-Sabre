@@ -1,5 +1,6 @@
 import React from 'react';
 import ICON_BADGES from './iconBadges.json';
+const rules = require('./gameRules');
 
 export { ICON_BADGES };
 
@@ -182,7 +183,24 @@ function installDescTip() {
       tip.setAttribute('role', 'tooltip');
       document.body.appendChild(tip);
     }
-    tip.textContent = el.getAttribute('data-tip');
+    const desc = el.getAttribute('data-tip-desc');
+    tip.textContent = '';
+    if (desc) {
+      // Referenced item: bold name over its plain-text description, wrapped.
+      const title = document.createElement('div');
+      title.textContent = el.getAttribute('data-tip');
+      title.style.fontWeight = '700';
+      title.style.marginBottom = '3px';
+      const body = document.createElement('div');
+      body.textContent = desc;
+      tip.append(title, body);
+      tip.style.whiteSpace = 'normal';
+      tip.style.maxWidth = `${Math.min(280, window.innerWidth - 8)}px`;
+    } else {
+      tip.textContent = el.getAttribute('data-tip');
+      tip.style.whiteSpace = '';
+      tip.style.maxWidth = '';
+    }
     tip.style.display = 'block';
     const r = el.getBoundingClientRect();
     const w = tip.offsetWidth;
@@ -196,11 +214,36 @@ function installDescTip() {
   window.addEventListener('blur', hide);
 }
 
+// Names quoted in a description ('회오리 베기') resolve to a skill/spell first, then a normal augment (learn cards share the skill's name).
+let refIndex = null;
+function referenceFor(name) {
+  if (!refIndex) {
+    refIndex = new Map();
+    const lists = [rules.SKILLS, rules.SPELLS, (rules.AUGMENTS || []).filter(a => !a.learn)];
+    for (const list of lists) for (const def of list || []) if (def && def.name && !refIndex.has(def.name)) refIndex.set(def.name, def);
+  }
+  return refIndex.get(name) || null;
+}
+
+const REF_RE = /(['\u2018][^'\u2018\u2019\n]+['\u2019])/;
+
+function renderQuoted(part, idx) {
+  if (!REF_RE.test(part)) return part;
+  return part.split(REF_RE).map((seg, i) => {
+    const name = seg.length > 2 && REF_RE.test(seg) ? seg.slice(1, -1) : null;
+    const def = name && referenceFor(name);
+    if (!def) return seg;
+    return (
+      <strong key={`${idx}-${i}`} className="desc-ref" data-tip={name} data-tip-desc={plainDescription(def.description)} style={{ fontWeight: 700, color: '#f1f4dd', borderBottom: '1px dotted #9fb8ac', cursor: 'help' }}>{seg}</strong>
+    );
+  });
+}
+
 function renderDescriptionLine(text) {
   const parts = String(text).split(TOKEN_RE);
   return parts.map((part, idx) => {
     const parsed = parseToken(part);
-    if (!parsed) return part;
+    if (!parsed) return renderQuoted(part, idx);
     if (parsed.textOnly) {
       return (
         <span key={idx} className="desc-text-bold">

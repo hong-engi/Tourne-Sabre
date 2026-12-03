@@ -28,6 +28,8 @@ const readers = {
   oneShotDuel: ({sk}) => sk.duelWards ?? V.oneShotDuel.wards,
   wispEscort: ({sk}) => sk.wisp?.n ?? V.wispEscort.count,
   smallWin: ({player}) => player.smallWinStacks || 0,
+  goldenAge: ({player}) => Math.min(V.goldenAge.max, player.goldenKills || 0),
+  anomalyDevour: ({arena, player}) => arena.devourMask(player),
 };
 const entries = Object.entries(readers);
 

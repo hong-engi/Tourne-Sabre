@@ -69,6 +69,14 @@ const TUNE_LABELS={
   range:'공격 거리',keep:'유지 거리',turn:'선회 rad/s',windup:'예고 ms',active:'공격 ms',recover:'후딜 ms',cooldown:'재사용 ms',
   length:'공격 길이',spreadDeg:'공격 각도°',damage:'피해',r:'반경',speed:'투사체 속도',lifeMs:'투사체 ms',
 };
+// Numeric fields of backend VARIANTS (variants.js); unknown keys show their own name.
+const VARIANT_LABELS={
+  chance:'등장 확률',hp:'체력×',xp:'경험치×',r:'반경×',speed:'속도×',haste:'가속',burnTick:'화상 피해',burnEvery:'화상 간격 ms',burnMs:'화상 지속 ms',
+  slowFactor:'둔화 배율',slowMs:'둔화 ms',cloudDelay:'구름 지연 ms',cloudR:'구름 반경',cloudMs:'구름 지속 ms',tick:'틱 피해',
+  childR:'새끼 반경×',childHp:'새끼 체력×',childXp:'새끼 경험치×',spread:'퍼짐',every:'주기 ms',hideMs:'은신 ms',hideSpeed:'은신 속도×',
+  jitter:'주기 편차 ms',warnMs:'예고 ms',near:'최소 거리',far:'최대 거리',tearDelay:'균열 지연 ms',tearR:'균열 반경',tearDamage:'균열 피해',
+  taken:'받는 피해×',arcDeg:'방패 각도°',turnDeg:'방패 회전°',lifeMs:'지속 ms',flee:'도주 속도×',
+};
 const tuneLabel=key=>TUNE_LABELS[key]||key;
 
 function EnemyStatEditor({type,field,label,value,onSave,isValid=ENEMY_STAT_FIELDS.find(([key])=>key===field)?.[2]||Number.isFinite}){
@@ -214,6 +222,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const meRef=useRef(null);
   const keysRef=useRef({});
   const [stats,setStats]=useState({});
+  const [variantStats,setVariantStats]=useState({});
 
   useEffect(()=>{
     const req=devTools
@@ -222,6 +231,10 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     req
       .then(([t,n])=>{setTypes(t);setNotes(n);setError(null);})
       .catch(()=>setError(devTools?'백엔드(8080)에 연결할 수 없습니다.':'도감 데이터를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.'));
+  },[devTools]);
+  useEffect(()=>{
+    if(!devTools)return;
+    fetch(`${API}/variants`).then(r=>r.ok?r.json():{}).then(setVariantStats).catch(()=>{});
   },[devTools]);
 
   // Bind real game keyboard controls when fighting directly in the lab.
@@ -354,18 +367,21 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       const metaStep=e.metaKey&&['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key);
       if(typing&&!metaStep)return;
       if(e.key==='Escape')setSelected(null);
-      else if(selected&&shown.length>1){
+      else if(selected&&(filter==='variant'||shown.length>1)){
         const prev=(e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowUp'))||(!effectivePlayable&&!e.metaKey&&e.key==='ArrowLeft');
         const next=(e.metaKey&&(e.key==='ArrowRight'||e.key==='ArrowDown'))||(!effectivePlayable&&!e.metaKey&&e.key==='ArrowRight');
         if(prev||next){
           if(!isComposingKey(e))e.preventDefault();
+          if(filter==='variant')commitThen(e.target,()=>stepSelected(next?1:-1),e);
+          else{
           const idx=shown.findIndex(t=>t.type===selected);
           if(idx>=0){const to=shown[(idx+(next?1:-1)+shown.length)%shown.length].type;commitThen(e.target,()=>setSelected(to),e);}
+          }
         }
       }
     };
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
-  },[selected,shown,effectivePlayable,section]);
+  },[selected,shown,effectivePlayable,section,filter,variant]);
 
   const saveNote=useCallback(async(type,note)=>{
     const res=await fetch(`${API}/notes/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
@@ -402,6 +418,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     if(!res.ok)throw new Error('save failed');
     const updated=await res.json();
     setTypes(items=>items.map(item=>item.type===type?{...item,tune:updated.tune}:item));
+  },[]);
+  const saveVariantStat=useCallback(async(id,key,value)=>{
+    const res=await fetch(`${API}/variants/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value})});
+    if(!res.ok)throw new Error('save failed');
+    const updated=await res.json();
+    setVariantStats(items=>({...items,[id]:updated}));
   },[]);
   const reset=type=>{
     const entry=scenes.current[type];
@@ -525,6 +547,12 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
                 <h4 className="lab-tune-title">세부 수치</h4>
                 <div className="codex-coeffs">
                   {current.tune.map(({key,value})=><EnemyStatEditor key={`${current.type}-tune-${key}`} type={current.type} field={key} label={tuneLabel(key)} value={value} onSave={saveEnemyTune} isValid={Number.isFinite}/>)}
+                </div>
+              </>}
+              {devTools&&variantStats[variant]?.length>0&&<>
+                <h4 className="lab-tune-title">변칙 수치 · {currentVariant?.name||variant}</h4>
+                <div className="codex-coeffs">
+                  {variantStats[variant].map(({key,value})=><EnemyStatEditor key={`variant-${variant}-${key}`} type={variant} field={key} label={VARIANT_LABELS[key]||key} value={value} onSave={saveVariantStat} isValid={n=>Number.isFinite(n)&&n>=0&&(key!=='chance'||n<=1)}/>)}
                 </div>
               </>}
               <dl className="lab-stats">

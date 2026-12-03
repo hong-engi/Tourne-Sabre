@@ -11,8 +11,8 @@ function playerEnemy(c){
   return c.a.kind==='player'?{player:c.a,enemy:c.b,nx:c.nx,ny:c.ny}:{player:c.b,enemy:c.a,nx:-c.nx,ny:-c.ny};
 }
 class CollisionWorld{
-  constructor(mode='pve'){this.mode=mode==='pvp'?'pvp':'pve';this.previous=new Map();this.contactPairs=new Set();this.chargeHits=new WeakMap();}
-  clear(){this.previous.clear();this.contactPairs.clear();this.chargeHits=new WeakMap();}
+  constructor(mode='pve'){this.mode=mode==='pvp'?'pvp':'pve';this.previous=new Map();this.contactPairs=new Set();this.chargeHits=new WeakMap();this.spearUntil=new Map();}
+  clear(){this.spearUntil.clear();this.previous.clear();this.contactPairs.clear();this.chargeHits=new WeakMap();}
   resolve(players,enemies,now){
     // Ghosted players (the ghost spell) pass through bodies and take no contact damage.
     const living=players.filter(p=>p.hp>0&&!p.skillState?.ghost);
@@ -81,10 +81,31 @@ class CollisionWorld{
         }
       }
     }
+    this.heldSpearHits(living,enemies,now,events);
     for(const b of bodies)if(b.kind==='enemy'){b.source.x=b.x;b.source.y=b.y;}
     this.previous=new Map(bodies.map(b=>[b.id,{x:b.x,y:b.y}]));
     this.contactPairs=contactPairs;
     return {corrections,events};
+  }
+  // A lancer's held spear is a segment from its body along its facing; touching it hurts.
+  heldSpearHits(players,enemies,now,events){
+    const T=require('./bestiary').THEME_TUNING.lancer;
+    for(const e of enemies){
+      if(e.type!=='lancer'||e.hp<=0||e.unarmed||e.phase==='dash'||e.phase==='windup'||e.phase==='recover')continue;
+      const dx=Math.cos(e.facing||0),dy=Math.sin(e.facing||0);
+      for(const p of players){
+        if(p.hp<=0||p.choosingAugment)continue;
+        const id=String(p._id),key=`${e.id}|${id}`;
+        if((this.spearUntil.get(key)||0)>now)continue;
+        const t=Math.max(0,Math.min(T.heldLength,(p.x-e.x)*dx+(p.y-e.y)*dy));
+        const cx=e.x+dx*t,cy=e.y+dy*t,d=Math.hypot(p.x-cx,p.y-cy);
+        if(d>=(p.r||25)+T.heldWidth/2)continue;
+        this.spearUntil.set(key,now+T.heldCooldownMs);
+        const nx=d?(cx-p.x)/d:dx,ny=d?(cy-p.y)/d:dy;
+        events.push({id,sourceId:e.id,amount:T.heldDamage,nx,ny});
+      }
+    }
+    if(this.spearUntil.size>200)for(const [k,u] of this.spearUntil)if(u<=now)this.spearUntil.delete(k);
   }
 }
 module.exports={CollisionWorld,ENEMY_PUSHBACK};

@@ -376,6 +376,7 @@ export function applyBookResult(player,result,now){
   if(f.legendSword&&mod.own.legendarySword)s.legendSword=true;
   if(f.enrageRev&&mod.own.enrageReversal){b.buffs=b.buffs.filter(x=>!x.enrageRev);b.buffs.push({speed:V.enrageReversal.movement,until:now+f.enrageRev,enrageRev:true});}
   if(f.smiteStep&&mod.own.smiteStep)startDash(player,V.smiteStep.dist,V.smiteStep.ms,now);
+  if(f.devourRift&&mod.own.anomalyDevour)startDash(player,f.devourRift.dist,f.devourRift.ms,now);
   if(f.hitAccel&&mod.own.hitAccel){b.buffs=b.buffs.filter(x=>!x.hitAccel);b.buffs.push({speed:1+V.hitAccel.movement,spin:1+V.hitAccel.spin,until:now+f.hitAccel,hitAccel:true});}
   if(f.bossForm&&mod.own.bossTransform)b.bossFormUntil=now+f.bossForm;
   if(f.rouletteSpin&&mod.own.buffRoulette)b.buffs.push({spin:V.buffRoulette.spin,until:now+f.rouletteSpin});

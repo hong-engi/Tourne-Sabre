@@ -1375,6 +1375,11 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
         circle(ctx,0,0,28+wave*46,null,`rgba(143,208,255,${.48*(1-wave)})`,1.8);
       }
     }
+    if(d.r>40){
+      ctx.save();ctx.setLineDash([10,8]);ctx.lineDashOffset=reduced?0:-time/60;
+      circle(ctx,0,0,d.r,'rgba(143,208,255,.05)','rgba(165,225,255,.4)',1.5);
+      ctx.restore();
+    }
     circle(ctx,0,0,29,'rgba(143,208,255,.14)','rgba(165,225,255,.45)',1.5);
     ctx.beginPath();ctx.arc(0,0,29,-Math.PI/2,-Math.PI/2+TAU*prog);ctx.strokeStyle='#b8ebff';ctx.lineWidth=2.5;ctx.stroke();
     drawSpectralKnight(ctx,{r:24,filter:'hue-rotate(165deg) saturate(1.9) brightness(1.45)',glow:'#8fd0ff',chroma:true,scanlines:true,reduced,
@@ -1990,6 +1995,9 @@ function bossBar(ctx,size,me,zoom=1,time=0,reduced=true){
 }
 function enemyPose(enemy) {return enemy;}
 const enemyArtKey = e => e.maestroPhantom?'maestro':e.type==='decoy'?'masker':e.type==='gatekeeper'&&e.twinB?'gatekeeperB':e.type;
+// Raised-fist position per frame of 144-sickler-sprite-animation.png (48x56 frames, fitted
+// into a 2r square), as fractions of the frame.
+const SICKLER_HANDS=[[.31,.18],[.25,.3],[.25,.2]];
 function enemySheetPose(e,art,time,reduced,statusTime){
   const selected=art==='rootcrown'&&e.armor>1?'rootcrownExposed':art;
   let key=`enemy-sheet:${selected}`,spec=enemySheetArt[selected];
@@ -2014,6 +2022,8 @@ function enemySheetPose(e,art,time,reduced,statusTime){
     if(e.phase==='dash')frame=dirX<0?2:0;
     else if(e.phase==='windup')frame=e.tech===1?(dirX<0?0:2):(dirX<0?2:0);
     else frame=1;
+  }else if(art==='sickler'){
+    if(!reduced&&Math.hypot(e.vx||0,e.vy||0)>1)frame=effectFrame(spec,time+offset);
   }else if(spec.mode==='loop'){
     frame=effectFrame(spec,time+offset,{reduced});
   }else if(art==='egg'&&e.hatchLeft!=null){
@@ -2290,6 +2300,40 @@ function drawSaintSwordEffect(ctx,e,blade,age,reduced,primary){
   }
   ctx.restore();
 }
+// Slowed enemies leave the ghost-form ribbon in ice colours so the slow reads at a glance.
+// Matches THEME_TUNING.lancer.heldLength in backend bestiary.js (the held spear's hit segment).
+const LANCER_HELD_REACH=123;
+const slowTrails=new Map();
+let lastEnemyList=[];
+function drawSlowTrail(ctx,e,x,y,time,reduced,debuffNow){
+  const slowed=!reduced&&(e.debuffs?.slow>debuffNow||e.debuffs?.frozen>debuffNow||(e.slowUntil>debuffNow&&e.slowFactor<1));
+  let trail=slowTrails.get(e.id);
+  if(!slowed&&!trail)return;
+  if(!trail){trail={points:[],seen:time};slowTrails.set(e.id,trail);}
+  trail.seen=time;
+  const points=trail.points;
+  while(points.length&&time-points[0].t>=ghostTrailFx.lifetime)points.shift();
+  if(slowed){
+    const last=points[points.length-1],distance=last?Math.hypot(e.x-last.x,e.y-last.y):Infinity;
+    if(distance>110)points.length=0;
+    if(distance>=4)points.push({x:e.x,y:e.y,t:time});
+  }else if(!points.length){slowTrails.delete(e.id);return;}
+  ghostTrailFx.draw(ctx,points,time,x-e.x,y-e.y,e.r*.5,ghostTrailFx.slowLayers);
+  if(slowTrails.size>200)for(const [id,t] of slowTrails)if(time-t.seen>1000)slowTrails.delete(id);
+}
+// 막간 환영: a faint thread from each phantom to the real maestro shows the three are one body.
+function drawPhantomLink(ctx,e,me,size,time,reduced){
+  const owner=(lastEnemyList||[]).find(o=>o.type==='maestro'&&!o.maestroPhantom);
+  if(!owner)return;
+  const ox=size.width/2+owner.x-me.pos.x,oy=size.height/2+owner.y-me.pos.y;
+  const x=size.width/2+e.x-me.pos.x,y=size.height/2+e.y-me.pos.y;
+  ctx.save();
+  ctx.globalAlpha=reduced?.45:.32+.14*Math.sin(time/200);
+  ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.setLineDash([8,6]);
+  ctx.lineDashOffset=reduced?0:-time/40;
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(x,y);ctx.stroke();
+  ctx.restore();
+}
 function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null) {
   const e = enemyPose(raw, time);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
@@ -2299,6 +2343,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   const bodyPose=enemySheetPose(e,art,time,reduced,debuffNow);
   if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced,bodyPose);
   if(offscreen)return;
+  drawSlowTrail(ctx,e,x,y,time,reduced,debuffNow);
+  if(e.maestroPhantom)drawPhantomLink(ctx,e,me,size,time,reduced);
   if(e.type==='gatekeeper'&&e.phase==='core'){
     ctx.save();ctx.translate(x,y);
     const pulse=reduced?1:.93+.07*Math.sin(time/120),r=e.r*pulse;
@@ -2510,7 +2556,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   if(e.type==='lancer'&&!e.unarmed){
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
-    sprite(ctx,'lancerSpear',-15,-82,30,90);
+    ctx.save();ctx.scale(1,LANCER_HELD_REACH/82);sprite(ctx,'lancerSpear',-15,-82,30,90);ctx.restore();
     ctx.restore();
   }
   if(e.type==='lantern'&&e.phase==='closed'){
@@ -2632,7 +2678,10 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       spriteSilhouette(ctx,bodyPose?.key||'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff',bodyPose?.frame,bodyPose?.frames);
       ctx.restore();
     }
-    if(e.type==='sickler'&&!e.unarmed)sprite(ctx,'sickleShot',-drawn*1.12,-drawn*.68,drawn*1.22,drawn*1.22);
+    if(e.type==='sickler'&&!e.unarmed){
+      const hand=SICKLER_HANDS[bodyPose?.frame||0]||SICKLER_HANDS[0],size=drawn*1.05;
+      sprite(ctx,'sickleShot',-drawn*(6/7)+drawn*(12/7)*hand[0]-size*.72,-drawn+drawn*2*hand[1]-size*.86,size,size);
+    }
   }
   ctx.restore();ctx.globalAlpha=1;
   if(e.variant)drawVariantFront(ctx,e,drawn,time,reduced);
@@ -2900,6 +2949,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     enemyHealth.forEach((_, id) => {if (!liveIds.has(id)) enemyHealth.delete(id);});
     drawHazards(ctx,me,size,time,reduced);
     drawSkillZones(ctx,me,size,time,reduced);
+    lastEnemyList=renderEnemies;
     drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced, enemyStatusTime));
     for(const shot of map.projectiles?.list||[]){
       // The rotating sword and the waves that split from it share the same render time.
@@ -3117,6 +3167,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     ...h,armIn:h.armIn-(time-at-statusDelay),left:h.left-(time-at-statusDelay),
   })),d.x,d.y,d.r).slow<1;
   actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow});
+  lastEnemyList=enemies;
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero));
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){

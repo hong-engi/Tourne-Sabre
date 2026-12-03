@@ -14,7 +14,7 @@
 | [models/item.js](models/item.js) | 12 | 아이템 Mongoose 스키마 정의 |  |
 | [models/player.js](models/player.js) | 46 | 플레이어 Mongoose 스키마 정의(스탯·증강·스킬 필드) |  |
 | [object.js](object.js) | 235 | 서버용 Player·Pos·Item 객체와 랜덤 ID 생성 | `Player` `Pos` `Item` |
-| [routes/lab.js](routes/lab.js) | 130 | 도감(Lab) API: 몬스터 시뮬·스탯·메모·피드백 라우트 |  |
+| [routes/lab.js](routes/lab.js) | 137 | 도감(Lab) API: 몬스터 시뮬·스탯·메모·피드백 라우트 |  |
 | [routes/map.js](routes/map.js) | 160 | PvE 적·공격·주문·플레이어 상태 게임 API 라우트 |  |
 | [supervisor.js](supervisor.js) | 70 | 백엔드 변경 감시, 아레나가 빌 때만 서버 재시작 | `relevant` `shouldRestart` `fetchPlayers` `supervise` `SHARED` `BACKEND` |
 

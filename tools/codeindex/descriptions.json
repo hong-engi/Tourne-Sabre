@@ -144,5 +144,7 @@
   "tools/feedback/index.html": "스킬·증강 피드백 입력 웹 페이지(포트 3002)",
   "tools/feedback/server.js": "스킬·증강 피드백 페이지 HTTP 서버와 저장 API",
   "tools/memo/pending.js": "미반영 메모 목록을 모든 출처에서 뽑는 읽기 전용 CLI",
-  "tools/stats/report.js": "플레이어 통계 리포트 출력 CLI(runs 컬렉션·로그)"
+  "tools/stats/report.js": "플레이어 통계 리포트 출력 CLI(runs 컬렉션·로그)",
+  "frontend/src/GrantNotice.js": "증강으로 얻은 증강(도박사·미스터리 티켓 등)을 카드로 보여 주는 획득 알림 패널",
+  "backend/src/game/batchAnomaly.js": "황금의 시대·변칙 포식: 황금 개체 소환·처치 누적, 변칙 흡수 효과(화상·둔화·독 구름·그림자 무적·균열 돌격)"
 }

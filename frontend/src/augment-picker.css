@@ -109,7 +109,7 @@
 }
 
 .augment-card { --tier-color:#c9d4dc; --frame:var(--tier-color); --hi:color-mix(in srgb,var(--tier-color) 22%,transparent); --lo:#0000006b;
-  position:relative; display:flex; flex-direction:column; gap:12px; min-height:198px; padding:15px 15px 12px; text-align:left;
+  position:relative; display:flex; flex-direction:column; gap:12px; height:var(--augment-card-h,320px); box-sizing:border-box; padding:15px 15px 12px; text-align:left;
   color:#e7efe4; background:#16282f; font-family:inherit; }
 .augment-card::before { content:''; position:absolute; left:var(--px); right:var(--px); top:var(--px); height:var(--px); background:var(--tier-color); opacity:.55; }
 .augment-card-clickable { cursor:pointer; }
@@ -148,7 +148,7 @@
 .augment-card-icon { width:32px; height:32px; }
 .augment-card-icon.augment-icon-fallback { width:24px; height:24px; margin:0 4px; }
 .augment-card-head > .augment-card-icon { position:absolute; left:0; top:50%; transform:translateY(-50%); }
-.augment-card-description { flex:1; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
+.augment-card-description { flex:1 1 0; min-height:0; overflow-y:auto; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
 .augment-card-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:2px; }
 .augment-card-rank { align-self:flex-start; display:flex; }
 
@@ -334,7 +334,7 @@
 .touch-ui .augment-overlay-live.augment-overlay-picking .augment-panel { max-height:88dvh; }
 .touch-ui .augment-overlay-picking .augment-header { gap:8px; margin-bottom:12px; padding-bottom:9px; }
 .touch-ui .augment-offer { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; gap:10px; padding:6px; overflow:visible; }
-.touch-ui .augment-choice .augment-card { min-height:0; gap:8px; padding:10px; }
+.touch-ui .augment-choice .augment-card { --augment-card-h:230px; gap:8px; padding:10px; }
 .touch-ui .augment-choice .augment-card-head { justify-content:flex-start; gap:6px; padding:0; text-align:left; }
 .touch-ui .augment-choice .augment-card-head > .augment-card-icon { position:static; transform:none; }
 .touch-ui .augment-choice .augment-card-name { font-size:16px; }

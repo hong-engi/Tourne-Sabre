@@ -36,7 +36,7 @@ function countFullStacks(p, sk, mod, now) {
   if (own.fidgetSpinner && (sk.fidget?.stacks || 0) >= stackCap(V.fidgetSpinner.maxStacks, mod)) full++;
   if (own.snowballSword && (sk.snowball || 0) >= V.snowballSword.max * capMult - 1e-5) full++;
   if (own.bossPunch && (sk.bossPunch || 0) >= stackCap(V.bossPunch.max, mod)) full++;
-  if (own.eraserSword && (sk.eraser?.filter(u => u > now).length || 0) >= stackCap(V.eraserSword.max, mod)) full++;
+  if (own.eraserSword && (sk.erase?.filter(u => u > now).length || 0) >= stackCap(V.eraserSword.max, mod)) full++;
   if (own.shotAbsorbBlade && (sk.shotGrow?.filter(u => u > now).length || 0) >= stackCap(V.shotAbsorbBlade.max, mod)) full++;
   if (own.comboRhythm && (sk.rhythm?.filter(u => u > now).length || 0) >= stackCap(V.comboRhythm.max, mod)) full++;
   if (own.circleMove && (sk.circleMove?.stacks || 0) >= stackCap(V.circleMove.maxStacks, mod)) full++;

@@ -179,7 +179,9 @@ function slagHitsForge(e,now){
 // Theme monsters added 2026-12-01 (normals for bosses 1, 2, 3, 6, 8 and elites
 // for bosses 1-2). Tests import these instead of repeating the numbers.
 const THEME_TUNING={
-  lancer:{range:350,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000},
+  // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
+  // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
+  lancer:{range:350,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700},
   pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
   clockhand:{range:240,keep:150,windup:500,active:650,recover:1050,cooldown:1100,r:300,damage:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:750,thrustLength:340,thrustWidth:42,thrustMs:220,thrustDamage:24,thrustRecover:900,
@@ -202,6 +204,8 @@ const THEME_TUNING={
     thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:90*DEG,slamDamage:24,dashLength:500,dashWidth:86,dashSpeed:960,dashMs:520,dashDamage:22,
     waveSpeed:460,waveDamage:18,rushRange:380,rushSpeed:1500,rushCooldown:3200},
 };
+// Flag-bearers: relative spawn weight in the normal pick (others are 1) and the most alive at once.
+const BANNER_SPAWN_WEIGHT=.35,BANNER_MAX_ALIVE=2;
 const SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_WINDUP=380,SAINT_RUSH_FOLLOWUP=300;
 // The blade sprite points along local -y, rotated by e.angle (see swordHits).
 function saintSwordDir(e){return -(e.angle||0)-Math.PI/2;}
@@ -1998,4 +2002,4 @@ function onPartKilled(A,parent,part,now,credit){
     }
   }
 }
-module.exports={THEME_TUNING,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};
+module.exports={THEME_TUNING,BANNER_SPAWN_WEIGHT,BANNER_MAX_ALIVE,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};

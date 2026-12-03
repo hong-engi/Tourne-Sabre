@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
@@ -12,6 +12,20 @@ export const SLOTS = [
 export const SKILL_KEYS = SLOTS.slice(0,4);
 export const SPELL_KEYS = SLOTS.slice(4);
 const skillDef=id=>SKILL_DEFS.find(s=>s.id===id);
+// 무장 해제: the locked skill is derived from the picks (like 단일 스킬 집중) so the server's copy in skillEngine.js agrees; keep both in step.
+export function disarmedSkillOf(owned,loadout) {
+  const list=(owned||[]).filter(a=>a!=='singleFocus');
+  if (!list.includes('disarm')) return null;
+  const swapped=list.map(a=>a==='disarm'?'singleFocus':a);
+  const lost=lostSkillOf(swapped,loadout);
+  if (lost) return lost;
+  const learned=validSkills(loadout),at=swapped.indexOf('singleFocus');
+  for (let i=at+1;i<swapped.length;i++) {
+    const a=swapped[i];
+    if (a.startsWith(LEARN_PREFIX)&&learned.includes(a.slice(LEARN_PREFIX.length))) return a.slice(LEARN_PREFIX.length);
+  }
+  return null;
+}
 export const SKILL_CODE='skill:';
 export const skillCode=id=>SKILL_CODE+id;
 export const isSkillCode=code=>typeof code==='string'&&(code.startsWith(SKILL_CODE)||SKILL_KEYS.some(k=>k.code===code));
@@ -478,12 +492,11 @@ function blinkCharges(player,now,cooldown) {
   }
   return c;
 }
-// 처형: each thrust kill takes 3s off the thrust cooldown; with spare charges
-// the overflow rolls into the next charge.
+// 처형: each thrust kill cuts the remaining thrust cooldown by refundPct, compounding per kill.
 export function executeRefund(player,kills,now) {
   const s=player.skills,mod=modifiers(player.augments);
   if (!s || !mod.execute || !kills || s.charges>=mod.thrustCharges) return;
-  s.cooldowns.thrust=(s.cooldowns.thrust||now)-V.execute.refundMs*kills;
+  s.cooldowns.thrust=now+Math.max(0,(s.cooldowns.thrust||now)-now)*Math.pow(1-V.execute.refundPct,kills);
   recharge(player,now);
 }
 // 연쇄: each hit trims the spin-up cooldown, within its 80% budget.
@@ -585,7 +598,7 @@ function activateSkill(player,code,now) {
   const skill=skillFor(player,code),mod=modifiers(player.augments);
   if (!skill) return false;
   if (mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===skill.id) return false;
-  if (mod.own.disarm) return false;
+  if (disarmedSkillOf(player.augments,player.loadout)===skill.id) return false;
   const id=skill.id,at={x:player.pos.x,y:player.pos.y};
   // 받아치기 goes off by itself when a hit lands; the server starts it.
   if (id==='parryStance') return false;
@@ -1433,7 +1446,7 @@ export function skillSnapshot(player,now) {
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
       charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges,
-      ...((skillLocked||(spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===spec.id)||mod.own.disarm))?{locked:true}:{})};
+      ...((skillLocked||(spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===spec.id)||disarmedSkillOf(player.augments,player.loadout)===spec.id))?{locked:true}:{})};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);

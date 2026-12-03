@@ -119,6 +119,9 @@ test('T (ㅅ) opens a memo with a screenshot on the augment screen without chang
   expect(dialog).toBeInTheDocument();
   expect(setManualPause).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText('플레이테스트 메모'), {target: {value: '증강이 너무 약함'}});
+  const attach = screen.getByRole('checkbox', {name: /스크린샷 첨부/});
+  expect(attach).not.toBeChecked();
+  fireEvent.click(attach);
   fireEvent.keyDown(document.body, {key: 'Escape', code: 'Escape'});
   await waitFor(() => expect(screen.queryByRole('dialog', {name: '플레이 메모'})).not.toBeInTheDocument());
   expect(sendPlaytestMemo).toHaveBeenCalledWith('증강이 너무 약함', expect.objectContaining({screen: 'augment', screenshot: 'data:image/jpeg;base64,AAAA', voice: false}));

@@ -30,7 +30,8 @@ function cleanSetup(setup={}) {
   };
 }
 
-const LAB_VARIANTS=new Set(['big',...require('./variants').KINDS]);
+const variantsModule=require('./variants');
+const LAB_VARIANTS=new Set(['big',...variantsModule.KINDS]);
 const labVariant=v=>v==null?undefined:LAB_VARIANTS.has(v)?v:'';
 
 class EnemyLab {
@@ -563,6 +564,33 @@ function writeEnemyStat(type,{key,value,tune=false}={},files=ENEMY_SPEC_FILES) {
   return enemyStats(type,files.map(file=>fs.readFileSync(file,'utf8')));
 }
 
+// 변칙 개체 parameters: each numeric field of one VARIANTS entry in variants.js.
+const VARIANT_FILE=path.join(__dirname,'variants.js');
+function variantStatEntries(id,src) {
+  const table=/\bVARIANTS\s*=\s*\{/.exec(src);
+  if (!table) return [];
+  const tableOpen=table.index+table[0].length-1,tableEnd=matchClose(src,tableOpen);
+  const head=new RegExp(`^  ${id}:\\s*\\{`,'mg');
+  head.lastIndex=tableOpen;
+  const m=head.exec(src);
+  if (!m||m.index>=tableEnd) return [];
+  const open=m.index+m[0].length-1;
+  return coeffList(src,open,matchClose(src,open));
+}
+function readVariantStats(file=VARIANT_FILE) {
+  const src=fs.readFileSync(file,'utf8');
+  return Object.fromEntries(Object.keys(variantsModule.VARIANTS).map(id=>[id,variantStatEntries(id,src).map(({key,value})=>({key,value}))]));
+}
+function writeVariantStat(id,{key,value}={},file=VARIANT_FILE) {
+  if (!Object.hasOwn(variantsModule.VARIANTS,id)||typeof key!=='string'||!Number.isFinite(value)||value<0||(key==='chance'&&value>1)) throw new Error('invalid variant stat');
+  const src=fs.readFileSync(file,'utf8');
+  const entry=variantStatEntries(id,src).find(e=>e.key===key);
+  if (!entry) throw new Error(`no ${key} literal for variant ${id}`);
+  writeNumber(file,src,entry,value);
+  if (file===VARIANT_FILE) variantsModule.VARIANTS[id][key]=value;
+  return readVariantStats(file)[id];
+}
+
 const PLAYER_STAT_FILE=path.join(__dirname,'../../../frontend/src/gameRules.js');
 const PLAYER_STAT_FIELDS=['hp','hpPerLevel','damage','damagePerLevel','moveAccel','swSpeedDeg','swLength','swWidth','bladeGap','r','knockback'];
 function playerStatEntries(src) {
@@ -705,4 +733,4 @@ function writeIconBadge(id,{base=null,layers=[],cut='',color=''}={},file=ICON_BA
   fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
   return all;
 }
-module.exports={readIconBadges,writeIconBadge,ICON_BADGES_FILE,writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readPlayerStats,writePlayerStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};
+module.exports={readIconBadges,writeIconBadge,ICON_BADGES_FILE,writeName,writeDescription,writeBossPattern,readCoeffs,writeCoeff,writeEnemyStat,readVariantStats,writeVariantStat,readPlayerStats,writePlayerStat,DESCRIPTION_FILES,EnemyLab,readNotes,writeNote,NOTES_FILE,STATUSES,readFeedback,writeFeedback,FEEDBACK_FILE,cleanSetup,readIdeas,addIdea,readAugmentIdeas,writeAugmentIdea,deleteAugmentIdeas,restoreAugmentIdeas,IDEAS_FILE,LAB_SYNERGIES_FILE,readLabSynergies,createCustomSynergy,updateCustomSynergy,deleteCustomSynergy,writeAugmentSynergies};

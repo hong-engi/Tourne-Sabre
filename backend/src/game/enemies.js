@@ -790,8 +790,12 @@ class EnemyArena {
       :Object.entries(TYPES).filter(([type,spec])=>!spec.tier&&!spec.beta&&spec.unlock<=level&&!exclude.includes(type)).map(([type])=>type);
   }
   pickType(level,exclude=[]) {
-    const open=this.normalTypes(level,exclude);
-    return open[Math.floor(this.random()*open.length)];
+    const banners=this.enemies.filter(o=>o.type==='banner'&&o.hp>0).length;
+    const open=this.normalTypes(level,banners>=bestiary.BANNER_MAX_ALIVE?[...exclude,'banner']:exclude);
+    const weight=type=>type==='banner'?bestiary.BANNER_SPAWN_WEIGHT:1;
+    let roll=this.random()*open.reduce((sum,type)=>sum+weight(type),0);
+    for(const type of open){roll-=weight(type);if(roll<0)return type;}
+    return open[open.length-1];
   }
   reward(playerId) {
     if (!playerId) return null;
@@ -907,6 +911,7 @@ class EnemyArena {
     if (mod) this.batch22Hit(e,credit,mod,info,now);
     if (mod) this.batch25Hit(e,credit,mod,info,now,amount);
     if (mod) this.batch32Hit(e,credit,mod,info,now);
+    if (mod) this.batchAnomalyHit(e,credit,mod,info,now);
     if (this.gardens33&&this.gardens33.length&&credit) this.batch33Pool(e,amount-overkill,credit,now);
     if (allCritChainMod) {
       const hitAt=info.hitTarget||e;
@@ -2340,7 +2345,7 @@ class EnemyArena {
       const handleAt=portion=>tipBlade&&localY>weapon.hiltY-visibleLength*portion;
       const tip=tipBlade&&(localY<weapon.tipY+visibleLength*(mod.own.tipMastery?V.tipMastery.tipZone:.2)||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
-      let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
+      let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(turret&&(skill.thrust||skill.dash||skill.giant)?V.turretCommand.skillPower:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDamageScale('twinBlade');
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale*(mod.own.merryGoRound?V.merryGoRound.damageScale:1);
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;
@@ -2807,7 +2812,7 @@ class EnemyArena {
           const origin=(poseOrigin&&Number.isFinite(poseOrigin.x)&&Number.isFinite(poseOrigin.y))?poseOrigin:syncedOrigin;
           if(!origin||Math.hypot(burst.x-origin.x,burst.y-origin.y)>420)continue;
           const copy={...player,x:origin.x,y:origin.y,skillState:(poseOrigin&&poseOrigin.skillState)||{}};
-          this.castSkill(copy,this.combatState(burst.source,player.lv,turretStates),mod,burst,now,TURRET_DAMAGE*endlessFactor(mod),state.sk);
+          this.castSkill(copy,this.combatState(burst.source,player.lv,turretStates),mod,burst,now,TURRET_DAMAGE*endlessFactor(mod)*V.turretCommand.skillPower,state.sk);
         }else this.castSkill(player,state,mod,burst,now);
       }
       else this.burst(player,state,mod,base,burst,now);
@@ -2852,18 +2857,19 @@ class EnemyArena {
     const id=String(player._id),r=player.r||25,last=poses.length-1,samples=[poses[last],poses[last>>1]];
     const probe=q=>({x:q.x??player.x,y:q.y??player.y,r,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h});
     const weaponSamples=[weapons[last],weapons[last>>1]];
+    const grow=(v.reach-1)*(poses[last].sw_h||0),wide=q=>({x:q.x,y:q.y,r:(q.r||0)+grow});
     const done=()=>{sk.eraseAt=now+v.intervalMs;sk.erase=(sk.erase||[]).filter(t=>t>now).concat(now+v.durationMs).slice(-v.max);};
     for (const s of this.projectiles) {
       if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
       const blade=shotBladePose(s);
-      if (!weaponSamples.some(q=>playerWeaponHitsShot(q,s,blade))) continue;
+      if (!weaponSamples.some(q=>playerWeaponHitsShot(q,blade?s:Object.assign({},s,wide(s)),blade))) continue;
       this.clearShot(s,id,now);
       this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
       {const mod=modifiers(player.augments);if (mod.own.bladeCloneBug||mod.own.shotAbsorbBlade) this.shotCut(state,mod);}
       return done();
     }
     for (const e of this.enemies) {
-      if (e.hp<=0||(e.type!=='egg'&&e.type!=='stake')||!weaponSamples.some(q=>playerWeaponTouches(q,e))) continue;
+      if (e.hp<=0||(e.type!=='egg'&&e.type!=='stake')||!weaponSamples.some(q=>playerWeaponTouches(q,wide(e)))) continue;
       this.damageEnemy(e,e.hp,id,{critRolled:true,flags:{aug:'eraserSword'}},now);
       return done();
     }
@@ -2871,7 +2877,7 @@ class EnemyArena {
       if (h.marker||!(h.damage>0)||h.until<=now) continue;
       const hit=samples.some(q=>{
         const p=probe(q),reach=r+q.sw_r,dx=-Math.sin(q.sw_angle),dy=-Math.cos(q.sw_angle);
-        return [-.5,0,.5].some(k=>this.hazardTouches(h,p.x+dx*(reach+q.sw_h*k),p.y+dy*(reach+q.sw_h*k),q.sw_w/2,now));
+        return [-.5,0,.5].some(k=>this.hazardTouches(h,p.x+dx*(reach+q.sw_h*k),p.y+dy*(reach+q.sw_h*k),q.sw_w/2+grow,now));
       });
       if (!hit) continue;
       this.hazards=this.hazards.filter(x=>x!==h);
@@ -2982,7 +2988,7 @@ class EnemyArena {
       if (!/^turret-\d+$/.test(source) || !kitFor(player).includes('turret') || !mod.own.turretCommand || !['slam','aftershock'].includes(burst.kind)) return;
       const poses=bladePoses(player).get(source);
       if (!poses || !poses.length) return;
-      origin=poses[poses.length-1];scale=TURRET_DAMAGE;
+      origin=poses[poses.length-1];scale=TURRET_DAMAGE*V.turretCommand.skillPower;
       state.turretBursts=state.turretBursts||new Map();
       if (!state.turretBursts.has(source)) state.turretBursts.set(source,{burstAt:{}});
       castState=state.turretBursts.get(source);
@@ -3164,7 +3170,7 @@ class EnemyArena {
             age:Math.max(0,Math.round(now-(anchor.born??now))),armIn:0,left:Math.round(anchor.until-now)}];
         })),
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
-      decoys:this.decoys.filter(d=>!d.hidden).map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined,scarecrow:d.scarecrow||undefined})),
+      decoys:this.decoys.filter(d=>!d.hidden).map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,r:d.r,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined,scarecrow:d.scarecrow||undefined})),
       orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,mystery:o.mystery||undefined,vending:o.vending||undefined,energy:o.energy||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
       physics:Object.fromEntries(this.physicsLedger||[]),
       ...(this.bossRing?{bossRing:this.bossArenaSnapshot(now)}:{})};
@@ -3191,6 +3197,7 @@ require('./batch31').install(EnemyArena,SERVER_ONLY);
 require('./batch32').install(EnemyArena,SERVER_ONLY);
 require('./batch33').install(EnemyArena,SERVER_ONLY);
 require('./batch34').install(EnemyArena,SERVER_ONLY);
+require('./batchAnomaly').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, REWIND_MS, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

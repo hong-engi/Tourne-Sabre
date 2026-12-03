@@ -164,12 +164,12 @@ test('prismatics: storm blades, storm lord bolts, chain reaction and vampire lor
  d.damageEnemy(target,1000,String(vamp._id));assert.equal(d.attack({...vamp,sw_angle:Math.PI},1100).heal,10);
 });
 
-test('turret skills use 100% damage, including thrust, dash and copied blades',()=>{
- for (const [skillState,blade,expected] of [[{thrust:true},'turret-1','thrust'],[{dash:true},'turret-1','dash'],[{giant:true},'turret-1','giant'],[{twin:true},'turret-1/twin','twinBlade'],[{},'turret-1/boomerang','boomerang']].map(([a,b,id])=>[a,b,R(B*SK(id).damageScale)])) {
+test('turret skills use turretCommand skillPower damage, including thrust, dash and copied blades',()=>{
+ for (const [skillState,blade,expected] of [[{thrust:true},'turret-1','thrust'],[{dash:true},'turret-1','dash'],[{giant:true},'turret-1','giant'],[{twin:true},'turret-1/twin','twinBlade'],[{},'turret-1/boomerang','boomerang']].map(([a,b,id])=>[a,b,R(B*SK(id).damageScale*(['thrust','dash','giant'].includes(id)?V.turretCommand.skillPower:1))])) {
   const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','twinBlade','boomerang'],augments:['turretCommand'],skillState});
   const e=a.spawn(q,'stalker');e.hp=e.hpmax=500;e.x=900;e.y=110;
   q.poses=[{blade,x:900,y:0,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,power:999}];
-  assert.equal(a.attack(q,1000).hits.find(h=>h.id===e.id).damage,expected,blade);
+  assert.ok(Math.abs(a.attack(q,1000).hits.find(h=>h.id===e.id).damage-expected)<=1,blade);
   if(skillState.dash)assert.ok(e.pushVy>1000);
  }
  const a=new EnemyArena(()=>0),q=p({sw_angle:0,loadout:['turret','thrust','giant','accel']});

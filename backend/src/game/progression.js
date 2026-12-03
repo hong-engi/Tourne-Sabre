@@ -62,6 +62,8 @@ function playerRecord(p, debuffs) {
     focusedSkill: p.focusedSkill,
     skipped: (p.skippedAugments || []).length,
     lostAugments: p.lostAugments || [],
+    devoured: p.devoured || [],
+    goldenKills: p.goldenKills || 0,
     augmentOffer: p.augmentOffer,
     bonusAugments: p.bonusAugments || 0,
     lastAugmentGrant: p.lastAugmentGrant || null,
@@ -206,14 +208,15 @@ function chooseSync(id, augment) {
   const grantReplaced = [];
   if (augment === rules.GAMBLER_HIDDEN_ID) {
     const exclude = new Set([rules.GAMBLER_HIDDEN_ID]);
-    const targetTier = offerTier === 'transcendent' ? 'transcendent' : nextTierUp(offerTier);
+    const gambler = V.gamblerChoice;
+    const targetTier = offerTier !== 'transcendent' && Math.random() < (gambler.upChance[offerTier] || 0) ? nextTierUp(offerTier) : offerTier;
     const first = pickRandomAugment(p, targetTier, exclude);
     if (first) {
       p.augments = [...p.augments, first];
       grantAdded.push(first);
       exclude.add(first);
     }
-    if (offerTier === 'transcendent') {
+    if (offerTier === 'transcendent' && Math.random() < gambler.transcendentBonusChance) {
       const bonusGold = pickRandomAugment(p, 'gold', exclude);
       if (bonusGold) {
         p.augments = [...p.augments, bonusGold];
