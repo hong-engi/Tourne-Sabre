@@ -108,9 +108,14 @@ Work directly on `main` by default for almost all tasks. Create a new branch onl
 
 Render는 `main`이 아니라 `release` 브랜치에서 배포한다(`render.yaml`의 `branch: release`). 게임 상태가 메모리에 있어 재배포마다 진행 중인 런이 초기화되므로, `main` 푸시는 배포를 일으키지 않는다.
 
-- 사용자가 **"배포해줘"**라고 하면 최신 `main`을 `release`에 푸시한다: `git fetch origin main && git push origin origin/main:release`.
+- 사용자가 **"배포해줘"**라고 하면 **반드시 `node scripts/deploy.js`로 배포한다** (백그라운드 실행 권장, 5~20분). `git push origin origin/main:release`를 직접 치지 않는다. 스크립트가 하는 일:
+  1. `origin/main`의 깨끗한 임시 워크트리에서(작업 중인 미커밋 파일은 섞이지 않음) `shared-modules.test.js` → 프런트 프로덕션 빌드 → Dockerfile 마지막 단계의 `COPY`를 그대로 따라 만든 폴더에서 `NODE_ENV=production` 서버 시작 → 헤드리스 Chrome으로 로비(`CHOOSE YOUR NAME`)가 그려지고 `Uncaught` 오류가 없는지 확인.
+  2. 하나라도 실패하면 `release`를 건드리지 않고 멈춘다. 실패 내용을 사용자에게 알리고 고친 뒤 다시 실행한다.
+  3. 통과하면 그 커밋을 `release`에 푸시하고, 배포 사이트가 새 번들로 바뀔 때까지(최대 20분) 기다린 뒤 `/healthz`와 헤드리스 Chrome 로비 확인까지 마친다.
+  - 점검만: `node scripts/deploy.js --check [ref]`, 배포 사이트 확인만: `node scripts/deploy.js --verify`.
+  - 보고할 때 배포된 커밋, 번들 이름, 확인 결과를 함께 적는다. 배포가 끝나면 내장 브라우저로도 사이트를 한 번 열어 본다.
 - 사용자 요청 없이는 `release` 브랜치를 절대 건드리지 않는다.
-- **배포 사이트: https://tourne-sabre-sg.onrender.com/** — 배포 뒤나 사용자가 "접속이 안 된다"·"서버가 죽었다"·"배포판에서 멈춘다"고 하면 추측하지 말고 내장 브라우저로 직접 들어가 확인한다(별도 허락 불필요). 순서: ① 페이지를 열어 콘솔 오류와 로비 화면이 뜨는지 확인 ② `/healthz` 응답 확인 ③ 서빙 중인 번들(`static/js/main.*.js`)의 `last-modified`가 최신 `release` 커밋 이후인지 확인(이전이면 배포 실패로 옛 버전이 떠 있는 것). 서버는 정상인데 빈 화면이면 대개 CommonJS 공유 모듈에 Babel 헬퍼가 들어간 것이다(아래 참고).
+- **배포 사이트: https://tourne-sabre-sg.onrender.com/** — 배포 뒤나 사용자가 "접속이 안 된다"·"서버가 죽었다"·"배포판에서 멈춘다"고 하면 추측하지 말고 `node scripts/deploy.js --verify`와 내장 브라우저로 직접 들어가 확인한다(별도 허락 불필요). 순서: ① 페이지를 열어 콘솔 오류와 로비 화면이 뜨는지 확인 ② `/healthz` 응답 확인 ③ 서빙 중인 번들(`static/js/main.*.js`)의 `last-modified`가 최신 `release` 커밋 이후인지 확인(이전이면 배포 실패로 옛 버전이 떠 있는 것). 서버는 정상인데 빈 화면이면 대개 CommonJS 공유 모듈에 Babel 헬퍼가 들어간 것이다(아래 참고). 무료 플랜이라 15분간 접속이 없으면 잠들고, 첫 접속은 30초~1분 걸린다.
 - `frontend/src`의 CommonJS 모듈(`module.exports`, 백엔드·도구와 공유)에는 배열 구조 분해, 전개(`...`), `for...of`를 쓰지 않는다. 프로덕션 빌드가 헬퍼 import를 넣어 ES 모듈로 바뀌고 `module.exports` 대입이 터져 배포판이 빈 화면이 된다(`shared-modules.test.js`가 모든 CommonJS 모듈을 검사). 백엔드가 새로 require하는 `frontend/src` 파일은 Dockerfile이 `*.js`/`*.json`을 통째로 복사하므로 따로 추가할 필요는 없지만, 하위 폴더에 두면 이미지에 빠진다.
 
 History uses short, informal subjects such as `kill added`; no strict convention is established. Write descriptive subjects. PRs should explain behavior changes, link relevant issues, list validation performed, and include screenshots for UI changes.

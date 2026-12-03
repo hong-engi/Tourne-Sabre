@@ -55,7 +55,31 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
    - In Render Dashboard: **New + → Blueprint** → select the repository and `main` branch (`render.yaml` is detected automatically).
    - Set `MONGODB_URI` to the Atlas connection string and click **Apply**.
    - Render builds the multi-stage `Dockerfile`, runs health checks against `/healthz`, and exposes the game over HTTPS.
-   - Render deploys from the `release` branch (`branch: release` in `render.yaml`), so pushes to `main` do not redeploy. Deploy with `git push origin main:release`. If the service was created from `main`, set Settings → Build & Deploy → Branch to `release`.
+   - Render deploys from the `release` branch (`branch: release` in `render.yaml`), so pushes to `main` do not redeploy. If the service was created from `main`, set Settings → Build & Deploy → Branch to `release`.
+
+## 배포 절차 (`scripts/deploy.js`)
+
+배포는 항상 `node scripts/deploy.js`로 한다. `release`에 직접 푸시하지 않는다.
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `node scripts/deploy.js` | `origin/main` 점검 → 통과하면 `release`에 푸시 → 배포 사이트 확인 |
+| `node scripts/deploy.js --check [ref]` | 점검만 (기본 `origin/main`, 아무것도 푸시하지 않음) |
+| `node scripts/deploy.js --verify` | https://tourne-sabre-sg.onrender.com/ 확인만 |
+
+점검은 `origin/main`의 임시 워크트리에서 돈다(로컬 `frontend/node_modules`, `backend/node_modules`와 Chrome 필요, Docker 데몬은 필요 없음).
+
+1. `frontend/src/shared-modules.test.js`: `module.exports`를 쓰는 모든 모듈에 Babel 헬퍼가 들어가지 않는지 검사.
+2. 프런트 프로덕션 빌드.
+3. Dockerfile 마지막 단계의 `COPY` 줄을 그대로 따라 이미지와 같은 파일 구성을 만들고, `NODE_ENV=production`으로 서버를 띄워 `/healthz`, `/`, 메인 번들을 받는다.
+4. 헤드리스 Chrome이 로비(`CHOOSE YOUR NAME`)를 그리고 `Uncaught` 오류가 없어야 한다.
+
+배포 뒤에는 새 번들이 올라올 때까지(최대 20분) 기다린 다음, 배포 사이트에서도 `/healthz`와 4번 검사를 다시 한다.
+
+### 이 점검이 막는 장애 (2026-12-03)
+
+- **배포가 조용히 실패함:** 백엔드가 새로 require한 `frontend/src/enemyWeaponGeometry.js`를 Dockerfile이 복사하지 않아 서버가 시작하자마자 죽었다. Render는 이전 배포를 계속 띄웠기 때문에 새 수정이 반영되지 않았다. 지금은 Dockerfile이 `frontend/src/*.js`와 `*.json`을 통째로 복사한다(하위 폴더는 복사하지 않음). 점검 3단계가 이 장애를 잡는다.
+- **빈 화면:** CommonJS 모듈(`enemyWeaponGeometry.js`, `playerWeaponGeometry.js`)에 쓴 배열 구조 분해, 전개, `for...of` 때문에 빌드가 헬퍼 import를 넣었다. 그 결과 `module.exports` 대입이 `Cannot assign to read only property 'exports'` 오류로 터졌다. 점검 1단계와 4단계가 이 장애를 잡는다.
 
 ## Render 스코어보드 초기화
 
