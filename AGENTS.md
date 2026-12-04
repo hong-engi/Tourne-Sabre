@@ -35,7 +35,7 @@
 - 설치: `npm ci --prefix frontend`, `npm ci --prefix backend`. react-scripts 4라 Node 18 이상에서 프런트 명령에는 `NODE_OPTIONS=--openssl-legacy-provider`가 필요하다.
 - **개발 서버(3000) 실행 요청 시** 별도 지시가 없으면 백엔드 `npm run watch --prefix backend`와 프런트 `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`를 함께 띄운다. `./scripts/dev.sh`는 둘(3000, 8080)을 인메모리 스코어보드로 한 번에 띄운다.
 - `npm start --prefix backend`: 통합 서버(`PORT`, 기본 8080, `frontend/build/`가 있으면 함께 서빙). `npm run watch --prefix backend`: 같은 서버를 `src/supervisor.js` 아래 띄워 `backend/src`나 공유 `gameRules.js`/`bodyPhysics.js`가 바뀌면 재시작한다. 재시작은 플레이어를 지우므로 `GET /map/player`가 빌 때(새로고침·사망 등)만 한다.
-- 빌드: `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend` → `frontend/build/`. 백엔드는 빌드 단계가 없다.
+- 빌드: `node scripts/run-logged.js frontend-build` → `frontend/build/`. 종료 코드와 로그 경로를 확인한다. 백엔드는 빌드 단계가 없다.
 - 테스트: `CI=true npm test --prefix frontend -- --watchAll=false`(1회), `npm test --prefix frontend`(watch), `npm test --prefix backend`(AI·전투).
 - 게임 버전: 로비 왼쪽 아래 `v<version>`의 출처는 `frontend/package.json`의 `"version"` 하나다(`frontend/.env` → `REACT_APP_VERSION` → `frontend/src/version.js`). 올릴 때는 `npm version <x.y.z> --no-git-tag-version --prefix frontend`(package.json과 package-lock.json 갱신) 후 다시 빌드한다.
 - 통계("통계 뽑아줘", "플레이어 통계") → `node tools/stats/report.js`, "스코어보드 초기화" → `node scripts/reset-scoreboard.js`(적용은 `--apply`). 옵션, `MONGODB_URI`(`.env.local`) 설정, 보고 형식은 `docs/OPERATIONS.md`.
@@ -57,10 +57,11 @@
 
 ## 세션·토큰 운영
 
-- 작업 단위가 끝나면 다음 작업 전에 `/clear`를 권한다. 잘못된 방향으로 간 턴은 `/compact`보다 `/rewind`로 되돌린다(앞부분 프롬프트 캐시가 유지된다).
+- 독립 작업으로 넘어가거나 자동 압축이 반복되면서 진척이 없으면 결정 사항, 변경 파일, 남은 일을 넘겨 새 세션에서 시작한다. 잘못된 방향으로 간 턴은 지원되는 환경에서 `/rewind`로 되돌린다.
 - `/compact`할 때는 결정 사항, 변경한 파일, 남은 일만 남긴다.
 - 세션 도중 `AGENTS.md`와 `.claude/` 설정은 사용자가 요청할 때만 바꾼다(앞부분이 바뀌면 프롬프트 캐시가 깨진다).
-- 테스트·빌드·로그처럼 긴 출력은 `tail`·`grep`으로 실패 줄과 요약만 남겨서 본다. `rtk`가 있으면 테스트는 `rtk test <명령>`(실패만 표시)으로 돌린다.
+- 긴 출력은 원본 로그를 저장하고 결과와 오류 주변만 읽는다. 같은 로그에서 추가로 찾아볼 내용이 있으면 저장본을 검색한다. 실행 중인 빌드·배포·서브에이전트는 완료 신호를 우선 사용하고, 오류나 정체를 조사할 때만 중간 로그를 확인한다.
+- 서브에이전트에는 담당 범위와 완료 조건을 주고 변경 파일, 결과, 막힌 점을 받는다. 긴 진단 명령은 Agent Token Saver가 설치돼 있으면 `node_modules/.codex-tools/ats verify -- <명령>`으로 원본을 저장할 수 있다.
 - `node_modules`, `frontend/build`, `package-lock.json`은 `.claude/settings.json`에서 읽기가 막혀 있다. 필요하면 명령(`npm ls` 등)으로 확인한다.
 
 ## 코드 스타일
@@ -72,7 +73,7 @@
 
 - 거의 모든 작업은 `main`에서 바로 한다. 새 브랜치는 사용자의 명시적 허락을 받은 뒤에만 만들고, 작업 격리나 일상 작업용으로 자동 생성하지 않는다. `main`에서 하기 곤란하면 이유를 설명하고 허락을 구한다.
 - **큰 변화가 끝나면 무조건 커밋하고 `origin`에 푸시한다**(사용자의 상시 요청이므로 별도 확인 없이). 큰 변화란 기능 추가, 밸런스 조정, Lab 메모 반영, 여러 파일에 걸친 수정처럼 한 단위로 끝난 작업이다. 한두 줄 오타 같은 작은 변경은 다음 큰 변화와 함께 푸시해도 된다.
-- 테스트가 실패하면 푸시하지 말고 먼저 알린다. 푸시 전에 `git status`로 시크릿, `.env.local`, 추적 중인 `backend/node_modules/` 같은 의도하지 않은 파일이 섞이지 않았는지 확인한다.
+- 테스트가 실패하면 푸시하지 말고 먼저 알린다. 푸시 전 `git status`와 대상 커밋의 파일 목록에서 시크릿, `.env.local`, 추적 중인 `backend/node_modules/` 등 의도하지 않은 변경을 확인한다. `origin/main` 푸시는 `node scripts/run-logged.js push-main`으로 실행하고 종료 코드와 요약을 확인한다.
 - 커밋 제목은 설명적으로 쓴다(기존 기록은 `kill added`처럼 짧고 형식이 없다). PR에는 동작 변화, 관련 이슈, 수행한 검증, UI 변경 스크린샷을 적는다.
 
 ## 배포 (Render `release` 브랜치)

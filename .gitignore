@@ -34,5 +34,6 @@ backend/logs/play/*
 
 # Gemini prompt bundles and answers (docs/GEMINI_PROMPT.md)
 output/gemini/
+/output/run-logs/
 __pycache__/
 tools/synergy-sim/out/

@@ -17,6 +17,7 @@ const fs = require('fs');
 const net = require('net');
 const os = require('os');
 const path = require('path');
+const { buildFrontend, runLogged } = require('./run-logged');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITE = process.env.DEPLOY_SITE || 'https://tourne-sabre-sg.onrender.com';
@@ -26,8 +27,7 @@ const DEPLOY_TIMEOUT_MS = 20 * 60 * 1000;
 
 const log = msg => console.log(`[deploy] ${msg}`);
 function fail(msg) {
-  console.error(`\n[deploy] 실패: ${msg}`);
-  process.exit(1);
+  throw new Error(msg);
 }
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { stdio: 'inherit', ...opts });
@@ -133,13 +133,12 @@ async function check(ref) {
     run('git', ['worktree', 'add', '--detach', '--quiet', tree, sha], { cwd: ROOT });
     fs.symlinkSync(path.join(ROOT, 'frontend', 'node_modules'), path.join(tree, 'frontend', 'node_modules'));
 
-    log('1/4 CommonJS 공유 모듈 검사');
-    run('npx', ['react-scripts', 'test', '--watchAll=false', 'src/shared-modules.test.js'], { cwd: path.join(tree, 'frontend'), env: { ...process.env, CI: 'true' } });
+    const testStatus = runLogged('deploy-shared-modules', 'npx',
+      ['react-scripts', 'test', '--watchAll=false', 'src/shared-modules.test.js'],
+      { cwd: path.join(tree, 'frontend'), env: { ...process.env, CI: 'true' } });
+    if (testStatus !== 0) fail('CommonJS 공유 모듈 검사에 실패했습니다.');
+    if (buildFrontend(tree) !== 0) fail('프런트 프로덕션 빌드에 실패했습니다.');
 
-    log('2/4 프런트 프로덕션 빌드');
-    run('npm', ['run', 'build'], { cwd: path.join(tree, 'frontend'), env: { ...process.env, NODE_OPTIONS: '--openssl-legacy-provider' } });
-
-    log('3/4 Dockerfile 구성으로 서버 시작');
     assembleImage(tree, image);
     fs.symlinkSync(path.join(ROOT, 'backend', 'node_modules'), path.join(image, 'backend', 'node_modules'));
     server = await startImage(image);
@@ -148,7 +147,6 @@ async function check(ref) {
     if (index.status !== 200 || !chunk) fail(`/ 응답이 이상합니다 (status ${index.status})`);
     if ((await fetchText(`${server.base}/${chunk}`)).status !== 200) fail(`번들을 받을 수 없습니다: ${chunk}`);
 
-    log('4/4 헤드리스 Chrome으로 로비 렌더링 확인');
     checkLobby(`${server.base}/`);
     log(`점검 통과 (${sha.slice(0, 8)}, ${chunk})`);
     return { sha, chunk };
@@ -197,7 +195,11 @@ async function verify({ chunk, pushedAt } = {}) {
   const pushedAt = Date.now() - 60000;
   if (release !== result.sha) {
     log(`release ← ${result.sha.slice(0, 8)} 푸시`);
-    run('git', ['push', 'origin', `${result.sha}:refs/heads/release`], { cwd: ROOT });
+    const pushStatus = runLogged('deploy-push', 'git', ['push', 'origin', `${result.sha}:refs/heads/release`], { cwd: ROOT });
+    if (pushStatus !== 0) fail('release 푸시에 실패했습니다.');
   }
   await verify({ chunk: result.chunk, pushedAt: release === result.sha ? 0 : pushedAt });
-})().catch(err => fail(err && err.stack || String(err)));
+})().catch(err => {
+  console.error(`[deploy] 실패: ${err.message || err}`);
+  process.exitCode = 1;
+});

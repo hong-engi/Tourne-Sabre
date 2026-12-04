@@ -29,7 +29,7 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
    ```
 2. **Build frontend (Node 18+ requires legacy OpenSSL provider for `react-scripts 4`)**:
    ```sh
-   NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend
+   node scripts/run-logged.js frontend-build
    ```
 3. **Verify Docker production image**:
    ```sh
@@ -51,7 +51,7 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
      ```
    - Keep personal connection strings only in gitignored `.env.local` (never commit credentials).
 2. **Render Blueprint (`render.yaml` + `Dockerfile`)**:
-   - Push changes to `main` on GitHub.
+   - Push the verified changes to `main` on GitHub with `node scripts/run-logged.js push-main`.
    - In Render Dashboard: **New + → Blueprint** → select the repository and `main` branch (`render.yaml` is detected automatically).
    - Set `MONGODB_URI` to the Atlas connection string and click **Apply**.
    - Render builds the multi-stage `Dockerfile`, runs health checks against `/healthz`, and exposes the game over HTTPS.
@@ -75,6 +75,12 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
 4. 헤드리스 Chrome이 로비(`CHOOSE YOUR NAME`)를 그리고 `Uncaught` 오류가 없어야 한다.
 
 배포 뒤에는 새 번들이 올라올 때까지(최대 20분) 기다린 다음, 배포 사이트에서도 `/healthz`와 4번 검사를 다시 한다. 점검 중 하나라도 실패하면 `release`는 건드리지 않는다.
+
+### 빌드·푸시 로그
+
+프런트 빌드, `push-main`, 배포 중 CommonJS 검사·프런트 빌드·`release` 푸시는 원본 출력을 `output/run-logs/`에 실행별로 저장한다. 터미널에는 종료 코드, 실행 시간, 로그 경로를 표시하고, 실패하면 마지막 진단 줄을 덧붙인다. 추가 정보가 필요하면 출력된 경로에서 오류를 검색한다. 배포 스크립트가 새 번들을 기다리는 동안에는 완료나 오류를 받은 뒤 확인한다.
+
+Agent Token Saver를 설치한 개발 환경에서는 `node_modules/.codex-tools/ats verify -- <명령>`으로 다른 진단 명령의 stdout·stderr를 `output/run-logs/ats/`에 따로 남길 수 있다.
 
 ### 배포 사이트 점검
 
