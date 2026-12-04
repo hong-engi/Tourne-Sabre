@@ -28,7 +28,7 @@ exports.install = function(EnemyArena) {
           }));
         } else if (r < jackpotChance + waveChance) {
           sk.flags.scratchTicket = { kind: 'wave' };
-          this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'scratchTicket', tag: 'scratchWave', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.waveRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.wavePower, base: ctx.base, hitIds: new Set(), aug: true });
+          this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'scratchTicket',look:'scratchTicket', tag: 'scratchWave', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.waveRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.wavePower, base: ctx.base, hitIds: new Set(), aug: true });
         } else {
           sk.flags.scratchTicket = { kind: 'stone' };
           const target = this.enemies.filter(e => e.hp > 0 && !e.part && near(e, ctx.player) < v.stoneRange + (e.r || 0)).sort((a, b) => near(a, ctx.player) - near(b, ctx.player))[0];
@@ -148,7 +148,7 @@ exports.install = function(EnemyArena) {
               const t = this.enemies.filter(e => e.hp > 0 && !e.part && near(e, ctx.player) < 420).sort((a, b) => near(a, ctx.player) - near(b, ctx.player))[0];
               if (t) this.damageEnemy(t, Math.max(1, Math.round(ctx.base * 1.2)), ctx.id, { flags: { smite: true, fromX: ctx.player.x, fromY: ctx.player.y } }, now);
             } else {
-              this.boom(ctx.id, 'wildCardSpell', ctx.pos, 180, 0.8, now, { tag: 'jokerSpell' });
+              this.boom(ctx.id, 'wildCardSpell', ctx.pos, 180, 0.8, now, {look:'wildCardSpell', tag: 'jokerSpell' });
             }
           } else {
             this.castSkill(ctx.player, ctx.state, mod, { kind: 'cast', id: pick.id, x: ctx.pos.x, y: ctx.pos.y, ox: ctx.pos.x, oy: ctx.pos.y, dx: ctx.dx, dy: ctx.dy, copy: true }, now, v.freeScale);
@@ -163,7 +163,7 @@ exports.install = function(EnemyArena) {
         const spDef = SPELLS.find(s => s.id === spellId);
         const cd = (spDef?.cooldown || 15000) * (mod.spellCooldown || 1);
         sk.spellRefund = { id: spellId, addMs: Math.round(cd * v.penaltyAdd) };
-        this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'wildCardSpell', tag: 'jokerBlast', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.blastRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.blastPower, push: v.blastPush, base: ctx.base, hitIds: new Set(), aug: true, isExplosion: true });
+        this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'wildCardSpell',look:'wildCardSpell', tag: 'jokerBlast', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.blastRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.blastPower, push: v.blastPush, base: ctx.base, hitIds: new Set(), aug: true, isExplosion: true });
         sk.flags.wildCardSpell = { kind: 'blast', id: spellId };
       }
     },
@@ -217,7 +217,7 @@ exports.install = function(EnemyArena) {
           sk.casino.settled = true;
           if (!sk.casino.hit) {
             const v = V.casinoRoyale;
-            this.boom(id, 'casinoRoyale', { x: p.x, y: p.y }, v.bustSurviveRadius, v.bustSurvivePower, now, { tag: 'goldJackpot' });
+            this.boom(id, 'casinoRoyale', { x: p.x, y: p.y }, v.bustSurviveRadius, v.bustSurvivePower, now, {look:'goldJackpot', tag: 'goldJackpot' });
             sk.pendingHeal = (sk.pendingHeal || 0) + Math.round((p.hpmax || 100) * v.bustSurviveHeal * mod.healScale);
             sk.flags.casinoSurvive = 1;
           }
@@ -338,7 +338,7 @@ exports.install = function(EnemyArena) {
             sk.jackpotIcdAt = now + icdMs;
             amount = Math.round(amount * v.damage);
             const base = this.skillBase(attacker, mod, sk, now);
-            this.boom(credit, 'jackpotOverdrive', e, v.blastRadius, v.blastPower, now, { tag: 'goldJackpot' });
+            this.boom(credit, 'jackpotOverdrive', e, v.blastRadius, v.blastPower, now, {look:'goldJackpot', tag: 'goldJackpot' });
             if (fever) {
               const ctx = { player: attacker, id: credit, state: st, sk, mod, now };
               this.shaveCooldowns(ctx, v.feverRefundMs);
@@ -359,7 +359,7 @@ exports.install = function(EnemyArena) {
         sk.fervorStacks = Math.min(cap, (sk.fervorStacks || 0) + gain);
         if (sk.fervorStacks >= cap) {
           sk.fervorStacks = 0;
-          this.boom(credit, 'risingFervor', attacker, v.blastRadius, v.blastPower, now, { tag: 'fervorBlast' });
+          this.boom(credit, 'risingFervor', attacker, v.blastRadius, v.blastPower, now, {look:'risingFervor', tag: 'fervorBlast' });
           for (let i = 0; i < v.crystals; i++) {
             const a = this.random() * Math.PI * 2;
             this.reward(credit).drops.push({ id: `fv-${++this.sequence}`, x: attacker.x + Math.cos(a) * 40, y: attacker.y + Math.sin(a) * 40, xp: v.crystalXp });

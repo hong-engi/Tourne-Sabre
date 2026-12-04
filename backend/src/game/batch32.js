@@ -23,13 +23,13 @@ const methods={
       const turnMs=Number.isFinite(burst&&burst.reverseDur)&&burst.reverseDur>0?burst.reverseDur:rules.SKILLS.find(s=>s.id==='reverse').duration;
       const turns=this.reverseTurnCount(own,burst);
       const r=Math.round(PLAYER_BASE.swLength*(1+mod.lengthFlat+V.cyclone.lengthBonus)*mod.lengthScale);
-      this.addZone(ctx,'cycloneTail',{shape:'circle',at:'self',r,delay:turnMs*turns,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,pull:v.pull,follow:true,tag:'gale'},{aug:true});
+      this.addZone(ctx,'cycloneTail',{look:'cycloneTail',shape:'circle',at:'self',r,delay:turnMs*turns,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,pull:v.pull,follow:true,tag:'gale'},{aug:true});
     }
     if (skill==='boomerang'&&own.returningFlames) {
       const v=V.returningFlames,ph=V.phoenix,base=Math.atan2(ctx.dy,ctx.dx);
       for (const k of [-1,0,1]) {
         const a=base+k*ph.spread*Math.PI/180;
-        this.addZone(ctx,'returningFlames',{shape:'line',at:'self',len:ph.length,w:ph.width,delay:v.delayMs,power:v.power,tag:'phoenix'},
+        this.addZone(ctx,'returningFlames',{look:'phoenix',shape:'line',at:'self',len:ph.length,w:ph.width,delay:v.delayMs,power:v.power,tag:'phoenix'},
           {aug:true,fire:true,settle:true,x:ctx.pos.x+Math.cos(a)*ph.length,y:ctx.pos.y+Math.sin(a)*ph.length,angle:a+Math.PI});
       }
     }
@@ -60,7 +60,7 @@ const methods={
     }
     if (own.doomReserve&&(e.tier==='boss'||e.tier==='elite')&&this.icd(sk,'doom',V.doomReserve.intervalMs,now)) {
       const v=V.doomReserve;
-      this.demoBlast(zone(this,id,'doom',e.x,e.y,now,this.skillBase(player,mod,sk,now),{r:v.radius,armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,power:v.power,warn:true}),now);
+      this.demoBlast(zone(this,id,'doom',e.x,e.y,now,this.skillBase(player,mod,sk,now),{look:'doom',r:v.radius,armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,power:v.power,warn:true}),now);
     }
     return factor;
   },
@@ -104,11 +104,11 @@ const methods={
     if (!(d>0)) return;
     st.n++;
     dx/=d;dy/=d;
-    zone(this,credit,'piercingExecute',e.x,e.y,now,this.skillBase(killer,mod,sk,now),{shape:'line',angle:Math.atan2(dy,dx),len:v.len,w:v.width,power:v.power,until:now+320,tag:'pierce'});
+    zone(this,credit,'piercingExecute',e.x,e.y,now,this.skillBase(killer,mod,sk,now),{look:'piercingExecute',shape:'line',angle:Math.atan2(dy,dx),len:v.len,w:v.width,power:v.power,until:now+320,tag:'pierce'});
   },
   // 처형 예고: the execution circle opens a longer window and remembers who was inside.
   batch32Exec(ctx){
-    const own=ctx.mod.own,base=V.execCircle.zone;
+    const own=ctx.mod.own,base={...V.execCircle.zone,look:'execCircle'};
     if (!own.execPreview) return this.addZone(ctx,'execCircle',base);
     const v=V.execPreview,z=this.addZone(ctx,'execCircle',Object.assign({},base,{delay:v.delayMs}));
     if (!z) return null;
@@ -131,7 +131,7 @@ const methods={
         if (count>=v.maxPairs) break;
         if (used.has(l.a.id)||used.has(l.b.id)) continue;
         used.add(l.a.id);used.add(l.b.id);count++;
-        zone(this,id,'electrified',l.a.x,l.a.y,now,ctx.base,{shape:'line',angle:Math.atan2(l.b.y-l.a.y,l.b.x-l.a.x),len:Math.max(10,l.d),w:36,power:v.power,once:true,tag:'link'});
+        zone(this,id,'electrified',l.a.x,l.a.y,now,ctx.base,{look:'plain',shape:'line',angle:Math.atan2(l.b.y-l.a.y,l.b.x-l.a.x),len:Math.max(10,l.d),w:36,power:v.power,once:true,tag:'link'});
       }
     });
     if (own.gravityTarget&&now>=(sk.icd.gravityTarget||0)) {
@@ -141,8 +141,8 @@ const methods={
       if (at) {
         sk.icd.gravityTarget=now+every(v.intervalMs);
         const ctx=ctxFor(at);
-        this.addZone(ctx,'gravityWell',V.gravityWell.well);
-        this.demoBlast(this.addZone(ctx,'gravityWell',V.gravityWell.blast),now);
+        this.addZone(ctx,'gravityWell',{...V.gravityWell.well,look:'gravityWell'});
+        this.demoBlast(this.addZone(ctx,'gravityWell',{...V.gravityWell.blast,look:'wellEnd'}),now);
       }
     }
     if (own.overflowingCup&&p.overflowPool>0&&now>=(sk.icd.overflowingCup||0)) {
@@ -150,7 +150,7 @@ const methods={
       sk.icd.overflowingCup=now+every(v.intervalMs);
       const power=Math.min(v.cap,p.overflowPool*v.share/Math.max(1,base));
       p.overflowPool=0;
-      this.boom(id,'overflowingCup',{x:p.x,y:p.y},v.radius,power,now);
+      this.boom(id,'overflowingCup',{x:p.x,y:p.y},v.radius,power,now,{look:'overflowingCup'});
     }
     if (own.titanSteps) {
       const st=sk.step32;
@@ -159,7 +159,7 @@ const methods={
       if (moving&&now>=(sk.icd.titanSteps||0)) {
         const v=V.titanSteps;
         sk.icd.titanSteps=now+every(v.intervalMs);
-        this.boom(id,'titanSteps',{x:p.x,y:p.y},v.radius,v.power,now,{push:v.push,pushOut:true});
+        this.boom(id,'titanSteps',{x:p.x,y:p.y},v.radius,v.power,now,{look:'titanSteps',push:v.push,pushOut:true});
       }
     }
   },

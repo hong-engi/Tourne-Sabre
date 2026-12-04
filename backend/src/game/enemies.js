@@ -378,7 +378,7 @@ function wireVelocity(o,x,y,now){
 const compactObj=obj=>{const out={};for(const k in obj){const v=obj[k];if(v!==undefined&&v!==null&&v!==false)out[k]=wire(v);}return out;};
 // The client draws nothing for a zone without a look, so tests fail loudly instead of shipping an invisible zone.
 const zoneLook=z=>{
-  if(!z.look&&process.env.NODE_ENV==='test')throw new Error(`zone ${z.id} (${z.skill}/${z.tag}) has no look`);
+  if(!z.look&&(process.env.NODE_TEST_CONTEXT||process.env.NODE_ENV==='test'))throw new Error(`zone ${z.id} (${z.skill}/${z.tag}) has no look`);
   return z.look;
 };
 class EnemyArena {

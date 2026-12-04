@@ -46,7 +46,7 @@ const methods={
   // 분신 돌격대: the other five 60° headings each get a clone dash of the same reach.
   dashSquadCast(ctx){
     const v=V.dashSquad,dash=rules.SKILLS.find(s=>s.id==='dash'),len=Math.round(dash.distance*ctx.mod.momentum+dash.lungeReach);
-    for (let k=1;k<=v.clones;k++) this.addZone(ctx,'dashSquad',{shape:'line',at:'origin',angle:k*TAU/(v.clones+1),len,w:v.width,delay:120,power:v.power,last:500,tag:'squad'},{aug:true});
+    for (let k=1;k<=v.clones;k++) this.addZone(ctx,'dashSquad',{look:'dashSquad',shape:'line',at:'origin',angle:k*TAU/(v.clones+1),len,w:v.width,delay:120,power:v.power,last:500,tag:'squad'},{aug:true});
   },
   toyRelease(e){
     if (e) {e.tether=null;e.tetherBy=null;}

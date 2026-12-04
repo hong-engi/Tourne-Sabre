@@ -26,7 +26,7 @@ const methods={
       const dx=back.x-player.x,dy=back.y-player.y,d=Math.hypot(dx,dy);
       if (d<20) return;
       const c=Object.assign({},ctx,{dx:dx/d,dy:dy/d,pos:{x:player.x,y:player.y}});
-      this.addZone(c,'reverseRewind',{shape:'line',at:'self',len:Math.round(d),w:v.width,power:v.power,tag:'rewind'},{aug:true});
+      this.addZone(c,'reverseRewind',{look:'rewindSlash',shape:'line',at:'self',len:Math.round(d),w:v.width,power:v.power,tag:'rewind'},{aug:true});
       this.playerCorrections.push({id,dx,dy,dvx:0,dvy:0});
     }
   },
@@ -51,7 +51,7 @@ const methods={
     if (!ctx.sword) return factor;
     if (own.eraOfIaido&&ctx.main&&this.icd(sk,'eraOfIaido',V.eraOfIaido.intervalMs,now)) {
       const v=V.eraOfIaido,d=near(e,player)||1;
-      this.addZone(this.ctxAt(player,id,sk,mod,now,null,(e.x-player.x)/d,(e.y-player.y)/d),'eraOfIaido',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'eraIaido'},{aug:true});
+      this.addZone(this.ctxAt(player,id,sk,mod,now,null,(e.x-player.x)/d,(e.y-player.y)/d),'eraOfIaido',{look:'slashArc',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'eraIaido'},{aug:true});
     }
     if (own.vortexEye&&e.vortexUntil>now&&e.vortexBy===id&&!(ctx.skill&&ctx.skill.whirl)) {factor*=1+V.vortexEye.damage;e.vortexUntil=0;}
     if (own.perfectFinale&&e.tier==='boss'&&!e.finaleUsed&&e.hp<=e.hpmax*V.perfectFinale.hpBelow) {
@@ -103,7 +103,7 @@ const methods={
     const v=V.eraOfCross,sk=this.sk(state);
     if (!this.icd(sk,'eraOfCross',v.intervalMs,now)) return;
     const c=this.ctxAt(player,id,sk,mod,now,{x:at.x,y:at.y});
-    for (const a of [-1,1]) this.addZone(c,'eraOfCross',{shape:'line',at:'self',centered:true,len:v.len,w:v.width,angle:a*Math.PI/4,power:v.power,tag:'cross'},{aug:true});
+    for (const a of [-1,1]) this.addZone(c,'eraOfCross',{look:'crossScar',shape:'line',at:'self',centered:true,len:v.len,w:v.width,angle:a*Math.PI/4,power:v.power,tag:'cross'},{aug:true});
   },
   batch30Attack(player,id,mod,state,blades,now){
     if (!mod.own.eyeOfTyphoon) return;
@@ -114,7 +114,7 @@ const methods={
     sk.typhoonSeen=token;
     const v=V.eyeOfTyphoon;
     if (!this.icd(sk,'eyeOfTyphoon',v.intervalMs,now)) return;
-    this.addZone(this.ctxAt(player,id,sk,mod,now),'eyeOfTyphoon',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,pull:v.pull,tag:'tornado'},{aug:true});
+    this.addZone(this.ctxAt(player,id,sk,mod,now),'eyeOfTyphoon',{look:'eyeOfTyphoon',shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,pull:v.pull,tag:'tornado'},{aug:true});
   },
   batch30Tick(players,now,dt){
     const byId=new Map(players.map(p=>[String(p._id),p]));
@@ -151,12 +151,12 @@ const methods={
     const own=mod.own;
     timed('eraOfTurret',V.eraOfTurret.intervalMs,ctx=>{
       const v=V.eraOfTurret;
-      this.addZone(ctx,'eraOfTurret',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'miniTurret'},{aug:true});
+      this.addZone(ctx,'eraOfTurret',{look:'eraOfTurret',shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'miniTurret'},{aug:true});
     });
     timed('eraOfBoomerang',V.eraOfBoomerang.intervalMs,ctx=>{
       const v=V.eraOfBoomerang,h=sk.heading||{x:0,y:-1},ms=v.range/v.speed*1000;
       ctx.dx=h.x;ctx.dy=h.y;
-      this.addZone(ctx,'eraOfBoomerang',{shape:'circle',at:'self',r:v.radius,drift:v.speed,every:v.tickMs,ticks:Math.max(1,Math.round(ms/v.tickMs)),last:ms,power:v.power,once:true,tag:'miniBoom'},{aug:true});
+      this.addZone(ctx,'eraOfBoomerang',{look:'eraOfBoomerang',shape:'circle',at:'self',r:v.radius,drift:v.speed,every:v.tickMs,ticks:Math.max(1,Math.round(ms/v.tickMs)),last:ms,power:v.power,once:true,tag:'miniBoom'},{aug:true});
     });
     if (own.eraOfWall) {
       const v=V.eraOfWall;
@@ -180,7 +180,7 @@ const methods={
     timed('eraOfSaw',V.eraOfSaw.intervalMs,ctx=>{
       const v=V.eraOfSaw;
       for (let i=0;i<v.count;i++) {
-        const phase=i*Math.PI*2/v.count,z=this.addZone(ctx,'eraOfSaw',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'orbitSaw'},{aug:true,phase});
+        const phase=i*Math.PI*2/v.count,z=this.addZone(ctx,'eraOfSaw',{look:'eraOfSaw',shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'orbitSaw'},{aug:true,phase});
         if (z) {z.x=p.x+Math.cos(phase)*v.orbit;z.y=p.y+Math.sin(phase)*v.orbit;}
       }
     });
@@ -196,7 +196,7 @@ const methods={
         const sx=p.x-ux*40-uy*lat,sy=p.y-uy*40+ux*lat,sd=Math.hypot(t.x-sx,t.y-sy)||1;
         const ctx=ctxFor({x:sx,y:sy});
         ctx.dx=(t.x-sx)/sd;ctx.dy=(t.y-sy)/sd;
-        this.addZone(ctx,'unlimitedBladeWorks',{shape:'circle',at:'self',r:v.radius,flight:{range:v.range,speed:v.speed},power:v.power,once:true,tag:'shard'},{aug:true,landMs:200});
+        this.addZone(ctx,'unlimitedBladeWorks',{look:'unlimitedBladeWorks',shape:'circle',at:'self',r:v.radius,flight:{range:v.range,speed:v.speed},power:v.power,once:true,tag:'shard'},{aug:true,landMs:200});
       }
     }
   },

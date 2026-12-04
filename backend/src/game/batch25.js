@@ -66,7 +66,7 @@ const methods={
       const isLast=own.xQ07&&i===total-1,isSpecial=specialSet.has(i);
       let pwr=(isLast?1.5:v.power)*dmgMult;
       if (isSpecial) pwr*=V.russianNeedles.specialDamage;
-      const fx={shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:Math.round(pwr*1000)/1000,warn:true,tag:'needleDownpour',red:isLast};
+      const fx={look:'needleDownpour',shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:Math.round(pwr*1000)/1000,warn:true,tag:'needleDownpour',red:isLast};
       if (isSpecial) fx.status={stun:V.russianNeedles.stunMs};
       this.addZone(ctx,'needleRain',fx,{aug:true,downpour:true,needleKey:`dp${i}`,x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d,cap});
     }
@@ -134,7 +134,7 @@ const methods={
       if (!p||!(p.hp>0)) return;
       const target=this.enemies.filter(foe).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (!target) return;
-      this.boom(credit,'iaido',{x:p.x,y:p.y},cut.r||0,cut.power*v.powerScale,t,{shape:cut.shape||'line',len:cut.len,w:cut.w,angle:Math.atan2(target.y-p.y,target.x-p.x),tag:'iaidoChain',warn:true,until:t+300});
+      this.boom(credit,'iaido',{x:p.x,y:p.y},cut.r||0,cut.power*v.powerScale,t,{look:'iaido',shape:cut.shape||'line',len:cut.len,w:cut.w,angle:Math.atan2(target.y-p.y,target.x-p.x),tag:'iaidoChain',warn:true,until:t+300});
     }});
   },
   batch25Periodic(p,id,sk,mod,now,{ctxFor}){
@@ -148,7 +148,7 @@ const methods={
     ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
     const rainLen=Math.round(v.range*(own.piercingNeedles?V.piercingNeedles.lenScale:1));
     const rainPower=Math.round(v.power*(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1)*1000)/1000;
-    this.addZone(ctx,'needleRain',{shape:'line',at:'self',len:rainLen,w:44,power:rainPower,tag:'rainNeedle'},{aug:true,rain:true});
+    this.addZone(ctx,'needleRain',{look:'needleRain',shape:'line',at:'self',len:rainLen,w:44,power:rainPower,tag:'rainNeedle'},{aug:true,rain:true});
   },
   // 굴러가는 톱날, 돌아오는 톱날 and 끌어오는 톱날 start when a landed saw runs out.
   batch25SawEnd(z,owner,now){
@@ -160,7 +160,7 @@ const methods={
     const gap=near(z,owner);
     if (own.sawReturn&&gap>1) {
       const v=V.sawReturn;
-      put(this,z.owner,'sawThrow',z.x,z.y,now,z.base,{tag:'sawReturn',shape:'line',angle:Math.atan2(owner.y-z.y,owner.x-z.x),len:gap,w:v.width,power:v.power,once:true});
+      put(this,z.owner,'sawThrow',z.x,z.y,now,z.base,{look:'sawThrow',tag:'sawReturn',shape:'line',angle:Math.atan2(owner.y-z.y,owner.x-z.x),len:gap,w:v.width,power:v.power,once:true});
     }
     if (own.sawRecallSlide&&gap>1) {
       const v=V.sawRecallSlide;

@@ -29,14 +29,14 @@ const methods={
     const spot=dist=>{const a=this.random()*Math.PI*2;return {x:Math.round(clampTo(p.x+Math.cos(a)*dist,lim-40)),y:Math.round(clampTo(p.y+Math.sin(a)*dist,lim-40))};};
     if (own.dimShield) timed('dimShield',V.dimShield.intervalMs,ctx=>{
       const v=V.dimShield,guard={r:v.radius,until:now+v.durationMs,left:v.max,skill:'dimShield'};
-      guard.zone=this.addZone(ctx,'dimShield',{shape:'circle',at:'self',follow:true,r:v.radius,power:0,status:{},last:v.durationMs,tag:'dimMirror'});
+      guard.zone=this.addZone(ctx,'dimShield',{look:'dimMirror',shape:'circle',at:'self',follow:true,r:v.radius,power:0,status:{},last:v.durationMs,tag:'dimMirror'});
       sk.shots.push(guard);
     });
     if (own.dogWalk) timed('dogWalk',V.dogWalk.intervalMs,()=>{
       const v=V.dogWalk,t=inRange(v.range).sort((a,b)=>near(a,p)-near(b,p))[0];
       const orbs=this.orbs.filter(o=>!o.vac&&!o.heal&&o.kind!=='capture'&&o.kind!=='chest'&&near(o,p)<v.orbRange).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.orbCount);
       if (!t&&!orbs.length) {sk.icd.dogWalk=now+500;return;}
-      if (t) zone(this,id,'dogWalk',t.x,t.y,now,base(),{r:v.radius,power:v.power,status:{root:v.rootMs},tag:'dog'});
+      if (t) zone(this,id,'dogWalk',t.x,t.y,now,base(),{look:'dogWalk',r:v.radius,power:v.power,status:{root:v.rootMs},tag:'dog'});
       for (const o of orbs) o.vac=true;
     });
     if (own.vendingMachine) {
@@ -52,7 +52,7 @@ const methods={
       const v=V.ghostFleet,a=this.random()*Math.PI,cos=Math.cos(a),sin=Math.sin(a),hitIds=new Set(),b=base();
       for (let k=0;k<v.lanes;k++) {
         const off=(k-(v.lanes-1)/2)*v.spacing;
-        zone(this,id,'ghostFleet',p.x-cos*v.len/2-sin*off,p.y-sin*v.len/2+cos*off,now,b,Object.assign({shape:'line',angle:a,len:v.len,w:v.width,power:v.power,once:true,hitIds,warn:true,tag:'ghostShip'},later(v.delayMs,now)));
+        zone(this,id,'ghostFleet',p.x-cos*v.len/2-sin*off,p.y-sin*v.len/2+cos*off,now,b,Object.assign({look:'ghostFleet',shape:'line',angle:a,len:v.len,w:v.width,power:v.power,once:true,hitIds,warn:true,tag:'ghostShip'},later(v.delayMs,now)));
       }
     });
     if (own.bombCourier) timed('bombCourier',V.bombCourier.intervalMs,ctx=>{
@@ -60,12 +60,12 @@ const methods={
       if (!t) {sk.icd.bombCourier=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.demoBlast(this.addZone(ctx,'bombCourier',{shape:'circle',at:'self',r:v.radius,flight:{range:Math.max(60,d),speed:v.speed},power:v.power,tag:'courier'},{aug:true,landMs:300}),now);
+      this.demoBlast(this.addZone(ctx,'bombCourier',{look:'bombCourier',shape:'circle',at:'self',r:v.radius,flight:{range:Math.max(60,d),speed:v.speed},power:v.power,tag:'courier'},{aug:true,landMs:300}),now);
     });
     if (own.giantCactus) timed('giantCactus',V.giantCactus.intervalMs,()=>{
       const v=V.giantCactus;
       if (this.zones.filter(z=>z.tag==='cactus'&&z.owner===id&&z.until>now).length>=v.max) return;
-      zone(this,id,'giantCactus',p.x,p.y,now,base(),{r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,push:v.push,pushOut:true,rehitMs:v.rehitMs,status:{bleed:[v.bleed,v.bleedMs]},tag:'cactus'});
+      zone(this,id,'giantCactus',p.x,p.y,now,base(),{look:'giantCactus',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,push:v.push,pushOut:true,rehitMs:v.rehitMs,status:{bleed:[v.bleed,v.bleedMs]},tag:'cactus'});
     });
     if (own.wispEscort) {
       const v=V.wispEscort,w=sk.wisp||(sk.wisp={n:v.count,regenAt:now+v.regenMs,fireAt:0});
@@ -75,21 +75,21 @@ const methods={
       if (t) {
         w.n--;w.fireAt=now+v.fireMs;
         const d=near(t,p)||1,ctx=this.ctxAt(p,id,sk,mod,now,{x:p.x,y:p.y},(t.x-p.x)/d,(t.y-p.y)/d);
-        this.addZone(ctx,'wispEscort',{shape:'circle',at:'self',r:v.radius,flight:{range:v.speed*v.flightMs/1000,speed:v.speed},power:v.power,status:{burn:[v.burn]},tag:'wisp'},{aug:true,landMs:200});
+        this.addZone(ctx,'wispEscort',{look:'wispEscort',shape:'circle',at:'self',r:v.radius,flight:{range:v.speed*v.flightMs/1000,speed:v.speed},power:v.power,status:{burn:[v.burn]},tag:'wisp'},{aug:true,landMs:200});
       }
     }
     if (own.dragonBreath) timed('dragonBreath',V.dragonBreath.intervalMs,()=>{
       const v=V.dragonBreath,m=sk.m18;
       let dx=m?m.dx:0,dy=m?m.dy:-1;
       if (!m||now-m.moveAt>1500) {const t=inRange(v.len).sort((a,b)=>near(a,p)-near(b,p))[0];if (t) {const d=near(t,p)||1;dx=(t.x-p.x)/d;dy=(t.y-p.y)/d;}}
-      zone(this,id,'dragonBreath',p.x,p.y,now,base(),{shape:'cone',angle:Math.atan2(dy,dx),len:v.len,spread:v.spreadDeg*Math.PI/180,power:v.power,tag:'breath',until:now+400});
+      zone(this,id,'dragonBreath',p.x,p.y,now,base(),{look:'dragonBreath',shape:'cone',angle:Math.atan2(dy,dx),len:v.len,spread:v.spreadDeg*Math.PI/180,power:v.power,tag:'breath',until:now+400});
     });
     if (own.ufoAbduct) timed('ufoAbduct',V.ufoAbduct.intervalMs,()=>{
       const v=V.ufoAbduct,list=inRange(v.range,normal).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets);
       if (!list.length) {sk.icd.ufoAbduct=now+500;return;}
       const b=base();
       for (const e of list) {
-        zone(this,id,'ufoAbduct',e.x,e.y,now,b,Object.assign({r:v.radius,status:{},warn:true,tag:'ufo'},later(v.delayMs,now)));
+        zone(this,id,'ufoAbduct',e.x,e.y,now,b,Object.assign({look:'ufoAbduct',r:v.radius,status:{},warn:true,tag:'ufo'},later(v.delayMs,now)));
         (sk.later||(sk.later=[])).push({at:now+v.delayMs,run:t=>{
           if (normal(e)) this.damageEnemy(e,e.hp,id,{critRolled:true,flags:{aug:'ufoAbduct',fromX:e.x,fromY:e.y}},t);
         }});
@@ -98,13 +98,13 @@ const methods={
     if (own.wormMarch) timed('wormMarch',V.wormMarch.intervalMs,()=>{
       const v=V.wormMarch,m=sk.m18;
       if (!m||now-m.moveAt>400) {sk.icd.wormMarch=now+300;return;}
-      zone(this,id,'wormMarch',p.x,p.y,now,base(),Object.assign({r:v.radius,power:v.power,warn:true,tag:'worm'},later(v.delayMs,now)));
+      zone(this,id,'wormMarch',p.x,p.y,now,base(),Object.assign({look:'wormMarch',r:v.radius,power:v.power,warn:true,tag:'worm'},later(v.delayMs,now)));
     });
     if (own.treasureMap) timed('treasureMap',V.treasureMap.intervalMs,()=>{
       const v=V.treasureMap;
       if (this.zones.some(z=>z.tag==='treasure'&&z.owner===id&&z.until>now)) return;
       const at=spot(v.spawnDist);
-      zone(this,id,'treasureMap',at.x,at.y,now,0,{r:v.radius,status:{},ticksLeft:0,until:now+v.durationMs,tag:'treasure'});
+      zone(this,id,'treasureMap',at.x,at.y,now,0,{look:'treasureMap',r:v.radius,status:{},ticksLeft:0,until:now+v.durationMs,tag:'treasure'});
     });
   },
   batch18Tick(players,now,dt){
@@ -123,7 +123,7 @@ const methods={
         if (!m.ice||near(m.ice,p)>=v.spacing) {
           if (this.zones.filter(z=>z.tag==='iceSlide'&&z.owner===id).length<v.maxZones) {
             m.ice={x:p.x,y:p.y};
-            zone(this,id,'iceSlide',p.x,p.y,now,0,{r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,status:{stun:v.stunMs},push:v.push,pushSide:true,angle:Math.atan2(m.dy,m.dx),rehitMs:v.cooldownMs,tag:'iceSlide'});
+            zone(this,id,'iceSlide',p.x,p.y,now,0,{look:'iceSlide',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,status:{stun:v.stunMs},push:v.push,pushSide:true,angle:Math.atan2(m.dy,m.dx),rehitMs:v.cooldownMs,tag:'iceSlide'});
           }
         }
       }
@@ -131,7 +131,7 @@ const methods={
       if (own.magicalGirl&&hr&&hr.left>0&&now>=hr.at) {
         const v=V.magicalGirl,cap={counts:new Map(),max:v.maxHitsPerEnemy},c=this.ctxAt(p,id,sk,mod,now,{x:p.x,y:p.y},1,0);
         hr.left--;hr.at+=v.everyMs;
-        for (let i=0;i<v.count;i++) this.addZone(c,'magicalGirl',{shape:'circle',at:'self',r:v.radius,angle:i*Math.PI*2/v.count,flight:{range:v.range,speed:v.speed},power:v.power,tag:'heart'},{cap,aug:true,landMs:300});
+        for (let i=0;i<v.count;i++) this.addZone(c,'magicalGirl',{look:'magicalGirlHeart',shape:'circle',at:'self',r:v.radius,angle:i*Math.PI*2/v.count,flight:{range:v.range,speed:v.speed},power:v.power,tag:'heart'},{cap,aug:true,landMs:300});
       }
       if (own.allIn) {
         const v=V.allIn,orig=Math.round(H(p)/v.hpScale),cap=Math.round(orig*v.shieldShare),active=p.shieldUntil>now?p.shield||0:0;
@@ -206,7 +206,7 @@ const methods={
       if ((p.hp||0)-amount<=v.hpBelow*H(p)&&this.icd(sk,'magicalGirl',v.intervalMs,now)) {
         const until=now+v.durationMs;
         sk.magicUntil=until;sk.hearts={at:now,left:Math.round(v.durationMs/v.everyMs)};
-        this.addRenderZone('magicalGirl','activate',{x:p.x,y:p.y},now,420,{owner:id});
+        this.addRenderZone('magicalGirl','activate',{x:p.x,y:p.y},now,420,{owner:id,look:'magicalGirlStar'});
         this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
         p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
         return true;
@@ -217,7 +217,7 @@ const methods={
       const v=V.hornetNest,last=this.lastAttacker&&this.lastAttacker.get(id);
       const hitter=last&&now-last.at<=1000?this.enemies.find(e=>e.id===last.id&&alive(e)):null;
       const t=hitter||this.enemies.filter(e=>alive(e)&&near(e,p)<900).sort((a,b)=>near(a,p)-near(b,p))[0];
-      if (t) zone(this,id,'hornetNest',p.x,p.y,now,this.skillBase(p,mod,sk,now),{r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,chase:t.id,tag:'bees'});
+      if (t) zone(this,id,'hornetNest',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'hornetNest',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,chase:t.id,tag:'bees'});
     }
     return false;
   },
@@ -225,11 +225,11 @@ const methods={
     const v=V.dimShield,list=this.enemies.filter(e=>alive(e)&&near(e,p)<v.range+e.r);
     if (!list.length) return;
     const e=list[Math.floor(this.random()*list.length)];
-    zone(this,id,'dimShield',e.x,e.y,now,this.skillBase(p,mod,sk,now),Object.assign({r:v.blastRadius,power:v.power,warn:true,tag:'dimBlast',crit:!!mod.own.deadlyReflect},later(v.delayMs,now)));
+    zone(this,id,'dimShield',e.x,e.y,now,this.skillBase(p,mod,sk,now),Object.assign({look:'dimShield',r:v.blastRadius,power:v.power,warn:true,tag:'dimBlast',crit:!!mod.own.deadlyReflect},later(v.delayMs,now)));
   },
   trojanSpawn(d,owner,mod,now){
     const v=V.trojanHorse,sk=this.sk(this.combatState(d.owner,owner.lv||1));
-    zone(this,d.owner,'trojanHorse',d.x,d.y,now,this.skillBase(owner,mod,sk,now),{r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),armAt:now+v.everyMs,nextAt:now+v.everyMs,until:now+v.durationMs,power:v.power,tag:'trojan'});
+    zone(this,d.owner,'trojanHorse',d.x,d.y,now,this.skillBase(owner,mod,sk,now),{look:'trojanHorse',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),armAt:now+v.everyMs,nextAt:now+v.everyMs,until:now+v.durationMs,power:v.power,tag:'trojan'});
   },
   batch18Status(e,st,now,by){
     if ((st.stun||st.root)&&by) this.anvilFor(e,by,now);
@@ -241,7 +241,7 @@ const methods={
     if (!mod.own.anvilDrop) return;
     const v=V.anvilDrop,sk=this.sk(this.combatState(by,owner.lv||1));
     e.anvilCd=now+v.cooldownMs;
-    zone(this,by,'anvilDrop',e.x,e.y,now,this.skillBase(owner,mod,sk,now),Object.assign({r:v.radius,power:v.power,warn:true,tag:'anvil'},later(v.delayMs,now)));
+    zone(this,by,'anvilDrop',e.x,e.y,now,this.skillBase(owner,mod,sk,now),Object.assign({look:'anvil',r:v.radius,power:v.power,warn:true,tag:'anvil'},later(v.delayMs,now)));
   },
   vendingCan(p,now){
     const id=String(p._id),v=V.vendingMachine,mod=modifiers(p.augments),sk=this.sk(this.combatState(id,p.lv||1)),pick=Math.floor(this.random()*3);

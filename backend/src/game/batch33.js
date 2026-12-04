@@ -20,7 +20,7 @@ const methods={
     const sk=ctx.sk;
     if (skill==='accel'&&own.tempestEye) {
       const v=V.tempestEye,dur=def('accel').duration-V.tempest.durationCutMs;
-      const z=this.addZone(ctx,'tempestEye',{shape:'circle',at:'self',r:v.radius,delay:dur,power:v.power,push:v.push,tag:'burst'},{pushOut:true,aug:true,collide:true});
+      const z=this.addZone(ctx,'tempestEye',{look:'plain',shape:'circle',at:'self',r:v.radius,delay:dur,power:v.power,push:v.push,tag:'burst'},{pushOut:true,aug:true,collide:true});
       if (z) z.followOwner=true;
     }
     if (skill==='giant'&&own.quakeGiant) {
@@ -29,14 +29,14 @@ const methods={
         const p=this.playerInfo.get(id);
         if (!p||!(p.hp>0)) return;
         const c=this.ctxAt(p,id,this.sk(this.combatState(id,p.lv||1)),modifiers(p.augments),t,{x:p.x,y:p.y},1,0);
-        this.addZone(c,'quakeGiant',{shape:'circle',at:'self',r:len,ring:v.ringWidth,power:v.power,tag:'quake'},{aug:true,followOwner:true});
+        this.addZone(c,'quakeGiant',{look:'plain',shape:'circle',at:'self',r:len,ring:v.ringWidth,power:v.power,tag:'quake'},{aug:true,followOwner:true});
       }});
     }
     if (skill==='blink'&&own.twinEndBlink) {
       const v=V.twinEndBlink,s=V.blinkStrike;
-      this.boom(id,'twinEndBlink',ctx.origin,s.radius,s.power,now,{push:s.push,pushOut:true});
+      this.boom(id,'twinEndBlink',ctx.origin,s.radius,s.power,now,{look:'plain',push:s.push,pushOut:true});
       const dx=ctx.pos.x-ctx.origin.x,dy=ctx.pos.y-ctx.origin.y,len=Math.hypot(dx,dy);
-      if (len>20) this.addZone(Object.assign({},ctx,{dx:dx/len,dy:dy/len,pos:{x:ctx.origin.x,y:ctx.origin.y}}),'twinEndBlink',{shape:'line',at:'self',len,w:v.width,every:100,ticks:Math.round(v.durationMs/100),last:v.durationMs,once:true,power:v.linePower,tag:'cord'},{aug:true});
+      if (len>20) this.addZone(Object.assign({},ctx,{dx:dx/len,dy:dy/len,pos:{x:ctx.origin.x,y:ctx.origin.y}}),'twinEndBlink',{look:'plain',shape:'line',at:'self',len,w:v.width,every:100,ticks:Math.round(v.durationMs/100),last:v.durationMs,once:true,power:v.linePower,tag:'cord'},{aug:true});
     }
     if (skill==='dash'&&own.houndDash) this.batch33Hound(ctx);
   },
@@ -53,7 +53,7 @@ const methods={
     }
     if (!targets.length) return;
     const start=dash.duration;
-    targets.forEach((t,i)=>this.addZone(ctx,'houndDash',{shape:'circle',at:'self',r:v.radius,delay:start+i*v.stepMs,power:v.power,tag:'hound'},{x:t.x,y:t.y,target:t,aug:true}));
+    targets.forEach((t,i)=>this.addZone(ctx,'houndDash',{look:'plain',shape:'circle',at:'self',r:v.radius,delay:start+i*v.stepMs,power:v.power,tag:'hound'},{x:t.x,y:t.y,target:t,aug:true}));
     const total=start+targets.length*v.stepMs,last=targets[targets.length-1],prev=targets.length>1?targets[targets.length-2]:{x:origin.x+dx*reach,y:origin.y+dy*reach};
     const until=now+Math.max(total,start+v.invulnTailMs)+v.invulnTailMs;
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
@@ -87,7 +87,7 @@ const methods={
   // 칼끝의 극의: a tip crit sends a slash through the enemy to the first one behind it.
   batch33TipSlash(player,id,e,base,dx,dy,now){
     const v=V.tipMastery;
-    zone(this,id,'tipMastery',e.x,e.y,now,base,{shape:'line',angle:Math.atan2(dy,dx),len:v.len,w:v.width,power:v.power,first:true,once:true,hitIds:new Set([e.id]),until:now+320,tag:'tipSlash'});
+    zone(this,id,'tipMastery',e.x,e.y,now,base,{look:'slashArc',shape:'line',angle:Math.atan2(dy,dx),len:v.len,w:v.width,power:v.power,first:true,once:true,hitIds:new Set([e.id]),until:now+320,tag:'tipSlash'});
   },
   // 삼각 검진: three different swords on one enemy within the window pay a bonus hit.
   batch33Tri(e,blade,id,mod,base,now){
@@ -119,10 +119,10 @@ const methods={
       if (t<travel) travel=t;
     }
     const base=this.skillBase(killer,mod,sk,now),delay=Math.round(travel/v.speed*1000);
-    zone(this,credit,'cannonCorpse',e.x,e.y,now,base,{shape:'line',angle:Math.atan2(dy,dx),len:Math.max(1,travel),w:width*2,power:v.pathPower,once:true,hitIds:new Set([e.id]),until:now+delay+300,armAt:now+Math.min(delay,200),nextAt:now+Math.min(delay,200),tag:'corpseShell'});
+    zone(this,credit,'cannonCorpse',e.x,e.y,now,base,{look:'cannonCorpse',shape:'line',angle:Math.atan2(dy,dx),len:Math.max(1,travel),w:width*2,power:v.pathPower,once:true,hitIds:new Set([e.id]),until:now+delay+300,armAt:now+Math.min(delay,200),nextAt:now+Math.min(delay,200),tag:'corpseShell'});
     const at={x:e.x+dx*travel,y:e.y+dy*travel};
     if (r) r.hits.push({id:`${e.id}-shell`,x:e.x,y:e.y,damage:0,burst:'corpse'});
-    this.boom(credit,'cannonCorpse',at,v.radius,v.blastPower,now,{armAt:now+delay,nextAt:now+delay,until:now+delay+300,tag:'corpseShell'});
+    this.boom(credit,'cannonCorpse',at,v.radius,v.blastPower,now,{look:'cannonCorpse',armAt:now+delay,nextAt:now+delay,until:now+delay+300,tag:'corpseShell'});
     return true;
   },
   // 처형인의 눈: marks the weakest normal and elite enemies near an execution.
@@ -140,7 +140,7 @@ const methods={
     if (!mod.own.thermalShock) return;
     const v=V.thermalShock;
     e.thermalCd=now+v.cooldownMs;
-    this.boom(by,'thermalShock',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'thermal'});
+    this.boom(by,'thermalShock',{x:e.x,y:e.y},v.radius,v.power,now,{look:'plain',tag:'thermal'});
   },
   // 벼랑의 왕: survives a lethal hit at low health with 1 HP and a moment of invulnerability.
   batch33Brink(p,id,sk,h,now){
@@ -170,14 +170,14 @@ const methods={
   batch33Harvest(player,mod,burst,now){
     if (!mod.own.harvestFestival||Math.hypot(burst.x-player.x,burst.y-player.y)>900) return;
     const v=V.harvestFestival;
-    this.boom(String(player._id),'harvestFestival',{x:burst.x,y:burst.y},v.radius,v.power,now,{rehitMs:v.enemyCdMs,tag:'harvest'});
+    this.boom(String(player._id),'harvestFestival',{x:burst.x,y:burst.y},v.radius,v.power,now,{look:'plain',rehitMs:v.enemyCdMs,tag:'harvest'});
   },
   // 톱니 연쇄: the sawKing blast throws small saws in every direction.
   batch33SawBurst(z,owner,now){
     const v=V.sawChainBurst,a0=Math.atan2(z.dirY||0,z.dirX||1);
     for (let i=0;i<v.count;i++) {
       const a=a0+i*Math.PI*2/v.count;
-      zone(this,z.owner,'sawThrow',z.x+Math.cos(a)*v.dist,z.y+Math.sin(a)*v.dist,now,z.base,{r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs,power:v.power,rehitMs:v.everyMs-20,tag:'sawMini'});
+      zone(this,z.owner,'sawThrow',z.x+Math.cos(a)*v.dist,z.y+Math.sin(a)*v.dist,now,z.base,{look:'sawThrow',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs,power:v.power,rehitMs:v.everyMs-20,tag:'sawMini'});
     }
   },
   // 멈춘 정원: tracks damage dealt inside the garden and slows what it holds.

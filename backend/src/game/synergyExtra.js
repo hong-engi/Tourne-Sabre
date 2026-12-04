@@ -127,9 +127,9 @@ exports.install = function(EnemyArena) {
         }
         sk.synFateDice = { roll, until: now + 5000 };
         sk.flags.synFateDice = { roll, ms: 5000 };
-        this.addRenderZone('synFateDice','gamblerDice',p,now,700,{owner:id,follow:true,r:22});
+        this.addRenderZone('synFateDice','gamblerDice',p,now,700,{owner:id,look:'gamblerDice',follow:true,r:22});
         if (roll >= 5) {
-          this.boom(id, 'synFateDice', { x: p.x, y: p.y }, 260, roll === 6 ? 2.2 : 1.8, now, { tag: 'goldJackpot' });
+          this.boom(id, 'synFateDice', { x: p.x, y: p.y }, 260, roll === 6 ? 2.2 : 1.8, now, {look:'goldJackpot', tag: 'goldJackpot' });
         }
         if (roll === 6) {
           const ctx = { player: p, id, state: this.combatState(id, p.lv || 1), sk, mod, now, pos: { x: p.x, y: p.y } };
@@ -150,7 +150,7 @@ exports.install = function(EnemyArena) {
         sk.synToyBoxAt = now + every(cd);
         sk.synToyBounceUntil = now + dur;
         sk.flags.synToyBox = dur;
-        this.addRenderZone('synToyBox','toyBox',p,now,550,{owner:id,r:25});
+        this.addRenderZone('synToyBox','toyBox',p,now,550,{owner:id,look:'toyBox',r:25});
         const pool = ['jumpPad', 'miniTop', 'fireworkBox'];
         const chosen = [];
         while (chosen.length < count && pool.length) {
@@ -163,15 +163,15 @@ exports.install = function(EnemyArena) {
           const x = p.x + Math.cos(a) * dist;
           const y = p.y + Math.sin(a) * dist;
           if (kind === 'jumpPad') {
-            this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox', tag: 'toyJumpPad', shape: 'circle', x, y, r: tier >= 6 ? 115 : 90, born: now, armAt: now, nextAt: now, every: 700, ticksLeft: 5, until: now + dur, power: tier >= 6 ? 0.85 : 0.6, push: tier >= 6 ? 850 : 620, base, hitIds: new Set(), aug: true });
+            this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox',look:'synToyBox', tag: 'toyJumpPad', shape: 'circle', x, y, r: tier >= 6 ? 115 : 90, born: now, armAt: now, nextAt: now, every: 700, ticksLeft: 5, until: now + dur, power: tier >= 6 ? 0.85 : 0.6, push: tier >= 6 ? 850 : 620, base, hitIds: new Set(), aug: true });
           } else if (kind === 'miniTop') {
-            this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox', tag: 'toyMiniTop', shape: 'circle', x, y, r: tier >= 6 ? 105 : 80, born: now, armAt: now, nextAt: now, every: 350, ticksLeft: 10, until: now + dur, power: tier >= 6 ? 0.55 : 0.38, base, hitIds: new Set(), aug: true });
+            this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox',look:'synToyBox', tag: 'toyMiniTop', shape: 'circle', x, y, r: tier >= 6 ? 105 : 80, born: now, armAt: now, nextAt: now, every: 350, ticksLeft: 10, until: now + dur, power: tier >= 6 ? 0.55 : 0.38, base, hitIds: new Set(), aug: true });
           } else {
-            this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox', tag: 'toyFireworkBox', shape: 'circle', x, y, r: tier >= 6 ? 155 : 120, born: now, armAt: now + 500, nextAt: now + 500, ticksLeft: 1, until: now + 800, power: tier >= 6 ? 1.55 : 1.1, status: { burn: [0.25, 2500] }, base, hitIds: new Set(), aug: true, isExplosion: true });
+            this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox',look:'toyFireworkBox', tag: 'toyFireworkBox', shape: 'circle', x, y, r: tier >= 6 ? 155 : 120, born: now, armAt: now + 500, nextAt: now + 500, ticksLeft: 1, until: now + 800, power: tier >= 6 ? 1.55 : 1.1, status: { burn: [0.25, 2500] }, base, hitIds: new Set(), aug: true, isExplosion: true });
           }
         });
         if (tier >= 9) {
-          this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox', tag: 'toyCarousel', shape: 'circle', x: p.x, y: p.y, r: 260, born: now, armAt: now, nextAt: now, every: 250, ticksLeft: 16, until: now + 4000, power: 0.25, pull: 340, follow: true, base, hitIds: new Set(), aug: true });
+          this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synToyBox',look:'synToyBox', tag: 'toyCarousel', shape: 'circle', x: p.x, y: p.y, r: 260, born: now, armAt: now, nextAt: now, every: 250, ticksLeft: 16, until: now + 4000, power: 0.25, pull: 340, follow: true, base, hitIds: new Set(), aug: true });
         }
       }
 
@@ -189,7 +189,7 @@ exports.install = function(EnemyArena) {
             run: () => {
               const curMod = rules.modifiers(p.augments);
               const base = this.skillBase(p, curMod, sk, now);
-              this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synAnomalyGlitch', tag: 'glitchEcho', shape: last.shape || 'circle', x, y, r: last.r || 150, len: last.len || 240, w: last.w || 64, dx: last.dx || 1, dy: last.dy || 0, born: now + 800, armAt: now + 800, nextAt: now + 800, ticksLeft: 1, until: now + 1100, power: echoPower, base, hitIds: new Set(), aug: true });
+              this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'synAnomalyGlitch', look: 'synAnomalyGlitch', tag: 'glitchEcho', shape: last.shape || 'circle', x, y, r: last.r || 150, len: last.len || 240, w: last.w || 64, dx: last.dx || 1, dy: last.dy || 0, born: now + 800, armAt: now + 800, nextAt: now + 800, ticksLeft: 1, until: now + 1100, power: echoPower, base, hitIds: new Set(), aug: true });
               if (tier >= 6) {
                 const vuln = tier >= 9 ? 0.4 : 0.25;
                 for (const e of this.enemies) {
@@ -262,6 +262,7 @@ exports.install = function(EnemyArena) {
             id: `z-${++this.sequence}`,
             owner: id,
             skill: 'synCartoonFever',
+            look: isAnvil ? 'cartoonFeverDrop' : 'cartoonFeverBox',
             tag: isAnvil ? 'cartoonFeverDrop' : 'toyFireworkBox',
             shape: 'circle',
             x: p.x,
@@ -305,7 +306,7 @@ exports.install = function(EnemyArena) {
         const tier = syn.toy;
         const r = tier >= 6 ? 190 : 150;
         const pwr = tier >= 9 ? 1.25 : tier >= 6 ? 0.95 : 0.65;
-        this.zones.push({ id: `z-${++this.sequence}`, owner: credit, skill: 'synToyBox', tag: 'toyBounce', shape: 'circle', x: e.x, y: e.y, r, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: pwr, base: this.skillBase(attacker, mod, sk, now), hitIds: new Set(), aug: true });
+        this.zones.push({ id: `z-${++this.sequence}`, owner: credit, skill: 'synToyBox',look:'synToyBox', tag: 'toyBounce', shape: 'circle', x: e.x, y: e.y, r, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: pwr, base: this.skillBase(attacker, mod, sk, now), hitIds: new Set(), aug: true });
       }
       if (sk && syn.cartoon >= 4 && info.flags?.aug !== 'cartoonAnvil' && info.flags?.aug !== 'cartoonCrash') {
         sk.cartoonHits = (sk.cartoonHits || 0) + 1;
@@ -316,7 +317,7 @@ exports.install = function(EnemyArena) {
           sk.cartoonHits = 0;
           const base = this.skillBase(attacker, mod, sk, now);
           const anvilDmg = Math.max(1, Math.round(base * 2.0));
-          this.addRenderZone('synCartoon','cartoonAnvil',e,now,280,{owner:credit,r:32});
+          this.addRenderZone('synCartoon','cartoonAnvil',e,now,280,{owner:credit,look:'cartoonAnvilProp',r:32});
           this.damageEnemy(e, anvilDmg, credit, { flags: { aug: 'cartoonAnvil', shock: true, fromX: e.x, fromY: e.y } }, now);
           if (e.hp > 0) {
             if (e.tier === 'boss') {
@@ -327,7 +328,7 @@ exports.install = function(EnemyArena) {
             }
           }
           if (syn.cartoon >= 6) {
-            this.zones.push({ id: `z-${++this.sequence}`, owner: credit, skill: 'synCartoon', tag: 'cartoonAnvilWave', shape: 'circle', x: e.x, y: e.y, r: 175, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 300, power: 0.55, push: 720, base, hitIds: new Set([e.id]), aug: true });
+            this.zones.push({ id: `z-${++this.sequence}`, owner: credit, skill: 'synCartoon',look:'synCartoon', tag: 'cartoonAnvilWave', shape: 'circle', x: e.x, y: e.y, r: 175, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 300, power: 0.55, push: 720, base, hitIds: new Set([e.id]), aug: true });
             for (const o of this.enemies) {
               if (o !== e && o.hp > 0 && !o.part && o.tier !== 'boss' && near(o, e) < 175 + (o.r || 0)) {
                 o.cartoonKnock = { by: credit, until: now + 1500, base };

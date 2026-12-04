@@ -22,7 +22,7 @@ const methods={
     if (own.discoBall) timed('discoBall',V.discoBall.intervalMs,ctx=>{
       const v=V.discoBall;
       sk.discoTurn=(sk.discoTurn||0)+.4;
-      for (let k=0;k<v.rays;k++) this.addZone(ctx,'discoBall',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,angle:sk.discoTurn+k*Math.PI*2/v.rays,once:true,tag:'disco',status:{stun:v.stunMs}});
+      for (let k=0;k<v.rays;k++) this.addZone(ctx,'discoBall',{look:'discoBall',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,angle:sk.discoTurn+k*Math.PI*2/v.rays,once:true,tag:'disco',status:{stun:v.stunMs}});
     });
     if (own.giantBoulder) timed('giantBoulder',V.giantBoulder.intervalMs,()=>{
       const v=V.giantBoulder,a=this.random()*Math.PI*2,lim=rules.worldLimit(this.mode)-v.radius;
@@ -32,7 +32,7 @@ const methods={
     });
     if (own.elementalist) timed('elementalist',V.elementalist.intervalMs,()=>{
       const v=V.elementalist,k=(sk.elemIdx=((sk.elemIdx||0)+1)%4),at={x:p.x,y:p.y};
-      const extra={tag:'elem'+k};
+      const extra={look:['elementalistFire','elementalistVine','elementalistBolt','elementalistFrost'][k],tag:'elem'+k};
       if (k===0) extra.status={burn:[v.burn,v.burnMs]};
       else if (k===1) extra.status={root:v.rootMs};
       else if (k===3) {extra.push=v.push;extra.pushOut=true;}
@@ -71,7 +71,7 @@ const methods={
         if (m.acc>=v.stepDist&&this.icd(sk,'meteorStep',v.intervalMs,now)) {
           m.acc=0;
           const at={x:Math.max(-lim,Math.min(lim,p.x-m.dx*130)),y:Math.max(-lim,Math.min(lim,p.y-m.dy*130))};
-          this.boom(id,'meteorStep',at,v.radius,v.power,now,{tag:'meteor',armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,warn:true});
+          this.boom(id,'meteorStep',at,v.radius,v.power,now,{look:'meteor',tag:'meteor',armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,warn:true});
         }
       }
       if (own.fearGaze&&moving) {
@@ -124,7 +124,7 @@ const methods={
             this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'runawayTrain',fromX:p.x,fromY:p.y}},now);
             if (e.hp>0&&!e.fixed) {const k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+m.th.dx*k;e.pushVy=(e.pushVy||0)+m.th.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
           }
-          if (this.icd(sk,'trainFx',250,now)) this.boom(id,'runawayTrain',front,v.radius,0,now,{tag:'train'});
+          if (this.icd(sk,'trainFx',250,now)) this.boom(id,'runawayTrain',front,v.radius,0,now,{look:'ringBurst',tag:'train'});
         }
       }
       if (own.timeLoop) {
@@ -178,7 +178,7 @@ const methods={
           b.hitMe=true;
           this.playerCorrections.push({id:b.owner,dx:b.dx*v.selfPush*.4,dy:b.dy*v.selfPush*.4,dvx:0,dvy:0});
         }
-        if (now-b.lastFx>=150) {b.lastFx=now;this.boom(b.owner,'giantBoulder',{x:b.x,y:b.y},v.radius,0,now,{tag:'boulder',until:now+250});}
+        if (now-b.lastFx>=150) {b.lastFx=now;this.boom(b.owner,'giantBoulder',{x:b.x,y:b.y},v.radius,0,now,{look:'ringBurst',tag:'boulder',until:now+250});}
         return b.traveled<v.range;
       });
     }
@@ -190,11 +190,11 @@ const methods={
     if (own.catPunch&&(sk.catHits=(sk.catHits||0)+1)>=V.catPunch.hits) {
       const v=V.catPunch;
       sk.catHits=0;
-      this.boom(id,'catPunch',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'catPaw',push:v.push,pushOut:true});
+      this.boom(id,'catPunch',{x:e.x,y:e.y},v.radius,v.power,now,{look:'catPunch',tag:'catPaw',push:v.push,pushOut:true});
     }
     if (own.spaceSlash&&this.random()<V.spaceSlash.chance&&this.icd(sk,'spaceSlash',V.spaceSlash.icdMs,now)) {
       const v=V.spaceSlash,a=this.random()*Math.PI;
-      this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:id,skill:'spaceSlash',tag:'rift',shape:'line',x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2,angle:a,len:v.len,w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,ticksLeft:1,until:now+v.delayMs+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true,warn:true},now));
+      this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:id,skill:'spaceSlash',look:'spaceSlash',tag:'rift',shape:'line',x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2,angle:a,len:v.len,w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,ticksLeft:1,until:now+v.delayMs+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true,warn:true},now));
     }
   },
   // Skill and spell casts; ctx is the castSkill context.
@@ -204,7 +204,7 @@ const methods={
     if (!isQ||ctx.copy) return;
     if (own.sonicBlast&&this.icd(sk,'sonicBlast',V.sonicBlast.icdMs,now)) {
       const v=V.sonicBlast;
-      this.boom(id,'sonicBlast',{x:player.x,y:player.y},v.radius,v.power,now,{tag:'sonic',status:{slow:[v.slow,v.slowMs]}});
+      this.boom(id,'sonicBlast',{x:player.x,y:player.y},v.radius,v.power,now,{look:'sonicBlast',tag:'sonic',status:{slow:[v.slow,v.slowMs]}});
     }
     if (own.accelZone) sk.flags.garden={x:player.x,y:player.y,r:V.accelZone.radius,ms:V.accelZone.durationMs,rate:V.accelZone.rate};
   },
@@ -213,7 +213,7 @@ const methods={
     const v=V.copyPaste;
     sk.copies=(sk.copies||[]).filter(z=>z.until>now);
     while (sk.copies.length>=v.max) sk.copies.shift().until=now;
-    const z={id:`z-${++this.sequence}`,owner:credit,skill:'copyPaste',tag:'soulDoll',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now+v.intervalMs,nextAt:now+v.intervalMs,every:v.intervalMs,
+    const z={id:`z-${++this.sequence}`,owner:credit,skill:'copyPaste',look:'soulDoll',tag:'soulDoll',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now+v.intervalMs,nextAt:now+v.intervalMs,every:v.intervalMs,
       ticksLeft:Math.round(v.durationMs/v.intervalMs),until:now+v.durationMs,power:v.power,base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true};
     this.zones.push(z);sk.copies.push(z);
   },

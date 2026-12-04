@@ -7,7 +7,7 @@
 |---|---|---|---|
 | [../scripts/codex-usage.js](../scripts/codex-usage.js) | 155 | Codex 로컬 토큰 기록을 이 저장소와 원래 사용자 턴별로 합산 | `parseDate` `isProjectDirectory` `summarize` `collect` `groupBy` `printRow` `main` |
 | [../scripts/deploy.js](../scripts/deploy.js) | 206 | release 브랜치 배포 전 점검·푸시·배포 사이트 확인 | `fail` `run` `out` `freePort` `fetchText` `mainChunk` `checkLobby` `assembleImage` `startImage` `check` `verify` |
-| [../scripts/dev.sh](../scripts/dev.sh) | 20 | 백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행 |  |
+| [../scripts/dev.sh](../scripts/dev.sh) | 22 | 백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행 |  |
 | [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 130 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
 | [../scripts/run-logged.js](../scripts/run-logged.js) | 70 | 프런트 빌드·Git 푸시의 원본 로그 저장과 결과 요약 | `buildFrontend` `runLogged` `readLog` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |

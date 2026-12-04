@@ -43,7 +43,7 @@ const methods={
     }
     if (skill==='sawThrow'&&own.sawSkate) {
       const v=V.sawSkate,until=now+v.durationMs;
-      add('sawSkate',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.round(v.durationMs/v.everyMs),power:v.power,last:v.durationMs,follow:true,tag:'skate'});
+      add('sawSkate',{look:'plain',shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.round(v.durationMs/v.everyMs),power:v.power,last:v.durationMs,follow:true,tag:'skate'});
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));
       ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
     }
@@ -51,23 +51,23 @@ const methods={
       const reach=def('dash').distance*mod.momentum;
       if (own.comboThrustDash) {
         const v=V.comboThrustDash;
-        add('comboThrustDash',{shape:'line',at:'point',off:reach,len:Math.round(v.len*mod.reach),w:v.width,delay:def('dash').duration,last:350,power:v.power*mod.pierce,status:{stun:v.stunMs},tag:'comboThrust'},{followOwner:true});
+        add('comboThrustDash',{look:'thrust',shape:'line',at:'point',off:reach,len:Math.round(v.len*mod.reach),w:v.width,delay:def('dash').duration,last:350,power:v.power*mod.pierce,status:{stun:v.stunMs},tag:'comboThrust'},{followOwner:true});
       }
       if (own.comboIaidoDash) {
         const v=V.comboIaidoDash;
-        this.dashPathAt(ctx,(c,len)=>this.addZone(c,'comboIaidoDash',{shape:'line',at:'origin',len,w:v.width,power:v.power,status:{stun:v.stunMs},tag:'comboIaido'},{aug:true}));
+        this.dashPathAt(ctx,(c,len)=>this.addZone(c,'comboIaidoDash',{look:'plain',shape:'line',at:'origin',len,w:v.width,power:v.power,status:{stun:v.stunMs},tag:'comboIaido'},{aug:true}));
       }
     }
     if (skill==='boomerang'&&own.comboThrustBoomerang&&!ctx.source) {
       const v=V.comboThrustBoomerang;
       (sk.later||(sk.later=[])).push({at:now+def('boomerang').duration,run:t=>{
         const p=this.playerInfo.get(ctx.id)||ctx.player;
-        if (p.hp>0) this.addZone(Object.assign({},ctx,{now:t,pos:{x:p.x,y:p.y}}),'comboThrustBoomerang',{shape:'line',at:'self',len:v.len,w:v.width,last:350,power:v.power,tag:'comboBoomBlade'},{aug:true});
+        if (p.hp>0) this.addZone(Object.assign({},ctx,{now:t,pos:{x:p.x,y:p.y}}),'comboThrustBoomerang',{look:'thrust',shape:'line',at:'self',len:v.len,w:v.width,last:350,power:v.power,tag:'comboBoomBlade'},{aug:true});
       }});
     }
     if (skill==='crossScar'&&own.comboCrossNeedle&&!own.crossNeedleBurst) {
       const v=V.comboCrossNeedle,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);
-      for (const pt of centers) for (let i=0;i<v.count;i++) add('comboCrossNeedle',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
+      for (const pt of centers) for (let i=0;i<v.count;i++) add('comboCrossNeedle',{look:'plain',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
     }
     if (skill==='blink'&&own.comboBlinkSlam) {
       // A real slam where the charge actually stopped, so every slam augment and the aftershocks apply.
@@ -106,16 +106,16 @@ const methods={
     } else {
       const d=def(skill),delay=v.delayMs;
       let f=null;
-      if (skill==='reverse') f={shape:'circle',at:'self',r:170,delay,last:300,power:v.power};
-      else if (skill==='thrust') f={shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay,power:v.power*d.damageScale*mod.pierce};
-      else if (skill==='dash') f={shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay,power:v.power*d.damageScale*mod.momentumDamage};
-      else if (skill==='boomerang') f={shape:'line',at:'self',len:Math.min(650,Math.round(d.distance*mod.longThrow)),w:Math.round(45*mod.throwSize),delay,power:v.power*d.damageScale};
-      else if (skill==='slam') f={shape:'circle',at:'self',r:d.radius,delay,power:v.power*d.power};
+      if (skill==='reverse') f={look:'plain',shape:'circle',at:'self',r:170,delay,last:300,power:v.power};
+      else if (skill==='thrust') f={look:'plain',shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay,power:v.power*d.damageScale*mod.pierce};
+      else if (skill==='dash') f={look:'plain',shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay,power:v.power*d.damageScale*mod.momentumDamage};
+      else if (skill==='boomerang') f={look:'plain',shape:'line',at:'self',len:Math.min(650,Math.round(d.distance*mod.longThrow)),w:Math.round(45*mod.throwSize),delay,power:v.power*d.damageScale};
+      else if (skill==='slam') f={look:'outline',shape:'circle',at:'self',r:d.radius,delay,power:v.power*d.power};
       if (!f) return;
       this.addZone(ctx,skill,f,meta);
     }
     sk.echoMarks.push(now+v.delayMs);
-    put(this,id,'skillEchoMark',ctx.pos.x,ctx.pos.y,now,0,{r:36,until:now+v.delayMs,ticksLeft:0,tag:'echoMark'});
+    put(this,id,'skillEchoMark',ctx.pos.x,ctx.pos.y,now,0,{look:'plain',r:36,until:now+v.delayMs,ticksLeft:0,tag:'echoMark'});
   },
   // 선혈의 시전: a spell spends health to come back at once (once per spell per cooldownMs).
   batch27Spell(ctx,spellId,server){
@@ -168,7 +168,7 @@ const methods={
   batch27DecoyTurret(d,owner,mod,now){
     const v=V.comboDecoyTurret,id=d.owner,st=this.attackState.get(id),sk=st&&st.sk;
     if (!sk) return;
-    put(this,id,'comboDecoyTurret',d.x,d.y,now,this.skillBase(owner,mod,sk,now),{r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.floor(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,tag:'sentry'});
+    put(this,id,'comboDecoyTurret',d.x,d.y,now,this.skillBase(owner,mod,sk,now),{look:'plain',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.floor(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,tag:'sentry'});
   },
   batch27Taken(sk,mod){
     if (mod.own.hitAccel) sk.flags.hitAccel=V.hitAccel.durationMs;
@@ -245,7 +245,7 @@ const methods={
       const v=V.passiveReverse;
       if (this.enemies.some(e=>foe(e)&&near(e,p)<v.radius+(e.r||0))) {
         sk.icd.passiveReverse=now+every(v.intervalMs);
-        put(this,id,'reverse',p.x,p.y,now,this.skillBase(p,mod,sk,now),{r:v.radius,power:v.power,push:v.push,pushOut:true,tag:'passiveReverse'});
+        put(this,id,'reverse',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'plain',r:v.radius,power:v.power,push:v.push,pushOut:true,tag:'passiveReverse'});
       }
     }
   },

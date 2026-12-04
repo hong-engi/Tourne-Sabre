@@ -33,7 +33,7 @@ const methods={
       sk.piggyPool=0;
       if (pool>0) {
         const base=Math.max(1,this.skillBase(p,mod,sk,now));
-        this.boom(id,'damagePiggyBank',{x:p.x,y:p.y},v.radius,Math.min(v.cap,pool*v.share/base),now,{tag:'piggy'});
+        this.boom(id,'damagePiggyBank',{x:p.x,y:p.y},v.radius,Math.min(v.cap,pool*v.share/base),now,{look:'damagePiggyBank',tag:'piggy'});
       }
     }
     timed('randomAugmentTrial',V.randomAugmentTrial.intervalMs,()=>{
@@ -122,7 +122,7 @@ const methods={
       sk.glassHits=(sk.glassHits||0)+1;
       if (sk.glassHits>=v.hits) {
         sk.glassHits=0;sk.glassUntil=now+v.breakMs;sk.flags.glassBreak=v.breakMs;
-        this.boom(id,'glassSword',{x:player.x,y:player.y},v.radius,v.power,now,{tag:'glass'});
+        this.boom(id,'glassSword',{x:player.x,y:player.y},v.radius,v.power,now,{look:'glassSword',tag:'glass'});
       }
       sk.flags.glassHits=sk.glassHits;
     }
@@ -164,7 +164,7 @@ const methods={
       }
       let z=sk.thread;
       if (!z||!this.zones.includes(z)) {
-        z={id:`z-${++this.sequence}`,owner:id,skill:'auraFishingLine',shape:'line',born:now,armAt:now,nextAt:now,ticksLeft:0,power:0,base:0,status:{},hitIds:new Set(),aug:true,tag:'thread'};
+        z={id:`z-${++this.sequence}`,owner:id,skill:'auraFishingLine',look:'plain',shape:'line',born:now,armAt:now,nextAt:now,ticksLeft:0,power:0,base:0,status:{},hitIds:new Set(),aug:true,tag:'thread'};
         this.zones.push(z);sk.thread=z;
       }
       Object.assign(z,{x:a.x,y:a.y,angle:Math.atan2(b.y-a.y,b.x-a.x),len:Math.max(1,near(a,b)),w:v.width,until:now+250});

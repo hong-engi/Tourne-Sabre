@@ -26,13 +26,13 @@ function hit(o){o.t='hit';return o;}
 const NEW_SKILLS = [
   // Q: precise strikes
   {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:3500,duration:0,stunMs:1000,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=110%} 피해와 3초간 매초 {atk=25%} 출혈을 주며(교차점 적중 시 2중첩), 교차점에 존재하는 적은 1초 기절합니다.',
-    fx:[hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:1.1}),hit({shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:1.1})]},
+    fx:[hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:1.1}),hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검은 처음 맞힌 적 하나에게 {atk=50%} 피해를 주고 밀쳐냅니다.',
-    fx:[-2,-1,0,1,2].map(function(k,i){return hit({shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
+    fx:[-2,-1,0,1,2].map(function(k,i){return hit({look:'needleRain',shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
   {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 {text=0.6초} {text=동안 준비}하며 {text=범위 내 가장} {hp=}{text=이 높은 적}을 고정하고, 그 적 방향으로 크게 베어 {atk=500%}과 {text=3초 기절}을 줍니다.',
-    speed:[0,600],fx:[hit({shape:'line',at:'self',len:320,w:110,delay:600,power:5,status:{stun:3000},warn:true})]},
+    speed:[0,600],fx:[hit({look:'iaido',shape:'line',at:'self',len:320,w:110,delay:600,power:5,status:{stun:3000},warn:true})]},
   {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:2100,description:'톱날을 던져 2.1초 동안 총 7번 {atk=×0.7} 피해를 줍니다. 맞은 적은 {slow=70%} 느려집니다.',
-    fx:[hit({shape:'circle',at:'self',r:70,flight:{range:300,speed:900,centerStop:true},ticks:7,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
+    fx:[hit({look:'sawThrow',shape:'circle',at:'self',r:70,flight:{range:300,speed:900,centerStop:true},ticks:7,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
   // W: defence and blade buffs
   {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:700,description:'공격을 받으면 자동으로 발동해 0.7초 동안 피해를 {guard=90%} 방어합니다. 그동안 공격을 받을 때마다 반격해 {atk=120%} 피해를 줍니다.',
     fx:[{t:'guard',dr:.9,ms:700},{t:'parry',ms:700,power:1.2,r:150}]},
@@ -44,10 +44,10 @@ const NEW_SPELLS = [
     spin:[1.15,4000],fx:[{t:'shield',pct:.18,ms:4000,src:'veil'}]},
   {id:'decoy',code:'D04',line:'D',name:'인형 소환',cooldown:20000,duration:0,description:'{hp=×3}를 가지는 인형을 세웁니다. 주변 적은 해당 인형을 대신 공격합니다.',fx:[{t:'decoy',r:300,hp:3}]},
   {id:'markShot',code:'D05',line:'D',name:'표식',cooldown:18000,duration:0,description:'앞쪽으로 표식 화살을 쏩니다. 맞은 적은 {atk=60%} 피해를 받고 5초 동안 {slow=40%} 느려집니다. 5초 후 그 적에게 돌진하며, 주변에 {atk=200%} 피해를 주며 밀쳐냅니다.',
-    recast:5000,stopDistance:70,dashInvulnerabilityMs:350,landingRadius:200,landingPower:2,landingPush:520,fx:[hit({shape:'line',at:'self',len:500,w:60,power:.6,first:true,status:{slow:[.6,5000]},mark:{ms:3000,tag:'eye'}})]},
+    recast:5000,stopDistance:70,dashInvulnerabilityMs:350,landingRadius:200,landingPower:2,landingPush:520,fx:[hit({look:'markShot',shape:'line',at:'self',len:500,w:60,power:.6,first:true,status:{slow:[.6,5000]},mark:{ms:3000,tag:'eye'}})]},
   {id:'bloodFuel',code:'F07',line:'F',name:'피의 연료',cooldown:24000,duration:6000,description:'6초 동안 직접 주는 {damage=+50%}, 주는 피해의 15%만큼 {hp}을 회복합니다.',fx:[{t:'buff',dmg:.5,ms:6000,steal:.15}]},
   {id:'freezeWave',code:'F08',line:'F',name:'동결 파동',cooldown:24000,duration:0,description:'주변을 2초 동안 얼려 투사체를 없애며 적들이 움직이지 못하게 합니다.\n그 뒤 4초 동안 {slow=50%} 느리게 합니다.',
-    fx:[hit({shape:'circle',at:'self',r:260,power:0,status:{root:2000,slow:[.5,6000]},tag:'freeze'}),{t:'clearShots',r:700}]},
+    fx:[hit({look:'freezeWave',shape:'circle',at:'self',r:260,power:0,status:{root:2000,slow:[.5,6000]},tag:'freeze'}),{t:'clearShots',r:700}]},
 ];
 // Codes of the original 16 abilities, for exclusive augments.
 const CODES={Q01:'reverse',Q02:'thrust',Q03:'boomerang',W01:'giant',E01:'accel',E02:'dash',R01:'twinBlade',R02:'turret',R03:'slam',
@@ -166,7 +166,7 @@ const EXCLUSIVE = [
   {id:'reverseWindBlade',tree:'storm',name:'사방 검풍',tier:'gold',requires:'reverse',exclusive:true,vals:{power:.6,len:320,width:50,cooldownCut:.075},description:'\'역회전 베기\'를 쓰면 {text=네 방향으로 검풍이 뻗어 나가} 닿은 적에게 {atk=60%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'parryReach',tree:'resolve',name:'넓은 반격',tier:'silver',requires:'parryStance',exclusive:true,vals:{radius:.4,cooldownCut:.05},description:'\'받아치기\' 반격의 {range}가 {text=40% 넓어집니다}. 받아치기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'parryTaunt',tree:'resolve',name:'받아치기 도발',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05,durationMs:1000,radius:320,pull:140},description:'\'받아치기\'가 발동하면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다. 받아치기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
-  {id:'blinkLightning',tree:'storm',name:'돌격 번개',tier:'silver',requires:'blink',exclusive:true,vals:{power:.6,width:80},preview:{fx:[{t:'hit',shape:'line',at:'self',len:300,w:80,power:.6,tag:'blinkBolt'}]},description:'\'돌격\' {text=경로를 따라 번개가 떨어져} 닿은 적에게 {atk=60%} 피해를 줍니다.'},
+  {id:'blinkLightning',tree:'storm',name:'돌격 번개',tier:'silver',requires:'blink',exclusive:true,vals:{power:.6,width:80},preview:{fx:[{look:'plain',t:'hit',shape:'line',at:'self',len:300,w:80,power:.6,tag:'blinkBolt'}]},description:'\'돌격\' {text=경로를 따라 번개가 떨어져} 닿은 적에게 {atk=60%} 피해를 줍니다.'},
   {id:'decoySwap',tree:'resolve',name:'인형 스왑',tier:'gold',requires:'decoy',exclusive:true,vals:{windowMs:10000},description:'인형이 서 있는 동안 \'인형 소환\'을 다시 누르면 인형과 위치를 맞바꿉니다(인형마다 1회).'},
   {id:'turretTeleport',tree:'titan',name:'포탑 텔포',tier:'gold',requires:'turret',exclusive:true,vals:{power:.5,intervalMs:4000,range:480,minDist:140,width:70,cooldownCut:.075},description:'멀리 있는 \'검 포탑\' 쪽으로 이동하면 포탑 위치로 빠르게 이동하며 경로의 적에게 {atk=50%} 피해를 줍니다(4초마다).\n{cd=-7.5%}'},
   {id:'turretGate',tree:'titan',name:'포탑 관문',tier:'transcendent',requires:'turret',exclusive:true,vals:{max:3,durationMs:6000,power:3,width:80,enterRadius:60,intervalMs:1500},description:'\'검 포탑\'을 {text=3개까지 세우고 6초 더 유지}합니다. 포탑에 들어가면 다음 포탑으로 순간이동하며, {text=사이의 적에게} {atk=300%} 피해를 줍니다(1.5초마다).'},
@@ -256,8 +256,8 @@ const EXCLUSIVE = [
   {id:'smiteStep',tree:'storm',name:'벼락 스텝',tier:'silver',requires:'smite',exclusive:true,vals:{dist:140,ms:150},description:'\'벼락\'으로 적을 처치하면 즉시 이동 방향으로 짧게 돌진합니다(시전마다 1회).'},
   {id:'smiteStun',tree:'storm',name:'감전 벼락',tier:'silver',requires:'smite',exclusive:true,vals:{stunMs:1000,bossMs:400},description:'\'벼락\'과 갈래 벼락이 {text=맞은 적을 1초간 기절시킵니다}(보스 등 강한 적은 0.4초).'},
   {id:'passiveReverse',tree:'storm',name:'자동 역회전',tier:'gold',requires:'reverse',exclusive:true,vals:{intervalMs:6000,power:.55,radius:180,push:280,cooldownCut:.075},description:'6초마다 {cd}과 별개로 {text=주변에 적이 있으면 역회전 검기가 터져} {atk=55%} 피해를 주고 밀쳐냅니다.\n{cd=-7.5%}'},
-  {id:'boomerangHover',tree:'storm',name:'부메랑 공중 정지',tier:'gold',requires:'boomerang',exclusive:true,vals:{durationMs:1000,everyMs:200,power:.25,radius:80,cooldownCut:.075},description:'\'부메랑\'이 {text=최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아} 0.2초마다 {atk=25%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'circle',at:'point',off:320,r:80,delay:450,every:200,ticks:5,last:1000,power:.25,tag:'hover'})]}},
-  {id:'dashPathEcho',tree:'lance',name:'돌진 베기 잔상',tier:'gold',requires:'dash',exclusive:true,vals:{delayMs:1000,power:.65,width:80,cooldownCut:.075},description:'\'돌진 베기\'가 {text=끝나고 1초 뒤 같은 경로를 잔상이 한 번 더 베어} {atk=65%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'line',at:'origin',len:320,w:80,delay:1260,power:.65,tag:'dashEcho'})]}},
+  {id:'boomerangHover',tree:'storm',name:'부메랑 공중 정지',tier:'gold',requires:'boomerang',exclusive:true,vals:{durationMs:1000,everyMs:200,power:.25,radius:80,cooldownCut:.075},description:'\'부메랑\'이 {text=최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아} 0.2초마다 {atk=25%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'plain',shape:'circle',at:'point',off:320,r:80,delay:450,every:200,ticks:5,last:1000,power:.25,tag:'hover'})]}},
+  {id:'dashPathEcho',tree:'lance',name:'돌진 베기 잔상',tier:'gold',requires:'dash',exclusive:true,vals:{delayMs:1000,power:.65,width:80,cooldownCut:.075},description:'\'돌진 베기\'가 {text=끝나고 1초 뒤 같은 경로를 잔상이 한 번 더 베어} {atk=65%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'plain',shape:'line',at:'origin',len:320,w:80,delay:1260,power:.65,tag:'dashEcho'})]}},
   {id:'parryWhiffWave',tree:'resolve',name:'받아치기 충격파',tier:'silver',requires:'parryStance',exclusive:true,vals:{power:.8,radius:200,perBlock:.2,maxBonus:1,cooldownCut:.05},description:'\'받아치기\'가 끝나면 주변에 {atk=80%} 피해를 줍니다. 추가로 {text=막은 공격마다 충격파 피해가 20% 늘어납니다}(최대 +100%).\n{cd=-5%}'},
   {id:'blinkReturn',tree:'lance',name:'돌격 2타',tier:'silver',requires:'blink',exclusive:true,vals:{windowMs:2000,cooldownCut:-.25},description:'\'돌격\' 도착 후 2초 안에 돌격을 다시 쓰면 원래 자리로 돌아옵니다. 돌격의 재사용 대기시간이 {cd=+25%} 늘어납니다.'},
   {id:'reverseRewind',tree:'storm',name:'되감기',tier:'gold',requires:'reverse',exclusive:true,vals:{rewindMs:1000,power:.6,width:70,cooldownCut:.075},description:'\'역회전 베기\'를 쓰면 1초 전에 있던 자리로 돌아가며 경로의 적에게 {atk=60%} 피해를 줍니다.\n{cd=-7.5%}'},
@@ -270,13 +270,13 @@ const EXCLUSIVE = [
   {id:'dizzyVortex',tree:'storm',name:'어지러운 소용돌이',tier:'prismatic',requires:'reverse',exclusive:true,vals:{durationMs:2000,damage:.25,cooldownCut:.1},description:'\'역회전 베기\'에 맞은 적은 {text=2초 동안 혼란에 빠지며}, 그동안 받는 피해가 {def=+25%} 늘어납니다.\n{cd=-10%}'},
   {id:'tipWeight',tree:'titan',name:'칼끝 무게',tier:'gold',requires:'giant',exclusive:true,vals:{damage:.5,cooldownCut:.075},description:'\'거대 검\'을 켠 동안 {text=검 바깥쪽 절반으로 맞힌 적에게 주는} {sword=+50%}, 안쪽 절반으로 맞힌 적은 밀려나지 않습니다.\n{cd=-7.5%}'},
   {id:'heavySteps',tree:'resolve',name:'육중한 발걸음',tier:'silver',requires:'giant',exclusive:true,vals:{movement:.8,damageCut:.1,cooldownCut:.05},description:'\'거대 검\'을 켠 동안 {speed=×0.8}로 느려지는 대신 {text=밀려나지 않고} 피해를 {guard=10%} 방어합니다.\n{cd=-5%}'},
-  {id:'earthPlant',tree:'titan',name:'대지 꽂기',tier:'gold',requires:'giant',exclusive:true,vals:{power:1.25,stunMs:1000,cooldownCut:.075},description:'\'거대 검\'이 {text=끝날 때 검을 바닥에 꽂아 주변 적에게} {atk=125%} 피해를 주고 1초 동안 기절시킵니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'circle',at:'self',r:230,delay:3000,power:1.25,status:{stun:1000},tag:'earthPlant'})]}},
+  {id:'earthPlant',tree:'titan',name:'대지 꽂기',tier:'gold',requires:'giant',exclusive:true,vals:{power:1.25,stunMs:1000,cooldownCut:.075},description:'\'거대 검\'이 {text=끝날 때 검을 바닥에 꽂아 주변 적에게} {atk=125%} 피해를 주고 1초 동안 기절시킵니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'earthPlant',shape:'circle',at:'self',r:230,delay:3000,power:1.25,status:{stun:1000},tag:'earthPlant'})]}},
   {id:'giantSlayerBlade',tree:'titan',name:'거인 살해자',tier:'gold',requires:'giant',exclusive:true,vals:{extendMs:300,maxExtendMs:2000,damage:.25,cooldownCut:.075},description:'\'거대 검\' 중 {text=정예·보스}에게 주는 피해가 {damage=+25%} 늘고, 맞힐 때마다 0.3초 오래갑니다({text=시전당 최대 2초}).\n{cd=-7.5%}'},
   {id:'mountainSplitter',tree:'titan',name:'산을 쪼개는 자',tier:'transcendent',requires:'giant',exclusive:true,vals:{lengthScale:2.5,damageScale:2,delayMs:1500,echoPower:1,spinScale:.6,width:70,segmentMs:220},description:'\'거대 검\'이 {len=×2.5} 길어지고 {sword=×2} 피해를 주지만 {spin=×0.6}로 느리게 돕니다. {text=검이 지나간 자리가 1.5초 뒤 갈라져} {atk=100%} 피해를 줍니다.'},
   {id:'spinInertia',tree:'storm',name:'관성',tier:'silver',requires:'accel',exclusive:true,vals:{decayMs:3000,cooldownCut:.05},description:'\'회전 가속\'이 끝난 뒤 {spin}가 {text=바로 돌아오지 않고 3초에 걸쳐 서서히 줄어듭니다}.\n{cd=-5%}'},
   {id:'windbreakSpin',tree:'resolve',name:'바람막이',tier:'silver',requires:'accel',exclusive:true,vals:{cooldownCut:.05},description:'\'회전 가속\' 동안 {text=검에 닿은 적 투사체가 사라집니다}. 회전 가속의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'sprintSpin',tree:'storm',name:'질주 회전',tier:'gold',requires:'accel',exclusive:true,vals:{movement:.15,damage:.5,cooldownCut:.075},description:'\'회전 가속\' 동안 {speed=+15%} 빨라지고, {text=이동 방향 앞쪽 반원에 있는 검의 피해가} {sword=+50%} 늘어납니다.\n{cd=-7.5%}'},
-  {id:'centrifugalThrow',tree:'storm',name:'원심 투척',tier:'gold',requires:'accel',exclusive:true,vals:{count:4,power:.6,len:400,width:56,cooldownCut:.075},description:'\'회전 가속\'이 끝날 때 {text=바깥쪽으로 검기 4개가 흩어져} 각각 {atk=60%} 피해를 줍니다(적당 1회 적중).\n{cd=-7.5%}',preview:{fx:[0,1,2,3].map(function(i){return hit({shape:'line',at:'self',len:400,w:56,angle:i*Math.PI/2,delay:3000,power:.6,tag:'centrifugal'});})}},
+  {id:'centrifugalThrow',tree:'storm',name:'원심 투척',tier:'gold',requires:'accel',exclusive:true,vals:{count:4,power:.6,len:400,width:56,cooldownCut:.075},description:'\'회전 가속\'이 끝날 때 {text=바깥쪽으로 검기 4개가 흩어져} 각각 {atk=60%} 피해를 줍니다(적당 1회 적중).\n{cd=-7.5%}',preview:{fx:[0,1,2,3].map(function(i){return hit({look:'sabreThrow',shape:'line',at:'self',len:400,w:56,angle:i*Math.PI/2,delay:3000,power:.6,tag:'centrifugal'});})}},
   {id:'emergencyBrake',tree:'storm',name:'급제동',tier:'prismatic',requires:'accel',exclusive:true,vals:{powerPerSec:1,radius:240,cooldownCut:.1},description:'\'회전 가속\' 중에 피해를 받으면 가속이 즉시 끝나며 주변에 충격파가 터져 남은 지속시간 1초당 {atk=100%} 피해를 줍니다.\n{cd=-10%}'},
   {id:'accelOverload',tree:'storm',name:'가속 과부하',tier:'prismatic',requires:'accel',exclusive:true,vals:{perHit:.15,max:3,radius:260,cooldownCut:.1},description:'\'회전 가속\'이 끝나면 주변에 충격파가 터집니다. 가속 중 {text=검이 적을 맞힌 횟수마다} {atk=15%}씩 피해가 쌓입니다(최대 {atk=300%}).\n{cd=-10%}'},
   {id:'gearTeeth',tree:'storm',name:'톱니 바퀴',tier:'silver',requires:'accel',exclusive:true,vals:{windowMs:700,damage:.075,maxStacks:3,cooldownCut:.05},description:'\'회전 가속\' 중 {text=같은 적을 0.7초 안에 다시 맞힐 때마다} 그 적이 받는 검 피해가 {sword=+7.5%} 늘어납니다(최대 3회, 가속 종료까지).\n{cd=-5%}'},
@@ -284,44 +284,44 @@ const EXCLUSIVE = [
   {id:'mainspring',tree:'storm',name:'태엽',tier:'prismatic',requires:'accel',exclusive:true,vals:{turnsPerStack:1,maxStacks:3,extendMs:1000,spin:.15,cooldownCut:.1},description:'\'회전 가속\'이 꺼진 동안 {text=검이 한 바퀴 돌 때마다 태엽을 감습니다}(최대 3개). 회전 가속을 쓰면 {text=태엽당 1초 더 지속되고} 검이 {spin=+15%} 빨리 돕니다.\n{cd=-10%}'},
   {id:'whirlwindSaw',tree:'storm',name:'폭풍 톱날',tier:'transcendent',requires:'accel',exclusive:true,vals:{spinScale:3,durationMs:4000,rehitMs:100,power:.15,movement:.7},description:'\'회전 가속\' 중 {text=4초간} 검이 {spin=×3} {text=빨리 돌며} 닿은 적에게 0.1초마다 {atk=15%} 피해를 줍니다. 이동 속도는 {speed=×0.7}로 줄어듭니다.'},
   {id:'stakePin',tree:'lance',name:'말뚝 박기',tier:'gold',requires:'thrust',exclusive:true,vals:{pinMs:2500,damage:1.5,cooldownCut:.075},description:'\'찌르기\'에 맞은 적은 2.5초 동안 {text=그 자리에 박혀 기절합니다}. {text=박힌 적을 검으로 베면} {sword=×1.5} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'pierceLance',tree:'lance',name:'관통창',tier:'gold',requires:'thrust',exclusive:true,vals:{perEnemy:.05,max:.25,cooldownCut:.075},description:'\'찌르기\'가 적을 밀쳐내지 않고 꿰뚫으며, {text=먼저 맞힌 적 하나당 뒤쪽 적에게 주는 피해가} {damage=+5%} 늘어납니다(최대 +25%).\n{cd=-7.5%}'},
-  {id:'rethrust',tree:'lance',name:'되찌르기',tier:'transcendent',requires:'thrust',exclusive:true,vals:{maxExtra:2,delayMs:400,power:.6,width:44},description:'\'찌르기\'가 적에게 적중하면 {text=0.4초 뒤 같은 방향으로 60% 위력의 찌르기가 한 번 더 나갑니다}(연속 최대 2회 추가).',preview:{fx:[hit({shape:'line',at:'self',len:255,w:44,delay:400,power:1.44,tag:'rethrust'}),hit({shape:'line',at:'self',len:255,w:44,delay:800,power:1.44,tag:'rethrust'})]}},
-  {id:'thousandSpears',tree:'lance',name:'천 개의 창',tier:'transcendent',requires:'thrust',exclusive:true,vals:{count:5,spreadDeg:16,rangeScale:1.6,damageScale:1.5},description:'\'찌르기\'가 {text=5갈래로 나가 사거리가 1.6배로 늘고} {damage=×1.5} 피해를 줍니다. 적마다 한 번 맞으며, 가운데 갈래는 기절시킵니다.',preview:{fx:[-2,-1,1,2].map(function(k){return hit({shape:'line',at:'self',len:255,w:44,angle:k*16*R,power:3.6,tag:'spear'});})}},
-  {id:'windPath',tree:'storm',name:'바람길',tier:'prismatic',requires:'dash',exclusive:true,vals:{durationMs:1500,movement:.2,everyMs:250,power:.2,width:85,cooldownCut:.1},description:'\'돌진 베기\' {text=경로에 1.5초 동안 바람길이 남습니다}. 바람길 위에서 {speed=+20%}, 적은 0.25초마다 {atk=20%} 피해를 받습니다.\n{cd=-10%}',preview:{fx:[hit({shape:'line',at:'origin',len:320,w:85,delay:260,every:250,ticks:6,last:1500,power:.2,tag:'windPath'})]}},
-  {id:'flashSlash',tree:'lance',name:'섬광 일섬',tier:'prismatic',requires:'dash',exclusive:true,vals:{distScale:2,delayMs:500,power:2.5},description:'\'돌진 베기\'의 {text=거리가 2배가 됩니다}. 돌진에 맞은 적은 {text=0.5초 뒤} {atk=250%} 일섬 피해를 한 번 더 받습니다.',preview:{fx:[hit({shape:'line',at:'origin',len:640,w:80,delay:760,power:2.5,tag:'flashSlash'})]}},
-  {id:'cycloneTail',tree:'storm',name:'회오리 꼬리',tier:'gold',requires:'reverse',needsAugment:'cyclone',exclusive:true,vals:{durationMs:1500,everyMs:300,power:0.2,pull:110,cooldownCut:0.075},description:'\'회오리 베기\'의 회전이 끝나면 검 끝이 그린 {range}에 1.5초 동안 회오리가 남아 0.3초마다 {atk=20%} 피해를 주고 적을 안쪽으로 끌어당깁니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'circle',at:'self',r:330,delay:300,every:300,ticks:5,last:1500,power:.2,pull:110,tag:'gale'})]}},
-  {id:'piercingExecute',tree:'lance',name:'꿰뚫는 처형',tier:'gold',requires:'thrust',needsAugment:'execute',exclusive:true,vals:{power:0.9,maxChains:2,len:240,width:48,cooldownCut:0.075},description:'\'찌르기\'로 {text=적을 처치하면 그 적을 지나 같은 방향으로 한 번 더 뻗어} {atk=90%} 피해를 줍니다(시전당 최대 2회).\n{cd=-7.5%}',preview:{fx:[hit({shape:'line',at:'self',len:240,w:48,delay:400,power:.9,tag:'pierce'})]}},
-  {id:'followingAftershock',tree:'titan',name:'따라오는 여진',tier:'gold',requires:'slam',needsAugment:'aftershock',exclusive:true,vals:{power:0.9,cooldownCut:0.075},description:'\'여진\'이 내려찍은 자리 대신 {text=터지는 순간 내가 있는 자리에서 일어나며} {atk=90%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'circle',at:'self',r:170,delay:600,power:.9,push:600})]}},
-  {id:'returningFlames',tree:'storm',name:'되돌아오는 불꽃',tier:'gold',requires:'boomerang',needsAugment:'phoenix',exclusive:true,vals:{power:0.5,delayMs:450,cooldownCut:0.075},description:'\'불사조 검무\'의 불꽃 검풍이 돌아오며 {atk=50%} 피해를 주고, 맞은 적의 {text=남은 화상 피해를 한꺼번에 터뜨립니다}.\n{cd=-7.5%}',preview:{fx:[-1,0,1].map(function(k){return hit({shape:'line',at:'self',len:360,w:60,angle:k*20*R,delay:450,power:.5,tag:'phoenix'});})}},
+  {id:'pierceLance',tree:'lance',name:'관통창',tier:'gold',requires:'thrust',exclusive:true,vals:{perEnemy:.05,max:.25,cooldownCut:.075},description:'\'찌르기\'가 적을 밀쳐내지 않고, {text=먼저 맞힌 적 하나당 뒤쪽 적에게 주는 피해가} {damage=+5%} 늘어납니다(최대 +25%).\n{cd=-7.5%}'},
+  {id:'rethrust',tree:'lance',name:'되찌르기',tier:'transcendent',requires:'thrust',exclusive:true,vals:{maxExtra:2,delayMs:400,power:.6,width:44},description:'\'찌르기\'가 적에게 적중하면 {text=0.4초 뒤 같은 방향으로 60% 위력의 찌르기가 한 번 더 나갑니다}(연속 최대 2회 추가).',preview:{fx:[hit({look:'thrust',shape:'line',at:'self',len:255,w:44,delay:400,power:1.44,tag:'rethrust'}),hit({look:'thrust',shape:'line',at:'self',len:255,w:44,delay:800,power:1.44,tag:'rethrust'})]}},
+  {id:'thousandSpears',tree:'lance',name:'천 개의 창',tier:'transcendent',requires:'thrust',exclusive:true,vals:{count:5,spreadDeg:16,rangeScale:1.6,damageScale:1.5},description:'\'찌르기\'가 {text=5갈래로 나가 사거리가 1.6배로 늘고} {damage=×1.5} 피해를 줍니다. 적마다 한 번 맞으며, 가운데 갈래는 기절시킵니다.',preview:{fx:[-2,-1,1,2].map(function(k){return hit({look:'thrust',shape:'line',at:'self',len:255,w:44,angle:k*16*R,power:3.6,tag:'spear'});})}},
+  {id:'windPath',tree:'storm',name:'바람길',tier:'prismatic',requires:'dash',exclusive:true,vals:{durationMs:1500,movement:.2,everyMs:250,power:.2,width:85,cooldownCut:.1},description:'\'돌진 베기\' {text=경로에 1.5초 동안 바람길이 남습니다}. 바람길 위에서 {speed=+20%}, 적은 0.25초마다 {atk=20%} 피해를 받습니다.\n{cd=-10%}',preview:{fx:[hit({look:'windPath',shape:'line',at:'origin',len:320,w:85,delay:260,every:250,ticks:6,last:1500,power:.2,tag:'windPath'})]}},
+  {id:'flashSlash',tree:'lance',name:'섬광 일섬',tier:'prismatic',requires:'dash',exclusive:true,vals:{distScale:2,delayMs:500,power:2.5},description:'\'돌진 베기\'의 {text=거리가 2배가 됩니다}. 돌진에 맞은 적은 {text=0.5초 뒤} {atk=250%} 일섬 피해를 한 번 더 받습니다.',preview:{fx:[hit({look:'plain',shape:'line',at:'origin',len:640,w:80,delay:760,power:2.5,tag:'flashSlash'})]}},
+  {id:'cycloneTail',tree:'storm',name:'회오리 꼬리',tier:'gold',requires:'reverse',needsAugment:'cyclone',exclusive:true,vals:{durationMs:1500,everyMs:300,power:0.2,pull:110,cooldownCut:0.075},description:'\'회오리 베기\'의 회전이 끝나면 검 끝이 그린 {range}에 1.5초 동안 회오리가 남아 0.3초마다 {atk=20%} 피해를 주고 적을 안쪽으로 끌어당깁니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'cycloneTail',shape:'circle',at:'self',r:330,delay:300,every:300,ticks:5,last:1500,power:.2,pull:110,tag:'gale'})]}},
+  {id:'piercingExecute',tree:'lance',name:'꿰뚫는 처형',tier:'gold',requires:'thrust',needsAugment:'execute',exclusive:true,vals:{power:0.9,maxChains:2,len:240,width:48,cooldownCut:0.075},description:'\'찌르기\'로 {text=적을 처치하면 그 적을 지나 같은 방향으로 한 번 더 뻗어} {atk=90%} 피해를 줍니다(시전당 최대 2회).\n{cd=-7.5%}',preview:{fx:[hit({look:'piercingExecute',shape:'line',at:'self',len:240,w:48,delay:400,power:.9,tag:'pierce'})]}},
+  {id:'followingAftershock',tree:'titan',name:'따라오는 여진',tier:'gold',requires:'slam',needsAugment:'aftershock',exclusive:true,vals:{power:0.9,cooldownCut:0.075},description:'\'여진\'이 내려찍은 자리 대신 {text=터지는 순간 내가 있는 자리에서 일어나며} {atk=90%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'plain',shape:'circle',at:'self',r:170,delay:600,power:.9,push:600})]}},
+  {id:'returningFlames',tree:'storm',name:'되돌아오는 불꽃',tier:'gold',requires:'boomerang',needsAugment:'phoenix',exclusive:true,vals:{power:0.5,delayMs:450,cooldownCut:0.075},description:'\'불사조 검무\'의 불꽃 검풍이 돌아오며 {atk=50%} 피해를 주고, 맞은 적의 {text=남은 화상 피해를 한꺼번에 터뜨립니다}.\n{cd=-7.5%}',preview:{fx:[-1,0,1].map(function(k){return hit({look:'phoenix',shape:'line',at:'self',len:360,w:60,angle:k*20*R,delay:450,power:.5,tag:'phoenix'});})}},
   {id:'sheathStillness',tree:'resolve',name:'칼집 속 정적',tier:'gold',requires:'iaido',needsAugment:'horizon',exclusive:true,vals:{damageCut:0.25,damageScale:1.15,cooldownCut:0.075},description:'\'발도\'를 준비하는 동안 피해를 {guard=25%} 방어합니다. {text=준비 중 공격을 받으면 즉시 1.15배 피해로 발도합니다}.\n{cd=-7.5%}'},
   {id:'pullStitches',tree:'lance',name:'실 당기기',tier:'silver',requires:'thrust',needsAugment:'xQ02',exclusive:true,vals:{cooldownMs:2000,cooldownCut:0.05},description:'출혈 중인 적을 \'찌르기\'로 다시 맞히면 {text=남은 출혈 피해를 한꺼번에 주고 출혈을 새로 겁니다}(적마다 2초에 한 번).\n{cd=-5%}'},
   {id:'beatContinue',tree:'resolve',name:'박자 이어가기',tier:'prismatic',requires:'parryStance',needsAugment:'xW02',exclusive:true,vals:{extendMs:500,maxProcs:2,cooldownCut:0.1},description:'\'완벽한 박자\'의 {text=반격이 적을 맞히면} \'받아치기\' 지속시간과 반격 구간이 0.5초 늘어납니다(시전당 최대 2회).\n{cd=-10%}'},
   {id:'endlessRush',tree:'lance',name:'끝없는 돌입',tier:'transcendent',requires:'dash',needsAugment:'chainRush',exclusive:true,vals:{damage:0.2,maxChains:4},description:'\'연쇄 돌입\'으로 {text=최대 4번까지 이어서 돌진할 수 있고}, 이어 돌진할 때마다 돌진 피해가 {damage=+20%}씩 늘어납니다.'},
-  {id:'tempestEye',tree:'storm',name:'태풍의 눈',tier:'prismatic',requires:'accel',needsAugment:'tempest',exclusive:true,vals:{power:1.5,collidePower:0.5,radius:300,push:1200,cooldownCut:0.1},description:'\'태풍\'이 끝나면 주변 적을 {atk=150%} 피해와 함께 {text=날려 보냅니다}. {text=날아간 적과 부딪힌 다른 적은} {atk=50%} 피해를 받습니다.\n{cd=-10%}',preview:{fx:[hit({shape:'circle',at:'self',r:300,delay:300,power:1.5,push:1200})]}},
+  {id:'tempestEye',tree:'storm',name:'태풍의 눈',tier:'prismatic',requires:'accel',needsAugment:'tempest',exclusive:true,vals:{power:1.5,collidePower:0.5,radius:300,push:1200,cooldownCut:0.1},description:'\'태풍\'이 끝나면 주변 적을 {atk=150%} 피해와 함께 {text=날려 보냅니다}. {text=날아간 적과 부딪힌 다른 적은} {atk=50%} 피해를 받습니다.\n{cd=-10%}',preview:{fx:[hit({look:'plain',shape:'circle',at:'self',r:300,delay:300,power:1.5,push:1200})]}},
   {id:'sawChainBurst',tree:'storm',name:'톱니 연쇄',tier:'prismatic',requires:'sawThrow',needsAugment:'xQ10',exclusive:true,vals:{count:3,durationMs:600,everyMs:200,power:0.25,radius:52,dist:120,cooldownCut:0.1},description:'\'이빨의 왕\'의 톱날이 폭발하면 {text=작은 톱날 3개가 사방으로 튀어} 0.6초 동안 머물며 0.2초마다 {atk=25%} 피해를 줍니다.\n{cd=-10%}'},
   {id:'refluxCyclone',tree:'storm',name:'역류 회오리',tier:'gold',requires:'reverse',needsAll:['cyclone','reverse'],exclusive:true,vals:{cooldownCut:0.075},description:'\'회오리 베기\'의 {len}가 늘어나 있는 동안의 검 적중은 역류의 횟수를 소모하지 않습니다.\n{cd=-7.5%}'},
-  {id:'quakeGiant',tree:'titan',name:'지진 거인',tier:'gold',requires:'giant',needsAll:['quake','duration'],exclusive:true,vals:{power:1.25,ringWidth:70,cooldownCut:0.075},description:'\'거대 검\'이 {text=끝날 때 검 끝이 그리는 원을 따라 지진이 일어나} {atk=125%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({shape:'circle',at:'self',r:330,ring:70,delay:400,power:1.25})]}},
-  {id:'twinEndBlink',tree:'lance',name:'양끝 돌격',tier:'prismatic',requires:'blink',needsAll:['blinkStrike','xD01'],exclusive:true,vals:{linePower:0.5,durationMs:1000,width:65,cooldownCut:0.1},description:'\'돌격\'의 {text=출발점에도} \'착지 충격\'이 터집니다. {text=두 지점 사이에 1초간 검줄이 남아} {atk=50%} 피해를 줍니다.\n{cd=-10%}',preview:{fx:[hit({shape:'line',at:'self',len:300,w:65,delay:200,power:0.5})]}},
+  {id:'quakeGiant',tree:'titan',name:'지진 거인',tier:'gold',requires:'giant',needsAll:['quake','duration'],exclusive:true,vals:{power:1.25,ringWidth:70,cooldownCut:0.075},description:'\'거대 검\'이 {text=끝날 때 검 끝이 그리는 원을 따라 지진이 일어나} {atk=125%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'plain',shape:'circle',at:'self',r:330,ring:70,delay:400,power:1.25})]}},
+  {id:'twinEndBlink',tree:'lance',name:'양끝 돌격',tier:'prismatic',requires:'blink',needsAll:['blinkStrike','xD01'],exclusive:true,vals:{linePower:0.5,durationMs:1000,width:65,cooldownCut:0.1},description:'\'돌격\'의 {text=출발점에도} \'착지 충격\'이 터집니다. {text=두 지점 사이에 1초간 검줄이 남아} {atk=50%} 피해를 줍니다.\n{cd=-10%}',preview:{fx:[hit({look:'plain',shape:'line',at:'self',len:300,w:65,delay:200,power:0.5})]}},
   {id:'houndDash',tree:'lance',name:'사냥개 돌진',tier:'transcendent',requires:'dash',needsAll:['chainRush','hookStep'],exclusive:true,vals:{maxExtra:3,power:0.9,range:420,stepMs:160,invulnTailMs:400,radius:110},description:'\'돌진 베기\'가 끝나면 가장 가까운 적에게 최대 3번 이어서 돌진하며 각각 {atk=90%} 피해를 줍니다. 마지막 돌진 뒤 무적 시간이 0.4초 늘어납니다.'},
-  {id:'dashSquad',tree:'lance',name:'분신 돌격대',tier:'transcendent',requires:'dash',exclusive:true,vals:{clones:5,power:.6,width:90},description:'\'돌진 베기\'를 쓰면 {text=분신 5명이 60도 간격의 다른 방향으로 함께 돌진해} 각각 {atk=60%} 피해를 줍니다.',preview:{fx:[hit({shape:'line',at:'origin',len:320,w:90,power:.6,tag:'squad'})]}},
+  {id:'dashSquad',tree:'lance',name:'분신 돌격대',tier:'transcendent',requires:'dash',exclusive:true,vals:{clones:5,power:.6,width:90},description:'\'돌진 베기\'를 쓰면 {text=분신 5명이 60도 간격의 다른 방향으로 함께 돌진해} 각각 {atk=60%} 피해를 줍니다.',preview:{fx:[hit({look:'dashSquad',shape:'line',at:'origin',len:320,w:90,power:.6,tag:'squad'})]}},
 ];
 function C(n,name,tier,a,b,description,extra){const c={id:'combo'+n,code:'C-'+(n<10?'0':'')+n,tree:'skill',name:name,tier:tier,requiresAll:[byCode(a),byCode(b)],exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 function Cx(id,name,tier,ids,description,extra){const c={id:id,tree:'skill',name:name,tier:tier,requiresAll:ids,exclusive:true,description:description};if(extra)Object.keys(extra).forEach(function(k){c[k]=extra[k];});return c;}
 const COMBOS = [
   C(2,'성벽 포대','gold','W08','R02','내 검 포탑이 {text=검벽 가까이 있으면 포탑의 검이} {len=+25%} 길어집니다.',{vals:{length:.25,range:200}}),
   C(5,'표식 처형식','gold','D05','Q02','{text=표식으로 돌진하면 도착한 자리에서 앞쪽으로 찌르기가 저절로 나가} {atk=60%} 피해를 줍니다.',{vals:{power:.6,len:255,width:44}}),
-  Cx('comboThrustDash','찌르기 돌진 연계','prismatic',['thrust','dash'],'돌진 베기가 {text=끝나는 지점에서 앞쪽으로 찌르기가 자동 발동해} {atk=85%} 피해를 주고 1초 동안 기절시킵니다.',{vals:{power:.85,len:255,width:44,stunMs:1000},preview:{fx:[hit({shape:'line',at:'self',len:255,w:44,delay:300,power:.85,status:{stun:1000},tag:'comboThrust'})]}}),
-  Cx('comboThrustBoomerang','부메랑 튕겨치기','silver',['thrust','boomerang'],'부메랑이 {text=돌아오면 던졌던 방향으로 찌르기 검기가 저절로 날아가} {atk=110%} 피해를 줍니다.',{vals:{power:1.1,len:380,width:65,windowMs:900},preview:{fx:[hit({shape:'line',at:'self',len:380,w:65,power:1.1,tag:'comboBoomBlade'})]}}),
+  Cx('comboThrustDash','찌르기 돌진 연계','prismatic',['thrust','dash'],'돌진 베기가 {text=끝나는 지점에서 앞쪽으로 찌르기가 자동 발동해} {atk=85%} 피해를 주고 1초 동안 기절시킵니다.',{vals:{power:.85,len:255,width:44,stunMs:1000},preview:{fx:[hit({look:'thrust',shape:'line',at:'self',len:255,w:44,delay:300,power:.85,status:{stun:1000},tag:'comboThrust'})]}}),
+  Cx('comboThrustBoomerang','부메랑 튕겨치기','silver',['thrust','boomerang'],'부메랑이 {text=돌아오면 던졌던 방향으로 찌르기 검기가 저절로 날아가} {atk=110%} 피해를 줍니다.',{vals:{power:1.1,len:380,width:65,windowMs:900},preview:{fx:[hit({look:'thrust',shape:'line',at:'self',len:380,w:65,power:1.1,tag:'comboBoomBlade'})]}}),
   Cx('comboTwinTurret','쌍검 포탑','gold',['twinBlade','turret'],'검 포탑이 {text=반대편에 추가 검 1자루를 더 들고 돕니다}. 추가된 검은 {atk=35%} 피해를 줍니다.',{vals:{power:.35}}),
-  Cx('comboIgniteFuel','불씨 폭발','gold',['ignite','bloodFuel'],'점화가 켜진 동안 {text=피의 연료를 쓰면} 주변 적에게 {atk=100%} 피해를 주고 3초 동안 매초 {atk=30%} 화상 피해를 줍니다.',{vals:{radius:220,power:1,burn:.3,burnMs:3000},preview:{fx:[hit({shape:'circle',at:'self',r:220,power:1,status:{burn:[.3,3000]},tag:'igniteFuel'})]}}),
-  Cx('comboIaidoDash','질풍 발도','prismatic',['iaido','dash'],'돌진 베기를 쓰면 {text=돌진 경로 전체를 발도로 베어} {atk=120%} 피해를 주고 1.5초 동안 기절시킵니다.',{vals:{power:1.2,width:110,stunMs:1500},preview:{fx:[hit({shape:'line',at:'self',len:320,w:110,power:1.2,status:{stun:1500},tag:'comboIaido'})]}}),
+  Cx('comboIgniteFuel','불씨 폭발','gold',['ignite','bloodFuel'],'점화가 켜진 동안 {text=피의 연료를 쓰면} 주변 적에게 {atk=100%} 피해를 주고 3초 동안 매초 {atk=30%} 화상 피해를 줍니다.',{vals:{radius:220,power:1,burn:.3,burnMs:3000},preview:{fx:[hit({look:'comboIgniteFuel',shape:'circle',at:'self',r:220,power:1,status:{burn:[.3,3000]},tag:'igniteFuel'})]}}),
+  Cx('comboIaidoDash','질풍 발도','prismatic',['iaido','dash'],'돌진 베기를 쓰면 {text=돌진 경로 전체를 발도로 베어} {atk=120%} 피해를 주고 1.5초 동안 기절시킵니다.',{vals:{power:1.2,width:110,stunMs:1500},preview:{fx:[hit({look:'plain',shape:'line',at:'self',len:320,w:110,power:1.2,status:{stun:1500},tag:'comboIaido'})]}}),
   Cx('comboSawWall','톱날 벽 반사','gold',['sawThrow','swordWall'],'톱날이 내 검벽에 닿으면 튕겨 나가며 크기가 1.5배 커지고 피해가 {damage=+25%} 늘어납니다(투척마다 1회).',{vals:{sizeScale:1.5,damage:.25}}),
-  Cx('comboCrossNeedle','교차 바늘 사출','silver',['crossScar','needleRain'],'십자참의 {text=교차점에서 사방으로 바늘 4개가 뿜어져 나가} 각각 {atk=25%} 피해를 줍니다.',{vals:{count:4,power:.25,len:300,width:36},preview:{fx:[0,1,2,3].map(function(i){return hit({shape:'line',at:'nearestPoint',range:460,off:160,len:300,w:36,angle:i*Math.PI/2,power:.25,tag:'crossNeedle'});})}}),
+  Cx('comboCrossNeedle','교차 바늘 사출','silver',['crossScar','needleRain'],'십자참의 {text=교차점에서 사방으로 바늘 4개가 뿜어져 나가} 각각 {atk=25%} 피해를 줍니다.',{vals:{count:4,power:.25,len:300,width:36},preview:{fx:[0,1,2,3].map(function(i){return hit({look:'plain',shape:'line',at:'nearestPoint',range:460,off:160,len:300,w:36,angle:i*Math.PI/2,power:.25,tag:'crossNeedle'});})}}),
   Cx('crossNeedleBurst','바늘 교차','prismatic',['crossScar','needleRain'],'\'십자참\' {text=교차점에서 작은 검 4개가 날아가} 각각 {atk=60%} 피해를 줍니다. \'바늘비\' 증강의 피해·길이 보너스도 받습니다.\n{cd=-10%}',{vals:{count:4,power:.6,len:340,width:44,cooldownCut:.1}}),
-  Cx('comboBlinkSlam','돌격 강하','gold',['blink','slam'],'돌격이 {text=끝난 자리에서 내려찍기가 자동 발동합니다}. 이 내려찍기는 위력이 {atk=90%}이고 내려찍기 증강이 모두 적용됩니다.',{vals:{power:.9},preview:{fx:[hit({shape:'circle',at:'point',off:200,r:260,delay:300,power:.9,push:1200,status:{slow:[.5,2000]},tag:'comboSlam'})]}}),
+  Cx('comboBlinkSlam','돌격 강하','gold',['blink','slam'],'돌격이 {text=끝난 자리에서 내려찍기가 자동 발동합니다}. 이 내려찍기는 위력이 {atk=90%}이고 내려찍기 증강이 모두 적용됩니다.',{vals:{power:.9},preview:{fx:[hit({look:'outline',shape:'circle',at:'point',off:200,r:260,delay:300,power:.9,push:1200,status:{slow:[.5,2000]},tag:'comboSlam'})]}}),
   Cx('comboDecoyTurret','인형 포탑 전환','gold',['decoy','turret'],'인형이 {text=부서지면 그 자리에 검 포탑이 4초 동안 세워져} 0.5초마다 주변 적에게 {atk=50%} 피해를 줍니다.',{vals:{durationMs:4000,everyMs:500,power:.5,radius:135}}),
-  Cx('comboBoomerangSaw','칼날 회오리 연계','gold',['boomerang','sawThrow'],'날아가는 {text=부메랑이 톱날과 만나면 그 자리에 2초 동안 칼날 회오리가 생겨} 0.25초마다 {atk=30%} 피해를 줍니다(투척마다 1회).',{vals:{durationMs:2000,everyMs:250,power:.3,radius:130},preview:{fx:[hit({shape:'circle',at:'point',off:200,r:130,every:250,ticks:8,last:2000,power:.3,tag:'vortex'})]}}),
-  Cx('comboIaidoSpin','원형 발도 연계','gold',['iaido','dash'],'돌진 베기가 {text=끝나면 그 자리에서 사방으로 발도가 나가} {atk=150%} 피해를 줍니다.',{vals:{power:1.5,radius:220},preview:{fx:[hit({shape:'circle',at:'point',off:320,r:220,delay:260,power:1.5,tag:'iaidoSpin'})]}}),
+  Cx('comboBoomerangSaw','칼날 회오리 연계','gold',['boomerang','sawThrow'],'날아가는 {text=부메랑이 톱날과 만나면 그 자리에 2초 동안 칼날 회오리가 생겨} 0.25초마다 {atk=30%} 피해를 줍니다(투척마다 1회).',{vals:{durationMs:2000,everyMs:250,power:.3,radius:130},preview:{fx:[hit({look:'plain',shape:'circle',at:'point',off:200,r:130,every:250,ticks:8,last:2000,power:.3,tag:'vortex'})]}}),
+  Cx('comboIaidoSpin','원형 발도 연계','gold',['iaido','dash'],'돌진 베기가 {text=끝나면 그 자리에서 사방으로 발도가 나가} {atk=150%} 피해를 줍니다.',{vals:{power:1.5,radius:220},preview:{fx:[hit({look:'plain',shape:'circle',at:'point',off:320,r:220,delay:260,power:1.5,tag:'iaidoSpin'})]}}),
 ];
 function U(id,code,name,tier,tree,description,extra){const a={id:id,code:code,tree:tree,name:name,tier:tier,description:description};if(extra)Object.keys(extra).forEach(function(k){a[k]=extra[k];});return a;}
 const COMMONS = [
@@ -363,37 +363,37 @@ const MOVED = [
   U('hookStep','X-E02-H','갈고리 발걸음','gold','lance','\'돌진 베기\'가 앞쪽의 가장 가까운 적을 향해 저절로 방향을 잡습니다. 그 적에게 {atk=40%} 피해를 더 주고, 돌진 무적 시간이 0.4초 늘어납니다.',
     {vals:{invulnerableMs:400,range:420,radius:60,delayMs:200,power:.4,aimRange:400},requires:'dash',exclusive:true}),
   U('afterimage','X-E02-A','잔영 보법','gold','lance','\'돌진 베기\'를 쓰면 출발한 자리에 잔영이 남습니다. 0.6초 뒤 잔영이 주변을 베어 {atk=50%} 피해를 줍니다.',
-    {vals:{radius:100,delayMs:600,power:.5},requires:'dash',exclusive:true,preview:{fx:[{t:'hit',shape:'circle',at:'self',r:100,delay:600,power:.5,tag:'echo'}]}}),
+    {vals:{radius:100,delayMs:600,power:.5},requires:'dash',exclusive:true,preview:{fx:[{look:'afterimage',t:'hit',shape:'circle',at:'self',r:100,delay:600,power:.5,tag:'echo'}]}}),
   U('chainRush','X-E02-C','연쇄 돌입','prismatic','lance','\'돌진 베기\'가 {text=적중하면 3초 안에 한 번 더 돌진할 수 있습니다}. 돌진 중 무적 시간이 0.4초 늘어납니다.',
     {vals:{invulnerableMs:400,maxChains:1,windowMs:3000,refundMs:60000},requires:'dash',exclusive:true}),
   U('retreatGust','X-E02-R','후퇴 검풍','gold','lance','\'돌진 베기\'가 {text=끝나면 가장 가까운 적을 향해 검풍이 저절로 날아가} {atk=90%} 피해를 줍니다.',
-    {vals:{power:.9,length:460,spread:50,delayMs:260,aimRange:450},requires:'dash',exclusive:true,preview:{fx:[{t:'hit',shape:'cone',at:'self',len:300,spread:50*R,delay:260,power:.9}]}}),
+    {vals:{power:.9,length:460,spread:50,delayMs:260,aimRange:450},requires:'dash',exclusive:true,preview:{fx:[{look:'coneSweep',t:'hit',shape:'cone',at:'self',len:300,spread:50*R,delay:260,power:.9}]}}),
   U('beatWalk','X-E02-B','박자 걷기','silver','lance','\'돌진 베기\'를 쓰면 1.5초 동안 피해가 {damage=+25%} 늘어납니다.',
     {vals:{damage:.25,durationMs:1500},requires:'dash',exclusive:true}),
   U('magnetLeap','X-R02-M','자력 도약','gold','titan','\'검 포탑\'이 서 있을 때 포탑 스킬을 다시 누르면 포탑 자리로 도약합니다. 지나간 길 위의 적에게 {atk=50%}, 착지한 곳 주변 적에게 {atk=60%} 피해를 주고 밀쳐냅니다(포탑 하나에 한 번).',
-    {vals:{radius:140,landPower:.6,pathPower:.5,pathWidth:80,push:520,windowMs:9000},requires:'turret',exclusive:true,preview:{fx:[{t:'hit',shape:'circle',at:'point',off:160,r:140,delay:400,power:1.2}]}}),
+    {vals:{radius:140,landPower:.6,pathPower:.5,pathWidth:80,push:520,windowMs:9000},requires:'turret',exclusive:true,preview:{fx:[{look:'ringBurst',t:'hit',shape:'circle',at:'point',off:160,r:140,delay:400,power:1.2}]}}),
   U('turretWell','X-R02-G','포탑 중력장','gold','titan','\'검 포탑\'을 세우면 3초간 {text=주변 적을 포탑으로 끌어당깁니다}. {text=끝날 때 폭발해} {atk=110%} 피해를 줍니다.',
-    {vals:{well:{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},blast:{shape:'circle',at:'self',r:240,delay:3000,power:1.1,tag:'wellEnd'}},requires:'turret',exclusive:true,preview:{fx:[{t:'hit',shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},{t:'hit',shape:'circle',at:'self',r:240,delay:3000,power:1.1,tag:'wellEnd'}]}}),
+    {vals:{well:{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},blast:{shape:'circle',at:'self',r:240,delay:3000,power:1.1,tag:'wellEnd'}},requires:'turret',exclusive:true,preview:{fx:[{look:'turretWell',t:'hit',shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},{look:'wellEnd',t:'hit',shape:'circle',at:'self',r:240,delay:3000,power:1.1,tag:'wellEnd'}]}}),
   U('stormTrail','X-D02-S','폭풍의 궤적','gold','storm','\'유체화\'하는 동안 {text=지나간 길에 2초 동안 검풍이 남아}, 그 위의 적에게 매초 {atk=45%} 피해를 줍니다.',
     {vals:{radius:55,durationMs:2000,power:.45,spacing:60,intervalMs:1000,ticks:2},requires:'ghost',exclusive:true}),
   U('phoenix','X-Q03-P','불사조 검무','prismatic','storm','\'부메랑\'을 던지면 {atk=75%} 피해를 주는 {text=불꽃 검풍 3갈래가 함께 나갑니다}. {text=맞은 적은 3초간} 매초 {atk=20%} 화상 피해를 받습니다.',
-    {vals:{power:.75,length:360,width:60,spread:20,burn:.2,burnMs:3000},requires:'boomerang',exclusive:true,preview:{fx:[-1,0,1].map(function(k){return hit({shape:'line',at:'self',len:360,w:60,angle:k*20*R,power:.75,status:{burn:[.2,3000]},tag:'phoenix'});})}}),
+    {vals:{power:.75,length:360,width:60,spread:20,burn:.2,burnMs:3000},requires:'boomerang',exclusive:true,preview:{fx:[-1,0,1].map(function(k){return hit({look:'phoenix',shape:'line',at:'self',len:360,w:60,angle:k*20*R,power:.75,status:{burn:[.2,3000]},tag:'phoenix'});})}}),
   U('bladeRain','U-G17','검우','gold','storm','10초마다 {text=가장 가까운 적 위치에 4초 동안 검의 비가 내립니다}. 0.5초마다 주변 적에게 {atk=28%} 피해를 주고 {slow=×0.6}로 느리게 합니다.',
-    {vals:{intervalMs:10000,range:500,zone:{shape:'circle',at:'self',r:180,delay:300,ticks:8,every:500,power:.28,status:{slow:[.6,700]},tag:'rain',last:4000}},preview:{fx:[hit({shape:'circle',at:'point',off:220,r:180,delay:300,ticks:8,every:500,power:.28,status:{slow:[.6,700]},tag:'rain',last:4000})]}}),
+    {vals:{intervalMs:10000,range:500,zone:{shape:'circle',at:'self',r:180,delay:300,ticks:8,every:500,power:.28,status:{slow:[.6,700]},tag:'rain',last:4000}},preview:{fx:[hit({look:'bladeRain',shape:'circle',at:'point',off:220,r:180,delay:300,ticks:8,every:500,power:.28,status:{slow:[.6,700]},tag:'rain',last:4000})]}}),
   U('gravityWell','U-G18','중력 우물','gold','titan','12초마다 {text=가장 가까운 적 자리에 3초간 주변 적을 끌어당기는 중력 우물이 생깁니다}. 끝나면 폭발해 {atk=110%} 피해를 줍니다.',
-    {vals:{intervalMs:12000,range:500,well:{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},blast:{shape:'circle',at:'self',r:240,delay:3000,power:1.1,tag:'wellEnd'}},preview:{fx:[hit({shape:'circle',at:'point',off:220,r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000}),hit({shape:'circle',at:'point',off:220,r:240,delay:3000,power:1.1,tag:'wellEnd'})]}}),
+    {vals:{intervalMs:12000,range:500,well:{shape:'circle',at:'self',r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000},blast:{shape:'circle',at:'self',r:240,delay:3000,power:1.1,tag:'wellEnd'}},preview:{fx:[hit({look:'gravityWell',shape:'circle',at:'point',off:220,r:240,ticks:15,every:200,power:0,pull:80,tag:'well',last:3000}),hit({look:'wellEnd',shape:'circle',at:'point',off:220,r:240,delay:3000,power:1.1,tag:'wellEnd'})]}}),
   U('execCircle','U-P09','집행 원','prismatic','titan','12초마다 가장 가까운 적 주변에 원을 그려 0.9초 뒤 {atk=210%} 피해를 줍니다. {text=남은 체력이 30%를 넘지 않는 적에게} {damage=+75%} 피해를 줍니다.',
-    {vals:{intervalMs:12000,range:450,zone:{shape:'circle',at:'self',r:190,delay:900,power:2.1,low:[.3,.75],warn:true}},preview:{fx:[hit({shape:'circle',at:'point',off:200,r:190,delay:900,power:2.1,low:[.3,.75],warn:true})]}}),
+    {vals:{intervalMs:12000,range:450,zone:{shape:'circle',at:'self',r:190,delay:900,power:2.1,low:[.3,.75],warn:true}},preview:{fx:[hit({look:'execCircle',shape:'circle',at:'point',off:200,r:190,delay:900,power:2.1,low:[.3,.75],warn:true})]}}),
   U('timeGarden','U-G19','시간 정원','gold','storm','20초마다 발밑에 5초 동안 시간 정원이 펼쳐집니다. {text=정원 안에서는 스킬} {cd} 회복 속도가 25% 빨라지고 적이 {slow=×0.7}로 느려집니다.',
-    {vals:{intervalMs:20000,rate:1.25,zone:{shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000}},preview:{fx:[hit({shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000})]}}),
+    {vals:{intervalMs:20000,rate:1.25,zone:{shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000}},preview:{fx:[hit({look:'timeGarden',shape:'circle',at:'self',r:220,ticks:10,every:500,power:0,status:{slow:[.7,600]},tag:'garden',last:5000})]}}),
   U('kingsMarch','U-P10','검왕의 행진','prismatic','storm','18초마다 7초 동안 {text=작은 검 5개가 내 주위를 넓게 돌며}, 닿은 적에게 {atk=33%} 피해를 줍니다.',
     {vals:{intervalMs:18000,durationMs:7000,count:5,radius:230,power:.33},preview:{blades:{count:5,r:230,w:26,h:60,power:.33,ms:7000,speed:1.8},fx:[]}}),
   U('crescent','X-E02-Q','초승달 검기','gold','lance','\'돌진 베기\'가 {text=끝나면 앞쪽에 초승달 검기를 휘둘러} {atk=70%} 피해를 줍니다. 맞은 적은 2초 동안 {slow=×0.5}로 느려집니다.',
-    {vals:{power:.7,length:220,spread:110,delayMs:260,slow:.5,slowMs:2000},requires:'dash',exclusive:true,preview:{fx:[hit({shape:'cone',at:'dest',len:220,spread:110*R,power:.7,status:{slow:[.5,2000]}})]}}),
+    {vals:{power:.7,length:220,spread:110,delayMs:260,slow:.5,slowMs:2000},requires:'dash',exclusive:true,preview:{fx:[hit({look:'crescent',shape:'cone',at:'dest',len:220,spread:110*R,power:.7,status:{slow:[.5,2000]}})]}}),
   U('warBanner','U-G20','전투 깃발','gold','titan','12초마다 발밑에 7초 동안 {text=전투 깃발이 꽂히며}, {range} {text=안에서는 주는 피해가} {damage=+18%} 늘고 {speed=×1.2} 빨라집니다.',
     {vals:{intervalMs:12000,radius:340,durationMs:7000,damage:.18,speed:1.2},preview:{fx:[{t:'banner',r:340,ms:7000,dmg:.35}]}}),
   U('emberBloom','X-F04-E','잿불 꽃','prismatic','storm','\'점화\'를 쓰면 {text=주변에 불꽃이 터져} {atk=80%} 피해를 주고, {text=3초 동안 불태워} 매초 {atk=18%} 피해를 줍니다.',
-    {vals:{radius:250,power:.8,burn:.18,burnMs:3000},requires:'ignite',exclusive:true,preview:{fx:[hit({shape:'circle',at:'self',r:250,power:.8,status:{burn:[.18,3000]},tag:'ember'})]}}),
+    {vals:{radius:250,power:.8,burn:.18,burnMs:3000},requires:'ignite',exclusive:true,preview:{fx:[hit({look:'emberBloom',shape:'circle',at:'self',r:250,power:.8,status:{burn:[.18,3000]},tag:'ember'})]}}),
   U('lifeAnchor','U-G21','생명의 닻','gold','resolve','{text=체력이 최대치의 40%보다 낮을 때} 맞으면 8초간 닻을 남깁니다. 닻이 있는 동안 죽을 피해를 받으면 {text=닻으로 돌아가 체력 10%로 살아나고} 0.5초간 무적이 됩니다(40초마다).',
     {vals:{hpBelow:.4,durationMs:8000,heal:.1,invulnerableMs:500,intervalMs:40000}}),
   U('oath','U-P11','불굴의 맹세','prismatic','resolve','{text=죽을 피해를 받으면 8초 동안 체력이 1 아래로 떨어지지 않습니다}. 끝나면 {hp=+25%}를 회복합니다(150초마다).',
@@ -420,7 +420,7 @@ function clone(o){return JSON.parse(JSON.stringify(o));}
 // Exclusive augments that reshape a skill from their own coefficients, so Lab edits take effect.
 const SPEC_TUNE={
   parryTaunt(spec,v){
-    spec.fx.push(hit({shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
+    spec.fx.push(hit({look:'plain',shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
   },
   parryExtend(spec,v){
     spec.duration+=v.extendMs;
@@ -621,20 +621,20 @@ function tuneIaido(spec, owned) {
   if (hasEarth) {
     const ev = valOf('earthSplitIaido');
     spec.fx.push(hit(Object.assign(
-      cut.shape === 'circle' ? {shape: 'circle', at: 'self', r: cut.r} : {shape: 'line', at: 'self', len: cut.len, w: cut.w},
+      cut.shape === 'circle' ? {look: 'ringBurst', shape: 'circle', at: 'self', r: cut.r} : {look: 'slashLine', shape: 'line', at: 'self', len: cut.len, w: cut.w},
       {delay: cut.delay, every: ev.intervalMs, ticks: Math.round(ev.durationMs / ev.intervalMs), last: ev.durationMs, power: ev.power, tag: 'scorch'}
     )));
   }
   if (hasTrail) {
     const tv = valOf('iaidoTrail');
     spec.fx.push(hit(Object.assign(
-      cut.shape === 'circle' ? {shape: 'circle', at: 'self', r: cut.r} : {shape: 'line', at: 'self', len: cut.len, w: cut.w},
+      cut.shape === 'circle' ? {look: 'ringBurst', shape: 'circle', at: 'self', r: cut.r} : {look: 'slashLine', shape: 'line', at: 'self', len: cut.len, w: cut.w},
       {delay: cut.delay + tv.intervalMs, every: tv.intervalMs, ticks: Math.max(1, Math.round(tv.durationMs / tv.intervalMs)), last: tv.durationMs, power: tv.power, tag: 'iaidoTrail'}
     )));
   }
   if (hasSlow) {
     const tsv = valOf('iaidoTimeSlow');
-    spec.fx.push(hit({shape: 'circle', at: 'self', follow: true, r: tsv.radius, ticks: Math.max(1, Math.round(cut.delay / 100)), every: 100, power: 0, status: {slow: [tsv.slow, 300]}, last: cut.delay, tag: 'slowField'}));
+    spec.fx.push(hit({look: 'ringBurst', shape: 'circle', at: 'self', follow: true, r: tsv.radius, ticks: Math.max(1, Math.round(cut.delay / 100)), every: 100, power: 0, status: {slow: [tsv.slow, 300]}, last: cut.delay, tag: 'slowField'}));
   }
 }
 function tuneCrossScar(spec, owned) {
@@ -646,7 +646,7 @@ function tuneCrossScar(spec, owned) {
   if (set.has('crossStar')) {
     const sv = valOf('crossStar');
     [0, 90].forEach(function(deg) {
-      spec.fx.push(hit({shape: 'line', at: 'nearestPoint', range: 460, off: 160, centered: true, len: 400, w: 84, angle: deg * R, power: sv.power, tag: 'star'}));
+      spec.fx.push(hit({look: 'crossScar', shape: 'line', at: 'nearestPoint', range: 460, off: 160, centered: true, len: 400, w: 84, angle: deg * R, power: sv.power, tag: 'star'}));
     });
   }
   if (set.has('chainStroke')) {
@@ -661,6 +661,7 @@ function tuneCrossScar(spec, owned) {
       f.scarId = i;
       return Object.assign({}, clone(f), {
         echoOf: i,
+        look: 'scarEcho',
         delay: lv.everyMs, every: lv.everyMs,
         ticks: Math.max(1, Math.round(lv.durationMs / lv.everyMs)),
         last: lv.durationMs, power: lv.power,

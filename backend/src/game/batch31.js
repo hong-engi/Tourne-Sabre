@@ -26,7 +26,7 @@ const methods={
         const p=this.playerInfo.get(id);
         if (!p||!(p.hp>0)) return;
         const m=modifiers(p.augments),s=this.sk(this.combatState(id,p.lv||1));
-        this.addZone(this.ctxAt(p,id,s,m,t,{x:p.x,y:p.y}),'earthPlant',{shape:'circle',at:'self',r:Math.round(SWORD_LEN*def('giant').lengthScale*m.length),power:v.power,status:{stun:v.stunMs},last:680,tag:'earthPlant'},{aug:true});
+        this.addZone(this.ctxAt(p,id,s,m,t,{x:p.x,y:p.y}),'earthPlant',{look:'earthPlant',shape:'circle',at:'self',r:Math.round(SWORD_LEN*def('giant').lengthScale*m.length),power:v.power,status:{stun:v.stunMs},last:680,tag:'earthPlant'},{aug:true});
       };
       later.push({at:now+mod.giantDuration,run:fire});
     }
@@ -39,20 +39,20 @@ const methods={
           if (sk.overload31!==run) return;
           sk.overload31=null;
           const p=this.playerInfo.get(id),power=Math.min(v.max,run.hits*v.perHit);
-          if (p&&p.hp>0&&power>0) this.boom(id,'accelOverload',{x:p.x,y:p.y},v.radius,power,t,{tag:'overload'});
+          if (p&&p.hp>0&&power>0) this.boom(id,'accelOverload',{x:p.x,y:p.y},v.radius,power,t,{look:'plain',tag:'overload'});
         }});
       }
       if (own.centrifugalThrow) {
         const v=V.centrifugalThrow,seen=new Set();
         for (let i=0;i<v.count;i++) {
-          const z=add('centrifugalThrow',{shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI*2/v.count,delay:dur,power:v.power,once:true,tag:'centrifugal'},{hitIds:seen});
+          const z=add('centrifugalThrow',{look:'sabreThrow',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI*2/v.count,delay:dur,power:v.power,once:true,tag:'centrifugal'},{hitIds:seen});
           if (z) z.followOwner=true;
         }
       }
     }
     if (skill==='reverse'&&own.reverseWindBlade) {
       const v=V.reverseWindBlade,seen=new Set();
-      for (let i=0;i<4;i++) add('reverseWindBlade',{shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI/2,power:v.power,once:true,tag:'windBlade'},{hitIds:seen});
+      for (let i=0;i<4;i++) add('reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI/2,power:v.power,once:true,tag:'windBlade'},{hitIds:seen});
     }
     if (skill==='reverse'&&own.reverseRebound) {
       sk.rebound31=new Set();
@@ -62,12 +62,12 @@ const methods={
       for (let i=0;i<v.count;i++) {
         const k=i-(v.count-1)/2;
         if (k===0) continue;
-        add('thousandSpears',{shape:'line',at:'self',len:Math.round(THRUST_LEN*mod.reach),w:44,angle:k*v.spreadDeg*Math.PI/180,delay:120,last:350,power:def('thrust').damageScale*mod.pierce*v.damageScale,once:true,tag:'spear'},{hitIds:seen});
+        add('thousandSpears',{look:'thrust',shape:'line',at:'self',len:Math.round(THRUST_LEN*mod.reach),w:44,angle:k*v.spreadDeg*Math.PI/180,delay:120,last:350,power:def('thrust').damageScale*mod.pierce*v.damageScale,once:true,tag:'spear'},{hitIds:seen});
       }
     }
     if (skill==='dash'&&own.windPath) {
       const v=V.windPath;
-      this.dashPathAt(ctx,(c,len)=>this.addZone(c,'windPath',{shape:'line',at:'origin',len,w:v.width,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'windPath'},{aug:true}));
+      this.dashPathAt(ctx,(c,len)=>this.addZone(c,'windPath',{look:'windPath',shape:'line',at:'origin',len,w:v.width,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'windPath'},{aug:true}));
     }
   },
   // 벼락의 시대: five distinct sword targets in the window call down a forking bolt.
@@ -88,7 +88,7 @@ const methods={
     const v=V.emergencyBrake,end=sk.accelEnd31||0;
     if (!(now<end)) return;
     sk.accelEnd31=0;sk.flags.stopAccel=1;
-    this.boom(id,'emergencyBrake',{x:p.x,y:p.y},v.radius,v.powerPerSec*(end-now)/1000,now,{tag:'brake'});
+    this.boom(id,'emergencyBrake',{x:p.x,y:p.y},v.radius,v.powerPerSec*(end-now)/1000,now,{look:'emergencyBrake',tag:'brake'});
   },
   batch31Rehit(blade,mod,poses){
     if (!mod.own.whirlwindSaw||blade!=='main') return 0;
@@ -176,7 +176,7 @@ const methods={
       const m=modifiers(p.augments);
       if (!m.own.rethrust) return;
       const len=Math.round(THRUST_LEN*m.reach);
-      this.addZone(this.ctxAt(p,id,sk,m,t,{x:p.x,y:p.y},dx,dy),'rethrust',{shape:'line',at:'self',len,w:v.width,last:350,power:def('thrust').damageScale*m.pierce*v.power,tag:'rethrust'},{aug:true});
+      this.addZone(this.ctxAt(p,id,sk,m,t,{x:p.x,y:p.y},dx,dy),'rethrust',{look:'thrust',shape:'line',at:'self',len,w:v.width,last:350,power:def('thrust').damageScale*m.pierce*v.power,tag:'rethrust'},{aug:true});
       if (lineHasEnemy(this,p,dx,dy,len,v.width)) this.batch31Rethrust(id,sk,dx,dy,n+1,t);
     }});
   },
@@ -193,7 +193,7 @@ const methods={
     sk.splitAt31=now+v.segmentMs;
     if (!sk.split31) sk.split31={seen:new Set()};
     const dx=-Math.sin(q.sw_angle),dy=-Math.cos(q.sw_angle),from=(player.r||25)+q.sw_r,x=(q.x??player.x)+dx*from,y=(q.y??player.y)+dy*from;
-    this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'mountainSplitter',tag:'split',shape:'line',x,y,angle:Math.atan2(dy,dx),len:Math.round(q.sw_h),w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,every:0,
+    this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'mountainSplitter',look:'slashArc',tag:'split',shape:'line',x,y,angle:Math.atan2(dy,dx),len:Math.round(q.sw_h),w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,every:0,
       ticksLeft:1,until:now+v.delayMs+300,power:v.echoPower,base:this.skillBase(player,mod,sk,now),hitIds:sk.split31.seen,once:true,aug:true});
   },
   // 띄워 올리기: the enemy hangs in the air (stunned), then lands with a shockwave.
@@ -210,7 +210,7 @@ const methods={
       e.pushVx=0;e.pushVy=0;
       if (now<l.until) {e.liftArc=Math.round(Math.sin(Math.PI*(now-l.start)/(l.until-l.start))*100)/100;continue;}
       e.launch=null;e.liftArc=0;
-      this.boom(l.by,'slamLaunch',{x:e.x,y:e.y},v.radius,v.power,now,{tag:'launchLand'});
+      this.boom(l.by,'slamLaunch',{x:e.x,y:e.y},v.radius,v.power,now,{look:'plain',tag:'launchLand'});
     }
     for (const e of this.enemies) {
       if (!(e.pinUntil>0)) continue;

@@ -25,18 +25,18 @@
 | [batch33.js](batch33.js) | 220 | 증강 33차 서버 구현(존 생성·상태 효과 계열) | `install` `batch33Cast` `batch33Hound` `batch33Strike` `batch33TipSlash` `batch33Tri` `batch33Corpse` `batch33Mark` `batch33Thermal` `batch33Brink` `batch33Trample` `batch33Harvest` … |
 | [batch34.js](batch34.js) | 138 | 증강 34차 서버 구현(해머 던지기·요요, 적을 무기로) | `install` `toyCatch` `dashMarkHit` `dashPathAt` `dashSquadCast` `toyRelease` `toyHold` `toyBump` `toyPeriodic` |
 | [batchAnomaly.js](batchAnomaly.js) | 78 | 황금의 시대·변칙 포식: 황금 개체 소환·처치 누적, 변칙 흡수 효과(화상·둔화·독 구름·그림자 무적·균열 돌격) | `install` `DEVOUR_KINDS` `devourMask` `batchAnomalyHit` `batchAnomalyKill` `batchAnomalyPeriodic` |
-| [bestiary.js](bestiary.js) | 2160 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
+| [bestiary.js](bestiary.js) | 2186 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
 | [bossArenas.js](bossArenas.js) | 63 | 보스별 아레나 경계 프로필과 가장자리 충돌 처리 | `bossArenaProfile` `edgeClearance` `cocoons` |
 | [bossElites.js](bossElites.js) | 221 | 정예 적 사양 목록과 정예 AI 핸들러 | `ELITE_SPECS` `createEliteAI` |
 | [collisions.js](collisions.js) | 131 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` `heldSpearHits` |
-| [enemies.js](enemies.js) | 3478 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [enemies.js](enemies.js) | 3485 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
 | [lab.js](lab.js) | 739 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
 | [lateBossCombat.js](lateBossCombat.js) | 427 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
 | [playLog.js](playLog.js) | 245 | 런별 플레이 로그 기록과 종료 시 파일 저장 | `PlayLogger` `playLog` `SAMPLE_MS` `LOW_HP` `RECOVERED_HP` `get` `event` `watchHealth` `closeLow` `sample` `orbXp` `onEnd` … |
 | [progression.js](progression.js) | 612 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `grantBossChoiceSync` `reroll` `rerollSync` `ensureOffer` `ensureOfferSync` `castSpell` … |
 | [runtime.js](runtime.js) | 197 | PvE 아레나 관리·틱 루프·공격 처리 런타임 | `pveArenas` `arenaFor` `createPveArena` `removePveArena` `reset` `start` `stop` `tick` `setIo` `handleAttack` `stateForPlayer` `filterStateForPlayer` |
 | [skillEngine.js](skillEngine.js) | 3854 | 스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일) | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `castSkill` `perfectTimed` `copyLast` … |
-| [synergyExtra.js](synergyExtra.js) | 360 | 스택·확률 등 시너지용 보너스 스킬 계산 | `install` `near` `luckChance` `stackStep` `stackCap` `countFullStacks` `buildBonusSkills` |
-| [variants.js](variants.js) | 370 | 변칙 개체(변종) 정의와 일반 스폰 대체 롤 | `install` `VARIANTS` `KINDS` `POOL` `rollVariant` `applyVariant` `variantTick` `variantDamage` `variantSpeed` `variantHit` `variantKilled` `tameVariant` … |
+| [synergyExtra.js](synergyExtra.js) | 361 | 스택·확률 등 시너지용 보너스 스킬 계산 | `install` `near` `luckChance` `stackStep` `stackCap` `countFullStacks` `buildBonusSkills` |
+| [variants.js](variants.js) | 376 | 변칙 개체(변종) 정의와 일반 스폰 대체 롤 | `install` `VARIANTS` `KINDS` `POOL` `rollVariant` `applyVariant` `variantTick` `variantDamage` `variantSpeed` `variantHit` `variantKilled` `tameVariant` … |
 
-- **테스트**: `augments.test.js`, `bestiary.test.js`, `collisions.test.js`, `easyMode.test.js`, `enemies.test.js`, `expansion.test.js`, `lab.test.js`, `leash.test.js`, `multiplayer.test.js`, `playLog.test.js`, `realtime.test.js`, `skills.test.js`, `synergyBatch29.test.js`, `teleport.test.js`
+- **테스트**: `augments.test.js`, `bestiary.test.js`, `collisions.test.js`, `easyMode.test.js`, `enemies.test.js`, `expansion.test.js`, `lab.test.js`, `leash.test.js`, `looks.test.js`, `multiplayer.test.js`, `playLog.test.js`, `realtime.test.js`, `skills.test.js`, `synergyBatch29.test.js`, `teleport.test.js`

@@ -26,13 +26,13 @@ const methods={
     if (!was||on||!(player.hp>0)) return;
     if (own.twinCross) {
       const v=V.twinCross,c=this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},0,-1);
-      this.addZone(c,'twinBlade',{shape:'circle',at:'self',r:v.radius,power:v.power,tag:'cross'});
+      this.addZone(c,'twinBlade',{look:'plain',shape:'circle',at:'self',r:v.radius,power:v.power,tag:'cross'});
     }
     if (own.twinOrbitDetour) {
       const v=V.twinOrbitDetour,h=sk.heading||{x:0,y:-1},lim=rules.worldLimit(this.mode)-40;
       const at={x:Math.max(-lim,Math.min(lim,player.x+h.x*v.dist)),y:Math.max(-lim,Math.min(lim,player.y+h.y*v.dist))};
       const c=this.ctxAt(player,id,sk,mod,now,at,h.x,h.y);
-      this.addZone(c,'twinOrbitDetour',{shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),power:v.power,last:v.durationMs,tag:'detour'},{aug:true});
+      this.addZone(c,'twinOrbitDetour',{look:'plain',shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),power:v.power,last:v.durationMs,tag:'detour'},{aug:true});
     }
   },
   // 귀환 일격: the bonus carried over from the last throw, spent over the next hits of the other blades.
@@ -76,7 +76,7 @@ const methods={
     if (skill!=='turret') return;
     if (own.throwTurret) {
       const v=V.throwTurret;
-      this.boom(id,'throwTurret',ctx.origin,v.radius,v.power,now,{tag:'blast'});
+      this.boom(id,'throwTurret',ctx.origin,v.radius,v.power,now,{look:'plain',tag:'blast'});
     }
     if (own.decoyTurret) {
       const v=V.decoyTurret,last=sk.liveTurrets&&sk.liveTurrets[sk.liveTurrets.length-1],at=last||ctx.pos;
@@ -89,7 +89,7 @@ const methods={
     if (!mod.own.turretSupportFire||skill==='turret'||!SKILL_IDS.has(skill)||ctx.source||ctx.copy||ctx.echo) return;
     const v=V.turretSupportFire,cap={counts:new Map(),max:v.maxHitsPerEnemy};
     for (const t of (sk.liveTurrets||[]).filter(t=>t.until>now)) {
-      this.addZone(Object.assign({},ctx,{pos:{x:t.x,y:t.y}}),'turretSupportFire',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'support'},{cap,aug:true});
+      this.addZone(Object.assign({},ctx,{pos:{x:t.x,y:t.y}}),'turretSupportFire',{look:'plain',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'support'},{cap,aug:true});
     }
     void id;
   },

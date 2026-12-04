@@ -102,12 +102,12 @@ const methods={
     if (own.overloadReact&&lightning&&e.burnUntil>now&&now>=(e.overloadCd||0)) {
       const v=V.overloadReact;
       e.overloadCd=now+v.cooldownMs;
-      this.boom(credit,'overloadReact',e,v.radius,v.power,now,{tag:'overload',push:v.push,pushOut:true,hitIds:new Set([e.id]),once:true});
+      this.boom(credit,'overloadReact',e,v.radius,v.power,now,{look:'overloadReact',tag:'overload',push:v.push,pushOut:true,hitIds:new Set([e.id]),once:true});
     }
     if (own.meltReact&&f.burn&&slowed(e,now)&&now>=(e.meltCd||0)) {
       const v=V.meltReact;
       e.meltCd=now+v.cooldownMs;
-      this.boom(credit,'meltReact',e,v.radius,v.power,now,{tag:'melt',hitIds:new Set([e.id]),once:true});
+      this.boom(credit,'meltReact',e,v.radius,v.power,now,{look:'meltReact',tag:'melt',hitIds:new Set([e.id]),once:true});
     }
     if (own.superconductReact&&lightning&&(e.skSlowUntil>now||e.rootedUntil>now)) {
       e.superconductUntil=now+V.superconductReact.durationMs;
@@ -132,7 +132,7 @@ const methods={
     if (own.triElementBlast&&e.hp>0&&e.burnUntil>now&&e.bleedUntil>now&&(e.skSlowUntil>now||e.exhaustUntil>now)&&now>=(e.triElemCd||0)) {
       const v=V.triElementBlast;
       e.triElemCd=now+v.cooldownMs;
-      this.boom(by,'triElementBlast',e,v.radius,v.power,now,{tag:'triBlast'});
+      this.boom(by,'triElementBlast',e,v.radius,v.power,now,{look:'triElementBlast',tag:'triBlast'});
     }
   },
   batch21Kill(e,mod,sk){
@@ -234,7 +234,7 @@ const methods={
       this.hazards=this.hazards.filter(x=>x!==h);
       const own=this.summonOf(id);
       sk.icd.mineDefuser=now+v.intervalMs/(own?this.summonSpeedMult(own.mod,own.sk,now):1);
-      const z=this.boom(id,'mineDefuser',{x:h.x,y:h.y},v.radius,v.power,now,{tag:'mine',once:true});
+      const z=this.boom(id,'mineDefuser',{x:h.x,y:h.y},v.radius,v.power,now,{look:'mineDefuser',tag:'mine',once:true});
       if (z) {z.ticksLeft=0;z.mine=true;z.until=now+v.durationMs;}
       return;
     }

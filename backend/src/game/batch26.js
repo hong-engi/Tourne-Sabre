@@ -97,7 +97,7 @@ const methods={
     sk.icd.satelliteThrow=now+v.intervalMs;
     const d=near(t,player)||1,travel=Math.min(v.range,d);
     const c=Object.assign({},ctx,{dx:(t.x-player.x)/d,dy:(t.y-player.y)/d});
-    this.addZone(c,'satelliteThrow',{shape:'circle',at:'self',r:v.radius,flight:{range:travel,speed:v.speed},power:v.power,once:true,tag:'satThrow'},{aug:true,landMs:v.durationMs});
+    this.addZone(c,'satelliteThrow',{look:'plain',shape:'circle',at:'self',r:v.radius,flight:{range:travel,speed:v.speed},power:v.power,once:true,tag:'satThrow'},{aug:true,landMs:v.durationMs});
     sk.flags.satThrow=Math.round(v.durationMs+travel/v.speed*2000);
   },
   // Runs once 받아치기 is really over, following any extension granted meanwhile.
@@ -169,7 +169,7 @@ const methods={
     });
     if (!roared) return;
     sk.roarUntil=now+v.durationMs;
-    put(this,id,'brinkRoar',p.x,p.y,now,0,{r:v.radius,push:v.push,pushOut:true,tag:'roar'});
+    put(this,id,'brinkRoar',p.x,p.y,now,0,{look:'plain',r:v.radius,push:v.push,pushOut:true,tag:'roar'});
   },
   batch26Periodic(p,id,sk,mod,now){
     const own=mod.own;
@@ -179,12 +179,12 @@ const methods={
       const tx=p.x-Math.sin(p.sw_angle)*reach,ty=p.y-Math.cos(p.sw_angle)*reach,r=Math.round(SWORD_LEN*mod.length*v.rangeScale),until=now+v.everyMs+250;
       let z=sk.rootedTopZone;
       if (z&&this.zones.includes(z)&&now<z.until) {z.x=tx;z.y=ty;z.r=r;z.until=until;z.ticksLeft=1;z.nextAt=now;z.hitIds=new Set();}
-      else sk.rootedTopZone=put(this,id,'gravityFlip',tx,ty,now,0,{r,pull:v.pull,tag:'pull',until});
+      else sk.rootedTopZone=put(this,id,'gravityFlip',tx,ty,now,0,{look:'gravityPull',r,pull:v.pull,tag:'pull',until});
     }
     if (own.parryPayback&&sk.parrySaved>0&&!sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)) {
       const v=V.parryPayback,base=this.skillBase(p,mod,sk,now),saved=sk.parrySaved;
       sk.parrySaved=0;
-      if (base>0) this.boom(id,'parryStance',{x:p.x,y:p.y},v.radius,Math.min(v.cap,saved*v.share/base),now,{tag:'parryPayback'});
+      if (base>0) this.boom(id,'parryStance',{x:p.x,y:p.y},v.radius,Math.min(v.cap,saved*v.share/base),now,{look:'plain',tag:'parryPayback'});
     }
   },
   // 철벽 자세: no contact knockback while the stance is up.
