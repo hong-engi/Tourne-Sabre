@@ -16,4 +16,6 @@ trap stop_backend EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-PORT=3000 NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--openssl-legacy-provider" npm start --prefix frontend
+# Live reload would drop a run mid-fight; the game reloads after death instead
+# (updates.js), and Lab polls for new builds itself.
+PORT=3000 WDS_SOCKET_PATH=/live-reload-off NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--openssl-legacy-provider" npm start --prefix frontend

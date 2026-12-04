@@ -1,4 +1,4 @@
-// The :3001 play server has live reload turned off, and the production build
+// The dev servers (:3000 via dev.sh, :3001) have live reload turned off, and the production build
 // can be redeployed, while someone is mid-run. Instead of interrupting the run,
 // pick up newer code only when a run ends: reload the page then, keeping the
 // run summary.
@@ -31,6 +31,17 @@ export async function reloadIfUpdated(run,options={}) {
   try {window.sessionStorage.setItem(RUN_KEY,JSON.stringify(run));} catch (err) {/* the summary is optional */}
   reload();
   return true;
+}
+// Lab has no run to protect, so in development it picks up new code at once.
+export function reloadOnUpdate({interval=1500,load=fetch,reload=()=>window.location.reload()}={}) {
+  let busy=false;
+  const timer=setInterval(async ()=>{
+    if (busy) return;
+    busy=true;
+    if (await newerBuildAvailable(document,load)) {clearInterval(timer);reload();}
+    busy=false;
+  },interval);
+  return ()=>clearInterval(timer);
 }
 // The summary of the run that ended just before an update reload.
 export function takeSavedRun() {
