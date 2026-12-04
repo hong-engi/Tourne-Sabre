@@ -197,15 +197,23 @@ test('first entry teaches scripted picks and completes after the level-five demo
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   global.mockHudExtra = {
     xp: 0, lv: 1, augments: [], augmentMenuOpen: true,
-    augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_thrust']},
+    augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_dash', 'learn_thrust', 'learn_reverse'], requiredPick: 'learn_thrust'},
   };
   render(<App/>);
   expect(screen.getByRole('button', {name: '튜토리얼 시작'})).toBeEnabled();
   await enterArena();
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
-  expect(screen.getByRole('dialog', {name: '시작 스킬 선택'})).toContainElement(tutorial());
+  const guide = screen.getByRole('dialog', {name: '튜토리얼 안내'});
+  expect(guide).toContainElement(tutorial());
+  expect(screen.queryByRole('dialog', {name: '시작 스킬 선택'})).not.toBeInTheDocument();
   expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
+  fireEvent.click(screen.getByRole('button', {name: '확인'}));
+  const picker = screen.getByRole('dialog', {name: '시작 스킬 선택'});
+  expect(picker.querySelectorAll('.augment-card')).toHaveLength(3);
+  expect(picker.querySelectorAll('.augment-card[aria-disabled="true"]')).toHaveLength(2);
+  expect(picker.querySelector('.augment-choice-required')).toHaveTextContent('찌르기');
+  expect(screen.queryByRole('dialog', {name: '튜토리얼 안내'})).not.toBeInTheDocument();
   expect(screen.queryByRole('button', {name: /다시 뽑기/})).not.toBeInTheDocument();
 
   const showRun = extra => act(() => global.mockHudStatus({augments: ['learn_thrust'], augmentMenuOpen: false, ...extra}));

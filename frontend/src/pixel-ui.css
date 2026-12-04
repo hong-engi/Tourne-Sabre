@@ -191,7 +191,10 @@ h1 em { font-style: normal; }
   box-shadow: 3px 3px 0 #071018ae;
   pointer-events: none;
 }
-.run-tutorial-in-picker { flex: none; margin: 0 0 8px; }
+.tutorial-guide-overlay { place-items: center; pointer-events: auto; }
+.tutorial-guide-overlay .tutorial-guide { width: min(100%, 540px); max-height: 92dvh; }
+.tutorial-guide .run-tutorial { padding: 0; border: 0; background: transparent; }
+.tutorial-guide .tutorial-complete-actions { justify-content: flex-end; margin-top: 12px; }
 .touch-ui .tutorial-complete-actions button { min-height: 44px; }
 .touch-ui .run-tutorial-in-arena {
   top: calc(124px + env(safe-area-inset-top));

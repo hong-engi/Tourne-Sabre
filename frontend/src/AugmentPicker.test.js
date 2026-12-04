@@ -3,6 +3,22 @@ import AugmentPicker,{AugmentCard,SynergyBar} from './AugmentPicker';
 
 const armed=()=>act(()=>new Promise(r=>setTimeout(r,750)));
 
+test('tutorial alternatives cannot be picked by pointer or number key',async()=>{
+  const choose=jest.fn(()=>Promise.resolve());
+  const hud={lv:2,augments:['learn_thrust'],augmentOffer:{
+    tier:'silver',options:['spoils','learn_reverse','vampire'],tutorial:true,requiredPick:'learn_reverse',
+  }};
+  render(<AugmentPicker hud={hud} onChoose={choose}/>);
+  await armed();
+  const alternative=screen.getByRole('button',{name:/전리품/});
+  expect(alternative).toHaveAttribute('aria-disabled','true');
+  fireEvent.click(alternative);
+  fireEvent.keyDown(window,{code:'Digit1'});
+  expect(choose).not.toHaveBeenCalled();
+  fireEvent.keyDown(window,{code:'Digit2'});
+  await waitFor(()=>expect(choose).toHaveBeenCalledWith('learn_reverse'));
+});
+
 test('effect details open without selecting the augment',()=>{
   const choose=jest.fn();
   const augment={id:'rpsSword',name:'가위바위보 검',tier:'transcendent',description:'{text=5초마다 무기가 바뀝니다.}\n{detail=망치|적을 {text=0.8초 동안 기절}시킵니다.}'};

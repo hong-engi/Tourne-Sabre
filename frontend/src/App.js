@@ -355,9 +355,8 @@ export default function App() {
       </section>
     </div>}
     {grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
-    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}>
-      {tutorialInPicker && tutorial}
-    </AugmentPicker>}
+    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}
+      tutorialGuide={tutorialInPicker ? tutorial : null}/>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} busy={tutorialBusy} error={tutorialError}/>}
     {active && hud && pauseMenuOpen && (
       <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED?openPauseMemo:undefined} memoOpen={!!memo}

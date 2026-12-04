@@ -95,7 +95,7 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
     : step === 'move' ? '이동하기'
     : demonstrated ? name + ' 발동' : name + ' 써 보기';
 
-  return <section className={`run-tutorial${inPicker ? ' run-tutorial-in-picker' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
+  return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <div role="status" aria-atomic="true">
       <div className="run-tutorial-heading">
         <strong>{title}</strong>
