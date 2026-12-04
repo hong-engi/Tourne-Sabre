@@ -26,7 +26,7 @@ const methods={
       const dist=Math.min(650,Math.round(def('boomerang').distance*mod.longThrow)),ms=boomerangMs(mod);
       if (own.boomerangHover) {
         const v=V.boomerangHover;
-        add('boomerangHover',{look:'plain',shape:'circle',at:'point',off:dist,r:v.radius,delay:Math.round(ms/2),every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'hover'});
+        add('boomerangHover',{look:'bladeVortex',shape:'circle',at:'point',off:dist,r:v.radius,delay:Math.round(ms/2),every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'hover'});
       }
       if (own.comboBoomerangSaw) sk.boomFlight={start:now,ms,from:{x:ctx.pos.x,y:ctx.pos.y},apex:{x:ctx.pos.x+ctx.dx*dist,y:ctx.pos.y+ctx.dy*dist},sawed:false};
     }
@@ -34,11 +34,11 @@ const methods={
       const reach=def('dash').distance*mod.momentum,dur=def('dash').duration;
       if (own.dashPathEcho) {
         const v=V.dashPathEcho;
-        this.dashPathAt(ctx,(c,len)=>this.addZone(c,'dashPathEcho',{look:'plain',shape:'line',at:'origin',len,w:v.width,delay:v.delayMs,power:v.power,tag:'dashEcho'},{aug:true}));
+        this.dashPathAt(ctx,(c,len)=>this.addZone(c,'dashPathEcho',{look:'dashPathEcho',shape:'line',at:'origin',len,w:v.width,delay:v.delayMs,power:v.power,tag:'dashEcho'},{aug:true}));
       }
       if (own.comboIaidoSpin) {
         const v=V.comboIaidoSpin;
-        add('comboIaidoSpin',{look:'plain',shape:'circle',at:'point',off:Math.round(reach),r:v.radius,delay:dur,power:v.power,tag:'iaidoSpin'},{followOwner:true});
+        add('comboIaidoSpin',{look:'iaido',shape:'circle',at:'point',off:Math.round(reach),r:v.radius,delay:dur,power:v.power,tag:'iaidoSpin'},{followOwner:true});
       }
     }
     if (skill==='parryStance'&&own.parryWhiffWave) {
@@ -47,7 +47,7 @@ const methods={
         const owner=this.playerInfo.get(id);
         if (!owner||!(owner.hp>0)) return;
         const extra=Math.min(v.maxBonus,Math.max(0,(sk.parryBlocks||0)-1)*v.perBlock);
-        this.boom(id,'parryWhiffWave',{x:owner.x,y:owner.y},v.radius,v.power*(1+extra),t,{look:'plain',tag:'parryWave'});
+        this.boom(id,'parryWhiffWave',{x:owner.x,y:owner.y},v.radius,v.power*(1+extra),t,{look:'parryWave',tag:'parryWave'});
       });
     }
   },
@@ -102,7 +102,7 @@ const methods={
         else if (near(last,p)>=v.spacing) {
           last.x=p.x;last.y=p.y;
           if (this.zones.filter(z=>z.tag==='endlessTrail'&&z.owner===id).length<v.maxZones)
-            put(this,id,'endlessTrail',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'plain',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs,power:v.power,rehitMs:v.rehitMs,tag:'endlessTrail'});
+            put(this,id,'endlessTrail',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'endlessTrail',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs,power:v.power,rehitMs:v.rehitMs,tag:'endlessTrail'});
         }
       }
     }
@@ -124,7 +124,7 @@ const methods={
     if (!saw) return;
     f.sawed=true;
     const v=V.comboBoomerangSaw;
-    put(this,id,'comboBoomerangSaw',saw.x,saw.y,now,this.skillBase(p,mod,sk,now),{look:'plain',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,tag:'vortex'});
+    put(this,id,'comboBoomerangSaw',saw.x,saw.y,now,this.skillBase(p,mod,sk,now),{look:'bladeVortex',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,tag:'vortex'});
   },
   // 미니 게임: touching a ring removes it; the last one of a set resets every cooldown.
   batch28Rings(p,id,sk,now){
@@ -223,12 +223,12 @@ const methods={
       const v=V.shadowLegion,n=sk.eliteSouls,turn=this.random()*Math.PI*2;
       for (let i=0;i<n;i++) {
         const a=turn+i*Math.PI*2/n;
-        put(this,id,'shadowLegion',p.x+Math.cos(a)*v.orbit,p.y+Math.sin(a)*v.orbit,now,ctx.base,{look:'plain',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,tag:'soul'});
+        put(this,id,'shadowLegion',p.x+Math.cos(a)*v.orbit,p.y+Math.sin(a)*v.orbit,now,ctx.base,{look:'shadowSoul',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,tag:'soul'});
       }
     });
     if (own.catSpirit&&Number.isFinite(p.sw_angle)) timed('catSpirit',V.catSpirit.intervalMs,ctx=>{
       const v=V.catSpirit,reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0)/2,dx=-Math.sin(p.sw_angle),dy=-Math.cos(p.sw_angle);
-      put(this,id,'catSpirit',p.x+dx*reach,p.y+dy*reach,now,ctx.base,{look:'plain',r:v.radius,power:v.power,status:{bleed:[v.bleed,v.bleedMs]},tag:'claw'});
+      put(this,id,'catSpirit',p.x+dx*reach,p.y+dy*reach,now,ctx.base,{look:'catPunch',r:v.radius,power:v.power,status:{bleed:[v.bleed,v.bleedMs]},tag:'claw'});
     });
     if (own.chaosBlade) timed('chaosBlade',V.chaosBlade.intervalMs,()=>{
       const v=V.chaosBlade,mode=Math.floor(this.random()*4);

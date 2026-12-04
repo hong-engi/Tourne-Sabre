@@ -164,7 +164,7 @@ const methods={
       }
       let z=sk.thread;
       if (!z||!this.zones.includes(z)) {
-        z={id:`z-${++this.sequence}`,owner:id,skill:'auraFishingLine',look:'plain',shape:'line',born:now,armAt:now,nextAt:now,ticksLeft:0,power:0,base:0,status:{},hitIds:new Set(),aug:true,tag:'thread'};
+        z={id:`z-${++this.sequence}`,owner:id,skill:'auraFishingLine',look:'lightThread',shape:'line',born:now,armAt:now,nextAt:now,ticksLeft:0,power:0,base:0,status:{},hitIds:new Set(),aug:true,tag:'thread'};
         this.zones.push(z);sk.thread=z;
       }
       Object.assign(z,{x:a.x,y:a.y,angle:Math.atan2(b.y-a.y,b.x-a.x),len:Math.max(1,near(a,b)),w:v.width,until:now+250});

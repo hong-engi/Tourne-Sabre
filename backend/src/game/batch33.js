@@ -20,7 +20,7 @@ const methods={
     const sk=ctx.sk;
     if (skill==='accel'&&own.tempestEye) {
       const v=V.tempestEye,dur=def('accel').duration-V.tempest.durationCutMs;
-      const z=this.addZone(ctx,'tempestEye',{look:'plain',shape:'circle',at:'self',r:v.radius,delay:dur,power:v.power,push:v.push,tag:'burst'},{pushOut:true,aug:true,collide:true});
+      const z=this.addZone(ctx,'tempestEye',{look:'tempestEye',shape:'circle',at:'self',r:v.radius,delay:dur,power:v.power,push:v.push,tag:'burst'},{pushOut:true,aug:true,collide:true});
       if (z) z.followOwner=true;
     }
     if (skill==='giant'&&own.quakeGiant) {
@@ -29,14 +29,14 @@ const methods={
         const p=this.playerInfo.get(id);
         if (!p||!(p.hp>0)) return;
         const c=this.ctxAt(p,id,this.sk(this.combatState(id,p.lv||1)),modifiers(p.augments),t,{x:p.x,y:p.y},1,0);
-        this.addZone(c,'quakeGiant',{look:'plain',shape:'circle',at:'self',r:len,ring:v.ringWidth,power:v.power,tag:'quake'},{aug:true,followOwner:true});
+        this.addZone(c,'quakeGiant',{look:'quakeGiant',shape:'circle',at:'self',r:len,ring:v.ringWidth,power:v.power,tag:'quake'},{aug:true,followOwner:true});
       }});
     }
     if (skill==='blink'&&own.twinEndBlink) {
       const v=V.twinEndBlink,s=V.blinkStrike;
-      this.boom(id,'twinEndBlink',ctx.origin,s.radius,s.power,now,{look:'plain',push:s.push,pushOut:true});
+      this.boom(id,'twinEndBlink',ctx.origin,s.radius,s.power,now,{look:'leapLanding',push:s.push,pushOut:true});
       const dx=ctx.pos.x-ctx.origin.x,dy=ctx.pos.y-ctx.origin.y,len=Math.hypot(dx,dy);
-      if (len>20) this.addZone(Object.assign({},ctx,{dx:dx/len,dy:dy/len,pos:{x:ctx.origin.x,y:ctx.origin.y}}),'twinEndBlink',{look:'plain',shape:'line',at:'self',len,w:v.width,every:100,ticks:Math.round(v.durationMs/100),last:v.durationMs,once:true,power:v.linePower,tag:'cord'},{aug:true});
+      if (len>20) this.addZone(Object.assign({},ctx,{dx:dx/len,dy:dy/len,pos:{x:ctx.origin.x,y:ctx.origin.y}}),'twinEndBlink',{look:'swordLine',shape:'line',at:'self',len,w:v.width,every:100,ticks:Math.round(v.durationMs/100),last:v.durationMs,once:true,power:v.linePower,tag:'cord'},{aug:true});
     }
     if (skill==='dash'&&own.houndDash) this.batch33Hound(ctx);
   },
@@ -53,7 +53,7 @@ const methods={
     }
     if (!targets.length) return;
     const start=dash.duration;
-    targets.forEach((t,i)=>this.addZone(ctx,'houndDash',{look:'plain',shape:'circle',at:'self',r:v.radius,delay:start+i*v.stepMs,power:v.power,tag:'hound'},{x:t.x,y:t.y,target:t,aug:true}));
+    targets.forEach((t,i)=>this.addZone(ctx,'houndDash',{look:'houndDash',shape:'circle',at:'self',r:v.radius,delay:start+i*v.stepMs,power:v.power,tag:'hound'},{x:t.x,y:t.y,target:t,aug:true}));
     const total=start+targets.length*v.stepMs,last=targets[targets.length-1],prev=targets.length>1?targets[targets.length-2]:{x:origin.x+dx*reach,y:origin.y+dy*reach};
     const until=now+Math.max(total,start+v.invulnTailMs)+v.invulnTailMs;
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
@@ -140,7 +140,7 @@ const methods={
     if (!mod.own.thermalShock) return;
     const v=V.thermalShock;
     e.thermalCd=now+v.cooldownMs;
-    this.boom(by,'thermalShock',{x:e.x,y:e.y},v.radius,v.power,now,{look:'plain',tag:'thermal'});
+    this.boom(by,'thermalShock',{x:e.x,y:e.y},v.radius,v.power,now,{look:'thermalShock',tag:'thermal'});
   },
   // 벼랑의 왕: survives a lethal hit at low health with 1 HP and a moment of invulnerability.
   batch33Brink(p,id,sk,h,now){
@@ -170,7 +170,7 @@ const methods={
   batch33Harvest(player,mod,burst,now){
     if (!mod.own.harvestFestival||Math.hypot(burst.x-player.x,burst.y-player.y)>900) return;
     const v=V.harvestFestival;
-    this.boom(String(player._id),'harvestFestival',{x:burst.x,y:burst.y},v.radius,v.power,now,{look:'plain',rehitMs:v.enemyCdMs,tag:'harvest'});
+    this.boom(String(player._id),'harvestFestival',{x:burst.x,y:burst.y},v.radius,v.power,now,{look:'harvestFestival',rehitMs:v.enemyCdMs,tag:'harvest'});
   },
   // 톱니 연쇄: the sawKing blast throws small saws in every direction.
   batch33SawBurst(z,owner,now){

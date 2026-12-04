@@ -131,7 +131,7 @@ const methods={
         if (count>=v.maxPairs) break;
         if (used.has(l.a.id)||used.has(l.b.id)) continue;
         used.add(l.a.id);used.add(l.b.id);count++;
-        zone(this,id,'electrified',l.a.x,l.a.y,now,ctx.base,{look:'plain',shape:'line',angle:Math.atan2(l.b.y-l.a.y,l.b.x-l.a.x),len:Math.max(10,l.d),w:36,power:v.power,once:true,tag:'link'});
+        zone(this,id,'electrified',l.a.x,l.a.y,now,ctx.base,{look:'lightningLink',shape:'line',angle:Math.atan2(l.b.y-l.a.y,l.b.x-l.a.x),len:Math.max(10,l.d),w:36,power:v.power,once:true,tag:'link'});
       }
     });
     if (own.gravityTarget&&now>=(sk.icd.gravityTarget||0)) {

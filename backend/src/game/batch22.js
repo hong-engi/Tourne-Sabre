@@ -95,7 +95,7 @@ const methods={
       }
       const b=base();
       for (const l of pairs.sort((x,y)=>x.d-y.d).slice(0,v.maxLinks))
-        zone(this,id,'currentLink',l.a.x,l.a.y,now,b,{look:'plain',shape:'line',angle:Math.atan2(l.b.y-l.a.y,l.b.x-l.a.x),len:Math.max(10,l.d),w:v.width,power:v.power,once:true,tag:'link'});
+        zone(this,id,'currentLink',l.a.x,l.a.y,now,b,{look:'lightningLink',shape:'line',angle:Math.atan2(l.b.y-l.a.y,l.b.x-l.a.x),len:Math.max(10,l.d),w:v.width,power:v.power,once:true,tag:'link'});
     });
   },
   // Movement-driven augments: path distance, standing still, turns, pads, drawing a loop.
@@ -153,7 +153,7 @@ const methods={
       }
       if (own.driftSpark) {
         const v=V.driftSpark,deg=sampleTurn(m.drift,p,now,v.stepMs,v.minMove);
-        if (deg!==null&&deg>=v.minDeg&&this.icd(sk,'driftSpark',v.intervalMs,now)) this.boom(id,'driftSpark',{x:p.x,y:p.y},v.radius,v.power,now,{look:'plain',tag:'drift'});
+        if (deg!==null&&deg>=v.minDeg&&this.icd(sk,'driftSpark',v.intervalMs,now)) this.boom(id,'driftSpark',{x:p.x,y:p.y},v.radius,v.power,now,{look:'emberBloom',tag:'drift'});
       }
       if (own.tightrope&&moving&&now>=(sk.icd.tightrope||0)) {
         const v=V.tightrope,list=this.enemies.filter(e=>foe(e)&&near(e,p)<v.nearRange+e.r).slice(0,10);
@@ -181,7 +181,7 @@ const methods={
           const d=near(best,p);
           const go=own.turretSwordMerge?Math.max(0,d-(V.turretSwordMerge.radius+(p.r||25)+20)):d;
           const ux=(best.x-p.x)/(d||1),uy=(best.y-p.y)/(d||1);
-          zone(this,id,'turretTeleport',p.x,p.y,now,base(),{look:'plain',shape:'line',angle:Math.atan2(best.y-p.y,best.x-p.x),len:go,w:v.width,power:v.power,once:true,tag:'turretWarp'});
+          zone(this,id,'turretTeleport',p.x,p.y,now,base(),{look:'turretWarp',shape:'line',angle:Math.atan2(best.y-p.y,best.x-p.x),len:go,w:v.width,power:v.power,once:true,tag:'turretWarp'});
           this.playerCorrections.push({id,dx:ux*go,dy:uy*go,dvx:0,dvy:0});
         }
       }
@@ -194,7 +194,7 @@ const methods={
           const to=live[(live.indexOf(from)+1)%live.length],lim=rules.worldLimit(this.mode)-40,d=near(to,from)||1;
           const land={x:clampTo(to.x+m.dx*(reach+10),lim),y:clampTo(to.y+m.dy*(reach+10),lim)};
           sk.icd.turretGate=now+v.intervalMs;to.gateArmed=false;from.gateArmed=false;
-          zone(this,id,'turretGate',from.x,from.y,now,base(),{look:'plain',shape:'line',angle:Math.atan2(to.y-from.y,to.x-from.x),len:d,w:v.width,power:v.power,once:true,tag:'turretWarp'});
+          zone(this,id,'turretGate',from.x,from.y,now,base(),{look:'turretWarp',shape:'line',angle:Math.atan2(to.y-from.y,to.x-from.x),len:d,w:v.width,power:v.power,once:true,tag:'turretWarp'});
           this.reward(id).hits.push({id:`gate-${++this.sequence}`,x:from.x,y:from.y,toX:land.x,toY:land.y,damage:0,burst:'turretGate'});
           this.playerCorrections.push({id,dx:land.x-p.x,dy:land.y-p.y,dvx:0,dvy:0});
         }
@@ -206,7 +206,7 @@ const methods={
           z.used=true;z.until=now;
           const v=V.jumpPad,lim=rules.worldLimit(this.mode)-40,land={x:clampTo(p.x+m.dx*v.dist,lim),y:clampTo(p.y+m.dy*v.dist,lim)};
           this.playerCorrections.push({id,dx:land.x-p.x,dy:land.y-p.y,dvx:0,dvy:0});
-          this.boom(id,'jumpPad',land,v.radius,v.power,now,{look:'ringBurst',tag:'padLand',armAt:now+150,nextAt:now+150,until:now+450});
+          this.boom(id,'jumpPad',land,v.radius,v.power,now,{look:'leapLanding',tag:'padLand',armAt:now+150,nextAt:now+150,until:now+450});
         } else if (z.tag==='giantPad'&&own.giantPad&&near(p,z)<z.r+(p.r||25)) {
           z.used=true;z.until=now;
           sk.flags.giantPad=V.giantPad.durationMs;
@@ -238,7 +238,7 @@ const methods={
     const amount=Math.max(1,Math.round(base()*v.power));
     for (const e of this.enemies.filter(x=>foe(x)&&near(x,c)<reach+x.r&&inPoly(poly,x.x,x.y)).slice(0,40))
       this.damageEnemy(e,amount,id,{flags:{aug:'floorDrawing',fromX:c.x,fromY:c.y}},now);
-    zone(this,id,'floorDrawing',c.x,c.y,now,0,{look:'ringBurst',r:Math.round(reach),status:{},ticksLeft:0,until:now+500,tag:'floorDraw'});
+    zone(this,id,'floorDrawing',c.x,c.y,now,0,{look:'floorDrawing',r:Math.round(reach),status:{},ticksLeft:0,until:now+500,tag:'floorDraw'});
   },
   // Sword contact with the barrel and the bell.
   batch22Props(player,weapons,now){
@@ -247,7 +247,7 @@ const methods={
       if (z.owner!==id||now>=z.until||(z.tag!=='barrel'&&z.tag!=='bell')) continue;
       if (!samples.some(q=>playerWeaponTouches(q,z))) continue;
       z.until=now;
-      if (z.tag==='barrel') {this.boom(id,'explosiveBarrel',z,v.radius,v.power,now,{look:'ringBurst',tag:'barrelBlast'});continue;}
+      if (z.tag==='barrel') {this.boom(id,'explosiveBarrel',z,v.radius,v.power,now,{look:'barrelBlast',tag:'barrelBlast'});continue;}
       const until=now+b.invulnMs;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
       player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
@@ -317,12 +317,12 @@ const methods={
       this.applyStatus(e,{slow:[v.slow,v.slowMs]},now,id,0);
       this.burn(e,id,dmg,now,v.burnMs);
     }
-    zone(this,id,'elementReverse',p.x,p.y,now,0,{look:'ringBurst',r:v.radius,status:{},ticksLeft:0,until:now+400,tag:'reverse'});
+    zone(this,id,'elementReverse',p.x,p.y,now,0,{look:'elementReverse',r:v.radius,status:{},ticksLeft:0,until:now+400,tag:'reverse'});
   },
   batch22Blink(ctx){
     const {origin,pos}=ctx,v=V.blinkLightning,len=near(origin,pos);
     if (len<20) return;
-    this.addZone(ctx,'blinkLightning',{look:'plain',shape:'line',at:'origin',len,w:v.width,power:v.power,once:true,tag:'blinkBolt'},{angle:Math.atan2(pos.y-origin.y,pos.x-origin.x),lightning:true,aug:true});
+    this.addZone(ctx,'blinkLightning',{look:'lightningLink',shape:'line',at:'origin',len,w:v.width,power:v.power,once:true,tag:'blinkBolt'},{angle:Math.atan2(pos.y-origin.y,pos.x-origin.x),lightning:true,aug:true});
   },
   // 인형 스왑: the decoy and I trade places once.
   batch22Swap(ctx){

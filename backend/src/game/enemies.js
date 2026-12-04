@@ -968,11 +968,11 @@ class EnemyArena {
     if (mod&&info.flags?.crit&&mod.own.frostShatter&&e.rootedUntil>now&&e.shatterEnd!==e.rootedUntil) {
       // Only frozen (rooted) enemies shatter; a plain stun is not ice.
       e.shatterEnd=e.rootedUntil;
-      this.boom(credit,'frostShatter',e,V.frostShatter.radius,V.frostShatter.power,now,{look:'plain',hitIds:new Set([e.id]),once:true});
+      this.boom(credit,'frostShatter',e,V.frostShatter.radius,V.frostShatter.power,now,{look:'iceShatter',hitIds:new Set([e.id]),once:true});
     }
     if (mod&&mod.own.endlessFreeze&&e.rootedUntil>now&&e.shatterFor!==e.rootedUntil) {
       e.shatterFor=e.rootedUntil;
-      this.boom(credit,'endlessFreeze',e,V.endlessFreeze.radius,V.endlessFreeze.power,now,{look:'plain',tag:'iceShatter',hitIds:new Set([e.id]),once:true});
+      this.boom(credit,'endlessFreeze',e,V.endlessFreeze.radius,V.endlessFreeze.power,now,{look:'iceShatter',tag:'iceShatter',hitIds:new Set([e.id]),once:true});
     }
     if (mod&&info.flags?.crit) {
       if (mod.own.critStreak) this.critStreak(credit,now);
@@ -2746,7 +2746,7 @@ class EnemyArena {
           sk.titanHits=0;
           const bx=-Math.sin(pose.sw_angle),by=-Math.cos(pose.sw_angle);
           const len=Math.max(320,(player.r||25)+pose.sw_r+pose.sw_h*.5+140);
-          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'iaido',look:'slashLine',tag:'titanCleave',shape:'line',x:origin.x,y:origin.y,angle:Math.atan2(by,bx),len,w:surge?160:120,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+360,power:surge?3.0:2.2,base,hitIds:new Set(),aug:true,copy:true});
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'iaido',look:'iaido',tag:'titanCleave',shape:'line',x:origin.x,y:origin.y,angle:Math.atan2(by,bx),len,w:surge?160:120,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+360,power:surge?3.0:2.2,base,hitIds:new Set(),aug:true,copy:true});
         }
       }
       if (landed&&breaker&&hitTarget.hp>0&&hitTarget.tier!=='boss'&&hitTarget.tier!=='elite') this.cancelDash(hitTarget,now);
@@ -2852,7 +2852,7 @@ class EnemyArena {
         if (mod.own.chainBlade&&sword) {
           const v=V.chainBlade,reach=player.r+pose.sw_r+pose.sw_h/2,tx=origin.x-Math.sin(pose.sw_angle)*reach,ty=origin.y-Math.cos(pose.sw_angle)*reach;
           const gx=tx-e.x,gy=ty-e.y,gap=Math.hypot(gx,gy);
-          if (gap>1) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'chainBlade',look:'plain',shape:'line',x:e.x,y:e.y,angle:Math.atan2(gy,gx),len:gap,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+v.durationMs,
+          if (gap>1) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'chainBlade',look:'chainBlade',shape:'line',x:e.x,y:e.y,angle:Math.atan2(gy,gx),len:gap,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+v.durationMs,
             power:v.power,base,hitIds:new Set([e.id]),once:true,aug:true});
         }
       }
@@ -3438,7 +3438,7 @@ class EnemyArena {
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threatPreview(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       tamedVariants:this.tamedVariantRows(now),
-      skillZones:this.zones.filter(z=>!z.hideScarStroke&&(z.power>0||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.look==='concaveMirror'&&z.until>now))).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
+      skillZones:this.zones.filter(z=>!z.hideScarStroke&&(z.power>0||z.fx||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.look==='concaveMirror'&&z.until>now))).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.look==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
         mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,
         echo:z.echo||null,follow:(z.follow||z.followOwner&&now>=z.armAt)&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.look==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;const speed=z.flight&&!z.landed?z.flight.speed:z.drift;if(speed&&z.dirX!=null&&!row.follow){row.vx=wire(z.dirX*speed/1000);row.vy=wire(z.dirY*speed/1000);if(z.flight&&!z.landed)row.moveLeft=Math.round((z.flight.range-z.flight.traveled)/speed*1000);}else if(!row.follow&&z.look!=='miniKing'){const m=wireVelocity(z,z.x,z.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}}return row;})

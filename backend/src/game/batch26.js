@@ -97,7 +97,7 @@ const methods={
     sk.icd.satelliteThrow=now+v.intervalMs;
     const d=near(t,player)||1,travel=Math.min(v.range,d);
     const c=Object.assign({},ctx,{dx:(t.x-player.x)/d,dy:(t.y-player.y)/d});
-    this.addZone(c,'satelliteThrow',{look:'plain',shape:'circle',at:'self',r:v.radius,flight:{range:travel,speed:v.speed},power:v.power,once:true,tag:'satThrow'},{aug:true,landMs:v.durationMs});
+    this.addZone(c,'satelliteThrow',{look:'satelliteThrow',shape:'circle',at:'self',r:v.radius,flight:{range:travel,speed:v.speed},power:v.power,once:true,tag:'satThrow'},{aug:true,landMs:v.durationMs});
     sk.flags.satThrow=Math.round(v.durationMs+travel/v.speed*2000);
   },
   // Runs once 받아치기 is really over, following any extension granted meanwhile.
@@ -169,7 +169,7 @@ const methods={
     });
     if (!roared) return;
     sk.roarUntil=now+v.durationMs;
-    put(this,id,'brinkRoar',p.x,p.y,now,0,{look:'plain',r:v.radius,push:v.push,pushOut:true,tag:'roar'});
+    put(this,id,'brinkRoar',p.x,p.y,now,0,{look:'brinkRoar',r:v.radius,push:v.push,pushOut:true,tag:'roar',fx:true});
   },
   batch26Periodic(p,id,sk,mod,now){
     const own=mod.own;
@@ -184,7 +184,7 @@ const methods={
     if (own.parryPayback&&sk.parrySaved>0&&!sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)) {
       const v=V.parryPayback,base=this.skillBase(p,mod,sk,now),saved=sk.parrySaved;
       sk.parrySaved=0;
-      if (base>0) this.boom(id,'parryStance',{x:p.x,y:p.y},v.radius,Math.min(v.cap,saved*v.share/base),now,{look:'plain',tag:'parryPayback'});
+      if (base>0) this.boom(id,'parryStance',{x:p.x,y:p.y},v.radius,Math.min(v.cap,saved*v.share/base),now,{look:'parryWave',tag:'parryPayback'});
     }
   },
   // 철벽 자세: no contact knockback while the stance is up.

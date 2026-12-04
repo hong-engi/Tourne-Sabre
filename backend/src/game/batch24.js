@@ -31,7 +31,7 @@ const methods={
     (this.sk(state).later||(this.sk(state).later=[])).push({at:now+v.delayMs,run:t=>{
       const p=this.playerInfo.get(id);
       if (!p||!(p.hp>0)) return;
-      this.boom(id,'reboundSlam',{x:p.x,y:p.y},v.radius,v.power,t,{look:'plain',tag:'rebound',warn:true});
+      this.boom(id,'reboundSlam',{x:p.x,y:p.y},v.radius,v.power,t,{look:'reboundSlam',tag:'rebound',warn:true});
     }});
   },
   // 갈라진 땅: damage dealt by the crack's owner to an enemy standing on it.
@@ -55,17 +55,17 @@ const methods={
     };
     if (own.crackedEarth) {
       const v=V.crackedEarth;
-      add('crackedEarth',{look:'plain',shape:'circle',at:'self',r:Math.round(v.radius*k),power:0,last:v.durationMs,tag:'crack'},{crack:true});
+      add('crackedEarth',{look:'crackedEarth',shape:'circle',at:'self',r:Math.round(v.radius*k),power:0,last:v.durationMs,tag:'crack'},{crack:true});
     }
     if (own.quakeLine) {
       const v=V.quakeLine;
-      for (let i=1;i<=v.count;i++) add('quakeLine',{look:'plain',shape:'circle',at:'point',off:i*v.step,r:v.radius,delay:i*v.delayStepMs,power:v.power,warn:true,tag:'quake'});
+      for (let i=1;i<=v.count;i++) add('quakeLine',{look:'quakeLine',shape:'circle',at:'point',off:i*v.step,r:v.radius,delay:i*v.delayStepMs,power:v.power,warn:true,tag:'quake'});
     }
     if (own.fallingSlamBlades) drop('fallingSlamBlades',V.fallingSlamBlades,()=>V.fallingSlamBlades.delayMs);
     if (own.meteorSlam) drop('meteorSlam',V.meteorSlam,i=>300+i*V.meteorSlam.staggerMs);
     if (own.doubleTremor) {
       const v=V.doubleTremor;
-      add('doubleTremor',{look:'plain',shape:'circle',at:'self',r:Math.round(SLAM_RADIUS*v.radiusScale*k),delay:v.delayMs,power:v.power,warn:true,tag:'tremor'});
+      add('doubleTremor',{look:'doubleTremor',shape:'circle',at:'self',r:Math.round(SLAM_RADIUS*v.radiusScale*k),delay:v.delayMs,power:v.power,warn:true,tag:'tremor'});
     }
   },
   batch24Tail(ctx,skill){
@@ -77,7 +77,7 @@ const methods={
       const v=V.crossNeedleBurst,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);
       const dmgMult=(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1);
       const len=own.piercingNeedles?Math.round(v.len*V.piercingNeedles.lenScale):v.len;
-      for (const pt of centers) for (let i=0;i<v.count;i++) add('crossNeedleBurst',{look:'plain',shape:'line',at:'self',len,w:v.width,power:v.power*dmgMult,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count,pierce:!!own.piercingNeedles});
+      for (const pt of centers) for (let i=0;i<v.count;i++) add('crossNeedleBurst',{look:'needleRain',shape:'line',at:'self',len,w:v.width,power:v.power*dmgMult,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count,pierce:!!own.piercingNeedles});
     }
     if (skill==='needleRain'&&own.returningNeedles&&!ctx.downpour) {
       const v=V.returningNeedles,base=Math.atan2(ctx.dy,ctx.dx);
@@ -143,11 +143,11 @@ const methods={
     if (!ctx.sword) return 1;
     if (mod.own.crossBurst&&e.bleedUntil>now&&now>=(e.crossBurstCd||0)) {
       e.crossBurstCd=now+V.crossBurst.icdMs;
-      this.boom(id,'crossBurst',{x:e.x,y:e.y},V.crossBurst.radius,V.crossBurst.power,now,{look:'plain',tag:'burst'});
+      this.boom(id,'crossBurst',{x:e.x,y:e.y},V.crossBurst.radius,V.crossBurst.power,now,{look:'crossBurst',tag:'burst'});
     }
     if (mod.own.carvedX&&e.carvedMark&&e.carvedMark.by===id&&now<e.carvedMark.until) {
       e.carvedMark=null;
-      this.boom(id,'carvedX',{x:e.x,y:e.y},V.carvedX.radius,V.carvedX.power,now,{look:'plain',tag:'carved'});
+      this.boom(id,'carvedX',{x:e.x,y:e.y},V.carvedX.radius,V.carvedX.power,now,{look:'carvedX',tag:'carved'});
     }
     if (mod.own.embeddedNeedles&&e.embedded&&e.embedded.length) {
       const live=e.embedded.filter(t=>t>now).length;

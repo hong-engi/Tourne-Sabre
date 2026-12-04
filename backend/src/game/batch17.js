@@ -124,7 +124,7 @@ const methods={
             this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'runawayTrain',fromX:p.x,fromY:p.y}},now);
             if (e.hp>0&&!e.fixed) {const k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+m.th.dx*k;e.pushVy=(e.pushVy||0)+m.th.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
           }
-          if (this.icd(sk,'trainFx',250,now)) this.boom(id,'runawayTrain',front,v.radius,0,now,{look:'ringBurst',tag:'train'});
+          if (this.icd(sk,'trainFx',250,now)) this.boom(id,'runawayTrain',front,v.radius,0,now,{look:'trainShield',tag:'train',angle:Math.atan2(m.th.dy,m.th.dx),fx:true});
         }
       }
       if (own.timeLoop) {
@@ -178,7 +178,7 @@ const methods={
           b.hitMe=true;
           this.playerCorrections.push({id:b.owner,dx:b.dx*v.selfPush*.4,dy:b.dy*v.selfPush*.4,dvx:0,dvy:0});
         }
-        if (now-b.lastFx>=150) {b.lastFx=now;this.boom(b.owner,'giantBoulder',{x:b.x,y:b.y},v.radius,0,now,{look:'ringBurst',tag:'boulder',until:now+250});}
+        if (now-b.lastFx>=150) {b.lastFx=now;this.boom(b.owner,'giantBoulder',{x:b.x,y:b.y},v.radius,0,now,{look:'boulderDust',tag:'boulder',fx:true,until:now+250});}
         return b.traveled<v.range;
       });
     }

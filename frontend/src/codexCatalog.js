@@ -50,17 +50,17 @@ function catalog(r,options={}){
       const base=spec('sawThrow',[a.id]);
       return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.map(f=>f.tag==='saw'?Object.assign({},f,{r:Math.round(f.r*sv.sizeScale),power:f.power*sv.powerScale}):f)})};
     }
-    if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'plain',r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
-    if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'plain',at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
-    if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'plain',r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
+    if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'crackedEarth',r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
+    if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'quakeLine',at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
+    if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'reboundSlam',r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
     if(a.id==='fallingSlamBlades')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'meteor',at:'self',side:(i-(sv.count-1)/2)*sv.areaRadius*.7,r:sv.radius,delay:sv.delayMs,power:sv.power,warn:true,tag:'meteor'})))}};
     if(a.id==='wideSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.map(f=>Object.assign({},f,{r:Math.round(f.r*(1+sv.radius))}))}};
-    if(a.id==='doubleTremor')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'plain',r:Math.round(slamR*sv.radiusScale),delay:sv.delayMs,power:sv.power,warn:true}))}};
+    if(a.id==='doubleTremor')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'doubleTremor',r:Math.round(slamR*sv.radiusScale),delay:sv.delayMs,power:sv.power,warn:true}))}};
     if(a.id==='chargedSlam')return {previewSkill:'slam',fx:{fx:[O({look:'outline',r:Math.round(slamR*sv.radiusScale),delay:sv.chargeMs,status:{slow:[.5,3000]}})]}};
     if(a.id==='crossBurst'||a.id==='crossNeedleBurst'){
       const base=spec('crossScar'),at={at:'nearestPoint',range:460,off:160};
-      const extra=a.id==='crossBurst'?[Object.assign({t:'hit',look:'plain',shape:'circle',r:sv.radius,power:sv.power,delay:100},at)]
-        :Array.from({length:sv.count},(_,i)=>Object.assign({t:'hit',look:'plain',shape:'line',len:sv.len,w:sv.width,power:sv.power,angle:i*Math.PI*2/sv.count},at));
+      const extra=a.id==='crossBurst'?[Object.assign({t:'hit',look:'crossBurst',shape:'circle',r:sv.radius,power:sv.power,delay:100},at)]
+        :Array.from({length:sv.count},(_,i)=>Object.assign({t:'hit',look:'needleRain',shape:'line',len:sv.len,w:sv.width,power:sv.power,angle:i*Math.PI*2/sv.count},at));
       return {previewSkill:'crossScar',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
     }
     if(a.id==='needleDownpour'){
@@ -72,7 +72,7 @@ function catalog(r,options={}){
       const base=spec('iaido'),cut=base.fx[0];
       return {previewSkill:'iaido',fx:Object.assign({},base,{
         move:{kind:'blink',dist:cut.len,delay:cut.delay},
-        fx:[Object.assign({},cut,{at:'origin'}),O({look:'ringBurst',at:'dest',r:sv.radius,delay:cut.delay,power:sv.power,push:sv.push,tag:'iaidoBlink'})]
+        fx:[Object.assign({},cut,{at:'origin'}),O({look:'iaido',at:'dest',r:sv.radius,delay:cut.delay,power:sv.power,push:sv.push,tag:'iaidoBlink'})]
       })};
     }
     if(a.id==='iaidoChain'){

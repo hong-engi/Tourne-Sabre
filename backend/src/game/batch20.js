@@ -22,12 +22,12 @@ const methods={
     });
     timed('lightspeedSlash',V.lightspeedSlash.intervalMs,ctx=>{
       const v=V.lightspeedSlash;
-      this.addZone(ctx,'lightspeedSlash',{look:'plain',shape:'circle',at:'self',follow:true,r:v.radius,ticks:v.ticks,every:v.everyMs,power:v.power,tag:'lightSlash'});
+      this.addZone(ctx,'lightspeedSlash',{look:'lightspeedSlash',shape:'circle',at:'self',follow:true,r:v.radius,ticks:v.ticks,every:v.everyMs,power:v.power,tag:'lightSlash'});
     });
     timed('reverseOrbit',V.reverseOrbit.intervalMs,()=>{
       const v=V.reverseOrbit;
       sk.flags.reverseOrbit=1;
-      this.boom(id,'reverseOrbit',{x:p.x,y:p.y},v.radius,v.power,now,{look:'plain',tag:'reverse'});
+      this.boom(id,'reverseOrbit',{x:p.x,y:p.y},v.radius,v.power,now,{look:'reverseOrbit',tag:'reverse'});
     });
     timed('infiniteThrust',V.infiniteThrust.intervalMs,ctx=>{
       const v=V.infiniteThrust,t=this.enemies.filter(e=>livingFoe(e)&&near(e,p)<v.len+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
@@ -38,14 +38,14 @@ const methods={
     });
     if (own.trinityBlades&&mod.extraBlades>=V.trinityBlades.minExtra) timed('trinityBlades',V.trinityBlades.everyMs,ctx=>{
       const v=V.trinityBlades;
-      this.addZone(ctx,'trinityBlades',{look:'plain',shape:'circle',at:'self',follow:true,r:Math.round(SWORD_LEN*mod.length*v.radiusScale),power:v.power,tag:'trinity'});
+      this.addZone(ctx,'trinityBlades',{look:'trinityBlades',shape:'circle',at:'self',follow:true,r:Math.round(SWORD_LEN*mod.length*v.radiusScale),power:v.power,tag:'trinity'});
     });
     if (own.suicideSatellite&&mod.extraBlades>=1) timed('suicideSatellite',V.suicideSatellite.intervalMs,ctx=>{
       const v=V.suicideSatellite,t=this.enemies.filter(e=>livingFoe(e)&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hp-a.hp)[0];
       if (!t) {sk.icd.suicideSatellite=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.demoBlast(this.addZone(ctx,'suicideSatellite',{look:'plain',shape:'circle',at:'self',r:v.radius,flight:{range:Math.min(v.range,d),speed:v.speed},power:v.power,once:true,tag:'satBomb'},{aug:true,landMs:300}),now);
+      this.demoBlast(this.addZone(ctx,'suicideSatellite',{look:'suicideSatellite',shape:'circle',at:'self',r:v.radius,flight:{range:Math.min(v.range,d),speed:v.speed},power:v.power,once:true,tag:'satBomb'},{aug:true,landMs:300}),now);
       sk.flags.satDown=v.regenMs;
     });
   },
@@ -76,7 +76,7 @@ const methods={
     e.resLast={blade:key,at:now};
     if (last&&last.blade!==key&&now-last.at<=v.windowMs&&now>=(e.resCd||0)) {
       e.resCd=now+v.cooldownMs;
-      this.boom(id,'bladeResonance',{x:e.x,y:e.y},v.radius,v.power,now,{look:'plain',tag:'resonance'});
+      this.boom(id,'bladeResonance',{x:e.x,y:e.y},v.radius,v.power,now,{look:'bladeResonance',tag:'resonance'});
     }
   },
   // The 무지개 프리즘 검 colour under the blade's angle, or -1 while this enemy (or the heal) is cooling down.
@@ -133,7 +133,7 @@ const methods={
         else if (token>sk.sonicUsed) {
           const v=V.sonicSword;
           sk.sonicUsed=token;
-          this.boom(id,'sonicSword',{x:player.x,y:player.y},v.radius,v.power,now,{look:'plain',tag:'sonic'});
+          this.boom(id,'sonicSword',{x:player.x,y:player.y},v.radius,v.power,now,{look:'sonicBlast',tag:'sonic'});
         }
       }
     }
@@ -172,7 +172,7 @@ const methods={
     segs.forEach(([a,b],i)=>{
       let z=lines[i];
       if (!z||!this.zones.includes(z)) {
-        z=lines[i]={id:`z-${++this.sequence}`,owner:id,skill:'constellationLink',look:'plain',shape:'line',born:now,armAt:now,nextAt:now,ticksLeft:0,power:0,base:0,status:{},hitIds:new Set(),aug:true,tag:'thread'};
+        z=lines[i]={id:`z-${++this.sequence}`,owner:id,skill:'constellationLink',look:'lightThread',shape:'line',born:now,armAt:now,nextAt:now,ticksLeft:0,power:0,base:0,status:{},hitIds:new Set(),aug:true,tag:'thread'};
         this.zones.push(z);
       }
       Object.assign(z,{x:a.x,y:a.y,angle:Math.atan2(b.y-a.y,b.x-a.x),len:Math.max(1,near(a,b)),w:v.width,until:now+250});
@@ -197,7 +197,7 @@ const methods={
     if (!mod.own.spinBoomerang||rev%v.turns!==0) return;
     const t=this.enemies.filter(e=>livingFoe(e)&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player))[0];
     const d=t?near(t,player)||1:1,dx=t?(t.x-player.x)/d:-Math.sin(pose.sw_angle),dy=t?(t.y-player.y)/d:-Math.cos(pose.sw_angle);
-    this.addZone(this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},dx,dy),'spinBoomerang',{look:'plain',shape:'line',at:'self',len:v.range,w:v.width,ticks:2,every:Math.round(v.flightMs/2),power:v.power,tag:'spinBoom'});
+    this.addZone(this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},dx,dy),'spinBoomerang',{look:'spinBoomerang',shape:'line',at:'self',len:v.range,w:v.width,ticks:2,every:Math.round(v.flightMs/2),power:v.power,tag:'spinBoom'});
   },
 };
 function install(Arena,serverOnly){

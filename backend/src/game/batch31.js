@@ -39,7 +39,7 @@ const methods={
           if (sk.overload31!==run) return;
           sk.overload31=null;
           const p=this.playerInfo.get(id),power=Math.min(v.max,run.hits*v.perHit);
-          if (p&&p.hp>0&&power>0) this.boom(id,'accelOverload',{x:p.x,y:p.y},v.radius,power,t,{look:'plain',tag:'overload'});
+          if (p&&p.hp>0&&power>0) this.boom(id,'accelOverload',{x:p.x,y:p.y},v.radius,power,t,{look:'accelOverload',tag:'overload'});
         }});
       }
       if (own.centrifugalThrow) {
@@ -210,7 +210,7 @@ const methods={
       e.pushVx=0;e.pushVy=0;
       if (now<l.until) {e.liftArc=Math.round(Math.sin(Math.PI*(now-l.start)/(l.until-l.start))*100)/100;continue;}
       e.launch=null;e.liftArc=0;
-      this.boom(l.by,'slamLaunch',{x:e.x,y:e.y},v.radius,v.power,now,{look:'plain',tag:'launchLand'});
+      this.boom(l.by,'slamLaunch',{x:e.x,y:e.y},v.radius,v.power,now,{look:'slamLaunch',tag:'launchLand'});
     }
     for (const e of this.enemies) {
       if (!(e.pinUntil>0)) continue;

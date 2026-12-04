@@ -45,7 +45,7 @@ const methods={
     if (kind&&DEVOUR_KINDS.indexOf(kind)>=0&&!ate(killer,kind)) killer.devoured=(killer.devoured||[]).concat(kind);
     if (ate(killer,'toxic')&&!e.part&&this.icd(sk,'devourCloud',CLOUD.everyMs,now)) {
       const t=VARIANTS.toxic,ctx=this.ctxAt(killer,credit,sk,mod,now,{x:e.x,y:e.y});
-      this.addZone(ctx,'anomalyDevour',{look:'plain',shape:'circle',at:'self',r:t.cloudR,every:CLOUD.everyMs,ticks:Math.round(t.cloudMs/CLOUD.everyMs),power:CLOUD.power,last:t.cloudMs,tag:'poison'},{aug:true});
+      this.addZone(ctx,'anomalyDevour',{look:'poisonCloud',shape:'circle',at:'self',r:t.cloudR,every:CLOUD.everyMs,ticks:Math.round(t.cloudMs/CLOUD.everyMs),power:CLOUD.power,last:t.cloudMs,tag:'poison'},{aug:true});
     }
     if (ate(killer,'golden')&&this.mode==='pve'&&!e.part) {
       const bonus=Math.round(((e.loot||0)+(e.xp||0))*V.anomalyDevour.golden);
