@@ -947,6 +947,23 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss};
 }
 
+function tutorialOffer(owned,loadout,requiredPick,level,pity,random=Math.random) {
+  const card=AUGMENTS.find(a=>a.id===requiredPick);
+  if (!card) return null;
+  const normal=rollOffer(owned,random,loadout,pity,level);
+  const options=normal?.options.slice(0,OFFER_TOTAL)||[];
+  if (!options.includes(requiredPick)) {
+    options.splice(options.length>1?1:0,options.length===OFFER_TOTAL?1:0,requiredPick);
+  }
+  const acquisitions={};
+  options.forEach(id=>{
+    const ability=id===requiredPick?card.learn:normal?.acquisitions[id];
+    if (ability) acquisitions[id]=ability;
+  });
+  return {tier:card.tier,options,acquisitions,abilityCount:kitOf(loadout).length,
+    rerolled:options.map(()=>false),seen:[],boss:false,tutorial:true,skillOnly:level===1,requiredPick};
+}
+
 function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const options=(offer&&offer.options)||[],rerolled=(offer&&offer.rerolled)||options.map(()=>false);
   const gamblerExtra=synergyTier(owned,'gambler')>=6?1:0;
@@ -1233,4 +1250,4 @@ function timeToThreat(elapsedMs){
   }
   return t;
 }
-module.exports={PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};

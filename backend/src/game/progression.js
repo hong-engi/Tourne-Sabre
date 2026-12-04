@@ -122,22 +122,7 @@ function ensureOfferSync(id) {
     const step = p.tutorialPicks || 0;
     const augment = TUTORIAL_PICKS[step];
     if (!augment) return p;
-    const card = rules.AUGMENTS.find(a => a.id === augment);
-    const loadout = kit(p);
-    const normal = rules.rollOffer(p.augments, Math.random, loadout, p.tierPity, step + 1);
-    const options = normal?.options.slice(0, rules.OFFER_TOTAL) || [];
-    if (!options.includes(augment)) options.splice(options.length > 1 ? 1 : 0, options.length === rules.OFFER_TOTAL ? 1 : 0, augment);
-    const acquisitions = {};
-    for (const option of options) {
-      const ability = option === augment ? card.learn : normal?.acquisitions[option];
-      if (ability) acquisitions[option] = ability;
-    }
-    p.augmentOffer = {
-      tier: card.tier, options, acquisitions,
-      abilityCount: rules.kitOf(loadout).length,
-      rerolled: options.map(() => false), seen: [], boss: false, tutorial: true,
-      skillOnly: step === 0, requiredPick: augment,
-    };
+    p.augmentOffer = rules.tutorialOffer(p.augments, kit(p), augment, step + 1, p.tierPity);
     return p;
   }
   // A boss reward is shown before a waiting level reward (AUGMENT_PLAN.md);

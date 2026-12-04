@@ -181,10 +181,20 @@ test('a completed tutorial can be restarted from lobby settings', async () => {
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   const startTutorial = screen.getByRole('button', {name: '튜토리얼 시작'});
   expect(screen.getByRole('dialog', {name: '설정'})).toContainElement(startTutorial);
+  const enter = screen.getByRole('button', {name: /enter the arena/i});
+  const emblem = screen.getByRole('heading', {name: 'TOURNE SABRE'}).querySelector('.lobby-emblem');
+  Object.defineProperty(emblem, 'offsetHeight', {value: 44});
+  enter.animate = jest.fn();
+  startTutorial.animate = jest.fn();
+  for (const sword of emblem.children) {
+    sword.animate = jest.fn(() => ({finished: Promise.resolve(), cancel: jest.fn()}));
+  }
   jest.useFakeTimers();
   try {
-    fireEvent.click(startTutorial);
+    await act(async () => fireEvent.click(startTutorial));
     expect(screen.queryByRole('dialog', {name: '설정'})).not.toBeInTheDocument();
+    expect(enter.animate).toHaveBeenCalledTimes(1);
+    expect(startTutorial.animate).not.toHaveBeenCalled();
     expect(makePlayer).not.toHaveBeenCalled();
     await act(async () => {jest.advanceTimersByTime(1000);});
   } finally {
@@ -197,7 +207,7 @@ test('first entry teaches scripted picks and completes after the level-five demo
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   global.mockHudExtra = {
     xp: 0, lv: 1, augments: [], augmentMenuOpen: true,
-    augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_dash', 'learn_thrust', 'learn_reverse'], requiredPick: 'learn_thrust'},
+    augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_thrust']},
   };
   render(<App/>);
   expect(screen.getByRole('button', {name: '튜토리얼 시작'})).toBeEnabled();

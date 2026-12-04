@@ -1,4 +1,4 @@
-import React,{useState,useRef,useEffect,useLayoutEffect,useCallback} from 'react';
+import React,{useState,useRef,useEffect,useLayoutEffect,useCallback,useMemo} from 'react';
 import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
 import SkillStars from './SkillStars';
@@ -449,7 +449,18 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   const owned=hud.augments||[],ownedAugments=owned.filter(id=>!String(id).startsWith(rules.LEARN_PREFIX));
   const pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
   const synCounts=synergyCounts(owned);
-  const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
+  const serverOffer=pending?hud.augmentOffer:null;
+  // A server that still sends one tutorial card only accepts that card.
+  const singleTutorialPick=serverOffer?.tutorial&&serverOffer.options?.length===1?serverOffer.options[0]:null;
+  const ownedKey=owned.join(',');
+  const spellsKey=(hud.spells||[]).join(',');
+  const expandedOffer=useMemo(()=>{
+    if(!singleTutorialPick)return null;
+    const acquired=ownedKey?ownedKey.split(','):[];
+    const kit={skills:rules.learnedSkills([],acquired),spells:spellsKey.split(',')};
+    return rules.tutorialOffer(acquired,kit,singleTutorialPick,acquired.length+1,undefined,()=>0.5);
+  },[singleTutorialPick,ownedKey,spellsKey]);
+  const offer=expandedOffer||serverOffer,tier=offer&&tierOf(offer.tier);
   const skillOnly=!!(offer&&(offer.skillOnly||(!offer.tutorial&&offer.options?.length>0&&offer.options.every(id=>String(id).startsWith(rules.LEARN_PREFIX)))));
   const choices=offer?.options||[];
   const requiredPick=offer?.tutorial?(offer.requiredPick||choices[0]):null;

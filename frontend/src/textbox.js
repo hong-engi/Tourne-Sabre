@@ -92,7 +92,7 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
   }
   const tutorialButton = onStart => <button className={firstTutorial ? 'tutorial-entry-button' : 'settings-option'}
     type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'} onClick={event => {
-      join(true, event.currentTarget);
+      join(true, onStart ? entryButton.current : event.currentTarget, onStart ? clashSpark.current : undefined);
       onStart?.();
     }}>
     {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
