@@ -751,6 +751,9 @@ class EnemyArena {
   tutorialActive(){
     return this.mode==='pve'&&this.lastPlayers.some(p=>p.tutorial&&!p.tutorialFinished);
   }
+  variantsAllowed(){
+    return this.mode!=='pve'||!this.lastPlayers.some(p=>p.tutorial);
+  }
   // HUD preview of the next PvE threat step: time left and who it brings.
   // The elite pack is rolled here so the preview names the pack that spawns.
   threatPreview(now){
@@ -844,7 +847,7 @@ class EnemyArena {
   }
   // 거대 개체: ~8% of regular random spawns. The client reads `big` (draw at r, which is already scaled).
   makeBig(e,chance=BIG_CHANCE) {
-    if (!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed||this.random()<1-chance) return e;
+    if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed||this.random()<1-chance) return e;
     e.big=1;e.hp=e.hpmax=Math.round(e.hp*2.5);e.r=Math.round(e.r*1.35*10)/10;
     e.power=(e.power||1)*1.3;e.contact=Math.round(e.contact*1.3);e.xp=Math.round(e.xp*2.5);
     return e;
@@ -1527,10 +1530,7 @@ class EnemyArena {
                 this.spawn(player,'stalker',now,{x:clampWorld(lead.x+Math.cos(a)*d,this.mode,20),y:clampWorld(lead.y+Math.sin(a)*d,this.mode,20)},spawnLevel);
               }
               i+=limit-1;
-            } else {
-              const enemy=this.spawn(player,picked,now,undefined,spawnLevel);
-              if (!tutorial) this.rollVariant(enemy,now);
-            }
+            } else this.rollVariant(this.spawn(player,picked,now,undefined,spawnLevel),now);
           }
         }
       }

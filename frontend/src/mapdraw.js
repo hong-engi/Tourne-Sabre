@@ -1468,6 +1468,16 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     }
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
+    if(z.tag==='windBlade'){
+      if(z.armIn>0)continue;
+      const age=-z.armIn,length=z.length||0,width=z.width||50;
+      const distance=length*(reduced?1:Math.min(1,.25+age/160));
+      ctx.save();ctx.translate(x,y);ctx.rotate(z.angle||0);
+      ctx.globalAlpha*=Math.min(1,z.left/100);
+      ctx.fillStyle='#a6f0eb65';ctx.fillRect(0,-2,distance,4);
+      paintProcessedEffect(ctx,'windWispAnimation',distance,0,width*1.6,age,{reduced});
+      ctx.restore();continue;
+    }
     if(z.renderOnly){
       if(z.tag==='chestOpen'){
         const key=CHEST_ART[z.variant];

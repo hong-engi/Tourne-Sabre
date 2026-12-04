@@ -27,10 +27,11 @@ function AbilityTimingIcons({ability}){
   return <div className="augment-skill-popup-timing">
     {timings.map(({id,label,ms,icon})=>{
       const value=`${ms/1000}초`;
-      return <span key={id} className={`desc-stat desc-stat-${id}`} style={statColorStyle(id)} title={`${label} ${value}`}>
-        <span className="visually-hidden">{label} </span>
+      const tooltipId=`augment-skill-timing-${id}`;
+      return <span key={id} className={`desc-stat desc-stat-${id}`} style={statColorStyle(id)} tabIndex={0} aria-describedby={tooltipId}>
         <span className="desc-icon" aria-hidden="true">{icon}</span>
         <span>{value}</span>
+        <span id={tooltipId} className="augment-skill-timing-tip" role="tooltip">{label} {value}</span>
       </span>;
     })}
   </div>;
@@ -459,7 +460,8 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   const offer=expandedOffer||serverOffer,tier=offer&&tierOf(offer.tier);
   const skillOnly=!!(offer&&(offer.skillOnly||(!offer.tutorial&&offer.options?.length>0&&offer.options.every(id=>String(id).startsWith(rules.LEARN_PREFIX)))));
   const choices=offer?.options||[];
-  const requiredPick=offer?.tutorial?(offer.requiredPick||choices[0]):null;
+  const reverseLesson=tutorialGuide&&owned.length===1&&choices.find(id=>id==='cyclone'||id==='learn_reverse');
+  const requiredPick=offer?.requiredPick||reverseLesson||(offer?.tutorial?choices[0]:null);
   const canPick=id=>!!id&&(!requiredPick||id===requiredPick);
   const mixed=choices.some(id=>find(id)?.tier!==offer.tier);
   const wide=choices.length>3;

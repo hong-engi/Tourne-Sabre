@@ -124,11 +124,10 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
     <TutorialSpeech key={`${step}:${index}:${requiredPick || ''}`} title={title} revived={revived}
-      typing={inPicker || index === 0} highlight={inPicker && index === 0}>
+      typing={inPicker || index === 0} highlight={inPicker && index <= 1}>
       {inPicker && index === 0 && <>
         <p>캐릭터 주위를 도는 검이 기본 공격이에요. <strong>스킬</strong>은 여기에 더해 쓰는 전투 기술이에요.</p>
-        <p><strong>찌르기</strong>를 배우면 적에게 다가갔을 때 검을 앞으로 내질러요. 스킬은 자동으로 발동하고, 한 번 쓰면 준비될 때까지 잠시 기다려요. 그게 <strong>재사용 대기시간</strong>이에요.</p>
-        <p>튜토리얼에서는 쓰러져도 같은 자리에서 체력을 회복하고 이어서 플레이합니다.</p>
+        <p><strong>찌르기</strong>를 배우면 적에게 다가갔을 때 자동으로 검을 앞으로 내질러요.</p>
       </>}
       {inPicker && index === 1 && <>
         <p><strong>증강</strong>은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.</p>

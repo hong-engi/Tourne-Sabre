@@ -41,7 +41,7 @@ function fits(kind,e){
 
 const methods={
   rollVariant(e,now=this.lastTime??0){
-    if (!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
+    if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
     if (this.random()<VARIANTS.golden.chance&&fits('golden',e)) return this.applyVariant(e,'golden',now);
     if (this.makeBig(e).big) return e;
     let roll=this.random();
@@ -53,7 +53,7 @@ const methods={
   },
   applyVariant(e,kind,now=this.lastTime??0){
     const v=VARIANTS[kind];
-    if (!v||!e) return e;
+    if (!this.variantsAllowed()||!v||!e) return e;
     e.variant=kind;
     e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp));
     e.xp=Math.round(e.xp*v.xp);

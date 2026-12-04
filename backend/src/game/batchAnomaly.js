@@ -32,7 +32,7 @@ const methods={
   },
   batchAnomalyKill(e,credit,killer,mod,sk,now){
     const own=mod.own;
-    if (own.goldenAge) {
+    if (own.goldenAge&&this.variantsAllowed()) {
       const v=V.goldenAge;
       if (e.variant==='golden') killer.goldenKills=Math.min(v.max,(killer.goldenKills||0)+1);
       else if (!e.variant&&!e.big&&!e.tier&&!e.part&&!e.parentId&&!e.splitChild&&!e.fixed&&e.type!=='bomber'&&this.random()<this.luckChance(mod,v.chance)) {

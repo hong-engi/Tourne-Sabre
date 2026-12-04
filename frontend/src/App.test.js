@@ -244,6 +244,8 @@ test('first entry teaches scripted picks and completes after the level-five demo
   const skillReward = screen.getByRole('dialog').querySelector('.augment-choice-required');
   expect(skillReward).toHaveTextContent('역회전 베기 습득');
   expect(skillReward).toHaveTextContent('회오리 베기');
+  fireEvent.animationEnd(tutorial().querySelector('.tutorial-typed-end'));
+  expect(tutorial().querySelector('.run-tutorial-highlight')).toBeInTheDocument();
   showRun({lv: 3, xp: xpForLevel(3), augments: ['learn_thrust', 'cyclone'], augmentMenuOpen: true,
     augmentOffer: {tutorial: true, tier: 'gold', options: ['igniteSpread'], acquisitions: {igniteSpread: 'ignite'}}});
   expect(tutorial()).toHaveTextContent('주문은 필요할 때 직접 쓰는 전투 기술이에요.');

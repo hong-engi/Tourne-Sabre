@@ -133,8 +133,10 @@ test('lists augments and skill acquisitions in offer order and picks them by num
   expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   fireEvent.click(skill);
   const detail=within(screen.getByRole('dialog',{name:'찌르기'}));
-  expect(detail.getByTitle('재사용 대기시간 3초')).toHaveTextContent('3초');
-  expect(detail.getByTitle('지속시간 0.35초')).toHaveTextContent('0.35초');
+  expect(detail.queryByTitle('재사용 대기시간 3초')).not.toBeInTheDocument();
+  expect(detail.queryByTitle('지속시간 0.35초')).not.toBeInTheDocument();
+  expect(detail.getByText('재사용 대기시간 3초')).toHaveAttribute('role','tooltip');
+  expect(detail.getByText('지속시간 0.35초')).toHaveAttribute('role','tooltip');
   fireEvent.click(screen.getByRole('button',{name:'닫기'}));
   fireEvent.keyDown(window,{key:'2',code:'Digit2'});
   await waitFor(()=>expect(choose).toHaveBeenCalledWith('thrustPierce'));
