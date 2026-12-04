@@ -16,7 +16,7 @@ const MAX_SAMPLES=3600*3;      // ~3 hours; older rows are dropped
 const MAX_EVENTS=5000;
 
 const round=(v,d=1)=>{const f=10**d;return Math.round((Number(v)||0)*f)/f;};
-const emptyWindow=()=>({dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,minHp:Infinity});
+const emptyWindow=()=>({dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,minHp:Infinity,moveSum:0,moveTicks:0,moved:0});
 const activeMs=(s,now)=>Math.max(0,Math.min(now,s.pausedAt??now)-s.startedAt-s.pausedMs);
 
 class PlayLogger {
@@ -66,6 +66,13 @@ class PlayLogger {
       const s=this.get(p._id)||this.start(p,now);
       if (!s) continue;
       s.window.minHp=Math.min(s.window.minHp,p.hp);
+      if (s.pausedAt===null) {
+        s.window.moveSum+=Number.isFinite(p.moveScale)?p.moveScale:1;s.window.moveTicks++;
+        // Teleports (boss arena entry, respawn) are not movement.
+        const step=s.lastPos?Math.hypot(p.x-s.lastPos.x,p.y-s.lastPos.y):0;
+        if (step<200) s.window.moved+=step;
+      }
+      s.lastPos={x:p.x,y:p.y};
       if (p.mode==='pvp') s.visitedPvp=true;
       s.loadout=p.loadout||s.loadout;
       s.spells=p.spells||s.spells;
@@ -109,6 +116,7 @@ class PlayLogger {
       threat:threat.level,enemies:arena.enemies.length,nearby,nearbyTypes:near,shotsNear,
       dealt:w.dealt,dps:round(dps),hits:w.hits,kills:w.kills,xpGain:w.xp,
       taken:w.taken,rawTaken:w.rawTaken,absorbed:w.absorbed,hitsTaken:w.hitsTaken,
+      moveScale:w.moveTicks?round(w.moveSum/w.moveTicks,3):null,moveSpeed:sec>0?round(w.moved/sec):0,
       paused:s.pausedAt!==null,danger:!!s.low,
     });
     if (s.samples.length>MAX_SAMPLES) s.samples.splice(0,s.samples.length-MAX_SAMPLES);

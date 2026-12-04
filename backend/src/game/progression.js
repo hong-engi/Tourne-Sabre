@@ -163,6 +163,7 @@ function syncSync(body) {
   // Keep the drawn position paired with its enemy snapshot, before pending server corrections.
   p.enemyView = Number.isFinite(body.vt)?{t:body.vt,x:clampCoord(x,p.mode),y:clampCoord(y,p.mode),r:p.r}:null;
   p.skillState = body.combatState || {};
+  p.moveScale = Number.isFinite(body.moveScale) ? Math.max(0, Math.min(10, body.moveScale)) : 1;
   // Every PvE player has their own arena, so the augment picker always pauses it,
   // whoever else is online. PvP never opens or pauses for augments.
   p.choosingAugment = p.mode !== 'pvp' && !!body.augmentMenuOpen;

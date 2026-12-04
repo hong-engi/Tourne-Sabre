@@ -138,10 +138,12 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(me.cleansing){forces.slow=1;forces.px=0;forces.py=0;}
   me.hazardSlow=forces.slow;
   const ghostSpell=now<(me.skills.spellUntil.ghost||0);
+  const chronoMove=mod.synergy?.chronomancer>=9&&now<(me.skills.synChronoUntil||0)?1.3:1;
+  // Speed from augments and buffs before slows; the play log records it every second.
+  me.moveScale=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement)*(mod.own.xD02?1+V.xD02.speed:1):1)*(me.skillSpeed??1);
   if(length){
     dx/=length;dy/=length;
-    const chronoMove=mod.synergy?.chronomancer>=9&&now<(me.skills.synChronoUntil||0)?1.3:1;
-    const movement=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement)*(mod.own.xD02?1+V.xD02.speed:1):1)*forces.slow*(me.skillSpeed??1)*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor??1):1);
+    const movement=me.moveScale*forces.slow*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor??1):1);
     // Input against the current velocity pushes harder (up to 1+REVERSE_BOOST
     // when fully opposite), so turning back bites quickly.
     const sp=Math.hypot(me.speed.x,me.speed.y),against=sp>.5?-(dx*me.speed.x+dy*me.speed.y)/sp:0;
