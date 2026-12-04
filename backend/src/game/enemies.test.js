@@ -52,6 +52,21 @@ test('body contact triggers once until separation, then immediately damages and 
   e.x=30;
   assert.equal(arena.resolveContacts([p],1250).length,0);
 });
+test('stalker contact follows the paired screen positions for damage and knockback',()=>{
+  const arena=new EnemyArena(()=>0),p=player(),e=arena.spawn(p,'stalker');
+  e.x=150;e.y=0;
+  arena.recordPoses(1000);
+  p.enemyView={t:1000,x:0,y:0,r:p.r};
+  e.x=30;
+  assert.equal(arena.resolveContacts([p],1050).length,0);
+  assert.equal(arena.playerCorrections.length,0);
+  arena.recordPoses(1050);
+  p.enemyView.t=1050;
+  e.x=150;
+  assert.equal(arena.resolveContacts([p],1100).length,1);
+  assert.equal(arena.playerCorrections.length,1);
+  assert.equal(arena.resolveContacts([p],1150).length,0);
+});
 test('sword geometry follows size',()=>{
   const p=player();
   assert.equal(swordHits(p,{x:0,y:-180,r:5}),false);

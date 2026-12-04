@@ -366,8 +366,9 @@ class MapState {
       // A predicted contact or a sharp turn goes out at once instead of
       // waiting for the next 50ms slot (at most once per ~frame).
       if(now>=this.nextSync||(this.urgentSync&&now-this.lastSyncAt>=16)){
+        const transport=this.urgentSync?this.socket:(this.socket.volatile||this.socket);
         this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
-        this.socket.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp(now)});
+        transport.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp(now)});
       }
       return;
     }
@@ -378,10 +379,11 @@ class MapState {
         if(this.activePlayer===player&&!this.hasLiveSocket())this.applyArenaState(r.data,performance.now());
       }).catch(err=>console.warn('Enemy sync:',err.message)).finally(()=>{this.enemyPending=false;});
     }
-    if(this.syncPending||now<this.nextSync)return;
+    if(this.syncPending||(now<this.nextSync&&!this.urgentSync))return;
+    this.urgentSync=false;
     this.nextSync=now+100;this.syncPending=true;
     Promise.all([
-      api.post('/player/update',{...compactPlayerSync(player),vt:this.viewStamp(now)}).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row)this.applyRecord(player,row);}),
+      api.post('/player/update',{...compactPlayerSync(player),vt:this.viewStamp(now)}).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row&&this.activePlayer===player&&!this.hasLiveSocket())this.applyRecord(player,row);}),
       now>=this.nextItems?(this.nextItems=now+500,api.get('/item').then(r=>{this.applyItemList(r.data);})):Promise.resolve(),
     ]).catch(err=>console.warn('Arena sync:',err.message)).finally(()=>{this.syncPending=false;});
   }

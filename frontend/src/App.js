@@ -23,6 +23,15 @@ import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
 import {GAME_VERSION} from './version';
 const {offerCount,xpForLevel}=require('./gameRules');
+const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
+
+function loadLowSpec() {
+  try { return window.localStorage.getItem(LOW_SPEC_KEY) === '1'; } catch (e) { return false; }
+}
+
+function saveLowSpec(on) {
+  try { window.localStorage.setItem(LOW_SPEC_KEY, on ? '1' : '0'); } catch (e) { /* private mode */ }
+}
 
 const BOOK_ICON = [
   '.######.',
@@ -115,7 +124,9 @@ export default function App() {
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
   const [touchMoveMode, setTouchMoveModeState] = useState(loadTouchMoveMode);
   const [easy, setEasyState] = useState(loadEasy);
+  const [lowSpec, setLowSpecState] = useState(loadLowSpec);
   const setEasy = useCallback(on => { setEasyState(on); saveEasy(on); }, []);
+  const setLowSpec = useCallback(on => { setLowSpecState(on); saveLowSpec(on); }, []);
   const setControlMode = useCallback(mode => {
     setTouchOverride(mode === 'touch');
     try { window.localStorage.setItem(CONTROL_KEY, mode); } catch (e) { /* private mode */ }
@@ -251,10 +262,10 @@ export default function App() {
   </span>;
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
-    <Canvas myref={myref} onStatus={onStatus}/>
+    <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
-      <SettingsMenu easy={easy} onEasyChange={setEasy} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+      <SettingsMenu easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
         touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
       {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (

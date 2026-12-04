@@ -39,7 +39,7 @@ export function TouchMoveSelector({mode, onChange}) {
   </div>;
 }
 
-export default function SettingsMenu({easy, onEasyChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange}) {
+export default function SettingsMenu({easy, onEasyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -63,6 +63,10 @@ export default function SettingsMenu({easy, onEasyChange, controlMode, onControl
         <strong>쫄보 모드</strong>
         <span className="easy-desc">체력 1.5배 · 적 체력 절반 · 경험치 1.3배 (PvE)</span>
       </button>
+      {onLowSpecChange && <button type="button" className={`easy-toggle${lowSpec ? ' easy-on' : ''}`} role="switch" aria-checked={lowSpec} onClick={() => onLowSpecChange(!lowSpec)}>
+        <span className="easy-switch" aria-hidden="true"><span/></span>
+        <strong>저사양 모드</strong>
+      </button>}
       <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
       <div className="settings-row">
         <span className="settings-label" id="settings-control-label">조작 방식</span>

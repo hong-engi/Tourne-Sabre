@@ -13,7 +13,7 @@ function playerEnemy(c){
 class CollisionWorld{
   constructor(mode='pve'){this.mode=mode==='pvp'?'pvp':'pve';this.previous=new Map();this.contactPairs=new Set();this.chargeHits=new WeakMap();this.spearUntil=new Map();}
   clear(){this.spearUntil.clear();this.previous.clear();this.contactPairs.clear();this.chargeHits=new WeakMap();}
-  resolve(players,enemies,now){
+  resolve(players,enemies,now,seenBody){
     // Ghosted players (the ghost spell) pass through bodies and take no contact damage.
     const living=players.filter(p=>p.hp>0&&!p.skillState?.ghost);
     // A charge passes through players. The charger stays non-solid against
@@ -38,7 +38,25 @@ class CollisionWorld{
       if(gap>0){contactGaps.set(String(p._id),gap);maxGap=Math.max(maxGap,gap);}
     }
     const contactGap=maxGap>0?(a,b)=>contactGaps.get(a.kind==='player'?a.id:b.id)||0:undefined;
-    const contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore,mode:this.mode,contactGap,maxGap});
+    for(const e of enemies)if(this.previous.get(e.id)?.warp!==(e.warp||0))this.previous.delete(e.id);
+    let contacts=separateBodies(bodies,{previous:this.previous,impulses:false,ignore,mode:this.mode,contactGap,maxGap});
+    if(seenBody){
+      const sampled=new Set(),visible=[];
+      for(const p of bodies)if(p.kind==='player'&&p.source.enemyView){
+        const view=p.source.enemyView;
+        for(const e of bodies)if(e.kind==='enemy'&&!isDashing(e.source)&&!e.source.passThrough){
+          const seen=seenBody(p.source,e.source);
+          if(seen===undefined||seen&&(isDashing({type:e.type,phase:seen.phase})||seen.passThrough))continue;
+          const pair=[p.id,e.id].sort().join('|');
+          sampled.add(pair);
+          if(!seen)continue;
+          const dx=seen.x-view.x,dy=seen.y-view.y,d=Math.hypot(dx,dy);
+          // Wire rounding and the client's separation solver can leave touching circles slightly apart.
+          if(d<=(view.r||p.r)+seen.r+1)visible.push({pair,a:p,b:e,nx:d?dx/d:0,ny:d?dy/d:0});
+        }
+      }
+      contacts=contacts.filter(c=>!sampled.has(c.pair)).concat(visible);
+    }
     // Pass-through chargers still hit whoever they overlap (fusing bombers do not).
     for(const p of bodies)if(p.kind==='player')for(const e of bodies)if(e.kind==='enemy'&&e.source.passThrough&&!e.source.airborne&&!(e.source.type==='bomber'&&e.source.phase==='fuse')){
       const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
@@ -83,7 +101,7 @@ class CollisionWorld{
     }
     this.heldSpearHits(living,enemies,now,events);
     for(const b of bodies)if(b.kind==='enemy'){b.source.x=b.x;b.source.y=b.y;}
-    this.previous=new Map(bodies.map(b=>[b.id,{x:b.x,y:b.y}]));
+    this.previous=new Map(bodies.map(b=>[b.id,{x:b.x,y:b.y,warp:b.source.warp||0}]));
     this.contactPairs=contactPairs;
     return {corrections,events};
   }

@@ -149,14 +149,18 @@ export async function debugJumpToBoss(boss,level) {
 export async function rerollAugment(index) {
   if(player)await map.rerollAugment(player,index);
 }
-export default function Canvas({myref, onStatus}) {
+export default function Canvas({myref, onStatus, lowSpec = false}) {
   const canvasRef = useRef(null);
+  const lowSpecRef = useRef(lowSpec);
+  useEffect(() => { lowSpecRef.current = lowSpec; }, [lowSpec]);
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     let size = {width: 0, height: 0, dpr: 1};
     let animation;
     let previousTime;
+    let lowResolution;
+    let nextDraw = 0;
     let deathScene;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clearJoystick = () => setJoystickMove(0, 0);
@@ -180,9 +184,8 @@ export default function Canvas({myref, onStatus}) {
       onStatus(null, socket.connected);
     };
     const resize = () => {
-      // Keep effects and text above CSS resolution while limiting fill cost on
-      // touch devices: 1.5x draws 44% fewer pixels than the desktop 2x cap.
-      const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+      lowResolution = lowSpecRef.current;
+      const maxDpr = lowResolution ? 1 : (window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
       // Size the backing store from the canvas' real CSS box, not
       // window.innerWidth/Height: on phones the browser-chrome-aware viewport
       // (100dvh) and innerHeight disagree, and the mismatch stretched the art
@@ -239,6 +242,15 @@ export default function Canvas({myref, onStatus}) {
         if (canvas.style.opacity) canvas.style.opacity = '';
         if(!player.dead()&&!player.augmentPaused)runAutoCast(performance.now());
         frameUpdate(player,input.keys,endRun,time,dt,joystickMove);
+      }
+      if (lowResolution !== lowSpecRef.current) {
+        resize();
+        nextDraw = 0;
+      }
+      if (lowResolution) {
+        if (time + .5 < nextDraw) return;
+        const interval = 1000 / 30;
+        nextDraw = nextDraw && time - nextDraw < interval ? nextDraw + interval : time + interval;
       }
       ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
       if (deathScene) {

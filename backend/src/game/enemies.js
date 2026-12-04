@@ -392,7 +392,7 @@ class EnemyArena {
   recordPoses(now){
     this.posHistory.push({t:now,pos:new Map(this.enemies.map(e=>{
       const sword=e.type==='spinner'?(e.stunUntil>now?null:spinnerBlade()):e.sword;
-      return [e.id,{x:e.x,y:e.y,r:e.r,angle:e.angle||0,warp:e.warp||0,sword:sword?{...sword}:null}];
+      return [e.id,{x:e.x,y:e.y,r:e.r,angle:e.angle||0,warp:e.warp||0,phase:e.phase,passThrough:e.passThrough,sword:sword?{...sword}:null}];
     }))});
     while(this.posHistory.length&&this.posHistory[0].t<now-REWIND_MS-60)this.posHistory.shift();
   }
@@ -2151,7 +2151,11 @@ class EnemyArena {
     }
   }
   resolveContacts(players,now){
-    const result=this.physics.resolve(players,this.enemies,now);
+    const result=this.physics.resolve(players,this.enemies,now,(player,enemy)=>{
+      const view=player.enemyView;
+      if(!view||view.t<now-REWIND_MS||view.t>now||!this.posHistory.length)return undefined;
+      return this.seenPose(enemy,view.t)||null;
+    });
     this.updateBossRing(now);
     const segments=this.enemies.filter(e=>e.type==='segment'&&e.hp>0&&e.contact>0&&this.byId(e.parentId)?.type==='centipede');
     if(segments.length)for(const player of players){
