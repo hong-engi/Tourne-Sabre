@@ -94,6 +94,7 @@ const methods={
     const {player,id,mod,e,base,now,sk,prism,main,skill}=c,v=V.rainbowPrismBlade;
     if (!(e.hp>0)) return;
     if (main&&skill.bloodSword===true) this.bleed(e,id,Math.max(1,Math.round(base*V.bloodSword.bleed)),now,V.bloodSword.bleedMs);
+    if (mod.own.vitalSplit&&Math.random()<V.vitalSplit.bleedChance) this.bleed(e,id,Math.max(1,Math.round(base*V.vitalSplit.bleed)),now,V.vitalSplit.bleedMs);
     if (prism<=0) return;
     if (prism===1) this.burn(e,id,Math.max(1,Math.round(base*v.burn)),now,v.dotMs);
     else if (prism===2) this.bleed(e,id,Math.max(1,Math.round(base*v.bleed)),now,v.dotMs);

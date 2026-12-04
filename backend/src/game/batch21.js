@@ -66,10 +66,9 @@ const methods={
       this.applyStatus(e,{root:v.rootMs},now,String(owner._id),0);
     }
   },
-  // Damage multipliers that other augments leave on an enemy, plus vitalSplit, which scales every hit the owner deals.
+  // Damage multipliers that other augments leave on an enemy.
   batch21Damage(e,amount,attacker,mod,now,info,credit){
     const own=mod.own;
-    if (own.vitalSplit&&attacker.hpmax>0) amount*=attacker.hp>=attacker.hpmax*V.vitalSplit.hpSplit?V.vitalSplit.high:V.vitalSplit.low;
     if (own.enrageReversal&&credit&&this.sk(this.combatState(credit,attacker.lv||1)).enrageRev) amount*=V.enrageReversal.damage;
     if (own.legendarySword&&info.sword&&credit&&this.sk(this.combatState(credit,attacker.lv||1)).legendDone) amount*=V.legendarySword.damage;
     if (own.shieldBreaker&&e.guardBrokenUntil>now) amount*=1+V.shieldBreaker.damage;
