@@ -610,7 +610,7 @@ const AUGMENTS = [
 // fourth card of an offer while below the cap), not picked in the lobby.
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 {sword=×1.5} 피해를 가하고, 맞은 적을 밀쳐냅니다.'},
-  {id:'giant',name:'거대 검',cooldown:10,duration:6,knockback:325,staggerMs:250,damageScale:1.33,lengthScale:1.7,width:58,description:'3초 동안 {len=×1.65}, {sword=×1.33}, 맞은 적을 밀쳐냅니다.'},
+  {id:'giant',name:'거대 검',cooldown:5000,duration:3000,knockback:325,staggerMs:250,damageScale:1.33,lengthScale:1.7,width:58,description:'3초 동안 {len=×1.65}, {sword=×1.33}, 맞은 적을 밀쳐냅니다.'},
   {id:'accel',name:'회전 가속',cooldown:5000,duration:3000,spinScale:1.5,description:'3초 동안 검이 {spin=×1.5} 빨리 돕니다.'},
   {id:'thrust',name:'찌르기',cooldown:3000,duration:350,damageScale:1.5,distance:155,stunMs:1500,description:'검을 찌르고 회수하며 {atk=150%} 피해를 줍니다.\n맞은 적을 1.5초 동안 기절시킵니다.'},
   {id:'dash',name:'돌진 베기',cooldown:5500,duration:260,distance:320,sweepHalfAngle:1.4,lungeReach:30,invulnerable:660,damageScale:1.8,knockback:1300,staggerMs:450,aimRange:400,description:'가까운 적을 향해 돌진하며 크게 베고 ({sword=×1.8}), 맞은 적을 밀쳐냅니다. 근처에 적이 없으면 이동 방향으로 돌진합니다.'},

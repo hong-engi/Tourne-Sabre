@@ -1,6 +1,6 @@
 // PvE dummy DPS with the real client skill engine (frontend/src/skills.js) driving
 // the real server arena. See docs/PVE_DPS_EXPERIMENT.md.
-// node tools/stats/kit-dps.js [--seed N] [--builds N] [--policy acquire|random] [--solo] [--as-is] [--points 9:8,24:25] [--boss-levels 9,16,24] [--secs 30] [--json out.json]
+// node tools/stats/kit-dps.js [--seed N] [--builds N] [--policy acquire|random] [--solo] [--points 9:8,24:25] [--boss-levels 9,16,24] [--secs 30] [--json out.json]
 require('./clientLoader');
 const fs=require('fs'),path=require('path');
 const args=process.argv.slice(2),opt=(k,d)=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:d;};
@@ -22,14 +22,6 @@ const S=require('../../frontend/src/skills');
 const C=require('../../frontend/src/skillCasts');
 const {Player}=require('../../frontend/src/object');
 const {EnemyArena}=require('../../backend/src/game/enemies');
-// Two code defects are bypassed unless --as-is: enemies.js still calls the
-// skillDamageScale helper removed in bdfa90a9 (every twin-blade hit throws), and
-// 9d9f56d6 turned 거대 검 from 5000/3000 ms into 10/6 while its text says 3초.
-const AS_IS=args.includes('--as-is');
-if(!AS_IS){
-  global.skillDamageScale=id=>(r.SKILLS.find(x=>x.id===id)||{}).damageScale??1;
-  Object.assign(r.SKILLS.find(x=>x.id==='giant'),{cooldown:5000,duration:3000});
-}
 
 // The client's attack-result handler, taken verbatim from frameUpdater.js.
 const fuSrc=fs.readFileSync(path.resolve(__dirname,'../../frontend/src/frameUpdater.js'),'utf8');
@@ -62,7 +54,8 @@ function measure(lv,augments,kit,tag){
   for(let k=1;k<10;k++)a.encounters.add(k);
   const DX=0,DY=-STAND;
   const e=a.spawn(p,'charger',clock,{x:DX,y:DY},1);e.hp=e.hpmax=1e8;e.tier='boss';
-  const casts={},attackErrors={};let crits=0,hits=0,error=null;
+  const casts={},attackErrors={};let crits=0,hits=0,error=null,moveSum=0,spinSum=0,frames=0;
+  const V=r.AUGMENT_VALS,mod0=r.modifiers(augments),ghostMove=r.SPELLS.find(x=>x.id==='ghost').movement;
   const dt=1/60,end=clock+SECS*1000;
   let nextTick=clock;
   try{
@@ -86,6 +79,11 @@ function measure(lv,augments,kit,tag){
         }
       }
       S.updateWeapon(me,clock,dt,clock);
+      // Same factors as frameUpdater.js movement, minus slows and hazard forces.
+      const mod=r.modifiers(me.augments),ghostOn=clock<(me.skills.spellUntil.ghost||0);
+      const chrono=mod.synergy?.chronomancer>=9&&clock<(me.skills.synChronoUntil||0)?1.3:1;
+      moveSum+=mod.movement*chrono*(me.skills.pursuitUntil>clock?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostOn?(mod.own.ghostRampage?V.ghostRampage.movement:ghostMove)*(mod.own.xD02?1+V.xD02.speed:1):1)*(me.skillSpeed??1);
+      spinSum+=Math.abs(me.sw_speed||0)/(r.PLAYER_BASE.swSpeedDeg*Math.PI/180);frames++;
       me.skills.events.splice(0);
       me.swordPoses=me.swordPoses||[];
       for(const b of me.blades)me.swordPoses.push({blade:b.blade,skillState:b.skillState,thrustToken:b.thrustToken,thrustPhase:b.thrustPhase,dashPath:b.dashPath,turn:b.turn,phase:b.phase,
@@ -108,7 +106,7 @@ function measure(lv,augments,kit,tag){
   }catch(err){error=String(err&&err.stack||err).split('\n').slice(0,2).join(' ');}
   const lost=1e8-e.hp;
   const valid=!error&&Number.isFinite(e.hp)&&e.hp>0;
-  return {dps:valid?lost/SECS:NaN,hp:e.hp,error,crits,hits,casts,attackErrors};
+  return {dps:valid?lost/SECS:NaN,hp:e.hp,error,crits,hits,casts,attackErrors,moveStatic:mod0.movement,move:moveSum/(frames||1),spin:spinSum/(frames||1)};
 }
 
 function kitOf(k){return {skills:k.skills.slice(),spells:k.spells.slice()};}
@@ -159,7 +157,7 @@ for(let run=0;run<BUILDS;run++){
   const b=buildRun(run);
   for(const [lv,k] of Object.entries(b.kitAt)){(kitStats[lv]=kitStats[lv]||{})[k]=(kitStats[lv][k]||0)+1;}
   const cache={};
-  const base=(lv,owned,kit,label)=>{const key=lv+label;return cache[key]||(cache[key]=measure(lv,owned,kit,[run,key].join('|')));};
+  const base=(lv,owned,kit,label)=>{const key=[lv,label,kit.skills.join('+'),kit.spells.join('+')].join('|');return cache[key]||(cache[key]=measure(lv,owned,kit,[run,key].join('|')));};
   for(const pt of POINTS){
     const s=b.snaps[pt.n];if(!s)continue;
     const kit=s.kit;
@@ -170,11 +168,11 @@ for(let run=0;run<BUILDS;run++){
       m.culprit=s.owned[hi-1];
     }
     const same=base(pt.lv,[],kit,'same'),lv1=base(1,[],kit,'lv1'),start=base(1,[],{skills:kit.skills.length?[r.SKILLS.some(x=>x.id===b.start.slice(r.LEARN_PREFIX.length))?b.start.slice(r.LEARN_PREFIX.length):kit.skills[0]]:[],spells:[]},'start');
-    rows.push({run,lv:pt.lv,n:pt.n,atLv:s.lv,kit,owned:s.owned,dps:m.dps,hp:m.hp,error:m.error,culprit:m.culprit,attackErrors:m.attackErrors,crits:m.crits,hits:m.hits,casts:m.casts,same:same.dps,lv1:lv1.dps,start:start.dps});
+    rows.push({run,lv:pt.lv,n:pt.n,atLv:s.lv,kit,owned:s.owned,dps:m.dps,hp:m.hp,error:m.error,culprit:m.culprit,attackErrors:m.attackErrors,moveStatic:m.moveStatic,move:m.move,spin:m.spin,sameMove:same.move,sameSpin:same.spin,crits:m.crits,hits:m.hits,casts:m.casts,same:same.dps,lv1:lv1.dps,start:start.dps});
   }
 }
 const fmt=v=>Number.isFinite(v)?+v.toFixed(2):null;
-console.log(`seed ${SEED} builds ${BUILDS} secs ${SECS} policy ${POLICY}${AS_IS?' as-is':''} (${((Date.now()-t0)/1000).toFixed(0)}s)`);
+console.log(`seed ${SEED} builds ${BUILDS} secs ${SECS} policy ${POLICY} (${((Date.now()-t0)/1000).toFixed(0)}s)`);
 console.log('kit size by level (skills+spells):',JSON.stringify(Object.fromEntries(Object.entries(kitStats).filter(([lv])=>[2,4,6,8,10,12,18].includes(+lv)))));
 for(const pt of POINTS){
   const g=rows.filter(x=>x.lv===pt.lv&&x.n===pt.n),ok=g.filter(x=>Number.isFinite(x.dps));
@@ -185,6 +183,9 @@ for(const pt of POINTS){
   console.log('  ÷동일 레벨       ',col(x=>x.dps/x.same).join(' / '));
   console.log('  ÷Lv.1 같은 키트  ',col(x=>x.dps/x.lv1).join(' / '));
   console.log('  ÷Lv.1 시작 스킬  ',col(x=>x.dps/x.start).join(' / '));
+  console.log('  이동 속도 상시   ',col(x=>x.moveStatic).join(' / '));
+  console.log('  이동 속도 평균   ',col(x=>x.move).join(' / '),' (동일 레벨 무증강 중앙값',fmt(q(ok.map(x=>x.sameMove),.5))+')');
+  console.log('  검 회전 ÷기본    ',col(x=>x.spin).join(' / '),' (동일 레벨 무증강 중앙값',fmt(q(ok.map(x=>x.sameSpin),.5))+')');
   const kits={};ok.forEach(x=>{const k=x.kit.skills.length+'+'+x.kit.spells.length;kits[k]=(kits[k]||0)+1;});
   console.log('  키트 크기',JSON.stringify(kits));
   const lvs={};g.forEach(x=>lvs[x.atLv]=(lvs[x.atLv]||0)+1);console.log('  증강 수 도달 레벨',JSON.stringify(lvs));

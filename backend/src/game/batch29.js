@@ -243,7 +243,7 @@ exports.install = function(EnemyArena) {
           this.reward(id).hits.push({ id: `bluff-${++this.sequence}`, x: p.x, y: p.y, damage: 0, dodge: true });
           return { skip: true, mult: 1 };
         }
-        sk.buffs.push({ speed: 1 + v.speed, until: now + v.speedMs });
+        sk.buffs.push({ dmg: 0, steal: 0, speed: 1 + v.speed, until: now + v.speedMs });
         sk.flags.bluffGuard = { ok: false, ms: v.speedMs };
       }
       let mult = 1;

@@ -552,7 +552,7 @@ const methods={
       const t={id:ctx.burst.turretId||`turret-s-${++this.sequence}`,x:turretPos.x,y:turretPos.y,born:now,seenAt:now,until:now+dur,nextSlamAt:now+V.turretSlam.intervalMs};
       list.push(t);
       const maxT=1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0)+(own.turretGate?V.turretGate.max-1:0);
-      while (list.length>maxT) this.onTurretRemoved(player,id,sk,mod,list.shift(),now);
+      while (list.length>maxT) this.onTurretRemoved(ctx.player,ctx.id,sk,mod,list.shift(),now);
     }
     this.batch23Tail(ctx,skill);
     this.batch24Tail(ctx,skill);

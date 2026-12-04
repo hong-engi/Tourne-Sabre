@@ -2351,7 +2351,7 @@ class EnemyArena {
       const tip=tipBlade&&(localY<weapon.tipY+visibleLength*(mod.own.tipMastery?V.tipMastery.tipZone:.2)||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
       let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(turret&&(skill.thrust||skill.dash||skill.giant)?V.turretCommand.skillPower:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
-      if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDamageScale('twinBlade');
+      if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||(skillDefs.twinBlade.damageScale??1);
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale*(mod.own.merryGoRound?V.merryGoRound.damageScale:1);
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=mod.cycloneDamage;
@@ -2425,7 +2425,7 @@ class EnemyArena {
       if (solid&&mod.own.vacuumSpin&&e.vacuumBy===id&&e.vacuumUntil>now) factor*=V.vacuumSpin.damage;
       if (solid&&mod.own.centripetal&&e.pulledBy===id&&now-e.pulledAt<3000) {factor*=1+V.centripetal.damage;e.pulledBy=null;}
       if (mod.own.xR01 && skill.twin===true && skill.counter===true && (blade==='twin'||blade.startsWith('storm-'))) {
-        if (pose.twinToken!==state.twinToken) {state.twinToken=pose.twinToken;state.twinFirst=new Set();}
+        if (pose.twinToken!==state.twinToken||!state.twinFirst) {state.twinToken=pose.twinToken;state.twinFirst=new Set();}
         if (!state.twinFirst.has(e.id)) {state.twinFirst.add(e.id);factor*=V.xR01.firstHit;}
       }
       if (coreBlade && firstBeat) {
@@ -2435,7 +2435,7 @@ class EnemyArena {
       }
       if (coreBlade && now<(state.firstBeatUntil||0)) factor*=V.firstBeat.damage;
       // Critical hits: chance from the crit augments, x2 base damage.
-      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(sword&&mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0)+(sword&&mod.own.critRhythmCross&&now<(state.sk.crossCritUntil||0)?V.critRhythmCross.critChance:0);
+      let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(sword&&mod.own.critExecute&&e.hp<=e.hpmax*V.critExecute.hpBelow?V.critExecute.chance:0)+(sword&&mod.own.critRhythmCross&&now<((state.sk&&state.sk.crossCritUntil)||0)?V.critRhythmCross.critChance:0);
       critChance+=this.conditionalCrit(player,mod,hitTarget,now);
       // Orb hits keep only the crit chance that is not sword-only (치명타 군주, 과잉 치명).
       if (!sword&&!mod.own.critConversion&&mod.critChance>0) {
