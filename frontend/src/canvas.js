@@ -264,7 +264,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       const elapsed=player?Math.max(0,now-(player.skills.bonusSkillsAt||now)):0;
       const bonusSkills=player&&Array.isArray(player.skills.bonusSkills)?player.skills.bonusSkills.map(bs=>({...bs,remaining:bs.active?0:Math.max(0,(bs.remaining||0)-elapsed),activeRemaining:bs.active?Math.max(0,(bs.activeRemaining||0)-elapsed):0})):[];
       onStatus(player ? {
-        name: player.name, hp: player.hp, hpmax: player.hpmax, xp: player.xp, lv: player.lv, hasMoved: !!player.hasMoved,
+        name: player.name, hp: player.hp, hpmax: player.hpmax, dotDamage:player.debuffs?.dotDamage, xp: player.xp, lv: player.lv, hasMoved: !!player.hasMoved,
         skills: skillSnapshot(player, now), bonusSkills, direction: player.skills.direction,
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
         augmentProgress: augmentProgress(player, now), lostAugments: player.lostAugments,

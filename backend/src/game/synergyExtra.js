@@ -40,7 +40,7 @@ function countFullStacks(p, sk, mod, now) {
   if (own.shotAbsorbBlade && (sk.shotGrow?.filter(u => u > now).length || 0) >= stackCap(V.shotAbsorbBlade.max, mod)) full++;
   if (own.comboRhythm && (sk.rhythm?.filter(u => u > now).length || 0) >= stackCap(V.comboRhythm.max, mod)) full++;
   if (own.circleMove && (sk.circleMove?.stacks || 0) >= stackCap(V.circleMove.maxStacks, mod)) full++;
-  if (own.zigzagRun && (sk.dodgeStacks?.filter(u => u > now).length || 0) >= stackCap(V.zigzagRun.maxStacks, mod)) full++;
+  if (own.zigzagRun && (sk.zigzagBuffs?.filter(buff => buff.until > now).length || 0) >= stackCap(V.zigzagRun.maxStacks, mod)) full++;
   if (own.sustainedFire && sk.sustain && now - sk.sustain.last <= V.sustainedFire.resetMs) {
     const cur = Math.floor((now - sk.sustain.start) / V.sustainedFire.stepMs) * V.sustainedFire.damage;
     if (cur >= V.sustainedFire.max * capMult - 1e-5) full++;

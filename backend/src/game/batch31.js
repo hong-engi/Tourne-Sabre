@@ -26,7 +26,7 @@ const methods={
         const p=this.playerInfo.get(id);
         if (!p||!(p.hp>0)) return;
         const m=modifiers(p.augments),s=this.sk(this.combatState(id,p.lv||1));
-        this.addZone(this.ctxAt(p,id,s,m,t,{x:p.x,y:p.y}),'earthPlant',{shape:'circle',at:'self',r:Math.round(SWORD_LEN*def('giant').lengthScale*m.length),power:v.power,status:{stun:v.stunMs},tag:'earthPlant'},{aug:true});
+        this.addZone(this.ctxAt(p,id,s,m,t,{x:p.x,y:p.y}),'earthPlant',{shape:'circle',at:'self',r:Math.round(SWORD_LEN*def('giant').lengthScale*m.length),power:v.power,status:{stun:v.stunMs},last:680,tag:'earthPlant'},{aug:true});
       };
       later.push({at:now+mod.giantDuration,run:fire});
     }
@@ -70,17 +70,19 @@ const methods={
       this.dashPathAt(ctx,(c,len)=>this.addZone(c,'windPath',{shape:'line',at:'origin',len,w:v.width,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'windPath'},{aug:true}));
     }
   },
-  // 벼락의 시대: sword hits charge an enemy; the fifth charge calls down a forking bolt.
+  // 벼락의 시대: five distinct sword targets in the window call down a forking bolt.
   batch31Smite(player,id,mod,sk,e,now){
-    if (!(e.hp>0)) return;
-    const v=V.eraOfSmite,c=e.smiteCharge||(e.smiteCharge={});
-    c[id]=(c[id]||0)+1;
-    if (c[id]<v.charges) return;
-    c[id]=0;
+    const v=V.eraOfSmite,targets=sk.smiteCrowd||(sk.smiteCrowd=new Map());
+    for (const [target,at] of targets) if (now-at>v.windowMs) targets.delete(target);
+    targets.set(e.id,now);
+    if (targets.size<v.charges) return;
+    targets.clear();
+    const primary=e.hp>0?e:this.enemies.filter(o=>o.hp>0&&!o.part&&Math.hypot(o.x-e.x,o.y-e.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
+    if (!primary) return;
     const base=this.skillBase(player,mod,sk,now);
-    this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{smite:true,aug:'eraOfSmite'}},now);
-    const forks=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&Math.hypot(o.x-e.x,o.y-e.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,v.forks);
-    for (const o of forks) this.damageEnemy(o,Math.max(1,Math.round(base*v.forkPower)),id,{flags:{lightning:true,aug:'eraOfSmite',fromX:e.x,fromY:e.y}},now);
+    this.damageEnemy(primary,Math.max(1,Math.round(base*v.power)),id,{flags:{smite:true,aug:'eraOfSmite'}},now);
+    const forks=this.enemies.filter(o=>o!==primary&&o.hp>0&&!o.part&&Math.hypot(o.x-primary.x,o.y-primary.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-primary.x,a.y-primary.y)-Math.hypot(b.x-primary.x,b.y-primary.y)).slice(0,v.forks);
+    for (const o of forks) this.damageEnemy(o,Math.max(1,Math.round(base*v.forkPower)),id,{flags:{lightning:true,aug:'eraOfSmite',fromX:primary.x,fromY:primary.y}},now);
   },
   batch31Brake(p,id,sk,now){
     const v=V.emergencyBrake,end=sk.accelEnd31||0;

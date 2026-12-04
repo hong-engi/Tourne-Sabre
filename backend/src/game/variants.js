@@ -11,10 +11,10 @@ const VARIANTS={
   fire:   {chance:.02,hp:1.4,xp:1.8,burnTick:4,burnEvery:500,burnMs:2000},
   frost:  {chance:.02,hp:1.4,xp:1.8,slowFactor:.65,slowMs:1500},
   toxic:  {chance:.02,hp:1.2,xp:1.8,cloudDelay:1200,cloudR:140,cloudMs:3000,tick:2},
-  split:  {chance:.02,hp:1.3,xp:1,childR:.7,childHp:.35,childXp:.35,spread:26},
+  split:  {chance:.02,hp:1.3,xp:1,childR:.7,childHp:.35,childXp:.35,spread:26,escapeSpeed:360,invulnMs:450},
   shadow: {chance:.02,hp:1.2,xp:1.8,every:4000,hideMs:1200,hideSpeed:1.5},
   rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12},
-  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:90,turnDeg:40},
+  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:40},
   // Rolled on its own, so effects that raise other variants' share never change it.
   golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:1.15,separate:true},
 };
@@ -61,7 +61,7 @@ const methods={
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
     if (kind==='shadow'||kind==='rift') e.variantNextAt=now+v.every*.5+this.random()*(v.jitter||800);
     if (kind==='golden') {e.variantUntil=now+v.lifeMs;e.contact=0;}
-    if (kind==='shield') {e.shieldAngle=Math.round(this.random()*628)/100;e.shieldTurn=this.random()<.5?-1:1;}
+    if (kind==='shield') e.shieldAngle=e.facing??e.angle??0;
     return e;
   },
   // Runs every tick before the enemy's own AI. Returns true when the variant
@@ -76,7 +76,7 @@ const methods={
       return false;
     }
     if (e.variant==='shield') {
-      e.shieldAngle=((e.shieldAngle||0)+e.shieldTurn*v.turnDeg*Math.PI/180*dt*(c.slow||1))%(Math.PI*2);
+      e.shieldAngle=e.facing??e.angle??0;
       return false;
     }
     if (e.variant==='shadow') {
@@ -101,6 +101,7 @@ const methods={
       } else if (!e.riftTo&&now>=e.variantNextAt&&e.phase==='hunt') {
         const a=this.random()*Math.PI*2,d=v.near+this.random()*(v.far-v.near);
         e.riftTo={x:Math.round(clampWorld(c.p.x+Math.cos(a)*d,this.mode,e.r)),y:Math.round(clampWorld(c.p.y+Math.sin(a)*d,this.mode,e.r))};
+        e.riftFromX=Math.round(e.x);e.riftFromY=Math.round(e.y);
         e.riftAt=now+v.warnMs;e.riftWarnMs=v.warnMs;
       }
       return false;
@@ -154,10 +155,15 @@ const methods={
     if (e.variant==='toxic') {
       this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,armAt:now+v.cloudDelay,until:now+v.cloudDelay+v.cloudMs,
         damage:Math.max(1,Math.round(v.tick*(e.power||1))),tick:true,tickMs:250,poison:true});
-    } else if (e.variant==='split') {
+    } else if (e.variant==='split'&&!e.splitChild) {
       const who=(this.lastPlayers||[])[0]||null;
+      let awayA=who?Math.atan2(e.y-who.y,e.x-who.x):(e.angle||0);
+      if (!who) {
+        const nearest=(this.lastPlayers||[]).reduce((best,p)=>!best||Math.hypot(p.x-e.x,p.y-e.y)<Math.hypot(best.x-e.x,best.y-e.y)?p:best,null);
+        if (nearest) awayA=Math.atan2(e.y-nearest.y,e.x-nearest.x);
+      }
       for (const side of [-1,1]) {
-        const a=(e.angle||0)+side*Math.PI/2;
+        const a=awayA+side*.34;
         const at={x:clampWorld(e.x+Math.cos(a)*v.spread,this.mode,e.r),y:clampWorld(e.y+Math.sin(a)*v.spread,this.mode,e.r)};
         const child=this.spawn(who,e.type,now,at,e.level);
         child.r=Math.round(TYPES[e.type].r*v.childR*10)/10;
@@ -165,7 +171,7 @@ const methods={
         child.xp=Math.round(e.xp*v.childXp);
         child.power=e.power;child.contact=e.contact;
         child.splitChild=1;
-        child.pushVx=Math.cos(a)*260;child.pushVy=Math.sin(a)*260;
+        child.invulnUntil=now+v.invulnMs;child.pushVx=Math.cos(a)*v.escapeSpeed;child.pushVy=Math.sin(a)*v.escapeSpeed;
       }
     }
   },
@@ -181,7 +187,7 @@ const methods={
     this.tamedVariants.push({id,_id:`decoy-${id}`,decoy:true,tamed:true,owner:ownerId,type:e.type,variant:e.variant,big:e.big,
       x:e.x,y:e.y,r:e.r,hp:hpmax,hpmax,vx:0,vy:0,angle:e.angle||0,phase:'hunt',until:now+v.durationMs,
       speedScale:variant?.speed||1,power:e.power||1,nextAttackAt:now+v.attackEvery,
-      shieldAngle:e.shieldAngle,shieldTurn:e.shieldTurn,hitAt:new Map(),
+      shieldAngle:e.shieldAngle,hitAt:new Map(),
       variantNextAt:variant?.every?now+variant.every*.5+this.random()*(variant.jitter||800):undefined});
   },
   damageTamedVariant(ally,amount,now,source={}){
@@ -280,7 +286,7 @@ const methods={
       const goal=following?owner:target;
       const dx=goal.x-ally.x,dy=goal.y-ally.y,dist=Math.hypot(dx,dy);
       const stopAt=following?ally.r*2:ally.r+target.r;
-      if (kind==='shield') this.variantTick(ally,{dt,now});
+      if (kind==='shield') this.variantTick(ally,{dt,now,nx:dx/(dist||1),ny:dy/(dist||1),slow:1});
       if (kind==='shadow') this.variantTick(ally,{dt,now});
       if (kind==='rift'&&this.stepTamedRift(ally,!following&&target,now)) continue;
       let speed=TYPES[ally.type].speed*ally.speedScale*this.variantSpeed(ally,now)*this.summonSpeedMult(mod,sk,now);

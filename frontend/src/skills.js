@@ -1137,15 +1137,15 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   length*=evo;
   if (mod.own.giantSatellite) length*=V.giantSatellite.length;
   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
+  const size=(padBig?V.giantPad.size:1)*(bossForm?V.bossTransform.size:1);
   if (padBig||bossForm) {
-    const size=(padBig?V.giantPad.size:1)*(bossForm?V.bossTransform.size:1);
     length*=size;
     player.r=bodyR*size;
   } else player.r=bodyR;
   if (dashSwing && mod.own.xE02) length*=V.xE02.lengthScale;
   if (titanGiant) length*=1.5;
   if (giant&&mod.own.mountainSplitter) length*=V.mountainSplitter.lengthScale/skillDef('giant').lengthScale;
-  player.sw_w=(giant?skillDef('giant').width:PLAYER_BASE.swWidth)*mod.width*aug.width*evo*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*PLAYER_BASE.swLength*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
+  player.sw_w=(giant?skillDef('giant').width:PLAYER_BASE.swWidth)*mod.width*aug.width*evo*size*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*PLAYER_BASE.swLength*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashSwing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashSwing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashSwing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);

@@ -375,6 +375,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .pause-memo-augments .augment-owned-list { margin-top: 0; }
 .pause-memo-augments .augment-owned-list + button { margin-top: 8px; }
 .pause-memo-augments .augment-owned-trees { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 10px; }
+.pause-memo-augments .augment-tree-common { grid-column: 1 / -1; }
+.pause-memo-augments .augment-tree-common ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); }
 .pause-memo-augments .augment-owned-row { padding: 4px 6px; }
 .pause-memo-augments .augment-owned-name { font-size: 12px; }
 .pause-memo-augments .augment-owned-desc { font: 10px/1.5 var(--font-pixel-sm); }
@@ -528,6 +530,10 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .vital-bar { position: relative; --px: 3px; height: 26px; padding: var(--px); }
 .vital-bar.experience-track { margin-top: var(--px); }
 .health-fill, .experience-fill { display: block; height: 100%; }
+.health-layers { position: absolute; inset: var(--px); }
+.health-layers > .health-fill, .health-loss { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--health-fraction)); }
+.health-loss { background: #f5b897; transition: transform 280ms cubic-bezier(.18,.82,.28,1) 90ms; }
+.health-dot { position: absolute; bottom: 0; height: 35%; min-height: 3px; }
 .vital-text {
   position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px;
   font: 700 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 2px 2px 0 #0008; white-space: nowrap; pointer-events: none;

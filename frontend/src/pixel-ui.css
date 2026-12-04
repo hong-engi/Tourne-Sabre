@@ -62,7 +62,7 @@
 
 /* ---------- combat HUD ---------- */
 .health-track { --frame: #5e9e68; background: #0c1a12e8; }
-.health-fill { background: linear-gradient(90deg, #24763d, #63db78); box-shadow: inset 0 2px #ceffd040; transition: width .15s linear; }
+.health-fill { background: linear-gradient(90deg, #24763d, #63db78); box-shadow: inset 0 2px #ceffd040; }
 .experience-track { --frame: #b39a5c; background: #08141e; }
 .experience-fill {
   background: #eacb79;

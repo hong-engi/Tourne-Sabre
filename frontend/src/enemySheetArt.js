@@ -7,7 +7,6 @@ import spinnerUrl from './assets/pixel/enemies/136-spinner-sprite-animation.png'
 import chargerUrl from './assets/pixel/enemies/137-charger-sprite-animation.png';
 import bomberUrl from './assets/pixel/enemies/138-bomber-sprite-animation.png';
 import spitterUrl from './assets/pixel/enemies/139-spitter-sprite-animation.png';
-import splitterUrl from './assets/pixel/enemies/140-splitter-sprite-animation.png';
 import miteUrl from './assets/pixel/enemies/141-mite-sprite-animation.png';
 import shellbackUrl from './assets/pixel/enemies/142-shellback-sprite-animation.png';
 import lancerUrl from './assets/pixel/enemies/143-lancer-sprite-animation.png';
@@ -87,7 +86,6 @@ export const enemySheetArt={
   charger: {url:chargerUrl,frames:3,duration:360,mode:'loop'},
   bomber: {url:bomberUrl,frames:3,duration:300,mode:'loop'},
   spitter: {url:spitterUrl,frames:3,duration:240,mode:'once'},
-  splitter: {url:splitterUrl,frames:3,duration:420,mode:'loop'},
   mite: {url:miteUrl,frames:3,duration:330,mode:'loop'},
   shellback: {url:shellbackUrl,frames:3,duration:390,mode:'loop'},
   lancer: {url:lancerUrl,frames:4,duration:960,mode:'loop'},

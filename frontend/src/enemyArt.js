@@ -44,7 +44,6 @@ const masks = {
     '.gllddddllg.', 'oglleddellgo', 'ogllllllllgo', 'oggllllllggo',
     '.oggllllggo.', '..og.gg.go..', '.og..gg..go.', '.o........o.',
   ],
-  splitter: blob(14,true),
   mite: blob(8,false),
 };
 // New enemies (ENEMIES.md): small procedural pixel sprites on a 16-cell grid,
@@ -64,6 +63,11 @@ function outline(g){
 const eyes=(g,y,a,b,c='#ffdb76')=>px(g,[[a,y],[b,y]],c);
 // [dark, mid, light, accent]
 const ART={
+  splitter:[['#193b48','#347286','#68bdc8','#c7f1de'],g=>{
+    ellipse(g,8,8,6,6,1);px(g,[[4,2],[11,2],[2,5],[13,5],[2,10],[13,10],[4,13],[11,13]],2);
+    line(g,5,2,9,7,0);line(g,9,7,6,13,0);line(g,9,7,13,10,0);
+    px(g,[[4,5],[5,4],[10,4],[11,5],[5,10],[10,10]],3);eyes(g,7,6,10,'#e8fbff');
+  }],
   shellback:[['#3d3a2c','#6f6a48','#a59c66','#b7642f'],g=>{ellipse(g,8,9,6,5.5,1);ellipse(g,8,5,6.5,3,3);rect(g,2,4,12,2,0);px(g,[[4,4],[8,3],[12,4]],2);eyes(g,10,6,9);}],
   lancer:[['#2f3c52','#52688c','#9fb3d1','#d9dfe8'],g=>{ellipse(g,8,10,3,4,1);ellipse(g,8,6,2.5,2,2);line(g,12,1,12,14,3);px(g,[[11,1],[13,1],[12,0]],3);px(g,[[8,4]],0);eyes(g,6,7,9);}],
   sickler:[['#2c4630','#4d7d50','#8ccf7a','#e8d8a0'],g=>{ellipse(g,8,9,3.5,4.5,1);ellipse(g,8,5,2.5,2,2);px(g,[[12,3],[13,4],[14,6],[14,8],[13,10]],3);line(g,8,13,8,15,0);eyes(g,5,7,9);}],

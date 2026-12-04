@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {OwnedAugments} from './AugmentPicker';
 import {SpellAutoToggle, TouchMoveSelector} from './SettingsMenu';
+import {isMemoShortcut} from './PauseMemo';
 
 function QuitControl({onQuit}) {
   const [confirm, setConfirm] = useState(false);
@@ -13,18 +14,26 @@ function QuitControl({onQuit}) {
   </span>;
 }
 
-export default function PauseMenu({onResume, onQuit, augments = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
+export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, augments = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
   const resumeRef = useRef(null);
+  const openMemoRef = useRef(onOpenMemo);
+  openMemoRef.current = onOpenMemo;
   useEffect(() => {
     const onKey = e => {
+      if (!memoOpen && !e.repeat && openMemoRef.current && isMemoShortcut(e)) {
+        e.preventDefault();
+        openMemoRef.current();
+        return;
+      }
+      if (memoOpen) return;
       if (e.key !== 'Escape' && e.code !== 'Escape') return;
       e.preventDefault();
       if (!e.repeat) onResume();
     };
     window.addEventListener('keydown', onKey, true);
-    resumeRef.current.focus({preventScroll: touchMode});
+    if (!memoOpen) resumeRef.current.focus({preventScroll: touchMode});
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onResume, touchMode]);
+  }, [onResume, memoOpen, touchMode]);
 
   const canChoose = pendingAugments > 0 && onChooseAugment;
   return <div className="augment-overlay pause-memo-overlay pause-menu-overlay" role="dialog" aria-modal="true" aria-label="일시정지">

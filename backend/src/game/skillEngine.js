@@ -17,7 +17,7 @@ const NOT_SUMMON=new Set(['segment','decoy','balloonPart','drum']);
 // Bosses that leave killable summons or parts (고립 유도 stacks on them; the rest get a flat bonus).
 const SUMMON_BOSSES=new Set(['rootcrown','forge','stormray','maestro','crab']);
 const SUMMON_SKILLS=new Set(['turret','allyConvert','miniBossFriend','copyPaste','dogWalk','bombCourier','scarecrowParty','hornetNest','giantCactus','wispEscort','trojanHorse','decoy','tauntFlag','turretBlast','turretSlam','turretLink','turretWell','orb','orbVolley','mirrorWorld','catSpirit','eraOfTurret','allyStake','comboDecoyTurret','warBanner','shadowTrap','invulnBell','mineDefuser','dashSquad']);
-const FIRE_DAMAGE_SOURCES=new Set(['ignite','emberBloom','dashFlame','dragonBreath','frictionHeat','heatLeft','phoenix','xW08','reignite','soulFlame','igniteBurst','igniteFusion','meteorFall','meteorSlam','synSolarPillar','fireworkBlade']);
+const FIRE_DAMAGE_SOURCES=new Set(['ignite','emberBloom','comboIgniteFuel','dashFlame','dragonBreath','frictionHeat','heatLeft','phoenix','xW08','reignite','soulFlame','igniteBurst','igniteFusion','meteorFall','meteorSlam','synSolarPillar','fireworkBlade']);
 const isSummonZone=z=>!!(z&&(z.summon||SUMMON_SKILLS.has(z.skill)||(z.source&&/^turret-\d+/.test(z.source))));
 const {DASHERS,SHOOTERS}=require('./bestiary');
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -484,6 +484,10 @@ const methods={
       if (z) {z.x=t.x;z.y=t.y;}
     }
     if (skill==='bladeVeil') sk.veilUntil=now+def('bladeVeil').duration;
+    if (skill==='bloodFuel') {
+      sk.bloodFuelUntil=now+((spec&&spec.duration)||def('bloodFuel').duration);
+      if (own.comboIgniteFuel&&state.igniteUntil>now) this.comboIgniteFuel(ctx);
+    }
     if (skill==='bloodFuel'&&own.bloodFuelOverdrive) {
       if (sk.overdrive) sk.pendingHeal=(sk.pendingHeal||0)+sk.overdrive.spent;
       const dur=(spec&&spec.duration)||def('bloodFuel').duration,buff={dmg:0,steal:0,until:now+dur};
@@ -507,6 +511,10 @@ const methods={
     if (!own.merryGoRound) return own.xQ01?V.xQ01.turns:1;
     const n=Number(burst&&burst.reverseTurns);
     return Number.isInteger(n)?Math.max(V.merryGoRound.turns,Math.min(Math.round(V.merryGoRound.durationMs/60),n)):V.merryGoRound.turns;
+  },
+  comboIgniteFuel(ctx){
+    const v=V.comboIgniteFuel;
+    this.demoBlast(this.addZone(ctx,'comboIgniteFuel',{shape:'circle',at:'self',r:v.radius,power:v.power,status:{burn:[v.burn,v.burnMs]},tag:'igniteFuel'},{aug:true}),ctx.now);
   },
   // 메아리 회전: a ghost repeats the reverse slash at the cast spot, with the slash's own add-ons.
   reverseEchoCast(ctx){
@@ -1006,6 +1014,7 @@ const methods={
     if (own.selfDestruct) this.selfDestruct(player,id,sk,mod,now);
     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
     if (spellId==='ignite'&&own.emberBloom) this.demoBlast(this.addZone(ctx,'emberBloom',{shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'}),now);
+    if (spellId==='ignite'&&own.comboIgniteFuel&&sk.bloodFuelUntil>now) this.comboIgniteFuel(ctx);
     if (own.skillCopy) this.copyLast(player,state,mod,sk,now);
     this.batch27Spell(ctx,spellId,true);
     this.batch29Spell(ctx,spellId);
@@ -1716,7 +1725,7 @@ const methods={
           }
         }
       }
-      if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
+      if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base,z.skill==='freezeWave');
       if (z.reverseEcho&&owner&&e.hp>0) this.reverseEchoHit(z,e,owner,mod,state,now);
       if(z.push&&e.hp>0&&!e.fixed){
         if(sk&&mod&&mod.own.recoilSpin)this.recoilSpin(state,now);const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1;let dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle);const mass=Math.max(.5,e.mass||1);
@@ -1791,7 +1800,7 @@ const methods={
       this.fireZone(blast,owner,now);
     }
   },
-  applyStatus(e,st,now,by,base){
+  applyStatus(e,st,now,by,base,iceRoot=false){
     const boss=e.tier==='boss',slowedBefore=e.skSlowUntil>now;
     const owner=by&&this.playerInfo.get(by),mod=owner&&modifiers(owner.augments);
     const domTier=mod&&mod.synergy&&mod.synergy.dominator||0,ctrl=domTier>=2?(mod.controlScale||1):1;
@@ -1805,7 +1814,14 @@ const methods={
       ccEnd=Math.max(ccEnd,now+dur);
       return dur;
     };
-    if (st.root) {const ms=hard(st.root);if (ms) {e.stunUntil=Math.max(e.stunUntil||0,now+ms);e.rootedBy=by;e.rootedUntil=now+ms;}}
+    if (st.root) {
+      const ms=hard(st.root),until=now+ms;
+      if(ms){
+        e.stunUntil=Math.max(e.stunUntil||0,until);
+        e.rootedBy=by;e.rootedUntil=Math.max(e.rootedUntil||0,until);
+        if(iceRoot)e.iceRootUntil=Math.max(e.iceRootUntil||0,until);
+      }
+    }
     if (st.stun) {const ms=hard(st.stun);if (ms) e.stunUntil=Math.max(e.stunUntil||0,now+ms);}
     if (st.slow) {
       const f=st.slow[0],dur=Math.round(st.slow[1]*ctrl);
@@ -2872,7 +2888,7 @@ const methods={
       const v=V.heavenSmite,t=this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hp-a.hp)[0];
       if (!t) {sk.icd.heavenSmite=now+500;return;}
       const amount=t.tier==='boss'?Math.min(t.hpmax*v.hp,ctx.base*v.bossPower):t.hpmax*v.hp,at=ctxFor({x:t.x,y:t.y});
-      this.addZone(at,'heavenSmite',{shape:'circle',at:'self',r:v.radius,delay:v.delayMs,power:amount/Math.max(1,ctx.base),warn:true,tag:'smite'},{target:t,aug:true});
+      this.addZone(at,'heavenSmite',{shape:'circle',at:'self',r:v.radius,delay:v.delayMs,last:460,power:amount/Math.max(1,ctx.base),warn:true,tag:'smite'},{target:t,aug:true});
     });
     timed('doomRoulette',V.doomRoulette.intervalMs,ctx=>{
       const v=V.doomRoulette;
@@ -3397,7 +3413,7 @@ const methods={
     const kind=m[1],state=castState||this.attackState.get(String(player._id)),sk=state&&state.sk,now=this.lastTime??0,own=mod.own;
     const active=id=>sk&&sk.activeUntil&&now<(sk.activeUntil[id]||0)+500;
     if (kind==='kingsMarch') return own.kingsMarch&&active(kind)?SK_BLADES[kind].power:0;
-    if (kind==='giantBack') return own.xW01&&active('giant')?SK_BLADES[kind].power:0;
+    if (kind==='giantBack') return own.xW01?SK_BLADES[kind].power:0;
     if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?SK_BLADES[kind].power:0;
     if (kind==='rainbow') return own.rainbowKing?SK_BLADES[kind].power:0;
     if (kind==='heart') return own.workshopHeart?SK_BLADES[kind].power*(1+V.workshopHeart.bonus):0;

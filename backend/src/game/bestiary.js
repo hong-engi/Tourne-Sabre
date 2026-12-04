@@ -174,11 +174,20 @@ function keepRange(e,c,want,band=80,strafe=.6){
   const radial=clamp((c.dist-want)/band,-1,1),s=Math.sin(c.now/1500+e.seed)*strafe;
   e.vx=(c.nx*radial-c.ny*s)*c.base;e.vy=(c.ny*radial+c.nx*s)*c.base;
 }
-function aimAt(e,c){e.aimX=c.nx;e.aimY=c.ny;e.facing=Math.atan2(c.ny,c.nx);}
+function aimAt(e,c){
+  e.aimX=c.nx;e.aimY=c.ny;
+  const target=Math.atan2(c.ny,c.nx),current=e.facing??e.angle??target;
+  if (e.variant==='shield'&&c.dt>0) {
+    const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current)),limit=40*Math.PI/180*c.dt;
+    e.facing=current+Math.max(-limit,Math.min(limit,delta));e.shieldAngle=e.facing;
+  } else e.facing=target;
+}
 // Turn toward the target at a limited rate (shellback, magnet golem).
 function turnToward(e,c,rate){
   const want=Math.atan2(c.ny,c.nx),cur=e.facing??want;
-  e.facing=cur+clamp(angleDiff(want,cur),-rate*c.dt,rate*c.dt);
+  const turnRate=e.variant==='shield'?Math.min(rate,40*Math.PI/180):rate;
+  e.facing=cur+clamp(angleDiff(want,cur),-turnRate*c.dt,turnRate*c.dt);
+  if (e.variant==='shield') e.shieldAngle=e.facing;
   e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
 }
 function dmg(A,e,base,now){return A.outgoing(e,base*(e.power||1),now);}
@@ -217,9 +226,11 @@ function slagHitsForge(e,now){
 // Theme monsters added 2026-12-01 (normals for bosses 1, 2, 3, 6, 8 and elites
 // for bosses 1-2). Tests import these instead of repeating the numbers.
 const THEME_TUNING={
+  charger:{windupMs:850,dashLength:286,dashMs:700,recoverMs:1100,staggerRecoverMs:700},
+  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashMs:600,maskDashEveryMs:6500},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
-  lancer:{range:350,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700},
+  lancer:{range:350,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1250},
   pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
   clockhand:{range:240,keep:150,windup:500,active:650,recover:1050,cooldown:1100,r:300,damage:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:750,thrustLength:340,thrustWidth:42,thrustMs:220,thrustDamage:24,thrustRecover:900,
@@ -237,10 +248,10 @@ const THEME_TUNING={
     featherDelay:500,featherSpread:35*DEG,featherSpeed:240,featherHoming:1.8,featherR:9,featherMs:3200,featherDamage:12},
   railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:42,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
   spinner:{swordLen:61,swordWidth:22,swordOffset:54,spin:155*DEG},
-  duelist:{range:400,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
+  duelist:{range:400,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashWindup:550,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
   bladedancer:{spinR:135,spinDamage:16,waveSpeed:480,waveReturnMs:700,waveDamage:15,waveTaken:1.3},
   // One blade, then two when enraged; the slam fan is per blade.
-  swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:60*DEG,spinFast:241*DEG,spinDash:286*DEG,slowMs:3600,fastMs:2800,
+  swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:60*DEG,spinFast:241*DEG,spinDash:286*DEG,slowMs:3600,fastMs:2800,dashWindup:700,
     thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:90*DEG,slamDamage:24,dashLength:500,dashWidth:86,dashSpeed:960,dashMs:520,dashDamage:22,
     waveSpeed:460,waveDamage:18,rushRange:380,rushSpeed:1500,rushCooldown:3200},
 };
@@ -290,7 +301,8 @@ const AI={
       warning.length=launchOffset+T.speed*T.lifeMs/1000;
     } else if (e.phase==='windup'&&now>=e.phaseUntil) {
       A.addShot(e,{kind:'spear',x:e.x+e.aimX*launchOffset,y:e.y+e.aimY*launchOffset,vx:e.aimX*T.speed,vy:e.aimY*T.speed,r:13,damage:dmg(A,e,18,now),until:now+T.lifeMs,pierce:true});
-      phase(e,'recover',850,now);
+      phase(e,'recover',T.unarmedMs,now);
+      e.unarmed=true;e.unarmedUntil=now+T.unarmedMs;
     } else if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+600*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<T.range)) {
       const edge=worldLimit(A.mode)-e.r,curA=Math.atan2(e.y-c.p.y,e.x-c.p.x),radius=Math.max(c.dist,T.keep);
@@ -556,7 +568,7 @@ const AI={
       strike:()=>{for (const off of [-.32,0,.32]) {
         const a=e.facing+off;
         A.addShot(e,{kind:'seed',x:e.x,y:e.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:9,damage:dmg(A,e,14,c.now),until:c.now+1150,unblockable:true,
-          land:{kind:'circle',r:68,arm:700,last:6000,damage:dmg(A,e,14,c.now),once:true,trap:true,noIframes:true,art:'seedTrap'}});
+          land:{kind:'circle',r:68,arm:0,last:6000,damage:dmg(A,e,14,c.now),once:false,tick:true,tickMs:1000,trap:true,noIframes:true,art:'seedTrap'}});
       }}});
     if (e.phase==='hunt') {keepRange(e,c,360,90);aimAt(e,c);} else stop(e);
   },
@@ -795,11 +807,25 @@ const AI={
       const baseA=Math.atan2(e.y-c.p.y,e.x-c.p.x),d=Math.max(180,Math.min(280,c.dist));
       for (const off of [TAU/3,2*TAU/3]) {
         const a=baseA+off;
-        A.spawnPart(e,'decoy',{x:clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},now);
+        const decoy=A.spawnPart(e,'decoy',{x:clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},now);
+        decoy.maskDecoy=true;
       }
     }
-    cycle(A,e,c,{windup:450,recover:700,cooldown:1600,ready:()=>c.dist<460,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+450,until:now+450,damage:0,telegraph:true});},
+    if (e.phase==='hunt'&&decoys.length===2&&now>=(e.maskDashAt||0)) {
+      const group=[e,...decoys],center={x:c.p.x,y:c.p.y};
+      const T=THEME_TUNING.masker;
+      e.maskFlareX=center.x;e.maskFlareY=center.y;e.maskDashWarnUntil=now+T.maskDashWarnMs;e.maskDashUntil=e.maskDashWarnUntil+T.maskDashMs;e.maskDashAt=now+T.maskDashEveryMs;
+      e.maskDashTargets=[];
+      for (const actor of group) {
+        const fromX=actor.x,fromY=actor.y;
+        const x=clamp(2*center.x-fromX,-edgeOf(A,actor.r),edgeOf(A,actor.r));
+        const y=clamp(2*center.y-fromY,-edgeOf(A,actor.r),edgeOf(A,actor.r));
+        e.maskDashTargets.push({id:actor.id,fromX,fromY,x,y});
+      }
+    }
+    const T=THEME_TUNING.masker;
+    cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<460,
+      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});},
       strike:()=>A.addShot(e,{kind:'mud',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:9,damage:dmg(A,e,14,now),until:now+2200})});
     if (e.phase==='hunt') {
       keepRange(e,c,240,80,.7);
@@ -809,16 +835,23 @@ const AI={
       }
       aimAt(e,c);
     } else stop(e);
+    const dashTarget=(e.maskDashTargets||[]).find(target=>target.id===e.id);
+    if (dashTarget&&now<e.maskDashWarnUntil) {e.x=dashTarget.fromX;e.y=dashTarget.fromY;e.vx=0;e.vy=0;e.maskDashRole='core';}
+    else if (dashTarget&&now<e.maskDashUntil) {
+      const left=Math.max(.001,(e.maskDashUntil-now)/1000);
+      e.vx=(dashTarget.x-e.x)/left;e.vy=(dashTarget.y-e.y)/left;e.maskDashRole='core';
+    } else if (dashTarget&&now>=e.maskDashUntil&&e.maskDashRole==='core') {e.x=dashTarget.x;e.y=dashTarget.y;e.vx=0;e.vy=0;e.maskDashRole='';}
   },
   decoy(A,e,c){
     const now=c.now;
+    const T=THEME_TUNING.masker;
     if ((e.maestroPhantom||e.maestroBait)&&now>=e.expireAt){e.hp=0;e.silent=true;return;}
     if (e.maestroPhantom) {stop(e);return;}
     const boss=A.byId(e.parentId);
     if (!boss) return;
     const mates=A.enemies.filter(o=>o.hp>0&&o!==e&&(o.id===boss.id||o.parentId===boss.id));
-    cycle(A,e,c,{windup:450,recover:700,cooldown:1600,ready:()=>c.dist<460,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+450,until:now+450,damage:0,telegraph:true});},
+    cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<460,
+      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});},
       strike:()=>A.addShot(e,{kind:'mud',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:9,damage:dmg(boss?A:A,boss,14,now),until:now+2200})});
     if (e.phase==='hunt') {
       keepRange(e,c,240,80,.7);
@@ -828,6 +861,12 @@ const AI={
       }
       aimAt(e,c);
     } else stop(e);
+    const dashTarget=(boss.maskDashTargets||[]).find(target=>target.id===e.id);
+    if (dashTarget&&now<boss.maskDashWarnUntil) {e.x=dashTarget.fromX;e.y=dashTarget.fromY;e.vx=0;e.vy=0;e.maskDashRole='decoy';}
+    else if (dashTarget&&now<boss.maskDashUntil) {
+      const left=Math.max(.001,(boss.maskDashUntil-now)/1000);
+      e.vx=(dashTarget.x-e.x)/left;e.vy=(dashTarget.y-e.y)/left;e.maskDashRole='decoy';
+    } else if (dashTarget&&now>=boss.maskDashUntil&&e.maskDashRole==='decoy') {e.x=dashTarget.x;e.y=dashTarget.y;e.vx=0;e.vy=0;e.maskDashRole='';}
   },
 
   // 15 Chain warden: plants up to 5 permanent stakes with warning slams, whips chains matching stake count, and slams in an expanding ring.
@@ -1030,14 +1069,14 @@ const AI={
       const tech=(e.pattern=((e.pattern??-1)+1)%3);
       e.tech=tech;aimAt(e,c);e.targetId=String(c.p._id);
       if (tech===0) {
-        phase(e,'windup',550,now);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.slashLength,spread:T.slashSpread,armAt:now+550,until:now+900,damage:dmg(A,e,T.slashDamage,now),sweep:true,redSabre:true});
+        phase(e,'windup',T.dashWindup,now);
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.slashLength,spread:T.slashSpread,armAt:now+T.dashWindup,until:now+T.dashWindup+350,damage:dmg(A,e,T.slashDamage,now),sweep:true,redSabre:true});
       } else if (tech===1) {
-        phase(e,'windup',550,now);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.dashLength,width:T.dashWidth,armAt:now+550,until:now+970,damage:dmg(A,e,T.dashDamage,now),arrow:true,redSabre:true});
+        phase(e,'windup',T.dashWindup,now);
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.dashLength,width:T.dashWidth,armAt:now+T.dashWindup,until:now+T.dashWindup+420,damage:dmg(A,e,T.dashDamage,now),arrow:true,redSabre:true});
       } else {
-        phase(e,'windup',550,now);
-        for (const off of [-22,0,22]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:18,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
+        phase(e,'windup',T.dashWindup,now);
+        for (const off of [-22,0,22]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:18,armAt:now+T.dashWindup,until:now+T.dashWindup,damage:0,telegraph:true,bar:true});
       }
     }
     if (e.phase==='hunt') keepRange(e,c,210,80,.85);else stop(e);
@@ -1210,7 +1249,7 @@ const AI={
           damage:dmg(A,e,T.damage,now),sweep:true,sweepReverse:reverse||undefined,fx:'pendulumAxe'});
         const G=GROUND.pendulumScar,cut=now+T.windup+T.active;
         keepGround(A,e,'pendulumScar',G.cap,now);
-        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing+Math.PI,gapSize:TAU-T.spread,showAt:now+T.windup,born:now+T.windup,
+        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing+Math.PI,gapSize:TAU-T.spread,showAt:cut,born:cut,
           armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'pendulumScar'});
       }});
     if (e.phase==='hunt') {
@@ -1454,8 +1493,8 @@ const AI={
           A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-T.slamFan,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now),style:'saintSlam'});
         } else {
           // Pattern 4: Dash slash with arrow telegraph.
-          phase(e,'dashWindup',700,now);
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.dashLength,width:T.dashWidth,armAt:now+700,until:now+700+T.dashMs,damage:dmg(A,e,T.dashDamage,now),arrow:true});
+          phase(e,'dashWindup',T.dashWindup,now);
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.dashLength,width:T.dashWidth,armAt:now+T.dashWindup,until:now+T.dashWindup+T.dashMs,damage:dmg(A,e,T.dashDamage,now),arrow:true});
         }
       }
       else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'reverseStrike',300,now);}
@@ -1764,7 +1803,7 @@ const AI={
       for(const off of [-40*DEG,0,40*DEG]){
         const a=e.seedHeading+off;
         A.addShot(e,{kind:'seed',x:e.x,y:e.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:9,damage:dmg(A,e,8,now),until:now+1000,swattable:true,
-          land:{kind:'circle',r:68,arm:700,last:7000,damage:dmg(A,e,14,now),once:true,trap:true,hitSlow:{ms:800,factor:0},art:'seedTrap',maxTraps:6}});
+          land:{kind:'circle',r:68,arm:0,last:7000,damage:dmg(A,e,14,now),once:false,tick:true,tickMs:1000,trap:true,hitSlow:{ms:800,factor:0},art:'seedTrap',maxTraps:6}});
       }
     }
     if(e.eggDropAt&&now>=e.eggDropAt){
@@ -2019,7 +2058,10 @@ function onSpawn(A,e,player,now){
 }
 // Damage hooks: return the amount that actually lands.
 function onDamage(A,e,amount,info,now){
-  if (e.type==='decoy'&&!e.maestroBait||e.type==='drum'||e.type==='balloonPart') return 0;
+  if (e.type==='decoy'&&!e.maestroBait||e.type==='drum'||e.type==='balloonPart') {
+    if (e.type==='decoy'&&e.maskDecoy&&amount>0) e.maskMissUntil=now+350;
+    return 0;
+  }
   const broken=e.guardBrokenUntil>now;
   if (e.type==='gatekeeper'&&e.phase==='core') return amount;
   if (e.type==='crab') interruptSuture(A,e,amount,now);

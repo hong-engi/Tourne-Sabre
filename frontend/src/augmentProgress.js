@@ -22,7 +22,7 @@ const serverLabels = {
   doubleOrNothing: value => bonus('검 피해', value),
   bossPunch: stacks,
   eraserSword: count => stackBonus('검 피해', count, V.eraserSword.damage),
-  zigzagRun: count => stackBonus('회피율', count, V.zigzagRun.dodge),
+  zigzagRun: count => stackBonus('주는 피해', count, V.zigzagRun.damage),
   bloodFuelOverdrive: count => stackBonus('주는 피해', count, V.bloodFuelOverdrive.damage),
   parryRage: count => stackBonus('검 피해', count, V.parryRage.damage),
   parryPayback: value => `막아 낸 피해 ${number.format(value)}`,

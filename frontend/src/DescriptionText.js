@@ -30,6 +30,7 @@ const TOKEN_RE = /(\{detail=(?:[^{}]|\{text=[^}]*\})+\}|\(\{[a-zA-Z0-9_]+(?:=[^}
 
 export const ICON_PATHS = {
   atk: { vb: '3 0 10 16', w: 10, h: 16, d: 'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z' },
+  sword: { vb: '1 0 14 16', w: 14, h: 16, d: 'M12 1h2v3h-2zM10 4h2v2h-2zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zM2 12h2v2H2z' },
   damage: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v2H7zM2 2h1v1H2zM13 2h1v1H13zM3 3h1v1H3zM6 3h4v1H6zM12 3h1v1H12zM3 4h10v1H3zM4 5h8v1H4zM2 6h12v1H2zM1 7h14v2H1zM2 9h12v1H2zM4 10h8v1H4zM3 11h10v1H3zM3 12h1v1H3zM6 12h4v1H6zM12 12h1v1H12zM2 13h1v1H2zM7 13h2v2H7zM13 13h1v1H13z' },
   hp: { vb: '1 0 14 16', w: 14, h: 16, d: 'M3 2h3v1H3zM10 2h3v1h-3zM2 3h5v1H2zM9 3h5v1H9zM1 4h14v3H1zM2 7h12v2H2zM3 9h10v1H3zM4 10h8v1H4zM5 11h6v1H5zM6 12h4v1H6zM7 13h2v1H7z' },
   shield: { vb: '2 0 12 16', w: 12, h: 16, d: 'M2 1h12v7H2zM3 8h10v2H3zM4 10h8v2H4zM5 12h6v1H5zM6 13h4v1H6zM7 14h2v1H7z' },
@@ -233,6 +234,10 @@ function installDescTip() {
     tip.style.top = `${top}px`;
   };
   const effectSelector = '[data-effect-detail]';
+  const observer = new MutationObserver(() => {
+    if (target && !target.isConnected) hide();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('mouseover', (e) => {
     if (pinned) return;
     const el = trigger(e.target, '[data-tip]');
@@ -266,6 +271,9 @@ function installDescTip() {
   document.addEventListener('pointerdown', (e) => {
     if (target?.matches(effectSelector) && !target.contains(e.target)) hide();
   });
+  document.addEventListener('touchstart', (e) => {
+    if (target?.matches(effectSelector) && !target.contains(e.target)) hide();
+  }, { passive: true });
   document.addEventListener('scroll', hide, true);
   window.addEventListener('blur', hide);
 }

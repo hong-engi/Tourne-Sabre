@@ -78,7 +78,7 @@ const AUGMENTS = [
   {id:'bloodlust',tree:'storm',name:'피의 갈증',tier:'silver',vals:{spin:.1,durationMs:4000,max:5},description:'{text=적을 처치할 때마다} 4초 동안 검이 {spin=+10%} 빨리 돕니다({text=최대 5회 중첩}).'},
   {id:'knockback',tree:'titan',name:'중량',tier:'gold',vals:{force:600,cooldownMs:2000},description:'검 공격에 맞은 적을 {text=더 세게 밀쳐냅니다}. {text=같은 적에게는 2초마다} 발동합니다.'},
   {id:'tip',tree:'titan',name:'칼끝 일격',tier:'silver',vals:{damage:1.5},description:'{text=칼날 끝부분으로} 적을 맞히면 {sword=×1.5} 피해를 줍니다.'},
-  {id:'vampire',tree:'titan',name:'피의 수확',tier:'silver',stack:true,max:3,vals:{heal:.01},description:'{text=적을 처치할 때마다} {hp=+1%}를 회복합니다.'},
+  {id:'vampire',tree:'titan',name:'피의 수확',tier:'silver',stack:true,max:3,vals:{heal:.005},description:'{text=적을 처치할 때마다} {hp=+0.5%}를 회복합니다.'},
   {id:'doubleEdge',tree:'titan',name:'쌍날검',tier:'silver',vals:{power:.3,size:0.65,orbit:.175},description:'{text=더 작은 검이 하나 더} 돌며 {atk=30%} 피해를 줍니다.'},
   {id:'pursuit',tree:'lance',name:'추격 찌르기',tier:'silver',requires:'thrust',vals:{cooldownCut:.05,durationMs:3000,movement:1.5},description:'\'찌르기\'를 쓰면 {text=3초 동안} {speed=×1.5} 빨라집니다. 찌르기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'pursuitDash',tree:'lance',name:'추격 돌진',tier:'silver',requires:'dash',vals:{cooldownCut:.05,durationMs:3000,movement:1.5},description:'\'돌진 베기\'를 쓰면 {text=3초 동안} {speed=×1.5} 빨라집니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
@@ -496,7 +496,7 @@ const AUGMENTS = [
   {id:'mobileZone',tree:'storm',name:'이동식 장판',tier:'prismatic',vals:{durationCut:.3},description:'내가 만드는 지속 바닥 장판이 제자리에 머물지 않고 나를 따라다닙니다. 대신 장판의 지속시간이 30% 감소합니다.'},
   {id:'zoneDetonate',tree:'titan',name:'장판 폭파',tier:'silver',vals:{power:.5,enemyCdMs:800,minLifeMs:800},description:'내가 깐 지속 장판이 사라질 때 폭발해 위에 있는 적에게 {atk=50%} 피해를 줍니다(적마다 0.8초에 한 번).'},
   {id:'giantPad',tree:'titan',name:'거대화 패드',tier:'silver',vals:{intervalMs:20000,durationMs:5000,size:1.4,padRadius:50,spawnDist:260,padLifeMs:20000,max:1},description:'20초마다 근처에 노란 발판이 생깁니다(최대 1개). {text=밟으면 5초 동안} {text=몸과 검이 1.4배 커집니다}.'},
-  {id:'zigzagRun',tree:'storm',name:'지그재그 달리기',tier:'silver',vals:{minDeg:60,durationMs:2000,dodge:.025,maxStacks:4,stepMs:200,minMove:30},description:'{text=이동 방향을 60도 이상 꺾을 때마다} 2초 동안 회피율이 +2.5% 증가합니다(최대 +10%).'},
+  {id:'zigzagRun',tree:'storm',name:'지그재그 달리기',tier:'silver',vals:{minDeg:60,durationMs:2000,damage:.05,maxStacks:4,stepMs:200,minMove:30},description:'{text=이동 방향을 60도 이상 꺾을 때마다} 2초 동안 주는 피해가 +5% 증가합니다(최대 +20%).'},
   {id:'circleMove',tree:'storm',name:'원형 무빙',tier:'silver',vals:{spin:.05,maxStacks:5,resetMs:3000,flipRad:.8},description:'같은 방향으로 {text=한 바퀴 돌 때마다} 검이 {spin=+5%} 빨리 돕니다(최대 +25%). 반대로 돌거나 3초간 {text=원을 그리지 않으면 초기화됩니다}.'},
   {id:'driftSpark',tree:'storm',name:'드리프트',tier:'gold',vals:{minDeg:90,power:.25,radius:150,intervalMs:900,stepMs:200,minMove:30},description:'이동 방향을 {text=90도 이상 급하게 꺾으면} 그 자리에 {text=불꽃이 튀어} 주변 적에게 {atk=25%} 피해를 줍니다(0.9초마다).'},
   {id:'orbitMove',tree:'storm',name:'회전 이동',tier:'silver',vals:{spin:.075,damage:.075,holdMs:800,minTurnRad:.8},description:'{text=시계 방향으로 원을 그리며 움직이면} 검이 {spin=+7.5%} 빨리 돌고, {text=반시계 방향이면} 검 피해가 {sword=+7.5%} 늘어납니다.'},
@@ -518,7 +518,7 @@ const AUGMENTS = [
   {id:'shieldDump',tree:'resolve',name:'보호막 몰빵',tier:'transcendent',vals:{hpScale:.5,shieldShare:.25,intervalMs:5000,shieldMs:5000},description:'최대 {hp} {text=절반 대신}, {text=5초마다} 원래 최대 {hp=25%} {shield}을 5초 동안 얻습니다.'},
   {id:'skillEchoMark',tree:'skill',name:'스킬 궤적 저장',tier:'prismatic',vals:{delayMs:5000,power:.3,max:4},description:'스킬을 쓰면 시전한 자리에 표식이 남아 {text=5초 뒤 그 스킬을 30% 위력으로 한 번 더 발동합니다}(최대 4개).'},
   {id:'spellSwapper',tree:'skill',name:'실시간 교체',tier:'gold',vals:{intervalMs:30000},description:'30초마다 {text=장착하지 않은 무작위 주문 1개가} {cd} {text=없이 발동합니다}.'},
-  {id:'bossTransform',tree:'titan',name:'보스 변신',tier:'prismatic',vals:{intervalMs:20000,durationMs:8000,size:2,damage:1.75},description:'20초마다 {text=8초 동안 보스처럼 거대해져} 몸과 검이 2배 커지고 {text=주는 피해가} {damage=×1.75}로 늘어납니다.'},
+  {id:'bossTransform',tree:'titan',name:'보스 변신',tier:'prismatic',vals:{intervalMs:20000,durationMs:8000,size:2,damage:1.75},description:'20초마다 {text=8초 동안 보스처럼 거대해져} 몸과 검의 길이·굵기가 2배가 되고 {text=주는 피해가} {damage=×1.75}로 늘어납니다.'},
   {id:'ringMiniGame',tree:'skill',name:'미니 게임',tier:'prismatic',vals:{intervalMs:25000,durationMs:5000,count:3,radius:52,spread:220},description:'25초마다 근처에 빛나는 고리 3개가 5초 동안 나타납니다. {text=모두 지나가면} 모든 스킬과 주문의 남은 {cd} {text=초기화}.'},
   {id:'enemyShrinker',tree:'titan',name:'적 축소기',tier:'prismatic',vals:{durationMs:6000,stepMs:1000,sizeStep:.1,damageStep:.05,maxStacks:5},description:'공격에 맞은 적은 6초간 매초 크기가 10% 줄고 받는 피해가 {def=+5%} 늘어납니다(최대 5회). {text=최대치로 줄어든 일반 적과 부딪히면 즉시 처치합니다}.'},
   {id:'giantGem',tree:'resolve',name:'거대 보석',tier:'silver',vals:{kills:10,windowMs:2000,xpScale:2},description:'2초 안에 일반 적 10명을 처치하면 마지막 처치 위치에 그 적들이 준 경험치의 2배에 해당하는 거대 보석 1개가 추가로 떨어집니다.'},
@@ -562,7 +562,7 @@ const AUGMENTS = [
   {id:'reverseChainReset',tree:'skill',name:'역순 연쇄 초기화',tier:'prismatic',vals:{skills:4},description:'{text=서로 다른 스킬 4개}를 쓰면 네 번째 스킬의 재사용 대기시간이 초기화됩니다.'},
   {id:'eraOfTurret',tree:'titan',name:'포탑의 시대',tier:'prismatic',vals:{intervalMs:15000,durationMs:7000,everyMs:600,power:.43,radius:135},description:'15초마다 내 자리에 {text=미니 검 포탑이 7초 동안 세워져} {text=0.6초마다 주변 적에게} {atk=43%} 피해를 줍니다.'},
   {id:'eraOfBoomerang',tree:'storm',name:'부메랑의 시대',tier:'silver',vals:{intervalMs:5000,power:.4,range:340,speed:760,radius:44,tickMs:80},description:'5초마다 {text=이동 방향으로 미니 부메랑}이 날아가 경로의 적에게 {atk=40%} 피해를 줍니다.'},
-  {id:'eraOfSmite',tree:'storm',name:'벼락의 시대',tier:'prismatic',vals:{charges:5,power:1.5,forks:2,forkPower:.5,forkRadius:220},description:'{text=같은 적을 검으로 5번 맞히면} 벼락이 떨어져 {atk=150%} 피해를 주고, {text=주변 적 2명에게 번져} {atk=50%} 피해를 줍니다.'},
+  {id:'eraOfSmite',tree:'storm',name:'벼락의 시대',tier:'prismatic',vals:{charges:5,windowMs:4000,power:1.5,forks:2,forkPower:.5,forkRadius:220},description:'4초 안에 {text=서로 다른 적 5명을 검으로 맞히면} 마지막 적에게 벼락이 떨어져 {atk=150%} 피해를 주고, 주변 적 2명에게 번져 {atk=50%} 피해를 줍니다.'},
   {id:'eraOfWall',tree:'resolve',name:'검벽의 시대',tier:'gold',vals:{intervalMs:10000,durationMs:2000,power:.23,len:160,off:70,push:480,range:300,awayCos:.5,minSpeed:60},description:'{text=적에게서 멀어지면} {text=등 뒤에 2초 동안 작은 검벽이 세워져} 닿은 적에게 {atk=23%} 피해를 주고 밀쳐냅니다(10초마다).'},
   {id:'eraOfIaido',tree:'lance',name:'발도의 시대',tier:'silver',vals:{intervalMs:5000,power:1.25,len:320,width:95},description:'5초마다 {text=다음 검 적중 시} {text=앞쪽으로 발도 검기가 나가} {atk=125%} 피해를 줍니다.'},
   {id:'eraOfSaw',tree:'storm',name:'톱날의 시대',tier:'prismatic',vals:{intervalMs:10000,durationMs:6000,everyMs:300,power:.25,radius:60,orbit:165,count:2,turnMs:2400},description:'10초마다 {text=내 주위를 크게 도는 톱날 2개}가 6초 동안 생겨 닿은 적에게 0.3초마다 {atk=25%} 피해를 줍니다.'},
@@ -626,7 +626,7 @@ const GAMBLER_HIDDEN_ID = '__gambler_hidden__';
 const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
 // Cards that only made sense with QWER keys or skill charges. Kept for old
 // runs and the Lab, never offered.
-const RETIRED = new Set(['sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep']);
+const RETIRED = new Set(['sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet']);
 AUGMENTS.push(
   {id:'skillSlots6',tree:'skill',name:'여섯 갈래 검술',tier:'prismatic',vals:{cap:6},description:'{text=스킬을 최대 6개까지 얻을 수 있습니다}.'},
   {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'{text=스킬을 최대 8개까지 얻을 수 있습니다}.'},
@@ -719,11 +719,11 @@ function levelRewards(level) {
   return lv;
 }
 function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.floor(Number(bonus)||0));}
-// Skills an augment upgrades: the skill it requires (or both of a combo's).
+// Combo augments require each skill without adding upgrade levels to either.
 const SKILL_UPGRADE_MAX = 5;
 function upgradeTargets(a) {
   if (!a||a.learn) return [];
-  return [].concat(a.requiresAll||a.requires||[]).filter(id=>SKILLS.some(s=>s.id===id));
+  return a.requiresAll?[]:[].concat(a.requires||[]).filter(id=>SKILLS.some(s=>s.id===id));
 }
 function skillUpgrades(owned,id) {
   return (owned||[]).filter(aid=>{const a=AUGMENTS.find(x=>x.id===aid);return a&&upgradeTargets(a).includes(id);}).length;

@@ -1,4 +1,18 @@
 const TAU = Math.PI * 2;
+const DOT_HEALTH_COLORS = {poison:'#bc65ed', burn:'#ff9d47', bleed:'#ff6e86', rot:'#bc65ed', overheat:'#ffbd5e'};
+
+export function dotHealthBands(dots, max, health) {
+  if (!(max > 0) || !(health > 0) || !dots) return [];
+  const bands = [];
+  let edge = health;
+  for (const [kind, damage] of Object.entries(dots)) {
+    if (!(damage > 0) || edge <= 0) continue;
+    const start = Math.max(0, edge - damage / max);
+    bands.push({kind, start, width:edge-start, color:DOT_HEALTH_COLORS[kind]||'#eda5b4'});
+    edge = start;
+  }
+  return bands;
+}
 
 function line(ctx, ...points) {
   ctx.beginPath();
@@ -115,7 +129,7 @@ const GLYPHS = {
 const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
 // slow, root and frozen are drawn on the ground (root and frozen also on the body), not as glyphs.
 const FEET = ['exhaust', 'shrink'];
-const LEFT = ['overheat', 'bleed', 'poison'];
+const LEFT = ['overheat', 'poison'];
 const RIGHT = ['shock', 'stagger'];
 
 function flameTongue(ctx, x, y, width, height, lean) {
@@ -175,7 +189,6 @@ function statusFlags(effects, now, {fieldSlow, ignoreSlow}) {
   return {slow, root, frozen};
 }
 
-// Ground layer under the body: a yellow slow ring, churned soil or a sheet of ice.
 export function drawGroundStatus(ctx, effects, now, time, reduced, {feet, radius, fieldSlow, ignoreSlow}) {
   if (!effects && !fieldSlow) return;
   const {slow, root, frozen} = statusFlags(effects, now, {fieldSlow, ignoreSlow});
@@ -189,14 +202,12 @@ export function drawGroundStatus(ctx, effects, now, time, reduced, {feet, radius
     line(ctx, -rx * .5, -ry * .1, -rx * .2, ry * .25, rx * .05, ry * .05);
     line(ctx, rx * .25, -ry * .35, rx * .45, ry * .1);
   } else if (slow) {
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
-    ctx.fillStyle = 'rgba(255,200,40,.26)'; ctx.fill();
-    ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 1.5; ctx.stroke();
-    // A ring that slowly contracts toward the feet reads as being dragged down.
-    const k = reduced ? .55 : 1 - (time / 1100) % 1;
-    ctx.globalAlpha *= reduced ? .7 : .25 + .6 * (1 - k);
-    ctx.beginPath(); ctx.ellipse(0, 0, rx * (.3 + .6 * k), ry * (.3 + .6 * k), 0, 0, TAU);
-    ctx.strokeStyle = '#ffe58a'; ctx.lineWidth = 1.2; ctx.stroke();
+    const drag = reduced ? .65 : .62 + .12 * Math.sin(time / 480);
+    ctx.scale(drag, 1);
+    patch(ctx, rx, ry, ICE_EDGE, 'rgba(58,76,94,.36)', '#75899f88');
+    ctx.strokeStyle = '#9eb0beaa'; ctx.lineWidth = 1.5;
+    line(ctx, -rx * .94, -ry * .14, -rx * .34, -ry * .2);
+    line(ctx, rx * .13, ry * .19, rx * .8, ry * .22);
   } else {
     patch(ctx, rx, ry, ICE_EDGE.map(k => .9 + (k - .85) * .5), 'rgba(58,44,30,.45)', '#5c7d32');
     ctx.fillStyle = '#7a9a45';
@@ -293,6 +304,17 @@ export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, 
   if (body.frozen) frozenFront(ctx, phase, radius, feet);
   else if (body.root) rootFront(ctx, phase, radius, feet);
   if (has('burn') && !has('overheat')) drawBodyFlames(ctx, radius, time, reduced);
+  if (has('bleed')) {
+    const alpha = ctx.globalAlpha;
+    for (let i = 0; i < 4; i++) {
+      const age = reduced ? .35 + (i % 2) * .25 : (time / 650 + i * .23) % 1;
+      const direction = i < 2 ? -1 : 1;
+      ctx.fillStyle = i % 2 ? '#ff6e79' : '#d63852';
+      ctx.globalAlpha = alpha * Math.sin(age * Math.PI);
+      diamond(ctx, direction * radius * (.48 + age * .65), feet - radius * (.72 + i * .15 - age * age), 2, 2.8);
+    }
+    ctx.globalAlpha = alpha;
+  }
   row(LEFT, -side, 0, 0, 16);
   row(RIGHT, side, 0, 0, 16);
   ctx.restore();

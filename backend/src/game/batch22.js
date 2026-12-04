@@ -141,7 +141,15 @@ const methods={
       }
       if (own.zigzagRun) {
         const v=V.zigzagRun,deg=sampleTurn(m.zig,p,now,v.stepMs,v.minMove);
-        if (deg!==null&&deg>=v.minDeg) sk.dodgeStacks=(sk.dodgeStacks||[]).filter(u=>u>now).concat(now+v.durationMs).slice(-v.maxStacks);
+        if (deg!==null&&deg>=v.minDeg) {
+          sk.zigzagBuffs=(sk.zigzagBuffs||[]).filter(b=>b.until>now);
+          if (sk.zigzagBuffs.length>=v.maxStacks) {
+            const expired=sk.zigzagBuffs.shift();
+            sk.buffs=sk.buffs.filter(b=>b!==expired);
+          }
+          const buff={dmg:v.damage,steal:0,until:now+v.durationMs};
+          sk.buffs.push(buff);sk.zigzagBuffs.push(buff);
+        }
       }
       if (own.driftSpark) {
         const v=V.driftSpark,deg=sampleTurn(m.drift,p,now,v.stepMs,v.minMove);
@@ -263,10 +271,6 @@ const methods={
   batch22Incoming(p,id,sk,mod,amount,now){
     if (!(amount>0)) return false;
     const own=mod.own,spark=()=>this.reward(id).hits.push({id:`dodge-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
-    if (own.zigzagRun&&sk.dodgeStacks) {
-      const n=sk.dodgeStacks.filter(u=>u>now).length;
-      if (n>0&&this.random()<n*V.zigzagRun.dodge) {spark();return true;}
-    }
     if (own.cloneSwap&&sk.clonePts&&sk.clonePts.length&&now-sk.cloneAt<600&&now>=(sk.icd.cloneSwap||0)) {
       const v=V.cloneSwap,safety=c=>this.enemies.reduce((m,e)=>foe(e)?Math.min(m,near(e,c)):m,1e9);
       const c=sk.clonePts.slice().sort((a,b)=>safety(b)-safety(a))[0];

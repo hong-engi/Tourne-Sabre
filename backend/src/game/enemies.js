@@ -1,4 +1,4 @@
-const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE,bowlingBallActive}=require('../../../frontend/src/gameRules');
+const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE,bowlingBallActive}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
@@ -35,7 +35,6 @@ const clampWorld=(v,mode,r=0)=>Math.max(-worldEdge(mode)+r,Math.min(worldEdge(mo
 const STALKER_RANGE=520,STALKER_RAMP_RATE=60,STALKER_MAX_EXTRA=400,STALKER_MAX_SPEED=520;
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
-const CHARGER_RUN_SECONDS=.7;
 // PvE pressure (playtest 2026-12-01: "you can just run away"). Ordinary
 // enemies move REGULAR_PACE times their listed speed, and ones left behind
 // speed up with distance (CATCHUP_FROM -> x CATCHUP_MAX at +CATCHUP_SPAN),
@@ -360,7 +359,7 @@ const SERVER_ONLY=new Set(['waveCast','thrustStart','ventHazard','ventFrom','ven
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
   'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock','infightUntil','infightBy','infightHitAt','bladeDanceAt','bladeDanceUntil',
-  'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil',
+  'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil','maskDashTargets','maskDashAt','maskDashWarnUntil','maskDashUntil',
   'decoyExpireAt','bellExpireAt','blastPoints','drumPoints','patternFireAt','dropPoints','sutureReady','frostTrailAt']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -674,11 +673,14 @@ class EnemyArena {
     const id=String(player._id),debuffs={};
     if (player.poisonUntil>now) debuffs.poison=player.poisonUntil;
     if (player.slowUntil>now&&player.slowFactor<1) debuffs.slow=player.slowUntil;
+    const dotDamage={};
     for (const dot of this.bleeds.values()) {
       if (dot.id!==id||dot.until<=now) continue;
       const kind=dot.source.slice(dot.source.lastIndexOf(':')+1);
       debuffs[kind]=Math.max(debuffs[kind]||0,dot.until);
+      if (dot.nextAt>now&&dot.nextAt<dot.until) dotDamage[kind]=(dotDamage[kind]||0)+dot.damage;
     }
+    if (Object.keys(dotDamage).length) debuffs.dotDamage=dotDamage;
     return Object.keys(debuffs).length?debuffs:undefined;
   }
   stepBleeds(players,now){
@@ -815,7 +817,7 @@ class EnemyArena {
       }
     }
     const strong=spec.tier==='elite'||spec.tier==='boss',power=strong?scale.elitePower:scale.power*REGULAR_DAMAGE;
-    const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*this.enemyHpScale));
+    const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*(spec.tier==='boss'?2:1)*this.enemyHpScale));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
       vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level,this.mode),
@@ -913,11 +915,6 @@ class EnemyArena {
       }
     }
     if (mod) amount=this.batch29PostCrit(e,amount,credit,attacker,mod,info,now);
-    if (info.sweep&&mod?.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=e.hpmax*(mod.own.executionerEye?V.executionerEye.hpBelow:V.guillotine.hpBelow)) {
-      if (mod.own.executionerEye&&e.hp>amount) this.batch33Mark(e,credit,now);
-      amount=Math.max(amount,e.hp);
-    }
-    if (info.sweep&&mod&&mod.own.executionerEye&&e.execMarkBy===credit&&e.execMarkUntil>now&&e.tier!=='boss'&&e.hp<=e.hpmax*V.executionerEye.markHpBelow) {e.execMarkUntil=0;amount=Math.max(amount,e.hp);}
     if (mod&&mod.own.oneShotDuel&&info.sword&&e.tier!=='boss') amount=Math.max(amount,e.hp);
     if (mod&&info.flags?.crit&&mod.own.critJackpot) amount=this.critJackpot(e,amount,credit,now);
     if (mod&&mod.own.delayStamp&&this.stampHit(e,amount,credit,info,now)) return amount;
@@ -925,6 +922,16 @@ class EnemyArena {
     this.hitBy=credit;
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.variant==='shield') amount=this.variantDamage(e,amount,info,now);
+    if (amount>0&&info.flags?.smiteExecute&&e.hp-amount<=e.hpmax*V.smiteExecute.hpBelow) {
+      amount=Math.max(amount,e.hp);
+      info.flags.smiteExecuted=true;
+    }
+    const executeThreshold=e.hpmax*(mod&&mod.own.executionerEye?V.executionerEye.hpBelow:V.guillotine.hpBelow);
+    if (amount>0&&info.sweep&&mod&&mod.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=executeThreshold) {
+      if (mod.own.executionerEye&&e.hp>amount) this.batch33Mark(e,credit,now);
+      amount=Math.max(amount,e.hp);
+    }
+    if (amount>0&&info.sweep&&mod&&mod.own.executionerEye&&e.execMarkBy===credit&&e.execMarkUntil>now&&e.tier!=='boss'&&e.hp<=e.hpmax*V.executionerEye.markHpBelow) {e.execMarkUntil=0;amount=Math.max(amount,e.hp);}
     if (e.type==='stalker'&&amount>0) e.ramp=0;
     if (e.hp-amount<=0&&bestiary.AI[e.type]&&bestiary.onLethal(this,e,amount-e.hp,now)) {
       const r=this.reward(credit);
@@ -1297,7 +1304,7 @@ class EnemyArena {
   }
   combatState(id,lv=1,states=this.attackState) {
     let state=states.get(id);
-    if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,lastHitAt:-Infinity,stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0};states.set(id,state);}
+    if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,lastHitAt:-Infinity,stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,vampireCarry:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0};states.set(id,state);}
     return state;
   }
   // Server half of the D/F spells (barrier lives in progression).
@@ -1332,9 +1339,10 @@ class EnemyArena {
         const low=e=>modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1;
         const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
           .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
-        const own=modifiers(player.augments).own,exec=own.smiteExecute&&!target.tier&&!target.part&&target.hp<=target.hpmax*V.smiteExecute.hpBelow;
-        this.damageEnemy(target,exec?target.hp:Math.round(full*low(target)),id,{flags:{smite:true}},now);
-        if (exec) {
+        const own=modifiers(player.augments).own,execEligible=own.smiteExecute&&!target.tier&&!target.part;
+        const hitInfo={flags:{smite:true,smiteExecute:execEligible}};
+        this.damageEnemy(target,Math.round(full*low(target)),id,hitInfo,now);
+        if (hitInfo.flags.smiteExecuted) {
           const sk=this.sk(this.combatState(id,lv));
           sk.spellRefund=V.smiteExecute.refund;sk.refunds.push({id:'smite',pct:V.smiteExecute.refund});
         }
@@ -1595,17 +1603,22 @@ class EnemyArena {
       } else if (e.parentId&&!TYPES[e.type].unlock) {
         e.vx=0;e.vy=0;
       } else if (e.type === 'charger') {
-        if (e.phase === 'windup' && now >= e.phaseUntil && exhausted) {e.phase='recover';e.phaseUntil=now+700;}
+        const tuning=bestiary.THEME_TUNING.charger;
+        if (e.phase === 'windup' && now >= e.phaseUntil && exhausted) {e.phase='recover';e.phaseUntil=now+tuning.staggerRecoverMs;}
         else if (e.phase === 'windup' && now >= e.phaseUntil) {
-          e.phase = 'charge'; e.phaseUntil = now + CHARGER_RUN_SECONDS*1000;
+          e.phase = 'charge'; e.phaseUntil = now + tuning.dashMs;
           e.chargeElapsed=0;e.chargeFromX=e.x;e.chargeFromY=e.y;
         }
         else if (e.phase === 'recover' && now >= e.phaseUntil) e.phase = 'hunt';
         if (e.phase === 'hunt' && bestiary.reacted(this, e, now, dist < 430)) {
-          e.phase = 'windup'; e.phaseUntil = now + 850; const aim=this.leadAim(e,p,now,.5)||{x:nx,y:ny}; e.aimX = aim.x; e.aimY = aim.y;
+          e.phase = 'windup'; e.phaseUntil = now + tuning.windupMs; const aim=this.leadAim(e,p,now,.5)||{x:nx,y:ny}; e.aimX = aim.x; e.aimY = aim.y;
         }
         if(e.phase==='windup'){
-          const end=chargeDestination(e.x,e.y,e.aimX,e.aimY,this.mode);e.chargeEndX=end.x;e.chargeEndY=end.y;
+          const edge=worldLimit(this.mode)-50,dx=e.aimX,dy=e.aimY;
+          const wallX=dx>0?(edge-e.x)/dx:dx<0?(-edge-e.x)/dx:Infinity;
+          const wallY=dy>0?(edge-e.y)/dy:dy<0?(-edge-e.y)/dy:Infinity;
+          const length=Math.max(0,Math.min(tuning.dashLength,wallX,wallY));
+          e.chargeEndX=e.x+dx*length;e.chargeEndY=e.y+dy*length;
         }
         if(e.phase==='charge'){
           const distance=Math.hypot(e.chargeEndX-e.x,e.chargeEndY-e.y);
@@ -1746,15 +1759,16 @@ class EnemyArena {
       }else if(e.type==='charger'&&e.phase==='charge'){
         if(e.chargeElapsed==null){e.chargeElapsed=0;e.chargeFromX=e.x;e.chargeFromY=e.y;}
         e.chargeElapsed+=dt*slow;
-        const u=Math.min(1,e.chargeElapsed/CHARGER_RUN_SECONDS);
+        const tuning=bestiary.THEME_TUNING.charger,runSeconds=tuning.dashMs/1000;
+        const u=Math.min(1,e.chargeElapsed/runSeconds);
         // Accelerate out of windup, decelerate slightly, then coast into recover.
         const progress=u*u*(2.2-1.2*u);
         const dx=e.chargeEndX-e.chargeFromX,dy=e.chargeEndY-e.chargeFromY;
         e.x=e.chargeFromX+dx*progress;e.y=e.chargeFromY+dy*progress;
-        const rate=(4.4*u-3.6*u*u)/CHARGER_RUN_SECONDS*slow;
+        const rate=(4.4*u-3.6*u*u)/runSeconds*slow;
         e.vx=dx*rate;e.vy=dy*rate;
         if(u>=1){
-          e.x=e.chargeEndX;e.y=e.chargeEndY;e.phase='recover';e.phaseUntil=now+1100;
+          e.x=e.chargeEndX;e.y=e.chargeEndY;e.phase='recover';e.phaseUntil=now+tuning.recoverMs;
           e.pushVx=e.aimX*240*slow;e.pushVy=e.aimY*240*slow;
           e.vx=0;e.vy=0;
         }
@@ -1957,7 +1971,7 @@ class EnemyArena {
           const active=this.hazards.filter(h=>h.sourceId===src.id&&h.art===l.art&&h.until>now);
           if (active.length>=l.maxTraps) active[0].until=0;
         }
-        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,trap:l.trap,root:l.root,noIframes:l.noIframes,effect:l.effect,force:l.force,frost:l.frost,art:l.art,hitSlow:l.hitSlow});
+        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,tick:l.tick,tickMs:l.tickMs,trap:l.trap,root:l.root,noIframes:l.noIframes,effect:l.effect,force:l.force,frost:l.frost,art:l.art,hitSlow:l.hitSlow});
         s.until=0;continue;
       }
       if (s.owner==='enemy') {
@@ -3043,7 +3057,10 @@ class EnemyArena {
       // Self-targeted sustain belongs to the real knight, not an invulnerable copy.
       extra.heal+=turretResults[source].heal||0;
     }
-    const otherHeal=mod.vampireHeal*(player.hpmax||100)*kills+lord+brinkHeal+critHeal;
+    const vampireRaw=mod.vampireHeal*(player.hpmax||100)*kills+(state.vampireCarry||0);
+    const vampireHeal=Math.floor(vampireRaw);
+    state.vampireCarry=vampireRaw-vampireHeal;
+    const otherHeal=vampireHeal+lord+brinkHeal+critHeal;
     const heal=Math.round((otherHeal+breathHeal)*healScale)+extra.heal;
     const healFeedback=mod.breather ? heal : Math.round(otherHeal*healScale)+extra.heal;
     return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
@@ -3260,6 +3277,7 @@ class EnemyArena {
     const row={};
     // false/null read the same as missing on the client, so they are not sent.
     for (const k in e) if (!SERVER_ONLY.has(k)&&e[k]!==false&&e[k]!=null) row[k]=wire(e[k]);
+    if (e.variant==='shield') row.shieldAngle=wire(e.facing??e.angle??e.shieldAngle??0);
     // The charger's endpoint draws the windup arrow and the lane during the dash.
     if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
     if (e.type==='spinner') {const b=spinnerBlade();row.spinBlade=[b.sw_r,b.sw_w,b.sw_h];}
@@ -3283,6 +3301,10 @@ class EnemyArena {
     if (now<(e.commandMarkUntil||0)) row.commandMarked=true;
     const remaining=until=>Math.max(0,Math.round(until-now));
     if (e.infightUntil>now&&!e.tier) row.infightingLeft=remaining(e.infightUntil);
+    if (e.splitChild) {
+      row.splitChild=1;row.splitKickAngle=Math.atan2(e.pushVy||0,e.pushVx||1);
+      if (e.invulnUntil>now) row.splitInvulnLeft=remaining(e.invulnUntil);
+    }
     if (e.type==='bladedancer'&&e.bladeDanceUntil>now) {
       row.bladeDanceLeft=remaining(e.bladeDanceUntil);
       row.bladeDanceAge=Math.max(0,Math.round(now-e.bladeDanceAt));
@@ -3300,6 +3322,24 @@ class EnemyArena {
     else {delete row.riftFromX;delete row.riftFromY;}
     if (e.variant==='golden') row.goldLeft=remaining(e.variantUntil);
     if (e.variant==='shield'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
+    if (e.type==='masker') {
+      row.maskRole='core';row.maskLinkId=e.id;
+      if (Number.isFinite(e.maskFlareX)&&Number.isFinite(e.maskFlareY)) {row.maskFlareX=wire(e.maskFlareX);row.maskFlareY=wire(e.maskFlareY);}
+      if (e.maskDashWarnUntil>now) row.maskDashWarnLeft=remaining(e.maskDashWarnUntil);
+      if (e.maskDashUntil>now) row.maskDashLeft=remaining(e.maskDashUntil);
+      const target=(e.maskDashTargets||[]).find(o=>o.id===e.id);
+      if (target) {row.maskDashToX=wire(target.x);row.maskDashToY=wire(target.y);}
+    }
+    if (e.type==='decoy'&&e.maskDecoy) {
+      row.maskRole='decoy';row.maskLinkId=e.parentId;
+      const parent=this.byId(e.parentId);
+      if (parent&&Number.isFinite(parent.maskFlareX)&&Number.isFinite(parent.maskFlareY)) {row.maskFlareX=wire(parent.maskFlareX);row.maskFlareY=wire(parent.maskFlareY);}
+      if (e.maskMissUntil>now) row.maskMissLeft=remaining(e.maskMissUntil);
+      if (parent&&parent.maskDashWarnUntil>now) row.maskDashWarnLeft=remaining(parent.maskDashWarnUntil);
+      if (parent&&parent.maskDashUntil>now) row.maskDashLeft=remaining(parent.maskDashUntil);
+      const target=parent&&(parent.maskDashTargets||[]).find(o=>o.id===e.id);
+      if (target) {row.maskDashToX=wire(target.x);row.maskDashToY=wire(target.y);}
+    }
     const debuffs={};
     const active=(kind,...untils)=>{
       const until=Math.max(0,...untils.map(t=>t||0));
@@ -3310,7 +3350,7 @@ class EnemyArena {
     active('confusion',e.confuseUntil);
     active('fear',e.fearUntil);
     active('root',e.rootedUntil);
-    active('frozen',e.frozenUntil);
+    active('frozen',e.frozenUntil,e.iceRootUntil);
     active('slow',e.skSlow<1?e.skSlowUntil:0,e.fieldSlowed?now+150:0,e.overheated?e.burnUntil:0);
     active('exhaust',e.exhaustUntil);
     active('burn',e.burnUntil,e.tamedBurnUntil);
@@ -3321,6 +3361,14 @@ class EnemyArena {
     active('shrink',e.shrinkUntil,e.anomalyShrinkUntil);
     active('silence',e.silenceCd);
     active('redirect',e.stolenUntil);
+    if (e.burnUntil>now&&e.burnTick>now&&e.burnTick<e.burnUntil) debuffs.dotDamage={burn:e.burnDamage};
+    if (e.bleeds&&e.bleeds.length) {
+      for (const bleed of e.bleeds) if (bleed.until>now&&bleed.nextTick>now&&bleed.nextTick<bleed.until) {
+        debuffs.dotDamage=debuffs.dotDamage||{};debuffs.dotDamage.bleed=(debuffs.dotDamage.bleed||0)+bleed.dmg;
+      }
+    } else if (e.bleedUntil>now&&(e.bleedTick||0)>now&&(e.bleedTick||0)<e.bleedUntil) {
+      debuffs.dotDamage=debuffs.dotDamage||{};debuffs.dotDamage.bleed=(debuffs.dotDamage.bleed||0)+e.bleedDamage;
+    }
     if (Object.keys(debuffs).length) row.debuffs=debuffs;
     const staggerStarts=[];
     if(e.guardBrokenUntil>now&&Number.isFinite(e.guardBrokenAt))staggerStarts.push(e.guardBrokenAt);

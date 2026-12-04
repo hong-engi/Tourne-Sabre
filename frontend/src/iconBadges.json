@@ -99,11 +99,13 @@
     ]
   },
   "sword": {
-    "base": "atk",
+    "base": "sword",
+    "cut": "M12 1h2v2H12zM13 3h1v1H13zM10 4h1v2H10zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zM2 12h2v2H2z",
+    "color": "#ff4b4b",
     "layers": [
       {
-        "fill": "#ffe3dc",
-        "d": "M8 0h2v1H8zM9 1h3v1H9zM10 2h3v1H10zM11 3h3v1H11zM12 4h2v1H12zM12 5h3v1H12zM13 6h2v2H13zM14 8h1v3H14z"
+        "fill": "#ff4b4b",
+        "d": "M9 1h2v1H9zM10 2h2v1H10zM11 3h2v3H11zM11 6h3v4H11zM3 10h1v1H3zM10 10h4v1H10zM4 11h1v1H4zM8 11h5v1H8zM4 12h8v1H4zM6 13h3v1H6z"
       }
     ]
   },

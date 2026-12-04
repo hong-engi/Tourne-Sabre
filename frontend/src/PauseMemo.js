@@ -33,6 +33,7 @@ export default function PauseMemo({onSave, onClose, listen = false, context}) {
   const finishTimer = useRef(null);
   const finishMemo = useRef(null);
   const saving = useRef(false);
+  const recognizedResults = useRef(new Set());
   const latest = useRef({text: '', interim: ''});
   latest.current = {text, interim};
   const Recognition = speechRecognitionClass();
@@ -49,6 +50,7 @@ export default function PauseMemo({onSave, onClose, listen = false, context}) {
 
   const startVoice = useCallback(() => {
     if (!Recognition || recRef.current) return;
+    recognizedResults.current.clear();
     const rec = new Recognition();
     rec.lang = 'ko-KR';
     rec.continuous = true;
@@ -57,7 +59,12 @@ export default function PauseMemo({onSave, onClose, listen = false, context}) {
       let finalText = '', pending = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const r = event.results[i];
-        if (r.isFinal) finalText += r[0].transcript; else pending += r[0].transcript;
+        if (r.isFinal) {
+          if (!recognizedResults.current.has(i)) {
+            recognizedResults.current.add(i);
+            finalText += r[0].transcript;
+          }
+        } else pending += r[0].transcript;
       }
       if (finalText) {
         usedVoice.current = true;
@@ -79,6 +86,7 @@ export default function PauseMemo({onSave, onClose, listen = false, context}) {
     // Chrome ends a session after silence; keep listening until stopped.
     rec.onend = () => {
       if (recRef.current !== rec) return;
+      recognizedResults.current.clear();
       try { rec.start(); } catch (err) { recRef.current = null; setListening(false); }
     };
     recRef.current = rec;
@@ -157,13 +165,14 @@ export default function PauseMemo({onSave, onClose, listen = false, context}) {
         className="pause-memo-text"
         aria-label="플레이테스트 메모"
         placeholder="예: 3분쯤 돌진병이 한꺼번에 몰려서 피할 틈이 없음"
-        value={interim ? `${text}${text && !/\s$/.test(text) ? ' ' : ''}${interim}` : text}
-        onChange={e => { clearFinish(); setInterim(''); setText(e.target.value); }}
+        value={text}
+        onChange={e => { clearFinish(); setText(e.target.value); }}
         onKeyDown={e => {
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); }
         }}
         rows={4}
       />
+      {interim && <p className="pause-memo-hint" aria-hidden="true">{interim}</p>}
       <div className="pause-memo-actions">
         {Recognition ? (
           <button ref={micRef} type="button" className={`mode-switch-btn pause-memo-mic${listening ? ' listening' : ''}`} aria-pressed={listening} onClick={() => (listening ? stopVoice() : startVoice())}>

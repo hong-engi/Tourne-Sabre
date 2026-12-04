@@ -8,7 +8,7 @@ const readers = {
     ? V.doubleOrNothing.bustDamage - 1 : (sk.donWins || 0) * V.doubleOrNothing.damageStep,
   bossPunch: ({sk}) => sk.punch || 0,
   eraserSword: ({sk, now}) => liveCount(sk.erase, now),
-  zigzagRun: ({sk, now}) => liveCount(sk.dodgeStacks, now),
+  zigzagRun: ({sk, now}) => sk.zigzagBuffs?.filter(buff => buff.until > now).length || 0,
   bloodFuelOverdrive: ({sk, now}) => sk.overdrive?.until > now ? sk.overdrive.stacks : 0,
   parryRage: ({sk, now}) => sk.parryRageUntil > now ? sk.parryRage : 0,
   parryPayback: ({sk}) => sk.parrySaved || 0,

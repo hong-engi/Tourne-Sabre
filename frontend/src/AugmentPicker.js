@@ -271,6 +271,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
   const syns=synergiesFor(augment.id);
   const max=stackMax(augment),ability=abilities.get(acquisition);
   const skillIds=ability?[ability.id]:cardSkills(augment);
+  const comboPrerequisites=!ability&&augment.requiresAll?.length===2&&skillIds.length===2;
   const clickable=!!onClick;
   const hasDetails=hasDescriptionDetails(augment.description);
   const synCounts=counts||synergyCounts(owned);
@@ -323,16 +324,16 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
       <FitName>{augment.learn?`${augment.name} 습득`:augment.name}</FitName>
     </span>}
     {!ability&&skillIds.length>0&&<span className="augment-card-skill-row">
-      <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map(id=>{
-        const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability;
+      <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map((id,index)=>{
+        const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability&&!comboPrerequisites;
         const used=showPips?rules.skillUpgrades(owned,id):0;
-        return <span key={id} className="augment-skill-mark"
+        return <React.Fragment key={id}>{comboPrerequisites&&index>0&&<span className="augment-skill-combo-times" aria-hidden="true">×</span>}<span className="augment-skill-mark"
           onMouseEnter={e=>hoverSkill(id,e)}
           onMouseLeave={()=>onSkillLeave?.()}
           onClick={e=>triggerSkill(id,e)}>
           <span className={`augment-skill-frame${showPips&&used+1>=rules.SKILL_UPGRADE_MAX?' augment-skill-frame-master-next':''}`}><SkillIcon id={id}/></span>
           {showPips&&<SkillStars used={used} next/>}
-        </span>;
+        </span></React.Fragment>;
       })}</span>
     </span>}
     {triggers.length>0&&<span className="augment-card-triggers">
@@ -400,7 +401,7 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
   return <section className="augment-owned-list augment-owned-full" aria-label="보유 증강">
     <SynergyBar owned={owned}/>
     <div className="augment-owned-trees">
-      {groups.map(g=><div key={g.id} className="augment-tree-col" style={{'--tree-color':g.color}}>
+      {groups.map(g=><div key={g.id} className={`augment-tree-col${g.id==='common'?' augment-tree-common':''}`} style={{'--tree-color':g.color}}>
         <h3>{g.name}</h3>
         <ul>{g.items.map(a=>{
           const syns=synergiesFor(a.id);

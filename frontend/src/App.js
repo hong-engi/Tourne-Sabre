@@ -22,6 +22,7 @@ import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
 import {GAME_VERSION} from './version';
+import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 
@@ -156,6 +157,8 @@ export default function App() {
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
   const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen} = getHudDerived(hud);
+  const hpFraction=hud?Math.max(0,Math.min(1,hud.hp/Math.max(1,hud.hpmax))):0;
+  const dotBands=dotHealthBands(hud?.dotDamage,hud?.hpmax,hpFraction);
   // Augments granted by another augment (hud.lastAugmentGrant): reveal them once; a grant older than the first sync is ignored.
   const [grantSeen, setGrantSeen] = useState(undefined);
   const grantAt = hud?.lastAugmentGrant?.at;
@@ -176,10 +179,10 @@ export default function App() {
   const menuBlocked = pauseMenuOpen || !!memo || tutorialComplete;
   const pauseDisabled = menuBlocked || augmentOpen;
 
-  const openMemo = useCallback(listen => {
-    const context = {screen: augmentOpen ? 'augment' : 'play', screenshot: captureScreenshot() || undefined};
+  const openMemo = useCallback((listen, fromPause = false) => {
+    const context = {screen: augmentOpen ? 'augment' : fromPause ? 'pause' : 'play', screenshot: captureScreenshot() || undefined};
     if (augmentOpen && hud?.augmentOffer) context.offer = hud.augmentOffer.options;
-    const pausesRun = !augmentOpen;
+    const pausesRun = !augmentOpen && !fromPause;
     setMemo({listen, pausesRun, context});
     if (pausesRun) setManualPause(true);
   }, [augmentOpen, hud]);
@@ -204,6 +207,8 @@ export default function App() {
     setPauseMenuOpen(true);
     setManualPause(true);
   }, [pauseDisabled]);
+
+  const openPauseMemo = useCallback(() => openMemo(true, true), [openMemo]);
 
   const quitGame = useCallback(() => {
     if (typeof quitRun === 'function') quitRun();
@@ -335,7 +340,11 @@ export default function App() {
         {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
         <div className="vitals">
           <div className="vital-bar health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
-            <span className="health-fill" style={{width:`${Math.max(0,Math.min(100,(hud.hp/Math.max(1,hud.hpmax))*100))}%`}}/>
+            <span className="health-layers" style={{'--health-fraction':hpFraction}} aria-hidden="true">
+              <span className="health-loss"/>
+              <span className="health-fill"/>
+              {dotBands.map(({kind,start,width,color})=><span key={kind} className="health-dot" style={{left:`${start*100}%`,width:`${width*100}%`,backgroundColor:color}}/>)}
+            </span>
             <span className="vital-text"><span>체력</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)}</span></span>
           </div>
           <div className="vital-bar experience-track" role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
@@ -351,7 +360,7 @@ export default function App() {
     </AugmentPicker>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} busy={tutorialBusy} error={tutorialError}/>}
     {active && hud && pauseMenuOpen && (
-      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame}
+      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED?openPauseMemo:undefined} memoOpen={!!memo}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}>
         {hud.slowFrames && !lowSpec && !dismissed.includes('lowSpec') && <ModeRecommendation kind="lowSpec"

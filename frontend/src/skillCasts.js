@@ -266,8 +266,7 @@ export function bookBlades(player,now,dt,blades){
         ...(kind==='heart'?{born:o.born,until:o.until,duration:o.duration||3000,doll:true}:{})});
     }
   }
-  // X-W01: a 70%-length back blade while giant.
-  if(mod.own.xW01&&now<(s.until.giant||0))blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:15+player.sw_h*V.xW01.offset,sw_w:player.sw_w,sw_h:player.sw_h*V.xW01.length,power:V.xW01.power});
+  if(mod.own.xW01)blades.push({blade:'sk-giantBack-0',sw_angle:player.sw_angle+Math.PI,sw_r:15+player.sw_h*V.xW01.offset,sw_w:player.sw_w,sw_h:player.sw_h*V.xW01.length,power:V.xW01.power});
   if(b.giantRainbowUntil>now)blades.push({blade:'sk-giantRainbow-0',sw_angle:(player.sw_angle+Math.PI)%(Math.PI*2),sw_r:15+player.sw_h*1.5,sw_w:player.sw_w*1.4,sw_h:player.sw_h*3,power:V.rainbowKing.giantPower,rainbow:true});
 }
 // Server answers to an attack request.
