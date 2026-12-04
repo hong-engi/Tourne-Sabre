@@ -1150,6 +1150,7 @@ gatekeeperCrack은 현재 사각 조각과 선·마름모를 반복합니다. �
 | [357-rps-hammer-impact](http://127.0.0.1:3003/#357-rps-hammer-impact) | 가위바위보 검 망치 타격 | 64×64 · 4, 1회 | 메모 "망치 타격감이 없다", 크기·기절·밀치기는 코드에서 강화 |
 | [358-augment-hud-golden-age](http://127.0.0.1:3003/#358-augment-hud-golden-age) | 황금의 시대 HUD 아이콘 | 32×32 · 1 | 새 초월 증강 |
 | [359-augment-hud-anomaly-devour](http://127.0.0.1:3003/#359-augment-hud-anomaly-devour) | 변칙 포식 HUD 아이콘 | 32×32 · 1 | 새 초월 증강 |
+| [360-rps-greatsword-redesign](http://127.0.0.1:3003/#360-rps-greatsword-redesign) | 가위바위보 검 대검(무기) | 32×128 · 1 | 메모 "너무 대충 생겼다": 48px 대검을 2배로 키워 뭉개짐 |
 
 재사용 판단: 사마귀 낫잡이의 낫은 기존 `effects/sickle.png`를 손 위치에 맞춰 옮겨 해결했고, 둔화 트레일·악단장 환영 연결선·인형 반경은 코드 그리기로 처리해 새 그림이 필요 없습니다.
 
