@@ -254,8 +254,9 @@ function bladePoses(player,arena,now) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*(kind==='storm'&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
+    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*((kind==='storm'||local==='main')&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
     if (blade==='boomerang'&&Number.isSafeInteger(q.turn)) pose.turn=q.turn;
+    if (Number.isSafeInteger(q.twinToken)) pose.twinToken=q.twinToken;
     if (blade==='boomerang'&&(q.phase==='back'||q.phase==='pp')) pose.phase=q.phase;
     if (blade==='boomerang'&&q.phase==='pp'&&(mod.own.boomerangPingPong||mod.own.ricochetBoomerang)) {
       const ppPow=Math.max(mod.own.boomerangPingPong?V.boomerangPingPong.power:0,mod.own.ricochetBoomerang?V.ricochetBoomerang.power:0);
@@ -268,7 +269,7 @@ function bladePoses(player,arena,now) {
       pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
-      for(const k of ['heavy','outer','edge','voidReady','fixed','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff','bloodMax','silentStorm','whirlLast'])if(q.skillState[k]===true)pose.skillState[k]=true;
+      for(const k of ['heavy','outer','edge','voidReady','fixed','counter','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff','bloodMax','silentStorm','whirlLast'])if(q.skillState[k]===true)pose.skillState[k]=true;
       for(const k of ['halfToken','voidToken','rev','rps','sonicToken','typhoonToken'])if(Number.isSafeInteger(q.skillState[k])&&q.skillState[k]>=0)pose.skillState[k]=q.skillState[k];
       if(Number.isFinite(q.skillState.rubber))pose.skillState.rubber=Math.max(0,Math.min(1,q.skillState.rubber));
       if(q.skillState.reflux==='back'||q.skillState.reflux==='fwd')pose.skillState.reflux=q.skillState.reflux;
@@ -2377,9 +2378,9 @@ class EnemyArena {
       }
       if (caster&&main&&mod.own.rpsSword&&Number.isSafeInteger(skill.rps)) factor*=V.rpsSword.damage*(skill.rps===2?V.rpsSword.daggerPower:1);
       if (caster&&main&&mod.own.zeroGravitySpin) factor*=1+V.zeroGravitySpin.damage;
-      if (caster&&main&&mod.own.boomerangMain&&skill.mainThrow===true) factor*=V.boomerangMain.power;
+      if (coreBlade&&mod.own.boomerangMain&&skill.mainThrow===true) factor*=V.boomerangMain.power;
       if (tip&&caster&&mod.own.whipBlade&&skill.whip===true) factor*=1+V.whipBlade.tipDamage;
-      if (caster&&mod.own.fanSpread) factor*=V.fanSpread.power;
+      if (coreBlade&&(main||pose.x==null)&&mod.own.fanSpread) factor*=V.fanSpread.power;
       if (!caster&&mod.own.shurikenForm&&/^storm-\d+$/.test(local)) factor*=V.shurikenForm.power;
       if (caster&&mod.own.spiralDrill&&skill.drill===true) factor*=V.spiralDrill.power;
       if (caster&&mod.own.orbitMove&&skill.ccwDmg===true) factor*=1+V.orbitMove.damage;
@@ -2394,7 +2395,6 @@ class EnemyArena {
         factor*=1+V.glassSword.damage+(now>=until&&now<until+V.glassSword.reformMs?V.glassSword.reform:0);
       }
       if (sword&&mod.own.bossTransform&&now<(ownerState.sk&&ownerState.sk.bossFormUntil||0)) factor*=V.bossTransform.damage;
-      if (sword&&mod.own.vitalSplit&&(player.hp>=player.hpmax*V.vitalSplit.hpSplit)!==!!main) factor*=V.vitalSplit.damage;
       if (sword&&mod.own.reverseEdgeBlade) factor*=inner?V.reverseEdgeBlade.innerScale:V.reverseEdgeBlade.outerScale;
       if (sword&&mod.bladeEdgeScale>1) factor*=mod.bladeEdgeScale;
       if (inner&&mod.own.closeCombat) factor*=V.closeCombat.scale;
@@ -2420,7 +2420,7 @@ class EnemyArena {
       if (caster&&skill.reflux==='back') factor*=V.refluxBlade.power;
       if (solid&&mod.own.vacuumSpin&&e.vacuumBy===id&&e.vacuumUntil>now) factor*=V.vacuumSpin.damage;
       if (solid&&mod.own.centripetal&&e.pulledBy===id&&now-e.pulledAt<3000) {factor*=1+V.centripetal.damage;e.pulledBy=null;}
-      if (blade==='twin' && mod.own.xR01) {
+      if (mod.own.xR01 && skill.twin===true && skill.counter===true && (blade==='twin'||blade.startsWith('storm-'))) {
         if (pose.twinToken!==state.twinToken) {state.twinToken=pose.twinToken;state.twinFirst=new Set();}
         if (!state.twinFirst.has(e.id)) {state.twinFirst.add(e.id);factor*=V.xR01.firstHit;}
       }
@@ -2443,7 +2443,7 @@ class EnemyArena {
       if (revCrit) critChance=Math.max(critChance,1);
       const guaranteed=sword&&mod.own.decisiveHit&&(ownerState.decisiveHits||0)>=V.decisiveHit.hits;
       const chase=sword&&mod.own.relentless&&hitTarget.hp>=hitTarget.hpmax;
-      const satellite=sword&&!caster&&/^(storm-\d+|twin|sk-scabbard-0)$/.test(local)&&mod.own.resonanceSatellite;
+      const satellite=sword&&/^(main|storm-\d+|twin|sk-scabbard-0)$/.test(local)&&mod.own.resonanceSatellite;
       const resonance=ownerState.resonance;
       const resonant=satellite&&resonance&&now<resonance.until&&!resonance.used.has(local);
       if (resonant) resonance.used.add(local);
@@ -2465,7 +2465,8 @@ class EnemyArena {
         superHit=!!(mod.own.superCrit&&this.random()<V.superCrit.chance);
         if (superHit) superMult=V.superCrit.damage;
         factor*=(mod.critDamage+excessCrit*(.5+(mod.own.overCrit?V.overCrit.damage:0))+(satellite?V.resonanceSatellite.critDamage:0)+(revCrit?V.reverseCrit.critDamage:0))*synFocus*superMult;
-        if (caster&&mod.own.resonanceSatellite) ownerState.resonance={until:now+V.resonanceSatellite.windowMs,used:new Set()};
+        // A resonant crit never opens a new window, or the blades would keep guaranteeing each other.
+        if (satellite&&!resonant) ownerState.resonance={until:now+V.resonanceSatellite.windowMs,used:new Set([local])};
         if (mod.own.weakSpot) e.exposedUntil=now+V.weakSpot.exposedMs*superMult;
       }
       const isExtraBlade=sword&&!main&&!blade.includes('/')&&!/^(turret|clone|orb)-/.test(blade)&&!local.startsWith('sk-heart-');

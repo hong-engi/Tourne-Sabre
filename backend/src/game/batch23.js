@@ -6,11 +6,11 @@ const SKILL_IDS=new Set(rules.SKILLS.map(s=>s.id));
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
 
 const methods={
-  // 그림자 쌍검: a main-blade hit arms the enemy; the twin blade landing inside the window crits for sure and is consumed.
+  // 그림자 쌍검: a hit by any other of the player's blades arms the enemy; the twin blade landing inside the window crits for sure and is consumed.
   batch23Shadow(e,blade,id,mod,skill,now){
     if (!mod.own.shadowTwinBlade||skill.twin!==true) return false;
     const marks=e.shadowAt||(e.shadowAt={});
-    if (blade==='main') {marks[id]=now;return false;}
+    if (blade!=='twin'&&!blade.includes('/')&&!/^(turret|clone|orb)-/.test(blade)) {marks[id]=now;return false;}
     if (blade!=='twin'||now-(marks[id]??-1e9)>V.shadowTwinBlade.windowMs) return false;
     delete marks[id];
     return true;

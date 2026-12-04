@@ -606,7 +606,7 @@ const methods={
   },
   bladeHooks(e,blade,main,id,mod,state,base,now,hit){
     const own=mod.own,sk=this.sk(state);
-    this.batch19Blade(e,blade,main,id,mod,base,now);
+    this.batch19Blade(e,blade,main,id,mod,base,now,hit);
     this.batch20Blade(e,blade,main,id,mod,now);
     this.batch21Blade(e,blade,id,mod,now,hit);
     this.batch23Blade(e,blade,id,mod,state,now,hit);
@@ -631,9 +631,10 @@ const methods={
         });
       }
     }
-    if (own.reverseTwin&&(main||/^sk-reverseTwin-\d+$/.test(blade))) {
+    const revTwin=/^sk-reverseTwin-\d+$/.test(blade);
+    if (own.reverseTwin&&(revTwin||main||/^(storm-\d+|twin)$/.test(blade))) {
       const v=V.reverseTwin,t=e.revHit||(e.revHit={});
-      t[main?'main':'twin']=now;
+      t[revTwin?'twin':'main']=now;
       if (t.main&&t.twin&&Math.abs(t.main-t.twin)<=v.crossWindowMs&&now>=(t.crossAt||0)) {
         t.crossAt=now+v.crossIntervalMs;
         this.damageEnemy(e,Math.max(1,Math.round(base*v.crossPower)),id,{flags:{aug:'reverseTwin',shock:true,fromX:e.x,fromY:e.y}},now);
@@ -2066,7 +2067,7 @@ const methods={
     }
     if (own.tipFishing&&ctx.main&&ctx.tip&&!e.tier&&!e.part) this.hookEnemy(e,sk,now);
     if (own.dashMark&&ctx.sword) this.dashMarkHit(e,id,ctx,now);
-    if ((own.hammerThrow||own.yoyoEnemy)&&ctx.main&&ctx.sword&&!e.tier&&!e.part) this.toyCatch(e,player,id,sk,mod,now);
+    if ((own.hammerThrow||own.yoyoEnemy)&&ctx.sword&&!e.tier&&!e.part) this.toyCatch(e,player,id,sk,mod,now);
     if (own.resonanceBell&&ctx.sword) {
       sk.bellHits=(sk.bellHits||0)+1;
       if (sk.bellHits>=V.resonanceBell.hits&&this.icd(sk,'bell',V.resonanceBell.icdMs,now)) {sk.bellHits=0;this.bellRing(player,id,now);}
@@ -3325,7 +3326,7 @@ const methods={
     if (kind==='twinTurret') return own.comboTwinTurret?V.comboTwinTurret.power:0;
     if (kind==='miniMe') return own.miniMe?V.miniMe.power:0;
     if (kind==='chaosTwin') return own.chaosBlade&&sk&&sk.chaosMode===1&&now<(sk.chaosUntil||0)+500?V.chaosBlade.twinPower:0;
-    if (kind==='fanSpread') return own.fanSpread&&slot<V.fanSpread.count-1?V.fanSpread.power:0;
+    if (kind==='fanSpread') return own.fanSpread&&slot<(V.fanSpread.count-1)*(2+mod.extraBlades)?V.fanSpread.power:0;
     if (kind==='holyCross') return own.crossHolyBlades&&slot<V.crossHolyBlades.count?V.crossHolyBlades.power:0;
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;
     if (kind==='cloneMaster') return own.cloneMastery&&slot<V.cloneMastery.max?V.cloneMastery.power:0;

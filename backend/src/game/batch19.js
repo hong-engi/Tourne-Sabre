@@ -127,12 +127,12 @@ const methods={
       sk.flags.glassHits=sk.glassHits;
     }
   },
-  // Cross-hit between the body sword and a satellite sword; called for every landed blade hit.
-  batch19Blade(e,blade,main,id,mod,base,now){
-    if (!mod.own.scissorCut||!(main||/^storm-\d+$/.test(blade))) return;
-    const v=V.scissorCut,t=e.scissorHit||(e.scissorHit={});
-    t[main?'main':'twin']=now;
-    if (t.main&&t.twin&&Math.abs(t.main-t.twin)<=v.windowMs&&now>=(t.crossAt||0)) {
+  // Cross-hit between a forward-spinning and a counter-spinning ring blade; called for every landed blade hit.
+  batch19Blade(e,blade,main,id,mod,base,now,hit){
+    if (!mod.own.scissorCut||!(main||/^(storm-\d+|twin)$/.test(blade))) return;
+    const v=V.scissorCut,t=e.scissorHit||(e.scissorHit={}),ss=hit&&hit.pose&&hit.pose.skillState;
+    t[ss&&ss.counter===true?'rev':'fwd']=now;
+    if (t.fwd&&t.rev&&Math.abs(t.fwd-t.rev)<=v.windowMs&&now>=(t.crossAt||0)) {
       t.crossAt=now+v.cooldownMs;
       this.damageEnemy(e,Math.max(1,Math.round(base*v.damage)),id,{flags:{aug:'scissorCut',shock:true,fromX:e.x,fromY:e.y}},now);
     }
