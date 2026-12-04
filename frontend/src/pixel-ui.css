@@ -181,10 +181,17 @@ h1 em { font-style: normal; }
   width: 8px; height: 8px; transform: rotate(45deg);
   background: #101d23; border-bottom: 1px solid #6b8b78; border-left: 1px solid #6b8b78;
 }
-.run-tutorial-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #d0e8af; }
-.run-tutorial-progress { color: #b7d993; font-variant-numeric: tabular-nums; }
+.run-tutorial-heading { color: #d0e8af; }
 .run-tutorial p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .run-tutorial p strong { color: #f4dc9b; }
+.tutorial-typed-char, .tutorial-typed-end {
+  animation: tutorial-type-in 1ms step-end var(--tutorial-typing-delay) both;
+}
+.tutorial-typed-end { position: absolute; }
+@keyframes tutorial-type-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-typed-char, .tutorial-typed-end { animation-delay: 0s; }
+}
 .tutorial-tiers { display: grid; gap: 3px; margin: 8px 0; }
 .tutorial-tiers div { display: grid; grid-template-columns: 4em 1fr; gap: 6px; }
 .tutorial-tiers dd { margin: 0; }

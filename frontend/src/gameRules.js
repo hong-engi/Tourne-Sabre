@@ -947,10 +947,12 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss};
 }
 
+const TUTORIAL_ACQUISITIONS={cyclone:'reverse',igniteSpread:'ignite'};
+
 function tutorialOffer(owned,loadout,requiredPick,level,pity,random=Math.random) {
   const card=AUGMENTS.find(a=>a.id===requiredPick);
   if (!card) return null;
-  const requiredAbility=card.id==='igniteSpread'?'ignite':card.learn;
+  const requiredAbility=TUTORIAL_ACQUISITIONS[requiredPick]||card.learn;
   const normal=rollOffer(owned,random,loadout,pity,level);
   const options=normal?.options.slice(0,OFFER_TOTAL)||[];
   if (!options.includes(requiredPick)) {

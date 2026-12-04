@@ -217,6 +217,10 @@ test('first entry teaches scripted picks and completes after the level-five demo
   const picker = screen.getByRole('dialog', {name: '시작 스킬 선택'});
   expect(picker).toContainElement(tutorial());
   expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
+  expect(tutorial()).not.toHaveTextContent('목표 5레벨');
+  expect(tutorial().querySelector('.run-tutorial-highlight')).not.toBeInTheDocument();
+  fireEvent.animationEnd(tutorial().querySelector('.tutorial-typed-end'));
+  expect(tutorial().querySelector('.run-tutorial-highlight')).toBeInTheDocument();
   expect(picker.querySelector('.augment-offer').previousElementSibling).toContainElement(tutorial());
   expect(picker.querySelectorAll('.augment-card')).toHaveLength(3);
   expect(picker.querySelectorAll('.augment-card[aria-disabled="true"]')).toHaveLength(2);
@@ -230,9 +234,17 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(tutorial()).toHaveTextContent('이동하기');
   showRun({tutorialCast: 1, hasMoved: true});
   expect(tutorial()).toHaveTextContent('찌르기 발동');
-  showRun({lv: 2, xp: xpForLevel(2), augmentMenuOpen: true, augmentOffer: {tutorial: true, tier: 'silver', options: ['learn_reverse']}});
-  expect(tutorial()).toHaveTextContent('역회전 베기 카드를 선택하세요.');
-  showRun({lv: 3, xp: xpForLevel(3), augments: ['learn_thrust', 'learn_reverse'], augmentMenuOpen: true,
+  expect(tutorial()).toHaveTextContent('적을 쓰러뜨리면 경험치 조각이 떨어져요.');
+  expect(tutorial()).toHaveTextContent('2레벨이 되어 보세요!');
+  expect(tutorial()).not.toHaveTextContent('기절시킵니다.');
+  showRun({lv: 2, xp: xpForLevel(2), augmentMenuOpen: true,
+    augmentOffer: {tutorial: true, tier: 'silver', options: ['cyclone'], acquisitions: {cyclone: 'reverse'}}});
+  expect(tutorial()).toHaveTextContent('회오리 베기 카드를 선택하세요.');
+  expect(tutorial()).toHaveTextContent('한 장을 고르면 둘 다 얻어요.');
+  const skillReward = screen.getByRole('dialog').querySelector('.augment-choice-required');
+  expect(skillReward).toHaveTextContent('역회전 베기 습득');
+  expect(skillReward).toHaveTextContent('회오리 베기');
+  showRun({lv: 3, xp: xpForLevel(3), augments: ['learn_thrust', 'cyclone'], augmentMenuOpen: true,
     augmentOffer: {tutorial: true, tier: 'gold', options: ['igniteSpread'], acquisitions: {igniteSpread: 'ignite'}}});
   expect(tutorial()).toHaveTextContent('주문은 필요할 때 직접 쓰는 전투 기술이에요.');
   expect(tutorial()).toHaveTextContent('골드 증강 ‘점화 전염’을 한 번에 줘요.');
@@ -240,7 +252,7 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(spellReward).toHaveTextContent('점화 습득');
   expect(spellReward).toHaveTextContent('점화 전염');
 
-  const final = {augments: ['learn_thrust', 'learn_reverse', 'igniteSpread', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialCast: 5};
+  const final = {augments: ['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialCast: 5};
   showRun(final);
   expect(tutorial()).toHaveTextContent('회전목마 발동');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

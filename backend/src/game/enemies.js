@@ -748,6 +748,9 @@ class EnemyArena {
     const elapsed=Math.max(0,now-this.startedAt);
     return {level:this.threatLevel||1,elapsed};
   }
+  tutorialActive(){
+    return this.mode==='pve'&&this.lastPlayers.some(p=>p.tutorial&&!p.tutorialFinished);
+  }
   // HUD preview of the next PvE threat step: time left and who it brings.
   // The elite pack is rolled here so the preview names the pack that spawns.
   threatPreview(now){
@@ -760,6 +763,7 @@ class EnemyArena {
       if (boss) roster.boss=boss;
       return {...t,roster};
     }
+    const tutorial=this.tutorialActive();
     const next=t.level+1,enc=this.pveEncounter(next);
     const current=this.pveNormalPool(t.level);
     const arrivals=this.pveNormalPool(next).filter(type=>!current.includes(type));
@@ -767,7 +771,7 @@ class EnemyArena {
     const nextIn=bossLocked?null:Math.max(0,Math.round(threatStartMs(t.level+1)-t.elapsed+this.pveThreatOffset));
     const roster={types:current,theme:this.pveBossAt(t.level)};
     const currentEncounter=this.pveEncounter(t.level);
-    if (currentEncounter&&currentEncounter.tier==='elite') {
+    if (!tutorial&&currentEncounter?.tier==='elite') {
       const pack=this.elitePacks?.get(t.level);
       if (pack?.length) roster.elites=pack;
     }
@@ -778,7 +782,7 @@ class EnemyArena {
     if (summons.length) roster.summons=summons;
     return {...t,nextIn,next:compactObj({
       boss:enc&&enc.tier==='boss'?enc.type:undefined,
-      elites:enc&&enc.tier==='elite'?this.elitePack(next):undefined,
+      elites:!tutorial&&enc?.tier==='elite'?this.elitePack(next):undefined,
       types:arrivals.length?arrivals:undefined,
     }),roster};
   }
@@ -1432,6 +1436,7 @@ class EnemyArena {
     const timedLevel=this.pveBossMilestone??timeToThreat(elapsed-this.pveThreatOffset);
     let level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timedLevel:levelToThreat(roomMaxLv));
     this.threatLevel = level;
+    const tutorial=this.tutorialActive();
     if (this.mode === 'pve') {
       if (!this.seededMilestones) {
         this.seededMilestones = true;
@@ -1450,6 +1455,7 @@ class EnemyArena {
             this.bossDelay={m,encounter,at:now+BOSS_VACUUM_MS};
             break;
           }
+          if (tutorial) continue;
           const player = players[Math.floor(this.random()*players.length)];
           for (const type of this.elitePack(m)) this.spawn(player,type,now,this.aroundPlayer(player,460),m);
         }
@@ -1521,7 +1527,10 @@ class EnemyArena {
                 this.spawn(player,'stalker',now,{x:clampWorld(lead.x+Math.cos(a)*d,this.mode,20),y:clampWorld(lead.y+Math.sin(a)*d,this.mode,20)},spawnLevel);
               }
               i+=limit-1;
-            } else this.rollVariant(this.spawn(player, picked, now, undefined, spawnLevel),now);
+            } else {
+              const enemy=this.spawn(player,picked,now,undefined,spawnLevel);
+              if (!tutorial) this.rollVariant(enemy,now);
+            }
           }
         }
       }

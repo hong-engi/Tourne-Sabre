@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import DescriptionText from './DescriptionText';
 
 const {AUGMENTS, SKILLS, SPELLS, TIERS, TIER_ODDS, offerCount} = require('./gameRules');
@@ -31,6 +31,30 @@ const TIER_DETAILS = [
   '가장 드문 등급입니다. 회전목마처럼 스킬의 동작 자체를 바꾸는 증강이 있습니다.',
 ];
 const CAROUSEL_COMBO = '한 번의 역회전 베기로 사방 검풍이 네 방향으로 한 번 뻗고, 회전목마로 연속 베기가 이어집니다. 검풍은 멀리 있는 적을, 연속 베기는 가까이 있는 적을 공격합니다.';
+const TYPING_STEP_MS = 16;
+
+function TutorialSpeech({title, revived, typing, highlight, children}) {
+  const [finished, setFinished] = useState(false);
+  let delay = 0;
+  const typeLines = lines => React.Children.map(lines, line => {
+    if (React.isValidElement(line)) {
+      return React.cloneElement(line, undefined, typeLines(line.props.children));
+    }
+    if (typeof line !== 'string') return line;
+    return Array.from(line, (character, index) => {
+      delay += TYPING_STEP_MS;
+      return <span key={index} className="tutorial-typed-char" style={{'--tutorial-typing-delay': `${delay}ms`}}>{character}</span>;
+    });
+  });
+  const lines = typing && !finished ? typeLines(children) : children;
+  return <div className={`run-tutorial-bubble${highlight && finished ? ' run-tutorial-highlight' : ''}`} role="status" aria-atomic="true">
+    <div className="run-tutorial-heading"><strong>{title}</strong></div>
+    {revived && <p>체력을 회복했습니다. 레벨과 능력을 유지한 채 계속 플레이하세요.</p>}
+    {lines}
+    {typing && !finished && <span className="tutorial-typed-end" aria-hidden="true" style={{'--tutorial-typing-delay': `${delay + 1}ms`}}
+      onAnimationEnd={() => setFinished(true)}/>}
+  </div>;
+}
 
 export function getTutorialStep(hud) {
   if (!hud) return null;
@@ -77,7 +101,9 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
   const inPicker = step === 'pick';
   const index = inPicker ? picks : picks - 1;
   const {name, def} = LESSONS[index];
+  const reverseBundle = requiredPick === 'cyclone';
   const igniteBundle = requiredPick === 'igniteSpread';
+  const selectionName = reverseBundle ? '회오리 베기' : igniteBundle ? '점화 전염' : name;
   const demonstrated = !inPicker && cast === picks;
   const moveText = touch
     ? touchMoveMode === 'follow' ? '화면을 누르면 그쪽으로 이동해요.' : '왼쪽 조이스틱을 끌어 움직이세요.'
@@ -85,33 +111,31 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
   const ignite = spellAuto ? '점화는 자동으로 시전됩니다.'
     : touch ? '오른쪽 주문 버튼을 눌러 점화를 시전하세요.' : 'D 키를 눌러 점화를 시전하세요.';
   const practice = [
-    '적에게 다가가면 찌르기가 자동으로 발동합니다.',
     '적에게 다가가 역회전 베기를 발동시키세요.',
     ignite,
     '적에게 다가가 역회전 베기를 발동시키고 네 방향으로 뻗는 검풍을 확인하세요.',
     '적에게 다가가 역회전 베기를 발동시키고 두 증강이 함께 작동하는 모습을 확인하세요.',
   ];
-  const next = ['2레벨', '3레벨', '4레벨', '5레벨'][index];
+  const next = ['3레벨', '4레벨', '5레벨'][index - 1];
   const title = inPicker ? ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'][index]
     : step === 'move' ? '이동하기'
     : demonstrated ? name + ' 발동' : name + ' 써 보기';
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
-    <div className="run-tutorial-bubble" role="status" aria-atomic="true">
-      <div className="run-tutorial-heading">
-        <strong>{title}</strong>
-        <span className="run-tutorial-progress">목표 5레벨</span>
-      </div>
-      {revived && <p>체력을 회복했습니다. 레벨과 능력을 유지한 채 계속 플레이하세요.</p>}
+    <TutorialSpeech key={`${step}:${index}:${requiredPick || ''}`} title={title} revived={revived}
+      typing={inPicker || index === 0} highlight={inPicker && index === 0}>
       {inPicker && index === 0 && <>
         <p>캐릭터 주위를 도는 검이 기본 공격이에요. <strong>스킬</strong>은 여기에 더해 쓰는 전투 기술이에요.</p>
         <p><strong>찌르기</strong>를 배우면 적에게 다가갔을 때 검을 앞으로 내질러요. 스킬은 자동으로 발동하고, 한 번 쓰면 준비될 때까지 잠시 기다려요. 그게 <strong>재사용 대기시간</strong>이에요.</p>
         <p>튜토리얼에서는 쓰러져도 같은 자리에서 체력을 회복하고 이어서 플레이합니다.</p>
       </>}
       {inPicker && index === 1 && <>
-        <p><strong>증강</strong>은 이번 판에서 나를 강하게 해 주는 효과예요. 검을 더 길게 만들거나, 이미 배운 스킬에 새 공격을 더해 주기도 해요.</p>
-        <p>일반 게임의 획득 카드는 <strong>위에 새로 배울 스킬</strong>, <strong>아래에 그 스킬을 강화할 증강</strong>을 보여 줘요. 한 장을 고르면 둘 다 얻어요. 여기서는 먼저 역회전 베기를 배우고, 4레벨에 그 스킬을 강화해 볼 거예요.</p>
+        <p><strong>증강</strong>은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.</p>
+        {reverseBundle && <>
+          <p>이 카드의 위쪽에는 새로 배울 <strong>역회전 베기</strong>가, 아래쪽에는 실버 증강 <strong>회오리 베기</strong>가 있어요. 한 장을 고르면 둘 다 얻어요.</p>
+          <p>회오리 베기 덕분에 역회전 베기를 쓸 때 검이 길어져서 더 멀리 있는 적까지 맞힐 수 있어요.</p>
+        </>}
       </>}
       {inPicker && index === 2 && <>
         <p><strong>주문</strong>은 필요할 때 직접 쓰는 전투 기술이에요. <strong>점화</strong>를 쓰면 검에 불이 붙어, 그 검에 맞은 적도 불타요. {spellAuto ? '지금은 자동 사용이 켜져 있어요.' : touch ? '오른쪽 주문 버튼으로 쓸 수 있어요.' : 'D 키로 쓸 수 있어요.'}</p>
@@ -129,14 +153,19 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
         <p>초반에는 높은 등급이 덜 나오고, 골드·프리즘·초월은 해당 등급이 연속으로 나오지 않으면 등장 확률이 올라갑니다.</p>
         <p>{CAROUSEL_COMBO}</p>
       </>}
-      {inPicker && <p>{igniteBundle ? '점화 전염' : name} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
+      {inPicker && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
       {!inPicker && step === 'move' && <p>{moveText}</p>}
-      {!inPicker && !demonstrated && <p>{practice[index]}</p>}
-      {demonstrated && <>
+      {!inPicker && index === 0 && <>
+        <p>찌르기를 배웠어요! 적에게 다가가면 자동으로 찌르기를 써요.</p>
+        <p>검으로 적을 맞히면 피해를 줘요. 적을 쓰러뜨리면 경험치 조각이 떨어져요.</p>
+        <p>떨어진 조각에 다가가 주워서 2레벨이 되어 보세요!</p>
+      </>}
+      {!inPicker && index > 0 && !demonstrated && <p>{practice[index - 1]}</p>}
+      {demonstrated && index > 0 && <>
         <p><DescriptionText text={def.description}/></p>
         {index === 4 && <p>{CAROUSEL_COMBO}</p>}
       </>}
-      {!inPicker && next && <p>적이 떨어뜨린 경험치 조각을 주워 {next}에 도달하세요.</p>}
-    </div>
+      {!inPicker && index > 0 && next && <p>적이 떨어뜨린 경험치 조각을 주워 {next}에 도달하세요.</p>}
+    </TutorialSpeech>
   </section>;
 }
