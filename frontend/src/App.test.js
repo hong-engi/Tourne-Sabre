@@ -175,6 +175,15 @@ test('Esc opens the pause menu with spell settings and keeps feedback separate',
   expect(screen.getByRole('textbox', {name: '플레이테스트 메모'})).toHaveFocus();
 });
 
+test('a completed tutorial can be restarted from lobby settings', async () => {
+  render(<App/>);
+  expect(screen.queryByRole('button', {name: '튜토리얼 시작'})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: '설정'}));
+  expect(screen.getByRole('dialog', {name: '설정'})).toContainElement(screen.getByRole('button', {name: '튜토리얼 시작'}));
+  await enterArena('튜토리얼 시작');
+  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
+});
+
 test('first entry teaches scripted picks and completes after the level-five demonstration', async () => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   global.mockHudExtra = {
@@ -182,6 +191,7 @@ test('first entry teaches scripted picks and completes after the level-five demo
     augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_thrust']},
   };
   render(<App/>);
+  expect(screen.getByRole('button', {name: '튜토리얼 시작'})).toBeEnabled();
   await enterArena();
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});

@@ -54,7 +54,7 @@ function playClash(button, spark) {
   ], {duration: 200, delay, easing: 'linear'});
 }
 
-export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial}) {
+export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial, renderSettings}) {
   const [name, setName] = useState('');
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
@@ -90,20 +90,24 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
       flight.forEach(animation => animation.cancel());
     }
   }
-  return <form className="join-form" onSubmit={event => {
-    event.preventDefault();
-    join(false, entryButton.current, clashSpark.current);
-  }}>
-    <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
-    <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={!!joining}/>
-    <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || !!joining} aria-busy={joining === 'arena'}>
-      {loading && joining === 'arena' ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
-      <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
-    </button>
-    <button className="tutorial-entry-button" type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'}
-      onClick={event => join(true, event.currentTarget)}>
-      {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
-    </button>
-    {error && <p className="join-error" role="alert">{error}</p>}
-  </form>;
+  const tutorialButton = <button className={firstTutorial ? 'tutorial-entry-button' : 'settings-option'}
+    type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'} onClick={event => join(true, event.currentTarget)}>
+    {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
+  </button>;
+  return <>
+    {renderSettings?.(firstTutorial ? null : tutorialButton)}
+    <form className="join-form" onSubmit={event => {
+      event.preventDefault();
+      join(false, entryButton.current, clashSpark.current);
+    }}>
+      <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
+      <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={!!joining}/>
+      <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || !!joining} aria-busy={joining === 'arena'}>
+        {loading && joining === 'arena' ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
+        <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
+      </button>
+      {firstTutorial && tutorialButton}
+      {error && <p className="join-error" role="alert">{error}</p>}
+    </form>
+  </>;
 }

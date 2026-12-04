@@ -284,9 +284,6 @@ export default function App() {
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
-      <SettingsMenu recommendations={recommendations} onDismissRecommendation={dismissRecommendation} easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
-        touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}
-        spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
       {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
         <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">TOURNE {emblem} SABRE</h1>
       )}
@@ -294,7 +291,11 @@ export default function App() {
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
-      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}/>
+      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
+        renderSettings={tutorialAction => <SettingsMenu recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
+          easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+          touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
+          tutorialAction={tutorialAction}/>}/>
     </section>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>

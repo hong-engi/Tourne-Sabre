@@ -62,7 +62,7 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
   </section>;
 }
 
-export default function SettingsMenu({easy, onEasyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation}) {
+export default function SettingsMenu({easy, onEasyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const recommended = new Set(recommendations);
@@ -124,6 +124,7 @@ export default function SettingsMenu({easy, onEasyChange, lowSpec = false, onLow
         </div>
       </div>
       {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
+      {tutorialAction}
     </div>}
   </div>;
 }
