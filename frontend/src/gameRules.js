@@ -555,7 +555,7 @@ const AUGMENTS = [
   {id:'goldenSack',tree:'skill',name:'황금 보따리',tier:'prismatic',vals:{count:3},description:'이 증강을 고르면 즉시 무작위 골드 증강 3개를 얻습니다.'},
   {id:'forbiddenBox',tree:'skill',name:'금지된 상자',tier:'prismatic',vals:{count:1},description:'이 증강을 고르면 즉시 무작위 초월 증강 1개를 얻습니다.'},
   {id:'tableFlip',tree:'skill',name:'판 뒤집기',tier:'transcendent',vals:{minOwned:10,ratio:.5},description:'보유한 증강이 10개 이상일 때 등장합니다. 보유한 증강 중 무작위 절반(스킬 획득 제외, 반올림)을 각각 한 단계 높은 등급의 무작위 증강으로 변환합니다(초월은 다른 초월로 변환).'},
-  {id:'persistentAim',tree:'storm',name:'끈질긴 노림수',tier:'silver',vals:{chanceStep:.03,maxChance:.3,keepChance:.25},description:'검 적중이 {crit}가 아닐 때마다 다음 검 치명타 확률이 {swordCrit=+3%} 높아집니다(최대 +30%). {crit}가 터지면 초기화되지만, 25% 확률로 누적된 확률이 유지됩니다.'},
+  {id:'persistentAim',tree:'storm',name:'끈질긴 노림수',tier:'silver',vals:{chanceStep:.03,maxChance:.3,keepChance:.1},description:'검 적중이 {crit}가 아닐 때마다 다음 검 치명타 확률이 {swordCrit=+3%} 높아집니다(최대 +30%). {crit}가 터지면 초기화되지만, 10% 확률로 누적된 확률이 유지됩니다.'},
   {id:'risingFervor',tree:'titan',name:'기세 축적',tier:'gold',vals:{damagePerStack:.01,maxStacks:25,gainIcdMs:300,blastPower:1.5,blastRadius:220,crystals:3,crystalXp:10,hitLossRatio:.5},description:'공격이 적중할 때마다 기세가 1 쌓여 스택당 주는 피해가 {damage=+1%} 늘어납니다(0.3초마다, 최대 25). 25에 도달하면 즉시 정산해 주변 적에게 {atk=150%} 충격파를 일으키고 경험치 결정 3개를 얻습니다. 피해를 받으면 쌓인 기세의 절반을 잃습니다.'},
   {id:'guardianSpirit',tree:'resolve',name:'수호령',tier:'prismatic',vals:{intervalMs:60000,invulnMs:1000},description:'죽을 피해를 받으면 수호령이 그 피해를 대신 막아 주고 1초 동안 무적이 됩니다(60초마다).'},
   {id:'skillChainBurst',tree:'skill',name:'스킬 연쇄 폭발',tier:'prismatic',vals:{skills:4,damage:1.75},description:'서로 다른 스킬을 4개 쓸 때마다 네 번째 스킬이 {damage=×1.75} 피해를 줍니다. 같은 스킬을 반복해 쓰면 세지 않습니다.'},

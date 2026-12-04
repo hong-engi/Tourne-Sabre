@@ -86,7 +86,7 @@ test('lists augments and skill acquisitions in offer order and picks them by num
   expect(screen.getByRole('dialog')).toHaveFocus();
   const cards=screen.getAllByRole('button',{name:/실버/});
   expect(cards).toHaveLength(3);
-  expect(cards[1]).toHaveTextContent('찌르기 습득');
+  expect(cards[1].closest('.augment-choice')).toHaveTextContent('찌르기 습득');
   cards.forEach(card=>{
     expect(card).not.toHaveFocus();
     expect(card.closest('.augment-offer')).toBe(cards[0].closest('.augment-offer'));

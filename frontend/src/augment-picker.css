@@ -377,3 +377,19 @@
 .augment-legend-item { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .augment-legend-item .desc-icon { margin:0; height:1.3em; }
 .augment-legend-label { color:#c7d7cb; }
+
+/* Skill/spell learn cards: icon and title sit above the card frame, each on one line. */
+.augment-learn-head { display:flex; align-items:center; gap:10px; height:66px; min-width:0; padding:0 4px; cursor:pointer; }
+.augment-learn-head-empty { visibility:hidden; pointer-events:none; }
+.augment-learn-head .augment-skill-frame { flex:none; width:58px; height:58px; }
+.augment-learn-head .augment-skill-frame .skill-icon { width:44px; height:44px; }
+.augment-learn-head:hover .augment-skill-frame, .augment-learn-head:focus-visible .augment-skill-frame { background:#12242e; box-shadow:0 0 0 2px #fbfbef, inset 0 0 0 2px #ffffff2a; }
+.augment-learn-head:focus-visible { outline:none; }
+.augment-learn-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.augment-learn-text .augment-card-learn { display:block; font-size:20px; white-space:nowrap; overflow:hidden; cursor:pointer; text-decoration:none; }
+.augment-learn-text .augment-skill-hint { display:block; font-size:13px; white-space:nowrap; overflow:hidden; }
+.touch-ui .augment-choice .augment-learn-head { height:46px; gap:7px; padding:0; }
+.touch-ui .augment-choice .augment-learn-head .augment-skill-frame { width:38px; height:38px; }
+.touch-ui .augment-choice .augment-learn-head .augment-skill-frame .skill-icon { width:30px; height:30px; }
+.touch-ui .augment-learn-text .augment-card-learn { font-size:15px; }
+.touch-ui .augment-learn-text .augment-skill-hint { font-size:11px; }

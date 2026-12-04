@@ -17,7 +17,7 @@ const unknownCard=(id,tier)=>({id,tier,name:'새 증강',description:'게임이 
 const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
 const COMMON_COLOR='#8ea69a';
 
-function FitName({children}){
+function FitName({children,className='augment-card-name',min=12}){
   const ref=useRef(null);
   useLayoutEffect(()=>{
     const el=ref.current;
@@ -25,7 +25,7 @@ function FitName({children}){
     const fit=()=>{
       el.style.fontSize='';
       let size=parseFloat(getComputedStyle(el).fontSize);
-      while(el.scrollWidth>el.clientWidth&&size>12)el.style.fontSize=(--size)+'px';
+      while(el.scrollWidth>el.clientWidth&&size>min)el.style.fontSize=(--size)+'px';
     };
     fit();
     if(typeof ResizeObserver==='undefined'||!el.parentElement)return undefined;
@@ -33,7 +33,7 @@ function FitName({children}){
     ro.observe(el.parentElement);
     return ()=>ro.disconnect();
   },[children]);
-  return <span ref={ref} className="augment-card-name">{children}</span>;
+  return <span ref={ref} className={className}>{children}</span>;
 }
 
 // 5x5 pixel gem drawn on a grid (like the tooltip clock) so tier labels stay crisp.
@@ -246,7 +246,7 @@ function CardSynergyBadges({syns,counts}){
   </span>;
 }
 
-export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
+export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen,reserveHead=false}){
   const tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const activeCount=Math.max(0,count-rank(lostAugments,augment.id));
   const syns=synergiesFor(augment.id);
@@ -275,7 +275,19 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     if(disabled)return;
     if(event.key==='Enter'||event.key===' '){event.preventDefault();onClick();}
   }:undefined;
-  return <div className={`augment-card augment-${augment.tier}${clickable?' augment-card-clickable':''}`}
+  const learnHead=ability?<div className="augment-learn-head" style={{'--tier-color':tier.color}}
+    onMouseEnter={e=>hoverSkill(ability.id,e)}
+    onMouseLeave={()=>onSkillLeave?.()}
+    role="button" tabIndex={0} aria-label={`${ability.name} 설명 보기`}
+    onClick={e=>{e.stopPropagation();onSkillLeave?.();onSkillOpen?.(ability,true,tier.color);}}
+    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();onSkillOpen?.(ability,true,tier.color);}}}>
+    <span className="augment-skill-frame"><SkillIcon id={ability.id}/></span>
+    <span className="augment-learn-text">
+      <FitName className="augment-card-learn" min={10}>{ability.name} 습득</FitName>
+      <FitName className="augment-skill-hint" min={9}>{isTouchUi()?'눌러서 관찰':'클릭하여 관찰'}</FitName>
+    </span>
+  </div>:reserveHead?<div className="augment-learn-head augment-learn-head-empty" aria-hidden="true"/>:null;
+  return <>{learnHead}<div className={`augment-card augment-${augment.tier}${clickable?' augment-card-clickable':''}`}
     style={{'--tier-color':tier.color}}
     role={clickable?'button':undefined}
     tabIndex={clickable?(disabled?-1:0):undefined}
@@ -285,11 +297,11 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     <span className="augment-card-shine" aria-hidden="true"/>
     {clickable&&<span className="augment-card-hitpad" aria-hidden="true"/>}
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
-    <span className="augment-card-head">
+    {!(ability&&augment.learn)&&<span className="augment-card-head">
       <AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>
       <FitName>{augment.learn?`${augment.name} 습득`:augment.name}</FitName>
-    </span>
-    {skillIds.length>0&&<span className="augment-card-skill-row">
+    </span>}
+    {!ability&&skillIds.length>0&&<span className="augment-card-skill-row">
       <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map(id=>{
         const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability;
         const used=showPips?rules.skillUpgrades(owned,id):0;
@@ -301,13 +313,6 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
           {showPips&&<SkillStars used={used} next/>}
         </span>;
       })}</span>
-      {ability&&<span className="augment-skill-label-col"
-        onMouseEnter={e=>hoverSkill(ability.id,e)}
-        onMouseLeave={()=>onSkillLeave?.()}
-        onClick={e=>triggerSkill(ability.id,e)}>
-        <span className="augment-card-learn">{ability.name} 습득</span>
-        <span className="augment-skill-hint">{isTouchUi()?'눌러서 설명 보기':'마우스 올려서 보기'}</span>
-      </span>}
     </span>}
     {triggers.length>0&&<span className="augment-card-triggers">
       {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}><SynergyIcon id={t.synergy.id} className="augment-trigger-icon"/>{t.synergy.name} {t.tier}세트!</span>)}
@@ -319,7 +324,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
         ? <CardSynergyBadges syns={syns} counts={synCounts}/>
         : <span className="augment-card-synergies"><span className="augment-synergy-common">공용</span></span>)}
     </span>
-  </div>;
+  </div></>;
 }
 
 const ARROWS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
@@ -484,12 +489,13 @@ export default function AugmentPicker({hud,onChoose,onReroll,onClose}){
     {error&&<p role="alert" className="join-error">{error}</p>}
     {pending>0&&<SynergyBar owned={owned}/>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
-    {choices.length>0&&<div className="augment-offer" key={owned.length}>{choices.map((id,index)=>{
+    {choices.length>0&&<div className="augment-offer" key={owned.length}>{choices.map((id,index,all)=>{
+      const reserveHead=all.some(c=>offer.acquisitions?.[c]&&abilities.get(offer.acquisitions[c]));
       const isHidden=id===rules.GAMBLER_HIDDEN_ID;
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
       const upgraded=offer.upgradedIndex===index;
       return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}`} key={id} style={{'--augment-choice-index':index}}>
-        <AugmentCard augment={a} acquisition={offer.acquisitions?.[id]} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy} showTier={mixed||upgraded}
+        <AugmentCard augment={a} acquisition={offer.acquisitions?.[id]} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy} showTier={mixed||upgraded} reserveHead={reserveHead}
           onClick={()=>run(()=>onChoose(id))}
           onSkillHover={handleSkillHover}
           onSkillLeave={()=>setSkillTip(null)}
