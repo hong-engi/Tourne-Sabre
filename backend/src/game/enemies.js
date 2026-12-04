@@ -646,6 +646,7 @@ class EnemyArena {
         }
         h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`,aoe:!weapon&&h.kind==='circle'&&h.until-h.armAt<=AOE_BURST_MS?{x:h.x,y:h.y,r:h.r}:undefined});
         this.markRevenge(id,h.sourceId,now);
+        this.riftWarpPlayer(h,p,id);
         if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
         if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
         if (h.once) h.until=0;

@@ -13,7 +13,7 @@ const VARIANTS={
   toxic:  {chance:.02,hp:1.2,xp:1.8,cloudDelay:1200,cloudR:140,cloudMs:3000,tick:2},
   split:  {chance:.02,hp:1.3,xp:1,childR:.7,childHp:.35,childXp:.35,spread:26,escapeSpeed:360,invulnMs:450},
   shadow: {chance:.02,hp:1.2,xp:1.8,every:4000,hideMs:1200,hideSpeed:1.5},
-  rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12},
+  rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12,warpNear:300,warpFar:1000},
   shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:40},
   // Rolled on its own, so effects that raise other variants' share never change it.
   golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,separate:true},
@@ -358,6 +358,12 @@ const methods={
       this.tamedVariants.push({...ally,id,_id:`decoy-${id}`,variant:undefined,x,y,r,baseR:r,hp:hpmax,hpmax,nextAttackAt:now+v.attackEvery,hitAt:new Map()});
       slots--;
     }
+  },
+  riftWarpPlayer(h,p,id){
+    if (h.sourceId==null||this.byId(h.sourceId)?.variant!=='rift') return;
+    const v=VARIANTS.rift,r=p.r||25,a=this.random()*Math.PI*2,d=v.warpNear+this.random()*(v.warpFar-v.warpNear);
+    const x=clampWorld(p.x+Math.cos(a)*d,this.mode,r),y=clampWorld(p.y+Math.sin(a)*d,this.mode,r);
+    this.playerCorrections.push({id,dx:x-p.x,dy:y-p.y,dvx:0,dvy:0});
   },
 };
 
