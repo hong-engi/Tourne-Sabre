@@ -1392,6 +1392,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       const cx=w.ox+nx*curOff,cy=w.oy+ny*curOff;
       wx=cx-Math.cos(w.angle)*wlen/2;wy=cy-Math.sin(w.angle)*wlen/2;
     }
+    if(w.vx||w.vy){const ahead=Math.min(elapsed,w.left);wx+=(w.vx||0)*ahead;wy+=(w.vy||0)*ahead;}
     const [x,y]=screen(wx,wy);
     ctx.save();ctx.translate(x,y);ctx.rotate(w.angle);
     skillZoneFx.wall(ctx,wlen,w.width,w.left-elapsed,reduced,age,w.burn);
@@ -1458,7 +1459,6 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     if(c.x==null)continue;
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
     ctx.save();ctx.translate(x,y);
-    if(w.vx||w.vy){const ahead=Math.min(elapsed,w.left);wx+=(w.vx||0)*ahead;wy+=(w.vy||0)*ahead;}
     if(kind==='clone'){
       const age=Number.isFinite(c.born)?Math.max(0,time-c.born):500;
       const dur=c.duration||2000;
