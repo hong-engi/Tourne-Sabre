@@ -11,35 +11,20 @@ Tourne-Sabre is a browser game with two independent npm packages:
 - `backend/src/game/`: shared AI simulation, server loop, and Node.js combat tests.
 - `tools/feedback/`: standalone skill/augment feedback page; the same list lives in the Lab's 스킬/주문/증강 tabs.
 - **코드 색인 (`INDEX.md`)**: [frontend/src](frontend/src/INDEX.md), [backend/src](backend/src/INDEX.md), [backend/src/game](backend/src/game/INDEX.md), [tools·scripts](tools/INDEX.md). Each row gives a file's line count, a one-line role and its grep-able symbols. **Before searching code, read the matching `INDEX.md` first to pick files and symbols, then `grep -n <symbol> <file> | cut -c1-200` and read only around those lines.** The files are generated: when you add, delete or repurpose a file, update `tools/codeindex/descriptions.json` and run `node tools/codeindex/build.js` (`--check` lists files with no description). Never edit an `INDEX.md` by hand.
-- **워크플로우·규칙**
-  - [docs/LAB.md](docs/LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
-  - [docs/MEMO.md](docs/MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read `docs/MEMO.md` first and follow it.**
-  - [docs/GEMINI_PROMPT.md](docs/GEMINI_PROMPT.md): how to hand analysis, spec, balance and review work to Gemini web (10-file attachment limit, `===== FILE:` bundles, prompt structure, JSON output, checking answers). **The user wants as much non-coding work as possible offloaded to Gemini; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**
-  - [docs/SYNERGY_REVIEW.md](docs/SYNERGY_REVIEW.md): 스킬·증강 시너지 점검 및 개편 설계 보고 규칙(스킬 1개씩 분리, 전체 증강 표 + 효과 설명 선행, 선 설계 보고 후 구현). **스킬/증강 시너지를 설명·검토·설계할 때 먼저 읽고 따른다.**
-  - [docs/DESCRIPTION_STYLE.md](docs/DESCRIPTION_STYLE.md): 스킬·주문·증강 툴팁 설명 문구 작성 규칙(문체·수치 표기·생략 기준). 설명을 쓰거나 고칠 때 따른다.
-  - [docs/AUGMENT_RULES.md](docs/AUGMENT_RULES.md): 증강 제작·개편 주의사항(좁은 대상·드문 조건·등장 조건 누락·강제 조작·하위 호환·연쇄·미구현·폐기 방법, 등록 체크리스트). **증강을 새로 만들거나 고치기 전에 읽고 따른다.**
-  - [docs/SUBAGENTS.md](docs/SUBAGENTS.md): Claude Code·Codex별 서브에이전트 역할·모델 지정 및 파일 소유권 규칙.
-- **게임 콘텐츠·기획**
-  - [docs/PVE_ROADMAP.md](docs/PVE_ROADMAP.md): PvE progression, boss order, and enemy unlock/spawn design roadmap. **Read it whenever designing or changing the overall game flow, progression, boss order, or enemy spawn structure.**
-  - [docs/FUN_DIRECTION.md](docs/FUN_DIRECTION.md): 재미 분석과 강화 제안 F01~F18(서바이버라이크 hybrid 방향, 코드 대조 결과 포함). **보류 중. 재미·판 구조·메타 성장·클리어 도입을 논의할 때 먼저 읽는다.**
-  - [docs/SYNERGY_THRESHOLD_HANDOFF.md](docs/SYNERGY_THRESHOLD_HANDOFF.md): 시너지 필요 개수 조정의 진행 기록. 네 번째 보스 진입 시 최종 단계 50% 목표, 실제 플레이 표본, 모의 추첨 결과와 다음 검토 항목을 정리한다.
-  - [docs/SYNERGY_TUNING_HANDOFF.md](docs/SYNERGY_TUNING_HANDOFF.md): 시너지별 점검 절차(태그 기준·단계 효과 적용·모의 추첨 `tools/synergy-sim/`로 필요 개수 결정)와 현재 도달률 표, 새 세션용 프롬프트. **시너지 태그나 필요 개수를 손볼 때 먼저 읽는다.**
-  - [docs/PVE_DPS_EXPERIMENT.md](docs/PVE_DPS_EXPERIMENT.md): PvE 더미 DPS 실험의 실행 명령, 기준 결과, 제외 조건과 후속 실험 절차. **증강 성장이나 적 체력 배율을 다시 평가할 때 먼저 읽는다.**
-  - [docs/ENEMIES.md](docs/ENEMIES.md): implemented enemy & boss roster, threat scaling, patterns, and weaknesses (display names/summaries in `frontend/src/enemyNames.js`). **Read it whenever designing combat/augment mechanics that depend on enemy types or patterns.**
-  - [docs/AUGMENT.md](docs/AUGMENT.md): 현재 게임에 적용된 증강 총람(`gameRules.js`·`skillBook.js` 기준). 증강·스킬 규칙 변경 시 함께 갱신한다.
-  - [docs/AUGMENT_PLAN.md](docs/AUGMENT_PLAN.md): 증강 개편 계획 및 진행 중 결정 사항. 증강·레벨 보상 개편 논의 시 참고한다.
-- **아트·이펙트·운영·배포**
-  - [docs/IMAGE_PROCESSING_WORKFLOW.md](docs/IMAGE_PROCESSING_WORKFLOW.md): **이미지 제작 준비·가공·스프라이트 분할·게임 적용 요청 전에 읽는다. 기존 Web UI (`http://127.0.0.1:3003/`)를 기본 진입점으로 계속 사용하고, 항목별 레퍼런스·TXT·상태를 함께 관리한다. 기본은 사용자가 ChatGPT 웹에서 생성한 원본을 가져오고 에이전트가 가공하는 방식이다.**
-  - [docs/PIXEL_ART_WORKFLOW.md](docs/PIXEL_ART_WORKFLOW.md): guide for pixel asset generation, Fixer conversion, 16-color reduction, and direct pixel cleanup. Read it before creating or modifying pixel artwork.
-  - [docs/EFFECT_DESIGN.md](docs/EFFECT_DESIGN.md): combat, status, and hazard visual effect guidelines (including avoiding generic border auras around characters). **Read it whenever designing or changing visual effects.**
-  - [docs/EFFECT_IMAGE_PLAN.md](docs/EFFECT_IMAGE_PLAN.md): 전투·스킬·주문·증강·적 이펙트 이미지 제작 목록 및 우선순위(`tools/effect-images/server.js`가 `/plan.md`로 직접 제공).
-  - [docs/OPERATIONS.md](docs/OPERATIONS.md): 플레이어 통계 조회(`tools/stats/report.js`) 및 스코어보드 초기화(`scripts/reset-scoreboard.js`) 절차.
-  - [docs/DEPLOY.md](docs/DEPLOY.md): production deployment guide (single-port server, `Dockerfile`, `render.yaml`, MongoDB Atlas, and `MONGODB_URI` / `.env.local` handling).
-- `docs/archive/`: 구현 완료·대체된 과거 기획서·초안·연구 로그 보관소.
+- **문서 안내**: 각 문서의 자세한 설명은 [docs/README.md](docs/README.md). 아래 상황이면 해당 문서를 먼저 읽고 따른다.
+  - 메모 반영·확인("메모해 놓은 것 고쳐 줘", "메모 확인", "음성 메모 반영") → `docs/MEMO.md`
+  - Lab(`?lab`)·Lab 메모 → `docs/LAB.md`
+  - Gemini 웹에 넘길 프롬프트·첨부 준비 → `docs/GEMINI_PROMPT.md`. 사용자는 코딩이 아닌 분석·기획·밸런스·리뷰를 최대한 Gemini로 넘기길 원하므로, 그렇게 할 수 있는 작업이면 제안한다.
+  - 스킬·증강 시너지 설명·검토·설계 → `docs/SYNERGY_REVIEW.md` / 시너지 태그·필요 개수 조정 → `docs/SYNERGY_TUNING_HANDOFF.md`
+  - 증강 제작·개편 → `docs/AUGMENT_RULES.md` (증강·스킬 규칙을 바꾸면 총람 `docs/AUGMENT.md`도 갱신) / 툴팁 설명 문구 → `docs/DESCRIPTION_STYLE.md`
+  - 게임 흐름·진행·보스 순서·적 스폰 구조 → `docs/PVE_ROADMAP.md` / 적 종류·패턴에 기대는 전투·증강 설계 → `docs/ENEMIES.md`
+  - 증강 성장·적 체력 배율 재평가 → `docs/PVE_DPS_EXPERIMENT.md` / 재미·판 구조·메타 성장 논의(보류 중) → `docs/FUN_DIRECTION.md`
+  - 시각 이펙트 설계·변경 → `docs/EFFECT_DESIGN.md` / 서브에이전트 역할·모델 → `docs/SUBAGENTS.md`
+  - 통계·스코어보드 → `docs/OPERATIONS.md` / 배포·배포 사이트 점검 → `docs/DEPLOY.md`
 
 Game objects exist in both packages; check both implementations when changing shared fields or behavior. `frontend/src/gameRules.js` is a browser-safe CommonJS rules module also consumed by the backend; keep progression definitions shared.
 
-For pixel artwork and new content sprites, first use the existing Web UI (`http://127.0.0.1:3003/`) and checklist in [docs/IMAGE_PROCESSING_WORKFLOW.md](docs/IMAGE_PROCESSING_WORKFLOW.md), then follow [docs/PIXEL_ART_WORKFLOW.md](docs/PIXEL_ART_WORKFLOW.md) (user-provided source → Pixel Art Fixer → ≤16 colors → localized pixel cleanup → in-game validation). Check sprite needs at design time, record reuse if existing art suffices, register missing sprites in the Web UI before finishing, and never call ImageGen without an explicit user request.
+Pixel artwork and new content sprites: first use the Web UI (`http://127.0.0.1:3003/`) and checklist in `docs/IMAGE_PROCESSING_WORKFLOW.md`, then `docs/PIXEL_ART_WORKFLOW.md`. Check sprite needs at design time, record reuse if existing art suffices, register missing sprites in the Web UI before finishing, and never call ImageGen without an explicit user request.
 
 ## Verification Policy
 
@@ -79,7 +64,8 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 
 ## Lab (도감): enemies, skills, spells, augments
 
-- **Before working on `?lab` or Lab notes, read [docs/LAB.md](docs/LAB.md)** (URLs, files, routes, trigger situations, card previews, memo formats).
+- **Before working on `?lab` or Lab notes, read [docs/LAB.md](docs/LAB.md)** (URLs, files, routes, trigger situations, card icons, memo formats).
+- **스킬·주문 도감 목록은 게임 아이콘을 재사용하고, 증강 목록에는 개별 증강 아이콘을 넣지 않는다.** 효과 시연은 전체화면 훈련장의 실제 전투 코드로만 제공한다. 항목별 목록용 컷신은 추가하지 않는다.
 - `/lab-check`, `$lab-check`, "Lab 메모 확인·수정" → [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md) (몬스터 메모는 [enemy-lab-workflow](.agents/skills/enemy-lab-workflow/SKILL.md), 스킬/주문/증강 피드백은 [feedback-workflow](.agents/skills/feedback-workflow/SKILL.md); 구현·빌드 완료된 `done` 메모는 즉시 삭제).
 - 증강을 만들거나 고칠 때는 [docs/AUGMENT_RULES.md](docs/AUGMENT_RULES.md)의 주의사항과 체크리스트를 먼저 확인한다.
 - **스킬·주문·증강을 새로 추가할 때는 무조건 Lab 등록 과정을 거친다** (`?lab` 미리보기·`vals` 계수·`augmentGroups.js` `TAGS`/`UPGRADES`; 상세 체크리스트는 [docs/LAB.md](docs/LAB.md)).
@@ -88,6 +74,14 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 ## Subagent Orchestration
 
 Use subagents by default for multi-file exploration (`explorer`), independent scoped changes (`implementer`), and requested test runs (`test-runner`); keep tiny tasks and edits to shared hot files (`mapdraw.js`, `gameRules.js`, `skills.js`, effects, pixel art) in the main session, and never let two agents edit the same file at once. See [docs/SUBAGENTS.md](docs/SUBAGENTS.md) for Claude Code and Codex role/model rules.
+
+## 세션·토큰 운영
+
+- 작업 단위가 끝나면 다음 작업 전에 `/clear`를 권한다. 잘못된 방향으로 간 턴은 `/compact`보다 `/rewind`로 되돌린다(앞부분 프롬프트 캐시가 유지된다).
+- `/compact`할 때는 결정 사항, 변경한 파일, 남은 일만 남긴다.
+- 세션 도중 `AGENTS.md`와 `.claude/` 설정은 사용자가 요청할 때만 바꾼다(앞부분이 바뀌면 프롬프트 캐시가 깨진다).
+- 테스트·빌드·로그처럼 긴 출력은 `tail`·`grep`으로 실패 줄과 요약만 남겨서 본다. `rtk`가 있으면 테스트는 `rtk test <명령>`(실패만 표시)으로 돌린다.
+- `node_modules`, `frontend/build`, `package-lock.json`은 `.claude/settings.json`에서 읽기가 막혀 있다. 필요하면 명령(`npm ls` 등)으로 확인한다.
 
 ## Coding Style & Naming Conventions
 
@@ -111,17 +105,10 @@ Work directly on `main` by default for almost all tasks. Create a new branch onl
 
 ### 배포 (Render `release` 브랜치)
 
-Render는 `main`이 아니라 `release` 브랜치에서 배포한다(`render.yaml`의 `branch: release`). 게임 상태가 메모리에 있어 재배포마다 진행 중인 런이 초기화되므로, `main` 푸시는 배포를 일으키지 않는다.
-
-- 사용자가 **"배포해줘"**라고 하면 **반드시 `node scripts/deploy.js`로 배포한다** (백그라운드 실행 권장, 5~20분). `git push origin origin/main:release`를 직접 치지 않는다. 스크립트가 하는 일:
-  1. `origin/main`의 깨끗한 임시 워크트리에서(작업 중인 미커밋 파일은 섞이지 않음) `shared-modules.test.js` → 프런트 프로덕션 빌드 → Dockerfile 마지막 단계의 `COPY`를 그대로 따라 만든 폴더에서 `NODE_ENV=production` 서버 시작 → 헤드리스 Chrome으로 로비(`CHOOSE YOUR NAME`)가 그려지고 `Uncaught` 오류가 없는지 확인.
-  2. 하나라도 실패하면 `release`를 건드리지 않고 멈춘다. 실패 내용을 사용자에게 알리고 고친 뒤 다시 실행한다.
-  3. 통과하면 그 커밋을 `release`에 푸시하고, 배포 사이트가 새 번들로 바뀔 때까지(최대 20분) 기다린 뒤 `/healthz`와 헤드리스 Chrome 로비 확인까지 마친다.
-  - 점검만: `node scripts/deploy.js --check [ref]`, 배포 사이트 확인만: `node scripts/deploy.js --verify`.
-  - 보고할 때 배포된 커밋, 번들 이름, 확인 결과를 함께 적는다. 배포가 끝나면 내장 브라우저로도 사이트를 한 번 열어 본다.
-- 사용자 요청 없이는 `release` 브랜치를 절대 건드리지 않는다.
-- **배포 사이트: https://tourne-sabre-sg.onrender.com/** — 배포 뒤나 사용자가 "접속이 안 된다"·"서버가 죽었다"·"배포판에서 멈춘다"고 하면 추측하지 말고 `node scripts/deploy.js --verify`와 내장 브라우저로 직접 들어가 확인한다(별도 허락 불필요). 순서: ① 페이지를 열어 콘솔 오류와 로비 화면이 뜨는지 확인 ② `/healthz` 응답 확인 ③ 서빙 중인 번들(`static/js/main.*.js`)의 `last-modified`가 최신 `release` 커밋 이후인지 확인(이전이면 배포 실패로 옛 버전이 떠 있는 것). 서버는 정상인데 빈 화면이면 대개 CommonJS 공유 모듈에 Babel 헬퍼가 들어간 것이다(아래 참고). 무료 플랜이라 15분간 접속이 없으면 잠들고, 첫 접속은 30초~1분 걸린다.
-- `frontend/src`의 CommonJS 모듈(`module.exports`, 백엔드·도구와 공유)에는 배열 구조 분해, 전개(`...`), `for...of`를 쓰지 않는다. 프로덕션 빌드가 헬퍼 import를 넣어 ES 모듈로 바뀌고 `module.exports` 대입이 터져 배포판이 빈 화면이 된다(`shared-modules.test.js`가 모든 CommonJS 모듈을 검사). 백엔드가 새로 require하는 `frontend/src` 파일은 Dockerfile이 `*.js`/`*.json`을 통째로 복사하므로 따로 추가할 필요는 없지만, 하위 폴더에 두면 이미지에 빠진다.
+- Render는 `main`이 아니라 `release` 브랜치에서 배포한다(게임 상태가 메모리에 있어 재배포마다 진행 중인 런이 초기화된다). 사용자 요청 없이는 `release`를 절대 건드리지 않는다.
+- 사용자가 **"배포해줘"**라고 하면 **반드시 `node scripts/deploy.js`로 배포한다** (백그라운드 실행 권장, 5~20분). `release`에 직접 푸시하지 않는다. 점검이 실패하면 스크립트가 멈추므로 실패 내용을 알리고 고친 뒤 다시 실행한다. 보고에는 배포된 커밋, 번들 이름, 확인 결과를 적고, 끝나면 내장 브라우저로 사이트를 한 번 열어 본다. 옵션과 점검 단계는 `docs/DEPLOY.md`.
+- **배포 사이트: https://tourne-sabre-sg.onrender.com/** — 배포 뒤나 사용자가 "접속이 안 된다"·"서버가 죽었다"·"배포판에서 멈춘다"고 하면 추측하지 말고 `docs/DEPLOY.md`의 "배포 사이트 점검" 순서대로 직접 확인한다(별도 허락 불필요).
+- `frontend/src`의 CommonJS 모듈(`module.exports`, 백엔드·도구와 공유)에는 배열 구조 분해, 전개(`...`), `for...of`를 쓰지 않는다(배포판이 빈 화면이 된다). 백엔드가 require하는 `frontend/src` 파일을 하위 폴더에 두면 Docker 이미지에 빠진다.
 
 History uses short, informal subjects such as `kill added`; no strict convention is established. Write descriptive subjects. PRs should explain behavior changes, link relevant issues, list validation performed, and include screenshots for UI changes.
 

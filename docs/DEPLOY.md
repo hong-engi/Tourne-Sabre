@@ -74,7 +74,17 @@ Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static 
 3. Dockerfile 마지막 단계의 `COPY` 줄을 그대로 따라 이미지와 같은 파일 구성을 만들고, `NODE_ENV=production`으로 서버를 띄워 `/healthz`, `/`, 메인 번들을 받는다.
 4. 헤드리스 Chrome이 로비(`CHOOSE YOUR NAME`)를 그리고 `Uncaught` 오류가 없어야 한다.
 
-배포 뒤에는 새 번들이 올라올 때까지(최대 20분) 기다린 다음, 배포 사이트에서도 `/healthz`와 4번 검사를 다시 한다.
+배포 뒤에는 새 번들이 올라올 때까지(최대 20분) 기다린 다음, 배포 사이트에서도 `/healthz`와 4번 검사를 다시 한다. 점검 중 하나라도 실패하면 `release`는 건드리지 않는다.
+
+### 배포 사이트 점검
+
+배포 뒤나 사용자가 "접속이 안 된다"·"서버가 죽었다"·"배포판에서 멈춘다"고 하면 추측하지 말고 `node scripts/deploy.js --verify`와 내장 브라우저로 직접 확인한다.
+
+1. 페이지를 열어 콘솔 오류와 로비 화면이 뜨는지 본다.
+2. `/healthz` 응답을 본다.
+3. 서빙 중인 번들(`static/js/main.*.js`)의 `last-modified`가 최신 `release` 커밋 이후인지 본다. 이전이면 배포가 실패해서 옛 버전이 떠 있는 것이다.
+
+서버는 정상인데 빈 화면이면 대개 CommonJS 공유 모듈에 Babel 헬퍼가 들어간 것이다(아래 장애 참고). 무료 플랜이라 15분간 접속이 없으면 잠들고, 첫 접속은 30초~1분 걸린다.
 
 ### 이 점검이 막는 장애 (2026-12-03)
 

@@ -12,6 +12,7 @@ Commands (from the repository root):
 - Frontend tests: `CI=true npm test --prefix frontend -- --watchAll=false` (add a path pattern to run only some tests)
 - Production build: `NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend`
 - Install dependencies first only if they are missing: `npm ci` in `frontend` or `backend`.
+- If `rtk` is on PATH, wrap test commands as `rtk test <command>` (it prints only failures and keeps the exit code); a full pass then needs only the counts. Rerun without it when you need a failure's full output.
 
 Rules:
 - Run only what you were asked to run. Do not start long-lived servers.
