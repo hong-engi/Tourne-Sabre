@@ -514,7 +514,7 @@ const AUGMENTS = [
   {id:'riskyGamble',tree:'skill',name:'위험한 도박',tier:'prismatic',vals:{hpCost:.3,bonusPicks:1},description:'이 증강을 고르면 현재 {hp=30%}를 잃는 대신 즉시 증강 선택권 1회를 추가로 얻습니다.'},
   {id:'bloodCraver',tree:'resolve',name:'피의 갈망자',tier:'silver',vals:{idleMs:5000,drain:.01,maxDrain:.1,returnScale:1.5,intervalMs:1000},description:'5초 동안 적을 처치하지 못하면 매초 최대 {hp=1%}를 잃습니다(최대 10%, {hp} 1 미만으로 감소하지 않음). 다음 처치 시 잃은 {hp}의 1.5배를 회복합니다.'},
   {id:'hitAccel',tree:'storm',name:'피격 가속',tier:'silver',vals:{movement:.15,spin:.15,durationMs:2000},description:'피해를 받으면 2초 동안 {speed=+15%} 빨라지고 검이 {spin=+15%} 빨리 돕니다.'},
-  {id:'vitalSplit',tree:'titan',name:'생명의 저울',tier:'prismatic',vals:{hpSplit:.5,high:1.5,low:.85},description:'{hp} 50% 이상이면 주는 모든 피해가 {damage=×1.5}로 늘고, 50% 미만이면 {damage=×0.85}로 줄어듭니다.'},
+  {id:'vitalSplit',tree:'titan',name:'피를 나눈 검',tier:'prismatic',vals:{hpScale:.5,blades:2,bleedChance:1/3,bleed:.2,bleedMs:2000},description:'최대 {hp=50%}로 줄어드는 대신 검이 2자루 늘어나고, 검에 맞은 적은 1/3 확률로 2초 동안 매초 {atk=20%} 출혈 피해를 받습니다.'},
   {id:'shieldDump',tree:'resolve',name:'보호막 몰빵',tier:'transcendent',vals:{hpScale:.5,shieldShare:.25,intervalMs:5000,shieldMs:5000},description:'최대 {hp} 절반 대신, 5초마다 원래 최대 {hp=25%} {shield}을 5초 동안 얻습니다.'},
   {id:'skillEchoMark',tree:'skill',name:'스킬 궤적 저장',tier:'prismatic',vals:{delayMs:5000,power:.3,max:4},description:'스킬을 쓰면 시전한 자리에 표식이 남아 5초 뒤 그 스킬을 30% 위력으로 한 번 더 발동합니다(최대 4개).'},
   {id:'spellSwapper',tree:'skill',name:'실시간 교체',tier:'gold',vals:{intervalMs:30000},description:'30초마다 장착하지 않은 무작위 주문 1개가 {cd} 없이 발동합니다.'},
@@ -761,7 +761,7 @@ const STATUS_SOURCES={
   stun:['smiteStun','slamLaunch','thrust','crossScar','iaido','freezeWave','critShock','shardMail','sharpTip','chainCollision','preemptiveBump','levelShock','rpsSword','godParry','discoBall','dogWalk','bowlingBall','iceSlide','invulnBell','wallRebound','shadowTrap','goblinClub','wallIntercept','xQ07','horizon','reverseKnockStun','iaidoSpiritBomb','slamInterrupt','russianNeedles','wallPinStun','earthPlant','thousandSpears','comboThrustDash','comboIaidoDash','absoluteZero','elementalist','fireworkBlade','trapReversal','hammerThrow'],
   slow:['wallChill','slam','sawThrow','exhaust','markShot','freezeWave','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist'],
   burn:['ignite','wispEscort','emberBloom','elementalist','rainbowPrismBlade','frictionHeat'],
-  bleed:['crossScar','bleedingEdge','giantCactus','catSpirit','xQ02','sawBleed','bloodSword','fireworkBlade','rainbowPrismBlade'],
+  bleed:['crossScar','bleedingEdge','giantCactus','catSpirit','xQ02','sawBleed','bloodSword','fireworkBlade','rainbowPrismBlade','vitalSplit'],
   lightning:['smite','lightning','stormLord','stormMath','elementalist','staticCharge','slotMachine','blinkLightning','eraOfSmite','rainbowPrismBlade'],
 };
 function canChoose(owned,level,id,offer,bonus=0) {
@@ -1053,7 +1053,7 @@ function modifiers(owned) {
   const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0)+(synergy.speedDemon>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
   const silverCount=has('creatorGift')?Math.min(v('creatorGift').maxSilver,list.filter(id=>SILVER_IDS.has(id)).length):0;
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
-  const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0);
+  const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0)+(has('vitalSplit')?v('vitalSplit').blades:0);
   const lotto=has('critLotto'),blessed=has('critBlessing')&&!steady&&!lotto,inverted=has('critInversion')&&!steady&&!lotto,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
   const lengthFlat=v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0)+(has('bladeHone')?v('bladeHone').base:0)+(synergy.titan>=2?0.15:0);
   const lengthScale=scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length');
@@ -1090,7 +1090,7 @@ function modifiers(owned) {
     turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge')*cut('turretTeleport')*cut('decoyTurret')*cut('throwTurret')*cut('turretSupportFire'),
     slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor')*cut('leapSlam')*cut('followingAftershock')*cut('wideSlam')*cut('slamEcho'),
     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:0)+(has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:(1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0))*scale('thousandSpears','rangeScale'), pierce:1+v('pierce').damage*n('pierce'),
-    hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale')*scale('shieldDump','hpScale')*scale('glassCannonApex','hpScale')*scale('oneShotDuel','hpScale')*(synergy.resolve>=9?1.3:synergy.resolve>=2?1.15:1), hpCapRatio:scale('glassCannon','hpCap'), bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
+    hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale')*scale('shieldDump','hpScale')*scale('glassCannonApex','hpScale')*scale('oneShotDuel','hpScale')*scale('vitalSplit','hpScale')*(synergy.resolve>=9?1.3:synergy.resolve>=2?1.15:1), hpCapRatio:scale('glassCannon','hpCap'), bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
     movement,
     damageTaken:((1-v('armor').damageCut)**n('armor'))*(synergy.resolve>=9?0.85:synergy.resolve>=2?0.92:1), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
