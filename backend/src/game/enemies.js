@@ -67,8 +67,8 @@ const CLUMP_SPREAD=.55,CLUMP_MIN=4,CLUMP_FLIP_CHANCE=.7,CLUMP_FLIP_DEG=55;
 // Scrap roller wheels leave a burning strip along each finished pass.
 const WHEEL_STRIP_MS=3000,WHEEL_STRIP_WIDTH=28,WHEEL_STRIP_TICK=3,WHEEL_STRIP_MIN=40;
 const TYPES = {
-  spinner:  {r:24,hp:34,speed:160, xp:24,contact:13,unlock:2,mass:1.0},
-  charger:  {r:36,hp:41,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
+  spinner:  {r:24,hp:50,speed:200, xp:24,contact:13,unlock:2,mass:1.0},
+  charger:  {r:45,hp:41,speed:50, xp:30,contact:13,unlock:1,mass:1.8},
   stalker:  {r:17,hp:24,speed:150,xp:18,contact:9, unlock:1,mass:.65},
   bomber:   {r:20,hp:20,speed:265,xp:18,contact:0, unlock:6,mass:.8},
   spitter:  {r:21,hp:34,speed:72, xp:24,contact:8, unlock:1,mass:.9},

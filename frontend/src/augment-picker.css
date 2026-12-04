@@ -378,9 +378,9 @@
 .touch-ui .augment-choice .augment-skill-frame { width:38px; height:38px; }
 .touch-ui .augment-choice .augment-skill-frame .skill-icon { width:30px; height:30px; }
 
-.augment-choice:not(.augment-choice-hidden) .augment-card-head,
-.augment-choice .augment-card:not(:has(> .augment-card-head)) .augment-card-description { min-height:50px; padding-right:56px; }
-.augment-choice:not(.augment-choice-hidden) .augment-card-tier { padding-right:56px; text-align:left; }
+.augment-choice:has(> .augment-reroll) .augment-card-head,
+.augment-choice:has(> .augment-reroll) .augment-card:not(:has(> .augment-card-head)) .augment-card-description { min-height:50px; padding-right:56px; }
+.augment-choice:has(> .augment-reroll) .augment-card-tier { padding-right:56px; text-align:left; }
 
 .augment-skill-tooltip { position:fixed; z-index:30; width:270px; max-width:calc(100vw - 24px); padding:12px; background:#0b161c; color:#dce8de;
   pointer-events:none; --frame:#89b09f; font-family:var(--font-pixel); -webkit-font-smoothing:none; }

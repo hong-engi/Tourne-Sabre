@@ -107,9 +107,9 @@ export default function App() {
   const [scoreboardOpen, setScoreboardOpen] = useState(false);
   const [hasSeenTutorial, setHasSeenTutorial] = useState(tutorialSeen);
   const [runTutorial, setRunTutorial] = useState(false);
-  const [hud, setHud] = useState(null);
   const [tutorialBusy, setTutorialBusy] = useState(false);
   const [tutorialError, setTutorialError] = useState('');
+  const [hud, setHud] = useState(null);
   const [connected, setConnected] = useState(false);
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
@@ -330,12 +330,12 @@ export default function App() {
     {active && hud && <div className="mode-hud">
       <Minimap touch={touchMode}/>
       {hud.easy && <span className="mode-badge mode-easy" title="체력 1.5배 · 적 체력 절반 · 경험치 1.3배">쫄보 모드</span>}
+      {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
     </div>}
 
     {active && hud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>}
     {active && hud && <div className="combat-hud">
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill}/>}
-      {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
       <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
         {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
