@@ -19,6 +19,11 @@ HUD_BACKDROP_CROPS = {
     '269-augment-hud-contact-counter-blade': (205, 215, 813, 790),
     '293-augment-hud-eraser-sword': (175, 175, 860, 860),
 }
+DIRECTIONAL_OFFSETS = {
+    '332-forge-steam-vent': [-15, -7, 0, -2, -2, 0],
+    '347-crab-cannon-muzzle': [-18, -4, 2, 0],
+    '351-centipede-glass-volley-flash': [-24, 0, -14, -24],
+}
 
 
 def cells_for(entry, source):
@@ -107,6 +112,88 @@ def pack(frames):
     for index, frame in enumerate(frames):
         result.paste(frame, (index * width, 0))
     return result
+
+
+def save_palette_png(path, image):
+    colors = sorted(set(image.getdata()))
+    indexes = {color: index for index, color in enumerate(colors)}
+    indexed = Image.new('P', image.size)
+    indexed.putpalette([channel for color in colors for channel in color[:3]])
+    indexed.putdata([indexes[pixel] for pixel in image.getdata()])
+    alpha = bytes(color[3] for color in colors)
+    if 0 in alpha:
+        indexed.info['transparency'] = alpha
+    original = io.BytesIO()
+    image.save(original, format='PNG', optimize=True)
+    candidate = io.BytesIO()
+    indexed.save(candidate, format='PNG', optimize=True)
+    restored = Image.open(io.BytesIO(candidate.getvalue())).convert('RGBA')
+    assert restored.size == image.size and restored.tobytes() == image.tobytes()
+    path.write_bytes(min((original.getvalue(), candidate.getvalue()), key=len))
+
+
+def prepare_attack_body(weapon_id):
+    bodies = BASE.parents[1] / 'src/assets/pixel/enemies'
+    if weapon_id == '355-pendulum-axe':
+        name = '203-pendulum'
+        body = Image.open(bodies / f'{name}.png').convert('RGBA')
+        body.paste((0, 0, 0, 0), (0, 0, body.width, 26))
+        body.paste(body.getpixel((21, 36)), (22, 37, 24, 50))
+        body.paste(body.getpixel((24, 36)), (24, 38, 25, 50))
+    elif weapon_id == '356-clockhand-sword':
+        name = '204-clockhand'
+        body = Image.open(bodies / f'{name}.png').convert('RGBA')
+        body.paste((0, 0, 0, 0), (9, 37, 15, body.height))
+    else:
+        return
+    save_palette_png(bodies / f'{name}-attack.png', body)
+
+
+def fix_tiles(entry, source, process):
+    width, height = entry['frame_size']
+    assert width == height
+    frames, boxes, metadata = [], [], []
+    folder = BASE / 'fixer' / entry['id']
+    folder.mkdir(exist_ok=True)
+    for row in range(entry['rows']):
+        for column in range(entry['columns']):
+            x = round(column * source.width / entry['columns'])
+            y = round(row * source.height / entry['rows'])
+            right = round((column + 1) * source.width / entry['columns'])
+            bottom = round((row + 1) * source.height / entry['rows'])
+            assert right - x == bottom - y
+            box = (x, y, right, bottom)
+            pitch = (right - x) / width
+            raw = io.BytesIO()
+            source.crop(box).save(raw, format='PNG')
+            cv2.setRNGSeed(0)
+            result = process(raw.getvalue(), mode='full', force_step=pitch)
+            tile = Image.open(io.BytesIO(result.pop('png'))).convert('RGBA')
+            assert tile.size == (width, height)
+            tile.putalpha(255)
+            tile.save(folder / f'{len(frames):02d}.png')
+            frames.append(tile)
+            boxes.append(box)
+            metadata.append({'source_crop': box, 'force_step': pitch, 'fixer': result})
+    return frames, boxes, {'frames': metadata, 'step_reason': '원본의 고정 타일 격자 전체를 정사각 픽셀로 복원'}
+
+
+def join_tile_edges(frames):
+    height, width = frames[0].height, frames[0].width
+    pixels = np.array([np.asarray(frame) for frame in frames])[:, :, :, :3].astype(float)
+    horizontal = np.median(np.concatenate((pixels[:, 0], pixels[:, -1])), axis=0)
+    vertical = np.median(np.concatenate((pixels[:, :, 0], pixels[:, :, -1])), axis=0)
+    corner = np.median(pixels[:, (0, height - 1), :][:, :, (0, width - 1)].reshape(-1, 3), axis=0)
+    horizontal[[0, -1]] = vertical[[0, -1]] = corner
+    for tile in pixels:
+        for offset, weight in enumerate((1, .55, .2)):
+            for row in (offset, height - 1 - offset):
+                tile[row] = tile[row] * (1 - weight) + horizontal * weight
+            for column in (offset, width - 1 - offset):
+                tile[:, column] = tile[:, column] * (1 - weight) + vertical * weight
+        tile[[0, -1]] = horizontal
+        tile[:, [0, -1]] = vertical[:, None, :]
+    return [Image.fromarray(np.uint8(np.rint(tile))).convert('RGBA') for tile in pixels]
 
 
 def cleanup(entry, frames, corrections):
@@ -206,6 +293,8 @@ def received_cells(entry, source):
                 alpha[:, max(0, edge-25):edge+25] = False
             alpha[:20] = False
             alpha[-20:] = False
+        if entry['id'] in {'336-rootcrown-knot-regrowth', '348-crab-debris-slam'}:
+            alpha &= ~((rgb.min(axis=2) > 186) & (np.ptp(rgb, axis=2) < 30))
     if entry['id'] == '118-root-bog-ripple-animation':
         rgb = rgba[:, :, :3]
         # The pale opaque corners are remnants of the generated background.
@@ -257,7 +346,7 @@ def received_anchors(entry, cells, boxes):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('fixer_python', type=Path)
-    parser.add_argument('--only')
+    parser.add_argument('--only', action='append')
     parser.add_argument('--received', action='store_true', help='Process received sources that have no finished sheet')
     args = parser.parse_args()
     sys.path.insert(0, str(args.fixer_python))
@@ -276,7 +365,7 @@ def main():
     cv2.setNumThreads(1)
     for entry in entries:
         id = entry['id']
-        if args.only and id != args.only:
+        if args.only and id not in args.only:
             continue
         groups = 1
         if args.received:
@@ -284,17 +373,20 @@ def main():
             if id in redraws or not path.is_file() or (entry.get('processing') and not args.only):
                 continue
             source = Image.open(path).convert('RGBA')
-            cells, boxes = received_cells(entry, source)
-            assert len(cells) == entry['frames'], id
-            anchors, target = received_anchors(entry, cells, boxes)
-            # The input frames are painted at different pitches. Fit one square
-            # pixel pitch to the actual source bounds and the shared cell budget.
-            frames, metadata = reconstruct(entry, process, {'step_x': 0, 'step_y': 0}, cells, anchors, target)
-            metadata['step_reason'] = '원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공'
-            metadata.pop('detected_step')
+            if entry['asset_type'] == 'tile':
+                frames, boxes, metadata = fix_tiles(entry, source, process)
+                cell_bounds = [(0, 0, right - left, bottom - top) for left, top, right, bottom in boxes]
+            else:
+                cells, boxes = received_cells(entry, source)
+                anchors, target = received_anchors(entry, cells, boxes)
+                frames, metadata = reconstruct(entry, process, {'step_x': 0, 'step_y': 0}, cells, anchors, target)
+                metadata['step_reason'] = '원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공'
+                metadata.pop('detected_step')
+                cell_bounds = [cell.getbbox() for cell in cells]
+            assert len(frames) == entry['frames'], id
             sources[id] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'source_size': list(source.size),
                            'source_grid': [entry['columns'], entry['rows']], 'source_cells': boxes,
-                           'source_cell_bounds': [cell.getbbox() for cell in cells]}
+                           'source_cell_bounds': cell_bounds}
             groups = entry['rows'] if id in {'96-elemental-reaction', '100-jump-pad'} else 1
         else:
             if id not in probes or entry.get('source_kind', 'download') != 'download':
@@ -302,15 +394,32 @@ def main():
             frames, metadata = reconstruct(entry, process, probes[id])
         frames = quantize_shared(frames)
         pack(frames).save(BASE / 'quantized' / (entry['id'] + '.png'))
-        metadata['edits'] = cleanup(entry, frames, corrections)
+        if entry['asset_type'] == 'tile':
+            frames = quantize_shared(join_tile_edges(frames))
+            metadata['edits'] = [{'reason': '타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴'}]
+        else:
+            metadata['edits'] = cleanup(entry, frames, corrections)
+        if id in DIRECTIONAL_OFFSETS:
+            for index, offset in enumerate(DIRECTIONAL_OFFSETS[id]):
+                if not offset:
+                    continue
+                shifted = Image.new('RGBA', frames[index].size)
+                shifted.paste(frames[index], (offset, 0))
+                frames[index] = shifted
+                metadata['edits'].append({'frame': index, 'offset': [offset, 0], 'reason': '프레임 간 발사구 원점 고정'})
         if id == '143-lancer-sprite-animation':
             frames = lancer_walk(frames)
         result = pack(frames)
         colors = {p[:3] for p in result.getdata() if p[3]}
         assert len(colors) <= 16
-        assert set(result.getchannel('A').getdata()) == {0, 255}
+        assert set(result.getchannel('A').getdata()) == ({255} if entry['asset_type'] == 'tile' else {0, 255})
         assert all(frame.getbbox() for frame in frames)
-        result.save(BASE / 'processed' / (entry['id'] + '.png'))
+        output = BASE / 'processed' / (entry['id'] + '.png')
+        if args.received:
+            save_palette_png(output, result)
+            prepare_attack_body(id)
+        else:
+            result.save(output)
         make_preview(entry, frames, groups)
         entry['status'] = '가공 완료'
         if entry.get('runtime'):

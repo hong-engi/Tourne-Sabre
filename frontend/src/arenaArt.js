@@ -1,3 +1,4 @@
+import {drawArenaTerrain} from './terrainArt';
 const {arenaRadiusAt,getArenaVertices}=require('./arenaGeometry');
 
 const TAU=Math.PI*2;
@@ -227,7 +228,10 @@ export function drawBossArena(ctx,camera,size,time,reduced,arena,serverNow){
   ctx.save();ctx.clip();ctx.fillStyle=palette.floor;ctx.fillRect(-ox,-oy,width,height);
   ctx.translate(arena.x,arena.y);
   const extent=Math.ceil(arena.r+180);
-  (FLOOR[arena.boss]||bellSquare)(ctx,extent,time,reduced);
+  const left=-ox-arena.x,top=-oy-arena.y;
+  if(!drawArenaTerrain(ctx,arena.boss,extent,{left,top,right:left+width,bottom:top+height})){
+    (FLOOR[arena.boss]||bellSquare)(ctx,extent,time,reduced);
+  }
   ctx.restore();
   ctx.beginPath();outline(ctx,vertices);
   ctx.strokeStyle='rgba(16,16,22,.42)';ctx.lineWidth=13;ctx.stroke();

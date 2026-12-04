@@ -114,6 +114,30 @@ import saintWaveTrailUrl from './assets/pixel/effects/317-swordsaint-wave-trail.
 import saintSlamImpactUrl from './assets/pixel/effects/318-swordsaint-slam-impact.png';
 import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwave.png';
 import saintDashUrl from './assets/pixel/effects/320-swordsaint-dash-slash.png';
+import forgeSteamVentUrl from './assets/pixel/effects/332-forge-steam-vent.png';
+import forgeSlagImpactUrl from './assets/pixel/effects/333-forge-slag-rebound-impact.png';
+import forgeCoolingUrl from './assets/pixel/effects/334-forge-cooling-exhaust.png';
+import rootPathBurstUrl from './assets/pixel/effects/335-rootcrown-path-burst.png';
+import rootKnotRegrowthUrl from './assets/pixel/effects/336-rootcrown-knot-regrowth.png';
+import rootEggHatchUrl from './assets/pixel/effects/337-rootcrown-egg-hatch.png';
+import gateTwinResonanceUrl from './assets/pixel/effects/338-gatekeeper-twin-resonance.png';
+import gateShieldRushUrl from './assets/pixel/effects/339-gatekeeper-shield-rush-front.png';
+import gateRiftRevivalUrl from './assets/pixel/effects/340-gatekeeper-rift-revival.png';
+import maestroDrumImpactUrl from './assets/pixel/effects/341-maestro-echo-drum-impact.png';
+import maestroMarchBeatUrl from './assets/pixel/effects/342-maestro-rest-march-beat.png';
+import maestroIntermissionUrl from './assets/pixel/effects/343-maestro-intermission-pulse.png';
+import stormWindCurrentUrl from './assets/pixel/effects/344-stormray-wind-current.png';
+import stormGlideShearUrl from './assets/pixel/effects/345-stormray-glide-shear.png';
+import stormDiveImpactUrl from './assets/pixel/effects/346-stormray-dive-impact.png';
+import crabMuzzleUrl from './assets/pixel/effects/347-crab-cannon-muzzle.png';
+import crabDebrisSlamUrl from './assets/pixel/effects/348-crab-debris-slam.png';
+import crabShellSutureUrl from './assets/pixel/effects/349-crab-shell-suture.png';
+import centipedePlateImpactUrl from './assets/pixel/effects/350-centipede-cross-plate-impact.png';
+import centipedeGlassFlashUrl from './assets/pixel/effects/351-centipede-glass-volley-flash.png';
+import centipedeRailBrakeUrl from './assets/pixel/effects/352-centipede-rail-brake.png';
+import musicNoteUrl from './assets/pixel/effects/353-maestro-music-note.png';
+import rpsHammerImpactUrl from './assets/pixel/effects/357-rps-hammer-impact.png';
+import rpsGreatswordUrl from './assets/pixel/weapons/360-rps-greatsword-redesign.png';
 
 export const effectArt={
   giantCactusAnimation: {url:giantCactusAnimationUrl,frames:3,duration:540,mode:'loop'},
@@ -142,6 +166,30 @@ export const effectArt={
   saintSlamImpact: {url:saintSlamImpactUrl,frames:6,duration:180,mode:'once'},
   saintSlamWave: {url:saintSlamWaveUrl,frames:6,duration:500,mode:'once'},
   saintDash: {url:saintDashUrl,frames:6,duration:360,mode:'once'},
+  forgeSteamVent: {url:forgeSteamVentUrl,frames:6,duration:400,mode:'loop'},
+  forgeSlagImpact: {url:forgeSlagImpactUrl,frames:4,duration:240,mode:'once'},
+  forgeCooling: {url:forgeCoolingUrl,frames:4,duration:1200,mode:'loop'},
+  rootPathBurst: {url:rootPathBurstUrl,frames:6,duration:150,mode:'once'},
+  rootKnotRegrowth: {url:rootKnotRegrowthUrl,frames:6,duration:420,mode:'once'},
+  rootEggHatch: {url:rootEggHatchUrl,frames:4,duration:240,mode:'once'},
+  gateTwinResonance: {url:gateTwinResonanceUrl,frames:6,duration:200,mode:'once'},
+  gateShieldRush: {url:gateShieldRushUrl,frames:6,duration:320,mode:'once'},
+  gateRiftRevival: {url:gateRiftRevivalUrl,frames:4,duration:400,mode:'once'},
+  maestroDrumImpact: {url:maestroDrumImpactUrl,frames:6,duration:160,mode:'once'},
+  maestroMarchBeat: {url:maestroMarchBeatUrl,frames:4,duration:160,mode:'once'},
+  maestroIntermission: {url:maestroIntermissionUrl,frames:4,duration:150,mode:'once'},
+  stormWindCurrent: {url:stormWindCurrentUrl,frames:4,duration:400,mode:'loop'},
+  stormGlideShear: {url:stormGlideShearUrl,frames:6,duration:480,mode:'loop'},
+  stormDiveImpact: {url:stormDiveImpactUrl,frames:6,duration:180,mode:'once'},
+  crabMuzzle: {url:crabMuzzleUrl,frames:4,duration:160,mode:'once'},
+  crabDebrisSlam: {url:crabDebrisSlamUrl,frames:6,duration:180,mode:'once'},
+  crabShellSuture: {url:crabShellSutureUrl,frames:4,duration:600,mode:'loop'},
+  centipedePlateImpact: {url:centipedePlateImpactUrl,frames:6,duration:160,mode:'once'},
+  centipedeGlassFlash: {url:centipedeGlassFlashUrl,frames:4,duration:160,mode:'once'},
+  centipedeRailBrake: {url:centipedeRailBrakeUrl,frames:4,duration:240,mode:'once'},
+  musicNote: {url:musicNoteUrl,frames:1,duration:0,mode:'static'},
+  rpsHammerImpact: {url:rpsHammerImpactUrl,frames:4,duration:280,mode:'once'},
+  rpsGreatsword: {url:rpsGreatswordUrl,frames:1,duration:0,mode:'static'},
   explosiveBarrel: {url:explosiveBarrelUrl,frames:1,duration:0,mode:'static'},
   invulnBell: {url:invulnBellUrl,frames:5,duration:500,mode:'once'},
   jumpPad: {url:jumpPadUrl,frames:4,duration:640,mode:'loop',groups:2},

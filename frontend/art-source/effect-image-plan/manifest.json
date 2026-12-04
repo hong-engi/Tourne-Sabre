@@ -27546,7 +27546,31 @@
     ],
     "prompt": "prompts/332-forge-steam-vent.txt",
     "reference": "references/332-forge-steam-vent.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/332-forge-steam-vent.png",
+      "preview": "previews/332-forge-steam-vent.gif",
+      "frame_size": [
+        96,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/332-forge-steam-vent.png"
+    },
+    "runtime": {
+      "key": "forgeSteamVent",
+      "asset": "frontend/src/assets/pixel/effects/332-forge-steam-vent.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "과열 증기 부채꼴 활성 구간",
+      "connected": true
+    }
   },
   {
     "id": "333-forge-slag-rebound-impact",
@@ -27608,7 +27632,31 @@
     ],
     "prompt": "prompts/333-forge-slag-rebound-impact.txt",
     "reference": "references/333-forge-slag-rebound-impact.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/333-forge-slag-rebound-impact.png",
+      "preview": "previews/333-forge-slag-rebound-impact.gif",
+      "frame_size": [
+        64,
+        56
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/333-forge-slag-rebound-impact.png"
+    },
+    "runtime": {
+      "key": "forgeSlagImpact",
+      "asset": "frontend/src/assets/pixel/effects/333-forge-slag-rebound-impact.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "되친 고철 탄이 용광로 대포에 적중",
+      "connected": true
+    }
   },
   {
     "id": "334-forge-cooling-exhaust",
@@ -27662,7 +27710,31 @@
     ],
     "prompt": "prompts/334-forge-cooling-exhaust.txt",
     "reference": "references/334-forge-cooling-exhaust.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/334-forge-cooling-exhaust.png",
+      "preview": "previews/334-forge-cooling-exhaust.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/334-forge-cooling-exhaust.png"
+    },
+    "runtime": {
+      "key": "forgeCooling",
+      "asset": "frontend/src/assets/pixel/effects/334-forge-cooling-exhaust.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "용광로 대포의 냉각기",
+      "connected": true
+    }
   },
   {
     "id": "335-rootcrown-path-burst",
@@ -27724,7 +27796,31 @@
     ],
     "prompt": "prompts/335-rootcrown-path-burst.txt",
     "reference": "references/335-rootcrown-path-burst.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/335-rootcrown-path-burst.png",
+      "preview": "previews/335-rootcrown-path-burst.gif",
+      "frame_size": [
+        72,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        432,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/335-rootcrown-path-burst.png"
+    },
+    "runtime": {
+      "key": "rootPathBurst",
+      "asset": "frontend/src/assets/pixel/effects/335-rootcrown-path-burst.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "조준 뿌리 길의 각 지점 파열",
+      "connected": true
+    }
   },
   {
     "id": "336-rootcrown-knot-regrowth",
@@ -27786,7 +27882,31 @@
     ],
     "prompt": "prompts/336-rootcrown-knot-regrowth.txt",
     "reference": "references/336-rootcrown-knot-regrowth.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/336-rootcrown-knot-regrowth.png",
+      "preview": "previews/336-rootcrown-knot-regrowth.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/336-rootcrown-knot-regrowth.png"
+    },
+    "runtime": {
+      "key": "rootKnotRegrowth",
+      "asset": "frontend/src/assets/pixel/effects/336-rootcrown-knot-regrowth.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "노출 후 뿌리 매듭 재생",
+      "connected": true
+    }
   },
   {
     "id": "337-rootcrown-egg-hatch",
@@ -27847,7 +27967,31 @@
     ],
     "prompt": "prompts/337-rootcrown-egg-hatch.txt",
     "reference": "references/337-rootcrown-egg-hatch.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/337-rootcrown-egg-hatch.png",
+      "preview": "previews/337-rootcrown-egg-hatch.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        160,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/337-rootcrown-egg-hatch.png"
+    },
+    "runtime": {
+      "key": "rootEggHatch",
+      "asset": "frontend/src/assets/pixel/effects/337-rootcrown-egg-hatch.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "보스가 낳은 거머리 알 부화",
+      "connected": true
+    }
   },
   {
     "id": "338-gatekeeper-twin-resonance",
@@ -27909,7 +28053,31 @@
     ],
     "prompt": "prompts/338-gatekeeper-twin-resonance.txt",
     "reference": "references/338-gatekeeper-twin-resonance.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/338-gatekeeper-twin-resonance.png",
+      "preview": "previews/338-gatekeeper-twin-resonance.gif",
+      "frame_size": [
+        56,
+        24
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/338-gatekeeper-twin-resonance.png"
+    },
+    "runtime": {
+      "key": "gateTwinResonance",
+      "asset": "frontend/src/assets/pixel/effects/338-gatekeeper-twin-resonance.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "격노한 쌍둥이 역할 교대의 공명파",
+      "connected": true
+    }
   },
   {
     "id": "339-gatekeeper-shield-rush-front",
@@ -27971,7 +28139,31 @@
     ],
     "prompt": "prompts/339-gatekeeper-shield-rush-front.txt",
     "reference": "references/339-gatekeeper-shield-rush-front.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/339-gatekeeper-shield-rush-front.png",
+      "preview": "previews/339-gatekeeper-shield-rush-front.gif",
+      "frame_size": [
+        72,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        432,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/339-gatekeeper-shield-rush-front.png"
+    },
+    "runtime": {
+      "key": "gateShieldRush",
+      "asset": "frontend/src/assets/pixel/effects/339-gatekeeper-shield-rush-front.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "수문장 방패 돌진 선두",
+      "connected": true
+    }
   },
   {
     "id": "340-gatekeeper-rift-revival",
@@ -28032,7 +28224,31 @@
     ],
     "prompt": "prompts/340-gatekeeper-rift-revival.txt",
     "reference": "references/340-gatekeeper-rift-revival.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/340-gatekeeper-rift-revival.png",
+      "preview": "previews/340-gatekeeper-rift-revival.gif",
+      "frame_size": [
+        72,
+        72
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/340-gatekeeper-rift-revival.png"
+    },
+    "runtime": {
+      "key": "gateRiftRevival",
+      "asset": "frontend/src/assets/pixel/effects/340-gatekeeper-rift-revival.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "균열 핵이 수문장으로 복귀",
+      "connected": true
+    }
   },
   {
     "id": "341-maestro-echo-drum-impact",
@@ -28094,7 +28310,31 @@
     ],
     "prompt": "prompts/341-maestro-echo-drum-impact.txt",
     "reference": "references/341-maestro-echo-drum-impact.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/341-maestro-echo-drum-impact.png",
+      "preview": "previews/341-maestro-echo-drum-impact.gif",
+      "frame_size": [
+        72,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        432,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/341-maestro-echo-drum-impact.png"
+    },
+    "runtime": {
+      "key": "maestroDrumImpact",
+      "asset": "frontend/src/assets/pixel/effects/341-maestro-echo-drum-impact.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "북 타격과 지연된 메아리 타격",
+      "connected": true
+    }
   },
   {
     "id": "342-maestro-rest-march-beat",
@@ -28154,7 +28394,31 @@
     ],
     "prompt": "prompts/342-maestro-rest-march-beat.txt",
     "reference": "references/342-maestro-rest-march-beat.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/342-maestro-rest-march-beat.png",
+      "preview": "previews/342-maestro-rest-march-beat.gif",
+      "frame_size": [
+        48,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/342-maestro-rest-march-beat.png"
+    },
+    "runtime": {
+      "key": "maestroMarchBeat",
+      "asset": "frontend/src/assets/pixel/effects/342-maestro-rest-march-beat.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "쉼표가 없는 행진 띠의 차례별 타격",
+      "connected": true
+    }
   },
   {
     "id": "343-maestro-intermission-pulse",
@@ -28214,7 +28478,31 @@
     ],
     "prompt": "prompts/343-maestro-intermission-pulse.txt",
     "reference": "references/343-maestro-intermission-pulse.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/343-maestro-intermission-pulse.png",
+      "preview": "previews/343-maestro-intermission-pulse.gif",
+      "frame_size": [
+        72,
+        72
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/343-maestro-intermission-pulse.png"
+    },
+    "runtime": {
+      "key": "maestroIntermission",
+      "asset": "frontend/src/assets/pixel/effects/343-maestro-intermission-pulse.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "막간 환영의 세 지점 파동",
+      "connected": true
+    }
   },
   {
     "id": "344-stormray-wind-current",
@@ -28274,7 +28562,31 @@
     ],
     "prompt": "prompts/344-stormray-wind-current.txt",
     "reference": "references/344-stormray-wind-current.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/344-stormray-wind-current.png",
+      "preview": "previews/344-stormray-wind-current.gif",
+      "frame_size": [
+        56,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        224,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/344-stormray-wind-current.png"
+    },
+    "runtime": {
+      "key": "stormWindCurrent",
+      "asset": "frontend/src/assets/pixel/effects/344-stormray-wind-current.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "폭풍 갈래의 흡입과 밀침",
+      "connected": true
+    }
   },
   {
     "id": "345-stormray-glide-shear",
@@ -28336,7 +28648,31 @@
     ],
     "prompt": "prompts/345-stormray-glide-shear.txt",
     "reference": "references/345-stormray-glide-shear.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/345-stormray-glide-shear.png",
+      "preview": "previews/345-stormray-glide-shear.gif",
+      "frame_size": [
+        88,
+        40
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        528,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/345-stormray-glide-shear.png"
+    },
+    "runtime": {
+      "key": "stormGlideShear",
+      "asset": "frontend/src/assets/pixel/effects/345-stormray-glide-shear.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "활공 몸체와 격노 시 남는 칼바람",
+      "connected": true
+    }
   },
   {
     "id": "346-stormray-dive-impact",
@@ -28398,7 +28734,31 @@
     ],
     "prompt": "prompts/346-stormray-dive-impact.txt",
     "reference": "references/346-stormray-dive-impact.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/346-stormray-dive-impact.png",
+      "preview": "previews/346-stormray-dive-impact.gif",
+      "frame_size": [
+        80,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/346-stormray-dive-impact.png"
+    },
+    "runtime": {
+      "key": "stormDiveImpact",
+      "asset": "frontend/src/assets/pixel/effects/346-stormray-dive-impact.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "도약 착지 타격",
+      "connected": true
+    }
   },
   {
     "id": "347-crab-cannon-muzzle",
@@ -28458,7 +28818,31 @@
     ],
     "prompt": "prompts/347-crab-cannon-muzzle.txt",
     "reference": "references/347-crab-cannon-muzzle.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/347-crab-cannon-muzzle.png",
+      "preview": "previews/347-crab-cannon-muzzle.gif",
+      "frame_size": [
+        56,
+        36
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        224,
+        36
+      ],
+      "status": "가공 완료",
+      "source": "sources/347-crab-cannon-muzzle.png"
+    },
+    "runtime": {
+      "key": "crabMuzzle",
+      "asset": "frontend/src/assets/pixel/effects/347-crab-cannon-muzzle.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "살아 있는 각 대포의 직선 포탄 발사",
+      "connected": true
+    }
   },
   {
     "id": "348-crab-debris-slam",
@@ -28526,7 +28910,31 @@
     ],
     "prompt": "prompts/348-crab-debris-slam.txt",
     "reference": "references/348-crab-debris-slam.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/348-crab-debris-slam.png",
+      "preview": "previews/348-crab-debris-slam.gif",
+      "frame_size": [
+        88,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        528,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/348-crab-debris-slam.png"
+    },
+    "runtime": {
+      "key": "crabDebrisSlam",
+      "asset": "frontend/src/assets/pixel/effects/348-crab-debris-slam.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "잔해 투하 후 내려찍기",
+      "connected": true
+    }
   },
   {
     "id": "349-crab-shell-suture",
@@ -28587,7 +28995,31 @@
     ],
     "prompt": "prompts/349-crab-shell-suture.txt",
     "reference": "references/349-crab-shell-suture.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/349-crab-shell-suture.png",
+      "preview": "previews/349-crab-shell-suture.gif",
+      "frame_size": [
+        56,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        224,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/349-crab-shell-suture.png"
+    },
+    "runtime": {
+      "key": "crabShellSuture",
+      "asset": "frontend/src/assets/pixel/effects/349-crab-shell-suture.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "피격으로 취소될 수 있는 갑각 봉합",
+      "connected": true
+    }
   },
   {
     "id": "350-centipede-cross-plate-impact",
@@ -28649,7 +29081,31 @@
     ],
     "prompt": "prompts/350-centipede-cross-plate-impact.txt",
     "reference": "references/350-centipede-cross-plate-impact.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/350-centipede-cross-plate-impact.png",
+      "preview": "previews/350-centipede-cross-plate-impact.gif",
+      "frame_size": [
+        80,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/350-centipede-cross-plate-impact.png"
+    },
+    "runtime": {
+      "key": "centipedePlateImpact",
+      "asset": "frontend/src/assets/pixel/effects/350-centipede-cross-plate-impact.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "두 번의 강판 교차 타격",
+      "connected": true
+    }
   },
   {
     "id": "351-centipede-glass-volley-flash",
@@ -28709,7 +29165,31 @@
     ],
     "prompt": "prompts/351-centipede-glass-volley-flash.txt",
     "reference": "references/351-centipede-glass-volley-flash.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/351-centipede-glass-volley-flash.png",
+      "preview": "previews/351-centipede-glass-volley-flash.gif",
+      "frame_size": [
+        64,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/351-centipede-glass-volley-flash.png"
+    },
+    "runtime": {
+      "key": "centipedeGlassFlash",
+      "asset": "frontend/src/assets/pixel/effects/351-centipede-glass-volley-flash.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "유리 산탄 다섯 발 발사",
+      "connected": true
+    }
   },
   {
     "id": "352-centipede-rail-brake",
@@ -28769,7 +29249,31 @@
     ],
     "prompt": "prompts/352-centipede-rail-brake.txt",
     "reference": "references/352-centipede-rail-brake.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/352-centipede-rail-brake.png",
+      "preview": "previews/352-centipede-rail-brake.gif",
+      "frame_size": [
+        72,
+        44
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        44
+      ],
+      "status": "가공 완료",
+      "source": "sources/352-centipede-rail-brake.png"
+    },
+    "runtime": {
+      "key": "centipedeRailBrake",
+      "asset": "frontend/src/assets/pixel/effects/352-centipede-rail-brake.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "철로 질주 구간 끝 급정지",
+      "connected": true
+    }
   },
   {
     "id": "353-maestro-music-note",
@@ -28827,7 +29331,31 @@
     ],
     "prompt": "prompts/353-maestro-music-note.txt",
     "reference": "references/353-maestro-music-note.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/353-maestro-music-note.png",
+      "preview": "previews/353-maestro-music-note.gif",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        24,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/353-maestro-music-note.png"
+    },
+    "runtime": {
+      "key": "musicNote",
+      "asset": "frontend/src/assets/pixel/effects/353-maestro-music-note.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "악단장과 막간 환영의 음표 투사체",
+      "connected": true
+    }
   },
   {
     "priority": "B",
@@ -28840,7 +29368,7 @@
       512,
       1536
     ],
-    "status": "원본 수령",
+    "status": "게임 연결 완료 · 빌드 확인",
     "id": "354-lancer-long-spear",
     "name": "창병 · 길게 든 손창",
     "asset_type": "weapon",
@@ -28880,7 +29408,31 @@
       "정지 1프레임. 위쪽이 창끝. 아래 8px이 손잡이 꼬리, 그 위가 창대, 맨 위 12px 정도가 금속 창촉. 현재 창과 같은 색·굵기."
     ],
     "prompt": "prompts/354-lancer-long-spear.txt",
-    "reference": "references/354-lancer-long-spear.png"
+    "reference": "references/354-lancer-long-spear.png",
+    "processing": {
+      "output": "processed/354-lancer-long-spear.png",
+      "preview": "previews/354-lancer-long-spear.gif",
+      "frame_size": [
+        15,
+        66
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        15,
+        66
+      ],
+      "status": "가공 완료",
+      "source": "sources/354-lancer-long-spear.png"
+    },
+    "runtime": {
+      "key": "lancer",
+      "asset": "frontend/src/assets/pixel/weapons/354-lancer-long-spear.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/enemyWeaponArt.js",
+      "trigger": "창병이 손에 든 창",
+      "connected": true
+    }
   },
   {
     "priority": "B",
@@ -28893,7 +29445,7 @@
       512,
       1536
     ],
-    "status": "원본 수령",
+    "status": "게임 연결 완료 · 빌드 확인",
     "id": "355-pendulum-axe",
     "name": "진자 처형인 · 휘두르는 도끼",
     "asset_type": "weapon",
@@ -28925,7 +29477,31 @@
       "정지 1프레임. 셀 아래 중앙이 회전 축(손잡이 끝), 위쪽으로 긴 나무 자루와 맨 위 넓은 반달 도끼날. 날은 오른쪽을 향함. 등의 작은 도끼와 같은 강철·갈색 나무 팔레트."
     ],
     "prompt": "prompts/355-pendulum-axe.txt",
-    "reference": "references/355-pendulum-axe.png"
+    "reference": "references/355-pendulum-axe.png",
+    "processing": {
+      "output": "processed/355-pendulum-axe.png",
+      "preview": "previews/355-pendulum-axe.gif",
+      "frame_size": [
+        32,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/355-pendulum-axe.png"
+    },
+    "runtime": {
+      "key": "pendulum",
+      "asset": "frontend/src/assets/pixel/weapons/355-pendulum-axe.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/enemyWeaponArt.js",
+      "trigger": "진자 파수병의 240° 도끼 휘두르기",
+      "connected": true
+    }
   },
   {
     "priority": "B",
@@ -28938,7 +29514,7 @@
       512,
       2048
     ],
-    "status": "원본 수령",
+    "status": "게임 연결 완료 · 빌드 확인",
     "id": "356-clockhand-sword",
     "name": "시곗바늘 검사 · 시곗바늘 검",
     "asset_type": "weapon",
@@ -28970,7 +29546,31 @@
       "정지 1프레임. 셀 아래 중앙이 회전 축(둥근 황동 축 고리), 위쪽으로 길고 가는 시곗바늘 칼날, 끝은 화살촉처럼 뾰족. 몸체와 같은 황동·구리 팔레트."
     ],
     "prompt": "prompts/356-clockhand-sword.txt",
-    "reference": "references/356-clockhand-sword.png"
+    "reference": "references/356-clockhand-sword.png",
+    "processing": {
+      "output": "processed/356-clockhand-sword.png",
+      "preview": "previews/356-clockhand-sword.gif",
+      "frame_size": [
+        24,
+        112
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        24,
+        112
+      ],
+      "status": "가공 완료",
+      "source": "sources/356-clockhand-sword.png"
+    },
+    "runtime": {
+      "key": "clockhand",
+      "asset": "frontend/src/assets/pixel/weapons/356-clockhand-sword.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/enemyWeaponArt.js",
+      "trigger": "태엽 시침병의 한 바퀴 베기",
+      "connected": true
+    }
   },
   {
     "priority": "B",
@@ -28983,7 +29583,7 @@
       2048,
       512
     ],
-    "status": "원본 수령",
+    "status": "게임 연결 완료 · 빌드 확인",
     "id": "357-rps-hammer-impact",
     "name": "가위바위보 검 · 망치 타격 충격",
     "asset_type": "effect",
@@ -29024,7 +29624,31 @@
       "4. 흩어지는 먼지 몇 픽셀만 남음"
     ],
     "prompt": "prompts/357-rps-hammer-impact.txt",
-    "reference": "references/357-rps-hammer-impact.png"
+    "reference": "references/357-rps-hammer-impact.png",
+    "processing": {
+      "output": "processed/357-rps-hammer-impact.png",
+      "preview": "previews/357-rps-hammer-impact.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/357-rps-hammer-impact.png"
+    },
+    "runtime": {
+      "key": "rpsHammerImpact",
+      "asset": "frontend/src/assets/pixel/effects/357-rps-hammer-impact.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "가위바위보 검 망치의 본검 적중",
+      "connected": true
+    }
   },
   {
     "priority": "B",
@@ -29037,7 +29661,7 @@
       1024,
       1024
     ],
-    "status": "원본 수령",
+    "status": "게임 연결 완료 · 빌드 확인",
     "id": "358-augment-hud-golden-age",
     "name": "상단 바 증강 아이콘 · 황금의 시대",
     "asset_type": "icon",
@@ -29080,7 +29704,31 @@
       "정지 1프레임. 금빛 왕관을 쓴 작은 적 실루엣 위로 위를 향한 검, 반짝이는 금 조각 두세 개."
     ],
     "prompt": "prompts/358-augment-hud-golden-age.txt",
-    "reference": "references/358-augment-hud-golden-age.png"
+    "reference": "references/358-augment-hud-golden-age.png",
+    "processing": {
+      "output": "processed/358-augment-hud-golden-age.png",
+      "preview": "previews/358-augment-hud-golden-age.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/358-augment-hud-golden-age.png"
+    },
+    "runtime": {
+      "key": "goldenAge",
+      "asset": "frontend/src/assets/pixel/augments/358-augment-hud-golden-age.png",
+      "renderer": "frontend/src/augmentIcon.js",
+      "trigger": "증강 선택·보유 HUD·도감 카드",
+      "connected": true
+    }
   },
   {
     "priority": "B",
@@ -29093,7 +29741,7 @@
       1024,
       1024
     ],
-    "status": "원본 수령",
+    "status": "게임 연결 완료 · 빌드 확인",
     "id": "359-augment-hud-anomaly-devour",
     "name": "상단 바 증강 아이콘 · 변칙 포식",
     "asset_type": "icon",
@@ -29130,7 +29778,31 @@
       "정지 1프레임. 보라색 소용돌이 입이 여러 색(파랑·빨강·초록·금) 작은 변칙 조각을 빨아들이는 모습."
     ],
     "prompt": "prompts/359-augment-hud-anomaly-devour.txt",
-    "reference": "references/359-augment-hud-anomaly-devour.png"
+    "reference": "references/359-augment-hud-anomaly-devour.png",
+    "processing": {
+      "output": "processed/359-augment-hud-anomaly-devour.png",
+      "preview": "previews/359-augment-hud-anomaly-devour.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/359-augment-hud-anomaly-devour.png"
+    },
+    "runtime": {
+      "key": "anomalyDevour",
+      "asset": "frontend/src/assets/pixel/augments/359-augment-hud-anomaly-devour.png",
+      "renderer": "frontend/src/augmentIcon.js",
+      "trigger": "증강 선택·보유 HUD·도감 카드",
+      "connected": true
+    }
   },
   {
     "id": "360-rps-greatsword-redesign",
@@ -29188,7 +29860,31 @@
     ],
     "prompt": "prompts/360-rps-greatsword-redesign.txt",
     "reference": "references/360-rps-greatsword-redesign.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/360-rps-greatsword-redesign.png",
+      "preview": "previews/360-rps-greatsword-redesign.gif",
+      "frame_size": [
+        32,
+        128
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/360-rps-greatsword-redesign.png"
+    },
+    "runtime": {
+      "key": "rpsGreatsword",
+      "asset": "frontend/src/assets/pixel/weapons/360-rps-greatsword-redesign.png",
+      "renderer": "frontend/src/mapdraw.js · frontend/src/effectArt.js",
+      "trigger": "가위바위보 검의 대검 형태",
+      "connected": true
+    }
   },
   {
     "id": "354-swordsaint-field-tiles",
@@ -29244,7 +29940,31 @@
     ],
     "prompt": "prompts/354-swordsaint-field-tiles.txt",
     "reference": "references/354-swordsaint-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/354-swordsaint-field-tiles.png",
+      "preview": "previews/354-swordsaint-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/354-swordsaint-field-tiles.png"
+    },
+    "runtime": {
+      "key": "swordsaint",
+      "asset": "frontend/src/assets/pixel/terrain/354-swordsaint-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "355-swordsaint-arena-layout",
@@ -29292,7 +30012,24 @@
     ],
     "prompt": "prompts/355-swordsaint-arena-layout.txt",
     "reference": "references/355-swordsaint-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/355-swordsaint-arena-layout.png",
+      "preview": "previews/355-swordsaint-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/355-swordsaint-arena-layout.png"
+    }
   },
   {
     "id": "356-swordsaint-arena-tiles",
@@ -29344,7 +30081,31 @@
     ],
     "prompt": "prompts/356-swordsaint-arena-tiles.txt",
     "reference": "references/356-swordsaint-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/356-swordsaint-arena-tiles.png",
+      "preview": "previews/356-swordsaint-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/356-swordsaint-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "swordsaint",
+      "asset": "frontend/src/assets/pixel/terrain/356-swordsaint-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   },
   {
     "id": "357-forge-field-tiles",
@@ -29400,7 +30161,31 @@
     ],
     "prompt": "prompts/357-forge-field-tiles.txt",
     "reference": "references/357-forge-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/357-forge-field-tiles.png",
+      "preview": "previews/357-forge-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/357-forge-field-tiles.png"
+    },
+    "runtime": {
+      "key": "forge",
+      "asset": "frontend/src/assets/pixel/terrain/357-forge-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "358-forge-arena-layout",
@@ -29448,7 +30233,24 @@
     ],
     "prompt": "prompts/358-forge-arena-layout.txt",
     "reference": "references/358-forge-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/358-forge-arena-layout.png",
+      "preview": "previews/358-forge-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/358-forge-arena-layout.png"
+    }
   },
   {
     "id": "359-forge-arena-tiles",
@@ -29500,7 +30302,31 @@
     ],
     "prompt": "prompts/359-forge-arena-tiles.txt",
     "reference": "references/359-forge-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/359-forge-arena-tiles.png",
+      "preview": "previews/359-forge-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/359-forge-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "forge",
+      "asset": "frontend/src/assets/pixel/terrain/359-forge-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   },
   {
     "id": "360-rootcrown-field-tiles",
@@ -29556,7 +30382,31 @@
     ],
     "prompt": "prompts/360-rootcrown-field-tiles.txt",
     "reference": "references/360-rootcrown-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/360-rootcrown-field-tiles.png",
+      "preview": "previews/360-rootcrown-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/360-rootcrown-field-tiles.png"
+    },
+    "runtime": {
+      "key": "rootcrown",
+      "asset": "frontend/src/assets/pixel/terrain/360-rootcrown-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "361-rootcrown-arena-layout",
@@ -29604,7 +30454,24 @@
     ],
     "prompt": "prompts/361-rootcrown-arena-layout.txt",
     "reference": "references/361-rootcrown-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/361-rootcrown-arena-layout.png",
+      "preview": "previews/361-rootcrown-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/361-rootcrown-arena-layout.png"
+    }
   },
   {
     "id": "362-rootcrown-arena-tiles",
@@ -29656,7 +30523,31 @@
     ],
     "prompt": "prompts/362-rootcrown-arena-tiles.txt",
     "reference": "references/362-rootcrown-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/362-rootcrown-arena-tiles.png",
+      "preview": "previews/362-rootcrown-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/362-rootcrown-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "rootcrown",
+      "asset": "frontend/src/assets/pixel/terrain/362-rootcrown-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   },
   {
     "id": "363-gatekeeper-field-tiles",
@@ -29718,7 +30609,31 @@
     ],
     "prompt": "prompts/363-gatekeeper-field-tiles.txt",
     "reference": "references/363-gatekeeper-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/363-gatekeeper-field-tiles.png",
+      "preview": "previews/363-gatekeeper-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/363-gatekeeper-field-tiles.png"
+    },
+    "runtime": {
+      "key": "gatekeeper",
+      "asset": "frontend/src/assets/pixel/terrain/363-gatekeeper-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "364-gatekeeper-arena-layout",
@@ -29772,7 +30687,24 @@
     ],
     "prompt": "prompts/364-gatekeeper-arena-layout.txt",
     "reference": "references/364-gatekeeper-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/364-gatekeeper-arena-layout.png",
+      "preview": "previews/364-gatekeeper-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/364-gatekeeper-arena-layout.png"
+    }
   },
   {
     "id": "365-gatekeeper-arena-tiles",
@@ -29830,7 +30762,31 @@
     ],
     "prompt": "prompts/365-gatekeeper-arena-tiles.txt",
     "reference": "references/365-gatekeeper-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/365-gatekeeper-arena-tiles.png",
+      "preview": "previews/365-gatekeeper-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/365-gatekeeper-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "gatekeeper",
+      "asset": "frontend/src/assets/pixel/terrain/365-gatekeeper-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   },
   {
     "id": "366-maestro-field-tiles",
@@ -29886,7 +30842,31 @@
     ],
     "prompt": "prompts/366-maestro-field-tiles.txt",
     "reference": "references/366-maestro-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/366-maestro-field-tiles.png",
+      "preview": "previews/366-maestro-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/366-maestro-field-tiles.png"
+    },
+    "runtime": {
+      "key": "maestro",
+      "asset": "frontend/src/assets/pixel/terrain/366-maestro-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "367-maestro-arena-layout",
@@ -29934,7 +30914,24 @@
     ],
     "prompt": "prompts/367-maestro-arena-layout.txt",
     "reference": "references/367-maestro-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/367-maestro-arena-layout.png",
+      "preview": "previews/367-maestro-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/367-maestro-arena-layout.png"
+    }
   },
   {
     "id": "368-maestro-arena-tiles",
@@ -29986,7 +30983,31 @@
     ],
     "prompt": "prompts/368-maestro-arena-tiles.txt",
     "reference": "references/368-maestro-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/368-maestro-arena-tiles.png",
+      "preview": "previews/368-maestro-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/368-maestro-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "maestro",
+      "asset": "frontend/src/assets/pixel/terrain/368-maestro-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   },
   {
     "id": "369-stormray-field-tiles",
@@ -30042,7 +31063,31 @@
     ],
     "prompt": "prompts/369-stormray-field-tiles.txt",
     "reference": "references/369-stormray-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/369-stormray-field-tiles.png",
+      "preview": "previews/369-stormray-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/369-stormray-field-tiles.png"
+    },
+    "runtime": {
+      "key": "stormray",
+      "asset": "frontend/src/assets/pixel/terrain/369-stormray-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "370-stormray-arena-layout",
@@ -30090,7 +31135,24 @@
     ],
     "prompt": "prompts/370-stormray-arena-layout.txt",
     "reference": "references/370-stormray-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/370-stormray-arena-layout.png",
+      "preview": "previews/370-stormray-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/370-stormray-arena-layout.png"
+    }
   },
   {
     "id": "371-stormray-arena-tiles",
@@ -30142,7 +31204,31 @@
     ],
     "prompt": "prompts/371-stormray-arena-tiles.txt",
     "reference": "references/371-stormray-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/371-stormray-arena-tiles.png",
+      "preview": "previews/371-stormray-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/371-stormray-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "stormray",
+      "asset": "frontend/src/assets/pixel/terrain/371-stormray-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   },
   {
     "id": "372-crab-field-tiles",
@@ -30198,7 +31284,31 @@
     ],
     "prompt": "prompts/372-crab-field-tiles.txt",
     "reference": "references/372-crab-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/372-crab-field-tiles.png",
+      "preview": "previews/372-crab-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/372-crab-field-tiles.png"
+    },
+    "runtime": {
+      "key": "crab",
+      "asset": "frontend/src/assets/pixel/terrain/372-crab-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "373-crab-arena-layout",
@@ -30246,7 +31356,24 @@
     ],
     "prompt": "prompts/373-crab-arena-layout.txt",
     "reference": "references/373-crab-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/373-crab-arena-layout.png",
+      "preview": "previews/373-crab-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/373-crab-arena-layout.png"
+    }
   },
   {
     "id": "374-crab-arena-tiles",
@@ -30298,7 +31425,31 @@
     ],
     "prompt": "prompts/374-crab-arena-tiles.txt",
     "reference": "references/374-crab-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/374-crab-arena-tiles.png",
+      "preview": "previews/374-crab-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/374-crab-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "crab",
+      "asset": "frontend/src/assets/pixel/terrain/374-crab-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   },
   {
     "id": "375-centipede-field-tiles",
@@ -30354,7 +31505,31 @@
     ],
     "prompt": "prompts/375-centipede-field-tiles.txt",
     "reference": "references/375-centipede-field-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/375-centipede-field-tiles.png",
+      "preview": "previews/375-centipede-field-tiles.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/375-centipede-field-tiles.png"
+    },
+    "runtime": {
+      "key": "centipede",
+      "asset": "frontend/src/assets/pixel/terrain/375-centipede-field-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/mapdraw.js",
+      "trigger": "PvE 위협도 구간의 일반 필드",
+      "connected": true
+    }
   },
   {
     "id": "376-centipede-arena-layout",
@@ -30402,7 +31577,24 @@
     ],
     "prompt": "prompts/376-centipede-arena-layout.txt",
     "reference": "references/376-centipede-arena-layout.png",
-    "status": "원본 수령"
+    "status": "가공 완료 · 전장 배치 참고",
+    "processing": {
+      "output": "processed/376-centipede-arena-layout.png",
+      "preview": "previews/376-centipede-arena-layout.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/376-centipede-arena-layout.png"
+    }
   },
   {
     "id": "377-centipede-arena-tiles",
@@ -30454,6 +31646,30 @@
     ],
     "prompt": "prompts/377-centipede-arena-tiles.txt",
     "reference": "references/377-centipede-arena-tiles.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/377-centipede-arena-tiles.png",
+      "preview": "previews/377-centipede-arena-tiles.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/377-centipede-arena-tiles.png"
+    },
+    "runtime": {
+      "key": "centipede",
+      "asset": "frontend/src/assets/pixel/terrain/377-centipede-arena-tiles.png",
+      "renderer": "frontend/src/terrainArt.js · frontend/src/arenaArt.js",
+      "trigger": "보스 조우에서 공유 경계로 자른 전장 바닥",
+      "connected": true
+    }
   }
 ]

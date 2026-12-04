@@ -66,6 +66,8 @@ import forgeTurretUrl from './assets/pixel/enemies/195-forge-turret-sprite-anima
 import rootcrownExposedUrl from './assets/pixel/enemies/203-rootcrown-exposed-state.png';
 import pendulumUrl from './assets/pixel/enemies/203-pendulum.png';
 import clockhandUrl from './assets/pixel/enemies/204-clockhand.png';
+import pendulumAttackUrl from './assets/pixel/enemies/203-pendulum-attack.png';
+import clockhandAttackUrl from './assets/pixel/enemies/204-clockhand-attack.png';
 import clockJudgeUrl from './assets/pixel/enemies/205-elite-clock-judge.png';
 import bellowsUrl from './assets/pixel/enemies/206-bellows.png';
 import valveKnightUrl from './assets/pixel/enemies/207-elite-valve-knight.png';
@@ -144,6 +146,8 @@ export const enemySheetArt={
   rootcrownExposed: {url:rootcrownExposedUrl,frames:2,duration:400,mode:'loop'},
   pendulum: {url:pendulumUrl,frames:1,duration:0,mode:'static'},
   clockhand: {url:clockhandUrl,frames:1,duration:0,mode:'static'},
+  pendulumAttack: {url:pendulumAttackUrl,frames:1,duration:0,mode:'static'},
+  clockhandAttack: {url:clockhandAttackUrl,frames:1,duration:0,mode:'static'},
   clockJudge: {url:clockJudgeUrl,frames:1,duration:0,mode:'static'},
   bellows: {url:bellowsUrl,frames:1,duration:0,mode:'static'},
   valveKnight: {url:valveKnightUrl,frames:1,duration:0,mode:'static'},
