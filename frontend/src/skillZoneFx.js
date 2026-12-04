@@ -20,7 +20,10 @@
       'swordWall','slam','mineDefuser','glassSword','damagePiggyBank','overloadReact','meltReact','triElementBlast',
       'synToyBox','synAnomalyGlitch','synCartoon','synCartoonFever','synFateDice','scratchTicket','wildCardSpell','casinoRoyale','jackpotOverdrive','risingFervor']);
   const BURST_ART={catPunch:'catPaw',fireworkBlade:'fireworkBurst',igniteFusion:'igniteFusionBlast',
-    glassSword:'glassShatter',damagePiggyBank:'coinBurst',toyFireworkBox:'fireworkBurst',goldJackpot:'coinBurst',cartoonCrash:'fireworkBurst'};
+    glassSword:'glassShatter',damagePiggyBank:'coinBurst'};
+  // Several skills share one look through the zone tag (goldJackpot comes from
+  // casinoRoyale, jackpotOverdrive and synFateDice).
+  const TAG_BURST_ART={toyFireworkBox:'fireworkBurst',goldJackpot:'coinBurst',cartoonCrash:'fireworkBurst'};
   const REACTION_GROUP={overloadReact:0,meltReact:1,triElementBlast:3};
   const FALL_ART={
     meteorSword:{key:'meteorSword',frames:6,land:3},
@@ -517,7 +520,7 @@
       arc(ctx,r,0,TAU,ink(z.tag==='needleDownpour'?.4*t.fade:.55),1.5);
       ctx.restore();return true;
     }
-    const burst=BURST_ART[skill]||BURST_ART[z.tag],reaction=REACTION_GROUP[skill];
+    const burst=TAG_BURST_ART[z.tag]||BURST_ART[skill],reaction=REACTION_GROUP[skill];
     if((burst||reaction!=null)&&paintFx?.(ctx,burst||'elementalReaction',0,0,r*2,t.active,{left:z.left,group:reaction,reduced})){
       arc(ctx,r,0,TAU,ink(.45),1.5);
       ctx.restore();return true;
