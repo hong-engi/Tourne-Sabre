@@ -261,7 +261,7 @@
     overflowingCup:{key:'bombExplosion',filter:'hue-rotate(-25deg) saturate(1.6) brightness(.9)'},
     titanSteps:{key:'gatekeeperSlam'},cannonCorpse:{key:'bombExplosion'}};
   const SLASH_LINES=new Set(['eraOfIaido','mountainSplitter','reverseRewind','tipMastery','piercingExecute']);
-  const THROWN_LINES={rethrust:'lancerSpear',thousandSpears:'lancerSpear',centrifugalThrow:'sabre'};
+  const THROWN_LINES={rethrust:'thrust',thousandSpears:'thrust',centrifugalThrow:'sabre'};
   const REUSE_ZONES=new Set(['eraOfTurret','eraOfBoomerang','eraOfSaw','unlimitedBladeWorks','eyeOfTyphoon','cycloneTail','earthPlant',
     'windPath',].concat(Object.keys(BOOM_ART),Array.from(SLASH_LINES),Object.keys(THROWN_LINES)));
   function drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint){
@@ -282,10 +282,16 @@
         paintArt?.(ctx,'crescent',travel,0,Math.min(90,w*1.6),Math.PI/2,fade);
         if(skill==='reverseRewind')paintFx?.(ctx,'blinkRift',len,0,Math.min(70,w*1.4),t.active,{left:z.left,reduced});
         if(skill==='piercingExecute')paintFx?.(ctx,'executionCross',0,0,Math.min(80,w*1.6),t.active,{left:z.left,reduced});
+      }else if(THROWN_LINES[skill]==='thrust'){
+        const out=reduced?1:clamp(t.active/120),tip=len*(1-(1-out)*(1-out)),bladeLen=96,bladeW=32;
+        line(ctx,0,0,tip,0,ink(.35*fade),Math.max(4,w*.45));
+        line(ctx,Math.max(0,tip-bladeLen*1.6),0,tip,0,'rgba(240,252,255,.9)',3);
+        if(!paintArt?.(ctx,'sabre',tip-bladeLen/2,0,bladeW,Math.PI/2,1,0,1,bladeLen))
+          sword(ctx,tip-bladeLen,0,Math.PI/2,bladeLen,ink(.95));
       }else if(THROWN_LINES[skill]){
         line(ctx,Math.max(0,travel-120),0,travel,0,ink(.4*fade),3);
-        if(!paintArt?.(ctx,THROWN_LINES[skill],travel,0,THROWN_LINES[skill]==='sabre'?44:48,Math.PI/2,1))
-          sword(ctx,Math.max(0,travel-44),0,Math.PI/2,44,ink(.95));
+        if(!paintArt?.(ctx,THROWN_LINES[skill],travel,0,20,Math.PI/2,1,0,1,60))
+          sword(ctx,Math.max(0,travel-60),0,Math.PI/2,60,ink(.95));
       }else{
         ctx.fillStyle=ink(.08*fade);ctx.fillRect(0,-w/2,len,w);
         const n=Math.max(2,Math.round(len/60));

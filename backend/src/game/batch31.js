@@ -62,7 +62,7 @@ const methods={
       for (let i=0;i<v.count;i++) {
         const k=i-(v.count-1)/2;
         if (k===0) continue;
-        add('thousandSpears',{shape:'line',at:'self',len:Math.round(THRUST_LEN*mod.reach),w:44,angle:k*v.spreadDeg*Math.PI/180,delay:120,power:def('thrust').damageScale*mod.pierce*v.damageScale,once:true,tag:'spear'},{hitIds:seen});
+        add('thousandSpears',{shape:'line',at:'self',len:Math.round(THRUST_LEN*mod.reach),w:44,angle:k*v.spreadDeg*Math.PI/180,delay:120,last:350,power:def('thrust').damageScale*mod.pierce*v.damageScale,once:true,tag:'spear'},{hitIds:seen});
       }
     }
     if (skill==='dash'&&own.windPath) {
@@ -173,7 +173,7 @@ const methods={
       const m=modifiers(p.augments);
       if (!m.own.rethrust) return;
       const len=Math.round(THRUST_LEN*m.reach);
-      this.addZone(this.ctxAt(p,id,sk,m,t,{x:p.x,y:p.y},dx,dy),'rethrust',{shape:'line',at:'self',len,w:v.width,power:def('thrust').damageScale*m.pierce*v.power,tag:'rethrust'},{aug:true});
+      this.addZone(this.ctxAt(p,id,sk,m,t,{x:p.x,y:p.y},dx,dy),'rethrust',{shape:'line',at:'self',len,w:v.width,last:350,power:def('thrust').damageScale*m.pierce*v.power,tag:'rethrust'},{aug:true});
       if (lineHasEnemy(this,p,dx,dy,len,v.width)) this.batch31Rethrust(id,sk,dx,dy,n+1,t);
     }});
   },
