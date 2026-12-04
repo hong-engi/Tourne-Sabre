@@ -97,8 +97,8 @@ export function boomerangOut(player,now) {
   const b=player.skills&&player.skills.boomerang;
   return !!b&&(!!b.pp||now<b.start+boomerangMs(modifiers(player.augments)));
 }
-// 찌르기·부메랑·역회전은 같은 검 하나를 움직이므로, 겹쳐 쓰면 서로의 검 동작을 덮어쓴다.
-const SWORD_ACTIVES=['thrust','boomerang','reverse'];
+// 이 스킬들은 같은 검 하나로 동작하므로, 겹쳐 쓰면 서로의 검 동작을 덮어쓴다.
+const SWORD_ACTIVES=['thrust','boomerang','reverse','dash','iaido'];
 function swordBusy(player,id,now) {
   if (!SWORD_ACTIVES.includes(id)) return false;
   const until=(player.skills&&player.skills.until)||{};
@@ -615,6 +615,7 @@ function activateSkill(player,code,now) {
     const lim=worldLimit(player.mode)-40,d=V.throwTurret.dist,f=s.facing;
     at.x=Math.max(-lim,Math.min(lim,at.x+f.x*d));at.y=Math.max(-lim,Math.min(lim,at.y+f.y*d));
   }
+  if (swordBusy(player,id,now)) return false;
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
     if(mod.own.quickStart)s.launchLeft=TAU;
@@ -622,7 +623,6 @@ function activateSkill(player,code,now) {
     return id;
   }
   recharge(player,now);
-  if (swordBusy(player,id,now)) return false;
   const dashStock=id==='dash'&&mod.own.dashCharge&&!player.noCooldown?dashCharges(player,now):null;
   if (dashStock) s.cooldowns.dash=dashStock.left>0?0:dashStock.next;
   let lastCharge=false;
@@ -1028,9 +1028,22 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     }
   }
 }
+// 발도를 준비하는 동안에는 켜져 있는 다른 스킬의 지속 시간이 흐르지 않는다.
+function holdDurationsForIaido(player,mod,s,now,dt) {
+  if (!(now<(s.until.iaido||0))||!(dt>0)) return;
+  const add=dt*1000;
+  const turretFromCast=mod.turretTwin||mod.own.endlessTurret||mod.own.turretLegion||mod.own.turretGate;
+  for (const id of ['giant','accel','twinBlade','turret']) {
+    if (!((s.until[id]||0)>now)) continue;
+    s.until[id]+=add;
+    if (s.cooldowns[id]>now&&!(id==='turret'&&turretFromCast)) s.cooldowns[id]+=add;
+  }
+  for (const t of s.turrets||[]) if (t.until>now&&t.until<3600000+now) {t.until+=add;t.duration+=add;}
+}
 export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const s=player.skills,mod=modifiers(player.augments);
   recharge(player,now);
+  holdDurationsForIaido(player,mod,s,now,dt);
   if (s.freeSpells&&s.freeSpells.length) {
     const ids=s.freeSpells.splice(0);
     for (const id of ids) {
