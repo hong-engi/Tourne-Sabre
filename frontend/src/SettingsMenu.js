@@ -124,7 +124,7 @@ export default function SettingsMenu({easy, onEasyChange, lowSpec = false, onLow
         </div>
       </div>
       {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
-      {tutorialAction}
+      {tutorialAction?.(() => setOpen(false))}
     </div>}
   </div>;
 }

@@ -90,8 +90,11 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
       flight.forEach(animation => animation.cancel());
     }
   }
-  const tutorialButton = <button className={firstTutorial ? 'tutorial-entry-button' : 'settings-option'}
-    type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'} onClick={event => join(true, event.currentTarget)}>
+  const tutorialButton = onStart => <button className={firstTutorial ? 'tutorial-entry-button' : 'settings-option'}
+    type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'} onClick={event => {
+      join(true, event.currentTarget);
+      onStart?.();
+    }}>
     {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
   </button>;
   return <>
@@ -106,7 +109,7 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
         {loading && joining === 'arena' ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
         <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
       </button>
-      {firstTutorial && tutorialButton}
+      {firstTutorial && tutorialButton()}
       {error && <p className="join-error" role="alert">{error}</p>}
     </form>
   </>;

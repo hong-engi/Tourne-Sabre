@@ -32,10 +32,10 @@ beforeEach(() => {document.cookie = 'ts_controls_tutorial=1; path=/';});
 
 afterEach(() => {delete global.mockHudExtra;delete global.mockHudStatus;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
 
-async function enterArena(name = /enter the arena/i) {
+async function enterArena() {
   jest.useFakeTimers();
   try {
-    fireEvent.click(screen.getByRole('button', {name}));
+    fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
     await act(async () => {jest.advanceTimersByTime(1000);});
   } finally {
     jest.useRealTimers();
@@ -179,8 +179,17 @@ test('a completed tutorial can be restarted from lobby settings', async () => {
   render(<App/>);
   expect(screen.queryByRole('button', {name: '튜토리얼 시작'})).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
-  expect(screen.getByRole('dialog', {name: '설정'})).toContainElement(screen.getByRole('button', {name: '튜토리얼 시작'}));
-  await enterArena('튜토리얼 시작');
+  const startTutorial = screen.getByRole('button', {name: '튜토리얼 시작'});
+  expect(screen.getByRole('dialog', {name: '설정'})).toContainElement(startTutorial);
+  jest.useFakeTimers();
+  try {
+    fireEvent.click(startTutorial);
+    expect(screen.queryByRole('dialog', {name: '설정'})).not.toBeInTheDocument();
+    expect(makePlayer).not.toHaveBeenCalled();
+    await act(async () => {jest.advanceTimersByTime(1000);});
+  } finally {
+    jest.useRealTimers();
+  }
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
 });
 
