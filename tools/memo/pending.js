@@ -33,7 +33,7 @@ const play = readJsonl('backend/logs/play/memos.jsonl')
   .filter((m) => !['done', 'skipped'].includes(handled.get(m.at)));
 sections.push({
   title: '플레이 메모 — backend/logs/play/memos.jsonl',
-  items: play.map((m) => `[${m.at}] ${handled.get(m.at) ? `(${handled.get(m.at)}) ` : ''}${clip(m.text)}${m.screenshot ? ` 📷 ${m.screenshot}` : ''}`),
+  items: play.map((m) => `[${m.at}] ${handled.get(m.at) ? `(${handled.get(m.at)}) ` : ''}${clip(m.text)}${m.screenshot ? ` 📷 ${m.screenshot}` : ''}${m.pickedAugments && m.pickedAugments.length ? ` [선택 증강: ${m.pickedAugments.join(', ')}]` : ''}`),
 });
 
 const enemy = readJson('ENEMY_NOTES.json', {});

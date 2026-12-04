@@ -55,7 +55,7 @@
   "frontend/src/LabStage.js": "Lab 실전 전투장: 로컬 조작과 서버 시뮬 연결",
   "frontend/src/Loadout.js": "스킬·주문 장착 구성과 자동 시전 설정 저장",
   "frontend/src/Minimap.js": "우상단 미니맵 픽셀 캔버스 그리기",
-  "frontend/src/PauseMemo.js": "일시정지 중 음성·텍스트 플레이테스트 메모 입력",
+  "frontend/src/PauseMemo.js": "플레이테스트 메모 입력(텍스트, 보유 증강 선택)",
   "frontend/src/PauseMenu.js": "일시정지 메뉴(재개·종료 확인·보유 증강 표시)",
   "frontend/src/PlayerLab.js": "Lab 플레이어 탭: 플레이어 능력치·장비 시험",
   "frontend/src/Scoreboard.js": "로비 점수판(보드별 최고 기록 표시)",

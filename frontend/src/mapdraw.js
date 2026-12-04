@@ -438,6 +438,7 @@ let renderEnemies=[];
 let renderEnemyById = new Map();
 let recentRecoilByTarget = new Map();
 let recentFlashIds = new Set();
+const recentBleedIds = new Set();
 const crystalPhaseCache = new Map();
 const KILL_ORB_HEIGHT = 38;
 const ORB_ART={chip:'xp-chip',gem:'xp-gem',super:'xp-cluster',elite:'xp-crown'};
@@ -454,10 +455,12 @@ function syncFrameLookups(enemies, time) {
   for (let i = 0; i < enemies.length; i++) renderEnemyById.set(enemies[i].id, enemies[i]);
   recentRecoilByTarget.clear();
   recentFlashIds.clear();
+  recentBleedIds.clear();
   for (let i = 0; i < effects.length; i++) {
     const fx = effects[i];
     if (time - fx.born >= 150 || fx.targetId == null) continue;
     recentFlashIds.add(fx.targetId);
+    if (fx.type === 'bleed') recentBleedIds.add(fx.targetId);
     if ((fx.type === 'impact' || fx.type === 'kill') && !recentRecoilByTarget.has(fx.targetId)) {
       recentRecoilByTarget.set(fx.targetId, fx);
     }
@@ -1677,6 +1680,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     ctx.restore();
   }
 }
+const WILD_BOOMERANG_FILTER={gold:'sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.35)',giant:'hue-rotate(150deg) saturate(2.6) brightness(1.1)',dud:'grayscale(1) brightness(.8)'};
 // Blades that stand apart from the player: mirror clones, turrets, the
 // boomerang. `origin` is the world point at the centre of the view.
 function drawDetachedBlades(ctx,me,origin,size,time,reduced){
@@ -1726,7 +1730,9 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     }
     const type=playerWeaponType(c.blade,c,me.r,augments);
     const paint=playerWeaponPainters[type]||paintSabre;
+    if(c.wild&&WILD_BOOMERANG_FILTER[c.wild])ctx.filter=WILD_BOOMERANG_FILTER[c.wild];
     trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paint);
+    ctx.filter='none';
     if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
     ctx.restore();
   }
@@ -2228,7 +2234,7 @@ const SPRITE_SIZE={
   shotbug:[40,48],hound:[38,56],skeleton:[46,54],salamander:[44,52],
   sculptor:[42,50],herald:[36,48],snail:[44,52],masker:[38,50],
   warden:[68,84],duelist:[64,78],alchemist:[48,75],
-  pendulum:[44,58],clockhand:[40,56],bellows:[44,54],knotstump:[48,58],rootlet:[28,36],galewing:[48,52],railCrawler:[36,44],
+  pendulum:[44,58],clockhand:[40,56],bellows:[44,54],knotstump:[48,58],rootlet:[46,58],galewing:[48,52],railCrawler:[36,44],
   clockJudge:[64,80],valveKnight:[64,78],scrapCaptain:[64,78],
   bladedancer:[52,70],smith:[56,72],scrapper:[48,64],gardener:[48,64],bogroot:[64,78],sapling:[36,48],
   gatekeeper:[56,75],gatekeeperB:[56,75],swordsaint:[80,125],crab:[92,125],
@@ -2355,6 +2361,28 @@ function drawBossIntro(ctx,size,time,reduced){
   ctx.fillStyle='#fff1db';ctx.font=`800 ${size.width<440?22:28}px system-ui, sans-serif`;
   ctx.fillText(bossIntro.name,size.width/2,y+50,w-24);
   ctx.restore();
+}
+
+function drawGoldenPointers(ctx,size,me,zoom,time,reduced){
+  const cx=size.width/2,cy=size.height/2,pad=26;
+  for(let i=0;i<renderEnemies.length;i++){
+    const e=renderEnemies[i];
+    if(e.variant!=='golden'||!(e.hp>0))continue;
+    const dx=(e.x-me.pos.x)*zoom,dy=(e.y-me.pos.y)*zoom;
+    if(Math.abs(dx)<cx+e.r*zoom&&Math.abs(dy)<cy+e.r*zoom)continue;
+    const k=Math.min((cx-pad)/(Math.abs(dx)||1),(cy-pad)/(Math.abs(dy)||1));
+    const px=cx+dx*k,py=cy+dy*k,ang=Math.atan2(dy,dx),pulse=reduced?1:1+.12*Math.sin(time/140);
+    ctx.save();ctx.translate(px,py);
+    ctx.save();ctx.rotate(ang);ctx.scale(pulse,pulse);
+    ctx.beginPath();ctx.moveTo(23,0);ctx.lineTo(9,-9);ctx.lineTo(9,9);ctx.closePath();
+    ctx.fillStyle='#ffd84a';ctx.strokeStyle='#5a3d00';ctx.lineWidth=2;ctx.stroke();ctx.fill();
+    ctx.restore();
+    ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fillStyle='#2a1c04dd';ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle='#ffd84a';ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,6.5,0,Math.PI*2);ctx.fillStyle='#ffe98a';ctx.fill();
+    ctx.fillStyle='#b8860b';ctx.font='bold 9px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,.5);
+    ctx.restore();
+  }
 }
 
 function bossBar(ctx,size,me,zoom=1,time=0,reduced=true){
@@ -2799,14 +2827,21 @@ function drawPhantomLink(ctx,e,me,size,time,reduced){
 }
 function drawMaskGroup(ctx,e,x,y,time,reduced){
   if(!e.maskRole)return;
-  const core=renderEnemyById.get(e.maskLinkId);
   ctx.save();ctx.translate(x,y);
-  if(core&&core.id!==e.id){
-    const dx=core.x-e.x,dy=core.y-e.y;
-    ctx.beginPath();ctx.moveTo(0,-e.r*.5);ctx.quadraticCurveTo(dx/2,dy/2-22,dx,dy-core.r*.5);
-    ctx.lineWidth=5;ctx.strokeStyle='#472e8bc4';ctx.stroke();
-    ctx.lineWidth=1.5;ctx.strokeStyle='#dec8ff';ctx.setLineDash([5,5]);
-    ctx.lineDashOffset=reduced?0:-time/45;ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<renderEnemies.length;i++){
+    const o=renderEnemies[i];
+    if(o.maskLinkId!==e.maskLinkId||!(o.hp>0)||String(o.id)<=String(e.id))continue;
+    const dx=o.x-e.x,dy=o.y-e.y;
+    ctx.beginPath();ctx.moveTo(0,-e.r*.5);ctx.lineTo(dx,dy-o.r*.5);
+    ctx.lineWidth=7;ctx.strokeStyle='#472e8b66';ctx.stroke();
+    ctx.lineWidth=3;ctx.strokeStyle='#8a6bd6cc';ctx.stroke();
+    ctx.lineWidth=1.2;ctx.strokeStyle='#f1e6ff';ctx.stroke();
+    if(!reduced){
+      const t=(time/700)%1;
+      for(const k of [t,(t+.5)%1]){
+        ctx.beginPath();ctx.arc(dx*k,(dy-o.r*.5)*k-e.r*.5*(1-k),3.2,0,Math.PI*2);ctx.fillStyle='#fff6ff';ctx.fill();
+      }
+    }
   }
   if(e.maskDashWarnLeft>0&&Number.isFinite(e.maskDashToX)&&Number.isFinite(e.maskDashToY)){
     const dx=e.maskDashToX-e.x,dy=e.maskDashToY-e.y,angle=Math.atan2(dy,dx),length=Math.hypot(dx,dy);
@@ -2882,7 +2917,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     drawHealthFill(ctx,e.id,-r,r+8,r*2,4,e.hp,e.hpmax,'#d2e5fc',time,reduced,e.debuffs?.dotDamage);ctx.restore();
     return;
   }
-  if(e.shadow&&!e.noShadow){
+  if((e.shadow||e.type==='maestro')&&!e.noShadow){
     ctx.save();ctx.fillStyle='#101219b8';ctx.beginPath();
     ctx.ellipse(x,y+e.r*.68,e.r*.82,e.r*.31,0,0,TAU);ctx.fill();ctx.restore();
   }
@@ -2985,7 +3020,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       ctx.restore();
     }
   }
-  if(e.type==='knot'&&e.parentId){
+  if((e.type==='knot'||e.type==='rootlet')&&e.parentId){
     const p=renderEnemyById.get(e.parentId);
     if(p){
       const px=size.width/2+p.x-me.pos.x,py=size.height/2+p.y-me.pos.y;
@@ -2995,6 +3030,13 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(mx,my,x,y);ctx.stroke();
       ctx.strokeStyle='#88b848aa';ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(mx,my,x,y);ctx.stroke();
+      if(e.type==='knot'&&!reduced&&p.hp<p.hpmax){
+        ctx.fillStyle='#d8f2a0';
+        for(let i=0;i<3;i++){
+          const t=1-((time/900+i/3)%1),u=1-t;
+          ctx.beginPath();ctx.arc(u*u*x+2*u*t*mx+t*t*px,u*u*y+2*u*t*my+t*t*py,3,0,Math.PI*2);ctx.fill();
+        }
+      }
       ctx.restore();
     }
   }
@@ -3134,16 +3176,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     for(let i=0;i<3;i++)circle(ctx,(i-1)*12,-e.r-12,4,!cooled&&i<h?'#ff9e3a':'rgba(30,20,16,.65)',!cooled&&i<h?'#ffe6a0':'#665040',1.4);
   }
   if(e.type==='rootcrown'){
-    if(e.armor>0&&e.armor<1){
-      const pct=Math.round((1-e.armor)*100);
-      ctx.save();
-      ctx.font='700 11px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillStyle='#1e1b24cc';ctx.strokeStyle='#88b848';ctx.lineWidth=1.4;
-      const label=`받는 피해 −${pct}%`,width=ctx.measureText(label).width+13;
-      ctx.beginPath();ctx.roundRect(-width/2,-e.r-22,width,18,6);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#d8f2a0';ctx.fillText(label,0,-e.r-13);
-      ctx.restore();
-    }else if(e.armor>1&&bodyPose?.key!=='enemy-sheet:rootcrownExposed'){
+    if(e.armor>1&&bodyPose?.key!=='enemy-sheet:rootcrownExposed'){
       const beat=reduced?1:.75+.25*Math.sin(time/110);
       circle(ctx,0,0,e.r*.28*beat,'#c84b6bcc','#ffd88a',1.8);
     }
@@ -3190,13 +3223,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.6){const s=Math.max(.01,(e.tpProgress-SHROOM_HIDE)/(.6-SHROOM_HIDE));ctx.scale(s,s);}
   }else if(e.type==='magnet'){
     ctx.rotate(direction - Math.PI/2);
+  }else if(e.type==='resobell'){
+    if(!reduced)ctx.rotate(time/240);
   }else if(e.type==='egg'){
     if(!reduced)ctx.rotate(Math.sin(time/90+(e.seed||0))*.14);
   }else{
     ctx.rotate(direction + Math.PI/2);
   }
   const burning=debuffs?.burn>debuffNow||(!debuffs&&e.burnUntil>debuffNow);
-  if(!reduced && recentFlashIds.has(e.id))ctx.filter='brightness(2.8) saturate(.3)';
+  if(!reduced && recentFlashIds.has(e.id))ctx.filter=recentBleedIds.has(e.id)?'sepia(1) saturate(6) hue-rotate(-55deg) brightness(1.6)':'brightness(2.8) saturate(.3)';
   else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter='brightness(2.2)';
   else if(e.type==='spitter'&&e.charged)ctx.filter='hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
@@ -3662,6 +3697,7 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
   ctx.restore();
   if (deathElapsed === undefined){
     bossBar(ctx,size,me,zoom,time,reduced);
+    drawGoldenPointers(ctx,size,me,zoom,time,reduced);
     if(activeBoss)drawBossIntro(ctx,size,time,reduced);
   }
 }

@@ -1402,15 +1402,15 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
       } else {
         b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);
         const wScale=b.wild==='giant'?V.wildBoomerang.giantSize:b.wild==='dud'?V.wildBoomerang.dudSize:1;
-        blades.push({blade:'boomerang',x:at.x,y:at.y,sw_angle:b.angle,turn:b.turn,phase:b.pp?(b.pp.back?'back':'pp'):t>=.5?'back':'out',
-          sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.throwSize*wScale,power:skillDef('boomerang').damageScale});
+        blades.push({blade:'boomerang',wild:b.wild||undefined,x:at.x,y:at.y,sw_angle:b.angle,turn:b.turn,phase:b.pp?(b.pp.back?'back':'pp'):t>=.5?'back':'out',
+          sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.width*bladeWidthScale(mod.length)*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.length*mod.throwSize*wScale,power:skillDef('boomerang').damageScale});
         if (mod.own.boomerangSwarm&&t<1) {
           const v=V.boomerangSwarm,ax=b.apex.x-b.from.x,ay=b.apex.y-b.from.y;
           for (let i=0,slot=0;i<v.count;i++) {
             const turn=(i-(v.count-1)/2)*v.spreadDeg*Math.PI/180;
             if (!turn) continue;
             const c=Math.cos(turn),sn=Math.sin(turn),to=boomerangPlace(player,{...b,apex:{x:b.from.x+ax*c-ay*sn,y:b.from.y+ax*sn+ay*c}},t,mod);
-            blades.push({blade:`sk-boomSwarm-${slot++}`,x:to.x,y:to.y,sw_angle:b.angle,turn:b.turn,phase:t>=.5?'back':'out',sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.throwSize*wScale,power:0});
+            blades.push({blade:`sk-boomSwarm-${slot++}`,wild:b.wild||undefined,x:to.x,y:to.y,sw_angle:b.angle,turn:b.turn,phase:t>=.5?'back':'out',sw_r:-(player.r||25),sw_w:BASE_SWORD_W*mod.width*bladeWidthScale(mod.length)*mod.throwSize*wScale,sw_h:BASE_SWORD_H*mod.length*mod.throwSize*wScale,power:0});
           }
         }
       }

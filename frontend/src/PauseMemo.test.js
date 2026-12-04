@@ -1,19 +1,9 @@
 import React from 'react';
-import {render, screen, fireEvent, act, waitFor, within} from '@testing-library/react';
-import PauseMemo, {AUTO_FINISH_MS} from './PauseMemo';
+import {render, screen, fireEvent, waitFor, within} from '@testing-library/react';
+import PauseMemo from './PauseMemo';
 import PauseMenu from './PauseMenu';
 
-class FakeRecognition {
-  constructor() { FakeRecognition.last = this; this.started = 0; }
-  start() { this.started++; }
-  stop() { this.stopped = true; }
-  say(transcript, isFinal) {
-    const r = [{transcript}]; r.isFinal = isFinal;
-    this.onresult({resultIndex: 0, results: [r]});
-  }
-}
-
-afterEach(() => { delete window.webkitSpeechRecognition; window.localStorage.clear(); });
+afterEach(() => { window.localStorage.clear(); });
 
 test('typed memo is saved with ESC and then the game resumes', async () => {
   const onSave = jest.fn().mockResolvedValue({ok: true, t: 42});
@@ -24,7 +14,7 @@ test('typed memo is saved with ESC and then the game resumes', async () => {
   fireEvent.change(box, {target: {value: '돌진병이 너무 겹침'}});
   fireEvent.keyDown(box, {key: 'Escape', code: 'Escape'});
   await waitFor(() => expect(onClose).toHaveBeenCalled());
-  expect(onSave).toHaveBeenCalledWith('돌진병이 너무 겹침', {voice: false});
+  expect(onSave).toHaveBeenCalledWith('돌진병이 너무 겹침', {});
 });
 
 test('the ESC pause screen lists the augments the player has chosen',()=>{
@@ -54,109 +44,17 @@ test('ESC with an empty memo just resumes; a failed save keeps the draft and sta
   expect(box).toHaveValue('메모');
 });
 
-test('dictation appends final Korean speech and Ctrl+Enter saves without resuming', async () => {
-  window.webkitSpeechRecognition = FakeRecognition;
+test('selected augment chips are saved as pickedAugments', async () => {
   const onSave = jest.fn().mockResolvedValue({ok: true, t: 12});
-  const onClose = jest.fn();
-  render(<PauseMemo onSave={onSave} onClose={onClose}/>);
-  fireEvent.click(screen.getByRole('button', {name: /말로 메모/}));
-  const rec = FakeRecognition.last;
-  expect(rec.lang).toBe('ko-KR');
-  expect(rec.started).toBe(1);
+  render(<PauseMemo augments={['bloodlust', 'sanctuary', 'gravity']} onSave={onSave} onClose={jest.fn()}/>);
+  fireEvent.click(screen.getByRole('button', {name: '피의 갈증'}));
+  fireEvent.click(screen.getByRole('button', {name: '중력장'}));
+  expect(screen.getByRole('button', {name: '피의 갈증'})).toHaveAttribute('aria-pressed', 'true');
   const box = screen.getByLabelText('플레이테스트 메모');
-  act(() => rec.say('보스 체력이', false));
-  expect(box).toHaveValue('보스 체력이');
-  act(() => rec.say('보스 체력이 너무 많아요', true));
-  expect(box).toHaveValue('보스 체력이 너무 많아요');
-  act(() => rec.onend());
-  expect(rec.started).toBe(2);
+  fireEvent.change(box, {target: {value: '너무 약함'}});
   fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
-  expect(await screen.findByText('저장됨 · 전투 12초')).toBeInTheDocument();
-  expect(onSave).toHaveBeenCalledWith('보스 체력이 너무 많아요', {voice: true});
-  expect(onClose).not.toHaveBeenCalled();
-  expect(box).toHaveValue('');
-});
-
-test('opening the pause menu leaves the microphone off even with the old auto-listen preference', () => {
-  window.webkitSpeechRecognition = FakeRecognition;
-  window.localStorage.setItem('tourne-sabre.memoAutoVoice', '1');
-  FakeRecognition.last = null;
-  render(<PauseMenu onResume={jest.fn()}/>);
-  expect(FakeRecognition.last).toBeNull();
-  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-});
-
-test('the voice memo key listens immediately and pressing it again saves and resumes', async () => {
-  window.webkitSpeechRecognition = FakeRecognition;
-  FakeRecognition.last = null;
-  const onSave = jest.fn().mockResolvedValue({ok: true, t: 5});
-  const onClose = jest.fn();
-  render(<PauseMemo listen onSave={onSave} onClose={onClose}/>);
-  const rec = FakeRecognition.last;
-  expect(rec.started).toBe(1);
-  act(() => rec.say('스폰이 몰려요', true));
-  const box = screen.getByLabelText('플레이테스트 메모');
-  expect(box).not.toHaveFocus();
-  // T typed inside the memo box is just text (ㅅ on Korean layouts).
-  expect(fireEvent.keyDown(box, {key: 'ㅅ', code: 'KeyT'})).toBe(true);
-  expect(onClose).not.toHaveBeenCalled();
-  const mic = screen.getByRole('button', {name: /듣는 중/});
-  expect(mic).toHaveFocus();
-  expect(fireEvent.keyDown(mic, {key: 'ㅅ', code: 'KeyT'})).toBe(false);
-  await waitFor(() => expect(onClose).toHaveBeenCalled());
-  expect(rec.stopped).toBe(true);
-  expect(onSave).toHaveBeenCalledWith('스폰이 몰려요', {voice: true});
-});
-
-test('a denied microphone stops dictation instead of restarting forever', () => {
-  window.webkitSpeechRecognition = FakeRecognition;
-  render(<PauseMemo listen onSave={jest.fn()} onClose={jest.fn()}/>);
-  const rec = FakeRecognition.last;
-  act(() => { rec.onerror({error: 'not-allowed'}); });
-  expect(screen.getByRole('status')).toHaveTextContent('마이크 권한이 거부');
-  expect(screen.getByRole('button', {name: /말로 메모/})).toBeInTheDocument();
-  expect(rec.started).toBe(1);
-});
-
-test('a T memo saves and resumes by itself once speech goes quiet', async () => {
-  jest.useFakeTimers();
-  try {
-    window.webkitSpeechRecognition = FakeRecognition;
-    const onSave = jest.fn().mockResolvedValue({ok: true, t: 7});
-    const onClose = jest.fn();
-    render(<PauseMemo listen onSave={onSave} onClose={onClose}/>);
-    const rec = FakeRecognition.last;
-    // Silence before anything is said never ends the memo.
-    act(() => { jest.advanceTimersByTime(AUTO_FINISH_MS * 3); });
-    expect(onClose).not.toHaveBeenCalled();
-    act(() => rec.say('보스가', true));
-    act(() => { jest.advanceTimersByTime(AUTO_FINISH_MS - 100); });
-    act(() => rec.say('너무 세요', false));
-    act(() => { jest.advanceTimersByTime(AUTO_FINISH_MS - 100); });
-    expect(onClose).not.toHaveBeenCalled();
-    act(() => rec.say('너무 세요', true));
-    await act(async () => { jest.advanceTimersByTime(AUTO_FINISH_MS); });
-    expect(onSave).toHaveBeenCalledWith('보스가 너무 세요', {voice: true});
-    expect(onClose).toHaveBeenCalled();
-    expect(rec.stopped).toBe(true);
-  } finally {
-    jest.useRealTimers();
-  }
-});
-
-test('manually started dictation does not auto-finish', () => {
-  jest.useFakeTimers();
-  try {
-    window.webkitSpeechRecognition = FakeRecognition;
-    const onClose = jest.fn();
-    render(<PauseMemo onSave={jest.fn()} onClose={onClose}/>);
-    fireEvent.click(screen.getByRole('button', {name: /말로 메모/}));
-    act(() => FakeRecognition.last.say('메모', true));
-    act(() => { jest.advanceTimersByTime(AUTO_FINISH_MS * 3); });
-    expect(onClose).not.toHaveBeenCalled();
-  } finally {
-    jest.useRealTimers();
-  }
+  await waitFor(() => expect(onSave).toHaveBeenCalledWith('너무 약함', {pickedAugments: ['bloodlust', 'gravity']}));
+  expect(screen.getByRole('button', {name: '피의 갈증'})).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('the screenshot taken when the memo opened is attached unless unchecked', async () => {
@@ -167,12 +65,12 @@ test('the screenshot taken when the memo opened is attached unless unchecked', a
   const box = screen.getByLabelText('플레이테스트 메모');
   fireEvent.change(box, {target: {value: '첫 메모'}});
   fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
-  await waitFor(() => expect(onSave).toHaveBeenCalledWith('첫 메모', {screen: 'augment', offer: ['a', 'b'], voice: false, screenshot: shot}));
+  await waitFor(() => expect(onSave).toHaveBeenCalledWith('첫 메모', {screen: 'augment', offer: ['a', 'b'], screenshot: shot}));
   expect(await screen.findByRole('status')).toHaveTextContent('스크린샷 포함');
   fireEvent.click(screen.getByLabelText(/스크린샷 첨부/));
   fireEvent.change(box, {target: {value: '둘째 메모'}});
   fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
-  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith('둘째 메모', {screen: 'augment', offer: ['a', 'b'], voice: false}));
+  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith('둘째 메모', {screen: 'augment', offer: ['a', 'b']}));
 });
 
 test('the pause menu closes on Esc', () => {

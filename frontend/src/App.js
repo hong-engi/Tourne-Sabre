@@ -370,7 +370,7 @@ export default function App() {
       </PauseMenu>
     )}
     {FEEDBACK_ENABLED && active && hud && memo && (
-      <PauseMemo listen={memo.listen} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
+      <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
   </main>;
 }

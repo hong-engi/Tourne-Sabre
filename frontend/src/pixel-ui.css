@@ -123,7 +123,8 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .pause-memo-hint, .pause-memo-status, .pause-memo-shot { font: 12px var(--font-pixel); }
 .pause-memo-shot img { border-radius: 0; image-rendering: pixelated; }
 .pause-memo-actions .mode-switch-btn { font-size: 12px; padding: 8px 12px; }
-.pause-memo-mic.listening { --frame: #e0605f; }
+.pause-memo-pick { --px: 2px; --frame: #789783; font: 12px var(--font-pixel); }
+.pause-memo-pick.selected { --frame: #c9b46a; }
 
 /* ---------- touch controls ---------- */
 .touch-joystick-base { --frame: #82d9ba88; --px: 4px; background: #0b181f99; }

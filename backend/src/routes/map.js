@@ -33,7 +33,7 @@ router.post('/player/:id/spell', (req, res) => {
   }
 });
 
-// Playtest memo from the pause screen (typed or dictated). Dev only.
+// Playtest memo from the pause screen (typed). Dev only.
 // Client render-loop exceptions, so phone-only failures show up in the server log.
 let clientErrorCount = 0;
 router.post('/client-error', (req, res) => {
@@ -53,7 +53,8 @@ router.post('/player/:id/memo', (req, res) => {
   const body = req.body || {};
   const ctx = body.ctx && typeof body.ctx === 'object' ? body.ctx : {};
   const pick = {};
-  for (const k of ['mode', 'threat', 'lv', 'hp', 'hpmax', 'combatSec', 'voice', 'screen', 'offer']) if (ctx[k] !== undefined) pick[k] = ctx[k];
+  for (const k of ['mode', 'threat', 'lv', 'hp', 'hpmax', 'combatSec', 'screen', 'offer']) if (ctx[k] !== undefined) pick[k] = ctx[k];
+  if (Array.isArray(ctx.pickedAugments) && ctx.pickedAugments.length) pick.pickedAugments = ctx.pickedAugments.slice(0, 60).map(id => String(id).slice(0, 60));
   // Screenshot of the game canvas taken when the memo opened (data URL).
   let shot = null;
   const m = typeof body.screenshot === 'string' && /^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(body.screenshot);

@@ -479,7 +479,7 @@ test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; 
   const knots=a.enemies.filter(o=>o.parentId===rc.id&&o.type==='knot'&&o.hp>0);
   assert.equal(knots.length,3,'spawns 3 knots');
   assert.ok(Math.abs(Math.hypot(knots[0].x-rc.x,knots[0].y-rc.y)-260)<2,'knots at radius 260');
-  assert.equal(rc.armor,0.4,'3 knots give 0.4 armor');
+  assert.equal(rc.armor,1,'knots no longer cut damage');
   assert.equal(a.hazards.filter(h=>h.sourceId===rc.id&&h.kind==='line'&&h.art==='rootWave').length,3,'pattern 0: 3-way 30-deg line wave');
 
   rc.nextAttack=3100;a.hazards=[];
@@ -500,10 +500,10 @@ test('alchemist fires 6-potion bursts; swordsaint uses dual blade when enraged; 
   // Armor scaling & expose/regrow
   a.damageEnemy(knots[0],9999,p._id,{},3860);
   a.step([p],3870);
-  assert.equal(rc.armor,0.6,'2 knots give 0.6 armor');
+  assert.equal(rc.armor,1,'knots no longer cut damage');
   a.damageEnemy(knots[1],9999,p._id,{},3880);
   a.step([p],3890);
-  assert.equal(rc.armor,0.8,'1 knot gives 0.8 armor');
+  assert.equal(rc.armor,1,'knots no longer cut damage');
   rc.hp=Math.round(rc.hpmax*.4);
   a.damageEnemy(knots[2],9999,p._id,{},3900);
   assert.ok(a.enemies.filter(o=>o.parentId===rc.id&&o.type==='mite'&&o.hp>0).length===2,'phase 2 knot kill spawns 2 mites');

@@ -16,7 +16,7 @@ const VARIANTS={
   rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12},
   shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:40},
   // Rolled on its own, so effects that raise other variants' share never change it.
-  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:1.15,separate:true},
+  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,separate:true},
 };
 const KINDS=Object.keys(VARIANTS);
 const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
@@ -108,8 +108,8 @@ const methods={
     }
     if (e.variant==='golden') {
       if (now>=e.variantUntil) {e.hp=0;e.silent=true;return true;}
-      const speed=TYPES[e.type].speed*(e.speedScale||1)*(c.slow||1)*v.flee;
-      const wobble=Math.sin(now/600+Number(String(e.id).slice(3)))*.5;
+      const speed=Math.max(TYPES[e.type].speed*(e.speedScale||1)*v.flee,v.minSpeed)*(c.slow||1);
+      const wobble=Math.sin(now/600+Number(String(e.id).slice(3)))*.3;
       let ax=-c.nx-c.ny*wobble,ay=-c.ny+c.nx*wobble;
       // Steer off the walls instead of pinning in a corner.
       const lim=worldLimit(this.mode)-e.r-60;
@@ -344,7 +344,7 @@ const methods={
   },
   queueTamedZone(ally,tag,x,y,r,now,delay,duration,every,power){
     const armAt=now+delay,until=armAt+duration;
-    this.addRenderZone('anomalyTamer',tag,{x,y},now,delay+duration,{owner:ally.owner,r,armAt});
+    this.addRenderZone('anomalyTamer',tag,{x,y},now,delay+duration,{owner:ally.owner,look:tag,r,armAt});
     this.tamedDamageQueue.push({owner:ally.owner,at:armAt,until,every,x,y,radius:r,amount:Math.max(1,Math.round(power*ally.power)),poison:tag==='tamedPoison'});
   },
   splitTamedVariant(ally,now){

@@ -385,7 +385,9 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .pause-memo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
 .pause-memo-actions .mode-switch-btn { padding: 8px 12px; font-size: 12px; }
 .pause-memo-resume { margin-left: auto; }
-.pause-memo-mic.listening { border-color: #e0605f; color: #ffb3ad; }
+.pause-memo-pick-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.pause-memo-pick { padding: 4px 8px; font: 12px system-ui, sans-serif; color: #c7d8cb; background: #0b171d; border: 1px solid #78978388; border-radius: 4px; cursor: pointer; }
+.pause-memo-pick.selected { color: #fff3c4; background: #2b3a20; border-color: #c9b46a; }
 .pause-memo-hint, .pause-memo-status { font: 12px system-ui, sans-serif; color: #a9bdb0; }
 .pause-memo-status { margin: 8px 0 0; }
 .pause-memo-overlay { z-index: 11; }
