@@ -7,7 +7,7 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [app.js](app.js) | 273 | Express·Socket.IO 단일 포트 서버 생성과 부팅 진입점 | `createServer` `boot` |
+| [app.js](app.js) | 275 | Express·Socket.IO 단일 포트 서버 생성과 부팅 진입점 | `createServer` `boot` |
 | [db/itemdb.js](db/itemdb.js) | 115 | XP 픽업 아이템 인메모리 저장소와 WebSocket 변경 통지 | `setOnChange` `list` `get` `addSync` `updateSync` `removeSync` `clear` `seed` `getAll` `add` `remove` `update` … |
 | [db/playerdb.js](db/playerdb.js) | 187 | 활성 아레나 플레이어 인메모리 저장소와 레코드 생성 | `get` `list` `listLiving` `addSync` `removeSync` `clear` `applyPhysicsCorrection` `getAll` `add` `remove` `removeAll` `getOne` … |
 | [db/runStore.js](db/runStore.js) | 208 | 종료된 런 저장(MongoDB 또는 메모리)·스코어보드 조회 | `RunStore` `runStore` `fromSummary` `publicRow` `BOARDS` `constructor` `connect` `record` `flush` `clear` |

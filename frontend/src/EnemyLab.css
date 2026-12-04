@@ -56,6 +56,14 @@
 .lab-card:hover{border-color:#3f6253}
 .lab-card.on{border-color:#c4eca6;box-shadow:0 0 0 1px #c4eca6}
 .lab-canvas{display:block;align-self:center;border-radius:5px;background:#111e24}
+.lab-effect-preview{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:center;gap:20px;margin:0 0 16px;padding:10px;background:#101b22;border:1px solid #29404a;border-radius:8px}
+.lab-effect-canvas{display:block;width:100%;aspect-ratio:440 / 216;border-radius:5px;background:#111e24}
+.lab-effect-controls{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.lab-effect-controls h2,.lab-effect-controls p{margin:0}
+.lab-effect-controls h2{font-size:16px}
+.lab-effect-controls p{color:#b9c6bd;font-size:12px}
+.lab-effect-controls select{max-width:100%;padding:6px 8px;background:#13232b;color:#e4e9df;border:1px solid #2d4854;border-radius:6px}
+@media(max-width:650px){.lab-effect-preview{grid-template-columns:minmax(0,1fr);gap:12px}.lab-effect-controls{grid-row:1}}
 .lab-card-title{display:flex;align-items:center;gap:6px;padding:0 4px}
 .lab-card-title b{font-size:14px}
 .lab-variant-icon{display:block;flex:none;width:32px;height:32px;object-fit:contain;image-rendering:pixelated}

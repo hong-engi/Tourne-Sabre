@@ -9,12 +9,13 @@ export const skillMastered=used=>used>=rules.SKILL_UPGRADE_MAX;
 
 // Four gems track upgrades; the last upgrade replaces them with one gold star.
 export default function SkillStars({used=0,next=false,className=''}){
-  if(skillMastered(used))return <span className={`skill-stars skill-stars-mastered ${className}`} role="img" aria-label="마스터">
+  const mastered=skillMastered(used),masterNext=next&&skillMastered(used+1);
+  if(mastered||masterNext)return <span className={`skill-stars ${mastered?'skill-stars-mastered':'skill-stars-master-next'} ${className}`} role="img" aria-label={mastered?'마스터':'선택 시 마스터'}>
     <svg className="skill-master-star" viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden="true"><path d={STAR}/></svg>
   </span>;
-  const filled=Math.min(used,SKILL_GEM_SLOTS),masterNext=next&&used+1>=rules.SKILL_UPGRADE_MAX;
+  const filled=Math.min(used,SKILL_GEM_SLOTS);
   return <span className={`skill-stars ${className}`} role="img" aria-label={`강화 ${filled}/${SKILL_GEM_SLOTS}`}>
-    {Array.from({length:SKILL_GEM_SLOTS},(_,i)=><svg key={i} className={`upgrade-gem${i<filled?' on':''}${next&&!masterNext&&i===filled?' next':''}`} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true">
+    {Array.from({length:SKILL_GEM_SLOTS},(_,i)=><svg key={i} className={`upgrade-gem${i<filled?' on':''}${next&&i===filled?' next':''}`} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true">
       <path d={GEM}/>{i<filled&&<rect className="gem-hi" x="1" y="2" width="1" height="1"/>}
     </svg>)}
   </span>;

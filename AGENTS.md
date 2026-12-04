@@ -21,6 +21,10 @@ Tourne-Sabre is a browser game with two independent npm packages:
   - [docs/SUBAGENTS.md](docs/SUBAGENTS.md): Claude Code·Codex별 서브에이전트 역할·모델 지정 및 파일 소유권 규칙.
 - **게임 콘텐츠·기획**
   - [docs/PVE_ROADMAP.md](docs/PVE_ROADMAP.md): PvE progression, boss order, and enemy unlock/spawn design roadmap. **Read it whenever designing or changing the overall game flow, progression, boss order, or enemy spawn structure.**
+  - [docs/FUN_DIRECTION.md](docs/FUN_DIRECTION.md): 재미 분석과 강화 제안 F01~F18(서바이버라이크 hybrid 방향, 코드 대조 결과 포함). **보류 중. 재미·판 구조·메타 성장·클리어 도입을 논의할 때 먼저 읽는다.**
+  - [docs/SYNERGY_THRESHOLD_HANDOFF.md](docs/SYNERGY_THRESHOLD_HANDOFF.md): 시너지 필요 개수 조정의 진행 기록. 네 번째 보스 진입 시 최종 단계 50% 목표, 실제 플레이 표본, 모의 추첨 결과와 다음 검토 항목을 정리한다.
+  - [docs/SYNERGY_TUNING_HANDOFF.md](docs/SYNERGY_TUNING_HANDOFF.md): 시너지별 점검 절차(태그 기준·단계 효과 적용·모의 추첨 `tools/synergy-sim/`로 필요 개수 결정)와 현재 도달률 표, 새 세션용 프롬프트. **시너지 태그나 필요 개수를 손볼 때 먼저 읽는다.**
+  - [docs/PVE_DPS_EXPERIMENT.md](docs/PVE_DPS_EXPERIMENT.md): PvE 더미 DPS 실험의 실행 명령, 기준 결과, 제외 조건과 후속 실험 절차. **증강 성장이나 적 체력 배율을 다시 평가할 때 먼저 읽는다.**
   - [docs/ENEMIES.md](docs/ENEMIES.md): implemented enemy & boss roster, threat scaling, patterns, and weaknesses (display names/summaries in `frontend/src/enemyNames.js`). **Read it whenever designing combat/augment mechanics that depend on enemy types or patterns.**
   - [docs/AUGMENT.md](docs/AUGMENT.md): 현재 게임에 적용된 증강 총람(`gameRules.js`·`skillBook.js` 기준). 증강·스킬 규칙 변경 시 함께 갱신한다.
   - [docs/AUGMENT_PLAN.md](docs/AUGMENT_PLAN.md): 증강 개편 계획 및 진행 중 결정 사항. 증강·레벨 보상 개편 논의 시 참고한다.

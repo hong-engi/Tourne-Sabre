@@ -17,7 +17,7 @@ const GROUPS = [
   { out: 'backend/src', title: '백엔드 서버', dirs: ['backend/src', 'backend/src/routes', 'backend/src/models', 'backend/src/db'],
     note: '게임 시뮬레이션은 [game/INDEX.md](game/INDEX.md).' },
   { out: 'backend/src/game', title: '서버 게임 시뮬레이션', dirs: ['backend/src/game'] },
-  { out: 'tools', title: '도구·스크립트', dirs: ['tools/codeindex', 'tools/effect-images', 'tools/feedback', 'tools/memo', 'tools/stats', 'scripts'] },
+  { out: 'tools', title: '도구·스크립트', dirs: ['tools/codeindex', 'tools/effect-images', 'tools/feedback', 'tools/memo', 'tools/stats', 'tools/synergy-sim', 'scripts'] },
 ];
 
 const SKIP = /(^|\/)(package-lock\.json|INDEX\.md|README\.md)$/;

@@ -64,6 +64,7 @@ const makePlayer = async (name, easy=false) => {
   if (!next.loadout.length) next.augmentMenuAt=performance.now()+400;
   map.setActivePlayer(player);
   resetEffects();
+  return next.id;
 };
 export function activateSkill(code) {
   if (!player) return;
@@ -162,6 +163,22 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     let lowResolution;
     let nextDraw = 0;
     let deathScene;
+    let trackedPlayer = null;
+    let previousActiveFrame;
+    let frameWindowStartedAt;
+    let frameWindowCount = 0;
+    let slowFrameCount = 0;
+    let slowFrameWindows = 0;
+    let slowFrames = false;
+    let activePlayMs = 0;
+    const resetFrameWindow = () => {
+      previousActiveFrame = undefined;
+      frameWindowStartedAt = undefined;
+      frameWindowCount = 0;
+      slowFrameCount = 0;
+      slowFrameWindows = 0;
+    };
+    const activeForeground = () => document.visibilityState === 'visible' && document.hasFocus();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clearJoystick = () => setJoystickMove(0, 0);
     const endRun = (fallen, time, quit = false) => {
@@ -175,9 +192,15 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           lv: fallen.lv,
           xp: fallen.xp,
           survivalSeconds: Math.max(0, Math.floor((time - runStartedAt) / 1000)),
+          quit,
+          playSeconds: Math.floor(activePlayMs / 1000),
+          slowFrames: slowFrames && !lowSpecRef.current,
+          easy: !!fallen.easy,
         },
       };
       player = null;
+      trackedPlayer = null;
+      resetFrameWindow();
       lastAutoCastAt = {};
       clearJoystick();
       map.kill(fallen, quit ? 'quit' : 'kill');
@@ -199,6 +222,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     };
     const input = bindGameInput(window, () => !!player && !player.augmentPaused, activateSkill);
     window.addEventListener('blur', clearJoystick);
+    const resetFrameTracking = () => resetFrameWindow();
+    document.addEventListener('visibilitychange', resetFrameTracking);
+    window.addEventListener('focus', resetFrameTracking);
     resize();
     window.addEventListener('resize', resize);
     const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
@@ -212,9 +238,10 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         skills: skillSnapshot(player, now), bonusSkills, direction: player.skills.direction,
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
         augmentProgress: augmentProgress(player, now), lostAugments: player.lostAugments,
+        slowFrames: slowFrames && !lowSpecRef.current,
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
         manualPaused: !!player.manualPaused,
-        augmentOffer: player.augmentOffer || null, spells: player.spells, threat: map.threat,
+        augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         easy: !!player.easy,
       } : null, socket.connected);
     }, 100);
@@ -233,6 +260,34 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     const renderFrame = time => {
       const dt=previousTime===undefined?1/60:Math.min(1/30,Math.max(0,(time-previousTime)/1000));
       previousTime=time;
+      if (player !== trackedPlayer) {
+        trackedPlayer = player;
+        activePlayMs = 0;
+        slowFrames = false;
+        resetFrameWindow();
+      }
+      if (!player || player.dead() || player.augmentPaused || player.manualPaused || !activeForeground()) {
+        resetFrameWindow();
+      } else {
+        if (previousActiveFrame !== undefined) {
+          const frameGap = time - previousActiveFrame;
+          activePlayMs += Math.max(0, frameGap);
+          if (!lowSpecRef.current && !slowFrames) {
+            if (frameWindowStartedAt === undefined) frameWindowStartedAt = previousActiveFrame;
+            frameWindowCount++;
+            if (frameGap > 40) slowFrameCount++;
+            if (time - frameWindowStartedAt >= 5000) {
+              const isSlowWindow = frameWindowCount > 0 && slowFrameCount / frameWindowCount >= 0.2;
+              slowFrameWindows = isSlowWindow ? slowFrameWindows + 1 : 0;
+              if (slowFrameWindows >= 2) slowFrames = true;
+              frameWindowStartedAt = time;
+              frameWindowCount = 0;
+              slowFrameCount = 0;
+            }
+          }
+        }
+        previousActiveFrame = time;
+      }
       if(player&&quitRequested){
         // Quitting skips the death animation: show the result right away and fade out.
         endRun(player,time,true);
@@ -280,6 +335,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       window.removeEventListener('resize', resize);
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('blur', clearJoystick);
+      document.removeEventListener('visibilitychange', resetFrameTracking);
+      window.removeEventListener('focus', resetFrameTracking);
       setJoystickMove(0, 0);
       input.dispose();
     };

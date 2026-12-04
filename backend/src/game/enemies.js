@@ -1,4 +1,4 @@
-const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,PVE_WAVE_MS,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE,bowlingBallActive}=require('../../../frontend/src/gameRules');
+const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,chargeDestination,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE,bowlingBallActive}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
@@ -41,12 +41,7 @@ const CHARGER_RUN_SECONDS=.7;
 // speed up with distance (CATCHUP_FROM -> x CATCHUP_MAX at +CATCHUP_SPAN),
 // never faster than CATCHUP_CAP unless their own speed already is.
 const REGULAR_PACE=1.2,CATCHUP_FROM=450,CATCHUP_SPAN=450,CATCHUP_MAX=2,CATCHUP_CAP=380;
-// Encirclement waves: every RING_WAVE_EVERY_MS from threat 2 (not during a
-// boss), RING_WAVE_SLOTS evenly spaced spots around the player are marked for
-// RING_WAVE_WARN_MS, then enemies appear there. RING_WAVE_GAP adjacent spots
-// stay empty as the way out. Count = RING_WAVE_BASE + threat, at most RING_WAVE_MAX.
-const RING_WAVE_EVERY_MS=30000,RING_WAVE_FIRST_MS=15000,RING_WAVE_WARN_MS=1000,RING_WAVE_R=470,RING_WAVE_BASE=7,RING_WAVE_MAX=14,RING_WAVE_GAP=2;
-const RING_WAVE_MIN=6,RING_WAVE_OVER=8;
+const RING_WAVE_EVERY_MS=30000,RING_WAVE_FIRST_MS=15000,RING_WAVE_WARN_MS=1000,RING_WAVE_R=470,RING_WAVE_SIZE=6,RING_WAVE_GAP=2;
 // Crowd spreading for ordinary PvE enemies. Each one keeps a fixed flank side
 // and slants its chase by up to FLANK_MAX radians while far (fading to a
 // straight line by FLANK_FADE_DIST) so a pack arrives from different angles
@@ -57,9 +52,21 @@ const FLANK_MAX=.55,FLANK_NEAR=140,FLANK_FADE_DIST=520;
 const SEPARATE_GAP=1.8,SEPARATE_PUSH=.9,SEPARATE_CELL=120;
 // Share of random spawns placed ahead of a moving player (within +-RUN_AHEAD_DEG).
 const RUN_AHEAD_CHANCE=.6,RUN_AHEAD_DEG=70;
-// Threat steps went 50 s -> 35 s; ordinary PvE enemies give this much more XP so
-// levels (= augment picks) before each boss stay about the same.
-const PVE_XP_PACE=1.4;
+// Steering roles (fixed per enemy id). 'lead' heads for where the player will
+// be in LEAD_MIN_S..LEAD_MAX_S, 'pincer' for the side of the player away from
+// the pack's centre, the rest chase directly. A player circling to shave a
+// trailing pack runs into the leads and pincers instead of gathering one blob.
+// Both blend back to a straight chase inside ROLE_NEAR (+ROLE_FADE).
+const ROLE_LEAD_SHARE=.3,ROLE_PINCER_SHARE=.25,LEAD_MIN_S=.35,LEAD_MAX_S=.9,PINCER_RING=170,PINCER_MIN_PACK=3,ROLE_NEAR=110,ROLE_FADE=140,STEER_PACK_R=750;
+// At most ATTACK_SLOT_SHARE of the ordinary enemies (never fewer than
+// ATTACK_SLOT_MIN) may be winding up or attacking at once; the rest wait, so a
+// gathered pack attacks in a ripple instead of one predictable volley.
+const ATTACK_SLOT_SHARE=.4,ATTACK_SLOT_MIN=3;
+// When living enemies sit mostly on one side of the player (mean resultant of
+// their bearings >= CLUMP_SPREAD), new spawns usually come from the far side.
+const CLUMP_SPREAD=.55,CLUMP_MIN=4,CLUMP_FLIP_CHANCE=.7,CLUMP_FLIP_DEG=55;
+// Scrap roller wheels leave a burning strip along each finished pass.
+const WHEEL_STRIP_MS=3000,WHEEL_STRIP_WIDTH=28,WHEEL_STRIP_TICK=3,WHEEL_STRIP_MIN=40;
 const TYPES = {
   spinner:  {r:24,hp:34,speed:160, xp:24,contact:13,unlock:2,mass:1.0},
   charger:  {r:36,hp:41,speed:38, xp:30,contact:13,unlock:1,mass:1.8},
@@ -98,9 +105,8 @@ const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
 const firstLevelForThreat=level=>Math.max(1,2*level-1);
 
 // See PVE_ROADMAP.md for the observed opening and the assumptions used for later waves.
-const PVE_LEVEL_ESTIMATES=[[1,1],[2,3],[3,6],[4,7.5],[5,9],[10,13.5],[15,18]];
-const PVE_LATE_XP_PER_THREAT=.9*(xpForLevel(19)-xpForLevel(18));
-const AVG_AUGMENT_DPS_GAIN=.075,AVG_AUGMENT_EFFECTIVE_HP_GAIN=.03;
+const PVE_LEVEL_ESTIMATES=[[1,1],[2,3],[3,6],[4,7.5],[5,9],[10,16],[15,24],[20,33]];
+const PVE_LATE_XP_PER_THREAT=1.8*(xpForLevel(34)-xpForLevel(33));
 function expectedPveLevel(threat) {
   const upper=PVE_LEVEL_ESTIMATES.findIndex(([step])=>step>=threat);
   if (upper===0) return 1;
@@ -109,36 +115,39 @@ function expectedPveLevel(threat) {
     const [toStep,toLevel]=PVE_LEVEL_ESTIMATES[upper];
     return fromLevel+(toLevel-fromLevel)*(threat-fromStep)/(toStep-fromStep);
   }
-  const xp=xpForLevel(18)+(threat-15)*PVE_LATE_XP_PER_THREAT;
-  let level=18;
+  const xp=xpForLevel(33)+(threat-20)*PVE_LATE_XP_PER_THREAT;
+  let level=33;
   while (level<1000&&xpForLevel(level+1)<=xp) level++;
   return Math.min(1000,level+(xp-xpForLevel(level))/(xpForLevel(level+1)-xpForLevel(level)));
 }
 const REGULAR_DAMAGE=.8;
-function expectedPveGrowth(threat) {
-  const levelsGained=expectedPveLevel(threat)-1;
-  const augments=levelsGained+Math.floor((threat-1)/5);
-  const playerDamage=1+levelsGained*PLAYER_BASE.damagePerLevel/PLAYER_BASE.damage;
-  const playerHp=1+levelsGained*PLAYER_BASE.hpPerLevel/PLAYER_BASE.hp;
-  return {
-    dps:playerDamage*(1+augments*AVG_AUGMENT_DPS_GAIN),
-    effectiveHp:playerHp*(1+augments*AVG_AUGMENT_EFFECTIVE_HP_GAIN),
-  };
-}
-const FIRST_BOSS_GROWTH=expectedPveGrowth(5);
-function scaleFromFirstBoss(growth,firstBossGrowth,firstBossScale) {
-  return growth<=firstBossGrowth
-    ? 1+(firstBossScale-1)*(growth-1)/(firstBossGrowth-1)
-    : firstBossScale*growth/firstBossGrowth;
+// Geometric interpolation keeps the relative increase steady between boss milestones.
+const PVE_STRENGTH=[
+  [1,1,1],
+  [5,1.5,1.64],
+  [10,2.6,2],
+  [15,4.4,2.6],
+  [20,6,3.25],
+  [40,12,4.55],
+];
+function pveStrength(level) {
+  for (let i=1;i<PVE_STRENGTH.length;i++) {
+    const [end,hp,damage]=PVE_STRENGTH[i];
+    if (level>end) continue;
+    const [start,baseHp,baseDamage]=PVE_STRENGTH[i-1];
+    const fraction=(level-start)/(end-start);
+    return {hp:baseHp*Math.pow(hp/baseHp,fraction),damage:baseDamage*Math.pow(damage/baseDamage,fraction)};
+  }
+  const ratio=level/40;
+  return {hp:12*Math.pow(ratio,.8),damage:4.55*Math.sqrt(ratio)};
 }
 function threatScale(level,mode='pvp') {
   const n=Math.max(0,level-1);
   const speed=Math.min(1.35,1+.03*n);
   if (mode==='pve') {
-    const growth=expectedPveGrowth(level);
-    const eliteHp=scaleFromFirstBoss(growth.dps,FIRST_BOSS_GROWTH.dps,1.4);
-    const damage=scaleFromFirstBoss(growth.effectiveHp,FIRST_BOSS_GROWTH.effectiveHp,1.64);
-    return {hp:growth.dps,eliteHp,power:damage/REGULAR_DAMAGE,elitePower:damage,speed};
+    const {hp,damage}=pveStrength(level);
+    const eliteHp=hp-(hp-1)*.2;
+    return {hp,eliteHp,power:damage/REGULAR_DAMAGE,elitePower:damage,speed};
   }
   // Regular enemies' base HP is 75% of the old values and their base damage
   // REGULAR_DAMAGE (80%) of the old values, so the threat-1 multipliers are
@@ -156,10 +165,17 @@ function threatScale(level,mode='pvp') {
   };
 }
 
-function enemyXp(spec,threat) {
-  if (spec.tier!=='elite'&&spec.tier!=='boss') return spec.xp;
-  const baseLevel=spec.tier==='boss'?9:5;
-  const level=Math.max(baseLevel,firstLevelForThreat(threat));
+function pveRegularXpScale(threat) {
+  return threat===5?0:1+.18*Math.max(0,threat-4);
+}
+function enemyXp(spec,threat,mode) {
+  if (spec.tier!=='elite'&&spec.tier!=='boss') {
+    return Math.round(spec.xp*(mode==='pve'?pveRegularXpScale(threat):1));
+  }
+  if (spec.tier==='boss') return 0;
+  const baseLevel=5;
+  const encounterLevel=mode==='pve'?Math.min(firstLevelForThreat(threat),Math.floor(expectedPveLevel(threat))):firstLevelForThreat(threat);
+  const level=Math.max(baseLevel,encounterLevel);
   const cost=xpForLevel(level+1)-xpForLevel(level);
   const baseCost=xpForLevel(baseLevel+1)-xpForLevel(baseLevel);
   return Math.round(spec.xp*cost/baseCost);
@@ -168,7 +184,8 @@ function enemyXp(spec,threat) {
 // Hard ceiling on ordinary enemies alive at once: past this the screen is too
 // busy to read, so strength comes from threat scaling and elites instead.
 const MAX_ENEMIES=34;
-function spawnPlan(level,players=1){
+function spawnPlan(level,players=1,mode='pvp'){
+  if (mode==='pve') return {cap:Math.min(12,6+2*players),interval:1000,pack:1};
   const n=Math.max(0,level-1);
   const pack=level<=2?1:level<=6?2:3;
   return {cap:Math.min(MAX_ENEMIES,6+players*2+2*n),interval:1000,pack};
@@ -412,7 +429,7 @@ class EnemyArena {
       const ref=this.lastPlayers[0]||{x:0,y:0};
       let far=this.orbs[0],farD=-1;
       for (const o of this.orbs) {
-        if (o.kind==='capture'||o.kind==='chest') continue;
+        if (o.kind==='capture'||o.kind==='chest'||o.kind==='augment') continue;
         const d=(o.x-ref.x)**2+(o.y-ref.y)**2;
         if (d>farD) {farD=d;far=o;}
       }
@@ -430,8 +447,8 @@ class EnemyArena {
     const base=xp>=70?2:xp>=30?1:0;
     return kinds[Math.min(kinds.length-1,base+Math.max(0,tierBonus|0))];
   }
-  collectOrb(id) {
-    const idx=this.orbs.findIndex(o=>o.id===id&&o.kind!=='capture');
+  collectOrb(id,pid) {
+    const idx=this.orbs.findIndex(o=>o.id===id&&o.kind!=='capture'&&(!o.owner||o.owner===String(pid)));
     if (idx<0) return null;
     return this.orbs.splice(idx,1)[0];
   }
@@ -493,7 +510,7 @@ class EnemyArena {
     }
     this.enemies=[];this.projectiles=[];this.hazards=[];this.blasts=[];this.zones=[];this.renderZones=[];this.boulders=[];this.walls=[];this.decoys=[];
     this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;this.bleeds.clear();
-    this.startedAt=now-(level-1)*PVE_WAVE_MS+DEBUG_LEAD_MS;
+    this.startedAt=now-threatStartMs(level)+DEBUG_LEAD_MS;
     this.pveThreatOffset=0;this.pveBossMilestone=null;
     this.encounters=new Set();this.elitePacks=null;
     for (let m=1;m<level;m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
@@ -505,7 +522,7 @@ class EnemyArena {
   // damage (once per player, or repeatedly with tick) until `until`.
   addHazard(e,h){
     const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
-    const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
+    const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length&&!h.fixedLength?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
     const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
     if (e.variant==='frenzy'&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
     this.hazards.push(hazard);return hazard;
@@ -706,7 +723,7 @@ class EnemyArena {
     const current=this.pveNormalPool(t.level);
     const arrivals=this.pveNormalPool(next).filter(type=>!current.includes(type));
     const bossLocked=this.pveBossMilestone!==null;
-    const nextIn=bossLocked?null:Math.max(0,Math.round(t.level*PVE_WAVE_MS-t.elapsed+this.pveThreatOffset));
+    const nextIn=bossLocked?null:Math.max(0,Math.round(threatStartMs(t.level+1)-t.elapsed+this.pveThreatOffset));
     const roster={types:current};
     const currentEncounter=this.pveEncounter(t.level);
     if (currentEncounter&&currentEncounter.tier==='elite') {
@@ -732,9 +749,11 @@ class EnemyArena {
     else {
       // Spread packs around the player: of several candidate bearings, take the one with the fewest living enemies within 90 degrees.
       // A running player meets new enemies ahead of them more often than not.
-      const heading=this.mode==='pve'&&this.random()<RUN_AHEAD_CHANCE?this.playerHeading(player,now):null;
-      const ahead=heading?Math.atan2(heading.y,heading.x):null;
-      const bearing=()=>ahead===null?this.random()*Math.PI*2:ahead+(this.random()*2-1)*RUN_AHEAD_DEG*Math.PI/180;
+      const clump=this.mode==='pve'&&this.random()<CLUMP_FLIP_CHANCE?this.packSide(player):null;
+      const heading=!clump&&this.mode==='pve'&&this.random()<RUN_AHEAD_CHANCE?this.playerHeading(player,now):null;
+      const ahead=clump?Math.atan2(clump.y,clump.x)+Math.PI:heading?Math.atan2(heading.y,heading.x):null;
+      const spread=(clump?CLUMP_FLIP_DEG:RUN_AHEAD_DEG)*Math.PI/180;
+      const bearing=()=>ahead===null?this.random()*Math.PI*2:ahead+(this.random()*2-1)*spread;
       let angle=bearing(),fewest=Infinity;
       for (let c=0;c<6;c++) {
         const cand=c?bearing():angle;
@@ -763,10 +782,9 @@ class EnemyArena {
     }
     const strong=spec.tier==='elite'||spec.tier==='boss',power=strong?scale.elitePower:scale.power*REGULAR_DAMAGE;
     const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*this.enemyHpScale));
-    const xpScale=this.mode==='pve'&&!strong?(level===5?0:PVE_XP_PACE):1;
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
-      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: Math.round(enemyXp(spec,level)*xpScale),
+      vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level,this.mode),
       power, speedScale: scale.speed, contact: Math.round(spec.contact*power),
       angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
       nextShot: now + 1200 + this.random()*800};
@@ -983,16 +1001,16 @@ class EnemyArena {
     if (e.tier==='boss'&&this.mode==='pve'&&encounterComplete) {
       if (!e.ticketOwner&&e.level===this.pveBossMilestone) {
         // Start the next threat step at the kill time without changing the recorded combat time.
-        this.pveThreatOffset=now-this.startedAt-e.level*PVE_WAVE_MS;
+        this.pveThreatOffset=now-this.startedAt-threatStartMs(e.level+1);
         this.threatLevel=e.level+1;
         this.pveBossMilestone=null;
       }
-      const progression=require('./progression');
       const rewarded=new Set(e.participants||[]);
       if (e.ticketOwner) rewarded.add(e.ticketOwner);
-      for (const id of rewarded) {
-        const participant=this.lastPlayers.find(p=>String(p._id)===id&&p.hp>0);
-        if (participant) progression.grantBossChoiceSync(id,(e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1),e.ticketOwner===id);
+      const alive=[...rewarded].filter(id=>this.lastPlayers.some(p=>String(p._id)===id&&p.hp>0));
+      for (const id of alive) {
+        this.orbs.push({id:`a-${++this.sequence}`,kind:'augment',owner:id,x:Math.round(e.x),y:Math.round(e.y),r:20,xp:0,born:this.lastTime??0,
+          count:(e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1),prismatic:e.ticketOwner===id||undefined});
       }
     }
     const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
@@ -1017,7 +1035,8 @@ class EnemyArena {
       .forEach(o=>this.burn(o,e.burnBy,e.burnDamage,now));
     if (e.type==='splitter') {
       const count=3+(this.random()<.5?1:0);
-      const splitXp=e.xp>0?TYPES.splitter.splitXp:0;
+      const splitScale=this.mode==='pve'?pveRegularXpScale(e.level):1;
+      const splitXp=e.xp>0?Math.round(TYPES.splitter.splitXp*splitScale):0;
       const miteXp=Math.floor(splitXp/count),remainder=splitXp%count;
       let awayA;
       if (info.nx||info.ny) awayA=Math.atan2(info.ny,info.nx);
@@ -1169,8 +1188,7 @@ class EnemyArena {
     }
     if (!shot) return;
     const speed=spec.speed/(distance||1);
-    const sumTier=mod.synergy?.summoner||0,sumSize=this.summonSizeMult(mod,state.sk,now);
-    const sumDmg=(sumTier>=2?mod.summonDamageScale:1)*(sumTier>=9&&now<(state.sk?.synSummonFrenzyUntil||0)?1.5:1);
+    const sumSize=this.summonSizeMult(mod,state.sk,now),sumDmg=this.summonDamageMult(mod,state.sk,now,target,String(player._id));
     this.projectiles.push({id:`s-${++this.sequence}`,owner:'player',sourceId:String(player._id),kind:'guardianOrb',
       x:shot.x,y:shot.y,vx:shot.dx*speed,vy:shot.dy*speed,r:V.orb.diameter/2*sumSize,
       damage:Math.max(1,Math.round(base*BLADE_POWER.orb*sumDmg)),until:now+spec.flightMs});
@@ -1414,10 +1432,10 @@ class EnemyArena {
         this.nextPvpBossAt = now + PVP_BOSS_EVERY_MS;
       }
     }
-    const plan=spawnPlan(level,players.length);
+    const plan=spawnPlan(level,players.length,this.mode);
     const bossUp=this.bossFightActive();
     if (this.mode==='pve') this.stepRingWave(players,level,now,bossUp);
-    const regular=this.enemies.filter(e=>!e.part).length;
+    const regular=this.enemies.filter(e=>!e.part).length+(this.ringWave?.spots.length||0);
     if (now >= this.nextSpawn) {
       const player = players[Math.floor(this.random() * players.length)];
       let spawnLevel = level;
@@ -1426,14 +1444,13 @@ class EnemyArena {
         const nearMaxLv = Math.max(player.lv || 1, ...nearby.map(o => o.lv || 1));
         spawnLevel = levelToThreat(nearMaxLv);
       }
-      const spawnCadence = spawnPlan(spawnLevel, players.length);
+      const spawnCadence = spawnPlan(spawnLevel,players.length,this.mode);
       const cap = this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
       if (regular < cap) {
         if (!this.enemies.length&&(this.mode==='pvp'||spawnLevel===1)) bestiary.PVE_STARTERS.forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
         else {
-          // Packs grow gently with threat; refill +1 faster when the arena is less than half full.
           const refillBonus=regular<Math.floor(cap*.5)?1:0;
-          const pack=Math.min(cap-regular,spawnCadence.pack+refillBonus+(this.random()<.25?1:0));
+          const pack=Math.min(cap-regular,spawnCadence.pack+refillBonus+(this.mode==='pvp'&&this.random()<.25?1:0));
           for (let i=0;i<pack;i++) {
             const currentRegular=this.enemies.filter(e=>!e.part).length;
             if (currentRegular>=cap) break;
@@ -1442,7 +1459,7 @@ class EnemyArena {
             if (picked==='stalker') {
               const baseSwarm=Math.min(7,2+spawnLevel);
               const swarm=this.random()<.12?8:Math.min(8,baseSwarm+Math.floor(this.random()*2));
-              const limit=Math.min(swarm,cap-currentRegular);
+              const limit=Math.min(swarm,cap-currentRegular,this.mode==='pve'?pack-i:Infinity);
               if (limit<=0) break;
               const lead=this.spawn(player,'stalker',now,undefined,spawnLevel);
               for (let k=1;k<limit;k++) {
@@ -1473,6 +1490,8 @@ class EnemyArena {
     const damage=[];
     const arena=this.arenaAugs(players);
     const crowd=this.mode==='pve'?this.crowdGrid():null;
+    const steer=crowd?this.steerInfo(players,now):null;
+    this.countAttackSlots(crowd);
     this.enemies.forEach(e => {
       if (e.hp<=0) return;
       const previous=bossArena?{x:e.x,y:e.y}:null;
@@ -1542,7 +1561,7 @@ class EnemyArena {
         }
         else if (e.phase === 'recover' && now >= e.phaseUntil) e.phase = 'hunt';
         if (e.phase === 'hunt' && bestiary.reacted(this, e, now, dist < 430)) {
-          e.phase = 'windup'; e.phaseUntil = now + 850; e.aimX = nx; e.aimY = ny;
+          e.phase = 'windup'; e.phaseUntil = now + 850; const aim=this.leadAim(e,p,now,.5)||{x:nx,y:ny}; e.aimX = aim.x; e.aimY = aim.y;
         }
         if(e.phase==='windup'){
           const end=chargeDestination(e.x,e.y,e.aimX,e.aimY,this.mode);e.chargeEndX=end.x;e.chargeEndY=end.y;
@@ -1657,7 +1676,7 @@ class EnemyArena {
         e.vx = (nx * radial - ny * .55) * base;
         e.vy = (ny * radial + nx * .55) * base;
       }
-      if (crowd&&e.phase==='hunt'&&!e.tier&&!e.part&&!e.parentId&&!spec.fixed&&!(e.stunUntil>now)&&!(e.rootUntil>now)&&!(e.confuseUntil>now)) this.spreadOut(e,crowd,dist,nx,ny,base);
+      if (crowd&&e.phase==='hunt'&&!e.tier&&!e.part&&!e.parentId&&!spec.fixed&&!(e.stunUntil>now)&&!(e.rootUntil>now)&&!(e.confuseUntil>now)) this.spreadOut(e,crowd,dist,nx,ny,base,p,steer);
       const staggered=now<(e.staggerUntil||0);
       if(staggered){
         e.moveVx=0;e.moveVy=0;e.hopVx=0;e.hopVy=0;e.nextHop=0;e.vx=0;e.vy=0;e.recoveringMovement=true;
@@ -1851,6 +1870,7 @@ class EnemyArena {
       // A roller wheel pauses, telegraphs a new arrow toward the nearest player, and rolls again.
       if (s.owner==='enemy'&&s.pauseAt&&now>=s.pauseAt) {
         s.pauseAt=0;
+        this.wheelStrip(s,now);
         const target=players.reduce((best,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(best.x-s.x,best.y-s.y)?p:best);
         const dx=target.x-s.x,dy=target.y-s.y,d=Math.hypot(dx,dy)||1;
         s.reaimX=dx/d;s.reaimY=dy/d;s.launchAt=now+450;
@@ -1861,7 +1881,7 @@ class EnemyArena {
         s.telegraphHazard.x=s.x;s.telegraphHazard.y=s.y;
       }
       if (s.owner==='enemy'&&s.launchAt&&now>=s.launchAt) {
-        s.launchAt=0;s.telegraphHazard=null;s.vx=s.reaimX*380;s.vy=s.reaimY*380;s.hitIds=[];
+        s.launchAt=0;s.telegraphHazard=null;s.vx=s.reaimX*380;s.vy=s.reaimY*380;s.hitIds=[];s.passX=s.x;s.passY=s.y;
         s.rollsLeft=(s.rollsLeft||1)-1;
         if (s.rollsLeft>0) s.pauseAt=now+700;
         else s.until=Math.min(s.until,now+800);
@@ -1967,15 +1987,20 @@ class EnemyArena {
     return grid;
   }
   // Slant the chase to the enemy's own flank and push away from neighbours.
-  spreadOut(e,grid,dist,nx,ny,base){
+  spreadOut(e,grid,dist,nx,ny,base,p,steer){
     const speed=Math.hypot(e.vx,e.vy);
     if (!(speed>0)) return;
-    if (e.flank==null) {let h=0;for (const c of String(e.id)) h=(h*31+c.charCodeAt(0))>>>0;e.flank=((h%2001)/1000-1);}
+    this.assignRole(e);
     let vx=e.vx,vy=e.vy;
-    const far=Math.min(1,Math.max(0,(dist-FLANK_NEAR)/(FLANK_FADE_DIST-FLANK_NEAR)));
+    const turn=this.roleTurn(e,p,steer,dist,nx,ny,base);
+    if (turn&&(vx*nx+vy*ny)>.2*speed) {
+      const c=Math.cos(turn),s=Math.sin(turn);
+      vx=e.vx*c-e.vy*s;vy=e.vx*s+e.vy*c;
+    }
+    const far=e.steerRole==='chase'?Math.min(1,Math.max(0,(dist-FLANK_NEAR)/(FLANK_FADE_DIST-FLANK_NEAR))):0;
     if (far>0) {
       const a=e.flank*FLANK_MAX*far,c=Math.cos(a),s=Math.sin(a);
-      vx=e.vx*c-e.vy*s;vy=e.vx*s+e.vy*c;
+      const x=vx;vx=x*c-vy*s;vy=x*s+vy*c;
     }
     let px=0,py=0,close=0;
     const cx=Math.floor(e.x/SEPARATE_CELL),cy=Math.floor(e.y/SEPARATE_CELL);
@@ -2003,6 +2028,112 @@ class EnemyArena {
     if (out>limit) {vx*=limit/out;vy*=limit/out;}
     e.vx=vx;e.vy=vy;
   }
+  assignRole(e){
+    if (e.steerRole) return;
+    let h=0;for (const c of String(e.id)) h=(h*31+c.charCodeAt(0))>>>0;
+    if (e.flank==null) e.flank=((h%2001)/1000-1);
+    const roll=((h>>>11)%1000)/1000;
+    e.steerRole=roll<ROLE_LEAD_SHARE?'lead':roll<ROLE_LEAD_SHARE+ROLE_PINCER_SHARE?'pincer':'chase';
+    e.leadK=.6+((h>>>21)%401)/1000;
+  }
+  // Velocity of each player (px/s over ~0.4s) and the centre of the ordinary
+  // pack around them, computed once per tick.
+  steerInfo(players,now){
+    const info=new Map();
+    for (const p of players) {
+      const {x:vx,y:vy}=this.playerVelocity(p,now)||{x:0,y:0};
+      let cx=0,cy=0,n=0;
+      for (const o of this.enemies) {
+        if (o.hp<=0||o.tier||o.part||o.parentId||TYPES[o.type].fixed) continue;
+        if (Math.hypot(o.x-p.x,o.y-p.y)>STEER_PACK_R) continue;
+        cx+=o.x;cy+=o.y;n++;
+      }
+      info.set(String(p._id),{vx,vy,cx:n?cx/n:p.x,cy:n?cy/n:p.y,n});
+    }
+    return info;
+  }
+  // Angle to turn a chasing velocity so it heads for the role's target point.
+  roleTurn(e,p,steer,dist,nx,ny,base){
+    if (!steer||e.steerRole==='chase'||dist<=ROLE_NEAR) return 0;
+    const s=steer.get(String(p._id));
+    if (!s) return 0;
+    let tx,ty;
+    if (e.steerRole==='lead') {
+      const t=Math.min(LEAD_MAX_S,Math.max(LEAD_MIN_S,dist/Math.max(base,1)))*e.leadK;
+      tx=clampWorld(p.x+s.vx*t,this.mode);ty=clampWorld(p.y+s.vy*t,this.mode);
+    } else {
+      if (s.n<PINCER_MIN_PACK) return 0;
+      const ux=p.x-s.cx,uy=p.y-s.cy,u=Math.hypot(ux,uy);
+      if (u<1) return 0;
+      tx=clampWorld(p.x+ux/u*PINCER_RING,this.mode);ty=clampWorld(p.y+uy/u*PINCER_RING,this.mode);
+    }
+    const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);
+    if (d<1) return 0;
+    const w=Math.min(1,(dist-ROLE_NEAR)/ROLE_FADE);
+    const bx=nx*(1-w)+dx/d*w,by=ny*(1-w)+dy/d*w;
+    if (!(Math.hypot(bx,by)>1e-3)) return 0;
+    return Math.atan2(nx*by-ny*bx,nx*bx+ny*by);
+  }
+  // Player velocity in px/s over the last ~0.4s, or null without a trail.
+  playerVelocity(p,now=this.lastTime??0){
+    const trail=this.trails.get(String(p._id));
+    if (!trail||trail.length<2) return null;
+    let past=trail[0];
+    for (const q of trail) {if (now-q.t>=400) past=q;else break;}
+    const span=(now-past.t)/1000;
+    return span>.05?{x:(p.x-past.x)/span,y:(p.y-past.y)/span}:null;
+  }
+  wheelStrip(s,now){
+    if (s.passX==null) return;
+    const dx=s.x-s.passX,dy=s.y-s.passY,length=Math.hypot(dx,dy);
+    if (length<WHEEL_STRIP_MIN) return;
+    const src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType||'roller'};
+    this.addHazard(src,{kind:'line',x:s.passX,y:s.passY,angle:Math.atan2(dy,dx),length,width:WHEEL_STRIP_WIDTH,armAt:now,until:now+WHEEL_STRIP_MS,
+      damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fixedLength:true});
+  }
+  // Unit aim at the player's position ahead by `seconds`, for 'lead' enemies.
+  leadAim(e,p,now,seconds){
+    if (this.mode!=='pve'||e.tier||e.part) return null;
+    this.assignRole(e);
+    if (e.steerRole!=='lead') return null;
+    const v=this.playerVelocity(p,now);
+    if (!v) return null;
+    const tx=p.x+v.x*seconds,ty=p.y+v.y*seconds;
+    const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);
+    return d>1?{x:dx/d,y:dy/d}:null;
+  }
+  countAttackSlots(crowd){
+    if (!crowd) {this.attackSlots=null;return;}
+    let regular=0,busy=0;
+    for (const o of this.enemies) {
+      if (o.hp<=0||o.tier||o.part||o.parentId||TYPES[o.type].fixed) continue;
+      regular++;
+      if (o.phase&&o.phase!=='hunt'&&o.phase!=='recover') busy++;
+    }
+    this.attackSlots={cap:Math.max(ATTACK_SLOT_MIN,Math.ceil(regular*ATTACK_SLOT_SHARE)),busy};
+  }
+  attackSlotFull(e){
+    const s=this.attackSlots;
+    if (!s||e.tier||e.part||e.parentId) return false;
+    return s.busy>=s.cap;
+  }
+  takeAttackSlot(e){
+    if (this.attackSlots&&!e.tier&&!e.part&&!e.parentId) this.attackSlots.busy++;
+  }
+  // Unit vector from the player toward the side most living enemies are on,
+  // or null when they surround the player evenly.
+  packSide(player){
+    let sx=0,sy=0,n=0;
+    for (const o of this.enemies) {
+      if (o.hp<=0||o.part||o.tier) continue;
+      const dx=o.x-player.x,dy=o.y-player.y,d=Math.hypot(dx,dy);
+      if (d<1) continue;
+      sx+=dx/d;sy+=dy/d;n++;
+    }
+    if (n<CLUMP_MIN) return null;
+    const m=Math.hypot(sx,sy);
+    return m/n>=CLUMP_SPREAD?{x:sx/m,y:sy/m}:null;
+  }
   // Speed factor for ordinary PvE enemies: REGULAR_PACE, plus catch-up when far.
   pace(e,dist){
     if (this.mode!=='pve'||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return 1;
@@ -2026,10 +2157,10 @@ class EnemyArena {
     if (this.nextRingWave==null) {this.nextRingWave=now+RING_WAVE_FIRST_MS;return;}
     if (this.ringWave||now<this.nextRingWave) return;
     this.nextRingWave=now+RING_WAVE_EVERY_MS;
-    // A crowded field already hems the player in: the wave only tops it up to cap + RING_WAVE_OVER.
     const regular=this.enemies.filter(e=>!e.part&&e.hp>0).length;
-    const count=Math.min(RING_WAVE_MAX,RING_WAVE_BASE+level,spawnPlan(level,players.length).cap+RING_WAVE_OVER-regular);
-    if (count<RING_WAVE_MIN) return;
+    const cap=this.batch19Cap(spawnPlan(level,players.length,this.mode).cap,players);
+    const count=RING_WAVE_SIZE;
+    if (cap-regular<count) return;
     const player=players[Math.floor(this.random()*players.length)],slots=count+RING_WAVE_GAP;
     const start=this.random()*Math.PI*2,spots=[];
     const open=this.pveNormalPool(level).filter(type=>!TYPES[type].fixed);
@@ -2287,6 +2418,13 @@ class EnemyArena {
         } else if (/^(turret|clone)-\d+$/.test(name)&&Number.isFinite(last.x)&&Number.isFinite(last.y)&&sumPoses.length<10) {
           sumPoses.push({x:last.x,y:last.y});
         }
+        if (sumPoses.length<10) {
+          if (/^sk-(cloneMaster|shadowBlade)-\d+$/.test(name)&&Number.isFinite(last.x)&&Number.isFinite(last.y)) sumPoses.push({x:last.x,y:last.y});
+          else if (name==='sk-miniMe-0'&&Number.isFinite(last.sw_angle)) {
+            const reach=(player.r||25)+(last.sw_r||0);
+            sumPoses.push({x:player.x-Math.sin(last.sw_angle)*reach,y:player.y-Math.cos(last.sw_angle)*reach});
+          }
+        }
       }
       sk.extraBladeCount=extraBladeCount;sk.extraBladePoses=ebPoses;
       if (mod.synergy?.summoner>=9) {sk.summonPoses=sumPoses;sk.summonPosesAt=now;}
@@ -2474,19 +2612,14 @@ class EnemyArena {
         if (mod.own.weakSpot) e.exposedUntil=now+V.weakSpot.exposedMs*superMult;
       }
       const isExtraBlade=sword&&!main&&!blade.includes('/')&&!/^(turret|clone|orb)-/.test(blade)&&!local.startsWith('sk-heart-');
-      const isSummonBlade=/^turret-\d+/.test(blade)||/^(clone|orb)-/.test(local)||local.startsWith('sk-heart-');
+      const isSummonBlade=/^turret-\d+/.test(blade)||/^(clone|orb)-/.test(local)||local.startsWith('sk-heart-')||/^sk-(miniMe|cloneMaster|shadowBlade)-/.test(local);
       if (isExtraBlade&&mod.synergy?.swordResonance>=2) factor*=mod.extraBladeDamageScale;
       if (sword&&mod.synergy?.swordResonance>=4) {
         const srTier=mod.synergy.swordResonance,cap=srTier>=9?14:10,n=Math.min(cap,extraBladeCount);
         factor*=1+n*(srTier>=9?0.05:0.03);
         if (srTier>=9&&now<(ownerState.sk?.synResonanceOverdriveUntil||0)) factor*=1.35;
       }
-      if (isSummonBlade&&mod.synergy?.summoner>=2) {
-        const sumTier=mod.synergy.summoner;
-        factor*=mod.summonDamageScale;
-        if (sumTier>=6&&hitTarget.commandMarkUntil>now&&hitTarget.commandMarkBy===id) factor*=1.35;
-        if (sumTier>=9&&now<(ownerState.sk?.synSummonFrenzyUntil||0)) factor*=1.5;
-      }
+      if (isSummonBlade) factor*=this.summonDamageMult(mod,ownerState.sk,now,hitTarget,id);
       if (coreBlade) state.lastHitAt=now;
       if (riposte && main) factor*=V.riposte.damage;
       if (sword&&mod.own.markedRiposte&&hitTarget.riposteMarkBy===id&&now<(hitTarget.riposteMarkUntil||0)) factor*=V.markedRiposte.damage;
@@ -3176,7 +3309,7 @@ class EnemyArena {
         })),
       walls:this.walls.map(w=>compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn})),
       decoys:this.decoys.filter(d=>!d.hidden).map(d=>compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,r:d.r,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined,scarecrow:d.scarecrow||undefined})),
-      orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,mystery:o.mystery||undefined,vending:o.vending||undefined,energy:o.energy||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined})),
+      orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,mystery:o.mystery||undefined,vending:o.vending||undefined,energy:o.energy||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined,owner:o.owner,prismatic:o.prismatic})),
       physics:Object.fromEntries(this.physicsLedger||[]),
       ...(this.bossRing?{bossRing:this.bossArenaSnapshot(now)}:{})};
   }
@@ -3204,5 +3337,5 @@ require('./batch33').install(EnemyArena,SERVER_ONLY);
 require('./batch34').install(EnemyArena,SERVER_ONLY);
 require('./batchAnomaly').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
-const TUNING = {PVP_BOSS_EVERY_MS, PVE_XP_PACE, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
+const TUNING = {PVP_BOSS_EVERY_MS, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, REWIND_MS, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

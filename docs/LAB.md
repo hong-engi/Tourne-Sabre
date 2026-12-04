@@ -16,6 +16,7 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 
 - Every tab needs the backend on `:8080` (`npm run watch --prefix backend`). The supervisor restarts it only once `GET /map/player` is empty. A restart wipes players.
 - Header buttons switch tabs, and the tab is kept in the URL. In an opened item, ⌘+arrow keys move to the previous or next item, and Esc closes it.
+- Open **몬스터 → 변칙** (`/?lab&view=variants`) to preview each variant and player burn. Select an effect to see it loop, pause it on a frame, or replay it from the start. The cards below open the live combat examples.
 - The older standalone page `node tools/feedback/server.js` → `http://localhost:3002` still works. It shows the same skill/spell/augment cards and saves to the same file, but it has no live arena.
 
 ## Files

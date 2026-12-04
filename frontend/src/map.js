@@ -2,7 +2,7 @@ import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks} from './knockPrediction';
-const {modifiers,stats,hpCap,easyOn,learnedSkills,setExtras}=require('./gameRules');
+const {modifiers,stats,hpCap,easyOn,learnedSkills,setExtras,offerCount}=require('./gameRules');
 const {bladeShotType}=require('./enemyWeaponGeometry');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
@@ -292,7 +292,8 @@ class MapState {
     player.hpmax=nextHpmax;
     const previousBonus=player.bonusAugments||0;
     player.bonusAugments=Math.max(previousBonus,Number(row.bonusAugments)||0);
-    if(player.bonusAugments>previousBonus)player.augmentMenuAt=performance.now()+800;
+    if(player.bonusAugments>previousBonus&&(player.augments||[]).length<offerCount(player.lv,player.bonusAugments))player.augmentMenuAt=performance.now()+800;
+    if(row.lastAugmentGrant!==undefined)player.lastAugmentGrant=row.lastAugmentGrant;
     player.poisonUntil=row.poisonUntil||0;
     player.slowUntil=row.slowUntil||0;
     player.slowFactor=row.slowFactor??1;

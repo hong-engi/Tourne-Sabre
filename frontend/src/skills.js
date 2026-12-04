@@ -873,6 +873,9 @@ function bladeWalk(player,mod,s,now,dt,blades) {
 function batch13Blades(player,mod,s,now,dt,blades) {
   const own=mod.own,r=player.r||25;
   if (player.stationary) return;
+  const sumTier=mod.synergy&&mod.synergy.summoner||0,sumFrenzy=sumTier>=9&&now<(s.synSummonFrenzyUntil||0);
+  const sumSize=(sumTier>=4?(mod.summonSizeScale||1.25):1)*(sumFrenzy?1.5:1);
+  const sumSpeed=(sumTier>=6?(mod.summonSpeedScale||1.25):1)*(sumFrenzy?1.5:1);
   if (own.bladeWalk) bladeWalk(player,mod,s,now,dt,blades);
   if (own.rpsSword&&s.rpsMode===2) blades.push({blade:'sk-rpsDagger-0',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.rpsSword.daggerPower});
   const floating=blades.find(b=>b.blade==='main');
@@ -953,11 +956,11 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     for (let i=0;i<n;i++) blades.push({blade:`sk-soulSword-${i}`,sw_angle:s.soulAngle+i*TAU/n,sw_r:Math.max(0,v.orbit-r-h/2),sw_w:BASE_SWORD_W*v.scale,sw_h:h,power:v.power});
   }
   if (own.shadowCloneBlade&&s.shadows) {
-    const v=V.shadowCloneBlade,h=player.sw_h;
+    const v=V.shadowCloneBlade,h=player.sw_h*sumSize;
     s.shadows=s.shadows.filter(g=>g.until>now);
     for (const g of s.shadows) {
-      g.angle=(g.angle-9*s.direction*dt)%TAU;
-      blades.push({blade:`sk-shadowBlade-${g.slot}`,x:g.x,y:g.y,sw_angle:g.angle,sw_r:bladeOrbit(h),sw_w:player.sw_w,sw_h:h,power:v.power,born:g.born,until:g.until,duration:v.durationMs});
+      g.angle=(g.angle-9*sumSpeed*s.direction*dt)%TAU;
+      blades.push({blade:`sk-shadowBlade-${g.slot}`,x:g.x,y:g.y,sw_angle:g.angle,sw_r:bladeOrbit(h),sw_w:player.sw_w*sumSize,sw_h:h,power:v.power,born:g.born,until:g.until,duration:v.durationMs});
     }
   }
   if (own.rearGuardWings&&player.speed) {
@@ -969,7 +972,7 @@ function batch13Blades(player,mod,s,now,dt,blades) {
   }
   if (own.miniMe) {
     const v=V.miniMe;
-    blades.push({blade:'sk-miniMe-0',sw_angle:player.sw_angle+Math.PI,sw_r:v.offset,sw_w:player.sw_w*v.scale,sw_h:player.sw_h*v.scale,power:v.power});
+    blades.push({blade:'sk-miniMe-0',sw_angle:player.sw_angle+Math.PI,sw_r:v.offset*sumSize,sw_w:player.sw_w*v.scale*sumSize,sw_h:player.sw_h*v.scale*sumSize,power:v.power});
   }
   if (own.chaosBlade&&now<(s.chaosTwinUntil||0)) blades.push({blade:'sk-chaosTwin-0',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.chaosBlade.twinPower});
   if (own.turretSwordMerge&&s.mergedTurrets) {
@@ -993,11 +996,11 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     }
   }
   if (own.cloneMastery&&s.masters) {
-    const v=V.cloneMastery,h=player.sw_h;
+    const v=V.cloneMastery,h=player.sw_h*sumSize;
     s.masters=s.masters.filter(g=>g.until>now);
     for (const g of s.masters) {
-      g.angle=(g.angle-9*s.direction*dt)%TAU;
-      blades.push({blade:`sk-cloneMaster-${g.slot}`,x:g.x,y:g.y,sw_angle:g.angle,sw_r:bladeOrbit(h),sw_w:player.sw_w,sw_h:h,power:v.power,born:g.born,until:g.until,duration:v.durationMs});
+      g.angle=(g.angle-9*sumSpeed*s.direction*dt)%TAU;
+      blades.push({blade:`sk-cloneMaster-${g.slot}`,x:g.x,y:g.y,sw_angle:g.angle,sw_r:bladeOrbit(h),sw_w:player.sw_w*sumSize,sw_h:h,power:v.power,born:g.born,until:g.until,duration:v.durationMs});
     }
   }
   if (own.reverseTwin) {

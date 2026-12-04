@@ -11,7 +11,7 @@ export const DESCRIPTION_ICONS = [
   { id: 'damage_minus', token: '{damage_minus=}', label: '주는 피해 감소', sample: '{damage_minus=40%}' },
   { id: 'hp', token: '{hp=}', label: '체력', sample: '{hp=+15%}' },
   { id: 'shield', token: '{shield=}', label: '보호막', sample: '{shield=15%}' },
-  { id: 'guard', token: '{guard=}', label: '피해 감소', sample: '{guard=-10%}' },
+  { id: 'guard', token: '{guard=}', label: '받는 피해 감소', sample: '{guard=10%}' },
   { id: 'def', token: '{def=}', label: '받는 피해', sample: '{def=+15%}' },
   { id: 'cd', token: '{cd=}', label: '재사용 대기시간', sample: '{cd=-5%}' },
   { id: 'crit', token: '{crit=}', label: '모든 치명타 확률', sample: '{crit=+10%}' },
@@ -140,11 +140,14 @@ export function DescIcon({ id }) {
 
 export function plainDescription(text) {
   if (!text) return '';
-  return String(text).replace(TOKEN_RE, full => {
+  return String(text).replace(TOKEN_RE, (full, _token, offset, source) => {
     const parsed = parseToken(full);
     if (!parsed) return full;
     if (parsed.textOnly) return parsed.parens ? `(${parsed.val})` : parsed.val;
-    const core = parsed.val ? `${parsed.icon.label} ${parsed.val}` : parsed.icon.label;
+    const hasCooldownLabel = parsed.icon.id === 'cd' &&
+      source.slice(0, offset).endsWith('재사용 대기시간이 ');
+    let core = parsed.icon.label;
+    if (parsed.val) core = hasCooldownLabel ? parsed.val : `${core} ${parsed.val}`;
     return parsed.parens ? `(${core})` : core;
   });
 }

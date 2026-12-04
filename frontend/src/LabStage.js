@@ -66,6 +66,42 @@ export const LabPortrait=React.memo(function LabPortrait({info,name,width,height
   return <canvas ref={ref} style={{width,height}} className="lab-canvas" aria-label={`${name||ENEMY_NAMES[info.type]||info.type} 모습`}/>;
 });
 
+const EFFECT_PREVIEW_SIZE={width:440,height:216};
+
+export function LabEffectPreview({info,name,reduced,playing,replay}){
+  const ref=useRef(null);
+  const elapsed=useRef(0);
+  useEffect(()=>{elapsed.current=0;},[replay]);
+  useEffect(()=>{
+    const canvas=ref.current;
+    if(!canvas)return;
+    const ctx=canvas.getContext('2d',{alpha:false});
+    if(!ctx)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const {width,height}=EFFECT_PREVIEW_SIZE;
+    canvas.width=Math.round(width*dpr);
+    canvas.height=Math.round(height*dpr);
+    const player=info.type==='player'?makeLabPlayer():null;
+    if(player){player.id='lab-burn-preview';player.combatState={mainHidden:true};}
+    let frame,previous,alive=true;
+    const paint=onReady=>{
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      drawLabPortrait(ctx,info,EFFECT_PREVIEW_SIZE,onReady,{time:elapsed.current,reduced,player});
+    };
+    const repaint=()=>{if(alive)paint();};
+    const tick=now=>{
+      if(previous!==undefined)elapsed.current+=Math.min(now-previous,100);
+      previous=now;
+      paint();
+      frame=requestAnimationFrame(tick);
+    };
+    paint(repaint);
+    if(playing&&!reduced)frame=requestAnimationFrame(tick);
+    return ()=>{alive=false;if(frame!==undefined)cancelAnimationFrame(frame);};
+  },[info,reduced,playing,replay]);
+  return <canvas ref={ref} className="lab-effect-canvas" role="img" aria-label={`${name} 미리보기`}/>;
+}
+
 // Fullscreen live arena canvas for the single selected enemy at 60fps.
 export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cameraMode,playable,meRef,keysRef,label,hint=DEFAULT_HINT,children}){
   const wrapRef=useRef(null);

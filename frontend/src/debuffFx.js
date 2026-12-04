@@ -78,12 +78,6 @@ const GLYPHS = {
     line(ctx, 8, -4, 4, 0, 8, 4);
     diamond(ctx, 0, 0, 1.4, 1.4);
   }],
-  burn: ['#ffae68', (ctx, phase) => {
-    for (let i = 0; i < 3; i++) {
-      const age = phase ? (phase / 760 + i / 3) % 1 : i / 3;
-      diamond(ctx, (i - 1) * 5, 5 - age * 15, 1.8, 3.3 - age);
-    }
-  }],
   overheat: ['#ffd281', (ctx, phase) => {
     const rise = Math.sin(phase / 160) * 2;
     diamond(ctx, 0, -rise, 3, 7);
@@ -121,8 +115,43 @@ const GLYPHS = {
 const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
 // slow, root and frozen are drawn on the body and the ground around it, not as glyphs.
 const FEET = ['exhaust', 'shrink'];
-const LEFT = ['burn', 'overheat', 'bleed', 'poison'];
+const LEFT = ['overheat', 'bleed', 'poison'];
 const RIGHT = ['shock', 'stagger'];
+
+function flameTongue(ctx, x, y, width, height, lean) {
+  ctx.beginPath();
+  ctx.moveTo(x - width, y);
+  ctx.quadraticCurveTo(x - width * 1.5, y - height * .32, x + lean, y - height);
+  ctx.quadraticCurveTo(x + lean - width * .3, y - height * .57, x + width * .68, y - height * .44);
+  ctx.quadraticCurveTo(x + width * 1.55, y - height * .13, x + width, y);
+  ctx.quadraticCurveTo(x, y + width * .65, x - width, y);
+  ctx.fill();
+}
+
+export function drawBodyFlames(ctx, radius, time, reduced) {
+  ctx.save();
+  for (const side of [-1, 1]) {
+    const offset = side === 1 ? .42 : 0;
+    const flicker = reduced ? .5 : .5 + .5 * Math.sin(time / 96 + offset * TAU);
+    const x = side * radius * .69, y = radius * (.44 - offset * .3);
+    const height = radius * (.66 + .24 * flicker), width = radius * .19;
+    ctx.fillStyle = '#ec512bd6';
+    flameTongue(ctx, x, y, width, height, side * width);
+    ctx.fillStyle = '#ff9b39';
+    flameTongue(ctx, x + side * width * .24, y, width * .63, height * .71, side * width * .44);
+    ctx.fillStyle = '#ffe1a1';
+    flameTongue(ctx, x, y, width * .35, height * .39, -side * width * .17);
+    for (let i = 0; i < 2; i++) {
+      const age = reduced ? .36 + i * .44 : (time / 850 + offset + i / 2) % 1;
+      ctx.fillStyle = i ? '#ff8f4f' : '#ffdf9d';
+      ctx.save();
+      ctx.globalAlpha *= Math.sin(age * Math.PI);
+      diamond(ctx, x + side * width * (i + age), y - height * (.4 + age * 1.28), 1.4 - age * .5, 2.5 - age);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
 
 // Fixed jagged outline so an ice patch doesn't wobble frame to frame.
 const ICE_EDGE = [1, .82, .97, .74, 1.04, .86, .95, .7, 1.02, .8, .93, .78];
@@ -243,7 +272,6 @@ export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, 
     if (kind === 'stun') return has('stun') && !(has('root') && effects.root >= effects.stun);
     if (kind === 'stagger') return has('stagger') && !has('stun') && !has('root') && !has('frozen');
     if (kind === 'slow') return !ignoreSlow && (has(kind) || fieldSlow);
-    if (kind === 'burn') return has(kind) && !has('overheat');
     if (kind === 'vulnerable') return vulnerable || has(kind);
     return has(kind);
   };
@@ -273,6 +301,7 @@ export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, 
   if (body.frozen) frozenFront(ctx, phase, radius, feet);
   else if (body.root) rootFront(ctx, phase, radius, feet);
   else if (body.slow) slowFront(ctx, phase, radius, feet);
+  if (has('burn') && !has('overheat')) drawBodyFlames(ctx, radius, time, reduced);
   row(LEFT, -side, 0, 0, 16);
   row(RIGHT, side, 0, 0, 16);
   ctx.restore();

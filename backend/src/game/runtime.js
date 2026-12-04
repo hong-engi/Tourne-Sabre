@@ -106,7 +106,7 @@ function filterStateForPlayer(state, me, range = 1600) {
     skillZones: state.skillZones.filter(z => inRange(z.x, z.y, z.r || z.length || 0)),
     walls: state.walls.filter(w => inRange(w.x, w.y, w.length || 0)),
     decoys: state.decoys.filter(d => inRange(d.x, d.y)),
-    orbs: (state.orbs || []).filter(o => o.kind === 'capture' || inRange(o.x, o.y, o.r || 0)),
+    orbs: (state.orbs || []).filter(o => (!o.owner || o.owner === String(me._id)) && (o.kind === 'capture' || inRange(o.x, o.y, o.r || 0))),
   };
 }
 

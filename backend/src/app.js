@@ -165,10 +165,12 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
       if (!pid || !payload || !payload.id) return;
       const p = playerdb.get(pid);
       if (!p || p.hp <= 0 || progression.isStealthed(p, Date.now())) return;
-      const orb = runtime.arenaFor(pid).collectOrb(payload.id);
+      const orb = runtime.arenaFor(pid).collectOrb(payload.id, pid);
       if (orb && orb.kind === 'chest') {
         const opened = runtime.arenaFor(pid).openChest(p, Date.now(), orb);
         if (opened.xp) socket.emit('orb:award', { xp: opened.xp, x: orb.x, y: orb.y });
+      } else if (orb && orb.kind === 'augment') {
+        progression.grantBossChoiceSync(pid, orb.count || 1, !!orb.prismatic);
       } else if (orb && orb.golden) {
         runtime.arenaFor(pid).goldenGem(p);
         playLog.orbXp(pid, orb.xp);

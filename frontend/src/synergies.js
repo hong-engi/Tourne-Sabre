@@ -73,7 +73,7 @@ const SYNERGIES = [
     name: '소환사',
     summary: '소환물 강화 · 표식',
     color: '#c084fc',
-    tiers: [2, 4, 6, 9],
+    tiers: [2, 4, 7, 10],
     effects: [
       {
         count: 2,
@@ -88,13 +88,13 @@ const SYNERGIES = [
         vals: {summonSize: 0.25},
       },
       {
-        count: 6,
+        count: 7,
         title: '지휘 표식',
         description: '모든 소환물의 공격 및 재소환 속도가 +25% 증가합니다. 본체 검에 맞은 적은 3초 동안 표식이 남아 모든 소환물에게 {def=×1.35} 피해를 받습니다.',
         vals: {summonSpeed: 0.25, markMs: 3000, markDamageMult: 1.35},
       },
       {
-        count: 9,
+        count: 10,
         title: '총공격 호령',
         description: '10초마다 4초 동안 모든 소환물이 초거대화하고 광폭화합니다. 효과가 끝날 때 모든 소환물 자리에서 영혼 파동이 동시에 터집니다.',
         vals: {everyMs: 10000, durationMs: 4000, frenzySizeMult: 1.5, frenzyDamageMult: 1.5, waveRadius: 200, wavePower: 1.2},
@@ -276,7 +276,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '시간 단축',
-        description: '모든 스킬의 재사용 대기시간이 {cd=-10%} 줄어듭니다.',
+        description: '모든 스킬의 재사용 대기시간이 {cd=10%} 감소합니다.',
         vals: {cooldownCut: 0.1},
       },
       {
@@ -288,7 +288,7 @@ const SYNERGIES = [
       {
         count: 6,
         title: '시간 가속',
-        description: '시간 왜곡에 필요한 시전 횟수가 15회로 줄어들고, 시간 왜곡 중에는 모든 스킬의 재사용 대기시간이 {cd=-33%} 줄어듭니다.',
+        description: '시간 왜곡에 필요한 시전 횟수가 15회로 줄어들고, 시간 왜곡 중에는 모든 스킬의 재사용 대기시간이 {cd=33%} 감소합니다.',
         vals: {castsNeeded: 15, warpCooldownCut: 0.33},
       },
       {
@@ -342,7 +342,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '강철 체격',
-        description: '최대 체력이 {hp=+15%} 늘고 받는 피해가 {guard=-8%} 줄어듭니다.',
+        description: '최대 체력이 {hp=+15%} 늘고 피해를 {guard=8%} 방어합니다.',
         vals: {hpBonus: 0.15, damageCut: 0.08},
       },
       {
@@ -360,7 +360,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '불굴의 요새',
-        description: '최대 체력이 {hp=+30%} 늘고 받는 피해가 {guard=-15%} 줄어듭니다. 철벽 충전이 3초마다 {shield=20%}로 강화되며, 5스택 철벽 파동 시 3초 동안 무적이 되고 황금 충격 고리가 유지됩니다.',
+        description: '최대 체력이 {hp=+30%} 늘고 피해를 {guard=15%} 방어합니다. 철벽 충전이 3초마다 {shield=20%}로 강화되며, 5스택 철벽 파동 시 3초 동안 무적이 되고 황금 충격 고리가 유지됩니다.',
         vals: {hpBonus: 0.3, damageCut: 0.15, intervalMs: 3000, shieldPct: 0.2, invulnerableMs: 3000, ringRadius: 200, ringPush: 1100, ringPower: 0.8},
       },
     ],
@@ -580,77 +580,75 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   swordResonance: [
-    'ironOrbit', 'doubleEdge', 'frenzy', 'turretCommand', 'extraBlade',
-    'bladeStorm', 'guardians', 'mirrorSatellite', 'guardSword', 'rearGuard',
+    'ironOrbit', 'doubleEdge', 'frenzy', 'extraBlade',
+    'bladeStorm', 'guardians', 'mirrorSatellite', 'guardSword', 
     'endlessScabbard', 'boomerangSatellite', 'fixedSatellite', 'chaseSatellite', 'resonanceSatellite',
-    'splitFragments', 'giantSatellite', 'allSwords', 'splitClones', 'reverseTwin',
+    'splitFragments', 'allSwords', 'splitClones', 'reverseTwin',
     'planetSystem', 'spaceDefense', 'swordChorus', 'bladeCloneBug', 'diceSword',
-    'splitSword', 'xW01', 'xR01', 'twinCross', 'twinCrossBlast',
-    'nebula', 'kingsMarch', 'rainbowKing', 'workshopHeart', 'fanSpread',
-    'shurikenForm', 'crossHolyBlades', 'scissorCut', 'auraFishingLine', 'rearGuardWings',
-    'trinityBlades', 'constellationLink', 'suicideSatellite', 'shieldSatellite', 'accelSatellite',
+    'splitSword', 'xW01', 'xR01', 
+    'nebula', 'kingsMarch', 'rainbowKing', 'fanSpread',
+    'shurikenForm', 'crossHolyBlades', 'auraFishingLine', 
+    'trinityBlades', 'constellationLink', 'shieldSatellite', 'accelSatellite',
     'bladeResonance', 'twinBladeMerge', 'turretSwordMerge', 'lingeringTwin', 'twinOrbitDetour',
-    'shadowTwinBlade', 'growingTwinBlades', 'bladeDanceCycle', 'houndTwinBlade', 'myriadBladeDance',
+    'growingTwinBlades', 'bladeDanceCycle', 'houndTwinBlade', 'myriadBladeDance',
   ].join(' '),
 
   summoner: [
     'turretTwin', 'turretCommand', 'mirror', 'mirrorDash', 'orb',
-    'orbPrism', 'orbVolley', 'summonBoost', 'lifeLink', 'miniShield',
-    'mirrorWorld', 'tauntFlag', 'cloneMastery', 'allyConvert', 'miniBossFriend',
+    'orbPrism', 'orbVolley', 'summonBoost', 'lifeLink', 
+    'mirrorWorld', 'cloneMastery', 'allyConvert', 'miniBossFriend',
     'copyPaste', 'dogWalk', 'bombCourier', 'scarecrowParty', 'hornetNest',
-    'giantCactus', 'wispEscort', 'decoyMagnet', 'endlessTurret', 'xR02',
-    'xD04', 'turretBlast', 'turretSlam', 'turretLink', 'turretLegion',
-    'turretRebellion', 'decoyLegion', 'trojanHorse', 'combo2', 'afterimage',
-    'magnetLeap', 'turretWell', 'workshopHeart', 'shadowCloneBlade', 'cloneSwap',
-    'turretSwordMerge', 'decoySwap', 'turretTeleport', 'turretGate', 'decoyTurret', 'throwTurret',
-    'turretSupportFire',
+    'wispEscort', 'endlessTurret', 'xR02',
+    'turretLegion',
+    'turretRebellion', 'decoyLegion', 'trojanHorse', 'afterimage',
+    'magnetLeap', 'workshopHeart', 'shadowCloneBlade', 
+    'decoySwap', 'turretTeleport', 'turretGate',
+    'miniShield', 'tauntFlag', 'giantCactus',
+    'miniMe', 'dashSquad', 'catSpirit', 'eraOfTurret', 'allyStake', 'comboDecoyTurret', 'warBanner', 'shadowTrap', 'invulnBell', 'mineDefuser',
   ].join(' '),
 
   spinManiac: [
-    'lightWrist', 'overloadSpin', 'spin', 'top', 'cyclone',
-    'reverse', 'chain', 'bloodlust', 'tempest', 'comboRhythm',
-    'quickStart', 'recoilSpin', 'halfSwing', 'fanAfterimage', 'gearShift',
+    'lightWrist', 'overloadSpin', 'spin', 'top', 
+    'bloodlust', 'tempest', 'comboRhythm',
+    'quickStart', 'recoilSpin', 'fanAfterimage', 'gearShift',
     'twinOrbit', 'accelPedal', 'allRoundSlash', 'centerShift', 'crescentOrbit',
     'vacuumSpin', 'refluxBlade', 'shortBlade', 'disarm', 'fanBlade',
-    'speedrunMode', 'creatorGift', 'bladeTempest', 'fidgetSpinner', 'zeroGravitySpin',
-    'clockHands', 'speedSwitch', 'xQ01', 'reverseGale', 'accelBurst',
-    'merryGoRound', 'endlessDance', 'voidSlash', 'focusArc', 'endlessCombo',
-    'bladeShards', 'chainsawMode', 'collectorDream', 'nunchuckSpin', 'shurikenForm',
+    'speedrunMode', 'bladeTempest', 'fidgetSpinner', 
+    'clockHands', 
+    'merryGoRound', 'voidSlash', 'focusArc', 'endlessCombo',
+    'chainsawMode', 'nunchuckSpin', 
     'pendulumArc', 'spiralDrill', 'elasticHinge', 'scissorCut', 'metronomeBlade',
     'angleLockSpin', 'accelSatellite', 'reverseOrbit', 'windupClockBlade', 'sonicSword',
-    'spinBoomerang', 'circleMove', 'orbitMove', 'boomerangOrbit', 'twinOrbitDetour',
-    'houndTwinBlade', 'emptyHandWeight',
+    'spinBoomerang', 'circleMove', 'orbitMove', 
   ].join(' '),
 
   speedDemon: [
     'lightWrist', 'fleet', 'momentum', 'pursuit', 'pursuitDash',
-    'mirror', 'mirrorDash', 'blinkStrike', 'hardShell', 'bodyBash',
-    'moveShot', 'meteorBlade', 'nearMiss', 'preemptiveBump', 'ghostStep',
-    'sharpTurn', 'centrifugal', 'bodyBlade', 'rubberBlade', 'cloneMastery',
-    'antBody', 'bodyBashKing', 'speedrunMode', 'fidgetSpinner', 'meteorStep',
-    'runawayTrain', 'teleportStrike', 'speedSwitch', 'bowlingBall', 'blinkCharge',
-    'xE02', 'xD01', 'xD02', 'xD05', 'ghostSlam',
-    'snowRaid', 'airFlip', 'dashFlame', 'highwayDash', 'blinkPinball',
-    'ghostRampage', 'sawSkate', 'combo5', 'heatLeft', 'hookStep',
-    'afterimage', 'chainRush', 'magnetLeap', 'stormTrail', 'portal',
-    'collectorDream', 'spiralDrill', 'enrageReversal', 'staticCharge', 'jumpPad',
-    'floorDrawing', 'zigzagRun', 'circleMove', 'driftSpark', 'orbitMove',
-    'iaidoBlink', 'blinkLightning', 'decoySwap', 'turretTeleport', 'turretGate', 'warBanner',
+    'nearMiss', 
+    'sharpTurn', 'centrifugal', 'rubberBlade', 
+    'antBody', 'bodyBashKing', 'speedrunMode', 'meteorStep',
+    'runawayTrain', 'teleportStrike', 'speedSwitch', 'blinkCharge',
+    'xD02', 
+    'highwayDash', 'blinkPinball',
+    'ghostRampage', 'hookStep',
+    'afterimage', 'chainRush', 'magnetLeap', 'portal',
+    'spiralDrill', 'enrageReversal', 'staticCharge', 'jumpPad',
+    'decoySwap', 'turretTeleport', 'warBanner',
   ].join(' '),
 
   titan: [
-    'bloodiedBlade', 'heavySwing', 'cyclone', 'length', 'duration',
-    'runner', 'knockback', 'firstBeat', 'quake', 'colossus',
+    'bloodiedBlade', 'cyclone', 'length', 'duration',
+    'runner', 'knockback', 'firstBeat', 'colossus',
     'titanForm', 'offsetOrbit', 'ellipseSlash', 'twinOrbit', 'centerShift',
-    'crescentOrbit', 'tipBlast', 'handleStrike', 'adaptiveLength', 'bladeExtend',
+    'crescentOrbit', 'handleStrike', 'adaptiveLength', 'bladeExtend',
     'reversedSize', 'mercuryBlade', 'bladeHone', 'maceTip', 'meteorBlade',
     'giantSatellite', 'disarm', 'screenSword', 'rubberBlade',
     'mirrorGiant', 'giantEvolution', 'invisibleGiantBlade', 'swordChorus', 'snowballSword',
-    'wallPassage', 'xW01', 'xE02', 'giantPulse', 'giantShatter',
+    'wallPassage', 'xW01', 
     'fortress', 'rpsSword', 'weaponThief', 'rapierForm', 'whipBlade',
     'halfGreatsword', 'antennaBlade', 'shotAbsorbBlade', 'bloodSword', 'legendarySword',
-    'bladeEdgeConvert', 'giantPad', 'iaidoSpiritBomb', 'fixedGiantBlade',
-    'twinBladeMerge', 'chargedSlam', 'doubleTremor', 'doubleOrNothing',
+    'giantPad', 'fixedGiantBlade',
+    'twinBladeMerge', 'doubleOrNothing',
   ].join(' '),
 
   demolitionist: [
@@ -659,9 +657,9 @@ const SYNERGY_TAGS = {
     'anchorBlast', 'killChain', 'collapse', 'shieldRetort', 'shotBurst',
     'frostShatter', 'gravityFlip', 'bombMania', 'meteorFall', 'tauntFlag',
     'nukeChain', 'selfDestruct', 'fireworkBlade', 'aoeAbsorb', 'xpBomb',
-    'meteorStep', 'sonicBlast', 'spaceSlash', 'delayStamp', 'bombCourier',
-    'xQ10', 'xR03', 'xD04', 'xF04', 'needleFocus',
-    'ghostSlam', 'igniteBurst', 'giantPulse', 'accelBurst', 'twinCrossBlast',
+    'meteorStep', 'sonicBlast', 'spaceSlash', 'bombCourier',
+    'xQ10', 'xD04', 
+    'ghostSlam', 'giantPulse', 'accelBurst', 'twinCrossBlast',
     'turretBlast', 'meteorSlam', 'endlessFreeze', 'giantShatter', 'igniteFusion',
     'heatLeft', 'doom', 'turretWell', 'gravityWell', 'emberBloom',
     'devourerStar', 'dawnForge', 'suicideSatellite', 'bladeResonance', 'mineDefuser',
@@ -679,52 +677,55 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   chronomancer: [
-    'critHarvest', 'haste', 'chrono', 'perpetual', 'manaLoop',
-    'doubleCast', 'warLord', 'sweepAll', 'endlessHunt', 'skillAmp',
-    'skillEcho', 'singleFocus', 'energyRelease', 'levelReset', 'timeStop',
+    'haste', 'chrono', 'perpetual', 'manaLoop',
+    'doubleCast', 'warLord', 'sweepAll', 
+    'skillEcho', 'singleFocus', 'levelReset', 'timeStop',
     'wizard', 'skillCopy', 'perfectTiming', 'cooldownDecor', 'volleyCast',
-    'timeLoop', 'accelZone', 'turnEconomy', 'echoArt', 'fourBreaths',
-    'timeShell', 'timeGarden', 'timeSplitter', 'endlessDance', 'chaosConcert',
-    'execute', 'twin', 'lastCharge', 'savedMana', 'gemcutter',
-    'mysteryBoxAddict', 'skillRoulette', 'smiteExecute', 'xQ03', 'xD03',
-    'boomerangCatch', 'bladeDanceCycle', 'critRhythmCross', 'fillGap',
+    'accelZone', 'turnEconomy', 'echoArt', 'fourBreaths',
+    'timeGarden', 'timeSplitter', 'endlessDance', 
+    'execute', 'twin', 'lastCharge', 'gemcutter',
+    'smiteExecute', 'xQ03', 'xD03',
+    'boomerangCatch', 
   ].join(' '),
 
   dominator: [
-    'criticalOpening', 'knockback', 'untouchable', 'tempest', 'critShock', 'smiteStun',
-    'gravity', 'relentless', 'shardMail', 'recoilSpin', 'centripetal',
-    'vacuumSpin', 'sharpTip', 'handleStrike', 'maceTip', 'chargeBreaker',
-    'corpseFrost', 'chainCollision', 'wallBang', 'chainKnock', 'collapse',
-    'collisionRebound', 'slowReverse', 'levelShock', 'gravityFlip', 'gravityGod',
-    'blackHoleTip', 'lilliput', 'resonanceBell', 'tipFishing', 'fireworkBlade',
-    'anchorHook', 'gravityToy', 'knockbackBilliards', 'godParry', 'discoBall',
-    'catPunch', 'fearGaze', 'giantBoulder', 'sonicBlast', 'iceSlide',
-    'anvilDrop', 'snowmanRoll', 'wallIntercept', 'xQ05', 'xQ07',
-    'xQ10', 'xF03', 'xF08', 'reverseKnockStun', 'endlessFreeze',
-    'exhaustPandemic', 'frostlet', 'balance', 'escape', 'bladeRain',
-    'gravityWell', 'frostMail', 'dogWalk', 'timeStop', 'xD05',
-    'rpsSword', 'auraFishingLine', 'halfGreatsword', 'magneticSword', 'centipedeCut',
-    'enemyClash', 'trapReversal', 'bossStagger', 'bewildered', 'chargeBait',
-    'superconductReact', 'absoluteZero', 'elementReverse', 'invulnBell', 'wallRebound',
-    'allyStake', 'shadowTrap', 'wallLaunch', 'horizon', 'wallImpact',
+    'knockback', 'untouchable', 'critShock', 'smiteStun',
+    'shardMail', 'centripetal',
+    'vacuumSpin', 'sharpTip', 'handleStrike', 'maceTip',
+    'chainCollision', 'chainKnock', 'collapse',
+    'collisionRebound', 'levelShock', 'gravityFlip', 'gravityGod',
+    'blackHoleTip', 'lilliput', 'resonanceBell', 'tipFishing',
+    'anchorHook', 'gravityToy', 'knockbackBilliards', 'godParry',
+    'fearGaze', 'iceSlide',
+    'wallIntercept', 'xQ05',
+    'xQ10', 'reverseKnockStun', 'endlessFreeze',
+    'escape',
+    'gravityWell', 'timeStop',
+    'auraFishingLine', 'magneticSword', 'centipedeCut',
+    'trapReversal', 'bossStagger', 'bewildered', 'chargeBait',
+    'absoluteZero', 'wallRebound',
+    'shadowTrap',
     'boomerangDrag', 'reverseConfuse', 'parryTaunt', 'decoyTurret', 'boomerangPull',
-    'slamPullRim', 'slamInterrupt', 'crescent', 'russianNeedles', 'hammerThrow', 'yoyoEnemy',
+    'slamPullRim', 'slamInterrupt', 'hammerThrow', 'yoyoEnemy',
+    'turretWell', 'wallPinStun', 'billiardKnockback', 'vortexEye', 'cycloneTail',
+    'dizzyVortex', 'enemyInfighting', 'goblinClub',
+    'stakePin', 'eyeOfTyphoon', 'slamLaunch', 'rootedTop',
   ].join(' '),
 
   resolve: [
     'ironOrbit', 'armor', 'riposte', 'spoils', 'thorns',
     'untouchable', 'orb', 'parry', 'thornBastion', 'brink',
-    'hardShell', 'shardMail', 'windlessZone', 'guardSword', 'rearGuard',
-    'deadlyReflect', 'oathReturn', 'overhealShield', 'shieldRetort', 'damageSpread',
+    'hardShell', 'shardMail', 'windlessZone', 'guardSword', 
+    'oathReturn', 'overhealShield', 'shieldRetort', 'damageSpread',
     'bloodShield', 'guardianAura', 'lifeLink', 'collisionRebound',
-    'miniShield', 'oathReflect', 'duelArena', 'mirrorShard', 'shockAbsorb',
+    'miniShield', 'oathReflect', 'duelArena', 
     'eraserSword', 'reflexSplit', 'magnetMan', 'spaceDefense', 'shotBetrayal',
-    'dimShield', 'allIn', 'wallCitadel', 'xW02', 'xW03',
-    'mirrorGuard', 'concaveMirror', 'xF02', 'wallBank', 'parryDash', 'swordWallPrison',
+    'dimShield', 'allIn', 'xW03',
+    'mirrorGuard', 'concaveMirror', 'xF02', 'swordWallPrison',
     'parryPro', 'barrierReflector', 'frostMail', 'sheath', 'toughen',
-    'glance', 'shards', 'thornCloak', 'sanctuary', 'fortress',
-    'revengeBlade', 'grudge', 'anchorWeight', 'magicalGirl', 'shieldSatellite',
-    'contactCounterBlade', 'shotTreason', 'trapReversal', 'invulnBell', 'cloneSwap',
+    'glance', 'thornCloak', 'sanctuary', 'fortress',
+    'anchorWeight', 'magicalGirl', 'shieldSatellite',
+    'shotTreason', 'invulnBell', 
     'fillGap', 'bluffGuard',
   ].join(' '),
 
@@ -740,15 +741,15 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   gambler: [
-    'doubleCast', 'gamblerSword', 'skillEcho', 'singleFocus', 'dice',
-    'fateScale', 'luckySeven', 'superCrit', 'doomRoulette', 'cooldownDecor',
-    'bossSummonTicket', 'augmentCopier', 'gamblerChest', 'rpsSword', 'fireworkBlade',
-    'gravityToy', 'gemcutter', 'bossOnePlusOne', 'mysteryBoxAddict', 'critLotto',
-    'deathAuction', 'vendingMachine', 'critJackpot', 'diceSword', 'allIn',
-    'xpGamble', 'allOrNothing', 'randomAugmentTrial', 'skillRoulette', 'oneShotDuel',
-    'phoenixFeather', 'riskyGamble', 'spellSwapper', 'buffRoulette', 'bloodLottery',
-    'fateCoin', 'chaosBlade', 'rainbowKing',
-    'bluffGuard', 'scratchTicket', 'russianNeedles', 'doubleOrNothing', 'wildBoomerang',
+    'gamblerSword', 'singleFocus', 'dice',
+    'fateScale', 'doomRoulette', 
+    'augmentCopier', 'gamblerChest', 'rpsSword', 'fireworkBlade',
+    'mysteryBoxAddict', 'critLotto',
+    'critJackpot', 'diceSword', 
+    'xpGamble', 'allOrNothing', 'randomAugmentTrial', 'skillRoulette', 
+    'riskyGamble', 'spellSwapper', 'buffRoulette', 'bloodLottery',
+    'fateCoin', 'chaosBlade', 
+    'scratchTicket', 'doubleOrNothing', 'wildBoomerang',
     'slotMachine', 'goldenCoinFlip', 'cursedDice', 'highRoller', 'wildCardSpell',
     'casinoRoyale', 'jackpotOverdrive', 'mysteryTicket', 'luckyReroll', 'augmentReforge',
     'blackMarketBundle', 'prismaticPouch', 'silverAlchemy', 'gamblerChoice', 'goldenSack',
@@ -877,11 +878,12 @@ function activeSynergies(owned) {
   return list;
 }
 
-function weightForCount(count) {
-  if (count >= 9) return 1;
-  if (count >= 6) return 1.45;
-  if (count >= 4) return 1.35;
-  if (count >= 2) return 1.2;
+function weightForCount(count, tiers) {
+  const t = tiers || [2, 4, 6, 9];
+  if (count >= t[3]) return 1;
+  if (count >= t[2]) return 1.45;
+  if (count >= t[1]) return 1.35;
+  if (count >= t[0]) return 1.2;
   return 1;
 }
 
@@ -891,7 +893,8 @@ function synergyOfferWeight(owned, augmentId, precomputedCounts) {
   const counts = precomputedCounts || synergyCounts(owned);
   let best = 1;
   for (let i = 0; i < list.length; i++) {
-    const w = weightForCount(counts[list[i]] || 0);
+    const syn = SYNERGY_MAP[list[i]];
+    const w = weightForCount(counts[list[i]] || 0, syn && syn.tiers);
     if (w > best) best = w;
   }
   return best;

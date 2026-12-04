@@ -261,6 +261,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const takeOrb=orb=>{
     if(map.pendingOrbs?.has(orb.id))return;
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
+    else if(orb.kind==='augment')addEffect('pickup',{x:orb.x,y:orb.y},'보스 증강');
     else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
     else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
     map.collectOrb(orb.id);

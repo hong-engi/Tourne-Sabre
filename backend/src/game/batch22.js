@@ -243,7 +243,8 @@ const methods={
       const until=now+b.invulnMs;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
       player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
-      for (const e of this.enemies) if (foe(e)&&near(e,z)<b.radius+e.r) this.applyStatus(e,{stun:b.stunMs},now,id,0);
+      const own=this.summonOf(id),stunR=b.radius*(own?this.summonSizeMult(own.mod,own.sk,now):1);
+      for (const e of this.enemies) if (foe(e)&&near(e,z)<stunR+e.r) this.applyStatus(e,{stun:b.stunMs},now,id,0);
       zone(this,id,'invulnBell',z.x,z.y,now,0,{r:b.radius,status:{},ticksLeft:0,until:now+350,tag:'bellRing'});
     }
   },

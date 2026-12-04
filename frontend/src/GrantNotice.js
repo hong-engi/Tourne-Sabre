@@ -13,7 +13,6 @@ export default function GrantNotice({grant, owned = [], augmentProgress, lostAug
   const [armed, setArmed] = useState(false);
   const added = (grant.added || []).map(lookup).filter(Boolean);
   const replaced = (grant.replaced || []).map(lookup).filter(Boolean);
-  const source = lookup(grant.source);
   useEffect(() => {
     const t = setTimeout(() => setArmed(true), ARM_MS);
     return () => clearTimeout(t);
@@ -37,10 +36,7 @@ export default function GrantNotice({grant, owned = [], augmentProgress, lostAug
       <section ref={panel} tabIndex={-1} className={`augment-panel grant-notice-panel${armed ? ' grant-armed' : ''}`}
         role="dialog" aria-modal="true" aria-labelledby="grant-title" onKeyDown={onKeyDown}>
         <header className="augment-header">
-          <div>
-            <h2 id="grant-title">획득한 증강</h2>
-            <p>{source ? `${source.name}으로 얻었어요` : '증강을 얻었어요'}</p>
-          </div>
+          <h2 id="grant-title">획득한 증강</h2>
         </header>
         <div className="augment-offer grant-notice-cards">
           {added.map((a, i) => (

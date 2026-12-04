@@ -34,11 +34,11 @@ describe('5 new synergies and 24 new augments', () => {
   });
 
   it('supports gambler 4 extra choice, gambler 6 extra reroll, luckyReroll, and gamblerChoice hidden card', () => {
-    const g4 = ['gamblerSword', 'dice', 'fateScale', 'luckySeven'];
+    const g4 = ['gamblerSword', 'dice', 'fateScale', 'critLotto'];
     const offer = rules.rollOffer(g4, () => 0.4, { skills: ['reverse', 'giant', 'accel', 'thrust'], spells: ['blink', 'heal'] }, {}, 10);
     assert.equal(offer.options.length, rules.OFFER_TOTAL + 1);
 
-    const g6 = ['gamblerSword', 'fateScale', 'luckySeven', 'superCrit', 'doomRoulette', 'cooldownDecor'];
+    const g6 = ['gamblerSword', 'fateScale', 'critLotto', 'slotMachine', 'doomRoulette', 'highRoller'];
     const offer6 = rules.rollOffer(g6, () => 0.4, { skills: ['reverse', 'giant', 'accel', 'thrust'], spells: ['blink', 'heal'] }, {}, 10);
     const reroll1 = rules.rerollOffer(g6, offer6, 0, () => 0.2, { skills: ['reverse', 'giant', 'accel', 'thrust'], spells: ['blink', 'heal'] });
     assert.ok(reroll1);

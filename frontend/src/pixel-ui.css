@@ -326,12 +326,30 @@ h1 em { font-style: normal; }
 .settings-button.settings-open .settings-gear { transform: rotate(45deg); }
 .settings-panel {
   --frame: #5f8a72; --px: 3px;
-  margin-top: 12px; width: min(300px, calc(100vw - 32px)); padding: 14px; display: flex; flex-direction: column; gap: 14px;
+  margin-top: 12px; width: min(300px, calc(100vw - 32px)); max-height: min(72vh, 560px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px; display: flex; flex-direction: column; gap: 14px;
   background: #101d23; color: #e4ecdd; text-align: left;
   box-shadow: 0 -3px 0 var(--frame), 0 3px 0 var(--frame), -3px 0 0 var(--frame), 3px 0 0 var(--frame), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo);
   filter: drop-shadow(5px 5px 0 #000a);
 }
 .settings-title { font: 700 12px var(--font-pixel); color: #b7d993; letter-spacing: 1px; }
+.mode-recommendation {
+  --frame: #d9b864; --px: 2px;
+  padding: 10px; background: #292316; color: #f6e1a5;
+  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
+}
+.mode-recommendation p { margin: 0; font: 10px/1.55 var(--font-pixel-sm); }
+.mode-recommendation-actions { display: flex; gap: 8px; margin-top: 9px; }
+.mode-recommendation-actions button {
+  --frame: #d9b864; --px: 2px;
+  padding: 6px 10px; border: 0; cursor: pointer; background: #443719; color: #ffe7a3; font: 10px var(--font-pixel);
+  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
+}
+.mode-recommendation-actions button:focus-visible { outline: 2px solid #fff0bb; outline-offset: 3px; }
+.mode-recommendation-actions .mode-recommendation-skip { --frame: #63766c; background: #152126; color: #c1d0c5; }
+.settings-recommended { outline: 2px solid #f0c66e; outline-offset: 3px; scroll-margin: 8px; }
+.settings-recommended:focus-visible { outline-color: #fff0bb; }
+.settings-recommendation-tag { margin-left: 8px; color: #f0c66e; font: 10px var(--font-pixel-sm); }
 .settings-panel .easy-toggle, .pause-memo .easy-toggle {
   width: 100%; border: 0; cursor: pointer;
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);

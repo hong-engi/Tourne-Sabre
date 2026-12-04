@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const {EnemyArena,swordHits,TYPES,TUNING,REWIND_MS} = require('./enemies');
 const {orbitalBladePose,hazardBladePose,shotBladePose,bladeTouches}=require('../../../frontend/src/enemyWeaponGeometry');
 const {THEME_TUNING} = require('./bestiary');
-const {CHARGE,SKILLS,PVE_WAVE_MS,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
-const xpOf=type=>Math.round(TYPES[type].xp*TUNING.PVE_XP_PACE);
+const {CHARGE,SKILLS,PVE_WAVE_MS,pveWaveMs,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
 test('all three archetypes spawn near an active player and stop when the room empties',()=>{
   const arena=new EnemyArena(()=>.25); arena.step([player()],1000);
@@ -30,7 +29,7 @@ test('weapon attacks apply cooldown, drop XP orb once, and remove dead enemies',
   e.x=0;e.y=-90;e.hp=10;
   const result=arena.attack(p,1000);
   assert.equal(result.hits[0].killed,true);
-  assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),xpOf('stalker'));
+  assert.equal(arena.orbs.reduce((s,o)=>s+o.xp,0),TYPES.stalker.xp);
   assert.equal(arena.enemies.length,0);assert.equal(arena.attack(p,1001).xp,0);
 });
 test('body contact triggers once until separation, then immediately damages and knocks back again',()=>{
@@ -253,11 +252,11 @@ test('splitter pays the same total XP with three or four dashing mites',()=>{
     const arena=new EnemyArena(()=>roll),p=player();
     const s=arena.spawn(p,'splitter',0,{x:0,y:-110},4);s.hp=1;
     arena.attack(p,1000);
-    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),xpOf('splitter'));
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),TYPES.splitter.xp);
     assert.equal(arena.enemies.length,count);
     assert.ok(arena.enemies.every(e=>e.type==='mite'&&e.phase==='dash'&&e.level===s.level));
     for (const mite of arena.enemies) arena.damageEnemy(mite,mite.hp,p._id,{},1400);
-    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),xpOf('splitter')+TYPES.splitter.splitXp);// mites keep their own xp
+    assert.equal(arena.orbs.reduce((acc,o)=>acc+o.xp,0),TYPES.splitter.xp+TYPES.splitter.splitXp);// mites keep their own xp
   }
 });
 test('stalker accelerates within range up to a cap and resets on hit',()=>{
@@ -779,11 +778,11 @@ test('a PvE boss holds its threat until both paired bosses die, then starts a fr
   a.damageEnemy(bosses[1],bosses[1].hp,p._id,{},killAt);
   const next=a.threatPreview(killAt);
   assert.equal(next.level,6);
-  assert.equal(next.nextIn,PVE_WAVE_MS);
+  assert.equal(next.nextIn,pveWaveMs(6));
   assert.equal(next.elapsed,killAt);
-  a.step([p],killAt+PVE_WAVE_MS-1);
+  a.step([p],killAt+pveWaveMs(6)-1);
   assert.equal(a.threatLevel,6);
-  a.step([p],killAt+PVE_WAVE_MS);
+  a.step([p],killAt+pveWaveMs(6));
   assert.equal(a.threatLevel,7);
 });
 test('ordinary PvE enemies spawned at threat 5 stay XP-free after the threat changes',()=>{
@@ -796,8 +795,9 @@ test('ordinary PvE enemies spawned at threat 5 stay XP-free after the threat cha
   a.damageEnemy(ordinary,ordinary.hp,p._id,{},1000);
   assert.equal(a.orbs.length,0);
   a.damageEnemy(earlier,earlier.hp,p._id,{},1000);
-  assert.equal(a.orbs.reduce((sum,o)=>sum+o.xp,0),xpOf('stalker'));
-  assert.equal(a.spawn(p,'stalker',1000,at).xp,xpOf('stalker'));
+  assert.equal(a.orbs.reduce((sum,o)=>sum+o.xp,0),TYPES.stalker.xp);
+  assert.equal(a.spawn(p,'stalker',1000,at).xp,24);
+  assert.equal(a.spawn(p,'stalker',1000,at,15).xp,54);
   assert.ok(a.spawn(p,'swordsaint',1000,at,5).xp>0);
   assert.ok(new EnemyArena(()=>.3,{mode:'pvp'}).spawn(p,'stalker',1000,at,5).xp>0);
 });
@@ -821,7 +821,7 @@ test('elite encounters arrive as a pack of the coming boss theme elites',()=>{
   for(const threat of [3,8,13,18,28]){
     const boss=a.pveEncounter(threat).boss;
     const theme=THEME_ELITES[boss],pack=a.elitePack(threat);
-    assert.equal(pack.length,threat===3?2:3);
+    assert.equal(pack.length,2);
     assert.ok(pack.every(t=>theme.includes(t)));
     assert.equal(new Set(pack).size,Math.min(theme.length,pack.length));
   }

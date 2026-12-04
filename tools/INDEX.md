@@ -9,7 +9,7 @@
 | [../scripts/dev.sh](../scripts/dev.sh) | 20 | 백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행 |  |
 | [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 130 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |
-| [codeindex/descriptions.json](codeindex/descriptions.json) | 151 | 코드 맵의 파일별 한 줄 설명 원본 |  |
+| [codeindex/descriptions.json](codeindex/descriptions.json) | 156 | 코드 맵의 파일별 한 줄 설명 원본 |  |
 | [codeindex/find.js](codeindex/find.js) | 81 | 심볼·id 조회 CLI: 정의(+앞뒤 몇 줄)와 사용처를 길이 제한해 출력 | `grep` `isDefinition` `lines` |
 | [effect-images/app.js](effect-images/app.js) | 443 | 효과 이미지 제작실 웹 UI 클라이언트 스크립트 | `currentItem` `dimensions` `showToast` `updateCopyButtons` `filteredItems` `renderList` `selectItem` `updateNavigation` `applyFilters` `renderProcessedResult` `renderDetail` `moveSelection` … |
 | [effect-images/background.js](effect-images/background.js) | 117 | 이미지 테두리 배경색 플러드필 제거(투명화) 함수 | `keyOutBackground` |
@@ -20,11 +20,16 @@
 | [effect-images/originals.js](effect-images/originals.js) | 44 | 효과 이미지 원본 파일 경로 안전 조회 | `originalPath` `allowedFile` |
 | [effect-images/package.json](effect-images/package.json) | 17 | 효과 이미지 도구 패키지 정의와 실행 스크립트 |  |
 | [effect-images/server.js](effect-images/server.js) | 215 | 효과 이미지 제작실 로컬 HTTP 서버(목록·원본·계획) | `createServer` `readProcessingRecords` `restoreProcessing` `send` `safeFileResponse` |
-| [feedback/feedback.json](feedback/feedback.json) | 15 | 스킬·증강 피드백 저장 데이터(항목별 메모) |  |
-| [feedback/index.html](feedback/index.html) | 86 | 스킬·증강 피드백 입력 웹 페이지(포트 3002) |  |
+| [feedback/feedback.json](feedback/feedback.json) | 2 | 스킬·증강 피드백 저장 데이터(항목별 메모) |  |
+| [feedback/index.html](feedback/index.html) | 88 | 스킬·증강 피드백 입력 웹 페이지(포트 3002) |  |
 | [feedback/server.js](feedback/server.js) | 39 | 스킬·증강 피드백 페이지 HTTP 서버와 저장 API | `catalog` |
 | [memo/pending.js](memo/pending.js) | 85 | 미반영 메모 목록을 모든 출처에서 뽑는 읽기 전용 CLI | `readJson` `readJsonl` |
+| [stats/clientLoader.js](stats/clientLoader.js) | 15 | Node에서 frontend/src ES 모듈(skills.js 등)을 Babel로 변환해 require |  |
+| [stats/dummy-dps.js](stats/dummy-dps.js) | 60 | 구형 PvE 더미 DPS 비교(고정 2스킬+1주문, poses 없음; kit-dps.js로 대체) | `measure` |
+| [stats/kit-dps.js](stats/kit-dps.js) | 217 | 실제 클라이언트 스킬 엔진으로 PvE 빌드(획득 카드 포함 4스킬+2주문)의 서버 더미 DPS 측정 | `measure` `kitOf` `buildRun` |
 | [stats/report.js](stats/report.js) | 168 | 플레이어 통계 리포트 출력 CLI(runs 컬렉션·로그) | `loadUri` `loadRuns` `report` |
+| [synergy-sim/report.js](synergy-sim/report.js) | 17 | 시너지 모의 추첨 결과를 현재 필요 개수 기준 보스별 도달률·50% 지점으로 요약 |  |
+| [synergy-sim/run.js](synergy-sim/run.js) | 344 | 시너지 모의 추첨: 보스 진입 16/25/35개 시점 시너지 보유 장수 분포(pick·target35 모드, out/*.jsonl) | `patch` `cached` `cardWeight` `pickRegular` `fastDraw` `fastLearn` `find` `replace` `createRules` `initialize` `pick` `kit` … |
 
 - **테스트**: `effect-images/server.test.js`
 - **스타일**: `effect-images/style.css`

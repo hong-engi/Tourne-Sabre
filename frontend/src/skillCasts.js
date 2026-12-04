@@ -321,7 +321,7 @@ export function applyBookResult(player,result,now){
     refundOne(r.longest?longest():r.id,r.ms,r.pct);
   }
   if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
-  if(result.mini&&Array.isArray(result.mini.up))s.mini={up:result.mini.up,a:result.mini.a,at:now};
+  if(result.mini&&Array.isArray(result.mini.up))s.mini={up:result.mini.up,a:result.mini.a,sz:result.mini.sz,at:now};
   if(typeof result.ward==='boolean')s.wardReady=result.ward;
   const f=result.flags||{};
   if(result.wallPassageMs)b.wallPassageUntil=now+result.wallPassageMs;

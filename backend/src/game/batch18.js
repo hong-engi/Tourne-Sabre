@@ -192,7 +192,8 @@ const methods={
     if (e.tier) return false;
     if (e.scareId===d.id) return true;
     if (now<(e.scareCd||0)) return false;
-    e.scareId=d.id;e.scareCd=now+V.scarecrowParty.cooldownMs;
+    const own=this.summonOf(d.owner);
+    e.scareId=d.id;e.scareCd=now+V.scarecrowParty.cooldownMs/(own?this.summonSpeedMult(own.mod,own.sk,now):1);
     return true;
   },
   // Called for every incoming hit; true drops it.

@@ -1,4 +1,4 @@
-import {render,screen,fireEvent,waitFor,act} from '@testing-library/react';
+import {render,screen,fireEvent,waitFor,act,within} from '@testing-library/react';
 import AugmentPicker,{SynergyBar} from './AugmentPicker';
 
 const armed=()=>act(()=>new Promise(r=>setTimeout(r,750)));
@@ -92,6 +92,12 @@ test('lists augments and skill acquisitions in offer order and picks them by num
     expect(card.closest('.augment-offer')).toBe(cards[0].closest('.augment-offer'));
   });
   await armed();
+  expect(screen.queryByTitle('재사용 대기시간 3초')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'찌르기 설명 보기'}));
+  const detail=within(screen.getByRole('dialog',{name:'찌르기'}));
+  expect(detail.getByTitle('재사용 대기시간 3초')).toHaveTextContent('3초');
+  expect(detail.getByTitle('지속시간 0.35초')).toHaveTextContent('0.35초');
+  fireEvent.click(screen.getByRole('button',{name:'닫기'}));
   fireEvent.keyDown(window,{key:'2',code:'Digit2'});
   await waitFor(()=>expect(choose).toHaveBeenCalledWith('thrustPierce'));
 });

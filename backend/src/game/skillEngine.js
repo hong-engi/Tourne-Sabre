@@ -16,9 +16,9 @@ const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
 const NOT_SUMMON=new Set(['segment','decoy','balloonPart','drum']);
 // Bosses that leave killable summons or parts (고립 유도 stacks on them; the rest get a flat bonus).
 const SUMMON_BOSSES=new Set(['rootcrown','forge','stormray','maestro','crab']);
-const SUMMON_SKILLS=new Set(['turret','allyConvert','miniBossFriend','copyPaste','dogWalk','bombCourier','scarecrowParty','hornetNest','giantCactus','wispEscort','trojanHorse','decoy','tauntFlag','turretBlast','turretSlam','turretLink','turretWell','orb','orbVolley']);
+const SUMMON_SKILLS=new Set(['turret','allyConvert','miniBossFriend','copyPaste','dogWalk','bombCourier','scarecrowParty','hornetNest','giantCactus','wispEscort','trojanHorse','decoy','tauntFlag','turretBlast','turretSlam','turretLink','turretWell','orb','orbVolley','mirrorWorld','catSpirit','eraOfTurret','allyStake','comboDecoyTurret','warBanner','shadowTrap','invulnBell','mineDefuser','dashSquad']);
 const FIRE_DAMAGE_SOURCES=new Set(['ignite','emberBloom','dashFlame','dragonBreath','frictionHeat','heatLeft','phoenix','xW08','reignite','soulFlame','igniteBurst','igniteFusion','meteorFall','meteorSlam','synSolarPillar','fireworkBlade']);
-const isSummonZone=z=>!!(z&&(SUMMON_SKILLS.has(z.skill)||(z.source&&/^turret-\d+/.test(z.source))));
+const isSummonZone=z=>!!(z&&(z.summon||SUMMON_SKILLS.has(z.skill)||(z.source&&/^turret-\d+/.test(z.source))));
 const {DASHERS,SHOOTERS}=require('./bestiary');
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const kitFor=p=>rules.kitOf({skills:p.loadout,spells:p.spells});
@@ -802,7 +802,7 @@ const methods={
     this.batch33Periodic(p,id,sk,mod,now,{timed,sanctuaryFx,gardenFx});
     timed('warBanner',V.warBanner.intervalMs,ctx=>{
       this.applyFx(ctx,'warBanner',{t:'banner',r:V.warBanner.radius,ms:V.warBanner.durationMs,dmg:V.warBanner.damage});
-      sk.flags.banner={x:p.x,y:p.y,r:V.warBanner.radius,ms:V.warBanner.durationMs};
+      sk.flags.banner={x:p.x,y:p.y,r:Math.round(V.warBanner.radius*this.summonSizeMult(mod,sk,now)),ms:V.warBanner.durationMs};
     });
     if (own.windlessZone&&now>=(sk.icd.windlessZone||0)) {
       const range=V.windlessZone.range,shot=this.projectiles.filter(s=>s.owner==='enemy'&&s.until>now&&!s.unblockable&&Math.hypot(s.x-p.x,s.y-p.y)<range+(s.r||0))
@@ -1178,7 +1178,7 @@ const methods={
       const m=own.mirrorWorld&&sk.mirror;
       if (m&&now<m.until) {
         const ox=m.x-player.x,oy=m.y-player.y;
-        for (const z of attackZones) this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,x:z.x+ox,y:z.y+oy,power:z.power*V.mirrorWorld.power,hitIds:new Set(),copy:true,follow:false,followOwner:false,stored:0}));
+        for (const z of attackZones) this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,x:z.x+ox,y:z.y+oy,power:z.power*V.mirrorWorld.power,hitIds:new Set(),copy:true,summon:true,follow:false,followOwner:false,stored:0}));
       }
     }
     if (isQ&&attackZones.length) {
@@ -1280,11 +1280,18 @@ const methods={
       }
       if (z.follow&&owner) {z.x=owner.x;z.y=owner.y;}
       if (z.drift) {z.x+=z.dirX*z.drift*dt;z.y+=z.dirY*z.drift*dt;}
-      if (owner&&z.r>0&&isSummonZone(z)) {
+      if (owner&&(z.r>0||(z.shape==='line'&&z.w>0))&&isSummonZone(z)) {
         const zMod=modifiers(owner.augments),zSt=this.attackState.get(z.owner),zSk=zSt&&zSt.sk;
         if (zMod.synergy&&zMod.synergy.summoner>=4) {
-          if (z.baseR===undefined) z.baseR=z.r;
-          z.r=Math.round(z.baseR*this.summonSizeMult(zMod,zSk,now));
+          const size=this.summonSizeMult(zMod,zSk,now);
+          if (z.r>0) {
+            if (z.baseR===undefined) z.baseR=z.r;
+            z.r=Math.round(z.baseR*size);
+          } else {
+            if (z.baseW===undefined) {z.baseW=z.w;z.baseLen=z.len;}
+            z.w=Math.round(z.baseW*size);
+            if (z.baseLen>0) z.len=Math.round(z.baseLen*size);
+          }
         }
       }
       if (!(z.ticksLeft>0)||now<z.nextAt) continue;
@@ -1491,9 +1498,17 @@ const methods={
       }
       if (hits.length) this.decoyDamage(hits,now);
     }
+    for (const d of this.decoys) {
+      if (!(d.r>0)||d.hidden) continue;
+      const own=this.summonOf(d.owner);
+      if (!own||!(own.mod.synergy&&own.mod.synergy.summoner>=4)) continue;
+      if (d.baseR===undefined) d.baseR=d.r;
+      d.r=Math.round(d.baseR*this.summonSizeMult(own.mod,own.sk,now));
+    }
     for (const d of this.decoys) if (d.flag&&!d.done&&(now>=d.until||d.hp<=0)) {
       d.done=true;
-      const v=V.tauntFlag,n=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,d)<v.blastRadius+e.r).length;
+      const own=this.summonOf(d.owner),blast=V.tauntFlag.blastRadius*(own?this.summonSizeMult(own.mod,own.sk,now):1);
+      const v=V.tauntFlag,n=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,d)<blast+e.r).length;
       if (n>0) this.boom(d.owner,'tauntFlag',d,v.blastRadius,Math.min(v.cap,n*v.power),now);
     }
     this.decoys=this.decoys.filter(d=>now<d.until);
@@ -1610,10 +1625,7 @@ const methods={
         if (z.shoved&&z.shoved.has(e.id)) power+=z.shovedBonus;
         if (z.lostScale) power*=1+z.lostScale*Math.max(0,1-e.hp/e.hpmax);
         if (mod&&isSummonZone(z)) {
-          const sumTier=mod.synergy&&mod.synergy.summoner||0;
-          if (sumTier>=2) power*=mod.summonDamageScale;
-          if (sumTier>=6&&e.commandMarkUntil>now&&e.commandMarkBy===z.owner) power*=1.35;
-          if (sumTier>=9&&sk&&sk.synSummonFrenzyUntil>now) power*=1.5;
+          power*=this.summonDamageMult(mod,sk,now,e,z.owner);
         }
         if (pierce) power*=1+Math.min(V.piercingNeedles.maxBonus,rank*V.piercingNeedles.perEnemy);
         if (mod&&mod.own.needleFocus&&z.skill==='needleRain'&&!z.copy) {
@@ -2238,7 +2250,7 @@ const methods={
     if (heal+nonVampExtra>0&&own.dawnForge) sk.forge=Math.min(V.dawnForge.cap*this.skillBase(player,mod,sk,now),(sk.forge||0)+(heal+nonVampExtra)*V.dawnForge.gain);
     this.batch26ParrySync(sk,now);
     const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,flags:sk.flags,
-      ...(own.miniShield&&sk.mini?{mini:{up:sk.mini.back.map(t=>now>=t),a:now/1000*V.miniShield.turnSpeed%(Math.PI*2)}}:{}),...(wardOn(own)?{ward:!!sk.wardReady}:{})};
+      ...(own.miniShield&&sk.mini?{mini:{up:sk.mini.back.slice(0,V.miniShield.count+(mod.synergy&&mod.synergy.summoner>=9&&now<(sk.synSummonFrenzyUntil||0)?2:0)).map(t=>now>=t),a:now/1000*V.miniShield.turnSpeed%(Math.PI*2),sz:sk.mini.size||1}}:{}),...(wardOn(own)?{ward:!!sk.wardReady}:{})};
     if (sk.immortalSelfHeal>0) {sk.immortalWaveHeal=(sk.immortalWaveHeal||0)+sk.immortalSelfHeal;sk.immortalSelfHeal=0;}
     sk.pendingShield=0;sk.pendingShieldMs=0;sk.shieldAdd=0;sk.hpCost=0;sk.refunds=[];sk.flags={};
     return extra;
@@ -2366,16 +2378,19 @@ const methods={
   },
   // 미니 방패: two small shields circle the knight and each eats one enemy shot.
   miniTick(p,id,sk,now,dt){
-    const v=V.miniShield,m=sk.mini||(sk.mini={back:Array(v.count).fill(0)});
+    const v=V.miniShield,mod=modifiers(p.augments),size=this.summonSizeMult(mod,sk,now),spd=this.summonSpeedMult(mod,sk,now),count=v.count+(mod.synergy&&mod.synergy.summoner>=9&&now<(sk.synSummonFrenzyUntil||0)?2:0);
+    const m=sk.mini||(sk.mini={back:Array(v.count).fill(0)});
+    m.size=size;
+    while (m.back.length<count) m.back.push(0);
     for (const s of this.projectiles) {
       if (s.owner!=='enemy'||s.until<=now||!(s.damage>0)||s.unblockable) continue;
       const slow=s.slow||1,x0=s.x-(s.vx||0)*dt*slow,y0=s.y-(s.vy||0)*dt*slow;
-      for (let i=0;i<v.count;i++) {
+      for (let i=0;i<count;i++) {
         if (now<m.back[i]) continue;
-        const a=now/1000*v.turnSpeed+i*Math.PI*2/v.count,x=p.x+Math.cos(a)*((p.r||25)+v.orbit),y=p.y+Math.sin(a)*((p.r||25)+v.orbit);
+        const a=now/1000*v.turnSpeed+i*Math.PI*2/count,x=p.x+Math.cos(a)*((p.r||25)+v.orbit*size),y=p.y+Math.sin(a)*((p.r||25)+v.orbit*size);
         const dx=s.x-x0,dy=s.y-y0,len2=dx*dx+dy*dy,t=len2>0?Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/len2)):1;
-        if (Math.hypot(x0+dx*t-x,y0+dy*t-y)>v.radius+(s.r||8)) continue;
-        m.back[i]=now+v.regenMs;s.until=0;
+        if (Math.hypot(x0+dx*t-x,y0+dy*t-y)>v.radius*size+(s.r||8)) continue;
+        m.back[i]=now+v.regenMs/spd;s.until=0;
         this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
         break;
       }
@@ -3348,6 +3363,18 @@ const methods={
     const base=tier>=4?(mod.summonSizeScale||1.25):1;
     const frenzy=tier>=9&&sk&&now<(sk.synSummonFrenzyUntil||0)?1.5:1;
     return base*frenzy;
+  },
+  summonDamageMult(mod,sk,now,e,ownerId){
+    const tier=mod&&mod.synergy&&mod.synergy.summoner||0;
+    if (tier<2) return 1;
+    let m=mod.summonDamageScale;
+    if (tier>=6&&e&&e.commandMarkUntil>now&&e.commandMarkBy===ownerId) m*=1.35;
+    if (tier>=9&&sk&&sk.synSummonFrenzyUntil>now) m*=1.5;
+    return m;
+  },
+  summonOf(id){
+    const o=this.lastPlayers&&this.lastPlayers.find(p=>String(p._id)===id),st=this.attackState.get(id);
+    return o?{mod:modifiers(o.augments),sk:st&&st.sk}:null;
   },
   summonSpeedMult(mod,sk,now){
     const tier=mod&&mod.synergy&&mod.synergy.summoner||0;

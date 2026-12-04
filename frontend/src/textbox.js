@@ -77,10 +77,10 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
       }
       await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
       setLoading(true);
-      await makePlayer(name.trim() || randomNickname(), easy);
+      const runId = await makePlayer(name.trim() || randomNickname(), easy);
       setJoining(false);
       setLoading(false);
-      onJoin();
+      onJoin(runId);
     } catch (err) {
       setError('The arena is unavailable. Please try again.');
       setJoining(false);

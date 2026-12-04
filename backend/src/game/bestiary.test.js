@@ -30,7 +30,7 @@ test('PvP type unlocks stay cumulative and default encounters retain their miles
   assert.ok(!early.has('magnet')&&late.has('magnet'));
   assert.ok(!late.has('warden')&&!late.has('swordsaint')&&!late.has('egg'));
   assert.deepEqual(encounterFor(3),{tier:'elite',type:'duelist',boss:'swordsaint',count:2});
-  assert.equal(encounterFor(8).boss,'forge');assert.equal(encounterFor(8).count,3);
+  assert.equal(encounterFor(8).boss,'forge');assert.equal(encounterFor(8).count,2);
   assert.deepEqual(encounterFor(5),{tier:'boss',type:'swordsaint'});
   assert.equal(encounterFor(4),null);
 });
@@ -84,8 +84,7 @@ test('a boss spawns once at threat 5 and regular spawns thin out around it',()=>
   a.step([p],0);p.lv=9;a.encounters.add(3);
   a.step([p],100);
   const boss=a.enemies.find(e=>e.type==='swordsaint');
-  assert.equal(boss.xp,TYPES.swordsaint.xp);
-  assert.ok(boss.xp<xpForLevel(10)-xpForLevel(9));
+  assert.equal(boss.xp,0,'bosses pay out only the augment pick');
   a.step([p],200);
   assert.equal(a.enemies.filter(e=>e.type==='swordsaint').length,1);
 });
@@ -138,13 +137,19 @@ test('big-enemy projectile size scale is present in the state sent to the client
   assert.ok(Math.abs(shot.sizeScale-e.r/19)<1e-6);
   assert.ok(shot.r>11);
 });
-test('each completed PvE boss encounter awards a bonus augment choice to living participants',()=>{
+test('each completed PvE boss encounter drops an augment gem for each living participant',()=>{
   playerdb.clear();
   const joined=playerdb.addSync({id:'joined',mode:'pve',hp:100,hpmax:100,lv:1,loadout:['reverse','giant','accel','thrust']});
   const dead=playerdb.addSync({id:'dead',mode:'pve',hp:0,hpmax:100,lv:1});
   const a=quiet();a.lastPlayers=[joined,dead];
   const boss=a.spawn(joined,'swordsaint',1000,{x:500,y:0});
   a.damageEnemy(boss,boss.hp,'joined',{},1100);
+  const gems=a.orbs.filter(o=>o.kind==='augment');
+  assert.deepEqual(gems.map(o=>o.owner),['joined']);
+  assert.equal(playerdb.get('joined').bonusAugments,0,'the reward waits for the gem pickup');
+  assert.equal(a.collectOrb(gems[0].id,'dead'),null,'only the owner can take the gem');
+  const gem=a.collectOrb(gems[0].id,'joined');
+  progression.grantBossChoiceSync('joined',gem.count,!!gem.prismatic);
   assert.equal(playerdb.get('joined').bonusAugments,1);
   assert.equal(progression.playerRecord(playerdb.get('joined')).bonusAugments,1);
   assert.equal(playerdb.get('dead').bonusAugments,0);
@@ -597,11 +602,12 @@ test('far chasers curve in from their own side instead of a straight line',()=>{
   }
   assert.ok(dirs.has(1)&&dirs.has(-1),'packs fan out to both sides');
 });
-test('PvE enemy spawns and boss parts use the forecast for their threat',()=>{
+test('PvE enemy spawns and boss parts use the strength curve for their threat',()=>{
   const a=quiet(),p=player();
   const firstBoss=threatScale(5,'pve'),later=threatScale(10,'pve');
   assert.equal(firstBoss.eliteHp,1.4);
   assert.equal(firstBoss.elitePower,1.64);
+  assert.deepEqual(spawnPlan(15,1,'pve'),spawnPlan(1,1,'pve'));
   assert.ok(later.hp>firstBoss.hp&&later.eliteHp>firstBoss.eliteHp&&later.elitePower>firstBoss.elitePower);
   const forge=a.spawn(p,'forge',1000,{x:300,y:0},10);
   const turret=a.spawnPart(forge,'forgeTurret',{x:300,y:100},1000);

@@ -33,11 +33,12 @@ function drawMiniShields(ctx,player,now){
   const v=V.miniShield,mini=player.skills?.mini;
   if(!mini)return;
   const base=(mini.a||0)+v.turnSpeed*Math.max(0,now-mini.at)/1000;
-  for(let i=0;i<v.count;i++){
+  const count=Math.max(v.count,mini.up.length),sz=mini.sz||1;
+  for(let i=0;i<count;i++){
     if(mini.up[i]===false)continue;
-    const a=base+i*Math.PI*2/v.count,x=Math.cos(a)*((player.r||25)+v.orbit),y=Math.sin(a)*((player.r||25)+v.orbit);
+    const a=base+i*Math.PI*2/count,x=Math.cos(a)*((player.r||25)+v.orbit*sz),y=Math.sin(a)*((player.r||25)+v.orbit*sz);
     ctx.save();ctx.translate(x,y);ctx.rotate(a);
-    ctx.beginPath();ctx.ellipse(0,0,3.5,v.radius*.8,0,0,Math.PI*2);
+    ctx.beginPath();ctx.ellipse(0,0,3.5*sz,v.radius*.8*sz,0,0,Math.PI*2);
     ctx.fillStyle='#bfe9ff';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#4f94c9';ctx.stroke();
     ctx.restore();
   }

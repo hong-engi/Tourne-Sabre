@@ -121,10 +121,47 @@ function pveNormalPool(boss,level){
 function encounterFor(level,boss){
   const chosenBoss=BOSSES.includes(boss)?boss:null;
   if (level>=5 && level%5===0) return {tier:'boss',type:chosenBoss||BOSSES[(level/5-1)%BOSSES.length]};
-  if (level>=3 && level%5===3) return {tier:'elite',type:ELITES[((level-3)/5)%ELITES.length],boss:chosenBoss||BOSSES[((level-3)/5)%BOSSES.length],count:level===3?2:3};
+  if (level>=3 && level%5===3) return {tier:'elite',type:ELITES[((level-3)/5)%ELITES.length],boss:chosenBoss||BOSSES[((level-3)/5)%BOSSES.length],count:2};
   return null;
 }
 
+const SHROOM_PATCH={range:460,r:125,lastMs:7000,leadS:.8,scatterMin:40,scatterMax:150};
+// Lingering ground marks per theme, so circling the same loop gets blocked over time.
+const GROUND={
+  pendulumScar:{r:145,band:42,lastMs:4200,tick:3,cap:2},
+  clockScar:{r:245,band:38,gap:70*DEG,lastMs:4000,tick:3,cap:1},
+  shellWall:{length:220,width:34,arm:450,lastMs:5500,tick:3,slow:.6,cap:2},
+  magnetWall:{offset:175,length:260,width:32,lastMs:6000,tick:3,slow:.55,cap:2},
+  bellBar:{length:360,width:64,beats:3,warnMs:800,hitMs:450,everyMs:1450,damage:10},
+  lanternEcho:{r:115,beats:2,firstMs:150,warnMs:750,hitMs:400,everyMs:1350,damage:8},
+  fleaGust:{r:95,lastMs:2600,force:220},
+  galeCross:{ahead:180,length:260,width:84,lastMs:3000,tick:2,force:240},
+  glassLine:{min:80,far:550,maxLength:380,width:26,arm:650,lastMs:5500,tick:2,slow:.75,cap:2},
+  railLine:{min:80,far:550,maxLength:420,width:30,arm:650,lastMs:6500,tick:3,cap:2},
+  pillarMud:{r:80,arm:450,lastMs:6000,tick:2,slow:.65,cap:2},
+};
+// Keeps fewer than `cap` live marks of one kind per enemy by expiring the oldest.
+function keepGround(A,e,tag,cap,now){
+  const own=A.hazards.filter(h=>h.sourceId===e.id&&h.groundTag===tag&&h.until>now).sort((a,b)=>a.born-b.born);
+  while (own.length>=cap) own.shift().until=0;
+}
+// Where a sculptor's pillar stops sliding or is broken, mud stays behind.
+function pillarMud(A,parent,x,y,now){
+  if (!parent||parent.hp<=0||parent.type!=='sculptor') return;
+  const G=GROUND.pillarMud;
+  keepGround(A,parent,'pillarMud',G.cap,now);
+  A.addHazard(parent,{kind:'circle',x,y,r:G.r,armAt:now+G.arm,until:now+G.arm+G.lastMs,damage:dmg(A,parent,G.tick,now),tick:true,tickMs:400,effect:'slow',force:G.slow,groundTag:'pillarMud'});
+}
+// Joins the enemy's previous attack spot to this one with a lingering line.
+function nodeLine(A,e,tag,now,G,extra){
+  const prev=e[tag];e[tag]={x:e.x,y:e.y};
+  if (!prev) return;
+  const dx=prev.x-e.x,dy=prev.y-e.y,d=Math.hypot(dx,dy);
+  if (d<G.min||d>G.far) return;
+  keepGround(A,e,tag,G.cap,now);
+  A.addHazard(e,Object.assign({kind:'line',x:e.x,y:e.y,angle:Math.atan2(dy,dx),length:Math.min(d,G.maxLength),width:G.width,
+    armAt:now+G.arm,until:now+G.arm+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:tag,fixedLength:true},extra));
+}
 function phase(e,name,ms,now){e.phase=name;e.phaseUntil=now+ms;}
 function stop(e){e.vx=0;e.vy=0;}
 // Each chaser curves in from its own side while far, so same-type packs fan
@@ -154,7 +191,8 @@ function reacted(A,e,now,inRange){
   if (!inRange) {e.reactAt=null;return false;}
   if (e.reactAt==null) e.reactAt=now+A.random()*(A.reactSpread??REACT_SPREAD_MS);
   if (now<e.reactAt) return false;
-  e.reactAt=null;return true;
+  if (A.attackSlotFull&&A.attackSlotFull(e)) return false;
+  e.reactAt=null;A.takeAttackSlot&&A.takeAttackSlot(e);return true;
 }
 function cycle(A,e,c,o){
   const now=c.now;
@@ -186,13 +224,15 @@ const THEME_TUNING={
   clockhand:{range:240,keep:150,windup:500,active:650,recover:1050,cooldown:1100,r:300,damage:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:750,thrustLength:340,thrustWidth:42,thrustMs:220,thrustDamage:24,thrustRecover:900,
     ringRange:340,ringWindup:850,ringFrom:60,ringTo:360,ringBand:28,ringGap:80*DEG,ringMs:650,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
-  bellows:{range:440,keep:290,windup:600,recover:1000,cooldown:1100,spread:18*DEG,speed:290,r:8,lifeMs:1600,damage:11},
+  bellows:{range:440,keep:290,windup:600,recover:1000,cooldown:1100,spread:18*DEG,speed:290,r:8,lifeMs:1600,damage:11,
+    flameEvery:3,flameLength:300,flameWidth:24,flameDelay:450,flameMs:3200,flameTick:3},
   valveKnight:{turn:.95,shieldHalf:70*DEG,blockCdMs:150,maxPressure:3,slamRange:190,slamWindup:750,slamLength:170,slamWidth:84,slamMs:220,slamDamage:22,
     slamRecover:900,cooldown:1200,ventWindup:850,ventMs:750,ventLength:240,ventSpread:55*DEG,ventTick:12,cooledMs:2500,cooledTaken:1.5},
   scrapCaptain:{keep:320,anvilRange:440,anvilWindup:750,anvilR:75,anvilDamage:20,flameDelay:120,flameLength:420,flameWidth:28,flameDamage:15,anvilRecover:850,
     slagRange:480,slagWindup:700,slagSpeed:310,slagR:20,slagMs:2200,slagDamage:18,slagRecover:1000,cooldown:1300,batStaggerMs:500},
   knotstump:{keep:280,range:440,knots:2,knotDist:115,knotGuard:.25,exposedMs:2200,exposedTaken:1.45,regrowMs:6000,staggerMs:600,
-    windup:750,recover:850,cooldown:1800,bursts:4,burstStart:55,burstGap:68,burstStep:140,burstR:38,burstMs:150,damage:15,slowMs:1000,slowFactor:.6},
+    windup:750,recover:850,cooldown:1800,bursts:4,burstStart:55,burstGap:68,burstStep:140,burstR:38,burstMs:150,damage:15,slowMs:1000,slowFactor:.6,
+    strandWidth:22,strandMs:5000,strandSlow:.55,sprawl:2,sprawlMin:180,sprawlMax:300},
   galewing:{keep:300,range:440,windup:700,windMs:1800,windLength:320,windWidth:110,windForce:230,recover:950,cooldown:1400,
     featherDelay:500,featherSpread:35*DEG,featherSpeed:240,featherHoming:1.8,featherR:9,featherMs:3200,featherDamage:12},
   railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:42,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
@@ -224,8 +264,16 @@ const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
   shellback(A,e,c){
     if (e.phase==='hunt') turnToward(e,c,1.1);
+    const was=e.phase;
     cycle(A,e,c,{windup:700,active:420,recover:1000,cooldown:900,ready:()=>c.dist<300,
       start:()=>A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:185,width:56,armAt:c.now+700,until:c.now+700,damage:0,telegraph:true,arrow:true})});
+    if (was==='active'&&e.phase==='recover') {
+      // The bash ends in a crack wall across its path.
+      const G=GROUND.shellWall,now=c.now,perp=(e.facing||0)+Math.PI/2;
+      keepGround(A,e,'shellWall',G.cap,now);
+      A.addHazard(e,{kind:'line',x:e.x-Math.cos(perp)*G.length/2,y:e.y-Math.sin(perp)*G.length/2,angle:perp,length:G.length,width:G.width,
+        armAt:now+G.arm,until:now+G.arm+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:450,effect:'slow',force:G.slow,art:'gatekeeperCrack',groundTag:'shellWall',fixedLength:true});
+    }
     e.guarding=e.phase!=='recover';
     if (e.phase==='hunt') chase(e,c);
     else if(e.phase==='active'){e.vx=e.aimX*440*c.slow;e.vy=e.aimY*440*c.slow;}
@@ -287,6 +335,9 @@ const AI={
         e.x=e.leapToX;e.y=e.leapToY;stop(e);
         e.pushVx=dx/ld*240;e.pushVy=dy/ld*240;
         e.airborne=false;e.passThrough=false;phase(e,'recover',750,now);
+        const G=GROUND.fleaGust;
+        keepGround(A,e,'fleaGust',1,now);
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:G.r,armAt:now,until:now+G.lastMs,damage:0,effect:'push',force:G.force,onePush:true,wind:true,groundTag:'fleaGust'});
       } else {
         e.vx=(e.leapToX-e.leapFromX)/dur;e.vy=(e.leapToY-e.leapFromY)/dur;
       }
@@ -308,10 +359,16 @@ const AI={
     }
     if (e.phase==='hunt') {keepRange(e,c,200,80,.9);if (Math.hypot(e.vx,e.vy)>1) e.facing=Math.atan2(e.vy,e.vx);} else stop(e);
   },
-  // 05 Crack shroom: plants large long-lived poison patches and teleports away.
+  // 05 Crack shroom: drops long-lived poison patches around the player's path and teleports away.
   shroom(A,e,c){
-    cycle(A,e,c,{windup:900,recover:700,cooldown:2600,ready:()=>c.dist<280&&A.hazardCount(e.id)<3,
-      start:()=>A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:165,armAt:c.now+900,until:c.now+9900,damage:1,tick:true,tickMs:250,poison:true}),
+    const S=SHROOM_PATCH;
+    cycle(A,e,c,{windup:900,recover:700,cooldown:2600,ready:()=>c.dist<S.range&&A.hazardCount(e.id)<3,
+      start:()=>{
+        // Patches land at random spots around where the player is heading, not under the shroom.
+        const v=A.playerVelocity?A.playerVelocity(c.p,c.now):null,a=A.random()*Math.PI*2,d=S.scatterMin+A.random()*(S.scatterMax-S.scatterMin),lim=edgeOf(A,S.r*.5);
+        const x=clamp(c.p.x+(v?v.x*S.leadS:0)+Math.cos(a)*d,-lim,lim),y=clamp(c.p.y+(v?v.y*S.leadS:0)+Math.sin(a)*d,-lim,lim);
+        A.addHazard(e,{kind:'circle',x,y,r:S.r,armAt:c.now+900,until:c.now+900+S.lastMs,damage:1,tick:true,tickMs:250,poison:true});
+      },
       strike:()=>{
         e.tpFromX=e.x;e.tpFromY=e.y;e.tpAt=c.now;
         const curA=Math.atan2(e.y-c.p.y,e.x-c.p.x),side=A.random()<.5?1:-1;
@@ -339,6 +396,11 @@ const AI={
         e.pulseAt=now+550;
         e.volleyAngle=Math.atan2(c.ny,c.nx);
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:135,armAt:now+550,until:now+700,damage:dmg(A,e,12,now)});
+        const G=GROUND.lanternEcho;
+        for (let i=0;i<G.beats;i++) {
+          const show=now+700+G.firstMs+i*G.everyMs,arm=show+G.warnMs;
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:G.r,showAt:show,born:show,armAt:arm,until:arm+G.hitMs,damage:dmg(A,e,G.damage,now),echo:true,art:'resonanceRipple'});
+        }
         for (let i=0;i<4;i++) {
           A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.volleyAngle+i*Math.PI/2,length:340,width:14,armAt:now+550,until:now+550,damage:0,telegraph:true});
         }
@@ -381,8 +443,17 @@ const AI={
   bell(A,e,c){
     const ringing=A.enemies.some(o=>o!==e&&o.type==='bell'&&o.phase==='windup');
     cycle(A,e,c,{windup:1200,recover:1600,cooldown:3200,ready:()=>c.dist<460&&!ringing,
-      start:()=>A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:40,to:540,band:28,gapAngle:A.random()*TAU,gapSize:75*DEG,gapCount:2,
-        armAt:c.now+1200,until:c.now+2350,damage:dmg(A,e,15,c.now)})});
+      start:()=>{
+        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:40,to:540,band:28,gapAngle:A.random()*TAU,gapSize:75*DEG,gapCount:2,
+          armAt:c.now+1200,until:c.now+2350,damage:dmg(A,e,15,c.now)});
+        // The echo keeps time where the target stood: a bar across the bell's line that flashes on three beats.
+        const G=GROUND.bellBar,now=c.now,perp=Math.atan2(c.ny,c.nx)+Math.PI/2;
+        for (let i=0;i<G.beats;i++) {
+          const show=now+1200+i*G.everyMs,arm=show+G.warnMs;
+          A.addHazard(e,{kind:'line',x:c.p.x-Math.cos(perp)*G.length/2,y:c.p.y-Math.sin(perp)*G.length/2,angle:perp,length:G.length,width:G.width,
+            showAt:show,born:show,armAt:arm,until:arm+G.hitMs,damage:dmg(A,e,G.damage,now),echo:true,art:'rhythmBar',fixedLength:true});
+        }
+      }});
     if (e.phase==='hunt') chase(e,c,.8);else stop(e);
   },
   // 09 Banner bearer: trails allies; its aura speeds their movement and attacks.
@@ -460,6 +531,13 @@ const AI={
     if (e.phase==='pull'&&now>=e.phaseUntil) {
       phase(e,'windup',800,now);
       A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:155,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),blast:true});
+      const G=GROUND.magnetWall,f=e.facing||0,perp=f+Math.PI/2;
+      keepGround(A,e,'magnetWall',G.cap,now);
+      for (const side of [1,-1]) {
+        const cx=e.x+Math.cos(f)*G.offset*side,cy=e.y+Math.sin(f)*G.offset*side;
+        A.addHazard(e,{kind:'line',x:cx-Math.cos(perp)*G.length/2,y:cy-Math.sin(perp)*G.length/2,angle:perp,length:G.length,width:G.width,
+          armAt:now+800,until:now+800+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:450,effect:'slow',force:G.slow,art:'gatekeeperCrack',groundTag:'magnetWall',fixedLength:true});
+      }
     }
     if (e.phase==='windup'&&now>=e.phaseUntil) phase(e,'recover',1100,now);
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+4500;}
@@ -488,7 +566,8 @@ const AI={
       start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:240,width:34,armAt:c.now+700,until:c.now+700,damage:0,telegraph:true,arrow:true});},
       strike:()=>{
         const extra=3;
-        A.addShot(e,{kind:'wheel',x:e.x+e.aimX*(e.r+18),y:e.y+e.aimY*(e.r+18),vx:e.aimX*360,vy:e.aimY*360,r:18,damage:dmg(A,e,15,c.now),
+        const x=e.x+e.aimX*(e.r+18),y=e.y+e.aimY*(e.r+18);
+        A.addShot(e,{kind:'wheel',x,y,passX:x,passY:y,vx:e.aimX*360,vy:e.aimY*360,r:18,damage:dmg(A,e,15,c.now),
           until:c.now+5600,pauseAt:c.now+700,rollsLeft:extra,pierce:true,unblockable:true,rollDrag:true});
       }});
     if (e.phase==='hunt') {keepRange(e,c,330,90,.85);aimAt(e,c);} else stop(e);
@@ -497,7 +576,8 @@ const AI={
   shotbug(A,e,c){
     const now=c.now;
     cycle(A,e,c,{windup:650,active:260,recover:700,cooldown:1400,ready:()=>c.dist<520,
-      start:()=>{aimAt(e,c);for (const off of [-28,-14,0,14,28]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:off===0?14:6,armAt:now+650,until:now+650,damage:0,telegraph:true});},
+      start:()=>{aimAt(e,c);for (const off of [-28,-14,0,14,28]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:off===0?14:6,armAt:now+650,until:now+650,damage:0,telegraph:true});
+        nodeLine(A,e,'glassLine',now,GROUND.glassLine,{effect:'slow',force:GROUND.glassLine.slow});},
       strike:()=>{
         e.bodyActionAt=now-90;
         for (const off of [-28,-14,0,14,28]) {
@@ -628,6 +708,7 @@ const AI={
         }
       }
     } else {
+      if (e.slideUntil) pillarMud(A,A.byId(e.parentId),e.x,e.y,c.now);
       e.slideUntil=0;e.slideVx=0;e.slideVy=0;stop(e);
     }
     if (c.now>=e.expireAt) {e.hp=0;e.silent=true;}
@@ -1125,6 +1206,10 @@ const AI={
         const reverse=angleDiff(Math.atan2(c.ny,c.nx),e.facing)>0;
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.length,spread:T.spread,armAt:now+T.windup,until:now+T.windup+T.active,
           damage:dmg(A,e,T.damage,now),sweep:true,sweepReverse:reverse||undefined});
+        const G=GROUND.pendulumScar,cut=now+T.windup+T.active;
+        keepGround(A,e,'pendulumScar',G.cap,now);
+        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing+Math.PI,gapSize:TAU-T.spread,showAt:now+T.windup,born:now+T.windup,
+          armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'pendulumScar'});
       }});
     if (e.phase==='hunt') {
       turnToward(e,c,T.turn);
@@ -1140,6 +1225,10 @@ const AI={
       start:()=>{
         aimAt(e,c);
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.r,spread:TAU,armAt:now+T.windup,until:now+T.windup+T.active,damage:dmg(A,e,T.damage,now),sweep:true});
+        const G=GROUND.clockScar,cut=now+T.windup+T.active;
+        keepGround(A,e,'clockScar',G.cap,now);
+        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing,gapSize:G.gap,gapCount:2,showAt:now+T.windup,born:now+T.windup,
+          armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar'});
       }});
     e.wound=e.phase==='windup'||e.phase==='active';
     if (e.phase==='hunt') keepRange(e,c,T.keep,60,.9);else stop(e);
@@ -1172,9 +1261,14 @@ const AI={
     cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
       start:()=>{
         aimAt(e,c);
-        for (let i=-1;i<=1;i++) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+i*T.spread,length:260,width:10,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});
+        const flame=((e.puffs||0)+1)%T.flameEvery===0;
+        for (let i=-1;i<=1;i++) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+i*T.spread,length:flame?T.flameLength:260,width:flame?T.flameWidth:10,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});
       },
       strike:()=>{
+        e.puffs=(e.puffs||0)+1;
+        // Every few puffs the sparks set their lanes alight: a lingering three-prong fork.
+        if (e.puffs%T.flameEvery===0) for (let i=-1;i<=1;i++) A.addHazard(e,{kind:'line',x:e.x+Math.cos(e.facing+i*T.spread)*(e.r+6),y:e.y+Math.sin(e.facing+i*T.spread)*(e.r+6),
+          angle:e.facing+i*T.spread,length:T.flameLength,width:T.flameWidth,armAt:now+T.flameDelay,until:now+T.flameDelay+T.flameMs,damage:dmg(A,e,T.flameTick,now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame'});
         for (let i=-1;i<=1;i++) {
           const a=e.facing+i*T.spread;
           A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*T.speed,vy:Math.sin(a)*T.speed,r:T.r,
@@ -1263,6 +1357,13 @@ const AI={
           A.addHazard(e,{kind:'circle',x:e.x+e.aimX*d,y:e.y+e.aimY*d,r:T.burstR,angle:e.facing,armAt:arm,until:arm+T.burstMs,damage:dmg(A,e,T.damage,now),
             blast:true,art:'rootBurst',hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
         }
+        // The roots stay in the ground: the burst lane plus a few strands sprawling off in random directions.
+        const arm=now+T.windup+T.bursts*T.burstStep;
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.burstStart+(T.bursts-1)*T.burstGap+T.burstR,width:T.strandWidth,armAt:arm,until:arm+T.strandMs,effect:'slow',force:T.strandSlow,root:true,art:'rootStrand'});
+        for (let i=0;i<T.sprawl;i++) {
+          const a=A.random()*Math.PI*2,len=T.sprawlMin+A.random()*(T.sprawlMax-T.sprawlMin);
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:len,width:T.strandWidth,armAt:arm,until:arm+T.strandMs,effect:'slow',force:T.strandSlow,root:true,art:'rootStrand'});
+        }
       }});
     if (e.phase==='hunt') keepRange(e,c,T.keep,70,.4);else stop(e);
   },
@@ -1284,6 +1385,10 @@ const AI={
         aimAt(e,c);
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.windLength,width:T.windWidth,armAt:now+T.windup,until:now+T.windup+T.windMs,
           damage:0,effect:'wind',force:T.windForce,wind:true,art:'windWisp'});
+        const G=GROUND.galeCross,cross=e.facing+(A.random()<.5?1:-1)*Math.PI/2,mx=e.x+Math.cos(e.facing)*G.ahead,my=e.y+Math.sin(e.facing)*G.ahead,arm=now+T.windup+T.featherDelay;
+        keepGround(A,e,'galeCross',1,now);
+        A.addHazard(e,{kind:'line',x:mx-Math.cos(cross)*G.length/2,y:my-Math.sin(cross)*G.length/2,angle:cross,length:G.length,width:G.width,showAt:now+T.windup,born:now+T.windup,
+          armAt:arm,until:arm+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,effect:'wind',force:G.force,wind:true,art:'windWisp',groundTag:'galeCross',fixedLength:true});
       },
       strike:()=>{e.featherAt=now+T.featherDelay;}});
     if (e.phase==='hunt') keepRange(e,c,T.keep,90,.8);else stop(e);
@@ -1748,7 +1853,7 @@ const AI={
     }
     if(e.phase==='windup'){
       if(now>=e.phaseUntil){
-        if(e.chain){e.chain=false;phase(e,'recover',T.chainRecover,now);stop(e);}
+        if(e.chain){e.chain=false;phase(e,'recover',T.chainRecover,now);stop(e);nodeLine(A,e,'railLine',now,GROUND.railLine,{fire:true,dot:true,art:'forgeFlame'});}
         else {e.phase='run';e.passThrough=true;AI.railCrawler(A,e,c);}
       }
       else stop(e);
@@ -1815,7 +1920,8 @@ function pointOnRailPath(path,offset){
 }
 // A finished run coils (weak spot); a stunned or exhausted one just recovers.
 function finishRailRun(A,e,now,coil){
-  A.cancelHazards(e.id,()=>true);e.chain=false;
+  A.cancelHazards(e.id,h=>h.groundTag!=='railLine');e.chain=false;
+  nodeLine(A,e,'railLine',now,GROUND.railLine,{fire:true,dot:true,art:'forgeFlame'});
   e.passThrough=false;stop(e);
   if(coil)phase(e,'coil',THEME_TUNING.railCrawler.coilMs,now);else phase(e,'recover',500,now);
 }
@@ -1972,6 +2078,7 @@ function onLethal(A,e,overkill,now){
   return false;
 }
 function onPartKilled(A,parent,part,now,credit){
+  if (parent.type==='sculptor'&&part.type==='pillar'&&!part.silent) pillarMud(A,parent,part.x,part.y,now);
   if (parent.type==='warden'&&part.type==='stake') {parent.staggerUntil=now+1500;parent.vulnerableUntil=now+3000;A.cancelHazards(parent.id,h=>h.anchorId===part.id);}
   if (parent.type==='gatekeeper'&&part.type==='stake'&&part.gateStake&&!part.silent) {
     A.cancelHazards(parent.id,h=>h.art==='gatekeeperChain');

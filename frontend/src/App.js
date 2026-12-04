@@ -10,7 +10,7 @@ import {AugmentHud} from './augmentIcon';
 import TouchControls from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
-import SettingsMenu from './SettingsMenu';
+import SettingsMenu, {ModeRecommendation} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
@@ -24,6 +24,13 @@ import sabreSprite from './assets/pixel/sabre.png';
 import {GAME_VERSION} from './version';
 const {offerCount,xpForLevel}=require('./gameRules');
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
+
+const FIRST_RUN_KEY = 'tourne-sabre-first-run';
+const QUICK_DEATH_SECONDS = 60;
+
+function readFirstRun() {
+  try { return window.localStorage.getItem(FIRST_RUN_KEY); } catch { return null; }
+}
 
 function loadLowSpec() {
   try { return window.localStorage.getItem(LOW_SPEC_KEY) === '1'; } catch (e) { return false; }
@@ -113,6 +120,9 @@ export default function App() {
   const lobbyEmblem = useRef(null);
   const [active, setActive] = useState(false);
   const [lastRun, setLastRun] = useState(takeSavedRun);
+  const [firstRun, setFirstRun] = useState(readFirstRun);
+  const [dismissed, setDismissed] = useState([]);
+  const dismissRecommendation = kind => setDismissed(previous => previous.includes(kind) ? previous : [...previous, kind]);
   const [scoreboardOpen, setScoreboardOpen] = useState(false);
   const [moveHint, setMoveHint] = useState(false);
   const [hud, setHud] = useState(null);
@@ -189,6 +199,11 @@ export default function App() {
   }, [hud, grantAt, grantSeen]);
   const grantShown = active && !!hud && grantSeen !== undefined && !!grantAt && grantAt !== grantSeen
     && ((hud.lastAugmentGrant.added || []).length > 0 || (hud.lastAugmentGrant.replaced || []).length > 0);
+  const grantPausedRef = useRef(false);
+  useEffect(() => {
+    if (grantShown && !hud?.manualPaused && !hud?.augmentMenuOpen) { grantPausedRef.current = true; setManualPause(true); }
+    else if (!grantShown && grantPausedRef.current) { grantPausedRef.current = false; setManualPause(false); }
+  }, [grantShown, hud?.manualPaused, hud?.augmentMenuOpen]);
   const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun;
   const menuBlocked = pauseMenuOpen || !!memo || moveHint;
   const pauseDisabled = menuBlocked || augmentOpen;
@@ -256,6 +271,23 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu, openMemo]);
 
+  const recommendations = [];
+  if (lastRun?.slowFrames && !lowSpec && !dismissed.includes('lowSpec')) recommendations.push('lowSpec');
+  if (lastRun?.id && lastRun.id === firstRun && !lastRun.easy && lastRun.quit === false &&
+      lastRun.playSeconds < QUICK_DEATH_SECONDS && !easy && !dismissed.includes('easy')) recommendations.push('easy');
+
+  const joinRun = runId => {
+    if (!firstRun && runId) {
+      const firstId = tutorialSeen() ? 'returning' : runId;
+      setFirstRun(firstId);
+      try { window.localStorage.setItem(FIRST_RUN_KEY, firstId); } catch { /* private mode */ }
+    }
+    setDismissed([]);
+    setActive(true);
+    setLastRun(null);
+    setScoreboardOpen(false);
+  };
+
   const emblem = <span ref={lobbyEmblem} className="lobby-emblem" aria-hidden="true">
     <img className="pixel-sprite" src={sabreSprite} alt=""/>
     <img className="pixel-sprite" src={sabreSprite} alt=""/>
@@ -265,7 +297,7 @@ export default function App() {
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
-      <SettingsMenu easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+      <SettingsMenu recommendations={recommendations} onDismissRecommendation={dismissRecommendation} easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
         touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}/>
       {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
@@ -275,7 +307,7 @@ export default function App() {
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
-      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} onJoin={() => {setActive(true); setLastRun(null); setScoreboardOpen(false);}}/>
+      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} onJoin={joinRun}/>
     </section>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
@@ -325,11 +357,14 @@ export default function App() {
       </section>
     </div>}
     {grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
-    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
+    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
     {active && hud && pauseMenuOpen && (
       <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}>
+        {hud.slowFrames && !lowSpec && !dismissed.includes('lowSpec') && <ModeRecommendation kind="lowSpec"
+          onEnable={() => { setLowSpec(true); dismissRecommendation('lowSpec'); }}
+          onSkip={() => dismissRecommendation('lowSpec')}/>}
         {DEBUG_CONSOLE_ENABLED && <DebugConsole/>}
       </PauseMenu>
     )}

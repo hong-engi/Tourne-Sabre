@@ -49,8 +49,9 @@
 .augment-offer { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(210px,1fr); gap:14px; padding:9px; overflow-x:auto; }
 .augment-offer:has(> :only-child) { grid-auto-columns:minmax(210px,320px); }
 .augment-card-learn { color:var(--tier-color); font-size:16px; font-weight:700; line-height:1.25; text-shadow:2px 2px 0 var(--ink); word-break:keep-all; cursor:help; }
-.augment-choice { position:relative; display:flex; flex-direction:column; gap:12px; }
-.augment-choice .augment-card { flex:1; overflow-wrap:anywhere; }
+.augment-choice { position:relative; display:grid; grid-template:min-content 1fr / minmax(0,1fr); }
+.augment-choice :is(.augment-card,.augment-reroll) { grid-area:2/1; }
+.augment-choice .augment-card { height:auto; overflow-wrap:anywhere; }
 
 .augment-card-shine { display:none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -149,6 +150,7 @@
 .augment-card-icon.augment-icon-fallback { width:24px; height:24px; margin:0 4px; }
 .augment-card-head > .augment-card-icon { position:absolute; left:0; top:50%; transform:translateY(-50%); }
 .augment-card-description { flex:1 1 0; min-height:0; overflow-y:auto; font-size:12px; line-height:1.75; color:#bfd0c4; word-break:keep-all; }
+.augment-choice .augment-card-description { flex-basis:auto; overflow:visible; }
 .augment-card-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:2px; }
 .augment-card-rank { align-self:flex-start; display:flex; }
 
@@ -323,18 +325,36 @@
 .augment-card-head .augment-card-name { margin:0; min-width:0; }
 .augment-skill-mark .skill-stars { --star-on:var(--tier-color); gap:3px; }
 .augment-skill-mark .upgrade-gem { width:9px; height:9px; }
-.augment-skill-frame.augment-skill-frame-master-next { animation:skill-frame-master-next 1s steps(2,end) infinite; }
-@keyframes skill-frame-master-next { 50% { box-shadow:0 0 0 2px var(--skill-gold), inset 0 0 0 2px #ffffff2a; } }
+.augment-card-skills:has(.augment-skill-frame-master-next) { width:100%; }
+.augment-card-skills:has(.augment-skill-frame-master-next) .augment-skill-mark { flex:1; min-width:0; container-type:inline-size; pointer-events:none; }
+.augment-card-skills:has(.augment-skill-frame-master-next) .augment-skill-mark > * { pointer-events:auto; }
+.augment-skill-frame.augment-skill-frame-master-next { position:relative; box-shadow:0 0 0 2px var(--skill-gold), inset 0 0 0 2px #ffffff2a; }
+.augment-skill-frame-master-next::before, .augment-skill-frame-master-next::after { content:''; position:absolute; top:calc(50% - 12px);
+  width:max(0px,calc(50cqw - 50% - 6px)); height:24px; pointer-events:none;
+  background:linear-gradient(#ffe58a 0 3px,var(--skill-gold) 3px 8px,#e5aa38 8px 20px,#ba7a25 20px);
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 20px,4px 20px,4px 16px,8px 16px,8px 8px,4px 8px,4px 4px,0 4px); }
+.augment-skill-frame-master-next::before { right:calc(100% - 2px); }
+.augment-skill-frame-master-next::after { left:calc(100% - 2px); transform:scaleX(-1); }
+@media (prefers-reduced-motion:no-preference) {
+  .augment-skill-frame.augment-skill-frame-master-next { animation:skill-frame-master-next 1s steps(2,end) infinite; }
+  .skill-stars-master-next .skill-master-star { animation:skill-master-star-next 1s steps(2,end) infinite; }
+}
+@keyframes skill-frame-master-next { 50% { box-shadow:0 0 0 2px var(--tier-color), inset 0 0 0 2px #ffffff14; } }
+@keyframes skill-master-star-next { 50% { opacity:.55; } }
 
-.augment-choice .augment-reroll { align-self:center; display:grid; place-items:center; width:44px; height:44px; padding:0; }
+/* The button stays outside the card's selection target while sitting inside its frame. */
+.augment-choice .augment-reroll { align-self:start; justify-self:end; display:grid; place-items:center; width:44px; height:44px;
+  margin:17px 17px 0 0; padding:0; z-index:2; }
 .augment-reroll svg { width:22px; height:20px; }
 
 .touch-ui .augment-overlay-picking { padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
 .touch-ui .augment-overlay-picking .augment-panel { padding:12px; }
 .touch-ui .augment-overlay-live.augment-overlay-picking .augment-panel { max-height:88dvh; }
 .touch-ui .augment-overlay-picking .augment-header { gap:8px; margin-bottom:12px; padding-bottom:9px; }
-.touch-ui .augment-offer { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; gap:10px; padding:6px; overflow:visible; }
-.touch-ui .augment-choice .augment-card { --augment-card-h:230px; gap:8px; padding:10px; }
+.touch-ui .augment-offer { grid-template-columns:minmax(0,1fr); grid-auto-flow:row; gap:10px; padding:6px; overflow:visible; }
+.touch-ui .augment-choice { --augment-learn-width:clamp(84px,24vw,104px); grid-template-rows:auto; }
+.touch-ui .augment-choice :is(.augment-card,.augment-reroll) { grid-area:1/1; }
+.touch-ui .augment-choice .augment-card { gap:8px; padding:10px; }
 .touch-ui .augment-choice .augment-card-head { justify-content:flex-start; gap:6px; padding:0; text-align:left; }
 .touch-ui .augment-choice .augment-card-head > .augment-card-icon { position:static; transform:none; }
 .touch-ui .augment-choice .augment-card-name { font-size:16px; }
@@ -345,9 +365,9 @@
 .touch-ui .augment-choice .augment-skill-frame { width:38px; height:38px; }
 .touch-ui .augment-choice .augment-skill-frame .skill-icon { width:30px; height:30px; }
 
-/* The button stays outside the card's selection target while sitting inside its frame. */
-.touch-ui .augment-choice:not(.augment-choice-hidden) .augment-card { padding-bottom:62px; }
-.touch-ui .augment-choice .augment-reroll { position:absolute; right:14px; bottom:14px; z-index:2; }
+.augment-choice:not(.augment-choice-hidden) .augment-card-head,
+.augment-choice .augment-card:not(:has(> .augment-card-head)) .augment-card-description { min-height:50px; padding-right:56px; }
+.augment-choice:not(.augment-choice-hidden) .augment-card-tier { padding-right:56px; text-align:left; }
 
 .augment-skill-tooltip { position:fixed; z-index:30; width:270px; max-width:calc(100vw - 24px); padding:12px; background:#0b161c; color:#dce8de;
   pointer-events:none; --frame:#89b09f; font-family:var(--font-pixel); -webkit-font-smoothing:none; }
@@ -367,6 +387,8 @@
 .augment-skill-modal .augment-skill-frame .skill-icon { width:46px; height:46px; }
 .augment-skill-popup-name { font-size:16px; font-weight:700; color:#fbfbef; text-shadow:2px 2px 0 var(--ink); }
 .augment-skill-popup-sub { margin-top:3px; font-size:12px; color:var(--tier-color,#ffe28a); }
+.augment-skill-popup-timing { display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:5px; font-size:12px; }
+.augment-skill-popup-timing .desc-stat-duration { color:#f4cf91; }
 .augment-skill-popup-desc { margin:0; font-size:12px; line-height:1.7; color:#c7d7cb; word-break:keep-all; }
 
 .augment-arming .augment-card,.augment-arming .augment-reroll{opacity:.55;pointer-events:none}
@@ -377,10 +399,15 @@
 .augment-legend-item { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .augment-legend-item .desc-icon { margin:0; height:1.3em; }
 .augment-legend-label { color:#c7d7cb; }
+.augment-header:has(> .augment-icon-legend) { justify-content:flex-start; }
+.augment-header .augment-icon-legend { margin:0; min-width:0; padding:6px 10px; }
+.augment-header .augment-icon-legend + .augment-tier-badge { margin-left:auto; }
+.augment-header .augment-legend-title { margin-bottom:4px; padding-bottom:3px; }
+.augment-header .augment-legend-list { gap:4px 12px; }
 
 /* Skill/spell learn cards: icon and title sit above the card frame, each on one line. */
-.augment-learn-head { display:flex; align-items:center; gap:10px; height:66px; min-width:0; padding:0 4px; cursor:pointer; }
-.augment-learn-head-empty { visibility:hidden; pointer-events:none; }
+.augment-learn-head { grid-area:1/1; display:flex; align-items:center; gap:10px; height:66px; min-width:0;
+  margin-bottom:12px; padding:0 4px; cursor:pointer; }
 .augment-learn-head .augment-skill-frame { flex:none; width:58px; height:58px; }
 .augment-learn-head .augment-skill-frame .skill-icon { width:44px; height:44px; }
 .augment-learn-head:hover .augment-skill-frame, .augment-learn-head:focus-visible .augment-skill-frame { background:#12242e; box-shadow:0 0 0 2px #fbfbef, inset 0 0 0 2px #ffffff2a; }
@@ -388,8 +415,12 @@
 .augment-learn-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
 .augment-learn-text .augment-card-learn { display:block; font-size:20px; white-space:nowrap; overflow:hidden; cursor:pointer; text-decoration:none; }
 .augment-learn-text .augment-skill-hint { display:block; font-size:13px; white-space:nowrap; overflow:hidden; }
-.touch-ui .augment-choice .augment-learn-head { height:46px; gap:7px; padding:0; }
+.touch-ui .augment-choice .augment-learn-head { grid-area:1/1; justify-self:start; z-index:2; width:var(--augment-learn-width); height:auto;
+  flex-direction:column; justify-content:center; gap:8px; margin:10px 0 10px 9px; padding:6px;
+  border-right:2px solid color-mix(in srgb,var(--tier-color) 35%,transparent); }
+.touch-ui .augment-choice .augment-learn-head + .augment-card { padding-left:calc(var(--augment-learn-width) + 16px); }
 .touch-ui .augment-choice .augment-learn-head .augment-skill-frame { width:38px; height:38px; }
 .touch-ui .augment-choice .augment-learn-head .augment-skill-frame .skill-icon { width:30px; height:30px; }
-.touch-ui .augment-learn-text .augment-card-learn { font-size:15px; }
+.touch-ui .augment-learn-text { flex:none; width:100%; text-align:center; }
+.touch-ui .augment-learn-text .augment-card-learn { font-size:13px; white-space:normal; overflow-wrap:anywhere; }
 .touch-ui .augment-learn-text .augment-skill-hint { font-size:11px; }

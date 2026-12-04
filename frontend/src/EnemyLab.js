@@ -9,7 +9,7 @@ import {bindGameInput,LAB_CODES} from './input';
 import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS, VARIANTS} from './enemyNames';
 import {variantIconUrls} from './variantArt';
-import {LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
+import {LabEffectPreview, LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {LabIconButton, LabNameEditor, LabNavigation, LabSearch, LabToggle} from './LabControls';
 import CodexLab, {commitThen, DescriptionEditor, isComposingKey} from './CodexLab';
 import AugmentIdeas from './AugmentIdeas';
@@ -25,7 +25,33 @@ const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
 const LAB_VARIANTS=[['','기본 개체'],...VARIANTS.map(v=>[v.id,v.name])];
 const variantOf=id=>VARIANTS.find(v=>v.id===id);
+const PLAYER_BURN_PREVIEW={id:'burn',name:'플레이어 화상',info:{type:'player'},summary:'화상이 적용되면 기사 양쪽에서 불꽃과 불씨가 올라옵니다.'};
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
+
+function VariantEffects({types,reduced}){
+  const [id,setId]=useState(VARIANTS[0].id);
+  const [playing,setPlaying]=useState(true);
+  const [replay,setReplay]=useState(0);
+  const examples=useMemo(()=>[
+    ...VARIANTS.map(v=>({...v,info:{type:v.type,...types.find(t=>t.type===v.type),variant:v.id}})),
+    PLAYER_BURN_PREVIEW,
+  ],[types]);
+  const current=examples.find(example=>example.id===id);
+  return <section className="lab-effect-preview" aria-labelledby="lab-effect-title">
+    <LabEffectPreview key={id} info={current.info} name={current.name} reduced={reduced} playing={playing} replay={replay}/>
+    <div className="lab-effect-controls">
+      <h2 id="lab-effect-title">이펙트 미리보기</h2>
+      <select aria-label="미리 볼 이펙트" value={id} onChange={e=>{setId(e.target.value);setPlaying(true);}}>
+        {examples.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
+      </select>
+      {!reduced&&<div className="lab-tool-group">
+        <button type="button" className="lab-ghost" onClick={()=>setPlaying(v=>!v)}>{playing?'일시정지':'재생'}</button>
+        <button type="button" className="lab-ghost" onClick={()=>{setReplay(v=>v+1);setPlaying(true);}}>처음부터</button>
+      </div>}
+      <p>{current.summary}</p>
+    </div>
+  </section>;
+}
 
 export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어'],['icon','아이콘']];
 const PUBLIC_SECTIONS=SECTIONS.filter(([k])=>k!=='augmentIdea'&&k!=='icon');
@@ -202,7 +228,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const [summaries,setSummaries]=useState({});
   const [patternDescs,setPatternDescs]=useState({});
   const [notes,setNotes]=useState({});
-  const [filter,setFilter]=useState('all');
+  const [filter,setFilter]=useState(()=>new URLSearchParams(window.location.search).get('view')==='variants'?'variant':'all');
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState(()=>new URLSearchParams(window.location.search).get('enemy')||null);
   const [playable,setPlayable]=useState(true);
@@ -328,8 +354,9 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     if(selected&&section==='enemy')url.searchParams.set('enemy',selected);else url.searchParams.delete('enemy');
     if(section==='enemy')url.searchParams.delete('tab');else url.searchParams.set('tab',section);
     if(variant&&section==='enemy')url.searchParams.set('variant',variant);else url.searchParams.delete('variant');
+    if(filter==='variant'&&section==='enemy')url.searchParams.set('view','variants');else url.searchParams.delete('view');
     window.history.replaceState(null,'',url);
-  },[selected,section,variant]);
+  },[selected,section,variant,filter]);
   const openSection=k=>{
     if(k!==section){
       const url=new URL(window.location.href);
@@ -472,6 +499,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
     </nav>}
     {error&&<p className="lab-error" role="alert">{error}</p>}
+    {filter==='variant'&&!current&&<VariantEffects types={types} reduced={effectiveReduced}/>}
     {devTools&&showAll&&<section className="lab-allnotes" aria-label="모든 메모">
       {noted.length?noted.map(([t,n])=><button key={t} onClick={()=>{setSelected(t);setShowAll(false);}}>
         <b>{nameOf(t)}</b><p>{n.text}</p></button>)

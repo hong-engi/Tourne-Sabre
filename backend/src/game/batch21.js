@@ -230,7 +230,8 @@ const methods={
       if (h.kind!=='circle'||h.marker||!(h.damage>0)||h.until<=now) continue;
       if (!samples.some(q=>playerWeaponTouches(q,h))) continue;
       this.hazards=this.hazards.filter(x=>x!==h);
-      sk.icd.mineDefuser=now+v.intervalMs;
+      const own=this.summonOf(id);
+      sk.icd.mineDefuser=now+v.intervalMs/(own?this.summonSpeedMult(own.mod,own.sk,now):1);
       const z=this.boom(id,'mineDefuser',{x:h.x,y:h.y},v.radius,v.power,now,{tag:'mine',once:true});
       if (z) {z.ticksLeft=0;z.mine=true;z.until=now+v.durationMs;}
       return;
