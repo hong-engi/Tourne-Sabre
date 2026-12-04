@@ -4,9 +4,9 @@ const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
-const {arenaExtents,clampArenaPoint,limitArenaVelocity,firstCircleHit}=require('../../../frontend/src/arenaGeometry');
+const {arenaExtents,clampArenaPoint,limitArenaVelocity,firstCircleHit,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
 const {bossArenaProfile}=require('./bossArenas');
-const {orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesSword}=require('../../../frontend/src/enemyWeaponGeometry');
+const {orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword}=require('../../../frontend/src/enemyWeaponGeometry');
 const {preparePlayerAttackWeapon,playerWeaponTouches}=require('../../../frontend/src/playerWeaponGeometry');
 const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
@@ -575,17 +575,22 @@ class EnemyArena {
     for (let i=trail.length-1;i>=0;i--) if (trail[i].t<=at) return trail[i];
     return trail[0];
   }
-  hazardTouches(h,x,y,r,now){
+  hazardTouches(h,x,y,r,now,box){
     if (bladeHazardType(h)&&now>=h.armAt&&now<=h.until) {
       const progress=(now-h.armAt)/Math.max(1,h.until-h.armAt);
-      return bladeTouches(hazardBladePose(h,progress),x,y,r);
+      const pose=hazardBladePose(h,progress);
+      return box?bladeTouchesBox(pose,box):bladeTouches(pose,x,y,r);
     }
     if (h.kind==='cone'&&h.sweep&&now>=h.armAt&&h.until>h.armAt) {
       const f=Math.max(0,Math.min(1,(now-h.armAt)/(h.until-h.armAt)));
       const a=h.angle-h.spread/2+h.spread*(h.sweepReverse?1-f:f);
-      return geometry.hazardTouches({...h,angle:a,spread:34*Math.PI/180},x,y,r,0);
+      h={...h,angle:a,spread:34*Math.PI/180};
     }
-    return geometry.hazardTouches(h,x,y,r,h.kind==='ring'?geometry.ringRadius(h,now-h.armAt,h.until-h.armAt):0);
+    const radius=h.kind==='ring'?geometry.ringRadius(h,now-h.armAt,h.until-h.armAt):0;
+    return box?geometry.hazardTouchesBox(h,box,radius):geometry.hazardTouches(h,x,y,r,radius);
+  }
+  playerHazardTouches(h,p,now){
+    return this.hazardTouches(h,p.x,p.y,p.r||25,now,playerHurtbox(p.x,p.y,p.r||25));
   }
   stepHazards(players,now,dt=0){
     const damage=[];
@@ -605,12 +610,12 @@ class EnemyArena {
       for (const p of players) {
         const id=String(p._id);
         if (!h.tick&&h.hitIds.includes(id)) continue;
-        const radius=p.r||25;
         if (endPose) {
-          if ((p.x-h.x)**2+(p.y-h.y)**2>(bladeReach+radius)**2) continue;
+          const box=playerHurtbox(p.x,p.y,p.r||25);
+          if (!circleTouchesBox(h.x,h.y,bladeReach,box)) continue;
           bladePoses=bladePoses??hazardBladeSweep(h,from,now);
-          if (!bladePoses.some(pose=>bladeTouches(pose,p.x,p.y,radius))) continue;
-        } else if (!this.hazardTouches(h,p.x,p.y,radius,now)) continue;
+          if (!bladePoses.some(pose=>bladeTouchesBox(pose,box))) continue;
+        } else if (!this.playerHazardTouches(h,p,now)) continue;
         if (this.batch21Trap(p,now)) continue;
         if (h.dot) {this.applyDot(id,`${h.sourceType}:burn`,h.damage,500,1600,now);continue;}
         if (h.tick) {
@@ -1148,7 +1153,7 @@ class EnemyArena {
     const damage=[];
     for (const p of players) {
       const id=String(p._id);
-      if (Math.hypot(p.x-e.x,p.y-e.y)<BOMB_RADIUS+(p.r||25) && this.tryHit(id,e.id,now)) {
+      if (circleTouchesBox(e.x,e.y,BOMB_RADIUS,playerHurtbox(p.x,p.y,p.r||25))&&this.tryHit(id,e.id,now)) {
         damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:BOMB_RADIUS}});
         this.markRevenge(id,e.id,now);
       }
@@ -1838,13 +1843,14 @@ class EnemyArena {
       const id=String(target._id),view=target.enemyView;
       const synced=view&&view.t>=now-REWIND_MS&&view.t<=now;
       const playerPose=synced?view:target;
+      const box=target.tamed?null:playerHurtbox(playerPose.x,playerPose.y,target.r||25);
+      const touchesBlade=blade=>box?bladeTouchesBox(blade,box):bladeTouches(blade,playerPose.x,playerPose.y,playerPose.r||25);
       for(const e of this.enemies){
         if(e.type!=='spinner'&&e.type!=='swordsaint')continue;
         const seen=this.seenPose(e,synced?view.t:now),sword=seen?.sword;
         if(!sword||sword.harmless)continue;
-        const {x,y,r}=playerPose;
-        const mainHit=bladeTouches(orbitalBladePose(e.type,seen,sword),x,y,r||25);
-        const backHit=sword.dual&&bladeTouches(orbitalBladePose(e.type,seen,sword,Math.PI),x,y,r||25);
+        const mainHit=touchesBlade(orbitalBladePose(e.type,seen,sword));
+        const backHit=sword.dual&&touchesBlade(orbitalBladePose(e.type,seen,sword,Math.PI));
         if(!(mainHit||backHit))continue;
         const amount=e.type==='spinner'?e.contact:(mainHit&&sword.damage?sword.damage:22)*(e.power||1);
         if (target.tamed) {
@@ -1956,7 +1962,8 @@ class EnemyArena {
       const hitTime=(target,radius)=>firstCircleHit(prevX,prevY,s.x,s.y,target.x,target.y,radius+s.r);
       const touches=(target,radius)=>blade?bladeTouches(blade,target.x,target.y,radius,travel):
         prop?hitTime(target,radius)!==null:Math.hypot(target.x-s.x,target.y-s.y)<radius+s.r;
-      const blocker=s.owner==='enemy'&&this.projectileBlocker(prop,shotBlockers,touches,hitTime,players);
+      const playerHitTime=box=>firstCircleBoxHit(prevX,prevY,s.x,s.y,s.r,box);
+      const blocker=s.owner==='enemy'&&this.projectileBlocker(prop,shotBlockers,touches,hitTime,players,playerHitTime);
       if (blocker) {
         if(blocker.type==='debris'){
           const amount=s.kind==='cannonball'?blocker.hp:Math.max(1,Math.round(s.damage||10));
@@ -1991,7 +1998,9 @@ class EnemyArena {
           if (hitAlly&&!s.pierce) continue;
         }
         for (const p of players) {
-          if (!touches(p,p.r||25)) continue;
+          const box=playerHurtbox(p.x,p.y,p.r||25);
+          const hit=blade?bladeTouchesBox(blade,box,travel):prop?playerHitTime(box)!==null:circleTouchesBox(s.x,s.y,s.r,box);
+          if (!hit) continue;
           const id=String(p._id);
           if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
           const hitKey=s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.kind==='wheel'?`${s.sourceId}:wheel:${s.rollsLeft||0}`:s.sourceId;
@@ -2033,7 +2042,7 @@ class EnemyArena {
     const resolved=this.decoyDamage(damage,now);
     return orbEvents.length?resolved.concat(orbEvents):resolved;
   }
-  projectileBlocker(kind,bodies,touches,hitTime,players){
+  projectileBlocker(kind,bodies,touches,hitTime,players,playerHitTime){
     if(!kind)return bodies.find(e=>e.hp>0&&touches(e,e.r));
     let entry=Infinity,blocker=null;
     const consider=o=>{
@@ -2043,7 +2052,7 @@ class EnemyArena {
     for(const o of this.bossRing?.obstacles||[])if(o.kind===kind&&!o.regenAt)consider(o);
     for(const o of bodies)if(o.hp>0)consider(o);
     if(blocker&&players.some(p=>{
-      const t=hitTime(p,p.r||25);
+      const t=playerHitTime(playerHurtbox(p.x,p.y,p.r||25));
       return t!==null&&t<entry;
     }))return null;
     return blocker;
@@ -2366,7 +2375,8 @@ class EnemyArena {
     if(segments.length)for(const player of players){
       if(player.hp<=0||player.skillState?.ghost)continue;
       const id=String(player._id);
-      const segment=segments.find(e=>Math.hypot(e.x-player.x,e.y-player.y)<e.r+(player.r||25));
+      const box=playerHurtbox(player.x,player.y,player.r||25);
+      const segment=segments.find(e=>circleTouchesBox(e.x,e.y,e.r,box));
       if(!segment||result.events.some(event=>event.id===id&&event.sourceId===segment.parentId))continue;
       if(!this.tryHit(id,`${segment.parentId}:segments`,now))continue;
       const dx=segment.x-player.x,dy=segment.y-player.y,d=Math.hypot(dx,dy)||1;

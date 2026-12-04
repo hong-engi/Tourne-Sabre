@@ -1,5 +1,5 @@
-// Shared circle-body physics. Velocities are world units/second.
 const {worldLimit,modifiers}=require('./gameRules');
+const {playerHurtbox,firstCircleBoxHit}=require('./arenaGeometry');
 const WORLD_LIMIT=worldLimit();
 const CONTACT_TOLERANCE=.75;
 const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide','guardRush','enrageDash']);
@@ -21,9 +21,29 @@ function hashNormal(ka,kb){
   return {x:Math.cos(angle),y:Math.sin(angle),distance:0};
 }
 function clampBody(b,limit=WORLD_LIMIT){if(b.fixed)return;b.x=Math.max(-limit+b.r,Math.min(limit-b.r,b.x));b.y=Math.max(-limit+b.r,Math.min(limit-b.r,b.y));}
+function pairBox(a,b){
+  if(a.kind!=='player'&&b.kind!=='player')return null;
+  const box=playerHurtbox(0,0,(a.kind==='player'?a.r:0)+(b.kind==='player'?b.r:0));
+  box.radius=(a.kind==='player'?0:a.r)+(b.kind==='player'?0:b.r);
+  return box;
+}
+function boxNormal(dx,dy,box){
+  const x=Math.abs(dx)-box.halfW,y=Math.abs(dy)-box.halfH;
+  const gx=Math.max(0,x),gy=Math.max(0,y),distance=Math.hypot(gx,gy);
+  const sx=Math.sign(dx)||1,sy=Math.sign(dy)||1;
+  if(distance)return {nx:sx*gx/distance,ny:sy*gy/distance,distance};
+  return x>y?{nx:sx,ny:0,distance:x}:{nx:0,ny:sy,distance:y};
+}
 function sweep(a,b,pa,pb,gap=0){
   const rx=pb.x-pa.x,ry=pb.y-pa.y;
   const dx=(b.x-pb.x)-(a.x-pa.x),dy=(b.y-pb.y)-(a.y-pa.y);
+  const box=pairBox(a,b);
+  if(box){
+    const t=firstCircleBoxHit(rx,ry,rx+dx,ry+dy,box.radius+gap,box);
+    if(t===null||t===0)return null;
+    const {nx,ny}=boxNormal(rx+dx*t,ry+dy*t,box);
+    return {t,nx,ny,remainingInward:Math.max(0,-(dx*nx+dy*ny)*(1-t))};
+  }
   const radius=a.r+b.r+gap,c=rx*rx+ry*ry-radius*radius;
   const aa=dx*dx+dy*dy,bb=2*(rx*dx+ry*dy),disc=bb*bb-4*aa*c;
   if(c<=0||aa<1e-8||disc<0)return null;
@@ -46,7 +66,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     const b=bodies[i];
     keys[i]=key(b);
     inv[i]=inverseMass(b);
-    if(b.r>maxR)maxR=b.r;
+    maxR=Math.max(maxR,b.kind==='player'?playerHurtbox(0,0,b.r).halfH:b.r);
   }
   const contacts=new Map();
   const respondToContact=(i,j,nx,ny,x,y,report)=>{
@@ -72,7 +92,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
       const b=bodies[i],p=previous.get(keys[i]);
       prev[i]=p||null;
       if(p){
-        const r=b.r+maxGap;
+        const r=(b.kind==='player'?playerHurtbox(0,0,b.r).halfH:b.r)+maxGap;
         minX[i]=(p.x<b.x?p.x:b.x)-r;maxX[i]=(p.x>b.x?p.x:b.x)+r;
         minY[i]=(p.y<b.y?p.y:b.y)-r;maxY[i]=(p.y>b.y?p.y:b.y)+r;
       }
@@ -105,15 +125,17 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     const invA=inv[i],invB=inv[j],sum=invA+invB;
     if(!sum)return;
     const a=bodies[i],b=bodies[j];
-    const physicalRadius=a.r+b.r,gap=pairGap(a,b,contactGap),radius=physicalRadius+gap,limit=radius+CONTACT_TOLERANCE;
+    const box=pairBox(a,b),physicalRadius=box?box.radius:a.r+b.r;
+    const gap=pairGap(a,b,contactGap),radius=physicalRadius+gap,limit=radius+CONTACT_TOLERANCE;
     const dx=b.x-a.x,dy=b.y-a.y;
     const d2=dx*dx+dy*dy;
-    if(d2>limit*limit)return;
+    if(box?Math.abs(dx)>box.halfW+limit||Math.abs(dy)>box.halfH+limit:d2>limit*limit)return;
     if(ignore&&ignore(a,b))return;
     let nx,ny,d;
-    if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
+    if(box){const normal=boxNormal(dx,dy,box);d=normal.distance;nx=normal.nx;ny=normal.ny;if(d>limit)return;}
+    else if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
     else{const h=hashNormal(keys[i],keys[j]);nx=h.x;ny=h.y;d=0;}
-    respondToContact(i,j,nx,ny,(a.x+b.x)/2,(a.y+b.y)/2,d2<=(physicalRadius+CONTACT_TOLERANCE)**2);
+    respondToContact(i,j,nx,ny,(a.x+b.x)/2,(a.y+b.y)/2,d<=physicalRadius+CONTACT_TOLERANCE);
     const overlap=radius+.25-d;
     if(overlap>0){
       if(overlap>penetration)penetration=overlap;
@@ -176,10 +198,8 @@ function contactKnockback(enemy,nx,ny){
   const knock=charging?CHARGE_KNOCKBACK:(lunging||bashing)?460:enragedGate?480:CONTACT_KNOCKBACK*Math.min(1.6,Math.max(.65,Math.sqrt(mass)));
   return {dvx:kx*knock,dvy:ky*knock,mass,charging,bashing,lunging,enragedGate};
 }
-// Returns the enemy/player rows the player touched this frame, with the
-// contact normal pointing from the player toward the obstacle.
 function predictPlayer(player,obstacles,previousPosition){
-  const body={id:player.id,x:player.pos.x,y:player.pos.y,r:player.r||25};
+  const body={id:player.id,kind:'player',x:player.pos.x,y:player.pos.y,r:player.r||25};
   const contactGap=modifiers(player.augments).contactGap;
   const bodies=[body];
   const previous=previousPosition?new Map([[key(body),previousPosition]]):null;

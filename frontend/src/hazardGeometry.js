@@ -1,6 +1,8 @@
 // Shared (browser + backend) geometry for enemy hazards and dash slash. Keep it
 // plain CommonJS without spread or for...of: the production build and the
 // Node server both load it.
+const {playerHurtbox,circleTouchesBox,orientedBoxTouchesBox,firstBoxHit}=require('./arenaGeometry');
+
 function angleDiff(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
 // Current radius of an expanding/closing ring, `elapsed` ms after it armed.
 function ringRadius(h,elapsed,duration){
@@ -27,6 +29,30 @@ function hazardTouches(h,x,y,r,radius){
   }
   return false;
 }
+function hazardTouchesBox(h,box,radius){
+  const {x,y,halfW,halfH}=box;
+  if(h.kind==='circle')return circleTouchesBox(h.x,h.y,h.r,box);
+  if(h.kind==='line'){
+    const c=Math.cos(h.angle),s=Math.sin(h.angle),halfLength=h.length/2;
+    return orientedBoxTouchesBox(box,h.x+c*halfLength,h.y+s*halfLength,halfLength,h.width/2,c,s);
+  }
+  const dx=x-h.x,dy=y-h.y;
+  const nearX=Math.sign(dx)*Math.max(0,Math.abs(dx)-halfW);
+  const nearY=Math.sign(dy)*Math.max(0,Math.abs(dy)-halfH);
+  if(h.kind==='ring'){
+    if(Math.hypot(nearX,nearY)>radius+h.band/2||Math.hypot(Math.abs(dx)+halfW,Math.abs(dy)+halfH)<radius-h.band/2)return false;
+    return hazardTouches(h,x,y,0,Math.hypot(dx,dy));
+  }
+  if(h.kind!=='cone'||Math.hypot(nearX,nearY)>h.length)return false;
+  const halfAngle=h.spread/2;
+  if((!nearX&&!nearY)||Math.abs(angleDiff(Math.atan2(nearY,nearX),h.angle))<=halfAngle)return true;
+  for(let side=-1;side<=1;side+=2){
+    const a=h.angle+side*halfAngle;
+    if(firstBoxHit(h.x,h.y,h.x+Math.cos(a)*h.length,h.y+Math.sin(a)*h.length,x,y,halfW,halfH)!==null)return true;
+  }
+  return false;
+}
+
 function dashPathHitbox(pose,bodyRadius,dash){
   var path=pose.dashPath,dx=pose.x-path.x,dy=pose.y-path.y,length=Math.hypot(dx,dy);
   if (!(length>0)) return null;
@@ -46,9 +72,10 @@ function dashPathTouches(path,circle){
 // speed multiplier and a velocity push in units per second.
 function hazardForces(list,x,y,r){
   var slow=1,px=0,py=0,pulled=false,push=0,pushX=0,pushY=0;
+  const box=playerHurtbox(x,y,r||25);
   for (var i=0;i<list.length;i++) {
     var h=list[i];
-    if (!h.effect||h.armIn>0||h.left<0||!hazardTouches(h,x,y,r,0)) continue;
+    if (!h.effect||h.armIn>0||h.left<0||!hazardTouchesBox(h,box,0)) continue;
     if (h.effect==='slow') slow=Math.min(slow,h.force||.7);
     else if (h.effect==='pull'&&!pulled) {
       // Multiple magnets never add up.
@@ -65,4 +92,4 @@ function hazardForces(list,x,y,r){
   }
   return {slow:slow,px:px+pushX,py:py+pushY};
 }
-module.exports={angleDiff:angleDiff,ringRadius:ringRadius,hazardTouches:hazardTouches,hazardForces:hazardForces,dashPathHitbox:dashPathHitbox,dashPathTouches:dashPathTouches};
+module.exports={angleDiff:angleDiff,ringRadius:ringRadius,hazardTouches:hazardTouches,hazardTouchesBox:hazardTouchesBox,hazardForces:hazardForces,dashPathHitbox:dashPathHitbox,dashPathTouches:dashPathTouches};

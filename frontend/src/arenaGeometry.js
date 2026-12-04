@@ -96,6 +96,44 @@ function firstCircleHit(x0,y0,x1,y1,cx,cy,r){
   return t<=1?t:null;
 }
 
+function playerHurtbox(x,y,r=25){
+  return {x,y,halfW:r*.8,halfH:r*1.12};
+}
+
+function circleTouchesBox(x,y,r,box){
+  const dx=Math.max(0,Math.abs(x-box.x)-box.halfW);
+  const dy=Math.max(0,Math.abs(y-box.y)-box.halfH);
+  return dx*dx+dy*dy<=r*r;
+}
+
+function orientedBoxTouchesBox(box,x,y,halfW,halfH,c,s){
+  const dx=box.x-x,dy=box.y-y,ac=Math.abs(c),as=Math.abs(s);
+  return Math.abs(dx)<=box.halfW+halfW*ac+halfH*as&&
+    Math.abs(dy)<=box.halfH+halfW*as+halfH*ac&&
+    Math.abs(dx*c+dy*s)<=halfW+box.halfW*ac+box.halfH*as&&
+    Math.abs(-dx*s+dy*c)<=halfH+box.halfW*as+box.halfH*ac;
+}
+
+function firstBoxHit(x0,y0,x1,y1,x,y,halfW,halfH){
+  const dx=x1-x0,dy=y1-y0;
+  if ((!dx&&Math.abs(x0-x)>halfW)||(!dy&&Math.abs(y0-y)>halfH)) return null;
+  const ax=dx?(x-halfW-x0)/dx:-Infinity,bx=dx?(x+halfW-x0)/dx:Infinity;
+  const ay=dy?(y-halfH-y0)/dy:-Infinity,by=dy?(y+halfH-y0)/dy:Infinity;
+  const start=Math.max(0,Math.min(ax,bx),Math.min(ay,by));
+  return start<=Math.min(1,Math.max(ax,bx),Math.max(ay,by))?start:null;
+}
+
+function firstCircleBoxHit(x0,y0,x1,y1,r,box){
+  const {x,y,halfW,halfH}=box;
+  // The swept circle's edge traces two strips and four rounded corners.
+  let hit=Math.min(firstBoxHit(x0,y0,x1,y1,x,y,halfW+r,halfH)??Infinity,
+    firstBoxHit(x0,y0,x1,y1,x,y,halfW,halfH+r)??Infinity);
+  for(let sx=-1;sx<=1;sx+=2)for(let sy=-1;sy<=1;sy+=2){
+    hit=Math.min(hit,firstCircleHit(x0,y0,x1,y1,x+sx*halfW,y+sy*halfH,r)??Infinity);
+  }
+  return hit===Infinity?null:hit;
+}
+
 function wallNormal(arena,angle,radius,padding){
   const epsilon=.001,c=Math.cos(angle),s=Math.sin(angle);
   const slope=(arenaRadiusAt(arena,angle+epsilon,padding)-arenaRadiusAt(arena,angle-epsilon,padding))/(2*epsilon);
@@ -179,4 +217,5 @@ function limitArenaVelocity(point,velocity){
   return {x,y};
 }
 
-module.exports={arenaRadiusAt,getArenaVertices,arenaExtents,firstCircleHit,clampArenaPoint,limitArenaVelocity};
+module.exports={arenaRadiusAt,getArenaVertices,arenaExtents,firstCircleHit,clampArenaPoint,limitArenaVelocity,
+  playerHurtbox,circleTouchesBox,orientedBoxTouchesBox,firstBoxHit,firstCircleBoxHit};

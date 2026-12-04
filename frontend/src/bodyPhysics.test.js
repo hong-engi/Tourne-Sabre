@@ -24,15 +24,22 @@ test('player prediction infers mode-specific bounds from the player',()=>{
 });
 
 test('player prediction keeps sideways movement after a swept enemy contact',()=>{
-  const player={id:'p',pos:{x:0,y:45},r:25,speed:{x:-10,y:10}};
+  const player={id:'p',pos:{x:0,y:60},r:25,speed:{x:-10,y:10}};
   const enemy={id:'e',type:'stalker',x:0,y:0,r:20,hp:32};
 
   predictPlayer(player,[enemy],{x:50,y:-5});
 
-  expect(player.pos.x).toBeCloseTo(45);
-  expect(player.pos.y).toBeCloseTo(45);
+  expect(player.pos.x).toBeCloseTo(40);
+  expect(player.pos.y).toBeCloseTo(60);
   expect(player.speed.x).toBeCloseTo(0);
   expect(player.speed.y).toBeCloseTo(10);
+});
+
+test('player contact extends farther vertically than horizontally',()=>{
+  const player={id:'p',pos:{x:0,y:0},r:25,speed:{x:0,y:0}};
+  const enemy={id:'e',type:'stalker',x:45,y:0,r:20,hp:32};
+  expect(predictPlayer(player,[enemy])).toHaveLength(0);
+  expect(predictPlayer(player,[{...enemy,x:0,y:45}])).toHaveLength(1);
 });
 
 test('overlap resolution uses the arena edge rather than the pair contact distance',()=>{

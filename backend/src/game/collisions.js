@@ -1,4 +1,5 @@
 const {separateBodies,isRushing,isDashing,contactKnockback,hasIntangibleBody}=require('../../../frontend/src/bodyPhysics');
+const {playerHurtbox,circleTouchesBox}=require('../../../frontend/src/arenaGeometry');
 const {modifiers,AUGMENT_VALS:V}=require('../../../frontend/src/gameRules');
 // Player positions are owned by their client, which already slides around
 // enemies locally. The server therefore treats players as immovable: it only
@@ -25,7 +26,7 @@ class CollisionWorld{
         if(!this.chargeHits.has(e))this.chargeHits.set(e,new Set());
       }else{
         if(e.phase!=='recover')this.chargeHits.delete(e);
-        if(e.passThrough&&!living.some(p=>Math.hypot(p.x-e.x,p.y-e.y)<(p.r||25)+e.r))e.passThrough=false;
+        if(e.passThrough&&!living.some(p=>circleTouchesBox(e.x,e.y,e.r,playerHurtbox(p.x,p.y,p.r||25))))e.passThrough=false;
       }
     }
     const bodies=[...living.map(p=>({id:String(p._id),kind:'player',source:p,x:p.x,y:p.y,r:p.r||25,fixed:true})),
@@ -51,8 +52,8 @@ class CollisionWorld{
           sampled.add(pair);
           if(!seen)continue;
           const dx=seen.x-view.x,dy=seen.y-view.y,d=Math.hypot(dx,dy);
-          // Wire rounding and the client's separation solver can leave touching circles slightly apart.
-          if(d<=(view.r||p.r)+seen.r+1)visible.push({pair,a:p,b:e,nx:d?dx/d:0,ny:d?dy/d:0});
+          // Wire rounding and the client's separation solver can leave touching bodies slightly apart.
+          if(circleTouchesBox(seen.x,seen.y,seen.r+1,playerHurtbox(view.x,view.y,p.r)))visible.push({pair,a:p,b:e,nx:d?dx/d:0,ny:d?dy/d:0});
         }
       }
       contacts=contacts.filter(c=>!sampled.has(c.pair)).concat(visible);
@@ -60,7 +61,7 @@ class CollisionWorld{
     // Pass-through chargers still hit whoever they overlap (fusing bombers do not).
     for(const p of bodies)if(p.kind==='player')for(const e of bodies)if(e.kind==='enemy'&&e.source.passThrough&&!e.source.airborne&&!(e.source.type==='bomber'&&e.source.phase==='fuse')){
       const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
-      if(d<p.r+e.r)contacts.push({pair:[p.id,e.id].sort().join('|'),a:p,b:e,nx:d?dx/d:0,ny:d?dy/d:0});
+      if(circleTouchesBox(e.x,e.y,e.r,playerHurtbox(p.x,p.y,p.r)))contacts.push({pair:[p.id,e.id].sort().join('|'),a:p,b:e,nx:d?dx/d:0,ny:d?dy/d:0});
     }
     const events=[],corrections=[],contactPairs=new Set();
     for(const c of contacts){

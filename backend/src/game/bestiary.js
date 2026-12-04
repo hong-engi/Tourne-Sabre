@@ -6,6 +6,7 @@
 const TAU=Math.PI*2;
 const DEG=Math.PI/180;
 const worldLimit=require('../../../frontend/src/gameRules').worldLimit;
+const {playerHurtbox,circleTouchesBox}=require('../../../frontend/src/arenaGeometry');
 const {ELITE_SPECS,createEliteAI}=require('./bossElites');
 const {createLateBossCombat,followLateBossPart,interruptSuture,onLateBossPartKilled}=require('./lateBossCombat');
 // Usable half-width of this arena's square, `pad` units inside the wall.
@@ -714,7 +715,7 @@ const AI={
       for (const p of c.players) {
         const id=String(p._id);
         if (e.hitIds&&e.hitIds.includes(id)) continue;
-        if (Math.hypot(p.x-e.x,p.y-e.y)<e.r+(p.r||25)&&A.tryHit(id,e.id,c.now)) {
+        if (circleTouchesBox(e.x,e.y,e.r,playerHurtbox(p.x,p.y,p.r||25))&&A.tryHit(id,e.id,c.now)) {
           e.hitIds.push(id);
           A.pendingPillarDamage=A.pendingPillarDamage||[];
           A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar'});

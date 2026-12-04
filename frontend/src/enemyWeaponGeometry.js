@@ -1,4 +1,5 @@
 const bounds=require('./enemyWeaponBounds.json');
+const {orientedBoxTouchesBox}=require('./arenaGeometry');
 
 // CommonJS shared with the backend: no array destructuring, spread or for-of,
 // or the production build injects ESM helpers and module.exports throws (blank page).
@@ -86,6 +87,17 @@ function bladeTouches(pose,x,y,r,travel=0) {
   return false;
 }
 
+function bladeTouchesBox(pose,box,travel=0) {
+  const {type,heading,width,length,radius,mirrored}=pose;
+  const c=Math.cos(heading),s=Math.sin(heading);
+  const sign=mirrored?-1:1;
+  return localBladeRects(type,width,length,radius).some(rect=>{
+    const x=(rect[0]+rect[2]/2)*sign;
+    const y=rect[1]+(rect[3]+travel)/2;
+    return orientedBoxTouchesBox(box,pose.x-s*x-c*y,pose.y+c*x-s*y,rect[2]/2,(rect[3]+Math.abs(travel))/2,-s,c);
+  });
+}
+
 function bladeTouchesSword(pose,weapon) {
   const reach=Math.hypot(pose.width/2,pose.length/2);
   if (pose.x+reach<weapon.minX||pose.x-reach>weapon.maxX||pose.y+reach<weapon.minY||pose.y-reach>weapon.maxY) return false;
@@ -112,4 +124,4 @@ function bladeTouchesSword(pose,weapon) {
   return false;
 }
 
-module.exports={weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,bladeShotType,shotBladePose,bladeTouches,bladeTouchesSword};
+module.exports={weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,bladeShotType,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword};

@@ -3601,14 +3601,17 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
     // the local camera/player anchored; no collision damage is decided here.
     const halfW = world.width / 2 + 250, halfH = world.height / 2 + 250;
     const mx = me.pos.x, my = me.pos.y;
-    const visual=[{id:me.id,x:mx,y:my,r:me.r,fixed:true}];
+    const visual=[{id:me.id,kind:'player',x:mx,y:my,r:me.r,fixed:true}];
     for(let i=0;i<renderEnemies.length;i++){
       const e=renderEnemies[i];
       if(e.hp>0&&!e.passThrough&&!hasIntangibleBody(e)&&Math.abs(e.x-mx)<=halfW&&Math.abs(e.y-my)<=halfH)visual.push(e);
     }
     for(let i=0;i<renderPlayers.length;i++){
       const p=renderPlayers[i];
-      if(p._id!==me.id&&p.hp>0&&Math.abs(p.x-mx)<=halfW&&Math.abs(p.y-my)<=halfH)visual.push(p);
+      if(p._id!==me.id&&p.hp>0&&Math.abs(p.x-mx)<=halfW&&Math.abs(p.y-my)<=halfH){
+        p.kind='player';
+        visual.push(p);
+      }
     }
     separateBodies(visual,{impulses:false,iterations:8,mode:me.mode});
   }

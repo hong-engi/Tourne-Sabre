@@ -2453,7 +2453,7 @@ const methods={
   },
   slowOf(p,now){
     let f=p.slowUntil>now?p.slowFactor||1:1;
-    for (const hz of this.hazards) if (hz.effect==='slow'&&now>=hz.armAt&&now<=hz.until&&this.hazardTouches(hz,p.x,p.y,p.r||25,now)) f=Math.min(f,hz.force||.7);
+    for (const hz of this.hazards) if (hz.effect==='slow'&&now>=hz.armAt&&now<=hz.until&&this.playerHazardTouches(hz,p,now)) f=Math.min(f,hz.force||.7);
     return f;
   },
   // 미니 방패: two small shields circle the knight and each eats one enemy shot.
@@ -2530,7 +2530,7 @@ const methods={
   },
   onHazard(p,now){
     if (!p) return false;
-    return this.hazards.some(h=>h.damage>0&&!h.telegraph&&now>=h.armAt&&now<=h.until&&(h.tick||h.dot||h.until-h.armAt>=1000)&&this.hazardTouches(h,p.x,p.y,p.r||25,now));
+    return this.hazards.some(h=>h.damage>0&&!h.telegraph&&now>=h.armAt&&now<=h.until&&(h.tick||h.dot||h.until-h.armAt>=1000)&&this.playerHazardTouches(h,p,now));
   },
   comboStep(p,id,mod,sk,now){
     const v=V.endlessCombo;

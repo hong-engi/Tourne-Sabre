@@ -31,14 +31,14 @@ test('colliding stalkers keep moving together and cannot swap sides',()=>{
 
 test('shared contact gap respects rushes and leaves player-player pairs unchanged',()=>{
   const player={id:'p',kind:'player',x:0,y:0,r:25,fixed:true};
-  const enemy={id:'e',kind:'enemy',type:'stalker',phase:'hunt',x:47,y:0,r:20};
+  const enemy={id:'e',kind:'enemy',type:'stalker',phase:'hunt',x:42,y:0,r:20};
   const contacts=separateBodies([player,enemy],{contactGap:5});
-  assert.ok(enemy.x>=50.25);
+  assert.ok(enemy.x>=45.25);
   assert.equal(contacts.length,0);
 
   const rushing={...enemy,x:40,phase:'dash'};
   separateBodies([player,rushing],{contactGap:5});
-  assert.ok(rushing.x>=45.25&&rushing.x<50);
+  assert.equal(rushing.x,40.25);
 
   const players=[{id:'p1',kind:'player',x:0,y:0,r:25},{id:'p2',kind:'player',x:52,y:0,r:25}];
   separateBodies(players,{contactGap:5});
@@ -47,14 +47,14 @@ test('shared contact gap respects rushes and leaves player-player pairs unchange
 
 test('player prediction preserves the augment gap but keeps actual dash contact distance',()=>{
   const player={id:'p',mode:'pve',pos:{x:0,y:0},r:25,speed:{x:0,y:0},augments:['untouchable']};
-  const enemy={id:'e',type:'stalker',phase:'hunt',x:47,y:0,r:20,hp:100};
+  const enemy={id:'e',type:'stalker',phase:'hunt',x:42,y:0,r:20,hp:100};
   predictPlayer(player,[enemy]);
-  assert.ok(enemy.x-player.pos.x>=50.25);
+  assert.ok(enemy.x-player.pos.x>=45.25);
 
   const rushing={id:'p',mode:'pve',pos:{x:0,y:0},r:25,speed:{x:0,y:0},augments:['untouchable']};
   const mite={id:'e',type:'mite',phase:'dash',x:40,y:0,r:20,hp:100};
   predictPlayer(rushing,[mite]);
-  assert.ok(mite.x-rushing.pos.x>=45.25&&mite.x-rushing.pos.x<50);
+  assert.equal(mite.x-rushing.pos.x,40.25);
 });
 
 test('lancer is non-solid during dash on server and client, then solid during windup',()=>{
@@ -81,12 +81,12 @@ test('lancer is non-solid during dash on server and client, then solid during wi
   const windup=world.resolve([player],[lancer],1100);
   assert.equal(windup.events.length,1);
   assert.equal(windup.events[0].id,'p');
-  assert.ok(lancer.x>=45.24,'windup lancer separates from the player again');
+  assert.ok(lancer.x>=40.24,'windup lancer separates from the player again');
 
   const windupPlayer={id:'p',mode:'pve',pos:{x:0,y:0},r:25,speed:{x:0,y:0}};
   const windupLancer={id:'l',type:'lancer',phase:'windup',x:30,y:0,r:20,hp:100};
   predictPlayer(windupPlayer,[windupLancer]);
-  assert.ok(windupLancer.x-windupPlayer.pos.x>=45.24,'client prediction treats windup lancer as solid');
+  assert.ok(windupLancer.x-windupPlayer.pos.x>=40.24,'client prediction treats windup lancer as solid');
 });
 
 test('lancer dash crossing does not create a contact sweep when it exits into windup',()=>{
@@ -134,12 +134,12 @@ test('glancing collisions still report contact when bodies slide out of range',(
   const player={id:'p',_id:'p',hp:100,x:0,y:0,r:25};
   const enemy={id:'e',type:'stalker',phase:'hunt',hp:100,x:50,y:-5,r:20};
   world.resolve([player],[enemy],1000);
-  enemy.x=0;enemy.y=45;
+  enemy.x=0;enemy.y=60;
 
   const {events}=world.resolve([player],[enemy],1100);
   assert.equal(events.length,1);
   assert.ok(events[0].nx>0);
   assert.ok(Math.abs(events[0].ny)<1e-12);
-  assert.ok(Math.abs(enemy.x-45)<1e-8);
-  assert.equal(enemy.y,45);
+  assert.ok(Math.abs(enemy.x-40)<1e-8);
+  assert.equal(enemy.y,60);
 });
