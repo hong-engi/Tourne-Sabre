@@ -69,7 +69,7 @@ The backend has no build step. Run `npm test --prefix backend` for its Node.js A
 
 ## Memos (메모 반영)
 
-“메모 확인해 줘”, “메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 다섯 출처(`backend/logs/play/memos.jsonl`, `ENEMY_NOTES.json`, `tools/feedback/feedback.json`, `LAB_IDEAS.json`, `AUGMENT_IDEAS.json`의 열람 완료·적용 요청 항목)를 모두 가리킨다. 시작할 때 `node tools/memo/pending.js`로 남은 메모를 뽑고, [docs/MEMO.md](docs/MEMO.md)의 절차를 따른다.
+“메모 확인해 줘”, “메모해 놓은 것 고쳐 줘”처럼 메모를 반영하라는 요청은 범위를 따로 말하지 않으면 다섯 출처(`backend/logs/play/memos.jsonl`, `ENEMY_NOTES.json`, `tools/feedback/feedback.json`, `LAB_IDEAS.json`, `AUGMENT_IDEAS.json`의 열람 완료·적용 요청 항목)를 모두 가리킨다. 시작할 때 `node tools/memo/pending.js`로 남은 메모를 뽑고, [docs/MEMO.md](docs/MEMO.md)의 절차를 따른다. **비슷한 메모끼리 묶어 묶음마다 서브에이전트 하나에 맡긴다**(별도 스레드가 아니라 이 세션의 서브에이전트, MEMO.md 5단계).
 
 **완료 메모 즉시 삭제**: 메모 반영을 마치면(구현 + 필요한 빌드 완료) 해당 출처 파일(`backend/logs/play/memos.jsonl` + 스크린샷, `ENEMY_NOTES.json`, `tools/feedback/feedback.json`, `LAB_IDEAS.json`, `AUGMENT_IDEAS.json`)에서 완료한 항목을 즉시 삭제한다. `done`으로 남겨 두거나 삭제 여부를 묻지 않는다. 미완료·보류·사용자 확인이 필요한 메모와 작업 중 사용자가 고친 메모만 원문 그대로 남긴다.
 
