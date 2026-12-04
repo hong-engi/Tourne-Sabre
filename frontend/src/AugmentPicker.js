@@ -135,14 +135,14 @@ function isTouchUi(){
   if(typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(hover: none)').matches)return true;
   return false;
 }
-function anchorPopup(el,width,estHeight=160){
+function anchorPopup(el,width,estHeight=160,preferAbove=false){
   if(!el||!el.getBoundingClientRect)return null;
   const rect=el.getBoundingClientRect();
   const vw=typeof window!=='undefined'?window.innerWidth:1024;
   const vh=typeof window!=='undefined'?window.innerHeight:768;
   const boxW=Math.min(width,vw-24);
   const left=Math.max(12,Math.min(rect.left,vw-boxW-12));
-  const above=rect.bottom+estHeight>vh&&rect.top>estHeight;
+  const above=preferAbove||(rect.bottom+estHeight>vh&&rect.top>estHeight);
   return {left,top:above?rect.top-8:rect.bottom+8,above};
 }
 function useAnchoredPopup(width,estHeight=160){
@@ -297,12 +297,11 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     if(event.key==='Enter'||event.key===' '){event.preventDefault();onClick();}
   }:undefined;
   const learnHead=ability?<div className="augment-learn-head" style={{'--tier-color':tier.color}}
-    onMouseEnter={e=>hoverSkill(ability.id,e)}
-    onMouseLeave={()=>onSkillLeave?.()}
     role="button" tabIndex={0} aria-label={`${ability.name} 설명 보기`}
     onClick={e=>{e.stopPropagation();onSkillLeave?.();onSkillOpen?.(ability,true,tier.color);}}
     onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();onSkillOpen?.(ability,true,tier.color);}}}>
-    <span className="augment-skill-frame"><SkillIcon id={ability.id}/></span>
+    <span className="augment-skill-frame" onMouseEnter={e=>hoverSkill(ability.id,e)}
+      onMouseLeave={()=>onSkillLeave?.()}><SkillIcon id={ability.id}/></span>
     <span className="augment-learn-text">
       <FitName className="augment-card-learn" min={10}>{ability.name} 습득</FitName>
       <FitName className="augment-skill-hint" min={9}>{isTouchUi()?'눌러서 관찰':'클릭하여 보기'}</FitName>
@@ -328,10 +327,9 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
         const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability&&!comboPrerequisites;
         const used=showPips?rules.skillUpgrades(owned,id):0;
         return <React.Fragment key={id}>{comboPrerequisites&&index>0&&<span className="augment-skill-combo-times" aria-hidden="true">×</span>}<span className="augment-skill-mark"
-          onMouseEnter={e=>hoverSkill(id,e)}
-          onMouseLeave={()=>onSkillLeave?.()}
           onClick={e=>triggerSkill(id,e)}>
-          <span className={`augment-skill-frame${showPips&&used+1>=rules.SKILL_UPGRADE_MAX?' augment-skill-frame-master-next':''}`}><SkillIcon id={id}/></span>
+          <span className={`augment-skill-frame${showPips&&used+1>=rules.SKILL_UPGRADE_MAX?' augment-skill-frame-master-next':''}`}
+            onMouseEnter={e=>hoverSkill(id,e)} onMouseLeave={()=>onSkillLeave?.()}><SkillIcon id={id}/></span>
           {showPips&&<SkillStars used={used} next/>}
         </span></React.Fragment>;
       })}</span>
@@ -439,11 +437,9 @@ const ARM_MS=700;
 
 export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,tutorialGuide}){
   const panel=useRef(null);
-  const guide=useRef(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[armed,setArmed]=useState(false);
   const [skillTip,setSkillTip]=useState(null),[skillModal,setSkillModal]=useState(null);
   const [pickIndex,setPickIndex]=useState(null);
-  const [acknowledgedGuide,setAcknowledgedGuide]=useState(null);
   const armedRef=useRef(false);
   useEffect(()=>{const t=setTimeout(()=>{armedRef.current=true;setArmed(true);},ARM_MS);return()=>clearTimeout(t);},[]);
   const owned=hud.augments||[],ownedAugments=owned.filter(id=>!String(id).startsWith(rules.LEARN_PREFIX));
@@ -464,8 +460,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   const skillOnly=!!(offer&&(offer.skillOnly||(!offer.tutorial&&offer.options?.length>0&&offer.options.every(id=>String(id).startsWith(rules.LEARN_PREFIX)))));
   const choices=offer?.options||[];
   const requiredPick=offer?.tutorial?(offer.requiredPick||choices[0]):null;
-  const guideOpen=!!tutorialGuide&&acknowledgedGuide!==owned.length;
-  const canPick=id=>!!id&&!guideOpen&&(!requiredPick||id===requiredPick);
+  const canPick=id=>!!id&&(!requiredPick||id===requiredPick);
   const mixed=choices.some(id=>find(id)?.tier!==offer.tier);
   const wide=choices.length>3;
   const offerKey=offer?`${owned.length}:${choices.join()}`:'';
@@ -475,9 +470,8 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   // (Esc, 1/2/3, Tab) still reach the dialog. Refocus it if a reroll button
   // that held focus becomes disabled.
   useEffect(()=>{
-    if(guideOpen)guide.current.focus();
-    else if(!panel.current.contains(document.activeElement)||document.activeElement.disabled)panel.current.focus();
-  },[offerKey,guideOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+    if(!panel.current.contains(document.activeElement)||document.activeElement.disabled)panel.current.focus();
+  },[offerKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const choose=id=>{if(canPick(id))run(()=>onChoose(id));};
   const pickRef=useRef(null);
   pickRef.current=index=>{
@@ -502,15 +496,15 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   }
   function handleSkillHover(def,isAcquire,color,el){
     if(!el||!el.getBoundingClientRect)return;
-    const anchor=el.closest('.augment-card-skill-row')?.querySelector('.augment-skill-mark')||el;
-    const pos=anchorPopup(anchor,270,150);
+    const pos=anchorPopup(el,270,150,true);
     if(pos)setSkillTip({def,isAcquire,color,...pos});
   }
   const live=!!hud.augmentLive;
   const pickedId=choices[pickIndex];
   const picked=canPick(pickedId)?(find(pickedId)||unknownCard(pickedId,offer.tier)):null;
   const offerLegend=choices.length>0?<AugmentIconLegend texts={choices.map(id=>find(id)?.description)}/>:null;
-  return <div className={`augment-overlay${live?' augment-overlay-live':''}${pending?' augment-overlay-picking':''}${skillOnly?' augment-overlay-skill':''}`}><section ref={panel} tabIndex={-1} className={`augment-panel${wide?' augment-panel-wide':''}${tier&&!skillOnly?` augment-panel-${tier.id}`:''}${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
+  return <div className={`augment-overlay${live?' augment-overlay-live':''}${pending?' augment-overlay-picking':''}${skillOnly?' augment-overlay-skill':''}${requiredPick?' augment-overlay-tutorial':''}`}
+    onScrollCapture={()=>setSkillTip(null)}><section ref={panel} tabIndex={-1} className={`augment-panel${wide?' augment-panel-wide':''}${tier&&!skillOnly?` augment-panel-${tier.id}`:''}${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
     // A pending pick must be made: no closing until then.
     if(event.key==='Escape'){event.stopPropagation();if(skillModal){setSkillModal(null);return;}if(!pending)onClose();}
     // Held movement keys must not scroll the panel.
@@ -520,7 +514,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
       if(event.shiftKey && document.activeElement===buttons[0]){event.preventDefault();buttons[buttons.length-1]?.focus();}
       else if(!event.shiftKey && document.activeElement===buttons[buttons.length-1]){event.preventDefault();buttons[0]?.focus();}
     }
-  }} role="dialog" aria-modal={!live&&!guideOpen} aria-hidden={guideOpen||undefined} inert={guideOpen?'':undefined} aria-labelledby="augment-title">
+  }} role="dialog" aria-modal={!live} aria-labelledby="augment-title">
     <header className="augment-header">
       <div>
         <h2 id="augment-title">{pending?(offer&&offer.boss?'보스 처치 보상':skillOnly?'시작 스킬 선택':'증강 선택'):'획득한 증강'}</h2>
@@ -538,7 +532,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
       const isHidden=id===rules.GAMBLER_HIDDEN_ID;
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
       const upgraded=offer.upgradedIndex===index;
-      return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}${id===requiredPick?' augment-choice-required':''}`} key={id} style={{'--augment-choice-index':index}}>
+      return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}${requiredPick?(id===requiredPick?' augment-choice-required':' augment-choice-dimmed'):''}`} key={id} style={{'--augment-choice-index':index}}>
         <AugmentCard augment={a} acquisition={offer.acquisitions?.[id]} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy||!canPick(id)} showTier={mixed||upgraded}
           selected={touchMode?pickIndex===index:undefined}
           onClick={touchMode?()=>setPickIndex(index):()=>choose(id)}
@@ -553,26 +547,12 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
       <button type="button" className="augment-confirm" disabled={busy||!picked}
         onClick={()=>choose(pickedId)}>{picked?`'${picked.name}' 선택`:'증강을 눌러 고르세요'}</button>
     </div>}
+    {tutorialGuide&&<div className="tutorial-guide">{tutorialGuide}</div>}
     {touchMode&&offerLegend}
     {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}/>}
     {!pending&&ownedAugments.length>0&&<AugmentIconLegend texts={[...new Set(ownedAugments)].map(id=>find(id)?.description)}/>}
     {!pending&&!ownedAugments.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}
   </section>
-  {guideOpen&&<div className="augment-overlay tutorial-guide-overlay">
-    <section ref={guide} tabIndex={-1} className="augment-panel tutorial-guide" role="dialog" aria-modal="true" aria-label="튜토리얼 안내"
-      onKeyDown={event=>{
-        if(event.key==='Tab'){
-          event.preventDefault();
-          if(document.activeElement===guide.current)guide.current.querySelector('button').focus();
-        }
-        if(event.key==='Escape')event.stopPropagation();
-      }}>
-      {tutorialGuide}
-      <div className="tutorial-complete-actions">
-        <button type="button" onClick={()=>setAcknowledgedGuide(owned.length)}>확인</button>
-      </div>
-    </section>
-  </div>}
   {skillTip&&!skillModal&&<div className={`augment-skill-tooltip${skillTip.above?' above':''}`} style={{left:skillTip.left,top:skillTip.top,'--tier-color':skillTip.color}} role="tooltip">
     <div className="augment-skill-popup-head">
       <span className="augment-skill-frame"><SkillIcon id={skillTip.def.id}/></span>

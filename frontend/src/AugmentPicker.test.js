@@ -124,7 +124,14 @@ test('lists augments and skill acquisitions in offer order and picks them by num
   });
   await armed();
   expect(screen.queryByTitle('재사용 대기시간 3초')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:'찌르기 설명 보기'}));
+  const skill=screen.getByRole('button',{name:'찌르기 설명 보기'});
+  fireEvent.mouseEnter(within(skill).getByText('찌르기 습득'));
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  fireEvent.mouseEnter(skill.querySelector('.augment-skill-frame'));
+  expect(screen.getByRole('tooltip')).toHaveClass('above');
+  fireEvent.mouseLeave(skill.querySelector('.augment-skill-frame'));
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  fireEvent.click(skill);
   const detail=within(screen.getByRole('dialog',{name:'찌르기'}));
   expect(detail.getByTitle('재사용 대기시간 3초')).toHaveTextContent('3초');
   expect(detail.getByTitle('지속시간 0.35초')).toHaveTextContent('0.35초');

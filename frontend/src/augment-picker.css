@@ -120,10 +120,11 @@
 }
 .augment-card-clickable:focus-visible, .augment-card-selected { outline:none; background-color:#24434e; --lo:color-mix(in srgb,var(--tier-color) 30%,#000); }
 .augment-card-clickable[aria-disabled="true"] { cursor:default; opacity:.6; }
-.augment-choice-required .augment-card {
-  outline:2px solid #d0e8af; outline-offset:3px; background:#244039;
-}
-.augment-choice-required .augment-card:focus-visible { outline-color:#ffd87a; }
+.augment-overlay.augment-overlay-tutorial { background:#050c12ee; }
+.augment-overlay-tutorial .augment-panel > :not(.augment-offer, .augment-confirm-bar, .tutorial-guide, .join-error) { opacity:.55; }
+.augment-overlay-tutorial .augment-choice-dimmed { opacity:.38; }
+.augment-overlay-tutorial .augment-choice-dimmed .augment-card[aria-disabled="true"] { opacity:1; }
+.augment-choice-required .augment-card:focus-visible { outline:2px solid #ffd87a; outline-offset:3px; }
 .augment-card-tier { font-size:12px; font-weight:700; color:var(--tier-color); text-align:center; }
 .augment-card-synergies { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; margin-left:auto; }
 .augment-synergy-badge { display:inline-flex; align-items:center; gap:5px; padding:2px 6px 2px 5px; font-size:12px; font-weight:700; line-height:1.1;

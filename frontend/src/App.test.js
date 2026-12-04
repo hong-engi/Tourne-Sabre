@@ -214,16 +214,15 @@ test('first entry teaches scripted picks and completes after the level-five demo
   await enterArena();
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
-  const guide = screen.getByRole('dialog', {name: '튜토리얼 안내'});
-  expect(guide).toContainElement(tutorial());
-  expect(screen.queryByRole('dialog', {name: '시작 스킬 선택'})).not.toBeInTheDocument();
-  expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
-  fireEvent.click(screen.getByRole('button', {name: '확인'}));
   const picker = screen.getByRole('dialog', {name: '시작 스킬 선택'});
+  expect(picker).toContainElement(tutorial());
+  expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
+  expect(picker.querySelector('.augment-offer').nextElementSibling).toContainElement(tutorial());
   expect(picker.querySelectorAll('.augment-card')).toHaveLength(3);
   expect(picker.querySelectorAll('.augment-card[aria-disabled="true"]')).toHaveLength(2);
   expect(picker.querySelector('.augment-choice-required')).toHaveTextContent('찌르기');
-  expect(screen.queryByRole('dialog', {name: '튜토리얼 안내'})).not.toBeInTheDocument();
+  expect(picker.querySelectorAll('.augment-choice-dimmed')).toHaveLength(2);
+  expect(screen.queryByRole('button', {name: '확인'})).not.toBeInTheDocument();
   expect(screen.queryByRole('button', {name: /다시 뽑기/})).not.toBeInTheDocument();
 
   const showRun = extra => act(() => global.mockHudStatus({augments: ['learn_thrust'], augmentMenuOpen: false, ...extra}));
