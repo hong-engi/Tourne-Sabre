@@ -18,9 +18,9 @@
   }
 
   const slowLayers = [
-    {offset: 0, spread: 1.2, color: '#2f6fb8', alpha: .1},
-    {offset: 0, spread: .8, color: '#6fc4f0', alpha: .2},
-    {offset: 0, spread: .18, color: '#d4f4ff', alpha: .6},
+    {offset: 0, spread: 1.2, color: '#b8862f', alpha: .1},
+    {offset: 0, spread: .8, color: '#f0c44f', alpha: .2},
+    {offset: 0, spread: .18, color: '#fff0b8', alpha: .6},
   ];
 
   function draw(ctx, points, time, x, y, width, palette) {

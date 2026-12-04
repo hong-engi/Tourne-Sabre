@@ -54,7 +54,7 @@ const GLYPHS = {
     line(ctx, -6, -4, -6, 0);
     line(ctx, -8, -2, -4, -2);
   }],
-  slow: ['#9ae1ff', (ctx, phase) => {
+  slow: ['#ffd34d', (ctx, phase) => {
     const y = Math.sin(phase / 210) * 1.6;
     for (let i = -1; i <= 1; i++) line(ctx, i * 6 - 2.5, y - 2, i * 6, y + 2, i * 6 + 2.5, y - 2);
   }],
@@ -113,7 +113,7 @@ const GLYPHS = {
 };
 
 const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
-// slow, root and frozen are drawn on the body and the ground around it, not as glyphs.
+// slow, root and frozen are drawn on the ground (root and frozen also on the body), not as glyphs.
 const FEET = ['exhaust', 'shrink'];
 const LEFT = ['overheat', 'bleed', 'poison'];
 const RIGHT = ['shock', 'stagger'];
@@ -175,7 +175,7 @@ function statusFlags(effects, now, {fieldSlow, ignoreSlow}) {
   return {slow, root, frozen};
 }
 
-// Ground layer under the body: frost patch, churned soil or a sheet of ice.
+// Ground layer under the body: a yellow slow ring, churned soil or a sheet of ice.
 export function drawGroundStatus(ctx, effects, now, time, reduced, {feet, radius, fieldSlow, ignoreSlow}) {
   if (!effects && !fieldSlow) return;
   const {slow, root, frozen} = statusFlags(effects, now, {fieldSlow, ignoreSlow});
@@ -183,34 +183,26 @@ export function drawGroundStatus(ctx, effects, now, time, reduced, {feet, radius
   const rx = radius * (frozen ? 1.25 : 1.1), ry = rx * .36;
   ctx.save();
   ctx.translate(0, feet);
-  if (slow || frozen) {
-    if (!reduced && slow) ctx.rotate(Math.sin(time / 1400) * .04);
-    patch(ctx, rx, ry, ICE_EDGE, frozen ? 'rgba(170,225,255,.5)' : 'rgba(140,205,255,.3)', frozen ? '#e6fbff' : '#a9e4ff');
-    ctx.strokeStyle = frozen ? 'rgba(255,255,255,.8)' : 'rgba(225,246,255,.6)'; ctx.lineWidth = 1;
+  if (frozen) {
+    patch(ctx, rx, ry, ICE_EDGE, 'rgba(170,225,255,.5)', '#e6fbff');
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1;
     line(ctx, -rx * .5, -ry * .1, -rx * .2, ry * .25, rx * .05, ry * .05);
     line(ctx, rx * .25, -ry * .35, rx * .45, ry * .1);
+  } else if (slow) {
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+    ctx.fillStyle = 'rgba(255,200,40,.26)'; ctx.fill();
+    ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 1.5; ctx.stroke();
+    // A ring that slowly contracts toward the feet reads as being dragged down.
+    const k = reduced ? .55 : 1 - (time / 1100) % 1;
+    ctx.globalAlpha *= reduced ? .7 : .25 + .6 * (1 - k);
+    ctx.beginPath(); ctx.ellipse(0, 0, rx * (.3 + .6 * k), ry * (.3 + .6 * k), 0, 0, TAU);
+    ctx.strokeStyle = '#ffe58a'; ctx.lineWidth = 1.2; ctx.stroke();
   } else {
     patch(ctx, rx, ry, ICE_EDGE.map(k => .9 + (k - .85) * .5), 'rgba(58,44,30,.45)', '#5c7d32');
     ctx.fillStyle = '#7a9a45';
     for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + .4; ctx.fillRect(Math.round(Math.cos(a) * rx * .75) - 1, Math.round(Math.sin(a) * ry * .75) - 1, 3, 2); }
   }
   ctx.restore();
-}
-
-function slowFront(ctx, phase, radius, feet) {
-  const rx = radius * 1.1, ry = rx * .36;
-  ctx.fillStyle = '#dff6ff'; ctx.strokeStyle = '#5fa8d8'; ctx.lineWidth = 1;
-  [[-.75, .55, 7], [-.3, .9, 10], [.25, .92, 8], [.7, .6, 6]].forEach(([fx, fy, h]) => {
-    const x = fx * rx, y = feet + fy * ry;
-    ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x, y - h); ctx.lineTo(x + 3, y); ctx.closePath(); ctx.fill(); ctx.stroke();
-  });
-  for (let i = 0; i < 4; i++) {
-    const c = (phase / 1300 + i / 4) % 1, x = Math.sin(i * 2.3 + phase / 600) * radius * .7, y = feet - c * radius * 1.8;
-    ctx.save(); ctx.globalAlpha *= Math.sin(c * Math.PI) * .9;
-    ctx.fillStyle = '#e8f9ff';
-    ctx.fillRect(Math.round(x - 2), Math.round(y), 5, 1); ctx.fillRect(Math.round(x), Math.round(y - 2), 1, 5);
-    ctx.restore();
-  }
 }
 
 function rootFront(ctx, phase, radius, feet) {
@@ -300,7 +292,6 @@ export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, 
   ctx.shadowBlur = 0;
   if (body.frozen) frozenFront(ctx, phase, radius, feet);
   else if (body.root) rootFront(ctx, phase, radius, feet);
-  else if (body.slow) slowFront(ctx, phase, radius, feet);
   if (has('burn') && !has('overheat')) drawBodyFlames(ctx, radius, time, reduced);
   row(LEFT, -side, 0, 0, 16);
   row(RIGHT, side, 0, 0, 16);
