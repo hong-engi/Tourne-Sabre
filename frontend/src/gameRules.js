@@ -223,7 +223,7 @@ const AUGMENTS = [
   {id:'wallBang',tree:'titan',name:'벽 꿍',tier:'silver',vals:{power:.4,minSpeed:60},description:'한 번의 밀치기로 적이 맵 경계나 검벽에 처음 부딪히면 {atk=40%} 피해를 추가로 입습니다.'},
   {id:'recycleShot',tree:'lance',name:'재활용 탄환',tier:'gold',vals:{count:3,spread:.5,power:.4,speed:620,flightMs:900,radius:9},description:'투사체를 쏘는 적을 처치하면 그 적이 쏘려던 방향으로 투사체 3발을 부채꼴로 쏩니다. 투사체마다 {atk=40%} 피해를 줍니다.'},
   {id:'emberSpread',tree:'storm',name:'불씨 전이',tier:'gold',vals:{power:.35,durationMs:3000},description:'불타는 적과 몸이 닿은 다른 적에게 불이 한 번 옮겨 붙습니다. 옮겨 붙은 불은 3초 동안 매초 원래 화상 피해의 35%를 주며 다시 번지지 않습니다.'},
-  {id:'sweepAll',tree:'storm',name:'일망타진',tier:'silver',vals:{targets:5,cooldownCut:.1},description:'모든 스킬의 {cd=-10%.}'},
+  {id:'sweepAll',tree:'storm',name:'일망타진',tier:'silver',vals:{targets:5,cooldownCut:.1},description:'스킬 한 번으로 서로 다른 적 5명 이상을 맞히면 그 스킬의 재사용 대기시간이 {cd=-10%} 줄어듭니다.'},
   {id:'endlessHunt',tree:'storm',name:'끝없는 사냥',tier:'gold',vals:{extendMs:200,maxMs:1500},description:'적을 처치할 때마다 지속 중인 스킬 효과의 남은 시간이 0.2초 늘어납니다. 스킬을 한 번 쓸 때마다 최대 1.5초까지 늘어납니다.'},
   {id:'endlessCombo',tree:'storm',name:'무한 콤보',tier:'gold',vals:{hits:30,gapMs:2000,power:2,length:460,width:70,rays:8},description:'검의 적중 사이 간격이 2초를 넘지 않은 채 30번 적중하면 사방으로 검기 파동을 쏴 {atk=200%} 피해를 줍니다.'},
   {id:'segmentCut',tree:'lance',name:'꼬리 자르기',tier:'silver',vals:{damage:.1},description:'지네처럼 마디로 이어진 적에게 주는 피해가 {damage=+10%} 늘어납니다.'},

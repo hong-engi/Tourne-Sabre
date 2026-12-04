@@ -119,9 +119,100 @@ const GLYPHS = {
 };
 
 const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
-const FEET = ['root', 'frozen', 'slow', 'exhaust', 'shrink'];
+// slow, root and frozen are drawn on the body and the ground around it, not as glyphs.
+const FEET = ['exhaust', 'shrink'];
 const LEFT = ['burn', 'overheat', 'bleed', 'poison'];
 const RIGHT = ['shock', 'stagger'];
+
+// Fixed jagged outline so an ice patch doesn't wobble frame to frame.
+const ICE_EDGE = [1, .82, .97, .74, 1.04, .86, .95, .7, 1.02, .8, .93, .78];
+
+function patch(ctx, rx, ry, edge, fill, stroke) {
+  ctx.beginPath();
+  for (let i = 0; i < edge.length; i++) {
+    const a = i * TAU / edge.length, k = edge[i];
+    const x = Math.cos(a) * rx * k, y = Math.sin(a) * ry * k;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+
+function statusFlags(effects, now, {fieldSlow, ignoreSlow}) {
+  const has = kind => effects?.[kind] > now;
+  const frozen = has('frozen'), root = has('root') && !frozen;
+  const slow = !frozen && !root && !ignoreSlow && (has('slow') || !!fieldSlow);
+  return {slow, root, frozen};
+}
+
+// Ground layer under the body: frost patch, churned soil or a sheet of ice.
+export function drawGroundStatus(ctx, effects, now, time, reduced, {feet, radius, fieldSlow, ignoreSlow}) {
+  if (!effects && !fieldSlow) return;
+  const {slow, root, frozen} = statusFlags(effects, now, {fieldSlow, ignoreSlow});
+  if (!slow && !root && !frozen) return;
+  const rx = radius * (frozen ? 1.25 : 1.1), ry = rx * .36;
+  ctx.save();
+  ctx.translate(0, feet);
+  if (slow || frozen) {
+    if (!reduced && slow) ctx.rotate(Math.sin(time / 1400) * .04);
+    patch(ctx, rx, ry, ICE_EDGE, frozen ? 'rgba(170,225,255,.5)' : 'rgba(140,205,255,.3)', frozen ? '#e6fbff' : '#a9e4ff');
+    ctx.strokeStyle = frozen ? 'rgba(255,255,255,.8)' : 'rgba(225,246,255,.6)'; ctx.lineWidth = 1;
+    line(ctx, -rx * .5, -ry * .1, -rx * .2, ry * .25, rx * .05, ry * .05);
+    line(ctx, rx * .25, -ry * .35, rx * .45, ry * .1);
+  } else {
+    patch(ctx, rx, ry, ICE_EDGE.map(k => .9 + (k - .85) * .5), 'rgba(58,44,30,.45)', '#5c7d32');
+    ctx.fillStyle = '#7a9a45';
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + .4; ctx.fillRect(Math.round(Math.cos(a) * rx * .75) - 1, Math.round(Math.sin(a) * ry * .75) - 1, 3, 2); }
+  }
+  ctx.restore();
+}
+
+function slowFront(ctx, phase, radius, feet) {
+  const rx = radius * 1.1, ry = rx * .36;
+  ctx.fillStyle = '#dff6ff'; ctx.strokeStyle = '#5fa8d8'; ctx.lineWidth = 1;
+  [[-.75, .55, 7], [-.3, .9, 10], [.25, .92, 8], [.7, .6, 6]].forEach(([fx, fy, h]) => {
+    const x = fx * rx, y = feet + fy * ry;
+    ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x, y - h); ctx.lineTo(x + 3, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+  for (let i = 0; i < 4; i++) {
+    const c = (phase / 1300 + i / 4) % 1, x = Math.sin(i * 2.3 + phase / 600) * radius * .7, y = feet - c * radius * 1.8;
+    ctx.save(); ctx.globalAlpha *= Math.sin(c * Math.PI) * .9;
+    ctx.fillStyle = '#e8f9ff';
+    ctx.fillRect(Math.round(x - 2), Math.round(y), 5, 1); ctx.fillRect(Math.round(x), Math.round(y - 2), 1, 5);
+    ctx.restore();
+  }
+}
+
+function rootFront(ctx, phase, radius, feet) {
+  const rx = radius * 1.1, ry = rx * .36, sway = Math.sin(phase / 500) * 1.5;
+  const vines = [[-.8, .3, -.15, .9], [-.35, .85, .3, 1.1], [.4, .8, -.25, 1], [.85, .25, .1, .75]];
+  vines.forEach(([fx, fy, toward, rise], i) => {
+    const x0 = fx * rx, y0 = feet + fy * ry, top = feet - radius * rise;
+    const cx = x0 * .2 + (i % 2 ? 1 : -1) * radius * .55 + sway, x1 = toward * radius + sway * .5;
+    for (const [w, color] of [[4, '#24361a'], [2.2, '#79a843']]) {
+      ctx.strokeStyle = color; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, (y0 + top) / 2, x1, top); ctx.stroke();
+    }
+    ctx.fillStyle = '#a6d462';
+    const lx = (x0 + 2 * cx + x1) / 4, ly = (y0 + top) / 2;
+    diamond(ctx, lx + (i % 2 ? 3 : -3), ly, 2.5, 2);
+  });
+}
+
+function frozenFront(ctx, phase, radius, feet) {
+  const shards = [[-.85, .7, 1.0], [-.45, .95, 1.45], [0, 1, 1.15], [.45, .95, 1.5], [.85, .7, .95]];
+  shards.forEach(([fx, fy, h]) => {
+    const x = fx * radius, y = feet + fy * radius * .3, top = y - radius * h, w = radius * .22;
+    ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x - w * .6, top + w); ctx.lineTo(x, top); ctx.lineTo(x + w * .7, top + w * 1.2); ctx.lineTo(x + w, y); ctx.closePath();
+    ctx.fillStyle = 'rgba(190,236,255,.45)'; ctx.fill();
+    ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 1.2; ctx.stroke();
+  });
+  const glint = (phase / 900) % 1;
+  ctx.save(); ctx.globalAlpha *= Math.sin(glint * Math.PI);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(-radius * .45) , Math.round(feet - radius * (.4 + glint)), 2, 2);
+  ctx.restore();
+}
 
 export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, side, fieldSlow, ignoreSlow, vulnerable}) {
   if (!effects && !fieldSlow && !vulnerable) return;
@@ -154,6 +245,12 @@ export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, 
   ctx.shadowBlur = 3;
   row(HEAD, 0, top, 22, 0);
   row(FEET, 0, feet, 20, 0);
+  const radius = Math.max(10, (side || 24) - 8);
+  const body = statusFlags(effects, now, {fieldSlow, ignoreSlow});
+  ctx.shadowBlur = 0;
+  if (body.frozen) frozenFront(ctx, phase, radius, feet);
+  else if (body.root) rootFront(ctx, phase, radius, feet);
+  else if (body.slow) slowFront(ctx, phase, radius, feet);
   row(LEFT, -side, 0, 0, 16);
   row(RIGHT, side, 0, 0, 16);
   ctx.restore();

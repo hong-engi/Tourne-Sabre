@@ -18,7 +18,7 @@ import {effectArt} from './effectArt';
 import {enemySheetArt} from './enemySheetArt';
 import {enemyWeaponArt} from './enemyWeaponArt';
 import {variantIconUrls} from './variantArt';
-import {drawDebuffEffects} from './debuffFx';
+import {drawDebuffEffects,drawGroundStatus} from './debuffFx';
 import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
 import knightUrl from './assets/pixel/knight.png';
@@ -1002,6 +1002,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   const poisoned=debuffs?.poison>statusTime||(!debuffs&&(p.poisonUntil>sNow||!!p.poisoned));
   const burning=debuffs?.burn>statusTime;
   const slowImmune=stealthed||ghost||(own&&(p.skills?.spellUntil?.ghost>time||p.skills?.synRunnersHighUntil>time));
+  drawGroundStatus(ctx,debuffs,statusTime,time,reduced,{feet:height/2-2,radius:width/2,fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune});
   if(stealthed)ctx.globalAlpha*=.42;
   else if(ghost)ctx.globalAlpha=.5;
   if(p.combatState?.top>0)skillZoneFx.topAura(ctx,p.r,p.combatState.top,p.sw_angle,reduced);
@@ -2133,6 +2134,15 @@ function drawVariantBack(ctx,e,time,reduced){
     }
   }
 }
+// Two faint copies drift apart and snap back behind the split variant's body, like cells dividing.
+function drawSplitHalves(ctx,e,key,x,y,w,h,frame,frames,time,reduced){
+  const pulse=reduced?.4:Math.pow(Math.max(0,Math.sin(time/420+variantSeed(e))),2);
+  const gap=e.r*(.12+.32*pulse);
+  ctx.save();ctx.globalAlpha*=.22+.25*pulse;
+  spriteSilhouette(ctx,key,x-gap,y,w,h,'#9fd0ff',frame,frames);
+  spriteSilhouette(ctx,key,x+gap,y,w,h,'#c9e6ff',frame,frames);
+  ctx.restore();
+}
 function drawSwiftGhosts(ctx,e,key,x,y,w,h,frame,frames,reduced){
   const sp=Math.hypot(e.vx||0,e.vy||0);
   if(reduced||sp<30||!variantOuter||!ctx.getTransform)return;
@@ -2197,13 +2207,22 @@ function drawVariantFront(ctx,e,drawn,time,reduced){
       break;
     }
     case 'split': {
-      ctx.save();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.6;ctx.lineJoin='miter';
-      ctx.shadowColor='#ffffff';ctx.shadowBlur=reduced?0:4+2*Math.sin(time/200);
-      for(let k=0;k<3;k++){
-        const a=seed*.7+k*2.1;
-        ctx.beginPath();ctx.moveTo(0,0);
-        for(let j=1;j<=3;j++){const d=r*.28*j,w=(j%2?1:-1)*.35;ctx.lineTo(Math.cos(a+w)*d,Math.sin(a+w)*d);}
-        ctx.stroke();
+      // A glowing seam down the body: the enemy reads as already starting to divide.
+      const open=reduced?.5:.5+.5*Math.sin(time/260+seed);
+      const pts=[];
+      for(let k=0;k<=6;k++){const t=k/6;pts.push([((k%2?1:-1)*(1.5+open*1.5))+Math.sin(seed+k)*1.2,-r*.85+t*r*1.55]);}
+      ctx.save();ctx.lineJoin='miter';ctx.lineCap='square';
+      ctx.strokeStyle='#1d2c3d';ctx.lineWidth=4;
+      ctx.beginPath();pts.forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.stroke();
+      ctx.strokeStyle='#bfe3ff';ctx.lineWidth=1.6+open;
+      ctx.shadowColor='#8fd0ff';ctx.shadowBlur=reduced?0:3+4*open;
+      ctx.beginPath();pts.forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.stroke();
+      ctx.shadowBlur=0;
+      for(let k=0;k<(reduced?1:3);k++){
+        const c=reduced?.5:(time/700+k/3+seed*.01)%1,side=k%2?1:-1;
+        ctx.save();ctx.globalAlpha*=Math.sin(c*Math.PI)*.9;
+        pixel(ctx,side*(3+c*r*.45),-r*.5+k*r*.45,2,'#e8f6ff');
+        ctx.restore();
       }
       ctx.restore();
       break;
@@ -2361,6 +2380,11 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   if(e.shadow&&!e.noShadow){
     ctx.save();ctx.fillStyle='#101219b8';ctx.beginPath();
     ctx.ellipse(x,y+e.r*.68,e.r*.82,e.r*.31,0,0,TAU);ctx.fill();ctx.restore();
+  }
+  if(e.debuffs){
+    ctx.save();ctx.translate(x,y);
+    drawGroundStatus(ctx,e.debuffs,debuffNow,time,reduced,{feet:Math.min(e.r+6,enemySpriteExtent(art,e.r)*.75+5),radius:Math.max(10,Math.min(enemySpriteExtent(art,e.r)*.82+8,58)-8)});
+    ctx.restore();
   }
   if(e.tier==='boss'&&e.armor>1){
     ctx.save();
@@ -2671,6 +2695,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       const bodyX=-drawn-(key==='duelist'?drawn*.22:0);
       if(burning)neonBody(ctx,key,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced,frame,frames);
       if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,reduced);
+      if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
       sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
     }
     if(e.type==='leech'&&(e.lunging||e.phase==='lunge')){

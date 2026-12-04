@@ -360,6 +360,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const currentVariant=variantOf(variant);
   const noted=Object.entries(notes);
 
+  const stepRef=useRef(null);
   useEffect(()=>{
     const onKey=e=>{
       if(section!=='enemy')return;
@@ -372,7 +373,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         const next=(e.metaKey&&(e.key==='ArrowRight'||e.key==='ArrowDown'))||(!effectivePlayable&&!e.metaKey&&e.key==='ArrowRight');
         if(prev||next){
           if(!isComposingKey(e))e.preventDefault();
-          if(filter==='variant')commitThen(e.target,()=>stepSelected(next?1:-1),e);
+          if(filter==='variant')commitThen(e.target,()=>stepRef.current(next?1:-1),e);
           else{
           const idx=shown.findIndex(t=>t.type===selected);
           if(idx>=0){const to=shown[(idx+(next?1:-1)+shown.length)%shown.length].type;commitThen(e.target,()=>setSelected(to),e);}
@@ -432,7 +433,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     return fetch(`${API}/reset/${type}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:LAB_SESSION,variant})});
   };
 
-  const stepSelected=delta=>{
+  const stepSelected=stepRef.current=delta=>{
     if(filter==='variant'){
       const i=Math.max(0,VARIANTS.findIndex(v=>v.id===variant));
       openVariant(VARIANTS[(i+delta+VARIANTS.length)%VARIANTS.length]);
