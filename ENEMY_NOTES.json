@@ -1,14 +1,4 @@
 {
-  "clockhand": {
-    "text": "너 검 왜 추가 안됐어\n",
-    "status": "note",
-    "updatedAt": "2026-12-03T12:38:42.160Z"
-  },
-  "pendulum": {
-    "text": "얘는 도끼 만들어야할 듯",
-    "status": "note",
-    "updatedAt": "2026-12-03T12:34:59.853Z"
-  },
   "spinner": {
     "text": "회전 검사가 나를 피격할 때마다 툴팁이 복사가 되는데 이거 무슨 버그냐?\n",
     "status": "note",
