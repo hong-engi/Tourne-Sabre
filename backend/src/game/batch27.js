@@ -51,7 +51,7 @@ const methods={
       const reach=def('dash').distance*mod.momentum;
       if (own.comboThrustDash) {
         const v=V.comboThrustDash;
-        add('comboThrustDash',{shape:'line',at:'point',off:reach,len:Math.round(v.len*mod.reach),w:v.width,delay:def('dash').duration,power:v.power*mod.pierce,status:{stun:v.stunMs},tag:'comboThrust'},{followOwner:true});
+        add('comboThrustDash',{shape:'line',at:'point',off:reach,len:Math.round(v.len*mod.reach),w:v.width,delay:def('dash').duration,last:350,power:v.power*mod.pierce,status:{stun:v.stunMs},tag:'comboThrust'},{followOwner:true});
       }
       if (own.comboIaidoDash) {
         const v=V.comboIaidoDash;
@@ -62,7 +62,7 @@ const methods={
       const v=V.comboThrustBoomerang;
       (sk.later||(sk.later=[])).push({at:now+def('boomerang').duration,run:t=>{
         const p=this.playerInfo.get(ctx.id)||ctx.player;
-        if (p.hp>0) this.addZone(Object.assign({},ctx,{now:t,pos:{x:p.x,y:p.y}}),'comboThrustBoomerang',{shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'comboBoomBlade'},{aug:true});
+        if (p.hp>0) this.addZone(Object.assign({},ctx,{now:t,pos:{x:p.x,y:p.y}}),'comboThrustBoomerang',{shape:'line',at:'self',len:v.len,w:v.width,last:350,power:v.power,tag:'comboBoomBlade'},{aug:true});
       }});
     }
     if (skill==='crossScar'&&own.comboCrossNeedle&&!own.crossNeedleBurst) {

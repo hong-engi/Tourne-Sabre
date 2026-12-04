@@ -11,7 +11,7 @@
       'fireworkBlade','xpBomb','catPunch','sonicBlast','ghostSlam','igniteFusion','dawnForge','elementalist',
       'highwayDash','tauntFlag','rainbowKing','doom','heatLeft','blinkPinball',
       'bladeFall','bombMania','meteorFall','meteorStep','meteorSlam','fallingSlamBlades','heavenSmite','anvilDrop','ufoAbduct','wormMarch',
-      'energyRelease','waveShot','mirrorShard','elasticArm','laserPointer','discoBall','chaosConcert','endlessCombo',
+      'energyRelease','waveShot','mirrorShard','laserPointer','discoBall','chaosConcert','endlessCombo',
       'rearGuard','lightTrail','dashFlame','mirrorGiant','spaceSlash','ghostFleet','dragonBreath','voidSlash','clockHands',
       'clockSaw','bladeShards','giantShatter','boomerangSplit','bombCourier','wispEscort','magicalGirl','giantBoulder','runawayTrain',
       'bladeRing','dimShield','gravityFlip','portal','levelShock','iceSlide','treasureMap',
@@ -260,8 +260,9 @@
     emergencyBrake:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'},
     overflowingCup:{key:'bombExplosion',filter:'hue-rotate(-25deg) saturate(1.6) brightness(.9)'},
     titanSteps:{key:'gatekeeperSlam'},cannonCorpse:{key:'bombExplosion'}};
-  const SLASH_LINES=new Set(['eraOfIaido','mountainSplitter','reverseRewind','tipMastery','piercingExecute']);
-  const THROWN_LINES={rethrust:'thrust',thousandSpears:'thrust',centrifugalThrow:'sabre'};
+  const SLASH_LINES=new Set(['eraOfIaido','mountainSplitter','reverseRewind','tipMastery']);
+  const THROWN_LINES={rethrust:'thrust',thousandSpears:'thrust',piercingExecute:'thrust',infiniteThrust:'thrust',combo5:'thrust',
+    comboThrustDash:'thrust',comboThrustBoomerang:'thrust',elasticArm:'thrust',centrifugalThrow:'sabre'};
   const REUSE_ZONES=new Set(['eraOfTurret','eraOfBoomerang','eraOfSaw','unlimitedBladeWorks','eyeOfTyphoon','cycloneTail','earthPlant',
     'windPath',].concat(Object.keys(BOOM_ART),Array.from(SLASH_LINES),Object.keys(THROWN_LINES)));
   function drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint){
@@ -279,18 +280,19 @@
         ctx.fillStyle=ink(.1*fade);ctx.fillRect(0,-w/2,len,w);
         line(ctx,0,0,len,0,ink(.3),Math.max(3,w*.5*fade));
         line(ctx,0,0,len,0,'rgba(240,252,255,.95)',Math.max(2,w*.12*fade));
-        paintArt?.(ctx,'crescent',travel,0,Math.min(90,w*1.6),Math.PI/2,fade);
+        const arcW=Math.min(90,w*1.6);
+        paintArt?.(ctx,'crescent',travel,0,arcW,Math.PI/2,fade,0,1,arcW*.42);
         if(skill==='reverseRewind')paintFx?.(ctx,'blinkRift',len,0,Math.min(70,w*1.4),t.active,{left:z.left,reduced});
-        if(skill==='piercingExecute')paintFx?.(ctx,'executionCross',0,0,Math.min(80,w*1.6),t.active,{left:z.left,reduced});
       }else if(THROWN_LINES[skill]==='thrust'){
-        const out=reduced?1:clamp(t.active/120),tip=len*(1-(1-out)*(1-out)),bladeLen=96,bladeW=32;
+        const out=reduced?1:clamp(t.active/120),tip=len*(1-(1-out)*(1-out)),bladeLen=96,bladeW=35;
         line(ctx,0,0,tip,0,ink(.35*fade),Math.max(4,w*.45));
         line(ctx,Math.max(0,tip-bladeLen*1.6),0,tip,0,'rgba(240,252,255,.9)',3);
         if(!paintArt?.(ctx,'sabre',tip-bladeLen/2,0,bladeW,Math.PI/2,1,0,1,bladeLen))
           sword(ctx,tip-bladeLen,0,Math.PI/2,bladeLen,ink(.95));
+        if(skill==='piercingExecute')paintFx?.(ctx,'executionCross',0,0,Math.min(80,w*1.6),t.active,{left:z.left,reduced});
       }else if(THROWN_LINES[skill]){
         line(ctx,Math.max(0,travel-120),0,travel,0,ink(.4*fade),3);
-        if(!paintArt?.(ctx,THROWN_LINES[skill],travel,0,20,Math.PI/2,1,0,1,60))
+        if(!paintArt?.(ctx,THROWN_LINES[skill],travel,0,22,Math.PI/2,1,0,1,60))
           sword(ctx,Math.max(0,travel-60),0,Math.PI/2,60,ink(.95));
       }else{
         ctx.fillStyle=ink(.08*fade);ctx.fillRect(0,-w/2,len,w);
@@ -307,13 +309,14 @@
       arc(ctx,r,0,TAU,ink(.2),1);
       if(skill==='eraOfTurret'){
         paintArt?.(ctx,'turretBase',0,0,40,0,1);
-        paintArt?.(ctx,'sabre',0,0,34,spin/90,1);
+        paintArt?.(ctx,'sabre',0,0,14,spin/90,1,0,1,40);
       }else if(skill==='eraOfBoomerang'){
-        if(!paintArt?.(ctx,'sabre',0,0,Math.max(26,r*.9),spin/45,1))arc(ctx,r*.6,0,TAU,ink(.8),3);
+        const bladeH=Math.max(30,r*.9);
+        if(!paintArt?.(ctx,'sabre',0,0,bladeH*.36,spin/45,1,0,1,bladeH))arc(ctx,r*.6,0,TAU,ink(.8),3);
       }else if(skill==='eraOfSaw'){
         paintFx?.(ctx,'playerSaw',0,0,r*2,0,{angle:spin/70});
       }else if(skill==='unlimitedBladeWorks'){
-        if(z.moving)paintArt?.(ctx,'sabre',0,0,40,(z.angle||0)+Math.PI/2,1);
+        if(z.moving)paintArt?.(ctx,'sabre',0,0,17,(z.angle||0)+Math.PI/2,1,0,1,48);
         else paintFx?.(ctx,'giantSwordShards',0,0,r*3,z.impactAge??t.active,{reduced});
       }else if(skill==='eyeOfTyphoon'||skill==='cycloneTail'){
         paintFx?.(ctx,'bladeTempest',0,0,r*2,t.active,{reduced});
@@ -331,6 +334,7 @@
     if(ALIAS[skill])return draw(ctx,Object.assign({},z,{skill:ALIAS[skill]}),{tint,reduced,paintGhost,paintArt,paintFx});
     if(!warning&&REUSE_ZONES.has(skill)&&drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint))return true;
     if(skill==='dashSquad'){
+    if(warning&&THROWN_LINES[skill]==='thrust')return true;
       const run=260,fade=t.active>run?1-(t.active-run)/240:1;
       if(warning||fade<=0)return true;
       const len=z.length||320,w=z.width||90,a=z.angle||0,p=Math.min(1,t.active/run),x=len*(1-(1-p)**2);
@@ -513,7 +517,7 @@
       arc(ctx,r,0,TAU,ink(z.tag==='needleDownpour'?.4*t.fade:.55),1.5);
       ctx.restore();return true;
     }
-    const burst=BURST_ART[skill],reaction=REACTION_GROUP[skill];
+    const burst=BURST_ART[skill]||BURST_ART[z.tag],reaction=REACTION_GROUP[skill];
     if((burst||reaction!=null)&&paintFx?.(ctx,burst||'elementalReaction',0,0,r*2,t.active,{left:z.left,group:reaction,reduced})){
       arc(ctx,r,0,TAU,ink(.45),1.5);
       ctx.restore();return true;
@@ -604,10 +608,6 @@
         for(let i=1;i<=3;i++){
           const px=len*i/4;ctx.beginPath();ctx.arc(px,0,3,0,TAU);ctx.fillStyle='rgba(255,255,255,.9)';ctx.fill();
         }
-      }else if(skill==='elasticArm'){
-        line(ctx,0,0,travel,0,ink(.75*fade),Math.max(3,w*.24));
-        ctx.beginPath();ctx.arc(travel,0,Math.max(6,w*.45),0,TAU);ctx.fillStyle=ink(.55*fade);ctx.fill();
-        ctx.strokeStyle='rgba(235,255,255,.9)';ctx.lineWidth=2;ctx.stroke();
       }else if(skill==='waveShot'||skill==='chaosConcert'){
         const head=reduced?len*.65:len*clamp(t.active/210);
         ctx.fillStyle=ink(.08*fade);ctx.fillRect(0,-w/2,len,w);
@@ -701,7 +701,7 @@
         const a=i*2.39996,d=r*Math.sqrt((i+.5)/11)*.85,x=Math.cos(a)*d,y=Math.sin(a)*d;
         const phase=reduced?.8:((t.active+i*71)%500)/500,drop=(1-phase)*75;
         ctx.save();ctx.globalAlpha*=Math.sin(Math.PI*phase);
-        if(!paintArt?.(ctx,'sabre',x,y-drop,38,Math.PI,.9))sword(ctx,x,y-drop,Math.PI,38,ink(.9));
+        if(!paintArt?.(ctx,'sabre',x,y-drop,14,Math.PI,.9,0,1,38))sword(ctx,x,y-drop,Math.PI,38,ink(.9));
         ctx.translate(x,y);ctx.scale(1,.35);arc(ctx,5+phase*13,0,TAU,ink(.5),2);ctx.restore();
       }
     }else if((skill==='gravityWell'||skill==='turretWell')&&z.tag!=='wellEnd'){

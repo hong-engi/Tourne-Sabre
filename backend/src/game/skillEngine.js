@@ -1145,7 +1145,7 @@ const methods={
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,now+def(skill).dashInvulnerabilityMs));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,now+def(skill).dashInvulnerabilityMs);
       const land=f({shape:'circle',at:'self',r:def(skill).landingRadius,power:def(skill).landingPower,push:def(skill).landingPush,tag:'eyeLand'});
       if (land) {land.pushOut=true;if (own.snowRaid) land.lostScale=V.snowRaid.damage;}
-      if (own.combo5) this.addZone(ctx,'combo5',{shape:'line',at:'self',len:Math.round(V.combo5.len*mod.reach),w:V.combo5.width,power:V.combo5.power,tag:'combo5'},{aug:true});
+      if (own.combo5) this.addZone(ctx,'combo5',{shape:'line',at:'self',len:Math.round(V.combo5.len*mod.reach),w:V.combo5.width,last:350,power:V.combo5.power,tag:'combo5'},{aug:true});
       if (own.xD05) f({shape:'line',at:'origin',len:Math.max(10,near(ctx.origin,ctx.pos)),w:V.xD05.width,ticks:V.xD05.ticks,every:V.xD05.intervalMs,power:0,status:{slow:[V.xD05.slow,V.xD05.slowMs]},last:V.xD05.durationMs,tag:'snowPath'});
     }
     // 자력 도약: one leap onto the standing turret, landing with a shove.
@@ -3130,7 +3130,7 @@ const methods={
       if (!t) {sk.icd.elasticArm=0;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.addZone(ctx,'elasticArm',{shape:'line',at:'self',len:Math.min(v.range,d+t.r),w:v.width,power:v.power,once:true,tag:'elastic'});
+      this.addZone(ctx,'elasticArm',{shape:'line',at:'self',len:Math.min(v.range,d+t.r),w:v.width,last:350,power:v.power,once:true,tag:'elastic'});
     });
     if (own.laserPointer) timed('laserPointer',V.laserPointer.intervalMs,ctx=>{
       const v=V.laserPointer,a=p.sw_angle;
