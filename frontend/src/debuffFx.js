@@ -202,11 +202,33 @@ function rootFront(ctx, phase, radius, feet) {
 
 function frozenFront(ctx, phase, radius, feet) {
   const shards = [[-.85, .7, 1.0], [-.45, .95, 1.45], [0, 1, 1.15], [.45, .95, 1.5], [.85, .7, .95]];
+  // One block of ice: a shell runs from pillar tip to pillar tip with shallow notches between them.
+  const tip = ([fx, fy, h]) => [fx * radius, feet + fy * radius * .3 - radius * h];
+  ctx.beginPath();
+  ctx.moveTo(-radius * 1.12, feet + radius * .2);
+  ctx.lineTo(-radius * 1.05, feet - radius * .55);
+  shards.forEach((shard, i) => {
+    const [x, y] = tip(shard);
+    ctx.lineTo(x, y);
+    const next = shards[i + 1];
+    if (next) {
+      const [nx, ny] = tip(next);
+      ctx.lineTo((x + nx) / 2, Math.max(y, ny) + radius * .28);
+    }
+  });
+  ctx.lineTo(radius * 1.05, feet - radius * .5);
+  ctx.lineTo(radius * 1.12, feet + radius * .2);
+  ctx.quadraticCurveTo(0, feet + radius * .55, -radius * 1.12, feet + radius * .2);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(160,220,255,.34)'; ctx.fill();
+  ctx.strokeStyle = '#d9f6ff'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1;
+  line(ctx, -radius * .95, feet - radius * .1, -radius * .3, feet + radius * .05, radius * .4, feet - radius * .02, radius * .95, feet - radius * .15);
   shards.forEach(([fx, fy, h]) => {
     const x = fx * radius, y = feet + fy * radius * .3, top = y - radius * h, w = radius * .22;
     ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x - w * .6, top + w); ctx.lineTo(x, top); ctx.lineTo(x + w * .7, top + w * 1.2); ctx.lineTo(x + w, y); ctx.closePath();
-    ctx.fillStyle = 'rgba(190,236,255,.45)'; ctx.fill();
-    ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = 'rgba(200,240,255,.4)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(240,252,255,.75)'; ctx.lineWidth = 1; ctx.stroke();
   });
   const glint = (phase / 900) % 1;
   ctx.save(); ctx.globalAlpha *= Math.sin(glint * Math.PI);
