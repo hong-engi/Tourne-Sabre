@@ -28,7 +28,7 @@ class PlayLogger {
     });
   }
   start(player,now=Date.now()) {
-    if (!this.enabled || !player) return null;
+    if (!this.enabled || !player || player.tutorial) return null;
     const id=String(player._id??player.id);
     if (this.sessions.has(id)) return this.sessions.get(id);
     const s={id,name:player.name||'',mode:player.mode==='pvp'?'pvp':'pve',easy:!!player.easy,visitedPvp:player.mode==='pvp',bosses:0,startedAt:now,lastSample:now,loadout:player.loadout||[],spells:player.spells||[],
@@ -63,6 +63,7 @@ class PlayLogger {
     if (!this.enabled) return;
     const threat=arena.threat(now);
     for (const p of players) {
+      if (p.tutorial) continue;
       const s=this.get(p._id)||this.start(p,now);
       if (!s) continue;
       s.window.minHp=Math.min(s.window.minHp,p.hp);

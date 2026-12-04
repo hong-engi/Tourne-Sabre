@@ -1,27 +1,33 @@
 import React from 'react';
 import {render, screen, fireEvent} from '@testing-library/react';
-import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
+import ControlsTutorial, {TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 
 beforeEach(() => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   window.localStorage.clear();
 });
 
-test('explains keyboard movement and how to cast spells after the first augment', () => {
-  const onClose = jest.fn();
-  const {rerender} = render(<ControlsTutorial step="move" onClose={onClose}/>);
+test('explains keyboard movement and how to cast Ignite after obtaining it', () => {
+  const {rerender} = render(<ControlsTutorial step="move" picks={1}/>);
   expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent('방향키로 이동하세요.');
-  rerender(<ControlsTutorial step="complete" onClose={onClose}/>);
-  expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent('획득한 주문은 D·F 키로 시전해요.');
-  fireEvent.click(screen.getByRole('button', {name: '닫기'}));
-  expect(onClose).toHaveBeenCalledTimes(1);
+  rerender(<ControlsTutorial step="practice" picks={3}/>);
+  expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent('D 키를 눌러 점화를 시전하세요.');
+});
+
+test('explains unranked continuation and offers a fresh start', () => {
+  const onChoose = jest.fn();
+  render(<TutorialComplete onChoose={onChoose}/>);
+  expect(screen.getByRole('dialog')).toHaveTextContent('순위표와 플레이 기록에 반영되지 않습니다.');
+  fireEvent.click(screen.getByRole('button', {name: '이어서 플레이'}));
+  fireEvent.click(screen.getByRole('button', {name: '처음부터 다시 시작'}));
+  expect(onChoose.mock.calls).toEqual([[false], [true]]);
 });
 
 test.each([
   ['joystick', '왼쪽 조이스틱을 끌어 움직이세요.'],
   ['follow', '화면을 누르면 그쪽으로 이동해요.'],
 ])('shows the %s touch movement instruction', (touchMoveMode, copy) => {
-  render(<ControlsTutorial step="move" touch touchMoveMode={touchMoveMode} spellAuto onClose={jest.fn()}/>);
+  render(<ControlsTutorial step="move" picks={1} touch touchMoveMode={touchMoveMode}/>);
   expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent(copy);
 });
 

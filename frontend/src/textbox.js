@@ -54,7 +54,7 @@ function playClash(button, spark) {
   ], {duration: 200, delay, easing: 'linear'});
 }
 
-export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
+export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial}) {
   const [name, setName] = useState('');
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
@@ -76,10 +76,12 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
       }
       await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
       setLoading(true);
-      const runId = await makePlayer(name.trim() || randomNickname(), easy);
+      const nameToUse = name.trim() || randomNickname();
+      const tutorial = requestedTutorial || firstTutorial;
+      const runId = tutorial ? await makePlayer(nameToUse, easy, true) : await makePlayer(nameToUse, easy);
       setJoining(null);
       setLoading(false);
-      onJoin(runId, requestedTutorial);
+      onJoin(runId, tutorial);
     } catch (err) {
       setError('The arena is unavailable. Please try again.');
       setJoining(null);

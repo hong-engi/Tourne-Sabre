@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,finishTutorial,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import GrantNotice from './GrantNotice';
 import PauseMenu from './PauseMenu';
@@ -13,7 +13,7 @@ import Minimap from './Minimap';
 import SettingsMenu, {ModeRecommendation} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
-import ControlsTutorial, {getTutorialStep, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
+import ControlsTutorial, {getTutorialStep, TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox, loadEasy, saveEasy} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
@@ -27,7 +27,6 @@ const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 
 const FIRST_RUN_KEY = 'tourne-sabre-first-run';
 const QUICK_DEATH_SECONDS = 60;
-const TUTORIAL_COMPLETE_MS = 10000;
 
 function readFirstRun() {
   try { return window.localStorage.getItem(FIRST_RUN_KEY); } catch { return null; }
@@ -108,6 +107,8 @@ export default function App() {
   const [hasSeenTutorial, setHasSeenTutorial] = useState(tutorialSeen);
   const [runTutorial, setRunTutorial] = useState(false);
   const [hud, setHud] = useState(null);
+  const [tutorialBusy, setTutorialBusy] = useState(false);
+  const [tutorialError, setTutorialError] = useState('');
   const [connected, setConnected] = useState(false);
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
@@ -169,8 +170,10 @@ export default function App() {
     if (grantShown && !hud?.manualPaused && !hud?.augmentMenuOpen) { grantPausedRef.current = true; setManualPause(true); }
     else if (!grantShown && grantPausedRef.current) { grantPausedRef.current = false; setManualPause(false); }
   }, [grantShown, hud?.manualPaused, hud?.augmentMenuOpen]);
-  const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun;
-  const menuBlocked = pauseMenuOpen || !!memo;
+  const tutorialStep = active && runTutorial ? getTutorialStep(hud) : null;
+  const tutorialComplete = tutorialStep === 'complete';
+  const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun || tutorialComplete;
+  const menuBlocked = pauseMenuOpen || !!memo || tutorialComplete;
   const pauseDisabled = menuBlocked || augmentOpen;
 
   const openMemo = useCallback(listen => {
@@ -206,21 +209,28 @@ export default function App() {
     if (typeof quitRun === 'function') quitRun();
   }, []);
 
-  const tutorialStep = active && runTutorial ? getTutorialStep(hud) : null;
   const rememberTutorial = useCallback(() => {
     markTutorialSeen();
     setHasSeenTutorial(true);
   }, []);
-  const closeTutorial = useCallback(() => {
-    rememberTutorial();
-    setRunTutorial(false);
-  }, [rememberTutorial]);
   useEffect(() => {
-    if (tutorialStep !== 'complete') return;
-    rememberTutorial();
-    const timer = window.setTimeout(() => setRunTutorial(false), TUTORIAL_COMPLETE_MS);
-    return () => window.clearTimeout(timer);
-  }, [tutorialStep, rememberTutorial]);
+    if (tutorialComplete) rememberTutorial();
+  }, [tutorialComplete, rememberTutorial]);
+
+  const chooseAfterTutorial = async restart => {
+    if (tutorialBusy) return;
+    setTutorialBusy(true);
+    setTutorialError('');
+    try {
+      await finishTutorial(restart);
+      setRunTutorial(false);
+      if (restart) setHud(null);
+    } catch {
+      setTutorialError('서버와 연결하지 못했습니다. 다시 시도해 주세요.');
+    } finally {
+      setTutorialBusy(false);
+    }
+  };
   const onJoystickMove = useCallback((x, y) => setJoystickMove(x, y), []);
 
   useEffect(() => {
@@ -252,7 +262,8 @@ export default function App() {
       try { window.localStorage.setItem(FIRST_RUN_KEY, firstId); } catch { /* private mode */ }
     }
     setDismissed([]);
-    setRunTutorial(requestedTutorial || !hasSeenTutorial);
+    setRunTutorial(!!requestedTutorial);
+    setTutorialError('');
     setActive(true);
     setLastRun(null);
     setScoreboardOpen(false);
@@ -263,9 +274,10 @@ export default function App() {
     <img className="pixel-sprite" src={sabreSprite} alt=""/>
   </span>;
 
-  const tutorialInPicker = tutorialStep === 'starter' || tutorialStep === 'augment';
+  const tutorialInPicker = tutorialStep === 'pick';
   const tutorial = tutorialStep && !menuBlocked && !grantShown
-    ? <ControlsTutorial step={tutorialStep} touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={spellAuto} onClose={closeTutorial}/>
+    ? <ControlsTutorial step={tutorialStep} picks={hud.augments?.length || 0} cast={hud.tutorialCast} revived={hud.tutorialRevived}
+        touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={!!autoCast.KeyD}/>
     : null;
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
@@ -282,7 +294,7 @@ export default function App() {
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
-      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} onJoin={joinRun}/>
+      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}/>
     </section>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
@@ -316,6 +328,7 @@ export default function App() {
     {active && hud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill}/>}
     {active && hud && <div className="combat-hud">
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill}/>}
+      {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
       <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
         {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
@@ -335,6 +348,7 @@ export default function App() {
     {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}>
       {tutorialInPicker && tutorial}
     </AugmentPicker>}
+    {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} busy={tutorialBusy} error={tutorialError}/>}
     {active && hud && pauseMenuOpen && (
       <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}

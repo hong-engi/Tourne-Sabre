@@ -164,20 +164,25 @@ h1 em { font-style: normal; }
 .join-form .tutorial-entry-button:hover:enabled { background: #23404b; }
 
 .run-tutorial {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px;
   padding: 8px 12px; background: #101d23f5; border-left: 3px solid #b7d993;
   color: #e8f0e0; font: 12px/1.5 var(--font-pixel); text-align: left;
 }
 .run-tutorial-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #d0e8af; }
 .run-tutorial-progress { color: #b7d993; font-variant-numeric: tabular-nums; }
 .run-tutorial p { margin: 4px 0 0; overflow-wrap: anywhere; }
-.run-tutorial button {
+.tutorial-tiers { display: grid; gap: 3px; margin: 8px 0; }
+.tutorial-tiers div { display: grid; grid-template-columns: 4em 1fr; gap: 6px; }
+.tutorial-tiers dd { margin: 0; }
+.tutorial-complete-overlay .tutorial-complete { width: min(100%, 480px); }
+.tutorial-complete h2 { margin: 0; color: #d0e8af; }
+.tutorial-complete p { line-height: 1.55; }
+.tutorial-complete-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tutorial-complete-actions button {
   padding: 4px 8px; border: 1px solid #638376; background: #172b33; min-height: 36px;
   color: #e8f0e0; font: inherit; white-space: nowrap; cursor: pointer; touch-action: manipulation;
-  pointer-events: auto;
 }
-.run-tutorial button:hover { background: #23404b; }
-.run-tutorial button:focus-visible { outline: 2px solid #ffd87a; outline-offset: 2px; }
+.tutorial-complete-actions button:hover:enabled { background: #23404b; }
+.tutorial-complete-actions button:focus-visible { outline: 2px solid #ffd87a; outline-offset: 2px; }
 
 .run-tutorial-in-arena {
   position: absolute; z-index: 7; left: 50%; transform: translateX(-50%);
@@ -187,7 +192,7 @@ h1 em { font-style: normal; }
   pointer-events: none;
 }
 .run-tutorial-in-picker { flex: none; margin: 0 0 8px; }
-.touch-ui .run-tutorial button { min-height: 44px; }
+.touch-ui .tutorial-complete-actions button { min-height: 44px; }
 .touch-ui .run-tutorial-in-arena {
   top: calc(124px + env(safe-area-inset-top));
   width: min(376px, calc(100% - 40px - env(safe-area-inset-left) - env(safe-area-inset-right)));

@@ -72,6 +72,7 @@ router.post('/player/:id/debug/boss', (req, res) => {
   const p = playerdb.get(req.params.id);
   if (!p || p.hp <= 0) return res.status(404).json({ error: '플레이 중이 아닙니다' });
   if (p.mode === 'pvp') return res.status(400).json({ error: 'PvE에서만 쓸 수 있습니다' });
+  if (p.tutorial && !p.tutorialFinished) return res.status(400).json({ error: '튜토리얼이 끝난 뒤 사용할 수 있습니다.' });
   const order = Math.max(1, Math.floor(Number(req.body && req.body.boss) || 1));
   const threat = order * 5;
   const arena = arenaFor(p._id);
@@ -104,6 +105,14 @@ router.get('/item', (req, res) => {
 
 router.get('/player/:id', (req, res) => {
   res.json(playerdb.get(req.params.id));
+});
+
+router.post('/player/:id/tutorial/finish', (req, res) => {
+  try {
+    res.json(progression.playerRecord(progression.finishTutorialSync(req.params.id)));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 router.get('/player', (req, res) => {

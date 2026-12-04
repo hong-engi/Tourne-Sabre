@@ -4,6 +4,13 @@ const rules = require('../../../frontend/src/gameRules');
 // (cleared on restart), so keeping it in RAM avoids remote DB round-trips on
 // every 50ms AI tick and player sync.
 const players = new Map();
+const TUTORIAL_PICKS = Object.freeze(['learn_thrust', 'learn_reverse', 'learn_ignite', 'reverseWindBlade', 'merryGoRound']);
+
+function tutorialPickCount(augments) {
+  let count = 0;
+  while (count < TUTORIAL_PICKS.length && augments[count] === TUTORIAL_PICKS[count]) count++;
+  return count;
+}
 
 function createRecord(player) {
   const id = String(player.id ?? player._id);
@@ -42,6 +49,10 @@ function createRecord(player) {
     attackMultiplier: Number(player.attackMultiplier) || 1,
     augments,
     easy,
+    tutorial: player.tutorial === true,
+    tutorialFinished: restoring && player.tutorialFinished === true,
+    tutorialPicks: restoring ? tutorialPickCount(augments) : 0,
+    tutorialDeaths: restoring ? Math.max(0, Math.floor(Number(player.tutorialDeaths) || 0)) : 0,
     augmentOffer: null,
     // Rejoins restore the same client-held run progress as XP and owned augments.
     // Regular join/sync packets cannot grant new boss rewards.
@@ -183,4 +194,5 @@ module.exports = {
   getOne,
   update,
   damage,
+  TUTORIAL_PICKS,
 };

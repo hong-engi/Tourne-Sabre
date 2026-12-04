@@ -2,7 +2,7 @@ import {useRef, useEffect} from 'react';
 import {Player} from './object';
 import draw, {resetEffects, addEffect} from './mapdraw';
 import {map} from './map';
-import frameUpdate from './frameUpdater';
+import frameUpdate, {LEVEL_UP_MENU_DELAY,tutorialLessonReady} from './frameUpdater';
 import socketIOClient from 'socket.io-client';
 import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
@@ -44,20 +44,22 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.x = Number.isFinite(x) ? x : 0;
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
-const makePlayer = async (name, easy=false) => {
-  setJoystickMove(0, 0);
-  lastAutoCastAt = {};
+const makePlayer = async (name, easy=false, tutorial=false) => {
   const next = new Player(name);
   next.loadout = [];
   next.spells = [];
   next.skills = createSkills();
   next.easy = !!easy;
+  next.tutorial = tutorial;
+  next.tutorialDeaths = 0;
   next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
   next.augmentMenuOpen=false;
   next.manualPaused=false;
+  await map.addPlayer(next);
+  setJoystickMove(0, 0);
+  lastAutoCastAt = {};
   map.reset();
   map.onBlast=blast=>addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');
-  await map.addPlayer(next);
   runStartedAt = performance.now();
   player = next;
   // PvE starts with a skill pick (four cards, like an augment offer).
@@ -70,6 +72,7 @@ export function activateSkill(code) {
   if (!player) return;
   const from={x:player.pos.x,y:player.pos.y};
   const cast=activate(player, code, performance.now());
+  if(cast!=='ignite')noteTutorialCast(player,cast);
   const spellName=SPELLS.find(spell=>spell.id===cast)?.name;
   if (cast==='blink') {addEffect('blink',from,'');addEffect('blink',player.pos,'');}
   if (cast==='ghost') addEffect('ghost',player.pos,spellName);
@@ -83,7 +86,29 @@ export function activateSkill(code) {
     map.castSpell(current,cast).then(()=>{
       if (cast==='heal') addEffect('heal',current.pos,spellName);void before;
       if (cast==='barrier') addEffect('shield',current.pos,spellName);
+      if (cast==='ignite') noteTutorialCast(current,cast);
     }).catch(err=>console.warn('Spell:',err.message));
+  }
+}
+const TUTORIAL_CASTS=[null,'thrust','reverse','ignite','reverse','reverse'];
+function noteTutorialCast(current,cast){
+  if(!cast||!current.tutorial||current.tutorialFinished)return;
+  const step=current.augments.length;
+  if(TUTORIAL_CASTS[step]===cast&&current.tutorialCast?.step!==step){
+    current.tutorialCast={step,at:performance.now()};
+  }
+}
+
+export async function finishTutorial(restart){
+  const current=player;
+  if(!current?.tutorialComplete)return;
+  if(restart){
+    await makePlayer(current.name,current.easy);
+    await map.kill(current,'quit');
+  }else{
+    await map.finishTutorial(current);
+    current.tutorialComplete=false;
+    setManualPause(false);
   }
 }
 export function runAutoCast(now = performance.now(), targetPlayer = player, castFn = activateSkill, mapAuto = autoCast) {
@@ -97,6 +122,7 @@ export function runAutoCast(now = performance.now(), targetPlayer = player, cast
 }
 export function setAugmentMenu(open) {
   if(!player)return;
+  if(open&&player.augments.length<offerCount(player.lv,player.bonusAugments)&&!tutorialLessonReady(player,performance.now()))return;
   player.augmentMenuOpen=open;player.augmentMenuAt=0;
   setSkillPause(player,open||!!player.manualPaused,performance.now());
 }
@@ -113,8 +139,12 @@ export async function chooseAugment(id) {
   if(!player)return;
   const current=player;
   await map.chooseAugment(current,id);
-  current.augmentMenuOpen=current.augments.length<offerCount(current.lv,current.bonusAugments);
-  setSkillPause(current,current.augmentMenuOpen,performance.now());
+  const pending=current.augments.length<offerCount(current.lv,current.bonusAugments);
+  const now=performance.now();
+  const guided=current.tutorial&&!current.tutorialFinished;
+  current.augmentMenuOpen=pending&&!guided;
+  if(guided)current.augmentMenuAt=pending?now+LEVEL_UP_MENU_DELAY:0;
+  setSkillPause(current,current.augmentMenuOpen||current.manualPaused,now);
   addEffect('level',current.pos,String(id).startsWith(LEARN_PREFIX)?'스킬 획득':'증강 획득');
 }
 // JPEG of the game canvas for playtest memos (long side capped at 1600px).
@@ -243,6 +273,10 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         manualPaused: !!player.manualPaused,
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         easy: !!player.easy,
+        tutorialCast: player.tutorialCast?.step,
+        tutorialComplete: !!player.tutorialComplete,
+        tutorialRun: player.tutorial,
+        tutorialRevived: now<player.tutorialRevivedUntil,
       } : null, socket.connected);
     }, 100);
     // Schedule the next frame first: one exception used to end the loop for good,
@@ -295,6 +329,11 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       } else if(player){
         deathScene = null;
         if (canvas.style.opacity) canvas.style.opacity = '';
+        if(player.tutorial&&!player.tutorialFinished&&!player.manualPaused&&player.lv>=5
+          &&player.augments.length===5&&tutorialLessonReady(player,performance.now())){
+          player.tutorialComplete=true;
+          setManualPause(true);
+        }
         if(!player.dead()&&!player.augmentPaused)runAutoCast(performance.now());
         frameUpdate(player,input.keys,endRun,time,dt,joystickMove);
       }

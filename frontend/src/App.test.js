@@ -1,6 +1,6 @@
 import {act, render, screen, fireEvent, waitFor} from '@testing-library/react';
 import App from './App';
-import {makePlayer, activateSkill, setManualPause, setAutoCast, sendPlaytestMemo, captureScreenshot} from './canvas';
+import {makePlayer, activateSkill, setManualPause, setAutoCast, sendPlaytestMemo, captureScreenshot, finishTutorial} from './canvas';
 import {xpForLevel} from './gameRules';
 
 jest.mock('./canvas', () => {
@@ -20,6 +20,7 @@ jest.mock('./canvas', () => {
     activateSkill: jest.fn(),
     setManualPause: jest.fn(),
     setAutoCast: jest.fn(),
+    finishTutorial: jest.fn(() => Promise.resolve()),
     toggleManualPause: jest.fn(),
     captureScreenshot: jest.fn(() => 'data:image/jpeg;base64,AAAA'),
     sendPlaytestMemo: jest.fn(() => Promise.resolve({ok: true, t: 5, screenshot: 'shots/x.jpg'})),
@@ -174,37 +175,36 @@ test('Esc opens the pause menu with spell settings and keeps feedback separate',
   expect(screen.getByRole('textbox', {name: '플레이테스트 메모'})).toHaveFocus();
 });
 
-test('first entry guides the player through HUD progress and the first augment', async () => {
+test('first entry teaches scripted picks and completes after the level-five demonstration', async () => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
-  global.mockHudExtra = {xp: 0, lv: 1, augments: [], augmentMenuOpen: true};
+  global.mockHudExtra = {
+    xp: 0, lv: 1, augments: [], augmentMenuOpen: true,
+    augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_thrust']},
+  };
   render(<App/>);
   await enterArena();
+  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
-  expect(screen.getByRole('dialog', {name: /증강/})).toContainElement(tutorial());
-  expect(tutorial()).toHaveTextContent('시작 스킬 고르기');
-  expect(screen.getByRole('button', {name: '건너뛰기'})).toBeInTheDocument();
-  expect(setManualPause).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog', {name: '시작 스킬 선택'})).toContainElement(tutorial());
+  expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
+  expect(screen.queryByRole('button', {name: /다시 뽑기/})).not.toBeInTheDocument();
 
-  const showRun = extra => act(() => global.mockHudStatus({augments: ['learn_slam'], augmentMenuOpen: false, ...extra}));
+  const showRun = extra => act(() => global.mockHudStatus({augments: ['learn_thrust'], augmentMenuOpen: false, ...extra}));
   showRun({});
   expect(tutorial()).toHaveTextContent('이동하기');
-  showRun({hasMoved: true});
-  expect(tutorial()).toHaveTextContent('회전하는 검으로 공격하기');
-  showRun({hasMoved: true, xp: 1});
-  expect(tutorial()).toHaveTextContent('경험치 모으기');
-  showRun({hasMoved: true, xp: xpForLevel(2), lv: 2, augmentMenuOpen: true});
-  expect(screen.getByRole('dialog', {name: /증강/})).toContainElement(tutorial());
-  expect(tutorial()).toHaveTextContent('첫 증강 고르기');
-  showRun({augments: ['learn_slam', 'luckyReroll'], hasMoved: true, xp: xpForLevel(2), lv: 2});
-  expect(tutorial()).toHaveTextContent('튜토리얼 완료');
-  expect(document.cookie).toContain('ts_controls_tutorial=1');
-  fireEvent.click(screen.getByRole('button', {name: '닫기'}));
-  expect(screen.queryByRole('region', {name: '게임 튜토리얼'})).not.toBeInTheDocument();
+  showRun({tutorialCast: 1, hasMoved: true});
+  expect(tutorial()).toHaveTextContent('찌르기 발동');
+  showRun({lv: 2, xp: xpForLevel(2), augmentMenuOpen: true, augmentOffer: {tutorial: true, tier: 'silver', options: ['learn_reverse']}});
+  expect(tutorial()).toHaveTextContent('역회전 베기 카드를 선택하세요.');
 
-  fireEvent.click(screen.getByRole('button', {name: 'Simulate death'}));
-  act(() => global.mockHudStatus({}));
-  await enterArena('튜토리얼 시작');
-  expect(tutorial()).toHaveTextContent('시작 스킬 고르기');
-  fireEvent.click(screen.getByRole('button', {name: '건너뛰기'}));
-  expect(screen.queryByRole('region', {name: '게임 튜토리얼'})).not.toBeInTheDocument();
+  const final = {augments: ['learn_thrust', 'learn_reverse', 'learn_ignite', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialCast: 5};
+  showRun(final);
+  expect(tutorial()).toHaveTextContent('회전목마 발동');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  showRun({...final, tutorialComplete: true});
+  expect(screen.getByRole('dialog', {name: '튜토리얼 완료'})).toBeInTheDocument();
+  expect(document.cookie).toContain('ts_controls_tutorial=1');
+  await act(async () => fireEvent.click(screen.getByRole('button', {name: '이어서 플레이'})));
+  expect(finishTutorial).toHaveBeenCalledWith(false);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

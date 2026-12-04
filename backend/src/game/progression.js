@@ -2,6 +2,7 @@ const playerdb = require('../db/playerdb');
 const { playLog } = require('./playLog');
 const rules = require('../../../frontend/src/gameRules');
 const V = rules.AUGMENT_VALS;
+const TUTORIAL_PICKS = playerdb.TUTORIAL_PICKS;
 
 const spellTimes = new Map();
 const kit = p => ({ skills: p.loadout, spells: p.spells });
@@ -55,6 +56,9 @@ function playerRecord(p, debuffs) {
     shieldUntil: p.shieldUntil,
     shieldBreakAt: p.shieldBreakAt,
     reviveUsed: p.reviveUsed,
+    tutorial: !!p.tutorial,
+    tutorialFinished: !!p.tutorialFinished,
+    tutorialDeaths: p.tutorialDeaths || 0,
     invulnerableUntil: p.invulnerableUntil,
     augments: p.augments,
     loadout: p.loadout,
@@ -90,7 +94,7 @@ function playerRecord(p, debuffs) {
 function damageSync(id, amount, now = Date.now()) {
   const p = playerdb.get(id);
   if (!p || isStealthed(p, now)) return undefined;
-  const change = rules.resolveDamage(p, Math.max(0, Number(amount) || 0), now);
+  let change = rules.resolveDamage(p, Math.max(0, Number(amount) || 0), now);
   const before = {
     hp: p.hp,
     hpmax: p.hpmax,
@@ -98,6 +102,15 @@ function damageSync(id, amount, now = Date.now()) {
     reviveUsed: !!p.reviveUsed,
   };
   Object.assign(p, change);
+  if (p.tutorial && !p.tutorialFinished && p.hp <= 0) {
+    p.hp = p.hpmax;
+    p.tutorialDeaths = (p.tutorialDeaths || 0) + 1;
+    p.invulnerableUntil = Math.max(p.invulnerableUntil || 0, now + 2500);
+    p.poisonUntil = 0;
+    p.slowUntil = 0;
+    p.slowFactor = 1;
+    change = { ...change, hp: p.hp, tutorialRevived: true };
+  }
   if (before.shield > 0 && change.shield === 0) p.shieldBreakAt = now;
   return { before, after: { ...change, hpmax: p.hpmax } };
 }
@@ -105,6 +118,20 @@ function damageSync(id, amount, now = Date.now()) {
 function ensureOfferSync(id) {
   const p = playerdb.get(id);
   if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer || (p.augments || []).length >= rules.offerCount(p.lv,p.bonusAugments||0)) return p;
+  if (p.tutorial && !p.tutorialFinished) {
+    const augment = TUTORIAL_PICKS[p.tutorialPicks || 0];
+    if (!augment) return p;
+    const card = rules.AUGMENTS.find(a => a.id === augment);
+    p.augmentOffer = {
+      tier: card?.tier || 'silver',
+      options: [augment],
+      acquisitions: card && card.learn ? { [augment]: card.learn } : {},
+      abilityCount: rules.kitOf(kit(p)).length,
+      rerolled: [false], seen: [], boss: false, tutorial: true,
+      skillOnly: (p.tutorialPicks || 0) === 0,
+    };
+    return p;
+  }
   // A boss reward is shown before a waiting level reward (AUGMENT_PLAN.md);
   // the level offer it displaced comes back unchanged afterwards.
   const boss = (p.bossOffersPending || 0) > 0;
@@ -197,10 +224,19 @@ function chooseSync(id, augment) {
   }
   const p = ensureOfferSync(id);
   if (!p || p.hp <= 0 || !rules.canChoose(p.augments, p.lv, augment, p.augmentOffer,p.bonusAugments||0)
-    || !rules.offerOptionAvailable(p.augments,kit(p),augment,p.augmentOffer.acquisitions?.[augment])) {
+    || !rules.offerOptionAvailable(
+      p.augments,
+      kit(p),
+      augment,
+      p.augmentOffer.tutorial && rules.AUGMENTS.find(a => a.id === augment)?.learn ? undefined : p.augmentOffer.acquisitions?.[augment]
+    )) {
     throw new Error('지금 제시된 증강 중에서 골라 주세요.');
   }
   const prevHpmax = p.hpmax;
+  const tutorialChoice = p.tutorial && !p.tutorialFinished;
+  if (tutorialChoice && (!p.augmentOffer.tutorial || augment !== TUTORIAL_PICKS[p.tutorialPicks || 0])) {
+    throw new Error('튜토리얼에서 안내한 증강을 선택해 주세요.');
+  }
   const offerTier = p.augmentOffer.tier || 'silver';
   const ability = p.augmentOffer.acquisitions?.[augment];
   const acquired = ability && rules.acquireAbility(kit(p), p.augments, ability);
@@ -374,6 +410,7 @@ function chooseSync(id, augment) {
     p.lastAugmentGrant = { at: Date.now(), source: augment, added: grantAdded, replaced: grantReplaced };
   }
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
+  if (tutorialChoice) p.tutorialPicks = Math.min(TUTORIAL_PICKS.length, (p.tutorialPicks || 0) + 1);
   const hpmax = grownHp(p, rules.stats(p.lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax);
   p.hpmax = hpmax;
   if (p.augmentOffer.boss) {
@@ -396,6 +433,7 @@ function chooseSync(id, augment) {
 function grantBossChoiceSync(id,count=1,prismatic=false) {
   const p=playerdb.get(id);
   if (!p||p.hp<=0||p.mode==='pvp') return null;
+  if (p.tutorial && !p.tutorialFinished) return p;
   p.bonusAugments=(p.bonusAugments||0)+count;
   p.bossOffersPending=(p.bossOffersPending||0)+count;
   if (prismatic) p.prismaticOffersPending=(p.prismaticOffersPending||0)+count;
@@ -410,6 +448,7 @@ function rerollSync(id, index) {
   }
   const p = ensureOfferSync(id);
   if (!p || !p.augmentOffer) throw new Error('다시 뽑을 증강이 없습니다.');
+  if (p.augmentOffer.tutorial) throw new Error('튜토리얼 증강은 다시 뽑을 수 없습니다.');
   const offer = rules.rerollOffer(p.augments, p.augmentOffer, Number(index), Math.random, kit(p));
   if (!offer) {
     throw new Error(
@@ -419,6 +458,19 @@ function rerollSync(id, index) {
     );
   }
   p.augmentOffer = offer;
+  return p;
+}
+
+function finishTutorialSync(id) {
+  const p = playerdb.get(id);
+  if (!p || !p.tutorial) throw new Error('튜토리얼 플레이어를 찾을 수 없습니다.');
+  if (p.tutorialFinished) return p;
+  const hasScriptedPicks = TUTORIAL_PICKS.every((pick, index) => p.augments[index] === pick);
+  if ((p.lv || 1) < 5 || !hasScriptedPicks) {
+    throw new Error('레벨 5에 도달하고 튜토리얼 증강 5개를 선택해 주세요.');
+  }
+  p.tutorialFinished = true;
+  p.augmentOffer = null;
   return p;
 }
 
@@ -557,6 +609,7 @@ module.exports = {
   castSpellSync,
   applyAttackOutcome,
   applyBossKillReward,
+  finishTutorialSync,
   isStealthed,
   playerPublic,
   playerRecord,

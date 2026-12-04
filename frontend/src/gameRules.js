@@ -656,6 +656,8 @@ const SPELLS = [
   {id:'exhaust',name:'탈진',cooldown:20000,duration:6000,radius:420,slow:.4,damageScale:.6,description:'주변 적을 6초 동안 {slow=60%} 느리게 하고 돌진을 막으며, 그 적이 주는 피해를 {damage_minus=40%} 줄입니다.'},
   {id:'smite',name:'벼락',cooldown:15000,duration:0,radius:400,damage:50,damagePerLevel:10,forks:3,levelsPerFork:5,forkRadius:260,forkPower:.4,description:'가장 가까운 적에게 큰 벼락을 내려 {atk=(50 + 레벨당 10)} 피해를 주고, 그 주변 적 {text=3 + 레벨/5명}에게도 {atk=40%} 피해를 줍니다.'},
 ].concat(BOOK.NEW_SPELLS);
+const tutorialIgnite = SPELLS.find(s=>s.id==='ignite');
+AUGMENTS.push({id:'learn_ignite',learn:'ignite',tree:'skill',name:tutorialIgnite.name,tier:'silver',description:tutorialIgnite.description,tutorialOnly:true});
 const DEFAULT_SPELLS = ['blink','heal'];
 const SPELL_CAP = 2;
 const validSpells=list=>Array.isArray(list)?list.filter((id,i)=>SPELLS.some(s=>s.id===id)&&list.indexOf(id)===i).slice(0,SPELL_CAP):[];

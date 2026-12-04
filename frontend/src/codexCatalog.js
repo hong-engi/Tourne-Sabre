@@ -117,7 +117,7 @@ function catalog(r,options={}){
     timing:abilityTiming(s),meta:s.charges?`충전 ${s.charges}회`:'',description:s.description});
   return r.SKILLS.map(s=>skill(s,'스킬','skill'))
     .concat(r.SPELLS.map(s=>skill(s,'주문','spell')))
-    .concat(r.AUGMENTS.filter(a=>!r.RETIRED.has(a.id)).map(a=>{
+    .concat(r.AUGMENTS.filter(a=>!a.tutorialOnly&&!r.RETIRED.has(a.id)).map(a=>{
       const needs=[].concat(a.requiresAll||a.requires||[]);
       const pv=includePreviews?previewOf(a,needs):{};
       return {id:a.id,section:'augment',kind:'증강',name:a.name,tier:a.tier,

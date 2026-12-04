@@ -53,6 +53,9 @@ function compactPlayerJoin(player){
     spells:player.spells,
     loadout:player.loadout,
     easy:!!player.easy,
+    tutorial:!!player.tutorial,
+    tutorialFinished:!!player.tutorialFinished,
+    tutorialDeaths:player.tutorialDeaths||0,
   };
 }
 
@@ -263,6 +266,11 @@ class MapState {
     player.physicsAck={seq:ledger.seq,x:ledger.x||0,y:ledger.y||0,vx:ledger.vx||0,vy:ledger.vy||0};
   }
   applyRecord(player,row){
+    if(row.tutorialFinished)player.tutorialFinished=true;
+    if(row.tutorialDeaths>player.tutorialDeaths){
+      player.tutorialDeaths=row.tutorialDeaths;
+      player.tutorialRevivedUntil=performance.now()+4000;
+    }
     this.applyPhysics(player,{seq:row.physicsSeq,x:row.physicsX,y:row.physicsY,vx:row.physicsVx,vy:row.physicsVy,hits:row.physicsHits});
     if((row.augments||[]).length>=(player.augments||[]).length){
       const previousMax=modifiers(player.augments).thrustCharges;
@@ -300,7 +308,6 @@ class MapState {
     if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
   async addPlayer(player){
-    this.activePlayer=player;
     if(this.hasLiveSocket()){
       const res=await this.emitWithAck('player:join',compactPlayerJoin(player));
       if(!res||!res.ok)throw new Error((res&&res.error)||'Failed to join arena');
@@ -324,6 +331,16 @@ class MapState {
     await api.post('/player/update',compactPlayerSync(player));
     const row=(await api.post('/augment',{id:player.id,augment})).data;
     this.applyRecord(player,row);return row;
+  }
+  async finishTutorial(player){
+    if(this.hasLiveSocket()){
+      const res=await this.emitWithAck('tutorial:finish',{id:player.id});
+      if(!res?.ok)throw new Error(res?.error||'Tutorial could not be completed');
+      this.applyRecord(player,res.row);
+      return;
+    }
+    const {data:row}=await api.post(`/player/${player.id}/tutorial/finish`);
+    this.applyRecord(player,row);
   }
   async castSpell(player,spell){
     if(this.hasLiveSocket()){
@@ -416,7 +433,7 @@ class MapState {
     }).catch(err=>console.warn('Attack sync:',err.message)).finally(()=>{this.attackPending=false;});
   }
   kill(player,reason='kill'){
-    this.activePlayer=null;
+    if(this.activePlayer===player)this.activePlayer=null;
     this.playerList=this.playerList.filter(p=>p._id!==player.id);
     if(this.hasLiveSocket()){
       this.socket.emit('player:kill',{id:player.id,reason});

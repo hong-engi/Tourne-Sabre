@@ -447,7 +447,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,c
   const pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
   const synCounts=synergyCounts(owned);
   const offer=pending?hud.augmentOffer:null,tier=offer&&tierOf(offer.tier);
-  const skillOnly=!!(offer&&(offer.skillOnly||(offer.options&&offer.options.length>0&&offer.options.every(id=>String(id).startsWith(rules.LEARN_PREFIX)))));
+  const skillOnly=!!(offer&&(offer.skillOnly||(!offer.tutorial&&offer.options?.length>0&&offer.options.every(id=>String(id).startsWith(rules.LEARN_PREFIX)))));
   const choices=offer?.options||[];
   const mixed=choices.some(id=>find(id)?.tier!==offer.tier);
   const wide=choices.length>3;
@@ -526,7 +526,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,c
           onSkillHover={handleSkillHover}
           onSkillLeave={()=>setSkillTip(null)}
           onSkillOpen={(def,isAcquire,color)=>setSkillModal({def,isAcquire,color})}/>
-        {!isHidden&&<button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
+        {!isHidden&&!offer.tutorial&&<button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
           title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
       </div>;
     })}</div>}

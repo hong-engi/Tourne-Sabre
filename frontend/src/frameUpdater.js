@@ -5,7 +5,7 @@ import {updateWeapon,addKills,addBloodiedBladeKills,noteBossKill,bladeTouches,ch
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
-const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,offerCount,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,offerCount,xpForLevel,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -71,7 +71,9 @@ export function gainXp(me,xp,now=performance.now()){
       gamble*=hr.loseXp;
     }
   }
-  me.xpup(Math.round(xp*gamble*mod.xpScale*mod.pveXpScale*(easyOn(me)?EASY_MODE.xp:1)));
+  const earned=Math.round(xp*gamble*mod.xpScale*mod.pveXpScale*(easyOn(me)?EASY_MODE.xp:1));
+  const limit=me.tutorial&&!me.tutorialFinished?Math.max(0,xpForLevel(5)-me.xp):Infinity;
+  me.xpup(Math.min(earned,limit));
   if(me.lv>before){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).
@@ -80,8 +82,13 @@ export function gainXp(me,xp,now=performance.now()){
   // Opening the picker covers the arena, so leave the visual cue time to read.
   me.augmentMenuAt=me.augmentMenuAt||now+LEVEL_UP_MENU_DELAY;
 }
+export function tutorialLessonReady(me,now){
+  if(!me.tutorial||me.tutorialFinished||!me.augments.length)return true;
+  return me.tutorialCast?.step===me.augments.length&&now-me.tutorialCast.at>=2500
+    &&(me.augments.length!==5||now>=(me.skills.until.reverse||0));
+}
 export function updateAugmentMenu(me,now){
-  if(me.augmentMenuAt&&now>=me.augmentMenuAt){
+  if(me.augmentMenuAt&&now>=me.augmentMenuAt&&tutorialLessonReady(me,now)){
     me.augmentMenuAt=0;
     me.augmentMenuOpen=true;
   }

@@ -109,6 +109,7 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
         } else {
           runtime.arenaFor(record._id);
         }
+        if (record.tutorial && !record.tutorialFinished) progression.ensureOfferSync(record._id);
         const players = [progression.playerPublic(record, now)];
         if (typeof ack === 'function') {
           ack({ ok: true, player: progression.playerRecord(record), players, serverTime: now });
@@ -215,6 +216,18 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
     socket.on('augment:reroll', (payload, ack) => {
       try {
         const row = progression.rerollSync(payload.id, payload.index);
+        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+
+    socket.on('tutorial:finish', (payload, ack) => {
+      try {
+        if (!payload || !socket.data.pid || String(payload.id) !== socket.data.pid) {
+          throw new Error('현재 연결된 플레이어의 튜토리얼만 완료할 수 있습니다.');
+        }
+        const row = progression.finishTutorialSync(payload && payload.id);
         if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
       } catch (err) {
         if (typeof ack === 'function') ack({ ok: false, error: err.message });
