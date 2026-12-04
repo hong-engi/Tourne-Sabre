@@ -2,6 +2,7 @@ import {SKILLS,AUGMENT_VALS as V,modifiers} from './gameRules';
 import {BASE_SWORD_H as H,BASE_SWORD_W as W} from './skills';
 const SK=id=>SKILLS.find(x=>x.id===id);
 import {Player} from './object';
+import {sabreSlices} from './playerWeaponGeometry';
 import {createSkills, activate, updateWeapon, skillSnapshot, addKills, chainRefund, executeRefund, setSkillPause} from './skills';
 function player() {const p = new Player('test'); p.skills = createSkills(); return p;}
 test('reversal persists, cooldown prevents repeated toggles', () => {
@@ -72,10 +73,13 @@ test('회오리 베기 extends the reverse swing and boosts only its damage',()=
   const p=player();p.augments=['cyclone'];
   expect(activate(p,'KeyQ',0)).toBe('reverse');
   updateWeapon(p,150,0);
-  expect(p.sw_h).toBeCloseTo(H*(1+V.cyclone.lengthBonus));
+  const bladeHeight=sabreSlices(W,H).rows[2];
+  expect(sabreSlices(p.sw_w,p.sw_h).rows[2]).toBeCloseTo(bladeHeight*(1+V.cyclone.lengthBonus));
+  expect(p.sw_w).toBeCloseTo(W*(1+V.cyclone.lengthBonus/2));
   expect(p.attackMultiplier).toBeCloseTo(SK('reverse').damageScale*V.cyclone.damage); // reverse × cyclone
   updateWeapon(p,300,0);
   expect(p.sw_h).toBeCloseTo(H);
+  expect(p.sw_w).toBeCloseTo(W);
   expect(p.attackMultiplier).toBe(1);
 });
 test('질주 칼날 adds +50% blade length at rest and +10% at full speed, stacking additively with 장검',()=>{
@@ -83,6 +87,7 @@ test('질주 칼날 adds +50% blade length at rest and +10% at full speed, stack
   const r=V.runner,at=speed=>H*(1+r.base+r.bonus*(1-Math.min(1,speed/r.fullSpeed)));
   updateWeapon(p,100,0);
   expect(p.sw_h).toBeCloseTo(at(0));
+  expect(p.sw_w).toBeCloseTo(W*(1+(r.base+r.bonus)/2));
   p.speed.x=r.fullSpeed/60;
   updateWeapon(p,200,0);
   expect(p.sw_h).toBeCloseTo(at(r.fullSpeed/2));

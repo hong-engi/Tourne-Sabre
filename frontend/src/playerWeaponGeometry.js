@@ -42,6 +42,13 @@ function sabreSlices(width,height,glass=false) {
   return {sourceRows,rows:[0,tip*scale,height-hilt*scale,height]};
 }
 
+function sabreHeightForBladeScale(width,height,nextWidth,bladeScale,glass=false) {
+  const {sourceRows,rows}=sabreSlices(width,height,glass);
+  const hilt=sourceRows[3]-sourceRows[2],minBlade=sourceRows[1]+1;
+  const bladeHeight=rows[2]*bladeScale;
+  return bladeHeight+hilt*Math.min(nextWidth/bounds.sabre.size[0],bladeHeight/minBlade);
+}
+
 function sabreRowY(row,{sourceRows,rows}) {
   let band=0;
   if (row>sourceRows[2]) band=2;
@@ -119,4 +126,4 @@ function playerWeaponTouches(weapon,target) {
   return false;
 }
 
-module.exports={mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,preparePlayerWeapon,preparePlayerAttackWeapon,playerWeaponTouches};
+module.exports={mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,sabreHeightForBladeScale,preparePlayerWeapon,preparePlayerAttackWeapon,playerWeaponTouches};

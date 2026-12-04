@@ -2,6 +2,7 @@
 // production named-export check after Babel inserts ES helper imports.
 const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive}=require('./gameRules');
 const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
+const {mainWeaponType,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
@@ -38,6 +39,7 @@ export const BLADE_GAP=PLAYER_BASE.bladeGap;
 export const bladeOrbit=h=>PLAYER_BASE.bladeGap+h/2;
 // Base (unbuffed) player sword size; every length/width bonus multiplies it.
 export const BASE_SWORD_W=PLAYER_BASE.swWidth,BASE_SWORD_H=PLAYER_BASE.swLength;
+const bladeWidthScale=length=>1+Math.max(0,length-1)*.5;
 function boomerangPlace(player,b,t,mod) {
   const ct=Math.max(0,Math.min(1,t));
   if (mod.own.boomerangOrbit) {
@@ -182,7 +184,7 @@ const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
 // Spin and length changes that depend on where the blade is, how the knight moves and what it has hit.
 // Returns an additive spin bonus, a length factor and the flags the server reads from the blade's skill state.
 function swordTuning(player,mod,s,now,speed) {
-  const own=mod.own,t={spin:0,length:1,width:1,orbit:1,flags:{}};
+  const own=mod.own,t={spin:0,length:1,width:1,pairedSize:1,orbit:1,flags:{}};
   const trackSpinSyn=(mod.synergy?.spinManiac||0)>=4;
   if (!SWORD_AUGS.some(id=>own[id])&&!trackSpinSyn) {s.augSpin=0;return t;}
   if (speed>20&&player.speed) {const d=Math.hypot(player.speed.x,player.speed.y)||1;s.heading={x:player.speed.x/d,y:player.speed.y/d};}
@@ -296,7 +298,7 @@ function swordTuning(player,mod,s,now,speed) {
     if (hp<(s.snowHp??hp)-.01||shield<(s.snowShield??shield)-.01) s.snowball=0;
     s.snowHp=hp;s.snowShield=shield;
     const k=1+(s.snowball||0);
-    t.length*=k;t.width*=k;
+    t.length*=k;t.width*=k;t.pairedSize*=k;
   }
   if (own.weaponThief&&now<(s.thiefUntil||0)) t.length*=V.weaponThief.length;
   if (own.gravityGod||own.mirrorGiant||own.bladeTempest||own.weaponThief||own.spinBoomerang||trackSpinSyn) {
@@ -1128,24 +1130,41 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
   // 칼날 전환: augment length growth is gone (it became damage in modifiers()).
   const edgeOnly=mod.own.bladeEdgeConvert;
-  let length=edgeOnly?book.length*Math.min(1,aug.length):(1+mod.lengthFlat+runnerBonus+cycloneBonus+bloodiedLength+passageLength)*mod.lengthScale*book.length*aug.length;
+  const additiveLength=1+mod.lengthFlat+runnerBonus+bloodiedLength+passageLength;
+  let length=edgeOnly?book.length*Math.min(1,aug.length):additiveLength*mod.lengthScale*book.length*aug.length;
   const primed=mod.firstBeat&&(now>=(s.firstBeatReadyAt||0)||now<(s.firstBeatUntil||0));
   if (primed&&!edgeOnly) length*=mod.own.holdBreath?V.holdBreath.length:V.firstBeat.length;
   const padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;
   if (mod.own.giantEvolution&&s.giantEvoBase===undefined) s.giantEvoBase=player.lv||1;
   const evo=1+giantEvoStacks(player.augments,player.lv,s.giantEvoBase)*V.giantEvolution.size,bodyR=PLAYER_BASE.r*mod.bodyScale*evo;
-  length*=evo;
   if (mod.own.giantSatellite) length*=V.giantSatellite.length;
   if (twin&&mod.own.twinBladeMerge) length*=V.twinBladeMerge.lengthScale;
   const size=(padBig?V.giantPad.size:1)*(bossForm?V.bossTransform.size:1);
   if (padBig||bossForm) {
-    length*=size;
     player.r=bodyR*size;
   } else player.r=bodyR;
   if (dashSwing && mod.own.xE02) length*=V.xE02.lengthScale;
-  if (titanGiant) length*=1.5;
   if (giant&&mod.own.mountainSplitter) length*=V.mountainSplitter.lengthScale/skillDef('giant').lengthScale;
-  player.sw_w=(giant?skillDef('giant').width:PLAYER_BASE.swWidth)*mod.width*aug.width*evo*size*(titanGiant?1.5:1);player.sw_h=(giant?skillDef('giant').lengthScale*mod.fortressLength:1)*PLAYER_BASE.swLength*length;player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
+  const giantDef=skillDef('giant'),giantLength=giant?giantDef.lengthScale:1;
+  const sizeScale=evo*size*(titanGiant?1.5:1);
+  const fortressLength=giant?mod.fortressLength:1;
+  // These augments already specify their width. 레이피어 변환 uses a thinner blade.
+  const titanLength=mod.own.titanForm&&!edgeOnly?V.titanForm.lengthScale:1;
+  const rapierLength=mod.own.rapierForm&&!edgeOnly?V.rapierForm.length:0;
+  const widthLength=length*fortressLength*(additiveLength>0?1-rapierLength/additiveLength:1)/(titanLength*(edgeOnly?1:aug.pairedSize));
+  const width=(giant?giantDef.width:BASE_SWORD_W)*mod.width*aug.width*sizeScale*bladeWidthScale(widthLength);
+  const height=BASE_SWORD_H*giantLength*fortressLength*sizeScale*length;
+  player.sw_w=width;
+  player.sw_h=height;
+  if (!edgeOnly&&cycloneBonus&&additiveLength>0) {
+    const bladeScale=Math.max(0,1+cycloneBonus/additiveLength);
+    const type=mainWeaponType(aug.flags.rps,mod.own.glassSword);
+    player.sw_w=width*bladeWidthScale(bladeScale);
+    player.sw_h=type==='sabre'||type==='glassSword'
+      ?sabreHeightForBladeScale(width,height,player.sw_w,bladeScale,type==='glassSword')
+      :height*bladeScale;
+  }
+  player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashSwing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
   player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashSwing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashSwing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
@@ -1287,7 +1306,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const orbsUp=[];for (let i=0;i<mod.orbs;i++) if (!(s.orbsUp&&s.orbsUp[i]===false)) orbsUp.push(i);
   orbsUp.forEach((i,k)=>blades.push({blade:`orb-${i}`,sw_angle:s.orbAngle+k*Math.PI*2/orbsUp.length,sw_r:V.orb.orbit,sw_w:V.orb.diameter*sumSize,sw_h:V.orb.diameter*sumSize,power:V.orb.power}));
   // Guardians: two swords on a wide ring, turning against the main sword.
-  if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:V.guardians.radius,sw_w:34,sw_h:V.guardians.length*mod.length,power:V.guardians.power});
+  if (mod.guardians) for (let i=0;i<2;i++) blades.push({blade:`guard-${i}`,sw_angle:-s.orbAngle*.8+i*Math.PI,sw_r:V.guardians.radius,sw_w:34*bladeWidthScale(mod.length),sw_h:V.guardians.length*mod.length,power:V.guardians.power});
   if (mod.own.fanAfterimage&&!player.stationary) {
     const v=V.fanAfterimage,ghosts=s.ghosts=(s.ghosts||[]).filter(g=>g.until>now);
     if (!thrust&&!dashing&&now-(s.ghostAt||0)>=v.spacingMs) {
@@ -1300,7 +1319,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   for (const c of s.clones) {
     c.angle=(c.angle-Math.PI*2*sumSpeed*s.direction*dt)%(Math.PI*2);
     const ch=BASE_SWORD_H*mod.length*sumSize;
-    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:bladeOrbit(ch),sw_w:BASE_SWORD_W*sumSize,sw_h:ch,power:.8,
+    blades.push({blade:`clone-${c.id}`,x:c.x,y:c.y,sw_angle:c.angle,sw_r:bladeOrbit(ch),sw_w:BASE_SWORD_W*sumSize*bladeWidthScale(mod.length),sw_h:ch,power:.8,
       born:c.born,until:c.until,duration:CLONE_MS,faceLeft:!!c.faceLeft,spinDir:c.direction});
   }
   s.turrets=s.turrets.filter(t=>t.until>now);

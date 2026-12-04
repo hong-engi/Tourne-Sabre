@@ -86,7 +86,7 @@ function catalog(r,options={}){
           :O({at:'point',off:150,r:70,delay:end,every:sv.everyMs,ticks:3,last:sv.durationMs,power:sv.power,tag:'sawRecall'});
       return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
     }
-    if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:true})};
+    if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:sv.lengthBonus})};
     if(a.id==='mirror'||a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};
     if(a.id==='xR02')return {previewSkill:'turret',fx:Object.assign({},ORIGINAL.turret,{fx:[{t:'hit',shape:'line',at:'point',off:160,angle:Math.PI,len:160,w:70,delay:900,last:300}]})};

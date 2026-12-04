@@ -51,7 +51,7 @@
     if(f.at==='nearest'||f.at==='nearestPoint')return {x:FOES[0][0],y:FOES[0][1]};
     if(f.at==='point'||f.at==='front')return {x:me.x,y:me.y-(f.off||f.len||250)};
     return me;}
-  function drawSword(ctx,x,y,a,len,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';
+  function drawSword(ctx,x,y,a,len,col,widthScale=1){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=col;ctx.lineWidth=3*widthScale;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(0,-25*SC);ctx.lineTo(0,-(25+100*len)*SC);ctx.stroke();ctx.restore();}
   function drawWallAugment(ctx,spec,t,P,reduce){
     if(t<0)return;
@@ -225,7 +225,7 @@
     const bt=spec.move?t-(spec.move.delay||0):-1;
     if(spec.move&&spec.move.kind==='blink'&&bt>=0&&bt<350){const pox=P(0,0),ox=pox[0],oy=pox[1];ctx.strokeStyle='rgba(160,220,255,'+(1-bt/350)+')';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(px,py);ctx.stroke();ctx.setLineDash([]);}
     const active=arr=>arr&&t>=0&&t<arr[1];
-    const cyclone=spec.cyclone&&t>=0&&t<300?1+1.5*Math.sin(Math.PI*t/300):1;
+    const cyclone=spec.cyclone&&t>=0&&t<300?1+spec.cyclone*Math.sin(Math.PI*t/300):1;
     const passage=wallAugment==='wallPassage'&&me.y<-spec.wall.off&&t<850+v.durationMs;
     const growth=aug==='bloodiedBlade'?Math.min(v.maxStacks,Math.max(0,hit))*v.length:passage?v.length:0;
     const len=(active(spec.length)?spec.length[0]:1)*cyclone*(1+growth);
@@ -248,7 +248,7 @@
       zoneFx.topAura(ctx,25,Math.min(1,topTime/1000),angle,reduce);ctx.restore();
     }
     const critFlash=strike&&(aug==='decisiveHit'?hit===v.hits:['criticalOpening','bleedingEdge','critHarvest','bloodPrice'].includes(aug)&&hit%2===1);
-    drawSword(ctx,px,py,angle,len,critFlash?'#ffdf89':passage||(wallAugment==='wallCitadel'&&t>=0)?'#b6f2ff':swordCol);
+    drawSword(ctx,px,py,angle,len,critFlash?'#ffdf89':passage||(wallAugment==='wallCitadel'&&t>=0)?'#b6f2ff':swordCol,1+Math.max(0,cyclone-1)*.5);
     if(aug==='critHarvest'&&t>=0){
       const left=Math.max(0,1-(t+Math.floor((hit+1)/2)*v.refundMs)/2500);
       ctx.fillStyle='#303640';ctx.fillRect(px-10,py+9,20,2);
