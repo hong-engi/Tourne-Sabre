@@ -69,11 +69,12 @@ function render(){const q=$('#q').value.trim(),g=$('#g').value,f=$('#f').value;c
     if(i.group!==last){const h=document.createElement('h2');h.textContent=i.group;box.append(h);last=i.group;}
     const c=document.createElement('div');c.className='card'+(fb[i.id]?' done':'');const cur=fb[i.id]||{};
     c.innerHTML=`<canvas width="${W*2}" height="${H*2}"></canvas><div class="body"><div class="top"><span class="name"></span><span class="meta"></span></div>
-      <div class="desc"></div><div class="note"></div>
+      <div class="desc"></div><div class="meta timing" hidden></div><div class="note"></div>
       <div class="row"><textarea placeholder="피드백 (⌘/Ctrl+Enter 저장)"></textarea><button class="save">저장</button><span class="status"></span></div></div>`;
     c.querySelector('.name').textContent=i.name;
     c.querySelector('.meta').textContent=`${i.id}${i.meta?' · '+i.meta:''}${i.maxStack>1?' · 최대 '+i.maxStack+'회 선택':''}`;
     renderDesc(c.querySelector('.desc'),i.description);
+    if(i.timing){const timing=c.querySelector('.timing');timing.textContent=i.timing;timing.hidden=false;}
     c.querySelector('.note').textContent=i.kind==='증강'?(i.fx?'미리보기: 필요 스킬에 이 증강을 붙인 모습':'미리보기: 공용 효과라 기본 검 회전만 보여 줌'):'';
     const cv=c.querySelector('canvas');cv._ctx=cv.getContext('2d');cv._item=i;io.observe(cv);
     const ta=c.querySelector('textarea');ta.value=cur.text||'';

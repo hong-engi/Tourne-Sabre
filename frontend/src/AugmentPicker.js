@@ -7,6 +7,7 @@ import DescriptionText,{DescIcon,extractDescriptionIcons,statColorStyle} from '.
 import {percent as formatPercent} from './augmentProgress';
 import {AugmentIcon,augmentIconSrc} from './augmentIcon';
 const rules=require('./gameRules');
+const {abilityTiming}=require('./codexCatalog');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
 const find=id=>id===rules.GAMBLER_HIDDEN_ID
@@ -319,6 +320,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     </span>}
     <span className="augment-card-description"><DescriptionText text={descriptionWithCurrent(augment,max>1?activeCount:0,augmentProgress)}/></span>
     <span className="augment-card-bottom">
+      {ability&&<span className="augment-skill-hint">{abilityTiming(ability)}</span>}
       {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
       {!augment.learn&&(syns.length>0
         ? <CardSynergyBadges syns={syns} counts={synCounts}/>

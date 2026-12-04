@@ -19,6 +19,14 @@ const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcende
 
 // Every skill, spell and augment as a card: {id, section, kind, name, group,
 // meta, description, fx (preview spec), tier?, requires?, requiresAll?}.
+function abilityTiming(ability){
+  if(!ability)return '';
+  return [
+    ability.duration>0?`지속시간 ${ability.duration/1000}초`:'',
+    ability.cooldown>0?`재사용 대기시간 ${ability.cooldown/1000}초`:''
+  ].filter(Boolean).join(' · ');
+}
+
 function catalog(r){
   const abilities=r.SKILLS.concat(r.SPELLS);
   const abilityName=id=>(abilities.find(s=>s.id===id)||{}).name||id;
@@ -105,13 +113,14 @@ function catalog(r){
     return {previewSkill:needs[0],fx:needs.length?Object.assign({},spec(needs[0],[a.id]),a.id==='xQ01'?{classicReverse:true,spin:[-20/3,600]}:{}):null};
   };
   const skill=(s,kind,section)=>({id:s.id,section,kind,name:s.name,group:kind,fx:spec(s.id),
-    meta:`대기 ${s.cooldown/1000}초${s.charges?` · 충전 ${s.charges}회`:''}`,description:s.description});
+    timing:abilityTiming(s),meta:s.charges?`충전 ${s.charges}회`:'',description:s.description});
   return r.SKILLS.map(s=>skill(s,'스킬','skill'))
     .concat(r.SPELLS.map(s=>skill(s,'주문','spell')))
     .concat(r.AUGMENTS.filter(a=>!r.RETIRED.has(a.id)).map(a=>{
       const needs=[].concat(a.requiresAll||a.requires||[]);
       const pv=previewOf(a,needs);
       return {id:a.id,section:'augment',kind:'증강',name:a.name,tier:a.tier,
+        timing:a.learn?abilityTiming(r.SKILLS.find(s=>s.id===a.learn)):'',
         maxStack:r.stackMax(a),synergies:r.synergiesOf(a.id),
         requires:needs,requiresAll:!!a.requiresAll,previewSkill:pv.previewSkill,
         fx:pv.fx,
@@ -120,4 +129,4 @@ function catalog(r){
         description:a.description};
     }));
 }
-module.exports={ORIGINAL,TIER_NAMES,catalog};
+module.exports={ORIGINAL,TIER_NAMES,abilityTiming,catalog};

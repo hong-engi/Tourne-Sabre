@@ -725,6 +725,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
       </LabStage>}
       <aside className="lab-sidebar">
         {devTools?<DescriptionEditor item={item} onSave={onSaveDescription}/>:<p className="lab-summary codex-desc"><DescriptionText text={item.description}/></p>}
+        {item.timing&&<p className="lab-hint">{item.timing}</p>}
         {devTools&&<CoeffEditor key={`${item.section}:${item.id}`} item={item}/>}
         {metaLine&&<p className="lab-hint">{metaLine}</p>}
         {devTools&&maxStack>1&&<div className="codex-stack" role="group" aria-label="증강 스택">
@@ -917,6 +918,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
         </span>
         {metaLine&&<span className="lab-card-sub codex-meta">{metaLine}</span>}
         <span className="lab-card-sub codex-desc"><DescriptionText text={i.description}/></span>
+        {i.timing&&<span className="lab-card-sub codex-meta">{i.timing}</span>}
         {devTools&&feedback[i.id]?.text&&<span className="codex-fb">{feedback[i.id].text}</span>}
       </span>
     </button>;
