@@ -32,7 +32,7 @@ function FitName({children,className='augment-card-name',min=12}){
     const ro=new ResizeObserver(fit);
     ro.observe(el.parentElement);
     return ()=>ro.disconnect();
-  },[children]);
+  },[children,min]);
   return <span ref={ref} className={className}>{children}</span>;
 }
 
