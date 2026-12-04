@@ -142,6 +142,15 @@ function buildRun(run){
 
 const q=(xs,p)=>{const a=xs.filter(Number.isFinite).sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*p))]:NaN;};
 const QS=[.25,.5,.65,.75,.9];
+if(args.includes('--probe-move')){
+  const lv=24;
+  for(const a of r.AUGMENTS.filter(a=>/\{speed|이동 속도/.test(a.description||'')&&!a.id.startsWith(r.LEARN_PREFIX))){
+    const need=[].concat(a.requiresAll||a.requires||[]),kit={skills:need.filter(id=>r.SKILLS.some(x=>x.id===id)),spells:need.filter(id=>r.SPELLS.some(x=>x.id===id))};
+    const m=measure(lv,[a.id],kit,'probe|'+a.id);
+    console.log(a.id.padEnd(16),'상시',m.moveStatic.toFixed(2),'평균',m.move.toFixed(3),m.error||'');
+  }
+  process.exit(0);
+}
 if(args.includes('--solo')){
   const lv=Number(opt('lv',10)),none=measure(lv,[],{skills:[],spells:[]},'solo|none');
   console.log(`Lv.${lv} 무증강 단독 장착 DPS (검만: ${none.dps.toFixed(2)})`);
