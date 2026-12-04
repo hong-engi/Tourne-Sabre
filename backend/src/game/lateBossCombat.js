@@ -7,7 +7,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     const base=aim==null?(e.facing||0):aim;
     for(let i=-3;i<=3;i++){
       const a=base+i*18*DEG;
-      A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:9,
+      A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:14,
         damage:dmg(A,e,13,now),until:now+2600,finite:true,swattable:true,homing:turnRate,homingAt:now+homingDelay,homingUntil:now+1400});
     }
   }
@@ -34,7 +34,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       stop(e);
       if(now>=e.phaseUntil){
         e.x=e.leapX;e.y=e.leapY;e.warp=(e.warp||0)+1;
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:145,armAt:now,until:now+500,damage:0,effect:'push',force:440,wind:true,art:'windWisp'});
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:190,armAt:now,until:now+500,damage:dmg(A,e,12,now),effect:'push',force:440,wind:true,art:'windWisp'});
         e.leapReady=now+5500;phase(e,'leapRecover',750,now);
       }
       return;
@@ -51,11 +51,11 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     if(e.phase==='windup'&&now>=e.phaseUntil){
       if(e.windPattern){
         if(enraged){
-          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:340,armAt:now,until:now+700,damage:0,effect:'pull',force:320,wind:true,art:'windWisp',fx:'stormWindCurrent'});
-          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,showAt:now+700,armAt:now+700,until:now+1600,
-            effect:'push',force:440,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
-        }else A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,armAt:now,until:now+1600,effect:'push',force:360,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
-        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:265,to:265,band:30,gapSize:0,armAt:now+(enraged?700:0),until:now+1600,
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:420,armAt:now,until:now+700,damage:0,effect:'pull',force:320,wind:true,art:'windWisp',fx:'stormWindCurrent'});
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:360,showAt:now+700,armAt:now+700,until:now+1600,
+            damage:dmg(A,e,12,now),effect:'push',force:440,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
+        }else A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:360,armAt:now,until:now+1600,damage:dmg(A,e,12,now),effect:'push',force:360,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
+        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:345,to:345,band:30,gapSize:0,armAt:now+(enraged?700:0),until:now+1600,
           damage:dmg(A,e,10,now),wind:true});
         const max=enraged?5:4,owned=A.enemies.filter(o=>o.hp>0&&o.summonerId===e.id&&o.type==='leech').length;
         const count=Math.min(max-owned,enraged?4:3);
