@@ -27,3 +27,10 @@ Use Codex's native subagent tools for the roles below. The Claude Code definitio
 - `test-runner` (`gpt-6-luna`, reasoning effort `low`; `gpt-6.1-terra`, reasoning effort `medium`, for visual checks): run the requested backend/frontend checks after the required edits are ready, and return the commands, results, and actionable failure details. Report failures to the main session before making any fixes.
 - Use native tools to spawn agents, send follow-up instructions, and collect results within the session's available concurrency limit. These role names describe delegated tasks; they do not require creating separate user-owned chats.
 - Keep full build and diagnostic logs on disk and return the exit status, log path, and relevant lines. For visual checks, capture the affected region and repeat a capture when the observed state changes.
+- Look up known symbols with `node tools/codeindex/find.js <symbol>` before widening the search. Reuse the returned file and line references when briefing a subagent.
+
+### Codex usage checks
+
+- Run `node scripts/codex-usage.js` for the last seven days or pass `--since` and `--until` with an explicit offset, such as `2026-12-05T00:00:00+09:00`. The report reads local Codex records for this checkout and groups attributed responses by root turn across the main agent, subagents, and automatic reviews. The default shows the five turns with the most uncached input plus output. Use `--limit 0` for totals only. These are recorded tokens. Use the Codex chat's usage view for credits.
+- Compare the same task and completion criteria in fresh chats with the same model and effort. Review cached input, uncached input, output, model responses, and compactions together. Older or missing usage records can leave gaps.
+- For a local RTK hook, review its trust status with `/hooks` in Codex CLI. Check a supported read-only command in a fresh chat and confirm it was rewritten before counting any savings.

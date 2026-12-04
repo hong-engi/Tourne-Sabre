@@ -126,6 +126,7 @@
   "frontend/src/variantArt.js": "변칙 개체 아이콘 이미지 매핑",
   "frontend/src/version.js": "게임 버전 라벨 상수(빌드 시 주입)",
   "frontend/src/xpPickups.js": "경험치 조각·보석 픽업 등급과 이미지 선택",
+  "scripts/codex-usage.js": "Codex 로컬 토큰 기록을 이 저장소와 원래 사용자 턴별로 합산",
   "scripts/deploy.js": "release 브랜치 배포 전 점검·푸시·배포 사이트 확인",
   "scripts/dev.sh": "백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행",
   "scripts/run-logged.js": "프런트 빌드·Git 푸시의 원본 로그 저장과 결과 요약",
