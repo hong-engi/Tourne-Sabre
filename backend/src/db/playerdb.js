@@ -4,11 +4,16 @@ const rules = require('../../../frontend/src/gameRules');
 // (cleared on restart), so keeping it in RAM avoids remote DB round-trips on
 // every 50ms AI tick and player sync.
 const players = new Map();
-const TUTORIAL_PICKS = Object.freeze(['learn_thrust', 'learn_reverse', 'learn_ignite', 'reverseWindBlade', 'merryGoRound']);
+const TUTORIAL_PICKS = Object.freeze(['learn_thrust', 'learn_reverse', 'igniteSpread', 'reverseWindBlade', 'merryGoRound']);
 
 function tutorialPickCount(augments) {
   let count = 0;
-  while (count < TUTORIAL_PICKS.length && augments[count] === TUTORIAL_PICKS[count]) count++;
+  while (count < TUTORIAL_PICKS.length) {
+    const pick = augments[count];
+    const expected = TUTORIAL_PICKS[count];
+    if (pick !== expected && !(count === 2 && pick === 'learn_ignite')) break;
+    count++;
+  }
   return count;
 }
 
@@ -195,4 +200,5 @@ module.exports = {
   update,
   damage,
   TUTORIAL_PICKS,
+  tutorialPickCount,
 };

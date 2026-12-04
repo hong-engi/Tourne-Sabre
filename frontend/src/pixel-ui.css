@@ -164,12 +164,27 @@ h1 em { font-style: normal; }
 .join-form .tutorial-entry-button:hover:enabled { background: #23404b; }
 
 .run-tutorial {
-  padding: 8px 12px; background: #101d23f5; border-left: 3px solid #b7d993;
+  display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 12px;
   color: #e8f0e0; font: 12px/1.5 var(--font-pixel); text-align: left;
+}
+.run-tutorial-portrait {
+  width: 42px; height: 32px; margin-top: 8px;
+  background: url('./assets/pixel/knight.png') center top / 64px 84px no-repeat;
+  image-rendering: pixelated;
+}
+.run-tutorial-bubble {
+  position: relative; padding: 8px 12px; background: #101d23f5;
+  border: 1px solid #6b8b78; box-shadow: 3px 3px 0 #071018ae;
+}
+.run-tutorial-bubble::before {
+  content: ''; position: absolute; top: 16px; left: -5px;
+  width: 8px; height: 8px; transform: rotate(45deg);
+  background: #101d23; border-bottom: 1px solid #6b8b78; border-left: 1px solid #6b8b78;
 }
 .run-tutorial-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #d0e8af; }
 .run-tutorial-progress { color: #b7d993; font-variant-numeric: tabular-nums; }
 .run-tutorial p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.run-tutorial p strong { color: #f4dc9b; }
 .tutorial-tiers { display: grid; gap: 3px; margin: 8px 0; }
 .tutorial-tiers div { display: grid; grid-template-columns: 4em 1fr; gap: 6px; }
 .tutorial-tiers dd { margin: 0; }
@@ -188,10 +203,9 @@ h1 em { font-style: normal; }
   position: absolute; z-index: 7; left: 50%; transform: translateX(-50%);
   top: calc(66px + env(safe-area-inset-top));
   width: min(420px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  box-shadow: 3px 3px 0 #071018ae;
   pointer-events: none;
 }
-.tutorial-guide { width: min(100%, 540px); margin: 12px auto 0; box-shadow: 0 0 0 1px #537665, 3px 3px 0 #071018ae; }
+.tutorial-guide { width: min(100%, 760px); margin: 12px auto; }
 .touch-ui .tutorial-complete-actions button { min-height: 44px; }
 .touch-ui .run-tutorial-in-arena {
   top: calc(124px + env(safe-area-inset-top));

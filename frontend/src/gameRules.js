@@ -950,14 +950,17 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
 function tutorialOffer(owned,loadout,requiredPick,level,pity,random=Math.random) {
   const card=AUGMENTS.find(a=>a.id===requiredPick);
   if (!card) return null;
+  const requiredAbility=card.id==='igniteSpread'?'ignite':card.learn;
   const normal=rollOffer(owned,random,loadout,pity,level);
   const options=normal?.options.slice(0,OFFER_TOTAL)||[];
   if (!options.includes(requiredPick)) {
-    options.splice(options.length>1?1:0,options.length===OFFER_TOTAL?1:0,requiredPick);
+    const matchingAbility=requiredAbility?options.findIndex(id=>normal.acquisitions[id]===requiredAbility):-1;
+    const index=matchingAbility>=0?matchingAbility:options.length>1?1:0;
+    options.splice(index,matchingAbility>=0||options.length===OFFER_TOTAL?1:0,requiredPick);
   }
   const acquisitions={};
   options.forEach(id=>{
-    const ability=id===requiredPick?card.learn:normal?.acquisitions[id];
+    const ability=id===requiredPick?requiredAbility:normal?.acquisitions[id];
     if (ability) acquisitions[id]=ability;
   });
   return {tier:card.tier,options,acquisitions,abilityCount:kitOf(loadout).length,

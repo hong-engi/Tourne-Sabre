@@ -73,10 +73,11 @@ export function TutorialComplete({onChoose, busy, error}) {
   </div>;
 }
 
-export default function ControlsTutorial({step, picks, cast, revived, touch, touchMoveMode, spellAuto}) {
+export default function ControlsTutorial({step, picks, cast, revived, touch, touchMoveMode, spellAuto, requiredPick}) {
   const inPicker = step === 'pick';
   const index = inPicker ? picks : picks - 1;
   const {name, def} = LESSONS[index];
+  const igniteBundle = requiredPick === 'igniteSpread';
   const demonstrated = !inPicker && cast === picks;
   const moveText = touch
     ? touchMoveMode === 'follow' ? '화면을 누르면 그쪽으로 이동해요.' : '왼쪽 조이스틱을 끌어 움직이세요.'
@@ -91,19 +92,32 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
     '적에게 다가가 역회전 베기를 발동시키고 두 증강이 함께 작동하는 모습을 확인하세요.',
   ];
   const next = ['2레벨', '3레벨', '4레벨', '5레벨'][index];
-  const title = inPicker ? (picks === 0 ? '시작 스킬 고르기' : ['첫 번째', '두 번째', '세 번째', '네 번째'][picks - 1] + ' 증강 고르기')
+  const title = inPicker ? ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'][index]
     : step === 'move' ? '이동하기'
     : demonstrated ? name + ' 발동' : name + ' 써 보기';
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
-    <div role="status" aria-atomic="true">
+    <span className="run-tutorial-portrait" aria-hidden="true"/>
+    <div className="run-tutorial-bubble" role="status" aria-atomic="true">
       <div className="run-tutorial-heading">
         <strong>{title}</strong>
         <span className="run-tutorial-progress">목표 5레벨</span>
       </div>
       {revived && <p>체력을 회복했습니다. 레벨과 능력을 유지한 채 계속 플레이하세요.</p>}
-      {inPicker && <p>{name} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
-      {inPicker && index === 0 && <p>튜토리얼에서는 쓰러져도 같은 자리에서 체력을 회복하고 이어서 플레이합니다.</p>}
+      {inPicker && index === 0 && <>
+        <p>캐릭터 주위를 도는 검이 기본 공격이에요. <strong>스킬</strong>은 여기에 더해 쓰는 전투 기술이에요.</p>
+        <p><strong>찌르기</strong>를 배우면 적에게 다가갔을 때 검을 앞으로 내질러요. 스킬은 자동으로 발동하고, 한 번 쓰면 준비될 때까지 잠시 기다려요. 그게 <strong>재사용 대기시간</strong>이에요.</p>
+        <p>튜토리얼에서는 쓰러져도 같은 자리에서 체력을 회복하고 이어서 플레이합니다.</p>
+      </>}
+      {inPicker && index === 1 && <>
+        <p><strong>증강</strong>은 이번 판에서 나를 강하게 해 주는 효과예요. 검을 더 길게 만들거나, 이미 배운 스킬에 새 공격을 더해 주기도 해요.</p>
+        <p>일반 게임의 획득 카드는 <strong>위에 새로 배울 스킬</strong>, <strong>아래에 그 스킬을 강화할 증강</strong>을 보여 줘요. 한 장을 고르면 둘 다 얻어요. 여기서는 먼저 역회전 베기를 배우고, 4레벨에 그 스킬을 강화해 볼 거예요.</p>
+      </>}
+      {inPicker && index === 2 && <>
+        <p><strong>주문</strong>은 필요할 때 직접 쓰는 전투 기술이에요. <strong>점화</strong>를 쓰면 검에 불이 붙어, 그 검에 맞은 적도 불타요. {spellAuto ? '지금은 자동 사용이 켜져 있어요.' : touch ? '오른쪽 주문 버튼으로 쓸 수 있어요.' : 'D 키로 쓸 수 있어요.'}</p>
+        {igniteBundle && <p>이 카드는 위의 <strong>점화</strong>와 아래의 <strong>골드 증강 ‘점화 전염’</strong>을 한 번에 줘요. 골드는 증강 등급이에요. 점화 전염이 새로 배운 주문을 곧바로 강화해서, 불타는 적이 주변 적에게 불을 옮겨요.</p>}
+      </>}
+      {inPicker && index === 3 && <p><strong>사방 검풍</strong>을 고르면 이미 배운 <strong>역회전 베기</strong>가 네 방향으로 검풍을 쏴요. 다음에 역회전 베기가 발동할 때 바로 확인할 수 있어요.</p>}
       {inPicker && index === 4 && <>
         <p>일반 게임의 레벨 보상은 네 등급을 추첨합니다. 아래 수치는 보정 전 기본 확률입니다.</p>
         <dl className="tutorial-tiers">
@@ -115,6 +129,7 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
         <p>초반에는 높은 등급이 덜 나오고, 골드·프리즘·초월은 해당 등급이 연속으로 나오지 않으면 등장 확률이 올라갑니다.</p>
         <p>{CAROUSEL_COMBO}</p>
       </>}
+      {inPicker && <p>{igniteBundle ? '점화 전염' : name} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
       {!inPicker && step === 'move' && <p>{moveText}</p>}
       {!inPicker && !demonstrated && <p>{practice[index]}</p>}
       {demonstrated && <>

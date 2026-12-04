@@ -528,6 +528,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
     {error&&<p role="alert" className="join-error">{error}</p>}
     {pending>0&&<SynergyBar owned={owned}/>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
+    {tutorialGuide&&<div className="tutorial-guide">{tutorialGuide}</div>}
     {choices.length>0&&<div className="augment-offer" key={owned.length}>{choices.map((id,index)=>{
       const isHidden=id===rules.GAMBLER_HIDDEN_ID;
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
@@ -547,7 +548,6 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
       <button type="button" className="augment-confirm" disabled={busy||!picked}
         onClick={()=>choose(pickedId)}>{picked?`'${picked.name}' 선택`:'증강을 눌러 고르세요'}</button>
     </div>}
-    {tutorialGuide&&<div className="tutorial-guide">{tutorialGuide}</div>}
     {touchMode&&offerLegend}
     {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}/>}
     {!pending&&ownedAugments.length>0&&<AugmentIconLegend texts={[...new Set(ownedAugments)].map(id=>find(id)?.description)}/>}
@@ -558,7 +558,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
       <span className="augment-skill-frame"><SkillIcon id={skillTip.def.id}/></span>
       <div>
         <div className="augment-skill-popup-name">{skillTip.def.name}</div>
-        {skillTip.isAcquire&&<div className="augment-skill-popup-sub">스킬 습득</div>}
+        {skillTip.isAcquire&&<div className="augment-skill-popup-sub">{rules.SPELLS.some(s=>s.id===skillTip.def.id)?'주문 습득':'스킬 습득'}</div>}
       </div>
     </div>
     <p className="augment-skill-popup-desc"><DescriptionText text={skillTip.def.description}/></p>

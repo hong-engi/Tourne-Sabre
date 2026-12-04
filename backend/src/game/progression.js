@@ -460,8 +460,7 @@ function finishTutorialSync(id) {
   const p = playerdb.get(id);
   if (!p || !p.tutorial) throw new Error('튜토리얼 플레이어를 찾을 수 없습니다.');
   if (p.tutorialFinished) return p;
-  const hasScriptedPicks = TUTORIAL_PICKS.every((pick, index) => p.augments[index] === pick);
-  if ((p.lv || 1) < 5 || !hasScriptedPicks) {
+  if ((p.lv || 1) < 5 || playerdb.tutorialPickCount(p.augments) !== TUTORIAL_PICKS.length) {
     throw new Error('레벨 5에 도달하고 튜토리얼 증강 5개를 선택해 주세요.');
   }
   p.tutorialFinished = true;

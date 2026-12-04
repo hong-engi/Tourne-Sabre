@@ -217,7 +217,7 @@ test('first entry teaches scripted picks and completes after the level-five demo
   const picker = screen.getByRole('dialog', {name: '시작 스킬 선택'});
   expect(picker).toContainElement(tutorial());
   expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
-  expect(picker.querySelector('.augment-offer').nextElementSibling).toContainElement(tutorial());
+  expect(picker.querySelector('.augment-offer').previousElementSibling).toContainElement(tutorial());
   expect(picker.querySelectorAll('.augment-card')).toHaveLength(3);
   expect(picker.querySelectorAll('.augment-card[aria-disabled="true"]')).toHaveLength(2);
   expect(picker.querySelector('.augment-choice-required')).toHaveTextContent('찌르기');
@@ -232,8 +232,15 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(tutorial()).toHaveTextContent('찌르기 발동');
   showRun({lv: 2, xp: xpForLevel(2), augmentMenuOpen: true, augmentOffer: {tutorial: true, tier: 'silver', options: ['learn_reverse']}});
   expect(tutorial()).toHaveTextContent('역회전 베기 카드를 선택하세요.');
+  showRun({lv: 3, xp: xpForLevel(3), augments: ['learn_thrust', 'learn_reverse'], augmentMenuOpen: true,
+    augmentOffer: {tutorial: true, tier: 'gold', options: ['igniteSpread'], acquisitions: {igniteSpread: 'ignite'}}});
+  expect(tutorial()).toHaveTextContent('주문은 필요할 때 직접 쓰는 전투 기술이에요.');
+  expect(tutorial()).toHaveTextContent('골드 증강 ‘점화 전염’을 한 번에 줘요.');
+  const spellReward = screen.getByRole('dialog').querySelector('.augment-choice-required');
+  expect(spellReward).toHaveTextContent('점화 습득');
+  expect(spellReward).toHaveTextContent('점화 전염');
 
-  const final = {augments: ['learn_thrust', 'learn_reverse', 'learn_ignite', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialCast: 5};
+  const final = {augments: ['learn_thrust', 'learn_reverse', 'igniteSpread', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialCast: 5};
   showRun(final);
   expect(tutorial()).toHaveTextContent('회전목마 발동');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

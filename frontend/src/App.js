@@ -282,7 +282,8 @@ export default function App() {
   const tutorialInPicker = tutorialStep === 'pick';
   const tutorial = tutorialStep && !menuBlocked && !grantShown
     ? <ControlsTutorial step={tutorialStep} picks={hud.augments?.length || 0} cast={hud.tutorialCast} revived={hud.tutorialRevived}
-        touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={!!autoCast.KeyD}/>
+        touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={!!autoCast.KeyD}
+        requiredPick={hud.augmentOffer?.requiredPick ?? hud.augmentOffer?.options?.[0]}/>
     : null;
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
