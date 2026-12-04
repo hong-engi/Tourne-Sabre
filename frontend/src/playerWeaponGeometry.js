@@ -10,15 +10,16 @@ Object.keys(bounds).forEach(type=>{
   weaponRows[type]={tip,hilt};
 });
 
-function mainWeaponType(rps) {
-  return rps===0?'hammer':rps===1?'greatsword':'sabre';
+function mainWeaponType(rps,glass=false) {
+  if (rps===0) return 'hammer';
+  if (rps===1) return 'greatsword';
+  return glass?'glassSword':'sabre';
 }
 
 function playerWeaponType(id,pose,r,own,rps) {
-  if (id==='main') return mainWeaponType(rps);
+  if (id==='main') return mainWeaponType(rps,own.glassSword);
   const local=id.slice(id.lastIndexOf('/')+1);
   if (/^(orb-|sk-(heart|bodyBlade)-)/.test(local)) return null;
-  if (local==='boomerang'||local.startsWith('sk-boomSwarm-')) return 'boomerang';
   if (local.startsWith('sk-holyCross-')) return 'holySword';
   if (local.startsWith('sk-rearWing-')) return 'rearWing';
   if (local==='sk-nunchuck-0') return 'nunchuck';
@@ -30,15 +31,38 @@ function playerWeaponType(id,pose,r,own,rps) {
   return 'sabre';
 }
 
+const SABRE_ROWS=[0,4,31,bounds.sabre.size[1]];
+const GLASS_SWORD_ROWS=[0,6,36,bounds.sabre.size[1]];
+
+function sabreSlices(width,height,glass=false) {
+  const sourceRows=glass?GLASS_SWORD_ROWS:SABRE_ROWS;
+  const tip=sourceRows[1],hilt=sourceRows[3]-sourceRows[2];
+  // Very short swords still need room between the tip and the guard.
+  const scale=Math.min(width/bounds.sabre.size[0],height/(tip+hilt+1));
+  return {sourceRows,rows:[0,tip*scale,height-hilt*scale,height]};
+}
+
+function sabreRowY(row,{sourceRows,rows}) {
+  let band=0;
+  if (row>sourceRows[2]) band=2;
+  else if (row>sourceRows[1]) band=1;
+  const fraction=(row-sourceRows[band])/(sourceRows[band+1]-sourceRows[band]);
+  return rows[band]+(rows[band+1]-rows[band])*fraction;
+}
+
 // Playtest: the hammer head read as too small to land hits; drawing and hit area share this frame.
 const HAMMER_SCALE=1.2;
 function playerWeaponFrame(type,width,height) {
   const w=bounds[type].size[0],h=bounds[type].size[1];
+  const {tip,hilt}=weaponRows[type];
+  if (type==='sabre'||type==='glassSword') {
+    const slices=sabreSlices(width,height,type==='glassSword');
+    return {width,height,slices,tip:sabreRowY(tip,slices)-height/2,hilt:sabreRowY(hilt,slices)-height/2};
+  }
   let scale=height/h;
   if (type==='hammer') scale*=HAMMER_SCALE;
-  if (type==='sabre'||type==='boomerang') scale=Math.min(scale,width/w);
+  if (type==='greatsword') scale=height*.875/(hilt-tip);
   if (type==='shieldSatellite'||type==='shuriken') scale=Math.min(height,width*2)/Math.max(w,h);
-  const {tip,hilt}=weaponRows[type];
   return {width:w*scale,height:h*scale,tip:(tip-h/2)*scale,hilt:(hilt-h/2)*scale};
 }
 
@@ -53,10 +77,14 @@ function preparePlayerWeapon(pose,origin,r,type,includeHandle=false) {
     left=Math.min(left,x0);right=Math.max(right,x1);top=Math.min(top,y0);bottom=Math.max(bottom,y1);
   };
   if (type) {
-    const {rectangles,handle,size}=bounds[type],frame=playerWeaponFrame(type,pose.sw_w,pose.sw_h);
+    const {rectangles,handle,size,damagingHandle}=bounds[type],frame=playerWeaponFrame(type,pose.sw_w,pose.sw_h);
     const sx=frame.width/size[0],sy=frame.height/size[1],originX=-frame.width/2,originY=center-frame.height/2;
-    const mask=includeHandle?rectangles.concat(handle):rectangles;
-    for(let i=0;i<mask.length;i++){const m=mask[i];add(originX+m[0]*sx,originY+m[1]*sy,originX+m[2]*sx,originY+m[3]*sy);}
+    const mask=includeHandle||damagingHandle?rectangles.concat(handle):rectangles;
+    for(let i=0;i<mask.length;i++){
+      const m=mask[i],top=frame.slices?sabreRowY(m[1],frame.slices):m[1]*sy;
+      const bottom=frame.slices?sabreRowY(m[3],frame.slices):m[3]*sy;
+      add(originX+m[0]*sx,originY+top,originX+m[2]*sx,originY+bottom);
+    }
     tipY=center+frame.tip;hiltY=center+frame.hilt;
   } else {
     add(-pose.sw_w/2,center-pose.sw_h/2,pose.sw_w/2,center+pose.sw_h/2);
@@ -91,4 +119,4 @@ function playerWeaponTouches(weapon,target) {
   return false;
 }
 
-module.exports={mainWeaponType,playerWeaponType,playerWeaponFrame,preparePlayerWeapon,preparePlayerAttackWeapon,playerWeaponTouches};
+module.exports={mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,preparePlayerWeapon,preparePlayerAttackWeapon,playerWeaponTouches};

@@ -5,7 +5,7 @@
 
 - 서버 행동·판정: [backend/src/game/bestiary.js](backend/src/game/bestiary.js)(신규 적), [backend/src/game/enemies.js](backend/src/game/enemies.js)(공용 시스템·기존 적)
 - 경고 판정 형상(서버·클라 공용): [frontend/src/hazardGeometry.js](frontend/src/hazardGeometry.js)
-- 적 전용 검 6종의 명중 범위는 불투명한 칼날 픽셀을 합친 직사각형을 사용합니다. 종루 검무사와 사브르 파수꾼의 곡선은 짧은 직사각형으로 따라갑니다. 회전 검, 휘두르기, 찌르기, 검기가 같은 크기와 방향으로 그려지고 판정됩니다. [enemyWeaponGeometry.js](../frontend/src/enemyWeaponGeometry.js)
+- 적의 회전 검, 휘두르기, 찌르기, 검기와 회수칼은 스프라이트의 칼날, 가드, 손잡이를 큰 직사각형으로 판정한다. 곡선 칼날은 두 구간으로 나눈다. Lab에서 **칼 판정**을 켜면 해당 범위가 검 위에 표시된다. [enemyWeaponGeometry.js](../frontend/src/enemyWeaponGeometry.js)
 - 렌더링: [frontend/src/mapdraw.js](frontend/src/mapdraw.js), 스프라이트 [frontend/src/enemyArt.js](frontend/src/enemyArt.js), 이름 [frontend/src/enemyNames.js](frontend/src/enemyNames.js)
 - **적 도감 UI**: `http://localhost:3000/?lab` (개발 서버). 몬스터를 클릭하면 해당 적과 **직접 조작(방향키·QWER)으로 전투**하며 테스트할 수 있고(봉합 수도사·깃발 운반꾼 등 지원형은 아군과 함께 등장), 수정 메모는 [ENEMY_NOTES.json](ENEMY_NOTES.json)에 저장된다. 코드: [frontend/src/EnemyLab.js](frontend/src/EnemyLab.js), [backend/src/game/lab.js](backend/src/game/lab.js)
 - 테스트: [backend/src/game/bestiary.test.js](backend/src/game/bestiary.test.js), [frontend/src/hazardGeometry.test.js](frontend/src/hazardGeometry.test.js)
@@ -86,6 +86,8 @@ PvE에서는 같은 종류의 적도 스폰 위협도에 따라 강해진다. �
 | 균열 (`rift`) | 2% | 체력 ×1.2, 경험치 ×1.8 | 3.6~4.6초마다 0.6초 동안 도착 지점에 균열을 예고한 뒤 플레이어 주변 170~290 거리로 순간이동. 떠난 자리에는 0.7초 뒤 터지는 반경 70 균열(12×공격력 배율)이 남음 | 청록 색조와 색 번짐 글리치, 도착·출발 지점의 균열선 |
 | 방패 (`shield`) | 2% | 체력 ×1.3, 경험치 ×1.8 | 초당 40°로 천천히 도는 앞쪽 90° 방패가 그 방향에서 오는 피해를 막고, 나머지 방향·방향 없는 피해는 30% 줄여 받음. 방패 깨기 효과(`guardBroken`)에는 막지 못함. 이미 방패가 있는 방패 등딱지·증기 밸브 기사에는 붙지 않음 | 회색 금속 색조, 몸 앞의 강철 방패판(막을 때 흰빛) |
 | 황금 (`golden`) | 1% (따로) | 체력 ×0.8, 경험치 ×5 | 공격·몸 충돌 피해 없이 도망만 다니다 8초 뒤 사라짐(경험치 없음) | 금색 색조, 반짝임, 지나간 자리에 금화 |
+
+초월 증강 **변칙 길들이기**로 되살아난 개체는 원래 최대 체력의 50%로 15초 동안 적을 공격한다. 네 번째 아군이 생기면 가장 오래된 아군이 사라진다. 화염·냉기·역병·균열 효과는 적을 대상으로 한다. 분열 변칙 아군은 쓰러질 때 남은 지속시간과 소환 한도 안에서 작은 아군으로 갈라진다. 황금 아군도 적을 공격한다.
 
 ### 1.4 통일된 경고 이펙트
 

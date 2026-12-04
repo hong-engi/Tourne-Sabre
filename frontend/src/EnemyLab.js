@@ -6,7 +6,6 @@ import {addEffect, resetEffects} from './mapdraw';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput,LAB_CODES} from './input';
-import {activate} from './skills';
 import {ENEMY_NAMES, ENEMY_SUMMARY, BOSS_PATTERNS, VARIANTS} from './enemyNames';
 import {variantIconUrls} from './variantArt';
 import {LabEffectPreview, LabFold, LabPortrait, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
@@ -237,6 +236,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const [variant,setVariant]=useState(()=>new URLSearchParams(window.location.search).get('variant')||'');
   const [cameraMode,setCameraMode]=useState('player');
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
+  const [showBladeHitboxes,setShowBladeHitboxes]=useState(()=>new URLSearchParams(window.location.search).get('hitboxes')==='1');
   const effectivePlayable=devTools?playable:true;
   const effectiveCamera=devTools?cameraMode:'player';
   const effectiveReduced=devTools?reduced:(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
@@ -268,9 +268,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     if(!selected||!effectivePlayable){keysRef.current={};return;}
     meRef.current=makeLabPlayer();
     resetEffects();
-    const input=bindGameInput(window,()=>true,code=>{
-      if(meRef.current)activate(meRef.current,code,performance.now());
-    },LAB_CODES);
+    const input=bindGameInput(window,()=>true,code=>meRef.current?.cast(code),LAB_CODES);
     keysRef.current=input.keys;
     return ()=>{input.dispose();keysRef.current={};};
   },[selected,effectivePlayable]);
@@ -548,6 +546,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         <div className="lab-modal-controls">
           {devTools&&<>
             <LabToggle icon="controller" label="직접 조작" checked={playable} onChange={e=>setPlayable(e.target.checked)}/>
+            <label><input type="checkbox" checked={showBladeHitboxes} onChange={e=>setShowBladeHitboxes(e.target.checked)}/> 칼 판정</label>
             <select value={cameraMode} aria-label="카메라 모드" onChange={e=>setCameraMode(e.target.value)}>
               {CAMERA_MODES.map(([v,l])=><option key={v} value={v}>{l}</option>)}
             </select>
@@ -566,6 +565,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       <div className="lab-modal-body">
         {(filter==='variant'||shown.length>1)&&<LabNavigation onStep={stepSelected} previous={filter==='variant'?'이전 변칙':'이전 적'} next={filter==='variant'?'다음 변칙':'다음 적'}/>}
         <LabStage type={current.type} tier={current.tier} scenes={scenes} reduced={effectiveReduced} cameraMode={effectiveCamera}
+          showBladeHitboxes={devTools&&showBladeHitboxes}
           playable={effectivePlayable} meRef={meRef} keysRef={keysRef} label={`${nameOf(current.type)} 실시간 전투`} hint={devTools?null:undefined}>
           {devTools&&<div className="codex-stage-panels">
             <LabFold id="enemy-stats" title="능력치 · 피격 통계">
@@ -594,7 +594,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         </LabStage>
         <aside className="lab-sidebar">
           {currentVariant&&<p className="lab-summary"><b>{currentVariant.name}</b> · {currentVariant.summary}</p>}
-          {devTools?<DescriptionEditor key={current.type} item={{description:summaryOf(current.type)||''}} onSave={(_,text)=>saveSummary(current.type,text)}/>:<p className="lab-summary">{summaryOf(current.type)}</p>}
+          {devTools?<DescriptionEditor key={`summary-${current.type}`} item={{description:summaryOf(current.type)||''}} onSave={(_,text)=>saveSummary(current.type,text)}/>:<p className="lab-summary">{summaryOf(current.type)}</p>}
           {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
             <ul>
               {BOSS_PATTERNS[current.type].map((p,i)=>{
@@ -603,7 +603,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               })}
             </ul>
           </section></LabFold>}
-          {devTools&&<NoteEditor key={current.type} type={current.type} note={notes[current.type]} onSave={saveNote}/>}
+          {devTools&&<NoteEditor key={`note-${current.type}`} type={current.type} note={notes[current.type]} onSave={saveNote}/>}
         </aside>
       </div>
     </div>}

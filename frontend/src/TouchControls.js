@@ -15,6 +15,45 @@ const FULL_AT = 0.85;
 const FOLLOW_MAX_RADIUS = 48;
 const FOLLOW_DEADZONE = 0.25;
 
+export const TOUCH_MOVE_KEY = 'tourne-sabre-touch-move-mode';
+
+export function loadTouchMoveMode() {
+  try { return window.localStorage.getItem(TOUCH_MOVE_KEY) === 'follow' ? 'follow' : 'joystick'; } catch (e) { return 'joystick'; }
+}
+
+function initialTouchMode() {
+  if (typeof window === 'undefined') return false;
+  if (new URLSearchParams(window.location.search).has('touch')) return true;
+  const mq = q => typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
+  if (mq('(pointer: coarse)')) return true;
+  const nav = window.navigator || {};
+  const touchPoints = nav.maxTouchPoints || 0;
+  // A keyboard case can give iPadOS a fine pointer and a Mac user agent.
+  if (touchPoints > 1 && /Macintosh/.test(nav.userAgent || '')) return true;
+  if (touchPoints > 0 && mq('(any-pointer: coarse)') && !mq('(any-hover: hover)')) return true;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || '');
+}
+
+export function useDetectedTouch() {
+  const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
+  useEffect(() => {
+    const onPointerDown = event => {
+      if (event.pointerType === 'touch') setDetectedTouch(true);
+    };
+    const onMedia = event => {
+      if (event.matches) setDetectedTouch(true);
+    };
+    const media = window.matchMedia?.('(pointer: coarse)');
+    window.addEventListener('pointerdown', onPointerDown, {passive: true});
+    media?.addEventListener?.('change', onMedia);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      media?.removeEventListener?.('change', onMedia);
+    };
+  }, []);
+  return detectedTouch;
+}
+
 export function computeJoystickVector(dx, dy, maxRadius = MAX_RADIUS, deadzone = DEADZONE) {
   const dist = Math.hypot(dx, dy);
   if (!dist || !maxRadius) return {x: 0, y: 0, knobX: 0, knobY: 0};
@@ -227,7 +266,7 @@ export function sortByAutoCast(items, autoCast) {
     .map(entry => entry.item);
 }
 
-export default function TouchControls({skills, augments, autoCast, onActivate, onMove, paused, movePaused, moveMode = 'joystick'}) {
+export default function TouchControls({skills, augments, autoCast, onActivate, onMove, paused, movePaused, moveMode = 'joystick', manualSkills = false}) {
   const list = skills || [];
   const lastCastRef = useRef({});
 
@@ -242,8 +281,8 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
 
   const castByClick = (code, blocked) => {
     if (blocked) return;
-    const now = performance.now();
-    if (now - (lastCastRef.current[code] || 0) < 400) return;
+    const lastCast = lastCastRef.current[code];
+    if (lastCast !== undefined && performance.now() - lastCast < 400) return;
     onActivate(code);
   };
 
@@ -273,7 +312,8 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
     const activeRemaining = skill ? skill.activeRemaining : 0;
     const recharge = skill ? skill.rechargeRemaining : 0;
     const charging = charged && skill.charges < (skill.maxCharges || 2) && recharge > 0;
-    const blocked = paused || locked || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active);
+    // Lab casts use the same checks as its keyboard input, including recasts during cooldown.
+    const blocked = paused || (!manualSkills && (locked || remaining > 0 || ((spec.id || spec.icon) === 'thrust' && active)));
     const timer = state === 'active'
       ? `${(activeRemaining / 1000).toFixed(1)}s`
       : state === 'cooldown'
@@ -333,7 +373,9 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
             {renderButton(spec)}
           </span>
         ))}</div>
-        {mainSkills.length > 0 && <div className="touch-skill-row touch-main-row touch-auto-row" aria-label="자동 스킬">{mainSkills.map(renderSkill)}</div>}
+        {mainSkills.length > 0 && <div className={`touch-skill-row touch-main-row${manualSkills ? '' : ' touch-auto-row'}`} aria-label={manualSkills ? '스킬' : '자동 스킬'}>
+          {mainSkills.map(manualSkills ? renderButton : renderSkill)}
+        </div>}
       </section>
     </div>
   );

@@ -29,18 +29,23 @@ export function predictContactKnocks(player,contacts,now,{paused=false}={}){
   prune(state,now);
   const touching=new Set();
   let predicted=false;
-  const mod=modifiers(player.augments),gap=mod.contactGap,pinned=mod.own.anchorWeight||(mod.own.hardShell&&player.shield>0)||(mod.own.ironStance&&player.cleansing)||(mod.own.heavySteps&&now<(player.skills&&player.skills.until.giant||0));
+  const {own,contactGap,contactKnockback:knockbackScale}=modifiers(player.augments);
+  const giantUntil=player.skills?.until?.giant||0;
+  const pinned=own.anchorWeight
+    ||(own.hardShell&&player.shield>0)
+    ||(own.ironStance&&player.cleansing)
+    ||(own.heavySteps&&now<giantUntil);
   for(const {row,nx,ny} of contacts||[]){
     if(!row||!row.type||!(row.hp>0))continue; // other players never knock back
     const src=String(row.id);
     touching.add(src);
     if(state.touching.has(src)||paused)continue;
     if(row.passThrough||(row.type==='bomber'&&row.phase==='fuse'))continue;
-    if(gap>0&&!isDashing(row))continue;
+    if(contactGap>0&&!isDashing(row))continue;
     if(pinned)continue;
     if(state.server.has(src)||state.last.has(src))continue;
     const {dvx,dvy}=contactKnockback(row,nx,ny);
-    const scale=mod.contactKnockback??1;
+    const scale=knockbackScale??1;
     player.speed.x+=dvx*scale/30;player.speed.y+=dvy*scale/30;
     state.pending.push({src,at:now});
     state.last.set(src,now);

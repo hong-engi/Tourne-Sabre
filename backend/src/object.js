@@ -130,7 +130,8 @@ class Player{
     trytohit(enemy){
         if(enemy.id === this.id||this.skillState?.mainHidden)return false;
         const includeHandle=(this.augments||[]).some(id=>id==='handleStrike'||id==='dualTip');
-        const weapon=preparePlayerWeapon(this,this.pos,this.r,mainWeaponType(this.skillState?.rps),includeHandle);
+        const type=mainWeaponType(this.skillState?.rps,(this.augments||[]).includes('glassSword'));
+        const weapon=preparePlayerWeapon(this,this.pos,this.r,type,includeHandle);
         return playerWeaponTouches(weapon,{x:enemy.pos.x,y:enemy.pos.y,r:enemy.r});
     }
 

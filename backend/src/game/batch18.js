@@ -60,7 +60,7 @@ const methods={
       if (!t) {sk.icd.bombCourier=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.addZone(ctx,'bombCourier',{shape:'circle',at:'self',r:v.radius,flight:{range:Math.max(60,d),speed:v.speed},power:v.power,tag:'courier'},{aug:true,landMs:300});
+      this.demoBlast(this.addZone(ctx,'bombCourier',{shape:'circle',at:'self',r:v.radius,flight:{range:Math.max(60,d),speed:v.speed},power:v.power,tag:'courier'},{aug:true,landMs:300}),now);
     });
     if (own.giantCactus) timed('giantCactus',V.giantCactus.intervalMs,()=>{
       const v=V.giantCactus;
@@ -202,7 +202,7 @@ const methods={
     const own=mod.own;
     if (own.magicalGirl) {
       const v=V.magicalGirl;
-      if (now<(sk.magicUntil||0)) return true;
+      if (now<(sk.magicUntil||0)) {this.onResolveBlock(id,sk,mod,now);return true;}
       if ((p.hp||0)-amount<=v.hpBelow*H(p)&&this.icd(sk,'magicalGirl',v.intervalMs,now)) {
         const until=now+v.durationMs;
         sk.magicUntil=until;sk.hearts={at:now,left:Math.round(v.durationMs/v.everyMs)};

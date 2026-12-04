@@ -270,12 +270,13 @@ test('turret copies cast expansion skills with their exclusive augments at the t
 test('offer sizes follow the combined kit and each acquisition includes an eligible same-tier augment',()=>{
  const skills=['reverse','giant','accel','thrust'],spells=['blink','heal'];
  const cases=[
-  [[],[],1,3],[[],['blink'],1,3],[['thrust'],['blink'],1,3],
-  [skills.slice(0,3),[],2,2],[skills,[],3,1],
-  [skills,['blink'],3,1],[skills.slice(0,3),spells,3,1],[skills,spells,4,0],
+  [[],[],0,3],[[],['blink'],0,3],[['thrust'],['blink'],0,3],
+  [skills.slice(0,3),[],1,2],[skills,[],2,1],
+  [skills,['blink'],2,1],[skills.slice(0,3),spells,2,1],[skills,spells,3,0],
  ];
  for(const [heldSkills,heldSpells,general,learn] of cases){
   const kit={skills:heldSkills,spells:heldSpells};
+  assert.equal(rules.rollOffer([],()=>0,kit,{},5,true).options.length,4);
   for(const roll of [0,.65,.9,.999]){
    let first=true;
    const random=()=>{if(first){first=false;return roll;}return 0;};

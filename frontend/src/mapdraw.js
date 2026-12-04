@@ -87,7 +87,6 @@ import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_PICKUPS, getXpPickup} from './xpPickups';
 import augmentGemUrl from './assets/pixel/augment-gem.png';
 import floorUrl from './assets/pixel/floor.png';
-import sickleShotUrl from './assets/pixel/effects/sickle.png';
 import wheelShotUrl from './assets/pixel/effects/wheel.png';
 import seedShotUrl from './assets/pixel/effects/seed.png';
 import glassShotUrl from './assets/pixel/effects/glass.png';
@@ -132,7 +131,7 @@ const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./rev
 const skillZoneFx=require('./skillZoneFx');
 const {hazardForces}=require('./hazardGeometry');
 const {weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose}=require('./enemyWeaponGeometry');
-const {mainWeaponType,playerWeaponType,playerWeaponFrame}=require('./playerWeaponGeometry');
+const {mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,preparePlayerWeapon}=require('./playerWeaponGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
 const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS}=require('./gameRules');
@@ -166,6 +165,7 @@ function drawGravityField(ctx,p,x,y,time,reduced){
 const {separateBodies,hasIntangibleBody}=require('./bodyPhysics');
 const {ringRadius}=require('./hazardGeometry');
 const {drawBossArena}=require('./arenaArt');
+const {drawFieldTerrain}=require('./terrainArt');
 const {worldLimit}=require('./gameRules');
 const {bookVisuals}=require('./skillCasts');
 
@@ -208,7 +208,7 @@ Object.entries({
   rootcrown: rootcrownUrl, stormray: stormrayUrl, centipede: centipedeUrl,
   segment: segmentUrl, egg: eggUrl, pillar: pillarUrl, debris: debrisUrl, balloonPart: balloonPartUrl,
   stake: stakeUrl, knot: knotUrl, resobell: resobellUrl, cannon: cannonUrl,
-  sickleShot: sickleShotUrl, wheelShot: wheelShotUrl, seedShot: seedShotUrl,
+  wheelShot: wheelShotUrl, seedShot: seedShotUrl,
   glassShot: glassShotUrl, featherShot: featherShotUrl,
   spitShot: spitShotUrl, spitRedShot: spitRedShotUrl, lanternShot: lanternShotUrl,
   mudShot: mudShotUrl, frostShot: frostShotUrl, sparkShot: sparkShotUrl, cannonballShot: cannonballShotUrl,
@@ -249,7 +249,29 @@ function enemySprites() {
   if (!sprites.charger) sprites.charger = createEnemySprite("charger");
   for (const type of ['stalker','bomber','spitter','splitter','mite',...NEW_ENEMY_ART]) if (!sprites[type]) sprites[type] = createEnemySprite(type);
 }
-function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1) {
+function drawSabrePixels(ctx,img,sourceX,sourceW,w,h,{sourceRows,rows}) {
+  const [,bladeStart,bladeEnd,sourceH]=sourceRows;
+  const pixelSize=rows[1]/bladeStart;
+  const pixelHeight=pixelSize*h/rows[3];
+  if (!(pixelHeight>0)) return;
+  const bladeRows=bladeEnd-bladeStart;
+  const originalRows=Math.min(bladeRows,Math.floor((rows[2]-rows[1])/pixelSize));
+  const upperRows=bladeStart+Math.ceil(originalRows/2);
+  const lowerRow=bladeEnd-Math.floor(originalRows/2);
+  const middleStart=Math.round(upperRows*pixelHeight);
+  const middleEnd=Math.round(h-(sourceH-lowerRow)*pixelHeight);
+  ctx.drawImage(img,sourceX,0,sourceW,upperRows,0,0,w,middleStart);
+  ctx.drawImage(img,sourceX,lowerRow,sourceW,sourceH-lowerRow,0,middleEnd,w,h-middleEnd);
+
+  // Repeat a single cross-section so the original highlights don't form bands.
+  const middleRow=bladeStart+Math.floor((bladeRows-1)/2);
+  const step=Math.max(1,pixelHeight);
+  for (let y=middleStart;y<middleEnd;y+=step) {
+    const top=Math.round(y),bottom=Math.min(middleEnd,Math.round(y+step));
+    if (bottom>top) ctx.drawImage(img,sourceX,middleRow,sourceW,1,0,top,w,bottom-top);
+  }
+}
+function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1, slices) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return null;
   const sourceW = (img.naturalWidth || img.width) / frames;
@@ -258,7 +280,7 @@ function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1) {
   const dpr = Math.hypot(transform.a, transform.b);
   const w = Math.max(1, Math.round(width * dpr));
   const h = Math.max(1, Math.round(height * dpr));
-  const cacheKey = `${key}:${frame}:${w}:${h}:${filter}`;
+  const cacheKey = `${key}:${frame}:${w}:${h}:${filter}${slices?':sliced':''}`;
   let prepared = scaledSprites.get(cacheKey);
   if (!prepared) {
     prepared = document.createElement('canvas');
@@ -267,19 +289,20 @@ function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1) {
     if (!buffer) return null;
     buffer.imageSmoothingEnabled = false;
     if (filter) buffer.filter = filter;
-    if (frames > 1) buffer.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
+    if (slices) drawSabrePixels(buffer,img,frame*sourceW,sourceW,w,h,slices);
+    else if (frames > 1) buffer.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
     else buffer.drawImage(img, 0, 0, w, h);
     cacheSprite(cacheKey, prepared);
   }
   return prepared;
 }
-function sprite(ctx, key, x, y, width, height, frame=0, frames=1) {
+function sprite(ctx, key, x, y, width, height, frame=0, frames=1, slices) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return;
   const sourceW = (img.naturalWidth || img.width) / frames;
   const sourceH = img.naturalHeight || img.height;
   // Keep reconstructed sprite proportions; do not stretch the native pixel grid.
-  if (key !== 'floor') {
+  if (!slices && key !== 'floor') {
     const scale = Math.min(width / sourceW, height / sourceH);
     const fittedW = sourceW * scale, fittedH = sourceH * scale;
     x += (width - fittedW) / 2; y += (height - fittedH) / 2;
@@ -288,7 +311,7 @@ function sprite(ctx, key, x, y, width, height, frame=0, frames=1) {
   // A CSS filter on the live canvas is re-run on every draw (the mirror clone's
   // trail drew dozens of filtered blades a frame), so bake it into the cache.
   const filter = typeof ctx.filter === 'string' && ctx.filter !== 'none' ? ctx.filter : '';
-  const prepared = getPreparedSprite(ctx, key, width, height, filter, frame, frames);
+  const prepared = getPreparedSprite(ctx, key, width, height, filter, frame, frames, slices);
   if (!prepared) return;
   if (filter) {
     ctx.save();
@@ -610,11 +633,12 @@ function crystal(ctx, x, y, value, time, reduced, seed, forcedKey, forcedHeight)
   ctx.fillRect(x - width * .35, y + height / 2 + 3, width * .7, 3);
   sprite(ctx, pickup.key, x - width / 2, y - height / 2 + bob, width, height);
 }
-function floor(ctx, width, height, camera, time, reduced) {
+function floor(ctx, width, height, camera, time, reduced, theme) {
   ctx.fillStyle = '#111e24'; ctx.fillRect(0, 0, width, height);
   const left = camera.x - width / 2, top = camera.y - height / 2;
   const tileSize = 384;
-  const preparedFloor = getPreparedSprite(ctx, 'floor', tileSize, tileSize, '');
+  const terrain = drawFieldTerrain(ctx,camera,{width,height},theme);
+  const preparedFloor = terrain ? null : getPreparedSprite(ctx, 'floor', tileSize, tileSize, '');
   if (preparedFloor) {
     ctx.imageSmoothingEnabled = false;
     for (let x = Math.floor(left / tileSize) * tileSize; x < left + width; x += tileSize) {
@@ -675,7 +699,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
   }
   ctx.save();ctx.rotate(-angle);paintCurrent(ctx,w,h,radius);ctx.restore();
 }
-const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h);
+const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h,0,1,sabreSlices(w,h));
 // The glow is static, so it stays on with reduced motion.
 function currentSabre(p,paint){
   const color=p.combatState?.bloodFuel?BLOOD_NEON:p.combatState?.ignite?IGNITE_NEON:p.combatState?.aoeStore?AOE_NEON:null;
@@ -699,6 +723,36 @@ function paintEnemyWeapon(ctx,type,w,h,radius){
   }
   ctx.restore();
 }
+function strokeEnemyBladeBounds(ctx,{type,width,length,radius}){
+  ctx.save();ctx.shadowBlur=0;ctx.strokeStyle='#ff9a76';ctx.lineWidth=1.5;
+  for(const [x,y,w,h] of localBladeRects(type,width,length,radius))ctx.strokeRect(x,y,w,h);
+  ctx.restore();
+}
+function drawOrbitBladeBounds(ctx,blade,x,y){
+  ctx.save();ctx.translate(x,y);ctx.rotate(blade.heading+Math.PI/2);
+  strokeEnemyBladeBounds(ctx,blade);
+  ctx.restore();
+}
+function drawPlayerBladeBounds(ctx,player,x,y){
+  const own=modifiers(player.augments).own;
+  const includeHandle=!!(own.handleStrike||own.dualTip);
+  const draw=(pose,type)=>{
+    const weapon=preparePlayerWeapon(pose,player.pos,player.r,type,includeHandle);
+    ctx.save();ctx.translate(x+weapon.x-player.pos.x,y+weapon.y-player.pos.y);ctx.rotate(-pose.sw_angle);
+    const {rects}=weapon;
+    for(let i=0;i<rects.length;i+=4)ctx.strokeRect(rects[i],rects[i+1],rects[i+2]-rects[i],rects[i+3]-rects[i+1]);
+    ctx.restore();
+  };
+  ctx.save();
+  ctx.strokeStyle='#a3f4ff';ctx.lineWidth=1.5;
+  if(!player.combatState?.mainHidden)draw(player,mainWeaponType(player.combatState?.rps,player.combatState?.glassCrack!=null));
+  for(const pose of player.blades||[]){
+    if(pose.blade==='main')continue;
+    const type=playerWeaponType(pose.blade,pose,player.r,own);
+    if(type)draw(pose,type);
+  }
+  ctx.restore();
+}
 const paintSaintSword=(ctx,w,h,radius)=>paintEnemyWeapon(ctx,'swordsaint',w,h,radius);
 const paintSpinnerSword=(ctx,w,h,radius)=>paintEnemyWeapon(ctx,'spinner',w,h,radius);
 const SPINNER_BLADE=[54,22,61];
@@ -711,32 +765,37 @@ function paintBladeArt(type,key,frame=0){
   return (ctx,w,h,radius)=>{
     const image=sprites[key],spec=effectArt[key];
     if(!image?.complete||!image.naturalWidth){paintSabre(ctx,w,h,radius);return;}
-    const {width,height}=playerWeaponFrame(type,w,h);
-    sprite(ctx,key,-width/2,-radius-height/2,width,height,frame,spec.frames);
+    const {width,height,slices}=playerWeaponFrame(type,w,h);
+    sprite(ctx,key,-width/2,-radius-height/2,width,height,frame,spec.frames,slices);
   };
+}
+function paintGreatsword(ctx,w,h,radius){
+  const {width,height}=playerWeaponFrame('greatsword',w,h);
+  if(!paintProcessedEffect(ctx,'rpsGreatsword',0,-radius,width,0,{height})){
+    sprite(ctx,'rpsWeapon',-h/2,-radius-h/2,h,h,1,effectArt.rpsWeapon.frames);
+  }
 }
 const playerWeaponPainters={
   sabre:paintSabre,
   hammer:paintBladeArt('hammer','rpsWeapon'),
-  greatsword:paintBladeArt('greatsword','rpsWeapon',1),
+  greatsword:paintGreatsword,
   holySword:paintBladeArt('holySword','holyLightSword'),
   rearWing:paintBladeArt('rearWing','rearGuardWing'),
   spaceShield:paintBladeArt('spaceShield','spaceDefenseShield'),
   shieldSatellite:paintBladeArt('shieldSatellite','shieldSatellite'),
   shuriken:paintBladeArt('shuriken','shurikenBlade'),
   nunchuck:paintBladeArt('nunchuck','nunchuckBlade'),
-  boomerang:paintBladeArt('boomerang','glassBoomerang'),
 };
-const glassSwordPainters=Array.from({length:effectArt.glassSword.frames},(_,frame)=>paintBladeArt('sabre','glassSword',frame));
+const glassSwordPainters=Array.from({length:effectArt.glassSword.frames},(_,frame)=>paintBladeArt('glassSword','glassSword',frame));
 function weaponAugments(augments){
   return {shurikenForm:augments.includes('shurikenForm'),shieldSatellite:augments.includes('shieldSatellite'),spaceDefense:augments.includes('spaceDefense')};
 }
 function blade(ctx,p,time,reduced,paintOverride){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-  const type=mainWeaponType(p.combatState?.rps);
-  const glassPaint=type==='sabre'?glassSwordPainters[p.combatState?.glassCrack]:null;
-  const paint=paintOverride||glassPaint||playerWeaponPainters[type];
+  const glassCrack=p.combatState?.glassCrack;
+  const type=mainWeaponType(p.combatState?.rps,glassCrack!=null);
+  const paint=paintOverride||(type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
   const paintCurrent=currentSabre(p,paint);
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
@@ -1103,7 +1162,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     ctx.font='bold 11px monospace, sans-serif';ctx.fillStyle='#9ff3ff';ctx.textAlign='center';
     ctx.fillText(`은신 ${leftSec}s`,0,-height/2-12);
   }
-  else if(!own&&!bladePaint){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx, p, time, reduced);ctx.restore();}
+  else if(!own&&!bladePaint&&!p.tamed){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx, p, time, reduced);ctx.restore();}
   else blade(ctx, p, time, reduced, bladePaint);
   if(variantEnemy)drawVariantFront(ctx,variantEnemy,height/2,time,reduced);
   drawDebuffEffects(ctx,debuffs,statusTime,time,reduced,{
@@ -1120,7 +1179,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     ctx.fillStyle='#2a1a22';ctx.fillRect(x0,height/2+12,w,3);
     ctx.fillStyle='#5a3442';for(let i=0;i<w;i+=4)ctx.fillRect(x0+i,height/2+12,1.5,3);
   }
-  ctx.fillStyle = own ? PLAYER_HEALTH_COLOR : isVariant ? variantHealthColor(p) : HEALTH_COLOR;
+  ctx.fillStyle = own || p.tamed ? PLAYER_HEALTH_COLOR : isVariant ? variantHealthColor(p) : HEALTH_COLOR;
   ctx.fillRect(-24, height / 2 + 12, health * 48, 3);
   // Shield sits right after the health, pushed back inside the bar when full.
   const shieldFrac=Math.max(0,Math.min(1,shieldNow/p.hpmax));
@@ -1283,6 +1342,12 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       }else if(z.tag==='giantShatterBurst'||z.tag==='activate'){
         const key=z.tag==='giantShatterBurst'?'giantSwordShards':'magicalGirlStar';
         paintProcessedEffect(ctx,key,x,y,z.r*2,z.age,{left:z.left,reduced});
+      }else if(z.tag==='tamedRift'||z.tag==='tamedPoison'){
+        ctx.save();
+        const warning=z.armIn>0;
+        if(warning)ctx.setLineDash([8,7]);
+        circle(ctx,x,y,z.r,warning?null:z.tag==='tamedPoison'?'#7954bf44':'#7be8e455','#a6e9fc',1.8);
+        ctx.restore();
       }else if(Number.isFinite(RENDER_ZONE_ART[z.tag])){
         const alpha=Math.min(1,z.left/140);
         paintProcessedEffect(ctx,z.tag,x,y+RENDER_ZONE_ART[z.tag],z.r*2,z.age,{alpha,reduced});
@@ -1398,6 +1463,11 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     skillZoneFx.wall(ctx,wlen,w.width,w.left-elapsed,reduced,age,w.burn);
     ctx.restore();
   }
+  for(const ally of sz.tamedVariants||[]){
+    if(ally.left<=elapsed)continue;
+    const ahead=Math.min(100,elapsed)/1000;
+    drawEnemy(ctx,{...ally,x:ally.x+(ally.vx||0)*ahead,y:ally.y+(ally.vy||0)*ahead},me,size,time,reduced);
+  }
   for(const d of sz.decoys||[]){
     const left=d.left-elapsed;
     if(left<0)continue;
@@ -1500,7 +1570,7 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     }
     const type=playerWeaponType(c.blade,c,me.r,augments);
     const paint=playerWeaponPainters[type]||paintSabre;
-    trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:type==='boomerang'?90:120,alpha:.3},paint);
+    trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paint);
     if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
     ctx.restore();
   }
@@ -1640,7 +1710,65 @@ function drawHazardAccents(ctx,h,radius,reduced){
   ctx.restore();
 }
 
-function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
+function drawBossHazardEffect(ctx,h,tint,reduced){
+  const key=h.fx,image=sprites[key];
+  if(!image?.complete||!image.naturalWidth)return false;
+  const age=-h.armIn, angle=h.angle||0, opts={reduced,left:h.left,angle};
+  hazardShape(ctx,h,0);
+  ctx.fillStyle=`rgba(${tint},${h.harmful?.12:.05})`;ctx.fill();
+  ctx.strokeStyle=`rgba(${tint},${h.harmful?.9:.45})`;ctx.lineWidth=h.harmful?2:1.2;ctx.stroke();
+  if(h.kind==='cone'){
+    ctx.save();ctx.clip();
+    for(const k of [-.24,0,.24]){
+      const direction=angle+k*h.spread,length=h.length*(k===0?1:.85);
+      paintProcessedEffect(ctx,key,Math.cos(direction)*length*.46,Math.sin(direction)*length*.46,length,age,
+        {...opts,angle:direction,alpha:k===0?1:.55,height:length*56/96});
+    }
+    ctx.restore();
+  }else if(key==='stormWindCurrent'){
+    const count=reduced?4:8, inward=h.effect==='pull';
+    for(let i=0;i<count;i++){
+      const direction=i*TAU/count;
+      const phase=reduced?.5:(age/550+i*.31)%1;
+      const distance=h.r*(.18+.68*(inward?1-phase:phase));
+      paintProcessedEffect(ctx,key,Math.cos(direction)*distance,Math.sin(direction)*distance,h.r*.5,age+i*32,
+        {...opts,angle:direction+(inward?Math.PI:0),alpha:.55+.4*Math.sin(phase*Math.PI)});
+    }
+  }else if(key==='crabShellSuture'){
+    const distance=h.length*.45;
+    paintProcessedEffect(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,h.length,age,opts);
+  }else if(h.kind==='line'){
+    const count=Math.max(1,Math.ceil(h.length/(h.width*2.2))),span=h.length/count;
+    for(let i=0;i<count;i++){
+      const distance=(i+.5)*span;
+      paintProcessedEffect(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,span*1.18,age,opts);
+    }
+  }else{
+    paintProcessedEffect(ctx,key,0,0,h.r*2.15,age,opts);
+  }
+  return true;
+}
+
+function drawCombatEffect(ctx,h,reduced){
+  const spec=effectArt[h.art],image=sprites[h.art];
+  if(!spec||!image?.naturalWidth||h.armIn>0)return;
+  const width=h.r*2,angle=h.angle||0;
+  const offset=h.art==='crabMuzzle'||h.art==='centipedeGlassFlash'?width*.34:0;
+  const height=width*image.naturalHeight*spec.frames/image.naturalWidth;
+  paintProcessedEffect(ctx,h.art,Math.cos(angle)*offset,Math.sin(angle)*offset,width,-h.armIn,{reduced,height,angle});
+}
+
+function drawPendulumAxe(ctx,h){
+  const progress=Math.max(0,Math.min(1,-h.armIn/Math.max(1,h.left-h.armIn)));
+  const angle=h.angle+h.spread*((h.sweepReverse?1-progress:progress)-.5);
+  const height=h.length*96/80;
+  ctx.save();ctx.rotate(angle+Math.PI/2);
+  if(h.sweepReverse)ctx.scale(-1,1);
+  sprite(ctx,'enemy-weapon:pendulum',-height*13.5/96,-h.length-height*7/96,height/3,height);
+  ctx.restore();
+}
+
+function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false){
   const elapsed=Math.max(0,time-(source.at??time));
   for(const raw of source.list||[]){
     if(raw.showIn>elapsed)continue;
@@ -1654,6 +1782,10 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
     const saintSlam=h.style==='saintSlam';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
+    if(h.kind==='visual'){
+      drawCombatEffect(ctx,h,reduced);
+      ctx.restore();continue;
+    }
     if(!warning&&bladeType){
       const progress=Math.max(0,Math.min(1,-h.armIn/Math.max(1,h.left-h.armIn)));
       const blade=hazardBladePose(h,progress);
@@ -1665,11 +1797,12 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
         ctx.rotate(angle+Math.PI/2);
         if(blade.mirrored)ctx.scale(-1,1);
         paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);
+        if(showBladeHitboxes&&k===0)strokeEnemyBladeBounds(ctx,blade);
         ctx.restore();
       }
       ctx.restore();continue;
     }
-    if(!warning&&h.art&&drawHazardArt(ctx,h,reduced)){
+    if(!warning&&(drawBossHazardEffect(ctx,h,tint,reduced)||(h.art&&drawHazardArt(ctx,h,reduced)))){
       ctx.restore();continue;
     }
     if(h.kind==='ring'&&Number.isFinite(h.from)&&Number.isFinite(h.to)){
@@ -1868,6 +2001,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards){
       ctx.fillText('𝄽',Math.cos(h.angle)*h.length*.5,Math.sin(h.angle)*h.length*.5);
     }
     if(!warning&&saintSlam)drawSaintSlamArt(ctx,h,radius,reduced);
+    if(!warning&&h.fx==='pendulumAxe')drawPendulumAxe(ctx,h);
     if(h.art&&(!warning||(h.kind==='ring'&&h.from>h.to)))drawHazardAccents(ctx,h,radius,reduced);
     // Echo afterimage: show a ghostly copy of the player + sword at the recorded spot.
     if(h.style==='echo'&&h.kind==='line'&&Number.isFinite(h.fromX)&&Number.isFinite(h.fromY)){
@@ -1929,15 +2063,16 @@ function drawOrder(list){
 }
 // Bosses get a named health bar at the top of the screen.
 const PROJECTILE_ART = {
-  sickle: 'sickleShot', wheel: 'wheelShot', seed: 'seedShot',
-  glass: 'glassShot', feather: 'featherShot', note: 'featherShot',
+  wheel: 'wheelShot', seed: 'seedShot',
+  glass: 'glassShot', feather: 'featherShot', note: 'musicNote',
   spit: 'spitShot', spitRed: 'spitRedShot', lantern: 'lanternShot', mud: 'mudShot',
   frost: 'frostShot', spark: 'sparkShot', cannonball: 'cannonballShot',
   slag: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
-function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
-  const blade=shotBladePose(shot);
+function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=false) {
+  const spinElapsed=shot.st==null||shot.frozen?0:Math.max(0,time-shot.st);
+  const blade=shotBladePose(shot,(shot.spinAngle||0)+spinElapsed/80);
   const direction=(blade?.heading??Math.atan2(shot.vy||0,shot.vx||0))+Math.PI/2;
   const r=shot.r||8, mine=shot.owner==='player';
   if(shot.kind==='guardianOrb'){
@@ -1961,8 +2096,8 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
   if(shot.kind==='spear'||blade||ready){
     ctx.save();
     ctx.translate(x,y);
-    const spinning=shot.kind==='wheel'||shot.kind==='sickle'||shot.kind==='slag';
-    ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
+    const spinning=shot.kind==='wheel'||shot.kind==='slag';
+    if(shot.kind!=='note')ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
     if(mine||blade){
       const glow=blade?`rgb(${enemyWeaponArt[blade.type].tint})`:'#ffe4a4';
       ctx.shadowColor=mine&&tint?tint:glow;
@@ -1976,9 +2111,10 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint) {
           {angle:-Math.PI/2,height:width*24/40,reduced,alpha:.9});
       }
       paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);
+      if(showBladeHitboxes)strokeEnemyBladeBounds(ctx,blade);
     }
     else {
-      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:shot.kind==='sickle'?11*(shot.sizeScale||1):1);
+      const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:1);
       const frame=animated?effectFrame(spec,time-(shot.firstSeenAt??0),{reduced}):0;
       const frames=animated?spec.frames:1;
       sprite(ctx,art,-half,-half,half*2,half*2,frame,frames);
@@ -2035,7 +2171,9 @@ const enemyArtKey = e => e.maestroPhantom?'maestro':e.type==='decoy'?'masker':e.
 // into a 2r square), as fractions of the frame.
 const SICKLER_HANDS=[[.31,.18],[.25,.3],[.25,.2]];
 function enemySheetPose(e,art,time,reduced,statusTime){
-  const selected=art==='rootcrown'&&e.armor>1?'rootcrownExposed':art;
+  let selected=art;
+  if(art==='rootcrown'&&e.armor>1)selected='rootcrownExposed';
+  if(e.phase==='active'&&(art==='pendulum'||art==='clockhand'))selected=`${art}Attack`;
   let key=`enemy-sheet:${selected}`,spec=enemySheetArt[selected];
   if(selected!==art&&!sprites[key]?.naturalWidth){
     key=`enemy-sheet:${art}`;spec=enemySheetArt[art];
@@ -2416,7 +2554,7 @@ function drawSaintSwordEffect(ctx,e,blade,age,reduced,primary){
   }
   ctx.restore();
 }
-// Slowed enemies leave the ghost-form ribbon in ice colours so the slow reads at a glance.
+// Slowed enemies leave the ghost-form ribbon in the yellow slow colour so the slow reads at a glance.
 // Matches THEME_TUNING.lancer.heldLength in backend bestiary.js (the held spear's hit segment).
 const LANCER_HELD_REACH=123;
 const slowTrails=new Map();
@@ -2450,7 +2588,7 @@ function drawPhantomLink(ctx,e,me,size,time,reduced){
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(x,y);ctx.stroke();
   ctx.restore();
 }
-function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null) {
+function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null, showBladeHitboxes=false) {
   const e = enemyPose(raw, time);
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
   const offscreen=x<-400||x>size.width+400||y<-400||y>size.height+400;
@@ -2518,7 +2656,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced,debuffNow);
   if (e.type === 'spinner'&&!e.snowmanLeft) {
     const [sw_r,sw_w,sw_h]=e.spinBlade||SPINNER_BLADE;
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,variant:e.variant,big:e.big,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose,bladePaint:paintSpinnerSword,isVariant,variantEnemy:isVariant?e:null});
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,variant:e.variant,big:e.big,tamed:e.tamed,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose,bladePaint:e.tamed?undefined:paintSpinnerSword,isVariant,variantEnemy:isVariant?e:null});
+    if(showBladeHitboxes)drawOrbitBladeBounds(ctx,orbitalBladePose(e.type,e,{sw_r,sw_w,sw_h}),x,y);
     return;
   }
   enemySprites();
@@ -2664,10 +2803,12 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced,{length:140,alpha:.25},paintSaintSword);
     const age=debuffNow-e.saintAttackAt;
     drawSaintSwordEffect(ctx,e,blade,age,reduced,true);
+    if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,blade,0,0);
     if(e.sword.dual){
       const back=orbitalBladePose(e.type,e,e.sword,Math.PI);
       trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced,{length:140,alpha:.25},paintSaintSword);
       drawSaintSwordEffect(ctx,e,back,age,reduced,false);
+      if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,back,0,0);
     }
   }
   if(e.type==='gatekeeper'&&e.guarding){
@@ -2675,9 +2816,19 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     g.addColorStop(0,'rgba(120,195,255,.04)');g.addColorStop(.75,'rgba(130,200,255,.28)');g.addColorStop(1,'rgba(130,200,255,0)');
     circle(ctx,0,0,e.r+12,g);
   }
+  if(e.type==='gatekeeper'&&e.phase==='guardRush'){
+    const angle=e.facing||0,distance=e.r*.95;
+    const age=Math.max(0,debuffNow-(e.bodyActionAt??debuffNow));
+    paintProcessedEffect(ctx,'gateShieldRush',Math.cos(angle)*distance,Math.sin(angle)*distance,e.r*2.8,age,{reduced,angle});
+  }
+  if(e.type==='stormray'&&e.phase==='glide'){
+    const angle=Math.atan2(e.vy||0,e.vx||0),distance=e.r*.42;
+    paintProcessedEffect(ctx,'stormGlideShear',-Math.cos(angle)*distance,-Math.sin(angle)*distance,e.r*3.3,time,{reduced,angle});
+  }
   if(e.type==='lancer'&&!e.unarmed){
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
-    ctx.save();ctx.scale(1,LANCER_HELD_REACH/82);sprite(ctx,'lancerSpear',-15,-82,30,90);ctx.restore();
+    const pixel=LANCER_HELD_REACH/(62-4);
+    sprite(ctx,'enemy-weapon:lancer',-8*pixel,-62*pixel,15*pixel,66*pixel);
     ctx.restore();
   }
   if(e.type==='lantern'&&e.phase==='closed'){
@@ -2699,6 +2850,11 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       circle(ctx,0,0,e.r*.95,'rgba(40,70,110,.38)');
       const beat=reduced?1:.75+.25*Math.sin(time/110);
       circle(ctx,0,e.r*.12,e.r*.26*beat,'#ff4a3a','#ffd0a0',2);
+      if(e.type==='forge'){
+        for(const side of [-1,1]){
+          paintProcessedEffect(ctx,'forgeCooling',side*e.r*.31,-e.r*.62,e.r*1.16,time+side*100,{reduced,alpha:.88});
+        }
+      }
     }
     for(let i=0;i<3;i++){
       const lit=!cooled&&i<h,hot=h>=3||venting;
@@ -2802,7 +2958,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     }
     if(e.type==='sickler'&&!e.unarmed){
       const hand=SICKLER_HANDS[bodyPose?.frame||0]||SICKLER_HANDS[0],size=drawn*1.05;
-      sprite(ctx,'sickleShot',-drawn*(6/7)+drawn*(12/7)*hand[0]-size*.72,-drawn+drawn*2*hand[1]-size*.86,size,size);
+      sprite(ctx,'enemy-weapon:sickler',-drawn*(6/7)+drawn*(12/7)*hand[0]-size*.72,-drawn+drawn*2*hand[1]-size*.86,size,size);
     }
   }
   ctx.restore();ctx.globalAlpha=1;
@@ -2818,7 +2974,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     const w=e.tier==='elite'?72:48;
     const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
     ctx.fillStyle = '#071018'; ctx.fillRect(-w/2,barY,w,5);
-    ctx.fillStyle = isVariant ? variantHealthColor(e) : HEALTH_COLOR; ctx.fillRect(-w/2,barY,w*Math.max(0,e.hp/e.hpmax),5);
+    ctx.fillStyle = e.tamed ? PLAYER_HEALTH_COLOR : isVariant ? variantHealthColor(e) : HEALTH_COLOR; ctx.fillRect(-w/2,barY,w*Math.max(0,e.hp/e.hpmax),5);
     if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,-w/2,barY,w,5,time,reduced);
     if(isVariant)drawVariantHealthMark(ctx,-w/2,barY+2.5,e);
     if(e.type==='egg'&&e.hatchLeft!=null){
@@ -2989,7 +3145,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
   const {width, height} = size;
   if (!width || !height) return;
   const camera = me ? me.pos : {x: 0, y: 0, idle: true};
-  floor(ctx, width, height, camera, time, reduced);
+  floor(ctx, width, height, camera, time, reduced, me&&map.threat?.roster?.theme);
   if (me) {
     const sNow=map.serverNow?map.serverNow():Date.now();
     drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow);
@@ -3228,7 +3384,7 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.
 // `scene` is a /lab/state entry received at performance.now() `at`; the view
 // is centred between the dummy player and the enemy, zoomed by `zoom`.
-export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0}={}){
+export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0,showBladeHitboxes=false}={}){
   ctx.fillStyle='#111e24';ctx.fillRect(0,0,size.width,size.height);
   if(!scene)return;
   const world={width:size.width/zoom,height:size.height/zoom};
@@ -3270,10 +3426,10 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   for(const orb of scene.orbs||[]){
     if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
   }
-  drawHazards(ctx,me,world,time,fxReduced,{list:scene.hazards||[],at:at+delay});
+  drawHazards(ctx,me,world,time,fxReduced,{list:scene.hazards||[],at:at+delay},showBladeHitboxes);
   // Skill areas, walls and decoys from the server skill engine (codex tabs).
-  if(scene.skillZones?.length||scene.walls?.length||scene.decoys?.length)
-    drawSkillZones(ctx,me,world,time,fxReduced,{list:scene.skillZones||[],walls:scene.walls||[],decoys:scene.decoys||[],at},player||{id:'lab-dummy'});
+  if(scene.skillZones?.length||scene.walls?.length||scene.decoys?.length||scene.tamedVariants?.length)
+    drawSkillZones(ctx,me,world,time,fxReduced,{list:scene.skillZones||[],walls:scene.walls||[],decoys:scene.decoys||[],tamedVariants:scene.tamedVariants||[],at},player||{id:'lab-dummy'});
   const dx=world.width/2+d.x-cx,dy=world.height/2+d.y-cy;
   const hero=player?player:{id:`lab-dummy-${scene.type}`,pos:{x:d.x,y:d.y},r:d.r,hp:1,hpmax:1,speed:{x:(d.vx||0)/30,y:(d.vy||0)/30},sw_angle:d.sw_angle,sw_r:d.sw_r,sw_w:d.sw_w,sw_h:d.sw_h,blades:[]};
   if(player){
@@ -3291,14 +3447,15 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     ...h,armIn:h.armIn-(time-at-statusDelay),left:h.left-(time-at-statusDelay),
   })),d.x,d.y,d.r).slow<1;
   actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow});
+  if(showBladeHitboxes)drawPlayerBladeBounds(ctx,hero,dx,dy);
   lastEnemyList=enemies;
-  drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero));
+  drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero,showBladeHitboxes));
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
     if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
     const pos=projectiles?shotAt(shot,renderTime):{x:shot.x+shot.vx*ahead,y:shot.y+shot.vy*ahead};
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
-    drawProjectile(ctx,shot,x,y,isSwordsaintWave(shot)?renderTime:time,fxReduced,false,shotTint(shot,player));
+    drawProjectile(ctx,shot,x,y,isSwordsaintWave(shot)?renderTime:time,fxReduced,false,shotTint(shot,player),showBladeHitboxes);
   }
   feedback(ctx,{x:cx,y:cy},world.width,world.height,time,fxReduced);
   ctx.textAlign='center';

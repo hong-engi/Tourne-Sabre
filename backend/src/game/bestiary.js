@@ -519,6 +519,7 @@ const AI={
       if (e.summonerId) {
         kid.summonerId=e.summonerId;
         if (e.bossEgg) {
+          A.addCombatEffect(e,'rootEggHatch',c.now,240,{r:26});
           const boss=A.byId(e.summonerId);
           if (boss) kid.hp=kid.hpmax=A.bossPartHp(boss,24);
         }
@@ -870,6 +871,7 @@ const AI={
       if (now>=e.coreUntil) {
         e.phase='hunt';e.tier='boss';e.r=SPECS.gatekeeper.r;e.contact=Math.round(14*(e.power||1));e.hidden=false;e.passThrough=false;
         e.hpmax=e.maxBossHp;e.hp=Math.max(1,Math.round(e.maxBossHp*.25));e.coreUsed=true;e.nextAttack=now+500;
+        A.addCombatEffect(e,'gateRiftRevival',now,400,{r:e.r*1.35});
       }
       return;
     }
@@ -905,7 +907,7 @@ const AI={
       }
       if (enraged) {
         const a=Math.atan2(twin.y-e.y,twin.x-e.x),dist=Math.hypot(twin.x-e.x,twin.y-e.y)+160;
-        A.addHazard(e,{kind:'line',x:e.x-Math.cos(a)*80,y:e.y-Math.sin(a)*80,angle:a,length:dist,width:52,armAt:now+850,until:now+1050,damage:dmg(A,e,20,now),art:'gatekeeperTwinWave'});
+        A.addHazard(e,{kind:'line',x:e.x-Math.cos(a)*80,y:e.y-Math.sin(a)*80,angle:a,length:dist,width:52,armAt:now+850,until:now+1050,damage:dmg(A,e,20,now),art:'gatekeeperTwinWave',fx:'gateTwinResonance'});
       }
     }
     const flags=A.enemies.filter(o=>o.hp>0&&o.gateFlag&&o.expireAt>now),flagBoost=flags.some(f=>Math.hypot(f.x-e.x,f.y-e.y)<240);
@@ -924,7 +926,7 @@ const AI={
       if (e.phase==='guardCharge') {
         if (now>=e.phaseUntil) {
           const duration=Math.min(500,Math.max(180,c.dist/480*1000));
-          phase(e,'guardRush',duration,now);e.dashEndAt=now+duration;
+          phase(e,'guardRush',duration,now);e.dashEndAt=now+duration;e.bodyActionAt=now;
           A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:260,width:54,armAt:now,until:now+duration,damage:dmg(A,e,18,now),effect:'push',force:180,art:'gatekeeperCharge'});
         }
         else {stop(e);return;}
@@ -1205,7 +1207,7 @@ const AI={
         e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
         const reverse=angleDiff(Math.atan2(c.ny,c.nx),e.facing)>0;
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.length,spread:T.spread,armAt:now+T.windup,until:now+T.windup+T.active,
-          damage:dmg(A,e,T.damage,now),sweep:true,sweepReverse:reverse||undefined});
+          damage:dmg(A,e,T.damage,now),sweep:true,sweepReverse:reverse||undefined,fx:'pendulumAxe'});
         const G=GROUND.pendulumScar,cut=now+T.windup+T.active;
         keepGround(A,e,'pendulumScar',G.cap,now);
         A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing+Math.PI,gapSize:TAU-T.spread,showAt:now+T.windup,born:now+T.windup,
@@ -1224,7 +1226,8 @@ const AI={
     cycle(A,e,c,{windup:T.windup,active:T.active,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
       start:()=>{
         aimAt(e,c);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.r,spread:TAU,armAt:now+T.windup,until:now+T.windup+T.active,damage:dmg(A,e,T.damage,now),sweep:true});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.r,from:SPECS.clockhand.r,spread:TAU,
+          armAt:now+T.windup,until:now+T.windup+T.active,damage:dmg(A,e,T.damage,now),sweep:true,bladeArt:'clockhand'});
         const G=GROUND.clockScar,cut=now+T.windup+T.active;
         keepGround(A,e,'clockScar',G.cap,now);
         A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing,gapSize:G.gap,gapCount:2,showAt:now+T.windup,born:now+T.windup,
@@ -1563,7 +1566,7 @@ const AI={
       if (e.heat>=3) {
         phase(e,'vent',FORGE_VENT_WINDUP+FORGE_VENT_MS,now);
         e.ventFrom=e.facing;e.ventSweep=enraged?(A.random()<.5?-1:1)*30*DEG:0;
-        e.ventHazard=A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:55*DEG,armAt:now+FORGE_VENT_WINDUP,until:now+FORGE_VENT_WINDUP+FORGE_VENT_MS,damage:dmg(A,e,14,now),tick:true,fire:true,art:'flameJet'});
+        e.ventHazard=A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:55*DEG,armAt:now+FORGE_VENT_WINDUP,until:now+FORGE_VENT_WINDUP+FORGE_VENT_MS,damage:dmg(A,e,14,now),tick:true,fire:true,art:'flameJet',fx:'forgeSteamVent'});
         if (e.ventSweep) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+e.ventSweep,length:300,width:14,armAt:now+FORGE_VENT_WINDUP,until:now+FORGE_VENT_WINDUP,damage:0,telegraph:true,arrow:true});
         return;
       }
@@ -1661,8 +1664,8 @@ const AI={
         }
         const beat=now+900,echo=beat+(enraged?900:1100);
         for(const p of points){
-          A.addHazard(e,{kind:'circle',...p,r:95,armAt:beat,until:beat+160,damage:dmg(A,e,20,now),blast:true,art:'echoDrum'});
-          A.addHazard(e,{kind:'circle',...p,r:95,showAt:beat,born:beat,armAt:echo,until:echo+160,damage:dmg(A,e,20,now),blast:true,art:'echoDrum'});
+          A.addHazard(e,{kind:'circle',...p,r:95,armAt:beat,until:beat+160,damage:dmg(A,e,20,now),blast:true,art:'echoDrum',fx:'maestroDrumImpact'});
+          A.addHazard(e,{kind:'circle',...p,r:95,showAt:beat,born:beat,armAt:echo,until:echo+160,damage:dmg(A,e,20,now),blast:true,art:'echoDrum',fx:'maestroDrumImpact'});
         }
         phase(e,'windup',echo+160-now,now);
       } else if (e.pattern===1) {
@@ -1674,7 +1677,7 @@ const AI={
             const rest=i===gap,arm=showAt+850+order*280;
             A.addHazard(e,{kind:'line',x,y,angle:dir+Math.PI/2,length:1120,width:110,showAt,born:showAt,
               armAt:rest?showAt+1570:arm,until:rest?showAt+1570:arm+160,damage:rest?0:dmg(A,e,18,now),rest,
-              order:rest?undefined:++order,art:'restMarch'});
+              order:rest?undefined:++order,art:'restMarch',fx:rest?undefined:'maestroMarchBeat'});
           }
         }
         phase(e,'windup',enraged?3590:1570,now);
@@ -1684,7 +1687,7 @@ const AI={
         for(let i=0;i<3;i++){
           const a=base+i*TAU/3,p=A.bossDestination(e,origin.x+Math.cos(a)*300,origin.y+Math.sin(a)*300,36);
           points.push(p);
-          A.addHazard(e,{kind:'circle',...p,r:135,armAt:now+700,until:now+850,damage:dmg(A,e,15,now),blast:true,art:'maestroPulse'});
+          A.addHazard(e,{kind:'circle',...p,r:135,armAt:now+700,until:now+850,damage:dmg(A,e,15,now),blast:true,art:'maestroPulse',fx:'maestroIntermission'});
         }
         const trueIndex=Math.floor(A.random()*3),truth=points[trueIndex];
         e.x=truth.x;e.y=truth.y;e.warp=(e.warp||0)+1;e.shadow=true;e.noShadow=false;
@@ -1729,12 +1732,13 @@ const AI={
   rootcrown(A,e,c){
     const now=c.now,liveKnots=()=>A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='knot');
     stop(e);
-    const spawnKnots=()=>{
+    const spawnKnots=(regrowing=false)=>{
       for (let i=0;i<3;i++) {
         const a=(e.knotAngle||0)+i*TAU/3;
         const k=A.spawnPart(e,'knot',A.bossDestination(e,e.x+Math.cos(a)*260,e.y+Math.sin(a)*260,22),now);
         k.hp=k.hpmax=A.bossPartHp(e,SPECS.knot.hp);
         k.nextAttack=now+1400*(i+1);
+        if(regrowing)A.addCombatEffect(k,'rootKnotRegrowth',now,420,{r:42});
       }
     };
     if (!e.planted) {
@@ -1749,7 +1753,7 @@ const AI={
       for (const h of A.hazards) if (h.rootTether&&h.parentBossId===e.id) h.until=0;
     }
     if (e.regrowAt&&now>=e.regrowAt) {
-      e.exposedUntil=0;e.regrowAt=0;e.knotAngle=(e.knotAngle||0)+Math.PI/3;spawnKnots();
+      e.exposedUntil=0;e.regrowAt=0;e.knotAngle=(e.knotAngle||0)+Math.PI/3;spawnKnots(true);
       knots=liveKnots();
     }
     e.armor=now<(e.exposedUntil||0)?1.6:Math.max(.4,1-.2*knots.length);
@@ -1775,7 +1779,7 @@ const AI={
       for (let i=0;i<6;i++) {
         const d=80+i*80,arm=now+650+i*140;
         const {x,y}=A.bossDestination(e,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,12);
-        A.addHazard(e,{kind:'circle',x,y,r:68,angle:a,armAt:arm,until:arm+150,damage:dmg(A,e,20,now),hitSlow:{ms:600,factor:0},blast:true,art:'rootBurst'});
+        A.addHazard(e,{kind:'circle',x,y,r:68,angle:a,armAt:arm,until:arm+150,damage:dmg(A,e,20,now),hitSlow:{ms:600,factor:0},blast:true,art:'rootBurst',fx:'rootPathBurst'});
       }
     };
     if (e.secondPathAt&&now>=e.secondPathAt) {

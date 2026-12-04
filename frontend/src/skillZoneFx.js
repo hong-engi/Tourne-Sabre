@@ -34,10 +34,10 @@
     cartoonFeverDrop:{key:'anvilDrop',frames:4,land:1},
   };
   const clamp=n=>Math.max(0,Math.min(1,n));
-  function timing(z) {
-    const active=z.impactAge??-z.armIn,duration=Math.max(1,z.left+active);
+  function timing(z,armIn=z.armIn) {
+    const active=z.impactAge??-armIn,duration=Math.max(1,z.left+active);
     return {active,duration,progress:clamp(active/duration),
-      charge:z.armIn>0?clamp((z.age||0)/Math.max(1,(z.age||0)+z.armIn)):1,
+      charge:armIn>0?clamp((z.age||0)/Math.max(1,(z.age||0)+armIn)):1,
       fade:clamp(z.left/Math.min(180,duration)),
       beat:z.every?((Math.max(0,active)%z.every)/z.every):clamp(active/250)};
   }
@@ -333,11 +333,13 @@
   }
   function draw(ctx,z,{tint='120,230,220',reduced=false,paintGhost,paintArt,paintFx}={}) {
     if(z.left<=0)return true;
-    const t=timing(z),warning=z.armIn>0,r=z.r||0,skill=z.skill;
+    const lingeringScar=z.tag==='scarEcho';
+    const armIn=lingeringScar?z.armIn-z.every:z.armIn;
+    const t=timing(z,armIn),warning=armIn>0,r=z.r||0,skill=z.skill;
     if(ALIAS[skill])return draw(ctx,Object.assign({},z,{skill:ALIAS[skill]}),{tint,reduced,paintGhost,paintArt,paintFx});
+    if(warning&&THROWN_LINES[skill]==='thrust')return true;
     if(!warning&&REUSE_ZONES.has(skill)&&drawReuse(ctx,z,t,r,reduced,paintArt,paintFx,tint))return true;
     if(skill==='dashSquad'){
-    if(warning&&THROWN_LINES[skill]==='thrust')return true;
       const run=260,fade=t.active>run?1-(t.active-run)/240:1;
       if(warning||fade<=0)return true;
       const len=z.length||320,w=z.width||90,a=z.angle||0,p=Math.min(1,t.active/run),x=len*(1-(1-p)**2);
@@ -578,14 +580,16 @@
         const rnd=k=>((Math.sin(h*.0137+k*12.9898)*43758.5453)%1+1)%1;
         const peak=len*(.3+.35*rnd(1)),bow=w*(rnd(2)-.5)*.5,top=w*(.22+.18*rnd(3)),bot=w*(.18+.18*rnd(4));
         const draw=reduced?len:len*clamp((t.active+40)/150);
+        const scarFade=lingeringScar?(.4+.6*Math.max(0,1-t.active/250))*clamp(z.left/500):fade;
         ctx.save();ctx.beginPath();ctx.rect(0,-w,draw,w*2);ctx.clip();
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(peak*.6,-top*.9+bow,peak,-top+bow);ctx.quadraticCurveTo(len*.8,-top*.35+bow*.5,len,bow*.3);
         ctx.quadraticCurveTo(len*.75,bot*.4+bow*.5,peak,bot+bow);ctx.quadraticCurveTo(peak*.5,bot*.8,0,0);ctx.closePath();
-        ctx.fillStyle=ink(.35*fade);ctx.fill();
+        ctx.fillStyle=ink(.35*scarFade);ctx.fill();
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(peak,bow*.8,len,bow*.3);
-        ctx.strokeStyle='rgba(235,255,255,.95)';ctx.lineWidth=Math.max(1.5,(3+6*rnd(5))*fade);ctx.lineCap='round';ctx.stroke();
+        ctx.strokeStyle=lingeringScar?`rgba(235,255,255,${(.95*scarFade).toFixed(3)})`:'rgba(235,255,255,.95)';
+        ctx.lineWidth=Math.max(1.5,(3+6*rnd(5))*scarFade);ctx.lineCap='round';ctx.stroke();
         const sx=len*(.15+.3*rnd(6)),sl=len*(.2+.25*rnd(7));
-        line(ctx,sx,-top*.45+bow*.6,sx+sl,top*.15+bow*.6,ink(.75*fade),1+1.5*rnd(8));
+        line(ctx,sx,-top*.45+bow*.6,sx+sl,top*.15+bow*.6,ink(.75*scarFade),1+1.5*rnd(8));
         ctx.restore();
       }else if(skill==='needleRain'||skill==='markShot'){
         line(ctx,Math.max(0,travel-100),0,travel,0,ink(.4),3);

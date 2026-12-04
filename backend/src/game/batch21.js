@@ -30,8 +30,9 @@ const methods={
         const speed=Math.hypot(e.vx||0,e.vy||0)||1,dx=(e.vx||Math.cos(e.facing||0))/speed,dy=(e.vy||Math.sin(e.facing||0))/speed;
         e.baitCd=now+v.cooldownMs;
         this.cancelDash(e,now);
-        e.pushVx=(e.pushVx||0)+dx*v.slideSpeed;e.pushVy=(e.pushVy||0)+dy*v.slideSpeed;
-        e.staggerUntil=Math.max(e.staggerUntil||0,now+v.slideMs);
+        const sc=this.domScale(id,mod);
+        e.pushVx=(e.pushVx||0)+dx*v.slideSpeed*sc;e.pushVy=(e.pushVy||0)+dy*v.slideSpeed*sc;
+        e.staggerUntil=Math.max(e.staggerUntil||0,now+v.slideMs);this.markDom(e,id,e.staggerUntil,mod);
       }
     }
   },
@@ -90,7 +91,7 @@ const methods={
     if (own.healerSteal&&e.type==='mender') {e.stolenBy=credit;e.stolenUntil=now+V.healerSteal.durationMs;}
     if (own.centipedeCut&&info.hitTarget&&e.type==='centipede'&&now>=(e.cutCd||0)) {
       e.cutCd=now+V.centipedeCut.cooldownMs;
-      e.stunUntil=Math.max(e.stunUntil||0,now+V.centipedeCut.stunMs);
+      e.stunUntil=Math.max(e.stunUntil||0,now+Math.round(V.centipedeCut.stunMs*this.domScale(credit,mod)));this.markDom(e,credit,e.stunUntil,mod);
     }
   },
   // After the hit landed: elemental reactions.
@@ -124,7 +125,7 @@ const methods={
       if (e.bossStaggerProcs>=v.count) {
         e.bossStaggerProcs=0;e.bossStaggerCd=now+v.cooldownMs;e.bossStaggerAt=now;e.bossStaggerUntil=now+v.durationMs;
         // 무력화: the boss stops moving and attacking for the stagger window.
-        e.stunUntil=Math.max(e.stunUntil||0,e.bossStaggerUntil);
+        e.stunUntil=Math.max(e.stunUntil||0,e.bossStaggerUntil);this.markDom(e,by,e.bossStaggerUntil);
         this.cancelHazards(e.id);
       }
     }
@@ -176,13 +177,14 @@ const methods={
       }
       sk.boomPrev={x:pose.x,y:pose.y,at:now};
     }
-    e.pushVx=(e.pushVx||0)+dx*v.push/Math.max(.5,e.mass||1);e.pushVy=(e.pushVy||0)+dy*v.push/Math.max(.5,e.mass||1);
-    e.staggerUntil=Math.max(e.staggerUntil||0,now+v.durationMs);
+    const push=v.push*this.domScale(id,mod)/Math.max(.5,e.mass||1);
+    e.pushVx=(e.pushVx||0)+dx*push;e.pushVy=(e.pushVy||0)+dy*push;
+    e.staggerUntil=Math.max(e.staggerUntil||0,now+v.durationMs);this.markDom(e,id,e.staggerUntil,mod);
   },
   // 역회전 베기 hit: the enemy wanders off in a random direction.
   batch21Confuse(e,mod,now){
     if (!mod.own.reverseConfuse||!regularFoe(e)) return;
-    e.confuseUntil=now+V.reverseConfuse.durationMs;
+    e.confuseUntil=now+Math.round(V.reverseConfuse.durationMs*this.domScale(null,mod));this.markDom(e,null,e.confuseUntil,mod);
     e.confuseAngle=this.random()*Math.PI*2;
     this.cancelDash(e,now);
   },

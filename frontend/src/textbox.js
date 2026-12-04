@@ -58,43 +58,49 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef}) {
   const [name, setName] = useState('');
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
-  const [joining, setJoining] = useState(false);
+  const [joining, setJoining] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const entryButton = useRef(null);
   const clashSpark = useRef(null);
-  async function submit(event) {
-    event.preventDefault();
+  async function join(requestedTutorial, button, spark) {
     if (joining || disabled) return;
-    setJoining(true);
+    setJoining(requestedTutorial ? 'tutorial' : 'arena');
     setError('');
     let flight = [];
     try {
-      flight = flySabresToButton(emblemRef?.current, entryButton.current);
+      flight = flySabresToButton(emblemRef?.current, button);
       if (flight.length) {
-        playClash(entryButton.current, clashSpark.current);
+        playClash(button, spark);
         await Promise.allSettled(flight.map(animation => animation.finished));
       }
       await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
       setLoading(true);
       const runId = await makePlayer(name.trim() || randomNickname(), easy);
-      setJoining(false);
+      setJoining(null);
       setLoading(false);
-      onJoin(runId);
+      onJoin(runId, requestedTutorial);
     } catch (err) {
       setError('The arena is unavailable. Please try again.');
-      setJoining(false);
+      setJoining(null);
       setLoading(false);
     } finally {
       flight.forEach(animation => animation.cancel());
     }
   }
-  return <form className="join-form" onSubmit={submit}>
+  return <form className="join-form" onSubmit={event => {
+    event.preventDefault();
+    join(false, entryButton.current, clashSpark.current);
+  }}>
     <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
-    <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={joining}/>
-    <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || joining} aria-busy={joining}>
-      {loading ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
+    <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={!!joining}/>
+    <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || !!joining} aria-busy={joining === 'arena'}>
+      {loading && joining === 'arena' ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
       <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
+    </button>
+    <button className="tutorial-entry-button" type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'}
+      onClick={event => join(true, event.currentTarget)}>
+      {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
     </button>
     {error && <p className="join-error" role="alert">{error}</p>}
   </form>;

@@ -879,7 +879,8 @@ function bladeWalk(player,mod,s,now,dt,blades) {
 function batch13Blades(player,mod,s,now,dt,blades) {
   const own=mod.own,r=player.r||25;
   if (player.stationary) return;
-  const sumTier=mod.synergy&&mod.synergy.summoner||0,sumFrenzy=sumTier>=9&&now<(s.synSummonFrenzyUntil||0);
+  const sumTier=mod.synergy?.summoner||0;
+  const sumFrenzy=sumTier>=9&&now<(s.synSummonFrenzyUntil||0);
   const sumSize=(sumTier>=4?(mod.summonSizeScale||1.25):1)*(sumFrenzy?1.5:1);
   const sumSpeed=(sumTier>=6?(mod.summonSpeedScale||1.25):1)*(sumFrenzy?1.5:1);
   if (own.bladeWalk) bladeWalk(player,mod,s,now,dt,blades);

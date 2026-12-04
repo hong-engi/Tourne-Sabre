@@ -7,13 +7,13 @@ import PauseMemo, {isMemoShortcut} from './PauseMemo';
 import SkillBar from './SkillBar';
 import ThreatHud from './ThreatHud';
 import {AugmentHud} from './augmentIcon';
-import TouchControls from './TouchControls';
+import TouchControls, {loadTouchMoveMode, TOUCH_MOVE_KEY, useDetectedTouch} from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
 import SettingsMenu, {ModeRecommendation} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
-import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
+import ControlsTutorial, {getTutorialStep, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox, loadEasy, saveEasy} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
@@ -27,6 +27,7 @@ const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 
 const FIRST_RUN_KEY = 'tourne-sabre-first-run';
 const QUICK_DEATH_SECONDS = 60;
+const TUTORIAL_COMPLETE_MS = 10000;
 
 function readFirstRun() {
   try { return window.localStorage.getItem(FIRST_RUN_KEY); } catch { return null; }
@@ -78,29 +79,9 @@ function formatClock(seconds) {
   return `${minutes}:${remainder}`;
 }
 
-// Phones and tablets default to the touch pad. iPadOS reports itself as a Mac
-// and, with a keyboard case, as a fine pointer, so also look for touch points
-// on a device that has no hover-capable pointer or that claims to be a Mac.
-function initialTouchMode() {
-  if (typeof window === 'undefined') return false;
-  if (new URLSearchParams(window.location.search).has('touch')) return true;
-  const mq = q => typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
-  if (mq('(pointer: coarse)')) return true;
-  const nav = window.navigator || {};
-  const touchPoints = nav.maxTouchPoints || 0;
-  if (touchPoints > 1 && /Macintosh/.test(nav.userAgent || '')) return true;
-  if (touchPoints > 0 && mq('(any-pointer: coarse)') && !mq('(any-hover: hover)')) return true;
-  if (/Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || '')) return true;
-  return false;
-}
-
 const CONTROL_KEY = 'tourne-sabre-control-mode';
 function loadControlMode() {
   try { const v = window.localStorage.getItem(CONTROL_KEY); return v === 'touch' || v === 'keyboard' ? v : null; } catch (e) { return null; }
-}
-const TOUCH_MOVE_KEY = 'tourne-sabre-touch-move-mode';
-function loadTouchMoveMode() {
-  try { const v = window.localStorage.getItem(TOUCH_MOVE_KEY); return v === 'follow' ? 'follow' : 'joystick'; } catch (e) { return 'joystick'; }
 }
 
 function getHudDerived(hud) {
@@ -124,13 +105,14 @@ export default function App() {
   const [dismissed, setDismissed] = useState([]);
   const dismissRecommendation = kind => setDismissed(previous => previous.includes(kind) ? previous : [...previous, kind]);
   const [scoreboardOpen, setScoreboardOpen] = useState(false);
-  const [moveHint, setMoveHint] = useState(false);
+  const [hasSeenTutorial, setHasSeenTutorial] = useState(tutorialSeen);
+  const [runTutorial, setRunTutorial] = useState(false);
   const [hud, setHud] = useState(null);
   const [connected, setConnected] = useState(false);
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [memo, setMemo] = useState(null);
-  const [detectedTouch, setDetectedTouch] = useState(initialTouchMode);
+  const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
   const [touchMoveMode, setTouchMoveModeState] = useState(loadTouchMoveMode);
   const [easy, setEasyState] = useState(loadEasy);
@@ -160,24 +142,6 @@ export default function App() {
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
   }, [autoCast]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onPointerDown = event => {
-      if (event.pointerType === 'touch') setDetectedTouch(true);
-    };
-    window.addEventListener('pointerdown', onPointerDown, {passive: true});
-    const media = typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)') : null;
-    const onMedia = event => {
-      if (event.matches) setDetectedTouch(true);
-    };
-    if (media && media.addEventListener) media.addEventListener('change', onMedia);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      if (media && media.removeEventListener) media.removeEventListener('change', onMedia);
-    };
-  }, []);
-
-
   const onStatus = useCallback((next, online) => {
     setHud(next);
     setConnected(online);
@@ -185,6 +149,7 @@ export default function App() {
   myref.current.appearThis = (result) => {
     setLastRun(result);
     setActive(false);
+    setRunTutorial(false);
     setPauseMenuOpen(false);
     setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
@@ -205,7 +170,7 @@ export default function App() {
     else if (!grantShown && grantPausedRef.current) { grantPausedRef.current = false; setManualPause(false); }
   }, [grantShown, hud?.manualPaused, hud?.augmentMenuOpen]);
   const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun;
-  const menuBlocked = pauseMenuOpen || !!memo || moveHint;
+  const menuBlocked = pauseMenuOpen || !!memo;
   const pauseDisabled = menuBlocked || augmentOpen;
 
   const openMemo = useCallback(listen => {
@@ -241,17 +206,21 @@ export default function App() {
     if (typeof quitRun === 'function') quitRun();
   }, []);
 
-  // First-run controls tutorial: shown on the first arena entry only (cookie-backed).
+  const tutorialStep = active && runTutorial ? getTutorialStep(hud) : null;
+  const rememberTutorial = useCallback(() => {
+    markTutorialSeen();
+    setHasSeenTutorial(true);
+  }, []);
+  const closeTutorial = useCallback(() => {
+    rememberTutorial();
+    setRunTutorial(false);
+  }, [rememberTutorial]);
   useEffect(() => {
-    if (active && !tutorialSeen()) setMoveHint(true);
-    if (!active) setMoveHint(false);
-  }, [active]);
-  // The run stays paused until the player presses 확인 on the tutorial.
-  const hudReady = !!hud;
-  useEffect(() => {
-    if (moveHint && hudReady && typeof setManualPause === 'function') setManualPause(true);
-  }, [moveHint, hudReady]);
-  const closeTutorial = useCallback(() => { markTutorialSeen(); setMoveHint(false); if (typeof setManualPause === 'function') setManualPause(false); }, []);
+    if (tutorialStep !== 'complete') return;
+    rememberTutorial();
+    const timer = window.setTimeout(() => setRunTutorial(false), TUTORIAL_COMPLETE_MS);
+    return () => window.clearTimeout(timer);
+  }, [tutorialStep, rememberTutorial]);
   const onJoystickMove = useCallback((x, y) => setJoystickMove(x, y), []);
 
   useEffect(() => {
@@ -276,13 +245,14 @@ export default function App() {
   if (lastRun?.id && lastRun.id === firstRun && !lastRun.easy && lastRun.quit === false &&
       lastRun.playSeconds < QUICK_DEATH_SECONDS && !easy && !dismissed.includes('easy')) recommendations.push('easy');
 
-  const joinRun = runId => {
+  const joinRun = (runId, requestedTutorial) => {
     if (!firstRun && runId) {
-      const firstId = tutorialSeen() ? 'returning' : runId;
+      const firstId = hasSeenTutorial ? 'returning' : runId;
       setFirstRun(firstId);
       try { window.localStorage.setItem(FIRST_RUN_KEY, firstId); } catch { /* private mode */ }
     }
     setDismissed([]);
+    setRunTutorial(requestedTutorial || !hasSeenTutorial);
     setActive(true);
     setLastRun(null);
     setScoreboardOpen(false);
@@ -292,6 +262,11 @@ export default function App() {
     <img className="pixel-sprite" src={sabreSprite} alt=""/>
     <img className="pixel-sprite" src={sabreSprite} alt=""/>
   </span>;
+
+  const tutorialInPicker = tutorialStep === 'starter' || tutorialStep === 'augment';
+  const tutorial = tutorialStep && !menuBlocked && !grantShown
+    ? <ControlsTutorial step={tutorialStep} touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={spellAuto} onClose={closeTutorial}/>
+    : null;
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
@@ -321,7 +296,7 @@ export default function App() {
     </button>
     </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
 
-    {active && moveHint && <ControlsTutorial touch={touchMode} spellAuto={spellAuto} onClose={closeTutorial}/>}
+    {!tutorialInPicker && !controlsPaused && !augmentOpen && tutorial}
 
     {active && hud && <div className="hud-menu-buttons">
       <button type="button" className="hud-pause-btn" onClick={openPauseMenu} disabled={pauseDisabled}
@@ -357,7 +332,9 @@ export default function App() {
       </section>
     </div>}
     {grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
-    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}/>}
+    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}>
+      {tutorialInPicker && tutorial}
+    </AugmentPicker>}
     {active && hud && pauseMenuOpen && (
       <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}

@@ -39,12 +39,13 @@ const stage = (owned,id)=>{
   for(let i=t.length-1;i>=0;i--) if(n>=t[i]) return t[i];
   return 0;
 };
+const MAX_WEIGHT=Math.max(1.45,...synergy.SYNERGIES.flatMap(s=>s.offerWeights||[]));
 function cardWeight(card, progress) {
   const weights=cached(weightCache,progress,()=>{
     const w=Object.create(null);
     for (const id of IDS) {
       const n=progress[id], t=mode===PROPOSAL?NEW[id]:(synergy.SYNERGY_MAP[id]?.tiers||CUR);
-      w[id]=n>=t[3]?1:n>=t[2]?1.45:n>=t[1]?1.35:n>=t[0]?1.2:1;
+      w[id]=synergy.weightForCount(n,t,synergy.SYNERGY_MAP[id]?.offerWeights);
     }
     return w;
   });
@@ -61,7 +62,7 @@ function pickRegular(tier,owned,loadout,rng,blocked,selected,onlyUpgrade=false,w
   for(let i=0;i<25;i++) {
     const a=pool[Math.floor(rng()*pool.length)];
     if(!valid(a)) continue;
-    if(!usingWeights||rng()*1.45<cardWeight(a,progress)) return a.id;
+    if(!usingWeights||rng()*MAX_WEIGHT<cardWeight(a,progress)) return a.id;
   }
   const remaining=pool.filter(valid);
   if(!remaining.length) return null;

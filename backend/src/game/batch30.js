@@ -74,8 +74,8 @@ const methods={
   batch30Whirl(e,player,id,mod,state,skill,now){
     const own=mod.own,sk=this.sk(state);
     if (own.dizzyVortex&&regular(e)) {
-      const until=now+V.dizzyVortex.durationMs;
-      e.confuseUntil=Math.max(e.confuseUntil||0,until);e.confuseAngle=this.random()*Math.PI*2;
+      const until=now+Math.round(V.dizzyVortex.durationMs*this.domScale(id,mod));
+      e.confuseUntil=Math.max(e.confuseUntil||0,until);this.markDom(e,id,until,mod);e.confuseAngle=this.random()*Math.PI*2;
       e.dizzyUntil=until;e.dizzyBy=id;
       this.cancelDash(e,now);
     }

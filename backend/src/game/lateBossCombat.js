@@ -24,7 +24,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       stop(e);e.passThrough=false;e.invulnUntil=0;
         if(enraged){
           const a=Math.atan2(e.y-e.glideStartY,e.x-e.glideStartX),len=Math.hypot(e.x-e.glideStartX,e.y-e.glideStartY);
-          A.addHazard(e,{kind:'line',x:e.glideStartX,y:e.glideStartY,angle:a,length:len,width:68,armAt:now,until:now+2800,damage:dmg(A,e,14,now),tick:true,tickMs:400,effect:'slow',force:.65,hitSlow:{ms:600,factor:.65},art:'windWisp'});
+          A.addHazard(e,{kind:'line',x:e.glideStartX,y:e.glideStartY,angle:a,length:len,width:68,armAt:now,until:now+2800,damage:dmg(A,e,14,now),tick:true,tickMs:400,effect:'slow',force:.65,hitSlow:{ms:600,factor:.65},art:'windWisp',fx:'stormGlideShear'});
         }
       featherVolley(A,e,now,Math.atan2(c.p.y-e.y,c.p.x-e.x),350,.9);
       e.restUntil=now+2600;phase(e,'rest',2600,now);e.armor=1.4;
@@ -51,10 +51,10 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     if(e.phase==='windup'&&now>=e.phaseUntil){
       if(e.windPattern){
         if(enraged){
-          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:340,armAt:now,until:now+700,damage:0,effect:'pull',force:320,wind:true,art:'windWisp'});
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:340,armAt:now,until:now+700,damage:0,effect:'pull',force:320,wind:true,art:'windWisp',fx:'stormWindCurrent'});
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,showAt:now+700,armAt:now+700,until:now+1600,
-            effect:'push',force:440,onePush:true,wind:true,art:'windWisp'});
-        }else A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,armAt:now,until:now+1600,effect:'push',force:360,onePush:true,wind:true,art:'windWisp'});
+            effect:'push',force:440,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
+        }else A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:280,armAt:now,until:now+1600,effect:'push',force:360,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
         A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:265,to:265,band:30,gapSize:0,armAt:now+(enraged?700:0),until:now+1600,
           damage:dmg(A,e,10,now),wind:true});
         const max=enraged?5:4,owned=A.enemies.filter(o=>o.hp>0&&o.summonerId===e.id&&o.type==='leech').length;
@@ -78,7 +78,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       if(now-e.hugSince>=1500){
         const point=destination(A,e,c.p.x,c.p.y,e.r);
         e.leapX=point.x;e.leapY=point.y;e.leapStart=now;
-        A.addHazard(e,{kind:'circle',...point,r:115,armAt:now+800,until:now+980,damage:dmg(A,e,18,now),blast:true,art:'windWisp'});
+        A.addHazard(e,{kind:'circle',...point,r:115,armAt:now+800,until:now+980,damage:dmg(A,e,18,now),blast:true,art:'windWisp',fx:'stormDiveImpact'});
         e.invulnUntil=now+800;phase(e,'leapUp',800,now);stop(e);return;
       }
     }else e.hugSince=0;
@@ -164,6 +164,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         for(const g of cannons){
           const a=g.aimAngle,dx=Math.cos(a),dy=Math.sin(a);
           g.bodyActionAt=now-80;
+          A.addCombatEffect(g,'crabMuzzle',now,160,{x:g.x+dx*(g.r+4),y:g.y+dy*(g.r+4),r:35,angle:a});
           A.addShot(e,{kind:'cannonball',x:g.x+dx*(g.r+12),y:g.y+dy*(g.r+12),vx:dx*840,vy:dy*840,r:16,
             damage:dmg(A,e,20,now),until:now+760/840*1000,finite:true});
         }
@@ -174,7 +175,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         }
         const showAt=now+450,armAt=showAt+850;
         A.addHazard(e,{kind:'circle',x:e.x+Math.cos(e.facing)*90,y:e.y+Math.sin(e.facing)*90,r:130,
-          showAt,born:showAt,armAt,until:armAt+180,damage:dmg(A,e,22,now),blast:true});
+          showAt,born:showAt,armAt,until:armAt+180,damage:dmg(A,e,22,now),blast:true,fx:'crabDebrisSlam'});
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:220,showAt,born:showAt,armAt,until:armAt+300,effect:'push',force:520,wind:true});
         e.patternKind='slam';e.patternFireAt=armAt;phase(e,'windup',1480,now);
       }else if(e.patternKind==='slam'){
@@ -215,7 +216,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     }
     if(e.hp<e.hpmax*.85&&now>=(e.sutureReady||0)){
       e.sutureReady=now+(enraged?10500:14000);e.sutureEndAt=now+1800;stop(e);
-      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing||0,length:124,width:16,armAt:now,until:e.sutureEndAt,style:'heal'});
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing||0,length:124,width:16,armAt:now,until:e.sutureEndAt,style:'heal',fx:'crabShellSuture'});
       if(enraged)dropRubble(A,e,destination(A,e,(e.x+c.p.x)/2,(e.y+c.p.y)/2,28),now);
       return;
     }
@@ -299,6 +300,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       }
       if(d>0&&d<=step){e.x=e.runEndX;e.y=e.runEndY;}
       stop(e);e.passThrough=false;
+      A.addCombatEffect(e,'centipedeRailBrake',now,240,{r:e.r*1.2,angle:e.rail?.angle??e.facing});
       if(enraged&&e.rail){
         const {x,y,angle}=e.rail;
         A.addHazard(e,{kind:'line',x,y,angle,length:Math.hypot(e.x-x,e.y-y),width:56,armAt:now,until:now+2400,
@@ -371,7 +373,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       const dx=Math.sin(angle)*95,dy=-Math.cos(angle)*95;
       [-1,1].forEach((side,i)=>{
         const p=destination(A,e,c.p.x+side*dx,c.p.y+side*dy,24),armAt=now+650+i*400;
-        A.addHazard(e,{kind:'circle',...p,r:90,armAt,until:armAt+150,damage:dmg(A,e,20,now),blast:true,order:i+1});
+        A.addHazard(e,{kind:'circle',...p,r:90,angle:angle+side*Math.PI/4,armAt,until:armAt+150,damage:dmg(A,e,20,now),blast:true,order:i+1,fx:'centipedePlateImpact'});
       });
       phase(e,'windup',1200,now);
     }else{e.secondRun=false;prepareRail(A,e,c,1100);}
@@ -383,6 +385,8 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
   }
   function glassBurst(A,e,now,angle){
     const base=angle??e.facing??0;
+    const mouth=e.r+8;
+    A.addCombatEffect(e,'centipedeGlassFlash',now,160,{x:e.x+Math.cos(base)*mouth,y:e.y+Math.sin(base)*mouth,r:50,angle:base});
     for(let i=-2;i<=2;i++){
       const a=base+i*14*DEG,center=i===0;
       A.addShot(e,{kind:'glass',x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*(center?440:390),vy:Math.sin(a)*(center?440:390),r:center?18:11,

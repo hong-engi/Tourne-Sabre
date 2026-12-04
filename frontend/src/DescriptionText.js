@@ -26,7 +26,7 @@ export const DESCRIPTION_ICONS = [
 
 const ICON_BY_ID = Object.fromEntries(DESCRIPTION_ICONS.map(icon => [icon.id, icon]));
 
-const TOKEN_RE = /(\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
+const TOKEN_RE = /(\{detail=(?:[^{}]|\{text=[^}]*\})+\}|\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
 
 export const ICON_PATHS = {
   atk: { vb: '3 0 10 16', w: 10, h: 16, d: 'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z' },
@@ -128,6 +128,11 @@ function parseToken(part) {
   if (rawId === 'text') {
     return { textOnly: true, val, parens };
   }
+  if (rawId === 'detail') {
+    const separator = val.indexOf('|');
+    if (separator < 1 || separator === val.length - 1) return null;
+    return { detail: val.slice(0, separator).trim(), val: val.slice(separator + 1).trim() };
+  }
   const icon = ICON_BY_ID[rawId];
   if (!icon) return null;
   return { icon, val, parens };
@@ -143,6 +148,7 @@ export function plainDescription(text) {
   return String(text).replace(TOKEN_RE, (full, _token, offset, source) => {
     const parsed = parseToken(full);
     if (!parsed) return full;
+    if (parsed.detail) return parsed.detail;
     if (parsed.textOnly) return parsed.parens ? `(${parsed.val})` : parsed.val;
     const hasCooldownLabel = parsed.icon.id === 'cd' &&
       source.slice(0, offset).endsWith('재사용 대기시간이 ');
@@ -151,6 +157,8 @@ export function plainDescription(text) {
     return parsed.parens ? `(${core})` : core;
   });
 }
+
+export const hasDescriptionDetails = text => String(text || '').includes('{detail=');
 
 export function extractDescriptionIcons(texts) {
   const seen = new Set();
@@ -171,13 +179,14 @@ function installDescTip() {
   document.__descTipInstalled = true;
   let tip = null;
   let target = null;
+  let pinned = false;
   const hide = () => {
     target = null;
+    pinned = false;
     if (tip) tip.style.display = 'none';
   };
-  document.addEventListener('mouseover', (e) => {
-    const el = e.target instanceof Element ? e.target.closest('[data-tip]') : null;
-    if (!el) { if (target) hide(); return; }
+  const trigger = (node, selector) => node instanceof Element ? node.closest(selector) : null;
+  const show = (el) => {
     if (el === target) return;
     target = el;
     if (!tip) {
@@ -195,9 +204,19 @@ function installDescTip() {
       title.style.fontWeight = '700';
       title.style.marginBottom = '3px';
       const body = document.createElement('div');
-      body.textContent = desc;
+      for (const part of desc.split(TOKEN_RE)) {
+        const parsed = parseToken(part);
+        if (parsed?.textOnly) {
+          const strong = document.createElement('strong');
+          strong.className = 'desc-text-bold';
+          strong.textContent = parsed.val;
+          body.appendChild(strong);
+        } else {
+          body.append(part);
+        }
+      }
       tip.append(title, body);
-      tip.style.whiteSpace = 'normal';
+      tip.style.whiteSpace = 'pre-line';
       tip.style.maxWidth = `${Math.min(280, window.innerWidth - 8)}px`;
     } else {
       tip.textContent = el.getAttribute('data-tip');
@@ -209,9 +228,43 @@ function installDescTip() {
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;
     const left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2));
-    const top = r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6;
+    const top = Math.max(4, Math.min(window.innerHeight - h - 4, r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6));
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
+  };
+  const effectSelector = '[data-effect-detail]';
+  document.addEventListener('mouseover', (e) => {
+    if (pinned) return;
+    const el = trigger(e.target, '[data-tip]');
+    if (el) show(el);
+    else if (target !== document.activeElement) hide();
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (pinned || !target?.matches(effectSelector) || target === document.activeElement) return;
+    if (target.contains(e.target) && trigger(e.relatedTarget, effectSelector) !== target) hide();
+  });
+  document.addEventListener('focusin', (e) => {
+    const el = trigger(e.target, effectSelector);
+    if (el) { pinned = false; show(el); }
+    else if (pinned) hide();
+  });
+  document.addEventListener('focusout', (e) => {
+    if (target === e.target && target?.matches(effectSelector)) hide();
+  });
+  document.addEventListener('click', (e) => {
+    const el = trigger(e.target, effectSelector);
+    if (!el || (pinned && el === target)) { if (pinned) hide(); return; }
+    show(el);
+    pinned = true;
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && target?.matches(effectSelector)) {
+      hide();
+      e.stopPropagation();
+    }
+  }, true);
+  document.addEventListener('pointerdown', (e) => {
+    if (target?.matches(effectSelector) && !target.contains(e.target)) hide();
   });
   document.addEventListener('scroll', hide, true);
   window.addEventListener('blur', hide);
@@ -242,11 +295,24 @@ function renderQuoted(part, idx) {
   });
 }
 
-function renderDescriptionLine(text) {
+function renderDescriptionLine(text, interactiveDetails) {
   const parts = String(text).split(TOKEN_RE);
   return parts.map((part, idx) => {
     const parsed = parseToken(part);
     if (!parsed) return renderQuoted(part, idx);
+    if (parsed.detail) {
+      return <span key={idx} className="desc-effect" data-tip={parsed.detail} data-tip-desc={parsed.val}
+        data-effect-detail={interactiveDetails ? '' : undefined}
+        role={interactiveDetails ? 'button' : undefined} tabIndex={interactiveDetails ? 0 : undefined}
+        aria-label={interactiveDetails ? `${parsed.detail}. ${plainDescription(parsed.val)}` : undefined}
+        onClick={interactiveDetails ? e => e.stopPropagation() : undefined}
+        onKeyDown={interactiveDetails ? e => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.click();
+        } : undefined}>{parsed.detail}</span>;
+    }
     if (parsed.textOnly) {
       return (
         <span key={idx} className="desc-text-bold">
@@ -301,17 +367,17 @@ function renderDescriptionLine(text) {
   });
 }
 
-export default function DescriptionText({ text }) {
+export default function DescriptionText({ text, interactiveDetails = true }) {
   installDescTip();
   if (!text) return null;
   const lines = String(text).split('\n');
-  if (lines.length === 1) return <>{renderDescriptionLine(lines[0])}</>;
+  if (lines.length === 1) return <>{renderDescriptionLine(lines[0], interactiveDetails)}</>;
   return (
     <>
       {lines.map((line, lineIdx) => (
         <React.Fragment key={lineIdx}>
           {lineIdx > 0 && <br />}
-          {renderDescriptionLine(line)}
+          {renderDescriptionLine(line, interactiveDetails)}
         </React.Fragment>
       ))}
     </>

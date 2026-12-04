@@ -3,14 +3,14 @@ import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
 import SkillStars from './SkillStars';
 import SynergyIcon from './synergyArt';
-import DescriptionText,{DescIcon,IconSvg,extractDescriptionIcons,statColorStyle} from './DescriptionText';
+import DescriptionText,{DescIcon,IconSvg,extractDescriptionIcons,hasDescriptionDetails,statColorStyle} from './DescriptionText';
 import {percent as formatPercent} from './augmentProgress';
 import {AugmentIcon,augmentIconSrc} from './augmentIcon';
 const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
 const find=id=>id===rules.GAMBLER_HIDDEN_ID
-  ? {id,tier:'prismatic',name:'미지의 카드',description:'현재 제안보다 한 단계 높은 무작위 증강 1개를 얻습니다(초월 제안에서는 무작위 초월 1개와 무작위 골드 1개).'}
+  ? {id,tier:'prismatic',name:'미지의 카드',description:'제안 등급의 무작위 증강을 얻습니다. 한 등급 오를 확률은 실버 50%, 골드 30%, 프리즘 20%입니다. 초월은 50% 확률로 골드 증강도 얻습니다.'}
   : AUGMENTS.find(a=>a.id===id);
 const synergiesFor=id=>synergiesOf(id).map(sid=>SYNERGY_MAP[sid]).filter(Boolean);
 const unknownCard=(id,tier)=>({id,tier,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});
@@ -265,13 +265,14 @@ function CardSynergyBadges({syns,counts}){
   </span>;
 }
 
-export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
+export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,selected,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen}){
   const tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const activeCount=Math.max(0,count-rank(lostAugments,augment.id));
   const syns=synergiesFor(augment.id);
   const max=stackMax(augment),ability=abilities.get(acquisition);
   const skillIds=ability?[ability.id]:cardSkills(augment);
   const clickable=!!onClick;
+  const hasDetails=hasDescriptionDetails(augment.description);
   const synCounts=counts||synergyCounts(owned);
   const triggers=clickable&&count===0&&syns.length>0
     ? syns.map(s=>({synergy:s,tier:(synCounts[s.id]||0)+1})).filter(t=>t.synergy.tiers.includes(t.tier))
@@ -290,7 +291,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     const def=abilities.get(id);
     if(def)onSkillHover?.(def,!!ability,tier.color,event.currentTarget);
   };
-  const onKeyDown=clickable?event=>{
+  const onKeyDown=clickable&&!hasDetails?event=>{
     if(disabled)return;
     if(event.key==='Enter'||event.key===' '){event.preventDefault();onClick();}
   }:undefined;
@@ -306,15 +307,16 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
       <FitName className="augment-skill-hint" min={9}>{isTouchUi()?'눌러서 관찰':'클릭하여 보기'}</FitName>
     </span>
   </div>:null;
-  return <>{learnHead}<div className={`augment-card augment-${augment.tier}${clickable?' augment-card-clickable':''}`}
+  return <>{learnHead}<div className={`augment-card augment-${augment.tier}${clickable?' augment-card-clickable':''}${selected?' augment-card-selected':''}`}
     style={{'--tier-color':tier.color}}
-    role={clickable?'button':undefined}
-    tabIndex={clickable?(disabled?-1:0):undefined}
+    role={clickable?(hasDetails?'group':'button'):undefined}
+    tabIndex={clickable&&!hasDetails?(disabled?-1:0):undefined}
     aria-disabled={clickable&&disabled?true:undefined}
+    aria-pressed={clickable&&!hasDetails&&selected!==undefined?selected:undefined}
     onClick={clickable&&!disabled?onClick:undefined}
     onKeyDown={onKeyDown}>
+    {clickable&&hasDetails&&<button type="button" className="visually-hidden desc-card-action" disabled={disabled} aria-label={`${augment.name} 선택`}/>}
     <span className="augment-card-shine" aria-hidden="true"/>
-    {clickable&&<span className="augment-card-hitpad" aria-hidden="true"/>}
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
     {!(ability&&augment.learn)&&<span className="augment-card-head">
       <AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>
@@ -388,7 +390,7 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAug
             {shownSyns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
           </span>}
         </div>
-        <p className="augment-chip-popup-desc"><DescriptionText text={descriptionWithCurrent(shown,effectiveCount(shown),augmentProgress)}/></p>
+        <p className="augment-chip-popup-desc"><DescriptionText text={descriptionWithCurrent(shown,effectiveCount(shown),augmentProgress)} interactiveDetails={!!selectedId}/></p>
       </div>,document.body)}
     </section>;
   }
@@ -434,10 +436,11 @@ function AugmentIconLegend({texts}){
 // On touch screens a finger still held from moving lands on a card the moment the picker appears.
 const ARM_MS=700;
 
-export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose}){
+export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,children}){
   const panel=useRef(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[armed,setArmed]=useState(false);
   const [skillTip,setSkillTip]=useState(null),[skillModal,setSkillModal]=useState(null);
+  const [pickIndex,setPickIndex]=useState(null);
   const armedRef=useRef(false);
   useEffect(()=>{const t=setTimeout(()=>{armedRef.current=true;setArmed(true);},ARM_MS);return()=>clearTimeout(t);},[]);
   const owned=hud.augments||[],ownedAugments=owned.filter(id=>!String(id).startsWith(rules.LEARN_PREFIX));
@@ -449,7 +452,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose})
   const mixed=choices.some(id=>find(id)?.tier!==offer.tier);
   const wide=choices.length>3;
   const offerKey=offer?`${owned.length}:${choices.join()}`:'';
-  useEffect(()=>{setSkillTip(null);setSkillModal(null);},[offerKey]);
+  useEffect(()=>{setSkillTip(null);setSkillModal(null);setPickIndex(null);},[offerKey]);
   useEffect(()=>{const old=document.activeElement;return()=>old?.focus();},[]);
   // Focus the panel itself, not a card, so no card looks preselected; keys
   // (Esc, 1/2/3, Tab) still reach the dialog. Refocus it if a reroll button
@@ -485,6 +488,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose})
     if(pos)setSkillTip({def,isAcquire,color,...pos});
   }
   const live=!!hud.augmentLive;
+  const picked=pickIndex!=null&&choices[pickIndex]?(find(choices[pickIndex])||unknownCard(choices[pickIndex],offer.tier)):null;
   const offerLegend=choices.length>0?<AugmentIconLegend texts={choices.map(id=>find(id)?.description)}/>:null;
   return <div className={`augment-overlay${live?' augment-overlay-live':''}${pending?' augment-overlay-picking':''}${skillOnly?' augment-overlay-skill':''}`}><section ref={panel} tabIndex={-1} className={`augment-panel${wide?' augment-panel-wide':''}${tier&&!skillOnly?` augment-panel-${tier.id}`:''}${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
     // A pending pick must be made: no closing until then.
@@ -492,7 +496,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose})
     // Held movement keys must not scroll the panel.
     if(ARROWS.has(event.key))event.preventDefault();
     if(event.key==='Tab'){
-      const buttons=[...panel.current.querySelectorAll('.augment-card-clickable:not([aria-disabled="true"]), button:not(:disabled)')];
+      const buttons=[...panel.current.querySelectorAll('[tabindex="0"], button:not(:disabled)')];
       if(event.shiftKey && document.activeElement===buttons[0]){event.preventDefault();buttons[buttons.length-1]?.focus();}
       else if(!event.shiftKey && document.activeElement===buttons[buttons.length-1]){event.preventDefault();buttons[0]?.focus();}
     }
@@ -506,6 +510,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose})
       {!touchMode&&offerLegend}
       {pending>0&&tier&&!mixed&&!skillOnly&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}</span>}
     </header>
+    {children}
     {live&&<p className="augment-live-note" role="status">다른 플레이어가 있어 게임이 멈추지 않아요. 고르는 동안에도 움직이고 싸울 수 있어요.</p>}
     {error&&<p role="alert" className="join-error">{error}</p>}
     {pending>0&&<SynergyBar owned={owned}/>}
@@ -516,7 +521,8 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose})
       const upgraded=offer.upgradedIndex===index;
       return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}`} key={id} style={{'--augment-choice-index':index}}>
         <AugmentCard augment={a} acquisition={offer.acquisitions?.[id]} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy} showTier={mixed||upgraded}
-          onClick={()=>run(()=>onChoose(id))}
+          selected={touchMode?pickIndex===index:undefined}
+          onClick={touchMode?()=>setPickIndex(index):()=>run(()=>onChoose(id))}
           onSkillHover={handleSkillHover}
           onSkillLeave={()=>setSkillTip(null)}
           onSkillOpen={(def,isAcquire,color)=>setSkillModal({def,isAcquire,color})}/>
@@ -524,6 +530,10 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose})
           title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
       </div>;
     })}</div>}
+    {touchMode&&choices.length>0&&<div className="augment-confirm-bar">
+      <button type="button" className="augment-confirm" disabled={busy||!picked}
+        onClick={()=>picked&&run(()=>onChoose(choices[pickIndex]))}>{picked?`'${picked.name}' 선택`:'증강을 눌러 고르세요'}</button>
+    </div>}
     {touchMode&&offerLegend}
     {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}/>}
     {!pending&&ownedAugments.length>0&&<AugmentIconLegend texts={[...new Set(ownedAugments)].map(id=>find(id)?.description)}/>}

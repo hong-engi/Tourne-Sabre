@@ -137,8 +137,9 @@ const methods={
         const v=V.stakePin;
         ctx.after.push(()=>{
           if (!(e.hp>0)) return;
-          e.pinBy=id;e.pinUntil=now+v.pinMs;e.pinX=e.x;e.pinY=e.y;
+          e.pinBy=id;e.pinUntil=now+Math.round(v.pinMs*this.domScale(id,mod));e.pinX=e.x;e.pinY=e.y;
           if (e.tier!=='boss') e.stunUntil=Math.max(e.stunUntil||0,e.pinUntil);
+          this.markDom(e,id,e.pinUntil,mod);
         });
       }
       if (own.pierceLance&&ctx.token!==undefined) {
@@ -197,7 +198,7 @@ const methods={
   batch31Launch(e,id,now){
     const v=V.slamLaunch;
     e.launch={by:id,start:now,until:now+v.airMs};e.liftArc=0;
-    e.pushVx=0;e.pushVy=0;e.stunUntil=Math.max(e.stunUntil||0,now+v.airMs);
+    e.pushVx=0;e.pushVy=0;e.stunUntil=Math.max(e.stunUntil||0,now+v.airMs);this.markDom(e,id,now+v.airMs);
   },
   batch31Tick(now){
     for (const e of this.enemies) {

@@ -71,19 +71,20 @@ test('sword geometry follows size',()=>{
   assert.equal(swordHits(p,{x:0,y:-180,r:5}),false);
   assert.equal(swordHits({...p,sw_h:190},{x:0,y:-180,r:5}),true);
 });
-test('a stretched player sword hits only up to the fitted sprite point',()=>{
+test('a longer player sword has one blade hitbox that ends at the tip',()=>{
   const p={...player(),sw_h:190,sw_r:110};
-  const tip=-(p.r+p.sw_r+p.sw_w*50/18/2);
+  const tip=-(p.r+p.sw_r+p.sw_h/2);
   const hit=(x,y)=>{
     const arena=new EnemyArena(()=>0),e=arena.spawn(p,'stalker',1000,{x,y});
     e.r=.25;
     return arena.attack(p,1000).hits.length>0;
   };
-  assert.equal(hit(0,tip+.25),true,'the visible point hits');
-  assert.equal(hit(4,tip+.25),false,'transparent pixels beside the point miss');
-  assert.equal(hit(0,tip-5),false,'the unused length of the rectangle misses');
+  assert.equal(hit(0,tip+.25),true,'the blade reaches the tip');
+  assert.equal(hit(4,tip+.25),true,'the end has the same hitbox width as the blade');
+  assert.equal(hit(10,tip+.25),false,'outside the blade width misses');
+  assert.equal(hit(0,tip-5),false,'beyond the tip misses');
 });
-test('player weapon contact follows the active metal and enables the grip for handle augments',()=>{
+test('player weapon contact reflects shots and the sword grip deals damage without augments',()=>{
   const reflect=x=>{
     const a=new EnemyArena(()=>0),p={...player(),augments:['parry']};
     const shot={id:'test-shot',kind:'seed',owner:'enemy',sourceId:'shooter',x,y:-105,vx:0,vy:100,r:1,damage:10,until:2000};
@@ -93,13 +94,14 @@ test('player weapon contact follows the active metal and enables the grip for ha
   const grip=augments=>{
     const a=new EnemyArena(()=>0),p={...player(),augments};
     const target=a.spawn(p,'stalker',1000,{x:0,y:-45});target.r=.25;
-    return a.attack(p,1000).hits.length;
+    return a.attack(p,1000).hits[0]?.damage||0;
   };
   assert.equal(reflect(0),'player');
   assert.equal(reflect(16),'enemy');
-  assert.equal(grip([]),0);
-  assert.equal(grip(['handleStrike']),1);
-  assert.equal(grip(['dualTip']),1);
+  const baseDamage=grip([]);
+  assert.ok(baseDamage>0);
+  assert.ok(grip(['handleStrike'])>baseDamage);
+  assert.equal(grip(['dualTip']),baseDamage);
 });
 test('bowling contact mode suppresses the fallback sword until the shared phase ends',()=>{
   const hit=now=>{
@@ -456,11 +458,12 @@ test('seenPose interpolates enemy position and blade angle along the shorter arc
   assert.deepEqual(a.seenPose(e,200),newest);
   assert.equal(a.seenPose({id:'new'},150),undefined,'an enemy appearing in the next frame cannot hit early');
 });
-test('enemy orbit blades hit the sprite metal and leave the hilt clear',()=>{
+test('enemy orbit swords hit with the blade and grip',()=>{
   const T=THEME_TUNING.spinner,e={x:0,y:0,r:24,angle:Math.PI};
   const pose=orbitalBladePose('spinner',e,{sw_w:T.swordWidth,sw_h:T.swordLen,sw_r:T.swordOffset});
   assert.equal(bladeTouches(pose,0,93,2),true,'the exposed blade reaches players inside its visible edge');
-  assert.equal(bladeTouches(pose,0,57,2),false,'the short hilt and guard do not extend the hitbox');
+  assert.equal(bladeTouches(pose,0,57,2),true,'the grip hits');
+  assert.equal(bladeTouches(pose,0,45,2),false,'the space behind the grip stays clear');
 });
 test('curved enemy sabres use the mirrored pixel blade during each sweep direction',()=>{
   const hazard={kind:'cone',x:0,y:0,angle:0,length:260,spread:Math.PI/2,bladeArt:'sabreSentinel'};
@@ -470,12 +473,14 @@ test('curved enemy sabres use the mirrored pixel blade during each sweep directi
   assert.equal(bladeTouches(forward,198,-14,2),false,'the visible inner curve leaves the opposite side clear');
   assert.equal(bladeTouches(reverse,198,14,2),false,'the reversed curve keeps its opposite side clear');
 });
-test('enemy sword-wave collision follows the projectile blade and excludes its grip',()=>{
+test('enemy sword-wave collision follows the projectile blade, guard and grip',()=>{
   const shot={kind:'sabreWave',sourceType:'duelist',x:0,y:0,vx:100,vy:0};
   const pose=shotBladePose(shot);
   assert.equal(bladeTouches(pose,60,0,1),true,'the blade tip travels with the sword wave');
   assert.equal(bladeTouches(pose,10,0,1),true,'the central blade travels with the sword wave');
-  assert.equal(bladeTouches(pose,-25,0,1),false,'the projectile origin behind its blade stays clear');
+  assert.equal(bladeTouches(pose,-25,0,1),true,'the guard travels with the sword wave');
+  assert.equal(bladeTouches(pose,-50,0,1),true,'the grip travels with the sword wave');
+  assert.equal(bladeTouches(pose,-65,0,1),false,'the space behind the grip stays clear');
 });
 test('swordsaint uses the blade presence and reach from the rendered frame',()=>{
   const hit=viewTime=>{

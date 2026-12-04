@@ -1,7 +1,22 @@
 import {render,screen,fireEvent,waitFor,act,within} from '@testing-library/react';
-import AugmentPicker,{SynergyBar} from './AugmentPicker';
+import AugmentPicker,{AugmentCard,SynergyBar} from './AugmentPicker';
 
 const armed=()=>act(()=>new Promise(r=>setTimeout(r,750)));
+
+test('effect details open without selecting the augment',()=>{
+  const choose=jest.fn();
+  const augment={id:'rpsSword',name:'가위바위보 검',tier:'transcendent',description:'{text=5초마다 무기가 바뀝니다.}\n{detail=망치|적을 {text=0.8초 동안 기절}시킵니다.}'};
+  render(<AugmentCard augment={augment} owned={[]} onClick={choose}/>);
+  const detail=screen.getByRole('button',{name:/망치/});
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  fireEvent.mouseOver(detail);
+  expect(within(screen.getByRole('tooltip')).getByText('0.8초 동안 기절').tagName).toBe('STRONG');
+  fireEvent.click(detail);
+  fireEvent.keyDown(detail,{key:'Enter'});
+  expect(choose).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'가위바위보 검 선택'}));
+  expect(choose).toHaveBeenCalledTimes(1);
+});
 
 test('shows the offered rarity with three cards, picks one, and rerolls a single card once',async()=>{
   const choose=jest.fn(()=>Promise.resolve()),reroll=jest.fn(()=>Promise.resolve());

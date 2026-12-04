@@ -156,86 +156,48 @@ h1 em { font-style: normal; }
 .lobby-rules { justify-content: center; }
 .lobby-emblem + .join-form, .lobby-emblem + form { margin-top: 8px; }
 
-/* ---------- first-run controls tutorial ---------- */
-.controls-tutorial {
-  --frame: #b7d993; --px: 3px;
-  position: absolute; left: 50%; top: 18%; z-index: 7; transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: stretch; gap: 14px;
-  padding: 16px 20px 14px; background: #101d23f2; color: #e8f0e0; font: 12px var(--font-pixel);
-  box-shadow: 0 -3px 0 var(--frame), 0 3px 0 var(--frame), -3px 0 0 var(--frame), 3px 0 0 var(--frame),
-    inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo);
-  filter: drop-shadow(5px 5px 0 #000a);
+.join-form .tutorial-entry-button {
+  --frame: #56736a; --hi: #ffffff12; --lo: #071018;
+  justify-content: center; background: #172b33; color: #d0e8af;
+  min-height: 44px; padding: 8px 12px; letter-spacing: 0;
 }
-.controls-tutorial-title { font: 700 12px var(--font-pixel); color: #b7d993; letter-spacing: 1px; text-align: center; }
-.controls-tutorial-row { display: flex; align-items: center; gap: 16px; }
-.controls-tutorial-row > :first-child { flex: none; min-width: 108px; display: flex; justify-content: center; }
-.controls-tutorial-text { white-space: nowrap; }
-.controls-tutorial-row.is-done .controls-tutorial-text { color: #b7d993; }
-.controls-tutorial-row.is-done .controls-tutorial-text::after { content: ' ✓'; }
-.keycap-arrows { flex-direction: column; align-items: center; gap: 4px; }
-.keycap-arrows > span { display: flex; gap: 4px; justify-content: center; }
-.keycap-group { display: flex; gap: 4px; }
-.keycap {
-  display: inline-grid; place-items: center; width: 24px; height: 24px; padding-bottom: 3px;
-  background: #d9e3d4; color: #17252b; font: 700 12px/1 var(--font-pixel);
-  box-shadow: 0 -2px 0 #0b1418, 0 2px 0 #0b1418, -2px 0 0 #0b1418, 2px 0 0 #0b1418,
-    inset 0 -4px 0 #8fa39a, inset 2px 2px 0 #ffffff;
+.join-form .tutorial-entry-button:hover:enabled { background: #23404b; }
+
+.run-tutorial {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px;
+  padding: 8px 12px; background: #101d23f5; border-left: 3px solid #b7d993;
+  color: #e8f0e0; font: 12px/1.5 var(--font-pixel); text-align: left;
 }
-.keycap[data-code="KeyD"], .keycap[data-code="KeyF"] { background: #cfe9fb; box-shadow: 0 -2px 0 #0b1418, 0 2px 0 #0b1418, -2px 0 0 #0b1418, 2px 0 0 #0b1418, inset 0 -4px 0 #7fa7c2, inset 2px 2px 0 #ffffff; }
-.keycap-down { transform: translateY(2px); padding-bottom: 0; box-shadow: 0 -2px 0 #0b1418, 0 2px 0 #0b1418, -2px 0 0 #0b1418, 2px 0 0 #0b1418, inset 0 -1px 0 #8fa39a !important; background: #b7d993 !important; }
-.tutorial-joystick { position: relative; width: 44px; height: 44px; background: #0b181f; box-shadow: 0 -3px 0 #82d9ba, 0 3px 0 #82d9ba, -3px 0 0 #82d9ba, 3px 0 0 #82d9ba; }
-.tutorial-joystick > span { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; background: #6fc7a8; box-shadow: 0 -2px 0 #e6fff4, 0 2px 0 #e6fff4, -2px 0 0 #e6fff4, 2px 0 0 #e6fff4; animation: tutorial-stick 1.6s steps(1) infinite; }
-@keyframes tutorial-stick { 0% { transform: none; } 25% { transform: translateX(9px); } 50% { transform: translateY(-9px); } 75% { transform: translateX(-9px); } }
-.tutorial-buttons { gap: 8px; align-items: flex-end; }
-.tutorial-buttons > span { width: 24px; height: 24px; background: #10232a; box-shadow: 0 -2px 0 #82d9ba, 0 2px 0 #82d9ba, -2px 0 0 #82d9ba, 2px 0 0 #82d9ba; }
-.tutorial-buttons > .tutorial-button-spell { box-shadow: 0 -2px 0 #9fd8ff, 0 2px 0 #9fd8ff, -2px 0 0 #9fd8ff, 2px 0 0 #9fd8ff; animation: tutorial-tap 1.2s steps(1) infinite; }
-@keyframes tutorial-tap { 50% { background: #9fd8ff; transform: translateY(2px); } }
-.controls-tutorial-confirm {
-  --tap-cycle: 1.4s;
-  position: relative; align-self: center; margin: 2px 0 10px;
+.run-tutorial-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #d0e8af; }
+.run-tutorial-progress { color: #b7d993; font-variant-numeric: tabular-nums; }
+.run-tutorial p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.run-tutorial button {
+  padding: 4px 8px; border: 1px solid #638376; background: #172b33; min-height: 36px;
+  color: #e8f0e0; font: inherit; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  pointer-events: auto;
 }
-.controls-tutorial-ok {
-  --frame: #8fb36d; --px: 2px; display: block; padding: 6px 18px; border: 0; cursor: pointer;
-  background: #d0e8af; color: #1b3224; font: 700 12px var(--font-pixel);
-  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 #ffffff66, inset -2px -2px 0 #3d6a2a88;
-  animation: tutorial-confirm-press var(--tap-cycle) steps(1) infinite;
+.run-tutorial button:hover { background: #23404b; }
+.run-tutorial button:focus-visible { outline: 2px solid #ffd87a; outline-offset: 2px; }
+
+.run-tutorial-in-arena {
+  position: absolute; z-index: 7; left: 50%; transform: translateX(-50%);
+  top: calc(66px + env(safe-area-inset-top));
+  width: min(420px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  box-shadow: 3px 3px 0 #071018ae;
+  pointer-events: none;
 }
-.controls-tutorial-ok:active { transform: translateY(2px) !important; filter: brightness(.88) !important; }
-.controls-tutorial-hand, .controls-tutorial-spark { position: absolute; top: 50%; pointer-events: none; }
-.controls-tutorial-hand {
-  left: calc(100% - 17px); width: 24px; height: 24px; transform: translate(8px, 8px);
-  filter: drop-shadow(-1px -1px 0 #0b1418) drop-shadow(2px 2px 0 #0b1418);
-  animation: tutorial-confirm-hand var(--tap-cycle) infinite;
+.run-tutorial-in-picker { flex: none; margin: 0 0 8px; }
+.touch-ui .run-tutorial button { min-height: 44px; }
+.touch-ui .run-tutorial-in-arena {
+  top: calc(124px + env(safe-area-inset-top));
+  width: min(376px, calc(100% - 40px - env(safe-area-inset-left) - env(safe-area-inset-right)));
 }
-.controls-tutorial-hand::before {
-  content: ''; display: block; width: 100%; height: 100%; background: #fff3d2;
-  clip-path: polygon(6px 0, 10px 0, 10px 8px, 14px 8px, 14px 10px, 18px 10px,
-    18px 12px, 22px 12px, 22px 18px, 20px 18px, 20px 24px, 10px 24px, 10px 20px,
-    8px 20px, 8px 18px, 6px 18px, 6px 16px, 4px 16px, 4px 12px, 6px 12px);
+@media (min-width: 580px) {
+  .touch-ui .run-tutorial-in-arena { top: calc(82px + env(safe-area-inset-top)); }
 }
-.controls-tutorial-spark {
-  left: calc(100% - 10px); width: 2px; height: 2px; opacity: 0;
-  box-shadow: -6px -3px 0 #fff3c4, 0 -7px 0 #fff3c4, 6px -3px 0 #fff3c4;
-  animation: tutorial-confirm-spark var(--tap-cycle) infinite;
+@media (max-width: 580px) {
+  .game-shell:not(.touch-ui) .run-tutorial-in-arena { top: calc(124px + env(safe-area-inset-top)); }
 }
-@keyframes tutorial-confirm-hand {
-  20%, 60% { transform: translate(8px, 8px); }
-  32%, 44% { transform: translateY(2px); }
-}
-@keyframes tutorial-confirm-press {
-  32% { transform: translateY(2px); filter: brightness(.88); }
-  44% { transform: none; filter: none; }
-}
-@keyframes tutorial-confirm-spark {
-  31% { opacity: 0; transform: translateY(2px); }
-  32% { opacity: 1; transform: translateY(2px); }
-  52%, 100% { opacity: 0; transform: translateY(-3px); }
-}
-@media (max-width: 540px), (max-height: 430px) { .controls-tutorial { top: 14%; gap: 10px; padding: 12px 14px; } .controls-tutorial-row > :first-child { min-width: 80px; } }
-.controls-tutorial-row > .tutorial-joystick { min-width: 0; width: 44px; margin: 0 32px; display: block; }
-@media (max-width: 540px), (max-height: 430px) { .controls-tutorial-row > .tutorial-joystick { margin: 0 18px; } }
-.controls-tutorial { z-index: 12; }
-.controls-tutorial { outline: 200vmax solid #07101880; outline-offset: 3px; }
 
 
 /* ---------- 쫄보 모드 (easy mode) toggle ---------- */

@@ -241,6 +241,7 @@ exports.install = function(EnemyArena) {
           this.giveShield(ctx, (p.hpmax || 100) * v.shield, v.shieldMs, 'bluffGuard');
           sk.flags.bluffGuard = { ok: true, ms: v.shieldMs };
           this.reward(id).hits.push({ id: `bluff-${++this.sequence}`, x: p.x, y: p.y, damage: 0, dodge: true });
+          this.onResolveBlock(id, sk, mod, now);
           return { skip: true, mult: 1 };
         }
         sk.buffs.push({ dmg: 0, steal: 0, speed: 1 + v.speed, until: now + v.speedMs });

@@ -206,6 +206,7 @@ const SYNERGIES = [
     summary: '폭발 강화 · 연쇄 유폭',
     color: '#fb7185',
     tiers: [2, 4, 6, 9],
+    offerWeights: [1.3, 1.45, 1.6],
     effects: [
       {
         count: 2,
@@ -305,6 +306,7 @@ const SYNERGIES = [
     summary: '군중 제어 · 제압 증폭',
     color: '#a78bfa',
     tiers: [2, 4, 6, 9],
+    offerWeights: [1, 1, 1],
     effects: [
       {
         count: 2,
@@ -338,6 +340,7 @@ const SYNERGIES = [
     summary: '최대 체력 · 철벽 방어',
     color: '#86efac',
     tiers: [2, 4, 6, 9],
+    offerWeights: [1, 1, 1],
     effects: [
       {
         count: 2,
@@ -348,8 +351,8 @@ const SYNERGIES = [
       {
         count: 4,
         title: '철벽 충전',
-        description: '5초마다 {shield=10%}와 철벽 스택을 1 얻습니다(공격이나 투사체를 막으면 충전 {cd}이 줄어듭니다). 5스택에 도달하면 철벽 파동이 터져 주변 적에게 피해를 주고 밀쳐냅니다.',
-        vals: {intervalMs: 5000, shieldPct: 0.1, shieldMs: 4500, blockRefundMs: 1000, stacksNeeded: 5, waveRadius: 230, wavePower: 1.2, wavePush: 750},
+        description: '5초마다 {shield=10%}와 철벽 스택을 1 얻습니다(공격이나 투사체를 막을 때마다 남은 충전 시간이 주기의 20%만큼 줄어듭니다). 5스택에 도달하면 철벽 파동이 터져 주변 적에게 피해를 주고 밀쳐냅니다.',
+        vals: {intervalMs: 5000, shieldPct: 0.1, shieldMs: 6000, blockRefund: 0.2, stacksNeeded: 5, waveRadius: 230, wavePower: 1.2, wavePush: 750},
       },
       {
         count: 6,
@@ -361,7 +364,7 @@ const SYNERGIES = [
         count: 9,
         title: '불굴의 요새',
         description: '최대 체력이 {hp=+30%} 늘고 피해를 {guard=15%} 방어합니다. 철벽 충전이 3초마다 {shield=20%}로 강화되며, 5스택 철벽 파동 시 3초 동안 무적이 되고 황금 충격 고리가 유지됩니다.',
-        vals: {hpBonus: 0.3, damageCut: 0.15, intervalMs: 3000, shieldPct: 0.2, invulnerableMs: 3000, ringRadius: 200, ringPush: 1100, ringPower: 0.8},
+        vals: {hpBonus: 0.3, damageCut: 0.15, intervalMs: 3000, shieldPct: 0.2, waveRadius: 340, wavePower: 1.8, wavePush: 1100, invulnerableMs: 3000, ringRadius: 200, ringPush: 1100, ringPower: 0.8},
       },
     ],
   },
@@ -596,7 +599,7 @@ const SYNERGY_TAGS = {
   summoner: [
     'turretTwin', 'turretCommand', 'mirror', 'mirrorDash', 'orb',
     'orbPrism', 'orbVolley', 'summonBoost', 'lifeLink', 
-    'mirrorWorld', 'cloneMastery', 'allyConvert', 'miniBossFriend',
+    'mirrorWorld', 'cloneMastery', 'allyConvert', 'anomalyTamer', 'miniBossFriend',
     'copyPaste', 'dogWalk', 'bombCourier', 'scarecrowParty', 'hornetNest',
     'wispEscort', 'endlessTurret', 'xR02',
     'turretLegion',
@@ -652,19 +655,17 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   demolitionist: [
-    'aftershock', 'quake', 'corpseBomb', 'blinkStrike', 'critBurst',
-    'chainReaction', 'frictionHeat', 'tipBlast', 'comboMaster', 'critChainBlast',
-    'anchorBlast', 'killChain', 'collapse', 'shieldRetort', 'shotBurst',
-    'frostShatter', 'gravityFlip', 'bombMania', 'meteorFall', 'tauntFlag',
-    'nukeChain', 'selfDestruct', 'fireworkBlade', 'aoeAbsorb', 'xpBomb',
-    'meteorStep', 'sonicBlast', 'spaceSlash', 'bombCourier',
-    'xQ10', 'xD04', 
-    'ghostSlam', 'giantPulse', 'accelBurst', 'twinCrossBlast',
-    'turretBlast', 'meteorSlam', 'endlessFreeze', 'giantShatter', 'igniteFusion',
-    'heatLeft', 'doom', 'turretWell', 'gravityWell', 'emberBloom',
-    'devourerStar', 'dawnForge', 'suicideSatellite', 'bladeResonance', 'mineDefuser',
-    'overloadReact', 'meltReact', 'triElementBlast', 'explosiveBarrel', 'zoneDetonate',
-    'crossBurst', 'carvedX',
+    'corpseBomb', 'critBurst', 'chainReaction', 'frictionHeat', 'tipBlast',
+    'critChainBlast', 'anchorBlast', 'collapse', 'shotBurst', 'bombMania',
+    'meteorFall', 'tauntFlag', 'nukeChain', 'selfDestruct', 'fireworkBlade',
+    'aoeAbsorb', 'xpBomb', 'meteorStep', 'spaceSlash', 'bombCourier',
+    'xQ10', 'xD04', 'accelBurst', 'twinCrossBlast', 'turretBlast',
+    'meteorSlam', 'igniteFusion', 'heatLeft', 'doom', 'turretWell',
+    'gravityWell', 'emberBloom', 'devourerStar', 'dawnForge', 'suicideSatellite',
+    'bladeResonance', 'mineDefuser', 'overloadReact', 'meltReact', 'triElementBlast',
+    'explosiveBarrel', 'zoneDetonate', 'crossBurst', 'carvedX', 'cannonCorpse',
+    'criticalMass', 'doomReserve', 'harvestFestival', 'damagePiggyBank', 'fallingSlamBlades',
+    'thermalShock',
   ].join(' '),
 
   pyromancer: [
@@ -714,19 +715,22 @@ const SYNERGY_TAGS = {
 
   resolve: [
     'ironOrbit', 'armor', 'riposte', 'spoils', 'thorns',
-    'untouchable', 'orb', 'parry', 'thornBastion', 'brink',
-    'hardShell', 'shardMail', 'windlessZone', 'guardSword', 
-    'oathReturn', 'overhealShield', 'shieldRetort', 'damageSpread',
+    'untouchable', 'orb', 'thornBastion', 'brink',
+    'hardShell', 'windlessZone', 'guardSword',
+    'overhealShield', 'damageSpread',
     'bloodShield', 'guardianAura', 'lifeLink', 'collisionRebound',
-    'miniShield', 'oathReflect', 'duelArena', 
-    'eraserSword', 'reflexSplit', 'magnetMan', 'spaceDefense', 'shotBetrayal',
-    'dimShield', 'allIn', 'xW03',
-    'mirrorGuard', 'concaveMirror', 'xF02', 'swordWallPrison',
+    'miniShield', 'duelArena',
+    'eraserSword', 'spaceDefense',
+    'dimShield', 'allIn',
+    'swordWallPrison',
     'parryPro', 'barrierReflector', 'frostMail', 'sheath', 'toughen',
     'glance', 'thornCloak', 'sanctuary', 'fortress',
     'anchorWeight', 'magicalGirl', 'shieldSatellite',
-    'shotTreason', 'invulnBell', 
+    'invulnBell',
     'fillGap', 'bluffGuard',
+    'colossus', 'heavySteps', 'ironStance', 'parryDance',
+    'parryExtend', 'magnetTip', 'underUmbrella', 'windbreakSpin',
+    'brinkRoar', 'fixedGiantBlade', 'preemptiveBump',
   ].join(' '),
 
   immortal: [
@@ -771,7 +775,7 @@ const SYNERGY_TAGS = {
     'bossTransform', 'miniBoss', 'enemyShrinker', 'lilliput', 'brobdingnag',
     'antBody', 'invisibleGiantBlade', 'bodyBlade', 'bladeWalk', 'screenSword',
     'mirrorRoom', 'mirrorGiant', 'zeroGravitySpin', 'turretRebellion', 'allSwords',
-    'planetSystem',
+    'planetSystem', 'anomalyTamer',
   ].join(' '),
 
   cartoon: [
@@ -878,12 +882,17 @@ function activeSynergies(owned) {
   return list;
 }
 
-function weightForCount(count, tiers) {
+const DEFAULT_OFFER_WEIGHTS = [1.2, 1.35, 1.45];
+
+// offerWeights is tuned per synergy so a focused player reaches the final tier at the 4th boss
+// about half the time (tools/synergy-sim). Values below 1 do nothing: multi-tag cards take the max.
+function weightForCount(count, tiers, weights) {
   const t = tiers || [2, 4, 6, 9];
+  const w = weights || DEFAULT_OFFER_WEIGHTS;
   if (count >= t[3]) return 1;
-  if (count >= t[2]) return 1.45;
-  if (count >= t[1]) return 1.35;
-  if (count >= t[0]) return 1.2;
+  if (count >= t[2]) return w[2];
+  if (count >= t[1]) return w[1];
+  if (count >= t[0]) return w[0];
   return 1;
 }
 
@@ -894,7 +903,7 @@ function synergyOfferWeight(owned, augmentId, precomputedCounts) {
   let best = 1;
   for (let i = 0; i < list.length; i++) {
     const syn = SYNERGY_MAP[list[i]];
-    const w = weightForCount(counts[list[i]] || 0, syn && syn.tiers);
+    const w = weightForCount(counts[list[i]] || 0, syn && syn.tiers, syn && syn.offerWeights);
     if (w > best) best = w;
   }
   return best;
@@ -909,4 +918,5 @@ module.exports = {
   synergyTier: synergyTier,
   activeSynergies: activeSynergies,
   synergyOfferWeight: synergyOfferWeight,
+  weightForCount: weightForCount,
 };

@@ -20,10 +20,12 @@ export const SITUATIONS={
   levelUp:'3초마다 레벨업',
   bigHit:'큰 피해를 받도록 최대 체력 낮춤',
   shooters:'투사체 쏘는 적 섞기',
+  variants:'변칙 개체 섞기',
 };
 
 // Hand-picked situations, on top of what the description implies.
 const OVERRIDES={
+  anomalyTamer:{enemyLowHp:.12,crowd:true,variants:true},
   goldenAge:{enemyLowHp:.12,crowd:true},anomalyDevour:{enemyLowHp:.12,crowd:true},healSiphon:{crowd:true},stackBlast:{crowd:true},grudge:{crowd:true},sustainedFire:{crowd:true},summonBoost:{augments:['turretTwin'],crowd:true},
   chainKnock:{crowd:true},collapse:{crowd:true},counterWindow:{boss:true},overhealShield:{spells:['heal'],lowHp:.6,crowd:true},
   shieldRetort:{spells:['barrier'],crowd:true,bigHit:true},damageSpread:{crowd:true,bigHit:true},bloodShield:{crowd:true},guardianAura:{crowd:true,shooters:true},
@@ -122,7 +124,7 @@ const OVERRIDES={
   heavySteps:{crowd:true},earthPlant:{crowd:true},giantSlayerBlade:{boss:true},mountainSplitter:{crowd:true},spinInertia:{crowd:true},windbreakSpin:{shooters:true},sprintSpin:{crowd:true},centrifugalThrow:{crowd:true},emergencyBrake:{crowd:true},gearTeeth:{boss:true},accelLink:{crowd:true},mainspring:{crowd:true},whirlwindSaw:{crowd:true},stakePin:{boss:true},pierceLance:{crowd:true},rethrust:{boss:true},thousandSpears:{crowd:true},windPath:{crowd:true},flashSlash:{crowd:true},
   billiardKnockback:{augments:['knockback'],crowd:true},bladeSlide:{augments:['length','length','length'],crowd:true},uncooledBlood:{augments:['bloodlust'],crowd:true},overflowingCup:{augments:['vampLord'],crowd:true},electrified:{augments:['lightning'],crowd:true},gravityTarget:{augments:['gravityWell'],crowd:true},bannerRun:{augments:['warBanner'],crowd:true},sanctuaryFence:{augments:['sanctuary'],crowd:true},underUmbrella:{augments:['bladeRain'],shooters:true},execPreview:{augments:['execCircle'],crowd:true},doomReserve:{boss:true},titanSteps:{crowd:true},cycloneTail:{crowd:true},piercingExecute:{enemyLowHp:.15,crowd:true},followingAftershock:{crowd:true},returningFlames:{crowd:true},sheathStillness:{crowd:true},pullStitches:{augments:['xQ02'],boss:true},beatContinue:{crowd:true},aimedParry:{augments:['parry'],shooters:true},tipBindGravity:{augments:['gravity'],crowd:true},
   comboThrustDash:{crowd:true},comboThrustBoomerang:{crowd:true},comboTwinTurret:{crowd:true},comboIaidoDash:{crowd:true},comboSawWall:{crowd:true},comboCrossNeedle:{crowd:true},comboBlinkSlam:{crowd:true},comboDecoyTurret:{crowd:true,shooters:true},passiveReverse:{crowd:true},skillEchoMark:{crowd:true},
-  bluffGuard:{bigHit:true},scratchTicket:{crowd:true},russianNeedles:{crowd:true},doubleOrNothing:{boss:true},wildBoomerang:{crowd:true},slotMachine:{crowd:true},goldenCoinFlip:{crowd:true},cursedDice:{boss:true},highRoller:{crowd:true},wildCardSpell:{spells:true},casinoRoyale:{crowd:true},jackpotOverdrive:{crowd:true},persistentAim:{crowd:true},risingFervor:{crowd:true},
+  bluffGuard:{bigHit:true},scratchTicket:{crowd:true},russianNeedles:{crowd:true},doubleOrNothing:{boss:true},wildBoomerang:{crowd:true},slotMachine:{crowd:true,boss:false},goldenCoinFlip:{crowd:true},cursedDice:{boss:true},highRoller:{crowd:true},wildCardSpell:{spells:true},casinoRoyale:{crowd:true},jackpotOverdrive:{crowd:true},persistentAim:{crowd:true},risingFervor:{crowd:true},
   endlessRush:{augments:['chainRush'],crowd:true},tempestEye:{augments:['tempest'],crowd:true},sawChainBurst:{augments:['xQ10'],crowd:true},bladeCorridor:{augments:['bladeStorm'],crowd:true},
   frozenGarden:{augments:['timeGarden'],shooters:true,crowd:true},criticalMass:{augments:['chainReaction'],crowd:true},silentStorm:{augments:['top','runner'],crowd:true},tipMastery:{augments:['tip','critTip'],crowd:true},
   devourShield:{augments:['vampire','spoils'],crowd:true},thermalShock:{augments:['kindling','frostlet'],crowd:true},counterRhythm:{augments:['toughen','riposte'],crowd:true},harvestFestival:{augments:['harvest','scent'],crowd:true},
@@ -170,6 +172,7 @@ export function scenarioFor(item,nameOf=id=>SPELLS.find(s=>s.id===id)?.name||id)
   if(extra.far){setup.far=true;situations.push(SITUATIONS.far);}
   if(extra.frozen){setup.frozen=true;situations.push(SITUATIONS.frozen);}
   if(extra.shooters){setup.shooters=true;situations.push(SITUATIONS.shooters);}
+  if(extra.variants){setup.variants=true;situations.push(SITUATIONS.variants);}
   if(extra.bigHit){setup.hpmax=60;situations.push(SITUATIONS.bigHit);}
   if(extra.levelUp)situations.push(SITUATIONS.levelUp);
   if(extra.spells)situations.push(`${extra.spells.map(nameOf).join('·')} 주문 자동 시전`);

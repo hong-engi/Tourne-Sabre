@@ -289,7 +289,7 @@ const methods={
   // After the hit landed: lightning marks the enemy for the current link.
   batch22Hit(e,credit,mod,info,now){
     const f=info.flags||{};
-    if (mod.own.smiteStun&&f.smite&&!f.aug&&e.hp>0&&!e.part) e.stunUntil=Math.max(e.stunUntil||0,now+(e.tier?V.smiteStun.bossMs:V.smiteStun.stunMs));
+    if (mod.own.smiteStun&&f.smite&&!f.aug&&e.hp>0&&!e.part) {e.stunUntil=Math.max(e.stunUntil||0,now+(e.tier?V.smiteStun.bossMs:Math.round(V.smiteStun.stunMs*this.domScale(credit,mod))));this.markDom(e,credit,e.stunUntil,mod);}
     if (!mod.own.currentLink||!credit||!(e.hp>0)||!(f.lightning||f.smite)||f.aug==='currentLink') return;
     e.shockUntil=now+V.currentLink.shockMs;e.shockBy=credit;
   },
@@ -352,12 +352,17 @@ const methods={
       const v=V.zoneDetonate;
       if (z.until-z.born<v.minLifeMs) continue;
       n++;
-      const amount=Math.max(1,Math.round(z.base*v.power)),shape=zoneShape(z);
+      const d=this.demoMods(z.owner),amount=Math.max(1,Math.round(z.base*v.power*(d?d.dScale:1))),shape=zoneShape(z);
+      if (d) for (const k of ['r','length','width']) if (shape[k]>0) shape[k]*=d.rScale;
+      let hit=false;
       for (const e of this.enemies) {
         if (!foe(e)||now<(e.zoneDetCd||0)||!hazardTouches(shape,e.x,e.y,e.r||20,0)) continue;
         e.zoneDetCd=now+v.enemyCdMs;
+        hit=true;
         this.damageEnemy(e,amount,z.owner,{flags:{aug:'zoneDetonate',fromX:z.x,fromY:z.y}},now);
+        if (d&&e.hp>0) this.applyDemoHit(e,{owner:z.owner},d.mod,now);
       }
+      if (hit&&d&&d.tier>=6&&!z.demoEcho&&!z.demoMega) this.onDemoExplosion(z.owner,d.p,d.mod,d.sk,{x:z.x,y:z.y},Math.round(shape.r>0?shape.r:(shape.length||0)/2),v.power*d.dScale,now,null);
     }
   },
   // 벽 반사 보너스: a shoved enemy that hits the map edge is pinned.

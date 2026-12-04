@@ -27,7 +27,8 @@ function abilityTiming(ability){
   ].filter(Boolean).join(' · ');
 }
 
-function catalog(r){
+function catalog(r,options={}){
+  const includePreviews=options.includePreviews!==false;
   const abilities=r.SKILLS.concat(r.SPELLS);
   const abilityName=id=>(abilities.find(s=>s.id===id)||{}).name||id;
   const augmentName=id=>(r.AUGMENTS.find(a=>a.id===id)||{}).name||id;
@@ -112,13 +113,13 @@ function catalog(r){
     if(a.id==='causalKnot')return {previewSkill:null,fx:{causalGhost:true,fx:[]}};
     return {previewSkill:needs[0],fx:needs.length?Object.assign({},spec(needs[0],[a.id]),a.id==='xQ01'?{classicReverse:true,spin:[-20/3,600]}:{}):null};
   };
-  const skill=(s,kind,section)=>({id:s.id,section,kind,name:s.name,group:kind,fx:spec(s.id),
+  const skill=(s,kind,section)=>({id:s.id,section,kind,name:s.name,group:kind,fx:includePreviews?spec(s.id):undefined,
     timing:abilityTiming(s),meta:s.charges?`충전 ${s.charges}회`:'',description:s.description});
   return r.SKILLS.map(s=>skill(s,'스킬','skill'))
     .concat(r.SPELLS.map(s=>skill(s,'주문','spell')))
     .concat(r.AUGMENTS.filter(a=>!r.RETIRED.has(a.id)).map(a=>{
       const needs=[].concat(a.requiresAll||a.requires||[]);
-      const pv=previewOf(a,needs);
+      const pv=includePreviews?previewOf(a,needs):{};
       return {id:a.id,section:'augment',kind:'증강',name:a.name,tier:a.tier,
         timing:a.learn?abilityTiming(r.SKILLS.find(s=>s.id===a.learn)):'',
         maxStack:r.stackMax(a),synergies:r.synergiesOf(a.id),

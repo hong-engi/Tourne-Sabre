@@ -55,7 +55,6 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.equal(p.physicsSeq, 1);
 
   // Client syncs old position with ack.x=0 and enough XP for the first milestone offer.
-  // The first offer contains four silver acquisition cards.
   const random = Math.random;
   Math.random = () => 0;
   let synced;

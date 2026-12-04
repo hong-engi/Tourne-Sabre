@@ -389,6 +389,40 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .pause-memo-overlay { z-index: 11; }
 .pause-memo-shot { display: flex; gap: 8px; align-items: center; margin-top: 10px; font: 12px system-ui, sans-serif; color: #a9bdb0; }
 .pause-memo-shot img { width: 96px; height: auto; border: 1px solid #ffffff33; border-radius: 3px; }
+
+.touch-ui .pause-menu-overlay {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+}
+.touch-ui .pause-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: calc(100% - 2 * var(--px));
+  max-height: calc(100% - 2 * var(--px));
+  padding: 18px;
+  overscroll-behavior: contain;
+}
+.touch-ui .pause-menu > * { flex-shrink: 0; }
+.touch-ui .pause-menu .augment-header { margin-bottom: 0; padding-bottom: 12px; }
+.touch-ui .pause-menu .augment-header h2 { margin-bottom: 0; }
+.touch-ui .pause-menu .settings-row { flex-wrap: wrap; }
+.touch-ui .pause-menu .settings-segment { flex-wrap: wrap; gap: 10px; }
+.touch-ui .pause-menu .easy-toggle,
+.touch-ui .pause-menu .settings-option,
+.touch-ui .pause-menu .mode-switch-btn { min-height: 44px; }
+.touch-ui .pause-menu .debug-console { margin-top: 0; }
+.touch-ui .pause-menu .pause-memo-augments { margin-top: 0; padding: 14px; }
+.touch-ui .pause-menu .pause-memo-augments > h3 { margin-bottom: 12px; }
+.touch-ui .pause-menu .pause-memo-augments .augment-owned-list + button { margin-top: 12px; }
+.touch-ui .pause-menu .augment-owned-trees { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }
+.touch-ui .pause-menu .augment-owned-row { padding: 8px 10px 8px 14px; gap: 6px; }
+.touch-ui .pause-menu .augment-owned-desc { font: 12px/1.6 var(--font-pixel); }
+.touch-ui .pause-menu .pause-memo-actions { gap: 12px; margin-top: 0; padding-top: 14px; border-top: 1px solid #78978355; }
+.touch-ui .pause-menu .pause-quit-confirm { flex-basis: 100%; gap: 12px; }
+.touch-ui .pause-menu .pause-quit-confirm > span { flex-basis: 100%; }
+.touch-ui .pause-menu .pause-memo-actions .mode-switch-btn { padding: 8px 14px; font-size: 12px; }
 .skill-charge-badge { position: absolute; top: 3px; right: 4px; min-width: 12px; padding: 0 2px; border-radius: 6px; background: #000a; color: #ffe8a3; font: bold 10px/12px monospace; text-align: center; z-index: 2; }
 .skill-charging .skill-timer-track { background: #ffe8a355; height: 3px; }
 .touch-skill-btn.skill-charging .skill-timer-track { height: 3px; }

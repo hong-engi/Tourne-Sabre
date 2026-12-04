@@ -8,7 +8,12 @@ jest.mock('./canvas', () => {
   return {
     __esModule: true,
     default: function MockCanvas({onStatus, myref}) {
-      React.useEffect(() => {onStatus({name: 'Sabre', hp: 80, hpmax: 108, xp: 90, lv: 2, ...(global.mockHudExtra || {})}, true);}, [onStatus]);
+      React.useEffect(() => {
+        const pushStatus = extra => onStatus({name: 'Sabre', hp: 80, hpmax: 108, xp: 90, lv: 2, ...(global.mockHudExtra || {}), ...extra}, true);
+        global.mockHudStatus = pushStatus;
+        pushStatus({});
+        return () => { delete global.mockHudStatus; };
+      }, [onStatus]);
       return <button onClick={() => myref.current.appearThis({lv: 3, xp: 210, survivalSeconds: 65})}>Simulate death</button>;
     },
     makePlayer: jest.fn(() => Promise.resolve()),
@@ -24,12 +29,12 @@ jest.mock('./canvas', () => {
 // Most tests start past the first-run controls tutorial.
 beforeEach(() => {document.cookie = 'ts_controls_tutorial=1; path=/';});
 
-afterEach(() => {delete global.mockHudExtra;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
+afterEach(() => {delete global.mockHudExtra;delete global.mockHudStatus;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
 
-async function enterArena() {
+async function enterArena(name = /enter the arena/i) {
   jest.useFakeTimers();
   try {
-    fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+    fireEvent.click(screen.getByRole('button', {name}));
     await act(async () => {jest.advanceTimersByTime(1000);});
   } finally {
     jest.useRealTimers();
@@ -169,15 +174,37 @@ test('Esc opens the pause menu with spell settings and keeps feedback separate',
   expect(screen.getByRole('textbox', {name: '플레이테스트 메모'})).toHaveFocus();
 });
 
-test('first entry shows the controls tutorial and keeps the run paused until 확인', async () => {
+test('first entry guides the player through HUD progress and the first augment', async () => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
+  global.mockHudExtra = {xp: 0, lv: 1, augments: [], augmentMenuOpen: true};
   render(<App/>);
   await enterArena();
-  await waitFor(() => expect(screen.getByRole('dialog', {name: '조작 방법'})).toBeInTheDocument());
-  expect(setManualPause).toHaveBeenCalledWith(true);
-  expect(setManualPause).not.toHaveBeenCalledWith(false);
-  fireEvent.click(screen.getByRole('button', {name: '확인'}));
-  expect(screen.queryByRole('dialog', {name: '조작 방법'})).not.toBeInTheDocument();
-  expect(setManualPause).toHaveBeenLastCalledWith(false);
+  const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
+  expect(screen.getByRole('dialog', {name: /증강/})).toContainElement(tutorial());
+  expect(tutorial()).toHaveTextContent('시작 스킬 고르기');
+  expect(screen.getByRole('button', {name: '건너뛰기'})).toBeInTheDocument();
+  expect(setManualPause).not.toHaveBeenCalled();
+
+  const showRun = extra => act(() => global.mockHudStatus({augments: ['learn_slam'], augmentMenuOpen: false, ...extra}));
+  showRun({});
+  expect(tutorial()).toHaveTextContent('이동하기');
+  showRun({hasMoved: true});
+  expect(tutorial()).toHaveTextContent('회전하는 검으로 공격하기');
+  showRun({hasMoved: true, xp: 1});
+  expect(tutorial()).toHaveTextContent('경험치 모으기');
+  showRun({hasMoved: true, xp: xpForLevel(2), lv: 2, augmentMenuOpen: true});
+  expect(screen.getByRole('dialog', {name: /증강/})).toContainElement(tutorial());
+  expect(tutorial()).toHaveTextContent('첫 증강 고르기');
+  showRun({augments: ['learn_slam', 'luckyReroll'], hasMoved: true, xp: xpForLevel(2), lv: 2});
+  expect(tutorial()).toHaveTextContent('튜토리얼 완료');
   expect(document.cookie).toContain('ts_controls_tutorial=1');
+  fireEvent.click(screen.getByRole('button', {name: '닫기'}));
+  expect(screen.queryByRole('region', {name: '게임 튜토리얼'})).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', {name: 'Simulate death'}));
+  act(() => global.mockHudStatus({}));
+  await enterArena('튜토리얼 시작');
+  expect(tutorial()).toHaveTextContent('시작 스킬 고르기');
+  fireEvent.click(screen.getByRole('button', {name: '건너뛰기'}));
+  expect(screen.queryByRole('region', {name: '게임 튜토리얼'})).not.toBeInTheDocument();
 });

@@ -79,7 +79,7 @@ export function mergeShots(previous,rows,at,retainMs=0){
     }
     if(old&&!old.frozen&&old.owner===row.owner&&old.vx===row.vx&&old.vy===row.vy){
       const t=(at-old.t)/1000,drift=Math.hypot(old.x+old.vx*t-row.x,old.y+old.vy*t-row.y);
-      if(drift<40)return {...old,sx:row.x,sy:row.y,st:at,endedAt:undefined};
+      if(drift<40)return {...old,...(row.spinAngle!=null?{spinAngle:row.spinAngle}:{}),sx:row.x,sy:row.y,st:at,endedAt:undefined};
     }
     if(old&&!old.frozen&&old.owner===row.owner){
       const cur=shotAt(old,at);
@@ -177,7 +177,7 @@ class MapState {
       this.hazards={list:payload.hazards||[],at:sentAt,stamp};
       this.bossRing=payload.bossRing||null;
     }
-    this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],at};
+    this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],tamedVariants:payload.tamedVariants||[],at};
     // Keep the client-side position of orbs already being pulled toward the player.
     const pulled=new Map();
     for(const o of this.orbs)if(o.pulled)pulled.set(o.id,o);

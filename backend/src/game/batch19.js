@@ -158,9 +158,9 @@ const methods={
         if (!(e.hp>0)||e.tier||e.part||e.parentId||e.fixed||now<(e.lineCd||0)) continue;
         if (segmentGap(e,a,b)>v.width/2+(e.r||0)) continue;
         e.lineCd=now+v.cooldownMs;
-        const d=near(e,mid)||1,k=v.pull/Math.max(.5,e.mass||1);
+        const d=near(e,mid)||1,k=v.pull*this.domScale(id)/Math.max(.5,e.mass||1);
         e.pushVx=(e.pushVx||0)+(mid.x-e.x)/d*k;e.pushVy=(e.pushVy||0)+(mid.y-e.y)/d*k;
-        e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+        e.staggerUntil=Math.max(e.staggerUntil||0,now+300);this.markDom(e,id,e.staggerUntil);
       }
       let z=sk.thread;
       if (!z||!this.zones.includes(z)) {

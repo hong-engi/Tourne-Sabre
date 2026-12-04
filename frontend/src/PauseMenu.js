@@ -22,13 +22,13 @@ export default function PauseMenu({onResume, onQuit, augments = [], augmentProgr
       if (!e.repeat) onResume();
     };
     window.addEventListener('keydown', onKey, true);
-    resumeRef.current.focus();
+    resumeRef.current.focus({preventScroll: touchMode});
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onResume]);
+  }, [onResume, touchMode]);
 
   const canChoose = pendingAugments > 0 && onChooseAugment;
-  return <div className="augment-overlay pause-memo-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
-    <div className="augment-panel pause-memo">
+  return <div className="augment-overlay pause-memo-overlay pause-menu-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
+    <div className="augment-panel pause-memo pause-menu">
       <div className="augment-header" style={{display:'block'}}>
         <h2>일시정지</h2>
       </div>

@@ -77,6 +77,33 @@ test('selection keeps the room but pauses attacks and AI against that player',()
  assert.deepEqual(a.attack(player,1200),{hits:[],xp:0});
  assert.equal(resolveDamage({...player,hp:5},50,1200).hp,5);
 });
+test('variant taming keeps three owner-bound allies and ignores their own kills',()=>{
+ const arena=new EnemyArena(()=>.5),player={...p(),augments:['anomalyTamer']};
+ arena.playerInfo.set('p',player);
+ const killVariant=(kind,now,flags)=>{
+  const e=arena.spawn(player,'charger',now,{x:0,y:-120});
+  if(kind==='big')arena.makeBig(e,1);
+  else arena.applyVariant(e,kind,now);
+  arena.damageEnemy(e,e.hp,'p',{flags},now);
+  return e;
+ };
+ killVariant('swift',1000);
+ const fire=killVariant('fire',1100);
+ killVariant('big',1200);
+ killVariant('frost',1300);
+ let rows=arena.state(1300).tamedVariants;
+ assert.equal(rows.length,3);
+ assert.ok(rows.every(a=>a.owner==='p'&&a.tamed));
+ assert.ok(rows.some(a=>a.big));
+ assert.equal(rows.find(a=>a.variant==='fire').hpmax,Math.round(fire.hpmax*V.anomalyTamer.hpScale));
+ killVariant('rift',1400,{aug:'anomalyTamer'});
+ assert.deepEqual(arena.state(1400).tamedVariants.map(a=>a.id),rows.map(a=>a.id));
+ const ally=arena.tamedVariantTargets(1400).find(a=>a.variant==='fire');
+ arena.damageTamedVariant(ally,1,1400);
+ assert.equal(arena.state(1400).tamedVariants.find(a=>a.id===ally.id).hp,ally.hpmax-1);
+ rows=arena.state(1300+V.anomalyTamer.durationMs).tamedVariants;
+ assert.equal(rows.length,0);
+});
 test('offers are one rarity, OFFER_TOTAL distinct choices, and only offered augments can be taken',()=>{
  const {rollOffer,rerollOffer,AUGMENTS,OFFER_TOTAL}=require('../../../frontend/src/gameRules');
  let seed=1;const random=()=>(seed=(seed*16807)%2147483647)/2147483647;

@@ -14,15 +14,15 @@ const methods={
     if (mod.own.slamInterrupt&&require('./enemies').DASH_PHASES.has(e.phase)) {
       const v=V.slamInterrupt;
       out.mult=v.damage;
-      if (e.tier!=='boss') {this.cancelDash(e,now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
+      if (e.tier!=='boss') {this.cancelDash(e,now);e.stunUntil=Math.max(e.stunUntil||0,now+Math.round(v.stunMs*this.domScale(null,mod)));this.markDom(e,null,e.stunUntil,mod);}
     }
     if (mod.own.slamPullRim&&regularFoe(e)&&distance>=reach*V.slamPullRim.outerRatio) out.pull=true;
     return out;
   },
-  batch24Pull(e,dx,dy,distance,now){
-    const n=distance||1,invM=1/Math.max(.5,e.mass||1),pull=V.slamPullRim.pull;
+  batch24Pull(e,dx,dy,distance,now,mod){
+    const n=distance||1,invM=1/Math.max(.5,e.mass||1),pull=V.slamPullRim.pull*this.domScale(null,mod);
     e.pushVx=(e.pushVx||0)-dx/n*pull*invM;e.pushVy=(e.pushVy||0)-dy/n*pull*invM;
-    e.staggerUntil=now+300;
+    e.staggerUntil=now+300;this.markDom(e,null,e.staggerUntil,mod);
   },
   batch24Rebound(state,player,mod,burst,hits,now){
     const v=V.reboundSlam;
@@ -50,7 +50,7 @@ const methods={
     const drop=(name,v,delayOf)=>{
       for (let i=0;i<v.count;i++) {
         const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius*k;
-        add(name,{shape:'circle',at:'self',r:v.radius,delay:delayOf(i),power:v.power,warn:true,tag:'meteor'},{x:at.x+Math.cos(a)*d,y:at.y+Math.sin(a)*d});
+        this.demoBlast(add(name,{shape:'circle',at:'self',r:v.radius,delay:delayOf(i),power:v.power,warn:true,tag:'meteor'},{x:at.x+Math.cos(a)*d,y:at.y+Math.sin(a)*d}),now);
       }
     };
     if (own.crackedEarth) {

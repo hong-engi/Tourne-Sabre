@@ -1,7 +1,8 @@
 // 변칙 개체: rare regular spawns that carry one twist each. 거대 개체 stays in
 // EnemyArena.makeBig; rollVariant picks it or one of these. The client reads
 // `variant` and draws the tint and particles itself.
-const {worldLimit}=require('../../../frontend/src/gameRules');
+const {worldLimit,AUGMENT_VALS,modifiers,stats}=require('../../../frontend/src/gameRules');
+const V=AUGMENT_VALS;
 const bestiary=require('./bestiary');
 
 const VARIANTS={
@@ -24,8 +25,9 @@ const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
 const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag']);
 const NO_GOLD=new Set(['bomber']);
 const NO_SHIELD=new Set(['shellback','valveKnight']);
-const SERVER_KEYS=['variantNextAt','tearAt','tearX','tearY'];
+const SERVER_KEYS=['variantNextAt','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
+const TAMED_TIME_FIELDS=['until','nextAttackAt','variantNextAt','hiddenUntil','riftAt','riftDoneAt','blockFlashUntil'];
 
 let TYPES,clampWorld;
 
@@ -165,6 +167,190 @@ const methods={
         child.splitChild=1;
         child.pushVx=Math.cos(a)*260;child.pushVy=Math.sin(a)*260;
       }
+    }
+  },
+  tameVariant(e,owner,now){
+    const v=V.anomalyTamer,type=TYPES[e.type];
+    if (!(e.variant||e.big)||e.tier||e.part||e.parentId||type.fixed||v.max<1) return;
+    const ownerId=String(owner._id),variant=VARIANTS[e.variant];
+    this.tamedVariants=this.tamedVariants.filter(a=>a.hp>0&&a.until>now);
+    const owned=this.tamedVariants.filter(a=>a.owner===ownerId);
+    const replace=new Set(owned.slice(0,Math.max(0,owned.length-Math.floor(v.max)+1)));
+    this.tamedVariants=this.tamedVariants.filter(a=>!replace.has(a));
+    const hpmax=Math.max(1,Math.round(e.hpmax*v.hpScale)),id=`tamed-${++this.sequence}`;
+    this.tamedVariants.push({id,_id:`decoy-${id}`,decoy:true,tamed:true,owner:ownerId,type:e.type,variant:e.variant,big:e.big,
+      x:e.x,y:e.y,r:e.r,hp:hpmax,hpmax,vx:0,vy:0,angle:e.angle||0,phase:'hunt',until:now+v.durationMs,
+      speedScale:variant?.speed||1,power:e.power||1,nextAttackAt:now+v.attackEvery,
+      shieldAngle:e.shieldAngle,shieldTurn:e.shieldTurn,hitAt:new Map(),
+      variantNextAt:variant?.every?now+variant.every*.5+this.random()*(variant.jitter||800):undefined});
+  },
+  damageTamedVariant(ally,amount,now,source={}){
+    if (ally.hp<=0||ally.until<=now||!(amount>0)||ally.hiddenUntil>now) return;
+    if (source.timeMs>0) {
+      if (now<(ally.hitAt.get(source.id)||0)) return;
+      ally.hitAt.set(source.id,now+source.timeMs);
+    }
+    if (ally.variant==='shield') {
+      const shield=VARIANTS.shield;
+      let {nx,ny}=source;
+      if (!Number.isFinite(nx)||!Number.isFinite(ny)) {
+        const dx=ally.x-source.x,dy=ally.y-source.y,dist=Math.hypot(dx,dy);
+        if (dist>0) {nx=dx/dist;ny=dy/dist;}
+      }
+      const dot=-(Math.cos(ally.shieldAngle)*nx+Math.sin(ally.shieldAngle)*ny);
+      if (dot>Math.cos(shield.arcDeg/2*Math.PI/180)) {
+        ally.blockFlashUntil=now+260;
+        return;
+      }
+      amount=Math.max(1,Math.round(amount*shield.taken));
+    }
+    ally.hp=Math.max(0,ally.hp-amount);
+    if (ally.hp>0) return;
+    this.tamedVariants=this.tamedVariants.filter(a=>a!==ally);
+    if (ally.variant==='toxic') this.tamedCloud(ally,now);
+    if (ally.variant==='split') this.splitTamedVariant(ally,now);
+  },
+  tamedVariantTargets(now){
+    return this.tamedVariants.filter(a=>a.hp>0&&a.until>now&&!(a.hiddenUntil>now));
+  },
+  tamedVariantRows(now=this.lastTime??0){
+    return this.tamedVariants.filter(a=>a.hp>0&&a.until>now).map(a=>{
+      const row={id:a.id,type:a.type,variant:a.variant,big:a.big,x:Math.round(a.x),y:Math.round(a.y),r:a.r,hp:a.hp,hpmax:a.hpmax,
+        vx:Math.round(a.vx),vy:Math.round(a.vy),angle:a.angle,phase:a.phase,tamed:true,left:Math.ceil(a.until-now),owner:a.owner};
+      if (a.hiddenUntil>now) row.hiddenLeft=a.hiddenUntil-now;
+      if (a.variant==='golden') row.goldLeft=row.left;
+      if (a.variant==='shield') {row.shieldAngle=a.shieldAngle;row.blockFlash=a.blockFlashUntil>now;}
+      if (a.riftTo) {row.riftTo=a.riftTo;row.riftLeft=a.riftAt-now;row.riftWarnMs=VARIANTS.rift.warnMs;}
+      if (a.riftDoneAt&&now-a.riftDoneAt<450) {
+        row.riftFromX=a.riftFromX;row.riftFromY=a.riftFromY;row.riftAge=now-a.riftDoneAt;
+      }
+      return row;
+    });
+  },
+  pauseTamedVariants(ms){
+    for (const a of this.tamedVariants) {
+      for (const key of TAMED_TIME_FIELDS) if (a[key]>0) a[key]+=ms;
+      for (const [id,until] of a.hitAt) a.hitAt.set(id,until+ms);
+      a.vx=a.vy=0;
+    }
+    for (const z of this.tamedDamageQueue) {z.at+=ms;z.until+=ms;}
+    for (const e of this.enemies) if (e.tamedBurnUntil) {e.tamedBurnUntil+=ms;e.tamedBurnAt+=ms;}
+    for (const z of this.renderZones) if (z.skill==='anomalyTamer') {z.born+=ms;z.armAt+=ms;z.until+=ms;}
+  },
+  clearTamedVariants(){
+    this.tamedVariants=[];this.tamedDamageQueue=[];
+    this.renderZones=this.renderZones.filter(z=>z.skill!=='anomalyTamer');
+  },
+  stepTamedVariants(players,now,dt){
+    if (!this.tamedVariants.length&&!this.tamedDamageQueue.length&&!this.enemies.some(e=>e.tamedBurnUntil>now)) return;
+    const v=V.anomalyTamer,alive=new Map(players.map(p=>[String(p._id),p]));
+    this.tamedVariants=this.tamedVariants.filter(a=>a.until>now&&a.hp>0&&alive.has(a.owner));
+    this.tamedDamageQueue=this.tamedDamageQueue.filter(zone=>{
+      if (!alive.has(zone.owner)||now>=zone.until) return false;
+      if (now<zone.at) return true;
+      for (const enemy of this.enemies) {
+        if (enemy.hp>0&&!enemy.part&&Math.hypot(enemy.x-zone.x,enemy.y-zone.y)<zone.radius+enemy.r) {
+          this.damageEnemy(enemy,zone.amount,zone.owner,{flags:{aug:'anomalyTamer',poison:zone.poison,fromX:zone.x,fromY:zone.y}},now);
+        }
+      }
+      zone.at+=zone.every;
+      return zone.at<zone.until;
+    });
+    for (const enemy of this.enemies) {
+      if (enemy.hp>0&&enemy.tamedBurnUntil>now&&now>=enemy.tamedBurnAt&&alive.has(enemy.tamedBurnBy)) {
+        enemy.tamedBurnAt+=VARIANTS.fire.burnEvery;
+        this.damageEnemy(enemy,enemy.tamedBurnDamage,enemy.tamedBurnBy,{flags:{aug:'anomalyTamer',burn:true}},now);
+      }
+    }
+    const hostiles=this.enemies.filter(e=>e.hp>0&&!e.part);
+    for (const ally of this.tamedVariants) {
+      const owner=alive.get(ally.owner),kind=ally.variant,twist=VARIANTS[kind];
+      const mod=modifiers(owner.augments),sk=this.attackState.get(ally.owner)?.sk;
+      const bodySize=this.summonSizeMult(mod,sk,now);
+      ally.baseR=ally.baseR??ally.r;
+      ally.r=ally.baseR*bodySize;
+      for (const [id,until] of ally.hitAt) if (until<=now) ally.hitAt.delete(id);
+      let target=null,nearest=Infinity;
+      for (const enemy of hostiles) {
+        if (enemy.hp<=0||enemy.hiddenUntil>now) continue;
+        const gap=Math.hypot(enemy.x-ally.x,enemy.y-ally.y)-enemy.r;
+        if (gap<nearest) {nearest=gap;target=enemy;}
+      }
+      const following=!target||Math.hypot(owner.x-ally.x,owner.y-ally.y)>v.followRange;
+      const goal=following?owner:target;
+      const dx=goal.x-ally.x,dy=goal.y-ally.y,dist=Math.hypot(dx,dy);
+      const stopAt=following?ally.r*2:ally.r+target.r;
+      if (kind==='shield') this.variantTick(ally,{dt,now});
+      if (kind==='shadow') this.variantTick(ally,{dt,now});
+      if (kind==='rift'&&this.stepTamedRift(ally,!following&&target,now)) continue;
+      let speed=TYPES[ally.type].speed*ally.speedScale*this.variantSpeed(ally,now)*this.summonSpeedMult(mod,sk,now);
+      if (kind==='golden') speed*=twist.flee;
+      if (following) speed=Math.max(speed,Math.hypot(owner.vx||0,owner.vy||0));
+      const move=Math.max(0,Math.min(speed*dt,dist-stopAt)),fraction=move/(dist||1);
+      ally.x=clampWorld(ally.x+dx*fraction,this.mode,ally.r);ally.y=clampWorld(ally.y+dy*fraction,this.mode,ally.r);
+      ally.vx=dt>0?dx*fraction/dt:0;ally.vy=dt>0?dy*fraction/dt:0;
+      ally.angle=ally.type==='spinner'?ally.angle+dt*2.7:Math.atan2(dy,dx);
+      if (!target||following||ally.hiddenUntil>now) continue;
+      const touch=Math.hypot(target.x-ally.x,target.y-ally.y);
+      if (touch<=stopAt+1&&now>=ally.nextAttackAt) {
+        const base=stats(owner.lv||1,owner.augments,false,owner.mode==='pvp').damage*mod.damageScale;
+        const amount=base*v.attackPower*ally.power*this.summonDamageMult(mod,sk,now,target,ally.owner);
+        const landed=this.damageEnemy(target,Math.max(1,Math.round(amount)),ally.owner,
+          {nx:dx/(dist||1),ny:dy/(dist||1),flags:{aug:'anomalyTamer',fromX:ally.x,fromY:ally.y}},now);
+        if (landed>0&&target.hp>0) {
+          if (kind==='fire') this.tamedBurn(ally,target,now);
+          if (kind==='frost') this.applyStatus(target,{slow:[twist.slowFactor,twist.slowMs]},now,ally.owner,0);
+        }
+        ally.nextAttackAt=now+v.attackEvery/(kind==='frenzy'?1+twist.haste:1);
+      }
+      if (target.hp>0&&target.contact>0&&target.type!=='spinner'&&target.type!=='swordsaint'&&touch<=stopAt+1) {
+        this.damageTamedVariant(ally,this.outgoing(target,target.contact,now),now,{id:target.id,timeMs:v.attackEvery,x:target.x,y:target.y});
+      }
+    }
+  },
+  stepTamedRift(ally,target,now){
+    const rift=VARIANTS.rift;
+    if (ally.riftTo&&now>=ally.riftAt) {
+      const {x,y}=ally;
+      ally.riftFromX=x;ally.riftFromY=y;ally.riftDoneAt=now;
+      ally.x=ally.riftTo.x;ally.y=ally.riftTo.y;ally.vx=ally.vy=0;ally.riftTo=null;
+      ally.variantNextAt=now+rift.every+this.random()*rift.jitter;
+      this.queueTamedZone(ally,'tamedRift',x,y,rift.tearR,now,rift.tearDelay,150,150,rift.tearDamage);
+      return true;
+    }
+    if (!ally.riftTo&&target&&now>=ally.variantNextAt) {
+      const angle=this.random()*Math.PI*2,dist=rift.near+this.random()*(rift.far-rift.near);
+      ally.riftTo={x:clampWorld(target.x+Math.cos(angle)*dist,this.mode,ally.r),y:clampWorld(target.y+Math.sin(angle)*dist,this.mode,ally.r)};
+      ally.riftAt=now+rift.warnMs;
+    }
+    return false;
+  },
+  tamedBurn(ally,e,now){
+    const fire=VARIANTS.fire,damage=Math.max(1,Math.round(fire.burnTick*ally.power));
+    if (!(e.tamedBurnUntil>now)) e.tamedBurnAt=now+fire.burnEvery;
+    else if (e.tamedBurnDamage>damage) return;
+    e.tamedBurnUntil=now+fire.burnMs;
+    e.tamedBurnBy=ally.owner;e.tamedBurnDamage=damage;
+  },
+  tamedCloud(ally,now){
+    const toxic=VARIANTS.toxic;
+    this.queueTamedZone(ally,'tamedPoison',ally.x,ally.y,toxic.cloudR,now,toxic.cloudDelay,toxic.cloudMs,250,toxic.tick);
+  },
+  queueTamedZone(ally,tag,x,y,r,now,delay,duration,every,power){
+    const armAt=now+delay,until=armAt+duration;
+    this.addRenderZone('anomalyTamer',tag,{x,y},now,delay+duration,{owner:ally.owner,r,armAt});
+    this.tamedDamageQueue.push({owner:ally.owner,at:armAt,until,every,x,y,radius:r,amount:Math.max(1,Math.round(power*ally.power)),poison:tag==='tamedPoison'});
+  },
+  splitTamedVariant(ally,now){
+    const split=VARIANTS.split,v=V.anomalyTamer;
+    let slots=Math.floor(v.max)-this.tamedVariants.filter(a=>a.owner===ally.owner&&a.until>now).length;
+    for (const side of [-1,1]) {
+      if (slots<=0) break;
+      const id=`tamed-${++this.sequence}`,hpmax=Math.max(1,Math.round(ally.hpmax*split.childHp));
+      const angle=ally.angle+side*Math.PI/2,r=(ally.baseR??ally.r)*split.childR;
+      const x=clampWorld(ally.x+Math.cos(angle)*split.spread,this.mode,r),y=clampWorld(ally.y+Math.sin(angle)*split.spread,this.mode,r);
+      this.tamedVariants.push({...ally,id,_id:`decoy-${id}`,variant:undefined,x,y,r,baseR:r,hp:hpmax,hpmax,nextAttackAt:now+v.attackEvery,hitAt:new Map()});
+      slots--;
     }
   },
 };

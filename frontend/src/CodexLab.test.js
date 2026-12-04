@@ -124,6 +124,19 @@ test('spell keys cast by physical code even with Korean characters (ㅇ on KeyD)
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 
+test('touch training controls can manually cast the equipped skills and server spells', async () => {
+  window.history.replaceState(null, '', '/?lab&tab=spell&item=ignite&touch');
+  render(<CodexLab section="spell" devTools={false} />);
+  fireEvent.click(screen.getByLabelText('자동 시전'));
+  const pad=screen.getByRole('region', {name: '전투 스킬'});
+  const spell=await within(pad).findByRole('button', {name: item('ignite').name});
+  steps.length=0;
+  fireEvent.click(spell);
+  await waitFor(() => expect(steps.some(step => step.body?.spellCasts?.includes('ignite'))).toBe(true));
+  fireEvent.click(within(pad).getByRole('button', {name: item('reverse').name}));
+  await waitFor(() => expect(steps.some(step => step.body?.bursts?.some(burst => burst.id==='reverse'))).toBe(true));
+});
+
 test('augment training setup and stats open over the map and remember being opened', async () => {
   window.localStorage.clear();
   window.history.replaceState(null, '', '/?lab&tab=augment&item=berserk');

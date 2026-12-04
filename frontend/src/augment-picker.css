@@ -9,7 +9,7 @@
 .augment-panel, .augment-panel button { font-family:var(--font-pixel); -webkit-font-smoothing:none; }
 
 /* Notched pixel frame: four hard shadows leave the corner pixel empty. */
-.augment-panel, .augment-card, .augment-close, .augment-reroll, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row,
+.augment-panel, .augment-card, .augment-close, .augment-reroll, .augment-confirm, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row,
 .augment-skill-tooltip, .augment-skill-modal, .augment-skill-modal-close,
 .synergy-chip, .synergy-detail, .augment-chip-popup, .augment-synergy-trigger {
   --frame:#4f7264; --hi:#ffffff14; --lo:#00000059;
@@ -114,15 +114,11 @@
   color:#e7efe4; background:#16282f; font-family:inherit; }
 .augment-card::before { content:''; position:absolute; left:var(--px); right:var(--px); top:var(--px); height:var(--px); background:var(--tier-color); opacity:.55; }
 .augment-card-clickable { cursor:pointer; }
-.augment-card-clickable:hover:not([aria-disabled="true"]), .augment-card-clickable:focus-visible { outline:none; transform:translateY(calc(-2*var(--px))); background:#1f3942;
-  --lo:color-mix(in srgb,var(--tier-color) 30%,#000); }
-.augment-card-clickable:hover:not([aria-disabled="true"])::after, .augment-card-clickable:focus-visible::after {
-  content:''; position:absolute; left:50%; bottom:calc(-5*var(--px)); width:calc(3*var(--px)); height:calc(2*var(--px)); margin-left:calc(-1.5*var(--px));
-  background:var(--tier-color); clip-path:polygon(0 0,100% 0,50% 100%); }
-/* The hover lift moves the hit box up; this pad fills the vacated strip so a
-   cursor near the bottom edge doesn't flicker hover on and off. */
-.augment-card-hitpad { display:none; position:absolute; left:0; right:0; top:100%; height:calc(2*var(--px)); }
-.augment-card-clickable:hover:not([aria-disabled="true"]) .augment-card-hitpad { display:block; }
+/* Hover/selection only brightens the fill: lifting the card or adding a pointer read as a different state. */
+@media (hover:hover) {
+  .augment-card-clickable:hover:not([aria-disabled="true"]) { background-color:#24434e; --lo:color-mix(in srgb,var(--tier-color) 30%,#000); }
+}
+.augment-card-clickable:focus-visible, .augment-card-selected { outline:none; background-color:#24434e; --lo:color-mix(in srgb,var(--tier-color) 30%,#000); }
 .augment-card-clickable[aria-disabled="true"] { cursor:default; opacity:.6; }
 .augment-card-tier { font-size:12px; font-weight:700; color:var(--tier-color); text-align:center; }
 .augment-card-synergies { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; margin-left:auto; }
@@ -157,10 +153,15 @@
 /* Tier finishes stay flat: gold gets a warm fill, prism a dither pattern. */
 .augment-silver { background:#17262d; }
 .augment-gold { background:#272519; }
-.augment-gold.augment-card-clickable:hover:not([aria-disabled="true"]), .augment-gold.augment-card-clickable:focus-visible { background:#35311e !important; }
+.augment-gold.augment-card-clickable:is(:focus-visible,.augment-card-selected) { background-color:#433d24 !important; }
+@media (hover:hover) { .augment-gold.augment-card-clickable:hover:not([aria-disabled="true"]) { background-color:#433d24 !important; } }
 .augment-prismatic { background-color:#221d35;
   background-image:repeating-conic-gradient(#d6a2ff1c 0 25%,transparent 0 50%); background-size:calc(2*var(--px)) calc(2*var(--px)); }
-.augment-prismatic.augment-card-clickable:hover:not([aria-disabled="true"]), .augment-prismatic.augment-card-clickable:focus-visible { background-color:#2d2645 !important; }
+.augment-prismatic.augment-card-clickable:is(:focus-visible,.augment-card-selected) { background-color:#3b315c !important; }
+@media (hover:hover) { .augment-prismatic.augment-card-clickable:hover:not([aria-disabled="true"]) { background-color:#3b315c !important; } }
+
+.augment-transcendent.augment-card-clickable:is(:focus-visible,.augment-card-selected) { background-color:#3a3058 !important; }
+@media (hover:hover) { .augment-transcendent.augment-card-clickable:hover:not([aria-disabled="true"]) { background-color:#3a3058 !important; } }
 
 /* Transcendent: a thick pixel frame of rainbow blocks that marches around the
    card in steps, with a white inner rule and a faint rainbow dither inside. */
@@ -306,8 +307,14 @@
 .augment-hotkey { position:absolute; right:calc(4*var(--px)); bottom:calc(3*var(--px)); min-width:calc(6*var(--px)); padding:3px 4px 2px;
   font:12px/1 var(--font-pixel); text-align:center; color:#cfdcd3; background:#0b1619;
   box-shadow:0 calc(-1*var(--px)) 0 #4f7264,0 var(--px) 0 #4f7264,calc(-1*var(--px)) 0 0 #4f7264,var(--px) 0 0 #4f7264,inset 0 calc(-1*var(--px)) 0 #00000080; }
-.augment-card-clickable:hover:not([aria-disabled="true"]) .augment-hotkey, .augment-card-clickable:focus-visible .augment-hotkey { color:var(--ink); background:var(--tier-color); }
+.augment-card-clickable:hover:not([aria-disabled="true"]) .augment-hotkey, .augment-card-clickable:focus-visible .augment-hotkey, .augment-card-selected .augment-hotkey { color:var(--ink); background:var(--tier-color); }
 .touch-ui .augment-hotkey { display:none; }
+/* Touch picks need a second tap here: a stray tap on a card only selects it. */
+.augment-confirm-bar { position:sticky; bottom:-12px; z-index:3; display:flex; margin:10px -12px -12px; padding:10px 12px 12px; background:linear-gradient(transparent,#0f1d24 10px); }
+.augment-confirm { flex:1; min-height:48px; padding:12px 14px 11px; font-size:15px; font-weight:700; color:var(--ink); background:var(--tier-color,#b7d993); cursor:pointer;
+  --frame:#0a1418; --hi:#ffffff55; --lo:#0000004d; }
+.augment-confirm:active:enabled { transform:translateY(var(--px)); }
+.augment-confirm:disabled { cursor:default; color:#8aa197; background:#1d343c; --hi:transparent; }
 
 .augment-card-skill-row { display:flex; align-items:center; justify-content:center; gap:12px; }
 .augment-card-skills { flex:none; display:flex; gap:6px; }

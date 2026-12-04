@@ -153,7 +153,10 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const previousPosition={x:me.pos.x,y:me.pos.y};
   const preparing=now<(me.skills.until.iaido||0);
   if(preparing){me.speed.x=0;me.speed.y=0;}
-  else me.move(dt);
+  else {
+    me.move(dt);
+    if(!me.hasMoved&&length&&(me.pos.x!==previousPosition.x||me.pos.y!==previousPosition.y))me.hasMoved=true;
+  }
   if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
   holdInBossRing(me,map.bossRing,previousPosition);
   const beforeContact=map.bossRing?{x:me.pos.x,y:me.pos.y}:undefined;

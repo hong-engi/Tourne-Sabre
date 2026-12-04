@@ -52,15 +52,15 @@ const methods={
       ctx.after.push(()=>{
         if (!(e.hp>0)) return;
         if (e.tier!=='boss'&&!e.fixed&&!e.part) {
-          const mass=Math.max(.5,e.mass||1);
-          e.pushVx=(e.pushVx||0)+dx*v.push/mass;e.pushVy=(e.pushVy||0)+dy*v.push/mass;
+          const k=v.push*this.domScale(id,mod)/Math.max(.5,e.mass||1);
+          e.pushVx=(e.pushVx||0)+dx*k;e.pushVy=(e.pushVy||0)+dy*k;this.markDom(e,id,now+300,mod);
         }
         this.damageEnemy(e,Math.max(1,Math.round(ctx.base*f)),id,{sword:true,tip:true,nx:dx,ny:dy,flags:{aug:'bladeSlide'}},now);
       });
     }
     if (own.doomReserve&&(e.tier==='boss'||e.tier==='elite')&&this.icd(sk,'doom',V.doomReserve.intervalMs,now)) {
       const v=V.doomReserve;
-      zone(this,id,'doom',e.x,e.y,now,this.skillBase(player,mod,sk,now),{r:v.radius,armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,power:v.power,warn:true});
+      this.demoBlast(zone(this,id,'doom',e.x,e.y,now,this.skillBase(player,mod,sk,now),{r:v.radius,armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,power:v.power,warn:true}),now);
     }
     return factor;
   },
@@ -142,7 +142,7 @@ const methods={
         sk.icd.gravityTarget=now+every(v.intervalMs);
         const ctx=ctxFor(at);
         this.addZone(ctx,'gravityWell',V.gravityWell.well);
-        this.addZone(ctx,'gravityWell',V.gravityWell.blast);
+        this.demoBlast(this.addZone(ctx,'gravityWell',V.gravityWell.blast),now);
       }
     }
     if (own.overflowingCup&&p.overflowPool>0&&now>=(sk.icd.overflowingCup||0)) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import EnemyLab, {IdeaMemo} from './EnemyLab';
 
 jest.mock('./mapdraw', () => ({
@@ -31,6 +31,32 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.restoreAllMocks();
+});
+
+test('the monster description stays a single editable row as hit stats update', async () => {
+  window.history.replaceState(null, '', '/?lab&enemy=charger');
+  jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  const fetchDefault=global.fetch.getMockImplementation(), steps=[];
+  global.fetch.mockImplementation((url,options)=>{
+    if (!String(url).endsWith('/step/charger')) return fetchDefault(url,options);
+    return new Promise(resolve=>steps.push(hits=>resolve({ok:true,json:async()=>({
+      enemies:[],projectiles:[],dummy:{x:0,y:0,sw_angle:0},hits,damage:hits*6,damageTaken:6,
+    })})));
+  });
+
+  render(<EnemyLab/>);
+  const dialog=await screen.findByRole('dialog');
+  const sidebar=within(dialog.querySelector('.lab-sidebar'));
+  const summary='화살표 예고 후 가속·감속 돌진';
+  const description=sidebar.getByText(summary);
+  for (const hits of [1,2,3]) {
+    await waitFor(()=>expect(steps.length).toBeGreaterThan(0));
+    steps.shift()(hits);
+    await within(dialog).findByText(`${hits}회 / ${hits*6}`);
+    expect(sidebar.getAllByText(summary)).toEqual([description]);
+  }
+  fireEvent.click(description);
+  expect(sidebar.getByRole('textbox',{name:'툴팁 설명'})).toHaveValue(summary);
 });
 
 test('Cmd + Arrow keys switch enemies even in playable mode without stealing textarea shortcuts', async () => {

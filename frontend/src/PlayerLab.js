@@ -4,7 +4,6 @@ import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {setWorld} from './skillCasts';
 import {bindGameInput, LAB_CODES} from './input';
-import {activate} from './skills';
 import {LabFold, LabStage, makeLabPlayer, showLabHit, POLL_MS, INTERP_DELAY, LAB_SESSION} from './LabStage';
 import {LabIconButton, LabToggle} from './LabControls';
 import {API_ORIGIN} from './apiConfig';
@@ -62,6 +61,7 @@ export default function PlayerLab({devTools=FEEDBACK_ENABLED}){
   const [stats,setStats]=useState(()=>({...rules.PLAYER_BASE}));
   const [level,setLevel]=useState(1);
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
+  const [showBladeHitboxes,setShowBladeHitboxes]=useState(()=>new URLSearchParams(window.location.search).get('hitboxes')==='1');
   const [run,setRun]=useState(0);
   const [error,setError]=useState(null);
   const [hud,setHud]=useState({hp:stats.hp,hpmax:stats.hp});
@@ -94,10 +94,7 @@ export default function PlayerLab({devTools=FEEDBACK_ENABLED}){
     meRef.current=me;
     resetEffects();
     delete scenes.current[KEY];
-    const input=bindGameInput(window,()=>true,code=>{
-      const cur=meRef.current;if(!cur)return;
-      activate(cur,code,performance.now());
-    },LAB_CODES);
+    const input=bindGameInput(window,()=>true,code=>meRef.current?.cast(code),LAB_CODES);
     keysRef.current=input.keys;
     return ()=>{input.dispose();keysRef.current={};};
   },[level,run]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -172,12 +169,13 @@ export default function PlayerLab({devTools=FEEDBACK_ENABLED}){
           </select>
         </label>
         {devTools&&<LabToggle icon="motion" label="모션 감소" checked={reduced} onChange={e=>setReduced(e.target.checked)}/>}
+        {devTools&&<label><input type="checkbox" checked={showBladeHitboxes} onChange={e=>setShowBladeHitboxes(e.target.checked)}/> 칼 판정</label>}
         <LabIconButton icon="reset" label="처음부터" onClick={reset}/>
       </div>
     </header>
     {error&&<p className="lab-error" role="alert">{error}</p>}
     <div className="lab-modal-body">
-      <LabStage type={KEY} tier="normal" scenes={scenes} reduced={effectiveReduced} cameraMode="player" playable meRef={meRef} keysRef={keysRef} hint={devTools?null:undefined}/>
+      <LabStage type={KEY} tier="normal" scenes={scenes} reduced={effectiveReduced} cameraMode="player" showBladeHitboxes={devTools&&showBladeHitboxes} playable meRef={meRef} keysRef={keysRef} hint={devTools?null:undefined}/>
       <aside className="lab-sidebar">
         <p className="lab-summary">플레이어 기본 능력치와 검 규격입니다. {devTools?'수치를 바꾸면 훈련장에 즉시 반영되고 gameRules.js에 저장됩니다.':'레벨에 따른 기본 체력과 공격력 변화를 확인할 수 있습니다.'}</p>
         <dl className="lab-stats">

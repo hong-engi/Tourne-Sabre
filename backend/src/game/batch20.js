@@ -8,7 +8,7 @@ const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
 const TAU=Math.PI*2;
 const SWORD_LEN=110;
-const SERVER_KEYS=['prismCd','magCd','magUntil','resCd','resLast','constCd'];
+const SERVER_KEYS=['prismCd','magCd','magUntil','magBy','resCd','resLast','constCd'];
 const livingFoe=e=>e.hp>0&&!e.part;
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
 
@@ -45,7 +45,7 @@ const methods={
       if (!t) {sk.icd.suicideSatellite=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.addZone(ctx,'suicideSatellite',{shape:'circle',at:'self',r:v.radius,flight:{range:Math.min(v.range,d),speed:v.speed},power:v.power,once:true,tag:'satBomb'},{aug:true,landMs:300});
+      this.demoBlast(this.addZone(ctx,'suicideSatellite',{shape:'circle',at:'self',r:v.radius,flight:{range:Math.min(v.range,d),speed:v.speed},power:v.power,once:true,tag:'satBomb'},{aug:true,landMs:300}),now);
       sk.flags.satDown=v.regenMs;
     });
   },
@@ -56,8 +56,8 @@ const methods={
       if (!(e.hp>0)||!(e.magUntil>now)) continue;
       const pulled=this.enemies.filter(o=>o!==e&&regularFoe(o)&&near(o,e)<v.radius+o.r).sort((a,b)=>near(a,e)-near(b,e)).slice(0,v.targets);
       for (const o of pulled) {
-        const gap=near(o,e)||1,step=Math.min(v.pull*dt,Math.max(0,gap-(e.r||0)-(o.r||0)));
-        o.x+=(e.x-o.x)/gap*step;o.y+=(e.y-o.y)/gap*step;
+        const gap=near(o,e)||1,step=Math.min(v.pull*this.domScale(e.magBy)*dt,Math.max(0,gap-(e.r||0)-(o.r||0)));
+        o.x+=(e.x-o.x)/gap*step;o.y+=(e.y-o.y)/gap*step;this.markDom(o,e.magBy,e.magUntil);
       }
     }
     void players;
@@ -66,7 +66,7 @@ const methods={
   batch20Strike(player,sk,mod,e,ctx,now){
     if (mod.own.magneticSword&&ctx.sword&&now>=(e.magCd||0)) {
       e.magCd=now+V.magneticSword.cooldownMs;
-      e.magUntil=now+V.magneticSword.durationMs;
+      e.magUntil=now+V.magneticSword.durationMs;e.magBy=String(player._id);
     }
   },
   // Called for every landed blade hit.

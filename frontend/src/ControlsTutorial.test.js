@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen, fireEvent, act} from '@testing-library/react';
+import {render, screen, fireEvent} from '@testing-library/react';
 import ControlsTutorial, {tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 
 beforeEach(() => {
@@ -7,26 +7,28 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-test('keyboard tutorial shows arrow and D/F keycaps and closes only on 확인', () => {
-  jest.useFakeTimers();
+test('explains keyboard movement and how to cast spells after the first augment', () => {
   const onClose = jest.fn();
-  render(<ControlsTutorial touch={false} onClose={onClose}/>);
-  expect(screen.getByText('방향키로 이동')).toBeInTheDocument();
-  expect(screen.getByText('D·F 주문 사용 · 스킬은 자동 시전')).toBeInTheDocument();
-  expect(document.querySelector('[data-code="KeyQ"]')).toBeNull();
-  fireEvent.keyDown(window, {code: 'ArrowUp', key: 'ArrowUp'});
-  expect(document.querySelector('[data-code="ArrowUp"]')).toHaveClass('keycap-down');
-  fireEvent.keyDown(window, {code: 'KeyD', key: 'ㅇ'});
-  act(() => { jest.advanceTimersByTime(5000); });
-  expect(onClose).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', {name: '확인'}));
-  expect(onClose).toHaveBeenCalled();
-  jest.useRealTimers();
+  const {rerender} = render(<ControlsTutorial step="move" onClose={onClose}/>);
+  expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent('방향키로 이동하세요.');
+  rerender(<ControlsTutorial step="complete" onClose={onClose}/>);
+  expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent('획득한 주문은 D·F 키로 시전해요.');
+  fireEvent.click(screen.getByRole('button', {name: '닫기'}));
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-test('the seen flag is stored in a cookie', () => {
+test.each([
+  ['joystick', '왼쪽 조이스틱을 끌어 움직이세요.'],
+  ['follow', '화면을 누르면 그쪽으로 이동해요.'],
+])('shows the %s touch movement instruction', (touchMoveMode, copy) => {
+  render(<ControlsTutorial step="move" touch touchMoveMode={touchMoveMode} spellAuto onClose={jest.fn()}/>);
+  expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent(copy);
+});
+
+test('the seen flag is stored in a cookie and localStorage', () => {
   expect(tutorialSeen()).toBe(false);
   markTutorialSeen();
   expect(document.cookie).toContain('ts_controls_tutorial=1');
+  expect(window.localStorage.getItem('ts_controls_tutorial')).toBe('1');
   expect(tutorialSeen()).toBe(true);
 });

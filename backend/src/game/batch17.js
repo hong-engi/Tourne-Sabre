@@ -80,7 +80,7 @@ const methods={
           if (!normal(e)||now<(e.fearCd||0)) continue;
           const d=near(e,p);
           if (d>v.range+e.r||((e.x-p.x)*m.dx+(e.y-p.y)*m.dy)/(d||1)<cos) continue;
-          e.fearUntil=now+v.durationMs;e.fearBy=id;e.fearCd=now+v.cooldownMs;
+          e.fearUntil=now+Math.round(v.durationMs*this.domScale(id));e.fearBy=id;e.fearCd=now+v.cooldownMs;this.markDom(e,id,e.fearUntil);
         }
       }
       if (own.danceTime&&still>=V.danceTime.stillMs) {
@@ -149,8 +149,8 @@ const methods={
           const boss=e.tier==='boss';
           e.parryAt=now+(boss?v.bossCooldownMs:1000);
           this.cancelHazards(e.id,()=>true);
-          const ms=boss?v.bossStunMs:v.stunMs;
-          e.phase='recover';e.phaseUntil=now+ms;e.stunUntil=Math.max(e.stunUntil||0,now+ms);
+          const ms=boss?v.bossStunMs:Math.round(v.stunMs*this.domScale(id));
+          e.phase='recover';e.phaseUntil=now+ms;e.stunUntil=Math.max(e.stunUntil||0,now+ms);this.markDom(e,id,now+ms);
           this.reward(id).hits.push({id:`parry-${++this.sequence}`,x:e.x,y:e.y,damage:0,deflect:true});
         }
       }
@@ -194,7 +194,7 @@ const methods={
     }
     if (own.spaceSlash&&this.random()<V.spaceSlash.chance&&this.icd(sk,'spaceSlash',V.spaceSlash.icdMs,now)) {
       const v=V.spaceSlash,a=this.random()*Math.PI;
-      this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'spaceSlash',tag:'rift',shape:'line',x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2,angle:a,len:v.len,w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,ticksLeft:1,until:now+v.delayMs+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true,warn:true});
+      this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:id,skill:'spaceSlash',tag:'rift',shape:'line',x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2,angle:a,len:v.len,w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,ticksLeft:1,until:now+v.delayMs+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true,warn:true},now));
     }
   },
   // Skill and spell casts; ctx is the castSkill context.
@@ -303,7 +303,7 @@ const methods={
     b.group.add(other.id);b.hits++;
     const k=(other.tier==='boss'?.35:1)/Math.max(.5,other.mass||1)*Math.max(.5,e.mass||1);
     other.pushVx=(other.pushVx||0)+(e.pushVx||0)*k;other.pushVy=(other.pushVy||0)+(e.pushVy||0)*k;
-    other.staggerUntil=Math.max(other.staggerUntil||0,now+300);
+    other.staggerUntil=Math.max(other.staggerUntil||0,now+300);this.markDom(other,by,other.staggerUntil,pm);
     this.damageEnemy(other,Math.max(1,Math.round(this.skillBase(pusher,pm,this.sk(state),now)*v.power)),by,{flags:{aug:'knockbackBilliards',fromX:e.x,fromY:e.y}},now);
     if (other.hp>0) {other.billiard=b;other.billBounce=e.billBounce;}
   },

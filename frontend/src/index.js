@@ -1,13 +1,20 @@
-import React from 'react';
+import React, {lazy, Suspense} from 'react';
 import ReactDOM from 'react-dom';
 import './index.css';
 import App from './App';
-import EnemyLab from './EnemyLab';
 import reportWebVitals from './reportWebVitals';
+
+const EnemyLab = lazy(() => import('./EnemyLab'));
+const isLab = new URLSearchParams(window.location.search).has('lab');
+const screen = isLab ? (
+  <Suspense fallback={<p role="status">도감 불러오는 중…</p>}>
+    <EnemyLab />
+  </Suspense>
+) : <App />;
 
 ReactDOM.render(
   <React.StrictMode>
-    {new URLSearchParams(window.location.search).has('lab') ? <EnemyLab /> : <App />}
+    {screen}
   </React.StrictMode>,
   document.getElementById('root')
 );

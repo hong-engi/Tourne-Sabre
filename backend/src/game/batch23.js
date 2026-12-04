@@ -65,8 +65,9 @@ const methods={
       const p=this.playerInfo.get(id);
       if (!p) return;
       const v=V.boomerangPull,dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,mass=Math.max(.5,e.mass||1);
-      e.pushVx=(e.pushVx||0)+dx/d*v.pull/mass;e.pushVy=(e.pushVy||0)+dy/d*v.pull/mass;
-      e.staggerUntil=Math.max(e.staggerUntil||0,now+v.durationMs);
+      const pull=v.pull*this.domScale(id,mod)/mass;
+      e.pushVx=(e.pushVx||0)+dx/d*pull;e.pushVy=(e.pushVy||0)+dy/d*pull;
+      e.staggerUntil=Math.max(e.staggerUntil||0,now+v.durationMs);this.markDom(e,id,e.staggerUntil,mod);
     }
   },
   batch23Tail(ctx,skill){

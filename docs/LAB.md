@@ -8,16 +8,18 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | --- | --- | --- |
 | 몬스터 | `/?lab`, `&enemy=<type>` opens one | every enemy moving and attacking with the real server AI; 정렬 보스 컨셉 groups them by boss theme (boss, elite, theme enemies), 목록 shows a flat list; the **변칙** filter lists the variants (`VARIANTS` in `enemyNames.js`), each opening its representative enemy with that variant, and the opened enemy's **변칙 개체** menu (`&variant=<id>`) respawns any enemy as a variant (거대·질풍·광란 …, see [ENEMIES.md](ENEMIES.md) 1.3a) |
 | 플레이어 | `/?lab&tab=player` | live training ground with editable `PLAYER_BASE` stats (`hp`, `hpPerLevel`, `damage`, `damagePerLevel`, `moveAccel`, `swSpeedDeg`, `swLength`, `swWidth`, `bladeGap`, `r`, `knockback`) saved directly to `frontend/src/gameRules.js` (`PlayerLab.js`) |
-| 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | every skill |
-| 주문 | `/?lab&tab=spell&item=<id>` | every spell |
-| 증강 | `/?lab&tab=augment&item=<id>` | every augment; 정렬 groups cards by 등급 / 컨셉 / 스킬 / 강화 단계, and an opened augment lists 연관 증강 |
+| 스킬 | `/?lab&tab=skill`, `&item=<id>` opens one | skill icons and descriptions; open a card for the fullscreen training ground |
+| 주문 | `/?lab&tab=spell`, `&item=<id>` opens one | spell icons and descriptions; open a card for the fullscreen training ground |
+| 증강 | `/?lab&tab=augment&item=<id>` | augment descriptions; 정렬 groups cards by 등급 / 시너지 / 컨셉 / 스킬 / 강화 단계, the left sidebar jumps to groups, and an opened augment lists 연관 증강 |
 | 증강 아이디어 | `/?lab&tab=augmentIdea` | unimplemented augment drafts: click a card for the full-screen editor (effect, feedback, tier, status); ⌘+arrows previous/next and mark the draft being left 적용 요청 (unless it is already 적용 요청 or 보류), Esc closes; 삭제 removes at once, checkboxes (Shift for a range) delete several; ⌘+1–4 sets its tier (silver to transcendent), ⌘+Backspace deletes it; ⌘+Z undoes deletes until the page is reloaded (`AugmentIdeas.js`) |
 | 아이콘 | `/?lab&tab=icon&item=<id>` | dev-only pixel editor for the description stat icons (`{atk=}`, `{len=}` …): the base icon from `ICON_PATHS` itself is never rewritten: erasing base pixels saves a per-icon `cut` mask, and paint goes to `layers` on top (tools 연필 B / 지우개 E (also right click) / 원본 복구 R / 스포이드 I (also ⌥Option+click); arrows move the painted layer; 자동 테두리 adds a dark outline without covering base pixels; 원본 칸 보호 blocks edits on base pixels; ⌘Z/⌘S). 원본 can point an icon at another icon's base (e.g. `swordCrit` → `crit`). Saved to `frontend/src/iconBadges.json` via `PUT /lab/icon-badges/:id` (`IconLab.js`) |
 
 - Every tab needs the backend on `:8080` (`npm run watch --prefix backend`). The supervisor restarts it only once `GET /map/player` is empty. A restart wipes players.
 - Header buttons switch tabs, and the tab is kept in the URL. In an opened item, ⌘+arrow keys move to the previous or next item, and Esc closes it.
+- In local training arenas, **칼 판정** shows the current sword hitboxes over the sprites. Use `&hitboxes=1` to open an arena with the overlay enabled.
 - Open **몬스터 → 변칙** (`/?lab&view=variants`) to preview each variant and player burn. Select an effect to see it loop, pause it on a frame, or replay it from the start. The cards below open the live combat examples.
-- The older standalone page `node tools/feedback/server.js` → `http://localhost:3002` still works. It shows the same skill/spell/augment cards and saves to the same file, but it has no live arena.
+- Open **증강 → 변칙 길들이기** (`/?lab&tab=augment&item=anomalyTamer`) to fight a pack with weakened fire, frost, rift and toxic variants.
+- The standalone feedback page runs via `node tools/feedback/server.js` at `http://localhost:3002`. It lists the same skills, spells, and augments and saves feedback to the same file.
 
 ## Files
 
@@ -26,9 +28,9 @@ Read this file before working on the Lab (도감) or acting on what the user wro
 | Page shell, 몬스터 tab | `frontend/src/EnemyLab.js`, `EnemyLab.css` (mounted from `index.js` when the URL has `?lab`) |
 | Live arena (both kinds of tab) | `frontend/src/LabStage.js`: `LabStage`, `LabPortrait`, `makeLabPlayer(kit)`, `showLabHit` |
 | 스킬/주문/증강 tabs | `frontend/src/CodexLab.js` (card list + training ground) |
-| Card catalog | `frontend/src/codexCatalog.js`: `catalog(rules)`, `ORIGINAL` sketches for the 16 original abilities |
+| Card catalog | `frontend/src/codexCatalog.js`: `catalog(rules)` |
 | Augment 정렬 / 연관 증강 | `frontend/src/augmentGroups.js`: add a new augment id to `TAGS` (and to `UPGRADES` when it is a stronger or weaker form of another); an untagged one shows under 미분류 |
-| Card preview animation | `frontend/src/codexPreview.js` (also loaded as a plain script by `tools/feedback/index.html`) |
+| Skill and spell card icons | `frontend/src/SkillIcon.js` |
 | Trigger situations | `frontend/src/codexScenario.js`: `scenarioFor(item)`, `SITUATIONS`, `OVERRIDES` |
 | Drawing | `drawLabScene` / `drawLabPortrait` in `frontend/src/mapdraw.js` (enemies, hazards, skill zones, walls, decoys, detached blades, level-up aura) |
 | Enemy names | `frontend/src/enemyNames.js` (`ENEMY_NAMES`, `ENEMY_SUMMARY`, `BOSS_PATTERNS`) |
@@ -104,12 +106,11 @@ The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric a
 - Engine code (`skillEngine.js`, `enemies.js`, `progression.js`, `skills.js`, `skillCasts.js`, `frameUpdater.js`, `mapdraw.js`) reads these through `AUGMENT_VALS.<id>.<key>` at use time; never copy a val into a module-level constant. Only `turretCommand` (no number) and the unimplemented `combo2` have no coefficients.
 - Shared plumbing stays in code: the tip-zone fraction `.3` (tip, critTip, quake, tipWatch) and the 600 ms echo delay (echoArt, timeSplitter).
 
-## Card previews
+## Card icons and effect previews
 
-- Cards draw a looping sketch from the item's `fx` / `move` / `blades` data in `skillBook.js`.
-- The original 16 abilities use the `ORIGINAL` sketches instead. Exclusive augments show their required skill with the augment's patch applied.
-- When adding fx fields or new abilities, keep `codexPreview.js` (and `ORIGINAL`, if needed) in step.
-- `codexCatalog.js` and `codexPreview.js` are CommonJS shared with `tools/feedback`. Use no spread and no destructuring in them: Babel helpers break the production build, and `shared-modules.test.js` guards this.
+- Lab skill and spell cards reuse loadout icons. Augment cards show their names, descriptions, tiers, and synergy tags without individual augment icons.
+- Use the fullscreen training ground to demonstrate effects with real combat code. Skip bespoke card animations.
+- The standalone feedback page still uses `codexPreview.js`. It and the shared `codexCatalog.js` are CommonJS modules. Spread and array destructuring can introduce Babel helpers that break the production build. `shared-modules.test.js` guards this.
 
 ## The user's memos
 
@@ -132,7 +133,7 @@ The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric a
 - Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Skill/spell/augment feedback that was applied and verified is deleted from `tools/feedback/feedback.json` too ([MEMO.md](MEMO.md) “수정 후 삭제”); unresolved text stays verbatim.
 - **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically. Check it there before calling it done.
 - **New skill, spell or augment:** it appears in its tab automatically, but adding the item alone is not enough — complete all three before calling it done:
-  1. Configure the card preview and training-ground effect for `?lab&tab=skill|spell|augment&item=<id>` (update `fx`/`move`/`blades` data or `codexCatalog.js`/`codexPreview.js`, and `codexScenario.js` for trigger situations). Check the rendered UI only when requested.
+  1. Reuse the in-game icon for skill and spell cards and configure the fullscreen training ground for `?lab&tab=skill|spell|augment&item=<id>`. Use `codexScenario.js` for trigger situations. Check the rendered UI only when requested.
   2. Put numbers in the item definition (`gameRules.js`/`skillBook.js`, `vals` for augments) rather than hard-coding them in the engine so Lab coefficient editing works.
   3. For augments, add the id to `TAGS` in `frontend/src/augmentGroups.js` (otherwise it displays as `미분류`), and add it in weak-to-strong order to `UPGRADES` if it is a tier of an existing augment.
   4. Follow [DESCRIPTION_STYLE.md](DESCRIPTION_STYLE.md) for player-facing descriptions.

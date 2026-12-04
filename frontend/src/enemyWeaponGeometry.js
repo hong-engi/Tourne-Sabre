@@ -2,6 +2,12 @@ const bounds=require('./enemyWeaponBounds.json');
 
 // CommonJS shared with the backend: no array destructuring, spread or for-of,
 // or the production build injects ESM helpers and module.exports throws (blank page).
+const hitRects={};
+Object.keys(bounds).forEach(type=>{
+  const {rectangles,handle}=bounds[type];
+  hitRects[type]=rectangles.concat(handle||[]);
+});
+
 function weaponSpriteWidth(type,width,length) {
   const size=bounds[type].size;
   return Math.min(width,length*size[0]/size[1]);
@@ -10,7 +16,7 @@ function weaponSpriteWidth(type,width,length) {
 function localBladeRects(type,width,length,radius) {
   const art=bounds[type],drawWidth=weaponSpriteWidth(type,width,length);
   const sx=drawWidth/art.size[0],sy=length/art.size[1],top=-radius-length/2;
-  return art.rectangles.map(r=>[r[0]*sx-drawWidth/2,top+r[1]*sy,(r[2]-r[0])*sx,(r[3]-r[1])*sy]);
+  return hitRects[type].map(r=>[r[0]*sx-drawWidth/2,top+r[1]*sy,(r[2]-r[0])*sx,(r[3]-r[1])*sy]);
 }
 
 function orbitalBladePose(type,enemy,sword,offset=0) {
@@ -24,12 +30,18 @@ function bladeHazardType(hazard) {
 }
 
 function hazardBladePose(hazard,progress) {
-  const {x,y,angle,length,width,spread,sweepReverse}=hazard;
+  const {x,y,angle,length,width,spread,sweepReverse,from}=hazard;
   const type=bladeHazardType(hazard);
   if (hazard.kind==='cone') {
     const heading=angle-spread/2+spread*(sweepReverse?1-progress:progress);
-    const bladeLength=length*.8;
-    return {type,x,y,heading,width:44,length:bladeLength,radius:length-bladeLength/2,mirrored:sweepReverse};
+    let bladeLength=length*.8,tipOffset=0;
+    if (from!=null&&from<length) {
+      const art=bounds[type],tipRow=art.rectangles[0][1],endRow=art.rectangles[art.rectangles.length-1][3];
+      const rowScale=(length-from)/(endRow-tipRow);
+      bladeLength=art.size[1]*rowScale;
+      tipOffset=tipRow*rowScale;
+    }
+    return {type,x,y,heading,width:44,length:bladeLength,radius:length-bladeLength/2+tipOffset,mirrored:sweepReverse};
   }
   const bladeLength=Math.min(110,length),end=length-bladeLength/2;
   const start=Math.min(bladeLength/2,end);
@@ -37,17 +49,23 @@ function hazardBladePose(hazard,progress) {
 }
 
 function bladeShotType(shot) {
+  if (shot.kind==='sickle') return 'sickler';
   if (shot.kind!=='sabreWave') return null;
   if (shot.sourceType) return Object.prototype.hasOwnProperty.call(bounds,shot.sourceType)?shot.sourceType:null;
   if (shot.red??(shot.r===11)) return shot.r===13?'bladedancer':'duelist';
   return 'swordsaint';
 }
 
-function shotBladePose(shot) {
+function shotBladePose(shot,spinAngle=shot.spinAngle||0) {
   const type=bladeShotType(shot);
   if (!type) return null;
   const scale=shot.sizeScale||1;
-  return {type,x:shot.x,y:shot.y,heading:Math.atan2(shot.vy||0,shot.vx||0),width:48*scale,length:124*scale,radius:0};
+  const heading=Math.atan2(shot.vy||0,shot.vx||0);
+  if (type==='sickler') {
+    const size=2*((shot.r||11)+11*scale);
+    return {type,x:shot.x,y:shot.y,heading:heading+spinAngle,width:size,length:size,radius:0};
+  }
+  return {type,x:shot.x,y:shot.y,heading,width:48*scale,length:124*scale,radius:0};
 }
 
 function bladeTouches(pose,x,y,r,travel=0) {
@@ -58,8 +76,9 @@ function bladeTouches(pose,x,y,r,travel=0) {
   const sx=drawWidth/art.size[0],sy=length/art.size[1];
   const top=-radius-length/2;
   if (Math.abs(localX)>drawWidth/2+r||localY<top+Math.min(0,travel)-r||localY>top+length+Math.max(0,travel)+r) return false;
-  for (let i=0;i<art.rectangles.length;i++) {
-    const rect=art.rectangles[i],left=rect[0],first=rect[1],right=rect[2],last=rect[3];
+  const rects=hitRects[type];
+  for (let i=0;i<rects.length;i++) {
+    const rect=rects[i],left=rect[0],first=rect[1],right=rect[2],last=rect[3];
     const gapX=Math.max(0,left*sx-drawWidth/2-localX,localX-(right*sx-drawWidth/2));
     const gapY=Math.max(0,top+first*sy+Math.min(0,travel)-localY,localY-(top+last*sy+Math.max(0,travel)));
     if (gapX*gapX+gapY*gapY<=r*r) return true;

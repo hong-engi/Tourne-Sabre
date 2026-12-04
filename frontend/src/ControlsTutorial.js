@@ -1,7 +1,5 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React from 'react';
 
-// First-run controls tutorial. Shown once per browser; the cookie (and
-// localStorage as a backup) remembers that the player has seen it.
 const COOKIE = 'ts_controls_tutorial';
 
 export function tutorialSeen() {
@@ -16,67 +14,54 @@ export function markTutorialSeen() {
   try { window.localStorage.setItem(COOKIE, '1'); } catch (e) { /* ignore */ }
 }
 
-const ARROWS = {ArrowUp: '↑', ArrowLeft: '←', ArrowDown: '↓', ArrowRight: '→'};
-const SPELL_KEYS = ['KeyD', 'KeyF'];
-
-function Keycap({code, label, pressed, wide}) {
-  return <span className={`keycap${pressed[code] ? ' keycap-down' : ''}${wide ? ' keycap-wide' : ''}`} data-code={code}>{label}</span>;
+export function getTutorialStep(hud) {
+  if (!hud) return null;
+  const picks = hud.augments?.length || 0;
+  if (picks === 0) return 'starter';
+  if (picks > 1) return 'complete';
+  if (hud.lv > 1) return 'augment';
+  if (hud.xp > 0) return 'experience';
+  return hud.hasMoved ? 'combat' : 'move';
 }
 
-// The game waits behind this card; only 확인 closes it. Keys still light up the keycaps.
-export default function ControlsTutorial({touch, spellAuto, onClose}) {
-  const [pressed, setPressed] = useState({});
-  const [done, setDone] = useState({move: false, skill: false});
+const STEPS = {
+  starter: [1, '시작 스킬 고르기'],
+  move: [2, '이동하기'],
+  combat: [3, '회전하는 검으로 공격하기'],
+  experience: [4, '경험치 모으기'],
+  augment: [5, '첫 증강 고르기'],
+  complete: [null, '튜토리얼 완료'],
+};
 
-  useEffect(() => {
-    if (touch) return undefined;
-    const down = e => {
-      const code = e.code || e.key;
-      if (!ARROWS[code] && !SPELL_KEYS.includes(code)) return;
-      setPressed(p => ({...p, [code]: true}));
-      setDone(d => ARROWS[code] ? {...d, move: true} : {...d, skill: true});
-    };
-    const up = e => { const code = e.code || e.key; setPressed(p => (p[code] ? {...p, [code]: false} : p)); };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
-  }, [touch]);
-
-  const okRef = useRef(null);
-  useEffect(() => { if (okRef.current) okRef.current.focus(); }, []);
-
-  return <div className="controls-tutorial" role="dialog" aria-label="조작 방법">
-    <div className="controls-tutorial-title">조작 방법</div>
-    {touch ? <>
-      <div className={`controls-tutorial-row${done.move ? ' is-done' : ''}`}>
-        <span className="tutorial-joystick" aria-hidden="true"><span/></span>
-        <span className="controls-tutorial-text">왼쪽 조이스틱을 끌어서 이동</span>
+export default function ControlsTutorial({step, touch, touchMoveMode, spellAuto, onClose}) {
+  const moveText = touch
+    ? touchMoveMode === 'follow' ? '화면을 누르면 그쪽으로 이동해요.' : '왼쪽 조이스틱을 끌어 움직이세요.'
+    : '방향키로 이동하세요.';
+  const spellText = spellAuto
+    ? '획득한 주문은 자동으로 시전돼요.'
+    : touch ? '획득한 주문은 화면 오른쪽 버튼으로 시전해요.' : '획득한 주문은 D·F 키로 시전해요.';
+  const text = {
+    starter: touch
+      ? '카드를 누른 뒤 선택 버튼을 눌러 스킬을 장착하세요. 스킬은 자동으로 시전돼요.'
+      : '카드 한 장을 골라 스킬을 장착하세요. 스킬은 자동으로 시전돼요.',
+    move: moveText,
+    combat: '검이 적에게 닿을 만큼 다가가세요. 적이 떨어뜨린 경험치 조각을 주우세요.',
+    experience: '화면의 경험치 막대를 채워 레벨 2에 도달하세요.',
+    augment: touch
+      ? '마음에 드는 카드를 누른 뒤 선택 버튼을 눌러 능력을 얻으세요.'
+      : '마음에 드는 카드를 골라 능력을 얻으세요.',
+    complete: spellText,
+  };
+  const [number, title] = STEPS[step];
+  const inPicker = step === 'starter' || step === 'augment';
+  return <section className={`run-tutorial${inPicker ? ' run-tutorial-in-picker' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
+    <div role="status" aria-atomic="true">
+      <div className="run-tutorial-heading">
+        {number && <span className="run-tutorial-progress">{number}/5</span>}
+        <strong>{title}</strong>
       </div>
-      <div className="controls-tutorial-row">
-        {!spellAuto && <span className="tutorial-buttons" aria-hidden="true"><span className="tutorial-button-spell"/><span className="tutorial-button-spell"/></span>}
-        <span className="controls-tutorial-text">{spellAuto ? '스킬·주문은 자동 시전' : '오른쪽 버튼을 눌러 주문 사용 · 스킬은 자동 시전'}</span>
-      </div>
-    </> : <>
-      <div className={`controls-tutorial-row${done.move ? ' is-done' : ''}`}>
-        <span className="keycap-arrows" aria-label="방향키">
-          <span className="keycap-arrows-top"><Keycap code="ArrowUp" label="↑" pressed={pressed}/></span>
-          <span><Keycap code="ArrowLeft" label="←" pressed={pressed}/><Keycap code="ArrowDown" label="↓" pressed={pressed}/><Keycap code="ArrowRight" label="→" pressed={pressed}/></span>
-        </span>
-        <span className="controls-tutorial-text">방향키로 이동</span>
-      </div>
-      {spellAuto ? <div className="controls-tutorial-row">
-        <span className="controls-tutorial-text">스킬·주문은 자동 시전</span>
-      </div> : <div className={`controls-tutorial-row${done.skill ? ' is-done' : ''}`}>
-        <span className="keycap-group" aria-label="D F">
-          {SPELL_KEYS.map(c => <Keycap key={c} code={c} label={c.slice(3)} pressed={pressed}/>)}
-        </span>
-        <span className="controls-tutorial-text">D·F 주문 사용 · 스킬은 자동 시전</span>
-      </div>}
-    </>}
-    <div className="controls-tutorial-confirm">
-      <button type="button" ref={okRef} className="controls-tutorial-ok" onClick={onClose}>확인</button>
-      <span className="controls-tutorial-spark" aria-hidden="true"/>
-      <span className="controls-tutorial-hand" aria-hidden="true"/>
+      <p>{text[step]}</p>
     </div>
-  </div>;
+    <button type="button" onClick={onClose}>{step === 'complete' ? '닫기' : '건너뛰기'}</button>
+  </section>;
 }

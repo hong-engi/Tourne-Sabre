@@ -52,11 +52,12 @@ const methods={
     if (e) {e.tether=null;e.tetherBy=null;}
   },
   // A held enemy is pinned in place each tick, so it neither walks nor attacks while swung.
-  toyHold(e,x,y,now){
+  toyHold(e,x,y,now,id){
     const lim=rules.worldLimit(this.mode);
     e.x=Math.max(-lim+e.r,Math.min(lim-e.r,x));e.y=Math.max(-lim+e.r,Math.min(lim-e.r,y));
     e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
     e.stunUntil=Math.max(e.stunUntil||0,now+200);
+    this.markDom(e,id,now+200);
   },
   toyBump(src,id,kind,power,base,now){
     for (const o of this.enemies) {
@@ -64,9 +65,9 @@ const methods={
       o.toyHitAt=now+V[kind].rehitMs;
       this.damageEnemy(o,Math.max(1,Math.round(base*power)),id,{flags:{aug:kind,fromX:src.x,fromY:src.y}},now);
       if (o.hp>0&&!o.fixed&&o.tier!=='boss') {
-        const d=near(o,src)||1,inv=1/Math.max(.5,o.mass||1);
+        const d=near(o,src)||1,inv=this.domScale(id)/Math.max(.5,o.mass||1);
         o.pushVx=(o.pushVx||0)+(o.x-src.x)/d*V[kind].push*inv;o.pushVy=(o.pushVy||0)+(o.y-src.y)/d*V[kind].push*inv;
-        o.staggerUntil=Math.max(o.staggerUntil||0,now+250);
+        o.staggerUntil=Math.max(o.staggerUntil||0,now+250);this.markDom(o,id,o.staggerUntil);
       }
     }
   },
@@ -82,7 +83,7 @@ const methods={
       if (!e||!foe(e)||!own.hammerThrow) {this.toyRelease(e);sk.hammer34=null;}
       else if (now<H.until) {
         H.a+=v.turnsPerSec*TAU*dt;
-        this.toyHold(e,p.x+Math.cos(H.a)*v.radius,p.y+Math.sin(H.a)*v.radius,now);
+        this.toyHold(e,p.x+Math.cos(H.a)*v.radius,p.y+Math.sin(H.a)*v.radius,now,id);
         this.toyBump(e,id,'hammerThrow',v.power,atk(),now);
       } else {
         this.toyRelease(e);sk.hammer34=null;
@@ -97,7 +98,7 @@ const methods={
         if (!f||!foe(e)||now>=f.until) {if (e) e.toyFly=null;return false;}
         const x=e.x+f.vx*dt,y=e.y+f.vy*dt;
         if (Math.abs(x)>lim-e.r||Math.abs(y)>lim-e.r) {e.toyFly=null;return false;}
-        this.toyHold(e,x,y,now);
+        this.toyHold(e,x,y,now,id);
         const o=this.enemies.find(q=>q!==e&&foe(q)&&near(q,e)<q.r+e.r);
         if (!o) return true;
         const dmg=Math.max(1,Math.round(atk()*v.throwPower));
@@ -106,8 +107,8 @@ const methods={
           if (t.hp>0) this.applyStatus(t,{stun:v.stunMs},now,id,0);
         }
         if (o.hp>0&&!o.fixed&&o.tier!=='boss') {
-          const s=Math.hypot(f.vx,f.vy)||1,inv=1/Math.max(.5,o.mass||1);
-          o.pushVx=(o.pushVx||0)+f.vx/s*v.push*inv;o.pushVy=(o.pushVy||0)+f.vy/s*v.push*inv;
+          const s=Math.hypot(f.vx,f.vy)||1,inv=this.domScale(id)/Math.max(.5,o.mass||1);
+          o.pushVx=(o.pushVx||0)+f.vx/s*v.push*inv;o.pushVy=(o.pushVy||0)+f.vy/s*v.push*inv;this.markDom(o,id,now+300);
         }
         e.toyFly=null;
         return false;
@@ -122,7 +123,7 @@ const methods={
         if (sp>.5) {Y.dirX=p.vx/sp;Y.dirY=p.vy/sp;}
         const keep=(p.r||25)+e.r+10,phase=((now-Y.start)%v.periodMs)/v.periodMs;
         const d=keep+(v.reach-keep)*(.5-.5*Math.cos(phase*TAU));
-        this.toyHold(e,p.x+Y.dirX*d,p.y+Y.dirY*d,now);
+        this.toyHold(e,p.x+Y.dirX*d,p.y+Y.dirY*d,now,id);
         this.toyBump(e,id,'yoyoEnemy',v.power,atk(),now);
       }
     }

@@ -1,10 +1,11 @@
 // Live Lab arena shared by the enemy and codex (skill/spell/augment) tabs:
 // the knight is driven locally with the real skill code while the private
 // server simulation (backend/src/game/lab.js) owns enemies and damage.
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {addEffect, drawLabPortrait, drawLabScene} from './mapdraw';
 import {Player} from './object';
-import {createSkills, updateWeapon} from './skills';
+import {activate, createSkills, skillSnapshot, updateWeapon} from './skills';
+import TouchControls, {loadTouchMoveMode, useDetectedTouch} from './TouchControls';
 import {ENEMY_NAMES} from './enemyNames';
 import {holdInBossRing} from './frameUpdater';
 const {predictPlayer}=require('./bodyPhysics');
@@ -25,6 +26,7 @@ export function makeLabPlayer(kit={}){
   me.lv=5;me.hp=150;me.hpmax=150;
   me.noCooldown=true;
   me.skills=createSkills();
+  me.cast=code=>activate(me,code,performance.now());
   me.swordPoses=[];
   me.blades=[];
   return me;
@@ -102,10 +104,31 @@ export function LabEffectPreview({info,name,reduced,playing,replay}){
   return <canvas ref={ref} className="lab-effect-canvas" role="img" aria-label={`${name} 미리보기`}/>;
 }
 
+function LabTouchControls({meRef,onMove}){
+  const [skills,setSkills]=useState([]);
+  const [moveMode]=useState(loadTouchMoveMode);
+  useEffect(()=>{
+    const refresh=()=>{
+      const me=meRef.current;
+      if(me&&!document.hidden){
+        const slots=skillSnapshot(me,performance.now());
+        setSkills([...new Map(slots.map(slot=>[slot.code,slot])).values()]);
+      }
+    };
+    refresh();
+    const timer=setInterval(refresh,100);
+    return ()=>clearInterval(timer);
+  },[meRef]);
+  return <TouchControls skills={skills} moveMode={moveMode} onMove={onMove} onActivate={code=>meRef.current?.cast(code)} manualSkills/>;
+}
+
 // Fullscreen live arena canvas for the single selected enemy at 60fps.
-export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cameraMode,playable,meRef,keysRef,label,hint=DEFAULT_HINT,children}){
+export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cameraMode,showBladeHitboxes,playable,meRef,keysRef,label,hint=DEFAULT_HINT,touchOptions,children}){
   const wrapRef=useRef(null);
   const canvasRef=useRef(null);
+  const touchMove=useRef({x:0,y:0});
+  const onMove=useCallback((x,y)=>{touchMove.current={x,y};},[]);
+  const touchPlayable=useDetectedTouch()&&playable;
   useEffect(()=>{
     const wrap=wrapRef.current,canvas=canvasRef.current;
     if(!wrap||!canvas)return;
@@ -113,8 +136,8 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
     let width=640,height=420,dpr=Math.min(window.devicePixelRatio||1,2);
     const resize=()=>{
       const rect=wrap.getBoundingClientRect();
-      width=Math.max(240,Math.floor(rect.width));
-      height=Math.max(220,Math.floor(rect.height));
+      width=Math.floor(rect.width)||240;
+      height=Math.floor(rect.height)||220;
       dpr=Math.min(window.devicePixelRatio||1,2);
       canvas.width=Math.round(width*dpr);
       canvas.height=Math.round(height*dpr);
@@ -146,10 +169,11 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           me.hazardSlow=forces.slow;
           let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
           let dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
+          if(!dx&&!dy)({x:dx,y:dy}=touchMove.current);
           const len=Math.hypot(dx,dy);
           if(len){
             dx/=len;dy/=len;
-            const move=mod.movement*(me.skills.pursuitUntil>time?2:1)*(time<(me.skills.spellUntil.ghost||0)?SPELLS.find(s=>s.id==='ghost').movement:1)*forces.slow*(me.skillSpeed??1);
+            const move=Math.min(1,len)*mod.movement*(me.skills.pursuitUntil>time?2:1)*(time<(me.skills.spellUntil.ghost||0)?SPELLS.find(s=>s.id==='ghost').movement:1)*forces.slow*(me.skillSpeed??1);
             me.addSpeed(dx*dt*30*3.6*move,dy*dt*30*3.6*move);
             me.skills.facing={x:dx,y:dy};
           }
@@ -168,12 +192,12 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           for(const b of me.blades||[])me.swordPoses.push(b);
           if(me.swordPoses.length>400)me.swordPoses.splice(0,me.swordPoses.length-400);
           drawLabScene(ctx,entry.scene,{width,height},time,{
-            at:entry.at,zoom,reduced,enemies,player:me,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,
+            at:entry.at,zoom,reduced,enemies,player:me,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,showBladeHitboxes,
           });
         }else{
           const dummy=entry.dummyMotion.sample(time)[0]||entry.scene.dummy;
           drawLabScene(ctx,entry.scene,{width,height},time,{
-            at:entry.at,zoom,reduced,enemies,dummy,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,
+            at:entry.at,zoom,reduced,enemies,dummy,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,showBladeHitboxes,
           });
         }
       }else{
@@ -185,10 +209,11 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
       cancelAnimationFrame(frame);
       if(ro)ro.disconnect();else window.removeEventListener('resize',resize);
     };
-  },[type,tier,scenes,reduced,cameraMode,playable,meRef,keysRef]);
-  return <div className="lab-stage" ref={wrapRef}>
+  },[type,tier,scenes,reduced,cameraMode,showBladeHitboxes,playable,meRef,keysRef]);
+  return <div className={`lab-stage${touchPlayable?' lab-stage-touch':''}`} ref={wrapRef}>
     <canvas ref={canvasRef} className="lab-stage-canvas" aria-label={label||`${ENEMY_NAMES[type]||type} 실시간 전투`}/>
-    {playable&&hint&&<div className="lab-controls-hint">{hint}</div>}
+    {touchPlayable?<LabTouchControls key={type} meRef={meRef} onMove={onMove}/>:playable&&hint&&<div className="lab-controls-hint">{hint}</div>}
+    {touchPlayable&&touchOptions&&<div className="codex-stage-panels">{touchOptions}</div>}
     {children}
   </div>;
 });

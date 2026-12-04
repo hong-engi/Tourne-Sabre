@@ -140,17 +140,18 @@
       if(f.t!=='hit'){drawAux(ctx,f,t,P,me,reduce);return;}
       const st=start+flightMs(f),live=liveMs(f);
       const flying=f.flight&&t>=start&&t<st;
-      const warn=t>=0&&t<start&&(f.warn||start>=300);const on=t>=st&&t<st+live;
+      const warn=t>=0&&t<start&&(f.warn||start>=300||f.tag==='scarEcho');const on=t>=st&&t<st+live;
       if(!warn&&!flying&&!on)return;
       const fade=on?1-Math.min(1,(t-st)/live)*.7:.5;
       const sinceHit=f.flight&&f.every?(t-st)%f.every:t-st;
       if(on&&sinceHit<200)flash=Math.max(flash,1-sinceHit/200);
       if((on&&f.status&&f.status.slow)||(f.status&&f.status.root))slow=slow||on;
+      if(f.scarId!=null&&f.tag!=='scarEcho')return;
       const col=f.status&&(f.status.slow||f.status.root)&&!f.power?'120,200,255':f.status&&f.status.burn?'255,140,60':f.status&&f.status.bleed?'230,60,80':'255,235,170';
       ctx.save();const flight=f.flight?Math.min(f.flight.range,Math.max(0,t-start)/1000*f.flight.speed):0;const pcx=P(c.x,c.y-flight),cx=pcx[0],cy=pcx[1];ctx.translate(cx,cy);
       ctx.save();ctx.scale(SC,SC);
       if(f.centered&&f.len){const a=-Math.PI/2+(f.angle||0);ctx.translate(-Math.cos(a)*f.len/2,-Math.sin(a)*f.len/2);}
-      const rendered=zoneFx.draw(ctx,{skill:item.id==='xQ01'?'reverse':item.previewSkill||item.id,
+      const rendered=zoneFx.draw(ctx,{id:f.scarId,skill:item.id==='xQ01'?'reverse':item.previewSkill||item.id,
         tag:f.tag,kind:f.shape,angle:-Math.PI/2+(f.angle||0),r:f.r,length:f.len,width:f.w,spread:f.spread,
         age:t,armIn:(flying?start:st)-t,left:st+live-t,every:f.every,ticks:f.ticks,warn:f.warn,red:!!f.red,echo:f.echo,echoLead:f.echoLead!==false,castX:0,castY:0},{reduced:reduce,tint:'120,230,220'});
       ctx.restore();if(rendered){ctx.restore();return;}
