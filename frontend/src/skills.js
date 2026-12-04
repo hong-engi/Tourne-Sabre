@@ -97,6 +97,13 @@ export function boomerangOut(player,now) {
   const b=player.skills&&player.skills.boomerang;
   return !!b&&(!!b.pp||now<b.start+boomerangMs(modifiers(player.augments)));
 }
+// 찌르기·부메랑·역회전은 같은 검 하나를 움직이므로, 겹쳐 쓰면 서로의 검 동작을 덮어쓴다.
+const SWORD_ACTIVES=['thrust','boomerang','reverse'];
+function swordBusy(player,id,now) {
+  if (!SWORD_ACTIVES.includes(id)) return false;
+  const until=(player.skills&&player.skills.until)||{};
+  return SWORD_ACTIVES.some(o=>o!==id&&(now<(until[o]||0)||(o==='boomerang'&&boomerangOut(player,now))));
+}
 // 곡선 돌진: the dash direction follows the move input, within maxDeg of the first heading.
 function curveDashStep(d,facing,dt) {
   const v=V.curveDash,lim=v.maxDeg*Math.PI/180;
@@ -615,8 +622,7 @@ function activateSkill(player,code,now) {
     return id;
   }
   recharge(player,now);
-  // The reverse slash needs the sword in hand: no 역회전 while the boomerang flies.
-  if (id==='reverse' && boomerangOut(player,now)) return false;
+  if (swordBusy(player,id,now)) return false;
   const dashStock=id==='dash'&&mod.own.dashCharge&&!player.noCooldown?dashCharges(player,now):null;
   if (dashStock) s.cooldowns.dash=dashStock.left>0?0:dashStock.next;
   let lastCharge=false;
@@ -1465,7 +1471,7 @@ export function skillSnapshot(player,now) {
     return {code:slot.code,key:slot.key,id:spec.id,name:spec.name,description:(patched||spec).description,icon:spec.id,cooldown,duration,remaining,rechargeRemaining,activeRemaining,active,
       state:active?'active':remaining>0?'cooldown':'ready',
       charges:ch?ch.charges:undefined,maxCharges:ch?ch.maxCharges:mod.thrustCharges,
-      ...((skillLocked||(spec.id==='reverse'&&!active&&boomerangOut(player,now))||((mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===spec.id)||disarmedSkillOf(player.augments,player.loadout)===spec.id))?{locked:true}:{})};
+      ...((skillLocked||(!active&&swordBusy(player,spec.id,now))||((mod.own.singleFocus&&(player.focusedSkill||lostSkillOf(player.augments,player.loadout))===spec.id)||disarmedSkillOf(player.augments,player.loadout)===spec.id))?{locked:true}:{})};
   });
   const spells=SPELL_KEYS.map(slot=>{
     const spell=spellFor(player,slot.code);
