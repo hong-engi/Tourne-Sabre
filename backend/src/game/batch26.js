@@ -176,8 +176,10 @@ const methods={
     if (own.rootedTop&&p.skillState&&p.skillState.rootedTop===true&&Number.isFinite(p.sw_angle)&&now>=(sk.icd.rootedTop||0)) {
       const v=V.rootedTop,reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0)/2;
       sk.icd.rootedTop=now+v.everyMs;
-      put(this,id,'gravityFlip',p.x-Math.sin(p.sw_angle)*reach,p.y-Math.cos(p.sw_angle)*reach,now,0,
-        {r:Math.round(SWORD_LEN*mod.length*v.rangeScale),pull:v.pull,tag:'pull',until:now+v.everyMs+250});
+      const tx=p.x-Math.sin(p.sw_angle)*reach,ty=p.y-Math.cos(p.sw_angle)*reach,r=Math.round(SWORD_LEN*mod.length*v.rangeScale),until=now+v.everyMs+250;
+      let z=sk.rootedTopZone;
+      if (z&&this.zones.includes(z)&&now<z.until) {z.x=tx;z.y=ty;z.r=r;z.until=until;z.ticksLeft=1;z.nextAt=now;z.hitIds=new Set();}
+      else sk.rootedTopZone=put(this,id,'gravityFlip',tx,ty,now,0,{r,pull:v.pull,tag:'pull',until});
     }
     if (own.parryPayback&&sk.parrySaved>0&&!sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)) {
       const v=V.parryPayback,base=this.skillBase(p,mod,sk,now),saved=sk.parrySaved;

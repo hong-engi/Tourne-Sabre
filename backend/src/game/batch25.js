@@ -14,6 +14,11 @@ function put(A,owner,skill,x,y,now,base,extra){
   if (A.zones.length>400) A.zones.splice(0,A.zones.length-400);
   return z;
 }
+// The landed saw keeps its id and spin so the client sees one saw roll on instead of a fresh one popping in.
+function roll(z,now,extra){
+  Object.assign(z,{flight:null,skipIds:null,hitIds:new Set(),nextAt:now,armAt:Math.min(z.armAt??now,now),aug:true},extra);
+  return z;
+}
 
 const methods={
   // 유도 바늘 / 바늘비 집중: every needle picks its target when it fires, keeping its own fan offset.
@@ -150,7 +155,7 @@ const methods={
     const own=modifiers(owner.augments).own;
     if (own.sawRoll) {
       const v=V.sawRoll;
-      put(this,z.owner,'sawThrow',z.x,z.y,now,z.base,{tag:'sawRoll',r:z.r,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,drift:v.speed,dirX:z.dirX,dirY:z.dirY,status:z.status});
+      roll(z,now,{tag:'sawRoll',every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,drift:v.speed});
     }
     const gap=near(z,owner);
     if (own.sawReturn&&gap>1) {
@@ -159,7 +164,7 @@ const methods={
     }
     if (own.sawRecallSlide&&gap>1) {
       const v=V.sawRecallSlide;
-      put(this,z.owner,'sawThrow',z.x,z.y,now,z.base,{tag:'sawRecall',r:z.r,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,drift:gap/(v.durationMs/1000),dirX:(owner.x-z.x)/gap,dirY:(owner.y-z.y)/gap,status:z.status});
+      roll(z,now,{tag:'sawRecall',every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,drift:gap/(v.durationMs/1000),dirX:(owner.x-z.x)/gap,dirY:(owner.y-z.y)/gap});
     }
   },
   // 튕기는 톱날: a flying saw turns toward a nearby enemy instead of landing. True when it did.

@@ -1259,7 +1259,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     if(raw.impactAge!=null)z.impactAge=raw.impactAge+elapsed;
     if(z.left<0)continue;
     if(z.skill==='aoeAbsorb')continue;
-    if(z.renderOnly&&z.moving){z.x+=(z.vx||0)*elapsed;z.y+=(z.vy||0)*elapsed;}
+    if(z.vx||z.vy){const ahead=Math.min(elapsed,150,z.moveLeft!=null?Math.max(0,z.moveLeft):150);z.x+=(z.vx||0)*ahead;z.y+=(z.vy||0)*ahead;}
     if(z.follow){
       // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
       // drawn, not the server's last snapshot: the local hero is the
@@ -1400,7 +1400,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   for(const d of sz.decoys||[]){
     const left=d.left-elapsed;
     if(left<0)continue;
-    const [x,y]=screen(d.x,d.y);
+    const [x,y]=screen(d.x+(d.vx||0)*Math.min(elapsed,150),d.y+(d.vy||0)*Math.min(elapsed,150));
     const fade=Math.min(1,left/220),prog=d.hpmax?Math.max(0,Math.min(1,(d.hp||0)/d.hpmax)):Math.max(0,Math.min(1,left/2500));
     const jitter=reduced?0:(Math.sin(time/55)*1.4);
     ctx.save();ctx.translate(x+jitter,y);ctx.globalAlpha*=.82*fade;
@@ -1458,6 +1458,7 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     if(c.x==null)continue;
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
     ctx.save();ctx.translate(x,y);
+    if(w.vx||w.vy){const ahead=Math.min(elapsed,w.left);wx+=(w.vx||0)*ahead;wy+=(w.vy||0)*ahead;}
     if(kind==='clone'){
       const age=Number.isFinite(c.born)?Math.max(0,time-c.born):500;
       const dur=c.duration||2000;

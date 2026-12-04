@@ -161,10 +161,8 @@ const methods={
   batch27SawPickup(z,owner,now){
     const v=V.sawPickup,st=this.attackState.get(z.owner),sk=st&&st.sk,h=(sk&&sk.heading)||{x:z.dirX,y:z.dirY};
     const len=Math.hypot(h.x,h.y)||1;
-    const thrown=Object.assign({},z,{id:`z-${++this.sequence}`,x:owner.x,y:owner.y,dirX:h.x/len,dirY:h.y/len,flight:Object.assign({},z.flight,{traveled:0}),landed:false,rethrown:true,
-      power:z.power*(1+v.damage),hitIds:new Set(),born:now,armAt:now,nextAt:now,ticksLeft:z.saw0?z.saw0.ticks:z.ticksLeft,until:now+(z.saw0?z.saw0.life:3000),skipIds:null,bounced:0});
-    z.landed=false;z.flight=null;z.ticksLeft=0;z.until=now;
-    this.zones.push(thrown);
+    Object.assign(z,{x:owner.x,y:owner.y,dirX:h.x/len,dirY:h.y/len,flight:Object.assign({},z.flight,{traveled:0}),landed:false,rethrown:true,
+      power:z.power*(1+v.damage),hitIds:new Set(),armAt:now,nextAt:now,ticksLeft:z.saw0?z.saw0.ticks:z.ticksLeft,until:now+(z.saw0?z.saw0.life:3000),skipIds:null,bounced:0});
   },
   // 인형 포탑 전환: a broken decoy leaves a short-lived sword turret.
   batch27DecoyTurret(d,owner,mod,now){
