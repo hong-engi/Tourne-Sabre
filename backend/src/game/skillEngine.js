@@ -542,8 +542,12 @@ const methods={
       add({look:'gale',shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length*g.radiusScale),delay:at+turnMs,every:g.tickMs,ticks:g.ticks,power:g.power,tag:'gale'});
     }
     if (own.reverseWindBlade&&V.reverseWindBlade) {
-      const w=V.reverseWindBlade,seen=new Set();
-      for (let i=0;i<4;i++) this.addZone(ctx,'reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:w.len,w:w.width,angle:i*Math.PI/2,delay:at,power:w.power,once:true,tag:'windBlade'},{hitIds:seen});
+      const w=V.reverseWindBlade;
+      const o=this.playerInfo.get(ctx.id)||ctx.player;
+      for (const b of this.windBladeTimes(ctx,at,v.turns,v.spinMs)) {
+        const z=this.addZone(ctx,'reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:w.len,w:w.width,angle:b.angle,delay:b.delay,power:w.power,once:true,tag:'windBlade'},{hitIds:b.seen});
+        if (z) this.windBladeTip(z,o,z.x,z.y);
+      }
     }
     if (own.cycloneTail) {
       const c=V.cycloneTail;
@@ -1053,7 +1057,12 @@ const methods={
     }
     if (own.selfDestruct) this.selfDestruct(player,id,sk,mod,now);
     if (own.manaLoop) this.shaveCooldowns(ctx,V.manaLoop.refundMs);
-    if (spellId==='ignite'&&own.emberBloom) this.demoBlast(this.addZone(ctx,'emberBloom',{look:'emberBloom',shape:'circle',at:'self',r:V.emberBloom.radius,power:V.emberBloom.power,status:{burn:[V.emberBloom.burn,V.emberBloom.burnMs]},tag:'ember'}),now);
+    if (spellId==='ignite'&&own.emberBloom) {
+      const v=V.emberBloom;
+      // A fixed fire field where ignite was cast; it ticks every 0.5 s for 3 s.
+      this.demoBlast(this.addZone(ctx,'emberBloom',{look:'emberField',shape:'circle',at:'self',r:v.radius,power:v.power,ticks:v.ticks,every:v.every,last:v.durationMs,
+        status:{burn:[v.burn,v.burnMs]},tag:'ember'}),now);
+    }
     if (spellId==='ignite'&&own.comboIgniteFuel&&sk.bloodFuelUntil>now) this.comboIgniteFuel(ctx);
     if (own.skillCopy) this.copyLast(player,state,mod,sk,now);
     this.batch27Spell(ctx,spellId,true);
@@ -1395,7 +1404,7 @@ const methods={
           ? cand.sort((a,b)=>(b.tier==='boss'?3:b.tier==='elite'?2:1)-(a.tier==='boss'?3:a.tier==='elite'?2:1)||(b.hpmax||b.hp||0)-(a.hpmax||a.hp||0)||Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]
           : cand.sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
         if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x)+(z.aimOff||0);
-      } else if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
+      } else if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;if (z.bladeTip) this.windBladeTip(z,owner,owner.x,owner.y);}
       let stepEvery=z.every||0;
       if (stepEvery>0&&owner&&isSummonZone(z)) {
         const zMod=modifiers(owner.augments),zSt=this.attackState.get(z.owner),zSk=zSt&&zSt.sk;

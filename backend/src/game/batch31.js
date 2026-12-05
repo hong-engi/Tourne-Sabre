@@ -14,6 +14,27 @@ const lineHasEnemy=(arena,p,dx,dy,len,w)=>arena.enemies.some(e=>{
 });
 
 const methods={
+  // 사방 검풍: one blade each quarter turn of every spin, along the sabre's angle at that moment.
+  // A sabre at sw_angle a points along (-sin a,-cos a), i.e. world angle -PI/2-a.
+  // Angles are relative to the cast facing, as addZone expects. Blades of one turn share a hit set.
+  windBladeTimes(ctx,base,turns,turnMs){
+    const b=ctx.burst||{},rev=def('reverse');
+    const ms=turnMs>0?turnMs:Number.isFinite(b.reverseDur)&&b.reverseDur>0?b.reverseDur:rev.duration;
+    const n=turns>0?turns:this.reverseTurnCount(ctx.mod.own,b);
+    const face=Math.atan2(ctx.dy,ctx.dx),dir=b.spinDirection<0?-1:1;
+    const a0=Number.isFinite(b.bladeAngle)?b.bladeAngle:-Math.PI/2-face;
+    const out=[];
+    for (let t=0;t<n;t++) {
+      const seen=new Set();
+      for (let i=0;i<4;i++) out.push({delay:base+Math.round(ms*(t+i/4)),angle:-Math.PI/2-(a0+dir*i*Math.PI/2)-face,seen});
+    }
+    return out;
+  },
+  // Move a wind blade so it starts at the sabre tip of `o` (a player row with its live blade pose).
+  windBladeTip(z,o,x,y){
+    const reach=(o.r||25)+(Number.isFinite(o.sw_r)?o.sw_r:15+55)+(Number.isFinite(o.sw_h)?o.sw_h:110)/2;
+    z.x=x+Math.cos(z.angle)*reach;z.y=y+Math.sin(z.angle)*reach;
+  },
   batch31Cast(ctx,skill){
     const {mod,sk,now,id,player}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
@@ -51,13 +72,14 @@ const methods={
       }
     }
     if (skill==='reverse'&&own.reverseWindBlade) {
-      const v=V.reverseWindBlade,seen=new Set();
+      const v=V.reverseWindBlade;
       const tutorial=player.tutorial&&!player.tutorialFinished;
       let emitted=0;
-      for (let i=0;i<4;i++) {
-        if(add('reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI/2,power:v.power,once:true,tag:'windBlade'},{hitIds:seen}))emitted++;
+      for (const b of this.windBladeTimes(ctx,0)) {
+        const z=add('reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:v.len,w:v.width,angle:b.angle,delay:b.delay,power:v.power,once:true,tag:'windBlade'},{hitIds:b.seen});
+        if (z) {emitted++;z.bladeTip=true;if (b.delay) z.followOwner=true;else this.windBladeTip(z,this.playerInfo.get(id)||player,z.x,z.y);}
       }
-      if(emitted===4&&tutorial)player.tutorialWindStep=own.merryGoRound?5:4;
+      if(emitted>=4&&tutorial)player.tutorialWindStep=own.merryGoRound?5:4;
     }
     if (skill==='reverse'&&own.reverseRebound) {
       sk.rebound31=new Set();

@@ -293,6 +293,27 @@
         arc(ctx,reach*.95,-half,half,'rgba(255,180,95,.85)',2.5);
   }
 
+  function emberFieldCircle(q){
+    const ctx=q.ctx,z=q.z,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced;
+    // Opening burst, then a burning floor that fades out over its last 300 ms.
+    if(t.active<360)ringBurstDraw(q,{art:'emberBloom',rayW:4});
+    const fade=Number.isFinite(z.left)?clamp(z.left/300):1;
+    ctx.save();ctx.globalAlpha*=fade;
+    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(255,104,40,.16)';ctx.fill();
+    arc(ctx,r,0,TAU,ink(.6),2);arc(ctx,r*.88,0,TAU,ink(.22),1);
+    const count=reduced?6:16;
+    for(let i=0;i<count;i++){
+      const a=i*2.39996,d=r*Math.sqrt((i+.5)/count)*.9;
+      const phase=reduced?.5:((t.active+i*97)%700)/700;
+      const x=Math.cos(a)*d,y=Math.sin(a)*d-phase*20,size=5-phase*3;
+      ctx.save();ctx.globalAlpha*=Math.sin(Math.PI*phase);
+      ctx.fillStyle=i%3?'rgba(255,150,60,.9)':'rgba(255,224,130,.95)';
+      ctx.fillRect(Math.round(x-size/2),Math.round(y-size/2),Math.ceil(size),Math.ceil(size));
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function ringBurstDraw(q,o){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;o=o||{};
       // Arrival bursts, execution, embers, well detonation and general blast rings.
@@ -1180,6 +1201,41 @@
     }
     return true;
   }
+  // 검풍 트레일: a tapered ribbon that thickens toward the head and ripples like moving air,
+  // with a brighter core strand and a few wisps peeling off behind the head.
+  function windTrail(ctx,distance,width,age,reduced){
+    const span=Math.min(distance,Math.max(90,distance*.85)),tail=distance-span;
+    if(span<4)return;
+    const n=16,half=width*.24,phase=reduced?0:age/55;
+    const ribbon=(scale,wave)=>{
+      const top=[],bottom=[];
+      for(let i=0;i<=n;i++){
+        const t=i/n,x=tail+span*t;
+        const w=half*scale*Math.pow(t,.8)*(1+(reduced?0:.22*Math.sin(t*9-phase)));
+        const c=reduced?0:half*wave*Math.sin(t*7-phase*1.3)*(1-t*.6);
+        top.push([x,c-w]);bottom.push([x,c+w]);
+      }
+      ctx.beginPath();ctx.moveTo(top[0][0],top[0][1]);
+      for(let i=1;i<=n;i++)ctx.lineTo(top[i][0],top[i][1]);
+      for(let i=n;i>=0;i--)ctx.lineTo(bottom[i][0],bottom[i][1]);
+      ctx.closePath();
+    };
+    const fade=(a0,a1,rgb)=>{
+      const g=ctx.createLinearGradient(tail,0,distance,0);
+      g.addColorStop(0,`rgba(${rgb},${a0})`);g.addColorStop(1,`rgba(${rgb},${a1})`);
+      return g;
+    };
+    ctx.fillStyle=fade(0,.42,'166,240,235');ribbon(1,.4);ctx.fill();
+    ctx.fillStyle=fade(0,.75,'232,252,255');ribbon(.38,.55);ctx.fill();
+    if(reduced)return;
+    for(let k=1;k<=3;k++){
+      const life=(age/40+k*.37)%1,x=distance-span*(.18+.22*k)*(.6+life*.4);
+      const y=(k%2?1:-1)*half*(.7+life*1.4),r=half*.32*(1-life);
+      if(r<=.5||x<tail)continue;
+      ctx.fillStyle=`rgba(214,250,255,${.5*(1-life)})`;
+      ctx.beginPath();ctx.ellipse(x,y,r*1.8,r,0,0,TAU);ctx.fill();
+    }
+  }
   function windBladeRaw(q){
     const ctx=q.ctx,z=q.z;
     if(z.armIn>0)return true;
@@ -1187,7 +1243,7 @@
     const distance=length*(q.reduced?1:Math.min(1,.25+age/160));
     ctx.save();ctx.rotate(z.angle||0);
     ctx.globalAlpha*=Math.min(1,z.left/100);
-    ctx.fillStyle='#a6f0eb65';ctx.fillRect(0,-2,distance,4);
+    windTrail(ctx,distance,width,age,q.reduced);
     q.paintFx?.(ctx,'windWispAnimation',distance,0,width*1.6,age,{reduced:q.reduced});
     ctx.restore();
     return true;
@@ -1758,6 +1814,7 @@
   def('bombCourier',{tint:ORANGE,draw:circleOnly(function(q){meteorCircle(q,true);})});
   def('rainbowKing',{draw:circleOnly(function(q){ringBurstDraw(q,{rainbow:true});})});
   def('emberBloom',{tint:ORANGE,draw:circleOnly(function(q){ringBurstDraw(q,{art:'emberBloom',rayW:4});})});
+  def('emberField',{tint:ORANGE,draw:circleOnly(emberFieldCircle)});
   def('execCircle',{warnExtra:execCircleWarnExtra,draw:circleOnly(function(q){ringBurstDraw(q,{art:'executionCross',cross:true});})});
 
   def('xpBomb anvilDrop synFateDice casinoRoyale jackpotOverdrive risingFervor scratchTicket',{tint:GOLD,draw:generic});
