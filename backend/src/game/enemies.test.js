@@ -50,7 +50,6 @@ test('weapon attacks apply cooldown, drop XP orb once, and remove dead enemies',
 test('body contact triggers once until separation, then immediately damages and knocks back again',()=>{
   const arena=new EnemyArena(()=>0);const p=player();const e=arena.spawn(p,'stalker');
   e.x=30;e.y=0;
-  assert.ok(arena.tryHit(String(p._id),e.id,950));
   assert.equal(arena.resolveContacts([p],1000).length,1);
   assert.equal(arena.resolveContacts([p],1050).length,0);
   e.x=100;
@@ -115,12 +114,19 @@ test('body contact never moves the player server-side and monsters do not damage
   assert.ok(events.some(event=>event.source==='spinner:contact'));
   assert.ok(arena.playerCorrections.every(c=>c.dx===0&&c.dy===0));
 });
-test('enemy attacks respect the global and per-source hit windows',()=>{
-  const arena=new EnemyArena(()=>0);
-  assert.ok(arena.tryHit('human','a',1000));
-  assert.equal(arena.tryHit('human','b',1800),false);
-  assert.equal(arena.tryHit('human','a',2000),false);
-  assert.ok(arena.tryHit('human','b',2000));
+test('enemy shots from the same or different sources can all hit together',()=>{
+  const arena=new EnemyArena(()=>0),p=player();
+  const core={id:'masker',type:'masker'},decoy={id:'decoy',type:'decoy'};
+  const fire=(source,damage)=>arena.addShot(source,{kind:'mud',x:p.x,y:p.y,vx:0,vy:0,r:9,damage});
+  fire(core,11);
+  fire(core,12);
+  fire(decoy,13);
+  assert.deepEqual(arena.stepProjectiles([p],1000,.05).map(event=>event.amount),[11,12,13]);
+  fire(core,14);
+  assert.deepEqual(arena.stepProjectiles([p],1050,.05).map(event=>event.amount),[14]);
+  arena.invulnerableUntil.set(String(p._id),1200);
+  fire(decoy,15);
+  assert.equal(arena.stepProjectiles([p],1100,.05).length,0);
 });
 test('a fast blade that passed an enemy between attack requests still hits it',()=>{
   const arena=new EnemyArena(()=>0),p=player();const e=arena.spawn(p,'charger');

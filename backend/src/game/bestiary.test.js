@@ -169,7 +169,7 @@ test('enemy types define finite positive health and collision radius',()=>{
 test('distinct traps each apply damage during the same frame',()=>{
   const a=quiet(),p=player();
   const source=a.spawn(p,'brood',1000,{x:200,y:0});
-  const trap={kind:'circle',x:p.x,y:p.y,r:40,armAt:1000,until:3000,damage:14,once:true,trap:true,noIframes:true};
+  const trap={kind:'circle',x:p.x,y:p.y,r:40,armAt:1000,until:3000,damage:14,once:true,trap:true};
   a.addHazard(source,trap);
   a.addHazard(source,trap);
   assert.equal(a.step([p],1050).filter(d=>d.amount===trap.damage).length,2);
@@ -190,7 +190,7 @@ test('leech is invulnerable while lunging and hits even if player moves away; si
   const shot=a.addShot(s,{kind:'sickle',x:0,y:0,vx:-200,vy:0,r:11,damage:13,until:5000,pierce:true});
   assert.equal(a.step([p],2050).filter(d=>d.source==='sickler').length,1);
   shot.returning=true;shot.hitIds=[];shot.x=0;shot.y=0;
-  assert.equal(a.step([p],3000).filter(d=>d.source==='sickler').length,1,'returning boomerang deals second hit within SOURCE_IFRAMES');
+  assert.equal(a.step([p],3000).filter(d=>d.source==='sickler').length,1,'returning boomerang can hit the same player again');
 });
 
 test('a balloon shield absorbs a hit without also damaging its owner',()=>{

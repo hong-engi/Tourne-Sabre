@@ -8,7 +8,6 @@ const {arenaExtents,clampArenaPoint,limitArenaVelocity,firstCircleHit,playerHurt
 const {bossArenaProfile}=require('./bossArenas');
 const {orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword}=require('../../../frontend/src/enemyWeaponGeometry');
 const {preparePlayerAttackWeapon,playerWeaponTouches,playerWeaponContact}=require('../../../frontend/src/playerWeaponGeometry');
-const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
 const ATTACK_KNOCKBACK=260;
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
 const REHIT_MS=900;
@@ -440,8 +439,7 @@ class EnemyArena {
     this.startedAt = null;
     this.lastAttack = new Map();
     this.invulnerableUntil = new Map();
-    this.hitImmunityUntil = new Map();
-    this.sourceImmunity = new Map();
+    this.bladeContacts = new Set();
     this.rewards = new Map();
     this.dealtBy = new Map();
     this.attackState = new Map();
@@ -1244,7 +1242,7 @@ class EnemyArena {
     const damage=[],blast={sourceType:e.type,vfx,variantPower:e.power};
     for (const p of players) {
       const id=String(p._id);
-      if (circleTouchesBox(e.x,e.y,BOMB_RADIUS,playerHurtbox(p.x,p.y,p.r||25))&&this.tryHit(id,e.id,now)) {
+      if (circleTouchesBox(e.x,e.y,BOMB_RADIUS,playerHurtbox(p.x,p.y,p.r||25))&&this.canReceiveHit(id,now)) {
         damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:BOMB_RADIUS},
           knockback:this.attackKnockback(p.x-e.x,p.y-e.y)});
         this.markRevenge(id,e.id,now,blast,p);
@@ -1485,14 +1483,13 @@ class EnemyArena {
     const alive = new Set(players.map(p => String(p._id)));
     for (const id of this.lastAttack.keys()) if (!alive.has(id)) {this.lastAttack.delete(id);this.attackState.delete(id);}
     for (const id of this.invulnerableUntil.keys()) if (!alive.has(id)) this.invulnerableUntil.delete(id);
-    for (const [id,until] of this.hitImmunityUntil) if (until<=now || !alive.has(id)) this.hitImmunityUntil.delete(id);
     for (const id of this.rewards.keys()) if (!living.some(p=>String(p._id)===id)) this.rewards.delete(id);
     for (const id of this.dealtBy.keys()) if (!alive.has(id)) this.dealtBy.delete(id);
     for (const id of this.playerInfo.keys()) if (!living.some(p=>String(p._id)===id)) this.playerInfo.delete(id);
-    for (const [key,until] of this.sourceImmunity) if (until<=now || !alive.has(key.split('|')[0])) this.sourceImmunity.delete(key);
     if (!living.length) {
       this.enemies = [];this.projectiles=[];this.blasts=[];this.hazards=[];this.zones=[];this.walls=[];this.decoys=[];this.orbs=[];
       this.clearTamedVariants();
+      this.bladeContacts.clear();
       this.posHistory=[];
       this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
@@ -2010,6 +2007,7 @@ class EnemyArena {
     this.enemies=this.enemies.filter(e=>e.hp>0);
     damage.push(...this.resolveContacts(players,now));
     this.recordPoses(now);
+    const bladeContacts=new Set();
     for(const target of [...players,...this.tamedVariantTargets(now)]){
       const id=String(target._id),view=target.enemyView;
       const synced=view&&view.t>=now-REWIND_MS&&view.t<=now;
@@ -2023,17 +2021,24 @@ class EnemyArena {
         const mainHit=touchesBlade(orbitalBladePose(e.type,seen,sword));
         const backHit=sword.dual&&touchesBlade(orbitalBladePose(e.type,seen,sword,Math.PI));
         if(!(mainHit||backHit))continue;
-        const amount=e.type==='spinner'?e.contact:(mainHit&&sword.damage?sword.damage:22)*(e.power||1);
+        const mainKey=`${id}|${e.id}|main`,backKey=`${id}|${e.id}|back`;
+        if(mainHit)bladeContacts.add(mainKey);
+        if(backHit)bladeContacts.add(backKey);
+        const newMain=mainHit&&!this.bladeContacts.has(mainKey);
+        const newBack=backHit&&!this.bladeContacts.has(backKey);
+        if(!(newMain||newBack))continue;
+        const amount=e.type==='spinner'?e.contact:(newMain&&sword.damage?sword.damage:22)*(e.power||1);
         if (target.tamed) {
-          this.damageTamedVariant(target,this.outgoing(e,amount,now),now,{id:e.id,timeMs:SOURCE_IFRAMES,x:e.x,y:e.y});
+          this.damageTamedVariant(target,this.outgoing(e,amount,now),now,{x:e.x,y:e.y});
           continue;
         }
-        if(!this.tryHit(id,e.id,now))continue;
+        if(!this.canReceiveHit(id,now))continue;
         damage.push({id,amount:this.outgoing(e,amount,now),source:`${e.type}:blade`,
           knockback:this.attackKnockback(playerPose.x-seen.x,playerPose.y-seen.y)});
         this.markRevenge(id,e.id,now,null,target);
       }
     }
+    this.bladeContacts=bladeContacts;
     const incoming=this.shapeIncoming(players,damage,now);
     for (const hit of incoming) {
       if (!hit.knockback||!(hit.amount>0)) continue;
@@ -2167,7 +2172,7 @@ class EnemyArena {
           const active=this.hazards.filter(h=>h.sourceId===src.id&&h.art===l.art&&h.until>now);
           if (active.length>=l.maxTraps) active[0].until=0;
         }
-        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,tick:l.tick,tickMs:l.tickMs,trap:l.trap,root:l.root,noIframes:l.noIframes,effect:l.effect,force:l.force,frost:l.frost,art:l.art,hitSlow:l.hitSlow});
+        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,tick:l.tick,tickMs:l.tickMs,trap:l.trap,root:l.root,effect:l.effect,force:l.force,frost:l.frost,art:l.art,hitSlow:l.hitSlow});
         s.until=0;continue;
       }
       if (s.owner==='enemy') {
@@ -2192,8 +2197,7 @@ class EnemyArena {
           if (!hit) continue;
           const id=String(p._id);
           if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
-          const hitKey=s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.kind==='wheel'?`${s.sourceId}:wheel:${s.rollsLeft||0}`:s.sourceId;
-          if (this.tryHit(id,hitKey,now,s.kind==='sickle'&&s.returning)) {
+          if (this.canReceiveHit(id,now)) {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot',
               knockback:this.attackKnockback(s.vx,s.vy)||this.attackKnockback(p.x-s.x,p.y-s.y)});
             this.markRevenge(id,s.sourceId,now,s,p);
@@ -2562,17 +2566,6 @@ class EnemyArena {
       return this.seenPose(enemy,view.t)||null;
     });
     this.updateBossRing(now);
-    const segments=this.enemies.filter(e=>e.type==='segment'&&e.hp>0&&e.contact>0&&this.byId(e.parentId)?.type==='centipede');
-    if(segments.length)for(const player of players){
-      if(player.hp<=0||player.skillState?.ghost)continue;
-      const id=String(player._id);
-      const box=playerHurtbox(player.x,player.y,player.r||25);
-      const segment=segments.find(e=>circleTouchesBox(e.x,e.y,e.r,box));
-      if(!segment||result.events.some(event=>event.id===id&&event.sourceId===segment.parentId))continue;
-      if(!this.tryHit(id,`${segment.parentId}:segments`,now))continue;
-      const dx=segment.x-player.x,dy=segment.y-player.y,d=Math.hypot(dx,dy)||1;
-      result.events.push({id,sourceId:segment.id,amount:segment.contact,nx:dx/d,ny:dy/d});
-    }
     this.playerCorrections.push(...result.corrections);
     this.batch26Pin(result.corrections,now);
     const damage=[];
@@ -2637,17 +2630,10 @@ class EnemyArena {
     this.enemies=this.enemies.filter(e=>e.hp>0);
     return damage;
   }
-  tryHit(playerId,sourceId,now,bypassGlobal=false){
-    const key=`${playerId}|${sourceId}`;
+  canReceiveHit(playerId,now){
     const sk=this.attackState.get(playerId)?.sk;
-    if(sk?.parry&&now<sk.parry.until&&!(now<(sk.dashInvulnerableUntil||0))){
-      if(now<(this.sourceImmunity.get(key)||0))return false;
-      this.sourceImmunity.set(key,now+SOURCE_IFRAMES);return true;
-    }
-    const globalUntil=Math.max(this.invulnerableUntil.get(playerId)||0,this.hitImmunityUntil.get(playerId)||0);
-    if((!bypassGlobal&&now<globalUntil)||now<(this.sourceImmunity.get(key)||0))return false;
-    this.hitImmunityUntil.set(playerId,now+GLOBAL_IFRAMES);this.sourceImmunity.set(key,now+SOURCE_IFRAMES);
-    return true;
+    if(sk?.parry&&now<sk.parry.until&&!(now<(sk.dashInvulnerableUntil||0)))return true;
+    return now>=(this.invulnerableUntil.get(playerId)||0);
   }
   attack(player, now) {
     if (!player || player.hp<=0 || player.choosingAugment || (player.stealthUntil || 0) > now) return {hits:[],xp:0};

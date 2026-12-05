@@ -71,10 +71,12 @@ class CollisionWorld{
       if(enemy.source.type==='bomber'&&enemy.source.phase==='fuse')continue;
       const gap=contactGaps.get(player.id)||0;
       if(gap&&!isDashing(enemy))continue;
-      if(contactPairs.has(c.pair))continue;
-      contactPairs.add(c.pair);
+      // The centipede's connected body counts as one continuous contact.
+      const pair=enemy.type==='segment'&&enemy.source.parentId?[player.id,enemy.source.parentId].sort().join('|'):c.pair;
+      if(contactPairs.has(pair))continue;
+      contactPairs.add(pair);
       const chargeHits=this.chargeHits.get(enemy.source);
-      if(this.contactPairs.has(c.pair)||chargeHits?.has(player.id))continue;
+      if(this.contactPairs.has(pair)||chargeHits?.has(player.id))continue;
       const knock=contactKnockback({...enemy.source,mass:enemy.mass},nx,ny);
       const {charging,bashing,lunging,enragedGate,mass}=knock;
       if(charging)chargeHits?.add(player.id);

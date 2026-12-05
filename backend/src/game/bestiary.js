@@ -648,7 +648,7 @@ const AI={
       strike:()=>{for (const off of [-.32,0,.32]) {
         const a=e.facing+off;
         A.addShot(e,{kind:'seed',x:e.x,y:e.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:9,damage:dmg(A,e,14,c.now),until:c.now+1150,unblockable:true,
-          land:{kind:'circle',r:68,arm:0,last:6000,damage:dmg(A,e,14,c.now),once:false,tick:true,tickMs:1000,trap:true,noIframes:true,art:'seedTrap'}});
+          land:{kind:'circle',r:68,arm:0,last:6000,damage:dmg(A,e,14,c.now),once:false,tick:true,tickMs:1000,trap:true,art:'seedTrap'}});
       }}});
     if (e.phase==='hunt') {keepRange(e,c,360,90);aimAt(e,c);} else stop(e);
   },
@@ -795,7 +795,7 @@ const AI={
       for (const p of c.players) {
         const id=String(p._id);
         if (e.hitIds&&e.hitIds.includes(id)) continue;
-        if (circleTouchesBox(e.x,e.y,e.r,playerHurtbox(p.x,p.y,p.r||25))&&A.tryHit(id,e.id,c.now)) {
+        if (circleTouchesBox(e.x,e.y,e.r,playerHurtbox(p.x,p.y,p.r||25))&&A.canReceiveHit(id,c.now)) {
           e.hitIds.push(id);
           A.pendingPillarDamage=A.pendingPillarDamage||[];
           A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar',knockback:A.attackKnockback(e.slideVx,e.slideVy)});
