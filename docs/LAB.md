@@ -122,24 +122,25 @@ The 계수 fold in an opened skill/spell/augment lists numeric fields, numeric a
 | 증강 아이디어 | `AUGMENT_IDEAS.json` (`AUGMENT_IDEAS_FILE` overrides) | `[{id, source, group, name, effect, tier?, intent?, status?, feedback?, reviewed?, updatedAt?}]` (`intent`: 기획 의도, 카드와 상세 화면에 “노림수”로 표시). Opening a draft fullscreen saves `reviewed: true` and displays **✓ 열람 완료** on its card. `status` remains `review` (default) / `apply` / `hold`. Handling: [MEMO.md](MEMO.md) |
 | 증강 시너지 태그 | `LAB_SYNERGIES.json` (`LAB_SYNERGIES_FILE` overrides) | `{custom: [{id, name, description, color, createdAt, updatedAt?}], assign: {augmentId: [synergyId, ...]}}`; tag-only synergy groups & per-augment assignments edited in the 증강 tab |
 
-- **Enemy notes ready:** follow [.agents/skills/enemy-lab-workflow/SKILL.md](.agents/skills/enemy-lab-workflow/SKILL.md).
+- **Lab 메모 확인·수정:** `/lab-check`, `$lab-check`, 자연어 요청에는 [lab-check 스킬](../.agents/skills/lab-check/SKILL.md)을 따른다.
+- **Enemy notes ready:** follow [enemy-lab-workflow](../.agents/skills/enemy-lab-workflow/SKILL.md).
   - Apply every `todo` entry (and any `note` that clearly asks for a change) to `bestiary.js`/`enemies.js` and the art in `mapdraw.js`/`enemyArt.js`.
   - Update the tests and `ENEMIES.md`.
-  - 구현과 검증이 완료된 `done` 메모는 삭제한다. 이번 작업에서 완료한 메모도 남겨 두지 않고 삭제한다. 미완료·미검증 메모와 작업 중 사용자가 변경한 메모는 보존한다.
-  - `/lab-check`, `$lab-check`, 또는 일반적인 Lab 메모 확인·수정 요청은 완료 메모 정리까지 포함하며, 별도 확인 없이 수행한다. Follow [.agents/skills/lab-check/SKILL.md](.agents/skills/lab-check/SKILL.md).
-- **Skill feedback ready:** follow [.agents/skills/feedback-workflow/SKILL.md](.agents/skills/feedback-workflow/SKILL.md).
+- **Skill feedback ready:** follow [feedback-workflow](../.agents/skills/feedback-workflow/SKILL.md).
   - Apply each text. If it removes something, also remove the augments and combos that depend on it.
   - Update the tests and `AUGMENT.md`.
-- Preserve unresolved enemy memos and user edits made during the run. Verified completed `done` enemy memos must be deleted under the rule above. Skill/spell/augment feedback that was applied and verified is deleted from `tools/feedback/feedback.json` too ([MEMO.md](MEMO.md) “수정 후 삭제”); unresolved text stays verbatim.
-- **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically. Check it there before calling it done.
-- **New skill, spell or augment:** it appears in its tab automatically, but adding the item alone is not enough — complete all three before calling it done:
-  1. Reuse the in-game icon for skill and spell cards and configure the fullscreen training ground for `?lab&tab=skill|spell|augment&item=<id>`. Use `codexScenario.js` for trigger situations. Check the rendered UI only when requested.
+- 완료한 Lab 메모는 [수정 후 삭제](MEMO.md#수정-후-삭제) 기준에 따라 정리한다.
+
+## New content
+
+- **New enemy:** add it to `ENEMY_NAMES`/`ENEMY_SUMMARY` and `ENEMIES.md`. The 몬스터 tab lists every non-part type in `TYPES` automatically.
+- **New skill, spell or augment:** complete the following Lab registration steps:
+  1. 스킬·주문 목록은 게임 아이콘을 재사용한다. 증강 목록에는 개별 증강 아이콘을 넣지 않는다. `?lab&tab=skill|spell|augment&item=<id>`의 전체화면 훈련장에서 실제 전투 코드로 시연하고, 발동 조건은 `codexScenario.js`에 설정한다. 목록용 컷신은 추가하지 않는다.
   2. Put numbers in the item definition (`gameRules.js`/`skillBook.js`, `vals` for augments) rather than hard-coding them in the engine so Lab coefficient editing works.
   3. For augments, add the id to `TAGS` in `frontend/src/augmentGroups.js` (otherwise it displays as `미분류`), and add it in weak-to-strong order to `UPGRADES` if it is a tier of an existing augment.
   4. Follow [DESCRIPTION_STYLE.md](DESCRIPTION_STYLE.md) for player-facing descriptions.
 
 ## Verifying Lab changes
 
-- Run `CI=true npm test --prefix frontend -- --watchAll=false` and `npm test --prefix backend`.
-- Check changes on the dev server (`:3000`, `frontend-dev` in `.claude/launch.json`). The user uses the same server, so leave it running if it was already up.
+- [공통 검증 규칙](../AGENTS.md#코드-변경과-검증)에 따라 테스트와 화면 확인은 명시 요청 시에만 한다. 서버가 이미 떠 있다면 그대로 사용한다(`:3000`, `frontend-dev` in `.claude/launch.json`).
 - A hidden or background browser pane throttles `requestAnimationFrame`, so screenshots of the arena can be stale or black. In that case, check the data instead, for example the `/lab/codex/:id/step` responses (`skillZones`, `attackHits`, `attack`).

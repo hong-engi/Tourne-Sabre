@@ -57,7 +57,7 @@ Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from on
 
 ## 배포 절차 (`scripts/deploy.js`)
 
-배포는 항상 `node scripts/deploy.js`로 한다. `release`에 직접 푸시하지 않는다.
+배포 요청을 받으면 `node scripts/deploy.js`를 실행한다. `release`에 직접 푸시하지 않는다. 재배포는 진행 중인 서버 런을 초기화하며 대개 5~20분 걸리므로 백그라운드 실행을 권장한다. 점검이 실패하면 실패 내용을 알리고 원인을 수정한 뒤 다시 실행한다. 배포가 끝나면 내장 브라우저로 사이트를 열어 확인하고 배포된 커밋, 번들 이름, 확인 결과를 보고한다.
 
 | 명령 | 하는 일 |
 | --- | --- |

@@ -1,9 +1,10 @@
 # 문서 목록 (docs/)
 
-`AGENTS.md`에는 "언제 어떤 문서를 읽을지"만 남기고, 각 문서의 자세한 설명은 여기에 둔다. 문서를 추가·삭제·용도 변경하면 이 표와 `AGENTS.md`의 문서 안내를 함께 고친다.
+공통 규칙과 작업별 진입점은 [AGENTS.md](../AGENTS.md)에 있다. 해당 작업의 문서로 바로 갈 수 있으면 이 목록은 건너뛴다. 문서를 추가·삭제하거나 용도를 바꾸면 이 목록을 갱신하고, 작업을 시작할 때 꼭 찾아야 하는 문서는 `AGENTS.md`에서 링크한다.
 
 ## 워크플로우·규칙
 
+- [DEVELOPMENT.md](DEVELOPMENT.md): 코드 스타일, 테스트, 로컬 실행·버전, 커밋·PR, 세션·로그. 현재 작업에 해당하는 절을 읽는다.
 - [LAB.md](LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
 - [MEMO.md](MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read `docs/MEMO.md` first and follow it.**
 - [GEMINI_PROMPT.md](GEMINI_PROMPT.md): how to hand analysis, spec, balance and review work to Gemini web (10-file attachment limit, `===== FILE:` bundles, prompt structure, JSON output, checking answers). **The user wants as much non-coding work as possible offloaded to Gemini; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**
