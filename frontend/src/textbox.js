@@ -62,7 +62,7 @@ function playClash(button, spark, label) {
   return label?.animate?.([{opacity: 1}, {opacity: 0}], {duration: 100, delay: delay - 100, fill: 'forwards'});
 }
 
-export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial, renderSettings}) {
+export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial, settingsButton, renderSettings}) {
   const [name, setName] = useState('');
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
@@ -125,13 +125,14 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
   }
   const tutorialButton = onStart => <button className={firstTutorial ? 'tutorial-entry-button' : 'settings-option'}
     type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'} onClick={event => {
+      if (onStart) flushSync(onStart);
       join(true, onStart ? entryButton.current : event.currentTarget, onStart ? clashSpark.current : undefined);
-      onStart?.();
     }}>
     {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
   </button>;
+  if (renderSettings) return renderSettings(firstTutorial ? null : tutorialButton);
   return <>
-    {joining !== 'arena' && renderSettings?.(firstTutorial ? null : tutorialButton)}
+    {!joining && settingsButton}
     <form className="join-form" onSubmit={event => {
       event.preventDefault();
       join(false, entryButton.current, clashSpark.current);

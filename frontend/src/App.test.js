@@ -87,13 +87,22 @@ test('a blank name joins half a second after both swords land and allows re-entr
 
 test('the 쫄보 모드 toggle joins in easy mode and is remembered', async () => {
   const {unmount} = render(<App/>);
+  const card = screen.getByRole('region', {name: 'Tourne Sabre'});
+  fireEvent.change(screen.getByLabelText('CHOOSE YOUR NAME'), {target: {value: 'Sabre'}});
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
+  expect(screen.getByRole('region', {name: '설정'})).toBe(card);
+  expect(screen.queryByRole('button', {name: /enter the arena/i})).not.toBeInTheDocument();
   const toggle = screen.getByRole('switch', {name: /쫄보 모드/});
   expect(toggle).toHaveAttribute('aria-checked', 'false');
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute('aria-checked', 'true');
+  const back = screen.getByRole('button', {name: '뒤로가기'});
+  expect(back).toHaveFocus();
+  fireEvent.click(back);
+  expect(screen.getByRole('region', {name: 'Tourne Sabre'})).toBe(card);
+  expect(screen.getByRole('button', {name: '설정'})).toHaveFocus();
   await enterArena();
-  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), true);
+  expect(makePlayer).toHaveBeenCalledWith('Sabre', true);
   unmount();
   render(<App/>);
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
@@ -181,25 +190,29 @@ test('a completed tutorial can be restarted from lobby settings', async () => {
   expect(screen.queryByRole('button', {name: '튜토리얼 시작'})).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   const startTutorial = screen.getByRole('button', {name: '튜토리얼 시작'});
-  expect(screen.getByRole('dialog', {name: '설정'})).toContainElement(startTutorial);
-  const enter = screen.getByRole('button', {name: /enter the arena/i});
-  const emblem = screen.getByRole('heading', {name: 'TOURNE SABRE'}).querySelector('.lobby-emblem');
-  Object.defineProperty(emblem, 'offsetHeight', {value: 44});
-  enter.animate = jest.fn();
-  startTutorial.animate = jest.fn();
-  for (const sword of emblem.children) {
-    sword.animate = jest.fn(() => ({finished: Promise.resolve(), cancel: jest.fn()}));
-  }
+  expect(screen.getByRole('region', {name: '설정'})).toContainElement(startTutorial);
+  jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(44);
+  const originalAnimate = Element.prototype.animate;
+  const animated = [];
+  Element.prototype.animate = function () {
+    animated.push(this);
+    return {finished: Promise.resolve(), cancel: jest.fn()};
+  };
   jest.useFakeTimers();
   try {
     await act(async () => fireEvent.click(startTutorial));
-    expect(screen.queryByRole('dialog', {name: '설정'})).not.toBeInTheDocument();
-    expect(enter.animate).toHaveBeenCalledTimes(1);
-    expect(startTutorial.animate).not.toHaveBeenCalled();
+    expect(screen.queryByRole('region', {name: '설정'})).not.toBeInTheDocument();
+    const enter = screen.getByRole('button', {name: /enter the arena/i});
+    const emblem = screen.getByRole('heading', {name: 'TOURNE SABRE'}).querySelector('.lobby-emblem');
+    expect(animated.filter(element => element === enter)).toHaveLength(1);
+    expect(animated).toEqual(expect.arrayContaining(Array.from(emblem.children)));
+    expect(animated).not.toContain(startTutorial);
     expect(makePlayer).not.toHaveBeenCalled();
     await act(async () => {jest.advanceTimersByTime(1000);});
   } finally {
     jest.useRealTimers();
+    if (originalAnimate) Element.prototype.animate = originalAnimate;
+    else delete Element.prototype.animate;
   }
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
 });

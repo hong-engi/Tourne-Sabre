@@ -309,27 +309,21 @@ h1 em { font-style: normal; }
 @media (max-width: 410px), (max-height: 430px) {
   .minimap-canvas { width: 104px; height: 104px; }
 }
-/* ---------- lobby settings (top-right) ---------- */
-.settings-menu { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right)); z-index: 8; display: flex; flex-direction: column; align-items: flex-end; }
+/* ---------- lobby settings ---------- */
 .settings-button {
   --frame: #8fa785; --px: 2px;
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 0; cursor: pointer;
   background: #172b33; color: #e2eee0; font: 12px/1 var(--font-pixel);
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
 }
-.settings-button:hover, .settings-button.settings-open { --frame: #d0e8af; background: #23404b; }
+.settings-button:hover { --frame: #d0e8af; background: #23404b; }
 .settings-button:active { transform: translateY(2px); }
 .settings-gear { width: 16px; height: 16px; fill: currentColor; }
-.settings-button.settings-open .settings-gear { transform: rotate(45deg); }
-.settings-panel {
-  --frame: #5f8a72; --px: 3px;
-  margin-top: 12px; width: min(300px, calc(100vw - 32px)); max-height: min(72vh, 560px); overflow-y: auto; overscroll-behavior: contain;
-  padding: 14px; display: flex; flex-direction: column; gap: 14px;
-  background: #101d23; color: #e4ecdd; text-align: left;
-  box-shadow: 0 -3px 0 var(--frame), 0 3px 0 var(--frame), -3px 0 0 var(--frame), 3px 0 0 var(--frame), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo);
-  filter: drop-shadow(5px 5px 0 #000a);
-}
-.settings-title { font: 700 12px var(--font-pixel); color: #b7d993; letter-spacing: 1px; }
+.lobby-settings-button { position: absolute; top: 14px; right: 14px; z-index: 8; }
+.lobby-settings { display: flex; flex-direction: column; gap: 14px; color: #e4ecdd; text-align: left; }
+.lobby-settings-header { display: flex; align-items: center; gap: 16px; margin-bottom: 4px; }
+.lobby-settings .settings-row, .lobby-settings .settings-segment { flex-wrap: wrap; }
+.settings-title { font: 700 16px var(--font-pixel); color: #b7d993; letter-spacing: 1px; }
 .mode-recommendation {
   --frame: #d9b864; --px: 2px;
   padding: 10px; background: #292316; color: #f6e1a5;
@@ -347,7 +341,7 @@ h1 em { font-style: normal; }
 .settings-recommended { outline: 2px solid #f0c66e; outline-offset: 3px; scroll-margin: 8px; }
 .settings-recommended:focus-visible { outline-color: #fff0bb; }
 .settings-recommendation-tag { margin-left: 8px; color: #f0c66e; font: 10px var(--font-pixel-sm); }
-.settings-panel .easy-toggle, .pause-memo .easy-toggle {
+.lobby-settings .easy-toggle, .pause-memo .easy-toggle {
   width: 100%; border: 0; cursor: pointer;
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
   margin-top: 0;
@@ -367,10 +361,7 @@ h1 em { font-style: normal; }
   position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 7;
   font: 10px/1 var(--font-pixel-sm); letter-spacing: 1px; color: #e2eee0; opacity: 0.55; pointer-events: none; user-select: none;
 }
-/* The card's drop shadow creates a stacking context for the settings popup. */
 .lobby-card { position: relative; z-index: 1; }
-.lobby-card .settings-menu { top: 14px; right: 14px; }
-.lobby-card .settings-panel { text-align: left; }
 .lobby-codex-link {
   --frame: #8fa785; --px: 2px;
   position: absolute; top: 14px; left: 14px; z-index: 8;
@@ -382,7 +373,12 @@ h1 em { font-style: normal; }
 .lobby-codex-link:hover { --frame: #d0e8af; background: #23404b; }
 .lobby-codex-link:active { transform: translateY(2px); }
 .lobby-codex-icon { width: 16px; height: 16px; fill: currentColor; }
-@media (max-height: 500px) { .lobby-card { padding-top: 54px; } .lobby-card .settings-menu { top: 10px; right: 10px; } .lobby-codex-link { top: 10px; left: 10px; } }
+@media (max-height: 500px) {
+  .lobby-card { padding-top: 54px; }
+  .lobby-card-settings { padding-top: 24px; }
+  .lobby-settings-button { top: 10px; right: 10px; }
+  .lobby-codex-link { top: 10px; left: 10px; }
+}
 
 .hud-menu-buttons {
   position: absolute; z-index: 6;
@@ -427,7 +423,7 @@ h1 em { font-style: normal; }
   /* The emblem shares the top row with the settings button instead of leaving an empty band. */
   .lobby-emblem { height: 44px; margin: 0 auto 14px; }
   .lobby-emblem img { width: 16px; height: 44px; left: 32px; }
-  .lobby-card .settings-menu { top: 10px; right: 10px; }
+  .lobby-settings-button { top: 10px; right: 10px; }
   .lobby-codex-link { top: 10px; left: 10px; }
 }
 

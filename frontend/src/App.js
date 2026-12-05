@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,finishTutorial,confirmTutorial,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import GrantNotice from './GrantNotice';
@@ -10,7 +10,7 @@ import {AugmentHud} from './augmentIcon';
 import TouchControls, {loadTouchMoveMode, TOUCH_MOVE_KEY, useDetectedTouch} from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
-import SettingsMenu, {ModeRecommendation} from './SettingsMenu';
+import SettingsMenu, {ModeRecommendation, SettingsButton} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import ControlsTutorial, {getTutorialStep, TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
@@ -99,6 +99,9 @@ function getHudDerived(hud) {
 export default function App() {
   const myref = useRef({});
   const lobbyEmblem = useRef(null);
+  const lobbyCard = useRef(null);
+  const previousLobbyHeight = useRef(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [active, setActive] = useState(false);
   const [lastRun, setLastRun] = useState(takeSavedRun);
   const [firstRun, setFirstRun] = useState(readFirstRun);
@@ -261,6 +264,43 @@ export default function App() {
   if (lastRun?.slowFrames && !lowSpec && !dismissed.includes('lowSpec')) recommendations.push('lowSpec');
   if (lastRun?.id && lastRun.id === firstRun && !lastRun.easy && lastRun.quit === false &&
       lastRun.playSeconds < QUICK_DEATH_SECONDS && !easy && !dismissed.includes('easy')) recommendations.push('easy');
+  const recommendationKey = recommendations.join('|');
+
+  const changeLobbyView = useCallback((open, animate = true) => {
+    previousLobbyHeight.current = animate ? lobbyCard.current?.getBoundingClientRect().height : null;
+    setSettingsOpen(open);
+  }, []);
+
+  useLayoutEffect(() => {
+    const from = previousLobbyHeight.current;
+    previousLobbyHeight.current = null;
+    const card = lobbyCard.current;
+    if (!card || from == null) return undefined;
+    card.querySelector('.settings-button')?.focus({preventScroll: true});
+    const to = card.getBoundingClientRect().height;
+    if (!from || from === to || typeof card.animate !== 'function'
+      || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined;
+    const animation = card.animate([
+      {height: `${from}px`, overflow: 'clip'},
+      {height: `${to}px`, overflow: 'clip'},
+    ], {duration: 250, easing: 'cubic-bezier(.22, 1, .36, 1)'});
+    return () => animation.cancel();
+  }, [settingsOpen]);
+
+  useEffect(() => {
+    if (recommendationKey) changeLobbyView(true);
+  }, [recommendationKey, changeLobbyView]);
+
+  useEffect(() => {
+    if (!settingsOpen) return undefined;
+    const onKey = event => {
+      if (event.defaultPrevented || event.key !== 'Escape') return;
+      event.preventDefault();
+      changeLobbyView(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [settingsOpen, changeLobbyView]);
 
   const joinRun = (runId, requestedTutorial) => {
     if (!firstRun && runId) {
@@ -291,21 +331,25 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
-    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
-      <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
-      {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
-        <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
-      )}
-      {lastRun && <p className="run-summary" role="status">
-        Level {lastRun.lv} / {lastRun.xp}XP
-        {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
-      </p>}
-      {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
+    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+      {!settingsOpen && <>
+        <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
+        {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
+          <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
+        )}
+        {lastRun && <p className="run-summary" role="status">
+          Level {lastRun.lv} / {lastRun.xp}XP
+          {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
+        </p>}
+        {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
+      </>}
       <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
-        renderSettings={tutorialAction => <SettingsMenu recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
+        settingsButton={<SettingsButton onClick={() => changeLobbyView(true)}/>}
+        renderSettings={settingsOpen ? tutorialAction => <SettingsMenu onBack={() => changeLobbyView(false)}
+          recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
           easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
-          tutorialAction={tutorialAction}/>}/>
+          tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
     </section>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
