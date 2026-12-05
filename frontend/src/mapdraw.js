@@ -488,7 +488,7 @@ export function addEffect(type, pos, text = '', born = performance.now()) {
   // Rapid XP rewards can cross several levels; keep one level-up burst active.
   if(type==='levelUp')effects=effects.filter(fx=>fx.type!==type||fx.targetId!==pos.id);
   const fx={type,...pos,x:pos.x,y:pos.y,targetId:pos.id,nx:pos.nx||0,ny:pos.ny||0,text,born,seed:Math.random()*TAU};
-  if(type==='kill'){
+  if(type==='kill'||pos.bladeContact){
     const rendered=renderEnemyById.get(pos.id);
     fx.enemyBody=pos.enemyBody?{...rendered,...pos.enemyBody,variant:pos.enemyBody.variant}:rendered;
   }
@@ -998,6 +998,10 @@ function knightArtReady(key) {
 function knightActionPose(key, direction, phase, steps=3) {
   return {key, direction, frame:KNIGHT_ACTION_VIEWS[direction] * steps + phase, frames:steps * 3, flip:direction==='left'};
 }
+function knightHurtPose(direction, age, reduced) {
+  return knightArtReady('knightHurt')
+    ? knightActionPose('knightHurt', direction, reduced || age < 70 ? 0 : 1, 2) : null;
+}
 function knightDashPose(player, time, reduced) {
   const state = player.skills;
   if (!state || !knightArtReady('knightDash')) return null;
@@ -1129,8 +1133,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
       knightFacing.set(facingKey, knightDirection(vx, vy));
     }
     const facing = knightFacing.get(facingKey) || 'down';
-    const hurt = hurtAge !== null && knightArtReady('knightHurt')
-      ? knightActionPose('knightHurt', facing, reduced || hurtAge < 70 ? 0 : 1, 2) : null;
+    const hurt = hurtAge !== null ? knightHurtPose(facing, hurtAge, reduced) : null;
     body = dash || hurt || knightCastPose(p, time, reduced, facing)
       || knightPose(facing, time, moving && !reduced && !p.combatState?.dash);
   } else {
@@ -2637,12 +2640,15 @@ function enemyFragmentPalette(enemy,time,reduced){
   const art=enemyArtKey(enemy);
   const pose=enemy.type==='gatekeeper'&&enemy.phase==='core'?{key:'gatekeeperCore'}:
     enemySheetPose(enemy,art,time,reduced,Date.now())||{key:art};
-  const {key,frame=0,frames=1}=pose;
+  const {key}=pose;
   const img=sprites[key]||(sprites[key]=createEnemySprite(key))||sprites.enemy;
+  return spriteFragmentPalette(pose,VARIANT_FILTER[enemy.variant]||'none',img);
+}
+function spriteFragmentPalette({key,frame=0,frames=1},filter='none',img=sprites[key]){
+  if(!img||img.complete===false)return [];
   const width=(img.naturalWidth||img.width)/frames,height=img.naturalHeight||img.height;
-  if(img.complete===false||!width||!height)return [];
-  const filter=VARIANT_FILTER[enemy.variant]||'none';
-  const cacheKey=`${key}:${frame}:${filter}`;
+  if(!width||!height)return [];
+  const cacheKey=`${key}:${frame}:${frames}:${filter}`;
   const cached=fragmentPalettes.get(cacheKey);
   if(cached)return cached;
   const canvas=document.createElement('canvas');
@@ -3506,7 +3512,7 @@ function nameplate(ctx, p, own, x, y) {
 const EXHAUST_FX_MS=700;
 const BLADE_CONTACT_MS=240;
 const KILL_FRAGMENT_MS=480;
-function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground){
+function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,player){
   if(foreground&&!reduced&&elapsed>=90)return;
   const hurt=fx.type==='hurt',contact=fx.bladeContact;
   if(fx.contactX==null){
@@ -3535,6 +3541,13 @@ function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground){
   }
   const spread=reduced?.45:1-(1-age)**2;
   const count=hurt?(reduced?2:4):reduced||fx.type==='shield'?3:5;
+  if(!fx.hitFragmentColors){
+    const facing=hurt&&player?(knightFacing.get(player.skills||player)||'down'):'down';
+    const palette=hurt
+      ? spriteFragmentPalette(knightHurtPose(facing,0,reduced)||knightPose(facing,fx.born,false))
+      : enemyFragmentPalette(fx.enemyBody||renderEnemyById.get(fx.targetId),fx.born,reduced);
+    if(palette.length)fx.hitFragmentColors=Array.from({length:5},()=>palette[Math.floor(Math.random()*palette.length)]);
+  }
   ctx.globalAlpha=Math.min(1,(1-age)*1.6);
   ctx.lineWidth=3;
   for(let i=0;i<count;i++){
@@ -3545,7 +3558,7 @@ function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground){
     ctx.save();
     ctx.translate(distance*Math.cos(heading),distance*Math.sin(heading));
     ctx.rotate(heading+(reduced?0:age*.6));
-    ctx.fillStyle=i%2?'#bdbdbd':'#f4f4f4';
+    ctx.fillStyle=fx.hitFragmentColors?.[i]??(i%2?'#bdbdbd':'#f4f4f4');
     ctx.beginPath();
     ctx.moveTo(-length,-halfWidth*.4);ctx.lineTo(0,-halfWidth);
     ctx.lineTo(length,0);ctx.lineTo(-2,halfWidth);
@@ -3554,12 +3567,12 @@ function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground){
   }
   ctx.restore();
 }
-function drawHitContacts(ctx,camera,width,height,time,reduced,foreground){
+function drawHitContacts(ctx,camera,width,height,time,reduced,foreground,player){
   for(const fx of effects){
     const elapsed=Math.max(0,time-fx.born);
     if(elapsed>=BLADE_CONTACT_MS)continue;
     if(fx.type==='hurt'||(fx.bladeContact&&(fx.type==='targetHit'||fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0)))){
-      drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground);
+      drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,player);
     }
   }
 }
@@ -3837,7 +3850,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         crystal(ctx, x, y, orb.xp, time, reduced, orb.id, ORB_ART[orb.kind]||'xp-chip', ORB_HEIGHT[orb.kind]||KILL_ORB_HEIGHT);
       }
     });
-    drawHitContacts(ctx,camera,width,height,time,reduced,false);
+    drawHitContacts(ctx,camera,width,height,time,reduced,false,me);
     const liveIds = new Set();
     renderPlayers.forEach(row => {
       if (row._id === me.id) return;
@@ -4090,7 +4103,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     ...h,armIn:h.armIn-(time-at-statusDelay),left:h.left-(time-at-statusDelay),
   })),d.x,d.y,d.r).slow<1;
   const hitCamera={x:cx,y:cy};
-  drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,false);
+  drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,false,hero);
   actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow});
   if(showBladeHitboxes)drawPlayerBladeBounds(ctx,hero,dx,dy);
   lastEnemyList=enemies;
