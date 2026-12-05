@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {EnemyArena,swordHits,TYPES,TUNING,REWIND_MS} = require('./enemies');
 const {orbitalBladePose,hazardBladePose,shotBladePose,bladeTouches}=require('../../../frontend/src/enemyWeaponGeometry');
 const {THEME_TUNING} = require('./bestiary');
-const {CHARGE,SKILLS,PVE_WAVE_MS,pveWaveMs,AUGMENT_VALS:V,modifiers,stats} = require('../../../frontend/src/gameRules');
+const {CHARGE,SKILLS,PVE_WAVE_MS,pveWaveMs,AUGMENT_VALS:V,modifiers,stats,worldLimit} = require('../../../frontend/src/gameRules');
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
 test('all three archetypes spawn near an active player and stop when the room empties',()=>{
   const arena=new EnemyArena(()=>.25); arena.step([player()],1000);
@@ -838,6 +838,26 @@ test('ordinary PvE enemies spawned at threat 5 stay XP-free after the threat cha
   assert.equal(a.spawn(p,'stalker',1000,at,15).xp,54);
   assert.ok(a.spawn(p,'swordsaint',1000,at,5).xp>0);
   assert.ok(new EnemyArena(()=>.3,{mode:'pvp'}).spawn(p,'stalker',1000,at,5).xp>0);
+});
+test('golden enemies evade along a wall and fire without stopping before they vanish',()=>{
+  const arena=new EnemyArena(()=>.3),p=player();
+  arena.nextSpawn=Infinity;
+  const edge=worldLimit(arena.mode)-TYPES.charger.r;
+  p.x=edge-130;
+  const enemy=arena.applyVariant(arena.spawn(p,'charger',1000,{x:edge,y:0}),'golden',1000);
+  arena.step([p],1050);
+  assert.ok(Math.abs(enemy.y)>10);
+  const aiming=arena.snapshot(1050).find(e=>e.id===enemy.id);
+  assert.equal(aiming.goldLeft,7950);
+  assert.deepEqual(aiming.goldAim,{x:p.x,y:p.y});
+  assert.equal(arena.projectiles.length,0);
+  const movedAlongWall=enemy.y;
+  for(let now=1100;now<=1500;now+=50)arena.step([p],now);
+  assert.ok(Math.abs(enemy.y)>Math.abs(movedAlongWall)+80);
+  assert.ok(arena.projectiles.some(s=>s.sourceId===enemy.id&&s.kind==='golden'&&s.vx<0&&s.damage>0));
+  arena.step([p],9000);
+  assert.ok(!arena.enemies.includes(enemy));
+  assert.equal(arena.orbs.length,0);
 });
 test('debug jump clears the room and brings the requested boss through the normal boss path',()=>{
   const a=new EnemyArena(()=>.3,{mode:'pve'});

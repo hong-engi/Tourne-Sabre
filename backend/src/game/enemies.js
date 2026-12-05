@@ -1436,7 +1436,7 @@ class EnemyArena {
     if (allPaused) {
       // Everyone is choosing an augment: freeze the room, including its clock.
       const shift=dt*1000;
-      this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
+      this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil','variantUntil','goldShotAt','goldNextShotAt',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
       this.projectiles.forEach(s=>{
         for(const k of ['until','returnAt','recallAt','landAt','pauseAt','launchAt','homingAt','homingUntil'])if(s[k])s[k]+=shift;
       });
@@ -1611,12 +1611,14 @@ class EnemyArena {
     this.countAttackSlots(crowd);
     this.enemies.forEach(e => {
       if (e.hp<=0) return;
+      const golden=e.variant==='golden';
+      if (golden&&now>=e.variantUntil) {e.hp=0;e.silent=true;return;}
       const previous=bossArena?{x:e.x,y:e.y}:null;
       const railRunning=e.type==='centipede'&&e.phase==='run';
       if (arena) this.sizeEnemy(e,arena);
       if (e.frozenUntil>now) {
         const shift=dt*1000;
-        for (const k of ['nextShot','nextHop','invulnUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;
+        for (const k of ['nextShot','nextHop','invulnUntil','goldShotAt','goldNextShotAt',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;
         e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
         return;
       }
@@ -1640,7 +1642,7 @@ class EnemyArena {
       const stunned=e.stunUntil>now,rooted=e.rootUntil>now;
       if (rooted) this.cancelDash(e,now);
       if (e.type!=='swordsaint') {e.angularVelocity=e.type==='spinner'?(stunned?0:bestiary.THEME_TUNING.spinner.spin*slow):2.7*slow;e.angle+=dt*e.angularVelocity;}
-      const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow};
+      const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow,bossArena};
       // Leash: stragglers left far behind (off screen) jump back to a spot
       // just outside the view, never right next to the player. No effect is
       // drawn; `warp` tells clients to snap instead of sliding across.
@@ -1648,6 +1650,7 @@ class EnemyArena {
         const at=this.leashSpot(p,e);
         e.x = at.x; e.y = at.y; e.warp=(e.warp||0)+1;
         e.vx = 0; e.vy = 0; e.phase = 'hunt';
+        if (golden) e.goldShotAt=0;
         if (e.type==='railCrawler') {e.passThrough=false;bestiary.resetRailPath(this,e);}
         return;
       }
@@ -1657,6 +1660,7 @@ class EnemyArena {
       if (e.type==='railCrawler') bestiary.stopRailRunIfInterrupted(this,e,now);
       const variantDrives=e.variant&&this.variantTick(e,ctx);
       if (e.hp<=0) return;
+      if(golden)this.goldenAttack(e,ctx,!stunned&&!rooted&&!(e.staggerUntil>now)&&!(e.confuseUntil>now));
       if(stunned||rooted){e.vx=0;e.vy=0;}
       else if (variantDrives) {}
       else if (e.confuseUntil>now&&!e.tier&&!e.part&&!spec.fixed) {e.vx=Math.cos(e.confuseAngle||0)*base;e.vy=Math.sin(e.confuseAngle||0)*base;}
@@ -1798,7 +1802,7 @@ class EnemyArena {
         e.vx = (nx * radial - ny * .55) * base;
         e.vy = (ny * radial + nx * .55) * base;
       }
-      if (crowd&&e.phase==='hunt'&&!e.tier&&!e.part&&!e.parentId&&!spec.fixed&&!(e.stunUntil>now)&&!(e.rootUntil>now)&&!(e.confuseUntil>now)) this.spreadOut(e,crowd,dist,nx,ny,base,p,steer);
+      if (crowd&&!golden&&e.phase==='hunt'&&!e.tier&&!e.part&&!e.parentId&&!spec.fixed&&!(e.stunUntil>now)&&!(e.rootUntil>now)&&!(e.confuseUntil>now)) this.spreadOut(e,crowd,dist,nx,ny,base,p,steer);
       const staggered=now<(e.staggerUntil||0);
       if(staggered){
         e.moveVx=0;e.moveVy=0;e.hopVx=0;e.hopVy=0;e.nextHop=0;e.vx=0;e.vy=0;e.recoveringMovement=true;
@@ -3476,7 +3480,10 @@ class EnemyArena {
     else if (e.variant==='rift'&&e.variantNextAt>now) row.riftBuild=Math.max(0,Math.min(1,1-(e.variantNextAt-now)/2000));
     if (e.riftDoneAt&&now-e.riftDoneAt<450) row.riftAge=Math.round(now-e.riftDoneAt);
     else {delete row.riftFromX;delete row.riftFromY;}
-    if (e.variant==='golden') row.goldLeft=remaining(e.variantUntil);
+    if (e.variant==='golden') {
+      row.goldLeft=remaining(e.variantUntil);
+      if(e.goldShotAt>now)row.goldAim=e.goldShotTarget;
+    }
     if (e.variant==='shield'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
     if (e.type==='masker') {
       row.maskRole='core';row.maskLinkId=e.id;

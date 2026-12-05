@@ -1255,6 +1255,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   }
   const healthColor=own||p.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(p):HEALTH_COLOR;
   drawHealthFill(ctx,p.id,-24,height/2+12,48,3,p.hp,p.hpmax,healthColor,time,reduced,debuffs?.dotDamage);
+  if(variantEnemy?.goldLeft>0&&!p.tamed)drawGoldenCountdown(ctx,0,height/2+19,variantEnemy.goldLeft);
   // 피의 연료 폭주 burns health it pays back when the buff ends; show that refund ahead of the fill.
   const refundFrac=own?Math.max(0,Math.min(1-health,(p.overdriveRefund||0)/p.hpmax)):0;
   if(refundFrac>0){
@@ -1271,6 +1272,16 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   }
   if(vulnerable||debuffs?.vulnerable>statusTime)drawVulnerableBar(ctx,-27,height/2+10,54,7,time,reduced);
   if(isVariant)drawVariantHealthMark(ctx,-27,height/2+13.5,p);
+  ctx.restore();
+}
+function drawGoldenCountdown(ctx,x,y,left){
+  ctx.save();
+  ctx.font='bold 12px system-ui, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='top';
+  ctx.fillStyle='#ffe5a2';
+  ctx.shadowColor='#071018';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
+  ctx.fillText(`${Math.ceil(left/1000)}초`,x,y);
   ctx.restore();
 }
 function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
@@ -2320,7 +2331,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     ctx.restore();
   }
 }
-const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],poison:['#a8e04a','#3c5a1a'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228'],slag:['#3a2a24','#ff8a3a']};
+const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],golden:['#ff9078','#912c23'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],poison:['#a8e04a','#3c5a1a'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228'],slag:['#3a2a24','#ff8a3a']};
 const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
 // [base collision diameter, visible canvas long edge]. Keeps hitbox-to-visual
 // hierarchy (small < medium ≈ knight < large < elite < boss) without crushing
@@ -3147,6 +3158,12 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   const isVariant=hasEnemyVariant(e);
   const debuffs=e.debuffs;
   const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced,debuffNow);
+  if(e.goldAim){
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(e.goldAim.y-e.y,e.goldAim.x-e.x));
+    ctx.strokeStyle='#ff8675';ctx.lineWidth=2;ctx.setLineDash([7,7]);
+    ctx.beginPath();ctx.moveTo(e.r+7,0);ctx.lineTo(e.r+170,0);ctx.stroke();
+    ctx.restore();
+  }
   if (e.type === 'spinner'&&!e.snowmanLeft) {
     const [sw_r,sw_w,sw_h]=e.spinBlade||SPINNER_BLADE;
     actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,variant:e.variant,big:e.big,tamed:e.tamed,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose,bladePaint:e.tamed?undefined:paintSpinnerSword,isVariant,variantEnemy:isVariant?e:null});
@@ -3481,6 +3498,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
     if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,bx,barY,w,5,time,reduced);
     if(isVariant)drawVariantHealthMark(ctx,bx-2,barY+2.5,e);
+    if(e.goldLeft>0&&!e.tamed)drawGoldenCountdown(ctx,bx+w/2,barY+7,e.goldLeft);
     if(e.type==='egg'&&e.hatchLeft!=null){
       const ratio=Math.max(0,Math.min(1,1-e.hatchLeft/(e.hatchTotal||2200)));
       ctx.fillStyle='#071018';ctx.fillRect(-w/2,barY+7,w,4);

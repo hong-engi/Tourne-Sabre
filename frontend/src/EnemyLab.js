@@ -102,6 +102,7 @@ const VARIANT_LABELS={
   childR:'새끼 반경×',childHp:'새끼 체력×',childXp:'새끼 경험치×',spread:'퍼짐',every:'주기 ms',hideMs:'은신 ms',hideSpeed:'은신 속도×',
   jitter:'주기 편차 ms',warnMs:'예고 ms',near:'최소 거리',far:'최대 거리',tearDelay:'균열 지연 ms',tearR:'균열 반경',tearDamage:'균열 피해',
   taken:'받는 피해×',arcDeg:'방패 각도°',turnDeg:'몸 회전 속도 °/s',lifeMs:'지속 ms',flee:'도주 속도×',minSpeed:'최소 도주 속도',
+  shotRange:'반격 사거리',shotWindup:'반격 예고 ms',shotEvery:'반격 대기 ms',shotSpeed:'반격 투사체 속도',shotDamage:'반격 피해',
 };
 const tuneLabel=key=>TUNE_LABELS[key]||key;
 

@@ -4,6 +4,7 @@
 const {worldLimit,AUGMENT_VALS,modifiers,stats}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const bestiary=require('./bestiary');
+const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
 
 const VARIANTS={
   swift:  {chance:.02,hp:.6,xp:1.5,r:.7,speed:1.6},
@@ -16,7 +17,7 @@ const VARIANTS={
   rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12,warpNear:300,warpFar:1000},
   shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:40},
   // Rolled on its own, so effects that raise other variants' share never change it.
-  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,separate:true},
+  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,shotRange:460,shotWindup:450,shotEvery:2200,shotSpeed:520,shotDamage:14,separate:true},
 };
 const KINDS=Object.keys(VARIANTS);
 const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
@@ -25,11 +26,29 @@ const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
 const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag']);
 const NO_GOLD=new Set(['bomber']);
 const NO_SHIELD=new Set(['shellback','valveKnight']);
-const SERVER_KEYS=['variantNextAt','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage'];
+const SERVER_KEYS=['variantNextAt','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
 const TAMED_TIME_FIELDS=['until','nextAttackAt','variantNextAt','hiddenUntil','riftAt','riftDoneAt','blockFlashUntil'];
 
 let TYPES,clampWorld;
+
+function fleeGolden(mode,e,c,speed){
+  const moving=Math.hypot(e.vx,e.vy);
+  const heading=moving?Math.atan2(e.vy,e.vx):0;
+  const away=c.dx||c.dy?Math.atan2(-c.ny,-c.nx):heading;
+  const lookAhead=Math.min(120,speed*.32),edge=worldLimit(mode)-e.r;
+  let bestAngle=away,bestScore=-Infinity;
+  for(let turn=0;turn<12;turn++){
+    const offset=Math.ceil(turn/2)*(turn%2?1:-1)*Math.PI/6,angle=away+offset;
+    const x=e.x+Math.cos(angle)*lookAhead,y=e.y+Math.sin(angle)*lookAhead;
+    if(Math.abs(x)>edge||Math.abs(y)>edge)continue;
+    if(c.bossArena&&clampArenaPoint(c.bossArena,x,y,e.r,{from:e}).normals.length)continue;
+    // Keep a small preference for the current heading when either side of a wall is open.
+    const score=Math.cos(offset)+(moving ? .3*Math.cos(angle-heading) : 0);
+    if(score>bestScore){bestAngle=angle;bestScore=score;}
+  }
+  e.vx=Math.cos(bestAngle)*speed;e.vy=Math.sin(bestAngle)*speed;
+}
 
 function fits(kind,e){
   if (kind==='frenzy') return !!(bestiary.AI[e.type]||PLAIN_ATTACKERS.has(e.type));
@@ -107,19 +126,27 @@ const methods={
       return false;
     }
     if (e.variant==='golden') {
-      if (now>=e.variantUntil) {e.hp=0;e.silent=true;return true;}
       const speed=Math.max(TYPES[e.type].speed*(e.speedScale||1)*v.flee,v.minSpeed)*(c.slow||1);
-      const wobble=Math.sin(now/600+Number(String(e.id).slice(3)))*.3;
-      let ax=-c.nx-c.ny*wobble,ay=-c.ny+c.nx*wobble;
-      // Steer off the walls instead of pinning in a corner.
-      const lim=worldLimit(this.mode)-e.r-60;
-      if (Math.abs(e.x)>lim) ax-=Math.sign(e.x)*1.4;
-      if (Math.abs(e.y)>lim) ay-=Math.sign(e.y)*1.4;
-      const n=Math.hypot(ax,ay)||1;
-      e.vx=ax/n*speed;e.vy=ay/n*speed;
+      fleeGolden(this.mode,e,c,speed);
       return true;
     }
     return false;
+  },
+  goldenAttack(e,c,canAttack){
+    const v=VARIANTS.golden,{now,dist,p}=c;
+    if(!canAttack){e.goldShotAt=0;return;}
+    if(e.goldShotAt){
+      if(now<e.goldShotAt)return;
+      const angle=Math.atan2(e.goldShotTarget.y-e.y,e.goldShotTarget.x-e.x);
+      const x=Math.cos(angle),y=Math.sin(angle);
+      this.addShot(e,{x:e.x+x*(e.r+7),y:e.y+y*(e.r+7),vx:x*v.shotSpeed,vy:y*v.shotSpeed,
+        r:7,kind:'golden',damage:this.outgoing(e,v.shotDamage*e.power,now),finite:true,until:now+1200});
+      e.goldShotAt=0;
+    }else if(dist<v.shotRange&&now>=(e.goldNextShotAt||0)&&e.variantUntil>now+v.shotWindup){
+      e.goldShotTarget={x:p.x,y:p.y};
+      e.goldShotAt=now+v.shotWindup;
+      e.goldNextShotAt=e.goldShotAt+v.shotEvery;
+    }
   },
   // Shield: a slowly turning 90° front plate blocks hits from that side; the
   // rest, and damage with no direction, lands reduced.

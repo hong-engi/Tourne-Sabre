@@ -98,19 +98,21 @@ export class MotionBuffer {
         const out={...r,x:r.x+dx,y:r.y+dy,angle:r.angle===undefined?undefined:r.angle+(r.angularVelocity??2.7)*ahead,sw_angle:r.sw_angle===undefined?undefined:r.sw_angle-(r.sw_speed||0)*ahead};
         if(Number.isFinite(r.fuseLeft))out.fuseLeft=Math.max(0,r.fuseLeft-ahead*1000);
         if(Number.isFinite(r.hatchLeft))out.hatchLeft=Math.max(0,r.hatchLeft-ahead*1000);
+        if(Number.isFinite(r.goldLeft))out.goldLeft=Math.max(0,r.goldLeft-ahead*1000);
         return out;
       });
     }
     const t=Math.max(0,Math.min(1,since/(span || 1)));
     const next=b.byId;
     return a.rows.map(r=>{
-      const n=next.get(r.id||r._id);if(!n)return r;
+      const n=next.get(r.id||r._id);
+      if(!n)return Number.isFinite(r.goldLeft)?{...r,goldLeft:Math.max(0,r.goldLeft-Math.max(0,since))}:r;
       // A leash warp (server bumps `warp`) snaps to the new spot instead of
       // sliding across the field.
       if((n.warp||0)!==(r.warp||0))return {...n};
       const out={...r,x:r.x+(n.x-r.x)*t,y:r.y+(n.y-r.y)*t};
       for(const field of ['angle','sw_angle','facing'])if(Number.isFinite(r[field])&&Number.isFinite(n[field]))out[field]=r[field]+Math.atan2(Math.sin(n[field]-r[field]),Math.cos(n[field]-r[field]))*t;
-      for(const field of ['fuseLeft','hatchLeft']){
+      for(const field of ['fuseLeft','hatchLeft','goldLeft']){
         if(Number.isFinite(r[field])&&Number.isFinite(n[field]))out[field]=Math.max(0,r[field]+(n[field]-r[field])*t);
         else if(Number.isFinite(r[field]))out[field]=Math.max(0,r[field]-since);
       }
