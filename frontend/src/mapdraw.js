@@ -3541,8 +3541,26 @@ function feedback(ctx,camera,width,height,time,reduced){
     if(fx.bladeContact&&elapsed<BLADE_CONTACT_MS&&(fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0))){
       drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced);
     }
+    if(fx.type==='kill'&&elapsed<320){
+      const progress=elapsed/320;
+      const spread=reduced?18:10+24*(1-(1-progress)**2);
+      const count=reduced?4:7;
+      ctx.save();
+      ctx.globalAlpha=1-progress;
+      for(let i=0;i<count;i++){
+        const angle=fx.seed+i*TAU/count;
+        const distance=spread*(i%2?.8:1);
+        ctx.save();
+        ctx.translate(x+Math.cos(angle)*distance,y+Math.sin(angle)*distance);
+        ctx.rotate(angle);
+        ctx.fillStyle=i%2?'#9fd8ff':'#e8f8ff';
+        ctx.fillRect(-3,-1.5,6,3);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
     if(!reduced){
-      if(['kill','level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&(fx.type==='kill'||fx.type==='shield'))){
+      if(['level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&fx.type==='shield')){
         const duration=fx.type==='shockwave'?450:650;
         if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?110:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
       }
