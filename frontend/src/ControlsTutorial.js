@@ -132,7 +132,7 @@ export default function ControlsTutorial({step, picks, cast, carouselCasts = 0, 
     ? touchMoveMode === 'follow' ? '가고 싶은 방향의 화면을 꾹 눌러 보세요.' : '왼쪽 조이스틱을 원하는 방향으로 밀어 보세요.'
     : '방향키로 이동하세요.';
   const ignite = spellAuto ? '적에게 다가가면 점화가 자동으로 발동해요.'
-    : touch ? '오른쪽 주문 버튼을 눌러 점화를 시전하세요.' : 'D 키를 눌러 점화를 시전하세요.';
+    : touch ? '오른쪽 주문 버튼을 눌러 점화를 시전하세요.' : 'D나 F 키를 눌러 점화를 시전하세요.';
   const reverse = '적에게 다가가 역회전 베기를 발동시켜 보세요.';
   const lessonTitles = ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'];
   const phaseTitles = {
@@ -204,13 +204,13 @@ export default function ControlsTutorial({step, picks, cast, carouselCasts = 0, 
       {inPicker && index === 1 && (pickerStage === 'select' || (reverseBundle && !pickerStage)) && <p>이 카드를 고르면 <strong>역회전 베기</strong> 스킬과 <strong>회오리 베기</strong> 증강을 같이 얻어요.</p>}
       {inPicker && pickerStage === 'spell' && <>
         <p><strong>스킬</strong>은 조건이 맞으면 저절로 발동해요. 찌르기와 역회전 베기처럼 적에게 다가가기만 하면 돼요.</p>
-        <p><strong>주문</strong>은 원하는 때에 직접 시전해요. {touch ? '오른쪽 주문 버튼을 눌러' : 'D 키를 눌러'} 쓰고, 자동 시전을 켜면 적이 가까이 올 때 알아서 나가요.</p>
+        <p><strong>주문</strong>은 원하는 때에 직접 시전해요. {touch ? '오른쪽 주문 버튼을 눌러' : 'D나 F 키를 눌러'} 쓰고, 자동 시전을 켜면 적이 가까이 올 때 알아서 나가요.</p>
       </>}
       {inPicker && index === 2 && !inspectingSkill && igniteAugment && <>
         {pickerStage === 'ember' && <p><strong>잿불 꽃</strong>을 얻으면 점화를 쓸 때 그 자리에 3초 동안 불꽃 장판이 깔려 적을 불태워요.</p>}
         {pickerStage !== 'ember' && pickerStage !== 'spell' && <p>이 카드를 고르면 <strong>점화</strong> 주문과 {igniteTier?.name} 증강 <strong>{igniteAugment.name}</strong>을 함께 얻어요.</p>}
       </>}
-      {inPicker && index === 3 && <p>보유한 스킬의 증강을 고르면 강화돼요. 스킬마다 <strong>최대 {SKILL_UPGRADE_MAX}번</strong>까지 강화할 수 있어요.</p>}
+      {inPicker && index === 3 && <p><strong>사방 검풍</strong>은 <strong>역회전 베기</strong>를 강화하는 증강이에요. 이렇게 보유한 스킬의 증강을 고르면 그 스킬이 강화돼요. 스킬마다 <strong>최대 {SKILL_UPGRADE_MAX}번</strong>까지 강화할 수 있어요.</p>}
       {inPicker && index === 4 && pickerStage !== 'tiers' && !inspectingSkill && <p><strong>회전목마</strong>는 역회전 베기를 여러 바퀴 돌게 해요. <strong>사방 검풍</strong>은 바퀴마다 다시 나가니 함께 쓰면 검풍이 쏟아져요.</p>}
       {inPicker && index === 4 && pickerStage === 'tiers' && <>
         <p>일반 게임의 레벨 보상은 네 등급 중 하나로 나와요. 보정 전 기본 확률이에요.</p>
