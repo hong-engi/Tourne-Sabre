@@ -32097,5 +32097,68 @@
     "prompt": "prompts/384-combo-master-burst.txt",
     "reference": "references/384-combo-master-burst.png",
     "status": "미제작"
+  },
+  {
+    "id": "385-toxic-death-flask",
+    "name": "역병 변종 · 사망 독병",
+    "asset_type": "projectile",
+    "priority": "B",
+    "frame_size": [
+      16,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      24
+    ],
+    "source_request_size": [
+      512,
+      768
+    ],
+    "sources": [
+      "backend/src/game/variants.js (variantKilled toxic)",
+      "frontend/src/mapdraw.js (drawPoisonFlask)"
+    ],
+    "art_references": [
+      "lancer.png",
+      "variants/326-variant-icon-toxic.png",
+      "effects/potion-green.png",
+      "effects/18-poison-bubble.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "lancer.png",
+        "label": "역병 변종 적 (예: 창병)",
+        "role": "caster"
+      },
+      {
+        "path": "variants/326-variant-icon-toxic.png",
+        "label": "역병 변종 아이콘",
+        "role": "style"
+      },
+      {
+        "path": "effects/potion-green.png",
+        "label": "기존 물약 투사체 · 형태",
+        "role": "style"
+      },
+      {
+        "path": "effects/18-poison-bubble.png",
+        "label": "독 거품 · 보라 독 색",
+        "role": "style"
+      }
+    ],
+    "reference_context": "역병 변종 적이 죽으면 그 자리에서 독병이 위로 솟았다가 떨어져 깨지고, 그때 독 구름이 퍼집니다. 병은 코드에서 회전·이동시키므로 정지된 병 한 장만 그립니다. 적 본체는 그리지 않습니다.",
+    "reason": "지금은 연금술사 초록 물약을 보라 필터로 바꿔 임시로 씁니다. 역병의 보라 독 색과 해골 표식이 있는 전용 병이 필요합니다.",
+    "frames_description": [
+      "1. 코르크 마개가 있는 둥근 유리 독병, 보라 독액이 2/3 차 있고 작은 해골 표식, 똑바로 선 자세"
+    ],
+    "prompt": "prompts/385-toxic-death-flask.txt",
+    "reference": "references/385-toxic-death-flask.png",
+    "status": "미제작"
   }
 ]
