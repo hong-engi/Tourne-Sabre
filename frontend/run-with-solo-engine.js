@@ -3,6 +3,7 @@ const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
+const { version, gameRevision } = require('./package.json');
 
 const requireFromReactScripts = createRequire(require.resolve('react-scripts/package.json'));
 const requireFromReactPreset = createRequire(requireFromReactScripts.resolve('babel-preset-react-app/package.json'));
@@ -53,9 +54,16 @@ async function run() {
   const hash = await buildSoloEngine(command === 'build' ? 'production' : 'development');
   const reactScripts = require.resolve('react-scripts/bin/react-scripts');
   const options = command === 'build' ? ['--require=./check-build-files.js'] : [];
+  const versionHistory = readFileSync(path.join(__dirname, 'VERSION_HISTORY.md'), 'utf8');
+  const gameVersion = gameRevision ? version.replace(/^(\d+\.\d+\.\d+)/, `$1.${gameRevision}`) : version;
   const child = spawn(process.execPath, [reactScripts, ...options, command, ...args], {
     cwd: __dirname,
-    env: { ...process.env, REACT_APP_SOLO_WORKER_HASH: hash },
+    env: {
+      ...process.env,
+      REACT_APP_SOLO_WORKER_HASH: hash,
+      REACT_APP_VERSION: gameVersion,
+      REACT_APP_VERSION_HISTORY: versionHistory,
+    },
     stdio: 'inherit',
   });
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => child.kill(signal));

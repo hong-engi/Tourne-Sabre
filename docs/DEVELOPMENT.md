@@ -24,7 +24,17 @@
 - 개발 서버(3000) 실행을 요청받으면 별도 지시가 없는 한 `npm run watch --prefix backend`와 `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`를 함께 띄운다. `./scripts/dev.sh`로 두 서버(3000, 8080)를 인메모리 스코어보드로 실행할 수도 있다.
 - `npm start --prefix backend`는 통합 서버를 띄운다(`PORT`, 기본 8080, `frontend/build/`가 있으면 함께 서빙). `npm run watch --prefix backend`의 `backend/src/supervisor.js`는 `backend/src`나 공유 `gameRules.js`·`bodyPhysics.js` 변경을 감지한다. 재시작은 서버 플레이어를 지우므로 `GET /map/player`가 비었을 때만 한다. 포트 변경 시 `frontend/src/apiConfig.js`와 `frontend/src/setupProxy.js`를 확인한다.
 - 백엔드의 게임 상태는 인메모리다. MongoDB는 `MONGODB_URI`가 있을 때 스코어보드에만 쓰며 로컬 실행에는 필요 없다. 개인 연결 문자열은 gitignore된 `.env.local`에만 둔다.
-- 로비 버전 표기의 출처는 `frontend/package.json`의 `version`이다(`frontend/.env` → `REACT_APP_VERSION` → `frontend/src/version.js`). `npm version <x.y.z> --no-git-tag-version --prefix frontend`로 `package.json`과 `package-lock.json`을 갱신한 뒤 다시 빌드한다.
+- 로비는 `frontend/package.json`의 `version`에 `gameRevision`을 네 번째 숫자로 붙여 표시한다. `gameRevision`이 0이면 세 숫자만 표시한다. 프런트 실행·빌드 스크립트가 표시용 버전을 `REACT_APP_VERSION`으로 전달한다.
+
+### 게임 버전 판정과 갱신
+
+1. 커밋 전에 해당 커밋에 포함할 변경을 검토한다. 푸시 전에는 원격에 보낼 커밋을 확인하고, 아직 버전 판단을 하지 않은 변경이 있으면 함께 검토한다. 게임에 미치는 영향을 기준으로 판단하고, 여러 변경이 한 묶음에 들어가면 가장 높은 단계를 적용한다.
+   - **리비전(미세 조정)**은 기존 이펙트, 애니메이션, UI 배치·문구를 다듬거나 국소적인 연출을 조정할 때 적용한다. 사냥개 검의 잔상과 휘두르는 궤적 조정이 해당한다. `gameRevision`만 자동으로 1 올린다(`0.2.1` → `0.2.1.1`).
+   - **패치(작은 수정)**는 국소적인 버그 수정, 로비 버전 기록처럼 독립적으로 이용할 수 있는 작은 기능 추가, 플레이에 영향이 있는 소폭 수치 조정에 적용한다. 사용자에게 묻지 않고 패치 번호를 1 올린다(`1.1.0` → `1.1.1`).
+   - **마이너(큰 변경)**는 플레이어가 할 수 있는 일이나 게임 진행이 뚜렷하게 달라질 때 제안한다. 새 게임 모드, 새 스테이지·보스, 전투·성장 시스템의 주요 개편이 해당한다. 제안할 때는 플레이어가 새로 할 수 있는 일이나 달라지는 진행 방식을 구체적으로 설명하고, 목표 버전(`1.2.3` → `1.3.0`)에 대한 사용자의 결정을 기다린다.
+   - **메이저 또는 출시 단계 전환(대규모 변경)**은 게임의 핵심 구조를 크게 바꾸거나 알파·베타·정식 출시 단계를 전환할 때 적용한다. 마이저 버전이나 출시 단계가 포함된 목표 버전(예: `1.0.0-beta.1` → `1.0.0`)을 제안하고 사용자의 결정을 기다린다.
+2. 큰 변경과 대규모 변경은 목표 버전이나 현행 버전 유지 여부를 사용자가 결정한 뒤 해당 커밋·푸시를 진행한다. 사용자가 이미 결정한 사항은 그대로 적용한다. 출시 단계 전환을 승인받기 전에는 기존 `-alpha`·`-beta` 등의 접미사를 유지한다.
+3. 패치 이상을 올리거나 출시 단계를 바꿀 때는 `npm version <목표-버전> --no-git-tag-version --prefix frontend`로 `package.json`과 `package-lock.json`의 버전을 맞추고 `gameRevision`을 0으로 설정한다. 리비전만 올릴 때는 `frontend/package.json`의 `gameRevision`을 갱신한다. [버전 기록](../frontend/VERSION_HISTORY.md) 상단에 `## v<표시-버전>` 제목과 플레이어에게 보이는 변경 사항을 `- ` 목록으로 추가한다. 버전을 유지할 경우 기록할 사항은 `## 미출시`에 적는다. 이 Markdown이 로비에 표시되므로 `node scripts/run-logged.js frontend-build`를 실행한 뒤 버전 파일과 기록을 변경과 함께 커밋한다. 이미 커밋한 변경을 푸시할 때 버전 갱신이 필요하면 별도 버전 커밋을 추가한다. 같은 변경을 커밋할 때 이미 버전을 갱신했거나 사용자 결정을 반영했다면 푸시할 때 그 결정을 그대로 적용한다.
 
 ## 커밋과 PR
 

@@ -11,3 +11,4 @@ backend/logs
 output
 tools
 *.md
+!frontend/VERSION_HISTORY.md

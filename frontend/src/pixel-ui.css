@@ -370,10 +370,39 @@ h1 em { font-style: normal; }
 }
 .settings-option:active { transform: translateY(2px); }
 .settings-option-on { --frame: #82d9ba; --hi: #82d9ba33; background: #142c33; color: #a8f0d4; }
-/* ---------- lobby version label (bottom-left) ---------- */
-.game-version {
-  position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 7;
-  font: 10px/1 var(--font-pixel-sm); letter-spacing: 1px; color: #e2eee0; opacity: 0.55; pointer-events: none; user-select: none;
+/* ---------- lobby credits and version history ---------- */
+.lobby-credits {
+  position: fixed; right: calc(12px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 7;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 10px; border: 1px solid #4c6457; background: #101d23; color: #bfcdc4;
+  font: 12px/1.25 var(--font-pixel);
+}
+.lobby-credits button, .version-history-header button {
+  border: 0; padding: 0; background: none; color: #d0e8af; cursor: pointer;
+}
+.lobby-credits button { display: flex; align-items: center; gap: 7px; min-height: 42px; }
+.lobby-credits button:hover, .version-history-header button:hover { color: #f3ffd9; }
+.lobby-credits button span { color: #a7bbac; font-family: var(--font-pixel-sm); }
+.version-history {
+  width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0;
+  border: 2px solid #5f8a72; border-top-color: #b7d993; box-shadow: 6px 6px 0 #07101899;
+  background: #101d23; color: #e2eee0; font: 12px/1.75 var(--font-pixel);
+  overflow: auto; overscroll-behavior: contain;
+  user-select: text; -webkit-user-select: text;
+}
+.version-history::backdrop { background: #050a0ecc; }
+.version-history-header {
+  position: sticky; top: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 16px; border-bottom: 1px solid #3c554a; background: #101d23;
+}
+.version-history-header h2 { margin: 0; font-size: 18px; }
+.version-history-header button { min-height: 42px; padding-inline: 8px; }
+.version-history-entries { padding: 0 16px 16px; }
+.version-history-entries h3 { margin: 16px 0 4px; color: #d0e8af; font-size: 14px; }
+.version-history-entries ul { margin: 0; padding-inline-start: 18px; }
+@media (max-height: 660px) {
+  .game-shell .lobby-layer { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 }
 .lobby-card { position: relative; z-index: 1; }
 .lobby-codex-link {

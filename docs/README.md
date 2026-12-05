@@ -5,6 +5,7 @@
 ## 워크플로우·규칙
 
 - [DEVELOPMENT.md](DEVELOPMENT.md): 코드 스타일, 테스트, 로컬 실행·버전, 커밋·PR, 세션·로그. 현재 작업에 해당하는 절을 읽는다.
+- [버전 기록](../frontend/VERSION_HISTORY.md)은 게임 버전별 변경 사항을 담고 있으며, 로비의 **버전 보기**에서도 확인할 수 있다.
 - [LAB.md](LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
 - [MEMO.md](MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read `docs/MEMO.md` first and follow it.**
 - [GEMINI_PROMPT.md](GEMINI_PROMPT.md): how to hand analysis, spec, balance and review work to Gemini web (10-file attachment limit, `===== FILE:` bundles, prompt structure, JSON output, checking answers). **The user wants as much non-coding work as possible offloaded to Gemini; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**

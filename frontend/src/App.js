@@ -21,7 +21,7 @@ import './pixel-ui.css';
 import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import sabreSprite from './assets/pixel/sabre.png';
-import {GAME_VERSION} from './version';
+import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
@@ -371,7 +371,8 @@ export default function App() {
       onClick={() => setScoreboardOpen(o => !o)}>
       {scoreboardOpen ? <PixelTriangle/> : <PixelLeaderboard className="scoreboard-handle-leaderboard"/>}
     </button>
-    </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
+    </div></div>}
+    {!active && <VersionHistory/>}
 
     {highlightExperience && <div className="tutorial-experience-shade" aria-hidden="true"/>}
     {arenaTutorial}

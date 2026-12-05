@@ -7,7 +7,7 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [App.js](App.js) | 383 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `readFirstRun` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` |
+| [App.js](App.js) | 439 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `readFirstRun` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` |
 | [AugmentIdeas.js](AugmentIdeas.js) | 268 | Lab 증강 아이디어 탭: 미구현 증강 초안 검토·상태 관리 | `IDEA_STATUS` `filterIdeas` `AugmentIdeas` |
 | [AugmentPicker.js](AugmentPicker.js) | 583 | 레벨업 증강 선택 UI와 시너지·보유 증강 표시 | `PixelGem` `StackSlots` `SynergyBar` `AugmentCard` `OwnedAugments` `AugmentPicker` |
 | [ChargePips.js](ChargePips.js) | 14 | 충전형 스킬의 충전 칸 픽셀 표시 | `ChargePips` |
@@ -33,6 +33,7 @@
 | [SkillTooltip.js](SkillTooltip.js) | 39 | 스킬 툴팁 본문과 픽셀 시계 아이콘 | `PixelClock` `SkillTooltip` |
 | [ThreatHud.js](ThreatHud.js) | 120 | 위협도 HUD와 보스 등장 카운트다운 표시 | `ThreatHud` |
 | [TouchControls.js](TouchControls.js) | 383 | 모바일 가상 조이스틱·터치 스킬 패드 | `TOUCH_MOVE_KEY` `loadTouchMoveMode` `useDetectedTouch` `computeJoystickVector` `TouchJoystick` `TouchFollow` `sortByAutoCast` `TouchControls` |
+| [VersionHistory.js](VersionHistory.js) | 33 | 로비 우하단의 제작자 표기와 버전 기록 대화상자 | `VersionHistory` |
 | [apiConfig.js](apiConfig.js) | 23 | 백엔드 API origin 자동 결정(개발 포트 분기) | `getServerOrigin` `API_ORIGIN` |
 | [arenaArt.js](arenaArt.js) | 243 | 보스 아레나 바닥·벽 색과 아레나 그리기 | `drawBossArena` `outline` `path` `oval` `pavers` `bellSquare` `forgeDeck` `roots` `gateHall` `operaStage` `stormAltar` `reef` … |
 | [arenaGeometry.js](arenaGeometry.js) | 222 | 아레나 다각형 경계·충돌·반경 계산(공유 모듈) | `arenaRadiusAt` `getArenaVertices` `arenaExtents` `firstCircleHit` `clampArenaPoint` `limitArenaVelocity` `playerHurtbox` `circleTouchesBox` `orientedBoxTouchesBox` `firstBoxHit` `firstCircleBoxHit` |
