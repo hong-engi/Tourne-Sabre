@@ -88,6 +88,9 @@ function hazardForces(list,x,y,r){
       }else{
         px+=rx/rd*force;py+=ry/rd*force;
       }
+    } else if (h.effect==='swirl') {
+      var sx=x-h.x,sy=y-h.y,sd=Math.hypot(sx,sy)||1,sf=h.force||300;
+      px+=(-sy-sx*.35)/sd*sf;py+=(sx-sy*.35)/sd*sf;
     } else if (h.effect==='wind') {px+=Math.cos(h.angle)*(h.force||200);py+=Math.sin(h.angle)*(h.force||200);}
   }
   return {slow:slow,px:px+pushX,py:py+pushY};

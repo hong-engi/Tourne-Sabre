@@ -10,7 +10,7 @@ export const ENEMY_THEMES=[
   {key:'rootcrown',concept:'포자 · 식물 · 속박 · 증식',members:['rootcrown','gardener','bogroot','shroom','seeder','splitter','mite','knotstump','brood']},
   {key:'gatekeeper',concept:'성문 · 방패 교대 · 감옥',members:['gatekeeper','warden','shellback','banner','magnet','skeleton']},
   {key:'maestro',concept:'박자 · 종 · 고리 · 환영',members:['maestro','alchemist','bell','masker','herald','lantern']},
-  {key:'stormray',concept:'비행 · 바람 · 사냥',members:['stormray','flea','hound','galewing','leech']},
+  {key:'stormray',concept:'비행 · 바람 · 사냥',members:['stormray','flea','hound','galewing','chick']},
   {key:'crab',concept:'갑각 · 대포 · 엄폐물',members:['crab','sculptor','snail','mender']},
   {key:'centipede',concept:'다절 갑충 · 철로 질주',members:['centipede','shotbug','railCrawler']},
 ];

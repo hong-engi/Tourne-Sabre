@@ -61,7 +61,7 @@ function shotBladePose(shot,spinAngle=shot.spinAngle||0) {
   const type=bladeShotType(shot);
   if (!type) return null;
   const scale=shot.sizeScale||1;
-  const heading=Math.atan2(shot.vy||0,shot.vx||0);
+  const heading=Number.isFinite(shot.turnAim)?shot.turnAim+(shot.turnSpin||0):Math.atan2(shot.vy||0,shot.vx||0);
   if (type==='sickler') {
     const size=2*((shot.r||11)+11*scale);
     return {type,x:shot.x,y:shot.y,heading:heading+spinAngle,width:size,length:size,radius:0};

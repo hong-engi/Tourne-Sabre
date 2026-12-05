@@ -1395,7 +1395,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
     else {
       const at=b.pp?pingPongPlace(player,b,pv,dt):boomerangPlace(player,b,t,mod);
       if (!at) s.boomerang=null;
-      else if (((!b.pp&&t>=.5)||(b.pp&&b.pp.back))&&mod.own.boomerangCatch&&Math.hypot(b.from.x-player.pos.x,b.from.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
+      else if (((!b.pp&&t>=.5)||(b.pp&&b.pp.back))&&mod.own.boomerangCatch&&Math.hypot(b.from.x-b.apex.x,b.from.y-b.apex.y)-Math.hypot(b.apex.x-player.pos.x,b.apex.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
         const left=(s.cooldowns.boomerang||0)-now;
         if (left>0&&!player.noCooldown) s.cooldowns.boomerang=now+left*(1-V.boomerangCatch.catchCut);
         s.boomerang=null;

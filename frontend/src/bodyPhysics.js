@@ -188,7 +188,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
 const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=1520;
 function contactKnockback(enemy,nx,ny){
   const type=enemy.type,phase=enemy.phase;
-  const charging=phase==='charge'&&type!=='crab',bashing=type==='shellback'&&phase==='active',lunging=type==='leech'&&phase==='lunge',enragedGate=type==='gatekeeper'&&phase==='enrageDash';
+  const charging=phase==='charge'&&type!=='crab',bashing=type==='shellback'&&phase==='active',lunging=(type==='leech'||type==='chick')&&phase==='lunge',enragedGate=type==='gatekeeper'&&phase==='enrageDash';
   const mass=lunging?2.0:(enemy.mass??(type==='charger'?2.4:type==='stalker'?.65:1))||1;
   let kx=-nx,ky=-ny;
   if((charging||lunging||bashing)&&Number.isFinite(enemy.aimX)&&Number.isFinite(enemy.aimY)){

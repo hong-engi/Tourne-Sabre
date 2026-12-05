@@ -50,18 +50,20 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     }
     if(e.phase==='windup'&&now>=e.phaseUntil){
       if(e.windPattern){
-        if(enraged){
+        if(e.vortex){
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:enraged?400:360,armAt:now,until:now+(enraged?2400:2000),damage:dmg(A,e,12,now),effect:'swirl',force:enraged?420:360,wind:true,art:'windWisp',fx:'stormWindCurrent'});
+        }else if(enraged){
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:420,armAt:now,until:now+700,damage:0,effect:'pull',force:320,wind:true,art:'windWisp',fx:'stormWindCurrent'});
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:360,showAt:now+700,armAt:now+700,until:now+1600,
             damage:dmg(A,e,12,now),effect:'push',force:440,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
         }else A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:360,armAt:now,until:now+1600,damage:dmg(A,e,12,now),effect:'push',force:360,onePush:true,wind:true,art:'windWisp',fx:'stormWindCurrent'});
         A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:345,to:345,band:30,gapSize:0,armAt:now+(enraged?700:0),until:now+1600,
           damage:dmg(A,e,10,now),wind:true});
-        const max=enraged?5:4,owned=A.enemies.filter(o=>o.hp>0&&o.summonerId===e.id&&o.type==='leech').length;
+        const max=enraged?5:4,owned=A.enemies.filter(o=>o.hp>0&&o.summonerId===e.id&&o.type==='chick').length;
         const count=Math.min(max-owned,enraged?4:3);
         for(let i=0;i<count;i++){
           const a=(i+owned)*TAU/max,p=destination(A,e,c.p.x+Math.cos(a)*190,c.p.y+Math.sin(a)*190,16);
-          const l=A.spawnPart(e,'leech',p,now);l.summonerId=e.id;l.hp=l.hpmax=A.bossPartHp(e,24);
+          const l=A.spawnPart(e,'chick',p,now);l.summonerId=e.id;l.hp=l.hpmax=A.bossPartHp(e,24);
           l.windBrood=enraged;
         }
       }
@@ -85,7 +87,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     if(now>=(e.nextAttack||0)&&c.dist<700){
       e.pattern=((e.pattern||0)+1)%3;aimAt(e,c);e.targetId=String(c.p._id);
       if(e.pattern===1){
-        e.windPattern=true;
+        e.windPattern=true;e.vortex=A.random()<.35;
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:enraged?340:280,armAt:now+750,until:now+750,telegraph:true,wind:true,art:'windWisp'});
         phase(e,'windup',750,now);
       }else if(e.pattern===2){

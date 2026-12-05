@@ -368,7 +368,7 @@ const methods={
       let firstInGroup=true;
       const add=(cx,cy,nx,ny,a,off=0,lenArg=f.len)=>{
         const len=lenArg*.35;
-        const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:200,fullLen:lenArg,
+        const w={id:`w-${++this.sequence}`,group,owner:ctx.id,ox:cx,oy:cy,off,emergeMs:260,fullLen:lenArg,
           x:cx-Math.cos(a)*len/2,y:cy-Math.sin(a)*len/2,cx,cy,angle:a,len,w:30,born:now,until:now+ms,nx,ny,
           moveDx:(citadel||round)?ctx.dx:nx,moveDy:(citadel||round)?ctx.dy:ny,centerLeader:firstInGroup,groupCenter,
           power:f.power||0,push:f.push||0,base:ctx.base,bank:ctx.mod.own.wallBank?[]:null,chase:ctx.mod.own.wallChase?V.wallChase.speed*V.wallChase.baseSpeed:0,impact:!!ctx.mod.own.wallImpact,burn:!!ctx.mod.own.xW08,chill:!!ctx.mod.own.wallChill,launch:!!ctx.mod.own.wallLaunch,
@@ -603,7 +603,7 @@ const methods={
     if (mod.own.turretBlast&&!t.blasted) {
       t.blasted=true;
       const c=this.ctxAt(player,id,sk,mod,now,t,0,-1);
-      this.demoBlast(this.addZone(c,'turret',{look:'turret',shape:'circle',at:'self',r:V.turretBlast.radius,power:V.turretBlast.power,tag:'blast'}),now);
+      this.demoBlast(this.addZone(c,'turret',{look:'turretBlast',shape:'circle',at:'self',r:V.turretBlast.radius,power:V.turretBlast.power,tag:'blast'},{until:now+500}),now);
     }
     for (const z of this.zones) if (z.owner===id&&z.turretId===t.id) z.until=now;
     for (const d of this.decoys) if (d.owner===id&&d.turretId===t.id) d.until=now;

@@ -29,7 +29,7 @@ const NEW_SKILLS = [
     fx:[hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:1.1}),hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:1.1})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검은 처음 맞힌 적 하나에게 {atk=50%} 피해를 주고 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({look:'needleRain',shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
-  {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 {text=0.6초} {text=동안 준비}하며 {text=범위 내 가장} {hp=}{text=이 높은 적}을 고정하고, 그 적 방향으로 크게 베어 {atk=500%}과 {text=3초 기절}을 줍니다.',
+  {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 {text=0.6초} {text=동안 준비}하며 {text=범위 내 가장} {hp=}{text=이 높은 적}을 고정하고, 그 적 방향으로 크게 베어 {atk=500%}과 {text=3초 기절}을 줍니다. 준비하는 동안 피해를 {guard=50%} 방어합니다.',
     speed:[0,600],fx:[hit({look:'iaido',shape:'line',at:'self',len:320,w:110,delay:600,power:5,status:{stun:3000},warn:true})]},
   {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:2100,description:'톱날을 던져 2.1초 동안 총 7번 {atk=×0.7} 피해를 줍니다. 맞은 적은 {slow=70%} 느려집니다.',
     fx:[hit({look:'sawThrow',shape:'circle',at:'self',r:70,flight:{range:300,speed:900,centerStop:true},ticks:7,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
@@ -617,7 +617,7 @@ function tuneIaido(spec, owned) {
     cut.power = Math.round(cut.power * powMult * 1000) / 1000;
   }
   const dr = (hasFocus ? (valOf('iaidoFocus').damageCut || 0) : 0) + (hasStill ? (valOf('sheathStillness').damageCut || 0) : 0);
-  if (dr > 0) spec.fx.push({t: 'guard', dr: Math.min(0.75, dr), ms: chargeMs});
+  spec.fx.push({t: 'guard', dr: Math.max(0.5, Math.min(0.75, dr)), ms: chargeMs});
   if (hasEarth) {
     const ev = valOf('earthSplitIaido');
     spec.fx.push(hit(Object.assign(
@@ -628,8 +628,8 @@ function tuneIaido(spec, owned) {
   if (hasTrail) {
     const tv = valOf('iaidoTrail');
     spec.fx.push(hit(Object.assign(
-      cut.shape === 'circle' ? {look: 'ringBurst', shape: 'circle', at: 'self', r: cut.r} : {look: 'slashLine', shape: 'line', at: 'self', len: cut.len, w: cut.w},
-      {delay: cut.delay + tv.intervalMs, every: tv.intervalMs, ticks: Math.max(1, Math.round(tv.durationMs / tv.intervalMs)), last: tv.durationMs, power: tv.power, tag: 'iaidoTrail'}
+      cut.shape === 'circle' ? {look: 'iaidoTrail', shape: 'circle', at: 'self', r: cut.r} : {look: 'iaidoTrail', shape: 'line', at: 'self', len: cut.len, w: cut.w},
+      {delay: cut.delay, every: tv.intervalMs, ticks: Math.max(1, Math.round(tv.durationMs / tv.intervalMs)), last: tv.durationMs, power: tv.power, tag: 'iaidoTrail'}
     )));
   }
   if (hasSlow) {

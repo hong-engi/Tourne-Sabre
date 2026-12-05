@@ -787,7 +787,8 @@ class EnemyArena {
     if (currentEncounter&&currentEncounter.tier==='boss') roster.boss=currentEncounter.type;
     const summons=[];
     if (current.includes('splitter')) summons.push('mite');
-    if (current.includes('brood')||roster.boss==='rootcrown'||roster.boss==='stormray') summons.push('leech');
+    if (current.includes('brood')||roster.boss==='rootcrown') summons.push('leech');
+    if (roster.boss==='stormray') summons.push('chick');
     if (summons.length) roster.summons=summons;
     return {...t,nextIn,next:compactObj({
       boss:enc&&enc.tier==='boss'?enc.type:undefined,
@@ -1943,7 +1944,16 @@ class EnemyArena {
         const nextA=curA+Math.max(-s.homing*dt,Math.min(s.homing*dt,diff));
         s.vx=Math.cos(nextA)*spd;s.vy=Math.sin(nextA)*spd;
       }
-      if (s.kind!=='sickle'&&s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
+      if (s.kind==='sabreWave'&&s.turnMs) {
+        if (s.returnAt&&now>=s.returnAt) {s.returnAt=0;s.turnStart=now;s.turnAim=Math.atan2(s.vy,s.vx);s.outVx=s.vx;s.outVy=s.vy;s.until+=s.turnMs;s.turnHit=false;}
+        if (s.turnStart!=null) {
+          const t=Math.min(1,(now-s.turnStart)/s.turnMs),k=t*t*(3-2*t),back=1-k*(1+(s.returnSpeed||1));
+          s.vx=s.outVx*back;s.vy=s.outVy*back;s.turnSpin=3*Math.PI*k;
+          if (k>=.5&&!s.turnHit) {s.turnHit=true;s.hitIds=[];}
+          if (t>=1) {s.turnStart=null;s.turnAim=undefined;s.turnSpin=0;}
+        }
+      }
+      if (s.kind!=='sickle'&&!s.turnMs&&s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
       const prevX=s.x,prevY=s.y;
       s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;
       if (mirrors.size&&s.owner==='player'&&!s.mirrored&&mirrors.has(String(s.sourceId))) this.mirrorShot(s);
@@ -3091,7 +3101,7 @@ class EnemyArena {
     return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
       heal,healFeedback,augmentProgress:augmentProgress(this,player,mod,this.sk(state),now),
       shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
-      dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
+      dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,overdriveRefund:state.sk&&state.sk.overdrive&&state.sk.overdrive.until>now?state.sk.overdrive.spent:0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
   }
   // 지우개 검: a blade touching an enemy shot, ground hazard, stake or egg wipes one of them.
   erase(player,state,poses,weapons,now) {
@@ -3344,6 +3354,7 @@ class EnemyArena {
     delete row.hiddenUntil;delete row.riftAt;delete row.riftDoneAt;delete row.variantUntil;delete row.riftWarnMs;
     if (e.hiddenUntil>now) row.hiddenLeft=remaining(e.hiddenUntil);
     if (e.riftTo) {row.riftLeft=remaining(e.riftAt);row.riftWarnMs=e.riftWarnMs;}
+    else if (e.variant==='rift'&&e.variantNextAt>now) row.riftBuild=Math.max(0,Math.min(1,1-(e.variantNextAt-now)/2000));
     if (e.riftDoneAt&&now-e.riftDoneAt<450) row.riftAge=Math.round(now-e.riftDoneAt);
     else {delete row.riftFromX;delete row.riftFromY;}
     if (e.variant==='golden') row.goldLeft=remaining(e.variantUntil);
@@ -3413,7 +3424,7 @@ class EnemyArena {
     }
     if (e.type==='egg'&&e.hatchAt) {row.hatchLeft=Math.round(Math.max(0,e.hatchAt-now));row.hatchTotal=2200;}
     if (e.type==='lantern'&&e.phase==='closed'&&e.phaseUntil) {row.shieldLeft=Math.round(Math.max(0,e.phaseUntil-now));row.shieldTotal=2200;}
-    if (e.type==='leech'&&e.phase==='lunge') row.lunging=true;
+    if ((e.type==='leech'||e.type==='chick')&&e.phase==='lunge') row.lunging=true;
     if (e.type==='swordsaint') {
       if (e.phase==='slamWindup'&&e.phaseUntil>e.slamStart) {
         const t=Math.max(0,Math.min(1,(now-e.slamStart)/(e.phaseUntil-e.slamStart)));
@@ -3429,7 +3440,7 @@ class EnemyArena {
   });}
   state(now) {
     return {enemies:this.snapshot(now),
-      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle})=>({id,owner,x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
+      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,turnStart,turnAim,turnMs})=>({id,owner,x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
         kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(kind==='sabreWave'&&sourceType?{sourceType}:{}),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
