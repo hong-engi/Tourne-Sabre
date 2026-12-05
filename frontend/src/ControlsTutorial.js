@@ -87,12 +87,23 @@ export function getTutorialStep(hud) {
 
 export function TutorialComplete({onChoose, busy, error}) {
   const dialog = useRef(null);
+  // A farewell from the hero first, then the continue / restart choice.
+  const [farewell, setFarewell] = useState(true);
+  const finishFarewell = () => {
+    setFarewell(false);
+    dialog.current?.focus();
+  };
   useEffect(() => {
     const previous = document.activeElement;
     dialog.current?.focus();
     return () => previous?.focus();
   }, []);
-  const trapTab = event => {
+  const onKeyDown = event => {
+    if (farewell && event.key === 'Enter' && !event.repeat && !event.isComposing) {
+      event.preventDefault();
+      finishFarewell();
+      return;
+    }
     if (event.key !== 'Tab') return;
     const buttons = dialog.current.querySelectorAll('button:enabled');
     const edge = buttons[event.shiftKey ? 0 : buttons.length - 1];
@@ -102,17 +113,23 @@ export function TutorialComplete({onChoose, busy, error}) {
     }
   };
   return <section ref={dialog} tabIndex={-1} className="run-tutorial run-tutorial-in-arena tutorial-complete" role="dialog" aria-modal="true"
-    aria-label="튜토리얼 완료" onKeyDown={trapTab}>
+    aria-label="튜토리얼 완료" onKeyDown={onKeyDown}>
     <span className="run-tutorial-portrait" aria-hidden="true"/>
-    <TutorialSpeech speechKey="complete" title="튜토리얼 완료">
-      <p>5레벨에 도달했어요! 지금까지 얻은 스킬과 증강으로 이어서 플레이하거나, 1레벨부터 새 게임을 시작할 수 있어요.</p>
-      <p>이 튜토리얼에서 이어서 플레이한 결과는 순위표와 플레이 기록에 남지 않아요.</p>
-    </TutorialSpeech>
-    {error && <p role="alert" className="tutorial-complete-error">{error}</p>}
-    <div className="tutorial-complete-actions">
+    {farewell
+      ? <TutorialSpeech key="farewell" speechKey="complete-farewell" title="그동안 수고했어요!"
+        action={<button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={finishFarewell}>다음</button>}>
+        <p>벌써 <strong>5레벨</strong>이 됐네요! 회전하는 검에 스킬과 주문, 증강까지 모두 익히셨어요.</p>
+        <p>앞으로 더 많은 증강을 모아 점점 강해져서, 저와 함께 몰려오는 적들을 물리쳐요!</p>
+      </TutorialSpeech>
+      : <TutorialSpeech key="choice" speechKey="complete" title="이어서 하시겠어요?">
+        <p>지금까지 얻은 스킬과 증강으로 이어서 플레이하거나, 1레벨부터 새 게임을 시작할 수 있어요.</p>
+        <p>이 튜토리얼에서 이어서 플레이한 결과는 순위표와 플레이 기록에 남지 않아요.</p>
+      </TutorialSpeech>}
+    {!farewell && error && <p role="alert" className="tutorial-complete-error">{error}</p>}
+    {!farewell && <div className="tutorial-complete-actions">
       <button type="button" disabled={busy} onClick={() => onChoose(false)}>이어서 플레이</button>
       <button type="button" disabled={busy} onClick={() => onChoose(true)}>처음부터 다시 시작</button>
-    </div>
+    </div>}
   </section>;
 }
 
