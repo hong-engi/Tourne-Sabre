@@ -36,7 +36,9 @@
       if (Math.hypot(dx, dy) < 1) { dx = next.x - p.x; dy = next.y - p.y; }
       const length = Math.hypot(dx, dy) || 1;
       const taper = Math.pow((p.t - start.t) / span, .85) * Math.min(1, span / 130);
-      return {x: p.x, y: p.y, nx: -dy / length * taper * width, ny: dx / length * taper * width};
+      const nx = -dy / length, ny = dx / length;
+      const halfWidth = typeof width === 'function' ? width(p, nx, ny) : width;
+      return {x: p.x, y: p.y, nx: nx * taper * halfWidth, ny: ny * taper * halfWidth};
     });
     const edgeAt = (offset) => path.map(p => ({x: p.x + p.nx * offset, y: p.y + p.ny * offset}));
 

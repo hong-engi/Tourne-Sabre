@@ -1634,6 +1634,10 @@ function paintWildBoomerang(base,wild){
     ctx.save();ctx.filter='none';WILD_BOOMERANG_MARK[wild](ctx,w,h,radius);ctx.restore();
   };
 }
+function houndRibbonWidth(p,nx,ny){
+  const along=Math.abs(nx*p.sin+ny*p.cos),across=Math.abs(nx*p.cos-ny*p.sin);
+  return along*p.halfLength+across*p.halfWidth;
+}
 function drawHoundBlade(ctx,owner,blade,time,reduced){
   const {sw_angle,sw_w,sw_h}=blade,radius=owner.r+blade.sw_r;
   const key=`${owner.id}:${blade.blade}:hound`;
@@ -1642,13 +1646,13 @@ function drawHoundBlade(ctx,owner,blade,time,reduced){
   else {
     const trail=trails.get(key)||{poses:[]};
     trails.set(key,trail);trail.seen=time;
-    const {poses}=trail,ox=blade.x??owner.pos.x,oy=blade.y??owner.pos.y,reach=radius+sw_h*.16;
+    const {poses}=trail,ox=blade.x??owner.pos.x,oy=blade.y??owner.pos.y;
     while(poses.length&&time-poses[0].t>=240)poses.shift();
-    const x=ox-sin*reach,y=oy-cos*reach,last=poses[poses.length-1];
+    const x=ox-sin*radius,y=oy-cos*radius,last=poses[poses.length-1];
     const gap=last?Math.hypot(x-last.x,y-last.y):Infinity;
     if(gap>100||last?.t>time)poses.length=0;
-    if(!poses.length||gap>=4)poses.push({x,y,t:time});
-    ghostTrailFx.draw(ctx,poses,time,-ox,-oy,sw_w*.24,ghostTrailFx.smokeLayers,'source-over');
+    if(!poses.length||gap>=4)poses.push({x,y,t:time,sin,cos,halfLength:sw_h/2,halfWidth:sw_w/2});
+    ghostTrailFx.draw(ctx,poses,time,-ox,-oy,houndRibbonWidth,ghostTrailFx.smokeLayers,'source-over');
   }
   for(let i=0;i<count;i++){
     const life=reduced?0:(time/(420+(i%3)*85)+i/count)%1;

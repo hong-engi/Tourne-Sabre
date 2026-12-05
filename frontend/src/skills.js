@@ -1057,9 +1057,10 @@ function houndTwinPose(player,s,now,dt,restAngle) {
       const t=phase*phase*(3-2*phase);
       const active=elapsed>=0&&elapsed<=v.swingMs;
       const swing=elapsed<0?0:t;
-      const advance=v.swingAdvance*swing,sway=v.swingSway*Math.sin(Math.PI*swing)*Math.sign(a.arc);
-      h.x=a.x+a.dir.x*advance-a.dir.y*sway;
-      h.y=a.y+a.dir.y*advance+a.dir.x*sway;
+      const advance=v.swingAdvance*Math.sin(Math.PI*swing);
+      const slide=v.swingSlide*Math.sign(a.arc)*(elapsed<0?-t/2:t-.5);
+      h.x=a.x+a.dir.x*advance+a.dir.y*slide;
+      h.y=a.y+a.dir.y*advance-a.dir.x*slide;
       h.angle=elapsed<0?a.from+wrapAngle(a.start-a.from)*t:a.start+a.arc*t;
       return {x:h.x,y:h.y,sw_angle:h.angle,sw_r:hilt-r,houndPhase:active?'swing':'ready',visualOnly:!active,
         ...(active?{houndSwing:a.token,skillState:player.combatState}:{})};
