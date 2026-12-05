@@ -1635,9 +1635,21 @@ function paintWildBoomerang(base,wild){
   };
 }
 function drawHoundBlade(ctx,owner,blade,time,reduced){
-  const {houndPhase,sw_angle,sw_w,sw_h}=blade,radius=owner.r+blade.sw_r;
+  const {sw_angle,sw_w,sw_h}=blade,radius=owner.r+blade.sw_r;
   const key=`${owner.id}:${blade.blade}:hound`;
   const count=reduced?2:7,sin=Math.sin(sw_angle),cos=Math.cos(sw_angle);
+  if(reduced)trails.delete(key);
+  else {
+    const trail=trails.get(key)||{poses:[]};
+    trails.set(key,trail);trail.seen=time;
+    const {poses}=trail,ox=blade.x??owner.pos.x,oy=blade.y??owner.pos.y,reach=radius+sw_h*.16;
+    while(poses.length&&time-poses[0].t>=240)poses.shift();
+    const x=ox-sin*reach,y=oy-cos*reach,last=poses[poses.length-1];
+    const gap=last?Math.hypot(x-last.x,y-last.y):Infinity;
+    if(gap>100||last?.t>time)poses.length=0;
+    if(!poses.length||gap>=4)poses.push({x,y,t:time});
+    ghostTrailFx.draw(ctx,poses,time,-ox,-oy,sw_w*.24,ghostTrailFx.smokeLayers,'source-over');
+  }
   for(let i=0;i<count;i++){
     const life=reduced?0:(time/(420+(i%3)*85)+i/count)%1;
     const along=radius+sw_h*((i+.5)/count-.5);
@@ -1652,13 +1664,8 @@ function drawHoundBlade(ctx,owner,blade,time,reduced){
   }
   ctx.save();
   ctx.filter='grayscale(1) brightness(.55) contrast(1.22)';
-  if(houndPhase==='swing'||houndPhase==='orbit'){
-    trailed(ctx,key,sw_angle,radius,sw_w,sw_h,time,reduced,{length:90,alpha:.28},paintSabre);
-  }else{
-    trails.delete(key);
-    ctx.rotate(-sw_angle);
-    paintSabre(ctx,sw_w,sw_h,radius);
-  }
+  ctx.rotate(-sw_angle);
+  paintSabre(ctx,sw_w,sw_h,radius);
   ctx.restore();
 }
 // Blades that stand apart from the player: mirror clones, turrets, the

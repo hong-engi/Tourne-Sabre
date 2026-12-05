@@ -1048,17 +1048,19 @@ function houndTwinPose(player,s,now,dt,restAngle) {
     if (h) h.attack=null;
   }
   if (!h&&!foe) return null;
-  if (!h) h=s.hound={...home,angle:restAngle};
+  if (!h) h=s.hound={...home,vx:0,vy:0,angle:restAngle};
   h.targetId=foe?.id;
   if (h.attack) {
     const a=h.attack,age=now-a.at,elapsed=age-v.windupMs;
     if (elapsed<v.swingMs+v.recoveryMs) {
-      const t=Math.max(0,Math.min(1,elapsed/v.swingMs));
+      const phase=elapsed<0?age/v.windupMs:Math.min(1,elapsed/v.swingMs);
+      const t=phase*phase*(3-2*phase);
       const active=elapsed>=0&&elapsed<=v.swingMs;
-      const advance=v.swingAdvance*t*t*(3-2*t),sway=v.swingSway*Math.sin(Math.PI*t)*Math.sign(a.arc);
+      const swing=elapsed<0?0:t;
+      const advance=v.swingAdvance*swing,sway=v.swingSway*Math.sin(Math.PI*swing)*Math.sign(a.arc);
       h.x=a.x+a.dir.x*advance-a.dir.y*sway;
       h.y=a.y+a.dir.y*advance+a.dir.x*sway;
-      h.angle=elapsed<0?a.from+wrapAngle(a.start-a.from)*age/v.windupMs:a.start+a.arc*t;
+      h.angle=elapsed<0?a.from+wrapAngle(a.start-a.from)*t:a.start+a.arc*t;
       return {x:h.x,y:h.y,sw_angle:h.angle,sw_r:hilt-r,houndPhase:active?'swing':'ready',visualOnly:!active,
         ...(active?{houndSwing:a.token,skillState:player.combatState}:{})};
     }
@@ -1071,15 +1073,21 @@ function houndTwinPose(player,s,now,dt,restAngle) {
     const dir=bladeDir(aim),gap=(foe.r||0)+v.standoff;
     goal={x:foe.x-dir.x*gap,y:foe.y-dir.y*gap};
   }
-  const dx=goal.x-h.x,dy=goal.y-h.y,d=Math.hypot(dx,dy),step=v.moveSpeed*dt;
-  if (d<=step) {
+  const dx=goal.x-h.x,dy=goal.y-h.y,d=Math.hypot(dx,dy);
+  if (d<=v.arrivalRadius) {
     if (!foe) {s.hound=null;return null;}
-    h.x=goal.x;h.y=goal.y;
+    h.vx=0;h.vy=0;
     const token=s.houndSwing=(s.houndSwing||0)+1,side=token%2?1:-1;
     h.attack={at:now,x:h.x,y:h.y,dir:bladeDir(aim),from:h.angle,start:aim-v.halfArc*side,arc:2*v.halfArc*side,token};
   } else {
-    h.x+=dx/d*step;h.y+=dy/d*step;
-    const heading=Math.atan2(-dx,-dy);
+    // Brake within the distance left to travel. Limit changes to the full
+    // velocity vector so the blade carries momentum when the target turns.
+    const desired=Math.min(v.moveSpeed,Math.sqrt(v.moveAccel*d),d/Math.max(dt,1/60));
+    const ax=dx/d*desired-h.vx,ay=dy/d*desired-h.vy;
+    const steer=Math.min(1,v.moveAccel*dt/(Math.hypot(ax,ay)||1));
+    h.vx+=ax*steer;h.vy+=ay*steer;
+    h.x+=h.vx*dt;h.y+=h.vy*dt;
+    const heading=h.vx||h.vy?Math.atan2(-h.vx,-h.vy):h.angle;
     h.angle=wrapAngle(h.angle+wrapAngle(heading-h.angle)*Math.min(1,dt*v.turnSpeed));
   }
   return {x:h.x,y:h.y,sw_angle:h.angle,sw_r:hilt-r,houndPhase:h.attack?'ready':'flight',visualOnly:true};

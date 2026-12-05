@@ -23,7 +23,7 @@
     {offset: 0, spread: .18, color: '#fff0b8', alpha: .6},
   ];
 
-  function draw(ctx, points, time, x, y, width, palette) {
+  function draw(ctx, points, time, x, y, width, palette, blend = 'lighter') {
     if (points.length < 2) return;
     const start = points[0], end = points[points.length - 1];
     const fade = 1 - (time - end.t) / lifetime;
@@ -42,7 +42,7 @@
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = blend;
     const alpha = ctx.globalAlpha * fade;
     (palette || layers).forEach(layer => {
       const left = edgeAt(layer.offset + layer.spread), right = edgeAt(layer.offset - layer.spread).reverse();
@@ -67,8 +67,15 @@
     {offset: .58, spread: .08, color: '#ffe590', alpha: .72},
     {offset: 0, spread: .16, color: '#fff6d0', alpha: .92},
   ];
+  const smokeLayers = [
+    {offset: 0, spread: 1.4, color: '#141219', alpha: .16},
+    {offset: 0, spread: .95, color: '#0b0a0f', alpha: .4},
+    {offset: -.64, spread: .105, color: '#484451', alpha: .47},
+    {offset: .58, spread: .08, color: '#37343f', alpha: .42},
+    {offset: 0, spread: .16, color: '#09080d', alpha: .6},
+  ];
 
-  const api = {draw, lifetime, slowLayers, goldLayers};
+  const api = {draw, lifetime, slowLayers, goldLayers, smokeLayers};
   if (typeof module !== 'undefined') module.exports = api;
   else window.ghostTrailFx = api;
 }());
