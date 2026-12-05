@@ -3592,7 +3592,6 @@ class EnemyArena {
     if (e.maskSwapUntil>now) row.maskSwap=wire((e.maskSwapUntil-now)/bestiary.THEME_TUNING.masker.maskSwapFxMs);
     if (e.type==='masker') {
       row.maskRole='core';row.maskLinkId=e.id;
-      if (Number.isFinite(e.maskFlareX)&&Number.isFinite(e.maskFlareY)) {row.maskFlareX=wire(e.maskFlareX);row.maskFlareY=wire(e.maskFlareY);}
       if (e.maskDashWarnUntil>now) row.maskDashWarnLeft=remaining(e.maskDashWarnUntil);
       if (e.maskDashUntil>now) row.maskDashLeft=remaining(e.maskDashUntil);
       const target=(e.maskDashTargets||[]).find(o=>o.id===e.id);
@@ -3601,7 +3600,6 @@ class EnemyArena {
     if (e.type==='decoy'&&e.maskDecoy) {
       row.maskRole='decoy';row.maskLinkId=e.parentId;
       const parent=this.byId(e.parentId);
-      if (parent&&Number.isFinite(parent.maskFlareX)&&Number.isFinite(parent.maskFlareY)) {row.maskFlareX=wire(parent.maskFlareX);row.maskFlareY=wire(parent.maskFlareY);}
       if (e.maskMissUntil>now) row.maskMissLeft=remaining(e.maskMissUntil);
       if (parent&&parent.maskDashWarnUntil>now) row.maskDashWarnLeft=remaining(parent.maskDashWarnUntil);
       if (parent&&parent.maskDashUntil>now) row.maskDashLeft=remaining(parent.maskDashUntil);

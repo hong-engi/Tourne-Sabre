@@ -448,11 +448,13 @@ const ORB_ART={chip:'xp-chip',gem:'xp-gem',super:'xp-cluster',elite:'xp-crown'};
 const ORB_HEIGHT={chip:38,gem:44,super:50,elite:56};
 const enemyHealth = new Map();
 const healthTrails = new Map();
+const maskDashTrails = new Map();
 const dashAfterimages = new Map();
 let bossIntro;
 const seenShieldBreaks = new Map();
 function syncFrameLookups(enemies, time) {
   for(const [id,trail] of healthTrails)if(time-trail.seen>1800)healthTrails.delete(id);
+  for(const [id,trail] of maskDashTrails)if(time-trail[trail.length-1].t>=ghostTrailFx.lifetime)maskDashTrails.delete(id);
   for(const [id,poses] of dashAfterimages)if(!poses.length||time-poses[poses.length-1].at>280)dashAfterimages.delete(id);
   renderEnemyById.clear();
   for (let i = 0; i < enemies.length; i++) renderEnemyById.set(enemies[i].id, enemies[i]);
@@ -476,6 +478,7 @@ export function resetEffects() {
   absorbAnchor = null;
   enemyHealth.clear();
   healthTrails.clear();
+  maskDashTrails.clear();
   dashAfterimages.clear();
   bossIntro=null;
   seenShieldBreaks.clear();
@@ -3303,11 +3306,10 @@ function drawPhantomLink(ctx,e,me,size,time,reduced){
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(x,y);ctx.stroke();
   ctx.restore();
 }
-const maskDashTrails=new Map();
-function drawMaskLink(ctx,ax,ay,bx,by,time,reduced){
+function drawMaskLink(ctx,ax,ay,bx,by,time,reduced,swap=0){
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
   if(len<8)return;
-  const nx=-dy/len,ny=dx/len,steps=Math.max(8,Math.ceil(len/14));
+  const nx=-dy/len,ny=dx/len,steps=reduced?1:Math.min(20,Math.max(6,Math.ceil(len/24)));
   const strand=(phase,amp)=>{
     ctx.beginPath();
     for(let i=0;i<=steps;i++){
@@ -3318,11 +3320,12 @@ function drawMaskLink(ctx,ax,ay,bx,by,time,reduced){
     ctx.stroke();
   };
   ctx.save();
-  ctx.globalAlpha*=.24;
+  ctx.globalAlpha*=.24+.58*swap;
   ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.lineWidth=1.5;ctx.strokeStyle='#b2a2d8';strand(0,3);
+  const wave=3+4*swap;
+  ctx.lineWidth=1.5+swap;ctx.strokeStyle=swap>0?'#cd87fd':'#b2a2d8';strand(0,wave);
   if(!reduced){
-    ctx.strokeStyle='#a187c0';strand(Math.PI,3);
+    ctx.strokeStyle=swap>0?'#984ce3':'#a187c0';strand(Math.PI,wave);
     const t0=(time/900)%1;
     for(const k of [t0,(t0+.5)%1]){
       const px=ax+dx*k,py=ay+dy*k;
@@ -3331,22 +3334,82 @@ function drawMaskLink(ctx,ax,ay,bx,by,time,reduced){
   }
   ctx.restore();
 }
+const MASK_SWAP_TRAVEL=.64;
 function drawMaskSwapLink(ctx,ax,ay,bx,by,strength,reduced){
   const dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
   if(length<8)return;
   const progress=1-strength;
   ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));
-  ctx.strokeStyle='#b591dc';ctx.lineWidth=1.5;ctx.lineCap='round';
-  ctx.globalAlpha*=strength*.48;ctx.setLineDash([3,6]);
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
-  if(!reduced){
-    ctx.setLineDash([]);
-    ctx.fillStyle='#d7adf1';
-    for(const direction of [1,-1]){
-      const x=(direction===1?progress:strength)*length;
-      ctx.fillRect(Math.max(0,x-6),direction*3-1.5,Math.min(length,x+6)-Math.max(0,x-6),3);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  if(reduced){
+    ctx.strokeStyle='#bb65f8';ctx.lineWidth=5;ctx.setLineDash([6,9]);
+    ctx.globalAlpha*=strength*.8;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
+  }else{
+    const head=length*Math.min(1,progress/MASK_SWAP_TRAVEL);
+    const tailRatio=Math.min(1,strength/(1-MASK_SWAP_TRAVEL));
+    const tail=head-Math.min(116,length*.46)*tailRatio;
+    const start=Math.max(0,tail),lift=Math.min(18,length*.15);
+    const offset=x=>lift*Math.sin(Math.PI*x/length);
+    const gradient=ctx.createLinearGradient(tail,0,head,0);
+    gradient.addColorStop(0,'#8d24fc00');
+    gradient.addColorStop(.4,'#b345ff');
+    gradient.addColorStop(.78,'#d67dff');
+    gradient.addColorStop(1,'#f1cbff');
+    const alpha=ctx.globalAlpha*tailRatio;
+    ctx.beginPath();ctx.moveTo(start,offset(start));
+    for(let i=1;i<=10;i++){
+      const x=start+(head-start)*i/10;
+      ctx.lineTo(x,offset(x));
     }
+    ctx.strokeStyle=gradient;
+    ctx.globalAlpha=alpha*.4;ctx.lineWidth=17;ctx.stroke();
+    ctx.globalAlpha=alpha;ctx.lineWidth=7;ctx.stroke();
+    circle(ctx,head,offset(head),5,'#f1cbff');
   }
+  ctx.restore();
+}
+function drawMaskSwapImpact(ctx,e,reduced){
+  if(e.maskRole!=='core'||!(e.maskSwap>0)||e.maskSwap>1-MASK_SWAP_TRAVEL)return;
+  const fade=e.maskSwap/(1-MASK_SWAP_TRAVEL),y=-e.r*.5;
+  const radius=reduced?9:6+8*fade;
+  ctx.save();ctx.globalAlpha*=fade;
+  const glow=ctx.createRadialGradient(0,y,0,0,y,radius);
+  glow.addColorStop(0,'#edc5ff');glow.addColorStop(.38,'#bb52ff');glow.addColorStop(1,'#9e29ff00');
+  circle(ctx,0,y,radius,glow);
+  circle(ctx,0,y,2.5,'#f0caff');
+  ctx.restore();
+}
+function drawMaskDashArrow(ctx,e){
+  if(!(e.maskDashWarnLeft>0)||!Number.isFinite(e.maskDashToX)||!Number.isFinite(e.maskDashToY))return;
+  const dx=e.maskDashToX-e.x,dy=e.maskDashToY-e.y,length=Math.hypot(dx,dy),start=e.r*.65;
+  if(length<start+10)return;
+  ctx.save();ctx.rotate(Math.atan2(dy,dx));
+  ctx.translate(start,0);
+  ctx.globalAlpha*=.85;
+  arrowPath(ctx,length-start,e.r*1.8);
+  ctx.setLineDash([8,7]);
+  ctx.strokeStyle='#bb80ed';ctx.lineWidth=1.8;ctx.stroke();
+  ctx.restore();
+}
+function drawMaskDashTrail(ctx,e,time){
+  if(e.maskSwap>0){maskDashTrails.delete(e.id);return;}
+  let trail=maskDashTrails.get(e.id);
+  if(e.maskDashLeft>0&&!(e.maskDashWarnLeft>0)){
+    if(!trail){trail=[];maskDashTrails.set(e.id,trail);}
+    const last=trail[trail.length-1];
+    if(!last||Math.hypot(e.x-last.x,e.y-last.y)>=6)trail.push({x:e.x,y:e.y,t:time});
+  }
+  if(!trail)return;
+  while(trail.length&&(trail.length>10||time-trail[0].t>=ghostTrailFx.lifetime))trail.shift();
+  if(!trail.length)maskDashTrails.delete(e.id);
+  if(trail.length<2)return;
+  const fade=1-(time-trail[trail.length-1].t)/ghostTrailFx.lifetime;
+  ctx.save();ctx.globalAlpha*=fade;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(trail[0].x-e.x,trail[0].y-e.y);
+  for(let i=1;i<trail.length;i++)ctx.lineTo(trail[i].x-e.x,trail[i].y-e.y);
+  ctx.lineWidth=e.r*.8;ctx.strokeStyle='#874ac344';ctx.stroke();
+  ctx.lineWidth=e.r*.23;ctx.strokeStyle='#c88cf1aa';ctx.stroke();
   ctx.restore();
 }
 function drawMaskGroup(ctx,e,x,y,time,reduced){
@@ -3356,34 +3419,16 @@ function drawMaskGroup(ctx,e,x,y,time,reduced){
     const o=renderEnemies[i];
     if(o.maskLinkId!==e.maskLinkId||!(o.hp>0)||String(o.id)<=String(e.id))continue;
     const ax=0,ay=-e.r*.5,bx=o.x-e.x,by=o.y-e.y-o.r*.5;
-    drawMaskLink(ctx,ax,ay,bx,by,time,reduced);
-    if(e.maskSwap>0&&o.maskSwap>0) drawMaskSwapLink(ctx,ax,ay,bx,by,Math.min(e.maskSwap,o.maskSwap),reduced);
-  }
-  if(e.maskDashWarnLeft>0&&Number.isFinite(e.maskDashToX)&&Number.isFinite(e.maskDashToY)){
-    const dx=e.maskDashToX-e.x,dy=e.maskDashToY-e.y,angle=Math.atan2(dy,dx),length=Math.hypot(dx,dy);
-    if(length>e.r+8){
-      ctx.save();ctx.rotate(angle);ctx.setLineDash([6,5]);ctx.lineWidth=1.5;ctx.strokeStyle='#a997c688';
-      ctx.beginPath();ctx.moveTo(e.r,0);ctx.lineTo(length,0);ctx.stroke();ctx.setLineDash([]);
-      ctx.beginPath();ctx.moveTo(length-7,-5);ctx.lineTo(length,0);ctx.lineTo(length-7,5);ctx.stroke();ctx.restore();
+    const strength=Math.min(e.maskSwap||0,o.maskSwap||0);
+    drawMaskLink(ctx,ax,ay,bx,by,time,reduced,strength);
+    if(strength>0){
+      // The former core position is occupied by the decoy after the swap.
+      if(e.maskRole==='core')drawMaskSwapLink(ctx,bx,by,ax,ay,strength,reduced);
+      else drawMaskSwapLink(ctx,ax,ay,bx,by,strength,reduced);
     }
   }
-  if(e.maskDashWarnLeft>0&&Number.isFinite(e.maskFlareX)&&Number.isFinite(e.maskFlareY)){
-    const dx=e.maskFlareX-e.x,dy=e.maskFlareY-e.y;
-    ctx.strokeStyle='#a997c688';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
-    ctx.strokeRect(dx-9,dy-9,18,18);ctx.setLineDash([]);
-  }
-  if(e.maskSwap>0)maskDashTrails.delete(e.id);
-  let trail=maskDashTrails.get(e.id);
-  if(e.maskDashLeft>0&&!reduced){
-    if(!trail){trail=[];maskDashTrails.set(e.id,trail);}
-    const last=trail[trail.length-1];
-    if(!last||Math.hypot(e.x-last.x,e.y-last.y)>=4)trail.push({x:e.x,y:e.y,t:time});
-  }
-  if(trail){
-    while(trail.length&&time-trail[0].t>=ghostTrailFx.lifetime)trail.shift();
-    if(trail.length)ghostTrailFx.draw(ctx,trail,time,-e.x,-e.y,e.r*.55);
-    else maskDashTrails.delete(e.id);
-  }
+  if(!reduced)drawMaskDashTrail(ctx,e,time);
+  drawMaskDashArrow(ctx,e);
   ctx.restore();
 }
 const DECOY_MISS_STREAKS=[
@@ -3825,14 +3870,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       if(burning)neonBody(ctx,key,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced,frame,frames);
       if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
       if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
+      sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
       if(e.maskSwap>0){
         ctx.save();
-        if(!reduced)ctx.scale(1-.44*e.maskSwap,1+.11*e.maskSwap);
-        sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
+        ctx.filter='none';
         ctx.globalAlpha*=e.maskSwap*.65;
-        spriteSilhouette(ctx,key,bodyX,-drawn,drawn*2,drawn*2,'#c394eb',frame,frames);
+        const shift=reduced?0:drawn*.24*e.maskSwap;
+        spriteSilhouette(ctx,key,bodyX+shift,-drawn,drawn*2,drawn*2,'#c394eb',frame,frames);
         ctx.restore();
-      }else sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
+      }
       if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){
@@ -3850,6 +3896,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   ctx.restore();ctx.globalAlpha=1;
   if(e.variant)drawVariantFront(ctx,e,drawn,time,reduced);
   drawDecoyMiss(ctx,e.r,decoyMissFade,reduced);
+  drawMaskSwapImpact(ctx,e,reduced);
   drawSplitProtection(ctx,e,reduced);
   if(e.superconductContactLeft>0){
     const duration=effectArt.elementalReaction.duration;

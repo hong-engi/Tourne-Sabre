@@ -176,7 +176,7 @@ function keepRange(e,c,want,band=80,strafe=.6){
   const radial=clamp((c.dist-want)/band,-1,1),s=Math.sin(c.now/1500+e.seed)*strafe;
   e.vx=(c.nx*radial-c.ny*s)*c.base;e.vy=(c.ny*radial+c.nx*s)*c.base;
 }
-const MASK_DASH_TURN=Math.PI/9,MASK_DASH_RANGE=120,MASK_DASH_SPEED=150;
+const MASK_DASH_TURN=Math.PI/9;
 function maskRingSteer(e,c,angle){
   const T=THEME_TUNING.masker;
   if ((c.nx||c.ny)&&c.dist<T.minShotRange) {
@@ -195,7 +195,7 @@ function maskDashMove(e,c,leader){
   else {
     const dx=target.x-e.x,dy=target.y-e.y,len=Math.hypot(dx,dy)||1;
     const left=Math.max(c.dt,(leader.maskDashUntil-c.now)/1000);
-    const speed=Math.min(MASK_DASH_SPEED,len/left);
+    const speed=Math.min(THEME_TUNING.masker.maskDashSpeed,len/left);
     e.vx=dx/len*speed;e.vy=dy/len*speed;
   }
   return true;
@@ -291,7 +291,7 @@ function slagHitsForge(e,now){
 const THEME_TUNING={
   balloon:{regrowMs:3000},
   charger:{windupMs:400,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
-  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashMs:800,maskDashEveryMs:6500,
+  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashSpeed:450,maskDashEveryMs:6500,
     ringRadius:340,minShotRange:240,shotRange:620,shotSpeed:420,maskSwapCooldownMs:8000,maskSwapFxMs:520},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
@@ -885,19 +885,24 @@ const AI={
         decoy.maskDecoy=true;decoy.maskSlot=slot;
       }
     }
-    if (e.phase==='hunt'&&c.dist>=T.minShotRange&&decoys.length===2&&now>=(e.maskDashAt||0)) {
-      const group=[e,...decoys],center={x:c.p.x,y:c.p.y};
-      e.maskFlareX=center.x;e.maskFlareY=center.y;e.maskDashWarnUntil=now+T.maskDashWarnMs;e.maskDashUntil=e.maskDashWarnUntil+T.maskDashMs;e.maskDashAt=now+T.maskDashEveryMs;
-      e.maskDashTargets=[];e.maskRingA+=MASK_DASH_TURN;
-      for (const actor of group) {
-        const slot=actor===e?0:actor.maskSlot||1;
-        const a=e.maskRingA+slot*TAU/3;
-        const edge=edgeOf(A,actor.r);
-        const dx=clamp(center.x+Math.cos(a)*T.ringRadius,-edge,edge)-actor.x;
-        const dy=clamp(center.y+Math.sin(a)*T.ringRadius,-edge,edge)-actor.y;
-        const scale=Math.min(1,MASK_DASH_RANGE/(Math.hypot(dx,dy)||1));
-        e.maskDashTargets.push({id:actor.id,x:actor.x+dx*scale,y:actor.y+dy*scale});
-      }
+    if (e.phase==='hunt'&&c.dist>=T.minShotRange&&decoys.length===2&&now>=(e.maskDashAt||0)&&!(e.maskDashUntil>now)) {
+      e.maskRingA+=MASK_DASH_TURN;
+      const offsets=[e,...decoys].map(actor=>{
+        const angle=e.maskRingA+(actor===e?0:actor.maskSlot)*TAU/3;
+        return {actor,x:Math.cos(angle)*T.ringRadius,y:Math.sin(angle)*T.ringRadius,edge:edgeOf(A,actor.r)};
+      });
+      // Translate the whole triangle at arena edges to keep its three sides equal.
+      const centerX=clamp(c.p.x,Math.max(...offsets.map(o=>-o.edge-o.x)),Math.min(...offsets.map(o=>o.edge-o.x)));
+      const centerY=clamp(c.p.y,Math.max(...offsets.map(o=>-o.edge-o.y)),Math.min(...offsets.map(o=>o.edge-o.y)));
+      let longest=0;
+      e.maskDashTargets=offsets.map(o=>{
+        const x=centerX+o.x,y=centerY+o.y;
+        longest=Math.max(longest,Math.hypot(x-o.actor.x,y-o.actor.y));
+        return {id:o.actor.id,x,y};
+      });
+      e.maskDashWarnUntil=now+T.maskDashWarnMs;
+      e.maskDashUntil=e.maskDashWarnUntil+longest/T.maskDashSpeed*1000;
+      e.maskDashAt=now+T.maskDashEveryMs;
     }
     maskShoot(A,e,c,e);
     if (maskDashMove(e,c,e)) return;
