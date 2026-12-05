@@ -382,7 +382,7 @@ const SERVER_ONLY=new Set(['waveCast','thrustStart','saintDashHits','saintDashLe
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
   'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','maskRingA','maskSlot','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock','infightUntil','infightBy','infightHitAt','bladeDanceAt','bladeDanceUntil',
-  'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil','maskDashTargets','maskDashAt','maskDashWarnUntil','maskDashUntil',
+  'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil','maskDashTargets','maskDashAt','maskDashWarnUntil','maskDashUntil','maskSwapAt','maskSwapUntil',
   'decoyExpireAt','bellExpireAt','blastPoints','drumPoints','patternFireAt','dropPoints','sutureReady','frostTrailAt']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -1072,6 +1072,7 @@ class EnemyArena {
         .sort((a,b)=>Math.hypot(a.x-hitAt.x,a.y-hitAt.y)-Math.hypot(b.x-hitAt.x,b.y-hitAt.y)).slice(0,V.critChain.targets);
       for (const next of nexts) this.damageEnemy(next,Math.max(1,Math.round(amount*V.critChain.power*allCritChainMod.superMult)),credit,{flags:{lightning:true,aug:'critChain',fromX:hitAt.x,fromY:hitAt.y}},now);
     }
+    if (amount>0&&e.type==='masker') bestiary.tryMaskSwap(this,e,now);
     return amount;
   }
   conditionalCrit(player,mod,e,now) {
@@ -1681,6 +1682,7 @@ class EnemyArena {
       while (trail.length&&now-trail[0].t>Math.max(2500,V.causalKnot.rewindMs+100)) trail.shift();
       this.trails.set(id,trail);
     }
+    for (const e of this.enemies) if (e.type==='masker'&&!(e.frozenUntil>now)) bestiary.tryMaskSwap(this,e,now);
     const hasted=new Set();
     for (const b of this.enemies) if ((b.type==='banner'||b.type==='bannerFlag')&&!b.gateFlag&&b.hp>0)
       for (const o of this.enemies) if (o!==b&&!o.part&&o.hp>0&&Math.hypot(o.x-b.x,o.y-b.y)<220) hasted.add(o.id);
@@ -3587,6 +3589,7 @@ class EnemyArena {
       row.goldLeft=remaining(e.variantUntil);
     }
     if (e.variant==='shield'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
+    if (e.maskSwapUntil>now) row.maskSwap=wire((e.maskSwapUntil-now)/bestiary.THEME_TUNING.masker.maskSwapFxMs);
     if (e.type==='masker') {
       row.maskRole='core';row.maskLinkId=e.id;
       if (Number.isFinite(e.maskFlareX)&&Number.isFinite(e.maskFlareY)) {row.maskFlareX=wire(e.maskFlareX);row.maskFlareY=wire(e.maskFlareY);}

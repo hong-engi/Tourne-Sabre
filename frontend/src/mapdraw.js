@@ -3331,13 +3331,33 @@ function drawMaskLink(ctx,ax,ay,bx,by,time,reduced){
   }
   ctx.restore();
 }
+function drawMaskSwapLink(ctx,ax,ay,bx,by,strength,reduced){
+  const dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
+  if(length<8)return;
+  const progress=1-strength;
+  ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));
+  ctx.strokeStyle='#b591dc';ctx.lineWidth=1.5;ctx.lineCap='round';
+  ctx.globalAlpha*=strength*.48;ctx.setLineDash([3,6]);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
+  if(!reduced){
+    ctx.setLineDash([]);
+    ctx.fillStyle='#d7adf1';
+    for(const direction of [1,-1]){
+      const x=(direction===1?progress:strength)*length;
+      ctx.fillRect(Math.max(0,x-6),direction*3-1.5,Math.min(length,x+6)-Math.max(0,x-6),3);
+    }
+  }
+  ctx.restore();
+}
 function drawMaskGroup(ctx,e,x,y,time,reduced){
   if(!e.maskRole)return;
   ctx.save();ctx.translate(x,y);
   for(let i=0;i<renderEnemies.length;i++){
     const o=renderEnemies[i];
     if(o.maskLinkId!==e.maskLinkId||!(o.hp>0)||String(o.id)<=String(e.id))continue;
-    drawMaskLink(ctx,0,-e.r*.5,o.x-e.x,o.y-e.y-o.r*.5,time,reduced);
+    const ax=0,ay=-e.r*.5,bx=o.x-e.x,by=o.y-e.y-o.r*.5;
+    drawMaskLink(ctx,ax,ay,bx,by,time,reduced);
+    if(e.maskSwap>0&&o.maskSwap>0) drawMaskSwapLink(ctx,ax,ay,bx,by,Math.min(e.maskSwap,o.maskSwap),reduced);
   }
   if(e.maskDashWarnLeft>0&&Number.isFinite(e.maskDashToX)&&Number.isFinite(e.maskDashToY)){
     const dx=e.maskDashToX-e.x,dy=e.maskDashToY-e.y,angle=Math.atan2(dy,dx),length=Math.hypot(dx,dy);
@@ -3352,6 +3372,7 @@ function drawMaskGroup(ctx,e,x,y,time,reduced){
     ctx.strokeStyle='#a997c688';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
     ctx.strokeRect(dx-9,dy-9,18,18);ctx.setLineDash([]);
   }
+  if(e.maskSwap>0)maskDashTrails.delete(e.id);
   let trail=maskDashTrails.get(e.id);
   if(e.maskDashLeft>0&&!reduced){
     if(!trail){trail=[];maskDashTrails.set(e.id,trail);}
@@ -3365,18 +3386,30 @@ function drawMaskGroup(ctx,e,x,y,time,reduced){
   }
   ctx.restore();
 }
+const DECOY_MISS_STREAKS=[
+  {x:-.66,y:-.41,length:.29,width:1.25,lifetime:.64},
+  {x:-.36,y:.12,length:.82,width:2,lifetime:1},
+  {x:-.12,y:-.85,length:.43,width:1.5,lifetime:.86},
+  {x:.31,y:-.54,length:.91,width:1.75,lifetime:.76},
+  {x:.53,y:.23,length:.24,width:1.25,lifetime:.52},
+];
 function drawDecoyMiss(ctx,r,fade,reduced){
   if(fade===0)return;
-  const rise=reduced?0:(1-fade)*r*.55;
-  ctx.save();ctx.globalAlpha*=fade*.85;
-  ctx.strokeStyle='#c08ce8';ctx.lineWidth=2;ctx.lineCap='round';
-  ctx.beginPath();
-  for(let i=-2;i<=2;i++){
-    const x=i*r*.42,y=i*r*.2-rise;
-    const halfLength=r*(.72-Math.abs(i)*.16);
-    ctx.moveTo(x,y-halfLength);ctx.lineTo(x,y+halfLength);
+  const progress=1-fade;
+  const rise=reduced?0:progress*r*.3;
+  ctx.save();
+  const alpha=ctx.globalAlpha;
+  ctx.strokeStyle='#c08ce8';
+  for(const streak of DECOY_MISS_STREAKS){
+    const opacity=reduced?fade:1-progress/streak.lifetime;
+    if(opacity<=0)continue;
+    const x=streak.x*r,y=streak.y*r-rise;
+    ctx.globalAlpha=alpha*opacity*.85;
+    ctx.lineWidth=streak.width;
+    ctx.beginPath();
+    ctx.moveTo(x,y);ctx.lineTo(x,y+streak.length*r);
+    ctx.stroke();
   }
-  ctx.stroke();
   ctx.restore();
 }
 function drawSplitProtection(ctx,e,reduced){
@@ -3792,7 +3825,14 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       if(burning)neonBody(ctx,key,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced,frame,frames);
       if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
       if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
-      sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
+      if(e.maskSwap>0){
+        ctx.save();
+        if(!reduced)ctx.scale(1-.44*e.maskSwap,1+.11*e.maskSwap);
+        sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
+        ctx.globalAlpha*=e.maskSwap*.65;
+        spriteSilhouette(ctx,key,bodyX,-drawn,drawn*2,drawn*2,'#c394eb',frame,frames);
+        ctx.restore();
+      }else sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
       if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){

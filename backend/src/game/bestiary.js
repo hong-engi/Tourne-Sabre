@@ -97,7 +97,7 @@ const SPECS={
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
   'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil',
-  'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt'];
+  'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapAt','maskSwapUntil'];
 const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
@@ -176,9 +176,14 @@ function keepRange(e,c,want,band=80,strafe=.6){
   const radial=clamp((c.dist-want)/band,-1,1),s=Math.sin(c.now/1500+e.seed)*strafe;
   e.vx=(c.nx*radial-c.ny*s)*c.base;e.vy=(c.ny*radial+c.nx*s)*c.base;
 }
-const MASK_RING_R=200,MASK_DASH_TURN=Math.PI/6,MASK_DASH_RANGE=120,MASK_DASH_SPEED=150;
+const MASK_DASH_TURN=Math.PI/9,MASK_DASH_RANGE=120,MASK_DASH_SPEED=150;
 function maskRingSteer(e,c,angle){
-  const dx=c.p.x+Math.cos(angle)*MASK_RING_R-e.x,dy=c.p.y+Math.sin(angle)*MASK_RING_R-e.y,len=Math.hypot(dx,dy)||1;
+  const T=THEME_TUNING.masker;
+  if ((c.nx||c.ny)&&c.dist<T.minShotRange) {
+    e.vx=-c.nx*c.base*1.35;e.vy=-c.ny*c.base*1.35;
+    return;
+  }
+  const dx=c.p.x+Math.cos(angle)*T.ringRadius-e.x,dy=c.p.y+Math.sin(angle)*T.ringRadius-e.y,len=Math.hypot(dx,dy)||1;
   const speed=Math.min(c.base*1.8,len*5);
   e.vx=dx/len*speed;e.vy=dy/len*speed;
 }
@@ -231,6 +236,47 @@ function cycle(A,e,c,o){
   return e.phase;
 }
 
+function maskShoot(A,e,c,source){
+  const T=THEME_TUNING.masker,now=c.now;
+  const masker=source.type==='masker';
+  const speed=masker?T.shotSpeed:340;
+  cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,
+    ready:()=>masker?c.dist>=T.minShotRange&&c.dist<T.shotRange:c.dist<460,
+    start:()=>{
+      aimAt(e,c);
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:masker?T.shotRange:320,width:16,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});
+    },
+    strike:()=>A.addShot(e,{kind:'mud',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*speed,vy:e.aimY*speed,r:9,damage:dmg(A,source,14,now),until:now+2200})});
+}
+
+function tryMaskSwap(A,e,now){
+  if (e.hp<=0||e.hp>=e.hpmax*.5||e.maskSwapAt>now) return;
+  const decoys=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.maskDecoy);
+  if (!decoys.length) return;
+  const partner=decoys[Math.floor(A.random()*decoys.length)];
+  const T=THEME_TUNING.masker,slot=partner.maskSlot;
+  const oldX=e.x,oldY=e.y;
+  const moveTo=(actor,x,y)=>{
+    const edge=edgeOf(A,actor.r);
+    actor.x=clamp(x,-edge,edge);actor.y=clamp(y,-edge,edge);
+    actor.warp=(actor.warp||0)+1;
+    actor.pushVx=0;actor.pushVy=0;
+    actor.moveVx=0;actor.moveVy=0;
+    stop(actor);
+    A.cancelHazards(actor,h=>h.kind==='line'&&h.telegraph);
+    actor.maskMissUntil=0;
+    actor.maskSwapUntil=now+T.maskSwapFxMs;
+    phase(actor,'recover',T.maskSwapFxMs,now);
+  };
+  // Keep HP and effects on their original enemy while rotating the formation's slots.
+  moveTo(e,partner.x,partner.y);
+  moveTo(partner,oldX,oldY);
+  e.maskRingA+=slot*TAU/3;
+  for (const decoy of decoys) decoy.maskSlot=((decoy===partner?0:decoy.maskSlot)-slot+3)%3;
+  e.maskDashTargets=[];e.maskDashWarnUntil=0;e.maskDashUntil=0;
+  e.maskSwapAt=now+T.maskSwapCooldownMs;
+}
+
 const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_MS=800,FORGE_SPARK_MS=1600,FORGE_SLAG_SPEED=300,FORGE_SLAG_MS=2400,
   FORGE_MORTAR_RANGE=420,FORGE_MORTAR_COOLDOWN=2600,FORGE_FAR_SPEED=3.5,FORGE_HUG_RANGE=150,FORGE_HUG_MS=1500,FORGE_ERUPT_COOLDOWN=5000;
 // A batted scrap shot that hits the forge: +1 heat (max 3) and a short stagger.
@@ -245,7 +291,8 @@ function slagHitsForge(e,now){
 const THEME_TUNING={
   balloon:{regrowMs:3000},
   charger:{windupMs:400,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
-  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashMs:800,maskDashEveryMs:6500},
+  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashMs:800,maskDashEveryMs:6500,
+    ringRadius:340,minShotRange:240,shotRange:620,shotSpeed:420,maskSwapCooldownMs:8000,maskSwapFxMs:520},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
   lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
@@ -827,58 +874,51 @@ const AI={
   },
   // 30 Mask decoy: spawns 2 invulnerable decoys symmetrically around the player; all 3 roam, keep spacing, share HP bar, and fire straight shots.
   masker(A,e,c){
-    const now=c.now,decoys=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='decoy');
+    const now=c.now,T=THEME_TUNING.masker,decoys=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.maskDecoy);
     if (!e.maskInit) {
       e.maskInit=true;
       const baseA=Math.atan2(e.y-c.p.y,e.x-c.p.x);
       e.maskRingA=baseA;
       for (const slot of [1,2]) {
         const a=baseA+slot*TAU/3;
-        const decoy=A.spawnPart(e,'decoy',{x:clamp(c.p.x+Math.cos(a)*MASK_RING_R,-edgeOf(A,150),edgeOf(A,150)),y:clamp(c.p.y+Math.sin(a)*MASK_RING_R,-edgeOf(A,150),edgeOf(A,150))},now);
+        const decoy=A.spawnPart(e,'decoy',{x:clamp(c.p.x+Math.cos(a)*T.ringRadius,-edgeOf(A,150),edgeOf(A,150)),y:clamp(c.p.y+Math.sin(a)*T.ringRadius,-edgeOf(A,150),edgeOf(A,150))},now);
         decoy.maskDecoy=true;decoy.maskSlot=slot;
       }
     }
-    if (e.phase==='hunt'&&decoys.length===2&&now>=(e.maskDashAt||0)) {
+    if (e.phase==='hunt'&&c.dist>=T.minShotRange&&decoys.length===2&&now>=(e.maskDashAt||0)) {
       const group=[e,...decoys],center={x:c.p.x,y:c.p.y};
-      const T=THEME_TUNING.masker;
       e.maskFlareX=center.x;e.maskFlareY=center.y;e.maskDashWarnUntil=now+T.maskDashWarnMs;e.maskDashUntil=e.maskDashWarnUntil+T.maskDashMs;e.maskDashAt=now+T.maskDashEveryMs;
       e.maskDashTargets=[];e.maskRingA+=MASK_DASH_TURN;
       for (const actor of group) {
         const slot=actor===e?0:actor.maskSlot||1;
         const a=e.maskRingA+slot*TAU/3;
         const edge=edgeOf(A,actor.r);
-        const dx=clamp(center.x+Math.cos(a)*MASK_RING_R,-edge,edge)-actor.x;
-        const dy=clamp(center.y+Math.sin(a)*MASK_RING_R,-edge,edge)-actor.y;
+        const dx=clamp(center.x+Math.cos(a)*T.ringRadius,-edge,edge)-actor.x;
+        const dy=clamp(center.y+Math.sin(a)*T.ringRadius,-edge,edge)-actor.y;
         const scale=Math.min(1,MASK_DASH_RANGE/(Math.hypot(dx,dy)||1));
         e.maskDashTargets.push({id:actor.id,x:actor.x+dx*scale,y:actor.y+dy*scale});
       }
     }
-    const T=THEME_TUNING.masker;
-    cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<460,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});},
-      strike:()=>A.addShot(e,{kind:'mud',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:9,damage:dmg(A,e,14,now),until:now+2200})});
+    maskShoot(A,e,c,e);
     if (maskDashMove(e,c,e)) return;
     if (e.phase==='hunt') {
-      e.maskRingA+=c.dt*.3;
+      e.maskRingA+=c.dt*.2;
       maskRingSteer(e,c,e.maskRingA);
       aimAt(e,c);
     } else stop(e);
   },
   decoy(A,e,c){
     const now=c.now;
-    const T=THEME_TUNING.masker;
     if ((e.maestroPhantom||e.maestroBait)&&now>=e.expireAt){e.hp=0;e.silent=true;return;}
     if (e.maestroPhantom) {stop(e);return;}
     const boss=A.byId(e.parentId);
     if (!boss) return;
-    const mates=A.enemies.filter(o=>o.hp>0&&o!==e&&(o.id===boss.id||o.parentId===boss.id));
-    cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<460,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});},
-      strike:()=>A.addShot(e,{kind:'mud',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:9,damage:dmg(boss?A:A,boss,14,now),until:now+2200})});
+    maskShoot(A,e,c,boss);
     if (maskDashMove(e,c,boss)) return;
     if (e.phase==='hunt') {
       if (e.maskDecoy&&Number.isFinite(boss.maskRingA)) maskRingSteer(e,c,boss.maskRingA+(e.maskSlot||1)*TAU/3);
       else {
+        const mates=A.enemies.filter(o=>o.hp>0&&o!==e&&(o.id===boss.id||o.parentId===boss.id));
         keepRange(e,c,240,80,.7);
         for (const o of mates) {
           const rx=e.x-o.x,ry=e.y-o.y,rd=Math.hypot(rx,ry)||1;
@@ -2197,4 +2237,4 @@ function onPartKilled(A,parent,part,now,credit){
     }
   }
 }
-module.exports={THEME_TUNING,BANNER_SPAWN_WEIGHT,BANNER_MAX_ALIVE,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword};
+module.exports={THEME_TUNING,BANNER_SPAWN_WEIGHT,BANNER_MAX_ALIVE,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword,tryMaskSwap};
