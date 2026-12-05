@@ -1313,12 +1313,24 @@
     line(ctx,-r*.8,0,r*.8,0,'rgba(240,255,255,.9)',2.5*(1-p)+.5);
     ctx.restore();
   }
-  // The real extra swords already orbit the knight; this only shows the area they cover.
-  function trinityField(q){
-    const ctx=q.ctx,r=q.r,p=q.reduced?.5:q.t.progress;
-    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=q.ink(.07*(1-p));ctx.fill();
-    arc(ctx,r,0,TAU,q.ink(.4),1.5);
-    arc(ctx,r*(.55+.45*p),0,TAU,'rgba(240,255,255,'+(.45*(1-p)).toFixed(3)+')',2);
+  // 삼위일체 검: three blades shoot out from the knight to the corners of a big triangle, then it flashes.
+  function trinityTriangle(q){
+    const ctx=q.ctx,z=q.z,t=q.t,R=q.r,a0=z.angle||0,warning=z.armIn>0;
+    const grow=warning?t.charge:1,fade=warning?1:1-t.progress,inner=Math.min(R*.9,z.reach||R/2.6);
+    const reach=inner+(R-inner)*(q.reduced?1:grow*grow*(3-2*grow));
+    const corner=k=>{const a=a0+k*TAU/3;return [Math.cos(a)*reach,Math.sin(a)*reach];};
+    ctx.save();
+    ctx.beginPath();
+    for(let k=0;k<3;k++){const c=corner(k);if(k)ctx.lineTo(c[0],c[1]);else ctx.moveTo(c[0],c[1]);}
+    ctx.closePath();
+    ctx.fillStyle=warning?q.ink(.06+.08*grow):'rgba(255,246,200,'+(.3*fade).toFixed(3)+')';ctx.fill();
+    if(warning)ctx.setLineDash([8,6]);
+    ctx.strokeStyle=warning?q.ink(.35+.4*grow):'rgba(255,240,170,'+(.95*fade).toFixed(3)+')';ctx.lineWidth=warning?2:4;ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha*=warning?.9:fade;
+    for(let k=0;k<3;k++){const a=a0+k*TAU/3;sword(ctx,0,0,a+Math.PI/2,reach,warning?'rgba(225,240,255,.85)':'rgba(255,248,215,.95)');}
+    ctx.restore();
+    return true;
   }
   function spiritCircle(q,n){
     const ctx=q.ctx,t=q.t,r=q.r,spin=q.reduced?0:t.active/400;
@@ -1828,7 +1840,7 @@
   def('crackedEarth',{tint:'255,190,120',draw:circleOnly(crackCircle)});
   def('quakeGiant',{draw:circleOnly(quakeRing)});
   def('lightspeedSlash',{draw:circleOnly(flurryCircle)});
-  def('trinityBlades',{draw:circleOnly(trinityField)});
+  def('trinityBlades',{raw:trinityTriangle});
   def('twinOrbitDetour',{draw:circleOnly(function(q){arc(q.ctx,q.r,0,TAU,q.ink(.25),1.5);boomerangEra(q);})});
   def('sentryTurret',{draw:circleOnly(function(q){arc(q.ctx,q.r,0,TAU,q.ink(.25),1.5);turretEra(q);})});
   def('sawSkate',{draw:circleOnly(sawCircle)});

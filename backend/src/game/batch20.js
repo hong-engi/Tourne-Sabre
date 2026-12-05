@@ -36,8 +36,9 @@ const methods={
       this.addZone(ctx,'infiniteThrust',{look:'thrust',shape:'line',at:'self',len:v.len,w:v.width,last:350,power:v.power,once:true,tag:'infThrust'});
     });
     if (own.trinityBlades&&mod.extraBlades>=V.trinityBlades.minExtra) timed('trinityBlades',V.trinityBlades.everyMs,ctx=>{
-      const v=V.trinityBlades;
-      this.addZone(ctx,'trinityBlades',{look:'trinityBlades',shape:'circle',at:'self',follow:true,r:Math.round(((p.r||25)+(p.sw_r||0)+(p.sw_h||0)/2)*v.radiusScale),power:v.power,tag:'trinity'});
+      const v=V.trinityBlades,reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0);
+      const z=this.addZone(ctx,'trinityBlades',{look:'trinityBlades',shape:'circle',at:'self',follow:true,r:Math.round(reach*v.reachScale),delay:v.windupMs,last:450,power:v.power,status:{stun:v.stunMs},once:true,tag:'trinity'},{aug:true});
+      if (z) {z.tri=true;z.angle=Math.atan2(-Math.cos(p.sw_angle||0),-Math.sin(p.sw_angle||0));z.reach=reach;}
     });
     if (own.suicideSatellite&&mod.extraBlades>=1) timed('suicideSatellite',V.suicideSatellite.intervalMs,ctx=>{
       const v=V.suicideSatellite,t=this.enemies.filter(e=>livingFoe(e)&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hp-a.hp)[0];

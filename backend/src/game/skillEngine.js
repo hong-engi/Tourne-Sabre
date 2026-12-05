@@ -71,6 +71,14 @@ function touches(z,e){
   if (z.flight&&z.landed&&z.shape==='circle') return Math.hypot(e.x-z.x,e.y-z.y)<=z.r+(e.r||20)+1e-7;
   if (!hazardTouches(zoneShape(z),e.x,e.y,e.r||20,0)) return false;
   if (z.ring) return Math.hypot(e.x-z.x,e.y-z.y)>z.r-z.ring-(e.r||20);
+  if (z.tri) {
+    // Equilateral triangle with circumradius z.r and a corner toward z.angle: each edge sits z.r/2 from the centre.
+    const dx=e.x-z.x,dy=e.y-z.y;
+    for (let k=0;k<3;k++) {
+      const a=(z.angle||0)+Math.PI/3+k*2*Math.PI/3;
+      if (dx*Math.cos(a)+dy*Math.sin(a)>z.r/2+(e.r||20)) return false;
+    }
+  }
   return true;
 }
 function crossedWall(w,from,to){
