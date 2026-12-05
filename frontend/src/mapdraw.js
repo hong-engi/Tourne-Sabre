@@ -3511,9 +3511,67 @@ function nameplate(ctx, p, own, x, y) {
 }
 const EXHAUST_FX_MS=700;
 const BLADE_CONTACT_MS=240;
-const KILL_FRAGMENT_MS=480;
+const KILL_BURST_MS=520;
+function drawKillBurst(ctx,fx,x,y,elapsed,reduced){
+  const progress=elapsed/KILL_BURST_MS;
+  const radius=Math.max(17,Math.min(48,fx.enemyBody?.r||17));
+  const scale=.8+radius/70;
+  const angle=fx.bladeContact?.angle??(fx.nx||fx.ny?Math.atan2(fx.ny,fx.nx):fx.seed);
+  const count=reduced?4:9;
+  if(!fx.fragmentColors){
+    const palette=enemyFragmentPalette(fx.enemyBody,fx.born,reduced);
+    if(palette.length)fx.fragmentColors=Array.from({length:9},()=>palette[Math.floor(Math.random()*palette.length)]);
+  }
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.scale(scale,scale);
+  const flash=Math.max(0,1-elapsed/(reduced?240:165));
+  if(flash>0){
+    ctx.save();
+    ctx.globalAlpha=flash*(reduced?.55:1);
+    ctx.fillStyle='#30233e';
+    ctx.strokeStyle='#30233e';
+    ctx.lineWidth=5;
+    ctx.lineJoin='round';
+    ctx.beginPath();
+    ctx.moveTo(-47,13);ctx.lineTo(-19,-5);ctx.lineTo(-13,-27);ctx.lineTo(2,-12);
+    ctx.lineTo(45,-20);ctx.lineTo(22,4);ctx.lineTo(28,19);ctx.lineTo(5,12);
+    ctx.lineTo(-18,26);ctx.lineTo(-14,10);ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.fillStyle='#fff0ce';
+    ctx.beginPath();
+    ctx.moveTo(-41,11);ctx.lineTo(-7,-3);ctx.lineTo(-14,-19);ctx.lineTo(3,-9);
+    ctx.lineTo(39,-16);ctx.lineTo(11,4);ctx.lineTo(16,13);ctx.lineTo(0,8);
+    ctx.lineTo(-21,20);ctx.lineTo(-11,6);ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  const spread=reduced?33:16+40*(1-(1-progress)**3);
+  ctx.globalAlpha=Math.min(1,1.65*(1-progress));
+  ctx.lineWidth=1.5;
+  ctx.lineJoin='round';
+  ctx.strokeStyle='#f2e5cd';
+  for(let i=0;i<count;i++){
+    const heading=i*TAU/count+Math.sin(fx.seed+i*7)*.15;
+    const distance=spread*(.8+(i%3)*.14);
+    const length=(i%3===0?9:6)*(1-.45*progress);
+    ctx.save();
+    ctx.translate(Math.cos(heading)*distance,Math.sin(heading)*distance);
+    ctx.rotate(heading);
+    ctx.fillStyle=fx.fragmentColors?.[i]||(i%2?'#9fd8ff':'#e8f8ff');
+    ctx.beginPath();
+    ctx.moveTo(-length,-2);ctx.lineTo(1,-4);ctx.lineTo(length,0);ctx.lineTo(-2,4);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,player){
-  if(foreground&&!reduced&&elapsed>=90)return;
+  if(foreground&&(fx.type==='kill'||(!reduced&&elapsed>=90)))return;
   const hurt=fx.type==='hurt',contact=fx.bladeContact;
   if(fx.contactX==null){
     const target=hurt?null:renderEnemyById.get(fx.targetId);
@@ -3604,32 +3662,7 @@ function feedback(ctx,camera,width,height,time,reduced){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
     }
-    if(fx.type==='kill'&&elapsed<KILL_FRAGMENT_MS){
-      const progress=elapsed/KILL_FRAGMENT_MS;
-      const edge=Math.min(56,fx.enemyBody?.r||17);
-      const spread=edge+(reduced?12:8+30*(1-(1-progress)**2));
-      const count=reduced?4:7;
-      if(!fx.fragmentColors){
-        const palette=enemyFragmentPalette(fx.enemyBody,fx.born,reduced);
-        if(palette.length)fx.fragmentColors=Array.from({length:7},()=>palette[Math.floor(Math.random()*palette.length)]);
-      }
-      ctx.save();
-      ctx.globalAlpha=Math.min(1,2*(1-progress));
-      ctx.strokeStyle='#f2e5cd';
-      ctx.lineWidth=1;
-      for(let i=0;i<count;i++){
-        const angle=fx.seed+i*TAU/count;
-        const distance=spread*(i%2?.8:1);
-        ctx.save();
-        ctx.translate(x+Math.cos(angle)*distance,y+Math.sin(angle)*distance);
-        ctx.rotate(angle);
-        ctx.fillStyle=fx.fragmentColors?.[i]||(i%2?'#9fd8ff':'#e8f8ff');
-        ctx.fillRect(-4,-2.5,8,5);
-        ctx.strokeRect(-4,-2.5,8,5);
-        ctx.restore();
-      }
-      ctx.restore();
-    }
+    if(fx.type==='kill'&&elapsed<KILL_BURST_MS)drawKillBurst(ctx,fx,x,y,elapsed,reduced);
     if(!reduced){
       if(['level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&fx.type==='shield')){
         const duration=fx.type==='shockwave'?450:650;
