@@ -331,7 +331,7 @@ const methods={
     const angle=Math.atan2(ctx.dy,ctx.dx)+(f.angle||0);
     if (f.centered&&f.len) {at.x-=Math.cos(angle)*f.len/2;at.y-=Math.sin(angle)*f.len/2;}
     const delay=f.delay||0,ticks=f.ticks||1,every=f.every||0;
-    const z=Object.assign({id:`z-${++this.sequence}`,owner:ctx.id,skill,look:f.look,tag:f.tag,shape:f.shape,x:at.x,y:at.y,angle,len:f.len,w:f.w,r:f.r,spread:f.spread,ring:f.ring,
+    const z=Object.assign({id:`z-${++this.sequence}`,owner:ctx.id,skill,look:f.look,tag:f.tag,shape:f.shape,x:at.x,y:at.y,angle,centered:f.centered,len:f.len,w:f.w,r:f.r,spread:f.spread,ring:f.ring,
       born:ctx.now,armAt:ctx.now+delay,nextAt:ctx.now+delay,every,ticksLeft:f.bounce?0:ticks,until:ctx.now+Math.max(delay+every*(ticks-1)+250,f.last?delay+f.last:0),
       power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:f.flight&&f.angle?Math.cos(angle):ctx.dx,dirY:f.flight&&f.angle?Math.sin(angle):ctx.dy,
       flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,pierce:!!f.bounce.pierce,hitAt:new Map(),rehit:new Map()}:null,push:f.push,goldDrop:f.goldDrop,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,spiritBomb:!!f.spiritBomb,target:at.target},extra||{});
@@ -1381,7 +1381,7 @@ const methods={
         }
         if(collided&&hitE&&this.batch25SawBounce(z,hitE,owner,now))continue;
         if(collided||flight.traveled>=flight.range){
-          z.landed=true;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
+          z.landed=true;z.landedAt=now;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
           if(z.skill==='bombCourier')z.impactAt=now;
         }
         else continue;
@@ -1477,7 +1477,7 @@ const methods={
         for(const e of this.enemies){
           if(!(e.hp>0)||w.launchHits.has(e.id)||!hazardTouches(h,e.x,e.y,e.r,0))continue;
           w.launchHits.add(e.id);
-          this.damageEnemy(e,Math.max(1,Math.round(w.base*V.wallLaunch.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
+          this.damageEnemy(e,Math.max(1,Math.round(w.base*V.wallLaunch.power)),w.owner,{impactX:w.nx,impactY:w.ny,flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
           if(e.hp>0&&!e.fixed){e.bang=null;e.bangSkip=now+400;const mass=Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+w.nx*V.wallLaunch.push/mass;e.pushVy=(e.pushVy||0)+w.ny*V.wallLaunch.push/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
         }
         continue;
@@ -1715,6 +1715,11 @@ const methods={
     const pierce=mod&&mod.own.piercingNeedles&&z.skill==='needleRain'&&z.shape==='line'&&!z.copy&&(!z.aug||z.tag==='needleBack'||z.rain);
     if (pierce) list=list.slice().sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y));
     else if (z.skill==='needleRain'&&z.shape==='line'&&list.length>1) list=[list.slice().sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]];
+    let impact;
+    if (!z.isExplosion&&z.skill!=='bombCourier'&&z.skill!=='suicideSatellite') {
+      if (z.drift||z.landedAt===now) impact={impactX:z.dirX,impactY:z.dirY};
+      else if (z.shape==='line'&&!z.centered) impact={impactX:Math.cos(z.angle),impactY:Math.sin(z.angle)};
+    }
     for (const [rank,e] of list.entries()) {
       if (z.cap) {
         const used=z.cap.counts.get(e.id)||0;
@@ -1753,7 +1758,7 @@ const methods={
         const preHp=e.hp;
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,preHp);
         const fireFlag=!!(z.fire||z.tag==='flame'||z.tag==='scorch'||z.tag==='ember'||z.skill==='synSolarPillar');
-        const dealtAmt=this.damageEnemy(e,amount,z.owner,{...(zoneCrit?{critRolled:true}:{}),flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},zoneCrit?{crit:true}:{},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
+        const dealtAmt=this.damageEnemy(e,amount,z.owner,{...impact,...(zoneCrit?{critRolled:true}:{}),flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},zoneCrit?{crit:true}:{},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
         if (z.goldDrop&&dealtAmt>0&&(z.goldDropped||0)<z.goldDrop.max) {
           z.goldDropped=(z.goldDropped||0)+1;
           this.reward(z.owner).drops.push({id:`wb-${++this.sequence}`,x:e.x,y:e.y,xp:z.goldDrop.xp});
@@ -2969,7 +2974,7 @@ const methods={
     for (const e of this.enemies) {
       if (!(e.hp>0)||!touches(z,e)||now<(b.rehit.get(e.id)||0)) continue;
       b.rehit.set(e.id,now+b.rehitMs);
-      this.damageEnemy(e,Math.max(1,Math.round(z.base*z.power)),z.owner,{flags:{skill:z.skill,aug:z.skill,fromX:z.x,fromY:z.y}},now);
+      this.damageEnemy(e,Math.max(1,Math.round(z.base*z.power)),z.owner,{impactX:z.dirX,impactY:z.dirY,flags:{skill:z.skill,aug:z.skill,fromX:z.x,fromY:z.y}},now);
       if (e.hp>0&&z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
       if (omod&&omod.own.sawBleed&&!z.copy&&e.hp>0) this.batch25Bleed([e],z,now);
     }

@@ -203,6 +203,20 @@ function swordHits(p, enemy) {
   const ny = Math.max(center - p.sw_h / 2, Math.min(center + p.sw_h / 2, y));
   return (x - nx) ** 2 + (y - ny) ** 2 <= enemy.r ** 2;
 }
+function bladeImpact(weapon, other, target, contact, sign, thrown) {
+  if (!other) return {};
+  let dx=weapon.x-other.x,dy=weapon.y-other.y;
+  if (!thrown) {
+    // Follow the same point along the blade as it rotates or changes reach.
+    const x=target.x+(contact?.x||0)-weapon.x,y=target.y+(contact?.y||0)-weapon.y;
+    const u=weapon.c*x-weapon.s*y,v=weapon.s*x+weapon.c*y;
+    const fraction=(v-weapon.tipY)/(weapon.hiltY-weapon.tipY||1);
+    const oldV=other.tipY+fraction*(other.hiltY-other.tipY);
+    dx+=x-other.c*u-other.s*oldV;
+    dy+=y+other.s*u-other.c*oldV;
+  }
+  return {impactX:dx*sign,impactY:dy*sign};
+}
 function hazardBladeSweep(hazard,from,to) {
   const duration=Math.max(1,hazard.until-hazard.armAt);
   const first=(Math.max(hazard.armAt,from)-hazard.armAt)/duration;
@@ -326,6 +340,7 @@ function bladePoses(player,arena,now) {
     const lead=seed&&now-seed.at<=200&&!poses[0].thrustPhase===!seed.pose.thrustPhase?seed.pose:null;
     poses.forEach((q,i)=>{
       const prev=i?poses[i-1]:lead;
+      let motionFrom;
       if (prev&&prev.dashToken===q.dashToken) {
         const px0=prev.x??player.x,py0=prev.y??player.y,px1=q.x??player.x,py1=q.y??player.y;
         const moveDist=Math.hypot(px1-px0,py1-py0);
@@ -341,9 +356,10 @@ function bladePoses(player,arena,now) {
             if (hasPos) {step.x=px0+(px1-px0)*f;step.y=py0+(py1-py0)*f;}
             out.push(step);
           }
+          if (!i&&!out.length) motionFrom=prev;
         }
       }
-      out.push(q);
+      out.push(motionFrom?{...q,motionFrom}:q);
     });
     if (seeds&&poses.length) seeds.set(blade,{pose:poses[poses.length-1],at:now});
     groups.set(blade,out);
@@ -898,6 +914,28 @@ class EnemyArena {
     if (!r) {r={hits:[],xp:0,kills:0,thrustKills:0};this.rewards.set(playerId,r);}
     return r;
   }
+  shieldFacesHit(e,info,facing,halfArc) {
+    let x=info.impactX,y=info.impactY,length=Math.hypot(x,y);
+    if (!(length>1e-6)) {
+      const attacker=this.playerInfo.get(this.hitBy);
+      x=attacker?e.x-attacker.x:info.nx;
+      y=attacker?e.y-attacker.y:info.ny;
+      length=Math.hypot(x,y);
+    }
+    return length>0&&-(Math.cos(facing)*x+Math.sin(facing)*y)/length>Math.cos(halfArc);
+  }
+  blockWithShield(e,info,now) {
+    info.flags={...info.flags,blocked:true};
+    e.blockFlashUntil=now+260;
+    if (info.canDeflectSpin) {
+      const state=this.attackState.get(this.hitBy);
+      if (state&&now>=(state.shieldDeflectUntil||0)) {
+        state.shieldDeflectUntil=now+250;
+        info.flags.deflectSpin=true;
+      }
+    }
+    return 0;
+  }
   // The single place enemies take damage, so every kill (sword, thorns,
   // explosions, reflected shots) splits, explodes and pays XP the same way.
   damageEnemy(e,amount,credit,info={},now=this.lastTime ?? 0) {
@@ -1309,7 +1347,7 @@ class EnemyArena {
       const marked=omod?.synergy?.summoner>=6&&target.commandMarkUntil>now&&target.commandMarkBy===shot.sourceId?1.35:1;
       const crit=shot.crit&&omod&&!omod.own.steadyDeal;
       const info=crit?{critRolled:true,flags:{...(shot.aug?{aug:shot.aug}:{}),crit:true}}:shot.aug?{flags:{aug:shot.aug}}:{};
-      this.damageEnemy(target,Math.max(1,Math.round(shot.damage*marked*(crit?omod.critDamage:1))),shot.sourceId,info,now);
+      this.damageEnemy(target,Math.max(1,Math.round(shot.damage*marked*(crit?omod.critDamage:1))),shot.sourceId,{...info,impactX:shot.vx,impactY:shot.vy},now);
       shot.until=0;
     } else {shot.x+=dx;shot.y+=dy;}
   }
@@ -2160,8 +2198,9 @@ class EnemyArena {
           if (e.hp<=0 || s.hitIds.includes(e.id) || !touches(e,e.r)) continue;
           s.hitIds.push(e.id);
           const crit=s.crit&&modifiers((this.playerInfo.get(String(s.sourceId))||{}).augments);
-          if (crit&&!crit.own.steadyDeal) this.damageEnemy(e,Math.round(s.damage*crit.critDamage),s.sourceId,{critRolled:true,flags:{deflect:true,crit:true}},now);
-          else this.damageEnemy(e,s.damage,s.sourceId,{flags:{deflect:true}},now);
+          const critical=crit&&!crit.own.steadyDeal;
+          this.damageEnemy(e,critical?Math.round(s.damage*crit.critDamage):s.damage,s.sourceId,
+            {impactX:s.vx,impactY:s.vy,critRolled:!!critical,flags:critical?{deflect:true,crit:true}:{deflect:true}},now);
           if (s.kind==='slag') {
             if(e.type==='forge')this.addCombatEffect(e,'forgeSlagImpact',now,240,{x:s.x,y:s.y,r:42});
             if(e.hp>0)bestiary.slagHitsForge(e,now);
@@ -2661,7 +2700,7 @@ class EnemyArena {
     const alive=new Set(this.enemies.map(e=>e.id));
     for (const key of state.touching.keys()) if (!alive.has(key.split('|')[1])||((key.includes('|thrust:')||key.includes('|dash:'))&&now-state.touching.get(key)>1000)) state.touching.delete(key);
     const turretStates=state.turretStates||(state.turretStates=new Map());
-    const strikeOnce=(e,pose,blade,part,weapon,localY,bladeContact)=>{
+    const strikeOnce=(e,pose,blade,part,weapon,localY,bladeContact,impact)=>{
       const source=/^turret-\d+/.exec(blade);
       const ownerState=this.combatState(id,player.lv);
       const state=source?this.combatState(source[0],player.lv,turretStates):ownerState;
@@ -2866,7 +2905,7 @@ class EnemyArena {
       if(bladeContact)flags.bladeContact=bladeContact;
       const swordBonus=sword&&mod.own.heavySwing?V.heavySwing.damage:0;
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
-      const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,thrustToken:pose.thrustToken,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
+      const landed=this.damageEnemy(e,damage,id,{...impact,canDeflectSpin:blade==='main'&&!skill.mainThrow,nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,thrustToken:pose.thrustToken,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
       if (landed&&fanCombo&&!fanPrevious) {
         fanCombo.blades.set(blade,{pose,mult:fanMult});
         fanCombo.latest=pose.fanTravel;
@@ -2984,7 +3023,7 @@ class EnemyArena {
           }
         }
         if (fixedBlade&&e.tier!=='boss'&&e.tier!=='elite'&&DASH_PHASES.has(e.phase)&&now>=(e.fixedCutAt||0)) {e.fixedCutAt=now+V.fixedSatellite.intervalMs;this.cancelDash(e,now);}
-        if (tip&&mod.own.twinTip) this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,critRolled:true,flags:{...flags},blade,sword,swordBonus},now);
+        if (tip&&mod.own.twinTip) this.damageEnemy(e,damage,id,{...impact,nx:dx/distance,ny:dy/distance,critRolled:true,flags:{...flags},blade,sword,swordBonus},now);
         if (mod.own.flexBlade) {
           const other=this.enemies.filter(o=>o!==e&&o.hp>0&&!TYPES[o.type].sharesHp&&Math.hypot(o.x-e.x,o.y-e.y)<V.flexBlade.radius+o.r)
             .sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
@@ -3022,13 +3061,13 @@ class EnemyArena {
       }
       if (solid&&mod.own.recoilSpin&&e.hp>0&&pushed) this.recoilSpin(ownerState,now);
     };
-    const strike=(e,pose,blade,weapon,localY,bladeContact)=>{
+    const strike=(e,pose,blade,weapon,localY,bladeContact,impact)=>{
       const local=blade.split('/').pop();
       const metronome=mod.own.metronomeBlade&&blade==='main';
-      if ((!mod.own.quantumStrike&&!metronome)||orbIndex(blade)>=0||local.startsWith('sk-heart-')) return strikeOnce(e,pose,blade,1,weapon,localY,bladeContact);
+      if ((!mod.own.quantumStrike&&!metronome)||orbIndex(blade)>=0||local.startsWith('sk-heart-')) return strikeOnce(e,pose,blade,1,weapon,localY,bladeContact,impact);
       const part=(mod.own.quantumStrike?V.quantumStrike.power:1)*(metronome?V.metronomeBlade.power:1);
-      strikeOnce(e,pose,blade,part,weapon,localY,bladeContact);
-      strikeOnce(e,pose,blade,part,weapon,localY);
+      strikeOnce(e,pose,blade,part,weapon,localY,bladeContact,impact);
+      strikeOnce(e,pose,blade,part,weapon,localY,undefined,impact);
     };
     // Fallback for poses without a view time (Lab, older clients).
     let histPos=null,bestDiff=Infinity;
@@ -3131,7 +3170,7 @@ class EnemyArena {
             lastHit=hit;
             if (!touching&&strikeIndex<0) {
               strikeIndex=i;strikeY=lastHitY;
-              if(blade==='main')contactTarget={x:hit.x,y:hit.y,r:hit.r};
+              contactTarget={x:hit.x,y:hit.y,r:hit.r};
             }
           }
           touching=!!hit;
@@ -3140,11 +3179,22 @@ class EnemyArena {
         else if (!touching) state.touching.delete(key);
         else if (strikeIndex>=0||!state.touching.has(key)) state.touching.set(key,now);
         else if (now-state.touching.get(key)>=(this.batch19Rehit(blade,mod,poses)||this.batch20Rehit(blade,mod,poses)||this.batch31Rehit(blade,mod,poses)||(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?V.chainsawMode.rehitMs:REHIT_MS))) {
-          strikeIndex=poses.length-1;strikeY=lastHitY;contactTarget=blade==='main'?lastHit:null;state.touching.set(key,now);
+          strikeIndex=poses.length-1;strikeY=lastHitY;contactTarget=lastHit;state.touching.set(key,now);
         }
         if (strikeIndex>=0) {
           const pose=poses[strikeIndex],weapon=weapons[strikeIndex];
-          const contact=contactTarget&&playerWeaponContact(weapon,contactTarget);
+          const weaponContact=playerWeaponContact(weapon,contactTarget);
+          const previous=weapons[strikeIndex-1]||(pose.motionFrom&&preparePlayerAttackWeapon(player,pose.motionFrom,blade,mod.own));
+          const next=weapons[strikeIndex+1];
+          const path=dashPaths[strikeIndex];
+          const local=blade.split('/').pop();
+          const thrown=/^(boomerang|sk-boom(?:Sat|Swarm)-)/.test(local)||pose.skillState?.mainThrow;
+          let impact=path&&!weaponContact?{impactX:path.dx,impactY:path.dy}:bladeImpact(weapon,previous||next,contactTarget,weaponContact,previous?1:-1,thrown);
+          if (!(Math.hypot(impact.impactX,impact.impactY)>1e-6)&&(pose.thrustPhase||pose.skillState?.thrust)) {
+            const sign=pose.thrustPhase==='return'?1:-1;
+            impact={impactX:weapon.s*sign,impactY:weapon.c*sign};
+          }
+          const contact=blade==='main'&&weaponContact;
           if(contact){
             const before=poses[Math.max(0,strikeIndex-1)].sw_angle,after=poses[Math.min(strikeIndex+1,poses.length-1)].sw_angle;
             const thrusting=pose.thrustPhase||pose.skillState?.thrust;
@@ -3152,8 +3202,8 @@ class EnemyArena {
             contact.angle=wire(-pose.sw_angle+direction);
             contact.x=wire(contact.x);contact.y=wire(contact.y);
           }
-          if (pose.fanOrder!==undefined) fanStrikes.push({e,pose,blade,weapon,strikeY,contact});
-          else strike(e,pose,blade,weapon,strikeY,contact);
+          if (pose.fanOrder!==undefined) fanStrikes.push({e,pose,blade,weapon,strikeY,contact,impact});
+          else strike(e,pose,blade,weapon,strikeY,contact,impact);
           if (orb>=0) {popped=true;break;}
         }
       }
@@ -3204,8 +3254,8 @@ class EnemyArena {
     }
     // Attack packets group poses by blade; the combo follows the original contact order.
     fanStrikes.sort((a,b)=>a.pose.fanOrder-b.pose.fanOrder);
-    for (const {e,pose,blade,weapon,strikeY,contact} of fanStrikes) {
-      if (e.hp>0) strike(e,pose,blade,weapon,strikeY,contact);
+    for (const {e,pose,blade,weapon,strikeY,contact,impact} of fanStrikes) {
+      if (e.hp>0) strike(e,pose,blade,weapon,strikeY,contact,impact);
     }
     for (const burst of Array.isArray(player.bursts)?player.bursts.slice(0,32):[]) {
       if (burst&&(burst.kind==='cast'||burst.kind==='recast')){

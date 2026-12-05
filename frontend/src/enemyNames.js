@@ -72,7 +72,7 @@ export const VARIANTS=[
   {id:'split',name:'분열 개체',type:'lancer',summary:'죽으면 작은 개체 2~4마리로 갈라집니다.'},
   {id:'shadow',name:'그림자 개체',type:'lancer',summary:'주기적으로 사라져 피해를 받지 않고 빠르게 움직입니다.'},
   {id:'rift',name:'균열 개체',type:'lancer',summary:'균열을 예고한 뒤 주변으로 순간이동하고, 떠난 자리가 터집니다. 이 개체의 공격에 맞으면 무작위 위치로 튕겨 나갑니다.'},
-  {id:'shield',name:'방패 개체',type:'charger',summary:'앞쪽 120°를 막는 방패를 들고 다니며, 다른 적보다 고개를 느리게 돌립니다. 다른 방향의 피해도 줄여 받습니다.'},
+  {id:'shield',name:'방패 개체',type:'charger',summary:'고개를 느리게 돌리며, 앞쪽 120°로 들어오는 공격을 막습니다. 주검을 막으면 회전 방향이 뒤집힙니다. 다른 방향의 피해도 줄여 받습니다.'},
   {id:'golden',name:'황금 개체',type:'charger',summary:'원래 공격을 한 번 하고 도망치기를 반복하다 8초 뒤 사라집니다. 잡으면 경험치를 많이 줍니다.'},
 ];
 export const BOSS_PATTERNS={

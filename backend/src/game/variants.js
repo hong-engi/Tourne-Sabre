@@ -218,18 +218,12 @@ const methods={
     }
     return false;
   },
-  // Shield: a slowly turning 90° front plate blocks hits from that side; the
-  // rest, and damage with no direction, lands reduced.
   variantDamage(e,amount,info,now){
     if (e.variant!=='shield'||!(amount>0)) return amount;
     const v=VARIANTS.shield;
-    if (!(e.guardBrokenUntil>now)&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
-      const a=e.shieldAngle||0,dot=-(Math.cos(a)*info.nx+Math.sin(a)*info.ny);
-      if (dot>Math.cos(v.arcDeg/2*Math.PI/180)) {
-        info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;
-        if (this.batch21Guard) this.batch21Guard(e,this.hitBy,now);
-        return 0;
-      }
+    if (!(e.guardBrokenUntil>now)&&this.shieldFacesHit(e,info,e.shieldAngle??0,v.arcDeg/2*Math.PI/180)) {
+      this.batch21Guard(e,this.hitBy,now);
+      return this.blockWithShield(e,info,now);
     }
     return Math.max(1,Math.round(amount*v.taken));
   },

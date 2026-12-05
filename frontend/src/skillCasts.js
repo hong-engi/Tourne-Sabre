@@ -298,6 +298,7 @@ export function bookBlades(player,now,dt,blades){
 // Server answers to an attack request.
 export function applyBookResult(player,result,now){
   const s=player.skills;if(!s||!result)return;
+  if(result.hits?.some(h=>h.deflectSpin))s.direction*=-1;
   const b=bookState(s),mod=modifiers(player.augments);
   const loadout=player.loadout||DEFAULT_SKILLS;
   const longest=()=>{

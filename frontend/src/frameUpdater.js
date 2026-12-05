@@ -318,7 +318,6 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(result.augmentProgress)me.augmentProgress=result.augmentProgress;
     me.overdriveRefund=result.overdriveRefund||0;
     result.hits.forEach(hitEffect);
-    if(result.hits.some(h=>h.deflectSpin)&&me.skills)me.skills.direction*=-1;
     const resNow=performance.now();
     applyBookResult(me,result,resNow);
     const sf=result.flags;

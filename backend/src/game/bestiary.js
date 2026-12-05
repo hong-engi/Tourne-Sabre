@@ -2108,9 +2108,8 @@ function onDamage(A,e,amount,info,now){
   if (e.type==='gatekeeper'&&e.phase==='core') return amount;
   if (e.type==='crab') interruptSuture(A,e,amount,now);
   if (e.type==='gatekeeper'&&e.guard&&amount>0&&!broken) {
-    info.flags={...(info.flags||{}),blocked:true};
-    if ((info.sword||info.sweep)&&now>=(e.shieldCdAt||0)) {e.shieldCdAt=now+250;info.flags.deflectSpin=true;A.batch21Guard(e,A.hitBy,now);}
-    return 0;
+    if ((info.sword||info.sweep)&&now>=(e.shieldCdAt||0)) {e.shieldCdAt=now+250;A.batch21Guard(e,A.hitBy,now);}
+    return A.blockWithShield(e,info,now);
   }
   if (e.type==='maestro'&&e.phase==='intermission'&&amount>0) {
     for(const part of A.enemies)if(part.parentId===e.id&&part.maestroPhantom&&part.maestroStage===e.maestroStage){part.hp=0;part.silent=true;}
@@ -2121,19 +2120,15 @@ function onDamage(A,e,amount,info,now){
     const part=A.enemies.find(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart');
     if (part) {part.hp=0;part.silent=true;A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:16,at:now,kind:'pop'});return 0;}
   }
-  if (e.type==='shellback'&&e.guarding&&!broken&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
-    // info.n points from the attacker to the enemy: a frontal hit opposes facing.
-    const facing=e.facing??0,dot=-(Math.cos(facing)*info.nx+Math.sin(facing)*info.ny);
-    if (dot>Math.cos(60*DEG)) {info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;A.batch21Guard(e,A.hitBy,now);return 0;}
+  if (e.type==='shellback'&&e.guarding&&!broken&&amount>0&&A.shieldFacesHit(e,info,e.facing??0,60*DEG)) {
+    A.batch21Guard(e,A.hitBy,now);
+    return A.blockWithShield(e,info,now);
   }
   // The valve knight's front shield blocks and builds pressure (at most once per 150 ms).
-  if (e.type==='valveKnight'&&e.guarding&&!broken&&Number.isFinite(info.nx)&&(info.nx||info.ny)) {
-    const T=THEME_TUNING.valveKnight,facing=e.facing??0,dot=-(Math.cos(facing)*info.nx+Math.sin(facing)*info.ny);
-    if (dot>Math.cos(T.shieldHalf)) {
-      info.flags={...(info.flags||{}),blocked:true};e.blockFlashUntil=now+260;
-      if (now>=(e.shieldCdAt||0)) {e.shieldCdAt=now+T.blockCdMs;e.heat=Math.min(T.maxPressure,(e.heat||0)+1);}
-      return 0;
-    }
+  const valve=THEME_TUNING.valveKnight;
+  if (e.type==='valveKnight'&&e.guarding&&!broken&&amount>0&&A.shieldFacesHit(e,info,e.facing??0,valve.shieldHalf)) {
+    if (now>=(e.shieldCdAt||0)) {e.shieldCdAt=now+valve.blockCdMs;e.heat=Math.min(valve.maxPressure,(e.heat||0)+1);}
+    return A.blockWithShield(e,info,now);
   }
   if (e.type==='hound'&&amount>0) {e.spiralR=Math.min(280,(e.spiralR||180)+90);}
   if (e.type==='mender') {e.staggerUntil=now+300;e.nextAttack=now+500;}

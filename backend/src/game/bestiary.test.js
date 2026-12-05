@@ -68,13 +68,34 @@ test('server sync heals each gained level once and ignores client bonus counts',
   assert.equal(playerdb.get('leveling').hp,healed,'repeat sync does not grant level healing again');
   playerdb.clear();
 });
-test('shellback blocks frontal sword hits completely but not hits from behind',()=>{
+test('a shield can block and reverse a sword swung from the same position that lands with the opposite swing',()=>{
+  for (const [type,variant] of [['shellback'],['valveKnight'],['charger','shield']]) {
+    for (const blocked of [true,false]) {
+      const a=quiet(),p=player();
+      const guard=a.spawn(p,type,1000,{x:0,y:-110});
+      Object.assign(guard,{facing:0,guarding:true,variant,shieldAngle:0});
+      const hp=guard.hp;
+      const poses=[blocked?-.18:.18,0].map(sw_angle=>({...p,sw_angle,blade:'main'}));
+      const hit=a.attack({...p,poses},1100).hits.find(h=>h.id===guard.id);
+      assert.equal(!!hit?.blocked,blocked,type);
+      assert.equal(!!hit?.deflectSpin,blocked,type);
+      assert.equal(guard.hp===hp,blocked,type);
+    }
+  }
+});
+
+test('a traveling attack uses its own direction while an explosion uses the player position',()=>{
   const a=quiet(),p=player();
-  const front=a.spawn(p,'shellback',1000,{x:0,y:-110});front.facing=Math.PI/2;front.guarding=true;front.hp=front.hpmax=500;
-  a.damageEnemy(front,20,'human',{nx:0,ny:-1},1000);
-  assert.equal(front.hp,front.hpmax);
-  a.damageEnemy(front,20,'human',{nx:0,ny:1},1000);
-  assert.ok(front.hp<front.hpmax);
+  const guard=a.spawn(p,'shellback',1000,{x:110,y:0});
+  Object.assign(guard,{facing:Math.PI,guarding:true});
+  a.playerInfo.set(p._id,p);
+  const hp=guard.hp;
+  const line={owner:p._id,skill:'needleRain',shape:'line',x:200,y:0,angle:Math.PI,len:180,w:20,base:10,power:1,hitIds:new Set()};
+  a.fireZone(line,p,1100);
+  assert.ok(guard.hp<hp);
+  const beforeBlast=guard.hp;
+  a.fireZone({owner:p._id,skill:'bombCourier',shape:'circle',x:200,y:0,r:100,base:10,power:1,hitIds:new Set(),landedAt:1150,dirX:-1,dirY:0},p,1150);
+  assert.equal(guard.hp,beforeBlast);
 });
 test('skeleton falls to a core first; finishing the core is the only kill that pays',()=>{
   const a=quiet(),p=player();
