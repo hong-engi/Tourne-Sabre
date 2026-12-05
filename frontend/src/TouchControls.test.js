@@ -146,7 +146,7 @@ test('practice target takes one hit per marker and the fifth hit returns to the 
 
   hitFrom({x: target.x, y: target.y - (first.y - target.y)});
   expect(target.hp).toBe(5);
-  hitFrom(first);
+  hitFrom({x: first.x, y: first.y + (target.y - first.y) * 0.4});
   expect(target.hp).toBe(4);
   expect(me.tutorialConfirm.nextPhase).toBe('targetPractice');
   me.tutorialPhase = me.tutorialConfirm.nextPhase;

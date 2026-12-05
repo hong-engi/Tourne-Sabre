@@ -115,7 +115,7 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
     me.tutorialPhase='marker';
   }else if(phase==='marker'){
     const marker=me.tutorialMarker;
-    if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r){
+    if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r+me.r){
       me.tutorialMarker=null;
       me.tutorialPhase='intro';
       me.speed.x=me.speed.y=0;
@@ -132,12 +132,14 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
       me.tutorialMarker={x,y:y-Math.sign(offset)*orbit,r:26};
     }
     const target=me.tutorialTarget,marker=me.tutorialMarker;
-    if(!target.hp||Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)>marker.r)return;
+    if(!target.hp)return;
+    const reach=marker.r+me.r;
+    if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)>reach)return;
     const player={x:me.pos.x,y:me.pos.y,r:me.r};
     for(const blade of buildSweptBlades(previousBlades,me.blades,previousPosition,me.pos)){
       if(blade.blade!=='main')continue;
-      if(Math.hypot((blade.x??player.x)-marker.x,(blade.y??player.y)-marker.y)>marker.r)continue;
-      const weapon=preparePlayerAttackWeapon(player,blade,blade.blade,{});
+      if(Math.hypot((blade.x??player.x)-marker.x,(blade.y??player.y)-marker.y)>reach)continue;
+      const weapon=preparePlayerAttackWeapon(player,blade,blade.blade,{handleStrike:true});
       const contact=playerWeaponContact(weapon,target);
       if(!contact)continue;
       const direction=Math.sin(me.sw_angle-previousAngle)<0?0:Math.PI;
