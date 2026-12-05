@@ -3471,7 +3471,6 @@ const methods={
     if (kind==='twinTurret') return own.comboTwinTurret?V.comboTwinTurret.power:0;
     if (kind==='miniMe') return own.miniMe?V.miniMe.power:0;
     if (kind==='chaosTwin') return own.chaosBlade&&sk&&sk.chaosMode===1&&now<(sk.chaosUntil||0)+500?V.chaosBlade.twinPower:0;
-    if (kind==='fanSpread') return own.fanSpread&&slot<(V.fanSpread.count-1)*(2+mod.extraBlades)?V.fanSpread.power:0;
     if (kind==='holyCross') return own.crossHolyBlades&&slot<V.crossHolyBlades.count?V.crossHolyBlades.power:0;
     if (kind==='soulSword') return own.allSwords&&slot<V.allSwords.max?V.allSwords.power:0;
     if (kind==='cloneMaster') return own.cloneMastery&&slot<V.cloneMastery.max?V.cloneMastery.power:0;

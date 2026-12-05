@@ -177,6 +177,7 @@ function spinModifier(player,mod,now) {
 const TAU=Math.PI*2;
 // The swords that make up the player's spinning ring; ring augments treat each of them alike.
 const RING_BLADE=/^(main|twin|storm-\d+)$/;
+const FAN_SPREAD_BLADE=/^(?:(?:main|twin|back)$|(?:storm|guard)-\d+$|sk-(?:giantBack|giantRainbow|rainbow|nebula|kingsMarch|scabbard|lingerTwin|growTwin|myriad|reverseTwin|holyCross|diceBlade|soulSword|rpsDagger|chorus|cloneBug|mergedTurret|chaosTwin|splitSword)-\d+$)/;
 const SWORD_AUGS=['eyeOfTyphoon','circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','bladeCorridor','emptyHandWeight'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
@@ -940,16 +941,6 @@ function batch13Blades(player,mod,s,now,dt,blades) {
       blades.push({blade:'sk-nunchuck-0',x:player.pos.x+d.x*tip,y:player.pos.y+d.y*tip,sw_angle:s.nunchuckAngle,sw_r:h/2-r,sw_w:Math.max(14,main.sw_w*v.scale),sw_h:h,power:v.power});
     }
   }
-  if (own.fanSpread) {
-    const v=V.fanSpread,ring=blades.filter(b=>b.x==null&&RING_BLADE.test(b.blade));
-    let slot=0;
-    ring.forEach(b=>{
-      for (let k=0;k<v.count;k++) {
-        const off=k-(v.count-1)/2;
-        if (off) blades.push({blade:`sk-fanSpread-${slot++}`,sw_angle:b.sw_angle+off*v.spreadDeg*Math.PI/180,sw_r:b.sw_r,sw_w:b.sw_w,sw_h:b.sw_h,power:v.power});
-      }
-    });
-  }
   if (own.crossHolyBlades) {
     const v=V.crossHolyBlades,h=BASE_SWORD_H*v.scale;
     for (let i=0;i<v.count;i++) blades.push({blade:`sk-holyCross-${i}`,sw_angle:player.sw_angle+i*TAU/v.count,sw_r:Math.max(0,v.orbit-r-h/2),sw_w:BASE_SWORD_W*v.scale,sw_h:h,power:v.power});
@@ -1432,6 +1423,20 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   if (now<(s.glassUntil||0)) {
     const i=blades.findIndex(b=>b.blade==='main');
     if (i>=0) blades.splice(i,1);
+  }
+  if (own.fanSpread && !player.stationary) {
+    const swords=blades.filter(b=>b.x==null&&FAN_SPREAD_BLADE.test(b.blade));
+    if (swords.length>1) {
+      const {spreadDeg,maxArcDeg}=V.fanSpread;
+      let center=(swords.length-1)/2;
+      // The main sword's aim drives skill casts and its rendered angle.
+      if (swords[0].blade==='main') {
+        center=Math.floor(center);
+        swords.splice(center,0,swords.shift());
+      }
+      const step=Math.min(spreadDeg,maxArcDeg/(swords.length-1))*Math.PI/180;
+      swords.forEach((b,i)=>{b.sw_angle=player.sw_angle+(i-center)*step;});
+    }
   }
   player.combatState.boomerang=!!s.boomerang;
   player.combatState.mainHidden=!blades.some(b=>b.blade==='main')||!!s.walk;
