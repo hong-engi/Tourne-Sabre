@@ -14,10 +14,15 @@ Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from on
   - On unified single-port deploys (Render, Fly.io, or `http://localhost:8080`), API requests use `window.location.origin`.
 - **Solo runtime (`backend/src/game/soloWorker.js`)**:
   - `npm start` and `npm run build` bundle the shared PvE runtime as `solo-engine.js`. A browser Worker runs the 50 ms arena loop and holds the player and combat state in memory. Restart the frontend development process after editing the Worker or backend engine modules.
-  - The Socket.IO adapter and legacy `/map` gameplay routes are retained for future multiplayer. Normal server startup leaves them disabled. Lab, client diagnostics, and development playtest memos still use the HTTP API.
 - **Scoreboard & run records (`backend/src/db/runStore.js`)**:
   - `GET /scores?board=pve&limit=10` serves the saved server-run scores. The browser displays each solo run's result locally. Only server-run records are eligible for the public scoreboard.
   - With `MONGODB_URI` set, historical scores survive redeploys. `/healthz` reports `scoreboard: mongo | mongo-connecting | memory`.
+
+### Gameplay engine policy
+
+- Normal PvE always runs in the browser Worker. Keep the solo transport as the only gameplay path, including when the Worker fails. Lab, client diagnostics, and development playtest memos still use the HTTP API.
+- Preserve the server gameplay loop, Socket.IO adapter, and legacy `/map` gameplay routes for future co-op. Keep them disabled in normal server startup. PvP is inactive.
+- Keep combat and progression rules shared across both runtimes. When co-op is implemented, the server should own the multiplayer combat state.
 
 ## Local Verification
 
