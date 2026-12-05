@@ -176,13 +176,25 @@ function keepRange(e,c,want,band=80,strafe=.6){
   const radial=clamp((c.dist-want)/band,-1,1),s=Math.sin(c.now/1500+e.seed)*strafe;
   e.vx=(c.nx*radial-c.ny*s)*c.base;e.vy=(c.ny*radial+c.nx*s)*c.base;
 }
-// Steer toward one vertex of the regular hexagon the maskers hold around the player.
-function hexSteer(e,c,angle,radius){
-  const dx=c.p.x+Math.cos(angle)*radius-e.x,dy=c.p.y+Math.sin(angle)*radius-e.y,len=Math.hypot(dx,dy)||1;
+const MASK_RING_R=200,MASK_DASH_TURN=Math.PI/6,MASK_DASH_RANGE=120,MASK_DASH_SPEED=150;
+function maskRingSteer(e,c,angle){
+  const dx=c.p.x+Math.cos(angle)*MASK_RING_R-e.x,dy=c.p.y+Math.sin(angle)*MASK_RING_R-e.y,len=Math.hypot(dx,dy)||1;
   const speed=Math.min(c.base*1.8,len*5);
   e.vx=dx/len*speed;e.vy=dy/len*speed;
 }
-const MASK_RING_R=240;
+function maskDashMove(e,c,leader){
+  if (!(leader.maskDashUntil>c.now)) return false;
+  const target=leader.maskDashTargets?.find(o=>o.id===e.id);
+  if (!target) return false;
+  if (c.now<leader.maskDashWarnUntil) stop(e);
+  else {
+    const dx=target.x-e.x,dy=target.y-e.y,len=Math.hypot(dx,dy)||1;
+    const left=Math.max(c.dt,(leader.maskDashUntil-c.now)/1000);
+    const speed=Math.min(MASK_DASH_SPEED,len/left);
+    e.vx=dx/len*speed;e.vy=dy/len*speed;
+  }
+  return true;
+}
 function aimAt(e,c){
   e.aimX=c.nx;e.aimY=c.ny;
   e.facing=Math.atan2(c.ny,c.nx);
@@ -233,7 +245,7 @@ function slagHitsForge(e,now){
 const THEME_TUNING={
   balloon:{regrowMs:3000},
   charger:{windupMs:400,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
-  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashMs:600,maskDashEveryMs:6500},
+  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashMs:800,maskDashEveryMs:6500},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
   lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
@@ -830,30 +842,27 @@ const AI={
       const group=[e,...decoys],center={x:c.p.x,y:c.p.y};
       const T=THEME_TUNING.masker;
       e.maskFlareX=center.x;e.maskFlareY=center.y;e.maskDashWarnUntil=now+T.maskDashWarnMs;e.maskDashUntil=e.maskDashWarnUntil+T.maskDashMs;e.maskDashAt=now+T.maskDashEveryMs;
-      e.maskDashTargets=[];e.maskRingA+=Math.PI;
+      e.maskDashTargets=[];e.maskRingA+=MASK_DASH_TURN;
       for (const actor of group) {
-        const fromX=actor.x,fromY=actor.y,slot=actor===e?0:actor.maskSlot||1;
+        const slot=actor===e?0:actor.maskSlot||1;
         const a=e.maskRingA+slot*TAU/3;
-        const x=clamp(center.x+Math.cos(a)*MASK_RING_R,-edgeOf(A,actor.r),edgeOf(A,actor.r));
-        const y=clamp(center.y+Math.sin(a)*MASK_RING_R,-edgeOf(A,actor.r),edgeOf(A,actor.r));
-        e.maskDashTargets.push({id:actor.id,fromX,fromY,x,y});
+        const edge=edgeOf(A,actor.r);
+        const dx=clamp(center.x+Math.cos(a)*MASK_RING_R,-edge,edge)-actor.x;
+        const dy=clamp(center.y+Math.sin(a)*MASK_RING_R,-edge,edge)-actor.y;
+        const scale=Math.min(1,MASK_DASH_RANGE/(Math.hypot(dx,dy)||1));
+        e.maskDashTargets.push({id:actor.id,x:actor.x+dx*scale,y:actor.y+dy*scale});
       }
     }
     const T=THEME_TUNING.masker;
     cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<460,
       start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});},
       strike:()=>A.addShot(e,{kind:'mud',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:9,damage:dmg(A,e,14,now),until:now+2200})});
+    if (maskDashMove(e,c,e)) return;
     if (e.phase==='hunt') {
       e.maskRingA+=c.dt*.3;
-      hexSteer(e,c,e.maskRingA,MASK_RING_R);
+      maskRingSteer(e,c,e.maskRingA);
       aimAt(e,c);
     } else stop(e);
-    const dashTarget=(e.maskDashTargets||[]).find(target=>target.id===e.id);
-    if (dashTarget&&now<e.maskDashWarnUntil) {e.x=dashTarget.fromX;e.y=dashTarget.fromY;e.vx=0;e.vy=0;e.maskDashRole='core';}
-    else if (dashTarget&&now<e.maskDashUntil) {
-      const left=Math.max(.001,(e.maskDashUntil-now)/1000);
-      e.vx=(dashTarget.x-e.x)/left;e.vy=(dashTarget.y-e.y)/left;e.maskDashRole='core';
-    } else if (dashTarget&&now>=e.maskDashUntil&&e.maskDashRole==='core') {e.x=dashTarget.x;e.y=dashTarget.y;e.vx=0;e.vy=0;e.maskDashRole='';}
   },
   decoy(A,e,c){
     const now=c.now;
@@ -866,8 +875,9 @@ const AI={
     cycle(A,e,c,{windup:T.windup,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<460,
       start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:320,width:16,armAt:now+T.windup,until:now+T.windup,damage:0,telegraph:true});},
       strike:()=>A.addShot(e,{kind:'mud',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),vx:e.aimX*340,vy:e.aimY*340,r:9,damage:dmg(boss?A:A,boss,14,now),until:now+2200})});
+    if (maskDashMove(e,c,boss)) return;
     if (e.phase==='hunt') {
-      if (e.maskDecoy&&Number.isFinite(boss.maskRingA)) hexSteer(e,c,boss.maskRingA+(e.maskSlot||1)*TAU/3,MASK_RING_R);
+      if (e.maskDecoy&&Number.isFinite(boss.maskRingA)) maskRingSteer(e,c,boss.maskRingA+(e.maskSlot||1)*TAU/3);
       else {
         keepRange(e,c,240,80,.7);
         for (const o of mates) {
@@ -877,12 +887,6 @@ const AI={
       }
       aimAt(e,c);
     } else stop(e);
-    const dashTarget=(boss.maskDashTargets||[]).find(target=>target.id===e.id);
-    if (dashTarget&&now<boss.maskDashWarnUntil) {e.x=dashTarget.fromX;e.y=dashTarget.fromY;e.vx=0;e.vy=0;e.maskDashRole='decoy';}
-    else if (dashTarget&&now<boss.maskDashUntil) {
-      const left=Math.max(.001,(boss.maskDashUntil-now)/1000);
-      e.vx=(dashTarget.x-e.x)/left;e.vy=(dashTarget.y-e.y)/left;e.maskDashRole='decoy';
-    } else if (dashTarget&&now>=boss.maskDashUntil&&e.maskDashRole==='decoy') {e.x=dashTarget.x;e.y=dashTarget.y;e.vx=0;e.vy=0;e.maskDashRole='';}
   },
 
   // 15 Chain warden: plants up to 5 permanent stakes with warning slams, whips chains matching stake count, and slams in an expanding ring.
