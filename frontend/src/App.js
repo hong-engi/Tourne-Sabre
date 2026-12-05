@@ -331,7 +331,7 @@ export default function App() {
 
   const tutorialInPicker = tutorialStep === 'pick';
   const tutorial = tutorialStep && !menuBlocked && !grantShown
-    ? <ControlsTutorial step={tutorialStep} picks={hud.augments?.length || 0} cast={hud.tutorialCast} result={hud.tutorialResult}
+    ? <ControlsTutorial step={tutorialStep} picks={hud.augments?.length || 0} cast={hud.tutorialCast} carouselCasts={hud.tutorialCarouselCasts} emberPending={hud.tutorialEmberPending} result={hud.tutorialResult}
         confirmPending={hud.tutorialConfirm} onConfirm={confirmTutorial}
         touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={!!autoCast.KeyD}
         requiredPick={hud.augmentOffer?.requiredPick ?? hud.augmentOffer?.options?.[0]}/>

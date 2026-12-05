@@ -191,11 +191,13 @@ h1 em { font-style: normal; }
 .run-tutorial-heading { color: #d0e8af; }
 .run-tutorial p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .run-tutorial p strong { color: #f4dc9b; }
+.run-tutorial-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
 .run-tutorial-confirm {
-  grid-column: 2; justify-self: end; min-height: 44px; padding: 5px 12px;
+  min-height: 32px; padding: 4px 12px;
   color: #e8f0e0; font: inherit; background: #23404b; border: 1px solid #8eae92;
   cursor: pointer; pointer-events: auto;
 }
+.touch-ui .run-tutorial-confirm { min-height: 44px; }
 .run-tutorial-confirm:hover { background: #315563; }
 .run-tutorial-confirm:focus-visible { outline: 2px solid #f4dc9b; outline-offset: 2px; }
 .tutorial-typed-char, .tutorial-typed-end {
@@ -206,13 +208,15 @@ h1 em { font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   .tutorial-typed-char, .tutorial-typed-end { animation-delay: 0s; }
 }
-.tutorial-tiers { display: grid; gap: 3px; margin: 8px 0; }
-.tutorial-tiers div { display: grid; grid-template-columns: 4em 1fr; gap: 6px; }
+.tutorial-tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin: 6px 0 0; }
+.tutorial-tiers div { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-content: start; }
 .tutorial-tiers dd { margin: 0; }
-.tutorial-complete-overlay .tutorial-complete { width: min(100%, 480px); }
-.tutorial-complete h2 { margin: 0; color: #d0e8af; }
-.tutorial-complete p { line-height: 1.55; }
-.tutorial-complete-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tutorial-tiers dd:last-child { grid-column: 1 / -1; color: #b9c8bd; }
+@media (max-width: 560px) { .tutorial-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.run-tutorial-in-arena.tutorial-complete { z-index: 20; }
+.tutorial-complete:focus { outline: none; }
+.tutorial-complete-error { grid-column: 2; margin: 0; color: #ffb0a0; }
+.tutorial-complete-actions { grid-column: 2; justify-self: end; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
 .tutorial-complete-actions button {
   padding: 4px 8px; border: 1px solid #638376; background: #172b33; min-height: 36px;
   color: #e8f0e0; font: inherit; white-space: nowrap; cursor: pointer; touch-action: manipulation;

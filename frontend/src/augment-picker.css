@@ -35,6 +35,13 @@
   box-shadow:inset 0 0 0 var(--px) #fff6,inset calc(2*var(--px)) calc(2*var(--px)) 0 var(--hi),inset calc(-2*var(--px)) calc(-2*var(--px)) 0 var(--lo); }
 .augment-header h2 { display:flex; align-items:center; gap:12px; margin:0 0 9px; font-size:24px; font-weight:700; line-height:1; color:#f1f4dd; text-shadow:var(--px) var(--px) 0 var(--ink); }
 .augment-header p { margin:0; font-size:12px; color:#9cb3a7; }
+.augment-header-tier { font-weight:700; color:var(--tier-color); }
+/* Transcendent: hard-stepped rainbow letters that march sideways. */
+.augment-header-tier-transcendent { color:transparent; -webkit-background-clip:text; background-clip:text;
+  background-image:repeating-linear-gradient(90deg,#ff5a5a 0 6px,#ffa64d 0 12px,#ffe95a 0 18px,#6be36b 0 24px,#5ad2ff 0 30px,#5a7bff 0 36px,#b45aff 0 42px);
+  background-size:42px 100%; animation:augment-tier-rainbow 2.1s steps(7) infinite; }
+@keyframes augment-tier-rainbow { to { background-position:42px 0; } }
+@media (prefers-reduced-motion: reduce) { .augment-header-tier-transcendent { animation:none; } }
 .augment-tier-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 9px 4px; font-size:12px; font-weight:700; text-shadow:none;
   color:var(--ink); background:var(--tier-color); --frame:var(--ink); --hi:#ffffff66; --lo:#0000003a; }
 .augment-tier-badge .pixel-gem { --gem:var(--ink); --gem-hi:#fff; }
@@ -430,8 +437,10 @@
 .augment-learn-head { grid-area:1/1; display:flex; align-items:center; gap:10px; height:66px; min-width:0;
   margin-bottom:12px; padding:0 4px; cursor:pointer; }
 .augment-learn-head .augment-skill-frame:has(.augment-tutorial-highlight) { position:relative; }
+.augment-tier-badge:has(.augment-tutorial-highlight) { position:relative; }
 .augment-tutorial-highlight { position:absolute; inset:-2px; border:2px solid #ffe091; pointer-events:none; z-index:3; }
-.augment-choice:has(> .augment-tutorial-highlight) .augment-card[aria-disabled="true"] { opacity:1; }
+.augment-choice:has(> .augment-tutorial-highlight) .augment-card[aria-disabled="true"],
+.augment-card:has(> .augment-tutorial-highlight)[aria-disabled="true"] { opacity:1; }
 .augment-tutorial-click { box-shadow:0 0 0 1px #fff7cd, 0 0 12px #ffcf6199; }
 .augment-tutorial-hand { position:absolute; right:12%; top:54%; width:29px; height:33px;
   filter:drop-shadow(2px 0 #0a1418) drop-shadow(-2px 0 #0a1418) drop-shadow(0 2px #0a1418) drop-shadow(0 -2px #0a1418); }

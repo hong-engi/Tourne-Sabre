@@ -2,7 +2,7 @@ import {useRef, useEffect} from 'react';
 import {Player} from './object';
 import draw, {resetEffects, addEffect} from './mapdraw';
 import {map} from './map';
-import frameUpdate, {LEVEL_UP_MENU_DELAY,holdTutorialMessage,tutorialLessonReady} from './frameUpdater';
+import frameUpdate, {LEVEL_UP_MENU_DELAY,tutorialLessonReady} from './frameUpdater';
 import {soloTransport} from './soloTransport';
 import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
@@ -51,7 +51,10 @@ const makePlayer = async (name, easy=false, tutorial=false) => {
   next.easy = !!easy;
   next.tutorial = tutorial;
   next.tutorialDeaths = 0;
-  if (tutorial) next.tutorialPhase = 'move';
+  if (tutorial) {
+    next.tutorialPhase = 'greeting';
+    next.tutorialConfirm = {text: null, nextPhase: 'about'};
+  }
   next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
   next.augmentMenuOpen=false;
   next.manualPaused=false;
@@ -94,12 +97,17 @@ const TUTORIAL_CASTS=[null,'thrust','reverse','ignite','reverse','reverse'];
 function noteTutorialCast(current,cast){
   if(!cast||!current.tutorial||current.tutorialFinished)return;
   const step=current.augments.length;
+  // The knight wraps up the tutorial 5 s after the second merry-go-round.
+  if(step===5&&cast==='reverse'&&current.tutorialPhase==='carousel'&&(current.tutorialCarouselCasts||0)<2){
+    current.tutorialCarouselCasts=(current.tutorialCarouselCasts||0)+1;
+    if(current.tutorialCarouselCasts===2)current.tutorialCarouselAt=performance.now();
+  }
   if(TUTORIAL_CASTS[step]===cast&&current.tutorialCast?.step!==step){
     const now=performance.now();
     current.tutorialCast={step,at:now};
     if(step===3){
-      if(current.augments.includes('emberBloom'))holdTutorialMessage(current,'검에 불이 붙고, 잿불 꽃이 주변으로 터졌어요!','level');
-      else holdTutorialMessage(current,'검에 불이 붙었어요.',current.augments.includes('igniteSpread')?'igniteSpread':'level');
+      // The ember field burns for 3 s; move on once it has burned out.
+      current.tutorialEmberAt=now+3000;
     }
   }
 }
@@ -109,6 +117,8 @@ export function confirmTutorial(){
   const {nextPhase}=player.tutorialConfirm;
   player.tutorialConfirm=null;
   player.tutorialPhase=nextPhase;
+  // The opening greeting runs over two confirmed lines before movement starts.
+  if(nextPhase==='about')player.tutorialConfirm={text:null,nextPhase:'move'};
   if(nextPhase==='basic')player.tutorialTarget=null;
   map.requestSync();
 }
@@ -299,6 +309,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         easy: !!player.easy,
         tutorialCast: player.tutorialCast?.step,
+        tutorialCarouselCasts: player.tutorialCarouselCasts || 0,
+        tutorialEmberPending: !!player.tutorialEmberAt,
         tutorialPhase: player.tutorialPhase==='basic'&&player.tutorialBasicHit?'basicKill':player.tutorialPhase,
         tutorialConfirm: !!player.tutorialConfirm,
         tutorialResult: player.tutorialConfirm?.text,

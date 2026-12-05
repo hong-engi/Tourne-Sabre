@@ -85,7 +85,7 @@ export function gainXp(me,xp,now=performance.now()){
 }
 export function tutorialLessonReady(me,now){
   if(!me.tutorial||me.tutorialFinished)return true;
-  if(me.tutorialConfirm)return false;
+  if(me.tutorialConfirm||me.tutorialEmberAt)return false;
   const picks=me.augments.length;
   if(!picks)return !me.tutorialPhase||!!me.tutorialFirstKill;
   if(me.tutorialCast?.step!==picks||now-me.tutorialCast.at<2500)return false;
@@ -95,6 +95,7 @@ export function tutorialLessonReady(me,now){
     if(picks===3&&me.augments.includes('igniteSpread')&&(!me.tutorialSpreadSeenAt||now-me.tutorialSpreadSeenAt<1600))return false;
     if(picks>=4&&(me.tutorialWindSeen?.step!==picks||now-me.tutorialWindSeen.at<1250))return false;
   }
+  if(picks===5&&(!me.tutorialCarouselAt||now-me.tutorialCarouselAt<5000))return false;
   return picks!==5||now>=(me.skills.until.reverse||0);
 }
 
@@ -105,6 +106,12 @@ export function holdTutorialMessage(me,text,nextPhase){
 function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,moveSeconds,now){
   if(!me.tutorialPhase||me.tutorialFinished)return;
   const phase=me.tutorialPhase,picks=me.augments.length;
+  if(me.tutorialEmberAt&&now>=me.tutorialEmberAt&&!me.tutorialConfirm){
+    me.tutorialEmberAt=0;
+    me.tutorialPhase='level';
+    map.requestSync?.();
+    return;
+  }
   if(phase==='move'){
     if(!moveSeconds||(me.pos.x===previousPosition.x&&me.pos.y===previousPosition.y))return;
     me.tutorialMoveSeconds=(me.tutorialMoveSeconds||0)+moveSeconds;
@@ -162,7 +169,8 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
     holdTutorialMessage(me,'적을 쓰러뜨렸어요!','pickup');
   }else if(phase==='pickup'&&me.tutorialFirstPickup){
     holdTutorialMessage(me,'경험치 조각을 주웠어요!','level');
-  }else if(phase==='reverse'&&me.tutorialCast?.step===2){
+  }else if(phase==='reverse'&&me.tutorialCast?.step===2&&now>=(me.skills.until.reverse||0)){
+    // Wait for the reverse spin to finish its turn before pausing on the message.
     holdTutorialMessage(me,'검이 반대로 돌고, 검날이 길어져요.','level');
   }else if(phase==='igniteSpread'&&me.tutorialSpread){
     me.tutorialSpreadSeenAt=now;
@@ -170,7 +178,7 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
     holdTutorialMessage(me,'불이 주변 적에게 옮겨붙었어요.','level');
   }else if((phase==='wind'||phase==='carousel')&&me.tutorialCast?.step===picks&&me.tutorialWindStep===picks&&me.tutorialWindSeen?.step!==picks){
     me.tutorialWindSeen={step:picks,at:now};
-    holdTutorialMessage(me,picks===4?'검풍이 네 방향으로 뻗어요.':'검풍이 한 번 뻗고, 연속 베기가 이어져요.',picks===4?'level':phase);
+    holdTutorialMessage(me,picks===4?'검이 도는 방향을 따라 검풍이 네 번 뻗어요.':'바퀴마다 검풍이 다시 뻗어요. 증강이 서로 힘을 더해요.',picks===4?'level':phase);
   }
 }
 export function updateAugmentMenu(me,now){

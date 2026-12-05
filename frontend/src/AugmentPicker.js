@@ -327,6 +327,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     onKeyDown={onKeyDown}>
     {clickable&&hasDetails&&<button type="button" className="visually-hidden desc-card-action" disabled={disabled} aria-label={`${augment.name} 선택`}/>}
     <span className="augment-card-shine" aria-hidden="true"/>
+    {(tutorialHighlight==='cyclone'||tutorialHighlight==='ember')&&<TutorialHighlight/>}
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
     {!(ability&&augment.learn)&&<span className="augment-card-head">
       <AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>
@@ -478,8 +479,11 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   const guidedReverse=!!tutorialGuide&&owned.length===1&&requiredPick==='cyclone';
   const guidedIgnite=!!tutorialGuide&&owned.length===2&&['emberBloom','igniteSpread','learn_ignite'].includes(requiredPick);
   const guidedAbility=guidedReverse?'reverse':guidedIgnite?'ignite':null;
-  const pickerStage=guidedAbility?(pickerGuide?.offerKey===offerKey?pickerGuide.stage:'skill'):null;
-  const explainingAugment=pickerStage==='augments'||pickerStage==='cyclone';
+  // The last tutorial pick first explains augment tiers, then asks for the card.
+  const guidedTiers=!!tutorialGuide&&owned.length===4&&requiredPick==='merryGoRound';
+  const firstStage=guidedAbility?'skill':guidedTiers?'tiers':null;
+  const pickerStage=firstStage&&(pickerGuide?.offerKey===offerKey?pickerGuide.stage:firstStage);
+  const explainingAugment=pickerStage==='augments'||pickerStage==='spell'||pickerStage==='cyclone'||pickerStage==='ember'||pickerStage==='tiers';
   const canPick=id=>!!id&&(!requiredPick||id===requiredPick)&&!explainingAugment&&pickerStage!=='skill';
   useEffect(()=>{setSkillTip(null);setSkillModal(null);setPickIndex(null);},[offerKey]);
   useEffect(()=>{const old=document.activeElement;return()=>old?.focus();},[]);
@@ -518,15 +522,16 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   }
   function closeSkillModal(){
     if(skillModal.guided){
-      setPickerGuide(guide=>guide?.offerKey===offerKey?guide:{offerKey,stage:guidedReverse?'augments':'select'});
+      setPickerGuide(guide=>guide?.offerKey===offerKey?guide:{offerKey,stage:guidedReverse?'augments':guidedIgnite?'spell':'select'});
       panel.current.focus({preventScroll:true});
     }
     setSkillModal(null);
   }
   function advanceAugmentGuide(){
     if(!explainingAugment||skillModal)return;
-    if(pickerStage==='cyclone')panel.current.focus({preventScroll:true});
-    setPickerGuide({offerKey,stage:pickerStage==='augments'?'cyclone':'select'});
+    if(pickerStage!=='augments')panel.current.focus({preventScroll:true});
+    const next=pickerStage==='augments'?'cyclone':pickerStage==='spell'&&requiredPick==='emberBloom'?'ember':'select';
+    setPickerGuide({offerKey,stage:next});
   }
   const live=!!hud.augmentLive;
   const pickedId=choices[pickIndex];
@@ -552,11 +557,11 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
     <header className="augment-header">
       <div>
         <h2 id="augment-title">{pending?(offer&&offer.boss?'보스 처치 보상':skillOnly?'시작 스킬 선택':'증강 선택'):'획득한 증강'}</h2>
-        <p>Lv. {hud.lv} · {pending?`남은 선택 ${pending}회`:`${ownedAugments.length}개 보유`}</p>
+        <p>{pending>0&&tier&&!mixed&&!skillOnly&&<><span className={`augment-header-tier augment-header-tier-${tier.id}`}>{tier.name}</span> · </>}{pending?`남은 선택 ${pending}회`:`${ownedAugments.length}개 보유`}</p>
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
       {!touchMode&&offerLegend}
-      {pending>0&&tier&&!mixed&&!skillOnly&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}</span>}
+      {pending>0&&tier&&!mixed&&!skillOnly&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}{pickerStage==='tiers'&&<TutorialHighlight/>}</span>}
     </header>
     {live&&<p className="augment-live-note" role="status">다른 플레이어가 있어 게임이 멈추지 않아요. 고르는 동안에도 움직이고 싸울 수 있어요.</p>}
     {error&&<p role="alert" className="join-error">{error}</p>}
@@ -571,7 +576,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
       const dimmed=requiredPick&&!required&&pickerStage!=='augments';
       const acquisition=offer.acquisitions?.[id]||(required&&guidedAbility)||(skillOnly?a.learn:undefined);
       const showClick=!!tutorialGuide&&required&&canPick(id)&&!guideConfirm&&!busy;
-      const showOutline=pickerStage==='augments'||(required&&(pickerStage==='cyclone'||guideConfirm));
+      const showOutline=pickerStage==='augments'||(required&&guideConfirm);
       return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}${required?' augment-choice-required':''}${dimmed?' augment-choice-dimmed':''}`} key={id} style={{'--augment-choice-index':index}}>
         <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy||!canPick(id)} showTier={mixed||upgraded}
           tutorialHighlight={required?pickerStage:undefined}
