@@ -947,7 +947,7 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss};
 }
 
-const TUTORIAL_ACQUISITIONS={cyclone:'reverse',igniteSpread:'ignite'};
+const TUTORIAL_ACQUISITIONS={cyclone:'reverse',emberBloom:'ignite',igniteSpread:'ignite'};
 
 function tutorialOffer(owned,loadout,requiredPick,level,_pity,random=Math.random) {
   const card=AUGMENTS.find(a=>a.id===requiredPick);

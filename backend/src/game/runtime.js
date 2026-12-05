@@ -43,10 +43,12 @@ function handleAttack(body, now = Date.now()) {
   }
   const targetArena = arenaFor(stored._id);
   const result = targetArena.attack(attacker, now);
+  const windDemonstrated = attacker.tutorialWindStep > (stored.tutorialWindStep || 0);
+  if (windDemonstrated) stored.tutorialWindStep = attacker.tutorialWindStep;
   playLog.attack(attacker._id, result, now, targetArena.threat(now).level);
   const updated = progression.applyAttackOutcome(attacker._id, result, now);
   if (updated && result.heal > 0) targetArena.healEvent(updated, result.heal, now);
-  if (updated && (result.heal || result.hpCost || result.shield || result.shieldAdd || result.shieldGained)) {
+  if (updated && (windDemonstrated || result.heal || result.hpCost || result.shield || result.shieldAdd || result.shieldGained)) {
     result.record = progression.playerRecord(updated);
   }
   return result;

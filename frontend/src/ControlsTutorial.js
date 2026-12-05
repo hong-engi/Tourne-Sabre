@@ -33,7 +33,7 @@ const TIER_DETAILS = [
 const TYPING_STEP_MS = 16;
 let typingClock = {key: null, start: 0};
 
-function TutorialSpeech({speechKey, title, typing, highlight, children}) {
+function TutorialSpeech({speechKey, title, typing, children}) {
   const [finished, setFinished] = useState(false);
   // A remount (pause menu, grant notice) must resume the typing, not blank already shown glyphs.
   const [elapsed] = useState(() => {
@@ -53,7 +53,7 @@ function TutorialSpeech({speechKey, title, typing, highlight, children}) {
     });
   });
   const lines = typing && !finished ? typeLines(children) : children;
-  return <div className={`run-tutorial-bubble${highlight && finished ? ' run-tutorial-highlight' : ''}`} role="status" aria-atomic="true">
+  return <div className="run-tutorial-bubble" role="status" aria-atomic="true">
     <div className="run-tutorial-heading"><strong>{title}</strong></div>
     {lines}
     {typing && !finished && <span className="tutorial-typed-end" aria-hidden="true" style={{'--tutorial-typing-delay': `${delay + 1}ms`}}
@@ -61,11 +61,13 @@ function TutorialSpeech({speechKey, title, typing, highlight, children}) {
   </div>;
 }
 
-export function ReverseSkillTutorial() {
+export function AbilityPreviewTutorial({ability}) {
   return <div className="run-tutorial">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
-    <TutorialSpeech speechKey="reverse-skill-preview" title="역회전 베기" typing>
-      <p>검을 반대 방향으로 한 바퀴 휘둘러 더 큰 피해를 주고, 맞은 적을 밀쳐내는 스킬이에요.</p>
+    <TutorialSpeech speechKey={`${ability.id}-preview`} title={ability.name} typing>
+      <p>{ability.id === 'ignite'
+        ? '점화를 쓰면 잠시 검에 불이 붙어요. 불붙은 검에 맞은 적은 타는 동안 계속 피해를 받아요.'
+        : '검을 반대 방향으로 한 바퀴 휘둘러 더 큰 피해를 주고, 맞은 적을 밀쳐내는 스킬이에요.'}</p>
     </TutorialSpeech>
   </div>;
 }
@@ -112,14 +114,17 @@ export function TutorialComplete({onChoose, busy, error}) {
   </div>;
 }
 
-export default function ControlsTutorial({step, picks, cast, touch, touchMoveMode, spellAuto, requiredPick, result, confirmPending, onConfirm, pickerStage}) {
+export default function ControlsTutorial({step, picks, cast, touch, touchMoveMode, spellAuto, requiredPick, result, confirmPending, onConfirm, pickerStage, onPickerContinue}) {
   const inPicker = step === 'pick';
   const index = Math.max(0, Math.min(LESSONS.length - 1, inPicker ? picks : picks - 1));
   const {name, def} = LESSONS[index];
   const reverseBundle = requiredPick === 'cyclone';
-  const igniteBundle = requiredPick === 'igniteSpread';
+  const igniteAugment = requiredPick === 'emberBloom' || requiredPick === 'igniteSpread'
+    ? AUGMENTS.find(a => a.id === requiredPick) : null;
+  const igniteTier = igniteAugment && TIERS.find(tier => tier.id === igniteAugment.tier);
   const inspectingSkill = pickerStage === 'skill';
-  const selectionName = reverseBundle || pickerStage === 'augment' ? '회오리 베기' : igniteBundle ? '점화 전염' : name;
+  const explainingAugment = pickerStage === 'augments' || pickerStage === 'cyclone';
+  const selectionName = reverseBundle || (index === 1 && pickerStage === 'select') ? '회오리 베기' : igniteAugment?.name || name;
   const demonstrated = !inPicker && cast === picks;
   const moveText = touch
     ? touchMoveMode === 'follow' ? '가고 싶은 방향의 화면을 꾹 눌러 보세요.' : '왼쪽 조이스틱을 원하는 방향으로 밀어 보세요.'
@@ -172,21 +177,19 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
-    <TutorialSpeech key={speechKey} speechKey={speechKey} title={title}
-      typing={inPicker && index < 4} highlight={inPicker && index <= 1}>
+    <TutorialSpeech key={speechKey} speechKey={speechKey} title={title} typing={inPicker && index < 4}>
       {!inPicker && result && <p>{result}</p>}
       {step === 'pickup' && confirmPending && <p>조각을 모으면 <strong>경험치 바</strong>가 차요. 바가 가득 차면 레벨이 오르고 증강을 고를 수 있어요.</p>}
       {!inPicker && phaseCopy[step] && !result && <p>{phaseCopy[step]}</p>}
       {!inPicker && step === 'practice' && !demonstrated && <p>{practice[index - 1]}</p>}
       {!inPicker && step === 'practice' && demonstrated && <p><DescriptionText text={def.description}/></p>}
-      {inPicker && inspectingSkill && <p><strong>역회전 베기</strong> 아이콘을 {touch ? '눌러' : '클릭해'} 보세요.</p>}
-      {inPicker && index === 1 && !inspectingSkill && <>
-        <p><strong>증강</strong>은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.</p>
-        {pickerStage === 'augment' && <p><strong>회오리 베기</strong>를 얻으면 역회전할 때 검이 길어지고 더 큰 피해를 줘요.</p>}
-        {(reverseBundle || pickerStage === 'augment') && <p>이 카드를 고르면 <strong>역회전 베기</strong> 스킬과 <strong>회오리 베기</strong> 증강을 같이 얻어요.</p>}
-      </>}
-      {inPicker && index === 2 && <>
-        {igniteBundle && <p>이 카드를 고르면 <strong>점화</strong> 주문과 골드 증강 <strong>점화 전염</strong>을 함께 얻어요.</p>}
+      {inPicker && inspectingSkill && <p><strong>{name}</strong> 아이콘을 {touch ? '눌러' : '클릭해'} 보세요.</p>}
+      {inPicker && index === 1 && (!pickerStage || pickerStage === 'augments') && <p><strong>증강</strong>은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.</p>}
+      {inPicker && pickerStage === 'cyclone' && <p><strong>회오리 베기</strong>를 얻으면 역회전할 때 검이 길어지고 더 큰 피해를 줘요.</p>}
+      {inPicker && index === 1 && (pickerStage === 'select' || (reverseBundle && !pickerStage)) && <p>이 카드를 고르면 <strong>역회전 베기</strong> 스킬과 <strong>회오리 베기</strong> 증강을 같이 얻어요.</p>}
+      {inPicker && index === 2 && !inspectingSkill && igniteAugment && <>
+        {igniteAugment.id === 'emberBloom' && <p><strong>잿불 꽃</strong>을 얻으면 점화를 쓸 때 바로 주변에 불꽃이 터져 적을 불태워요.</p>}
+        <p>이 카드를 고르면 <strong>점화</strong> 주문과 {igniteTier?.name} 증강 <strong>{igniteAugment.name}</strong>을 함께 얻어요.</p>
       </>}
       {inPicker && index === 4 && <>
         <details className="tutorial-tiers-details">
@@ -200,8 +203,11 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
           </dl>
         </details>
       </>}
-      {inPicker && !inspectingSkill && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
+      {inPicker && !inspectingSkill && !explainingAugment && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
     </TutorialSpeech>
+    {inPicker && explainingAugment && <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onPickerContinue}>
+      다음{!touch && <kbd aria-hidden="true">Enter</kbd>}
+    </button>}
     {!inPicker && confirmPending && <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onConfirm}>
       확인{!touch && <kbd aria-hidden="true">Enter</kbd>}
     </button>}

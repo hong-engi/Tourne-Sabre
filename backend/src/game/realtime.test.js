@@ -221,6 +221,24 @@ test('runtime handleAttack applies heal/shield outcomes directly in memory and r
   assert.ok(result.record && result.record.shield === result.shieldGained);
 });
 
+test('tutorial reverse casts emit four wind blades and return the completed demonstration step', () => {
+  const pos = { x: 0, y: 0 };
+  const p = playerdb.addSync({ id: 'p1', name: 'One', mode: 'pve', pos, speed: pos, hp: 100, tutorial: true });
+  p.augments = ['learn_thrust', 'cyclone', 'emberBloom', 'reverseWindBlade'];
+  p.loadout = ['thrust', 'reverse'];
+  p.lv = 4;
+  const body = { id: 'p1', pos, poses: [], bursts: [{ kind: 'cast', id: 'reverse', x: 0, y: 0, dx: 1, dy: 0 }] };
+
+  const result = runtime.handleAttack(body, 5000);
+  assert.equal(result.record.tutorialWindStep, 4);
+  assert.equal(p.tutorialWindStep, 4);
+  assert.equal(runtime.stateForPlayer('p1', 5050).skillZones.filter(zone => zone.look === 'windBlade').length, 4);
+
+  p.augments.push('merryGoRound');
+  p.lv = 5;
+  assert.equal(runtime.handleAttack(body, 9000).record.tutorialWindStep, 5);
+});
+
 test('back-to-back attacks 50ms apart both register hits and moving poses hit at earlier positions', () => {
   const { EnemyArena } = require('./enemies');
   const a = new EnemyArena(() => 0.37);

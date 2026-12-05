@@ -118,6 +118,9 @@ test('guided picks wait for the basic kill, first pickup or real ignite spread',
   me.tutorialSpreadSeenAt=6500;
   expect(tutorialLessonReady(me,8099)).toBe(false);
   expect(tutorialLessonReady(me,8100)).toBe(true);
+  me.augments[2]='emberBloom';
+  delete me.tutorialSpreadSeenAt;
+  expect(tutorialLessonReady(me,6500)).toBe(true);
 });
 
 test('game and Lab route bleed before critical while preserving hit feedback',()=>{

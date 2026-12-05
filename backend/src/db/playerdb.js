@@ -4,7 +4,7 @@ const rules = require('../../../frontend/src/gameRules');
 // (cleared on restart), so keeping it in RAM avoids remote DB round-trips on
 // every 50ms AI tick and player sync.
 const players = new Map();
-const TUTORIAL_PICKS = Object.freeze(['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound']);
+const TUTORIAL_PICKS = Object.freeze(['learn_thrust', 'cyclone', 'emberBloom', 'reverseWindBlade', 'merryGoRound']);
 const TUTORIAL_PHASES = new Set(['intro','move','marker','target','targetPractice','basic','thrust','kill','pickup','level','reverse','ignite','igniteSpread','wind','carousel']);
 
 function tutorialPickCount(augments) {
@@ -12,7 +12,7 @@ function tutorialPickCount(augments) {
   while (count < TUTORIAL_PICKS.length) {
     const pick = augments[count];
     const expected = TUTORIAL_PICKS[count];
-    if (pick !== expected && !((count === 1 && pick === 'learn_reverse') || (count === 2 && pick === 'learn_ignite'))) break;
+    if (pick !== expected && !((count === 1 && pick === 'learn_reverse') || (count === 2 && (pick === 'learn_ignite' || pick === 'igniteSpread')))) break;
     count++;
   }
   return count;

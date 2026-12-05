@@ -92,7 +92,7 @@ export function tutorialLessonReady(me,now){
   if(me.tutorialPhase){
     if(picks===1&&(!me.tutorialFirstPickup||['thrust','kill','pickup'].includes(me.tutorialPhase)))return false;
     if(picks===2&&me.tutorialPhase==='reverse')return false;
-    if(picks===3&&(!me.tutorialSpreadSeenAt||now-me.tutorialSpreadSeenAt<1600))return false;
+    if(picks===3&&me.augments.includes('igniteSpread')&&(!me.tutorialSpreadSeenAt||now-me.tutorialSpreadSeenAt<1600))return false;
     if(picks>=4&&(me.tutorialWindSeen?.step!==picks||now-me.tutorialWindSeen.at<1250))return false;
   }
   return picks!==5||now>=(me.skills.until.reverse||0);

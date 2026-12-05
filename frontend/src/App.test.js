@@ -257,13 +257,11 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(picker).toContainElement(tutorial());
   expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
   expect(tutorial()).not.toHaveTextContent('목표 5레벨');
-  expect(tutorial().querySelector('.run-tutorial-highlight')).not.toBeInTheDocument();
-  fireEvent.animationEnd(tutorial().querySelector('.tutorial-typed-end'));
-  expect(tutorial().querySelector('.run-tutorial-highlight')).toBeInTheDocument();
   expect(picker.querySelector('.augment-offer').previousElementSibling).toContainElement(tutorial());
   expect(picker.querySelectorAll('.augment-card')).toHaveLength(3);
   expect(picker.querySelectorAll('.augment-learn-head + .augment-card')).toHaveLength(3);
-  expect(picker.querySelectorAll('.augment-choice-required > .augment-tutorial-highlight > span')).toHaveLength(4);
+  expect(picker.querySelectorAll('.augment-choice-required > .augment-tutorial-highlight > .augment-tutorial-ring')).toHaveLength(4);
+  expect(picker.querySelector('.augment-choice-required > .augment-tutorial-highlight > .augment-tutorial-hand')).toBeInTheDocument();
   expect(picker.querySelectorAll('.augment-card[aria-disabled="true"]')).toHaveLength(2);
   expect(picker.querySelector('.augment-choice-required')).toHaveTextContent('찌르기');
   expect(picker.querySelectorAll('.augment-choice-dimmed')).toHaveLength(2);
@@ -301,17 +299,24 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(skillReward).toHaveTextContent('역회전 베기 습득');
   expect(skillReward).toHaveTextContent('회오리 베기');
   expect(skillReward.querySelector('.augment-card')).toHaveAttribute('aria-disabled', 'true');
-  expect(skillReward.querySelector('.augment-skill-frame .augment-tutorial-highlight')).toBeInTheDocument();
-  fireEvent.animationEnd(tutorial().querySelector('.tutorial-typed-end'));
-  expect(tutorial().querySelector('.run-tutorial-highlight')).toBeInTheDocument();
+  expect(skillReward.querySelector('.augment-skill-frame .augment-tutorial-hand')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', {name: '역회전 베기 설명 보기'}));
   const preview = screen.getByRole('dialog', {name: '역회전 베기'});
   expect(preview.querySelector('.run-tutorial-bubble')).toHaveTextContent('맞은 적을 밀쳐내는 스킬이에요.');
   fireEvent.click(screen.getByRole('button', {name: '닫기'}));
+  expect(tutorial()).toHaveTextContent('증강은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.');
+  expect(skillPicker.querySelectorAll('.augment-choice > .augment-tutorial-highlight')).toHaveLength(3);
+  expect(skillReward.querySelector('.augment-card')).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.keyDown(skillPicker, {key: 'Enter', code: 'Enter'});
+  expect(tutorial()).toHaveTextContent('회오리 베기를 얻으면 역회전할 때 검이 길어지고 더 큰 피해를 줘요.');
+  expect(skillPicker.querySelectorAll('.augment-choice > .augment-tutorial-highlight')).toHaveLength(1);
+  expect(skillReward.querySelector('.augment-card')).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(screen.getByRole('button', {name: '다음'}));
   expect(tutorial()).toHaveTextContent('회오리 베기 카드를 선택하세요.');
   expect(tutorial()).toHaveTextContent('역회전 베기 스킬과 회오리 베기 증강을 같이 얻어요.');
   expect(skillReward.querySelector('.augment-card')).not.toHaveAttribute('aria-disabled');
-  expect(skillReward.querySelector('.augment-card .augment-tutorial-highlight')).toBeInTheDocument();
+  expect(skillReward.querySelectorAll('.augment-tutorial-ring')).toHaveLength(4);
+  expect(skillReward.querySelector('.augment-tutorial-hand')).toBeInTheDocument();
 
   const reverseSlot = {id: 'reverse', code: 'skill:reverse', name: '역회전 베기', cooldown: 3000};
   const cooldownLesson = {lv: 2, augments: ['learn_thrust', 'cyclone'], tutorialPhase: 'level', tutorialCast: 2};
@@ -325,13 +330,21 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(screen.getByRole('group', {name: '역회전 베기 (자동 시전)'}).querySelector('.tutorial-cooldown-highlight')).toBe(cooldownHighlight);
 
   showRun({lv: 3, xp: xpForLevel(3), augments: ['learn_thrust', 'cyclone'], augmentMenuOpen: true,
-    augmentOffer: {tutorial: true, tier: 'gold', options: ['igniteSpread'], acquisitions: {igniteSpread: 'ignite'}}});
-  expect(tutorial()).toHaveTextContent('점화 주문과 골드 증강 점화 전염을 함께 얻어요.');
+    augmentOffer: {tutorial: true, tier: 'prismatic', options: ['emberBloom'], acquisitions: {emberBloom: 'ignite'}}});
+  expect(tutorial()).toHaveTextContent('점화 아이콘을 클릭해 보세요.');
   const spellReward = screen.getByRole('dialog').querySelector('.augment-choice-required');
   expect(spellReward).toHaveTextContent('점화 습득');
-  expect(spellReward).toHaveTextContent('점화 전염');
+  expect(spellReward).toHaveTextContent('잿불 꽃');
+  expect(spellReward.querySelector('.augment-card')).toHaveAttribute('aria-disabled', 'true');
+  expect(spellReward.querySelector('.augment-skill-frame .augment-tutorial-hand')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: '점화 설명 보기'}));
+  expect(screen.getByRole('dialog', {name: '점화'}).querySelector('.run-tutorial-bubble')).toHaveTextContent('불붙은 검에 맞은 적');
+  fireEvent.click(screen.getByRole('button', {name: '닫기'}));
+  expect(tutorial()).toHaveTextContent('점화 주문과 프리즘 증강 잿불 꽃을 함께 얻어요.');
+  expect(spellReward.querySelector('.augment-card')).not.toHaveAttribute('aria-disabled');
+  expect(spellReward.querySelector('.augment-tutorial-hand')).toBeInTheDocument();
 
-  const final = {augments: ['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialPhase: 'carousel', tutorialCast: 5};
+  const final = {augments: ['learn_thrust', 'cyclone', 'emberBloom', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialPhase: 'carousel', tutorialCast: 5};
   showRun(final);
   expect(tutorial()).toHaveTextContent('적에게 다가가 역회전 베기를 발동시켜 보세요.');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

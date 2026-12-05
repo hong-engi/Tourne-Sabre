@@ -14,6 +14,13 @@ test('reversal persists, cooldown prevents repeated toggles', () => {
   expect(activate(p,'KeyQ',3401)).toBe('reverse');
   expect(p.skills.direction).toBe(1);
 });
+test('reversal sends a cast for the tutorial wind blade reward', () => {
+  const p = player();
+  p.augments = ['learn_thrust', 'cyclone', 'emberBloom', 'reverseWindBlade'];
+  p.loadout = ['thrust', 'reverse'];
+  expect(activate(p, 'skill:reverse', 100)).toBe('reverse');
+  expect(p.skills.bursts).toContainEqual(expect.objectContaining({kind: 'cast', id: 'reverse'}));
+});
 test('giant and haste stack and expire without permanently changing the weapon', () => {
   const p = player(); activate(p,'KeyW',100); activate(p,'KeyE',100);
   updateWeapon(p,200,1/30);

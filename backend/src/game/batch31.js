@@ -15,7 +15,7 @@ const lineHasEnemy=(arena,p,dx,dy,len,w)=>arena.enemies.some(e=>{
 
 const methods={
   batch31Cast(ctx,skill){
-    const {mod,sk,now,id}=ctx,own=mod.own;
+    const {mod,sk,now,id,player}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
     if (skill==='giant'&&own.earthPlant) {
@@ -52,12 +52,12 @@ const methods={
     }
     if (skill==='reverse'&&own.reverseWindBlade) {
       const v=V.reverseWindBlade,seen=new Set();
+      const tutorial=player.tutorial&&!player.tutorialFinished;
       let emitted=0;
       for (let i=0;i<4;i++) {
         if(add('reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI/2,power:v.power,once:true,tag:'windBlade'},{hitIds:seen}))emitted++;
       }
-      const p=this.playerInfo.get(id);
-      if(emitted===4&&p?.tutorial&&!p.tutorialFinished)p.tutorialWindStep=p.augments.includes('merryGoRound')?5:4;
+      if(emitted===4&&tutorial)player.tutorialWindStep=own.merryGoRound?5:4;
     }
     if (skill==='reverse'&&own.reverseRebound) {
       sk.rebound31=new Set();

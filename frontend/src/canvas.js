@@ -97,7 +97,10 @@ function noteTutorialCast(current,cast){
   if(TUTORIAL_CASTS[step]===cast&&current.tutorialCast?.step!==step){
     const now=performance.now();
     current.tutorialCast={step,at:now};
-    if(step===3)holdTutorialMessage(current,'검에 불이 붙었어요.','igniteSpread');
+    if(step===3){
+      if(current.augments.includes('emberBloom'))holdTutorialMessage(current,'검에 불이 붙고, 잿불 꽃이 주변으로 터졌어요!','level');
+      else holdTutorialMessage(current,'검에 불이 붙었어요.',current.augments.includes('igniteSpread')?'igniteSpread':'level');
+    }
   }
 }
 
@@ -160,6 +163,7 @@ export async function chooseAugment(id) {
   if(guided){
     current.tutorialPhase=['thrust','reverse','ignite','wind','carousel'][current.augments.length-1];
     current.augmentMenuAt=pending?now+LEVEL_UP_MENU_DELAY:0;
+    map.requestSync();
   }
   setSkillPause(current,current.augmentMenuOpen||current.manualPaused,now);
   if(guided&&id===LEARN_PREFIX+'thrust'){
