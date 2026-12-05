@@ -82,7 +82,7 @@ test('a blank name joins half a second after both swords land and allows re-entr
   fireEvent.click(screen.getByRole('button', {name: 'Simulate death'}));
   expect(screen.getByRole('heading', {level: 1, name: 'Reign Ended'})).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('Level 3 / 210XP / 01:05');
-  expect(screen.getByLabelText('CHOOSE YOUR NAME')).toBeInTheDocument();
+  expect(screen.getByLabelText('CHOOSE YOUR NAME')).toHaveValue('');
 });
 
 test('the 쫄보 모드 toggle joins in easy mode and is remembered', async () => {
@@ -105,6 +105,7 @@ test('the 쫄보 모드 toggle joins in easy mode and is remembered', async () =
   expect(makePlayer).toHaveBeenCalledWith('Sabre', true);
   unmount();
   render(<App/>);
+  expect(screen.getByLabelText('CHOOSE YOUR NAME')).toHaveValue('Sabre');
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   expect(screen.getByRole('switch', {name: /쫄보 모드/})).toHaveAttribute('aria-checked', 'true');
 });

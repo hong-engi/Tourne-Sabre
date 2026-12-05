@@ -9,12 +9,17 @@ function randomNickname(){
 }
 
 const EASY_KEY='tourne-sabre-easy-mode';
+const NICKNAME_KEY = 'tourne-sabre-nickname';
 const ENTRY_HOLD_MS = 500;
 const FLIGHT_MS = 760;
 const IMPACT_AT = 0.66;
 const CLASH_SCALE = 2;
 export function loadEasy(){try{return window.localStorage.getItem(EASY_KEY)==='1';}catch(err){return false;}}
 export function saveEasy(on){try{window.localStorage.setItem(EASY_KEY,on?'1':'0');}catch(err){/* private mode */}}
+
+function loadNickname() {
+  try { return window.localStorage.getItem(NICKNAME_KEY) ?? ''; } catch { return ''; }
+}
 
 function flySabresToButton(emblem, button) {
   if (!emblem?.offsetHeight || typeof button?.animate !== 'function'
@@ -63,7 +68,7 @@ function playClash(button, spark, label) {
 }
 
 export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial, settingsButton, renderSettings}) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState(loadNickname);
   const [localEasy] = useState(loadEasy);
   const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
   const [joining, setJoining] = useState(null);
@@ -72,6 +77,13 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
   const entryButton = useRef(null);
   const entryLabel = useRef(null);
   const clashSpark = useRef(null);
+
+  function changeName(event) {
+    const nextName = event.target.value;
+    setName(nextName);
+    try { window.localStorage.setItem(NICKNAME_KEY, nextName); } catch { /* private mode */ }
+  }
+
   async function join(requestedTutorial, button, spark) {
     if (joining || disabled) return;
     let shift = 0;
@@ -139,7 +151,7 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
     }}>
       {joining !== 'arena' && <>
         <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
-        <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={!!joining}/>
+        <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={changeName} autoComplete="off" disabled={!!joining}/>
       </>}
       <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || !!joining} aria-busy={joining === 'arena'}>
         <span ref={entryLabel} className="arena-entry-label">
