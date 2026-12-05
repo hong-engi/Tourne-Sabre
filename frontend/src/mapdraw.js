@@ -3562,10 +3562,13 @@ function drawKillBurst(ctx,fx,x,y,elapsed,reduced){
   ctx.restore();
 }
 function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,player){
-  if(foreground&&(fx.type==='kill'||(!reduced&&elapsed>=90)))return;
   const hurt=fx.type==='hurt',contact=fx.bladeContact;
+  const target=hurt?null:renderEnemyById.get(fx.targetId);
+  const boss=(fx.enemyBody?.tier??target?.tier)==='boss';
+  const drawShards=foreground===boss;
+  const drawFlash=foreground&&fx.type!=='kill'&&(reduced||elapsed<90);
+  if(!drawShards&&!drawFlash)return;
   if(fx.contactX==null){
-    const target=hurt?null:renderEnemyById.get(fx.targetId);
     fx.contactX=(target?.x??fx.x)+(contact?.x??0);
     fx.contactY=(target?.y??fx.y)+(contact?.y??0);
   }
@@ -3577,7 +3580,7 @@ function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,pl
   ctx.scale(scale,scale);
   ctx.strokeStyle='#343434';
   ctx.lineJoin='round';
-  if(foreground){
+  if(drawFlash){
     ctx.globalAlpha=reduced?Math.min(1,(1-age)*2):Math.min(1,(90-elapsed)/50);
     ctx.fillStyle='#fafafa';
     ctx.lineWidth=4;
@@ -3585,19 +3588,19 @@ function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,pl
     ctx.moveTo(-20,0);ctx.lineTo(-4,-3);ctx.lineTo(0,-10);ctx.lineTo(4,-3);
     ctx.lineTo(20,0);ctx.lineTo(4,3);ctx.lineTo(0,10);ctx.lineTo(-4,3);
     ctx.closePath();ctx.stroke();ctx.fill();
-    ctx.restore();
-    return;
   }
+  if(!drawShards){ctx.restore();return;}
   const spread=reduced?.45:1-(1-age)**2;
   const count=hurt?(reduced?2:4):reduced||fx.type==='shield'?3:5;
   if(!fx.hitFragmentColors){
     const facing=hurt&&player?(knightFacing.get(player.skills||player)||'down'):'down';
     const palette=hurt
       ? spriteFragmentPalette(knightHurtPose(facing,0,reduced)||knightPose(facing,fx.born,false))
-      : enemyFragmentPalette(fx.enemyBody||renderEnemyById.get(fx.targetId),fx.born,reduced);
+      : enemyFragmentPalette(fx.enemyBody||target,fx.born,reduced);
     if(palette.length)fx.hitFragmentColors=Array.from({length:5},()=>palette[Math.floor(Math.random()*palette.length)]);
   }
   ctx.globalAlpha=Math.min(1,(1-age)*1.6);
+  if(boss)ctx.strokeStyle='#e4e4e4';
   ctx.lineWidth=3;
   for(let i=0;i<count;i++){
     const heading=hurt?(i%2)*Math.PI+(i<2?-.32:.36)
