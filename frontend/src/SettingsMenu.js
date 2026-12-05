@@ -73,8 +73,13 @@ export default function SettingsMenu({onBack, easy, onEasyChange, lowSpec = fals
 
   return <div className="lobby-settings">
     <header className="lobby-settings-header">
-      <button type="button" className="settings-button" onClick={onBack}>뒤로가기</button>
       <h1 className="settings-title">설정</h1>
+      <button type="button" className="settings-button lobby-settings-button lobby-settings-back"
+        aria-label="뒤로가기" onClick={onBack}>
+        <svg viewBox="0 0 8 8" width="24" height="24" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M3 1h1v2h4v2H4v2H3V6H2V5H1V3h1V2h1z"/>
+        </svg>
+      </button>
     </header>
     {recommendations.map(kind => <ModeRecommendation key={kind} kind={kind}
       onEnable={() => {

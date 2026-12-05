@@ -325,8 +325,9 @@ h1 em { font-style: normal; }
 .settings-button:active { transform: translateY(2px); }
 .settings-gear { width: 16px; height: 16px; fill: currentColor; }
 .lobby-settings-button { position: absolute; top: 14px; right: 14px; z-index: 8; }
+.lobby-settings-back { justify-content: center; width: 40px; height: 36px; padding: 0; background: transparent; box-shadow: none; }
 .lobby-settings { display: flex; flex-direction: column; gap: 14px; color: #e4ecdd; text-align: left; }
-.lobby-settings-header { display: flex; align-items: center; gap: 16px; margin-bottom: 4px; }
+.lobby-settings-header { display: flex; align-items: center; min-height: 32px; margin-bottom: 4px; }
 .lobby-settings .settings-row, .lobby-settings .settings-segment { flex-wrap: wrap; }
 .settings-title { font: 700 16px var(--font-pixel); color: #b7d993; letter-spacing: 1px; }
 .mode-recommendation {
