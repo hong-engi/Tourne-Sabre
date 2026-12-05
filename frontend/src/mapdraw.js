@@ -3337,16 +3337,18 @@ function drawMaskGroup(ctx,e,x,y,time,reduced){
   }
   ctx.restore();
 }
-function drawDecoyMiss(ctx,e,reduced){
-  if(!(e.maskMissLeft>0))return;
-  const fade=Math.min(1,e.maskMissLeft/220),r=e.r*(reduced?1.2:1+(.5*(1-fade)));
-  ctx.save();ctx.globalAlpha*=fade;
-  ctx.font='700 12px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f2dcff';
-  ctx.fillText('환영',0,-r-12);
-  for(let i=0;i<5;i++){
-    const a=i*TAU/5;
-    variantShard(ctx,Math.cos(a)*r,Math.sin(a)*r,2.5,4.5,'#d196eb','#fce4ff');
+function drawDecoyMiss(ctx,r,fade,reduced){
+  if(fade===0)return;
+  const rise=reduced?0:(1-fade)*r*.55;
+  ctx.save();ctx.globalAlpha*=fade*.85;
+  ctx.strokeStyle='#c08ce8';ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.beginPath();
+  for(let i=-2;i<=2;i++){
+    const x=i*r*.42,y=i*r*.2-rise;
+    const halfLength=r*(.72-Math.abs(i)*.16);
+    ctx.moveTo(x,y-halfLength);ctx.lineTo(x,y+halfLength);
   }
+  ctx.stroke();
   ctx.restore();
 }
 function drawSplitProtection(ctx,e,reduced){
@@ -3744,6 +3746,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   else if(debuffs?.exhaust>debuffNow||(!debuffs&&e.exhausted))ctx.filter='grayscale(.7) brightness(.8)';
   else if(VARIANT_FILTER[e.variant])ctx.filter=VARIANT_FILTER[e.variant];
   if(e.hiddenLeft>0)ctx.globalAlpha*=.2;
+  const decoyMissFade=Math.min(1,(e.maskMissLeft||0)/220);
+  ctx.globalAlpha*=1-.78*decoyMissFade;
   const drawn=enemySpriteExtent(art,e.r);
   const snowman=e.snowmanLeft>0&&paintProcessedEffect(ctx,'snowmanRoll',0,0,drawn*2,time,{reduced});
   if(!snowman&&e.type==='drum'){
@@ -3777,7 +3781,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   ctx.restore();ctx.globalAlpha=1;
   if(e.variant)drawVariantFront(ctx,e,drawn,time,reduced);
-  drawDecoyMiss(ctx,e,reduced);
+  drawDecoyMiss(ctx,e.r,decoyMissFade,reduced);
   drawSplitProtection(ctx,e,reduced);
   if(e.superconductContactLeft>0){
     const duration=effectArt.elementalReaction.duration;
