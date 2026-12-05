@@ -156,7 +156,7 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
       }
       break;
     }
-  }else if(phase==='thrust'&&me.tutorialCast?.step===1){
+  }else if(phase==='thrust'&&me.tutorialCast?.step===1&&!me.combatState.thrust){
     const dropped=me.tutorialFirstKill||map.orbs?.some(orb=>orb.xp>0);
     holdTutorialMessage(me,'찌르기가 발동했어요!',dropped?'pickup':'kill');
   }else if(phase==='kill'&&me.tutorialFirstKill){

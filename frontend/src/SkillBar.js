@@ -52,7 +52,7 @@ export function BonusSkillBar({bonusSkills,paused}){
 
 // Skills are passive tiles. Spell buttons remain available for manual casting
 // while enabled auto-cast spells are marked directly on their slot.
-export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,autoCast}){
+export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,autoCast,highlightCooldown}){
   const list=skills||[];
   const isAuto=spec=>Boolean(autoCast&&autoCast[spec.code]);
   // Things the player must press sit last (bottom-right corner) and larger.
@@ -66,6 +66,7 @@ export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,
       const label=v.state==='paused'?'일시 정지':v.state==='active'?'발동 중':v.state==='cooldown'?'재사용 대기':'자동 시전 대기';
       const upgrades=rules.skillUpgrades(augments,spec.id);
       return <div key={spec.code} className={`skill-slot skill-${v.state} skill-auto-only${skillMastered(upgrades)?' skill-mastered':''}`} data-state={v.state} role="group" tabIndex={0} aria-label={`${spec.name} (자동 시전)`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
+        {highlightCooldown===spec.id&&<span className="tutorial-cooldown-highlight" aria-hidden="true"/>}
         {upgrades>0&&<SkillStars used={upgrades}/>}
         <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{v.state==='cooldown'&&<span className="skill-cooldown-count">{v.timer}</span>}</span>
         <span className="skill-name">{spec.name}</span>

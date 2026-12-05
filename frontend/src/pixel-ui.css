@@ -51,6 +51,11 @@
 .skill-cooldown-count { font: 700 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
 .skill-timer-track { height: 3px; background: #000a; }
 .skill-timer-track > span { transition: none; }
+.tutorial-cooldown-highlight { position: absolute; inset: -3px; z-index: 3; border: 2px solid #ffe091; pointer-events: none; animation: tutorial-cooldown-highlight 1.3s ease-out both; }
+@keyframes tutorial-cooldown-highlight {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
 .skill-charge-badge { border-radius: 0; font: 10px/12px var(--font-pixel-sm); box-shadow: 0 0 0 1px #000; }
 .skill-icon-glyph { border-radius: 0; font: 700 12px var(--font-pixel); box-shadow: inset 2px 2px 0 #ffffff26, inset -2px -2px 0 #0006; }
 .skill-visual, .skill-active .skill-visual { text-shadow: none; }

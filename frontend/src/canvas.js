@@ -97,7 +97,6 @@ function noteTutorialCast(current,cast){
   if(TUTORIAL_CASTS[step]===cast&&current.tutorialCast?.step!==step){
     const now=performance.now();
     current.tutorialCast={step,at:now};
-    if(step===1)addEffect('level',current.pos,'찌르기 발동',now);
     if(step===3)holdTutorialMessage(current,'검에 불이 붙었어요.','igniteSpread');
   }
 }

@@ -210,3 +210,23 @@ test('nextAutoCastCodes always casts skills when an enemy is in reach, and spell
   expect(nextAutoCastCodes(p, {KeyD: true}, 1900)).toEqual([]);
   setWorld([]);
 });
+
+test('the tutorial waits through the thrust return before showing its confirmation', () => {
+  const me = new Player('hero');
+  me.skills = createSkills();
+  me.augments = ['learn_thrust'];
+  me.tutorial = true;
+  me.tutorialPhase = 'thrust';
+  const started = 1000;
+  expect(activate(me, 'skill:thrust', started)).toBe('thrust');
+  me.tutorialCast = {step: 1, at: started};
+  const ended = me.skills.until.thrust;
+  frameUpdate(me, {}, null, started, 1 / 30);
+  expect(me.blades[0].thrustPhase).toBe('out');
+  expect(me.tutorialConfirm).toBeFalsy();
+  frameUpdate(me, {}, null, ended - 1, 1 / 30);
+  expect(me.blades[0].thrustPhase).toBe('return');
+  expect(me.tutorialConfirm).toBeFalsy();
+  frameUpdate(me, {}, null, ended, 1 / 30);
+  expect(me.tutorialConfirm).toEqual({text: '찌르기가 발동했어요!', nextPhase: 'kill'});
+});

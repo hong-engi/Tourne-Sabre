@@ -103,13 +103,14 @@ export function TutorialComplete({onChoose, busy, error}) {
   </div>;
 }
 
-export default function ControlsTutorial({step, picks, cast, touch, touchMoveMode, spellAuto, requiredPick, result, confirmPending, onConfirm}) {
+export default function ControlsTutorial({step, picks, cast, touch, touchMoveMode, spellAuto, requiredPick, result, confirmPending, onConfirm, pickerStage}) {
   const inPicker = step === 'pick';
   const index = Math.max(0, Math.min(LESSONS.length - 1, inPicker ? picks : picks - 1));
   const {name, def} = LESSONS[index];
   const reverseBundle = requiredPick === 'cyclone';
   const igniteBundle = requiredPick === 'igniteSpread';
-  const selectionName = reverseBundle ? '회오리 베기' : igniteBundle ? '점화 전염' : name;
+  const inspectingSkill = pickerStage === 'skill';
+  const selectionName = reverseBundle || pickerStage === 'augment' ? '회오리 베기' : igniteBundle ? '점화 전염' : name;
   const demonstrated = !inPicker && cast === picks;
   const moveText = touch
     ? touchMoveMode === 'follow' ? '가고 싶은 방향의 화면을 꾹 눌러 보세요.' : '왼쪽 조이스틱을 원하는 방향으로 밀어 보세요.'
@@ -131,7 +132,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
     move: moveText,
     marker: <>초록색 표식으로 이동해 보세요.</>,
     target: <>초록색 표식에 서서 회전하는 검으로 표적을 맞혀 보세요.</>,
-    targetPractice: <>표적을 맞히면 다음 초록색 표식이 나타나요. 표적 주위를 돌며 차례로 맞히고, 처음 자리에서 다섯 번째로 맞혀 보세요.</>,
+    targetPractice: <>빙글빙글 돌아가며 표식에 서서 표적을 맞춰 보세요.</>,
     basic: <>회전하는 검이 적을 맞히도록 가까이 다가가 보세요.</>,
     basicKill: <>계속 적에게 검을 맞혀 쓰러뜨려 보세요.</>,
     thrust: <>적에게 다가가 보세요. 찌르기가 자동으로 발동해 검을 앞으로 내질러요.</>,
@@ -147,7 +148,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   const practice = [reverse, ignite, reverse, reverse];
   const title = inPicker ? lessonTitles[index] : phaseTitles[step] || (demonstrated ? name + ' 발동' : name + ' 써 보기');
 
-  const speechKey = `${step}:${index}`;
+  const speechKey = `${step}:${index}:${pickerStage || ''}`;
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
@@ -157,11 +158,11 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
       {!inPicker && phaseCopy[step] && !result && <p>{phaseCopy[step]}</p>}
       {!inPicker && step === 'practice' && !demonstrated && <p>{practice[index - 1]}</p>}
       {!inPicker && step === 'practice' && demonstrated && <p><DescriptionText text={def.description}/></p>}
-      {inPicker && index === 1 && <>
+      {inPicker && inspectingSkill && <p><strong>역회전 베기</strong> 아이콘을 {touch ? '눌러' : '클릭해'} 보세요.</p>}
+      {inPicker && index === 1 && !inspectingSkill && <>
         <p><strong>증강</strong>은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.</p>
-        {reverseBundle && <>
-          <p>이 카드를 고르면 <strong>역회전 베기</strong>와 실버 증강 <strong>회오리 베기</strong>를 함께 얻어요.</p>
-        </>}
+        {pickerStage === 'augment' && <p><strong>회오리 베기</strong>를 얻으면 역회전할 때 검이 길어지고 더 큰 피해를 줘요.</p>}
+        {(reverseBundle || pickerStage === 'augment') && <p>이 카드를 고르면 <strong>역회전 베기</strong>와 <strong>회오리 베기</strong>를 함께 얻어요.</p>}
       </>}
       {inPicker && index === 2 && <>
         {igniteBundle && <p>이 카드를 고르면 <strong>점화</strong> 주문과 골드 증강 <strong>점화 전염</strong>을 함께 얻어요.</p>}
@@ -178,7 +179,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
           </dl>
         </details>
       </>}
-      {inPicker && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
+      {inPicker && !inspectingSkill && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
     </TutorialSpeech>
     {!inPicker && confirmPending && <button type="button" className="run-tutorial-confirm" onClick={onConfirm}>확인</button>}
   </section>;

@@ -266,7 +266,7 @@ export function sortByAutoCast(items, autoCast) {
     .map(entry => entry.item);
 }
 
-export default function TouchControls({skills, augments, autoCast, onActivate, onMove, paused, movePaused, moveMode = 'joystick', manualSkills = false}) {
+export default function TouchControls({skills, augments, autoCast, onActivate, onMove, paused, movePaused, moveMode = 'joystick', manualSkills = false, highlightCooldown}) {
   const list = skills || [];
   const lastCastRef = useRef({});
 
@@ -295,6 +295,7 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
     const state = paused ? 'paused' : spec.active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
     return (
       <span key={spec.code} className={`touch-skill-tile skill-${state}${skillMastered(rules.skillUpgrades(augments, spec.id)) ? ' skill-mastered' : ''}`} data-state={state} title={`${spec.name} (자동 시전)`} aria-label={`${spec.name} (자동 시전)`} role="img">
+        {highlightCooldown === spec.id && <span className="tutorial-cooldown-highlight" aria-hidden="true"/>}
         <SkillIcon id={spec.icon || spec.id} code={spec.code} />
         {state === 'cooldown' && <span className="touch-skill-count">{Math.ceil(remaining / 1000)}</span>}
       </span>
