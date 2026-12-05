@@ -116,7 +116,6 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
   }else if(phase==='marker'){
     const marker=me.tutorialMarker;
     if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r+me.r){
-      me.tutorialMarker=null;
       me.tutorialPhase='intro';
       me.speed.x=me.speed.y=0;
       holdTutorialMessage(me,null,'target');

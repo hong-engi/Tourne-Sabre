@@ -3963,9 +3963,16 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         ctx.beginPath();
         ctx.moveTo(12,0);ctx.lineTo(-8,-8);ctx.lineTo(-8,8);ctx.fill();
       }else{
-        ctx.setLineDash([4,4]);
-        circle(ctx,x,y,marker.r,'rgba(196, 236, 166, .15)','#c4eca6',2);
-        circle(ctx,x,y,4,'#c4eca6');
+        const touching=Math.hypot(dx,dy)<=marker.r+me.r;
+        const color=touching?'#e3ffb8':'#c4eca6';
+        if(touching){
+          ctx.shadowColor='#a7f976';
+          ctx.shadowBlur=16;
+        }else{
+          ctx.setLineDash([4,4]);
+        }
+        circle(ctx,x,y,marker.r,touching?'rgba(167, 249, 118, .32)':'rgba(196, 236, 166, .15)',color,touching?3:2);
+        circle(ctx,x,y,4,color);
       }
       ctx.restore();
     }
