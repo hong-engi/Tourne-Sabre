@@ -116,7 +116,7 @@ const methods={
     if (e.variant==='toxic') {
       if (now>=e.variantNextAt) {
         this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.puffR,armAt:now+v.puffDelay,until:now+v.puffDelay+v.puffMs,
-          damage:Math.max(1,Math.round(v.tick*(e.power||1))),tick:true,tickMs:250,poison:true});
+          damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true});
         e.variantNextAt=now+v.puffEvery;
       }
       return false;
@@ -230,27 +230,22 @@ const methods={
   variantSpeed(e,now){
     return e.variant==='shadow'&&e.hiddenUntil>now?VARIANTS.shadow.hideSpeed:1;
   },
-  // Called after an enemy (or its hazard/shot) lands on a player.
-  variantHit(playerId,e,now){
-    const v=VARIANTS[e.variant];
-    if (e.variant==='rift') {
-      const p=(this.lastPlayers||[]).find(q=>String(q._id)===String(playerId));
-      if (p) this.riftWarpPlayer({sourceId:e.id},p,String(playerId));
-      return;
-    }
-    if (e.variant==='fire') this.applyDot(String(playerId),`${e.type}:burn`,Math.max(1,Math.round(v.burnTick*(e.power||1))),v.burnEvery,v.burnMs,now);
-    else if (e.variant==='frost') {
-      const p=(this.lastPlayers||[]).find(q=>String(q._id)===String(playerId));
-      if (!p) return;
-      const current=p.slowUntil>now&&p.slowFactor<1?p.slowFactor:1;
-      p.slowUntil=Math.max(p.slowUntil||0,now+v.slowMs);p.slowFactor=Math.min(current,v.slowFactor);
-    }
+  toxicDamage(power){
+    return Math.max(1,Math.round(VARIANTS.toxic.tick*(power||1)));
+  },
+  // Shots and hazards carry these values even after their owner is gone.
+  variantHit(player,variant,sourceType,power,now){
+    const v=VARIANTS[variant],id=String(player._id),type=sourceType.split(':')[0];
+    if (variant==='rift') this.riftWarpPlayer(player,id,now);
+    else if (variant==='fire') this.applyDot(id,`${type}:burn`,Math.max(1,Math.round(v.burnTick*(power||1))),v.burnEvery,v.burnMs,now);
+    else if (variant==='toxic') this.applyPoison(id,type,this.toxicDamage(power),now,player);
+    else if (variant==='frost') this.applySlow(player,v.slowFactor,v.slowMs,now);
   },
   variantKilled(e,now){
     const v=VARIANTS[e.variant];
     if (e.variant==='toxic') {
       this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,armAt:now+v.flaskMs,until:now+v.flaskMs+v.cloudMs,
-        damage:Math.max(1,Math.round(v.tick*(e.power||1))),tick:true,tickMs:250,poison:true,flask:true});
+        damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true,flask:true});
     } else if (e.variant==='split'&&!e.splitChild) {
       const who=(this.lastPlayers||[])[0]||null;
       let awayA=who?Math.atan2(e.y-who.y,e.x-who.x):(e.angle||0);
@@ -458,9 +453,8 @@ const methods={
   },
   // Any hit from a 균열 개체 (body, shot, hazard or its tear) throws the player
   // somewhere random; ticking hazards can do so at most once per warpCooldownMs.
-  riftWarpPlayer(h,p,id){
-    if (h.sourceId==null||this.byId(h.sourceId)?.variant!=='rift') return;
-    const now=this.lastTime??0,warped=this.riftWarpedAt||(this.riftWarpedAt=new Map());
+  riftWarpPlayer(p,id,now){
+    const warped=this.riftWarpedAt||(this.riftWarpedAt=new Map());
     if (now<(warped.get(id)??-Infinity)+VARIANTS.rift.warpCooldownMs) return;
     warped.set(id,now);
     const v=VARIANTS.rift,r=p.r||25,a=this.random()*Math.PI*2,d=v.warpNear+this.random()*(v.warpFar-v.warpNear);

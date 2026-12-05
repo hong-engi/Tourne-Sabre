@@ -68,7 +68,7 @@ export const VARIANTS=[
   {id:'frenzy',name:'광란 개체',type:'spitter',summary:'더 빨리 움직이고 공격 대기·회복이 절반이며 예고도 짧아 쉴 틈 없이 공격합니다.'},
   {id:'fire',name:'화염 개체',type:'lancer',summary:'공격과 투사체에 불꽃이 붙어, 몸에 닿거나 공격에 맞으면 화상을 입습니다.'},
   {id:'frost',name:'냉기 개체',type:'lancer',summary:'몸에 닿거나 공격에 맞으면 잠시 느려집니다. 지나간 자리에 느려지는 냉기 장판이 남습니다.'},
-  {id:'toxic',name:'역병 개체',type:'lancer',summary:'살아 있는 동안 주기적으로 작은 독 구름을 남기고, 죽고 잠시 뒤 그 자리에 큰 독 구름이 퍼집니다.'},
+  {id:'toxic',name:'역병 개체',type:'lancer',summary:'몸에 닿거나 공격에 맞으면 2초 동안 중독됩니다. 살아 있는 동안 주기적으로 작은 독 구름을 남기고, 죽으면 잠시 뒤 큰 독 구름이 퍼집니다.'},
   {id:'split',name:'분열 개체',type:'lancer',summary:'죽으면 작은 개체 2~4마리로 갈라집니다.'},
   {id:'shadow',name:'그림자 개체',type:'lancer',summary:'주기적으로 사라져 피해를 받지 않고 빠르게 움직입니다.'},
   {id:'rift',name:'균열 개체',type:'lancer',summary:'균열을 예고한 뒤 주변으로 순간이동하고, 떠난 자리가 터집니다. 이 개체의 공격에 맞으면 무작위 위치로 튕겨 나갑니다.'},

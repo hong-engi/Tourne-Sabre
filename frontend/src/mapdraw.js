@@ -1348,6 +1348,7 @@ const BOMB_RADIUS=155;
 // whose fill rises as the strike approaches, then a solid flash while it can
 // hurt. Only the tint changes for non-damaging fields (frost, wind, magnet).
 const HAZARD_TINT={fire:'255,140,60',poison:'170,110,210',frost:'150,215,255',wind:'190,220,240',trap:'230,200,120',echo:'255,200,120',chain:'255,170,120',marker:'230,220,180',saintSlam:'232,184,64',rift:'90,235,255',frenzy:'255,110,200',heal:'114,225,147'};
+const ELEMENT_TINT={fire:HAZARD_TINT.fire,frost:HAZARD_TINT.frost,toxic:HAZARD_TINT.poison,rift:HAZARD_TINT.rift};
 const BOSS_HAZARD_ART={
   gatekeeperCross:'gatekeeperCrack',gatekeeperTwinWave:'gatekeeperCrack',gatekeeperStake:'gatekeeperSlam',
   gatekeeperMagnet:'windWisp',gatekeeperChain:'chain',restMarch:'rhythmBar',maestroPulse:'resonanceRipple',
@@ -2042,10 +2043,11 @@ function drawCombatEffect(ctx,h,reduced){
   paintProcessedEffect(ctx,h.art,Math.cos(angle)*offset,Math.sin(angle)*offset,width,-h.armIn,{reduced,height,angle});
 }
 
-function drawPendulumAxe(ctx,h,reduced){
+function drawPendulumAxe(ctx,h,time,reduced){
   const progress=Math.max(0,Math.min(1,-h.armIn/Math.max(1,h.left-h.armIn)));
   const height=h.length*96/80,left=-height*13.5/96,top=-h.length-height*7/96,width=height/3;
   const key='enemy-weapon:pendulum';
+  const glow=WEAPON_VARIANT_GLOW[h.vfx];
   for(let i=reduced||h.armIn>0?0:2;i>=0;i--){
     const step=progress-i*.032;
     if(step<0)continue;
@@ -2054,22 +2056,25 @@ function drawPendulumAxe(ctx,h,reduced){
     if(h.sweepReverse)ctx.scale(-1,1);
     if(i){
       ctx.globalAlpha*=i===1?.34:.15;
-      spriteSilhouette(ctx,key,left,top,width,height,'#ffb986');
+      spriteSilhouette(ctx,key,left,top,width,height,glow||'#ffb986');
     }else if(sprites[key]?.naturalWidth){
-      if(!reduced){ctx.shadowColor='#ffbd86';ctx.shadowBlur=h.armIn>0?6:14;}
-      sprite(ctx,key,left,top,width,height);
+      if(!reduced){ctx.shadowColor=glow||'#ffbd86';ctx.shadowBlur=h.armIn>0?6:14;}
+      withWeaponVariant(ctx,h.vfx,()=>sprite(ctx,key,left,top,width,height),false);
       if(h.armIn<=0){
+        ctx.save();
         ctx.globalAlpha*=.24;
-        spriteSilhouette(ctx,key,left,top,width,height,'#fff1d7');
+        spriteSilhouette(ctx,key,left,top,width,height,glow||'#fff1d7');
+        ctx.restore();
       }
     }else{
-      ctx.strokeStyle='#ab7052';ctx.lineWidth=6;
+      ctx.strokeStyle=glow||'#ab7052';ctx.lineWidth=6;
       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-h.length);ctx.stroke();
-      ctx.fillStyle='#f0dad1';ctx.strokeStyle='#572d31';ctx.lineWidth=2;
+      ctx.fillStyle=glow||'#f0dad1';ctx.strokeStyle='#572d31';ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(-4,-h.length);ctx.lineTo(width*.49,top+height*.08);
       ctx.lineTo(width*.54,top+height*.28);ctx.lineTo(width*.3,top+height*.38);
       ctx.lineTo(-4,top+height*.22);ctx.closePath();ctx.fill();ctx.stroke();
     }
+    if(!i)drawWeaponVariantFx(ctx,h.vfx,0,top,top+height,width*.3,time,reduced);
     ctx.restore();
   }
 }
@@ -2093,18 +2098,17 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     const x=size.width/2+h.x-me.pos.x,y=size.height/2+h.y-me.pos.y;
     const reach=(h.length||0)+(h.r||0)+Math.max(h.from||0,h.to||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
-    const toxic=h.vfx==='toxic';
-    const tint=toxic?HAZARD_TINT.poison:h.art==='rootBog'?'230,95,119':h.rest?'165,215,182':HAZARD_TINT[h.style]||'255,120,80',warning=h.armIn>0;
+    const element=ELEMENT_TINT[h.vfx],tint=element||(h.art==='rootBog'?'230,95,119':h.rest?'165,215,182':HAZARD_TINT[h.style]||'255,120,80'),warning=h.armIn>0;
     const bladeType=bladeHazardType(h);
     const saintSlam=h.style==='saintSlam';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
     if(h.fx==='pendulumAxe'){
       if(warning){
-        hazardShape(ctx,h,radius);ctx.setLineDash([7,7]);ctx.strokeStyle='#ffac86';
+        hazardShape(ctx,h,radius);ctx.setLineDash([7,7]);ctx.strokeStyle=element?`rgb(${element})`:'#ffac86';
         ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
       }
-      drawPendulumAxe(ctx,h,reduced);
+      drawPendulumAxe(ctx,h,time,reduced);
       ctx.restore();continue;
     }
     if(h.kind==='visual'){
@@ -2121,18 +2125,20 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         ctx.save();ctx.globalAlpha*=k?.22/k:1;
         ctx.rotate(angle+Math.PI/2);
         if(blade.mirrored)ctx.scale(-1,1);
-        if(toxic){
-          withWeaponVariant(ctx,'toxic',()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius),!reduced&&k===0);
-          if(k===0)drawWeaponVariantFx(ctx,'toxic',0,-blade.radius-blade.length/2,-blade.radius+blade.length/2,blade.width/2,time,reduced);
-        }else paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);
+        withWeaponVariant(ctx,h.vfx,()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius),!reduced&&k===0);
+        if(k===0)drawWeaponVariantFx(ctx,h.vfx,0,-blade.radius-blade.length/2,-blade.radius+blade.length/2,blade.width/2,time,reduced);
         if(showBladeHitboxes&&k===0)strokeEnemyBladeBounds(ctx,blade);
         ctx.restore();
       }
       ctx.restore();continue;
     }
-    if(!warning&&h.art==='chain'&&h.kind==='line'){drawGateChain(ctx,h,time,reduced);ctx.restore();continue;}
+    if(!warning&&h.art==='chain'&&h.kind==='line'){
+      drawGateChain(ctx,h,time,reduced);
+      if(element)drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
+      ctx.restore();continue;
+    }
     if(!warning&&(drawBossHazardEffect(ctx,h,tint,reduced)||(h.art&&drawHazardArt(ctx,h,reduced)))){
-      if(toxic)drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
+      if(element)drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
       ctx.restore();continue;
     }
     if(h.kind==='ring'&&Number.isFinite(h.from)&&Number.isFinite(h.to)){
@@ -2153,7 +2159,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     }
     if(warning){
       const total=Math.max(1,h.total||h.armIn),k=Math.max(0,Math.min(1,1-h.armIn/total));
-      const warningEdge=toxic?'229,177,255':h.art==='rootBog'?'255,152,170':saintSlam?'255,222,130':h.harmful?'255,178,139':tint;
+      const warningEdge=element||(h.art==='rootBog'?'255,152,170':saintSlam?'255,222,130':h.harmful?'255,178,139':tint);
       if(h.kind==='line'&&h.bar){
         ctx.save();ctx.rotate(h.angle);
         ctx.fillStyle=`rgba(${tint},.12)`;ctx.fillRect(0,-h.width/2,h.length,h.width);
@@ -2362,25 +2368,31 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         ctx.restore();
       }
     }
-    if(toxic||h.vfx==='fire')drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
+    if(element&&!(h.vfx==='toxic'&&h.style==='poison'))drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
     ctx.restore();
   }
 }
 function drawHazardVariantFx(ctx,h,warning,time,reduced,radius){
-  const toxic=h.vfx==='toxic';
   const seed=Math.abs(Math.round(h.x*7+h.y*13))%97,n=reduced?2:h.kind==='circle'?4:5;
   for(let i=0;i<n;i++){
     const t=(i+.5)/n,jitter=Math.sin(seed+i*2.7);
     let x=0,y=0;
     if(h.kind==='line'){x=Math.cos(h.angle)*h.length*t-Math.sin(h.angle)*jitter*(h.width||20)*.3;y=Math.sin(h.angle)*h.length*t+Math.cos(h.angle)*jitter*(h.width||20)*.3;}
     else if(h.kind==='cone'){const a=h.angle+jitter*(h.spread||0)*.4,d=h.length*(.3+.6*t);x=Math.cos(a)*d;y=Math.sin(a)*d;}
-    else if(h.kind==='ring'){const a=seed+i*TAU/n,d=toxic?radius:h.from||h.r||40;x=Math.cos(a)*d;y=Math.sin(a)*d;}
+    else if(h.kind==='ring'){const a=seed+i*TAU/n;x=Math.cos(a)*radius;y=Math.sin(a)*radius;}
     else{const a=seed+i*2.4,d=(h.r||30)*(.2+.55*t);x=Math.cos(a)*d;y=Math.sin(a)*d;}
-    if(toxic){
-      const age=reduced?.35:(time/650+i/n+seed*.013)%1;
-      ctx.globalAlpha=(warning?.75:1)*(1-age*.65);
+    const age=reduced?.35:(time/650+i/n+seed*.013)%1;
+    ctx.globalAlpha=(warning?.75:1)*(1-age*.65);
+    if(h.vfx==='toxic'){
       drawPoisonBubble(ctx,x,y-age*12,3.5+age*3,i%2);
-    }else paintProcessedEffect(ctx,'localFlame',x,y-6,22,time+i*80+seed*31,{reduced,alpha:warning?.35:.8});
+    }else if(h.vfx==='fire'){
+      paintProcessedEffect(ctx,'localFlame',x,y-6,22,time+i*80+seed*31,{reduced,alpha:.8});
+    }else if(h.vfx==='frost'){
+      variantShard(ctx,x,y-age*9,2,4,'#78bcebc9','#ecffff');
+    }else if(h.vfx==='rift'){
+      ctx.strokeStyle=i%2?'#ff78f0':'#08e8f0';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(x-5,y+3);ctx.lineTo(x,y-4);ctx.lineTo(x+2,y);ctx.lineTo(x+6,y-5);ctx.stroke();
+    }
   }
 }
 function drawPoisonBubble(ctx,x,y,r,green){
@@ -2388,35 +2400,41 @@ function drawPoisonBubble(ctx,x,y,r,green){
 }
 // Element look for a 변칙 개체's shot (`vfx`), drawn under the shot itself.
 function drawShotVariantFx(ctx,shot,x,y,time,reduced){
-  const sp=Math.hypot(shot.vx||0,shot.vy||0),r=(shot.r||8)*(shot.sizeScale||1);
+  const sp=Math.hypot(shot.vx||0,shot.vy||0),r=8,scale=(shot.r||r)/r;
   const bx=sp?-(shot.vx/sp):0,by=sp?-(shot.vy/sp):1,seed=(parseInt(String(shot.id).replace(/\D/g,''),10)||0)%97;
-  ctx.save();ctx.translate(x,y);
+  // Draw in units of the projectile radius so strokes, offsets and particles all scale together.
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   if(shot.vfx==='fire'){
     for(let i=0;i<(reduced?1:3);i++){
       const age=reduced?.4:(time/260+i/3)%1,d=r*(.4+age*2.2);
-      paintProcessedEffect(ctx,'localFlame',bx*d,by*d-4,r*(2.6-age*1.2),time+i*70+seed*13,{reduced,alpha:.9*(1-age*.6)});
+      paintProcessedEffect(ctx,'localFlame',bx*d,by*d-4,r*(2.2-age*1.2),time+i*70+seed*13,{reduced,alpha:.9*(1-age*.6)});
     }
   }else if(shot.vfx==='frost'){
-    ctx.strokeStyle='#d8f6ffcc';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r+3,0,TAU);ctx.stroke();
-    for(let i=0;i<(reduced?2:4);i++){
-      const age=reduced?.4:(time/420+i/4)%1,a=Math.atan2(by,bx)+(i-1.5)*.55,d=r*(.6+age*1.8);
-      ctx.save();ctx.globalAlpha*=1-age;ctx.translate(Math.cos(a)*d,Math.sin(a)*d);ctx.rotate(a+Math.PI/2);
-      variantShard(ctx,0,0,1.8,3.6,'#78bcebc9','#ecffff');ctx.restore();
+    ctx.rotate(Math.atan2(by,bx));
+    const trail=ctx.createLinearGradient(0,0,3*r,0);
+    trail.addColorStop(0,'#d6f2ffcc');trail.addColorStop(.5,'#468eeaaa');trail.addColorStop(1,'#468eea00');
+    ctx.fillStyle=trail;
+    ctx.beginPath();ctx.moveTo(0,-r*.5);ctx.lineTo(3*r,0);ctx.lineTo(r,.42*r);ctx.lineTo(0,r*.55);ctx.closePath();ctx.fill();
+    const count=reduced?2:scale<.75?3:4;
+    for(let i=0;i<count;i++){
+      const age=reduced?(i+.5)/count:(time/420+i/count+seed*.013)%1,side=i%2?1:-1;
+      ctx.save();ctx.globalAlpha*=1-age*.75;ctx.translate(r*(.8+age*2.3),side*r*(.45+age*.42));ctx.rotate(Math.PI/2+side*.35);
+      variantShard(ctx,0,0,r*.15,r*(.4-age*.16),'#559ef1','#e7f6ff');ctx.restore();
     }
   }else if(shot.vfx==='toxic'){
-    const length=shot.kind==='spear'?Math.max(72*(shot.sizeScale||1),r*4):r*4;
+    const length=shot.kind==='spear'?Math.max(72*(shot.sizeScale||1)/scale,r*4):r*4;
     const trail=ctx.createLinearGradient(0,0,bx*length,by*length);
     trail.addColorStop(0,'rgba(223,128,255,.85)');
     trail.addColorStop(.5,'rgba(149,68,197,.6)');
     trail.addColorStop(1,'rgba(149,68,197,0)');
     ctx.lineWidth=r*1.4;ctx.lineCap='round';ctx.strokeStyle=trail;
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(bx*length,by*length);ctx.stroke();
-    const count=reduced?3:6;
+    const count=reduced?2:scale<.75?3:6;
     for(let i=0;i<count;i++){
       const age=reduced?(i+.5)/count:(time/430+i/count+seed*.013)%1;
       const side=i%2?1:-1,d=length*(.15+age*.85),offset=side*r*(.75+age*.55);
       ctx.globalAlpha=1-age*.65;
-      drawPoisonBubble(ctx,bx*d-by*offset,by*d+bx*offset,3+age*3,i%2);
+      drawPoisonBubble(ctx,bx*d-by*offset,by*d+bx*offset,2+age*2,i%2);
     }
   }else if(shot.vfx==='rift'){
     const spin=reduced?0:time/180;
@@ -2427,12 +2445,23 @@ function drawShotVariantFx(ctx,shot,x,y,time,reduced){
       ctx.beginPath();ctx.moveTo(Math.cos(a)*(r+1),Math.sin(a)*(r+1));
       ctx.lineTo(Math.cos(a+.25)*(r+5),Math.sin(a+.25)*(r+5));ctx.lineTo(Math.cos(a+.45)*(r+3),Math.sin(a+.45)*(r+3));ctx.stroke();
     }
-    ctx.globalAlpha=.55;ctx.strokeStyle='#08e8f0';ctx.beginPath();ctx.ellipse(bx*r*1.6,by*r*1.6,r*.5,r*.9,Math.atan2(by,bx),0,TAU);ctx.stroke();
+    ctx.rotate(Math.atan2(by,bx));ctx.globalAlpha=.6;ctx.strokeStyle='#08e8f0';
+    ctx.beginPath();ctx.moveTo(.7*r,.22*r);ctx.lineTo(1.35*r,-.32*r);ctx.lineTo(1.6*r,.18*r);ctx.lineTo(2.2*r,-.18*r);ctx.stroke();
   }
   ctx.restore();
 }
 // 변칙 개체가 든 무기: 투사체(drawShotVariantFx)와 같은 원소 표현을 날에도 입힌다.
-const WEAPON_VARIANT_GLOW={fire:'#ff7a2a',frost:'#9ee8ff',toxic:'#a8e04a',rift:'#08e8f0'};
+const WEAPON_VARIANT_GLOW={fire:'#ff7a2a',frost:'#9ee8ff',toxic:'#df91ff',rift:'#08e8f0'};
+const SHOT_ELEMENT_PALETTE={
+  fire:{filter:'grayscale(1) sepia(1) saturate(5) hue-rotate(-40deg)',fill:'#ec5244',edge:'#852729'},
+  frost:{filter:'grayscale(1) sepia(1) saturate(4) hue-rotate(177deg) brightness(1.12)',fill:'#67abff',edge:'#2e539e'},
+  toxic:{filter:'grayscale(1) sepia(1) saturate(4) hue-rotate(236deg)',fill:'#c176e8',edge:'#68348e'},
+  rift:{filter:'grayscale(1) sepia(1) saturate(4) hue-rotate(127deg)',fill:'#4fdfd4',edge:'#247775'},
+};
+function withProjectilePalette(ctx,palette,draw){
+  if(!palette){draw();return;}
+  ctx.save();ctx.filter=palette.filter;draw();ctx.restore();
+}
 function withWeaponVariant(ctx,variant,draw,glow=true){
   if(!WEAPON_VARIANT_GLOW[variant]){draw();return;}
   ctx.save();ctx.filter=VARIANT_FILTER[variant];
@@ -2558,7 +2587,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
   }
   const blade=shotBladePose(shot,(shot.spinAngle||0)+spinElapsed/80);
   const direction=(blade?.heading??Math.atan2(shot.vy||0,shot.vx||0))+Math.PI/2;
-  const r=shot.r||8, mine=shot.owner==='player';
+  const r=shot.r||8, mine=shot.owner==='player',palette=SHOT_ELEMENT_PALETTE[shot.vfx];
   if(shot.kind==='guardianOrb'){
     ctx.save();ctx.translate(x,y);ctx.rotate(direction);
     if(!reduced){
@@ -2577,6 +2606,14 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
   const art=animated?animatedArt:baseArt;
   const image=sprites[art];
   const ready=image?.complete&&image.naturalWidth>0;
+  if(palette&&shot.swattable&&!mine){
+    ctx.save();ctx.translate(x,y);ctx.rotate(direction);
+    ctx.strokeStyle='#fff0c3';ctx.lineWidth=Math.min(1.5,r*.15);
+    ctx.beginPath();
+    ctx.moveTo(-r*1.2,-r*.28);ctx.lineTo(-r*1.45,0);ctx.lineTo(-r*1.2,r*.28);
+    ctx.moveTo(r*1.2,-r*.28);ctx.lineTo(r*1.45,0);ctx.lineTo(r*1.2,r*.28);
+    ctx.stroke();ctx.restore();
+  }
   if(shot.kind==='spear'||blade||ready){
     ctx.save();
     ctx.translate(x,y);
@@ -2584,12 +2621,12 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
     if(shot.kind!=='note')ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
     if(mine||blade){
       const glow=blade?`rgb(${enemyWeaponArt[blade.type].tint})`:'#ffe4a4';
-      ctx.shadowColor=mine&&tint?tint:glow;
-      ctx.shadowBlur=reduced?0:8;
+      ctx.shadowColor=mine&&tint?tint:palette?.fill||glow;
+      ctx.shadowBlur=reduced?0:Math.min(8,r*.6);
     }
     if(shot.kind==='spear'){
       const scale=shot.sizeScale||1;
-      withWeaponVariant(ctx,shot.vfx==='toxic'?'toxic':null,()=>sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale),!reduced);
+      withProjectilePalette(ctx,palette,()=>sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale));
     }
     else if(blade){
       if(blade.type==='swordsaint'){
@@ -2597,25 +2634,26 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
         paintProcessedEffect(ctx,'saintWaveTrail',0,width*.42,width,time-(shot.firstSeenAt??time),
           {angle:-Math.PI/2,height:width*24/40,reduced,alpha:.9});
       }
-      paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);
+      withProjectilePalette(ctx,palette,()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius));
       if(showBladeHitboxes)strokeEnemyBladeBounds(ctx,blade);
     }
     else {
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:1);
       const frame=animated?effectFrame(spec,time-(shot.firstSeenAt??0),{reduced}):0;
       const frames=animated?spec.frames:1;
-      sprite(ctx,art,-half,-half,half*2,half*2,frame,frames);
+      withProjectilePalette(ctx,palette,()=>sprite(ctx,art,-half,-half,half*2,half*2,frame,frames));
       // A returned shot takes on its owner's colour.
       if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint,frame,frames);}
     }
     ctx.restore();
     if(mine&&ready)circle(ctx,x,y,r+2,null,tint||'#ffe4a488',1.5);
-    else if(shot.swattable)circle(ctx,x,y,r+2,null,'#fff0c3',1.5);
+    else if(shot.swattable&&!palette)circle(ctx,x,y,r+2,null,'#fff0c3',1.5);
     return;
   }
-  const [fill,edge]=mine?[tint||'#ffe4a4','#fff6d8']:(SHOT_COLORS[shot.kind]||['#9be07f','#2f5a2a']);
-  if(halo)circle(ctx,x,y,r+4,fill+'33');
-  circle(ctx,x,y,r,fill,shot.swattable?'#fff0c3':edge,2);
+  const base=SHOT_COLORS[shot.kind]||['#9be07f','#2f5a2a'];
+  const [fill,edge]=mine?[tint||'#ffe4a4','#fff6d8']:palette?[palette.fill,palette.edge]:base;
+  if(halo&&!palette)circle(ctx,x,y,r*1.4,fill+'33');
+  circle(ctx,x,y,r,fill,shot.swattable&&!palette?'#fff0c3':edge,Math.min(2,r*.25));
 }
 
 function bossEncounterId(e){
@@ -3496,14 +3534,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   ctx.save(); ctx.translate(x,y);
   const variantFrame=isVariant?drawVariantBack(ctx,e,time,reduced):null;
+  const element=ELEMENT_TINT[e.variant];
   const lane=chargeTelegraph(e);
   // Windup only: red arrow to the endpoint. The charge itself draws no lane (the arrow already showed it).
   if(lane && lane.length>.5 && e.phase==='windup'){
     ctx.save(); ctx.rotate(lane.angle);
     arrowPath(ctx,lane.length+e.r,e.r*1.8);
-    ctx.fillStyle='rgba(255,95,78,.18)';ctx.fill();
+    ctx.fillStyle=`rgba(${element||'255,95,78'},.18)`;ctx.fill();
     ctx.setLineDash([8,7]); ctx.lineDashOffset = reduced ? 0 : -time/40;
-    ctx.strokeStyle='#ff9b87'; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.strokeStyle=WEAPON_VARIANT_GLOW[e.variant]||'#ff9b87'; ctx.lineWidth=1.8; ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
   }
@@ -3511,12 +3550,12 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     // Blast radius indicator pulses until detonation.
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
     ctx.save();ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-    circle(ctx,0,0,BOMB_RADIUS,`rgba(240,110,70,${.08+.08*pulse})`,'rgba(255,150,110,.65)',2);
+    circle(ctx,0,0,BOMB_RADIUS,`rgba(${element||'240,110,70'},${.08+.08*pulse})`,`rgba(${element||'255,150,110'},.65)`,2);
     ctx.restore();
   }
   if(e.type==='spitter'&&e.phase==='aim'){
     const lineLen=Math.hypot(size.width,size.height)+200;
-    const rgb=e.charged?'255,95,85':'155,224,127';
+    const rgb=element||(e.charged?'255,95,85':'155,224,127');
     ctx.save();ctx.rotate(Math.atan2(e.aimY,e.aimX));
     const grad=ctx.createLinearGradient(e.r+4,0,lineLen,0);
     grad.addColorStop(0,`rgba(${rgb},.95)`);
@@ -3676,9 +3715,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   const burning=debuffs?.burn>debuffNow||(!debuffs&&e.burnUntil>debuffNow);
   if(!reduced && recentFlashIds.has(e.id))ctx.filter=recentBleedIds.has(e.id)?'sepia(1) saturate(6) hue-rotate(-55deg) brightness(1.6)':'brightness(2.8) saturate(.3)';
-  else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter='brightness(2.2)';
-  else if(e.type==='spitter'&&e.charged)ctx.filter='hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
-  else if(e.type==='lantern'&&e.phase==='open')ctx.filter='brightness(1.25)';
+  else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter=`${element?VARIANT_FILTER[e.variant]+' ':''}brightness(2.2)`;
+  else if(e.type==='spitter'&&e.charged)ctx.filter=element?`${VARIANT_FILTER[e.variant]} brightness(1.18)`:'hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
+  else if(e.type==='lantern'&&e.phase==='open')ctx.filter=`${element?VARIANT_FILTER[e.variant]+' ':''}brightness(1.25)`;
   else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
   else if(debuffs?.frozen>debuffNow)ctx.filter='sepia(.65) saturate(2) hue-rotate(150deg) brightness(1.15)';
   else if(burning)ctx.filter='sepia(1) saturate(3) hue-rotate(-20deg) brightness(1.1)';
@@ -3712,7 +3751,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     if(e.type==='sickler'&&!e.unarmed){
       const hand=SICKLER_HANDS[bodyPose?.frame||0]||SICKLER_HANDS[0],size=drawn*1.05;
       const sx=-drawn*(6/7)+drawn*(12/7)*hand[0]-size*.72,sy=-drawn+drawn*2*hand[1]-size*.86;
-      sprite(ctx,'enemy-weapon:sickler',sx,sy,size,size);
+      withWeaponVariant(ctx,e.variant,()=>sprite(ctx,'enemy-weapon:sickler',sx,sy,size,size),!reduced);
       drawWeaponVariantFx(ctx,e.variant,sx+size/2,sy+size*.1,sy+size*.9,size*.3,time,reduced,variantSeed(e));
     }
   }
@@ -3895,7 +3934,13 @@ function feedback(ctx,camera,width,height,time,reduced){
     const fxArt={bomb:['bombExplosion',(fx.r||115)*2,480],smite:['smiteImpact',60,200],lightning:['smiteImpact',44,200],
       critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360]};
     const art=fxArt[fx.type];
-    if(art&&elapsed<art[2])paintProcessedEffect(ctx,art[0],x,y,art[1],elapsed,{left:art[2]-elapsed,reduced});
+    if(art&&elapsed<art[2]){
+      const variant=fx.type==='bomb'?fx.kind:undefined;
+      withWeaponVariant(ctx,variant,()=>paintProcessedEffect(ctx,art[0],x,y,art[1],elapsed,{left:art[2]-elapsed,reduced}),false);
+      if(variant==='toxic'&&!reduced&&elapsed<260){
+        ctx.save();ctx.translate(x,y);drawPoisonFlaskBurst(ctx,elapsed/260,fx.r||115);ctx.restore();
+      }
+    }
     if(fx.type==='aoeAbsorb'&&elapsed<AOE_ABSORB_MS){
       const anchor=absorbAnchor||{x:fx.toX,y:fx.toY};
       ctx.save();ctx.globalAlpha=1;drawAoeAbsorb(ctx,x,y,width/2+anchor.x-camera.x,height/2+anchor.y-camera.y,fx.r||60,elapsed/AOE_ABSORB_MS,fx.seed,reduced);ctx.restore();

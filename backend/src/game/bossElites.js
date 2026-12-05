@@ -86,7 +86,7 @@ function createEliteAI(helpers){
         for(let i=0;i<3;i++){
           const side=i-1,px=clamp(e.lockX+Math.cos(a+Math.PI/2)*side*105,-edgeOf(A,75),edgeOf(A,75));
           const py=clamp(e.lockY+Math.sin(a+Math.PI/2)*side*105,-edgeOf(A,75),edgeOf(A,75)),arm=now+780+i*340;
-          A.addHazard(e,{kind:'circle',x:px,y:py,r:62,armAt:arm,until:arm+260,damage:dmg(A,e,13,now),poison:true,art:'sporeShepherdImpact'});
+          A.addHazard(e,{kind:'circle',x:px,y:py,r:62,armAt:arm,until:arm+260,damage:dmg(A,e,13,now),poison:true,poisonDamage:dmg(A,e,2,now),art:'sporeShepherdImpact'});
         }
       }
       if(e.phase==='hunt')keepRange(e,c,360,100,.5);else stop(e);

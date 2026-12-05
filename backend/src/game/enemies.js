@@ -402,8 +402,8 @@ const zoneLook=z=>{
   if(!z.look&&(process.env.NODE_TEST_CONTEXT||process.env.NODE_ENV==='test'))throw new Error(`zone ${z.id} (${z.skill}/${z.tag}) has no look`);
   return z.look;
 };
-// 변칙 개체 whose shots carry their element's look (client draws `vfx`).
-const SHOT_FX_VARIANTS=new Set(['fire','frost','toxic','rift']);
+// 변칙 개체 whose attacks carry their element and effects.
+const ELEMENTAL_VARIANTS=new Set(['fire','frost','toxic','rift']);
 const COLLISION_AUGS=new Set(['bodyBash','bodyBashKing','wallImpact','wallBang','wallPinStun','tempestEye']);
 class EnemyArena {
   constructor(random = Math.random, options = {}) {
@@ -568,9 +568,10 @@ class EnemyArena {
     const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length&&!h.fixedLength?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
     const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
     if (e.variant==='frenzy'&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
-    // 화염 개체: its attack areas carry small pixel flames (drawn by the client).
-    if (e.variant==='fire'&&hazard.kind!=='visual'&&!hazard.fire&&(hazard.damage>0||hazard.telegraph)) hazard.vfx='fire';
-    if (e.variant==='toxic'&&hazard.kind!=='visual'&&!hazard.poison&&(hazard.damage>0||hazard.telegraph)) hazard.vfx='toxic';
+    if (ELEMENTAL_VARIANTS.has(e.variant)&&hazard.kind!=='visual'&&(hazard.damage>0||hazard.telegraph)) {
+      hazard.vfx=e.variant;
+      hazard.variantPower=e.power;
+    }
     // 광란: telegraphs arm sooner (the windup phase is cut to match in variants.js); the active time stays the same.
     const now=this.lastTime??0;
     if (e.variant==='frenzy'&&hazard.armAt>now) {
@@ -596,7 +597,7 @@ class EnemyArena {
     const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale,...(shot.land?{land:{...shot.land,...(shot.land.r?{r:Math.round(shot.land.r*sizeScale)}:{})}}:{})}:shot;
     e.shooter=true;
     const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...scaled,until};
-    if (SHOT_FX_VARIANTS.has(e.variant)) s.vfx=e.variant;
+    if (ELEMENTAL_VARIANTS.has(e.variant)) {s.vfx=e.variant;s.variantPower=e.power;}
     this.projectiles.push(s);return s;
   }
   spawnPart(parent,type,at,now){
@@ -641,7 +642,7 @@ class EnemyArena {
       if(h.rushPhase&&this.byId(h.sourceId)?.phase!==h.rushPhase){h.until=0;continue;}
       if (h.bomb && !h._blasted && now >= h.armAt && now <= h.until) {
         h._blasted = true;
-        this.blasts.push({id:`b-${++this.sequence}`,x:h.x,y:h.y,r:h.r||56,at:now});
+        this.blasts.push({id:`b-${++this.sequence}`,x:h.x,y:h.y,r:h.r||56,at:now,kind:h.vfx});
       }
       const weapon=bladeHazardType(h),from=weapon?now-dt*1000:now;
       if (!(h.damage>0)||now<h.armAt||from>h.until) continue;
@@ -658,31 +659,25 @@ class EnemyArena {
           if (!bladePoses.some(pose=>bladeTouchesBox(pose,box))) continue;
         } else if (!this.playerHazardTouches(h,p,now)) continue;
         if (this.batch21Trap(p,now)) continue;
-        if (h.dot) {this.applyDot(id,`${h.sourceType}:burn`,h.damage,500,1600,now);continue;}
+        if (h.dot) {
+          this.applyDot(id,`${h.sourceType}:burn`,h.damage,500,1600,now);
+          this.markRevenge(id,h.sourceId,now,h,p);
+          continue;
+        }
         if (h.tick) {
           h.tickAt=h.tickAt||{};
           if (now<(h.tickAt[id]||0)) continue;
           h.tickAt[id]=now+(h.tickMs||250);
         }
-        if (h.hitSlow) {
-          const current=p.slowUntil>now?p.slowFactor??1:1;
-          if(h.hitSlow.factor<=current){
-            p.slowFactor=h.hitSlow.factor;
-            p.slowUntil=h.hitSlow.factor===current?Math.max(p.slowUntil||0,now+h.hitSlow.ms):now+h.hitSlow.ms;
-          }
-        }
+        if (h.hitSlow) this.applySlow(p,h.hitSlow.factor,h.hitSlow.ms,now);
         if (h.tick) {
           damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`});
-          this.markRevenge(id,h.sourceId,now);
-          if (h.poison) {
-            this.applyDot(id,`${h.sourceType}:poison`,h.damage,500,2000,now);
-            p.poisonUntil=Math.max(p.poisonUntil||0,now+2000);
-          }
+          this.markRevenge(id,h.sourceId,now,h,p);
           continue;
         }
         h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`,aoe:!weapon&&h.kind==='circle'&&h.until-h.armAt<=AOE_BURST_MS?{x:h.x,y:h.y,r:h.r}:undefined,
           knockback:this.attackKnockback(p.x-h.x,p.y-h.y)});
-        this.markRevenge(id,h.sourceId,now);
+        this.markRevenge(id,h.sourceId,now,h,p);
         if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
         if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
         if (h.once) h.until=0;
@@ -715,6 +710,16 @@ class EnemyArena {
   }
   applyBleed(playerId,tickDamage,now,source='hound:bleed'){
     this.applyDot(playerId,source,tickDamage,750,3050,now);
+  }
+  applyPoison(playerId,sourceType,damage,now,player){
+    this.applyDot(playerId,`${sourceType.split(':')[0]}:poison`,damage,500,2000,now);
+    if (player) player.poisonUntil=Math.max(player.poisonUntil||0,now+2000);
+  }
+  applySlow(player,factor,duration,now){
+    const current=player.slowUntil>now?player.slowFactor??1:1;
+    if (factor>current) return;
+    player.slowFactor=factor;
+    player.slowUntil=factor===current?Math.max(player.slowUntil||0,now+duration):now+duration;
   }
   playerDebuffs(player,now){
     const id=String(player._id),debuffs={};
@@ -1224,15 +1229,17 @@ class EnemyArena {
     e.hp=0;e.phase='exploded';
     const r=this.reward(credit);
     if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'bomb'});
-    this.blasts.push({id:`b-${++this.sequence}`,x:e.x,y:e.y,r:BOMB_RADIUS,at:now});
+    const vfx=ELEMENTAL_VARIANTS.has(e.variant)?e.variant:undefined;
+    this.blasts.push({id:`b-${++this.sequence}`,x:e.x,y:e.y,r:BOMB_RADIUS,at:now,kind:vfx});
+    if (vfx==='toxic') this.variantKilled(e,now);
     if (!hurtPlayers) return [];
-    const damage=[];
+    const damage=[],blast={sourceType:e.type,vfx,variantPower:e.power};
     for (const p of players) {
       const id=String(p._id);
       if (circleTouchesBox(e.x,e.y,BOMB_RADIUS,playerHurtbox(p.x,p.y,p.r||25))&&this.tryHit(id,e.id,now)) {
         damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:BOMB_RADIUS},
           knockback:this.attackKnockback(p.x-e.x,p.y-e.y)});
-        this.markRevenge(id,e.id,now);
+        this.markRevenge(id,e.id,now,blast,p);
       }
     }
     for (const ally of this.tamedVariantTargets(now)) {
@@ -1248,17 +1255,19 @@ class EnemyArena {
     e.chargeElapsed=null;e.dashSweeping=false;
     e.phase='recover';e.phaseUntil=now+500;
   }
-  markRevenge(playerId,sourceId,now) {
+  markRevenge(playerId,sourceId,now,attack,player) {
+    if (attack?.poison) this.applyPoison(playerId,attack.sourceType,attack.poisonDamage??attack.damage,now,player);
+    if (attack?.vfx&&!(attack.poison&&attack.vfx==='toxic')) this.variantHit(player,attack.vfx,attack.sourceType,attack.variantPower,now);
     const found=sourceId&&this.byId(sourceId);
     if (!found) return;
     const e=TYPES[found.type].sharesHp?this.byId(found.parentId)||found:found;
-    const p=this.playerInfo.get(String(playerId))||(this.lastPlayers||[]).find(q=>String(q._id)===String(playerId));
+    const p=player||this.playerInfo.get(String(playerId))||(this.lastPlayers||[]).find(q=>String(q._id)===String(playerId));
     const own=p&&modifiers(p.augments).own;
     if (own&&own.revengeBlade) (e.revenge||(e.revenge={}))[String(playerId)]=now+V.revengeBlade.durationMs;
     if (own&&own.grudge) this.noteAttacker(String(playerId),e.id,now);
     // 벌집: the swarm chases whoever hit this player last.
     if (own&&own.hornetNest) (this.lastAttacker||(this.lastAttacker=new Map())).set(String(playerId),{id:e.id,at:now});
-    if (e.variant) this.variantHit(playerId,e,now);
+    if (!attack&&p&&e.variant) this.variantHit(p,e.variant,e.type,e.power,now);
   }
   // Exhausted enemies hit softer.
   outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1));}
@@ -1793,7 +1802,9 @@ class EnemyArena {
           e.bodyActionAt=now-80;
           const speed=charged?SPIT_FAST_SPEED:SPIT_SPEED;
           this.projectiles.push({id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
-            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',vfx:SHOT_FX_VARIANTS.has(e.variant)?e.variant:undefined,damage:this.outgoing(e,(charged?SPIT_CHARGED_DAMAGE:SPIT_DAMAGE)*e.power,now),until:now+18000});
+            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',
+            vfx:ELEMENTAL_VARIANTS.has(e.variant)?e.variant:undefined,variantPower:e.power,
+            damage:this.outgoing(e,(charged?SPIT_CHARGED_DAMAGE:SPIT_DAMAGE)*e.power,now),until:now+18000});
           e.shotCount=(e.shotCount||0)+1;
           e.charged=e.shotCount%3===2;
           e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS*(1+this.random()*.35*(this.cooldownJitter??1));
@@ -1944,7 +1955,7 @@ class EnemyArena {
           e.saintDashHits.add(id);
           damage.push({id,amount:this.outgoing(e,tuning.dashDamage*(e.power||1),now),source:'swordsaint:dash',
             knockback:{src:`${e.id}:dash`,dvx:e.aimX*tuning.dashKnockback,dvy:e.aimY*tuning.dashKnockback}});
-          this.markRevenge(id,e.id,now);
+          this.markRevenge(id,e.id,now,null,target);
         }
       }
     });
@@ -2011,7 +2022,7 @@ class EnemyArena {
         if(!this.tryHit(id,e.id,now))continue;
         damage.push({id,amount:this.outgoing(e,amount,now),source:`${e.type}:blade`,
           knockback:this.attackKnockback(playerPose.x-seen.x,playerPose.y-seen.y)});
-        this.markRevenge(id,e.id,now);
+        this.markRevenge(id,e.id,now,null,target);
       }
     }
     const incoming=this.shapeIncoming(players,damage,now);
@@ -2142,7 +2153,7 @@ class EnemyArena {
       }
       // Seeds and frost orbs that land unswatted become hazards where they land.
       if (s.land&&s.owner==='enemy'&&s.until>0&&now+50>=s.until) {
-        const l=s.land,src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType};
+        const l=s.land,src=s.vfx?{id:s.sourceId,type:s.sourceType,variant:s.vfx,power:s.variantPower}:this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType};
         if (l.maxTraps) {
           const active=this.hazards.filter(h=>h.sourceId===src.id&&h.art===l.art&&h.until>now);
           if (active.length>=l.maxTraps) active[0].until=0;
@@ -2176,10 +2187,10 @@ class EnemyArena {
           if (this.tryHit(id,hitKey,now,s.kind==='sickle'&&s.returning)) {
             damage.push({id,amount:s.damage,source:s.sourceType||'shot',
               knockback:this.attackKnockback(s.vx,s.vy)||this.attackKnockback(p.x-s.x,p.y-s.y)});
-            this.markRevenge(id,s.sourceId,now);
+            this.markRevenge(id,s.sourceId,now,s,p);
             if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now,'sickler:bleed');
             // A wheel slows the player: the client multiplies movement by slowFactor while slowUntil is in the future.
-            if (s.kind==='wheel'||s.kind==='slag') {p.slowUntil=now+WHEEL_SLOW_MS;p.slowFactor=WHEEL_SLOW_FACTOR;}
+            if (s.kind==='wheel'||s.kind==='slag') this.applySlow(p,WHEEL_SLOW_FACTOR,WHEEL_SLOW_MS,now);
             if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
           }
           if (!s.pierce) {s.until=0;break;}
@@ -2603,7 +2614,7 @@ class EnemyArena {
         }
       }
       damage.push({id:event.id,amount:mod?Math.max(1,Math.round(raw*taken)):raw,source:e?`${e.type}:contact`:'contact'});
-      if(e)this.markRevenge(event.id,e.id,now);
+      if(e)this.markRevenge(event.id,e.id,now,null,player);
       if(mod?.thorns&&e){
         this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments,false,player.mode==='pvp').damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
         if(mod.own.thornBastion&&e.hp>0&&!TYPES[e.type].fixed&&!e.fixed&&e.type!=='segment'){
