@@ -18,7 +18,7 @@ const SYNERGIES = [
       {
         count: 4,
         title: '치명 집중',
-        description: '{crit}이 적중하면 집중 스택을 1 얻습니다(3초마다 최대 1회). 4스택이 쌓이면 4초 동안 집중 상태가 되어 치명타 피해가 {critDmg=×1.3}로 늘어납니다.',
+        description: '{crit}이 적중하면 집중 스택을 1 얻습니다(3초마다 최대 1회). 4스택이 쌓이면 4초 동안 집중 상태가 되어 치명타 피해가 {critDmg=1.3배}로 늘어납니다.',
         vals: {stackCooldownMs: 3000, stacksNeeded: 4, durationMs: 4000, focusCritMult: 1.3},
       },
       {
@@ -30,7 +30,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '절대 집중',
-        description: '집중 상태 지속시간이 6초가 되고 치명타 피해가 {critDmg=×1.8}로 늘어납니다. 집중 상태에 돌입하면 주변 넓은 {range}에 확정 {crit} 일섬을 터뜨립니다.',
+        description: '집중 상태 지속시간이 6초가 되고 치명타 피해가 {critDmg=1.8배}로 늘어납니다. 집중 상태에 돌입하면 주변 넓은 {range}에 확정 {crit} 일섬을 터뜨립니다.',
         vals: {durationMs: 6000, focusCritMult: 1.8, novaRadius: 340, novaPower: 2.2},
       },
     ],
@@ -90,7 +90,7 @@ const SYNERGIES = [
       {
         count: 7,
         title: '지휘 표식',
-        description: '모든 소환물의 공격 및 재소환 속도가 +25% 증가합니다. 본체 검에 맞은 적은 3초 동안 표식이 남아 모든 소환물에게 {def=×1.35} 피해를 받습니다.',
+        description: '모든 소환물의 공격 및 재소환 속도가 +25% 증가합니다. 본체 검에 맞은 적은 3초 동안 표식이 남아 모든 소환물에게 {def=1.35배} 피해를 받습니다.',
         vals: {summonSpeed: 0.25, markMs: 3000, markDamageMult: 1.35},
       },
       {
@@ -129,7 +129,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '폭풍의 화신',
-        description: '검풍 {range}와 피해가 더 커지고 밀려난 적이 벽이나 다른 적과 부딪히면 추가 충돌 피해를 입습니다. 10초마다 3초 동안 검이 {spin=×2} 빨리 돕니다.',
+        description: '검풍 {range}와 피해가 더 커지고 밀려난 적이 벽이나 다른 적과 부딪히면 추가 충돌 피해를 입습니다. 10초마다 3초 동안 검이 {spin=2배} 빨리 돕니다.',
         vals: {radius: 370, power: 2.2, push: 1200, collisionPower: 0.9, overdriveEveryMs: 10000, overdriveDurationMs: 3000, overdriveSpinMult: 2.0},
       },
     ],
@@ -283,7 +283,7 @@ const SYNERGIES = [
       {
         count: 4,
         title: '시간 왜곡',
-        description: '스킬을 20회 시전할 때마다 4초 동안 시간 왜곡이 발동해 모든 적과 적 투사체가 {slow=×0.7}로 느려집니다.',
+        description: '스킬을 20회 시전할 때마다 4초 동안 시간 왜곡이 발동해 모든 적과 적 투사체가 {slow=30%} 느려집니다.',
         vals: {castsNeeded: 20, durationMs: 4000, enemySlow: 0.7},
       },
       {
@@ -295,7 +295,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '시간 지배',
-        description: '시간 왜곡 중에는 적과 적 투사체가 {slow=×0.45}로 느려지고, 나는 {speed=+30%} 빨라지며 검이 {spin=+30%} 빨리 돕니다. 돌입하는 순간 모든 스킬의 남은 {cd}이 절반으로 줄어듭니다.',
+        description: '시간 왜곡 중에는 적과 적 투사체가 {slow=55%} 느려지고, 나는 {speed=+30%} 빨라지며 검이 {spin=+30%} 빨리 돕니다. 돌입하는 순간 모든 스킬의 남은 {cd}이 절반으로 줄어듭니다.',
         vals: {enemySlow: 0.45, selfMoveBonus: 0.3, selfSpinBonus: 0.3, enterRefund: 0.5},
       },
     ],
