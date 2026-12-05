@@ -113,7 +113,6 @@ import saintThrustUrl from './assets/pixel/effects/316-swordsaint-giant-thrust.p
 import saintWaveTrailUrl from './assets/pixel/effects/317-swordsaint-wave-trail.png';
 import saintSlamImpactUrl from './assets/pixel/effects/318-swordsaint-slam-impact.png';
 import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwave.png';
-import saintDashUrl from './assets/pixel/effects/320-swordsaint-dash-slash.png';
 import forgeSteamVentUrl from './assets/pixel/effects/332-forge-steam-vent.png';
 import forgeSlagImpactUrl from './assets/pixel/effects/333-forge-slag-rebound-impact.png';
 import forgeCoolingUrl from './assets/pixel/effects/334-forge-cooling-exhaust.png';
@@ -165,7 +164,6 @@ export const effectArt={
   saintWaveTrail: {url:saintWaveTrailUrl,frames:4,duration:320,mode:'loop'},
   saintSlamImpact: {url:saintSlamImpactUrl,frames:6,duration:180,mode:'once'},
   saintSlamWave: {url:saintSlamWaveUrl,frames:6,duration:500,mode:'once'},
-  saintDash: {url:saintDashUrl,frames:6,duration:360,mode:'once'},
   forgeSteamVent: {url:forgeSteamVentUrl,frames:6,duration:400,mode:'loop'},
   forgeSlagImpact: {url:forgeSlagImpactUrl,frames:4,duration:240,mode:'once'},
   forgeCooling: {url:forgeCoolingUrl,frames:4,duration:1200,mode:'loop'},

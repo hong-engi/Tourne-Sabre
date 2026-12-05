@@ -523,7 +523,7 @@ test('swordsaint uses the blade presence and reach from the rendered frame',()=>
     a.recordPoses(1000);
     e.sword={...sword,sw_r:130};
     a.recordPoses(1040);
-    e.phase='rushWindup';
+    e.phase='dashWindup';
     return a.step([p],1050).some(d=>d.source==='swordsaint:blade');
   };
   assert.equal(hit(1020),false,'the earlier blade did not reach the player');

@@ -95,7 +95,7 @@ const SPECS={
 };
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
-  'leapAt','leapStart','rushReady','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
+  'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
   'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil',
   'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt'];
 const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
@@ -261,13 +261,12 @@ const THEME_TUNING={
   duelist:{range:400,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashWindup:550,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
   bladedancer:{spinR:135,spinDamage:16,waveSpeed:480,waveReturnMs:700,waveTurnMs:450,waveDamage:15,waveTaken:1.3},
   // One blade, then two when enraged; the slam fan is per blade.
-  swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,spinDash:286*DEG,slowMs:3600,fastMs:2800,dashWindup:300,
-    thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:100*DEG,slamDamage:24,dashLength:500,dashWidth:85,dashSpeed:960,dashMs:520,dashDamage:22,
-    waveSpeed:460,waveDamage:18,rushRange:380,rushSpeed:1500,rushCooldown:3200},
+  swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,slowMs:3600,fastMs:2800,dashWindup:380,
+    thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:100*DEG,slamDamage:24,dashThrough:260,dashSpeed:1500,dashDamage:22,dashKnockback:650,
+    waveSpeed:460,waveDamage:18},
 };
 // Flag-bearers: relative spawn weight in the normal pick (others are 1) and the most alive at once.
 const BANNER_SPAWN_WEIGHT=.35,BANNER_MAX_ALIVE=2;
-const SAINT_RUSH_STOP=150,SAINT_RUSH_MAX=1100,SAINT_RUSH_WINDUP=380,SAINT_RUSH_FOLLOWUP=300;
 // The blade sprite points along local -y, rotated by e.angle (see swordHits).
 function saintSwordDir(e){return -(e.angle||0)-Math.PI/2;}
 // sw_r keeps the hilt where the original 155-long blade had it, so longer blades grow outward.
@@ -1472,26 +1471,17 @@ const AI={
     e.blade=e.blade||{r:70,dir:1,speed:T.spinSlow};
     if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
     if (!e.phaseUntil) phase(e,'slow',T.slowMs*rest,now);
-    // Gap closer: when the player gets far away, a short telegraph and then a
-    // harmless high-speed rush (sandevistan afterimages on the client) that
-    // stops short of the player and goes straight into the next pattern.
-    if ((e.phase==='slow'||e.phase==='fast')&&c.dist>T.rushRange&&now>=(e.rushReady||0)) {
-      aimAt(e,c);e.targetId=String(c.p._id);e.rushReady=now+T.rushCooldown*rest;
-      phase(e,'rushWindup',SAINT_RUSH_WINDUP,now);
-      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(SAINT_RUSH_MAX,c.dist-SAINT_RUSH_STOP),width:e.r*2,armAt:now+SAINT_RUSH_WINDUP,until:now+SAINT_RUSH_WINDUP,damage:0,telegraph:true,arrow:true});
+    if (e.phase==='dashWindup'&&now>=e.phaseUntil) {
+      e.saintDashHits=new Set();
+      phase(e,'dash',e.saintDashLeft/T.dashSpeed*1000,now);
     }
-    if (e.phase==='rushWindup'&&now>=e.phaseUntil) {
-      aimAt(e,c);e.rushLeft=Math.max(0,Math.min(SAINT_RUSH_MAX,c.dist-SAINT_RUSH_STOP));
-      phase(e,'rush',Math.ceil(e.rushLeft/T.rushSpeed*1000)+80,now);
-    }
-    if (e.phase==='rush') {
-      const step=Math.min(e.rushLeft,T.rushSpeed*c.dt);e.rushLeft-=step;
-      e.vx=e.aimX*T.rushSpeed;e.vy=e.aimY*T.rushSpeed;
-      if (e.rushLeft<=0||now>=e.phaseUntil) {stop(e);phase(e,'slow',SAINT_RUSH_FOLLOWUP,now);}
-    } else if (e.phase==='rushWindup') stop(e);
-    else if (e.phase==='dash') {
-      e.vx=e.aimX*T.dashSpeed;e.vy=e.aimY*T.dashSpeed;
-      if (now>=e.phaseUntil) phase(e,'recover',1000*rest,now);
+    if (e.phase==='dash') {
+      if (e.saintDashLeft<=0) phase(e,'recover',1000*rest,now);
+      else {
+        const step=Math.min(T.dashSpeed*c.dt,e.saintDashLeft),speed=c.dt>0?step/c.dt:0;
+        e.vx=e.aimX*speed;e.vy=e.aimY*speed;
+        e.saintDashLeft-=step;
+      }
     } else if (now>=e.phaseUntil) {
       if (e.phase==='slow') {
         e.pattern=((e.pattern||0)+1)%4;
@@ -1522,9 +1512,10 @@ const AI={
           const waveTo=A.bossRing?A.bossRing.r+Math.hypot(e.x-A.bossRing.x,e.y-A.bossRing.y):560;
           A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-T.slamFan,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now),style:'saintSlam'});
         } else {
-          // Pattern 4: Dash slash with arrow telegraph.
+          e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
+          e.saintDashLeft=c.dist+T.dashThrough;
           phase(e,'dashWindup',T.dashWindup,now);
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.dashLength,width:T.dashWidth,armAt:now+T.dashWindup,until:now+T.dashWindup+T.dashMs,damage:dmg(A,e,T.dashDamage,now),arrow:true});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.saintDashLeft,width:e.r*2,armAt:e.phaseUntil,until:e.phaseUntil,telegraph:true,arrow:true,rushPhase:'dashWindup'});
         }
       }
       else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'reverseStrike',300,now);}
@@ -1551,10 +1542,9 @@ const AI={
         e.waveCast=null;e.bladeAway=true;phase(e,'recover',1900,now);
       }
       else if (e.phase==='slamWindup') phase(e,'recover',1100*rest,now);
-      else if (e.phase==='dashWindup') phase(e,'dash',T.dashMs,now);
       else phase(e,'slow',T.slowMs*rest,now);
     }
-    const spinning=['slow','fast','dash','reverseStrike'].includes(e.phase);
+    const spinning=['slow','fast','reverseStrike'].includes(e.phase);
     const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1;
     const sword=saintSword(e.waveCast?e.waveCast.fans.length===2:enraged);
     const thrustAge=thrustRecover?now-(e.thrustStart??(e.phaseUntil-1100*rest)):Infinity;
@@ -1567,7 +1557,7 @@ const AI={
       targetR+=Math.max(0,T.thrustLength-e.r-sword.sw_h/2-targetR)*extension;
     }
     if(!e.waveCast)e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
-    e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?T.spinSlow:e.phase==='fast'?T.spinFast:e.phase==='dash'?T.spinDash:e.phase==='reverse'?.6:1.2;
+    e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?T.spinSlow:e.phase==='fast'?T.spinFast:e.phase==='reverse'?.6:1.2;
     // The slam's fans were aimed at the blades, so they hold still until it lands.
     const slamHold=e.phase==='slamWindup';
     e.angularVelocity=(thrust||thrustRecover||slamHold||e.bladeAway)?0:e.blade.speed*e.blade.dir;
@@ -1586,7 +1576,8 @@ const AI={
     }else e.angle=(e.angle||0)+c.dt*e.angularVelocity;
     e.sword=e.bladeAway?null:{...sword,sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustStriking,
       ...(thrustRecover?{backRadius:sword.sw_r}:{}),...(thrustStriking?{damage:T.thrustDamage}:{})};
-    if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash'&&e.phase!=='rush') stop(e);
+    e.passThrough=e.phase==='dash';
+    if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash') stop(e);
   },
   // 31 Forge cannon (BOSS2_FORGE_PLAN.md): anvil → spark fan → scrap shot in a
   // fixed order, each +1 heat. At three it vents steam forward, then cools

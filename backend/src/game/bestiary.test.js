@@ -617,19 +617,33 @@ test('PvE enemy spawns and boss parts use the strength curve for their threat',(
   assert.equal(stalker.hpmax,Math.round(TYPES.stalker.hp*later.hp));
   assert.ok(Math.abs(stalker.power-forge.power)<1e-9);
 });
-test('swordsaint rushes harmlessly toward a far player and stops short of them',()=>{
-  const a=quiet(),p=player();
-  const e=a.spawn(p,'swordsaint',1000,{x:900,y:0},5);
-  a.step([p],1050);
-  assert.equal(e.phase,'rushWindup');
-  assert.ok(a.hazards.some(h=>h.sourceId===e.id&&h.arrow&&h.telegraph&&!(h.damage>0)),'dashed arrow telegraph');
-  let t=1050,rushed=false;
-  while (t<2600) {t+=20;a.step([p],t);if (e.phase==='rush') {rushed=true;assert.ok(e.sword.harmless,'blade is harmless while rushing');}}
-  assert.ok(rushed);
-  const d=Math.hypot(e.x-p.x,e.y-p.y);
-  assert.ok(d>100&&d<260,`stops near the player: ${d}`);
-  const b=quiet(),near=b.spawn(p,'swordsaint',1000,{x:200,y:0},5);b.step([p],1050);
-  assert.notEqual(near.phase,'rushWindup');
+test('swordsaint telegraphs one pass-through dash that damages and knocks back on contact',()=>{
+  for(const dodge of [false,true]){
+    const a=quiet(),p=player();
+    const e=a.spawn(p,'swordsaint',1000,{x:900,y:0},5);
+    a.step([p],1050);
+    assert.equal(e.phase,'slow','distance does not trigger a separate dash');
+    Object.assign(e,{pattern:3,phaseUntil:1070});
+    a.step([p],1070);
+    assert.equal(e.phase,'dashWindup');
+    const warning=a.hazards.find(h=>h.sourceId===e.id&&h.arrow&&h.telegraph);
+    assert.ok(warning.length>e.x+200,'the warning extends past the player');
+    if(dodge)p.y=180;
+    const hits=[],knocks=[];
+    for(let t=1090;t<=2370;t+=40){
+      hits.push(...a.step([p],t).filter(d=>d.source==='swordsaint:dash'));
+      knocks.push(...a.playerCorrections.filter(c=>c.src===`${e.id}:dash`));
+      if(e.phase==='recover')break;
+    }
+    assert.equal(e.phase,'recover');
+    assert.ok(e.x<-200&&Math.abs(e.y)<1,'the boss follows the warned direction past the aim point');
+    assert.equal(hits.length,dodge?0:1);
+    assert.equal(knocks.length,dodge?0:1);
+    if(!dodge){
+      assert.ok(hits[0].amount>0);
+      assert.ok(knocks[0].dvx<0,'knockback follows the dash direction');
+    }
+  }
 });
 test('swordsaint spins to the locked aim before each blade launches a five-way fan',()=>{
   for(const [dual,dir] of [[false,1],[true,-1]]){

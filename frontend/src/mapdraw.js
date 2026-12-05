@@ -2585,8 +2585,6 @@ function enemySheetPose(e,art,time,reduced,statusTime){
   }
   return {key,frame,frames:spec.frames};
 }
-// Swordsaint gap-close rush: sandevistan-style afterimages, a short trail of
-// body silhouettes cycling cyan → magenta → lime that fade within 0.5s.
 const RUSH_TRAIL_MS=520,RUSH_COLORS=['#5ef2ff','#ff5ee8','#a6ff6e'];
 const silhouetteTrails=new Map();
 function silhouetteTrail(ctx,key,active,pos,pose,drawW,drawH,origin,time,reduced,{ms,colors,alpha}){
@@ -2615,7 +2613,7 @@ function silhouetteTrail(ctx,key,active,pos,pose,drawW,drawH,origin,time,reduced
 }
 function drawRushTrail(ctx,e,me,size,time,reduced,bodyPose){
   const drawn=enemySpriteExtent('swordsaint',e.r);
-  silhouetteTrail(ctx,e.id,e.phase==='rush',e,bodyPose||{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
+  silhouetteTrail(ctx,e.id,e.phase==='dash',e,bodyPose||{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
     {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
 }
 // 변칙 개체 (server `variant`): a sprite tint plus particles drawn on the body,
@@ -2969,13 +2967,6 @@ function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
 function drawSaintSwordEffect(ctx,e,blade,age,reduced,primary){
   if(!Number.isFinite(age)||age<0)return;
   const opts={reduced};
-  if(e.phase==='dash'){
-    if(primary&&age<effectArt.saintDash.duration){
-      const width=e.r*3.5;
-      paintProcessedEffect(ctx,'saintDash',0,0,width,age,{...opts,angle:e.facing,height:width/2});
-    }
-    return;
-  }
   ctx.save();ctx.rotate(blade.heading+Math.PI/2);
   if(e.phase==='reverseStrike'&&age<effectArt.saintReverse.duration){
     paintProcessedEffect(ctx,'saintReverse',0,-blade.radius-blade.length*.35,blade.length*1.6,age,opts);

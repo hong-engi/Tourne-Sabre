@@ -82,7 +82,7 @@ const ENEMY_STAT_FIELDS=[
 // Behaviour numbers from bestiary.js THEME_TUNING; `Deg` keys are degrees in the source (`150*DEG`).
 const TUNE_LABELS={
   swordLen:'검 길이',swordLenDual:'쌍검 길이',swordWidth:'검 두께',swordOffset:'검 거리',
-  spinDeg:'회전 속도 °/s',spinSlowDeg:'느린 회전 °/s',spinFastDeg:'빠른 회전 °/s',spinDashDeg:'돌진 회전 °/s',
+  spinDeg:'회전 속도 °/s',spinSlowDeg:'느린 회전 °/s',spinFastDeg:'빠른 회전 °/s',
   slowMs:'느린 회전 ms',fastMs:'빠른 회전 ms',
   thrustLength:'찌르기 길이',thrustWidth:'찌르기 폭',thrustDamage:'찌르기 피해',thrustRange:'찌르기 거리',
   slamReach:'내려찍기 사거리',slamFanDeg:'내려찍기 각도°',slamDamage:'내려찍기 피해',
@@ -90,7 +90,7 @@ const TUNE_LABELS={
   dashLength:'돌진 길이',dashWidth:'돌진 폭',dashSpeed:'돌진 속도',dashMs:'돌진 ms',dashDamage:'돌진 피해',
   waveSpeed:'검기 속도',waveDamage:'검기 피해',waveReturnMs:'검기 회수 ms',waveTaken:'검기 중 받는 피해×',
   spinR:'회전 베기 반경',spinDamage:'회전 베기 피해',
-  rushRange:'추격 시작 거리',rushSpeed:'추격 속도',rushCooldown:'추격 쿨 ms',
+  dashThrough:'조준 지점 이후 돌진 거리',dashKnockback:'돌진 넉백 속도',
   regrowMs:'풍선 재생성 ms',range:'공격 거리',keep:'유지 거리',turn:'선회 rad/s',windup:'예고 ms',windupMs:'돌진 준비 ms',dashWindup:'돌진 준비 ms',active:'공격 ms',recover:'후딜 ms',recoverMs:'회복 ms',staggerRecoverMs:'경직 회복 ms',unarmedMs:'창 없는 시간 ms',cooldown:'재사용 ms',
   maskDashWarnMs:'분신 돌진 예고 ms',maskDashMs:'분신 돌진 ms',maskDashEveryMs:'분신 돌진 주기 ms',
   length:'공격 길이',spreadDeg:'공격 각도°',damage:'피해',r:'반경',speed:'투사체 속도',lifeMs:'투사체 ms',

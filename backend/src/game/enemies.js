@@ -355,7 +355,7 @@ function healFactor(player,mod) {
 // AI bookkeeping the client never reads (timers, internal targets, movement
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
-const SERVER_ONLY=new Set(['waveCast','thrustStart','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+const SERVER_ONLY=new Set(['waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'staggerUntil','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
@@ -1187,7 +1187,7 @@ class EnemyArena {
   cancelDash(e,now) {
     if (!DASH_PHASES.has(e.phase)&&!(e.type==='centipede'&&e.phase==='run')) return;
     e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;e.passThrough=false;e.invulnUntil=0;
-    e.chargeElapsed=null;e.dashSweeping=false;e.rushLeft=0;
+    e.chargeElapsed=null;e.dashSweeping=false;
     e.phase='recover';e.phaseUntil=now+500;
   }
   markRevenge(playerId,sourceId,now) {
@@ -1810,6 +1810,7 @@ class EnemyArena {
         }else e.recoveringMovement=false;
       }
       if(e.phase==='hunt'&&e.basicSwordRecoilUntil>now){e.vx=0;e.vy=0;}
+      const saintDash=e.type==='swordsaint'&&e.phase==='dash'&&(e.vx||e.vy)?{x:e.x,y:e.y}:null;
       const pushX=e.pushVx||0,pushY=e.pushVy||0,decay=Math.exp(-PUSH_DRAG*dt);
       e.pushVx=pushX*decay;e.pushVy=pushY*decay;
       // Integrate the decaying impulse over the whole tick; keep the velocity
@@ -1852,6 +1853,19 @@ class EnemyArena {
           }
         }
         this.clampBossEnemy(e,bossArena,previous);
+      }
+      if(saintDash&&(e.x!==saintDash.x||e.y!==saintDash.y)){
+        const tuning=bestiary.THEME_TUNING.swordsaint;
+        for(const target of players){
+          const id=String(target._id);
+          if(e.saintDashHits.has(id)||target.skillState?.ghost||now<(target.invulnerableUntil||0)||now<(this.invulnerableUntil.get(id)||0))continue;
+          const box=playerHurtbox(target.x,target.y,target.r||25);
+          if(firstCircleBoxHit(saintDash.x,saintDash.y,e.x,e.y,e.r,box)===null)continue;
+          e.saintDashHits.add(id);
+          damage.push({id,amount:this.outgoing(e,tuning.dashDamage*(e.power||1),now),source:'swordsaint:dash'});
+          this.playerCorrections.push({id,src:`${e.id}:dash`,dx:0,dy:0,dvx:e.aimX*tuning.dashKnockback,dvy:e.aimY*tuning.dashKnockback});
+          this.markRevenge(id,e.id,now);
+        }
       }
     });
     const parts=this.enemies.filter(e=>e.hp>0&&e.parentId);
@@ -3518,7 +3532,6 @@ class EnemyArena {
         const t=Math.max(0,Math.min(1,(now-e.slamStart)/(e.phaseUntil-e.slamStart)));
         row.slamArc=wire(Math.sin(t*Math.PI));
       } else if (e.phase==='reverseStrike') row.saintAttackAt=e.phaseUntil-300;
-      else if (e.phase==='dash') row.saintAttackAt=e.phaseUntil-bestiary.THEME_TUNING.swordsaint.dashMs;
       else if (e.phase==='recover'&&e.pattern===1&&now-e.thrustStart<230) row.saintAttackAt=e.thrustStart;
     }
     if (e.type==='shroom'&&e.tpAt&&now-e.tpAt<450) {
