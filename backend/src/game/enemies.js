@@ -7,7 +7,7 @@ const geometry=require('../../../frontend/src/hazardGeometry');
 const {arenaExtents,clampArenaPoint,limitArenaVelocity,firstCircleHit,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
 const {bossArenaProfile}=require('./bossArenas');
 const {orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword}=require('../../../frontend/src/enemyWeaponGeometry');
-const {preparePlayerAttackWeapon,playerWeaponTouches}=require('../../../frontend/src/playerWeaponGeometry');
+const {preparePlayerAttackWeapon,playerWeaponTouches,playerWeaponContact}=require('../../../frontend/src/playerWeaponGeometry');
 const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
 const REHIT_MS=900;
@@ -2582,7 +2582,7 @@ class EnemyArena {
     const alive=new Set(this.enemies.map(e=>e.id));
     for (const key of state.touching.keys()) if (!alive.has(key.split('|')[1])||((key.includes('|thrust:')||key.includes('|dash:'))&&now-state.touching.get(key)>1000)) state.touching.delete(key);
     const turretStates=state.turretStates||(state.turretStates=new Map());
-    const strikeOnce=(e,pose,blade,part,weapon,localY)=>{
+    const strikeOnce=(e,pose,blade,part,weapon,localY,bladeContact)=>{
       const source=/^turret-\d+/.exec(blade);
       const ownerState=this.combatState(id,player.lv);
       const state=source?this.combatState(source[0],player.lv,turretStates):ownerState;
@@ -2769,6 +2769,7 @@ class EnemyArena {
       const basicSword=blade==='main'&&!skill.giant&&!skill.whirl&&!skill.thrust&&!skill.dash;
       const flags=main?{}:{blade};if (crit) flags.crit=true;if (superHit) flags.superCrit=true;
       if(basicSword)flags.saberImpact=true;
+      if(bladeContact)flags.bladeContact=bladeContact;
       const swordBonus=sword&&mod.own.heavySwing?V.heavySwing.damage:0;
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,thrustToken:pose.thrustToken,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
@@ -2923,12 +2924,12 @@ class EnemyArena {
       }
       if (solid&&mod.own.recoilSpin&&e.hp>0&&pushed) this.recoilSpin(ownerState,now);
     };
-    const strike=(e,pose,blade,weapon,localY)=>{
+    const strike=(e,pose,blade,weapon,localY,bladeContact)=>{
       const local=blade.split('/').pop();
       const metronome=mod.own.metronomeBlade&&blade==='main';
-      if ((!mod.own.quantumStrike&&!metronome)||orbIndex(blade)>=0||local.startsWith('sk-heart-')) return strikeOnce(e,pose,blade,1,weapon,localY);
+      if ((!mod.own.quantumStrike&&!metronome)||orbIndex(blade)>=0||local.startsWith('sk-heart-')) return strikeOnce(e,pose,blade,1,weapon,localY,bladeContact);
       const part=(mod.own.quantumStrike?V.quantumStrike.power:1)*(metronome?V.metronomeBlade.power:1);
-      strikeOnce(e,pose,blade,part,weapon,localY);
+      strikeOnce(e,pose,blade,part,weapon,localY,bladeContact);
       strikeOnce(e,pose,blade,part,weapon,localY);
     };
     // Fallback for poses without a view time (Lab, older clients).
@@ -3016,7 +3017,7 @@ class EnemyArena {
           continue;
         }
         if(signature&&state.touching.has(key))continue;
-        let touching=state.touching.has(key),pose=null,strikeWeapon,strikeY,lastHitY;
+        let touching=state.touching.has(key),strikeIndex=-1,strikeY,lastHitY,lastHit,contactTarget;
         if (histNear) {histProbe.x=h.x;histProbe.y=h.y;histProbe.r=er;}
         for (let i=0;i<poses.length;i++) {
           const q=poses[i];
@@ -3028,17 +3029,33 @@ class EnemyArena {
             !Number.isFinite(q.vt)&&histNear&&playerBladeHits(weapon,histProbe,path)?histProbe:null;
           if (hit) {
             lastHitY=weapon.s*(hit.x-weapon.x)+weapon.c*(hit.y-weapon.y);
-            if (!touching&&!pose) {pose=q;strikeWeapon=weapon;strikeY=lastHitY;}
+            lastHit=hit;
+            if (!touching&&strikeIndex<0) {
+              strikeIndex=i;strikeY=lastHitY;
+              if(blade==='main')contactTarget={x:hit.x,y:hit.y,r:hit.r};
+            }
           }
           touching=!!hit;
         }
-        if(signature){if(pose)state.touching.set(key,now);}
+        if(signature){if(strikeIndex>=0)state.touching.set(key,now);}
         else if (!touching) state.touching.delete(key);
-        else if (pose||!state.touching.has(key)) state.touching.set(key,now);
+        else if (strikeIndex>=0||!state.touching.has(key)) state.touching.set(key,now);
         else if (now-state.touching.get(key)>=(this.batch19Rehit(blade,mod,poses)||this.batch20Rehit(blade,mod,poses)||this.batch31Rehit(blade,mod,poses)||(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?V.chainsawMode.rehitMs:REHIT_MS))) {
-          pose=poses[poses.length-1];strikeWeapon=weapons[weapons.length-1];strikeY=lastHitY;state.touching.set(key,now);
+          strikeIndex=poses.length-1;strikeY=lastHitY;contactTarget=blade==='main'?lastHit:null;state.touching.set(key,now);
         }
-        if (pose) {strike(e,pose,blade,strikeWeapon,strikeY);if (orb>=0) {popped=true;break;}}
+        if (strikeIndex>=0) {
+          const pose=poses[strikeIndex],weapon=weapons[strikeIndex];
+          const contact=contactTarget&&playerWeaponContact(weapon,contactTarget);
+          if(contact){
+            const before=poses[Math.max(0,strikeIndex-1)].sw_angle,after=poses[Math.min(strikeIndex+1,poses.length-1)].sw_angle;
+            const thrusting=pose.thrustPhase||pose.skillState?.thrust;
+            const direction=thrusting?-Math.PI/2:Math.sin(after-before)<0?0:Math.PI;
+            contact.angle=wire(-pose.sw_angle+direction);
+            contact.x=wire(contact.x);contact.y=wire(contact.y);
+          }
+          strike(e,pose,blade,weapon,strikeY,contact);
+          if (orb>=0) {popped=true;break;}
+        }
       }
       if (popped) {this.popOrb(state,orbs,orb,now);continue;}
       if (mod.own.eraserSword&&orb<0&&blade!=='sk-bodyBlade-0') this.erase(player,state,poses,weapons,now);

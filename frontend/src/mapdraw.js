@@ -3465,6 +3465,45 @@ function nameplate(ctx, p, own, x, y) {
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
 }
 const EXHAUST_FX_MS=700;
+function drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced){
+  const contact=fx.bladeContact;
+  if(fx.contactX==null){
+    const target=renderEnemyById.get(fx.targetId);
+    fx.contactX=(target?.x??fx.x)+contact.x;
+    fx.contactY=(target?.y??fx.y)+contact.y;
+  }
+  const age=elapsed/150;
+  const scale=fx.superCrit?1.4:fx.crit?1.2:1;
+  ctx.save();
+  ctx.translate(width/2+fx.contactX-camera.x,height/2+fx.contactY-camera.y);
+  ctx.rotate(contact.angle);
+  ctx.scale(scale,scale);
+  if(reduced||elapsed<60){
+    ctx.globalAlpha=reduced?1-age:1-elapsed/60;
+    ctx.fillStyle='#fafafa';
+    ctx.beginPath();
+    ctx.moveTo(-15,0);ctx.lineTo(-3,-2);ctx.lineTo(0,-7);ctx.lineTo(3,-2);
+    ctx.lineTo(15,0);ctx.lineTo(3,2);ctx.lineTo(0,7);ctx.lineTo(-3,2);
+    ctx.closePath();ctx.fill();
+  }
+  if(!reduced){
+    const spread=1-(1-age)**2;
+    const count=fx.type==='shield'?3:5;
+    ctx.globalAlpha=(1-age)**2;
+    for(let i=0;i<count;i++){
+      const heading=(i-(count-1)/2)*.43+Math.sin(fx.seed+i*5)*.14;
+      const distance=5+(23+i%3*7)*spread;
+      const size=(i%2?3:4)*(1-age*.55);
+      ctx.save();
+      ctx.translate(distance*Math.cos(heading),distance*Math.sin(heading));
+      ctx.rotate(heading+i*.7+age);
+      ctx.fillStyle=i%2?'#a7a7a7':'#ededed';
+      ctx.fillRect(-size,-size/2,size*2,size);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
 function feedback(ctx,camera,width,height,time,reduced){
   effects=effects.filter(fx=>time-fx.born<(fx.type==='levelUp'?LEVEL_UP_DURATION:1000));
   effects.forEach(fx=>{
@@ -3493,30 +3532,11 @@ function feedback(ctx,camera,width,height,time,reduced){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
     }
-    if(fx.saberImpact&&(fx.type==='impact'||fx.type==='kill')&&elapsed<120){
-      const target=renderEnemyById.get(fx.targetId);
-      const edge=Math.min(30,(target?.r??24)*.7);
-      const hitX=width/2+(target?.x??fx.x)-camera.x-edge*fx.nx;
-      const hitY=height/2+(target?.y??fx.y)-camera.y-edge*fx.ny;
-      const age=elapsed/120,travel=reduced?0:age*20;
-      ctx.save();
-      ctx.translate(hitX,hitY);
-      ctx.rotate(Math.atan2(fx.ny,fx.nx));
-      ctx.globalAlpha=1-age;
-      ctx.fillStyle='#f2fcff';
-      ctx.fillRect(-11,-2,22,4);
-      if(!reduced){
-        ctx.strokeStyle='#a7e0ff';
-        ctx.lineWidth=2;
-        ctx.beginPath();
-        ctx.moveTo(2+travel,-6-travel*.5);ctx.lineTo(13+travel,-13-travel*.5);
-        ctx.moveTo(2+travel,6+travel*.5);ctx.lineTo(13+travel,13+travel*.5);
-        ctx.stroke();
-      }
-      ctx.restore();
+    if(fx.bladeContact&&elapsed<150&&(fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0))){
+      drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced);
     }
     if(!reduced){
-      if(['kill','level','shockwave','shield'].includes(fx.type)){
+      if(['kill','level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&(fx.type==='kill'||fx.type==='shield'))){
         const duration=fx.type==='shockwave'?450:650;
         if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?110:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
       }

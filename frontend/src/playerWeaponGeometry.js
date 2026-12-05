@@ -126,4 +126,22 @@ function playerWeaponTouches(weapon,target) {
   return false;
 }
 
-module.exports={mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,sabreHeightForBladeScale,preparePlayerWeapon,preparePlayerAttackWeapon,playerWeaponTouches};
+function playerWeaponContact(weapon,target) {
+  const {c,s,rects}=weapon;
+  const dx=target.x-weapon.x,dy=target.y-weapon.y;
+  const u=c*dx-s*dy,v=s*dx+c*dy;
+  const radius=target.r??0;
+  let best=radius*radius,contact;
+  for(let i=0;i<rects.length;i+=4){
+    const du=Math.max(rects[i],Math.min(u,rects[i+2]))-u;
+    const dv=Math.max(rects[i+1],Math.min(v,rects[i+3]))-v;
+    const dist=du*du+dv*dv;
+    if(dist>best)continue;
+    best=dist;
+    contact={x:c*du+s*dv,y:-s*du+c*dv};
+    if(dist===0)break;
+  }
+  return contact;
+}
+
+module.exports={mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,sabreHeightForBladeScale,preparePlayerWeapon,preparePlayerAttackWeapon,playerWeaponTouches,playerWeaponContact};
