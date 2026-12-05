@@ -97,7 +97,8 @@ const TUNE_LABELS={
   regrowMs:'풍선 재생성 ms',range:'공격 거리',keep:'유지 거리',turn:'선회 rad/s',windup:'예고 ms',windupMs:'돌진 준비 ms',dashWindup:'돌진 준비 ms',active:'공격 ms',recover:'후딜 ms',recoverMs:'회복 ms',staggerRecoverMs:'경직 회복 ms',unarmedMs:'창 없는 시간 ms',cooldown:'재사용 ms',
   maskDashWarnMs:'분신 돌진 예고 ms',maskDashSpeed:'분신 돌진 속도',maskDashEveryMs:'분신 돌진 주기 ms',
   ringRadius:'대형 반경',minShotRange:'최소 사격 거리',shotRange:'최대 사격 거리',shotSpeed:'투사체 속도',
-  maskSwapFullCooldownMs:'바꿔치기 재사용 ms (체력 50% 초과)',maskSwapCooldownMs:'바꿔치기 재사용 ms (체력 50% 이하)',maskSwapFxMs:'바꿔치기 연출 ms',
+  maskSwapMinMs:'바꿔치기 최소 간격 ms',maskSwapMaxMs:'바꿔치기 최대 간격 ms (체력 50% 이상)',
+  maskSwapLowMaxMs:'바꿔치기 최대 간격 ms (체력 50% 미만)',maskSwapFxMs:'바꿔치기 연출 ms',
   length:'공격 길이',spreadDeg:'공격 각도°',damage:'피해',r:'반경',speed:'투사체 속도',lifeMs:'투사체 ms',
 };
 // Numeric fields of backend VARIANTS (variants.js); unknown keys show their own name.
