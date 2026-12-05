@@ -1067,14 +1067,26 @@ const VARIANT_HEALTH_COLORS={big:'#b8bcc8',swift:'#4fb0f0',frenzy:'#f82898',fire
 const variantHealthColor=e=>VARIANT_HEALTH_COLORS[e?.variant||(e?.big?'big':'')]||VARIANT_HEALTH_COLOR;
 const hasEnemyVariant=e=>Boolean(e.variant||e.big);
 
+const mixHex=(a,b,t)=>{
+  const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
+  const ch=s=>Math.round(((pa>>s)&255)*(1-t)+((pb>>s)&255)*t);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+};
+// Badge tinted after the variant colour instead of a black square, so the icon reads as part of the bar.
+function variantBadge(ctx,cx,cy,r,enemy){
+  const color=variantHealthColor(enemy);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle=mixHex(color,'#071018',.62);ctx.fill();
+  ctx.lineWidth=1.5;ctx.strokeStyle=mixHex(color,'#071018',.15);ctx.stroke();
+}
 function drawVariantHealthMark(ctx,x,y,enemy){
   const key=`variant:${enemy.variant||(enemy.big?'big':'')}`;
   if(sprites[key]?.complete&&sprites[key].naturalWidth){
-    ctx.fillStyle='#071018';ctx.fillRect(x-20,y-10,20,20);
-    sprite(ctx,key,x-20,y-10,20,20);
+    variantBadge(ctx,x-10,y,10.5,enemy);
+    sprite(ctx,key,x-19,y-9,18,18);
     return;
   }
-  ctx.fillStyle='#071018';ctx.fillRect(x-14,y-7,14,14);
+  variantBadge(ctx,x-7,y,7.5,enemy);
   ctx.fillStyle=VARIANT_HEALTH_COLOR;
   ctx.beginPath();
   ctx.moveTo(x-7,y-5);
@@ -1222,6 +1234,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     }
   }
   ctx.shadowBlur=0;
+  if(isVariant)ctx.translate(10,0);
   const health = Math.max(0, Math.min(1, p.hp / p.hpmax));
   ctx.fillStyle = '#061018'; ctx.fillRect(-27, height / 2 + 10, 54, 7);
   // 유리 대포: the locked part of the bar stays hatched and empty.
@@ -2461,13 +2474,14 @@ function bossBar(ctx,size,me,zoom=1,time=0,reduced=true){
   if(x+w>size.width-reserve){const room=size.width-reserve-24;w=Math.max(120,Math.min(w,room));x=24+(room-w)/2;}
   const bossVuln=boss.armor>1||(boss.debuffs?.vulnerable>(map.enemyMotion?.stampAt(time)??(map.serverNow?map.serverNow():Date.now())));
   const isVariant=group.some(hasEnemyVariant);
+  if(isVariant){x+=22;w-=22;}
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
   drawHealthFill(ctx,`boss:${boss.id}`,x,y,w,8,health,maximum,isVariant?variantHealthColor(group.find(hasEnemyVariant)):HEALTH_COLOR,time,reduced,combinedDotDamage(group));
   if(bossVuln)drawVulnerableBar(ctx,x,y,w,8,time,reduced);
-  if(isVariant)drawVariantHealthMark(ctx,x,y+4,group.find(hasEnemyVariant));
+  if(isVariant)drawVariantHealthMark(ctx,x-6,y+4,group.find(hasEnemyVariant));
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f3e2c8';ctx.shadowColor='#050b10';ctx.shadowBlur=4;
-  ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,x+w/2,y-8);
+  ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,x+w/2-(isVariant?11:0),y-8);
   if(me&&me.pos){
     const dx=(boss.x-me.pos.x)*zoom,dy=(boss.y-me.pos.y)*zoom;
     const sx=size.width/2+dx,sy=size.height/2+dy,pad=38;
@@ -3406,10 +3420,11 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     const w=e.tier==='elite'?72:48;
     const hpOwner=e.maskRole==='decoy'?renderEnemies.find(o=>o.id===e.maskLinkId)||e:e;
     const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
-    ctx.fillStyle = '#071018'; ctx.fillRect(-w/2,barY,w,5);
-    drawHealthFill(ctx,e.id,-w/2,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
-    if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,-w/2,barY,w,5,time,reduced);
-    if(isVariant)drawVariantHealthMark(ctx,-w/2,barY+2.5,e);
+    const bx=isVariant?11-w/2:-w/2;
+    ctx.fillStyle = '#071018'; ctx.fillRect(bx,barY,w,5);
+    drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
+    if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,bx,barY,w,5,time,reduced);
+    if(isVariant)drawVariantHealthMark(ctx,bx-2,barY+2.5,e);
     if(e.type==='egg'&&e.hatchLeft!=null){
       const ratio=Math.max(0,Math.min(1,1-e.hatchLeft/(e.hatchTotal||2200)));
       ctx.fillStyle='#071018';ctx.fillRect(-w/2,barY+7,w,4);
