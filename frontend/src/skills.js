@@ -1055,6 +1055,9 @@ function houndTwinPose(player,s,now,dt,restAngle) {
     if (elapsed<v.swingMs+v.recoveryMs) {
       const t=Math.max(0,Math.min(1,elapsed/v.swingMs));
       const active=elapsed>=0&&elapsed<=v.swingMs;
+      const advance=v.swingAdvance*t*t*(3-2*t),sway=v.swingSway*Math.sin(Math.PI*t)*Math.sign(a.arc);
+      h.x=a.x+a.dir.x*advance-a.dir.y*sway;
+      h.y=a.y+a.dir.y*advance+a.dir.x*sway;
       h.angle=elapsed<0?a.from+wrapAngle(a.start-a.from)*age/v.windupMs:a.start+a.arc*t;
       return {x:h.x,y:h.y,sw_angle:h.angle,sw_r:hilt-r,houndPhase:active?'swing':'ready',visualOnly:!active,
         ...(active?{houndSwing:a.token,skillState:player.combatState}:{})};
@@ -1073,7 +1076,7 @@ function houndTwinPose(player,s,now,dt,restAngle) {
     if (!foe) {s.hound=null;return null;}
     h.x=goal.x;h.y=goal.y;
     const token=s.houndSwing=(s.houndSwing||0)+1,side=token%2?1:-1;
-    h.attack={at:now,from:h.angle,start:aim-v.halfArc*side,arc:2*v.halfArc*side,token};
+    h.attack={at:now,x:h.x,y:h.y,dir:bladeDir(aim),from:h.angle,start:aim-v.halfArc*side,arc:2*v.halfArc*side,token};
   } else {
     h.x+=dx/d*step;h.y+=dy/d*step;
     const heading=Math.atan2(-dx,-dy);
@@ -1318,7 +1321,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
       while (hist.length>1&&hist[1].t<=now-delay) hist.shift();
       angle=hist[0].a;
     }
-    const place=(own.houndTwinBlade&&houndTwinPose(player,s,now,dt,angle))||{sw_angle:angle,sw_r:player.sw_r};
+    const place=(own.houndTwinBlade&&houndTwinPose(player,s,now,dt,angle))||{sw_angle:angle,sw_r:player.sw_r,...(own.houndTwinBlade?{houndPhase:'orbit'}:{})};
     blades.push({blade:'twin',sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower,...place});
   } else s.hound=null;
   free.forEach(b=>blades.push(b));
@@ -1422,7 +1425,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
     }
     for (const blade of copy.blades) if (command||blade.blade==='main') {
       const tw=blade.sw_w*sumSize,th=blade.sw_h*sumSize*rampart;
-      const radius=blade.houndPhase?playerWeaponFrame('sabre',tw,th).hilt-player.r:sumSize>1?bladeOrbit(th):blade.sw_r;
+      const radius=blade.houndPhase&&blade.x!=null?playerWeaponFrame('sabre',tw,th).hilt-player.r:sumSize>1?bladeOrbit(th):blade.sw_r;
       blades.push({...blade,
         blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
         x:blade.x??t.x,y:blade.y??t.y,sw_w:tw,sw_h:th,sw_r:radius,power:blade.power*skillDef('turret').damageScale,

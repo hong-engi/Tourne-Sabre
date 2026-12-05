@@ -866,6 +866,7 @@ function extraBlades(ctx,p,time,reduced){
       continue;
     }
     const orb=b.blade.startsWith('orb');
+    if(b.houndPhase){drawHoundBlade(ctx,p,b,time,reduced);continue;}
     const doll=b.blade.startsWith('sk-heart-');
     if(doll){
       const age=Number.isFinite(b.born)?Math.max(0,time-b.born):400;
@@ -1633,6 +1634,33 @@ function paintWildBoomerang(base,wild){
     ctx.save();ctx.filter='none';WILD_BOOMERANG_MARK[wild](ctx,w,h,radius);ctx.restore();
   };
 }
+function drawHoundBlade(ctx,owner,blade,time,reduced){
+  const {houndPhase,sw_angle,sw_w,sw_h}=blade,radius=owner.r+blade.sw_r;
+  const key=`${owner.id}:${blade.blade}:hound`;
+  const count=reduced?2:7,sin=Math.sin(sw_angle),cos=Math.cos(sw_angle);
+  for(let i=0;i<count;i++){
+    const life=reduced?0:(time/(420+(i%3)*85)+i/count)%1;
+    const along=radius+sw_h*((i+.5)/count-.5);
+    const across=(i%2===0?1:-1)*sw_w*(.17+.33*life)+Math.sin((life+i*.18)*TAU)*9*life;
+    const x=-sin*along+cos*across,y=-cos*along-sin*across-24*life;
+    const size=sw_w*(.24+.3*life),alpha=reduced?.43:.88*Math.sin(Math.PI*life)**.7;
+    const smoke=ctx.createRadialGradient(x,y,0,x,y,size);
+    smoke.addColorStop(0,`rgba(8,8,12,${alpha})`);
+    smoke.addColorStop(.48,`rgba(14,13,18,${alpha*.7})`);
+    smoke.addColorStop(1,'rgba(24,22,28,0)');
+    circle(ctx,x,y,size,smoke);
+  }
+  ctx.save();
+  ctx.filter='grayscale(1) brightness(.55) contrast(1.22)';
+  if(houndPhase==='swing'||houndPhase==='orbit'){
+    trailed(ctx,key,sw_angle,radius,sw_w,sw_h,time,reduced,{length:90,alpha:.28},paintSabre);
+  }else{
+    trails.delete(key);
+    ctx.rotate(-sw_angle);
+    paintSabre(ctx,sw_w,sw_h,radius);
+  }
+  ctx.restore();
+}
 // Blades that stand apart from the player: mirror clones, turrets, the
 // boomerang. `origin` is the world point at the centre of the view.
 function drawDetachedBlades(ctx,me,origin,size,time,reduced){
@@ -1642,18 +1670,7 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
     ctx.save();ctx.translate(x,y);
     if(c.houndPhase){
-      const radius=me.r+c.sw_r,key=`${me.id}:${c.blade}:hound`;
-      ctx.shadowColor='#a6edff';ctx.shadowBlur=reduced?0:8;
-      if(c.houndPhase==='swing')trailed(ctx,key,c.sw_angle,radius,c.sw_w,c.sw_h,time,reduced,{length:105,alpha:.34},paintSabre);
-      else {
-        trails.delete(key);
-        ctx.rotate(-c.sw_angle);
-        if(c.houndPhase==='flight'&&!reduced){
-          ctx.strokeStyle='rgba(166,237,255,.65)';ctx.lineWidth=2;
-          ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(0,28);ctx.stroke();
-        }
-        paintSabre(ctx,c.sw_w,c.sw_h,radius);
-      }
+      drawHoundBlade(ctx,me,c,time,reduced);
       ctx.restore();continue;
     }
     if(kind==='clone'){
