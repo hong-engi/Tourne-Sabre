@@ -628,6 +628,11 @@ class EnemyArena {
       const a=h.angle-h.spread/2+h.spread*(h.sweepReverse?1-f:f);
       h={...h,angle:a,spread:34*Math.PI/180};
     }
+    if (h.kind==='circle'&&h.growMs>0) {
+      const r=geometry.circleRadius(h,now-h.armAt);
+      if (r<=0) return false;
+      h={...h,r};
+    }
     const radius=h.kind==='ring'?geometry.ringRadius(h,now-h.armAt,h.until-h.armAt):0;
     return box?geometry.hazardTouchesBox(h,box,radius):geometry.hazardTouches(h,x,y,r,radius);
   }
@@ -3662,7 +3667,7 @@ class EnemyArena {
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
         from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,vfx:h.vfx,
-        harmful:h.damage>0||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
+        harmful:h.damage>0||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threatPreview(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       tamedVariants:this.tamedVariantRows(now),

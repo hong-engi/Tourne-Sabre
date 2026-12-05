@@ -17,7 +17,7 @@ const VARIANTS={
   frost:  {chance:.02,hp:1.4,xp:1.8,slowFactor:.65,slowMs:1500,trailEvery:220,trailR:30,trailMs:2600,trailSlow:.6},
   // puffEvery: while alive it also drops a small poison cloud (puffR) this often.
   // flaskMs: on death a poison flask arcs up and shatters; the cloud arms only then.
-  toxic:  {chance:.02,hp:1.2,xp:1.8,cloudDelay:1200,flaskMs:1800,cloudR:140,cloudMs:3000,tick:2,puffEvery:3500,puffDelay:500,puffR:60,puffMs:2500},
+  toxic:  {chance:.02,hp:1.2,xp:1.8,cloudDelay:1200,flaskMs:1800,cloudGrowMs:650,cloudR:140,cloudMs:3000,tick:2,puffEvery:3500,puffDelay:500,puffR:60,puffMs:2500},
   // Splits into minChildren..maxChildren (random) small copies fanned out away from the player.
   split:  {chance:.02,hp:1.3,xp:1,minChildren:2,maxChildren:4,childR:.7,childHp:.35,childXp:.35,spread:26,escapeSpeed:360,invulnMs:450},
   shadow: {chance:.02,hp:1.2,xp:1.8,every:4000,hideMs:1200,hideSpeed:1.5},
@@ -244,7 +244,7 @@ const methods={
   variantKilled(e,now){
     const v=VARIANTS[e.variant];
     if (e.variant==='toxic') {
-      this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,armAt:now+v.flaskMs,until:now+v.flaskMs+v.cloudMs,
+      this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,growMs:v.cloudGrowMs,armAt:now+v.flaskMs,until:now+v.flaskMs+v.cloudMs,
         damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true,flask:true});
     } else if (e.variant==='split'&&!e.splitChild) {
       const who=(this.lastPlayers||[])[0]||null;

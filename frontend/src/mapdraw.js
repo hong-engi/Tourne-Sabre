@@ -165,7 +165,7 @@ function drawGravityField(ctx,p,x,y,time,reduced){
   ctx.restore();
 }
 const {separateBodies,hasIntangibleBody}=require('./bodyPhysics');
-const {ringRadius}=require('./hazardGeometry');
+const {circleRadius,ringRadius}=require('./hazardGeometry');
 const {drawBossArena}=require('./arenaArt');
 const {drawFieldTerrain}=require('./terrainArt');
 const {worldLimit}=require('./gameRules');
@@ -2103,6 +2103,11 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     const saintSlam=h.style==='saintSlam';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
+    if(warning&&h.flask){
+      const progress=Math.max(0,1-h.armIn/Math.max(1,h.total||h.armIn));
+      drawPoisonFlask(ctx,progress,reduced);
+      ctx.restore();continue;
+    }
     if(h.fx==='pendulumAxe'){
       if(warning){
         hazardShape(ctx,h,radius);ctx.setLineDash([7,7]);ctx.strokeStyle=element?`rgb(${element})`:'#ffac86';
@@ -2204,24 +2209,25 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
           circle(ctx,bx,by,8*bScale,'#3a3230','#ff9a5a',2);
           circle(ctx,bx+3*bScale,by-6*bScale,3*bScale,'#fff2a6');
         }
-        // 역병 death: the poison flask is flung straight up and falls back onto the spot.
-        if(h.flask)drawPoisonFlask(ctx,k,reduced);
       }
     }else if(h.style==='poison'&&h.kind==='circle'){
       const fade=Math.min(1,Math.max(0,h.left/900));
       if(h.flask&&!reduced&&h.armIn>-260)drawPoisonFlaskBurst(ctx,Math.min(1,-h.armIn/260),h.r);
-      const grad=ctx.createRadialGradient(0,0,h.r*.15,0,0,h.r);
+      const cloudRadius=circleRadius(h,-h.armIn);
+      if(cloudRadius<=0){ctx.restore();continue;}
+      const scale=cloudRadius/h.r;
+      const grad=ctx.createRadialGradient(0,0,cloudRadius*.15,0,0,cloudRadius);
       grad.addColorStop(0,`rgba(150,85,200,${.26*fade})`);
       grad.addColorStop(.75,`rgba(170,110,210,${.18*fade})`);
       grad.addColorStop(1,`rgba(170,110,210,${.04*fade})`);
-      circle(ctx,0,0,h.r,grad,`rgba(195,135,235,${.5*fade})`,1.6);
+      circle(ctx,0,0,cloudRadius,grad,`rgba(195,135,235,${.5*fade})`,1.6);
       {
         const seed=Math.abs(Math.round(h.x*13+h.y*7))%100;
         for(let i=0;i<(reduced?2:6);i++){
           const cycle=reduced?.4:((time/900+seed*.1+i*.19)%1);
-          const a=seed+i*1.05,d=h.r*(.2+(i%3)*.24);
-          const bx=Math.cos(a)*d,by=Math.sin(a)*d-cycle*10;
-          paintProcessedEffect(ctx,'poisonBubble',bx,by,16,cycle*400,{reduced,alpha:fade*.8});
+          const a=seed+i*1.05,d=cloudRadius*(.2+(i%3)*.24);
+          const bx=Math.cos(a)*d,by=Math.sin(a)*d-cycle*10*scale;
+          paintProcessedEffect(ctx,'poisonBubble',bx,by,16*scale,cycle*400,{reduced,alpha:fade*.8});
         }
       }
     }else if(h.style==='frost'&&h.kind==='circle'){

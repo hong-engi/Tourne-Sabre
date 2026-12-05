@@ -9,6 +9,10 @@ function ringRadius(h,elapsed,duration){
   var t=Math.max(0,Math.min(1,elapsed/Math.max(1,duration)));
   return h.from+(h.to-h.from)*t;
 }
+function circleRadius(h,elapsed){
+  if (!(h.growMs>0)) return h.r;
+  return h.r*Math.max(0,Math.min(1,elapsed/h.growMs));
+}
 // Does a circle (x, y, r) overlap hazard h? For rings pass the ring radius.
 function hazardTouches(h,x,y,r,radius){
   var dx=x-h.x,dy=y-h.y;
@@ -95,4 +99,4 @@ function hazardForces(list,x,y,r){
   }
   return {slow:slow,px:px+pushX,py:py+pushY};
 }
-module.exports={angleDiff:angleDiff,ringRadius:ringRadius,hazardTouches:hazardTouches,hazardTouchesBox:hazardTouchesBox,hazardForces:hazardForces,dashPathHitbox:dashPathHitbox,dashPathTouches:dashPathTouches};
+module.exports={angleDiff:angleDiff,ringRadius:ringRadius,circleRadius:circleRadius,hazardTouches:hazardTouches,hazardTouchesBox:hazardTouchesBox,hazardForces:hazardForces,dashPathHitbox:dashPathHitbox,dashPathTouches:dashPathTouches};
