@@ -277,7 +277,17 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(tutorial()).toHaveTextContent('찌르기가 자동으로 발동해');
   showRun({tutorialPhase: 'pickup', tutorialCast: 1});
   expect(tutorial()).toHaveTextContent('적이 떨어뜨린 경험치 조각에 다가가');
+  const experienceBar = screen.getByRole('progressbar', {name: 'Experience'});
+  expect(experienceBar.closest('main')).not.toHaveClass('tutorial-experience-active');
+  showRun({tutorialPhase: 'pickup', tutorialCast: 1, tutorialConfirm: true, tutorialResult: '경험치 조각을 주웠어요!'});
+  expect(experienceBar.closest('main')).toHaveClass('tutorial-experience-active');
+  expect(tutorial()).toHaveTextContent('바가 가득 차면 레벨이 오르고 증강을 고를 수 있어요.');
+  fireEvent.keyDown(window, {key: 'Enter', code: 'Enter'});
+  expect(confirmTutorial).toHaveBeenCalledTimes(3);
   showRun({tutorialPhase: 'level', tutorialCast: 1});
+  fireEvent.keyDown(window, {key: 'Enter', code: 'Enter'});
+  expect(confirmTutorial).toHaveBeenCalledTimes(3);
+  expect(experienceBar.closest('main')).not.toHaveClass('tutorial-experience-active');
   expect(tutorial()).toHaveTextContent('2레벨에 도달할 때까지');
   showRun({lv: 2, xp: xpForLevel(2), augmentMenuOpen: true,
     augmentOffer: {tutorial: true, tier: 'silver', options: ['cyclone'], acquisitions: {cyclone: 'reverse'}}});

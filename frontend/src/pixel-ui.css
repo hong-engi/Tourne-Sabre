@@ -198,6 +198,7 @@ h1 em { font-style: normal; }
 }
 .run-tutorial-confirm:hover { background: #315563; }
 .run-tutorial-confirm:focus-visible { outline: 2px solid #f4dc9b; outline-offset: 2px; }
+.run-tutorial-confirm kbd { margin-inline-start: 8px; font: inherit; color: #f4dc9b; }
 .tutorial-typed-char, .tutorial-typed-end {
   animation: tutorial-type-in 1ms step-end var(--tutorial-typing-delay) both;
 }
@@ -226,6 +227,10 @@ h1 em { font-style: normal; }
   width: min(420px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
   pointer-events: none;
 }
+.tutorial-experience-shade { position: absolute; inset: 0; z-index: 16; background: rgb(0 0 0 / 60%); }
+.tutorial-experience-active.touch-ui .experience-dock { z-index: auto; }
+.tutorial-experience-active .experience-track { z-index: 17; outline: 2px solid #ffe091; outline-offset: var(--px); }
+.tutorial-experience-active .run-tutorial-in-arena { z-index: 18; }
 .tutorial-guide { width: min(100%, 760px); margin: 12px auto; }
 .touch-ui .tutorial-complete-actions button { min-height: 44px; }
 .touch-ui .run-tutorial-in-arena {

@@ -159,11 +159,23 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
 
   const speechKey = `${step}:${index}:${pickerStage || ''}`;
 
+  useEffect(() => {
+    if (inPicker || !confirmPending || !onConfirm) return;
+    const confirmOnEnter = event => {
+      if (event.key !== 'Enter' || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (!event.repeat) onConfirm();
+    };
+    window.addEventListener('keydown', confirmOnEnter);
+    return () => window.removeEventListener('keydown', confirmOnEnter);
+  }, [inPicker, confirmPending, onConfirm]);
+
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
     <TutorialSpeech key={speechKey} speechKey={speechKey} title={title}
       typing={inPicker && index < 4} highlight={inPicker && index <= 1}>
       {!inPicker && result && <p>{result}</p>}
+      {step === 'pickup' && confirmPending && <p>조각을 모으면 <strong>경험치 바</strong>가 차요. 바가 가득 차면 레벨이 오르고 증강을 고를 수 있어요.</p>}
       {!inPicker && phaseCopy[step] && !result && <p>{phaseCopy[step]}</p>}
       {!inPicker && step === 'practice' && !demonstrated && <p>{practice[index - 1]}</p>}
       {!inPicker && step === 'practice' && demonstrated && <p><DescriptionText text={def.description}/></p>}
@@ -190,6 +202,8 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
       </>}
       {inPicker && !inspectingSkill && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
     </TutorialSpeech>
-    {!inPicker && confirmPending && <button type="button" className="run-tutorial-confirm" onClick={onConfirm}>확인</button>}
+    {!inPicker && confirmPending && <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onConfirm}>
+      확인{!touch && <kbd aria-hidden="true">Enter</kbd>}
+    </button>}
   </section>;
 }

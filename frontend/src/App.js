@@ -336,8 +336,10 @@ export default function App() {
         touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={!!autoCast.KeyD}
         requiredPick={hud.augmentOffer?.requiredPick ?? hud.augmentOffer?.options?.[0]}/>
     : null;
+  const arenaTutorial = !tutorialInPicker && !controlsPaused && !augmentOpen ? tutorial : null;
+  const highlightExperience = !!arenaTutorial && tutorialStep === 'pickup' && hud.tutorialConfirm;
 
-  return <main className={`game-shell${touchMode ? ' touch-ui' : ''}`}>
+  return <main className={`game-shell${touchMode ? ' touch-ui' : ''}${highlightExperience ? ' tutorial-experience-active' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       {!settingsOpen && <>
@@ -371,7 +373,8 @@ export default function App() {
     </button>
     </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
 
-    {!tutorialInPicker && !controlsPaused && !augmentOpen && tutorial}
+    {highlightExperience && <div className="tutorial-experience-shade" aria-hidden="true"/>}
+    {arenaTutorial}
 
     {active && transportError && <p className="transport-error" role="alert">로컬 게임 연결 오류: {transportError}</p>}
 
