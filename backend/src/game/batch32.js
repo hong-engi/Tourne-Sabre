@@ -96,8 +96,10 @@ const methods={
     if (!mod.own.piercingExecute) return;
     const chained=!!(flags&&flags.aug==='piercingExecute');
     if (!chained&&!(info&&info.thrust)) return;
-    const v=V.piercingExecute,key=sk.castAt.thrust||0;
-    const st=sk.pierceExec&&sk.pierceExec.key===key?sk.pierceExec:(sk.pierceExec={key,n:0});
+    // Each thrust carries its own token; the cast time can stay stale when a fast execute-refund recast is refused.
+    const v=V.piercingExecute,prev=sk.pierceExec;
+    const key=chained?(prev?prev.key:0):(info.thrustToken??sk.castAt.thrust??0);
+    const st=prev&&prev.key===key?prev:(sk.pierceExec={key,n:0});
     if (st.n>=v.maxChains) return;
     let dx=chained&&Number.isFinite(flags.fromX)?e.x-flags.fromX:(info&&info.nx)||0,dy=chained&&Number.isFinite(flags.fromY)?e.y-flags.fromY:(info&&info.ny)||0;
     const d=Math.hypot(dx,dy);
