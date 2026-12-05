@@ -112,7 +112,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   const reverse = '적에게 다가가 역회전 베기를 발동시켜 보세요.';
   const lessonTitles = ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'];
   const phaseTitles = {
-    intro: '회전하는 검', move: '이동하기', target: '연습용 표적', targetPractice: '표적 맞히기', basic: '기본 공격', thrust: '찌르기 써 보기',
+    intro: '회전하는 검', move: '이동하기', marker: '표식으로 이동하기', target: '연습용 표적', targetPractice: '표적 맞히기', basic: '기본 공격', thrust: '찌르기 써 보기',
     basicKill: '기본 공격으로 첫 처치',
     kill: '첫 처치', pickup: '경험치 줍기', level: '레벨 올리기', reverse: '역회전 베기 써 보기',
     ignite: '점화 써 보기', igniteSpread: '점화 전염 확인', wind: '사방 검풍 확인', carousel: '회전목마 확인',
@@ -121,7 +121,8 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   const levelTarget = levelTargets[Math.max(0, Math.min(levelTargets.length - 1, picks - 1))];
   const phaseCopy = {
     intro: <>캐릭터 주위를 도는 검이 기본 공격이에요. 검이 닿으면 자동으로 타격해요.</>,
-    move: <>{moveText} 초록색 표식까지 가 보세요.</>,
+    move: moveText,
+    marker: <>초록색 표식으로 이동해 보세요.</>,
     target: <>표적에 바짝 다가가 보세요. 검이 돌면서 표적을 맞힐 거예요.</>,
     targetPractice: <>이리저리 움직이면서 표적을 맞춰 보세요!</>,
     basic: <>회전하는 검이 적을 맞히도록 가까이 다가가 보세요.</>,

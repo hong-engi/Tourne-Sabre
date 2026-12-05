@@ -720,11 +720,12 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
 }
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h,0,1,sabreSlices(w,h));
 // The glow is static, so it stays on with reduced motion.
-function currentSabre(p,paint){
-  const color=p.combatState?.bloodFuel?BLOOD_NEON:p.combatState?.ignite?IGNITE_NEON:p.combatState?.aoeStore?AOE_NEON:null;
+function currentSabre(p,paint,highlight=false){
+  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:p.combatState?.ignite?IGNITE_NEON:p.combatState?.aoeStore?AOE_NEON:null;
   if(!color)return paint;
   return (ctx,w,h,radius)=>{
     ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;
+    if(highlight)ctx.filter='brightness(1.25)';
     paint(ctx,w,h,radius);paint(ctx,w,h,radius);ctx.restore();
   };
 }
@@ -815,7 +816,8 @@ function blade(ctx,p,time,reduced,paintOverride){
   const glassCrack=p.combatState?.glassCrack;
   const type=mainWeaponType(p.combatState?.rps,glassCrack!=null);
   const paint=paintOverride||(type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
-  const paintCurrent=currentSabre(p,paint);
+  const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
+  const paintCurrent=currentSabre(p,paint,highlight);
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,reduced,paint,type);

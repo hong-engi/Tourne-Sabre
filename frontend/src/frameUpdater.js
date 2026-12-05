@@ -102,15 +102,18 @@ export function holdTutorialMessage(me,text,nextPhase){
   me.tutorialConfirm={text,nextPhase};
   map.requestSync?.();
 }
-function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,now){
+function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,moving,now){
   if(!me.tutorialPhase||me.tutorialFinished)return;
   const phase=me.tutorialPhase,picks=me.augments.length;
   if(phase==='move'){
-    if(!me.tutorialMarker){
-      const distance=500,r=26;
-      const offset=me.pos.x+distance+r<worldLimit(me.mode)?distance:-distance;
-      me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r};
-    }
+    if(!moving)return;
+    me.tutorialMoveDistance=(me.tutorialMoveDistance||0)+Math.hypot(me.pos.x-previousPosition.x,me.pos.y-previousPosition.y);
+    if(me.tutorialMoveDistance<200)return;
+    const distance=500,r=26;
+    const offset=me.pos.x+distance+r<worldLimit(me.mode)?distance:-distance;
+    me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r};
+    me.tutorialPhase='marker';
+  }else if(phase==='marker'){
     const marker=me.tutorialMarker;
     if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r){
       me.tutorialMarker=null;
@@ -276,7 +279,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
   const previousAngle=me.sw_angle;
   updateWeapon(me,now,dt,sNow);
-  updateTutorialActions(me,previousAngle,prevBlades,previousPosition,now);
+  updateTutorialActions(me,previousAngle,prevBlades,previousPosition,length>0,now);
   holdInBossRing(me,map.bossRing);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   if(me.tutorialConfirm){map.sync(me,now);return;}

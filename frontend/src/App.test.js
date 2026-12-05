@@ -215,7 +215,11 @@ test('first entry teaches scripted picks and completes after the level-five demo
   await enterArena();
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
-  expect(tutorial()).toHaveTextContent('초록색 표식까지 가 보세요.');
+  expect(tutorial()).toHaveTextContent('방향키로 이동하세요.');
+  expect(tutorial()).not.toHaveTextContent('초록색 표식');
+  act(() => global.mockHudStatus({tutorialPhase: 'marker'}));
+  expect(tutorial()).toHaveTextContent('초록색 표식으로 이동해 보세요.');
+  expect(tutorial()).not.toHaveTextContent('방향키로 이동하세요.');
   act(() => global.mockHudStatus({tutorialPhase: 'intro', tutorialConfirm: true}));
   expect(tutorial()).toHaveTextContent('주위를 도는 검이 기본 공격이에요.');
   fireEvent.click(screen.getByRole('button', {name: '확인'}));
