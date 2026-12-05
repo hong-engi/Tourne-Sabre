@@ -97,7 +97,7 @@ const SPECS={
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
   'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil',
-  'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapAt','maskSwapUntil'];
+  'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil'];
 const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
@@ -250,11 +250,16 @@ function maskShoot(A,e,c,source){
 }
 
 function tryMaskSwap(A,e,now){
-  if (e.hp<=0||e.hp>=e.hpmax*.5||e.maskSwapAt>now) return;
+  if (e.hp<=0) return;
+  const T=THEME_TUNING.masker,lowHp=e.hp<=e.hpmax*.5;
+  const cooldown=lowHp?T.maskSwapCooldownMs:T.maskSwapFullCooldownMs;
+  if (!lowHp) e.maskSwapLowHp=false;
+  e.maskSwapSince??=now;
+  if (!(lowHp&&!e.maskSwapLowHp)&&now-e.maskSwapSince<cooldown) return;
   const decoys=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.maskDecoy);
   if (!decoys.length) return;
   const partner=decoys[Math.floor(A.random()*decoys.length)];
-  const T=THEME_TUNING.masker,slot=partner.maskSlot;
+  const slot=partner.maskSlot;
   const oldX=e.x,oldY=e.y;
   const moveTo=(actor,x,y)=>{
     const edge=edgeOf(A,actor.r);
@@ -274,7 +279,8 @@ function tryMaskSwap(A,e,now){
   e.maskRingA+=slot*TAU/3;
   for (const decoy of decoys) decoy.maskSlot=((decoy===partner?0:decoy.maskSlot)-slot+3)%3;
   e.maskDashTargets=[];e.maskDashWarnUntil=0;e.maskDashUntil=0;
-  e.maskSwapAt=now+T.maskSwapCooldownMs;
+  e.maskSwapSince=now;
+  e.maskSwapLowHp=lowHp;
 }
 
 const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_MS=800,FORGE_SPARK_MS=1600,FORGE_SLAG_SPEED=300,FORGE_SLAG_MS=2400,
@@ -292,7 +298,7 @@ const THEME_TUNING={
   balloon:{regrowMs:3000},
   charger:{windupMs:400,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
   masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashSpeed:450,maskDashEveryMs:6500,
-    ringRadius:340,minShotRange:240,shotRange:620,shotSpeed:420,maskSwapCooldownMs:8000,maskSwapFxMs:520},
+    ringRadius:340,minShotRange:240,shotRange:620,shotSpeed:420,maskSwapFullCooldownMs:6000,maskSwapCooldownMs:3000,maskSwapFxMs:520},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
   lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
