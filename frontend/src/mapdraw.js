@@ -3505,22 +3505,23 @@ function nameplate(ctx, p, own, x, y) {
 }
 const EXHAUST_FX_MS=700;
 const BLADE_CONTACT_MS=240;
-function drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced){
-  const contact=fx.bladeContact;
+function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground){
+  if(foreground&&!reduced&&elapsed>=90)return;
+  const hurt=fx.type==='hurt',contact=fx.bladeContact;
   if(fx.contactX==null){
-    const target=renderEnemyById.get(fx.targetId);
-    fx.contactX=(target?.x??fx.x)+contact.x;
-    fx.contactY=(target?.y??fx.y)+contact.y;
+    const target=hurt?null:renderEnemyById.get(fx.targetId);
+    fx.contactX=(target?.x??fx.x)+(contact?.x??0);
+    fx.contactY=(target?.y??fx.y)+(contact?.y??0);
   }
   const age=elapsed/BLADE_CONTACT_MS;
-  const scale=fx.superCrit?1.4:fx.crit?1.2:1;
+  const scale=hurt&&foreground ? .7 : fx.superCrit?1.4:fx.crit?1.2:1;
   ctx.save();
   ctx.translate(width/2+fx.contactX-camera.x,height/2+fx.contactY-camera.y);
-  ctx.rotate(contact.angle);
+  if(contact)ctx.rotate(contact.angle);
   ctx.scale(scale,scale);
   ctx.strokeStyle='#343434';
   ctx.lineJoin='round';
-  if(reduced||elapsed<90){
+  if(foreground){
     ctx.globalAlpha=reduced?Math.min(1,(1-age)*2):Math.min(1,(90-elapsed)/50);
     ctx.fillStyle='#fafafa';
     ctx.lineWidth=4;
@@ -3528,14 +3529,17 @@ function drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced){
     ctx.moveTo(-20,0);ctx.lineTo(-4,-3);ctx.lineTo(0,-10);ctx.lineTo(4,-3);
     ctx.lineTo(20,0);ctx.lineTo(4,3);ctx.lineTo(0,10);ctx.lineTo(-4,3);
     ctx.closePath();ctx.stroke();ctx.fill();
+    ctx.restore();
+    return;
   }
   const spread=reduced?.45:1-(1-age)**2;
-  const count=reduced||fx.type==='shield'?3:5;
+  const count=hurt?(reduced?2:4):reduced||fx.type==='shield'?3:5;
   ctx.globalAlpha=Math.min(1,(1-age)*1.6);
   ctx.lineWidth=3;
   for(let i=0;i<count;i++){
-    const heading=(i-(count-1)/2)*(count===3?.72:.47)+Math.sin(fx.seed+i*5)*.12;
-    const distance=17+(36+i%3*8)*spread;
+    const heading=hurt?(i%2)*Math.PI+(i<2?-.32:.36)
+      :(i-(count-1)/2)*(count===3?.72:.47)+Math.sin(fx.seed+i*5)*.12;
+    const distance=hurt?24+32*spread:17+(36+i%3*8)*spread;
     const length=i%2?7:10,halfWidth=i%2?4:5;
     ctx.save();
     ctx.translate(distance*Math.cos(heading),distance*Math.sin(heading));
@@ -3548,6 +3552,15 @@ function drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced){
     ctx.restore();
   }
   ctx.restore();
+}
+function drawHitContacts(ctx,camera,width,height,time,reduced,foreground){
+  for(const fx of effects){
+    const elapsed=Math.max(0,time-fx.born);
+    if(elapsed>=BLADE_CONTACT_MS)continue;
+    if(fx.type==='hurt'||(fx.bladeContact&&(fx.type==='targetHit'||fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0)))){
+      drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground);
+    }
+  }
 }
 function feedback(ctx,camera,width,height,time,reduced){
   effects=effects.filter(fx=>time-fx.born<(fx.type==='levelUp'?LEVEL_UP_DURATION:1000));
@@ -3576,9 +3589,6 @@ function feedback(ctx,camera,width,height,time,reduced){
     if(fx.type==='bleed'&&elapsed<400){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
-    }
-    if(fx.bladeContact&&elapsed<BLADE_CONTACT_MS&&(fx.type==='targetHit'||fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0))){
-      drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced);
     }
     if(fx.type==='kill'&&elapsed<320){
       const progress=elapsed/320;
@@ -3822,6 +3832,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         crystal(ctx, x, y, orb.xp, time, reduced, orb.id, ORB_ART[orb.kind]||'xp-chip', ORB_HEIGHT[orb.kind]||KILL_ORB_HEIGHT);
       }
     });
+    drawHitContacts(ctx,camera,width,height,time,reduced,false);
     const liveIds = new Set();
     renderPlayers.forEach(row => {
       if (row._id === me.id) return;
@@ -3923,6 +3934,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
     }
     else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced);
     feedback(ctx, camera, width, height, time, reduced);
+    drawHitContacts(ctx,camera,width,height,time,reduced,true);
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
   }
 
@@ -4072,6 +4084,8 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   const fieldSlow=player?player.hazardSlow<1:hazardForces((scene.hazards||[]).map(h=>({
     ...h,armIn:h.armIn-(time-at-statusDelay),left:h.left-(time-at-statusDelay),
   })),d.x,d.y,d.r).slow<1;
+  const hitCamera={x:cx,y:cy};
+  drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,false);
   actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow});
   if(showBladeHitboxes)drawPlayerBladeBounds(ctx,hero,dx,dy);
   lastEnemyList=enemies;
@@ -4083,7 +4097,8 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
     drawProjectile(ctx,shot,x,y,isSwordsaintWave(shot)?renderTime:time,fxReduced,false,shotTint(shot,player),showBladeHitboxes);
   }
-  feedback(ctx,{x:cx,y:cy},world.width,world.height,time,fxReduced);
+  feedback(ctx,hitCamera,world.width,world.height,time,fxReduced);
+  drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,true);
   ctx.textAlign='center';
   effects.forEach(fx=>{
     if(fx.type==='levelUp'||!fx.text)return;
