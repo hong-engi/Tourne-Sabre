@@ -25,7 +25,7 @@ const methods={
       const r=Math.round(PLAYER_BASE.swLength*(1+mod.lengthFlat+V.cyclone.lengthBonus)*mod.lengthScale);
       this.addZone(ctx,'cycloneTail',{look:'cycloneTail',shape:'circle',at:'self',r,delay:turnMs*turns,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,pull:v.pull,follow:true,tag:'gale'},{aug:true});
     }
-    if (skill==='boomerang'&&own.returningFlames) {
+    if (skill==='thrust'&&own.returningFlames) {
       const v=V.returningFlames,ph=V.phoenix,base=Math.atan2(ctx.dy,ctx.dx);
       for (const k of [-1,0,1]) {
         const a=base+k*ph.spread*Math.PI/180;

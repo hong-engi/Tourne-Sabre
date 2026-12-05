@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
 const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive}=require('./gameRules');
-const {castBook,castClassic,recallTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
+const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 const {mainWeaponType,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
@@ -632,6 +632,7 @@ function activateSkill(player,code,now) {
   if (id==='turret' && (now<(s.cooldowns.turret||0) || player.noCooldown)) {
     if (leapToTurret(player,now)) return 'turretLeap';
     if (recallTurret(player,now)) return 'turretRecall';
+    if (detonateTurret(player,now)) return 'turretBlast';
     if (!player.noCooldown) return false;
   }
   const dur=durationOf(player,id,now);

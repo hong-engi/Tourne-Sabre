@@ -523,7 +523,7 @@ const methods={
     const at=turnMs*this.reverseTurnCount(own,burst)+v.delayMs,add=o=>this.addZone(ctx,'reverse',o);
     const crit=own.reverseCrit&&!own.steadyDeal;
     const power=rev.damageScale*v.power*(own.merryGoRound?V.merryGoRound.damageScale:1)*(mod.cycloneDamage||1)*(crit?1+V.reverseCrit.critDamage/mod.critDamage:1);
-    const z=add({look:'reverseEcho',shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length)+PLAYER_BASE.r,delay:at,last:500,power,
+    const z=add({look:'reverseEcho',shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length)+PLAYER_BASE.r,delay:at,every:v.spinMs,ticks:v.turns,last:v.spinMs*v.turns+200,power,
       push:rev.knockback*(own.reverseKnockStun?V.reverseKnockStun.knockback:1),tag:'reverseEcho'});
     if (!z) return;
     Object.assign(z,{aug:true,pushOut:true,reverseEcho:true,crit,spinDirection:burst&&burst.spinDirection,bladeAngle:burst&&burst.bladeAngle});
@@ -600,7 +600,7 @@ const methods={
   },
   onTurretRemoved(player,id,sk,mod,t,now){
     if (!t) return;
-    if (mod.own.turretBlast&&!t.blasted) {
+    if (mod.own.turretBlast&&t.detonate&&!t.blasted) {
       t.blasted=true;
       const c=this.ctxAt(player,id,sk,mod,now,t,0,-1);
       this.demoBlast(this.addZone(c,'turret',{look:'turretBlast',shape:'circle',at:'self',r:V.turretBlast.radius,power:V.turretBlast.power,tag:'blast'},{until:now+500}),now);
@@ -767,7 +767,7 @@ const methods={
         add('ghostRampage',{look:'ghostRampage',shape:'circle',at:'self',r:v.radius,every:v.rehitMs,ticks:Math.max(1,Math.ceil(left/v.rehitMs)),last:left,follow:true,power:v.power,tag:'rampage'});
       }
     }
-    if (skill==='boomerang'&&own.phoenix) for (const k of [-1,0,1])
+    if (skill==='thrust'&&own.phoenix) for (const k of [-1,0,1])
       add('phoenix',{look:'phoenix',shape:'line',at:'self',len:V.phoenix.length,w:V.phoenix.width,angle:k*V.phoenix.spread*Math.PI/180,power:V.phoenix.power,status:{burn:[V.phoenix.burn,V.phoenix.burnMs]},tag:'phoenix'});
   },
   // 유체화 강타 and 불굴의 반격 pay out when the ghost / the oath runs out.
@@ -1201,7 +1201,15 @@ const methods={
       if (len>20) this.addZone(ctx,'magnetLeap',{look:'windPath',shape:'line',at:'origin',len,w:V.magnetLeap.pathWidth,power:V.magnetLeap.pathPower,tag:'leapPath'},{angle:Math.atan2(pos.y-origin.y,pos.x-origin.x)});
       return;
     }
-    if (skill==='turret'&&own.xR02&&!ctx.burst.leap&&n<1&&within(V.xR02.windowMs)&&Number.isFinite(ctx.burst.tx)&&Number.isFinite(ctx.burst.ty)) {
+    if (skill==='turret'&&ctx.burst.blast&&own.turretBlast) {
+      const list=sk.liveTurrets||[],i=list.findIndex(t=>t.id===ctx.burst.turretId);
+      if (i<0) return;
+      const t=list.splice(i,1)[0];
+      t.detonate=true;
+      this.onTurretRemoved(ctx.player,ctx.id,sk,mod,t,now);
+      return;
+    }
+    if (skill==='turret'&&own.xR02&&!ctx.burst.leap&&!ctx.burst.blast&&n<1&&within(V.xR02.windowMs)&&Number.isFinite(ctx.burst.tx)&&Number.isFinite(ctx.burst.ty)) {
       sk.recasts[skill]=1;
       const tx=ctx.burst.tx,ty=ctx.burst.ty,angle=Math.atan2(ctx.pos.y-ty,ctx.pos.x-tx),len=Math.hypot(ctx.pos.x-tx,ctx.pos.y-ty);
       if (len<V.xR02.maxDistance) this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill,look:'turret',shape:'line',x:tx,y:ty,angle,len,w:V.xR02.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:V.xR02.power,base:ctx.base,hitIds:new Set()});

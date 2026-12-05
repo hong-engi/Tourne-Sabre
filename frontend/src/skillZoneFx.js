@@ -1199,9 +1199,9 @@
   }
   function reverseSweep(q){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r;
-      const spin=300,a0=z.bladeAngle||0,dir=z.spinDirection||1;
+      const turns=z.every&&z.ticks?z.ticks:1,spin=(z.every&&z.ticks?z.every:300)*turns,a0=z.bladeAngle||0,dir=z.spinDirection||1;
       if(t.active>spin+200)return;
-      const p=Math.min(1,t.active/spin),fade=t.active>spin?1-(t.active-spin)/200:1,a=-(a0+dir*p*TAU);
+      const p=Math.min(1,t.active/spin),fade=t.active>spin?1-(t.active-spin)/200:1,a=-(a0+dir*p*TAU*turns);
       ctx.save();
       ctx.globalAlpha*=.7*fade;
       ctx.lineCap='round';

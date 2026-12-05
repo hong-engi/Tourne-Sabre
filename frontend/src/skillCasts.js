@@ -164,6 +164,16 @@ export function recallTurret(player,now){
   pushBurst(player,'recast','turret',{tx,ty});
   return true;
 }
+// 검 포탑 자폭: pressing the turret key again blows up the newest turret where it stands.
+export function detonateTurret(player,now){
+  const s=player.skills,mod=modifiers(player.augments);
+  if(!mod.own.turretBlast||player.stationary)return false;
+  const t=(s.turrets||[]).filter(t=>t.until>now).slice(-1)[0];
+  if(!t)return false;
+  t.until=now;
+  pushBurst(player,'recast','turret',{blast:true,turretId:`turret-${t.id}`,tx:t.x,ty:t.y});
+  return true;
+}
 // Per-frame: moves, buffs, history; returns multipliers for the
 // sword and whether the body is phasing.
 // 표식 dashes on its own once the mark runs out. It follows the marked enemy while it
