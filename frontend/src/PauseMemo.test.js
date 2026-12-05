@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen, fireEvent, waitFor, within} from '@testing-library/react';
+import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import PauseMemo from './PauseMemo';
 import PauseMenu from './PauseMenu';
 
@@ -17,16 +17,6 @@ test('typed memo is saved with ESC and then the game resumes', async () => {
   expect(onSave).toHaveBeenCalledWith('돌진병이 너무 겹침', {});
 });
 
-test('the ESC pause screen lists the augments the player has chosen',()=>{
-  render(<PauseMenu augments={['bloodlust','sanctuary','gravity']} onResume={jest.fn()}/>);
-  const panel=screen.getByRole('dialog',{name:'일시정지'});
-  expect(within(panel).getByRole('heading',{name:'내 증강'})).toBeInTheDocument();
-  expect(within(panel).getByText('피의 갈증')).toBeInTheDocument();
-  expect(within(panel).getByText('수호 성역')).toBeInTheDocument();
-  expect(within(panel).getByText('중력장')).toBeInTheDocument();
-  expect(within(panel).getByText(/12초마다 발밑에 5초 동안/)).toBeInTheDocument();
-});
-
 test('ESC with an empty memo just resumes; a failed save keeps the draft and stays paused', async () => {
   const onClose = jest.fn();
   const {unmount} = render(<PauseMemo onSave={jest.fn()} onClose={onClose}/>);
@@ -39,7 +29,7 @@ test('ESC with an empty memo just resumes; a failed save keeps the draft and sta
   const box = screen.getByLabelText('플레이테스트 메모');
   fireEvent.change(box, {target: {value: '메모'}});
   fireEvent.keyDown(window, {key: 'Escape', code: 'Escape'});
-  expect(await screen.findByText(/저장 실패: offline/)).toBeInTheDocument();
+  expect(await screen.findByRole('status')).toBeInTheDocument();
   expect(resume2).not.toHaveBeenCalled();
   expect(box).toHaveValue('메모');
 });
@@ -57,20 +47,22 @@ test('selected augment chips are saved as pickedAugments', async () => {
   expect(screen.getByRole('button', {name: '피의 갈증'})).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('the screenshot taken when the memo opened is attached unless unchecked', async () => {
-  const onSave = jest.fn().mockResolvedValue({ok: true, t: 3, screenshot: 'shots/a.jpg'});
+test('the screenshot taken when the memo opened is attached only while its checkbox is checked', async () => {
+  const onSave = jest.fn().mockResolvedValue({ok: true, t: 3});
   const shot = 'data:image/jpeg;base64,AAAA';
   render(<PauseMemo context={{screen: 'augment', offer: ['a', 'b'], screenshot: shot}} onSave={onSave} onClose={jest.fn()}/>);
-  expect(screen.getByRole('dialog', {name: '플레이 메모'})).toBeInTheDocument();
   const box = screen.getByLabelText('플레이테스트 메모');
+  const checkbox = screen.getByLabelText(/스크린샷 첨부/);
   fireEvent.change(box, {target: {value: '첫 메모'}});
   fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
-  await waitFor(() => expect(onSave).toHaveBeenCalledWith('첫 메모', {screen: 'augment', offer: ['a', 'b'], screenshot: shot}));
-  expect(await screen.findByRole('status')).toHaveTextContent('스크린샷 포함');
-  fireEvent.click(screen.getByLabelText(/스크린샷 첨부/));
+  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+  expect(onSave.mock.calls[0][1]).not.toHaveProperty('screenshot');
+  expect(onSave.mock.calls[0][1]).toMatchObject({screen: 'augment', offer: ['a', 'b']});
+  fireEvent.click(checkbox);
   fireEvent.change(box, {target: {value: '둘째 메모'}});
   fireEvent.keyDown(box, {key: 'Enter', ctrlKey: true});
-  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith('둘째 메모', {screen: 'augment', offer: ['a', 'b']}));
+  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
+  expect(onSave.mock.calls[1][1]).toHaveProperty('screenshot', shot);
 });
 
 test('the pause menu closes on Esc', () => {

@@ -38,7 +38,7 @@ test('compactPlayerSync strips heavy local-only fields like swordPoses and skill
   expect(compact.lastPvpHit).toBeUndefined();
 });
 
-test('compactPlayerSync omits false combatState flags and attackEnemies runs at 30 Hz', async () => {
+test('compactPlayerSync omits false combatState flags and attackEnemies is throttled by its interval', async () => {
   const p = new Player('Hero');
   p.skills = createSkills();
   p.combatState = { giant: false, fast: true, thrust: false, reverseToken: 2 };
@@ -51,9 +51,11 @@ test('compactPlayerSync omits false combatState flags and attackEnemies runs at 
   state.attackEnemies(p, () => {}, 100);
   socket.sent[0].ack({ hits: [], xp: 0 });
   await new Promise(r => setTimeout(r, 0));
-  state.attackEnemies(p, () => {}, 133);
+  const next = state.nextAttack;
+  expect(next).toBeGreaterThan(100);
+  state.attackEnemies(p, () => {}, next - 1);
   expect(socket.sent.filter(m => m.event === 'enemy:attack')).toHaveLength(1);
-  state.attackEnemies(p, () => {}, 134);
+  state.attackEnemies(p, () => {}, next);
   expect(socket.sent.filter(m => m.event === 'enemy:attack')).toHaveLength(2);
 });
 
@@ -119,16 +121,18 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
   expect(state.enemyList).toHaveLength(1);
   expect(state.playerList).toHaveLength(1);
 
-  // sync() emits player:sync over WebSocket at 50ms cadence.
+  // sync() emits player:sync over WebSocket no faster than its interval.
   state.sync(p, 100);
-  state.sync(p, 120);
+  const next = state.nextSync;
+  expect(next).toBeGreaterThan(100);
+  state.sync(p, next - 1);
   expect(socket.sent.filter(m => m.event === 'player:sync')).toHaveLength(1);
-  state.sync(p, 160);
+  state.sync(p, next);
   expect(socket.sent.filter(m => m.event === 'player:sync')).toHaveLength(2);
 
   // attackEnemies() sends enemy:attack via ack and applies result.record.
   let received = null;
-  state.attackEnemies(p, r => { received = r; }, 200);
+  state.attackEnemies(p, r => { received = r; }, 1000);
   const atk = socket.sent.find(m => m.event === 'enemy:attack');
   expect(atk).toBeDefined();
   atk.ack({
@@ -156,9 +160,10 @@ test('server boss choices schedule the picker once and never enter client sync p
 
 test('stale snapshots preserve wound recovery from a locally predicted level-up',()=>{
   const state=new MapState(),p=new Player('level');p.skills=createSkills();p.hp=40;p.xpup(80);
-  expect(p.hp).toBe(59);
+  const healed=p.hp;
+  expect(healed).toBeGreaterThan(40);
   state.applyRecord(p,{hp:40,hpmax:100,lv:1,augments:[],mode:'pve'});
-  expect(p.hp).toBe(59);
+  expect(p.hp).toBe(healed);
 });
 
 

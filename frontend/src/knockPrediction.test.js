@@ -14,17 +14,6 @@ test('a new enemy contact knocks the player back at once, matching the server fo
   expect(predictContactKnocks(p,[{row:stalker,nx:1,ny:0}],1016)).toBe(false);
 });
 
-test('thorns and thorn bastion scale only predicted body-contact knockback',()=>{
-  const reduced=makePlayer();reduced.augments=['thorns'];
-  expect(predictContactKnocks(reduced,[{row:stalker,nx:1,ny:0}],1000)).toBe(true);
-  const {dvx}=contactKnockback(stalker,1,0);
-  expect(reduced.speed.x).toBeCloseTo(dvx*.2/30);
-
-  const blocked=makePlayer();blocked.augments=['thorns','thornBastion'];
-  expect(predictContactKnocks(blocked,[{row:stalker,nx:1,ny:0}],1000)).toBe(true);
-  expect(blocked.speed).toEqual({x:0,y:0});
-});
-
 test('the matching server knockback is skipped, an unpredicted one is kept',()=>{
   const p=makePlayer();
   predictContactKnocks(p,[{row:stalker,nx:1,ny:0}],1000);

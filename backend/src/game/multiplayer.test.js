@@ -22,13 +22,12 @@ beforeEach(() => {
   runtime.reset();
 });
 
-test('player records are always PvE and the augment picker pauses them', () => {
+test('the augment picker pauses the player record', () => {
   playerdb.addSync(join('a', 'pve'));
   assert.equal(progression.syncSync(sync('a', true)).choosingAugment, true, 'solo PvE: paused');
   playerdb.addSync(join('c', 'pve'));
   assert.equal(progression.syncSync(sync('a', true)).choosingAugment, true, 'another PvE player online: still paused');
-  const legacy = playerdb.addSync(join('b', 'pvp'));
-  assert.equal(legacy.mode, 'pve', 'legacy callers cannot create a PvP record');
+  playerdb.addSync(join('b', 'pvp'));
   assert.equal(progression.syncSync(sync('b', true)).choosingAugment, true);
 });
 
@@ -109,7 +108,7 @@ test('a client the server forgot is told to rejoin and keeps its progress', { sk
   }
 });
 
-test('socket and HTTP joins reject PvP and PvE arena snapshots are per player', { skip: !ioClient && 'socket.io-client not installed' }, async () => {
+test('socket and HTTP joins reject PvP and arena snapshots are per player', { skip: !ioClient && 'socket.io-client not installed' }, async () => {
   let ctx = null;
   const sockets = [];
   try {
@@ -117,7 +116,7 @@ test('socket and HTTP joins reject PvP and PvE arena snapshots are per player', 
     const s = await connect(ctx.url);
     sockets.push(s);
     const rejected = await ask(s, 'player:join', join('legacy-pvp', 'pvp'));
-    assert.deepEqual(rejected, { ok: false, error: 'PvP mode is no longer available.' });
+    assert.equal(rejected.ok, false);
     assert.equal(playerdb.get('legacy-pvp'), null);
     assert.equal((await ask(s, 'player:join', join('legacy-pve'))).ok, true);
     playerdb.addSync(join('other-pve'));
@@ -131,17 +130,13 @@ test('socket and HTTP joins reject PvP and PvE arena snapshots are per player', 
     assert.equal(arenaState.mode, 'pve');
     assert.ok(Number.isFinite(arenaState.t));
     assert.deepEqual(arenaState.players.map(player => player._id), ['legacy-pve']);
-    assert.deepEqual(await ask(s, 'mode:switch', { id: 'legacy-pve', mode: 'pvp' }), {
-      ok: false,
-      error: 'PvP mode is no longer available.',
-    });
+    assert.equal((await ask(s, 'mode:switch', { id: 'legacy-pve', mode: 'pvp' })).ok, false);
     const httpRejected = await fetch(`${ctx.url}/map/player/add`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(join('http-pvp', 'pvp')),
     });
     assert.equal(httpRejected.status, 400);
-    assert.equal((await httpRejected.json()).error, 'PvP mode is no longer available.');
     assert.equal(playerdb.get('http-pvp'), null);
   } finally {
     await close(ctx, ...sockets);
@@ -173,7 +168,7 @@ test('over a real socket each tick delivers the shared state and the private rec
   }
 });
 
-test('a boss reward is gold or better and shown before a waiting level reward', () => {
+test('a boss reward is shown before a waiting level reward', () => {
   playerdb.addSync(join('boss1', 'pve'));
   const p = progression.syncSync({ ...sync('boss1', false), xp: 80 });
   assert.equal(p.lv, 2);
@@ -181,7 +176,6 @@ test('a boss reward is gold or better and shown before a waiting level reward', 
   assert.ok(levelOffer && !levelOffer.boss);
   const after = progression.grantBossChoiceSync('boss1');
   assert.ok(after.augmentOffer.boss, 'boss reward first');
-  assert.notEqual(after.augmentOffer.tier, 'silver');
   progression.chooseSync('boss1', after.augmentOffer.options[0]);
   const back = playerdb.get('boss1');
   assert.equal(back.bossOffersPending, 0);

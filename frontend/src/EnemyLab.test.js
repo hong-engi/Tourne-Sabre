@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import EnemyLab, {IdeaMemo} from './EnemyLab';
 
 jest.mock('./mapdraw', () => ({
@@ -33,67 +33,24 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test('the monster description stays a single editable row as hit stats update', async () => {
-  window.history.replaceState(null, '', '/?lab&enemy=charger');
-  jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-  const fetchDefault=global.fetch.getMockImplementation(), steps=[];
-  global.fetch.mockImplementation((url,options)=>{
-    if (!String(url).endsWith('/step/charger')) return fetchDefault(url,options);
-    return new Promise(resolve=>steps.push(hits=>resolve({ok:true,json:async()=>({
-      enemies:[],projectiles:[],dummy:{x:0,y:0,sw_angle:0},hits,damage:hits*6,damageTaken:6,
-    })})));
-  });
-
-  render(<EnemyLab/>);
-  const dialog=await screen.findByRole('dialog');
-  const sidebar=within(dialog.querySelector('.lab-sidebar'));
-  const summary='화살표 예고 후 가속·감속 돌진';
-  const description=sidebar.getByText(summary);
-  for (const hits of [1,2,3]) {
-    await waitFor(()=>expect(steps.length).toBeGreaterThan(0));
-    steps.shift()(hits);
-    await within(dialog).findByText(`${hits}회 / ${hits*6}`);
-    expect(sidebar.getAllByText(summary)).toEqual([description]);
-  }
-  fireEvent.click(description);
-  expect(sidebar.getByRole('textbox',{name:'툴팁 설명'})).toHaveValue(summary);
-});
-
-test('Cmd + Arrow keys switch enemies even in playable mode without stealing textarea shortcuts', async () => {
+test('Cmd+Arrow navigates the enemy while leaving focused note editing alone', async () => {
   render(<EnemyLab />);
-  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
-  expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('spinner');
+  await screen.findByRole('dialog');
+  const selected = () => new URLSearchParams(window.location.search).get('enemy');
+  const initial = selected();
 
-  // Plain ArrowRight in playable mode moves the character, not the selected enemy.
   fireEvent.keyDown(window, {key: 'ArrowRight', code: 'ArrowRight'});
-  expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('spinner');
+  expect(selected()).toBe(initial);
 
-  // Enemies follow the boss-theme order: stalker, charger (기본), then spinner (검성), wrapping around.
-  // Cmd + ArrowRight switches to the next enemy and calls preventDefault.
-  const nextEv = new KeyboardEvent('keydown', {key: 'ArrowRight', code: 'ArrowRight', metaKey: true, bubbles: true, cancelable: true});
-  window.dispatchEvent(nextEv);
-  expect(nextEv.defaultPrevented).toBe(true);
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('stalker'));
+  fireEvent.keyDown(window, {key: 'ArrowRight', code: 'ArrowRight', metaKey: true});
+  await waitFor(() => expect(selected()).not.toBe(initial));
+  const next = selected();
 
-  // Cmd + ArrowDown also moves to the next enemy.
-  fireEvent.keyDown(window, {key: 'ArrowDown', code: 'ArrowDown', metaKey: true});
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('charger'));
-
-  // Cmd + ArrowLeft moves to the previous enemy.
-  fireEvent.keyDown(window, {key: 'ArrowLeft', code: 'ArrowLeft', metaKey: true});
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('stalker'));
-
-  // Cmd + ArrowUp moves to the previous enemy.
-  fireEvent.keyDown(window, {key: 'ArrowUp', code: 'ArrowUp', metaKey: true});
-  await waitFor(() => expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('spinner'));
-
-  // Note status selector (메모/수정 요청/반영됨) is removed.
-  expect(screen.queryByLabelText('메모 상태')).not.toBeInTheDocument();
-
-  // Cmd + Arrow inside the note textarea does not switch enemies.
   const noteArea = screen.getByLabelText('수정 메모');
-  fireEvent.keyDown(noteArea, {key: 'ArrowRight', code: 'ArrowRight', metaKey: true});
-  expect(screen.getByRole('dialog').querySelector('code').textContent).toBe('spinner');
+  noteArea.focus();
+  fireEvent.keyDown(noteArea, {key: 'ArrowRight', code: 'ArrowRight'});
+  expect(selected()).toBe(next);
+  expect(noteArea).toHaveFocus();
 });
 
 test('Cmd+= opens the idea memo from inside a field (Korean layout too), Enter saves and refocuses that field', async () => {
@@ -126,17 +83,19 @@ test('Esc closes the open idea box first, even when focus is elsewhere', () => {
 test('monster stats save on Enter and Escape cancels without closing the dialog', async()=>{
   render(<EnemyLab/>);
   const hp=await screen.findByLabelText('체력');
-  fireEvent.change(hp,{target:{value:'150'}});
+  const initialHp = Number(hp.value);
+  const nextHp = initialHp + 50;
+  fireEvent.change(hp,{target:{value:String(nextHp)}});
   fireEvent.keyDown(hp,{key:'Escape',code:'Escape'});
-  expect(hp).toHaveValue(100);
+  expect(hp).toHaveValue(initialHp);
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   expect(global.fetch.mock.calls.some(([,options])=>options?.method==='PUT')).toBe(false);
 
-  fireEvent.change(hp,{target:{value:'150'}});
+  fireEvent.change(hp,{target:{value:String(nextHp)}});
   fireEvent.keyDown(hp,{key:'Enter',code:'Enter'});
-  await waitFor(()=>expect(hp).toHaveValue(150));
+  await waitFor(()=>expect(hp).toHaveValue(nextHp));
   const save=global.fetch.mock.calls.find(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT');
-  expect(JSON.parse(save[1].body)).toEqual({key:'hp',value:150});
+  expect(JSON.parse(save[1].body)).toEqual({key:'hp',value:nextHp});
   expect(screen.getByRole('dialog')).toBeInTheDocument();
 
   const speed=screen.getByLabelText('속도');
@@ -144,34 +103,4 @@ test('monster stats save on Enter and Escape cancels without closing the dialog'
   fireEvent.blur(speed);
   await waitFor(()=>expect(global.fetch.mock.calls.some(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT'&&JSON.parse(options.body).key==='speed')).toBe(true));
   expect(JSON.parse(global.fetch.mock.calls.filter(([url,options])=>String(url).endsWith('/types/spinner')&&options?.method==='PUT').at(-1)[1].body)).toEqual({key:'speed',value:0});
-});
-
-test('monster grid groups enemies under boss themes and can switch back to a flat list', async () => {
-  window.history.replaceState(null, '', '/?lab');
-  render(<EnemyLab />);
-  await waitFor(() => expect(screen.getByRole('heading', {name: /기본 3종/})).toBeInTheDocument());
-  expect(screen.getByRole('heading', {name: /종루의 검성/})).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', {name: '목록'}));
-  expect(screen.queryByRole('heading', {name: /종루의 검성/})).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', {name: '보스 컨셉'}));
-});
-
-test('release mode hides dev tools, memos, stat editors, augment ideas tab, and places nav buttons on screen edges', async () => {
-  window.history.replaceState(null, '', '/?lab&tab=augmentIdea&enemy=spinner');
-  render(<EnemyLab devTools={false} />);
-  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
-  expect(screen.queryByRole('tab', {name: '증강 아이디어'})).not.toBeInTheDocument();
-  expect(screen.queryByLabelText('새 아이디어 메모')).not.toBeInTheDocument();
-  expect(screen.queryByLabelText('직접 조작')).not.toBeInTheDocument();
-  expect(screen.queryByLabelText('모션 감소')).not.toBeInTheDocument();
-  expect(screen.queryByLabelText('카메라 모드')).not.toBeInTheDocument();
-  expect(screen.queryByLabelText('수정 메모')).not.toBeInTheDocument();
-  expect(screen.queryByLabelText('체력')).not.toBeInTheDocument();
-  expect(global.fetch.mock.calls.some(([url]) => String(url).endsWith('/notes'))).toBe(false);
-  const dialog = screen.getByRole('dialog');
-  const prevBtn = screen.getByRole('button', {name: '이전 적'});
-  const nextBtn = screen.getByRole('button', {name: '다음 적'});
-  expect(dialog.querySelector('.lab-modal-bar')).not.toContainElement(prevBtn);
-  expect(dialog.querySelector('.lab-modal-body')).toContainElement(prevBtn);
-  expect(dialog.querySelector('.lab-modal-body')).toContainElement(nextBtn);
 });

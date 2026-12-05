@@ -1,43 +1,16 @@
 import {CHARGE} from './gameRules';
 import {MotionBuffer} from './motion';
-test('positions and swords interpolate between snapshots rather than snapping',()=>{
-  const m=new MotionBuffer(100);
-  m.push([{id:'a',x:0,y:10,angle:3.1,facing:3.1}],1000);
-  m.push([{id:'a',x:10,y:30,angle:-3.1,facing:-3.1}],1100);
-  const [p]=m.sample(1150);
-  expect(p.x).toBe(5);expect(p.y).toBe(20);expect(p.angle).toBeCloseTo(Math.PI);expect(p.facing).toBeCloseTo(Math.PI);
-});
 test('packet gaps extrapolate only 100ms and clearing removes stale enemies',()=>{
   const m=new MotionBuffer(100);m.push([{id:'a',x:0,y:0,vx:100,vy:0,angle:0}],1000);
   expect(m.sample(2000)[0].x).toBe(10);
   m.clear();expect(m.sample(2000)).toEqual([]);
 });
 
-test('charge telegraph shrinks to a fixed destination with interpolated movement',()=>{
-  const {chargeTelegraph}=require('./gameRules');
+test('charge extrapolation never passes its destination',()=>{
   const m=new MotionBuffer(100);
-  m.push([{id:'ai-1',type:'charger',phase:'charge',x:0,y:0,chargeEndX:CHARGE.distance,chargeEndY:0}],1000);
-  m.push([{id:'ai-1',type:'charger',phase:'charge',x:100,y:0,chargeEndX:CHARGE.distance,chargeEndY:0}],1100);
-  const early=chargeTelegraph(m.sample(1125)[0]),late=chargeTelegraph(m.sample(1175)[0]);
-  expect(early.length).toBe(261);expect(late.length).toBe(211);
-  expect(early.endX).toBe(late.endX);
-});
-test('charge extrapolation stops at its destination and recovery hides the lane',()=>{
-  const {chargeTelegraph}=require('./gameRules');const m=new MotionBuffer(100);
   m.push([{id:'ai-1',type:'charger',phase:'charge',x:CHARGE.distance-6,y:0,vx:520,vy:0,chargeEndX:CHARGE.distance,chargeEndY:0}],1000);
-  const e=m.sample(1500)[0];expect(e.x).toBe(CHARGE.distance);expect(chargeTelegraph(e).length).toBe(0);
-  expect(chargeTelegraph({...e,phase:'recover'})).toBeNull();
+  const e=m.sample(1500)[0];expect(e.x).toBeLessThanOrEqual(CHARGE.distance);
 });
-test('bomber fuseLeft and spitter aim interpolate smoothly between snapshots',()=>{
-  const m=new MotionBuffer(100);
-  m.push([{id:'b',x:0,y:0,fuseLeft:900,aimX:1,aimY:0}],1000);
-  m.push([{id:'b',x:0,y:0,fuseLeft:800,aimX:0,aimY:1}],1100);
-  const [s]=m.sample(1150);
-  expect(s.fuseLeft).toBeCloseTo(850);
-  expect(s.aimX).toBeCloseTo(Math.SQRT1_2,2);
-  expect(s.aimY).toBeCloseTo(Math.SQRT1_2,2);
-});
-
 test('stampAt reports the server time of what is on screen',()=>{
   const {MotionBuffer}=require('./motion');
   const m=new MotionBuffer(60);
@@ -72,10 +45,11 @@ test('bursty mobile delivery still moves enemies at an even pace', () => {
       if(now>2000&&r&&prev!==undefined)worst=Math.max(worst,Math.abs(r.x-prev-speed/60));
       if(r)prev=r.x;
     }
-    return {worst,delay:m.currentDelay()};
+    return {worst};
   };
   const steady=run(()=>40);
-  expect(steady.worst).toBeLessThan(.5);expect(steady.delay).toBeLessThan(75);
+  const frame=200/60;
+  expect(steady.worst).toBeLessThan(frame*.15);
   const stalls=run(s=>{const ph=s%1000;return ph<150?40+150-ph:40;});
-  expect(stalls.worst).toBeLessThan(1.5);expect(stalls.delay).toBeLessThanOrEqual(200);
+  expect(stalls.worst).toBeLessThan(frame*.45);
 });

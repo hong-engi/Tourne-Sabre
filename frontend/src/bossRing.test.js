@@ -6,7 +6,7 @@ test('the boss ring holds the player inside and keeps only the sliding velocity'
   const ring={x:100,y:0,r:560};
   const me=body(800,0,10,4);
   expect(holdInBossRing(me,ring)).toBe(true);
-  expect(me.pos.x).toBeCloseTo(100+535);
+  expect(me.pos.x).toBeCloseTo(ring.x+ring.r-me.r);
   expect(me.pos.y).toBeCloseTo(0);
   expect(me.speed.x).toBeCloseTo(0);
   expect(me.speed.y).toBe(4);
@@ -25,7 +25,9 @@ test('the rounded gate protects an inner pillar from a swept movement', () => {
   const me=body(350,0,20,0);
 
   expect(holdInBossRing(me,ring,{x:130,y:0})).toBe(true);
-  expect(me.pos.x).toBeCloseTo(173);
+  const pillar=ring.obstacles[0];
+  expect(me.pos.x).toBeCloseTo(pillar.x-pillar.r-me.r);
+  expect(me.pos.x).toBeLessThan(pillar.x);
   expect(me.speed.x).toBeCloseTo(0);
 });
 
@@ -38,5 +40,5 @@ test('a destroyed cocoon is passable until it regrows', () => {
   expect(holdInBossRing(me,ring,from)).toBe(false);
   obstacle.regenAt=0;
   expect(holdInBossRing(me,ring,from)).toBe(true);
-  expect(me.pos.x).toBeCloseTo(185);
+  expect(me.pos.x).toBeCloseTo(obstacle.x-obstacle.r-me.r);
 });
