@@ -22,11 +22,13 @@ const VARIANTS={
   split:  {chance:.02,hp:1.3,xp:1,minChildren:2,maxChildren:4,childR:.7,childHp:.35,childXp:.35,spread:26,escapeSpeed:360,invulnMs:450},
   shadow: {chance:.02,hp:1.2,xp:1.8,every:4000,hideMs:1200,hideSpeed:1.5},
   rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12,warpNear:300,warpFar:1000,warpCooldownMs:1000},
-  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:150},
+  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:90,alignDeg:15,alignBeatMs:200},
   // Rolled on its own, so effects that raise other variants' share never change it.
   // 황금: alternates its own attack (up to attackMs, until one attack ends) with fleeing for fleeMs.
   golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,attackMs:3000,fleeMs:2200,separate:true},
 };
+// Every variant (not 거대) gets this on top of its own hp multiplier.
+const BASE_HP=1.5;
 const KINDS=Object.keys(VARIANTS);
 const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
 // Types that already die into something, or whose body is the attack, would
@@ -82,7 +84,7 @@ const methods={
     const v=VARIANTS[kind];
     if (!this.variantsAllowed()||!v||!e) return e;
     e.variant=kind;
-    e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp));
+    e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp*BASE_HP));
     e.xp=Math.round(e.xp*v.xp);
     if (v.r) e.r=Math.round(e.r*v.r*10)/10;
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
@@ -145,9 +147,31 @@ const methods={
       const moving=Math.hypot(e.vx||0,e.vy||0)>1;
       // e.angle is a decorative spin every enemy advances each tick, so it is never a target.
       const toPlayer=Number.isFinite(c.nx)&&(c.nx||c.ny)?Math.atan2(c.ny,c.nx):e.shieldAngle??0;
-      const want=moving&&e.phase==='hunt'?Math.atan2(e.vy,e.vx):Number.isFinite(e.facing)?e.facing:toPlayer;
+      // A hunting enemy looks at the player. During an attack (windup, dash,
+      // recover...) the head follows its movement or locked aim, else stays put.
+      const hunting=!e.phase||e.phase==='hunt';
+      const aim=(e.aimX||e.aimY)?Math.atan2(e.aimY,e.aimX):null;
+      const want=hunting?toPlayer
+        :moving?Math.atan2(e.vy,e.vx)
+        :aim!=null?aim
+        :Number.isFinite(e.facing)?e.facing:e.shieldAngle??toPlayer;
       const cur=e.shieldAngle??want,delta=Math.atan2(Math.sin(want-cur),Math.cos(want-cur)),limit=v.turnDeg*Math.PI/180*dt;
       e.shieldAngle=cur+Math.max(-limit,Math.min(limit,delta));
+      // It attacks only once its head faces the player: until then attack
+      // timers wait and bestiary.reacted() refuses to start a windup.
+      const offPlayer=Math.abs(Math.atan2(Math.sin(toPlayer-e.shieldAngle),Math.cos(toPlayer-e.shieldAngle)));
+      e.headAligned=offPlayer<=v.alignDeg*Math.PI/180;
+      if (hunting&&!e.headAligned) {
+        const hold=now+dt*1000;
+        if (e.nextAttack>0) e.nextAttack=Math.max(e.nextAttack,hold);
+        if (e.nextShot>0) e.nextShot=Math.max(e.nextShot,hold);
+      }
+      // A charger rams where its head points: its windup holds until the head
+      // has turned onto the locked charge line, then leaves a short beat.
+      if (e.type==='charger'&&e.phase==='windup'&&aim!=null) {
+        const off=Math.abs(Math.atan2(Math.sin(aim-e.shieldAngle),Math.cos(aim-e.shieldAngle)));
+        if (off>v.alignDeg*Math.PI/180) e.phaseUntil=Math.max(e.phaseUntil||0,now+v.alignBeatMs);
+      }
       return false;
     }
     if (e.variant==='shadow') {
@@ -456,4 +480,4 @@ function install(Arena,serverOnly,deps){
   Object.assign(Arena.prototype,methods);
   for (const k of SERVER_KEYS) serverOnly.add(k);
 }
-module.exports={install,VARIANTS,KINDS,POOL};
+module.exports={install,VARIANTS,KINDS,POOL,BASE_HP};

@@ -719,14 +719,37 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
   ctx.save();ctx.rotate(-angle);paintCurrent(ctx,w,h,radius);ctx.restore();
 }
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h,0,1,sabreSlices(w,h));
-// The glow is static, so it stays on with reduced motion.
-function currentSabre(p,paint,highlight=false){
-  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:p.combatState?.ignite?IGNITE_NEON:p.combatState?.aoeStore?AOE_NEON:null;
+const IGNITE_EMBERS=['#ff2a1a','#ff4a22','#ff7a2a','#ffb347'];
+// Ignite embers: square red pixels that leave the current blade and rise
+// straight up on screen. Drawn in device space so the pixels stay axis-aligned.
+function paintIgniteEmbers(ctx,w,h,radius,time,seed){
+  const m=ctx.getTransform?.();
+  if(!m)return;
+  const scale=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1,baseAlpha=ctx.globalAlpha??1;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.shadowBlur=0;ctx.filter='none';
+  for(let i=0;i<12;i++){
+    const r1=((i*73+seed*31)%97)/97,r2=((i*41+seed*17)%89)/89;
+    const period=520+r2*380,life=((time/period)+r1*7.3)%1;
+    const lx=(r2-.5)*w*.8,ly=-radius+(r1-.5)*h*.9;
+    const x=m.a*lx+m.c*ly+m.e+Math.sin(time/140+i*2.1)*2*scale;
+    const y=m.b*lx+m.d*ly+m.f-life*26*scale;
+    const size=Math.max(1,Math.round((life<.45?3:2)*scale));
+    ctx.globalAlpha=baseAlpha*(1-life)*(life<.1?life*10:1)*.95;
+    ctx.fillStyle=IGNITE_EMBERS[Math.min(3,Math.floor(life*4+(i%2)*.5))];
+    ctx.fillRect(Math.round(x-size/2),Math.round(y-size/2),size,size);
+  }
+  ctx.restore();
+}
+// The glow is static, so it stays on with reduced motion; ignite embers do not.
+function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0){
+  const ignite=!highlight&&!!p.combatState?.ignite;
+  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:ignite?IGNITE_NEON:p.combatState?.aoeStore?AOE_NEON:null;
   if(!color)return paint;
   return (ctx,w,h,radius)=>{
     ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;
     if(highlight)ctx.filter='brightness(1.25)';
     paint(ctx,w,h,radius);paint(ctx,w,h,radius);ctx.restore();
+    if(ignite&&!reduced)paintIgniteEmbers(ctx,w,h,radius,time,seed);
   };
 }
 function paintEnemyWeapon(ctx,type,w,h,radius){
@@ -810,14 +833,14 @@ const glassSwordPainters=Array.from({length:effectArt.glassSword.frames},(_,fram
 function weaponAugments(augments){
   return {shurikenForm:augments.includes('shurikenForm'),shieldSatellite:augments.includes('shieldSatellite'),spaceDefense:augments.includes('spaceDefense')};
 }
-function blade(ctx,p,time,reduced,paintOverride){
+function blade(ctx,p,time,reduced,paintOverride,currentOverride){
   if(p.combatState?.mainHidden)return;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
   const glassCrack=p.combatState?.glassCrack;
   const type=mainWeaponType(p.combatState?.rps,glassCrack!=null);
   const paint=paintOverride||(type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
   const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
-  const paintCurrent=currentSabre(p,paint,highlight);
+  const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced);
   trailed(ctx,p.id,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.tipGlow)paintTip(ctx,p.sw_angle,p.r+p.sw_r,p.sw_w,p.sw_h,reduced,paint,type);
@@ -881,7 +904,7 @@ function extraBlades(ctx,p,time,reduced){
     if(isRainbow){const offset=(Number(b.blade.slice(-1))||0)*120+120;const hue=Math.round(((offset+time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
     const type=playerWeaponType(b.blade,b,p.r,augments)||'sabre';
     const paint=orb?paintOrb:playerWeaponPainters[type];
-    const paintCurrent=orb?(c,w,h,r)=>paintOrb(c,w,h,r,time,reduced):currentSabre(p,paint);
+    const paintCurrent=orb?(c,w,h,r)=>paintOrb(c,w,h,r,time,reduced):currentSabre(p,paint,false,time,reduced,(Number(b.blade.slice(-1))||0)+1);
     trailed(ctx,`${p.id}:${b.blade}`,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
     if(isRainbow)ctx.restore();
     if(!orb&&p.combatState?.tipGlow)paintTip(ctx,b.sw_angle,p.r+b.sw_r,b.sw_w,b.sw_h,reduced,paint,type);
@@ -1111,7 +1134,7 @@ function drawVariantHealthMark(ctx,x,y,enemy){
   ctx.fillRect(x-8,y+1,2,2);
 }
 
-function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyBody, bladePaint, isVariant=false, variantEnemy}={}) {
+function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyBody, bladePaint, bladePaintCurrent, isVariant=false, variantEnemy}={}) {
   const ghost=own&&p.combatState?.ghost;
   const bowling=p.combatState?.bowlingBall;
   const sNow=map.serverNow?map.serverNow():Date.now();
@@ -1222,7 +1245,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   const shieldNow=shieldEnd===undefined||shieldEnd>time?p.shield||0:0;
   if(shieldNow>0)drawShieldBubble(ctx,p.r+13,time,reduced,{left:shieldEnd===undefined?Infinity:shieldEnd-time});
   if(own)drawDefenseFx(ctx,p,time,reduced);
-  // Ignite's glow is scoped to each current blade; trails and flames stay sharp.
+  // Ignite's glow and rising embers are scoped to each current blade; trails stay sharp.
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){
     ctx.save();ctx.globalAlpha*=.25;blade(ctx,p,time,reduced);ctx.restore();
@@ -1231,7 +1254,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     ctx.fillText(`은신 ${leftSec}s`,0,-height/2-12);
   }
   else if(!own&&!bladePaint&&!p.tamed){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx, p, time, reduced);ctx.restore();}
-  else blade(ctx, p, time, reduced, bladePaint);
+  else blade(ctx, p, time, reduced, bladePaint, bladePaintCurrent);
   if(variantEnemy)drawVariantFront(ctx,variantEnemy,height/2,time,reduced);
   drawDebuffEffects(ctx,debuffs,statusTime,time,reduced,{
     top:hasMark?Math.min(-height/2-12,-p.r-34):-height/2-12,feet:height/2-2,side:width/2+8,
@@ -1258,7 +1281,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   }
   const healthColor=own||p.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(p):HEALTH_COLOR;
   drawHealthFill(ctx,p.id,-24,height/2+12,48,3,p.hp,p.hpmax,healthColor,time,reduced,debuffs?.dotDamage);
-  if(variantEnemy?.goldLeft>0&&!p.tamed)drawGoldenCountdown(ctx,0,height/2+19,variantEnemy.goldLeft);
+  if(variantEnemy?.goldLeft>0&&!p.tamed)drawGoldenCountdown(ctx,-24,height/2+17,variantEnemy.goldLeft);
   // 피의 연료 폭주 burns health it pays back when the buff ends; show that refund ahead of the fill.
   const refundFrac=own?Math.max(0,Math.min(1-health,(p.overdriveRefund||0)/p.hpmax)):0;
   if(refundFrac>0){
@@ -1277,15 +1300,12 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   if(isVariant)drawVariantHealthMark(ctx,-27,height/2+13.5,p);
   ctx.restore();
 }
-function drawGoldenCountdown(ctx,x,y,left){
-  ctx.save();
-  ctx.font='bold 12px system-ui, sans-serif';
-  ctx.textAlign='center';
-  ctx.textBaseline='top';
-  ctx.fillStyle='#ffe5a2';
-  ctx.shadowColor='#071018';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
-  ctx.fillText(`${Math.ceil(left/1000)}초`,x,y);
-  ctx.restore();
+// Golden life left as a draining bar under the health bar; lifeMs matches VARIANTS.golden in variants.js.
+const GOLDEN_LIFE_MS=8000;
+function drawGoldenCountdown(ctx,x,y,left,w=48){
+  const ratio=Math.max(0,Math.min(1,left/GOLDEN_LIFE_MS));
+  ctx.fillStyle='#071018';ctx.fillRect(x,y,w,3);
+  ctx.fillStyle='#ffd45a';ctx.fillRect(x,y,w*ratio,3);
 }
 function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
   if(!(max>0))return;
@@ -2393,6 +2413,64 @@ function drawShotVariantFx(ctx,shot,x,y,time,reduced){
   }
   ctx.restore();
 }
+// 변칙 개체가 든 무기: 투사체(drawShotVariantFx)와 같은 원소 표현을 날에도 입힌다.
+const WEAPON_VARIANT_GLOW={fire:'#ff7a2a',frost:'#9ee8ff',toxic:'#a8e04a',rift:'#08e8f0'};
+function withWeaponVariant(ctx,variant,draw,glow=true){
+  if(!WEAPON_VARIANT_GLOW[variant]){draw();return;}
+  ctx.save();ctx.filter=VARIANT_FILTER[variant];
+  if(glow){ctx.shadowColor=WEAPON_VARIANT_GLOW[variant];ctx.shadowBlur=10;}
+  draw();ctx.restore();
+}
+// Without `time` it returns the tinted afterimage painter; with it, the current
+// blade plus its element particles.
+function variantWeaponPainter(type,variant,seed,time,reduced){
+  if(!WEAPON_VARIANT_GLOW[variant])return null;
+  if(time==null)return (ctx,w,h,radius)=>withWeaponVariant(ctx,variant,()=>paintEnemyWeapon(ctx,type,w,h,radius),false);
+  return (ctx,w,h,radius)=>{
+    withWeaponVariant(ctx,variant,()=>paintEnemyWeapon(ctx,type,w,h,radius));
+    drawWeaponVariantFx(ctx,variant,0,-radius-h/2,-radius+h/2,Math.max(3,w*.5),time,reduced,seed);
+  };
+}
+// Particles along a blade lying on x=cx from y0 (tip) to y1 (hilt), in the blade's frame.
+function drawWeaponVariantFx(ctx,variant,cx,y0,y1,half,time,reduced,seed=0){
+  const len=y1-y0;
+  if(!WEAPON_VARIANT_GLOW[variant]||!(len>0))return;
+  ctx.save();ctx.filter='none';
+  const rand=i=>{const v=Math.sin(seed*12.9+i*78.2)*43758.5453;return v-Math.floor(v);};
+  if(variant==='fire'){
+    const n=reduced?1:3;
+    for(let i=0;i<n;i++){
+      const age=reduced?.4:(time/700+i/n+seed*.017)%1;
+      const y=y1-len*(.15+.7*((i+age*.6)/n));
+      paintProcessedEffect(ctx,'localFlame',cx+(rand(i)-.5)*half*1.2,y,Math.max(12,half*2.6)*(1.15-age*.45),time+i*80+seed*17,{reduced,alpha:.85*Math.sin(Math.PI*Math.min(.95,Math.max(.05,age)))});
+    }
+  }else if(variant==='frost'){
+    const n=reduced?2:5;
+    for(let i=0;i<n;i++){
+      const r=rand(i),life=600+r*500,age=reduced?.35:((time+r*life*3)/life)%1;
+      const side=i%2?1:-1,y=y0+len*((i+.5)/n),x=cx+side*(half+age*half*2.5);
+      ctx.save();ctx.globalAlpha*=Math.min(1,(1-age)*1.5);ctx.translate(x,y);ctx.rotate(side*Math.PI/2+(r-.5)*.8);
+      variantShard(ctx,0,0,1.6+r,3+r*2,'#78bcebc9','#ecffff');ctx.restore();
+    }
+  }else if(variant==='toxic'){
+    const n=reduced?2:4;
+    for(let i=0;i<n;i++){
+      const r=rand(i),age=reduced?.4:(time/900+i/n+r)%1;
+      const y=y0+len*(.2+.65*r)+age*half*3,x=cx+(i%2?1:-1)*half*(.6+age*.6);
+      ctx.globalAlpha=.8*(1-age);ctx.fillStyle=i%2?'#a850c0':'#7ad04a';
+      ctx.beginPath();ctx.arc(x,y,1.4+age*2,0,TAU);ctx.fill();
+    }
+  }else if(variant==='rift'){
+    const n=reduced?2:3,flick=reduced?0:Math.floor(time/120);
+    ctx.lineWidth=1.4;
+    for(let i=0;i<n;i++){
+      const r=rand(i+flick),y=y0+len*r,side=(i+flick)%2?1:-1;
+      ctx.strokeStyle=i%2?'#ff78f0':'#08e8f0';
+      ctx.beginPath();ctx.moveTo(cx+side*half*.6,y);ctx.lineTo(cx+side*(half+4),y-3);ctx.lineTo(cx+side*(half+2),y+2);ctx.lineTo(cx+side*(half+6),y);ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],golden:['#ff9078','#912c23'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],poison:['#a8e04a','#3c5a1a'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228'],slag:['#3a2a24','#ff8a3a']};
 const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
 // [base collision diameter, visible canvas long edge]. Keeps hitbox-to-visual
@@ -2789,6 +2867,7 @@ function drawRiftPortal(ctx,x,y,r,open,time,reduced,warning){
   ctx.restore();
 }
 // Outer frame: drawn after translate(x,y), before the body is rotated.
+const goldenTrails=new Map();
 function drawVariantBack(ctx,e,time,reduced){
   const seed=variantSeed(e);
   if(e.variant==='rift'){
@@ -2808,20 +2887,19 @@ function drawVariantBack(ctx,e,time,reduced){
       ctx.restore();
     }
   }else if(e.variant==='golden'){
-    const sp=Math.hypot(e.vx||0,e.vy||0);
-    if(sp>10)for(let i=0;i<(reduced?2:4);i++){
-      const c=reduced?.28+i*.24:(time/500+i/4)%1,d=e.r*.6+c*e.r*1.6;
-      const ox=-(e.vx/sp)*d+Math.sin(seed+i*2.3)*6,oy=-(e.vy/sp)*d+Math.cos(seed+i*1.7)*6;
-      ctx.save();ctx.globalAlpha*=1-c;
-      ctx.translate(ox,oy);
-      ctx.scale(.55+.45*Math.abs(Math.cos(c*TAU)),1);
-      ctx.fillStyle='#9b571c';
-      ctx.beginPath();ctx.ellipse(0,1,4.6,3.4,0,0,TAU);ctx.fill();
-      ctx.fillStyle='#f7b93e';
-      ctx.beginPath();ctx.ellipse(0,0,4.4,3,0,0,TAU);ctx.fill();
-      ctx.strokeStyle='#fff2a7';ctx.lineWidth=1;
-      ctx.beginPath();ctx.ellipse(0,0,2.5,1.65,0,Math.PI,TAU);ctx.stroke();
-      ctx.restore();
+    // Same ribbon as 유체화 (ghostTrailFx), in gold.
+    let trail=goldenTrails.get(e.id);
+    if(!reduced&&Math.hypot(e.vx||0,e.vy||0)>10){
+      if(!trail){trail=[];goldenTrails.set(e.id,trail);}
+      const last=trail[trail.length-1],gap=last?Math.hypot(e.x-last.x,e.y-last.y):Infinity;
+      if(gap>110)trail.length=0;
+      if(gap>=4)trail.push({x:e.x,y:e.y,t:time});
+    }
+    if(trail){
+      while(trail.length&&time-trail[0].t>=ghostTrailFx.lifetime)trail.shift();
+      // Outer glow (spread 1.4) spans the drawn body, so the ribbon is as wide as the enemy.
+      if(trail.length)ghostTrailFx.draw(ctx,trail,time,-e.x,-e.y,enemySpriteExtent(enemyArtKey(e),e.r)/1.4,ghostTrailFx.goldLayers);
+      else goldenTrails.delete(e.id);
     }
   }else if(e.variant==='shadow'){
     const hidden=e.hiddenLeft>0,n=reduced?2:hidden?6:4;
@@ -3269,7 +3347,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   const vulnerable=e.armor>1||e.phase==='core';
   const isVariant=hasEnemyVariant(e);
-  const debuffs=e.debuffs;
+  // Segments share the head's health, so they show the head's burn/freeze/etc. too.
+  const debuffs=e.type==='segment'&&e.parentId?renderEnemyById.get(e.parentId)?.debuffs||e.debuffs:e.debuffs;
   const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced,debuffNow);
   if(e.goldAim){
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(e.goldAim.y-e.y,e.goldAim.x-e.x));
@@ -3279,7 +3358,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   if (e.type === 'spinner'&&!e.snowmanLeft) {
     const [sw_r,sw_w,sw_h]=e.spinBlade||SPINNER_BLADE;
-    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,variant:e.variant,big:e.big,tamed:e.tamed,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose,bladePaint:e.tamed?undefined:paintSpinnerSword,isVariant,variantEnemy:isVariant?e:null});
+    actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,variant:e.variant,big:e.big,tamed:e.tamed,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyBody:bodyPose,bladePaint:e.tamed?undefined:variantWeaponPainter('spinner',e.variant)||paintSpinnerSword,bladePaintCurrent:e.tamed?undefined:variantWeaponPainter('spinner',e.variant,variantSeed(e),time,reduced),isVariant,variantEnemy:isVariant?e:null});
     if(showBladeHitboxes)drawOrbitBladeBounds(ctx,orbitalBladePose(e.type,e,{sw_r,sw_w,sw_h}),x,y);
     return;
   }
@@ -3440,13 +3519,15 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   if(e.sword){
     const blade=orbitalBladePose(e.type,e,e.sword);
-    trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced,{length:140,alpha:.25},paintSaintSword);
+    const swordGhost=variantWeaponPainter('swordsaint',e.variant)||paintSaintSword;
+    const swordCurrent=variantWeaponPainter('swordsaint',e.variant,variantSeed(e),time,reduced)||swordGhost;
+    trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced,{length:140,alpha:.25},swordGhost,swordCurrent);
     const age=debuffNow-e.saintAttackAt;
     drawSaintSwordEffect(ctx,e,blade,age,reduced,true);
     if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,blade,0,0);
     if(e.sword.dual){
       const back=orbitalBladePose(e.type,e,e.sword,Math.PI);
-      trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced,{length:140,alpha:.25},paintSaintSword);
+      trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced,{length:140,alpha:.25},swordGhost,swordCurrent);
       drawSaintSwordEffect(ctx,e,back,age,reduced,false);
       if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,back,0,0);
     }
@@ -3468,7 +3549,8 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   if(e.type==='lancer'&&!e.unarmed){
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
     const pixel=LANCER_HELD_REACH/(62-4);
-    sprite(ctx,'enemy-weapon:lancer',-8*pixel,-62*pixel,15*pixel,66*pixel);
+    withWeaponVariant(ctx,e.variant,()=>sprite(ctx,'enemy-weapon:lancer',-8*pixel,-62*pixel,15*pixel,66*pixel));
+    drawWeaponVariantFx(ctx,e.variant,-.5*pixel,-62*pixel,4*pixel,4*pixel,time,reduced,variantSeed(e));
     ctx.restore();
   }
   if(e.type==='lantern'&&e.phase==='closed'){
@@ -3599,7 +3681,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     }
     if(e.type==='sickler'&&!e.unarmed){
       const hand=SICKLER_HANDS[bodyPose?.frame||0]||SICKLER_HANDS[0],size=drawn*1.05;
-      sprite(ctx,'enemy-weapon:sickler',-drawn*(6/7)+drawn*(12/7)*hand[0]-size*.72,-drawn+drawn*2*hand[1]-size*.86,size,size);
+      const sx=-drawn*(6/7)+drawn*(12/7)*hand[0]-size*.72,sy=-drawn+drawn*2*hand[1]-size*.86;
+      sprite(ctx,'enemy-weapon:sickler',sx,sy,size,size);
+      drawWeaponVariantFx(ctx,e.variant,sx+size/2,sy+size*.1,sy+size*.9,size*.3,time,reduced,variantSeed(e));
     }
   }
   ctx.restore();ctx.globalAlpha=1;
@@ -3622,7 +3706,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
     if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,bx,barY,w,5,time,reduced);
     if(isVariant)drawVariantHealthMark(ctx,bx-2,barY+2.5,e);
-    if(e.goldLeft>0&&!e.tamed)drawGoldenCountdown(ctx,bx+w/2,barY+7,e.goldLeft);
+    if(e.goldLeft>0&&!e.tamed)drawGoldenCountdown(ctx,bx,barY+7,e.goldLeft,w);
     if(e.type==='egg'&&e.hatchLeft!=null){
       const ratio=Math.max(0,Math.min(1,1-e.hatchLeft/(e.hatchTotal||2200)));
       ctx.fillStyle='#071018';ctx.fillRect(-w/2,barY+7,w,4);

@@ -93,6 +93,8 @@ const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
+// 거대 개체: move and attack at 70% speed; telegraphed attack areas grow 30%. Shots grow with the body.
+const GIANT={speed:.7,attackRate:.7,range:1.3};
 const spinnerBlade=()=>{const T=bestiary.THEME_TUNING.spinner;return {sw_r:T.swordOffset,sw_w:T.swordWidth,sw_h:T.swordLen};};
 const DEBUG_LEAD_MS=3000;
 const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
@@ -546,7 +548,7 @@ class EnemyArena {
   // A telegraphed area attack. Drawn from creation until armAt, then deals
   // damage (once per player, or repeatedly with tick) until `until`.
   addHazard(e,h){
-    const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
+    const sizeScale=e.big?GIANT.range:1;
     const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length&&!h.fixedLength?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
     const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
     if (e.variant==='frenzy'&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
@@ -874,6 +876,7 @@ class EnemyArena {
     if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed||this.random()<1-chance) return e;
     e.big=1;e.hp=e.hpmax=Math.round(e.hp*2.5);e.r=Math.round(e.r*1.35*10)/10;
     e.power=(e.power||1)*1.3;e.contact=Math.round(e.contact*1.3);e.xp=Math.round(e.xp*2.5);
+    e.speedScale=(e.speedScale||1)*GIANT.speed;
     return e;
   }
   normalTypes(level,exclude=[]) {
@@ -1660,6 +1663,13 @@ class EnemyArena {
         if (e.nextAttack>now) e.nextAttack=Math.max(now,e.nextAttack-bonus);
         if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
         if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
+      }
+      // 거대: attack cooldowns and recovery run at attackRate speed.
+      if (e.big) {
+        const lag=dt*1000*(1-GIANT.attackRate);
+        if (e.nextAttack>now) e.nextAttack+=lag;
+        if (e.nextShot>now) e.nextShot+=lag;
+        if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil+=lag;
       }
       const stunned=e.stunUntil>now,rooted=e.rootUntil>now;
       if (rooted) this.cancelDash(e,now);

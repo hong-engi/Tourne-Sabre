@@ -53,7 +53,7 @@ const SPECS={
   mender:    {r:19,hp:26,speed:78,xp:25,contact:6, unlock:33},
   // Centipede
   shotbug:   {r:20,hp:34,speed:60,xp:27,contact:8, unlock:36},
-  railCrawler: {r:17,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2},
+  railCrawler: {r:30,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2},
   leech:     {r:15,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
   chick:     {r:14,hp:16,speed:110,xp:0,contact:9,unlock:Infinity,mass:.5},
   // Elites arrive in packs of 2-3 (THEME_ELITES), so each is about 60% of the old solo elite.
@@ -203,6 +203,8 @@ function reacted(A,e,now,inRange){
   if (!inRange) {e.reactAt=null;return false;}
   if (e.reactAt==null) e.reactAt=now+A.random()*(A.reactSpread??REACT_SPREAD_MS);
   if (now<e.reactAt) return false;
+  // A 방패 variant attacks only once its slow-turning head faces the player.
+  if (e.variant==='shield'&&e.headAligned===false) return false;
   if (A.attackSlotFull&&A.attackSlotFull(e)) return false;
   e.reactAt=null;A.takeAttackSlot&&A.takeAttackSlot(e);return true;
 }
@@ -234,7 +236,7 @@ const THEME_TUNING={
   masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashMs:600,maskDashEveryMs:6500},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
-  lancer:{range:350,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
+  lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
   pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
   clockhand:{range:240,keep:150,windup:500,active:650,recover:1050,cooldown:1100,r:300,damage:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:300,thrustLength:600,thrustWidth:50,thrustMs:500,thrustDamage:24,thrustRecover:900,
@@ -250,7 +252,7 @@ const THEME_TUNING={
     strandWidth:22,strandMs:5000,strandSlow:.55,sprawl:2,sprawlMin:180,sprawlMax:300},
   galewing:{keep:300,range:440,windup:300,windMs:1800,windLength:340,windSpread:70*DEG,windTurn:1.4,stripWarnMs:120,windForce:230,recover:400,cooldown:0,
     featherDelay:500,featherSpread:35*DEG,featherSpeed:240,featherHoming:1.8,featherR:9,featherMs:3200,featherDamage:12},
-  railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:42,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
+  railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:60,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
   spinner:{swordLen:80,swordWidth:22,swordOffset:54,spin:155*DEG},
   duelist:{range:400,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashWindup:550,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
   bladedancer:{spinR:135,spinDamage:16,waveSpeed:480,waveReturnMs:700,waveTurnMs:450,waveDamage:15,waveTaken:1.3},
@@ -1982,7 +1984,7 @@ Object.assign(AI,createEliteAI({phase,stop,chase,keepRange,aimAt,turnToward,dmg,
 Object.assign(AI,createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,clamp}));
 const CENTIPEDE_HEAD_GAP=48,CENTIPEDE_SEG_GAP=39,CENTIPEDE_MAX_BEND=0.52;
 // Parts that follow their parent each tick (after the parent moved).
-const RAIL_SEGMENTS=3,RAIL_HEAD_GAP=25,RAIL_SEG_GAP=22;
+const RAIL_SEGMENTS=3,RAIL_HEAD_GAP=50,RAIL_SEG_GAP=44;
 const railOffset=index=>RAIL_HEAD_GAP+index*RAIL_SEG_GAP;
 function resetRailPath(A,e){
   const limit=edgeOf(A,e.r),length=railOffset(RAIL_SEGMENTS-1);
@@ -2079,7 +2081,7 @@ function onSpawn(A,e,player,now){
     for(let index=0;index<RAIL_SEGMENTS;index++){
       const point=pointOnRailPath(e.path,railOffset(index));
       const segment=A.spawnPart(e,'segment',point,now);
-      segment.index=index;segment.facing=e.facing;segment.r=12;segment.contact=Math.round(7*e.power);
+      segment.index=index;segment.facing=e.facing;segment.r=30;segment.contact=Math.round(7*e.power);
     }
   }
   if (e.type==='balloon') {

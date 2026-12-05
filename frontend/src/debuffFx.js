@@ -40,16 +40,29 @@ const GLYPHS = {
       diamond(ctx, x, y, 4, 1.4);
     }
   }],
-  confusion: ['#d79aff', (ctx, phase) => {
-    ctx.rotate(phase / 480);
-    ctx.beginPath();
-    for (let i = 0; i <= 20; i++) {
-      const a = i * .31, radius = 1.2 + i * .28;
-      const x = Math.cos(a) * radius, y = Math.sin(a) * radius;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+  confusion: ['#c77dff', (ctx, phase) => {
+    // A flattened two-arm vortex spins over the head like the stun orbit, with small curls circling it.
+    const spin = phase / 170;
+    for (let arm = 0; arm < 2; arm++) {
+      ctx.strokeStyle = arm ? '#e7c2ff' : '#a54dff';
+      ctx.beginPath();
+      for (let i = 0; i <= 16; i++) {
+        const a = spin + arm * Math.PI + i * .42, radius = .8 + i * .58;
+        const x = Math.cos(a) * radius, y = Math.sin(a) * radius * .42;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 3; i++) {
+      const a = -phase / 260 + i * TAU / 3;
+      const x = Math.cos(a) * 12, y = Math.sin(a) * 4;
+      ctx.strokeStyle = Math.sin(a) < 0 ? '#8a45d6' : '#dcaaff';
+      ctx.beginPath();
+      ctx.arc(x, y, 2.4, spin * 2 + i, spin * 2 + i + TAU * .75);
+      ctx.stroke();
+    }
   }],
   fear: ['#f782ab', (ctx, phase) => {
     const shake = Math.sin(phase / 130) * 1.8;

@@ -35,7 +35,7 @@ function recordingContext() {
 beforeEach(resetEffects);
 afterEach(() => jest.restoreAllMocks());
 
-test('ignite glows as orange neon on current blades only, with no pixel flames', () => {
+test('ignite glows as orange neon on current blades only, with embers instead of zone flames', () => {
   jest.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
   jest.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(64);
   jest.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(128);

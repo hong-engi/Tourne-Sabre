@@ -59,7 +59,16 @@
     ctx.restore();
   }
 
-  const api = {draw, lifetime, slowLayers};
+  // Same ribbon as the ghost trail, in gold (황금 개체).
+  const goldLayers = [
+    {offset: 0, spread: 1.4, color: '#c07a10', alpha: .12},
+    {offset: 0, spread: .95, color: '#f0b030', alpha: .23},
+    {offset: -.64, spread: .105, color: '#ffd860', alpha: .75},
+    {offset: .58, spread: .08, color: '#ffe590', alpha: .72},
+    {offset: 0, spread: .16, color: '#fff6d0', alpha: .92},
+  ];
+
+  const api = {draw, lifetime, slowLayers, goldLayers};
   if (typeof module !== 'undefined') module.exports = api;
   else window.ghostTrailFx = api;
 }());
