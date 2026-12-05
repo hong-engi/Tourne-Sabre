@@ -3201,6 +3201,7 @@ function drawSaintSwordEffect(ctx,e,blade,age,reduced,primary){
 }
 // Matches THEME_TUNING.lancer.heldLength in backend bestiary.js (the held spear's hit segment).
 const LANCER_HELD_REACH=123;
+const LANCER_SPEAR_DRAW_MS=400;
 let lastEnemyList=[];
 // 막간 환영: a faint thread from each phantom to the real maestro shows the three are one body.
 function drawPhantomLink(ctx,e,me,size,time,reduced){
@@ -3567,9 +3568,17 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     const angle=Math.atan2(e.vy||0,e.vx||0),distance=e.r*.42;
     paintProcessedEffect(ctx,'stormGlideShear',-Math.cos(angle)*distance,-Math.sin(angle)*distance,e.r*3.3,time,{reduced,angle});
   }
-  if(e.type==='lancer'&&!e.unarmed){
-    ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
+  const spearDraw=e.type!=='lancer'?0:!e.unarmed?1:!reduced&&e.phase==='recover'&&Number.isFinite(e.spearReadyAt)
+    ?Math.max(0,Math.min(1,1-(e.spearReadyAt-debuffNow)/LANCER_SPEAR_DRAW_MS)):0;
+  if(spearDraw>0){
     const pixel=LANCER_HELD_REACH/(62-4);
+    ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
+    if(spearDraw<1){
+      // Hide the part of the spear still inside the body as it slides forward.
+      ctx.beginPath();ctx.rect(-8*pixel,-62*pixel,15*pixel,66*pixel);ctx.clip();
+      const ease=spearDraw*spearDraw*(3-2*spearDraw);
+      ctx.translate(0,66*pixel*(1-ease));
+    }
     withWeaponVariant(ctx,e.variant,()=>sprite(ctx,'enemy-weapon:lancer',-8*pixel,-62*pixel,15*pixel,66*pixel));
     drawWeaponVariantFx(ctx,e.variant,-.5*pixel,-62*pixel,4*pixel,4*pixel,time,reduced,variantSeed(e));
     ctx.restore();

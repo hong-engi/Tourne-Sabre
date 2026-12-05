@@ -3470,6 +3470,7 @@ class EnemyArena {
     // The charger's endpoint draws the windup arrow and the lane during the dash.
     if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
     if (e.type==='spinner') {const b=spinnerBlade();row.spinBlade=[b.sw_r,b.sw_w,b.sw_h];}
+    if(e.type==='lancer'&&e.phase==='recover'&&e.unarmed)row.spearReadyAt=e.phaseUntil;
     if(e.seal&&e.seal.until>now){
       row.sealLeft=e.seal.until-now;
       if(e.seal.born!=null)row.sealAt=e.seal.born;
