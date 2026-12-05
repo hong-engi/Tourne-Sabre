@@ -96,6 +96,7 @@ class EnemyLab {
     if (now-sim.clock>1500) sim.clock=now-100;
     let t=sim.clock;
     const target=Math.min(now,t+1500);
+    const killHits=[];
     while (t<target) {
       const dt=Math.min(33,target-t);t+=dt;
       if (move) {
@@ -113,7 +114,7 @@ class EnemyLab {
       if (attack) {
         const poses=[];for (let k=1;k<=4;k++) poses.push({sw_angle:prev+(dummy.sw_angle-prev)*k/4,...SWORD});
         arena.lastAttack.delete(String(dummy._id));
-        arena.attack({...dummy,poses},t);
+        for(const hit of arena.attack({...dummy,poses},t).hits)if(hit.killed)killHits.push(hit);
       }
       // Bring the subject back when it dies so the page never goes empty.
       this.respawn(sim,t);
@@ -121,7 +122,7 @@ class EnemyLab {
     sim.clock=t;
     for (const [key,other] of this.sims) if (now-other.seen>IDLE_DROP_MS) this.sims.delete(key);
     const state=arena.state(t);
-    return {...state,t,type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,...SWORD,debuffs:arena.playerDebuffs(dummy,t)},hits:sim.hits,damage:sim.damage};
+    return {...state,t,type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,...SWORD,debuffs:arena.playerDebuffs(dummy,t)},hits:sim.hits,damage:sim.damage,killHits};
   }
   // Playable lab step: the user directly controls the knight and fights the spawned enemy.
   stepPlay(type,now=Date.now(),input={}) {

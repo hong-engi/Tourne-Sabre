@@ -314,6 +314,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
             at=performance.now();
             if(stop)return;
             scene=data[selected];
+            (scene?.killHits||[]).forEach(showLabHit);
           }
           if(scene){
             let entry=scenes.current[selected];

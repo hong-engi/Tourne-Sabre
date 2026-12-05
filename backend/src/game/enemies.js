@@ -966,7 +966,7 @@ class EnemyArena {
     if (r) {
       const killed=e.hp===0;
       const event={id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed,...info.flags};
-      if(killed)event.enemyBody=compactObj({type:hit.type,variant:hit.variant,phase:hit.phase,twinB:hit.twinB,maestroPhantom:hit.maestroPhantom});
+      if(killed)event.enemyBody=compactObj({type:hit.type,r:hit.r,variant:hit.variant,phase:hit.phase,twinB:hit.twinB,maestroPhantom:hit.maestroPhantom});
       r.hits.push(event);
     }
     if (mod&&mod.own.bossLoot&&e.tier==='boss'&&e.hp>0) this.bossLootStage(e,credit,now);

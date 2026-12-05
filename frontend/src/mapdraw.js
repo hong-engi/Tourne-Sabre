@@ -3505,6 +3505,7 @@ function nameplate(ctx, p, own, x, y) {
 }
 const EXHAUST_FX_MS=700;
 const BLADE_CONTACT_MS=240;
+const KILL_FRAGMENT_MS=480;
 function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground){
   if(foreground&&!reduced&&elapsed>=90)return;
   const hurt=fx.type==='hurt',contact=fx.bladeContact;
@@ -3590,12 +3591,19 @@ function feedback(ctx,camera,width,height,time,reduced){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
     }
-    if(fx.type==='kill'&&elapsed<320){
-      const progress=elapsed/320;
-      const spread=reduced?18:10+24*(1-(1-progress)**2);
+    if(fx.type==='kill'&&elapsed<KILL_FRAGMENT_MS){
+      const progress=elapsed/KILL_FRAGMENT_MS;
+      const edge=Math.min(56,fx.enemyBody?.r||17);
+      const spread=edge+(reduced?12:8+30*(1-(1-progress)**2));
       const count=reduced?4:7;
+      if(!fx.fragmentColors){
+        const palette=enemyFragmentPalette(fx.enemyBody,fx.born,reduced);
+        if(palette.length)fx.fragmentColors=Array.from({length:7},()=>palette[Math.floor(Math.random()*palette.length)]);
+      }
       ctx.save();
-      ctx.globalAlpha=1-progress;
+      ctx.globalAlpha=Math.min(1,2*(1-progress));
+      ctx.strokeStyle='#f2e5cd';
+      ctx.lineWidth=1;
       for(let i=0;i<count;i++){
         const angle=fx.seed+i*TAU/count;
         const distance=spread*(i%2?.8:1);
@@ -3603,11 +3611,8 @@ function feedback(ctx,camera,width,height,time,reduced){
         ctx.translate(x+Math.cos(angle)*distance,y+Math.sin(angle)*distance);
         ctx.rotate(angle);
         ctx.fillStyle=fx.fragmentColors?.[i]||(i%2?'#9fd8ff':'#e8f8ff');
-        ctx.fillRect(-3,-1.5,6,3);
-      if(!fx.fragmentColors){
-        const palette=enemyFragmentPalette(fx.enemyBody,fx.born,reduced);
-        if(palette.length)fx.fragmentColors=Array.from({length:7},()=>palette[Math.floor(Math.random()*palette.length)]);
-      }
+        ctx.fillRect(-4,-2.5,8,5);
+        ctx.strokeRect(-4,-2.5,8,5);
         ctx.restore();
       }
       ctx.restore();
