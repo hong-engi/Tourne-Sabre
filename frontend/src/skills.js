@@ -1,6 +1,6 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive,FAN_SPREAD_BLADE}=require('./gameRules');
 const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 const {mainWeaponType,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
@@ -177,7 +177,6 @@ function spinModifier(player,mod,now) {
 const TAU=Math.PI*2;
 // The swords that make up the player's spinning ring; ring augments treat each of them alike.
 const RING_BLADE=/^(main|twin|storm-\d+)$/;
-const FAN_SPREAD_BLADE=/^(?:(?:main|twin|back)$|(?:storm|guard)-\d+$|sk-(?:giantBack|giantRainbow|rainbow|nebula|kingsMarch|scabbard|lingerTwin|growTwin|myriad|reverseTwin|holyCross|diceBlade|soulSword|rpsDagger|chorus|cloneBug|mergedTurret|chaosTwin|splitSword)-\d+$)/;
 const SWORD_AUGS=['eyeOfTyphoon','circleMove','orbitMove','comboRhythm','quickStart','recoilSpin','offsetOrbit','ellipseSlash','halfSwing','fanAfterimage','gearShift','twinOrbit','accelPedal','straightLunge','allRoundSlash','centerShift','crescentOrbit','refluxBlade','voidSlash','focusArc','shortBlade','adaptiveLength','mercuryBlade','reversedSize','bladeExtend','bladeHone','meteorBlade','guardSword','rubberBlade','gravityGod','mirrorGiant','bladeTempest','weaponThief','rpsSword','fidgetSpinner','snowballSword','boomerangMain','chainsawMode','whipBlade','pendulumArc','spiralDrill','elasticHinge','antennaBlade','shotAbsorbBlade','accelSatellite','windupClockBlade','sonicSword','bloodSword','fixedGiantBlade','spinBoomerang','legendarySword','bladeCorridor','emptyHandWeight'];
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The blade angle's world direction.
@@ -1435,7 +1434,10 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
         swords.splice(center,0,swords.shift());
       }
       const step=Math.min(spreadDeg,maxArcDeg/(swords.length-1))*Math.PI/180;
-      swords.forEach((b,i)=>{b.sw_angle=player.sw_angle+(i-center)*step;});
+      swords.forEach((b,i)=>{
+        b.sw_angle=player.sw_angle+(i-center)*step;
+        b.fanTravel=s.turnAcc||0;
+      });
     }
   }
   player.combatState.boomerang=!!s.boomerang;

@@ -246,7 +246,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,dashPath:blade.dashPath,turn:blade.turn,phase:blade.phase,
       x:r2(blade.x??me.pos.x),
       y:r2(blade.y??me.pos.y),
-      sw_angle:r2(blade.sw_angle),
+      sw_angle:r2(blade.sw_angle),fanTravel:blade.fanTravel,
       sw_r:r2(blade.sw_r),
       sw_w:r2(blade.sw_w),
       sw_h:r2(blade.sw_h),

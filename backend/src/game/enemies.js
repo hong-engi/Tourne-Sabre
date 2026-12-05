@@ -1,4 +1,4 @@
-const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE,bowlingBallActive}=require('../../../frontend/src/gameRules');
+const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
@@ -242,9 +242,11 @@ function bladePoses(player,arena,now) {
   const mod=modifiers(player.augments),kit=kitFor(player);
   const raw=Array.isArray(player.poses)?player.poses.slice(-400):[];
   const groups=new Map();
-  for (const q of raw) {
+  for (const [order,q] of raw.entries()) {
     if (!q || !POSE_FIELDS.every(k=>Number.isFinite(q[k]))) continue;
     const blade=typeof q.blade==='string'?q.blade:'main';
+    const fanPose=mod.own.fanSpread&&Number.isFinite(q.fanTravel)&&q.fanTravel>=0&&FAN_SPREAD_BLADE.test(blade)
+      ?{fanTravel:q.fanTravel,fanOrder:order}:null;
     // Expansion blades (sk-<kind>-n): the skill engine owns their power.
     const summon=/^turret-\d+\/(sk-.+)$/.exec(blade);
     if (blade.startsWith('sk-')||summon) {
@@ -256,7 +258,7 @@ function bladePoses(player,arena,now) {
       const isScaled=/(?:^|\/)sk-(giantBack|rainbow|giantRainbow|fanAfterimage|mirrorSat|guardSword|boomSat|scabbard|splitSword|reverseTwin|cloneMaster|boomSwarm|rpsDagger|chorus|cloneBug|nunchuck|holyCross|shadowBlade|rearWing|mergedTurret|twinTurret|chaosTwin|lingerTwin|growTwin|myriad)-/.test(blade);
       const maxW=isScaled?Math.ceil(60*mod.width*1.5):60;
       const maxH=isScaled?Math.ceil(Math.max(120,(player.sw_h||165)*3.1,165*mod.length*mod.fortressLength*3.1)):120;
-      const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power};
+      const pose={sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:Math.min(maxW,q.sw_w),sw_h:Math.min(maxH,q.sw_h),power,...fanPose};
       if (Number.isFinite(q.vt)) pose.vt=q.vt;
       if (Number.isSafeInteger(q.turn)) pose.turn=q.turn;
       if (blade.startsWith('sk-boomSwarm-')&&(q.phase==='back'||q.phase==='out')) pose.phase=q.phase;
@@ -270,7 +272,7 @@ function bladePoses(player,arena,now) {
     const activeTwin=(q.skillState||player.skillState||{}).twin===true;
     if(local==='twin'&&!activeTwin)continue;
     const kind=local.split('-')[0];
-    const pose={vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*((kind==='storm'||local==='main')&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
+    const pose={...fanPose,vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*((kind==='storm'||local==='main')&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
     if (blade==='boomerang'&&Number.isSafeInteger(q.turn)) pose.turn=q.turn;
     if (Number.isSafeInteger(q.twinToken)) pose.twinToken=q.twinToken;
     if (blade==='boomerang'&&(q.phase==='back'||q.phase==='pp')) pose.phase=q.phase;
@@ -2769,7 +2771,23 @@ class EnemyArena {
       if (sword&&mod.own.stepOffBlade&&skill.stepOff===true) factor*=1+V.stepOffBlade.damage;
       const hook={now,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,token:pose.thrustToken,phase:pose.thrustPhase,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       factor*=this.strikeHooks(player,state,mod,e,hook);
-      const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
+      let fanCombo,fanPrevious,fanMult=1;
+      if (pose.fanTravel!==undefined) {
+        const v=V.fanSpread,combos=ownerState.fanCombos||(ownerState.fanCombos=new WeakMap());
+        fanCombo=combos.get(hitTarget);
+        fanPrevious=fanCombo?.blades.get(blade);
+        const advanced=fanCombo?pose.fanTravel-fanCombo.start:0;
+        // Measure from the first hit so a fan can cross the angle wrap in one sweep.
+        if (!fanCombo||pose.fanTravel<fanCombo.latest||advanced>=2*Math.PI||
+            (fanPrevious&&pose.fanTravel-fanPrevious.pose.fanTravel>Math.PI)) {
+          fanCombo={start:pose.fanTravel,latest:pose.fanTravel,blades:new Map()};
+          combos.set(hitTarget,fanCombo);
+          fanPrevious=undefined;
+        }
+        if (!fanPrevious) fanMult=Math.min(v.maxHitMult,v.hitMult**fanCombo.blades.size);
+        else if (fanPrevious.pose===pose) fanMult=fanPrevious.mult;
+      }
+      const damage=Math.max(1,Math.round(base*(factor*fanMult+hook.extra*(turret?TURRET_DAMAGE:1))));
       const at={x:e.x,y:e.y};
       const basicSword=blade==='main'&&!skill.giant&&!skill.whirl&&!skill.thrust&&!skill.dash;
       const flags=main?{}:{blade};if (crit) flags.crit=true;if (superHit) flags.superCrit=true;
@@ -2778,6 +2796,10 @@ class EnemyArena {
       const swordBonus=sword&&mod.own.heavySwing?V.heavySwing.damage:0;
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,thrustToken:pose.thrustToken,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
+      if (landed&&fanCombo&&!fanPrevious) {
+        fanCombo.blades.set(blade,{pose,mult:fanMult});
+        fanCombo.latest=pose.fanTravel;
+      }
       hook.after.forEach(fn=>fn());
       if (landed&&blade==='main'&&hitTarget.hp>0&&mod.synergy?.summoner>=6) {hitTarget.commandMarkUntil=now+3000;hitTarget.commandMarkBy=id;}
       if (landed&&main&&mod.synergy?.spinManiac>=4&&(mod.own.chainsawMode||mod.own.focusArc)) {
@@ -2974,6 +2996,7 @@ class EnemyArena {
       }
       if(part.length)passes.push([blade,part,last]);
     }
+    const fanStrikes=[];
     const histProbe={x:0,y:0,r:0},viewProbe={x:0,y:0,r:0};
     const prDefault=player.r||25;
     for (const [blade,poses,signature] of passes) {
@@ -3058,7 +3081,8 @@ class EnemyArena {
             contact.angle=wire(-pose.sw_angle+direction);
             contact.x=wire(contact.x);contact.y=wire(contact.y);
           }
-          strike(e,pose,blade,weapon,strikeY,contact);
+          if (pose.fanOrder!==undefined) fanStrikes.push({e,pose,blade,weapon,strikeY,contact});
+          else strike(e,pose,blade,weapon,strikeY,contact);
           if (orb>=0) {popped=true;break;}
         }
       }
@@ -3106,6 +3130,11 @@ class EnemyArena {
         if (mod.own.shards) this.shatterShot(s,id,base,now);
         if (mod.parry&&!sturdy) {this.swatShot(s,id,player,mod,base,now);if (orb<0&&(mod.own.bladeCloneBug||mod.own.shotAbsorbBlade)) this.shotCut(state,mod);}
       }
+    }
+    // Attack packets group poses by blade; the combo follows the original contact order.
+    fanStrikes.sort((a,b)=>a.pose.fanOrder-b.pose.fanOrder);
+    for (const {e,pose,blade,weapon,strikeY,contact} of fanStrikes) {
+      if (e.hp>0) strike(e,pose,blade,weapon,strikeY,contact);
     }
     for (const burst of Array.isArray(player.bursts)?player.bursts.slice(0,32):[]) {
       if (burst&&(burst.kind==='cast'||burst.kind==='recast')){
