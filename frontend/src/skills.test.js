@@ -25,7 +25,7 @@ test('giant and haste stack and expire without permanently changing the weapon',
   const p = player(); activate(p,'KeyW',100); activate(p,'KeyE',100);
   updateWeapon(p,200,1/30);
   expect(p.sw_h).toBeCloseTo(H*SK('giant').lengthScale); expect(p.sw_speed).toBeCloseTo(Math.PI*SK('accel').spinScale);
-  updateWeapon(p,3300,1/30);
+  updateWeapon(p,100+Math.max(SK('giant').duration,SK('accel').duration)+100,1/30);
   expect(p.sw_h).toBeCloseTo(H); expect(p.sw_w).toBe(W); expect(p.sw_speed).toBe(Math.PI);
 });
 test('augmented cooldown and duration are shorter or longer than the base ones',()=>{
@@ -43,7 +43,7 @@ test('쌍검 gives the extra sword only while active and restores the main sword
     const p=loadoutPlayer(['twinBlade','giant','accel','turret']);p.augments=augments;
     activate(p,'KeyQ',0);activate(p,'KeyW',0);activate(p,'KeyE',0);updateWeapon(p,100,0);
     expect(p.blades.find(b=>b.blade==='twin')).toBeDefined();
-    updateWeapon(p,3000,0);
+    updateWeapon(p,Math.max(SK('twinBlade').duration,SK('giant').duration,SK('accel').duration)+100,0);
     expect(p.blades.find(b=>b.blade==='twin')).toBeUndefined();
     expect(p.blades.find(b=>b.blade==='main').power).toBe(1);
     expect(p.attackMultiplier).toBe(1);
