@@ -189,7 +189,7 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           holdInBossRing(me,entry.scene.bossRing);
           for(const ev of me.skills.events.splice(0))addEffect(ev.type,ev,'');
           me.swordPoses=me.swordPoses||[];
-          for(const b of me.blades||[])me.swordPoses.push(b);
+          for(const b of me.blades||[])if(!b.visualOnly)me.swordPoses.push(b);
           if(me.swordPoses.length>400)me.swordPoses.splice(0,me.swordPoses.length-400);
           drawLabScene(ctx,entry.scene,{width,height},time,{
             at:entry.at,zoom,reduced,enemies,player:me,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,showBladeHitboxes,

@@ -292,6 +292,7 @@ function bladePoses(player,arena,now) {
     const pose={...fanPose,vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?1:BLADE_POWER[kind]||0)*((kind==='storm'||local==='main')&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
     if (blade==='boomerang'&&Number.isSafeInteger(q.turn)) pose.turn=q.turn;
     if (Number.isSafeInteger(q.twinToken)) pose.twinToken=q.twinToken;
+    if (local==='twin'&&mod.own.houndTwinBlade&&Number.isSafeInteger(q.houndSwing)&&q.houndSwing>0) pose.houndSwing=q.houndSwing;
     if (blade==='boomerang'&&(q.phase==='back'||q.phase==='pp')) pose.phase=q.phase;
     if (blade==='boomerang'&&q.phase==='pp'&&(mod.own.boomerangPingPong||mod.own.ricochetBoomerang)) {
       const ppPow=Math.max(mod.own.boomerangPingPong?V.boomerangPingPong.power:0,mod.own.ricochetBoomerang?V.ricochetBoomerang.power:0);
@@ -312,7 +313,7 @@ function bladePoses(player,arena,now) {
     if(kit.includes('thrust')&&Number.isSafeInteger(q.thrustToken)&&q.thrustToken>0&&['out','return'].includes(q.thrustPhase)){pose.thrustToken=q.thrustToken;pose.thrustPhase=q.thrustPhase;}
     const placed=Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-player.x,q.y-player.y)<(turret?(blade.includes('/')?2200:1500):700);
     if (placed) {pose.x=q.x;pose.y=q.y;}
-    else if (turret || ANCHORED.has(kind)) continue;
+    else if (turret || ANCHORED.has(kind) || pose.houndSwing) continue;
     const path=q.dashPath;
     if (placed&&blade==='main'&&pose.skillState?.dash&&!mod.own.highwayDash&&path&&
         [path.x,path.y,path.progress,path.token].every(Number.isFinite)&&path.progress>=0&&path.progress<=1&&
@@ -341,7 +342,8 @@ function bladePoses(player,arena,now) {
     poses.forEach((q,i)=>{
       const prev=i?poses[i-1]:lead;
       let motionFrom;
-      if (prev&&prev.dashToken===q.dashToken) {
+      // The hound only hits during its swing. Do not sweep across the flight or the windup between swings.
+      if (prev&&prev.dashToken===q.dashToken&&prev.houndSwing===q.houndSwing) {
         const px0=prev.x??player.x,py0=prev.y??player.y,px1=q.x??player.x,py1=q.y??player.y;
         const moveDist=Math.hypot(px1-px0,py1-py0);
         if (moveDist<250) {
@@ -2714,7 +2716,7 @@ class EnemyArena {
       this.syncLiveTurrets(player,id,state,mod,seenTurrets,now);
     }
     const alive=new Set(this.enemies.map(e=>e.id));
-    for (const key of state.touching.keys()) if (!alive.has(key.split('|')[1])||((key.includes('|thrust:')||key.includes('|dash:'))&&now-state.touching.get(key)>1000)) state.touching.delete(key);
+    for (const key of state.touching.keys()) if (!alive.has(key.split('|')[1])||(/\|(?:thrust|dash|hound):/.test(key)&&now-state.touching.get(key)>1000)) state.touching.delete(key);
     const turretStates=state.turretStates||(state.turretStates=new Map());
     const strikeOnce=(e,pose,blade,part,weapon,localY,bladeContact,impact)=>{
       const source=/^turret-\d+/.exec(blade);
@@ -3116,7 +3118,10 @@ class EnemyArena {
     for(const [blade,poses] of blades){
       let part=[],last;
       for(const q of poses){
-        const signature=q.thrustPhase?`|thrust:${q.thrustToken}:${q.thrustPhase}`:q.dashToken!==undefined?`|dash:${q.dashToken}`:'';
+        let signature='';
+        if(q.thrustPhase)signature=`|thrust:${q.thrustToken}:${q.thrustPhase}`;
+        else if(q.dashToken!==undefined)signature=`|dash:${q.dashToken}`;
+        else if(q.houndSwing!==undefined)signature=`|hound:${q.houndSwing}`;
         if(part.length&&signature!==last){passes.push([blade,part,last]);part=[];}
         part.push(q);last=signature;
       }

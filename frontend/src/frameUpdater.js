@@ -28,9 +28,10 @@ function buildSweptBlades(prevBlades,curBlades,prevPos,curPos){
   for(const b of prevBlades)if(b&&b.blade!=null&&!prevByName.has(b.blade))prevByName.set(b.blade,b);
   const out=[];
   for(const cur of curBlades){
+    if(cur.visualOnly)continue;
     out.push(cur);
     const prev=cur&&cur.blade!=null?prevByName.get(cur.blade):null;
-    if(!prev)continue;
+    if(!prev||prev.visualOnly||prev.houndSwing!==cur.houndSwing)continue;
     const px0=prev.x??prevPos.x,py0=prev.y??prevPos.y;
     const px1=cur.x??curPos.x,py1=cur.y??curPos.y;
     const moveDist=Math.hypot(px1-px0,py1-py0);
@@ -301,11 +302,12 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const viewStamp=map.enemyMotion.stampAt?map.enemyMotion.stampAt(now):undefined;
   const vt=Number.isFinite(viewStamp)?Math.round(viewStamp):undefined;
   for(const blade of me.blades){
+    if(blade.visualOnly)continue;
     me.swordPoses.push({
       blade:blade.blade,skillState:blade.skillState,thrustToken:blade.thrustToken,thrustPhase:blade.thrustPhase,dashPath:blade.dashPath,turn:blade.turn,phase:blade.phase,
       x:r2(blade.x??me.pos.x),
       y:r2(blade.y??me.pos.y),
-      sw_angle:r2(blade.sw_angle),fanTravel:blade.fanTravel,
+      sw_angle:r2(blade.sw_angle),fanTravel:blade.fanTravel,houndSwing:blade.houndSwing,
       sw_r:r2(blade.sw_r),
       sw_w:r2(blade.sw_w),
       sw_h:r2(blade.sw_h),

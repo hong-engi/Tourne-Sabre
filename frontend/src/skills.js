@@ -2,7 +2,7 @@
 // production named-export check after Babel inserts ES helper imports.
 const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive,FAN_SPREAD_BLADE}=require('./gameRules');
 const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
-const {mainWeaponType,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
+const {mainWeaponType,playerWeaponFrame,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
@@ -1027,6 +1027,61 @@ function batch13Blades(player,mod,s,now,dt,blades) {
     }
   }
 }
+function houndTwinPose(player,s,now,dt,restAngle) {
+  const v=V.houndTwinBlade,r=player.r,owner=player.pos;
+  const {hilt}=playerWeaponFrame('sabre',player.sw_w,player.sw_h);
+  const rest=bladeDir(restAngle),reach=r+player.sw_r-hilt;
+  const home={x:owner.x+rest.x*reach,y:owner.y+rest.y*reach};
+  const inRange=e=>e.hp>0&&Math.hypot(e.x-owner.x,e.y-owner.y)<=v.range;
+  let h=s.hound;
+  let foe=h&&h.targetId!=null?enemyById(h.targetId):null;
+  if (foe&&!inRange(foe)) foe=null;
+  const attack=h?.attack;
+  if (!foe&&(!attack||now>=attack.at+v.windupMs+v.swingMs)) {
+    const from=h||home;
+    let best=Infinity;
+    for (const e of liveEnemies()) {
+      if (!inRange(e)) continue;
+      const d=Math.hypot(e.x-from.x,e.y-from.y);
+      if (d<best) {best=d;foe=e;}
+    }
+    if (h) h.attack=null;
+  }
+  if (!h&&!foe) return null;
+  if (!h) h=s.hound={...home,angle:restAngle};
+  h.targetId=foe?.id;
+  if (h.attack) {
+    const a=h.attack,age=now-a.at,elapsed=age-v.windupMs;
+    if (elapsed<v.swingMs+v.recoveryMs) {
+      const t=Math.max(0,Math.min(1,elapsed/v.swingMs));
+      const active=elapsed>=0&&elapsed<=v.swingMs;
+      h.angle=elapsed<0?a.from+wrapAngle(a.start-a.from)*age/v.windupMs:a.start+a.arc*t;
+      return {x:h.x,y:h.y,sw_angle:h.angle,sw_r:hilt-r,houndPhase:active?'swing':'ready',visualOnly:!active,
+        ...(active?{houndSwing:a.token,skillState:player.combatState}:{})};
+    }
+    h.attack=null;
+  }
+  let goal=home,aim=restAngle;
+  if (foe) {
+    const dx=foe.x-h.x,dy=foe.y-h.y;
+    aim=dx||dy?Math.atan2(-dx,-dy):h.angle;
+    const dir=bladeDir(aim),gap=(foe.r||0)+v.standoff;
+    goal={x:foe.x-dir.x*gap,y:foe.y-dir.y*gap};
+  }
+  const dx=goal.x-h.x,dy=goal.y-h.y,d=Math.hypot(dx,dy),step=v.moveSpeed*dt;
+  if (d<=step) {
+    if (!foe) {s.hound=null;return null;}
+    h.x=goal.x;h.y=goal.y;
+    const token=s.houndSwing=(s.houndSwing||0)+1,side=token%2?1:-1;
+    h.attack={at:now,from:h.angle,start:aim-v.halfArc*side,arc:2*v.halfArc*side,token};
+  } else {
+    h.x+=dx/d*step;h.y+=dy/d*step;
+    const heading=Math.atan2(-dx,-dy);
+    h.angle=wrapAngle(h.angle+wrapAngle(heading-h.angle)*Math.min(1,dt*v.turnSpeed));
+  }
+  return {x:h.x,y:h.y,sw_angle:h.angle,sw_r:hilt-r,houndPhase:h.attack?'ready':'flight',visualOnly:true};
+}
+
 // 발도를 준비하는 동안에는 켜져 있는 다른 스킬의 지속 시간이 흐르지 않는다.
 function holdDurationsForIaido(player,mod,s,now,dt) {
   if (!(now<(s.until.iaido||0))||!(dt>0)) return;
@@ -1256,23 +1311,16 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   }
   around.forEach((b,i)=>blades.push({...b,sw_angle:player.sw_angle+(i+1)*Math.PI*2/(around.length+1)}));
   if (specialTwin) {
-    const hist=s.shadowHist||(s.shadowHist=[]),delay=own.shadowTwinBlade?V.shadowTwinBlade.delayMs:0;
-    hist.push({t:now,a:player.sw_angle});
-    while (hist.length>1&&hist[1].t<=now-delay) hist.shift();
-    let place=null;
-    if (own.houndTwinBlade) {
-      const v=V.houndTwinBlade;
-      let foe=s.houndId?enemyById(s.houndId):null;
-      if (foe&&Math.hypot(foe.x-player.pos.x,foe.y-player.pos.y)>v.range+(foe.r||0)+60) foe=null;
-      if (!foe) {foe=nearestEnemy(player,v.range);s.houndId=foe?foe.id:null;}
-      if (foe) {
-        s.houndAngle=((s.houndAngle??player.sw_angle+Math.PI)+player.sw_speed*dt*v.spinScale)%TAU;
-        place={x:foe.x,y:foe.y,sw_angle:s.houndAngle,sw_r:bladeOrbit(player.sw_h)};
-      }
+    let angle=player.sw_angle+Math.PI;
+    if (own.shadowTwinBlade) {
+      const hist=s.shadowHist||(s.shadowHist=[]),delay=V.shadowTwinBlade.delayMs;
+      hist.push({t:now,a:player.sw_angle});
+      while (hist.length>1&&hist[1].t<=now-delay) hist.shift();
+      angle=hist[0].a;
     }
-    if (!place) place={sw_angle:own.shadowTwinBlade?hist[0].a:player.sw_angle+Math.PI,sw_r:player.sw_r};
+    const place=(own.houndTwinBlade&&houndTwinPose(player,s,now,dt,angle))||{sw_angle:angle,sw_r:player.sw_r};
     blades.push({blade:'twin',sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower,...place});
-  }
+  } else s.hound=null;
   free.forEach(b=>blades.push(b));
   if (twinRev) blades.push({blade:'twin',sw_angle:s.counterAngle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower,twinToken:s.twinToken,skillState:{...player.combatState,counter:true}});
   const ring=blades.filter(b=>b.x==null&&RING_BLADE.test(b.blade));
@@ -1373,10 +1421,11 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
       }
     }
     for (const blade of copy.blades) if (command||blade.blade==='main') {
-      const th=blade.sw_h*sumSize*rampart;
+      const tw=blade.sw_w*sumSize,th=blade.sw_h*sumSize*rampart;
+      const radius=blade.houndPhase?playerWeaponFrame('sabre',tw,th).hilt-player.r:sumSize>1?bladeOrbit(th):blade.sw_r;
       blades.push({...blade,
         blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
-        x:blade.x??t.x,y:blade.y??t.y,sw_w:blade.sw_w*sumSize,sw_h:th,sw_r:sumSize>1?bladeOrbit(th):blade.sw_r,power:blade.power*skillDef('turret').damageScale,
+        x:blade.x??t.x,y:blade.y??t.y,sw_w:tw,sw_h:th,sw_r:radius,power:blade.power*skillDef('turret').damageScale,
         ...(blade.blade==='main'?{born:t.born,until:t.until,duration:t.duration}:{})});
     }
     const bursts=copy.skills.bursts.splice(0),events=copy.skills.events.splice(0);
@@ -1474,6 +1523,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
 }
 // Same rectangle test the server uses, for client-only checks (harvest).
 export function bladeTouches(blade,origin,r,circle) {
+  if (blade.visualOnly) return false;
   const ox=blade.x??origin.x,oy=blade.y??origin.y;
   const dx=circle.x-ox,dy=circle.y-oy;
   const c=Math.cos(blade.sw_angle),s=Math.sin(blade.sw_angle);

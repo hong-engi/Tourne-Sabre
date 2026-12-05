@@ -790,7 +790,7 @@ function drawPlayerBladeBounds(ctx,player,x,y){
   ctx.strokeStyle='#a3f4ff';ctx.lineWidth=1.5;
   if(!player.combatState?.mainHidden)draw(player,mainWeaponType(player.combatState?.rps,player.combatState?.glassCrack!=null));
   for(const pose of player.blades||[]){
-    if(pose.blade==='main')continue;
+    if(pose.blade==='main'||pose.visualOnly)continue;
     const type=playerWeaponType(pose.blade,pose,player.r,own);
     if(type)draw(pose,type);
   }
@@ -1641,6 +1641,21 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     if(c.x==null)continue;
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
     ctx.save();ctx.translate(x,y);
+    if(c.houndPhase){
+      const radius=me.r+c.sw_r,key=`${me.id}:${c.blade}:hound`;
+      ctx.shadowColor='#a6edff';ctx.shadowBlur=reduced?0:8;
+      if(c.houndPhase==='swing')trailed(ctx,key,c.sw_angle,radius,c.sw_w,c.sw_h,time,reduced,{length:105,alpha:.34},paintSabre);
+      else {
+        trails.delete(key);
+        ctx.rotate(-c.sw_angle);
+        if(c.houndPhase==='flight'&&!reduced){
+          ctx.strokeStyle='rgba(166,237,255,.65)';ctx.lineWidth=2;
+          ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(0,28);ctx.stroke();
+        }
+        paintSabre(ctx,c.sw_w,c.sw_h,radius);
+      }
+      ctx.restore();continue;
+    }
     if(kind==='clone'){
       const age=Number.isFinite(c.born)?Math.max(0,time-c.born):500;
       const dur=c.duration||2000;
