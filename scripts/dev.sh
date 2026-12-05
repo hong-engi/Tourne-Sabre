@@ -18,4 +18,6 @@ trap 'exit 143' TERM
 
 # Live reload would drop a run mid-fight or a Lab edit; a badge offers the new
 # build instead and ⌘R loads it (updates.js).
-PORT=3000 WDS_SOCKET_PATH=/live-reload-off NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--openssl-legacy-provider" npm start --prefix frontend
+# WDS_SOCKET_PATH would move the dev server's socket along with the client's, so
+# point only the client at a closed port instead.
+PORT=3000 WDS_SOCKET_PORT=1 NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--openssl-legacy-provider" npm start --prefix frontend
