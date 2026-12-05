@@ -32,7 +32,7 @@ function bladeHazardType(hazard) {
 
 function hazardBladePose(hazard,progress) {
   const {x,y,angle,length,width,spread,sweepReverse,from}=hazard;
-  const type=bladeHazardType(hazard);
+  const type=bladeHazardType(hazard),scale=hazard.sizeScale||1;
   if (hazard.kind==='cone') {
     const heading=angle-spread/2+spread*(sweepReverse?1-progress:progress);
     let bladeLength=length*.8,tipOffset=0;
@@ -42,11 +42,11 @@ function hazardBladePose(hazard,progress) {
       bladeLength=art.size[1]*rowScale;
       tipOffset=tipRow*rowScale;
     }
-    return {type,x,y,heading,width:44,length:bladeLength,radius:length-bladeLength/2+tipOffset,mirrored:sweepReverse};
+    return {type,x,y,heading,width:44*scale,length:bladeLength,radius:length-bladeLength/2+tipOffset,mirrored:sweepReverse};
   }
-  const bladeLength=Math.min(110,length),end=length-bladeLength/2;
+  const bladeLength=Math.min(110*scale,length),end=length-bladeLength/2;
   const start=Math.min(bladeLength/2,end);
-  return {type,x,y,heading:angle,width:Math.min(32,width),length:bladeLength,radius:start+(end-start)*progress};
+  return {type,x,y,heading:angle,width:Math.min(32*scale,width),length:bladeLength,radius:start+(end-start)*progress};
 }
 
 function bladeShotType(shot) {

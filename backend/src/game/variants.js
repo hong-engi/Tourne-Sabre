@@ -6,6 +6,10 @@ const V=AUGMENT_VALS;
 const bestiary=require('./bestiary');
 const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
 
+// Giant field and weapon geometry uses the same scale in warnings and hits.
+const GIANT={speed:.7,attackRate:.7,range:1.3};
+function attackRange(enemy){return enemy.big?GIANT.range:1;}
+
 const VARIANTS={
   // 질풍 keeps its own AI and attacks, and every dashEvery ms telegraphs a charge
   // at the player like 돌격수. It takes no collision damage (EnemyArena.damageEnemy).
@@ -101,9 +105,10 @@ const methods={
       const bonus=dt*1000*v.haste;
       if (e.nextAttack>now) e.nextAttack=Math.max(now,e.nextAttack-bonus);
       if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
+      if (e.nextSpecial>now) e.nextSpecial=Math.max(now,e.nextSpecial-bonus);
       if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
       // Telegraph hazards are shortened when created (EnemyArena.addHazard), so the windup keeps pace.
-      if (e.phase==='windup'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-dt*1000*(1/v.windup-1));
+      if ((e.phase==='windup'||e.phase==='aim')&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-dt*1000*(1/v.windup-1));
       return false;
     }
     if (e.variant==='frost') {
@@ -468,4 +473,4 @@ function install(Arena,serverOnly,deps){
   Object.assign(Arena.prototype,methods);
   for (const k of SERVER_KEYS) serverOnly.add(k);
 }
-module.exports={install,VARIANTS,KINDS,POOL,BASE_HP};
+module.exports={install,VARIANTS,KINDS,POOL,BASE_HP,GIANT,attackRange};

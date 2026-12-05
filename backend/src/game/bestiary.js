@@ -713,7 +713,7 @@ const AI={
     const now=c.now;
     if (e.phase==='core') {
       stop(e);
-      if (now>=e.phaseUntil) {e.phase='hunt';e.reassembled=true;e.r=SPECS.skeleton.r;e.hp=e.hpmax=Math.round(e.fullHp*.5);e.contact=e.coreContact;}
+      if (now>=e.phaseUntil) {e.phase='hunt';e.reassembled=true;e.hp=e.hpmax=Math.round(e.fullHp*.5);e.contact=e.coreContact;}
       return;
     }
     e.passThrough=e.phase==='guardRush'||e.phase==='enrageDash';
@@ -759,6 +759,7 @@ const AI={
         const a=e.launchAngle;
         target.slideVx=Math.cos(a)*680;target.slideVy=Math.sin(a)*680;
         target.slideUntil=now+750;target.slideDmg=dmg(A,e,18,now);target.hitIds=[];
+        target.slideAttack={sourceType:e.type,vfx:e.variant,variantPower:e.power};
         e.launchPillarId=null;phase(e,'recover',700,now);e.nextSpecial=now+4200;
         stop(e);return;
       }
@@ -799,11 +800,12 @@ const AI={
           e.hitIds.push(id);
           A.pendingPillarDamage=A.pendingPillarDamage||[];
           A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar',knockback:A.attackKnockback(e.slideVx,e.slideVy)});
+          A.markRevenge(id,e.parentId,c.now,e.slideAttack,p);
         }
       }
     } else {
       if (e.slideUntil) pillarMud(A,A.byId(e.parentId),e.x,e.y,c.now);
-      e.slideUntil=0;e.slideVx=0;e.slideVy=0;stop(e);
+      e.slideUntil=0;e.slideVx=0;e.slideVy=0;delete e.slideAttack;stop(e);
     }
     if (c.now>=e.expireAt) {e.hp=0;e.silent=true;}
   },
@@ -2148,7 +2150,6 @@ function onSpawn(A,e,player,now){
     e.baseSpeedScale=e.speedScale;
     for (const side of [-1,1]) {const b=A.spawnPart(e,'balloonPart',{x:e.x+side*20,y:e.y-e.r-14},now);b.side=side;}
   }
-  if (e.type==='skeleton') {e.fullHp=e.hpmax;e.coreContact=e.contact;}
   if (e.type==='gatekeeper'&&!A.spawningTwin&&player) {
     A.spawningTwin=true;
     const twin=A.spawn(player,'gatekeeper',now,{x:e.x+70,y:e.y},e.level);
@@ -2200,7 +2201,8 @@ function onDamage(A,e,amount,info,now){
 // Returning true keeps the enemy alive (it changes form instead).
 function onLethal(A,e,overkill,now){
   if (e.type==='skeleton'&&!e.reassembled&&e.phase!=='core') {
-    e.phase='core';e.phaseUntil=now+2200;e.invulnUntil=now+500;e.hp=e.hpmax=Math.round(e.fullHp*.3);e.r=SPECS.skeleton.r;e.contact=0;A.cancelHazards(e.id);stop(e);
+    e.fullHp=e.hpmax;e.coreContact=e.contact;
+    e.phase='core';e.phaseUntil=now+2200;e.invulnUntil=now+500;e.hp=e.hpmax=Math.max(1,Math.round(e.fullHp*.3));e.contact=0;A.cancelHazards(e.id);stop(e);
     return true;
   }
   if (e.type==='gatekeeper'&&e.phase==='core') {

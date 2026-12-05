@@ -3,6 +3,7 @@ const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
 const bestiary=require('./bestiary');
+const {install:installVariants,VARIANTS,GIANT,attackRange}=require('./variants');
 const geometry=require('../../../frontend/src/hazardGeometry');
 const {arenaExtents,clampArenaPoint,limitArenaVelocity,firstCircleHit,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
 const {bossArenaProfile}=require('./bossArenas');
@@ -92,9 +93,11 @@ const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
 const BIG_CHANCE=.08;
-// 거대 개체: move and attack at 70% speed; telegraphed attack areas grow 30%. Shots grow with the body.
-const GIANT={speed:.7,attackRate:.7,range:1.3};
-const spinnerBlade=()=>{const T=bestiary.THEME_TUNING.spinner;return {sw_r:T.swordOffset,sw_w:T.swordWidth,sw_h:T.swordLen};};
+function bomberRadius(enemy){return Math.round(BOMB_RADIUS*attackRange(enemy));}
+function spinnerBlade(enemy){
+  const T=bestiary.THEME_TUNING.spinner,scale=attackRange(enemy);
+  return {sw_r:T.swordOffset*scale,sw_w:T.swordWidth*scale,sw_h:T.swordLen*scale};
+}
 const DEBUG_LEAD_MS=3000;
 const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
@@ -380,7 +383,7 @@ const SERVER_ONLY=new Set(['waveCast','thrustStart','saintDashHits','saintDashLe
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
-  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','hitIds','roleCheckAt','maskInit','maskRingA','maskSlot','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock','infightUntil','infightBy','infightHitAt','bladeDanceAt','bladeDanceUntil',
+  'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','slideAttack','hitIds','roleCheckAt','maskInit','maskRingA','maskSlot','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock','infightUntil','infightBy','infightHitAt','bladeDanceAt','bladeDanceUntil',
   'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil','maskDashTargets','maskDashAt','maskDashWarnUntil','maskDashUntil','maskSwapSince','maskSwapRoll','maskSwapLowHp','maskSwapUntil',
   'decoyExpireAt','bellExpireAt','blastPoints','drumPoints','patternFireAt','dropPoints','sutureReady','frostTrailAt']);
 // Two decimals are plenty on screen and halve the size of every float.
@@ -405,6 +408,7 @@ const zoneLook=z=>{
 };
 // 변칙 개체 whose attacks carry their element and effects.
 const ELEMENTAL_VARIANTS=new Set(['fire','frost','toxic','rift']);
+const ELEMENTAL_HAZARD_STYLE={fire:'fire',frost:'frost',toxic:'poison',rift:'rift'};
 const COLLISION_AUGS=new Set(['bodyBash','bodyBashKing','wallImpact','wallBang','wallPinStun','tempestEye']);
 class EnemyArena {
   constructor(random = Math.random, options = {}) {
@@ -450,7 +454,7 @@ class EnemyArena {
   }
   recordPoses(now){
     this.posHistory.push({t:now,pos:new Map(this.enemies.map(e=>{
-      const sword=e.type==='spinner'?(e.stunUntil>now?null:spinnerBlade()):e.sword;
+      const sword=e.type==='spinner'?(e.stunUntil>now?null:spinnerBlade(e)):e.sword;
       return [e.id,{x:e.x,y:e.y,r:e.r,angle:e.angle||0,warp:e.warp||0,phase:e.phase,passThrough:e.passThrough,sword:sword?{...sword}:null}];
     }))});
     while(this.posHistory.length&&this.posHistory[0].t<now-REWIND_MS-60)this.posHistory.shift();
@@ -564,18 +568,35 @@ class EnemyArena {
   // A telegraphed area attack. Drawn from creation until armAt, then deals
   // damage (once per player, or repeatedly with tick) until `until`.
   addHazard(e,h){
-    const sizeScale=e.big?GIANT.range:1;
+    const sizeScale=attackRange(e);
     const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length&&!h.fixedLength?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
     const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
     if (e.variant==='frenzy'&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
-    if (ELEMENTAL_VARIANTS.has(e.variant)&&hazard.kind!=='visual'&&(hazard.damage>0||hazard.telegraph)) {
+    if (ELEMENTAL_VARIANTS.has(e.variant)&&hazard.kind!=='visual'&&(hazard.damage>0||hazard.telegraph||hazard.effect)) {
       hazard.vfx=e.variant;
       hazard.variantPower=e.power;
+      const native=hazard.fire?'fire':hazard.poison?'toxic':hazard.frost?'frost':null;
+      const replacesElement=native&&native!==e.variant;
+      // A burn-only or damage-free field applies the new status on its existing tick cadence.
+      if ((hazard.dot&&replacesElement)||(!hazard.damage&&!hazard.telegraph&&native!==e.variant)) {
+        hazard.statusOnly=true;
+        hazard.tick=true;
+      }
+      if (replacesElement) {
+        hazard.style=ELEMENTAL_HAZARD_STYLE[e.variant];
+        if (hazard.fire&&(hazard.art==='forgeFlame'||hazard.art==='flameJet')) delete hazard.art;
+        if (hazard.frost&&hazard.effect==='slow') {delete hazard.effect;delete hazard.force;}
+        delete hazard.dot;
+        delete hazard.fire;
+        delete hazard.poison;
+        delete hazard.poisonDamage;
+        delete hazard.frost;
+      }
     }
     // 광란: telegraphs arm sooner (the windup phase is cut to match in variants.js); the active time stays the same.
     const now=this.lastTime??0;
     if (e.variant==='frenzy'&&hazard.armAt>now) {
-      const cut=Math.round((hazard.armAt-now)*(1-require('./variants').VARIANTS.frenzy.windup));
+      const cut=Math.round((hazard.armAt-now)*(1-VARIANTS.frenzy.windup));
       hazard.armAt-=cut;if (hazard.until) hazard.until-=cut;
     }
     this.hazards.push(hazard);return hazard;
@@ -594,11 +615,17 @@ class EnemyArena {
     const finite=shot.finite||shot.land||shot.returnAt||shot.pauseAt||shot.kind==='spear'||shot.kind==='sabreWave';
     const until=finite?shot.until:Math.max(shot.until||0,now+18000);
     const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
-    const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale,...(shot.land?{land:{...shot.land,...(shot.land.r?{r:Math.round(shot.land.r*sizeScale)}:{})}}:{})}:shot;
+    const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale}:shot;
     e.shooter=true;
-    const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...scaled,until};
-    if (ELEMENTAL_VARIANTS.has(e.variant)) {s.vfx=e.variant;s.variantPower=e.power;}
+    const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...scaled,until,
+      sourceVariant:e.variant,sourceBig:e.big,variantPower:e.power};
+    if (ELEMENTAL_VARIANTS.has(e.variant)) s.vfx=e.variant;
     this.projectiles.push(s);return s;
+  }
+  shotSource(s){
+    // A field made by a shot inherits its caster's attributes even after the caster dies.
+    return {id:s.sourceId,type:s.sourceType,variant:s.sourceVariant,big:s.sourceBig,power:s.variantPower,
+      exhaustUntil:this.byId(s.sourceId)?.exhaustUntil};
   }
   spawnPart(parent,type,at,now){
     const part=this.spawn(null,type,now,at,parent.level);
@@ -650,7 +677,7 @@ class EnemyArena {
         this.blasts.push({id:`b-${++this.sequence}`,x:h.x,y:h.y,r:h.r||56,at:now,kind:h.vfx});
       }
       const weapon=bladeHazardType(h),from=weapon?now-dt*1000:now;
-      if (!(h.damage>0)||now<h.armAt||from>h.until) continue;
+      if (!(h.damage>0||h.statusOnly)||now<h.armAt||from>h.until) continue;
       const endPose=weapon?hazardBladePose(h,1):null;
       const bladeReach=endPose?Math.hypot(endPose.radius+endPose.length/2,endPose.width/2):0;
       let bladePoses;
@@ -674,6 +701,10 @@ class EnemyArena {
           if (now<(h.tickAt[id]||0)) continue;
           h.tickAt[id]=now+(h.tickMs||250);
         }
+        if (h.statusOnly) {
+          this.markRevenge(id,h.sourceId,now,h,p);
+          continue;
+        }
         if (h.hitSlow) this.applySlow(p,h.hitSlow.factor,h.hitSlow.ms,now);
         if (h.tick) {
           damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`});
@@ -687,7 +718,7 @@ class EnemyArena {
         if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
         if (h.once) h.until=0;
       }
-      if (!h.until) continue;
+      if (!h.until||!(h.damage>0)) continue;
       for (const ally of tamedTargets) {
         const id=ally._id;
         if (ally.hp<=0||h.hitIds.includes(id)) continue;
@@ -1236,20 +1267,21 @@ class EnemyArena {
     const r=this.reward(credit);
     if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'bomb'});
     const vfx=ELEMENTAL_VARIANTS.has(e.variant)?e.variant:undefined;
-    this.blasts.push({id:`b-${++this.sequence}`,x:e.x,y:e.y,r:BOMB_RADIUS,at:now,kind:vfx});
+    const radius=bomberRadius(e);
+    this.blasts.push({id:`b-${++this.sequence}`,x:e.x,y:e.y,r:radius,at:now,kind:vfx});
     if (vfx==='toxic') this.variantKilled(e,now);
     if (!hurtPlayers) return [];
     const damage=[],blast={sourceType:e.type,vfx,variantPower:e.power};
     for (const p of players) {
       const id=String(p._id);
-      if (circleTouchesBox(e.x,e.y,BOMB_RADIUS,playerHurtbox(p.x,p.y,p.r||25))&&this.canReceiveHit(id,now)) {
-        damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:BOMB_RADIUS},
+      if (circleTouchesBox(e.x,e.y,radius,playerHurtbox(p.x,p.y,p.r||25))&&this.canReceiveHit(id,now)) {
+        damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:radius},
           knockback:this.attackKnockback(p.x-e.x,p.y-e.y)});
         this.markRevenge(id,e.id,now,blast,p);
       }
     }
     for (const ally of this.tamedVariantTargets(now)) {
-      if (Math.hypot(ally.x-e.x,ally.y-e.y)<BOMB_RADIUS+ally.r)
+      if (Math.hypot(ally.x-e.x,ally.y-e.y)<radius+ally.r)
         this.damageTamedVariant(ally,this.outgoing(e,BOMB_DAMAGE*e.power,now),now,e);
     }
     return damage;
@@ -1263,7 +1295,7 @@ class EnemyArena {
   }
   markRevenge(playerId,sourceId,now,attack,player) {
     if (attack?.poison) this.applyPoison(playerId,attack.sourceType,attack.poisonDamage??attack.damage,now,player);
-    if (attack?.vfx&&!(attack.poison&&attack.vfx==='toxic')) this.variantHit(player,attack.vfx,attack.sourceType,attack.variantPower,now);
+    if (ELEMENTAL_VARIANTS.has(attack?.vfx)&&!(attack.poison&&attack.vfx==='toxic')) this.variantHit(player,attack.vfx,attack.sourceType,attack.variantPower,now);
     const found=sourceId&&this.byId(sourceId);
     if (!found) return;
     const e=TYPES[found.type].sharesHp?this.byId(found.parentId)||found:found;
@@ -1723,6 +1755,7 @@ class EnemyArena {
         const lag=dt*1000*(1-GIANT.attackRate);
         if (e.nextAttack>now) e.nextAttack+=lag;
         if (e.nextShot>now) e.nextShot+=lag;
+        if (e.nextSpecial>now) e.nextSpecial+=lag;
         if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil+=lag;
       }
       const stunned=e.stunUntil>now,rooted=e.rootUntil>now;
@@ -1807,9 +1840,8 @@ class EnemyArena {
         if (e.phase === 'aim' && now >= e.phaseUntil) {
           e.bodyActionAt=now-80;
           const speed=charged?SPIT_FAST_SPEED:SPIT_SPEED;
-          this.projectiles.push({id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
+          this.addShot(e,{x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
             vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',
-            vfx:ELEMENTAL_VARIANTS.has(e.variant)?e.variant:undefined,variantPower:e.power,
             damage:this.outgoing(e,(charged?SPIT_CHARGED_DAMAGE:SPIT_DAMAGE)*e.power,now),until:now+18000});
           e.shotCount=(e.shotCount||0)+1;
           e.charged=e.shotCount%3===2;
@@ -2135,9 +2167,9 @@ class EnemyArena {
         this.wheelStrip(s,now);
         const target=players.reduce((best,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(best.x-s.x,best.y-s.y)?p:best);
         const dx=target.x-s.x,dy=target.y-s.y,d=Math.hypot(dx,dy)||1;
-        s.reaimX=dx/d;s.reaimY=dy/d;s.launchAt=now+450;
-        const src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType||'roller'};
-        s.telegraphHazard=this.addHazard(src,{kind:'line',x:s.x,y:s.y,angle:Math.atan2(dy,dx),length:240,width:34,armAt:now+450,until:now+450,damage:0,telegraph:true,arrow:true});
+        s.reaimX=dx/d;s.reaimY=dy/d;
+        s.telegraphHazard=this.addHazard(this.shotSource(s),{kind:'line',x:s.x,y:s.y,angle:Math.atan2(dy,dx),length:240,width:34,armAt:now+450,until:now+450,telegraph:true,arrow:true});
+        s.launchAt=s.telegraphHazard.armAt;
       }
       if (s.telegraphHazard&&s.launchAt) {
         s.telegraphHazard.x=s.x;s.telegraphHazard.y=s.y;
@@ -2167,12 +2199,12 @@ class EnemyArena {
       }
       // Seeds and frost orbs that land unswatted become hazards where they land.
       if (s.land&&s.owner==='enemy'&&s.until>0&&now+50>=s.until) {
-        const l=s.land,src=s.vfx?{id:s.sourceId,type:s.sourceType,variant:s.vfx,power:s.variantPower}:this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType};
-        if (l.maxTraps) {
-          const active=this.hazards.filter(h=>h.sourceId===src.id&&h.art===l.art&&h.until>now);
-          if (active.length>=l.maxTraps) active[0].until=0;
+        const {arm=0,last,maxTraps,...field}=s.land;
+        if (maxTraps) {
+          const active=this.hazards.filter(h=>h.sourceId===s.sourceId&&h.art===field.art&&h.until>now);
+          if (active.length>=maxTraps) active[0].until=0;
         }
-        this.addHazard(src,{kind:l.kind,x:s.x,y:s.y,r:l.r,armAt:now+(l.arm||0),until:now+l.last,damage:l.damage,once:l.once,tick:l.tick,tickMs:l.tickMs,trap:l.trap,root:l.root,effect:l.effect,force:l.force,frost:l.frost,art:l.art,hitSlow:l.hitSlow});
+        this.addHazard(this.shotSource(s),{...field,x:s.x,y:s.y,armAt:now+arm,until:now+last});
         s.until=0;continue;
       }
       if (s.owner==='enemy') {
@@ -2365,7 +2397,7 @@ class EnemyArena {
     if (s.passX==null) return;
     const dx=s.x-s.passX,dy=s.y-s.passY,length=Math.hypot(dx,dy);
     if (length<WHEEL_STRIP_MIN) return;
-    const src=this.byId(s.sourceId)||{id:s.sourceId,type:s.sourceType||'roller'};
+    const src=this.shotSource(s);
     this.addHazard(src,{kind:'line',x:s.passX,y:s.passY,angle:Math.atan2(dy,dx),length,width:WHEEL_STRIP_WIDTH,armAt:now,until:now+WHEEL_STRIP_MS,
       damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fixedLength:true});
   }
@@ -3528,8 +3560,11 @@ class EnemyArena {
     if (e.variant==='shield') row.shieldAngle=wire(e.shieldAngle??e.facing??0);
     // The charger's endpoint draws the windup arrow and the lane during the dash.
     if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
-    if (e.type==='spinner') {const b=spinnerBlade();row.spinBlade=[b.sw_r,b.sw_w,b.sw_h];}
-    if(e.type==='lancer'&&e.phase==='recover'&&e.unarmed)row.spearReadyAt=e.phaseUntil;
+    if (e.type==='spinner') {const b=spinnerBlade(e);row.spinBlade=[b.sw_r,b.sw_w,b.sw_h];}
+    if(e.type==='lancer'){
+      row.spearReach=bestiary.THEME_TUNING.lancer.heldLength*attackRange(e);
+      if(e.phase==='recover'&&e.unarmed)row.spearReadyAt=e.phaseUntil;
+    }
     if(e.seal&&e.seal.until>now){
       row.sealLeft=e.seal.until-now;
       if(e.seal.born!=null)row.sealAt=e.seal.born;
@@ -3626,7 +3661,8 @@ class EnemyArena {
     if(e.guardBrokenUntil>now&&Number.isFinite(e.guardBrokenAt))staggerStarts.push(e.guardBrokenAt);
     if(e.bossStaggerUntil>now&&Number.isFinite(e.bossStaggerAt))staggerStarts.push(e.bossStaggerAt);
     if (staggerStarts.length) row.staggerAge=Math.max(0,Math.round(now-Math.max(...staggerStarts)));
-    if (e.type==='bomber'&&e.phase==='fuse') {row.fuseLeft=Math.round(Math.max(0,e.phaseUntil-now));row.fuseTotal=BOMB_FUSE_MS;}
+    if (e.type==='bomber'&&e.phase==='fuse') {row.fuseLeft=Math.round(Math.max(0,e.phaseUntil-now));row.fuseTotal=BOMB_FUSE_MS;row.blastRadius=bomberRadius(e);}
+    if (e.slideUntil>now&&ELEMENTAL_VARIANTS.has(e.slideAttack?.vfx)) row.slideVfx=e.slideAttack.vfx;
     if ((e.type==='shellback'||e.type==='valveKnight')&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
     if (e.type==='flea'&&e.phase==='leap'&&e.phaseUntil>e.leapStart) {
       const t=Math.max(0,Math.min(1,(now-e.leapStart)/(e.phaseUntil-e.leapStart)));
@@ -3659,7 +3695,7 @@ class EnemyArena {
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
         from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,vfx:h.vfx,
-        harmful:h.damage>0||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
+        harmful:h.damage>0||!!h.statusOnly||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threatPreview(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       tamedVariants:this.tamedVariantRows(now),
@@ -3688,7 +3724,7 @@ require('./batch18').install(EnemyArena,SERVER_ONLY);
 require('./batch19').install(EnemyArena,SERVER_ONLY);
 require('./batch20').install(EnemyArena,SERVER_ONLY);
 require('./batch21').install(EnemyArena,SERVER_ONLY);
-require('./variants').install(EnemyArena,SERVER_ONLY,{TYPES,clampWorld});
+installVariants(EnemyArena,SERVER_ONLY,{TYPES,clampWorld});
 require('./batch22').install(EnemyArena,SERVER_ONLY);
 require('./batch23').install(EnemyArena,SERVER_ONLY);
 require('./batch24').install(EnemyArena,SERVER_ONLY);

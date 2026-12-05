@@ -14,6 +14,7 @@
 | 작업 | 먼저 볼 곳 |
 | --- | --- |
 | 메모 확인·반영, 음성 메모 | [메모 절차](docs/MEMO.md). 일반 메모 요청은 다섯 출처 모두를 확인한다. |
+| 새 몬스터 설계 | [변칙 개체 설계](docs/ENEMIES.md#variant-design). 몬스터를 고안할 때부터 변칙 개체의 공격, 이펙트, 고유 기믹 동작을 함께 설계한다. |
 | Lab 화면, 새 스킬·주문·증강 | [Lab](docs/LAB.md). 새 항목은 [등록 절차](docs/LAB.md#new-content)를 필수로 거친다. |
 | Lab 메모 확인·수정, `/lab-check`, `$lab-check` | [Lab](docs/LAB.md), [lab-check 스킬](.agents/skills/lab-check/SKILL.md) |
 | 증강 제작·개편, 스킬·증강 규칙 변경 | [증강 규칙](docs/AUGMENT_RULES.md). 규칙 변경 시 [총람](docs/AUGMENT.md)도 갱신한다. |

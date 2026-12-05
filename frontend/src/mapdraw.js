@@ -2420,7 +2420,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         ctx.restore();
       }
     }
-    if(element&&!(h.vfx==='toxic'&&h.style==='poison'))drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
+    if(element&&!(h.vfx==='toxic'&&h.style==='poison'&&h.kind==='circle'&&!warning))drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
     ctx.restore();
   }
 }
@@ -3678,7 +3678,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     // Blast radius indicator pulses until detonation.
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
     ctx.save();ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-    circle(ctx,0,0,BOMB_RADIUS,`rgba(${element||'240,110,70'},${.08+.08*pulse})`,`rgba(${element||'255,150,110'},.65)`,2);
+    circle(ctx,0,0,e.blastRadius??BOMB_RADIUS,`rgba(${element||'240,110,70'},${.08+.08*pulse})`,`rgba(${element||'255,150,110'},.65)`,2);
     ctx.restore();
   }
   if(e.type==='spitter'&&e.phase==='aim'){
@@ -3738,7 +3738,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   const spearDraw=e.type!=='lancer'?0:!e.unarmed?1:!reduced&&e.phase==='recover'&&Number.isFinite(e.spearReadyAt)
     ?Math.max(0,Math.min(1,1-(e.spearReadyAt-debuffNow)/LANCER_SPEAR_DRAW_MS)):0;
   if(spearDraw>0){
-    const pixel=LANCER_HELD_REACH/(62-4);
+    const pixel=(e.spearReach??LANCER_HELD_REACH)/(62-4);
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
     if(spearDraw<1){
       // Hide the part of the spear still inside the body as it slides forward.
@@ -3846,7 +3846,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter=`${element?VARIANT_FILTER[e.variant]+' ':''}brightness(2.2)`;
   else if(e.type==='spitter'&&e.charged)ctx.filter=element?`${VARIANT_FILTER[e.variant]} brightness(1.18)`:'hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter=`${element?VARIANT_FILTER[e.variant]+' ':''}brightness(1.25)`;
-  else if(e.type==='pillar')ctx.filter='saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
+  else if(e.type==='pillar')ctx.filter=VARIANT_FILTER[e.slideVfx]||'saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
   else if(debuffs?.frozen>debuffNow)ctx.filter='sepia(.65) saturate(2) hue-rotate(150deg) brightness(1.15)';
   else if(burning)ctx.filter='sepia(1) saturate(3) hue-rotate(-20deg) brightness(1.1)';
   else if(debuffs?.exhaust>debuffNow||(!debuffs&&e.exhausted))ctx.filter='grayscale(.7) brightness(.8)';
