@@ -1,4 +1,4 @@
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
-model_auto_compact_token_limit = 180000
+model_auto_compact_token_limit = 140000
 tool_output_token_limit = 3000
