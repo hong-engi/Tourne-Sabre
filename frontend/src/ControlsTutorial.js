@@ -31,10 +31,17 @@ const TIER_DETAILS = [
   '가장 드문 등급입니다. 회전목마처럼 스킬의 동작 자체를 바꾸는 증강이 있습니다.',
 ];
 const TYPING_STEP_MS = 16;
+let typingClock = {key: null, start: 0};
 
-function TutorialSpeech({title, typing, highlight, children}) {
+function TutorialSpeech({speechKey, title, typing, highlight, children}) {
   const [finished, setFinished] = useState(false);
-  let delay = 0;
+  // A remount (pause menu, grant notice) must resume the typing, not blank already shown glyphs.
+  const [elapsed] = useState(() => {
+    const now = Date.now();
+    if (typingClock.key !== speechKey) typingClock = {key: speechKey, start: now};
+    return now - typingClock.start;
+  });
+  let delay = -elapsed;
   const typeLines = lines => React.Children.map(lines, line => {
     if (React.isValidElement(line)) {
       return React.cloneElement(line, undefined, typeLines(line.props.children));

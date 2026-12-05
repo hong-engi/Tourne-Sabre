@@ -213,7 +213,7 @@ function installDescTip() {
           strong.textContent = parsed.val;
           body.appendChild(strong);
         } else {
-          body.append(part);
+          body.append(stripQuotes(part));
         }
       }
       tip.append(title, body);
@@ -290,15 +290,19 @@ function referenceFor(name) {
 }
 
 const REF_RE = /(['\u2018][^'\u2018\u2019\n]+['\u2019])/;
+const REF_RE_G = new RegExp(REF_RE.source, 'g');
+function stripQuotes(text) {
+  return String(text).replace(REF_RE_G, m => m.length > 2 ? m.slice(1, -1) : m);
+}
 
 function renderQuoted(part, idx) {
   if (!REF_RE.test(part)) return part;
   return part.split(REF_RE).map((seg, i) => {
     const name = seg.length > 2 && REF_RE.test(seg) ? seg.slice(1, -1) : null;
     const def = name && referenceFor(name);
-    if (!def) return seg;
+    if (!def) return name || seg;
     return (
-      <strong key={`${idx}-${i}`} className="desc-ref" data-tip={name} data-tip-desc={plainDescription(def.description)} style={{ fontWeight: 700, color: '#f1f4dd', borderBottom: '1px dotted #9fb8ac', cursor: 'help' }}>{seg}</strong>
+      <strong key={`${idx}-${i}`} className="desc-ref" data-tip={name} data-tip-desc={plainDescription(def.description)} style={{ fontWeight: 700, color: '#f1f4dd', borderBottom: '1px dotted #9fb8ac', cursor: 'help' }}>{name}</strong>
     );
   });
 }
