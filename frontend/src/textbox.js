@@ -1,4 +1,5 @@
 import React, {useRef, useState} from 'react';
+import {flushSync} from 'react-dom';
 import {makePlayer} from './canvas';
 
 const adjectives=['fluffy','sleepy','tiny','brave','happy','cozy','sunny','bouncy','gentle','lucky','speedy','curious','frosty','mellow','fuzzy','golden','sneaky','clever','silly','cosmic'];
@@ -25,7 +26,6 @@ function flySabresToButton(emblem, button) {
   return Array.from(emblem.children, (sabre, index) => {
     const direction = index === 0 ? 1 : -1;
     const bounds = sabre.getBoundingClientRect();
-    // Both sprite centres meet on the button, so the blades cross mid-length in an X.
     const x = targetX - (bounds.left + bounds.width / 2);
     const y = targetY - (bounds.top + bounds.height / 2);
     return sabre.animate([
@@ -38,7 +38,14 @@ function flySabresToButton(emblem, button) {
   });
 }
 
-function playClash(button, spark) {
+function setCardEntering(button, on) {
+  const card = button?.closest?.('.lobby-card');
+  if (!card) return;
+  card.style.minHeight = on ? `${card.offsetHeight}px` : '';
+  card.classList.toggle('lobby-card-entering', on);
+}
+
+function playClash(button, spark, label) {
   const delay = FLIGHT_MS * IMPACT_AT;
   spark?.animate?.([
     {opacity: 1, transform: 'translate(-50%, -50%) scale(.8)'},
@@ -52,6 +59,7 @@ function playClash(button, spark) {
     {transform: 'translate(-2px, 1px)'},
     {transform: 'translate(0, 0)'},
   ], {duration: 200, delay, easing: 'linear'});
+  return label?.animate?.([{opacity: 1}, {opacity: 0}], {duration: 100, delay: delay - 100, fill: 'forwards'});
 }
 
 export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial, renderSettings}) {
@@ -62,19 +70,42 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const entryButton = useRef(null);
+  const entryLabel = useRef(null);
   const clashSpark = useRef(null);
   async function join(requestedTutorial, button, spark) {
     if (joining || disabled) return;
-    setJoining(requestedTutorial ? 'tutorial' : 'arena');
-    setError('');
+    let shift = 0;
+    if (requestedTutorial) {
+      setJoining('tutorial');
+      setError('');
+    } else {
+      const before = button.getBoundingClientRect().top;
+      setCardEntering(button, true);
+      flushSync(() => {
+        setJoining('arena');
+        setError('');
+      });
+      shift = before - button.getBoundingClientRect().top;
+    }
     let flight = [];
+    let labelFade;
     try {
+      // Measure the landing point before translating the button away from its final position.
       flight = flySabresToButton(emblemRef?.current, button);
+      const canAnimate = typeof button.animate === 'function' && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      if (shift && canAnimate) {
+        button.animate([{transform: `translateY(${shift}px)`}, {transform: 'translateY(0)'}], {duration: 220, easing: 'ease-out'});
+      }
       if (flight.length) {
-        playClash(button, spark);
+        labelFade = playClash(button, spark, requestedTutorial ? undefined : entryLabel.current);
         await Promise.allSettled(flight.map(animation => animation.finished));
       }
       await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
+      if (!requestedTutorial) {
+        flight.forEach(animation => animation.cancel());
+        flight = [];
+        labelFade?.cancel();
+      }
       setLoading(true);
       const nameToUse = name.trim() || randomNickname();
       const tutorial = requestedTutorial || firstTutorial;
@@ -84,10 +115,12 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
       onJoin(runId, tutorial);
     } catch (err) {
       setError('The arena is unavailable. Please try again.');
+      setCardEntering(entryButton.current, false);
       setJoining(null);
       setLoading(false);
     } finally {
       flight.forEach(animation => animation.cancel());
+      labelFade?.cancel();
     }
   }
   const tutorialButton = onStart => <button className={firstTutorial ? 'tutorial-entry-button' : 'settings-option'}
@@ -98,18 +131,22 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
     {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
   </button>;
   return <>
-    {renderSettings?.(firstTutorial ? null : tutorialButton)}
+    {joining !== 'arena' && renderSettings?.(firstTutorial ? null : tutorialButton)}
     <form className="join-form" onSubmit={event => {
       event.preventDefault();
       join(false, entryButton.current, clashSpark.current);
     }}>
-      <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
-      <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={!!joining}/>
+      {joining !== 'arena' && <>
+        <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
+        <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={event => setName(event.target.value)} autoComplete="off" disabled={!!joining}/>
+      </>}
       <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || !!joining} aria-busy={joining === 'arena'}>
-        {loading && joining === 'arena' ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
+        <span ref={entryLabel} className="arena-entry-label">
+          {loading && joining === 'arena' ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
+        </span>
         <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
       </button>
-      {firstTutorial && tutorialButton()}
+      {firstTutorial && joining !== 'arena' && tutorialButton()}
       {error && <p className="join-error" role="alert">{error}</p>}
     </form>
   </>;

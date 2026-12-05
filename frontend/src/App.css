@@ -16,7 +16,7 @@ kbd { display: grid; place-items: center; border: 1px solid #4c6461; border-bott
 .lobby-emblem img + img { transform: rotate(-45deg); }
 h1 { margin: 0; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 39px; font-weight: 400; line-height: 1.12; letter-spacing: -2px; color: #edf0dd; }
 h1 em { font-weight: 400; color: #bdd2a7; }
-.lobby-wordmark { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 2vw, 14px); margin: 16px 0 20px; font-size: clamp(13px, 4.4vw, 25px); letter-spacing: 0; white-space: nowrap; }
+.lobby-wordmark { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; margin: 16px 0 20px; font-size: clamp(13px, 4.4vw, 25px); letter-spacing: 0; white-space: nowrap; }
 .lobby-wordmark .lobby-emblem { flex: none; width: 44px; height: 44px; margin: 0; }
 .lobby-wordmark .lobby-emblem img { width: 16px; height: 44px; left: 14px; }
 .join-form { text-align: left; }

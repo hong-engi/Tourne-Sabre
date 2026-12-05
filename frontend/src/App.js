@@ -291,7 +291,7 @@ export default function App() {
     {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section className="lobby-card" aria-label={lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
-        <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">TOURNE {emblem} SABRE</h1>
+        <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
       )}
       {lastRun && <p className="run-summary" role="status">
         Level {lastRun.lv} / {lastRun.xp}XP
