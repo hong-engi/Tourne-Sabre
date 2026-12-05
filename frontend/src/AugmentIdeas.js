@@ -6,7 +6,7 @@ import {API_ORIGIN} from './apiConfig';
 
 const API=`${API_ORIGIN}/lab`;
 export const IDEA_STATUS=[['review','검토 중'],['apply','적용 요청'],['hold','보류']];
-const TIERS=[['','등급 미정'],['silver','실버'],['gold','골드'],['prismatic','프리즘'],['transcendent','초월']];
+const TIERS=[['','등급 미정'],['silver','실버'],['gold','골드'],['prismatic','자수정'],['transcendent','초월']];
 
 export function filterIdeas(ideas,{query='',status='all',source='all'}){
   const q=query.trim().toLowerCase();

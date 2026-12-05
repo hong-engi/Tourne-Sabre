@@ -340,7 +340,7 @@ test('first entry teaches scripted picks and completes after the level-five demo
   fireEvent.click(screen.getByRole('button', {name: '점화 설명 보기'}));
   expect(screen.getByRole('dialog', {name: '점화'}).querySelector('.run-tutorial-bubble')).toHaveTextContent('불붙은 검에 맞은 적');
   fireEvent.click(screen.getByRole('button', {name: '닫기'}));
-  expect(tutorial()).toHaveTextContent('점화 주문과 프리즘 증강 잿불 꽃을 함께 얻어요.');
+  expect(tutorial()).toHaveTextContent('점화 주문과 자수정 증강 잿불 꽃을 함께 얻어요.');
   expect(spellReward.querySelector('.augment-card')).not.toHaveAttribute('aria-disabled');
   expect(spellReward.querySelector('.augment-tutorial-hand')).toBeInTheDocument();
 

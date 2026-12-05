@@ -11,7 +11,7 @@ const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
 const find=id=>id===rules.GAMBLER_HIDDEN_ID
-  ? {id,tier:'prismatic',name:'미지의 카드',description:'제안 등급의 무작위 증강을 얻습니다. 한 등급 오를 확률은 실버 50%, 골드 30%, 프리즘 20%입니다. 초월은 50% 확률로 골드 증강도 얻습니다.'}
+  ? {id,tier:'prismatic',name:'미지의 카드',description:'제안 등급의 무작위 증강을 얻습니다. 한 등급 오를 확률은 실버 50%, 골드 30%, 자수정 20%입니다. 초월은 50% 확률로 골드 증강도 얻습니다.'}
   : AUGMENTS.find(a=>a.id===id);
 const synergiesFor=id=>synergiesOf(id).map(sid=>SYNERGY_MAP[sid]).filter(Boolean);
 const unknownCard=(id,tier)=>({id,tier,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});

@@ -15,7 +15,7 @@ const ORIGINAL={
 const COMBAT_PREVIEWS=new Set(['lightWrist','bloodiedBlade','heavySwing','ironOrbit','closeCombat','overloadSpin','decisiveHit',
   'criticalOpening','bleedingEdge','critHarvest','overkill','deathSentence','battleRhythm','bloodPrice']);
 const WALL_PREVIEWS=new Set(['wallLaunch','wallPassage','wallNet','wallIntercept','wallCitadel','roundWall']);
-const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
+const TIER_NAMES={silver:'실버',gold:'골드',prismatic:'자수정',transcendent:'초월'};
 
 // Every skill, spell and augment as a card: {id, section, kind, name, group,
 // meta, description, fx (preview spec), tier?, requires?, requiresAll?}.

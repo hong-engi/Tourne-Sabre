@@ -56,7 +56,7 @@ const API=`${API_ORIGIN}/lab`;
 const AUTO_EVERY=350;
 const LEVEL_UP_EVERY=3000;
 const SECTION_NAMES={skill:'스킬',spell:'주문',augment:'증강'};
-const TIER_LABEL={silver:'실버',gold:'골드',prismatic:'프리즘',transcendent:'초월'};
+const TIER_LABEL={silver:'실버',gold:'골드',prismatic:'자수정',transcendent:'초월'};
 const TIER_COLOR={silver:'#b8c4ce',gold:'#f2c14e',prismatic:'#d3a6ff',transcendent:'#ff9be2'};
 const NO_NAMES={};
 
