@@ -559,7 +559,8 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
             const cap=rules.hpCap(me.hpmax,me.augments);
             const over=Math.max(0,me.hp+result.heal-cap);
             me.hp=Math.min(cap,me.hp+result.heal);
-            addEffect('heal',me.pos,`+${result.heal}`);
+            const healFeedback=result.healFeedback??result.heal;
+            if(healFeedback>0)addEffect('heal',me.pos,`+${healFeedback}`);
             if(over>0&&rules.modifiers(me.augments).vampLord){
               const bonus=Math.round(over*rules.AUGMENT_VALS.vampLord.shieldShare);
               if(bonus>0){
