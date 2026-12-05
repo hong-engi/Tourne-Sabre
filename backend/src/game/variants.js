@@ -7,17 +7,25 @@ const bestiary=require('./bestiary');
 const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
 
 const VARIANTS={
-  swift:  {chance:.02,hp:.6,xp:1.5,r:.7,speed:1.6},
-  frenzy: {chance:.02,hp:1.3,xp:1.8,haste:.6},
+  // 질풍 keeps its own AI and attacks, and every dashEvery ms telegraphs a charge
+  // at the player like 돌격수. It takes no collision damage (EnemyArena.damageEnemy).
+  swift:  {chance:.02,hp:.6,xp:1.5,r:.7,speed:3.2,dashEvery:4000,dashRange:520,dashWarnMs:500,dashLength:340,dashMs:340,dashWidth:44,dashDamage:12},
+  // haste 1: attack cooldown and recover pass twice as fast; windup .7: telegraphs take 70% of the time.
+  frenzy: {chance:.02,hp:1.3,xp:1.8,speed:1.3,haste:1,windup:.7},
   fire:   {chance:.02,hp:1.4,xp:1.8,burnTick:4,burnEvery:500,burnMs:2000},
-  frost:  {chance:.02,hp:1.4,xp:1.8,slowFactor:.65,slowMs:1500},
-  toxic:  {chance:.02,hp:1.2,xp:1.8,cloudDelay:1200,cloudR:140,cloudMs:3000,tick:2},
-  split:  {chance:.02,hp:1.3,xp:1,childR:.7,childHp:.35,childXp:.35,spread:26,escapeSpeed:360,invulnMs:450},
+  // trailEvery: a small slowing frost patch is left on its path this often while it moves.
+  frost:  {chance:.02,hp:1.4,xp:1.8,slowFactor:.65,slowMs:1500,trailEvery:220,trailR:30,trailMs:2600,trailSlow:.6},
+  // puffEvery: while alive it also drops a small poison cloud (puffR) this often.
+  // flaskMs: on death a poison flask arcs up and shatters; the cloud arms only then.
+  toxic:  {chance:.02,hp:1.2,xp:1.8,cloudDelay:1200,flaskMs:1800,cloudR:140,cloudMs:3000,tick:2,puffEvery:3500,puffDelay:500,puffR:60,puffMs:2500},
+  // Splits into minChildren..maxChildren (random) small copies fanned out away from the player.
+  split:  {chance:.02,hp:1.3,xp:1,minChildren:2,maxChildren:4,childR:.7,childHp:.35,childXp:.35,spread:26,escapeSpeed:360,invulnMs:450},
   shadow: {chance:.02,hp:1.2,xp:1.8,every:4000,hideMs:1200,hideSpeed:1.5},
-  rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12,warpNear:300,warpFar:1000},
-  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:40},
+  rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12,warpNear:300,warpFar:1000,warpCooldownMs:1000},
+  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:150},
   // Rolled on its own, so effects that raise other variants' share never change it.
-  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,shotRange:460,shotWindup:450,shotEvery:2200,shotSpeed:520,shotDamage:14,separate:true},
+  // 황금: alternates its own attack (up to attackMs, until one attack ends) with fleeing for fleeMs.
+  golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,attackMs:3000,fleeMs:2200,separate:true},
 };
 const KINDS=Object.keys(VARIANTS);
 const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
@@ -26,7 +34,7 @@ const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
 const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag']);
 const NO_GOLD=new Set(['bomber']);
 const NO_SHIELD=new Set(['shellback','valveKnight']);
-const SERVER_KEYS=['variantNextAt','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt'];
+const SERVER_KEYS=['variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
 const TAMED_TIME_FIELDS=['until','nextAttackAt','variantNextAt','hiddenUntil','riftAt','riftDoneAt','blockFlashUntil'];
 
@@ -78,9 +86,9 @@ const methods={
     e.xp=Math.round(e.xp*v.xp);
     if (v.r) e.r=Math.round(e.r*v.r*10)/10;
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
-    if (kind==='shadow'||kind==='rift') e.variantNextAt=now+v.every*.5+this.random()*(v.jitter||800);
-    if (kind==='golden') {e.variantUntil=now+v.lifeMs;e.contact=0;}
-    if (kind==='shield') e.shieldAngle=e.facing??e.angle??0;
+    if (kind==='shadow'||kind==='rift'||kind==='swift'||kind==='toxic'||kind==='frost') e.variantNextAt=now+(v.every||v.dashEvery||v.puffEvery||0)*.5+this.random()*(v.jitter||800);
+    if (kind==='golden') {e.variantUntil=now+v.lifeMs;e.goldMode='flee';e.goldModeUntil=now+v.fleeMs*.5;}
+    if (kind==='shield') e.shieldAngle=Number.isFinite(e.facing)?e.facing:0;
     return e;
   },
   // Runs every tick before the enemy's own AI. Returns true when the variant
@@ -92,10 +100,54 @@ const methods={
       if (e.nextAttack>now) e.nextAttack=Math.max(now,e.nextAttack-bonus);
       if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
       if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
+      // Telegraph hazards are shortened when created (EnemyArena.addHazard), so the windup keeps pace.
+      if (e.phase==='windup'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-dt*1000*(1/v.windup-1));
       return false;
     }
+    if (e.variant==='frost') {
+      if (now>=e.variantNextAt&&Math.hypot(e.vx||0,e.vy||0)>20) {
+        this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.trailR,armAt:now,until:now+v.trailMs,damage:0,effect:'slow',force:v.trailSlow,frost:true,trail:true});
+        e.variantNextAt=now+v.trailEvery;
+      }
+      return false;
+    }
+    if (e.variant==='toxic') {
+      if (now>=e.variantNextAt) {
+        this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.puffR,armAt:now+v.puffDelay,until:now+v.puffDelay+v.puffMs,
+          damage:Math.max(1,Math.round(v.tick*(e.power||1))),tick:true,tickMs:250,poison:true});
+        e.variantNextAt=now+v.puffEvery;
+      }
+      return false;
+    }
+    if (e.variant==='swift') {
+      if (e.swiftDashUntil>now) {
+        const speed=v.dashLength/v.dashMs*1000;
+        e.vx=Math.cos(e.swiftDashAngle)*speed;e.vy=Math.sin(e.swiftDashAngle)*speed;e.facing=e.swiftDashAngle;
+        return true;
+      }
+      if (e.swiftWarnUntil>now) {e.vx=0;e.vy=0;e.facing=e.swiftDashAngle;return true;}
+      if (e.swiftWarnUntil) {
+        e.swiftWarnUntil=0;e.swiftDashUntil=now+v.dashMs;e.variantNextAt=now+v.dashMs+v.dashEvery;
+        return true;
+      }
+      if (now>=e.variantNextAt&&e.phase==='hunt'&&c.dist<v.dashRange) {
+        const angle=Math.atan2(c.ny,c.nx);
+        e.swiftDashAngle=angle;e.swiftWarnUntil=now+v.dashWarnMs;e.facing=angle;e.vx=0;e.vy=0;
+        this.addHazard(e,{kind:'line',arrow:true,x:e.x,y:e.y,angle,length:v.dashLength+e.r,width:v.dashWidth,
+          armAt:now+v.dashWarnMs,until:now+v.dashWarnMs+v.dashMs,damage:Math.round(v.dashDamage*(e.power||1))});
+        return true;
+      }
+      return false;
+    }
+    // 방패: the enemy moves and attacks as usual; only its head (body sprite and
+    // shield) turns toward where it would face at turnDeg per second.
     if (e.variant==='shield') {
-      e.shieldAngle=e.facing??e.angle??0;
+      const moving=Math.hypot(e.vx||0,e.vy||0)>1;
+      // e.angle is a decorative spin every enemy advances each tick, so it is never a target.
+      const toPlayer=Number.isFinite(c.nx)&&(c.nx||c.ny)?Math.atan2(c.ny,c.nx):e.shieldAngle??0;
+      const want=moving&&e.phase==='hunt'?Math.atan2(e.vy,e.vx):Number.isFinite(e.facing)?e.facing:toPlayer;
+      const cur=e.shieldAngle??want,delta=Math.atan2(Math.sin(want-cur),Math.cos(want-cur)),limit=v.turnDeg*Math.PI/180*dt;
+      e.shieldAngle=cur+Math.max(-limit,Math.min(limit,delta));
       return false;
     }
     if (e.variant==='shadow') {
@@ -116,6 +168,8 @@ const methods={
         e.riftFromX=Math.round(e.x);e.riftFromY=Math.round(e.y);e.riftDoneAt=now;
         e.x=e.riftTo.x;e.y=e.riftTo.y;e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;e.warp=(e.warp||0)+1;
         e.riftTo=null;e.riftAt=0;
+        // A dash started during the warning would pull the body back to its old landing point.
+        this.cancelDash(e,now);
         e.variantNextAt=now+v.every+this.random()*v.jitter;
       } else if (!e.riftTo&&now>=e.variantNextAt&&e.phase==='hunt') {
         const a=this.random()*Math.PI*2,d=v.near+this.random()*(v.far-v.near);
@@ -126,27 +180,19 @@ const methods={
       return false;
     }
     if (e.variant==='golden') {
+      if (e.goldMode==='attack') {
+        if (e.phase!=='hunt') e.goldAttacked=true;
+        if (!(e.goldAttacked&&e.phase==='hunt')&&now<e.goldModeUntil) return false;
+        e.goldMode='flee';e.goldModeUntil=now+v.fleeMs;
+      } else if (now>=e.goldModeUntil&&e.phase==='hunt') {
+        e.goldMode='attack';e.goldAttacked=false;e.goldModeUntil=now+v.attackMs;
+        return false;
+      }
       const speed=Math.max(TYPES[e.type].speed*(e.speedScale||1)*v.flee,v.minSpeed)*(c.slow||1);
       fleeGolden(this.mode,e,c,speed);
       return true;
     }
     return false;
-  },
-  goldenAttack(e,c,canAttack){
-    const v=VARIANTS.golden,{now,dist,p}=c;
-    if(!canAttack){e.goldShotAt=0;return;}
-    if(e.goldShotAt){
-      if(now<e.goldShotAt)return;
-      const angle=Math.atan2(e.goldShotTarget.y-e.y,e.goldShotTarget.x-e.x);
-      const x=Math.cos(angle),y=Math.sin(angle);
-      this.addShot(e,{x:e.x+x*(e.r+7),y:e.y+y*(e.r+7),vx:x*v.shotSpeed,vy:y*v.shotSpeed,
-        r:7,kind:'golden',damage:this.outgoing(e,v.shotDamage*e.power,now),finite:true,until:now+1200});
-      e.goldShotAt=0;
-    }else if(dist<v.shotRange&&now>=(e.goldNextShotAt||0)&&e.variantUntil>now+v.shotWindup){
-      e.goldShotTarget={x:p.x,y:p.y};
-      e.goldShotAt=now+v.shotWindup;
-      e.goldNextShotAt=e.goldShotAt+v.shotEvery;
-    }
   },
   // Shield: a slowly turning 90° front plate blocks hits from that side; the
   // rest, and damage with no direction, lands reduced.
@@ -169,6 +215,11 @@ const methods={
   // Called after an enemy (or its hazard/shot) lands on a player.
   variantHit(playerId,e,now){
     const v=VARIANTS[e.variant];
+    if (e.variant==='rift') {
+      const p=(this.lastPlayers||[]).find(q=>String(q._id)===String(playerId));
+      if (p) this.riftWarpPlayer({sourceId:e.id},p,String(playerId));
+      return;
+    }
     if (e.variant==='fire') this.applyDot(String(playerId),`${e.type}:burn`,Math.max(1,Math.round(v.burnTick*(e.power||1))),v.burnEvery,v.burnMs,now);
     else if (e.variant==='frost') {
       const p=(this.lastPlayers||[]).find(q=>String(q._id)===String(playerId));
@@ -180,8 +231,8 @@ const methods={
   variantKilled(e,now){
     const v=VARIANTS[e.variant];
     if (e.variant==='toxic') {
-      this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,armAt:now+v.cloudDelay,until:now+v.cloudDelay+v.cloudMs,
-        damage:Math.max(1,Math.round(v.tick*(e.power||1))),tick:true,tickMs:250,poison:true});
+      this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,armAt:now+v.flaskMs,until:now+v.flaskMs+v.cloudMs,
+        damage:Math.max(1,Math.round(v.tick*(e.power||1))),tick:true,tickMs:250,poison:true,flask:true});
     } else if (e.variant==='split'&&!e.splitChild) {
       const who=(this.lastPlayers||[])[0]||null;
       let awayA=who?Math.atan2(e.y-who.y,e.x-who.x):(e.angle||0);
@@ -189,8 +240,9 @@ const methods={
         const nearest=(this.lastPlayers||[]).reduce((best,p)=>!best||Math.hypot(p.x-e.x,p.y-e.y)<Math.hypot(best.x-e.x,best.y-e.y)?p:best,null);
         if (nearest) awayA=Math.atan2(e.y-nearest.y,e.x-nearest.x);
       }
-      for (const side of [-1,1]) {
-        const a=awayA+side*.34;
+      const count=v.minChildren+Math.floor(this.random()*(v.maxChildren-v.minChildren+1));
+      for (let i=0;i<count;i++) {
+        const a=awayA+(i-(count-1)/2)*.6;
         const at={x:clampWorld(e.x+Math.cos(a)*v.spread,this.mode,e.r),y:clampWorld(e.y+Math.sin(a)*v.spread,this.mode,e.r)};
         const child=this.spawn(who,e.type,now,at,e.level);
         child.r=Math.round(TYPES[e.type].r*v.childR*10)/10;
@@ -386,8 +438,13 @@ const methods={
       slots--;
     }
   },
+  // Any hit from a 균열 개체 (body, shot, hazard or its tear) throws the player
+  // somewhere random; ticking hazards can do so at most once per warpCooldownMs.
   riftWarpPlayer(h,p,id){
     if (h.sourceId==null||this.byId(h.sourceId)?.variant!=='rift') return;
+    const now=this.lastTime??0,warped=this.riftWarpedAt||(this.riftWarpedAt=new Map());
+    if (now<(warped.get(id)??-Infinity)+VARIANTS.rift.warpCooldownMs) return;
+    warped.set(id,now);
     const v=VARIANTS.rift,r=p.r||25,a=this.random()*Math.PI*2,d=v.warpNear+this.random()*(v.warpFar-v.warpNear);
     const x=clampWorld(p.x+Math.cos(a)*d,this.mode,r),y=clampWorld(p.y+Math.sin(a)*d,this.mode,r);
     this.playerCorrections.push({id,dx:x-p.x,dy:y-p.y,dvx:0,dvy:0});

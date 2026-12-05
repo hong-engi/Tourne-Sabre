@@ -18,7 +18,7 @@ import {effectArt} from './effectArt';
 import {enemySheetArt} from './enemySheetArt';
 import {enemyWeaponArt} from './enemyWeaponArt';
 import {variantIconUrls} from './variantArt';
-import {dotHealthBands,drawBodyFlames,drawDebuffEffects,drawGroundStatus} from './debuffFx';
+import {dotHealthBands,drawDebuffEffects,drawGroundStatus} from './debuffFx';
 import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
 import knightUrl from './assets/pixel/knight.png';
@@ -1182,6 +1182,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     if(variantEnemy?.variant==='split')drawSplitHalves(ctx,variantEnemy,body.key,-width/2,-height/2-step,width,height,body.frame,body.frames,time,reduced);
     if(variantEnemy?.hiddenLeft>0)ctx.globalAlpha*=.2;
     sprite(ctx, body.key, -width / 2, -height / 2 - step, width, height, body.frame, body.frames);
+    if(variantEnemy?.variant==='split')drawSplitSeam(ctx,variantEnemy,body.key,-width/2,-height/2-step,width,height,body.frame,body.frames,time,reduced);
   }
   ctx.restore();
   if(flashed||poisoned||variantEnemy)ctx.filter='none';
@@ -2172,9 +2173,12 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
           circle(ctx,bx,by,8*bScale,'#3a3230','#ff9a5a',2);
           circle(ctx,bx+3*bScale,by-6*bScale,3*bScale,'#fff2a6');
         }
+        // 역병 death: the poison flask is flung straight up and falls back onto the spot.
+        if(h.flask)drawPoisonFlask(ctx,k,reduced);
       }
     }else if(h.style==='poison'&&h.kind==='circle'){
       const fade=Math.min(1,Math.max(0,h.left/900));
+      if(h.flask&&!reduced&&h.armIn>-260)drawPoisonFlaskBurst(ctx,Math.min(1,-h.armIn/260),h.r);
       const grad=ctx.createRadialGradient(0,0,h.r*.15,0,0,h.r);
       grad.addColorStop(0,`rgba(150,85,200,${.26*fade})`);
       grad.addColorStop(.75,`rgba(170,110,210,${.18*fade})`);
@@ -2228,13 +2232,15 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
     }else if(h.style==='fire'&&h.kind==='cone'){
       const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
-      const rad=h.length,halfSp=h.spread*.5;
+      // Once armed the fire pours out of the mouth (the cone's tip) over 350ms.
+      const grow=reduced||h.armIn>0?1:Math.min(1,-h.armIn/350),eased=1-(1-grow)*(1-grow);
+      const rad=Math.max(1,h.length*eased),halfSp=h.spread*.5;
       const grad=ctx.createRadialGradient(0,0,rad*.05,0,0,rad);
       grad.addColorStop(0,`rgba(255,240,160,${(.48+.1*pulse)*fade})`);
       grad.addColorStop(.45,`rgba(255,130,45,${(.32+.08*pulse)*fade})`);
       grad.addColorStop(.85,`rgba(220,60,20,${(.16+.05*pulse)*fade})`);
       grad.addColorStop(1,'rgba(180,35,15,0)');
-      hazardShape(ctx,h,radius);ctx.fillStyle=grad;ctx.fill();
+      hazardShape(ctx,{...h,length:rad},radius);ctx.fillStyle=grad;ctx.fill();
       // One continuous, flowing flame front fills the actual cone.
       ctx.save();ctx.rotate(h.angle);
       for(let layer=0;layer<3;layer++){
@@ -2249,13 +2255,14 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         ctx.globalAlpha=fade;ctx.fill();
       }
       ctx.restore();
-      if(!reduced){
+      {
+        // The same pixel flames as the salamander's fire trail stream out from the mouth.
         const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
-        for(let i=0;i<7;i++){
-          const cyc=((time/620+seed*.13+i*.17)%1);
-          const a=h.angle+((i%5)-2)*halfSp*.38;
-          const d=rad*(.18+cyc*.72);
-          circle(ctx,Math.cos(a)*d,Math.sin(a)*d-cyc*10,2.2+(1-cyc)*2.4,`rgba(255,220,120,${(1-cyc)*.75*fade})`);
+        for(let i=0;i<(reduced?3:8);i++){
+          const cyc=reduced?(i+.5)/3:((time/620+seed*.13+i*.17)%1);
+          const a=h.angle+((i%5)-2)*halfSp*.38*Math.min(1,.4+cyc);
+          const d=rad*(.08+cyc*.82);
+          paintProcessedEffect(ctx,'localFlame',Math.cos(a)*d,Math.sin(a)*d-6,18+cyc*18,time+i*70+seed*7,{reduced,alpha:(1-cyc*.7)*.9*fade});
         }
       }
     }else if(h.style==='fire'&&h.kind==='circle'){
@@ -2330,8 +2337,61 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         ctx.restore();
       }
     }
+    if(h.vfx==='fire')drawHazardFlames(ctx,h,warning,time,reduced);
     ctx.restore();
   }
+}
+// 화염 개체 attacks: small pixel flames scattered over the attack area
+// (fainter while it is still a warning).
+function drawHazardFlames(ctx,h,warning,time,reduced){
+  const seed=Math.abs(Math.round(h.x*7+h.y*13))%97,n=reduced?2:h.kind==='circle'?4:5;
+  for(let i=0;i<n;i++){
+    const t=(i+.5)/n,jitter=Math.sin(seed+i*2.7);
+    let x=0,y=0;
+    if(h.kind==='line'){x=Math.cos(h.angle)*h.length*t-Math.sin(h.angle)*jitter*(h.width||20)*.3;y=Math.sin(h.angle)*h.length*t+Math.cos(h.angle)*jitter*(h.width||20)*.3;}
+    else if(h.kind==='cone'){const a=h.angle+jitter*(h.spread||0)*.4,d=h.length*(.3+.6*t);x=Math.cos(a)*d;y=Math.sin(a)*d;}
+    else if(h.kind==='ring'){const a=seed+i*TAU/n,d=h.from||h.r||40;x=Math.cos(a)*d;y=Math.sin(a)*d;}
+    else{const a=seed+i*2.4,d=(h.r||30)*(.2+.55*t);x=Math.cos(a)*d;y=Math.sin(a)*d;}
+    paintProcessedEffect(ctx,'localFlame',x,y-6,22,time+i*80+seed*31,{reduced,alpha:warning?.35:.8});
+  }
+}
+// Element look for a 변칙 개체's shot (`vfx`), drawn under the shot itself.
+function drawShotVariantFx(ctx,shot,x,y,time,reduced){
+  const sp=Math.hypot(shot.vx||0,shot.vy||0),r=(shot.r||8)*(shot.sizeScale||1);
+  const bx=sp?-(shot.vx/sp):0,by=sp?-(shot.vy/sp):1,seed=(parseInt(String(shot.id).replace(/\D/g,''),10)||0)%97;
+  ctx.save();ctx.translate(x,y);
+  if(shot.vfx==='fire'){
+    for(let i=0;i<(reduced?1:3);i++){
+      const age=reduced?.4:(time/260+i/3)%1,d=r*(.4+age*2.2);
+      paintProcessedEffect(ctx,'localFlame',bx*d,by*d-4,r*(2.6-age*1.2),time+i*70+seed*13,{reduced,alpha:.9*(1-age*.6)});
+    }
+  }else if(shot.vfx==='frost'){
+    ctx.strokeStyle='#d8f6ffcc';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r+3,0,TAU);ctx.stroke();
+    for(let i=0;i<(reduced?2:4);i++){
+      const age=reduced?.4:(time/420+i/4)%1,a=Math.atan2(by,bx)+(i-1.5)*.55,d=r*(.6+age*1.8);
+      ctx.save();ctx.globalAlpha*=1-age;ctx.translate(Math.cos(a)*d,Math.sin(a)*d);ctx.rotate(a+Math.PI/2);
+      variantShard(ctx,0,0,1.8,3.6,'#78bcebc9','#ecffff');ctx.restore();
+    }
+  }else if(shot.vfx==='toxic'){
+    for(let i=0;i<(reduced?2:4);i++){
+      const age=reduced?.4:(time/520+i/4)%1,side=i%2?1:-1,d=r*(.5+age*2);
+      const px=bx*d-by*side*r*.5*age,py=by*d+bx*side*r*.5*age,size=1.6+age*3;
+      ctx.globalAlpha=.75*(1-age);ctx.fillStyle=i%2?'#a850c0':'#7ad04a';
+      ctx.beginPath();ctx.arc(px,py,size,0,TAU);ctx.fill();
+    }
+    ctx.globalAlpha=1;ctx.strokeStyle='#b98bd0aa';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r+2,0,TAU);ctx.stroke();
+  }else if(shot.vfx==='rift'){
+    const spin=reduced?0:time/180;
+    ctx.lineWidth=1.6;
+    for(let i=0;i<3;i++){
+      const a=spin+i*TAU/3+seed;
+      ctx.strokeStyle=i%2?'#ff78f0':'#08e8f0';
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*(r+1),Math.sin(a)*(r+1));
+      ctx.lineTo(Math.cos(a+.25)*(r+5),Math.sin(a+.25)*(r+5));ctx.lineTo(Math.cos(a+.45)*(r+3),Math.sin(a+.45)*(r+3));ctx.stroke();
+    }
+    ctx.globalAlpha=.55;ctx.strokeStyle='#08e8f0';ctx.beginPath();ctx.ellipse(bx*r*1.6,by*r*1.6,r*.5,r*.9,Math.atan2(by,bx),0,TAU);ctx.stroke();
+  }
+  ctx.restore();
 }
 const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],golden:['#ff9078','#912c23'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],poison:['#a8e04a','#3c5a1a'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228'],slag:['#3a2a24','#ff8a3a']};
 const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
@@ -2373,6 +2433,27 @@ const PROJECTILE_ART = {
   slag: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
+// Placeholder until the purple flask sprite (Web UI 385-toxic-death-flask) is made:
+// the green potion shot recoloured with the toxic variant tint.
+function drawPoisonFlask(ctx,k,reduced) {
+  const lift=reduced?0:Math.sin(k*Math.PI)*130,size=reduced?26:24+Math.sin(k*Math.PI)*8;
+  circle(ctx,0,4,8*(1-.55*Math.sin(k*Math.PI)),'rgba(7,16,24,.35)');
+  ctx.save();ctx.translate(0,-lift);
+  if(!reduced)ctx.rotate(k*Math.PI*3);
+  ctx.filter=VARIANT_FILTER.toxic;
+  sprite(ctx,'potionGreenShot',-size*.33,-size*.5,size*.66,size);
+  ctx.restore();
+}
+function drawPoisonFlaskBurst(ctx,t,r) {
+  ctx.save();ctx.globalAlpha*=1-t;
+  circle(ctx,0,0,Math.max(4,r*.55*t),'rgba(196,120,240,.35)');
+  for(let i=0;i<7;i++){
+    const a=i*TAU/7+.4,d=8+t*Math.min(70,r*.5);
+    ctx.fillStyle=i%2?'#d9a8ff':'#7b3fae';
+    ctx.fillRect(Math.round(Math.cos(a)*d)-2,Math.round(Math.sin(a)*d-12*(1-t))-2,4,4);
+  }
+  ctx.restore();
+}
 function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=false) {
   const spinElapsed=shot.st==null||shot.frozen?0:Math.max(0,time-shot.st);
   if(Number.isFinite(shot.turnAim)){
@@ -2776,6 +2857,48 @@ function drawVariantBack(ctx,e,time,reduced){
   return e.variant==='swift'&&ctx.getTransform?ctx.getTransform():null;
 }
 // Two faint copies drift apart and snap back behind the split variant's body, like cells dividing.
+// 분열 개체's glowing seam, drawn in the body sprite's own frame (so it turns
+// with the body) and masked to the sprite's opaque pixels.
+let splitSeamBuffer=null;
+function drawSplitSeam(ctx,e,key,x,y,width,height,frame=0,frames=1,time,reduced){
+  const img=sprites[key];
+  if(!img||img.complete===false||!(img.naturalWidth||img.width)||!ctx.getTransform)return;
+  const sourceW=(img.naturalWidth||img.width)/frames,sourceH=img.naturalHeight||img.height;
+  const scale=Math.min(width/sourceW,height/sourceH),fw=sourceW*scale,fh=sourceH*scale;
+  x+=(width-fw)/2;y+=(height-fh)/2;
+  const m=ctx.getTransform(),dpr=Math.max(1,Math.hypot(m.a,m.b));
+  const w=Math.max(1,Math.ceil(fw*dpr)),h=Math.max(1,Math.ceil(fh*dpr));
+  if(!splitSeamBuffer)splitSeamBuffer=document.createElement('canvas');
+  if(splitSeamBuffer.width<w)splitSeamBuffer.width=w;
+  if(splitSeamBuffer.height<h)splitSeamBuffer.height=h;
+  const b=splitSeamBuffer.getContext('2d');
+  if(!b)return;
+  b.save();b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,splitSeamBuffer.width,splitSeamBuffer.height);
+  b.beginPath();b.rect(0,0,w,h);b.clip();
+  b.scale(dpr,dpr);b.translate(fw/2,fh/2);
+  const seed=variantSeed(e),r=Math.min(fw,fh)/2;
+  const open=reduced?.5:.5+.5*Math.sin(time/260+seed);
+  const pts=[];
+  // The seam runs past both ends of the frame; the sprite mask below trims it to the body's own pixels.
+  for(let k=0;k<=8;k++){const t=k/8;pts.push([((k%2?1:-1)*(1.5+open*1.5))+Math.sin(seed+k)*1.2,-fh/2-2+t*(fh+4)]);}
+  const path=()=>{b.beginPath();pts.forEach((pt,k)=>k?b.lineTo(pt[0],pt[1]):b.moveTo(pt[0],pt[1]));b.stroke();};
+  b.lineJoin='miter';b.lineCap='square';
+  b.strokeStyle='#1d2c3d';b.lineWidth=4;path();
+  b.strokeStyle='#bfe3ff';b.lineWidth=1.6+open;
+  b.shadowColor='#8fd0ff';b.shadowBlur=reduced?0:(3+4*open)*dpr;path();
+  b.shadowBlur=0;
+  for(let k=0;k<(reduced?1:3);k++){
+    const c=reduced?.5:(time/700+k/3+seed*.01)%1,side=k%2?1:-1;
+    b.save();b.globalAlpha=Math.sin(c*Math.PI)*.9;
+    variantShard(b,side*(3+c*r*.4),-r*.5+k*r*.45,2,3.7,'#7fc6ff','#e8f6ff');
+    b.restore();
+  }
+  // Keep only what lies on the sprite's opaque pixels.
+  b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='destination-in';b.imageSmoothingEnabled=false;
+  b.drawImage(img,frame*sourceW,0,sourceW,sourceH,0,0,w,h);
+  b.restore();
+  ctx.drawImage(splitSeamBuffer,0,0,w,h,x,y,fw,fh);
+}
 function drawSplitHalves(ctx,e,key,x,y,w,h,frame,frames,time,reduced){
   const pulse=reduced?.4:Math.pow(.5+.5*Math.sin(time/370+variantSeed(e)),2);
   const gap=e.r*(.22+.47*pulse);
@@ -2804,15 +2927,24 @@ function drawVariantFront(ctx,e,drawn,time,reduced){
   const seed=variantSeed(e),r=Math.max(10,drawn*.85);
   switch(e.variant){
     case 'fire':
-      drawBodyFlames(ctx,r,time+seed*29,reduced);
+      // A few small pixel flames drift up around the body (it is not itself on fire).
+      for(let i=0;i<(reduced?2:3);i++){
+        const age=reduced?.35+i*.3:(time/900+i/3+seed*.013)%1;
+        const a=seed*.7+i*2.3,x=Math.cos(a)*r*.75,y=r*(.35-age*1.3);
+        paintProcessedEffect(ctx,'localFlame',x,y,Math.max(14,r*.75),time+i*90+seed*29,{reduced,alpha:.85*Math.sin(age*Math.PI)});
+      }
       break;
     case 'frost':
-      for(let i=0;i<(reduced?3:5);i++){
-        const age=reduced?.25+i*.2:(time/1700+i/5+seed*.02)%1;
-        const side=i%2?1:-1,x=side*r*(.64+.33*Math.sin(i*2.6+age*3));
-        const y=r*(-1.05+age*1.8),h=3.5+i%3*1.6;
-        ctx.save();ctx.globalAlpha*=.2+.78*Math.sin(age*Math.PI);
-        variantShard(ctx,x,y,h*.49,h,'#78bcebc9','#ecffff');
+      // Ice shards burst out from the centre at uneven angles, sizes and speeds.
+      for(let i=0;i<(reduced?3:7);i++){
+        const h1=Math.sin(seed*12.9+i*78.2)*43758.5453,rand=h1-Math.floor(h1);
+        const h2=Math.sin(seed*3.1+i*19.7)*24634.6345,rand2=h2-Math.floor(h2);
+        const life=900+rand2*900,age=reduced?.3+i*.2:((time+rand*life*3)/life)%1;
+        const a=i*2.399+rand*1.4+Math.floor((time+rand*life*3)/life)*1.7,d=r*(.15+age*(1.05+rand2*.5));
+        const h=2.6+rand*3.4;
+        ctx.save();ctx.globalAlpha*=Math.min(1,(1-age)*1.6);
+        ctx.translate(Math.cos(a)*d,Math.sin(a)*d);ctx.rotate(a+Math.PI/2);
+        variantShard(ctx,0,0,h*.45,h,'#78bcebc9','#ecffff');
         ctx.restore();
       }
       break;
@@ -2844,27 +2976,6 @@ function drawVariantFront(ctx,e,drawn,time,reduced){
         ctx.lineTo(x+side*length,y-length);
         ctx.strokeStyle='#922655';ctx.lineWidth=5;ctx.stroke();
         ctx.strokeStyle='#ff7ab5';ctx.lineWidth=2.1;ctx.stroke();
-      }
-      ctx.restore();
-      break;
-    }
-    case 'split': {
-      // A glowing seam down the body: the enemy reads as already starting to divide.
-      const open=reduced?.5:.5+.5*Math.sin(time/260+seed);
-      const pts=[];
-      for(let k=0;k<=6;k++){const t=k/6;pts.push([((k%2?1:-1)*(1.5+open*1.5))+Math.sin(seed+k)*1.2,-r*.85+t*r*1.55]);}
-      ctx.save();ctx.lineJoin='miter';ctx.lineCap='square';
-      ctx.strokeStyle='#1d2c3d';ctx.lineWidth=4;
-      ctx.beginPath();pts.forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.stroke();
-      ctx.strokeStyle='#bfe3ff';ctx.lineWidth=1.6+open;
-      ctx.shadowColor='#8fd0ff';ctx.shadowBlur=reduced?0:3+4*open;
-      ctx.beginPath();pts.forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.stroke();
-      ctx.shadowBlur=0;
-      for(let k=0;k<(reduced?1:3);k++){
-        const c=reduced?.5:(time/700+k/3+seed*.01)%1,side=k%2?1:-1;
-        ctx.save();ctx.globalAlpha*=Math.sin(c*Math.PI)*.9;
-        variantShard(ctx,side*(3+c*r*.47),-r*.5+k*r*.45,2,3.7,'#7fc6ff','#e8f6ff');
-        ctx.restore();
       }
       ctx.restore();
       break;
@@ -3217,6 +3328,16 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     const pulse=reduced?.5:.5+.5*Math.sin(time/220);
     circle(ctx,x,y,e.gateFlag?240:220,`rgba(244,184,106,${.05+.04*pulse})`,`rgba(244,184,106,${.35+.2*pulse})`,2);
   }
+  if(e.type==='balloon'&&e.inflate>0){
+    // The next balloon swelling above its head; it pops back to nothing when the enemy is hit.
+    const s=.25+.75*e.inflate,bx=x,by=y-e.r-16-10*s,wobble=reduced?0:Math.sin(time/140)*.04*e.inflate;
+    ctx.save();ctx.strokeStyle='#d6c9b4cc';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(x,y-e.r*.6);ctx.lineTo(bx,by+12*s);ctx.stroke();
+    ctx.globalAlpha*=.55+.45*e.inflate;
+    ctx.translate(bx,by);ctx.scale(s*(1+wobble),s*(1-wobble));
+    sprite(ctx,'balloonPart',-15,-24,30,48);
+    ctx.restore();
+  }
   if(e.type==='balloonPart'&&e.parentId){
     const p=renderEnemyById.get(e.parentId);
     if(p){
@@ -3469,6 +3590,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
       if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
       if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
       sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
+      if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){
       ctx.save();ctx.globalAlpha*=.48;
@@ -3941,6 +4063,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       const renderTime=isSwordsaintWave(shot)?time-map.enemyMotion.delay:time;
       if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
       const at=shotAt(shot,renderTime),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
+      if(shot.vfx)drawShotVariantFx(ctx,shot,x,y,renderTime,reduced);
       drawProjectile(ctx,shot,x,y,renderTime,reduced,true,shotTint(shot,me));
     }
     if (deathElapsed === undefined) {
@@ -4175,6 +4298,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
     const pos=projectiles?shotAt(shot,renderTime):{x:shot.x+shot.vx*ahead,y:shot.y+shot.vy*ahead};
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
+    if(shot.vfx)drawShotVariantFx(ctx,shot,x,y,time,fxReduced);
     drawProjectile(ctx,shot,x,y,isSwordsaintWave(shot)?renderTime:time,fxReduced,false,shotTint(shot,player),showBladeHitboxes);
   }
   feedback(ctx,hitCamera,world.width,world.height,time,fxReduced);
@@ -4237,7 +4361,8 @@ function variantPreviewPose(kind,time,reduced){
       return {x:to,y:-12,riftFromX:from,riftFromY:0,riftAge:Math.min(450,age-1650)};
     }
     case 'shield':
-      return {facing:reduced?-.4:Math.sin(time/1250)*.6,blockFlash:!reduced&&time%2800<250};
+      // Faces one way: the shield only turns when the enemy turns in play.
+      return {facing:-.4,blockFlash:!reduced&&time%2800<250};
     default:
       return {};
   }

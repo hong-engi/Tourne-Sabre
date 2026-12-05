@@ -185,18 +185,12 @@ function hexSteer(e,c,angle,radius){
 const MASK_RING_R=240;
 function aimAt(e,c){
   e.aimX=c.nx;e.aimY=c.ny;
-  const target=Math.atan2(c.ny,c.nx),current=e.facing??e.angle??target;
-  if (e.variant==='shield'&&c.dt>0) {
-    const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current)),limit=40*Math.PI/180*c.dt;
-    e.facing=current+Math.max(-limit,Math.min(limit,delta));e.shieldAngle=e.facing;
-  } else e.facing=target;
+  e.facing=Math.atan2(c.ny,c.nx);
 }
 // Turn toward the target at a limited rate (shellback, magnet golem).
 function turnToward(e,c,rate){
   const want=Math.atan2(c.ny,c.nx),cur=e.facing??want;
-  const turnRate=e.variant==='shield'?Math.min(rate,40*Math.PI/180):rate;
-  e.facing=cur+clamp(angleDiff(want,cur),-turnRate*c.dt,turnRate*c.dt);
-  if (e.variant==='shield') e.shieldAngle=e.facing;
+  e.facing=cur+clamp(angleDiff(want,cur),-rate*c.dt,rate*c.dt);
   e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
 }
 function dmg(A,e,base,now){return A.outgoing(e,base*(e.power||1),now);}
@@ -669,7 +663,8 @@ const AI={
       return;
     }
     cycle(A,e,c,{windup:800,active:900,recover:1000,cooldown:2400,ready:()=>c.dist<230,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:220,spread:75*DEG,armAt:now+800,until:now+5800,damage:dmg(A,e,3,now),tick:true,dot:true,fire:true});}});
+      // The fan starts at the mouth, not the body centre.
+      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'cone',x:e.x+Math.cos(e.facing)*e.r*.8,y:e.y+Math.sin(e.facing)*e.r*.8,angle:e.facing,length:220,spread:75*DEG,armAt:now+800,until:now+5800,damage:dmg(A,e,3,now),tick:true,dot:true,fire:true});}});
     if (e.phase==='hunt') {
       if (now>=(e.nextSpecial||0)) {
         e.dashA=A.random()*TAU;phase(e,'dash',550,now);return;
@@ -773,14 +768,16 @@ const AI={
   // 28 Balloon porter: starts with 2 balloons, grows 1 every 3s (max 5); hits pop balloons first.
   balloon(A,e,c){
     const now=c.now,list=A.enemies.filter(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart'),balloons=list.length;
-    if (!e.regrowAt) e.regrowAt=now+THEME_TUNING.balloon.regrowMs;
+    const regrowMs=THEME_TUNING.balloon.regrowMs;
+    // The next balloon inflates over regrowMs (inflate 0..1 is drawn by the client);
+    // any hit on the balloon enemy deflates it and starts over (balloonDamaged).
+    if (!e.regrowAt||balloons>=5) e.regrowAt=now+regrowMs;
     if (now>=e.regrowAt) {
-      e.regrowAt=now+THEME_TUNING.balloon.regrowMs;
-      if (balloons<5) {
-        const b=A.spawnPart(e,'balloonPart',{x:e.x,y:e.y-e.r-16},now);
-        b.side=list.filter(o=>o.side===-1).length<=list.filter(o=>o.side===1).length?-1:1;
-      }
+      e.regrowAt=now+regrowMs;
+      const b=A.spawnPart(e,'balloonPart',{x:e.x,y:e.y-e.r-16},now);
+      b.side=list.filter(o=>o.side===-1).length<=list.filter(o=>o.side===1).length?-1:1;
     }
+    e.inflate=balloons>=5?0:Math.round(Math.min(1,Math.max(0,1-(e.regrowAt-now)/regrowMs))*100)/100;
     e.speedScale=(e.baseSpeedScale||1)*(balloons?1+.2*balloons:.6);
     e.passThrough=balloons>0;e.airborne=balloons>0;
     if (now>=(e.nextAttack||0)&&balloons&&c.dist<420) {
@@ -2118,6 +2115,7 @@ function onDamage(A,e,amount,info,now){
     A.cancelHazards(e.id,h=>h.armAt>now);e.shadow=false;e.staggerUntil=now+400;phase(e,'recover',400,now);
   }
   if (e.type==='balloon'&&amount>0) {
+    e.regrowAt=now+THEME_TUNING.balloon.regrowMs;e.inflate=0;
     const part=A.enemies.find(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart');
     if (part) {part.hp=0;part.silent=true;A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:16,at:now,kind:'pop'});return 0;}
   }

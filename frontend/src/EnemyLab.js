@@ -24,6 +24,9 @@ const TIERS=[['all','전체'],['legacy','기존'],['normal','일반'],['elite','
 const LEGACY=new Set(['spinner','charger','stalker','bomber','spitter','splitter','mite']);
 const LAB_VARIANTS=[['','기본 개체'],...VARIANTS.map(v=>[v.id,v.name])];
 const variantOf=id=>VARIANTS.find(v=>v.id===id);
+// 변칙 개체 share their base enemy type, so their notes live under their own key.
+const VARIANT_NOTE='variant:';
+export const noteKeyOf=(type,variant)=>variant?VARIANT_NOTE+variant:type;
 const PLAYER_BURN_PREVIEW={id:'burn',name:'플레이어 화상',info:{type:'player'},summary:'화상이 적용되면 기사 양쪽에서 불꽃과 불씨가 올라옵니다.'};
 const CAMERA_MODES=[['player','내 캐릭터'],['mid','중간 추적'],['fixed','카메라 고정'],['enemy','적 시점']];
 
@@ -97,12 +100,13 @@ const TUNE_LABELS={
 };
 // Numeric fields of backend VARIANTS (variants.js); unknown keys show their own name.
 const VARIANT_LABELS={
-  chance:'등장 확률',hp:'체력×',xp:'경험치×',r:'반경×',speed:'속도×',haste:'가속',burnTick:'화상 피해',burnEvery:'화상 간격 ms',burnMs:'화상 지속 ms',
+  chance:'등장 확률',hp:'체력×',xp:'경험치×',r:'반경×',speed:'속도×',haste:'가속',windup:'예고×',burnTick:'화상 피해',burnEvery:'화상 간격 ms',burnMs:'화상 지속 ms',
   slowFactor:'둔화 배율',slowMs:'둔화 ms',cloudDelay:'구름 지연 ms',cloudR:'구름 반경',cloudMs:'구름 지속 ms',tick:'틱 피해',
-  childR:'새끼 반경×',childHp:'새끼 체력×',childXp:'새끼 경험치×',spread:'퍼짐',every:'주기 ms',hideMs:'은신 ms',hideSpeed:'은신 속도×',
+  minChildren:'최소 분열 수',maxChildren:'최대 분열 수',childR:'새끼 반경×',childHp:'새끼 체력×',childXp:'새끼 경험치×',spread:'퍼짐',every:'주기 ms',hideMs:'은신 ms',hideSpeed:'은신 속도×',
   jitter:'주기 편차 ms',warnMs:'예고 ms',near:'최소 거리',far:'최대 거리',tearDelay:'균열 지연 ms',tearR:'균열 반경',tearDamage:'균열 피해',
-  taken:'받는 피해×',arcDeg:'방패 각도°',turnDeg:'몸 회전 속도 °/s',lifeMs:'지속 ms',flee:'도주 속도×',minSpeed:'최소 도주 속도',
-  shotRange:'반격 사거리',shotWindup:'반격 예고 ms',shotEvery:'반격 대기 ms',shotSpeed:'반격 투사체 속도',shotDamage:'반격 피해',
+  taken:'받는 피해×',arcDeg:'방패 각도°',turnDeg:'고개 회전 속도 °/s',lifeMs:'지속 ms',flee:'도주 속도×',minSpeed:'최소 도주 속도',
+  attackMs:'공격 시간 ms',fleeMs:'도주 시간 ms',dashEvery:'돌진 주기 ms',dashRange:'돌진 사거리',dashWarnMs:'돌진 예고 ms',dashLength:'돌진 거리',dashMs:'돌진 ms',dashWidth:'돌진 폭',dashDamage:'돌진 피해',
+  trailEvery:'장판 간격 ms',trailR:'장판 반경',trailMs:'장판 지속 ms',trailSlow:'장판 둔화',puffEvery:'독 구름 주기 ms',puffDelay:'독 구름 지연 ms',puffR:'독 구름 반경',puffMs:'독 구름 지속 ms',warpCooldownMs:'순간이동 대기 ms',
 };
 const tuneLabel=key=>TUNE_LABELS[key]||key;
 
@@ -413,7 +417,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   },[selected,shown,effectivePlayable,section,filter,variant]);
 
   const saveNote=useCallback(async(type,note)=>{
-    const res=await fetch(`${API}/notes/${type}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
+    const res=await fetch(`${API}/notes/${encodeURIComponent(type)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
     if(!res.ok)throw new Error('save failed');
     const saved=await res.json();
     setNotes(n=>{const next={...n};if(saved)next[type]=saved;else delete next[type];return next;});
@@ -471,6 +475,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     setSelected(shown[(currentIdx+delta+shown.length)%shown.length].type);
   };
 
+  const showGroupNav=byTheme&&!current&&filter!=='variant'&&groups.length>1;
   return <div className="lab">
     <header className="lab-header">
       <h1>도감</h1>
@@ -483,6 +488,11 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     {devTools&&section!=='icon'&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
     <div className="lab-main">
     {devTools&&section==='augmentIdea'?<AugmentIdeas/>:devTools&&section==='icon'?<IconLab/>:section==='player'?<PlayerLab devTools={devTools}/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools} names={names} onSaveName={saveName}/>:<>
+    <div className={`codex-layout${showGroupNav?' has-group-nav':''}`}>
+    {showGroupNav&&<nav className="lab-tabs codex-jump" aria-label="컨셉 바로가기">
+      {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}><span>{g.title}</span><em>{g.items.length}</em></button>)}
+    </nav>}
+    <div className="codex-content">
     <div className="lab-toolbar">
       <LabSearch label="적 검색" placeholder={devTools?'이름·설명·메모 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)}/>
       <div className="lab-tabs" role="tablist" aria-label="몬스터 등급">
@@ -496,14 +506,13 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         <span className="lab-tool-count" aria-hidden="true">{noted.length}</span>
       </LabIconButton>}
     </div>
-    {byTheme&&!current&&groups.length>1&&<nav className="lab-tabs codex-jump" aria-label="컨셉 바로가기">
-      {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}>{g.title}<em>{g.items.length}</em></button>)}
-    </nav>}
     {error&&<p className="lab-error" role="alert">{error}</p>}
     {filter==='variant'&&!current&&<VariantEffects types={types} reduced={effectiveReduced}/>}
     {devTools&&showAll&&<section className="lab-allnotes" aria-label="모든 메모">
-      {noted.length?noted.map(([t,n])=><button key={t} onClick={()=>{setSelected(t);setShowAll(false);}}>
-        <b>{nameOf(t)}</b><p>{n.text}</p></button>)
+      {noted.length?noted.map(([t,n])=>{
+        const v=t.startsWith(VARIANT_NOTE)?variantOf(t.slice(VARIANT_NOTE.length)):null;
+        return <button key={t} onClick={()=>{if(v)openVariant(v);else{setVariant('');setSelected(t);}setShowAll(false);}}>
+          <b>{v?v.name:nameOf(t)}</b><p>{n.text}</p></button>;})
         :<p className="lab-hint">아직 메모가 없습니다.</p>}
     </section>}
     <ul className={`lab-grid${current?' hidden':''}`}>
@@ -534,17 +543,23 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       </React.Fragment>)}
       {(filter==='variant'?!variantCards.length:!shown.length)&&!error&&<li className="lab-hint">조건에 맞는 적이 없습니다.</li>}
     </ul>
+    </div>
+    </div>
     {current&&<div className="lab-modal" role="dialog" aria-modal="true" aria-label={`${nameOf(current.type)} 실시간 전투`}>
       <header className="lab-modal-bar">
         <div className="lab-modal-title">
-          {devTools?<LabNameEditor key={current.type} name={nameOf(current.type)} onSave={name=>saveName('enemy',current.type,name)}/>:<h2>{nameOf(current.type)}</h2>}
-          {devTools&&<code>{current.type}</code>}
-          <span className={`lab-tier ${labGroup(current)}`}>{TIERS.find(x=>x[0]===labGroup(current))?.[1]}</span>
-          {currentVariant&&<>
-            <span className="lab-tier variant">{currentVariant.name}</span>
+          {/* A 변칙 개체 is shown under its own name; the base enemy only supplies the body. */}
+          {currentVariant?<>
+            <h2>{currentVariant.name}</h2>
+            {devTools&&<code>{currentVariant.id}</code>}
+            <span className="lab-tier variant">변칙</span>
             <img className="lab-variant-icon detail" src={variantIconUrls[currentVariant.id]} alt="" aria-hidden="true"/>
+          </>:<>
+            {devTools?<LabNameEditor key={current.type} name={nameOf(current.type)} onSave={name=>saveName('enemy',current.type,name)}/>:<h2>{nameOf(current.type)}</h2>}
+            {devTools&&<code>{current.type}</code>}
+            <span className={`lab-tier ${labGroup(current)}`}>{TIERS.find(x=>x[0]===labGroup(current))?.[1]}</span>
+            {currentTheme&&<span className="lab-hint">{themeTitle(currentTheme,nameOf)}</span>}
           </>}
-          {currentTheme&&<span className="lab-hint">{themeTitle(currentTheme,nameOf)}</span>}
         </div>
         <div className="lab-modal-controls">
           {devTools&&<>
@@ -596,9 +611,9 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
           </div>}
         </LabStage>
         <aside className="lab-sidebar">
-          {currentVariant&&<p className="lab-summary"><b>{currentVariant.name}</b> · {currentVariant.summary}</p>}
-          {devTools?<DescriptionEditor key={`summary-${current.type}`} item={{description:summaryOf(current.type)||''}} onSave={(_,text)=>saveSummary(current.type,text)}/>:<p className="lab-summary">{summaryOf(current.type)}</p>}
-          {BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
+          {currentVariant?<p className="lab-summary">{currentVariant.summary}</p>
+          :devTools?<DescriptionEditor key={`summary-${current.type}`} item={{description:summaryOf(current.type)||''}} onSave={(_,text)=>saveSummary(current.type,text)}/>:<p className="lab-summary">{summaryOf(current.type)}</p>}
+          {!currentVariant&&BOSS_PATTERNS[current.type]&&<LabFold id="enemy-patterns" title={`보스 패턴 ${BOSS_PATTERNS[current.type].length}개`} defaultOpen={!devTools}><section className="lab-patterns" aria-label="보스 패턴 목록">
             <ul>
               {BOSS_PATTERNS[current.type].map((p,i)=>{
                 const desc=patternDescs[`${current.type}:${i}`]??p.desc;
@@ -606,7 +621,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               })}
             </ul>
           </section></LabFold>}
-          {devTools&&<NoteEditor key={`note-${current.type}`} type={current.type} note={notes[current.type]} onSave={saveNote}/>}
+          {devTools&&<NoteEditor key={`note-${noteKeyOf(current.type,variant)}`} type={noteKeyOf(current.type,variant)} note={notes[noteKeyOf(current.type,variant)]} onSave={saveNote}/>}
         </aside>
       </div>
     </div>}

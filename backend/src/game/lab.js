@@ -250,7 +250,9 @@ function readNotes(file=NOTES_FILE) {
   try {return JSON.parse(fs.readFileSync(file,'utf8'));} catch (err) {return {};}
 }
 function writeNote(type,{text='',status='note'}={},file=NOTES_FILE,now=new Date()) {
-  if (!TYPES[type]) throw new Error(`unknown enemy type ${type}`);
+  // Keys are enemy types, or `variant:<id>` for a 변칙 개체 note (variants share their base type).
+  const variantKey=/^variant:(.+)$/.exec(type);
+  if (variantKey?!LAB_VARIANTS.has(variantKey[1]):!TYPES[type]) throw new Error(`unknown enemy type ${type}`);
   const notes=readNotes(file);
   const clean=String(text).slice(0,20000);
   if (!clean.trim()) delete notes[type];

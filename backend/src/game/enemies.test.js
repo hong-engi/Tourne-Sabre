@@ -841,7 +841,7 @@ test('ordinary PvE enemies spawned at threat 5 stay XP-free after the threat cha
   assert.ok(a.spawn(p,'swordsaint',1000,at,5).xp>0);
   assert.ok(new EnemyArena(()=>.3,{mode:'pvp'}).spawn(p,'stalker',1000,at,5).xp>0);
 });
-test('golden enemies evade along a wall and fire without stopping before they vanish',()=>{
+test('golden enemies flee along a wall, then make their own attack before fleeing again, and vanish',()=>{
   const arena=new EnemyArena(()=>.3),p=player();
   arena.nextSpawn=Infinity;
   const edge=worldLimit(arena.mode)-TYPES.charger.r;
@@ -849,14 +849,20 @@ test('golden enemies evade along a wall and fire without stopping before they va
   const enemy=arena.applyVariant(arena.spawn(p,'charger',1000,{x:edge,y:0}),'golden',1000);
   arena.step([p],1050);
   assert.ok(Math.abs(enemy.y)>10);
-  const aiming=arena.snapshot(1050).find(e=>e.id===enemy.id);
-  assert.equal(aiming.goldLeft,7950);
-  assert.deepEqual(aiming.goldAim,{x:p.x,y:p.y});
-  assert.equal(arena.projectiles.length,0);
+  assert.equal(arena.snapshot(1050).find(e=>e.id===enemy.id).goldLeft,7950);
   const movedAlongWall=enemy.y;
   for(let now=1100;now<=1500;now+=50)arena.step([p],now);
   assert.ok(Math.abs(enemy.y)>Math.abs(movedAlongWall)+80);
-  assert.ok(arena.projectiles.some(s=>s.sourceId===enemy.id&&s.kind==='golden'&&s.vx<0&&s.damage>0));
+  // No golden shots any more: it uses the charger's own charge instead.
+  const phases=new Set();let fledAfter=false;
+  for(let now=1550;now<=7000;now+=50){
+    p.x=enemy.x-130;p.y=enemy.y;
+    arena.step([p],now);phases.add(enemy.phase);
+    if(phases.has('charge')&&enemy.goldMode==='flee')fledAfter=true;
+  }
+  assert.ok(phases.has('windup')&&phases.has('charge'),'the charger charges while golden');
+  assert.ok(fledAfter,'it flees again after its attack');
+  assert.ok(!arena.projectiles.some(s=>s.kind==='golden'));
   arena.step([p],9000);
   assert.ok(!arena.enemies.includes(enemy));
   assert.equal(arena.orbs.length,0);

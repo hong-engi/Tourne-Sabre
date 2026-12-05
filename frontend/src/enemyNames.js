@@ -64,16 +64,16 @@ export const ENEMY_SUMMARY={
 // `type` is the enemy the Lab shows it on.
 export const VARIANTS=[
   {id:'big',name:'거대 개체',type:'charger',summary:'몸과 공격 범위가 커지고 체력·피해·경험치가 크게 늘어납니다.'},
-  {id:'swift',name:'질풍 개체',type:'charger',summary:'작고 매우 빠릅니다. 체력은 낮지만 맞히기 어렵습니다.'},
-  {id:'frenzy',name:'광란 개체',type:'spitter',summary:'공격 대기와 회복이 빨라 쉴 틈 없이 공격합니다. 예고 시간은 같습니다.'},
-  {id:'fire',name:'화염 개체',type:'lancer',summary:'몸에 닿거나 공격에 맞으면 화상을 입습니다.'},
-  {id:'frost',name:'냉기 개체',type:'lancer',summary:'몸에 닿거나 공격에 맞으면 잠시 느려집니다.'},
-  {id:'toxic',name:'역병 개체',type:'lancer',summary:'죽고 잠시 뒤 그 자리에 독 구름이 퍼집니다.'},
-  {id:'split',name:'분열 개체',type:'lancer',summary:'죽으면 작은 개체 둘로 갈라집니다.'},
+  {id:'swift',name:'질풍 개체',type:'charger',summary:'작고 매우 빠릅니다. 원래 공격에 더해 4초마다 화살표로 예고하고 돌진합니다. 충돌 피해를 받지 않습니다.'},
+  {id:'frenzy',name:'광란 개체',type:'spitter',summary:'더 빨리 움직이고 공격 대기·회복이 절반이며 예고도 짧아 쉴 틈 없이 공격합니다.'},
+  {id:'fire',name:'화염 개체',type:'lancer',summary:'공격과 투사체에 불꽃이 붙어, 몸에 닿거나 공격에 맞으면 화상을 입습니다.'},
+  {id:'frost',name:'냉기 개체',type:'lancer',summary:'몸에 닿거나 공격에 맞으면 잠시 느려집니다. 지나간 자리에 느려지는 냉기 장판이 남습니다.'},
+  {id:'toxic',name:'역병 개체',type:'lancer',summary:'살아 있는 동안 주기적으로 작은 독 구름을 남기고, 죽고 잠시 뒤 그 자리에 큰 독 구름이 퍼집니다.'},
+  {id:'split',name:'분열 개체',type:'lancer',summary:'죽으면 작은 개체 2~4마리로 갈라집니다.'},
   {id:'shadow',name:'그림자 개체',type:'lancer',summary:'주기적으로 사라져 피해를 받지 않고 빠르게 움직입니다.'},
-  {id:'rift',name:'균열 개체',type:'lancer',summary:'균열을 예고한 뒤 주변으로 순간이동하고, 떠난 자리가 터집니다. 균열 공격에 맞으면 무작위 위치로 튕겨 나갑니다.'},
-  {id:'shield',name:'방패 개체',type:'charger',summary:'앞쪽 90°를 막는 방패가 천천히 돌아갑니다. 다른 방향의 피해도 줄여 받습니다.'},
-  {id:'golden',name:'황금 개체',type:'charger',summary:'도망치면서 추격자에게 탄을 쏘고 8초 뒤 사라집니다. 잡으면 경험치를 많이 줍니다.'},
+  {id:'rift',name:'균열 개체',type:'lancer',summary:'균열을 예고한 뒤 주변으로 순간이동하고, 떠난 자리가 터집니다. 이 개체의 공격에 맞으면 무작위 위치로 튕겨 나갑니다.'},
+  {id:'shield',name:'방패 개체',type:'charger',summary:'앞쪽 120°를 막는 방패를 들고 다니며, 다른 적보다 고개를 느리게 돌립니다. 다른 방향의 피해도 줄여 받습니다.'},
+  {id:'golden',name:'황금 개체',type:'charger',summary:'원래 공격을 한 번 하고 도망치기를 반복하다 8초 뒤 사라집니다. 잡으면 경험치를 많이 줍니다.'},
 ];
 export const BOSS_PATTERNS={
   gatekeeper:[

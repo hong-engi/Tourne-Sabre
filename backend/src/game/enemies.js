@@ -384,6 +384,9 @@ const zoneLook=z=>{
   if(!z.look&&(process.env.NODE_TEST_CONTEXT||process.env.NODE_ENV==='test'))throw new Error(`zone ${z.id} (${z.skill}/${z.tag}) has no look`);
   return z.look;
 };
+// 변칙 개체 whose shots carry their element's look (client draws `vfx`).
+const SHOT_FX_VARIANTS=new Set(['fire','frost','toxic','rift']);
+const COLLISION_AUGS=new Set(['bodyBash','bodyBashKing','wallImpact','wallBang','wallPinStun','tempestEye']);
 class EnemyArena {
   constructor(random = Math.random, options = {}) {
     this.random = random;
@@ -547,6 +550,14 @@ class EnemyArena {
     const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length&&!h.fixedLength?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
     const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
     if (e.variant==='frenzy'&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
+    // 화염 개체: its attack areas carry small pixel flames (drawn by the client).
+    if (e.variant==='fire'&&hazard.kind!=='visual'&&!hazard.fire&&(hazard.damage>0||hazard.telegraph)) hazard.vfx='fire';
+    // 광란: telegraphs arm sooner (the windup phase is cut to match in variants.js); the active time stays the same.
+    const now=this.lastTime??0;
+    if (e.variant==='frenzy'&&hazard.armAt>now) {
+      const cut=Math.round((hazard.armAt-now)*(1-require('./variants').VARIANTS.frenzy.windup));
+      hazard.armAt-=cut;if (hazard.until) hazard.until-=cut;
+    }
     this.hazards.push(hazard);return hazard;
   }
   addCombatEffect(e,art,now,duration,{x=e.x,y=e.y,r=e.r,angle}={}){
@@ -566,6 +577,7 @@ class EnemyArena {
     const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale,...(shot.land?{land:{...shot.land,...(shot.land.r?{r:Math.round(shot.land.r*sizeScale)}:{})}}:{})}:shot;
     e.shooter=true;
     const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...scaled,until};
+    if (SHOT_FX_VARIANTS.has(e.variant)) s.vfx=e.variant;
     this.projectiles.push(s);return s;
   }
   spawnPart(parent,type,at,now){
@@ -652,7 +664,6 @@ class EnemyArena {
         h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`,aoe:!weapon&&h.kind==='circle'&&h.until-h.armAt<=AOE_BURST_MS?{x:h.x,y:h.y,r:h.r}:undefined,
           knockback:this.attackKnockback(p.x-h.x,p.y-h.y)});
         this.markRevenge(id,h.sourceId,now);
-        this.riftWarpPlayer(h,p,id);
         if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
         if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
         if (h.once) h.until=0;
@@ -887,6 +898,8 @@ class EnemyArena {
   // explosions, reflected shots) splits, explodes and pays XP the same way.
   damageEnemy(e,amount,credit,info={},now=this.lastTime ?? 0) {
     if (!e || e.hp<=0 || amount<=0 || now<(e.invulnUntil||0)) return;
+    // 질풍 개체 shrug off collision damage (bumping the player, walls or other enemies).
+    if (e.variant==='swift'&&(info.flags?.thorns||COLLISION_AUGS.has(info.flags?.aug))) return;
     // Centipede segments share the head's health; one blade pass that crosses
     // several segments still lands only once.
     if (TYPES[e.type].sharesHp) {
@@ -1436,7 +1449,7 @@ class EnemyArena {
     if (allPaused) {
       // Everyone is choosing an augment: freeze the room, including its clock.
       const shift=dt*1000;
-      this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil','variantUntil','goldShotAt','goldNextShotAt',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
+      this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil','variantUntil','goldModeUntil','swiftWarnUntil','swiftDashUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
       this.projectiles.forEach(s=>{
         for(const k of ['until','returnAt','recallAt','landAt','pauseAt','launchAt','homingAt','homingUntil'])if(s[k])s[k]+=shift;
       });
@@ -1618,7 +1631,7 @@ class EnemyArena {
       if (arena) this.sizeEnemy(e,arena);
       if (e.frozenUntil>now) {
         const shift=dt*1000;
-        for (const k of ['nextShot','nextHop','invulnUntil','goldShotAt','goldNextShotAt',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;
+        for (const k of ['nextShot','nextHop','invulnUntil','goldModeUntil','swiftWarnUntil','swiftDashUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;
         e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
         return;
       }
@@ -1650,7 +1663,6 @@ class EnemyArena {
         const at=this.leashSpot(p,e);
         e.x = at.x; e.y = at.y; e.warp=(e.warp||0)+1;
         e.vx = 0; e.vy = 0; e.phase = 'hunt';
-        if (golden) e.goldShotAt=0;
         if (e.type==='railCrawler') {e.passThrough=false;bestiary.resetRailPath(this,e);}
         return;
       }
@@ -1660,7 +1672,6 @@ class EnemyArena {
       if (e.type==='railCrawler') bestiary.stopRailRunIfInterrupted(this,e,now);
       const variantDrives=e.variant&&this.variantTick(e,ctx);
       if (e.hp<=0) return;
-      if(golden)this.goldenAttack(e,ctx,!stunned&&!rooted&&!(e.staggerUntil>now)&&!(e.confuseUntil>now));
       if(stunned||rooted){e.vx=0;e.vy=0;}
       else if (variantDrives) {}
       else if (e.confuseUntil>now&&!e.tier&&!e.part&&!spec.fixed) {e.vx=Math.cos(e.confuseAngle||0)*base;e.vy=Math.sin(e.confuseAngle||0)*base;}
@@ -1724,7 +1735,7 @@ class EnemyArena {
           e.bodyActionAt=now-80;
           const speed=charged?SPIT_FAST_SPEED:SPIT_SPEED;
           this.projectiles.push({id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
-            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',damage:this.outgoing(e,(charged?SPIT_CHARGED_DAMAGE:SPIT_DAMAGE)*e.power,now),until:now+18000});
+            vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',vfx:SHOT_FX_VARIANTS.has(e.variant)?e.variant:undefined,damage:this.outgoing(e,(charged?SPIT_CHARGED_DAMAGE:SPIT_DAMAGE)*e.power,now),until:now+18000});
           e.shotCount=(e.shotCount||0)+1;
           e.charged=e.shotCount%3===2;
           e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS*(1+this.random()*.35*(this.cooldownJitter??1));
@@ -2492,7 +2503,7 @@ class EnemyArena {
       if(!(event.amount>0)||now<(this.invulnerableUntil.get(event.id)||0))continue;
       const player=players.find(p=>String(p._id)===event.id),e=this.enemies.find(e=>e.id===event.sourceId);
       if(now<(player?.invulnerableUntil||0))continue;
-      if(e&&(e.variant==='golden'||e.hiddenUntil>now))continue;
+      if(e&&e.hiddenUntil>now)continue;
       if(e&&e.type==='stalker')e.ramp=0;
       const mod=player&&modifiers(player.augments);
       if(mod&&mod.own.bodyBlade)continue;
@@ -3435,7 +3446,7 @@ class EnemyArena {
     const row={};
     // false/null read the same as missing on the client, so they are not sent.
     for (const k in e) if (!SERVER_ONLY.has(k)&&e[k]!==false&&e[k]!=null) row[k]=wire(e[k]);
-    if (e.variant==='shield') row.shieldAngle=wire(e.facing??e.angle??e.shieldAngle??0);
+    if (e.variant==='shield') row.shieldAngle=wire(e.shieldAngle??e.facing??0);
     // The charger's endpoint draws the windup arrow and the lane during the dash.
     if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
     if (e.type==='spinner') {const b=spinnerBlade();row.spinBlade=[b.sw_r,b.sw_w,b.sw_h];}
@@ -3482,7 +3493,6 @@ class EnemyArena {
     else {delete row.riftFromX;delete row.riftFromY;}
     if (e.variant==='golden') {
       row.goldLeft=remaining(e.variantUntil);
-      if(e.goldShotAt>now)row.goldAim=e.goldShotTarget;
     }
     if (e.variant==='shield'&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
     if (e.type==='masker') {
@@ -3565,12 +3575,12 @@ class EnemyArena {
   });}
   state(now) {
     return {enemies:this.snapshot(now),
-      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,turnStart,turnAim,turnMs})=>({id,owner,x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
+      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,turnStart,turnAim,turnMs,vfx})=>({id,owner,...(vfx?{vfx}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
         kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(kind==='sabreWave'&&sourceType?{sourceType}:{}),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
-        from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,
-        harmful:h.damage>0||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
+        from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,vfx:h.vfx,
+        harmful:h.damage>0||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
       blasts:this.blasts.map(({id,x,y,r,kind})=>kind?{id,x:wire(x),y:wire(y),r:wire(r),kind}:{id,x:wire(x),y:wire(y),r:wire(r)}),threat:this.threatPreview(now),
       // Player skill areas, drawn in the owner's colours (timing relative).
       tamedVariants:this.tamedVariantRows(now),
