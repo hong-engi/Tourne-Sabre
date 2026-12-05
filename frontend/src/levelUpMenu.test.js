@@ -1,4 +1,4 @@
-import frameUpdate,{gainXp,updateAugmentMenu,LEVEL_UP_MENU_DELAY,hitEffect,showHeal} from './frameUpdater';
+import frameUpdate,{gainXp,updateAugmentMenu,tutorialLessonReady,LEVEL_UP_MENU_DELAY,hitEffect,showHeal} from './frameUpdater';
 import {showLabHit} from './LabStage';
 import {addEffect} from './mapdraw';
 import {map} from './map';
@@ -90,6 +90,26 @@ test('the picker pauses when it opens and resumes when it closes',()=>{
   expect(me.augmentMenuAt).toBe(0);
   me.augmentMenuOpen=false;
   expect(updateAugmentMenu(me,2000)).toBe(false);
+});
+
+test('guided picks wait for the basic hit, first pickup or real ignite spread',()=>{
+  const me={...hero([]),tutorial:true,tutorialPhase:'basic'};
+  expect(tutorialLessonReady(me,4000)).toBe(false);
+  me.tutorialBasicHit=true;
+  expect(tutorialLessonReady(me,4000)).toBe(true);
+
+  me.augments=['learn_thrust'];
+  me.tutorialCast={step:1,at:1000};
+  expect(tutorialLessonReady(me,4000)).toBe(false);
+  me.tutorialFirstPickup=true;
+  expect(tutorialLessonReady(me,4000)).toBe(true);
+
+  me.augments.push('cyclone','igniteSpread');
+  me.tutorialCast={step:3,at:4000};
+  expect(tutorialLessonReady(me,7000)).toBe(false);
+  me.tutorialSpreadSeenAt=6500;
+  expect(tutorialLessonReady(me,8099)).toBe(false);
+  expect(tutorialLessonReady(me,8100)).toBe(true);
 });
 
 test('game and Lab route bleed before critical while preserving hit feedback',()=>{

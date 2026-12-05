@@ -5,6 +5,7 @@ const rules = require('../../../frontend/src/gameRules');
 // every 50ms AI tick and player sync.
 const players = new Map();
 const TUTORIAL_PICKS = Object.freeze(['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound']);
+const TUTORIAL_PHASES = new Set(['intro','move','basic','thrust','kill','pickup','level','reverse','ignite','igniteSpread','wind','carousel']);
 
 function tutorialPickCount(augments) {
   let count = 0;
@@ -55,6 +56,7 @@ function createRecord(player) {
     augments,
     easy,
     tutorial: player.tutorial === true,
+    tutorialPhase: player.tutorial === true && TUTORIAL_PHASES.has(player.tutorialPhase) ? player.tutorialPhase : undefined,
     tutorialFinished: restoring && player.tutorialFinished === true,
     tutorialPicks: restoring ? tutorialPickCount(augments) : 0,
     tutorialDeaths: restoring ? Math.max(0, Math.floor(Number(player.tutorialDeaths) || 0)) : 0,
@@ -200,5 +202,6 @@ module.exports = {
   update,
   damage,
   TUTORIAL_PICKS,
+  TUTORIAL_PHASES,
   tutorialPickCount,
 };

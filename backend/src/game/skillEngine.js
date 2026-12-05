@@ -907,7 +907,12 @@ const methods={
       for (const e of this.enemies) {
         if (!(e.hp>0)||e.igniteBy!==id||!(e.burnUntil>now)) continue;
         const t=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!(o.burnUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e))[0];
-        if (t) this.burn(t,id,Math.max(1,Math.round(base*v.power)),now,v.durationMs);
+        if (t) {
+          this.burn(t,id,Math.max(1,Math.round(base*v.power)),now,v.durationMs);
+          if(p.tutorial&&!p.tutorialFinished&&!p.tutorialSpread&&(p.tutorialPhase==='ignite'||p.tutorialPhase==='igniteSpread')){
+            p.tutorialSpread={x:t.x,y:t.y};
+          }
+        }
       }
     }
     aimed('bladeFall',V.bladeFall.intervalMs,V.bladeFall.range,ctx=>this.addZone(ctx,'bladeFall',{look:'bladeFall',shape:'circle',at:'self',r:V.bladeFall.radius,delay:V.bladeFall.delayMs,power:V.bladeFall.power,warn:true,tag:'blade'}));

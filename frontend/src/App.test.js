@@ -206,7 +206,7 @@ test('a completed tutorial can be restarted from lobby settings', async () => {
 test('first entry teaches scripted picks and completes after the level-five demonstration', async () => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   global.mockHudExtra = {
-    xp: 0, lv: 1, augments: [], augmentMenuOpen: true,
+    xp: 0, lv: 1, augments: [], augmentMenuOpen: false, tutorialPhase: 'intro',
     augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_thrust']},
   };
   render(<App/>);
@@ -214,6 +214,11 @@ test('first entry teaches scripted picks and completes after the level-five demo
   await enterArena();
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
+  expect(tutorial()).toHaveTextContent('주위를 도는 검이 기본 공격이에요.');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basic'}));
+  expect(tutorial()).toHaveTextContent('회전하는 검이 적을 맞히도록');
+  act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basic', augmentMenuOpen: true}));
   const picker = screen.getByRole('dialog', {name: '시작 스킬 선택'});
   expect(picker).toContainElement(tutorial());
   expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');
@@ -230,17 +235,18 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(screen.queryByRole('button', {name: /다시 뽑기/})).not.toBeInTheDocument();
 
   const showRun = extra => act(() => global.mockHudStatus({augments: ['learn_thrust'], augmentMenuOpen: false, ...extra}));
-  showRun({});
+  showRun({tutorialPhase: 'move'});
   expect(tutorial()).toHaveTextContent('이동하기');
-  showRun({tutorialCast: 1, hasMoved: true});
-  expect(tutorial()).toHaveTextContent('찌르기 발동');
-  expect(tutorial()).toHaveTextContent('적을 쓰러뜨리면 경험치 조각이 떨어져요.');
-  expect(tutorial()).toHaveTextContent('2레벨이 되어 보세요!');
-  expect(tutorial()).not.toHaveTextContent('기절시킵니다.');
+  showRun({tutorialPhase: 'thrust'});
+  expect(tutorial()).toHaveTextContent('찌르기가 자동으로 발동해');
+  showRun({tutorialPhase: 'pickup', tutorialCast: 1});
+  expect(tutorial()).toHaveTextContent('적이 떨어뜨린 경험치 조각에 다가가');
+  showRun({tutorialPhase: 'level', tutorialCast: 1});
+  expect(tutorial()).toHaveTextContent('2레벨에 도달할 때까지');
   showRun({lv: 2, xp: xpForLevel(2), augmentMenuOpen: true,
     augmentOffer: {tutorial: true, tier: 'silver', options: ['cyclone'], acquisitions: {cyclone: 'reverse'}}});
   expect(tutorial()).toHaveTextContent('회오리 베기 카드를 선택하세요.');
-  expect(tutorial()).toHaveTextContent('한 장을 고르면 둘 다 얻어요.');
+  expect(tutorial()).toHaveTextContent('회오리 베기를 함께 얻어요.');
   const skillReward = screen.getByRole('dialog').querySelector('.augment-choice-required');
   expect(skillReward).toHaveTextContent('역회전 베기 습득');
   expect(skillReward).toHaveTextContent('회오리 베기');
@@ -248,15 +254,14 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(tutorial().querySelector('.run-tutorial-highlight')).toBeInTheDocument();
   showRun({lv: 3, xp: xpForLevel(3), augments: ['learn_thrust', 'cyclone'], augmentMenuOpen: true,
     augmentOffer: {tutorial: true, tier: 'gold', options: ['igniteSpread'], acquisitions: {igniteSpread: 'ignite'}}});
-  expect(tutorial()).toHaveTextContent('주문은 필요할 때 직접 쓰는 전투 기술이에요.');
-  expect(tutorial()).toHaveTextContent('골드 증강 ‘점화 전염’을 한 번에 줘요.');
+  expect(tutorial()).toHaveTextContent('점화 주문과 골드 증강 점화 전염을 함께 얻어요.');
   const spellReward = screen.getByRole('dialog').querySelector('.augment-choice-required');
   expect(spellReward).toHaveTextContent('점화 습득');
   expect(spellReward).toHaveTextContent('점화 전염');
 
-  const final = {augments: ['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialCast: 5};
+  const final = {augments: ['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialPhase: 'carousel', tutorialCast: 5};
   showRun(final);
-  expect(tutorial()).toHaveTextContent('회전목마 발동');
+  expect(tutorial()).toHaveTextContent('연속 베기가 이어지는 모습을 확인');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   showRun({...final, tutorialComplete: true});
   expect(screen.getByRole('dialog', {name: '튜토리얼 완료'})).toBeInTheDocument();

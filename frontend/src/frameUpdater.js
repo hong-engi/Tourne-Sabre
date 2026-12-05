@@ -5,7 +5,7 @@ import {updateWeapon,addKills,addBloodiedBladeKills,noteBossKill,bladeTouches,ch
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
-const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,offerCount,xpForLevel,SPELLS,EASY_MODE,easyOn}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,offerCount,xpForLevel,SPELLS,EASY_MODE,easyOn,worldLimit}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -83,9 +83,50 @@ export function gainXp(me,xp,now=performance.now()){
   me.augmentMenuAt=me.augmentMenuAt||now+LEVEL_UP_MENU_DELAY;
 }
 export function tutorialLessonReady(me,now){
-  if(!me.tutorial||me.tutorialFinished||!me.augments.length)return true;
-  return me.tutorialCast?.step===me.augments.length&&now-me.tutorialCast.at>=2500
-    &&(me.augments.length!==5||now>=(me.skills.until.reverse||0));
+  if(!me.tutorial||me.tutorialFinished)return true;
+  const picks=me.augments.length;
+  if(!picks)return !me.tutorialPhase||!!me.tutorialBasicHit;
+  if(me.tutorialCast?.step!==picks||now-me.tutorialCast.at<2500)return false;
+  if(me.tutorialPhase){
+    if(picks===1&&!me.tutorialFirstPickup)return false;
+    if(picks===3&&(!me.tutorialSpreadSeenAt||now-me.tutorialSpreadSeenAt<1600))return false;
+    if(picks>=4&&(me.tutorialWindSeen?.step!==picks||now-me.tutorialWindSeen.at<1250))return false;
+  }
+  return picks!==5||now>=(me.skills.until.reverse||0);
+}
+
+function updateTutorialActions(me,previousAngle,now){
+  if(!me.tutorialPhase||me.tutorialFinished)return;
+  const phase=me.tutorialPhase,picks=me.augments.length;
+  if(phase==='intro'){
+    const delta=me.sw_angle-previousAngle;
+    me.tutorialIntroArc=(me.tutorialIntroArc||0)+Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)));
+    if(me.tutorialIntroArc>=Math.PI*2){
+      const offset=me.pos.x+110<worldLimit(me.mode)?84:-84;
+      me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r:26};
+      me.tutorialPhase='move';
+    }
+  }else if(phase==='move'){
+    const marker=me.tutorialMarker;
+    if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r){
+      me.tutorialMarker=null;
+      me.tutorialPhase='basic';
+    }
+  }else if(picks===1&&me.tutorialCast?.step===1){
+    const dropped=me.tutorialFirstKill||map.orbs?.some(orb=>orb.xp>0);
+    me.tutorialPhase=me.tutorialFirstPickup?'level':dropped?'pickup':'kill';
+  }else if(phase==='reverse'&&me.tutorialCast?.step===2){
+    me.tutorialPhase='level';
+  }else if(phase==='igniteSpread'&&me.tutorialSpread){
+    me.tutorialSpreadSeenAt=now;
+    addEffect('level',me.tutorialSpread,'점화 전염',now);
+    me.tutorialResult={text:'불이 주변 적에게 옮겨붙었어요.',at:now};
+    me.tutorialPhase='level';
+  }else if((phase==='wind'||phase==='carousel')&&me.tutorialCast?.step===picks&&me.tutorialWindStep===picks&&me.tutorialWindSeen?.step!==picks){
+    me.tutorialWindSeen={step:picks,at:now};
+    me.tutorialResult={text:picks===4?'검풍이 네 방향으로 뻗어요.':'검풍이 한 번 뻗고, 연속 베기가 이어져요.',at:now};
+    if(picks===4)me.tutorialPhase='level';
+  }
 }
 export function updateAugmentMenu(me,now){
   if(me.augmentMenuAt&&now>=me.augmentMenuAt&&tutorialLessonReady(me,now)){
@@ -137,6 +178,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const mx=move.x||0,my=move.y||0,mLen=Math.hypot(mx,my);
     if(mLen>0){dx=mx;dy=my;length=mLen;power=Math.min(1,mLen);}
   }
+  if(me.tutorialPhase==='intro')length=0;
   if(length&&mod.own.invertedControls){dx=-dx;dy=-dy;}
   // Frost trails, magnet pulls and wind lanes act on the local body; the
   // server only decides damage.
@@ -185,7 +227,9 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   me.syncHeading=heading;
   if((urgentContact||turned)&&map.requestSync)map.requestSync();
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
+  const previousAngle=me.sw_angle;
   updateWeapon(me,now,dt,sNow);
+  updateTutorialActions(me,previousAngle,now);
   holdInBossRing(me,map.bossRing);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   // Every drawn blade pose is sent with the next attack so the server can
@@ -230,6 +274,13 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(sf.synResolveInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,(map.serverNow?map.serverNow():Date.now())+sf.synResolveInvuln);
     }
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
+    if(me.tutorialPhase&&!me.tutorialFinished){
+      if(me.tutorialPhase==='basic'&&count&&!me.tutorialBasicHit){
+        me.tutorialBasicHit=true;
+        me.augmentMenuAt=resNow+LEVEL_UP_MENU_DELAY;
+      }
+      if(kills)me.tutorialFirstKill=true;
+    }
     if(count){
       const hitNow=performance.now();
       const fbMod=modifiers(me.augments);
@@ -251,6 +302,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   },now);
   if(map.pendingOrbAwards&&map.pendingOrbAwards.length){
     for(const award of map.pendingOrbAwards.splice(0)){
+      if(me.tutorialPhase&&!me.tutorialFinished&&award.xp>0)me.tutorialFirstPickup=true;
       addEffect('pickup',{x:award.x??me.pos.x,y:award.y??me.pos.y},`+${award.xp} XP`);
       gainXp(me,award.xp,now);
     }
@@ -268,13 +320,17 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   }
   const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove,bladeReach+14);
   // Kill-drop pull range ramps from 0 to 3x the previous base over 3s; 경험의 향기 triples it further.
-  const orbPull=(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1);
+  const firstTutorialPickup=me.tutorialPhase&&!me.tutorialFinished&&!me.tutorialFirstPickup;
+  const orbPull=firstTutorialPickup?0:(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1);
   const takeOrb=orb=>{
     if(map.pendingOrbs?.has(orb.id))return;
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
     else if(orb.kind==='augment')addEffect('pickup',{x:orb.x,y:orb.y},'보스 증강');
     else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
-    else{addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);}
+    else{
+      if(firstTutorialPickup&&orb.xp>0)me.tutorialFirstPickup=true;
+      addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);
+    }
     map.collectOrb(orb.id);
   };
   const takeItem=row=>{
@@ -375,6 +431,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     }
   }
   for(const row of map.itemList){
+    if(firstTutorialPickup)break;
     if(!row.homing&&(Math.abs(row.x-me.pos.x)>maxItemCheck||Math.abs(row.y-me.pos.y)>maxItemCheck))continue;
     // 경험의 향기: crystals within three times the pickup reach fly to the player.
     const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=(me.r+row.r)*CRYSTAL_REACH;

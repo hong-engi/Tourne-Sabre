@@ -28,6 +28,7 @@ export function compactPlayerSync(player){
     moveScale:r2(player.moveScale??1),
     combatState:cs,
     augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused),
+    tutorialPhase:player.tutorial&&!player.tutorialFinished?player.tutorialPhase:undefined,
     xp:player.xp,
     physicsAck:player.physicsAck,
   };
@@ -54,6 +55,7 @@ function compactPlayerJoin(player){
     loadout:player.loadout,
     easy:!!player.easy,
     tutorial:!!player.tutorial,
+    tutorialPhase:player.tutorial&&!player.tutorialFinished?player.tutorialPhase:undefined,
     tutorialFinished:!!player.tutorialFinished,
     tutorialDeaths:player.tutorialDeaths||0,
   };
@@ -267,6 +269,8 @@ class MapState {
   }
   applyRecord(player,row){
     if(row.tutorialFinished)player.tutorialFinished=true;
+    if(row.tutorialSpread)player.tutorialSpread=row.tutorialSpread;
+    if(row.tutorialWindStep)player.tutorialWindStep=Math.max(player.tutorialWindStep||0,row.tutorialWindStep);
     if(row.tutorialDeaths>player.tutorialDeaths){
       player.tutorialDeaths=row.tutorialDeaths;
       player.tutorialRevivedUntil=performance.now()+4000;

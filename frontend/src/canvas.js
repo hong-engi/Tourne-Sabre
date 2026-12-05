@@ -52,6 +52,7 @@ const makePlayer = async (name, easy=false, tutorial=false) => {
   next.easy = !!easy;
   next.tutorial = tutorial;
   next.tutorialDeaths = 0;
+  if (tutorial) next.tutorialPhase = 'intro';
   next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
   next.augmentMenuOpen=false;
   next.manualPaused=false;
@@ -63,7 +64,7 @@ const makePlayer = async (name, easy=false, tutorial=false) => {
   runStartedAt = performance.now();
   player = next;
   // PvE starts with a skill pick (four cards, like an augment offer).
-  if (!next.loadout.length) next.augmentMenuAt=performance.now()+400;
+  if (!tutorial && !next.loadout.length) next.augmentMenuAt=performance.now()+400;
   map.setActivePlayer(player);
   resetEffects();
   return next.id;
@@ -95,7 +96,14 @@ function noteTutorialCast(current,cast){
   if(!cast||!current.tutorial||current.tutorialFinished)return;
   const step=current.augments.length;
   if(TUTORIAL_CASTS[step]===cast&&current.tutorialCast?.step!==step){
-    current.tutorialCast={step,at:performance.now()};
+    const now=performance.now();
+    current.tutorialCast={step,at:now};
+    if(step===1)addEffect('level',current.pos,'찌르기 발동',now);
+    if(step===2)current.tutorialResult={text:'검이 반대로 돌고, 검날이 길어져요.',at:now};
+    if(step===3){
+      current.tutorialPhase='igniteSpread';
+      current.tutorialResult={text:'검에 불이 붙었어요.',at:now};
+    }
   }
 }
 
@@ -113,7 +121,10 @@ export async function finishTutorial(restart){
 }
 export function runAutoCast(now = performance.now(), targetPlayer = player, castFn = activateSkill, mapAuto = autoCast) {
   if (!targetPlayer) return [];
-  const castCodes = nextAutoCastCodes(targetPlayer, mapAuto, now, lastAutoCastAt);
+  const learningIgnite = targetPlayer.tutorialPhase === 'ignite' || targetPlayer.tutorialPhase === 'igniteSpread';
+  const enemyInReach = !learningIgnite || map.enemyList.some(enemy => enemy.hp>0
+    && Math.hypot(enemy.x-targetPlayer.pos.x,enemy.y-targetPlayer.pos.y)<140+enemy.r);
+  const castCodes = nextAutoCastCodes(targetPlayer, enemyInReach ? mapAuto : {...mapAuto, KeyD:false}, now, lastAutoCastAt);
   for (const code of castCodes) {
     lastAutoCastAt[code] = now;
     castFn(code);
@@ -143,7 +154,11 @@ export async function chooseAugment(id) {
   const now=performance.now();
   const guided=current.tutorial&&!current.tutorialFinished;
   current.augmentMenuOpen=pending&&!guided;
-  if(guided)current.augmentMenuAt=pending?now+LEVEL_UP_MENU_DELAY:0;
+  if(guided){
+    current.tutorialPhase=['thrust','reverse','ignite','wind','carousel'][current.augments.length-1];
+    current.tutorialResult=null;
+    current.augmentMenuAt=pending?now+LEVEL_UP_MENU_DELAY:0;
+  }
   setSkillPause(current,current.augmentMenuOpen||current.manualPaused,now);
   addEffect('level',current.pos,String(id).startsWith(LEARN_PREFIX)?'스킬 획득':'증강 획득');
 }
@@ -274,6 +289,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         easy: !!player.easy,
         tutorialCast: player.tutorialCast?.step,
+        tutorialPhase: player.tutorialPhase,
+        tutorialResult: now-(player.tutorialResult?.at??-Infinity)<1800?player.tutorialResult.text:null,
         tutorialComplete: !!player.tutorialComplete,
         tutorialRun: player.tutorial,
         tutorialRevived: now<player.tutorialRevivedUntil,

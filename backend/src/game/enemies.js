@@ -406,6 +406,8 @@ class EnemyArena {
     this.renderZones=[];this.tamedVariants=[];this.tamedDamageQueue=[];
     this.orbs = [];
     this.nextCaptureOrbAt = 0;
+    this.tutorialIntroSpawned = false;
+    this.nextTutorialFireTargets = 0;
     this.sequence = 0;
     this.lastTime = null;
     this.nextSpawn = 0;
@@ -1407,6 +1409,7 @@ class EnemyArena {
       this.posHistory=[];
       this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
+      this.tutorialIntroSpawned=false;this.nextTutorialFireTargets=0;
       this.pveThreatOffset=0;this.pveBossMilestone=null;
       this.pveBossOrder=[];
       this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.elitePacks=null;this.attackState.clear();this.physics.clear();
@@ -1440,7 +1443,11 @@ class EnemyArena {
       return [];
     }
     players = active;
+    const tutorialPlayer=this.mode==='pve'?players.find(p=>p.tutorial&&!p.tutorialFinished):null;
+    const tutorialPhase=tutorialPlayer?.tutorialPhase;
+    const holdTutorialWaves=['intro','move','basic','thrust','kill'].includes(tutorialPhase);
     if (this.startedAt===null) this.startedAt=now;
+    else if(holdTutorialWaves)this.startedAt+=dt*1000;
     const elapsed=Math.max(0,now-this.startedAt);
     const roomMaxLv = Math.max(...players.map(p => p.lv || 1));
     const timedLevel=this.pveBossMilestone??timeToThreat(elapsed-this.pveThreatOffset);
@@ -1505,6 +1512,25 @@ class EnemyArena {
     const plan=spawnPlan(level,players.length,this.mode);
     const bossUp=this.bossFightActive();
     if (this.mode==='pve') this.stepRingWave(players,level,now,bossUp);
+    if((tutorialPhase==='basic'&&!this.tutorialIntroSpawned)||(tutorialPhase==='thrust'&&!this.enemies.some(e=>e.hp>0))){
+      const ahead=clampWorld(tutorialPlayer.x+130,this.mode,24);
+      const x=ahead-tutorialPlayer.x>=90?ahead:clampWorld(tutorialPlayer.x-130,this.mode,24);
+      const y=clampWorld(tutorialPlayer.y,this.mode,24);
+      const foe=this.spawn(tutorialPlayer,'stalker',now,{x,y},1);
+      foe.hp=foe.hpmax=Math.round(foe.hpmax*2);
+      this.tutorialIntroSpawned=true;
+    }
+    if((tutorialPhase==='ignite'||tutorialPhase==='igniteSpread')&&!tutorialPlayer.tutorialSpread&&now>=this.nextTutorialFireTargets){
+      const nearby=this.enemies.filter(e=>e.tutorialSpreadTarget&&e.hp>0&&Math.hypot(e.x-tutorialPlayer.x,e.y-tutorialPlayer.y)<600).length;
+      const direction=tutorialPlayer.x>0?-1:1;
+      const x=clampWorld(tutorialPlayer.x+145*direction,this.mode,24),y=clampWorld(tutorialPlayer.y,this.mode,24);
+      for(let i=nearby;i<2;i++){
+        const foe=this.spawn(tutorialPlayer,'stalker',now,{x:clampWorld(x+(i===0?-42:42),this.mode,24),y},3);
+        foe.hp=foe.hpmax=Math.round(foe.hpmax*4);
+        foe.tutorialSpreadTarget=true;
+      }
+      this.nextTutorialFireTargets=now+3000;
+    }
     const regular=this.enemies.filter(e=>!e.part).length+(this.ringWave?.spots.length||0);
     if (now >= this.nextSpawn) {
       const player = players[Math.floor(this.random() * players.length)];
@@ -1516,7 +1542,7 @@ class EnemyArena {
       }
       const spawnCadence = spawnPlan(spawnLevel,players.length,this.mode);
       const cap = this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
-      if (regular < cap) {
+      if (!holdTutorialWaves&&regular < cap) {
         if (!this.enemies.length&&(this.mode==='pvp'||spawnLevel===1)) bestiary.PVE_STARTERS.forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
         else {
           const refillBonus=regular<Math.floor(cap*.5)?1:0;

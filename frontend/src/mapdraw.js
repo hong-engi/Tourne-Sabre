@@ -3635,6 +3635,14 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
   const camera = me ? me.pos : {x: 0, y: 0, idle: true};
   floor(ctx, width, height, camera, time, reduced, me&&map.threat?.roster?.theme);
   if (me) {
+    if(me.tutorialMarker&&deathElapsed===undefined){
+      const marker=me.tutorialMarker,x=width/2+marker.x-camera.x,y=height/2+marker.y-camera.y;
+      ctx.save();
+      ctx.setLineDash([4,4]);
+      circle(ctx,x,y,marker.r,'rgba(196, 236, 166, .15)','#c4eca6',2);
+      ctx.restore();
+      circle(ctx,x,y,4,'#c4eca6');
+    }
     const sNow=map.serverNow?map.serverNow():Date.now();
     drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow);
     const enemyStatusTime=map.enemyMotion.stampAt(time)??sNow;

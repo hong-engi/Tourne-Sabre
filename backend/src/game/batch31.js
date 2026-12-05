@@ -52,7 +52,12 @@ const methods={
     }
     if (skill==='reverse'&&own.reverseWindBlade) {
       const v=V.reverseWindBlade,seen=new Set();
-      for (let i=0;i<4;i++) add('reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI/2,power:v.power,once:true,tag:'windBlade'},{hitIds:seen});
+      let emitted=0;
+      for (let i=0;i<4;i++) {
+        if(add('reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI/2,power:v.power,once:true,tag:'windBlade'},{hitIds:seen}))emitted++;
+      }
+      const p=this.playerInfo.get(id);
+      if(emitted===4&&p?.tutorial&&!p.tutorialFinished)p.tutorialWindStep=p.augments.includes('merryGoRound')?5:4;
     }
     if (skill==='reverse'&&own.reverseRebound) {
       sk.rebound31=new Set();

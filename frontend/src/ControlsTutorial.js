@@ -30,7 +30,6 @@ const TIER_DETAILS = [
   '골드보다 드뭅니다. 새 능력을 열거나 여러 효과를 엮는 증강이 있습니다.',
   '가장 드문 등급입니다. 회전목마처럼 스킬의 동작 자체를 바꾸는 증강이 있습니다.',
 ];
-const CAROUSEL_COMBO = '한 번의 역회전 베기로 사방 검풍이 네 방향으로 한 번 뻗고, 회전목마로 연속 베기가 이어집니다. 검풍은 멀리 있는 적을, 연속 베기는 가까이 있는 적을 공격합니다.';
 const TYPING_STEP_MS = 16;
 
 function TutorialSpeech({title, revived, typing, highlight, children}) {
@@ -61,6 +60,7 @@ export function getTutorialStep(hud) {
   const picks = hud.augments?.length || 0;
   if (hud.tutorialComplete) return 'complete';
   if (hud.augmentMenuOpen && picks < LESSONS.length && picks < offerCount(hud.lv, hud.bonusAugments)) return 'pick';
+  if (hud.tutorialPhase) return hud.tutorialPhase;
   if (!picks) return null;
   if (picks === 1 && !hud.hasMoved && !hud.tutorialCast) return 'move';
   return 'practice';
@@ -97,9 +97,9 @@ export function TutorialComplete({onChoose, busy, error}) {
   </div>;
 }
 
-export default function ControlsTutorial({step, picks, cast, revived, touch, touchMoveMode, spellAuto, requiredPick}) {
+export default function ControlsTutorial({step, picks, cast, revived, touch, touchMoveMode, spellAuto, requiredPick, result}) {
   const inPicker = step === 'pick';
-  const index = inPicker ? picks : picks - 1;
+  const index = Math.max(0, Math.min(LESSONS.length - 1, inPicker ? picks : picks - 1));
   const {name, def} = LESSONS[index];
   const reverseBundle = requiredPick === 'cyclone';
   const igniteBundle = requiredPick === 'igniteSpread';
@@ -108,63 +108,70 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
   const moveText = touch
     ? touchMoveMode === 'follow' ? '화면을 누르면 그쪽으로 이동해요.' : '왼쪽 조이스틱을 끌어 움직이세요.'
     : '방향키로 이동하세요.';
-  const ignite = spellAuto ? '점화는 자동으로 시전됩니다.'
+  const ignite = spellAuto ? '적에게 다가가면 점화가 자동으로 발동해요.'
     : touch ? '오른쪽 주문 버튼을 눌러 점화를 시전하세요.' : 'D 키를 눌러 점화를 시전하세요.';
+  const lessonTitles = ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'];
+  const phaseTitles = {
+    intro: '회전하는 검', move: '이동하기', basic: '기본 공격', thrust: '찌르기 써 보기',
+    kill: '첫 처치', pickup: '경험치 줍기', level: '레벨 올리기', reverse: '역회전 베기 써 보기',
+    ignite: '점화 써 보기', igniteSpread: '점화 전염 확인', wind: '사방 검풍 확인', carousel: '회전목마 확인',
+  };
+  const levelTargets = ['2레벨', '3레벨', '4레벨', '5레벨'];
+  const levelTarget = levelTargets[Math.max(0, Math.min(levelTargets.length - 1, picks - 1))];
+  const phaseCopy = {
+    intro: <>캐릭터 주위를 도는 검이 기본 공격이에요. 검이 적에게 닿으면 피해를 줘요.</>,
+    move: <>{moveText} 가까운 표식까지 가 보세요.</>,
+    basic: <>회전하는 검이 적을 맞히도록 가까이 다가가 보세요.</>,
+    thrust: <>적에게 다가가 보세요. 찌르기가 자동으로 발동해 검을 앞으로 내질러요.</>,
+    kill: <>회전하는 검과 찌르기로 적을 쓰러뜨려 보세요.</>,
+    pickup: <>적이 떨어뜨린 경험치 조각에 다가가 주워 보세요.</>,
+    level: <>{levelTarget}에 도달할 때까지 경험치 조각을 모아 보세요.</>,
+    reverse: <>적에게 다가가 역회전 베기를 발동시켜 보세요.</>,
+    ignite: <>{ignite} 검에 불이 붙는 모습을 확인하세요.</>,
+    igniteSpread: <>불붙은 검으로 모여 있는 적을 맞혀 보세요. 불이 꺼지면 다시 점화해 보세요.</>,
+    wind: <>적에게 다가가 역회전 베기를 발동시키고, 검풍이 네 방향으로 뻗는 모습을 확인하세요.</>,
+    carousel: <>역회전 베기를 발동시켜 네 방향 검풍 뒤에 연속 베기가 이어지는 모습을 확인하세요.</>,
+  };
   const practice = [
     '적에게 다가가 역회전 베기를 발동시키세요.',
     ignite,
     '적에게 다가가 역회전 베기를 발동시키고 네 방향으로 뻗는 검풍을 확인하세요.',
     '적에게 다가가 역회전 베기를 발동시키고 두 증강이 함께 작동하는 모습을 확인하세요.',
   ];
-  const next = ['3레벨', '4레벨', '5레벨'][index - 1];
-  const title = inPicker ? ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'][index]
-    : step === 'move' ? '이동하기'
-    : demonstrated ? name + ' 발동' : name + ' 써 보기';
+  const title = inPicker ? lessonTitles[index] : phaseTitles[step] || (demonstrated ? name + ' 발동' : name + ' 써 보기');
+
+  const speechKey = `${step}:${index}`;
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
-    <TutorialSpeech key={`${step}:${index}:${requiredPick || ''}`} title={title} revived={revived}
-      typing={inPicker || index === 0} highlight={inPicker && index <= 1}>
-      {inPicker && index === 0 && <>
-        <p>캐릭터 주위를 도는 검이 기본 공격이에요. <strong>스킬</strong>은 여기에 더해 쓰는 전투 기술이에요.</p>
-        <p><strong>찌르기</strong>를 배우면 적에게 다가갔을 때 자동으로 검을 앞으로 내질러요.</p>
-      </>}
+    <TutorialSpeech key={speechKey} title={title} revived={revived}
+      typing={(inPicker && index < 4) || step === 'intro'} highlight={inPicker && index <= 1}>
+      {!inPicker && result && <p>{result}</p>}
+      {!inPicker && phaseCopy[step] && (!result || step === 'igniteSpread') && <p>{phaseCopy[step]}</p>}
+      {!inPicker && step === 'practice' && !demonstrated && <p>{practice[index - 1]}</p>}
+      {!inPicker && step === 'practice' && demonstrated && <p><DescriptionText text={def.description}/></p>}
       {inPicker && index === 1 && <>
         <p><strong>증강</strong>은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.</p>
         {reverseBundle && <>
-          <p>이 카드의 위쪽에는 새로 배울 <strong>역회전 베기</strong>가, 아래쪽에는 실버 증강 <strong>회오리 베기</strong>가 있어요. 한 장을 고르면 둘 다 얻어요.</p>
-          <p>회오리 베기 덕분에 역회전 베기를 쓸 때 검이 길어져서 더 멀리 있는 적까지 맞힐 수 있어요.</p>
+          <p>이 카드를 고르면 <strong>역회전 베기</strong>와 실버 증강 <strong>회오리 베기</strong>를 함께 얻어요.</p>
         </>}
       </>}
       {inPicker && index === 2 && <>
-        <p><strong>주문</strong>은 필요할 때 직접 쓰는 전투 기술이에요. <strong>점화</strong>를 쓰면 검에 불이 붙어, 그 검에 맞은 적도 불타요. {spellAuto ? '지금은 자동 사용이 켜져 있어요.' : touch ? '오른쪽 주문 버튼으로 쓸 수 있어요.' : 'D 키로 쓸 수 있어요.'}</p>
-        {igniteBundle && <p>이 카드는 위의 <strong>점화</strong>와 아래의 <strong>골드 증강 ‘점화 전염’</strong>을 한 번에 줘요. 골드는 증강 등급이에요. 점화 전염이 새로 배운 주문을 곧바로 강화해서, 불타는 적이 주변 적에게 불을 옮겨요.</p>}
+        {igniteBundle && <p>이 카드를 고르면 <strong>점화</strong> 주문과 골드 증강 <strong>점화 전염</strong>을 함께 얻어요.</p>}
       </>}
-      {inPicker && index === 3 && <p><strong>사방 검풍</strong>을 고르면 이미 배운 <strong>역회전 베기</strong>가 네 방향으로 검풍을 쏴요. 다음에 역회전 베기가 발동할 때 바로 확인할 수 있어요.</p>}
       {inPicker && index === 4 && <>
-        <p>일반 게임의 레벨 보상은 네 등급을 추첨합니다. 아래 수치는 보정 전 기본 확률입니다.</p>
-        <dl className="tutorial-tiers">
-          {TIERS.map((tier, i) => <div key={tier.id}>
-            <dt style={{color: tier.color}}>{tier.name}</dt>
-            <dd>{TIER_ODDS[tier.id]}% · {TIER_DETAILS[i]}</dd>
-          </div>)}
-        </dl>
-        <p>초반에는 높은 등급이 덜 나오고, 골드·프리즘·초월은 해당 등급이 연속으로 나오지 않으면 등장 확률이 올라갑니다.</p>
-        <p>{CAROUSEL_COMBO}</p>
+        <details className="tutorial-tiers-details">
+          <summary>증강 등급과 확률 보기</summary>
+          <p>일반 게임의 레벨 보상은 네 등급을 추첨합니다. 아래 수치는 보정 전 기본 확률입니다.</p>
+          <dl className="tutorial-tiers">
+            {TIERS.map((tier, i) => <div key={tier.id}>
+              <dt style={{color: tier.color}}>{tier.name}</dt>
+              <dd>{TIER_ODDS[tier.id]}% · {TIER_DETAILS[i]}</dd>
+            </div>)}
+          </dl>
+        </details>
       </>}
       {inPicker && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
-      {!inPicker && step === 'move' && <p>{moveText}</p>}
-      {!inPicker && index === 0 && <>
-        <p>찌르기를 배웠어요! 적에게 다가가면 자동으로 찌르기를 써요.</p>
-        <p>검으로 적을 맞히면 피해를 줘요. 적을 쓰러뜨리면 경험치 조각이 떨어져요.</p>
-        <p>떨어진 조각에 다가가 주워서 2레벨이 되어 보세요!</p>
-      </>}
-      {!inPicker && index > 0 && !demonstrated && <p>{practice[index - 1]}</p>}
-      {demonstrated && index > 0 && <>
-        <p><DescriptionText text={def.description}/></p>
-        {index === 4 && <p>{CAROUSEL_COMBO}</p>}
-      </>}
-      {!inPicker && index > 0 && next && <p>적이 떨어뜨린 경험치 조각을 주워 {next}에 도달하세요.</p>}
     </TutorialSpeech>
   </section>;
 }
