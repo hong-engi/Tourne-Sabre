@@ -3465,6 +3465,7 @@ function nameplate(ctx, p, own, x, y) {
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
 }
 const EXHAUST_FX_MS=700;
+const BLADE_CONTACT_MS=240;
 function drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced){
   const contact=fx.bladeContact;
   if(fx.contactX==null){
@@ -3472,35 +3473,40 @@ function drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced){
     fx.contactX=(target?.x??fx.x)+contact.x;
     fx.contactY=(target?.y??fx.y)+contact.y;
   }
-  const age=elapsed/150;
+  const age=elapsed/BLADE_CONTACT_MS;
   const scale=fx.superCrit?1.4:fx.crit?1.2:1;
   ctx.save();
   ctx.translate(width/2+fx.contactX-camera.x,height/2+fx.contactY-camera.y);
   ctx.rotate(contact.angle);
   ctx.scale(scale,scale);
-  if(reduced||elapsed<60){
-    ctx.globalAlpha=reduced?1-age:1-elapsed/60;
+  ctx.strokeStyle='#343434';
+  ctx.lineJoin='round';
+  if(reduced||elapsed<90){
+    ctx.globalAlpha=reduced?Math.min(1,(1-age)*2):Math.min(1,(90-elapsed)/50);
     ctx.fillStyle='#fafafa';
+    ctx.lineWidth=4;
     ctx.beginPath();
-    ctx.moveTo(-15,0);ctx.lineTo(-3,-2);ctx.lineTo(0,-7);ctx.lineTo(3,-2);
-    ctx.lineTo(15,0);ctx.lineTo(3,2);ctx.lineTo(0,7);ctx.lineTo(-3,2);
-    ctx.closePath();ctx.fill();
+    ctx.moveTo(-20,0);ctx.lineTo(-4,-3);ctx.lineTo(0,-10);ctx.lineTo(4,-3);
+    ctx.lineTo(20,0);ctx.lineTo(4,3);ctx.lineTo(0,10);ctx.lineTo(-4,3);
+    ctx.closePath();ctx.stroke();ctx.fill();
   }
-  if(!reduced){
-    const spread=1-(1-age)**2;
-    const count=fx.type==='shield'?3:5;
-    ctx.globalAlpha=(1-age)**2;
-    for(let i=0;i<count;i++){
-      const heading=(i-(count-1)/2)*.43+Math.sin(fx.seed+i*5)*.14;
-      const distance=5+(23+i%3*7)*spread;
-      const size=(i%2?3:4)*(1-age*.55);
-      ctx.save();
-      ctx.translate(distance*Math.cos(heading),distance*Math.sin(heading));
-      ctx.rotate(heading+i*.7+age);
-      ctx.fillStyle=i%2?'#a7a7a7':'#ededed';
-      ctx.fillRect(-size,-size/2,size*2,size);
-      ctx.restore();
-    }
+  const spread=reduced?.45:1-(1-age)**2;
+  const count=reduced||fx.type==='shield'?3:5;
+  ctx.globalAlpha=Math.min(1,(1-age)*1.6);
+  ctx.lineWidth=3;
+  for(let i=0;i<count;i++){
+    const heading=(i-(count-1)/2)*(count===3?.72:.47)+Math.sin(fx.seed+i*5)*.12;
+    const distance=17+(36+i%3*8)*spread;
+    const length=i%2?7:10,halfWidth=i%2?4:5;
+    ctx.save();
+    ctx.translate(distance*Math.cos(heading),distance*Math.sin(heading));
+    ctx.rotate(heading+(reduced?0:age*.6));
+    ctx.fillStyle=i%2?'#bdbdbd':'#f4f4f4';
+    ctx.beginPath();
+    ctx.moveTo(-length,-halfWidth*.4);ctx.lineTo(0,-halfWidth);
+    ctx.lineTo(length,0);ctx.lineTo(-2,halfWidth);
+    ctx.closePath();ctx.stroke();ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -3532,7 +3538,7 @@ function feedback(ctx,camera,width,height,time,reduced){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
     }
-    if(fx.bladeContact&&elapsed<150&&(fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0))){
+    if(fx.bladeContact&&elapsed<BLADE_CONTACT_MS&&(fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0))){
       drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced);
     }
     if(!reduced){
