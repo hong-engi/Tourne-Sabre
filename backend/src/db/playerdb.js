@@ -5,7 +5,7 @@ const rules = require('../../../frontend/src/gameRules');
 // every 50ms AI tick and player sync.
 const players = new Map();
 const TUTORIAL_PICKS = Object.freeze(['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound']);
-const TUTORIAL_PHASES = new Set(['intro','move','target','basic','thrust','kill','pickup','level','reverse','ignite','igniteSpread','wind','carousel']);
+const TUTORIAL_PHASES = new Set(['intro','move','target','targetPractice','basic','thrust','kill','pickup','level','reverse','ignite','igniteSpread','wind','carousel']);
 
 function tutorialPickCount(augments) {
   let count = 0;

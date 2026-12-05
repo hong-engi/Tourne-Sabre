@@ -85,74 +85,90 @@ export function gainXp(me,xp,now=performance.now()){
 }
 export function tutorialLessonReady(me,now){
   if(!me.tutorial||me.tutorialFinished)return true;
+  if(me.tutorialConfirm)return false;
   const picks=me.augments.length;
   if(!picks)return !me.tutorialPhase||!!me.tutorialFirstKill;
   if(me.tutorialCast?.step!==picks||now-me.tutorialCast.at<2500)return false;
   if(me.tutorialPhase){
-    if(picks===1&&!me.tutorialFirstPickup)return false;
+    if(picks===1&&(!me.tutorialFirstPickup||['thrust','kill','pickup'].includes(me.tutorialPhase)))return false;
+    if(picks===2&&me.tutorialPhase==='reverse')return false;
     if(picks===3&&(!me.tutorialSpreadSeenAt||now-me.tutorialSpreadSeenAt<1600))return false;
     if(picks>=4&&(me.tutorialWindSeen?.step!==picks||now-me.tutorialWindSeen.at<1250))return false;
   }
   return picks!==5||now>=(me.skills.until.reverse||0);
 }
 
+export function holdTutorialMessage(me,text,nextPhase){
+  me.tutorialConfirm={text,nextPhase};
+  map.requestSync?.();
+}
 function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,now){
   if(!me.tutorialPhase||me.tutorialFinished)return;
   const phase=me.tutorialPhase,picks=me.augments.length;
-  if(phase==='intro'){
-    const delta=me.sw_angle-previousAngle;
-    me.tutorialIntroArc=(me.tutorialIntroArc||0)+Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)));
-    if(me.tutorialIntroArc>=Math.PI*2){
-      const distance=220,r=26;
+  if(phase==='move'){
+    if(!me.tutorialMarker){
+      const distance=500,r=26;
       const offset=me.pos.x+distance+r<worldLimit(me.mode)?distance:-distance;
       me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r};
-      me.tutorialPhase='move';
     }
-  }else if(phase==='move'){
     const marker=me.tutorialMarker;
     if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r){
-      const distance=215,r=24;
-      const offset=marker.y-distance-r>=-worldLimit(me.mode)?-distance:distance;
-      me.tutorialTarget={x:marker.x,y:marker.y+offset,r};
       me.tutorialMarker=null;
-      me.tutorialPhase='target';
+      me.tutorialPhase='intro';
+      me.speed.x=me.speed.y=0;
+      holdTutorialMessage(me,null,'target');
     }
-  }else if(phase==='target'){
+  }else if(phase==='target'||phase==='targetPractice'){
+    if(!me.tutorialTarget){
+      const distance=215,r=24;
+      const offset=me.pos.y-distance-r>=-worldLimit(me.mode)?-distance:distance;
+      me.tutorialTarget={x:me.pos.x,y:me.pos.y+offset,r,hp:5};
+    }
     const target=me.tutorialTarget;
-    if(target.hitAt!=null){
-      if(now-target.hitAt>=950){
-        me.tutorialTarget=null;
-        me.tutorialResult=null;
-        me.tutorialPhase='basic';
-      }
-      return;
+    if(phase==='targetPractice'&&!me.tutorialMarker){
+      const distance=80,r=26;
+      const offset=target.x+distance+r<worldLimit(me.mode)?distance:-distance;
+      me.tutorialMarker={x:target.x+offset,y:target.y,r};
     }
+    if(!target.hp)return;
     const player={x:me.pos.x,y:me.pos.y,r:me.r};
+    let touching=false;
     for(const blade of buildSweptBlades(previousBlades,me.blades,previousPosition,me.pos)){
       if(blade.blade!=='main')continue;
       const weapon=preparePlayerAttackWeapon(player,blade,blade.blade,{});
       const contact=playerWeaponContact(weapon,target);
       if(!contact)continue;
+      touching=true;
+      if(target.touching)break;
       const direction=Math.sin(me.sw_angle-previousAngle)<0?0:Math.PI;
       addEffect('targetHit',{x:target.x,y:target.y,bladeContact:{...contact,angle:-blade.sw_angle+direction}},'',now);
       target.hitAt=now;
-      me.tutorialResult={text:'표적을 맞혔어요!',at:now};
+      target.hp--;
+      if(phase==='target')holdTutorialMessage(me,'표적을 맞혔어요!','targetPractice');
+      if(!target.hp){
+        addEffect('kill',target,'',now);
+        me.tutorialMarker=null;
+        holdTutorialMessage(me,'표적을 부쉈어요!','basic');
+      }
       break;
     }
-  }else if(picks===1&&me.tutorialCast?.step===1){
+    target.touching=touching;
+  }else if(phase==='thrust'&&me.tutorialCast?.step===1){
     const dropped=me.tutorialFirstKill||map.orbs?.some(orb=>orb.xp>0);
-    me.tutorialPhase=me.tutorialFirstPickup?'level':dropped?'pickup':'kill';
+    holdTutorialMessage(me,'찌르기가 발동했어요!',dropped?'pickup':'kill');
+  }else if(phase==='kill'&&me.tutorialFirstKill){
+    holdTutorialMessage(me,'적을 쓰러뜨렸어요!','pickup');
+  }else if(phase==='pickup'&&me.tutorialFirstPickup){
+    holdTutorialMessage(me,'경험치 조각을 주웠어요!','level');
   }else if(phase==='reverse'&&me.tutorialCast?.step===2){
-    me.tutorialPhase='level';
+    holdTutorialMessage(me,'검이 반대로 돌고, 검날이 길어져요.','level');
   }else if(phase==='igniteSpread'&&me.tutorialSpread){
     me.tutorialSpreadSeenAt=now;
     addEffect('level',me.tutorialSpread,'점화 전염',now);
-    me.tutorialResult={text:'불이 주변 적에게 옮겨붙었어요.',at:now};
-    me.tutorialPhase='level';
+    holdTutorialMessage(me,'불이 주변 적에게 옮겨붙었어요.','level');
   }else if((phase==='wind'||phase==='carousel')&&me.tutorialCast?.step===picks&&me.tutorialWindStep===picks&&me.tutorialWindSeen?.step!==picks){
     me.tutorialWindSeen={step:picks,at:now};
-    me.tutorialResult={text:picks===4?'검풍이 네 방향으로 뻗어요.':'검풍이 한 번 뻗고, 연속 베기가 이어져요.',at:now};
-    if(picks===4)me.tutorialPhase='level';
+    holdTutorialMessage(me,picks===4?'검풍이 네 방향으로 뻗어요.':'검풍이 한 번 뻗고, 연속 베기가 이어져요.',picks===4?'level':phase);
   }
 }
 export function updateAugmentMenu(me,now){
@@ -160,7 +176,7 @@ export function updateAugmentMenu(me,now){
     me.augmentMenuAt=0;
     me.augmentMenuOpen=true;
   }
-  setSkillPause(me,!!me.augmentMenuOpen||!!me.manualPaused,now);
+  setSkillPause(me,!!(me.augmentMenuOpen||me.manualPaused||(me.tutorialConfirm&&me.tutorialPhase!=='intro')),now);
   return me.augmentPaused;
 }
 export function hitEffect(hit){
@@ -205,7 +221,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const mx=move.x||0,my=move.y||0,mLen=Math.hypot(mx,my);
     if(mLen>0){dx=mx;dy=my;length=mLen;power=Math.min(1,mLen);}
   }
-  if(me.tutorialPhase==='intro')length=0;
+  if(me.tutorialPhase==='intro'&&me.tutorialConfirm){
+    updateWeapon(me,now,dt,sNow);
+    map.sync(me,now);
+    return;
+  }
   if(length&&mod.own.invertedControls){dx=-dx;dy=-dy;}
   // Frost trails, magnet pulls and wind lanes act on the local body; the
   // server only decides damage.
@@ -259,6 +279,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   updateTutorialActions(me,previousAngle,prevBlades,previousPosition,now);
   holdInBossRing(me,map.bossRing);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
+  if(me.tutorialConfirm){map.sync(me,now);return;}
   // Every drawn blade pose is sent with the next attack so the server can
   // sweep the whole arc of every blade instead of one sampled angle.
   const r2=v=>Math.round(v*100)/100;
@@ -303,11 +324,13 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
     if(me.tutorialPhase&&!me.tutorialFinished){
       if(me.tutorialPhase==='basic'){
-        if(count)me.tutorialBasicHit=true;
         if(kills&&!me.tutorialFirstKill){
-          me.tutorialResult={text:'적을 쓰러뜨렸어요! 소질이 있으신데요?',at:resNow};
+          holdTutorialMessage(me,'적을 쓰러뜨렸어요! 소질이 있으신데요?','basic');
           me.augmentMenuAt=resNow+LEVEL_UP_MENU_DELAY;
+        }else if(count&&!me.tutorialBasicHit){
+          holdTutorialMessage(me,'그거예요!','basic');
         }
+        if(count)me.tutorialBasicHit=true;
       }
       if(kills)me.tutorialFirstKill=true;
     }

@@ -1,6 +1,6 @@
 import {act, render, screen, fireEvent, waitFor} from '@testing-library/react';
 import App from './App';
-import {makePlayer, activateSkill, setManualPause, setAutoCast, sendPlaytestMemo, captureScreenshot, finishTutorial} from './canvas';
+import {makePlayer, activateSkill, setManualPause, setAutoCast, sendPlaytestMemo, captureScreenshot, confirmTutorial, finishTutorial} from './canvas';
 import {xpForLevel} from './gameRules';
 
 jest.mock('./canvas', () => {
@@ -20,6 +20,7 @@ jest.mock('./canvas', () => {
     activateSkill: jest.fn(),
     setManualPause: jest.fn(),
     setAutoCast: jest.fn(),
+    confirmTutorial: jest.fn(),
     finishTutorial: jest.fn(() => Promise.resolve()),
     toggleManualPause: jest.fn(),
     captureScreenshot: jest.fn(() => 'data:image/jpeg;base64,AAAA'),
@@ -206,7 +207,7 @@ test('a completed tutorial can be restarted from lobby settings', async () => {
 test('first entry teaches scripted picks and completes after the level-five demonstration', async () => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   global.mockHudExtra = {
-    xp: 0, lv: 1, augments: [], augmentMenuOpen: false, tutorialPhase: 'intro',
+    xp: 0, lv: 1, augments: [], augmentMenuOpen: false, tutorialPhase: 'move',
     augmentOffer: {tutorial: true, skillOnly: true, tier: 'silver', options: ['learn_thrust']},
   };
   render(<App/>);
@@ -214,14 +215,24 @@ test('first entry teaches scripted picks and completes after the level-five demo
   await enterArena();
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
+  expect(tutorial()).toHaveTextContent('초록색 표식까지 가 보세요.');
+  act(() => global.mockHudStatus({tutorialPhase: 'intro', tutorialConfirm: true}));
   expect(tutorial()).toHaveTextContent('주위를 도는 검이 기본 공격이에요.');
+  fireEvent.click(screen.getByRole('button', {name: '확인'}));
+  expect(confirmTutorial).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'target'}));
   expect(tutorial()).toHaveTextContent('표적에 바짝 다가가 보세요. 검이 돌면서 표적을 맞힐 거예요.');
+  act(() => global.mockHudStatus({tutorialPhase: 'target', tutorialConfirm: true, tutorialResult: '표적을 맞혔어요!'}));
+  expect(tutorial()).toHaveTextContent('표적을 맞혔어요!');
+  fireEvent.click(screen.getByRole('button', {name: '확인'}));
+  expect(confirmTutorial).toHaveBeenCalledTimes(2);
+  act(() => global.mockHudStatus({tutorialPhase: 'targetPractice'}));
+  expect(tutorial()).toHaveTextContent('이리저리 움직이면서 표적을 맞춰 보세요!');
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basic'}));
   expect(tutorial()).toHaveTextContent('회전하는 검이 적을 맞히도록');
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basicKill'}));
-  expect(tutorial()).toHaveTextContent('그거예요! 계속 적에게 검을 맞혀 쓰러뜨려 보세요.');
+  expect(tutorial()).toHaveTextContent('계속 적에게 검을 맞혀 쓰러뜨려 보세요.');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basicKill', augmentMenuOpen: true}));
   const picker = screen.getByRole('dialog', {name: '시작 스킬 선택'});

@@ -1453,7 +1453,7 @@ class EnemyArena {
     players = active;
     const tutorialPlayer=this.mode==='pve'?players.find(p=>p.tutorial&&!p.tutorialFinished):null;
     const tutorialPhase=tutorialPlayer?(tutorialPlayer.tutorialPhase||'intro'):undefined;
-    const holdTutorialWaves=['intro','move','target','basic','thrust','kill'].includes(tutorialPhase);
+    const holdTutorialWaves=['intro','move','target','targetPractice','basic','thrust','kill'].includes(tutorialPhase);
     const limitTutorialWaves=holdTutorialWaves||tutorialPhase==='pickup';
     if (this.startedAt===null) this.startedAt=now;
     else if(limitTutorialWaves)this.startedAt+=dt*1000;

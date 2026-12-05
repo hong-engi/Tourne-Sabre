@@ -186,6 +186,13 @@ h1 em { font-style: normal; }
 .run-tutorial-heading { color: #d0e8af; }
 .run-tutorial p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .run-tutorial p strong { color: #f4dc9b; }
+.run-tutorial-confirm {
+  grid-column: 2; justify-self: end; min-height: 44px; padding: 5px 12px;
+  color: #e8f0e0; font: inherit; background: #23404b; border: 1px solid #8eae92;
+  cursor: pointer; pointer-events: auto;
+}
+.run-tutorial-confirm:hover { background: #315563; }
+.run-tutorial-confirm:focus-visible { outline: 2px solid #f4dc9b; outline-offset: 2px; }
 .tutorial-typed-char, .tutorial-typed-end {
   animation: tutorial-type-in 1ms step-end var(--tutorial-typing-delay) both;
 }

@@ -98,12 +98,18 @@ test('guided picks wait for the basic kill, first pickup or real ignite spread',
   me.tutorialBasicHit=true;
   expect(tutorialLessonReady(me,4000)).toBe(false);
   me.tutorialFirstKill=true;
+  me.tutorialConfirm={text:'적을 쓰러뜨렸어요!',nextPhase:'basic'};
+  expect(tutorialLessonReady(me,4000)).toBe(false);
+  me.tutorialConfirm=null;
   expect(tutorialLessonReady(me,4000)).toBe(true);
 
   me.augments=['learn_thrust'];
   me.tutorialCast={step:1,at:1000};
   expect(tutorialLessonReady(me,4000)).toBe(false);
   me.tutorialFirstPickup=true;
+  me.tutorialPhase='pickup';
+  expect(tutorialLessonReady(me,4000)).toBe(false);
+  me.tutorialPhase='level';
   expect(tutorialLessonReady(me,4000)).toBe(true);
 
   me.augments.push('cyclone','igniteSpread');

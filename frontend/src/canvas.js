@@ -2,7 +2,7 @@ import {useRef, useEffect} from 'react';
 import {Player} from './object';
 import draw, {resetEffects, addEffect} from './mapdraw';
 import {map} from './map';
-import frameUpdate, {LEVEL_UP_MENU_DELAY,tutorialLessonReady} from './frameUpdater';
+import frameUpdate, {LEVEL_UP_MENU_DELAY,holdTutorialMessage,tutorialLessonReady} from './frameUpdater';
 import socketIOClient from 'socket.io-client';
 import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
@@ -52,7 +52,7 @@ const makePlayer = async (name, easy=false, tutorial=false) => {
   next.easy = !!easy;
   next.tutorial = tutorial;
   next.tutorialDeaths = 0;
-  if (tutorial) next.tutorialPhase = 'intro';
+  if (tutorial) next.tutorialPhase = 'move';
   next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
   next.augmentMenuOpen=false;
   next.manualPaused=false;
@@ -70,7 +70,7 @@ const makePlayer = async (name, easy=false, tutorial=false) => {
   return next.id;
 };
 export function activateSkill(code) {
-  if (!player) return;
+  if (!player || player.tutorialConfirm) return;
   const from={x:player.pos.x,y:player.pos.y};
   const cast=activate(player, code, performance.now());
   if(cast!=='ignite')noteTutorialCast(player,cast);
@@ -99,12 +99,17 @@ function noteTutorialCast(current,cast){
     const now=performance.now();
     current.tutorialCast={step,at:now};
     if(step===1)addEffect('level',current.pos,'찌르기 발동',now);
-    if(step===2)current.tutorialResult={text:'검이 반대로 돌고, 검날이 길어져요.',at:now};
-    if(step===3){
-      current.tutorialPhase='igniteSpread';
-      current.tutorialResult={text:'검에 불이 붙었어요.',at:now};
-    }
+    if(step===3)holdTutorialMessage(current,'검에 불이 붙었어요.','igniteSpread');
   }
+}
+
+export function confirmTutorial(){
+  if(!player?.tutorialConfirm)return;
+  const {nextPhase}=player.tutorialConfirm;
+  player.tutorialConfirm=null;
+  player.tutorialPhase=nextPhase;
+  if(nextPhase==='basic')player.tutorialTarget=null;
+  map.requestSync();
 }
 
 export async function finishTutorial(restart){
@@ -156,7 +161,6 @@ export async function chooseAugment(id) {
   current.augmentMenuOpen=pending&&!guided;
   if(guided){
     current.tutorialPhase=['thrust','reverse','ignite','wind','carousel'][current.augments.length-1];
-    current.tutorialResult=null;
     current.augmentMenuAt=pending?now+LEVEL_UP_MENU_DELAY:0;
   }
   setSkillPause(current,current.augmentMenuOpen||current.manualPaused,now);
@@ -290,7 +294,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         easy: !!player.easy,
         tutorialCast: player.tutorialCast?.step,
         tutorialPhase: player.tutorialPhase==='basic'&&player.tutorialBasicHit?'basicKill':player.tutorialPhase,
-        tutorialResult: now-(player.tutorialResult?.at??-Infinity)<1800?player.tutorialResult.text:null,
+        tutorialConfirm: !!player.tutorialConfirm,
+        tutorialResult: player.tutorialConfirm?.text,
         tutorialComplete: !!player.tutorialComplete,
         tutorialRun: player.tutorial,
       } : null, socket.connected);
@@ -316,7 +321,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         slowFrames = false;
         resetFrameWindow();
       }
-      if (!player || player.dead() || player.augmentPaused || player.manualPaused || !activeForeground()) {
+      if (!player || player.dead() || player.augmentPaused || player.manualPaused || player.tutorialConfirm || !activeForeground()) {
         resetFrameWindow();
       } else {
         if (previousActiveFrame !== undefined) {
@@ -350,7 +355,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           player.tutorialComplete=true;
           setManualPause(true);
         }
-        if(!player.dead()&&!player.augmentPaused)runAutoCast(performance.now());
+        if(!player.dead()&&!player.augmentPaused&&!player.tutorialConfirm)runAutoCast(performance.now());
         frameUpdate(player,input.keys,endRun,time,dt,joystickMove);
       }
       if (lowResolution !== lowSpecRef.current) {

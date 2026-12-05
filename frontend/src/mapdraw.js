@@ -3784,7 +3784,7 @@ function drawChest(ctx,orb,x,y,time,reduced){
   ctx.restore();
 }
 
-function drawPracticeTarget(ctx,x,y,r,hit){
+function drawPracticeTarget(ctx,x,y,r,hit,hp){
   ctx.fillStyle='#402b26';
   ctx.fillRect(x-5,y+r*.6,10,r*.85);
   ctx.fillRect(x-r*.65,y+r*1.33,r*1.3,5);
@@ -3793,6 +3793,10 @@ function drawPracticeTarget(ctx,x,y,r,hit){
   circle(ctx,x,y,r*.74,'#a85042');
   circle(ctx,x,y,r*.51,board);
   circle(ctx,x,y,r*.26,'#a85042');
+  for(let i=0;i<5;i++){
+    ctx.fillStyle=i<hp?'#c4eca6':'#402b26';
+    ctx.fillRect(x-24+i*10,y-r-12,8,4);
+  }
 }
 
 function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
@@ -3802,16 +3806,27 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
   floor(ctx, width, height, camera, time, reduced, me&&map.threat?.roster?.theme);
   if (me) {
     if(me.tutorialMarker&&deathElapsed===undefined){
-      const marker=me.tutorialMarker,x=width/2+marker.x-camera.x,y=height/2+marker.y-camera.y;
+      const marker=me.tutorialMarker,dx=marker.x-camera.x,dy=marker.y-camera.y;
+      const edge=marker.r+24;
+      const scale=Math.min(1,Math.max(1,width/2-edge)/Math.abs(dx),Math.max(1,height/2-edge)/Math.abs(dy));
+      const x=width/2+dx*scale,y=height/2+dy*scale;
       ctx.save();
-      ctx.setLineDash([4,4]);
-      circle(ctx,x,y,marker.r,'rgba(196, 236, 166, .15)','#c4eca6',2);
+      if(scale<1){
+        ctx.translate(x,y);
+        ctx.rotate(Math.atan2(dy,dx));
+        ctx.fillStyle='#c4eca6';
+        ctx.beginPath();
+        ctx.moveTo(12,0);ctx.lineTo(-8,-8);ctx.lineTo(-8,8);ctx.fill();
+      }else{
+        ctx.setLineDash([4,4]);
+        circle(ctx,x,y,marker.r,'rgba(196, 236, 166, .15)','#c4eca6',2);
+        circle(ctx,x,y,4,'#c4eca6');
+      }
       ctx.restore();
-      circle(ctx,x,y,4,'#c4eca6');
     }
-    if(me.tutorialTarget&&deathElapsed===undefined){
-      const {x,y,r,hitAt}=me.tutorialTarget;
-      drawPracticeTarget(ctx,width/2+x-camera.x,height/2+y-camera.y,r,hitAt!=null);
+    if(me.tutorialTarget?.hp>0&&deathElapsed===undefined){
+      const {x,y,r,hitAt,hp}=me.tutorialTarget;
+      drawPracticeTarget(ctx,width/2+x-camera.x,height/2+y-camera.y,r,time-(hitAt??-Infinity)<180,hp);
     }
     const sNow=map.serverNow?map.serverNow():Date.now();
     drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow);

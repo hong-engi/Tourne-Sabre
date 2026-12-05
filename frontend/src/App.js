@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,finishTutorial,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,finishTutorial,confirmTutorial,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import GrantNotice from './GrantNotice';
 import PauseMenu from './PauseMenu';
@@ -282,6 +282,7 @@ export default function App() {
   const tutorialInPicker = tutorialStep === 'pick';
   const tutorial = tutorialStep && !menuBlocked && !grantShown
     ? <ControlsTutorial step={tutorialStep} picks={hud.augments?.length || 0} cast={hud.tutorialCast} result={hud.tutorialResult}
+        confirmPending={hud.tutorialConfirm} onConfirm={confirmTutorial}
         touch={touchMode} touchMoveMode={touchMoveMode} spellAuto={!!autoCast.KeyD}
         requiredPick={hud.augmentOffer?.requiredPick ?? hud.augmentOffer?.options?.[0]}/>
     : null;

@@ -27,7 +27,7 @@ export function compactPlayerSync(player){
     sw_speed:r2(player.sw_speed),
     moveScale:r2(player.moveScale??1),
     combatState:cs,
-    augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused),
+    augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused||player.tutorialConfirm),
     tutorialPhase:player.tutorial&&!player.tutorialFinished?player.tutorialPhase:undefined,
     xp:player.xp,
     physicsAck:player.physicsAck,

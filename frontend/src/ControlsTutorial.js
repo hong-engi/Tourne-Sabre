@@ -96,7 +96,7 @@ export function TutorialComplete({onChoose, busy, error}) {
   </div>;
 }
 
-export default function ControlsTutorial({step, picks, cast, touch, touchMoveMode, spellAuto, requiredPick, result}) {
+export default function ControlsTutorial({step, picks, cast, touch, touchMoveMode, spellAuto, requiredPick, result, confirmPending, onConfirm}) {
   const inPicker = step === 'pick';
   const index = Math.max(0, Math.min(LESSONS.length - 1, inPicker ? picks : picks - 1));
   const {name, def} = LESSONS[index];
@@ -112,7 +112,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   const reverse = '적에게 다가가 역회전 베기를 발동시켜 보세요.';
   const lessonTitles = ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'];
   const phaseTitles = {
-    intro: '회전하는 검', move: '이동하기', target: '연습용 표적', basic: '기본 공격', thrust: '찌르기 써 보기',
+    intro: '회전하는 검', move: '이동하기', target: '연습용 표적', targetPractice: '표적 맞히기', basic: '기본 공격', thrust: '찌르기 써 보기',
     basicKill: '기본 공격으로 첫 처치',
     kill: '첫 처치', pickup: '경험치 줍기', level: '레벨 올리기', reverse: '역회전 베기 써 보기',
     ignite: '점화 써 보기', igniteSpread: '점화 전염 확인', wind: '사방 검풍 확인', carousel: '회전목마 확인',
@@ -120,11 +120,12 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   const levelTargets = ['2레벨', '3레벨', '4레벨', '5레벨'];
   const levelTarget = levelTargets[Math.max(0, Math.min(levelTargets.length - 1, picks - 1))];
   const phaseCopy = {
-    intro: <>캐릭터 주위를 도는 검이 기본 공격이에요. 검이 적에게 닿으면 피해를 줘요.</>,
+    intro: <>캐릭터 주위를 도는 검이 기본 공격이에요. 검이 닿으면 자동으로 타격해요.</>,
     move: <>{moveText} 초록색 표식까지 가 보세요.</>,
     target: <>표적에 바짝 다가가 보세요. 검이 돌면서 표적을 맞힐 거예요.</>,
+    targetPractice: <>이리저리 움직이면서 표적을 맞춰 보세요!</>,
     basic: <>회전하는 검이 적을 맞히도록 가까이 다가가 보세요.</>,
-    basicKill: <>그거예요! 계속 적에게 검을 맞혀 쓰러뜨려 보세요.</>,
+    basicKill: <>계속 적에게 검을 맞혀 쓰러뜨려 보세요.</>,
     thrust: <>적에게 다가가 보세요. 찌르기가 자동으로 발동해 검을 앞으로 내질러요.</>,
     kill: <>회전하는 검과 찌르기로 적을 쓰러뜨려 보세요.</>,
     pickup: <>적이 떨어뜨린 경험치 조각에 다가가 주워 보세요.</>,
@@ -143,9 +144,9 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
     <TutorialSpeech key={speechKey} speechKey={speechKey} title={title}
-      typing={(inPicker && index < 4) || step === 'intro'} highlight={inPicker && index <= 1}>
+      typing={inPicker && index < 4} highlight={inPicker && index <= 1}>
       {!inPicker && result && <p>{result}</p>}
-      {!inPicker && phaseCopy[step] && (!result || step === 'igniteSpread') && <p>{phaseCopy[step]}</p>}
+      {!inPicker && phaseCopy[step] && !result && <p>{phaseCopy[step]}</p>}
       {!inPicker && step === 'practice' && !demonstrated && <p>{practice[index - 1]}</p>}
       {!inPicker && step === 'practice' && demonstrated && <p><DescriptionText text={def.description}/></p>}
       {inPicker && index === 1 && <>
@@ -171,5 +172,6 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
       </>}
       {inPicker && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
     </TutorialSpeech>
+    {!inPicker && confirmPending && <button type="button" className="run-tutorial-confirm" onClick={onConfirm}>확인</button>}
   </section>;
 }
