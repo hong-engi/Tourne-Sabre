@@ -138,7 +138,11 @@ const methods={
     let lastCharge=false,amp=false,perfect=false;
     const copy=burst.copy===true;
     const isTurretCopy=!!(burst.source&&/^turret-\d+$/.test(burst.source));
-    const ownerMatched=isTurretCopy&&ownerSk&&now-(ownerSk.castAt[spellId]??-Infinity)<1500;
+    const ownerCastAt=ownerSk&&Math.max(ownerSk.castAt[spellId]??-Infinity,spellId==='reverse'?ownerSk.lastPassiveReverseAt??-Infinity:-Infinity);
+    const ownerMatched=isTurretCopy&&ownerSk&&now-ownerCastAt<1500;
+    const passiveReverse=spellId==='reverse'&&burst.passiveReverse===true&&!recast&&!copy&&!burst.source;
+    // Allow for the cast reports to arrive on different sync frames.
+    if (passiveReverse&&(!mod.own.passiveReverse||now-(sk.lastPassiveReverseAt??-Infinity)<V.passiveReverse.intervalMs-250)) return;
     if (!recast&&!copy&&!ownerMatched) {
       const maxCharges=(spec&&spec.charges)||d.charges;
       const rush=sk.cdRushUntil>now?V.warLord.rate:1;
@@ -162,15 +166,19 @@ const methods={
       const hasRefund=(spellId==='accel'&&mod.own.chain)||(spellId==='thrust'&&mod.own.execute)||(spellId==='boomerang'&&(mod.own.xQ03||mod.own.boomerangCatch||mod.own.wildBoomerang))||(spellId==='crossScar'&&mod.own.critRhythmCross)||(spellId==='parryStance'&&mod.own.parryAbsolute)||(spellId==='dash'&&mod.own.dashRefund);
       const gap=baseCd*skillCdMult*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*chronoCut*(hasRefund?.15:.6)*(charged?0:1)/rush;
       const freed=sk.free&&sk.free[spellId];
-      if (freed) sk.free[spellId]=false;
-      if (!this.noCooldown&&!freed&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
+      if (!passiveReverse) {
+        if (freed) sk.free[spellId]=false;
+        if (!this.noCooldown&&!freed&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
+      }
       if (spellId==='dash') {sk.rushChain=freed&&now-(sk.rushHitAt||0)<=V.chainRush.windowMs?(sk.rushChain||0)+1:0;sk.rushHit=false;sk.dashRefundSeen=new Set();}
       if (QWER.has(spellId)) {
         amp=!!mod.own.skillAmp&&!recast&&!copy&&!burst.source&&this.rotationStep(sk,'skillAmp',spellId,V.skillAmp.skills);
-        perfect=!!mod.own.perfectTiming&&!charged&&this.perfectTimed(sk,spellId,baseCd*mod.hasteCooldown*chronoCut/rush,now);
+        perfect=!!mod.own.perfectTiming&&!passiveReverse&&!charged&&this.perfectTimed(sk,spellId,baseCd*mod.hasteCooldown*chronoCut/rush,now);
       }
       if (burst.lastCharge===true&&spellId==='dash'&&mod.own.dashCharge) lastCharge=true;
-      sk.castAt[spellId]=now;sk.recasts[spellId]=0;
+      if (passiveReverse) sk.lastPassiveReverseAt=now;
+      else sk.castAt[spellId]=now;
+      sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);sk.lastQ={id:spellId,burst:{...burst}};}
       sk.lastCastAt=now;
       if (!burst.source) this.onChronoCast(player,id,sk,mod,now);

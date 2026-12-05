@@ -8,7 +8,6 @@ const SPELL_IDS=new Set(rules.SPELLS.map(s=>s.id));
 const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
 const def=id=>rules.SKILLS.concat(rules.SPELLS).find(s=>s.id===id);
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const foe=e=>e.hp>0&&!e.part&&!e.parentId;
 const H=p=>p.hpmax||100;
 const PAIN_QUEUE_MAX=40;
 
@@ -240,13 +239,6 @@ const methods={
       const v=V.shieldDump;
       sk.icd.shieldDump=now+every(v.intervalMs);
       this.giveShield(ctxFor(),Math.round(H(p)/v.hpScale*v.shieldShare),v.shieldMs,'shieldDump');
-    }
-    if (own.passiveReverse&&now>=(sk.icd.passiveReverse||0)) {
-      const v=V.passiveReverse;
-      if (this.enemies.some(e=>foe(e)&&near(e,p)<v.radius+(e.r||0))) {
-        sk.icd.passiveReverse=now+every(v.intervalMs);
-        put(this,id,'reverse',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'reverseEcho',r:v.radius,power:v.power,push:v.push,pushOut:true,tag:'passiveReverse'});
-      }
     }
   },
 };

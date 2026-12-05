@@ -125,11 +125,15 @@ export function castBook(player,id,now){
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
 const CAST_HOOKS=['xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','xF03','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw','skillChainBurst','reverseChainReset','reverseRewind','earthPlant','giantSlayerBlade','centrifugalThrow','emergencyBrake','thousandSpears','giantShatter','turretTeleport','wildBoomerang','crackedEarth','quakeLine','fallingSlamBlades','doubleTremor'];
-export function castClassic(player,id,now,from,lastCharge){
+export function castClassic(player,id,now,from,lastCharge,passiveReverse){
+  if(id==='reverse'){
+    const s=player.skills;
+    pushBurst(player,'cast',id,{bladeAngle:player.sw_angle,spinDirection:s.direction,reverseDur:s.reverseDur,reverseTurns:s.reverseTurns,passiveReverse},from);
+    return;
+  }
   const own=modifiers(player.augments).own;
-  const windBlade=id==='reverse'&&own.reverseWindBlade;
-  if(id!=='dash'&&id!=='blink'&&!windBlade&&!CAST_HOOKS.some(k=>own[k]))return;
-  pushBurst(player,'cast',id,id==='reverse'?{bladeAngle:player.sw_angle,spinDirection:player.skills.direction,reverseDur:player.skills.reverseDur,reverseTurns:player.skills.reverseTurns}:id==='boomerang'&&player.skills.boomWild?{wild:player.skills.boomWild}:id==='turret'&&player.skills.lastTurretId?{turretId:player.skills.lastTurretId}:(lastCharge?{lastCharge:true}:{}),from);
+  if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
+  pushBurst(player,'cast',id,id==='boomerang'&&player.skills.boomWild?{wild:player.skills.boomWild}:id==='turret'&&player.skills.lastTurretId?{turretId:player.skills.lastTurretId}:(lastCharge?{lastCharge:true}:{}),from);
 }
 // A straight dash along the facing (돌격).
 export function startDash(player,dist,ms,now){

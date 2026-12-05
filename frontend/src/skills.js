@@ -564,8 +564,8 @@ function castSpell(player,spell,now) {
 }
 // Returns the skill or spell id that was cast (so the caller can draw it or
 // run network work such as the heal), or false when nothing was cast.
-export function activate(player,code,now) {
-  const id=activateSkill(player,code,now);
+export function activate(player,code,now,passiveReverse=false) {
+  const id=activateSkill(player,code,now,passiveReverse);
   if (!id||player.stationary) return id;
   player.skills.bodyCast={id,at:now};
   const own=modifiers(player.augments).own;
@@ -602,7 +602,7 @@ function castTurretCommand(t,player,code,now){
   t.copy.noCooldown=prevNoCd;
 }
 
-function activateSkill(player,code,now) {
+function activateSkill(player,code,now,passiveReverse=false) {
   const s=player.skills;
   if (!s || player.hp<=0 || player.augmentPaused) return false;
   const spell=spellFor(player,code);
@@ -619,6 +619,7 @@ function activateSkill(player,code,now) {
     at.x=Math.max(-lim,Math.min(lim,at.x+f.x*d));at.y=Math.max(-lim,Math.min(lim,at.y+f.y*d));
   }
   if (swordBusy(player,id,now)) return false;
+  if (id==='reverse'&&now<(s.until.reverse||0)) return false;
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
     if(mod.own.quickStart)s.launchLeft=TAU;
@@ -643,7 +644,7 @@ function activateSkill(player,code,now) {
     s.charges--;
     lastCharge=mod.thrustCharges>1&&s.charges===0;
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
-  } else {
+  } else if (!passiveReverse) {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
     // Turrets go down one after another until the cap is reached; the last one starts
     // the cooldown, which (as with a single turret) runs once it stops standing.
@@ -666,7 +667,7 @@ function activateSkill(player,code,now) {
   if (id==='reverse') {s.reverseDur=reverseSpinMs(player,now);s.reverseFrom=player.sw_angle;s.reverseTurns=mod.own.merryGoRound?Math.max(V.merryGoRound.turns,Math.round(V.merryGoRound.durationMs/s.reverseDur)):reverseTurns(mod);}
   if (id==='boomerang') s.boomWild=mod.own.wildBoomerang?['gold','giant','dud'][Math.floor(Math.random()*3)]:null;
   if (id==='turret') {s.turretSeq=(s.turretSeq+1)%1000;s.lastTurretId=`turret-${s.turretSeq}`;}
-  castClassic(player,id,now,at,lastCharge);
+  castClassic(player,id,now,at,lastCharge,passiveReverse);
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id,now);
   if (id==='accel'&&mod.own.mainspring) {
@@ -1042,6 +1043,11 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const s=player.skills,mod=modifiers(player.augments);
   recharge(player,now);
   holdDurationsForIaido(player,mod,s,now,dt);
+  if (mod.own.passiveReverse&&!player.stationary&&now>=(s.passiveReverseAt||0)) {
+    const {radius,intervalMs}=V.passiveReverse;
+    const nearby=liveEnemies().some(e=>e.hp>0&&!e.part&&!e.parentId&&Math.hypot(e.x-player.pos.x,e.y-player.pos.y)<radius+(e.r||0));
+    if (nearby&&activate(player,skillCode('reverse'),now,true)) s.passiveReverseAt=now+intervalMs;
+  }
   if (s.freeSpells&&s.freeSpells.length) {
     const ids=s.freeSpells.splice(0);
     for (const id of ids) {
