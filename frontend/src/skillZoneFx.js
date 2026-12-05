@@ -1313,21 +1313,12 @@
     line(ctx,-r*.8,0,r*.8,0,'rgba(240,255,255,.9)',2.5*(1-p)+.5);
     ctx.restore();
   }
-  function orbitSabres(n){
-    return function(q){
-      const ctx=q.ctx,r=q.r,spin=q.reduced?0:q.t.active/160;
-      arc(ctx,r,0,TAU,q.ink(.2),1.2);
-      for(let i=0;i<n;i++){
-        const a=spin+i*TAU/n;
-        if(!q.reduced){
-          ctx.save();ctx.lineCap='butt';
-          [.75,.5,.25].forEach(function(span){arc(ctx,r*.55,a-span,a,q.ink(.08),r*.55);});
-          arc(ctx,r*.84,a-.55,a,'rgba(240,255,255,.4)',1.5);
-          ctx.restore();
-        }
-        ctx.save();ctx.rotate(a);blade(q,r*.25,r*.6,1);ctx.restore();
-      }
-    };
+  // The real extra swords already orbit the knight; this only shows the area they cover.
+  function trinityField(q){
+    const ctx=q.ctx,r=q.r,p=q.reduced?.5:q.t.progress;
+    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=q.ink(.07*(1-p));ctx.fill();
+    arc(ctx,r,0,TAU,q.ink(.4),1.5);
+    arc(ctx,r*(.55+.45*p),0,TAU,'rgba(240,255,255,'+(.45*(1-p)).toFixed(3)+')',2);
   }
   function spiritCircle(q,n){
     const ctx=q.ctx,t=q.t,r=q.r,spin=q.reduced?0:t.active/400;
@@ -1837,7 +1828,7 @@
   def('crackedEarth',{tint:'255,190,120',draw:circleOnly(crackCircle)});
   def('quakeGiant',{draw:circleOnly(quakeRing)});
   def('lightspeedSlash',{draw:circleOnly(flurryCircle)});
-  def('trinityBlades',{draw:circleOnly(orbitSabres(3))});
+  def('trinityBlades',{draw:circleOnly(trinityField)});
   def('twinOrbitDetour',{draw:circleOnly(function(q){arc(q.ctx,q.r,0,TAU,q.ink(.25),1.5);boomerangEra(q);})});
   def('sentryTurret',{draw:circleOnly(function(q){arc(q.ctx,q.r,0,TAU,q.ink(.25),1.5);turretEra(q);})});
   def('sawSkate',{draw:circleOnly(sawCircle)});

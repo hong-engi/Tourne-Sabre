@@ -7,7 +7,6 @@ const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
 const TAU=Math.PI*2;
-const SWORD_LEN=110;
 const SERVER_KEYS=['prismCd','magCd','magUntil','magBy','resCd','resLast','constCd'];
 const livingFoe=e=>e.hp>0&&!e.part;
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
@@ -38,7 +37,7 @@ const methods={
     });
     if (own.trinityBlades&&mod.extraBlades>=V.trinityBlades.minExtra) timed('trinityBlades',V.trinityBlades.everyMs,ctx=>{
       const v=V.trinityBlades;
-      this.addZone(ctx,'trinityBlades',{look:'trinityBlades',shape:'circle',at:'self',follow:true,r:Math.round(SWORD_LEN*mod.length*v.radiusScale),power:v.power,tag:'trinity'});
+      this.addZone(ctx,'trinityBlades',{look:'trinityBlades',shape:'circle',at:'self',follow:true,r:Math.round(((p.r||25)+(p.sw_r||0)+(p.sw_h||0)/2)*v.radiusScale),power:v.power,tag:'trinity'});
     });
     if (own.suicideSatellite&&mod.extraBlades>=1) timed('suicideSatellite',V.suicideSatellite.intervalMs,ctx=>{
       const v=V.suicideSatellite,t=this.enemies.filter(e=>livingFoe(e)&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hp-a.hp)[0];
