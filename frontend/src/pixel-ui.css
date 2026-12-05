@@ -198,7 +198,6 @@ h1 em { font-style: normal; }
 }
 .run-tutorial-confirm:hover { background: #315563; }
 .run-tutorial-confirm:focus-visible { outline: 2px solid #f4dc9b; outline-offset: 2px; }
-.run-tutorial-confirm kbd { margin-inline-start: 8px; font: inherit; color: #f4dc9b; }
 .tutorial-typed-char, .tutorial-typed-end {
   animation: tutorial-type-in 1ms step-end var(--tutorial-typing-delay) both;
 }

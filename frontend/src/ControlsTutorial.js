@@ -206,10 +206,10 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
       {inPicker && !inspectingSkill && !explainingAugment && <p>{selectionName} 카드를 {touch ? '누르고 선택 버튼을 누르세요.' : '선택하세요.'}</p>}
     </TutorialSpeech>
     {inPicker && explainingAugment && <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onPickerContinue}>
-      다음{!touch && <kbd aria-hidden="true">Enter</kbd>}
+      다음
     </button>}
     {!inPicker && confirmPending && <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onConfirm}>
-      확인{!touch && <kbd aria-hidden="true">Enter</kbd>}
+      확인
     </button>}
   </section>;
 }
