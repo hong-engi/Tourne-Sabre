@@ -61,6 +61,15 @@ function TutorialSpeech({speechKey, title, typing, highlight, children}) {
   </div>;
 }
 
+export function ReverseSkillTutorial() {
+  return <div className="run-tutorial">
+    <span className="run-tutorial-portrait" aria-hidden="true"/>
+    <TutorialSpeech speechKey="reverse-skill-preview" title="역회전 베기" typing>
+      <p>검을 반대 방향으로 한 바퀴 휘둘러 더 큰 피해를 주고, 맞은 적을 밀쳐내는 스킬이에요.</p>
+    </TutorialSpeech>
+  </div>;
+}
+
 export function getTutorialStep(hud) {
   if (!hud) return null;
   const picks = hud.augments?.length || 0;
@@ -162,7 +171,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
       {inPicker && index === 1 && !inspectingSkill && <>
         <p><strong>증강</strong>은 이번 판에서 검이나 스킬을 강화해 주는 효과예요.</p>
         {pickerStage === 'augment' && <p><strong>회오리 베기</strong>를 얻으면 역회전할 때 검이 길어지고 더 큰 피해를 줘요.</p>}
-        {(reverseBundle || pickerStage === 'augment') && <p>이 카드를 고르면 <strong>역회전 베기</strong>와 <strong>회오리 베기</strong>를 함께 얻어요.</p>}
+        {(reverseBundle || pickerStage === 'augment') && <p>이 카드를 고르면 <strong>역회전 베기</strong> 스킬과 <strong>회오리 베기</strong> 증강을 같이 얻어요.</p>}
       </>}
       {inPicker && index === 2 && <>
         {igniteBundle && <p>이 카드를 고르면 <strong>점화</strong> 주문과 골드 증강 <strong>점화 전염</strong>을 함께 얻어요.</p>}

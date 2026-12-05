@@ -385,8 +385,10 @@
 .augment-skill-tooltip { position:fixed; z-index:30; width:270px; max-width:calc(100vw - 24px); padding:12px; background:#0b161c; color:#dce8de;
   pointer-events:none; --frame:#89b09f; font-family:var(--font-pixel); -webkit-font-smoothing:none; }
 .augment-skill-tooltip.above { transform:translateY(-100%); }
-.augment-skill-modal-backdrop { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:18px; background:#050c12cc; }
-.augment-skill-modal { position:relative; width:min(340px,100%); padding:15px 16px; background:#12232b; color:#e7efe4; --frame:var(--tier-color,#c9d4dc);
+.augment-skill-modal-backdrop { position:fixed; inset:0; z-index:40; display:grid; overflow:auto; padding:18px; background:#050c12cc; }
+.augment-skill-dialog { display:grid; gap:12px; width:min(340px,100%); margin:auto; }
+.tutorial-guide-obscured { visibility:hidden; }
+.augment-skill-modal { position:relative; padding:15px 16px; background:#12232b; color:#e7efe4; --frame:var(--tier-color,#c9d4dc);
   font-family:var(--font-pixel); -webkit-font-smoothing:none; }
 .augment-skill-modal-close { position:absolute; top:9px; right:9px; display:grid; place-items:center; width:30px; height:30px; padding:0;
   font-size:18px; line-height:1; color:#f1f4dd; background:#1d343c; cursor:pointer; --frame:#06100f; }

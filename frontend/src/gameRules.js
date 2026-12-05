@@ -949,22 +949,30 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
 
 const TUTORIAL_ACQUISITIONS={cyclone:'reverse',igniteSpread:'ignite'};
 
-function tutorialOffer(owned,loadout,requiredPick,level,pity,random=Math.random) {
+function tutorialOffer(owned,loadout,requiredPick,level,_pity,random=Math.random) {
   const card=AUGMENTS.find(a=>a.id===requiredPick);
   if (!card) return null;
   const requiredAbility=TUTORIAL_ACQUISITIONS[requiredPick]||card.learn;
-  const normal=rollOffer(owned,random,loadout,pity,level);
-  const options=normal?.options.slice(0,OFFER_TOTAL)||[];
-  if (!options.includes(requiredPick)) {
-    const matchingAbility=requiredAbility?options.findIndex(id=>normal.acquisitions[id]===requiredAbility):-1;
-    const index=matchingAbility>=0?matchingAbility:options.length>1?1:0;
-    options.splice(index,matchingAbility>=0||options.length===OFFER_TOTAL?1:0,requiredPick);
-  }
+  const options=[];
   const acquisitions={};
-  options.forEach(id=>{
-    const ability=id===requiredPick?requiredAbility:normal?.acquisitions[id];
-    if (ability) acquisitions[id]=ability;
-  });
+  if (requiredAbility) acquisitions[requiredPick]=requiredAbility;
+  if (level===1) {
+    const pool=LEARN_CARDS.filter(a=>a.tier===card.tier&&a.id!==requiredPick&&offerOptionAvailable(owned,loadout,a.id));
+    while (options.length<OFFER_TOTAL-1&&pool.length) {
+      const pick=pool.splice(Math.floor(random()*pool.length),1)[0];
+      options.push(pick.id);
+    }
+  } else {
+    while (options.length<OFFER_TOTAL-1) {
+      const pair=drawAcquisition(owned,loadout,card.tier,random,[requiredPick].concat(options),Object.values(acquisitions));
+      if (!pair) break;
+      options.push(pair.id);
+      acquisitions[pair.id]=pair.ability;
+    }
+    drawAugments(owned,loadout,card.tier,OFFER_TOTAL-1-options.length,random,[requiredPick].concat(options))
+      .forEach(id=>options.push(id));
+  }
+  options.splice(1,0,requiredPick);
   return {tier:card.tier,options,acquisitions,abilityCount:kitOf(loadout).length,
     rerolled:options.map(()=>false),seen:[],boss:false,tutorial:true,skillOnly:level===1,requiredPick};
 }

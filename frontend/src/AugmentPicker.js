@@ -2,6 +2,7 @@ import React,{useState,useRef,useEffect,useLayoutEffect,useCallback,useMemo} fro
 import {createPortal} from 'react-dom';
 import SkillIcon from './SkillIcon';
 import SkillStars from './SkillStars';
+import {ReverseSkillTutorial} from './ControlsTutorial';
 import SynergyIcon from './synergyArt';
 import DescriptionText,{DescIcon,IconSvg,extractDescriptionIcons,hasDescriptionDetails,statColorStyle} from './DescriptionText';
 import {percent as formatPercent} from './augmentProgress';
@@ -548,7 +549,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
     {error&&<p role="alert" className="join-error">{error}</p>}
     {pending>0&&<SynergyBar owned={owned}/>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
-    {tutorialGuide&&<div className="tutorial-guide">{pickerStage?React.cloneElement(tutorialGuide,{pickerStage}):tutorialGuide}</div>}
+    {tutorialGuide&&<div className={`tutorial-guide${skillModal?.guided?' tutorial-guide-obscured':''}`}>{pickerStage?React.cloneElement(tutorialGuide,{pickerStage}):tutorialGuide}</div>}
     {choices.length>0&&<div className="augment-offer" key={owned.length}>{choices.map((id,index)=>{
       const isHidden=id===rules.GAMBLER_HIDDEN_ID;
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
@@ -591,18 +592,19 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
     if(event.key==='Escape'){event.stopPropagation();closeSkillModal();}
     if(event.key==='Tab'&&skillModal.guided)event.preventDefault();
   }}>
-    <div className="augment-skill-modal" style={{'--tier-color':skillModal.color}} role="dialog" aria-modal="true" aria-label={skillModal.def.name} onClick={e=>e.stopPropagation()}>
-      <button type="button" className="augment-skill-modal-close" aria-label="닫기" autoFocus={skillModal.guided} onClick={closeSkillModal}>×</button>
-      <div className="augment-skill-popup-head">
-        <span className="augment-skill-frame"><SkillIcon id={skillModal.def.id}/></span>
-        <div>
-          <div className="augment-skill-popup-name">{skillModal.def.name}</div>
-          {skillModal.isAcquire&&<AbilityTimingIcons ability={skillModal.def}/>}
+    <div className="augment-skill-dialog" role="dialog" aria-modal="true" aria-label={skillModal.def.name} onClick={e=>e.stopPropagation()}>
+      <div className="augment-skill-modal" style={{'--tier-color':skillModal.color}}>
+        <button type="button" className="augment-skill-modal-close" aria-label="닫기" autoFocus={skillModal.guided} onClick={closeSkillModal}>×</button>
+        <div className="augment-skill-popup-head">
+          <span className="augment-skill-frame"><SkillIcon id={skillModal.def.id}/></span>
+          <div>
+            <div className="augment-skill-popup-name">{skillModal.def.name}</div>
+            {skillModal.isAcquire&&<AbilityTimingIcons ability={skillModal.def}/>}
+          </div>
         </div>
+        {!skillModal.guided&&<p className="augment-skill-popup-desc"><DescriptionText text={skillModal.def.description}/></p>}
       </div>
-      {skillModal.guided
-        ? <p className="augment-skill-popup-desc" role="status">검을 반대 방향으로 한 바퀴 휘둘러 더 큰 피해를 주고, 맞은 적을 밀쳐내는 스킬이에요. 다 봤으면 팝업을 닫아 주세요.</p>
-        : <p className="augment-skill-popup-desc"><DescriptionText text={skillModal.def.description}/></p>}
+      {skillModal.guided&&<ReverseSkillTutorial/>}
     </div>
   </div>}
   </div>;

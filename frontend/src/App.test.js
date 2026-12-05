@@ -282,7 +282,12 @@ test('first entry teaches scripted picks and completes after the level-five demo
   showRun({lv: 2, xp: xpForLevel(2), augmentMenuOpen: true,
     augmentOffer: {tutorial: true, tier: 'silver', options: ['cyclone'], acquisitions: {cyclone: 'reverse'}}});
   expect(tutorial()).toHaveTextContent('역회전 베기 아이콘을 클릭해 보세요.');
-  const skillReward = screen.getByRole('dialog').querySelector('.augment-choice-required');
+  const skillPicker = screen.getByRole('dialog');
+  const [left, skillReward, right] = skillPicker.querySelectorAll('.augment-choice');
+  expect(left).toHaveClass('augment-choice-dimmed');
+  expect(skillReward).toHaveClass('augment-choice-required');
+  expect(right).toHaveClass('augment-choice-dimmed');
+  expect(skillPicker.querySelector('[aria-label="실버 등급"]')).toBeInTheDocument();
   expect(skillReward).toHaveTextContent('역회전 베기 습득');
   expect(skillReward).toHaveTextContent('회오리 베기');
   expect(skillReward.querySelector('.augment-card')).toHaveAttribute('aria-disabled', 'true');
@@ -290,10 +295,11 @@ test('first entry teaches scripted picks and completes after the level-five demo
   fireEvent.animationEnd(tutorial().querySelector('.tutorial-typed-end'));
   expect(tutorial().querySelector('.run-tutorial-highlight')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', {name: '역회전 베기 설명 보기'}));
-  expect(screen.getByRole('dialog', {name: '역회전 베기'})).toHaveTextContent('맞은 적을 밀쳐내는 스킬이에요.');
+  const preview = screen.getByRole('dialog', {name: '역회전 베기'});
+  expect(preview.querySelector('.run-tutorial-bubble')).toHaveTextContent('맞은 적을 밀쳐내는 스킬이에요.');
   fireEvent.click(screen.getByRole('button', {name: '닫기'}));
   expect(tutorial()).toHaveTextContent('회오리 베기 카드를 선택하세요.');
-  expect(tutorial()).toHaveTextContent('회오리 베기를 함께 얻어요.');
+  expect(tutorial()).toHaveTextContent('역회전 베기 스킬과 회오리 베기 증강을 같이 얻어요.');
   expect(skillReward.querySelector('.augment-card')).not.toHaveAttribute('aria-disabled');
   expect(skillReward.querySelector('.augment-card .augment-tutorial-highlight')).toBeInTheDocument();
 
