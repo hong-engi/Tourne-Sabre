@@ -102,8 +102,9 @@ function updateTutorialActions(me,previousAngle,now){
     const delta=me.sw_angle-previousAngle;
     me.tutorialIntroArc=(me.tutorialIntroArc||0)+Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)));
     if(me.tutorialIntroArc>=Math.PI*2){
-      const offset=me.pos.x+110<worldLimit(me.mode)?84:-84;
-      me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r:26};
+      const distance=220,r=26;
+      const offset=me.pos.x+distance+r<worldLimit(me.mode)?distance:-distance;
+      me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r};
       me.tutorialPhase='move';
     }
   }else if(phase==='move'){

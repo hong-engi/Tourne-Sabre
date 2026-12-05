@@ -121,7 +121,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   const levelTarget = levelTargets[Math.max(0, Math.min(levelTargets.length - 1, picks - 1))];
   const phaseCopy = {
     intro: <>캐릭터 주위를 도는 검이 기본 공격이에요. 검이 적에게 닿으면 피해를 줘요.</>,
-    move: <>{moveText} 가까운 표식까지 가 보세요.</>,
+    move: <>{moveText} 초록색 표식까지 가 보세요.</>,
     basic: <>회전하는 검이 적을 맞히도록 가까이 다가가 보세요.</>,
     basicKill: <>그거예요! 계속 적에게 검을 맞혀 쓰러뜨려 보세요.</>,
     thrust: <>적에게 다가가 보세요. 찌르기가 자동으로 발동해 검을 앞으로 내질러요.</>,

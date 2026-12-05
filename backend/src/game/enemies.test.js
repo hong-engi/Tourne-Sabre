@@ -25,7 +25,8 @@ test('tutorial waits for movement and limits enemies until the first experience 
   step('move',3200);
   assert.equal(arena.enemies.length,0);
   step('basic',4300);
-  assert.deepEqual(arena.enemies.map(e=>e.type),['stalker','stalker']);
+  assert.deepEqual(arena.enemies.map(e=>e.type),['spitter','spitter']);
+  assert.ok(arena.enemies.every(e=>Math.hypot(e.x-p.x,e.y-p.y)>220));
   arena.enemies.pop();
   step('basic',5400);
   assert.equal(arena.enemies.length,1);

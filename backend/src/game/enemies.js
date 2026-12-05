@@ -1516,11 +1516,13 @@ class EnemyArena {
     if (this.mode==='pve'&&!limitTutorialWaves) this.stepRingWave(players,level,now,bossUp);
     const firstTutorialFight=tutorialPhase==='basic'&&!this.tutorialIntroSpawned;
     if(firstTutorialFight||(tutorialPhase==='thrust'&&!this.enemies.some(e=>e.hp>0))){
-      const ahead=clampWorld(tutorialPlayer.x+130,this.mode,24);
-      const x=ahead-tutorialPlayer.x>=90?ahead:clampWorld(tutorialPlayer.x-130,this.mode,24);
+      const distance=firstTutorialFight?240:130;
+      const direction=tutorialPlayer.x+distance+24<=worldLimit(this.mode)?1:-1;
+      const x=tutorialPlayer.x+direction*distance;
       const y=clampWorld(tutorialPlayer.y,this.mode,firstTutorialFight?68:24);
+      const type=firstTutorialFight?'spitter':'stalker';
       for(const offset of firstTutorialFight?[-44,44]:[0]){
-        const foe=this.spawn(tutorialPlayer,'stalker',now,{x,y:y+offset},1);
+        const foe=this.spawn(tutorialPlayer,type,now,{x,y:y+offset},1);
         foe.hp=foe.hpmax=Math.round(foe.hpmax*2);
       }
       this.tutorialIntroSpawned=true;
