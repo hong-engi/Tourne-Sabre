@@ -32160,5 +32160,2409 @@
     "prompt": "prompts/385-toxic-death-flask.txt",
     "reference": "references/385-toxic-death-flask.png",
     "status": "미제작"
+  },
+  {
+    "id": "386-augment-aftershock-earth-fracture",
+    "name": "여진 / 지각 붕괴 · 지면 파열",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (aftershock quake)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/08-gatekeeper-crack.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/08-gatekeeper-crack.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "여진 · 지각 붕괴 발동에 사용할 지면 파열 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 원·원반으로만 그려지는 지면 충격을 흙과 돌 파편으로 읽히게 합니다.",
+    "frames_description": [
+      "중앙의 작은 황토색 쐐기 균열",
+      "균열이 세 갈래로 뻗고 암편이 들림",
+      "저층 먼지가 가장자리로 퍼지고 암편이 떨어짐",
+      "남은 잔자갈과 옅은 먼지 덩어리"
+    ],
+    "prompt": "prompts/386-augment-aftershock-earth-fracture.txt",
+    "reference": "references/386-augment-aftershock-earth-fracture.png",
+    "status": "미제작"
+  },
+  {
+    "id": "387-augment-corpse-chain-burst",
+    "name": "시체 폭발 / 연쇄 폭발 / 핵폭발 연쇄 · 처치 연쇄 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (corpseBomb chainReaction nukeChain)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/05-bomb-explosion.png",
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시체 폭발 · 연쇄 폭발 · 핵폭발 연쇄 발동에 사용할 처치 연쇄 폭발 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 보라색 외곽선으로만 표시되는 처치 폭발에 중심과 폭발 방향을 줍니다. 연쇄 단계별 크기는 게임에서 조절합니다.",
+    "frames_description": [
+      "바닥 중심의 작은 자주색 불씨",
+      "흰 중심 섬광과 보랏빛 폭발 덩어리",
+      "검보라 연기 사이로 날아가는 불씨 조각",
+      "바깥쪽에 듬성듬성 남은 잿불"
+    ],
+    "prompt": "prompts/387-augment-corpse-chain-burst.txt",
+    "reference": "references/387-augment-corpse-chain-burst.png",
+    "status": "미제작"
+  },
+  {
+    "id": "388-augment-gravity-collapse-burst",
+    "name": "중심 붕괴 / 포탑 중력장 / 중력 우물 · 중력장 소멸 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (collapse turretWell gravityWell)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/03-gravity-core.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/03-gravity-core.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "중심 붕괴 · 포탑 중력장 · 중력 우물 발동에 사용할 중력장 소멸 폭발 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 중력장 끝 폭발은 얇은 원으로 끝납니다. 안으로 붕괴한 뒤 튕기는 운동을 별도 그림으로 보여 줍니다.",
+    "frames_description": [
+      "부스러기가 중심으로 달려드는 역소용돌이",
+      "푸른 보라색 핵점으로 수축",
+      "광물 파편이 낮게 바깥쪽으로 튐",
+      "짧은 빛 조각만 남음"
+    ],
+    "prompt": "prompts/388-augment-gravity-collapse-burst.txt",
+    "reference": "references/388-augment-gravity-collapse-burst.png",
+    "status": "미제작"
+  },
+  {
+    "id": "389-augment-blink-landing-surge",
+    "name": "착지 충격 · 돌격 도착 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (blinkStrike)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/13-blink-rift.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/13-blink-rift.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "착지 충격 발동에 사용할 돌격 도착 충격 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 도착 지점의 파란 원을 급정지와 이어지는 지면 충격으로 보강합니다.",
+    "frames_description": [
+      "중심으로 모인 청백의 짧은 잔광",
+      "바닥을 때리는 납작한 흰 섬광",
+      "낮게 퍼지는 청색 쐐기 파편",
+      "서로 떨어진 작은 먼지 조각"
+    ],
+    "prompt": "prompts/389-augment-blink-landing-surge.txt",
+    "reference": "references/389-augment-blink-landing-surge.png",
+    "status": "미제작"
+  },
+  {
+    "id": "390-augment-shard-mail-rupture",
+    "name": "파편 갑주 · 갑주 파편 방출",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (shardMail)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/shield-break.png",
+      "effects/119-deflect-impact-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "파편 갑주 발동에 사용할 갑주 파편 방출 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 삼각형 여섯 개로 그리던 갑주 파손을 곡면 금속 조각으로 표현합니다.",
+    "frames_description": [
+      "은청색 갑주 테두리의 금이 벌어짐",
+      "휜 강철 조각 5개가 밖으로 튐",
+      "조각이 뒤집히며 탁한 뒷면을 드러냄",
+      "가장자리에 작은 금속 점만 남음"
+    ],
+    "prompt": "prompts/390-augment-shard-mail-rupture.txt",
+    "reference": "references/390-augment-shard-mail-rupture.png",
+    "status": "미제작"
+  },
+  {
+    "id": "391-augment-chrono-field-loop",
+    "name": "시간 왜곡 · 체력 저하 감속장",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (chrono)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "skills/time-garden.png",
+      "skills/time-shell.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/time-shell.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시간 왜곡 발동에 사용할 체력 저하 감속장 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 반투명 점선 원만 있는 감속장의 내부에 간격이 찌그러지는 시간 잔상을 더합니다.",
+    "frames_description": [
+      "가장자리에 듬성한 보라빛 시곗바늘 조각",
+      "시곗바늘 조각이 중심 방향으로 굽음",
+      "끝에 청백 잔상이 짧게 남음",
+      "잔상이 사라지고 첫 위치로 돌아갈 조각만 남음"
+    ],
+    "prompt": "prompts/391-augment-chrono-field-loop.txt",
+    "reference": "references/391-augment-chrono-field-loop.png",
+    "status": "미제작"
+  },
+  {
+    "id": "392-augment-gravity-field-loop",
+    "name": "중력장 · 플레이어 중력장",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (gravity)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/03-gravity-core.png",
+      "effects/123-blade-tempest-swirl-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/03-gravity-core.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/123-blade-tempest-swirl-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "중력장 발동에 사용할 플레이어 중력장 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 연파란 원 안에서 작은 물체가 안으로 끌려가는 방향이 보이게 합니다. 플레이어 중심은 비워 둡니다.",
+    "frames_description": [
+      "바깥에 청회색 먼지와 돌조각",
+      "조각이 접선 방향으로 안쪽 곡선을 탐",
+      "안쪽에서 납작한 작은 조각으로 흩어짐",
+      "바깥에서 다시 작은 조각이 생겨 처음과 이어짐"
+    ],
+    "prompt": "prompts/392-augment-gravity-field-loop.txt",
+    "reference": "references/392-augment-gravity-field-loop.png",
+    "status": "미제작"
+  },
+  {
+    "id": "393-augment-gravity-reversal-flip",
+    "name": "중력 반전 · 흡인 후 반전",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (gravityFlip)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/03-gravity-core.png",
+      "effects/123-blade-tempest-swirl-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/03-gravity-core.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/123-blade-tempest-swirl-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "중력 반전 발동에 사용할 흡인 후 반전 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 동심원 호로 표시하는 흡인과 넉백을 파편 진행 방향으로 구분합니다.",
+    "frames_description": [
+      "세 모서리에서 자주색 파편이 중심으로 향함",
+      "파편이 어두운 중심에 다닥다닥 압축",
+      "청백의 반발 섬광과 함께 파편이 바깥쪽으로 튐",
+      "바깥쪽에 짧은 자주색 잔광만 남음"
+    ],
+    "prompt": "prompts/393-augment-gravity-reversal-flip.txt",
+    "reference": "references/393-augment-gravity-reversal-flip.png",
+    "status": "미제작"
+  },
+  {
+    "id": "394-augment-tempest-suction",
+    "name": "태풍 · 회전 가속 흡인",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (tempest)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/123-blade-tempest-swirl-pixel-redraw.png",
+      "effects/93-moon-blade-crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/123-blade-tempest-swirl-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/93-moon-blade-crescent.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "태풍 발동에 사용할 회전 가속 흡인 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 회전 가속 중 적을 끌어당기는 장면에 방향을 읽을 수 있는 바람층을 더합니다.",
+    "frames_description": [
+      "청록 바람 자락 세 갈래가 바깥 둘레에 나타남",
+      "자락 끝이 중심 방향으로 굽음",
+      "안쪽으로 좁아지며 바닥 먼지가 감김",
+      "안쪽 자락이 사라지는 동안 바깥 자락이 다시 드러남"
+    ],
+    "prompt": "prompts/394-augment-tempest-suction.txt",
+    "reference": "references/394-augment-tempest-suction.png",
+    "status": "미제작"
+  },
+  {
+    "id": "395-augment-crit-damage-transfer",
+    "name": "과잉 살상 / 치명 연쇄 · 검 피해 전이",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 280,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "source_request_size": [
+      1536,
+      384
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (overkill critChain)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/93-moon-blade-crescent.png",
+      "effects/119-deflect-impact-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/93-moon-blade-crescent.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "과잉 살상 · 치명 연쇄 발동에 사용할 검 피해 전이 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 검 피해 전이가 벼락과 똑같이 보입니다. 베인 자국에서 옆 적으로 넘어가는 칼날 잔광을 씁니다.",
+    "frames_description": [
+      "왼쪽에서 사선으로 튀는 백금색 쇳조각",
+      "낮고 뾰족한 비늘형 잔광이 오른쪽으로 전진",
+      "오른쪽 끝에 짧은 교차 베기 자국",
+      "가로 방향에 작은 쇳가루만 남음"
+    ],
+    "prompt": "prompts/395-augment-crit-damage-transfer.txt",
+    "reference": "references/395-augment-crit-damage-transfer.png",
+    "status": "미제작"
+  },
+  {
+    "id": "396-augment-flex-blade-echo",
+    "name": "유연한 검신 · 휘어지는 추가 타격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 280,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "source_request_size": [
+      1536,
+      384
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (flexBlade)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/93-moon-blade-crescent.png",
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/93-moon-blade-crescent.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "유연한 검신 발동에 사용할 휘어지는 추가 타격 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 추가로 맞은 적에게 피해 숫자만 나옵니다. 원래 검에서 분리되는 휘어진 검끝 잔광이 필요합니다.",
+    "frames_description": [
+      "왼쪽에서 은백색 검등이 솟음",
+      "검등이 한 번 부드럽게 굽으며 오른쪽으로 뻗음",
+      "오른쪽 끝에서 검끝만 짧게 번뜩임",
+      "굽었던 곡선을 따라 가느다란 잔상만 남음"
+    ],
+    "prompt": "prompts/396-augment-flex-blade-echo.txt",
+    "reference": "references/396-augment-flex-blade-echo.png",
+    "status": "미제작"
+  },
+  {
+    "id": "397-augment-soul-flame-flight",
+    "name": "영혼의 불꽃 · 영혼 불꽃 투사체",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      64,
+      48
+    ],
+    "source_request_size": [
+      512,
+      384
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (soulFlame)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/09-local-flame.png",
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/09-local-flame.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "영혼의 불꽃 발동에 사용할 영혼 불꽃 투사체 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 하늘색 직선과 사각점으로 보이던 이동체를 식별 가능한 불꽃 실루엣으로 바꿀 소재입니다.",
+    "frames_description": [
+      "우측을 향한 흰 민트색 불씨 핵과 짧은 보라 꼬리",
+      "핵은 고정하고 위 꼬리가 길게 뻗음",
+      "위 꼬리가 줄고 아래로 불꽃 끝이 길어짐",
+      "꼬리가 짧아져 첫 프레임으로 이어짐"
+    ],
+    "prompt": "prompts/397-augment-soul-flame-flight.txt",
+    "reference": "references/397-augment-soul-flame-flight.png",
+    "status": "미제작"
+  },
+  {
+    "id": "398-augment-corpse-frost-field",
+    "name": "시체 빙결 · 처치 지점 빙결장",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (corpseFrost)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/frost.png",
+      "skills/freeze-wave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/frost.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/freeze-wave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시체 빙결 발동에 사용할 처치 지점 빙결장 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 하늘색 원과 눈송이 선에 얼음 결정이 깔리는 지면 소재를 보강합니다.",
+    "frames_description": [
+      "중심을 비운 채 푸른 서리 조각이 가장자리에 듬성듬성",
+      "서리 조각 끝에서 투명한 얼음 결정이 솟는 모양",
+      "결정마다 밝은 각면이 한 번씩 지나감",
+      "빛이 잦아들고 처음의 짧은 결정 실루엣으로 이어짐"
+    ],
+    "prompt": "prompts/398-augment-corpse-frost-field.txt",
+    "reference": "references/398-augment-corpse-frost-field.png",
+    "status": "미제작"
+  },
+  {
+    "id": "399-augment-prey-mark-sigil",
+    "name": "사냥감 표식 · 대상 추적 표식",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (preyMark)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/97-stagger-mark.png",
+      "skills/mark-shot.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/97-stagger-mark.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/mark-shot.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "사냥감 표식 발동에 사용할 대상 추적 표식 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 노란 원과 눈금 대신 대상 머리 위에서 읽히는 증강 전용 표식입니다.",
+    "frames_description": [
+      "정지 1프레임. 아래를 가리키는 황동 사냥촉의 양쪽에 짧은 톱니 날개, 중앙에 흰 작동점 하나"
+    ],
+    "prompt": "prompts/399-augment-prey-mark-sigil.txt",
+    "reference": "references/399-augment-prey-mark-sigil.png",
+    "status": "미제작"
+  },
+  {
+    "id": "400-augment-recycled-projectile",
+    "name": "재활용 탄환 · 되쏘는 탄환",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (recycleShot)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/119-deflect-impact-animation.png",
+      "skills/mirror-shield.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/mirror-shield.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "재활용 탄환 발동에 사용할 되쏘는 탄환 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 수호 구슬로 보이는 재사용 탄환을 반사된 적 탄으로 구분합니다.",
+    "frames_description": [
+      "정지 1프레임. 화면 오른쪽을 향하는 납작한 자홍색 파편 탄두, 뒤의 은색 반사 날개 두 장"
+    ],
+    "prompt": "prompts/400-augment-recycled-projectile.txt",
+    "reference": "references/400-augment-recycled-projectile.png",
+    "status": "미제작"
+  },
+  {
+    "id": "401-augment-taunt-standard",
+    "name": "도발의 깃발 · 도발하는 깃발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 560,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (tauntFlag)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/106-war-banner-wave-animation.png",
+      "skills/war-banner.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/106-war-banner-wave-animation.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/war-banner.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "도발의 깃발 발동에 사용할 도발하는 깃발 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 도발 오브젝트가 기사의 유령처럼 표시됩니다. 꽂힌 깃대가 보이는 실물 소재가 필요합니다.",
+    "frames_description": [
+      "하단 중앙에 말뚝과 접힌 자주색 깃발",
+      "깃발 끝이 오른쪽으로 펴짐",
+      "금색 천 가장자리가 위로 들림",
+      "깃발이 접히며 첫 자세로 연결됨"
+    ],
+    "prompt": "prompts/401-augment-taunt-standard.txt",
+    "reference": "references/401-augment-taunt-standard.png",
+    "status": "미제작"
+  },
+  {
+    "id": "402-augment-resonance-bell-wave",
+    "name": "공명 종소리 · 종소리 공명",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (resonanceBell)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/99-invuln-bell.png",
+      "effects/119-deflect-impact-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/99-invuln-bell.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "공명 종소리 발동에 사용할 종소리 공명 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 폭탄 그림을 빌려 쓰는 종소리를 차분한 금빛 공명으로 읽히게 합니다.",
+    "frames_description": [
+      "가운데 짧고 묵직한 황동색 울림",
+      "양옆으로 두 갈래 종소리 윤곽이 번짐",
+      "바닥 높이에서 굽은 파문 조각이 넓어짐",
+      "얇은 금빛 음파 조각이 끝에 남음"
+    ],
+    "prompt": "prompts/402-augment-resonance-bell-wave.txt",
+    "reference": "references/402-augment-resonance-bell-wave.png",
+    "status": "미제작"
+  },
+  {
+    "id": "403-augment-orbit-blade-wave",
+    "name": "궤도 검기 / 파동 발사 / 혼돈의 합주 · 전진하는 검기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      128,
+      96
+    ],
+    "source_request_size": [
+      1024,
+      768
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (voidSlash waveShot chaosConcert)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/93-moon-blade-crescent.png",
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/93-moon-blade-crescent.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "궤도 검기 · 파동 발사 · 혼돈의 합주 발동에 사용할 전진하는 검기 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 직선이나 호 위주의 검파에 재질과 진행 방향이 읽히는 단일 검기 소재를 제공합니다. 복수 방향과 색은 게임에서 조절합니다.",
+    "frames_description": [
+      "오른쪽을 향한 청백색 초승달의 앞날이 밝아짐",
+      "반달이 펼쳐지며 뒤에 짙은 검기 자락이 남음",
+      "앞날이 두 조각으로 벌어짐",
+      "끝에 얇은 횡방향 조각만 남음"
+    ],
+    "prompt": "prompts/403-augment-orbit-blade-wave.txt",
+    "reference": "references/403-augment-orbit-blade-wave.png",
+    "status": "미제작"
+  },
+  {
+    "id": "404-augment-bomb-mania-charge",
+    "name": "폭탄광 · 설치 폭탄",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 560,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (bombMania)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/05-bomb-explosion.png",
+      "effects/56-bomb-courier.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/56-bomb-courier.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "폭탄광 발동에 사용할 설치 폭탄 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 폭발 전 설치 위치에 충전 원만 표시됩니다. 기존 폭발 그림과 연결되는 설치물을 만듭니다.",
+    "frames_description": [
+      "하단 중앙에 둥근 무쇠 폭탄이 고정되고 도화선에 붉은 점",
+      "점이 노란 불꽃으로 갈라짐",
+      "불꽃에서 작은 주황 점 두 개가 튐",
+      "끝의 불꽃이 짧아져 처음 자세로 이어짐"
+    ],
+    "prompt": "prompts/404-augment-bomb-mania-charge.txt",
+    "reference": "references/404-augment-bomb-mania-charge.png",
+    "status": "미제작"
+  },
+  {
+    "id": "405-augment-projectile-pop",
+    "name": "투사체 폭발 · 투사체 파열",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 280,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (shotBurst)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/shield-break.png",
+      "effects/34-firework-burst.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/shield-break.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/34-firework-burst.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "투사체 폭발 발동에 사용할 투사체 파열 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 가는 타격선만 보이는 탄환의 소형 폭발에 발동 지점을 표시합니다.",
+    "frames_description": [
+      "탄환 중심이 작은 하얀 점으로 번뜩임",
+      "청백색 조개껍질 조각이 갈라지며 퍼짐",
+      "조각이 작은 궤적을 남기며 벌어짐",
+      "잔점 두세 개만 남음"
+    ],
+    "prompt": "prompts/405-augment-projectile-pop.txt",
+    "reference": "references/405-augment-projectile-pop.png",
+    "status": "미제작"
+  },
+  {
+    "id": "406-augment-campfire-healing",
+    "name": "모닥불 · 회복 모닥불",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 560,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (campfire)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/09-local-flame.png",
+      "skills/sanctuary.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/09-local-flame.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/sanctuary.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "모닥불 발동에 사용할 회복 모닥불 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 직선 장작과 절차적 불꽃으로 표시되던 장판의 중앙 오브젝트입니다.",
+    "frames_description": [
+      "바닥 중앙에 두꺼운 장작 두 개와 주황 불꽃",
+      "불꽃이 오른쪽으로 기울고 불씨 하나가 떠오름",
+      "노란 중심 불꽃이 왼쪽으로 흔들림",
+      "불꽃이 낮아져 첫 자세로 이어짐"
+    ],
+    "prompt": "prompts/406-augment-campfire-healing.txt",
+    "reference": "references/406-augment-campfire-healing.png",
+    "status": "미제작"
+  },
+  {
+    "id": "407-augment-ally-stake-pulse",
+    "name": "아군 말뚝 · 아군 말뚝",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 560,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (allyStake)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/106-war-banner-wave-animation.png",
+      "skills/life-anchor.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/106-war-banner-wave-animation.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/life-anchor.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "아군 말뚝 발동에 사용할 아군 말뚝 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 삼각형 한 개로 표시되는 말뚝에 실제 목재와 금속 덧댐을 표시합니다.",
+    "frames_description": [
+      "바닥 중앙에 박힌 목재 말뚝과 구릿빛 금속 띠",
+      "금속 띠 안쪽에 노란 빛이 켜짐",
+      "끝에서 작은 금빛 입자 2개가 떴다가 떨어짐",
+      "빛이 잦아들어 평소 목재 색으로 복귀"
+    ],
+    "prompt": "prompts/407-augment-ally-stake-pulse.txt",
+    "reference": "references/407-augment-ally-stake-pulse.png",
+    "status": "미제작"
+  },
+  {
+    "id": "408-augment-shadow-trap-open",
+    "name": "그림자 덫 · 그림자 덫 준비",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (shadowTrap)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png",
+      "skills/decoy.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/decoy.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "그림자 덫 발동에 사용할 그림자 덫 준비 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 보라색 삼각형으로만 보이는 덫을 바닥 틈에서 움직이는 그림자 집게로 보강합니다.",
+    "frames_description": [
+      "검보라 균열 네 곳과 안쪽을 향한 낮은 집게",
+      "집게 안쪽에 밝은 보랏빛 날이 생김",
+      "집게가 중앙 쪽으로 살짝 굽으며 빛이 이동",
+      "빛이 낮아져 초기 모습으로 복귀"
+    ],
+    "prompt": "prompts/408-augment-shadow-trap-open.txt",
+    "reference": "references/408-augment-shadow-trap-open.png",
+    "status": "미제작"
+  },
+  {
+    "id": "409-augment-power-zone-glyphs",
+    "name": "파워 존 · 강화 장판",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (powerZone)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "skills/war-banner.png",
+      "skills/sanctuary.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/war-banner.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/sanctuary.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "파워 존 발동에 사용할 강화 장판 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 점선 원과 화살표로 표시하는 강화 장판 안에 겹칩니다. 가운데에서 전투가 잘 보여야 합니다.",
+    "frames_description": [
+      "장판 가장자리에 낮은 붉은 불씨 세 묶음",
+      "두꺼운 검등 모양 강화 빛이 짧게 위로 솟음",
+      "빛이 비스듬한 금빛 조각으로 갈라짐",
+      "잔점이 사라지며 처음 불씨가 다시 생김"
+    ],
+    "prompt": "prompts/409-augment-power-zone-glyphs.txt",
+    "reference": "references/409-augment-power-zone-glyphs.png",
+    "status": "미제작"
+  },
+  {
+    "id": "410-augment-doom-rupture",
+    "name": "지연된 파국 / 파국 예약 · 지연 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (doom doomReserve)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "지연된 파국 · 파국 예약 발동에 사용할 지연 폭발 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 지연 피해의 큰 폭발이 방사선과 원으로 보입니다. 예약된 힘이 한 번에 터지는 발동 그림입니다.",
+    "frames_description": [
+      "바닥 중심에 움푹 접힌 흑보라 입자",
+      "접힌 힘이 백자주 섬광을 내며 갈라짐",
+      "겹겹의 어두운 파편이 외곽으로 밀려남",
+      "잔광은 급하게 꺼지고 몇 개의 잿점만 남음"
+    ],
+    "prompt": "prompts/410-augment-doom-rupture.txt",
+    "reference": "references/410-augment-doom-rupture.png",
+    "status": "미제작"
+  },
+  {
+    "id": "411-augment-prism-king-nova",
+    "name": "일곱 빛의 검왕 · 일곱 빛 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (rainbowKing)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/34-firework-burst.png",
+      "effects/93-moon-blade-crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/34-firework-burst.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/93-moon-blade-crescent.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "일곱 빛의 검왕 발동에 사용할 일곱 빛 폭발 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 무지개 링과 직선만 나타나는 누적 타격 발동에 일곱 갈래 프리즘 폭발을 붙일 소재입니다.",
+    "frames_description": [
+      "중앙에 흰 검격이 뭉치며 각진 빛이 어긋남",
+      "일곱 색이 서로 다른 굵기의 낮은 쇳조각으로 터짐",
+      "검편 사이로 다양한 색의 짧은 불씨가 밀려남",
+      "최외곽에 떨어진 작은 프리즘 파편만 남음"
+    ],
+    "prompt": "prompts/411-augment-prism-king-nova.txt",
+    "reference": "references/411-augment-prism-king-nova.png",
+    "status": "미제작"
+  },
+  {
+    "id": "412-augment-star-devour-burst",
+    "name": "별빛 폭발 · 별빛 터뜨림",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (devourerStar)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/34-firework-burst.png",
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/34-firework-burst.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "별빛 폭발 발동에 사용할 별빛 터뜨림 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 별빛 폭발이 피해 숫자로만 나타납니다. 주변 적의 발동 피해 위치를 알려 줄 수 있습니다.",
+    "frames_description": [
+      "중심에 은하색의 별가루가 작게 응집",
+      "별 핵이 청백색으로 한 번 번뜩임",
+      "옅은 분홍과 청록 파편이 불균등하게 퍼짐",
+      "별가루가 꺼지고 드문 남색 점만 남음"
+    ],
+    "prompt": "prompts/412-augment-star-devour-burst.txt",
+    "reference": "references/412-augment-star-devour-burst.png",
+    "status": "미제작"
+  },
+  {
+    "id": "413-augment-escape-repulse",
+    "name": "피할 자리 · 긴급 밀쳐내기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skillBook.js (escape)",
+      "backend/src/game/skillEngine.js (escape)"
+    ],
+    "art_references": [
+      "effects/119-deflect-impact-animation.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "피할 자리 발동에 사용할 긴급 밀쳐내기 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 체력이 낮아진 순간 적을 밀쳐내지만 전용 그림이 없어 발동 시점이 보이지 않습니다.",
+    "frames_description": [
+      "빈 중앙 둘레에 흰 압축 공기가 모임",
+      "깨진 청백색 바람 띠가 밖으로 튐",
+      "가벼운 바닥 먼지 조각이 멀어짐",
+      "옅은 납작 먼지 끝만 남음"
+    ],
+    "prompt": "prompts/413-augment-escape-repulse.txt",
+    "reference": "references/413-augment-escape-repulse.png",
+    "status": "미제작"
+  },
+  {
+    "id": "414-augment-flying-thorn-blade",
+    "name": "보복 포화 · 보복 칼날",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (thornCloak)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/93-moon-blade-crescent.png",
+      "effects/119-deflect-impact-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/93-moon-blade-crescent.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보복 포화 발동에 사용할 보복 칼날 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 십자 선으로 보이는 비행 칼날에 고유 실루엣을 줍니다. 비행 호와 착지점은 게임에서 표시합니다.",
+    "frames_description": [
+      "정지 1프레임. 머리가 오른쪽을 향하는 은청색 투척 칼날 한 자루, 등에는 바깥쪽 톱니 두 개와 진한 자주 그림자"
+    ],
+    "prompt": "prompts/414-augment-flying-thorn-blade.txt",
+    "reference": "references/414-augment-flying-thorn-blade.png",
+    "status": "미제작"
+  },
+  {
+    "id": "415-augment-parry-return-rebound",
+    "name": "되갚음 / 방벽 반사판 · 반사 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (parryPayback barrierReflector)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/119-deflect-impact-animation.png",
+      "skills/parry-stance.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/parry-stance.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "되갚음 · 방벽 반사판 발동에 사용할 반사 충격 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 반사 피해가 범위 원이나 일반 피격만으로 보이는 발동에 공통으로 쓸 역반사 섬광입니다.",
+    "frames_description": [
+      "정면에 낮은 방패 반사점",
+      "반사점이 밝아지며 굽은 은빛 쐐기 두 개가 튐",
+      "쐐기가 납작하게 바깥쪽으로 벌어짐",
+      "작은 은색 조각으로 소멸"
+    ],
+    "prompt": "prompts/415-augment-parry-return-rebound.txt",
+    "reference": "references/415-augment-parry-return-rebound.png",
+    "status": "미제작"
+  },
+  {
+    "id": "416-augment-flash-iaido-followup",
+    "name": "섬광 일섬 · 지연 일섬",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 280,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "source_request_size": [
+      1536,
+      384
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (flashSlash)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png",
+      "skills/iaido.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/iaido.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "섬광 일섬 발동에 사용할 지연 일섬 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 지연 뒤 추가 피해가 수치로만 보이는 순간에 들어갈 짧은 검광입니다.",
+    "frames_description": [
+      "왼쪽에 아주 가는 흰 검집 섬광",
+      "오른쪽까지 날카로운 단일 검날 자국이 단번에 그어짐",
+      "끝부터 청록 빛조각으로 끊어짐",
+      "유리 조각처럼 밝은 점 몇 개만 남음"
+    ],
+    "prompt": "prompts/416-augment-flash-iaido-followup.txt",
+    "reference": "references/416-augment-flash-iaido-followup.png",
+    "status": "미제작"
+  },
+  {
+    "id": "417-augment-needle-special-tip",
+    "name": "러시안 바늘비 / 박힌 바늘 · 강화·박힘 바늘",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      24
+    ],
+    "source_request_size": [
+      384,
+      384
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (russianNeedles embeddedNeedles)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/304-needle-downpour-pixel-redraw.png",
+      "skills/needle-rain.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/304-needle-downpour-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/needle-rain.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "러시안 바늘비 · 박힌 바늘 발동에 사용할 강화·박힘 바늘 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 강화 침이 일반 바늘과 구분되지 않고 박힌 바늘도 보이지 않습니다. 비행과 고정에서 같은 바늘 소재를 재사용할 수 있습니다.",
+    "frames_description": [
+      "정지 1프레임. 오른쪽을 향하는 굵은 백은색 바늘 하나, 뒤쪽에 자주색 감김 고리와 얇은 적색 띠"
+    ],
+    "prompt": "prompts/417-augment-needle-special-tip.txt",
+    "reference": "references/417-augment-needle-special-tip.png",
+    "status": "미제작"
+  },
+  {
+    "id": "418-augment-wall-impact-debris",
+    "name": "벽면 충격 · 벽 충돌 파편",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      128,
+      80
+    ],
+    "source_request_size": [
+      1024,
+      640
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (wallPinStun)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/08-gatekeeper-crack.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/08-gatekeeper-crack.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "벽면 충격 발동에 사용할 벽 충돌 파편 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 벽면 충돌 피해에 별도 이펙트가 없어 기절 타격점을 읽을 수 없습니다.",
+    "frames_description": [
+      "왼쪽 벽면에 작은 황백색 충돌점",
+      "충돌점에서 오른쪽으로 거친 벽 부스러기 분출",
+      "가장 큰 조각이 오른쪽 중간에서 가라앉음",
+      "바닥 높이에 잔자갈과 먼지만 남음"
+    ],
+    "prompt": "prompts/418-augment-wall-impact-debris.txt",
+    "reference": "references/418-augment-wall-impact-debris.png",
+    "status": "미제작"
+  },
+  {
+    "id": "419-augment-mountain-fissure-trail",
+    "name": "산을 쪼개는 자 / 대지 가르기 발도 · 지면 균열 경로",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "source_request_size": [
+      1536,
+      512
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (mountainSplitter earthSplitIaido)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/08-gatekeeper-crack.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/08-gatekeeper-crack.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "산을 쪼개는 자 · 대지 가르기 발도 발동에 사용할 지면 균열 경로 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 이동 경로 지면 파열을 공중 초승달 검기나 범용 선과 구분합니다.",
+    "frames_description": [
+      "왼쪽에서 시작한 어두운 균열이 지면을 엶",
+      "오른쪽으로 사선 균열이 자라며 황토 암편이 올라옴",
+      "균열 양옆에 낮은 먼지와 조각이 쌓임",
+      "먼지가 가라앉고 어두운 균열이 옅게 남음"
+    ],
+    "prompt": "prompts/419-augment-mountain-fissure-trail.txt",
+    "reference": "references/419-augment-mountain-fissure-trail.png",
+    "status": "미제작"
+  },
+  {
+    "id": "420-augment-binding-thread-strip",
+    "name": "실 꿰기 · 적을 꿰는 실",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 440,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      256
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (threadBind)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "skills/needle-rain.png",
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/needle-rain.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "실 꿰기 발동에 사용할 적을 꿰는 실 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 서버에 잡힌 대상 사이 연결이 화면에 보이지 않습니다. 연결 길이에 맞춰 가로로 늘릴 얇은 실이 필요합니다.",
+    "frames_description": [
+      "왼쪽과 오른쪽에 닿는 팽팽한 연보라 실 2가닥",
+      "밝은 실 마디가 가로 1/3을 지남",
+      "마디가 가로 2/3을 지나며 아래 실이 살짝 교차",
+      "오른쪽으로 마디가 빠져 초기 실로 연결됨"
+    ],
+    "prompt": "prompts/420-augment-binding-thread-strip.txt",
+    "reference": "references/420-augment-binding-thread-strip.png",
+    "status": "미제작"
+  },
+  {
+    "id": "421-augment-mirror-shard-guard",
+    "name": "거울 방패 / 오목 거울 · 회전 거울 조각",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (mirrorGuard concaveMirror)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "skills/mirror-shield.png",
+      "effects/92-shield-satellite.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/mirror-shield.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/92-shield-satellite.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "거울 방패 · 오목 거울 발동에 사용할 회전 거울 조각 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 반사 충전을 큰 범위 원이나 반사 순간에 의존하지 않고 조각의 개수로 표시할 소재입니다.",
+    "frames_description": [
+      "정지 1프레임. 한쪽 모서리가 굽은 은청색 타원 거울 조각 하나, 바깥쪽은 진한 금속 테두리, 안쪽은 뾰족한 흰 반사면"
+    ],
+    "prompt": "prompts/421-augment-mirror-shard-guard.txt",
+    "reference": "references/421-augment-mirror-shard-guard.png",
+    "status": "미제작"
+  },
+  {
+    "id": "422-augment-time-stop-freeze",
+    "name": "시간 정지 · 정지 발동 파문",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (timeStop)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "skills/time-shell.png",
+      "skills/time-garden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-shell.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시간 정지 발동에 사용할 정지 발동 파문 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 멈춘 적과 투사체 외에 시전 순간을 알아볼 전용 이펙트가 필요합니다.",
+    "frames_description": [
+      "시전자 바깥에 청백색 시곗바늘 잔상이 한 번 모임",
+      "테두리에서 떨어진 각진 조각이 바깥으로 순식간에 밀림",
+      "조각은 움직이지 않고 하얀 면이 얇게 빛남",
+      "외곽 조각이 짧은 점으로 뚝 끊기며 사라짐"
+    ],
+    "prompt": "prompts/422-augment-time-stop-freeze.txt",
+    "reference": "references/422-augment-time-stop-freeze.png",
+    "status": "미제작"
+  },
+  {
+    "id": "423-augment-dragon-breath-cone",
+    "name": "드래곤 브레스 · 브레스 불꽃",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 440,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (dragonBreath)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/09-local-flame.png",
+      "effects/115-forge-flame-line-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/09-local-flame.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/115-forge-flame-line-animation.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "드래곤 브레스 발동에 사용할 브레스 불꽃 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 발동 방향과 불길의 질감이 드러나는 전용 화염층입니다. 넓은 부채꼴 판정은 게임에서 별도로 표시합니다.",
+    "frames_description": [
+      "왼쪽 한 점에서 오른쪽으로 세 갈래 주황 불길",
+      "흰 중심이 앞쪽으로 이동하고 끝이 넓어짐",
+      "짙은 적색 불꽃 끝이 갈라져 작은 불씨로 떨어짐",
+      "주 흐름은 유지하고 불씨가 짧아져 처음과 연결됨"
+    ],
+    "prompt": "prompts/423-augment-dragon-breath-cone.txt",
+    "reference": "references/423-augment-dragon-breath-cone.png",
+    "status": "미제작"
+  },
+  {
+    "id": "424-augment-self-destruct-burst",
+    "name": "자폭 버튼 · 광역 자폭",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (selfDestruct)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "effects/05-bomb-explosion.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/05-bomb-explosion.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "자폭 버튼 발동에 사용할 광역 자폭 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 작은 보라 원만으로 표시되는 광역 자폭에 화면 크기로 확대해도 읽히는 전용 그림이 필요합니다.",
+    "frames_description": [
+      "중심을 향해 가라앉는 붉은 파편 덩어리",
+      "중심이 거의 흰 빛으로 한 번 크게 터짐",
+      "굵은 적주황 잔해와 낮은 연기 덩어리가 벌어짐",
+      "넓게 흩어진 어두운 잿불 조각이 사라짐"
+    ],
+    "prompt": "prompts/424-augment-self-destruct-burst.txt",
+    "reference": "references/424-augment-self-destruct-burst.png",
+    "status": "미제작"
+  },
+  {
+    "id": "425-augment-soul-bond-tether",
+    "name": "영혼 결속 · 결속 연결",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      20
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 520,
+    "sheet_size": [
+      128,
+      40
+    ],
+    "source_request_size": [
+      1024,
+      320
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (soulBond)",
+      "docs/EFFECT_ART_AUDIT.md"
+    ],
+    "art_references": [
+      "skills/blood-pact.png",
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/blood-pact.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "영혼 결속 발동에 사용할 결속 연결 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reason": "증강 이펙트 보강 · 결속된 대상을 화면에서 구분할 지속 연결 소재입니다. 대상 사이 거리만큼 가로로 늘립니다.",
+    "frames_description": [
+      "흰보라 두 가닥이 서로 교차하는 얇은 영혼 실",
+      "왼쪽의 작은 빛 덩어리가 중앙 쪽으로 이동",
+      "빛이 오른쪽으로 이동하며 교차점이 따라감",
+      "빛이 오른쪽에서 빠져나가 시작 자세로 연결됨"
+    ],
+    "prompt": "prompts/425-augment-soul-bond-tether.txt",
+    "reference": "references/425-augment-soul-bond-tether.png",
+    "status": "미제작"
+  },
+  {
+    "id": "426-augment-pacifist-counter-impact",
+    "name": "무결의 역습 · 대상 타격 섬광",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "sources": [
+      "frontend/src/gameRules.js (pacifistCounter)",
+      "backend/src/game/skillEngine.js (pacifistCounter)"
+    ],
+    "art_references": [
+      "effects/119-deflect-impact-animation.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "기존 픽셀 소재 · 실루엣 참고",
+        "role": "style"
+      },
+      {
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "label": "기존 픽셀 소재 · 재질 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "움직이며 일정 시간 공격을 피한 뒤 화면 안의 적 각각에게 적용되는 타격입니다. 피해를 입는 적마다 타격 그림을 작게 배치합니다.",
+    "reason": "증강 이펙트 보강 · 화면 안 여러 대상이 동시에 피해를 받는 순간을 각 대상의 타격 섬광으로 보여 줍니다.",
+    "frames_description": [
+      "중심을 비스듬히 스치는 황금색 빛 두 갈래",
+      "두 빛이 만나 작고 선명한 흰 섬광",
+      "짧은 금빛 조각이 바깥으로 갈라짐",
+      "남은 조각 두세 개가 꺼짐"
+    ],
+    "prompt": "prompts/426-augment-pacifist-counter-impact.txt",
+    "reference": "references/426-augment-pacifist-counter-impact.png",
+    "status": "미제작"
   }
 ]
