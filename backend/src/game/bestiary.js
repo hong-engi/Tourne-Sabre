@@ -1471,9 +1471,17 @@ const AI={
     e.blade=e.blade||{r:70,dir:1,speed:T.spinSlow};
     if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
     if (!e.phaseUntil) phase(e,'slow',T.slowMs*rest,now);
-    if (e.phase==='dashWindup'&&now>=e.phaseUntil) {
-      e.saintDashHits=new Set();
-      phase(e,'dash',e.saintDashLeft/T.dashSpeed*1000,now);
+    if (e.phase==='dashWindup') {
+      if (now>=e.phaseUntil) {
+        e.saintDashHits=new Set();
+        phase(e,'dash',e.saintDashLeft/T.dashSpeed*1000,now);
+      } else if (now<e.phaseUntil-T.dashWindup*.3) {
+        aimAt(e,c);
+        e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
+        e.saintDashLeft=c.dist+T.dashThrough;
+        const warning=A.hazards.find(h=>h.sourceId===e.id&&h.rushPhase==='dashWindup');
+        if(warning)Object.assign(warning,{x:e.x,y:e.y,angle:e.facing,length:e.saintDashLeft});
+      }
     }
     if (e.phase==='dash') {
       if (e.saintDashLeft<=0) phase(e,'recover',1000*rest,now);

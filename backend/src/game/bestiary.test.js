@@ -628,15 +628,25 @@ test('swordsaint telegraphs one pass-through dash that damages and knocks back o
     assert.equal(e.phase,'dashWindup');
     const warning=a.hazards.find(h=>h.sourceId===e.id&&h.arrow&&h.telegraph);
     assert.ok(warning.length>e.x+200,'the warning extends past the player');
-    if(dodge)p.y=180;
+    const initialAngle=warning.angle,initialLength=warning.length;
+    p.x=-100;p.y=100;
+    a.step([p],1320);
+    assert.notEqual(warning.angle,initialAngle,'the warning tracks during the first 70%');
+    assert.ok(warning.length>initialLength,'the warning also tracks target distance');
+    const lockedAngle=warning.angle,lockedLength=warning.length;
+    if(dodge)p.y=360;
+    a.step([p],1360);
+    assert.equal(warning.angle,lockedAngle,'the warning stops tracking during the final 30%');
+    assert.equal(warning.length,lockedLength);
     const hits=[],knocks=[];
-    for(let t=1090;t<=2370;t+=40){
+    for(let t=1400;t<=2410;t+=40){
       hits.push(...a.step([p],t).filter(d=>d.source==='swordsaint:dash'));
       knocks.push(...a.playerCorrections.filter(c=>c.src===`${e.id}:dash`));
       if(e.phase==='recover')break;
     }
     assert.equal(e.phase,'recover');
-    assert.ok(e.x<-200&&Math.abs(e.y)<1,'the boss follows the warned direction past the aim point');
+    assert.ok(Math.hypot(e.x-warning.x-Math.cos(lockedAngle)*lockedLength,e.y-warning.y-Math.sin(lockedAngle)*lockedLength)<1,
+      'the boss follows the locked warning to its endpoint');
     assert.equal(hits.length,dodge?0:1);
     assert.equal(knocks.length,dodge?0:1);
     if(!dodge){
