@@ -3570,7 +3570,7 @@ function drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,pl
     fx.contactY=(target?.y??fx.y)+(contact?.y??0);
   }
   const age=elapsed/BLADE_CONTACT_MS;
-  const scale=hurt&&foreground ? .7 : fx.superCrit?1.4:fx.crit?1.2:1;
+  const scale=hurt ? (foreground ? .7 : 1)/1.3 : fx.superCrit?1.4:fx.crit?1.2:1;
   ctx.save();
   ctx.translate(width/2+fx.contactX-camera.x,height/2+fx.contactY-camera.y);
   if(contact)ctx.rotate(contact.angle);
