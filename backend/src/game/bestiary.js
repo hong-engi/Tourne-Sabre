@@ -731,7 +731,7 @@ const AI={
         if (circleTouchesBox(e.x,e.y,e.r,playerHurtbox(p.x,p.y,p.r||25))&&A.tryHit(id,e.id,c.now)) {
           e.hitIds.push(id);
           A.pendingPillarDamage=A.pendingPillarDamage||[];
-          A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar'});
+          A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar',knockback:A.attackKnockback(e.slideVx,e.slideVy)});
         }
       }
     } else {

@@ -9,6 +9,7 @@ const {bossArenaProfile}=require('./bossArenas');
 const {orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword}=require('../../../frontend/src/enemyWeaponGeometry');
 const {preparePlayerAttackWeapon,playerWeaponTouches,playerWeaponContact}=require('../../../frontend/src/playerWeaponGeometry');
 const GLOBAL_IFRAMES=900,SOURCE_IFRAMES=1500;
+const ATTACK_KNOCKBACK=260;
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
 const REHIT_MS=900;
 // Sword poses carry the server time of the enemies on the player's screen
@@ -648,7 +649,8 @@ class EnemyArena {
           }
           continue;
         }
-        h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`,aoe:!weapon&&h.kind==='circle'&&h.until-h.armAt<=AOE_BURST_MS?{x:h.x,y:h.y,r:h.r}:undefined});
+        h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`,aoe:!weapon&&h.kind==='circle'&&h.until-h.armAt<=AOE_BURST_MS?{x:h.x,y:h.y,r:h.r}:undefined,
+          knockback:this.attackKnockback(p.x-h.x,p.y-h.y)});
         this.markRevenge(id,h.sourceId,now);
         this.riftWarpPlayer(h,p,id);
         if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
@@ -1173,7 +1175,8 @@ class EnemyArena {
     for (const p of players) {
       const id=String(p._id);
       if (circleTouchesBox(e.x,e.y,BOMB_RADIUS,playerHurtbox(p.x,p.y,p.r||25))&&this.tryHit(id,e.id,now)) {
-        damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:BOMB_RADIUS}});
+        damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:BOMB_RADIUS},
+          knockback:this.attackKnockback(p.x-e.x,p.y-e.y)});
         this.markRevenge(id,e.id,now);
       }
     }
@@ -1204,6 +1207,10 @@ class EnemyArena {
   }
   // Exhausted enemies hit softer.
   outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1));}
+  attackKnockback(dx,dy,force=ATTACK_KNOCKBACK) {
+    const length=Math.hypot(dx,dy);
+    if (length>0) return {dvx:dx/length*force,dvy:dy/length*force};
+  }
   burn(e,by,damage,now,duration=3000,fromStatus=false) {
     if (e.burnUntil>now&&now>=(e.igniteBurstAt||0)) {
       const caster=by&&this.playerInfo.get(by);
@@ -1862,8 +1869,8 @@ class EnemyArena {
           const box=playerHurtbox(target.x,target.y,target.r||25);
           if(firstCircleBoxHit(saintDash.x,saintDash.y,e.x,e.y,e.r,box)===null)continue;
           e.saintDashHits.add(id);
-          damage.push({id,amount:this.outgoing(e,tuning.dashDamage*(e.power||1),now),source:'swordsaint:dash'});
-          this.playerCorrections.push({id,src:`${e.id}:dash`,dx:0,dy:0,dvx:e.aimX*tuning.dashKnockback,dvy:e.aimY*tuning.dashKnockback});
+          damage.push({id,amount:this.outgoing(e,tuning.dashDamage*(e.power||1),now),source:'swordsaint:dash',
+            knockback:{src:`${e.id}:dash`,dvx:e.aimX*tuning.dashKnockback,dvy:e.aimY*tuning.dashKnockback}});
           this.markRevenge(id,e.id,now);
         }
       }
@@ -1929,11 +1936,20 @@ class EnemyArena {
           continue;
         }
         if(!this.tryHit(id,e.id,now))continue;
-        damage.push({id,amount:this.outgoing(e,amount,now),source:`${e.type}:blade`});
+        damage.push({id,amount:this.outgoing(e,amount,now),source:`${e.type}:blade`,
+          knockback:this.attackKnockback(playerPose.x-seen.x,playerPose.y-seen.y)});
         this.markRevenge(id,e.id,now);
       }
     }
-    return this.shapeIncoming(players,damage,now);
+    const incoming=this.shapeIncoming(players,damage,now);
+    for (const hit of incoming) {
+      if (!hit.knockback||!(hit.amount>0)) continue;
+      const p=players.find(p=>String(p._id)===hit.id);
+      if (!p||p.skillState?.ghost||p.invulnerableUntil>now||p.stealthUntil>now) continue;
+      if (p.shieldUntil>now&&p.shield>0&&modifiers(p.augments).own.hardShell) continue;
+      this.playerCorrections.push({id:hit.id,dx:0,dy:0,...hit.knockback});
+    }
+    return incoming;
   }
   stepProjectiles(players,now,dt) {
     const damage=[];
@@ -2085,7 +2101,8 @@ class EnemyArena {
           if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
           const hitKey=s.kind==='sickle'&&s.returning?`${s.sourceId}:return`:s.kind==='wheel'?`${s.sourceId}:wheel:${s.rollsLeft||0}`:s.sourceId;
           if (this.tryHit(id,hitKey,now,s.kind==='sickle'&&s.returning)) {
-            damage.push({id,amount:s.damage,source:s.sourceType||'shot'});
+            damage.push({id,amount:s.damage,source:s.sourceType||'shot',
+              knockback:this.attackKnockback(s.vx,s.vy)||this.attackKnockback(p.x-s.x,p.y-s.y)});
             this.markRevenge(id,s.sourceId,now);
             if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now,'sickler:bleed');
             // A wheel slows the player: the client multiplies movement by slowFactor while slowUntil is in the future.
