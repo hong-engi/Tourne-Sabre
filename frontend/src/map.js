@@ -121,9 +121,8 @@ export function shotAt(shot,time){
 class MapState {
   constructor(){
     this.itemList=[];this.itemById=new Map();this.orbs=[];this.orbsAt=0;this.pendingOrbs=new Set();this.pendingOrbAwards=[];this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
-    this.syncPending=false;this.attackPending=false;this.nextSync=0;this.nextAttack=0;this.lastSyncAt=-Infinity;this.urgentSync=false;
+    this.attackPending=false;this.nextSync=0;this.nextAttack=0;this.lastSyncAt=-Infinity;this.urgentSync=false;
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
-    this.enemyPending=false;this.nextEnemy=0;this.nextItems=0;
     this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.socket=null;this.activePlayer=null;this.clockOffset=0;
   }
@@ -131,9 +130,9 @@ class MapState {
     return Date.now()+(this.clockOffset||0);
   }
   reset(){
-    this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.orbsAt=0;this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();this.nextEnemy=0;this.nextItems=0;
+    this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.orbsAt=0;this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();
     this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
-    this.attackPending=false;this.syncPending=false;this.enemyPending=false;
+    this.attackPending=false;
   }
   setActivePlayer(player){
     this.activePlayer=player||null;
@@ -309,52 +308,35 @@ class MapState {
     if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
   async addPlayer(player){
-    if(this.hasLiveSocket()){
-      const res=await this.emitWithAck('player:join',compactPlayerJoin(player));
-      if(!res||!res.ok)throw new Error((res&&res.error)||'Failed to join arena');
-      if(Number.isFinite(res.serverTime))this.clockOffset=res.serverTime-Date.now();
-      this.playerList=res.players||[];
-      if(Array.isArray(res.items))this.applyItemList(res.items);
-      if(res.player)this.applyRecord(player,res.player);
-      return;
-    }
-    const {data:row}=await api.post('/player/add',compactPlayerJoin(player));
-    if (row) this.applyRecord(player,row);
-    if(!this.itemList.length)this.applyItemList((await api.get('/item')).data);
+    const res=await this.emitWithAck('player:join',compactPlayerJoin(player));
+    if(!res||!res.ok)throw new Error((res&&res.error)||'Local game worker is not ready');
+    if(Number.isFinite(res.serverTime))this.clockOffset=res.serverTime-Date.now();
+    this.playerList=res.players||[];
+    if(Array.isArray(res.items))this.applyItemList(res.items);
+    if(res.player)this.applyRecord(player,res.player);
   }
   async chooseAugment(player,augment){
-    if(this.hasLiveSocket()){
-      const res=await this.emitWithAck('augment:choose',{id:player.id,augment,player:compactPlayerSync(player)});
-      if(!res||!res.ok)throw new Error((res&&res.error)||'Augment failed');
-      if(res.row)this.applyRecord(player,res.row);
-      return res.row;
-    }
-    await api.post('/player/update',compactPlayerSync(player));
-    const row=(await api.post('/augment',{id:player.id,augment})).data;
-    this.applyRecord(player,row);return row;
+    const res=await this.emitWithAck('augment:choose',{id:player.id,augment,player:compactPlayerSync(player)});
+    if(!res||!res.ok)throw new Error((res&&res.error)||'Augment failed');
+    if(res.row)this.applyRecord(player,res.row);
+    return res.row;
   }
   async finishTutorial(player){
-    if(this.hasLiveSocket()){
-      const res=await this.emitWithAck('tutorial:finish',{id:player.id});
-      if(!res?.ok)throw new Error(res?.error||'Tutorial could not be completed');
-      this.applyRecord(player,res.row);
-      return;
-    }
-    const {data:row}=await api.post(`/player/${player.id}/tutorial/finish`);
-    this.applyRecord(player,row);
+    const res=await this.emitWithAck('tutorial:finish',{id:player.id});
+    if(!res?.ok)throw new Error(res?.error||'Tutorial could not be completed');
+    this.applyRecord(player,res.row);
   }
   async castSpell(player,spell){
-    if(this.hasLiveSocket()){
-      const res=await this.emitWithAck('player:spell',{id:player.id,spell});
-      if(!res||!res.ok)throw new Error((res&&res.error)||'Spell failed');
-      if(res.row)this.applyRecord(player,res.row);
-      return res.row;
-    }
-    const row=(await api.post(`/player/${player.id}/spell`,{spell})).data;
-    if(row)this.applyRecord(player,row);return row;
+    const res=await this.emitWithAck('player:spell',{id:player.id,spell});
+    if(!res||!res.ok)throw new Error((res&&res.error)||'Spell failed');
+    if(res.row)this.applyRecord(player,res.row);
+    return res.row;
   }
   async debugBoss(player,boss){
-    return (await api.post(`/player/${player.id}/debug/boss`,{boss})).data;
+    const res=await this.emitWithAck('boss:debug',{id:player.id,boss});
+    if(!res||!res.ok)throw new Error((res&&res.error)||'Boss jump failed');
+    if(res.row)this.applyRecord(player,res.row);
+    return res;
   }
   reportClientError(player,info){
     api.post('/client-error',{player:player&&player.id,...info}).catch(()=>{});
@@ -363,14 +345,10 @@ class MapState {
     return (await api.post(`/player/${player.id}/memo`,screenshot?{text,ctx,screenshot}:{text,ctx})).data;
   }
   async rerollAugment(player,index){
-    if(this.hasLiveSocket()){
-      const res=await this.emitWithAck('augment:reroll',{id:player.id,index});
-      if(!res||!res.ok)throw new Error((res&&res.error)||'Reroll failed');
-      if(res.row)this.applyRecord(player,res.row);
-      return res.row;
-    }
-    const row=(await api.post('/augment/reroll',{id:player.id,index})).data;
-    this.applyRecord(player,row);return row;
+    const res=await this.emitWithAck('augment:reroll',{id:player.id,index});
+    if(!res||!res.ok)throw new Error((res&&res.error)||'Reroll failed');
+    if(res.row)this.applyRecord(player,res.row);
+    return res.row;
   }
   // Server time of the enemies drawn right now; the server checks enemy
   // blades against this player where they were on screen.
@@ -380,84 +358,48 @@ class MapState {
   }
   sync(player,now){
     this.activePlayer=player;
-    // Fast path: stream player state over WebSocket; arena/player/item updates
-    // are pushed directly by the server with zero HTTP polling.
-    if(this.hasLiveSocket()){
-      // A predicted contact or a sharp turn goes out at once instead of
-      // waiting for the next 50ms slot (at most once per ~frame).
-      if(now>=this.nextSync||(this.urgentSync&&now-this.lastSyncAt>=16)){
-        const transport=this.urgentSync?this.socket:(this.socket.volatile||this.socket);
-        this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
-        transport.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp(now)});
-      }
-      return;
+    if(!this.hasLiveSocket())return;
+    // A contact or a sharp turn can affect combat before the next regular sync.
+    if(now>=this.nextSync||(this.urgentSync&&now-this.lastSyncAt>=16)){
+      const transport=this.urgentSync?this.socket:(this.socket.volatile||this.socket);
+      this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
+      transport.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp(now)});
     }
-    // Fallback HTTP polling if WebSocket is unavailable.
-    if(!this.enemyPending&&now>=this.nextEnemy){
-      this.nextEnemy=now+50;this.enemyPending=true;
-      api.get('/enemy',{params:{id:player.id}}).then(r=>{
-        if(this.activePlayer===player&&!this.hasLiveSocket())this.applyArenaState(r.data,performance.now());
-      }).catch(err=>console.warn('Enemy sync:',err.message)).finally(()=>{this.enemyPending=false;});
-    }
-    if(this.syncPending||(now<this.nextSync&&!this.urgentSync))return;
-    this.urgentSync=false;
-    this.nextSync=now+100;this.syncPending=true;
-    Promise.all([
-      api.post('/player/update',{...compactPlayerSync(player),vt:this.viewStamp(now)}).then(r=>r.data||api.get(`/player/${player.id}`).then(g=>g.data)).then(row=>{if(row&&this.activePlayer===player&&!this.hasLiveSocket())this.applyRecord(player,row);}),
-      now>=this.nextItems?(this.nextItems=now+500,api.get('/item').then(r=>{this.applyItemList(r.data);})):Promise.resolve(),
-    ]).catch(err=>console.warn('Arena sync:',err.message)).finally(()=>{this.syncPending=false;});
   }
   requestSync(){
     this.urgentSync=true;
   }
   attackEnemies(player,onResult,now){
-    if(this.attackPending||now<this.nextAttack)return;
+    if(!this.hasLiveSocket()||this.attackPending||now<this.nextAttack)return;
     const poses=(player.swordPoses||[]).splice(0),bursts=(player.skills?.bursts||[]).splice(0);
     const payload={id:player.id,pos:{x:player.pos.x,y:player.pos.y},poses,bursts};
     this.attackPending=true;
-    if(this.hasLiveSocket()){
-      this.nextAttack=now+1000/30;
-      this.emitWithAck('enemy:attack',payload,2500).then(result=>{
-        if(player.hp>0&&result){
-          if(result.record)this.applyRecord(player,result.record);
-          onResult(result);
-        }
-      }).catch(err=>console.warn('Attack sync:',err.message)).finally(()=>{this.attackPending=false;});
-      return;
-    }
-    this.nextAttack=now+180;
-    api.post('/enemy/attack',payload).then(r=>{
-      if(player.hp>0&&r.data){
-        if(r.data.record)this.applyRecord(player,r.data.record);
-        onResult(r.data);
+    this.nextAttack=now+1000/30;
+    this.emitWithAck('enemy:attack',payload,2500).then(result=>{
+      if(player.hp>0&&Array.isArray(result?.hits)){
+        if(result.record)this.applyRecord(player,result.record);
+        onResult(result);
       }
     }).catch(err=>console.warn('Attack sync:',err.message)).finally(()=>{this.attackPending=false;});
   }
   kill(player,reason='kill'){
     if(this.activePlayer===player)this.activePlayer=null;
     this.playerList=this.playerList.filter(p=>p._id!==player.id);
-    if(this.hasLiveSocket()){
-      this.socket.emit('player:kill',{id:player.id,reason});
-      return Promise.resolve();
-    }
-    return api.delete(`/player/${player.id}/kill${reason==='quit'?'?reason=quit':''}`).catch(err=>console.warn(err.message));
+    if(this.socket)this.socket.emit('player:kill',{id:player.id,reason});
+    return Promise.resolve();
   }
   collectOrb(id){
     if(!id)return;
     this.pendingOrbs.add(id);
-    if(this.hasLiveSocket())this.socket.emit('orb:collect',{id});
+    if(this.socket)this.socket.emit('orb:collect',{id});
   }
   ate(item,player){
     this.pendingItems.add(item.id);
     const row=this.itemById.get(item.id);
     if(row)Object.assign(row,{x:item.pos.x,y:item.pos.y,color:item.color,xp:item.xp,r:item.r});
     const payload={id:item.id,pos:item.pos,color:item.color,xp:item.xp,r:item.r,playerId:player.id};
-    if(this.hasLiveSocket()){
-      this.socket.emit('item:ate',payload);
-      this.pendingItems.delete(item.id);
-      return;
-    }
-    api.post('/item/ate',payload).catch(err=>console.warn(err.message)).finally(()=>this.pendingItems.delete(item.id));
+    this.socket?.emit('item:ate',payload);
+    this.pendingItems.delete(item.id);
   }
 }
 export const map=new MapState();

@@ -111,6 +111,7 @@ export default function App() {
   const [tutorialError, setTutorialError] = useState('');
   const [hud, setHud] = useState(null);
   const [connected, setConnected] = useState(false);
+  const [transportError, setTransportError] = useState('');
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [memo, setMemo] = useState(null);
@@ -144,9 +145,10 @@ export default function App() {
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
   }, [autoCast]);
 
-  const onStatus = useCallback((next, online) => {
+  const onStatus = useCallback((next, online, error) => {
     setHud(next);
     setConnected(online);
+    setTransportError(error || '');
   }, []);
   myref.current.appearThis = (result) => {
     setLastRun(result);
@@ -298,6 +300,7 @@ export default function App() {
         Level {lastRun.lv} / {lastRun.xp}XP
         {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
       </p>}
+      {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
       <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
         renderSettings={tutorialAction => <SettingsMenu recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
           easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
@@ -317,6 +320,8 @@ export default function App() {
     </div>{GAME_VERSION && <span className="game-version">v{GAME_VERSION}</span>}</div>}
 
     {!tutorialInPicker && !controlsPaused && !augmentOpen && tutorial}
+
+    {active && transportError && <p className="transport-error" role="alert">로컬 게임 연결 오류: {transportError}</p>}
 
     {active && hud && <div className="hud-menu-buttons">
       <button type="button" className="hud-pause-btn" onClick={openPauseMenu} disabled={pauseDisabled}

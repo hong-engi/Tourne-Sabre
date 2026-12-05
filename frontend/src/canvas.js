@@ -3,17 +3,16 @@ import {Player} from './object';
 import draw, {resetEffects, addEffect} from './mapdraw';
 import {map} from './map';
 import frameUpdate, {LEVEL_UP_MENU_DELAY,holdTutorialMessage,tutorialLessonReady} from './frameUpdater';
-import socketIOClient from 'socket.io-client';
+import {soloTransport} from './soloTransport';
 import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
-import {API_ORIGIN} from './apiConfig';
 import {reloadIfUpdated} from './updates';
 import augmentProgress from './augmentProgress';
 const {offerCount,LEARN_PREFIX,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
-const socket = socketIOClient(API_ORIGIN, {transports: ['websocket']});
+const socket = soloTransport;
 map.attachSocket(socket);
 let player = null;
 let runStartedAt;
@@ -253,7 +252,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       lastAutoCastAt = {};
       clearJoystick();
       map.kill(fallen, quit ? 'quit' : 'kill');
-      onStatus(null, socket.connected);
+      onStatus(null, socket.connected, socket.error);
     };
     const resize = () => {
       lowResolution = lowSpecRef.current;
@@ -298,7 +297,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         tutorialResult: player.tutorialConfirm?.text,
         tutorialComplete: !!player.tutorialComplete,
         tutorialRun: player.tutorial,
-      } : null, socket.connected);
+      } : null, socket.connected, socket.error);
     }, 100);
     // Schedule the next frame first: one exception used to end the loop for good,
     // freezing the arena while the React HUD stayed clickable (seen on phones at the first boss).

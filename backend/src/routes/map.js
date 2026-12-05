@@ -3,9 +3,9 @@ const itemdb = require('../db/itemdb');
 const playerdb = require('../db/playerdb');
 const router = express.Router();
 const { arenaFor, createPveArena, handleAttack, stateForPlayer } = require('../game/runtime');
-const { BOSSES } = require('../game/bestiary');
 const progression = require('../game/progression');
 const { playLog } = require('../game/playLog');
+const { debugBoss } = require('../game/gameplayTransport');
 
 router.get('/enemy', (req, res) => {
   const id = req.query.id;
@@ -70,18 +70,12 @@ const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 router.post('/player/:id/debug/boss', (req, res) => {
   if (process.env.NODE_ENV === 'production') return res.status(403).json({ error: 'Debug console is disabled in production' });
   if (!LOOPBACK.has(req.socket.remoteAddress)) return res.status(403).json({ error: 'Debug console is localhost only' });
-  const p = playerdb.get(req.params.id);
-  if (!p || p.hp <= 0) return res.status(404).json({ error: '플레이 중이 아닙니다' });
-  if (p.mode === 'pvp') return res.status(400).json({ error: 'PvE에서만 쓸 수 있습니다' });
-  if (p.tutorial && !p.tutorialFinished) return res.status(400).json({ error: '튜토리얼이 끝난 뒤 사용할 수 있습니다.' });
-  const order = Math.max(1, Math.floor(Number(req.body && req.body.boss) || 1));
-  const threat = order * 5;
-  const arena = arenaFor(p._id);
-  const bossType = order <= BOSSES.length ? BOSSES[order - 1] : undefined;
-  if (!arena.debugJumpTo(threat, Date.now(), bossType)) return res.status(400).json({ error: 'PvE 방이 아닙니다' });
-  // Earlier bosses' rewards (one gold+ pick each), once.
-  while ((p.bonusAugments || 0) < order - 1) progression.grantBossChoiceSync(p._id);
-  res.json({ ok: true, threat, bonusAugments: p.bonusAugments || 0 });
+  try {
+    res.json(debugBoss(req.params.id, req.body && req.body.boss));
+  } catch (err) {
+    const status = err.message === '플레이 중이 아닙니다' ? 404 : 400;
+    res.status(status).json({ error: err.message });
+  }
 });
 
 router.post('/augment/reroll', (req, res) => {

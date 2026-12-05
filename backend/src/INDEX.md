@@ -7,15 +7,15 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [app.js](app.js) | 288 | Express·Socket.IO 단일 포트 서버 생성과 부팅 진입점 | `createServer` `boot` |
+| [app.js](app.js) | 93 | Express·Socket.IO 단일 포트 서버 생성과 부팅 진입점 | `createServer` `boot` |
 | [db/itemdb.js](db/itemdb.js) | 115 | XP 픽업 아이템 인메모리 저장소와 WebSocket 변경 통지 | `setOnChange` `list` `get` `addSync` `updateSync` `removeSync` `clear` `seed` `getAll` `add` `remove` `update` … |
-| [db/playerdb.js](db/playerdb.js) | 205 | 활성 아레나 플레이어 인메모리 저장소와 레코드 생성 | `get` `list` `listLiving` `addSync` `removeSync` `clear` `applyPhysicsCorrection` `getAll` `add` `remove` `removeAll` `getOne` … |
+| [db/playerdb.js](db/playerdb.js) | 208 | 활성 아레나 플레이어 인메모리 저장소와 레코드 생성 | `get` `list` `listLiving` `addSync` `removeSync` `clear` `applyPhysicsCorrection` `getAll` `add` `remove` `removeAll` `getOne` … |
 | [db/runStore.js](db/runStore.js) | 208 | 종료된 런 저장(MongoDB 또는 메모리)·스코어보드 조회 | `RunStore` `runStore` `fromSummary` `publicRow` `BOARDS` `constructor` `connect` `record` `flush` `clear` |
 | [models/item.js](models/item.js) | 12 | 아이템 Mongoose 스키마 정의 |  |
 | [models/player.js](models/player.js) | 46 | 플레이어 Mongoose 스키마 정의(스탯·증강·스킬 필드) |  |
 | [object.js](object.js) | 236 | 서버용 Player·Pos·Item 객체와 랜덤 ID 생성 | `Player` `Pos` `Item` |
 | [routes/lab.js](routes/lab.js) | 137 | 도감(Lab) API: 몬스터 시뮬·스탯·메모·피드백 라우트 |  |
-| [routes/map.js](routes/map.js) | 170 | PvE 적·공격·주문·플레이어 상태 게임 API 라우트 |  |
+| [routes/map.js](routes/map.js) | 164 | PvE 적·공격·주문·플레이어 상태 게임 API 라우트 |  |
 | [supervisor.js](supervisor.js) | 70 | 백엔드 변경 감시, 아레나가 빌 때만 서버 재시작 | `relevant` `shouldRestart` `fetchPlayers` `supervise` `SHARED` `BACKEND` |
 
 - **테스트**: `object.test.js`, `supervisor.test.js`

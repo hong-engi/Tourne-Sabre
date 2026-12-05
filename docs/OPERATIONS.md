@@ -2,6 +2,8 @@
 
 ## Player statistics (플레이어 통계)
 
+브라우저에서 실행한 솔로 런은 운영 스코어보드와 아래 플레이어 통계에 포함되지 않는다. 운영 통계는 서버에서 실행해 저장한 런을 대상으로 한다.
+
 “통계 뽑아줘”, “플레이어 통계”, “요즘 사람들 몇 판 했어?”, “증강 픽률 보여줘”처럼 실제 플레이 기록을 물으면 `tools/stats/report.js`를 실행한다. 데이터는 production의 MongoDB Atlas `tourne_sabre.runs` 컬렉션이다(한 판 = 문서 하나, `backend/src/db/runStore.js`가 판이 끝날 때 저장).
 
 - 실행: `node tools/stats/report.js` → `output/stats/report-<날짜>.md`. 옵션: `--days 7`(최근 N일), `--board pve|easy|pvp`, `--stdout`, `--out <file>`, `--from-jsonl backend/logs/play/index.jsonl`(DB 없이 로컬 플레이 로그로).

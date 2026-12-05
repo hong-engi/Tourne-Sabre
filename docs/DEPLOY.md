@@ -1,25 +1,23 @@
 # Deployment Guide (Tourne-Sabre)
 
-Tourne-Sabre runs as a single Node.js service (Express API + Socket.IO + static `frontend/build/`) backed by MongoDB.
+Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from one Node.js service. Normal PvE runs in the browser.
 
 ## Architecture
 
 - **Single-port server (`backend/src/app.js`)**:
-  - Listens on `process.env.PORT || 8080` for HTTP (`/map`, `/lab`, `/healthz`), WebSocket (`Socket.IO`), and static assets from `frontend/build/` (when built).
+  - Listens on `process.env.PORT || 8080` for HTTP (`/map`, `/lab`, `/healthz`, `/scores`) and static assets from `frontend/build/` (when built).
   - `/healthz` returns `{ ok: true, dbReady: boolean }`.
   - When `NODE_ENV=production`, `PUT /lab/notes/:type` returns `403` so public visitors cannot overwrite `ENEMY_NOTES.json`.
 - **Automatic client origin (`frontend/src/apiConfig.js`)**:
   - Uses `REACT_APP_API_URL` if set.
   - On local dev/preview ports (`:3000`, `:3001`), connects to `:8080` on the same hostname.
-  - On unified single-port deploys (Render, Fly.io, or `http://localhost:8080`), uses `window.location.origin` for both REST and Socket.IO.
-- **Live State & Transport (`backend/src/db/`, `backend/src/app.js`)**:
-  - Live player and item state runs in server memory (`playerdb`/`itemdb`) with zero per-tick database round-trips; startup seeds 1,000 arena items immediately.
-  - Real-time sync (arena snapshots, player movement, attacks, spells, augments, and incremental item respawns) streams over Socket.IO; REST `/map/*` endpoints remain backed by the same in-memory store as a fallback and for `supervisor.js`.
-  - No external database is required for live gameplay (`MONGODB_URI` is optional/unused for live match state).
+  - On unified single-port deploys (Render, Fly.io, or `http://localhost:8080`), API requests use `window.location.origin`.
+- **Solo runtime (`backend/src/game/soloWorker.js`)**:
+  - `npm start` and `npm run build` bundle the shared PvE runtime as `solo-engine.js`. A browser Worker runs the 50 ms arena loop and holds the player and combat state in memory. Restart the frontend development process after editing the Worker or backend engine modules.
+  - The Socket.IO adapter and legacy `/map` gameplay routes are retained for future multiplayer. Normal server startup leaves them disabled. Lab, client diagnostics, and development playtest memos still use the HTTP API.
 - **Scoreboard & run records (`backend/src/db/runStore.js`)**:
-  - Every finished run (death, leaving, server shutdown) becomes one document in the `runs` collection: board (`pve` / `easy` = 쫄보 / `pvp`), score (= final XP), level, peak threat, duration, kills, bosses, augments, loadout, plus the full play-log summary under `stats` for later statistics.
-  - With `MONGODB_URI` set it is stored in MongoDB and survives redeploys; without it, runs are kept in memory only (local dev). `GET /scores?board=pve&limit=10` serves the lobby board; `/healthz` reports `scoreboard: mongo | mongo-connecting | memory`.
-  - On `SIGTERM` the server ends open runs and waits up to 4s for their writes.
+  - `GET /scores?board=pve&limit=10` serves the saved server-run scores. The browser displays each solo run's result locally. Only server-run records are eligible for the public scoreboard.
+  - With `MONGODB_URI` set, historical scores survive redeploys. `/healthz` reports `scoreboard: mongo | mongo-connecting | memory`.
 
 ## Local Verification
 

@@ -3,6 +3,7 @@ WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+COPY backend/src /app/backend/src
 RUN NODE_OPTIONS=--openssl-legacy-provider npm run build
 
 FROM node:20-slim

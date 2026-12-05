@@ -1,0 +1,189 @@
+const itemdb = require('../db/itemdb');
+const playerdb = require('../db/playerdb');
+const progression = require('./progression');
+const runtime = require('./runtime');
+const { playLog } = require('./playLog');
+const rules = require('../../../frontend/src/gameRules');
+const { BOSSES } = require('./bestiary');
+
+const RECONNECT_GRACE_MS = 8000;
+
+function debugBoss(id, boss) {
+  const p = playerdb.get(id);
+  if (!p || p.hp <= 0) throw new Error('플레이 중이 아닙니다');
+  if (p.mode === 'pvp') throw new Error('PvE에서만 쓸 수 있습니다');
+  if (p.tutorial && !p.tutorialFinished) throw new Error('튜토리얼이 끝난 뒤 사용할 수 있습니다.');
+  const order = Math.max(1, Math.floor(Number(boss) || 1));
+  const threat = order * 5;
+  const arena = runtime.arenaFor(p._id);
+  const bossType = order <= BOSSES.length ? BOSSES[order - 1] : undefined;
+  if (!arena.debugJumpTo(threat, Date.now(), bossType)) throw new Error('PvE 방이 아닙니다');
+  while ((p.bonusAugments || 0) < order - 1) progression.grantBossChoiceSync(p._id);
+  return { ok: true, threat, bonusAugments: p.bonusAugments || 0 };
+}
+
+function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
+  itemdb.setOnChange(row => {
+    if (io.engine.clientsCount > 0) io.emit('items:patch', [row]);
+  });
+
+  const leaving = new Map();
+  const claimed = (pid, except) => [...io.sockets.sockets.values()].some(s => s !== except && s.data && s.data.pid === pid);
+  const keep = pid => {
+    const timer = pid && leaving.get(pid);
+    if (timer) clearTimeout(timer);
+    if (pid) leaving.delete(pid);
+  };
+
+  io.on('connection', socket => {
+    socket.data = { pid: null, missingAt: 0 };
+    socket.emit('items:init', itemdb.list());
+    socket.on('items:sync', ack => {
+      const list = itemdb.list();
+      if (typeof ack === 'function') ack(list);
+      else socket.emit('items:init', list);
+    });
+    socket.on('newplayer', (playerid, ack) => {
+      socket.data.pid = playerid ? String(playerid) : null;
+      keep(socket.data.pid);
+      if (typeof ack === 'function') ack({ known: !!playerdb.get(socket.data.pid) });
+    });
+    socket.on('player:join', (payload, ack) => {
+      try {
+        if (payload && payload.mode === 'pvp') throw new Error('PvP mode is no longer available.');
+        const now = Date.now();
+        const id = payload && String(payload.id ?? payload._id);
+        keep(id);
+        const existing = payload && payload.rejoin ? playerdb.get(id) : null;
+        const record = existing || playerdb.addSync(payload);
+        socket.data.pid = record._id;
+        if (!existing) {
+          runtime.createPveArena(record._id, record.easy);
+          playLog.start(record);
+        } else runtime.arenaFor(record._id);
+        if (record.tutorial && !record.tutorialFinished) progression.ensureOfferSync(record._id);
+        const players = [progression.playerPublic(record, now)];
+        if (typeof ack === 'function') ack({ ok: true, player: progression.playerRecord(record), players, serverTime: now });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    socket.on('mode:switch', (payload, ack) => {
+      if (typeof ack === 'function') ack({ ok: false, error: 'PvP mode is no longer available.' });
+    });
+    socket.on('player:sync', payload => {
+      if (!payload) return;
+      const known = playerdb.get(payload.id ?? payload._id);
+      if (!known) {
+        const now = Date.now();
+        if (now - socket.data.missingAt > 1000) {
+          socket.data.missingAt = now;
+          socket.emit('player:missing');
+        }
+        return;
+      }
+      const beforeOffer = known.augmentOffer;
+      const row = progression.syncSync(payload);
+      if (row && !beforeOffer && row.augmentOffer) socket.emit('player:record', progression.playerRecord(row));
+    });
+    socket.on('enemy:attack', (payload, ack) => {
+      try {
+        const result = runtime.handleAttack(payload, Date.now());
+        if (typeof ack === 'function') ack(result);
+      } catch (err) {
+        if (typeof ack === 'function') ack({ hits: [], xp: 0, error: 'Invalid attack' });
+      }
+    });
+    socket.on('item:ate', payload => {
+      if (!payload) return;
+      const picker = payload.playerId && playerdb.get(payload.playerId);
+      if (progression.isStealthed(picker, Date.now())) return;
+      const row = itemdb.updateSync(payload, { notify: false });
+      socket.broadcast.emit('items:patch', [row]);
+    });
+    socket.on('orb:collect', payload => {
+      const pid = socket.data && socket.data.pid;
+      if (!pid || !payload || !payload.id) return;
+      const p = playerdb.get(pid);
+      if (!p || p.hp <= 0 || progression.isStealthed(p, Date.now())) return;
+      const arena = runtime.arenaFor(pid);
+      const orb = arena.collectOrb(payload.id, pid);
+      if (orb && orb.kind === 'chest') {
+        const opened = arena.openChest(p, Date.now(), orb);
+        if (opened.xp) socket.emit('orb:award', { xp: opened.xp, x: orb.x, y: orb.y });
+      } else if (orb && orb.kind === 'augment') progression.grantBossChoiceSync(pid, orb.count || 1, !!orb.prismatic);
+      else if (orb && orb.golden) {
+        arena.goldenGem(p);
+        playLog.orbXp(pid, orb.xp);
+      } else if (orb && orb.heal) {
+        const heal = Math.round((p.hpmax || 100) * orb.heal * rules.modifiers(p.augments).healScale);
+        progression.applyAttackOutcome(pid, { heal });
+        arena.healEvent(p, heal, Date.now());
+      } else if (orb) playLog.orbXp(pid, orb.xp);
+    });
+    socket.on('player:kill', payload => {
+      const id = payload && (payload.id || payload);
+      if (!id) return;
+      playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');
+      runtime.removePveArena(id);
+      playerdb.removeSync(id);
+      if (socket.data.pid === String(id)) socket.data.pid = null;
+    });
+    socket.on('player:spell', (payload, ack) => {
+      try {
+        const id = payload && payload.id;
+        const spell = payload && payload.spell;
+        const row = progression.castSpellSync(id, spell, runtime.arenaFor(id));
+        playLog.spell(id, spell);
+        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    socket.on('augment:choose', (payload, ack) => {
+      try {
+        if (payload && payload.player) progression.syncSync(payload.player);
+        const row = progression.chooseSync(payload.id, payload.augment);
+        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    socket.on('augment:reroll', (payload, ack) => {
+      try {
+        const row = progression.rerollSync(payload.id, payload.index);
+        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    socket.on('tutorial:finish', (payload, ack) => {
+      try {
+        if (!payload || !socket.data.pid || String(payload.id) !== socket.data.pid) throw new Error('현재 연결된 플레이어의 튜토리얼만 완료할 수 있습니다.');
+        const row = progression.finishTutorialSync(payload && payload.id);
+        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    socket.on('disconnect', () => {
+      const pid = socket.data && socket.data.pid;
+      if (!pid || claimed(pid, socket)) return;
+      keep(pid);
+      const remove = () => {
+        leaving.delete(pid);
+        if (claimed(pid, socket) || !playerdb.get(pid)) return;
+        playLog.end(pid, 'disconnect');
+        runtime.removePveArena(pid);
+        playerdb.removeSync(pid);
+      };
+      if (!(reconnectGraceMs > 0)) return remove();
+      const timer = setTimeout(remove, reconnectGraceMs);
+      if (timer.unref) timer.unref();
+      leaving.set(pid, timer);
+    });
+  });
+  return { detach: () => itemdb.setOnChange(null) };
+}
+
+module.exports = { attachGameplay, debugBoss };
