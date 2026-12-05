@@ -11,6 +11,7 @@ const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
 const {hazardForces}=require('./hazardGeometry');
 const {clampArenaPoint,limitArenaVelocity}=require('./arenaGeometry');
+const {preparePlayerAttackWeapon,playerWeaponContact}=require('./playerWeaponGeometry');
 const {setWorld,applyBookResult}=require('./skillCasts');
 const CRYSTAL_REACH=3;
 // Let the level-up burst (and any nova damage numbers) land before the picker.
@@ -95,7 +96,7 @@ export function tutorialLessonReady(me,now){
   return picks!==5||now>=(me.skills.until.reverse||0);
 }
 
-function updateTutorialActions(me,previousAngle,now){
+function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,now){
   if(!me.tutorialPhase||me.tutorialFinished)return;
   const phase=me.tutorialPhase,picks=me.augments.length;
   if(phase==='intro'){
@@ -110,8 +111,33 @@ function updateTutorialActions(me,previousAngle,now){
   }else if(phase==='move'){
     const marker=me.tutorialMarker;
     if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r){
+      const distance=215,r=24;
+      const offset=marker.y-distance-r>=-worldLimit(me.mode)?-distance:distance;
+      me.tutorialTarget={x:marker.x,y:marker.y+offset,r};
       me.tutorialMarker=null;
-      me.tutorialPhase='basic';
+      me.tutorialPhase='target';
+    }
+  }else if(phase==='target'){
+    const target=me.tutorialTarget;
+    if(target.hitAt!=null){
+      if(now-target.hitAt>=950){
+        me.tutorialTarget=null;
+        me.tutorialResult=null;
+        me.tutorialPhase='basic';
+      }
+      return;
+    }
+    const player={x:me.pos.x,y:me.pos.y,r:me.r};
+    for(const blade of buildSweptBlades(previousBlades,me.blades,previousPosition,me.pos)){
+      if(blade.blade!=='main')continue;
+      const weapon=preparePlayerAttackWeapon(player,blade,blade.blade,{});
+      const contact=playerWeaponContact(weapon,target);
+      if(!contact)continue;
+      const direction=Math.sin(me.sw_angle-previousAngle)<0?0:Math.PI;
+      addEffect('targetHit',{x:target.x,y:target.y,bladeContact:{...contact,angle:-blade.sw_angle+direction}},'',now);
+      target.hitAt=now;
+      me.tutorialResult={text:'표적을 맞혔어요!',at:now};
+      break;
     }
   }else if(picks===1&&me.tutorialCast?.step===1){
     const dropped=me.tutorialFirstKill||map.orbs?.some(orb=>orb.xp>0);
@@ -230,7 +256,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
   const previousAngle=me.sw_angle;
   updateWeapon(me,now,dt,sNow);
-  updateTutorialActions(me,previousAngle,now);
+  updateTutorialActions(me,previousAngle,prevBlades,previousPosition,now);
   holdInBossRing(me,map.bossRing);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   // Every drawn blade pose is sent with the next attack so the server can

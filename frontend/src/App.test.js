@@ -216,6 +216,8 @@ test('first entry teaches scripted picks and completes after the level-five demo
   const tutorial = () => screen.getByRole('region', {name: '게임 튜토리얼'});
   expect(tutorial()).toHaveTextContent('주위를 도는 검이 기본 공격이에요.');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'target'}));
+  expect(tutorial()).toHaveTextContent('표적에 바짝 다가가 보세요. 검이 돌면서 표적을 맞힐 거예요.');
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basic'}));
   expect(tutorial()).toHaveTextContent('회전하는 검이 적을 맞히도록');
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basicKill'}));

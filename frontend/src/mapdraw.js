@@ -3577,7 +3577,7 @@ function feedback(ctx,camera,width,height,time,reduced){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
     }
-    if(fx.bladeContact&&elapsed<BLADE_CONTACT_MS&&(fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0))){
+    if(fx.bladeContact&&elapsed<BLADE_CONTACT_MS&&(fx.type==='targetHit'||fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0))){
       drawBladeContact(ctx,fx,camera,width,height,elapsed,reduced);
     }
     if(fx.type==='kill'&&elapsed<320){
@@ -3732,6 +3732,17 @@ function drawChest(ctx,orb,x,y,time,reduced){
   ctx.restore();
 }
 
+function drawPracticeTarget(ctx,x,y,r,hit){
+  ctx.fillStyle='#402b26';
+  ctx.fillRect(x-5,y+r*.6,10,r*.85);
+  ctx.fillRect(x-r*.65,y+r*1.33,r*1.3,5);
+  const board=hit?'#fff1ca':'#e5d1a3';
+  circle(ctx,x,y,r,board,'#402b26',3);
+  circle(ctx,x,y,r*.74,'#a85042');
+  circle(ctx,x,y,r*.51,board);
+  circle(ctx,x,y,r*.26,'#a85042');
+}
+
 function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
   const {width, height} = size;
   if (!width || !height) return;
@@ -3745,6 +3756,10 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       circle(ctx,x,y,marker.r,'rgba(196, 236, 166, .15)','#c4eca6',2);
       ctx.restore();
       circle(ctx,x,y,4,'#c4eca6');
+    }
+    if(me.tutorialTarget&&deathElapsed===undefined){
+      const {x,y,r,hitAt}=me.tutorialTarget;
+      drawPracticeTarget(ctx,width/2+x-camera.x,height/2+y-camera.y,r,hitAt!=null);
     }
     const sNow=map.serverNow?map.serverNow():Date.now();
     drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow);
