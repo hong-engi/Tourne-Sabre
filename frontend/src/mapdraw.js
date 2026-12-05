@@ -3306,66 +3306,54 @@ function drawPhantomLink(ctx,e,me,size,time,reduced){
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(x,y);ctx.stroke();
   ctx.restore();
 }
-function drawMaskLink(ctx,ax,ay,bx,by,time,reduced,swap=0){
-  const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
-  if(len<8)return;
-  const nx=-dy/len,ny=dx/len,steps=reduced?1:Math.min(20,Math.max(6,Math.ceil(len/24)));
-  const strand=(phase,amp)=>{
-    ctx.beginPath();
-    for(let i=0;i<=steps;i++){
-      const t=i/steps,w=reduced?0:Math.sin(t*len/22-time/140+phase)*amp*Math.sin(t*Math.PI);
-      const px=ax+dx*t+nx*w,py=ay+dy*t+ny*w;
-      if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);
-    }
-    ctx.stroke();
-  };
-  ctx.save();
-  ctx.globalAlpha*=.24+.58*swap;
-  ctx.lineCap='round';ctx.lineJoin='round';
-  const wave=3+4*swap;
-  ctx.lineWidth=1.5+swap;ctx.strokeStyle=swap>0?'#cd87fd':'#b2a2d8';strand(0,wave);
-  if(!reduced){
-    ctx.strokeStyle=swap>0?'#984ce3':'#a187c0';strand(Math.PI,wave);
-    const t0=(time/900)%1;
-    for(const k of [t0,(t0+.5)%1]){
-      const px=ax+dx*k,py=ay+dy*k;
-      ctx.fillStyle='#c8b7e0';ctx.beginPath();ctx.arc(px,py,2,0,TAU);ctx.fill();
-    }
-  }
-  ctx.restore();
-}
 const MASK_SWAP_TRAVEL=.64;
-function drawMaskSwapLink(ctx,ax,ay,bx,by,strength,reduced){
+function traceMaskStrand(ctx,length,steps,time,wave,from=0,to=1){
+  const start=from*steps,end=to*steps;
+  const height=i=>wave*Math.sin(i/steps*length/22-time/140)*Math.sin(i/steps*Math.PI);
+  ctx.beginPath();
+  for(let i=Math.floor(start);i<=Math.ceil(end);i++){
+    const point=Math.max(start,Math.min(end,i)),sample=Math.floor(point);
+    // Interpolate clipped ends on the same segments as the full strand.
+    const y=point===sample?height(sample):height(sample)*(sample+1-point)+height(sample+1)*(point-sample);
+    const x=point/steps*length;
+    if(i<=start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+}
+function drawMaskLink(ctx,ax,ay,bx,by,time,reduced,swap){
   const dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
   if(length<8)return;
-  const progress=1-strength;
+  const steps=reduced?1:Math.min(24,Math.max(6,Math.ceil(length/20)));
+  const wave=reduced?0:3+6*swap;
   ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));
   ctx.lineCap='round';ctx.lineJoin='round';
-  if(reduced){
-    ctx.strokeStyle='#bb65f8';ctx.lineWidth=5;ctx.setLineDash([6,9]);
-    ctx.globalAlpha*=strength*.8;
-    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
-  }else{
-    const head=length*Math.min(1,progress/MASK_SWAP_TRAVEL);
-    const tailRatio=Math.min(1,strength/(1-MASK_SWAP_TRAVEL));
-    const tail=head-Math.min(116,length*.46)*tailRatio;
-    const start=Math.max(0,tail),lift=Math.min(18,length*.15);
-    const offset=x=>lift*Math.sin(Math.PI*x/length);
-    const gradient=ctx.createLinearGradient(tail,0,head,0);
-    gradient.addColorStop(0,'#8d24fc00');
-    gradient.addColorStop(.4,'#b345ff');
-    gradient.addColorStop(.78,'#d67dff');
-    gradient.addColorStop(1,'#f1cbff');
-    const alpha=ctx.globalAlpha*tailRatio;
-    ctx.beginPath();ctx.moveTo(start,offset(start));
-    for(let i=1;i<=10;i++){
-      const x=start+(head-start)*i/10;
-      ctx.lineTo(x,offset(x));
+  const alpha=ctx.globalAlpha;
+  ctx.globalAlpha=alpha*(.24+.42*swap);
+  ctx.lineWidth=1.5+swap;ctx.strokeStyle=swap>0?'#cd87fd':'#b2a2d8';
+  traceMaskStrand(ctx,length,steps,time,wave);
+  ctx.stroke();
+  if(!reduced&&swap===0){
+    ctx.strokeStyle='#a187c0';
+    traceMaskStrand(ctx,length,steps,time,-wave);
+    ctx.stroke();
+  }
+  if(swap>0){
+    if(reduced){
+      ctx.strokeStyle='#bb65f8';ctx.lineWidth=5;
+      ctx.globalAlpha=alpha*swap*.8;ctx.stroke();
+    }else{
+      const head=Math.min(1,(1-swap)/MASK_SWAP_TRAVEL);
+      const fade=Math.min(1,swap/(1-MASK_SWAP_TRAVEL));
+      const tail=head-Math.min(150/length,.54)*fade;
+      const gradient=ctx.createLinearGradient(tail*length,0,head*length,0);
+      gradient.addColorStop(0,'#8d24fc00');
+      gradient.addColorStop(.4,'#b345ff');
+      gradient.addColorStop(.78,'#d67dff');
+      gradient.addColorStop(1,'#f1cbff');
+      traceMaskStrand(ctx,length,steps,time,wave,Math.max(0,tail),head);
+      ctx.strokeStyle=gradient;
+      ctx.globalAlpha=alpha*fade*.36;ctx.lineWidth=24;ctx.stroke();
+      ctx.globalAlpha=alpha*fade;ctx.lineWidth=10;ctx.stroke();
     }
-    ctx.strokeStyle=gradient;
-    ctx.globalAlpha=alpha*.4;ctx.lineWidth=17;ctx.stroke();
-    ctx.globalAlpha=alpha;ctx.lineWidth=7;ctx.stroke();
-    circle(ctx,head,offset(head),5,'#f1cbff');
   }
   ctx.restore();
 }
@@ -3420,12 +3408,9 @@ function drawMaskGroup(ctx,e,x,y,time,reduced){
     if(o.maskLinkId!==e.maskLinkId||!(o.hp>0)||String(o.id)<=String(e.id))continue;
     const ax=0,ay=-e.r*.5,bx=o.x-e.x,by=o.y-e.y-o.r*.5;
     const strength=Math.min(e.maskSwap||0,o.maskSwap||0);
-    drawMaskLink(ctx,ax,ay,bx,by,time,reduced,strength);
-    if(strength>0){
-      // The former core position is occupied by the decoy after the swap.
-      if(e.maskRole==='core')drawMaskSwapLink(ctx,bx,by,ax,ay,strength,reduced);
-      else drawMaskSwapLink(ctx,ax,ay,bx,by,strength,reduced);
-    }
+    // After the swap, the decoy occupies the former core position.
+    if(strength>0&&e.maskRole==='core')drawMaskLink(ctx,bx,by,ax,ay,time,reduced,strength);
+    else drawMaskLink(ctx,ax,ay,bx,by,time,reduced,strength);
   }
   if(!reduced)drawMaskDashTrail(ctx,e,time);
   drawMaskDashArrow(ctx,e);
