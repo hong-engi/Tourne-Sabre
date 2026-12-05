@@ -177,8 +177,8 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
     addEffect('level',me.tutorialSpread,'점화 전염',now);
     holdTutorialMessage(me,'불이 주변 적에게 옮겨붙었어요.','level');
   }else if((phase==='wind'||phase==='carousel')&&me.tutorialCast?.step===picks&&me.tutorialWindStep===picks&&me.tutorialWindSeen?.step!==picks
-    // The four wind blades go out across one reverse turn; let the turn and its last blade play out first.
-    &&(phase!=='wind'||now>=(me.skills.until.reverse||0)+300)){
+    // Wind blades go out across the whole reverse spin (one turn, or every carousel turn); let it and the last blade play out first.
+    &&now>=(me.skills.until.reverse||0)+300){
     me.tutorialWindSeen={step:picks,at:now};
     holdTutorialMessage(me,picks===4?'검이 도는 방향을 따라 검풍이 네 번 뻗어요.':'바퀴마다 검풍이 다시 뻗어요. 증강이 서로 힘을 더해요.',picks===4?'level':phase);
   }
