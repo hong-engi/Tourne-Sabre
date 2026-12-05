@@ -1449,11 +1449,20 @@ class EnemyArena {
     if (allPaused) {
       // Everyone is choosing an augment: freeze the room, including its clock.
       const shift=dt*1000;
-      this.enemies.forEach(e=>{for (const k of ['nextShot','nextHop','invulnUntil','variantUntil','goldModeUntil','swiftWarnUntil','swiftDashUntil',...bestiary.TIME_FIELDS]) if (e[k]) e[k]+=shift;e.vx=0;e.vy=0;e.angularVelocity=0;});
+      // Status timers from the player's skills (burn, bleed, stun, slow, ...) hold along with the enemy's own clock.
+      const enemyTimeFields=new Set(['nextShot','nextHop',...bestiary.TIME_FIELDS]);
+      this.enemies.forEach(e=>{
+        for (const k of Object.keys(e)) if (typeof e[k]==='number'&&e[k]>0&&(enemyTimeFields.has(k)||/(Until|At|Tick)$/.test(k))) e[k]+=shift;
+        e.vx=0;e.vy=0;e.angularVelocity=0;
+      });
       this.projectiles.forEach(s=>{
         for(const k of ['until','returnAt','recallAt','landAt','pauseAt','launchAt','homingAt','homingUntil'])if(s[k])s[k]+=shift;
       });
       this.hazards.forEach(h=>{h.armAt+=shift;h.until+=shift;h.born+=shift;if(h.showAt!=null)h.showAt+=shift;});
+      // Skill zones (wind blades, ember fields, ...) keep their own clocks; hold them too.
+      const shiftZone=z=>{for(const k of Object.keys(z)){const v=z[k];if(typeof v==='number'&&v>0&&(k==='born'||k==='until'||/At$|Until$/.test(k)))z[k]=v+shift;}};
+      this.zones.forEach(shiftZone);
+      (this.renderZones||[]).forEach(shiftZone);
       this.pauseTamedVariants(shift);
       if(this.bossRing){
         this.bossRing.born+=shift;
