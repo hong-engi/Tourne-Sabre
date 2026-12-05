@@ -226,13 +226,14 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(confirmTutorial).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'target'}));
-  expect(tutorial()).toHaveTextContent('표적에 바짝 다가가 보세요. 검이 돌면서 표적을 맞힐 거예요.');
+  expect(tutorial()).toHaveTextContent('초록색 표식에 서서 회전하는 검으로 표적을 맞혀 보세요.');
   act(() => global.mockHudStatus({tutorialPhase: 'target', tutorialConfirm: true, tutorialResult: '표적을 맞혔어요!'}));
   expect(tutorial()).toHaveTextContent('표적을 맞혔어요!');
   fireEvent.click(screen.getByRole('button', {name: '확인'}));
   expect(confirmTutorial).toHaveBeenCalledTimes(2);
   act(() => global.mockHudStatus({tutorialPhase: 'targetPractice'}));
-  expect(tutorial()).toHaveTextContent('이리저리 움직이면서 표적을 맞춰 보세요!');
+  expect(tutorial()).toHaveTextContent('표적을 맞히면 다음 초록색 표식이 나타나요.');
+  expect(tutorial()).toHaveTextContent('처음 자리에서 다섯 번째로 맞혀 보세요.');
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basic'}));
   expect(tutorial()).toHaveTextContent('회전하는 검이 적을 맞히도록');
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basicKill'}));

@@ -123,26 +123,23 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
     }
   }else if(phase==='target'||phase==='targetPractice'){
     if(!me.tutorialTarget){
-      const distance=215,r=24;
-      const offset=me.pos.y-distance-r>=-worldLimit(me.mode)?-distance:distance;
-      me.tutorialTarget={x:me.pos.x,y:me.pos.y+offset,r,hp:5};
+      const distance=215,orbit=100;
+      const limit=worldLimit(me.mode)-orbit-me.r;
+      const offset=me.pos.y-distance>=-limit?-distance:distance;
+      const x=Math.max(-limit,Math.min(limit,me.pos.x));
+      const y=Math.max(-limit,Math.min(limit,me.pos.y+offset));
+      me.tutorialTarget={x,y,r:24,hp:5};
+      me.tutorialMarker={x,y:y-Math.sign(offset)*orbit,r:26};
     }
-    const target=me.tutorialTarget;
-    if(phase==='targetPractice'&&!me.tutorialMarker){
-      const distance=80,r=26;
-      const offset=target.x+distance+r<worldLimit(me.mode)?distance:-distance;
-      me.tutorialMarker={x:target.x+offset,y:target.y,r};
-    }
-    if(!target.hp)return;
+    const target=me.tutorialTarget,marker=me.tutorialMarker;
+    if(!target.hp||Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)>marker.r)return;
     const player={x:me.pos.x,y:me.pos.y,r:me.r};
-    let touching=false;
     for(const blade of buildSweptBlades(previousBlades,me.blades,previousPosition,me.pos)){
       if(blade.blade!=='main')continue;
+      if(Math.hypot((blade.x??player.x)-marker.x,(blade.y??player.y)-marker.y)>marker.r)continue;
       const weapon=preparePlayerAttackWeapon(player,blade,blade.blade,{});
       const contact=playerWeaponContact(weapon,target);
       if(!contact)continue;
-      touching=true;
-      if(target.touching)break;
       const direction=Math.sin(me.sw_angle-previousAngle)<0?0:Math.PI;
       addEffect('targetHit',{x:target.x,y:target.y,bladeContact:{...contact,angle:-blade.sw_angle+direction}},'',now);
       target.hitAt=now;
@@ -152,10 +149,11 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
         addEffect('kill',target,'',now);
         me.tutorialMarker=null;
         holdTutorialMessage(me,'표적을 부쉈어요!','basic');
+      }else{
+        me.tutorialMarker={x:target.x-(marker.y-target.y),y:target.y+(marker.x-target.x),r:marker.r};
       }
       break;
     }
-    target.touching=touching;
   }else if(phase==='thrust'&&me.tutorialCast?.step===1){
     const dropped=me.tutorialFirstKill||map.orbs?.some(orb=>orb.xp>0);
     holdTutorialMessage(me,'찌르기가 발동했어요!',dropped?'pickup':'kill');

@@ -112,7 +112,7 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
   const selectionName = reverseBundle ? '회오리 베기' : igniteBundle ? '점화 전염' : name;
   const demonstrated = !inPicker && cast === picks;
   const moveText = touch
-    ? touchMoveMode === 'follow' ? '화면을 누르면 그쪽으로 이동해요.' : '왼쪽 조이스틱을 끌어 움직이세요.'
+    ? touchMoveMode === 'follow' ? '가고 싶은 방향의 화면을 꾹 눌러 보세요.' : '왼쪽 조이스틱을 원하는 방향으로 밀어 보세요.'
     : '방향키로 이동하세요.';
   const ignite = spellAuto ? '적에게 다가가면 점화가 자동으로 발동해요.'
     : touch ? '오른쪽 주문 버튼을 눌러 점화를 시전하세요.' : 'D 키를 눌러 점화를 시전하세요.';
@@ -130,8 +130,8 @@ export default function ControlsTutorial({step, picks, cast, touch, touchMoveMod
     intro: <>캐릭터 주위를 도는 검이 기본 공격이에요. 검이 닿으면 자동으로 타격해요.</>,
     move: moveText,
     marker: <>초록색 표식으로 이동해 보세요.</>,
-    target: <>표적에 바짝 다가가 보세요. 검이 돌면서 표적을 맞힐 거예요.</>,
-    targetPractice: <>이리저리 움직이면서 표적을 맞춰 보세요!</>,
+    target: <>초록색 표식에 서서 회전하는 검으로 표적을 맞혀 보세요.</>,
+    targetPractice: <>표적을 맞히면 다음 초록색 표식이 나타나요. 표적 주위를 돌며 차례로 맞히고, 처음 자리에서 다섯 번째로 맞혀 보세요.</>,
     basic: <>회전하는 검이 적을 맞히도록 가까이 다가가 보세요.</>,
     basicKill: <>계속 적에게 검을 맞혀 쓰러뜨려 보세요.</>,
     thrust: <>적에게 다가가 보세요. 찌르기가 자동으로 발동해 검을 앞으로 내질러요.</>,

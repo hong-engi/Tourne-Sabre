@@ -127,6 +127,48 @@ test('frameUpdate accepts diagonal analog joystick input and keeps facing normal
   expect(me.pos.y).toBeGreaterThan(0);
 });
 
+test('practice target takes one hit per marker and the fifth hit returns to the first marker', () => {
+  const me = new Player('hero');
+  me.skills = createSkills();
+  me.tutorial = true;
+  me.tutorialPhase = 'target';
+  let now = 1000;
+  const step = () => frameUpdate(me, {}, null, now += 34, 1 / 30);
+  step();
+  const target = me.tutorialTarget;
+  const first = {...me.tutorialMarker};
+  const hitFrom = ({x, y}) => {
+    Object.assign(me.pos, {x, y});
+    me.blades = [];
+    me.sw_angle = Math.atan2(x - target.x, y - target.y);
+    step();
+  };
+
+  hitFrom({x: target.x, y: target.y - (first.y - target.y)});
+  expect(target.hp).toBe(5);
+  hitFrom(first);
+  expect(target.hp).toBe(4);
+  expect(me.tutorialConfirm.nextPhase).toBe('targetPractice');
+  me.tutorialPhase = me.tutorialConfirm.nextPhase;
+  me.tutorialConfirm = null;
+  hitFrom(first);
+  expect(target.hp).toBe(4);
+
+  const visited = [first];
+  for (const hp of [3, 2, 1]) {
+    const marker = me.tutorialMarker;
+    expect(visited).not.toContainEqual(marker);
+    visited.push(marker);
+    hitFrom(marker);
+    expect(target.hp).toBe(hp);
+  }
+  expect(me.tutorialMarker).toEqual(first);
+  hitFrom(first);
+  expect(target.hp).toBe(0);
+  expect(me.tutorialMarker).toBeNull();
+  expect(me.tutorialConfirm.nextPhase).toBe('basic');
+});
+
 test('arenaZoom keeps desktop at 1 and zooms out on phone viewports', () => {
   expect(arenaZoom({width: 1280, height: 720})).toBe(1);
   expect(arenaZoom({width: 844, height: 390})).toBeCloseTo(0.65, 2);

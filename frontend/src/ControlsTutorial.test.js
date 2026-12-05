@@ -24,11 +24,13 @@ test('explains unranked continuation and offers a fresh start', () => {
 });
 
 test.each([
-  ['joystick', '왼쪽 조이스틱을 끌어 움직이세요.'],
-  ['follow', '화면을 누르면 그쪽으로 이동해요.'],
+  ['joystick', '왼쪽 조이스틱을 원하는 방향으로 밀어 보세요.'],
+  ['follow', '가고 싶은 방향의 화면을 꾹 눌러 보세요.'],
 ])('shows the %s touch movement instruction', (touchMoveMode, copy) => {
   render(<ControlsTutorial step="move" picks={1} touch touchMoveMode={touchMoveMode}/>);
-  expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toHaveTextContent(copy);
+  const tutorial = screen.getByRole('region', {name: '게임 튜토리얼'});
+  expect(tutorial).toHaveTextContent(copy);
+  expect(tutorial).not.toHaveTextContent('방향키');
 });
 
 test('the seen flag is stored in a cookie and localStorage', () => {
