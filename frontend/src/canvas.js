@@ -8,7 +8,7 @@ import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {reloadIfUpdated} from './updates';
 import augmentProgress from './augmentProgress';
-const {offerCount,LEARN_PREFIX,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
+const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
@@ -162,6 +162,10 @@ export async function chooseAugment(id) {
     current.augmentMenuAt=pending?now+LEVEL_UP_MENU_DELAY:0;
   }
   setSkillPause(current,current.augmentMenuOpen||current.manualPaused,now);
+  if(guided&&id===LEARN_PREFIX+'thrust'){
+    current.skills.charges=0;
+    current.skills.cooldowns.thrust=(current.skills.pauseAt??now)+SKILLS.find(skill=>skill.id==='thrust').cooldown;
+  }
   addEffect('level',current.pos,String(id).startsWith(LEARN_PREFIX)?'스킬 획득':'증강 획득');
 }
 // JPEG of the game canvas for playtest memos (long side capped at 1600px).
