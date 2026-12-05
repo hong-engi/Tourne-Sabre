@@ -375,7 +375,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           myref.current.appearThis(deathScene.result);
         }
         if (progress === 1) {
-          reloadIfUpdated(deathScene.result);
+          if (process.env.NODE_ENV==='production') reloadIfUpdated(deathScene.result);
           deathScene = null;
           resetEffects();
         }

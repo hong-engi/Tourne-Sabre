@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
-import {reloadOnUpdate} from './updates';
+import {showUpdateBadge} from './updates';
 
 const EnemyLab = lazy(() => import('./EnemyLab'));
 const isLab = new URLSearchParams(window.location.search).has('lab');
@@ -20,4 +20,4 @@ ReactDOM.render(
   document.getElementById('root')
 );
 reportWebVitals();
-if (isLab && process.env.NODE_ENV==='development') reloadOnUpdate();
+if (process.env.NODE_ENV==='development') showUpdateBadge();

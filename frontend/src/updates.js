@@ -1,7 +1,6 @@
-// The dev servers (:3000 via dev.sh, :3001) have live reload turned off, and the production build
-// can be redeployed, while someone is mid-run. Instead of interrupting the run,
-// pick up newer code only when a run ends: reload the page then, keeping the
-// run summary.
+// The production build can be redeployed while someone is mid-run. Instead of
+// interrupting the run, pick up newer code only when a run ends: reload the
+// page then, keeping the run summary.
 const RUN_KEY='tourne-sabre-last-run';
 
 function pageBuildHash() {
@@ -32,13 +31,24 @@ export async function reloadIfUpdated(run,options={}) {
   reload();
   return true;
 }
-// Lab has no run to protect, so in development it picks up new code at once.
-export function reloadOnUpdate({interval=1500,load=fetch,reload=()=>window.location.reload()}={}) {
+// In development nothing reloads on its own: a rebuild (including a Lab
+// coefficient save, which rewrites source) would wipe what is on screen and
+// steal focus. A badge says when newer code is waiting; ⌘R or a click loads it.
+export function showUpdateBadge({interval=1500,load=fetch,doc=document}={}) {
   let busy=false;
   const timer=setInterval(async ()=>{
     if (busy) return;
     busy=true;
-    if (await newerBuildAvailable(document,load)) {clearInterval(timer);reload();}
+    if (await newerBuildAvailable(doc,load)) {
+      clearInterval(timer);
+      const badge=doc.createElement('button');
+      badge.type='button';
+      badge.textContent='새 빌드 있음 · ⌘R';
+      badge.title='클릭하거나 ⌘R로 새로고침';
+      badge.style.cssText='position:fixed;right:12px;bottom:12px;z-index:99999;padding:4px 10px;border:1px solid #f5c542;border-radius:6px;background:rgba(20,20,20,.85);color:#f5c542;font:12px/1.4 sans-serif;cursor:pointer;opacity:.85';
+      badge.addEventListener('click',()=>window.location.reload());
+      doc.body.appendChild(badge);
+    }
     busy=false;
   },interval);
   return ()=>clearInterval(timer);
