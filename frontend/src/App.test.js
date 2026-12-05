@@ -264,7 +264,7 @@ test('first entry teaches scripted picks and completes after the level-five demo
 
   const final = {augments: ['learn_thrust', 'cyclone', 'igniteSpread', 'reverseWindBlade', 'merryGoRound'], lv: 5, xp: xpForLevel(5), tutorialPhase: 'carousel', tutorialCast: 5};
   showRun(final);
-  expect(tutorial()).toHaveTextContent('연속 베기가 이어지는 모습을 확인');
+  expect(tutorial()).toHaveTextContent('적에게 다가가 역회전 베기를 발동시켜 보세요.');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   showRun({...final, tutorialComplete: true});
   expect(screen.getByRole('dialog', {name: '튜토리얼 완료'})).toBeInTheDocument();

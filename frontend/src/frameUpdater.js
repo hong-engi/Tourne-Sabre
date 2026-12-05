@@ -278,7 +278,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(me.tutorialPhase==='basic'){
         if(count)me.tutorialBasicHit=true;
         if(kills&&!me.tutorialFirstKill){
-          me.tutorialResult={text:'적을 쓰러뜨렸어요! 이제 첫 스킬을 배워요.',at:resNow};
+          me.tutorialResult={text:'적을 쓰러뜨렸어요! 소질이 있으신데요?',at:resNow};
           me.augmentMenuAt=resNow+LEVEL_UP_MENU_DELAY;
         }
       }

@@ -110,6 +110,7 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
     : '방향키로 이동하세요.';
   const ignite = spellAuto ? '적에게 다가가면 점화가 자동으로 발동해요.'
     : touch ? '오른쪽 주문 버튼을 눌러 점화를 시전하세요.' : 'D 키를 눌러 점화를 시전하세요.';
+  const reverse = '적에게 다가가 역회전 베기를 발동시켜 보세요.';
   const lessonTitles = ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'];
   const phaseTitles = {
     intro: '회전하는 검', move: '이동하기', basic: '기본 공격', thrust: '찌르기 써 보기',
@@ -128,25 +129,20 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
     kill: <>회전하는 검과 찌르기로 적을 쓰러뜨려 보세요.</>,
     pickup: <>적이 떨어뜨린 경험치 조각에 다가가 주워 보세요.</>,
     level: <>{levelTarget}에 도달할 때까지 경험치 조각을 모아 보세요.</>,
-    reverse: <>적에게 다가가 역회전 베기를 발동시켜 보세요.</>,
-    ignite: <>{ignite} 검에 불이 붙는 모습을 확인하세요.</>,
-    igniteSpread: <>불붙은 검으로 모여 있는 적을 맞혀 보세요. 불이 꺼지면 다시 점화해 보세요.</>,
-    wind: <>적에게 다가가 역회전 베기를 발동시키고, 검풍이 네 방향으로 뻗는 모습을 확인하세요.</>,
-    carousel: <>역회전 베기를 발동시켜 네 방향 검풍 뒤에 연속 베기가 이어지는 모습을 확인하세요.</>,
-  };
-  const practice = [
-    '적에게 다가가 역회전 베기를 발동시키세요.',
+    reverse,
     ignite,
-    '적에게 다가가 역회전 베기를 발동시키고 네 방향으로 뻗는 검풍을 확인하세요.',
-    '적에게 다가가 역회전 베기를 발동시키고 두 증강이 함께 작동하는 모습을 확인하세요.',
-  ];
+    igniteSpread: <>불붙은 검으로 모여 있는 적을 맞혀 보세요. 불이 꺼지면 다시 점화해 보세요.</>,
+    wind: reverse,
+    carousel: reverse,
+  };
+  const practice = [reverse, ignite, reverse, reverse];
   const title = inPicker ? lessonTitles[index] : phaseTitles[step] || (demonstrated ? name + ' 발동' : name + ' 써 보기');
 
   const speechKey = `${step}:${index}`;
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
-    <TutorialSpeech key={speechKey} title={title} revived={revived}
+    <TutorialSpeech key={speechKey} speechKey={speechKey} title={title} revived={revived}
       typing={(inPicker && index < 4) || step === 'intro'} highlight={inPicker && index <= 1}>
       {!inPicker && result && <p>{result}</p>}
       {!inPicker && phaseCopy[step] && (!result || step === 'igniteSpread') && <p>{phaseCopy[step]}</p>}
