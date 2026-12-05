@@ -479,6 +479,7 @@ export function resetEffects() {
   dashAfterimages.clear();
   bossIntro=null;
   seenShieldBreaks.clear();
+  renderEnemyById.clear();
   recentRecoilByTarget.clear();
   recentFlashIds.clear();
 }
@@ -486,7 +487,12 @@ export function addEffect(type, pos, text = '', born = performance.now()) {
   if(type==='heal'&&effects.some(fx=>fx.type==='heal'&&born-fx.born>=0&&born-fx.born<350))return;
   // Rapid XP rewards can cross several levels; keep one level-up burst active.
   if(type==='levelUp')effects=effects.filter(fx=>fx.type!==type||fx.targetId!==pos.id);
-  effects.push({type,...pos,x:pos.x,y:pos.y,targetId:pos.id,nx:pos.nx||0,ny:pos.ny||0,text,born,seed:Math.random()*TAU});
+  const fx={type,...pos,x:pos.x,y:pos.y,targetId:pos.id,nx:pos.nx||0,ny:pos.ny||0,text,born,seed:Math.random()*TAU};
+  if(type==='kill'){
+    const rendered=renderEnemyById.get(pos.id);
+    fx.enemyBody=pos.enemyBody?{...rendered,...pos.enemyBody,variant:pos.enemyBody.variant}:rendered;
+  }
+  effects.push(fx);
   if (effects.length > 80) effects.shift();
 }
 // Level-up blast: a white flash, a filled storm-teal shockwave covering the
@@ -2623,6 +2629,38 @@ const VARIANT_FILTER={
   golden:'sepia(1) saturate(3.2) hue-rotate(5deg) brightness(1.35)',
   shield:'grayscale(.45) brightness(1.12) contrast(1.1)',
 };
+const fragmentPalettes=new Map();
+const DRUM_COLORS=['#8d3b2e','#f5c66c','#f2dfb0','#c68a3c'];
+function enemyFragmentPalette(enemy,time,reduced){
+  if(!enemy?.type)return [];
+  if(enemy.type==='drum')return DRUM_COLORS;
+  const art=enemyArtKey(enemy);
+  const pose=enemy.type==='gatekeeper'&&enemy.phase==='core'?{key:'gatekeeperCore'}:
+    enemySheetPose(enemy,art,time,reduced,Date.now())||{key:art};
+  const {key,frame=0,frames=1}=pose;
+  const img=sprites[key]||(sprites[key]=createEnemySprite(key))||sprites.enemy;
+  const width=(img.naturalWidth||img.width)/frames,height=img.naturalHeight||img.height;
+  if(img.complete===false||!width||!height)return [];
+  const filter=VARIANT_FILTER[enemy.variant]||'none';
+  const cacheKey=`${key}:${frame}:${filter}`;
+  const cached=fragmentPalettes.get(cacheKey);
+  if(cached)return cached;
+  const canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');
+  if(!ctx){canvas.width=0;canvas.height=0;return [];}
+  ctx.filter=filter;
+  ctx.drawImage(img,frame*width,0,width,height,0,0,width,height);
+  const pixels=ctx.getImageData(0,0,width,height).data;
+  canvas.width=0;canvas.height=0;
+  const colors=[];
+  for(let i=0;i<pixels.length;i+=4){
+    if(pixels[i+3]>=128)colors.push(`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`);
+  }
+  if(fragmentPalettes.size>=96)fragmentPalettes.delete(fragmentPalettes.keys().next().value);
+  fragmentPalettes.set(cacheKey,colors);
+  return colors;
+}
 const variantSeed=e=>{const n=Number(String(e.id).replace(/\D/g,''));return Number.isFinite(n)?n%97:0;};
 function variantShard(ctx,x,y,w,h,fill,edge){
   ctx.beginPath();
@@ -3402,8 +3440,9 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   const snowman=e.snowmanLeft>0&&paintProcessedEffect(ctx,'snowmanRoll',0,0,drawn*2,time,{reduced});
   if(!snowman&&e.type==='drum'){
     const beat=reduced?1:1+.08*Math.sin(time/110+(e.seed||0));
-    circle(ctx,0,0,e.r*beat,'#8d3b2e','#f5c66c',2.5);
-    circle(ctx,0,0,e.r*.62*beat,'#f2dfb0','#c68a3c',1.5);
+    const [outer,outerEdge,inner,innerEdge]=DRUM_COLORS;
+    circle(ctx,0,0,e.r*beat,outer,outerEdge,2.5);
+    circle(ctx,0,0,e.r*.62*beat,inner,innerEdge,1.5);
   }else if(!snowman){
     const dancing=e.type==='bladedancer'&&e.bladeDanceLeft>0
       &&paintProcessedEffect(ctx,'bladedancerDance',0,0,drawn*2,e.bladeDanceAge||0,{left:e.bladeDanceLeft,reduced});
@@ -3553,8 +3592,12 @@ function feedback(ctx,camera,width,height,time,reduced){
         ctx.save();
         ctx.translate(x+Math.cos(angle)*distance,y+Math.sin(angle)*distance);
         ctx.rotate(angle);
-        ctx.fillStyle=i%2?'#9fd8ff':'#e8f8ff';
+        ctx.fillStyle=fx.fragmentColors?.[i]||(i%2?'#9fd8ff':'#e8f8ff');
         ctx.fillRect(-3,-1.5,6,3);
+      if(!fx.fragmentColors){
+        const palette=enemyFragmentPalette(fx.enemyBody,fx.born,reduced);
+        if(palette.length)fx.fragmentColors=Array.from({length:7},()=>palette[Math.floor(Math.random()*palette.length)]);
+      }
         ctx.restore();
       }
       ctx.restore();

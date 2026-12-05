@@ -893,7 +893,7 @@ class EnemyArena {
       const key=`${this.attackSerial}|${info.blade||info.flags?.blade||'main'}|${credit}`;
       if (head.lastShared===key&&info.sweep) return;
       head.lastShared=key;
-      return this.damageEnemy(head,amount,credit,{...info,hitTarget:{id:e.id,x:e.x,y:e.y}},now);
+      return this.damageEnemy(head,amount,credit,{...info,hitTarget:e},now);
     }
     const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
     const burst=info.flags?.aug==='delayStamp',spread=info.flags?.aug==='overkill'||burst;
@@ -963,7 +963,12 @@ class EnemyArena {
     const overkill=Math.max(0,amount-e.hp);
     e.hp=Math.max(0,e.hp-amount);
     const r=this.reward(credit),hit=info.hitTarget||e;
-    if (r) r.hits.push({id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:e.hp===0,...info.flags});
+    if (r) {
+      const killed=e.hp===0;
+      const event={id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed,...info.flags};
+      if(killed)event.enemyBody=compactObj({type:hit.type,variant:hit.variant,phase:hit.phase,twinB:hit.twinB,maestroPhantom:hit.maestroPhantom});
+      r.hits.push(event);
+    }
     if (mod&&mod.own.bossLoot&&e.tier==='boss'&&e.hp>0) this.bossLootStage(e,credit,now);
     if (mod&&mod.own.bossPunch&&e.tier==='boss'&&e.hp>0&&info.flags?.aug!=='bossPunch') this.bossPunchHit(e,credit,attacker,now);
     if (mod&&info.flags?.crit&&mod.own.frostShatter&&e.rootedUntil>now&&e.shatterEnd!==e.rootedUntil) {
