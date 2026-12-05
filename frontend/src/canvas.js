@@ -289,7 +289,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         easy: !!player.easy,
         tutorialCast: player.tutorialCast?.step,
-        tutorialPhase: player.tutorialPhase,
+        tutorialPhase: player.tutorialPhase==='basic'&&player.tutorialBasicHit?'basicKill':player.tutorialPhase,
         tutorialResult: now-(player.tutorialResult?.at??-Infinity)<1800?player.tutorialResult.text:null,
         tutorialComplete: !!player.tutorialComplete,
         tutorialRun: player.tutorial,

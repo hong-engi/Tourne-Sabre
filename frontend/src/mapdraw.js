@@ -136,7 +136,7 @@ const {weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazard
 const {mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,preparePlayerWeapon}=require('./playerWeaponGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
-const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS}=require('./gameRules');
+const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS,prismBoomerangColors}=require('./gameRules');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
   if(shot.owner!=='player')return null;
@@ -1550,6 +1550,21 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     ctx.restore();
   }
 }
+const PRISM_BOOMERANG_COLORS=['#ff5a4a','#ff9a3a','#ffe14a','#7fe3ff','#5b78ff','#c46bff'];
+// 프리즘 부메랑: on the way back the boomerang carries a two-colour halo.
+function paintPrismBoomerang(ctx,c,time,reduced){
+  const pair=prismBoomerangColors(c.turn),r=Math.max(20,(c.sw_h||60)*.95),spin=reduced?0:time/140;
+  ctx.save();
+  ctx.lineCap='round';
+  for(let i=0;i<2;i++){
+    const a=spin+i*Math.PI;
+    ctx.globalAlpha=.55;ctx.strokeStyle=PRISM_BOOMERANG_COLORS[pair[i]];ctx.lineWidth=7;
+    ctx.beginPath();ctx.arc(0,0,r,a,a+Math.PI*.8);ctx.stroke();
+    ctx.globalAlpha=.9;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(0,0,r,a+.15,a+Math.PI*.65);ctx.stroke();
+  }
+  ctx.restore();
+}
 const WILD_BOOMERANG_FILTER={gold:'sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.5)',giant:'hue-rotate(185deg) saturate(3.2) brightness(1.15)',dud:'grayscale(1) brightness(.6) contrast(.9)'};
 const WILD_BOOMERANG_MARK={
   gold:(ctx,w,h,radius)=>{
@@ -1621,6 +1636,7 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
         sprite(ctx,'turretBase',-20,-20,40,40);
       }
     }
+    if(c.blade==='boomerang'&&c.phase==='back'&&(me.augments||[]).includes('prismBoomerang'))paintPrismBoomerang(ctx,c,time,reduced);
     const type=playerWeaponType(c.blade,c,me.r,augments);
     const basePaint=playerWeaponPainters[type]||paintSabre;
     const paint=c.wild&&WILD_BOOMERANG_MARK[c.wild]?paintWildBoomerang(basePaint,c.wild):basePaint;

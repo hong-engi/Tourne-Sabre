@@ -113,6 +113,7 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
   const lessonTitles = ['첫 스킬 배우기', '스킬과 증강 알아보기', '첫 주문 배우기', '스킬 강화하기', '두 증강 함께 쓰기'];
   const phaseTitles = {
     intro: '회전하는 검', move: '이동하기', basic: '기본 공격', thrust: '찌르기 써 보기',
+    basicKill: '기본 공격으로 첫 처치',
     kill: '첫 처치', pickup: '경험치 줍기', level: '레벨 올리기', reverse: '역회전 베기 써 보기',
     ignite: '점화 써 보기', igniteSpread: '점화 전염 확인', wind: '사방 검풍 확인', carousel: '회전목마 확인',
   };
@@ -122,6 +123,7 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
     intro: <>캐릭터 주위를 도는 검이 기본 공격이에요. 검이 적에게 닿으면 피해를 줘요.</>,
     move: <>{moveText} 가까운 표식까지 가 보세요.</>,
     basic: <>회전하는 검이 적을 맞히도록 가까이 다가가 보세요.</>,
+    basicKill: <>그거예요! 계속 적에게 검을 맞혀 쓰러뜨려 보세요.</>,
     thrust: <>적에게 다가가 보세요. 찌르기가 자동으로 발동해 검을 앞으로 내질러요.</>,
     kill: <>회전하는 검과 찌르기로 적을 쓰러뜨려 보세요.</>,
     pickup: <>적이 떨어뜨린 경험치 조각에 다가가 주워 보세요.</>,

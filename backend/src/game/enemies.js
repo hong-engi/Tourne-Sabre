@@ -943,10 +943,6 @@ class EnemyArena {
     this.hitBy=credit;
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.variant==='shield') amount=this.variantDamage(e,amount,info,now);
-    if (amount>0&&info.flags?.smiteExecute&&e.hp-amount<=e.hpmax*V.smiteExecute.hpBelow) {
-      amount=Math.max(amount,e.hp);
-      info.flags.smiteExecuted=true;
-    }
     const executeThreshold=e.hpmax*(mod&&mod.own.executionerEye?V.executionerEye.hpBelow:V.guillotine.hpBelow);
     if (amount>0&&info.sweep&&mod&&mod.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=executeThreshold) {
       if (mod.own.executionerEye&&e.hp>amount) this.batch33Mark(e,credit,now);
@@ -1344,30 +1340,35 @@ class EnemyArena {
         }
     }
     if (spellId==='smite') {
+      const precise=modifiers(player.augments).own.xD03,big=e=>!!(e.tier||e.part);
+      // 정밀 벼락: elites and bosses in range are struck before anything closer.
       const target=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<spell.radius+e.r)
-        .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
+        .sort((a,b)=>(precise?big(b)-big(a):0)||Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
       const judge=modifiers(player.augments).own.judgmentSmite;
       if (judge) {
         this.playerInfo.set(id,player);
         const v=V.judgmentSmite,full=spell.damage+spell.damagePerLevel*(player.lv||1);
         this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-player.x,e.y-player.y)<v.range+e.r)
           .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.maxTargets)
-          .forEach(e=>this.damageEnemy(e,Math.max(1,Math.round(full*v.power*(modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1))),id,{flags:{smite:true,fromX:player.x,fromY:player.y}},now));
+          .forEach(e=>this.damageEnemy(e,Math.max(1,Math.round(full*v.power*(precise&&big(e)?V.xD03.damage:1))),id,{flags:{smite:true,fromX:player.x,fromY:player.y}},now));
         this.enemies=this.enemies.filter(e=>e.hp>0);
       } else if (target) {
         this.playerInfo.set(id,player);
         const lv=player.lv||1,full=spell.damage+spell.damagePerLevel*lv;
-        const low=e=>modifiers(player.augments).own.xD03&&e.hp<=e.hpmax*V.xD03.hpBelow?V.xD03.damage:1;
+        const low=e=>precise&&big(e)?V.xD03.damage:1;
         const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
           .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
-        const own=modifiers(player.augments).own,execEligible=own.smiteExecute&&!target.tier&&!target.part;
-        const hitInfo={flags:{smite:true,smiteExecute:execEligible}};
-        this.damageEnemy(target,Math.round(full*low(target)),id,hitInfo,now);
-        if (hitInfo.flags.smiteExecuted) {
+        const own=modifiers(player.augments).own;
+        this.damageEnemy(target,Math.round(full*low(target)),id,{flags:{smite:true}},now);
+        for (const e of forks) this.damageEnemy(e,Math.round(full*spell.forkPower*low(e)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
+        // 강타 처형: a kill calls one more full bolt down on the enemy nearest the fallen target.
+        if (own.smiteExecute&&target.hp<=0) {
           const sk=this.sk(this.combatState(id,lv));
           sk.spellRefund=V.smiteExecute.refund;sk.refunds.push({id:'smite',pct:V.smiteExecute.refund});
+          const next=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<V.smiteExecute.range+e.r)
+            .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))[0];
+          if (next) this.damageEnemy(next,Math.round(full*V.smiteExecute.power*low(next)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
         }
-        for (const e of forks) this.damageEnemy(e,Math.round(full*spell.forkPower*low(e)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
         this.enemies=this.enemies.filter(e=>e.hp>0);
       }
     }

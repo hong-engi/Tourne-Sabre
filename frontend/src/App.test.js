@@ -218,7 +218,10 @@ test('first entry teaches scripted picks and completes after the level-five demo
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basic'}));
   expect(tutorial()).toHaveTextContent('회전하는 검이 적을 맞히도록');
-  act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basic', augmentMenuOpen: true}));
+  act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basicKill'}));
+  expect(tutorial()).toHaveTextContent('그거예요! 계속 적에게 검을 맞혀 쓰러뜨려 보세요.');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  act(() => global.mockHudStatus({...global.mockHudExtra, tutorialPhase: 'basicKill', augmentMenuOpen: true}));
   const picker = screen.getByRole('dialog', {name: '시작 스킬 선택'});
   expect(picker).toContainElement(tutorial());
   expect(tutorial()).toHaveTextContent('찌르기 카드를 선택하세요.');

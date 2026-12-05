@@ -590,6 +590,7 @@ export function activate(player,code,now) {
   }
   return id;
 }
+const TURRET_GAP_MS=500;
 const maxTurrets=mod=>1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(mod.own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):mod.own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0)+(mod.own.turretGate?V.turretGate.max-1:0);
 function castTurretCommand(t,player,code,now){
   t.copy.augments=player.augments;
@@ -644,10 +645,13 @@ function activateSkill(player,code,now) {
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
-    // 포병대·무한 포탑: the turret cooldown runs from the cast, so multiple turrets can stand at once.
+    // Turrets go down one after another until the cap is reached; the last one starts
+    // the cooldown, which (as with a single turret) runs once it stops standing.
     const turretBaseDur=skill.duration+(mod.turretTwin?V.turretTwin.durationMs:0)+(mod.own.turretGate?V.turretGate.durationMs:0);
-    let lead=id==='turret'&&(mod.turretTwin||mod.own.endlessTurret||mod.own.turretLegion||mod.own.turretGate)?0:id==='turret'?turretBaseDur:dur;
-    s.cooldowns[id]=player.noCooldown?0:now+lead+cooldownOf(player,id);
+    const endless=mod.own.endlessTurret||mod.own.turretLegion;
+    const turretRoom=id==='turret'&&(s.turrets||[]).filter(t=>t.until>now).length+1<maxTurrets(mod);
+    const lead=id==='turret'?(endless?0:turretBaseDur):dur;
+    s.cooldowns[id]=player.noCooldown?0:turretRoom?now+TURRET_GAP_MS:now+lead+cooldownOf(player,id);
     if (dashStock) {
       if (dashStock.left===V.dashCharge.charges) dashStock.next=now+dur+cooldownOf(player,'dash');
       dashStock.left--;s.cooldowns.dash=dashStock.left>0?0:dashStock.next;lastCharge=dashStock.left===0;

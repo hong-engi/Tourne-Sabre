@@ -85,7 +85,7 @@ export function gainXp(me,xp,now=performance.now()){
 export function tutorialLessonReady(me,now){
   if(!me.tutorial||me.tutorialFinished)return true;
   const picks=me.augments.length;
-  if(!picks)return !me.tutorialPhase||!!me.tutorialBasicHit;
+  if(!picks)return !me.tutorialPhase||!!me.tutorialFirstKill;
   if(me.tutorialCast?.step!==picks||now-me.tutorialCast.at<2500)return false;
   if(me.tutorialPhase){
     if(picks===1&&!me.tutorialFirstPickup)return false;
@@ -275,9 +275,12 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     }
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
     if(me.tutorialPhase&&!me.tutorialFinished){
-      if(me.tutorialPhase==='basic'&&count&&!me.tutorialBasicHit){
-        me.tutorialBasicHit=true;
-        me.augmentMenuAt=resNow+LEVEL_UP_MENU_DELAY;
+      if(me.tutorialPhase==='basic'){
+        if(count)me.tutorialBasicHit=true;
+        if(kills&&!me.tutorialFirstKill){
+          me.tutorialResult={text:'적을 쓰러뜨렸어요! 이제 첫 스킬을 배워요.',at:resNow};
+          me.augmentMenuAt=resNow+LEVEL_UP_MENU_DELAY;
+        }
       }
       if(kills)me.tutorialFirstKill=true;
     }
@@ -391,7 +394,9 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       }
     }
   }
+  const waitingForFirstThrust=firstTutorialPickup&&(me.tutorialPhase==='basic'||me.tutorialPhase==='thrust');
   for(const orb of map.orbs||[]){
+    if(waitingForFirstThrust)break;
     if(orb.kind==='capture'||map.pendingOrbs?.has(orb.id))continue;
     if(orb.vac){
       // Boss start: every field orb streams to its nearest living player (~0.5s) and is collected normally.

@@ -147,7 +147,9 @@ const methods={
         if(c.left>=maxCharges)c.next=now+cooldown;
         c.left--;lastCharge=c.left===0;
       }
-      const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||(spellId==='dash'&&mod.own.dashCharge);
+      // Turrets go down one after another until the cap; the client starts the real cooldown on the last one.
+      const turretRoom=spellId==='turret'&&(sk.liveTurrets||[]).filter(t=>t.until>now).length<this.turretCap(mod);
+      const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||(spellId==='dash'&&mod.own.dashCharge)||turretRoom;
       const skillCdMult=mod[`${spellId}Cooldown`]??1;
       const hasRefund=(spellId==='accel'&&mod.own.chain)||(spellId==='thrust'&&mod.own.execute)||(spellId==='boomerang'&&(mod.own.xQ03||mod.own.boomerangCatch||mod.own.wildBoomerang))||(spellId==='crossScar'&&mod.own.critRhythmCross)||(spellId==='parryStance'&&mod.own.parryAbsolute)||(spellId==='dash'&&mod.own.dashRefund);
       const gap=baseCd*skillCdMult*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*chronoCut*(hasRefund?.15:.6)*(charged?0:1)/rush;
@@ -591,12 +593,16 @@ const methods={
       const list=sk.liveTurrets||(sk.liveTurrets=[]);
       const t={id:ctx.burst.turretId||`turret-s-${++this.sequence}`,x:turretPos.x,y:turretPos.y,born:now,seenAt:now,until:now+dur,nextSlamAt:now+V.turretSlam.intervalMs};
       list.push(t);
-      const maxT=1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0)+(own.turretGate?V.turretGate.max-1:0);
+      const maxT=this.turretCap(mod);
       while (list.length>maxT) this.onTurretRemoved(ctx.player,ctx.id,sk,mod,list.shift(),now);
     }
     this.batch23Tail(ctx,skill);
     this.batch24Tail(ctx,skill);
     this.batch25Tail(ctx,skill);
+  },
+  turretCap(mod){
+    const own=mod.own;
+    return 1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0)+(own.turretGate?V.turretGate.max-1:0);
   },
   onTurretRemoved(player,id,sk,mod,t,now){
     if (!t) return;
@@ -644,12 +650,33 @@ const methods={
       }
     }
   },
+  prismBoomerangHit(e,id,mod,base,pose,now){
+    if (!(e.hp>0)||e.prismBoomTurn===pose.turn) return;
+    e.prismBoomTurn=pose.turn;
+    const v=V.prismBoomerang;
+    for (const color of rules.prismBoomerangColors(pose.turn)) {
+      if (!(e.hp>0)) return;
+      if (color===0) this.burn(e,id,Math.max(1,Math.round(base*v.burn)),now,v.dotMs);
+      else if (color===1) this.bleed(e,id,Math.max(1,Math.round(base*v.bleed)),now,v.dotMs);
+      else if (color===2) this.damageEnemy(e,Math.max(1,Math.round(base*v.shock)),id,{flags:{aug:'prismBoomerang',shock:true,fromX:e.x,fromY:e.y}},now);
+      else if (color===3) this.applyStatus(e,{slow:[v.slow,v.slowMs]},now,id,0);
+      else if (color===4) this.applyStatus(e,{stun:v.stunMs},now,id,0);
+      else if (color===5&&!e.fixed&&!e.part&&e.type!=='segment') {
+        const p=this.playerInfo.get(id);
+        if (!p) continue;
+        const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,k=v.pull*this.domScale(id,mod)*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);
+        e.pushVx=(e.pushVx||0)+dx/d*k;e.pushVy=(e.pushVy||0)+dy/d*k;
+        e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
+      }
+    }
+  },
   bladeHooks(e,blade,main,id,mod,state,base,now,hit){
     const own=mod.own,sk=this.sk(state);
     this.batch19Blade(e,blade,main,id,mod,base,now,hit);
     this.batch20Blade(e,blade,main,id,mod,now);
     this.batch21Blade(e,blade,id,mod,now,hit);
     this.batch23Blade(e,blade,id,mod,state,now,hit);
+    if (own.prismBoomerang&&blade==='boomerang'&&hit&&hit.pose&&hit.pose.phase==='back') this.prismBoomerangHit(e,id,mod,base,hit.pose,now);
     if (own.wildBoomerang&&(blade==='boomerang'||blade.startsWith('sk-boomSwarm-'))&&sk.wildBoom) {
       const v=V.wildBoomerang;
       if (sk.wildBoom.mode==='gold'&&(sk.wildBoom.dropped||0)<v.goldMaxCrystals) {
@@ -2810,7 +2837,7 @@ const methods={
       this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:credit,skill:'tipBlast',look:'tipBlast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power*boost,
         base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true},now));
     }
-    if (own.xD03&&flags&&flags.smite) sk.refunds.push({id:'smite',ms:V.xD03.refundMs});
+    if (own.xD03&&flags&&flags.smite&&this.icd(sk,'xD03',300,now)) sk.refunds.push({id:'smite',pct:V.xD03.refund});
     if (own.needleReload&&flags&&flags.skill==='needleRain'&&this.icd(sk,'needleReload',V.needleReload.intervalMs,now)) {
       sk.refunds.push({id:'needleRain',pct:1});
       sk.free=sk.free||{};sk.free.needleRain=true;

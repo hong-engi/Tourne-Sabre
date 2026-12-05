@@ -92,10 +92,12 @@ test('the picker pauses when it opens and resumes when it closes',()=>{
   expect(updateAugmentMenu(me,2000)).toBe(false);
 });
 
-test('guided picks wait for the basic hit, first pickup or real ignite spread',()=>{
+test('guided picks wait for the basic kill, first pickup or real ignite spread',()=>{
   const me={...hero([]),tutorial:true,tutorialPhase:'basic'};
   expect(tutorialLessonReady(me,4000)).toBe(false);
   me.tutorialBasicHit=true;
+  expect(tutorialLessonReady(me,4000)).toBe(false);
+  me.tutorialFirstKill=true;
   expect(tutorialLessonReady(me,4000)).toBe(true);
 
   me.augments=['learn_thrust'];
