@@ -38,7 +38,7 @@ test('compactPlayerSync strips heavy local-only fields like swordPoses and skill
   expect(compact.lastPvpHit).toBeUndefined();
 });
 
-test('compactPlayerSync omits false combatState flags and attackEnemies runs at 50ms cadence', async () => {
+test('compactPlayerSync omits false combatState flags and attackEnemies runs at 30 Hz', async () => {
   const p = new Player('Hero');
   p.skills = createSkills();
   p.combatState = { giant: false, fast: true, thrust: false, reverseToken: 2 };
@@ -51,9 +51,9 @@ test('compactPlayerSync omits false combatState flags and attackEnemies runs at 
   state.attackEnemies(p, () => {}, 100);
   socket.sent[0].ack({ hits: [], xp: 0 });
   await new Promise(r => setTimeout(r, 0));
-  state.attackEnemies(p, () => {}, 130);
+  state.attackEnemies(p, () => {}, 133);
   expect(socket.sent.filter(m => m.event === 'enemy:attack')).toHaveLength(1);
-  state.attackEnemies(p, () => {}, 150);
+  state.attackEnemies(p, () => {}, 134);
   expect(socket.sent.filter(m => m.event === 'enemy:attack')).toHaveLength(2);
 });
 

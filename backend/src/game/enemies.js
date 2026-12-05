@@ -96,7 +96,7 @@ const spinnerBlade=()=>{const T=bestiary.THEME_TUNING.spinner;return {sw_r:T.swo
 const DEBUG_LEAD_MS=3000;
 const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
-const BASE_SWORD_KNOCKBACK=175;
+const BASIC_SWORD_RECOIL_MS=100;
 const DASH_PHASES=new Set(['lunge','dash','pushDash','dashSweep','rush','glide','charge','guardRush','enrageDash']);
 
 const kitFor=player=>kitOf({skills:player.loadout,spells:player.spells});
@@ -354,7 +354,7 @@ function healFactor(player,mod) {
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
 const SERVER_ONLY=new Set(['waveCast','thrustStart','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
-  'staggerUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY','fieldSlowed',
+  'staggerUntil','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
@@ -1769,6 +1769,7 @@ class EnemyArena {
           e.vx=e.moveVx;e.vy=e.moveVy;
         }else e.recoveringMovement=false;
       }
+      if(e.phase==='hunt'&&e.basicSwordRecoilUntil>now){e.vx=0;e.vy=0;}
       const pushX=e.pushVx||0,pushY=e.pushVy||0,decay=Math.exp(-PUSH_DRAG*dt);
       e.pushVx=pushX*decay;e.pushVy=pushY*decay;
       // Integrate the decaying impulse over the whole tick; keep the velocity
@@ -2738,7 +2739,9 @@ class EnemyArena {
       factor*=this.strikeHooks(player,state,mod,e,hook);
       const damage=Math.max(1,Math.round(base*(factor+hook.extra*(turret?TURRET_DAMAGE:1))));
       const at={x:e.x,y:e.y};
+      const basicSword=blade==='main'&&!skill.giant&&!skill.whirl&&!skill.thrust&&!skill.dash;
       const flags=main?{}:{blade};if (crit) flags.crit=true;if (superHit) flags.superCrit=true;
+      if(basicSword)flags.saberImpact=true;
       const swordBonus=sword&&mod.own.heavySwing?V.heavySwing.damage:0;
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
       const landed=this.damageEnemy(e,damage,id,{nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,thrustToken:pose.thrustToken,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
@@ -2819,10 +2822,12 @@ class EnemyArena {
         e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);
         if (impact&&e.tier!=='boss') e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs};
       }
-      // Plain sword hits nudge too (70% of the old giant push, giant is now 130%),
-      // but never break a dash: no stagger, and dashing enemies are left alone.
-      if (blade==='main' && !skill.giant && !skill.whirl && !skill.thrust && !skill.dash && e.hp>0 && invMass>0 && !DASH_PHASES.has(e.phase)) {
-        e.pushVx=(e.pushVx||0)+dx/distance*PLAYER_BASE.knockback*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);e.pushVy=(e.pushVy||0)+dy/distance*PLAYER_BASE.knockback*invMass*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);
+      if (basicSword&&landed>0&&e.hp>0&&invMass>0&&!DASH_PHASES.has(e.phase)) {
+        const massScale=invMass<1?Math.sqrt(invMass):invMass;
+        const push=PLAYER_BASE.knockback*massScale*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);
+        e.pushVx=(e.pushVx||0)+dx/distance*push;
+        e.pushVy=(e.pushVy||0)+dy/distance*push;
+        if(e.phase==='hunt'&&e.tier!=='boss')e.basicSwordRecoilUntil=now+BASIC_SWORD_RECOIL_MS;
       }
       if (main && skill.giant && e.hp>0 && invMass>0 && !(mod.own.tipWeight&&inner)) {const {knockback,staggerMs}=skillDefs.giant;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);}
       // Dash slash launches what it hits (scaled by mass).

@@ -415,7 +415,7 @@ class MapState {
     const payload={id:player.id,pos:{x:player.pos.x,y:player.pos.y},poses,bursts};
     this.attackPending=true;
     if(this.hasLiveSocket()){
-      this.nextAttack=now+50;
+      this.nextAttack=now+1000/30;
       this.emitWithAck('enemy:attack',payload,2500).then(result=>{
         if(player.hp>0&&result){
           if(result.record)this.applyRecord(player,result.record);

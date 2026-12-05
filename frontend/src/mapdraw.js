@@ -459,7 +459,7 @@ function syncFrameLookups(enemies, time) {
   recentRecoilByTarget.clear();
   recentFlashIds.clear();
   recentBleedIds.clear();
-  for (let i = 0; i < effects.length; i++) {
+  for (let i = effects.length - 1; i >= 0; i--) {
     const fx = effects[i];
     if (time - fx.born >= 150 || fx.targetId == null) continue;
     recentFlashIds.add(fx.targetId);
@@ -3234,7 +3234,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     ctx.beginPath();ctx.moveTo(e.r+4,0);ctx.lineTo(lineLen,0);ctx.stroke();ctx.setLineDash([]);ctx.restore();
   }
   const recoil=recentRecoilByTarget.get(e.id);
-  if(recoil&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
+  if(recoil&&!recoil.saberImpact&&!reduced){const kick=Math.sin((time-recoil.born)/150*Math.PI)*5;ctx.translate(recoil.nx*kick,recoil.ny*kick);}
   const airborne=e.airborne||e.type==='balloonPart'||(e.type==='swordsaint'&&(e.slamArc||0)>0)||(e.type==='stormray'&&e.leapArc>0);
   const leapArc=e.type==='flea'||e.type==='stormray'?(e.leapArc||0):e.type==='swordsaint'?(e.slamArc||0):0;
   if(airborne){
@@ -3337,6 +3337,10 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     }
   }
   ctx.save();
+  if(recoil?.saberImpact&&!reduced){
+    const kick=Math.min(11,5+e.r*.15)*Math.max(0,1-(time-recoil.born)/110);
+    ctx.translate(recoil.nx*kick,recoil.ny*kick);
+  }
   if(!reduced&&e.hopProgress!=null&&e.hopProgress<1){
     const t=e.hopProgress,lift=Math.sin(t*Math.PI);
     const squash=Math.cos(t*Math.PI*3)*(1-t)*.16;
@@ -3472,6 +3476,28 @@ function feedback(ctx,camera,width,height,time,reduced){
     if(fx.type==='bleed'&&elapsed<400){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
+    }
+    if(fx.saberImpact&&(fx.type==='impact'||fx.type==='kill')&&elapsed<120){
+      const target=renderEnemyById.get(fx.targetId);
+      const edge=Math.min(30,(target?.r??24)*.7);
+      const hitX=width/2+(target?.x??fx.x)-camera.x-edge*fx.nx;
+      const hitY=height/2+(target?.y??fx.y)-camera.y-edge*fx.ny;
+      const age=elapsed/120,travel=reduced?0:age*20;
+      ctx.save();
+      ctx.translate(hitX,hitY);
+      ctx.rotate(Math.atan2(fx.ny,fx.nx));
+      ctx.globalAlpha=1-age;
+      ctx.fillStyle='#f2fcff';
+      ctx.fillRect(-11,-2,22,4);
+      if(!reduced){
+        ctx.strokeStyle='#a7e0ff';
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.moveTo(2+travel,-6-travel*.5);ctx.lineTo(13+travel,-13-travel*.5);
+        ctx.moveTo(2+travel,6+travel*.5);ctx.lineTo(13+travel,13+travel*.5);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     if(!reduced){
       if(['kill','level','shockwave','shield'].includes(fx.type)){
