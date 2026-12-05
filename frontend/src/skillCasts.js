@@ -78,12 +78,8 @@ export function castBook(player,id,now){
   const r=b.recast[id];
   if(r&&now<r.until&&r.left>0){
     r.left--;
-    const from={x:player.pos.x,y:player.pos.y},extra={};
-    if(id==='markShot'&&b.mark&&now-b.mark.at<spec.recast){
-      const dx=b.mark.x-from.x,dy=b.mark.y-from.y,d=Math.hypot(dx,dy)||1,go=Math.max(0,d-spec.stopDistance);
-      teleport(player,from.x+dx/d*go,from.y+dy/d*go);
-    }
-    pushBurst(player,'recast',id,extra,from);
+    const from={x:player.pos.x,y:player.pos.y};
+    pushBurst(player,'recast',id,{},from);
     return true;
   }
   // Charges: refill one at a time.
@@ -119,7 +115,8 @@ export function castBook(player,id,now){
   (isQ?s.until:s.spellUntil)[id]=now+(spec.duration||0);
   s.castAt[id]=now;
   applyBuffs(player,spec,now);
-  if(spec.recast)b.recast[id]={until:now+spec.recast,left:spec.recasts||1};
+  if(id==='markShot')b.mark=null;
+  else if(spec.recast)b.recast[id]={until:now+spec.recast,left:spec.recasts||1};
   if(id==='iaido'||id==='swordWall')b.recast[id]=spec.recast?b.recast[id]:null;
   pushBurst(player,'cast',id,{},from);
   return true;
@@ -169,8 +166,22 @@ export function recallTurret(player,now){
 }
 // Per-frame: moves, buffs, history; returns multipliers for the
 // sword and whether the body is phasing.
+// 표식 dashes on its own once the mark runs out. It follows the marked enemy while it
+// lives and keeps the last place it was seen once it dies (or leaves the snapshot).
+function markDash(player,b,now){
+  const m=b.mark,e=enemyById(m.id);
+  if(e){m.x=e.x;m.y=e.y;}
+  if(now<m.dashAt)return;
+  b.mark=null;
+  const spec=specFor('markShot',player.augments),from={x:player.pos.x,y:player.pos.y};
+  const dx=m.x-from.x,dy=m.y-from.y,d=Math.hypot(dx,dy)||1,go=Math.max(0,d-spec.stopDistance);
+  teleport(player,from.x+dx/d*go,from.y+dy/d*go);
+  if(d>1)player.skills.facing={x:dx/d,y:dy/d};
+  pushBurst(player,'recast','markShot',{},from);
+}
 export function bookWeapon(player,now,dt){
   const s=player.skills,b=bookState(s),mod=modifiers(player.augments);
+  if(b.mark)markDash(player,b,now);
   b.history.push({x:player.pos.x,y:player.pos.y,t:now});
   while(b.history.length&&now-b.history[0].t>3500)b.history.shift();
   if(b.moves){
@@ -479,7 +490,10 @@ export function applyBookResult(player,result,now){
   if(f.synFateDice)gFx.push({kind:'dice',roll:f.synFateDice.roll,until:now+1500});
   if(f.jackpot777)gFx.push({kind:'777',x:f.jackpot777.x,y:f.jackpot777.y,until:now+1100});
   if(gFx.length>12)s.gambleFx=gFx.filter(x=>x.until>now).slice(-12);
-  for(const m of result.marks||[])if(m.tag==='eye')b.mark={x:m.x,y:m.y,at:now};
+  for(const m of result.marks||[])if(m.tag==='eye'&&!b.mark){
+    const c=s.castAt&&s.castAt.markShot,spec=specFor('markShot',player.augments);
+    b.mark={id:m.id,x:m.x,y:m.y,dashAt:(c!=null&&now-c<1000?c:now)+spec.recast};
+  }
   // X-Q03: boomerang hits shave its cooldown; excess carries to the next cast.
   if(mod.own.xQ03&&s.boomerang){
     const hits=(result.hits||[]).filter(h=>h.blade==='boomerang'&&h.damage>0).length;

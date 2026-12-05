@@ -1180,7 +1180,8 @@ const methods={
     const n=(sk.recasts[skill]||0);
     const within=ms=>now-cast<ms;
     if (skill==='decoy'&&own.decoySwap) return this.batch22Swap(ctx);
-    if (skill==='markShot'&&within(def(skill).recast)&&n<1) {
+    // The client sends this dash by itself when the 5s mark runs out, so allow for latency.
+    if (skill==='markShot'&&within(def(skill).recast+1500)&&n<1) {
       sk.recasts[skill]=1;sk.eyeDashAt=now;
       // The dash is invulnerable and lands with a shove.
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,now+def(skill).dashInvulnerabilityMs));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,now+def(skill).dashInvulnerabilityMs);
