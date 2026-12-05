@@ -271,10 +271,7 @@ class MapState {
     if(row.tutorialFinished)player.tutorialFinished=true;
     if(row.tutorialSpread)player.tutorialSpread=row.tutorialSpread;
     if(row.tutorialWindStep)player.tutorialWindStep=Math.max(player.tutorialWindStep||0,row.tutorialWindStep);
-    if(row.tutorialDeaths>player.tutorialDeaths){
-      player.tutorialDeaths=row.tutorialDeaths;
-      player.tutorialRevivedUntil=performance.now()+4000;
-    }
+    if(row.tutorialDeaths>player.tutorialDeaths)player.tutorialDeaths=row.tutorialDeaths;
     this.applyPhysics(player,{seq:row.physicsSeq,x:row.physicsX,y:row.physicsY,vx:row.physicsVx,vy:row.physicsVy,hits:row.physicsHits});
     if((row.augments||[]).length>=(player.augments||[]).length){
       const previousMax=modifiers(player.augments).thrustCharges;

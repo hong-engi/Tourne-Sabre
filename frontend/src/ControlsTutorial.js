@@ -32,7 +32,7 @@ const TIER_DETAILS = [
 ];
 const TYPING_STEP_MS = 16;
 
-function TutorialSpeech({title, revived, typing, highlight, children}) {
+function TutorialSpeech({title, typing, highlight, children}) {
   const [finished, setFinished] = useState(false);
   let delay = 0;
   const typeLines = lines => React.Children.map(lines, line => {
@@ -48,7 +48,6 @@ function TutorialSpeech({title, revived, typing, highlight, children}) {
   const lines = typing && !finished ? typeLines(children) : children;
   return <div className={`run-tutorial-bubble${highlight && finished ? ' run-tutorial-highlight' : ''}`} role="status" aria-atomic="true">
     <div className="run-tutorial-heading"><strong>{title}</strong></div>
-    {revived && <p>체력을 회복했습니다. 레벨과 능력을 유지한 채 계속 플레이하세요.</p>}
     {lines}
     {typing && !finished && <span className="tutorial-typed-end" aria-hidden="true" style={{'--tutorial-typing-delay': `${delay + 1}ms`}}
       onAnimationEnd={() => setFinished(true)}/>}
@@ -97,7 +96,7 @@ export function TutorialComplete({onChoose, busy, error}) {
   </div>;
 }
 
-export default function ControlsTutorial({step, picks, cast, revived, touch, touchMoveMode, spellAuto, requiredPick, result}) {
+export default function ControlsTutorial({step, picks, cast, touch, touchMoveMode, spellAuto, requiredPick, result}) {
   const inPicker = step === 'pick';
   const index = Math.max(0, Math.min(LESSONS.length - 1, inPicker ? picks : picks - 1));
   const {name, def} = LESSONS[index];
@@ -142,7 +141,7 @@ export default function ControlsTutorial({step, picks, cast, revived, touch, tou
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
-    <TutorialSpeech key={speechKey} speechKey={speechKey} title={title} revived={revived}
+    <TutorialSpeech key={speechKey} speechKey={speechKey} title={title}
       typing={(inPicker && index < 4) || step === 'intro'} highlight={inPicker && index <= 1}>
       {!inPicker && result && <p>{result}</p>}
       {!inPicker && phaseCopy[step] && (!result || step === 'igniteSpread') && <p>{phaseCopy[step]}</p>}

@@ -1445,17 +1445,18 @@ class EnemyArena {
     }
     players = active;
     const tutorialPlayer=this.mode==='pve'?players.find(p=>p.tutorial&&!p.tutorialFinished):null;
-    const tutorialPhase=tutorialPlayer?.tutorialPhase;
+    const tutorialPhase=tutorialPlayer?(tutorialPlayer.tutorialPhase||'intro'):undefined;
     const holdTutorialWaves=['intro','move','basic','thrust','kill'].includes(tutorialPhase);
+    const limitTutorialWaves=holdTutorialWaves||tutorialPhase==='pickup';
     if (this.startedAt===null) this.startedAt=now;
-    else if(holdTutorialWaves)this.startedAt+=dt*1000;
+    else if(limitTutorialWaves)this.startedAt+=dt*1000;
     const elapsed=Math.max(0,now-this.startedAt);
     const roomMaxLv = Math.max(...players.map(p => p.lv || 1));
     const timedLevel=this.pveBossMilestone??timeToThreat(elapsed-this.pveThreatOffset);
     let level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timedLevel:levelToThreat(roomMaxLv));
     this.threatLevel = level;
     const tutorial=this.tutorialActive();
-    if (this.mode === 'pve') {
+    if (this.mode === 'pve'&&!limitTutorialWaves) {
       if (!this.seededMilestones) {
         this.seededMilestones = true;
         for (let m = 1; m < level; m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
@@ -1495,7 +1496,7 @@ class EnemyArena {
           this.bossRing=this.makeBossRing(buyer,foe,now);
         }
       }
-    } else {
+    } else if (this.mode==='pvp') {
       const topPlayer = players.reduce((best, p) => (p.lv || 1) > (best.lv || 1) ? p : best, players[0]);
       if (level >= 3 && !this.enemies.some(e => e.tier === 'elite' && e.hp > 0) && now >= (this.nextPvpEliteAt || 0)) {
         const type = bestiary.ELITES[(this.pvpEliteIndex++) % bestiary.ELITES.length];
@@ -1512,13 +1513,16 @@ class EnemyArena {
     }
     const plan=spawnPlan(level,players.length,this.mode);
     const bossUp=this.bossFightActive();
-    if (this.mode==='pve') this.stepRingWave(players,level,now,bossUp);
-    if((tutorialPhase==='basic'&&!this.tutorialIntroSpawned)||(tutorialPhase==='thrust'&&!this.enemies.some(e=>e.hp>0))){
+    if (this.mode==='pve'&&!limitTutorialWaves) this.stepRingWave(players,level,now,bossUp);
+    const firstTutorialFight=tutorialPhase==='basic'&&!this.tutorialIntroSpawned;
+    if(firstTutorialFight||(tutorialPhase==='thrust'&&!this.enemies.some(e=>e.hp>0))){
       const ahead=clampWorld(tutorialPlayer.x+130,this.mode,24);
       const x=ahead-tutorialPlayer.x>=90?ahead:clampWorld(tutorialPlayer.x-130,this.mode,24);
-      const y=clampWorld(tutorialPlayer.y,this.mode,24);
-      const foe=this.spawn(tutorialPlayer,'stalker',now,{x,y},1);
-      foe.hp=foe.hpmax=Math.round(foe.hpmax*2);
+      const y=clampWorld(tutorialPlayer.y,this.mode,firstTutorialFight?68:24);
+      for(const offset of firstTutorialFight?[-44,44]:[0]){
+        const foe=this.spawn(tutorialPlayer,'stalker',now,{x,y:y+offset},1);
+        foe.hp=foe.hpmax=Math.round(foe.hpmax*2);
+      }
       this.tutorialIntroSpawned=true;
     }
     if((tutorialPhase==='ignite'||tutorialPhase==='igniteSpread')&&!tutorialPlayer.tutorialSpread&&now>=this.nextTutorialFireTargets){
@@ -1542,9 +1546,9 @@ class EnemyArena {
         spawnLevel = levelToThreat(nearMaxLv);
       }
       const spawnCadence = spawnPlan(spawnLevel,players.length,this.mode);
-      const cap = this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
+      const cap = tutorialPhase==='pickup'?2:this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
       if (!holdTutorialWaves&&regular < cap) {
-        if (!this.enemies.length&&(this.mode==='pvp'||spawnLevel===1)) bestiary.PVE_STARTERS.forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
+        if (!limitTutorialWaves&&!this.enemies.length&&(this.mode==='pvp'||spawnLevel===1)) bestiary.PVE_STARTERS.forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
         else {
           const refillBonus=regular<Math.floor(cap*.5)?1:0;
           const pack=Math.min(cap-regular,spawnCadence.pack+refillBonus+(this.mode==='pvp'&&this.random()<.25?1:0));

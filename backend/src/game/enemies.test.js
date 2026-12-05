@@ -11,6 +11,34 @@ test('all three archetypes spawn near an active player and stop when the room em
   assert.ok(arena.enemies.every(e=>Math.hypot(e.x,e.y)<700));
   arena.step([],1100); assert.equal(arena.enemies.length,0);
 });
+test('tutorial waits for movement and limits enemies until the first experience pickup',()=>{
+  const arena=new EnemyArena(()=>.25);
+  const p={...player(),tutorial:true};
+  const step=(phase,now)=>{
+    p.tutorialPhase=phase;
+    arena.step([p],now);
+  };
+  step(undefined,1000);
+  assert.equal(arena.enemies.length,0);
+  step('intro',2100);
+  assert.equal(arena.enemies.length,0);
+  step('move',3200);
+  assert.equal(arena.enemies.length,0);
+  step('basic',4300);
+  assert.deepEqual(arena.enemies.map(e=>e.type),['stalker','stalker']);
+  arena.enemies.pop();
+  step('basic',5400);
+  assert.equal(arena.enemies.length,1);
+  step('thrust',6500);
+  assert.equal(arena.enemies.length,1);
+  arena.enemies=[];
+  step('thrust',7600);
+  assert.equal(arena.enemies.length,1);
+  step('pickup',8700);
+  assert.equal(arena.enemies.length,2);
+  step('level',9800);
+  assert.ok(arena.enemies.length>2);
+});
 test('charger telegraphs, locks its aim, charges, then coasts into recovery',()=>{
   const arena=new EnemyArena(()=>0); const p=player();
   const e=arena.spawn(p,'charger'); e.x=250; e.y=0; arena.nextSpawn=Infinity;

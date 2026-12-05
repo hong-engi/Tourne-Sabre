@@ -293,7 +293,6 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         tutorialResult: now-(player.tutorialResult?.at??-Infinity)<1800?player.tutorialResult.text:null,
         tutorialComplete: !!player.tutorialComplete,
         tutorialRun: player.tutorial,
-        tutorialRevived: now<player.tutorialRevivedUntil,
       } : null, socket.connected);
     }, 100);
     // Schedule the next frame first: one exception used to end the loop for good,
