@@ -554,6 +554,7 @@ class EnemyArena {
     if (e.variant==='frenzy'&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
     // 화염 개체: its attack areas carry small pixel flames (drawn by the client).
     if (e.variant==='fire'&&hazard.kind!=='visual'&&!hazard.fire&&(hazard.damage>0||hazard.telegraph)) hazard.vfx='fire';
+    if (e.variant==='toxic'&&hazard.kind!=='visual'&&!hazard.poison&&(hazard.damage>0||hazard.telegraph)) hazard.vfx='toxic';
     // 광란: telegraphs arm sooner (the windup phase is cut to match in variants.js); the active time stays the same.
     const now=this.lastTime??0;
     if (e.variant==='frenzy'&&hazard.armAt>now) {

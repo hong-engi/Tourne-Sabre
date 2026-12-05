@@ -2093,7 +2093,8 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     const x=size.width/2+h.x-me.pos.x,y=size.height/2+h.y-me.pos.y;
     const reach=(h.length||0)+(h.r||0)+Math.max(h.from||0,h.to||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
-    const tint=h.art==='rootBog'?'230,95,119':h.rest?'165,215,182':HAZARD_TINT[h.style]||'255,120,80',warning=h.armIn>0;
+    const toxic=h.vfx==='toxic';
+    const tint=toxic?HAZARD_TINT.poison:h.art==='rootBog'?'230,95,119':h.rest?'165,215,182':HAZARD_TINT[h.style]||'255,120,80',warning=h.armIn>0;
     const bladeType=bladeHazardType(h);
     const saintSlam=h.style==='saintSlam';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
@@ -2120,7 +2121,10 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         ctx.save();ctx.globalAlpha*=k?.22/k:1;
         ctx.rotate(angle+Math.PI/2);
         if(blade.mirrored)ctx.scale(-1,1);
-        paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);
+        if(toxic){
+          withWeaponVariant(ctx,'toxic',()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius),!reduced&&k===0);
+          if(k===0)drawWeaponVariantFx(ctx,'toxic',0,-blade.radius-blade.length/2,-blade.radius+blade.length/2,blade.width/2,time,reduced);
+        }else paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius);
         if(showBladeHitboxes&&k===0)strokeEnemyBladeBounds(ctx,blade);
         ctx.restore();
       }
@@ -2128,6 +2132,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     }
     if(!warning&&h.art==='chain'&&h.kind==='line'){drawGateChain(ctx,h,time,reduced);ctx.restore();continue;}
     if(!warning&&(drawBossHazardEffect(ctx,h,tint,reduced)||(h.art&&drawHazardArt(ctx,h,reduced)))){
+      if(toxic)drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
       ctx.restore();continue;
     }
     if(h.kind==='ring'&&Number.isFinite(h.from)&&Number.isFinite(h.to)){
@@ -2148,7 +2153,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     }
     if(warning){
       const total=Math.max(1,h.total||h.armIn),k=Math.max(0,Math.min(1,1-h.armIn/total));
-      const warningEdge=h.art==='rootBog'?'255,152,170':saintSlam?'255,222,130':h.harmful?'255,178,139':tint;
+      const warningEdge=toxic?'229,177,255':h.art==='rootBog'?'255,152,170':saintSlam?'255,222,130':h.harmful?'255,178,139':tint;
       if(h.kind==='line'&&h.bar){
         ctx.save();ctx.rotate(h.angle);
         ctx.fillStyle=`rgba(${tint},.12)`;ctx.fillRect(0,-h.width/2,h.length,h.width);
@@ -2357,23 +2362,29 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         ctx.restore();
       }
     }
-    if(h.vfx==='fire')drawHazardFlames(ctx,h,warning,time,reduced);
+    if(toxic||h.vfx==='fire')drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
     ctx.restore();
   }
 }
-// 화염 개체 attacks: small pixel flames scattered over the attack area
-// (fainter while it is still a warning).
-function drawHazardFlames(ctx,h,warning,time,reduced){
+function drawHazardVariantFx(ctx,h,warning,time,reduced,radius){
+  const toxic=h.vfx==='toxic';
   const seed=Math.abs(Math.round(h.x*7+h.y*13))%97,n=reduced?2:h.kind==='circle'?4:5;
   for(let i=0;i<n;i++){
     const t=(i+.5)/n,jitter=Math.sin(seed+i*2.7);
     let x=0,y=0;
     if(h.kind==='line'){x=Math.cos(h.angle)*h.length*t-Math.sin(h.angle)*jitter*(h.width||20)*.3;y=Math.sin(h.angle)*h.length*t+Math.cos(h.angle)*jitter*(h.width||20)*.3;}
     else if(h.kind==='cone'){const a=h.angle+jitter*(h.spread||0)*.4,d=h.length*(.3+.6*t);x=Math.cos(a)*d;y=Math.sin(a)*d;}
-    else if(h.kind==='ring'){const a=seed+i*TAU/n,d=h.from||h.r||40;x=Math.cos(a)*d;y=Math.sin(a)*d;}
+    else if(h.kind==='ring'){const a=seed+i*TAU/n,d=toxic?radius:h.from||h.r||40;x=Math.cos(a)*d;y=Math.sin(a)*d;}
     else{const a=seed+i*2.4,d=(h.r||30)*(.2+.55*t);x=Math.cos(a)*d;y=Math.sin(a)*d;}
-    paintProcessedEffect(ctx,'localFlame',x,y-6,22,time+i*80+seed*31,{reduced,alpha:warning?.35:.8});
+    if(toxic){
+      const age=reduced?.35:(time/650+i/n+seed*.013)%1;
+      ctx.globalAlpha=(warning?.75:1)*(1-age*.65);
+      drawPoisonBubble(ctx,x,y-age*12,3.5+age*3,i%2);
+    }else paintProcessedEffect(ctx,'localFlame',x,y-6,22,time+i*80+seed*31,{reduced,alpha:warning?.35:.8});
   }
+}
+function drawPoisonBubble(ctx,x,y,r,green){
+  circle(ctx,x,y,r,green?'#608e35':'#963bbf',green?'#d7ff98':'#f2bdff',1.4);
 }
 // Element look for a 변칙 개체's shot (`vfx`), drawn under the shot itself.
 function drawShotVariantFx(ctx,shot,x,y,time,reduced){
@@ -2393,13 +2404,20 @@ function drawShotVariantFx(ctx,shot,x,y,time,reduced){
       variantShard(ctx,0,0,1.8,3.6,'#78bcebc9','#ecffff');ctx.restore();
     }
   }else if(shot.vfx==='toxic'){
-    for(let i=0;i<(reduced?2:4);i++){
-      const age=reduced?.4:(time/520+i/4)%1,side=i%2?1:-1,d=r*(.5+age*2);
-      const px=bx*d-by*side*r*.5*age,py=by*d+bx*side*r*.5*age,size=1.6+age*3;
-      ctx.globalAlpha=.75*(1-age);ctx.fillStyle=i%2?'#a850c0':'#7ad04a';
-      ctx.beginPath();ctx.arc(px,py,size,0,TAU);ctx.fill();
+    const length=shot.kind==='spear'?Math.max(72*(shot.sizeScale||1),r*4):r*4;
+    const trail=ctx.createLinearGradient(0,0,bx*length,by*length);
+    trail.addColorStop(0,'rgba(223,128,255,.85)');
+    trail.addColorStop(.5,'rgba(149,68,197,.6)');
+    trail.addColorStop(1,'rgba(149,68,197,0)');
+    ctx.lineWidth=r*1.4;ctx.lineCap='round';ctx.strokeStyle=trail;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(bx*length,by*length);ctx.stroke();
+    const count=reduced?3:6;
+    for(let i=0;i<count;i++){
+      const age=reduced?(i+.5)/count:(time/430+i/count+seed*.013)%1;
+      const side=i%2?1:-1,d=length*(.15+age*.85),offset=side*r*(.75+age*.55);
+      ctx.globalAlpha=1-age*.65;
+      drawPoisonBubble(ctx,bx*d-by*offset,by*d+bx*offset,3+age*3,i%2);
     }
-    ctx.globalAlpha=1;ctx.strokeStyle='#b98bd0aa';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r+2,0,TAU);ctx.stroke();
   }else if(shot.vfx==='rift'){
     const spin=reduced?0:time/180;
     ctx.lineWidth=1.6;
@@ -2569,7 +2587,10 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
       ctx.shadowColor=mine&&tint?tint:glow;
       ctx.shadowBlur=reduced?0:8;
     }
-    if(shot.kind==='spear'){const scale=shot.sizeScale||1;sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale);}
+    if(shot.kind==='spear'){
+      const scale=shot.sizeScale||1;
+      withWeaponVariant(ctx,shot.vfx==='toxic'?'toxic':null,()=>sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale),!reduced);
+    }
     else if(blade){
       if(blade.type==='swordsaint'){
         const width=blade.length*1.4;
