@@ -22,29 +22,29 @@ function runSummary(run) {
 
 export default function ReviewModal({onClose, lastRun, nickname}) {
   const [category, setCategory] = useState('bug');
-  const [text, setText] = useState('');
+  const [length, setLength] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [thanks, setThanks] = useState(null);
   const [coins, setCoins] = useState(getCoins);
   const textRef = useRef(null);
-  const length = text.trim().length;
+  const composing = useRef(false);
   const valid = length >= MIN_LENGTH && length <= MAX_LENGTH;
 
   useEffect(() => subscribeCoins(setCoins), []);
   useEffect(() => {
-    textRef.current?.focus();
     const onKey = e => {
       if (e.key !== 'Escape') return;
       e.stopPropagation();
-      if (!busy && !e.isComposing) onClose();
+      if (!busy && !composing.current && !e.isComposing && e.keyCode !== 229) onClose();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [busy, onClose]);
 
   const submit = async () => {
-    if (!valid || busy) return;
+    const text = textRef.current?.value.trim() || '';
+    if (busy || composing.current || text.length < MIN_LENGTH || text.length > MAX_LENGTH) return;
     setBusy(true);
     setError('');
     try {
@@ -53,7 +53,7 @@ export default function ReviewModal({onClose, lastRun, nickname}) {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-          text: text.trim(), category, nickname, deviceId: getDeviceId(), version: GAME_VERSION,
+          text, category, nickname, deviceId: getDeviceId(), version: GAME_VERSION,
           ...(run ? {run} : {}),
         }),
       });
@@ -61,7 +61,7 @@ export default function ReviewModal({onClose, lastRun, nickname}) {
       if (res.ok && body && body.ok) {
         const total = addCoins(body.coins);
         setThanks({gained: Number(body.coins) || 0, total});
-        setText('');
+        setLength(0);
       } else {
         setError(`${(body && body.error) || '리뷰를 보내지 못했습니다.'}`);
       }
@@ -89,9 +89,15 @@ export default function ReviewModal({onClose, lastRun, nickname}) {
           {CATEGORIES.map(c => <button key={c.id} type="button" className={`pause-memo-pick${category === c.id ? ' selected' : ''}`}
             aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.label}</button>)}
         </div>
-        <textarea ref={textRef} className="pause-memo-text" aria-label="리뷰 내용" rows={6} maxLength={MAX_LENGTH}
-          placeholder="불편했던 점이나 바라는 점을 적어 주세요 (10자 이상)" value={text} onChange={e => setText(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submit(); } }}/>
+        <textarea ref={textRef} className="pause-memo-text" aria-label="리뷰 내용" rows={6} maxLength={MAX_LENGTH} autoFocus
+          placeholder="불편했던 점이나 바라는 점을 적어 주세요 (10자 이상)"
+          onCompositionStart={() => { composing.current = true; }}
+          onCompositionEnd={e => { composing.current = false; setLength(e.currentTarget.value.trim().length); }}
+          onInput={e => { if (!composing.current) setLength(e.currentTarget.value.trim().length); }}
+          onKeyDown={e => {
+            if (composing.current || e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submit(); }
+          }}/>
         <p className="pause-memo-hint">{length} / {MAX_LENGTH}자{length < MIN_LENGTH ? ` · ${MIN_LENGTH}자 이상 필요` : ''}</p>
         {error && <p className="pause-memo-status review-error" role="alert">{error}</p>}
         <div className="pause-memo-actions">
