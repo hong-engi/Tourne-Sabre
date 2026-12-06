@@ -1,22 +1,24 @@
 const STORAGE_PREFIX = 'tourne-sabre-personal-best:';
 const sessionBests = new Map();
 
-export function readPersonalBest(difficulty) {
+export function readPersonalBest(difficulty, accountId = null) {
+  const key = STORAGE_PREFIX + (accountId ? `account:${accountId}:` : '') + difficulty;
   try {
-    const saved = window.localStorage.getItem(STORAGE_PREFIX + difficulty);
+    const saved = window.localStorage.getItem(key);
     const xp = saved === null ? null : Number(saved);
-    if (Number.isFinite(xp) && xp >= 0) return Math.max(xp, sessionBests.get(difficulty) ?? 0);
+    if (Number.isSafeInteger(xp) && xp >= 0) return Math.max(xp, sessionBests.get(key) ?? 0);
   } catch { /* Use the in-memory record when storage is unavailable. */ }
-  return sessionBests.get(difficulty) ?? null;
+  return sessionBests.get(key) ?? null;
 }
 
-export function savePersonalBest(difficulty, xp) {
-  if (!Number.isFinite(xp) || xp < 0 || xp <= (readPersonalBest(difficulty) ?? -1)) return false;
+export function savePersonalBest(difficulty, xp, accountId = null) {
+  if (!Number.isSafeInteger(xp) || xp < 0 || xp <= (readPersonalBest(difficulty, accountId) ?? -1)) return false;
+  const key = STORAGE_PREFIX + (accountId ? `account:${accountId}:` : '') + difficulty;
   try {
-    window.localStorage.setItem(STORAGE_PREFIX + difficulty, String(xp));
-    sessionBests.delete(difficulty);
+    window.localStorage.setItem(key, String(xp));
+    sessionBests.delete(key);
   } catch {
-    sessionBests.set(difficulty, xp);
+    sessionBests.set(key, xp);
   }
   return true;
 }

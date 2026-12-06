@@ -7,7 +7,8 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [App.js](App.js) | 494 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` `DpsLobby` `shouldShowGrant` `useTutorialCooldown` `CombatVitals` |
+| [AccountPanel.js](AccountPanel.js) | 213 | 로비 Google 로그인, 계정 세션 상태, 게스트 기록 가져오기와 최고 XP 동기화 | `useAccount` `AccountPanel` `accountRequest` `importKey` `needsGuestImport` `markGuestImported` `applyScores` `loadGoogle` `GoogleSignIn` |
+| [App.js](App.js) | 499 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` `DpsLobby` `shouldShowGrant` `useTutorialCooldown` `CombatVitals` |
 | [AugmentIdeas.js](AugmentIdeas.js) | 268 | Lab 증강 아이디어 탭: 미구현 증강 초안 검토·상태 관리 | `IDEA_STATUS` `filterIdeas` `AugmentIdeas` |
 | [AugmentPicker.js](AugmentPicker.js) | 636 | 레벨업 증강 선택 UI와 시너지·보유 증강 표시 | `PixelGem` `StackSlots` `SynergyBar` `AugmentCard` `OwnedAugments` `AugmentPicker` |
 | [ChargePips.js](ChargePips.js) | 14 | 충전형 스킬의 충전 칸 픽셀 표시 | `ChargePips` |
@@ -75,7 +76,7 @@
 | [mapdraw.js](mapdraw.js) | 4852 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `resumeEffects` `addEffect` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
 | [motion.js](motion.js) | 131 | 서버 스냅샷 보간 버퍼와 지터 적응 처리 | `MotionBuffer` `constructor` `clear` `push` `adapt` `currentDelay` `timeline` `bracket` `stampAt` `sample` |
 | [object.js](object.js) | 244 | 클라이언트 플레이어·아이템 객체 정의 | `Player` `Pos` `Item` |
-| [personalBest.js](personalBest.js) | 23 | 난이도별 개인 최고 XP 기록의 브라우저 저장과 조회 | `readPersonalBest` `savePersonalBest` |
+| [personalBest.js](personalBest.js) | 25 | 난이도별 개인 최고 XP 기록의 브라우저 저장과 조회 | `readPersonalBest` `savePersonalBest` |
 | [playerWeaponBounds.json](playerWeaponBounds.json) | 14 | 플레이어 무기 스프라이트 충돌 사각형 데이터 |  |
 | [playerWeaponGeometry.js](playerWeaponGeometry.js) | 148 | 플레이어 무기 위치·충돌 기하(공유 모듈) | `mainWeaponType` `playerWeaponType` `playerWeaponFrame` `sabreSlices` `sabreHeightForBladeScale` `preparePlayerWeapon` `preparePlayerAttackWeapon` `playerWeaponTouches` `playerWeaponContact` |
 | [reportWebVitals.js](reportWebVitals.js) | 14 | CRA 기본 웹 성능 지표 보고 유틸 |  |

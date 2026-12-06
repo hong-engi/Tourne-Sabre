@@ -60,6 +60,12 @@ Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from on
    - Render builds the multi-stage `Dockerfile`, runs health checks against `/healthz`, and exposes the game over HTTPS.
    - Render deploys from the `release` branch (`branch: release` in `render.yaml`), so pushes to `main` do not redeploy. If the service was created from `main`, set Settings → Build & Deploy → Branch to `release`.
 
+### Google 로그인 설정
+
+1. Google Cloud에서 동의 화면을 구성하고 **웹 애플리케이션** OAuth 클라이언트를 만든다. **승인된 JavaScript 원본**에 게임의 기준 URL을 등록한다. 운영 예시는 `https://tourne-sabre-sg.onrender.com`, 로컬 CRA 개발 서버는 `http://localhost:3000`이다. 경로와 끝의 슬래시 없이 입력한다. [Google Identity Services 설정](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+2. 백엔드 환경에 `GOOGLE_CLIENT_ID`와 `GOOGLE_LOGIN_ORIGIN`을 설정한다. `GOOGLE_LOGIN_ORIGIN` 값은 게임을 여는 원본과 같아야 한다. 두 값이 설정되면 해당 원본의 로비에 로그인 버튼이 표시된다.
+3. `MONGODB_URI`로 기존 MongoDB 연결을 사용한다. Google 계정 세션과 난이도별 개인 최고 XP는 서버에서 저장한다. 브라우저에서 처음 로그인할 때 보관 중인 게스트 기록을 가져와 난이도별로 높은 쪽을 저장한다.
+
 ## 배포 절차 (`scripts/deploy.js`)
 
 배포 요청을 받으면 `node scripts/deploy.js`를 실행한다. `release`에 직접 푸시하지 않는다. 재배포는 진행 중인 서버 런을 초기화하며 대개 5~20분 걸리므로 백그라운드 실행을 권장한다. 점검이 실패하면 실패 내용을 알리고 원인을 수정한 뒤 다시 실행한다. 배포가 끝나면 내장 브라우저로 사이트를 열어 확인하고 배포된 커밋, 번들 이름, 확인 결과를 보고한다.

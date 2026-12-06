@@ -11,6 +11,7 @@ const runtime = require('./game/runtime');
 const { playLog } = require('./game/playLog');
 const { runStore, BOARDS } = require('./db/runStore');
 const { attachGameplay } = require('./game/gameplayTransport');
+const { accountRoutes } = require('./routes/account');
 
 // A dropped socket (network blip, Render instance swap) keeps its player for a
 // short grace period so the reconnecting client can reclaim it.
@@ -20,6 +21,7 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS, gameplay = true }
   const app = express();
 
   app.use(cors());
+  app.use('/account', accountRoutes());
   // Mounted before the 8mb JSON parser: reviews carry their own 16kb limit.
   app.use('/reviews', require('./routes/reviews')());
   app.use(bodyParser.json({ limit: '8mb' })); // memo screenshots

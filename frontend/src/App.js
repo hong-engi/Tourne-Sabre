@@ -24,6 +24,7 @@ import './pixel-ui.css';
 import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import {readPersonalBest} from './personalBest';
+import AccountPanel, {useAccount} from './AccountPanel';
 import sabreSprite from './assets/pixel/sabre.png';
 import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
@@ -140,6 +141,7 @@ function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
 
 export default function App({dpsPractice = false}) {
   const myref = useRef({});
+  const account = useAccount(!dpsPractice);
   const recordAttempt = useRef(null);
   const [recordNotice, setRecordNotice] = useState(false);
   const lobbyEmblem = useRef(null);
@@ -194,7 +196,7 @@ export default function App({dpsPractice = false}) {
 
   const onStatus = useCallback((next, online, error) => {
     if (next && !dpsPractice && !next.tutorialRun && !next.dps && next.mode !== 'pvp') {
-      if (!recordAttempt.current) recordAttempt.current = {best: readPersonalBest(next.difficulty), announced: false};
+      if (!recordAttempt.current) recordAttempt.current = {best: readPersonalBest(next.difficulty, myref.current.recordAccountId), announced: false};
       const attempt = recordAttempt.current;
       if (!attempt.announced && attempt.best !== null && next.xp > attempt.best) {
         attempt.announced = true;
@@ -218,6 +220,7 @@ export default function App({dpsPractice = false}) {
     setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
+  myref.current.saveBest = (difficulty, xp) => account.saveBest(myref.current.recordAccountId, difficulty, xp);
   const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen} = getHudDerived(hud);
   // Augments granted by another augment (hud.lastAugmentGrant): reveal them once; a grant older than the first sync is ignored.
   const [grantSeen, setGrantSeen] = useState(undefined);
@@ -357,6 +360,7 @@ export default function App({dpsPractice = false}) {
   }, [settingsOpen, changeLobbyView]);
 
   const joinRun = (_runId, requestedTutorial) => {
+    myref.current.recordAccountId = account.id;
     recordAttempt.current = null;
     setRecordNotice(false);
     setDismissed([]);
@@ -404,15 +408,16 @@ export default function App({dpsPractice = false}) {
           <h2 id="personal-bests-title">개인 최고 기록</h2>
           <dl>
             {Object.entries(DIFFICULTY_LABELS).map(([mode, label]) => {
-              const score = readPersonalBest(mode);
+              const score = readPersonalBest(mode, account.id);
               return <div key={mode}>
                 <dt>{label}</dt>
                 <dd>{score === null ? '기록 없음' : `${score.toLocaleString('ko-KR')} XP`}</dd>
-                {lastRun?.newPersonalBest && lastRun.difficulty === mode && <dd className="personal-best-new">새 기록</dd>}
+                {lastRun?.newPersonalBest && lastRun.difficulty === mode && (lastRun.recordAccountId ?? null) === account.id && <dd className="personal-best-new">새 기록</dd>}
               </div>;
             })}
           </dl>
         </section>
+        <AccountPanel account={account}/>
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
       </>}
       <Textbox disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}

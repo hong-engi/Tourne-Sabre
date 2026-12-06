@@ -443,6 +443,10 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .personal-bests dt { color: #9cbaa9; }
 .personal-bests dd { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .personal-bests .personal-best-new { color: #ffe199; font-size: 11px; }
+.account-panel {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px;
+  margin: -6px 0 14px; color: #dcebd5; font: 12px/1.4 system-ui, sans-serif;
+}
 .scoreboard-drawer {
   position: relative; flex: none; width: 0; margin: -3px 0 -9px 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s linear 260ms;

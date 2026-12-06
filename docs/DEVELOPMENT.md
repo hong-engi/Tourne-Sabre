@@ -24,7 +24,7 @@
 - 설치는 `npm ci --prefix frontend`, `npm ci --prefix backend`를 사용한다. react-scripts 4이므로 Node 18 이상에서 프런트 명령에 `NODE_OPTIONS=--openssl-legacy-provider`를 설정한다.
 - 개발 서버(3000) 실행을 요청받으면 별도 지시가 없는 한 `npm run watch --prefix backend`와 `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`를 함께 띄운다. `./scripts/dev.sh`로 두 서버(3000, 8080)를 인메모리 스코어보드로 실행할 수도 있다.
 - `npm start --prefix backend`는 통합 서버를 띄운다(`PORT`, 기본 8080, `frontend/build/`가 있으면 함께 서빙). `npm run watch --prefix backend`의 `backend/src/supervisor.js`는 `backend/src`나 공유 `gameRules.js`·`bodyPhysics.js` 변경을 감지한다. 재시작은 서버 플레이어를 지우므로 `GET /map/player`가 비었을 때만 한다. 포트 변경 시 `frontend/src/apiConfig.js`와 `frontend/src/setupProxy.js`를 확인한다.
-- 백엔드의 게임 상태는 인메모리다. MongoDB는 `MONGODB_URI`가 있을 때 스코어보드에만 쓰며 로컬 실행에는 필요 없다. 개인 연결 문자열은 gitignore된 `.env.local`에만 둔다.
+- 백엔드의 게임 상태는 인메모리다. MongoDB는 `MONGODB_URI`가 있을 때 스코어보드, 리뷰, 계정과 계정 기록을 저장한다. 로컬 게스트 플레이는 MongoDB 없이 실행할 수 있다. 개인 연결 문자열은 gitignore된 `.env.local`에만 둔다.
 - 로비는 `frontend/package.json`의 `version`에 `gameRevision`을 네 번째 숫자로 붙여 표시한다. `gameRevision`이 0이면 세 숫자만 표시한다. 프런트 실행·빌드 스크립트가 표시용 버전을 `REACT_APP_VERSION`으로 전달한다.
 
 ### 게임 버전 판정과 갱신
