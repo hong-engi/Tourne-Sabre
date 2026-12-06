@@ -446,7 +446,7 @@ function AugmentIconLegend({texts}){
 // On touch screens a finger still held from moving lands on a card the moment the picker appears.
 const ARM_MS=700;
 
-export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,tutorialGuide}){
+export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,tutorialGuide,onCancelDraft}){
   const panel=useRef(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[armed,setArmed]=useState(false);
   const [skillTip,setSkillTip]=useState(null),[skillModal,setSkillModal]=useState(null);
@@ -557,9 +557,10 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
     <header className="augment-header">
       <div>
         <h2 id="augment-title">{pending?(offer&&offer.boss?'보스 처치 보상':skillOnly?'시작 스킬 선택':'증강 선택'):'획득한 증강'}</h2>
-        <p>{pending>0&&tier&&!mixed&&!skillOnly&&<><span className={`augment-header-tier augment-header-tier-${tier.id}`}>{tier.name}</span> · </>}{pending?`남은 선택 ${pending}회`:`${ownedAugments.length}개 보유`}</p>
+        <p>{pending>0&&tier&&!mixed&&!skillOnly&&<><span className={`augment-header-tier augment-header-tier-${tier.id}`}>{tier.name}</span> · </>}{hud.dps?`선택 ${hud.dps.picked} / ${hud.dps.settings.picks}`:pending?`남은 선택 ${pending}회`:`${ownedAugments.length}개 보유`}</p>
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
+      {onCancelDraft&&<button type="button" className="mode-switch-btn" disabled={busy} onClick={onCancelDraft}>선택 종료</button>}
       {!touchMode&&offerLegend}
       {pending>0&&tier&&!mixed&&!skillOnly&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}{pickerStage==='tiers'&&<TutorialHighlight/>}</span>}
     </header>

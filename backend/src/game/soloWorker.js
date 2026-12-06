@@ -19,7 +19,7 @@ const transport = {
   },
 };
 
-attachGameplay(transport, { reconnectGraceMs: 0 });
+attachGameplay(transport, { reconnectGraceMs: 0, allowDpsPractice: true });
 
 self.onmessage = ({ data }) => {
   const { event, args = [], requestId } = data;

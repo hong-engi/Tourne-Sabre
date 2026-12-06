@@ -43,7 +43,7 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.x = Number.isFinite(x) ? x : 0;
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
-const makePlayer = async (name, easy=false, tutorial=false) => {
+const makePlayer = async (name, easy=false, tutorial=false, dps=null, repeatDps=false) => {
   const next = new Player(name);
   next.loadout = [];
   next.spells = [];
@@ -56,9 +56,9 @@ const makePlayer = async (name, easy=false, tutorial=false) => {
     next.tutorialConfirm = {text: null, nextPhase: 'about'};
   }
   next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
-  next.augmentMenuOpen=false;
+  next.augmentMenuOpen=!!dps;
   next.manualPaused=false;
-  await map.addPlayer(next);
+  await map.addPlayer(next,dps,repeatDps);
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
   map.reset();
@@ -66,7 +66,12 @@ const makePlayer = async (name, easy=false, tutorial=false) => {
   runStartedAt = performance.now();
   player = next;
   // PvE starts with a skill pick (four cards, like an augment offer).
-  if (!tutorial && !next.loadout.length) next.augmentMenuAt=performance.now()+400;
+  if (dps) {
+    next.augmentMenuOpen=next.dps.phase==='draft';
+    next.manualPaused=!next.augmentMenuOpen;
+    setSkillPause(next,true,performance.now());
+  }
+  else if (!tutorial && !next.loadout.length) next.augmentMenuAt=performance.now()+400;
   map.setActivePlayer(player);
   resetEffects();
   return next.id;
@@ -153,10 +158,20 @@ export function setAugmentMenu(open) {
   player.augmentMenuOpen=open;player.augmentMenuAt=0;
   setSkillPause(player,open||!!player.manualPaused,performance.now());
 }
+export async function startDpsRun(settings){
+  const current=player;
+  if(!current?.dps||current.dps.phase!=='ready')return;
+  await map.startDps(current,settings);
+  if(player!==current)return;
+  current.manualPaused=false;
+  setSkillPause(current,false,performance.now());
+  map.requestSync();
+}
 export function setManualPause(paused) {
   if(!player)return;
   player.manualPaused=!!paused;
   setSkillPause(player,!!player.augmentMenuOpen||player.manualPaused,performance.now());
+  if(player.dps)map.requestSync();
 }
 export function toggleManualPause() {
   if(!player)return;
@@ -169,7 +184,8 @@ export async function chooseAugment(id) {
   const pending=current.augments.length<offerCount(current.lv,current.bonusAugments);
   const now=performance.now();
   const guided=current.tutorial&&!current.tutorialFinished;
-  current.augmentMenuOpen=pending&&!guided;
+  current.augmentMenuOpen=current.dps?current.dps.phase==='draft':pending&&!guided;
+  if(current.dps&&!current.augmentMenuOpen)current.manualPaused=true;
   if(guided){
     current.tutorialPhase=['thrust','reverse','ignite','wind','carousel'][current.augments.length-1];
     current.augmentMenuAt=pending?now+LEVEL_UP_MENU_DELAY:0;
@@ -248,8 +264,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     const clearJoystick = () => setJoystickMove(0, 0);
     const endRun = (fallen, time, quit = false) => {
       quitRequested = false;
-      deathScene = {
+      const scene = deathScene = {
         quit,
+        resultReady: !fallen.dps,
         fallen: {...fallen, pos: {x: fallen.pos.x, y: fallen.pos.y}},
         startedAt: time,
         result: {
@@ -261,6 +278,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           playSeconds: Math.floor(activePlayMs / 1000),
           slowFrames: slowFrames && !lowSpecRef.current,
           easy: !!fallen.easy,
+          dps: fallen.dps,
         },
       };
       player = null;
@@ -268,7 +286,12 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       resetFrameWindow();
       lastAutoCastAt = {};
       clearJoystick();
-      map.kill(fallen, quit ? 'quit' : 'kill');
+      const removal = map.kill(fallen, quit ? 'quit' : 'kill');
+      if (fallen.dps) {
+        removal.then(result => {
+          if (result) scene.result.dps = result;
+        }).catch(() => {}).finally(() => { scene.resultReady = true; });
+      }
       onStatus(null, socket.connected, socket.error);
     };
     const resize = () => {
@@ -308,6 +331,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         manualPaused: !!player.manualPaused,
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         easy: !!player.easy,
+        dps: player.dps,
         tutorialCast: player.tutorialCast?.step,
         tutorialCarouselCasts: player.tutorialCarouselCasts || 0,
         tutorialEmberPending: !!player.tutorialEmberAt,
@@ -365,6 +389,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         // Quitting skips the death animation: show the result right away and fade out.
         endRun(player,time,true);
         deathScene.startedAt=time-DEATH_HOLD_MS;
+      } else if(player?.dps?.phase==='done'&&!player.dead()){
+        endRun(player,time,true);
+        deathScene.startedAt=time-DEATH_HOLD_MS;
       } else if(player){
         deathScene = null;
         if (canvas.style.opacity) canvas.style.opacity = '';
@@ -393,12 +420,12 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         const zoomScale = reducedMotion.matches ? 1 : 1 - .22 * eased;
         draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: deathScene.quit ? undefined : elapsed, zoomScale});
         canvas.style.opacity = String(1 - eased);
-        if (elapsed >= DEATH_HOLD_MS && !deathScene.resultShown) {
+        if (elapsed >= DEATH_HOLD_MS && deathScene.resultReady && !deathScene.resultShown) {
           deathScene.resultShown = true;
           myref.current.appearThis(deathScene.result);
         }
-        if (progress === 1) {
-          if (process.env.NODE_ENV==='production') reloadIfUpdated(deathScene.result);
+        if (progress === 1 && deathScene.resultShown) {
+          if (process.env.NODE_ENV==='production'&&!deathScene.result.dps) reloadIfUpdated(deathScene.result);
           deathScene = null;
           resetEffects();
         }

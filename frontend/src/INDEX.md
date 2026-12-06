@@ -7,14 +7,15 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [App.js](App.js) | 439 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `readFirstRun` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` |
+| [App.js](App.js) | 461 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `readFirstRun` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` `DpsLobby` `shouldShowGrant` |
 | [AugmentIdeas.js](AugmentIdeas.js) | 268 | Lab 증강 아이디어 탭: 미구현 증강 초안 검토·상태 관리 | `IDEA_STATUS` `filterIdeas` `AugmentIdeas` |
-| [AugmentPicker.js](AugmentPicker.js) | 583 | 레벨업 증강 선택 UI와 시너지·보유 증강 표시 | `PixelGem` `StackSlots` `SynergyBar` `AugmentCard` `OwnedAugments` `AugmentPicker` |
+| [AugmentPicker.js](AugmentPicker.js) | 636 | 레벨업 증강 선택 UI와 시너지·보유 증강 표시 | `PixelGem` `StackSlots` `SynergyBar` `AugmentCard` `OwnedAugments` `AugmentPicker` |
 | [ChargePips.js](ChargePips.js) | 14 | 충전형 스킬의 충전 칸 픽셀 표시 | `ChargePips` |
 | [CodexLab.js](CodexLab.js) | 947 | Lab 스킬·주문·증강 도감 탭과 피드백 편집 | `isComposingKey` `commitThen` `filterItems` `DescriptionEditor` `CoeffEditor` `CodexLab` |
 | [ControlsTutorial.js](ControlsTutorial.js) | 186 | 실전 튜토리얼의 단계 판정·안내와 완료 여부 저장 | `tutorialSeen` `markTutorialSeen` `getTutorialStep` `TutorialComplete` `ControlsTutorial` |
 | [DebugConsole.js](DebugConsole.js) | 53 | 로컬 개발용 디버그 콘솔(보스 레벨 점프 등) | `DEBUG_CONSOLE_ENABLED` `DEBUG_CONSOLE_CODE` `DebugConsole` |
 | [DescriptionText.js](DescriptionText.js) | 398 | 설명 문구 속 아이콘 토큰 렌더링과 아이콘 목록 | `DESCRIPTION_ICONS` `ICON_PATHS` `pathCells` `cellsPath` `badgedShape` `statColorStyle` `IconSvg` `DescIcon` `plainDescription` `hasDescriptionDetails` `extractDescriptionIcons` `DescriptionText` … |
+| [DpsPractice.js](DpsPractice.js) | 147 | 실전 DPS 실험의 설정·준비·측정 화면과 JSON 로그 저장 | `saveDpsLog` `DpsPracticeLobby` `DpsReady` `DpsHud` |
 | [EnemyLab.js](EnemyLab.js) | 617 | Lab 몬스터 도감 그리드와 전체화면 전투 시험장 | `SECTIONS` `sectionFromUrl` `labGroup` `filterTypes` `IdeaMemo` `EnemyLab` |
 | [GrantNotice.js](GrantNotice.js) | 56 | 증강으로 얻은 증강(도박사·미스터리 티켓 등)을 카드로 보여 주는 획득 알림 패널 | `GrantNotice` |
 | [IconLab.js](IconLab.js) | 299 | Lab 아이콘 탭: 설명 아이콘 배지 픽셀 편집기 | `cellsToLayers` `IconLab` `badgeCells` `lineCells` `defaultColor` `StatSample` |
@@ -42,7 +43,7 @@
 | [augmentProgress.js](augmentProgress.js) | 77 | 증강 진행 수치를 플레이어 표시 문구로 변환 | `percent` `augmentProgress` |
 | [bodyPhysics.js](bodyPhysics.js) | 237 | 원형 몸체 물리·접촉 밀어내기 예측(공유 모듈) | `WORLD_LIMIT` `inverseMass` `separateBodies` `predictPlayer` `contactKnockback` `isRushing` `isDashing` `hasIntangibleBody` |
 | [buildFlags.js](buildFlags.js) | 4 | 개발 전용 기능 노출 여부 플래그(프로덕션 제외) | `FEEDBACK_ENABLED` |
-| [canvas.js](canvas.js) | 406 | 게임 캔버스 루프와 외부에서 호출하는 조작 함수 | `quitRun` `setAutoCast` `setJoystickMove` `activateSkill` `confirmTutorial` `finishTutorial` `runAutoCast` `setAugmentMenu` `setManualPause` `toggleManualPause` `chooseAugment` `captureScreenshot` … |
+| [canvas.js](canvas.js) | 452 | 게임 캔버스 루프와 외부에서 호출하는 조작 함수 | `quitRun` `setAutoCast` `setJoystickMove` `activateSkill` `confirmTutorial` `finishTutorial` `runAutoCast` `setAugmentMenu` `startDpsRun` `setManualPause` `toggleManualPause` `chooseAugment` … |
 | [codexCatalog.js](codexCatalog.js) | 134 | Lab 도감·피드백용 스킬·주문·증강 카탈로그(공유) | `ORIGINAL` `TIER_NAMES` `abilityTiming` `catalog` |
 | [codexPreview.js](codexPreview.js) | 276 | 도감 카드의 루프 이펙트 미리보기 캔버스 그리기 | `warnMissingLook` `timeline` `moveAt` `ghostPathAt` `drawGhostPath` `anchorPos` `drawSword` `drawWallAugment` `drawAux` `draw` |
 | [codexScenario.js](codexScenario.js) | 181 | 도감 훈련장 상황 설정(체력·적·보스 등) | `SKILL_CODES` `SPELL_CODES` `SITUATIONS` `scenarioFor` |
@@ -57,7 +58,7 @@
 | [enemyWeaponArt.js](enemyWeaponArt.js) | 24 | 적 무기 이미지와 색조 매핑 | `enemyWeaponArt` |
 | [enemyWeaponBounds.json](enemyWeaponBounds.json) | 11 | 적 무기 스프라이트 충돌·영역 사각형 데이터 |  |
 | [enemyWeaponGeometry.js](enemyWeaponGeometry.js) | 128 | 적 무기 칼날 위치·충돌 기하(공유 모듈) | `weaponSpriteWidth` `localBladeRects` `orbitalBladePose` `bladeHazardType` `hazardBladePose` `bladeShotType` `shotBladePose` `bladeTouches` `bladeTouchesBox` `bladeTouchesSword` |
-| [frameUpdater.js](frameUpdater.js) | 512 | 매 프레임 플레이어 상태 갱신·경험치·증강 메뉴 처리 | `LEVEL_UP_MENU_DELAY` `NOVA_MENU_DELAY` `gainXp` `tutorialLessonReady` `holdTutorialMessage` `updateAugmentMenu` `hitEffect` `showHeal` `holdInBossRing` `frameUpdate` |
+| [frameUpdater.js](frameUpdater.js) | 522 | 매 프레임 플레이어 상태 갱신·경험치·증강 메뉴 처리 | `LEVEL_UP_MENU_DELAY` `NOVA_MENU_DELAY` `gainXp` `tutorialLessonReady` `holdTutorialMessage` `updateAugmentMenu` `hitEffect` `showHeal` `holdInBossRing` `frameUpdate` |
 | [gameRules.js](gameRules.js) | 1265 | 진행·증강·스킬 규칙의 공유 원본(서버와 공용) | `FAN_SPREAD_BLADE` `prismBoomerangColors` `PLAYER_BASE` `holdBreathLength` `OFFER_TOTAL` `OFFER_MAX_SKILLS` `GAMBLER_HIDDEN_ID` `setExtras` `SYNERGIES` `SYNERGY_MAP` `SYNERGY_TAGS` `synergiesOf` … |
 | [ghostTrailFx.js](ghostTrailFx.js) | 66 | 검 궤적 잔상 이펙트 캔버스 그리기 | `curve` `draw` |
 | [hazardAnimation.js](hazardAnimation.js) | 20 | 장판 위험 지대 프레임 선택 계산 | `HAZARD_FRAME_COUNTS` `hazardFrame` |
@@ -67,7 +68,7 @@
 | [input.js](input.js) | 27 | 키보드 입력 바인딩과 게임·Lab 키 목록 | `LAB_CODES` `bindGameInput` |
 | [knockPrediction.js](knockPrediction.js) | 81 | 적 접촉 넉백의 클라이언트 즉시 예측과 서버 보정 | `predictContactKnocks` `reconcileServerKnocks` `clearKnockPrediction` |
 | [levelUpEffect.js](levelUpEffect.js) | 75 | 레벨업 오라 링 이펙트 그리기 | `LEVEL_UP_DURATION` `drawLevelUpAura` `ring` |
-| [map.js](map.js) | 407 | 전투 엔진 명령 전송과 적·투사체 스냅샷 병합 | `compactPlayerSync` `isSwordsaintWave` `mergeShots` `shotAt` `map` `MapState` `constructor` `serverNow` `reset` `setActivePlayer` `applyItemList` `applyItemPatch` … |
+| [map.js](map.js) | 424 | 전투 엔진 명령 전송과 적·투사체 스냅샷 병합 | `compactPlayerSync` `isSwordsaintWave` `mergeShots` `shotAt` `map` `MapState` `constructor` `serverNow` `reset` `setActivePlayer` `applyItemList` `applyItemPatch` … |
 | [mapdraw.js](mapdraw.js) | 4278 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `addEffect` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
 | [motion.js](motion.js) | 131 | 서버 스냅샷 보간 버퍼와 지터 적응 처리 | `MotionBuffer` `constructor` `clear` `push` `adapt` `currentDelay` `timeline` `bracket` `stampAt` `sample` |
 | [object.js](object.js) | 244 | 클라이언트 플레이어·아이템 객체 정의 | `Player` `Pos` `Item` |

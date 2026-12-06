@@ -2,6 +2,7 @@ const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
+const dpsPractice=require('./dpsPractice');
 const bestiary=require('./bestiary');
 const {install:installVariants,VARIANTS,GIANT,attackRange}=require('./variants');
 const geometry=require('../../../frontend/src/hazardGeometry');
@@ -543,6 +544,9 @@ class EnemyArena {
   // before `threat`, so its boss arrives through the normal boss path
   // (vacuum, arena ring) in a few seconds. Earlier milestones count as done.
   debugJumpTo(threat,now,boss){
+    return this.jumpToThreat(threat,now,boss,DEBUG_LEAD_MS);
+  }
+  jumpToThreat(threat,now,boss,leadMs=0){
     if (this.mode!=='pve') return false;
     const level=Math.max(1,Math.floor(Number(threat)||1));
     if (boss&&level>5&&level%5===0) {
@@ -557,12 +561,12 @@ class EnemyArena {
     this.enemies=[];this.projectiles=[];this.hazards=[];this.blasts=[];this.zones=[];this.renderZones=[];this.boulders=[];this.walls=[];this.decoys=[];
     this.clearTamedVariants();
     this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;this.bleeds.clear();
-    this.startedAt=now-threatStartMs(level)+DEBUG_LEAD_MS;
+    this.startedAt=now-threatStartMs(level)+leadMs;
     this.pveThreatOffset=0;this.pveBossMilestone=null;
     this.encounters=new Set();this.elitePacks=null;
     for (let m=1;m<level;m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
-    this.seededMilestones=true;this.threatLevel=Math.max(1,level-1);
-    this.nextSpawn=now+DEBUG_LEAD_MS;
+    this.seededMilestones=true;this.threatLevel=leadMs?Math.max(1,level-1):level;
+    this.nextSpawn=now+leadMs;
     return true;
   }
   // A telegraphed area attack. Drawn from creation until armAt, then deals
@@ -912,7 +916,8 @@ class EnemyArena {
         if(attempt===23&&fallback){spawnX=fallback.x;spawnY=fallback.y;}
       }
     }
-    const strong=spec.tier==='elite'||spec.tier==='boss',power=strong?scale.elitePower:scale.power*REGULAR_DAMAGE;
+    const strong=spec.tier==='elite'||spec.tier==='boss';
+    const power=(strong?scale.elitePower:scale.power*REGULAR_DAMAGE)*(this.enemyAttackScale??1);
     const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*(spec.tier==='boss'?2:1)*this.enemyHpScale));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
@@ -1050,7 +1055,9 @@ class EnemyArena {
     }
     if (amount>0&&info.sweep&&mod&&mod.own.executionerEye&&e.execMarkBy===credit&&e.execMarkUntil>now&&e.tier!=='boss'&&e.hp<=e.hpmax*V.executionerEye.markHpBelow) {e.execMarkUntil=0;amount=Math.max(amount,e.hp);}
     if (e.type==='stalker'&&amount>0) e.ramp=0;
+    const hpBefore=e.hp;
     if (e.hp-amount<=0&&bestiary.AI[e.type]&&bestiary.onLethal(this,e,amount-e.hp,now)) {
+      if (this.dps&&this.dps.playerId===credit) dpsPractice.add(this.dps,'damage',hpBefore);
       const r=this.reward(credit);
       if (r) r.hits.push({id:e.id,x:e.x,y:e.y,nx:info.nx||0,ny:info.ny||0,damage:amount,killed:false,...info.flags});
       return amount;
@@ -1060,6 +1067,7 @@ class EnemyArena {
     if (mod) this.batch19Dealt(credit,mod,info,Math.min(amount,e.hp));
     const overkill=Math.max(0,amount-e.hp);
     e.hp=Math.max(0,e.hp-amount);
+    if (this.dps&&this.dps.playerId===credit) dpsPractice.add(this.dps,'damage',hpBefore-e.hp);
     const r=this.reward(credit),hit=info.hitTarget||e;
     if (r) {
       const killed=e.hp===0;
@@ -1149,6 +1157,7 @@ class EnemyArena {
     if (r) {
       if (this.mode!=='pve') r.xp+=dropXp;
       r.kills++;
+      if (this.dps&&this.dps.playerId===credit) dpsPractice.add(this.dps,'kills',1);
       if (info.thrust) r.thrustKills++;
     }
     if (e.rushElite) this.rushReward(e);
@@ -1559,7 +1568,7 @@ class EnemyArena {
         }
       }
       if(this.bossDelay)this.bossDelay.at+=dt*1000;if(this.ringWave)this.ringWave.at+=dt*1000;if(this.nextRingWave!=null)this.nextRingWave+=dt*1000;this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
-      const damage=this.resolveContacts(living,now);
+      const damage=this.dps?[]:this.resolveContacts(living,now);
       this.recordPoses(now);
       return damage;
     }
@@ -1742,7 +1751,7 @@ class EnemyArena {
       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
       const areaSlow=this.chronoSlow(e.x,e.y,players)*gravSlow,arenaSpeed=arena&&e.tier!=='boss'?arena.speed:1;
       e.fieldSlowed=areaSlow*arenaSpeed<1;
-      const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed,speedScale=(e.speedScale||1)*slow*this.variantSpeed(e,now)*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
+      const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed*(this.enemyMoveScale??1),speedScale=(e.speedScale||1)*slow*this.variantSpeed(e,now)*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
         const bonus=dt*300;

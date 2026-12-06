@@ -632,3 +632,12 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   .combat-hud .skill-manual-wrap .skill-visual { height: 32px; line-height: 32px; }
   .combat-hud .skill-manual-wrap .skill-icon { width: 32px; height: 32px; }
 }
+.dps-card, .dps-ready { display: grid; gap: 12px; width: min(438px, 100%); box-sizing: border-box; }
+.dps-card h1, .dps-ready h2, .dps-card p, .dps-ready p { margin: 0; }
+.dps-card a { color: #d0e8af; }
+.dps-card .mode-switch-btn, .dps-ready .mode-switch-btn { min-height: 36px; }
+.dps-form, .dps-result { display: grid; gap: 10px; }
+.dps-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-align: left; }
+.dps-fields label { display: grid; gap: 4px; font-size: 13px; }
+.dps-fields input { width: 100%; box-sizing: border-box; padding: 6px; color: inherit; background: #183038; border: 1px solid #56736a; }
+.dps-hud { display: grid; gap: 4px; align-self: flex-start; text-align: left; line-height: 1.25; font-variant-numeric: tabular-nums; }

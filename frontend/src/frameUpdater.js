@@ -80,7 +80,7 @@ export function gainXp(me,xp,now=performance.now()){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).
   }
-  if(offerCount(me.lv)<=offers)return;
+  if(me.dps||offerCount(me.lv)<=offers)return;
   // Opening the picker covers the arena, so leave the visual cue time to read.
   me.augmentMenuAt=me.augmentMenuAt||now+LEVEL_UP_MENU_DELAY;
 }

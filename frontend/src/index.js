@@ -6,12 +6,12 @@ import reportWebVitals from './reportWebVitals';
 import {showUpdateBadge} from './updates';
 
 const EnemyLab = lazy(() => import('./EnemyLab'));
-const isLab = new URLSearchParams(window.location.search).has('lab');
-const screen = isLab ? (
+const query = new URLSearchParams(window.location.search);
+const screen = query.has('lab') ? (
   <Suspense fallback={<p role="status">도감 불러오는 중…</p>}>
     <EnemyLab />
   </Suspense>
-) : <App />;
+) : <App dpsPractice={query.has('dps')} />;
 
 ReactDOM.render(
   <React.StrictMode>

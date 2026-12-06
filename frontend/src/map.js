@@ -223,7 +223,7 @@ class MapState {
   // Re-register a living player the server no longer knows (server restart,
   // dropped connection), keeping its level, health and augments.
   async rejoin(player){
-    if(this.rejoining||!player||player.hp<=0||!this.hasLiveSocket())return;
+    if(this.rejoining||!player||player.dps||player.hp<=0||!this.hasLiveSocket())return;
     this.rejoining=true;
     try{
       const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,focusedSkill:player.focusedSkill,rejoin:true});
@@ -267,6 +267,13 @@ class MapState {
     player.physicsAck={seq:ledger.seq,x:ledger.x||0,y:ledger.y||0,vx:ledger.vx||0,vy:ledger.vy||0};
   }
   applyRecord(player,row){
+    if(row.dps){
+      player.dps=row.dps;
+      if(row.dps.phase==='draft'||row.dps.phase==='ready'||row.dps.phase==='exhausted'){
+        player.xp=row.dps.xp;
+        player.lv=row.lv;
+      }
+    }
     if(row.tutorialFinished)player.tutorialFinished=true;
     if(row.tutorialSpread)player.tutorialSpread=row.tutorialSpread;
     if(row.tutorialWindStep)player.tutorialWindStep=Math.max(player.tutorialWindStep||0,row.tutorialWindStep);
@@ -300,20 +307,28 @@ class MapState {
     player.hpmax=nextHpmax;
     const previousBonus=player.bonusAugments||0;
     player.bonusAugments=Math.max(previousBonus,Number(row.bonusAugments)||0);
-    if(player.bonusAugments>previousBonus&&(player.augments||[]).length<offerCount(player.lv,player.bonusAugments))player.augmentMenuAt=performance.now()+800;
+    if(!player.dps&&player.bonusAugments>previousBonus&&(player.augments||[]).length<offerCount(player.lv,player.bonusAugments))player.augmentMenuAt=performance.now()+800;
     if(row.lastAugmentGrant!==undefined)player.lastAugmentGrant=row.lastAugmentGrant;
     player.poisonUntil=row.poisonUntil||0;
     player.slowUntil=row.slowUntil||0;
     player.slowFactor=row.slowFactor??1;
     if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
-  async addPlayer(player){
-    const res=await this.emitWithAck('player:join',compactPlayerJoin(player));
+  async addPlayer(player,dps,repeatDps){
+    const payload=compactPlayerJoin(player);
+    if(dps)payload.dps=dps;
+    if(repeatDps)payload.repeatDps=true;
+    const res=await this.emitWithAck('player:join',payload);
     if(!res||!res.ok)throw new Error((res&&res.error)||'Local game worker is not ready');
     if(Number.isFinite(res.serverTime))this.clockOffset=res.serverTime-Date.now();
     this.playerList=res.players||[];
     if(Array.isArray(res.items))this.applyItemList(res.items);
     if(res.player)this.applyRecord(player,res.player);
+  }
+  async startDps(player,settings){
+    const res=await this.emitWithAck('dps:start',{id:player.id,settings});
+    if(!res?.ok)throw new Error(res?.error||'측정을 시작할 수 없습니다.');
+    this.applyRecord(player,res.player);
   }
   async chooseAugment(player,augment){
     const res=await this.emitWithAck('augment:choose',{id:player.id,augment,player:compactPlayerSync(player)});
@@ -385,7 +400,9 @@ class MapState {
   kill(player,reason='kill'){
     if(this.activePlayer===player)this.activePlayer=null;
     this.playerList=this.playerList.filter(p=>p._id!==player.id);
-    if(this.socket)this.socket.emit('player:kill',{id:player.id,reason});
+    const payload={id:player.id,reason};
+    if(player.dps)return this.emitWithAck('player:kill',payload);
+    if(this.socket)this.socket.emit('player:kill',payload);
     return Promise.resolve();
   }
   collectOrb(id){

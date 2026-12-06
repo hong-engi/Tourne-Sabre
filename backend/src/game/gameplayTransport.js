@@ -3,6 +3,7 @@ const playerdb = require('../db/playerdb');
 const progression = require('./progression');
 const runtime = require('./runtime');
 const { playLog } = require('./playLog');
+const dpsPractice = require('./dpsPractice');
 const rules = require('../../../frontend/src/gameRules');
 const { BOSSES } = require('./bestiary');
 
@@ -22,7 +23,8 @@ function debugBoss(id, boss) {
   return { ok: true, threat, bonusAugments: p.bonusAugments || 0 };
 }
 
-function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
+function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPractice = false } = {}) {
+  let previousDpsBuild = null;
   itemdb.setOnChange(row => {
     if (io.engine.clientsCount > 0) io.emit('items:patch', [row]);
   });
@@ -52,6 +54,11 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
       try {
         if (payload && payload.mode === 'pvp') throw new Error('PvP mode is no longer available.');
         const now = Date.now();
+        const dps = allowDpsPractice && payload?.dps ? dpsPractice.create(payload.dps) : null;
+        const repeat = dps && payload.repeatDps;
+        if (repeat && previousDpsBuild?.dps.settings.picks !== dps.settings.picks) {
+          throw new Error('같은 빌드의 증강 선택 횟수가 일치하지 않습니다.');
+        }
         const id = payload && String(payload.id ?? payload._id);
         keep(id);
         const existing = payload && payload.rejoin ? playerdb.get(id) : null;
@@ -59,13 +66,38 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
         socket.data.pid = record._id;
         if (!existing) {
           runtime.createPveArena(record._id, record.easy);
-          playLog.start(record);
+          if (dps) {
+            if (repeat) {
+              const build = structuredClone(previousDpsBuild);
+              const { _id, color } = record;
+              Object.assign(record, build, { _id, color });
+              dps.phase = 'ready';
+              dps.choices = build.dps.choices;
+              dps.arenaSeed = build.dps.arenaSeed;
+              record.lastAugmentGrant = null;
+            }
+            record.dps = dps;
+            if (!repeat) progression.ensureOfferSync(record._id);
+          } else playLog.start(record);
         } else runtime.arenaFor(record._id);
         if (record.tutorial && !record.tutorialFinished) progression.ensureOfferSync(record._id);
         const players = [progression.playerPublic(record, now)];
         if (typeof ack === 'function') ack({ ok: true, player: progression.playerRecord(record), players, serverTime: now });
       } catch (err) {
         if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    if (allowDpsPractice) socket.on('dps:start', (payload, ack) => {
+      try {
+        const p = playerdb.get(socket.data.pid);
+        if (!p || p._id !== payload?.id) throw new Error('측정 런을 찾을 수 없습니다.');
+        const build = p.dps?.phase === 'ready' ? structuredClone(p) : null;
+        dpsPractice.start(p, runtime.arenaFor(p._id), payload.settings, Date.now());
+        build.dps.arenaSeed = p.dps.arenaSeed;
+        previousDpsBuild = build;
+        ack({ ok: true, player: progression.playerRecord(p) });
+      } catch (err) {
+        ack({ ok: false, error: err.message });
       }
     });
     socket.on('mode:switch', (payload, ack) => {
@@ -105,7 +137,9 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
       const pid = socket.data && socket.data.pid;
       if (!pid || !payload || !payload.id) return;
       const p = playerdb.get(pid);
-      if (!p || p.hp <= 0 || progression.isStealthed(p, Date.now())) return;
+      const now = Date.now();
+      if (!p || p.hp <= 0 || progression.isStealthed(p, now) ||
+          (p.dps && (p.choosingAugment || !dpsPractice.canFight(p, now)))) return;
       const arena = runtime.arenaFor(pid);
       const orb = arena.collectOrb(payload.id, pid);
       if (orb && orb.kind === 'chest') {
@@ -121,13 +155,20 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS } = {}) {
         arena.healEvent(p, heal, Date.now());
       } else if (orb) playLog.orbXp(pid, orb.xp);
     });
-    socket.on('player:kill', payload => {
+    socket.on('player:kill', (payload, ack) => {
       const id = payload && (payload.id || payload);
       if (!id) return;
+      const p = playerdb.get(id);
+      let result;
+      if (p?.dps) {
+        dpsPractice.finish(p, Date.now(), payload.reason === 'kill' ? 'death' : 'quit');
+        result = dpsPractice.snapshot(p, true);
+      }
       playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');
       runtime.removePveArena(id);
       playerdb.removeSync(id);
       if (socket.data.pid === String(id)) socket.data.pid = null;
+      if (typeof ack === 'function') ack(result);
     });
     socket.on('player:spell', (payload, ack) => {
       try {

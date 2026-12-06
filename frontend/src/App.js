@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,finishTutorial,confirmTutorial,setJoystickMove,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import GrantNotice from './GrantNotice';
 import PauseMenu from './PauseMenu';
@@ -13,6 +13,7 @@ import Minimap from './Minimap';
 import SettingsMenu, {ModeRecommendation, SettingsButton} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
+import {DpsHud,DpsPracticeLobby,DpsReady,saveDpsLog} from './DpsPractice';
 import ControlsTutorial, {getTutorialStep, TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
 import {Textbox, loadEasy, saveEasy} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
@@ -86,7 +87,7 @@ function loadControlMode() {
 
 function getHudDerived(hud) {
   const level = hud ? hud.lv : 1;
-  const pending = hud ? Math.max(0, offerCount(level, hud.bonusAugments || 0) - (hud.augments || []).length) : 0;
+  const pending = hud && (!hud.dps || hud.dps.phase === 'draft') ? Math.max(0, offerCount(level, hud.bonusAugments || 0) - (hud.augments || []).length) : 0;
   const xpFloor = xpForLevel(level);
   const xpNext = xpForLevel(level + 1);
   const xpProgress = hud ? Math.min(100, Math.max(0, (hud.xp - xpFloor) / (xpNext - xpFloor) * 100)) : 0;
@@ -96,14 +97,28 @@ function getHudDerived(hud) {
   return {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen};
 }
 
-export default function App() {
+function DpsLobby({result, connected, transportError, onJoin}) {
+  return <div className="lobby-layer"><section className="lobby-card dps-card" aria-labelledby="dps-title">
+    <a href={window.location.pathname}>로비</a>
+    <h1 id="dps-title">실전 DPS 실험</h1>
+    {!connected && transportError && <p role="alert">로컬 게임 연결 오류 {transportError}</p>}
+    <DpsPracticeLobby result={result} disabled={!connected} onJoin={onJoin}/>
+  </section></div>;
+}
+
+function shouldShowGrant(active, hud, grantSeen, grantAt) {
+  return active && !!hud && grantSeen !== undefined && !!grantAt && grantAt !== grantSeen
+    && ((hud.lastAugmentGrant.added || []).length > 0 || (hud.lastAugmentGrant.replaced || []).length > 0);
+}
+
+export default function App({dpsPractice = false}) {
   const myref = useRef({});
   const lobbyEmblem = useRef(null);
   const lobbyCard = useRef(null);
   const previousLobbyHeight = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [active, setActive] = useState(false);
-  const [lastRun, setLastRun] = useState(takeSavedRun);
+  const [lastRun, setLastRun] = useState(() => dpsPractice ? null : takeSavedRun());
   const [firstRun, setFirstRun] = useState(readFirstRun);
   const [dismissed, setDismissed] = useState([]);
   const dismissRecommendation = kind => setDismissed(previous => previous.includes(kind) ? previous : [...previous, kind]);
@@ -154,7 +169,7 @@ export default function App() {
     setTransportError(error || '');
   }, []);
   myref.current.appearThis = (result) => {
-    setLastRun(result);
+    setLastRun(result.dps ? saveDpsLog(result) : result);
     setActive(false);
     setRunTutorial(false);
     setPauseMenuOpen(false);
@@ -171,8 +186,7 @@ export default function App() {
     if (!hud) { setGrantSeen(undefined); return; }
     if (grantSeen === undefined) setGrantSeen(grantAt && Date.now() - grantAt > 15000 ? grantAt : 0);
   }, [hud, grantAt, grantSeen]);
-  const grantShown = active && !!hud && grantSeen !== undefined && !!grantAt && grantAt !== grantSeen
-    && ((hud.lastAugmentGrant.added || []).length > 0 || (hud.lastAugmentGrant.replaced || []).length > 0);
+  const grantShown = shouldShowGrant(active, hud, grantSeen, grantAt);
   const grantPausedRef = useRef(false);
   useEffect(() => {
     if (grantShown && !hud?.manualPaused && !hud?.augmentMenuOpen) { grantPausedRef.current = true; setManualPause(true); }
@@ -180,8 +194,9 @@ export default function App() {
   }, [grantShown, hud?.manualPaused, hud?.augmentMenuOpen]);
   const tutorialStep = active && runTutorial ? getTutorialStep(hud) : null;
   const tutorialComplete = tutorialStep === 'complete';
+  const dpsReady = hud?.dps?.phase === 'ready' || hud?.dps?.phase === 'exhausted';
   const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun || tutorialComplete;
-  const menuBlocked = pauseMenuOpen || !!memo || tutorialComplete;
+  const menuBlocked = pauseMenuOpen || !!memo || tutorialComplete || dpsReady;
   const pauseDisabled = menuBlocked || augmentOpen;
   const cooldownLesson = tutorialStep === 'level' && hud.tutorialCast === 2;
   const reverseCoolingDown = cooldownLesson && hud.skills?.some(skill => skill.id === 'reverse' && !skill.active && !skill.locked && skill.remaining > 0);
@@ -259,14 +274,14 @@ export default function App() {
         if (pauseDisabled) return;
         e.preventDefault();
         openPauseMenu();
-      } else if (FEEDBACK_ENABLED && isMemoShortcut(e)) {
+      } else if (FEEDBACK_ENABLED && !dpsPractice && isMemoShortcut(e)) {
         e.preventDefault();
         openMemo(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu, openMemo]);
+  }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu, openMemo, dpsPractice]);
 
   const recommendations = [];
   if (lastRun?.slowFrames && !lowSpec && !dismissed.includes('lowSpec')) recommendations.push('lowSpec');
@@ -323,6 +338,10 @@ export default function App() {
     setLastRun(null);
     setScoreboardOpen(false);
   };
+  const joinDps = async (settings, repeat) => {
+    await makePlayer('DPS',false,false,settings,repeat);
+    joinRun(null,false);
+  };
 
   const emblem = <span ref={lobbyEmblem} className="lobby-emblem" aria-hidden="true">
     <img className="pixel-sprite" src={sabreSprite} alt=""/>
@@ -341,7 +360,8 @@ export default function App() {
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}${highlightExperience ? ' tutorial-experience-active' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
-    {!active && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+    {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
+    {!active && !dpsPractice && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       {!settingsOpen && <>
         <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
         {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
@@ -372,7 +392,8 @@ export default function App() {
       {scoreboardOpen ? <PixelTriangle/> : <PixelLeaderboard className="scoreboard-handle-leaderboard"/>}
     </button>
     </div></div>}
-    {!active && <VersionHistory/>}
+    {!active && !dpsPractice && <VersionHistory/>}
+    {active && dpsReady && !grantShown && <DpsReady run={hud.dps} onStart={startDpsRun} onCancel={quitGame}/>}
 
     {highlightExperience && <div className="tutorial-experience-shade" aria-hidden="true"/>}
     {arenaTutorial}
@@ -384,9 +405,10 @@ export default function App() {
         aria-label="일시정지" title="일시정지 (Esc)">
         <span className="hud-pause-icon" aria-hidden="true"/>
       </button>
-      {FEEDBACK_ENABLED && <button type="button" className="hud-memo-btn" onClick={() => openMemo(false)} disabled={menuBlocked}
+      {FEEDBACK_ENABLED && !dpsPractice && <button type="button" className="hud-memo-btn" onClick={() => openMemo(false)} disabled={menuBlocked}
         title="피드백 (T)">피드백</button>}
       {hud.threat && !touchMode && <ThreatHud threat={hud.threat}/>}
+      <DpsHud run={hud.dps}/>
     </div>}
 
     {active && hud && <div className="mode-hud">
@@ -419,16 +441,16 @@ export default function App() {
     </div>}
     {grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
     {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}
-      tutorialGuide={tutorialInPicker ? tutorial : null}/>}
+      tutorialGuide={tutorialInPicker ? tutorial : null} onCancelDraft={dpsPractice?quitGame:undefined}/>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} busy={tutorialBusy} error={tutorialError}/>}
     {active && hud && pauseMenuOpen && (
-      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED?openPauseMemo:undefined} memoOpen={!!memo}
+      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED&&!dpsPractice?openPauseMemo:undefined} memoOpen={!!memo}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}>
         {hud.slowFrames && !lowSpec && !dismissed.includes('lowSpec') && <ModeRecommendation kind="lowSpec"
           onEnable={() => { setLowSpec(true); dismissRecommendation('lowSpec'); }}
           onSkip={() => dismissRecommendation('lowSpec')}/>}
-        {DEBUG_CONSOLE_ENABLED && <DebugConsole/>}
+        {DEBUG_CONSOLE_ENABLED && !dpsPractice && <DebugConsole/>}
       </PauseMenu>
     )}
     {FEEDBACK_ENABLED && active && hud && memo && (

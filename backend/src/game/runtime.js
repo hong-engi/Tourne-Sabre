@@ -2,6 +2,7 @@ const { EnemyArena } = require('./enemies');
 const playerdb = require('../db/playerdb');
 const progression = require('./progression');
 const { playLog } = require('./playLog');
+const dpsPractice = require('./dpsPractice');
 const pveArenas = new Map();
 let timer = null;
 let ioRef = null;
@@ -35,6 +36,7 @@ function reset() {
 function handleAttack(body, now = Date.now()) {
   const stored = body && playerdb.get(body.id);
   if (!stored || stored.hp <= 0 || stored.mode !== 'pve') throw new Error('Active PvE player not found.');
+  if (!dpsPractice.canFight(stored, now)) return { hits: [], xp: 0 };
   const attacker = { ...stored, poses: body.poses, bursts: body.bursts };
   const pos = body.pos || {};
   if (Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
@@ -140,7 +142,7 @@ function tick(now = Date.now()) {
   if (!players.length && !pveArenas.size && !connected) return;
 
   for (const p of pvePlayers) {
-    applyArenaStep(arenaFor(p._id), [p], now);
+    if (dpsPractice.canFight(p, now)) applyArenaStep(arenaFor(p._id), [p], now);
   }
 
   if (ioRef && connected > 0) {
@@ -152,7 +154,7 @@ function tick(now = Date.now()) {
       const debuffs = playerArena?.playerDebuffs(me, now) ?? null;
       // A dead player gets no more arena frames, but must still receive the
       // final hp=0 record below, or the client never learns it died.
-      if (playerArena) {
+      if (playerArena && (!me.dps || ['warmup', 'measure'].includes(me.dps.phase))) {
         (socket.volatile || socket).emit('arena:state', arenaState(playerArena, me, now));
       }
       const record = progression.playerRecord(me, debuffs);

@@ -1,5 +1,6 @@
 const playerdb = require('../db/playerdb');
 const { playLog } = require('./playLog');
+const dpsPractice = require('./dpsPractice');
 const rules = require('../../../frontend/src/gameRules');
 const V = rules.AUGMENT_VALS;
 const {TUTORIAL_PICKS,TUTORIAL_PHASES} = playerdb;
@@ -59,6 +60,7 @@ function playerRecord(p, debuffs) {
     tutorial: !!p.tutorial,
     tutorialFinished: !!p.tutorialFinished,
     tutorialDeaths: p.tutorialDeaths || 0,
+    ...(p.dps ? { dps: dpsPractice.snapshot(p) } : {}),
     tutorialSpread: p.tutorialSpread || null,
     tutorialWindStep: p.tutorialWindStep || 0,
     invulnerableUntil: p.invulnerableUntil,
@@ -114,12 +116,17 @@ function damageSync(id, amount, now = Date.now()) {
     change = { ...change, hp: p.hp, tutorialRevived: true };
   }
   if (before.shield > 0 && change.shield === 0) p.shieldBreakAt = now;
+  if (p.dps) {
+    dpsPractice.add(p.dps, 'damageTaken', before.hp - p.hp);
+    if (p.hp <= 0) dpsPractice.finish(p, now, 'death');
+  }
   return { before, after: { ...change, hpmax: p.hpmax } };
 }
 
 function ensureOfferSync(id) {
   const p = playerdb.get(id);
   if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer || (p.augments || []).length >= rules.offerCount(p.lv,p.bonusAugments||0)) return p;
+  if (p.dps && p.dps.phase !== 'draft') return p;
   if (p.tutorial && !p.tutorialFinished) {
     const step = p.tutorialPicks || 0;
     const augment = TUTORIAL_PICKS[step];
@@ -144,7 +151,10 @@ function ensureOfferSync(id) {
   const goldUp = !boss && !p.fateUsed && (p.augments || []).includes('fateScale');
   const prismUp = boss && (p.prismaticOffersPending || 0) > 0;
   const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss, goldUp, prismUp);
-  if (!offer) return p;
+  if (!offer) {
+    if (p.dps) p.dps.phase = 'exhausted';
+    return p;
+  }
   if (goldUp && !offer.skillOnly) p.fateUsed = true;
   p.augmentOffer = offer;
   if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
@@ -155,7 +165,8 @@ function syncSync(body) {
   if (!body) return null;
   const p = playerdb.get(body.id ?? body._id);
   if (!p || p.hp <= 0) return null;
-  const xp = Math.max(0, Number(body.xp) || 0);
+  const drafting = p.dps && ['draft', 'ready', 'exhausted'].includes(p.dps.phase);
+  const xp = drafting ? p.xp : Math.max(0, Number(body.xp) || 0);
   const previousLv=p.lv||1;
   const lv = rules.levelForXp(xp);
   const hpmax = grownHp(p, rules.stats(lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax);
@@ -189,6 +200,7 @@ function syncSync(body) {
   p.moveScale = Number.isFinite(body.moveScale) ? Math.max(0, Math.min(10, body.moveScale)) : 1;
   // Every PvE player has their own arena, so the augment picker always pauses it,
   // whoever else is online. PvP never opens or pauses for augments.
+  dpsPractice.update(p, Date.now());
   p.choosingAugment = p.mode !== 'pvp' && !!body.augmentMenuOpen;
   playLog.setPaused(p._id, p.choosingAugment);
   p.xp = xp;
@@ -234,6 +246,7 @@ function chooseSync(id, augment) {
     throw new Error('튜토리얼에서 안내한 증강을 선택해 주세요.');
   }
   const offerTier = p.augmentOffer.tier || 'silver';
+  const chosenOffer = p.augmentOffer;
   const ability = p.augmentOffer.acquisitions?.[augment];
   const acquired = ability && rules.acquireAbility(kit(p), p.augments, ability);
   if (!tutorialChoice) {
@@ -425,13 +438,14 @@ function chooseSync(id, augment) {
   }
   // Glass cannon locks part of the bar; never let a pick kill the player.
   p.hp = Math.max(1, Math.min(rules.hpCap(hpmax, p.augments), p.hp + hpmax - prevHpmax));
+  if (p.dps) dpsPractice.completePick(p, augment, ability, chosenOffer);
   return ensureOfferSync(id);
 }
 
 function grantBossChoiceSync(id,count=1,prismatic=false) {
   const p=playerdb.get(id);
   if (!p||p.hp<=0||p.mode==='pvp') return null;
-  if (p.tutorial && !p.tutorialFinished) return p;
+  if (p.dps || (p.tutorial && !p.tutorialFinished)) return p;
   p.bonusAugments=(p.bonusAugments||0)+count;
   p.bossOffersPending=(p.bossOffersPending||0)+count;
   if (prismatic) p.prismaticOffersPending=(p.prismaticOffersPending||0)+count;
@@ -475,7 +489,8 @@ function finishTutorialSync(id) {
 function castSpellSync(id, spellId, arena, now = Date.now()) {
   const p = playerdb.get(id);
   const spell = rules.SPELLS.find(s => s.id === spellId);
-  if (!p || p.hp <= 0 || !spell || !p.spells?.includes(spellId)) {
+  if (!p || p.hp <= 0 || !spell || !p.spells?.includes(spellId) ||
+      (p.dps && (!dpsPractice.canFight(p, now) || p.choosingAugment))) {
     throw new Error('그 주문을 사용할 수 없습니다.');
   }
   if (isStealthed(p, now)) {
