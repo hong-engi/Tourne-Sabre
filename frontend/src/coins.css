@@ -12,9 +12,7 @@
   border: 2px solid #c98a1c;
   box-shadow: 0 0 0 2px #1b1208, 0 4px 0 rgba(0, 0, 0, .35);
   color: #ffe58a;
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 1;
+  font: 700 18px/1 var(--font-pixel);
   pointer-events: none;
   image-rendering: pixelated;
 }
@@ -62,8 +60,9 @@
   left: 50%;
   transform: translate(-50%, -50%);
   color: #ffe58a;
+  font-family: var(--font-pixel);
   font-size: clamp(36px, 8vw, 72px);
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: .04em;
   text-shadow: 0 4px 0 #7a4a12, 0 0 24px rgba(255, 200, 60, .8);
   animation: coin-shower-label 2700ms ease-out forwards;

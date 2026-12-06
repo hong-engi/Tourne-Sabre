@@ -22,7 +22,8 @@ const { buildFrontend, runLogged } = require('./run-logged');
 const ROOT = path.resolve(__dirname, '..');
 const SITE = process.env.DEPLOY_SITE || 'https://tourne-sabre-sg.onrender.com';
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const LOBBY_MARK = 'CHOOSE YOUR NAME';
+// Rendered only once React mounts the lobby (the title id survives lobby redesigns).
+const LOBBY_MARK = 'id="lobby-title"';
 const DEPLOY_TIMEOUT_MS = 20 * 60 * 1000;
 
 const log = msg => console.log(`[deploy] ${msg}`);

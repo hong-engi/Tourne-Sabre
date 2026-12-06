@@ -81,7 +81,7 @@ Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from on
 1. `frontend/src/shared-modules.test.js`: `module.exports`를 쓰는 모든 모듈에 Babel 헬퍼가 들어가지 않는지 검사.
 2. 프런트 프로덕션 빌드.
 3. Dockerfile 마지막 단계의 `COPY` 줄을 그대로 따라 이미지와 같은 파일 구성을 만들고, `NODE_ENV=production`으로 서버를 띄워 `/healthz`, `/`, 메인 번들을 받는다.
-4. 헤드리스 Chrome이 로비(`CHOOSE YOUR NAME`)를 그리고 `Uncaught` 오류가 없어야 한다.
+4. 헤드리스 Chrome이 로비(제목 `id="lobby-title"`)를 그리고 `Uncaught` 오류가 없어야 한다.
 
 배포 뒤에는 새 번들이 올라올 때까지(최대 20분) 기다린 다음, 배포 사이트에서도 `/healthz`와 4번 검사를 다시 한다. 점검 중 하나라도 실패하면 `release`는 건드리지 않는다.
 
