@@ -21,6 +21,7 @@ import './App.css';
 import './pixel-ui.css';
 import './augment-picker.css';
 import {takeSavedRun} from './updates';
+import {readPersonalBest} from './personalBest';
 import sabreSprite from './assets/pixel/sabre.png';
 import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
@@ -104,8 +105,41 @@ function shouldShowGrant(active, hud, grantSeen, grantAt) {
     && ((hud.lastAugmentGrant.added || []).length > 0 || (hud.lastAugmentGrant.replaced || []).length > 0);
 }
 
+function useTutorialCooldown(hud, tutorialStep, controlsPaused, augmentOpen) {
+  const cooldownLesson = tutorialStep === 'level' && hud.tutorialCast === 2;
+  const reverseCoolingDown = cooldownLesson && hud.skills?.some(skill => skill.id === 'reverse' && !skill.active && !skill.locked && skill.remaining > 0);
+  const [showTutorialCooldown, setShowTutorialCooldown] = useState(false);
+  useEffect(() => {
+    if (!cooldownLesson) setShowTutorialCooldown(false);
+    else if (reverseCoolingDown && !controlsPaused && !augmentOpen) setShowTutorialCooldown(true);
+  }, [cooldownLesson, reverseCoolingDown, controlsPaused, augmentOpen]);
+  return cooldownLesson && showTutorialCooldown ? 'reverse' : null;
+}
+
+function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
+  const hpFraction = Math.max(0, Math.min(1, hud.hp / Math.max(1, hud.hpmax)));
+  const dotBands = dotHealthBands(hud.dotDamage, hud.hpmax, hpFraction);
+  return <div className="vitals">
+    <div className="vital-bar health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
+      <span className="health-layers" style={{'--health-fraction':hpFraction}} aria-hidden="true">
+        <span className="health-loss"/>
+        <span className="health-fill"/>
+        {dotBands.map(({kind,start,width,color})=><span key={kind} className="health-dot" style={{left:`${start*100}%`,width:`${width*100}%`,backgroundColor:color}}/>)}
+      </span>
+      <span className="vital-text"><span>체력</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)}</span></span>
+    </div>
+    <div className={`vital-bar experience-track${recordNotice ? ' experience-track-record' : ''}`} role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
+      <span className="experience-fill" style={{width:`${xpProgress}%`}}/>
+      <span className="vital-text"><span>Lv. {level}</span><span>{hud.xp} / {xpNext} XP</span></span>
+    </div>
+    {recordNotice && <span className="personal-best-notice" role="status">개인 최고 기록 경신!</span>}
+  </div>;
+}
+
 export default function App({dpsPractice = false}) {
   const myref = useRef({});
+  const recordAttempt = useRef(null);
+  const [recordNotice, setRecordNotice] = useState(false);
   const lobbyEmblem = useRef(null);
   const lobbyCard = useRef(null);
   const previousLobbyHeight = useRef(null);
@@ -156,10 +190,23 @@ export default function App({dpsPractice = false}) {
   }, [autoCast]);
 
   const onStatus = useCallback((next, online, error) => {
+    if (next && !dpsPractice && !next.tutorialRun && !next.dps && next.mode !== 'pvp') {
+      if (!recordAttempt.current) recordAttempt.current = {best: readPersonalBest(next.difficulty), announced: false};
+      const attempt = recordAttempt.current;
+      if (!attempt.announced && attempt.best !== null && next.xp > attempt.best) {
+        attempt.announced = true;
+        setRecordNotice(true);
+      }
+    }
     setHud(next);
     setConnected(online);
     setTransportError(error || '');
-  }, []);
+  }, [dpsPractice]);
+  useEffect(() => {
+    if (!recordNotice) return;
+    const timeout = window.setTimeout(() => setRecordNotice(false), 2400);
+    return () => window.clearTimeout(timeout);
+  }, [recordNotice]);
   myref.current.appearThis = (result) => {
     setLastRun(result.dps ? saveDpsLog(result) : result);
     setActive(false);
@@ -169,8 +216,6 @@ export default function App({dpsPractice = false}) {
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
   const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen} = getHudDerived(hud);
-  const hpFraction=hud?Math.max(0,Math.min(1,hud.hp/Math.max(1,hud.hpmax))):0;
-  const dotBands=dotHealthBands(hud?.dotDamage,hud?.hpmax,hpFraction);
   // Augments granted by another augment (hud.lastAugmentGrant): reveal them once; a grant older than the first sync is ignored.
   const [grantSeen, setGrantSeen] = useState(undefined);
   const grantAt = hud?.lastAugmentGrant?.at;
@@ -190,14 +235,7 @@ export default function App({dpsPractice = false}) {
   const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun || tutorialComplete;
   const menuBlocked = pauseMenuOpen || !!memo || tutorialComplete || dpsReady;
   const pauseDisabled = menuBlocked || augmentOpen;
-  const cooldownLesson = tutorialStep === 'level' && hud.tutorialCast === 2;
-  const reverseCoolingDown = cooldownLesson && hud.skills?.some(skill => skill.id === 'reverse' && !skill.active && !skill.locked && skill.remaining > 0);
-  const [showTutorialCooldown, setShowTutorialCooldown] = useState(false);
-  useEffect(() => {
-    if (!cooldownLesson) setShowTutorialCooldown(false);
-    else if (reverseCoolingDown && !controlsPaused && !augmentOpen) setShowTutorialCooldown(true);
-  }, [cooldownLesson, reverseCoolingDown, controlsPaused, augmentOpen]);
-  const highlightCooldown = cooldownLesson && showTutorialCooldown ? 'reverse' : null;
+  const highlightCooldown = useTutorialCooldown(hud, tutorialStep, controlsPaused, augmentOpen);
 
   const openMemo = useCallback((listen, fromPause = false) => {
     const context = {screen: augmentOpen ? 'augment' : fromPause ? 'pause' : 'play', screenshot: captureScreenshot() || undefined};
@@ -316,6 +354,8 @@ export default function App({dpsPractice = false}) {
   }, [settingsOpen, changeLobbyView]);
 
   const joinRun = (_runId, requestedTutorial) => {
+    recordAttempt.current = null;
+    setRecordNotice(false);
     setDismissed([]);
     setRunTutorial(!!requestedTutorial);
     setTutorialError('');
@@ -356,6 +396,19 @@ export default function App({dpsPractice = false}) {
           Level {lastRun.lv} / {lastRun.xp}XP
           {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
         </p>}
+        <section className="personal-bests" aria-labelledby="personal-bests-title">
+          <h2 id="personal-bests-title">개인 최고 기록</h2>
+          <dl>
+            {Object.entries(DIFFICULTY_LABELS).map(([mode, label]) => {
+              const score = readPersonalBest(mode);
+              return <div key={mode}>
+                <dt>{label}</dt>
+                <dd>{score === null ? '기록 없음' : `${score.toLocaleString('ko-KR')} XP`}</dd>
+                {lastRun?.newPersonalBest && lastRun.difficulty === mode && <dd className="personal-best-new">새 기록</dd>}
+              </div>;
+            })}
+          </dl>
+        </section>
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
       </>}
       <Textbox disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
@@ -409,20 +462,7 @@ export default function App({dpsPractice = false}) {
       <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
         {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
-        <div className="vitals">
-          <div className="vital-bar health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
-            <span className="health-layers" style={{'--health-fraction':hpFraction}} aria-hidden="true">
-              <span className="health-loss"/>
-              <span className="health-fill"/>
-              {dotBands.map(({kind,start,width,color})=><span key={kind} className="health-dot" style={{left:`${start*100}%`,width:`${width*100}%`,backgroundColor:color}}/>)}
-            </span>
-            <span className="vital-text"><span>체력</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)}</span></span>
-          </div>
-          <div className="vital-bar experience-track" role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
-            <span className="experience-fill" style={{width:`${xpProgress}%`}}/>
-            <span className="vital-text"><span>Lv. {level}</span><span>{hud.xp} / {xpNext} XP</span></span>
-          </div>
-        </div>
+        <CombatVitals hud={hud} level={level} xpFloor={xpFloor} xpNext={xpNext} xpProgress={xpProgress} recordNotice={recordNotice}/>
       </section>
     </div>}
     {grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}

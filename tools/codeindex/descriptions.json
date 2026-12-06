@@ -112,6 +112,7 @@
   "frontend/src/mapdraw.js": "게임 월드 전체 그리기 메인 렌더러",
   "frontend/src/motion.js": "서버 스냅샷 보간 버퍼와 지터 적응 처리",
   "frontend/src/object.js": "클라이언트 플레이어·아이템 객체 정의",
+  "frontend/src/personalBest.js": "난이도별 개인 최고 XP 기록의 브라우저 저장과 조회",
   "frontend/src/playerWeaponBounds.json": "플레이어 무기 스프라이트 충돌 사각형 데이터",
   "frontend/src/playerWeaponGeometry.js": "플레이어 무기 위치·충돌 기하(공유 모듈)",
   "frontend/src/reportWebVitals.js": "CRA 기본 웹 성능 지표 보고 유틸",

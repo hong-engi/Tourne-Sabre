@@ -7,6 +7,7 @@ import {soloTransport} from './soloTransport';
 import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {reloadIfUpdated} from './updates';
+import {savePersonalBest} from './personalBest';
 import augmentProgress from './augmentProgress';
 const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,normalizeDifficulty,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
@@ -274,6 +275,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           xp: fallen.xp,
           survivalSeconds: Math.max(0, Math.floor((time - runStartedAt) / 1000)),
           quit,
+          difficulty: fallen.difficulty,
+          newPersonalBest: !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp'
+            && savePersonalBest(fallen.difficulty, fallen.xp),
           slowFrames: slowFrames && !lowSpecRef.current,
           dps: fallen.dps,
         },
@@ -328,6 +332,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         manualPaused: !!player.manualPaused,
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         difficulty: player.difficulty,
+        mode: player.mode,
         dps: player.dps,
         tutorialCast: player.tutorialCast?.step,
         tutorialCarouselCasts: player.tutorialCarouselCasts || 0,

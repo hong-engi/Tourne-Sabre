@@ -7,7 +7,7 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [App.js](App.js) | 446 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` `DpsLobby` `shouldShowGrant` |
+| [App.js](App.js) | 487 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` `DpsLobby` `shouldShowGrant` `useTutorialCooldown` `CombatVitals` |
 | [AugmentIdeas.js](AugmentIdeas.js) | 268 | Lab 증강 아이디어 탭: 미구현 증강 초안 검토·상태 관리 | `IDEA_STATUS` `filterIdeas` `AugmentIdeas` |
 | [AugmentPicker.js](AugmentPicker.js) | 636 | 레벨업 증강 선택 UI와 시너지·보유 증강 표시 | `PixelGem` `StackSlots` `SynergyBar` `AugmentCard` `OwnedAugments` `AugmentPicker` |
 | [ChargePips.js](ChargePips.js) | 14 | 충전형 스킬의 충전 칸 픽셀 표시 | `ChargePips` |
@@ -43,7 +43,7 @@
 | [augmentProgress.js](augmentProgress.js) | 77 | 증강 진행 수치를 플레이어 표시 문구로 변환 | `percent` `augmentProgress` |
 | [bodyPhysics.js](bodyPhysics.js) | 237 | 원형 몸체 물리·접촉 밀어내기 예측(공유 모듈) | `WORLD_LIMIT` `inverseMass` `separateBodies` `predictPlayer` `contactKnockback` `isRushing` `isDashing` `hasIntangibleBody` |
 | [buildFlags.js](buildFlags.js) | 4 | 개발 전용 기능 노출 여부 플래그(프로덕션 제외) | `FEEDBACK_ENABLED` |
-| [canvas.js](canvas.js) | 447 | 게임 캔버스 루프와 외부에서 호출하는 조작 함수 | `quitRun` `setAutoCast` `setJoystickMove` `activateSkill` `confirmTutorial` `finishTutorial` `runAutoCast` `setAugmentMenu` `startDpsRun` `setManualPause` `toggleManualPause` `chooseAugment` … |
+| [canvas.js](canvas.js) | 452 | 게임 캔버스 루프와 외부에서 호출하는 조작 함수 | `quitRun` `setAutoCast` `setJoystickMove` `activateSkill` `confirmTutorial` `finishTutorial` `runAutoCast` `setAugmentMenu` `startDpsRun` `setManualPause` `toggleManualPause` `chooseAugment` … |
 | [codexCatalog.js](codexCatalog.js) | 134 | Lab 도감·피드백용 스킬·주문·증강 카탈로그(공유) | `ORIGINAL` `TIER_NAMES` `abilityTiming` `catalog` |
 | [codexPreview.js](codexPreview.js) | 276 | 도감 카드의 루프 이펙트 미리보기 캔버스 그리기 | `warnMissingLook` `timeline` `moveAt` `ghostPathAt` `drawGhostPath` `anchorPos` `drawSword` `drawWallAugment` `drawAux` `draw` |
 | [codexScenario.js](codexScenario.js) | 181 | 도감 훈련장 상황 설정(체력·적·보스 등) | `SKILL_CODES` `SPELL_CODES` `SITUATIONS` `scenarioFor` |
@@ -72,6 +72,7 @@
 | [mapdraw.js](mapdraw.js) | 4278 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `addEffect` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
 | [motion.js](motion.js) | 131 | 서버 스냅샷 보간 버퍼와 지터 적응 처리 | `MotionBuffer` `constructor` `clear` `push` `adapt` `currentDelay` `timeline` `bracket` `stampAt` `sample` |
 | [object.js](object.js) | 244 | 클라이언트 플레이어·아이템 객체 정의 | `Player` `Pos` `Item` |
+| [personalBest.js](personalBest.js) | 23 | 난이도별 개인 최고 XP 기록의 브라우저 저장과 조회 | `readPersonalBest` `savePersonalBest` |
 | [playerWeaponBounds.json](playerWeaponBounds.json) | 14 | 플레이어 무기 스프라이트 충돌 사각형 데이터 |  |
 | [playerWeaponGeometry.js](playerWeaponGeometry.js) | 148 | 플레이어 무기 위치·충돌 기하(공유 모듈) | `mainWeaponType` `playerWeaponType` `playerWeaponFrame` `sabreSlices` `sabreHeightForBladeScale` `preparePlayerWeapon` `preparePlayerAttackWeapon` `playerWeaponTouches` `playerWeaponContact` |
 | [reportWebVitals.js](reportWebVitals.js) | 14 | CRA 기본 웹 성능 지표 보고 유틸 |  |
