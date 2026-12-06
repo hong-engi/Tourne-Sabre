@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {readPersonalBest, readPersonalBestRun, savePersonalBest} from './personalBest';
+import {bindCoinAccount, flushCoins} from './coins';
 
 const {PVE_DIFFICULTIES} = require('./gameRules');
 const DIFFICULTIES = Object.keys(PVE_DIFFICULTIES);
@@ -90,10 +91,15 @@ export function useAccount(enabled) {
   }, [load]);
 
   const id = config?.account?.id ?? null;
+  const loaded = config !== null;
+  useEffect(() => {
+    // Wait for the first account answer so a signed-in player's coins never show the guest wallet.
+    if (loaded) bindCoinAccount(config.account || null);
+  }, [loaded, config?.account]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!id) return;
     setSyncError(false);
-    const retry = () => sync(id);
+    const retry = () => { sync(id); flushCoins(); };
     retry();
     window.addEventListener('online', retry);
     window.addEventListener('focus', retry);

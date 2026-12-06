@@ -1,22 +1,105 @@
-// Review-reward coins and the device id, kept in localStorage.
+// Review-reward coins and the device id. Guests keep coins in localStorage; a signed-in
+// account keeps them on the server (POST /account/coins with deltas) and caches them here.
 const COINS_KEY = 'tourne-sabre-coins';
 const DEVICE_KEY = 'tourne-sabre-device-id';
 const CHANGE_EVENT = 'tourne-sabre-coins-change';
+const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';
 
-function readCoins() {
+let accountId = null;
+let flushing = false;
+
+const cacheKey = id => 'tourne-sabre-coins:' + id;
+const pendingKey = id => 'tourne-sabre-coins-pending:' + id;
+const importKey = id => 'tourne-sabre-coins-imported:' + id;
+
+function readInt(key) {
   try {
-    const value = Math.floor(Number(window.localStorage.getItem(COINS_KEY)));
-    return Number.isFinite(value) && value > 0 ? value : 0;
+    const value = Math.floor(Number(window.localStorage.getItem(key)));
+    return Number.isFinite(value) ? value : 0;
   } catch (err) {
     return 0;
   }
 }
 
-function writeCoins(value) {
-  try { window.localStorage.setItem(COINS_KEY, String(value)); } catch (err) { /* private mode */ }
+function writeInt(key, value) {
+  try { window.localStorage.setItem(key, String(value)); } catch (err) { /* private mode */ }
+}
+
+function notify() {
   if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, {detail: value}));
+    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, {detail: readCoins()}));
   }
+}
+
+function readCoins() {
+  return Math.max(0, readInt(accountId ? cacheKey(accountId) : COINS_KEY));
+}
+
+function writeCoins(value) {
+  writeInt(accountId ? cacheKey(accountId) : COINS_KEY, Math.max(0, value));
+  notify();
+}
+
+// Sends the queued delta for the bound account; the server total then replaces the cache.
+function flushCoins() {
+  const id = accountId;
+  if (!id || flushing || typeof fetch !== 'function') return;
+  const delta = readInt(pendingKey(id));
+  flushing = true;
+  fetch(ACCOUNT_PATH + '/coins', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({accountId: id, delta: delta}),
+  }).then(response => {
+    if (!response.ok) throw new Error('Coin sync failed');
+    return response.json();
+  }).then(result => {
+    // A refused spend (not enough coins on the server) is dropped, not retried.
+    writeInt(pendingKey(id), readInt(pendingKey(id)) - delta);
+    const left = readInt(pendingKey(id));
+    if (accountId === id && result && result.account) {
+      writeInt(cacheKey(id), Math.max(0, (result.account.coins || 0) + left));
+      notify();
+    }
+    flushing = false;
+    if (left && accountId === id) flushCoins();
+  }).catch(() => { flushing = false; });
+}
+
+function queueDelta(delta) {
+  if (!accountId || !delta) return;
+  writeInt(pendingKey(accountId), readInt(pendingKey(accountId)) + delta);
+  flushCoins();
+}
+
+// Called with the signed-in account (or null). Guest coins move into the account once.
+function bindCoinAccount(account) {
+  const id = account && account.id ? account.id : null;
+  if (id === accountId) {
+    if (id && account && Number.isFinite(account.coins) && !readInt(pendingKey(id)) && !flushing) {
+      writeInt(cacheKey(id), account.coins);
+      notify();
+    }
+    return;
+  }
+  accountId = id;
+  if (id) {
+    if (Number.isFinite(account.coins)) writeInt(cacheKey(id), account.coins + readInt(pendingKey(id)));
+    let imported = false;
+    try { imported = window.localStorage.getItem(importKey(id)) === '1'; } catch (err) { imported = true; }
+    const guest = Math.max(0, readInt(COINS_KEY));
+    if (!imported) {
+      try { window.localStorage.setItem(importKey(id), '1'); } catch (err) { /* private mode */ }
+      if (guest > 0) {
+        writeInt(COINS_KEY, 0);
+        writeInt(cacheKey(id), readInt(cacheKey(id)) + guest);
+        writeInt(pendingKey(id), readInt(pendingKey(id)) + guest);
+      }
+    }
+    flushCoins();
+  }
+  notify();
 }
 
 function getCoins() {
@@ -28,6 +111,7 @@ function addCoins(amount) {
   if (!(add > 0)) return readCoins();
   const total = readCoins() + add;
   writeCoins(total);
+  queueDelta(add);
   return total;
 }
 
@@ -37,13 +121,14 @@ function spendCoins(amount) {
   const have = readCoins();
   if (!(cost > 0) || have < cost) return false;
   writeCoins(have - cost);
+  queueDelta(-cost);
   return true;
 }
 
 // Calls listener(total) on every wallet change (also from other tabs); returns an unsubscribe function.
 function subscribeCoins(listener) {
   const onChange = () => listener(readCoins());
-  const onStorage = e => { if (e.key === COINS_KEY || e.key === null) onChange(); };
+  const onStorage = e => { if (e.key === null || String(e.key).indexOf(COINS_KEY) === 0) onChange(); };
   window.addEventListener(CHANGE_EVENT, onChange);
   window.addEventListener('storage', onStorage);
   return () => {
@@ -74,4 +159,4 @@ function getDeviceId() {
   }
 }
 
-module.exports = {getCoins, addCoins, spendCoins, subscribeCoins, getDeviceId};
+module.exports = {getCoins, addCoins, spendCoins, subscribeCoins, getDeviceId, bindCoinAccount, flushCoins};

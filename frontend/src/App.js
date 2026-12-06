@@ -6,6 +6,7 @@ import PauseMenu from './PauseMenu';
 import PauseMemo, {isMemoShortcut} from './PauseMemo';
 import ReviewModal from './ReviewModal';
 import RevivePrompt from './RevivePrompt';
+import {CoinCounter, CoinShower} from './CoinShower';
 import SkillBar from './SkillBar';
 import ThreatHud from './ThreatHud';
 import {AugmentHud} from './augmentIcon';
@@ -430,7 +431,8 @@ export default function App({dpsPractice = false}) {
       {scoreboardOpen ? <PixelTriangle/> : <PixelLeaderboard className="scoreboard-handle-leaderboard"/>}
     </button>
     </div></div>}
-    {!active && !dpsPractice && <VersionHistory/>}
+    {!active && !dpsPractice && <><VersionHistory/><CoinCounter/></>}
+    <CoinShower/>
     {active && dpsReady && !grantShown && <DpsReady run={hud.dps} augments={hud.augments} onStart={startDpsRun} onCancel={quitGame}/>}
 
     {highlightExperience && <div className="tutorial-experience-shade" aria-hidden="true"/>}

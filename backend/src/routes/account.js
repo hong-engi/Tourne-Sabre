@@ -7,6 +7,7 @@ const difficulties = Object.keys(PVE_DIFFICULTIES);
 const accountSchema = new mongoose.Schema({
   _id: String,
   best: { type: Map, of: Number, default: undefined },
+  coins: Number,
   createdAt: Date,
 }, { versionKey: false });
 const sessionSchema = new mongoose.Schema({
@@ -18,6 +19,7 @@ const Account = mongoose.model('Account', accountSchema);
 const Session = mongoose.model('AccountSession', sessionSchema);
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const TOKEN = /^[\w-]{43}$/;
+const MAX_COIN_DELTA = 1000000;
 
 function cookieToken(req, name) {
   const pair = req.headers.cookie?.split(/;\s*/).find(cookie => cookie.startsWith(name + '='));
@@ -30,7 +32,7 @@ function tokenHash(token) {
 }
 
 function publicAccount(account) {
-  return account ? { id: account._id, best: account.best || {} } : null;
+  return account ? { id: account._id, best: account.best || {}, coins: Math.max(0, account.coins || 0) } : null;
 }
 
 function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = process.env.GOOGLE_LOGIN_ORIGIN } = {}) {
@@ -118,6 +120,20 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     const account = await query.lean();
     if (!account) return res.status(401).end();
     res.json({ account: publicAccount(account) });
+  }));
+
+  // Coins change by deltas so devices sharing an account never overwrite each other.
+  router.post('/coins', run(async (req, res) => {
+    const session = await currentSession(req);
+    if (!session) return res.status(401).end();
+    if (session.accountId !== req.body?.accountId) return res.status(409).end();
+    const delta = req.body?.delta;
+    if (!Number.isSafeInteger(delta) || Math.abs(delta) > MAX_COIN_DELTA) return res.status(400).end();
+    const filter = delta < 0 ? { _id: session.accountId, coins: { $gte: -delta } } : { _id: session.accountId };
+    const updated = delta ? await Account.findOneAndUpdate(filter, { $inc: { coins: delta } }, { new: true }).lean() : null;
+    const account = updated || await Account.findById(session.accountId).lean();
+    if (!account) return res.status(401).end();
+    res.json({ account: publicAccount(account), applied: !!updated || !delta });
   }));
 
   router.post('/logout', run(async (req, res) => {

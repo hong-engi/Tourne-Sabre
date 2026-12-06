@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {addCoins} from './coins';
+import {playCoinShower} from './CoinShower';
 import {createSecretTracker, SECRET_COINS} from './secretCode';
 
 export const DIFFICULTY_LABELS = {normal: '일반', hard: '하드', 'super-hard': '슈퍼하드'};
@@ -84,7 +84,7 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, diffic
     const button = e.target.closest && e.target.closest('button');
     if (!button) return;
     if (tracker.current(button.dataset.secret || '')) {
-      addCoins(SECRET_COINS);
+      playCoinShower(SECRET_COINS);
       setSecretNote(`비밀 코드! 코인 ${SECRET_COINS}개`);
     }
   };
