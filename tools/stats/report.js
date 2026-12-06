@@ -3,7 +3,7 @@
 //
 //   node tools/stats/report.js                 # all runs, write output/stats/report-<date>.md
 //   node tools/stats/report.js --days 7        # last 7 days
-//   node tools/stats/report.js --board normal   # one stored board: normal | pve (hard) | super-hard | easy (historical) | pvp
+//   node tools/stats/report.js --board normal   # one stored board: normal | pve (hard) | super-hard | hell | easy (historical) | pvp
 //   node tools/stats/report.js --stdout        # print instead of writing a file
 //   node tools/stats/report.js --from-jsonl backend/logs/play/index.jsonl   # local play logs, no DB
 //
@@ -63,8 +63,8 @@ const table = (head, rows) => rows.length
   ? [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map(r => `| ${r.join(' | ')} |`)].join('\n')
   : '_데이터 없음_';
 const countBy = (xs, key) => { const m = new Map(); for (const x of xs) { const k = key(x); m.set(k, (m.get(k) || 0) + 1); } return m; };
-const BOARD_NAME = { normal: '일반', pve: '하드', 'super-hard': '슈퍼하드', easy: '이전 쫄보 모드', pvp: 'PvP' };
-const PVE_BOARDS = ['normal', 'pve', 'super-hard', 'easy'];
+const BOARD_NAME = { normal: '일반', pve: '하드', 'super-hard': '슈퍼하드', hell: '지옥', easy: '이전 쫄보 모드', pvp: 'PvP' };
+const PVE_BOARDS = ['normal', 'pve', 'super-hard', 'hell', 'easy'];
 
 function report(runs, { days, board }) {
   const out = [];

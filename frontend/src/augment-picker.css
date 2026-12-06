@@ -473,3 +473,8 @@
 .touch-ui .augment-learn-text { flex:none; width:100%; text-align:center; }
 .touch-ui .augment-learn-text .augment-card-learn { font-size:13px; white-space:normal; overflow-wrap:anywhere; }
 .touch-ui .augment-learn-text .augment-skill-hint { font-size:11px; }
+
+/* 시작 스킬 선택은 고른 난이도의 색으로 패널·카드 테두리와 빛줄기를 칠한다(일반은 원래 색). */
+.augment-overlay-skill[data-difficulty] { --augment-skill-light:var(--difficulty-ink); }
+.augment-overlay-skill[data-difficulty] .augment-panel { --frame:var(--difficulty-frame); }
+.augment-overlay-skill[data-difficulty] .augment-card { --tier-color:var(--difficulty-frame); }

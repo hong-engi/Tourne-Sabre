@@ -8,6 +8,7 @@ const BOARDS = [
   {id: 'pve', label: '일반', title: 'PvE 솔로 · 일반 모드'},
   {id: 'hard', label: '하드', title: 'PvE 솔로 · 하드 모드'},
   {id: 'super-hard', label: '슈퍼하드', title: 'PvE 솔로 · 슈퍼하드 모드'},
+  {id: 'hell', label: '지옥', title: 'PvE 솔로 · 지옥 모드'},
 ];
 const LIMIT = 10;
 
@@ -62,7 +63,7 @@ export default function Scoreboard({id, accountId, difficulty, lastRun}) {
   const newBest = recentRun?.newPersonalBest && recentRun.xp === best?.xp;
   return <section id={id} className="scoreboard" aria-label="스코어보드">
     <header className="scoreboard-head">
-      <h2><PixelLeaderboard/><span>Hall of Blades</span></h2>
+      <h2 data-difficulty={mode}><PixelLeaderboard/><span>Hall of Blades</span></h2>
       <div className="scoreboard-tabs" role="tablist" aria-label="기록 종류">
         {BOARDS.map(b => <button key={b.id} type="button" role="tab" title={b.title}
           aria-selected={board === b.id} data-difficulty={b.id === 'pve' ? 'normal' : b.id}
@@ -88,7 +89,7 @@ export default function Scoreboard({id, accountId, difficulty, lastRun}) {
       </table>
       {!entries.length && <p className="scoreboard-empty">{!result ? '불러오는 중…' : result.error ? '기록을 불러오지 못했습니다.' : '아직 순위 기록이 없습니다.'}</p>}
     </div>
-    {!bestInRankings && <div className="scoreboard-personal">
+    {!bestInRankings && <div className="scoreboard-personal" data-difficulty={mode}>
       <span>개인 최고 기록 {newBest && <strong className="scoreboard-you">새 기록</strong>}</span>
       <strong>{best ? `${best.xp.toLocaleString('ko-KR')} XP` : '기록 없음'}</strong>
     </div>}

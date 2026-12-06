@@ -17,8 +17,10 @@ export default function RevivePrompt({cost, busy, reviewInvite, onChoose, onSkip
   return <dialog ref={dialog} className={`revive-dialog${reviewInvite ? ' revive-dialog-invite' : ''}`}
     aria-labelledby="revive-title" onCancel={cancel}>
     {reviewInvite ? <div className="revive-review">
-      <div className="revive-reward" aria-hidden="true"><CoinIcon/> +1</div>
-      <h2 id="revive-title">리뷰 남기기</h2>
+      <div className="revive-review-head">
+        <h2 id="revive-title">리뷰 남기기</h2>
+        <div className="revive-reward" aria-hidden="true"><CoinIcon/> +1</div>
+      </div>
       <p>리뷰를 남기시면 <strong>코인 1개</strong>를 드려요.</p>
       <div className="revive-actions">
         <button type="button" className="revive-action" onClick={onSkip}>나중에</button>

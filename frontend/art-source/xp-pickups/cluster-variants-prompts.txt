@@ -1,0 +1,7 @@
+xp-cluster-source.png
+References, in order: xp-chip.png, xp-gem.png, xp-crown.png (8× nearest neighbor).
+Create one new pixel-art XP pickup for the same game as the three attached sprites. It is the pickup tier between the second sprite (the gem) and the third sprite (the crown). Match the set's visual style. Center the new sprite on a transparent background.
+
+xp-diamond-source.png
+References, in order: xp-crown.png, xp-chip.png, xp-gem.png (8× nearest neighbor).
+Generate one new pixel-art XP gem that fits alongside these three reference sprites, on a transparent background.

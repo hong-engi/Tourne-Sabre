@@ -13,7 +13,7 @@ import {AugmentHud} from './augmentIcon';
 import TouchControls, {loadTouchMoveMode, TOUCH_MOVE_KEY, useDetectedTouch} from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
-import SettingsMenu, {DIFFICULTY_LABELS, ModeRecommendation, SettingsButton} from './SettingsMenu';
+import SettingsMenu, {DIFFICULTY_LABELS, DifficultySelector, ModeRecommendation, SettingsButton} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import {DpsHud,DpsPracticeLobby,DpsReady,saveDpsLog} from './DpsPractice';
@@ -172,14 +172,16 @@ export default function App({dpsPractice = false}) {
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [reviveChoice, setReviveChoice] = useState(null);
+  const [endRunReviewInvite, setEndRunReviewInvite] = useState(false);
+  const chooseReviveAction = choice => {
+    if (choice === 'revive') reviveRun();
+    else if (choice === 'end') setEndRunReviewInvite(true);
+  };
   const closeReview = useCallback(() => {
     setReviewOpen(false);
-    setReviveChoice(null);
-    // Keep the fallen run paused until the player dismisses the review or completes it.
-    if (reviveChoice === 'revive') reviveRun();
-    else if (reviveChoice === 'end') declineRevive();
-  }, [reviveChoice]);
+    setEndRunReviewInvite(false);
+    if (endRunReviewInvite) declineRevive();
+  }, [endRunReviewInvite]);
   const [memo, setMemo] = useState(null);
   const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
@@ -407,7 +409,8 @@ export default function App({dpsPractice = false}) {
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}${highlightExperience ? ' tutorial-experience-active' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
-    {!active && !dpsPractice && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+    {!active && !dpsPractice && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
+      <CoinCounter/>
       {!settingsOpen && <>
         {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
           <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
@@ -418,11 +421,12 @@ export default function App({dpsPractice = false}) {
           {lastRun.revives > 0 && ` / 부활 ${lastRun.revives}회`}
         </p>}
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
+        <DifficultySelector difficulty={difficulty} onChange={setDifficulty}/>
       </>}
       <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
-          difficulty={difficulty} onDifficultyChange={setDifficulty} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+          lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
           nickname={nickname} onNicknameChange={changeNickname}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
@@ -444,7 +448,7 @@ export default function App({dpsPractice = false}) {
       {scoreboardOpen ? <PixelTriangle/> : <PixelLeaderboard className="scoreboard-handle-leaderboard"/>}
     </button>
     </div></div>}
-    {!active && !dpsPractice && <><VersionHistory/><CoinCounter/></>}
+    {!active && !dpsPractice && <VersionHistory/>}
     <CoinShower/>
     {active && dpsReady && !grantShown && <DpsReady run={hud.dps} augments={hud.augments} onStart={startDpsRun} onCancel={quitGame}/>}
 
@@ -494,8 +498,8 @@ export default function App({dpsPractice = false}) {
         {DEBUG_CONSOLE_ENABLED && !dpsPractice && <DebugConsole/>}
       </PauseMenu>
     )}
-    {reviveScene && !reviewOpen && <RevivePrompt cost={hud.revivePrompt.cost} busy={hud.reviveBusy}
-      reviewInvite={!!reviveChoice} onChoose={setReviveChoice} onSkip={closeReview} onReview={() => setReviewOpen(true)}/>}
+    {reviveScene && !hud.revivePrompt.animating && !reviewOpen && <RevivePrompt cost={hud.revivePrompt.cost} busy={hud.reviveBusy}
+      reviewInvite={endRunReviewInvite} onChoose={chooseReviveAction} onSkip={closeReview} onReview={() => setReviewOpen(true)}/>}
     {reviewOpen && <ReviewModal nickname={nickname} lastRun={active ? hud : lastRun} onClose={closeReview}/>}
     {FEEDBACK_ENABLED && showCombatHud && memo && (
       <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>

@@ -1,28 +1,23 @@
 /* Lobby coin counter and the secret-code coin shower (CoinShower.js). */
 .coin-counter {
-  position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  z-index: 30;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 8px;
-  background: rgba(20, 28, 32, .82);
-  border: 2px solid #c98a1c;
-  box-shadow: 0 0 0 2px #1b1208, 0 4px 0 rgba(0, 0, 0, .35);
-  color: #ffe58a;
+  gap: 5px;
+  color: #dbc486;
   font: 700 18px/1 var(--font-pixel);
   pointer-events: none;
   image-rendering: pixelated;
 }
-.coin-counter-icon { width: 22px; height: 22px; }
+.lobby-card-entering .coin-counter { display: none; }
+.coin-counter-icon { flex: none; width: 16px; height: 16px; }
 .coin-counter-value { display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
 .coin-counter-bump { animation: coin-counter-bump 420ms ease-out; }
 @keyframes coin-counter-bump {
-  0% { transform: scale(1); color: #ffe58a; }
-  35% { transform: scale(1.6); color: #fff; }
-  100% { transform: scale(1); color: #ffe58a; }
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.2); }
 }
 
 .coin-shower {

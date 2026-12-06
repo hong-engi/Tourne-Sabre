@@ -1,7 +1,10 @@
 import chip from './assets/pixel/xp-chip.png';
 import gem from './assets/pixel/xp-gem.png';
 import cluster from './assets/pixel/xp-cluster.png';
+import diamond from './assets/pixel/xp-diamond.png';
 import crown from './assets/pixel/xp-crown.png';
+
+export const XP_CLUSTER_ALT = {key:'xp-diamond', url:diamond};
 
 export const XP_PICKUPS = [
   {key:'xp-chip', url:chip, min:1, max:3, height:14, name:'조각'},

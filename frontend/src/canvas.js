@@ -1,6 +1,6 @@
 import {useRef, useEffect} from 'react';
 import {Player} from './object';
-import draw, {resetEffects, addEffect, resumeEffects} from './mapdraw';
+import draw, {resetEffects, addEffect, resumeEffects, drawReviveIris, DEATH_ANIM_MS} from './mapdraw';
 import {map} from './map';
 import frameUpdate, {LEVEL_UP_MENU_DELAY,tutorialLessonReady} from './frameUpdater';
 import {soloTransport} from './soloTransport';
@@ -10,7 +10,7 @@ import {reloadIfUpdated} from './updates';
 import augmentProgress from './augmentProgress';
 import {getCoins, spendCoins, addCoins} from './coins';
 const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,normalizeDifficulty,xpForLevel}=require('./gameRules');
-const DEATH_HOLD_MS = 600;
+const DEATH_HOLD_MS = DEATH_ANIM_MS + 150;
 const DEATH_FADE_MS = 650;
 
 const socket = soloTransport;
@@ -285,6 +285,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     let lastBattleDrawAt;
     let pausedFrameAt;
     let deathScene;
+    let reviveFrame;
     let trackedPlayer = null;
     let previousActiveFrame;
     let frameWindowStartedAt;
@@ -345,7 +346,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       const cost = reviveCost(fallen);
       const eligible = !fallen.dps && !fallen.tutorial && !fallen.reviveDeclined && fallen.mode !== 'pvp';
       if (!eligible || getCoins() < cost) { endRun(fallen, time); return; }
-      fallen.revivePrompt = {cost, shownAt: time};
+      fallen.reviveStartedAt = time;
+      fallen.revivePrompt = {cost, animating: true};
+      reviveFrame = undefined;
       fallen.manualPaused = true;
       input.clear();
       clearJoystick();
@@ -370,6 +373,24 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       canvas.height = Math.round(size.height * size.dpr);
     };
     const requestResize = () => { resizePending = true; };
+    const drawReviveScene = (fallen, time) => {
+      if (!canvas.width || !canvas.height) return false;
+      const reduced = reducedMotion.matches;
+      const elapsed = time - fallen.reviveStartedAt;
+      // Play the full hit -> stagger -> collapse before freezing the frame for the iris.
+      if (!reduced && elapsed < DEATH_ANIM_MS) {
+        draw(ctx, fallen, size, time, reduced, {deathElapsed: elapsed});
+        return false;
+      }
+      if (!reviveFrame) {
+        draw(ctx, fallen, size, time, reduced, {deathElapsed: elapsed, holdDeathPose: true});
+        reviveFrame = document.createElement('canvas');
+        reviveFrame.width = canvas.width;
+        reviveFrame.height = canvas.height;
+        reviveFrame.getContext('2d').drawImage(canvas, 0, 0);
+      }
+      return drawReviveIris(ctx, reviveFrame, size, fallen.r, elapsed, reduced);
+    };
     const input = bindGameInput(window, () => !!player && !player.revivePrompt && !player.augmentPaused, activateSkill);
     window.addEventListener('blur', clearJoystick);
     const resetFrameTracking = () => resetFrameWindow();
@@ -488,8 +509,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         const progress = Math.max(0, Math.min(1, (elapsed - DEATH_HOLD_MS) / DEATH_FADE_MS));
         const eased = progress * progress * (3 - 2 * progress);
         const zoomScale = reducedMotion.matches ? 1 : 1 - .22 * eased;
-        const reviveElapsed = deathScene.fallen.reviveDeclined ? elapsed + 400 : undefined;
-        draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: deathScene.quit ? undefined : elapsed, reviveElapsed, zoomScale});
+        if (deathScene.fallen.reviveDeclined) drawReviveScene(deathScene.fallen, time);
+        else draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: deathScene.quit ? undefined : elapsed, zoomScale});
         canvas.style.opacity = String(1 - eased);
         if (elapsed >= DEATH_HOLD_MS && deathScene.resultReady && !deathScene.resultShown) {
           deathScene.resultShown = true;
@@ -498,11 +519,18 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         if (progress === 1 && deathScene.resultShown) {
           if (process.env.NODE_ENV==='production'&&!deathScene.result.dps) reloadIfUpdated(deathScene.result);
           deathScene = null;
+          reviveFrame = undefined;
           resetEffects();
         }
       } else if (canvas.style.opacity !== '0') {
-        const reviveElapsed = player?.revivePrompt ? time - player.revivePrompt.shownAt : undefined;
-        draw(ctx, player, size, time, reducedMotion.matches, {reviveElapsed});
+        if (player?.revivePrompt) {
+          if (drawReviveScene(player, time) && player.revivePrompt.animating) {
+            player.revivePrompt = {...player.revivePrompt, animating: false};
+          }
+        } else {
+          reviveFrame = undefined;
+          draw(ctx, player, size, time, reducedMotion.matches);
+        }
         if (player) lastBattleDrawAt = time;
       }
     };

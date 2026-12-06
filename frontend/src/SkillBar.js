@@ -55,9 +55,8 @@ export function BonusSkillBar({bonusSkills,paused}){
 export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,autoCast,highlightCooldown}){
   const list=skills||[];
   const isAuto=spec=>Boolean(autoCast&&autoCast[spec.code]);
-  // Things the player must press sit last (bottom-right corner) and larger.
+  // Manual spells sit at the right end of the bar.
   const main=list.filter(s=>!s.spell),spells=[...list.filter(s=>s.spell&&isAuto(s)),...list.filter(s=>s.spell&&!isAuto(s))];
-  const firstManual=spells.find(s=>!isAuto(s));
   return <div className="skill-bar-stack">
     <BonusSkillBar bonusSkills={bonusSkills} paused={paused}/>
     <section className="skill-bar" aria-label="전투 스킬">
@@ -80,7 +79,7 @@ export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,
       const v=slotView(spec,paused),tooltipId=`skill-tooltip-${spec.code}`;
       const auto=isAuto(spec);
       const label=v.state==='paused'?'일시 정지':v.state==='active'?'발동 중':v.state==='cooldown'?(v.charged?'충전 중':'재사용 대기'):v.charging?'준비 완료 · 충전 중':'준비 완료';
-      return <span key={spec.code} className={`skill-slot-wrap skill-spell-wrap${auto?'':' skill-manual-wrap'}${spec===firstManual?' skill-manual-first':''}`}>
+      return <span key={spec.code} className="skill-slot-wrap">
         <button className={`skill-slot skill-${v.state}${v.charging?' skill-charging':''} skill-spell${auto?' skill-autocast':''}`} data-state={v.state} data-charging={v.charging?'true':'false'} onClick={()=>onActivate(spec.code)} disabled={v.blocked} aria-label={auto?`${spec.name} 자동 시전`:`${spec.key} ${spec.name}`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
           {auto?<span className="spell-auto-label" aria-hidden="true">AUTO</span>:<kbd>{spec.key}</kbd>}
           <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{v.state==='cooldown'&&<span className="skill-cooldown-count">{v.timer}</span>}</span>

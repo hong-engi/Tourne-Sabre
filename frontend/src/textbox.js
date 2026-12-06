@@ -66,7 +66,6 @@ function flySabresToButton(emblem, button) {
 function setCardEntering(button, on) {
   const card = button?.closest?.('.lobby-card');
   if (!card) return;
-  card.style.minHeight = on ? `${card.offsetHeight}px` : '';
   card.classList.toggle('lobby-card-entering', on);
 }
 
@@ -152,6 +151,7 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
       ? loading && busy ? '입장 중…' : '튜토리얼 시작'
       : loading && busy ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA';
     return <button ref={primary ? entryButton : null} className={`arena-entry-button${tutorial ? ' tutorial-entry-button' : ''}`}
+      data-difficulty={tutorial ? undefined : difficulty}
       type={primary ? 'submit' : 'button'} disabled={disabled || !!joining} aria-busy={busy}
       onClick={primary ? undefined : event => join(mode, event.currentTarget)}>
       <span className="arena-entry-label">{label}</span>

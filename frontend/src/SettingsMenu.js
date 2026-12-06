@@ -1,8 +1,77 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {playCoinShower} from './CoinShower';
 import {createSecretTracker, SECRET_COINS} from './secretCode';
 
-export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드'};
+export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드', hell: '지옥'};
+
+const DIFFICULTY_NOTES = {
+  easy: '최대 체력이 늘어나며, 증강 두 개를 받고 시작합니다!',
+  hard: '내 체력이 줄어들고, 적의 체력이 늘어납니다.',
+  'super-hard': '변칙 개체가 더 많이 등장하고, 적이 주는 피해가 늘어나며, 내 공격력이 더 감소합니다.',
+  hell: '모든 일반 적이 변칙 개체로 나오고, 적이 주는 피해가 크게 늘며, 내 공격력이 더욱 감소합니다.',
+};
+
+// '일반' 설명은 기본 문구 뒤에 농담 한 줄을 붙이고, 말풍선을 새로 띄울 때마다 다른 줄로 바꾼다.
+const NORMAL_QUIPS = [
+  '칼은 원래 이 정도로 돕니다.',
+  '적들도 오늘은 평범하게 출근했습니다.',
+  '표준 규격 칼날, 표준 규격 위기.',
+  '오늘의 운세: 무난함.',
+  '무난하다는 말에 속으면 안 됩니다.',
+  '개발자가 가장 많이 쓰러져 본 난이도입니다.',
+  '칼날도 돌고, 인생도 돕니다.',
+  '쉬움을 누르지 않은 당신, 멋집니다.',
+  '간도 딱 이 정도가 맛있습니다.',
+  '적의 기분: 보통.',
+];
+function pickNormalQuip(previous) {
+  const pool = NORMAL_QUIPS.filter(quip => quip !== previous);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// 난이도 설명은 마우스를 올리면 말풍선으로 뜨고, 터치에서는 누를 때 고르면서 띄운 뒤 바깥을 누르면 닫는다.
+export function DifficultySelector({difficulty, onChange, disabled = false}) {
+  const root = useRef(null);
+  const pointerType = useRef('mouse');
+  const [hovered, setHovered] = useState(null);
+  const [tapped, setTapped] = useState(null);
+  useEffect(() => {
+    if (!tapped) return undefined;
+    const close = event => { if (!root.current || !root.current.contains(event.target)) setTapped(null); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [tapped]);
+  const shown = hovered || tapped;
+  const quip = useRef(null);
+  const quipFor = useRef(null);
+  if (shown !== quipFor.current) {
+    quipFor.current = shown;
+    if (shown === 'normal') quip.current = pickNormalQuip(quip.current);
+  }
+  return <div ref={root} className="lobby-difficulty">
+    <div className="settings-segment" role="radiogroup" aria-label="난이도">
+      {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => {
+        const note = value === 'normal' ? `기본 난이도입니다. ${quip.current || NORMAL_QUIPS[0]}` : DIFFICULTY_NOTES[value];
+        return <span key={value} className="lobby-difficulty-item">
+          <button type="button" role="radio" aria-checked={difficulty === value} disabled={disabled}
+            data-difficulty={value}
+            aria-describedby={note && shown === value ? `difficulty-note-${value}` : undefined}
+            className={`settings-option${difficulty === value ? ' settings-option-on' : ''}`}
+            onPointerDown={event => { pointerType.current = event.pointerType; }}
+            onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(value); }}
+            onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(current => current === value ? null : current); }}
+            onClick={() => {
+              onChange(value);
+              setTapped(pointerType.current === 'mouse' ? null : value);
+              pointerType.current = 'mouse';
+            }}>{label}</button>
+          {note && shown === value &&
+            <span id={`difficulty-note-${value}`} role="tooltip" className="lobby-difficulty-note" data-difficulty={value}>{note}</span>}
+        </span>;
+      })}
+    </div>
+  </div>;
+}
 
 // 8x8 pixel gear, drawn like the tooltip clock so it stays crisp.
 const GEAR = [
@@ -68,7 +137,7 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
   </section>;
 }
 
-export default function SettingsMenu({onBack, nickname, onNicknameChange, difficulty, onDifficultyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
+export default function SettingsMenu({onBack, nickname, onNicknameChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
   const [nicknameDraft, setNicknameDraft] = useState(nickname);
   const trimmedNickname = nicknameDraft?.trim();
   const recommended = new Set(recommendations);
@@ -110,19 +179,6 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, diffic
         <button type="submit" className="settings-option" disabled={!trimmedNickname || trimmedNickname === nickname}>저장</button>
       </div>
     </form>}
-    <div className="settings-row">
-      <span className="settings-label" id="settings-difficulty-label">난이도</span>
-      <div className="settings-segment" role="radiogroup" aria-labelledby="settings-difficulty-label">
-        {Object.entries(DIFFICULTY_LABELS).map(([value, label]) =>
-          <button key={value} type="button" role="radio" aria-checked={difficulty === value}
-            data-difficulty={value}
-            className={`settings-option${difficulty === value ? ' settings-option-on' : ''}`}
-            onClick={() => onDifficultyChange(value)}>{label}</button>)}
-      </div>
-    </div>
-    {difficulty === 'easy' && <span className="settings-label">최대 체력이 일반의 1.5배가 되고, 전투 전에 증강 두 개를 고릅니다.</span>}
-    {difficulty === 'hard' && <span className="settings-label">일반보다 내 체력이 줄고 적의 체력이 늘어요.</span>}
-    {difficulty === 'super-hard' && <span className="settings-label">변칙 개체가 더 많이 등장하고, 적이 주는 피해가 늘어나며, 내 공격력이 더 감소합니다.</span>}
     {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
       data-secret="low" role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}
       onClick={() => {

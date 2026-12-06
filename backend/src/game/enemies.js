@@ -28,6 +28,7 @@ const BOMB_DAMAGE=26,SPIT_DAMAGE=14,SPIT_CHARGED_DAMAGE=34;
 // lingering fields (poison pools, fire, slow mud) are not absorbable.
 const AOE_BURST_MS=300;
 const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
+const spitterCharged=e=>e.hp<=e.hpmax*.5;
 const BOSS_VACUUM_MS=1000;
 const BOSS_RING_R=560,BOSS_RING_SHRINK_MS=3500;
 const worldEdge=(mode)=>worldLimit(mode);
@@ -389,7 +390,7 @@ function healFactor(player,mod) {
 // and shot paths are drawn by the client from phase/aim and velocity.
 const SERVER_ONLY=new Set(['waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'saintDashReadyAt','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
-  'staggerUntil','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY','fieldSlowed',
+  'staggerUntil','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
@@ -1861,16 +1862,13 @@ class EnemyArena {
       } else if (e.type === 'spitter') {
         // Always track the player's angle, including while aiming.
         e.aimX=nx;e.aimY=ny;
-        const charged=(e.shotCount||0)%3===2;
-        e.charged=charged;
         if (e.phase === 'aim' && now >= e.phaseUntil) {
+          const charged=spitterCharged(e);
           e.bodyActionAt=now-80;
           const speed=charged?SPIT_FAST_SPEED:SPIT_SPEED;
           this.addShot(e,{x:e.x+e.aimX*(e.r+6),y:e.y+e.aimY*(e.r+6),
             vx:e.aimX*speed,vy:e.aimY*speed,r:9,kind:charged?'spitRed':undefined,sourceType:'spitter:shot',
             damage:this.outgoing(e,(charged?SPIT_CHARGED_DAMAGE:SPIT_DAMAGE)*e.power,now),until:now+18000});
-          e.shotCount=(e.shotCount||0)+1;
-          e.charged=e.shotCount%3===2;
           e.phase='hunt';e.nextShot=now+SPIT_EVERY_MS*(1+this.random()*.35*(this.cooldownJitter??1));
         }
         if (e.phase === 'hunt' && now >= e.nextShot && dist < 560) {e.phase='aim';e.phaseUntil=now+SPIT_AIM_MS;}
@@ -3583,6 +3581,7 @@ class EnemyArena {
     const row={};
     // false/null read the same as missing on the client, so they are not sent.
     for (const k in e) if (!SERVER_ONLY.has(k)&&e[k]!==false&&e[k]!=null) row[k]=wire(e[k]);
+    if (e.type==='spitter'&&spitterCharged(e)) row.charged=true;
     if (e.variant==='shield') row.shieldAngle=wire(e.shieldAngle??e.facing??0);
     // The charger's endpoint draws the windup arrow and the lane during the dash.
     if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}

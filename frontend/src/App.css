@@ -8,7 +8,7 @@ kbd { display: grid; place-items: center; border: 1px solid #4c6461; border-bott
 .lobby-layer { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 24px; background: radial-gradient(ellipse at center, #0e191f88, #0e191f22); }
 .lobby-layer-results { animation: reign-ended 650ms ease-in-out both; }
 @keyframes reign-ended { from { opacity: 0; } to { opacity: 1; } }
-.lobby-card { margin: auto 0; width: 438px; padding: 34px 40px 26px; background: #101d23f2; border: 2px solid #7ea59233; border-top-color: #b7d993; box-shadow: 8px 8px 0 #07101899; text-align: center; }
+.lobby-card { margin: auto 0; width: 438px; padding: 26px 40px 28px; background: #101d23f2; border: 2px solid #7ea59233; border-top-color: #b7d993; box-shadow: 8px 8px 0 #07101899; text-align: center; }
 .lobby-kicker { font-size: 8px; letter-spacing: 2px; }
 .lobby-kicker > span { display: inline-block; width: 5px; height: 5px; background: #bedb9b; margin-right: 8px; vertical-align: middle; }
 .lobby-emblem { display: block; position: relative; width: 80px; height: 70px; margin: 16px auto; }
@@ -16,9 +16,9 @@ kbd { display: grid; place-items: center; border: 1px solid #4c6461; border-bott
 .lobby-emblem img + img { transform: rotate(-45deg); }
 h1 { margin: 0; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 39px; font-weight: 400; line-height: 1.12; letter-spacing: -2px; color: #edf0dd; }
 h1 em { font-weight: 400; color: #bdd2a7; }
-.lobby-wordmark { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; margin: 16px 0 20px; font-size: clamp(13px, 4.4vw, 25px); letter-spacing: 0; white-space: nowrap; }
-.lobby-wordmark .lobby-emblem { flex: none; width: 44px; height: 44px; margin: 0; }
-.lobby-wordmark .lobby-emblem img { width: 16px; height: 44px; left: 14px; }
+.lobby-wordmark { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; margin: 0 0 4px; font-size: clamp(13px, 4.4vw, 25px); letter-spacing: 0; white-space: nowrap; }
+.lobby-wordmark .lobby-emblem { flex: none; width: 68px; height: 68px; margin: 0; }
+.lobby-wordmark .lobby-emblem img { width: 24px; height: 100%; left: 22px; }
 .join-form { text-align: left; }
 .join-form button { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 15px 18px; margin-top: 12px; border: 0; border-radius: 0; background: #d0e8af; color: #1b3224; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; box-shadow: 3px 3px 0 #071018; transition: background .15s, transform .15s; }
 .join-form button span { font-size: 20px; line-height: 16px; }
@@ -130,7 +130,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .join-form .loadout-slot:hover:enabled { background: #16282e; border-color: var(--slot-color); transform: translateY(-2px); }
 .join-form .loadout-slot:focus-visible { outline: 2px solid var(--slot-color); outline-offset: 1px; }
 .join-form .loadout-slot kbd { position: absolute; top: 4px; left: 5px; width: auto; height: auto; border: 0; font: bold 10px monospace; color: var(--slot-color); }
-.join-form .loadout-slot .skill-icon { width: 32px; height: 32px; margin: 0; }
+.join-form .loadout-slot .skill-icon { width: min(48px, 100%); height: auto; aspect-ratio: 1; margin: 0; }
 .join-form .loadout-slot span.loadout-slot-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 1.2; color: #dce8d6; }
 
 .skill-picker-overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; background: #071018d6; }
@@ -147,7 +147,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-card:hover, .skill-card:focus-visible { background: #1c343c; border-color: var(--accent); transform: translateY(-2px); outline: none; }
 .skill-card-selected { background: color-mix(in srgb, var(--accent) 14%, #15272e); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .skill-card-icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; color: var(--accent); background: #0c171c; border: 1px solid #56736866; }
-.skill-card-icon .skill-icon { width: 40px; height: 40px; }
+.skill-card-icon .skill-icon { width: 100%; height: 100%; }
 .skill-card-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .skill-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
 .skill-card-tag { padding: 1px 6px; font-size: 10px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -309,8 +309,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 }
 .touch-skill-visual { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
 .touch-skill-visual .skill-icon { width: 24px; height: 24px; margin: 0; }
-.touch-skill-btn.skill-spell .touch-skill-visual { width: 28px; height: 28px; }
-.touch-skill-btn.skill-spell .touch-skill-visual .skill-icon { width: 28px; height: 28px; }
+.touch-skill-btn.skill-spell .touch-skill-visual { width: 42px; height: 42px; }
+.touch-skill-btn.skill-spell .touch-skill-visual .skill-icon { width: 100%; height: 100%; }
 .touch-skill-btn.skill-cooldown .skill-icon { opacity: .28; }
 .touch-skill-btn.skill-paused .skill-icon { opacity: .45; }
 .touch-skill-count, .touch-skill-active-time {
@@ -351,8 +351,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   .touch-skill-btn.skill-spell { width: 46px; height: 46px; }
   .touch-skill-visual { width: 23px; height: 23px; }
   .touch-skill-visual .skill-icon { width: 22px; height: 22px; }
-  .touch-skill-btn.skill-spell .touch-skill-visual { width: 24px; height: 24px; }
-  .touch-skill-btn.skill-spell .touch-skill-visual .skill-icon { width: 24px; height: 24px; }
+  .touch-skill-btn.skill-spell .touch-skill-visual { width: 36px; height: 36px; }
   .touch-skill-name { font-size: 7.5px; }
   .touch-ui .mode-badge, .touch-ui .mode-switch-btn { padding: 4px 7px; font-size: 10px; }
 }
@@ -441,7 +440,9 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .revive-review strong { color: #ffe2a2; }
 .revive-review .revive-actions { width: 100%; grid-template-columns: 1fr 1.2fr; margin-top: 4px; }
 .revive-review .revive-action:not(.revive-primary) { background: #151e1d; }
-.revive-reward { display: flex; align-items: center; gap: 8px; padding: 4px 9px; border: 1px solid #a38449; background: #2f2719; color: #ffe2a2; font-size: 22px; font-weight: bold; }
+.revive-review-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.revive-review-head h2 { margin: 0; }
+.revive-reward { display: flex; align-items: center; gap: 8px; color: #ffe2a2; font-size: 22px; font-weight: bold; }
 .revive-reward svg { width: 22px; height: 22px; }
 @media (max-width: 540px) {
   .revive-dock { grid-template-columns: 1fr; padding: 9px 10px; gap: 8px; }
@@ -492,15 +493,20 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 
 /* ---------- lobby scoreboard ---------- */
 .lobby-columns { display: grid; grid-template-columns: 438px auto 0; margin: auto 0; max-width: 100%; }
+/* 화면이 낮아 로비가 스크롤될 때도 카드 위의 코인이 잘리지 않게 한다. */
+.lobby-columns:not(:has(.lobby-card-entering)) { padding-top: 24px; }
 .lobby-columns > .lobby-card { grid-area: 1 / 1; width: 100%; margin: 0; }
 .lobby-columns > .lobby-dock {
   grid-area: 2 / 1; grid-template-columns: none;
   grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
 }
 .lobby-columns-open > .lobby-card { min-height: 330px; }
+/* 순위표를 펼쳐 카드가 늘어나도 내용이 위아래 가운데에 모이게 한다. */
+.lobby-columns > .lobby-card:not(.lobby-card-settings, .lobby-card-entering) { display: flex; flex-direction: column; justify-content: center; }
 .lobby-dock .account-panel { cursor: default; white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .lobby-dock .account-panel:has(.account-sign-in-trigger) { padding: 0; }
 .lobby-dock .account-sign-in-trigger { width: 100%; flex: 1; white-space: normal; }
+.account-connected { display: inline-flex; align-items: center; gap: 4px; }
 .account-panel .mode-switch-btn { padding-inline: 4px; max-width: 100%; font: inherit; }
 .account-sign-in-dialog {
   width: min(280px, calc(100% - 32px)); padding: 16px; box-sizing: border-box;
@@ -510,6 +516,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .account-sign-in-dialog[open] { display: grid; justify-items: center; gap: 12px; }
 .account-sign-in-dialog::backdrop { background: #050a0ecc; }
 .account-sign-in-dialog h2 { margin: 0; font-size: 16px; }
+.account-dialog-actions { display: flex; gap: 8px; }
 .scoreboard-drawer {
   grid-area: 1 / 2 / 3; position: relative; flex: none; width: 0; margin: -3px 0 -9px 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s linear 260ms;
@@ -599,11 +606,10 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-auto-only { cursor: default; }
 .skill-slot-wrap { position: relative; display: flex; min-width: 0; }
 .skill-slot-wrap > .skill-slot { flex: 1; }
-.skill-auto-only + .skill-spell-wrap { margin-left: 6px; }
 .touch-spell-wrap { position: relative; display: inline-flex; }
 .touch-auto-row { gap: 4px; }
 .touch-skill-tile { --state-color: #82d9ba; position: relative; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--state-color); background: #10232ad9; }
-.touch-skill-tile .skill-icon { width: 20px; height: 20px; }
+.touch-skill-tile .skill-icon { width: 26px; height: 26px; }
 .touch-skill-tile.skill-cooldown .skill-icon { opacity: .35; }
 .touch-skill-tile .touch-skill-count { position: absolute; inset: 0; display: grid; place-items: center; color: #f1f5fc; font: 700 11px/1 var(--font-pixel, monospace); text-shadow: 1px 1px 0 #000; }
 
@@ -631,7 +637,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .health-layers { position: absolute; inset: var(--px); }
 .health-layers > .health-fill, .health-loss { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--health-fraction)); }
 .health-loss { background: #f5b897; transition: transform 280ms cubic-bezier(.18,.82,.28,1) 90ms; }
-.health-dot { position: absolute; bottom: 0; height: 35%; min-height: 3px; }
+.health-dot { position: absolute; top: 0; bottom: 0; }
 .vital-text {
   position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px;
   font: 700 12px/1 var(--font-pixel); text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 2px 2px 0 #0008; white-space: nowrap; pointer-events: none;
@@ -727,27 +733,18 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-ui .threat-arrived li { font-size: 9px; }
 .touch-ui .combat-hud > .augment-hud { top: calc(112px + env(safe-area-inset-top)); }
 
-/* Desktop skill bar: auto-cast tiles stay compact; manual spells are larger at the right end. */
-.combat-hud .skill-bar { align-items: flex-end; gap: 5px; }
-.combat-hud .skill-bar > .skill-slot, .combat-hud .skill-slot-wrap { flex: none; }
-.combat-hud .skill-auto-only, .combat-hud .skill-slot.skill-autocast { width: 50px; height: 60px; padding: 12px 2px 5px; }
-.combat-hud .skill-auto-only .skill-visual, .combat-hud .skill-autocast .skill-visual { height: 22px; font-size: 16px; line-height: 22px; }
-.combat-hud .skill-auto-only .skill-icon, .combat-hud .skill-autocast .skill-icon { width: 22px; height: 22px; }
-.combat-hud .skill-auto-only .skill-name, .combat-hud .skill-autocast .skill-name { font-size: 9px; }
-.combat-hud .skill-auto-only .skill-detail, .combat-hud .skill-autocast .skill-detail { font-size: 8px; min-height: 9px; line-height: 9px; }
-.combat-hud .skill-auto-only .skill-cooldown-count, .combat-hud .skill-autocast .skill-cooldown-count { font-size: 12px; }
-.combat-hud .skill-manual-first { margin-left: 12px; }
-.combat-hud .skill-manual-wrap > .skill-slot { width: 76px; height: 92px; padding: 20px 4px 7px; }
-.combat-hud .skill-manual-wrap .skill-visual { height: 40px; font-size: 28px; line-height: 40px; }
-.combat-hud .skill-manual-wrap .skill-icon { width: 40px; height: 40px; }
-.combat-hud .skill-manual-wrap .skill-name { font-size: 11px; line-height: 14px; }
-.combat-hud .skill-manual-wrap kbd { top: 3px; left: 4px; width: 18px; height: 18px; font-size: 12px; line-height: 18px; }
-.combat-hud .skill-manual-wrap .skill-cooldown-count { font-size: 18px; }
-@media(max-width: 540px) {
-  .combat-hud .skill-manual-wrap > .skill-slot { width: 64px; height: 80px; padding-top: 18px; }
-  .combat-hud .skill-manual-wrap .skill-visual { height: 32px; line-height: 32px; }
-  .combat-hud .skill-manual-wrap .skill-icon { width: 32px; height: 32px; }
+.combat-hud .skill-bar {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 50px); gap: 5px;
 }
+.combat-hud .skill-slot {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; text-align: left;
+  width: 100%; height: 68px; padding: 11px 2px 3px;
+}
+.combat-hud .skill-visual { height: 32px; font-size: 16px; line-height: 32px; }
+.combat-hud .skill-icon { width: 32px; height: 32px; max-width: 100%; }
+.combat-hud .skill-name { font-size: 9px; }
+.combat-hud .skill-detail { font-size: 8px; min-height: 9px; line-height: 9px; }
+.combat-hud .skill-cooldown-count { font-size: 12px; }
 .dps-card, .dps-ready { display: grid; gap: 12px; width: min(438px, 100%); box-sizing: border-box; }
 .dps-card h1, .dps-ready h2, .dps-card p, .dps-ready p { margin: 0; }
 .dps-card a { color: #d0e8af; }
@@ -757,5 +754,5 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .dps-fields label { display: grid; gap: 4px; font-size: 13px; }
 .dps-fields input { width: 100%; box-sizing: border-box; padding: 6px; color: inherit; background: #183038; border: 1px solid #56736a; }
 .dps-hud { display: grid; gap: 4px; align-self: flex-start; text-align: left; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.review-thanks { font: 13px/1.6 system-ui, sans-serif; color: #fff3c4; margin: 12px 0 0; }
+.review-thanks { font: 13px/1.6 var(--font-pixel); color: #fff3c4; margin: 12px 0 0; }
 .review-error { color: #ffb4a8; }

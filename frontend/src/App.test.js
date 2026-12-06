@@ -47,16 +47,16 @@ test('the super-hard mode setting is sent on entry and restored on reload', asyn
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   fireEvent.change(screen.getByLabelText('닉네임'), {target: {value: 'Sabre'}});
   fireEvent.click(screen.getByRole('button', {name: '저장'}));
-  fireEvent.click(screen.getByRole('radio', {name: '슈퍼하드'}));
   fireEvent.click(screen.getByRole('button', {name: '뒤로가기'}));
+  fireEvent.click(screen.getByRole('radio', {name: '슈퍼하드'}));
   await enterArena();
   expect(makePlayer).toHaveBeenCalledWith('Sabre', 'super-hard');
   unmount();
 
   render(<App/>);
+  expect(screen.getByRole('radio', {name: '슈퍼하드'})).toBeChecked();
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   expect(screen.getByLabelText('닉네임')).toHaveValue('Sabre');
-  expect(screen.getByRole('radio', {name: '슈퍼하드'})).toBeChecked();
 });
 
 test('a rejected arena entry lets the player try again', async () => {

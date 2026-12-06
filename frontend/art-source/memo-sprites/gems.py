@@ -1,12 +1,12 @@
-# Redraws xp-chip and xp-cluster as clean faceted gems (they read as ore before).
+# Redraws the XP chip as a clean faceted gem.
 # Run from repo root: python3 frontend/art-source/memo-sprites/gems.py
 from PIL import Image, ImageDraw
 
 OUT = (13, 16, 28, 255)
 C = {
-    'hi': (253, 248, 218, 255), 'l1': (253, 221, 116, 255), 'l2': (252, 195, 53, 255),
+    'hi': (253, 248, 218, 255), 'l1': (253, 221, 116, 255),
     'm1': (250, 180, 35, 255), 'm2': (241, 156, 19, 255), 'd1': (227, 130, 7, 255),
-    'd2': (206, 106, 3, 255), 'd3': (185, 84, 1, 255), 'd4': (148, 60, 2, 255),
+    'd3': (185, 84, 1, 255),
 }
 
 def finish(im):
@@ -45,33 +45,7 @@ def chip():
         px[p] = C['hi']
     return finish(im)
 
-def cluster():
-    # classic brilliant profile, 38x43 inside the outline
-    polys = [
-        ('l2', [(9, 0), (12, 8), (0, 14)]),
-        ('hi', [(9, 0), (28, 0), (25, 8), (12, 8)]),
-        ('m2', [(28, 0), (25, 8), (37, 14)]),
-        ('l1', [(12, 8), (18, 14), (0, 14)]),
-        ('m1', [(12, 8), (25, 8), (18, 14)]),
-        ('d1', [(25, 8), (37, 14), (18, 14)]),
-        ('l1', [(0, 15), (9, 15), (18, 42)]),
-        ('m1', [(9, 15), (18, 15), (18, 42)]),
-        ('d2', [(18, 15), (28, 15), (18, 42)]),
-        ('d3', [(28, 15), (37, 15), (18, 42)]),
-    ]
-    im = facets((38, 43), polys)
-    px = im.load()
-    d = ImageDraw.Draw(im)
-    for a, b, k in (((0, 14), (37, 14), 'd2'), ((12, 8), (18, 14), 'd1'), ((25, 8), (18, 14), 'd2'),
-                    ((9, 15), (18, 42), 'l1'), ((18, 15), (18, 42), 'd1'), ((28, 15), (18, 42), 'd4'),
-                    ((9, 0), (12, 8), 'l1'), ((12, 8), (25, 8), 'l1')):
-        d.line([a, b], fill=C[k])
-    for p in ((12, 3), (13, 3), (11, 4), (12, 4), (3, 19), (4, 19), (5, 20), (3, 21)):
-        px[p] = C['hi']
-    return finish(im)
-
 if __name__ == '__main__':
-    d = 'frontend/src/assets/pixel/'
-    for name, im in (('xp-chip', chip()), ('xp-cluster', cluster())):
-        im.save(d + name + '.png')
-        print(name, im.size)
+    sprite = chip()
+    sprite.save('frontend/src/assets/pixel/xp-chip.png')
+    print('xp-chip', sprite.size)

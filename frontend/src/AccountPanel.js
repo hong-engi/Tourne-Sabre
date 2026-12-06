@@ -203,11 +203,12 @@ function GoogleSignIn({clientId, nonce, onSignIn}) {
   </>;
 }
 
-function GoogleSignInMenu({clientId, nonce, onSignIn}) {
+function GoogleAccountMenu({clientId, nonce, connected, busy, onSignIn, onSignOut}) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className="lobby-dock-button account-sign-in-trigger" aria-haspopup="dialog"
+      aria-expanded={open} aria-label={connected ? 'Google 연결됨, 로그아웃 메뉴 열기' : undefined} disabled={busy}
       onClick={() => {
         dialog.current.showModal();
         setOpen(true);
@@ -218,14 +219,24 @@ function GoogleSignInMenu({clientId, nonce, onSignIn}) {
         <path fill="#34A853" d="M2 5h1v1h3v2H2V7H1V6h1z"/>
         <path fill="#4285F4" d="M4 3h4v3H7v1H6V6h1V5H4z"/>
       </svg>
-      <span>Google 로그인</span>
+      {connected ? <span className="account-connected">연결됨
+        <svg viewBox="0 0 7 6" width="7" height="6" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+          <path fill="#b7d993" d="M5 0h2v2H6v1H5v1H4v1H3v1H2V5H1V4H0V2h2v1h1V2h1V1h1z"/>
+        </svg>
+      </span> : <span>Google 로그인</span>}
     </button>
     <dialog ref={dialog} className="account-sign-in-dialog" aria-labelledby="account-sign-in-title"
       onClose={() => setOpen(false)}
       onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}>
-      <h2 id="account-sign-in-title">Google 로그인</h2>
-      {open && <GoogleSignIn clientId={clientId} nonce={nonce} onSignIn={onSignIn}/>}
-      <form method="dialog"><button type="submit" className="mode-switch-btn">닫기</button></form>
+      <h2 id="account-sign-in-title">{connected ? '로그아웃할까요?' : 'Google 로그인'}</h2>
+      {!connected && open && <GoogleSignIn clientId={clientId} nonce={nonce} onSignIn={onSignIn}/>}
+      <form method="dialog" className="account-dialog-actions">
+        <button type="submit" className="mode-switch-btn">{connected ? '취소' : '닫기'}</button>
+        {connected && <button type="button" className="mode-switch-btn" disabled={busy} onClick={() => {
+          dialog.current.close();
+          onSignOut();
+        }}>로그아웃</button>}
+      </form>
     </dialog>
   </>;
 }
@@ -235,10 +246,8 @@ export default function AccountPanel({account}) {
   if (!id && !config?.clientId && !error) return null;
   if (config?.origin && config.origin !== window.location.origin) return null;
   return <div className="lobby-dock-button account-panel">
-    {id ? <>
-      <span>Google 연결됨</span>
-      <button type="button" className="mode-switch-btn" disabled={busy} onClick={signOut}>로그아웃</button>
-    </> : !busy && config?.nonce && <GoogleSignInMenu clientId={config.clientId} nonce={config.nonce} onSignIn={signIn}/>}
+    {(id || (!busy && config?.nonce)) && <GoogleAccountMenu clientId={config.clientId} nonce={config.nonce}
+      connected={Boolean(id)} busy={busy} onSignIn={signIn} onSignOut={signOut}/>}
     {busy && <span role="status">계정 확인 중…</span>}
     {error && <span role="status">{error}</span>}
     {syncError && <span role="status">기록 동기화 대기 중</span>}

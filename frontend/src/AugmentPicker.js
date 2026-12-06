@@ -539,6 +539,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
   const guideConfirm=!!tutorialGuide&&touchMode&&!!picked&&pickedId===requiredPick;
   const offerLegend=choices.length>0?<AugmentIconLegend texts={choices.map(id=>find(id)?.description)}/>:null;
   return <div className={`augment-overlay${live?' augment-overlay-live':''}${pending?' augment-overlay-picking':''}${skillOnly?' augment-overlay-skill':''}${requiredPick?' augment-overlay-tutorial':''}`}
+    data-difficulty={skillOnly&&hud.difficulty&&hud.difficulty!=='normal'?hud.difficulty:undefined}
     onScrollCapture={()=>setSkillTip(null)}><section ref={panel} tabIndex={-1} className={`augment-panel${wide?' augment-panel-wide':''}${tier&&!skillOnly?` augment-panel-${tier.id}`:''}${armed?'':' augment-arming'}`} style={tier?{'--tier-color':tier.color}:undefined} onKeyDown={event=>{
     // A pending pick must be made: no closing until then.
     if(event.key==='Escape'){event.stopPropagation();if(skillModal){closeSkillModal();return;}if(!pending)onClose();}

@@ -1180,9 +1180,11 @@ const PVE_DIFFICULTIES={
   normal:normalPve,
   hard:{playerHp:1,enemyHp:1,attack:1},
   'super-hard':{playerHp:1,enemyHp:1,attack:.7,enemyAttack:1.2,variantChance:.5,variantBonusXp:.5},
+  // 지옥: every eligible field enemy rolls a variant.
+  hell:{playerHp:1,enemyHp:1,attack:.6,enemyAttack:1.5,variantChance:1,variantBonusXp:.5},
 };
 function normalizeDifficulty(value) {
-  if (value==='easy'||value==='super-hard') return value;
+  if (value==='easy'||value==='super-hard'||value==='hell') return value;
   return value==='hard'||value===true?'hard':'normal';
 }
 function stats(level,owned,difficulty,pvp=false) {

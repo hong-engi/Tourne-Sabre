@@ -86,7 +86,7 @@ import broodUrl from './assets/pixel/brood.png';
 import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
-import {XP_PICKUPS, getXpPickup} from './xpPickups';
+import {XP_CLUSTER_ALT, XP_PICKUPS, getXpPickup} from './xpPickups';
 import augmentGemUrl from './assets/pixel/augment-gem.png';
 import floorUrl from './assets/pixel/floor.png';
 import wheelShotUrl from './assets/pixel/effects/wheel.png';
@@ -224,6 +224,7 @@ Object.entries({
   resonanceRippleAnimation: resonanceRippleAnimationUrl,
   augmentGem: augmentGemUrl,
   ...Object.fromEntries(XP_PICKUPS.map(tier => [tier.key, tier.url])),
+  [XP_CLUSTER_ALT.key]: XP_CLUSTER_ALT.url,
   ...Object.fromEntries(Object.entries(variantIconUrls).map(([key,url])=>[`variant:${key}`,url])),
 }).forEach(([key, url]) => {
   const img = new Image();
@@ -475,12 +476,13 @@ let renderEnemyById = new Map();
 let recentRecoilByTarget = new Map();
 let recentFlashIds = new Set();
 const recentBleedIds = new Set();
-const crystalPhaseCache = new Map();
+const crystalHashCache = new Map();
 const KILL_ORB_HEIGHT = 38;
 const ORB_ART={chip:'xp-chip',gem:'xp-gem',super:'xp-cluster',elite:'xp-crown'};
 const ORB_HEIGHT={chip:38,gem:44,super:50,elite:56};
 const enemyHealth = new Map();
 const healthTrails = new Map();
+const spitterTints = new Map();
 const maskDashTrails = new Map();
 const dashAfterimages = new Map();
 const bladeSizes = new Map();
@@ -489,6 +491,7 @@ let bossIntro;
 const seenShieldBreaks = new Map();
 function syncFrameLookups(enemies, time) {
   for(const [id,trail] of healthTrails)if(time-trail.seen>1800)healthTrails.delete(id);
+  for(const [id,tint] of spitterTints)if(time-tint.at>1000)spitterTints.delete(id);
   for(const [id,trail] of maskDashTrails)if(time-trail[trail.length-1].t>=ghostTrailFx.lifetime)maskDashTrails.delete(id);
   for(const [id,poses] of dashAfterimages)if(!poses.length||time-poses[poses.length-1].at>280)dashAfterimages.delete(id);
   for(const [id,pose] of bladeSizes)if(time-pose.at>1000)bladeSizes.delete(id);
@@ -515,6 +518,7 @@ export function resetEffects() {
   absorbAnchor = null;
   enemyHealth.clear();
   healthTrails.clear();
+  spitterTints.clear();
   maskDashTrails.clear();
   dashAfterimages.clear();
   bladeSizes.clear();
@@ -678,26 +682,63 @@ function drawAugmentGem(ctx, x, y, time, reduced, prismatic) {
 }
 
 function crystal(ctx, x, y, value, time, reduced, seed, forcedKey, forcedHeight) {
-  // Phase belongs to the item, never its camera-relative screen position.
-  let phase = crystalPhaseCache.get(seed);
-  if (phase === undefined) {
-    let hash = 0;
+  // Use the item ID to keep the sprite and animation stable between frames.
+  let hash = crystalHashCache.get(seed);
+  if (hash === undefined) {
+    hash = 0;
     const str = String(seed);
     for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
-    phase = hash / 0xffffffff * TAU;
-    if (crystalPhaseCache.size >= 2048) crystalPhaseCache.clear();
-    crystalPhaseCache.set(seed, phase);
+    if (crystalHashCache.size >= 2048) crystalHashCache.clear();
+    crystalHashCache.set(seed, hash);
   }
   const pickup = forcedKey ? {key: forcedKey, height: forcedHeight} : getXpPickup(value);
+  const key = pickup.key === 'xp-cluster' && (hash & 1) ? XP_CLUSTER_ALT.key : pickup.key;
   const height = pickup.height;
-  const image = sprites[pickup.key];
+  const image = sprites[key];
   const width = height * (image.naturalWidth / image.naturalHeight || 1);
+  const phase = hash / 0xffffffff * TAU;
   const bob = reduced ? 0 : Math.sin(time / 350 + phase) * 4.5;
   ctx.fillStyle = '#080f1699';
   ctx.fillRect(x - width * .35, y + height / 2 + 3, width * .7, 3);
-  sprite(ctx, pickup.key, x - width / 2, y - height / 2 + bob, width, height);
+  sprite(ctx, key, x - width / 2, y - height / 2 + bob, width, height);
 }
-function floor(ctx, width, height, camera, time, reduced, theme) {
+// 슈퍼하드·지옥은 바닥 위에 난이도 색조, 화면 가장자리 그늘, 떠오르는 불씨를 살짝 깐다(PvP·로비 제외).
+const DIFFICULTY_MOOD = {
+  'super-hard': {tint: '#2a120a3a', edge: '20,4,0', edgeAlpha: .42, embers: 14, emberColors: ['#ff8c3a', '#ffb54e', '#d9401f']},
+  hell: {tint: '#3a050a4a', edge: '40,0,6', edgeAlpha: .62, embers: 26, emberColors: ['#ff4a2a', '#ff7048', '#c0181e', '#ffc09a'], beat: true},
+};
+// 로비 지옥과 같은 1.2초 두 번 뛰는 박동(0~1).
+function heartbeat(time) {
+  const t = (time % 1200) / 1200;
+  return Math.max(0, 1 - Math.abs(t - .12) / .1) + .8 * Math.max(0, 1 - Math.abs(t - .4) / .1);
+}
+function drawDifficultyMood(ctx, width, height, camera, time, reduced, mood) {
+  const pulse = mood.beat && !reduced ? heartbeat(time) : 0;
+  const inner = Math.min(width, height) * .32, outer = Math.hypot(width, height) / 2;
+  const edge = ctx.createRadialGradient(width / 2, height / 2, inner, width / 2, height / 2, outer);
+  edge.addColorStop(0, `rgba(${mood.edge},0)`);
+  edge.addColorStop(1, `rgba(${mood.edge},${Math.min(.85, mood.edgeAlpha + pulse * .12)})`);
+  ctx.fillStyle = edge; ctx.fillRect(0, 0, width, height);
+  // Embers drift slower than the floor (parallax) and rise with a small sway.
+  for (let i = 0; i < mood.embers; i++) {
+    const seed = (i * 2654435761) >>> 0;
+    const speed = 18 + seed % 23, sway = (seed >> 5) % 9 + 4;
+    const rise = reduced ? 0 : time / 1000 * speed;
+    const span = height + 40;
+    const x = ((seed % 1009) / 1009 * width - camera.x * .25 + (reduced ? 0 : Math.sin(time / 900 + i) * sway)) % width;
+    const y = (((seed >> 8) % 997) / 997 * span - camera.y * .25 - rise) % span;
+    const px = Math.round((x + width) % width), py = Math.round((y + span) % span) - 20;
+    const fade = Math.min(1, py / (height * .35));
+    if (fade <= 0) continue;
+    const size = i % 5 === 0 ? 3 : 2;
+    ctx.globalAlpha = fade * (.55 + (seed % 7) / 15);
+    ctx.fillStyle = mood.emberColors[i % mood.emberColors.length];
+    ctx.fillRect(px, py, size, size);
+  }
+  ctx.globalAlpha = 1;
+}
+function floor(ctx, width, height, camera, time, reduced, theme, difficulty) {
+  const mood = camera.idle ? null : DIFFICULTY_MOOD[difficulty];
   ctx.fillStyle = '#111e24'; ctx.fillRect(0, 0, width, height);
   const left = camera.x - width / 2, top = camera.y - height / 2;
   const tileSize = 384;
@@ -713,6 +754,7 @@ function floor(ctx, width, height, camera, time, reduced, theme) {
     ctx.imageSmoothingEnabled = true;
   }
   ctx.fillStyle = '#0b172342'; ctx.fillRect(0, 0, width, height);
+  if (mood) { ctx.fillStyle = mood.tint; ctx.fillRect(0, 0, width, height); }
   // The actual soft map bounds live at +/- WORLD_LIMIT world units.
   const W = worldLimit(camera.mode);
   ctx.save(); ctx.translate(-left, -top);
@@ -721,6 +763,7 @@ function floor(ctx, width, height, camera, time, reduced, theme) {
   ctx.fillRect(-W-50, -W, 50, 2*W); ctx.fillRect(W, -W, 50, 2*W);
   ctx.strokeStyle = '#d7937370'; ctx.setLineDash([8, 10]); ctx.strokeRect(-W, -W, 2*W, 2*W); ctx.setLineDash([]);
   ctx.restore();
+  if (mood) drawDifficultyMood(ctx, width, height, camera, time, reduced, mood);
   if (camera.idle) {
     for (let i = 0; i < 26; i++) {
       const x = ((i * 237 + 57) % Math.max(1, width));
@@ -1353,11 +1396,6 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     const spin=reduced?0:time/260;
     ctx.strokeStyle='#fffbe0';ctx.lineWidth=2.5;
     for(let k=0;k<4;k++){const a=spin+k*Math.PI/2;ctx.beginPath();ctx.arc(0,0,rad+4,a-.32,a+.32);ctx.stroke();}
-    if(invulnLeft>500){
-      const frac=Math.min(1,invulnLeft/5000);
-      ctx.beginPath();ctx.arc(0,0,rad+8,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);
-      ctx.strokeStyle='rgba(255,214,92,.9)';ctx.lineWidth=2;ctx.stroke();
-    }
     ctx.restore();
   }else if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
   if(own&&p.combatState?.synWindWard){
@@ -1412,7 +1450,8 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   }
   const healthColor=own||p.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(p):HEALTH_COLOR;
   drawHealthFill(ctx,p.id,-24,height/2+12,48,3,p.hp,p.hpmax,healthColor,time,reduced,debuffs?.dotDamage);
-  if(variantEnemy?.goldLeft>0&&!p.tamed)drawGoldenCountdown(ctx,-24,height/2+17,variantEnemy.goldLeft);
+  if(invulnLeft>500)drawCountdownBar(ctx,-24,height/2+19,48,invulnLeft/5000);
+  if(variantEnemy?.goldLeft>0&&!p.tamed)drawCountdownBar(ctx,-24,height/2+17,48,variantEnemy.goldLeft/GOLDEN_LIFE_MS);
   // 피의 연료 폭주 burns health it pays back when the buff ends; show that refund ahead of the fill.
   const refundFrac=own?Math.max(0,Math.min(1-health,(p.overdriveRefund||0)/p.hpmax)):0;
   if(refundFrac>0){
@@ -1433,8 +1472,8 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
 }
 // Golden life left as a draining bar under the health bar; lifeMs matches VARIANTS.golden in variants.js.
 const GOLDEN_LIFE_MS=8000;
-function drawGoldenCountdown(ctx,x,y,left,w=48){
-  const ratio=Math.max(0,Math.min(1,left/GOLDEN_LIFE_MS));
+function drawCountdownBar(ctx,x,y,w,fraction){
+  const ratio=Math.max(0,Math.min(1,fraction));
   ctx.fillStyle='#071018';ctx.fillRect(x,y,w,3);
   ctx.fillStyle='#ffd45a';ctx.fillRect(x,y,w*ratio,3);
 }
@@ -3058,8 +3097,22 @@ const VARIANT_FILTER={
 };
 const fragmentPalettes=new Map();
 const DRUM_COLORS=['#8d3b2e','#f5c66c','#f2dfb0','#c68a3c'];
-function chargedSpitterFilter(variant){
-  return ELEMENT_TINT[variant]?`${VARIANT_FILTER[variant]} brightness(1.18)`:'hue-rotate(-95deg) saturate(2.4) brightness(1.08)';
+function spitterTint(enemy,time,reduced){
+  const target=enemy.charged?1:0;
+  const previous=spitterTints.get(enemy.id);
+  const step=previous?Math.max(0,time-previous.at)/420:1;
+  const progress=previous&&!reduced
+    ?Math.max(previous.progress-step,Math.min(previous.progress+step,target))
+    :target;
+  spitterTints.set(enemy.id,{progress,at:time});
+  return progress*progress*(3-2*progress);
+}
+function chargedSpitterFilter(variant,tint){
+  const base=VARIANT_FILTER[variant];
+  const charge=ELEMENT_TINT[variant]
+    ?`brightness(${1+.18*tint})`
+    :`hue-rotate(${-95*tint}deg) saturate(${1+1.4*tint}) brightness(${1+.08*tint})`;
+  return base?`${base} ${charge}`:charge;
 }
 function enemyFragmentPalette(enemy,time,reduced){
   if(!enemy?.type)return [];
@@ -3069,7 +3122,8 @@ function enemyFragmentPalette(enemy,time,reduced){
     enemySheetPose(enemy,art,time,reduced,Date.now())||{key:art};
   const {key}=pose;
   const img=sprites[key]||(sprites[key]=createEnemySprite(key))||sprites.enemy;
-  const filter=enemy.type==='spitter'&&enemy.charged?chargedSpitterFilter(enemy.variant):VARIANT_FILTER[enemy.variant];
+  const tint=enemy.type==='spitter'?(spitterTints.get(enemy.id)?.progress??(enemy.charged?1:0)):0;
+  const filter=tint>0?chargedSpitterFilter(enemy.variant,tint*tint*(3-2*tint)):VARIANT_FILTER[enemy.variant];
   return spriteFragmentPalette(pose,filter,img);
 }
 function spriteFragmentPalette({key,frame=0,frames=1},filter='none',img=sprites[key]){
@@ -3601,8 +3655,38 @@ function drawSplitProtection(ctx,e,reduced){
   }
   ctx.restore();
 }
+// Golden enemies blink faster and thinner over their last moments while gold pixel streaks rise,
+// so the escape reads before the body vanishes (the server removes it silently at goldLeft 0).
+const GOLDEN_FADE_MS=2000;
+// True while draw() paints the revive spotlight snapshot: enemies skip their attack warnings.
+let hideEnemyWarnings=false;
 function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null, showBladeHitboxes=false) {
+  const left=raw.variant==='golden'&&!raw.tamed&&Number.isFinite(raw.goldLeft)?raw.goldLeft:Infinity;
+  if(!(left<GOLDEN_FADE_MS)){drawEnemyBody(ctx,raw,me,size,time,reduced,debuffNow,hero,showBladeHitboxes);return;}
+  const fade=Math.max(0,Math.min(1,1-left/GOLDEN_FADE_MS));
+  const period=240-170*fade,shown=reduced?fade<.85:left>220&&(time%period)/period<.78-.55*fade;
+  if(shown)drawEnemyBody(ctx,raw,me,size,time,reduced,debuffNow,hero,showBladeHitboxes);
+  drawGoldenFadeColumns(ctx,raw,size.width/2+raw.x-me.pos.x,size.height/2+raw.y-me.pos.y,fade,time,reduced);
+}
+function drawGoldenFadeColumns(ctx,e,x,y,fade,time,reduced){
+  const r=Math.max(14,e.r||18),seed=variantSeed(e),count=3+Math.round(fade*6);
+  ctx.save();
+  for(let i=0;i<count;i++){
+    const h=((seed*37+i*53)%97)/97;
+    const cx=Math.round(x+(h*2-1)*r*1.05);
+    const rise=reduced?.5:((time/(520-180*fade)+h*3.1+i*.37)%1);
+    const len=Math.round(10+r*(.6+fade*1.1)*(.5+h*.5));
+    const top=Math.round(y+r*.7-rise*(r*1.6+len));
+    const a=(1-rise)*(.45+.55*fade);
+    ctx.globalAlpha=a*.55;ctx.fillStyle='#b8860b';ctx.fillRect(cx,top,2,len);
+    ctx.globalAlpha=a;ctx.fillStyle='#ffd45a';ctx.fillRect(cx,top,2,Math.max(2,Math.round(len*.45)));
+    ctx.fillStyle='#fff6c8';ctx.fillRect(cx,top,2,2);
+  }
+  ctx.restore();
+}
+function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null, showBladeHitboxes=false) {
   const e = enemyPose(raw, time);
+  const chargeTint=e.type==='spitter'?spitterTint(e,time,reduced):0;
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
   const offscreen=x<-400||x>size.width+400||y<-400||y>size.height+400;
   if(offscreen&&e.type!=='swordsaint'){
@@ -3670,7 +3754,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   // Segments share the head's health, so they show the head's burn/freeze/etc. too.
   const debuffs=e.type==='segment'&&e.parentId?renderEnemyById.get(e.parentId)?.debuffs||e.debuffs:e.debuffs;
   const hasMark=drawEnemyMarks(ctx,e,x,y,time,reduced,debuffNow);
-  if(e.goldAim){
+  if(e.goldAim&&!hideEnemyWarnings){
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(e.goldAim.y-e.y,e.goldAim.x-e.x));
     ctx.strokeStyle='#ff8675';ctx.lineWidth=2;ctx.setLineDash([7,7]);
     ctx.beginPath();ctx.moveTo(e.r+7,0);ctx.lineTo(e.r+170,0);ctx.stroke();
@@ -3773,7 +3857,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     paintProcessedEffect(ctx,'shroomMist',ox,oy,e.r*2.8,tp*320,{left:(1-tp)*320,reduced});
     paintProcessedEffect(ctx,'shroomMist',x,y,e.r*2.8,tp*320,{left:(1-tp)*320,reduced});
     // Red ring on the arrival spot (same look as the spawn marker) while the shroom is still gone.
-    if(tp<SHROOM_HIDE){
+    if(tp<SHROOM_HIDE&&!hideEnemyWarnings){
       const k=tp/SHROOM_HIDE;
       ctx.save();ctx.strokeStyle=`rgba(255,60,50,${.9-.4*k})`;ctx.fillStyle=`rgba(255,40,40,${.18*(1-k)})`;ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(x,y,e.r*(1.7-.5*k),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
@@ -3797,7 +3881,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   const element=ELEMENT_TINT[e.variant];
   const lane=chargeTelegraph(e);
   // Windup only: red arrow to the endpoint. The charge itself draws no lane (the arrow already showed it).
-  if(lane && lane.length>.5 && e.phase==='windup'){
+  if(lane && lane.length>.5 && e.phase==='windup'&&!hideEnemyWarnings){
     ctx.save(); ctx.rotate(lane.angle);
     arrowPath(ctx,lane.length+e.r,e.r*1.8);
     ctx.fillStyle=`rgba(${element||'255,95,78'},.18)`;ctx.fill();
@@ -3806,22 +3890,22 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     ctx.setLineDash([]);
     ctx.restore();
   }
-  if(e.type==='bomber'&&e.phase==='fuse'){
+  if(e.type==='bomber'&&e.phase==='fuse'&&!hideEnemyWarnings){
     // Blast radius indicator pulses until detonation.
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
     ctx.save();ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
     circle(ctx,0,0,e.blastRadius??BOMB_RADIUS,`rgba(${element||'240,110,70'},${.08+.08*pulse})`,`rgba(${element||'255,150,110'},.65)`,2);
     ctx.restore();
   }
-  if(e.type==='spitter'&&e.phase==='aim'){
+  if(e.type==='spitter'&&e.phase==='aim'&&!hideEnemyWarnings){
     const lineLen=Math.hypot(size.width,size.height)+200;
-    const rgb=element||(e.charged?'255,95,85':'155,224,127');
+    const rgb=element||`${Math.round(155+100*chargeTint)},${Math.round(224-129*chargeTint)},${Math.round(127-42*chargeTint)}`;
     ctx.save();ctx.rotate(Math.atan2(e.aimY,e.aimX));
     const grad=ctx.createLinearGradient(e.r+4,0,lineLen,0);
     grad.addColorStop(0,`rgba(${rgb},.95)`);
     grad.addColorStop(.25,`rgba(${rgb},.65)`);
     grad.addColorStop(1,`rgba(${rgb},0)`);
-    ctx.strokeStyle=grad;ctx.lineWidth=e.charged?2.4:1.8;ctx.setLineDash([7,7]);
+    ctx.strokeStyle=grad;ctx.lineWidth=1.8+.6*chargeTint;ctx.setLineDash([7,7]);
     ctx.beginPath();ctx.moveTo(e.r+4,0);ctx.lineTo(lineLen,0);ctx.stroke();ctx.setLineDash([]);ctx.restore();
   }
   const recoil=recentRecoilByTarget.get(e.id);
@@ -3974,7 +4058,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   const burning=debuffs?.burn>debuffNow||(!debuffs&&e.burnUntil>debuffNow);
   if(!reduced && recentFlashIds.has(e.id))ctx.filter=recentBleedIds.has(e.id)?'sepia(1) saturate(6) hue-rotate(-55deg) brightness(1.6)':'brightness(2.8) saturate(.3)';
   else if(e.type==='bomber'&&e.phase==='fuse'&&Math.floor(time/90)%2)ctx.filter=`${element?VARIANT_FILTER[e.variant]+' ':''}brightness(2.2)`;
-  else if(e.type==='spitter'&&e.charged)ctx.filter=chargedSpitterFilter(e.variant);
+  else if(chargeTint>0)ctx.filter=chargedSpitterFilter(e.variant,chargeTint);
   else if(e.type==='lantern'&&e.phase==='open')ctx.filter=`${element?VARIANT_FILTER[e.variant]+' ':''}brightness(1.25)`;
   else if(e.type==='pillar')ctx.filter=VARIANT_FILTER[e.slideVfx]||'saturate(1.45) brightness(1.12) hue-rotate(-6deg)';
   else if(debuffs?.frozen>debuffNow)ctx.filter='sepia(.65) saturate(2) hue-rotate(150deg) brightness(1.15)';
@@ -4049,7 +4133,7 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
     drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
     if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,bx,barY,w,5,time,reduced);
     if(isVariant)drawVariantHealthMark(ctx,bx-2,barY+2.5,e);
-    if(e.goldLeft>0&&!e.tamed)drawGoldenCountdown(ctx,bx,barY+7,e.goldLeft,w);
+    if(e.goldLeft>0&&!e.tamed)drawCountdownBar(ctx,bx,barY+7,w,e.goldLeft/GOLDEN_LIFE_MS);
     if(e.type==='egg'&&e.hatchLeft!=null){
       const ratio=Math.max(0,Math.min(1,1-e.hatchLeft/(e.hatchTotal||2200)));
       ctx.fillStyle='#071018';ctx.fillRect(-w/2,barY+7,w,4);
@@ -4310,60 +4394,150 @@ function showShieldBreak(id,stamp,pos,r,serverNow,time){
   seenShieldBreaks.set(id,stamp);
   addEffect('shieldBreak',{x:pos.x,y:pos.y,r},'',time);
 }
+// Death plays in three beats: the hit lands (HP drains), the knight staggers
+// ("ugh"), then collapses. Canvas waits for DEATH_ANIM_MS before the result or revive iris.
+const DEATH_HIT_MS = 380;
+const DEATH_STAGGER_MS = 560;
+const DEATH_COLLAPSE_MS = 240;
+const DEATH_DUST_MS = 420;
+export const DEATH_ANIM_MS = DEATH_HIT_MS + DEATH_STAGGER_MS + DEATH_COLLAPSE_MS + DEATH_DUST_MS;
 function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced, holdPose = false) {
-  const progress = Math.min(1, elapsed / 400);
+  const t = holdPose || reduced ? DEATH_ANIM_MS : elapsed;
+  const fallAt = DEATH_HIT_MS + DEATH_STAGGER_MS;
+  const landAt = fallAt + DEATH_COLLAPSE_MS;
   const fallReady = knightArtReady('knightFall');
-  if (!fallReady && progress === 1 && !holdPose) return;
+  const hurtReady = knightArtReady('knightHurt');
+  if (!fallReady && t >= DEATH_ANIM_MS && !holdPose) return;
   const height = player.r * 2 + 12;
   const width = height * .75;
   const facing = knightFacing.get(player.skills || player) || 'down';
   const at = time - elapsed;
   const direction = (knightDashPose(player, at, reduced) || knightCastPose(player, at, reduced, facing))?.direction || facing;
-  const phase = reduced || elapsed >= 210 ? 2 : elapsed >= 100 ? 1 : 0;
-  const body = fallReady
-    ? knightActionPose('knightFall', direction, phase)
-    : knightPose(direction, 0, false);
+  let body;
+  let shakeX = 0;
+  let shakeY = 0;
+  let flash = 0;
+  if (t < DEATH_HIT_MS) {
+    // Beat 1: the blow lands. Hurt pose, knockback shake and a red-white flash.
+    const k = t / DEATH_HIT_MS;
+    body = hurtReady ? knightActionPose('knightHurt', direction, t < 90 ? 0 : 1, 2) : knightPose(direction, 0, false);
+    const amp = 4 * (1 - k);
+    shakeX = Math.round(Math.sin(t / 18) * amp);
+    shakeY = Math.round(Math.cos(t / 23) * amp * .5);
+    flash = t < 140 ? 1 - t / 140 : 0;
+  } else if (t < fallAt) {
+    // Beat 2: "ugh". The knight buckles, trembles, then sinks to a knee.
+    const k = (t - DEATH_HIT_MS) / DEATH_STAGGER_MS;
+    body = fallReady ? knightActionPose('knightFall', direction, k < .55 ? 0 : 1) : knightPose(direction, 0, false);
+    shakeX = Math.round(Math.sin(t / 34) * 1.5);
+    shakeY = Math.round(k * 2);
+  } else {
+    body = fallReady ? knightActionPose('knightFall', direction, 2) : knightPose(direction, 0, false);
+  }
   ctx.save();
   ctx.translate(x, y);
+  // Ground shadow so the collapse reads as hitting the floor.
+  if (t >= fallAt) {
+    const land = Math.min(1, (t - fallAt) / DEATH_COLLAPSE_MS);
+    ctx.fillStyle = `rgba(0,0,0,${.25 * land})`;
+    ctx.beginPath();ctx.ellipse(0, height * .38, width * (.45 + .25 * land), 5 + 2 * land, 0, 0, TAU);ctx.fill();
+  }
   ctx.save();
+  ctx.translate(shakeX, shakeY);
   if (body.flip) ctx.scale(-1, 1);
-  if (!fallReady && !holdPose) ctx.globalAlpha = 1 - progress;
+  if (!fallReady && !holdPose && t >= fallAt) ctx.globalAlpha = Math.max(0, 1 - (t - fallAt) / (DEATH_COLLAPSE_MS + DEATH_DUST_MS));
+  if (flash > 0 && 'filter' in ctx) ctx.filter = `brightness(${1 + 1.6 * flash}) sepia(${flash}) saturate(${1 + 5 * flash}) hue-rotate(-40deg)`;
   sprite(ctx, body.key, -width / 2, -height / 2, width, height, body.frame, body.frames);
+  ctx.filter = 'none';
   ctx.restore();
-  if (!reduced && progress < 1) {
-    ctx.globalAlpha = .85 * (1 - progress);
-    ctx.fillStyle = '#d9f5ff';
-    for (let i = 0; i < 8; i++) {
-      const angle = i * Math.PI / 4;
-      const distance = player.r * (.4 + 1.5 * progress) * (.7 + .15 * (i % 3));
-      const side = i % 2 ? 2 : 3;
-      ctx.fillRect(Math.round(Math.cos(angle) * distance), Math.round(Math.sin(angle) * distance - 12 * progress), side, side);
+  if (!reduced && !holdPose) {
+    if (t < DEATH_HIT_MS) {
+      // Impact sparks burst outward from the hit.
+      const k = t / DEATH_HIT_MS;
+      ctx.globalAlpha = 1 - k;
+      for (let i = 0; i < 10; i++) {
+        const angle = i * TAU / 10 + .3;
+        const d = player.r * (.5 + 1.4 * Math.sqrt(k)) * (.8 + .1 * (i % 3));
+        ctx.fillStyle = i % 2 ? '#ffffff' : '#ff5a4f';
+        const side = i % 3 ? 2 : 3;
+        ctx.fillRect(Math.round(Math.cos(angle) * d), Math.round(Math.sin(angle) * d), side, side);
+      }
+      ctx.globalAlpha = 1;
+      drawDeathHpBar(ctx, player, height, k);
+    } else if (t < fallAt) {
+      // Pain marks above the head while staggering.
+      const k = (t - DEATH_HIT_MS) / DEATH_STAGGER_MS;
+      ctx.globalAlpha = k < .15 ? k / .15 : 1 - Math.max(0, k - .7) / .3;
+      ctx.fillStyle = '#ffd0c8';
+      const top = -height / 2 - 6 - Math.round(k * 4);
+      for (let i = 0; i < 3; i++) {
+        const sx = (i - 1) * 7;
+        const len = i === 1 ? 6 : 4;
+        ctx.fillRect(sx, top - len + (i === 1 ? -2 : 0), 2, len);
+      }
+      ctx.fillStyle = '#9fd8ff';
+      ctx.fillRect(width / 2 - 1, -height / 4 + Math.round(k * 8), 2, 3);
+      ctx.globalAlpha = 1;
+    } else if (t >= landAt && t < DEATH_ANIM_MS) {
+      // Dust puffs when the body hits the floor.
+      const k = (t - landAt) / DEATH_DUST_MS;
+      ctx.globalAlpha = .85 * (1 - k);
+      ctx.fillStyle = '#d9cbb0';
+      for (let i = 0; i < 8; i++) {
+        const side = i % 2 ? 1 : -1;
+        const d = width * (.35 + .9 * k) * (.7 + .12 * (i % 4));
+        const lift = 10 * k * (.6 + .2 * (i % 3));
+        const s = i % 3 ? 2 : 3;
+        ctx.fillRect(Math.round(side * d), Math.round(height * .36 - lift), s, s);
+      }
+      ctx.globalAlpha = 1;
     }
   }
   ctx.restore();
 }
+function drawDeathHpBar(ctx, player, height, k) {
+  // The last sliver of HP visibly drains to empty during the hit beat.
+  const w = 34;
+  const y = -height / 2 - 10;
+  const lost = Math.max(0, .22 * (1 - k * 1.6));
+  ctx.save();
+  ctx.globalAlpha = k < .8 ? 1 : (1 - k) / .2;
+  ctx.fillStyle = '#09151d';
+  ctx.fillRect(-w / 2 - 1, y - 1, w + 2, 6);
+  ctx.fillStyle = '#3a1418';
+  ctx.fillRect(-w / 2, y, w, 4);
+  if (lost > 0) {
+    ctx.fillStyle = k < .25 ? '#ffffff' : '#ff5a4f';
+    ctx.fillRect(-w / 2, y, Math.round(w * lost), 4);
+  }
+  ctx.restore();
+}
 
-function drawReviveIris(ctx, player, size, time, elapsed, reduced, zoom) {
+const REVIVE_IRIS_DELAY_MS = DEATH_ANIM_MS + 300;
+const REVIVE_IRIS_DURATION_MS = 640;
+export function drawReviveIris(ctx, frame, size, playerRadius, elapsed, reduced) {
   const {width, height} = size;
   const x = width / 2;
-  const y = height * .44;
-  const endRadius = (player.r * 2 + 56) * zoom;
-  const progress = reduced ? 1 : Math.min(1, elapsed / 320);
-  const radius = endRadius + (Math.hypot(x, height - y) - endRadius) * (1 - progress) ** 3;
+  const y = height / 2;
+  const scale = Math.max(width / frame.width, height / frame.height);
+  const frameWidth = frame.width * scale;
+  const frameHeight = frame.height * scale;
+  ctx.drawImage(frame, (width - frameWidth) / 2, (height - frameHeight) / 2, frameWidth, frameHeight);
+  if (elapsed < REVIVE_IRIS_DELAY_MS) return false;
+
+  const endRadius = (playerRadius * 2 + 56) * arenaZoom(size);
+  const progress = reduced ? 1 : Math.min(1, (elapsed - REVIVE_IRIS_DELAY_MS) / REVIVE_IRIS_DURATION_MS);
+  const radius = endRadius + (Math.hypot(x, y) - endRadius) * (1 - progress) ** 3;
 
   ctx.save();
   ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, width, height);
   ctx.beginPath();
+  ctx.rect(0, 0, width, height);
+  ctx.moveTo(x + radius, y);
   ctx.arc(x, y, radius, 0, TAU);
-  ctx.clip();
-  ctx.translate(x, y);
-  ctx.scale(zoom, zoom);
-  const diameter = Math.ceil(radius / zoom) * 2;
-  ctx.translate(-diameter / 2, -diameter / 2);
-  floor(ctx, diameter, diameter, player.pos, time, true, map.threat?.roster?.theme);
-  drawPlayerDeath(ctx, player, diameter / 2, diameter / 2, time, elapsed, reduced, true);
+  ctx.fill('evenodd');
   ctx.restore();
+  return progress === 1;
 }
 
 function drawChest(ctx,orb,x,y,time,reduced){
@@ -4395,11 +4569,11 @@ function drawPracticeTarget(ctx,x,y,r,hit,hp){
   }
 }
 
-function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
+function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose) {
   const {width, height} = size;
   if (!width || !height) return;
   const camera = me ? me.pos : {x: 0, y: 0, idle: true};
-  floor(ctx, width, height, camera, time, reduced, me&&map.threat?.roster?.theme);
+  floor(ctx, width, height, camera, time, reduced, me&&map.threat?.roster?.theme, me&&me.mode!=='pvp'?me.difficulty:undefined);
   if (me) {
     if(me.tutorialMarker&&deathElapsed===undefined){
       const marker=me.tutorialMarker,dx=marker.x-camera.x,dy=marker.y-camera.y;
@@ -4492,7 +4666,10 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         crystal(ctx, x, y, orb.xp, time, reduced, orb.id, ORB_ART[orb.kind]||'xp-chip', ORB_HEIGHT[orb.kind]||KILL_ORB_HEIGHT);
       }
     });
-    drawHitContacts(ctx,camera,width,height,time,reduced,false,me);
+    // The revive spotlight snapshot keeps bodies and projectiles only: no hit
+    // flashes, ground zones, particles or floating numbers.
+    const quietFx=!!holdDeathPose;
+    if(!quietFx)drawHitContacts(ctx,camera,width,height,time,reduced,false,me);
     const liveIds = new Set();
     renderPlayers.forEach(row => {
       if (row._id === me.id) return;
@@ -4512,8 +4689,10 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       }
     });
     enemyHealth.forEach((_, id) => {if (!liveIds.has(id)) enemyHealth.delete(id);});
-    drawHazards(ctx,me,size,time,reduced);
-    drawSkillZones(ctx,me,size,time,reduced);
+    if(!quietFx){
+      drawHazards(ctx,me,size,time,reduced);
+      drawSkillZones(ctx,me,size,time,reduced);
+    }
     lastEnemyList=renderEnemies;
     drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced, enemyStatusTime));
     for(const shot of map.projectiles?.list||[]){
@@ -4521,7 +4700,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       const renderTime=isSwordsaintWave(shot)?time-map.enemyMotion.delay:time;
       if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
       const at=shotAt(shot,renderTime),x=width/2+at.x-me.pos.x,y=height/2+at.y-me.pos.y;
-      if(shot.vfx)drawShotVariantFx(ctx,shot,x,y,renderTime,reduced);
+      if(shot.vfx&&!quietFx)drawShotVariantFx(ctx,shot,x,y,renderTime,reduced);
       drawProjectile(ctx,shot,x,y,renderTime,reduced,true,shotTint(shot,me));
     }
     if (deathElapsed === undefined) {
@@ -4529,7 +4708,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
       drawGravityField(ctx,me,width/2,height/2,time,reduced);
       drawDetachedBlades(ctx,me,me.pos,size,time,reduced);
     }
-    effects.forEach(fx=>{
+    if(!quietFx)effects.forEach(fx=>{
       if(fx.type!=='levelUp')return;
       const pos=fx.targetId===me.id?me.pos:fx;
       drawLevelUpAura(ctx,width/2+pos.x-camera.x,height/2+pos.y-camera.y,Math.max(0,time-fx.born),reduced,fx.seed);
@@ -4594,9 +4773,11 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed) {
         ctx.restore();
       }
     }
-    else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced);
-    feedback(ctx, camera, width, height, time, reduced);
-    drawHitContacts(ctx,camera,width,height,time,reduced,true);
+    else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced, holdDeathPose);
+    if(!quietFx){
+      feedback(ctx, camera, width, height, time, reduced);
+      drawHitContacts(ctx,camera,width,height,time,reduced,true);
+    }
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
   }
 
@@ -4609,13 +4790,9 @@ export function arenaZoom(size) {
 
 // Draw directly at the device resolution configured by Canvas. Text, effects,
 // camera motion and blade transforms are never downsampled with the assets.
-export default function draw(ctx, me, size, time, reduced, {deathElapsed, reviveElapsed, zoomScale = 1} = {}) {
+export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDeathPose = false, zoomScale = 1} = {}) {
   if (!size.width || !size.height) return;
   const zoom = arenaZoom(size) * zoomScale;
-  if (me && reviveElapsed !== undefined) {
-    drawReviveIris(ctx, me, size, time, reviveElapsed, reduced, zoom);
-    return;
-  }
   renderPlayers=map.playerMotion.sample(time);renderEnemies=map.enemyMotion.sample(time);
   const activeBoss=me&&deathElapsed===undefined&&renderEnemies.find(e=>e.tier==='boss'&&e.hp>0);
   if(activeBoss){
@@ -4645,15 +4822,17 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, revive
   }
   syncFrameLookups(renderEnemies, time);
   ctx.save();
-  if(!reduced){
+  if(!reduced&&!holdDeathPose){
     const recent=effects.filter(fx=>['impact','kill','hurt','shockwave'].includes(fx.type)&&time-fx.born<150);
     if(recent.length){const fx=recent[recent.length-1],fade=1-(time-fx.born)/150,force=fx.type==='hurt'?3:fx.type==='kill'?2.5:1.2;ctx.translate(Math.sin(time*.13)*force*fade,Math.cos(time*.17)*force*fade);}
   }
   if (zoom !== 1) ctx.scale(zoom, zoom);
-  drawWorld(ctx, me, world, time, reduced, deathElapsed);
+  hideEnemyWarnings=!!holdDeathPose;
+  try{drawWorld(ctx, me, world, time, reduced, deathElapsed, holdDeathPose);}
+  finally{hideEnemyWarnings=false;}
   if (!me) {ctx.restore();return;}
   ctx.textAlign='center';
-  effects.forEach(fx => {
+  if(!holdDeathPose)effects.forEach(fx => {
     const blocked=fx.type==='shield'&&fx.blocked;
     if(fx.type==='levelUp'||(!blocked&&!fx.text))return;
     const t = Math.max(0, time - fx.born) / 1000;
