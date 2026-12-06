@@ -60,7 +60,7 @@ const methods={
     });
     if (own.bossRush&&this.mode==='pve') timed('bossRush',V.bossRush.intervalMs,()=>{
       const v=V.bossRush;
-      if ((sk.rushN||0)>=v.maxSpawns||this.enemies.some(e=>e.tier==='boss'&&e.hp>0)) return;
+      if ((sk.rushN||0)>=v.maxSpawns||this.bossDelay||this.bossFightActive()) return;
       const foe=this.spawn(p,bestiary.ELITES[Math.floor(this.random()*bestiary.ELITES.length)],now,this.aroundPlayer(p,460),this.threat(now).level);
       foe.rushElite=id;
       sk.rushN=(sk.rushN||0)+1;

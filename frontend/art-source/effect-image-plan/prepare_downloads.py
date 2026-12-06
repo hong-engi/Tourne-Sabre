@@ -224,6 +224,53 @@ def cleanup(entry, frames, corrections):
     return edits
 
 
+def finish_animation(id, frames):
+    if id == '106-war-banner-wave-animation':
+        reference = frames[0]
+        pole_regions = [(0, 0, 14, 13), (0, 13, 11, 31), (0, 31, 16, reference.height)]
+        for index, offset in enumerate((-1, -4, 0), start=1):
+            frame = Image.new('RGBA', reference.size)
+            frame.paste(frames[index], (offset, 0))
+            for region in pole_regions:
+                frame.paste(reference.crop(region), region)
+            frames[index] = frame
+        return [{'frames': [1, 2, 3], 'x_offsets': [-1, -4, 0], 'pole_regions': pole_regions,
+                 'reason': '첫 프레임의 깃대에 맞춰 천의 접힘과 펴짐만 재생'}]
+
+    if id == '206-rootcrown-knot-spore-burst':
+        # These points follow the small particles in the last source cell.
+        points = [(41, 10), (28, 11), (23, 13), (29, 18), (49, 23), (60, 28),
+                  (11, 28), (15, 33), (60, 40), (12, 43), (24, 51), (17, 55),
+                  (26, 56), (30, 59), (44, 61)]
+        color = (131, 53, 116, 255)
+        frame = Image.new('RGBA', frames[-1].size)
+        for point in points:
+            frame.putpixel(point, color)
+        frames[-1] = frame
+        return [{'frame': 3, 'points': points, 'rgba': color,
+                 'reason': '축소 과정에서 사라진 외곽 포자를 낮은 명암으로 복원'}]
+
+    if id == '346-stormray-dive-impact':
+        frame = frames[-1]
+        region = (33, 32, 47, 36)
+        tail = frame.crop(region)
+        # Use the penultimate frame's dim palette so the impact fades once.
+        brightness_floor = 340
+        palette = sorted({pixel for pixel in frames[-2].getdata() if pixel[3]})
+        tail.putdata([
+            min(palette, key=lambda color: sum((color[k] - pixel[k] * .32) ** 2 for k in range(3)))
+            if pixel[3] and sum(pixel[:3]) >= brightness_floor else (0, 0, 0, 0)
+            for pixel in tail.getdata()
+        ])
+        frame = Image.new('RGBA', frame.size)
+        frame.paste(tail, region)
+        frames[-1] = frame
+        return [{'frame': 5, 'region': region, 'brightness_scale': .32, 'brightness_floor': brightness_floor,
+                 'reason': '착지 섬광이 되살아나는 대신 지면에 짧고 어두운 바람만 남김'}]
+
+    return []
+
+
 def lancer_walk(frames):
     left, ready, right = frames
     width, height = ready.size
@@ -399,6 +446,7 @@ def main():
             metadata['edits'] = [{'reason': '타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴'}]
         else:
             metadata['edits'] = cleanup(entry, frames, corrections)
+            metadata['edits'].extend(finish_animation(id, frames))
         if id in DIRECTIONAL_OFFSETS:
             for index, offset in enumerate(DIRECTIONAL_OFFSETS[id]):
                 if not offset:

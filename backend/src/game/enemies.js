@@ -954,8 +954,9 @@ class EnemyArena {
     return e;
   }
   normalTypes(level,exclude=[]) {
-    return this.mode==='pve'?this.pveNormalPool(level).filter(type=>!exclude.includes(type))
-      :Object.entries(TYPES).filter(([type,spec])=>!spec.tier&&!spec.beta&&spec.unlock<=level&&!exclude.includes(type)).map(([type])=>type);
+    if (level!=null&&this.mode==='pve') return this.pveNormalPool(level).filter(type=>!exclude.includes(type));
+    return Object.entries(TYPES).filter(([type,spec])=>!spec.tier&&!spec.beta&&Number.isFinite(spec.unlock)
+      &&(level==null||spec.unlock<=level)&&!exclude.includes(type)).map(([type])=>type);
   }
   pickType(level,exclude=[]) {
     const banners=this.enemies.filter(o=>o.type==='banner'&&o.hp>0).length;
@@ -1527,9 +1528,9 @@ class EnemyArena {
   step(players, now) {
     this.playerCorrections=[];
     this.blasts=this.blasts.filter(b=>now-b.at<700);
-    const living=players.filter(p=>p.hp>0);
+    const living=players.filter(p=>p.hp>0||p.reviveHold);
     living.forEach(p=>this.playerInfo.set(String(p._id),p));
-    players = living.filter(p => !p.choosingAugment);
+    players = living.filter(p => !p.choosingAugment && !p.reviveHold);
     const dt = this.lastTime === null ? .1 : Math.min(.15, Math.max(0, (now - this.lastTime) / 1000));
     this.lastTime = now;
     const alive = new Set(players.map(p => String(p._id)));
@@ -1552,8 +1553,8 @@ class EnemyArena {
       return [];
     }
     this.lastPlayers=living;
-    const active = living.filter(p => !p.choosingAugment && !((p.stealthUntil || 0) > now));
-    const allPaused = living.every(p => p.choosingAugment);
+    const active = living.filter(p => !p.choosingAugment && !p.reviveHold && !((p.stealthUntil || 0) > now));
+    const allPaused = living.every(p => p.choosingAugment || p.reviveHold);
     if (allPaused) {
       // Everyone is choosing an augment: freeze the room, including its clock.
       const shift=dt*1000;
@@ -1608,6 +1609,8 @@ class EnemyArena {
       for (let m = 1; m <= level; m++) {
         const encounter = this.pveEncounter(m);
         if (encounter && !this.encounters.has(m)) {
+          // Elite packs wait until no boss is up or about to arrive.
+          if (encounter.tier!=='boss'&&(this.bossDelay||this.bossFightActive())) continue;
           this.encounters.add(m);
           if (encounter.tier==='boss') {
             this.pveBossMilestone=m;
@@ -1642,7 +1645,7 @@ class EnemyArena {
       }
     } else if (this.mode==='pvp') {
       const topPlayer = players.reduce((best, p) => (p.lv || 1) > (best.lv || 1) ? p : best, players[0]);
-      if (level >= 3 && !this.enemies.some(e => e.tier === 'elite' && e.hp > 0) && now >= (this.nextPvpEliteAt || 0)) {
+      if (level >= 3 && !this.bossFightActive() && !this.enemies.some(e => e.tier === 'elite' && e.hp > 0) && now >= (this.nextPvpEliteAt || 0)) {
         const type = bestiary.ELITES[(this.pvpEliteIndex++) % bestiary.ELITES.length];
         const a = this.random()*Math.PI*2;
         this.spawn(topPlayer, type, now, {x:clampWorld(topPlayer.x+Math.cos(a)*460,this.mode,40),y:clampWorld(topPlayer.y+Math.sin(a)*460,this.mode,40)}, level);

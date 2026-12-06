@@ -2,7 +2,7 @@
 
 사용자가 “메모 구현해 줘”, “메모해 놓은 것 고쳐 줘”, “메모 확인해 줘”, “음성 메모 반영해 줘”, “플레이 메모 봐 줘”처럼 말하면 이 문서대로 진행한다. 사용자가 범위를 좁히지 않았다면 아래 표의 메모 출처 **다섯 곳을 모두** 본다. “Lab 메모”는 몬스터 메모만이 아니라 피드백·새 아이디어·**증강 아이디어 초안**까지 포함한다.
 
-**시작할 때 항상 `node tools/memo/pending.js`를 실행한다.** 다섯 출처의 남은 메모를 한 번에 출력한다(읽기 전용, 긴 글 전체는 `--full`). 보고에는 출처마다 처리 결과를 적고, 0건인 출처도 “0건”이라고 적어 빠뜨리지 않았음을 보인다.
+**시작할 때 항상 `node tools/memo/pending.js`를 실행한다.** 여섯 출처의 남은 메모를 한 번에 출력한다(읽기 전용, 긴 글 전체는 `--full`). 보고에는 출처마다 처리 결과를 적고, 0건인 출처도 “0건”이라고 적어 빠뜨리지 않았음을 보인다.
 
 ## 1. 메모가 있는 곳
 
@@ -14,11 +14,16 @@
 | Lab 몬스터 메모 | `ENEMY_NOTES.json` | [LAB.md](LAB.md) + `.agents/skills/lab-check/SKILL.md` (완료 메모 삭제 규칙 포함) |
 | Lab 스킬/주문/증강 피드백 | `tools/feedback/feedback.json` | `.agents/skills/feedback-workflow/SKILL.md` (반영 후 삭제) |
 | Lab 증강 초안 (열람 완료·적용 요청) | `AUGMENT_IDEAS.json` | 아래 “증강 초안” |
+| 플레이어 리뷰 (배포판 리뷰 창, 리뷰 1건 = 코인 1개) | `tools/reviews/reviews.json` (gitignore) | 아래 “플레이어 리뷰” |
 | Lab 새 아이디어 메모 | `LAB_IDEAS.json` (`[{tab, text, at}]`, `tab`은 `enemy`/`skill`/`spell`/`augment`) | 아래 “새 아이디어 메모” |
 
 `backend/logs/`는 gitignore 대상이다. `memos.jsonl`은 게임이 계속 덧붙이는 파일이다. 반영이 끝난 메모 줄만 지우고(아래 “수정 후 삭제”), 다른 줄은 손대지 않는다.
 
 개발 환경에서 **T**(한글 자판 **ㅅ**)는 피드백 창을 열고 텍스트 입력란에 바로 포커스를 둔다(음성 입력 없음). 화면의 **피드백** 버튼으로도 같은 창을 연다. 창에 보유 증강 목록이 있어 관련 증강을 여러 개 눌러 고르면 메모에 `pickedAugments`(증강 id 배열)로 함께 저장된다. 피드백 창에서 **Esc**를 누르면 저장하고 닫힌다. 플레이 중 **Esc**는 일시정지 메뉴를 연다.
+
+### 플레이어 리뷰: `tools/reviews/reviews.json`
+
+배포판 플레이어가 보낸 리뷰는 Atlas `tourne_sabre.reviews`에 쌓인다(`POST /reviews`). 메모 확인 전에 `node tools/reviews/pull.js`로 새 리뷰를 로컬 `tools/reviews/reviews.json`에 가져온 뒤 `node tools/memo/pending.js`를 실행한다. `--mark-read`를 붙이면 가져온 리뷰를 Atlas에서 `read`로 표시한다. `pending.js`는 로컬 파일에서 `status`가 `new`인 것만 보여 준다. 처리한 리뷰는 해당 항목의 `status`를 `read`로 바꾼다. 플레이어 글과 `deviceId`가 들어 있으므로 커밋하지 않는다.
 
 ### 새 아이디어 메모: `LAB_IDEAS.json`
 

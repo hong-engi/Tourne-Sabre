@@ -343,6 +343,11 @@ class MapState {
     if(!res?.ok)throw new Error(res?.error||'Tutorial could not be completed');
     this.applyRecord(player,res.row);
   }
+  async revive(player){
+    const res=await this.emitWithAck('player:revive',{id:player.id});
+    if(!res?.ok)throw new Error(res?.error||'Revive failed');
+    this.applyRecord(player,res.row);
+  }
   async castSpell(player,spell){
     const res=await this.emitWithAck('player:spell',{id:player.id,spell});
     if(!res||!res.ok)throw new Error((res&&res.error)||'Spell failed');

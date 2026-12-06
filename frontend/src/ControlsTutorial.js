@@ -24,12 +24,6 @@ const LESSONS = [
   {name: '사방 검풍', def: AUGMENTS.find(a => a.id === 'reverseWindBlade')},
   {name: '회전목마', def: AUGMENTS.find(a => a.id === 'merryGoRound')},
 ];
-const TIER_DETAILS = [
-  '능력치·효과 추가',
-  '새 공격 추가',
-  '새 능력·효과 조합',
-  '스킬 동작 변화',
-];
 const TYPING_STEP_MS = 16;
 let typingClock = {key: null, start: 0};
 
@@ -85,6 +79,13 @@ export function getTutorialStep(hud) {
   return 'practice';
 }
 
+function TutorialContinueButton({label, onClick}) {
+  return <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onClick}>
+    {label}
+    <kbd className="tutorial-enter-key" aria-hidden="true" title="Enter">↵</kbd>
+  </button>;
+}
+
 export function TutorialComplete({onChoose, busy, error}) {
   const dialog = useRef(null);
   // A farewell from the hero first, then the continue / restart choice.
@@ -117,7 +118,7 @@ export function TutorialComplete({onChoose, busy, error}) {
     <span className="run-tutorial-portrait" aria-hidden="true"/>
     {farewell
       ? <TutorialSpeech key="farewell" speechKey="complete-farewell" title="그동안 수고했어요!"
-        action={<button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={finishFarewell}>다음</button>}>
+        action={<TutorialContinueButton label="다음" onClick={finishFarewell}/>}>
         <p>벌써 <strong>5레벨</strong>이 됐네요! 회전하는 검에 스킬과 주문, 증강까지 모두 익히셨어요.</p>
         <p>앞으로 더 많은 증강을 모아 점점 강해져서, 저와 함께 몰려오는 적들을 물리쳐요!</p>
       </TutorialSpeech>
@@ -203,9 +204,7 @@ export default function ControlsTutorial({step, picks, cast, carouselCasts = 0, 
     ? pickerStage === 'tiers' ? '확인' : '다음'
     : step === 'greeting' || step === 'about' ? '다음' : '확인';
   const onContinue = inPicker ? (explainingAugment ? onPickerContinue : null) : (confirmPending ? onConfirm : null);
-  const action = onContinue && <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onContinue}>
-    {continueLabel}
-  </button>;
+  const action = onContinue && <TutorialContinueButton label={continueLabel} onClick={onContinue}/>;
 
   return <section className={`run-tutorial${inPicker ? '' : ' run-tutorial-in-arena'}`} aria-label="게임 튜토리얼">
     <span className="run-tutorial-portrait" aria-hidden="true"/>
@@ -232,10 +231,11 @@ export default function ControlsTutorial({step, picks, cast, carouselCasts = 0, 
       {inPicker && index === 4 && pickerStage === 'tiers' && <>
         <p>일반 게임의 레벨 보상은 네 등급 중 하나로 나와요. 보정 전 기본 확률이에요.</p>
         <dl className="tutorial-tiers">
-          {TIERS.map((tier, i) => <div key={tier.id}>
-            <dt style={{color: tier.color}}>{tier.name}</dt>
+          {TIERS.map(tier => <div key={tier.id}>
+            {tier.id === 'transcendent'
+              ? <dt className="augment-header-tier-transcendent">{tier.name}</dt>
+              : <dt style={{color: tier.color}}>{tier.name}</dt>}
             <dd>{TIER_ODDS[tier.id]}%</dd>
-            <dd>{TIER_DETAILS[i]}</dd>
           </div>)}
         </dl>
       </>}

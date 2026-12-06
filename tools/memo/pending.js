@@ -75,6 +75,15 @@ sections.push({
     .map((d) => `#${d.id} ${d.name} [${d.status || 'review'}] ↳ ${clip(d.feedback)}`) : [],
 });
 
+// Player reviews pulled with `node tools/reviews/pull.js` (gitignored); status 'new' = unread.
+const reviews = readJson('tools/reviews/reviews.json', []);
+sections.push({
+  title: '플레이어 리뷰 — tools/reviews/reviews.json (먼저 `node tools/reviews/pull.js`)',
+  error: reviews.__error,
+  items: Array.isArray(reviews) ? reviews.filter((r) => (r.status || 'new') === 'new').map((r) =>
+    `[${r.createdAt}] (${r.category}) ${r.nickname || '익명'} v${r.version || '?'}${r.run ? ` Lv${r.run.lv ?? '?'}` : ''}: ${clip(r.text)}`) : [],
+});
+
 let total = 0;
 for (const s of sections) {
   total += s.items.length;

@@ -125,10 +125,6 @@ const GLYPHS = {
   shock: ['#83eaff', ctx => {
     line(ctx, 1, -7, -4, 0, 3, -1, -1, 6);
   }],
-  stagger: ['#dbe8f8', ctx => {
-    line(ctx, -5, 0, -2, -3);
-    line(ctx, -1, 4, 4, -1);
-  }],
   vulnerable: ['#ffd88a', (ctx, phase) => {
     const bob = Math.sin(phase / 180) * 1.2;
     ctx.beginPath();
@@ -143,7 +139,7 @@ const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
 // slow, root and frozen are drawn on the ground (root and frozen also on the body), not as glyphs.
 const FEET = ['exhaust', 'shrink'];
 const LEFT = ['overheat', 'poison'];
-const RIGHT = ['shock', 'stagger'];
+const RIGHT = ['shock'];
 
 function flameTongue(ctx, x, y, width, height, lean) {
   ctx.beginPath();
@@ -176,6 +172,49 @@ export function drawBodyFlames(ctx, radius, time, reduced) {
       diamond(ctx, x + side * width * (i + age), y - height * (.4 + age * 1.28), 1.4 - age * .5, 2.5 - age);
       ctx.restore();
     }
+  }
+  ctx.restore();
+}
+
+function drawEnemyBurnFlames(ctx, radius, time, reduced, enemyId) {
+  const id = String(enemyId);
+  let seed = 0;
+  for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
+  seed = Math.imul(seed, 0x9e3779b1) >>> 0;
+
+  const baseWidth = radius * .18;
+  const baseHeight = radius * .68;
+  const alpha = ctx.globalAlpha;
+  const count = reduced ? 1 : 4;
+  ctx.save();
+  for (let i = 0; i < count; i++) {
+    const flameSeed = (seed + i * 0x9e3779b1) >>> 0;
+    const period = 3000 + flameSeed % 301;
+    const clock = time + flameSeed % period;
+    // Keep each flame's size and position stable while it is visible.
+    const cycle = reduced ? 0 : Math.floor(clock / period);
+    const rand = offset => {
+      const value = Math.sin(flameSeed * .0137 + cycle * 12.9898 + offset) * 43758.5453;
+      return value - Math.floor(value);
+    };
+    const duration = 500 + rand(2) * 2500;
+    const start = rand(1) * (period - duration);
+    const age = reduced ? .45 : (clock % period - start) / duration;
+    if (age <= 0 || age >= 1) continue;
+
+    const angle = rand(3) * TAU;
+    const distance = radius * (.32 + rand(4) * .52);
+    const x = Math.cos(angle) * distance;
+    const y = radius * .16 + Math.sin(angle) * distance * .74;
+    const scale = reduced ? 1 : rand(5) * 2;
+    const width = baseWidth * scale;
+    const height = baseHeight * scale;
+    const lean = (rand(6) - .5) * width * 2;
+    ctx.globalAlpha = alpha * .8 * Math.min(1, age / .17, (1 - age) / .22);
+    ctx.fillStyle = '#e63829';
+    flameTongue(ctx, x, y, width, height, lean);
+    ctx.fillStyle = '#ff7756';
+    flameTongue(ctx, x, y, width * .55, height * .58, lean * .4);
   }
   ctx.restore();
 }
@@ -281,12 +320,11 @@ function frozenFront(ctx, phase, radius, feet) {
   ctx.restore();
 }
 
-export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, side, fieldSlow, ignoreSlow, vulnerable}) {
+export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, side, fieldSlow, ignoreSlow, vulnerable, enemyId, burnRadius}) {
   if (!effects && !fieldSlow && !vulnerable) return;
   const has = kind => effects?.[kind] > now;
   const active = kind => {
     if (kind === 'stun') return has('stun') && !(has('root') && effects.root >= effects.stun);
-    if (kind === 'stagger') return has('stagger') && !has('stun') && !has('root') && !has('frozen');
     if (kind === 'slow') return !ignoreSlow && (has(kind) || fieldSlow);
     if (kind === 'vulnerable') return vulnerable || has(kind);
     return has(kind);
@@ -316,7 +354,10 @@ export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, 
   ctx.shadowBlur = 0;
   if (body.frozen) frozenFront(ctx, phase, radius, feet);
   else if (body.root) rootFront(ctx, phase, radius, feet);
-  if (has('burn') && !has('overheat')) drawBodyFlames(ctx, radius, time, reduced);
+  if (has('burn') && !has('overheat')) {
+    if (enemyId == null) drawBodyFlames(ctx, radius, time, reduced);
+    else drawEnemyBurnFlames(ctx, burnRadius, time, reduced, enemyId);
+  }
   if (has('bleed')) {
     const alpha = ctx.globalAlpha;
     for (let i = 0; i < 4; i++) {

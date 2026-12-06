@@ -7,16 +7,16 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
-| [App.js](App.js) | 487 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` `DpsLobby` `shouldShowGrant` `useTutorialCooldown` `CombatVitals` |
+| [App.js](App.js) | 494 | 로비·게임·랩 화면 상태를 묶는 최상위 앱 컴포넌트 | `App` `loadLowSpec` `saveLowSpec` `PixelBook` `PixelTriangle` `formatClock` `loadControlMode` `getHudDerived` `DpsLobby` `shouldShowGrant` `useTutorialCooldown` `CombatVitals` |
 | [AugmentIdeas.js](AugmentIdeas.js) | 268 | Lab 증강 아이디어 탭: 미구현 증강 초안 검토·상태 관리 | `IDEA_STATUS` `filterIdeas` `AugmentIdeas` |
 | [AugmentPicker.js](AugmentPicker.js) | 636 | 레벨업 증강 선택 UI와 시너지·보유 증강 표시 | `PixelGem` `StackSlots` `SynergyBar` `AugmentCard` `OwnedAugments` `AugmentPicker` |
 | [ChargePips.js](ChargePips.js) | 14 | 충전형 스킬의 충전 칸 픽셀 표시 | `ChargePips` |
-| [CodexLab.js](CodexLab.js) | 947 | Lab 스킬·주문·증강 도감 탭과 피드백 편집 | `isComposingKey` `commitThen` `filterItems` `DescriptionEditor` `CoeffEditor` `CodexLab` |
-| [ControlsTutorial.js](ControlsTutorial.js) | 186 | 실전 튜토리얼의 단계 판정·안내와 완료 여부 저장 | `tutorialSeen` `markTutorialSeen` `getTutorialStep` `TutorialComplete` `ControlsTutorial` |
+| [CodexLab.js](CodexLab.js) | 953 | Lab 스킬·주문·증강 도감 탭과 피드백 편집 | `isComposingKey` `commitThen` `filterItems` `DescriptionEditor` `CoeffEditor` `CodexLab` |
+| [ControlsTutorial.js](ControlsTutorial.js) | 246 | 실전 튜토리얼의 단계 판정·안내와 완료 여부 저장 | `tutorialSeen` `markTutorialSeen` `AbilityPreviewTutorial` `getTutorialStep` `TutorialComplete` `ControlsTutorial` |
 | [DebugConsole.js](DebugConsole.js) | 53 | 로컬 개발용 디버그 콘솔(보스 레벨 점프 등) | `DEBUG_CONSOLE_ENABLED` `DEBUG_CONSOLE_CODE` `DebugConsole` |
 | [DescriptionText.js](DescriptionText.js) | 398 | 설명 문구 속 아이콘 토큰 렌더링과 아이콘 목록 | `DESCRIPTION_ICONS` `ICON_PATHS` `pathCells` `cellsPath` `badgedShape` `statColorStyle` `IconSvg` `DescIcon` `plainDescription` `hasDescriptionDetails` `extractDescriptionIcons` `DescriptionText` … |
-| [DpsPractice.js](DpsPractice.js) | 147 | 실전 DPS 실험의 설정·준비·측정 화면과 JSON 로그 저장 | `saveDpsLog` `DpsPracticeLobby` `DpsReady` `DpsHud` |
-| [EnemyLab.js](EnemyLab.js) | 617 | Lab 몬스터 도감 그리드와 전체화면 전투 시험장 | `SECTIONS` `sectionFromUrl` `labGroup` `filterTypes` `IdeaMemo` `EnemyLab` |
+| [DpsPractice.js](DpsPractice.js) | 160 | 실전 DPS 실험의 설정·준비·측정 화면과 JSON 로그 저장 | `saveDpsLog` `DpsPracticeLobby` `DpsReady` `DpsHud` |
+| [EnemyLab.js](EnemyLab.js) | 635 | Lab 몬스터 도감 그리드와 전체화면 전투 시험장 | `noteKeyOf` `SECTIONS` `sectionFromUrl` `labGroup` `filterTypes` `IdeaMemo` `EnemyLab` |
 | [GrantNotice.js](GrantNotice.js) | 56 | 증강으로 얻은 증강(도박사·미스터리 티켓 등)을 카드로 보여 주는 획득 알림 패널 | `GrantNotice` |
 | [IconLab.js](IconLab.js) | 299 | Lab 아이콘 탭: 설명 아이콘 배지 픽셀 편집기 | `cellsToLayers` `IconLab` `badgeCells` `lineCells` `defaultColor` `StatSample` |
 | [LabControls.js](LabControls.js) | 102 | Lab 공용 아이콘·버튼·이름 편집·토글 컨트롤 | `LabIcon` `LabIconButton` `LabNameEditor` `LabToggle` `LabSearch` `LabNavigation` |
@@ -26,15 +26,17 @@
 | [PauseMemo.js](PauseMemo.js) | 113 | 플레이테스트 메모 입력(텍스트, 보유 증강 선택) | `isMemoShortcut` `PauseMemo` |
 | [PauseMenu.js](PauseMenu.js) | 59 | 일시정지 메뉴(재개·종료 확인·보유 증강 표시) | `PauseMenu` `QuitControl` |
 | [PlayerLab.js](PlayerLab.js) | 202 | Lab 플레이어 탭: 플레이어 능력치·장비 시험 | `PlayerLab` `PlayerStatEditor` |
-| [Scoreboard.js](Scoreboard.js) | 82 | 로비 점수판(보드별 최고 기록 표시) | `BOARDS` `PixelLeaderboard` `formatDuration` `Scoreboard` |
-| [SettingsMenu.js](SettingsMenu.js) | 115 | 설정 메뉴: 난이도·조작 방식·자동 시전 설정 | `SettingsButton` `SpellAutoToggle` `TouchMoveSelector` `ModeRecommendation` `SettingsMenu` |
-| [SkillBar.js](SkillBar.js) | 98 | 데스크톱 스킬·주문 바와 보너스 스킬 바 표시 | `slotView` `BonusSkillBar` `SkillBar` |
+| [ReviewModal.js](ReviewModal.js) | 110 | 로비 리뷰 작성 모달(분류·본문·코인 지급) | `ReviewModal` `loadNickname` `runSummary` |
+| [RevivePrompt.js](RevivePrompt.js) | 21 | 쓰러졌을 때 코인 부활 선택 창 | `RevivePrompt` |
+| [Scoreboard.js](Scoreboard.js) | 84 | 로비 점수판(보드별 최고 기록 표시) | `BOARDS` `PixelLeaderboard` `formatDuration` `Scoreboard` |
+| [SettingsMenu.js](SettingsMenu.js) | 142 | 설정 메뉴: 난이도·조작 방식·자동 시전 설정 | `DIFFICULTY_LABELS` `SettingsButton` `SpellAutoToggle` `TouchMoveSelector` `ModeRecommendation` `SettingsMenu` |
+| [SkillBar.js](SkillBar.js) | 99 | 데스크톱 스킬·주문 바와 보너스 스킬 바 표시 | `slotView` `BonusSkillBar` `SkillBar` |
 | [SkillIcon.js](SkillIcon.js) | 100 | 스킬 아이콘 표시(아이콘 id와 키 조합) | `SkillIcon` |
 | [SkillStars.js](SkillStars.js) | 23 | 스킬 강화 단계를 보석·별 픽셀로 표시 | `SKILL_GEM_SLOTS` `skillMastered` `SkillStars` |
 | [SkillTooltip.js](SkillTooltip.js) | 39 | 스킬 툴팁 본문과 픽셀 시계 아이콘 | `PixelClock` `SkillTooltip` |
 | [ThreatHud.js](ThreatHud.js) | 120 | 위협도 HUD와 보스 등장 카운트다운 표시 | `ThreatHud` |
-| [TouchControls.js](TouchControls.js) | 383 | 모바일 가상 조이스틱·터치 스킬 패드 | `TOUCH_MOVE_KEY` `loadTouchMoveMode` `useDetectedTouch` `computeJoystickVector` `TouchJoystick` `TouchFollow` `sortByAutoCast` `TouchControls` |
-| [VersionHistory.js](VersionHistory.js) | 33 | 로비 우하단의 제작자 표기와 버전 기록 대화상자 | `VersionHistory` |
+| [TouchControls.js](TouchControls.js) | 384 | 모바일 가상 조이스틱·터치 스킬 패드 | `TOUCH_MOVE_KEY` `loadTouchMoveMode` `useDetectedTouch` `computeJoystickVector` `TouchJoystick` `TouchFollow` `sortByAutoCast` `TouchControls` |
+| [VersionHistory.js](VersionHistory.js) | 34 | 로비 우하단의 제작자 표기와 버전 기록 대화상자 | `VersionHistory` |
 | [apiConfig.js](apiConfig.js) | 23 | 백엔드 API origin 자동 결정(개발 포트 분기) | `getServerOrigin` `API_ORIGIN` |
 | [arenaArt.js](arenaArt.js) | 243 | 보스 아레나 바닥·벽 색과 아레나 그리기 | `drawBossArena` `outline` `path` `oval` `pavers` `bellSquare` `forgeDeck` `roots` `gateHall` `operaStage` `stormAltar` `reef` … |
 | [arenaGeometry.js](arenaGeometry.js) | 222 | 아레나 다각형 경계·충돌·반경 계산(공유 모듈) | `arenaRadiusAt` `getArenaVertices` `arenaExtents` `firstCircleHit` `clampArenaPoint` `limitArenaVelocity` `playerHurtbox` `circleTouchesBox` `orientedBoxTouchesBox` `firstBoxHit` `firstCircleBoxHit` |
@@ -43,11 +45,12 @@
 | [augmentProgress.js](augmentProgress.js) | 77 | 증강 진행 수치를 플레이어 표시 문구로 변환 | `percent` `augmentProgress` |
 | [bodyPhysics.js](bodyPhysics.js) | 237 | 원형 몸체 물리·접촉 밀어내기 예측(공유 모듈) | `WORLD_LIMIT` `inverseMass` `separateBodies` `predictPlayer` `contactKnockback` `isRushing` `isDashing` `hasIntangibleBody` |
 | [buildFlags.js](buildFlags.js) | 4 | 개발 전용 기능 노출 여부 플래그(프로덕션 제외) | `FEEDBACK_ENABLED` |
-| [canvas.js](canvas.js) | 452 | 게임 캔버스 루프와 외부에서 호출하는 조작 함수 | `quitRun` `setAutoCast` `setJoystickMove` `activateSkill` `confirmTutorial` `finishTutorial` `runAutoCast` `setAugmentMenu` `startDpsRun` `setManualPause` `toggleManualPause` `chooseAugment` … |
+| [canvas.js](canvas.js) | 518 | 게임 캔버스 루프와 외부에서 호출하는 조작 함수 | `quitRun` `reviveCost` `reviveRun` `declineRevive` `setAutoCast` `setJoystickMove` `activateSkill` `confirmTutorial` `finishTutorial` `runAutoCast` `setAugmentMenu` `startDpsRun` … |
 | [codexCatalog.js](codexCatalog.js) | 134 | Lab 도감·피드백용 스킬·주문·증강 카탈로그(공유) | `ORIGINAL` `TIER_NAMES` `abilityTiming` `catalog` |
 | [codexPreview.js](codexPreview.js) | 276 | 도감 카드의 루프 이펙트 미리보기 캔버스 그리기 | `warnMissingLook` `timeline` `moveAt` `ghostPathAt` `drawGhostPath` `anchorPos` `drawSword` `drawWallAugment` `drawAux` `draw` |
 | [codexScenario.js](codexScenario.js) | 181 | 도감 훈련장 상황 설정(체력·적·보스 등) | `SKILL_CODES` `SPELL_CODES` `SITUATIONS` `scenarioFor` |
-| [debuffFx.js](debuffFx.js) | 322 | 상태이상(화상·둔화 등) 이펙트 그리기 | `dotHealthBands` `drawBodyFlames` `drawGroundStatus` `drawDebuffEffects` |
+| [coins.js](coins.js) | 78 | 코인 지갑·기기 ID(localStorage)와 변경 구독 | `getCoins` `addCoins` `spendCoins` `subscribeCoins` `getDeviceId` |
+| [debuffFx.js](debuffFx.js) | 376 | 상태이상(화상·둔화 등) 이펙트 그리기 | `dotHealthBands` `drawBodyFlames` `drawGroundStatus` `drawDebuffEffects` |
 | [defenseFx.js](defenseFx.js) | 81 | 방어 스킬 발동·보호막 흡수 계산과 그리기 | `absorbLabDamage` `defenseState` `drawDefenseFx` |
 | [effectAnimation.js](effectAnimation.js) | 18 | 이펙트 스프라이트 프레임 타이밍 계산 | `effectFrame` |
 | [effectArt.js](effectArt.js) | 282 | 전투·스킬 이펙트 이미지 경로 매핑 | `effectArt` |
@@ -59,17 +62,17 @@
 | [enemyWeaponBounds.json](enemyWeaponBounds.json) | 11 | 적 무기 스프라이트 충돌·영역 사각형 데이터 |  |
 | [enemyWeaponGeometry.js](enemyWeaponGeometry.js) | 128 | 적 무기 칼날 위치·충돌 기하(공유 모듈) | `weaponSpriteWidth` `localBladeRects` `orbitalBladePose` `bladeHazardType` `hazardBladePose` `bladeShotType` `shotBladePose` `bladeTouches` `bladeTouchesBox` `bladeTouchesSword` |
 | [frameUpdater.js](frameUpdater.js) | 522 | 매 프레임 플레이어 상태 갱신·경험치·증강 메뉴 처리 | `LEVEL_UP_MENU_DELAY` `NOVA_MENU_DELAY` `gainXp` `tutorialLessonReady` `holdTutorialMessage` `updateAugmentMenu` `hitEffect` `showHeal` `holdInBossRing` `frameUpdate` |
-| [gameRules.js](gameRules.js) | 1271 | 진행·증강·스킬 규칙의 공유 원본(서버와 공용) | `FAN_SPREAD_BLADE` `prismBoomerangColors` `PLAYER_BASE` `holdBreathLength` `OFFER_TOTAL` `OFFER_MAX_SKILLS` `GAMBLER_HIDDEN_ID` `setExtras` `SYNERGIES` `SYNERGY_MAP` `SYNERGY_TAGS` `synergiesOf` … |
-| [ghostTrailFx.js](ghostTrailFx.js) | 66 | 검 궤적 잔상 이펙트 캔버스 그리기 | `curve` `draw` |
+| [gameRules.js](gameRules.js) | 1280 | 진행·증강·스킬 규칙의 공유 원본(서버와 공용) | `FAN_SPREAD_BLADE` `prismBoomerangColors` `PLAYER_BASE` `holdBreathLength` `OFFER_TOTAL` `OFFER_MAX_SKILLS` `GAMBLER_HIDDEN_ID` `setExtras` `SYNERGIES` `SYNERGY_MAP` `SYNERGY_TAGS` `synergiesOf` … |
+| [ghostTrailFx.js](ghostTrailFx.js) | 84 | 검 궤적 잔상 이펙트 캔버스 그리기 | `curve` `draw` |
 | [hazardAnimation.js](hazardAnimation.js) | 20 | 장판 위험 지대 프레임 선택 계산 | `HAZARD_FRAME_COUNTS` `hazardFrame` |
-| [hazardGeometry.js](hazardGeometry.js) | 99 | 위험 지대 판정·힘 계산(브라우저·서버 공유) | `angleDiff` `ringRadius` `hazardTouches` `hazardTouchesBox` `hazardForces` `dashPathHitbox` `dashPathTouches` |
+| [hazardGeometry.js](hazardGeometry.js) | 103 | 위험 지대 판정·힘 계산(브라우저·서버 공유) | `angleDiff` `ringRadius` `circleRadius` `hazardTouches` `hazardTouchesBox` `hazardForces` `dashPathHitbox` `dashPathTouches` |
 | [iconBadges.json](iconBadges.json) | 152 | 설명 아이콘 배지 레이어 픽셀 데이터 |  |
 | [index.js](index.js) | 24 | React 진입점: 일반 게임 또는 Lab 화면 선택 |  |
 | [input.js](input.js) | 27 | 키보드 입력 바인딩과 게임·Lab 키 목록 | `LAB_CODES` `bindGameInput` |
 | [knockPrediction.js](knockPrediction.js) | 81 | 적 접촉 넉백의 클라이언트 즉시 예측과 서버 보정 | `predictContactKnocks` `reconcileServerKnocks` `clearKnockPrediction` |
 | [levelUpEffect.js](levelUpEffect.js) | 75 | 레벨업 오라 링 이펙트 그리기 | `LEVEL_UP_DURATION` `drawLevelUpAura` `ring` |
-| [map.js](map.js) | 426 | 전투 엔진 명령 전송과 적·투사체 스냅샷 병합 | `compactPlayerSync` `isSwordsaintWave` `mergeShots` `shotAt` `map` `MapState` `constructor` `serverNow` `reset` `setActivePlayer` `applyItemList` `applyItemPatch` … |
-| [mapdraw.js](mapdraw.js) | 4278 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `addEffect` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
+| [map.js](map.js) | 431 | 전투 엔진 명령 전송과 적·투사체 스냅샷 병합 | `compactPlayerSync` `isSwordsaintWave` `mergeShots` `shotAt` `map` `MapState` `constructor` `serverNow` `reset` `setActivePlayer` `applyItemList` `applyItemPatch` … |
+| [mapdraw.js](mapdraw.js) | 4852 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `resumeEffects` `addEffect` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
 | [motion.js](motion.js) | 131 | 서버 스냅샷 보간 버퍼와 지터 적응 처리 | `MotionBuffer` `constructor` `clear` `push` `adapt` `currentDelay` `timeline` `bracket` `stampAt` `sample` |
 | [object.js](object.js) | 244 | 클라이언트 플레이어·아이템 객체 정의 | `Player` `Pos` `Item` |
 | [personalBest.js](personalBest.js) | 23 | 난이도별 개인 최고 XP 기록의 브라우저 저장과 조회 | `readPersonalBest` `savePersonalBest` |
@@ -77,26 +80,27 @@
 | [playerWeaponGeometry.js](playerWeaponGeometry.js) | 148 | 플레이어 무기 위치·충돌 기하(공유 모듈) | `mainWeaponType` `playerWeaponType` `playerWeaponFrame` `sabreSlices` `sabreHeightForBladeScale` `preparePlayerWeapon` `preparePlayerAttackWeapon` `playerWeaponTouches` `playerWeaponContact` |
 | [reportWebVitals.js](reportWebVitals.js) | 14 | CRA 기본 웹 성능 지표 보고 유틸 |  |
 | [reverseAfterimage.js](reverseAfterimage.js) | 74 | 역회전 검 잔상 이펙트 그리기(캔버스 전용) | `pose` `draw` `silhouette` `DURATION` |
+| [secretCode.js](secretCode.js) | 25 | 설정 메뉴 비밀 코드 순서 추적(코인 지급) | `SECRET_SEQUENCE` `SECRET_COINS` `SECRET_IDLE_MS` `createSecretTracker` |
 | [setupProxy.js](setupProxy.js) | 14 | 개발 서버의 /api 요청을 백엔드로 프록시 |  |
 | [setupTests.js](setupTests.js) | 6 | Jest 테스트 환경 설정(jest-dom 로드) |  |
 | [shieldFx.js](shieldFx.js) | 99 | 보호막 버블과 깨지는 이펙트 그리기 | `shieldRotation` `drawShieldBubble` `drawShieldShatter` |
 | [skillBook.js](skillBook.js) | 729 | 확장 스킬·주문·증강 데이터(서버와 공유) | `NEW_SKILLS` `NEW_SPELLS` `NEW_AUGMENTS` `EXCLUSIVE` `COMBOS` `COMMONS` `MOVED` `TRANSCENDENT` `CODES` `specFor` `Cx` `U` … |
-| [skillCasts.js](skillCasts.js) | 536 | 확장 스킬 클라이언트 동작·쿨다운 표시 | `setWorld` `bookState` `nearestEnemy` `liveEnemies` `liveWalls` `enemyById` `nearestGap` `castBook` `castClassic` `startDash` `aimNearest` `leapToTurret` … |
+| [skillCasts.js](skillCasts.js) | 542 | 확장 스킬 클라이언트 동작·쿨다운 표시 | `setWorld` `bookState` `nearestEnemy` `liveEnemies` `liveWalls` `enemyById` `nearestGap` `castBook` `castClassic` `startDash` `aimNearest` `leapToTurret` … |
 | [skillIconOutline.js](skillIconOutline.js) | 80 | Fixer 스프라이트 아이콘 외곽선 정리 | `OUTLINE_COLOR` `normalizeIconOutline` `prepareIcon` |
-| [skillZoneFx.js](skillZoneFx.js) | 1925 | 스킬 장판·구역 이펙트 캔버스 그리기 | `def` `timing` `arc` `line` `sword` `flames` `crescentRibbon` `fallbackGhost` `drawEchoCaster` `lineFrame` `coneFrame` `colorOf` … |
-| [skills.js](skills.js) | 1591 | 스킬·주문 입력 슬롯과 클라이언트 시전 처리 | `SLOTS` `SKILL_KEYS` `SPELL_KEYS` `disarmedSkillOf` `SKILL_CODE` `skillCode` `isSkillCode` `Q_SPIN_MS` `CLONE_MS` `BLADE_GAP` `bladeOrbit` `BASE_SWORD_W` … |
+| [skillZoneFx.js](skillZoneFx.js) | 1982 | 스킬 장판·구역 이펙트 캔버스 그리기 | `def` `timing` `arc` `line` `sword` `flames` `crescentRibbon` `fallbackGhost` `drawEchoCaster` `lineFrame` `coneFrame` `colorOf` … |
+| [skills.js](skills.js) | 1664 | 스킬·주문 입력 슬롯과 클라이언트 시전 처리 | `SLOTS` `SKILL_KEYS` `SPELL_KEYS` `disarmedSkillOf` `SKILL_CODE` `skillCode` `isSkillCode` `Q_SPIN_MS` `CLONE_MS` `BLADE_GAP` `bladeOrbit` `BASE_SWORD_W` … |
 | [soloTransport.js](soloTransport.js) | 90 | 브라우저 Worker 전투 명령 및 응답 연결 | `SoloTransport` `soloTransport` `constructor` `on` `receive` `dispatch` `fail` `emit` |
 | [sword.png](sword.png) | 34 | 플레이어 검 기본 이미지 에셋 |  |
 | [synergies.js](synergies.js) | 923 | 시너지(세트 효과) 정의와 계산(공유 모듈) | `SYNERGIES` `SYNERGY_MAP` `SYNERGY_TAGS` `synergiesOf` `synergyCounts` `synergyTier` `activeSynergies` `synergyOfferWeight` `weightForCount` |
 | [synergyArt.js](synergyArt.js) | 46 | 시너지 아이콘 이미지 매핑과 표시 | `SynergyIcon` |
 | [terrainArt.js](terrainArt.js) | 95 | 보스 테마 필드와 아레나 바닥 타일 그리기 | `drawFieldTerrain` `drawArenaTerrain` `imageFor` `hashCell` `drawCell` `arenaAccent` |
-| [textbox.js](textbox.js) | 167 | 닉네임 입력창과 하드 모드 설정 저장 | `loadHard` `saveHard` `Textbox` |
+| [textbox.js](textbox.js) | 175 | 닉네임 입력창과 하드 모드 설정 저장 | `loadDifficulty` `saveDifficulty` `Textbox` |
 | [updates.js](updates.js) | 64 | 새 빌드 감지 후 런 종료 시점 페이지 새로고침 | `newerBuildAvailable` `reloadIfUpdated` `showUpdateBadge` `takeSavedRun` |
 | [variantArt.js](variantArt.js) | 14 | 변칙 개체 아이콘 이미지 매핑 | `variantIconUrls` |
-| [version.js](version.js) | 4 | 게임 버전 라벨 상수(빌드 시 주입) | `GAME_VERSION` |
+| [version.js](version.js) | 3 | 게임 버전 라벨 상수(빌드 시 주입) | `GAME_VERSION` |
 | [xpPickups.js](xpPickups.js) | 15 | 경험치 조각·보석 픽업 등급과 이미지 선택 | `XP_PICKUPS` `getXpPickup` |
 
 - **스타일**: `App.css`, `EnemyLab.css`, `IconLab.css`, `augment-picker.css`, `debug-console.css`, `grant-notice.css`, `index.css`, `pixel-ui.css`
-- **테스트**: `App.test.js`, `AugmentPicker.test.js`, `CodexLab.test.js`, `ControlsTutorial.test.js`, `EnemyLab.test.js`, `Loadout.test.js`, `Minimap.test.js`, `PauseMemo.test.js`, `SkillBar.test.js`, `SkillIcon.test.js`, `TouchControls.test.js`, `bodyPhysics.test.js`, `bossRing.test.js`, `defenseFx.test.js`, `effectAnimation.test.js`, `hazardAnimation.test.js`, `hazardGeometry.test.js`, `input.test.js`, `knockPrediction.test.js`, `labScene.test.js`, `levelUpMenu.test.js`, `mapSync.test.js`, `mapdraw.test.js`, `motion.test.js`, `object.test.js`, `physicsLedger.test.js`, `progression.test.js`, `reverseAfterimage.test.js`, `shared-modules.test.js`, `shots.test.js`, `skillIconOutline.test.js`, `skillZoneFx.test.js`, `skills.test.js`, `updates.test.js`
-- **assets/** (537개): 픽셀 아트 스프라이트·이펙트·아이콘 이미지(가공은 docs/IMAGE_PROCESSING_WORKFLOW.md)
+- **테스트**: `App.test.js`, `AugmentPicker.test.js`, `CodexLab.test.js`, `ControlsTutorial.test.js`, `EnemyLab.test.js`, `Loadout.test.js`, `PauseMemo.test.js`, `SkillBar.test.js`, `TouchControls.test.js`, `bodyPhysics.test.js`, `bossRing.test.js`, `defenseFx.test.js`, `hazardGeometry.test.js`, `input.test.js`, `knockPrediction.test.js`, `levelUpMenu.test.js`, `mapSync.test.js`, `motion.test.js`, `object.test.js`, `physicsLedger.test.js`, `progression.test.js`, `shared-modules.test.js`, `shots.test.js`, `skillZoneFx.test.js`, `skills.test.js`, `updates.test.js`
+- **assets/** (538개): 픽셀 아트 스프라이트·이펙트·아이콘 이미지(가공은 docs/IMAGE_PROCESSING_WORKFLOW.md)
 - **fonts/** (4개): Galmuri 픽셀 폰트와 라이선스

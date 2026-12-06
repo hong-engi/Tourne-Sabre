@@ -14,6 +14,13 @@
 - 보고: 리포트 파일을 전달하고, 대화에서는 눈에 띄는 것 3~5개만 짧게 요약한다(판 수 변화, 많이 죽는 위협도와 피해 출처, 픽률이나 점수 지수가 튀는 증강, 안 쓰이는 스킬·증강). 판 수가 적으면 그렇다고 밝힌다. 리포트 파일은 요청이 없으면 커밋하지 않는다.
 - 새로운 집계가 필요하면 `report.js`에 섹션을 추가한다. 문서 필드: `board`, `name`, `score`(=최종 XP), `lv`, `peakThreat`, `durationSec`, `kills`, `bosses`, `died`, `reason`, `easy`, `visitedPvp`, `augments`, `loadout`, `spells`, `startedAt`, `endedAt`, `stats`(플레이 로그 요약 전체: `takenBySource`, `spellsCast`, `killsByThreat`, `danger` 등).
 
+## 플레이어 리뷰
+
+배포판 리뷰는 Atlas `tourne_sabre.reviews` 컬렉션(`backend/src/db/reviewStore.js`, 라우트 `backend/src/routes/reviews.js`)에 쌓이고, DB가 없으면 `backend/logs/reviews.jsonl`에 쌓인다. 문서: `text`, `category`(bug|balance|idea|other), `nickname`, `deviceId`, `ipHash`(원본 IP 아님), `version`, `run`, `userAgent`, `createdAt`, `status`(new|read).
+
+- 가져오기: `node tools/reviews/pull.js` → `tools/reviews/reviews.json`(gitignore) 병합과 요약 출력. 옵션: `--all`(읽은 것 포함), `--since <ISO>`, `--mark-read`(가져온 것을 Atlas에서 read로 표시). 접속 정보는 통계와 같다(`MONGODB_URI`, `.env.local`).
+- 남용 방지: 10자 이상, 같은 기기에서 같은 글 중복 제출 거절. 제출 간격·하루 건수 제한은 없다.
+
 ## Scoreboard reset (스코어보드 초기화)
 
 “스코어보드 초기화” 요청 시 `scripts/reset-scoreboard.js`를 실행한다.

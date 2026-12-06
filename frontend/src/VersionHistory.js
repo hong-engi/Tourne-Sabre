@@ -4,7 +4,8 @@ import {GAME_VERSION} from './version';
 const releases = (process.env.REACT_APP_VERSION_HISTORY || '').split(/^## /m).slice(1).map(section => {
   const [title, ...lines] = section.trimEnd().split(/\r?\n/);
   return {title, changes: lines.filter(line => line.startsWith('- ')).map(line => line.slice(2))};
-});
+// 미출시 holds the working change log ([단계] tags), not yet meant for players.
+}).filter(release => release.title.trim() !== '미출시');
 
 export default function VersionHistory() {
   const dialog = useRef(null);

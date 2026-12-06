@@ -49,6 +49,7 @@ export function commitThen(target,fn,event){
   target.blur();setTimeout(fn,0);
 }
 const EXAMPLE_KEY='codexLab.showExample';
+const FOCUS_FEEDBACK_KEY='codexLab.focusFeedback';
 const SORT_KEY='codexLab.augmentSort';
 const {setWorld,applyBookResult}=require('./skillCasts');
 
@@ -77,7 +78,7 @@ function SynergyTags({tags,plain=false}){
   </span>);
 }
 
-function FeedbackEditor({id,entry,onSave}){
+function FeedbackEditor({id,entry,onSave,autoFocus=true}){
   const [text,setText]=useState(entry?.text||'');
   const [saved,setSaved]=useState('saved');
   const timer=useRef(null),latest=useRef(text);
@@ -93,7 +94,7 @@ function FeedbackEditor({id,entry,onSave}){
       <label htmlFor="codex-feedback">피드백</label>
       <span className={`lab-saved ${saved}`}>{{saved:'저장됨',saving:'저장 중…',dirty:'입력 중',error:'저장 실패'}[saved]}</span>
     </div>
-    <textarea id="codex-feedback" autoFocus value={text}
+    <textarea id="codex-feedback" autoFocus={autoFocus} value={text}
       onChange={e=>{setText(e.target.value);setSaved('dirty');clearTimeout(timer.current);const v=e.target.value;timer.current=setTimeout(()=>save(v),700);}}
       onBlur={()=>saved==='dirty'&&save()}
       onKeyDown={e=>{
@@ -435,6 +436,9 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const [showBladeHitboxes,setShowBladeHitboxes]=useState(()=>new URLSearchParams(window.location.search).get('hitboxes')==='1');
   const effectiveShowExample=devTools?showExample:true;
+  // With the live example open, moving between items keeps keys on the stage unless asked otherwise.
+  const [focusFeedback,setFocusFeedback]=useState(()=>{try{return localStorage.getItem(FOCUS_FEEDBACK_KEY)==='on';}catch{return false;}});
+  const changeFocusFeedback=on=>{setFocusFeedback(on);try{localStorage.setItem(FOCUS_FEEDBACK_KEY,on?'on':'off');}catch{}};
   const effectiveReduced=devTools?reduced:(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const [error,setError]=useState(null);
   const [run,setRun]=useState(0);
@@ -675,6 +679,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
       </div>
       <div className="lab-modal-controls">
         {devTools&&<label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>}
+        {devTools&&effectiveShowExample&&<label><input type="checkbox" checked={focusFeedback} onChange={e=>changeFocusFeedback(e.target.checked)}/> 이동 시 피드백 창에 focus</label>}
         {devTools&&effectiveShowExample&&<label><input type="checkbox" checked={showBladeHitboxes} onChange={e=>setShowBladeHitboxes(e.target.checked)}/> 칼 판정</label>}
         <button className="lab-ghost" onClick={restart}>처음부터</button>
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
@@ -717,7 +722,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
           </div>)}
           <AugmentHoverPopup item={relatedTip?.item} pos={relatedTip?.pos}/>
         </LabFold>}
-        {devTools&&<FeedbackEditor key={item.id} id={item.id} entry={feedback} onSave={onSave}/>}
+        {devTools&&<FeedbackEditor key={item.id} id={item.id} entry={feedback} onSave={onSave} autoFocus={!effectiveShowExample||focusFeedback}/>}
       </aside>
     </div>
   </div>;

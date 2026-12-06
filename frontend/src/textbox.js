@@ -85,8 +85,6 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const entryButton = useRef(null);
-  const entryLabel = useRef(null);
-  const clashSpark = useRef(null);
 
   function changeName(event) {
     const nextName = event.target.value;
@@ -94,21 +92,15 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
     try { window.localStorage.setItem(NICKNAME_KEY, nextName); } catch { /* private mode */ }
   }
 
-  async function join(requestedTutorial, button, spark) {
-    if (joining || disabled) return;
-    let shift = 0;
-    if (requestedTutorial) {
-      setJoining('tutorial');
+  async function join(mode, button) {
+    if (joining || disabled || !button) return;
+    const before = button.getBoundingClientRect().top;
+    setCardEntering(button, true);
+    flushSync(() => {
+      setJoining(mode);
       setError('');
-    } else {
-      const before = button.getBoundingClientRect().top;
-      setCardEntering(button, true);
-      flushSync(() => {
-        setJoining('arena');
-        setError('');
-      });
-      shift = before - button.getBoundingClientRect().top;
-    }
+    });
+    const shift = before - button.getBoundingClientRect().top;
     let flight = [];
     let labelFade;
     try {
@@ -119,25 +111,23 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
         button.animate([{transform: `translateY(${shift}px)`}, {transform: 'translateY(0)'}], {duration: 220, easing: 'ease-out'});
       }
       if (flight.length) {
-        labelFade = playClash(button, spark, requestedTutorial ? undefined : entryLabel.current);
+        labelFade = playClash(button, button.querySelector('.arena-entry-spark'), button.querySelector('.arena-entry-label'));
         await Promise.allSettled(flight.map(animation => animation.finished));
       }
       await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
-      if (!requestedTutorial) {
-        flight.forEach(animation => animation.cancel());
-        flight = [];
-        labelFade?.cancel();
-      }
+      flight.forEach(animation => animation.cancel());
+      flight = [];
+      labelFade?.cancel();
       setLoading(true);
       const nameToUse = name.trim() || randomNickname();
-      const tutorial = requestedTutorial || firstTutorial;
+      const tutorial = mode === 'tutorial';
       const runId = tutorial ? await makePlayer(nameToUse, difficulty, true) : await makePlayer(nameToUse, difficulty);
       setJoining(null);
       setLoading(false);
       onJoin(runId, tutorial);
     } catch (err) {
       setError('The arena is unavailable. Please try again.');
-      setCardEntering(entryButton.current, false);
+      setCardEntering(button, false);
       setJoining(null);
       setLoading(false);
     } finally {
@@ -145,31 +135,39 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
       labelFade?.cancel();
     }
   }
-  const tutorialButton = onStart => <button className={firstTutorial ? 'tutorial-entry-button' : 'settings-option'}
-    type="button" disabled={disabled || !!joining} aria-busy={joining === 'tutorial'} onClick={event => {
-      if (onStart) flushSync(onStart);
-      join(true, onStart ? entryButton.current : event.currentTarget, onStart ? clashSpark.current : undefined);
+  const settingsTutorialButton = onStart => <button className="settings-option tutorial-entry-button"
+    type="button" disabled={disabled || !!joining} onClick={() => {
+      flushSync(onStart);
+      join('tutorial', entryButton.current);
     }}>
-    {loading && joining === 'tutorial' ? '입장 중…' : '튜토리얼 시작'}
+    튜토리얼 시작
   </button>;
-  if (renderSettings) return renderSettings(firstTutorial ? null : tutorialButton);
+  if (renderSettings) return renderSettings(firstTutorial ? null : settingsTutorialButton);
+  const renderEntryButton = (mode, primary) => {
+    const tutorial = mode === 'tutorial';
+    const busy = joining === mode;
+    const label = tutorial
+      ? loading && busy ? '입장 중…' : '튜토리얼 시작'
+      : loading && busy ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA';
+    return <button ref={primary ? entryButton : null} className={`arena-entry-button${tutorial ? ' tutorial-entry-button' : ''}`}
+      type={primary ? 'submit' : 'button'} disabled={disabled || !!joining} aria-busy={busy}
+      onClick={primary ? undefined : event => join(mode, event.currentTarget)}>
+      <span className="arena-entry-label">{label}</span>
+      <span className="arena-entry-spark" aria-hidden="true"/>
+    </button>;
+  };
   return <>
     {!joining && settingsButton}
     <form className="join-form" onSubmit={event => {
       event.preventDefault();
-      join(false, entryButton.current, clashSpark.current);
+      join('arena', entryButton.current);
     }}>
-      {joining !== 'arena' && <>
+      {!joining && <>
         <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
-        <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={changeName} autoComplete="off" disabled={!!joining}/>
+        <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={changeName} autoComplete="off"/>
       </>}
-      <button ref={entryButton} className="arena-entry-button" type="submit" disabled={disabled || !!joining} aria-busy={joining === 'arena'}>
-        <span ref={entryLabel} className="arena-entry-label">
-          {loading && joining === 'arena' ? 'ENTERING…' : disabled ? 'CONNECTING…' : 'ENTER THE ARENA'}
-        </span>
-        <span ref={clashSpark} className="arena-entry-spark" aria-hidden="true"/>
-      </button>
-      {firstTutorial && joining !== 'arena' && tutorialButton()}
+      {(!firstTutorial || joining !== 'tutorial') && renderEntryButton(!firstTutorial && joining === 'tutorial' ? 'tutorial' : 'arena', true)}
+      {firstTutorial && joining !== 'arena' && renderEntryButton('tutorial', false)}
       {error && <p className="join-error" role="alert">{error}</p>}
     </form>
   </>;

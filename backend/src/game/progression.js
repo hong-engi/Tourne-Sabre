@@ -502,6 +502,22 @@ function finishTutorialSync(id) {
   return p;
 }
 
+// Coin revive in a solo run: restores a fallen PvE player to full health with brief invulnerability.
+function reviveSync(id, now = Date.now()) {
+  const p = playerdb.get(id);
+  if (!p || p.mode === 'pvp' || p.dps || p.tutorial) throw new Error('이 판에서는 부활할 수 없습니다.');
+  if (!(p.hp <= 0)) throw new Error('쓰러진 상태에서만 부활할 수 있습니다.');
+  p.hp = p.hpmax;
+  p.reviveHold = false;
+  p.invulnerableUntil = Math.max(p.invulnerableUntil || 0, now + 3000);
+  p.poisonUntil = 0;
+  p.slowUntil = 0;
+  p.slowFactor = 1;
+  p.shield = 0;
+  p.shieldUntil = 0;
+  return p;
+}
+
 // The server owns cooldowns for D/F spells whose effects it applies.
 function castSpellSync(id, spellId, arena, now = Date.now()) {
   const p = playerdb.get(id);
@@ -640,6 +656,7 @@ module.exports = {
   applyAttackOutcome,
   applyBossKillReward,
   finishTutorialSync,
+  reviveSync,
   isStealthed,
   playerPublic,
   playerRecord,

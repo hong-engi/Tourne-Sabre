@@ -27,15 +27,15 @@ jest.mock('./canvas', () => {
   };
 });
 
-// Most tests start past the first-run controls tutorial.
+// Most tests use the returning-player lobby.
 beforeEach(() => {document.cookie = 'ts_controls_tutorial=1; path=/';});
 
 afterEach(() => {delete global.mockHudExtra;delete global.mockHudStatus;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
 
-async function enterArena() {
+async function enterArena(buttonName = /enter the arena/i) {
   jest.useFakeTimers();
   try {
-    fireEvent.click(screen.getByRole('button', {name: /enter the arena/i}));
+    fireEvent.click(screen.getByRole('button', {name: buttonName}));
     await act(async () => {jest.advanceTimersByTime(1000);});
   } finally {
     jest.useRealTimers();
@@ -130,11 +130,19 @@ test('a completed tutorial can be restarted from lobby settings', async () => {
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), 'normal', true);
 });
 
-test('first entry starts the tutorial and continues the same run after completion', async () => {
+test('first entry through the arena button starts a regular run', async () => {
+  document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
+  render(<App/>);
+  await enterArena();
+  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), 'normal');
+  expect(screen.queryByRole('region', {name: '게임 튜토리얼'})).not.toBeInTheDocument();
+});
+
+test('the first-visit tutorial button starts the tutorial and continues the same run after completion', async () => {
   document.cookie = 'ts_controls_tutorial=; max-age=0; path=/';
   global.mockHudExtra = {xp: 0, lv: 1, augments: [], tutorialPhase: 'move'};
   render(<App/>);
-  await enterArena();
+  await enterArena('튜토리얼 시작');
   expect(makePlayer).toHaveBeenCalledWith(expect.any(String), 'normal', true);
   expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toBeInTheDocument();
 

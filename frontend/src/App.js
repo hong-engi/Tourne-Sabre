@@ -1,9 +1,11 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
 import AugmentPicker from './AugmentPicker';
 import GrantNotice from './GrantNotice';
 import PauseMenu from './PauseMenu';
 import PauseMemo, {isMemoShortcut} from './PauseMemo';
+import ReviewModal from './ReviewModal';
+import RevivePrompt from './RevivePrompt';
 import SkillBar from './SkillBar';
 import ThreatHud from './ThreatHud';
 import {AugmentHud} from './augmentIcon';
@@ -158,6 +160,7 @@ export default function App({dpsPractice = false}) {
   const [transportError, setTransportError] = useState('');
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [memo, setMemo] = useState(null);
   const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
@@ -233,7 +236,7 @@ export default function App({dpsPractice = false}) {
   const tutorialComplete = tutorialStep === 'complete';
   const dpsReady = hud?.dps?.phase === 'ready' || hud?.dps?.phase === 'exhausted';
   const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun || tutorialComplete;
-  const menuBlocked = pauseMenuOpen || !!memo || tutorialComplete || dpsReady;
+  const menuBlocked = pauseMenuOpen || !!hud?.revivePrompt || !!memo || tutorialComplete || dpsReady;
   const pauseDisabled = menuBlocked || augmentOpen;
   const highlightCooldown = useTutorialCooldown(hud, tutorialStep, controlsPaused, augmentOpen);
 
@@ -395,6 +398,7 @@ export default function App({dpsPractice = false}) {
         {lastRun && <p className="run-summary" role="status">
           Level {lastRun.lv} / {lastRun.xp}XP
           {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
+          {lastRun.revives > 0 && ` / 부활 ${lastRun.revives}회`}
         </p>}
         <section className="personal-bests" aria-labelledby="personal-bests-title">
           <h2 id="personal-bests-title">개인 최고 기록</h2>
@@ -418,6 +422,7 @@ export default function App({dpsPractice = false}) {
           difficulty={difficulty} onDifficultyChange={setDifficulty} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
+      {!settingsOpen && <button type="button" className="mode-switch-btn lobby-review-button" onClick={() => setReviewOpen(true)}>리뷰 남기기</button>}
     </section>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
@@ -479,6 +484,8 @@ export default function App({dpsPractice = false}) {
         {DEBUG_CONSOLE_ENABLED && !dpsPractice && <DebugConsole/>}
       </PauseMenu>
     )}
+    {active && hud && hud.revivePrompt && !dpsPractice && <RevivePrompt cost={hud.revivePrompt.cost} busy={hud.reviveBusy} onRevive={reviveRun} onDecline={declineRevive}/>}
+    {reviewOpen && <ReviewModal lastRun={lastRun} onClose={() => setReviewOpen(false)}/>}
     {FEEDBACK_ENABLED && active && hud && memo && (
       <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}

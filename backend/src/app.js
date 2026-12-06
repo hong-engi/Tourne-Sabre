@@ -20,6 +20,8 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS, gameplay = true }
   const app = express();
 
   app.use(cors());
+  // Mounted before the 8mb JSON parser: reviews carry their own 16kb limit.
+  app.use('/reviews', require('./routes/reviews')());
   app.use(bodyParser.json({ limit: '8mb' })); // memo screenshots
   app.use(bodyParser.urlencoded({ extended: true }));
 

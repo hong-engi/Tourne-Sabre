@@ -1,6 +1,6 @@
 import {useRef, useEffect} from 'react';
 import {Player} from './object';
-import draw, {resetEffects, addEffect} from './mapdraw';
+import draw, {resetEffects, addEffect, resumeEffects} from './mapdraw';
 import {map} from './map';
 import frameUpdate, {LEVEL_UP_MENU_DELAY,tutorialLessonReady} from './frameUpdater';
 import {soloTransport} from './soloTransport';
@@ -9,6 +9,7 @@ import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause}
 import {reloadIfUpdated} from './updates';
 import {savePersonalBest} from './personalBest';
 import augmentProgress from './augmentProgress';
+import {getCoins, spendCoins, addCoins} from './coins';
 const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,normalizeDifficulty,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
@@ -36,6 +37,40 @@ function reportFrameError(err) {
 // Pause menu "게임 종료": end the run on the next frame and go back to the lobby.
 export function quitRun() {
   if (player) quitRequested = true;
+}
+// Coin revive: the cost doubles with every revive in the same run (1, 2, 4, ...).
+export function reviveCost(fallen) {
+  return 2 ** Math.min(30, (fallen && fallen.revivesUsed) || 0);
+}
+export async function reviveRun() {
+  const current = player;
+  if (!current || !current.revivePrompt || current.reviveBusy) return;
+  const cost = current.revivePrompt.cost;
+  if (!spendCoins(cost)) { current.reviveDeclined = true; current.revivePrompt = null; return; }
+  current.reviveBusy = true;
+  try {
+    await map.revive(current);
+  } catch (err) {
+    // The engine could not revive: give the coins back and let the run end.
+    addCoins(cost);
+    current.reviveBusy = false;
+    current.revivePrompt = null;
+    current.reviveDeclined = true;
+    return;
+  }
+  current.reviveBusy = false;
+  current.revivesUsed = (current.revivesUsed || 0) + 1;
+  current.revivePrompt = null;
+  if (player !== current) return;
+  current.manualPaused = false;
+  setSkillPause(current, !!current.augmentMenuOpen, performance.now());
+  map.requestSync();
+}
+export function declineRevive() {
+  if (player && player.revivePrompt && !player.reviveBusy) {
+    player.revivePrompt = null;
+    player.reviveDeclined = true;
+  }
 }
 export function setAutoCast(next = {}) {
   autoCast = next && typeof next === 'object' ? {...next} : {};
@@ -172,7 +207,7 @@ export function setManualPause(paused) {
   if(!player)return;
   player.manualPaused=!!paused;
   setSkillPause(player,!!player.augmentMenuOpen||player.manualPaused,performance.now());
-  if(player.dps)map.requestSync();
+  map.requestSync();
 }
 export function toggleManualPause() {
   if(!player)return;
@@ -244,6 +279,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     let previousTime;
     let lowResolution;
     let nextDraw = 0;
+    let resizePending = true;
+    let lastBattleDrawAt;
+    let pausedFrameAt;
     let deathScene;
     let trackedPlayer = null;
     let previousActiveFrame;
@@ -260,6 +298,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       slowFrameWindows = 0;
     };
     const activeForeground = () => document.visibilityState === 'visible' && document.hasFocus();
+    const holdBattleFrame = () => player && !player.dead()
+      && (player.augmentPaused || player.manualPaused || player.tutorialConfirm);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clearJoystick = () => setJoystickMove(0, 0);
     const endRun = (fallen, time, quit = false) => {
@@ -275,6 +315,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           xp: fallen.xp,
           survivalSeconds: Math.max(0, Math.floor((time - runStartedAt) / 1000)),
           quit,
+          revives: fallen.revivesUsed || 0,
           difficulty: fallen.difficulty,
           newPersonalBest: !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp'
             && savePersonalBest(fallen.difficulty, fallen.xp),
@@ -295,7 +336,21 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       }
       onStatus(null, socket.connected, socket.error);
     };
+    // On death: offer a coin revive when allowed, otherwise end the run.
+    const onDeath = (fallen, time) => {
+      if (fallen.revivePrompt) return;
+      const cost = reviveCost(fallen);
+      const eligible = !fallen.dps && !fallen.tutorial && !fallen.reviveDeclined && fallen.mode !== 'pvp';
+      if (!eligible || getCoins() < cost) { endRun(fallen, time); return; }
+      fallen.revivePrompt = {cost};
+      fallen.manualPaused = true;
+      setSkillPause(fallen, true, time);
+      map.requestSync();
+      map.sync(fallen, time);
+    };
     const resize = () => {
+      resizePending = false;
+      nextDraw = 0;
       lowResolution = lowSpecRef.current;
       const maxDpr = lowResolution ? 1 : (window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
       // Size the backing store from the canvas' real CSS box, not
@@ -309,14 +364,14 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       canvas.width = Math.round(size.width * size.dpr);
       canvas.height = Math.round(size.height * size.dpr);
     };
+    const requestResize = () => { resizePending = true; };
     const input = bindGameInput(window, () => !!player && !player.augmentPaused, activateSkill);
     window.addEventListener('blur', clearJoystick);
     const resetFrameTracking = () => resetFrameWindow();
     document.addEventListener('visibilitychange', resetFrameTracking);
     window.addEventListener('focus', resetFrameTracking);
-    resize();
-    window.addEventListener('resize', resize);
-    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    window.addEventListener('resize', requestResize);
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(requestResize) : null;
     if (resizeObserver) resizeObserver.observe(canvas);
     const status = setInterval(() => {
       const now = performance.now();
@@ -330,6 +385,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         slowFrames: slowFrames && !lowSpecRef.current,
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
         manualPaused: !!player.manualPaused,
+        revivePrompt: player.revivePrompt || null, reviveBusy: !!player.reviveBusy,
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
         difficulty: player.difficulty,
         mode: player.mode,
@@ -361,10 +417,12 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       previousTime=time;
       if (player !== trackedPlayer) {
         trackedPlayer = player;
+        lastBattleDrawAt = undefined;
+        pausedFrameAt = undefined;
         slowFrames = false;
         resetFrameWindow();
       }
-      if (!player || player.dead() || player.augmentPaused || player.manualPaused || player.tutorialConfirm || !activeForeground()) {
+      if (!player || player.dead() || holdBattleFrame() || !activeForeground()) {
         resetFrameWindow();
       } else {
         if (previousActiveFrame !== undefined) {
@@ -401,12 +459,19 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           setManualPause(true);
         }
         if(!player.dead()&&!player.augmentPaused&&!player.tutorialConfirm)runAutoCast(performance.now());
-        frameUpdate(player,input.keys,endRun,time,dt,joystickMove);
+        frameUpdate(player,input.keys,onDeath,time,dt,joystickMove);
       }
-      if (lowResolution !== lowSpecRef.current) {
-        resize();
+      if (holdBattleFrame() && lastBattleDrawAt !== undefined) {
+        if (pausedFrameAt === undefined) pausedFrameAt = lastBattleDrawAt;
+        // Updating the backing store also clears the last frame. Defer it until play resumes.
+        return;
+      }
+      if (pausedFrameAt !== undefined) {
+        if (player) resumeEffects(pausedFrameAt, time);
+        pausedFrameAt = undefined;
         nextDraw = 0;
       }
+      if (resizePending || lowResolution !== lowSpecRef.current) resize();
       if (lowResolution) {
         if (time + .5 < nextDraw) return;
         const interval = 1000 / 30;
@@ -431,13 +496,14 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         }
       } else if (canvas.style.opacity !== '0') {
         draw(ctx, player, size, time, reducedMotion.matches);
+        if (player) lastBattleDrawAt = time;
       }
     };
     animation = window.requestAnimationFrame(render);
     return () => {
       cancelAnimationFrame(animation);
       clearInterval(status);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', requestResize);
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('blur', clearJoystick);
       document.removeEventListener('visibilitychange', resetFrameTracking);

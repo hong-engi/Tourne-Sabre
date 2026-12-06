@@ -1,4 +1,6 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {addCoins} from './coins';
+import {createSecretTracker, SECRET_COINS} from './secretCode';
 
 export const DIFFICULTY_LABELS = {normal: '일반', hard: '하드', 'super-hard': '슈퍼하드'};
 
@@ -28,7 +30,7 @@ export function SettingsButton({onClick}) {
 export function SpellAutoToggle({enabled, onChange}) {
   if (!onChange) return null;
   return <button type="button" className={`setting-toggle${enabled ? ' setting-on' : ''}`}
-    role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}>
+    data-secret="spell" role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}>
     <span className="setting-switch" aria-hidden="true"><span/></span>
     <strong>주문도 자동 시전</strong>
   </button>;
@@ -68,8 +70,24 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
 
 export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
   const recommended = new Set(recommendations);
+  const tracker = useRef(null);
+  const [secretNote, setSecretNote] = useState('');
+  if (!tracker.current) tracker.current = createSecretTracker();
+  useEffect(() => {
+    if (!secretNote) return undefined;
+    const timer = setTimeout(() => setSecretNote(''), 2500);
+    return () => clearTimeout(timer);
+  }, [secretNote]);
+  const watchSecret = e => {
+    const button = e.target.closest && e.target.closest('button');
+    if (!button) return;
+    if (tracker.current(button.dataset.secret || '')) {
+      addCoins(SECRET_COINS);
+      setSecretNote(`비밀 코드! 코인 ${SECRET_COINS}개`);
+    }
+  };
 
-  return <div className="lobby-settings">
+  return <div className="lobby-settings" onClickCapture={watchSecret}>
     <header className="lobby-settings-header">
       <h1 className="settings-title">설정</h1>
       <button type="button" className="settings-button lobby-settings-button lobby-settings-back"
@@ -98,7 +116,7 @@ export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lo
     {difficulty === 'hard' && <span className="settings-label">일반보다 내 체력이 줄고 적의 체력이 늘어요.</span>}
     {difficulty === 'super-hard' && <span className="settings-label">변칙 개체가 더 많이 등장하고, 적이 주는 피해가 늘어나며, 내 공격력이 더 감소합니다.</span>}
     {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
-      role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}
+      data-secret="low" role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}
       onClick={() => {
         onLowSpecChange(recommended.has('lowSpec') ? true : !lowSpec);
         if (recommended.has('lowSpec')) onDismissRecommendation?.('lowSpec');
@@ -118,5 +136,6 @@ export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lo
     </div>
     {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
     {tutorialAction}
+    {secretNote && <p className="settings-label" role="status">{secretNote}</p>}
   </div>;
 }

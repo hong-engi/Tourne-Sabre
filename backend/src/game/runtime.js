@@ -129,13 +129,19 @@ function stateForPlayer(id, now = Date.now()) {
   return arenaState(arenaFor(me._id), me, now);
 }
 
+function holdsForRevive(p) {
+  return !!p && p.mode === 'pve' && !p.dps && !p.tutorial;
+}
+
 function tick(now = Date.now()) {
   for (const id of pveArenas.keys()) {
     const p = playerdb.get(id);
-    if (!p || p.mode !== 'pve' || p.hp <= 0) pveArenas.delete(id);
+    if (!p || p.mode !== 'pve' || (p.hp <= 0 && !holdsForRevive(p))) pveArenas.delete(id);
   }
 
-  const players = playerdb.listLiving();
+  // A fallen solo player keeps a frozen arena while the client offers a revive.
+  const players = playerdb.list().filter(p => p.hp > 0 || holdsForRevive(p));
+  for (const p of players) p.reviveHold = p.hp <= 0;
   const pvePlayers = players.filter(p => p.mode === 'pve');
   const connected = ioRef ? ioRef.engine.clientsCount : 0;
   // Save idle CPU when all arenas are completely empty and nobody is connected.

@@ -669,3 +669,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .dps-fields label { display: grid; gap: 4px; font-size: 13px; }
 .dps-fields input { width: 100%; box-sizing: border-box; padding: 6px; color: inherit; background: #183038; border: 1px solid #56736a; }
 .dps-hud { display: grid; gap: 4px; align-self: flex-start; text-align: left; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.lobby-review-button { margin-top: 10px; align-self: center; }
+.review-thanks { font: 13px/1.6 system-ui, sans-serif; color: #fff3c4; margin: 12px 0 0; }
+.review-error { color: #ffb4a8; }

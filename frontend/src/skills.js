@@ -137,7 +137,7 @@ export function setSkillPause(player,paused,now) {
     if(!paused&&state.pauseAt!=null){
       const elapsed=Math.max(0,now-state.pauseAt);
       delete state.pauseAt;
-      const maps=new Set(['cooldowns','until','spellCooldowns','spellUntil','castAt','chargeAt']);
+      const maps=new Set(['cooldowns','until','spellCooldowns','spellUntil','castAt','chargeAt','castReadyAt']);
       const visit=(obj,parent)=>{
         if(!obj||typeof obj!=='object')return;
         Object.keys(obj).forEach(key=>{
@@ -1603,6 +1603,7 @@ export function skillSnapshot(player,now) {
 }
 // Skills always auto-cast: each waits until an enemy is within its reach, then
 // faces it and fires. Spells auto-cast only when the player turned that on.
+const LEARN_CAST_DELAY_MS=2000;
 const SELF_REACH={reverse:40,accel:120,twinBlade:120,parryStance:80};
 function fxReach(spec) {
   let best=0;
@@ -1629,7 +1630,11 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
   const snap=skillSnapshot(player,now);
   const codes=[],extras=[],casts=[],volley=modifiers(player.augments).own.volleyCast;
   player.skills.volleyIds=[];
+  // A newly learned skill waits a moment before its first auto-cast; the run's opening kit doesn't.
+  const firstLook=!player.skills.castReadyAt,readyAt=player.skills.castReadyAt||(player.skills.castReadyAt={});
   for (const item of snap) {
+    if (readyAt[item.code]==null) readyAt[item.code]=firstLook?0:now+LEARN_CAST_DELAY_MS;
+    if (now<readyAt[item.code]) continue;
     if (item.spell && !(autoCast&&autoCast[item.code])) continue;
     if (item.remaining>0||item.locked) continue;
     const spec=specFor(item.id,player.augments);

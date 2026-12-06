@@ -302,7 +302,7 @@ function slagHitsForge(e,now){
 const THEME_TUNING={
   balloon:{regrowMs:3000},
   charger:{windupMs:400,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
-  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashSpeed:450,maskDashEveryMs:6500,
+  masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashSpeed:450,maskDashEveryMs:5000,
     ringRadius:340,minShotRange:240,shotRange:620,shotSpeed:420,maskSwapMinMs:1000,maskSwapMaxMs:8000,maskSwapLowMaxMs:4000,maskSwapFxMs:520},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
@@ -819,7 +819,6 @@ const AI={
     if (c.now>=e.expireAt) {e.hp=0;e.silent=true;}
   },
   debris(A,e,c){stop(e);if (c.now>=e.expireAt) {e.hp=0;e.silent=true;}},
-  // 27 Beacon herald: repeatable 1.5s signal; summons 2 random non-boss enemies (low chance for elites).
   herald(A,e,c){
     const now=c.now;
     if (e.phase==='signal') {
@@ -836,10 +835,9 @@ const AI={
       e.arriveAt=0;
       e.callCount=(e.callCount||0)+1;
       const count=Math.min(5,1+e.callCount);
-      const threatLevel=A.mode==='pve'?A.threat(now).level:e.level;
       for (let i=0;i<count;i++) {
         const a=i*TAU/count,d=count>1?34:0;
-        const pick=A.random()<.1?ELITES[Math.floor(A.random()*ELITES.length)]:A.pickType(threatLevel,['herald']);
+        const pick=A.random()<.1?ELITES[Math.floor(A.random()*ELITES.length)]:A.pickType(null,['herald']);
         const reinforcement=A.spawn(c.p,pick,now,{x:clamp(e.arriveX+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),y:clamp(e.arriveY+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150))},e.level);
         reinforcement.xp=0;
       }

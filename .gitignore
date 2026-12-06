@@ -38,3 +38,6 @@ output/gemini/
 /output/run-logs/
 __pycache__/
 tools/synergy-sim/out/
+
+# Player reviews pulled from Atlas (player text and deviceId; tools/reviews/pull.js)
+tools/reviews/reviews.json
