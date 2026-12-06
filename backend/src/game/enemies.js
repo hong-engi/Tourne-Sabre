@@ -380,6 +380,7 @@ function healFactor(player,mod) {
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
 const SERVER_ONLY=new Set(['waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+  'saintDashReadyAt','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
   'staggerUntil','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','shotCount','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',

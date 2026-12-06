@@ -96,7 +96,7 @@ const SPECS={
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
-  'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil',
+  'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil','saintDashReadyAt','pursuitReadyAt',
   'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil'];
 const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
@@ -329,6 +329,7 @@ const THEME_TUNING={
   // One blade, then two when enraged; the slam fan is per blade.
   swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,slowMs:3600,fastMs:2800,dashWindup:380,
     thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:100*DEG,slamDamage:24,dashThrough:260,dashSpeed:1500,dashDamage:22,dashKnockback:650,
+    pursuitRange:380,pursuitCooldown:3200,
     waveSpeed:460,waveDamage:18},
 };
 // Flag-bearers: relative spawn weight in the normal pick (others are 1) and the most alive at once.
@@ -345,6 +346,14 @@ const SAINT_WAVE_FAN=[-36,-18,0,18,36].map(angle=>angle*DEG);
 function saintWaveOrigin(e,heading){
   const radius=e.r+e.blade.r;
   return {x:e.x+Math.cos(heading)*radius,y:e.y+Math.sin(heading)*radius};
+}
+function startSaintDash(A,e,c,rest){
+  const T=THEME_TUNING.swordsaint;
+  aimAt(e,c);e.targetId=String(c.p._id);
+  e.saintDashReadyAt=c.now+T.pursuitCooldown*rest;
+  e.saintDashLeft=c.dist+T.dashThrough;
+  phase(e,'dashWindup',T.dashWindup,c.now);
+  A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.saintDashLeft,width:e.r*2,armAt:e.phaseUntil,until:e.phaseUntil,telegraph:true,arrow:true,rushPhase:'dashWindup'});
 }
 const AI={
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
@@ -1030,21 +1039,26 @@ const AI={
     const flags=A.enemies.filter(o=>o.hp>0&&o.gateFlag&&o.expireAt>now),flagBoost=flags.some(f=>Math.hypot(f.x-e.x,f.y-e.y)<240);
     if (e.role==='guard'&&!solo) {
       e.guard=now>=(e.guardDisabledUntil||0);e.guarding=e.guard;e.armor=1;e.speedScale=flagBoost?1.25:.85;
-      if (e.phase==='hunt'&&now>=(e.nextSpecial||0)&&c.dist<420) {
+      const guardReady=e.phase==='hunt'&&now>=(e.nextSpecial||0);
+      const pursuit=guardReady&&c.dist>=420;
+      if (guardReady&&!pursuit) {
         e.nextSpecial=now+(flagBoost?4000:5000);aimAt(e,c);
+        e.targetId=String(c.p._id);
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:340,spread:65*DEG,armAt:now+750,until:now+750,damage:0,telegraph:true,art:'gatekeeperMagnet'});
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:340,spread:65*DEG,armAt:now+750,until:now+1550,damage:0,effect:'pull',force:460,art:'gatekeeperMagnet'});
         phase(e,'guardPull',1550,now);stop(e);return;
       }
-      if (e.phase==='guardPull'&&now>=e.phaseUntil) {
+      if (pursuit||e.phase==='guardPull'&&now>=e.phaseUntil) {
+        if(pursuit)e.nextSpecial=now+(flagBoost?4000:5000);
         aimAt(e,c);phase(e,'guardCharge',550,now);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:260,width:54,armAt:now+550,until:now+550,damage:0,telegraph:true,arrow:true,art:'gatekeeperCharge'});return;
+        e.targetId=String(c.p._id);e.guardPursuitLength=pursuit?c.dist+50:0;stop(e);
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.guardPursuitLength||260,width:54,armAt:e.phaseUntil,until:e.phaseUntil,damage:0,telegraph:true,arrow:true,art:'gatekeeperCharge'});return;
       }
       if (e.phase==='guardCharge') {
         if (now>=e.phaseUntil) {
-          const duration=Math.min(500,Math.max(180,c.dist/480*1000));
+          const duration=e.guardPursuitLength?e.guardPursuitLength/480*1000:Math.min(500,Math.max(180,c.dist/480*1000));
           phase(e,'guardRush',duration,now);e.dashEndAt=now+duration;e.bodyActionAt=now;
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:260,width:54,armAt:now,until:now+duration,damage:dmg(A,e,18,now),effect:'push',force:180,art:'gatekeeperCharge'});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.guardPursuitLength||260,width:54,armAt:now,until:e.dashEndAt,damage:dmg(A,e,18,now),effect:'push',force:180,art:'gatekeeperCharge'});
         }
         else {stop(e);return;}
       }
@@ -1055,7 +1069,7 @@ const AI={
         return;
       }
       if(e.phase==='recover'&&now>=e.phaseUntil){e.phase='hunt';e.nextSpecial=Math.max(e.nextSpecial||0,now+500);}
-      if (e.phase==='hunt') chase(e,c,.95);else stop(e);
+      if (e.phase==='hunt') chase(e,c,c.dist>=420?2:.95);else stop(e);
       return;
     }
     e.guard=false;e.guarding=false;e.speedScale=e.enraged?1.45:flagBoost?1.25:1;
@@ -1075,7 +1089,8 @@ const AI={
       }
       if(e.phase==='recover'&&now>=e.phaseUntil){e.phase='hunt';e.nextAttack=Math.max(e.nextAttack||0,now+300);}
       if(e.phase==='hunt'&&now>=(e.nextAttack||0)){
-        aimAt(e,c);const distance=Math.min(460,Math.max(200,c.dist+80)),to=A.bossDestination(e,e.x+e.aimX*distance,e.y+e.aimY*distance,e.r);
+        aimAt(e,c);e.targetId=String(c.p._id);
+        const distance=Math.max(200,c.dist+80),to=A.bossDestination(e,e.x+e.aimX*distance,e.y+e.aimY*distance,e.r);
         e.dashToX=to.x;e.dashToY=to.y;e.aimX=to.x-e.x;e.aimY=to.y-e.y;const aimLength=Math.hypot(e.aimX,e.aimY)||1;e.aimX/=aimLength;e.aimY/=aimLength;e.facing=Math.atan2(e.aimY,e.aimX);
         e.passThrough=false;e.nextAttack=now+3600;phase(e,'enrageDashWindup',650,now);
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:aimLength,width:58,armAt:now+650,until:now+650,damage:0,telegraph:true,arrow:true,art:'gatekeeperCharge'});
@@ -1532,6 +1547,14 @@ const AI={
     e.blade=e.blade||{r:70,dir:1,speed:T.spinSlow};
     if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
     if (!e.phaseUntil) phase(e,'slow',T.slowMs*rest,now);
+    const far=c.dist>=T.pursuitRange;
+    const canDash=now>=(e.saintDashReadyAt||0);
+    const scheduledDash=e.phase==='slow'&&e.pattern===3&&now>=e.phaseUntil;
+    const spinningToPursue=e.phase==='slow'||e.phase==='fast';
+    if(spinningToPursue&&far&&canDash&&!scheduledDash){
+      e.saintResumeSpin={phase:e.phase,left:Math.max(0,e.phaseUntil-now)};
+      startSaintDash(A,e,c,rest);
+    }
     if (e.phase==='dashWindup') {
       if (now>=e.phaseUntil) {
         e.saintDashHits=new Set();
@@ -1545,13 +1568,16 @@ const AI={
       }
     }
     if (e.phase==='dash') {
-      if (e.saintDashLeft<=0) phase(e,'recover',1000*rest,now);
+      if (e.saintDashLeft<=0) {
+        e.saintDashReadyAt=now+T.pursuitCooldown*rest;
+        phase(e,'recover',1000*rest,now);
+      }
       else {
         const step=Math.min(T.dashSpeed*c.dt,e.saintDashLeft),speed=c.dt>0?step/c.dt:0;
         e.vx=e.aimX*speed;e.vy=e.aimY*speed;
         e.saintDashLeft-=step;
       }
-    } else if (now>=e.phaseUntil) {
+    } else if (now>=e.phaseUntil&&(scheduledDash?canDash:!far||!spinningToPursue)) {
       if (e.phase==='slow') {
         e.pattern=((e.pattern||0)+1)%4;
         aimAt(e,c);e.targetId=String(c.p._id);
@@ -1581,10 +1607,7 @@ const AI={
           const waveTo=A.bossRing?A.bossRing.r+Math.hypot(e.x-A.bossRing.x,e.y-A.bossRing.y):560;
           A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-T.slamFan,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now),style:'saintSlam'});
         } else {
-          e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
-          e.saintDashLeft=c.dist+T.dashThrough;
-          phase(e,'dashWindup',T.dashWindup,now);
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.saintDashLeft,width:e.r*2,armAt:e.phaseUntil,until:e.phaseUntil,telegraph:true,arrow:true,rushPhase:'dashWindup'});
+          startSaintDash(A,e,c,rest);
         }
       }
       else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'reverseStrike',300,now);}
@@ -1611,10 +1634,14 @@ const AI={
         e.waveCast=null;e.bladeAway=true;phase(e,'recover',1900,now);
       }
       else if (e.phase==='slamWindup') phase(e,'recover',1100*rest,now);
-      else phase(e,'slow',T.slowMs*rest,now);
+      else {
+        const resume=e.saintResumeSpin;
+        phase(e,resume?.phase||'slow',resume?.left??T.slowMs*rest,now);
+        e.saintResumeSpin=null;e.targetId=null;
+      }
     }
     const spinning=['slow','fast','reverseStrike'].includes(e.phase);
-    const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1;
+    const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1&&!e.saintResumeSpin;
     const sword=saintSword(e.waveCast?e.waveCast.fans.length===2:enraged);
     const thrustAge=thrustRecover?now-(e.thrustStart??(e.phaseUntil-1100*rest)):Infinity;
     const thrustStriking=thrustRecover&&thrustAge<=230;
@@ -1646,7 +1673,9 @@ const AI={
     e.sword=e.bladeAway?null:{...sword,sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustStriking,
       ...(thrustRecover?{backRadius:sword.sw_r}:{}),...(thrustStriking?{damage:T.thrustDamage}:{})};
     e.passThrough=e.phase==='dash';
-    if (e.phase==='slow'||e.phase==='fast') keepRange(e,c,150,60,.55);else if (e.phase!=='dash') stop(e);
+    if (e.phase==='slow'||e.phase==='fast') {
+      if(far)chase(e,c,3.5);else keepRange(e,c,150,60,.55);
+    } else if (e.phase!=='dash') stop(e);
   },
   // 31 Forge cannon (BOSS2_FORGE_PLAN.md): anvil → spark fan → scrap shot in a
   // fixed order, each +1 heat. At three it vents steam forward, then cools
@@ -1669,7 +1698,10 @@ const AI={
     if (vh&&now>=vh.armAt&&now<=vh.until) vh.angle=e.ventFrom+e.ventSweep*Math.min(1,(now-vh.armAt)/Math.max(1,vh.until-vh.armAt));
     e.hugSince=c.dist<e.r+FORGE_HUG_RANGE?(e.hugSince||now):0;
     if (now<(e.staggerUntil||0)) {stop(e);return;}
-    if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
+    if (e.phase!=='hunt'&&now<e.phaseUntil) {
+      if(e.phase==='mortar'&&c.dist>FORGE_MORTAR_RANGE)chase(e,c,FORGE_FAR_SPEED);else stop(e);
+      return;
+    }
     if (e.phase==='vent') {phase(e,'cooled',FORGE_COOL_MS,now);e.heat=0;e.ventHazard=null;stop(e);return;}
     if (e.phase!=='hunt') {const wasCooled=e.phase==='cooled';e.phase='hunt';e.nextAttack=Math.max(e.nextAttack||0,now+(wasCooled?450:750));}
     // Distance answers: they never add heat and are not used while cooling.
@@ -1678,7 +1710,9 @@ const AI={
       A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:e.r+FORGE_HUG_RANGE,armAt:now+700,until:now+850,damage:dmg(A,e,22,now),effect:'push',force:650,blast:true,art:'forgeSlam'});
       phase(e,'erupt',1000,now);stop(e);return;
     }
-    if (c.dist>FORGE_MORTAR_RANGE&&now>=(e.mortarReady||0)&&now>=(e.nextAttack||0)) {
+    if (c.dist>FORGE_MORTAR_RANGE) {
+      chase(e,c,FORGE_FAR_SPEED);
+      if(now<(e.mortarReady||0))return;
       e.mortarReady=now+FORGE_MORTAR_COOLDOWN;aimAt(e,c);e.targetId=String(c.p._id);
       // Three shells: on the player, and two ahead of where they are running,
       // so fleeing in a straight line is punished while a turn still dodges.
@@ -1688,7 +1722,7 @@ const AI={
       const shells=[[c.p.x,c.p.y],[c.p.x+mx*lead*.9,c.p.y+my*lead*.9],[c.p.x+mx*lead*1.5,c.p.y+my*lead*1.5]]
         .map(([x,y])=>A.bossDestination(e,x,y,40));
       shells.forEach(({x,y},i)=>{const arm=now+900+i*200;A.addHazard(e,{kind:'circle',x,y,r:80,armAt:arm,until:arm+150,damage:dmg(A,e,16,now),blast:true,art:'forgeSlam'});});
-      phase(e,'mortar',1500,now);stop(e);return;
+      phase(e,'mortar',1500,now);return;
     }
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<560) {
       aimAt(e,c);e.targetId=String(c.p._id);
@@ -1731,11 +1765,7 @@ const AI={
         e.slagAt=now+700;phase(e,'windup',1000,now);
       }
     }
-    if (e.phase==='hunt') {
-      keepRange(e,c,200,80,.4);
-      // Far away the forge rolls forward (still slower than the player) so running only buys time.
-      if (c.dist>FORGE_MORTAR_RANGE) {e.vx*=FORGE_FAR_SPEED;e.vy*=FORGE_FAR_SPEED;}
-    } else stop(e);
+    if (e.phase==='hunt') keepRange(e,c,200,80,.4);else stop(e);
   },
   forgeTurret(A,e,c){
     stop(e);

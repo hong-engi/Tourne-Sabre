@@ -1,5 +1,7 @@
 const TAU=Math.PI*2;
 const DEG=Math.PI/180;
+const PURSUIT_RANGE=500;
+const PURSUIT_COOLDOWN=5000;
 
 function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,clamp}){
   function destination(A,e,x,y,r,from){return A.bossDestination(e,x,y,r,from);}
@@ -84,13 +86,18 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         e.invulnUntil=now+800;phase(e,'leapUp',800,now);stop(e);return;
       }
     }else e.hugSince=0;
-    if(now>=(e.nextAttack||0)&&c.dist<700){
-      e.pattern=((e.pattern||0)+1)%3;aimAt(e,c);e.targetId=String(c.p._id);
-      if(e.pattern===1){
+    const far=c.dist>=PURSUIT_RANGE;
+    const pursuit=far&&now>=(e.pursuitReadyAt||0);
+    if(far&&!pursuit){chase(e,c,2.5);return;}
+    if(pursuit||now>=(e.nextAttack||0)){
+      if(!pursuit)e.pattern=((e.pattern||0)+1)%3;
+      const pattern=pursuit?0:e.pattern;
+      aimAt(e,c);e.targetId=String(c.p._id);
+      if(pattern===1){
         e.windPattern=true;e.vortex=A.random()<.35;
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:enraged?340:280,armAt:now+750,until:now+750,telegraph:true,wind:true,art:'windWisp'});
         phase(e,'windup',750,now);
-      }else if(e.pattern===2){
+      }else if(pattern===2){
         e.windPattern=false;e.featherAt=now+650;e.featherAngle=e.facing;
         for(let i=-3;i<=3;i++){
           const a=e.facing+i*18*DEG;
@@ -98,8 +105,10 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         }
         phase(e,'windup',800,now);
       }else{
+        e.pursuitReadyAt=now+PURSUIT_COOLDOWN;
         e.windPattern=false;
-        const sx={x:e.x,y:e.y},ex=railDestination(A,e,c.p,920,480);
+        const sx={x:e.x,y:e.y};
+        const ex=pursuit?destination(A,e,c.p.x,c.p.y,e.r,sx):railDestination(A,e,c.p,920,480);
         e.glideStartX=sx.x;e.glideStartY=sx.y;e.glideEndX=ex.x;e.glideEndY=ex.y;
         const len=Math.hypot(ex.x-sx.x,ex.y-sx.y);e.aimX=(ex.x-sx.x)/(len||1);e.aimY=(ex.y-sx.y)/(len||1);e.gliding=true;
         const a=Math.atan2(ex.y-sx.y,ex.x-sx.x);
@@ -222,11 +231,16 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       if(enraged)dropRubble(A,e,destination(A,e,(e.x+c.p.x)/2,(e.y+c.p.y)/2,28),now);
       return;
     }
-    if(now<(e.nextAttack||0)||c.dist>=700){chase(e,c);return;}
-    e.pattern=((e.pattern??-1)+1)%3;
-    if(!cannons.length&&e.pattern===0)e.pattern=1;
+    const far=c.dist>=PURSUIT_RANGE;
+    const pursuit=far&&now>=(e.pursuitReadyAt||0);
+    if(!pursuit&&(far||now<(e.nextAttack||0))){chase(e,c,far?2.5:1);return;}
+    if(!pursuit){
+      e.pattern=((e.pattern??-1)+1)%3;
+      if(!cannons.length&&e.pattern===0)e.pattern=1;
+    }
+    const pattern=pursuit?2:e.pattern;
     e.targetId=String(c.p._id);aimAt(e,c);stop(e);
-    if(e.pattern===0){
+    if(pattern===0){
       e.directNext=!e.directNext;
       if(e.directNext){
         e.patternKind='bombard';
@@ -247,15 +261,17 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         }
         phase(e,'windup',900,now);
       }
-    }else if(e.pattern===1){
+    }else if(pattern===1){
       e.patternKind='drop';e.patternFireAt=now+750;
       e.dropPoints=[-1,1].map(side=>destination(A,e,c.p.x-c.ny*side*150,c.p.y+c.nx*side*150,28));
       for(const p of e.dropPoints)A.addHazard(e,{kind:'circle',...p,r:50,armAt:e.patternFireAt,until:e.patternFireAt+180,
         damage:dmg(A,e,14,now),blast:true});
       phase(e,'windup',750,now);
     }else if(c.dist>240){
+      e.pursuitReadyAt=now+PURSUIT_COOLDOWN;
       const wind=enraged&&!cannons.length?520:650;
-      e.patternKind='charge';e.chargeEnd=destination(A,e,e.x+c.nx*360,e.y+c.ny*360,e.r);
+      const distance=pursuit?c.dist:360;
+      e.patternKind='charge';e.chargeEnd=destination(A,e,e.x+c.nx*distance,e.y+c.ny*distance,e.r);
       const dx=e.chargeEnd.x-e.x,dy=e.chargeEnd.y-e.y;
       A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:64,
         armAt:now+wind,until:now+wind,telegraph:true,arrow:true});
@@ -274,8 +290,9 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     return destination(A,e,x,y,e.r,{x:e.x,y:e.y});
   }
 
-  function prepareRail(A,e,c,warning){
-    const {now}=c,end=railDestination(A,e,c.p,960,490);
+  function prepareRail(A,e,c,warning,pursuit=false){
+    const {now}=c;
+    const end=pursuit?destination(A,e,c.p.x,c.p.y,e.r,{x:e.x,y:e.y}):railDestination(A,e,c.p,960,490);
     const x=e.x,y=e.y,dx=end.x-x,dy=end.y-y,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
     e.rail={x,y,len,angle};e.runEndX=end.x;e.runEndY=end.y;e.running=true;e.passThrough=false;
     e.facing=angle;stop(e);
@@ -350,15 +367,20 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       if(now>=e.phaseUntil){e.phase='hunt';e.nextAttack=now+850;}
       return;
     }
-    if(now<(e.nextAttack||0)||c.dist>=720){
+    const far=c.dist>=PURSUIT_RANGE;
+    const pursuit=far&&now>=(e.pursuitReadyAt||0);
+    if(far&&!pursuit){chase(e,c,2.5);return;}
+    if(!pursuit&&now<(e.nextAttack||0)){
       const turn=(c.dist-305)/150,gain=clamp(turn,-1,1);
       const tangentX=c.nx*gain-c.ny*.8,tangentY=c.ny*gain+c.nx*.8;
       const len=Math.hypot(tangentX,tangentY)||1;
       turnToward(e,{...c,nx:tangentX/len,ny:tangentY/len},2.4);
       e.vx=Math.cos(e.facing)*c.base;e.vy=Math.sin(e.facing)*c.base;return;
     }
-    e.pattern=((e.pattern??-1)+1)%4;e.targetId=String(c.p._id);stop(e);
-    if(e.pattern===0){
+    if(!pursuit)e.pattern=((e.pattern??-1)+1)%4;
+    const pattern=pursuit?3:e.pattern;
+    e.targetId=String(c.p._id);stop(e);
+    if(pattern===0){
       e.body.map(id=>A.byId(id)).filter(Boolean).forEach((s,i)=>{
         const side=enraged?(i%2?1:-1):Math.sign(c.ny*Math.cos(s.facing)-c.nx*Math.sin(s.facing))||1;
         const angle=s.facing+side*Math.PI/2,showAt=now+i*100,armAt=showAt+550;
@@ -366,10 +388,10 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
           showAt,born:showAt,armAt,until:armAt+150,damage:dmg(A,e,18,now),blast:true,art:'burrowStrike'});
       });
       phase(e,'windup',1500,now);
-    }else if(e.pattern===1){
+    }else if(pattern===1){
       aimAt(e,c);e.glassShot=true;e.glassAngle=e.facing;
       warnGlass(A,e,e.glassAngle,now,now+650);phase(e,'windup',650,now);
-    }else if(e.pattern===2){
+    }else if(pattern===2){
       const px=c.p.intentVx??(c.p.vx||0)*30,py=c.p.intentVy??(c.p.vy||0)*30;
       const angle=Math.hypot(px,py)>20?Math.atan2(py,px):Math.atan2(c.ny,c.nx);
       const dx=Math.sin(angle)*95,dy=-Math.cos(angle)*95;
@@ -378,7 +400,10 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         A.addHazard(e,{kind:'circle',...p,r:90,angle:angle+side*Math.PI/4,armAt,until:armAt+150,damage:dmg(A,e,20,now),blast:true,order:i+1,fx:'centipedePlateImpact'});
       });
       phase(e,'windup',1200,now);
-    }else{e.secondRun=false;prepareRail(A,e,c,1100);}
+    }else{
+      e.pursuitReadyAt=now+PURSUIT_COOLDOWN;
+      e.secondRun=false;prepareRail(A,e,c,1100,pursuit);
+    }
   }
 
   function warnGlass(A,e,angle,showAt,armAt){
