@@ -388,6 +388,68 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .pause-memo-hint, .pause-memo-status { font: 12px system-ui, sans-serif; color: #a9bdb0; }
 .pause-memo-status { margin: 8px 0 0; }
 .pause-memo-overlay { z-index: 11; }
+.revive-dialog {
+  --revive-accent: #a5c9ee;
+  --revive-edge: #6388aa;
+  position: absolute;
+  inset: auto 0 max(20px, env(safe-area-inset-bottom));
+  width: min(830px, calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))));
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid var(--revive-edge);
+  border-top-width: 2px;
+  background: #101d2c;
+  box-shadow: inset 0 0 0 2px #25374a;
+  color: #f2f1e6;
+  font-family: var(--font-pixel);
+}
+.revive-dialog::backdrop { background: transparent; }
+.revive-dock { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; }
+.revive-dialog h2 { margin: 0; font-size: 24px; line-height: 1.25; text-shadow: 2px 2px #070e15; }
+.revive-actions { display: grid; grid-auto-flow: column; align-items: center; gap: 8px; }
+.revive-wallet { display: grid; gap: 2px; padding-right: 10px; border-right: 1px solid #4c6070; white-space: nowrap; color: #c2d2df; font-size: 11px; }
+.revive-wallet strong { color: #f3dc9e; font-size: 14px; }
+.revive-wallet svg, .revive-cost svg { vertical-align: -2px; width: 13px; height: 13px; }
+.revive-action {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--revive-edge);
+  background: #121e2b;
+  color: #ebf1f6;
+  font: bold 12px/1.3 var(--font-pixel);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.revive-action:hover:not(:disabled) { filter: brightness(1.18); }
+.revive-action:focus-visible { outline: 2px solid #e3efff; outline-offset: 2px; }
+.revive-action:disabled { opacity: .48; cursor: default; }
+.revive-primary { border-color: var(--revive-accent); background: var(--revive-accent); color: #101a24; box-shadow: inset 0 -3px #0003; }
+.revive-cost { display: inline-block; padding: 2px 4px; margin-left: 3px; background: #17242c; color: #fff0c2; }
+.revive-dialog-invite {
+  --revive-accent: #f2cb80;
+  --revive-edge: #8a805b;
+  inset: 0;
+  width: min(415px, 100% - 24px);
+  margin: auto;
+  background: #182322;
+  box-shadow: inset 0 0 0 2px #364039, 0 10px 36px #0009;
+}
+.revive-dialog-invite::backdrop { background: #0008; }
+.revive-review { display: grid; justify-items: center; gap: 12px; padding: 22px; text-align: center; }
+.revive-review p { margin: 0; color: #e0e5dc; font-size: 12px; line-height: 1.6; }
+.revive-review strong { color: #ffe2a2; }
+.revive-review .revive-actions { width: 100%; grid-template-columns: 1fr 1.2fr; margin-top: 4px; }
+.revive-review .revive-action:not(.revive-primary) { background: #151e1d; }
+.revive-reward { display: flex; align-items: center; gap: 8px; padding: 4px 9px; border: 1px solid #a38449; background: #2f2719; color: #ffe2a2; font-size: 22px; font-weight: bold; }
+.revive-reward svg { width: 22px; height: 22px; }
+@media (max-width: 540px) {
+  .revive-dock { grid-template-columns: 1fr; padding: 9px 10px; gap: 8px; }
+  .revive-dock h2 { font-size: 18px; }
+  .revive-dock .revive-actions { grid-template-columns: auto 1fr 1.15fr; }
+  .revive-dock .revive-action { padding-inline: 5px; }
+  .revive-dock .revive-wallet { padding-right: 6px; }
+}
 .pause-memo-shot { display: flex; gap: 8px; align-items: center; margin-top: 10px; font: 12px system-ui, sans-serif; color: #a9bdb0; }
 .pause-memo-shot img { width: 96px; height: auto; border: 1px solid #ffffff33; border-radius: 3px; }
 

@@ -35,7 +35,7 @@ function makeCoins() {
   return coins;
 }
 
-function CoinIcon({className}) {
+export function CoinIcon({className}) {
   return <svg className={className} viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
     <path fill="#7a4a12" d="M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z"/>
     <path fill="#f5c542" d="M2 1h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/>

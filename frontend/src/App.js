@@ -77,7 +77,7 @@ function loadControlMode() {
   try { const v = window.localStorage.getItem(CONTROL_KEY); return v === 'touch' || v === 'keyboard' ? v : null; } catch (e) { return null; }
 }
 
-function getHudDerived(hud) {
+function getHudDerived(hud, active, dpsPractice) {
   const level = hud ? hud.lv : 1;
   const pending = hud && (!hud.dps || hud.dps.phase === 'draft') ? Math.max(0, offerCount(level, hud.bonusAugments || 0) - (hud.augments || []).length) : 0;
   const xpFloor = xpForLevel(level);
@@ -86,7 +86,16 @@ function getHudDerived(hud) {
   const manualPaused = !!(hud && hud.manualPaused);
   const augmentOpen = !!(hud && hud.augmentMenuOpen);
   const paused = manualPaused || (augmentOpen && !hud.augmentLive);
-  return {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen};
+  const reviveScene = active && !dpsPractice && !!hud?.revivePrompt;
+  const showCombatHud = active && hud && !reviveScene;
+  return {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen, reviveScene, showCombatHud};
+}
+
+function getBattleControls(hud, paused, pauseMenuOpen, augmentOpen, memo, tutorialComplete) {
+  const dpsReady = hud?.dps?.phase === 'ready' || hud?.dps?.phase === 'exhausted';
+  const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun || tutorialComplete;
+  const menuBlocked = pauseMenuOpen || !!hud?.revivePrompt || !!memo || tutorialComplete || dpsReady;
+  return {dpsReady, controlsPaused, menuBlocked, pauseDisabled: menuBlocked || augmentOpen};
 }
 
 function DpsLobby({result, connected, transportError, onJoin}) {
@@ -163,7 +172,14 @@ export default function App({dpsPractice = false}) {
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const closeReview = useCallback(() => setReviewOpen(false), []);
+  const [reviveChoice, setReviveChoice] = useState(null);
+  const closeReview = useCallback(() => {
+    setReviewOpen(false);
+    setReviveChoice(null);
+    // Keep the fallen run paused until the player dismisses the review or completes it.
+    if (reviveChoice === 'revive') reviveRun();
+    else if (reviveChoice === 'end') declineRevive();
+  }, [reviveChoice]);
   const [memo, setMemo] = useState(null);
   const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
@@ -222,7 +238,7 @@ export default function App({dpsPractice = false}) {
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
   myref.current.saveBest = (difficulty, xp, runId) => account.saveBest(myref.current.recordAccountId, difficulty, xp, runId);
-  const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen} = getHudDerived(hud);
+  const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen, reviveScene, showCombatHud} = getHudDerived(hud, active, dpsPractice);
   // Augments granted by another augment (hud.lastAugmentGrant): reveal them once; a grant older than the first sync is ignored.
   const [grantSeen, setGrantSeen] = useState(undefined);
   const grantAt = hud?.lastAugmentGrant?.at;
@@ -238,10 +254,7 @@ export default function App({dpsPractice = false}) {
   }, [grantShown, hud?.manualPaused, hud?.augmentMenuOpen]);
   const tutorialStep = active && runTutorial ? getTutorialStep(hud) : null;
   const tutorialComplete = tutorialStep === 'complete';
-  const dpsReady = hud?.dps?.phase === 'ready' || hud?.dps?.phase === 'exhausted';
-  const controlsPaused = paused || pauseMenuOpen || !!memo?.pausesRun || tutorialComplete;
-  const menuBlocked = pauseMenuOpen || !!hud?.revivePrompt || !!memo || tutorialComplete || dpsReady;
-  const pauseDisabled = menuBlocked || augmentOpen;
+  const {dpsReady, controlsPaused, menuBlocked, pauseDisabled} = getBattleControls(hud, paused, pauseMenuOpen, augmentOpen, memo, tutorialComplete);
   const highlightCooldown = useTutorialCooldown(hud, tutorialStep, controlsPaused, augmentOpen);
 
   const openMemo = useCallback((listen, fromPause = false) => {
@@ -440,7 +453,7 @@ export default function App({dpsPractice = false}) {
 
     {active && transportError && <p className="transport-error" role="alert">로컬 게임 연결 오류: {transportError}</p>}
 
-    {active && hud && <div className="hud-menu-buttons">
+    {showCombatHud && <div className="hud-menu-buttons">
       <button type="button" className="hud-pause-btn" onClick={openPauseMenu} disabled={pauseDisabled}
         aria-label="일시정지" title="일시정지 (Esc)">
         <span className="hud-pause-icon" aria-hidden="true"/>
@@ -451,15 +464,15 @@ export default function App({dpsPractice = false}) {
       <DpsHud run={hud.dps}/>
     </div>}
 
-    {active && hud && <div className="mode-hud">
+    {showCombatHud && <div className="mode-hud">
       <Minimap touch={touchMode}/>
       {DIFFICULTY_LABELS[hud.difficulty] && !hud.dps && !hud.tutorialRun &&
         <span className="mode-badge" data-difficulty={hud.difficulty}>{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
       {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
     </div>}
 
-    {active && hud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill} highlightCooldown={highlightCooldown}/>}
-    {active && hud && <div className="combat-hud">
+    {showCombatHud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill} highlightCooldown={highlightCooldown}/>}
+    {showCombatHud && <div className="combat-hud">
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill} highlightCooldown={highlightCooldown}/>}
       <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
@@ -467,11 +480,11 @@ export default function App({dpsPractice = false}) {
         <CombatVitals hud={hud} level={level} xpFloor={xpFloor} xpNext={xpNext} xpProgress={xpProgress} recordNotice={recordNotice}/>
       </section>
     </div>}
-    {grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
-    {active && hud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}
+    {!reviveScene && grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
+    {showCombatHud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}
       tutorialGuide={tutorialInPicker ? tutorial : null} onCancelDraft={dpsPractice?quitGame:undefined}/>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} busy={tutorialBusy} error={tutorialError}/>}
-    {active && hud && pauseMenuOpen && (
+    {showCombatHud && pauseMenuOpen && (
       <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED&&!dpsPractice?openPauseMemo:undefined} memoOpen={!!memo}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}>
@@ -481,10 +494,10 @@ export default function App({dpsPractice = false}) {
         {DEBUG_CONSOLE_ENABLED && !dpsPractice && <DebugConsole/>}
       </PauseMenu>
     )}
-    {active && hud?.revivePrompt && !dpsPractice && !reviewOpen && <RevivePrompt cost={hud.revivePrompt.cost}
-      busy={hud.reviveBusy} onRevive={reviveRun} onDecline={declineRevive} onReview={() => setReviewOpen(true)}/>}
+    {reviveScene && !reviewOpen && <RevivePrompt cost={hud.revivePrompt.cost} busy={hud.reviveBusy}
+      reviewInvite={!!reviveChoice} onChoose={setReviveChoice} onSkip={closeReview} onReview={() => setReviewOpen(true)}/>}
     {reviewOpen && <ReviewModal nickname={nickname} lastRun={active ? hud : lastRun} onClose={closeReview}/>}
-    {FEEDBACK_ENABLED && active && hud && memo && (
+    {FEEDBACK_ENABLED && showCombatHud && memo && (
       <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
   </main>;

@@ -345,8 +345,10 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       const cost = reviveCost(fallen);
       const eligible = !fallen.dps && !fallen.tutorial && !fallen.reviveDeclined && fallen.mode !== 'pvp';
       if (!eligible || getCoins() < cost) { endRun(fallen, time); return; }
-      fallen.revivePrompt = {cost};
+      fallen.revivePrompt = {cost, shownAt: time};
       fallen.manualPaused = true;
+      input.clear();
+      clearJoystick();
       setSkillPause(fallen, true, time);
       map.requestSync();
       map.sync(fallen, time);
@@ -368,7 +370,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       canvas.height = Math.round(size.height * size.dpr);
     };
     const requestResize = () => { resizePending = true; };
-    const input = bindGameInput(window, () => !!player && !player.augmentPaused, activateSkill);
+    const input = bindGameInput(window, () => !!player && !player.revivePrompt && !player.augmentPaused, activateSkill);
     window.addEventListener('blur', clearJoystick);
     const resetFrameTracking = () => resetFrameWindow();
     document.addEventListener('visibilitychange', resetFrameTracking);
@@ -486,7 +488,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         const progress = Math.max(0, Math.min(1, (elapsed - DEATH_HOLD_MS) / DEATH_FADE_MS));
         const eased = progress * progress * (3 - 2 * progress);
         const zoomScale = reducedMotion.matches ? 1 : 1 - .22 * eased;
-        draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: deathScene.quit ? undefined : elapsed, zoomScale});
+        const reviveElapsed = deathScene.fallen.reviveDeclined ? elapsed + 400 : undefined;
+        draw(ctx, deathScene.fallen, size, time, reducedMotion.matches, {deathElapsed: deathScene.quit ? undefined : elapsed, reviveElapsed, zoomScale});
         canvas.style.opacity = String(1 - eased);
         if (elapsed >= DEATH_HOLD_MS && deathScene.resultReady && !deathScene.resultShown) {
           deathScene.resultShown = true;
@@ -498,7 +501,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           resetEffects();
         }
       } else if (canvas.style.opacity !== '0') {
-        draw(ctx, player, size, time, reducedMotion.matches);
+        const reviveElapsed = player?.revivePrompt ? time - player.revivePrompt.shownAt : undefined;
+        draw(ctx, player, size, time, reducedMotion.matches, {reviveElapsed});
         if (player) lastBattleDrawAt = time;
       }
     };

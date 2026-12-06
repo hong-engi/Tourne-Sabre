@@ -4310,10 +4310,10 @@ function showShieldBreak(id,stamp,pos,r,serverNow,time){
   seenShieldBreaks.set(id,stamp);
   addEffect('shieldBreak',{x:pos.x,y:pos.y,r},'',time);
 }
-function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced) {
+function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced, holdPose = false) {
   const progress = Math.min(1, elapsed / 400);
   const fallReady = knightArtReady('knightFall');
-  if (!fallReady && progress === 1) return;
+  if (!fallReady && progress === 1 && !holdPose) return;
   const height = player.r * 2 + 12;
   const width = height * .75;
   const facing = knightFacing.get(player.skills || player) || 'down';
@@ -4327,7 +4327,7 @@ function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced) {
   ctx.translate(x, y);
   ctx.save();
   if (body.flip) ctx.scale(-1, 1);
-  if (!fallReady) ctx.globalAlpha = 1 - progress;
+  if (!fallReady && !holdPose) ctx.globalAlpha = 1 - progress;
   sprite(ctx, body.key, -width / 2, -height / 2, width, height, body.frame, body.frames);
   ctx.restore();
   if (!reduced && progress < 1) {
@@ -4340,6 +4340,29 @@ function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced) {
       ctx.fillRect(Math.round(Math.cos(angle) * distance), Math.round(Math.sin(angle) * distance - 12 * progress), side, side);
     }
   }
+  ctx.restore();
+}
+
+function drawReviveIris(ctx, player, size, time, elapsed, reduced, zoom) {
+  const {width, height} = size;
+  const x = width / 2;
+  const y = height * .44;
+  const endRadius = (player.r * 2 + 56) * zoom;
+  const progress = reduced ? 1 : Math.min(1, elapsed / 320);
+  const radius = endRadius + (Math.hypot(x, height - y) - endRadius) * (1 - progress) ** 3;
+
+  ctx.save();
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, width, height);
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.clip();
+  ctx.translate(x, y);
+  ctx.scale(zoom, zoom);
+  const diameter = Math.ceil(radius / zoom) * 2;
+  ctx.translate(-diameter / 2, -diameter / 2);
+  floor(ctx, diameter, diameter, player.pos, time, true, map.threat?.roster?.theme);
+  drawPlayerDeath(ctx, player, diameter / 2, diameter / 2, time, elapsed, reduced, true);
   ctx.restore();
 }
 
@@ -4586,15 +4609,19 @@ export function arenaZoom(size) {
 
 // Draw directly at the device resolution configured by Canvas. Text, effects,
 // camera motion and blade transforms are never downsampled with the assets.
-export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomScale = 1} = {}) {
+export default function draw(ctx, me, size, time, reduced, {deathElapsed, reviveElapsed, zoomScale = 1} = {}) {
   if (!size.width || !size.height) return;
+  const zoom = arenaZoom(size) * zoomScale;
+  if (me && reviveElapsed !== undefined) {
+    drawReviveIris(ctx, me, size, time, reviveElapsed, reduced, zoom);
+    return;
+  }
   renderPlayers=map.playerMotion.sample(time);renderEnemies=map.enemyMotion.sample(time);
   const activeBoss=me&&deathElapsed===undefined&&renderEnemies.find(e=>e.tier==='boss'&&e.hp>0);
   if(activeBoss){
     const id=bossEncounterId(activeBoss);
     if(bossIntro?.id!==id)bossIntro={id,at:time,name:ENEMY_NAMES[activeBoss.type]||activeBoss.type};
   }
-  const zoom = arenaZoom(size) * zoomScale;
   const world = zoom === 1 ? size : {width: size.width / zoom, height: size.height / zoom, dpr: size.dpr};
   if(me && deathElapsed === undefined){
     // Interpolation may otherwise visually merge bodies even when the server's
