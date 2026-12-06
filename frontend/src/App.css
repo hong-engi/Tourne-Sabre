@@ -437,7 +437,17 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 }
 .lobby-columns-open > .lobby-card { min-height: 330px; }
 .lobby-dock .account-panel { cursor: default; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.lobby-dock .account-panel:has(.account-sign-in-trigger) { padding: 0; }
+.lobby-dock .account-sign-in-trigger { width: 100%; flex: 1; white-space: normal; }
 .account-panel .mode-switch-btn { padding-inline: 4px; max-width: 100%; font: inherit; }
+.account-sign-in-dialog {
+  width: min(280px, calc(100% - 32px)); padding: 16px; box-sizing: border-box;
+  border: 2px solid #5f8a72; border-top-color: #b7d993; box-shadow: 6px 6px 0 #07101899;
+  background: #101d23; color: #e2eee0; font: 12px/1.75 var(--font-pixel);
+}
+.account-sign-in-dialog[open] { display: grid; justify-items: center; gap: 12px; }
+.account-sign-in-dialog::backdrop { background: #050a0ecc; }
+.account-sign-in-dialog h2 { margin: 0; font-size: 16px; }
 .scoreboard-drawer {
   grid-area: 1 / 2 / 3; position: relative; flex: none; width: 0; margin: -3px 0 -9px 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s linear 260ms;

@@ -173,7 +173,7 @@ function loadGoogle() {
 
 function GoogleSignIn({clientId, nonce, onSignIn}) {
   const button = useRef(null);
-  const [error, setError] = useState(false);
+  const [status, setStatus] = useState('loading');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const target = button.current;
@@ -183,22 +183,50 @@ function GoogleSignIn({clientId, nonce, onSignIn}) {
       google.initialize({client_id: clientId, nonce, callback: ({credential}) => {
         if (credential) onSignIn(credential);
       }});
-      google.renderButton(target, {type: 'icon', theme: 'filled_black', size: 'medium', locale: 'ko'});
+      google.renderButton(target, {type: 'standard', theme: 'filled_black', size: 'medium', locale: 'ko'});
+      setStatus('ready');
     }).catch(() => {
-      if (!cancelled) setError(true);
+      if (!cancelled) setStatus('error');
     });
     return () => { cancelled = true; target.replaceChildren(); };
   }, [attempt, clientId, nonce, onSignIn]);
   return <>
-    <div ref={button} hidden={error}/>
-    {!error && <span>Google 로그인</span>}
-    {error && <>
+    <div ref={button} hidden={status === 'error'}/>
+    {status === 'loading' && <span role="status">Google 로그인 버튼을 불러오는 중…</span>}
+    {status === 'error' && <>
       <span role="status">Google 로그인 버튼을 불러올 수 없습니다.</span>
       <button type="button" className="mode-switch-btn" onClick={() => {
-        setError(false);
+        setStatus('loading');
         setAttempt(value => value + 1);
       }}>다시 시도</button>
     </>}
+  </>;
+}
+
+function GoogleSignInMenu({clientId, nonce, onSignIn}) {
+  const dialog = useRef(null);
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" className="lobby-dock-button account-sign-in-trigger" aria-haspopup="dialog"
+      onClick={() => {
+        dialog.current.showModal();
+        setOpen(true);
+      }}>
+      <svg viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+        <path fill="#EA4335" d="M2 0h4v1h1v1H3v1H1V1h1z"/>
+        <path fill="#FBBC05" d="M1 2h1v4H1V5H0V3h1z"/>
+        <path fill="#34A853" d="M2 5h1v1h3v2H2V7H1V6h1z"/>
+        <path fill="#4285F4" d="M4 3h4v3H7v1H6V6h1V5H4z"/>
+      </svg>
+      <span>Google 로그인</span>
+    </button>
+    <dialog ref={dialog} className="account-sign-in-dialog" aria-labelledby="account-sign-in-title"
+      onClose={() => setOpen(false)}
+      onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}>
+      <h2 id="account-sign-in-title">Google 로그인</h2>
+      {open && <GoogleSignIn clientId={clientId} nonce={nonce} onSignIn={onSignIn}/>}
+      <form method="dialog"><button type="submit" className="mode-switch-btn">닫기</button></form>
+    </dialog>
   </>;
 }
 
@@ -210,7 +238,7 @@ export default function AccountPanel({account}) {
     {id ? <>
       <span>Google 연결됨</span>
       <button type="button" className="mode-switch-btn" disabled={busy} onClick={signOut}>로그아웃</button>
-    </> : !busy && config?.nonce && <GoogleSignIn clientId={config.clientId} nonce={config.nonce} onSignIn={signIn}/>}
+    </> : !busy && config?.nonce && <GoogleSignInMenu clientId={config.clientId} nonce={config.nonce} onSignIn={signIn}/>}
     {busy && <span role="status">계정 확인 중…</span>}
     {error && <span role="status">{error}</span>}
     {syncError && <span role="status">기록 동기화 대기 중</span>}
