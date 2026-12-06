@@ -5,8 +5,8 @@ import {API_ORIGIN} from './apiConfig';
 // Lobby scoreboard: best runs per board, served by GET /scores.
 // Score = XP at the end of the run (the number on the Reign Ended screen).
 export const BOARDS = [
-  {id: 'pve', label: 'PvE', title: 'PvE 솔로 (일반)'},
-  {id: 'easy', label: '쫄보', title: 'PvE 솔로 · 쫄보 모드 (경험치 1.3배라 따로 집계)'},
+  {id: 'pve', label: '일반', title: 'PvE 솔로 · 일반 모드'},
+  {id: 'hard', label: '하드', title: 'PvE 솔로 · 하드 모드'},
 ];
 const LIMIT = 10;
 
@@ -56,7 +56,7 @@ export default function Scoreboard({id, highlightId, refreshKey}) {
       <h2><PixelLeaderboard/><span>Hall of Blades</span></h2>
       <div className="scoreboard-tabs" role="tablist" aria-label="기록 종류">
         {BOARDS.map(b => <button key={b.id} type="button" role="tab" title={b.title}
-          aria-selected={board === b.id} className={`scoreboard-tab${board === b.id ? ' scoreboard-tab-on' : ''}${b.id === 'easy' ? ' scoreboard-tab-easy' : ''}`}
+          aria-selected={board === b.id} className={`scoreboard-tab${board === b.id ? ' scoreboard-tab-on' : ''}${b.id === 'hard' ? ' scoreboard-tab-hard' : ''}`}
           onClick={() => setBoard(b.id)}>{b.label}</button>)}
       </div>
     </header>

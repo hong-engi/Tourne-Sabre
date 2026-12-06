@@ -66,7 +66,7 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
         const record = existing || playerdb.addSync(payload);
         socket.data.pid = record._id;
         if (!existing) {
-          runtime.createPveArena(record._id, record.easy);
+          runtime.createPveArena(record._id, record.hard);
           if (dps) {
             if (repeat) {
               const build = structuredClone(previousDpsBuild);

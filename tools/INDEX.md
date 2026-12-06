@@ -8,7 +8,7 @@
 | [../scripts/codex-usage.js](../scripts/codex-usage.js) | 155 | Codex 로컬 토큰 기록을 이 저장소와 원래 사용자 턴별로 합산 | `parseDate` `isProjectDirectory` `summarize` `collect` `groupBy` `printRow` `main` |
 | [../scripts/deploy.js](../scripts/deploy.js) | 206 | release 브랜치 배포 전 점검·푸시·배포 사이트 확인 | `fail` `run` `out` `freePort` `fetchText` `mainChunk` `checkLobby` `assembleImage` `startImage` `check` `verify` |
 | [../scripts/dev.sh](../scripts/dev.sh) | 22 | 백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행 |  |
-| [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 130 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
+| [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 131 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
 | [../scripts/run-logged.js](../scripts/run-logged.js) | 70 | 프런트 빌드·Git 푸시의 원본 로그 저장과 결과 요약 | `buildFrontend` `runLogged` `readLog` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |
 | [codeindex/descriptions.json](codeindex/descriptions.json) | 165 | 코드 맵의 파일별 한 줄 설명 원본 |  |
@@ -29,7 +29,7 @@
 | [stats/clientLoader.js](stats/clientLoader.js) | 15 | Node에서 frontend/src ES 모듈(skills.js 등)을 Babel로 변환해 require |  |
 | [stats/dummy-dps.js](stats/dummy-dps.js) | 60 | 구형 PvE 더미 DPS 비교(고정 2스킬+1주문, poses 없음; kit-dps.js로 대체) | `measure` |
 | [stats/kit-dps.js](stats/kit-dps.js) | 217 | 실제 클라이언트 스킬 엔진으로 PvE 빌드(획득 카드 포함 4스킬+2주문)의 서버 더미 DPS 측정 | `measure` `kitOf` `buildRun` |
-| [stats/report.js](stats/report.js) | 168 | 플레이어 통계 리포트 출력 CLI(runs 컬렉션·로그) | `loadUri` `loadRuns` `report` |
+| [stats/report.js](stats/report.js) | 169 | 플레이어 통계 리포트 출력 CLI(runs 컬렉션·로그) | `loadUri` `loadRuns` `report` |
 | [synergy-sim/report.js](synergy-sim/report.js) | 17 | 시너지 모의 추첨 결과를 현재 필요 개수 기준 보스별 도달률·50% 지점으로 요약 |  |
 | [synergy-sim/run.js](synergy-sim/run.js) | 345 | 시너지 모의 추첨: 보스 진입 16/25/35개 시점 시너지 보유 장수 분포(pick·target35 모드, out/*.jsonl) | `patch` `cached` `cardWeight` `pickRegular` `fastDraw` `fastLearn` `find` `replace` `createRules` `initialize` `pick` `kit` … |
 

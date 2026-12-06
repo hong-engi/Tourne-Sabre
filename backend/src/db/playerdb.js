@@ -20,17 +20,16 @@ function tutorialPickCount(augments) {
 
 function createRecord(player) {
   const id = String(player.id ?? player._id);
-  const easy = player.easy === true;
+  const hard = player.hard === true;
   const restoring = player.rejoin === true;
   const augments = restoring && Array.isArray(player.augments) ? [...player.augments] : [];
   const loadout = restoring
     ? rules.learnedSkills(player.loadout, augments)
     : [];
   const spells = restoring ? rules.validSpells(player.spells) : [];
-  // 쫄보 모드: the server sets max HP itself instead of trusting the client.
-  const hpmax = easy
-    ? rules.stats(Math.max(1, Number(player.lv) || 1), augments, true).hpmax
-    : Number(player.hpmax) || 100;
+  const hpmax = hard
+    ? Number(player.hpmax) || rules.PLAYER_BASE.hp
+    : rules.stats(Math.max(1, Number(player.lv) || 1), augments).hpmax;
   return {
     _id: id,
     name: player.name || '',
@@ -54,7 +53,7 @@ function createRecord(player) {
     intentVy: 0,
     attackMultiplier: Number(player.attackMultiplier) || 1,
     augments,
-    easy,
+    hard,
     tutorial: player.tutorial === true,
     tutorialPhase: player.tutorial === true && TUTORIAL_PHASES.has(player.tutorialPhase) ? player.tutorialPhase : undefined,
     tutorialFinished: restoring && player.tutorialFinished === true,
@@ -80,7 +79,7 @@ function createRecord(player) {
     choosingAugment: false,
     mode: 'pve',
     skillState: {},
-    hp: Number.isFinite(Number(player.hp)) ? (easy ? Math.min(Number(player.hp), hpmax) : Number(player.hp)) : hpmax,
+    hp: Number.isFinite(Number(player.hp)) ? (hard ? Number(player.hp) : Math.min(Number(player.hp), hpmax)) : hpmax,
     hpmax,
     xp: Math.max(0, Number(player.xp) || 0),
     lv: Math.max(1, Number(player.lv) || 1),

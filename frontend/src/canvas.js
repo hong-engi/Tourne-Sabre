@@ -8,7 +8,7 @@ import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {reloadIfUpdated} from './updates';
 import augmentProgress from './augmentProgress';
-const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,easyOn,xpForLevel}=require('./gameRules');
+const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,xpForLevel}=require('./gameRules');
 const DEATH_HOLD_MS = 600;
 const DEATH_FADE_MS = 650;
 
@@ -43,19 +43,19 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.x = Number.isFinite(x) ? x : 0;
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
-const makePlayer = async (name, easy=false, tutorial=false, dps=null, dpsDraft='manual') => {
+const makePlayer = async (name, hard=false, tutorial=false, dps=null, dpsDraft='manual') => {
   const next = new Player(name);
   next.loadout = [];
   next.spells = [];
   next.skills = createSkills();
-  next.easy = !!easy;
+  next.hard = !!hard;
   next.tutorial = tutorial;
   next.tutorialDeaths = 0;
   if (tutorial) {
     next.tutorialPhase = 'greeting';
     next.tutorialConfirm = {text: null, nextPhase: 'about'};
   }
-  next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
+  next.hpmax = next.hp = rulesStats(1, [], next.hard).hpmax;
   next.augmentMenuOpen=!!dps;
   next.manualPaused=false;
   await map.addPlayer(next,dps,dpsDraft);
@@ -132,7 +132,7 @@ export async function finishTutorial(restart){
   const current=player;
   if(!current?.tutorialComplete)return;
   if(restart){
-    await makePlayer(current.name,current.easy);
+    await makePlayer(current.name,current.hard);
     await map.kill(current,'quit');
   }else{
     await map.finishTutorial(current);
@@ -251,7 +251,6 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     let slowFrameCount = 0;
     let slowFrameWindows = 0;
     let slowFrames = false;
-    let activePlayMs = 0;
     const resetFrameWindow = () => {
       previousActiveFrame = undefined;
       frameWindowStartedAt = undefined;
@@ -275,9 +274,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           xp: fallen.xp,
           survivalSeconds: Math.max(0, Math.floor((time - runStartedAt) / 1000)),
           quit,
-          playSeconds: Math.floor(activePlayMs / 1000),
           slowFrames: slowFrames && !lowSpecRef.current,
-          easy: !!fallen.easy,
           dps: fallen.dps,
         },
       };
@@ -330,7 +327,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
         manualPaused: !!player.manualPaused,
         augmentOffer: player.augmentOffer || null, lastAugmentGrant: player.lastAugmentGrant || null, spells: player.spells, threat: map.threat,
-        easy: !!player.easy,
+        hard: player.hard,
         dps: player.dps,
         tutorialCast: player.tutorialCast?.step,
         tutorialCarouselCasts: player.tutorialCarouselCasts || 0,
@@ -359,7 +356,6 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       previousTime=time;
       if (player !== trackedPlayer) {
         trackedPlayer = player;
-        activePlayMs = 0;
         slowFrames = false;
         resetFrameWindow();
       }
@@ -368,7 +364,6 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       } else {
         if (previousActiveFrame !== undefined) {
           const frameGap = time - previousActiveFrame;
-          activePlayMs += Math.max(0, frameGap);
           if (!lowSpecRef.current && !slowFrames) {
             if (frameWindowStartedAt === undefined) frameWindowStartedAt = previousActiveFrame;
             frameWindowCount++;

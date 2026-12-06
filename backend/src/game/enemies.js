@@ -1,4 +1,4 @@
-const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,EASY_MODE,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
+const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,NORMAL_PVE,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
@@ -416,8 +416,8 @@ class EnemyArena {
   constructor(random = Math.random, options = {}) {
     this.random = random;
     this.mode = options.mode === 'pvp' ? 'pvp' : 'pve';
-    // 쫄보 모드 runs are solo PvE arenas, so their enemies spawn with less HP.
-    this.enemyHpScale = this.mode === 'pve' && options.easy ? EASY_MODE.enemyHp : 1;
+    // Live PvE runs choose a difficulty; Lab and simulation arenas use base enemy HP.
+    this.enemyHpScale = this.mode === 'pve' && options.hard === false ? NORMAL_PVE.enemyHp : 1;
     this.nearbyRadius = options.nearbyRadius || 1200;
     this.threatLevel = 1;
     this.pveThreatOffset = 0;

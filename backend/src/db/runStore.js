@@ -9,7 +9,9 @@
 // danger, spells cast, kills by threat ...) for later analysis.
 const mongoose = require('mongoose');
 
-const BOARDS = ['pve', 'easy', 'pvp'];
+// Historical 'pve' rows used the balance now offered in Hard mode.
+const BOARD_STORAGE = { pve: 'normal', hard: 'pve', pvp: 'pvp' };
+const BOARDS = Object.keys(BOARD_STORAGE);
 const MEMORY_CAP = 5000;
 const NAME_MAX = 16;
 
@@ -17,9 +19,9 @@ const runSchema = new mongoose.Schema({
   v: { type: Number, default: 1 },          // document version
   playerId: String,
   name: String,
-  board: { type: String, enum: BOARDS },    // pve | easy (쫄보, PvE) | pvp
+  board: { type: String, enum: [...Object.values(BOARD_STORAGE), 'easy'] },
   mode: String,                             // mode the run started in
-  easy: Boolean,                            // 쫄보 모드 checked in the lobby
+  hard: Boolean,
   visitedPvp: Boolean,                      // a PvE run that moved to PvP at some point
   score: Number,                            // = xp
   xp: Number,
@@ -49,10 +51,10 @@ const cleanName = name => String(name || '').replace(/\s+/g, ' ').trim().slice(0
 function fromSummary(s) {
   if (!s) return null;
   const mode = s.mode === 'pvp' ? 'pvp' : 'pve';
-  const easy = !!s.easy;
-  const board = mode === 'pvp' ? 'pvp' : easy ? 'easy' : 'pve';
+  const hard = mode === 'pve' && !!s.hard;
+  const board = BOARD_STORAGE[mode === 'pvp' ? 'pvp' : hard ? 'hard' : 'pve'];
   const {
-    id, name, mode: _m, easy: _e, visitedPvp, finalXp, finalLv, peakThreat, durationSec, kills, bosses,
+    id, name, mode: _m, hard: _h, visitedPvp, finalXp, finalLv, peakThreat, durationSec, kills, bosses,
     died, reason, augments, loadout, spells, startedAt, endedAt, ...stats
   } = s;
   return {
@@ -61,7 +63,7 @@ function fromSummary(s) {
     name: cleanName(name),
     board,
     mode,
-    easy,
+    hard,
     visitedPvp: !!visitedPvp,
     score: Math.round(num(finalXp)),
     xp: Math.round(num(finalXp)),
@@ -87,8 +89,7 @@ function publicRow(r) {
     id: r._id ? String(r._id) : undefined,
     playerId: r.playerId,
     name: r.name,
-    board: r.board,
-    easy: !!r.easy,
+    board: r.board === 'pve' ? 'hard' : r.board === 'normal' ? 'pve' : r.board,
     visitedPvp: !!r.visitedPvp,
     score: r.score,
     lv: r.lv,
@@ -172,7 +173,7 @@ class RunStore {
   }
 
   async top(board = 'pve', limit = 10) {
-    const b = BOARDS.includes(board) ? board : 'pve';
+    const b = BOARD_STORAGE[BOARDS.includes(board) ? board : 'pve'];
     const n = Math.max(1, Math.min(50, Math.floor(num(limit)) || 10));
     if (this.usingMongo) {
       try {
@@ -204,4 +205,4 @@ class RunStore {
 }
 
 const runStore = new RunStore();
-module.exports = { RunStore, runStore, fromSummary, publicRow, BOARDS };
+module.exports = { RunStore, runStore, fromSummary, publicRow, BOARDS, BOARD_STORAGE };

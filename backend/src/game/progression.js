@@ -76,7 +76,7 @@ function playerRecord(p, debuffs) {
     bonusAugments: p.bonusAugments || 0,
     lastAugmentGrant: p.lastAugmentGrant || null,
     mode: p.mode || 'pve',
-    easy: !!p.easy,
+    hard: !!p.hard,
     stealthUntil: p.stealthUntil || 0,
     stealthOrigin: p.stealthOrigin || null,
     pveCooldownUntil: p.pveCooldownUntil || 0,
@@ -169,7 +169,7 @@ function syncSync(body) {
   const xp = drafting ? p.xp : Math.max(0, Number(body.xp) || 0);
   const previousLv=p.lv||1;
   const lv = rules.levelForXp(xp);
-  const hpmax = grownHp(p, rules.stats(lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax);
+  const hpmax = grownHp(p, rules.stats(lv, p.augments, p.hard, p.mode==='pvp').hpmax);
   const ack = body.physicsAck || {};
   const dx = (p.physicsX || 0) - (Number(ack.x) || 0);
   const dy = (p.physicsY || 0) - (Number(ack.y) || 0);
@@ -426,7 +426,7 @@ function chooseSync(id, augment) {
   }
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
   if (tutorialChoice) p.tutorialPicks = Math.min(TUTORIAL_PICKS.length, (p.tutorialPicks || 0) + 1);
-  const hpmax = grownHp(p, rules.stats(p.lv, p.augments, rules.easyOn(p), p.mode==='pvp').hpmax);
+  const hpmax = grownHp(p, rules.stats(p.lv, p.augments, p.hard, p.mode==='pvp').hpmax);
   p.hpmax = hpmax;
   if (p.augmentOffer.boss) {
     p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);

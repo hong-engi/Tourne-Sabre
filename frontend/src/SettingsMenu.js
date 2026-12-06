@@ -25,9 +25,9 @@ export function SettingsButton({onClick}) {
 
 export function SpellAutoToggle({enabled, onChange}) {
   if (!onChange) return null;
-  return <button type="button" className={`easy-toggle${enabled ? ' easy-on' : ''}`}
+  return <button type="button" className={`setting-toggle${enabled ? ' setting-on' : ''}`}
     role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}>
-    <span className="easy-switch" aria-hidden="true"><span/></span>
+    <span className="setting-switch" aria-hidden="true"><span/></span>
     <strong>주문도 자동 시전</strong>
   </button>;
 }
@@ -50,10 +50,6 @@ const MODE_RECOMMENDATIONS = {
     title: '저사양 모드 추천',
     message: '플레이 중 화면이 자주 끊겼어요. 저사양 모드로 화면을 그리는 부담을 줄일까요?',
   },
-  easy: {
-    title: '쫄보 모드 추천',
-    message: '다음 판은 쫄보 모드로 시작할까요? 내 체력이 1.5배가 되고 적의 체력은 절반으로 줄어요.',
-  },
 };
 
 export function ModeRecommendation({kind, onEnable, onSkip}) {
@@ -62,13 +58,13 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
   return <section id={`mode-recommendation-${kind}`} className={`mode-recommendation mode-recommendation-${kind}`} aria-label={recommendation.title}>
     <p>{recommendation.message}</p>
     <div className="mode-recommendation-actions">
-      <button type="button" onClick={onEnable}>{kind === 'easy' ? '쫄보 모드 켜기' : '저사양 모드 켜기'}</button>
+      <button type="button" onClick={onEnable}>저사양 모드 켜기</button>
       <button type="button" className="mode-recommendation-skip" onClick={onSkip}>건너뛰기</button>
     </div>
   </section>;
 }
 
-export default function SettingsMenu({onBack, easy, onEasyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
+export default function SettingsMenu({onBack, hard, onHardChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
   const recommended = new Set(recommendations);
 
   return <div className="lobby-settings">
@@ -83,28 +79,23 @@ export default function SettingsMenu({onBack, easy, onEasyChange, lowSpec = fals
     </header>
     {recommendations.map(kind => <ModeRecommendation key={kind} kind={kind}
       onEnable={() => {
-        if (kind === 'easy') onEasyChange(true);
         if (kind === 'lowSpec') onLowSpecChange?.(true);
         onDismissRecommendation?.(kind);
       }}
       onSkip={() => onDismissRecommendation?.(kind)}/>) }
-    <button type="button" className={`easy-toggle${easy ? ' easy-on' : ''}${recommended.has('easy') ? ' settings-recommended' : ''}`}
-      role="switch" aria-checked={easy} aria-describedby={recommended.has('easy') ? 'mode-recommendation-easy' : undefined}
-      onClick={() => {
-        onEasyChange(recommended.has('easy') ? true : !easy);
-        if (recommended.has('easy')) onDismissRecommendation?.('easy');
-      }}>
-      <span className="easy-switch" aria-hidden="true"><span/></span>
-      <strong>쫄보 모드{recommended.has('easy') && <span className="settings-recommendation-tag">추천</span>}</strong>
-      <span className="easy-desc">체력 1.5배 · 적 체력 절반 · 경험치 1.3배 (PvE)</span>
+    <button type="button" className={`setting-toggle${hard ? ' setting-on' : ''}`}
+      role="switch" aria-checked={hard} onClick={() => onHardChange(!hard)}>
+      <span className="setting-switch" aria-hidden="true"><span/></span>
+      <strong>하드 모드</strong>
+      <span className="setting-desc">일반 모드보다 내 체력이 줄고 적의 체력이 늘어요.</span>
     </button>
-    {onLowSpecChange && <button type="button" className={`easy-toggle${lowSpec ? ' easy-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
+    {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
       role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}
       onClick={() => {
         onLowSpecChange(recommended.has('lowSpec') ? true : !lowSpec);
         if (recommended.has('lowSpec')) onDismissRecommendation?.('lowSpec');
       }}>
-      <span className="easy-switch" aria-hidden="true"><span/></span>
+      <span className="setting-switch" aria-hidden="true"><span/></span>
       <strong>저사양 모드{recommended.has('lowSpec') && <span className="settings-recommendation-tag">추천</span>}</strong>
     </button>}
     <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>

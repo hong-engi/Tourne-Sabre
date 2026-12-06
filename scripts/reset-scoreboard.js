@@ -4,13 +4,13 @@ const path = require('path');
 
 const SERVICE = 'https://tourne-sabre-sg.onrender.com';
 const DATABASE = 'tourne_sabre';
-const BOARDS = { pve: 'PvE', easy: '쫄보', pvp: 'PvP' };
+const BOARDS = { pve: '일반', hard: '하드', pvp: 'PvP' };
 const LIMIT = 50;
 const SORT = { score: -1, durationSec: 1, endedAt: 1 };
 const ENV_FILE = path.join(__dirname, '../tools/stats/.env.local');
 const USAGE = `사용법: node scripts/reset-scoreboard.js [--apply]
   옵션 없이 실행하면 초기화 대상만 확인합니다.
-  --apply           PvE·쫄보·PvP 점수를 보관하고 순위에서 내립니다.
+  --apply           일반·하드·PvP 점수를 보관하고 순위에서 내립니다.
   접속 설정          tools/stats/.env.local에 MONGODB_URI=운영_Atlas_URI`;
 
 class ResetError extends Error {}
@@ -36,11 +36,11 @@ async function publicScores(board) {
   throw new ResetError(`Render에서 ${BOARDS[board]} 운영 점수판을 확인할 수 없습니다.`);
 }
 
-async function verifyTarget(runs) {
+async function verifyTarget(runs, storage) {
   for (const board of Object.keys(BOARDS)) {
     const [published, stored] = await Promise.all([
       publicScores(board),
-      runs.find({ board, score: { $gt: 0 } }).sort(SORT).limit(LIMIT).project({ score: 1 }).toArray(),
+      runs.find({ board: storage[board], score: { $gt: 0 } }).sort(SORT).limit(LIMIT).project({ score: 1 }).toArray(),
     ]);
     const scores = new Map(stored.map(run => [String(run._id), run.score]));
     if (published.length !== scores.size || published.some(run => scores.get(run.id) !== run.score)) {
@@ -49,17 +49,17 @@ async function verifyTarget(runs) {
   }
 }
 
-async function resetScores(runs, apply) {
+async function resetScores(runs, storage, apply) {
   const cutoff = new Date();
   const filter = {
-    board: { $in: Object.keys(BOARDS) },
+    board: { $in: Object.values(storage) },
     score: { $gt: 0 },
     $or: [{ endedAt: { $lte: cutoff } }, { endedAt: null }],
   };
-  await verifyTarget(runs);
+  await verifyTarget(runs, storage);
   const byBoard = await runs.aggregate([{ $match: filter }, { $group: { _id: '$board', count: { $sum: 1 } } }]).toArray();
   const counts = new Map(byBoard.map(row => [row._id, row.count]));
-  console.log(Object.entries(BOARDS).map(([board, label]) => `${label} ${counts.get(board) || 0}건`).join(' · '));
+  console.log(Object.entries(BOARDS).map(([board, label]) => `${label} ${counts.get(storage[board]) || 0}건`).join(' · '));
   if (!byBoard.length) {
     console.log('초기화할 기존 점수가 없습니다.');
     return;
@@ -114,7 +114,8 @@ async function main(args) {
     }
     const db = mongoose.connection.db;
     if (db.databaseName !== DATABASE) throw new ResetError(`Atlas URI가 ${DATABASE} DB를 가리켜야 합니다.`);
-    await resetScores(db.collection('runs'), args[0] === '--apply');
+    const { BOARD_STORAGE } = require('../backend/src/db/runStore');
+    await resetScores(db.collection('runs'), BOARD_STORAGE, args[0] === '--apply');
   } finally {
     await mongoose.disconnect();
   }

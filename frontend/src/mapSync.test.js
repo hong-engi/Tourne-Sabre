@@ -107,7 +107,8 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
   expect(p.lv).toBe(2);
   expect(p.hp).toBe(stats(2,[]).hpmax);
 
-  // In-flight arena:state still from Lv 1 (hp: 100, hpmax: 100) must not drop HP to 100.
+  // Preserve the level-up heal when the server snapshot still shows level 1.
+  const startingHp = stats(1, []).hpmax;
   socket.trigger('arena:state', {
     enemies: [{ id: 'e1', type: 'stalker', x: 100, y: 0, hp: 30, hpmax: 30, r: 18 }],
     players: [{ _id: p.id, name: p.name, x: 0, y: 0, vx: 0, vy: 0, r: 25, hp: 100, hpmax: 100, lv: 1 }],
@@ -115,7 +116,7 @@ test('MapState streams player:sync and enemy:attack over WebSocket and preserves
     hazards: [],
     blasts: [],
     threat: { level: 1, elapsed: 5000 },
-    me: { _id: p.id, lv: 1, hp: 100, hpmax: 100, augments: [], shield: 0, shieldUntil: 0, physicsSeq: 0 },
+    me: { _id: p.id, lv: 1, hp: startingHp, hpmax: startingHp, augments: [], shield: 0, shieldUntil: 0, physicsSeq: 0 },
   });
   expect(p.hp).toBe(stats(2,[]).hpmax);
   expect(state.enemyList).toHaveLength(1);

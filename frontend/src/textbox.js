@@ -8,14 +8,14 @@ function randomNickname(){
   return adjectives[Math.floor(Math.random()*adjectives.length)]+nouns[Math.floor(Math.random()*nouns.length)];
 }
 
-const EASY_KEY='tourne-sabre-easy-mode';
+const HARD_KEY='tourne-sabre-hard-mode';
 const NICKNAME_KEY = 'tourne-sabre-nickname';
 const ENTRY_HOLD_MS = 500;
 const FLIGHT_MS = 760;
 const IMPACT_AT = 0.66;
 const CLASH_SCALE = 2;
-export function loadEasy(){try{return window.localStorage.getItem(EASY_KEY)==='1';}catch(err){return false;}}
-export function saveEasy(on){try{window.localStorage.setItem(EASY_KEY,on?'1':'0');}catch(err){/* private mode */}}
+export function loadHard(){try{return window.localStorage.getItem(HARD_KEY)==='1';}catch(err){return false;}}
+export function saveHard(on){try{window.localStorage.setItem(HARD_KEY,on?'1':'0');}catch(err){/* private mode */}}
 
 function loadNickname() {
   try { return window.localStorage.getItem(NICKNAME_KEY) ?? ''; } catch { return ''; }
@@ -67,10 +67,10 @@ function playClash(button, spark, label) {
   return label?.animate?.([{opacity: 1}, {opacity: 0}], {duration: 100, delay: delay - 100, fill: 'forwards'});
 }
 
-export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firstTutorial, settingsButton, renderSettings}) {
+export function Textbox({onJoin, disabled, hard: controlledHard, emblemRef, firstTutorial, settingsButton, renderSettings}) {
   const [name, setName] = useState(loadNickname);
-  const [localEasy] = useState(loadEasy);
-  const easy = controlledEasy !== undefined ? controlledEasy : localEasy;
+  const [localHard] = useState(loadHard);
+  const hard = controlledHard !== undefined ? controlledHard : localHard;
   const [joining, setJoining] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -121,7 +121,7 @@ export function Textbox({onJoin, disabled, easy: controlledEasy, emblemRef, firs
       setLoading(true);
       const nameToUse = name.trim() || randomNickname();
       const tutorial = requestedTutorial || firstTutorial;
-      const runId = tutorial ? await makePlayer(nameToUse, easy, true) : await makePlayer(nameToUse, easy);
+      const runId = tutorial ? await makePlayer(nameToUse, hard, true) : await makePlayer(nameToUse, hard);
       setJoining(null);
       setLoading(false);
       onJoin(runId, tutorial);

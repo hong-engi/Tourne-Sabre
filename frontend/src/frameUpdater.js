@@ -5,7 +5,7 @@ import {updateWeapon,addKills,addBloodiedBladeKills,noteBossKill,bladeTouches,ch
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
-const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,offerCount,xpForLevel,SPELLS,EASY_MODE,easyOn,worldLimit}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,offerCount,xpForLevel,SPELLS,worldLimit}=require('./gameRules');
 const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
@@ -73,7 +73,7 @@ export function gainXp(me,xp,now=performance.now()){
       gamble*=hr.loseXp;
     }
   }
-  const earned=Math.round(xp*gamble*mod.xpScale*mod.pveXpScale*(easyOn(me)?EASY_MODE.xp:1));
+  const earned=Math.round(xp*gamble*mod.xpScale*mod.pveXpScale);
   const limit=me.tutorial&&!me.tutorialFinished?Math.max(0,xpForLevel(5)-me.xp):Infinity;
   me.xpup(Math.min(earned,limit));
   if(me.lv>before){

@@ -1174,13 +1174,11 @@ function modifiers(owned) {
 const PLAYER_BASE={hp:100,hpPerLevel:8,damage:15,damagePerLevel:0.8,moveAccel:3.6,swSpeedDeg:180,swLength:110,swWidth:44,bladeGap:15,r:25,knockback:175};
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
 function hpCap(hpmax,owned) {return Math.round((hpmax||PLAYER_BASE.hp)*modifiers(owned).hpCapRatio);}
-// 쫄보 모드 (easy mode): chosen in the lobby, applies to PvE only so PvP stays fair.
-const EASY_MODE={hp:1.5,enemyHp:.5,xp:1.3};
-function easyOn(p) {return !!(p&&p.easy&&p.mode!=='pvp');}
-function stats(level,owned,easy=false,pvp=false) {
+const NORMAL_PVE={playerHp:1.5,enemyHp:.5};
+function stats(level,owned,hard=false,pvp=false) {
   const mod=modifiers(owned);
   const gainedLevels=Math.max(0,(level||1)-1);
-  return {hpmax:Math.max(1,Math.round((PLAYER_BASE.hp+PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*(easy?EASY_MODE.hp:1))), damage:PLAYER_BASE.damage+PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale)};
+  return {hpmax:Math.max(1,Math.round((PLAYER_BASE.hp+PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*(hard||pvp?1:NORMAL_PVE.playerHp))), damage:PLAYER_BASE.damage+PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale)};
 }
 function incomingDamageScale(p) {
   const mod=modifiers(p.augments);
@@ -1269,4 +1267,4 @@ function prismBoomerangColors(turn){
   return [a,(a+1+Math.floor(n/6)%5)%6];
 }
 const FAN_SPREAD_BLADE=/^(?:(?:main|twin|back)$|(?:storm|guard)-\d+$|sk-(?:giantBack|giantRainbow|rainbow|nebula|kingsMarch|scabbard|lingerTwin|growTwin|myriad|reverseTwin|holyCross|diceBlade|soulSword|rpsDagger|chorus|cloneBug|mergedTurret|chaosTwin|splitSword)-\d+$)/;
-module.exports={FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,EASY_MODE,easyOn,incomingDamageScale};
+module.exports={FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,NORMAL_PVE,incomingDamageScale};

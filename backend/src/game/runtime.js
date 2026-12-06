@@ -11,9 +11,9 @@ function setIo(io) {
   ioRef = io;
 }
 
-function createPveArena(id, easy = false) {
+function createPveArena(id, hard = false) {
   const key = String(id);
-  const a = new EnemyArena(Math.random, { mode: 'pve', easy });
+  const a = new EnemyArena(Math.random, { mode: 'pve', hard });
   pveArenas.set(key, a);
   return a;
 }
@@ -26,7 +26,7 @@ function removePveArena(id) {
 function arenaFor(id) {
   const p = id != null ? playerdb.get(id) : null;
   if (!p || p.mode !== 'pve') return null;
-  return pveArenas.get(String(p._id)) || createPveArena(p._id, !!p.easy);
+  return pveArenas.get(String(p._id)) || createPveArena(p._id, p.hard);
 }
 
 function reset() {

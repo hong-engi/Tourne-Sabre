@@ -77,10 +77,10 @@ class Player{
         this.sw_w = PLAYER_BASE.swWidth;
         this.sw_h = PLAYER_BASE.swLength;
         this.sw_speed = 4 * (Math.PI/180);
-        this.hp = PLAYER_BASE.hp;
+        this.hp = stats(1, []).hpmax;
         this.xp = 0;
         this.lv = 1;
-        this.hpmax = PLAYER_BASE.hp;
+        this.hpmax = this.hp;
         this.augments = [];
         this.bonusAugments = 0;
         this.mode = 'pve';
@@ -185,7 +185,7 @@ class Player{
             const gained=next-this.lv;
             const previousMax=this.hpmax;
             this.lv=next;
-            const max=Math.round(stats(this.lv,this.augments,false,this.mode==='pvp').hpmax*(1+(this.smallWinStacks||0)*AUGMENT_VALS.smallWin.hp));
+            const max=Math.round(stats(this.lv,this.augments,this.hard,this.mode==='pvp').hpmax*(1+(this.smallWinStacks||0)*AUGMENT_VALS.smallWin.hp));
             if(this.hp>0){
                 const levelHeal=gained*Math.round(max*.1);
                 this.hp=Math.min(hpCap(max,this.augments),this.hp+Math.max(0,max-previousMax)+levelHeal);

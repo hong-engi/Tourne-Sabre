@@ -3,7 +3,7 @@
 //
 //   node tools/stats/report.js                 # all runs, write output/stats/report-<date>.md
 //   node tools/stats/report.js --days 7        # last 7 days
-//   node tools/stats/report.js --board pve     # one board: pve | easy | pvp
+//   node tools/stats/report.js --board normal   # one stored board: normal | pve (hard) | easy (historical) | pvp
 //   node tools/stats/report.js --stdout        # print instead of writing a file
 //   node tools/stats/report.js --from-jsonl backend/logs/play/index.jsonl   # local play logs, no DB
 //
@@ -63,7 +63,8 @@ const table = (head, rows) => rows.length
   ? [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map(r => `| ${r.join(' | ')} |`)].join('\n')
   : '_데이터 없음_';
 const countBy = (xs, key) => { const m = new Map(); for (const x of xs) { const k = key(x); m.set(k, (m.get(k) || 0) + 1); } return m; };
-const BOARD_NAME = { pve: 'PvE', easy: '쫄보(PvE)', pvp: 'PvP' };
+const BOARD_NAME = { normal: '일반', pve: '하드', easy: '이전 쫄보 모드', pvp: 'PvP' };
+const PVE_BOARDS = ['normal', 'pve', 'easy'];
 
 function report(runs, { days, board }) {
   const out = [];
@@ -76,7 +77,7 @@ function report(runs, { days, board }) {
 
   out.push('## 보드별 요약', '', table(
     ['보드', '판', '점수 평균', '점수 중앙값', '최고 점수', '시간 평균', '시간 중앙값', '위협 평균', '최고 위협', '레벨 평균', '사망 비율', '보스 처치/판'],
-    ['pve', 'easy', 'pvp'].map(b => {
+    Object.keys(BOARD_NAME).map(b => {
       const rs = runs.filter(r => r.board === b);
       if (!rs.length) return null;
       return [BOARD_NAME[b], fmt(rs.length), fmt(avg(rs.map(r => n(r.score)))), fmt(median(rs.map(r => n(r.score)))), fmt(Math.max(...rs.map(r => n(r.score)))),
@@ -100,7 +101,7 @@ function report(runs, { days, board }) {
     [...bySource].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => [`\`${k}\``, fmt(v), pct(v, totalTaken)])), '');
 
   // Augments: pick rate and how picking runs scored relative to their board average.
-  const boardAvg = Object.fromEntries(['pve', 'easy'].map(b => [b, avg(pveRuns.filter(r => r.board === b).map(r => n(r.score)))]));
+  const boardAvg = Object.fromEntries(PVE_BOARDS.map(b => [b, avg(pveRuns.filter(r => r.board === b).map(r => n(r.score)))]));
   const aug = new Map();
   for (const r of pveRuns) for (const id of new Set(r.augments || [])) {
     const a = aug.get(id) || { runs: 0, rel: [], threat: [] };
@@ -144,7 +145,7 @@ function report(runs, { days, board }) {
   out.push('## 많이 한 플레이어', '', table(['이름', '판', '총 플레이', '최고 점수'],
     [...players].sort((a, b) => b[1].runs - a[1].runs).slice(0, 15).map(([k, p]) => [k, fmt(p.runs), clock(p.time), fmt(p.best)])), '');
 
-  for (const b of ['pve', 'easy', 'pvp']) {
+  for (const b of Object.keys(BOARD_NAME)) {
     const top = runs.filter(r => r.board === b).sort((x, y) => n(y.score) - n(x.score)).slice(0, 10);
     if (!top.length) continue;
     out.push(`## ${BOARD_NAME[b]} 상위 10판`, '', table(['#', '이름', '점수', '위협', 'Lv', '시간', '보스', '증강'],
@@ -155,7 +156,7 @@ function report(runs, { days, board }) {
 
 (async () => {
   const days = opt('days') ? Number(opt('days')) : null;
-  const board = ['pve', 'easy', 'pvp'].includes(opt('board')) ? opt('board') : null;
+  const board = Object.keys(BOARD_NAME).includes(opt('board')) ? opt('board') : null;
   const runs = await loadRuns({ days, board });
   const md = report(runs, { days, board });
   if (opt('stdout')) { process.stdout.write(md); return; }

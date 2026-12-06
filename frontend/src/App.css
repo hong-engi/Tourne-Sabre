@@ -413,7 +413,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-ui .pause-menu .augment-header h2 { margin-bottom: 0; }
 .touch-ui .pause-menu .settings-row { flex-wrap: wrap; }
 .touch-ui .pause-menu .settings-segment { flex-wrap: wrap; gap: 10px; }
-.touch-ui .pause-menu .easy-toggle,
+.touch-ui .pause-menu .setting-toggle,
 .touch-ui .pause-menu .settings-option,
 .touch-ui .pause-menu .mode-switch-btn { min-height: 44px; }
 .touch-ui .pause-menu .debug-console { margin-top: 0; }
@@ -458,7 +458,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .scoreboard-tabs { display: flex; gap: 7px; }
 .scoreboard-tab { padding: 4px 8px; background: #0b171d; color: #8ca196; cursor: pointer; }
 .scoreboard-tab-on { color: #101d23; background: #b7d993; }
-.scoreboard-tab-easy.scoreboard-tab-on { background: #f0c97a; }
+.scoreboard-tab-hard.scoreboard-tab-on { background: #f0c97a; }
 .scoreboard-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .scoreboard-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .scoreboard-table th, .scoreboard-table td { padding: 5px 4px; text-align: right; white-space: nowrap; }

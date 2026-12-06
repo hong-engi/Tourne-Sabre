@@ -126,7 +126,7 @@ router.post('/test', (req, res) => {
 router.post('/player/add', (req, res) => {
   if (req.body && req.body.mode === 'pvp') return res.status(400).json({ error: 'PvP mode is no longer available.' });
   const newItem = playerdb.addSync(req.body);
-  createPveArena(newItem._id, newItem.easy);
+  createPveArena(newItem._id, newItem.hard);
   playLog.start(newItem);
   res.json(newItem);
 });

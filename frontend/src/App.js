@@ -15,7 +15,7 @@ import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import {DpsHud,DpsPracticeLobby,DpsReady,saveDpsLog} from './DpsPractice';
 import ControlsTutorial, {getTutorialStep, TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
-import {Textbox, loadEasy, saveEasy} from './textbox';
+import {Textbox, loadHard, saveHard} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
 import './pixel-ui.css';
@@ -26,13 +26,6 @@ import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
-
-const FIRST_RUN_KEY = 'tourne-sabre-first-run';
-const QUICK_DEATH_SECONDS = 60;
-
-function readFirstRun() {
-  try { return window.localStorage.getItem(FIRST_RUN_KEY); } catch { return null; }
-}
 
 function loadLowSpec() {
   try { return window.localStorage.getItem(LOW_SPEC_KEY) === '1'; } catch (e) { return false; }
@@ -119,7 +112,6 @@ export default function App({dpsPractice = false}) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [active, setActive] = useState(false);
   const [lastRun, setLastRun] = useState(() => dpsPractice ? null : takeSavedRun());
-  const [firstRun, setFirstRun] = useState(readFirstRun);
   const [dismissed, setDismissed] = useState([]);
   const dismissRecommendation = kind => setDismissed(previous => previous.includes(kind) ? previous : [...previous, kind]);
   const [scoreboardOpen, setScoreboardOpen] = useState(false);
@@ -136,9 +128,9 @@ export default function App({dpsPractice = false}) {
   const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
   const [touchMoveMode, setTouchMoveModeState] = useState(loadTouchMoveMode);
-  const [easy, setEasyState] = useState(loadEasy);
+  const [hard, setHardState] = useState(loadHard);
   const [lowSpec, setLowSpecState] = useState(loadLowSpec);
-  const setEasy = useCallback(on => { setEasyState(on); saveEasy(on); }, []);
+  const setHard = useCallback(on => { setHardState(on); saveHard(on); }, []);
   const setLowSpec = useCallback(on => { setLowSpecState(on); saveLowSpec(on); }, []);
   const setControlMode = useCallback(mode => {
     setTouchOverride(mode === 'touch');
@@ -285,8 +277,6 @@ export default function App({dpsPractice = false}) {
 
   const recommendations = [];
   if (lastRun?.slowFrames && !lowSpec && !dismissed.includes('lowSpec')) recommendations.push('lowSpec');
-  if (lastRun?.id && lastRun.id === firstRun && !lastRun.easy && lastRun.quit === false &&
-      lastRun.playSeconds < QUICK_DEATH_SECONDS && !easy && !dismissed.includes('easy')) recommendations.push('easy');
   const recommendationKey = recommendations.join('|');
 
   const changeLobbyView = useCallback((open, animate = true) => {
@@ -325,12 +315,7 @@ export default function App({dpsPractice = false}) {
     return () => window.removeEventListener('keydown', onKey);
   }, [settingsOpen, changeLobbyView]);
 
-  const joinRun = (runId, requestedTutorial) => {
-    if (!firstRun && runId) {
-      const firstId = hasSeenTutorial ? 'returning' : runId;
-      setFirstRun(firstId);
-      try { window.localStorage.setItem(FIRST_RUN_KEY, firstId); } catch { /* private mode */ }
-    }
+  const joinRun = (_runId, requestedTutorial) => {
     setDismissed([]);
     setRunTutorial(!!requestedTutorial);
     setTutorialError('');
@@ -339,7 +324,7 @@ export default function App({dpsPractice = false}) {
     setScoreboardOpen(false);
   };
   const joinDps = async (settings, draft) => {
-    await makePlayer('DPS',false,false,settings,draft);
+    await makePlayer('DPS',true,false,settings,draft);
     joinRun(null,false);
   };
 
@@ -373,11 +358,11 @@ export default function App({dpsPractice = false}) {
         </p>}
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
       </>}
-      <Textbox disabled={!connected} easy={easy} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
+      <Textbox disabled={!connected} hard={hard} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
         settingsButton={<SettingsButton onClick={() => changeLobbyView(true)}/>}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
-          easy={easy} onEasyChange={setEasy} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+          hard={hard} onHardChange={setHard} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
     </section>
@@ -413,7 +398,7 @@ export default function App({dpsPractice = false}) {
 
     {active && hud && <div className="mode-hud">
       <Minimap touch={touchMode}/>
-      {hud.easy && <span className="mode-badge mode-easy" title="체력 1.5배 · 적 체력 절반 · 경험치 1.3배">쫄보 모드</span>}
+      {hud.hard && !hud.dps && <span className="mode-badge mode-hard">하드 모드</span>}
       {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
     </div>}
 
