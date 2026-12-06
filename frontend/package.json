@@ -1,6 +1,6 @@
 {
   "name": "tourne-sabre",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "gameRevision": 0,
   "private": true,
   "dependencies": {

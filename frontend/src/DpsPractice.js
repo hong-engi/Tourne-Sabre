@@ -7,9 +7,9 @@ const FIELDS = [
   {id: 'picks', label: '증강 선택 횟수', initial: 30, min: 0, max: 999},
   {id: 'threat', label: '시작 위협도', initial: 15, min: 1, max: 1000},
   {id: 'seconds', label: '측정 시간 (초)', initial: 20, min: 10, max: 30},
-  {id: 'speed', label: '적 이동 속도 (배)', initial: 1, min: 0.1, max: 5, step: 0.1},
-  {id: 'hp', label: '적 체력 (배)', initial: 1, min: 0.1, max: 5, step: 0.1},
-  {id: 'attack', label: '적 공격력 (배)', initial: 1, min: 0.1, max: 5, step: 0.1},
+  {id: 'speed', label: '적 이동 속도 (배)', initial: 1, min: Number.MIN_VALUE, step: 'any'},
+  {id: 'hp', label: '적 체력 (배)', initial: 1, min: Number.MIN_VALUE, step: 'any'},
+  {id: 'attack', label: '적 공격력 (배)', initial: 1, min: Number.MIN_VALUE, step: 'any'},
 ];
 const REASONS = {time: '시간 만료', death: '사망', quit: '직접 종료'};
 const count = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1});

@@ -9,7 +9,7 @@ function validateSettings(settings) {
   if (!Number.isInteger(picks) || picks < 0 || picks >= 1000 ||
       !Number.isInteger(threat) || threat < 1 || threat > 1000 ||
       !Number.isInteger(seconds) || seconds < 10 || seconds > 30 ||
-      ![hp, speed, attack].every(scale => Number.isFinite(scale) && scale >= 0.1 && scale <= 5)) {
+      ![hp, speed, attack].every(scale => Number.isFinite(scale) && scale > 0)) {
     throw new Error('증강 수, 위협도, 측정 시간과 적의 배율을 확인해 주세요.');
   }
   return { picks, threat, seconds, hp, speed, attack };
