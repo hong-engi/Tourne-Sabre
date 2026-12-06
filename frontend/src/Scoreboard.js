@@ -1,10 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import axios from 'axios';
 import {API_ORIGIN} from './apiConfig';
+import {readPersonalBestRun} from './personalBest';
 
-// Lobby scoreboard: best runs per board, served by GET /scores.
-// Score = XP at the end of the run (the number on the Reign Ended screen).
-export const BOARDS = [
+const BOARDS = [
   {id: 'pve', label: '일반', title: 'PvE 솔로 · 일반 모드'},
   {id: 'hard', label: '하드', title: 'PvE 솔로 · 하드 모드'},
   {id: 'super-hard', label: '슈퍼하드', title: 'PvE 솔로 · 슈퍼하드 모드'},
@@ -35,23 +34,31 @@ export function formatDuration(sec) {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export default function Scoreboard({id, highlightId, refreshKey}) {
-  const [board, setBoard] = useState('pve');
-  const [state, setState] = useState({loading: true, entries: [], storage: null, error: false});
+export default function Scoreboard({id, accountId, difficulty, lastRun}) {
+  const [selectedBoard, setBoard] = useState(null);
+  const board = selectedBoard ?? (difficulty === 'normal' ? 'pve' : difficulty);
+  const mode = board === 'pve' ? 'normal' : board;
+  const [state, setState] = useState(null);
+  const recentRun = lastRun?.difficulty === mode && (lastRun.recordAccountId ?? null) === accountId ? lastRun : null;
+  const refreshKey = recentRun?.id;
 
   useEffect(() => {
     let alive = true;
     const load = () => axios.get(`${API_ORIGIN}/scores`, {params: {board, limit: LIMIT}, timeout: 5000})
-      .then(r => { if (alive) setState({loading: false, entries: (r.data && r.data.entries) || [], storage: r.data && r.data.storage, error: false}); })
-      .catch(() => { if (alive) setState(prev => ({...prev, loading: false, error: true})); });
-    setState(prev => ({...prev, loading: true}));
+      .then(r => { if (alive) setState({board, entries: r.data?.entries || []}); })
+      .catch(() => { if (alive) setState(previous => ({board, entries: previous?.board === board ? previous.entries : [], error: true})); });
     load();
     // A run that just ended is saved a moment after the lobby opens.
     const again = refreshKey ? setTimeout(load, 1500) : null;
     return () => { alive = false; if (again) clearTimeout(again); };
   }, [board, refreshKey]);
 
-  const {loading, entries, storage, error} = state;
+  const result = state?.board === board ? state : null;
+  const entries = result?.entries ?? [];
+  const best = readPersonalBestRun(mode, accountId);
+  const isMine = entry => !!entry.playerId && (entry.playerId === best?.runId || entry.playerId === recentRun?.id);
+  const bestInRankings = best && entries.some(entry => isMine(entry) && Number(entry.score) === best.xp);
+  const newBest = recentRun?.newPersonalBest && recentRun.xp === best?.xp;
   return <section id={id} className="scoreboard" aria-label="스코어보드">
     <header className="scoreboard-head">
       <h2><PixelLeaderboard/><span>Hall of Blades</span></h2>
@@ -66,9 +73,11 @@ export default function Scoreboard({id, highlightId, refreshKey}) {
       <table className="scoreboard-table">
         <thead><tr><th scope="col">#</th><th scope="col">이름</th><th scope="col">점수</th><th scope="col" title="도달한 위협도">위협</th><th scope="col">Lv</th><th scope="col">시간</th></tr></thead>
         <tbody>
-          {entries.map((e, i) => <tr key={e.id || `${e.playerId}-${i}`} className={highlightId && e.playerId === highlightId ? 'scoreboard-mine' : undefined}>
+          {entries.map((e, i) => <tr key={e.id || `${e.playerId}-${i}`} className={isMine(e) ? 'scoreboard-mine' : undefined}>
             <td className="scoreboard-rank">{i + 1}</td>
-            <td className="scoreboard-name" title={e.visitedPvp ? `${e.name} (이전 혼합 모드 기록)` : e.name}>{e.name}</td>
+            <td title={e.visitedPvp ? `${e.name} (이전 혼합 모드 기록)` : e.name}>
+              <div className="scoreboard-player"><span>{e.name}</span>{isMine(e) && <strong className="scoreboard-you">나</strong>}</div>
+            </td>
             <td className="scoreboard-score">{Number(e.score || 0).toLocaleString()}</td>
             <td>{e.peakThreat}</td>
             <td>{e.lv}</td>
@@ -76,8 +85,11 @@ export default function Scoreboard({id, highlightId, refreshKey}) {
           </tr>)}
         </tbody>
       </table>
-      {!entries.length && <p className="scoreboard-empty">{loading ? '불러오는 중…' : error ? '기록을 불러오지 못했습니다.' : '아직 기록이 없습니다. 첫 기록을 남겨 보세요!'}</p>}
+      {!entries.length && <p className="scoreboard-empty">{!result ? '불러오는 중…' : result.error ? '기록을 불러오지 못했습니다.' : '아직 순위 기록이 없습니다.'}</p>}
     </div>
-    <p className="scoreboard-note">점수 = 판이 끝날 때의 경험치{storage && storage !== 'mongo' ? ' · 임시 기록(재시작 시 초기화)' : ''}</p>
+    {!bestInRankings && <div className="scoreboard-personal">
+      <span>개인 최고 기록 {newBest && <strong className="scoreboard-you">새 기록</strong>}</span>
+      <strong>{best ? `${best.xp.toLocaleString('ko-KR')} XP` : '기록 없음'}</strong>
+    </div>}
   </section>;
 }

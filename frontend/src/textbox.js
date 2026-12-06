@@ -27,8 +27,18 @@ export function saveDifficulty(value){
   try { window.localStorage.setItem(DIFFICULTY_KEY,normalizeDifficulty(value)); } catch { /* private mode */ }
 }
 
-function loadNickname() {
-  try { return window.localStorage.getItem(NICKNAME_KEY) ?? ''; } catch { return ''; }
+export function loadNickname() {
+  try {
+    const saved = window.localStorage.getItem(NICKNAME_KEY)?.trim();
+    if (saved) return saved;
+  } catch { /* Storage may be blocked. */ }
+  const nickname = randomNickname();
+  saveNickname(nickname);
+  return nickname;
+}
+
+export function saveNickname(nickname) {
+  try { window.localStorage.setItem(NICKNAME_KEY, nickname); } catch { /* Storage may be blocked. */ }
 }
 
 function flySabresToButton(emblem, button) {
@@ -77,20 +87,13 @@ function playClash(button, spark, label) {
   return label?.animate?.([{opacity: 1}, {opacity: 0}], {duration: 100, delay: delay - 100, fill: 'forwards'});
 }
 
-export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emblemRef, firstTutorial, settingsButton, renderSettings}) {
-  const [name, setName] = useState(loadNickname);
+export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emblemRef, firstTutorial, nickname, renderSettings}) {
   const [localDifficulty] = useState(loadDifficulty);
   const difficulty = controlledDifficulty ?? localDifficulty;
   const [joining, setJoining] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const entryButton = useRef(null);
-
-  function changeName(event) {
-    const nextName = event.target.value;
-    setName(nextName);
-    try { window.localStorage.setItem(NICKNAME_KEY, nextName); } catch { /* private mode */ }
-  }
 
   async function join(mode, button) {
     if (joining || disabled || !button) return;
@@ -119,9 +122,8 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
       flight = [];
       labelFade?.cancel();
       setLoading(true);
-      const nameToUse = name.trim() || randomNickname();
       const tutorial = mode === 'tutorial';
-      const runId = tutorial ? await makePlayer(nameToUse, difficulty, true) : await makePlayer(nameToUse, difficulty);
+      const runId = tutorial ? await makePlayer(nickname, difficulty, true) : await makePlayer(nickname, difficulty);
       setJoining(null);
       setLoading(false);
       onJoin(runId, tutorial);
@@ -156,19 +158,12 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
       <span className="arena-entry-spark" aria-hidden="true"/>
     </button>;
   };
-  return <>
-    {!joining && settingsButton}
-    <form className="join-form" onSubmit={event => {
-      event.preventDefault();
-      join('arena', entryButton.current);
-    }}>
-      {!joining && <>
-        <label htmlFor="player-name" className="visually-hidden">CHOOSE YOUR NAME</label>
-        <input id="player-name" placeholder="CHOOSE YOUR NAME" maxLength={18} value={name} onChange={changeName} autoComplete="off"/>
-      </>}
+  return <form className="join-form" onSubmit={event => {
+    event.preventDefault();
+    join('arena', entryButton.current);
+  }}>
       {(!firstTutorial || joining !== 'tutorial') && renderEntryButton(!firstTutorial && joining === 'tutorial' ? 'tutorial' : 'arena', true)}
       {firstTutorial && joining !== 'arena' && renderEntryButton('tutorial', false)}
       {error && <p className="join-error" role="alert">{error}</p>}
-    </form>
-  </>;
+  </form>;
 }

@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {readPersonalBest, savePersonalBest} from './personalBest';
+import {readPersonalBest, readPersonalBestRun, savePersonalBest} from './personalBest';
 
 const {PVE_DIFFICULTIES} = require('./gameRules');
 const DIFFICULTIES = Object.keys(PVE_DIFFICULTIES);
@@ -68,9 +68,9 @@ export function useAccount(enabled) {
     const best = {};
     for (const difficulty of DIFFICULTIES) {
       const cached = readPersonalBest(difficulty, id) ?? -1;
-      const guest = importGuest ? readPersonalBest(difficulty) ?? -1 : -1;
-      const score = Math.max(cached, guest);
-      if (guest > cached) savePersonalBest(difficulty, guest, id);
+      const guest = importGuest ? readPersonalBestRun(difficulty) : null;
+      const score = Math.max(cached, guest?.xp ?? -1);
+      if (guest && guest.xp >= cached) savePersonalBest(difficulty, guest.xp, id, guest.runId);
       if (score >= 0) best[difficulty] = score;
     }
     if (importGuest) refreshRecords(value => value + 1);
@@ -134,8 +134,8 @@ export function useAccount(enabled) {
     }
   };
 
-  const saveBest = (recordAccountId, difficulty, xp) => {
-    const improved = savePersonalBest(difficulty, xp, recordAccountId);
+  const saveBest = (recordAccountId, difficulty, xp, runId) => {
+    const improved = savePersonalBest(difficulty, xp, recordAccountId, runId);
     if (improved && recordAccountId) sync(recordAccountId);
     return improved;
   };

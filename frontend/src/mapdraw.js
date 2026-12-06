@@ -4058,17 +4058,6 @@ function drawEnemy(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero
   }
   ctx.restore();
 }
-function nameplate(ctx, p, own, x, y) {
-  if(p.type || String(p.id || p._id || '').startsWith('ai-'))return;
-  const raw = p.name || 'Gladiator';
-  const name = raw.length > 18 ? raw.slice(0, 17) + '…' : raw;
-  const label = own ? name : `${name} · LV ${p.lv}`;
-  ctx.font='500 12px system-ui, sans-serif'; ctx.textAlign='center';
-  ctx.shadowColor='#050b10';ctx.shadowBlur=4;ctx.shadowOffsetY=1;
-  ctx.fillStyle=own?'#e9efe3':'#edb9a2';
-  ctx.fillText(label,x,y-p.r-20);
-  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-}
 const EXHAUST_FX_MS=700;
 const BLADE_CONTACT_MS=480;
 const BLADE_CONTACT_FLASH_MS=270;
@@ -4636,13 +4625,6 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
   if (zoom !== 1) ctx.scale(zoom, zoom);
   drawWorld(ctx, me, world, time, reduced, deathElapsed);
   if (!me) {ctx.restore();return;}
-  // Names and feedback stay at readable screen resolution, independent of art scale.
-  if (deathElapsed === undefined) nameplate(ctx, me, true, world.width / 2, world.height / 2);
-  renderPlayers.forEach(row => {
-    if (row._id === me.id) return;
-    const x = world.width / 2 + row.x - me.pos.x, y = world.height / 2 + row.y - me.pos.y;
-    if (x > -100 && x < world.width + 100 && y > -100 && y < world.height + 100) nameplate(ctx, Player.schemaPlayer(row), false, x, y);
-  });
   ctx.textAlign='center';
   effects.forEach(fx => {
     if(fx.type==='levelUp'||!fx.text)return;

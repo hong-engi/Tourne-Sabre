@@ -318,7 +318,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           difficulty: fallen.difficulty,
           recordAccountId: myref.current.recordAccountId,
           newPersonalBest: !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp'
-            && myref.current.saveBest?.(fallen.difficulty, fallen.xp),
+            && myref.current.saveBest?.(fallen.difficulty, fallen.xp, fallen.id),
           slowFrames: slowFrames && !lowSpecRef.current,
           dps: fallen.dps,
         },

@@ -11,7 +11,7 @@
 .game-shell { -webkit-font-smoothing: none; font-smooth: never; }
 
 /* ---------- frame utility ---------- */
-.skill-slot, .skill-tooltip, .health-track, .experience-track, .lobby-card, .join-form input, .join-form button,
+.skill-slot, .skill-tooltip, .health-track, .experience-track, .lobby-card, .settings-nickname input, .join-form button,
 .mode-badge, .mode-switch-btn, .control-mode-toggle,
 .skill-picker, .skill-card, .skill-card-icon, .skill-picker-close, .pause-memo-text, .pause-memo-augments,
 .touch-skill-btn, .touch-joystick-base, .touch-joystick-knob, .run-summary {
@@ -87,10 +87,8 @@
 .lobby-layer { background: #050a0ea6; }
 .lobby-card { --frame: #5f8a72; --px: 3px; background: linear-gradient(#b7d993, #b7d993) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
 h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
-.lobby-kicker, .eyebrow, .join-form label, .loadout-label, .lobby-rules { font: 10px/1.4 var(--font-pixel-sm); letter-spacing: 1px; }
+.lobby-kicker, .eyebrow, .loadout-label, .lobby-rules { font: 10px/1.4 var(--font-pixel-sm); letter-spacing: 1px; }
 .lobby-kicker > span { width: 6px; height: 6px; }
-.join-form input { --frame: #56736a; font: 12px var(--font-pixel); padding: 12px 14px; }
-.join-form input:focus { --frame: #b7d993; outline: none; }
 .join-form button { --frame: #8fb36d; --hi: #ffffff66; --lo: #3d6a2a88; font: 700 12px var(--font-pixel); letter-spacing: 1px; }
 .join-form button:hover:enabled { transform: none; --frame: #d0e8af; }
 .join-form button span { font-size: 12px; }
@@ -156,8 +154,6 @@ h1 em { font-style: normal; }
 /* ---------- lobby layout: centered, name prompt inside the input ---------- */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .join-form { text-align: center; }
-.join-form input { text-align: center; }
-.join-form input::placeholder { letter-spacing: 1px; }
 .loadout-label { text-align: center; }
 .loadout-slots { justify-content: center; }
 .lobby-rules { justify-content: center; }
@@ -292,7 +288,7 @@ h1 em { font-style: normal; }
 .touch-skill-btn.touch-skill-autocast .touch-charge-pips { left: auto; right: 3px; transform: none; }
 
 /* ---------- lobby scoreboard ---------- */
-.scoreboard, .scoreboard-tab, .scoreboard-handle {
+.scoreboard, .scoreboard-tab {
   --frame: #56736a;
   border: 0 !important; border-radius: 0 !important;
   box-shadow:
@@ -300,20 +296,13 @@ h1 em { font-style: normal; }
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo) !important;
 }
-.scoreboard-handle { --frame: #eacb79; --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
-.scoreboard-handle:active { transform: translateX(var(--px)); }
-.scoreboard-handle-open:active { transform: translateX(calc(-1 * var(--px))); }
-@media(max-width: 1020px) {
-  .scoreboard-handle:active { transform: translateY(var(--px)); }
-  .scoreboard-handle-open:active { transform: translateY(calc(-1 * var(--px))); }
-}
 .scoreboard { --frame: #5f8a72; --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
 .scoreboard-head h2 { font: 700 12px/1.3 var(--font-pixel); }
 .scoreboard-tab { --px: 2px; font: 10px/1.2 var(--font-pixel-sm); }
 .scoreboard-tab:active { transform: translateY(var(--px)); }
 .scoreboard-tab-on { --frame: #b7d993; }
 .scoreboard-table { font: 12px/1.3 var(--font-pixel); }
-.scoreboard-table th, .scoreboard-empty, .scoreboard-note { font: 10px/1.4 var(--font-pixel-sm); }
+.scoreboard-table th, .scoreboard-empty { font: 10px/1.4 var(--font-pixel-sm); }
 
 /* ---------- minimap (top-right, above the mode badges) ---------- */
 .minimap {
@@ -339,11 +328,17 @@ h1 em { font-style: normal; }
 .settings-button:hover { --frame: #d0e8af; background: #23404b; }
 .settings-button:active { transform: translateY(2px); }
 .settings-gear { width: 16px; height: 16px; fill: currentColor; }
-.lobby-settings-button { position: absolute; top: 14px; right: 14px; z-index: 8; }
-.lobby-settings-back { justify-content: center; width: 40px; height: 36px; padding: 0; background: transparent; box-shadow: none; }
+.lobby-settings-back { position: absolute; top: 14px; right: 14px; z-index: 8; justify-content: center; width: 40px; height: 36px; padding: 0; background: transparent; box-shadow: none; }
 .lobby-settings { display: flex; flex-direction: column; gap: 14px; color: #e4ecdd; text-align: left; }
 .lobby-settings-header { display: flex; align-items: center; min-height: 32px; margin-bottom: 4px; }
 .lobby-settings .settings-row, .lobby-settings .settings-segment { flex-wrap: wrap; }
+.settings-nickname { display: grid; gap: 8px; }
+.settings-nickname-controls { display: flex; align-items: stretch; gap: 10px; }
+.settings-nickname input {
+  flex: 1; min-width: 0; padding: 8px; background: #0c171c; color: #e4ecdd; font: 16px system-ui, sans-serif;
+}
+.settings-nickname input:focus { --frame: #b7d993; }
+.settings-nickname button:disabled { opacity: .55; cursor: default; }
 .settings-title { font: 700 16px var(--font-pixel); color: #b7d993; letter-spacing: 1px; }
 .mode-recommendation {
   --frame: #d9b864; --px: 2px;
@@ -442,22 +437,25 @@ h1 em { font-style: normal; }
   .game-shell .lobby-layer { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 }
 .lobby-card { position: relative; z-index: 1; }
-.lobby-codex-link {
-  --frame: #8fa785; --px: 2px;
-  position: absolute; top: 14px; left: 14px; z-index: 8;
-  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
-  text-decoration: none;
-  background: #172b33; color: #e2eee0; font: 12px/1 var(--font-pixel);
+.lobby-dock {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  margin-top: 18px; padding: 10px; background: #0b171d; border: 1px solid #56736a66;
+}
+.lobby-dock .lobby-dock-button {
+  --frame: #56736a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-width: 0; min-height: 48px; padding: 4px 2px; border: 0; cursor: pointer;
+  background: #172b33; color: #e2eee0; text-decoration: none; white-space: nowrap;
+  font: 10px/1.15 var(--font-pixel-sm);
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
 }
-.lobby-codex-link:hover { --frame: #d0e8af; background: #23404b; }
-.lobby-codex-link:active { transform: translateY(2px); }
+.lobby-dock .lobby-dock-button:is(:hover, :focus-visible) { --frame: #d0e8af; background: #23404b; }
+.lobby-dock .lobby-dock-button:active { transform: translateY(2px); }
+.lobby-dock .lobby-scoreboard-button { color: #eacb79; }
+.lobby-dock .lobby-scoreboard-button[aria-expanded="true"] { --frame: #eacb79; background: #30291b; }
 .lobby-codex-icon { width: 16px; height: 16px; fill: currentColor; }
 @media (max-height: 500px) {
-  .lobby-card { padding-top: 54px; }
-  .lobby-card-settings { padding-top: 24px; }
-  .lobby-settings-button { top: 10px; right: 10px; }
-  .lobby-codex-link { top: 10px; left: 10px; }
+  .lobby-settings-back { top: 10px; right: 10px; }
 }
 
 .hud-menu-buttons {
@@ -500,15 +498,13 @@ h1 em { font-style: normal; }
 @media (max-width: 540px) {
   .lobby-layer { padding: 12px; }
   .lobby-card { padding: 14px 18px 18px; }
-  /* The emblem shares the top row with the settings button instead of leaving an empty band. */
   .lobby-emblem { height: 44px; margin: 0 auto 14px; }
   .lobby-emblem img { width: 16px; height: 44px; left: 32px; }
-  .lobby-settings-button { top: 10px; right: 10px; }
-  .lobby-codex-link { top: 10px; left: 10px; }
+  .lobby-settings-back { top: 10px; right: 10px; }
 }
 
 .lobby-card.lobby-card-entering { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-block: 26px; }
-.lobby-card-entering .lobby-codex-link { display: none; }
+.lobby-card-entering .lobby-dock { display: none; }
 .lobby-card-entering .lobby-wordmark { position: relative; margin: 0; }
 .lobby-card-entering .lobby-wordmark .lobby-emblem { position: absolute; bottom: calc(100% + 8px); }
 .lobby-card-entering:has(.lobby-wordmark) { padding-block: 56px; }

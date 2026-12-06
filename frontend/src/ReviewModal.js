@@ -3,7 +3,6 @@ import {API_ORIGIN} from './apiConfig';
 import {GAME_VERSION} from './version';
 import {addCoins, getDeviceId, subscribeCoins, getCoins} from './coins';
 
-const NICKNAME_KEY = 'tourne-sabre-nickname';
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 2000;
 const CATEGORIES = [
@@ -13,10 +12,6 @@ const CATEGORIES = [
   {id: 'other', label: '기타'},
 ];
 
-function loadNickname() {
-  try { return window.localStorage.getItem(NICKNAME_KEY) ?? ''; } catch (err) { return ''; }
-}
-
 function runSummary(run) {
   if (!run || !Number.isFinite(run.lv)) return undefined;
   const out = {lv: run.lv};
@@ -25,7 +20,7 @@ function runSummary(run) {
   return out;
 }
 
-export default function ReviewModal({onClose, lastRun}) {
+export default function ReviewModal({onClose, lastRun, nickname}) {
   const [category, setCategory] = useState('bug');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,7 +53,7 @@ export default function ReviewModal({onClose, lastRun}) {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-          text: text.trim(), category, nickname: loadNickname(), deviceId: getDeviceId(), version: GAME_VERSION,
+          text: text.trim(), category, nickname, deviceId: getDeviceId(), version: GAME_VERSION,
           ...(run ? {run} : {}),
         }),
       });

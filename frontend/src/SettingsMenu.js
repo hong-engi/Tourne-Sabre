@@ -22,7 +22,7 @@ function PixelGear() {
 }
 
 export function SettingsButton({onClick}) {
-  return <button type="button" className="settings-button lobby-settings-button" onClick={onClick}>
+  return <button type="button" className="settings-button lobby-dock-button" onClick={onClick}>
     <PixelGear/><span>설정</span>
   </button>;
 }
@@ -68,7 +68,9 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
   </section>;
 }
 
-export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
+export default function SettingsMenu({onBack, nickname, onNicknameChange, difficulty, onDifficultyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
+  const [nicknameDraft, setNicknameDraft] = useState(nickname);
+  const trimmedNickname = nicknameDraft?.trim();
   const recommended = new Set(recommendations);
   const tracker = useRef(null);
   const [secretNote, setSecretNote] = useState('');
@@ -90,7 +92,7 @@ export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lo
   return <div className="lobby-settings" onClickCapture={watchSecret}>
     <header className="lobby-settings-header">
       <h1 className="settings-title">설정</h1>
-      <button type="button" className="settings-button lobby-settings-button lobby-settings-back"
+      <button type="button" className="settings-button lobby-settings-back"
         aria-label="뒤로가기" onClick={onBack}>
         <svg viewBox="0 0 8 8" width="24" height="24" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
           <path fill="currentColor" d="M3 1h1v2h4v2H4v2H3V6H2V5H1V3h1V2h1z"/>
@@ -103,6 +105,18 @@ export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lo
         onDismissRecommendation?.(kind);
       }}
       onSkip={() => onDismissRecommendation?.(kind)}/>) }
+    {onNicknameChange && <form className="settings-nickname" onSubmit={event => {
+      event.preventDefault();
+      if (!trimmedNickname || trimmedNickname === nickname) return;
+      onNicknameChange(trimmedNickname);
+      setNicknameDraft(trimmedNickname);
+    }}>
+      <label className="settings-label" htmlFor="player-name">닉네임</label>
+      <div className="settings-nickname-controls">
+        <input id="player-name" maxLength={18} value={nicknameDraft} onChange={event => setNicknameDraft(event.target.value)} autoComplete="off"/>
+        <button type="submit" className="settings-option" disabled={!trimmedNickname || trimmedNickname === nickname}>저장</button>
+      </div>
+    </form>}
     <div className="settings-row">
       <span className="settings-label" id="settings-difficulty-label">난이도</span>
       <div className="settings-segment" role="radiogroup" aria-labelledby="settings-difficulty-label">

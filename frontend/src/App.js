@@ -17,7 +17,7 @@ import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import {DpsHud,DpsPracticeLobby,DpsReady,saveDpsLog} from './DpsPractice';
 import ControlsTutorial, {getTutorialStep, TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
-import {Textbox, loadDifficulty, saveDifficulty} from './textbox';
+import {Textbox, loadDifficulty, saveDifficulty, loadNickname, saveNickname} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
 import './pixel-ui.css';
@@ -49,26 +49,15 @@ const BOOK_ICON = [
   '##....##',
   '.######.',
 ];
-const TRIANGLE_ICON = [
-  '#....',
-  '##...',
-  '###..',
-  '####.',
-  '#####',
-  '####.',
-  '###..',
-  '##...',
-  '#....',
-];
 function PixelBook() {
   const rects = [];
   BOOK_ICON.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rects.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"/>); }));
   return <svg className="lobby-codex-icon" viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{rects}</svg>;
 }
-function PixelTriangle() {
-  const rects = [];
-  TRIANGLE_ICON.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rects.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"/>); }));
-  return <svg className="scoreboard-handle-icon" viewBox="0 0 5 9" width="10" height="18" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{rects}</svg>;
+function PixelReview() {
+  return <svg viewBox="0 0 16 16" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+    <path fill="currentColor" fillRule="evenodd" d="M1 2h14v10H7l-4 3v-3H1zm2 2v6h2v1l2-1h6V4zm1 1h8v1H4zm0 3h6v1H4z"/>
+  </svg>;
 }
 
 function formatClock(seconds) {
@@ -142,6 +131,11 @@ function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
 export default function App({dpsPractice = false}) {
   const myref = useRef({});
   const account = useAccount(!dpsPractice);
+  const [nickname, setNickname] = useState(() => dpsPractice ? '' : loadNickname());
+  const changeNickname = value => {
+    setNickname(value);
+    saveNickname(value);
+  };
   const recordAttempt = useRef(null);
   const [recordNotice, setRecordNotice] = useState(false);
   const lobbyEmblem = useRef(null);
@@ -220,7 +214,7 @@ export default function App({dpsPractice = false}) {
     setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
-  myref.current.saveBest = (difficulty, xp) => account.saveBest(myref.current.recordAccountId, difficulty, xp);
+  myref.current.saveBest = (difficulty, xp, runId) => account.saveBest(myref.current.recordAccountId, difficulty, xp, runId);
   const {level, pending, xpFloor, xpNext, xpProgress, paused, augmentOpen} = getHudDerived(hud);
   // Augments granted by another augment (hud.lastAugmentGrant): reveal them once; a grant older than the first sync is ignored.
   const [grantSeen, setGrantSeen] = useState(undefined);
@@ -395,7 +389,6 @@ export default function App({dpsPractice = false}) {
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
     {!active && !dpsPractice && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       {!settingsOpen && <>
-        <a className="lobby-codex-link" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
         {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
           <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
         )}
@@ -404,41 +397,29 @@ export default function App({dpsPractice = false}) {
           {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
           {lastRun.revives > 0 && ` / 부활 ${lastRun.revives}회`}
         </p>}
-        <section className="personal-bests" aria-labelledby="personal-bests-title">
-          <h2 id="personal-bests-title">개인 최고 기록</h2>
-          <dl>
-            {Object.entries(DIFFICULTY_LABELS).map(([mode, label]) => {
-              const score = readPersonalBest(mode, account.id);
-              return <div key={mode}>
-                <dt>{label}</dt>
-                <dd>{score === null ? '기록 없음' : `${score.toLocaleString('ko-KR')} XP`}</dd>
-                {lastRun?.newPersonalBest && lastRun.difficulty === mode && (lastRun.recordAccountId ?? null) === account.id && <dd className="personal-best-new">새 기록</dd>}
-              </div>;
-            })}
-          </dl>
-        </section>
         <AccountPanel account={account}/>
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
       </>}
-      <Textbox disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
-        settingsButton={<SettingsButton onClick={() => changeLobbyView(true)}/>}
+      <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
           difficulty={difficulty} onDifficultyChange={setDifficulty} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
+          nickname={nickname} onNicknameChange={changeNickname}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
-      {!settingsOpen && <button type="button" className="mode-switch-btn lobby-review-button" onClick={() => setReviewOpen(true)}>리뷰 남기기</button>}
+      {!settingsOpen && <nav className="lobby-dock" aria-label="메인 메뉴">
+        <button type="button" className="lobby-dock-button lobby-scoreboard-button"
+          aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard" onClick={() => setScoreboardOpen(open => !open)}>
+          <PixelLeaderboard/><span>순위표</span>
+        </button>
+        <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
+        <SettingsButton onClick={() => changeLobbyView(true)}/>
+        <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>
+      </nav>}
     </section>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
-      <Scoreboard id="lobby-scoreboard" highlightId={lastRun && lastRun.id} refreshKey={lastRun ? `${lastRun.id}-${lastRun.xp}` : ''}/>
+      <Scoreboard id="lobby-scoreboard" accountId={account.id} difficulty={difficulty} lastRun={lastRun}/>
     </div>
-    <button type="button" className={`scoreboard-handle${scoreboardOpen ? ' scoreboard-handle-open' : ''}`}
-      aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard"
-      aria-label={scoreboardOpen ? '순위표 접기' : '순위표 펼치기'}
-      title={scoreboardOpen ? '순위표 접기' : '순위표 펼치기'}
-      onClick={() => setScoreboardOpen(o => !o)}>
-      {scoreboardOpen ? <PixelTriangle/> : <PixelLeaderboard className="scoreboard-handle-leaderboard"/>}
-    </button>
     </div></div>}
     {!active && !dpsPractice && <VersionHistory/>}
     {active && dpsReady && !grantShown && <DpsReady run={hud.dps} augments={hud.augments} onStart={startDpsRun} onCancel={quitGame}/>}
@@ -490,7 +471,7 @@ export default function App({dpsPractice = false}) {
       </PauseMenu>
     )}
     {active && hud && hud.revivePrompt && !dpsPractice && <RevivePrompt cost={hud.revivePrompt.cost} busy={hud.reviveBusy} onRevive={reviveRun} onDecline={declineRevive}/>}
-    {reviewOpen && <ReviewModal lastRun={lastRun} onClose={() => setReviewOpen(false)}/>}
+    {reviewOpen && <ReviewModal nickname={nickname} lastRun={lastRun} onClose={() => setReviewOpen(false)}/>}
     {FEEDBACK_ENABLED && active && hud && memo && (
       <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
