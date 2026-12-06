@@ -314,10 +314,12 @@ class MapState {
     player.slowFactor=row.slowFactor??1;
     if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
-  async addPlayer(player,dps,repeatDps){
+  async addPlayer(player,dps,dpsDraft){
     const payload=compactPlayerJoin(player);
-    if(dps)payload.dps=dps;
-    if(repeatDps)payload.repeatDps=true;
+    if(dps){
+      payload.dps=dps;
+      payload.dpsDraft=dpsDraft;
+    }
     const res=await this.emitWithAck('player:join',payload);
     if(!res||!res.ok)throw new Error((res&&res.error)||'Local game worker is not ready');
     if(Number.isFinite(res.serverTime))this.clockOffset=res.serverTime-Date.now();

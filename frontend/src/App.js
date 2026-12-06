@@ -338,8 +338,8 @@ export default function App({dpsPractice = false}) {
     setLastRun(null);
     setScoreboardOpen(false);
   };
-  const joinDps = async (settings, repeat) => {
-    await makePlayer('DPS',false,false,settings,repeat);
+  const joinDps = async (settings, draft) => {
+    await makePlayer('DPS',false,false,settings,draft);
     joinRun(null,false);
   };
 
@@ -393,7 +393,7 @@ export default function App({dpsPractice = false}) {
     </button>
     </div></div>}
     {!active && !dpsPractice && <VersionHistory/>}
-    {active && dpsReady && !grantShown && <DpsReady run={hud.dps} onStart={startDpsRun} onCancel={quitGame}/>}
+    {active && dpsReady && !grantShown && <DpsReady run={hud.dps} augments={hud.augments} onStart={startDpsRun} onCancel={quitGame}/>}
 
     {highlightExperience && <div className="tutorial-experience-shade" aria-hidden="true"/>}
     {arenaTutorial}

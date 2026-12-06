@@ -15,9 +15,9 @@ function validateSettings(settings) {
   return { picks, threat, seconds, hp, speed, attack };
 }
 
-function create(settings = {}) {
+function create(settings = {}, selection = 'manual') {
   return {
-    settings: validateSettings(settings),
+    settings: validateSettings(settings), selection,
     phase: 'draft', choices: [], bossRewardLevel: 0,
     elapsedMs: 0, warmup: totals(), measured: totals(), samples: [],
   };
@@ -121,7 +121,7 @@ function snapshot(p, details = false) {
   const run = p.dps;
   const measuredMs = Math.max(0, run.elapsedMs - WARMUP_MS);
   const summary = {
-    settings: run.settings, phase: run.phase, reason: run.reason,
+    settings: run.settings, selection: run.selection, phase: run.phase, reason: run.reason,
     picked: Math.max(0, run.choices.length - 1), xp: p.xp,
     warmupMs: Math.min(run.elapsedMs, WARMUP_MS), measuredMs,
     ...run.measured,

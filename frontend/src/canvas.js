@@ -43,7 +43,7 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.x = Number.isFinite(x) ? x : 0;
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
-const makePlayer = async (name, easy=false, tutorial=false, dps=null, repeatDps=false) => {
+const makePlayer = async (name, easy=false, tutorial=false, dps=null, dpsDraft='manual') => {
   const next = new Player(name);
   next.loadout = [];
   next.spells = [];
@@ -58,7 +58,7 @@ const makePlayer = async (name, easy=false, tutorial=false, dps=null, repeatDps=
   next.hpmax = next.hp = rulesStats(1, [], easyOn(next)).hpmax;
   next.augmentMenuOpen=!!dps;
   next.manualPaused=false;
-  await map.addPlayer(next,dps,repeatDps);
+  await map.addPlayer(next,dps,dpsDraft);
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
   map.reset();

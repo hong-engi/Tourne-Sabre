@@ -54,8 +54,9 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
       try {
         if (payload && payload.mode === 'pvp') throw new Error('PvP mode is no longer available.');
         const now = Date.now();
-        const dps = allowDpsPractice && payload?.dps ? dpsPractice.create(payload.dps) : null;
-        const repeat = dps && payload.repeatDps;
+        const randomDps = payload?.dpsDraft === 'random';
+        const dps = allowDpsPractice && payload?.dps ? dpsPractice.create(payload.dps, randomDps ? 'random' : 'manual') : null;
+        const repeat = dps && payload.dpsDraft === 'repeat';
         if (repeat && previousDpsBuild?.dps.settings.picks !== dps.settings.picks) {
           throw new Error('같은 빌드의 증강 선택 횟수가 일치하지 않습니다.');
         }
@@ -72,12 +73,14 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
               const { _id, color } = record;
               Object.assign(record, build, { _id, color });
               dps.phase = 'ready';
+              dps.selection = build.dps.selection;
               dps.choices = build.dps.choices;
               dps.arenaSeed = build.dps.arenaSeed;
               record.lastAugmentGrant = null;
             }
             record.dps = dps;
-            if (!repeat) progression.ensureOfferSync(record._id);
+            if (randomDps) progression.chooseRandomDpsBuild(record);
+            else if (!repeat) progression.ensureOfferSync(record._id);
           } else playLog.start(record);
         } else runtime.arenaFor(record._id);
         if (record.tutorial && !record.tutorialFinished) progression.ensureOfferSync(record._id);

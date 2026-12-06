@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {GAME_VERSION} from './version';
+const {AUGMENTS} = require('./gameRules');
 
 const LOG_KEY = 'tourne-sabre-dps-practice-logs';
 const FIELDS = [
@@ -68,13 +69,13 @@ export function DpsPracticeLobby({result, disabled, onJoin}) {
   const log = result?.log;
   async function join(event) {
     event.preventDefault();
-    const repeat = event.nativeEvent.submitter?.value === 'repeat';
+    const draft = event.nativeEvent.submitter?.value || 'random';
     const next = numericSettings(settings);
-    if (repeat) next.picks = log.settings.picks;
+    if (draft === 'repeat') next.picks = log.settings.picks;
     setBusy(true);
     setError('');
     try {
-      await onJoin(next, repeat);
+      await onJoin(next, draft);
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -91,9 +92,10 @@ export function DpsPracticeLobby({result, disabled, onJoin}) {
       {log && <button type="button" className="mode-switch-btn" onClick={() => downloadLogs(log, 'tourne-sabre-dps.json')}>이 로그 내려받기</button>}
     </section>}
     <form className="dps-form" onSubmit={join}>
-      <p>시작 스킬을 고른 뒤 지정한 횟수만큼 증강을 선택합니다. 실전 예열 10초 후 피해 집계를 시작합니다.</p>
+      <p>시작 스킬과 증강을 무작위로 뽑거나 직접 고를 수 있습니다. 피해는 전투 시작 10초 뒤부터 집계합니다.</p>
       <DpsFields fields={FIELDS} settings={settings} setSettings={setSettings} disabled={busy}/>
-      <button className="mode-switch-btn" type="submit" disabled={disabled || busy}>시작 스킬 고르기</button>
+      <button className="mode-switch-btn" type="submit" value="random" disabled={disabled || busy}>무작위로 뽑기</button>
+      <button className="mode-switch-btn" type="submit" value="manual" disabled={disabled || busy}>직접 고르기</button>
       {log && <button className="mode-switch-btn" type="submit" value="repeat" disabled={disabled || busy}>
         같은 빌드로 다시 측정 ({log.settings.picks}회)
       </button>}
@@ -104,7 +106,17 @@ export function DpsPracticeLobby({result, disabled, onJoin}) {
   </>;
 }
 
-export function DpsReady({run, onStart, onCancel}) {
+function DpsBuild({augments}) {
+  const copies = new Map();
+  augments.forEach(id => copies.set(id, (copies.get(id) || 0) + 1));
+  const names = Array.from(copies, ([id, quantity]) => {
+    const name = AUGMENTS.find(augment => augment.id === id)?.name || id;
+    return quantity > 1 ? `${name} ×${quantity}` : name;
+  });
+  return <details><summary>보유 증강</summary><p>{names.join(' · ')}</p></details>;
+}
+
+export function DpsReady({run, augments, onStart, onCancel}) {
   const [settings, setSettings] = useState(run.settings);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -124,6 +136,7 @@ export function DpsReady({run, onStart, onCancel}) {
     <h2>{exhausted ? '증강 선택 종료' : '전투 준비'}</h2>
     <p>{exhausted ? `제시 가능한 증강을 모두 사용했습니다. ${run.picked}회 선택했습니다.`
       : `증강 선택 ${run.picked}회 · 예열 10초`}</p>
+    {augments.length > 0 && <DpsBuild augments={augments}/>}
     {!exhausted && <form className="dps-form" onSubmit={begin}>
       <DpsFields fields={FIELDS.slice(1)} settings={settings} setSettings={setSettings} disabled={busy}/>
       <button type="submit" className="mode-switch-btn" disabled={busy}>전투 시작</button>

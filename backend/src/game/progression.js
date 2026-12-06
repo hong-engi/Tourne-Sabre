@@ -225,19 +225,23 @@ function nextTierUp(tier) {
   return idx >= 0 && idx < order.length - 1 ? order[idx + 1] : 'transcendent';
 }
 
+function canChooseOffer(p, augment) {
+  return p && p.hp > 0 && rules.canChoose(p.augments, p.lv, augment, p.augmentOffer, p.bonusAugments || 0)
+    && rules.offerOptionAvailable(
+      p.augments,
+      kit(p),
+      augment,
+      p.augmentOffer.tutorial && rules.AUGMENTS.find(a => a.id === augment)?.learn ? undefined : p.augmentOffer.acquisitions?.[augment]
+    );
+}
+
 function chooseSync(id, augment) {
   const raw = playerdb.get(id);
   if (raw && raw.mode === 'pvp') {
     throw new Error('PvP 모드에서는 증강을 선택할 수 없습니다. PvE로 전환해 주세요.');
   }
   const p = ensureOfferSync(id);
-  if (!p || p.hp <= 0 || !rules.canChoose(p.augments, p.lv, augment, p.augmentOffer,p.bonusAugments||0)
-    || !rules.offerOptionAvailable(
-      p.augments,
-      kit(p),
-      augment,
-      p.augmentOffer.tutorial && rules.AUGMENTS.find(a => a.id === augment)?.learn ? undefined : p.augmentOffer.acquisitions?.[augment]
-    )) {
+  if (!canChooseOffer(p, augment)) {
     throw new Error('지금 제시된 증강 중에서 골라 주세요.');
   }
   const prevHpmax = p.hpmax;
@@ -442,6 +446,19 @@ function chooseSync(id, augment) {
   return ensureOfferSync(id);
 }
 
+function chooseRandomDpsBuild(p) {
+  ensureOfferSync(p._id);
+  while (p.dps.phase === 'draft') {
+    const options = p.augmentOffer?.options.filter(id => canChooseOffer(p, id));
+    if (!options?.length) {
+      p.dps.phase = 'exhausted';
+      break;
+    }
+    chooseSync(p._id, options[Math.floor(Math.random() * options.length)]);
+  }
+  p.lastAugmentGrant = null;
+}
+
 function grantBossChoiceSync(id,count=1,prismatic=false) {
   const p=playerdb.get(id);
   if (!p||p.hp<=0||p.mode==='pvp') return null;
@@ -612,6 +629,7 @@ module.exports = {
   syncSync,
   choose,
   chooseSync,
+  chooseRandomDpsBuild,
   grantBossChoiceSync,
   reroll,
   rerollSync,
