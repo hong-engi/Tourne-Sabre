@@ -157,6 +157,7 @@ export default function App({dpsPractice = false}) {
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const closeReview = useCallback(() => setReviewOpen(false), []);
   const [memo, setMemo] = useState(null);
   const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
@@ -327,7 +328,7 @@ export default function App({dpsPractice = false}) {
     previousLobbyHeight.current = null;
     const card = lobbyCard.current;
     if (!card || from == null) return undefined;
-    card.querySelector('.settings-button')?.focus({preventScroll: true});
+    card.parentElement.querySelector('.settings-button')?.focus({preventScroll: true});
     const to = card.getBoundingClientRect().height;
     if (!from || from === to || typeof card.animate !== 'function'
       || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined;
@@ -407,16 +408,16 @@ export default function App({dpsPractice = false}) {
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
           nickname={nickname} onNicknameChange={changeNickname}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
-      {!settingsOpen && <nav className="lobby-dock" aria-label="메인 메뉴">
-        <button type="button" className="lobby-dock-button lobby-scoreboard-button"
-          aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard" onClick={() => setScoreboardOpen(open => !open)}>
-          <PixelLeaderboard/><span>순위표</span>
-        </button>
-        <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
-        <SettingsButton onClick={() => changeLobbyView(true)}/>
-        <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>
-      </nav>}
     </section>
+    <nav className="lobby-dock" aria-label="메인 메뉴">
+      <button type="button" className="lobby-dock-button lobby-scoreboard-button"
+        aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard" onClick={() => setScoreboardOpen(open => !open)}>
+        <PixelLeaderboard/><span>순위표</span>
+      </button>
+      <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
+      <SettingsButton expanded={settingsOpen} onClick={() => changeLobbyView(!settingsOpen)}/>
+      <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>
+    </nav>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" accountId={account.id} difficulty={difficulty} lastRun={lastRun}/>
     </div>
@@ -470,8 +471,9 @@ export default function App({dpsPractice = false}) {
         {DEBUG_CONSOLE_ENABLED && !dpsPractice && <DebugConsole/>}
       </PauseMenu>
     )}
-    {active && hud && hud.revivePrompt && !dpsPractice && <RevivePrompt cost={hud.revivePrompt.cost} busy={hud.reviveBusy} onRevive={reviveRun} onDecline={declineRevive}/>}
-    {reviewOpen && <ReviewModal nickname={nickname} lastRun={lastRun} onClose={() => setReviewOpen(false)}/>}
+    {active && hud?.revivePrompt && !dpsPractice && !reviewOpen && <RevivePrompt cost={hud.revivePrompt.cost}
+      busy={hud.reviveBusy} onRevive={reviveRun} onDecline={declineRevive} onReview={() => setReviewOpen(true)}/>}
+    {reviewOpen && <ReviewModal nickname={nickname} lastRun={active ? hud : lastRun} onClose={closeReview}/>}
     {FEEDBACK_ENABLED && active && hud && memo && (
       <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}

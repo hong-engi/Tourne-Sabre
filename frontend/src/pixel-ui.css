@@ -438,21 +438,26 @@ h1 em { font-style: normal; }
 }
 .lobby-card { position: relative; z-index: 1; }
 .lobby-dock {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
-  margin-top: 18px; padding: 10px; background: #0b171d; border: 1px solid #56736a66;
+  --frame: #77968e;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 16px; padding: 8px; background: #101d2373;
+  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
 }
 .lobby-dock .lobby-dock-button {
-  --frame: #56736a;
+  position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  min-width: 0; min-height: 48px; padding: 4px 2px; border: 0; cursor: pointer;
-  background: #172b33; color: #e2eee0; text-decoration: none; white-space: nowrap;
+  min-width: 0; min-height: 52px; padding: 4px 2px; border: 0; cursor: pointer;
+  background: transparent; color: #e2eee0; text-decoration: none; white-space: nowrap;
   font: 10px/1.15 var(--font-pixel-sm);
-  box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
+  box-shadow: none;
 }
-.lobby-dock .lobby-dock-button:is(:hover, :focus-visible) { --frame: #d0e8af; background: #23404b; }
-.lobby-dock .lobby-dock-button:active { transform: translateY(2px); }
+.lobby-dock-button + .lobby-dock-button::before {
+  content: ''; position: absolute; inset-block: 9px; inset-inline-start: 0; width: 2px; background: #77968e;
+}
+.lobby-dock .lobby-dock-button:is(:hover, :focus-visible, [aria-expanded="true"]) { background: #23404bbb; }
+.lobby-dock .lobby-dock-button:active { transform: none; background: #38565a; }
 .lobby-dock .lobby-scoreboard-button { color: #eacb79; }
-.lobby-dock .lobby-scoreboard-button[aria-expanded="true"] { --frame: #eacb79; background: #30291b; }
+.lobby-dock .lobby-scoreboard-button[aria-expanded="true"] { background: #56452399; }
 .lobby-codex-icon { width: 16px; height: 16px; fill: currentColor; }
 @media (max-height: 500px) {
   .lobby-settings-back { top: 10px; right: 10px; }
@@ -504,7 +509,7 @@ h1 em { font-style: normal; }
 }
 
 .lobby-card.lobby-card-entering { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-block: 26px; }
-.lobby-card-entering .lobby-dock { display: none; }
+.lobby-card-entering + .lobby-dock { visibility: hidden; }
 .lobby-card-entering .lobby-wordmark { position: relative; margin: 0; }
 .lobby-card-entering .lobby-wordmark .lobby-emblem { position: absolute; bottom: calc(100% + 8px); }
 .lobby-card-entering:has(.lobby-wordmark) { padding-block: 56px; }

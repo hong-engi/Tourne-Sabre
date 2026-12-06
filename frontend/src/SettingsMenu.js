@@ -21,8 +21,8 @@ function PixelGear() {
   return <svg className="settings-gear" viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{rects}</svg>;
 }
 
-export function SettingsButton({onClick}) {
-  return <button type="button" className="settings-button lobby-dock-button" onClick={onClick}>
+export function SettingsButton({onClick, expanded}) {
+  return <button type="button" className="settings-button lobby-dock-button" aria-expanded={expanded} onClick={onClick}>
     <PixelGear/><span>설정</span>
   </button>;
 }

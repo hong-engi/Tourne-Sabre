@@ -429,15 +429,16 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-skill-btn.skill-charging .skill-timer-track { height: 3px; }
 
 /* ---------- lobby scoreboard ---------- */
-.lobby-columns { position: relative; display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: center; margin: auto 0; max-width: 100%; }
-.lobby-columns > .lobby-card { margin: 0; flex: none; }
+.lobby-columns { display: grid; grid-template-columns: 438px auto; margin: auto 0; max-width: 100%; }
+.lobby-columns > .lobby-card { grid-area: 1 / 1; width: 100%; margin: 0; }
+.lobby-columns > .lobby-dock { grid-area: 2 / 1; }
 .lobby-columns-open > .lobby-card { min-height: 330px; }
 .account-panel {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px;
   margin: -6px 0 14px; color: #dcebd5; font: 12px/1.4 system-ui, sans-serif;
 }
 .scoreboard-drawer {
-  position: relative; flex: none; width: 0; margin: -3px 0 -9px 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
+  grid-area: 1 / 2; position: relative; flex: none; width: 0; margin: -3px 0 -9px 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s linear 260ms;
 }
 .scoreboard-drawer-open {
@@ -478,8 +479,9 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 }
 .scoreboard-personal > strong { color: #ffe199; }
 @media(max-width: 1020px) {
-  .lobby-columns { flex-direction: column; align-items: center; width: 100%; }
-  .lobby-columns > .lobby-card { width: min(438px, 100%); min-height: 0; }
+  .lobby-columns { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .lobby-columns > :is(.lobby-card, .lobby-dock) { width: min(438px, 100%); }
+  .lobby-columns > .lobby-card { min-height: 0; }
   .scoreboard-drawer {
     display: flex; width: min(450px, calc(100% + 12px)); max-height: 0; margin: 0 -6px; padding: 0 6px; justify-content: center;
     transition: max-height 260ms cubic-bezier(.22, 1, .36, 1), margin-top 260ms cubic-bezier(.22, 1, .36, 1), padding-top 260ms cubic-bezier(.22, 1, .36, 1), padding-bottom 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s linear 260ms;
