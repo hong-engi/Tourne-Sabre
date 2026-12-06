@@ -165,7 +165,7 @@ function loadGoogle() {
   return googleScript;
 }
 
-function GoogleSignIn({clientId, nonce, size, onSignIn}) {
+function GoogleSignIn({clientId, nonce, onSignIn}) {
   const button = useRef(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -177,14 +177,15 @@ function GoogleSignIn({clientId, nonce, size, onSignIn}) {
       google.initialize({client_id: clientId, nonce, callback: ({credential}) => {
         if (credential) onSignIn(credential);
       }});
-      google.renderButton(target, {theme: 'filled_black', size, text: 'signin_with', locale: 'ko'});
+      google.renderButton(target, {type: 'icon', theme: 'filled_black', size: 'medium', locale: 'ko'});
     }).catch(() => {
       if (!cancelled) setError(true);
     });
     return () => { cancelled = true; target.replaceChildren(); };
-  }, [attempt, clientId, nonce, onSignIn, size]);
+  }, [attempt, clientId, nonce, onSignIn]);
   return <>
     <div ref={button} hidden={error}/>
+    {!error && <span>Google 로그인</span>}
     {error && <>
       <span role="status">Google 로그인 버튼을 불러올 수 없습니다.</span>
       <button type="button" className="mode-switch-btn" onClick={() => {
@@ -199,11 +200,11 @@ export default function AccountPanel({account}) {
   const {config, id, busy, error, syncError, signIn, signOut, retry} = account;
   if (!id && !config?.clientId && !error) return null;
   if (config?.origin && config.origin !== window.location.origin) return null;
-  return <div className="account-panel">
+  return <div className="lobby-dock-button account-panel">
     {id ? <>
       <span>Google 연결됨</span>
       <button type="button" className="mode-switch-btn" disabled={busy} onClick={signOut}>로그아웃</button>
-    </> : !busy && config?.nonce && <GoogleSignIn clientId={config.clientId} nonce={config.nonce} size="medium" onSignIn={signIn}/>}
+    </> : !busy && config?.nonce && <GoogleSignIn clientId={config.clientId} nonce={config.nonce} onSignIn={signIn}/>}
     {busy && <span role="status">계정 확인 중…</span>}
     {error && <span role="status">{error}</span>}
     {syncError && <span role="status">기록 동기화 대기 중</span>}

@@ -403,7 +403,6 @@ export default function App({dpsPractice = false}) {
           {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
           {lastRun.revives > 0 && ` / 부활 ${lastRun.revives}회`}
         </p>}
-        <AccountPanel account={account}/>
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
       </>}
       <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
@@ -415,6 +414,7 @@ export default function App({dpsPractice = false}) {
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
     </section>
     <nav className="lobby-dock" aria-label="메인 메뉴">
+      <AccountPanel account={account}/>
       <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       <SettingsButton expanded={settingsOpen} onClick={() => changeLobbyView(!settingsOpen)}/>
       <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>
