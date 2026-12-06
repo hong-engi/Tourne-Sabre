@@ -30,15 +30,15 @@
 | [bossElites.js](bossElites.js) | 221 | 정예 적 사양 목록과 정예 AI 핸들러 | `ELITE_SPECS` `createEliteAI` |
 | [collisions.js](collisions.js) | 134 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` `heldSpearHits` |
 | [dpsPractice.js](dpsPractice.js) | 144 | 실전 DPS 실험의 사전 증강 선택, 예열·측정 구간, 피해 로그 | `create` `completePick` `start` `update` `canFight` `add` `finish` `snapshot` |
-| [enemies.js](enemies.js) | 3772 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [enemies.js](enemies.js) | 3771 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
 | [gameplayTransport.js](gameplayTransport.js) | 254 | 서버 소켓과 솔로 Worker가 공유하는 전투 명령 처리 | `attachGameplay` `debugBoss` |
-| [lab.js](lab.js) | 742 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
+| [lab.js](lab.js) | 744 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
 | [lateBossCombat.js](lateBossCombat.js) | 454 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
 | [playLog.js](playLog.js) | 245 | 런별 플레이 로그 기록과 종료 시 파일 저장 | `PlayLogger` `playLog` `SAMPLE_MS` `LOW_HP` `RECOVERED_HP` `get` `event` `watchHealth` `closeLow` `sample` `orbXp` `onEnd` … |
 | [progression.js](progression.js) | 665 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `chooseRandomDpsBuild` `grantBossChoiceSync` `reroll` `rerollSync` `ensureOffer` `ensureOfferSync` … |
 | [runtime.js](runtime.js) | 207 | PvE 아레나 관리·틱 루프·공격 처리 런타임 | `pveArenas` `arenaFor` `createPveArena` `removePveArena` `reset` `start` `stop` `tick` `setIo` `handleAttack` `stateForPlayer` `filterStateForPlayer` |
 | [skillEngine.js](skillEngine.js) | 3931 | 스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일) | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `castSkill` `perfectTimed` `copyLast` … |
-| [soloWorker.js](soloWorker.js) | 56 | 브라우저 Worker 안에서 솔로 PvE 아레나 실행 | `on` |
+| [soloWorker.js](soloWorker.js) | 63 | 브라우저 Worker 안에서 솔로 PvE 아레나 실행, 끝난 런 요약을 run:end로 전달 | `on` |
 | [synergyExtra.js](synergyExtra.js) | 361 | 스택·확률 등 시너지용 보너스 스킬 계산 | `install` `near` `luckChance` `stackStep` `stackCap` `countFullStacks` `buildBonusSkills` |
 | [variants.js](variants.js) | 493 | 변칙 개체(변종) 정의와 일반 스폰 대체 롤 | `install` `VARIANTS` `KINDS` `POOL` `BASE_HP` `GIANT` `attackRange` `rollVariant` `variantXp` `applyVariant` `variantTick` `variantDamage` … |
 

@@ -1,3 +1,5 @@
+import {API_ORIGIN} from './apiConfig';
+
 const ACK_TIMEOUT_MS = 3000;
 
 export class SoloTransport {
@@ -87,3 +89,15 @@ export class SoloTransport {
 }
 
 export const soloTransport = new SoloTransport();
+
+// A finished solo run goes to the public scoreboard. Failures only lose that
+// one row, so they are not shown to the player.
+soloTransport.on('run:end', summary => {
+  if (!summary || typeof fetch !== 'function') return;
+  fetch(`${API_ORIGIN}/scores`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({summary}),
+    keepalive: true,
+  }).catch(() => {});
+});

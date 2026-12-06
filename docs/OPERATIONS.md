@@ -2,7 +2,7 @@
 
 ## Player statistics (플레이어 통계)
 
-브라우저에서 실행한 솔로 런은 운영 스코어보드와 아래 플레이어 통계에 포함되지 않는다. 운영 통계는 서버에서 실행해 저장한 런을 대상으로 한다.
+브라우저에서 실행한 솔로 런은 끝날 때 Worker의 플레이 로그 요약을 `POST /scores`(`backend/src/routes/scores.js`)로 제출해 운영 스코어보드와 아래 플레이어 통계에 들어간다. 서버는 필드·XP 속도·제출 빈도를 검사하지만 클라이언트 값이므로 조작을 완전히 막지는 못한다. 브라우저 제출 런은 `stats.client = "browser"`로 구분한다. 2026-12-05부터 v0.5.6 배포 전까지 끝난 런은 저장되지 않았다.
 
 “통계 뽑아줘”, “플레이어 통계”, “요즘 사람들 몇 판 했어?”, “증강 픽률 보여줘”처럼 실제 플레이 기록을 물으면 `tools/stats/report.js`를 실행한다. 데이터는 production의 MongoDB Atlas `tourne_sabre.runs` 컬렉션이다(한 판 = 문서 하나, `backend/src/db/runStore.js`가 판이 끝날 때 저장).
 

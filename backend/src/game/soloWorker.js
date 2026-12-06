@@ -1,5 +1,6 @@
 const { attachGameplay, debugBoss } = require('./gameplayTransport');
 const runtime = require('./runtime');
+const { playLog } = require('./playLog');
 
 const handlers = new Map();
 const publish = (event, ...args) => self.postMessage({ event, args });
@@ -20,6 +21,12 @@ const transport = {
 };
 
 attachGameplay(transport, { reconnectGraceMs: 0, allowDpsPractice: true });
+
+// Track runs in memory (no files in a worker) and hand each finished summary
+// to the page, which submits it to the scoreboard.
+playLog.enabled = true;
+playLog.write = () => {};
+playLog.onEnd(summary => publish('run:end', summary));
 
 self.onmessage = ({ data }) => {
   const { event, args = [], requestId } = data;

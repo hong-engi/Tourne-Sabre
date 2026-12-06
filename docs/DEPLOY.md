@@ -15,7 +15,7 @@ Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from on
 - **Solo runtime (`backend/src/game/soloWorker.js`)**:
   - `npm start` and `npm run build` bundle the shared PvE runtime as `solo-engine.js`. A browser Worker runs the 50 ms arena loop and holds the player and combat state in memory. Restart the frontend development process after editing the Worker or backend engine modules.
 - **Scoreboard & run records (`backend/src/db/runStore.js`)**:
-  - `GET /scores?board=pve&limit=10` serves the saved server-run scores. The browser displays each solo run's result locally. Only server-run records are eligible for the public scoreboard.
+  - `GET /scores?board=pve&limit=10` serves the public scoreboard. When a browser solo run ends, the Worker's in-memory play log publishes `run:end` and the page submits the summary to `POST /scores` (`backend/src/routes/scores.js`: field checks, XP-rate cap, per-IP rate limit, duplicate drop), which stores it through `runStore.record`.
   - With `MONGODB_URI` set, historical scores survive redeploys. `/healthz` reports `scoreboard: mongo | mongo-connecting | memory`.
 
 ### Gameplay engine policy
