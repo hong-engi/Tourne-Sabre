@@ -267,7 +267,6 @@ h1 em { font-style: normal; }
 .setting-toggle.setting-on strong { color: #ffe2a0; }
 .setting-toggle.setting-on .setting-switch { background: #6b5320; box-shadow: 0 -2px 0 #f0c66e, 0 2px 0 #f0c66e, -2px 0 0 #f0c66e, 2px 0 0 #f0c66e; }
 .setting-toggle.setting-on .setting-switch span { left: 19px; background: #ffe2a0; }
-.mode-hard { --frame: #f0c66e; color: #ffe2a0; }
 
 /* ---------- charge pips (충전형 스킬) ----------
    One square per charge: lit gold when stored, dark when spent; the next
@@ -304,7 +303,6 @@ h1 em { font-style: normal; }
 .scoreboard-tab { --px: 2px; font: 10px/1.2 var(--font-pixel-sm); }
 .scoreboard-tab:active { transform: translateY(var(--px)); }
 .scoreboard-tab-on { --frame: #b7d993; }
-.scoreboard-tab-hard.scoreboard-tab-on { --frame: #f0c97a; }
 .scoreboard-table { font: 12px/1.3 var(--font-pixel); }
 .scoreboard-table th, .scoreboard-empty, .scoreboard-note { font: 10px/1.4 var(--font-pixel-sm); }
 
@@ -370,6 +368,36 @@ h1 em { font-style: normal; }
 }
 .settings-option:active { transform: translateY(2px); }
 .settings-option-on { --frame: #82d9ba; --hi: #82d9ba33; background: #142c33; color: #a8f0d4; }
+
+/* ---------- difficulty labels ---------- */
+[data-difficulty='normal'] { --difficulty-frame: #82d9ba; --difficulty-ink: #a8f0d4; --difficulty-bg: #142c28; }
+[data-difficulty='hard'] { --difficulty-frame: #f0c66e; --difficulty-ink: #ffe2a0; --difficulty-bg: #322612; }
+[data-difficulty='super-hard'] { --difficulty-frame: #f16d47; --difficulty-ink: #ffd0aa; --difficulty-bg: #3b1b16; }
+[data-difficulty]:is(.mode-badge, .settings-option, .scoreboard-tab) {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  color: var(--difficulty-ink);
+}
+[data-difficulty]:is(.mode-badge, .settings-option-on, .scoreboard-tab-on) {
+  --frame: var(--difficulty-frame); --hi: #ffffff24;
+  background: var(--difficulty-bg);
+}
+[data-difficulty='super-hard']::after {
+  content: ''; flex: 0 0 10px; height: 13px; transform-origin: center bottom;
+  background: linear-gradient(to top, #ffe1a1, #ff9b39 38%, #ec512b 76%);
+  clip-path: polygon(15% 91%, 3% 66%, 20% 43%, 28% 57%, 58% 0, 61% 36%, 76% 52%, 86% 34%, 97% 68%, 84% 91%, 60% 100%, 35% 100%);
+}
+[data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on) {
+  text-shadow: 0 0 7px #ec512b99;
+}
+[data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on)::after {
+  animation: difficulty-flame .9s ease-in-out infinite alternate;
+}
+@keyframes difficulty-flame {
+  0% { transform: skewX(-8deg) scaleY(.83); }
+  55% { transform: skewX(6deg) scaleY(1.08); }
+  100% { transform: skewX(-2deg) scaleY(.94); }
+}
+
 /* ---------- lobby credits and version history ---------- */
 .lobby-credits {
   position: fixed; right: calc(12px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 7;

@@ -398,8 +398,8 @@ export default function App({dpsPractice = false}) {
 
     {active && hud && <div className="mode-hud">
       <Minimap touch={touchMode}/>
-      {DIFFICULTY_LABELS[hud.difficulty] && hud.difficulty !== 'normal' && !hud.dps &&
-        <span className="mode-badge mode-hard">{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
+      {DIFFICULTY_LABELS[hud.difficulty] && !hud.dps && !hud.tutorialRun &&
+        <span className="mode-badge" data-difficulty={hud.difficulty}>{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
       {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
     </div>}
 

@@ -57,7 +57,8 @@ export default function Scoreboard({id, highlightId, refreshKey}) {
       <h2><PixelLeaderboard/><span>Hall of Blades</span></h2>
       <div className="scoreboard-tabs" role="tablist" aria-label="기록 종류">
         {BOARDS.map(b => <button key={b.id} type="button" role="tab" title={b.title}
-          aria-selected={board === b.id} className={`scoreboard-tab${board === b.id ? ' scoreboard-tab-on' : ''}${b.id === 'hard' ? ' scoreboard-tab-hard' : ''}`}
+          aria-selected={board === b.id} data-difficulty={b.id === 'pve' ? 'normal' : b.id}
+          className={`scoreboard-tab${board === b.id ? ' scoreboard-tab-on' : ''}`}
           onClick={() => setBoard(b.id)}>{b.label}</button>)}
       </div>
     </header>

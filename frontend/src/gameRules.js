@@ -1177,7 +1177,7 @@ function hpCap(hpmax,owned) {return Math.round((hpmax||PLAYER_BASE.hp)*modifiers
 const PVE_DIFFICULTIES={
   normal:{playerHp:1.5,enemyHp:.5,attack:1},
   hard:{playerHp:1,enemyHp:1,attack:1},
-  'super-hard':{playerHp:1,enemyHp:1,attack:.7,variantChance:.5,variantBonusXp:.5},
+  'super-hard':{playerHp:1,enemyHp:1,attack:.7,enemyAttack:1.2,variantChance:.5,variantBonusXp:.5},
 };
 function normalizeDifficulty(value) {
   if (value==='super-hard') return value;

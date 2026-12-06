@@ -928,7 +928,7 @@ class EnemyArena {
       }
     }
     const strong=spec.tier==='elite'||spec.tier==='boss';
-    const power=(strong?scale.elitePower:scale.power*REGULAR_DAMAGE)*(this.enemyAttackScale??1);
+    const power=(strong?scale.elitePower:scale.power*REGULAR_DAMAGE)*(this.pveRules.enemyAttack??1)*(this.enemyAttackScale??1);
     const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*(spec.tier==='boss'?2:1)*this.enemyHpScale));
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,

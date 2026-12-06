@@ -90,12 +90,13 @@ export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lo
       <div className="settings-segment" role="radiogroup" aria-labelledby="settings-difficulty-label">
         {Object.entries(DIFFICULTY_LABELS).map(([value, label]) =>
           <button key={value} type="button" role="radio" aria-checked={difficulty === value}
+            data-difficulty={value}
             className={`settings-option${difficulty === value ? ' settings-option-on' : ''}`}
             onClick={() => onDifficultyChange(value)}>{label}</button>)}
       </div>
     </div>
     {difficulty === 'hard' && <span className="settings-label">일반보다 내 체력이 줄고 적의 체력이 늘어요.</span>}
-    {difficulty === 'super-hard' && <span className="settings-label">변칙 몹 출현 50% · 추가 경험치 절반 · 내 공격력은 하드의 70%</span>}
+    {difficulty === 'super-hard' && <span className="settings-label">변칙 개체가 더 많이 등장하고, 적이 주는 피해가 늘어나며, 내 공격력이 더 감소합니다.</span>}
     {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
       role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}
       onClick={() => {
