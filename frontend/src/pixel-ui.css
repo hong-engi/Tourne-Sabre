@@ -418,25 +418,24 @@ h1 em { font-style: normal; }
 .lobby-credits button, .version-history-header button {
   border: 0; padding: 0; background: none; color: #d0e8af; cursor: pointer;
 }
-.lobby-credits button { display: flex; align-items: center; gap: 7px; min-height: 42px; }
+.lobby-credits button { min-height: 42px; font: inherit; }
 .lobby-credits button:hover, .version-history-header button:hover { color: #f3ffd9; }
-.lobby-credits button span { color: #a7bbac; font-family: var(--font-pixel-sm); }
 .version-history {
   width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0;
   border: 2px solid #5f8a72; border-top-color: #b7d993; box-shadow: 6px 6px 0 #07101899;
   background: #101d23; color: #e2eee0; font: 12px/1.75 var(--font-pixel);
-  overflow: auto; overscroll-behavior: contain;
+  overflow: hidden;
   user-select: text; -webkit-user-select: text;
 }
+.version-history[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .version-history::backdrop { background: #050a0ecc; }
 .version-history-header {
-  position: sticky; top: 0;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 6px 16px; border-bottom: 1px solid #3c554a; background: #101d23;
 }
 .version-history-header h2 { margin: 0; font-size: 18px; }
 .version-history-header button { min-height: 42px; padding-inline: 8px; }
-.version-history-entries { padding: 0 16px 16px; }
+.version-history-entries { padding: 0 16px 16px; overflow-y: auto; overscroll-behavior: contain; }
 .version-history-entries h3 { margin: 16px 0 4px; color: #d0e8af; font-size: 14px; }
 .version-history-entries ul { margin: 0; padding-inline-start: 18px; }
 .version-history-creator { padding: 12px 16px; border-top: 1px solid #3c554a; color: #bfcdc4; }

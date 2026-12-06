@@ -25,7 +25,7 @@
 - 개발 서버(3000) 실행을 요청받으면 별도 지시가 없는 한 `npm run watch --prefix backend`와 `NODE_OPTIONS=--openssl-legacy-provider npm start --prefix frontend`를 함께 띄운다. `./scripts/dev.sh`로 두 서버(3000, 8080)를 인메모리 스코어보드로 실행할 수도 있다.
 - `npm start --prefix backend`는 통합 서버를 띄운다(`PORT`, 기본 8080, `frontend/build/`가 있으면 함께 서빙). `npm run watch --prefix backend`의 `backend/src/supervisor.js`는 `backend/src`나 공유 `gameRules.js`·`bodyPhysics.js` 변경을 감지한다. 재시작은 서버 플레이어를 지우므로 `GET /map/player`가 비었을 때만 한다. 포트 변경 시 `frontend/src/apiConfig.js`와 `frontend/src/setupProxy.js`를 확인한다.
 - 백엔드의 게임 상태는 인메모리다. MongoDB는 `MONGODB_URI`가 있을 때 스코어보드, 리뷰, 계정과 계정 기록을 저장한다. 로컬 게스트 플레이는 MongoDB 없이 실행할 수 있다. 개인 연결 문자열은 gitignore된 `.env.local`에만 둔다.
-- 로비 푸터와 버전 기록은 [버전 기록](../frontend/VERSION_HISTORY.md)의 첫 `## v…` 항목에서 현재 버전을 읽는다. 프런트 실행·빌드 시 이 제목을 `frontend/package.json`의 `version` 및 `gameRevision`과 대조한다. 리비전이 0보다 크면 네 번째 숫자로 붙인다. 개발 서버를 실행 중에 버전이나 기록을 바꿨다면 다음 실행에서 새 기록을 읽는다. 운영 로비에는 `release` 배포에서 빌드한 버전이 표시된다.
+- 로비 푸터와 버전 기록은 [버전 기록](../frontend/VERSION_HISTORY.md)에서 생성한 `frontend/src/version.js`를 읽는다. 프런트 실행·빌드 시 생성된 데이터와 `frontend/package.json`의 표시 버전이 마크다운과 일치하는지 확인한다. 리비전이 0보다 크면 네 번째 숫자로 붙인다. `npm run version:sync --prefix frontend`를 실행하면 개발 서버는 소스 변경으로 감지해 새 기록을 반영한다. 운영 로비에는 `release` 배포에서 빌드한 버전이 표시된다.
 
 ### 게임 버전 판정과 갱신
 
@@ -36,7 +36,7 @@
    - **마이너(큰 변경)**는 플레이어가 할 수 있는 일이나 게임 진행이 뚜렷하게 달라질 때 제안한다. 새 게임 모드, 새 스테이지·보스, 전투·성장 시스템의 주요 개편이 해당한다. 제안할 때는 플레이어가 새로 할 수 있는 일이나 달라지는 진행 방식을 구체적으로 설명하고, 목표 버전(`1.2.3` → `1.3.0`)에 대한 사용자의 결정을 기다린다.
    - **메이저 또는 출시 단계 전환(대규모 변경)**은 게임의 핵심 구조를 크게 바꾸거나 알파·베타·정식 출시 단계를 전환할 때 적용한다. 마이저 버전이나 출시 단계가 포함된 목표 버전(예: `1.0.0-beta.1` → `1.0.0`)을 제안하고 사용자의 결정을 기다린다.
 2. 큰 변경과 대규모 변경은 목표 버전이나 현행 버전 유지 여부를 사용자가 결정한 뒤 해당 커밋·푸시를 진행한다. 사용자가 이미 결정한 사항은 그대로 적용한다. 출시 단계 전환을 승인받기 전에는 기존 `-alpha`·`-beta` 등의 접미사를 유지한다.
-3. 대상 릴리스에 포함할 항목을 [버전 기록](../frontend/VERSION_HISTORY.md)의 새 `## v<표시-버전>` 제목 아래로 옮긴다. `npm run version:sync --prefix frontend`로 이 제목을 `package.json`과 `package-lock.json`에 반영한다. 리비전은 `gameRevision`에 저장된다. 버전을 유지할 경우 기록할 사항은 `## 미출시`에 적는다. `node scripts/run-logged.js frontend-build`로 확인한 뒤 버전 파일과 기록을 변경과 함께 커밋한다. 이미 커밋한 변경을 푸시할 때 버전 갱신이 필요하면 별도 버전 커밋을 추가한다. 이번 변경에서 버전을 갱신했거나 사용자 결정을 반영했다면 푸시할 때 그 결정을 그대로 적용한다.
+3. 대상 릴리스에 포함할 항목을 [버전 기록](../frontend/VERSION_HISTORY.md)의 새 `## v<표시-버전>` 제목 아래로 옮긴다. `npm run version:sync --prefix frontend`로 이 제목을 `package.json`과 `package-lock.json`에 반영하고, 로비가 읽을 `frontend/src/version.js`를 다시 생성한다. 리비전은 `gameRevision`에 저장된다. 버전을 유지할 경우 기록할 사항은 `## 미출시`에 적는다. `node scripts/run-logged.js frontend-build`로 확인한 뒤 버전 파일과 기록을 변경과 함께 커밋한다. 이미 커밋한 변경을 푸시할 때 버전 갱신이 필요하면 별도 버전 커밋을 추가한다. 이번 변경에서 버전을 갱신했거나 사용자 결정을 반영했다면 푸시할 때 그 결정을 그대로 적용한다.
 
 ## 커밋과 PR
 

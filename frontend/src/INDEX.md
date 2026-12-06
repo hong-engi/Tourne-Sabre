@@ -37,7 +37,7 @@
 | [SkillTooltip.js](SkillTooltip.js) | 39 | 스킬 툴팁 본문과 픽셀 시계 아이콘 | `PixelClock` `SkillTooltip` |
 | [ThreatHud.js](ThreatHud.js) | 120 | 위협도 HUD와 보스 등장 카운트다운 표시 | `ThreatHud` |
 | [TouchControls.js](TouchControls.js) | 384 | 모바일 가상 조이스틱·터치 스킬 패드 | `TOUCH_MOVE_KEY` `loadTouchMoveMode` `useDetectedTouch` `computeJoystickVector` `TouchJoystick` `TouchFollow` `sortByAutoCast` `TouchControls` |
-| [VersionHistory.js](VersionHistory.js) | 34 | 로비 우하단의 제작자 표기와 버전 기록 대화상자 | `VersionHistory` |
+| [VersionHistory.js](VersionHistory.js) | 29 | 로비 우하단의 버전 번호와 제작자 표기를 포함한 버전 기록 대화상자 | `VersionHistory` |
 | [apiConfig.js](apiConfig.js) | 23 | 백엔드 API origin 자동 결정(개발 포트 분기) | `getServerOrigin` `API_ORIGIN` |
 | [arenaArt.js](arenaArt.js) | 243 | 보스 아레나 바닥·벽 색과 아레나 그리기 | `drawBossArena` `outline` `path` `oval` `pavers` `bellSquare` `forgeDeck` `roots` `gateHall` `operaStage` `stormAltar` `reef` … |
 | [arenaGeometry.js](arenaGeometry.js) | 222 | 아레나 다각형 경계·충돌·반경 계산(공유 모듈) | `arenaRadiusAt` `getArenaVertices` `arenaExtents` `firstCircleHit` `clampArenaPoint` `limitArenaVelocity` `playerHurtbox` `circleTouchesBox` `orientedBoxTouchesBox` `firstBoxHit` `firstCircleBoxHit` |
@@ -98,7 +98,7 @@
 | [textbox.js](textbox.js) | 175 | 닉네임 입력창과 하드 모드 설정 저장 | `loadDifficulty` `saveDifficulty` `Textbox` |
 | [updates.js](updates.js) | 64 | 새 빌드 감지 후 런 종료 시점 페이지 새로고침 | `newerBuildAvailable` `reloadIfUpdated` `showUpdateBadge` `takeSavedRun` |
 | [variantArt.js](variantArt.js) | 14 | 변칙 개체 아이콘 이미지 매핑 | `variantIconUrls` |
-| [version.js](version.js) | 3 | 게임 버전 라벨 상수(빌드 시 주입) | `GAME_VERSION` |
+| [version.js](version.js) | 32 | 마크다운에서 생성한 현재 게임 버전과 출시별 변경 기록 | `RELEASES` `GAME_VERSION` |
 | [xpPickups.js](xpPickups.js) | 15 | 경험치 조각·보석 픽업 등급과 이미지 선택 | `XP_PICKUPS` `getXpPickup` |
 
 - **스타일**: `App.css`, `EnemyLab.css`, `IconLab.css`, `augment-picker.css`, `debug-console.css`, `grant-notice.css`, `index.css`, `pixel-ui.css`

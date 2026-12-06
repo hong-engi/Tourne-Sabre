@@ -4,6 +4,7 @@ const { readFileSync, writeFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 const { version, gameRevision } = require('./package.json');
+const releaseModule = path.join(__dirname, 'src', 'version.js');
 
 function readReleases() {
   const history = readFileSync(path.join(__dirname, 'VERSION_HISTORY.md'), 'utf8');
@@ -14,7 +15,13 @@ function readReleases() {
   });
 }
 
-function syncVersion(latest) {
+function renderReleaseModule(releases) {
+  const entries = releases.map(release => `  ${JSON.stringify(release)},`).join('\n');
+  return `// Generated from VERSION_HISTORY.md by npm run version:sync.\nexport const RELEASES = [\n${entries}\n];\nexport const GAME_VERSION = RELEASES[0].version;\n`;
+}
+
+function syncVersion(releases) {
+  const latest = releases[0]?.version;
   const match = /^(\d+\.\d+\.\d+)(?:\.([1-9]\d*))?([+-].+)?$/.exec(latest ?? '');
   if (!match) throw new Error('VERSION_HISTORY.md에 "## v1.2.3" 형식의 출시 제목을 추가해 주세요.');
   const [, base, revision, suffix = ''] = match;
@@ -33,6 +40,8 @@ function syncVersion(latest) {
     pkg.gameRevision = targetRevision;
     writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
   }
+  const source = renderReleaseModule(releases);
+  if (source !== readFileSync(releaseModule, 'utf8')) writeFileSync(releaseModule, source);
   console.log(`게임 버전 v${latest}`);
 }
 
@@ -82,11 +91,14 @@ async function run() {
   const [command, ...args] = process.argv.slice(2);
   const releases = readReleases();
   const latest = releases[0]?.version;
-  if (command === 'sync-version') return syncVersion(latest);
+  if (command === 'sync-version') return syncVersion(releases);
   if (command !== 'start' && command !== 'build') throw new Error(`Unsupported react-scripts command: ${command}`);
   const packageVersion = gameRevision ? version.replace(/^(\d+\.\d+\.\d+)/, `$1.${gameRevision}`) : version;
   if (latest !== packageVersion) {
     throw new Error(`VERSION_HISTORY.md의 최신 출시 항목(${latest ? `v${latest}` : '없음'})과 package.json의 게임 버전(v${packageVersion})이 다릅니다. 출시 제목을 확인한 뒤 npm run version:sync --prefix frontend를 실행해 주세요.`);
+  }
+  if (readFileSync(releaseModule, 'utf8') !== renderReleaseModule(releases)) {
+    throw new Error('버전 기록이 src/version.js에 반영되지 않았습니다. npm run version:sync --prefix frontend를 실행해 주세요.');
   }
   const hash = await buildSoloEngine(command === 'build' ? 'production' : 'development');
   const reactScripts = require.resolve('react-scripts/bin/react-scripts');
@@ -96,7 +108,6 @@ async function run() {
     env: {
       ...process.env,
       REACT_APP_SOLO_WORKER_HASH: hash,
-      REACT_APP_RELEASES: JSON.stringify(releases),
     },
     stdio: 'inherit',
   });

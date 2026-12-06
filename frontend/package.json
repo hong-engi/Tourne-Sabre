@@ -1,7 +1,7 @@
 {
   "name": "tourne-sabre",
-  "version": "0.4.3",
-  "gameRevision": 1,
+  "version": "0.4.4",
+  "gameRevision": 0,
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.7.0",
