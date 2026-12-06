@@ -82,7 +82,10 @@ export function CoinShower() {
       addCoins(shower.amount + pending.current.splice(0).reduce((sum, n) => sum + n, 0));
       setShower(current => current && {...current, fading: true});
     }, hold);
-    const done = setTimeout(() => setShower(null), hold + FADE_MS);
+    const done = setTimeout(() => {
+      if (pending.current.length) addCoins(pending.current.splice(0).reduce((sum, n) => sum + n, 0));
+      setShower(null);
+    }, hold + FADE_MS);
     return () => { clearTimeout(fade); clearTimeout(done); };
   }, [shower && shower.key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!shower) return null;

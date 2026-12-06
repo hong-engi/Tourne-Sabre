@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {playCoinShower} from './CoinShower';
-import {createSecretTracker, SECRET_COINS} from './secretCode';
+import {createSecretTracker, DIFFICULTY_SECRET_SEQUENCE, SECRET_COINS} from './secretCode';
 
 export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드', hell: '지옥'};
 
@@ -23,6 +23,96 @@ const NORMAL_QUIPS = [
   '쉬움을 누르지 않은 당신, 멋집니다.',
   '간도 딱 이 정도가 맛있습니다.',
   '적의 기분: 보통.',
+  '검집은 오늘도 개점휴업입니다.',
+  '기사단은 지각보다 빗맞히는 걸 더 싫어합니다.',
+  '칼날이 먼저 인사합니다.',
+  '적과의 안전거리는 적이 정합니다.',
+  '방패는 별매입니다.',
+  '보스도 문을 열기 전에는 심호흡을 합니다.',
+  '돌다 보면 길도 보이고 어지럽기도 합니다.',
+  '전리품이 반짝이면 발걸음도 빨라집니다.',
+  '적이 모여 있는 건 회의 중이라서 그렇습니다.',
+  '돌진 베기는 늦잠 잔 기사의 출근길입니다.',
+  '한 바퀴만 더 돌고 쉰다고 했습니다.',
+  '보스는 오늘도 자기 차례만 기다립니다.',
+  '오늘도 칼날에 휴무는 없습니다.',
+  '갑옷 안에 간식을 숨겨 왔습니다.',
+  '기사도 뒤로 걸을 수 있습니다. 자주 씁니다.',
+  '체력바는 읽는 법보다 지키는 법이 어렵습니다.',
+  '적에게 등을 보이면 먼저 인사하러 옵니다.',
+  '랜덤은 공평합니다. 기분은 별개입니다.',
+  '전장 청소부가 경험치 조각을 싫어합니다.',
+  '칼은 연마했고 각오는 아직입니다.',
+  '보스 문 앞에서는 다들 잠깐 조용해집니다.',
+  '투구를 쓰면 표정 관리가 쉽습니다.',
+  '적의 공격 예고는 정중한 편입니다.',
+  '검을 너무 오래 돌리면 수프가 생각납니다.',
+  '기사단 체조 첫 동작은 옆으로 피하기입니다.',
+  '주문도 자동 시전하면 마법사가 섭섭해합니다.',
+  '전장에서는 보석 줍는 사람이 제일 바쁩니다.',
+  '기사의 점심시간은 적에게 비밀입니다.',
+  '보스의 자기소개는 보통 바닥부터 시작합니다.',
+  '칼날을 빌려 달라는 적은 아직 못 봤습니다.',
+  '기사단 단체 사진에는 잔상이 찍힙니다.',
+  '칼날이 잘 돌아가면 오늘 할 일의 반은 끝났습니다.',
+  '보스도 자기가 보스인 걸 알고 있습니다.',
+  '멀리서 보면 장관이고 가까이서 보면 장판입니다.',
+  '사격수의 인사는 유난히 빠릅니다.',
+  '경험치 조각이 주머니에서 서로 부딪힙니다.',
+  '갑옷에 주머니를 달아 달라고 건의했습니다.',
+  '검집에 넣기 전에 한 바퀴 더 돌렸습니다.',
+  '장판 위에서는 발재간을 자랑하기 어렵습니다.',
+  '보스전에서 가장 인기 있는 자리는 바닥 표시 밖입니다.',
+  '적이 가까이 오면 칼날이 신이 납니다.',
+  '퇴각도 발음만 잘하면 작전입니다.',
+  '오늘의 추천 각도는 살아남는 쪽입니다.',
+  '적의 회의 안건은 대체로 당신입니다.',
+  '검이 멈추면 기사도 잠깐 어색합니다.',
+  '증강을 고르는 동안에는 고민이 제일 강합니다.',
+  '발밑이 반짝여서 기뻤던 적이 한 번은 있습니다.',
+  '갑옷이 무거운 날은 기분 탓이길 바랍니다.',
+  '코인은 주머니에서 가장 시끄러운 친구입니다.',
+  '칼날이 지나간 자리에 박수를 부탁합니다.',
+  '레벨업할 때마다 기사의 어깨가 올라갑니다.',
+  '말풍선을 오래 읽어도 검은 어지러워하지 않습니다.',
+  '적이 달려오면 반가운 척할 시간이 없습니다.',
+  '기사는 검을 뽑고, 마법사는 주문을 외우고, 보스는 기다립니다.',
+  '보스의 출근 도장은 보통 바닥에 찍힙니다.',
+  '단체로 오는 적은 길을 잃지 않습니다.',
+  '지옥 쪽에서 따뜻한 바람이 불어옵니다.',
+  '초보 기사의 첫 일기는 대부분 달리기로 시작합니다.',
+  '검이 한 말을 방패가 전해 들었습니다.',
+  '칼날 끝에는 개인 공간이 있습니다.',
+  '장화 끈은 입장 전에 묶습니다.',
+  '보스 방에서는 노크할 타이밍이 늘 애매합니다.',
+  '적이 포위하면 인기 투표라고 생각해 봅니다.',
+  '반짝이는 걸 줍다 보면 어디로 가던 중인지 잊습니다.',
+  '칼날은 돌고 심장은 뜁니다. 업무 분담입니다.',
+  '오늘은 냉정하게 싸우기로 했습니다. 첫 피격 전까지는요.',
+  '기사단 구내식당은 빙글빙글 도는 음식을 내놓습니다.',
+  '사격수는 거리를 두는 편이 편하다고 합니다.',
+  '연습 때는 정말 잘 피했습니다.',
+  '보스의 일정표에는 쉬는 시간이 없습니다.',
+  '장판을 피하고 나면 원래 어디로 가려 했는지 생각납니다.',
+  '적도 나름 최선을 다하고 있습니다. 꽤 티가 납니다.',
+  '칼을 돌리는 동안 손을 흔들기 어렵습니다.',
+  '오늘의 목표는 오늘도 살아 돌아오는 겁니다.',
+  '검날에 묻은 먼지를 털다가 한 바퀴 더 돌았습니다.',
+  '기사단은 우회도 지름길로 쳐 줍니다.',
+  '황금 개체는 퇴근이 빠릅니다.',
+  '투구 안에서는 혼잣말이 더 크게 들립니다.',
+  '장화가 바쁜 날은 검집도 바쁩니다.',
+  '장판은 자리를 잡자마자 찾아오는 손님입니다.',
+  '보석 때문에 방향을 튼 건 보석만 알고 있습니다.',
+  '검이 빙글 돌면 먼지도 비켜 줍니다.',
+  '칼질은 열심히 했고 명중은 검에게 물어보세요.',
+  '적에게 차례를 지켜 달라는 건 어려운 부탁입니다.',
+  '보스 방에 도착해서야 오늘 운동량을 확인합니다.',
+  '기사는 오늘도 빈자리를 찾아 달립니다.',
+  '위협도가 오르는 소리에 자세를 고쳐 잡습니다.',
+  '위급할 땐 칼끝보다 발끝이 먼저입니다.',
+  '검을 닦으니 오늘 놓친 보석이 떠오릅니다.',
+  `기사단 금고 암호가 난이도 버튼에 새겨져 있습니다. ${DIFFICULTY_SECRET_SEQUENCE.map(value => DIFFICULTY_LABELS[value]).join(' → ')}, 코인 ${SECRET_COINS}개.`,
 ];
 function pickNormalQuip(previous) {
   const pool = NORMAL_QUIPS.filter(quip => quip !== previous);
@@ -44,6 +134,8 @@ export function DifficultySelector({difficulty, onChange, disabled = false}) {
   const shown = hovered || tapped;
   const quip = useRef(null);
   const quipFor = useRef(null);
+  const secretTracker = useRef(null);
+  if (!secretTracker.current) secretTracker.current = createSecretTracker(Date.now, DIFFICULTY_SECRET_SEQUENCE);
   if (shown !== quipFor.current) {
     quipFor.current = shown;
     if (shown === 'normal') quip.current = pickNormalQuip(quip.current);
@@ -62,6 +154,7 @@ export function DifficultySelector({difficulty, onChange, disabled = false}) {
             onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(current => current === value ? null : current); }}
             onClick={() => {
               onChange(value);
+              if (secretTracker.current(value)) playCoinShower(SECRET_COINS);
               setTapped(pointerType.current === 'mouse' ? null : value);
               pointerType.current = 'mouse';
             }}>{label}</button>
