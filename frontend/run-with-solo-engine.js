@@ -1,15 +1,45 @@
-const { spawn } = require('node:child_process');
+const { execFileSync, spawn } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const { readFileSync } = require('node:fs');
+const { readFileSync, writeFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 const { version, gameRevision } = require('./package.json');
 
-const requireFromReactScripts = createRequire(require.resolve('react-scripts/package.json'));
-const requireFromReactPreset = createRequire(requireFromReactScripts.resolve('babel-preset-react-app/package.json'));
-const webpack = requireFromReactScripts('webpack');
+function readReleases() {
+  const history = readFileSync(path.join(__dirname, 'VERSION_HISTORY.md'), 'utf8');
+  return history.split(/^## /m).slice(1).flatMap(section => {
+    const [title, ...lines] = section.split(/\r?\n/);
+    const match = /^v(\S+)$/.exec(title.trim());
+    return match ? [{version: match[1], changes: lines.filter(line => line.startsWith('- ')).map(line => line.slice(2))}] : [];
+  });
+}
+
+function syncVersion(latest) {
+  const match = /^(\d+\.\d+\.\d+)(?:\.([1-9]\d*))?([+-].+)?$/.exec(latest ?? '');
+  if (!match) throw new Error('VERSION_HISTORY.md에 "## v1.2.3" 형식의 출시 제목을 추가해 주세요.');
+  const [, base, revision, suffix = ''] = match;
+  const target = base + suffix;
+  const targetRevision = Number(revision ?? 0);
+  if (!Number.isSafeInteger(targetRevision)) throw new Error(`게임 리비전 ${revision}을 저장할 수 없습니다.`);
+  const lock = require('./package-lock.json');
+  if (target !== version || target !== lock.version) {
+    execFileSync('npm', ['version', target, '--allow-same-version', '--no-git-tag-version', '--ignore-scripts'], {
+      cwd: __dirname, stdio: 'inherit',
+    });
+  }
+  if (targetRevision !== gameRevision) {
+    const file = path.join(__dirname, 'package.json');
+    const pkg = JSON.parse(readFileSync(file, 'utf8'));
+    pkg.gameRevision = targetRevision;
+    writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
+  }
+  console.log(`게임 버전 v${latest}`);
+}
 
 function buildSoloEngine(mode) {
+  const requireFromReactScripts = createRequire(require.resolve('react-scripts/package.json'));
+  const requireFromReactPreset = createRequire(requireFromReactScripts.resolve('babel-preset-react-app/package.json'));
+  const webpack = requireFromReactScripts('webpack');
   const outputPath = path.join(__dirname, 'public');
   const filename = 'solo-engine.js';
   return new Promise((resolve, reject) => {
@@ -50,19 +80,23 @@ function buildSoloEngine(mode) {
 
 async function run() {
   const [command, ...args] = process.argv.slice(2);
+  const releases = readReleases();
+  const latest = releases[0]?.version;
+  if (command === 'sync-version') return syncVersion(latest);
   if (command !== 'start' && command !== 'build') throw new Error(`Unsupported react-scripts command: ${command}`);
+  const packageVersion = gameRevision ? version.replace(/^(\d+\.\d+\.\d+)/, `$1.${gameRevision}`) : version;
+  if (latest !== packageVersion) {
+    throw new Error(`VERSION_HISTORY.md의 최신 출시 항목(${latest ? `v${latest}` : '없음'})과 package.json의 게임 버전(v${packageVersion})이 다릅니다. 출시 제목을 확인한 뒤 npm run version:sync --prefix frontend를 실행해 주세요.`);
+  }
   const hash = await buildSoloEngine(command === 'build' ? 'production' : 'development');
   const reactScripts = require.resolve('react-scripts/bin/react-scripts');
   const options = command === 'build' ? ['--require=./check-build-files.js'] : [];
-  const versionHistory = readFileSync(path.join(__dirname, 'VERSION_HISTORY.md'), 'utf8');
-  const gameVersion = gameRevision ? version.replace(/^(\d+\.\d+\.\d+)/, `$1.${gameRevision}`) : version;
   const child = spawn(process.execPath, [reactScripts, ...options, command, ...args], {
     cwd: __dirname,
     env: {
       ...process.env,
       REACT_APP_SOLO_WORKER_HASH: hash,
-      REACT_APP_VERSION: gameVersion,
-      REACT_APP_VERSION_HISTORY: versionHistory,
+      REACT_APP_RELEASES: JSON.stringify(releases),
     },
     stdio: 'inherit',
   });

@@ -1,2 +1,2 @@
-// The frontend runner combines package.json's version and gameRevision at build time.
-export const GAME_VERSION = process.env.REACT_APP_VERSION || '';
+export const RELEASES = JSON.parse(process.env.REACT_APP_RELEASES || '[]');
+export const GAME_VERSION = RELEASES[0]?.version ?? '';

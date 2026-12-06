@@ -429,7 +429,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-skill-btn.skill-charging .skill-timer-track { height: 3px; }
 
 /* ---------- lobby scoreboard ---------- */
-.lobby-columns { display: grid; grid-template-columns: 438px auto; margin: auto 0; max-width: 100%; }
+.lobby-columns { display: grid; grid-template-columns: 438px auto 0; margin: auto 0; max-width: 100%; }
 .lobby-columns > .lobby-card { grid-area: 1 / 1; width: 100%; margin: 0; }
 .lobby-columns > .lobby-dock { grid-area: 2 / 1; }
 .lobby-columns-open > .lobby-card { min-height: 330px; }
@@ -445,6 +445,15 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   width: 450px; margin-left: 17px; opacity: 1; visibility: visible; pointer-events: auto;
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s;
 }
+.scoreboard-handle {
+  grid-area: 1 / 3; width: 40px; margin-left: 12px; padding: 12px 8px;
+  display: flex; align-items: center; justify-content: center; color: #eacb79; cursor: pointer;
+  transition: margin-left 260ms cubic-bezier(.22, 1, .36, 1), background-color 140ms ease, color 140ms ease;
+}
+.scoreboard-handle-open { margin-left: 4px; }
+.scoreboard-handle:hover { background-color: #1a2d36; color: #ffe79e; }
+.scoreboard-handle-leaderboard { display: block; width: 20px; height: 18px; fill: currentColor; }
+.scoreboard-handle-icon { display: block; fill: currentColor; transform: scaleX(-1); }
 .scoreboard { position: absolute; top: 3px; left: 3px; bottom: 9px; width: 438px; display: flex; flex-direction: column; padding: 24px 24px 18px; background: #101d23f2; color: #c9d9c1; text-align: left; }
 .scoreboard-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .scoreboard-head h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #eacb79; font-size: 14px; letter-spacing: 1px; }
@@ -491,6 +500,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
     transition: max-height 260ms cubic-bezier(.22, 1, .36, 1), margin-top 260ms cubic-bezier(.22, 1, .36, 1), padding-top 260ms cubic-bezier(.22, 1, .36, 1), padding-bottom 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s;
   }
   .scoreboard { position: static; width: min(438px, 100%); max-width: 100%; min-height: 240px; }
+  .scoreboard-handle { width: min(438px, 100%); height: 38px; margin: 12px 0 0; padding: 8px 12px; }
+  .scoreboard-handle-open .scoreboard-handle-icon { transform: rotate(-90deg); }
 }
 @media(max-width: 480px), (max-height: 500px) {
   .scoreboard { padding: 16px 18px 14px; }

@@ -54,6 +54,11 @@ function PixelBook() {
   BOOK_ICON.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rects.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"/>); }));
   return <svg className="lobby-codex-icon" viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{rects}</svg>;
 }
+function PixelTriangle() {
+  return <svg className="scoreboard-handle-icon" viewBox="0 0 5 9" width="10" height="18" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+    <path d="M0 0h1v1h1v1h1v1h1v1h1v1H4v1H3v1H2v1H1v1H0z"/>
+  </svg>;
+}
 function PixelReview() {
   return <svg viewBox="0 0 16 16" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
     <path fill="currentColor" fillRule="evenodd" d="M1 2h14v10H7l-4 3v-3H1zm2 2v6h2v1l2-1h6V4zm1 1h8v1H4zm0 3h6v1H4z"/>
@@ -410,10 +415,6 @@ export default function App({dpsPractice = false}) {
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
     </section>
     <nav className="lobby-dock" aria-label="메인 메뉴">
-      <button type="button" className="lobby-dock-button lobby-scoreboard-button"
-        aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard" onClick={() => setScoreboardOpen(open => !open)}>
-        <PixelLeaderboard/><span>순위표</span>
-      </button>
       <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       <SettingsButton expanded={settingsOpen} onClick={() => changeLobbyView(!settingsOpen)}/>
       <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>
@@ -421,6 +422,13 @@ export default function App({dpsPractice = false}) {
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" accountId={account.id} difficulty={difficulty} lastRun={lastRun}/>
     </div>
+    <button type="button" className={`scoreboard-handle${scoreboardOpen ? ' scoreboard-handle-open' : ''}`}
+      aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard"
+      aria-label={scoreboardOpen ? '순위표 접기' : '순위표 펼치기'}
+      title={scoreboardOpen ? '순위표 접기' : '순위표 펼치기'}
+      onClick={() => setScoreboardOpen(open => !open)}>
+      {scoreboardOpen ? <PixelTriangle/> : <PixelLeaderboard className="scoreboard-handle-leaderboard"/>}
+    </button>
     </div></div>}
     {!active && !dpsPractice && <VersionHistory/>}
     {active && dpsReady && !grantShown && <DpsReady run={hud.dps} augments={hud.augments} onStart={startDpsRun} onCancel={quitGame}/>}

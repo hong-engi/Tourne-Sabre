@@ -1,6 +1,6 @@
 {
   "name": "tourne-sabre",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "gameRevision": 0,
   "private": true,
   "dependencies": {
@@ -21,6 +21,7 @@
     "web-vitals": "^1.1.2"
   },
   "scripts": {
+    "version:sync": "node run-with-solo-engine.js sync-version",
     "start": "node run-with-solo-engine.js start",
     "build": "node run-with-solo-engine.js build",
     "test": "react-scripts test",
