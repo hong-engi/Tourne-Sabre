@@ -1174,13 +1174,15 @@ function modifiers(owned) {
 const PLAYER_BASE={hp:100,hpPerLevel:8,damage:15,damagePerLevel:0.8,moveAccel:3.6,swSpeedDeg:180,swLength:110,swWidth:44,bladeGap:15,r:25,knockback:175};
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
 function hpCap(hpmax,owned) {return Math.round((hpmax||PLAYER_BASE.hp)*modifiers(owned).hpCapRatio);}
+const normalPve={playerHp:1.5,enemyHp:.5,attack:1};
 const PVE_DIFFICULTIES={
-  normal:{playerHp:1.5,enemyHp:.5,attack:1},
+  easy:Object.assign({},normalPve,{playerHp:normalPve.playerHp*1.5,startingAugments:2}),
+  normal:normalPve,
   hard:{playerHp:1,enemyHp:1,attack:1},
   'super-hard':{playerHp:1,enemyHp:1,attack:.7,enemyAttack:1.2,variantChance:.5,variantBonusXp:.5},
 };
 function normalizeDifficulty(value) {
-  if (value==='super-hard') return value;
+  if (value==='easy'||value==='super-hard') return value;
   return value==='hard'||value===true?'hard':'normal';
 }
 function stats(level,owned,difficulty,pvp=false) {

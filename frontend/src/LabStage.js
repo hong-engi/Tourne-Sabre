@@ -35,7 +35,7 @@ export function makeLabPlayer(kit={}){
 // Same hit feedback as the game (frameUpdater's hitEffect).
 export function showLabHit(hit){
   if(hit.burst)return addEffect(hit.burst,hit,'');
-  if(hit.blocked)return addEffect('shield',hit,'방어');
+  if(hit.blocked)return addEffect('shield',hit);
   if(hit.smite)addEffect('smite',hit,'');
   if(hit.burn)return addEffect(hit.killed?'kill':'burn',hit,hit.killed?'처치':`${hit.damage}`);
   if(hit.deflect&&!hit.damage)return addEffect('deflect',hit,'');

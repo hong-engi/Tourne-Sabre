@@ -19,7 +19,8 @@ function debugBoss(id, boss) {
   const arena = runtime.arenaFor(p._id);
   const bossType = order <= BOSSES.length ? BOSSES[order - 1] : undefined;
   if (!arena.debugJumpTo(threat, Date.now(), bossType)) throw new Error('PvE 방이 아닙니다');
-  while ((p.bonusAugments || 0) < order - 1) progression.grantBossChoiceSync(p._id);
+  const startingAugments = p.tutorial || p.dps ? 0 : rules.PVE_DIFFICULTIES[p.difficulty]?.startingAugments || 0;
+  while ((p.bonusAugments || 0) < startingAugments + order - 1) progression.grantBossChoiceSync(p._id);
   return { ok: true, threat, bonusAugments: p.bonusAugments || 0 };
 }
 
@@ -81,7 +82,15 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
             record.dps = dps;
             if (randomDps) progression.chooseRandomDpsBuild(record);
             else if (!repeat) progression.ensureOfferSync(record._id);
-          } else playLog.start(record);
+          } else {
+            const startingAugments = rules.PVE_DIFFICULTIES[record.difficulty].startingAugments;
+            if (startingAugments && !record.tutorial && !payload.rejoin) {
+              record.bonusAugments = startingAugments;
+              progression.ensureOfferSync(record._id);
+              record.choosingAugment = !!record.augmentOffer;
+            }
+            playLog.start(record, now);
+          }
         } else runtime.arenaFor(record._id);
         if (record.tutorial && !record.tutorialFinished) progression.ensureOfferSync(record._id);
         const players = [progression.playerPublic(record, now)];

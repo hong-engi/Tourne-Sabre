@@ -4,6 +4,7 @@ import {API_ORIGIN} from './apiConfig';
 import {readPersonalBestRun} from './personalBest';
 
 const BOARDS = [
+  {id: 'easy', label: '쉬움', title: 'PvE 솔로 · 쉬움 모드'},
   {id: 'pve', label: '일반', title: 'PvE 솔로 · 일반 모드'},
   {id: 'hard', label: '하드', title: 'PvE 솔로 · 하드 모드'},
   {id: 'super-hard', label: '슈퍼하드', title: 'PvE 솔로 · 슈퍼하드 모드'},

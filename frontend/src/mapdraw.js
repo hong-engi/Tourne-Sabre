@@ -4627,7 +4627,8 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
   if (!me) {ctx.restore();return;}
   ctx.textAlign='center';
   effects.forEach(fx => {
-    if(fx.type==='levelUp'||!fx.text)return;
+    const blocked=fx.type==='shield'&&fx.blocked;
+    if(fx.type==='levelUp'||(!blocked&&!fx.text))return;
     const t = Math.max(0, time - fx.born) / 1000;
     const alpha = Math.max(0, 1 - t);
     if(alpha<=0.01)return;
@@ -4636,6 +4637,10 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, zoomSc
     if(tx<-80||tx>world.width+80||ty<-80||ty>world.height+80)return;
     const impact=fx.type==='impact'||fx.type==='kill'||fx.type==='hurt';
     ctx.globalAlpha = alpha;
+    if(blocked){
+      sprite(ctx,'variant:shield',tx-10,ty-16,20,20);
+      return;
+    }
     ctx.font=fx.type==='burn'?'bold 13px system-ui, sans-serif':impact?'bold 18px system-ui, sans-serif':fx.type==='level'?'bold 20px system-ui, sans-serif':'12px system-ui, sans-serif';
     ctx.fillStyle='#071018';
     ctx.fillText(fx.text, tx, ty + 1.5);
@@ -4735,13 +4740,18 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,true);
   ctx.textAlign='center';
   effects.forEach(fx=>{
-    if(fx.type==='levelUp'||!fx.text)return;
+    const blocked=fx.type==='shield'&&fx.blocked;
+    if(fx.type==='levelUp'||(!blocked&&!fx.text))return;
     const t=Math.max(0,time-fx.born)/1000;
     const alpha=Math.max(0,1-t);
     if(alpha<=0.01)return;
     const tx=Math.round(world.width/2+fx.x-cx),ty=Math.round(world.height/2+fx.y-cy-44-(fxReduced?0:t*28));
     const impact=fx.type==='impact'||fx.type==='kill'||fx.type==='hurt';
     ctx.globalAlpha=alpha;
+    if(blocked){
+      sprite(ctx,'variant:shield',tx-10,ty-16,20,20);
+      return;
+    }
     ctx.font=impact?'bold 18px system-ui, sans-serif':'bold 13px system-ui, sans-serif';
     ctx.fillStyle='#071018';ctx.fillText(fx.text,tx,ty+1.5);
     ctx.fillStyle=fx.type==='hurt'?'#ff9b87':fx.type==='kill'?'#fff0b8':fx.type==='shield'?'#b8dcff':'#e6c87f';

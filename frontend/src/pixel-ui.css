@@ -381,6 +381,7 @@ h1 em { font-style: normal; }
 .settings-option-on { --frame: #82d9ba; --hi: #82d9ba33; background: #142c33; color: #a8f0d4; }
 
 /* ---------- difficulty labels ---------- */
+[data-difficulty='easy'] { --difficulty-frame: #8fc8f4; --difficulty-ink: #c1e5ff; --difficulty-bg: #152a3a; }
 [data-difficulty='normal'] { --difficulty-frame: #82d9ba; --difficulty-ink: #a8f0d4; --difficulty-bg: #142c28; }
 [data-difficulty='hard'] { --difficulty-frame: #f0c66e; --difficulty-ink: #ffe2a0; --difficulty-bg: #322612; }
 [data-difficulty='super-hard'] { --difficulty-frame: #f16d47; --difficulty-ink: #ffd0aa; --difficulty-bg: #3b1b16; }
@@ -392,21 +393,59 @@ h1 em { font-style: normal; }
   --frame: var(--difficulty-frame); --hi: #ffffff24;
   background: var(--difficulty-bg);
 }
-[data-difficulty='super-hard']::after {
-  content: ''; flex: 0 0 10px; height: 13px; transform-origin: center bottom;
-  background: linear-gradient(to top, #ffe1a1, #ff9b39 38%, #ec512b 76%);
-  clip-path: polygon(15% 91%, 3% 66%, 20% 43%, 28% 57%, 58% 0, 61% 36%, 76% 52%, 86% 34%, 97% 68%, 84% 91%, 60% 100%, 35% 100%);
-}
 [data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on) {
-  text-shadow: 0 0 7px #ec512b99;
+  position: relative; isolation: isolate;
+  color: #ffe1bc;
+  text-shadow: 0 1px #290b08, 1px 0 #290b08, -1px 0 #290b08, 0 -1px #290b08;
+}
+[data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on)::before,
+[data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on)::after {
+  content: ''; position: absolute; pointer-events: none;
+  transform-origin: center bottom;
+}
+[data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on)::before {
+  inset: -8px 0 0; z-index: -1;
+  background: linear-gradient(to top, #792719, #ab301c 57%, #ee5425 84%, #ff9144);
+  clip-path: polygon(
+    5% 100%, 2% 82%, 3% 62%, 9% 43%, 12% 28%, 11% 14%, 16% 24%, 18% 41%,
+    15% 59%, 20% 51%, 24% 39%, 25% 56%, 22% 76%, 23% 100%,
+    32% 100%, 28% 79%, 31% 62%, 38% 46%, 42% 25%, 40% 12%, 43% 0,
+    45% 14%, 49% 26%, 49% 41%, 45% 63%, 52% 54%, 57% 37%, 58% 57%,
+    54% 78%, 55% 100%,
+    68% 100%, 64% 82%, 66% 63%, 71% 50%, 71% 63%, 75% 70%, 74% 52%,
+    78% 36%, 86% 21%, 88% 9%, 91% 23%, 89% 36%, 85% 49%, 85% 62%,
+    91% 52%, 92% 40%, 96% 56%, 97% 76%, 93% 100%
+  );
 }
 [data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on)::after {
-  animation: difficulty-flame .9s ease-in-out infinite alternate;
+  inset: auto 1px 0; height: 1.4em; z-index: 1;
+  background:
+    radial-gradient(ellipse 7% 68% at 23% 100%, #fff2ad 8%, #ffb74b 39%, #ff683000 91%),
+    radial-gradient(ellipse 7% 59% at 52% 100%, #fff2ad 8%, #ffb74b 39%, #ff683000 91%),
+    radial-gradient(ellipse 7% 70% at 79% 100%, #fff2ad 8%, #ffb74b 39%, #ff683000 91%),
+    linear-gradient(to top, #ff9e3a, #fd662ada 39%, #ff9a42b8 85%);
+  clip-path: polygon(
+    18% 100%, 15% 84%, 16% 66%, 20% 50%, 22% 34%, 20% 13%, 25% 25%,
+    27% 43%, 25% 62%, 29% 53%, 31% 40%, 32% 63%, 30% 84%, 27% 100%,
+    47% 100%, 44% 83%, 45% 62%, 49% 50%, 51% 34%, 51% 20%, 54% 31%,
+    56% 48%, 54% 65%, 58% 59%, 60% 49%, 60% 71%, 57% 87%, 55% 100%,
+    75% 100%, 71% 83%, 71% 62%, 73% 49%, 75% 65%, 78% 68%, 76% 51%,
+    77% 34%, 82% 16%, 83% 0, 86% 19%, 85% 34%, 82% 49%, 82% 60%,
+    85% 69%, 87% 60%, 88% 76%, 85% 92%, 83% 100%
+  );
 }
-@keyframes difficulty-flame {
-  0% { transform: skewX(-8deg) scaleY(.83); }
-  55% { transform: skewX(6deg) scaleY(1.08); }
-  100% { transform: skewX(-2deg) scaleY(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on)::before {
+    animation: difficulty-flame-rise 1.32s ease-in-out infinite;
+  }
+  [data-difficulty='super-hard']:is(.mode-badge, .settings-option-on, .scoreboard-tab-on)::after {
+    animation: difficulty-flame-rise .92s ease-in-out -.37s infinite reverse;
+  }
+}
+@keyframes difficulty-flame-rise {
+  0%, 100% { transform: skewX(-4deg) scaleY(.85); }
+  34% { transform: skewX(7deg) scaleY(1); }
+  67% { transform: skewX(-7deg) scaleY(.92); }
 }
 
 /* ---------- lobby credits and version history ---------- */
@@ -446,13 +485,13 @@ h1 em { font-style: normal; }
 .lobby-dock {
   --frame: #77968e;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 16px; padding: 8px; background: #101d2373;
+  margin-top: 16px; padding: 5px 8px; background: #101d2373;
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
 }
 .lobby-dock .lobby-dock-button {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  min-width: 0; min-height: 52px; padding: 4px 2px; border: 0; cursor: pointer;
+  min-width: 0; min-height: 44px; padding: 4px 2px; border: 0; cursor: pointer;
   background: transparent; color: #e2eee0; text-decoration: none; white-space: nowrap;
   font: 10px/1.15 var(--font-pixel-sm);
   box-shadow: none;

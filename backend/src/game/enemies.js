@@ -12,7 +12,7 @@ const {orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose,bladeTouch
 const {preparePlayerAttackWeapon,playerWeaponTouches,playerWeaponContact}=require('../../../frontend/src/playerWeaponGeometry');
 const ATTACK_KNOCKBACK=260;
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
-const REHIT_MS=900;
+const REHIT_MS=500;
 // Sword poses carry the server time of the enemies on the player's screen
 // (vt); hits are checked against enemies rewound to that time, at most this far.
 // On phones a pose reaches the server view delay (up to 200ms) + a round trip

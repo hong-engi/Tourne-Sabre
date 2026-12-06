@@ -52,7 +52,7 @@ async function verifyTarget(runs, storage) {
 async function resetScores(runs, storage, apply) {
   const cutoff = new Date();
   const filter = {
-    board: { $in: Object.values(storage) },
+    board: { $in: Object.keys(BOARDS).map(board => storage[board]) },
     score: { $gt: 0 },
     $or: [{ endedAt: { $lte: cutoff } }, { endedAt: null }],
   };

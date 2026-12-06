@@ -62,7 +62,7 @@ Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from on
 
 ### Google 로그인 설정
 
-1. Google Cloud에서 동의 화면을 구성하고 **웹 애플리케이션** OAuth 클라이언트를 만든다. **승인된 JavaScript 원본**에 게임의 기준 URL을 등록한다. 운영 예시는 `https://tourne-sabre-sg.onrender.com`, 로컬 CRA 개발 서버는 `http://localhost:3000`이다. 경로와 끝의 슬래시 없이 입력한다. [Google Identity Services 설정](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+1. Google Cloud에서 동의 화면을 구성하고 **웹 애플리케이션** OAuth 클라이언트를 만든다. **승인된 JavaScript 원본**에 게임의 기준 URL을 등록한다. 운영 예시는 `https://tourne-sabre-sg.onrender.com`, 로컬 CRA 개발 서버는 `http://localhost:3000`이다. 경로와 끝의 슬래시 없이 입력한다. [Google어 Identity Services 설정](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
 2. 백엔드 환경에 `GOOGLE_CLIENT_ID`와 `GOOGLE_LOGIN_ORIGIN`을 설정한다. `GOOGLE_LOGIN_ORIGIN` 값은 게임을 여는 원본과 같아야 한다. 두 값이 설정되면 해당 원본의 로비에 로그인 버튼이 표시된다.
 3. `MONGODB_URI`로 기존 MongoDB 연결을 사용한다. Google 계정 세션과 난이도별 개인 최고 XP는 서버에서 저장한다. 브라우저에서 처음 로그인할 때 보관 중인 게스트 기록을 가져와 난이도별로 높은 쪽을 저장한다.
 

@@ -36,7 +36,7 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS, gameplay = true }
   app.get('/healthz', (req, res) => {
     res.json({ ok: true, dbReady: true, storage: 'memory', scoreboard: runStore.storage });
   });
-  // Scoreboard: best runs per board (pve | hard | super-hard | pvp).
+  // Scoreboard: best runs per difficulty or PvP.
   app.get('/scores', async (req, res) => {
     const board = BOARDS.includes(req.query.board) ? req.query.board : 'pve';
     const entries = await runStore.top(board, req.query.limit);

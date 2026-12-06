@@ -10,9 +10,10 @@
 const mongoose = require('mongoose');
 const {normalizeDifficulty} = require('../../../frontend/src/gameRules');
 
-// Historical 'pve' rows used the balance now offered in Hard mode.
-const BOARD_STORAGE = { pve: 'normal', hard: 'pve', 'super-hard': 'super-hard', pvp: 'pvp' };
+// Historical 'pve' rows belong to Hard. Historical 'easy' rows used the old XP bonus.
+const BOARD_STORAGE = { easy: 'easy-start', pve: 'normal', hard: 'pve', 'super-hard': 'super-hard', pvp: 'pvp' };
 const BOARDS = Object.keys(BOARD_STORAGE);
+const BOARD_IDS_BY_STORAGE = Object.fromEntries(Object.entries(BOARD_STORAGE).map(([board, storage]) => [storage, board]));
 const MEMORY_CAP = 5000;
 const NAME_MAX = 16;
 
@@ -90,7 +91,7 @@ function publicRow(r) {
     id: r._id ? String(r._id) : undefined,
     playerId: r.playerId,
     name: r.name,
-    board: r.board === 'pve' ? 'hard' : r.board === 'normal' ? 'pve' : r.board,
+    board: BOARD_IDS_BY_STORAGE[r.board] ?? r.board,
     visitedPvp: !!r.visitedPvp,
     score: r.score,
     lv: r.lv,

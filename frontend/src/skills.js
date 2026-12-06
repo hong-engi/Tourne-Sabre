@@ -367,7 +367,10 @@ function stepSword(player,mod,s,now,dt,whirl) {
     if (!s.burstNextAt) s.burstNextAt=now+V.allRoundSlash.intervalMs;
     if (now>=s.burstNextAt) {s.burstUntil=now+V.allRoundSlash.durationMs;s.burstNextAt=now+V.allRoundSlash.intervalMs;}
   }
-  if (own.refluxBlade&&s.reflux) {
+  if (now<(s.until.iaido||0)) {
+    // 발도를 준비하는 동안 검은 그 자리에 멈춘다.
+    counts=false;
+  } else if (own.refluxBlade&&s.reflux) {
     const r=s.reflux,step=Math.min(r.left,Math.PI*dt/(V.refluxBlade.rewindMs/1000));
     player.sw_angle=(before+(r.phase==='back'?1:-1)*dir*step)%TAU;
     r.left-=step;

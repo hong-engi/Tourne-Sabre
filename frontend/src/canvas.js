@@ -105,8 +105,11 @@ const makePlayer = async (name, difficulty='normal', tutorial=false, dps=null, d
     next.augmentMenuOpen=next.dps.phase==='draft';
     next.manualPaused=!next.augmentMenuOpen;
     setSkillPause(next,true,performance.now());
-  }
-  else if (!tutorial && !next.loadout.length) next.augmentMenuAt=performance.now()+400;
+  } else if (!tutorial && next.augmentOffer) {
+    next.augmentMenuAt=0;
+    next.augmentMenuOpen=true;
+    setSkillPause(next,true,performance.now());
+  } else if (!tutorial && !next.loadout.length) next.augmentMenuAt=performance.now()+400;
   map.setActivePlayer(player);
   resetEffects();
   return next.id;

@@ -1,8 +1,8 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {playCoinShower} from './CoinShower';
 import {createSecretTracker, SECRET_COINS} from './secretCode';
 
-export const DIFFICULTY_LABELS = {normal: '일반', hard: '하드', 'super-hard': '슈퍼하드'};
+export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드'};
 
 // 8x8 pixel gear, drawn like the tooltip clock so it stays crisp.
 const GEAR = [
@@ -73,19 +73,12 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, diffic
   const trimmedNickname = nicknameDraft?.trim();
   const recommended = new Set(recommendations);
   const tracker = useRef(null);
-  const [secretNote, setSecretNote] = useState('');
   if (!tracker.current) tracker.current = createSecretTracker();
-  useEffect(() => {
-    if (!secretNote) return undefined;
-    const timer = setTimeout(() => setSecretNote(''), 2500);
-    return () => clearTimeout(timer);
-  }, [secretNote]);
   const watchSecret = e => {
     const button = e.target.closest && e.target.closest('button');
     if (!button) return;
     if (tracker.current(button.dataset.secret || '')) {
       playCoinShower(SECRET_COINS);
-      setSecretNote(`비밀 코드! 코인 ${SECRET_COINS}개`);
     }
   };
 
@@ -127,6 +120,7 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, diffic
             onClick={() => onDifficultyChange(value)}>{label}</button>)}
       </div>
     </div>
+    {difficulty === 'easy' && <span className="settings-label">최대 체력이 일반의 1.5배가 되고, 전투 전에 증강 두 개를 고릅니다.</span>}
     {difficulty === 'hard' && <span className="settings-label">일반보다 내 체력이 줄고 적의 체력이 늘어요.</span>}
     {difficulty === 'super-hard' && <span className="settings-label">변칙 개체가 더 많이 등장하고, 적이 주는 피해가 늘어나며, 내 공격력이 더 감소합니다.</span>}
     {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
@@ -150,6 +144,5 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, diffic
     </div>
     {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
     {tutorialAction}
-    {secretNote && <p className="settings-label" role="status">{secretNote}</p>}
   </div>;
 }

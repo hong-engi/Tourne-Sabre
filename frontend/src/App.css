@@ -439,7 +439,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .lobby-dock .account-panel { cursor: default; white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .account-panel .mode-switch-btn { padding-inline: 4px; max-width: 100%; font: inherit; }
 .scoreboard-drawer {
-  grid-area: 1 / 2; position: relative; flex: none; width: 0; margin: -3px 0 -9px 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
+  grid-area: 1 / 2 / 3; position: relative; flex: none; width: 0; margin: -3px 0 -9px 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s linear 260ms;
 }
 .scoreboard-drawer-open {
@@ -447,7 +447,9 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s;
 }
 .scoreboard-handle {
-  grid-area: 1 / 3; width: 40px; margin-left: 12px; padding: 12px 8px;
+  grid-area: 1 / 3 / 3; width: 40px; margin-left: 12px; padding: 12px 8px;
+  /* Align the 3px handle frame with the dock's 2px frame. */
+  margin-bottom: 1px;
   display: flex; align-items: center; justify-content: center; color: #eacb79; cursor: pointer;
   transition: margin-left 260ms cubic-bezier(.22, 1, .36, 1), background-color 140ms ease, color 140ms ease;
 }
@@ -455,7 +457,11 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .scoreboard-handle:hover { background-color: #1a2d36; color: #ffe79e; }
 .scoreboard-handle-leaderboard { display: block; width: 20px; height: 18px; fill: currentColor; }
 .scoreboard-handle-icon { display: block; fill: currentColor; transform: scaleX(-1); }
-.scoreboard { position: absolute; top: 3px; left: 3px; bottom: 9px; width: 438px; display: flex; flex-direction: column; padding: 24px 24px 18px; background: #101d23f2; color: #c9d9c1; text-align: left; }
+.scoreboard {
+  /* Inset 1px past the drawer's 9px shadow allowance to match the handle. */
+  position: absolute; top: 3px; left: 3px; bottom: 10px; width: 438px;
+  display: flex; flex-direction: column; padding: 24px 24px 18px; background: #101d23f2; color: #c9d9c1; text-align: left;
+}
 .scoreboard-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .scoreboard-head h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #eacb79; font-size: 14px; letter-spacing: 1px; }
 .scoreboard-icon { width: 18px; height: 16px; fill: currentColor; flex: none; }
