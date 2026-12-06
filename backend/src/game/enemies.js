@@ -145,13 +145,22 @@ function pveStrength(level) {
   const ratio=level/40;
   return {hp:12*Math.pow(ratio,.8),damage:4.55*Math.sqrt(ratio)};
 }
+function pveCombatRamp(level) {
+  const progress=Math.max(0,Math.min(1,(level-4)/(15-4)));
+  return {hp:Math.pow(6,progress),attack:Math.pow(4,progress),move:Math.pow(3,progress)};
+}
 function threatScale(level,mode='pvp') {
   const n=Math.max(0,level-1);
   const speed=Math.min(1.35,1+.03*n);
   if (mode==='pve') {
     const {hp,damage}=pveStrength(level);
     const eliteHp=hp-(hp-1)*.2;
-    return {hp,eliteHp,power:damage/REGULAR_DAMAGE,elitePower:damage,speed};
+    const ramp=pveCombatRamp(level);
+    return {
+      hp:hp*ramp.hp,eliteHp:eliteHp*ramp.hp,
+      power:damage*ramp.attack/REGULAR_DAMAGE,elitePower:damage*ramp.attack,
+      speed,move:ramp.move,
+    };
   }
   // Regular enemies' base HP is 75% of the old values and their base damage
   // REGULAR_DAMAGE (80%) of the old values, so the threat-1 multipliers are
@@ -924,7 +933,7 @@ class EnemyArena {
     const enemy = {id: `ai-${++this.sequence}`, type, level,
       x:spawnX,y:spawnY,
       vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level,this.mode),
-      power, speedScale: scale.speed, contact: Math.round(spec.contact*power),
+      power, speedScale: scale.speed, moveScale: scale.move ?? 1, contact: Math.round(spec.contact*power),
       angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
       nextShot: now + 1200 + this.random()*800};
     if (spec.tier) enemy.tier=spec.tier;
@@ -1755,7 +1764,8 @@ class EnemyArena {
       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
       const areaSlow=this.chronoSlow(e.x,e.y,players)*gravSlow,arenaSpeed=arena&&e.tier!=='boss'?arena.speed:1;
       e.fieldSlowed=areaSlow*arenaSpeed<1;
-      const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed*(this.enemyMoveScale??1),speedScale=(e.speedScale||1)*slow*this.variantSpeed(e,now)*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
+      const moveScale=(e.moveScale??1)*(this.enemyMoveScale??1);
+      const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed*moveScale,speedScale=(e.speedScale||1)*slow*this.variantSpeed(e,now)*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
         const bonus=dt*300;
