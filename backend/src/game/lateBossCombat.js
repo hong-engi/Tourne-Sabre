@@ -308,8 +308,8 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     if(!e.body){
       e.body=[];e.facing=Math.atan2(c.ny,c.nx);
       for(let i=0;i<9;i++){
-        const d=48+i*39,p={x:e.x-Math.cos(e.facing)*d,y:e.y-Math.sin(e.facing)*d},s=A.spawnPart(e,'segment',p,now);
-        s.index=i;s.r=24;s.facing=e.facing;s.contact=Math.round(14*(e.power||1));e.body.push(s.id);
+        const d=68+i*56,p={x:e.x-Math.cos(e.facing)*d,y:e.y-Math.sin(e.facing)*d},s=A.spawnPart(e,'segment',p,now);
+        s.index=i;s.r=44;s.facing=e.facing;s.contact=Math.round(14*(e.power||1));e.body.push(s.id);
       }
     }
     if(e.phase==='run'){

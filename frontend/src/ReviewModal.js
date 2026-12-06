@@ -1,7 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {API_ORIGIN} from './apiConfig';
 import {GAME_VERSION} from './version';
-import {addCoins, getDeviceId, subscribeCoins, getCoins} from './coins';
+import {addCoins, getDeviceId} from './coins';
+import {CoinIcon} from './CoinShower';
 
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 2000;
@@ -26,12 +27,10 @@ export default function ReviewModal({onClose, lastRun, nickname}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [thanks, setThanks] = useState(null);
-  const [coins, setCoins] = useState(getCoins);
   const textRef = useRef(null);
   const composing = useRef(false);
   const valid = length >= MIN_LENGTH && length <= MAX_LENGTH;
 
-  useEffect(() => subscribeCoins(setCoins), []);
   useEffect(() => {
     const onKey = e => {
       if (e.key !== 'Escape') return;
@@ -74,8 +73,9 @@ export default function ReviewModal({onClose, lastRun, nickname}) {
 
   return <div className="augment-overlay pause-memo-overlay review-overlay" role="dialog" aria-modal="true" aria-label="리뷰 남기기">
     <div className="augment-panel pause-memo review-panel">
-      <div className="augment-header" style={{display: 'block'}}>
+      <div className="augment-header review-head">
         <h2>리뷰 남기기</h2>
+        <div className="revive-reward" aria-label="리뷰 1건마다 코인 1개"><CoinIcon/> +1</div>
       </div>
       {thanks ? <>
         <p className="review-thanks" role="status">리뷰 고맙습니다! 코인 {thanks.gained}개를 받았습니다. 보유 코인 {thanks.total}개</p>
@@ -84,7 +84,6 @@ export default function ReviewModal({onClose, lastRun, nickname}) {
           <button type="button" className="mode-switch-btn pause-memo-resume" onClick={onClose} autoFocus>닫기</button>
         </div>
       </> : <>
-        <p className="pause-memo-hint">리뷰 1건마다 코인 1개 · 보유 코인 {coins}개</p>
         <div className="pause-memo-pick-list" role="group" aria-label="분류">
           {CATEGORIES.map(c => <button key={c.id} type="button" className={`pause-memo-pick${category === c.id ? ' selected' : ''}`}
             aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.label}</button>)}

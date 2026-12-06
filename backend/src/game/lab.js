@@ -7,6 +7,7 @@ const fs=require('fs');
 const path=require('path');
 const {EnemyArena,TYPES}=require('./enemies');
 const {SPECS}=require('./bestiary');
+const {ELITE_SPECS}=require('./bossElites');
 const rules=require('../../../frontend/src/gameRules');
 
 const MAX_STEP_MS=150,IDLE_DROP_MS=60000;
@@ -524,11 +525,12 @@ function writeNumber(file,src,entry,value) {
   fs.writeFileSync(file,src.slice(0,entry.at)+String(value)+src.slice(entry.at+entry.len));
 }
 
-const ENEMY_SPEC_FILES=[path.join(__dirname,'enemies.js'),path.join(__dirname,'bestiary.js')];
+// Spec literals: base enemies, theme bosses/elites, then the extra threat-level elites.
+const ENEMY_SPEC_FILES=[path.join(__dirname,'enemies.js'),path.join(__dirname,'bestiary.js'),path.join(__dirname,'bossElites.js')];
 const ENEMY_STATS=['hp','speed','xp','contact','r'];
 function enemySpecIndex(type) {
   if (!Object.hasOwn(TYPES,type)||TYPES[type].tier==='part') throw new Error(`unknown enemy type ${type}`);
-  return Object.hasOwn(SPECS,type)?1:0;
+  return Object.hasOwn(ELITE_SPECS,type)?2:Object.hasOwn(SPECS,type)?1:0;
 }
 function enemyStatEntries(type,src) {
   const head=new RegExp(`^  ${type}:\\s*\\{`,'m').exec(src);

@@ -2267,11 +2267,15 @@ function drawPendulumAxe(ctx,h,time,reduced){
   const height=h.length*96/80,left=-height*13.5/96,top=-h.length-height*7/96,width=height/3;
   const key='enemy-weapon:pendulum';
   const glow=WEAPON_VARIANT_GLOW[h.vfx];
+  const presence=weaponPresence(h,progress),back=h.sweepReverse?1:-1;
+  if(presence.alpha<=.01)return;
   for(let i=reduced||h.armIn>0?0:2;i>=0;i--){
     const step=progress-i*.032;
     if(step<0)continue;
-    const angle=h.angle+h.spread*((h.sweepReverse?1-step:step)-.5);
+    const angle=h.angle+h.spread*((h.sweepReverse?1-step:step)-.5)+back*.32*presence.cock;
     ctx.save();ctx.rotate(angle+Math.PI/2);
+    ctx.globalAlpha*=presence.alpha;
+    if(presence.extend!==1)ctx.scale(1,presence.extend);
     if(h.sweepReverse)ctx.scale(-1,1);
     if(i){
       ctx.globalAlpha*=i===1?.34:.15;
@@ -2308,6 +2312,49 @@ function smoothBladeProgress(h,time){
   if(bladeSpinClocks.size>48)bladeSpinClocks.forEach((c,id)=>{if(time-c.seen>2000)bladeSpinClocks.delete(id);});
   return Math.max(0,Math.min(1,(time-clock.start)/duration));
 }
+// Weapons are drawn out at the start of the windup instead of popping in on arm: a quick
+// snap out of the hilt (slight overshoot), a held cocked pose, then a fast return to the
+// swing start just before it arms. They fade near the end of the swing.
+// Visual only: the hit pose (hazardBladePose) is untouched.
+const WEAPON_DRAW_MS=110,WEAPON_SET_MS=70,WEAPON_FADE_SHARE=.14;
+function weaponPresence(h,progress){
+  if(h.armIn>0){
+    const total=Math.max(1,h.total||h.armIn),elapsed=Math.max(0,total-h.armIn);
+    const drawMs=Math.min(WEAPON_DRAW_MS,total*.35),draw=Math.min(1,elapsed/drawMs);
+    // easeOutBack: reaches full length fast and overshoots a touch before settling.
+    const c=1.9,back=1+(c+1)*Math.pow(draw-1,3)+c*Math.pow(draw-1,2);
+    const setMs=Math.min(WEAPON_SET_MS,total*.25),set=Math.max(0,Math.min(1,h.armIn/setMs));
+    return {alpha:Math.min(1,draw*2.5),extend:.3+.7*back,cock:Math.min(1,draw*1.6)*set*set};
+  }
+  const tail=Math.max(0,Math.min(1,(1-progress)/WEAPON_FADE_SHARE));
+  return {alpha:.35+.65*tail,extend:1,cock:0};
+}
+// Scales the weapon along its length from the hilt end (closest to the wielder).
+function extendFromHilt(ctx,radius,length,extend){
+  if(extend===1)return;
+  const hilt=-radius+length/2;
+  ctx.translate(0,hilt);ctx.scale(1,extend);ctx.translate(0,-hilt);
+}
+function drawHazardBlade(ctx,h,bladeType,time,reduced,showBladeHitboxes){
+  const warning=h.armIn>0;
+  const progress=warning?0:h.id==null?Math.max(0,Math.min(1,-h.armIn/Math.max(1,h.left-h.armIn))):smoothBladeProgress(h,time);
+  const blade=hazardBladePose(h,progress),presence=weaponPresence(h,progress);
+  if(presence.alpha<=.01)return;
+  const back=blade.mirrored?1:-1,cock=h.kind==='cone'?back*.32*presence.cock:0;
+  const ghosts=!reduced&&!warning&&h.kind==='cone'?3:0;
+  for(let k=ghosts;k>=0;k--){
+    const angle=blade.heading+cock+back*k*.16;
+    if(k>0&&Math.abs(angle-h.angle)>h.spread/2)continue;
+    ctx.save();ctx.globalAlpha*=presence.alpha*(k?.22/k:1);
+    ctx.rotate(angle+Math.PI/2);
+    if(blade.mirrored)ctx.scale(-1,1);
+    extendFromHilt(ctx,blade.radius,blade.length,presence.extend);
+    withWeaponVariant(ctx,h.vfx,()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius),!reduced&&k===0&&!warning);
+    if(k===0&&!warning)drawWeaponVariantFx(ctx,h.vfx,0,-blade.radius-blade.length/2,-blade.radius+blade.length/2,blade.width/2,time,reduced);
+    if(showBladeHitboxes&&k===0&&!warning)strokeEnemyBladeBounds(ctx,blade);
+    ctx.restore();
+  }
+}
 function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false){
   const elapsed=Math.max(0,time-(source.at??time));
   for(const raw of source.list||[]){
@@ -2339,22 +2386,9 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       drawCombatEffect(ctx,h,reduced);
       ctx.restore();continue;
     }
-    if(!warning&&bladeType){
-      const progress=h.id==null?Math.max(0,Math.min(1,-h.armIn/Math.max(1,h.left-h.armIn))):smoothBladeProgress(h,time);
-      const blade=hazardBladePose(h,progress);
-      const ghosts=!reduced&&h.kind==='cone'?3:0;
-      for(let k=ghosts;k>=0;k--){
-        const angle=blade.heading+(blade.mirrored?1:-1)*k*.16;
-        if(k>0&&Math.abs(angle-h.angle)>h.spread/2)continue;
-        ctx.save();ctx.globalAlpha*=k?.22/k:1;
-        ctx.rotate(angle+Math.PI/2);
-        if(blade.mirrored)ctx.scale(-1,1);
-        withWeaponVariant(ctx,h.vfx,()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius),!reduced&&k===0);
-        if(k===0)drawWeaponVariantFx(ctx,h.vfx,0,-blade.radius-blade.length/2,-blade.radius+blade.length/2,blade.width/2,time,reduced);
-        if(showBladeHitboxes&&k===0)strokeEnemyBladeBounds(ctx,blade);
-        ctx.restore();
-      }
-      ctx.restore();continue;
+    if(bladeType){
+      drawHazardBlade(ctx,h,bladeType,time,reduced,showBladeHitboxes);
+      if(!warning){ctx.restore();continue;}
     }
     if(!warning&&h.art==='chain'&&h.kind==='line'){
       drawGateChain(ctx,h,time,reduced);
@@ -2749,27 +2783,31 @@ const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
 // hierarchy (small < medium ≈ knight < large < elite < boss) without crushing
 // detailed imports or blowing up small pack enemies.
 const SPRITE_SIZE={
-  charger:[72,84],lancer:[40,132],sickler:[38,72],flea:[32,44],
-  shroom:[48,56],lantern:[44,52],leech:[30,40],bell:[52,60],
-  mender:[38,50],brood:[46,54],seeder:[42,50],roller:[44,52],
-  shotbug:[40,48],hound:[38,56],skeleton:[46,54],skeletonCore:[46,54],salamander:[44,52],
-  sculptor:[42,50],herald:[36,48],snail:[44,52],masker:[38,50],
+  charger:[72,106],lancer:[40,132],sickler:[38,72],flea:[32,44],
+  shroom:[48,75],lantern:[44,85],leech:[30,80],bell:[52,60],
+  mender:[38,50],brood:[46,76],seeder:[42,50],roller:[44,52],
+  shotbug:[40,74],hound:[38,56],skeleton:[46,54],skeletonCore:[46,54],salamander:[44,62],
+  sculptor:[42,50],herald:[36,48],snail:[44,102],masker:[38,50],
   warden:[68,84],duelist:[64,78],alchemist:[48,75],
-  pendulum:[44,58],clockhand:[40,56],bellows:[44,54],knotstump:[48,58],rootlet:[46,58],galewing:[48,52],railCrawler:[36,44],
+  pendulum:[44,58],clockhand:[40,56],bellows:[44,54],knotstump:[48,58],rootlet:[46,71],galewing:[48,73],railCrawler:[36,44],
   clockJudge:[64,80],valveKnight:[64,78],scrapCaptain:[64,78],
   bladedancer:[52,70],smith:[56,72],scrapper:[48,64],gardener:[48,64],bogroot:[64,78],sapling:[36,48],
   gatekeeper:[56,75],gatekeeperB:[56,75],swordsaint:[80,125],crab:[92,125],
   rootcrown:[96,125],forge:[84,125],stormray:[80,125],maestro:[72,125],centipede:[60,125],
   egg:[24,38],balloonPart:[30,48],stake:[28,44],resobell:[32,44],cannon:[32,54],bannerFlag:[32,66],segment:[48,58],
+  knot:[68,136],galeHunter:[60,115],slagWarden:[70,106],gateMarshal:[68,103],plateStriker:[70,106],rubbleGuard:[74,110],mortarHermit:[76,110],rootBinder:[68,94],ventKeeper:[64,85],
+  forgeTurret:[32,41],windCaller:[58,72],magnet:[140,171],sporeShepherd:[58,69],
 };
 function enemySpriteExtent(art,r){
   const size=SPRITE_SIZE[art];
   return size?r*size[1]/size[0]:r*(SPRITE_SCALE[art]||1);
 }
 const FACED=new Set(['shellback','lancer','crab','centipede','segment','cannon','railCrawler']);
+// Sprites not drawn head-up: the screen angle their head points to in the source image.
+const SPRITE_HEADING={railCrawler:Math.PI*3/4};
 // These bodies are drawn from the front or side, with a fixed vertical axis.
 const UPRIGHT_ENEMIES=new Set([
-  'spitter','sickler','shroom','lantern','chick','bell','banner','bannerFlag','mender','magnet','seeder',
+  'sickler','shroom','lantern','chick','bell','banner','bannerFlag','mender','magnet','seeder',
   'skeleton','sculptor','herald','balloon','balloonPart','snail','masker','decoy',
   'warden','gatekeeper','duelist','alchemist','pendulum','clockhand','clockJudge','bellows',
   'valveKnight','scrapCaptain','knotstump','rootlet','bladedancer','smith','scrapper','gardener','bogroot','sapling',
@@ -4041,8 +4079,14 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     if(leapArc>0)ctx.rotate((faceLeft?-1:1)*leapArc*.22);
     ctx.scale(faceLeft?-zScale:zScale,zScale);
   }else if(UPRIGHT_ENEMIES.has(e.type)){
-    const sway=reduced?0:(e.type==='balloonPart'?Math.sin(time/260+(e.side||1))*.12:moving?Math.sin(time/160)*.08:0);
-    ctx.rotate(sway);
+    if(e.type==='balloonPart'){
+      if(!reduced)ctx.rotate(Math.sin(time/260+(e.side||1))*.12);
+    }else if(!reduced){
+      // Walking upright bodies bob a little instead of rocking side to side. The bob
+      // grows with speed, so physics jitter near standstill never makes the head nod.
+      const walk=Math.min(1,Math.max(0,(Math.hypot(e.vx||0,e.vy||0)-12)/48));
+      if(walk>0)ctx.translate(0,-Math.abs(Math.sin(time/150+(e.seed||0)))*1.6*walk);
+    }
     if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.6){const s=Math.max(.01,(e.tpProgress-SHROOM_HIDE)/(.6-SHROOM_HIDE));ctx.scale(s,s);}
   }else if(e.type==='resobell'){
     if(!reduced)ctx.rotate(time/240);
@@ -4051,9 +4095,9 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   }else{
     // Turning enemies show their real facing; attackers face their locked aim.
     const facing=e.variant==='shield'?e.shieldAngle??e.facing:e.facing;
-    const aiming=e.type==='charger'&&e.phase!=='hunt';
+    const aiming=(e.type==='charger'&&e.phase!=='hunt')||e.type==='spitter';
     const direction=Number.isFinite(facing)&&(e.variant==='shield'||FACED.has(e.type)||e.phase!=='hunt'||!moving) ? facing : aiming ? Math.atan2(e.aimY,e.aimX) : moving ? Math.atan2(e.vy,e.vx) : -Math.PI/2;
-    ctx.rotate(direction + Math.PI/2);
+    ctx.rotate(direction - (SPRITE_HEADING[e.type] ?? -Math.PI/2));
   }
   const burning=debuffs?.burn>debuffNow||(!debuffs&&e.burnUntil>debuffNow);
   if(!reduced && recentFlashIds.has(e.id))ctx.filter=recentBleedIds.has(e.id)?'sepia(1) saturate(6) hue-rotate(-55deg) brightness(1.6)':'brightness(2.8) saturate(.3)';

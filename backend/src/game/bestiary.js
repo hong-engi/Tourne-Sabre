@@ -48,13 +48,13 @@ const SPECS={
   hound:     {r:19,hp:32,speed:185,xp:24,contact:11,unlock:27},
   galewing:  {r:30,hp:34,speed:70,xp:28,contact:8, unlock:28},
   // Crab
-  sculptor:  {r:21,hp:47,speed:40,xp:34,contact:8, unlock:31},
+  sculptor:  {r:40,hp:47,speed:40,xp:34,contact:8, unlock:31},
   snail:     {r:22,hp:48,speed:32,xp:32,contact:9, unlock:32,mass:1.6},
   mender:    {r:19,hp:26,speed:78,xp:25,contact:6, unlock:33},
   // Centipede
   shotbug:   {r:20,hp:34,speed:60,xp:27,contact:8, unlock:36},
   railCrawler: {r:30,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2},
-  leech:     {r:15,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
+  leech:     {r:20,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
   chick:     {r:14,hp:16,speed:110,xp:0,contact:9,unlock:Infinity,mass:.5},
   // Elites arrive in packs of 2-3 (THEME_ELITES), so each is about 60% of the old solo elite.
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
@@ -75,7 +75,7 @@ const SPECS={
   forge:     {r:80,hp:560,speed:35,xp:155,contact:18,tier:'boss',mass:6},
   stormray:  {r:60,hp:550,speed:70,xp:160,contact:14,tier:'boss',mass:5},
   maestro:   {r:36,hp:550,speed:45,xp:160,contact:14,tier:'boss',mass:5},
-  crab:      {r:46,hp:590,speed:30,xp:165,contact:18,tier:'boss',mass:8},
+  crab:      {r:60,hp:590,speed:30,xp:165,contact:18,tier:'boss',mass:8},
   centipede: {r:28,hp:650,speed:115,xp:165,contact:16,tier:'boss',mass:6},
   egg:       {r:12,hp:66,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true},
   pillar:    {r:26,hp:25,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
@@ -1157,7 +1157,7 @@ const AI={
       if (e.tech===2) {
         for (const off of [-22,0,22]) {
           const a=e.facing+off*DEG;
-          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+14),y:e.y+Math.sin(a)*(e.r+14),vx:Math.cos(a)*T.waveSpeed,vy:Math.sin(a)*T.waveSpeed,r:11,damage:dmg(A,e,T.waveDamage,now),until:now+1200,red:true});
+          A.addShot(e,{kind:'sabreWave',x:e.x+Math.cos(a)*(e.r+14),y:e.y+Math.sin(a)*(e.r+14),vx:Math.cos(a)*T.waveSpeed,vy:Math.sin(a)*T.waveSpeed,r:11,damage:dmg(A,e,T.waveDamage,now),until:now+1200,red:true,pierce:true});
         }
       }
       phase(e,'recover',650,now);stop(e);return;
@@ -2072,7 +2072,7 @@ const AI={
 };
 Object.assign(AI,createEliteAI({phase,stop,chase,keepRange,aimAt,turnToward,dmg,reacted,edgeOf,clamp}));
 Object.assign(AI,createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,clamp}));
-const CENTIPEDE_HEAD_GAP=48,CENTIPEDE_SEG_GAP=39,CENTIPEDE_MAX_BEND=0.52;
+const CENTIPEDE_HEAD_GAP=68,CENTIPEDE_SEG_GAP=56,CENTIPEDE_MAX_BEND=0.52;
 // Parts that follow their parent each tick (after the parent moved).
 const RAIL_SEGMENTS=3,RAIL_HEAD_GAP=50,RAIL_SEG_GAP=44;
 const railOffset=index=>RAIL_HEAD_GAP+index*RAIL_SEG_GAP;

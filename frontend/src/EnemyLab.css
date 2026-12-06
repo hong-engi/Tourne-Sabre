@@ -1,6 +1,6 @@
 .lab{height:100%;display:flex;flex-direction:column;overflow:hidden;background:#0c161c;color:#e4e9df;font:14px/1.45 var(--font-pixel);box-sizing:border-box}
 .lab *{box-sizing:border-box}
-.lab select,.lab textarea{font-family:inherit}
+.lab select,.lab textarea,.lab input,.lab button,.lab code{font-family:inherit}
 .lab-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px 12px;border-bottom:1px solid #1d2e36;flex-shrink:0}
 .lab-main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 24px 48px;position:relative}
 .lab:has(.lab-modal) .lab-header{padding:10px 20px;align-items:center}
@@ -134,7 +134,6 @@
 .lab-sections button:hover:not(.on){border-color:#3f6253}
 .lab-select{background:#13232b;color:#c9d4cc;border:1px solid #22363f;border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
 .codex-count{margin-left:auto}
-.codex-layout{--codex-font:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 .codex-layout.has-group-nav{display:grid;grid-template-columns:clamp(104px,24%,232px) minmax(0,1fr);align-items:start;gap:clamp(8px,2vw,24px)}
 .codex-content .lab-search{min-width:min(200px,100%);max-width:100%}
 .codex-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
@@ -143,7 +142,7 @@
 .codex-group h2{margin:14px 0 0;font-size:14px;color:#8fa59a;font-weight:600}
 .codex-group em{font-style:normal;opacity:.6;margin-left:6px;font-size:12px}
 .codex-group small{margin-left:10px;font-size:12px;font-weight:400;color:#6f8379}
-.codex-jump{position:sticky;top:0;flex-direction:column;flex-wrap:nowrap;max-height:75vh;padding:10px 3px 6px;overflow-y:auto;scrollbar-width:thin;font-family:var(--codex-font)}
+.codex-jump{position:sticky;top:0;flex-direction:column;flex-wrap:nowrap;max-height:75vh;padding:10px 3px 6px;overflow-y:auto;scrollbar-width:thin}
 .codex-jump button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;text-align:left;overflow-wrap:anywhere}
 .codex-jump em{flex:none;margin:0}
 .codex-related{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;font-size:12px;color:#8fa59a}
@@ -169,7 +168,7 @@
 .lab-tier.codex-skill{background:#1b2535;color:#a4c8f0}
 .lab-tier.codex-spell{background:#1f3328;color:#a6e2b8}
 
-.codex-augment-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,425px),1fr));gap:14px;max-width:1280px;font-family:var(--codex-font);-webkit-font-smoothing:auto}
+.codex-augment-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,425px),1fr));gap:14px;max-width:1280px}
 .codex-augment-grid li{contain-intrinsic-size:auto 480px auto 142px}
 .codex-augment-grid .codex-group{content-visibility:visible}
 .codex-augment-grid .codex-group h2{margin:18px 0 0;color:#d2e4de;font-size:17px;line-height:1.4}

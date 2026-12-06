@@ -34564,5 +34564,58 @@
     "prompt": "prompts/426-augment-pacifist-counter-impact.txt",
     "reference": "references/426-augment-pacifist-counter-impact.png",
     "status": "미제작"
+  },
+  {
+    "id": "427-rail-crawler-redraw",
+    "name": "선로 절지충 · 머리 몸체 (재제작)",
+    "priority": "A",
+    "asset_type": "body",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js (railCrawler)",
+      "frontend/src/mapdraw.js (railCrawler, SPRITE_HEADING)"
+    ],
+    "art_references": [
+      "centipede.png",
+      "segment.png"
+    ],
+    "prompt": "prompts/427-rail-crawler-redraw.txt",
+    "reference": "references/427-rail-crawler-redraw.png",
+    "reason": "212-rail-crawler 원본이 머리가 왼쪽 아래 대각선을 보고, 꼬리가 전갈처럼 말려 올라간 모양으로 나와 뒤따르는 마디 3개와 이어지지 않습니다. 지금은 렌더러가 SPRITE_HEADING으로 135° 보정해 그립니다. 머리가 정확히 화면 위를 보고, 뒤쪽이 마디와 이어지는 몸체로 다시 그립니다. 적용하면 SPRITE_HEADING의 railCrawler 보정을 지웁니다.",
+    "frames_description": [
+      "위에서 본 정적인 머리 몸체 한 장. 머리·촉각은 화면 위, 마디와 이어지는 뒤쪽은 화면 아래. 이동·회전은 코드가 처리합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "segment.png",
+        "label": "뒤따르는 마디 · 이어 붙일 대상",
+        "role": "target"
+      },
+      {
+        "path": "centipede.png",
+        "label": "철갑 지네왕 · 테마 보스",
+        "role": "style"
+      }
+    ],
+    "reference_context": "위쪽 비교판은 다시 그릴 기존 212 원본입니다. 색과 재질(검은 철갑, 주황 촉각·다리)만 유지하고, 대각선 자세와 말려 올라간 꼬리는 버립니다. 뒤따르는 마디(segment.png)를 화면 아래쪽에 이어 붙였을 때 폭과 갑주 결이 자연스럽게 이어져야 합니다.",
+    "redraw_of": "212-rail-crawler"
   }
 ]

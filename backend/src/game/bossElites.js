@@ -4,17 +4,17 @@ const TAU=Math.PI*2;
 const DEG=Math.PI/180;
 
 const ELITE_SPECS={
-  sabreSentinel: {r:31,hp:215,speed:58,xp:82,contact:13,tier:'elite',beta:true},
-  slagWarden:    {r:35,hp:285,speed:48,xp:92,contact:15,tier:'elite',beta:true},
-  ventKeeper:    {r:32,hp:240,speed:42,xp:86,contact:12,tier:'elite',beta:true},
-  rootBinder:    {r:34,hp:260,speed:38,xp:88,contact:12,tier:'elite',beta:true},
-  sporeShepherd: {r:29,hp:205,speed:48,xp:80,contact:10,tier:'elite',beta:true},
-  gateMarshal:   {r:34,hp:280,speed:55,xp:92,contact:15,tier:'elite',beta:true},
-  echoDrummer:   {r:31,hp:235,speed:50,xp:85,contact:12,tier:'elite',beta:true},
+  sabreSentinel: {r:40,hp:215,speed:58,xp:82,contact:13,tier:'elite',beta:true},
+  slagWarden:    {r:50,hp:285,speed:48,xp:92,contact:15,tier:'elite',beta:true},
+  ventKeeper:    {r:50,hp:240,speed:42,xp:86,contact:12,tier:'elite',beta:true},
+  rootBinder:    {r:40,hp:260,speed:38,xp:88,contact:12,tier:'elite',beta:true},
+  sporeShepherd: {r:40,hp:205,speed:48,xp:80,contact:10,tier:'elite',beta:true},
+  gateMarshal:   {r:40,hp:280,speed:55,xp:92,contact:15,tier:'elite',beta:true},
+  echoDrummer:   {r:40,hp:235,speed:50,xp:85,contact:12,tier:'elite',beta:true},
   galeHunter:    {r:30,hp:225,speed:72,xp:86,contact:13,tier:'elite',beta:true},
-  windCaller:    {r:29,hp:220,speed:45,xp:84,contact:10,tier:'elite',beta:true},
+  windCaller:    {r:40,hp:220,speed:45,xp:84,contact:10,tier:'elite',beta:true},
   mortarHermit:  {r:38,hp:300,speed:30,xp:95,contact:16,tier:'elite',beta:true},
-  rubbleGuard:   {r:37,hp:305,speed:34,xp:94,contact:16,tier:'elite',beta:true},
+  rubbleGuard:   {r:50,hp:305,speed:50,xp:94,contact:16,tier:'elite',beta:true},
   railRavager:   {r:33,hp:275,speed:65,xp:92,contact:15,tier:'elite',beta:true},
   plateStriker:  {r:35,hp:290,speed:52,xp:93,contact:15,tier:'elite',beta:true},
 };
