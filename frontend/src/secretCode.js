@@ -1,22 +1,24 @@
-// Each settings toggle appears an even number of times, so it ends where it began.
+// Hidden settings-menu code: pressing the two toggles in this order grants coins.
+// Each token is a button's data-secret value; every toggle appears an even number of times, so it ends where it began.
 const SECRET_SEQUENCE = ['spell', 'spell', 'low', 'spell', 'low', 'spell', 'low', 'low'];
-const DIFFICULTY_SECRET_SEQUENCE = ['easy', 'hard', 'easy', 'super-hard', 'hell', 'normal'];
 const SECRET_COINS = 100;
 const SECRET_IDLE_MS = 5000;
 
-function createSecretTracker(now = Date.now, sequence = SECRET_SEQUENCE) {
-  const presses = [];
+// Returns a function that takes each press's token and answers true when the sequence just completed.
+function createSecretTracker(now) {
+  const clock = now || (() => Date.now());
+  let index = 0;
   let lastAt = 0;
   return function press(token) {
-    const at = now();
-    if (at - lastAt > SECRET_IDLE_MS) presses.length = 0;
+    const at = clock();
+    if (at - lastAt > SECRET_IDLE_MS) index = 0;
     lastAt = at;
-    presses.push(token);
-    if (presses.length > sequence.length) presses.shift();
-    if (presses.length !== sequence.length || !sequence.every((step, index) => step === presses[index])) return false;
-    presses.length = 0;
+    if (token === SECRET_SEQUENCE[index]) index += 1;
+    else index = token === SECRET_SEQUENCE[0] ? 1 : 0;
+    if (index < SECRET_SEQUENCE.length) return false;
+    index = 0;
     return true;
   };
 }
 
-module.exports = {SECRET_SEQUENCE, DIFFICULTY_SECRET_SEQUENCE, SECRET_COINS, SECRET_IDLE_MS, createSecretTracker};
+module.exports = {SECRET_SEQUENCE, SECRET_COINS, SECRET_IDLE_MS, createSecretTracker};

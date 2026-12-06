@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {playCoinShower} from './CoinShower';
-import {createSecretTracker, DIFFICULTY_SECRET_SEQUENCE, SECRET_COINS} from './secretCode';
+import {createSecretTracker, SECRET_COINS} from './secretCode';
 
 export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드', hell: '지옥'};
 
@@ -12,6 +12,7 @@ const DIFFICULTY_NOTES = {
 };
 
 // '일반' 설명은 기본 문구 뒤에 농담 한 줄을 붙이고, 말풍선을 새로 띄울 때마다 다른 줄로 바꾼다.
+const SECRET_QUIP = '아래 아래 위 아래 위 아래 위 위';
 const NORMAL_QUIPS = [
   '칼은 원래 이 정도로 돕니다.',
   '적들도 오늘은 평범하게 출근했습니다.',
@@ -112,7 +113,7 @@ const NORMAL_QUIPS = [
   '위협도가 오르는 소리에 자세를 고쳐 잡습니다.',
   '위급할 땐 칼끝보다 발끝이 먼저입니다.',
   '검을 닦으니 오늘 놓친 보석이 떠오릅니다.',
-  `기사단 금고 암호가 난이도 버튼에 새겨져 있습니다. ${DIFFICULTY_SECRET_SEQUENCE.map(value => DIFFICULTY_LABELS[value]).join(' → ')}, 코인 ${SECRET_COINS}개.`,
+  SECRET_QUIP,
 ];
 function pickNormalQuip(previous) {
   const pool = NORMAL_QUIPS.filter(quip => quip !== previous);
@@ -134,16 +135,16 @@ export function DifficultySelector({difficulty, onChange, disabled = false}) {
   const shown = hovered || tapped;
   const quip = useRef(null);
   const quipFor = useRef(null);
-  const secretTracker = useRef(null);
-  if (!secretTracker.current) secretTracker.current = createSecretTracker(Date.now, DIFFICULTY_SECRET_SEQUENCE);
   if (shown !== quipFor.current) {
     quipFor.current = shown;
     if (shown === 'normal') quip.current = pickNormalQuip(quip.current);
   }
+  const normalQuip = quip.current || NORMAL_QUIPS[0];
+  const normalNote = normalQuip === SECRET_QUIP ? normalQuip : `기본 난이도입니다. ${normalQuip}`;
   return <div ref={root} className="lobby-difficulty">
     <div className="settings-segment" role="radiogroup" aria-label="난이도">
       {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => {
-        const note = value === 'normal' ? `기본 난이도입니다. ${quip.current || NORMAL_QUIPS[0]}` : DIFFICULTY_NOTES[value];
+        const note = value === 'normal' ? normalNote : DIFFICULTY_NOTES[value];
         return <span key={value} className="lobby-difficulty-item">
           <button type="button" role="radio" aria-checked={difficulty === value} disabled={disabled}
             data-difficulty={value}
@@ -154,7 +155,6 @@ export function DifficultySelector({difficulty, onChange, disabled = false}) {
             onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(current => current === value ? null : current); }}
             onClick={() => {
               onChange(value);
-              if (secretTracker.current(value)) playCoinShower(SECRET_COINS);
               setTapped(pointerType.current === 'mouse' ? null : value);
               pointerType.current = 'mouse';
             }}>{label}</button>
