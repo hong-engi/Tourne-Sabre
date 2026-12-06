@@ -2,7 +2,7 @@ import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks} from './knockPrediction';
-const {modifiers,stats,hpCap,learnedSkills,setExtras,offerCount}=require('./gameRules');
+const {modifiers,stats,hpCap,normalizeDifficulty,learnedSkills,setExtras,offerCount}=require('./gameRules');
 const {bladeShotType}=require('./enemyWeaponGeometry');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
@@ -53,7 +53,7 @@ function compactPlayerJoin(player){
     color:player.color,
     spells:player.spells,
     loadout:player.loadout,
-    hard:!!player.hard,
+    difficulty:player.difficulty,
     tutorial:!!player.tutorial,
     tutorialPhase:player.tutorial&&!player.tutorialFinished?player.tutorialPhase:undefined,
     tutorialFinished:!!player.tutorialFinished,
@@ -293,8 +293,8 @@ class MapState {
     player.lostAugments=row.lostAugments||[];
     player.devoured=row.devoured||[];player.goldenKills=row.goldenKills||0;
     setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills});
-    if(row.hard!==undefined)player.hard=!!row.hard;
-    const nextHpmax=stats(player.lv,player.augments,player.hard,player.mode==='pvp').hpmax;
+    if(row.difficulty!==undefined||row.hard!==undefined)player.difficulty=normalizeDifficulty(row.difficulty??row.hard);
+    const nextHpmax=stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
     // level-up HP gain so the UI does not flash a phantom hurt effect.
     const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax))+Math.round(nextHpmax*.1)*(player.lv-row.lv):0;

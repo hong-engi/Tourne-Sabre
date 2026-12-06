@@ -10,12 +10,12 @@ import {AugmentHud} from './augmentIcon';
 import TouchControls, {loadTouchMoveMode, TOUCH_MOVE_KEY, useDetectedTouch} from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
-import SettingsMenu, {ModeRecommendation, SettingsButton} from './SettingsMenu';
+import SettingsMenu, {DIFFICULTY_LABELS, ModeRecommendation, SettingsButton} from './SettingsMenu';
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import {DpsHud,DpsPracticeLobby,DpsReady,saveDpsLog} from './DpsPractice';
 import ControlsTutorial, {getTutorialStep, TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
-import {Textbox, loadHard, saveHard} from './textbox';
+import {Textbox, loadDifficulty, saveDifficulty} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
 import './pixel-ui.css';
@@ -128,9 +128,9 @@ export default function App({dpsPractice = false}) {
   const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
   const [touchMoveMode, setTouchMoveModeState] = useState(loadTouchMoveMode);
-  const [hard, setHardState] = useState(loadHard);
+  const [difficulty, setDifficultyState] = useState(loadDifficulty);
   const [lowSpec, setLowSpecState] = useState(loadLowSpec);
-  const setHard = useCallback(on => { setHardState(on); saveHard(on); }, []);
+  const setDifficulty = useCallback(value => { setDifficultyState(value); saveDifficulty(value); }, []);
   const setLowSpec = useCallback(on => { setLowSpecState(on); saveLowSpec(on); }, []);
   const setControlMode = useCallback(mode => {
     setTouchOverride(mode === 'touch');
@@ -324,7 +324,7 @@ export default function App({dpsPractice = false}) {
     setScoreboardOpen(false);
   };
   const joinDps = async (settings, draft) => {
-    await makePlayer('DPS',true,false,settings,draft);
+    await makePlayer('DPS','hard',false,settings,draft);
     joinRun(null,false);
   };
 
@@ -358,11 +358,11 @@ export default function App({dpsPractice = false}) {
         </p>}
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
       </>}
-      <Textbox disabled={!connected} hard={hard} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
+      <Textbox disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
         settingsButton={<SettingsButton onClick={() => changeLobbyView(true)}/>}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
-          hard={hard} onHardChange={setHard} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
+          difficulty={difficulty} onDifficultyChange={setDifficulty} lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
     </section>
@@ -398,7 +398,8 @@ export default function App({dpsPractice = false}) {
 
     {active && hud && <div className="mode-hud">
       <Minimap touch={touchMode}/>
-      {hud.hard && !hud.dps && <span className="mode-badge mode-hard">하드 모드</span>}
+      {DIFFICULTY_LABELS[hud.difficulty] && hud.difficulty !== 'normal' && !hud.dps &&
+        <span className="mode-badge mode-hard">{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
       {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
     </div>}
 

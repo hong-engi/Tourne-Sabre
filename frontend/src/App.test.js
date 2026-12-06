@@ -42,20 +42,20 @@ async function enterArena() {
   }
 }
 
-test('the hard mode setting is sent on entry and restored on reload', async () => {
+test('the super-hard mode setting is sent on entry and restored on reload', async () => {
   const {unmount} = render(<App/>);
   fireEvent.change(screen.getByLabelText('CHOOSE YOUR NAME'), {target: {value: 'Sabre'}});
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
-  fireEvent.click(screen.getByRole('switch', {name: /하드 모드/}));
+  fireEvent.click(screen.getByRole('radio', {name: '슈퍼하드'}));
   fireEvent.click(screen.getByRole('button', {name: '뒤로가기'}));
   await enterArena();
-  expect(makePlayer).toHaveBeenCalledWith('Sabre', true);
+  expect(makePlayer).toHaveBeenCalledWith('Sabre', 'super-hard');
   unmount();
 
   render(<App/>);
   expect(screen.getByLabelText('CHOOSE YOUR NAME')).toHaveValue('Sabre');
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
-  expect(screen.getByRole('switch', {name: /하드 모드/})).toBeChecked();
+  expect(screen.getByRole('radio', {name: '슈퍼하드'})).toBeChecked();
 });
 
 test('a rejected arena entry lets the player try again', async () => {
@@ -127,7 +127,7 @@ test('a completed tutorial can be restarted from lobby settings', async () => {
   } finally {
     jest.useRealTimers();
   }
-  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
+  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), 'normal', true);
 });
 
 test('first entry starts the tutorial and continues the same run after completion', async () => {
@@ -135,7 +135,7 @@ test('first entry starts the tutorial and continues the same run after completio
   global.mockHudExtra = {xp: 0, lv: 1, augments: [], tutorialPhase: 'move'};
   render(<App/>);
   await enterArena();
-  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), false, true);
+  expect(makePlayer).toHaveBeenCalledWith(expect.any(String), 'normal', true);
   expect(screen.getByRole('region', {name: '게임 튜토리얼'})).toBeInTheDocument();
 
   act(() => global.mockHudStatus({tutorialPhase: 'target', tutorialConfirm: true}));

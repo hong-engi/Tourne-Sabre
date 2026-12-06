@@ -107,7 +107,7 @@ const methods={
     if (mod.own.savedMana&&(now%V.savedMana.cycleMs)>=V.savedMana.lockMs) mult*=V.savedMana.damage;
     if (mod.own.bossTransform&&now<(sk.bossFormUntil||0)) mult*=V.bossTransform.damage;
     if (mod.own.enrageReversal&&sk.enrageRev) mult*=V.enrageReversal.damage;
-    return stats(player.lv||1,player.augments,false,player.mode==='pvp').damage*mod.damageScale*mult*this.evoMult(player,mod);
+    return stats(player.lv||1,player.augments,player.difficulty,player.mode==='pvp').damage*mod.damageScale*mult*this.evoMult(player,mod);
   },
   evoMult(player,mod){
     return mod.own.giantEvolution?1+rules.giantEvoStacks(player.augments,player.lv,player.giantEvoBase)*V.giantEvolution.damage:1;
@@ -2855,7 +2855,7 @@ const methods={
     if (own.fireworkBlade&&info&&info.sword&&!(flags&&flags.aug)) this.firework(e,credit,now);
     if (own.scarCollector&&(e.burnUntil>now||e.bleedUntil>now)&&this.icd(sk,'scar',V.scarCollector.intervalMs,now)) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.scarCollector.heal*boost*(killer.hpmax||100)*mod.healScale);
     if (own.doom&&!own.doomReserve&&!(flags&&flags.aug)&&this.icd(sk,'doom',V.doom.intervalMs,now))
-      this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:credit,skill:'doom',look:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power*boost,base:stats(killer.lv||1,killer.augments,false,killer.mode==='pvp').damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true},now));
+      this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:credit,skill:'doom',look:'doom',shape:'circle',x:e.x,y:e.y,r:V.doom.radius,born:now,armAt:now+V.doom.delayMs,nextAt:now+V.doom.delayMs,ticksLeft:1,until:now+V.doom.delayMs+300,power:V.doom.power*boost,base:stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale,hitIds:new Set(),aug:true,warn:true},now));
     if (own.blackHoleTip&&info&&info.tip&&info.sword&&!(flags&&flags.aug)&&this.icd(sk,'blackHole',V.blackHoleTip.cooldownMs,now)) {
       const v=V.blackHoleTip,ctx=this.ctxAt(killer,credit,sk,mod,now,{x:e.x,y:e.y});
       this.addZone(ctx,'blackHoleTip',{look:'hidden',shape:'circle',at:'self',r:v.radius,every:v.pullMs,ticks:Math.round(v.durationMs/v.pullMs),power:0,pull:v.pull,last:v.durationMs,tag:'pull'});

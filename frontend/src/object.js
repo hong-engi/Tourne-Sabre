@@ -1,4 +1,4 @@
-const {PLAYER_BASE, levelForXp, stats, rollPickupXp, hpCap, worldLimit}=require('./gameRules');
+const {PLAYER_BASE, levelForXp, stats, rollPickupXp, hpCap, worldLimit, normalizeDifficulty}=require('./gameRules');
 const {mainWeaponType,preparePlayerWeapon,playerWeaponTouches}=require('./playerWeaponGeometry');
 const pickupLimit = 3000;
 function getRandomId(){
@@ -85,7 +85,7 @@ class Player{
         this.bonusAugments = 0;
         this.physicsAck={seq:0,x:0,y:0,vx:0,vy:0};
         this.mode = 'pve';
-        this.hard = false;
+        this.difficulty = 'normal';
         this.stealthUntil = 0;
         this.stealthOrigin = null;
         this.pveCooldownUntil = 0;
@@ -125,7 +125,7 @@ class Player{
         newPlayer.xp = sch.xp
         newPlayer.lv = sch.lv
         newPlayer.mode = sch.mode || 'pve';
-        newPlayer.hard = !!sch.hard;
+        newPlayer.difficulty = normalizeDifficulty(sch.difficulty ?? sch.hard);
         newPlayer.bonusAugments = sch.bonusAugments || 0;
         newPlayer.color = sch.color
         return newPlayer
@@ -193,7 +193,7 @@ class Player{
             const gained=next-this.lv;
             const previousMax=this.hpmax;
             this.lv=next;
-            const max=stats(this.lv,this.augments,this.hard,this.mode==='pvp').hpmax;
+            const max=stats(this.lv,this.augments,this.difficulty,this.mode==='pvp').hpmax;
             if(this.hp>0){
                 const levelHeal=gained*Math.round(max*.1);
                 this.hp=Math.min(hpCap(max,this.augments),this.hp+Math.max(0,max-previousMax)+levelHeal);

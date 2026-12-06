@@ -20,16 +20,17 @@ function tutorialPickCount(augments) {
 
 function createRecord(player) {
   const id = String(player.id ?? player._id);
-  const hard = player.hard === true;
+  const difficulty = rules.normalizeDifficulty(player.difficulty ?? player.hard);
+  const keepClientHP = difficulty === 'hard';
   const restoring = player.rejoin === true;
   const augments = restoring && Array.isArray(player.augments) ? [...player.augments] : [];
   const loadout = restoring
     ? rules.learnedSkills(player.loadout, augments)
     : [];
   const spells = restoring ? rules.validSpells(player.spells) : [];
-  const hpmax = hard
-    ? Number(player.hpmax) || rules.PLAYER_BASE.hp
-    : rules.stats(Math.max(1, Number(player.lv) || 1), augments).hpmax;
+  const level = Math.max(1, Number(player.lv) || 1);
+  const baseHP = rules.stats(level, augments, difficulty).hpmax;
+  const hpmax = keepClientHP ? Number(player.hpmax) || baseHP : baseHP;
   return {
     _id: id,
     name: player.name || '',
@@ -53,7 +54,7 @@ function createRecord(player) {
     intentVy: 0,
     attackMultiplier: Number(player.attackMultiplier) || 1,
     augments,
-    hard,
+    difficulty,
     tutorial: player.tutorial === true,
     tutorialPhase: player.tutorial === true && TUTORIAL_PHASES.has(player.tutorialPhase) ? player.tutorialPhase : undefined,
     tutorialFinished: restoring && player.tutorialFinished === true,
@@ -79,10 +80,10 @@ function createRecord(player) {
     choosingAugment: false,
     mode: 'pve',
     skillState: {},
-    hp: Number.isFinite(Number(player.hp)) ? (hard ? Number(player.hp) : Math.min(Number(player.hp), hpmax)) : hpmax,
+    hp: Number.isFinite(Number(player.hp)) ? (keepClientHP ? Number(player.hp) : Math.min(Number(player.hp), hpmax)) : hpmax,
     hpmax,
     xp: Math.max(0, Number(player.xp) || 0),
-    lv: Math.max(1, Number(player.lv) || 1),
+    lv: level,
     color: player.color || '#FFFFFF',
   };
 }

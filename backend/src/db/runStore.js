@@ -8,9 +8,10 @@
 // simple stats need; `stats` keeps the rest of the play-log summary (damage,
 // danger, spells cast, kills by threat ...) for later analysis.
 const mongoose = require('mongoose');
+const {normalizeDifficulty} = require('../../../frontend/src/gameRules');
 
 // Historical 'pve' rows used the balance now offered in Hard mode.
-const BOARD_STORAGE = { pve: 'normal', hard: 'pve', pvp: 'pvp' };
+const BOARD_STORAGE = { pve: 'normal', hard: 'pve', 'super-hard': 'super-hard', pvp: 'pvp' };
 const BOARDS = Object.keys(BOARD_STORAGE);
 const MEMORY_CAP = 5000;
 const NAME_MAX = 16;
@@ -21,7 +22,7 @@ const runSchema = new mongoose.Schema({
   name: String,
   board: { type: String, enum: [...Object.values(BOARD_STORAGE), 'easy'] },
   mode: String,                             // mode the run started in
-  hard: Boolean,
+  difficulty: String,
   visitedPvp: Boolean,                      // a PvE run that moved to PvP at some point
   score: Number,                            // = xp
   xp: Number,
@@ -51,10 +52,10 @@ const cleanName = name => String(name || '').replace(/\s+/g, ' ').trim().slice(0
 function fromSummary(s) {
   if (!s) return null;
   const mode = s.mode === 'pvp' ? 'pvp' : 'pve';
-  const hard = mode === 'pve' && !!s.hard;
-  const board = BOARD_STORAGE[mode === 'pvp' ? 'pvp' : hard ? 'hard' : 'pve'];
+  const difficulty = mode === 'pve' ? normalizeDifficulty(s.difficulty ?? s.hard) : undefined;
+  const board = BOARD_STORAGE[mode === 'pvp' ? 'pvp' : difficulty === 'normal' ? 'pve' : difficulty];
   const {
-    id, name, mode: _m, hard: _h, visitedPvp, finalXp, finalLv, peakThreat, durationSec, kills, bosses,
+    id, name, mode: _m, hard: _h, difficulty: _d, visitedPvp, finalXp, finalLv, peakThreat, durationSec, kills, bosses,
     died, reason, augments, loadout, spells, startedAt, endedAt, ...stats
   } = s;
   return {
@@ -63,7 +64,7 @@ function fromSummary(s) {
     name: cleanName(name),
     board,
     mode,
-    hard,
+    difficulty,
     visitedPvp: !!visitedPvp,
     score: Math.round(num(finalXp)),
     xp: Math.round(num(finalXp)),

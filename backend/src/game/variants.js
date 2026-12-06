@@ -7,7 +7,7 @@ const bestiary=require('./bestiary');
 const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
 
 // Giant field and weapon geometry uses the same scale in warnings and hits.
-const GIANT={speed:.7,attackRate:.7,range:1.3};
+const GIANT={chance:.08,speed:.7,attackRate:.7,range:1.3};
 function attackRange(enemy){return enemy.big?GIANT.range:1;}
 
 const VARIANTS={
@@ -75,7 +75,20 @@ function fits(kind,e){
 const methods={
   rollVariant(e,now=this.lastTime??0){
     if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
-    if (this.random()<VARIANTS.golden.chance&&fits('golden',e)) return this.applyVariant(e,'golden',now);
+    const chance=this.pveRules.variantChance;
+    const naturalRoll=this.random();
+    if (naturalRoll<VARIANTS.golden.chance&&fits('golden',e)) return this.applyVariant(e,'golden',now);
+    if (chance) {
+      if (naturalRoll>=chance) return e;
+      const pool=POOL.filter(kind=>fits(kind,e));
+      const weight=pool.reduce((total,kind)=>total+VARIANTS[kind].chance,GIANT.chance);
+      let roll=this.random()*weight;
+      for (const kind of pool) {
+        roll-=VARIANTS[kind].chance;
+        if (roll<0) return this.applyVariant(e,kind,now);
+      }
+      return this.makeBig(e,1);
+    }
     if (this.makeBig(e).big) return e;
     let roll=this.random();
     for (const kind of POOL) {
@@ -84,12 +97,15 @@ const methods={
     }
     return e;
   },
+  variantXp(base,total){
+    return Math.round(base+(total-base)*(this.pveRules.variantBonusXp??1));
+  },
   applyVariant(e,kind,now=this.lastTime??0){
     const v=VARIANTS[kind];
     if (!this.variantsAllowed()||!v||!e) return e;
     e.variant=kind;
     e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp*BASE_HP));
-    e.xp=Math.round(e.xp*v.xp);
+    e.xp=this.variantXp(e.xp,e.xp*v.xp);
     if (v.r) e.r=Math.round(e.r*v.r*10)/10;
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
     if (kind==='shadow'||kind==='rift'||kind==='swift'||kind==='toxic'||kind==='frost') e.variantNextAt=now+(v.every||v.dashEvery||v.puffEvery||0)*.5+this.random()*(v.jitter||800);
@@ -265,7 +281,7 @@ const methods={
         const child=this.spawn(who,e.type,now,at,e.level);
         child.r=Math.round(TYPES[e.type].r*v.childR*10)/10;
         child.hp=child.hpmax=Math.max(1,Math.round(e.hpmax*v.childHp));
-        child.xp=Math.round(e.xp*v.childXp);
+        child.xp=this.variantXp(0,e.xp*v.childXp);
         child.power=e.power;child.contact=e.contact;
         child.splitChild=1;
         child.invulnUntil=now+v.invulnMs;child.pushVx=Math.cos(a)*v.escapeSpeed;child.pushVy=Math.sin(a)*v.escapeSpeed;
@@ -396,7 +412,7 @@ const methods={
       if (!target||following||ally.hiddenUntil>now) continue;
       const touch=Math.hypot(target.x-ally.x,target.y-ally.y);
       if (touch<=stopAt+1&&now>=ally.nextAttackAt) {
-        const base=stats(owner.lv||1,owner.augments,false,owner.mode==='pvp').damage*mod.damageScale;
+        const base=stats(owner.lv||1,owner.augments,owner.difficulty,owner.mode==='pvp').damage*mod.damageScale;
         const amount=base*v.attackPower*ally.power*this.summonDamageMult(mod,sk,now,target,ally.owner);
         const landed=this.damageEnemy(target,Math.max(1,Math.round(amount)),ally.owner,
           {nx:dx/(dist||1),ny:dy/(dist||1),flags:{aug:'anomalyTamer',fromX:ally.x,fromY:ally.y}},now);

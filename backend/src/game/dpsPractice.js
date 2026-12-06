@@ -45,7 +45,7 @@ function completePick(p, id, ability, offer) {
   }
   p.lv++;
   p.xp = rules.xpForLevel(p.lv);
-  const hpmax = rules.stats(p.lv, p.augments).hpmax;
+  const hpmax = rules.stats(p.lv, p.augments, p.difficulty).hpmax;
   p.hp = Math.min(rules.hpCap(hpmax, p.augments), p.hp + hpmax - p.hpmax + Math.round(hpmax * 0.1));
   p.hpmax = hpmax;
 }

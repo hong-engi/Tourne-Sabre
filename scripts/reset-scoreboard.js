@@ -4,13 +4,13 @@ const path = require('path');
 
 const SERVICE = 'https://tourne-sabre-sg.onrender.com';
 const DATABASE = 'tourne_sabre';
-const BOARDS = { pve: '일반', hard: '하드', pvp: 'PvP' };
+const BOARDS = { pve: '일반', hard: '하드', 'super-hard': '슈퍼하드', pvp: 'PvP' };
 const LIMIT = 50;
 const SORT = { score: -1, durationSec: 1, endedAt: 1 };
 const ENV_FILE = path.join(__dirname, '../tools/stats/.env.local');
 const USAGE = `사용법: node scripts/reset-scoreboard.js [--apply]
   옵션 없이 실행하면 초기화 대상만 확인합니다.
-  --apply           일반·하드·PvP 점수를 보관하고 순위에서 내립니다.
+  --apply           일반·하드·슈퍼하드·PvP 점수를 보관하고 순위에서 내립니다.
   접속 설정          tools/stats/.env.local에 MONGODB_URI=운영_Atlas_URI`;
 
 class ResetError extends Error {}

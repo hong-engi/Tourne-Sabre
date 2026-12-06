@@ -18,6 +18,6 @@
 
 “스코어보드 초기화” 요청 시 `scripts/reset-scoreboard.js`를 실행한다.
 
-- 미리보기: `node scripts/reset-scoreboard.js` (일반 · 하드 · PvP 건수 확인)
+- 미리보기: `node scripts/reset-scoreboard.js` (일반 · 하드 · 슈퍼하드 · PvP 건수 확인)
 - 실제 적용: `node scripts/reset-scoreboard.js --apply` (기존 점수를 보관 처리하고 Render의 기존 순위를 내림)
 - 접속 정보: `tools/stats/.env.local`에 운영 Atlas의 `MONGODB_URI=mongodb+srv://...` 설정 필요 (gitignored).

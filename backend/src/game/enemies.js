@@ -1,4 +1,4 @@
-const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,NORMAL_PVE,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
+const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,PVE_DIFFICULTIES,normalizeDifficulty,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
@@ -93,7 +93,6 @@ const endlessFactor=mod=>mod.own.turretLegion?V.turretLegion.damage:mod.own.endl
 const BLADE_POWER={get back(){return V.doubleEdge.power;},get orb(){return V.orb.power;},clone:.8,twin:skillDefs.twinBlade.damageScale,storm:1,get guard(){return V.guardians.power;},turret:TURRET_DAMAGE,boomerang:skillDefs.boomerang.damageScale};
 // Blades that fly or stand apart from the player must say where they are.
 const ANCHORED=new Set(['clone','turret','boomerang']);
-const BIG_CHANCE=.08;
 function bomberRadius(enemy){return Math.round(BOMB_RADIUS*attackRange(enemy));}
 function spinnerBlade(enemy){
   const T=bestiary.THEME_TUNING.spinner,scale=attackRange(enemy);
@@ -417,7 +416,9 @@ class EnemyArena {
     this.random = random;
     this.mode = options.mode === 'pvp' ? 'pvp' : 'pve';
     // Live PvE runs choose a difficulty; Lab and simulation arenas use base enemy HP.
-    this.enemyHpScale = this.mode === 'pve' && options.hard === false ? NORMAL_PVE.enemyHp : 1;
+    const difficulty = this.mode === 'pve' ? normalizeDifficulty(options.difficulty ?? 'hard') : 'hard';
+    this.pveRules = PVE_DIFFICULTIES[difficulty];
+    this.enemyHpScale = this.pveRules.enemyHp;
     this.nearbyRadius = options.nearbyRadius || 1200;
     this.threatLevel = 1;
     this.pveThreatOffset = 0;
@@ -936,10 +937,10 @@ class EnemyArena {
     return enemy;
   }
   // 거대 개체: ~8% of regular random spawns. The client reads `big` (draw at r, which is already scaled).
-  makeBig(e,chance=BIG_CHANCE) {
+  makeBig(e,chance=GIANT.chance) {
     if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed||this.random()<1-chance) return e;
     e.big=1;e.hp=e.hpmax=Math.round(e.hp*2.5);e.r=Math.round(e.r*1.35*10)/10;
-    e.power=(e.power||1)*1.3;e.contact=Math.round(e.contact*1.3);e.xp=Math.round(e.xp*2.5);
+    e.power=(e.power||1)*1.3;e.contact=Math.round(e.contact*1.3);e.xp=this.variantXp(e.xp,e.xp*2.5);
     e.speedScale=(e.speedScale||1)*GIANT.speed;
     return e;
   }
@@ -1251,7 +1252,7 @@ class EnemyArena {
       const second=chainGen>1,demo=mod.synergy?.demolitionist||0;
       const dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
       const pwr=(chainGen>1?(mod.own.criticalMass?V.criticalMass.power:V.chainReaction.secondPower):V.chainReaction.power)*boost,rad=Math.round(V.chainReaction.radius*rScale*(chainGen>1&&mod.own.criticalMass?1+(chainGen-1)*V.criticalMass.radiusStep:1));
-      const amount=Math.round(stats(killer.lv||1,killer.augments,false,killer.mode==='pvp').damage*mod.damageScale*pwr*dScale);
+      const amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*pwr*dScale);
       if (r) r.hits.push({id:`${e.id}-chain`,x:e.x,y:e.y,damage:0,burst:'corpse'});
       for (const other of [...this.enemies]) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad+other.r) {
         this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:`chain${chainGen}`}},now);
@@ -1263,7 +1264,7 @@ class EnemyArena {
       // 시체 폭발: 200% of the killer's attack.
       const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
       const rad=Math.round(V.corpseBomb.radius*rScale);
-      const amount=Math.round(stats(killer.lv||1,killer.augments,false,killer.mode==='pvp').damage*mod.damageScale*mod.corpseBomb*boost*dScale);
+      const amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*mod.corpseBomb*boost*dScale);
       if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'corpse'});
       for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad) {
         this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:'corpse'}},now);
@@ -1473,14 +1474,14 @@ class EnemyArena {
       const judge=modifiers(player.augments).own.judgmentSmite;
       if (judge) {
         this.playerInfo.set(id,player);
-        const v=V.judgmentSmite,full=spell.damage+spell.damagePerLevel*(player.lv||1);
+        const v=V.judgmentSmite,full=(spell.damage+spell.damagePerLevel*(player.lv||1))*this.pveRules.attack;
         this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-player.x,e.y-player.y)<v.range+e.r)
           .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.maxTargets)
           .forEach(e=>this.damageEnemy(e,Math.max(1,Math.round(full*v.power*(precise&&big(e)?V.xD03.damage:1))),id,{flags:{smite:true,fromX:player.x,fromY:player.y}},now));
         this.enemies=this.enemies.filter(e=>e.hp>0);
       } else if (target) {
         this.playerInfo.set(id,player);
-        const lv=player.lv||1,full=spell.damage+spell.damagePerLevel*lv;
+        const lv=player.lv||1,full=(spell.damage+spell.damagePerLevel*lv)*this.pveRules.attack;
         const low=e=>precise&&big(e)?V.xD03.damage:1;
         const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
           .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
@@ -1701,8 +1702,10 @@ class EnemyArena {
               const lead=this.spawn(player,'stalker',now,undefined,spawnLevel);
               for (let k=1;k<limit;k++) {
                 const a=k*2.399963,d=28+k*7;
-                this.spawn(player,'stalker',now,{x:clampWorld(lead.x+Math.cos(a)*d,this.mode,20),y:clampWorld(lead.y+Math.sin(a)*d,this.mode,20)},spawnLevel);
+                const member=this.spawn(player,'stalker',now,{x:clampWorld(lead.x+Math.cos(a)*d,this.mode,20),y:clampWorld(lead.y+Math.sin(a)*d,this.mode,20)},spawnLevel);
+                if (this.pveRules.variantChance) this.rollVariant(member,now);
               }
+              if (this.pveRules.variantChance) this.rollVariant(lead,now);
               i+=limit-1;
             } else this.rollVariant(this.spawn(player,picked,now,undefined,spawnLevel),now);
           }
@@ -2025,7 +2028,7 @@ class EnemyArena {
       const id=String(p._id),state=this.combatState(id,p.lv||1);
       if (now<(state.gravityAt||0)) continue;
       state.gravityAt=now+V.gravity.intervalMs;
-      const base=stats(p.lv||1,p.augments,false,p.mode==='pvp').damage*mod.damageScale;
+      const base=stats(p.lv||1,p.augments,p.difficulty,p.mode==='pvp').damage*mod.damageScale;
       for (const e of [...this.enemies]) if (e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<V.gravity.radius+e.r)
         this.damageEnemy(e,Math.round(base*V.gravity.power),id,{flags:{aug:'gravity'}},now);
     }
@@ -2036,7 +2039,7 @@ class EnemyArena {
       const id=String(p._id),state=this.combatState(id,p.lv||1);
       if (now<(state.stormLordAt||0)) continue;
       state.stormLordAt=now+V.stormLord.intervalMs;
-      const base=stats(p.lv||1,p.augments,false,p.mode==='pvp').damage*mod.damageScale;
+      const base=stats(p.lv||1,p.augments,p.difficulty,p.mode==='pvp').damage*mod.damageScale;
       this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<V.stormLord.radius+e.r)
         .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,V.stormLord.targets)
         .forEach(e=>this.damageEnemy(e,Math.round(base*V.stormLord.power),id,{flags:{lightning:true,fromX:p.x,fromY:p.y}},now));
@@ -2660,7 +2663,7 @@ class EnemyArena {
       damage.push({id:event.id,amount:mod?Math.max(1,Math.round(raw*taken)):raw,source:e?`${e.type}:contact`:'contact'});
       if(e)this.markRevenge(event.id,e.id,now,null,player);
       if(mod?.thorns&&e){
-        this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments,false,player.mode==='pvp').damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
+        this.damageEnemy(e,Math.round(stats(player.lv||1,player.augments,player.difficulty,player.mode==='pvp').damage*mod.thornsPower),event.id,{flags:{thorns:true}},now);
         if(mod.own.thornBastion&&e.hp>0&&!TYPES[e.type].fixed&&!e.fixed&&e.type!=='segment'){
           const push=V.thornBastion.push/Math.max(.6,e.mass||1);
           e.pushVx=(e.pushVx||0)+event.nx*push;
@@ -2690,7 +2693,7 @@ class EnemyArena {
     const state=this.combatState(id,player.lv||1),ignited=now<state.igniteUntil;
     if (mod.reverse && skill.reverseToken!==state.token) {state.token=skill.reverseToken;state.charges=V.reverse.hits;}
     const bossMult=(player.bossBuffUntil||0)>now?1.25:1;
-    const base=stats(player.lv,player.augments,false,player.mode==='pvp').damage*mod.damageScale*bossMult*this.evoMult(player,mod);
+    const base=stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').damage*mod.damageScale*bossMult*this.evoMult(player,mod);
     // Riposte: for 1s after a halved hit, sword hits deal +200%.
     const riposte=mod.riposte && now<(state.riposteUntil||0);
     // Berserk: x1.5 at 60% health or less, x2.5 at 30%, x4 at 10%.
@@ -2989,7 +2992,7 @@ class EnemyArena {
       if (landed&&crit&&tip&&sword&&mod.own.tipMastery) this.batch33TipSlash(player,id,e,base,dx/distance,dy/distance,now);
       if (landed&&crit&&sword) {
         if (mod.own.critRhythmCross) this.batch24CritRhythm(ownerState,now);
-        if (mod.own.bleedingEdge&&hitTarget.hp>0) this.bleed(hitTarget,id,Math.round(stats(player.lv,player.augments,false,player.mode==='pvp').damage*V.bleedingEdge.power),now,V.bleedingEdge.durationMs);
+        if (mod.own.bleedingEdge&&hitTarget.hp>0) this.bleed(hitTarget,id,Math.round(stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').damage*V.bleedingEdge.power),now,V.bleedingEdge.durationMs);
         if (mod.own.critHarvest) this.sk(ownerState).refunds.push({longest:true,ms:V.critHarvest.refundMs*superMult});
       }
       if (landed&&crit) this.critEffects(id,player,state,mod,e,at,landed,base,dx/distance,dy/distance,now,superMult);
@@ -3410,7 +3413,7 @@ class EnemyArena {
     const v=V.nukeChain;
     if (depth>v.chains) return;
     const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
-    const k=v.scale**depth,radius=v.radius*k*rScale,amount=Math.round(stats(killer.lv||1,killer.augments,false,killer.mode==='pvp').damage*mod.damageScale*v.power*k*boost*dScale),r=this.reward(credit);
+    const k=v.scale**depth,radius=v.radius*k*rScale,amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*v.power*k*boost*dScale),r=this.reward(credit);
     if (r) r.hits.push({id:`${e.id}-nuke`,x:e.x,y:e.y,damage:0,burst:'corpse'});
     for (const other of [...this.enemies]) if (other!==e&&other.hp>0&&Math.hypot(other.x-e.x,other.y-e.y)<radius+other.r) {
       this.damageEnemy(other,amount,credit,{critRolled:true,flags:{shock:true,aug:'nuke',nuke:depth}},now);

@@ -1,5 +1,7 @@
 import React from 'react';
 
+export const DIFFICULTY_LABELS = {normal: '일반', hard: '하드', 'super-hard': '슈퍼하드'};
+
 // 8x8 pixel gear, drawn like the tooltip clock so it stays crisp.
 const GEAR = [
   '...##...',
@@ -64,7 +66,7 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
   </section>;
 }
 
-export default function SettingsMenu({onBack, hard, onHardChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
+export default function SettingsMenu({onBack, difficulty, onDifficultyChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
   const recommended = new Set(recommendations);
 
   return <div className="lobby-settings">
@@ -83,12 +85,17 @@ export default function SettingsMenu({onBack, hard, onHardChange, lowSpec = fals
         onDismissRecommendation?.(kind);
       }}
       onSkip={() => onDismissRecommendation?.(kind)}/>) }
-    <button type="button" className={`setting-toggle${hard ? ' setting-on' : ''}`}
-      role="switch" aria-checked={hard} onClick={() => onHardChange(!hard)}>
-      <span className="setting-switch" aria-hidden="true"><span/></span>
-      <strong>하드 모드</strong>
-      <span className="setting-desc">일반 모드보다 내 체력이 줄고 적의 체력이 늘어요.</span>
-    </button>
+    <div className="settings-row">
+      <span className="settings-label" id="settings-difficulty-label">난이도</span>
+      <div className="settings-segment" role="radiogroup" aria-labelledby="settings-difficulty-label">
+        {Object.entries(DIFFICULTY_LABELS).map(([value, label]) =>
+          <button key={value} type="button" role="radio" aria-checked={difficulty === value}
+            className={`settings-option${difficulty === value ? ' settings-option-on' : ''}`}
+            onClick={() => onDifficultyChange(value)}>{label}</button>)}
+      </div>
+    </div>
+    {difficulty === 'hard' && <span className="settings-label">일반보다 내 체력이 줄고 적의 체력이 늘어요.</span>}
+    {difficulty === 'super-hard' && <span className="settings-label">변칙 몹 출현 50% · 추가 경험치 절반 · 내 공격력은 하드의 70%</span>}
     {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
       role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}
       onClick={() => {

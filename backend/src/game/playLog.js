@@ -31,7 +31,7 @@ class PlayLogger {
     if (!this.enabled || !player || player.tutorial) return null;
     const id=String(player._id??player.id);
     if (this.sessions.has(id)) return this.sessions.get(id);
-    const s={id,name:player.name||'',mode:player.mode==='pvp'?'pvp':'pve',hard:!!player.hard,visitedPvp:player.mode==='pvp',bosses:0,startedAt:now,lastSample:now,loadout:player.loadout||[],spells:player.spells||[],
+    const s={id,name:player.name||'',mode:player.mode==='pvp'?'pvp':'pve',difficulty:player.difficulty,visitedPvp:player.mode==='pvp',bosses:0,startedAt:now,lastSample:now,loadout:player.loadout||[],spells:player.spells||[],
       pausedAt:player.choosingAugment?now:null,pausedMs:0,lastSampleActiveMs:0,
       samples:[],events:[],window:emptyWindow(),recent:[],lastBurstAt:-Infinity,
       low:null,last:{hp:player.hp,hpmax:player.hpmax,lv:player.lv||1,xp:player.xp||0,augments:[...(player.augments||[])],reviveUsed:!!player.reviveUsed},
@@ -113,7 +113,7 @@ class PlayLogger {
     s.samples.push({
       t:round(elapsed/1000),at:new Date(now).toISOString(),
       lv:p.lv||1,xp:p.xp||0,hp:p.hp,hpmax:p.hpmax,minHp:Number.isFinite(w.minHp)?Math.min(w.minHp,p.hp):p.hp,
-      shield:p.shieldUntil>now?p.shield||0:0,attack:stats(p.lv||1,p.augments,false,p.mode==='pvp').damage,augments:(p.augments||[]).length,
+      shield:p.shieldUntil>now?p.shield||0:0,attack:stats(p.lv||1,p.augments,p.difficulty,p.mode==='pvp').damage,augments:(p.augments||[]).length,
       threat:threat.level,enemies:arena.enemies.length,nearby,nearbyTypes:near,shotsNear,
       dealt:w.dealt,dps:round(dps),hits:w.hits,kills:w.kills,xpGain:w.xp,
       taken:w.taken,rawTaken:w.rawTaken,absorbed:w.absorbed,hitsTaken:w.hitsTaken,
@@ -207,7 +207,7 @@ class PlayLogger {
 
   summary(s,endedAt,reason) {
     const sec=activeMs(s,endedAt)/1000,perSec=sec>0?1/sec:0,t=s.totals;
-    return {id:s.id,name:s.name,mode:s.mode,hard:s.hard,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(endedAt).toISOString(),
+    return {id:s.id,name:s.name,mode:s.mode,difficulty:s.difficulty,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(endedAt).toISOString(),
       durationSec:round(sec),died:s.diedAt!==null,memos:s.memos||0,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
       loadout:s.loadout,spells:s.spells,augments:s.last.augments,
       kills:t.kills,killsPerMin:round(t.kills*60*perSec,2),damageDealt:t.dealt,avgDps:round(t.dealt*perSec),peakDps:round(s.peak.dps),
