@@ -40,6 +40,8 @@ const SWORD_LEN=110;
 const REFLUX_LATENCY_MS=500;
 // 검벽: bosses walk through but are slowed (not in the swordWall vals).
 const WALL_BOSS_SLOW=.7,WALL_BOSS_SLOW_MS=1500;
+// Playtest: a boss crossing the wall took the contact damage every tick.
+const WALL_BOSS_HIT_MS=3000;
 // Playtest: hammer hits felt weak, so stun and knockback exceed the rpsSword vals.
 // 무장 해제: mirrors disarmedSkillOf in frontend/src/skills.js; keep both in step.
 function disarmedSkillOf(owned,loadout){
@@ -1499,8 +1501,13 @@ const methods={
           if (pm&&pm.own.wallBang) this.wallBangHit(e,e.bang.by,pusher,pm,now);
         }
         if (w.power>0) {
-          this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
-          if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs]},now,w.owner,w.base);
+          // A boss walks through the wall, so it is hurt at most once per WALL_BOSS_HIT_MS per owner.
+          const bossWait=e.tier==='boss'&&now<((e.wallBossHitAt&&e.wallBossHitAt[w.owner])||0);
+          if (!bossWait) {
+            if (e.tier==='boss') {e.wallBossHitAt=e.wallBossHitAt||{};e.wallBossHitAt[w.owner]=now+WALL_BOSS_HIT_MS;}
+            this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
+            if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs]},now,w.owner,w.base);
+          }
           if (w.chill&&e.hp>0) this.applyStatus(e,{slow:[V.wallChill.slow,V.wallChill.slowMs]},now,w.owner,w.base);
           if (e.tier==='boss'&&e.hp>0) this.applyStatus(e,{slow:[WALL_BOSS_SLOW,WALL_BOSS_SLOW_MS]},now,w.owner,w.base);
           if (e.hp>0&&!e.fixed&&w.push) {

@@ -36,7 +36,7 @@ const NEW_SKILLS = [
   // W: defence and blade buffs
   {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:700,description:'공격을 받으면 자동으로 발동해 0.7초 동안 피해를 {guard=90%} 방어합니다. 그동안 공격을 받을 때마다 반격해 {atk=120%} 피해를 줍니다.',
     fx:[{t:'guard',dr:.9,ms:700},{t:'parry',ms:700,power:1.2,r:150}]},
-  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 검의 장벽을 3초 동안 세웁니다. 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=80%} 피해를 받고 밀려납니다. 보스는 지나오지만 피해를 받고 1.5초 동안 둔화됩니다.',
+  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 검의 장벽을 3초 동안 세웁니다. 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=80%} 피해를 받고 밀려납니다. 보스는 지나오지만 3초에 한 번만 피해를 받고, 1.5초 동안 둔화됩니다.',
     fx:[{t:'wall',off:120,len:240,ms:3000,power:.8,push:620}]},
 ];
 const NEW_SPELLS = [
