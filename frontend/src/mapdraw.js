@@ -4834,6 +4834,43 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose) {
         ctx.lineWidth = 2;ctx.strokeStyle = '#e8fff0';ctx.stroke();
         ctx.fillStyle = '#e8fff0';ctx.fillRect(x - 1.5, y - r * .55, 3, r * 1.1);ctx.fillRect(x - r * .55, y - 1.5, r * 1.1, 3);
         ctx.restore();
+      } else if (orb.kind === 'seal' || orb.kind === 'essence') {
+        const isSeal = orb.kind === 'seal';
+        const s = 8;
+        const bob = reduced ? 0 : Math.round(Math.sin(time / 160 + (orb.x || 0)) * 2);
+        const sy = Math.round(y) + bob, sx = Math.round(x);
+        ctx.save();
+        ctx.fillStyle = isSeal ? '#164e63' : '#4c1d95';
+        ctx.fillRect(sx - s, sy - s, s * 2, s * 2);
+        ctx.fillStyle = isSeal ? '#0891b2' : '#9333ea';
+        ctx.fillRect(sx - s + 2, sy - s + 2, (s - 2) * 2, (s - 2) * 2);
+        ctx.fillStyle = isSeal ? '#22d3ee' : '#d6a2ff';
+        ctx.fillRect(sx - 3, sy - 3, 6, 6);
+        ctx.fillStyle = isSeal ? '#cffafe' : '#faf5ff';
+        ctx.fillRect(sx - 1, sy - 1, 2, 2);
+        ctx.restore();
+      } else if (orb.kind === 'shard') {
+        const s = orb.jackpot ? 11 : 7;
+        const bob = reduced ? 0 : Math.round(Math.sin(time / 160 + (orb.x || 0)) * 2);
+        const sy = Math.round(y) + bob, sx = Math.round(x);
+        ctx.save();
+        if (orb.jackpot) {
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+          ctx.fillRect(sx - s - 4, sy - s - 4, (s + 4) * 2, (s + 4) * 2);
+        }
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(sx - s - 1, sy - 2, (s + 1) * 2, 4);
+        ctx.fillRect(sx - 2, sy - s - 1, 4, (s + 1) * 2);
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(sx - s, sy - 1, s * 2, 2);
+        ctx.fillRect(sx - 1, sy - s, 2, s * 2);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(sx - s + 2, sy - s + 2, (s - 2) * 2, (s - 2) * 2);
+        ctx.fillStyle = '#86efac';
+        ctx.fillRect(sx - 2, sy - 2, 3, 3);
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fillRect(sx - 1, sy - 1, 1, 1);
+        ctx.restore();
       } else if (orb.kind === 'augment') {
         drawAugmentGem(ctx, x, y, time, reduced, orb.prismatic);
       } else if (orb.kind === 'chest') {

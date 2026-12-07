@@ -172,5 +172,8 @@
   "tools/stats/kit-dps.js": "실제 클라이언트 스킬 엔진으로 PvE 빌드(획득 카드 포함 4스킬+2주문)의 서버 더미 DPS 측정",
   "tools/stats/report.js": "플레이어 통계 리포트 출력 CLI(runs 컬렉션·로그)",
   "tools/synergy-sim/report.js": "시너지 모의 추첨 결과를 현재 필요 개수 기준 보스별 도달률·50% 지점으로 요약",
-  "tools/synergy-sim/run.js": "시너지 모의 추첨: 보스 진입 16/25/35개 시점 시너지 보유 장수 분포(pick·target35 모드, out/*.jsonl)"
+  "tools/synergy-sim/run.js": "시너지 모의 추첨: 보스 진입 16/25/35개 시점 시너지 보유 장수 분포(pick·target35 모드, out/*.jsonl)",
+  "frontend/src/metaTree.js": "영구 스킬트리(특성) 22노드 정의·티어 해금·컴파일(공유 모듈)",
+  "frontend/src/metaStore.js": "에메랄드 결정 지갑 및 스킬트리 상태 저장·계정 동기화",
+  "frontend/src/MetaTreeModal.js": "로비 영구 스킬트리 픽셀 모달 UI 및 결정 카운터"
 }

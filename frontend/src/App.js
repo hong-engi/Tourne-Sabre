@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,banAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
+import {MetaTreeDockButton, ShardCounter} from './MetaTreeModal';
 import AugmentPicker from './AugmentPicker';
 import GrantNotice from './GrantNotice';
 import PauseMenu from './PauseMenu';
@@ -30,6 +31,7 @@ import sabreSprite from './assets/pixel/sabre.png';
 import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
+function formatRunShards(run) { return run && run.runShards > 0 ? ` / 결정 +${run.runShards}` : ''; }
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 
 function loadLowSpec() {
@@ -416,6 +418,7 @@ export default function App({dpsPractice = false}) {
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
     {!active && !dpsPractice && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
       {account.coinsReady && <CoinCounter/>}
+      <ShardCounter/>
       {!settingsOpen && <>
         {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
           <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
@@ -424,6 +427,7 @@ export default function App({dpsPractice = false}) {
           Level {lastRun.lv} / {lastRun.xp}XP
           {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
           {lastRun.revives > 0 && ` / 부활 ${lastRun.revives}회`}
+          {formatRunShards(lastRun)}
         </p>}
         {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
           <span>다른 기기에서도 최고 점수를 확인하세요.</span>
@@ -445,6 +449,7 @@ export default function App({dpsPractice = false}) {
     <nav className="lobby-dock" aria-label="메인 메뉴">
       <AccountPanel account={account} openRef={openAccountMenu} guestScoreDifficulty={guestScoreDifficulty}/>
       <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
+      <MetaTreeDockButton/>
       <SettingsButton expanded={settingsOpen} onClick={() => changeLobbyView(!settingsOpen)}/>
       <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>
     </nav>
@@ -484,6 +489,7 @@ export default function App({dpsPractice = false}) {
       {DIFFICULTY_LABELS[hud.difficulty] && !hud.dps && !hud.tutorialRun &&
         <span className="mode-badge" data-difficulty={hud.difficulty}>{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
       {hud.tutorialRun && <span className="mode-badge">기록 미반영</span>}
+      {!hud.dps && !hud.tutorialRun && <ShardCounter className="shard-counter-hud" value={hud.runWallet}/>}
     </div>}
 
     {showCombatHud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill} highlightCooldown={highlightCooldown}/>}
@@ -496,7 +502,7 @@ export default function App({dpsPractice = false}) {
       </section>
     </div>}
     {!reviveScene && grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
-    {showCombatHud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onClose={()=>setAugmentMenu(false)}
+    {showCombatHud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onBan={banAugment} onChooseSynergyFocus={chooseSynergyFocus} onClose={()=>setAugmentMenu(false)}
       tutorialGuide={tutorialInPicker ? tutorial : null} onCancelDraft={dpsPractice?quitGame:undefined}/>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} busy={tutorialBusy} error={tutorialError}/>}
     {showCombatHud && pauseMenuOpen && (

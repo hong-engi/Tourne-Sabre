@@ -546,14 +546,15 @@ function castSpell(player,spell,now) {
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
-  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='slam'?mod.slamCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:1)*mod.spellCooldown;
+  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='slam'?mod.slamCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1)*mod.spellCooldown;
   if (spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown) {
     const c=blinkCharges(player,now,spellCd);
     if (c.left<=0) return false;
     if (c.left===V.blinkCharge.charges) c.next=now+spellCd;
     c.left--;s.spellCooldowns.blink=c.left>0?0:c.next;
   } else s.spellCooldowns[spell.id]=player.noCooldown?0:now+spellCd;
-  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ignite'&&mod.own.burningWeakness?Math.round(spell.duration*V.burningWeakness.durationBonus):0);
+  s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ignite'&&mod.own.burningWeakness?Math.round(spell.duration*V.burningWeakness.durationBonus):0)+(spell.id==='ghost'&&mod.own.ghostBreath?V.ghostBreath.extraMs:0)+(spell.id==='heal'&&mod.own.healDurationExtend?V.healDurationExtend.extraMs:0);
+  if (spell.id==='exhaust'&&mod.own.exhaustSiphonSpeed) s.exhaustSiphonUntil=now+V.exhaustSiphonSpeed.durationMs;
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
     const from={x:player.pos.x,y:player.pos.y};
@@ -1159,7 +1160,21 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
     if (fast||s.springTurn===undefined||(s.springStacks||0)>=v.maxStacks) s.springTurn=s.turnAcc||0;
     else while ((s.turnAcc||0)-s.springTurn>=step&&(s.springStacks||0)<v.maxStacks) {s.springStacks=(s.springStacks||0)+1;s.springTurn+=step;}
   }
-  const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0);
+  const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0),bloodFuel=now<(s.spellUntil.bloodFuel||0),heal=now<(s.spellUntil.heal||0),iaidoOn=on('iaido');
+  if (mod.own.ghostPhaseSpin&&s.wasGhost&&!ghost) s.ghostAfterSpeedUntil=now+V.ghostPhaseSpin.afterMs;
+  s.wasGhost=ghost;
+  if (mod.own.iaidoQuickDraw&&s.wasIaido&&!iaidoOn) s.iaidoAfterSpeedUntil=now+V.iaidoQuickDraw.speedMs;
+  s.wasIaido=iaidoOn;
+  let buffMove=0,buffSpin=0;
+  if (giant&&mod.own.giantSwing) {buffSpin+=V.giantSwing.spin;buffMove+=V.giantSwing.speed;}
+  if (twin&&mod.own.twinSwiftStep) {buffSpin+=V.twinSwiftStep.spin;buffMove+=V.twinSwiftStep.speed;}
+  if (ignite&&mod.own.igniteQuickSpark) {buffSpin+=V.igniteQuickSpark.spin;buffMove+=V.igniteQuickSpark.speed;}
+  if (ghost&&mod.own.ghostPhaseSpin) buffSpin+=V.ghostPhaseSpin.spin;
+  if (mod.own.ghostPhaseSpin&&!ghost&&now<(s.ghostAfterSpeedUntil||0)) buffMove+=V.ghostPhaseSpin.afterSpeed;
+  if (bloodFuel&&mod.own.bloodFuelRush) {buffSpin+=V.bloodFuelRush.spin;buffMove+=V.bloodFuelRush.speed;}
+  if (heal&&mod.own.healDurationExtend) buffSpin+=V.healDurationExtend.spin;
+  if (mod.own.iaidoQuickDraw&&!iaidoOn&&now<(s.iaidoAfterSpeedUntil||0)) buffMove+=V.iaidoQuickDraw.speed;
+  if (mod.own.exhaustSiphonSpeed&&now<(s.exhaustSiphonUntil||0)) {buffMove+=V.exhaustSiphonSpeed.speed;buffSpin+=V.exhaustSiphonSpeed.spin;}
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top charges in 1s at rest and drains over 5s while moving.
   const topStill=speed<V.top.stillSpeed;
@@ -1178,7 +1193,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   s.topCharge=mod.top?Math.max(0,Math.min(1,s.topCharge+(topStill?dt/(V.top.rampMs/1000):topGrace||silentHold?0:-dt/((silent?V.silentStorm.decayMs:V.top.decayMs)/1000)))):0;
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
-  player.skillSpeed=book.speed;player.cleansing=book.cleanse;
+  player.skillSpeed=book.speed*(1+buffMove);player.cleansing=book.cleanse;
   const aug=swordTuning(player,mod,s,now,speed,whirl);
   const syn=mod.synergy||{};
   const chronoWarp=now<(s.synChronoUntil||0);
@@ -1198,7 +1213,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const sumSize=(syn.summoner>=4?(mod.summonSizeScale||1.25):1)*(sumFrenzy?1.5:1);
   const sumSpeed=(syn.summoner>=6?(mod.summonSpeedScale||1.25):1)*(sumFrenzy?1.5:1);
   const topBoost=1+s.topCharge*V.top.bonus;
-  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin)*srSpin*srOver*spinOver*chronoSpin;
+  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin)*(1+buffSpin)*srSpin*srOver*spinOver*chronoSpin;
   if (mod.own.stepOffBlade) {
     const v=V.stepOffBlade;
     if (s.stepIdle&&speed>=v.stillSpeed&&now>=(s.stepOffAt||0)) {s.stepOffUntil=now+v.durationMs;s.stepOffAt=now+v.intervalMs;}
@@ -1213,7 +1228,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
   // 칼날 전환: augment length growth is gone (it became damage in modifiers()).
   const edgeOnly=mod.own.bladeEdgeConvert;
-  const additiveLength=1+mod.lengthFlat+runnerBonus+bloodiedLength+passageLength;
+  const additiveLength=1+mod.lengthFlat+runnerBonus+bloodiedLength+passageLength+(ignite&&mod.own.igniteLongFlame?V.igniteLongFlame.length:0)+(heal&&mod.own.healVitalEdge?V.healVitalEdge.length:0)+(bloodFuel&&mod.own.bloodFuelBleedEdge?V.bloodFuelBleedEdge.length:0);
   let length=edgeOnly?book.length*Math.min(1,aug.length):additiveLength*mod.lengthScale*book.length*aug.length;
   const primed=mod.firstBeat&&(now>=(s.firstBeatReadyAt||0)||now<(s.firstBeatUntil||0));
   if (primed&&!edgeOnly) length*=mod.own.holdBreath?V.holdBreath.length:V.firstBeat.length;
@@ -1435,23 +1450,25 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
     }
     copy.augments=player.augments;copy.hp=player.hp;copy.lv=player.lv;
     copy.skills.bloodlust=[...s.bloodlust];
-    updateWeapon(copy,now,dt*sumSpeed,serverTime);
+    updateWeapon(copy,now,dt*sumSpeed*(mod.own.turretWideBlade?1+V.turretWideBlade.spin:1),serverTime);
     // Dash reproduces the slash without moving the installed base.
     copy.pos.x=t.x;copy.pos.y=t.y;
     // Without 분신 지휘 the turret swings only its own sword.
     const command=mod.own.turretCommand;
     // 성벽 포대: a turret standing near my own sword wall swings a longer blade.
     const rampart=mod.own.combo2&&nearOwnWall(player,t,V.combo2.range)?1+V.combo2.length:1;
+    const wideLen=mod.own.turretWideBlade?1+V.turretWideBlade.length:1;
+    const wideW=mod.own.turretWideBlade?1+V.turretWideBlade.length*0.5:1;
     if (mod.own.comboTwinTurret) {
       const main=copy.blades.find(x=>x.blade==='main');
       if (main) {
-        const th=main.sw_h*sumSize*rampart;
-        blades.push({blade:`sk-twinTurret-${t.id}`,x:main.x??t.x,y:main.y??t.y,sw_angle:main.sw_angle+Math.PI,sw_w:main.sw_w*sumSize,sw_h:th,sw_r:sumSize>1?bladeOrbit(th):main.sw_r,power:V.comboTwinTurret.power});
+        const th=main.sw_h*sumSize*rampart*wideLen;
+        blades.push({blade:`sk-twinTurret-${t.id}`,x:main.x??t.x,y:main.y??t.y,sw_angle:main.sw_angle+Math.PI,sw_w:main.sw_w*sumSize*wideW,sw_h:th,sw_r:sumSize*wideLen>1?bladeOrbit(th):main.sw_r,power:V.comboTwinTurret.power});
       }
     }
     for (const blade of copy.blades) if (command||blade.blade==='main') {
-      const tw=blade.sw_w*sumSize,th=blade.sw_h*sumSize*rampart;
-      const radius=blade.houndPhase&&blade.x!=null?playerWeaponFrame('sabre',tw,th).hilt-player.r:sumSize>1?bladeOrbit(th):blade.sw_r;
+      const tw=blade.sw_w*sumSize*wideW,th=blade.sw_h*sumSize*rampart*wideLen;
+      const radius=blade.houndPhase&&blade.x!=null?playerWeaponFrame('sabre',tw,th).hilt-player.r:sumSize*wideLen>1?bladeOrbit(th):blade.sw_r;
       blades.push({...blade,
         blade:blade.blade==='main'?`turret-${t.id}`:`turret-${t.id}/${blade.blade}`,
         x:blade.x??t.x,y:blade.y??t.y,sw_w:tw,sw_h:th,sw_r:radius,power:blade.power*skillDef('turret').damageScale,
@@ -1607,7 +1624,7 @@ export function skillSnapshot(player,now) {
     const spell=spellFor(player,slot.code);
     if (!spell) return null;
     const patched=specFor(spell.id,player.augments);
-    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='slam'?mod.slamCooldown:spell.id==='ghost'?mod.ghostCooldown:1))*mod.spellCooldown;
+    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='slam'?mod.slamCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1))*mod.spellCooldown;
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
     const stock=spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown?blinkCharges(player,now,cd):null;

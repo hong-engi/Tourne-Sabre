@@ -446,7 +446,7 @@ function AugmentIconLegend({texts}){
 // On touch screens a finger still held from moving lands on a card the moment the picker appears.
 const ARM_MS=700;
 
-export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,tutorialGuide,onCancelDraft}){
+export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onBan,onChooseSynergyFocus,onClose,tutorialGuide,onCancelDraft}){
   const panel=useRef(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[armed,setArmed]=useState(false);
   const [skillTip,setSkillTip]=useState(null),[skillModal,setSkillModal]=useState(null);
@@ -559,6 +559,8 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
       <div>
         <h2 id="augment-title">{pending?(offer&&offer.boss?'보스 처치 보상':skillOnly?'시작 스킬 선택':'증강 선택'):'획득한 증강'}</h2>
         <p>{pending>0&&tier&&!mixed&&!skillOnly&&<><span className={`augment-header-tier augment-header-tier-${tier.id}`}>{tier.name}</span> · </>}{hud.dps?`선택 ${hud.dps.picked} / ${hud.dps.settings.picks}`:pending?`남은 선택 ${pending}회`:`${ownedAugments.length}개 보유`}</p>
+        {pending>0&&offer&&offer.doublePick&&(offer.picksRemaining||0)>1&&<p className="augment-double-banner">DOUBLE PICK! 2장 선택 가능</p>}
+        {pending>0&&offer&&offer.tierSurged&&<p className="augment-surge-banner">운명의 가호 · 등급 상승!</p>}
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
       {onCancelDraft&&<button type="button" className="mode-switch-btn" disabled={busy} onClick={onCancelDraft}>선택 종료</button>}
@@ -570,6 +572,17 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
     {pending>0&&<SynergyBar owned={owned}/>}
     {pending>0&&!offer&&<p className="augment-waiting" role="status">증강을 준비하는 중…</p>}
     {tutorialGuide&&<div className={`tutorial-guide${skillModal?.guided?' tutorial-guide-obscured':''}`}>{pickerStage?React.cloneElement(tutorialGuide,{pickerStage,onPickerContinue:advanceAugmentGuide}):tutorialGuide}</div>}
+    {pending>0&&offer&&offer.synergyFocusPending&&Array.isArray(offer.synergyFocusChoices)&&<div className="synergy-focus-picker">
+      <p className="augment-double-banner">시너지 집중! 원하는 시너지 1개를 고르세요</p>
+      <div className="augment-offer">
+        {offer.synergyFocusChoices.map(synId=>{
+          const syn=rules.SYNERGY_MAP&&rules.SYNERGY_MAP[synId];
+          return <button key={synId} type="button" className="meta-px-btn" disabled={busy} onClick={()=>run(()=>onChooseSynergyFocus(synId))}>
+            <strong>{syn?syn.name:synId}</strong>
+          </button>;
+        })}
+      </div>
+    </div>}
     {choices.length>0&&<div className="augment-offer" key={owned.length}>{choices.map((id,index)=>{
       const isHidden=id===rules.GAMBLER_HIDDEN_ID;
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
@@ -590,6 +603,8 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onClose,t
         {(showClick||showOutline)&&<TutorialHighlight click={showClick}/>}
         {!isHidden&&!offer.tutorial&&<button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
           title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
+        {!isHidden&&!offer.tutorial&&!skillOnly&&onBan&&(hud.maxBans||0)>0&&<button className="augment-ban" disabled={busy||(hud.bansUsed||0)>=(hud.maxBans||0)}
+          title="이번 판에서 제외" onClick={()=>run(()=>onBan(index))}>제외 ({Math.max(0,(hud.maxBans||0)-(hud.bansUsed||0))})</button>}
       </div>;
     })}</div>}
     {touchMode&&choices.length>0&&<div className="augment-confirm-bar">

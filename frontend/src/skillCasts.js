@@ -73,7 +73,7 @@ export function castBook(player,id,now){
   if(!spec)return false;
   if(spec.pveOnly&&player.mode==='pvp')return false;
   const b=bookState(s),mod=modifiers(player.augments),isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
-  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown);
+  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown*(id==='bloodFuel'?mod.bloodFuelCooldown:1));
   // Recast inside the window instead of a new cast.
   const r=b.recast[id];
   if(r&&now<r.until&&r.left>0){
@@ -316,7 +316,7 @@ export function applyBookResult(player,result,now){
     const spec=specFor(id,player.augments);
     if(spec&&spec.charges&&b.chargeAt[id]){
       const left=Math.max(0,b.chargeAt[id]-now),cut=ms||left*(pct||0);
-      const cd=spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown);
+      const cd=spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown*(id==='bloodFuel'?mod.bloodFuelCooldown:1));
       b.chargeAt[id]-=cut;
       while((b.charges[id]??spec.charges)<spec.charges&&now>=b.chargeAt[id]&&b.chargeAt[id]){
         b.charges[id]=(b.charges[id]??0)+1;

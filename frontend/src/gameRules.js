@@ -8,6 +8,7 @@ const TREES = [
   {id:'skill',name:'스킬',color:'#f2a7c3'},
 ];
 const BOOK=require('./skillBook');
+const META=require('./metaTree');
 const SYNERGY_MOD=require('./synergies');
 const SYNERGIES=SYNERGY_MOD.SYNERGIES;
 const SYNERGY_MAP=SYNERGY_MOD.SYNERGY_MAP;
@@ -606,6 +607,25 @@ const AUGMENTS = [
   {id:'colossusDescent',tree:'titan',name:'거신 강림',tier:'prismatic',needsAll:['colossus','titanForm'],vals:{power:0.75,push:950,cooldownMs:1000},description:'보스가 아닌 적과 몸이 부딪혀도 밀려나지 않고, {text=그 적을 짓밟아} {atk=75%} 피해를 주고 {text=밀쳐냅니다}(적마다 1초에 한 번).'},
   {id:'hammerThrow',tree:'titan',name:'해머 던지기',tier:'prismatic',vals:{intervalMs:7000,spinMs:2000,turnsPerSec:1.5,radius:155,power:0.7,rehitMs:350,push:550,throwSpeed:900,flyMs:700,throwPower:1.5,stunMs:1500},description:'{text=검에 맞은 일반 적을 2초간 돌려} 다른 적에게 {atk=70%} 피해를 주고 밀쳐냅니다. 끝에 던진 적이 다른 적과 부딪히면 {text=둘 다} {atk=150%} 피해를 받고 1.5초간 기절합니다(7초마다).'},
   {id:'yoyoEnemy',tree:'lance',name:'요요',tier:'prismatic',vals:{intervalMs:7000,durationMs:3600,periodMs:900,reach:280,power:0.8,rehitMs:350,push:450},description:'{text=검에 맞은 일반 적을 3.6초간} 요요처럼 이동 방향으로 왕복시킵니다. 부딪힌 적에게 {atk=80%} 피해를 주고 밀쳐냅니다(7초마다).'},
+  {id:'giantSwing',tree:'storm',name:'거인의 휘두름',tier:'silver',requires:'giant',vals:{spin:0.2,speed:0.12,cooldownCut:0.05},description:'\'거대 검\'을 켠 동안 검이 {spin=+20%} 빨리 돌고 {speed=+12%} 빨라집니다. 거대 검의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'twinSwiftStep',tree:'storm',name:'쌍검 보법',tier:'silver',requires:'twinBlade',vals:{speed:0.18,spin:0.15,cooldownCut:0.05},description:'\'쌍검\'을 켠 동안 {speed=+18%} 빨라지고 검이 {spin=+15%} 빨리 돕니다. 쌍검의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'igniteQuickSpark',tree:'storm',name:'화염 질주',tier:'silver',requires:'ignite',vals:{speed:0.15,spin:0.15,cooldownCut:0.05},description:'\'점화\'가 켜진 동안 {speed=+15%} 빨라지고 검이 {spin=+15%} 빨리 돕니다. 점화의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'ghostPhaseSpin',tree:'storm',name:'영체 가속',tier:'silver',requires:'ghost',vals:{spin:0.25,afterSpeed:0.2,afterMs:2000,cooldownCut:0.05},description:'\'유체화\'하는 동안 검이 {spin=+25%} 빨리 돌고, 유체화가 끝나도 2초 동안 {speed=+20%} 빨라집니다.\n{cd=-5%}'},
+  {id:'bloodFuelRush',tree:'storm',name:'혈기 질주',tier:'silver',requires:'bloodFuel',vals:{speed:0.2,spin:0.2,cooldownCut:0.05},description:'\'피의 연료\'가 켜진 동안 {speed=+20%} 빨라지고 검이 {spin=+20%} 빨리 돕니다. 피의 연료의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'exhaustFragile',tree:'lance',name:'허약한 틈',tier:'silver',requires:'exhaust',vals:{vuln:0.15,cooldownCut:0.05},description:'\'탈진\'에 걸린 적이 받는 모든 피해가 {def=+15%} 늘어납니다. 탈진의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'igniteLongFlame',tree:'titan',name:'긴 불꽃',tier:'silver',requires:'ignite',vals:{length:0.2,burnExtendMs:2000,cooldownCut:0.05},description:'\'점화\'가 켜진 동안 검이 {len=+20%} 길어지고, 점화로 거는 화상의 지속시간이 2초 늘어납니다. 점화의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'turretWideBlade',tree:'titan',name:'장검 포탑',tier:'silver',requires:'turret',vals:{length:0.25,spin:0.2,cooldownCut:0.05},description:'\'검 포탑\'의 검이 {len=+25%} 길어지고 {spin=+20%} 빨리 돕니다. 검 포탑의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'ghostBreath',tree:'resolve',name:'유령의 숨결',tier:'silver',requires:'ghost',vals:{extraMs:1500,damageCut:0.15,cooldownCut:0.05},description:'\'유체화\'의 {text=지속시간이 1.5초 늘어나고}, 유체화하는 동안 피해를 {guard=15%} 방어합니다. 유체화의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'healInstantBurst',tree:'resolve',name:'긴급 치유',tier:'silver',requires:'heal',vals:{instantHeal:0.06,damageCut:0.1,cooldownCut:0.05},description:'\'회복\'을 쓰면 즉시 {hp=+6%}를 추가로 회복하고, 회복이 켜진 동안 피해를 {guard=10%} 방어합니다.\n{cd=-5%}'},
+  {id:'healDurationExtend',tree:'storm',name:'이어지는 온기',tier:'silver',requires:'heal',vals:{extraMs:2000,spin:0.15,cooldownCut:0.05},description:'\'회복\'의 {text=지속시간이 2초 늘어나고}, 회복이 켜진 동안 검이 {spin=+15%} 빨리 돕니다. 회복의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'healVitalEdge',tree:'titan',name:'활력의 검',tier:'silver',requires:'heal',vals:{length:0.2,swordDamage:0.15,cooldownCut:0.05},description:'\'회복\'이 켜진 동안 검이 {len=+20%} 길어지고 검 피해가 {sword=+15%} 늘어납니다. 회복의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'twinCrossGuard',tree:'resolve',name:'교차 방어',tier:'silver',requires:'twinBlade',vals:{shield:0.06,shieldMs:3000,damageCut:0.1,cooldownCut:0.05},description:'\'쌍검\'을 쓰면 3초 동안 {shield=6%}를 얻습니다. 쌍검을 켠 동안 피해를 {guard=10%} 방어합니다.\n{cd=-5%}'},
+  {id:'ghostWispBarrier',tree:'resolve',name:'유령 장막',tier:'silver',requires:'ghost',vals:{shield:0.08,shieldMs:4000,cooldownCut:0.05},description:'\'유체화\'를 쓰면 4초 동안 {shield=8%}를 얻고, {text=걸려 있던 둔화와 속박이 풀립니다}. 유체화의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'healCrisisBoost',tree:'resolve',name:'위기 처방',tier:'silver',requires:'heal',vals:{hpThreshold:0.5,healMult:1.5,damageCut:0.15,buffMs:5000,cooldownCut:0.05},description:'체력이 {text=50% 이하일 때 \'회복\'을 쓰면} 회복량이 1.5배가 되고, 5초 동안 피해를 {guard=15%} 방어합니다.\n{cd=-5%}'},
+  {id:'exhaustSiphonSpeed',tree:'storm',name:'기력 탈취',tier:'silver',requires:'exhaust',vals:{speed:0.2,spin:0.2,durationMs:4000,cooldownCut:0.05},description:'\'탈진\'을 쓰면 4초 동안 {speed=+20%} 빨라지고 검이 {spin=+20%} 빨리 돕니다. 탈진의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'giantCrushSlow',tree:'titan',name:'짓누르는 검압',tier:'silver',requires:'giant',vals:{slow:0.65,vuln:0.1,durationMs:2500,cooldownCut:0.05},description:'\'거대 검\'을 켠 동안 검에 맞은 적은 2.5초 동안 {slow=35%} 느려지고 받는 피해가 {def=+10%} 늘어납니다.\n{cd=-5%}'},
+  {id:'slamBastion',tree:'resolve',name:'대지 보호막',tier:'silver',requires:'slam',vals:{shield:0.08,shieldMs:3000,damageMinus:0.2,debuffMs:3000,cooldownCut:0.05},description:'\'내려찍기\'를 쓰면 3초 동안 {shield=8%}를 얻습니다. 내려찍기에 맞은 적은 3초 동안 주는 피해가 {damage_minus=20%} 줄어듭니다.\n{cd=-5%}'},
+  {id:'igniteAshGuard',tree:'resolve',name:'잿빛 보호막',tier:'silver',requires:'ignite',vals:{shield:0.08,shieldMs:4000,damageMinus:0.15,cooldownCut:0.05},description:'\'점화\'를 쓰면 4초 동안 {shield=8%}를 얻습니다. {text=불타고 있는 적이 주는 피해가} {damage_minus=15%} 줄어듭니다.\n{cd=-5%}'},
 ].concat(BOOK.NEW_AUGMENTS);
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 {sword=1.5배} 피해를 가하고, 맞은 적을 밀쳐냅니다.'},
@@ -730,8 +750,37 @@ function skillUpgrades(owned,id) {
 function hasOfferConflict(a,ids) {
   return a.offerConflicts?.some(id=>ids.includes(id));
 }
-function available(a,owned,loadout) {
+function getMeta(owned,explicitMeta) {
+  if (explicitMeta) return explicitMeta;
+  const ex=Array.isArray(owned)?EXTRAS.get(owned):null;
+  return ex&&ex.meta?ex.meta:null;
+}
+function getBanned(owned,explicitBanned) {
+  if (Array.isArray(explicitBanned)) return explicitBanned;
+  const ex=Array.isArray(owned)?EXTRAS.get(owned):null;
+  return ex&&Array.isArray(ex.banned)?ex.banned:null;
+}
+function available(a,owned,loadout,metaArg,bannedArg) {
   if (a.learn||RETIRED.has(a.id)) return false;
+  const banned=getBanned(owned,bannedArg);
+  if (banned&&banned.indexOf(a.id)>=0) return false;
+  const meta=getMeta(owned,metaArg);
+  if (meta&&meta.enabled) {
+    if (meta.lockedTiers&&meta.lockedTiers.indexOf(a.tier)>=0) return false;
+    if (meta.lockedSynergies&&meta.lockedSynergies.length) {
+      const syns=synergiesOf(a.id);
+      for (let i=0;i<syns.length;i++) if (meta.lockedSynergies.indexOf(syns[i])>=0) return false;
+    }
+    if (meta.lockedAbilities&&meta.lockedAbilities.length) {
+      if (a.requires) {
+        const req=[].concat(a.requires);
+        for (let i=0;i<req.length;i++) if (meta.lockedAbilities.indexOf(req[i])>=0) return false;
+      }
+      if (a.requiresAll) {
+        for (let i=0;i<a.requiresAll.length;i++) if (meta.lockedAbilities.indexOf(a.requiresAll[i])>=0) return false;
+      }
+    }
+  }
   if (upgradeTargets(a).some(id=>skillUpgrades(owned,id)>=SKILL_UPGRADE_MAX)) return false;
   const kit=kitOf(loadout);
   if (a.id==='singleFocus'&&kit.filter(id=>SKILLS.some(s=>s.id===id)).length<2) return false;
@@ -763,9 +812,9 @@ const MOVERS=['blink'];
 // Status reactions only show up once the kit or an owned augment can apply that status.
 const STATUS_SOURCES={
   stun:['smiteStun','slamLaunch','thrust','crossScar','iaido','slamFreeze','critShock','shardMail','sharpTip','chainCollision','preemptiveBump','levelShock','rpsSword','godParry','discoBall','dogWalk','bowlingBall','iceSlide','invulnBell','wallRebound','shadowTrap','goblinClub','wallIntercept','xQ07','horizon','reverseKnockStun','iaidoSpiritBomb','slamInterrupt','russianNeedles','wallPinStun','earthPlant','thousandSpears','comboThrustDash','comboIaidoDash','absoluteZero','elementalist','fireworkBlade','trapReversal','hammerThrow'],
-  slow:['wallChill','endlessScabbard','slam','sawThrow','exhaust','slamFreeze','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist'],
+  slow:['wallChill','endlessScabbard','slam','sawThrow','exhaust','slamFreeze','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist','needleFrostTip','crossWideCut','giantCrushSlow'],
   burn:['ignite','wispEscort','emberBloom','elementalist','rainbowPrismBlade','frictionHeat'],
-  bleed:['crossScar','bleedingEdge','giantCactus','catSpirit','xQ02','sawBleed','bloodSword','fireworkBlade','rainbowPrismBlade','vitalSplit'],
+  bleed:['crossScar','bleedingEdge','giantCactus','catSpirit','xQ02','sawBleed','bloodSword','fireworkBlade','rainbowPrismBlade','vitalSplit','bloodFuelBleedEdge'],
   lightning:['smite','lightning','stormLord','stormMath','elementalist','staticCharge','slotMachine','blinkLightning','eraOfSmite','rainbowPrismBlade'],
 };
 function canChoose(owned,level,id,offer,bonus=0) {
@@ -778,14 +827,16 @@ function canChoose(owned,level,id,offer,bonus=0) {
 }
 // Odds in percent for the next offer. `pity` holds the miss counters of the
 // matching history (level offers or boss offers), `boss` picks the boss table.
-function tierOdds(pity,boss,goldUp,prismUp,early=false,luck=0) {
+function tierOdds(pity,boss,goldUp,prismUp,early=false,luck=0,metaArg) {
+  const meta=metaArg||null;
+  const lockTrans=!!(meta&&meta.enabled&&meta.lockedTiers&&meta.lockedTiers.indexOf('transcendent')>=0);
   const base=boss?BOSS_ODDS:TIER_ODDS,target=boss?BOSS_TARGET:TIER_TARGET;
   const silver=goldUp||prismUp?0:base.silver,weights={silver};
   const rareWeight=(early&&!boss&&!goldUp&&!prismUp?EARLY_RARE_WEIGHT:1)*(1+Math.max(0,luck)*0.75);
   let total=silver;
   PITY_TIERS.forEach(id=>{
     const n=Math.max(0,Number(pity&&pity[id])||0),p=target[id];
-    weights[id]=id==='gold'&&prismUp?0:rareWeight*base[id]*(1+n*(n+1)*p*p/(1+p));
+    weights[id]=(id==='gold'&&prismUp)||(id==='transcendent'&&lockTrans)?0:rareWeight*base[id]*(1+n*(n+1)*p*p/(1+p));
     total+=weights[id];
   });
   const odds={};
@@ -793,13 +844,17 @@ function tierOdds(pity,boss,goldUp,prismUp,early=false,luck=0) {
   return odds;
 }
 // The tier that appeared resets its counter; every other counter goes up.
-function nextPity(pity,tier) {
+function nextPity(pity,tier,metaArg) {
+  const lockTrans=!!(metaArg&&metaArg.enabled&&metaArg.lockedTiers&&metaArg.lockedTiers.indexOf('transcendent')>=0);
   const next={};
-  PITY_TIERS.forEach(id=>{next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;});
+  PITY_TIERS.forEach(id=>{
+    if (id==='transcendent'&&lockTrans) next[id]=Math.max(0,Number(pity&&pity[id])||0);
+    else next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;
+  });
   return next;
 }
-function rollTier(pity,random,boss,goldUp,prismUp,early,luck=0) {
-  const odds=tierOdds(pity,boss,goldUp,prismUp,early,luck);
+function rollTier(pity,random,boss,goldUp,prismUp,early,luck=0,metaArg) {
+  const odds=tierOdds(pity,boss,goldUp,prismUp,early,luck,metaArg);
   let roll=random()*100;
   const hit=TIERS.find(t=>odds[t.id]>0&&(roll-=odds[t.id])<0);
   return (hit||TIERS.slice().reverse().find(t=>odds[t.id]>0)||TIERS[0]).id;
@@ -815,7 +870,9 @@ AUGMENTS.forEach(a=>{
   acquisitionAugments.get(a.tier).push(a);
 });
 
-function acquireAbility(loadout,owned,ability) {
+function acquireAbility(loadout,owned,ability,metaArg) {
+  const meta=getMeta(owned,metaArg);
+  if (meta&&meta.enabled&&meta.lockedAbilities&&meta.lockedAbilities.indexOf(ability)>=0) return null;
   const skills=validSkills(Array.isArray(loadout)?DEFAULT_SKILLS:loadout?.skills);
   const spells=validSpells(Array.isArray(loadout)?loadout:loadout?.spells);
   const isSpell=SPELLS.some(s=>s.id===ability);
@@ -875,8 +932,12 @@ function pickWeightedIndex(pool,owned,counts,random) {
   return pool.length-1;
 }
 
-function drawAugments(owned,loadout,tier,size,random,blockedIds) {
+function drawAugments(owned,loadout,tier,size,random,blockedIds,synergyFilter) {
   let remaining=AUGMENTS.filter(a=>a.tier===tier&&!blockedIds.includes(a.id)&&!hasOfferConflict(a,blockedIds)&&available(a,owned,loadout));
+  if (synergyFilter) {
+    const filtered=remaining.filter(a=>synergiesOf(a.id).indexOf(synergyFilter)>=0);
+    if (filtered.length>0) remaining=filtered;
+  }
   const counts=synergyCounts(owned);
   const picks=[];
   while (picks.length<size&&remaining.length) {
@@ -896,8 +957,30 @@ function drawAugments(owned,loadout,tier,size,random,blockedIds) {
   return picks.map(a=>a.id);
 }
 
-function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false,prismUp=false) {
+function pickSynergyFocusChoices(owned,meta,random) {
+  const locked=meta&&meta.enabled&&meta.lockedSynergies?meta.lockedSynergies:[];
+  const counts=synergyCounts(owned||[]);
+  const unlocked=[];
+  const ownedSyns=[];
+  for (let i=0;i<SYNERGIES.length;i++) {
+    const sid=SYNERGIES[i].id;
+    if (locked.indexOf(sid)>=0) continue;
+    unlocked.push(sid);
+    if ((counts[sid]||0)>0) ownedSyns.push(sid);
+  }
+  const picks=[];
+  while (picks.length<2&&ownedSyns.length) {
+    picks.push(ownedSyns.splice(Math.floor(random()*ownedSyns.length),1)[0]);
+  }
+  const rest=unlocked.filter(id=>picks.indexOf(id)<0);
+  while (picks.length<3&&rest.length) {
+    picks.push(rest.splice(Math.floor(random()*rest.length),1)[0]);
+  }
+  return picks;
+}
+function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false,prismUp=false,metaArg,lockedSynergyFilter) {
   owned=owned||[];
+  const meta=getMeta(owned,metaArg);
   const kit=kitOf(loadout),abilityCount=kit.length;
   const skills=kit.filter(id=>SKILLS.some(s=>s.id===id)).length;
   const canAcquire=skills<skillCap(owned)||abilityCount-skills<SPELL_CAP;
@@ -905,6 +988,10 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const startPick=!boss&&abilityCount===0&&level<=1;
   if (startPick) {
     const pool=LEARN_CARDS.filter(a=>offerOptionAvailable(owned,loadout,a.id));
+    if (meta&&meta.enabled&&meta.startSkillChoiceAll&&pool.length) {
+      const allIds=pool.map(a=>a.id);
+      return {tier:'silver',options:allIds,acquisitions:{},abilityCount,skillOnly:true,startSkillChoiceAll:true,rerolled:allIds.map(()=>false),seen:[],boss:false};
+    }
     const remaining=pool.slice(),options=[];
     while (options.length<OFFER_TOTAL&&remaining.length) {
       options.push(remaining.splice(Math.floor(random()*remaining.length),1)[0].id);
@@ -912,13 +999,28 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
     if (!options.length) return null;
     return {tier:'silver',options,acquisitions:{},abilityCount,skillOnly:true,rerolled:options.map(()=>false),seen:[],boss:false};
   }
+  if (!boss&&!lockedSynergyFilter&&meta&&meta.enabled&&meta.synergyFocusChance>0&&random()<meta.synergyFocusChance) {
+    const synChoices=pickSynergyFocusChoices(owned,meta,random);
+    if (synChoices.length>=2) {
+      return {tier:'gold',options:[],acquisitions:{},abilityCount,rerolled:[],seen:[],boss:false,synergyFocusPending:true,synergyFocusChoices:synChoices};
+    }
+  }
   const gamblerTier=synergyTier(owned,'gambler');
-  const luck=gamblerTier>=9?0.3:gamblerTier>=6?0.2:gamblerTier>=4?0.15:gamblerTier>=2?0.1:0;
+  const luck=(gamblerTier>=9?0.3:gamblerTier>=6?0.2:gamblerTier>=4?0.15:gamblerTier>=2?0.1:0)+(meta&&meta.enabled?meta.luck||0:0);
   const extraSlots=owned.includes('extraOfferSlots')?AUGMENT_VALS.extraOfferSlots.size-OFFER_TOTAL:0;
+  const bonusSlot=!!(meta&&meta.enabled&&meta.bonusSlotChance>0&&random()<meta.bonusSlotChance);
   const baseSize=boss?BOSS_OFFER_TOTAL:OFFER_TOTAL;
-  const size=baseSize+extraSlots+(gamblerTier>=4?1:0);
+  const size=baseSize+extraSlots+(gamblerTier>=4?1:0)+(bonusSlot?1:0);
   const acquisitionSize=canAcquire?Math.min(OFFER_MAX_SKILLS,early?4:abilityCount===2?3:abilityCount===3?2:1):0;
-  const tier=rollTier(pity,random,boss,goldUp,prismUp,early,luck);
+  let tier=rollTier(pity,random,boss,goldUp,prismUp,early,luck,meta);
+  let tierSurged=false;
+  if (meta&&meta.enabled&&meta.offerSurgeChance>0&&random()<meta.offerSurgeChance) {
+    const tierIds=TIERS.map(t=>t.id);
+    const lockTrans=meta.lockedTiers&&meta.lockedTiers.indexOf('transcendent')>=0;
+    const maxIdx=lockTrans?tierIds.indexOf('prismatic'):tierIds.length-1;
+    const curIdx=tierIds.indexOf(tier);
+    if (curIdx>=0&&curIdx<maxIdx) {tier=tierIds[curIdx+1];tierSurged=true;}
+  }
   const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
   const low=prismUp?['silver','gold']:boss||goldUp?['silver']:[];
   const order=[tier].concat(rest.filter(id=>!low.includes(id)),rest.filter(id=>low.includes(id)));
@@ -936,14 +1038,15 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const regularSize=size-acquiredOptions.length;
   order.forEach(id=>{
     if (regular.length>=regularSize) return;
-    drawAugments(owned,loadout,id,regularSize-regular.length,random,regular.concat(acquiredOptions))
+    drawAugments(owned,loadout,id,regularSize-regular.length,random,regular.concat(acquiredOptions),lockedSynergyFilter)
       .forEach(a=>regular.push(a));
   });
   const options=regular.concat(acquiredOptions);
   if (!options.length) return null;
   if (!boss&&owned.includes('gamblerChoice')) options.push(GAMBLER_HIDDEN_ID);
   const tiers=options.filter(id=>id!==GAMBLER_HIDDEN_ID).map(id=>AUGMENTS.find(a=>a.id===id).tier);
-  return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss};
+  const doublePick=!boss&&!startPick&&options.length>=2&&!!(meta&&meta.enabled&&meta.doublePickChance>0&&random()<meta.doublePickChance);
+  return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss,bonusSlot:bonusSlot||undefined,tierSurged:tierSurged||undefined,doublePick:doublePick||undefined,picksRemaining:doublePick?2:1,lockedSynergyFilter:lockedSynergyFilter||undefined};
 }
 
 const TUTORIAL_ACQUISITIONS={cyclone:'reverse',emberBloom:'ignite',igniteSpread:'ignite'};
@@ -976,10 +1079,11 @@ function tutorialOffer(owned,loadout,requiredPick,level,_pity,random=Math.random
     rerolled:options.map(()=>false),seen:[],boss:false,tutorial:true,skillOnly:level===1,requiredPick};
 }
 
-function rerollOffer(owned,offer,index,random=Math.random,loadout) {
+function rerollOffer(owned,offer,index,random=Math.random,loadout,metaArg) {
+  const meta=getMeta(owned,metaArg);
   const options=(offer&&offer.options)||[],rerolled=(offer&&offer.rerolled)||options.map(()=>false);
   const gamblerExtra=synergyTier(owned,'gambler')>=6?1:0;
-  const limit=1+((owned||[]).includes('dice')?AUGMENT_VALS.dice.extra:0)+gamblerExtra,counts=(offer&&offer.rerollCount)||rerolled.map(done=>done?1:0);
+  const limit=1+((owned||[]).includes('dice')?AUGMENT_VALS.dice.extra:0)+gamblerExtra+(meta&&meta.enabled?meta.extraReroll||0:0),counts=(offer&&offer.rerollCount)||rerolled.map(done=>done?1:0);
   if (!Number.isInteger(index)||index<0||index>=options.length||(counts[index]||0)>=limit) return null;
   const previous=options[index];
   if (previous===GAMBLER_HIDDEN_ID) return null;
@@ -987,12 +1091,16 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
   const acquisitions=Object.assign({},offer.acquisitions);
   const baseTier=(AUGMENTS.find(a=>a.id===previous)||{}).tier||offer.tier;
   const tierIds=TIERS.map(t=>t.id);
+  const lockTrans=!!(meta&&meta.enabled&&meta.lockedTiers&&meta.lockedTiers.indexOf('transcendent')>=0);
+  const maxTierIdx=lockTrans?tierIds.indexOf('prismatic'):tierIds.length-1;
   let cardTier=baseTier,upgraded=false;
-  if ((owned||[]).includes('luckyReroll')&&!String(previous).startsWith(LEARN_PREFIX)&&!acquisitions[previous]) {
+  const hasLucky=(owned||[]).includes('luckyReroll'),metaUp=meta&&meta.enabled?meta.rerollUpgradeChance||0:0;
+  if ((hasLucky||metaUp>0)&&!String(previous).startsWith(LEARN_PREFIX)&&!acquisitions[previous]) {
     const idxTier=tierIds.indexOf(baseTier);
     const luck=modifiers(owned).luck||0;
-    const chance=Math.min(0.95,AUGMENT_VALS.luckyReroll.upgradeChance*(1+luck));
-    if (idxTier>=0&&idxTier<tierIds.length-1&&random()<chance) {
+    const baseChance=(hasLucky?AUGMENT_VALS.luckyReroll.upgradeChance:0)+metaUp;
+    const chance=Math.min(0.95,baseChance*(1+luck));
+    if (idxTier>=0&&idxTier<maxTierIdx&&random()<chance) {
       cardTier=tierIds[idxTier+1];
       upgraded=true;
     }
@@ -1011,8 +1119,12 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout) {
     pick=pair.id;
     acquisitions[pick]=pair.ability;
   } else {
-    const eligible=a=>a.tier===cardTier&&!blockedIds.includes(a.id)&&!hasOfferConflict(a,otherOptions)&&available(a,owned,loadout);
+    const synFilter=offer&&offer.lockedSynergyFilter;
+    const eligible=a=>a.tier===cardTier&&!blockedIds.includes(a.id)&&!hasOfferConflict(a,otherOptions)&&available(a,owned,loadout)&&(!synFilter||synergiesOf(a.id).indexOf(synFilter)>=0);
     let pool=AUGMENTS.filter(eligible);
+    if (!pool.length&&synFilter) {
+      pool=AUGMENTS.filter(a=>a.tier===cardTier&&!blockedIds.includes(a.id)&&!hasOfferConflict(a,otherOptions)&&available(a,owned,loadout));
+    }
     if (!pool.length&&upgraded) {
       upgraded=false;
       cardTier=baseTier;
@@ -1037,7 +1149,7 @@ const MODIFIERS_CACHE=new Map();
 const EXTRAS=new WeakMap();
 function setExtras(owned,extras) {
   if (!Array.isArray(owned)) return;
-  if (extras&&(extras.trial||extras.skipped||extras.goldenKills||(extras.lost&&extras.lost.length)||(extras.devoured&&extras.devoured.length))) EXTRAS.set(owned,extras);else EXTRAS.delete(owned);
+  if (extras&&(extras.trial||extras.skipped||extras.goldenKills||(extras.lost&&extras.lost.length)||(extras.devoured&&extras.devoured.length)||extras.meta||(extras.banned&&extras.banned.length))) EXTRAS.set(owned,extras);else EXTRAS.delete(owned);
 }
 function modifiers(owned) {
   const list=Array.isArray(owned)?owned:null;
@@ -1045,7 +1157,8 @@ function modifiers(owned) {
   const lost=extras&&Array.isArray(extras.lost)&&extras.lost.length?extras.lost.slice():null;
   // 변칙 포식 (absorbed variant kinds) and 황금의 시대 (golden kills) are per-run counts the arena keeps on the player.
   const devoured=extras&&Array.isArray(extras.devoured)&&extras.devoured.length?extras.devoured.slice().sort():null,goldenKills=extras?Math.max(0,Math.floor(extras.goldenKills)||0):0;
-  const cacheKey=(list&&list.length?list.join('|'):'')+(trial||skipped?`|~${trial||''}~${skipped}`:'')+(lost?`|^${lost.join(',')}`:'')+(devoured?`|&${devoured.join(',')}`:'')+(goldenKills?`|*${goldenKills}`:'');
+  const meta=extras&&extras.meta&&extras.meta.enabled?extras.meta:null;
+  const cacheKey=(list&&list.length?list.join('|'):'')+(trial||skipped?`|~${trial||''}~${skipped}`:'')+(lost?`|^${lost.join(',')}`:'')+(devoured?`|&${devoured.join(',')}`:'')+(goldenKills?`|*${goldenKills}`:'')+(meta?`|m:${meta.cacheKey}`:'');
   const cached=MODIFIERS_CACHE.get(cacheKey);
   if (cached) return cached;
   const counts=Object.create(null);
@@ -1068,7 +1181,7 @@ function modifiers(owned) {
   // v: an augment's own coefficients (its `vals`, editable in the Lab).
   // cut: each stack of a cooldownCut augment multiplies by (1 - cut).
   const v=id=>AUGMENT_VALS[id],cut=id=>(1-v(id).cooldownCut)**n(id),scale=(id,key)=>has(id)?v(id)[key]:1;
-  const swordCrit=v('critEdge').chance*n('critEdge')+(has('critTip')?v('critTip').baseChance:0)+
+  const swordCrit=v('critEdge').chance*n('critEdge')+(has('critTip')?v('critTip').baseChance:0)+(meta?meta.swordCrit:0)+
     ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest','overCrit','rapierForm','decisiveHit'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
   const collected=has('collectorDream')?Math.min(v('collectorDream').max,skipped):0;
@@ -1086,17 +1199,17 @@ function modifiers(owned) {
     synergy[syn.id]=tier;
   }
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
-  const movement=(1+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0)+(synergy.speedDemon>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
+  const movement=(1+(meta?meta.moveSpeed:0)+v('fleet').movement*n('fleet')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0)+(synergy.speedDemon>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
   const silverCount=has('creatorGift')?Math.min(v('creatorGift').maxSilver,list.filter(id=>SILVER_IDS.has(id)).length):0;
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0)+(has('vitalSplit')?v('vitalSplit').blades:0);
   const lotto=has('critLotto'),blessed=has('critBlessing')&&!steady&&!lotto,inverted=has('critInversion')&&!steady&&!lotto,rawCrit=(convertedCrit||steady?0:swordCrit)+allCritChance;
-  const lengthFlat=v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0)+(has('bladeHone')?v('bladeHone').base:0)+(synergy.titan>=2?0.15:0);
+  const lengthFlat=(meta?meta.length:0)+v('length').length*n('length')+(has('rapierForm')?v('rapierForm').length:0)+(has('bladeHone')?v('bladeHone').base:0)+(synergy.titan>=2?0.15:0);
   const lengthScale=scale('halfGreatsword','length')*scale('colossus','lengthScale')*scale('invisibleGiantBlade','lengthScale')*scale('titanForm','lengthScale')*scale('disarm','length')*scale('wizard','length')*scale('screenSword','length')*scale('fanBlade','length');
   const length=(1+lengthFlat)*lengthScale;
   const width=scale('titanForm','width')*(has('rapierForm')?1-v('rapierForm').widthCut:1)*(synergy.titan>=2?1.15:1)*(synergy.titan>=4?1+Math.max(0,length-1)*0.35:1);
   const demoBonus=synergy.demolitionist>=9?0.6:synergy.demolitionist>=6?0.45:synergy.demolitionist>=4?0.3:synergy.demolitionist>=2?0.15:0;
-  const luck=synergy.gambler>=9?0.3:synergy.gambler>=6?0.2:synergy.gambler>=4?0.15:synergy.gambler>=2?0.1:0;
+  const luck=(meta?meta.luck:0)+(synergy.gambler>=9?0.3:synergy.gambler>=6?0.2:synergy.gambler>=4?0.15:synergy.gambler>=2?0.1:0);
   const stackRate=synergy.stacking>=9?1.0:synergy.stacking>=6?0.5:synergy.stacking>=4?0.3:synergy.stacking>=2?0.15:0;
   const stackCapMult=synergy.stacking>=9?2.0:synergy.stacking>=6?1.3:1;
   const stackFullDamage=synergy.stacking>=9?0.05:0;
@@ -1105,8 +1218,8 @@ function modifiers(owned) {
   const cartoonKnockback=synergy.cartoon>=6?0.5:synergy.cartoon>=2?0.15:0;
   const cartoonSwordDamage=synergy.cartoon>=2?0.1:0;
   const result={own, synergyCounts:sCounts, synergy, luck, stackRate, stackCapMult, stackFullDamage, anomalyDodge, anomalyDamage, cartoonKnockback, cartoonSwordDamage, collected, silverCount,
-    spin:(1+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0)+(synergy.spinManiac>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
-    hasteCooldown:cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard')*cut('invertedControls')*(synergy.chronomancer>=2?0.9:1), spellCooldown:cut('wizard')*cut('invertedControls'),
+    spin:(1+(meta?meta.spin:0)+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0)+(synergy.spinManiac>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
+    hasteCooldown:(meta?1-meta.cooldownCut:1)*cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard')*cut('invertedControls')*(synergy.chronomancer>=2?0.9:1), spellCooldown:(meta?1-meta.cooldownCut:1)*cut('wizard')*cut('invertedControls'),
     lengthFlat, lengthScale, length, width,
     extraBladeDamageScale:1+(synergy.swordResonance>=2?0.15:0),
     summonDamageScale:1+(synergy.summoner>=2?0.15:0),
@@ -1120,19 +1233,19 @@ function modifiers(owned) {
     giantDuration:SKILLS.find(s=>s.id==='giant').duration+v('duration').giantMs*n('duration'), giantCooldownCut:0,
     reverseCooldown:cut('xQ01')*cut('cyclone')*cut('reverse')*cut('reverseGale')*cut('reverseKnockStun')*cut('merryGoRound')*cut('reverseConfuse')*cut('passiveReverse')*cut('reverseRewind')*cut('headwindReflect')*cut('vortexEye')*cut('breakFlow')*cut('reverseHarvest')*cut('dizzyVortex')*cut('cycloneTail')*cut('refluxCyclone')*cut('reverseEcho')*cut('reverseCrit'), cycloneDamage:scale('cyclone','damage'),
     thrustCooldown:cut('reach')*cut('pierce')*cut('xQ02')*cut('pursuit')*cut('critThrust')*cut('twin')*cut('mirror')*cut('thrustPierce')*cut('stakePin')*cut('pierceLance')*cut('piercingExecute')*cut('pullStitches')*cut('returningFlames'),
-    giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse')*cut('giantShatter')*cut('fixedGiantBlade')*cut('tipWeight')*cut('heavySteps')*cut('earthPlant')*cut('giantSlayerBlade')*cut('quakeGiant'),
+    giantCooldown:cut('xW01')*cut('duration')*cut('quake')*cut('giantPulse')*cut('giantShatter')*cut('fixedGiantBlade')*cut('tipWeight')*cut('heavySteps')*cut('earthPlant')*cut('giantSlayerBlade')*cut('quakeGiant')*cut('giantSwing')*cut('giantCrushSlow'),
     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst')*cut('spinInertia')*cut('windbreakSpin')*cut('sprintSpin')*cut('centrifugalThrow')*cut('emergencyBrake')*cut('gearTeeth')*cut('mainspring')*cut('tempestEye'),
-    twinBladeCooldown:cut('xR01')*cut('frenzy')*cut('twinCross')*cut('twinCrossBlast')*cut('twinBladeMerge')*cut('lingeringTwin')*cut('twinOrbitDetour')*cut('shadowTwinBlade')*cut('growingTwinBlades')*cut('houndTwinBlade'),
-    turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge')*cut('turretTeleport')*cut('decoyTurret')*cut('throwTurret')*cut('turretSupportFire'),
-    slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor')*cut('leapSlam')*cut('followingAftershock')*cut('wideSlam')*cut('slamEcho')*cut('slamFreeze'),
+    twinBladeCooldown:cut('xR01')*cut('frenzy')*cut('twinCross')*cut('twinCrossBlast')*cut('twinBladeMerge')*cut('lingeringTwin')*cut('twinOrbitDetour')*cut('shadowTwinBlade')*cut('growingTwinBlades')*cut('houndTwinBlade')*cut('twinSwiftStep')*cut('twinCrossGuard'),
+    turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge')*cut('turretTeleport')*cut('decoyTurret')*cut('throwTurret')*cut('turretSupportFire')*cut('turretWideBlade'),
+    slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor')*cut('leapSlam')*cut('followingAftershock')*cut('wideSlam')*cut('slamEcho')*cut('slamFreeze')*cut('slamBastion'),
     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SPELLS.find(s=>s.id==='blink').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:0)+(has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:(1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0))*scale('thousandSpears','rangeScale'), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale')*scale('shieldDump','hpScale')*scale('glassCannonApex','hpScale')*scale('oneShotDuel','hpScale')*scale('vitalSplit','hpScale')*(synergy.resolve>=9?1.3:synergy.resolve>=2?1.15:1), hpCapRatio:scale('glassCannon','hpCap'), bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
     movement,
     damageTaken:((1-v('armor').damageCut)**n('armor'))*(synergy.resolve>=9?0.85:synergy.resolve>=2?0.92:1), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:lotto||blessed||inverted?0:convertedCrit||steady?0:swordCrit*(1+luck), allCritChance:lotto?v('critLotto').chance*(1+luck):blessed?v('critBlessing').chance:inverted?1:allCritChance*(1+luck),
-    critDamage:lotto?(v('critLotto').critDamage+Math.max(0,rawCrit-v('critLotto').chance)*(.5+(has('overCrit')?v('overCrit').damage:0))):(2+v('heavyCrit').critDamage*n('heavyCrit')+(synergy.crit>=2?0.15:0))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0)+(inverted?Math.max(v('critInversion').minCritDamage-2,v('critInversion').bonusCritDamage-rawCrit*100*v('critInversion').penaltyPerPct):0),
-    blinkCooldown:cut('blinkStrike')*cut('dashReflect')*cut('dashGuard')*cut('dashMark')*cut('dashRefund')*cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCancel')*cut('windPath')*cut('twinEndBlink')*cut('xD01')*cut('blinkCharge')*cut('blinkReturn')*cut('dashCharge')*cut('curveDash')*cut('dashPathEcho'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
+    critDamage:lotto?(v('critLotto').critDamage+Math.max(0,rawCrit-v('critLotto').chance)*(.5+(has('overCrit')?v('overCrit').damage:0))):(2+(meta?meta.critDamage:0)+v('heavyCrit').critDamage*n('heavyCrit')+(synergy.crit>=2?0.15:0))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0)+(inverted?Math.max(v('critInversion').minCritDamage-2,v('critInversion').bonusCritDamage-rawCrit*100*v('critInversion').penaltyPerPct):0),
+    blinkCooldown:cut('blinkStrike')*cut('dashReflect')*cut('dashGuard')*cut('dashMark')*cut('dashRefund')*cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCancel')*cut('windPath')*cut('twinEndBlink')*cut('xD01')*cut('blinkCharge')*cut('blinkReturn')*cut('dashCharge')*cut('curveDash')*cut('dashPathEcho'), ghostCooldown:cut('xD02')*cut('ghostPhaseSpin')*cut('ghostBreath')*cut('ghostWispBarrier'), igniteCooldown:cut('wildfire')*cut('igniteQuickSpark')*cut('igniteLongFlame')*cut('igniteAshGuard'), exhaustCooldown:cut('exhaustFragile')*cut('exhaustSiphonSpeed'), bloodFuelCooldown:cut('bloodFuelRush'), healCooldown:cut('healInstantBurst')*cut('healDurationExtend')*cut('healVitalEdge')*cut('healCrisisBoost'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm')*cut('boomerangDrag')*cut('boomerangPull')*cut('ricochetBoomerang')*cut('emptyHandWeight')*cut('returnStrike')*cut('homingBoomerang')*cut('boomerangHover')*cut('wildBoomerang')*cut('prismBoomerang'),
     momentum:(1+v('momentum').distance*n('momentum'))*scale('flashSlash','distScale'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:1, xpScale:scale('harvest','xp')*scale('scent','xp')*scale('endlessLevelUp','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
     damageScale:(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0)+anomalyDamage)*scale('glassCannon','damage')*scale('invertedControls','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage')*scale('screenSword','damage')*scale('bloodAltar','damage')*(1+collected*(has('collectorDream')?v('collectorDream').damagePer:0)),
@@ -1171,7 +1284,7 @@ function modifiers(owned) {
   return result;
 }
 // Base player stats; editable from the Lab's 플레이어 tab.
-const PLAYER_BASE={hp:100,hpPerLevel:8,damage:15,damagePerLevel:0.8,moveAccel:3.6,swSpeedDeg:180,swLength:110,swWidth:44,bladeGap:15,r:25,knockback:175};
+const PLAYER_BASE={hp:80,hpPerLevel:8,damage:12.5,damagePerLevel:0.8,moveAccel:3.6,swSpeedDeg:180,swLength:110,swWidth:44,bladeGap:15,r:25,knockback:175};
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
 function hpCap(hpmax,owned) {return Math.round((hpmax||PLAYER_BASE.hp)*modifiers(owned).hpCapRatio);}
 // 일반 is the reference difficulty; harder ones lower player attack back to 1x and raise enemy damage.
@@ -1191,11 +1304,14 @@ function normalizeDifficulty(value) {
   if (value==='easy'||value==='super-hard'||value==='hell') return value;
   return value==='hard'||value===true?'hard':'normal';
 }
-function stats(level,owned,difficulty,pvp=false) {
+function stats(level,owned,difficulty,pvp=false,metaArg) {
   const profile=pvp?BASE_RULES:PVE_DIFFICULTIES[normalizeDifficulty(difficulty)];
   const mod=modifiers(owned);
+  const meta=pvp?null:getMeta(owned,metaArg);
+  const baseHp=pvp?100:PLAYER_BASE.hp+(meta&&meta.enabled?meta.flatHp||0:0);
+  const baseDamage=pvp?15:PLAYER_BASE.damage+(meta&&meta.enabled?meta.flatDamage||0:0);
   const gainedLevels=Math.max(0,(level||1)-1);
-  return {hpmax:Math.max(1,Math.round((PLAYER_BASE.hp+PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*profile.playerHp)), damage:(PLAYER_BASE.damage+PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale))*profile.attack};
+  return {hpmax:Math.max(1,Math.round((baseHp+PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*profile.playerHp)), damage:(baseDamage+PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale))*profile.attack};
 }
 function incomingDamageScale(p) {
   const mod=modifiers(p.augments);
@@ -1217,6 +1333,11 @@ function resolveDamage(p,amount,now,brinkUntil=0) {
   let hp=p.hp-(amount-absorbed), reviveUsed=!!p.reviveUsed, invulnerableUntil=p.invulnerableUntil || 0;
   let reviveHealAt;
   if (hp<=0 && brinkUntil>now) return {hp:1,shield,reviveUsed,invulnerableUntil:brinkUntil};
+  if (hp<=0 && p.meta && p.meta.enabled && p.meta.lastStandRank>0 && !p.metaLastStandUsed) {
+    hp=Math.max(1,Math.round((p.hpmax||PLAYER_BASE.hp)*p.meta.lastStandHealPct));
+    invulnerableUntil=Math.max(invulnerableUntil,now+p.meta.lastStandInvulnMs);
+    return {hp,shield,reviveUsed,invulnerableUntil,metaLastStandUsed:true,lastStandTriggeredAt:now};
+  }
   if (hp<=0 && modifiers(p.augments).immortal && !reviveUsed) {hp=1;reviveUsed=true;invulnerableUntil=now+AUGMENT_VALS.immortal.invulnerableMs;reviveHealAt=now+AUGMENT_VALS.immortal.invulnerableMs;}
   // 불사: after the 5s invulnerability the arena heals 30% (see applyAttackOutcome).
   return reviveHealAt?{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil,reviveHealAt}:{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil};
@@ -1285,4 +1406,4 @@ function prismBoomerangColors(turn){
   return [a,(a+1+Math.floor(n/6)%5)%6];
 }
 const FAN_SPREAD_BLADE=/^(?:(?:main|twin|back)$|(?:storm|guard)-\d+$|sk-(?:giantBack|giantRainbow|rainbow|nebula|kingsMarch|scabbard|lingerTwin|growTwin|myriad|reverseTwin|holyCross|diceBlade|soulSword|rpsDagger|chorus|cloneBug|mergedTurret|chaosTwin|splitSword)-\d+$)/;
-module.exports={FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale};
+module.exports={META,FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale};

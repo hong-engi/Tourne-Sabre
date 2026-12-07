@@ -72,6 +72,13 @@ function playerRecord(p, debuffs) {
     lostAugments: p.lostAugments || [],
     devoured: p.devoured || [],
     goldenKills: p.goldenKills || 0,
+    runShards: p.runShards || 0,
+    runWallet: p.runWallet || { shards: 0, seals: 0, essences: 0 },
+    equippedSkin: p.equippedSkin || null,
+    activeContracts: p.activeContracts || [],
+    bansUsed: p.bansUsed || 0,
+    maxBans: p.meta && p.meta.enabled ? p.meta.maxBans || 0 : 0,
+    metaCritBuffUntil: p.metaCritBuffUntil || 0,
     augmentOffer: p.augmentOffer,
     bonusAugments: p.bonusAugments || 0,
     lastAugmentGrant: p.lastAugmentGrant || null,
@@ -106,6 +113,9 @@ function damageSync(id, amount, now = Date.now(), brinkUntil = 0) {
     reviveUsed: !!p.reviveUsed,
   };
   Object.assign(p, change);
+  if (change.lastStandTriggeredAt && p.meta && p.meta.enabled) {
+    p.metaCritBuffUntil = now + (p.meta.lastStandCritBuffMs || 0);
+  }
   if (p.tutorial && !p.tutorialFinished && p.hp <= 0) {
     p.hp = p.hpmax;
     p.tutorialDeaths = (p.tutorialDeaths || 0) + 1;
@@ -123,10 +133,23 @@ function damageSync(id, amount, now = Date.now(), brinkUntil = 0) {
   return { before, after: { ...change, hpmax: p.hpmax } };
 }
 
+function syncExtras(p) {
+  if (!p) return;
+  rules.setExtras(p.augments, {
+    skipped: (p.skippedAugments || []).length,
+    lost: p.lostAugments || [],
+    devoured: p.devoured || [],
+    goldenKills: p.goldenKills || 0,
+    meta: p.meta || null,
+    banned: p.bannedAugments || [],
+  });
+}
+
 function ensureOfferSync(id) {
   const p = playerdb.get(id);
   if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer || (p.augments || []).length >= rules.offerCount(p.lv,p.bonusAugments||0)) return p;
   if (p.dps && p.dps.phase !== 'draft') return p;
+  syncExtras(p);
   if (p.tutorial && !p.tutorialFinished) {
     const step = p.tutorialPicks || 0;
     const augment = TUTORIAL_PICKS[step];
@@ -150,14 +173,14 @@ function ensureOfferSync(id) {
   const pityKey = boss ? 'bossPity' : 'tierPity';
   const goldUp = !boss && !p.fateUsed && (p.augments || []).includes('fateScale');
   const prismUp = boss && (p.prismaticOffersPending || 0) > 0;
-  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss, goldUp, prismUp);
+  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, boss, goldUp, prismUp, p.meta);
   if (!offer) {
     if (p.dps) p.dps.phase = 'exhausted';
     return p;
   }
   if (goldUp && !offer.skillOnly) p.fateUsed = true;
   p.augmentOffer = offer;
-  if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
+  if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier, p.meta);
   return p;
 }
 
@@ -219,10 +242,12 @@ function pickRandomAugment(p, tier, excludeSet) {
   return pool[Math.floor(Math.random() * pool.length)].id;
 }
 
-function nextTierUp(tier) {
+function nextTierUp(tier, meta) {
   const order = ['silver', 'gold', 'prismatic', 'transcendent'];
+  const lockTrans = !!(meta && meta.enabled && meta.lockedTiers && meta.lockedTiers.indexOf('transcendent') >= 0);
+  const maxIdx = lockTrans ? order.indexOf('prismatic') : order.length - 1;
   const idx = order.indexOf(tier);
-  return idx >= 0 && idx < order.length - 1 ? order[idx + 1] : 'transcendent';
+  return idx >= 0 && idx < maxIdx ? order[idx + 1] : order[maxIdx];
 }
 
 function canChooseOffer(p, augment) {
@@ -428,13 +453,46 @@ function chooseSync(id, augment) {
   if (tutorialChoice) p.tutorialPicks = Math.min(TUTORIAL_PICKS.length, (p.tutorialPicks || 0) + 1);
   const hpmax = grownHp(p, rules.stats(p.lv, p.augments, p.difficulty, p.mode==='pvp').hpmax);
   p.hpmax = hpmax;
-  if (p.augmentOffer.boss) {
+  if (p.augmentOffer.boss && !(chosenOffer.picksRemaining > 1)) {
     p.bossOffersPending = Math.max(0, (p.bossOffersPending || 0) - 1);
     p.prismaticOffersPending = Math.max(0, (p.prismaticOffersPending || 0) - 1);
   }
   if (augment === 'giantEvolution') p.giantEvoBase = p.lv;
   if (augment === 'bossSummonTicket' && p.mode !== 'pvp') p.pendingBossSummon = true;
-  p.augmentOffer = null;
+  if (chosenOffer.picksRemaining > 1 && augment !== rules.GAMBLER_HIDDEN_ID) {
+    const pickedDef = rules.AUGMENTS.find(a => a.id === augment);
+    const conflicts = pickedDef && pickedDef.offerConflicts ? pickedDef.offerConflicts : [];
+    const remainingOptions = [];
+    const remainingRerolled = [];
+    const remainingRerollCount = [];
+    const nextAcq = Object.assign({}, chosenOffer.acquisitions);
+    delete nextAcq[augment];
+    for (let i = 0; i < chosenOffer.options.length; i++) {
+      const oid = chosenOffer.options[i];
+      if (oid === augment || conflicts.indexOf(oid) >= 0) {
+        delete nextAcq[oid];
+        continue;
+      }
+      remainingOptions.push(oid);
+      remainingRerolled.push(!!(chosenOffer.rerolled && chosenOffer.rerolled[i]));
+      remainingRerollCount.push((chosenOffer.rerollCount && chosenOffer.rerollCount[i]) || 0);
+    }
+    if (remainingOptions.length > 0) {
+      p.bonusAugments = (p.bonusAugments || 0) + 1;
+      p.augmentOffer = Object.assign({}, chosenOffer, {
+        options: remainingOptions,
+        rerolled: remainingRerolled,
+        rerollCount: remainingRerollCount,
+        acquisitions: nextAcq,
+        picksRemaining: chosenOffer.picksRemaining - 1,
+      });
+    } else {
+      p.augmentOffer = null;
+    }
+  } else {
+    p.augmentOffer = null;
+  }
+  syncExtras(p);
   if (augment === 'riskyGamble') {
     const v = rules.AUGMENT_VALS.riskyGamble;
     p.hp = Math.max(1, Math.round(p.hp * (1 - v.hpCost)));
@@ -478,7 +536,8 @@ function rerollSync(id, index) {
   const p = ensureOfferSync(id);
   if (!p || !p.augmentOffer) throw new Error('다시 뽑을 증강이 없습니다.');
   if (p.augmentOffer.tutorial) throw new Error('튜토리얼 증강은 다시 뽑을 수 없습니다.');
-  const offer = rules.rerollOffer(p.augments, p.augmentOffer, Number(index), Math.random, kit(p));
+  syncExtras(p);
+  const offer = rules.rerollOffer(p.augments, p.augmentOffer, Number(index), Math.random, kit(p), p.meta);
   if (!offer) {
     throw new Error(
       (p.augmentOffer.rerolled || [])[index]
@@ -487,6 +546,64 @@ function rerollSync(id, index) {
     );
   }
   p.augmentOffer = offer;
+  return p;
+}
+
+function chooseSynergyFocusSync(id, synergyId) {
+  const raw = playerdb.get(id);
+  if (raw && raw.mode === 'pvp') throw new Error('PvP 모드에서는 사용할 수 없습니다.');
+  const p = ensureOfferSync(id);
+  if (!p || !p.augmentOffer || !p.augmentOffer.synergyFocusPending) {
+    throw new Error('시너지 집중 선택 상태가 아닙니다.');
+  }
+  const choices = p.augmentOffer.synergyFocusChoices || [];
+  if (choices.indexOf(synergyId) < 0) throw new Error('유효한 시너지가 아닙니다.');
+  syncExtras(p);
+  const pityKey = p.augmentOffer.boss ? 'bossPity' : 'tierPity';
+  const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, false, false, false, p.meta, synergyId);
+  if (!offer) throw new Error('해당 시너지의 증강을 만들 수 없습니다.');
+  p.augmentOffer = offer;
+  if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier, p.meta);
+  return p;
+}
+
+function banOfferSync(id, index) {
+  const raw = playerdb.get(id);
+  if (raw && raw.mode === 'pvp') {
+    throw new Error('PvP 모드에서는 증강을 제외할 수 없습니다.');
+  }
+  const p = ensureOfferSync(id);
+  if (!p || !p.augmentOffer) throw new Error('제외할 증강이 없습니다.');
+  if (p.augmentOffer.tutorial || p.augmentOffer.skillOnly) throw new Error('이 선택지에서는 제외할 수 없습니다.');
+  const maxBans = p.meta && p.meta.enabled ? p.meta.maxBans || 0 : 0;
+  if ((p.bansUsed || 0) >= maxBans) throw new Error('이번 판의 제외 횟수를 모두 사용했습니다.');
+  const idx = Number(index);
+  const options = p.augmentOffer.options || [];
+  if (!Number.isInteger(idx) || idx < 0 || idx >= options.length) throw new Error('잘못된 카드 위치입니다.');
+  const targetId = options[idx];
+  if (targetId === rules.GAMBLER_HIDDEN_ID) throw new Error('숨겨진 카드는 제외할 수 없습니다.');
+  p.bannedAugments = (p.bannedAugments || []).concat(targetId);
+  p.bansUsed = (p.bansUsed || 0) + 1;
+  syncExtras(p);
+  const savedCount = (p.augmentOffer.rerollCount && p.augmentOffer.rerollCount[idx]) || 0;
+  const tempOffer = Object.assign({}, p.augmentOffer, {
+    rerollCount: options.map((_, i) => (i === idx ? 0 : (p.augmentOffer.rerollCount && p.augmentOffer.rerollCount[i]) || 0)),
+    rerolled: options.map((_, i) => (i === idx ? false : !!(p.augmentOffer.rerolled && p.augmentOffer.rerolled[i]))),
+  });
+  const replaced = rules.rerollOffer(p.augments, tempOffer, idx, Math.random, kit(p), p.meta);
+  if (!replaced) {
+    p.augmentOffer = Object.assign({}, p.augmentOffer, {
+      options: options.filter((_, i) => i !== idx),
+    });
+  } else {
+    const nextCounts = (replaced.rerollCount || []).slice();
+    nextCounts[idx] = savedCount;
+    const limit = 1 + (p.meta && p.meta.enabled ? p.meta.extraReroll || 0 : 0);
+    p.augmentOffer = Object.assign({}, replaced, {
+      rerollCount: nextCounts,
+      rerolled: nextCounts.map(c => c >= limit),
+    });
+  }
   return p;
 }
 
@@ -635,6 +752,8 @@ module.exports = {
   grantBossChoiceSync,
   reroll,
   rerollSync,
+  banOfferSync,
+  chooseSynergyFocusSync,
   ensureOffer,
   ensureOfferSync,
   castSpell,

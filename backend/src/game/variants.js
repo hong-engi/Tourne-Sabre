@@ -77,17 +77,43 @@ const methods={
     if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
     const chance=this.pveRules.variantChance;
     const naturalRoll=this.random();
-    if (naturalRoll<VARIANTS.golden.chance&&fits('golden',e)) return this.applyVariant(e,'golden',now);
+    let goldenChance=VARIANTS.golden.chance;
+    let allowedVariants=null;
+    let dualContract=false;
+    if (this.lastPlayers&&this.lastPlayers.length) {
+      let maxBonus=0;
+      for (const p of this.lastPlayers) {
+        if (p&&p.hp>0&&p.meta&&p.meta.enabled) {
+          if ((p.meta.goldenChanceBonus||0)>maxBonus) maxBonus=p.meta.goldenChanceBonus;
+          if (!allowedVariants&&Array.isArray(p.meta.unlockedVariants)) allowedVariants=p.meta.unlockedVariants;
+          if (p.meta.activeContracts&&p.meta.activeContracts.indexOf('dualVariant')>=0) dualContract=true;
+        }
+      }
+      goldenChance+=maxBonus;
+    }
+    if (allowedVariants&&allowedVariants.length===0) return e;
+    const canGolden=!allowedVariants||allowedVariants.indexOf('golden')>=0;
+    if (canGolden&&naturalRoll<goldenChance&&fits('golden',e)) return this.applyVariant(e,'golden',now);
     if (chance) {
       if (naturalRoll>=chance) return e;
-      const pool=POOL.filter(kind=>fits(kind,e));
-      const weight=pool.reduce((total,kind)=>total+VARIANTS[kind].chance,GIANT.chance);
+      const pool=POOL.filter(kind=>fits(kind,e)&&(!allowedVariants||allowedVariants.indexOf(kind)>=0));
+      if (!pool.length) return e;
+      const weight=pool.reduce((total,kind)=>total+VARIANTS[kind].chance,(!allowedVariants||allowedVariants.indexOf('big')>=0)?GIANT.chance:0);
       let roll=this.random()*weight;
+      let picked=null;
       for (const kind of pool) {
         roll-=VARIANTS[kind].chance;
-        if (roll<0) return this.applyVariant(e,kind,now);
+        if (roll<0) {picked=kind;break;}
       }
-      return this.makeBig(e,1);
+      const res=picked?this.applyVariant(e,picked,now):this.makeBig(e,1);
+      if (dualContract&&picked&&picked!=='golden'&&this.random()<0.35) {
+        const pool2=pool.filter(k=>k!==picked&&!(k==='shield'&&res.variant==='shield'));
+        if (pool2.length) {
+          const second=pool2[Math.floor(this.random()*pool2.length)];
+          res.variants=[picked,second];
+        }
+      }
+      return res;
     }
     if (this.makeBig(e).big) return e;
     let roll=this.random();

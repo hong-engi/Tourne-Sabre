@@ -1,0 +1,277 @@
+/* Pixel-art UI for the permanent skill tree modal and shard counters. */
+.shard-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #0d1d16;
+  color: #86efac;
+  font: 700 12px/1 var(--font-pixel);
+  --px: 2px;
+  --frame: #22c55e;
+  --hi: #86efac33;
+  --lo: #052e16;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+}
+
+.shard-counter-hud {
+  margin-top: 6px;
+  font-size: 11px;
+  padding: 3px 7px;
+}
+
+.meta-tree-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 10, 14, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.meta-tree-modal {
+  width: min(1080px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #0f1b20;
+  color: #e6f2ec;
+  padding: 16px;
+  font-family: var(--font-pixel);
+  --px: 3px;
+  --frame: #3a7d58;
+  --hi: #86efac26;
+  --lo: #06120d;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+}
+
+.meta-tree-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  background-image: linear-gradient(90deg, #91b4a066 50%, transparent 0);
+  background-size: 6px 2px;
+  background-repeat: repeat-x;
+  background-position: bottom left;
+}
+
+.meta-tree-title {
+  margin: 0;
+  font: 700 18px/1.2 var(--font-pixel);
+  color: #ecfdf5;
+}
+
+.meta-tree-sub {
+  margin: 4px 0 0;
+  font: 11px/1.3 var(--font-pixel-sm);
+  color: #9cb8aa;
+}
+
+.meta-tree-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-px-btn {
+  border: 0;
+  border-radius: 0;
+  padding: 6px 10px;
+  background: #172b33;
+  color: #e6f2ec;
+  font: 700 11px/1 var(--font-pixel);
+  cursor: pointer;
+  --px: 2px;
+  --frame: #56736a;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
+}
+
+.meta-px-btn:hover:enabled {
+  background: #23404b;
+  --frame: #86efac;
+}
+
+.meta-px-btn:active:enabled {
+  transform: translateY(2px);
+}
+
+.meta-px-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.meta-px-btn-respec {
+  --frame: #d97706;
+  color: #fde68a;
+}
+
+.meta-tree-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .meta-tree-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.meta-branch-col {
+  background: #0b1519;
+  padding: 10px;
+  --px: 2px;
+  --frame: #324a43;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
+}
+
+.meta-branch-head {
+  margin: 0 0 10px;
+  font: 700 13px/1.2 var(--font-pixel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meta-tier-block {
+  margin-bottom: 10px;
+}
+
+.meta-tier-label {
+  font: 10px/1.2 var(--font-pixel-sm);
+  color: #8aa397;
+  margin-bottom: 6px;
+}
+
+.meta-tier-locked .meta-tier-label {
+  color: #d97706;
+}
+
+.meta-pair-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.meta-node-card {
+  background: #132229;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  --px: 2px;
+  --frame: #3b524b;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
+}
+
+.meta-node-card.is-active {
+  background: #122a20;
+  --frame: #22c55e;
+}
+
+.meta-node-card.is-inactive {
+  opacity: 0.72;
+}
+
+.meta-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.meta-node-name {
+  font: 700 11px/1.2 var(--font-pixel);
+  color: #f0fdf4;
+}
+
+.meta-node-pips {
+  display: flex;
+  gap: 2px;
+}
+
+.meta-pip {
+  width: 6px;
+  height: 6px;
+  background: #233831;
+}
+
+.meta-pip.filled {
+  background: #4ade80;
+}
+
+.meta-node-desc {
+  margin: 0;
+  font: 10px/1.35 var(--font-pixel-sm);
+  color: #bfd4ca;
+}
+
+.meta-node-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.meta-unlock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.augment-double-banner {
+  margin: 4px 0 0;
+  font: 700 12px/1.2 var(--font-pixel);
+  color: #fde047;
+}
+
+.augment-surge-banner {
+  margin: 2px 0 0;
+  font: 700 11px/1.2 var(--font-pixel);
+  color: #d8b4fe;
+}
+
+.augment-ban {
+  margin-top: 4px;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 6px;
+  background: #2b181d;
+  color: #fca5a5;
+  font: 700 10px/1 var(--font-pixel-sm);
+  cursor: pointer;
+  box-shadow: 0 -2px 0 #7f1d1d, 0 2px 0 #7f1d1d, -2px 0 0 #7f1d1d, 2px 0 0 #7f1d1d;
+}
+
+.augment-ban:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lobby-shard-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 4px;
+  background: #16a34a;
+  color: #ecfdf5;
+  font: 700 10px/1 var(--font-pixel-sm);
+}

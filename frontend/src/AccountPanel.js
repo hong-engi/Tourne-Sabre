@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useImperativeHandle, useRef, useState} from 'react';
 import {readPersonalBest, readPersonalBestRun, savePersonalBest} from './personalBest';
 import {bindCoinAccount, flushCoins} from './coins';
+import {bindMetaAccount} from './metaStore';
 
 const {PVE_DIFFICULTIES} = require('./gameRules');
 const DIFFICULTIES = Object.keys(PVE_DIFFICULTIES);
@@ -102,6 +103,7 @@ export function useAccount(enabled, guestNickname) {
   useEffect(() => {
     if (!loaded) return;
     bindCoinAccount(coinAccount || null);
+    bindMetaAccount(coinAccount || null);
     setCoinsReady(true);
   }, [loaded, coinAccount]);
   useEffect(() => {

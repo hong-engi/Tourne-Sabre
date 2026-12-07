@@ -161,6 +161,17 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
       else if (orb && orb.golden) {
         arena.goldenGem(p);
         playLog.orbXp(pid, orb.xp);
+      } else if (orb && (orb.kind === 'shard' || orb.kind === 'seal' || orb.kind === 'essence')) {
+        const delta = { shards: 0, seals: 0, essences: 0 };
+        if (orb.kind === 'shard') delta.shards = orb.amount || 0;
+        else if (orb.kind === 'seal') delta.seals = orb.amount || 0;
+        else if (orb.kind === 'essence') delta.essences = orb.amount || 0;
+        p.runWallet = p.runWallet || { shards: 0, seals: 0, essences: 0 };
+        p.runWallet.shards += delta.shards;
+        p.runWallet.seals += delta.seals;
+        p.runWallet.essences += delta.essences;
+        p.runShards = p.runWallet.shards;
+        socket.emit('currencies:earn', { ...delta, jackpot: !!orb.jackpot, x: orb.x, y: orb.y });
       } else if (orb && orb.heal) {
         const heal = Math.round((p.hpmax || 100) * orb.heal * rules.modifiers(p.augments).healScale);
         progression.applyAttackOutcome(pid, { heal });
@@ -175,6 +186,16 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
       if (p?.dps) {
         dpsPractice.finish(p, Date.now(), payload.reason === 'kill' ? 'death' : 'quit');
         result = dpsPractice.snapshot(p, true);
+      }
+      const arena = runtime.arenaFor(id);
+      const salvaged = arena && typeof arena.salvageShards === 'function' ? arena.salvageShards(id) : { shards: 0, seals: 0, essences: 0 };
+      if ((salvaged.shards || salvaged.seals || salvaged.essences) && p) {
+        p.runWallet = p.runWallet || { shards: 0, seals: 0, essences: 0 };
+        p.runWallet.shards += salvaged.shards || 0;
+        p.runWallet.seals += salvaged.seals || 0;
+        p.runWallet.essences += salvaged.essences || 0;
+        p.runShards = p.runWallet.shards;
+        socket.emit('currencies:earn', { ...salvaged, salvaged: true });
       }
       playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');
       runtime.removePveArena(id);
@@ -205,6 +226,22 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
     socket.on('augment:reroll', (payload, ack) => {
       try {
         const row = progression.rerollSync(payload.id, payload.index);
+        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    socket.on('augment:ban', (payload, ack) => {
+      try {
+        const row = progression.banOfferSync(payload.id, payload.index);
+        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    });
+    socket.on('augment:synergyFocus', (payload, ack) => {
+      try {
+        const row = progression.chooseSynergyFocusSync(payload.id, payload.synergyId);
         if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
       } catch (err) {
         if (typeof ack === 'function') ack({ ok: false, error: err.message });

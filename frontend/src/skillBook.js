@@ -223,6 +223,18 @@ const EXCLUSIVE = [
   {id:'iaidoCounter',tree:'resolve',name:'반격 발도',tier:'prismatic',requires:'iaido',exclusive:true,vals:{damageScale:1.25,cooldownCut:.1},description:'\'발도\'를 준비하는 동안 {text=공격을 받으면 그 공격을 막고 즉시 공격한 적 방향으로} {damage=1.25배} 발도를 날립니다.\n{cd=-10%}'},
   {id:'iaidoChain',tree:'lance',name:'일섬 연계',tier:'prismatic',requires:'iaido',exclusive:true,vals:{delayMs:200,powerScale:.5,cooldownCut:.1},description:'\'발도\'로 {text=적을 처치하면 0.2초 뒤 가장 가까운 적 방향으로} {atk=50%} 발도가 한 번 더 나갑니다(시전당 1회).\n{cd=-10%}'},
   {id:'iaidoTimeSlow',tree:'storm',name:'멈춘 시간',tier:'prismatic',requires:'iaido',exclusive:true,vals:{slow:.2,radius:360,cooldownCut:.1},description:'\'발도\'를 준비하는 동안 {text=주변 적이} {slow=80%} 느려집니다. 발도의 재사용 대기시간이 {cd=10%} 감소합니다.'},
+  {id:'iaidoQuickDraw',tree:'lance',name:'쾌속 발도',tier:'silver',requires:'iaido',exclusive:true,vals:{prepCut:.4,speed:.25,speedMs:2000,cooldownCut:.05},description:'\'발도\'의 {text=준비 시간이 40% 줄어들고}, 발도 직후 2초 동안 {speed=+25%} 빨라집니다.\n{cd=-5%}'},
+  {id:'needleFrostTip',tree:'lance',name:'서리 바늘',tier:'silver',requires:'needleRain',exclusive:true,vals:{extraNeedles:1,slow:.7,slowMs:2500,cooldownCut:.05},description:'\'바늘비\'의 바늘이 1개 늘어나고, {text=맞은 적을 2.5초 동안} {slow=30%} 느리게 합니다.\n{cd=-5%}'},
+  {id:'crossWideCut',tree:'lance',name:'넓은 검흔',tier:'silver',requires:'crossScar',exclusive:true,vals:{widthScale:1.45,slow:.6,slowMs:2000,cooldownCut:.05},description:'\'십자참\'의 {text=검흔 폭이 45% 넓어지고}, 교차점에 맞은 적은 2초 동안 {slow=40%} 느려집니다. 십자참의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'parryRecovery',tree:'resolve',name:'방어의 숨결',tier:'silver',requires:'parryStance',exclusive:true,vals:{healPct:.03,shield:.05,shieldMs:3000,cooldownCut:.05},description:'\'받아치기\'가 발동하면 {hp=+3%}를 회복하고, 끝날 때 3초 동안 {shield=5%}를 얻습니다.\n{cd=-5%}'},
+  {id:'decoyIronStuffing',tree:'resolve',name:'단단한 솜',tier:'silver',requires:'decoy',exclusive:true,vals:{hpBonus:.5,decoyGuard:.25,cooldownCut:.05},description:'\'인형 소환\'의 {text=인형 최대 체력이 +50% 늘어나고}, 인형이 받는 피해를 {guard=25%} 방어합니다.\n{cd=-5%}'},
+  {id:'decoySwiftEscape',tree:'storm',name:'도주용 인형',tier:'silver',requires:'decoy',exclusive:true,vals:{speed:.25,speedMs:3500,shield:.06,shieldMs:3000,cooldownCut:.05},description:'\'인형 소환\'을 쓰면 3.5초 동안 {speed=+25%} 빨라지고, 3초 동안 {shield=6%}를 얻습니다.\n{cd=-5%}'},
+  {id:'bloodFuelThickSkin',tree:'resolve',name:'응고된 피',tier:'silver',requires:'bloodFuel',exclusive:true,vals:{damageCut:.15,cooldownCut:.05},description:'\'피의 연료\'가 켜진 동안 피해를 {guard=15%} 방어하고 {text=밀려나지 않습니다}. 피의 연료의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'bloodFuelFreshStart',tree:'resolve',name:'첫 수혈',tier:'silver',requires:'bloodFuel',exclusive:true,vals:{healPct:.06,cooldownCut:.05},description:'\'피의 연료\'를 쓰면 즉시 {hp=+6%}를 회복하고, {text=걸려 있던 둔화와 속박이 풀립니다}. 피의 연료의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'veilMendFinish',tree:'resolve',name:'검막 회생',tier:'silver',requires:'bladeVeil',exclusive:true,vals:{damageCut:.1,healPct:.05,cooldownCut:.05},description:'\'검막\'이 유지되는 동안 피해를 {guard=10%} 방어합니다. {text=검막이 끝날 때 보호막이 남아 있으면} {hp=+5%}를 회복합니다.\n{cd=-5%}'},
+  {id:'iaidoSheathGuard',tree:'resolve',name:'납도 호흡',tier:'silver',requires:'iaido',exclusive:true,vals:{shield:.07,shieldMs:3000,eliteRefund:.15,cooldownCut:.05},description:'\'발도\'로 적을 맞히면 3초 동안 {shield=7%}를 얻습니다. {text=보스나 정예를 맞히면} 발도의 남은 재사용 대기시간이 {cd=15%} 추가로 감소합니다.\n{cd=-5%}'},
+  {id:'wallShelter',tree:'resolve',name:'방벽의 숨결',tier:'silver',requires:'swordWall',exclusive:true,vals:{shield:.08,shieldMs:3000,perBlockRefund:.04,maxRefund:.32,cooldownCut:.05},description:'\'검벽\'을 세우면 3초 동안 {shield=8%}를 얻습니다. {text=벽이 적이나 적 투사체를 막을 때마다} 검벽의 남은 재사용 대기시간이 {cd=4%} 줄어납니다(최대 32%).\n{cd=-5%}'},
+  {id:'bloodFuelBleedEdge',tree:'lance',name:'혈흔 검신',tier:'silver',requires:'bloodFuel',exclusive:true,vals:{length:.15,bleedPower:.25,bleedMs:3000,cooldownCut:.05},description:'\'피의 연료\'가 켜진 동안 검이 {len=+15%} 길어지고, 검에 맞은 적은 3초 동안 매초 {atk=25%} 출혈 피해를 받습니다.\n{cd=-5%}'},
   {id:'sawLinger',tree:'storm',name:'오래 머무는 날',tier:'gold',requires:'sawThrow',exclusive:true,vals:{extraTicks:4,extraMs:1200,cooldownCut:.075},description:'톱날이 머무는 시간이 1.2초 늘어나 {text=적을 네 번 더 타격합니다}. 톱날 투척의 재사용 대기시간이 {cd=7.5%} 감소합니다.'},
   {id:'sawRoll',tree:'storm',name:'굴러가는 톱날',tier:'silver',requires:'sawThrow',exclusive:true,vals:{durationMs:1000,everyMs:300,power:.2,speed:240,cooldownCut:.05},description:'머무는 시간이 끝나면 톱날이 {text=앞으로 1초 동안 천천히 굴러가며} 닿은 적에게 0.3초마다 {atk=20%} 피해를 줍니다.\n{cd=-5%}'},
   {id:'sawReturn',tree:'storm',name:'돌아오는 톱날',tier:'silver',requires:'sawThrow',exclusive:true,vals:{power:.75,width:70,cooldownCut:.05},description:'톱날이 사라질 때 {text=내게 돌아오며 경로의 적에게} {atk=75%} 피해를 줍니다. 톱날 투척의 재사용 대기시간이 {cd=5%} 감소합니다.'},
@@ -244,6 +256,11 @@ const EXCLUSIVE = [
   {id:'rearWall',tree:'resolve',name:'등 뒤 검벽',tier:'silver',requires:'swordWall',exclusive:true,vals:{lenScale:1.3,cooldownCut:.05},description:'\'검벽\'을 앞쪽 대신 {text=이동 반대쪽에 세우고} 검벽의 길이가 +30% 늘어납니다.\n{cd=-5%}'},
   {id:'roundWall',tree:'resolve',name:'둥근 검벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{durationMs:2000,radius:120,cooldownCut:.075},description:'\'검벽\'이 {text=직선 대신 2초 동안 내 주위를 원형으로 감쌉니다}. 검벽의 재사용 대기시간이 {cd=7.5%} 감소합니다.'},
   {id:'wallPinStun',tree:'titan',name:'벽면 충격',tier:'silver',requires:'swordWall',exclusive:true,vals:{power:.6,stunMs:1000,windowMs:700,minSpeed:140,cooldownCut:.05},description:'\'검벽\'에 밀려난 적이 {text=맵 경계나 다른 검벽에 부딪히면} {atk=60%} 피해를 받고 1초 동안 기절합니다(검벽당 적별 1회).\n{cd=-5%}'},
+  {id:'wallFortify',tree:'titan',name:'견고한 검벽',tier:'silver',requires:'swordWall',exclusive:true,vals:{extraMs:1500,damage:.35,cooldownCut:.05},description:'\'검벽\'의 {text=지속시간이 1.5초 늘어나고} 벽에 닿은 적에게 주는 피해가 {damage=+35%} 늘어납니다. 검벽의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'sawRapidTeeth',tree:'storm',name:'고속 톱니',tier:'silver',requires:'sawThrow',exclusive:true,vals:{intervalCut:.25,cooldownCut:.05},description:'\'톱날 투척\'의 {text=타격 간격이 25% 짧아져} 같은 시간 동안 더 자주 벱니다. 톱날 투척의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'veilThickLayer',tree:'resolve',name:'두꺼운 검막',tier:'silver',requires:'bladeVeil',exclusive:true,vals:{extraMs:1500,bonusShield:.08,cooldownCut:.05},description:'\'검막\'의 {text=지속시간이 1.5초 늘어나고}, 검막을 쓰면 {shield=8%}를 추가로 얻습니다. 검막의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'veilSwiftOrbit',tree:'storm',name:'경쾌한 검막',tier:'silver',requires:'bladeVeil',exclusive:true,vals:{spin:.2,speed:.15,cooldownCut:.05},description:'\'검막\'이 유지되는 동안 검이 {spin=+20%} 더 빨리 돌고 {speed=+15%} 빨라집니다. 검막의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'veilLongBlade',tree:'titan',name:'검막 연장',tier:'silver',requires:'bladeVeil',exclusive:true,vals:{length:.2,swordDamage:.15,cooldownCut:.05},description:'\'검막\'이 유지되는 동안 검이 {len=+20%} 길어지고 검 피해가 {sword=+15%} 늘어납니다. 검막의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'dashCancel',tree:'lance',name:'돌진 여세',tier:'silver',requires:'blink',exclusive:true,vals:{damage:.3,durationMs:3000,cooldownCut:.05},description:'\'돌진 베기\'가 {text=끝난 뒤 3초 동안 주는 피해가} {damage=+30%} 늘어납니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'dashGuard',tree:'resolve',name:'돌진 보호막',tier:'silver',requires:'blink',exclusive:true,vals:{shield:.06,shieldMs:2000,cooldownCut:.05},description:'\'돌진 베기\'가 {text=끝나면 2초 동안} {shield=6%}를 얻습니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'dashMark',tree:'lance',name:'표적 돌파',tier:'gold',requires:'blink',exclusive:true,vals:{durationMs:3000,power:.8,cooldownCut:.075},description:'\'돌진 베기\'로 {text=맞힌 적에게 3초간 표식을 남깁니다}. 그 적을 {text=검으로 다시 맞히면} {atk=80%} 피해를 더 줍니다.\n{cd=-7.5%}'},
@@ -419,6 +436,12 @@ const NEW_AUGMENTS = EXCLUSIVE.concat(COMBOS,COMMONS,MOVED,TRANSCENDENT);
 function clone(o){return JSON.parse(JSON.stringify(o));}
 // Exclusive augments that reshape a skill from their own coefficients, so Lab edits take effect.
 const SPEC_TUNE={
+  decoySwiftEscape:function(spec,v){spec.speed=[1+v.speed,v.speedMs];},
+  wallFortify:function(spec,v){spec.duration+=v.extraMs;spec.fx.forEach(function(f){if(f.t==='wall'){f.ms+=v.extraMs;f.power=+(f.power*(1+v.damage)).toFixed(3);}});},
+  sawRapidTeeth:function(spec,v){spec.fx.forEach(function(f){if(f.tag==='saw'&&f.every){f.every=Math.max(50,Math.round(f.every*(1-v.intervalCut)));if(f.last)f.ticks=Math.max(1,Math.ceil(f.last/f.every));}});},
+  veilThickLayer:function(spec,v){spec.duration+=v.extraMs;if(spec.spin)spec.spin[1]+=v.extraMs;if(spec.speed)spec.speed[1]+=v.extraMs;if(spec.length)spec.length[1]+=v.extraMs;spec.fx.forEach(function(f){if(f.t==='shield'){f.ms+=v.extraMs;f.pct=+(f.pct+v.bonusShield).toFixed(3);}});},
+  veilSwiftOrbit:function(spec,v){if(spec.spin)spec.spin[0]=+(spec.spin[0]+v.spin).toFixed(3);spec.speed=[1+v.speed,spec.duration];},
+  veilLongBlade:function(spec,v){spec.length=[1+v.length,spec.duration];},
   parryTaunt(spec,v){
     spec.fx.push(hit({look:'plain',shape:'circle',at:'self',follow:true,r:v.radius,ticks:Math.max(1,Math.round(v.durationMs/100)),every:100,power:0,pull:v.pull,tag:'taunt',last:v.durationMs}));
   },
@@ -442,6 +465,7 @@ function tuneNeedleRain(spec, owned) {
   if (set.has('needleScatter')) n += Math.max(0, valOf('needleScatter').extraNeedles || 0);
   if (set.has('needleCurtain')) n += Math.max(0, valOf('needleCurtain').extraNeedles || 0);
   if (set.has('russianNeedles')) n += Math.max(1, valOf('russianNeedles').extraNeedles || 1);
+  if (set.has('needleFrostTip')) n += Math.max(1, valOf('needleFrostTip').extraNeedles || 1);
   const focusMult = set.has('needleFocus') ? (valOf('needleFocus').spreadScale || 0.5) : 1;
   if (set.has('needleCurtain')) {
     const cv = valOf('needleCurtain');
@@ -474,6 +498,10 @@ function tuneNeedleRain(spec, owned) {
   if (set.has('piercingNeedles')) {
     const v = valOf('piercingNeedles');
     spec.fx.forEach(function(f){f.len = Math.round(f.len * v.lenScale);});
+  }
+  if (set.has('needleFrostTip')) {
+    const v = valOf('needleFrostTip');
+    spec.fx.forEach(function(f){f.status = Object.assign({}, f.status || {}, {slow: [v.slow, v.slowMs]});});
   }
 }
 function tuneSawThrow(spec, owned) {
@@ -586,11 +614,13 @@ function tuneIaido(spec, owned) {
   const hasStill = set.has('sheathStillness');
   const hasTrail = set.has('iaidoTrail');
   const hasSlow = set.has('iaidoTimeSlow');
+  const hasQuick = set.has('iaidoQuickDraw');
   if (hasSpirit) {
     const sv = valOf('iaidoSpiritBomb');
     spec.cooldown = Math.round(spec.cooldown * (sv.cooldownScale || 3.5));
   }
-  const chargeMs = hasSpirit ? (valOf('iaidoSpiritBomb').chargeMs || 1800) : hasCharge ? (valOf('iaidoCharge').chargeMs || 1100) : (spec.duration || 600);
+  const baseChargeMs = hasSpirit ? (valOf('iaidoSpiritBomb').chargeMs || 1800) : hasCharge ? (valOf('iaidoCharge').chargeMs || 1100) : (spec.duration || 600);
+  const chargeMs = hasQuick ? Math.round(baseChargeMs * (1 - (valOf('iaidoQuickDraw').prepCut || 0.4))) : baseChargeMs;
   spec.speed = [0, chargeMs];
   spec.duration = chargeMs;
   cut.delay = chargeMs;
@@ -653,6 +683,12 @@ function tuneCrossScar(spec, owned) {
     const cv = valOf('chainStroke');
     spec.fx.forEach(function(f) {
       if (f.t === 'hit' && f.len) f.len = Math.round(f.len * (1 + (cv.length || 0.4)));
+    });
+  }
+  if (set.has('crossWideCut')) {
+    const wv = valOf('crossWideCut');
+    spec.fx.forEach(function(f) {
+      if (f.t === 'hit' && f.w) f.w = Math.round(f.w * (wv.widthScale || 1.45));
     });
   }
   if (set.has('lingeringScar')) {

@@ -510,6 +510,139 @@ class EnemyArena {
     if (idx<0) return null;
     return this.orbs.splice(idx,1)[0];
   }
+  dropShardOrb(e,killer,encounterComplete,now) {
+    if (this.mode!=='pve'||!e||e.part||!killer||killer.tutorial||killer.dps) return;
+    if (e.type==='leech'||e.type==='chick'||e.type==='mite'||e.heraldSpawn) return;
+    const diff=this.difficulty||'normal';
+    const dDrop=rules.META.DIFFICULTY_DROPS[diff]||rules.META.DIFFICULTY_DROPS.normal;
+    const meta=killer.meta&&killer.meta.enabled?killer.meta:null;
+    const contractMult=meta?meta.contractRewardMult||1:1;
+    const shardBonus=meta?1+(meta.globalShardBonus||0):1;
+    let shards=0,seals=0,essences=0;
+    let autoCollectAt=0;
+
+    if (e.tier==='boss'&&encounterComplete) {
+      const bossIndex=Math.max(1,Math.round((e.level||5)/5));
+      shards=Math.min(35,15+5*(bossIndex-1));
+      const baseSeal=bossIndex>=3?3:2;
+      seals=dDrop.bossSealFixed!=null?dDrop.bossSealFixed:baseSeal+(dDrop.bossSealBonus||0);
+      const essArr=dDrop.bossEssenceByIndex||[0,1,2,3];
+      essences=essArr[Math.min(essArr.length-1,bossIndex-1)]||0;
+      autoCollectAt=now+800;
+    } else if (e.tier==='elite') {
+      shards=5+Math.floor(Math.max(0,(e.level||1)-1)/5);
+      const aliveElites=this.enemies.filter(o=>o!==e&&o.hp>0&&o.tier==='elite').length;
+      if (aliveElites===0) {
+        seals=1+(dDrop.elitePackSealBonus||0);
+        if (dDrop.elitePackEssenceChance>0&&this.random()<dDrop.elitePackEssenceChance) essences=1;
+      }
+    } else if (e.variant==='golden') {
+      shards=e.convoy?6:8;
+      const gChance=e.convoy?0.20:(dDrop.goldenEssenceChance||0.30);
+      if (this.random()<gChance) essences=1;
+    } else if (e.variant) {
+      const vChance=rules.PVE_DIFFICULTIES[diff]?.variantChance||0.25;
+      const eff=0.40*(0.25/Math.max(0.25,vChance));
+      if (this.random()<eff) shards=2+(meta?meta.variantBonusShard||0:0);
+      if (meta&&meta.variantEssenceChance>0&&this.random()<meta.variantEssenceChance) essences=1;
+    } else {
+      const regChance=e.rushFodder?0.20:0.10;
+      if (this.random()<regChance) shards=1;
+    }
+
+    if (shards>0) shards=Math.max(1,Math.round(shards*dDrop.shardMult*shardBonus*contractMult));
+    if (seals>0&&contractMult>1) seals=Math.max(1,Math.round(seals*contractMult));
+    if (essences>0&&contractMult>1) essences=Math.max(1,Math.round(essences*contractMult));
+
+    let jackpot=false;
+    if (shards>0&&(e.tier==='elite'||e.tier==='boss')&&meta&&meta.jackpotChance>0&&this.random()<meta.jackpotChance) {
+      shards*=meta.jackpotMult||2;
+      jackpot=true;
+    }
+
+    if (shards>0) {
+      this.orbs.push({
+        id:`sh-${++this.sequence}`,
+        kind:'shard',
+        owner:String(killer._id),
+        x:Math.round(e.x),
+        y:Math.round(e.y),
+        r:jackpot?16:12,
+        xp:0,
+        amount:shards,
+        jackpot,
+        autoCollectAt:autoCollectAt||undefined,
+        born:now,
+      });
+    }
+    if (seals>0) {
+      this.orbs.push({
+        id:`sl-${++this.sequence}`,
+        kind:'seal',
+        owner:String(killer._id),
+        x:Math.round(e.x+14),
+        y:Math.round(e.y-8),
+        r:13,
+        xp:0,
+        amount:seals,
+        autoCollectAt:now+800,
+        born:now,
+      });
+    }
+    if (essences>0) {
+      this.orbs.push({
+        id:`es-${++this.sequence}`,
+        kind:'essence',
+        owner:String(killer._id),
+        x:Math.round(e.x-14),
+        y:Math.round(e.y-8),
+        r:13,
+        xp:0,
+        amount:essences,
+        autoCollectAt:now+800,
+        born:now,
+      });
+    }
+  }
+  drainAutoShards(now) {
+    const out=[];
+    for (let i=this.orbs.length-1;i>=0;i--) {
+      const o=this.orbs[i];
+      if ((o.kind==='shard'||o.kind==='seal'||o.kind==='essence')&&o.autoCollectAt&&now>=o.autoCollectAt) {
+        this.orbs.splice(i,1);
+        out.push(o);
+      }
+    }
+    return out;
+  }
+  salvageShards(pid) {
+    const key=String(pid);
+    const total={shards:0,seals:0,essences:0};
+    for (let i=this.orbs.length-1;i>=0;i--) {
+      const o=this.orbs[i];
+      if ((!o.owner||o.owner===key)) {
+        if (o.kind==='shard') {total.shards+=o.amount||0;this.orbs.splice(i,1);}
+        else if (o.kind==='seal') {total.seals+=o.amount||0;this.orbs.splice(i,1);}
+        else if (o.kind==='essence') {total.essences+=o.amount||0;this.orbs.splice(i,1);}
+      }
+    }
+    return total;
+  }
+  triggerLastStandKnockback(p,now) {
+    if (!p||!p.meta||!p.meta.enabled) return;
+    const radius=p.meta.lastStandKbRadius||280;
+    const force=p.meta.lastStandKbForce||1100;
+    for (const e of this.enemies) {
+      if (!e||e.hp<=0||e.part) continue;
+      const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);
+      if (dist>radius) continue;
+      const nx=dist>1?dx/dist:1,ny=dist>1?dy/dist:0;
+      const scale=e.tier==='boss'?0.25:e.tier==='elite'?0.5:1;
+      e.vx=(e.vx||0)+nx*force*scale;
+      e.vy=(e.vy||0)+ny*force*scale;
+      e.knockedUntil=Math.max(e.knockedUntil||0,now+250);
+    }
+  }
   stepOrbs(players,dt,now) {
     if (this.mode!=='pvp') return [];
     const active=players.filter(p=>p.hp>0&&!((p.stealthUntil||0)>now));
@@ -1166,6 +1299,8 @@ class EnemyArena {
     const prey=credit&&e.preyBy===credit&&this.playerInfo.get(credit),preyScale=prey&&modifiers(prey.augments).own.preyMark?V.preyMark.xp:1;
     const dropXp=Math.round(((e.loot||0)+(encounterComplete?e.xp:0))*preyScale);
     if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big||e.variant==='golden'?1:0);
+    const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
+    if (this.mode==='pve') this.dropShardOrb(e,killer,encounterComplete,now);
     const r=this.reward(credit);
     if (r) {
       if (this.mode!=='pve') r.xp+=dropXp;
@@ -1195,11 +1330,20 @@ class EnemyArena {
       if (e.ticketOwner) rewarded.add(e.ticketOwner);
       const alive=[...rewarded].filter(id=>this.lastPlayers.some(p=>String(p._id)===id&&p.hp>0));
       for (const id of alive) {
+        const pObj=this.lastPlayers.find(pl=>String(pl._id)===id);
+        const extraBoss=pObj&&pObj.meta&&pObj.meta.enabled&&pObj.meta.doubleBossRewardChance>0&&this.random()<pObj.meta.doubleBossRewardChance?1:0;
         this.orbs.push({id:`a-${++this.sequence}`,kind:'augment',owner:id,x:Math.round(e.x),y:Math.round(e.y),r:20,xp:0,born:this.lastTime??0,
-          count:(e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1),prismatic:e.ticketOwner===id||undefined});
+          count:((e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1))+extraBoss,prismatic:e.ticketOwner===id||undefined});
       }
     }
-    const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
+    if (killer&&killer.meta&&killer.meta.enabled&&(e.tier==='elite'||(e.tier==='boss'&&encounterComplete))) {
+      const pct=e.tier==='boss'?killer.meta.bossHealPct:killer.meta.eliteHealPct;
+      if (pct>0) {
+        const heal=Math.max(1,Math.round((killer.hpmax||100)*pct));
+        const r=this.reward(credit);
+        if (r) r.heal=(r.heal||0)+heal;
+      }
+    }
     if (mod?.own.anomalyTamer&&info.flags?.aug!=='anomalyTamer') this.tameVariant(e,killer,now);
     const summoned=/(^|\/)(turret|clone)-\d+/.test(String(info.blade||(info.flags&&info.flags.blade)||'')),boost=mod?.own.summonBoost&&summoned?1+V.summonBoost.power:1;
     info={...info,killBoost:boost};
@@ -1327,6 +1471,7 @@ class EnemyArena {
   }
   burn(e,by,damage,now,duration=3000,fromStatus=false,igniteEvery=0,inclusiveBurnEnd=false) {
     const caster=by&&this.playerInfo.get(by);
+    if (igniteEvery&&caster&&modifiers(caster.augments).own.igniteLongFlame) duration+=V.igniteLongFlame.burnExtendMs;
     if (e.burnUntil>now&&e.igniteBy===by&&now>=(e.igniteBurstAt?.[by]||0)&&caster&&modifiers(caster.augments).own.igniteBurst) {
       const left=e.burnUntil-e.burnTick,gap=this.dotGap(e,e.burnBy,now);
       const ticks=e.inclusiveBurnEnd?Math.max(0,Math.floor(left/gap)+1):Math.max(0,Math.ceil(left/gap));
@@ -1340,6 +1485,7 @@ class EnemyArena {
     }
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
     const sameIgnite=e.burnUntil>now&&e.igniteBy===by;
+    if (!sameIgnite||!igniteEvery) e.reigniteHits=0;
     e.igniteBy=igniteEvery?by:null;
     e.inclusiveBurnEnd=inclusiveBurnEnd;
     e.igniteSpreadAt=igniteEvery?(sameIgnite?e.igniteSpreadAt:now+igniteEvery):0;
@@ -1432,7 +1578,6 @@ class EnemyArena {
     if (!mod.parry) {this.clearShot(s,id,now);return;}
     const st=this.attackState.get(id);
     if (st) this.onResolveBlock(id,this.sk(st),mod,now);
-    if (!sameIgnite||!igniteEvery) e.reigniteHits=0;
     s.crit=!!mod.own.deadlyReflect;
     if (s.batted) {
       // A batted wheel flies away from the player, whatever the blade's spin.
@@ -1532,8 +1677,13 @@ class EnemyArena {
         }
         this.enemies=this.enemies.filter(e=>e.hp>0);
       }
+      if (refund) {
+        spellRefund=refund;
+        this.sk(this.combatState(id,player.lv)).refunds.push({id:spellId,pct:refund});
+      }
     }
     this.spellHooks(player,spellId,now);
+    return spellRefund;
   }
   chronoSlow(x,y,players) {
     let best=1;
@@ -1624,13 +1774,8 @@ class EnemyArena {
     const timedLevel=this.pveBossMilestone??timeToThreat(elapsed-this.pveThreatOffset);
     let level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timedLevel:levelToThreat(roomMaxLv));
     this.threatLevel = level;
-      if (refund) {
-        spellRefund=refund;
-        this.sk(this.combatState(id,player.lv)).refunds.push({id:spellId,pct:refund});
-      }
     const tutorial=this.tutorialActive();
     if (this.mode === 'pve'&&!limitTutorialWaves) {
-    return spellRefund;
       if (!this.seededMilestones) {
         this.seededMilestones = true;
         for (let m = 1; m < level; m++) if (bestiary.encounterFor(m)) this.encounters.add(m);

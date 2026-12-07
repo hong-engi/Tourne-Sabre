@@ -91,6 +91,10 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
       continue;
     }
     const change = progression.damageSync(event.id, event.amount, now, event.brinkUntil);
+    if (change && change.after && change.after.lastStandTriggeredAt) {
+      const p = playerdb.get(event.id);
+      if (p) targetArena.triggerLastStandKnockback(p, now);
+    }
     if (change) playLog.damage(event.id, { source: event.source, raw: event.amount, ...change });
   }
 }
@@ -148,7 +152,23 @@ function tick(now = Date.now()) {
   if (!players.length && !pveArenas.size && !connected) return;
 
   for (const p of pvePlayers) {
-    if (dpsPractice.canFight(p, now)) applyArenaStep(arenaFor(p._id), [p], now);
+    const targetArena = arenaFor(p._id);
+    if (dpsPractice.canFight(p, now)) applyArenaStep(targetArena, [p], now);
+    const autoShards = targetArena.drainAutoShards(now);
+    if (autoShards.length && ioRef) {
+      for (const orb of autoShards) {
+        const delta = { shards: 0, seals: 0, essences: 0 };
+        if (orb.kind === 'shard') delta.shards = orb.amount || 0;
+        else if (orb.kind === 'seal') delta.seals = orb.amount || 0;
+        else if (orb.kind === 'essence') delta.essences = orb.amount || 0;
+        p.runWallet = p.runWallet || { shards: 0, seals: 0, essences: 0 };
+        p.runWallet.shards += delta.shards;
+        p.runWallet.seals += delta.seals;
+        p.runWallet.essences += delta.essences;
+        p.runShards = p.runWallet.shards;
+        ioRef.emit('currencies:earn', { ...delta, jackpot: !!orb.jackpot, x: orb.x, y: orb.y });
+      }
+    }
   }
 
   if (ioRef && connected > 0) {

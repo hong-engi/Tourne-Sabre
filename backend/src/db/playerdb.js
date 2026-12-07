@@ -29,7 +29,10 @@ function createRecord(player) {
     : [];
   const spells = restoring ? rules.validSpells(player.spells) : [];
   const level = Math.max(1, Number(player.lv) || 1);
-  const baseHP = rules.stats(level, augments, difficulty).hpmax;
+  const metaEnabled = player.mode !== 'pvp' && player.tutorial !== true && !(player.dps && player.dps.disableMeta);
+  const meta = rules.META.compileMeta(player.metaState, metaEnabled);
+  rules.setExtras(augments, { meta, banned: [] });
+  const baseHP = rules.stats(level, augments, difficulty, false, meta).hpmax;
   const hpmax = keepClientHP ? Number(player.hpmax) || baseHP : baseHP;
   return {
     _id: id,
@@ -69,6 +72,16 @@ function createRecord(player) {
     focusedSkill: augments.includes('singleFocus')
       ? (loadout.includes(player.focusedSkill) ? player.focusedSkill : rules.lostSkillOf(augments, loadout))
       : null,
+    meta,
+    metaState: rules.META.normalizeMetaState(player.metaState),
+    bannedAugments: [],
+    bansUsed: 0,
+    metaLastStandUsed: false,
+    metaCritBuffUntil: 0,
+    runShards: 0,
+    runWallet: { shards: 0, seals: 0, essences: 0 },
+    equippedSkin: meta && meta.enabled ? meta.equippedSkin || null : null,
+    activeContracts: meta && meta.enabled && Array.isArray(meta.activeContracts) ? meta.activeContracts.slice() : [],
     tierPity: { gold: 0, prismatic: 0, transcendent: 0 },
     bossPity: { gold: 0, prismatic: 0, transcendent: 0 },
     bossOffersPending: 0,

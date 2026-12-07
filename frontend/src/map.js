@@ -2,7 +2,8 @@ import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks} from './knockPrediction';
-const {modifiers,stats,hpCap,normalizeDifficulty,learnedSkills,setExtras,offerCount}=require('./gameRules');
+const {modifiers,stats,hpCap,normalizeDifficulty,learnedSkills,setExtras,offerCount,META}=require('./gameRules');
+const {getMetaState,addCurrencies}=require('./metaStore');
 const {bladeShotType}=require('./enemyWeaponGeometry');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
@@ -205,6 +206,12 @@ class MapState {
     socket.on('items:init',rows=>this.applyItemList(rows));
     socket.on('items:patch',rows=>this.applyItemPatch(rows));
     socket.on('orb:award',award=>{if(award&&award.xp)this.pendingOrbAwards.push(award);});
+    socket.on('currencies:earn',ev=>{
+      if (!ev) return;
+      addCurrencies(ev);
+      this.pendingShardAwards=this.pendingShardAwards||[];
+      this.pendingShardAwards.push(ev);
+    });
     socket.on('arena:state',data=>this.applyArenaState(data,performance.now()));
     socket.on('arena:me',row=>{
       if(this.activePlayer&&row&&row._id===this.activePlayer.id)this.applyRecord(this.activePlayer,row);
@@ -292,7 +299,7 @@ class MapState {
     player.skipped=row.skipped||0;
     player.lostAugments=row.lostAugments||[];
     player.devoured=row.devoured||[];player.goldenKills=row.goldenKills||0;
-    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills});
+    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills,meta:META.compileMeta(getMetaState(),!player.tutorial)});
     if(row.difficulty!==undefined||row.hard!==undefined)player.difficulty=normalizeDifficulty(row.difficulty??row.hard);
     const nextHpmax=stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
@@ -320,7 +327,7 @@ class MapState {
       payload.dps=dps;
       payload.dpsDraft=dpsDraft;
     }
-    const res=await this.emitWithAck('player:join',payload);
+    const res=await this.emitWithAck('player:join',{...payload,metaState:getMetaState()});
     if(!res||!res.ok)throw new Error((res&&res.error)||'Local game worker is not ready');
     if(Number.isFinite(res.serverTime))this.clockOffset=res.serverTime-Date.now();
     this.playerList=res.players||[];
@@ -365,6 +372,18 @@ class MapState {
   }
   async sendMemo(player,text,ctx,screenshot){
     return (await api.post(`/player/${player.id}/memo`,screenshot?{text,ctx,screenshot}:{text,ctx})).data;
+  }
+  async banAugment(player,index){
+    const res=await this.emitWithAck('augment:ban',{id:player.id,index});
+    if (!res||!res.ok||!res.row) throw new Error((res&&res.error)||'증강을 제외하지 못했습니다.');
+    this.applyPlayerRecord(player,res.row);
+    return res.row;
+  }
+  async chooseSynergyFocus(player,synergyId){
+    const res=await this.emitWithAck('augment:synergyFocus',{id:player.id,synergyId});
+    if (!res||!res.ok||!res.row) throw new Error((res&&res.error)||'시너지 집중을 선택하지 못했습니다.');
+    this.applyPlayerRecord(player,res.row);
+    return res.row;
   }
   async rerollAugment(player,index){
     const res=await this.emitWithAck('augment:reroll',{id:player.id,index});

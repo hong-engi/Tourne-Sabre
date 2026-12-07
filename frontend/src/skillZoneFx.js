@@ -494,12 +494,12 @@
   function iaidoLine(q,f){
     const ctx=q.ctx,t=q.t,ink=q.ink,reduced=q.reduced;const len=f.len,w=f.w;
         const p=t.progress,fade=Math.pow(1-p,1.35),flash=Math.max(0,1-p*3.8);
+        ctx.save();ctx.beginPath();ctx.rect(0,-w/2,len,w);ctx.clip();
+        ctx.fillStyle=ink(.16*fade);ctx.fillRect(0,-w/2,len,w);
         const split=(reduced?.12:(.08+.55*Math.pow(p,.65)))*w,bandH=w*.42;
         [-1,1].forEach(function(dir){
           const cy=dir*split;
           const bg=ctx.createLinearGradient(0,cy-bandH/2,0,cy+bandH/2);
-        ctx.save();ctx.beginPath();ctx.rect(0,-w/2,len,w);ctx.clip();
-        ctx.fillStyle=ink(.16*fade);ctx.fillRect(0,-w/2,len,w);
           bg.addColorStop(0,'rgba(120,230,220,0)');
           bg.addColorStop(.5,ink(.48*fade));
           bg.addColorStop(1,'rgba(120,230,220,0)');
@@ -517,11 +517,11 @@
           const px=len*i/6,sy=(i%2?1:-1)*(10+w*.4*p);
           line(ctx,px-14,sy*.4,px+14,sy,ink(.55*fade),2);
         }
+        ctx.restore();
   }
 
   function crescentCone(q){
     const ctx=q.ctx,z=q.z,t=q.t,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
-        ctx.restore();
       // A blade arc swept across the real hit cone: the bright head travels
       // from one edge to the other in 0.2s, leaving a thinning crescent behind.
       ctx.rotate(z.angle||0);
@@ -1896,12 +1896,6 @@
   def('crossScar',{draw:kinds(crossScarLine)});
   def('scarEcho',{linger:true,draw:kinds(crossScarLine)});
   def('needleRain',{draw:kinds(function(q,f){needleLine(q,f,false);})});
-  def('markShot',{draw:kinds(function(q,f){needleLine(q,f,true);})});
-  def('turret',{draw:kinds(turretLine)});
-  def('laserPointer',{draw:kinds(laserLine)});
-  def('discoBall',{draw:kinds(discoLine)});
-  def('waveShot',{raw:q=>{const z=q.z,w=z.width||80;if(q.paintFx?.(q.ctx,'art403',0,0,w*2,q.t.active,{height:w,left:z.left,reduced:q.reduced,angle:z.angle}))return true;return travelingWave(q);}});
-  def('chaosConcert',{draw:kinds(q=>{const f=lineFrame(q);if(!q.paintFx?.(q.ctx,'art403',f.len/2,0,f.len,q.t.active,{height:f.w,left:q.z.left,reduced:q.reduced}))waveLine(q,f);})});
   def('needleFlight',{raw:q=>{
     const {ctx,z,ink,paintArt}=q,w=z.width||44;
     ctx.rotate(z.angle||0);
@@ -1911,6 +1905,12 @@
       sword(ctx,-bladeLength,0,Math.PI/2,bladeLength,ink(.95));
     return true;
   }});
+  def('markShot',{draw:kinds(function(q,f){needleLine(q,f,true);})});
+  def('turret',{draw:kinds(turretLine)});
+  def('laserPointer',{draw:kinds(laserLine)});
+  def('discoBall',{draw:kinds(discoLine)});
+  def('waveShot',{raw:q=>{const z=q.z,w=z.width||80;if(q.paintFx?.(q.ctx,'art403',0,0,w*2,q.t.active,{height:w,left:z.left,reduced:q.reduced,angle:z.angle}))return true;return travelingWave(q);}});
+  def('chaosConcert',{draw:kinds(q=>{const f=lineFrame(q);if(!q.paintFx?.(q.ctx,'art403',f.len/2,0,f.len,q.t.active,{height:f.w,left:q.z.left,reduced:q.reduced}))waveLine(q,f);})});
   def('dashFlame',{tint:ORANGE,draw:kinds(dashFlameLine)});
   def('spaceSlash',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,true);})});
   def('voidSlash',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,false);})});
@@ -2094,6 +2094,13 @@
   def('swordLine',{draw:kinds(plantedSwords)});
   def('spinBoomerang',{draw:kinds(boomerangLine)});
   def('glassShard',{draw:kinds(shardLine)});
+  def('veilShard',{raw:q=>{
+    const {ctx,z,ink}=q,w=z.width||60;
+    ctx.rotate(z.angle||0);
+    line(ctx,0,-w/2,0,w/2,ink(.65),3);
+    q.paintArt?.(ctx,'glassShot',0,0,w,Math.PI/2,1);
+    return true;
+  }});
   def('rearGuard',{draw:kinds(function(q,f){thrustLine(q,f,false);})});
   def('lightTrail',{tint:GOLD,draw:kinds(glowLine)});
   def('dashPathEcho',{tint:'165,200,255',draw:kinds(function(q,f){slashArcLine(q,f,false);})});
@@ -2127,13 +2134,6 @@
     const key=q.z.tag==='parryPayback'?'art415':'art381';
     if(!q.paintFx?.(q.ctx,key,0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced})){instantDisc(q);boomArt('deflectImpact')(q);}
   })});
-  def('veilShard',{raw:q=>{
-    const {ctx,z,ink}=q,w=z.width||60;
-    ctx.rotate(z.angle||0);
-    line(ctx,0,-w/2,0,w/2,ink(.65),3);
-    q.paintArt?.(ctx,'glassShot',0,0,w,Math.PI/2,1);
-    return true;
-  }});
   def('turretDrop reboundSlam quakeLine doubleTremor slamLaunch followingAftershock',{draw:circleOnly(q=>{
     const key=q.z.look==='quakeLine'||q.z.look==='followingAftershock'?'art386':null;
     if(!key||!q.paintFx?.(q.ctx,key,0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))boomArt('gatekeeperSlam')(q);

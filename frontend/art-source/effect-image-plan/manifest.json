@@ -38308,7 +38308,7 @@
     ],
     "prompt": "prompts/457-trinity-blades.txt",
     "reference": "references/457-trinity-blades.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -38368,7 +38368,7 @@
     ],
     "prompt": "prompts/458-constellation-link.txt",
     "reference": "references/458-constellation-link.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -38428,7 +38428,7 @@
     ],
     "prompt": "prompts/459-sonic-sword.txt",
     "reference": "references/459-sonic-sword.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -45042,6 +45042,164 @@
     "reference_pinned": true
   },
   {
+    "id": "648-emerald-shard-pickup",
+    "name": "에메랄드 결정 · 픽업 및 HUD 아이콘",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 160,
+    "sheet_size": [
+      48,
+      16
+    ],
+    "source_request_size": [
+      1536,
+      512
+    ],
+    "sources": [
+      "frontend/src/MetaTreeModal.js (PixelShardIcon)"
+    ],
+    "art_references": [
+      "shard.png",
+      "xp-gem.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "shard.png",
+        "label": "세로로 긴 채집 결정 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "각진 절삭면과 좌상단 광원",
+        "role": "style"
+      }
+    ],
+    "reference_context": "전투 바닥에서 줍는 에메랄드 결정과 로비·전투 HUD 재화가 같은 실루엣을 공유합니다.",
+    "reason": "영구 스킬트리 재화 에메랄드 결정 픽업 및 로비/전투 HUD 표시용",
+    "frames_description": [
+      "짙은 녹색 외곽과 밝은 좌상단 절삭면을 가진 기본 결정",
+      "같은 위치에서 좌상단 하이라이트 1~2픽셀 반짝임",
+      "같은 외곽 안쪽의 코어 발광"
+    ],
+    "prompt": "prompts/648-emerald-shard-pickup.txt",
+    "reference": "references/648-emerald-shard-pickup.png",
+    "status": "미제작"
+  },
+  {
+    "id": "649-meta-tree-node-frames",
+    "name": "스킬트리 노드 프레임 · 9-slice 파츠",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "sources": [
+      "frontend/src/meta-tree.css (.meta-node-card)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/289-augment-hud-wild-card-spell.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/289-augment-hud-wild-card-spell.png",
+        "label": "카드 가장자리의 픽셀 베벨",
+        "role": "style"
+      }
+    ],
+    "reference_context": "현재 노드 카드의 모서리와 기본·활성 색을 기준으로, 가로와 세로가 늘어나도 패턴이 끊기지 않는 9-slice 프레임을 만듭니다.",
+    "reason": "영구 스킬트리 A/B 노드 카드 및 활성 발광 픽셀 컨테이너",
+    "frames_description": [
+      "기본 카드: 한 픽셀 깎인 모서리와 어두운 청록 베벨",
+      "활성 카드: 같은 외곽과 에메랄드 베벨, 모서리에만 작은 광점"
+    ],
+    "prompt": "prompts/649-meta-tree-node-frames.txt",
+    "reference": "references/649-meta-tree-node-frames.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "650-meta-tree-branch-emblems",
+    "name": "스킬트리 브랜치 엠블럼 3종",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      16
+    ],
+    "source_request_size": [
+      1536,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_BRANCHES)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png",
+      "augments/258-augment-hud-dice-sword.png",
+      "augments/289-augment-hud-wild-card-spell.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/twin-blade.png",
+        "label": "검술 · 교차 검의 대각선",
+        "role": "style"
+      },
+      {
+        "path": "augments/258-augment-hud-dice-sword.png",
+        "label": "기동 · 민트 주사위의 각면",
+        "role": "style"
+      },
+      {
+        "path": "augments/289-augment-hud-wild-card-spell.png",
+        "label": "운명 · 닫힌 표지와 보라 문양",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검술과 도전·기동과 변칙·운명과 탐색의 로비 헤더 엠블럼입니다. 금빛·민트·보라 색상은 실제 헤더 팔레트를 따릅니다.",
+    "reason": "검술 기초·전술 편의·비전 해금 브랜치 헤더 픽셀 아이콘",
+    "frames_description": [
+      "검술과 도전: 청동·금색 교차 검",
+      "기동과 변칙: 민트색 주사위에 한 방향을 향하는 짧은 바늘",
+      "운명과 탐색: 보라색 봉인 고서와 작은 금속 잠금장식"
+    ],
+    "prompt": "prompts/650-meta-tree-branch-emblems.txt",
+    "reference": "references/650-meta-tree-branch-emblems.png",
+    "status": "미제작"
+  },
+  {
     "id": "651-ice-break-contact",
     "name": "빙판 깨기 · 주검이 닿는 얼음 표면",
     "asset_type": "effect",
@@ -46692,5 +46850,121 @@
     "reference": "references/678-blink-lightning-real-track.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "651-boss-seal-essence-icons",
+    "name": "보스 인장 · 초월 정수 아이콘",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      16
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "sources": [
+      "frontend/src/MetaTreeModal.js (PixelSealIcon, PixelEssenceIcon)",
+      "frontend/src/metaTree.js (DIFFICULTY_DROPS)"
+    ],
+    "art_references": [
+      "variants/329-variant-icon-rift.png",
+      "variants/324-variant-icon-fire.png",
+      "augment-gem.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "variants/329-variant-icon-rift.png",
+        "label": "인장 · 계단형 청록 외곽",
+        "role": "style"
+      },
+      {
+        "path": "variants/324-variant-icon-fire.png",
+        "label": "정수 · 치솟는 불꽃의 실루엣",
+        "role": "style"
+      },
+      {
+        "path": "augment-gem.png",
+        "label": "정수 · 결정 코어 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "보스 인장은 단단하고 넓은 청록색 팔각 실루엣, 초월 정수는 길고 끝이 뾰족한 보라색 불꽃으로 구분합니다.",
+    "reason": "3재화 중 보스 인장(seals)과 초월 정수(essences) 픽업 및 HUD 아이콘",
+    "frames_description": [
+      "보스 인장: 낮고 넓은 청록 팔각 금속과 가운데 찍힌 각인",
+      "초월 정수: 세로로 뻗은 보라 불꽃 속 밝은 결정 코어"
+    ],
+    "prompt": "prompts/651-boss-seal-essence-icons.txt",
+    "reference": "references/651-boss-seal-essence-icons.png",
+    "status": "미제작"
+  },
+  {
+    "id": "652-meta-contracts-skin-icons",
+    "name": "계약판 · 검성 스킨 아이콘",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      16
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "sources": [
+      "frontend/src/MetaTreeModal.js (계약판·스킨)",
+      "frontend/src/metaTree.js (META_CONTRACTS, META_SKINS)"
+    ],
+    "art_references": [
+      "augments/284-augment-hud-scratch-ticket.png",
+      "weapons/307-swordsaint-sword.png",
+      "swordsaint.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/284-augment-hud-scratch-ticket.png",
+        "label": "계약판 · 접힌 양피지와 어두운 모서리",
+        "role": "style"
+      },
+      {
+        "path": "weapons/307-swordsaint-sword.png",
+        "label": "스킨 · 실제 종루의 검성 검",
+        "role": "style"
+      },
+      {
+        "path": "swordsaint.png",
+        "label": "스킨 · 원래 소유자와 금속 재질",
+        "role": "target"
+      }
+    ],
+    "reference_context": "고난도 계약판 탭과 종루의 검성 검 스킨에 쓰는 서로 다른 두 아이콘입니다.",
+    "reason": "로비 계약판 탭 및 종루의 검성 검 시범 스킨 아이콘",
+    "frames_description": [
+      "계약판: 따뜻한 양피지와 가장자리를 물린 붉은 밀랍 인장",
+      "검성 스킨: 실제 종루의 검성 검을 청백색 날과 금빛 가드로 축소"
+    ],
+    "prompt": "prompts/652-meta-contracts-skin-icons.txt",
+    "reference": "references/652-meta-contracts-skin-icons.png",
+    "status": "미제작"
   }
 ]

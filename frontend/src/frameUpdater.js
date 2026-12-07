@@ -374,6 +374,15 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       gainXp(me,award.xp,now);
     }
   }
+  if(map.pendingShardAwards&&map.pendingShardAwards.length){
+    for(const award of map.pendingShardAwards.splice(0)){
+      const parts=[];
+      if(award.shards>0)parts.push(award.jackpot?`JACKPOT ×2 +${award.shards}`:`+${award.shards} 결정`);
+      if(award.seals>0)parts.push(`+${award.seals} 인장`);
+      if(award.essences>0)parts.push(`+${award.essences} 정수`);
+      if(parts.length)addEffect('pickup',{x:award.x??me.pos.x,y:award.y??me.pos.y},parts.join(' '));
+    }
+  }
   const magnet=!!mod.magnet,harvest=!!mod.harvest;
   const frameMove=Math.hypot(me.pos.x-previousPosition.x,me.pos.y-previousPosition.y);
   const playerSpeed=Math.max(Math.hypot(me.speed.x,me.speed.y)*30,dt>0?frameMove/dt:0);
@@ -385,14 +394,18 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(reach>bladeReach)bladeReach=reach;
     }
   }
-  const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove,bladeReach+14);
+  const metaMagnet=mod.own?0:0;
+  const metaExtra=require('./metaTree').compileMeta(require('./metaStore').getMetaState(),!me.tutorialRun);
+  const magnetBonus=metaExtra&&metaExtra.enabled?metaExtra.magnetRadius||0:0;
+  const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove+magnetBonus,bladeReach+14);
   // Kill-drop pull range ramps from 0 to 3x the previous base over 3s; 경험의 향기 triples it further.
   const firstTutorialPickup=me.tutorialPhase&&!me.tutorialFinished&&!me.tutorialFirstPickup;
-  const orbPull=firstTutorialPickup?0:(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1);
+  const orbPull=firstTutorialPickup?0:(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1)+magnetBonus;
   const takeOrb=orb=>{
     if(map.pendingOrbs?.has(orb.id))return;
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
     else if(orb.kind==='augment')addEffect('pickup',{x:orb.x,y:orb.y},'보스 증강');
+    else if(orb.kind==='shard'||orb.kind==='seal'||orb.kind==='essence'){/* currency feedback arrives from currencies:earn */}
     else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
     else{
       if(firstTutorialPickup&&orb.xp>0)me.tutorialFirstPickup=true;
