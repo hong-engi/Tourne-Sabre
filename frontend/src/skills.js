@@ -701,6 +701,7 @@ function activateSkill(player,code,now,passiveReverse=false) {
   castClassic(player,id,now,at,lastCharge,passiveReverse);
   s.castAt[id]=now;
   s.until[id]=now+durationOf(player,id,now);
+  if (id==='accel'&&mod.own.comboAccelTwin) s.until.twinBlade=Math.max(s.until.twinBlade||0,now)+((s.until.twinBlade||0)>now?V.comboAccelTwin.extendMs:V.comboAccelTwin.twinDurationMs);
   if (id==='accel'&&mod.own.mainspring) {
     s.springActive=s.springStacks||0;s.springStacks=0;s.springTurn=s.turnAcc||0;
     s.until.accel+=s.springActive*V.mainspring.extendMs;
@@ -1175,6 +1176,8 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   if (heal&&mod.own.healDurationExtend) buffSpin+=V.healDurationExtend.spin;
   if (mod.own.iaidoQuickDraw&&!iaidoOn&&now<(s.iaidoAfterSpeedUntil||0)) buffMove+=V.iaidoQuickDraw.speed;
   if (mod.own.exhaustSiphonSpeed&&now<(s.exhaustSiphonUntil||0)) {buffMove+=V.exhaustSiphonSpeed.speed;buffSpin+=V.exhaustSiphonSpeed.spin;}
+  if (whirl&&mod.own.reverseMomentum) s.reverseMomentumUntil=Math.max(s.reverseMomentumUntil||0,now+V.reverseMomentum.speedMs);
+  if (mod.own.reverseMomentum&&now<(s.reverseMomentumUntil||0)) buffMove+=V.reverseMomentum.speed;
   const speed=player.speed?Math.hypot(player.speed.x,player.speed.y)*30:0;
   // Top charges in 1s at rest and drains over 5s while moving.
   const topStill=speed<V.top.stillSpeed;
@@ -1228,7 +1231,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   const passageLength=s.book?.wallPassageUntil>now?V.wallPassage.length:0;
   // 칼날 전환: augment length growth is gone (it became damage in modifiers()).
   const edgeOnly=mod.own.bladeEdgeConvert;
-  const additiveLength=1+mod.lengthFlat+runnerBonus+bloodiedLength+passageLength+(ignite&&mod.own.igniteLongFlame?V.igniteLongFlame.length:0)+(heal&&mod.own.healVitalEdge?V.healVitalEdge.length:0)+(bloodFuel&&mod.own.bloodFuelBleedEdge?V.bloodFuelBleedEdge.length:0);
+  const additiveLength=1+mod.lengthFlat+runnerBonus+bloodiedLength+passageLength+(ignite&&mod.own.igniteLongFlame?V.igniteLongFlame.length:0)+(heal&&mod.own.healVitalEdge?V.healVitalEdge.length:0)+(bloodFuel&&mod.own.bloodFuelBleedEdge?V.bloodFuelBleedEdge.length:0)+(giant&&mod.own.giantProjectileCleave?V.giantProjectileCleave.length:0)+(fast&&mod.own.accelCentrifugalReach?V.accelCentrifugalReach.length:0);
   let length=edgeOnly?book.length*Math.min(1,aug.length):additiveLength*mod.lengthScale*book.length*aug.length;
   const primed=mod.firstBeat&&(now>=(s.firstBeatReadyAt||0)||now<(s.firstBeatUntil||0));
   if (primed&&!edgeOnly) length*=mod.own.holdBreath?V.holdBreath.length:V.firstBeat.length;
@@ -1321,7 +1324,12 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
   const specialTwin=twin&&!mod.own.twinBladeMerge&&!mod.own.xR01&&!!(mod.own.houndTwinBlade||mod.own.shadowTwinBlade);
-  if (twin && !mod.own.xR01 && !mod.own.twinBladeMerge && !specialTwin) around.push({blade:'twin',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:twinPower});
+  if (twin && !mod.own.xR01 && !mod.own.twinBladeMerge && !specialTwin) {
+    const tl=mod.own.twinLongEdge?1+V.twinLongEdge.extraLength:1,twScale=mod.own.twinLongEdge?1+V.twinLongEdge.extraLength*0.5:1;
+    const th=player.sw_h*tl,tw=player.sw_w*twScale;
+    around.push({blade:'twin',sw_r:tl>1?bladeOrbit(th):player.sw_r,sw_w:tw,sw_h:th,power:twinPower});
+  }
+  if (whirl&&mod.own.reverseDualEdge) around.push({blade:'revMirror',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:V.reverseDualEdge.mirrorPower});
   const twinRev=twin&&!!mod.own.xR01&&!mod.own.twinBladeMerge;
   const own=mod.own,free=satelliteSwords(player,mod,s,now,dt,around,twinRev);
   if (mod.doubleEdge) around.push({blade:'back',sw_r:player.sw_r+player.sw_h*V.doubleEdge.orbit,sw_w:player.sw_w*(mod.own.triBladeFormation?1:V.doubleEdge.size),sw_h:player.sw_h*(mod.own.triBladeFormation?1:V.doubleEdge.size),power:V.doubleEdge.power});

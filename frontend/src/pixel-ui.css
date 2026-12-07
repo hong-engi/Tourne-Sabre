@@ -543,8 +543,11 @@ h1 em { font-style: normal; }
 @property --entry-hover { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 .join-form .arena-entry-button, .join-form .arena-entry-button:hover:enabled {
   --entry-lo: #d0e8af; --entry-mid: #d0e8af; --entry-top: #d0e8af; --entry-lo-h: #e0f3c7; --entry-mid-h: #e0f3c7; --entry-top-h: #e0f3c7; --entry-frame: #8fb36d; --entry-frame-h: #d0e8af; --entry-ink: #1b3224; --entry-shade: #3d6a2a88;
-  --frame: color-mix(in srgb, var(--entry-frame), var(--entry-frame-h) var(--entry-hover, 0%)); --lo: var(--entry-shade);
-  background: linear-gradient(to top, color-mix(in srgb, var(--entry-lo), var(--entry-lo-h) var(--entry-hover, 0%)) 0 28%, color-mix(in srgb, var(--entry-mid), var(--entry-mid-h) var(--entry-hover, 0%)) 28% 60%, color-mix(in srgb, var(--entry-top), var(--entry-top-h) var(--entry-hover, 0%)) 60%);
+  /* 그라데이션 안의 var() 대체값에 0%를 넣으면 압축 과정에서 단위가 빠진다. */
+  --entry-hover: 0%;
+  --frame: color-mix(in srgb, var(--entry-frame), var(--entry-frame-h) var(--entry-hover)); --lo: var(--entry-shade);
+  background-color: var(--entry-mid);
+  background-image: linear-gradient(to top, color-mix(in srgb, var(--entry-lo), var(--entry-lo-h) var(--entry-hover)) 0 28%, color-mix(in srgb, var(--entry-mid), var(--entry-mid-h) var(--entry-hover)) 28% 60%, color-mix(in srgb, var(--entry-top), var(--entry-top-h) var(--entry-hover)) 60%);
   color: var(--entry-ink);
   transition: --entry-lo .5s ease, --entry-mid .5s ease, --entry-top .5s ease, --entry-lo-h .5s ease, --entry-mid-h .5s ease, --entry-top-h .5s ease, --entry-frame .5s ease, --entry-frame-h .5s ease, --entry-ink .5s ease, --entry-shade .5s ease, --entry-hover .15s ease, text-shadow .5s ease, transform .15s;
 }

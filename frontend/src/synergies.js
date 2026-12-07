@@ -597,7 +597,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   summoner: [
-    'decoyIronStuffing',
+    'decoyIronStuffing', 'decoyRecycle', 'decoyThorns', 'decoyBackstab', 'decoyWideTaunt',
     'turretTwin', 'turretCommand', 'mirror', 'mirrorDash', 'orb',
     'orbPrism', 'orbVolley', 'summonBoost', 'lifeLink', 
     'mirrorWorld', 'cloneMastery', 'allyConvert', 'anomalyTamer', 'miniBossFriend',
@@ -613,7 +613,7 @@ const SYNERGY_TAGS = {
 
   spinManiac: [
     'sawRapidTeeth', 'veilSwiftOrbit',
-    'giantSwing', 'twinSwiftStep', 'ghostPhaseSpin', 'bloodFuelRush', 'healDurationExtend', 'exhaustSiphonSpeed',
+    'giantSwing', 'twinSwiftStep', 'ghostPhaseSpin', 'bloodFuelRush', 'healDurationExtend', 'exhaustSiphonSpeed', 'accelShieldSpin', 'veilHitRefund', 'comboReverseNeedle', 'accelOverheat', 'accelCentrifugalReach', 'comboAccelTwin', 'igniteFlameWave',
     'lightWrist', 'overloadSpin', 'spin', 'top', 
     'bloodlust', 'tempest', 'comboRhythm',
     'quickStart', 'recoilSpin', 'fanAfterimage', 'gearShift',
@@ -630,7 +630,7 @@ const SYNERGY_TAGS = {
 
   speedDemon: [
     'veilSwiftOrbit',
-    'twinSwiftStep', 'igniteQuickSpark', 'ghostPhaseSpin', 'bloodFuelRush', 'iaidoQuickDraw', 'ghostBreath', 'decoySwiftEscape', 'exhaustSiphonSpeed',
+    'twinSwiftStep', 'igniteQuickSpark', 'ghostPhaseSpin', 'bloodFuelRush', 'iaidoQuickDraw', 'ghostBreath', 'decoySwiftEscape', 'exhaustSiphonSpeed', 'reverseMomentum', 'accelCritSpin', 'ghostCritAmbush',
     'lightWrist', 'fleet', 'momentum', 'pursuit', 'pursuitDash',
     'nearMiss', 
     'sharpTurn', 'centrifugal', 'rubberBlade', 
@@ -645,7 +645,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   titan: [
-    'wallFortify', 'veilLongBlade', 'igniteLongFlame', 'turretWideBlade', 'healVitalEdge', 'giantCrushSlow', 'bloodFuelBleedEdge',
+    'wallFortify', 'veilLongBlade', 'igniteLongFlame', 'turretWideBlade', 'healVitalEdge', 'giantCrushSlow', 'bloodFuelBleedEdge', 'giantProjectileCleave', 'giantCritWave', 'giantVitality', 'accelCentrifugalReach',
     'giantSwing',
     'bloodiedBlade', 'cyclone', 'length', 'duration',
     'runner', 'knockback', 'firstBeat', 'colossus',
@@ -676,7 +676,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   pyromancer: [
-    'igniteAshGuard',
+    'igniteAshGuard', 'igniteCinderRefund', 'accelOverheat', 'crossSearingX', 'igniteScorchCrit', 'igniteFlameWave', 'igniteStackingBurn', 'igniteCauterize',
     'igniteLongFlame',
     'igniteQuickSpark',
     'wildfire', 'frictionHeat', 'soulFlame', 'emberSpread', 'stackBlast',
@@ -688,7 +688,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   chronomancer: [
-    'iaidoSheathGuard', 'wallShelter',
+    'iaidoSheathGuard', 'wallShelter', 'crossBloodSip', 'decoyRecycle', 'reverseMomentum', 'needleCritVolley', 'twinCritSync', 'igniteCinderRefund', 'ghostReapCd', 'bloodFuelSiphonCd', 'healKillRefund', 'exhaustShatterCd', 'veilHitRefund',
     'haste', 'chrono', 'perpetual', 'manaLoop',
     'doubleCast', 'warLord', 'sweepAll', 
     'skillEcho', 'singleFocus', 'levelReset', 'timeStop',
@@ -701,7 +701,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   dominator: [
-    'needleFrostTip', 'crossWideCut', 'giantCrushSlow',
+    'needleFrostTip', 'crossWideCut', 'giantCrushSlow', 'healCleansingPulse', 'twinLongEdge', 'exhaustWideWave', 'exhaustDullShots', 'ghostChillPass', 'decoyBackstab', 'decoyWideTaunt', 'exhaustShatterCd', 'veilChillRim', 'comboThrustWall', 'crossGravitySnap', 'igniteStackingBurn',
     'exhaustFragile',
     'knockback', 'untouchable', 'critShock', 'smiteStun',
     'shardMail', 'centripetal',
@@ -727,7 +727,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   resolve: [
-    'veilThickLayer', 'ghostBreath', 'healInstantBurst', 'twinCrossGuard', 'ghostWispBarrier', 'parryRecovery', 'decoyIronStuffing', 'decoySwiftEscape', 'bloodFuelThickSkin', 'healCrisisBoost', 'veilMendFinish', 'iaidoSheathGuard', 'wallShelter', 'slamBastion', 'igniteAshGuard',
+    'veilThickLayer', 'ghostBreath', 'healInstantBurst', 'twinCrossGuard', 'ghostWispBarrier', 'parryRecovery', 'decoyIronStuffing', 'decoySwiftEscape', 'bloodFuelThickSkin', 'healCrisisBoost', 'veilMendFinish', 'iaidoSheathGuard', 'wallShelter', 'slamBastion', 'igniteAshGuard', 'turretWard', 'exhaustDullShots', 'parryWeakPoint', 'giantProjectileCleave', 'accelShieldSpin', 'decoyThorns', 'bloodFuelOverfill', 'veilChillRim', 'comboReverseParry',
     'ironOrbit', 'armor', 'riposte', 'spoils', 'thorns',
     'untouchable', 'orb', 'thornBastion', 'brink',
     'hardShell', 'windlessZone', 'guardSword',
@@ -748,7 +748,7 @@ const SYNERGY_TAGS = {
   ].join(' '),
 
   immortal: [
-    'healInstantBurst', 'healDurationExtend', 'parryRecovery', 'bloodFuelThickSkin', 'bloodFuelFreshStart', 'healCrisisBoost', 'veilMendFinish',
+    'healInstantBurst', 'healDurationExtend', 'parryRecovery', 'bloodFuelThickSkin', 'bloodFuelFreshStart', 'healCrisisBoost', 'veilMendFinish', 'crossBloodSip', 'decoyRecycle', 'bloodFuelOverfill', 'healKillRefund', 'exhaustDrainTouch', 'giantVitality', 'igniteCauterize',
     'vampire', 'breather', 'immortal', 'critHeal', 'brink',
     'vampLord', 'anchorBlast', 'elitePredator', 'bossLoot', 'preyMark',
     'healSiphon', 'overhealShield', 'quickAid', 'healReflect', 'anchorHook',
