@@ -97,7 +97,7 @@ const SPECS={
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
   'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil','saintDashReadyAt','pursuitReadyAt',
-  'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil'];
+  'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil','bodyActionAt','bodyWindupUntil'];
 const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
@@ -133,7 +133,7 @@ const SHROOM_PATCH={range:460,r:125,lastMs:7000,leadS:.8,scatterMin:40,scatterMa
 // Lingering ground marks per theme, so circling the same loop gets blocked over time.
 const GROUND={
   pendulumScar:{r:145,band:42,lastMs:4200,tick:3,slow:.55,cap:2},
-  clockScar:{r:245,band:38,gap:70*DEG,lastMs:4000,tick:3,cap:1},
+  clockScar:{band:38,gap:70*DEG,lastMs:4000,tick:3,cap:1},
   shellWall:{length:220,width:34,arm:450,lastMs:5500,tick:3,slow:.6,cap:2},
   magnetWall:{offset:175,length:260,width:32,lastMs:6000,tick:3,slow:.55,cap:2},
   bellBar:{length:360,width:64,beats:3,warnMs:800,hitMs:450,everyMs:1450,damage:10},
@@ -223,7 +223,7 @@ function reacted(A,e,now,inRange){
   if (e.reactAt==null) e.reactAt=now+A.random()*(A.reactSpread??REACT_SPREAD_MS);
   if (now<e.reactAt) return false;
   // A 방패 variant attacks only once its slow-turning head faces the player.
-  if (e.variant==='shield'&&e.headAligned===false) return false;
+  if ((e.variant==='shield'||e.secondVariant==='shield')&&e.headAligned===false) return false;
   if (A.attackSlotFull&&A.attackSlotFull(e)) return false;
   e.reactAt=null;A.takeAttackSlot&&A.takeAttackSlot(e);return true;
 }
@@ -310,7 +310,7 @@ const THEME_TUNING={
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
   lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
   pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
-  clockhand:{range:240,keep:150,windup:500,active:650,recover:1050,cooldown:1100,r:300,damage:14},
+  clockhand:{range:240,keep:150,windup:500,active:650,recover:1050,cooldown:1100,r:200,damage:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:300,thrustLength:600,thrustWidth:50,thrustMs:500,thrustDamage:24,thrustRecover:900,
     ringRange:340,ringWindup:850,ringFrom:60,ringTo:360,ringBand:28,ringGap:60*DEG,ringMs:400,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
   bellows:{range:440,keep:290,windup:600,recover:1000,cooldown:1100,spread:18*DEG,speed:290,r:20,lifeMs:1600,damage:11,
@@ -653,7 +653,7 @@ const AI={
           armAt:now+800,until:now+800+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:450,effect:'slow',force:G.slow,art:'gatekeeperCrack',groundTag:'magnetWall',fixedLength:true});
       }
     }
-    if (e.phase==='windup'&&now>=e.phaseUntil) phase(e,'recover',1100,now);
+    if (e.phase==='windup'&&now>=e.phaseUntil) {e.bodyActionAt=now;phase(e,'recover',1100,now);}
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+4500;}
     if (e.phase==='hunt') turnToward(e,c,1.4);
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<360) {
@@ -780,7 +780,7 @@ const AI={
         const a=e.launchAngle;
         target.slideVx=Math.cos(a)*680;target.slideVy=Math.sin(a)*680;
         target.slideUntil=now+750;target.slideDmg=dmg(A,e,18,now);target.hitIds=[];
-        target.slideAttack={sourceType:e.type,vfx:e.variant,variantPower:e.power};
+        target.slideAttack={sourceType:e.type,vfx:e.variant,secondVfx:e.secondVariant,variantPower:e.power};
         e.launchPillarId=null;phase(e,'recover',700,now);e.nextSpecial=now+4200;
         stop(e);return;
       }
@@ -1115,6 +1115,7 @@ const AI={
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=Math.max(e.nextAttack||0,now+500);}
     if (e.phase==='windup'&&now>=e.phaseUntil) {
       if (e.pattern===0) {
+        e.bodyActionAt=now;
         const p=e.slamPoint;A.addHazard(e,{kind:'circle',x:p.x,y:p.y,r:130,armAt:now,until:now+160,damage:dmg(A,e,22,now),art:'gatekeeperSlam'});
         for (const a of [0,Math.PI/2]) A.addHazard(e,{kind:'line',x:p.x-Math.cos(a)*240,y:p.y-Math.sin(a)*240,angle:a,length:480,width:38,armAt:now+150,until:now+350,damage:dmg(A,e,16,now),art:'gatekeeperCross'});
         e.vulnerableUntil=now+1600;phase(e,'recover',1600,now);
@@ -1380,7 +1381,7 @@ const AI={
           armAt:now+T.windup,until:now+T.windup+T.active,damage:dmg(A,e,T.damage,now),sweep:true,bladeArt:'clockhand'});
         const G=GROUND.clockScar,cut=now+T.windup+T.active;
         keepGround(A,e,'clockScar',G.cap,now);
-        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing,gapSize:G.gap,gapCount:2,showAt:now+T.windup,born:now+T.windup,
+        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:T.r,to:T.r,band:G.band,gapAngle:e.facing,gapSize:G.gap,gapCount:2,showAt:now+T.windup,born:now+T.windup,
           armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar',art:'clockScar'});
       }});
     e.wound=e.phase==='windup'||e.phase==='active';
@@ -1781,6 +1782,7 @@ const AI={
   forgeTurret(A,e,c){
     stop(e);
     if (c.now>=e.expireAt) {e.hp=0;e.silent=true;return;}
+    e.bodyWindupUntil=c.dist<520&&c.now<e.nextShot&&e.nextShot-c.now<=180?e.nextShot:0;
     if (c.now>=(e.nextShot||0)&&c.dist<520) {
       e.nextShot=c.now+1700;
       e.bodyActionAt=c.now-80;
@@ -2243,7 +2245,7 @@ function onDamage(A,e,amount,info,now){
 function onLethal(A,e,overkill,now){
   if (e.type==='skeleton'&&!e.reassembled&&e.phase!=='core') {
     e.fullHp=e.hpmax;e.coreContact=e.contact;
-    e.phase='core';e.phaseUntil=now+2200;e.invulnUntil=now+500;e.hp=e.hpmax=Math.max(1,Math.round(e.fullHp*.3));e.contact=0;A.cancelHazards(e.id);stop(e);
+    e.bodyActionAt=now;e.phase='core';e.phaseUntil=now+2200;e.invulnUntil=now+500;e.hp=e.hpmax=Math.max(1,Math.round(e.fullHp*.3));e.contact=0;A.cancelHazards(e.id);stop(e);
     return true;
   }
   if (e.type==='gatekeeper'&&e.phase==='core') {

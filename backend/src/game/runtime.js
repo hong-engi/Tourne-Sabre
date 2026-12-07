@@ -11,9 +11,27 @@ function setIo(io) {
   ioRef = io;
 }
 
-function createPveArena(id, difficulty = 'normal') {
+function publishBossDefeat(playerId, bossType) {
+  playLog.boss(playerId, Date.now(), bossType);
+  if (!ioRef) return;
+  for (const socket of ioRef.sockets.sockets.values()) {
+    if (String(socket.data?.pid) === String(playerId)) socket.emit('boss:defeated', bossType);
+  }
+}
+
+function createPveArena(id, difficulty = 'normal', meta = playerdb.get(id)?.meta) {
   const key = String(id);
-  const a = new EnemyArena(Math.random, { mode: 'pve', difficulty });
+  const a = new EnemyArena(Math.random, {
+    mode: 'pve',
+    difficulty,
+    bossPool: meta?.unlockedBossSets,
+    onBossDefeat: publishBossDefeat,
+    onBossStart: (pid, bossType) => playLog.bossStart(pid, bossType, Date.now()),
+    onVariantKill: (pid, variantId) => playLog.noteVariantKill(pid, variantId),
+    onFieldEventClear: (pid) => playLog.noteFieldEvent(pid),
+    grantFieldOffer: progression.grantFieldChoiceSync,
+    onGimmickBreak: (pid) => playLog.noteGimmickBreak(pid),
+  });
   pveArenas.set(key, a);
   return a;
 }
@@ -92,6 +110,7 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
     }
     const change = progression.damageSync(event.id, event.amount, now, event.brinkUntil);
     if (change && change.after && change.after.lastStandTriggeredAt) {
+      playLog.noteLastStand(event.id);
       const p = playerdb.get(event.id);
       if (p) targetArena.triggerLastStandKnockback(p, now);
     }

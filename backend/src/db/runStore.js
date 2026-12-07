@@ -39,6 +39,8 @@ const runSchema = new mongoose.Schema({
   spells: [String],
   startedAt: Date,
   endedAt: Date,
+  titleId: String,
+  badgeId: String,
   stats: mongoose.Schema.Types.Mixed,
 }, { collection: 'runs', versionKey: false });
 runSchema.index({ board: 1, score: -1 });
@@ -81,6 +83,8 @@ function fromSummary(s) {
     spells: Array.isArray(spells) ? spells.map(String) : [],
     startedAt: startedAt ? new Date(startedAt) : null,
     endedAt: endedAt ? new Date(endedAt) : new Date(),
+    titleId: s.titleId ? String(s.titleId) : undefined,
+    badgeId: s.badgeId ? String(s.badgeId) : undefined,
     stats,
   };
 }
@@ -98,6 +102,8 @@ function publicRow(r) {
     peakThreat: r.peakThreat,
     durationSec: r.durationSec,
     kills: r.kills,
+    titleId: r.titleId || undefined,
+    badgeId: r.badgeId || undefined,
     bosses: r.bosses || 0,
     died: !!r.died,
     endedAt: r.endedAt instanceof Date ? r.endedAt.toISOString() : r.endedAt,

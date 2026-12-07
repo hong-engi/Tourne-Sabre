@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import axios from 'axios';
 import {API_ORIGIN} from './apiConfig';
 import {readPersonalBestRun} from './personalBest';
+const {ACHIEVEMENT_TITLE_MAP} = require('./achievements');
 
 const BOARDS = [
   {id: 'easy', label: '쉬움', title: 'PvE 솔로 · 쉬움 모드'},
@@ -78,7 +79,14 @@ export default function Scoreboard({id, accountId, difficulty, lastRun}) {
           {entries.map((e, i) => <tr key={e.id || `${e.playerId}-${i}`} className={isMine(e) ? 'scoreboard-mine' : undefined}>
             <td className="scoreboard-rank">{i + 1}</td>
             <td title={e.visitedPvp ? `${e.name} (이전 혼합 모드 기록)` : e.name}>
-              <div className="scoreboard-player"><span>{e.name}</span>{isMine(e) && <strong className="scoreboard-you">나</strong>}</div>
+              <div className="scoreboard-player">
+                {e.titleId && ACHIEVEMENT_TITLE_MAP[e.titleId] && (
+                  <span style={{color: ACHIEVEMENT_TITLE_MAP[e.titleId].color, fontSize: '11px', marginRight: '4px'}}>
+                    [{ACHIEVEMENT_TITLE_MAP[e.titleId].name}]
+                  </span>
+                )}
+                <span>{e.name}</span>{isMine(e) && <strong className="scoreboard-you">나</strong>}
+              </div>
             </td>
             <td className="scoreboard-score">{Number(e.score || 0).toLocaleString()}</td>
             <td>{e.peakThreat}</td>

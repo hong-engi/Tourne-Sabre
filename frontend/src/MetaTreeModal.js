@@ -1,15 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import DescriptionText from './DescriptionText';
+import PixelNightSky from './PixelNightSky';
+import { PixelDisc, PixelLinks } from './PixelConstellation';
+import { UpgradeGems } from './SkillStars';
+import PixelCloseIcon from './PixelCloseIcon';
+import ContractBoard from './ContractBoard';
+import SkinCarousel from './SkinCarousel';
 import './meta-tree.css';
+import { formatAmount } from './almighty';
 const {
-  META_BRANCHES,
   META_NODES,
-  META_CONTRACTS,
-  META_SKINS,
-  totalSpentByCurrency,
+  NODE_MAP,
   nextCostOf,
   canUpgradeNode,
-  canBuySkin,
+  allNodesMaxed,
+  heartProgress,
 } = require('./metaTree');
 const {
   getWallet,
@@ -17,24 +22,135 @@ const {
   upgradeMetaNode,
   respecMetaTree,
   toggleMetaUnlock,
-  toggleContract,
-  buySkin,
-  equipSkin,
   subscribeMeta,
 } = require('./metaStore');
-const { hasAffordableUpgrade } = require('./metaTree');
 
-export function MetaTreeDockButton() {
-  const [open, setOpen] = useState(false);
-  const [canAfford, setCanAfford] = useState(() => hasAffordableUpgrade(getWallet(), getMetaState()));
-  useEffect(() => subscribeMeta(next => setCanAfford(hasAffordableUpgrade(next.wallet, next.metaState))), []);
+const NODE_POS = {
+  core_sword_heart: [500, 556],
+
+  // Left: 도전의 성운 (power, 16 nodes)
+  b1_hp: [419, 471],
+  unlock_diff_easy: [305, 530],
+  unlock_diff_hard: [420, 385],
+  b1_atk: [353, 389],
+  unlock_slot_skill4: [347, 313],
+  unlock_skills_tactical: [377, 233],
+  unlock_skill_upgrade_max: [315, 160],
+  unlock_skills_arcane: [239, 106],
+  unlock_start_skill_pick: [336, 98],
+  b1_length: [262, 343],
+  unlock_synergy_element: [221, 241],
+  unlock_boss_mid: [286, 470],
+  b1_boss_bounty: [159, 524],
+  unlock_boss_late: [159, 437],
+  b1_last_stand: [138, 329],
+  unlock_transcendent_power: [176, 178],
+
+  // Center: 변칙의 성운 (tempo, 14 nodes)
+  b2_speed: [520, 438],
+  b2_spin: [494, 334],
+  b2_haste: [555, 330],
+  b2_crit_chance: [435, 263],
+  b2_crit_dmg: [415, 176],
+  unlock_synergy_tactical: [501, 244],
+  unlock_transcendent_tempo: [486, 139],
+  unlock_slot_spell2: [597, 227],
+  unlock_spells_tactical: [583, 140],
+  unlock_variant_t1: [607, 360],
+  unlock_diff_superhard: [683, 252],
+  unlock_variant_t2: [640, 177],
+  unlock_diff_hell: [706, 148],
+  unlock_contracts: [643, 70],
+
+  // Right: 운명의 성운 (fortune, 12 nodes)
+  b3_magnet_jackpot: [624, 452],
+  unlock_variant_golden: [697, 381],
+  b3_xp_golden: [776, 294],
+  unlock_field_events: [847, 204],
+  unlock_synergy_fortune: [770, 425],
+  b3_synergy_focus: [819, 360],
+  unlock_synergy_chaos: [898, 297],
+  b3_lucky_reroll: [666, 528],
+  b3_ban_extra: [781, 530],
+  unlock_transcendent_fortune: [847, 462],
+  b3_fate_surge: [897, 507],
+  b3_double_pick: [813, 585],
+};
+
+const KEYSTONE_LABELS = {
+  unlock_diff_easy: '쉬움',
+  unlock_diff_hard: '하드',
+  unlock_diff_superhard: '슈퍼하드',
+  unlock_diff_hell: '지옥',
+  unlock_slot_skill4: '스킬 4칸',
+  unlock_skills_tactical: '전술 검술서',
+  unlock_skill_upgrade_max: '5강 해금',
+  unlock_skills_arcane: '비전 검술서',
+  unlock_start_skill_pick: '시작 검술',
+  unlock_synergy_element: '화염·제압',
+  unlock_transcendent_power: '거신·불굴 초월',
+  unlock_slot_spell2: '주문 2칸',
+  unlock_spells_tactical: '전술 주문서',
+  unlock_synergy_tactical: '공명·시간',
+  unlock_transcendent_tempo: '폭풍·관통 초월',
+  unlock_boss_mid: '성채·무대',
+  unlock_boss_late: '폭풍·철갑',
+  b1_last_stand: '최후의 보루',
+  unlock_contracts: '계약판',
+  unlock_field_events: '돌발 이벤트',
+  unlock_synergy_fortune: '도박·장난감',
+  unlock_synergy_chaos: '변칙·만화경',
+  unlock_transcendent_fortune: '스킬 초월',
+  b3_double_pick: '더블 찬스',
+};
+
+function nodeSizeClass(node) {
+  if (KEYSTONE_LABELS[node.id]) return 'size-lg';
+  if (node.category === 'mechanic' || node.category === 'unlock_variant' || node.category === 'unlock_augment' || node.category === 'crit') return 'size-md';
+  return 'size-sm';
+}
+
+function NodeGlyph({ category, size = 16 }) {
+  if (category === 'stat') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+        <rect x="6" y="2" width="2" height="10" fill="currentColor" />
+        <rect x="2" y="6" width="10" height="2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (category === 'crit') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+        <rect x="6" y="1" width="2" height="12" fill="currentColor" />
+        <rect x="1" y="6" width="12" height="2" fill="currentColor" />
+        <rect x="4" y="4" width="6" height="6" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (category === 'unlock_boss' || category === 'unlock_difficulty') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+        <rect x="3" y="2" width="8" height="7" fill="currentColor" />
+        <rect x="4" y="9" width="2" height="3" fill="currentColor" />
+        <rect x="8" y="9" width="2" height="3" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (category === 'unlock_skill' || category === 'unlock_augment' || category === 'unlock_variant') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+        <rect x="3" y="2" width="8" height="10" fill="currentColor" />
+        <rect x="5" y="4" width="4" height="2" fill="#070d12" />
+        <rect x="5" y="8" width="4" height="2" fill="#070d12" />
+      </svg>
+    );
+  }
   return (
-    <>
-      <button type="button" className="lobby-dock-button" onClick={() => setOpen(true)}>
-        <PixelShardIcon size={16} /><span>스킬트리</span>{canAfford && <span className="lobby-shard-badge">!</span>}
-      </button>
-      {open && <MetaTreeModal onClose={() => setOpen(false)} />}
-    </>
+    <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+      <rect x="6" y="1" width="2" height="12" fill="currentColor" />
+      <rect x="3" y="4" width="8" height="6" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -84,26 +200,193 @@ export function ShardCounter({ className = '', value }) {
   const w = typeof wallet === 'number' ? { shards: wallet, seals: 0, essences: 0 } : (wallet || { shards: 0, seals: 0, essences: 0 });
   return (
     <span className={`shard-counter ${className}`.trim()} title="에메랄드 결정 · 보스 인장 · 초월 정수">
-      <PixelShardIcon /><span>{(w.shards || 0).toLocaleString()}</span>
-      <PixelSealIcon /><span>{(w.seals || 0).toLocaleString()}</span>
-      <PixelEssenceIcon /><span>{(w.essences || 0).toLocaleString()}</span>
+      <PixelShardIcon /><span>{formatAmount(w.shards)}</span>
+      <PixelSealIcon /><span>{formatAmount(w.seals)}</span>
+      <PixelEssenceIcon /><span>{formatAmount(w.essences)}</span>
     </span>
   );
 }
 
-function CostLabel({ cost }) {
-  if (!cost) return <span>MAX</span>;
-  const parts = [];
-  if (cost.shards) parts.push(`${cost.shards} 결정`);
-  if (cost.seals) parts.push(`${cost.seals} 인장`);
-  if (cost.essences) parts.push(`${cost.essences} 정수`);
-  return <span>{parts.join(' · ')}</span>;
+let pendingOpenMetaTree = false;
+export function requestOpenMetaTree() {
+  pendingOpenMetaTree = true;
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('open-meta-tree'));
 }
 
-export default function MetaTreeModal({ onClose }) {
+function MetaViewDockButton({ view, icon, listen }) {
+  const [open, setOpen] = useState(() => {
+    if (!listen || !pendingOpenMetaTree) return false;
+    pendingOpenMetaTree = false;
+    return true;
+  });
+  useEffect(() => {
+    if (!listen) return undefined;
+    const onOpen = () => {
+      pendingOpenMetaTree = false;
+      setOpen(true);
+    };
+    window.addEventListener('open-meta-tree', onOpen);
+    return () => window.removeEventListener('open-meta-tree', onOpen);
+  }, [listen]);
+  return (
+    <>
+      <button type="button" className="lobby-dock-button" onClick={() => setOpen(true)}>
+        {icon}<span>{META_VIEW_LABELS[view]}</span>
+      </button>
+      {open && <MetaTreeModal view={view} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+export function MetaTreeDockButton() {
+  return <MetaViewDockButton view="tree" icon={<PixelShardIcon size={16} />} listen />;
+}
+
+export function MetaContractsDockButton() {
+  return <MetaViewDockButton view="contracts" icon={<PixelSealIcon size={16} />} />;
+}
+
+export function MetaSkinsDockButton() {
+  return <MetaViewDockButton view="skins" icon={<PixelEssenceIcon size={16} />} />;
+}
+
+function CostTag({ cost, wallet }) {
+  if (!cost) return <span className="meta-cost-tag is-max">MAX</span>;
+  const w = wallet || {};
+  const parts = [
+    ['shards', PixelShardIcon],
+    ['seals', PixelSealIcon],
+    ['essences', PixelEssenceIcon],
+  ].filter(p => cost[p[0]] > 0);
+  if (!parts.length) return null;
+  return (
+    <span className="meta-cost-tag">
+      {parts.map(p => {
+        const Icon = p[1];
+        return (
+          <span key={p[0]} className={`meta-cost-part${(w[p[0]] || 0) < cost[p[0]] ? ' is-short' : ''}`}>
+            <Icon size={12} />{cost[p[0]]}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+const DOUBLE_TAP_MS = 350;
+const HEART_ART = [
+  '........#........',
+  '........#........',
+  '........#........',
+  '.......###.......',
+  '....+..###..+....',
+  '.....+.#@#.+.....',
+  '......+@@@+......',
+  '...###@@@@@###...',
+  '#####@@@@@@@#####',
+  '...###@@@@@###...',
+  '......+@@@+......',
+  '.....+.#@#.+.....',
+  '....+..###..+....',
+  '.......###.......',
+  '........#........',
+  '........#........',
+  '........#........',
+];
+const HEART_PATHS = (() => {
+  const out = { '@': '', '#': '', '+': '' };
+  HEART_ART.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) if (out[row[x]] != null) out[row[x]] += `M${x} ${y}h1v1h-1z`;
+  });
+  return out;
+})();
+
+function PixelHeartStar({ size = 68 }) {
+  return (
+    <svg className="meta-heart-star" width={size} height={size} viewBox="0 0 17 17" aria-hidden="true" shapeRendering="crispEdges">
+      <g transform="translate(1 1)" className="meta-heart-shade">
+        <path d={HEART_PATHS['#']} /><path d={HEART_PATHS['@']} /><path d={HEART_PATHS['+']} />
+      </g>
+      <path d={HEART_PATHS['+']} className="meta-heart-spark" />
+      <path d={HEART_PATHS['#']} className="meta-heart-ray" />
+      <path d={HEART_PATHS['@']} className="meta-heart-core" />
+    </svg>
+  );
+}
+const RESET_ICON = 'M3 1h4v1H3zM8 1h1v1H8zM2 2h1v1H2zM7 2h2v1H7zM1 3h1v1H1zM6 3h3v1H6zM1 4h1v3H1zM9 6h1v1H9zM2 7h1v1H2zM8 7h1v1H8zM3 8h5v1H3z';
+
+function PixelResetIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shapeRendering="crispEdges">
+      <path d={RESET_ICON} transform="translate(1 1)" className="px-x-shade" />
+      <path d={RESET_ICON} fill="currentColor" />
+    </svg>
+  );
+}
+
+const NODE_SIZES = { 'size-sm': 36, 'size-md': 42, 'size-lg': 50 };
+const GUIDE_LINES = [
+  { x1: 500, y1: 590, x2: 265, y2: 0, color: '#223540', dash: [1, 2] },
+  { x1: 500, y1: 590, x2: 735, y2: 0, color: '#223540', dash: [1, 2] },
+];
+const GUIDE_RINGS = [
+  { cx: 500, cy: 590, r: 185, color: '#182a34', dash: [2, 2] },
+  { cx: 500, cy: 590, r: 325, color: '#15242d', dash: [2, 2] },
+  { cx: 500, cy: 590, r: 465, color: '#111d24', dash: [2, 2] },
+];
+
+const REVEAL_START = 450;
+const REVEAL_STEP = 170;
+const REVEAL_LINE_LEAD = 60;
+const NODE_REVEAL = (() => {
+  const memo = {};
+  const jitter = id => {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return h % 60;
+  };
+  const delayOf = id => {
+    if (memo[id] != null) return memo[id];
+    memo[id] = 0;
+    const reqs = (NODE_MAP[id] && NODE_MAP[id].requires) || [];
+    const base = reqs.reduce((m, rid) => Math.max(m, delayOf(rid)), REVEAL_START - REVEAL_STEP);
+    memo[id] = base + REVEAL_STEP + jitter(id);
+    return memo[id];
+  };
+  META_NODES.forEach(n => delayOf(n.id));
+  memo.core_sword_heart = 150;
+  return memo;
+})();
+const REVEAL_RINGS = GUIDE_RINGS.map((r, i) => Object.assign({ delay: i * 120, dur: 700 }, r));
+const REVEAL_GUIDE_LINES = GUIDE_LINES.map(l => Object.assign({ delay: 100, dur: 600 }, l));
+
+const META_VIEW_LABELS = { tree: '성흔', contracts: '계약판', skins: '스킨' };
+
+export default function MetaTreeModal({ onClose, view = 'tree' }) {
   const [wallet, setWallet] = useState(() => getWallet());
   const [metaState, setMetaState] = useState(() => getMetaState());
-  const [tab, setTab] = useState('tree');
+  const tab = view;
+  const [selectedId, setSelectedId] = useState(null);
+  const lastTapRef = useRef({ id: null, t: 0 });
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [actionPending, setActionPending] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const actionRef = useRef(false);
+
+  async function saveTreeAction(action, error) {
+    if (actionRef.current) return false;
+    actionRef.current = true;
+    setActionPending(true);
+    setActionError('');
+    try {
+      if (await action()) return true;
+      setActionError(error);
+      return false;
+    } finally {
+      actionRef.current = false;
+      setActionPending(false);
+    }
+  }
 
   useEffect(() => {
     return subscribeMeta(next => {
@@ -123,151 +406,202 @@ export default function MetaTreeModal({ onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const spent = totalSpentByCurrency(metaState.ranks);
   const contractsUnlocked = (metaState.ranks.unlock_contracts || 0) > 0;
-  let contractBonusPct = 0;
-  for (let i = 0; i < metaState.activeContracts.length; i++) {
-    const c = META_CONTRACTS.find(x => x.id === metaState.activeContracts[i]);
-    if (c) contractBonusPct += Math.round(c.bonusRewardPct * 100);
-  }
 
-  const renderNode = node => {
-    const rank = metaState.ranks[node.id] || 0;
-    const cost = nextCostOf(node.id, metaState.ranks);
-    const canBuy = canUpgradeNode(node.id, metaState, wallet);
-    const isActive = rank > 0 && (!node.toggleableInLobby || metaState.disabledUnlocks.indexOf(node.id) < 0);
-    const reqMissing = (node.requires || []).filter(rid => !(metaState.ranks[rid] > 0));
-
-    return (
-      <div key={node.id} className={`meta-node-card${isActive ? ' is-active' : rank === 0 && reqMissing.length ? ' is-inactive' : ''}`}>
-        <div>
-          <div className="meta-node-top">
-            <span className="meta-node-name">{node.name}</span>
-            <span className="meta-node-pips" aria-label={`랭크 ${rank}/${node.maxRank}`}>
-              {Array.from({ length: node.maxRank }).map((_, idx) => (
-                <span key={idx} className={`meta-pip${idx < rank ? ' filled' : ''}`} />
-              ))}
-            </span>
-          </div>
-          <p className="meta-node-desc"><DescriptionText text={node.description} /></p>
-        </div>
-        <div className="meta-node-foot">
-          {node.toggleableInLobby && rank > 0 && (
-            <button type="button" className="meta-px-btn" onClick={() => toggleMetaUnlock(node.id)}>
-              {isActive ? '사용 중' : '꺼짐'}
-            </button>
-          )}
-          <button type="button" className="meta-px-btn" disabled={!canBuy} onClick={() => upgradeMetaNode(node.id)}>
-            <CostLabel cost={cost} />
-          </button>
-        </div>
-      </div>
-    );
-  };
+  const heart = heartProgress(metaState);
+  const heartReady = allNodesMaxed(metaState);
+  const selNode = selectedId ? NODE_MAP[selectedId] : null;
+  const selPos = selNode ? NODE_POS[selNode.id] : null;
+  const selRank = selNode ? (metaState.ranks[selNode.id] || 0) : 0;
+  const selCost = selNode ? nextCostOf(selNode.id, metaState.ranks) : null;
+  const selMissingReqs = selNode ? (selNode.requires || []).filter(rid => !(metaState.ranks[rid] > 0)) : [];
+  const selActive = selNode ? (selRank > 0 && (!selNode.toggleableInLobby || metaState.disabledUnlocks.indexOf(selNode.id) < 0)) : false;
 
   return (
     <div className="meta-tree-backdrop" onClick={onClose}>
-      <section className="meta-tree-modal" role="dialog" aria-modal="true" aria-label="영구 성장" onClick={e => e.stopPropagation()}>
-        <header className="meta-tree-header">
-          <div>
-            <h2 className="meta-tree-title">영구 성장</h2>
-            <p className="meta-tree-sub">
-              투자: {spent.shards.toLocaleString()} 결정 · {spent.seals} 인장 · {spent.essences} 정수 (무료 초기화 시 스킨 유지)
-            </p>
-          </div>
-          <div className="meta-tree-actions">
-            <ShardCounter value={wallet} />
-            <button type="button" className="meta-px-btn" onClick={() => setTab('tree')}>스킬트리</button>
-            <button type="button" className="meta-px-btn" onClick={() => setTab('contracts')}>
-              계약판{contractsUnlocked ? '' : ' (잠김)'}
-            </button>
-            <button type="button" className="meta-px-btn" onClick={() => setTab('skins')}>스킨</button>
-            {tab === 'tree' && (
-              <button
-                type="button"
-                className="meta-px-btn meta-px-btn-respec"
-                disabled={!spent.shards && !spent.seals && !spent.essences}
-                onClick={() => respecMetaTree()}
-              >
-                무료 초기화
-              </button>
-            )}
-            <button type="button" className="meta-px-btn" onClick={onClose}>닫기</button>
-          </div>
-        </header>
-
+      <section className="meta-tree-modal" role="dialog" aria-modal="true" aria-label={META_VIEW_LABELS[tab]} onClick={e => e.stopPropagation()}>
+        <button type="button" className="meta-close-btn" onClick={onClose} aria-label="닫기" title="닫기">
+          <PixelCloseIcon />
+        </button>
         {tab === 'tree' && (
-          <div className="meta-tree-columns">
-            {META_BRANCHES.map(branch => {
-              const nodes = META_NODES.filter(n => n.branch === branch.id);
-              return (
-                <div key={branch.id} className="meta-branch-col">
-                  <h3 className="meta-branch-head" style={{ color: branch.color }}>
-                    <span>{branch.name}</span>
-                  </h3>
-                  <div className="meta-unlock-list">{nodes.map(renderNode)}</div>
+          <div className="meta-constellation-wrap">
+            <div className="meta-constellation-stage" onClick={() => setSelectedId(null)}>
+              <PixelNightSky />
+              <PixelLinks rings={REVEAL_RINGS} lines={REVEAL_GUIDE_LINES.concat(
+                ['b1_hp', 'unlock_diff_easy', 'b2_speed', 'b3_magnet_jackpot'].map(rootId => {
+                  const p = NODE_POS[rootId];
+                  return { x1: 500, y1: 560, x2: p[0], y2: p[1], color: '#2b4652', dash: [1, 2], delay: 0, dur: NODE_REVEAL[rootId] };
+                }),
+                META_NODES.flatMap(node => {
+                  const to = NODE_POS[node.id];
+                  if (!to || !node.requires) return [];
+                  return node.requires.map(reqId => {
+                    const from = NODE_POS[reqId];
+                    if (!from) return null;
+                    const fromNode = NODE_MAP[reqId];
+                    const crossBranch = fromNode && fromNode.branch !== node.branch;
+                    const fromOwned = (metaState.ranks[reqId] || 0) > 0;
+                    const toOwned = (metaState.ranks[node.id] || 0) > 0;
+                    const canBuy = canUpgradeNode(node.id, metaState, wallet);
+                    return {
+                      x1: from[0], y1: from[1], x2: to[0], y2: to[1],
+                      color: fromOwned && toOwned ? '#e6fff4' : canBuy ? '#facc15' : '#2f4a57',
+                      thick: fromOwned && (toOwned || canBuy),
+                      dash: crossBranch ? [2, 2] : undefined,
+                      alpha: crossBranch ? 0.55 : 1,
+                      delay: NODE_REVEAL[reqId] + REVEAL_LINE_LEAD,
+                      dur: Math.max(80, NODE_REVEAL[node.id] - NODE_REVEAL[reqId] - REVEAL_LINE_LEAD),
+                    };
+                  }).filter(Boolean);
+                })
+              )} />
+
+              <div className="meta-branch-header" style={{ left: '27.9%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center', color: '#f5c97a' }}>
+                <span className="meta-branch-header-title">I. 도전의 성운</span>
+              </div>
+              <div className="meta-branch-header" style={{ left: '56%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center', color: '#6ee7b7' }}>
+                <span className="meta-branch-header-title">II. 변칙의 성운</span>
+              </div>
+              <div className="meta-branch-header" style={{ left: `${NODE_POS.unlock_field_events[0] / 10}%`, top: `calc(${NODE_POS.unlock_field_events[1] / 6.2}% - 64px)`, transform: 'translateX(-50%)', alignItems: 'center', color: '#d8b4fe' }}>
+                <span className="meta-branch-header-title">III. 운명의 성운</span>
+              </div>
+
+              {META_NODES.map(node => {
+                const pos = NODE_POS[node.id];
+                if (!pos) return null;
+                const rank = metaState.ranks[node.id] || 0;
+                const isMax = rank >= node.maxRank;
+                const canBuy = canUpgradeNode(node.id, metaState, wallet);
+                const isRoot = !node.requires || node.requires.length === 0;
+                const stateClass = isMax ? 'is-max' : rank > 0 ? 'is-owned' : canBuy ? 'is-available' : isRoot ? 'is-root' : 'is-locked';
+                const isSelected = selNode && selNode.id === node.id;
+                const sizeClass = nodeSizeClass(node);
+                const isHeart = !!node.requiresAllMax;
+                const heartLevel = isHeart ? (rank > 0 ? 4 : Math.min(4, Math.floor((heart.have / Math.max(1, heart.total)) * 4))) : 0;
+                const heartClass = isHeart ? ` meta-heart heart-l${heartLevel}${heartReady && rank === 0 ? ' is-ready' : ''}${rank > 0 && metaState.disabledUnlocks.indexOf(node.id) >= 0 ? ' is-off' : ''}` : '';
+                return (
+                  <div
+                    key={node.id}
+                    className={`meta-node-anchor branch-${node.branch} ${stateClass}${isSelected ? ' is-selected' : ''}${heartClass}`}
+                    style={{ left: `${pos[0] / 10}%`, top: `${pos[1] / 6.2}%`, '--reveal-delay': `${NODE_REVEAL[node.id]}ms` }}
+                  >
+                    <button
+                      type="button"
+                      className={isHeart ? 'meta-node-btn meta-heart-btn' : `meta-node-btn ${sizeClass} ${stateClass}`}
+                      title={node.name}
+                      onClick={e => {
+                        e.stopPropagation();
+                        const now = Date.now();
+                        const last = lastTapRef.current;
+                        if (last.id === node.id && now - last.t < DOUBLE_TAP_MS) {
+                          lastTapRef.current = { id: null, t: 0 };
+                          setSelectedId(node.id);
+                          if (canUpgradeNode(node.id, metaState, wallet)) saveTreeAction(() => upgradeMetaNode(node.id), '성흔을 강화하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+                          return;
+                        }
+                        lastTapRef.current = { id: node.id, t: now };
+                        setSelectedId(node.id);
+                      }}
+                    >
+                      {isHeart ? <PixelHeartStar /> : (
+                        <>
+                          <PixelDisc size={NODE_SIZES[sizeClass]} />
+                          <NodeGlyph category={node.category} size={sizeClass === 'size-lg' ? 18 : 14} />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+
+              {selNode && selPos && (
+                <div
+                  className={`meta-node-popover ${selPos[1] < 240 ? 'is-below' : 'is-above'} ${selPos[0] < 220 ? 'align-left' : selPos[0] > 780 ? 'align-right' : 'align-center'}`}
+                  style={{ left: `${selPos[0] / 10}%`, top: `${selPos[1] / 6.2}%` }}
+                  onClick={e => e.stopPropagation()}
+                >
+                  <div className="meta-inspector-head">
+                    <span className="meta-inspector-title">
+                      <span className="meta-inspector-name">{selNode.name}</span>
+                      {selNode.maxRank > 1 && (
+                        <UpgradeGems className="meta-inspector-gems" filled={selRank} total={selNode.maxRank} />
+                      )}
+                    </span>
+                    <CostTag cost={selCost} wallet={wallet} />
+                  </div>
+                  {selNode.requiresAllMax && !heartReady && selRank === 0 ? (
+                    <>
+                      <p className="meta-inspector-desc">???</p>
+                      <span className="meta-heart-progress" role="img" aria-label={`${heart.have} / ${heart.total}`}>
+                        <span style={{ width: `${(heart.have / Math.max(1, heart.total)) * 100}%` }} />
+                      </span>
+                    </>
+                  ) : (
+                    <p className="meta-inspector-desc"><DescriptionText text={selNode.description} /></p>
+                  )}
+                  {selMissingReqs.length > 0 && (
+                    <p className="meta-inspector-req">
+                      선행 필요: {selMissingReqs.map(id => (NODE_MAP[id] ? NODE_MAP[id].name : id)).join(', ')}
+                    </p>
+                  )}
+                  {selNode.toggleableInLobby && selRank > 0 && (
+                    <div className="meta-inspector-actions">
+                      <button type="button" className="meta-px-btn" disabled={actionPending} onClick={() => saveTreeAction(() => toggleMetaUnlock(selNode.id), '성흔 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')}>
+                        {selActive ? '사용 중' : '꺼짐'}
+                      </button>
+                    </div>
+                  )}
                 </div>
-              );
-            })}
+              )}
+            </div>
           </div>
         )}
 
         {tab === 'contracts' && (
-          <div className="meta-branch-col">
-            {!contractsUnlocked ? (
-              <p className="meta-node-desc">기동과 변칙 브랜치의 &apos;고난도 계약판&apos; 노드를 해금하면 활성화됩니다.</p>
-            ) : (
-              <>
-                <p className="meta-node-desc" style={{ marginBottom: 10 }}>
-                  현재 적용 중인 재화 보상 배율: <strong>+{contractBonusPct}%</strong>
-                </p>
-                <div className="meta-unlock-list">
-                  {META_CONTRACTS.map(c => {
-                    const on = metaState.activeContracts.indexOf(c.id) >= 0;
-                    return (
-                      <div key={c.id} className={`meta-node-card${on ? ' is-active' : ''}`}>
-                        <div className="meta-node-top">
-                          <span className="meta-node-name">{c.name} (+{Math.round(c.bonusRewardPct * 100)}%)</span>
-                          <button type="button" className="meta-px-btn" onClick={() => toggleContract(c.id)}>
-                            {on ? '활성' : '끄기'}
-                          </button>
-                        </div>
-                        <p className="meta-node-desc">{c.description}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
+          <ContractBoard metaState={metaState} unlocked={contractsUnlocked} />
         )}
 
         {tab === 'skins' && (
-          <div className="meta-unlock-list">
-            {META_SKINS.map(skin => {
-              const owned = metaState.ownedSkins.indexOf(skin.id) >= 0;
-              const equipped = metaState.equippedSkin === skin.id;
-              const canBuy = canBuySkin(skin.id, metaState, wallet);
-              return (
-                <div key={skin.id} className={`meta-node-card${equipped ? ' is-active' : ''}`}>
-                  <div className="meta-node-top">
-                    <span className="meta-node-name">{skin.name}</span>
-                    {owned ? (
-                      <button type="button" className="meta-px-btn" onClick={() => equipSkin(skin.id)}>
-                        {equipped ? '장착 중 (해제)' : '장착'}
-                      </button>
-                    ) : (
-                      <button type="button" className="meta-px-btn" disabled={!canBuy} onClick={() => buySkin(skin.id)}>
-                        <CostLabel cost={skin.cost} />
-                      </button>
-                    )}
-                  </div>
-                  <p className="meta-node-desc">{skin.description} (해금 조건: {skin.condition.label})</p>
-                </div>
-              );
-            })}
-          </div>
+          <SkinCarousel metaState={metaState} wallet={wallet} />
         )}
+
+        <footer className="meta-bottom-bar">
+          <div className="meta-bottom-group">
+            <ShardCounter value={wallet} />
+          </div>
+          {actionError && <span className="meta-action-error" role="alert">{actionError}</span>}
+          {tab === 'tree' && (
+            <div className="meta-bottom-group meta-reset-wrap">
+              {confirmReset && (
+                <div className="meta-reset-confirm" role="alertdialog" aria-label="성흔 초기화 확인">
+                  <p>강화한 성흔을 모두 초기화할까요?</p>
+                  <div className="meta-reset-confirm-actions">
+                    <button
+                      type="button"
+                      className="meta-px-btn meta-px-btn-respec"
+                      disabled={actionPending}
+                      onClick={async () => {
+                        if (await saveTreeAction(respecMetaTree, '성흔을 초기화하지 못했습니다. 잠시 후 다시 시도해 주세요.')) setConfirmReset(false);
+                      }}
+                    >
+                      초기화
+                    </button>
+                    <button type="button" className="meta-px-btn" onClick={() => setConfirmReset(false)}>취소</button>
+                  </div>
+                </div>
+              )}
+              <button
+                type="button"
+                className="meta-px-btn meta-px-btn-respec meta-reset-btn"
+                aria-label="성흔 초기화"
+                title="성흔 초기화"
+                onClick={() => setConfirmReset(v => !v)}
+              >
+                <PixelResetIcon />
+              </button>
+            </div>
+          )}
+        </footer>
       </section>
     </div>
   );

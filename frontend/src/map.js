@@ -3,7 +3,7 @@ import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks} from './knockPrediction';
 const {modifiers,stats,hpCap,normalizeDifficulty,learnedSkills,setExtras,offerCount,META}=require('./gameRules');
-const {getMetaState,addCurrencies}=require('./metaStore');
+const {getMetaState,addCurrencies,recordBossDefeat}=require('./metaStore');
 const {bladeShotType}=require('./enemyWeaponGeometry');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
@@ -28,7 +28,7 @@ export function compactPlayerSync(player){
     sw_speed:r2(player.sw_speed),
     moveScale:r2(player.moveScale??1),
     combatState:cs,
-    augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused||player.tutorialConfirm),
+    augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused||player.tutorialConfirm||player.introPaused),
     tutorialPhase:player.tutorial&&!player.tutorialFinished?player.tutorialPhase:undefined,
     xp:player.xp,
     physicsAck:player.physicsAck,
@@ -59,6 +59,7 @@ function compactPlayerJoin(player){
     tutorialPhase:player.tutorial&&!player.tutorialFinished?player.tutorialPhase:undefined,
     tutorialFinished:!!player.tutorialFinished,
     tutorialDeaths:player.tutorialDeaths||0,
+    metaState:player.runMetaState,
   };
 }
 
@@ -124,7 +125,7 @@ class MapState {
     this.itemList=[];this.itemById=new Map();this.orbs=[];this.orbsAt=0;this.pendingOrbs=new Set();this.pendingOrbAwards=[];this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
     this.attackPending=false;this.nextSync=0;this.nextAttack=0;this.lastSyncAt=-Infinity;this.urgentSync=false;
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
-    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
+    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.fieldEvent=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.socket=null;this.activePlayer=null;this.clockOffset=0;
   }
   serverNow(){
@@ -132,7 +133,7 @@ class MapState {
   }
   reset(){
     this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.orbsAt=0;this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();
-    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
+    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.fieldEvent=null;this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.attackPending=false;
   }
   setActivePlayer(player){
@@ -181,6 +182,7 @@ class MapState {
       const sentAt=stamp===undefined?at:Math.min(at,stamp+this.enemyMotion.offset);
       this.hazards={list:payload.hazards||[],at:sentAt,stamp};
       this.bossRing=payload.bossRing||null;
+      this.fieldEvent=payload.fieldEvent||null;
     }
     this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],tamedVariants:payload.tamedVariants||[],at};
     // Keep the client-side position of orbs already being pulled toward the player.
@@ -206,11 +208,12 @@ class MapState {
     socket.on('items:init',rows=>this.applyItemList(rows));
     socket.on('items:patch',rows=>this.applyItemPatch(rows));
     socket.on('orb:award',award=>{if(award&&award.xp)this.pendingOrbAwards.push(award);});
+    socket.on('boss:defeated',bossType=>{
+      if(bossType) recordBossDefeat(bossType);
+    });
     socket.on('currencies:earn',ev=>{
       if (!ev) return;
       addCurrencies(ev);
-      this.pendingShardAwards=this.pendingShardAwards||[];
-      this.pendingShardAwards.push(ev);
     });
     socket.on('arena:state',data=>this.applyArenaState(data,performance.now()));
     socket.on('arena:me',row=>{
@@ -299,7 +302,7 @@ class MapState {
     player.skipped=row.skipped||0;
     player.lostAugments=row.lostAugments||[];
     player.devoured=row.devoured||[];player.goldenKills=row.goldenKills||0;
-    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills,meta:META.compileMeta(getMetaState(),!player.tutorial)});
+    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills,meta:META.compileMeta(player.runMetaState||getMetaState(),!player.tutorial&&!player.dps?.settings?.disableMeta)});
     if(row.difficulty!==undefined||row.hard!==undefined)player.difficulty=normalizeDifficulty(row.difficulty??row.hard);
     const nextHpmax=stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
@@ -322,12 +325,13 @@ class MapState {
     if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
   async addPlayer(player,dps,dpsDraft){
+    player.runMetaState=getMetaState();
     const payload=compactPlayerJoin(player);
     if(dps){
       payload.dps=dps;
       payload.dpsDraft=dpsDraft;
     }
-    const res=await this.emitWithAck('player:join',{...payload,metaState:getMetaState()});
+    const res=await this.emitWithAck('player:join',payload);
     if(!res||!res.ok)throw new Error((res&&res.error)||'Local game worker is not ready');
     if(Number.isFinite(res.serverTime))this.clockOffset=res.serverTime-Date.now();
     this.playerList=res.players||[];
@@ -376,13 +380,13 @@ class MapState {
   async banAugment(player,index){
     const res=await this.emitWithAck('augment:ban',{id:player.id,index});
     if (!res||!res.ok||!res.row) throw new Error((res&&res.error)||'증강을 제외하지 못했습니다.');
-    this.applyPlayerRecord(player,res.row);
+    this.applyRecord(player,res.row);
     return res.row;
   }
   async chooseSynergyFocus(player,synergyId){
     const res=await this.emitWithAck('augment:synergyFocus',{id:player.id,synergyId});
     if (!res||!res.ok||!res.row) throw new Error((res&&res.error)||'시너지 집중을 선택하지 못했습니다.');
-    this.applyPlayerRecord(player,res.row);
+    this.applyRecord(player,res.row);
     return res.row;
   }
   async rerollAugment(player,index){
@@ -413,6 +417,7 @@ class MapState {
   attackEnemies(player,onResult,now){
     if(!this.hasLiveSocket()||this.attackPending||now<this.nextAttack)return;
     const poses=(player.swordPoses||[]).splice(0),bursts=(player.skills?.bursts||[]).splice(0);
+    for(const burst of bursts)if(burst.kind==='slam')burst.vt=this.viewStamp(now);
     const payload={id:player.id,pos:{x:player.pos.x,y:player.pos.y},poses,bursts};
     this.attackPending=true;
     this.nextAttack=now+1000/30;

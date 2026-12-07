@@ -1,8 +1,11 @@
-// Lobby coin counter and the coin-shower reward effect (secret code).
+// Lobby coin counter and the reward-shower effect shared by every secret code.
 import React, {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {addCoins, getCoins, subscribeCoins} from './coins';
+import {PixelEssenceIcon, PixelSealIcon, PixelShardIcon} from './MetaTreeModal';
+import {formatAmount} from './almighty';
 import './coins.css';
+const {addCurrencies} = require('./metaStore');
 
 const SHOWER_EVENT = 'tourne-sabre-coin-shower';
 const COIN_COUNT = 160;
@@ -11,12 +14,36 @@ const FALL_SPREAD_MS = 1500;
 const HOLD_MS = 2700;
 const FADE_MS = 500;
 
-// Rains coins over the whole screen, then adds `amount` coins once they have piled up.
-export function playCoinShower(amount) {
-  window.dispatchEvent(new CustomEvent(SHOWER_EVENT, {detail: {amount}}));
+const REWARD_KEYS = ['coins', 'shards', 'seals', 'essences'];
+const REWARD_ICONS = {coins: CoinIcon, shards: PixelShardIcon, seals: PixelSealIcon, essences: PixelEssenceIcon};
+
+// Rains the reward's currency icons over the whole screen, then grants `reward` once they have piled up.
+// `icons` overrides which currency icons fall (an empty list shows only the label).
+export function playRewardShower(reward, label, icons) {
+  window.dispatchEvent(new CustomEvent(SHOWER_EVENT, {detail: {reward, label, icons}}));
 }
 
-function makeCoins() {
+export function playCoinShower(amount) {
+  playRewardShower({coins: amount}, `+${amount} 코인`);
+}
+
+function normalizeReward(reward) {
+  const out = {};
+  REWARD_KEYS.forEach(key => {
+    const n = Math.floor(Number(reward && reward[key])) || 0;
+    if (n > 0) out[key] = n;
+  });
+  return out;
+}
+
+function grantRewards(rewards) {
+  const total = {coins: 0, shards: 0, seals: 0, essences: 0};
+  rewards.forEach(reward => REWARD_KEYS.forEach(key => { total[key] += reward[key] || 0; }));
+  if (total.coins) addCoins(total.coins);
+  if (total.shards || total.seals || total.essences) addCurrencies({shards: total.shards, seals: total.seals, essences: total.essences});
+}
+
+function makeCoins(kinds) {
   const heights = new Array(COLUMNS).fill(0);
   const coins = [];
   for (let i = 0; i < COIN_COUNT; i++) {
@@ -30,6 +57,7 @@ function makeCoins() {
       duration: 520 + Math.round(Math.random() * 360),
       spin: Math.random() < .5 ? -1 : 1,
       tilt: Math.round(Math.random() * 50 - 25),
+      kind: kinds[i % kinds.length],
     });
   }
   return coins;
@@ -52,9 +80,9 @@ export function CoinCounter() {
     setCoins(getCoins());
     return unsubscribe;
   }, []);
-  return <div className="coin-counter" role="status" aria-label={`보유 코인 ${coins}개`}>
+  return <div className="coin-counter" role="status" aria-label={`보유 코인 ${formatAmount(coins)}개`}>
     <CoinIcon className="coin-counter-icon"/>
-    <span key={bump} className={bump ? 'coin-counter-value coin-counter-bump' : 'coin-counter-value'}>{coins}</span>
+    <span key={bump} className={bump ? 'coin-counter-value coin-counter-bump' : 'coin-counter-value'}>{formatAmount(coins)}</span>
   </div>;
 }
 
@@ -63,11 +91,14 @@ export function CoinShower() {
   const pending = useRef([]);
   useEffect(() => {
     const onShower = event => {
-      const amount = Math.floor(Number(event.detail && event.detail.amount)) || 0;
+      const detail = event.detail || {};
+      const reward = normalizeReward(detail.reward);
+      const kinds = Array.isArray(detail.icons) ? detail.icons.filter(key => REWARD_ICONS[key]) : REWARD_KEYS.filter(key => reward[key]);
+      if (!kinds.length && !detail.label) return;
       setShower(current => {
-        // A second code during a shower just adds its coins when this one ends.
-        if (current) { pending.current.push(amount); return current; }
-        return {key: Date.now(), amount, coins: makeCoins(), fading: false};
+        // A second code during a shower just grants its reward when this one ends.
+        if (current) { pending.current.push(reward); return current; }
+        return {key: Date.now(), reward, kind: kinds[0] || 'coins', label: detail.label || '', coins: kinds.length ? makeCoins(kinds) : [], fading: false};
       });
     };
     window.addEventListener(SHOWER_EVENT, onShower);
@@ -78,11 +109,11 @@ export function CoinShower() {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hold = reduced ? 600 : HOLD_MS;
     const fade = setTimeout(() => {
-      addCoins(shower.amount + pending.current.splice(0).reduce((sum, n) => sum + n, 0));
+      grantRewards([shower.reward].concat(pending.current.splice(0)));
       setShower(current => current && {...current, fading: true});
     }, hold);
     const done = setTimeout(() => {
-      if (pending.current.length) addCoins(pending.current.splice(0).reduce((sum, n) => sum + n, 0));
+      if (pending.current.length) grantRewards(pending.current.splice(0));
       setShower(null);
     }, hold + FADE_MS);
     return () => { clearTimeout(fade); clearTimeout(done); };
@@ -96,7 +127,7 @@ export function CoinShower() {
       '--spin': coin.spin,
       animationDelay: `${coin.delay}ms`,
       animationDuration: `${coin.duration}ms`,
-    }}><CoinIcon/></span>)}
-    <div className="coin-shower-label">+{shower.amount} 코인</div>
+    }}>{React.createElement(REWARD_ICONS[coin.kind])}</span>)}
+    {shower.label && <div className={`coin-shower-label coin-shower-label-${shower.kind}`}>{shower.label}</div>}
   </div>, document.body);
 }

@@ -244,19 +244,21 @@ function pickRandomAugment(p, tier, excludeSet) {
 
 function nextTierUp(tier, meta) {
   const order = ['silver', 'gold', 'prismatic', 'transcendent'];
-  const lockTrans = !!(meta && meta.enabled && meta.lockedTiers && meta.lockedTiers.indexOf('transcendent') >= 0);
+  const lockTrans = !!(meta && meta.enabled && (!Array.isArray(meta.unlockedTranscendentTrees) || meta.unlockedTranscendentTrees.length === 0 || (meta.lockedTiers && meta.lockedTiers.indexOf('transcendent') >= 0)));
   const maxIdx = lockTrans ? order.indexOf('prismatic') : order.length - 1;
   const idx = order.indexOf(tier);
   return idx >= 0 && idx < maxIdx ? order[idx + 1] : order[maxIdx];
 }
 
 function canChooseOffer(p, augment) {
+  const metaArg = p && p.tutorial && !p.tutorialFinished ? rules.META.NOOP_META : undefined;
   return p && p.hp > 0 && rules.canChoose(p.augments, p.lv, augment, p.augmentOffer, p.bonusAugments || 0)
     && rules.offerOptionAvailable(
       p.augments,
       kit(p),
       augment,
-      p.augmentOffer.tutorial && rules.AUGMENTS.find(a => a.id === augment)?.learn ? undefined : p.augmentOffer.acquisitions?.[augment]
+      p.augmentOffer.tutorial && rules.AUGMENTS.find(a => a.id === augment)?.learn ? undefined : p.augmentOffer.acquisitions?.[augment],
+      metaArg
     );
 }
 
@@ -286,7 +288,7 @@ function chooseSync(id, augment) {
   if (augment === rules.GAMBLER_HIDDEN_ID) {
     const exclude = new Set([rules.GAMBLER_HIDDEN_ID]);
     const gambler = V.gamblerChoice;
-    const targetTier = offerTier !== 'transcendent' && Math.random() < (gambler.upChance[offerTier] || 0) ? nextTierUp(offerTier) : offerTier;
+    const targetTier = offerTier !== 'transcendent' && Math.random() < (gambler.upChance[offerTier] || 0) ? nextTierUp(offerTier, p.meta) : offerTier;
     const first = pickRandomAugment(p, targetTier, exclude);
     if (first) {
       p.augments = [...p.augments, first];
@@ -517,6 +519,16 @@ function chooseRandomDpsBuild(p) {
   p.lastAugmentGrant = null;
 }
 
+function grantFieldChoiceSync(id) {
+  const p=playerdb.get(id);
+  if (!p||p.hp<=0||p.mode!=='pve'||p.augmentOffer||p.dps||p.tutorial) return false;
+  const offer=rules.rollOffer(p.augments,Math.random,kit(p),p.bossPity,p.lv||1,true,false,false,p.meta,undefined,true);
+  if (!offer) return false;
+  p.bonusAugments=(p.bonusAugments||0)+1;
+  p.augmentOffer={...offer,boss:false};
+  return true;
+}
+
 function grantBossChoiceSync(id,count=1,prismatic=false) {
   const p=playerdb.get(id);
   if (!p||p.hp<=0||p.mode==='pvp') return null;
@@ -536,6 +548,7 @@ function rerollSync(id, index) {
   const p = ensureOfferSync(id);
   if (!p || !p.augmentOffer) throw new Error('다시 뽑을 증강이 없습니다.');
   if (p.augmentOffer.tutorial) throw new Error('튜토리얼 증강은 다시 뽑을 수 없습니다.');
+  if (p.augmentOffer.startSkillChoiceAll) throw new Error('원하는 스킬을 직접 고르는 선택지는 다시 뽑을 수 없습니다.');
   syncExtras(p);
   const offer = rules.rerollOffer(p.augments, p.augmentOffer, Number(index), Math.random, kit(p), p.meta);
   if (!offer) {
@@ -592,8 +605,20 @@ function banOfferSync(id, index) {
   });
   const replaced = rules.rerollOffer(p.augments, tempOffer, idx, Math.random, kit(p), p.meta);
   if (!replaced) {
+    if (options.length === 1) {
+      p.bannedAugments.pop();
+      p.bansUsed--;
+      syncExtras(p);
+      throw new Error('이 카드를 대신할 증강이 없습니다.');
+    }
+    const acquisitions = { ...p.augmentOffer.acquisitions };
+    delete acquisitions[targetId];
+    const removeCard = values => values && values.filter((_, i) => i !== idx);
     p.augmentOffer = Object.assign({}, p.augmentOffer, {
-      options: options.filter((_, i) => i !== idx),
+      options: removeCard(options),
+      rerolled: removeCard(p.augmentOffer.rerolled),
+      rerollCount: removeCard(p.augmentOffer.rerollCount),
+      acquisitions,
     });
   } else {
     const nextCounts = (replaced.rerollCount || []).slice();
@@ -750,6 +775,7 @@ module.exports = {
   chooseSync,
   chooseRandomDpsBuild,
   grantBossChoiceSync,
+  grantFieldChoiceSync,
   reroll,
   rerollSync,
   banOfferSync,

@@ -1,7 +1,3 @@
-import rootBinderUrl from './assets/pixel/enemies/131-elite-root-binder-pixel-redraw.png';
-import windCallerUrl from './assets/pixel/enemies/132-elite-wind-caller-pixel-redraw.png';
-import rubbleGuardUrl from './assets/pixel/enemies/133-elite-rubble-guard-pixel-redraw.png';
-import railRavagerUrl from './assets/pixel/enemies/134-elite-rail-ravager-pixel-redraw.png';
 import stalkerUrl from './assets/pixel/enemies/135-stalker-sprite-animation.png';
 import spinnerUrl from './assets/pixel/enemies/136-spinner-sprite-animation.png';
 import chargerUrl from './assets/pixel/enemies/137-charger-sprite-animation.png';
@@ -33,6 +29,7 @@ import snailUrl from './assets/pixel/enemies/163-snail-sprite-animation.png';
 import maskerUrl from './assets/pixel/enemies/164-masker-sprite-animation.png';
 import wardenUrl from './assets/pixel/enemies/165-warden-sprite-animation.png';
 import duelistUrl from './assets/pixel/enemies/166-duelist-sprite-animation.png';
+import duelistWalkUrl from './assets/pixel/enemies/690-duelist-walk-proportions.png';
 import alchemistUrl from './assets/pixel/enemies/167-alchemist-sprite-animation.png';
 import gatekeeperUrl from './assets/pixel/enemies/168-gatekeeper-sprite-animation.png';
 import gatekeeperBUrl from './assets/pixel/enemies/169-gatekeeper-b-sprite-animation.png';
@@ -45,7 +42,6 @@ import crabUrl from './assets/pixel/enemies/175-crab-sprite-animation.png';
 import centipedeUrl from './assets/pixel/enemies/176-centipede-sprite-animation.png';
 import bannerFlagUrl from './assets/pixel/enemies/177-banner-flag-sprite-animation.png';
 import balloonPartUrl from './assets/pixel/enemies/178-balloon-part-sprite-animation.png';
-import cannonUrl from './assets/pixel/enemies/179-cannon-sprite-animation.png';
 import eggUrl from './assets/pixel/enemies/180-egg-sprite-animation.png';
 import knotUrl from './assets/pixel/enemies/181-knot-sprite-animation.png';
 import resobellUrl from './assets/pixel/enemies/182-resobell-sprite-animation.png';
@@ -61,7 +57,6 @@ import echoDrummerUrl from './assets/pixel/enemies/191-elite-echo-drummer-sprite
 import galeHunterUrl from './assets/pixel/enemies/192-elite-gale-hunter-sprite-animation.png';
 import mortarHermitUrl from './assets/pixel/enemies/193-elite-mortar-hermit-sprite-animation.png';
 import plateStrikerUrl from './assets/pixel/enemies/194-elite-plate-striker-sprite-animation.png';
-import forgeTurretUrl from './assets/pixel/enemies/195-forge-turret-sprite-animation.png';
 import rootcrownExposedUrl from './assets/pixel/enemies/203-rootcrown-exposed-state.png';
 import pendulumUrl from './assets/pixel/enemies/203-pendulum.png';
 import clockhandUrl from './assets/pixel/enemies/204-clockhand.png';
@@ -76,11 +71,44 @@ import rootletUrl from './assets/pixel/enemies/210-rootlet.png';
 import galewingUrl from './assets/pixel/enemies/211-galewing.png';
 import railCrawlerUrl from './assets/pixel/enemies/427-rail-crawler-redraw.png';
 
+import gatekeeperMaceUrl from './assets/pixel/enemies/601-gatekeeper-mace-attack.png';
+import gatekeeperBMaceUrl from './assets/pixel/enemies/602-gatekeeper-b-mace-attack.png';
+import rootBinderUrl from './assets/pixel/enemies/603-root-binder-idle-and-root.png';
+import windCallerUrl from './assets/pixel/enemies/604-wind-caller-cast.png';
+import rubbleGuardUrl from './assets/pixel/enemies/605-rubble-guard-slam.png';
+import chickUrl from './assets/pixel/enemies/606-chick-wing-flap.png';
+import skeletonCollapseUrl from './assets/pixel/enemies/609-skeleton-collapse.png';
+import knotstumpExposedUrl from './assets/pixel/enemies/610-knotstump-exposed.png';
+import magnetSlamUrl from './assets/pixel/enemies/611-magnet-slam.png';
+import sporeShepherdThrowUrl from './assets/pixel/enemies/612-spore-shepherd-throw.png';
+import gateMarshalMaceUrl from './assets/pixel/enemies/613-gate-marshal-mace.png';
+import mortarHermitWalkUrl from './assets/pixel/enemies/614-mortar-hermit-walk.png';
+import forgeTurretUrl from './assets/pixel/enemies/615-forge-turret-recoil-redraw.png';
+import cannonUrl from './assets/pixel/enemies/616-cannon-recoil-redraw.png';
+import railRavagerUrl from './assets/pixel/enemies/617-rail-ravager-crawl.png';
+import bladedancerUnarmedUrl from './assets/pixel/enemies/618-bladedancer-unarmed.png';
+import splitterUrl from './assets/pixel/enemies/619-splitter-crystal-sheet.png';
+import sculptorWalkUrl from './assets/pixel/enemies/620-sculptor-walk.png';
+
 export const enemySheetArt={
-  rootBinder: {url:rootBinderUrl,frames:1,duration:0,mode:'static'},
-  windCaller: {url:windCallerUrl,frames:1,duration:0,mode:'static'},
-  rubbleGuard: {url:rubbleGuardUrl,frames:1,duration:0,mode:'static'},
-  railRavager: {url:railRavagerUrl,frames:1,duration:0,mode:'static'},
+  gatekeeperMace: {url:gatekeeperMaceUrl,frames:2,duration:360,mode:'once'},
+  gatekeeperBMace: {url:gatekeeperBMaceUrl,frames:2,duration:360,mode:'once'},
+  rootBinder: {url:rootBinderUrl,frames:4,duration:800,mode:'loop'},
+  windCaller: {url:windCallerUrl,frames:3,duration:270,mode:'once'},
+  rubbleGuard: {url:rubbleGuardUrl,frames:3,duration:300,mode:'once'},
+  chick: {url:chickUrl,frames:3,duration:360,mode:'loop'},
+  skeletonCollapse: {url:skeletonCollapseUrl,frames:3,duration:300,mode:'once'},
+  knotstumpExposed: {url:knotstumpExposedUrl,frames:2,duration:400,mode:'loop'},
+  magnetSlam: {url:magnetSlamUrl,frames:2,duration:300,mode:'once'},
+  sporeShepherdThrow: {url:sporeShepherdThrowUrl,frames:3,duration:330,mode:'once'},
+  gateMarshalMace: {url:gateMarshalMaceUrl,frames:2,duration:360,mode:'once'},
+  mortarHermitWalk: {url:mortarHermitWalkUrl,frames:2,duration:240,mode:'loop'},
+  forgeTurret: {url:forgeTurretUrl,frames:4,duration:320,mode:'once'},
+  cannon: {url:cannonUrl,frames:4,duration:320,mode:'once'},
+  railRavager: {url:railRavagerUrl,frames:3,duration:360,mode:'loop'},
+  bladedancerUnarmed: {url:bladedancerUnarmedUrl,frames:1,duration:0,mode:'static'},
+  splitter: {url:splitterUrl,frames:3,duration:480,mode:'loop'},
+  sculptorWalk: {url:sculptorWalkUrl,frames:2,duration:240,mode:'loop'},
   stalker: {url:stalkerUrl,frames:3,duration:270,mode:'loop'},
   spinner: {url:spinnerUrl,frames:3,duration:420,mode:'loop'},
   charger: {url:chargerUrl,frames:3,duration:360,mode:'loop'},
@@ -112,6 +140,7 @@ export const enemySheetArt={
   masker: {url:maskerUrl,frames:3,duration:450,mode:'loop'},
   warden: {url:wardenUrl,frames:3,duration:480,mode:'loop'},
   duelist: {url:duelistUrl,frames:3,duration:390,mode:'loop'},
+  duelistWalk: {url:duelistWalkUrl,frames:4,duration:640,mode:'loop'},
   alchemist: {url:alchemistUrl,frames:3,duration:480,mode:'loop'},
   gatekeeper: {url:gatekeeperUrl,frames:3,duration:480,mode:'loop'},
   gatekeeperB: {url:gatekeeperBUrl,frames:3,duration:480,mode:'loop'},
@@ -124,7 +153,6 @@ export const enemySheetArt={
   centipede: {url:centipedeUrl,frames:3,duration:360,mode:'loop'},
   bannerFlag: {url:bannerFlagUrl,frames:3,duration:480,mode:'loop'},
   balloonPart: {url:balloonPartUrl,frames:3,duration:540,mode:'loop'},
-  cannon: {url:cannonUrl,frames:3,duration:240,mode:'once'},
   egg: {url:eggUrl,frames:3,duration:480,mode:'once'},
   knot: {url:knotUrl,frames:3,duration:480,mode:'loop'},
   resobell: {url:resobellUrl,frames:3,duration:330,mode:'loop'},
@@ -140,7 +168,6 @@ export const enemySheetArt={
   galeHunter: {url:galeHunterUrl,frames:3,duration:360,mode:'loop'},
   mortarHermit: {url:mortarHermitUrl,frames:3,duration:270,mode:'once'},
   plateStriker: {url:plateStrikerUrl,frames:3,duration:420,mode:'loop'},
-  forgeTurret: {url:forgeTurretUrl,frames:3,duration:240,mode:'once'},
   rootcrownExposed: {url:rootcrownExposedUrl,frames:2,duration:400,mode:'loop'},
   pendulum: {url:pendulumUrl,frames:1,duration:0,mode:'static'},
   clockhand: {url:clockhandUrl,frames:1,duration:0,mode:'static'},

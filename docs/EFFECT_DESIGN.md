@@ -16,7 +16,8 @@ Rules for designing and implementing combat, status, and hazard visual effects i
 
 ## 3. Readability & Reduced Motion
 
-- Render procedural effects, particles, and text at display resolution (never downsampled with pixel-art sprites).
+- Render combat effects on a screen-aligned pixel grid, including attack warnings, active zones, projectiles, trails, impact particles, shields, and status effects. Apply world position and rotation before rasterizing so the pixels stay square. Use the actual attack dimensions when drawing the range.
+- Render combat labels, damage numbers, and UI text at display resolution. Draw these after compositing the pixel effects.
 - Respect the `reduced` motion flag: keep the status tint or static indicator clear while disabling rapid pulsing or drifting particle loops.
 
 ## 4. Telegraphs, Active Attacks, Colors & Blasts

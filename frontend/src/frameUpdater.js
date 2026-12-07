@@ -189,14 +189,14 @@ export function updateAugmentMenu(me,now){
     me.augmentMenuAt=0;
     me.augmentMenuOpen=true;
   }
-  setSkillPause(me,!!(me.augmentMenuOpen||me.manualPaused||(me.tutorialConfirm&&me.tutorialPhase!=='intro')),now);
+  setSkillPause(me,!!(me.augmentMenuOpen||me.manualPaused||me.introPaused||(me.tutorialConfirm&&me.tutorialPhase!=='intro')),now);
   return me.augmentPaused;
 }
 export function hitEffect(hit){
   if(hit.burst)return addEffect(hit.burst,hit,'');
   if(hit.blocked)return addEffect('shield',hit);
   if(hit.smite)addEffect('smite',hit,'');
-  if(hit.burn)return addEffect(hit.killed?'kill':'burn',hit,hit.killed?'처치':`${hit.damage}`);
+  if(hit.burn)return addEffect(hit.killed?'kill':'burn',hit,hit.killed?'':`${hit.damage}`);
   if(hit.deflect&&!hit.damage)return addEffect('deflect',hit,'');
   if(hit.lightning)addEffect('lightning',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shard)addEffect('shard',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
@@ -204,7 +204,7 @@ export function hitEffect(hit){
   if(hit.shockwave)return addEffect('shockwave',hit,'');
   if(hit.bleed)addEffect('bleed',hit,'');
   else if(hit.crit)addEffect('critical',hit,'');
-  addEffect(hit.killed?'kill':'impact',hit,hit.killed?'처치':`${hit.damage}`);
+  addEffect(hit.killed?'kill':'impact',hit,hit.killed?'':`${hit.damage}`);
 }
 export function showHeal(me,amount,now=performance.now()){
   if(!(amount>0)||now-(me.skills.lastHealEffectAt??-Infinity)<350)return false;
@@ -374,15 +374,6 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       gainXp(me,award.xp,now);
     }
   }
-  if(map.pendingShardAwards&&map.pendingShardAwards.length){
-    for(const award of map.pendingShardAwards.splice(0)){
-      const parts=[];
-      if(award.shards>0)parts.push(award.jackpot?`JACKPOT ×2 +${award.shards}`:`+${award.shards} 결정`);
-      if(award.seals>0)parts.push(`+${award.seals} 인장`);
-      if(award.essences>0)parts.push(`+${award.essences} 정수`);
-      if(parts.length)addEffect('pickup',{x:award.x??me.pos.x,y:award.y??me.pos.y},parts.join(' '));
-    }
-  }
   const magnet=!!mod.magnet,harvest=!!mod.harvest;
   const frameMove=Math.hypot(me.pos.x-previousPosition.x,me.pos.y-previousPosition.y);
   const playerSpeed=Math.max(Math.hypot(me.speed.x,me.speed.y)*30,dt>0?frameMove/dt:0);
@@ -394,8 +385,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(reach>bladeReach)bladeReach=reach;
     }
   }
-  const metaMagnet=mod.own?0:0;
-  const metaExtra=require('./metaTree').compileMeta(require('./metaStore').getMetaState(),!me.tutorialRun);
+  const metaExtra=require('./metaTree').compileMeta(me.runMetaState,!me.tutorialRun&&!me.dps?.settings?.disableMeta);
   const magnetBonus=metaExtra&&metaExtra.enabled?metaExtra.magnetRadius||0:0;
   const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove+magnetBonus,bladeReach+14);
   // Kill-drop pull range ramps from 0 to 3x the previous base over 3s; 경험의 향기 triples it further.
@@ -403,9 +393,8 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const orbPull=firstTutorialPickup?0:(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1)+magnetBonus;
   const takeOrb=orb=>{
     if(map.pendingOrbs?.has(orb.id))return;
+    if(['augment','shard','seal','essence'].includes(orb.kind))return map.collectOrb(orb.id);
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
-    else if(orb.kind==='augment')addEffect('pickup',{x:orb.x,y:orb.y},'보스 증강');
-    else if(orb.kind==='shard'||orb.kind==='seal'||orb.kind==='essence'){/* currency feedback arrives from currencies:earn */}
     else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
     else{
       if(firstTutorialPickup&&orb.xp>0)me.tutorialFirstPickup=true;

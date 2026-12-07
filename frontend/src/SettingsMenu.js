@@ -1,7 +1,6 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {playCoinShower} from './CoinShower';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {playRewardShower} from './CoinShower';
 import {createSecretCodeTracker} from './secretCode';
-const {addCurrencies} = require('./metaStore');
 
 export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드', hell: '지옥'};
 
@@ -83,13 +82,77 @@ function pickNormalQuip(previous) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+// 사슬 고리 하나하나를 따로 그려, 잡아당기면 자물쇠 쪽에서 바깥으로 흔들림이 번진다.
+// 앞을 보는 둥근 고리와 옆으로 누운 납작한 고리가 번갈아 이어진다(1칸 = 2px).
+const CHAIN_PAIRS = 14;
+const CHAIN_WIDTH = CHAIN_PAIRS * 7;
+const CHAIN_LINK_SHAPES = (() => {
+  const links = [];
+  for (let k = 0; k < CHAIN_PAIRS; k += 1) {
+    const x = k * 7;
+    links.push([
+      ['var(--chain-hi)', `M${x + 1} 0h3v1h-3z`],
+      ['var(--chain-mid)', `M${x} 1h1v2h-1z M${x + 4} 1h1v2h-1z`],
+      ['var(--chain-lo)', `M${x + 1} 3h3v1h-3z`],
+    ]);
+    links.push([
+      ['var(--chain-bridge)', `M${x + 4} 1h4v1h-4z`],
+      ['var(--chain-lo)', `M${x + 4} 2h4v1h-4z`],
+    ]);
+  }
+  return links;
+})();
+
+function randomBetween(min, max) {
+  return Math.round((min + Math.random() * (max - min)) * 10) / 10;
+}
+
+// 자물쇠(버튼 가운데)에 가까운 고리부터 먼저, 더 크게 흔들린다.
+function createChain(chain) {
+  const origin = (CHAIN_WIDTH - chain.shift) / 7 - 0.5;
+  const links = CHAIN_LINK_SHAPES.map((shape, i) => {
+    const distance = Math.abs(i - origin);
+    return {
+      delay: Math.round(chain.delay + distance * 22 + Math.random() * 18),
+      amp: Math.round(Math.max(0.18, 1 - distance / 10) * (0.8 + Math.random() * 0.4) * 100) / 100,
+      twist: i % 2 ? -1 : 1,
+    };
+  });
+  return Object.assign({x: 0}, chain, {links});
+}
+
+function createLockLayout() {
+  const thirdSign = Math.random() < 0.5 ? -1 : 1;
+  const third = Math.random() < 0.55
+    ? {angle: thirdSign * randomBetween(80, 90), x: randomBetween(-14, 14), y: 0}
+    : {angle: thirdSign * randomBetween(4, 12), x: 0, y: randomBetween(-5, 5)};
+  return {
+    chains: [
+      {angle: randomBetween(14, 27), y: randomBetween(-4, 3), shift: randomBetween(-10, 10), delay: 0, dur: 430, dir: 1},
+      {angle: randomBetween(-27, -14), y: randomBetween(-3, 4), shift: randomBetween(-10, 10), delay: 26, dur: 490, dir: -1},
+      Object.assign({shift: randomBetween(-10, 10), delay: 48, dur: 540, dir: 1}, third),
+    ].map(createChain),
+    lock: {
+      x: randomBetween(-4, 4),
+      y: randomBetween(-2, 2),
+      tilt: randomBetween(-8, 8),
+    },
+  };
+}
+
 // 난이도 설명은 마우스를 올리면 말풍선으로 뜨고, 터치에서는 누를 때 고르면서 띄운 뒤 바깥을 누르면 닫는다.
 export function DifficultySelector({difficulty, unlockedDifficulties, onChange, disabled = false}) {
   const root = useRef(null);
+  const tooltipRef = useRef(null);
   const pointerType = useRef('mouse');
   const [hovered, setHovered] = useState(null);
   const [focused, setFocused] = useState(null);
   const [tapped, setTapped] = useState(null);
+  const [chainPull, setChainPull] = useState(null);
+  const lockLayouts = useMemo(
+    () => Object.fromEntries(Object.keys(DIFFICULTY_LABELS).map(key => [key, createLockLayout()])),
+    [],
+  );
   useEffect(() => {
     if (!tapped) return undefined;
     const close = event => { if (!root.current || !root.current.contains(event.target)) setTapped(null); };
@@ -105,11 +168,36 @@ export function DifficultySelector({difficulty, unlockedDifficulties, onChange, 
   }
   const normalQuip = quip.current || NORMAL_QUIPS[0];
   const normalNote = normalQuip === SECRET_QUIP ? normalQuip : `기본 난이도입니다. ${normalQuip}`;
+  useLayoutEffect(() => {
+    const tooltip = tooltipRef.current;
+    if (!tooltip) return undefined;
+
+    const updatePosition = () => {
+      const anchor = tooltip.parentElement.getBoundingClientRect();
+      const width = tooltip.offsetWidth;
+      const centeredLeft = anchor.left + (anchor.width - width) / 2;
+      const margin = 12;
+      const viewportWidth = document.documentElement.clientWidth;
+      const left = Math.max(margin, Math.min(centeredLeft, viewportWidth - width - margin));
+      tooltip.style.setProperty('--difficulty-note-shift', `${left - centeredLeft}px`);
+    };
+
+    updatePosition();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updatePosition) : null;
+    observer?.observe(root.current);
+    observer?.observe(tooltip);
+    window.addEventListener('resize', updatePosition);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, [shown]);
   return <div ref={root} className="lobby-difficulty">
     <div className="settings-segment" role="radiogroup" aria-label="난이도">
       {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => {
         const locked = unlockedDifficulties ? !unlockedDifficulties.includes(value) : false;
-        const note = locked ? '스킬트리에서 이 난이도를 해금할 수 있습니다.'
+        const pullCount = chainPull?.difficulty === value ? chainPull.count : 0;
+        const note = locked ? '성흔에서 이 난이도를 해금할 수 있습니다.'
           : value === 'normal' ? normalNote : DIFFICULTY_NOTES[value];
         return <span key={value} className="lobby-difficulty-item">
           <button type="button" role="radio" aria-checked={difficulty === value} disabled={disabled}
@@ -123,14 +211,66 @@ export function DifficultySelector({difficulty, unlockedDifficulties, onChange, 
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(value); }}
             onBlur={() => setFocused(null)}
             onClick={() => {
-              if (!locked) onChange(value);
+              if (locked) setChainPull(previous => ({difficulty: value, count: (previous?.count || 0) + 1}));
+              else onChange(value);
               setTapped(pointerType.current === 'mouse' ? null : value);
               pointerType.current = 'mouse';
-            }}>{label}{locked && <svg className="difficulty-lock" width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
-              <path fill="currentColor" d="M3 1h3v1h1v2h1v4H1V4h1V2h1zm0 3h3V2H3z" fillRule="evenodd"/>
-            </svg>}</button>
+            }}>{label}{locked && <span key={pullCount} aria-hidden="true"
+              className={`difficulty-lock-overlay${pullCount ? ' difficulty-lock-rattling' : ''}`}>
+              <span className="difficulty-chains">
+                {lockLayouts[value].chains.map((chain, index) => (
+                  <span key={index} className="difficulty-chain-track" data-layer={index}
+                    style={{
+                      '--chain-angle': `${chain.angle}deg`,
+                      '--chain-x': `${chain.x}px`,
+                      '--chain-y': `${chain.y}px`,
+                      '--chain-shift': `${chain.shift}px`,
+                      '--rattle-delay': `${chain.delay}ms`,
+                      '--rattle-dur': `${chain.dur}ms`,
+                      '--rattle-dir': chain.dir,
+                    }}>
+                    <svg className="difficulty-chain-strand" width={CHAIN_WIDTH * 2} height="8"
+                      viewBox={`0 0 ${CHAIN_WIDTH} 4`} shapeRendering="crispEdges">
+                      {CHAIN_LINK_SHAPES.map((shape, linkIndex) => (
+                        <g key={linkIndex} className="difficulty-chain-link"
+                          style={{
+                            '--link-delay': `${chain.links[linkIndex].delay}ms`,
+                            '--link-amp': chain.links[linkIndex].amp,
+                            '--link-twist': chain.links[linkIndex].twist,
+                          }}>
+                          {shape.map(part => <path key={part[1]} fill={part[0]} d={part[1]}/>)}
+                        </g>
+                      ))}
+                    </svg>
+                  </span>
+                ))}
+              </span>
+              <span className="difficulty-lock-wrap"
+                style={{
+                  '--lock-x': `${lockLayouts[value].lock.x}px`,
+                  '--lock-y': `${lockLayouts[value].lock.y}px`,
+                  '--lock-tilt': `${lockLayouts[value].lock.tilt}deg`,
+                }}>
+                <svg className="difficulty-lock" width="16" height="20" viewBox="0 0 8 10" shapeRendering="crispEdges">
+                  <path fill="#e6edf4" d="M2 0h4v1H2z M1 1h1v3H1z"/>
+                  <path fill="#aeb9c6" d="M2 1h1v1H2z M5 1h1v1H5z"/>
+                  <path fill="#6f7b89" d="M6 1h1v3H6z"/>
+                  <path fill="#2b333c" d="M2 3h1v1H2z M5 3h1v1H5z"/>
+                  <path fill="#fbe7ad" d="M0 4h7v1H0z"/>
+                  <path fill="#c99a42" d="M7 4h1v1H7z"/>
+                  <path fill="#e8c06a" d="M0 5h1v3H0z"/>
+                  <path fill="#d4a64c" d="M1 5h6v3H1z"/>
+                  <path fill="#a2742a" d="M7 5h1v4H7z"/>
+                  <path fill="#b0822f" d="M0 8h7v1H0z"/>
+                  <path fill="#5e3e17" d="M0 9h8v1H0z"/>
+                  <path fill="#fff4cf" d="M1 5h1v1H1z M6 7h1v1H6z"/>
+                  <path fill="#2a180a" d="M3 5h2v1H3z M3 6h2v1H3z"/>
+                  <path fill="#4a2e12" d="M3 7h2v1H3z"/>
+                </svg>
+              </span>
+            </span>}</button>
           {note && shown === value &&
-            <span id={`difficulty-note-${value}`} role="tooltip" className="lobby-difficulty-note" data-difficulty={value}>{note}</span>}
+            <span ref={tooltipRef} id={`difficulty-note-${value}`} role="tooltip" className="lobby-difficulty-note" data-difficulty={value}>{note}</span>}
         </span>;
       })}
     </div>
@@ -157,6 +297,19 @@ function PixelGear() {
 export function SettingsButton({onClick, expanded}) {
   return <button type="button" className="settings-button lobby-dock-button" aria-expanded={expanded} onClick={onClick}>
     <PixelGear/><span>설정</span>
+  </button>;
+}
+
+export function LowSpecToggle({enabled, onChange, recommended = false, onDismissRecommendation}) {
+  if (!onChange) return null;
+  return <button type="button" className={`setting-toggle${enabled ? ' setting-on' : ''}${recommended ? ' settings-recommended' : ''}`}
+    data-secret="low" role="switch" aria-checked={enabled} aria-describedby={recommended ? 'mode-recommendation-lowSpec' : undefined}
+    onClick={() => {
+      onChange(recommended ? true : !enabled);
+      if (recommended) onDismissRecommendation?.('lowSpec');
+    }}>
+    <span className="setting-switch" aria-hidden="true"><span/></span>
+    <strong>저사양 모드{recommended && <span className="settings-recommendation-tag">추천</span>}</strong>
   </button>;
 }
 
@@ -210,23 +363,13 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
   const canSaveNickname = trimmedNickname && (!nicknameSaved || trimmedNickname !== nickname) && !savingNickname;
   const recommended = new Set(recommendations);
   const tracker = useRef(null);
-  const [secretNotice, setSecretNotice] = useState('');
-  useEffect(() => {
-    if (!secretNotice) return undefined;
-    const t = window.setTimeout(() => setSecretNotice(''), 2500);
-    return () => window.clearTimeout(t);
-  }, [secretNotice]);
   if (!tracker.current) tracker.current = createSecretCodeTracker();
   const watchSecret = e => {
     const button = e.target.closest && e.target.closest('button');
     if (!button) return;
     const hit = tracker.current(button.dataset.secret || '');
     if (!hit) return;
-    if (hit.id === 'coins') playCoinShower(hit.reward.coins);
-    else {
-      addCurrencies(hit.reward);
-      setSecretNotice(`비밀 코드: ${hit.label}`);
-    }
+    playRewardShower(hit.reward, hit.label);
   };
 
   return <div className="lobby-settings" onClickCapture={watchSecret}>
@@ -239,7 +382,6 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
         </svg>
       </button>
     </header>
-    {secretNotice && <p className="personal-best-notice" role="status">{secretNotice}</p>}
     {recommendations.map(kind => <ModeRecommendation key={kind} kind={kind}
       onEnable={() => {
         if (kind === 'lowSpec') onLowSpecChange?.(true);
@@ -260,15 +402,7 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
       </div>
       {nicknameSaveFailed && <span role="alert">닉네임을 저장하지 못했습니다. 다시 시도해 주세요.</span>}
     </form>}
-    {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
-      data-secret="low" role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}
-      onClick={() => {
-        onLowSpecChange(recommended.has('lowSpec') ? true : !lowSpec);
-        if (recommended.has('lowSpec')) onDismissRecommendation?.('lowSpec');
-      }}>
-      <span className="setting-switch" aria-hidden="true"><span/></span>
-      <strong>저사양 모드{recommended.has('lowSpec') && <span className="settings-recommendation-tag">추천</span>}</strong>
-    </button>}
+    <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={recommended.has('lowSpec')} onDismissRecommendation={onDismissRecommendation}/>
     <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
     <div className="settings-row">
       <span className="settings-label" id="settings-control-label">조작 방식</span>

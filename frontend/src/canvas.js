@@ -1,3 +1,4 @@
+import {createIntroLens} from './introLens';
 import {useRef, useEffect} from 'react';
 import {Player} from './object';
 import draw, {resetEffects, addEffect, resumeEffects, drawReviveIris, DEATH_ANIM_MS} from './mapdraw';
@@ -9,7 +10,8 @@ import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause}
 import {reloadIfUpdated} from './updates';
 import augmentProgress from './augmentProgress';
 import {getCoins, spendCoins, addCoins} from './coins';
-const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,normalizeDifficulty,xpForLevel}=require('./gameRules');
+const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,normalizeDifficulty,xpForLevel,META}=require('./gameRules');
+const {getMetaState}=require('./metaStore');
 const DEATH_HOLD_MS = DEATH_ANIM_MS + 150;
 const DEATH_FADE_MS = 650;
 
@@ -17,6 +19,29 @@ const socket = soloTransport;
 map.attachSocket(socket);
 let player = null;
 let runStartedAt;
+// Run-start camera: the arena's own pixels start bent by a fisheye bulge, then the lens
+// flattens while the camera closes in on the hero. The lobby can hold the intro at its first
+// frame until its own lens exit has finished (holdIntro / releaseIntro).
+const INTRO_MS = 1300;
+const INTRO_WIDE_ZOOM = .6;
+const INTRO_BULGE = .7;
+let introStartedAt = 0;
+let introHeld = false;
+let holdNextIntro = false;
+function introProgress(now) {
+  if (!introStartedAt) return 1;
+  if (introHeld) return 0;
+  return Math.min(1, Math.max(0, (now - introStartedAt) / INTRO_MS));
+}
+export function holdIntro() {
+  holdNextIntro = true;
+}
+export function releaseIntro() {
+  holdNextIntro = false;
+  if (!introHeld) return;
+  introHeld = false;
+  introStartedAt = performance.now();
+}
 const joystickMove = {x: 0, y: 0};
 let autoCast = {};
 let lastAutoCastAt = {};
@@ -90,15 +115,22 @@ const makePlayer = async (name, difficulty='normal', tutorial=false, dps=null, d
     next.tutorialPhase = 'greeting';
     next.tutorialConfirm = {text: null, nextPhase: 'about'};
   }
-  next.hpmax = next.hp = rulesStats(1, [], next.difficulty).hpmax;
+  // 성흔(강철 체격 등) 보너스를 포함해야 서버가 최대 체력으로 시작시킨다.
+  const startMeta = META.compileMeta(getMetaState(), !tutorial && !(dps && dps.disableMeta));
+  next.hpmax = next.hp = rulesStats(1, [], next.difficulty, false, startMeta).hpmax;
   next.augmentMenuOpen=!!dps;
   next.manualPaused=false;
+  // The arena holds still (server included) until the run-start lens intro has played.
+  next.introPaused = !dps;
   await map.addPlayer(next,dps,dpsDraft);
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
   map.reset();
   map.onBlast=blast=>addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');
   runStartedAt = performance.now();
+  introStartedAt = dps ? 0 : runStartedAt;
+  introHeld = holdNextIntro && !dps;
+  holdNextIntro = false;
   player = next;
   // PvE starts with a skill pick (four cards, like an augment offer).
   if (dps) {
@@ -122,7 +154,7 @@ export function activateSkill(code) {
   const spellName=SPELLS.find(spell=>spell.id===cast)?.name;
   if (cast==='blink') {addEffect('blink',from,'');addEffect('blink',player.pos,'');}
   if (cast==='ghost') addEffect('ghost',player.pos,spellName);
-  if (cast==='slam') addEffect('slam',{...from,r:260*((player.augments||[]).includes('wideSlam')?1.2:1)},'');
+  if (cast==='slam'&&player.mode==='pvp') addEffect('slam',{...from,r:260*((player.augments||[]).includes('wideSlam')?1.2:1)},'');
   if (cast==='turret') addEffect('turret',from,'');
   if (cast==='ignite') addEffect('ignite',player.pos,spellName);
   if (cast==='exhaust') addEffect('exhaust',player.pos,spellName);
@@ -234,7 +266,6 @@ export async function chooseAugment(id) {
     current.skills.charges=0;
     current.skills.cooldowns.thrust=(current.skills.pauseAt??now)+SKILLS.find(skill=>skill.id==='thrust').cooldown;
   }
-  addEffect('level',current.pos,String(id).startsWith(LEARN_PREFIX)?'스킬 획득':'증강 획득');
 }
 // JPEG of the game canvas for playtest memos (long side capped at 1600px).
 export function captureScreenshot(maxSide=1600) {
@@ -277,11 +308,13 @@ export async function chooseSynergyFocus(synergyId) {
 }
 export default function Canvas({myref, onStatus, lowSpec = false}) {
   const canvasRef = useRef(null);
+  const lensRef = useRef(null);
   const lowSpecRef = useRef(lowSpec);
   useEffect(() => { lowSpecRef.current = lowSpec; }, [lowSpec]);
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
+    const lens = createIntroLens(lensRef.current);
     let size = {width: 0, height: 0, dpr: 1};
     let animation;
     let previousTime;
@@ -308,7 +341,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     };
     const activeForeground = () => document.visibilityState === 'visible' && document.hasFocus();
     const holdBattleFrame = () => player && !player.dead()
-      && (player.augmentPaused || player.manualPaused || player.tutorialConfirm);
+      && (player.augmentPaused || player.manualPaused || player.tutorialConfirm || player.introPaused);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clearJoystick = () => setJoystickMove(0, 0);
     const endRun = (fallen, time, quit = false) => {
@@ -416,6 +449,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
         augmentProgress: augmentProgress(player, now), lostAugments: player.lostAugments,
         slowFrames: slowFrames && !lowSpecRef.current,
+        intro: !reducedMotion.matches && introProgress(now) < 1,
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
         manualPaused: !!player.manualPaused,
         revivePrompt: player.revivePrompt || null, reviveBusy: !!player.reviveBusy,
@@ -423,6 +457,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         difficulty: player.difficulty,
         mode: player.mode,
         dps: player.dps,
+        skillCap: (player.tutorial || player.mode === 'pvp') ? 4 : require('./gameRules').skillCap(player.augments),
+        spellCap: (player.tutorial || player.mode === 'pvp') ? 2 : require('./gameRules').spellCap(undefined, player.augments),
+        skillUpgradeMax: (player.tutorial || player.mode === 'pvp') ? 5 : require('./gameRules').skillUpgradeMax(undefined, player.augments),
         tutorialCast: player.tutorialCast?.step,
         tutorialCarouselCasts: player.tutorialCarouselCasts || 0,
         tutorialEmberPending: !!player.tutorialEmberAt,
@@ -494,7 +531,17 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         if(!player.dead()&&!player.augmentPaused&&!player.tutorialConfirm)runAutoCast(performance.now());
         frameUpdate(player,input.keys,onDeath,time,dt,joystickMove);
       }
-      if (holdBattleFrame() && lastBattleDrawAt !== undefined) {
+      const intro = player && !reducedMotion.matches ? introProgress(time) : 1;
+      if (intro >= 1 && introStartedAt) {
+        introStartedAt = 0;
+        if (player) {
+          player.introPaused = false;
+          map.requestSync();
+        }
+        lens.hide();
+      }
+      // Keep drawing through the opening pause so the intro camera can finish.
+      if (holdBattleFrame() && lastBattleDrawAt !== undefined && intro >= 1) {
         if (pausedFrameAt === undefined) pausedFrameAt = lastBattleDrawAt;
         // Updating the backing store also clears the last frame. Defer it until play resumes.
         return;
@@ -536,7 +583,11 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           }
         } else {
           reviveFrame = undefined;
-          draw(ctx, player, size, time, reducedMotion.matches);
+          if (intro < 1) {
+            const eased = 1 - Math.pow(1 - intro, 3);
+            draw(ctx, player, size, time, false, {zoomScale: INTRO_WIDE_ZOOM + (1 - INTRO_WIDE_ZOOM) * eased});
+            lens.render(canvas, INTRO_BULGE * (1 - eased));
+          } else draw(ctx, player, size, time, reducedMotion.matches);
         }
         if (player) lastBattleDrawAt = time;
       }
@@ -544,6 +595,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     animation = window.requestAnimationFrame(render);
     return () => {
       cancelAnimationFrame(animation);
+      lens.hide();
       clearInterval(status);
       window.removeEventListener('resize', requestResize);
       if (resizeObserver) resizeObserver.disconnect();
@@ -554,6 +606,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       input.dispose();
     };
   }, [myref, onStatus]);
-  return <canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move. Skills cast automatically; with spell auto-cast off, D and F cast spells."/>;
+  return <><canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move. Skills cast automatically; with spell auto-cast off, D and F cast spells."/>
+    <canvas ref={lensRef} className="arena-lens" aria-hidden="true"/></>;
 }
 export {makePlayer};

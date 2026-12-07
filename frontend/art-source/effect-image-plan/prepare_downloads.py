@@ -254,6 +254,24 @@ def cleanup(entry, frames, corrections):
 
 
 def finish_animation(id, frames):
+    if id in {'521-thermal-shock-impact', '630-flying-wall-prison-burst'}:
+        ceiling = 65 if id.startswith('521-') else 44
+        for frame in frames[1:]:
+            frame.putdata([
+                (0, 0, 0, 0) if max(pixel[:3]) <= ceiling else pixel
+                for pixel in frame.getdata()
+            ])
+        return [{'frames': [1, 2, 3], 'rgb_ceiling': ceiling,
+                 'reason': '폭발 뒤에 남은 어두운 원형 바탕을 지워 잔광과 파편만 유지'}]
+
+    if id in {'689-duelist-walk', '690-duelist-walk-proportions'}:
+        upper_body = (0, 0, frames[0].width, 44)
+        reference = frames[0].crop(upper_body)
+        for frame in frames[1:]:
+            frame.paste(reference, upper_body)
+        return [{'frames': [1, 2, 3], 'region': upper_body,
+                 'reason': '보행 중 투구와 몸통을 고정하고 무릎 아래와 옷자락 끝만 움직임'}]
+
     if id == '106-war-banner-wave-animation':
         reference = frames[0]
         pole_regions = [(0, 0, 14, 13), (0, 13, 11, 31), (0, 31, 16, reference.height)]

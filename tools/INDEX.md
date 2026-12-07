@@ -11,7 +11,7 @@
 | [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 131 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
 | [../scripts/run-logged.js](../scripts/run-logged.js) | 70 | 프런트 빌드·Git 푸시의 원본 로그 저장과 결과 요약 | `buildFrontend` `runLogged` `readLog` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |
-| [codeindex/descriptions.json](codeindex/descriptions.json) | 180 | 코드 맵의 파일별 한 줄 설명 원본 |  |
+| [codeindex/descriptions.json](codeindex/descriptions.json) | 191 | 코드 맵의 파일별 한 줄 설명 원본 |  |
 | [codeindex/find.js](codeindex/find.js) | 81 | 심볼·id 조회 CLI: 정의(+앞뒤 몇 줄)와 사용처를 길이 제한해 출력 | `grep` `isDefinition` `lines` |
 | [effect-images/app.js](effect-images/app.js) | 443 | 효과 이미지 제작실 웹 UI 클라이언트 스크립트 | `currentItem` `dimensions` `showToast` `updateCopyButtons` `filteredItems` `renderList` `selectItem` `updateNavigation` `applyFilters` `renderProcessedResult` `renderDetail` `moveSelection` … |
 | [effect-images/background.js](effect-images/background.js) | 117 | 이미지 테두리 배경색 플러드필 제거(투명화) 함수 | `keyOutBackground` |

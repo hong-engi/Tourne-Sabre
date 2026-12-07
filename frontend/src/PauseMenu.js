@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {OwnedAugments} from './AugmentPicker';
-import {SpellAutoToggle, TouchMoveSelector} from './SettingsMenu';
+import {LowSpecToggle, SpellAutoToggle, TouchMoveSelector} from './SettingsMenu';
 import {isMemoShortcut} from './PauseMemo';
 
 function QuitControl({onQuit}) {
@@ -14,7 +14,7 @@ function QuitControl({onQuit}) {
   </span>;
 }
 
-export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, augments = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
+export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeBadge, augments = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, lowSpec, onLowSpecChange, lowSpecRecommended, onDismissLowSpecRecommendation, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
   const resumeRef = useRef(null);
   const openMemoRef = useRef(onOpenMemo);
   openMemoRef.current = onOpenMemo;
@@ -38,9 +38,11 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, augme
   const canChoose = pendingAugments > 0 && onChooseAugment;
   return <div className="augment-overlay pause-memo-overlay pause-menu-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
     <div className="augment-panel pause-memo pause-menu">
-      <div className="augment-header" style={{display:'block'}}>
+      <div className="augment-header">
         <h2>일시정지</h2>
+        {modeBadge}
       </div>
+      <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={lowSpecRecommended} onDismissRecommendation={onDismissLowSpecRecommendation}/>
       <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
       {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
       {children}

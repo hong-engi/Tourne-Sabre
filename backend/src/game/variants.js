@@ -2,6 +2,7 @@
 // EnemyArena.makeBig; rollVariant picks it or one of these. The client reads
 // `variant` and draws the tint and particles itself.
 const {worldLimit,AUGMENT_VALS,modifiers,stats}=require('../../../frontend/src/gameRules');
+const {anyContract,addPlate}=require('./contracts');
 const V=AUGMENT_VALS;
 const bestiary=require('./bestiary');
 const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
@@ -40,7 +41,7 @@ const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
 const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag']);
 const NO_GOLD=new Set(['bomber']);
 const NO_SHIELD=new Set(['shellback','valveKnight']);
-const SERVER_KEYS=['variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt'];
+const SERVER_KEYS=['secondVariantNextAt','variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
 const TAMED_TIME_FIELDS=['until','nextAttackAt','variantNextAt','hiddenUntil','riftAt','riftDoneAt','blockFlashUntil'];
 
@@ -76,7 +77,7 @@ const methods={
   rollVariant(e,now=this.lastTime??0){
     if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
     const chance=this.pveRules.variantChance;
-    const naturalRoll=this.random();
+    const goldenRoll=this.random();
     let goldenChance=VARIANTS.golden.chance;
     let allowedVariants=null;
     let dualContract=false;
@@ -93,12 +94,20 @@ const methods={
     }
     if (allowedVariants&&allowedVariants.length===0) return e;
     const canGolden=!allowedVariants||allowedVariants.indexOf('golden')>=0;
-    if (canGolden&&naturalRoll<goldenChance&&fits('golden',e)) return this.applyVariant(e,'golden',now);
-    if (chance) {
-      if (naturalRoll>=chance) return e;
+    if (canGolden&&goldenRoll<goldenChance&&fits('golden',e)) {
+      this.applyVariant(e,'golden',now);
+      if (dualContract&&this.random()<0.35) {
+        const secondary=POOL.filter(kind=>kind!=='swift'&&fits(kind,e)&&(!allowedVariants||allowedVariants.includes(kind)));
+        if (secondary.length) this.applyVariant(e,secondary[Math.floor(this.random()*secondary.length)],now,true);
+      }
+      if (anyContract(this.lastPlayers,'steelArmor')) addPlate(e);
+      return e;
+    }
+    if (chance!=null) {
+      if (chance===0||this.random()>=chance) return e;
       const pool=POOL.filter(kind=>fits(kind,e)&&(!allowedVariants||allowedVariants.indexOf(kind)>=0));
-      if (!pool.length) return e;
       const weight=pool.reduce((total,kind)=>total+VARIANTS[kind].chance,(!allowedVariants||allowedVariants.indexOf('big')>=0)?GIANT.chance:0);
+      if (!weight) return e;
       let roll=this.random()*weight;
       let picked=null;
       for (const kind of pool) {
@@ -106,13 +115,15 @@ const methods={
         if (roll<0) {picked=kind;break;}
       }
       const res=picked?this.applyVariant(e,picked,now):this.makeBig(e,1);
-      if (dualContract&&picked&&picked!=='golden'&&this.random()<0.35) {
-        const pool2=pool.filter(k=>k!==picked&&!(k==='shield'&&res.variant==='shield'));
+      if (dualContract&&(picked||res.big)&&this.random()<0.35) {
+        const pool2=pool.filter(k=>k!==picked);
         if (pool2.length) {
           const second=pool2[Math.floor(this.random()*pool2.length)];
-          res.variants=[picked,second];
+          this.applyVariant(res,second,now,true);
         }
       }
+      // 계약 '강철 갑옷': 두 변칙을 반영한 최대 체력을 기준으로 갑옷을 계산한다.
+      if (anyContract(this.lastPlayers,'steelArmor')&&(res.variant||res.big)) addPlate(res);
       return res;
     }
     if (this.makeBig(e).big) return e;
@@ -126,24 +137,25 @@ const methods={
   variantXp(base,total){
     return Math.round(base+(total-base)*(this.pveRules.variantBonusXp??1));
   },
-  applyVariant(e,kind,now=this.lastTime??0){
+  applyVariant(e,kind,now=this.lastTime??0,secondary=false){
     const v=VARIANTS[kind];
     if (!this.variantsAllowed()||!v||!e) return e;
-    e.variant=kind;
-    e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp*BASE_HP));
+    e[secondary?'secondVariant':'variant']=kind;
+    e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp*(secondary?1:BASE_HP)));
     e.xp=this.variantXp(e.xp,e.xp*v.xp);
     if (v.r) e.r=Math.round(e.r*v.r*10)/10;
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
-    if (kind==='shadow'||kind==='rift'||kind==='swift'||kind==='toxic'||kind==='frost') e.variantNextAt=now+(v.every||v.dashEvery||v.puffEvery||0)*.5+this.random()*(v.jitter||800);
+    if (kind==='shadow'||kind==='rift'||kind==='swift'||kind==='toxic'||kind==='frost') e[secondary?'secondVariantNextAt':'variantNextAt']=now+(v.every||v.dashEvery||v.puffEvery||0)*.5+this.random()*(v.jitter||800);
     if (kind==='golden') {e.variantUntil=now+v.lifeMs;e.goldMode='flee';e.goldModeUntil=now+v.fleeMs*.5;}
     if (kind==='shield') e.shieldAngle=Number.isFinite(e.facing)?e.facing:0;
     return e;
   },
   // Runs every tick before the enemy's own AI. Returns true when the variant
   // drives the movement this tick (golden flee).
-  variantTick(e,c){
-    const v=VARIANTS[e.variant],{now,dt}=c;
-    if (e.variant==='frenzy') {
+  variantTick(e,c,kind=e.variant){
+    const v=VARIANTS[kind],{now,dt}=c;
+    const nextAt=kind===e.variant?'variantNextAt':'secondVariantNextAt';
+    if (kind==='frenzy') {
       const bonus=dt*1000*v.haste;
       if (e.nextAttack>now) e.nextAttack=Math.max(now,e.nextAttack-bonus);
       if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
@@ -153,22 +165,22 @@ const methods={
       if ((e.phase==='windup'||e.phase==='aim')&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-dt*1000*(1/v.windup-1));
       return false;
     }
-    if (e.variant==='frost') {
-      if (now>=e.variantNextAt&&Math.hypot(e.vx||0,e.vy||0)>20) {
-        this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.trailR,armAt:now,until:now+v.trailMs,damage:0,effect:'slow',force:v.trailSlow,frost:true,trail:true});
-        e.variantNextAt=now+v.trailEvery;
+    if (kind==='frost') {
+      if (now>=e[nextAt]&&Math.hypot(e.vx||0,e.vy||0)>20) {
+        this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.trailR,armAt:now,until:now+v.trailMs,damage:0,effect:'slow',force:v.trailSlow,frost:true,trail:true,variantOrigin:'frost'});
+        e[nextAt]=now+v.trailEvery;
       }
       return false;
     }
-    if (e.variant==='toxic') {
-      if (now>=e.variantNextAt) {
+    if (kind==='toxic') {
+      if (now>=e[nextAt]) {
         this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.puffR,armAt:now+v.puffDelay,until:now+v.puffDelay+v.puffMs,
-          damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true});
-        e.variantNextAt=now+v.puffEvery;
+          damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true,variantOrigin:'toxic'});
+        e[nextAt]=now+v.puffEvery;
       }
       return false;
     }
-    if (e.variant==='swift') {
+    if (kind==='swift') {
       if (e.swiftDashUntil>now) {
         const speed=v.dashLength/v.dashMs*1000;
         e.vx=Math.cos(e.swiftDashAngle)*speed;e.vy=Math.sin(e.swiftDashAngle)*speed;e.facing=e.swiftDashAngle;
@@ -176,10 +188,10 @@ const methods={
       }
       if (e.swiftWarnUntil>now) {e.vx=0;e.vy=0;e.facing=e.swiftDashAngle;return true;}
       if (e.swiftWarnUntil) {
-        e.swiftWarnUntil=0;e.swiftDashUntil=now+v.dashMs;e.variantNextAt=now+v.dashMs+v.dashEvery;
+        e.swiftWarnUntil=0;e.swiftDashUntil=now+v.dashMs;e[nextAt]=now+v.dashMs+v.dashEvery;
         return true;
       }
-      if (now>=e.variantNextAt&&e.phase==='hunt'&&c.dist<v.dashRange) {
+      if (now>=e[nextAt]&&e.phase==='hunt'&&c.dist<v.dashRange) {
         const angle=Math.atan2(c.ny,c.nx);
         e.swiftDashAngle=angle;e.swiftWarnUntil=now+v.dashWarnMs;e.facing=angle;e.vx=0;e.vy=0;
         this.addHazard(e,{kind:'line',arrow:true,x:e.x,y:e.y,angle,length:v.dashLength+e.r,width:v.dashWidth,
@@ -190,7 +202,7 @@ const methods={
     }
     // 방패: the enemy moves and attacks as usual; only its head (body sprite and
     // shield) turns toward where it would face at turnDeg per second.
-    if (e.variant==='shield') {
+    if (kind==='shield') {
       const moving=Math.hypot(e.vx||0,e.vy||0)>1;
       // e.angle is a decorative spin every enemy advances each tick, so it is never a target.
       const toPlayer=Number.isFinite(c.nx)&&(c.nx||c.ny)?Math.atan2(c.ny,c.nx):e.shieldAngle??0;
@@ -221,14 +233,14 @@ const methods={
       }
       return false;
     }
-    if (e.variant==='shadow') {
-      if (!(e.hiddenUntil>now)&&now>=e.variantNextAt) {
+    if (kind==='shadow') {
+      if (!(e.hiddenUntil>now)&&now>=e[nextAt]) {
         e.hiddenUntil=now+v.hideMs;e.invulnUntil=Math.max(e.invulnUntil||0,e.hiddenUntil);
-        e.variantNextAt=now+v.hideMs+v.every;
+        e[nextAt]=now+v.hideMs+v.every;
       }
       return false;
     }
-    if (e.variant==='rift') {
+    if (kind==='rift') {
       if (e.tearAt&&now>=e.tearAt) {
         this.addHazard(e,{kind:'circle',x:e.tearX,y:e.tearY,r:v.tearR,armAt:now+v.tearDelay,until:now+v.tearDelay+150,
           damage:Math.round(v.tearDamage*(e.power||1)),style:'rift'});
@@ -241,8 +253,8 @@ const methods={
         e.riftTo=null;e.riftAt=0;
         // A dash started during the warning would pull the body back to its old landing point.
         this.cancelDash(e,now);
-        e.variantNextAt=now+v.every+this.random()*v.jitter;
-      } else if (!e.riftTo&&now>=e.variantNextAt&&e.phase==='hunt') {
+        e[nextAt]=now+v.every+this.random()*v.jitter;
+      } else if (!e.riftTo&&now>=e[nextAt]&&e.phase==='hunt') {
         const a=this.random()*Math.PI*2,d=v.near+this.random()*(v.far-v.near);
         e.riftTo={x:Math.round(clampWorld(c.p.x+Math.cos(a)*d,this.mode,e.r)),y:Math.round(clampWorld(c.p.y+Math.sin(a)*d,this.mode,e.r))};
         e.riftFromX=Math.round(e.x);e.riftFromY=Math.round(e.y);
@@ -250,7 +262,7 @@ const methods={
       }
       return false;
     }
-    if (e.variant==='golden') {
+    if (kind==='golden') {
       if (e.goldMode==='attack') {
         if (e.phase!=='hunt') e.goldAttacked=true;
         if (!(e.goldAttacked&&e.phase==='hunt')&&now<e.goldModeUntil) return false;
@@ -266,7 +278,7 @@ const methods={
     return false;
   },
   variantDamage(e,amount,info,now){
-    if (e.variant!=='shield'||!(amount>0)) return amount;
+    if ((e.variant!=='shield'&&e.secondVariant!=='shield')||!(amount>0)) return amount;
     const v=VARIANTS.shield;
     if (!(e.guardBrokenUntil>now)&&this.shieldFacesHit(e,info,e.shieldAngle??0,v.arcDeg/2*Math.PI/180)) {
       this.batch21Guard(e,this.hitBy,now);
@@ -275,7 +287,7 @@ const methods={
     return Math.max(1,Math.round(amount*v.taken));
   },
   variantSpeed(e,now){
-    return e.variant==='shadow'&&e.hiddenUntil>now?VARIANTS.shadow.hideSpeed:1;
+    return (e.variant==='shadow'||e.secondVariant==='shadow')&&e.hiddenUntil>now?VARIANTS.shadow.hideSpeed:1;
   },
   toxicDamage(power){
     return Math.max(1,Math.round(VARIANTS.toxic.tick*(power||1)));
@@ -288,12 +300,12 @@ const methods={
     else if (variant==='toxic') this.applyPoison(id,type,this.toxicDamage(power),now,player);
     else if (variant==='frost') this.applySlow(player,v.slowFactor,v.slowMs,now);
   },
-  variantKilled(e,now){
-    const v=VARIANTS[e.variant];
-    if (e.variant==='toxic') {
+  variantKilled(e,now,kind=e.variant){
+    const v=VARIANTS[kind];
+    if (kind==='toxic') {
       this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,growMs:v.cloudGrowMs,armAt:now+v.flaskMs,until:now+v.flaskMs+v.cloudMs,
-        damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true,flask:true});
-    } else if (e.variant==='split'&&!e.splitChild) {
+        damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true,flask:true,variantOrigin:'toxic'});
+    } else if (kind==='split'&&!e.splitChild) {
       const who=(this.lastPlayers||[])[0]||null;
       let awayA=who?Math.atan2(e.y-who.y,e.x-who.x):(e.angle||0);
       if (!who) {

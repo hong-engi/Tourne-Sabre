@@ -3,7 +3,7 @@ const rules=require('../../../frontend/src/gameRules');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const V=rules.AUGMENT_VALS;
 const SERVER_KEYS=['embedded','carvedHits'];
-const SLAM_RADIUS=rules.SPELLS.find(s=>s.id==='slam').radius;
+const SLAM_RADIUS=rules.SKILLS.find(s=>s.id==='slam').radius;
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
 const onZone=(z,e)=>hazardTouches({kind:z.shape==='ring'?'circle':z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread},e.x,e.y,e.r||20,0);
 

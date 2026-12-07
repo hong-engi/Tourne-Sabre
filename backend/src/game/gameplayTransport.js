@@ -260,6 +260,7 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
       try {
         if (!payload || !socket.data.pid || String(payload.id) !== socket.data.pid) throw new Error('현재 연결된 플레이어만 부활할 수 있습니다.');
         const row = progression.reviveSync(payload.id);
+        playLog.noteCoinRevive(payload.id);
         const arena = runtime.arenaFor(payload.id);
         if (arena && arena.bleeds) for (const [key, b] of arena.bleeds) if (b && String(b.id) === String(payload.id)) arena.bleeds.delete(key);
         if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });

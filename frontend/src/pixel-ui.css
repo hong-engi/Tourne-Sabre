@@ -14,7 +14,7 @@
 .skill-slot, .skill-tooltip, .health-track, .experience-track, .lobby-card, .settings-nickname input, .join-form button,
 .mode-badge, .mode-switch-btn, .control-mode-toggle,
 .skill-picker, .skill-card, .skill-card-icon, .skill-picker-close, .pause-memo-text, .pause-memo-augments,
-.touch-skill-btn, .touch-joystick-base, .touch-joystick-knob, .run-summary {
+.touch-skill-btn, .touch-joystick-base, .touch-joystick-knob {
   --frame: #56736a;
   border: 0 !important;
   border-radius: 0 !important;
@@ -101,7 +101,7 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .join-form .loadout-slots { gap: 7px; }
 .control-mode-toggle { --px: 2px; font: 10px var(--font-pixel-sm); }
 .control-mode-toggle[aria-pressed="true"] { --frame: #82d9ba; }
-.run-summary { --frame: #d4b79055; --px: 2px; font: 12px/1.5 var(--font-pixel); background: #1c1a14; }
+.run-summary { font: 12px/1.5 var(--font-pixel); background: none; }
 .join-error { font: 12px var(--font-pixel); }
 
 /* ---------- skill picker (lobby loadout) ---------- */
@@ -288,20 +288,13 @@ h1 em { font-style: normal; }
 .touch-skill-btn.touch-skill-autocast .touch-charge-pips { left: auto; right: 3px; transform: none; }
 
 /* ---------- lobby scoreboard ---------- */
-.scoreboard, .scoreboard-tab, .scoreboard-handle {
+.scoreboard, .scoreboard-tab {
   --frame: #56736a;
   border: 0 !important; border-radius: 0 !important;
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo) !important;
-}
-.scoreboard-handle { --frame: #eacb79; --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
-.scoreboard-handle:active { transform: translateX(var(--px)); }
-.scoreboard-handle-open:active { transform: translateX(calc(-1 * var(--px))); }
-@media(max-width: 1020px) {
-  .scoreboard-handle:active { transform: translateY(var(--px)); }
-  .scoreboard-handle-open:active { transform: translateY(calc(-1 * var(--px))); }
 }
 .scoreboard { --frame: #5f8a72; --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
 .scoreboard-head h2 { font: 700 12px/1.3 var(--font-pixel); }
@@ -369,6 +362,7 @@ h1 em { font-style: normal; }
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame), inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
   margin-top: 0;
 }
+.pause-menu .setting-toggle + .setting-toggle, .pause-menu .setting-toggle + .mode-recommendation { margin-top: 10px; }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .settings-label { font: 12px var(--font-pixel); color: #c9d9c1; }
 .settings-segment { display: flex; gap: 6px; }
@@ -385,25 +379,91 @@ h1 em { font-style: normal; }
 /* 다섯 난이도가 입장 버튼 너비 안에서 한 줄로 고르게 나뉜다. */
 .lobby-difficulty { align-self: stretch; }
 .lobby-difficulty .settings-segment { flex-wrap: nowrap; justify-content: center; gap: 6px; padding-top: 8px; width: 100%; }
-.lobby-difficulty .settings-option { flex: 1; min-width: 0; justify-content: center; padding-inline: 4px; }
+.lobby-difficulty .settings-option { position: relative; flex: 1; min-width: 0; justify-content: center; padding: 6px 4px 8px; }
 /* 픽셀 테두리 색(--frame)을 색으로 등록해 두어야 테두리가 서서히 바뀔 수 있다. 값은 모두 색이다. */
 @property --frame { syntax: '<color>'; inherits: true; initial-value: transparent; }
 /* 난이도 버튼을 고르면 바탕·글자·테두리가 서서히 켜지고 꺼진다. */
 .lobby-difficulty .settings-option { transition: --frame .4s ease, background-color .4s ease, color .4s ease; }
-.lobby-difficulty .settings-option[aria-disabled='true'] { opacity: .65; cursor: not-allowed; }
-.difficulty-lock { position: absolute; top: -5px; right: 0; color: #dbc486; }
+.lobby-difficulty .settings-option[aria-disabled='true'] { background: #070e13; --frame: #364743; color: #6c7c77; cursor: not-allowed; }
+.lobby-difficulty .settings-option[aria-disabled='true']:active { transform: translateY(1px); }
+.difficulty-lock-overlay { position: absolute; inset: 0; pointer-events: none; }
+.difficulty-chains { position: absolute; inset: -2px; overflow: hidden; pointer-events: none; z-index: 1; }
+.difficulty-chain-track {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(calc(-50% + var(--chain-x, 0px)), calc(-50% + var(--chain-y))) rotate(var(--chain-angle));
+}
+.difficulty-chain-track[data-layer='0'] { --chain-hi: #8a97a6; --chain-mid: #5b6775; --chain-lo: #37414d; --chain-bridge: #a5b2c2; }
+.difficulty-chain-track[data-layer='1'] { --chain-hi: #aab7c5; --chain-mid: #748291; --chain-lo: #45505d; --chain-bridge: #c6d2df; }
+.difficulty-chain-track[data-layer='2'] { --chain-hi: #c8d3df; --chain-mid: #8b99a8; --chain-lo: #53606e; --chain-bridge: #e3ebf3; }
+.difficulty-chain-strand {
+  display: block; transform: translateX(var(--chain-shift));
+  filter: drop-shadow(0 2px 0 #070d12);
+}
+/* 고리마다 자기 중심을 축으로 따로 흔들린다(SVG 안이라 1px = 화면 2px). */
+.difficulty-chain-link { transform-box: fill-box; transform-origin: 50% 50%; }
+.difficulty-lock-wrap {
+  position: absolute; z-index: 2; left: 50%; top: 50%;
+  transform: translate(calc(-50% + var(--lock-x)), calc(-50% + var(--lock-y))) rotate(var(--lock-tilt));
+}
+.difficulty-lock {
+  display: block; transform-origin: 50% 10%;
+  filter: drop-shadow(2px 2px 0 #070d12);
+}
+.difficulty-lock-rattling .difficulty-chain-strand {
+  animation: difficulty-chain-twang var(--rattle-dur, 460ms) cubic-bezier(0.22, 0.61, 0.36, 1) var(--rattle-delay, 0ms);
+}
+.difficulty-lock-rattling .difficulty-chain-link {
+  animation: difficulty-link-jiggle 560ms cubic-bezier(0.22, 0.61, 0.36, 1) var(--link-delay, 0ms) both;
+}
+.difficulty-lock-rattling .difficulty-lock {
+  animation: difficulty-lock-swing 720ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes difficulty-chain-twang {
+  0% { transform: translateX(var(--chain-shift)); }
+  10% { transform: translateX(calc(var(--chain-shift) + var(--rattle-dir) * 1.5px)) translateY(calc(var(--rattle-dir) * -2.2px)) scaleX(1.035) rotate(calc(var(--rattle-dir) * -1.6deg)); }
+  24% { transform: translateX(calc(var(--chain-shift) - var(--rattle-dir) * 1.1px)) translateY(calc(var(--rattle-dir) * 1.6px)) scaleX(0.985) rotate(calc(var(--rattle-dir) * 1.1deg)); }
+  40% { transform: translateX(calc(var(--chain-shift) + var(--rattle-dir) * 0.7px)) translateY(calc(var(--rattle-dir) * -1px)) scaleX(1.015) rotate(calc(var(--rattle-dir) * -0.7deg)); }
+  58% { transform: translateX(calc(var(--chain-shift) - var(--rattle-dir) * 0.4px)) translateY(calc(var(--rattle-dir) * 0.6px)) rotate(calc(var(--rattle-dir) * 0.4deg)); }
+  76% { transform: translateX(calc(var(--chain-shift) + var(--rattle-dir) * 0.2px)) translateY(calc(var(--rattle-dir) * -0.3px)) rotate(calc(var(--rattle-dir) * -0.2deg)); }
+  90% { transform: translateX(var(--chain-shift)) translateY(calc(var(--rattle-dir) * 0.15px)); }
+  100% { transform: translateX(var(--chain-shift)); }
+}
+@keyframes difficulty-link-jiggle {
+  0%, 100% { transform: none; }
+  12% { transform: translateY(calc(var(--rattle-dir) * var(--link-amp) * -1.1px)) rotate(calc(var(--link-twist) * var(--link-amp) * -16deg)); }
+  30% { transform: translateY(calc(var(--rattle-dir) * var(--link-amp) * 0.8px)) rotate(calc(var(--link-twist) * var(--link-amp) * 11deg)); }
+  48% { transform: translateY(calc(var(--rattle-dir) * var(--link-amp) * -0.45px)) rotate(calc(var(--link-twist) * var(--link-amp) * -6deg)); }
+  66% { transform: translateY(calc(var(--rattle-dir) * var(--link-amp) * 0.2px)) rotate(calc(var(--link-twist) * var(--link-amp) * 3deg)); }
+  84% { transform: rotate(calc(var(--link-twist) * var(--link-amp) * -1deg)); }
+}
+@keyframes difficulty-lock-swing {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  8% { transform: translate(1px, -2px) rotate(-15deg); }
+  22% { transform: translate(-1px, 1px) rotate(11deg); }
+  38% { transform: translate(0.5px, 0) rotate(-7deg); }
+  54% { transform: translate(-0.5px, 0) rotate(4.5deg); }
+  70% { transform: translate(0, 0) rotate(-2.5deg); }
+  85% { transform: translate(0, 0) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .difficulty-lock-rattling .difficulty-chain-strand,
+  .difficulty-lock-rattling .difficulty-chain-link,
+  .difficulty-lock-rattling .difficulty-lock { animation: none; }
+}
 .lobby-difficulty-item { position: relative; display: inline-flex; flex: 1 1 0; min-width: 0; }
 /* 난이도 설명 말풍선: 호버(터치는 누른 버튼) 위에 겹쳐 띄워 입장 버튼을 가리지 않고 카드 크기도 바꾸지 않는다. */
 .lobby-difficulty-note {
-  --frame: var(--difficulty-frame, #82d9ba); --px: 2px;
-  position: absolute; z-index: 30; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  --frame: var(--difficulty-frame, #82d9ba); --px: 2px; --difficulty-note-shift: 0px;
+  position: absolute; z-index: 30; bottom: calc(100% + 12px); left: 50%;
+  transform: translateX(calc(-50% + var(--difficulty-note-shift)));
   width: max-content; max-width: min(240px, 70vw); padding: 8px 10px; background: var(--difficulty-bg, #09151d);
   font: 12px/1.4 var(--font-pixel); text-align: center; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance;
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
   filter: drop-shadow(3px 3px 0 #000a); pointer-events: none;
 }
 .lobby-difficulty-note::before {
-  content: ''; position: absolute; left: 50%; top: 100%; width: 0; height: 0; transform: translateX(-50%);
+  content: ''; position: absolute; top: 100%; width: 0; height: 0; transform: translateX(-50%);
+  left: clamp(10px, calc(50% - var(--difficulty-note-shift)), calc(100% - 10px));
   border: 6px solid transparent; border-bottom: 0; border-top-color: var(--frame); margin-top: 2px;
 }
 .lobby-difficulty-note[data-difficulty] { color: var(--difficulty-ink); }
@@ -429,11 +489,6 @@ h1 em { font-style: normal; }
   --frame: var(--lobby-board-frame);
   background: linear-gradient(var(--lobby-board-accent), var(--lobby-board-accent)) top / 100% 3px no-repeat, #101d23;
 }
-.lobby-columns .scoreboard-handle {
-  --frame: var(--lobby-board-accent);
-  background: linear-gradient(var(--lobby-board-accent), var(--lobby-board-accent)) top / 100% 3px no-repeat, #101d23;
-}
-.lobby-columns .scoreboard-handle:hover { background-color: #1a2d36; }
 /* 로비 제목: 슈퍼하드는 글자가 불타고(속이 일렁이는 불길, 위로 솟는 불꽃과 불씨), 지옥은 핏빛으로 불타며 치직거린다. */
 .lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem) {
   position: relative; display: inline-block; isolation: isolate;
@@ -822,8 +877,8 @@ h1 em { font-style: normal; }
 
 .lobby-card.lobby-card-entering { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-block: 26px; }
 /* 입장 연출 동안에는 하단 메뉴·순위표·손잡이를 치우고 카드를 제목과 버튼만 담는 크기로 줄인다. */
-.lobby-card-entering + .lobby-dock { display: none; }
-.lobby-columns:has(.lobby-card-entering) :is(.scoreboard-drawer, .scoreboard-handle) { display: none; }
+.lobby-card-entering + .lobby-dock-row { display: none; }
+.lobby-columns:has(.lobby-card-entering) :is(.scoreboard-drawer, .lobby-side-dock) { display: none; }
 .lobby-columns > .lobby-card.lobby-card-entering { min-height: 0; }
 /* 검이 날아간 뒤 남는 위 여백을 큰 제목이 채운다. */
 .lobby-card-entering .lobby-wordmark { position: relative; margin: 0; font-size: clamp(18px, 7vw, 36px); }
@@ -832,4 +887,7 @@ h1 em { font-style: normal; }
 /* 입장 연출에서 부딪히는 칼은 지옥·슈퍼하드 입장 버튼(필터로 따로 쌓임)보다 위에 그린다. */
 .lobby-card-entering .lobby-emblem { z-index: 5; }
 .lobby-card-entering:has(.lobby-wordmark) { padding-block: 28px; }
-.lobby-card-entering .run-summary, .lobby-card-entering .arena-entry-button { margin: 0; }
+.lobby-card-entering .arena-entry-button { margin: 0; }
+
+.px-x-ink { fill: currentColor; }
+.px-x-shade { fill: #02060a; }

@@ -1,0 +1,189 @@
+import React, { useEffect, useRef } from 'react';
+
+// 성흔 창의 픽셀 연결선과 픽셀 원형 노드. 배경 밤하늘과 같은 3px 격자를 쓴다.
+const PIXEL = 3;
+const VIEW_W = 1000;
+const VIEW_H = 620;
+
+function plotLine(ctx, x0, y0, x1, y1, thick, dash) {
+  const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  const steep = dy > dx;
+  let err = dx - dy, x = x0, y = y0, step = 0;
+  for (;;) {
+    if (!dash || step % (dash[0] + dash[1]) < dash[0]) {
+      ctx.fillRect(x, y, 1, 1);
+      if (thick) ctx.fillRect(steep ? x + 1 : x, steep ? y : y + 1, 1, 1);
+    }
+    if (x === x1 && y === y1) break;
+    const e2 = err * 2;
+    if (e2 > -dy) { err -= dy; x += sx; }
+    if (e2 < dx) { err += dx; y += sy; }
+    step++;
+  }
+}
+
+function plotRing(ctx, cx, cy, rx, ry, dash, part) {
+  const steps = Math.ceil(Math.PI * 2 * Math.max(rx, ry) * (part == null ? 1 : part));
+  const seen = {};
+  let index = 0;
+  for (let i = 0; i < steps; i++) {
+    const a = (i / Math.ceil(Math.PI * 2 * Math.max(rx, ry))) * Math.PI * 2 - Math.PI / 2;
+    const x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy + Math.sin(a) * ry);
+    const key = x + ',' + y;
+    if (seen[key]) continue;
+    seen[key] = true;
+    if (!dash || index % (dash[0] + dash[1]) < dash[0]) ctx.fillRect(x, y, 1, 1);
+    index++;
+  }
+}
+
+// lines: { x1, y1, x2, y2, color, thick, dash, alpha }, rings: { cx, cy, r, color, dash } — 좌표는 1000×620 기준.
+// delay·dur(ms)가 있으면 처음 그릴 때 그 시간에 맞춰 선을 시작점부터 이어 그린다.
+export function PixelLinks({ lines, rings }) {
+  const canvasRef = useRef(null);
+  const sizeRef = useRef(null);
+  const key = JSON.stringify([lines, rings]);
+  const dataRef = useRef({ lines, rings });
+  dataRef.current = { lines, rings };
+  const revealRef = useRef(null);
+
+  const draw = () => {
+    const canvas = canvasRef.current;
+    if (!canvas || !canvas.width) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const mx = v => Math.round((v / VIEW_W) * (w - 1));
+    const my = v => Math.round((v / VIEW_H) * (h - 1));
+    ctx.clearRect(0, 0, w, h);
+    const data = dataRef.current;
+    const elapsed = revealRef.current == null ? Infinity : performance.now() - revealRef.current;
+    const partOf = item => (item.delay == null ? 1 : Math.max(0, Math.min(1, (elapsed - item.delay) / (item.dur || 1))));
+    (data.rings || []).forEach(r => {
+      const part = partOf(r);
+      if (part <= 0) return;
+      ctx.globalAlpha = r.alpha == null ? 1 : r.alpha;
+      ctx.fillStyle = r.color;
+      plotRing(ctx, mx(r.cx), my(r.cy), (r.r / VIEW_W) * (w - 1), (r.r / VIEW_H) * (h - 1), r.dash, part);
+    });
+    (data.lines || []).forEach(l => {
+      const part = partOf(l);
+      if (part <= 0) return;
+      ctx.globalAlpha = l.alpha == null ? 1 : l.alpha;
+      ctx.fillStyle = l.color;
+      const x0 = mx(l.x1), y0 = my(l.y1), x1 = mx(l.x2), y1 = my(l.y2);
+      plotLine(ctx, x0, y0, Math.round(x0 + (x1 - x0) * part), Math.round(y0 + (y1 - y0) * part), l.thick, l.dash);
+    });
+    ctx.globalAlpha = 1;
+  };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const host = canvas && canvas.parentElement;
+    if (!host) return undefined;
+    const resize = () => {
+      const w = Math.max(1, Math.ceil(host.clientWidth / PIXEL));
+      const h = Math.max(1, Math.ceil(host.clientHeight / PIXEL));
+      if (sizeRef.current === w + 'x' + h) return;
+      sizeRef.current = w + 'x' + h;
+      canvas.width = w;
+      canvas.height = h;
+      draw();
+    };
+    const items = (dataRef.current.lines || []).concat(dataRef.current.rings || []);
+    const end = items.reduce((m, it) => (it.delay == null ? m : Math.max(m, it.delay + (it.dur || 0))), 0);
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (end > 0 && !still) revealRef.current = performance.now();
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    let frame = 0;
+    if (end > 0 && !still) {
+      let last = 0;
+      const tick = now => {
+        if (now - revealRef.current > end) {
+          revealRef.current = null;
+          draw();
+          return;
+        }
+        frame = requestAnimationFrame(tick);
+        if (now - last < 1000 / 30) return;
+        last = now;
+        draw();
+      };
+      frame = requestAnimationFrame(tick);
+    }
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(draw, [key]);
+
+  return <canvas ref={canvasRef} className="pixel-links" aria-hidden="true" />;
+}
+
+const discCache = {};
+
+// 칸 하나가 2px인 픽셀 원. 바깥부터 후광(선택 표시)·테두리 두 겹·안쪽 채움으로 나눈다.
+function discPaths(cells) {
+  if (discCache[cells]) return discCache[cells];
+  const c = cells / 2, r = cells / 2 - 1;
+  const paths = { halo: '', ring: '', ring2: '', fill: '' };
+  for (let y = 0; y < cells; y++) {
+    for (let x = 0; x < cells; x++) {
+      const d = Math.hypot(x + 0.5 - c, y + 0.5 - c);
+      const layer = d > r + 1 ? null : d > r ? 'halo' : d > r - 1 ? 'ring' : d > r - 2 ? 'ring2' : 'fill';
+      if (layer) paths[layer] += `M${x} ${y}h1v1h-1z`;
+    }
+  }
+  discCache[cells] = paths;
+  return paths;
+}
+
+const hexCache = {};
+
+// 꼭짓점이 위아래로 선 픽셀 육각형. 층 구성과 CSS 클래스는 PixelDisc와 같다.
+function hexPaths(cells) {
+  if (hexCache[cells]) return hexCache[cells];
+  const c = cells / 2, r = cells / 2 - 1, k = Math.sqrt(3);
+  const paths = { halo: '', ring: '', ring2: '', fill: '' };
+  for (let y = 0; y < cells; y++) {
+    for (let x = 0; x < cells; x++) {
+      const dx = Math.abs(x + 0.5 - c), dy = Math.abs(y + 0.5 - c);
+      const d = Math.max((dx * 2) / k, dy + dx / k);
+      const layer = d > r + 1 ? null : d > r ? 'halo' : d > r - 1 ? 'ring' : d > r - 2 ? 'ring2' : 'fill';
+      if (layer) paths[layer] += `M${x} ${y}h1v1h-1z`;
+    }
+  }
+  hexCache[cells] = paths;
+  return paths;
+}
+
+export function PixelHex({ size }) {
+  const cells = Math.round(size / 2);
+  const paths = hexPaths(cells);
+  return (
+    <svg className="pixel-disc" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges">
+      <path d={paths.halo} className="pixel-disc-halo" />
+      <path d={paths.ring} className="pixel-disc-ring" />
+      <path d={paths.ring2} className="pixel-disc-ring2" />
+      <path d={paths.fill} className="pixel-disc-fill" />
+    </svg>
+  );
+}
+
+export function PixelDisc({ size }) {
+  const cells = Math.round(size / 2);
+  const paths = discPaths(cells);
+  return (
+    <svg className="pixel-disc" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges">
+      <path d={paths.halo} className="pixel-disc-halo" />
+      <path d={paths.ring} className="pixel-disc-ring" />
+      <path d={paths.ring2} className="pixel-disc-ring2" />
+      <path d={paths.fill} className="pixel-disc-fill" />
+    </svg>
+  );
+}

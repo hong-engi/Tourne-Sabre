@@ -495,33 +495,73 @@
     return true;
   }
 
-  function iaidoLine(q,f){
-    const ctx=q.ctx,t=q.t,ink=q.ink,reduced=q.reduced;const len=f.len,w=f.w;
-        const p=t.progress,fade=Math.pow(1-p,1.35),flash=Math.max(0,1-p*3.8);
-        ctx.save();ctx.beginPath();ctx.rect(0,-w/2,len,w);ctx.clip();
-        ctx.fillStyle=ink(.16*fade);ctx.fillRect(0,-w/2,len,w);
-        const split=(reduced?.12:(.08+.55*Math.pow(p,.65)))*w,bandH=w*.42;
-        [-1,1].forEach(function(dir){
-          const cy=dir*split;
-          const bg=ctx.createLinearGradient(0,cy-bandH/2,0,cy+bandH/2);
-          bg.addColorStop(0,'rgba(120,230,220,0)');
-          bg.addColorStop(.5,ink(.48*fade));
-          bg.addColorStop(1,'rgba(120,230,220,0)');
-          ctx.fillStyle=bg;ctx.fillRect(0,cy-bandH/2,len,bandH);
-        });
-        line(ctx,0,0,len,0,ink(.78*fade),Math.max(4,w*.28*fade));
-        line(ctx,0,0,len,0,`rgba(255,255,255,${(.96*(.4+.6*flash)).toFixed(3)})`,Math.max(2,6*(.35+.65*flash)));
-        if(flash>0){
-          [len*.15,len*.55,len*.88].forEach(function(px){
-            const s=(10+w*.22)*flash;
-            line(ctx,px-s*.7,-s,px+s*.7,s,`rgba(255,255,255,${(.9*flash).toFixed(3)})`,2.5);
-          });
-        }
-        if(!reduced)for(let i=1;i<=5;i++){
-          const px=len*i/6,sy=(i%2?1:-1)*(10+w*.4*p);
-          line(ctx,px-14,sy*.4,px+14,sy,ink(.55*fade),2);
-        }
-        ctx.restore();
+  let iaidoBuffer;
+  function pixelIaido(drawShape){
+    return function(q,frame){
+      const {ctx,z}=q,m=ctx.getTransform?.(),doc=ctx.canvas?.ownerDocument;
+      if(!m||!doc)return drawShape(q,frame);
+
+      if(!iaidoBuffer)iaidoBuffer=doc.createElement('canvas').getContext('2d');
+      if(!iaidoBuffer)return drawShape(q,frame);
+      const pixels=iaidoBuffer,buffer=pixels.canvas;
+      // Apply aim and camera transforms before sampling so the cells stay square
+      // and remain on the same screen grid as the camera moves.
+      const cell=Math.max(1,Math.round(4*(doc.defaultView?.devicePixelRatio||1)));
+      const reach=z.kind==='line'
+        ? Math.hypot(z.length||100,(z.width||60)/2)+26
+        : q.r*1.18+12;
+      const rx=reach*Math.hypot(m.a,m.c),ry=reach*Math.hypot(m.b,m.d);
+      const x=Math.max(0,Math.floor((m.e-rx)/cell))*cell;
+      const y=Math.max(0,Math.floor((m.f-ry)/cell))*cell;
+      const w=Math.ceil(Math.min(ctx.canvas.width-x,m.e+rx-x)/cell);
+      const h=Math.ceil(Math.min(ctx.canvas.height-y,m.f+ry-y)/cell);
+      if(w<=0||h<=0)return;
+      if(buffer.width<w||buffer.height<h){
+        buffer.width=Math.max(buffer.width,w);
+        buffer.height=Math.max(buffer.height,h);
+      }
+      pixels.setTransform(1,0,0,1,0,0);
+      pixels.clearRect(0,0,w,h);
+      pixels.setTransform(m.a/cell,m.b/cell,m.c/cell,m.d/cell,(m.e-x)/cell,(m.f-y)/cell);
+      pixels.save();
+      pixels.lineCap=ctx.lineCap;
+      drawShape(Object.assign({},q,{ctx:pixels}),frame);
+      pixels.restore();
+
+      ctx.save();
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(buffer,0,0,w,h,x,y,w*cell,h*cell);
+      ctx.restore();
+    };
+  }
+
+  function iaidoLine(q,{len,w}){
+    const {ctx,t,ink,reduced}=q,p=t.progress,fade=Math.pow(1-p,1.35);
+    const flash=clamp(1-p*3.8),edge=w*(reduced?.19:.19+.3*p);
+    ctx.fillStyle=ink(.18*fade);
+    ctx.fillRect(0,-w/2,len,w);
+    for(let dir=-1;dir<=1;dir+=2){
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(len*.19,dir*edge);
+      ctx.lineTo(len*.7,dir*edge*.72);
+      ctx.lineTo(len,0);
+      ctx.lineTo(len*.74,dir*edge*.25);
+      ctx.lineTo(len*.19,dir*edge*.42);
+      ctx.closePath();
+      ctx.fillStyle=ink(.78*fade);
+      ctx.fill();
+    }
+    ctx.lineCap='butt';
+    line(ctx,0,0,len,0,ink(.88*fade),Math.max(5,w*.19*fade));
+    line(ctx,0,0,len,0,`rgba(240,255,255,${(.36+.6*flash)*fade})`,4+5*flash);
+    if(!reduced)for(let i=1;i<=5;i++){
+      const x=len*i/6,y=(i%2?1:-1)*w*(.23+.18*p);
+      const size=5+5*flash;
+      ctx.fillStyle=ink(.8*fade);
+      ctx.fillRect(x,y,size*1.6,size);
+    }
   }
 
   function crescentCone(q){
@@ -1925,31 +1965,45 @@
   def('windPath',reuse({cone:windFanCone}));
   def('emergencyBrake',reuse({boom:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'}}));
   def('overflowingCup',{tint:VIOLET,draw:circleOnly(instantDisc)});
-  def('eraOfIaido eraOfCross tipMastery',{draw:plain});
+  function burstSheet(key,fallback=instantDisc,artRadius=48){
+    return circleOnly(q=>{
+      if(!q.paintFx?.(q.ctx,key,0,0,q.r*96/artRadius,q.t.active,{angle:q.z.angle,left:q.z.left,reduced:q.reduced}))fallback(q);
+    });
+  }
+  function alignedSheet(q,key,len,width,artLength,artWidth,fillWidth=false){
+    if(len<=0)return false;
+    const {ctx,z,t,reduced}=q,size=len*96/artLength;
+    const verticalScale=width/(size*artWidth/96);
+    ctx.save();ctx.translate(len/2,0);ctx.scale(1,fillWidth?verticalScale:Math.min(1,verticalScale));
+    const drawn=q.paintFx?.(ctx,key,0,0,size,t.active,{left:z.left,reduced});
+    ctx.restore();
+    return drawn;
+  }
+  def('eraOfIaido eraOfCross',{draw:plain});
+  def('tipMastery',{draw:kinds((q,f)=>{
+    if(!alignedSheet(q,'tipMasterySlash',f.len,f.w,90,16))slashLineDraw(q,f);
+  })});
   def('tipBindContact',{draw:circleOnly(q=>q.paintFx?.(q.ctx,'art517',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))});
   def('titanSteps',{tint:GOLD,draw:circleOnly(instantDisc)});
-  def('wallPrisonBurst',{tint:FROST,draw:circleOnly(instantDisc)});
+  def('wallPrisonBurst',{tint:FROST,draw:burstSheet('wallPrisonBlast')});
+  def('bladePassageCross',{tint:FROST,draw:burstSheet('bladePassageCross')});
+  def('bossInterceptContact',{tint:FROST,draw:burstSheet('bossInterceptContact')});
+  def('kingOfBrinkSave',{tint:GOLD,draw:burstSheet('kingOfBrinkSave')});
   def('igniteSpread',{tint:ORANGE,raw:q=>{
     const {ctx,z,ink}=q,len=z.length||0,fade=clamp(z.left/230);
     ctx.save();ctx.rotate(z.angle||0);
-    line(ctx,0,0,len,0,ink(.55*fade),3);
-    for(let i=0;i<7;i++)circle(ctx,len*i/6,Math.sin(i*4)*4,1.7,ink(.85*fade));
+    if(!alignedSheet(q,'igniteSpreadLink',len,z.width||12,86,15)){
+      line(ctx,0,0,len,0,ink(.55*fade),3);
+      for(let i=0;i<7;i++)circle(ctx,len*i/6,Math.sin(i*4)*4,1.7,ink(.85*fade));
+    }
     ctx.restore();return true;
   }});
-  def('wallPrisonBurst',{tint:FROST,draw:circleOnly(instantDisc)});
-  def('igniteSpread',{tint:ORANGE,raw:q=>{
-    const {ctx,z,ink}=q,len=z.length||0,fade=clamp(z.left/230);
-    ctx.save();ctx.rotate(z.angle||0);
-    line(ctx,0,0,len,0,ink(.55*fade),3);
-    for(let i=0;i<7;i++)circle(ctx,len*i/6,Math.sin(i*4)*4,1.7,ink(.85*fade));
-    ctx.restore();return true;
-  }});
-  def('cannonCorpse',{tint:'255,140,120',draw:circleOnly(instantDisc)});
+  def('cannonCorpse',{tint:'255,140,120',draw:burstSheet('cannonCorpseBlast')});
   def('cannonCorpseFlight',{draw:circleOnly(q=>{
     const {ctx,r,z,reduced}=q;
     const spin=(z.angle||0)+(reduced?0:q.t.active/55);
     if (!q.paintArt?.(ctx,z.corpseType,0,0,r*2,spin,.9)) q.paintArt?.(ctx,'skeleton',0,0,r*2,spin,.9);
-    arc(ctx,r,0,TAU,q.ink(.48),1.5);
+    if(!q.paintFx?.(ctx,'cannonCorpseWind',0,0,r*2.5,q.t.active,{angle:z.angle,reduced}))arc(ctx,r,0,TAU,q.ink(.48),1.5);
   })});
   def('turretBlast',reuse({boom:{key:'bombExplosion'}}));
   def('slashArc',reuse({line:function(q,f){slashArcLine(q,f,false);}}));
@@ -1962,9 +2016,17 @@
   def('sabreThrow',reuse({line:sabreThrowLine}));
 
   def('crescent',{warn:'hidden',draw:kinds(null,crescentCone,null)});
-  def('iaido',{warnLine:iaidoWarnLine,warnRing:iaidoWarnRing,draw:kinds(iaidoLine,null,function(q){
-    if(q.z.kind==='circle'&&q.r)iaidoCircleBurst(q);else ringBurstDraw(q);
-  })});
+  const pixelIaidoLine=pixelIaido(iaidoLine);
+  def('iaido',{warnLine:pixelIaido(iaidoWarnLine),warnRing:pixelIaido(iaidoWarnRing),
+    draw:kinds((q,f)=>{
+      const sheath=q.z.sheath, key=sheath?'iaidoSheathReturn':q.z.horizonCut?'horizonCutArea':null;
+      const drawn=key&&alignedSheet(q,key,f.len,f.w,sheath?90:88,sheath?14:27,true);
+      if(!drawn)return pixelIaidoLine(q,f);
+      q.ctx.fillStyle=q.ink(.14*(1-q.t.progress));
+      q.ctx.fillRect(0,-f.w/2,f.len,f.w);
+    },null,pixelIaido(function(q){
+      if(q.z.kind==='circle'&&q.r)iaidoCircleBurst(q);else ringBurstDraw(q);
+    }))});
   function iaidoTrailLine(q,f){
     const ctx=q.ctx,z=q.z,t=q.t,ink=q.ink;
     const fade=clamp(z.left/600)*(.55+.2*Math.sin(t.beat*TAU)),settle=.35+.65*clamp(t.active/250);
@@ -1973,11 +2035,11 @@
     line(ctx,0,0,f.len,0,ink(.7*a),3);
     line(ctx,0,0,f.len,0,`rgba(255,255,255,${(.6*a).toFixed(3)})`,1.5);
   }
-  def('iaidoTrail',{draw:kinds(iaidoTrailLine,null,function(q){
+  def('iaidoTrail',{draw:kinds(pixelIaido(iaidoTrailLine),null,pixelIaido(function(q){
     const a=clamp(q.z.left/600)*.5;
     arc(q.ctx,q.r,0,TAU,q.ink(.7*a),3);
     arc(q.ctx,q.r,0,TAU,`rgba(255,255,255,${(.5*a).toFixed(3)})`,1.5);
-  })});
+  }))});
   def('phoenix',{tint:ORANGE,draw:kinds(phoenixLine)});
   def('crossScar',{draw:kinds(crossScarLine)});
   def('scarEcho',{linger:true,draw:kinds(crossScarLine)});
@@ -1986,6 +2048,7 @@
     const {ctx,z,ink,paintArt}=q,w=z.width||44;
     ctx.rotate(z.angle||0);
     const bladeLength=54;
+    if(z.red&&z.tag==='needle4'&&q.paintFx?.(ctx,'lastNeedleFlight',-bladeLength/2,0,bladeLength*96/86,q.t.active,{reduced:q.reduced}))return true;
     line(ctx,0,-w/2,0,w/2,ink(.42),2);
     if(z.red||!paintArt?.(ctx,'sabre',-bladeLength/2,0,w*.35,Math.PI/2,.92,0,1,bladeLength))
       sword(ctx,-bladeLength,0,Math.PI/2,bladeLength,ink(.95));
@@ -2016,7 +2079,8 @@
   },null,sawCircle)});
   def('bladeRain',{draw:circleOnly(bladeRainCircle)});
   def('gravityWell turretWell',{tint:VIOLET,draw:circleOnly(wellCircle)});
-  def('decoyFinalBlast sawKingBurst',{tint:ORANGE,draw:circleOnly(instantDisc)});
+  def('decoyFinalBlast',{tint:ORANGE,draw:circleOnly(instantDisc)});
+  def('sawKingBurst',{tint:ORANGE,draw:burstSheet('sawKingExpiration',instantDisc,44)});
   def('reignite',{tint:ORANGE,draw:circleOnly(q=>ringBurstDraw(q,{instant:true}))});
   def('wellEnd gravityTargetEnd',{tint:VIOLET,draw:circleOnly(q=>{
     if(!q.paintFx?.(q.ctx,q.z.look==='gravityTargetEnd'?'art512':'art388',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))ringBurstDraw(q,{instant:true});
@@ -2024,6 +2088,14 @@
   def('doomReserve',{tint:VIOLET,draw:circleOnly(q=>{if(!q.paintFx?.(q.ctx,'art515',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))instantDisc(q);})});
   def('sanctuary',{draw:circleOnly(sanctuaryCircle)});
   def('timeGarden',{draw:circleOnly(function(q){gardenCircle(q,false);})});
+  def('sereneSanctuary sereneGarden',{tint:GREEN,draw:circleOnly(q=>{
+    const sanctuary=q.z.look==='sereneSanctuary';
+    const size=q.r*96/43;
+    if(q.paintFx?.(q.ctx,'sereneYardFields',0,0,size,q.t.active,{reduced:q.reduced,alpha:sanctuary?.84:.65})){
+      arc(q.ctx,q.r,0,TAU,q.ink(sanctuary?.56:.36),1.5);
+    }else if(sanctuary)sanctuaryCircle(q);
+    else gardenCircle(q,false);
+  })});
   def('warBanner',{draw:circleOnly(function(q){gardenCircle(q,true);})});
   def('mirrorShield',{draw:circleOnly(function(q){mirrorShieldCircle(q,false);})});
   def('concaveMirror',{draw:circleOnly(function(q){mirrorShieldCircle(q,true);})});
@@ -2216,6 +2288,7 @@
   def('bladeResonance',{draw:circleOnly(q=>{
     if(!q.paintFx?.(q.ctx,'art381',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))boomArt('deflectImpact')(q);
   })});
+  def('parryPerfectBeat',{draw:burstSheet('parryPerfectBeat',instantDisc,45)});
   def('parryWave',{draw:circleOnly(q=>{
     const key=q.z.tag==='parryPayback'?'art415':'art381';
     if(!q.paintFx?.(q.ctx,key,0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced})){instantDisc(q);boomArt('deflectImpact')(q);}
@@ -2239,8 +2312,8 @@
   def('oathReturn',{tint:GOLD,draw:circleOnly(boomArt('smiteImpact',{filter:'hue-rotate(180deg) saturate(1.6)'}))});
   def('shieldRetort',{draw:circleOnly(boomArt('staggerMark'))});
   def('elementReverse',{draw:circleOnly(boomArt('elementalReaction',{group:3}))});
-  def('thermalShock',{tint:'255,165,100',draw:circleOnly(instantDisc)});
-  def('harvestFestival',{tint:GOLD,draw:circleOnly(instantDisc)});
+  def('thermalShock',{tint:'255,165,100',draw:burstSheet('thermalShockBurst')});
+  def('harvestFestival',{tint:GOLD,draw:burstSheet('harvestFestivalBurst')});
   def('iceShatter',{tint:FROST,draw:circleOnly(boomArt('glassShatter'))});
   def('crackedEarth',{tint:'255,190,120',draw:circleOnly(q=>{if(!q.paintFx?.(q.ctx,'art386',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))crackCircle(q);})});
   def('quakeGiant',{draw:circleOnly(quakeRing)});

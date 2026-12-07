@@ -148,6 +148,7 @@ const methods={
     const until=now+v.invulnMs;
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
     this.reward(id).hits.push({id:`brink-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
+    this.addRenderZone('kingOfBrink','kingOfBrinkSave',p,now,530,{owner:id,look:'kingOfBrinkSave',armAt:now,follow:true,r:(p.r||25)*1.6});
     return until;
   },
   stormMathHit(state,mod,id,at,base,now,count=1){

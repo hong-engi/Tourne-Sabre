@@ -1,6 +1,6 @@
 import React, {useRef, useState} from 'react';
 import {flushSync} from 'react-dom';
-import {makePlayer} from './canvas';
+import {makePlayer, holdIntro, releaseIntro} from './canvas';
 
 const adjectives=['fluffy','sleepy','tiny','brave','happy','cozy','sunny','bouncy','gentle','lucky','speedy','curious','frosty','mellow','fuzzy','golden','sneaky','clever','silly','cosmic'];
 const nouns=['bunny','fox','otter','panda','tiger','badger','raven','gecko','koala','kitten','puppy','turtle','falcon','robin','hedgehog','ferret','hamster','sparrow','capybara','penguin'];
@@ -16,6 +16,9 @@ const ENTRY_HOLD_MS = 500;
 const FLIGHT_MS = 760;
 const IMPACT_AT = 0.66;
 const CLASH_SCALE = 2;
+const LOBBY_EXIT_MS = 620;
+const LENS_MAP_SIZE = 256;
+const SVG_NS = 'http://www.w3.org/2000/svg';
 export function loadDifficulty(){
   try {
     return normalizeDifficulty(window.localStorage.getItem(DIFFICULTY_KEY) ?? (window.localStorage.getItem(HARD_KEY)==='1'));
@@ -86,7 +89,105 @@ function playClash(button, spark, label) {
   return label?.animate?.([{opacity: 1}, {opacity: 0}], {duration: 100, delay: delay - 100, fill: 'forwards'});
 }
 
-export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emblemRef, firstTutorial, nickname, renderSettings}) {
+// Displacement map for a fisheye bulge at full strength: each texel points at the pixel it
+// should show, pulled towards the centre so the middle swells and pushes out to the corners.
+// Offsets are stored relative to the longer side, so the same `scale` works on both axes.
+function lensMapUrl(width, height) {
+  const map = document.createElement('canvas');
+  map.width = map.height = LENS_MAP_SIZE;
+  const g = map.getContext('2d');
+  if (!g) return null;
+  const image = g.createImageData(LENS_MAP_SIZE, LENS_MAP_SIZE);
+  const longer = Math.max(width, height);
+  for (let y = 0; y < LENS_MAP_SIZE; y++) {
+    for (let x = 0; x < LENS_MAP_SIZE; x++) {
+      const px = (x + .5) / LENS_MAP_SIZE * 2 - 1;
+      const py = (y + .5) / LENS_MAP_SIZE * 2 - 1;
+      const r2 = (px * px + py * py) / 2;
+      const i = (y * LENS_MAP_SIZE + x) * 4;
+      image.data[i] = Math.round((.5 + (px * r2 - px) / 2 * width / longer) * 255);
+      image.data[i + 1] = Math.round((.5 + (py * r2 - py) / 2 * height / longer) * 255);
+      image.data[i + 2] = 128;
+      image.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(image, 0, 0);
+  return map.toDataURL();
+}
+
+function svgNode(name, attributes) {
+  const node = document.createElementNS(SVG_NS, name);
+  Object.keys(attributes).forEach(key => node.setAttribute(key, attributes[key]));
+  return node;
+}
+
+// The lobby's own pixels (card, sabres and backdrop) bulge like a fisheye lens and pour out
+// towards the four corners while fading, uncovering the arena intro in canvas.js.
+function playLobbyExit(button) {
+  const layer = button?.closest?.('.lobby-layer');
+  const idle = {finished: Promise.resolve(), cancel() {}};
+  if (!layer || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return idle;
+  const {width, height} = layer.getBoundingClientRect();
+  const url = width && height ? lensMapUrl(width, height) : null;
+  let svg = null;
+  let displace = null;
+  let shift = null;
+  if (url) {
+    const id = 'lobby-lens-exit';
+    svg = svgNode('svg', {width: '0', height: '0', 'aria-hidden': 'true'});
+    svg.style.position = 'absolute';
+    const filter = svgNode('filter', {id, x: '0', y: '0', width: String(width), height: String(height),
+      filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB'});
+    // Every primitive stays in sRGB: a linearRGB conversion would move the map's neutral grey
+    // off centre and skew the whole picture diagonally instead of bulging it evenly.
+    const srgb = {'color-interpolation-filters': 'sRGB'};
+    filter.appendChild(svgNode('feImage', Object.assign({href: url, x: '0', y: '0', width: String(width), height: String(height),
+      preserveAspectRatio: 'none', result: 'lens'}, srgb)));
+    // The neutral texel is 128/255, not exactly half; shift the source back by that sliver.
+    shift = svgNode('feOffset', Object.assign({in: 'SourceGraphic', dx: '0', dy: '0', result: 'source'}, srgb));
+    filter.appendChild(shift);
+    displace = svgNode('feDisplacementMap', Object.assign({in: 'source', in2: 'lens', scale: '0', xChannelSelector: 'R', yChannelSelector: 'G'}, srgb));
+    filter.appendChild(displace);
+    svg.appendChild(filter);
+    document.body.appendChild(svg);
+    layer.style.filter = `url(#${id})`;
+  }
+  let frame = 0;
+  let done;
+  const finished = new Promise(resolve => { done = resolve; });
+  const cleanup = () => {
+    window.cancelAnimationFrame(frame);
+    svg?.remove();
+    layer.style.filter = '';
+  };
+  const startedAt = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - startedAt) / LOBBY_EXIT_MS);
+    const scale = t * t * Math.max(width, height);
+    displace?.setAttribute('scale', String(scale));
+    const bias = String(scale * (128 / 255 - .5));
+    shift?.setAttribute('dx', bias);
+    shift?.setAttribute('dy', bias);
+    const fade = Math.min(1, Math.max(0, (t - .45) / .55));
+    layer.style.opacity = String(1 - fade * fade);
+    if (t < 1) frame = window.requestAnimationFrame(step);
+    else {
+      cleanup();
+      done();
+    }
+  };
+  frame = window.requestAnimationFrame(step);
+  return {
+    finished,
+    cancel() {
+      cleanup();
+      layer.style.opacity = '';
+      done();
+    },
+  };
+}
+
+export function Textbox({onJoin, onEnteringChange, disabled, difficulty: controlledDifficulty, emblemRef, firstTutorial, nickname, renderSettings}) {
   const [localDifficulty] = useState(loadDifficulty);
   const difficulty = controlledDifficulty ?? localDifficulty;
   const [joining, setJoining] = useState(null);
@@ -99,12 +200,14 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
     const before = button.getBoundingClientRect().top;
     setCardEntering(button, true);
     flushSync(() => {
+      onEnteringChange?.(true);
       setJoining(mode);
       setError('');
     });
     const shift = before - button.getBoundingClientRect().top;
     let flight = [];
     let labelFade;
+    let exit = null;
     try {
       // Measure the landing point before translating the button away from its final position.
       flight = flySabresToButton(emblemRef?.current, button);
@@ -114,21 +217,30 @@ export function Textbox({onJoin, disabled, difficulty: controlledDifficulty, emb
       }
       if (flight.length) {
         labelFade = playClash(button, button.querySelector('.arena-entry-spark'), button.querySelector('.arena-entry-label'));
-        await Promise.allSettled(flight.map(animation => animation.finished));
-      }
-      await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
+        // The lens exit starts the moment the sabres clash; the recoil plays on inside it.
+        await new Promise(resolve => window.setTimeout(resolve, FLIGHT_MS * IMPACT_AT));
+      } else await new Promise(resolve => window.setTimeout(resolve, ENTRY_HOLD_MS));
+      setLoading(true);
+      // The arena waits at its bent first frame until the lobby has poured out of the screen.
+      holdIntro();
+      exit = playLobbyExit(button);
+      const tutorial = mode === 'tutorial';
+      const runId = tutorial ? await makePlayer(nickname, difficulty, true) : await makePlayer(nickname, difficulty);
+      await exit.finished;
+      releaseIntro();
       flight.forEach(animation => animation.cancel());
       flight = [];
       labelFade?.cancel();
-      setLoading(true);
-      const tutorial = mode === 'tutorial';
-      const runId = tutorial ? await makePlayer(nickname, difficulty, true) : await makePlayer(nickname, difficulty);
       setJoining(null);
       setLoading(false);
       onJoin(runId, tutorial);
+      onEnteringChange?.(false);
     } catch (err) {
+      exit?.cancel();
+      releaseIntro();
       setError('The arena is unavailable. Please try again.');
       setCardEntering(button, false);
+      onEnteringChange?.(false);
       setJoining(null);
       setLoading(false);
     } finally {

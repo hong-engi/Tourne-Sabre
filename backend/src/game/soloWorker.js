@@ -27,6 +27,7 @@ attachGameplay(transport, { reconnectGraceMs: 0, allowDpsPractice: true });
 playLog.enabled = true;
 playLog.write = () => {};
 playLog.onEnd(summary => publish('run:end', summary));
+playLog.onProgress(summary => publish('run:progress', summary));
 
 self.onmessage = ({ data }) => {
   const { event, args = [], requestId } = data;

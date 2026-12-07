@@ -1,5 +1,6 @@
 // Augment batch 17 (Gemini spec 04): installed onto EnemyArena beside skillEngine.js.
 const rules=require('../../../frontend/src/gameRules');
+const contracts=require('./contracts');
 const {modifiers,SPELLS}=rules,V=rules.AUGMENT_VALS;
 const QWER=new Set(rules.SKILLS.map(s=>s.id));
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -266,17 +267,24 @@ const methods={
     if (clientPicks.length) sk.flags.mystery=clientPicks;
   },
   // 보스 1+1: the first boss each player meets arrives as a pair.
+  // 계약 '쌍두 보스'는 매 보스를 각각 체력 80%의 한 쌍으로 부른다(증강과 겹치면 증강 수치·보상을 쓴다).
   batch17Boss(A,e,player,now){
     if (!player||A.spawningTwin||e.part||e.tier!=='boss'||e.type==='gatekeeper'||A.mode!=='pve') return;
     const own=modifiers(player.augments).own;
     const used=A.onePlusUsed||(A.onePlusUsed=new Set()),pid=String(player._id);
-    if (!own.bossOnePlusOne||used.has(pid)) return;
-    used.add(pid);
+    const aug=own.bossOnePlusOne&&!used.has(pid);
+    const pact=contracts.hasContract(player,'bossOnePlusOne');
+    if (!aug&&!pact) return;
+    if (aug) used.add(pid);
     A.spawningTwin=true;
     const twin=A.spawn(player,e.type,now,{x:e.x+e.r*2,y:e.y},e.level);
     A.spawningTwin=false;
-    const v=V.bossOnePlusOne;
-    for (const b of [e,twin]) {b.hp=Math.round(b.hp*v.hpScale);b.hpmax=Math.round(b.hpmax*v.hpScale);b.onePlus=true;}
+    const scale=aug?V.bossOnePlusOne.hpScale:contracts.CONTRACT_FX.bossOnePlusOne.twinHpScale;
+    for (const b of [e,twin]) {
+      b.hp=Math.round(b.hp*scale);b.hpmax=Math.round(b.hpmax*scale);
+      if (b.plate>0) {b.plate=b.platemax=Math.max(1,Math.round(b.platemax*scale));}
+      if (aug) b.onePlus=true; else b.pactTwin=true;
+    }
     e.pairId=twin.id;twin.pairId=e.id;
   },
   billiardTick(e,by,pusher,pm,now,edge,vx,vy){

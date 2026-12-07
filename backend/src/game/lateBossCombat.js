@@ -258,6 +258,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         e.patternKind='line';e.patternFireAt=now+750;
         for(const g of cannons){
           g.aimAngle=Math.atan2(c.p.y-g.y,c.p.x-g.x);
+          g.bodyWindupUntil=e.patternFireAt;
           A.addHazard(g,{kind:'line',x:g.x,y:g.y,angle:g.aimAngle,length:760,width:32,armAt:e.patternFireAt,until:e.patternFireAt,
             telegraph:true,arrow:true,parentBossId:e.id});
         }

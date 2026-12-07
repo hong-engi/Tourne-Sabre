@@ -60,6 +60,41 @@ function dashing(e){
   return e.phase===p;
 }
 
+function sheetKey(e,art,now){
+  const ph=e.phase,aa=actionAge(e,now);
+  switch(art){
+    case 'gatekeeper':case 'gatekeeperB':
+      if(!e.enraged&&e.role!=='guard'&&e.pattern===0&&(ph==='windup'||(ph==='recover'&&aa>=0&&aa<260)))return art+'Mace';
+      break;
+    case 'skeletonCore':
+      if(aa>=0&&aa<320)return 'skeletonCollapse';
+      break;
+    case 'knotstump':
+      if(e.armor>1)return 'knotstumpExposed';
+      break;
+    case 'magnet':
+      if(ph==='windup'||(ph==='recover'&&aa>=0&&aa<260))return 'magnetSlam';
+      break;
+    case 'sporeShepherd':
+      if(ph==='windup'||(ph==='recover'&&aa>=0&&aa<330))return 'sporeShepherdThrow';
+      break;
+    case 'gateMarshal':
+      if(ph==='windup'||(ph==='recover'&&aa>=0&&aa<300))return 'gateMarshalMace';
+      break;
+    case 'sculptor':case 'mortarHermit':
+      if(ph==='hunt'&&isWalking(e))return art+'Walk';
+      break;
+    case 'bladedancer':
+      if(e.unarmed)return 'bladedancerUnarmed';
+      break;
+    case 'duelist':
+      if(ph==='hunt'&&isWalking(e))return 'duelistWalk';
+      break;
+    default:break;
+  }
+  return art;
+}
+
 // Frame for the enemy's sheet, or null to keep mapdraw's own rule.
 function frameFor(e,art,spec,time,now,reduced,offset){
   if(!spec||spec.frames<2)return null;
@@ -68,6 +103,41 @@ function frameFor(e,art,spec,time,now,reduced,offset){
   const walk=ms=>reduced?1:cyc(WALK,ms,time,offset);
   const loop=(seq,ms)=>reduced?seq[0]:cyc(seq,ms,time,offset);
   switch(art){
+    case 'gatekeeperMace':case 'gatekeeperBMace':case 'magnetSlam':case 'gateMarshalMace':
+      return ph==='windup'?0:1;
+    case 'rootBinder':
+      if(ph==='windup')return 1;
+      if(ph==='rooting')return 2;
+      if(ph==='recover'&&pa<240)return 3;
+      return 0;
+    case 'windCaller':
+      if(ph!=='recover'||aa<0)return 0;
+      return aa<150?1:aa<300?2:0;
+    case 'rubbleGuard':
+      if(ph==='windup')return 0;
+      return ph==='recover'&&aa>=0&&aa<180?1:2;
+    case 'chick':
+      if(ph==='windup')return 2;
+      if(ph==='lunge')return 1;
+      return loop([0,1,2,1],100);
+    case 'skeletonCollapse':
+      return reduced||aa>=200?2:aa>=85?1:0;
+    case 'knotstumpExposed':return loop([0,1],200);
+    case 'sporeShepherdThrow':
+      return ph==='windup'?0:aa<165?1:2;
+    case 'mortarHermitWalk':case 'sculptorWalk':return loop([0,1],120);
+    case 'duelistWalk':return loop([0,1,2,3],spec.duration/spec.frames);
+    case 'forgeTurret':case 'cannon':
+      if(aa>=80&&aa<185)return 2;
+      if(aa>=185&&aa<300)return reduced?0:3;
+      return e.bodyWindupUntil>now?1:0;
+    case 'railRavager':
+      if(ph==='windup')return 1;
+      return moving?loop([0,1,2,1],90):1;
+    case 'splitter':
+      if(e.hopProgress>.86)return 2;
+      if(e.hopProgress!=null&&e.hopProgress<.33)return 1;
+      return 0;
     case 'spinner':return moving?walk(140):1;
     case 'charger':
       if(ph==='windup')return 0;
@@ -176,12 +246,6 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='windup')return 2;
       if(ph==='active')return 0;
       return moving&&ph==='hunt'?walk(200):1;
-    case 'duelist':
-      if(ph==='hunt'&&moving){
-        const dirX=Math.abs(e.vx||0)>1?e.vx:1;
-        return reduced?1:cyc(dirX<0?[2,1,0,1]:WALK,140,time,offset);
-      }
-      return null;
     case 'alchemist':
       if(ph==='recover')return 2;
       if(acted&&aa<200)return loop([0,2],120);
@@ -225,7 +289,6 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(acted&&aa<180)return 2;
       if(ph==='windup'||ph==='vent')return 1;
       return walk(moving?240:380);
-    case 'cannon':return 0;
     case 'lancer':return ph==='dash'?loop([1,3],80):null;
     case 'crab':
       if(ph==='windup')return 1;
@@ -409,4 +472,4 @@ function drawEnemyMotionFx(ctx,id,ox,oy,now,layer){
   ctx.restore();
 }
 
-module.exports={frameFor,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,isWalking,WALK};
+module.exports={sheetKey,frameFor,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,isWalking,WALK};

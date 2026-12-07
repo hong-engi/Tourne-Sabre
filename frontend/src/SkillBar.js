@@ -52,7 +52,7 @@ export function BonusSkillBar({bonusSkills,paused}){
 
 // Skills are passive tiles. Spell buttons remain available for manual casting
 // while enabled auto-cast spells are marked directly on their slot.
-export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,autoCast,highlightCooldown}){
+export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,autoCast,highlightCooldown,spellCap=2,skillUpgradeMax=rules.SKILL_UPGRADE_MAX}){
   const list=skills||[];
   const isAuto=spec=>Boolean(autoCast&&autoCast[spec.code]);
   // Manual spells sit at the right end of the bar.
@@ -64,9 +64,9 @@ export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,
       const v=slotView(spec,paused),tooltipId=`skill-tooltip-${spec.code}`;
       const label=v.state==='paused'?'일시 정지':v.state==='active'?'발동 중':v.state==='cooldown'?'재사용 대기':'자동 시전 대기';
       const upgrades=rules.skillUpgrades(augments,spec.id);
-      return <div key={spec.code} className={`skill-slot skill-${v.state} skill-auto-only${skillMastered(upgrades)?' skill-mastered':''}`} data-state={v.state} role="group" tabIndex={0} aria-label={`${spec.name} (자동 시전)`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
+      return <div key={spec.code} className={`skill-slot skill-${v.state} skill-auto-only${skillMastered(upgrades,skillUpgradeMax)?' skill-mastered':''}`} data-state={v.state} role="group" tabIndex={0} aria-label={`${spec.name} (자동 시전)`} aria-describedby={`skill-status-${spec.code} ${tooltipId}`}>
         {highlightCooldown===spec.id&&<span className="tutorial-cooldown-highlight" aria-hidden="true"/>}
-        {upgrades>0&&<SkillStars used={upgrades}/>}
+        {upgrades>0&&<SkillStars used={upgrades} max={skillUpgradeMax}/>}
         <span className="skill-visual" aria-hidden="true"><SkillIcon id={spec.icon||spec.id} code={spec.code}/>{v.state==='cooldown'&&<span className="skill-cooldown-count">{v.timer}</span>}</span>
         <span className="skill-name">{spec.name}</span>
         <span id={`skill-status-${spec.code}`} className="skill-state-label">{label}</span>
@@ -92,6 +92,15 @@ export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,
         </button>
       </span>;
     })}
+    {spellCap < 2 && (
+      <span className="skill-slot-wrap">
+        <div className="skill-slot skill-spell skill-slot-locked" role="group" tabIndex={0} aria-label="F 주문 칸 잠김" title="성흔에서 '두 번째 주문 칸' 해금 시 개방">
+          <kbd>F</kbd>
+          <span className="skill-name">잠김</span>
+          <span className="skill-state-label">미해금</span>
+        </div>
+      </span>
+    )}
   </section>
   </div>;
 }

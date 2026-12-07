@@ -11458,7 +11458,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "재제작 대체 (603)",
     "reference_subjects": [
       {
         "path": "rootcrown.png",
@@ -11492,14 +11492,14 @@
         48,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "재제작 대체 (603)",
       "source": "sources/131-elite-root-binder-pixel-redraw.png"
     },
     "runtime": {
       "key": "rootBinder",
       "asset": "frontend/src/assets/pixel/enemies/131-elite-root-binder-pixel-redraw.png",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -11540,7 +11540,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "재제작 대체 (604)",
     "reference_subjects": [
       {
         "path": "stormray.png",
@@ -11579,14 +11579,14 @@
         48,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "재제작 대체 (604)",
       "source": "sources/132-elite-wind-caller-pixel-redraw.png"
     },
     "runtime": {
       "key": "windCaller",
       "asset": "frontend/src/assets/pixel/enemies/132-elite-wind-caller-pixel-redraw.png",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -11626,7 +11626,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "재제작 대체 (605)",
     "reference_subjects": [
       {
         "path": "crab.png",
@@ -11660,14 +11660,14 @@
         48,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "재제작 대체 (605)",
       "source": "sources/133-elite-rubble-guard-pixel-redraw.png"
     },
     "runtime": {
       "key": "rubbleGuard",
       "asset": "frontend/src/assets/pixel/enemies/133-elite-rubble-guard-pixel-redraw.png",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -11708,7 +11708,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "재제작 대체 (617)",
     "reference_subjects": [
       {
         "path": "centipede.png",
@@ -11747,14 +11747,14 @@
         48,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "재제작 대체 (617)",
       "source": "sources/134-elite-rail-ravager-pixel-redraw.png"
     },
     "runtime": {
       "key": "railRavager",
       "asset": "frontend/src/assets/pixel/enemies/134-elite-rail-ravager-pixel-redraw.png",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -15190,7 +15190,7 @@
       "포신이 바닥 받침대 쪽으로 짧게 밀립니다.",
       "포신이 앞으로 부드럽게 복귀합니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "재제작 대체 (616)",
     "reference_subjects": [
       {
         "path": "crab.png",
@@ -15222,14 +15222,14 @@
         96,
         44
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "재제작 대체 (616)",
       "source": "sources/179-cannon-sprite-animation.png"
     },
     "runtime": {
       "key": "cannon",
       "asset": "frontend/src/assets/pixel/enemies/179-cannon-sprite-animation.png",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -16414,7 +16414,7 @@
       "포신이 짧게 뒤로 밀리고 주황 투입구 판이 들립니다.",
       "포신과 판이 기본 위치로 돌아옵니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "재제작 대체 (615)",
     "reference_subjects": [
       {
         "path": "forge.png",
@@ -16446,14 +16446,14 @@
         108,
         48
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "재제작 대체 (615)",
       "source": "sources/195-forge-turret-sprite-animation.png"
     },
     "runtime": {
       "key": "forgeTurret",
       "asset": "frontend/src/assets/pixel/enemies/195-forge-turret-sprite-animation.png",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -36043,7 +36043,7 @@
       "톱니 무늬가 조금 밀리며 불티 두 개가 튄다.",
       "첫 프레임으로 이어지도록 밝기가 낮아진다."
     ],
-    "reason": "시침검 회전이 남기는 칼자국은 판정 띠가 38인데 가는 선 하나로 그려졌습니다. 감사 뒤 진자 파수병 칼자국(절차형)을 임시로 씁니다. 시계 장치 테마의 호 모양 타일이 필요합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reason": "시침검의 회전 궤적을 표시합니다. 게임용 PNG는 앞뒤 통로를 비운 두 검흔을 112×112 픽셀 격자에 직접 그린 4프레임입니다. 아래 가공 기록은 이전 타일 원본입니다.",
     "reference": "references/430-clockhand-scar.png",
     "prompt": "prompts/430-clockhand-scar.txt",
     "reference_pinned": true,
@@ -36165,9 +36165,9 @@
       "key": "skeletonShockwave",
       "trigger": "해골의 착지 충격파",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     },
-    "status": "게임 적용 완료",
+    "status": "재제작 대체 (608)",
     "processing": {
       "output": "processed/431-skeleton-shockwave.png",
       "preview": "previews/431-skeleton-shockwave.gif",
@@ -36182,7 +36182,7 @@
         384,
         64
       ],
-      "status": "가공 완료",
+      "status": "재제작 대체 (608)",
       "source": "sources/431-skeleton-shockwave.png"
     }
   },
@@ -36591,9 +36591,9 @@
       "key": "houndBite",
       "trigger": "사냥개의 물어뜯기",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     },
-    "status": "게임 적용 완료",
+    "status": "재제작 대체 (607)",
     "processing": {
       "output": "processed/436-hound-bite.png",
       "preview": "previews/436-hound-bite.gif",
@@ -36608,7 +36608,7 @@
         256,
         32
       ],
-      "status": "가공 완료",
+      "status": "재제작 대체 (607)",
       "source": "sources/436-hound-bite.png"
     }
   },
@@ -43387,8 +43387,32 @@
     ],
     "prompt": "prompts/518-frozen-garden-release.txt",
     "reference": "references/518-frozen-garden-release.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/518-frozen-garden-release.png",
+      "preview": "previews/518-frozen-garden-release.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/518-frozen-garden-release.png"
+    },
+    "runtime": {
+      "key": "frozenGardenRelease",
+      "asset": "frontend/src/assets/pixel/effects/518-frozen-garden-release.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "얼어붙은 정원에서 저장 피해가 방출된 적",
+      "connected": true
+    }
   },
   {
     "id": "519-critical-mass-detonation",
@@ -43446,8 +43470,32 @@
     ],
     "prompt": "prompts/519-critical-mass-detonation.txt",
     "reference": "references/519-critical-mass-detonation.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/519-critical-mass-detonation.png",
+      "preview": "previews/519-critical-mass-detonation.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/519-critical-mass-detonation.png"
+    },
+    "runtime": {
+      "key": "criticalMassBlast",
+      "asset": "frontend/src/assets/pixel/effects/519-critical-mass-detonation.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "임계질량이 적용된 시체 연쇄 폭발 중심과 반경",
+      "connected": true
+    }
   },
   {
     "id": "520-tip-mastery-followup",
@@ -43505,8 +43553,32 @@
     ],
     "prompt": "prompts/520-tip-mastery-followup.txt",
     "reference": "references/520-tip-mastery-followup.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/520-tip-mastery-followup.png",
+      "preview": "previews/520-tip-mastery-followup.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/520-tip-mastery-followup.png"
+    },
+    "runtime": {
+      "key": "tipMasterySlash",
+      "asset": "frontend/src/assets/pixel/effects/520-tip-mastery-followup.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "검끝 치명타 후속타의 직선 판정",
+      "connected": true
+    }
   },
   {
     "id": "521-thermal-shock-impact",
@@ -43564,8 +43636,32 @@
     ],
     "prompt": "prompts/521-thermal-shock-impact.txt",
     "reference": "references/521-thermal-shock-impact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/521-thermal-shock-impact.png",
+      "preview": "previews/521-thermal-shock-impact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/521-thermal-shock-impact.png"
+    },
+    "runtime": {
+      "key": "thermalShockBurst",
+      "asset": "frontend/src/assets/pixel/effects/521-thermal-shock-impact.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "화상과 둔화가 겹쳐 열충격이 발동한 지점",
+      "connected": true
+    }
   },
   {
     "id": "522-harvest-festival-crystal",
@@ -43623,8 +43719,32 @@
     ],
     "prompt": "prompts/522-harvest-festival-crystal.txt",
     "reference": "references/522-harvest-festival-crystal.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/522-harvest-festival-crystal.png",
+      "preview": "previews/522-harvest-festival-crystal.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/522-harvest-festival-crystal.png"
+    },
+    "runtime": {
+      "key": "harvestFestivalBurst",
+      "asset": "frontend/src/assets/pixel/effects/522-harvest-festival-crystal.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "수확제 폭발 중심과 반경",
+      "connected": true
+    }
   },
   {
     "id": "523-cannon-corpse-flight",
@@ -43682,8 +43802,32 @@
     ],
     "prompt": "prompts/523-cannon-corpse-flight.txt",
     "reference": "references/523-cannon-corpse-flight.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/523-cannon-corpse-flight.png",
+      "preview": "previews/523-cannon-corpse-flight.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/523-cannon-corpse-flight.png"
+    },
+    "runtime": {
+      "key": "cannonCorpseWind",
+      "asset": "frontend/src/assets/pixel/effects/523-cannon-corpse-flight.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "시체 대포의 비행체 둘레",
+      "connected": true
+    }
   },
   {
     "id": "524-cannon-corpse-blast",
@@ -43741,8 +43885,32 @@
     ],
     "prompt": "prompts/524-cannon-corpse-blast.txt",
     "reference": "references/524-cannon-corpse-blast.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/524-cannon-corpse-blast.png",
+      "preview": "previews/524-cannon-corpse-blast.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/524-cannon-corpse-blast.png"
+    },
+    "runtime": {
+      "key": "cannonCorpseBlast",
+      "asset": "frontend/src/assets/pixel/effects/524-cannon-corpse-blast.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "시체 대포의 실제 착탄 위치와 반경",
+      "connected": true
+    }
   },
   {
     "id": "525-tri-blade-target",
@@ -43800,8 +43968,32 @@
     ],
     "prompt": "prompts/525-tri-blade-target.txt",
     "reference": "references/525-tri-blade-target.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/525-tri-blade-target.png",
+      "preview": "previews/525-tri-blade-target.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/525-tri-blade-target.png"
+    },
+    "runtime": {
+      "key": "triBladeHit",
+      "asset": "frontend/src/assets/pixel/effects/525-tri-blade-target.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "세 검의 진형 추가타가 적중한 적",
+      "connected": true
+    }
   },
   {
     "id": "601-gatekeeper-mace-attack",
@@ -43837,7 +44029,7 @@
       "철퇴를 오른쪽 어깨 위로 높이 들어 올린 예고 자세. 방패는 몸 앞에 그대로, 두 발은 넓게 버팁니다.",
       "철퇴를 몸 앞 바닥으로 내리찍은 직후 상체를 숙인 자세. 방패 위치와 붉은 술은 유지합니다."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/168-gatekeeper-sprite-animation.png",
@@ -43849,13 +44041,31 @@
     "prompt": "prompts/601-gatekeeper-mace-attack.txt",
     "reference": "references/601-gatekeeper-mace-attack.png",
     "runtime": {
-      "key": "gatekeeper",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "gatekeeperMace",
+      "asset": "frontend/src/assets/pixel/enemies/601-gatekeeper-mace-attack.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "쌍둥이 수문장 A 철퇴 공격의 예고와 타격 직후",
+      "connected": true
     },
     "animation_source": "pixel/enemies/168-gatekeeper-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/601-gatekeeper-mace-attack.png",
+      "preview": "previews/601-gatekeeper-mace-attack.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        120,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/601-gatekeeper-mace-attack.png"
+    }
   },
   {
     "id": "602-gatekeeper-b-mace-attack",
@@ -43891,7 +44101,7 @@
       "철퇴를 어깨 위로 높이 든 예고 자세(푸른 술, 방패 유지).",
       "철퇴를 바닥에 내리찍은 직후 상체를 숙인 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/169-gatekeeper-b-sprite-animation.png",
@@ -43903,13 +44113,31 @@
     "prompt": "prompts/602-gatekeeper-b-mace-attack.txt",
     "reference": "references/602-gatekeeper-b-mace-attack.png",
     "runtime": {
-      "key": "gatekeeperB",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "gatekeeperBMace",
+      "asset": "frontend/src/assets/pixel/enemies/602-gatekeeper-b-mace-attack.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "쌍둥이 수문장 B 철퇴 공격의 예고와 타격 직후",
+      "connected": true
     },
     "animation_source": "pixel/enemies/169-gatekeeper-b-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/602-gatekeeper-b-mace-attack.png",
+      "preview": "previews/602-gatekeeper-b-mace-attack.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        120,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/602-gatekeeper-b-mace-attack.png"
+    }
   },
   {
     "id": "603-root-binder-idle-and-root",
@@ -43947,7 +44175,7 @@
       "몸을 낮추며 양쪽 뿌리 팔을 땅에 박는 자세.",
       "반동으로 몸이 솟고 뿌리 팔 끝이 땅에서 튀어 오르는 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/131-elite-root-binder-pixel-redraw.png",
@@ -43960,12 +44188,30 @@
     "reference": "references/603-root-binder-idle-and-root.png",
     "runtime": {
       "key": "rootBinder",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/603-root-binder-idle-and-root.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "대기 → 뿌리 들기 → 속박 → 회복",
+      "connected": true
     },
     "animation_source": "pixel/enemies/131-elite-root-binder-pixel-redraw.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/603-root-binder-idle-and-root.png",
+      "preview": "previews/603-root-binder-idle-and-root.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/603-root-binder-idle-and-root.png"
+    }
   },
   {
     "id": "604-wind-caller-cast",
@@ -44002,7 +44248,7 @@
       "양손을 앞으로 밀어내며 로브 자락이 앞으로 휘날림(발사 순간).",
       "손을 내리고 로브 자락이 되돌아옴."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/132-elite-wind-caller-pixel-redraw.png",
@@ -44015,12 +44261,30 @@
     "reference": "references/604-wind-caller-cast.png",
     "runtime": {
       "key": "windCaller",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/604-wind-caller-cast.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "기본 부유 자세 → 시전 직후 어깨 펼침 → 팔 내림",
+      "connected": true
     },
     "animation_source": "pixel/enemies/132-elite-wind-caller-pixel-redraw.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/604-wind-caller-cast.png",
+      "preview": "previews/604-wind-caller-cast.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/604-wind-caller-cast.png"
+    }
   },
   {
     "id": "605-rubble-guard-slam",
@@ -44057,7 +44321,7 @@
       "양 주먹으로 바닥을 내려친 자세(몸이 낮아지고 돌 조각이 튐).",
       "상체를 일으키는 중간 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/133-elite-rubble-guard-pixel-redraw.png",
@@ -44070,12 +44334,30 @@
     "reference": "references/605-rubble-guard-slam.png",
     "runtime": {
       "key": "rubbleGuard",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/605-rubble-guard-slam.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "내려찍기 예고 → 지면 충돌 → 대기 자세",
+      "connected": true
     },
     "animation_source": "pixel/enemies/133-elite-rubble-guard-pixel-redraw.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/605-rubble-guard-slam.png",
+      "preview": "previews/605-rubble-guard-slam.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/605-rubble-guard-slam.png"
+    }
   },
   {
     "id": "606-chick-wing-flap",
@@ -44112,7 +44394,7 @@
       "날개를 위로 활짝 펼침.",
       "날개를 아래로 쓸어내림."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/174-stormray-sprite-animation.png",
@@ -44125,9 +44407,27 @@
     "reference": "references/606-chick-wing-flap.png",
     "runtime": {
       "key": "chick",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/606-chick-wing-flap.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "평소 날개 접기·올리기·내리기, 도약 자세 구분",
+      "connected": true
+    },
+    "processing": {
+      "output": "processed/606-chick-wing-flap.png",
+      "preview": "previews/606-chick-wing-flap.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        96,
+        32
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/606-chick-wing-flap.png"
     }
   },
   {
@@ -44167,7 +44467,7 @@
       "자국이 가장 선명하고 핏방울이 바깥으로 흩어짐.",
       "자국이 옅어지며 작은 점만 남음."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/157-hound-sprite-animation.png",
@@ -44185,9 +44485,27 @@
     "reference": "references/607-hound-bite-impact.png",
     "runtime": {
       "key": "houndBite",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/effects/607-hound-bite-impact.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "물기 판정 안쪽의 전방 발톱 자국",
+      "connected": true
+    },
+    "processing": {
+      "output": "processed/607-hound-bite-impact.png",
+      "preview": "previews/607-hound-bite-impact.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/607-hound-bite-impact.png"
     }
   },
   {
@@ -44227,7 +44545,7 @@
       "붉은 먼지 고리가 가장 바깥 반경까지 넓어짐.",
       "고리가 흩어지고 뼛조각 몇 개만 남음."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/158-skeleton-sprite-animation.png",
@@ -44244,10 +44562,28 @@
     "prompt": "prompts/608-skeleton-bone-shockwave.txt",
     "reference": "references/608-skeleton-bone-shockwave.png",
     "runtime": {
-      "key": "skeletonShock",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "skeletonShockwave",
+      "asset": "frontend/src/assets/pixel/effects/608-skeleton-bone-shockwave.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "뼈 충격파의 활성 반경과 지속 시간",
+      "connected": true
+    },
+    "processing": {
+      "output": "processed/608-skeleton-bone-shockwave.png",
+      "preview": "previews/608-skeleton-bone-shockwave.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/608-skeleton-bone-shockwave.png"
     }
   },
   {
@@ -44286,7 +44622,7 @@
       "뼈가 무너져 내리며 조각이 흩어짐.",
       "뼈 무더기 가운데 뼈핵이 드러난 모양(skeleton-core와 이어짐)."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/158-skeleton-sprite-animation.png",
@@ -44304,12 +44640,30 @@
     "reference": "references/609-skeleton-collapse.png",
     "runtime": {
       "key": "skeletonCollapse",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/609-skeleton-collapse.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "해골이 핵 노출로 바뀌는 순간, 발 위치를 유지하며 무너짐",
+      "connected": true
     },
     "animation_source": "pixel/enemies/158-skeleton-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/609-skeleton-collapse.png",
+      "preview": "previews/609-skeleton-collapse.gif",
+      "frame_size": [
+        52,
+        48
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        156,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/609-skeleton-collapse.png"
+    }
   },
   {
     "id": "610-knotstump-exposed",
@@ -44345,7 +44699,7 @@
       "뿌리가 말려 올라가 안쪽 초록 핵이 밝게 드러난 자세.",
       "핵이 살짝 수축하고 뿌리 끝이 떨리는 자세(0과 반복)."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/209-knotstump.png",
@@ -44358,12 +44712,30 @@
     "reference": "references/610-knotstump-exposed.png",
     "runtime": {
       "key": "knotstumpExposed",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/610-knotstump-exposed.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "보호 뿌리가 사라지고 핵이 노출된 동안",
+      "connected": true
     },
     "animation_source": "pixel/enemies/209-knotstump.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/610-knotstump-exposed.png",
+      "preview": "previews/610-knotstump-exposed.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        96,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/610-knotstump-exposed.png"
+    }
   },
   {
     "id": "611-magnet-slam",
@@ -44399,7 +44771,7 @@
       "두 자석팔을 머리 위로 높이 치켜든 자세.",
       "두 팔을 앞 바닥으로 내리찍은 직후 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/153-magnet-sprite-animation.png",
@@ -44411,13 +44783,31 @@
     "prompt": "prompts/611-magnet-slam.txt",
     "reference": "references/611-magnet-slam.png",
     "runtime": {
-      "key": "magnet",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "magnetSlam",
+      "asset": "frontend/src/assets/pixel/enemies/611-magnet-slam.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "자석 내리치기의 예고와 몸체 타격 직후",
+      "connected": true
     },
     "animation_source": "pixel/enemies/153-magnet-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/611-magnet-slam.png",
+      "preview": "previews/611-magnet-slam.gif",
+      "frame_size": [
+        56,
+        36
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        112,
+        36
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/611-magnet-slam.png"
+    }
   },
   {
     "id": "612-spore-shepherd-throw",
@@ -44454,7 +44844,7 @@
       "지팡이를 앞으로 내밀며 주머니가 열리고 포자가 튐.",
       "지팡이를 거두고 갓이 제자리로."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/189-elite-spore-shepherd-sprite-animation.png",
@@ -44466,13 +44856,31 @@
     "prompt": "prompts/612-spore-shepherd-throw.txt",
     "reference": "references/612-spore-shepherd-throw.png",
     "runtime": {
-      "key": "sporeShepherd",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "sporeShepherdThrow",
+      "asset": "frontend/src/assets/pixel/enemies/612-spore-shepherd-throw.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "포자 투척 예고 → 발사 → 회복",
+      "connected": true
     },
     "animation_source": "pixel/enemies/189-elite-spore-shepherd-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/612-spore-shepherd-throw.png",
+      "preview": "previews/612-spore-shepherd-throw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/612-spore-shepherd-throw.png"
+    }
   },
   {
     "id": "613-gate-marshal-mace",
@@ -44508,7 +44916,7 @@
       "철퇴를 들어 올린 예고 자세(방패 유지).",
       "철퇴를 앞으로 내리찍은 직후 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/190-elite-gate-marshal-sprite-animation.png",
@@ -44520,13 +44928,31 @@
     "prompt": "prompts/613-gate-marshal-mace.txt",
     "reference": "references/613-gate-marshal-mace.png",
     "runtime": {
-      "key": "gateMarshal",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "gateMarshalMace",
+      "asset": "frontend/src/assets/pixel/enemies/613-gate-marshal-mace.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "철퇴 지휘관의 예고와 타격 직후",
+      "connected": true
     },
     "animation_source": "pixel/enemies/190-elite-gate-marshal-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/613-gate-marshal-mace.png",
+      "preview": "previews/613-gate-marshal-mace.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        96,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/613-gate-marshal-mace.png"
+    }
   },
   {
     "id": "614-mortar-hermit-walk",
@@ -44562,7 +44988,7 @@
       "포신 기본 자세, 왼쪽 다리들이 앞으로.",
       "포신 기본 자세, 오른쪽 다리들이 앞으로."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/193-elite-mortar-hermit-sprite-animation.png",
@@ -44574,13 +45000,31 @@
     "prompt": "prompts/614-mortar-hermit-walk.txt",
     "reference": "references/614-mortar-hermit-walk.png",
     "runtime": {
-      "key": "mortarHermit",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "mortarHermitWalk",
+      "asset": "frontend/src/assets/pixel/enemies/614-mortar-hermit-walk.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "보행 중 두 발을 번갈아 내딛는 자세",
+      "connected": true
     },
     "animation_source": "pixel/enemies/193-elite-mortar-hermit-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/614-mortar-hermit-walk.png",
+      "preview": "previews/614-mortar-hermit-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        96,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/614-mortar-hermit-walk.png"
+    }
   },
   {
     "id": "615-forge-turret-recoil-redraw",
@@ -44618,7 +45062,7 @@
       "발사 반동: 포신이 크게 뒤로 밀리고 투입구 판이 들림.",
       "포신이 기본 길이로 돌아오는 중간 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/195-forge-turret-sprite-animation.png",
@@ -44631,12 +45075,30 @@
     "reference": "references/615-forge-turret-recoil-redraw.png",
     "runtime": {
       "key": "forgeTurret",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/615-forge-turret-recoil-redraw.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "포대 대기 → 발사 예고 → 반동 → 복귀",
+      "connected": true
     },
     "animation_source": "pixel/enemies/195-forge-turret-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/615-forge-turret-recoil-redraw.png",
+      "preview": "previews/615-forge-turret-recoil-redraw.gif",
+      "frame_size": [
+        36,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/615-forge-turret-recoil-redraw.png"
+    }
   },
   {
     "id": "616-cannon-recoil-redraw",
@@ -44674,7 +45136,7 @@
       "발사 반동: 포신이 크게 뒤로 밀림.",
       "포신이 기본 길이로 돌아오는 중간 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/179-cannon-sprite-animation.png",
@@ -44687,12 +45149,30 @@
     "reference": "references/616-cannon-recoil-redraw.png",
     "runtime": {
       "key": "cannon",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/616-cannon-recoil-redraw.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "대포 대기 → 조준 → 방아쇠 반동 → 복귀",
+      "connected": true
     },
     "animation_source": "pixel/enemies/179-cannon-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/616-cannon-recoil-redraw.png",
+      "preview": "previews/616-cannon-recoil-redraw.gif",
+      "frame_size": [
+        32,
+        44
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        44
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/616-cannon-recoil-redraw.png"
+    }
   },
   {
     "id": "617-rail-ravager-crawl",
@@ -44729,7 +45209,7 @@
       "다리를 몸 아래로 모은 중립 자세.",
       "오른쪽 앞다리·왼쪽 뒷다리를 내민 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/134-elite-rail-ravager-pixel-redraw.png",
@@ -44742,12 +45222,30 @@
     "reference": "references/617-rail-ravager-crawl.png",
     "runtime": {
       "key": "railRavager",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/617-rail-ravager-crawl.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "이동 중 관절이 번갈아 굽혀지는 자세",
+      "connected": true
     },
     "animation_source": "pixel/enemies/134-elite-rail-ravager-pixel-redraw.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/617-rail-ravager-crawl.png",
+      "preview": "previews/617-rail-ravager-crawl.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/617-rail-ravager-crawl.png"
+    }
   },
   {
     "id": "618-bladedancer-unarmed",
@@ -44782,7 +45280,7 @@
     "frames_description": [
       "원본과 같은 자세에서 두 곡도만 지운 맨손 자세(리본·치마 유지)."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "bladedancer.png",
@@ -44795,12 +45293,30 @@
     "reference": "references/618-bladedancer-unarmed.png",
     "runtime": {
       "key": "bladedancerUnarmed",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/618-bladedancer-unarmed.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "실제로 무기를 놓은 동안",
+      "connected": true
     },
     "animation_source": "pixel/bladedancer.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/618-bladedancer-unarmed.png",
+      "preview": "previews/618-bladedancer-unarmed.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/618-bladedancer-unarmed.png"
+    }
   },
   {
     "id": "619-splitter-crystal-sheet",
@@ -44838,7 +45354,7 @@
       "균열이 안쪽에서 밝게 빛남.",
       "도약 직전 아래로 눌려 압축된 자세."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/140-splitter-sprite-animation.png",
@@ -44856,9 +45372,27 @@
     "reference": "references/619-splitter-crystal-sheet.png",
     "runtime": {
       "key": "splitter",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "asset": "frontend/src/assets/pixel/enemies/619-splitter-crystal-sheet.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "도약 직전 몸체 압축 → 발돋움의 균열 발광 → 안정",
+      "connected": true
+    },
+    "processing": {
+      "output": "processed/619-splitter-crystal-sheet.png",
+      "preview": "previews/619-splitter-crystal-sheet.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        120,
+        40
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/619-splitter-crystal-sheet.png"
     }
   },
   {
@@ -44895,7 +45429,7 @@
       "삽을 든 기본 자세, 왼발 앞.",
       "삽을 든 기본 자세, 오른발 앞."
     ],
-    "status": "미제작",
+    "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
       {
         "path": "enemies/160-sculptor-sprite-animation.png",
@@ -44907,13 +45441,31 @@
     "prompt": "prompts/620-sculptor-walk.txt",
     "reference": "references/620-sculptor-walk.png",
     "runtime": {
-      "key": "sculptor",
-      "renderer": "frontend/src/enemyMotion.js",
-      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
-      "connected": false
+      "key": "sculptorWalk",
+      "asset": "frontend/src/assets/pixel/enemies/620-sculptor-walk.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "추적 중에만 보행 자세를 반복",
+      "connected": true
     },
     "animation_source": "pixel/enemies/160-sculptor-sprite-animation.png",
-    "attach_reference": false
+    "attach_reference": false,
+    "processing": {
+      "output": "processed/620-sculptor-walk.png",
+      "preview": "previews/620-sculptor-walk.gif",
+      "frame_size": [
+        56,
+        52
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        112,
+        52
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/620-sculptor-walk.png"
+    }
   },
   {
     "id": "621-serene-yard-fields",
@@ -44971,8 +45523,32 @@
     ],
     "prompt": "prompts/621-serene-yard-fields.txt",
     "reference": "references/621-serene-yard-fields.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/621-serene-yard-fields.png",
+      "preview": "previews/621-serene-yard-fields.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/621-serene-yard-fields.png"
+    },
+    "runtime": {
+      "key": "sereneYardFields",
+      "asset": "frontend/src/assets/pixel/effects/621-serene-yard-fields.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "평온의 뜰이 함께 소환한 성역과 시간 정원의 각 경계",
+      "connected": true
+    }
   },
   {
     "id": "622-executioner-eye-mark",
@@ -45030,8 +45606,32 @@
     ],
     "prompt": "prompts/622-executioner-eye-mark.txt",
     "reference": "references/622-executioner-eye-mark.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/622-executioner-eye-mark.png",
+      "preview": "previews/622-executioner-eye-mark.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/622-executioner-eye-mark.png"
+    },
+    "runtime": {
+      "key": "executionerEyeMark",
+      "asset": "frontend/src/assets/pixel/effects/622-executioner-eye-mark.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "집행자의 눈 처형 표식이 남은 적",
+      "connected": true
+    }
   },
   {
     "id": "623-king-of-brink-survival",
@@ -45089,8 +45689,32 @@
     ],
     "prompt": "prompts/623-king-of-brink-survival.txt",
     "reference": "references/623-king-of-brink-survival.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/623-king-of-brink-survival.png",
+      "preview": "previews/623-king-of-brink-survival.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/623-king-of-brink-survival.png"
+    },
+    "runtime": {
+      "key": "kingOfBrinkSave",
+      "asset": "frontend/src/assets/pixel/effects/623-king-of-brink-survival.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "벼랑의 왕 발동으로 1 HP에 생존한 기사",
+      "connected": true
+    }
   },
   {
     "id": "624-thunder-ledger-mark",
@@ -45148,8 +45772,32 @@
     ],
     "prompt": "prompts/624-thunder-ledger-mark.txt",
     "reference": "references/624-thunder-ledger-mark.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/624-thunder-ledger-mark.png",
+      "preview": "previews/624-thunder-ledger-mark.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/624-thunder-ledger-mark.png"
+    },
+    "runtime": {
+      "key": "thunderLedgerStrike",
+      "asset": "frontend/src/assets/pixel/effects/624-thunder-ledger-mark.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "번개 장부의 실제 추가 타격 위치",
+      "connected": true
+    }
   },
   {
     "id": "625-colossus-descent-contact",
@@ -45207,8 +45855,32 @@
     ],
     "prompt": "prompts/625-colossus-descent-contact.txt",
     "reference": "references/625-colossus-descent-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/625-colossus-descent-contact.png",
+      "preview": "previews/625-colossus-descent-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/625-colossus-descent-contact.png"
+    },
+    "runtime": {
+      "key": "colossusContact",
+      "asset": "frontend/src/assets/pixel/effects/625-colossus-descent-contact.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "거신 강림 접촉 방향의 충돌점",
+      "connected": true
+    }
   },
   {
     "id": "626-hammer-throw-swing",
@@ -45266,8 +45938,32 @@
     ],
     "prompt": "prompts/626-hammer-throw-swing.txt",
     "reference": "references/626-hammer-throw-swing.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/626-hammer-throw-swing.png",
+      "preview": "previews/626-hammer-throw-swing.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/626-hammer-throw-swing.png"
+    },
+    "runtime": {
+      "key": "hammerOrbit",
+      "asset": "frontend/src/assets/pixel/effects/626-hammer-throw-swing.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "망치 던지기가 적을 돌리는 동안의 뒤쪽 호",
+      "connected": true
+    }
   },
   {
     "id": "627-hammer-throw-impact",
@@ -45325,8 +46021,32 @@
     ],
     "prompt": "prompts/627-hammer-throw-impact.txt",
     "reference": "references/627-hammer-throw-impact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/627-hammer-throw-impact.png",
+      "preview": "previews/627-hammer-throw-impact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/627-hammer-throw-impact.png"
+    },
+    "runtime": {
+      "key": "hammerImpact",
+      "asset": "frontend/src/assets/pixel/effects/627-hammer-throw-impact.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "망치 던지기의 실제 충돌 위치",
+      "connected": true
+    }
   },
   {
     "id": "628-yoyo-enemy-tether",
@@ -45384,8 +46104,32 @@
     ],
     "prompt": "prompts/628-yoyo-enemy-tether.txt",
     "reference": "references/628-yoyo-enemy-tether.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/628-yoyo-enemy-tether.png",
+      "preview": "previews/628-yoyo-enemy-tether.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/628-yoyo-enemy-tether.png"
+    },
+    "runtime": {
+      "key": "yoyoTether",
+      "asset": "frontend/src/assets/pixel/effects/628-yoyo-enemy-tether.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "요요로 붙잡은 적과 기사 사이의 선",
+      "connected": true
+    }
   },
   {
     "id": "629-flying-sword-wall",
@@ -45443,8 +46187,32 @@
     ],
     "prompt": "prompts/629-flying-sword-wall.txt",
     "reference": "references/629-flying-sword-wall.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/629-flying-sword-wall.png",
+      "preview": "previews/629-flying-sword-wall.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/629-flying-sword-wall.png"
+    },
+    "runtime": {
+      "key": "flyingSwordWall",
+      "asset": "frontend/src/assets/pixel/effects/629-flying-sword-wall.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "검벽 발사 후 움직이는 벽의 길이와 두께",
+      "connected": true
+    }
   },
   {
     "id": "630-flying-wall-prison-burst",
@@ -45502,8 +46270,32 @@
     ],
     "prompt": "prompts/630-flying-wall-prison-burst.txt",
     "reference": "references/630-flying-wall-prison-burst.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/630-flying-wall-prison-burst.png",
+      "preview": "previews/630-flying-wall-prison-burst.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/630-flying-wall-prison-burst.png"
+    },
+    "runtime": {
+      "key": "wallPrisonBlast",
+      "asset": "frontend/src/assets/pixel/effects/630-flying-wall-prison-burst.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "검벽 감옥 자체를 발사할 때의 원형 폭발",
+      "connected": true
+    }
   },
   {
     "id": "631-blade-passage-cross",
@@ -45561,8 +46353,32 @@
     ],
     "prompt": "prompts/631-blade-passage-cross.txt",
     "reference": "references/631-blade-passage-cross.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/631-blade-passage-cross.png",
+      "preview": "previews/631-blade-passage-cross.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/631-blade-passage-cross.png"
+    },
+    "runtime": {
+      "key": "bladePassageCross",
+      "asset": "frontend/src/assets/pixel/effects/631-blade-passage-cross.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "검벽을 통과한 좌표와 벽의 각도",
+      "connected": true
+    }
   },
   {
     "id": "632-boss-intercept-contact",
@@ -45620,8 +46436,32 @@
     ],
     "prompt": "prompts/632-boss-intercept-contact.txt",
     "reference": "references/632-boss-intercept-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/632-boss-intercept-contact.png",
+      "preview": "previews/632-boss-intercept-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/632-boss-intercept-contact.png"
+    },
+    "runtime": {
+      "key": "bossInterceptContact",
+      "asset": "frontend/src/assets/pixel/effects/632-boss-intercept-contact.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "돌진 중인 보스를 벽이나 감옥 경계에서 저지한 지점",
+      "connected": true
+    }
   },
   {
     "id": "633-wall-citadel-boundary",
@@ -45679,8 +46519,32 @@
     ],
     "prompt": "prompts/633-wall-citadel-boundary.txt",
     "reference": "references/633-wall-citadel-boundary.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/633-wall-citadel-boundary.png",
+      "preview": "previews/633-wall-citadel-boundary.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/633-wall-citadel-boundary.png"
+    },
+    "runtime": {
+      "key": "wallCitadelBoundary",
+      "asset": "frontend/src/assets/pixel/effects/633-wall-citadel-boundary.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "trigger": "검벽 성채가 육각형일 때 실제 중심과 반경",
+      "connected": true
+    }
   },
   {
     "id": "634-ignite-spread-contact",
@@ -45738,67 +46602,32 @@
     ],
     "prompt": "prompts/634-ignite-spread-contact.txt",
     "reference": "references/634-ignite-spread-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
-  },
-  {
-    "id": "635-cross-scar-precise-contact",
-    "name": "정확한 교점 · 십자참 전체 판정",
-    "asset_type": "effect",
-    "priority": "A",
-    "frame_size": [
-      96,
-      96
-    ],
-    "frames": 4,
-    "columns": 2,
-    "rows": 2,
-    "mode": "once",
-    "duration_ms": 240,
-    "sheet_size": [
-      192,
-      192
-    ],
-    "source_request_size": [
-      1024,
-      1024
-    ],
-    "sources": [
-      "backend/src/game/skillEngine.js",
-      "frontend/src/skillZoneFx.js"
-    ],
-    "art_references": [
-      "effects/315-swordsaint-reverse-slash.png"
-    ],
-    "reference_subjects": [
-      {
-        "path": "knight.png",
-        "label": "기사와 배치 기준",
-        "role": "caster"
-      },
-      {
-        "path": "skeleton.png",
-        "label": "실제 판정 비교",
-        "role": "target"
-      },
-      {
-        "path": "effects/315-swordsaint-reverse-slash.png",
-        "label": "현재 게임 소재",
-        "role": "style"
-      }
-    ],
-    "reference_context": "기본 길이 400·폭 84인 두 직선이 각 실제 방향·폭으로 같은 순간 적중합니다. 몸이 한 줄에만 닿으면 0.6초, 두 줄에 닿으면 1.6초 기절합니다. 첫 프레임에 양 끝까지 표시합니다.",
-    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
-    "frames_description": [
-      "코드 발동과 같은 최초 프레임",
-      "크기와 중심을 유지하는 잔광",
-      "일부 픽셀만 남음",
-      "같은 판정 범위 안에서 사라짐"
-    ],
-    "prompt": "prompts/635-cross-scar-precise-contact.txt",
-    "reference": "references/635-cross-scar-precise-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/634-ignite-spread-contact.png",
+      "preview": "previews/634-ignite-spread-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/634-ignite-spread-contact.png"
+    },
+    "runtime": {
+      "key": "igniteSpreadLink",
+      "asset": "frontend/src/assets/pixel/effects/634-ignite-spread-contact.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "불이 번진 두 적 사이의 실제 선분",
+      "connected": true
+    }
   },
   {
     "id": "636-last-needle-flight",
@@ -45856,8 +46685,32 @@
     ],
     "prompt": "prompts/636-last-needle-flight.txt",
     "reference": "references/636-last-needle-flight.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/636-last-needle-flight.png",
+      "preview": "previews/636-last-needle-flight.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/636-last-needle-flight.png"
+    },
+    "runtime": {
+      "key": "lastNeedleFlight",
+      "asset": "frontend/src/assets/pixel/effects/636-last-needle-flight.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "마지막 바늘이 적용된 붉은 마지막 검의 비행",
+      "connected": true
+    }
   },
   {
     "id": "637-horizon-cut-area",
@@ -45915,8 +46768,32 @@
     ],
     "prompt": "prompts/637-horizon-cut-area.txt",
     "reference": "references/637-horizon-cut-area.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/637-horizon-cut-area.png",
+      "preview": "previews/637-horizon-cut-area.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/637-horizon-cut-area.png"
+    },
+    "runtime": {
+      "key": "horizonCutArea",
+      "asset": "frontend/src/assets/pixel/effects/637-horizon-cut-area.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "지평선 절단의 직선 발도가 해제되는 순간 전체 타격 구역",
+      "connected": true
+    }
   },
   {
     "id": "638-iaido-sheath-return",
@@ -45974,8 +46851,32 @@
     ],
     "prompt": "prompts/638-iaido-sheath-return.txt",
     "reference": "references/638-iaido-sheath-return.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/638-iaido-sheath-return.png",
+      "preview": "previews/638-iaido-sheath-return.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/638-iaido-sheath-return.png"
+    },
+    "runtime": {
+      "key": "iaidoSheathReturn",
+      "asset": "frontend/src/assets/pixel/effects/638-iaido-sheath-return.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "납도의 예고가 끝난 뒤 실제 직선 역베기가 적중하는 범위",
+      "connected": true
+    }
   },
   {
     "id": "639-saw-king-expiration",
@@ -46033,8 +46934,32 @@
     ],
     "prompt": "prompts/639-saw-king-expiration.txt",
     "reference": "references/639-saw-king-expiration.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/639-saw-king-expiration.png",
+      "preview": "previews/639-saw-king-expiration.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/639-saw-king-expiration.png"
+    },
+    "runtime": {
+      "key": "sawKingExpiration",
+      "asset": "frontend/src/assets/pixel/effects/639-saw-king-expiration.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "사라지는 톱날의 실제 중심과 이빨의 왕 폭발 반경",
+      "connected": true
+    }
   },
   {
     "id": "640-parry-perfect-beat",
@@ -46092,8 +47017,34 @@
     ],
     "prompt": "prompts/640-parry-perfect-beat.txt",
     "reference": "references/640-parry-perfect-beat.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/640-parry-perfect-beat.png",
+      "preview": "previews/640-parry-perfect-beat.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/640-parry-perfect-beat.png"
+    },
+    "runtime": {
+      "duration_ms": 250,
+      "mode": "once",
+      "key": "parryPerfectBeat",
+      "asset": "frontend/src/assets/pixel/effects/640-parry-perfect-beat.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "trigger": "완벽한 박자 반격이 실제로 발생한 순간의 반경",
+      "connected": true
+    }
   },
   {
     "id": "641-veil-shard-flight",
@@ -46151,7 +47102,7 @@
     ],
     "prompt": "prompts/641-veil-shard-flight.txt",
     "reference": "references/641-veil-shard-flight.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -46210,7 +47161,7 @@
     ],
     "prompt": "prompts/642-burning-sword-wall-contact.txt",
     "reference": "references/642-burning-sword-wall-contact.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -46269,7 +47220,7 @@
     ],
     "prompt": "prompts/643-sudden-stop-sector.txt",
     "reference": "references/643-sudden-stop-sector.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -46328,7 +47279,7 @@
     ],
     "prompt": "prompts/644-slam-center-strike.txt",
     "reference": "references/644-slam-center-strike.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -46387,7 +47338,7 @@
     ],
     "prompt": "prompts/645-decoy-final-blast.txt",
     "reference": "references/645-decoy-final-blast.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -46446,7 +47397,7 @@
     ],
     "prompt": "prompts/646-exhaust-ring-ground.txt",
     "reference": "references/646-exhaust-ring-ground.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -46550,7 +47501,7 @@
       }
     ],
     "reference_context": "전투 바닥에서 줍는 에메랄드 결정과 로비·전투 HUD 재화가 같은 실루엣을 공유합니다.",
-    "reason": "영구 스킬트리 재화 에메랄드 결정 픽업 및 로비/전투 HUD 표시용",
+    "reason": "로비 재화 표시에는 첫 번째 정지 셀을 사용하고, 전투 픽업에는 같은 에메랄드 결정의 반짝임 시트를 사용합니다.",
     "frames_description": [
       "짙은 녹색 외곽과 밝은 좌상단 절삭면을 가진 기본 결정",
       "같은 위치에서 좌상단 하이라이트 1~2픽셀 반짝임",
@@ -46610,7 +47561,7 @@
   },
   {
     "id": "650-meta-tree-branch-emblems",
-    "name": "스킬트리 브랜치 엠블럼 3종",
+    "name": "성흔 세 성운 엠블럼 3종 · 도전 · 변칙 · 운명",
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
@@ -46642,12 +47593,12 @@
     "reference_subjects": [
       {
         "path": "skills/twin-blade.png",
-        "label": "검술 · 교차 검의 대각선",
+        "label": "도전 · 교차 검의 대각선",
         "role": "style"
       },
       {
         "path": "augments/258-augment-hud-dice-sword.png",
-        "label": "기동 · 민트 주사위의 각면",
+        "label": "변칙 · 민트 주사위의 각면",
         "role": "style"
       },
       {
@@ -46656,12 +47607,12 @@
         "role": "style"
       }
     ],
-    "reference_context": "검술과 도전·기동과 변칙·운명과 탐색의 로비 헤더 엠블럼입니다. 금빛·민트·보라 색상은 실제 헤더 팔레트를 따릅니다.",
-    "reason": "검술과 도전·기동과 변칙·운명과 탐색 브랜치 헤더 픽셀 아이콘",
+    "reference_context": "성흔 창의 도전의 성운·변칙의 성운·운명의 성운 헤더 엠블럼입니다. 금빛·민트·보라 색상은 실제 헤더 팔레트를 따릅니다.",
+    "reason": "성흔 창 세 성운(도전·변칙·운명) 헤더 픽셀 아이콘",
     "frames_description": [
-      "검술과 도전: 청동·금색 교차 검",
-      "기동과 변칙: 민트색 주사위에 한 방향을 향하는 짧은 바늘",
-      "운명과 탐색: 보라색 봉인 고서와 작은 금속 잠금장식"
+      "도전의 성운: 청동·금색 교차 검",
+      "변칙의 성운: 민트색 주사위에 한 방향을 향하는 짧은 바늘",
+      "운명의 성운: 보라색 봉인 고서와 작은 금속 잠금장식"
     ],
     "prompt": "prompts/650-meta-tree-branch-emblems.txt",
     "reference": "references/650-meta-tree-branch-emblems.png",
@@ -48369,7 +49320,7 @@
       }
     ],
     "reference_context": "보스 인장은 단단하고 넓은 청록색 팔각 실루엣, 초월 정수는 길고 끝이 뾰족한 보라색 불꽃으로 구분합니다.",
-    "reason": "3재화 중 보스 인장(seals)과 초월 정수(essences) 픽업 및 HUD 아이콘",
+    "reason": "로비 재화 표시와 전투 HUD·픽업용 보스 인장(seals) 및 초월 정수(essences) 정지 아이콘입니다.",
     "frames_description": [
       "보스 인장: 낮고 넓은 청록 팔각 금속과 가운데 찍힌 각인",
       "초월 정수: 세로로 뻗은 보라 불꽃 속 밝은 결정 코어"
@@ -50011,5 +50962,213 @@
     "prompt": "prompts/687-b3-double-pick.txt",
     "reference": "references/687-b3-double-pick.png",
     "status": "미제작"
+  },
+  {
+    "id": "688-lobby-growth-dock-icons",
+    "name": "로비 성장 독 아이콘 4종 · 성흔 · 계약판 · 스킨 · 업적",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      16
+    ],
+    "source_request_size": [
+      2048,
+      512
+    ],
+    "sources": [
+      "frontend/src/MetaTreeModal.js (MetaTreeDockButton, MetaContractsDockButton, MetaSkinsDockButton)",
+      "frontend/src/AchievementsModal.js (AchievementsDockButton, PixelScrollIcon)",
+      "frontend/src/App.js (lobby-dock-tree)"
+    ],
+    "art_references": [
+      "augment-gem.png",
+      "variants/329-variant-icon-rift.png",
+      "knight.png",
+      "augments/284-augment-hud-scratch-ticket.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augment-gem.png",
+        "label": "성흔 · 결정 코어의 빛과 명암",
+        "role": "style"
+      },
+      {
+        "path": "variants/329-variant-icon-rift.png",
+        "label": "계약판 · 계단형 외곽과 새겨진 문양",
+        "role": "style"
+      },
+      {
+        "path": "knight.png",
+        "label": "스킨 · 플레이어 투구 실루엣",
+        "role": "target"
+      },
+      {
+        "path": "augments/284-augment-hud-scratch-ticket.png",
+        "label": "업적 · 양피지 두께와 접힌 모서리",
+        "role": "style"
+      }
+    ],
+    "reference_context": "로비 카드 아래 성장 독의 네 버튼(성흔·계약판·스킨·업적) 정지 아이콘입니다. 지금은 재화 아이콘(결정·인장·정수)과 임시 두루마리 SVG를 빌려 쓰고 있어 재화 표시와 구분되는 전용 아이콘이 필요합니다. 성흔은 별 컨셉(세 성운)의 대표 아이콘입니다.",
+    "reason": "성장 독 버튼이 재화 아이콘을 재사용해 재화 표시와 헷갈리고, 업적은 순위표 트로피와 겹쳐 전용 아이콘으로 교체합니다. 기존 652(계약판 탭·검성 검 스킨 항목 아이콘)는 목록 항목용이라 독 버튼에는 쓰지 않습니다.",
+    "frames_description": [
+      "성흔: 어두운 남색 바탕 위에 깊이 새겨진 네 갈래 별 흉터가 청백색으로 빛남",
+      "계약판: 윗면이 둥근 짙은 회색 석판에 붉게 빛나는 서약 문양 두 줄",
+      "스킨: 정면을 보는 기사 투구와 한쪽으로 휘날리는 깃털 장식",
+      "업적: 금빛 끈으로 묶인 채 반쯤 펼쳐진 양피지 두루마리"
+    ],
+    "prompt": "prompts/688-lobby-growth-dock-icons.txt",
+    "reference": "references/688-lobby-growth-dock-icons.png",
+    "status": "미제작"
+  },
+  {
+    "id": "689-duelist-walk",
+    "name": "거울 결투가 · 짧은 보폭 걷기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      96,
+      128
+    ],
+    "source_request_size": [
+      1086,
+      1448
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js (enemySheetPose)",
+      "frontend/src/enemySheetArt.js (duelistWalk)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "duelist.png",
+        "label": "거울 결투가 원본",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "ImageGen에 인게임 거울 결투가 원본을 최근접 보간으로 7배 확대해 첨부했습니다.",
+    "reason": "기존 시트의 좌우로 벌어지는 자세는 공격 준비와 돌진에 사용하고, 보행에는 상체를 고정한 좁은 보폭을 사용합니다.",
+    "frames_description": [
+      "왼발 착지",
+      "오른발 통과",
+      "오른발 착지",
+      "왼발 통과"
+    ],
+    "animation_source": "pixel/duelist.png",
+    "attach_reference": false,
+    "prompt": "prompts/689-duelist-walk.txt",
+    "reference": "references/689-duelist-walk.png",
+    "status": "재제작 시트로 교체",
+    "processing": {
+      "output": "processed/689-duelist-walk.png",
+      "preview": "previews/689-duelist-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        64
+      ],
+      "status": "재제작 시트로 교체",
+      "source": "sources/689-duelist-walk.png"
+    },
+    "runtime": {
+      "key": "duelistWalk",
+      "asset": "frontend/src/assets/pixel/enemies/689-duelist-walk.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": false
+    }
+  },
+  {
+    "id": "690-duelist-walk-proportions",
+    "name": "거울 결투가 · 걷기 인체 비율 보정",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      96,
+      128
+    ],
+    "source_request_size": [
+      1086,
+      1448
+    ],
+    "sources": [
+      "frontend/src/mapdraw.js (enemySheetPose)",
+      "frontend/src/enemySheetArt.js (duelistWalk)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/166-duelist-sprite-animation.png",
+        "label": "거울 결투가 대기 자세가 있는 원본 시트",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "생성 요청에는 기존 시트의 가운데 대기 자세 한 장을 확대해 첨부했습니다.",
+    "reason": "첫 보행 시트에서 한쪽 정강이가 길어 보이고 두 부츠가 겹치는 자세를 기존 대기 자세의 비율에 맞춥니다.",
+    "frames_description": [
+      "왼발 착지, 오른발 뒤쪽",
+      "두 부츠가 거의 평행, 오른쪽 무릎이 앞쪽으로 움직임",
+      "오른발 착지, 왼발 뒤쪽",
+      "두 부츠가 거의 평행, 왼쪽 무릎이 앞쪽으로 움직임"
+    ],
+    "animation_source": "sources/690-duelist-walk-reference.png",
+    "attach_reference": false,
+    "prompt": "prompts/690-duelist-walk-proportions.txt",
+    "reference": "references/690-duelist-walk-proportions.png",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "redraw_of": "689-duelist-walk",
+    "processing": {
+      "output": "processed/690-duelist-walk-proportions.png",
+      "preview": "previews/690-duelist-walk-proportions.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/690-duelist-walk-proportions.png"
+    },
+    "runtime": {
+      "key": "duelistWalk",
+      "asset": "frontend/src/assets/pixel/enemies/690-duelist-walk-proportions.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   }
 ]

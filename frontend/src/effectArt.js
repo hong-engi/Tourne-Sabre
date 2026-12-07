@@ -194,12 +194,10 @@ import art426Url from './assets/pixel/effects/426-augment-pacifist-counter-impac
 import poisonShotUrl from './assets/pixel/effects/428-shroom-spore-glob.png';
 import wardenStakeSlamUrl from './assets/pixel/effects/429-warden-stake-slam.png';
 import clockScarUrl from './assets/pixel/effects/430-clockhand-scar.png';
-import skeletonShockwaveUrl from './assets/pixel/effects/431-skeleton-shockwave.png';
 import fleaLandingUrl from './assets/pixel/effects/432-flea-landing-impact.png';
 import magnetPullUrl from './assets/pixel/effects/433-magnet-pull.png';
 import magnetSlamUrl from './assets/pixel/effects/434-magnet-slam.png';
 import lanternTentaclesUrl from './assets/pixel/effects/435-lantern-tentacle-burst.png';
-import houndBiteUrl from './assets/pixel/effects/436-hound-bite.png';
 import valveShieldSlamUrl from './assets/pixel/effects/437-valve-knight-shield-slam.png';
 import valveSteamUrl from './assets/pixel/effects/438-valve-knight-steam.png';
 import gatekeeperChargeUrl from './assets/pixel/effects/439-gatekeeper-shield-charge.png';
@@ -284,7 +282,67 @@ import art516Url from './assets/pixel/effects/516-titan-steps-stomp.png';
 
 import art517Url from './assets/pixel/effects/517-tip-bind-contact.png';
 
+import frozenGardenReleaseUrl from './assets/pixel/effects/518-frozen-garden-release.png';
+import criticalMassBlastUrl from './assets/pixel/effects/519-critical-mass-detonation.png';
+import tipMasterySlashUrl from './assets/pixel/effects/520-tip-mastery-followup.png';
+import thermalShockBurstUrl from './assets/pixel/effects/521-thermal-shock-impact.png';
+import harvestFestivalBurstUrl from './assets/pixel/effects/522-harvest-festival-crystal.png';
+import cannonCorpseWindUrl from './assets/pixel/effects/523-cannon-corpse-flight.png';
+import cannonCorpseBlastUrl from './assets/pixel/effects/524-cannon-corpse-blast.png';
+import triBladeHitUrl from './assets/pixel/effects/525-tri-blade-target.png';
+import houndBiteUrl from './assets/pixel/effects/607-hound-bite-impact.png';
+import skeletonShockwaveUrl from './assets/pixel/effects/608-skeleton-bone-shockwave.png';
+import sereneYardFieldsUrl from './assets/pixel/effects/621-serene-yard-fields.png';
+import executionerEyeMarkUrl from './assets/pixel/effects/622-executioner-eye-mark.png';
+import kingOfBrinkSaveUrl from './assets/pixel/effects/623-king-of-brink-survival.png';
+import thunderLedgerStrikeUrl from './assets/pixel/effects/624-thunder-ledger-mark.png';
+import colossusContactUrl from './assets/pixel/effects/625-colossus-descent-contact.png';
+import hammerOrbitUrl from './assets/pixel/effects/626-hammer-throw-swing.png';
+import hammerImpactUrl from './assets/pixel/effects/627-hammer-throw-impact.png';
+import yoyoTetherUrl from './assets/pixel/effects/628-yoyo-enemy-tether.png';
+import flyingSwordWallUrl from './assets/pixel/effects/629-flying-sword-wall.png';
+import wallPrisonBlastUrl from './assets/pixel/effects/630-flying-wall-prison-burst.png';
+import bladePassageCrossUrl from './assets/pixel/effects/631-blade-passage-cross.png';
+import bossInterceptContactUrl from './assets/pixel/effects/632-boss-intercept-contact.png';
+import wallCitadelBoundaryUrl from './assets/pixel/effects/633-wall-citadel-boundary.png';
+import igniteSpreadLinkUrl from './assets/pixel/effects/634-ignite-spread-contact.png';
+
+import lastNeedleFlightUrl from './assets/pixel/effects/636-last-needle-flight.png';
+import horizonCutAreaUrl from './assets/pixel/effects/637-horizon-cut-area.png';
+import iaidoSheathReturnUrl from './assets/pixel/effects/638-iaido-sheath-return.png';
+import sawKingExpirationUrl from './assets/pixel/effects/639-saw-king-expiration.png';
+import parryPerfectBeatUrl from './assets/pixel/effects/640-parry-perfect-beat.png';
+
 export const effectArt={
+  frozenGardenRelease: {url:frozenGardenReleaseUrl,frames:4,duration:250,mode:'once'},
+  criticalMassBlast: {url:criticalMassBlastUrl,frames:4,duration:220,mode:'once'},
+  tipMasterySlash: {url:tipMasterySlashUrl,frames:4,duration:230,mode:'once'},
+  thermalShockBurst: {url:thermalShockBurstUrl,frames:4,duration:230,mode:'once'},
+  harvestFestivalBurst: {url:harvestFestivalBurstUrl,frames:4,duration:200,mode:'once'},
+  cannonCorpseWind: {url:cannonCorpseWindUrl,frames:4,duration:400,mode:'loop'},
+  cannonCorpseBlast: {url:cannonCorpseBlastUrl,frames:4,duration:230,mode:'once'},
+  triBladeHit: {url:triBladeHitUrl,frames:4,duration:200,mode:'once'},
+  houndBite: {url:houndBiteUrl,frames:4,duration:240,mode:'once'},
+  skeletonShockwave: {url:skeletonShockwaveUrl,frames:4,duration:260,mode:'once'},
+  sereneYardFields: {url:sereneYardFieldsUrl,frames:4,duration:500,mode:'loop'},
+  executionerEyeMark: {url:executionerEyeMarkUrl,frames:4,duration:430,mode:'loop'},
+  kingOfBrinkSave: {url:kingOfBrinkSaveUrl,frames:4,duration:530,mode:'once'},
+  thunderLedgerStrike: {url:thunderLedgerStrikeUrl,frames:4,duration:230,mode:'once'},
+  colossusContact: {url:colossusContactUrl,frames:4,duration:220,mode:'once'},
+  hammerOrbit: {url:hammerOrbitUrl,frames:4,duration:440,mode:'loop'},
+  hammerImpact: {url:hammerImpactUrl,frames:4,duration:230,mode:'once'},
+  yoyoTether: {url:yoyoTetherUrl,frames:4,duration:450,mode:'loop'},
+  flyingSwordWall: {url:flyingSwordWallUrl,frames:4,duration:450,mode:'loop'},
+  wallPrisonBlast: {url:wallPrisonBlastUrl,frames:4,duration:230,mode:'once'},
+  bladePassageCross: {url:bladePassageCrossUrl,frames:4,duration:230,mode:'once'},
+  bossInterceptContact: {url:bossInterceptContactUrl,frames:4,duration:250,mode:'once'},
+  wallCitadelBoundary: {url:wallCitadelBoundaryUrl,frames:4,duration:500,mode:'loop'},
+  igniteSpreadLink: {url:igniteSpreadLinkUrl,frames:4,duration:230,mode:'once'},
+  lastNeedleFlight: {url:lastNeedleFlightUrl,frames:4,duration:180,mode:'loop'},
+  horizonCutArea: {url:horizonCutAreaUrl,frames:4,duration:320,mode:'once'},
+  iaidoSheathReturn: {url:iaidoSheathReturnUrl,frames:4,duration:300,mode:'once'},
+  sawKingExpiration: {url:sawKingExpirationUrl,frames:4,duration:250,mode:'once'},
+  parryPerfectBeat: {url:parryPerfectBeatUrl,frames:4,duration:250,mode:'once'},
   // Web UI sheets 378–454
   art378: {url:art378Url,frames:4,duration:280,mode:'once'},
   art379: {url:art379Url,frames:4,duration:280,mode:'once'},
@@ -338,12 +396,10 @@ export const effectArt={
   poisonShot: {url:poisonShotUrl,frames:4,duration:320,mode:'loop'},
   wardenStakeSlam: {url:wardenStakeSlamUrl,frames:4,duration:200,mode:'once'},
   clockScar: {url:clockScarUrl,frames:4,duration:640,mode:'loop'},
-  skeletonShockwave: {url:skeletonShockwaveUrl,frames:6,duration:300,mode:'once'},
   fleaLanding: {url:fleaLandingUrl,frames:5,duration:260,mode:'once'},
   magnetPull: {url:magnetPullUrl,frames:4,duration:480,mode:'loop'},
   magnetSlam: {url:magnetSlamUrl,frames:4,duration:220,mode:'once'},
   lanternTentacles: {url:lanternTentaclesUrl,frames:4,duration:240,mode:'once'},
-  houndBite: {url:houndBiteUrl,frames:4,duration:240,mode:'once'},
   valveShieldSlam: {url:valveShieldSlamUrl,frames:4,duration:240,mode:'once'},
   valveSteam: {url:valveSteamUrl,frames:4,duration:320,mode:'loop'},
   gatekeeperCharge: {url:gatekeeperChargeUrl,frames:4,duration:320,mode:'loop'},

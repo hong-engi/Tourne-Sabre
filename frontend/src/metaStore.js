@@ -14,19 +14,38 @@ const {
   applyBuySkin,
   totalSpentByCurrency,
 } = require('./metaTree');
+const {
+  emptyAchievementState,
+  normalizeAchievementState,
+  migrateLegacyFirstKills,
+  applyRunCountersToLifetime,
+  evaluateRunAchievements,
+  evaluateLifetimeAchievements,
+  applyClaimAchievement,
+  applyClaimAllAchievements,
+  getUnclaimedCount: calcUnclaimedCount,
+} = require('./achievements');
+const { addCoins, bindCoinAccount } = require('./coins');
 
 const WALLET_KEY = 'tourne-sabre-wallet';
 const META_KEY = 'tourne-sabre-meta-state';
+const ACH_KEY = 'tourne-sabre-achievements';
+const { ALMIGHTY_AMOUNT, isAlmighty } = require('./almighty');
 const CHANGE_EVENT = 'tourne-sabre-meta-change';
 const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';
 
 let accountId = null;
-let flushing = false;
+let flushing = null;
+const syncingBossDefeats = new Set();
+let lastRunNewAchievements = [];
 
 const walletCacheKey = id => 'tourne-sabre-wallet:' + id;
 const walletPendingKey = id => 'tourne-sabre-wallet-pending:' + id;
 const walletImportKey = id => 'tourne-sabre-wallet-imported:' + id;
 const metaCacheKey = id => 'tourne-sabre-meta-state:' + id;
+const bossDefeatsPendingKey = id => 'tourne-sabre-boss-defeats-pending:' + id;
+const achCacheKey = id => 'tourne-sabre-achievements:' + id;
+const achImportKey = id => 'tourne-sabre-ach-imported:' + id;
 
 function readJson(key) {
   try {
@@ -48,6 +67,12 @@ function notify(earned = false, delta = null) {
 }
 
 function getWallet() {
+  if (isAlmighty()) return { shards: ALMIGHTY_AMOUNT, seals: ALMIGHTY_AMOUNT, essences: ALMIGHTY_AMOUNT };
+  return readWallet();
+}
+
+// The stored balance, ignoring almighty mode.
+function readWallet() {
   const key = accountId ? walletCacheKey(accountId) : WALLET_KEY;
   const cached = readJson(key);
   if (cached) return normalizeCost(cached);
@@ -81,6 +106,40 @@ function writeMetaState(state) {
   notify(false, null);
 }
 
+function getAchievementState() {
+  const key = accountId ? achCacheKey(accountId) : ACH_KEY;
+  return migrateLegacyFirstKills(normalizeAchievementState(readJson(key)), getMetaState());
+}
+
+function writeAchievementState(state) {
+  const key = accountId ? achCacheKey(accountId) : ACH_KEY;
+  writeJson(key, normalizeAchievementState(state));
+  notify(false, null);
+}
+
+function getUnclaimedCount() {
+  return calcUnclaimedCount(getAchievementState());
+}
+
+function getLastRunNewAchievements() {
+  return lastRunNewAchievements.slice();
+}
+
+function cacheAccountMeta(id, state) {
+  const current = normalizeMetaState(readJson(metaCacheKey(id)));
+  const next = normalizeMetaState(state);
+  next.defeatedBosses = Array.from(new Set(current.defeatedBosses.concat(next.defeatedBosses)));
+  next.firstBossKills = Array.from(new Set(current.firstBossKills.concat(next.firstBossKills)));
+  writeJson(metaCacheKey(id), next);
+  return next;
+}
+
+function cacheAccountAchievements(id, achState, mergedMeta) {
+  const normAch = normalizeAchievementState(achState);
+  const evalRes = evaluateLifetimeAchievements(normAch, mergedMeta);
+  writeJson(achCacheKey(id), evalRes.state);
+}
+
 function readPending(id) {
   const p = readJson(walletPendingKey(id));
   return {
@@ -92,11 +151,12 @@ function readPending(id) {
 
 function flushMeta() {
   const id = accountId;
-  if (!id || flushing || typeof fetch !== 'function') return;
+  flushBossDefeats();
+  if (!id || typeof fetch !== 'function') return;
+  if (flushing) return flushing;
   const delta = readPending(id);
   if (!delta.shards && !delta.seals && !delta.essences) return;
-  flushing = true;
-  fetch(ACCOUNT_PATH + '/currencies', {
+  flushing = fetch(ACCOUNT_PATH + '/currencies', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
@@ -120,9 +180,11 @@ function flushMeta() {
       });
       notify();
     }
-    flushing = false;
-    if ((left.shards || left.seals || left.essences) && accountId === id) flushMeta();
-  }).catch(() => { flushing = false; });
+    flushing = null;
+    if ((left.shards || left.seals || left.essences) && accountId === id) return flushMeta();
+    return true;
+  }).catch(() => { flushing = null; return false; });
+  return flushing;
 }
 
 function queueDelta(delta) {
@@ -148,7 +210,9 @@ function bindMetaAccount(account) {
           essences: Math.max(0, account.essences || 0),
         });
       }
-      if (account.metaState) writeJson(metaCacheKey(id), normalizeMetaState(account.metaState));
+      const mergedMeta = account.metaState ? cacheAccountMeta(id, account.metaState) : getMetaState();
+      if (account.achievementState) cacheAccountAchievements(id, account.achievementState, mergedMeta);
+      flushBossDefeats();
       notify();
     }
     return;
@@ -161,7 +225,8 @@ function bindMetaAccount(account) {
       seals: Math.max(0, (account.seals || 0) + pend.seals),
       essences: Math.max(0, (account.essences || 0) + pend.essences),
     });
-    writeJson(metaCacheKey(id), normalizeMetaState(account.metaState));
+    const mergedMeta = cacheAccountMeta(id, account.metaState);
+    cacheAccountAchievements(id, account.achievementState, mergedMeta);
     let imported = false;
     try { imported = window.localStorage.getItem(walletImportKey(id)) === '1'; } catch (err) { imported = true; }
     if (!imported) {
@@ -177,7 +242,7 @@ function bindMetaAccount(account) {
       if (merge.shards || merge.seals || merge.essences) {
         writeJson(WALLET_KEY, emptyWallet());
         writeJson(META_KEY, emptyMetaState());
-        const curW = getWallet();
+        const curW = readWallet();
         writeJson(walletCacheKey(id), {
           shards: curW.shards + merge.shards,
           seals: curW.seals + merge.seals,
@@ -187,6 +252,17 @@ function bindMetaAccount(account) {
       }
     }
     flushMeta();
+    let achImported = false;
+    try { achImported = window.localStorage.getItem(achImportKey(id)) === '1'; } catch (err) { achImported = true; }
+    if (!achImported) {
+      try { window.localStorage.setItem(achImportKey(id), '1'); } catch (err) { /* private mode */ }
+      const guestAch = normalizeAchievementState(readJson(ACH_KEY));
+      const hasGuest = Object.keys(guestAch.unlocked).length > 0 || guestAch.counters.totalKills > 0 || guestAch.counters.totalBossKills > 0;
+      if (hasGuest && typeof fetch === 'function') {
+        writeJson(ACH_KEY, emptyAchievementState());
+        postAccountMeta('/achievements/merge-guest', 'POST', { guestAchievementState: guestAch });
+      }
+    }
   }
   notify();
 }
@@ -194,7 +270,7 @@ function bindMetaAccount(account) {
 function addCurrencies(delta) {
   const d = normalizeCost(delta);
   if (!d.shards && !d.seals && !d.essences) return getWallet();
-  const cur = getWallet();
+  const cur = readWallet();
   const next = {
     shards: cur.shards + d.shards,
     seals: cur.seals + d.seals,
@@ -210,13 +286,15 @@ function addShards(amount) {
 }
 
 function postAccountMeta(path, method, payload) {
-  if (!accountId || typeof fetch !== 'function') return;
-  fetch(ACCOUNT_PATH + path, {
+  if (!accountId || typeof fetch !== 'function') return Promise.resolve(null);
+  const id = accountId;
+  return fetch(ACCOUNT_PATH + path, {
     method: method,
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.assign({ accountId: accountId }, payload || {})),
-  }).then(res => (res.ok ? res.json() : null)).then(result => {
+    body: JSON.stringify(Object.assign({ accountId: id }, payload || {})),
+  }).then(async res => {
+    const result = await res.json();
     if (result && result.account && accountId === result.account.id) {
       const pend = readPending(accountId);
       writeJson(walletCacheKey(accountId), {
@@ -224,10 +302,23 @@ function postAccountMeta(path, method, payload) {
         seals: Math.max(0, (result.account.seals || 0) + pend.seals),
         essences: Math.max(0, (result.account.essences || 0) + pend.essences),
       });
-      if (result.account.metaState) writeJson(metaCacheKey(accountId), normalizeMetaState(result.account.metaState));
+      const mergedMeta = result.account.metaState ? cacheAccountMeta(accountId, result.account.metaState) : getMetaState();
+      if (result.account.achievementState) cacheAccountAchievements(accountId, result.account.achievementState, mergedMeta);
+      if (Number.isFinite(result.account.coins)) bindCoinAccount(result.account);
       notify();
     }
-  }).catch(() => {});
+    return res.ok && accountId === id ? result : null;
+  }).catch(() => null);
+}
+
+// In almighty mode a signed-in account is first credited the cost, so the server's balance check passes and nets to zero.
+async function postPurchase(path, payload, grant) {
+  if (!accountId || typeof fetch !== 'function') return null;
+  const id = accountId;
+  if (await flushMeta() === false || accountId !== id) return null;
+  if (grant && !await postAccountMeta('/currencies', 'POST', { delta: normalizeCost(grant) })) return null;
+  if (accountId !== id) return null;
+  return postAccountMeta(path, 'POST', payload);
 }
 
 function upgradeMetaNode(nodeId) {
@@ -236,13 +327,16 @@ function upgradeMetaNode(nodeId) {
   if (!canUpgradeNode(nodeId, state, wallet)) return false;
   const applied = applyUpgrade(nodeId, state);
   if (!applied) return false;
-  writeWallet({
+  const almighty = isAlmighty();
+  if (accountId) return postPurchase('/meta/upgrade', { nodeId: nodeId, expectedRank: state.ranks[nodeId] || 0 }, almighty ? applied.cost : null).then(Boolean);
+  if (!almighty) writeWallet({
     shards: Math.max(0, wallet.shards - applied.cost.shards),
     seals: Math.max(0, wallet.seals - applied.cost.seals),
     essences: Math.max(0, wallet.essences - applied.cost.essences),
   });
   writeMetaState(applied.state);
-  postAccountMeta('/meta/upgrade', 'POST', { nodeId: nodeId });
+  const evalRes = evaluateLifetimeAchievements(getAchievementState(), applied.state);
+  if (evalRes.newlyUnlocked.length) writeAchievementState(evalRes.state);
   return true;
 }
 
@@ -250,14 +344,14 @@ function respecMetaTree() {
   const state = getMetaState();
   const res = respecState(state);
   if (!res.refund.shards && !res.refund.seals && !res.refund.essences) return false;
-  const wallet = getWallet();
+  if (accountId) return postAccountMeta('/meta/respec', 'POST', {}).then(Boolean);
+  const wallet = readWallet();
   writeWallet({
     shards: wallet.shards + res.refund.shards,
     seals: wallet.seals + res.refund.seals,
     essences: wallet.essences + res.refund.essences,
   });
   writeMetaState(res.state);
-  postAccountMeta('/meta/respec', 'POST', {});
   return true;
 }
 
@@ -268,12 +362,9 @@ function toggleMetaUnlock(nodeId) {
   if (idx >= 0) list.splice(idx, 1);
   else list.push(nodeId);
   const next = normalizeMetaState(Object.assign({}, state, { disabledUnlocks: list }));
+  if (accountId) return postAccountMeta('/meta/preferences', 'PUT', { disabledUnlocks: next.disabledUnlocks }).then(Boolean);
   writeMetaState(next);
-  postAccountMeta('/meta/preferences', 'PUT', {
-    disabledUnlocks: next.disabledUnlocks,
-    activeContracts: next.activeContracts,
-    equippedSkin: next.equippedSkin,
-  });
+  return true;
 }
 
 function toggleContract(contractId) {
@@ -285,9 +376,17 @@ function toggleContract(contractId) {
   const next = normalizeMetaState(Object.assign({}, state, { activeContracts: list }));
   writeMetaState(next);
   postAccountMeta('/meta/preferences', 'PUT', {
-    disabledUnlocks: next.disabledUnlocks,
     activeContracts: next.activeContracts,
-    equippedSkin: next.equippedSkin,
+  });
+}
+
+function clearContracts() {
+  const state = getMetaState();
+  if (!state.activeContracts.length) return;
+  const next = normalizeMetaState(Object.assign({}, state, { activeContracts: [] }));
+  writeMetaState(next);
+  postAccountMeta('/meta/preferences', 'PUT', {
+    activeContracts: next.activeContracts,
   });
 }
 
@@ -297,13 +396,14 @@ function buySkin(skinId) {
   if (!canBuySkin(skinId, state, wallet)) return false;
   const applied = applyBuySkin(skinId, state);
   if (!applied) return false;
-  writeWallet({
+  const almighty = isAlmighty();
+  if (!almighty) writeWallet({
     shards: Math.max(0, wallet.shards - applied.cost.shards),
     seals: Math.max(0, wallet.seals - applied.cost.seals),
     essences: Math.max(0, wallet.essences - applied.cost.essences),
   });
   writeMetaState(applied.state);
-  postAccountMeta('/meta/skin', 'POST', { skinId: skinId });
+  postPurchase('/meta/skin', { skinId: skinId }, almighty ? applied.cost : null);
   return true;
 }
 
@@ -313,49 +413,196 @@ function equipSkin(skinId) {
   const next = normalizeMetaState(Object.assign({}, state, { equippedSkin: nextSkin }));
   writeMetaState(next);
   postAccountMeta('/meta/preferences', 'PUT', {
-    disabledUnlocks: next.disabledUnlocks,
-    activeContracts: next.activeContracts,
     equippedSkin: next.equippedSkin,
   });
+}
+
+async function flushBossDefeats() {
+  const id = accountId;
+  if (!id || syncingBossDefeats.has(id) || typeof fetch !== 'function') return;
+  const key = bossDefeatsPendingKey(id);
+  let pending = readJson(key) || [];
+  if (!pending.length) return;
+  syncingBossDefeats.add(id);
+  try {
+    while (accountId === id && pending.length) {
+      const bossType = pending[0];
+      const result = await postAccountMeta('/meta/boss-kill', 'POST', { bossType: bossType });
+      if (result?.account?.id !== id) return;
+      pending = (readJson(key) || []).filter(type => type !== bossType);
+      writeJson(key, pending);
+    }
+  } finally {
+    syncingBossDefeats.delete(id);
+  }
 }
 
 function recordBossDefeat(bossType) {
   if (!bossType) return null;
   const state = getMetaState();
-  let bounty = null;
   const defeated = state.defeatedBosses.slice();
-  if (defeated.indexOf(bossType) < 0) defeated.push(bossType);
-  const firstKills = state.firstBossKills.slice();
-  if (FIRST_KILL_BOSSES.indexOf(bossType) >= 0 && firstKills.indexOf(bossType) < 0) {
-    firstKills.push(bossType);
-    bounty = FIRST_KILL_BOUNTY;
-    const w = getWallet();
-    writeWallet({
-      shards: w.shards + bounty.shards,
-      seals: w.seals + bounty.seals,
-      essences: w.essences + bounty.essences,
-    }, true, bounty);
+  const isNew = defeated.indexOf(bossType) < 0;
+  if (isNew) defeated.push(bossType);
+  const nextMeta = Object.assign({}, state, { defeatedBosses: defeated });
+  writeMetaState(nextMeta);
+  const evalRes = evaluateLifetimeAchievements(getAchievementState(), nextMeta);
+  if (evalRes.newlyUnlocked.length) writeAchievementState(evalRes.state);
+  if (accountId) {
+    if (isNew) {
+      const key = bossDefeatsPendingKey(accountId);
+      const pending = readJson(key) || [];
+      if (pending.indexOf(bossType) < 0) writeJson(key, pending.concat(bossType));
+    }
+    flushBossDefeats();
   }
-  writeMetaState(Object.assign({}, state, { defeatedBosses: defeated, firstBossKills: firstKills }));
-  postAccountMeta('/meta/boss-kill', 'POST', { bossType: bossType });
-  return bounty;
+  return null;
+}
+
+function recordRunForAchievements(summary) {
+  if (!summary || summary.mode !== 'pve' || summary.visitedPvp) {
+    lastRunNewAchievements = [];
+    return [];
+  }
+  let meta = getMetaState();
+  const bossTypes = summary.ach && summary.ach.bossEncounters && Array.isArray(summary.ach.bossEncounters.types)
+    ? summary.ach.bossEncounters.types
+    : [];
+  if (bossTypes.length) {
+    const defeated = meta.defeatedBosses.slice();
+    const added = [];
+    for (let i = 0; i < bossTypes.length; i++) {
+      const bt = typeof bossTypes[i] === 'string' ? bossTypes[i] : '';
+      if (bt && defeated.indexOf(bt) < 0) {
+        defeated.push(bt);
+        added.push(bt);
+      }
+    }
+    if (added.length) {
+      meta = Object.assign({}, meta, { defeatedBosses: defeated });
+      writeMetaState(meta);
+      if (accountId) {
+        const key = bossDefeatsPendingKey(accountId);
+        const pending = readJson(key) || [];
+        let nextPending = pending.slice();
+        for (let i = 0; i < added.length; i++) {
+          if (nextPending.indexOf(added[i]) < 0) nextPending.push(added[i]);
+        }
+        writeJson(key, nextPending);
+        flushBossDefeats();
+      }
+    }
+  }
+  let ach = getAchievementState();
+  const runId = String(summary.runId || '');
+  if (runId && ach.processedRunIds.indexOf(runId) >= 0) {
+    lastRunNewAchievements = [];
+    return [];
+  }
+  if (runId) {
+    ach.processedRunIds.push(runId);
+    if (ach.processedRunIds.length > 30) ach.processedRunIds.splice(0, ach.processedRunIds.length - 30);
+  }
+  ach = applyRunCountersToLifetime(summary, ach);
+  const runEval = evaluateRunAchievements(summary, ach, meta);
+  const lifeEval = evaluateLifetimeAchievements(runEval.state, meta);
+  const newly = runEval.newlyUnlocked.concat(lifeEval.newlyUnlocked);
+  lastRunNewAchievements = newly;
+  writeAchievementState(lifeEval.state);
+  if (accountId) {
+    postAccountMeta('/achievements/sync-run', 'POST', { runId: runId, summary: summary });
+  }
+  return newly;
+}
+
+function claimAchievement(id) {
+  const ach = getAchievementState();
+  const meta = getMetaState();
+  const res = applyClaimAchievement(id, ach, meta);
+  if (!res) return null;
+  writeAchievementState(res.achState);
+  writeMetaState(res.metaState);
+  if (!accountId) {
+    const w = readWallet();
+    writeWallet({
+      shards: w.shards + res.reward.shards,
+      seals: w.seals + res.reward.seals,
+      essences: w.essences + res.reward.essences,
+    }, true, res.reward);
+    if (res.reward.coins > 0) addCoins(res.reward.coins);
+  } else {
+    postAccountMeta('/achievements/claim', 'POST', { achievementId: id });
+  }
+  return res.reward;
+}
+
+function claimAllAchievements() {
+  const ach = getAchievementState();
+  const meta = getMetaState();
+  const res = applyClaimAllAchievements(ach, meta);
+  if (!res.claimedIds.length) return null;
+  writeAchievementState(res.achState);
+  writeMetaState(res.metaState);
+  if (!accountId) {
+    const w = readWallet();
+    writeWallet({
+      shards: w.shards + res.reward.shards,
+      seals: w.seals + res.reward.seals,
+      essences: w.essences + res.reward.essences,
+    }, true, res.reward);
+    if (res.reward.coins > 0) addCoins(res.reward.coins);
+  } else {
+    postAccountMeta('/achievements/claim-all', 'POST', {});
+  }
+  return res;
+}
+
+function equipTitle(titleId) {
+  const ach = getAchievementState();
+  const nextTitle = ach.equippedTitle === titleId ? null : titleId;
+  const next = normalizeAchievementState(Object.assign({}, ach, { equippedTitle: nextTitle }));
+  writeAchievementState(next);
+  postAccountMeta('/achievements/preferences', 'PUT', {
+    equippedTitle: next.equippedTitle,
+    equippedBadge: next.equippedBadge,
+  });
+}
+
+function equipBadge(badgeId) {
+  const ach = getAchievementState();
+  const nextBadge = ach.equippedBadge === badgeId ? null : badgeId;
+  const next = normalizeAchievementState(Object.assign({}, ach, { equippedBadge: nextBadge }));
+  writeAchievementState(next);
+  postAccountMeta('/achievements/preferences', 'PUT', {
+    equippedTitle: next.equippedTitle,
+    equippedBadge: next.equippedBadge,
+  });
 }
 
 function subscribeMeta(listener, onEarned) {
+  const snap = () => ({
+    wallet: getWallet(),
+    shards: getShards(),
+    metaState: getMetaState(),
+    achievementState: getAchievementState(),
+    unclaimedCount: getUnclaimedCount(),
+  });
   const onChange = event => {
-    listener({ wallet: getWallet(), shards: getShards(), metaState: getMetaState() });
+    listener(snap());
     if (onEarned && event.detail && event.detail.earned) onEarned(event.detail.delta);
   };
   const onStorage = e => {
-    if (e.key === null || String(e.key).indexOf(WALLET_KEY) === 0 || String(e.key).indexOf(META_KEY) === 0) {
-      listener({ wallet: getWallet(), shards: getShards(), metaState: getMetaState() });
+    if (e.key === null || String(e.key).indexOf(WALLET_KEY) === 0 || String(e.key).indexOf(META_KEY) === 0 || String(e.key).indexOf(ACH_KEY) === 0) {
+      listener(snap());
     }
   };
   window.addEventListener(CHANGE_EVENT, onChange);
   window.addEventListener('storage', onStorage);
+  const onOnline = () => flushMeta();
+  window.addEventListener('online', onOnline);
   return () => {
     window.removeEventListener(CHANGE_EVENT, onChange);
     window.removeEventListener('storage', onStorage);
+    window.removeEventListener('online', onOnline);
   };
 }
 
@@ -369,10 +616,19 @@ module.exports = {
   respecMetaTree: respecMetaTree,
   toggleMetaUnlock: toggleMetaUnlock,
   toggleContract: toggleContract,
+  clearContracts: clearContracts,
   buySkin: buySkin,
   equipSkin: equipSkin,
   recordBossDefeat: recordBossDefeat,
   subscribeMeta: subscribeMeta,
   bindMetaAccount: bindMetaAccount,
   flushMeta: flushMeta,
+  getAchievementState: getAchievementState,
+  getUnclaimedCount: getUnclaimedCount,
+  getLastRunNewAchievements: getLastRunNewAchievements,
+  recordRunForAchievements: recordRunForAchievements,
+  claimAchievement: claimAchievement,
+  claimAllAchievements: claimAllAchievements,
+  equipTitle: equipTitle,
+  equipBadge: equipBadge,
 };

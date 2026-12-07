@@ -86,7 +86,7 @@ function createEliteAI(helpers){
     },
     sporeShepherd(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'recover',1050,now);return;}
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now;phase(e,'recover',1050,now);return;}
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2500);
       if(ready(A,e,c,now,470,2500)){
         lock(e,c);phase(e,'windup',780,now);

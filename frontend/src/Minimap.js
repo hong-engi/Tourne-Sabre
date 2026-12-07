@@ -24,7 +24,7 @@ export function minimapPoint(x, y, limit, size) {
   };
 }
 
-export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [], bossRing = null, view = null, time = 0}) {
+export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [], bossRing = null, fieldEvent = null, view = null, time = 0}) {
   const limit = worldLimit(me && me.mode);
   const scale = (size - 2) / (2 * limit);
   const dot = (x, y, color, r = 0) => {
@@ -68,6 +68,13 @@ export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [
     ctx.fillStyle = COLORS.enemy; ctx.fillRect(p.x, p.y, 2, 2);
   }
   for (const e of enemies) if (e.hp > 0 && e.tier === 'elite') dot(e.x, e.y, COLORS.elite, 1);
+  if (fieldEvent) {
+    const p=minimapPoint(fieldEvent.x,fieldEvent.y,limit,size);
+    ctx.fillStyle='#ffe395';
+    ctx.fillRect(p.x-2,p.y-1,5,1);
+    ctx.fillRect(p.x-1,p.y,3,1);
+    ctx.fillRect(p.x,p.y+1,1,1);
+  }
   const myId = me && me.id;
   for (const p of players) if (p && p._id !== myId && p.hp > 0) dot(p.x, p.y, COLORS.ally, 1);
   if (boss) {
@@ -102,7 +109,7 @@ export default function Minimap({touch = false}) {
       const boardH = (board && board.clientHeight) || window.innerHeight;
       const zoom = arenaZoom({width: boardW, height: boardH});
       drawMinimap(ctx, size, {
-        me, enemies: map.enemyList, players: (map.playerList || []).filter(p => !((p.stealthUntil || 0) > map.serverNow())), orbs: map.orbs, bossRing: map.bossRing,
+        me, enemies: map.enemyList, players: (map.playerList || []).filter(p => !((p.stealthUntil || 0) > map.serverNow())), orbs: map.orbs, bossRing: map.bossRing, fieldEvent: map.fieldEvent,
         view: {w: boardW / 2 / zoom, h: boardH / 2 / zoom}, time: now,
       });
     };

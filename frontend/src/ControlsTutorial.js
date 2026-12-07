@@ -90,7 +90,7 @@ function TutorialContinueButton({label, onClick}) {
   </button>;
 }
 
-export function TutorialComplete({onChoose, busy, error}) {
+export function TutorialComplete({onChoose, onOpenMetaTree, busy, error}) {
   const dialog = useRef(null);
   // A farewell from the hero first, then the continue / restart choice.
   const [farewell, setFarewell] = useState(true);
@@ -128,12 +128,14 @@ export function TutorialComplete({onChoose, busy, error}) {
       </TutorialSpeech>
       : <TutorialSpeech key="choice" speechKey="complete" title="이어서 하시겠어요?">
         <p>지금까지 얻은 스킬과 증강으로 이어서 플레이하거나, 1레벨부터 새 게임을 시작할 수 있어요.</p>
+        <p>방금 체험한 초월의 힘과 숨겨진 검술은 로비의 <strong>[성흔]</strong>에서 깨울 수 있습니다.</p>
         <p>이 튜토리얼에서 이어서 플레이한 결과는 순위표와 플레이 기록에 남지 않아요.</p>
       </TutorialSpeech>}
     {!farewell && error && <p role="alert" className="tutorial-complete-error">{error}</p>}
     {!farewell && <div className="tutorial-complete-actions">
       <button type="button" disabled={busy} onClick={() => onChoose(false)}>이어서 플레이</button>
       <button type="button" disabled={busy} onClick={() => onChoose(true)}>처음부터 다시 시작</button>
+      {onOpenMetaTree && <button type="button" disabled={busy} onClick={onOpenMetaTree}>성흔 열기</button>}
     </div>}
   </section>;
 }

@@ -43,7 +43,7 @@ function catalog(r,options={}){
     }
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'outline',r:170,delay:600}),O({look:'outline',r:170,delay:1200}))}};
-    const slamR=(r.SPELLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
+    const slamR=(r.SKILLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
     if(a.id==='reverseEcho')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{fx:[O({look:'reverseEcho',r:r.PLAYER_BASE.swLength+r.PLAYER_BASE.r,delay:ORIGINAL.reverse.spin[1]+sv.delayMs,every:sv.spinMs,ticks:sv.turns,last:sv.spinMs*sv.turns+200,power:r.SKILLS.find(x=>x.id==='reverse').damageScale*sv.power})]})};
     if(a.id==='reverseGale')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{fx:[O({look:'gale',r:Math.round(r.PLAYER_BASE.swLength*sv.radiusScale),delay:ORIGINAL.reverse.spin[1],every:sv.tickMs,ticks:sv.ticks,power:sv.power,tag:'gale'})]})};
     if(a.id==='sawNest'){

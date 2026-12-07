@@ -9,7 +9,7 @@
 .augment-panel, .augment-panel button { font-family:var(--font-pixel); -webkit-font-smoothing:none; }
 
 /* Notched pixel frame: four hard shadows leave the corner pixel empty. */
-.augment-panel, .augment-card, .augment-close, .augment-reroll, .augment-confirm, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row,
+.augment-panel, .augment-card, .augment-skill-tile, .augment-close, .augment-reroll, .augment-confirm, .augment-tier-badge, .augment-chip, .augment-live-note, .augment-owned-row,
 .augment-skill-tooltip, .augment-skill-modal, .augment-skill-modal-close,
 .synergy-chip, .synergy-detail, .augment-chip-popup, .augment-synergy-trigger {
   --frame:#4f7264; --hi:#ffffff14; --lo:#00000059;
@@ -55,6 +55,20 @@
 .augment-panel-wide { width:min(1180px,100%); }
 .augment-offer { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(210px,1fr); gap:14px; padding:9px; overflow-x:auto; }
 .augment-offer:has(> :only-child) { grid-auto-columns:minmax(210px,320px); }
+/* Free start-skill pick: icon + name tiles, every unlocked skill on one screen. */
+.augment-skill-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; padding:6px; }
+.augment-skill-tile { --tier-color:#5b8170; display:grid; justify-items:center; align-content:start; gap:6px; min-width:0; padding:9px 6px 8px;
+  color:#d5e0d4; background:#14262d; cursor:pointer; --frame:#0a1418; --hi:#ffffff1f; --lo:#0000006b; }
+.augment-skill-tile .augment-skill-frame { width:46px; height:46px; }
+.augment-skill-tile-name { max-width:100%; overflow:hidden; font-size:12px; line-height:1.25; text-align:center; white-space:nowrap; }
+.augment-skill-tile:hover:enabled, .augment-skill-tile:focus-visible, .augment-skill-tile-selected { background:#1f3a42; color:#fff; outline:none;
+  --frame:var(--augment-skill-light,#a2e8ff); --tier-color:var(--augment-skill-light,#a2e8ff); }
+.augment-skill-tile:active:enabled { transform:translateY(var(--px)); }
+.augment-skill-tile:disabled { cursor:default; opacity:.6; }
+.augment-overlay-skill[data-difficulty] .augment-skill-tile { --tier-color:var(--difficulty-frame); }
+.touch-ui .augment-skill-grid { gap:6px; padding:3px; }
+.touch-ui .augment-skill-tile { padding:6px 3px; gap:4px; }
+.touch-ui .augment-skill-tile .augment-skill-frame { width:36px; height:36px; }
 .augment-card-learn { color:var(--tier-color); font-size:16px; font-weight:700; line-height:1.25; text-shadow:2px 2px 0 var(--ink); word-break:keep-all; cursor:help; }
 .augment-choice { position:relative; display:grid; grid-template:min-content 1fr / minmax(0,1fr); }
 .augment-choice :is(.augment-card,.augment-reroll) { grid-area:2/1; }
@@ -401,6 +415,7 @@
 .augment-skill-tooltip .augment-skill-frame { width:42px; height:42px; --tier-color:#5b8170; }
 .augment-skill-tooltip .augment-skill-frame .skill-icon { width:32px; height:32px; }
 .augment-skill-modal .augment-skill-frame { width:58px; height:58px; }
+.augment-skill-modal-pick { display:block; width:calc(100% - 2*var(--px)); margin-top:12px; }
 .augment-skill-modal .augment-skill-frame .skill-icon { width:46px; height:46px; }
 .augment-skill-popup-name { font-size:16px; font-weight:700; color:#fbfbef; text-shadow:2px 2px 0 var(--ink); }
 .augment-skill-popup-sub { margin-top:3px; font-size:12px; color:var(--tier-color,#ffe28a); }
@@ -478,3 +493,22 @@
 .augment-overlay-skill[data-difficulty] { --augment-skill-light:var(--difficulty-ink); }
 .augment-overlay-skill[data-difficulty] .augment-panel { --frame:var(--difficulty-frame); }
 .augment-overlay-skill[data-difficulty] .augment-card { --tier-color:var(--difficulty-frame); }
+
+/* Synergy focus: pick one synergy, then only its augments are offered. */
+.synergy-focus-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:10px; }
+.synergy-focus-card { --px:3px; --ink:#06100f; --frame:color-mix(in srgb,var(--synergy-color) 70%,#2a3b36); --hi:#ffffff14; --lo:#00000059;
+  display:flex; flex-direction:column; gap:10px; min-width:0; margin:var(--px); padding:12px 14px; border:0; border-radius:0; text-align:left; cursor:pointer;
+  font-family:var(--font-pixel); -webkit-font-smoothing:none; color:#d8e6dc; background:color-mix(in srgb,var(--synergy-color) 10%,#0f1d22);
+  box-shadow:0 calc(-1*var(--px)) 0 var(--frame),0 var(--px) 0 var(--frame),calc(-1*var(--px)) 0 0 var(--frame),var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 var(--lo); }
+.synergy-focus-card:focus-visible { outline:none; --frame:var(--synergy-color); background:color-mix(in srgb,var(--synergy-color) 20%,#0f1d22); }
+@media(hover:hover) { .synergy-focus-card:not(:disabled):hover { --frame:var(--synergy-color); background:color-mix(in srgb,var(--synergy-color) 20%,#0f1d22); transform:translateY(-2px); } }
+.synergy-focus-card:disabled { cursor:default; opacity:.6; }
+.synergy-focus-head { display:flex; align-items:center; gap:10px; padding-bottom:8px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--synergy-color) 55%,transparent) 50%,transparent 0) bottom/6px 2px repeat-x; }
+.synergy-focus-icon { width:40px; height:40px; flex:none; }
+.synergy-focus-icon.synergy-icon-fallback { width:10px; height:10px; }
+.synergy-focus-title { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.synergy-focus-name { font-size:16px; font-weight:700; color:var(--synergy-color); }
+.synergy-focus-summary { font-size:12px; color:#8ea69a; word-break:keep-all; }
+.synergy-focus-count { flex:none; margin-left:auto; align-self:flex-start; font-size:12px; color:#9cb3a7; white-space:nowrap; }

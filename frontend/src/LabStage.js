@@ -37,14 +37,14 @@ export function showLabHit(hit){
   if(hit.burst)return addEffect(hit.burst,hit,'');
   if(hit.blocked)return addEffect('shield',hit);
   if(hit.smite)addEffect('smite',hit,'');
-  if(hit.burn)return addEffect(hit.killed?'kill':'burn',hit,hit.killed?'처치':`${hit.damage}`);
+  if(hit.burn)return addEffect(hit.killed?'kill':'burn',hit,hit.killed?'':`${hit.damage}`);
   if(hit.deflect&&!hit.damage)return addEffect('deflect',hit,'');
   if(hit.lightning)addEffect('lightning',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shard)addEffect('shard',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shockwave)return addEffect('shockwave',hit,'');
   if(hit.bleed)addEffect('bleed',hit,'');
   else if(hit.crit)addEffect('critical',hit,'');
-  if(hit.killed)return addEffect('kill',hit,'처치');
+  if(hit.killed)return addEffect('kill',hit);
   if(hit.damage>0)addEffect('impact',hit,`${hit.damage}`);
 }
 

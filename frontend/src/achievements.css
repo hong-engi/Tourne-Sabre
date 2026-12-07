@@ -1,0 +1,575 @@
+/* 업적 창 픽셀 스킨. pixel-ui.css 규칙을 따른다:
+   테두리는 네 방향 box-shadow(모서리 한 칸이 깎임) + 안쪽 밝은 면(--hi)·어두운 면(--lo),
+   둥근 모서리·부드러운 그라데이션·블러 없음, 버튼은 누르면 한 칸 내려간다. */
+
+.ach-modal,
+.ach-progress-pill,
+.ach-progress-bar,
+.ach-claim-all-btn,
+.ach-close-btn,
+.ach-equip-field select,
+.ach-badge-preview,
+.ach-tab,
+.ach-card,
+.ach-tier-tag,
+.ach-scope-tag,
+.ach-rew-chip,
+.ach-claim-btn,
+.ach-toast,
+.run-ach-banner {
+  --px: 2px;
+  --frame: #2f4a5e;
+  --hi: #ffffff12;
+  --lo: #00000059;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+  font-family: var(--font-pixel);
+  transition: none;
+}
+
+/* ---------- 로비 독 버튼 배지 ---------- */
+.ach-dock-btn {
+  position: relative;
+}
+
+/* 미수령 보상이 있으면 아이콘과 글자에서 붉은 빛이 번진다. */
+.lobby-dock .ach-dock-btn.is-unclaimed > span {
+  text-shadow: 0 0 4px #ff3030, 0 0 9px #ff2020cc, 0 0 16px #e0181899;
+}
+.lobby-dock .ach-dock-btn.is-unclaimed > svg {
+  filter: drop-shadow(0 0 3px #ff3030) drop-shadow(0 0 7px #ff2020cc) drop-shadow(0 0 12px #e0181899);
+}
+
+/* ---------- 창 ---------- */
+.ach-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(3, 7, 11, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ach-modal {
+  --px: 3px;
+  --frame: #4b6e86;
+  --hi: #9fc4dc33;
+  --lo: #02060a;
+  width: min(860px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: #0b1520;
+  color: #e2e8f0;
+  -webkit-font-smoothing: none;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    0 calc(-2 * var(--px)) 0 #02060a, 0 calc(2 * var(--px)) 0 #02060a,
+    calc(-2 * var(--px)) 0 0 #02060a, calc(2 * var(--px)) 0 0 #02060a,
+    calc(3 * var(--px)) calc(4 * var(--px)) 0 #000000a0,
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+}
+
+/* 머리띠: 금빛 선 한 줄로 두루마리 제목을 받친다. */
+.ach-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  margin: 3px 3px 0;
+  background: #0e1c29;
+  box-shadow: inset 0 -3px 0 #c08a4a, inset 0 -6px 0 #3a2a17;
+}
+
+.ach-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ach-title-group svg {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.ach-title-group h2 {
+  margin: 0;
+  font: 700 18px/1 var(--font-pixel);
+  color: #f6e7c1;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.ach-progress-pill {
+  --frame: #2c4a63;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+  padding: 4px 8px;
+  background: #0a141d;
+}
+
+.ach-progress-text {
+  font: 12px/1 var(--font-pixel);
+  color: #9fd0ff;
+}
+
+.ach-progress-bar {
+  --px: 1px;
+  --frame: #000;
+  --hi: transparent;
+  --lo: transparent;
+  position: relative;
+  width: 72px;
+  height: 6px;
+  background: #13212e;
+  overflow: hidden;
+}
+
+.ach-progress-fill {
+  display: block;
+  height: 100%;
+  background: #f0c66e;
+  box-shadow: inset 0 2px 0 #fff0b8;
+}
+
+.ach-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ach-claim-all-btn {
+  --frame: #f0c66e;
+  --hi: #ffe7a8;
+  --lo: #6b4a17;
+  height: 32px;
+  padding: 0 14px;
+  background: #b9822c;
+  color: #fff8e1;
+  font: 700 12px/1 var(--font-pixel);
+  text-shadow: 1px 1px 0 #4a2f0c;
+  cursor: pointer;
+}
+
+.ach-claim-all-btn:hover:enabled {
+  background: #d29a3b;
+}
+
+.ach-claim-all-btn:active:enabled,
+.ach-close-btn:active,
+.ach-tab:active,
+.ach-claim-btn:active {
+  transform: translateY(2px);
+}
+
+.ach-claim-all-btn:disabled {
+  --frame: #2b3c4a;
+  --hi: #ffffff0d;
+  --lo: #00000066;
+  background: #15222e;
+  color: #55687a;
+  text-shadow: none;
+  cursor: default;
+}
+
+.ach-close-btn {
+  --frame: #3e5a6f;
+  --hi: #9fc4dc26;
+  --lo: #02060a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: #132230;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.ach-close-btn svg {
+  display: block;
+  image-rendering: pixelated;
+}
+
+
+.ach-close-btn:hover {
+  --frame: #d9705f;
+  --hi: #ffb3a040;
+  --lo: #3a0c0c;
+  background: #5a1d1d;
+  color: #ffe3dc;
+}
+
+.ach-close-btn:focus-visible {
+  outline: 2px solid #f0c66e;
+  outline-offset: 4px;
+}
+
+/* ---------- 칭호·배지 ---------- */
+.ach-equip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 14px 20px 12px;
+  margin: 0 3px;
+  background: #0a131c;
+  font: 12px/1 var(--font-pixel);
+}
+
+.ach-equip-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a8b8c6;
+}
+
+.ach-equip-field select {
+  --frame: #2f4a5e;
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 150px;
+  padding: 6px 28px 6px 10px;
+  background: #101e2b url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' shape-rendering='crispEdges'><path fill='%23c08a4a' d='M0 0h10v2H0zM2 2h6v2H2zM4 4h2v2H4z'/></svg>") no-repeat right 10px center;
+  color: #e2e8f0;
+  font: 12px/1.2 var(--font-pixel);
+  cursor: pointer;
+}
+
+.ach-equip-field select:hover,
+.ach-equip-field select:focus {
+  --frame: #c08a4a;
+  outline: none;
+}
+
+.ach-title-preview {
+  font: 700 12px/1 var(--font-pixel);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.ach-badge-preview {
+  padding: 4px 8px;
+  font: 10px/1 var(--font-pixel-sm, var(--font-pixel));
+}
+
+/* ---------- 분류 탭 ---------- */
+.ach-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 20px 12px;
+  margin: 0 3px;
+  background: #0a131c;
+  box-shadow: inset 0 -3px 0 #050a0f;
+}
+
+.ach-tab {
+  --frame: #24394b;
+  padding: 7px 14px;
+  background: #0f1c28;
+  color: #7f93a6;
+  font: 12px/1 var(--font-pixel);
+  cursor: pointer;
+}
+
+.ach-tab:hover {
+  --frame: #3e5a6f;
+  color: #cbd5e1;
+}
+
+.ach-tab-on,
+.ach-tab-on:hover {
+  --frame: #f0c66e;
+  --hi: #ffe7a833;
+  background: #2a2214;
+  color: #ffe9b0;
+}
+
+/* ---------- 목록 ---------- */
+.ach-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 22px 18px;
+  margin: 0 3px 3px;
+  display: grid;
+  gap: 14px;
+  background: #081018;
+  scrollbar-color: #3e5a6f #0a141d;
+}
+
+.ach-list::-webkit-scrollbar { width: 10px; }
+.ach-list::-webkit-scrollbar-track { background: #0a141d; }
+.ach-list::-webkit-scrollbar-thumb { background: #3e5a6f; box-shadow: inset 2px 2px 0 #6a8aa0, inset -2px -2px 0 #22364a; }
+
+.ach-card {
+  --frame: #1d3142;
+  --tier: var(--ach-tier-color, #64748b);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px 10px 20px;
+  background: #0d1823;
+  box-shadow:
+    0 -2px 0 var(--frame), 0 2px 0 var(--frame),
+    -2px 0 0 var(--frame), 2px 0 0 var(--frame),
+    inset 6px 0 0 #3a4652, inset 8px 0 0 #00000066,
+    inset -2px -2px 0 #00000059;
+}
+
+/* 등급 띠: 미달성일 땐 회색, 달성하면 등급 색으로 칠한다. */
+.ach-card-unlocked {
+  --frame: #33536d;
+  background: #112131;
+  box-shadow:
+    0 -2px 0 var(--frame), 0 2px 0 var(--frame),
+    -2px 0 0 var(--frame), 2px 0 0 var(--frame),
+    inset 6px 0 0 var(--tier), inset 8px 0 0 #00000066,
+    inset 8px 2px 0 #ffffff10, inset -2px -2px 0 #00000059;
+}
+
+.ach-card-ready {
+  --frame: #f0c66e;
+  background: #1a1d1a;
+  animation: ach-ready-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes ach-ready-blink {
+  0%, 100% { --frame: #f0c66e; }
+  50% { --frame: #a07a35; }
+}
+
+.ach-card-claimed {
+  --frame: #24384a;
+  background: #0d1823;
+}
+
+.ach-card-claimed .ach-card-name,
+.ach-card-claimed .ach-card-desc {
+  color: #8a9aaa;
+}
+
+.ach-card-main {
+  min-width: 0;
+}
+
+.ach-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ach-tier-tag {
+  --px: 1px;
+  --frame: #000;
+  --hi: #ffffff66;
+  --lo: #0000004d;
+  display: inline-block;
+  min-width: 18px;
+  padding: 3px 4px;
+  background: #3a4652;
+  color: #0a0f14;
+  font: 700 10px/1 var(--font-pixel-sm, var(--font-pixel));
+  text-align: center;
+}
+
+.ach-card-unlocked .ach-tier-tag {
+  background: var(--tier);
+}
+
+.ach-card:not(.ach-card-unlocked) .ach-tier-tag {
+  color: #9aa7b3;
+}
+
+.ach-card-name {
+  font: 700 12px/1.2 var(--font-pixel);
+  color: #f1f5f9;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.ach-card:not(.ach-card-unlocked) .ach-card-name {
+  color: #b5c1cc;
+}
+
+.ach-scope-tag {
+  --px: 1px;
+  --frame: #2c4a63;
+  padding: 2px 4px;
+  background: #0f2232;
+  color: #7fb4e6;
+  font: 10px/1 var(--font-pixel-sm, var(--font-pixel));
+}
+
+.ach-card-desc {
+  margin: 0 0 8px;
+  font: 12px/1.5 var(--font-pixel);
+  color: #c3ced8;
+}
+
+.ach-card:not(.ach-card-unlocked) .ach-card-desc {
+  color: #8796a5;
+}
+
+.ach-rewards-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ach-rew-chip {
+  --frame: #1f3446;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: #08111a;
+  color: #e2e8f0;
+  font: 12px/1 var(--font-pixel);
+}
+
+.ach-rew-chip svg {
+  image-rendering: pixelated;
+}
+
+.ach-rew-title {
+  --frame: #6b4a8a;
+  color: #e3c8ff;
+}
+
+.ach-rew-skin {
+  --frame: #8a6a2c;
+  color: #ffe2a0;
+}
+
+.ach-card-action {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 72px;
+}
+
+.ach-claim-btn {
+  --frame: #b8f59a;
+  --hi: #d8ffc4;
+  --lo: #1f5a2a;
+  padding: 8px 16px;
+  background: #2f9a46;
+  color: #f2fff0;
+  font: 700 12px/1 var(--font-pixel);
+  text-shadow: 1px 1px 0 #10391a;
+  cursor: pointer;
+}
+
+.ach-claim-btn:hover {
+  background: #3db358;
+}
+
+.ach-claimed-label,
+.ach-locked-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 10px/1 var(--font-pixel-sm, var(--font-pixel));
+}
+
+.ach-claimed-label {
+  color: #7fdc8f;
+}
+
+.ach-claimed-label::before {
+  content: '';
+  width: 8px;
+  height: 6px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 8 6' shape-rendering='crispEdges'><path fill='%237fdc8f' d='M6 0h2v2H6zM4 2h2v2H4zM0 2h2v2H0zM2 4h2v2H2z'/></svg>") no-repeat;
+}
+
+.ach-locked-label {
+  color: #56687a;
+}
+
+.ach-locked-label::before {
+  content: '';
+  width: 8px;
+  height: 10px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='10' viewBox='0 0 8 10' shape-rendering='crispEdges'><path fill='%2356687a' d='M2 0h4v1H2zM1 1h1v3H1zM6 1h1v3H6zM0 4h8v6H0z'/><path fill='%23081018' d='M3 6h2v2H3z'/></svg>") no-repeat;
+}
+
+/* ---------- 달성 알림·런 결과 띠 ---------- */
+.ach-toast-stack {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  z-index: 80;
+  width: min(260px, 75vw);
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.ach-toast {
+  --frame: var(--ach-tier-color, #facc15);
+  padding: 10px 12px;
+  background: #0b141d;
+  color: #f8fafc;
+  box-shadow:
+    0 -2px 0 var(--frame), 0 2px 0 var(--frame),
+    -2px 0 0 var(--frame), 2px 0 0 var(--frame),
+    6px 6px 0 #000000a0,
+    inset 2px 2px 0 #ffffff12, inset -2px -2px 0 #00000059;
+}
+
+.ach-toast-lowspec .ach-toast {
+  box-shadow:
+    0 -2px 0 var(--frame), 0 2px 0 var(--frame),
+    -2px 0 0 var(--frame), 2px 0 0 var(--frame);
+}
+
+.ach-toast-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ach-toast-header .ach-progress-text {
+  white-space: nowrap;
+}
+
+.ach-toast-kicker {
+  font: 10px/1 var(--font-pixel-sm, var(--font-pixel));
+  color: var(--ach-tier-color, #facc15);
+}
+
+.ach-toast-name {
+  font: 700 12px/1.3 var(--font-pixel);
+  margin-top: 4px;
+}
+
+.run-ach-banner {
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #0f1c28;
+  font: 12px/1.4 var(--font-pixel);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

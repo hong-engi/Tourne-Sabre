@@ -9,6 +9,7 @@ const path=require('path');
 const {stats}=require('../../../frontend/src/gameRules');
 
 const SAMPLE_MS=1000;
+const ACHIEVEMENT_PROGRESS_MS=200;
 const NEARBY_RADIUS=500;
 const LOW_HP=.3, RECOVERED_HP=.5;
 const BURST_WINDOW_MS=3000, BURST_SHARE=.35;
@@ -21,11 +22,20 @@ const activeMs=(s,now)=>Math.max(0,Math.min(now,s.pausedAt??now)-s.startedAt-s.p
 
 class PlayLogger {
   constructor({dir=process.env.PLAY_LOG_DIR||path.join(__dirname,'../../logs/play'),enabled=process.env.PLAY_LOG!=='0',write}={}) {
-    this.dir=dir;this.enabled=enabled;this.sessions=new Map();this.endListeners=[];
+    this.dir=dir;this.enabled=enabled;this.sessions=new Map();this.endListeners=[];this.progressListeners=[];
     this.write=write||((file,text,append)=>{
       fs.mkdirSync(path.dirname(file),{recursive:true});
       (append?fs.appendFileSync:fs.writeFileSync)(file,text);
     });
+  }
+  onProgress(fn) {this.progressListeners.push(fn);}
+  publishProgress(s,now) {
+    if (!this.progressListeners.length || s.mode!=='pve' || s.visitedPvp || now<s.nextProgressAt) return;
+    s.nextProgressAt=now+ACHIEVEMENT_PROGRESS_MS;
+    const summary=this.summary(s,s.diedAt??now,'playing');
+    for (const fn of this.progressListeners) {
+      try {fn(summary);} catch (err) {console.error('Run progress listener failed:',err.message);}
+    }
   }
   start(player,now=Date.now()) {
     if (!this.enabled || !player || player.tutorial) return null;
@@ -36,6 +46,8 @@ class PlayLogger {
       samples:[],events:[],window:emptyWindow(),recent:[],lastBurstAt:-Infinity,
       low:null,last:{hp:player.hp,hpmax:player.hpmax,lv:player.lv||1,xp:player.xp||0,augments:[...(player.augments||[])],reviveUsed:!!player.reviveUsed},
       totals:{dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,heal:0,shieldGained:0,spells:{},takenBySource:{},killsByThreat:{}},
+      ach:{bossEncounters:[],activeBoss:null,projectilesDeflected:0,bossGimmickBreaks:0,variantsKilled:{},fieldEventsCleared:0,lastStandTriggers:0,activeContracts:(player.meta&&Array.isArray(player.meta.activeContracts))?player.meta.activeContracts.slice():[],revivesUsed:0,deathSource:null},
+      nextProgressAt:now,
       peak:{lv:player.lv||1,threat:1,nearby:0,dps:0},minHpRatio:1,lowHpCount:0,lowHpMs:0,bursts:0,diedAt:null};
     this.sessions.set(id,s);
     this.event(s,now,'start',{loadout:s.loadout,spells:s.spells,hp:player.hp,hpmax:player.hpmax});
@@ -85,6 +97,7 @@ class PlayLogger {
       s.last={hp:p.hp,hpmax:p.hpmax,lv:p.lv||1,xp:p.xp||0,augments:[...(p.augments||[])],reviveUsed:!!p.reviveUsed,shield:p.shieldUntil>now?p.shield||0:0};
       s.peak.lv=Math.max(s.peak.lv,p.lv||1);s.peak.threat=Math.max(s.peak.threat,threat.level);
       if (now-s.lastSample>=SAMPLE_MS) this.sample(s,p,arena,threat,now);
+      if (!p.dps && p.hp>0) this.publishProgress(s,now);
     }
   }
   watchHealth(s,p,now) {
@@ -128,6 +141,10 @@ class PlayLogger {
   attack(id,result,now=Date.now(),threatLevel) {
     const s=this.get(id);if (!s || !result) return;
     const hits=(result.hits||[]).filter(h=>h.damage>0);
+    const deflects=(result.hits||[]).filter(h=>h.deflect).length;
+    if (deflects>0 && s.ach) {
+      s.ach.projectilesDeflected+=deflects;
+    }
     const dealt=hits.reduce((a,h)=>a+h.damage,0),kills=hits.filter(h=>h.killed).length;
     s.window.dealt+=dealt;s.window.hits+=hits.length;s.window.kills+=kills;s.window.xp+=result.xp||0;
     const t=s.totals;t.dealt+=dealt;t.hits+=hits.length;t.kills+=kills;t.xp+=result.xp||0;
@@ -164,12 +181,49 @@ class PlayLogger {
       this.event(s,now,'danger',{kind:'lowHp',hp:after.hp,hpmax,ratio:round(ratio,2),source});
     } else if (s.low && after.hp<s.low.minHp) {s.low.minHp=after.hp;s.low.minRatio=ratio;}
     s.last.hp=after.hp;
-    if (after.hp<=0 && s.diedAt===null) {s.diedAt=now;this.event(s,now,'death',{source,raw,lv:s.last.lv,hpmax});}
+    if (s.ach && s.ach.activeBoss && lost>0) s.ach.activeBoss.hitsTaken++;
+    if (after.hp<=0 && s.diedAt===null) {
+      s.diedAt=now;
+      if (s.ach && !s.ach.deathSource) s.ach.deathSource=source;
+      this.event(s,now,'death',{source,raw,lv:s.last.lv,hpmax});
+    }
   }
-  boss(id,now=Date.now()) {
+  bossStart(id,bossType,now=Date.now()) {
+    const s=this.get(id);if (!s || !s.ach) return;
+    s.ach.activeBoss={type:bossType||'unknown',startedAt:activeMs(s,now),hitsTaken:0};
+  }
+  boss(id,now=Date.now(),bossType) {
     const s=this.get(id);if (!s) return;
     s.bosses++;
-    this.event(s,now,'bossKill',{lv:s.last.lv});
+    if (s.ach) {
+      const ab=s.ach.activeBoss;
+      const dur=ab?Math.max(0,round((activeMs(s,now)-ab.startedAt)/1000,1)):999;
+      const hits=ab?ab.hitsTaken:1;
+      const bType=(ab&&ab.type)||bossType||'unknown';
+      s.ach.bossEncounters.push({type:bType,durationSec:dur,hitsTaken:hits});
+      s.ach.activeBoss=null;
+    }
+    this.event(s,now,'bossKill',{lv:s.last.lv,bossType});
+  }
+  noteGimmickBreak(id) {
+    const s=this.get(id);if (!s || !s.ach) return;
+    s.ach.bossGimmickBreaks++;
+  }
+  noteVariantKill(id,variantId) {
+    const s=this.get(id);if (!s || !s.ach || !variantId) return;
+    s.ach.variantsKilled[variantId]=(s.ach.variantsKilled[variantId]||0)+1;
+  }
+  noteFieldEvent(id) {
+    const s=this.get(id);if (!s || !s.ach) return;
+    s.ach.fieldEventsCleared++;
+  }
+  noteLastStand(id) {
+    const s=this.get(id);if (!s || !s.ach) return;
+    s.ach.lastStandTriggers++;
+  }
+  noteCoinRevive(id) {
+    const s=this.get(id);if (!s || !s.ach) return;
+    s.ach.revivesUsed++;
   }
   // Listener gets the summary of every finished run that was long enough to log.
   onEnd(fn) {if (typeof fn==='function') this.endListeners.push(fn);}
@@ -207,12 +261,33 @@ class PlayLogger {
 
   summary(s,endedAt,reason) {
     const sec=activeMs(s,endedAt)/1000,perSec=sec>0?1/sec:0,t=s.totals;
-    return {id:s.id,name:s.name,mode:s.mode,difficulty:s.difficulty,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(endedAt).toISOString(),
+    const achRaw=s.ach||{};
+    const encs=Array.isArray(achRaw.bossEncounters)?achRaw.bossEncounters:[];
+    const encTypes=[];let minDur=Infinity,noHitCount=0;
+    for (let i=0;i<encs.length;i++) {
+      const e=encs[i];
+      if (e.type && encTypes.indexOf(e.type)<0) encTypes.push(e.type);
+      if (e.durationSec<minDur) minDur=e.durationSec;
+      if (e.hitsTaken===0) noHitCount++;
+    }
+    const sc=t.spells||{};
+    let spellsCastTotal=0;
+    for (const k of Object.keys(sc)) spellsCastTotal+=Number(sc[k])||0;
+    return {id:s.id,runId:`${s.startedAt}_${String(s.id).slice(0,8)}`,name:s.name,mode:s.mode,difficulty:s.difficulty,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(endedAt).toISOString(),
       durationSec:round(sec),died:s.diedAt!==null,memos:s.memos||0,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
       loadout:s.loadout,spells:s.spells,augments:s.last.augments,
       kills:t.kills,killsPerMin:round(t.kills*60*perSec,2),damageDealt:t.dealt,avgDps:round(t.dealt*perSec),peakDps:round(s.peak.dps),
       damageTaken:t.taken,rawDamageTaken:t.rawTaken,shieldAbsorbed:t.absorbed,hitsTaken:t.hitsTaken,takenPerMin:round(t.taken*60*perSec),
-      takenBySource:t.takenBySource,killsByThreat:t.killsByThreat,healFromAttacks:t.heal,shieldGained:t.shieldGained,spellsCast:t.spells,
+      takenBySource:t.takenBySource,killsByThreat:t.killsByThreat,healFromAttacks:t.heal,shieldGained:t.shieldGained,spellsCast:t.spells,spellsCastTotal,
+      ach:{
+        bossEncounters:{types:encTypes,minDurationSec:Number.isFinite(minDur)?minDur:999999,noHitCount},
+        projectilesDeflected:achRaw.projectilesDeflected||0,
+        bossGimmickBreaks:achRaw.bossGimmickBreaks||0,
+        variantsKilled:achRaw.variantsKilled||{},
+        fieldEventsCleared:achRaw.fieldEventsCleared||0,
+        lastStandTriggers:achRaw.lastStandTriggers||0,
+        runFlags:{activeContracts:achRaw.activeContracts||[],revivesUsed:achRaw.revivesUsed||0,deathSource:achRaw.deathSource||null},
+      },
       danger:{lowHpCount:s.lowHpCount,lowHpSec:round(s.lowHpMs/1000),bursts:s.bursts,minHpRatio:round(s.minHpRatio,2),peakNearby:s.peak.nearby}};
   }
   // Ends a run and writes its log. Safe to call more than once.

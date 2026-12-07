@@ -11873,7 +11873,7 @@
       64
     ],
     "mode": "static",
-    "runtime_connected": true,
+    "runtime_connected": false,
     "catalog": {
       "status": "게임 연결 완료 · 빌드 확인",
       "processing": {
@@ -11944,7 +11944,7 @@
       64
     ],
     "mode": "static",
-    "runtime_connected": true,
+    "runtime_connected": false,
     "catalog": {
       "status": "게임 연결 완료 · 빌드 확인",
       "processing": {
@@ -12015,7 +12015,7 @@
       64
     ],
     "mode": "static",
-    "runtime_connected": true,
+    "runtime_connected": false,
     "catalog": {
       "status": "게임 연결 완료 · 빌드 확인",
       "processing": {
@@ -12086,7 +12086,7 @@
       64
     ],
     "mode": "static",
-    "runtime_connected": true,
+    "runtime_connected": false,
     "catalog": {
       "status": "게임 연결 완료 · 빌드 확인",
       "processing": {
@@ -17236,7 +17236,7 @@
       44
     ],
     "mode": "once",
-    "runtime_connected": true,
+    "runtime_connected": false,
     "catalog": {
       "status": "게임 연결 완료 · 빌드 확인",
       "processing": {
@@ -19076,7 +19076,7 @@
       48
     ],
     "mode": "once",
-    "runtime_connected": true,
+    "runtime_connected": false,
     "catalog": {
       "status": "게임 연결 완료 · 빌드 확인",
       "processing": {
@@ -42101,7 +42101,7 @@
       64
     ],
     "mode": "once",
-    "runtime_connected": true
+    "runtime_connected": false
   },
   "432-flea-landing-impact": {
     "force_step": 5.75,
@@ -43319,7 +43319,7 @@
       32
     ],
     "mode": "once",
-    "runtime_connected": true
+    "runtime_connected": false
   },
   "437-valve-knight-shield-slam": {
     "force_step": 9.25,
@@ -53609,5 +53609,5489 @@
     "mode": "once",
     "runtime_connected": true,
     "runtime_asset": "frontend/src/assets/pixel/effects/517-tip-bind-contact.png"
+  },
+  "689-duelist-walk": {
+    "force_step": 10.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          290.0,
+          338.0
+        ],
+        "source_crop": [
+          38,
+          2,
+          542,
+          674
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.761
+        }
+      },
+      {
+        "source_anchor": [
+          229.5,
+          336.5
+        ],
+        "source_crop": [
+          -22,
+          0,
+          482,
+          672
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.735
+        }
+      },
+      {
+        "source_anchor": [
+          289.5,
+          341.0
+        ],
+        "source_crop": [
+          38,
+          5,
+          542,
+          677
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.734
+        }
+      },
+      {
+        "source_anchor": [
+          229.5,
+          338.5
+        ],
+        "source_crop": [
+          -22,
+          2,
+          482,
+          674
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.711
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frames": [
+          1,
+          2,
+          3
+        ],
+        "region": [
+          0,
+          0,
+          48,
+          44
+        ],
+        "reason": "보행 중 투구와 몸통을 고정하고 무릎 아래와 옷자락 끝만 움직임"
+      }
+    ],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "518-frozen-garden-release": {
+    "force_step": 3.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          314.0,
+          314.0
+        ],
+        "source_crop": [
+          170,
+          170,
+          458,
+          458
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.529
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          314.0
+        ],
+        "source_crop": [
+          170,
+          170,
+          458,
+          458
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.568
+        }
+      },
+      {
+        "source_anchor": [
+          322.5,
+          327.0
+        ],
+        "source_crop": [
+          178,
+          183,
+          466,
+          471
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.409
+        }
+      },
+      {
+        "source_anchor": [
+          325.0,
+          327.0
+        ],
+        "source_crop": [
+          181,
+          183,
+          469,
+          471
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.31
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/518-frozen-garden-release.png"
+  },
+  "519-critical-mass-detonation": {
+    "force_step": 5.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.0,
+          305.5
+        ],
+        "source_crop": [
+          37,
+          30,
+          589,
+          582
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.762
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          305.5
+        ],
+        "source_crop": [
+          37,
+          30,
+          589,
+          582
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.506
+        }
+      },
+      {
+        "source_anchor": [
+          322.5,
+          302.0
+        ],
+        "source_crop": [
+          46,
+          26,
+          598,
+          578
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.509
+        }
+      },
+      {
+        "source_anchor": [
+          306.0,
+          302.0
+        ],
+        "source_crop": [
+          30,
+          26,
+          582,
+          578
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.285
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 2,
+        "xy": [
+          16,
+          43
+        ],
+        "before": [
+          58,
+          8,
+          19,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          45,
+          46
+        ],
+        "before": [
+          58,
+          8,
+          19,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          79,
+          56
+        ],
+        "before": [
+          46,
+          7,
+          16,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          15,
+          59
+        ],
+        "before": [
+          58,
+          8,
+          19,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          85,
+          61
+        ],
+        "before": [
+          46,
+          7,
+          16,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          82,
+          62
+        ],
+        "before": [
+          46,
+          7,
+          16,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          11,
+          64
+        ],
+        "before": [
+          52,
+          7,
+          18,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          67,
+          64
+        ],
+        "before": [
+          52,
+          7,
+          18,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          35,
+          83
+        ],
+        "before": [
+          53,
+          8,
+          18,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/519-critical-mass-detonation.png"
+  },
+  "520-tip-mastery-followup": {
+    "force_step": 6.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.0,
+          326.0
+        ],
+        "source_crop": [
+          13,
+          26,
+          613,
+          626
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.997
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          326.0
+        ],
+        "source_crop": [
+          13,
+          26,
+          613,
+          626
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.548
+        }
+      },
+      {
+        "source_anchor": [
+          297.0,
+          321.5
+        ],
+        "source_crop": [
+          -3,
+          22,
+          597,
+          622
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.287
+        }
+      },
+      {
+        "source_anchor": [
+          280.0,
+          321.5
+        ],
+        "source_crop": [
+          -20,
+          22,
+          580,
+          622
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.73
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/520-tip-mastery-followup.png"
+  },
+  "521-thermal-shock-impact": {
+    "force_step": 6.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          316.0,
+          308.5
+        ],
+        "source_crop": [
+          28,
+          20,
+          604,
+          596
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.757
+        }
+      },
+      {
+        "source_anchor": [
+          304.0,
+          308.5
+        ],
+        "source_crop": [
+          16,
+          20,
+          592,
+          596
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.762
+        }
+      },
+      {
+        "source_anchor": [
+          318.0,
+          305.0
+        ],
+        "source_crop": [
+          30,
+          17,
+          606,
+          593
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.436
+        }
+      },
+      {
+        "source_anchor": [
+          306.0,
+          305.0
+        ],
+        "source_crop": [
+          18,
+          17,
+          594,
+          593
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.301
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frames": [
+          1,
+          2,
+          3
+        ],
+        "rgb_ceiling": 65,
+        "reason": "폭발 뒤에 남은 어두운 원형 바탕을 지워 잔광과 파편만 유지"
+      }
+    ],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 9,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/521-thermal-shock-impact.png"
+  },
+  "522-harvest-festival-crystal": {
+    "force_step": 4.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.0,
+          306.5
+        ],
+        "source_crop": [
+          85,
+          78,
+          541,
+          534
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.75,
+          "step_y": 4.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.645
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          306.5
+        ],
+        "source_crop": [
+          86,
+          78,
+          542,
+          534
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.75,
+          "step_y": 4.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.704
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          292.0
+        ],
+        "source_crop": [
+          85,
+          64,
+          541,
+          520
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.75,
+          "step_y": 4.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.56
+        }
+      },
+      {
+        "source_anchor": [
+          350.5,
+          292.0
+        ],
+        "source_crop": [
+          122,
+          64,
+          578,
+          520
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.75,
+          "step_y": 4.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.21
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/522-harvest-festival-crystal.png"
+  },
+  "523-cannon-corpse-flight": {
+    "force_step": 5.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          318.5,
+          322.0
+        ],
+        "source_crop": [
+          54,
+          58,
+          582,
+          586
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.374
+        }
+      },
+      {
+        "source_anchor": [
+          315.0,
+          322.5
+        ],
+        "source_crop": [
+          51,
+          58,
+          579,
+          586
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.393
+        }
+      },
+      {
+        "source_anchor": [
+          325.5,
+          321.5
+        ],
+        "source_crop": [
+          62,
+          58,
+          590,
+          586
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.69
+        }
+      },
+      {
+        "source_anchor": [
+          312.5,
+          324.5
+        ],
+        "source_crop": [
+          48,
+          60,
+          576,
+          588
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.346
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/523-cannon-corpse-flight.png"
+  },
+  "524-cannon-corpse-blast": {
+    "force_step": 5.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.0,
+          315.5
+        ],
+        "source_crop": [
+          61,
+          64,
+          565,
+          568
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.611
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          315.5
+        ],
+        "source_crop": [
+          61,
+          64,
+          565,
+          568
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.458
+        }
+      },
+      {
+        "source_anchor": [
+          314.5,
+          320.5
+        ],
+        "source_crop": [
+          62,
+          68,
+          566,
+          572
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.677
+        }
+      },
+      {
+        "source_anchor": [
+          309.0,
+          320.5
+        ],
+        "source_crop": [
+          57,
+          68,
+          561,
+          572
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.218
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/524-cannon-corpse-blast.png"
+  },
+  "525-tri-blade-target": {
+    "force_step": 1.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          314.0,
+          316.5
+        ],
+        "source_crop": [
+          230,
+          232,
+          398,
+          400
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.192
+        }
+      },
+      {
+        "source_anchor": [
+          314.5,
+          316.5
+        ],
+        "source_crop": [
+          230,
+          232,
+          398,
+          400
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.261
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          318.0
+        ],
+        "source_crop": [
+          230,
+          234,
+          398,
+          402
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.11
+        }
+      },
+      {
+        "source_anchor": [
+          299.5,
+          318.0
+        ],
+        "source_crop": [
+          216,
+          234,
+          384,
+          402
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.067
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/525-tri-blade-target.png"
+  },
+  "601-gatekeeper-mace-attack": {
+    "force_step": 14.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      30.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          436.5,
+          445.5
+        ],
+        "source_crop": [
+          -6,
+          -26,
+          879,
+          918
+        ],
+        "fixer": {
+          "cols": 60,
+          "rows": 64,
+          "step_x": 14.75,
+          "step_y": 14.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.624
+        }
+      },
+      {
+        "source_anchor": [
+          441.5,
+          445.5
+        ],
+        "source_crop": [
+          -1,
+          -26,
+          884,
+          918
+        ],
+        "fixer": {
+          "cols": 60,
+          "rows": 64,
+          "step_x": 14.75,
+          "step_y": 14.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.293
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames_count": 2,
+    "colors": 15,
+    "sheet_size": [
+      120,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/601-gatekeeper-mace-attack.png"
+  },
+  "602-gatekeeper-b-mace-attack": {
+    "force_step": 13.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      30.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          436.0,
+          447.0
+        ],
+        "source_crop": [
+          24,
+          7,
+          849,
+          887
+        ],
+        "fixer": {
+          "cols": 60,
+          "rows": 64,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.999
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          447.0
+        ],
+        "source_crop": [
+          4,
+          7,
+          829,
+          887
+        ],
+        "fixer": {
+          "cols": 60,
+          "rows": 64,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.431
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames_count": 2,
+    "colors": 15,
+    "sheet_size": [
+      120,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/602-gatekeeper-b-mace-attack.png"
+  },
+  "603-root-binder-idle-and-root": {
+    "force_step": 10.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          269.5,
+          364.0
+        ],
+        "source_crop": [
+          12,
+          20,
+          528,
+          708
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.687
+        }
+      },
+      {
+        "source_anchor": [
+          270.5,
+          366.5
+        ],
+        "source_crop": [
+          12,
+          22,
+          528,
+          710
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.027
+        }
+      },
+      {
+        "source_anchor": [
+          273.5,
+          402.5
+        ],
+        "source_crop": [
+          16,
+          58,
+          532,
+          746
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.642
+        }
+      },
+      {
+        "source_anchor": [
+          268.5,
+          361.5
+        ],
+        "source_crop": [
+          10,
+          18,
+          526,
+          706
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.75,
+          "step_y": 10.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.69
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/603-root-binder-idle-and-root.png"
+  },
+  "604-wind-caller-cast": {
+    "force_step": 13.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          408.5
+        ],
+        "source_crop": [
+          2,
+          -8,
+          626,
+          824
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.824
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          408.5
+        ],
+        "source_crop": [
+          1,
+          -8,
+          625,
+          824
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.19
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          408.5
+        ],
+        "source_crop": [
+          2,
+          -8,
+          626,
+          824
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.041
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          18,
+          9
+        ],
+        "before": [
+          6,
+          10,
+          25,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          29,
+          9
+        ],
+        "before": [
+          6,
+          10,
+          25,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 1,
+        "xy": [
+          18,
+          9
+        ],
+        "before": [
+          6,
+          10,
+          25,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 1,
+        "xy": [
+          29,
+          9
+        ],
+        "before": [
+          6,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          18,
+          9
+        ],
+        "before": [
+          6,
+          10,
+          25,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          29,
+          9
+        ],
+        "before": [
+          6,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/604-wind-caller-cast.png"
+  },
+  "605-rubble-guard-slam": {
+    "force_step": 12.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          298.0,
+          409.5
+        ],
+        "source_crop": [
+          -2,
+          10,
+          598,
+          810
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.572
+        }
+      },
+      {
+        "source_anchor": [
+          311.5,
+          409.5
+        ],
+        "source_crop": [
+          12,
+          10,
+          612,
+          810
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.714
+        }
+      },
+      {
+        "source_anchor": [
+          310.0,
+          409.5
+        ],
+        "source_crop": [
+          10,
+          10,
+          610,
+          810
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.74
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 1,
+        "xy": [
+          43,
+          47
+        ],
+        "before": [
+          52,
+          38,
+          52,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 1,
+        "xy": [
+          39,
+          48
+        ],
+        "before": [
+          37,
+          28,
+          43,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/605-rubble-guard-slam.png"
+  },
+  "606-chick-wing-flap": {
+    "force_step": 21.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          362.0,
+          358.5
+        ],
+        "source_crop": [
+          26,
+          22,
+          698,
+          694
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 21.0,
+          "step_y": 21.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.328
+        }
+      },
+      {
+        "source_anchor": [
+          362.5,
+          358.5
+        ],
+        "source_crop": [
+          26,
+          22,
+          698,
+          694
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 21.0,
+          "step_y": 21.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.763
+        }
+      },
+      {
+        "source_anchor": [
+          362.5,
+          361.5
+        ],
+        "source_crop": [
+          26,
+          26,
+          698,
+          698
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 21.0,
+          "step_y": 21.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.655
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      96,
+      32
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/606-chick-wing-flap.png"
+  },
+  "607-hound-bite-impact": {
+    "force_step": 8.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      24.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          281.5,
+          352.5
+        ],
+        "source_crop": [
+          90,
+          160,
+          474,
+          544
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.224
+        }
+      },
+      {
+        "source_anchor": [
+          267.5,
+          352.5
+        ],
+        "source_crop": [
+          76,
+          160,
+          460,
+          544
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.196
+        }
+      },
+      {
+        "source_anchor": [
+          256.0,
+          352.5
+        ],
+        "source_crop": [
+          64,
+          160,
+          448,
+          544
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.21
+        }
+      },
+      {
+        "source_anchor": [
+          252.0,
+          352.5
+        ],
+        "source_crop": [
+          60,
+          160,
+          444,
+          544
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.169
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          17,
+          20
+        ],
+        "before": [
+          57,
+          1,
+          17,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          15,
+          23
+        ],
+        "before": [
+          53,
+          2,
+          16,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          24,
+          31
+        ],
+        "before": [
+          53,
+          2,
+          16,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          23,
+          33
+        ],
+        "before": [
+          69,
+          3,
+          19,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          21,
+          31
+        ],
+        "before": [
+          53,
+          2,
+          16,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          27,
+          31
+        ],
+        "before": [
+          53,
+          2,
+          16,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/607-hound-bite-impact.png"
+  },
+  "608-skeleton-bone-shockwave": {
+    "force_step": 6.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          270.5,
+          381.5
+        ],
+        "source_crop": [
+          -18,
+          94,
+          558,
+          670
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.199
+        }
+      },
+      {
+        "source_anchor": [
+          261.5,
+          381.5
+        ],
+        "source_crop": [
+          -26,
+          94,
+          550,
+          670
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.817
+        }
+      },
+      {
+        "source_anchor": [
+          272.0,
+          381.5
+        ],
+        "source_crop": [
+          -16,
+          94,
+          560,
+          670
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.569
+        }
+      },
+      {
+        "source_anchor": [
+          268.5,
+          381.5
+        ],
+        "source_crop": [
+          -20,
+          94,
+          556,
+          670
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.608
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/608-skeleton-bone-shockwave.png"
+  },
+  "609-skeleton-collapse": {
+    "force_step": 12.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      26.0,
+      24.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          357.0,
+          368.5
+        ],
+        "source_crop": [
+          38,
+          74,
+          675,
+          662
+        ],
+        "fixer": {
+          "cols": 52,
+          "rows": 48,
+          "step_x": 12.25,
+          "step_y": 12.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.435
+        }
+      },
+      {
+        "source_anchor": [
+          328.5,
+          368.5
+        ],
+        "source_crop": [
+          10,
+          74,
+          647,
+          662
+        ],
+        "fixer": {
+          "cols": 52,
+          "rows": 48,
+          "step_x": 12.25,
+          "step_y": 12.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.799
+        }
+      },
+      {
+        "source_anchor": [
+          332.0,
+          368.5
+        ],
+        "source_crop": [
+          14,
+          74,
+          651,
+          662
+        ],
+        "fixer": {
+          "cols": 52,
+          "rows": 48,
+          "step_x": 12.25,
+          "step_y": 12.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.948
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      52,
+      48
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      156,
+      48
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/609-skeleton-collapse.png"
+  },
+  "610-knotstump-exposed": {
+    "force_step": 12.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          384.5,
+          503.0
+        ],
+        "source_crop": [
+          96,
+          119,
+          672,
+          887
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.0,
+          "step_y": 12.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.555
+        }
+      },
+      {
+        "source_anchor": [
+          385.0,
+          503.0
+        ],
+        "source_crop": [
+          97,
+          119,
+          673,
+          887
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.0,
+          "step_y": 12.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.503
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 2,
+    "colors": 15,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/610-knotstump-exposed.png"
+  },
+  "611-magnet-slam": {
+    "force_step": 17.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      28.0,
+      18.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          553.5,
+          394.0
+        ],
+        "source_crop": [
+          56,
+          74,
+          1050,
+          713
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 36,
+          "step_x": 17.75,
+          "step_y": 17.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.054
+        }
+      },
+      {
+        "source_anchor": [
+          554.5,
+          394.0
+        ],
+        "source_crop": [
+          58,
+          74,
+          1052,
+          713
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 36,
+          "step_x": 17.75,
+          "step_y": 17.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.981
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      56,
+      36
+    ],
+    "frames_count": 2,
+    "colors": 14,
+    "sheet_size": [
+      112,
+      36
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/611-magnet-slam.png"
+  },
+  "612-spore-shepherd-throw": {
+    "force_step": 13.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          309.0,
+          397.5
+        ],
+        "source_crop": [
+          -9,
+          -26,
+          627,
+          822
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.25,
+          "step_y": 13.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.181
+        }
+      },
+      {
+        "source_anchor": [
+          327.5,
+          397.5
+        ],
+        "source_crop": [
+          10,
+          -26,
+          646,
+          822
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.25,
+          "step_y": 13.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.172
+        }
+      },
+      {
+        "source_anchor": [
+          311.5,
+          397.5
+        ],
+        "source_crop": [
+          -6,
+          -26,
+          630,
+          822
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.25,
+          "step_y": 13.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.118
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/612-spore-shepherd-throw.png"
+  },
+  "613-gate-marshal-mace": {
+    "force_step": 13.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          381.0,
+          505.0
+        ],
+        "source_crop": [
+          57,
+          73,
+          705,
+          937
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.5,
+          "step_y": 13.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.88
+        }
+      },
+      {
+        "source_anchor": [
+          352.0,
+          505.0
+        ],
+        "source_crop": [
+          28,
+          73,
+          676,
+          937
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.5,
+          "step_y": 13.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.952
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 2,
+    "colors": 16,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/613-gate-marshal-mace.png"
+  },
+  "614-mortar-hermit-walk": {
+    "force_step": 13.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          400.0,
+          520.5
+        ],
+        "source_crop": [
+          70,
+          80,
+          730,
+          960
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.048
+        }
+      },
+      {
+        "source_anchor": [
+          340.5,
+          520.5
+        ],
+        "source_crop": [
+          10,
+          80,
+          670,
+          960
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 13.75,
+          "step_y": 13.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.175
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 2,
+    "colors": 16,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/614-mortar-hermit-walk.png"
+  },
+  "615-forge-turret-recoil-redraw": {
+    "force_step": 14.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      18.0,
+      24.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          267.5,
+          357.0
+        ],
+        "source_crop": [
+          11,
+          15,
+          524,
+          699
+        ],
+        "fixer": {
+          "cols": 36,
+          "rows": 48,
+          "step_x": 14.25,
+          "step_y": 14.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.585
+        }
+      },
+      {
+        "source_anchor": [
+          261.0,
+          357.0
+        ],
+        "source_crop": [
+          4,
+          15,
+          517,
+          699
+        ],
+        "fixer": {
+          "cols": 36,
+          "rows": 48,
+          "step_x": 14.25,
+          "step_y": 14.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.447
+        }
+      },
+      {
+        "source_anchor": [
+          251.0,
+          357.0
+        ],
+        "source_crop": [
+          -6,
+          15,
+          507,
+          699
+        ],
+        "fixer": {
+          "cols": 36,
+          "rows": 48,
+          "step_x": 14.25,
+          "step_y": 14.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.385
+        }
+      },
+      {
+        "source_anchor": [
+          260.5,
+          357.0
+        ],
+        "source_crop": [
+          4,
+          15,
+          517,
+          699
+        ],
+        "fixer": {
+          "cols": 36,
+          "rows": 48,
+          "step_x": 14.25,
+          "step_y": 14.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.492
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      36,
+      48
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      48
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/615-forge-turret-recoil-redraw.png"
+  },
+  "616-cannon-recoil-redraw": {
+    "force_step": 12.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      22.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          280.0,
+          382.5
+        ],
+        "source_crop": [
+          76,
+          102,
+          484,
+          663
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 44,
+          "step_x": 12.75,
+          "step_y": 12.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.933
+        }
+      },
+      {
+        "source_anchor": [
+          265.0,
+          382.5
+        ],
+        "source_crop": [
+          61,
+          102,
+          469,
+          663
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 44,
+          "step_x": 12.75,
+          "step_y": 12.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.001,
+          "recon_s": 0.631
+        }
+      },
+      {
+        "source_anchor": [
+          251.0,
+          382.5
+        ],
+        "source_crop": [
+          47,
+          102,
+          455,
+          663
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 44,
+          "step_x": 12.75,
+          "step_y": 12.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.542
+        }
+      },
+      {
+        "source_anchor": [
+          262.0,
+          382.5
+        ],
+        "source_crop": [
+          58,
+          102,
+          466,
+          663
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 44,
+          "step_x": 12.75,
+          "step_y": 12.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.578
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      44
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      128,
+      44
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/616-cannon-recoil-redraw.png"
+  },
+  "617-rail-ravager-crawl": {
+    "force_step": 12.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          322.0,
+          416.5
+        ],
+        "source_crop": [
+          22,
+          16,
+          622,
+          816
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.941
+        }
+      },
+      {
+        "source_anchor": [
+          312.5,
+          416.5
+        ],
+        "source_crop": [
+          12,
+          16,
+          612,
+          816
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.884
+        }
+      },
+      {
+        "source_anchor": [
+          295.5,
+          416.5
+        ],
+        "source_crop": [
+          -4,
+          16,
+          596,
+          816
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.896
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/617-rail-ravager-crawl.png"
+  },
+  "618-bladedancer-unarmed": {
+    "force_step": 15.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          555.0,
+          707.5
+        ],
+        "source_crop": [
+          183,
+          212,
+          927,
+          1204
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 15.5,
+          "step_y": 15.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.221
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          29,
+          24
+        ],
+        "before": [
+          31,
+          27,
+          42,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 1,
+    "colors": 15,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "mode": "static",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/618-bladedancer-unarmed.png"
+  },
+  "619-splitter-crystal-sheet": {
+    "force_step": 15.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      20.0,
+      20.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          395.5,
+          358.5
+        ],
+        "source_crop": [
+          86,
+          48,
+          706,
+          668
+        ],
+        "fixer": {
+          "cols": 40,
+          "rows": 40,
+          "step_x": 15.5,
+          "step_y": 15.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.459
+        }
+      },
+      {
+        "source_anchor": [
+          349.5,
+          358.5
+        ],
+        "source_crop": [
+          40,
+          48,
+          660,
+          668
+        ],
+        "fixer": {
+          "cols": 40,
+          "rows": 40,
+          "step_x": 15.5,
+          "step_y": 15.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.472
+        }
+      },
+      {
+        "source_anchor": [
+          350.0,
+          413.5
+        ],
+        "source_crop": [
+          40,
+          104,
+          660,
+          724
+        ],
+        "fixer": {
+          "cols": 40,
+          "rows": 40,
+          "step_x": 15.5,
+          "step_y": 15.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.458
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      120,
+      40
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/619-splitter-crystal-sheet.png"
+  },
+  "620-sculptor-walk": {
+    "force_step": 12.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      28.0,
+      26.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          497.0,
+          414.0
+        ],
+        "source_crop": [
+          154,
+          96,
+          840,
+          733
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 52,
+          "step_x": 12.25,
+          "step_y": 12.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.474
+        }
+      },
+      {
+        "source_anchor": [
+          402.0,
+          414.5
+        ],
+        "source_crop": [
+          59,
+          96,
+          745,
+          733
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 52,
+          "step_x": 12.25,
+          "step_y": 12.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.494
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      56,
+      52
+    ],
+    "frames_count": 2,
+    "colors": 14,
+    "sheet_size": [
+      112,
+      52
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/enemies/620-sculptor-walk.png"
+  },
+  "621-serene-yard-fields": {
+    "force_step": 5.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          313.0
+        ],
+        "source_crop": [
+          62,
+          61,
+          566,
+          565
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.616
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.0
+        ],
+        "source_crop": [
+          62,
+          61,
+          566,
+          565
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.541
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          312.5
+        ],
+        "source_crop": [
+          62,
+          60,
+          566,
+          564
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.627
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          313.0
+        ],
+        "source_crop": [
+          62,
+          61,
+          566,
+          565
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.25,
+          "step_y": 5.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.549
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/621-serene-yard-fields.png"
+  },
+  "622-executioner-eye-mark": {
+    "force_step": 4.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          314.0,
+          307.0
+        ],
+        "source_crop": [
+          122,
+          115,
+          506,
+          499
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.271
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          307.0
+        ],
+        "source_crop": [
+          122,
+          115,
+          506,
+          499
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.344
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          307.0
+        ],
+        "source_crop": [
+          122,
+          115,
+          506,
+          499
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.254
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          307.0
+        ],
+        "source_crop": [
+          122,
+          115,
+          506,
+          499
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.278
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 14,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/622-executioner-eye-mark.png"
+  },
+  "623-king-of-brink-survival": {
+    "force_step": 2.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          305.0,
+          313.0
+        ],
+        "source_crop": [
+          209,
+          217,
+          401,
+          409
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.26
+        }
+      },
+      {
+        "source_anchor": [
+          309.0,
+          313.0
+        ],
+        "source_crop": [
+          213,
+          217,
+          405,
+          409
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.205
+        }
+      },
+      {
+        "source_anchor": [
+          309.0,
+          305.0
+        ],
+        "source_crop": [
+          213,
+          209,
+          405,
+          401
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.191
+        }
+      },
+      {
+        "source_anchor": [
+          308.5,
+          305.0
+        ],
+        "source_crop": [
+          212,
+          209,
+          404,
+          401
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.079
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/623-king-of-brink-survival.png"
+  },
+  "624-thunder-ledger-mark": {
+    "force_step": 3.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          324.0,
+          271.0
+        ],
+        "source_crop": [
+          156,
+          103,
+          492,
+          439
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.5,
+          "step_y": 3.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.203
+        }
+      },
+      {
+        "source_anchor": [
+          324.5,
+          271.0
+        ],
+        "source_crop": [
+          156,
+          103,
+          492,
+          439
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.5,
+          "step_y": 3.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.198
+        }
+      },
+      {
+        "source_anchor": [
+          324.0,
+          272.0
+        ],
+        "source_crop": [
+          156,
+          104,
+          492,
+          440
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.5,
+          "step_y": 3.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.385
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          272.0
+        ],
+        "source_crop": [
+          146,
+          104,
+          482,
+          440
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.5,
+          "step_y": 3.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.167
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/624-thunder-ledger-mark.png"
+  },
+  "625-colossus-descent-contact": {
+    "force_step": 1.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          333.0,
+          318.0
+        ],
+        "source_crop": [
+          249,
+          234,
+          417,
+          402
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.196
+        }
+      },
+      {
+        "source_anchor": [
+          333.0,
+          318.0
+        ],
+        "source_crop": [
+          249,
+          234,
+          417,
+          402
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.198
+        }
+      },
+      {
+        "source_anchor": [
+          310.5,
+          313.0
+        ],
+        "source_crop": [
+          226,
+          229,
+          394,
+          397
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.067
+        }
+      },
+      {
+        "source_anchor": [
+          316.0,
+          313.0
+        ],
+        "source_crop": [
+          232,
+          229,
+          400,
+          397
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.063
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/625-colossus-descent-contact.png"
+  },
+  "626-hammer-throw-swing": {
+    "force_step": 4.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          312.0,
+          307.0
+        ],
+        "source_crop": [
+          108,
+          103,
+          516,
+          511
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.25,
+          "step_y": 4.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.446
+        }
+      },
+      {
+        "source_anchor": [
+          312.0,
+          307.0
+        ],
+        "source_crop": [
+          108,
+          103,
+          516,
+          511
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.25,
+          "step_y": 4.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.292
+        }
+      },
+      {
+        "source_anchor": [
+          312.5,
+          307.5
+        ],
+        "source_crop": [
+          108,
+          104,
+          516,
+          512
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.25,
+          "step_y": 4.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.507
+        }
+      },
+      {
+        "source_anchor": [
+          312.0,
+          307.0
+        ],
+        "source_crop": [
+          108,
+          103,
+          516,
+          511
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.25,
+          "step_y": 4.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.549
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/626-hammer-throw-swing.png"
+  },
+  "627-hammer-throw-impact": {
+    "force_step": 3.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          314.5,
+          302.5
+        ],
+        "source_crop": [
+          170,
+          158,
+          458,
+          446
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.487
+        }
+      },
+      {
+        "source_anchor": [
+          316.0,
+          302.5
+        ],
+        "source_crop": [
+          172,
+          158,
+          460,
+          446
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.375
+        }
+      },
+      {
+        "source_anchor": [
+          317.5,
+          312.5
+        ],
+        "source_crop": [
+          174,
+          168,
+          462,
+          456
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.182
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          312.5
+        ],
+        "source_crop": [
+          169,
+          168,
+          457,
+          456
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.167
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/627-hammer-throw-impact.png"
+  },
+  "628-yoyo-enemy-tether": {
+    "force_step": 5.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          291.5,
+          305.0
+        ],
+        "source_crop": [
+          52,
+          65,
+          532,
+          545
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.369
+        }
+      },
+      {
+        "source_anchor": [
+          292.0,
+          305.0
+        ],
+        "source_crop": [
+          52,
+          65,
+          532,
+          545
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.423
+        }
+      },
+      {
+        "source_anchor": [
+          291.5,
+          305.0
+        ],
+        "source_crop": [
+          52,
+          65,
+          532,
+          545
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.404
+        }
+      },
+      {
+        "source_anchor": [
+          292.0,
+          305.0
+        ],
+        "source_crop": [
+          52,
+          65,
+          532,
+          545
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.406
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/628-yoyo-enemy-tether.png"
+  },
+  "629-flying-sword-wall": {
+    "force_step": 6.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          317.0
+        ],
+        "source_crop": [
+          2,
+          5,
+          626,
+          629
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.643
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          317.0
+        ],
+        "source_crop": [
+          2,
+          5,
+          626,
+          629
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.758
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          317.0
+        ],
+        "source_crop": [
+          2,
+          5,
+          626,
+          629
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.613
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          317.0
+        ],
+        "source_crop": [
+          2,
+          5,
+          626,
+          629
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.64
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/629-flying-sword-wall.png"
+  },
+  "630-flying-wall-prison-burst": {
+    "force_step": 6.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          311.5
+        ],
+        "source_crop": [
+          2,
+          0,
+          626,
+          624
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.788
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          311.5
+        ],
+        "source_crop": [
+          2,
+          0,
+          626,
+          624
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.527
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          311.0
+        ],
+        "source_crop": [
+          2,
+          -1,
+          626,
+          623
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.299
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          311.0
+        ],
+        "source_crop": [
+          2,
+          -1,
+          626,
+          623
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.256
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frames": [
+          1,
+          2,
+          3
+        ],
+        "rgb_ceiling": 44,
+        "reason": "폭발 뒤에 남은 어두운 원형 바탕을 지워 잔광과 파편만 유지"
+      }
+    ],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 11,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/630-flying-wall-prison-burst.png"
+  },
+  "631-blade-passage-cross": {
+    "force_step": 2.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          314.0,
+          306.5
+        ],
+        "source_crop": [
+          182,
+          174,
+          446,
+          438
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.75,
+          "step_y": 2.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.479
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          306.5
+        ],
+        "source_crop": [
+          182,
+          174,
+          446,
+          438
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.75,
+          "step_y": 2.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.557
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          302.5
+        ],
+        "source_crop": [
+          182,
+          170,
+          446,
+          434
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.75,
+          "step_y": 2.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.213
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          302.5
+        ],
+        "source_crop": [
+          182,
+          170,
+          446,
+          434
+        ],
+        "transparent_tail": true
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 14,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/631-blade-passage-cross.png"
+  },
+  "632-boss-intercept-contact": {
+    "force_step": 1.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          316.5,
+          312.0
+        ],
+        "source_crop": [
+          232,
+          228,
+          400,
+          396
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.185
+        }
+      },
+      {
+        "source_anchor": [
+          311.0,
+          312.0
+        ],
+        "source_crop": [
+          227,
+          228,
+          395,
+          396
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.136
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          316.5
+        ],
+        "source_crop": [
+          229,
+          232,
+          397,
+          400
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.059
+        }
+      },
+      {
+        "source_anchor": [
+          317.0,
+          316.5
+        ],
+        "source_crop": [
+          233,
+          232,
+          401,
+          400
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 1.75,
+          "step_y": 1.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.083
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/632-boss-intercept-contact.png"
+  },
+  "633-wall-citadel-boundary": {
+    "force_step": 6.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          308.0
+        ],
+        "source_crop": [
+          14,
+          8,
+          614,
+          608
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.449
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          308.0
+        ],
+        "source_crop": [
+          14,
+          8,
+          614,
+          608
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.467
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          308.5
+        ],
+        "source_crop": [
+          14,
+          8,
+          614,
+          608
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.6
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          308.5
+        ],
+        "source_crop": [
+          14,
+          8,
+          614,
+          608
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.572
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/633-wall-citadel-boundary.png"
+  },
+  "634-ignite-spread-contact": {
+    "force_step": 4.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          312.0,
+          313.5
+        ],
+        "source_crop": [
+          96,
+          98,
+          528,
+          530
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.5,
+          "step_y": 4.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.413
+        }
+      },
+      {
+        "source_anchor": [
+          313.0,
+          313.5
+        ],
+        "source_crop": [
+          97,
+          98,
+          529,
+          530
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.5,
+          "step_y": 4.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.543
+        }
+      },
+      {
+        "source_anchor": [
+          311.0,
+          300.5
+        ],
+        "source_crop": [
+          95,
+          84,
+          527,
+          516
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.5,
+          "step_y": 4.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.396
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          300.5
+        ],
+        "source_crop": [
+          98,
+          84,
+          530,
+          516
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 4.5,
+          "step_y": 4.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.17
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/634-ignite-spread-contact.png"
+  },
+  "690-duelist-walk-proportions": {
+    "force_step": 10.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          271.5,
+          335.0
+        ],
+        "source_crop": [
+          20,
+          -1,
+          524,
+          671
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.672
+        }
+      },
+      {
+        "source_anchor": [
+          271.5,
+          325.0
+        ],
+        "source_crop": [
+          20,
+          -11,
+          524,
+          661
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.687
+        }
+      },
+      {
+        "source_anchor": [
+          271.5,
+          336.5
+        ],
+        "source_crop": [
+          20,
+          0,
+          524,
+          672
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.618
+        }
+      },
+      {
+        "source_anchor": [
+          271.5,
+          328.0
+        ],
+        "source_crop": [
+          20,
+          -8,
+          524,
+          664
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 10.5,
+          "step_y": 10.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.166
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frames": [
+          1,
+          2,
+          3
+        ],
+        "region": [
+          0,
+          0,
+          48,
+          44
+        ],
+        "reason": "보행 중 투구와 몸통을 고정하고 무릎 아래와 옷자락 끝만 움직임"
+      }
+    ],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": true
+  },
+  "636-last-needle-flight": {
+    "force_step": 2.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          430.0,
+          313.5
+        ],
+        "source_crop": [
+          334,
+          218,
+          526,
+          410
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.26
+        }
+      },
+      {
+        "source_anchor": [
+          430.0,
+          313.5
+        ],
+        "source_crop": [
+          334,
+          218,
+          526,
+          410
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.276
+        }
+      },
+      {
+        "source_anchor": [
+          430.0,
+          313.5
+        ],
+        "source_crop": [
+          334,
+          218,
+          526,
+          410
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.265
+        }
+      },
+      {
+        "source_anchor": [
+          430.0,
+          313.5
+        ],
+        "source_crop": [
+          334,
+          218,
+          526,
+          410
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 2.0,
+          "step_y": 2.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.333
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "loop",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/636-last-needle-flight.png"
+  },
+  "637-horizon-cut-area": {
+    "force_step": 6.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          314.0,
+          331.5
+        ],
+        "source_crop": [
+          2,
+          20,
+          626,
+          644
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.516
+        }
+      },
+      {
+        "source_anchor": [
+          312.5,
+          331.5
+        ],
+        "source_crop": [
+          0,
+          20,
+          624,
+          644
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.606
+        }
+      },
+      {
+        "source_anchor": [
+          317.0,
+          329.0
+        ],
+        "source_crop": [
+          5,
+          17,
+          629,
+          641
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.574
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          329.0
+        ],
+        "source_crop": [
+          2,
+          17,
+          626,
+          641
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.385
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/637-horizon-cut-area.png"
+  },
+  "638-iaido-sheath-return": {
+    "force_step": 6.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          314.5,
+          337.0
+        ],
+        "source_crop": [
+          14,
+          37,
+          614,
+          637
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.73
+        }
+      },
+      {
+        "source_anchor": [
+          315.0,
+          337.0
+        ],
+        "source_crop": [
+          15,
+          37,
+          615,
+          637
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.584
+        }
+      },
+      {
+        "source_anchor": [
+          319.0,
+          338.5
+        ],
+        "source_crop": [
+          19,
+          38,
+          619,
+          638
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.433
+        }
+      },
+      {
+        "source_anchor": [
+          323.5,
+          338.5
+        ],
+        "source_crop": [
+          24,
+          38,
+          624,
+          638
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.25,
+          "step_y": 6.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.24
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/638-iaido-sheath-return.png"
+  },
+  "639-saw-king-expiration": {
+    "force_step": 6.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          315.5,
+          315.0
+        ],
+        "source_crop": [
+          28,
+          27,
+          604,
+          603
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.695
+        }
+      },
+      {
+        "source_anchor": [
+          315.5,
+          315.0
+        ],
+        "source_crop": [
+          28,
+          27,
+          604,
+          603
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.552
+        }
+      },
+      {
+        "source_anchor": [
+          313.5,
+          315.5
+        ],
+        "source_crop": [
+          26,
+          28,
+          602,
+          604
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.712
+        }
+      },
+      {
+        "source_anchor": [
+          312.5,
+          315.5
+        ],
+        "source_crop": [
+          24,
+          28,
+          600,
+          604
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.23
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/639-saw-king-expiration.png"
+  },
+  "640-parry-perfect-beat": {
+    "force_step": 6.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      48.0,
+      48.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          313.5,
+          303.5
+        ],
+        "source_crop": [
+          2,
+          -8,
+          626,
+          616
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.549
+        }
+      },
+      {
+        "source_anchor": [
+          310.5,
+          303.5
+        ],
+        "source_crop": [
+          -2,
+          -8,
+          622,
+          616
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.396
+        }
+      },
+      {
+        "source_anchor": [
+          314.0,
+          309.0
+        ],
+        "source_crop": [
+          2,
+          -3,
+          626,
+          621
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.358
+        }
+      },
+      {
+        "source_anchor": [
+          354.0,
+          309.0
+        ],
+        "source_crop": [
+          42,
+          -3,
+          666,
+          621
+        ],
+        "fixer": {
+          "cols": 96,
+          "rows": 96,
+          "step_x": 6.5,
+          "step_y": 6.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.27
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "mode": "once",
+    "runtime_connected": true,
+    "runtime_asset": "frontend/src/assets/pixel/effects/640-parry-perfect-beat.png"
   }
 }

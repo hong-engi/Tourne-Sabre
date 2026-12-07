@@ -1,5 +1,6 @@
 // Review-reward coins and the device id. Guests keep coins in localStorage; a signed-in
 // account keeps them on the server (POST /account/coins with deltas) and caches them here.
+const {ALMIGHTY_AMOUNT, isAlmighty} = require('./almighty');
 const COINS_KEY = 'tourne-sabre-coins';
 const DEVICE_KEY = 'tourne-sabre-device-id';
 const CHANGE_EVENT = 'tourne-sabre-coins-change';
@@ -103,7 +104,7 @@ function bindCoinAccount(account) {
 }
 
 function getCoins() {
-  return readCoins();
+  return isAlmighty() ? ALMIGHTY_AMOUNT : readCoins();
 }
 
 function addCoins(amount) {
@@ -118,6 +119,7 @@ function addCoins(amount) {
 // Returns true and deducts when the wallet covers the amount.
 function spendCoins(amount) {
   const cost = Math.floor(Number(amount));
+  if (cost > 0 && isAlmighty()) return true;
   const have = readCoins();
   if (!(cost > 0) || have < cost) return false;
   writeCoins(have - cost);
@@ -128,10 +130,10 @@ function spendCoins(amount) {
 // Account sync and storage events update the balance without triggering the earning callback.
 function subscribeCoins(listener, onEarned) {
   const onChange = event => {
-    listener(readCoins());
+    listener(getCoins());
     if (onEarned && event.detail.earned) onEarned();
   };
-  const onStorage = e => { if (e.key === null || String(e.key).indexOf(COINS_KEY) === 0) listener(readCoins()); };
+  const onStorage = e => { if (e.key === null || String(e.key).indexOf(COINS_KEY) === 0) listener(getCoins()); };
   window.addEventListener(CHANGE_EVENT, onChange);
   window.addEventListener('storage', onStorage);
   return () => {

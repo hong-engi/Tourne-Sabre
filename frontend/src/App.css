@@ -1,5 +1,6 @@
 .game-shell { height: 100%; position: relative; isolation: isolate; }
 .arena-canvas { display: block; width: 100%; height: 100%; }
+.arena-lens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
 .pixel-sprite { image-rendering: pixelated; object-fit: contain; }
 .eyebrow, .join-form button, .lobby-rules, .run-summary { font-family: 'SFMono-Regular', Consolas, monospace; }
 .eyebrow { color: #8ca19b; font-size: 9px; letter-spacing: 1.8px; }
@@ -30,7 +31,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .arena-entry-spark { position: absolute; z-index: 3; top: 50%; left: 50%; width: 6px; height: 6px; opacity: 0; pointer-events: none; background: #fff; box-shadow: 0 0 0 2px #ff7a1a, -11px -8px #ff7a1a, 11px -8px #ff7a1a, -8px 10px #e8431a, 8px 10px #e8431a, 0 -15px #ffb02e, -15px 2px #ffb02e, 15px 2px #ffb02e; }
 .lobby-rules { display: flex; justify-content: space-between; font-size: 8px; color: #8ca196; border-top: 1px solid #6f927533; margin-top: 24px; padding-top: 18px; }
 .lobby-rules b { color: #c1d1b1; margin-right: 6px; font-weight: 400; }
-.run-summary { font-size: 12px; color: #ede7d3; padding: 12px; background: #d4b7900c; border: 1px solid #d4b79033; }
+.run-summary { font-size: 12px; color: #ede7d3; margin: 10px 0 12px; padding: 0; background: none; border: 0; }
 .run-score-save { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; margin-bottom: 12px; color: #d0dfca; font: 12px/1.5 var(--font-pixel); }
 .run-score-save .mode-switch-btn { min-height: 36px; padding-inline: 12px; }
 .lobby-card-entering .run-score-save { display: none; }
@@ -64,6 +65,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-state-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skill-detail { display: block; min-height: 11px; color: #c8d4cd; font: 9px/11px monospace; }
 .skill-slot:disabled { cursor: default; }
+.skill-slot-locked { opacity: 0.45; border-style: dashed; border-color: #475569; color: #94a3b8; cursor: default; }
 .skill-ready { box-shadow: inset 0 0 12px #82d9ba12; animation: skill-ready .35s ease-out; }
 .skill-ready:hover { background: #284c45; }
 .skill-active { --state-color: #ffe095; color: #fff8df; background: #604a22eb; box-shadow: 0 0 14px #f0c36a55, inset 0 0 12px #ffe09520; }
@@ -161,6 +163,11 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .skill-spell.skill-active { --state-color: #ffe095; }
 
 .mode-hud { position: absolute; top: 14px; right: 16px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.combat-currencies { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.combat-currency {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px;
+  background: #101d23e8; color: #e2eee0; font: 12px/1 var(--font-pixel);
+}
 .mode-badge { padding: 5px 10px; font: 700 11px 'SFMono-Regular', Consolas, monospace; border: 1px solid #56736880; background: #101d23e8; color: #d5e5d2; pointer-events: auto; }
 .mode-switch-btn { padding: 5px 11px; font: 600 11px system-ui, sans-serif; border: 1px solid #8fa78588; background: #172b33eb; color: #e2eee0; cursor: pointer; }
 .mode-switch-btn:hover:enabled { background: #23404b; border-color: #d0e8af; }
@@ -479,6 +486,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-ui .pause-menu .setting-toggle,
 .touch-ui .pause-menu .settings-option,
 .touch-ui .pause-menu .mode-switch-btn { min-height: 44px; }
+.touch-ui .pause-menu .setting-toggle + .setting-toggle,
+.touch-ui .pause-menu .setting-toggle + .mode-recommendation { margin-top: 0; }
 .touch-ui .pause-menu .debug-console { margin-top: 0; }
 .touch-ui .pause-menu .pause-memo-augments { margin-top: 0; padding: 14px; }
 .touch-ui .pause-menu .pause-memo-augments > h3 { margin-bottom: 12px; }
@@ -499,9 +508,22 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 /* 화면이 낮아 로비가 스크롤될 때도 카드 위의 재화가 잘리지 않게 한다. */
 .lobby-columns:not(:has(.lobby-card-entering)) { padding-top: 32px; }
 .lobby-columns > .lobby-card { grid-area: 1 / 1; width: 100%; margin: 0; }
-.lobby-columns > .lobby-dock {
-  grid-area: 2 / 1; grid-template-columns: none;
-  grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+.lobby-columns > .lobby-dock-row {
+  --dock-gap: 10px;
+  grid-area: 2 / 1; display: flex; gap: var(--dock-gap); margin-top: 16px;
+}
+.lobby-dock-row > .lobby-dock {
+  /* 내부 간격을 먼저 빼고 버튼 수에 비례해 남은 너비를 나눈다. */
+  flex: var(--dock-button-count) 1 calc((var(--dock-button-count) - 1) * var(--dock-gap));
+  gap: var(--dock-gap); min-width: 0; margin-top: 0; padding-inline: 0;
+  grid-template-columns: repeat(var(--dock-button-count), minmax(0, 1fr));
+}
+.lobby-dock-row > nav.lobby-dock { --dock-button-count: 1; }
+.lobby-dock-row > nav.lobby-dock:empty { display: none; }
+.lobby-dock-row > .lobby-dock-tree { --dock-button-count: 4; }
+.lobby-dock-row .lobby-dock > .lobby-dock-button { text-align: center; white-space: normal; }
+.lobby-dock-row .lobby-dock-button + .lobby-dock-button::before {
+  inset-inline-start: calc(var(--dock-gap) / -2 - 1px);
 }
 .lobby-columns-open > .lobby-card { min-height: 330px; }
 /* 순위표를 펼쳐 카드가 늘어나도 내용이 위아래 가운데에 모이게 한다. */
@@ -528,17 +550,15 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   width: 450px; margin-left: 17px; opacity: 1; visibility: visible; pointer-events: auto;
   transition: width 260ms cubic-bezier(.22, 1, .36, 1), margin-left 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s;
 }
-.scoreboard-handle {
-  grid-area: 1 / 3 / 3; width: 40px; margin-left: 12px; padding: 12px 8px;
-  /* Align the 3px handle frame with the dock's 2px frame. */
-  margin-bottom: 1px;
-  display: flex; align-items: center; justify-content: center; color: #eacb79; cursor: pointer;
-  transition: margin-left 260ms cubic-bezier(.22, 1, .36, 1), background-color 140ms ease, color 140ms ease;
+/* 오른쪽 독: 도감·설정·리뷰·순위표를 카드 옆에 세로로 쌓는다. 순위표는 카드와 이 독 사이로 펼쳐진다. */
+.lobby-columns > .lobby-side-dock {
+  grid-area: 1 / 3 / 3; align-self: stretch; display: flex; flex-direction: column;
+  width: 80px; margin: 0 0 0 12px; padding: 4px 5px;
 }
-.scoreboard-handle-open { margin-left: 4px; }
-.scoreboard-handle:hover { background-color: #1a2d36; color: #ffe79e; }
+.lobby-columns > .lobby-side-dock .lobby-dock-button { flex: 1; min-height: 58px; white-space: normal; text-align: center; }
+.lobby-side-dock .lobby-dock-button + .lobby-dock-button::before { inset-block: 0 auto; inset-inline: 9px; width: auto; height: 2px; }
+.lobby-side-dock .lobby-scoreboard-button { color: var(--lobby-board-accent); }
 .scoreboard-handle-leaderboard { display: block; width: 20px; height: 18px; fill: currentColor; }
-.scoreboard-handle-icon { display: block; fill: currentColor; transform: scaleX(-1); }
 .scoreboard {
   /* Inset 1px past the drawer's 9px shadow allowance to match the handle. */
   position: absolute; top: 3px; left: 3px; bottom: 10px; width: 438px;
@@ -578,7 +598,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .scoreboard-personal > strong { color: #ffe199; }
 @media(max-width: 1020px) {
   .lobby-columns { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  .lobby-columns > :is(.lobby-card, .lobby-dock) { width: min(438px, 100%); }
+  .lobby-columns > :is(.lobby-card, .lobby-dock-row) { width: min(438px, 100%); }
   .lobby-columns > .lobby-card { min-height: 0; }
   .scoreboard-drawer {
     display: flex; width: min(450px, calc(100% + 12px)); max-height: 0; margin: 0 -6px; padding: 0 6px; justify-content: center;
@@ -589,8 +609,12 @@ h1 em { font-weight: 400; color: #bdd2a7; }
     transition: max-height 260ms cubic-bezier(.22, 1, .36, 1), margin-top 260ms cubic-bezier(.22, 1, .36, 1), padding-top 260ms cubic-bezier(.22, 1, .36, 1), padding-bottom 260ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s;
   }
   .scoreboard { position: static; width: min(438px, 100%); max-width: 100%; min-height: 240px; }
-  .scoreboard-handle { width: min(438px, 100%); height: 38px; margin: 12px 0 0; padding: 8px 12px; }
-  .scoreboard-handle-open .scoreboard-handle-icon { transform: rotate(-90deg); }
+  .lobby-columns > .lobby-side-dock {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    align-self: center; width: min(438px, 100%); margin: 12px 0 0; padding: 5px 8px;
+  }
+  .lobby-columns > .lobby-side-dock .lobby-dock-button { min-height: 44px; }
+  .lobby-side-dock .lobby-dock-button + .lobby-dock-button::before { inset-block: 9px; inset-inline: 0 auto; width: 2px; height: auto; }
 }
 @media(max-width: 480px), (max-height: 500px) {
   .scoreboard { padding: 16px 18px 14px; }

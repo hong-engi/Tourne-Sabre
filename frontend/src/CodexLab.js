@@ -478,7 +478,6 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
       if(!id)return;
       if(id==='blink'){addEffect('blink',from,'');addEffect('blink',me.pos,'');}
       if(id==='ghost')addEffect('ghost',me.pos,nameOfRef.current(id));
-      if(id==='slam')addEffect('slam',from,'');
       if(id==='turret')addEffect('turret',from,'');
       if(id==='ignite')addEffect('ignite',me.pos,nameOfRef.current(id));
       if(id==='exhaust')addEffect('exhaust',me.pos,nameOfRef.current(id));
@@ -532,9 +531,11 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
           addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`);
         }
         try{
+          const bursts=me.skills.bursts.splice(0);
+          for(const burst of bursts)if(burst.kind==='slam')burst.vt=entry?.enemyMotion.stampAt(started);
           const body={x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
             sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
-            poses:me.swordPoses.splice(0),bursts:me.skills.bursts.splice(0),skillState:me.combatState,
+            poses:me.swordPoses.splice(0),bursts,skillState:me.combatState,
             hp:me.hp,lv:me.lv,shield:me.shieldUntil>performance.now()?me.shield||0:0,setup,spellCasts:pendingSpells.current.splice(0),session:LAB_SESSION};
           const res=await fetch(`${API}/codex/${item.id}/step`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
           if(!res.ok)throw new Error('step failed');
@@ -593,7 +594,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
           let next=scenes.current[key];
           if(!next){next={enemyMotion:new MotionBuffer(INTERP_DELAY),dummyMotion:new MotionBuffer(INTERP_DELAY),projectiles:{list:[],at:0},seenBlasts:new Set()};scenes.current[key]=next;}
           next.scene=scene;next.at=at;
-          next.enemyMotion.push(scene.enemies||[],at);
+          next.enemyMotion.push(scene.enemies||[],at,scene.t);
           next.projectiles=mergeShots(next.projectiles,scene.projectiles||[],at,INTERP_DELAY);
           for(const blast of scene.blasts||[]){if(next.seenBlasts.has(blast.id))continue;next.seenBlasts.add(blast.id);addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');}
           if(next.seenBlasts.size>200)next.seenBlasts=new Set([...next.seenBlasts].slice(-50));
