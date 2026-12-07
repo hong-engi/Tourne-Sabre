@@ -35,6 +35,7 @@ const PVE_BOSS_SPAWN_INTERVAL_MS=5000;
 const FIELD_EVENTS=['rush','convoy','blood','ward'];
 const FIELD_EVENT_ENEMIES=['stalker','mite','leech','flea'];
 const ENEMY_SPAWN_FX_MS=700;
+const ENEMY_SPAWN_IDLE_MS=500;
 const BOSS_RING_R=560,BOSS_RING_SHRINK_MS=3500;
 const worldEdge=(mode)=>worldLimit(mode);
 // Leash: beyond LEASH_FROM an ordinary enemy is moved to LEASH_TO..+LEASH_SPREAD from the player.
@@ -488,7 +489,7 @@ class EnemyArena {
   }
   recordPoses(now){
     this.posHistory.push({t:now,pos:new Map(this.enemies.filter(e=>!(e.spawnUntil>now)).map(e=>{
-      const sword=e.type==='spinner'?(e.stunUntil>now?null:spinnerBlade(e)):e.sword;
+      const sword=e.spawnReadyAt>now?null:e.type==='spinner'?(e.stunUntil>now?null:spinnerBlade(e)):e.sword;
       return [e.id,{x:e.x,y:e.y,r:e.r,angle:e.angle||0,warp:e.warp||0,phase:e.phase,passThrough:e.passThrough,sword:sword?{...sword}:null}];
     }))});
     while(this.posHistory.length&&this.posHistory[0].t<now-REWIND_MS-60)this.posHistory.shift();
@@ -659,7 +660,7 @@ class EnemyArena {
     const radius=p.meta.lastStandKbRadius||280;
     const force=p.meta.lastStandKbForce||1100;
     for (const e of this.enemies) {
-      if (!e||e.hp<=0||e.part||e.spawnUntil>now) continue;
+      if (!e||e.hp<=0||e.part||e.spawnReadyAt>now) continue;
       const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);
       if (dist>radius) continue;
       const nx=dist>1?dx/dist:1,ny=dist>1?dy/dist:0;
@@ -1100,7 +1101,8 @@ class EnemyArena {
     const pve=this.mode==='pve',CFX=contracts.CONTRACT_FX;
     const hordeHp=pve&&contracts.hasContract(player,'toughHorde')?CFX.toughHorde.hp:1;
     const hp=Math.max(1,Math.round(spec.hp*(strong?scale.eliteHp:scale.hp)*(spec.tier==='boss'?2:1)*this.enemyHpScale*hordeHp));
-    const enemy = {id: `ai-${++this.sequence}`, type, level, spawnAt:now,spawnUntil:now+ENEMY_SPAWN_FX_MS,
+    const spawnUntil=now+ENEMY_SPAWN_FX_MS;
+    const enemy = {id: `ai-${++this.sequence}`, type, level, spawnAt:now,spawnUntil,spawnReadyAt:spawnUntil+ENEMY_SPAWN_IDLE_MS,
       x:spawnX,y:spawnY,
       vx: 0, vy: 0, r: spec.r, hp, hpmax: hp, xp: enemyXp(spec,level,this.mode),
       power, speedScale: scale.speed, moveScale: scale.move ?? 1, contact: Math.round(spec.contact*power),
@@ -1444,7 +1446,7 @@ class EnemyArena {
         const a=awayA+(i-(count-1)/2)*0.55,cx=Math.cos(a),sy=Math.sin(a);
         const mite=this.spawn(null,'mite',now,{x:e.x+cx*18,y:e.y+sy*18},e.level);
         mite.xp=miteXp+(i<remainder?1:0);
-        mite.phase='dash';mite.phaseUntil=mite.spawnUntil+320;mite.invulnUntil=mite.phaseUntil;mite.aimX=cx;mite.aimY=sy;
+        mite.phase='dash';mite.phaseUntil=mite.spawnReadyAt+320;mite.invulnUntil=mite.phaseUntil;mite.aimX=cx;mite.aimY=sy;
       }
     }
     // Augment blasts never start a fresh blast, except chainReaction's one
@@ -2028,9 +2030,9 @@ class EnemyArena {
       while (trail.length&&now-trail[0].t>Math.max(2500,V.causalKnot.rewindMs+100)) trail.shift();
       this.trails.set(id,trail);
     }
-    for (const e of this.enemies) if (e.type==='masker'&&!(e.spawnUntil>now)&&!(e.frozenUntil>now)) bestiary.tryMaskSwap(this,e,now);
+    for (const e of this.enemies) if (e.type==='masker'&&!(e.spawnReadyAt>now)&&!(e.frozenUntil>now)) bestiary.tryMaskSwap(this,e,now);
     const hasted=new Set();
-    for (const b of this.enemies) if ((b.type==='banner'||b.type==='bannerFlag')&&!b.gateFlag&&b.hp>0&&!(b.spawnUntil>now))
+    for (const b of this.enemies) if ((b.type==='banner'||b.type==='bannerFlag')&&!b.gateFlag&&b.hp>0&&!(b.spawnReadyAt>now))
       for (const o of this.enemies) if (o!==b&&!o.part&&o.hp>0&&Math.hypot(o.x-b.x,o.y-b.y)<220) hasted.add(o.id);
     const damage=[];
     const arena=this.arenaAugs(players);
@@ -2038,7 +2040,7 @@ class EnemyArena {
     const steer=crowd?this.steerInfo(players,now):null;
     this.countAttackSlots(crowd);
     this.enemies.forEach(e => {
-      if (e.hp<=0||e.spawnUntil>now) return;
+      if (e.hp<=0||e.spawnReadyAt>now) return;
       const golden=e.variant==='golden';
       if (golden&&now>=e.variantUntil) {e.hp=0;e.silent=true;return;}
       const previous=bossArena?{x:e.x,y:e.y}:null;
@@ -2323,7 +2325,7 @@ class EnemyArena {
         }
       }
     });
-    const parts=this.enemies.filter(e=>e.hp>0&&e.parentId&&!(e.spawnUntil>now));
+    const parts=this.enemies.filter(e=>e.hp>0&&e.parentId&&!(e.spawnReadyAt>now));
     parts.sort((a,b)=>(a.index??0)-(b.index??0));
     for (const e of parts) bestiary.followParent(this,e,now,dt);
     for (const e of this.enemies) if (e.hp>0) {e.x=clampWorld(e.x,this.mode,e.r);e.y=clampWorld(e.y,this.mode,e.r);}
@@ -2374,7 +2376,7 @@ class EnemyArena {
       const box=target.tamed?null:playerHurtbox(playerPose.x,playerPose.y,target.r||25);
       const touchesBlade=blade=>box?bladeTouchesBox(blade,box):bladeTouches(blade,playerPose.x,playerPose.y,playerPose.r||25);
       for(const e of this.enemies){
-        if(e.type!=='spinner'&&e.type!=='swordsaint')continue;
+        if(e.spawnReadyAt>now||(e.type!=='spinner'&&e.type!=='swordsaint'))continue;
         const seen=this.seenPose(e,synced?view.t:now),sword=seen?.sword;
         if(!sword||sword.harmless)continue;
         const mainHit=touchesBlade(orbitalBladePose(e.type,seen,sword));
@@ -3009,7 +3011,7 @@ class EnemyArena {
     }
   }
   resolveContacts(players,now){
-    const result=this.physics.resolve(players,this.enemies.filter(e=>!(e.spawnUntil>now)),now,(player,enemy)=>{
+    const result=this.physics.resolve(players,this.enemies.filter(e=>!(e.spawnReadyAt>now)),now,(player,enemy)=>{
       const view=player.enemyView;
       if(!view||view.t<now-REWIND_MS||view.t>now||!this.posHistory.length)return undefined;
       return this.seenPose(enemy,view.t)||null;
@@ -4089,6 +4091,8 @@ class EnemyArena {
     delete row.seal;
     if (row.armor===1) delete row.armor;
     if (row.angularVelocity===2.7) delete row.angularVelocity;
+    if(e.spawnReadyAt>now)row.angularVelocity=0;
+    else delete row.spawnReadyAt;
     if (row.aimX===0&&row.aimY===0) {delete row.aimX;delete row.aimY;}
     if (row.tier==='normal') delete row.tier;
     if ((e.type==='splitter'||e.type==='mite')&&e.nextHop) {

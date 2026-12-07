@@ -89,7 +89,7 @@ const META_SKINS = [
     name: '종루의 검성 검',
     condition: { defeatedBoss: 'swordsaint', label: '종루의 검성 1회 처치' },
     cost: { shards: 800, seals: 10, essences: 3 },
-    description: '종루의 검성의 회전 검 실루엣을 청백/금빛으로 보정한 외형 스킨입니다.',
+    description: '종루의 검성이 휘두르던 흑철 검신과 금빛 날의 대검 외형 스킨입니다.',
   },
   {
     id: 'skin_crimson_sovereign',

@@ -29,7 +29,7 @@ const methods={
       this.boom(id,'reverseOrbit',{x:p.x,y:p.y},v.radius,v.power,now,{look:'reverseOrbit',tag:'reverse'});
     });
     timed('infiniteThrust',V.infiniteThrust.intervalMs,ctx=>{
-      const v=V.infiniteThrust,t=this.enemies.filter(e=>livingFoe(e)&&near(e,p)<v.len+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
+      const v=V.infiniteThrust,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&livingFoe(e)&&near(e,p)<v.len+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (!t) {sk.icd.infiniteThrust=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
@@ -42,7 +42,7 @@ const methods={
       if (z) {z.tri=true;z.angle=Math.atan2(-Math.cos(p.sw_angle||0),-Math.sin(p.sw_angle||0));z.reach=reach;}
     });
     if (own.suicideSatellite&&mod.extraBlades>=1) timed('suicideSatellite',V.suicideSatellite.intervalMs,ctx=>{
-      const v=V.suicideSatellite,t=this.enemies.filter(e=>livingFoe(e)&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hp-a.hp)[0];
+      const v=V.suicideSatellite,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&livingFoe(e)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hp-a.hp)[0];
       if (!t) {sk.icd.suicideSatellite=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
@@ -55,7 +55,7 @@ const methods={
     const v=V.magneticSword;
     for (const e of this.enemies) {
       if (!(e.hp>0)||!(e.magUntil>now)) continue;
-      const pulled=this.enemies.filter(o=>o!==e&&regularFoe(o)&&near(o,e)<v.radius+o.r).sort((a,b)=>near(a,e)-near(b,e)).slice(0,v.targets);
+      const pulled=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&regularFoe(o)&&near(o,e)<v.radius+o.r).sort((a,b)=>near(a,e)-near(b,e)).slice(0,v.targets);
       for (const o of pulled) {
         const gap=near(o,e)||1,step=Math.min(v.pull*this.domScale(e.magBy)*dt,Math.max(0,gap-(e.r||0)-(o.r||0)));
         o.x+=(e.x-o.x)/gap*step;o.y+=(e.y-o.y)/gap*step;this.markDom(o,e.magBy,e.magUntil);
@@ -196,7 +196,7 @@ const methods={
   batch20Revolution(player,id,sk,mod,pose,rev,now){
     const v=V.spinBoomerang;
     if (!mod.own.spinBoomerang||rev%v.turns!==0) return;
-    const t=this.enemies.filter(e=>livingFoe(e)&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player))[0];
+    const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&livingFoe(e)&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player))[0];
     const d=t?near(t,player)||1:1,dx=t?(t.x-player.x)/d:-Math.sin(pose.sw_angle),dy=t?(t.y-player.y)/d:-Math.cos(pose.sw_angle);
     this.addZone(this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},dx,dy),'spinBoomerang',{look:'spinBoomerang',shape:'line',at:'self',len:v.range,w:v.width,ticks:2,every:Math.round(v.flightMs/2),power:v.power,tag:'spinBoom'});
   },

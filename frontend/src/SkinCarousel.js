@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './skin-carousel.css';
 import sabreSprite from './assets/pixel/sabre.png';
+import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
 const { META_SKINS, canBuySkin } = require('./metaTree');
 const { buySkin, equipSkin } = require('./metaStore');
 
@@ -65,8 +66,13 @@ function equip(skin, metaState) {
   equipSkin(skin.isDefault ? metaState.equippedSkin : skin.id);
 }
 
+const SKIN_SPRITES = {
+  default: sabreSprite,
+  skin_swordsaint_blade: swordsaintSwordSprite,
+};
+
 function SkinArt({ skin }) {
-  if (skin.isDefault) return <img className="skin-blade-art is-sprite" src={sabreSprite} alt="" draggable={false} />;
+  if (SKIN_SPRITES[skin.id]) return <img className="skin-blade-art is-sprite" src={SKIN_SPRITES[skin.id]} alt="" draggable={false} />;
   return <SkinBladeArt palette={skin.palette} />;
 }
 

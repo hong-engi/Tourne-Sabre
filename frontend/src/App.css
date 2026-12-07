@@ -80,6 +80,13 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .upgrade-gem .gem-hi { fill: #fff; opacity: .75; stroke: none; }
 .upgrade-gem.next { animation: upgrade-gem-next 1s steps(2,end) infinite; }
 @keyframes upgrade-gem-next { 50% { fill: var(--star-on); stroke: none; opacity: .55; } }
+.upgrade-gem.is-set { animation: upgrade-gem-set 360ms steps(4,end) both; }
+@keyframes upgrade-gem-set {
+  0% { transform: translateY(-4px) scale(1.8); fill: #fff; }
+  50% { transform: translateY(0) scale(.8); fill: #fff; }
+  75% { transform: scale(1.15); }
+  100% { transform: none; }
+}
 .skill-master-star { display: block; width: 9px; height: 9px; fill: var(--skill-gold); filter: drop-shadow(1px 1px 0 #000a); }
 .skill-slot .skill-stars { position: absolute; top: 4px; left: 0; right: 0; pointer-events: none; }
 .touch-skill-tile.skill-mastered { border-color: var(--skill-gold); }

@@ -149,6 +149,15 @@
 .pixel-disc-ring { fill: var(--node-ring); }
 .pixel-disc-ring2 { fill: var(--node-ring2); }
 .pixel-disc-halo { fill: var(--node-halo); }
+/* 여러 번 강화하는 노드: 테두리를 강화 수만큼 자른 호. 켜질 때 칸마다 지연을 둬 호가 시계 방향으로 차오른다. */
+.pixel-disc-seg {
+  fill: var(--seg-off, var(--node-ring));
+  transition: fill 0s linear calc(var(--seg-t) * 320ms);
+}
+.pixel-disc-seg.is-inner { fill: var(--seg-off2, var(--node-ring2)); }
+.pixel-disc-seg.is-on,
+.pixel-disc-seg.is-inner.is-on { fill: var(--seg-on, var(--node-ring)); }
+.meta-node-btn.is-owned { --seg-off: var(--b-dim); --seg-off2: var(--b-bg); }
 
 .meta-node-btn.size-sm { width: 36px; height: 36px; }
 .meta-node-btn.size-md { width: 42px; height: 42px; }
@@ -215,9 +224,6 @@
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
 }
-
-.meta-node-popover.is-above { margin-top: -28px; }
-.meta-node-popover.is-below { margin-top: 28px; }
 
 .meta-node-popover.is-above.align-center { transform: translate(-50%, -100%); }
 .meta-node-popover.is-above.align-left { transform: translate(-18px, -100%); }
@@ -751,52 +757,38 @@
 .meta-heart { z-index: 4; }
 
 .meta-node-btn.meta-heart-btn {
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   clip-path: none;
 }
+
+.meta-node-btn.meta-heart-btn:focus-visible { outline: none; }
 
 .meta-node-btn.meta-heart-btn:hover { filter: brightness(1.25); }
 
 .meta-heart-star { display: block; image-rendering: pixelated; }
 .meta-heart-shade path { fill: #02060a; }
 
-.meta-heart.heart-l0 { --heart-core: #3a4656; --heart-ray: #2a3542; --heart-spark: #222c38; }
-.meta-heart.heart-l1 { --heart-core: #8a7440; --heart-ray: #3a3d40; --heart-spark: #2a3038; }
-.meta-heart.heart-l2 { --heart-core: #d4a94e; --heart-ray: #8a7440; --heart-spark: #3d3a34; }
-.meta-heart.heart-l3 { --heart-core: #f5d27a; --heart-ray: #d4a94e; --heart-spark: #8a7440; }
-.meta-heart.heart-l4 { --heart-core: #fff6d6; --heart-ray: #f5d27a; --heart-spark: #e8b85a; }
-.meta-heart.is-off { --heart-core: #9a8a64; --heart-ray: #6b5f45; --heart-spark: #4a4334; }
+.meta-heart-empty { --heart-core: #3a4656; --heart-ray: #2a3542; --heart-spark: #222c38; }
+.meta-heart-fill { --heart-core: #b8965a; --heart-ray: #7a6a48; --heart-spark: #4a4334; }
+.meta-heart.is-lit .meta-heart-fill { --heart-core: #fff6d6; --heart-ray: #f5d27a; --heart-spark: #e8b85a; }
+.meta-heart.is-lit .meta-heart-star { filter: drop-shadow(0 0 6px rgba(245, 210, 122, 0.55)); }
 
 .meta-heart-core { fill: var(--heart-core); }
 .meta-heart-ray { fill: var(--heart-ray); }
 .meta-heart-spark { fill: var(--heart-spark); }
 
-.meta-heart.is-ready .meta-heart-star,
-.meta-heart.heart-l4:not(.is-off) .meta-heart-spark {
+.meta-heart.is-lit .meta-heart-fill .meta-heart-spark {
   animation: meta-heart-blink 1.4s steps(2, jump-none) infinite;
 }
 
 @keyframes meta-heart-blink { 50% { opacity: 0.55; } }
 
-.meta-heart.is-selected .meta-heart-shade path { fill: #ffffff; }
-
-.meta-heart-progress {
-  display: block;
-  height: 6px;
-  margin: 0 0 4px;
-  background: #13212e;
-  box-shadow: 0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000;
-}
-
-.meta-heart-progress > span {
-  display: block;
-  height: 100%;
-  background: #f0c66e;
-  box-shadow: inset 0 2px 0 #fff0b8;
-}
+.meta-heart-outline { fill: transparent; }
+.meta-heart.is-selected .meta-heart-outline { fill: #ffffff; }
+.meta-heart-btn:focus-visible .meta-heart-outline { fill: #a8ecce; }
+.meta-heart.is-selected .meta-heart-btn:focus-visible .meta-heart-outline { fill: #ffffff; }
 
 @media (prefers-reduced-motion: reduce) {
-  .meta-heart.is-ready .meta-heart-star,
-  .meta-heart.heart-l4 .meta-heart-spark { animation: none; }
+  .meta-heart.is-lit .meta-heart-fill .meta-heart-spark { animation: none; }
 }

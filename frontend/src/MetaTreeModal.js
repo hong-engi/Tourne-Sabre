@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import DescriptionText from './DescriptionText';
 import PixelNightSky from './PixelNightSky';
 import { PixelDisc, PixelLinks } from './PixelConstellation';
@@ -300,16 +300,38 @@ const HEART_PATHS = (() => {
   });
   return out;
 })();
+const HEART_OUTLINE = (() => {
+  const filled = (x, y) => y >= 0 && y < HEART_ART.length && x >= 0 && x < HEART_ART[y].length && (HEART_ART[y][x] === '#' || HEART_ART[y][x] === '@');
+  let d = '';
+  for (let y = -1; y <= HEART_ART.length; y++) {
+    for (let x = -1; x <= HEART_ART[0].length; x++) {
+      if (!filled(x, y) && (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1))) d += `M${x} ${y}h1v1h-1z`;
+    }
+  }
+  return d;
+})();
 
-function PixelHeartStar({ size = 68 }) {
+function PixelHeartStar({ size = 76, fill = 0 }) {
+  const rows = Math.round(Math.max(0, Math.min(1, fill)) * 16);
   return (
-    <svg className="meta-heart-star" width={size} height={size} viewBox="0 0 17 17" aria-hidden="true" shapeRendering="crispEdges">
+    <svg className="meta-heart-star" width={size} height={size} viewBox="-1 -1 19 19" aria-hidden="true" shapeRendering="crispEdges">
+      <defs>
+        <clipPath id="meta-heart-fill-clip"><rect x="-1" y={16 - rows} width="19" height={rows} /></clipPath>
+      </defs>
       <g transform="translate(1 1)" className="meta-heart-shade">
         <path d={HEART_PATHS['#']} /><path d={HEART_PATHS['@']} /><path d={HEART_PATHS['+']} />
       </g>
-      <path d={HEART_PATHS['+']} className="meta-heart-spark" />
-      <path d={HEART_PATHS['#']} className="meta-heart-ray" />
-      <path d={HEART_PATHS['@']} className="meta-heart-core" />
+      <path d={HEART_OUTLINE} className="meta-heart-outline" />
+      <g className="meta-heart-empty">
+        <path d={HEART_PATHS['+']} className="meta-heart-spark" />
+        <path d={HEART_PATHS['#']} className="meta-heart-ray" />
+        <path d={HEART_PATHS['@']} className="meta-heart-core" />
+      </g>
+      <g className="meta-heart-fill" clipPath="url(#meta-heart-fill-clip)">
+        <path d={HEART_PATHS['+']} className="meta-heart-spark" />
+        <path d={HEART_PATHS['#']} className="meta-heart-ray" />
+        <path d={HEART_PATHS['@']} className="meta-heart-core" />
+      </g>
     </svg>
   );
 }
@@ -367,6 +389,8 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
   const [metaState, setMetaState] = useState(() => getMetaState());
   const tab = view;
   const [selectedId, setSelectedId] = useState(null);
+  const [popoverAbove, setPopoverAbove] = useState(false);
+  const popoverRef = useRef(null);
   const lastTapRef = useRef({ id: null, t: 0 });
   const [confirmReset, setConfirmReset] = useState(false);
   const [actionPending, setActionPending] = useState(false);
@@ -412,10 +436,36 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
   const heartReady = allNodesMaxed(metaState);
   const selNode = selectedId ? NODE_MAP[selectedId] : null;
   const selPos = selNode ? NODE_POS[selNode.id] : null;
+  const popoverGap = selNode?.requiresAllMax ? 44 : 28;
   const selRank = selNode ? (metaState.ranks[selNode.id] || 0) : 0;
   const selCost = selNode ? nextCostOf(selNode.id, metaState.ranks) : null;
   const selMissingReqs = selNode ? (selNode.requires || []).filter(rid => !(metaState.ranks[rid] > 0)) : [];
   const selActive = selNode ? (selRank > 0 && (!selNode.toggleableInLobby || metaState.disabledUnlocks.indexOf(selNode.id) < 0)) : false;
+
+  useLayoutEffect(() => {
+    const popover = popoverRef.current;
+    if (!popover || !selPos) return undefined;
+
+    const stage = popover.parentElement;
+    const wrap = stage.parentElement;
+    const updatePosition = () => {
+      const roomAbove = stage.clientHeight * selPos[1] / 620 - wrap.scrollTop;
+      const roomBelow = wrap.clientHeight - roomAbove;
+      const requiredHeight = popover.offsetHeight + popoverGap + 2;
+      setPopoverAbove(roomBelow < requiredHeight && roomAbove > roomBelow);
+    };
+
+    updatePosition();
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(wrap);
+    observer.observe(stage);
+    observer.observe(popover);
+    wrap.addEventListener('scroll', updatePosition);
+    return () => {
+      observer.disconnect();
+      wrap.removeEventListener('scroll', updatePosition);
+    };
+  }, [tab, selPos, popoverGap]);
 
   return (
     <div className="meta-tree-backdrop" onClick={onClose}>
@@ -477,8 +527,9 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                 const isSelected = selNode && selNode.id === node.id;
                 const sizeClass = nodeSizeClass(node);
                 const isHeart = !!node.requiresAllMax;
-                const heartLevel = isHeart ? (rank > 0 ? 4 : Math.min(4, Math.floor((heart.have / Math.max(1, heart.total)) * 4))) : 0;
-                const heartClass = isHeart ? ` meta-heart heart-l${heartLevel}${heartReady && rank === 0 ? ' is-ready' : ''}${rank > 0 && metaState.disabledUnlocks.indexOf(node.id) >= 0 ? ' is-off' : ''}` : '';
+                const heartFill = isHeart ? (rank > 0 || heartReady ? 1 : heart.have / Math.max(1, heart.total)) : 0;
+                const heartLit = isHeart && rank > 0 && metaState.disabledUnlocks.indexOf(node.id) < 0;
+                const heartClass = isHeart ? ` meta-heart${heartLit ? ' is-lit' : ''}` : '';
                 return (
                   <div
                     key={node.id}
@@ -503,9 +554,9 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                         setSelectedId(node.id);
                       }}
                     >
-                      {isHeart ? <PixelHeartStar /> : (
+                      {isHeart ? <PixelHeartStar fill={heartFill} /> : (
                         <>
-                          <PixelDisc size={NODE_SIZES[sizeClass]} />
+                          <PixelDisc size={NODE_SIZES[sizeClass]} segments={node.maxRank > 1 ? node.maxRank : 0} filled={rank} />
                           <NodeGlyph category={node.category} size={sizeClass === 'size-lg' ? 18 : 14} />
                         </>
                       )}
@@ -516,26 +567,22 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
 
               {selNode && selPos && (
                 <div
-                  className={`meta-node-popover ${selPos[1] < 240 ? 'is-below' : 'is-above'} ${selPos[0] < 220 ? 'align-left' : selPos[0] > 780 ? 'align-right' : 'align-center'}`}
-                  style={{ left: `${selPos[0] / 10}%`, top: `${selPos[1] / 6.2}%` }}
+                  ref={popoverRef}
+                  className={`meta-node-popover ${popoverAbove ? 'is-above' : 'is-below'} ${selPos[0] < 220 ? 'align-left' : selPos[0] > 780 ? 'align-right' : 'align-center'}`}
+                  style={{ left: `${selPos[0] / 10}%`, top: `calc(${selPos[1] / 6.2}% + ${popoverAbove ? -popoverGap : popoverGap}px)` }}
                   onClick={e => e.stopPropagation()}
                 >
                   <div className="meta-inspector-head">
                     <span className="meta-inspector-title">
                       <span className="meta-inspector-name">{selNode.name}</span>
                       {selNode.maxRank > 1 && (
-                        <UpgradeGems className="meta-inspector-gems" filled={selRank} total={selNode.maxRank} />
+                        <UpgradeGems key={selNode.id} className="meta-inspector-gems" filled={selRank} total={selNode.maxRank} />
                       )}
                     </span>
                     <CostTag cost={selCost} wallet={wallet} />
                   </div>
                   {selNode.requiresAllMax && !heartReady && selRank === 0 ? (
-                    <>
-                      <p className="meta-inspector-desc">???</p>
-                      <span className="meta-heart-progress" role="img" aria-label={`${heart.have} / ${heart.total}`}>
-                        <span style={{ width: `${(heart.have / Math.max(1, heart.total)) * 100}%` }} />
-                      </span>
-                    </>
+                    <p className="meta-inspector-desc">{heart.have} / {heart.total}</p>
                   ) : (
                     <p className="meta-inspector-desc"><DescriptionText text={selNode.description} /></p>
                   )}

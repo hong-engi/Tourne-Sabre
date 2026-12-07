@@ -107,11 +107,11 @@ const methods={
     targets.set(e.id,now);
     if (targets.size<v.charges) return;
     targets.clear();
-    const primary=e.hp>0?e:this.enemies.filter(o=>o.hp>0&&!o.part&&Math.hypot(o.x-e.x,o.y-e.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
+    const primary=e.hp>0?e:this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o.hp>0&&!o.part&&Math.hypot(o.x-e.x,o.y-e.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
     if (!primary) return;
     const base=this.skillBase(player,mod,sk,now);
     this.damageEnemy(primary,Math.max(1,Math.round(base*v.power)),id,{flags:{smite:true,aug:'eraOfSmite'}},now);
-    const forks=this.enemies.filter(o=>o!==primary&&o.hp>0&&!o.part&&Math.hypot(o.x-primary.x,o.y-primary.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-primary.x,a.y-primary.y)-Math.hypot(b.x-primary.x,b.y-primary.y)).slice(0,v.forks);
+    const forks=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==primary&&o.hp>0&&!o.part&&Math.hypot(o.x-primary.x,o.y-primary.y)<v.forkRadius+o.r).sort((a,b)=>Math.hypot(a.x-primary.x,a.y-primary.y)-Math.hypot(b.x-primary.x,b.y-primary.y)).slice(0,v.forks);
     for (const o of forks) this.damageEnemy(o,Math.max(1,Math.round(base*v.forkPower)),id,{flags:{lightning:true,aug:'eraOfSmite',fromX:primary.x,fromY:primary.y}},now);
   },
   batch31Brake(p,id,sk,now){

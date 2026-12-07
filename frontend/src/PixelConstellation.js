@@ -175,9 +175,59 @@ export function PixelHex({ size }) {
   );
 }
 
-export function PixelDisc({ size }) {
+const segCache = {};
+
+// 테두리 두 겹을 12시부터 시계 방향으로 segments개의 호로 자른다. 경계 칸은 안쪽 채움으로 돌려 틈을 만들고,
+// 칸마다 호 안에서의 진행률(t)을 남겨 강화 시 호가 순서대로 차오르게 한다.
+function discSegments(cells, segments) {
+  const key = `${cells}:${segments}`;
+  if (segCache[key]) return segCache[key];
+  const c = cells / 2, r = cells / 2 - 1, span = (Math.PI * 2) / segments;
+  const out = { gap: '', pixels: [] };
+  for (let y = 0; y < cells; y++) {
+    for (let x = 0; x < cells; x++) {
+      const dx = x + 0.5 - c, dy = y + 0.5 - c;
+      const d = Math.hypot(dx, dy);
+      if (d > r || d <= r - 2) continue;
+      let a = Math.atan2(dx, -dy);
+      if (a < 0) a += Math.PI * 2;
+      const seg = Math.min(segments - 1, Math.floor(a / span));
+      const local = a - seg * span;
+      if (Math.min(local, span - local) * d < 0.7) {
+        out.gap += `M${x} ${y}h1v1h-1z`;
+        continue;
+      }
+      out.pixels.push({ x, y, seg, outer: d > r - 1, t: local / span });
+    }
+  }
+  segCache[key] = out;
+  return out;
+}
+
+export function PixelDisc({ size, segments = 0, filled = 0 }) {
   const cells = Math.round(size / 2);
   const paths = discPaths(cells);
+  if (segments > 1) {
+    const seg = discSegments(cells, segments);
+    return (
+      <svg className="pixel-disc is-segmented" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges">
+        <path d={paths.halo} className="pixel-disc-halo" />
+        <path d={paths.fill} className="pixel-disc-fill" />
+        <path d={seg.gap} className="pixel-disc-fill" />
+        {seg.pixels.map((p, i) => (
+          <rect
+            key={i}
+            x={p.x}
+            y={p.y}
+            width="1"
+            height="1"
+            className={`pixel-disc-seg${p.outer ? '' : ' is-inner'}${p.seg < filled ? ' is-on' : ''}`}
+            style={{ '--seg-t': p.t.toFixed(3) }}
+          />
+        ))}
+      </svg>
+    );
+  }
   return (
     <svg className="pixel-disc" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges">
       <path d={paths.halo} className="pixel-disc-halo" />

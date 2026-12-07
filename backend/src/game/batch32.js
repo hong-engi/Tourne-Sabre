@@ -134,7 +134,7 @@ const methods={
     const own=mod.own;
     timed('electrified',V.electrified.everyMs,ctx=>{
       const v=V.electrified;
-      const charged=this.enemies.filter(e=>foe(e)&&e.chargeBy===id&&e.chargeUntil>now&&near(e,p)<1200).sort((a,b)=>near(a,p)-near(b,p)).slice(0,14),pairs=[];
+      const charged=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)&&e.chargeBy===id&&e.chargeUntil>now&&near(e,p)<1200).sort((a,b)=>near(a,p)-near(b,p)).slice(0,14),pairs=[];
       for (let i=0;i<charged.length;i++) for (let j=i+1;j<charged.length;j++) {
         const d=near(charged[i],charged[j]);
         if (d<=v.range) pairs.push({a:charged[i],b:charged[j],d});

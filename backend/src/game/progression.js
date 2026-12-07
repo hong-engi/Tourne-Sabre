@@ -234,10 +234,17 @@ function syncSync(body) {
   return ensureOfferSync(p._id);
 }
 
+// A new augments array has no extras until syncExtras runs; keep 성흔 and bans attached right away.
+function setAugments(p, list) {
+  p.augments = list;
+  syncExtras(p);
+}
+
+// Pass 성흔 and bans explicitly: callers may hand in a scratch augments list with no extras.
 function pickRandomAugment(p, tier, excludeSet) {
   const owned = p.augments || [];
   const k = kit(p);
-  const pool = rules.AUGMENTS.filter(a => a.tier === tier && (!excludeSet || !excludeSet.has(a.id)) && rules.available(a, owned, k));
+  const pool = rules.AUGMENTS.filter(a => a.tier === tier && (!excludeSet || !excludeSet.has(a.id)) && rules.available(a, owned, k, p.meta, p.bannedAugments || []));
   if (!pool.length) return null;
   return pool[Math.floor(Math.random() * pool.length)].id;
 }
@@ -291,20 +298,20 @@ function chooseSync(id, augment) {
     const targetTier = offerTier !== 'transcendent' && Math.random() < (gambler.upChance[offerTier] || 0) ? nextTierUp(offerTier, p.meta) : offerTier;
     const first = pickRandomAugment(p, targetTier, exclude);
     if (first) {
-      p.augments = [...p.augments, first];
+      setAugments(p, [...p.augments, first]);
       grantAdded.push(first);
       exclude.add(first);
     }
     if (offerTier === 'transcendent' && Math.random() < gambler.transcendentBonusChance) {
       const bonusGold = pickRandomAugment(p, 'gold', exclude);
       if (bonusGold) {
-        p.augments = [...p.augments, bonusGold];
+        setAugments(p, [...p.augments, bonusGold]);
         grantAdded.push(bonusGold);
         p.bonusAugments = (p.bonusAugments || 0) + 1;
       }
     }
   } else {
-    p.augments = [...p.augments, augment];
+    setAugments(p, [...p.augments, augment]);
   }
   if (acquired) {
     p.loadout = acquired.skills;
@@ -320,11 +327,11 @@ function chooseSync(id, augment) {
       });
       let pick = stackable.length ? stackable[Math.floor(Math.random() * stackable.length)] : null;
       if (!pick) {
-        const pool = rules.AUGMENTS.filter(a => a.tier === 'gold' && rules.available(a, owned, kit(p)));
+        const pool = rules.AUGMENTS.filter(a => a.tier === 'gold' && rules.available(a, owned, kit(p), p.meta, p.bannedAugments || []));
         pick = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
       }
       if (!pick) break;
-      p.augments = [...owned, pick];
+      setAugments(p, [...owned, pick]);
       p.bonusAugments = (p.bonusAugments || 0) + 1;
     }
   }
@@ -337,7 +344,7 @@ function chooseSync(id, augment) {
     const tier = r < pC ? 'prismatic' : r < pC + gC ? 'gold' : 'silver';
     const pick = pickRandomAugment(p, tier);
     if (pick) {
-      p.augments = [...p.augments, pick];
+      setAugments(p, [...p.augments, pick]);
       p.bonusAugments = (p.bonusAugments || 0) + 1;
       grantAdded.push(pick);
     }
@@ -348,14 +355,14 @@ function chooseSync(id, augment) {
       const tier = Math.random() < gC ? 'gold' : 'silver';
       const pick = pickRandomAugment(p, tier);
       if (!pick) break;
-      p.augments = [...p.augments, pick];
+      setAugments(p, [...p.augments, pick]);
       p.bonusAugments = (p.bonusAugments || 0) + 1;
       grantAdded.push(pick);
     }
   } else if (augment === 'prismaticPouch') {
     const pick = pickRandomAugment(p, 'prismatic');
     if (pick) {
-      p.augments = [...p.augments, pick];
+      setAugments(p, [...p.augments, pick]);
       p.bonusAugments = (p.bonusAugments || 0) + 1;
       grantAdded.push(pick);
     }
@@ -363,14 +370,14 @@ function chooseSync(id, augment) {
     for (let i = 0; i < V.goldenSack.count; i++) {
       const pick = pickRandomAugment(p, 'gold');
       if (!pick) break;
-      p.augments = [...p.augments, pick];
+      setAugments(p, [...p.augments, pick]);
       p.bonusAugments = (p.bonusAugments || 0) + 1;
       grantAdded.push(pick);
     }
   } else if (augment === 'forbiddenBox') {
     const pick = pickRandomAugment(p, 'transcendent');
     if (pick) {
-      p.augments = [...p.augments, pick];
+      setAugments(p, [...p.augments, pick]);
       p.bonusAugments = (p.bonusAugments || 0) + 1;
       grantAdded.push(pick);
     }
@@ -389,14 +396,14 @@ function chooseSync(id, augment) {
     for (const idx of picks) {
       const oldId = nextOwned[idx];
       const oldTier = (rules.AUGMENTS.find(x => x.id === oldId) || {}).tier || 'silver';
-      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier));
+      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier, p.meta));
       if (newId) {
         nextOwned[idx] = newId;
         grantReplaced.push(oldId);
         grantAdded.push(newId);
       }
     }
-    p.augments = nextOwned;
+    setAugments(p, nextOwned);
   } else if (augment === 'silverAlchemy') {
     const indices = [];
     p.augments.forEach((aid, idx) => {
@@ -415,11 +422,11 @@ function chooseSync(id, augment) {
           grantAdded.push(newId);
         }
       }
-      p.augments = nextOwned;
+      setAugments(p, nextOwned);
     } else {
       const pick = pickRandomAugment(p, 'prismatic');
       if (pick) {
-        p.augments = [...p.augments, pick];
+        setAugments(p, [...p.augments, pick]);
         p.bonusAugments = (p.bonusAugments || 0) + 1;
         grantAdded.push(pick);
       }
@@ -439,14 +446,14 @@ function chooseSync(id, augment) {
     for (const idx of picks) {
       const oldId = nextOwned[idx];
       const oldTier = (rules.AUGMENTS.find(x => x.id === oldId) || {}).tier || 'silver';
-      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier), new Set([oldId]));
+      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier, p.meta), new Set([oldId]));
       if (newId) {
         nextOwned[idx] = newId;
         grantReplaced.push(oldId);
         grantAdded.push(newId);
       }
     }
-    p.augments = nextOwned;
+    setAugments(p, nextOwned);
   }
   if (grantAdded.length || grantReplaced.length) {
     p.lastAugmentGrant = { at: Date.now(), source: augment, added: grantAdded, replaced: grantReplaced };

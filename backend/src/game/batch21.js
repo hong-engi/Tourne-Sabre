@@ -217,7 +217,7 @@ const methods={
     const owner=traitors.sort((a,b)=>near(a,s)-near(b,s))[0],v=V.shotTreason;
     if (this.random()>=v.chance) return;
     const id=String(owner._id),mod=modifiers(owner.augments);
-    const t=(e=>e&&e.hp>0?e:null)(this.byId(s.sourceId))||this.enemies.filter(e=>foe(e)).sort((a,b)=>near(a,s)-near(b,s))[0];
+    const t=(e=>e&&e.hp>0?e:null)(this.byId(s.sourceId))||this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)).sort((a,b)=>near(a,s)-near(b,s))[0];
     if (!t) return;
     const d=near(t,s)||1;
     s.treason=true;

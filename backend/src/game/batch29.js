@@ -33,7 +33,7 @@ exports.install = function(EnemyArena) {
           this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'scratchTicket',look:'scratchTicket', tag: 'scratchWave', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.waveRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.wavePower, base: ctx.base, hitIds: new Set(), aug: true });
         } else {
           sk.flags.scratchTicket = { kind: 'stone' };
-          const target = this.enemies.filter(e => e.hp > 0 && !e.part && near(e, ctx.player) < v.stoneRange + (e.r || 0)).sort((a, b) => near(a, ctx.player) - near(b, ctx.player))[0];
+          const target = this.enemies.filter(e => !(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp > 0 && !e.part && near(e, ctx.player) < v.stoneRange + (e.r || 0)).sort((a, b) => near(a, ctx.player) - near(b, ctx.player))[0];
           const dx = target ? (target.x - ctx.pos.x) / (near(target, ctx.pos) || 1) : ctx.dx;
           const dy = target ? (target.y - ctx.pos.y) / (near(target, ctx.pos) || 1) : ctx.dy;
           this.projectiles.push({ id: `st-${++this.sequence}`, owner: 'player', sourceId: ctx.id, x: ctx.pos.x, y: ctx.pos.y, vx: dx * v.stoneSpeed, vy: dy * v.stoneSpeed, r: v.stoneRadius, damage: Math.max(1, Math.round(ctx.base * v.stonePower)), until: now + Math.round(v.stoneRange / v.stoneSpeed * 1000), kind: 'scratchStone', aug: 'scratchTicket' });
@@ -98,7 +98,7 @@ exports.install = function(EnemyArena) {
             if (winSym === 'sword') {
               sk.buffs.push({ dmg: v.pairDamage, until: now + v.pairDamageMs });
             } else if (winSym === 'bolt') {
-              const targets = this.enemies.filter(e => e.hp > 0 && !e.part && near(e, ctx.player) < v.boltRange).sort((a, b) => near(a, ctx.player) - near(b, ctx.player)).slice(0, v.pairBoltTargets);
+              const targets = this.enemies.filter(e => !(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp > 0 && !e.part && near(e, ctx.player) < v.boltRange).sort((a, b) => near(a, ctx.player) - near(b, ctx.player)).slice(0, v.pairBoltTargets);
               for (const t of targets) {
                 this.damageEnemy(t, Math.max(1, Math.round(ctx.base * v.pairBoltPower)), ctx.id, { flags: { lightning: true, aug: 'slotMachine', fromX: ctx.player.x, fromY: ctx.player.y } }, now);
               }
@@ -111,7 +111,7 @@ exports.install = function(EnemyArena) {
               sk.slotTripleSwordUntil = now + v.tripleDamageMs;
               sk.flags.slotTripleSword = v.tripleDamageMs;
             } else if (winSym === 'bolt') {
-              const targets = this.enemies.filter(e => e.hp > 0 && !e.part && near(e, ctx.player) < v.boltRange).sort((a, b) => near(a, ctx.player) - near(b, ctx.player)).slice(0, v.tripleBoltTargets);
+              const targets = this.enemies.filter(e => !(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp > 0 && !e.part && near(e, ctx.player) < v.boltRange).sort((a, b) => near(a, ctx.player) - near(b, ctx.player)).slice(0, v.tripleBoltTargets);
               for (const t of targets) {
                 this.damageEnemy(t, Math.max(1, Math.round(ctx.base * v.tripleBoltPower)), ctx.id, { flags: { lightning: true, aug: 'slotMachine', fromX: ctx.player.x, fromY: ctx.player.y } }, now);
                 if (t.hp > 0 && t.tier !== 'boss') this.applyStatus(t, { stun: v.tripleBoltStunMs }, now, ctx.id, 0);

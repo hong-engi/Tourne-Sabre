@@ -92,7 +92,7 @@ const methods={
   batch26Satellite(ctx){
     const {player,sk,now}=ctx,v=V.satelliteThrow;
     if (now<(sk.icd.satelliteThrow||0)) return;
-    const t=this.enemies.filter(e=>foe(e)&&near(e,player)<v.range+(e.r||0)).sort((a,b)=>near(a,player)-near(b,player))[0];
+    const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)&&near(e,player)<v.range+(e.r||0)).sort((a,b)=>near(a,player)-near(b,player))[0];
     if (!t) return;
     sk.icd.satelliteThrow=now+v.intervalMs;
     const d=near(t,player)||1,travel=Math.min(v.range,d);
@@ -140,7 +140,7 @@ const methods={
   // 투사체 반사: a shot touching the stance flies back at its shooter.
   batch26Reflect(s,id,p,sk,mod,now){
     const v=V.parryShotReflect;
-    const src=this.byId(s.sourceId)||this.enemies.filter(foe).sort((a,b)=>near(a,s)-near(b,s))[0];
+    const src=this.byId(s.sourceId)||this.enemies.filter(e=>foe(e)&&!(e.spawnUntil>now)&&!(e.invulnUntil>now)).sort((a,b)=>near(a,s)-near(b,s))[0];
     const dx=src?src.x-s.x:-(s.vx||0),dy=src?src.y-s.y:-(s.vy||0),d=Math.hypot(dx,dy)||1;
     if (mod.own.parryAbsolute&&sk.parry&&now<sk.parry.until) this.batch26Absolute(p,id,sk,sk.parry,s.sourceId,now);
     this.reflectShot(s,id,now,mod,{vx:dx/d*v.speed,vy:dy/d*v.speed,damage:Math.round(this.skillBase(p,mod,sk,now)*v.power),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
@@ -150,7 +150,7 @@ const methods={
   batch26Mark(p,id,ev,now){
     const type=String(ev.source||'').split(':')[0];
     const pool=this.enemies.filter(e=>foe(e)&&e.type===type);
-    const src=this.byId(ev.sourceId)||(pool.length?pool:this.enemies.filter(foe)).sort((a,b)=>near(a,p)-near(b,p))[0];
+    const src=this.byId(ev.sourceId)||(pool.length?pool:this.enemies.filter(e=>foe(e)&&!(e.spawnUntil>now)&&!(e.invulnUntil>now))).sort((a,b)=>near(a,p)-near(b,p))[0];
     if (!src) return;
     src.riposteMarkUntil=now+V.markedRiposte.windowMs;src.riposteMarkBy=id;
   },

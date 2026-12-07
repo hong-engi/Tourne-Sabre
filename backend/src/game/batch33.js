@@ -47,7 +47,7 @@ const methods={
     let at={x:origin.x+dx*reach,y:origin.y+dy*reach};
     const seen=new Set(),targets=[];
     for (let i=0;i<v.maxExtra;i++) {
-      const t=this.enemies.filter(e=>foe(e)&&!seen.has(e.id)&&!(e.invulnUntil>now)&&near(e,at)<v.range+e.r).sort((a,b)=>near(a,at)-near(b,at))[0];
+      const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)&&!seen.has(e.id)&&near(e,at)<v.range+e.r).sort((a,b)=>near(a,at)-near(b,at))[0];
       if (!t) break;
       seen.add(t.id);targets.push(t);at={x:t.x,y:t.y};
     }
@@ -126,7 +126,7 @@ const methods={
   // 처형인의 눈: marks the weakest normal and elite enemies near an execution.
   batch33Mark(e,credit,now){
     const v=V.executionerEye;
-    this.enemies.filter(o=>o!==e&&foe(o)&&o.tier!=='boss'&&o.hp<=o.hpmax*v.markHpBelow&&near(o,e)<v.range+o.r)
+    this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&foe(o)&&o.tier!=='boss'&&o.hp<=o.hpmax*v.markHpBelow&&near(o,e)<v.range+o.r)
       .sort((a,b)=>near(a,e)-near(b,e)).slice(0,v.targets)
       .forEach(o=>{o.execMarkUntil=now+v.durationMs;o.execMarkBy=credit;});
   },
@@ -156,7 +156,7 @@ const methods={
     state.stormHits+=count;
     if (state.stormHits<v.hits) return;
     state.stormHits-=v.hits;
-    const targets=this.enemies.filter(e=>e.hp>0&&near(e,at)<v.radius)
+    const targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,at)<v.radius)
       .sort((a,b)=>near(a,at)-near(b,at)).slice(0,v.targets);
     for (const e of targets) {
       const hit=this.damageEnemy(e,Math.round(base*v.power),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);

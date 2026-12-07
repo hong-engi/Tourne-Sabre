@@ -14,7 +14,7 @@ const methods={
     const own=mod.own;
     if (own.hpSwap) timed('hpSwap',V.hpSwap.intervalMs,()=>{
       const v=V.hpSwap,mine=p.hp/H(p);
-      const t=this.enemies.filter(e=>normal(e)&&near(e,p)<v.range+e.r&&e.hp/e.hpmax>mine).sort((a,b)=>b.hp-a.hp)[0];
+      const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&normal(e)&&near(e,p)<v.range+e.r&&e.hp/e.hpmax>mine).sort((a,b)=>b.hp-a.hp)[0];
       if (!t) {sk.icd.hpSwap=now+2000;return;}
       const theirs=t.hp/t.hpmax;
       t.hp=Math.max(1,Math.round(t.hpmax*mine));
@@ -41,7 +41,7 @@ const methods={
       this.boom(id,'elementalist',at,v.radius,v.power,now,extra);
       if (k===2) {
         const base=this.skillBase(p,mod,sk,now);
-        this.enemies.filter(e=>e.hp>0&&near(e,p)<v.radius+e.r+v.chainRange).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.chain)
+        this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<v.radius+e.r+v.chainRange).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.chain)
           .forEach(e=>this.damageEnemy(e,Math.max(1,Math.round(base*v.power*.5)),id,{flags:{lightning:true,aug:'elementalist',fromX:p.x,fromY:p.y}},now));
       }
     });
@@ -251,7 +251,7 @@ const methods={
     if (!pool.length) return;
     const picks=[];
     while (picks.length<V.mysteryBoxAddict.count&&pool.length) picks.push(pool.splice(Math.floor(this.random()*pool.length),1)[0]);
-    const t=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<700).sort((a,b)=>near(a,p)-near(b,p))[0],d=t?near(t,p)||1:1;
+    const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<700).sort((a,b)=>near(a,p)-near(b,p))[0],d=t?near(t,p)||1:1;
     const dx=t?(t.x-p.x)/d:0,dy=t?(t.y-p.y)/d:-1,clientPicks=[];
     for (const spell of picks) {
       if (['heal','ignite','exhaust','smite'].includes(spell.id)) {

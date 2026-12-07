@@ -58,7 +58,7 @@ const methods={
       const pool=Array.from({length:total},(_,i)=>i);
       for (let p=0;p<picks&&pool.length;p++) specialSet.add(pool.splice(Math.floor(this.random()*pool.length),1)[0]);
     }
-    const t=this.enemies.filter(e=>foe(e)&&near(e,pos)<700+(e.r||0)).sort(own.needleFocus?strongestCmp(pos):(a,b)=>near(a,pos)-near(b,pos))[0];
+    const t=this.enemies.filter(e=>!(e.spawnUntil>ctx.now)&&!(e.invulnUntil>ctx.now)&&foe(e)&&near(e,pos)<700+(e.r||0)).sort(own.needleFocus?strongestCmp(pos):(a,b)=>near(a,pos)-near(b,pos))[0];
     const center=t?{x:t.x,y:t.y}:{x:pos.x+ctx.dx*300,y:pos.y+ctx.dy*300};
     const cap={counts:new Map(),max:v.maxHitsPerEnemy};
     for (let i=0;i<total;i++) {
@@ -132,7 +132,7 @@ const methods={
     (sk.later||(sk.later=[])).push({at:now+v.delayMs,run:t=>{
       const p=this.playerInfo.get(credit);
       if (!p||!(p.hp>0)) return;
-      const target=this.enemies.filter(foe).sort((a,b)=>near(a,p)-near(b,p))[0];
+      const target=this.enemies.filter(e=>foe(e)&&!(e.spawnUntil>now)&&!(e.invulnUntil>now)).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (!target) return;
       this.boom(credit,'iaido',{x:p.x,y:p.y},cut.r||0,cut.power*v.powerScale,t,{look:'iaido',shape:cut.shape||'line',len:cut.len,w:cut.w,angle:Math.atan2(target.y-p.y,target.x-p.x),tag:'iaidoChain',warn:true,until:t+300});
     }});
@@ -140,7 +140,7 @@ const methods={
   batch25Periodic(p,id,sk,mod,now,{ctxFor}){
     if (!mod.own.endlessRain) return;
     const v=V.endlessRain;
-    const t=this.enemies.filter(e=>foe(e)&&near(e,p)<v.range+(e.r||0)).sort(mod.own.needleFocus?strongestCmp(p):(a,b)=>near(a,p)-near(b,p))[0];
+    const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)&&near(e,p)<v.range+(e.r||0)).sort(mod.own.needleFocus?strongestCmp(p):(a,b)=>near(a,p)-near(b,p))[0];
     if (!t||now<(sk.icd.endlessRain||0)) return;
     sk.icd.endlessRain=now+v.intervalMs;
     sk.flags.rainSlow=v.intervalMs*2;
@@ -172,7 +172,7 @@ const methods={
     if (z.tag!=='saw'||z.mirrored||z.source||!owner) return false;
     const v=V.sawBounce,n=z.bounced||0;
     if (n>=v.bounces||!modifiers(owner.augments).own.sawBounce) return false;
-    const next=this.enemies.filter(o=>o!==e&&foe(o)&&near(o,z)<v.range+(o.r||0)).sort((a,b)=>near(a,z)-near(b,z))[0];
+    const next=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&foe(o)&&near(o,z)<v.range+(o.r||0)).sort((a,b)=>near(a,z)-near(b,z))[0];
     if (!next) return false;
     this.damageEnemy(e,Math.max(1,Math.round(z.base*v.power)),z.owner,{flags:{skill:'sawThrow',aug:'sawBounce',fromX:z.x,fromY:z.y}},now);
     const d=near(next,z)||1;

@@ -38235,10 +38235,10 @@
         "role": "style"
       }
     ],
-    "reference_context": "주검이 공격 준비 중인 적에게 실제로 적중했을 때 그 적 위치에서 반격이 터집니다. 반경 공격 없이 해당 적에게 공격력 250% 피해를 줍니다.",
+    "reference_context": "검이 공격 준비 중인 적에게 실제로 적중했을 때 그 적 위치에서 반격이 터집니다. 반경 공격 없이 해당 적에게 공격력 250% 피해를 줍니다.",
     "reason": "현재 플레이에 연결된 게임 소재로 범위와 접촉 시점을 표시합니다.",
     "frames_description": [
-      "주검 접촉 순간 반격 스파크가 시작해 사라짐"
+      "검 접촉 순간 반격 스파크가 시작해 사라짐"
     ],
     "runtime": {
       "asset": "frontend/src/assets/pixel/effects/119-deflect-impact-animation.png",
@@ -38673,7 +38673,7 @@
   },
   {
     "id": "462-spiral-drill",
-    "name": "나선 드릴 · 주검 회전띠",
+    "name": "나선 드릴 · 검 회전띠",
     "asset_type": "effect",
     "priority": "A",
     "frame_size": [
@@ -38718,13 +38718,13 @@
         "role": "style"
       }
     ],
-    "reference_context": "정면 고정 상태의 실제 주검 칼날에만 얹는 연속 그림입니다. 앞 검끝, 중심과 검 폭은 기존 사브르 공격 판정에 맞춥니다. 300ms 이상 직진하면 드릴이 작동하고 적마다 150ms마다 다시 맞을 수 있습니다.",
+    "reference_context": "정면 고정 상태의 실제 칼날에만 얹는 연속 그림입니다. 앞 검끝, 중심과 검 폭은 기존 사브르 공격 판정에 맞춥니다. 300ms 이상 직진하면 드릴이 작동하고 적마다 150ms마다 다시 맞을 수 있습니다.",
     "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
     "frames_description": [
-      "주검 한 면에 빛나는 나선 한 줄",
+      "검 한 면에 빛나는 나선 한 줄",
       "같은 칼날 안에서 반 바퀴에 가까워지는 나선",
       "반대 명암이 보이는 나선",
-      "주검 안에서 첫 그림으로 이어지는 나선"
+      "검 안에서 첫 그림으로 이어지는 나선"
     ],
     "prompt": "prompts/462-spiral-drill.txt",
     "reference": "references/462-spiral-drill.png",
@@ -38750,7 +38750,7 @@
     "runtime": {
       "asset": "frontend/src/assets/pixel/effects/462-spiral-drill.png",
       "key": "art462",
-      "trigger": "drill 활성 주검",
+      "trigger": "drill 활성 검",
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
     }
@@ -38970,7 +38970,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "주검이 설치된 종에 닿는 순간 종 중심의 기본 반경 260 전체에 기절을 적용합니다. 소환 크기에 따라 커집니다. 종을 친 기사만 2초 동안 무적을 받습니다.",
+    "reference_context": "검이 설치된 종에 닿는 순간 종 중심의 기본 반경 260 전체에 기절을 적용합니다. 소환 크기에 따라 커집니다. 종을 친 기사만 2초 동안 무적을 받습니다.",
     "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
     "frames_description": [
       "종과 검이 닿는 순간 전 범위가 드러나는 낮은 충격 자국",
@@ -40467,7 +40467,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "현재 주검의 실제 칼끝이 중심입니다. 반경 85 전체가 한 번에 맞고 출혈을 겁니다. 위에서 내려오는 발은 쓰지 않고 첫 프레임부터 원판의 가장자리에 할퀸 부분이 보입니다.",
+    "reference_context": "현재 검의 실제 칼끝이 중심입니다. 반경 85 전체가 한 번에 맞고 출혈을 겁니다. 위에서 내려오는 발은 쓰지 않고 첫 프레임부터 원판의 가장자리에 할퀸 부분이 보입니다.",
     "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
     "frames_description": [
       "코드 발동과 같은 최초 프레임",
@@ -42664,7 +42664,7 @@
   },
   {
     "id": "510-one-strike-kill-hit",
-    "name": "일격 필살 · 주검 접촉의 순간",
+    "name": "일격 필살 · 검 접촉의 순간",
     "asset_type": "effect",
     "priority": "A",
     "frame_size": [
@@ -42708,7 +42708,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "10초에 한 번 실제 주검에 닿은 대상 하나만 맞습니다. 일반 적에는 처형 피해, 보스·정예에는 공격력 250% 추가 피해가 들어갑니다. 적의 몸에만 빛이 맞고 추가 범위나 투사체는 없습니다.",
+    "reference_context": "10초에 한 번 실제 검에 닿은 대상 하나만 맞습니다. 일반 적에는 처형 피해, 보스·정예에는 공격력 250% 추가 피해가 들어갑니다. 적의 몸에만 빛이 맞고 추가 범위나 투사체는 없습니다.",
     "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
     "frames_description": [
       "코드 발동과 같은 최초 프레임",
@@ -42796,7 +42796,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "길이와 관계없이 주검 안쪽 절반이 적의 몸에 닿는 순간, 그 몸에만 두 번째 검 피해 110%가 들어갑니다. 같은 적은 기사마다 1.2초에 한 번 발동합니다. 일반 적과 움직일 수 있는 보스는 체중에 따라 칼끝 방향으로 밀립니다. 고정된 보스에는 접촉 섬광만 표시합니다. 충돌 순간의 섬광을 그리고, 밀리는 경로를 공격 범위처럼 그리지 않습니다.",
+    "reference_context": "길이와 관계없이 검 안쪽 절반이 적의 몸에 닿는 순간, 그 몸에만 두 번째 검 피해 110%가 들어갑니다. 같은 적은 기사마다 1.2초에 한 번 발동합니다. 일반 적과 움직일 수 있는 보스는 체중에 따라 칼끝 방향으로 밀립니다. 고정된 보스에는 접촉 섬광만 표시합니다. 충돌 순간의 섬광을 그리고, 밀리는 경로를 공격 범위처럼 그리지 않습니다.",
     "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
     "frames_description": [
       "코드 발동과 같은 최초 프레임",
@@ -47456,7 +47456,7 @@
     ],
     "prompt": "prompts/647-reignite-target-fire.txt",
     "reference": "references/647-reignite-target-fire.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -47509,7 +47509,7 @@
     ],
     "prompt": "prompts/648-emerald-shard-pickup.txt",
     "reference": "references/648-emerald-shard-pickup.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -47556,7 +47556,7 @@
     ],
     "prompt": "prompts/649-meta-tree-node-frames.txt",
     "reference": "references/649-meta-tree-node-frames.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -47616,12 +47616,12 @@
     ],
     "prompt": "prompts/650-meta-tree-branch-emblems.txt",
     "reference": "references/650-meta-tree-branch-emblems.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
     "id": "651-ice-break-contact",
-    "name": "빙판 깨기 · 주검이 닿는 얼음 표면",
+    "name": "빙판 깨기 · 검이 닿는 얼음 표면",
     "asset_type": "effect",
     "priority": "A",
     "frame_size": [
@@ -47665,7 +47665,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "내려찍기 동결 파동으로 실제 얼어붙은 적의 몸에 주검이 처음 닿는 순간 공격력 60%가 추가됩니다. 그림은 맞은 몸 안의 얼음을 조각내며 별도 범위가 없습니다.",
+    "reference_context": "내려찍기 동결 파동으로 실제 얼어붙은 적의 몸에 검이 처음 닿는 순간 공격력 60%가 추가됩니다. 그림은 맞은 몸 안의 얼음을 조각내며 별도 범위가 없습니다.",
     "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
     "frames_description": [
       "코드 발동과 같은 최초 프레임",
@@ -47675,7 +47675,7 @@
     ],
     "prompt": "prompts/651-ice-break-contact.txt",
     "reference": "references/651-ice-break-contact.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -47734,7 +47734,7 @@
     ],
     "prompt": "prompts/652-wall-impact-enemy-collision.txt",
     "reference": "references/652-wall-impact-enemy-collision.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -47793,7 +47793,7 @@
     ],
     "prompt": "prompts/653-ghost-slam-arrival.txt",
     "reference": "references/653-ghost-slam-arrival.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -47852,7 +47852,7 @@
     ],
     "prompt": "prompts/654-ignite-burst-on-body.txt",
     "reference": "references/654-ignite-burst-on-body.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -47911,7 +47911,7 @@
     ],
     "prompt": "prompts/655-frost-sword-wall-contact.txt",
     "reference": "references/655-frost-sword-wall-contact.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {

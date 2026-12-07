@@ -120,7 +120,7 @@ const methods={
     const fx=spec.fx;
     if (!own.thousandScars) return scar(fx);
     const v=V.thousandScars,pos=ctx.pos;
-    const targets=this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-pos.x,e.y-pos.y)<v.range+(e.r||0))
+    const targets=this.enemies.filter(e=>!(e.spawnUntil>ctx.now)&&!(e.invulnUntil>ctx.now)&&e.hp>0&&!e.part&&Math.hypot(e.x-pos.x,e.y-pos.y)<v.range+(e.r||0))
       .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y)).slice(0,v.targets);
     if (!targets.length) return scar(fx);
     ctx._crossCenters=targets.map(t=>({x:t.x,y:t.y}));

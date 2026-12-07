@@ -162,7 +162,7 @@ const methods={
       if (!z.chase||now>=z.until) continue;
       let t=this.byId(z.chase);
       if (!t) {
-        t=this.enemies.filter(alive).sort((a,b)=>near(a,z)-near(b,z))[0];
+        t=this.enemies.filter(e=>alive(e)&&!(e.spawnUntil>now)&&!(e.invulnUntil>now)).sort((a,b)=>near(a,z)-near(b,z))[0];
         z.chase=t&&near(t,z)<900?t.id:null;
         if (!z.chase) continue;
       }
@@ -223,7 +223,7 @@ const methods={
     if (own.hornetNest&&this.icd(sk,'hornetNest',V.hornetNest.intervalMs,now)) {
       const v=V.hornetNest,last=this.lastAttacker&&this.lastAttacker.get(id);
       const hitter=last&&now-last.at<=1000?this.enemies.find(e=>e.id===last.id&&alive(e)):null;
-      const t=hitter||this.enemies.filter(e=>alive(e)&&near(e,p)<900).sort((a,b)=>near(a,p)-near(b,p))[0];
+      const t=hitter||this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&alive(e)&&near(e,p)<900).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (t) zone(this,id,'hornetNest',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'hornetNest',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,chase:t.id,tag:'bees'});
     }
     return false;

@@ -219,7 +219,7 @@ const methods={
       const cut=spec.fx.find(f=>f.t==='hit');
       if (cut) {
         const range=cut.shape==='circle'?(cut.r||260):(cut.len||380),lockMs=cut.delay||600;
-        const lock=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,ctx.pos)<=range+(e.r||0))
+        const lock=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,ctx.pos)<=range+(e.r||0))
           .sort((a,b)=>(b.hp||0)-(a.hp||0)||(b.hpmax||0)-(a.hpmax||0)||near(a,ctx.pos)-near(b,ctx.pos))[0];
         if (lock) {
           lock.rootUntil=Math.max(lock.rootUntil||0,now+lockMs);
@@ -315,14 +315,14 @@ const methods={
     if (f.at==='origin') {x=origin.x;y=origin.y;}
     if (f.at==='point') {x+=dx*(f.off||0);y+=dy*(f.off||0);}
     if (f.at==='nearest') {
-      const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-pos.x,e.y-pos.y)<(f.range||300)+e.r)
+      const t=this.enemies.filter(e=>!(e.spawnUntil>ctx.now)&&!(e.invulnUntil>ctx.now)&&e.hp>0&&Math.hypot(e.x-pos.x,e.y-pos.y)<(f.range||300)+e.r)
         .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y))[0];
       if (!t) return null;
       return {x:t.x,y:t.y,target:t};
     }
     if (f.at==='nearestPoint') {
       if (!ctx._nearestPoint) {
-        const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-pos.x,e.y-pos.y)<(f.range||460)+e.r)
+        const t=this.enemies.filter(e=>!(e.spawnUntil>ctx.now)&&!(e.invulnUntil>ctx.now)&&e.hp>0&&Math.hypot(e.x-pos.x,e.y-pos.y)<(f.range||460)+e.r)
           .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y))[0];
         ctx._nearestPoint=t?{x:t.x,y:t.y}:{x:pos.x+dx*(f.off||160),y:pos.y+dy*(f.off||160)};
       }
@@ -548,7 +548,7 @@ const methods={
     if (own.decoyEchoPuppet&&this.decoys.some(d=>d.owner===ctx.id&&d.until>now&&d.hp>0)&&this.icd(sk,'decoyEchoPuppet',V.decoyEchoPuppet.icdMs,now)) {
       const v=V.decoyEchoPuppet;
       for (const d of this.decoys) if (d.owner===ctx.id&&d.until>now&&d.hp>0) {
-        const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-d.x,e.y-d.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
+        const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-d.x,e.y-d.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
         if (t) this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill:'decoy',look:'thrust',tag:'decoyEcho',shape:'line',x:d.x,y:d.y,angle:Math.atan2(t.y-d.y,t.x-d.x),len:v.len,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:v.power,base:ctx.base,hitIds:new Set(),aug:true});
       }
     }
@@ -602,7 +602,7 @@ const methods={
       }
     }
     if (skill==='twinBlade'&&own.comboTwinCross) {
-      const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-ctx.pos.x,e.y-ctx.pos.y)<=V.comboTwinCross.range+e.r).sort((a,b)=>Math.hypot(a.x-ctx.pos.x,a.y-ctx.pos.y)-Math.hypot(b.x-ctx.pos.x,b.y-ctx.pos.y))[0];
+      const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-ctx.pos.x,e.y-ctx.pos.y)<=V.comboTwinCross.range+e.r).sort((a,b)=>Math.hypot(a.x-ctx.pos.x,a.y-ctx.pos.y)-Math.hypot(b.x-ctx.pos.x,b.y-ctx.pos.y))[0];
       if (t) this.spawnMiniCross(ctx.id,t.x,t.y,ctx.base,V.comboTwinCross.powerScale,now,'twinCross');
     }
     if (skill==='reverse'&&own.comboReverseNeedle) {
@@ -1012,7 +1012,7 @@ const methods={
   periodicAugments(p,id,sk,mod,now){
     const own=mod.own,every=ms=>this.noCooldown?Math.min(ms,4000):ms;
     const ctxFor=(at)=>({player:p,id,state:this.combatState(id,p.lv||1),sk,mod,now,dx:0,dy:-1,pos:at||{x:p.x,y:p.y},origin:{x:p.x,y:p.y},base:this.skillBase(p,mod,sk,now)});
-    const nearest=range=>this.enemies.filter(e=>e.hp>0&&near(e,p)<range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
+    const nearest=range=>this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
     // Targeted ones wait for an enemy in range instead of firing into nothing.
     const aimed=(key,ms,range,fn)=>{
       if (!own[key]||now<(sk.icd[key]||0)) return;
@@ -1031,7 +1031,7 @@ const methods={
       this.addZone(ctx,'frostMail',{...V.frostMail.zone,look:'frostMail'});
     }
     if(own.bloodSeal&&now>=(sk.icd.bloodSeal||0)){
-      const targets=this.enemies.filter(e=>e.hp>0&&near(e,p)<V.bloodSeal.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.bloodSeal.targets);
+      const targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<V.bloodSeal.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.bloodSeal.targets);
       if(targets.length){
         sk.icd.bloodSeal=now+every(V.bloodSeal.intervalMs);
         const base=this.skillBase(p,mod,sk,now);
@@ -1083,7 +1083,7 @@ const methods={
     }
     timed('bladeRing',V.bladeRing.intervalMs,ctx=>this.addZone(ctx,'bladeRing',{...V.bladeRing.zone,look:'bladeRing'}));
     if (own.preyMark&&now>=(sk.icd.preyMark||0)) {
-      const t=this.enemies.filter(e=>e.hp>0&&!e.part&&e.preyBy!==id&&near(e,p)<V.preyMark.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
+      const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&e.preyBy!==id&&near(e,p)<V.preyMark.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (t) {
         sk.icd.preyMark=now+every(V.preyMark.intervalMs);
         for (const e of this.enemies) if (e.preyBy===id) e.preyBy=null;
@@ -1120,7 +1120,7 @@ const methods={
       for (const e of this.enemies) {
         if (!(e.hp>0)||e.igniteBy!==id||!(e.burnUntil>now)||now<e.igniteSpreadAt) continue;
         e.igniteSpreadAt=now+v.intervalMs;
-        const t=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!(o.burnUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e))[0];
+        const t=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&o.hp>0&&!o.part&&!(o.burnUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e))[0];
         if (t) {
           base??=this.skillBase(p,mod,sk,now);
           this.burn(t,id,Math.max(1,Math.round(base*v.power)),now,v.durationMs,false,0,true);
@@ -1339,7 +1339,7 @@ const methods={
       if (sk.shieldSrc==='veil'&&own.veilShatterStun) this.fireVeilShatter(p,id,sk,mod,now,true);
       if (sk.shieldSrc==='veil'&&own.veilCounterDischarge) this.fireVeilDischarge(p,id,sk,mod,now);
       if (sk.shieldSrc==='veil'&&own.xW03) {
-        const v=V.xW03,targets=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.length+(e.r||20))
+        const v=V.xW03,targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<v.length+(e.r||20))
           .sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets);
         for (let i=0;i<v.targets;i++) {
           const t=targets[i],angle=t?Math.atan2(t.y-p.y,t.x-p.x):i*Math.PI*2/v.targets;
@@ -1349,7 +1349,7 @@ const methods={
             push:v.push,base,once:true,hitIds:new Set(),aug:true});
         }
       }
-      if (sk.shieldSrc==='barrier'&&own.xF02) this.enemies.filter(e=>e.hp>0&&near(e,p)<V.xF02.radius).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xF02.targets).forEach(e=>this.damageEnemy(e,Math.round(base*V.xF02.power),id,{flags:{aug:'barrierShard'}},now));
+      if (sk.shieldSrc==='barrier'&&own.xF02) this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<V.xF02.radius).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xF02.targets).forEach(e=>this.damageEnemy(e,Math.round(base*V.xF02.power),id,{flags:{aug:'barrierShard'}},now));
       sk.shieldSrc=null;
     }
     p.shieldBreakAt=now;
@@ -1402,7 +1402,7 @@ const methods={
     const pr=player.r||25,orbit=pr+(player.sw_r||0),outer=orbit+(player.sw_h||0)/2,a=Number.isFinite(player.sw_angle)?player.sw_angle:0;
     const tx=player.x-Math.sin(a)*orbit,ty=player.y-Math.cos(a)*orbit;
     for (const e of this.enemies) {
-      if (!(e.hp>0)||e.spawnUntil>now||e.fixed||e.type==='segment'||near(e,player)>outer+(e.r||0)) continue;
+      if (!(e.hp>0)||e.spawnReadyAt>now||e.fixed||e.type==='segment'||near(e,player)>outer+(e.r||0)) continue;
       const gap=Math.hypot(tx-e.x,ty-e.y),step=Math.min(gap,v.pullSpeed*dom*dt*(e.tier==='boss'?.35:1));
       if (gap>1&&step>0) {e.x+=(tx-e.x)/gap*step;e.y+=(ty-e.y)/gap*step;}
       e.vacuumBy=id;e.vacuumUntil=now+300;this.markDom(e,id,e.vacuumUntil);
@@ -1847,7 +1847,7 @@ const methods={
       const emerging=w.emergeMs>0&&now-(w.born??now)<w.emergeMs;
       const h={kind:'line',x:w.x,y:w.y,angle:w.angle,length:w.len,width:w.w};
       for (const e of this.enemies) {
-        if (!(e.hp>0)||e.spawnUntil>now||!hazardTouches(h,e.x,e.y,e.r,0)) continue;
+        if (!(e.hp>0)||e.spawnReadyAt>now||!hazardTouches(h,e.x,e.y,e.r,0)) continue;
         const side=emerging?1:(Math.sign((e.x-w.cx)*w.nx+(e.y-w.cy)*w.ny)||1);
         if (e.bang&&!e.bang.hit&&e.bang.by&&Math.hypot(e.pushVx||0,e.pushVy||0)>=V.wallBang.minSpeed) {
           const pusher=this.playerInfo.get(e.bang.by),pm=pusher&&modifiers(pusher.augments);
@@ -2054,7 +2054,7 @@ const methods={
       if (mod.own.devourerStar&&this.icd(sk,'star',V.devourerStar.intervalMs,now)) {
         const base=this.skillBase(p,mod,sk,now);
         const dm=this.demoMods(id),dScale=dm?dm.dScale:1,reach=V.devourerStar.range*(dm?dm.rScale:1);
-        const hit=this.enemies.filter(e=>e.hp>0&&near(e,p)<reach+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.devourerStar.targets);
+        const hit=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<reach+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.devourerStar.targets);
         if(hit.length)this.reward(id).hits.push({id:`star-${++this.sequence}`,x:p.x,y:p.y,damage:0,burst:'devourerStar',r:reach});
         if (dm&&hit.length&&dm.tier>=6) this.onDemoExplosion(id,p,mod,dm.sk,{x:p.x,y:p.y},Math.round(reach),V.devourerStar.power*dScale,now,null);
         hit.forEach(e=>{
@@ -2240,7 +2240,7 @@ const methods={
         if (mod&&mod.own.rescar&&z.skill==='crossScar'&&(!z.tag||z.tag==='star')&&!z.copy&&preHp>0&&!(e.hp>0)) this.rescarCut(z,e,now);
         if (dealtAmt>0&&e.hp>0&&mod?.own.needleThunderArc&&z.skill==='needleRain'&&!z.copy) {
         e.needleVulnUntil=Math.max(e.needleVulnUntil||0,now+V.needleThunderArc.vulnMs);
-        const v=V.needleThunderArc,arcs=this.enemies.filter(o=>o!==e&&o.hp>0&&(o.needleArcIcd||0)<=now&&Math.hypot(o.x-e.x,o.y-e.y)<=v.chainRange+o.r).slice(0,v.chainTargets);
+        const v=V.needleThunderArc,arcs=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&o.hp>0&&(o.needleArcIcd||0)<=now&&Math.hypot(o.x-e.x,o.y-e.y)<=v.chainRange+o.r).slice(0,v.chainTargets);
         for (const o of arcs) {o.needleArcIcd=now+v.chainIcdMs;this.damageEnemy(o,Math.max(1,Math.round(z.base*v.chainPower)),z.owner,{flags:{lightning:true,aug:'needleThunderArc',fromX:e.x,fromY:e.y}},now);}
       }
       if (dealtAmt>0&&e.hp>0&&mod?.own.xQ07&&z.skill==='needleRain'&&!z.rain) {
@@ -2356,7 +2356,7 @@ const methods={
     }
     if (z.skill==='crossScar'&&!z.tag&&!z.aug&&!z.dominoFired&&mod&&mod.own.crossDominoCut&&list.length&&list.some(e=>e.tier==='boss'||e.tier==='elite'||Math.hypot(e.x-z.x,e.y-z.y)<120)) {
       z.dominoFired=true;
-      const src=list[0],others=this.enemies.filter(o=>o!==src&&o.hp>0&&Math.hypot(o.x-src.x,o.y-src.y)<=V.crossDominoCut.range+o.r).slice(0,V.crossDominoCut.maxTargets);
+      const src=list[0],others=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==src&&o.hp>0&&Math.hypot(o.x-src.x,o.y-src.y)<=V.crossDominoCut.range+o.r).slice(0,V.crossDominoCut.maxTargets);
       if (others.length) for (const o of others) this.spawnMiniCross(z.owner,o.x,o.y,z.base,V.crossDominoCut.powerScale,now,'crossDomino');
       else this.damageEnemy(src,Math.max(1,Math.round(z.base*V.crossDominoCut.soloBonusPower)),z.owner,{flags:{aug:'crossDominoCut'}},now);
     }
@@ -2403,7 +2403,7 @@ const methods={
       z.millHits=(z.millHits||0)+list.length;
       while (z.millHits>=V.sawMillCore.hitsPerVolley&&(z.millFired||0)<V.sawMillCore.maxMiniPerCast) {
         z.millHits-=V.sawMillCore.hitsPerVolley;z.millFired=(z.millFired||0)+V.sawMillCore.miniCount;
-        const t=this.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
+        const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0).sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
         if (t) {
           const ang=Math.atan2(t.y-z.y,t.x-z.x);
           for (const k of [-0.15,0.15]) this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'sawThrow',look:'thrust',tag:'miniSaw',shape:'line',x:z.x,y:z.y,angle:ang+k,len:V.sawMillCore.miniRange,w:36,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:V.sawMillCore.miniPower,base:z.base,hitIds:new Set(),aug:true});
@@ -2525,7 +2525,7 @@ const methods={
   decoyFor(e,now){
     if (e.part||e.tier==='part') return null;
     if (e.infightUntil>now&&!e.tier) {
-      const o=this.enemies.filter(x=>x!==e&&x.hp>0&&!x.part&&!x.parentId).sort((a,b)=>near(a,e)-near(b,e))[0];
+      const o=this.enemies.filter(x=>!(x.spawnUntil>now)&&!(x.invulnUntil>now)&&x!==e&&x.hp>0&&!x.part&&!x.parentId).sort((a,b)=>near(a,e)-near(b,e))[0];
       if (o) return {_id:`infight-${o.id}`,x:o.x,y:o.y,r:o.r||24,hp:o.hp,decoy:true};
     }
     let best=null,gap=Infinity;
@@ -2807,7 +2807,7 @@ const methods={
     if (own.emergencyBrake) this.batch31Brake(p,id,sk,now);
     if (own.shockAbsorb) sk.stored=Math.min(V.shockAbsorb.cap*base,(sk.stored||0)+amount*V.shockAbsorb.share);
     if (own.oathReflect&&now<sk.undyingUntil) {
-      const v=V.oathReflect,t=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
+      const v=V.oathReflect,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (t) this.damageEnemy(t,Math.max(1,Math.round(amount*v.share)),id,{flags:{aug:'oathReflect',fromX:p.x,fromY:p.y}},now);
     }
   },
@@ -3028,7 +3028,7 @@ const methods={
         this.giveShield({sk,player,now},rk.shield*H(player),rk.durationMs);
         sk.flags.rainbowSpeed=rk.durationMs;
       } else if (pick===3) {
-        this.enemies.filter(o=>o.hp>0&&near(o,player)<rk.boltRange+o.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,rk.boltCount)
+        this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o.hp>0&&near(o,player)<rk.boltRange+o.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,rk.boltCount)
           .forEach(o=>this.damageEnemy(o,Math.round(ctx.base*rk.boltPower),id,{flags:{lightning:true,aug:'rainbowKing',fromX:player.x,fromY:player.y}},now));
       } else if (pick===4) {
         this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeRain',look:'bladeRain',tag:'rain',shape:'circle',x:player.x,y:player.y,r:rk.rainRadius,born:now,armAt:now,nextAt:now,every:rk.rainIntervalMs,ticksLeft:rk.rainTicks,until:now+rk.durationMs,power:rk.rainPower,base:ctx.base,status:{slow:[rk.rainSlow,rk.rainSlowMs]},hitIds:new Set(),aug:true,follow:true});
@@ -3128,7 +3128,7 @@ const methods={
     if (own.bloodFuelPerpetualEngine) {
       if (now>=(sk.bloodFuelUntil||0)&&sk.dealt>0) heal+=Math.round(sk.dealt*V.bloodFuelPerpetualEngine.passiveLifesteal*mod.healScale);
       if (now<(sk.bloodFuelUntil||0)&&this.icd(sk,'perpetualLance',V.bloodFuelPerpetualEngine.everyMs,now)) {
-        const v=V.bloodFuelPerpetualEngine,t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.lanceRange+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
+        const v=V.bloodFuelPerpetualEngine,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.lanceRange+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
         if (t) {const ang=Math.atan2(t.y-player.y,t.x-player.x),shared=new Set();for (const k of [-0.15,0,0.15]) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bloodFuel',look:'thrust',tag:'bloodLance',shape:'line',x:player.x,y:player.y,angle:ang+k,len:v.lanceRange,w:v.lanceWidth,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:v.lancePower,base:this.skillBase(player,mod,sk,now),hitIds:shared,aug:true});}
       }
     }
@@ -3163,12 +3163,12 @@ const methods={
       sk.supernovaHeat-=V.igniteSupernova.threshold;
       const v=V.igniteSupernova,shared=new Set(),base=this.skillBase(player,mod,sk,now);
       this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'ignite',look:'ringBurst',tag:'supernova',shape:'circle',x:player.x,y:player.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:v.power,base,status:{stun:v.stunMs},hitIds:shared,fire:true,aug:true});
-      const hotEnemy=this.enemies.filter(e=>e.hp>0&&e.burnUntil>now).sort((a,b)=>b.hp-a.hp)[0];
+      const hotEnemy=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&e.burnUntil>now).sort((a,b)=>b.hp-a.hp)[0];
       if (hotEnemy) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'ignite',look:'ringBurst',tag:'supernova',shape:'circle',x:hotEnemy.x,y:hotEnemy.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:v.power,base,status:{stun:v.stunMs},hitIds:shared,fire:true,aug:true});
     }
     if (own.ghostPhantomLord) {
       if (now<(sk.ghostUntil||0)&&this.icd(sk,'phantomLordBlades',V.ghostPhantomLord.everyMs,now)) {
-        const v=V.ghostPhantomLord,targets=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.targets);
+        const v=V.ghostPhantomLord,targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.targets);
         const dmg=Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power));
         for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'ghostPhantomLord'}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
       }
@@ -3184,7 +3184,7 @@ const methods={
       this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',look:'ringBurst',tag:'veilOrbit',shape:'circle',x:player.x,y:player.y,r:175,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+180,power:V.veilOrbitBlades.power,base:this.skillBase(player,mod,sk,now),hitIds:new Set(),aug:true});
     }
     if (own.veilBladeBarrage&&now<(sk.veilUntil||0)&&this.icd(sk,'veilBladeBarrage',V.veilBladeBarrage.everyMs,now)) {
-      const v=V.veilBladeBarrage,t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=500+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
+      const v=V.veilBladeBarrage,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=500+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
       if (t) {
         const ang=Math.atan2(t.y-player.y,t.x-player.x),shared=new Set();
         for (const k of [-0.5,0.5]) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',look:'thrust',tag:'veilBarrage',shape:'line',x:player.x,y:player.y,angle:ang+k*v.spreadDeg*Math.PI/180,len:v.len,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:v.power,base:this.skillBase(player,mod,sk,now),hitIds:shared,aug:true});
@@ -3202,7 +3202,7 @@ const methods={
     if (own.decoyVortexDoll||own.decoyBulletSponge||own.decoyMarchingGolem) {
       for (const d of this.decoys) if (d.owner===id&&d.until>now&&d.hp>0) {
         if (own.decoyMarchingGolem) {
-          const v=V.decoyMarchingGolem,t=this.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
+          const v=V.decoyMarchingGolem,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
           if (t) {const dist=Math.hypot(t.x-d.x,t.y-d.y)||1;if (dist>40) {d.x+=(t.x-d.x)/dist*12;d.y+=(t.y-d.y)/dist*12;}}
           if (!d.golemAt||now>=d.golemAt) {
             d.golemAt=now+v.everyMs;
@@ -3225,7 +3225,7 @@ const methods={
           }
           if ((!d.spongeAt||now>=d.spongeAt)&&(d.spongeCharges||0)>0) {
             d.spongeAt=now+v.everyMs;
-            const t=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-d.x,e.y-d.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
+            const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-d.x,e.y-d.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
             if (t) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'decoy',look:'thrust',tag:'decoyBeam',shape:'line',x:d.x,y:d.y,angle:Math.atan2(t.y-d.y,t.x-d.x),len:v.range,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:d.spongeCharges*v.powerPerCharge,base:this.skillBase(player,mod,sk,now),hitIds:new Set(),aug:true});
             d.spongeCharges=0;
           }
@@ -3245,7 +3245,7 @@ const methods={
         }
       }
       if (sk.hot.skill==='heal'&&own.healBeamSmite) {
-        const v=V.healBeamSmite,targets=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.targets);
+        const v=V.healBeamSmite,targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.targets);
         const dmg=Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power));
         for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'healBeamSmite'}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
       }
@@ -3353,7 +3353,7 @@ const methods={
     const state=(own.battleHunger||own.endlessCombo||own.sustainedFire||own.grudge||own.bloodStorm)&&this.attackState.get(credit),sk=state&&this.sk(state);
     if (sk&&own.bloodStorm&&!dot&&e.bleedUntil>now&&flags.aug!=='bloodStorm'&&this.icd(sk,'bloodStorm',V.bloodStorm.intervalMs,now)) {
       const v=V.bloodStorm;
-      this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!(o.bleedUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e)).slice(0,v.targets).forEach(o=>{
+      this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&o.hp>0&&!o.part&&!(o.bleedUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e)).slice(0,v.targets).forEach(o=>{
         this.bleed(o,e.bleedBy,e.bleedDamage,now,Math.max(1000,e.bleedUntil-now),false,'bloodStorm');
       });
     }
@@ -3575,7 +3575,7 @@ const methods={
     if (own.allSwords) sk.flags.soul=Math.min(V.allSwords.max,(sk.flags.soul||0)+1);
     if (own.bossPunch&&!e.tier&&!e.part) sk.punch=Math.min(V.bossPunch.max,(sk.punch||0)+1);
     if (own.deathDomino&&flags.aug!=='deathDomino'&&!e.part&&this.icd(sk,'domino',V.deathDomino.intervalMs,now)) {
-      const t=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!o.tier&&!(o.invulnUntil>now)&&near(o,killer)<V.deathDomino.range+o.r).sort((a,b)=>a.hp-b.hp)[0];
+      const t=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&o.hp>0&&!o.part&&!o.tier&&near(o,killer)<V.deathDomino.range+o.r).sort((a,b)=>a.hp-b.hp)[0];
       if (t) this.damageEnemy(t,t.hp,credit,{critRolled:true,flags:{aug:'deathDomino',shock:true,fromX:e.x,fromY:e.y}},now);
     }
     if (own.allyConvert&&!e.tier&&!e.part&&this.random()<V.allyConvert.chance) this.soulDoll(e,credit,killer,mod,sk,now);
@@ -3594,7 +3594,7 @@ const methods={
         power:0,base:0,status:{slow:[v.slow,v.slowMs]},hitIds:new Set(),aug:true});
     }
     if (own.soulFlame&&flags.aug!=='soulFlame') {
-      const v=V.soulFlame,t=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!(o.invulnUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e))[0];
+      const v=V.soulFlame,t=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&o.hp>0&&!o.part&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e))[0];
       if (t) this.damageEnemy(t,Math.max(1,Math.round(this.skillBase(killer,mod,sk,now)*v.power*boost)),credit,{flags:{aug:'soulFlame',shard:true,fromX:e.x,fromY:e.y}},now);
     }
     if (own.killChain&&flags.aug!=='killChain') {
@@ -3872,14 +3872,14 @@ const methods={
       }
     });
     timed('heavenSmite',V.heavenSmite.intervalMs,ctx=>{
-      const v=V.heavenSmite,t=this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hpmax-a.hpmax)[0];
+      const v=V.heavenSmite,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>b.hpmax-a.hpmax)[0];
       if (!t) {sk.icd.heavenSmite=now+500;return;}
       const amount=t.tier==='boss'?Math.min(t.hpmax*v.hp,ctx.base*v.bossPower):t.hpmax*v.hp,at=ctxFor({x:t.x,y:t.y});
       this.addZone(at,'heavenSmite',{look:'heavenSmite',shape:'circle',at:'self',r:v.radius,delay:v.delayMs,last:460,power:amount/Math.max(1,ctx.base),warn:true,tag:'smite'},{target:t,aug:true});
     });
     timed('doomRoulette',V.doomRoulette.intervalMs,ctx=>{
       const v=V.doomRoulette;
-      this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets).forEach(e=>{
+      this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets).forEach(e=>{
         this.damageEnemy(e,Math.max(1,Math.round(ctx.base*(v.min+this.random()*(v.max-v.min)))),id,{flags:{aug:'doomRoulette',shock:true,fromX:p.x,fromY:p.y}},now);
       });
     });
@@ -3899,7 +3899,7 @@ const methods={
       if (od>leash) {
         const nx=(z.x-owner.x)/od,ny=(z.y-owner.y)/od;
         z.x=owner.x+nx*leash;z.y=owner.y+ny*leash;
-        const target=this.enemies.filter(o=>o.hp>0&&!o.part&&near(o,owner)<=leash+120).sort((a,c)=>near(a,z)-near(c,z))[0];
+        const target=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o.hp>0&&!o.part&&near(o,owner)<=leash+120).sort((a,c)=>near(a,z)-near(c,z))[0];
         if (target) {
           const td=near(target,z)||1;
           z.dirX=(target.x-z.x)/td;z.dirY=(target.y-z.y)/td;
@@ -3926,7 +3926,7 @@ const methods={
       const nearCenter=d<=Math.max(e.r||16,(z.r||0)*.45)||(z.x-e.x)*z.dirX+(z.y-e.y)*z.dirY>=0;
       if (!nearCenter) continue;
       b.hitAt.set(e.id,now+300);
-      const next=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&near(o,z)<650).sort((a,c)=>near(a,z)-near(c,z))[0];
+      const next=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==e&&o.hp>0&&!o.part&&near(o,z)<650).sort((a,c)=>near(a,z)-near(c,z))[0];
       if (next) {
         const nd=near(next,z)||1;
         z.dirX=(next.x-z.x)/nd;z.dirY=(next.y-z.y)/nd;
@@ -3961,7 +3961,7 @@ const methods={
     // Like a rolling snowball: enemies are swept up as the knight reaches them, in the steered direction.
     if (c.ids.length<v.maxCarry) for (const e of this.enemies) {
       if (c.ids.length>=v.maxCarry) break;
-      if (!(e.hp>0)||e.spawnUntil>now||e.part||e.tier||e.fixed||c.ids.includes(e.id)) continue;
+      if (!(e.hp>0)||e.spawnReadyAt>now||e.part||e.tier||e.fixed||c.ids.includes(e.id)) continue;
       const ox=e.x-p.x,oy=e.y-p.y;
       if (ox*c.dx+oy*c.dy>-(e.r||20)&&Math.hypot(ox,oy)<(p.r||25)+v.corridor+(e.r||20)) c.ids.push(e.id);
     }
@@ -3978,7 +3978,7 @@ const methods={
     const {player,id,now}=ctx,v=V.blinkPinball,blink=def('blink'),seen=new Set(),targets=[];
     let at={x:ctx.pos.x,y:ctx.pos.y};
     for (let i=0;i<v.bounces;i++) {
-      const t=this.enemies.filter(e=>e.hp>0&&!e.part&&!seen.has(e.id)&&!(e.invulnUntil>now)&&near(e,at)<v.range+e.r).sort((a,b)=>near(a,at)-near(b,at))[0];
+      const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&!seen.has(e.id)&&near(e,at)<v.range+e.r).sort((a,b)=>near(a,at)-near(b,at))[0];
       if (!t) break;
       seen.add(t.id);targets.push(t);at={x:t.x,y:t.y};
     }
@@ -4045,8 +4045,8 @@ const methods={
       if (s.owner!=='enemy'||s.until<=now||s.unblockable||s.magnet||Math.hypot(s.x-p.x,s.y-p.y)>reach+(s.r||8)) continue;
       m.n--;if (!m.nextAt) m.nextAt=now+regen;
       const alive=e=>e&&e.hp>0&&!e.part,src=this.byId(s.sourceId);
-      const t=cv?this.enemies.filter(e=>alive(e)&&near(e,s)<cv.range).sort((a,b)=>near(a,s)-near(b,s))[0]
-        :alive(src)?src:this.enemies.filter(alive).sort((a,b)=>near(a,s)-near(b,s))[0];
+      const t=cv?this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&alive(e)&&near(e,s)<cv.range).sort((a,b)=>near(a,s)-near(b,s))[0]
+        :alive(src)?src:this.enemies.filter(e=>alive(e)&&!(e.spawnUntil>now)&&!(e.invulnUntil>now)).sort((a,b)=>near(a,s)-near(b,s))[0];
       const spd=cv?Math.max(cv.minSpeed,Math.hypot(s.vx||0,s.vy||0)*cv.speed):v.speed;
       let dx=t?t.x-s.x:-(s.vx||0),dy=t?t.y-s.y:-(s.vy||0);const d=Math.hypot(dx,dy)||1;
       this.reflectShot(s,id,now,mod,{vx:dx/d*spd,vy:dy/d*spd,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*(cv?cv.power:v.power))),until:now+(cv?cv.flightMs:v.flightMs),
@@ -4070,7 +4070,7 @@ const methods={
       const s=m.s,t=now-m.at;
       s.until=Math.max(s.until,now+400);
       if (t>=v.orbitMs) {
-        const mod=modifiers(p.augments),target=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,s)<1200).sort((a,b)=>near(a,s)-near(b,s))[0];
+        const mod=modifiers(p.augments),target=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,s)<1200).sort((a,b)=>near(a,s)-near(b,s))[0];
         if (!target) {s.magnet=null;this.clearShot(s,id,now);continue;}
         const d=near(target,s)||1;
         this.reflectShot(s,id,now,mod,{magnet:null,frozenUntil:0,vx:(target.x-s.x)/d*v.speed,vy:(target.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*v.power)),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect});
@@ -4112,7 +4112,7 @@ const methods={
       const lastHurt=Math.max(sk.hurtAt??-Infinity,sk.pacifistStart);
       if (moving&&now-lastHurt>=v.quietMs&&this.icd(sk,'pacifist',v.intervalMs,now)) {
         const base=this.skillBase(p,mod,sk,now);
-        this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.maxTargets).forEach(e=>{
+        this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.maxTargets).forEach(e=>{
           this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'pacifistCounter',shock:true,fromX:p.x,fromY:p.y}},now);
         });
       }
@@ -4122,7 +4122,7 @@ const methods={
     const v=V.miniBossFriend;
     let target=null,best=Infinity;
     for (const e of this.enemies) {
-      if (e.part||e.hp<=0||e.invulnUntil>now||near(e,owner)>v.pursuit+e.r) continue;
+      if (e.part||e.hp<=0||e.spawnUntil>now||e.invulnUntil>now||near(e,owner)>v.pursuit+e.r) continue;
       const distance=near(e,z)-e.r;
       if (distance<best) {target=e;best=distance;}
     }
@@ -4180,7 +4180,7 @@ const methods={
     const base=this.skillBase(player,mod,sk,now);
     this.reward(id).hits.push({id:`sd-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'selfDestruct',r:v.range});
     const d=this.demoMods(id),dScale=d?d.dScale:1;
-    this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,v.maxTargets).forEach(e=>{
+    this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,v.maxTargets).forEach(e=>{
       this.damageEnemy(e,Math.max(1,Math.round(base*v.power*dScale)),id,{flags:{aug:'selfDestruct',shock:true,fromX:player.x,fromY:player.y}},now);
       if (d&&e.hp>0) this.applyDemoHit(e,{owner:id},mod,now);
     });
@@ -4204,7 +4204,7 @@ const methods={
   },
   tempestSweep(player,id,sk,now){
     const v=V.bladeTempest;
-    const list=this.enemies.filter(e=>e.hp>0&&!e.tier&&!e.part&&!e.fixed&&near(e,player)<v.range+e.r).slice(0,v.maxTargets);
+    const list=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.tier&&!e.part&&!e.fixed&&near(e,player)<v.range+e.r).slice(0,v.maxTargets);
     this.addRenderZone('bladeTempest','tempestSweep',{x:player.x,y:player.y},now,500,{owner:id,look:'tempestSweep',r:v.range});
     for (const e of list) {e.sweptUntil=now+v.durationMs;e.sweptBy=id;}
     sk.swept=list.map(e=>e.id);
@@ -4265,7 +4265,7 @@ const methods={
     const own=mod.own,dt=Math.min(.15,Math.max(0,(now-(sk.b15At||now))/1000));
     sk.b15At=now;
     if (own.elasticArm) timed('elasticArm',V.elasticArm.intervalMs,ctx=>{
-      const v=V.elasticArm,t=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(b,p)-near(a,p))[0];
+      const v=V.elasticArm,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(b,p)-near(a,p))[0];
       if (!t) {sk.icd.elasticArm=0;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
@@ -4293,6 +4293,7 @@ const methods={
       sk.swept=sk.swept.filter(eid=>{
         const e=this.byId(eid);
         if (!e||e.sweptUntil<=now) return false;
+        if(e.spawnReadyAt>now)return true;
         const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,step=v.push*dt;
         e.x=Math.max(-lim+e.r,Math.min(lim-e.r,e.x+-dy/d*dir*step));e.y=Math.max(-lim+e.r,Math.min(lim-e.r,e.y+dx/d*dir*step));
         return true;
@@ -4303,6 +4304,7 @@ const methods={
       sk.hooked=sk.hooked.filter(eid=>{
         const e=this.byId(eid);
         if (!e||e.hookedUntil<=now) return false;
+        if(e.spawnReadyAt>now)return true;
         const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,step=Math.min(v.pullSpeed*dt,Math.max(0,d-keep-(e.r||0)));
         e.x+=dx/d*step;e.y+=dy/d*step;
         return true;
@@ -4325,7 +4327,7 @@ const methods={
   },
   anchorHook(p,id,anchor,now){
     const v=V.anchorHook,lim=rules.worldLimit(this.mode)-30;
-    const list=this.enemies.filter(e=>e.hp>0&&!(e.spawnUntil>now)&&!e.part&&!e.parentId&&!e.fixed&&e.tier!=='boss'&&near(e,p)<v.radius+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.maxTargets);
+    const list=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!(e.spawnReadyAt>now)&&!e.part&&!e.parentId&&!e.fixed&&e.tier!=='boss'&&near(e,p)<v.radius+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.maxTargets);
     list.forEach((e,i)=>{
       const a=i*Math.PI*2/list.length,d=(p.r||25)+(e.r||20)+30;
       e.x=Math.max(-lim,Math.min(lim,anchor.x+Math.cos(a)*d));e.y=Math.max(-lim,Math.min(lim,anchor.y+Math.sin(a)*d));
@@ -4363,7 +4365,7 @@ const methods={
   },
   betrayShot(s,owner,now){
     const v=V.shotBetrayal,id=String(owner._id),mod=modifiers(owner.augments);
-    const t=this.byId(s.sourceId)||this.enemies.filter(e=>e.hp>0&&!e.part).sort((a,b)=>near(a,s)-near(b,s))[0];
+    const t=this.byId(s.sourceId)||this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part).sort((a,b)=>near(a,s)-near(b,s))[0];
     if (!t) return;
     const d=near(t,s)||1;
     Object.assign(s,{owner:'player',sourceId:id,vx:(t.x-s.x)/d*v.speed,vy:(t.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(owner,mod,this.sk(this.combatState(id,owner.lv||1)),now)*v.power)),
@@ -4635,7 +4637,7 @@ const methods={
       const over=srTier>=9&&now<(sk.synResonanceOverdriveUntil||0);
       const iv=over?2000:(srTier>=9?4000:6000);
       if (now>=(sk.synResonanceVolleyAt||0)&&sk.extraBladePoses&&sk.extraBladePoses.length) {
-        const live=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<760);
+        const live=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<760);
         if (live.length) {
           sk.synResonanceVolleyAt=now+every(iv);
           const poses=sk.extraBladePoses.slice(0,12);

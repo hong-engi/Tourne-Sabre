@@ -88,7 +88,7 @@ const methods={
       zone(this,id,'allyStake',p.x,p.y,now,base(),{look:'allyStake',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,push:v.push,pushOut:true,tag:'allyStake'});
     });
     timed('currentLink',V.currentLink.everyMs,()=>{
-      const v=V.currentLink,shocked=this.enemies.filter(e=>foe(e)&&e.shockBy===id&&e.shockUntil>now&&near(e,p)<1200).sort((a,b)=>near(a,p)-near(b,p)).slice(0,14),pairs=[];
+      const v=V.currentLink,shocked=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)&&e.shockBy===id&&e.shockUntil>now&&near(e,p)<1200).sort((a,b)=>near(a,p)-near(b,p)).slice(0,14),pairs=[];
       for (let i=0;i<shocked.length;i++) for (let j=i+1;j<shocked.length;j++) {
         const d=near(shocked[i],shocked[j]);
         if (d<=v.linkRange) pairs.push({a:shocked[i],b:shocked[j],d});
@@ -115,7 +115,7 @@ const methods={
         const v=V.staticCharge;
         m.dist=Math.min(v.dist,m.dist+Math.min(moved,MAX_STEP));
         if (m.dist>=v.dist) {
-          const list=this.enemies.filter(e=>foe(e)&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets);
+          const list=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets);
           if (list.length) {
             m.dist=0;
             const amount=Math.max(1,Math.round(base()*v.power));
@@ -157,7 +157,7 @@ const methods={
         if (deg!==null&&deg>=v.minDeg&&this.icd(sk,'driftSpark',v.intervalMs,now)) this.boom(id,'driftSpark',{x:p.x,y:p.y},v.radius,v.power,now,{look:'driftSpark',tag:'drift'});
       }
       if (own.tightrope&&moving&&now>=(sk.icd.tightrope||0)) {
-        const v=V.tightrope,list=this.enemies.filter(e=>foe(e)&&near(e,p)<v.nearRange+e.r).slice(0,10);
+        const v=V.tightrope,list=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&foe(e)&&near(e,p)<v.nearRange+e.r).slice(0,10);
         let gap=false;
         for (let i=0;i<list.length&&!gap;i++) for (let j=i+1;j<list.length&&!gap;j++) {
           const ax=list[i].x-p.x,ay=list[i].y-p.y,bx=list[j].x-p.x,by=list[j].y-p.y,la=Math.hypot(ax,ay)||1,lb=Math.hypot(bx,by)||1;
@@ -238,7 +238,7 @@ const methods={
     sk.icd.floorDrawing=now+v.intervalMs;
     m.pts=[];
     const amount=Math.max(1,Math.round(base()*v.power));
-    for (const e of this.enemies.filter(x=>foe(x)&&near(x,c)<reach+x.r&&inPoly(poly,x.x,x.y)).slice(0,v.targets))
+    for (const e of this.enemies.filter(x=>!(x.spawnUntil>now)&&!(x.invulnUntil>now)&&foe(x)&&near(x,c)<reach+x.r&&inPoly(poly,x.x,x.y)).slice(0,v.targets))
       this.damageEnemy(e,amount,id,{flags:{aug:'floorDrawing',fromX:c.x,fromY:c.y}},now);
     const outline=poly.flatMap(q=>[q.x-c.x,q.y-c.y]);
     zone(this,id,'floorDrawing',c.x,c.y,now,0,{look:'floorDrawing',r:Math.ceil(reach),outline,status:{},ticksLeft:0,until:now+500,tag:'floorDraw'});

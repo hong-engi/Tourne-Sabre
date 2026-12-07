@@ -23,7 +23,8 @@ const methods={
   // Borrowed-augment and skip-count facts that modifiers() reads beside the owned list.
   batch19Sync(p,now){
     const st=this.attackState.get(String(p._id)),t=st&&st.sk&&st.sk.trial;
-    rules.setExtras(p.augments,{trial:t&&now<t.until?t.id:null,skipped:(p.skippedAugments||[]).length,lost:p.lostAugments,devoured:p.devoured,goldenKills:p.goldenKills});
+    // Keep the run's meta (성흔) and bans: dropping them here turns off 쌍검 각성 and other meta effects mid-strike.
+    rules.setExtras(p.augments,{trial:t&&now<t.until?t.id:null,skipped:(p.skippedAugments||[]).length,lost:p.lostAugments,devoured:p.devoured,goldenKills:p.goldenKills,meta:p.meta||null,banned:p.bannedAugments||[]});
   },
   batch19Periodic(p,id,sk,mod,now,{timed}){
     const own=mod.own;
@@ -45,7 +46,7 @@ const methods={
     timed('skillRoulette',V.skillRoulette.intervalMs,ctx=>{
       const v=V.skillRoulette,kit=rules.kitOf({skills:p.loadout,spells:p.spells});
       const pool=BOOK.NEW_SKILLS.filter(s=>!kit.includes(s.id)&&!(s.pveOnly&&this.mode==='pvp')).map(s=>s.id);
-      const t=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<700).sort((a,b)=>near(a,p)-near(b,p))[0],d=t?near(t,p)||1:1;
+      const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<700).sort((a,b)=>near(a,p)-near(b,p))[0],d=t?near(t,p)||1:1;
       const dx=t?(t.x-p.x)/d:0,dy=t?(t.y-p.y)/d:-1,state=this.combatState(id,p.lv||1);
       for (let i=0;i<v.count&&pool.length;i++) {
         const spellId=pool.splice(Math.floor(this.random()*pool.length),1)[0];
