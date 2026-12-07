@@ -154,7 +154,7 @@ function pillarMud(A,parent,x,y,now){
   if (!parent||parent.hp<=0||parent.type!=='sculptor') return;
   const G=GROUND.pillarMud;
   keepGround(A,parent,'pillarMud',G.cap,now);
-  A.addHazard(parent,{kind:'circle',x,y,r:G.r,armAt:now+G.arm,until:now+G.arm+G.lastMs,damage:dmg(A,parent,G.tick,now),tick:true,tickMs:400,effect:'slow',force:G.slow,groundTag:'pillarMud'});
+  A.addHazard(parent,{kind:'circle',x,y,r:G.r,armAt:now+G.arm,until:now+G.arm+G.lastMs,damage:dmg(A,parent,G.tick,now),tick:true,tickMs:400,effect:'slow',force:G.slow,groundTag:'pillarMud',art:'pillarMud',fx:'pillarMud'});
 }
 // Joins the enemy's previous attack spot to this one with a lingering line.
 function nodeLine(A,e,tag,now,G,extra){
@@ -453,7 +453,7 @@ const AI={
     const busy=A.enemies.some(o=>o!==e&&o.type==='flea'&&o.targetId===String(c.p._id)&&(o.phase==='windup'||o.phase==='leap'));
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<330&&!busy) {
       phase(e,'windup',350,now);e.targetId=String(c.p._id);e.leapToX=c.p.x;e.leapToY=c.p.y;aimAt(e,c);
-      A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:58,armAt:now+900,until:now+1000,damage:dmg(A,e,14,now),fx:'crabDebrisSlam'});
+      A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:58,armAt:now+900,until:now+1000,damage:dmg(A,e,14,now),fx:'fleaLanding'});
     }
     if (e.phase==='hunt') {keepRange(e,c,200,80,.9);if (Math.hypot(e.vx,e.vy)>1) e.facing=Math.atan2(e.vy,e.vx);} else stop(e);
   },
@@ -494,7 +494,7 @@ const AI={
         phase(e,'open',1700,now);
         e.pulseAt=now+550;
         e.volleyAngle=Math.atan2(c.ny,c.nx);
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:135,armAt:now+550,until:now+700,damage:dmg(A,e,12,now),fx:'glassShatter'});
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:135,armAt:now+550,until:now+700,damage:dmg(A,e,12,now),fx:'lanternTentacles'});
         const G=GROUND.lanternEcho;
         for (let i=0;i<G.beats;i++) {
           const show=now+700+G.firstMs+i*G.everyMs,arm=show+G.warnMs;
@@ -642,9 +642,9 @@ const AI={
     const now=c.now;
     if (e.phase==='pull'&&now>=e.phaseUntil) {
       phase(e,'windup',800,now);
-      A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:155,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),blast:true,fx:'gatekeeperSlam'});
+      A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:155,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),blast:true,fx:'magnetSlam'});
       const armPerp=(e.facing||0)+Math.PI/2;
-      for (const side of [-1,1]) A.addHazard(e,{kind:'circle',x:e.x+Math.cos(armPerp)*side*e.r*1.45,y:e.y+Math.sin(armPerp)*side*e.r*1.45,r:90,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),fx:'gatekeeperSlam',blast:true});
+      for (const side of [-1,1]) A.addHazard(e,{kind:'circle',x:e.x+Math.cos(armPerp)*side*e.r*1.45,y:e.y+Math.sin(armPerp)*side*e.r*1.45,r:90,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),fx:'magnetSlam',blast:true});
       const G=GROUND.magnetWall,f=e.facing||0,perp=f+Math.PI/2;
       keepGround(A,e,'magnetWall',G.cap,now);
       for (const side of [1,-1]) {
@@ -658,7 +658,7 @@ const AI={
     if (e.phase==='hunt') turnToward(e,c,1.4);
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<360) {
       phase(e,'pull',1800,now);e.targetId=String(c.p._id);
-      A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:70*DEG,armAt:now+250,until:now+1800,damage:0,effect:'pull',force:520});
+      A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:380,spread:70*DEG,armAt:now+250,until:now+1800,damage:0,effect:'pull',force:520,art:'magnetPull',fx:'magnetPull'});
     }
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
@@ -691,7 +691,7 @@ const AI={
     const now=c.now;
     cycle(A,e,c,{windup:650,active:260,recover:700,cooldown:1400,ready:()=>c.dist<520,
       start:()=>{aimAt(e,c);for (const off of [-28,-14,0,14,28]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off*DEG,length:340,width:off===0?14:6,armAt:now+650,until:now+650,damage:0,telegraph:true});
-        nodeLine(A,e,'glassLine',now,GROUND.glassLine,{effect:'slow',force:GROUND.glassLine.slow});},
+        nodeLine(A,e,'glassLine',now,GROUND.glassLine,{effect:'slow',force:GROUND.glassLine.slow,art:'glassLine',fx:'glassLine'});},
       strike:()=>{
         e.bodyActionAt=now-90;
         for (const off of [-28,-14,0,14,28]) {
@@ -720,7 +720,7 @@ const AI={
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+1100;}
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<135) {
       phase(e,'windup',150,now);aimAt(e,c);e.targetId=String(c.p._id);
-      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:140,width:32,armAt:now+150,until:now+390,damage:dmg(A,e,10,now),arrow:true,bleed:true,fx:'gateShieldRush'});
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:140,width:32,armAt:now+150,until:now+390,damage:dmg(A,e,10,now),arrow:true,bleed:true,fx:'houndBite'});
       stop(e);return;
     }
     if (e.phase==='hunt') {
@@ -739,7 +739,7 @@ const AI={
     }
     e.passThrough=e.phase==='guardRush'||e.phase==='enrageDash';
     cycle(A,e,c,{windup:900,active:550,recover:950,cooldown:1500,ready:()=>c.dist<170,
-      start:()=>A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:160,armAt:now+900,until:now+1050,damage:dmg(A,e,15,now),fx:'rootShockwaveAnimation'})});
+      start:()=>A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:160,armAt:now+900,until:now+1050,damage:dmg(A,e,15,now),fx:'skeletonShockwave'})});
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
   // 25 Furnace salamander: long-burning fire cone (DoT) + random-direction fire-trail dashes.
@@ -878,7 +878,7 @@ const AI={
       e.nextAttack=now+2600;
       list.forEach((b,i)=>{
         const a=A.random()*TAU,d=40+A.random()*60;
-        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true,blast:true,fx:'bombExplosion'});
+        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true,blast:true,fx:'balloonBomb'});
       });
     }
     if (balloons) keepRange(e,c,180,80,.8);else chase(e,c);
@@ -980,7 +980,7 @@ const AI={
       const a=Math.atan2(c.ny,c.nx)+side*(.8+A.random()*.6),d=150+A.random()*90;
       const sx=clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),sy=clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150));
       e.pendingStake={x:sx,y:sy,at:now+700};
-      A.addHazard(e,{kind:'circle',x:sx,y:sy,r:65,armAt:now+700,until:now+850,damage:dmg(A,e,24,now),chain:true,art:'gatekeeperSlam'});
+      A.addHazard(e,{kind:'circle',x:sx,y:sy,r:65,armAt:now+700,until:now+850,damage:dmg(A,e,24,now),chain:true,art:'wardenStakeSlam',fx:'wardenStakeSlam'});
       e.regrowAt=now+(stakes.length<2?2200:3800);
     }
     cycle(A,e,c,{windup:750,active:600,recover:650,cooldown:1350,ready:()=>c.dist<600&&(stakes.length>0||c.dist<165),
@@ -1069,7 +1069,7 @@ const AI={
         if (now>=e.phaseUntil) {
           const duration=e.guardPursuitLength?e.guardPursuitLength/480*1000:Math.min(500,Math.max(180,c.dist/480*1000));
           phase(e,'guardRush',duration,now);e.dashEndAt=now+duration;e.bodyActionAt=now;
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.guardPursuitLength||260,width:54,armAt:now,until:e.dashEndAt,damage:dmg(A,e,18,now),effect:'push',force:180,art:'gatekeeperCharge',fx:'gateShieldRush'});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.guardPursuitLength||260,width:54,armAt:now,until:e.dashEndAt,damage:dmg(A,e,18,now),effect:'push',force:180,art:'gatekeeperCharge',fx:'gatekeeperCharge'});
         }
         else {stop(e);return;}
       }
@@ -1089,7 +1089,7 @@ const AI={
       if(e.phase==='enrageDashWindup'&&now>=e.phaseUntil){
         const duration=Math.max(180,Math.hypot(e.dashToX-e.x,e.dashToY-e.y)/1100*1000);
         e.dashFromX=e.x;e.dashFromY=e.y;phase(e,'enrageDash',duration,now);e.dashEndAt=now+duration;
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:Math.atan2(e.dashToY-e.y,e.dashToX-e.x),length:Math.hypot(e.dashToX-e.x,e.dashToY-e.y),width:58,armAt:now,until:now+duration,damage:dmg(A,e,24,now),effect:'push',force:240,art:'gatekeeperCharge',fx:'gateShieldRush'});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:Math.atan2(e.dashToY-e.y,e.dashToX-e.x),length:Math.hypot(e.dashToX-e.x,e.dashToY-e.y),width:58,armAt:now,until:now+duration,damage:dmg(A,e,24,now),effect:'push',force:240,art:'gatekeeperCharge',fx:'gatekeeperCharge'});
       }
       if(e.phase==='enrageDash'){
         e.passThrough=true;
@@ -1381,7 +1381,7 @@ const AI={
         const G=GROUND.clockScar,cut=now+T.windup+T.active;
         keepGround(A,e,'clockScar',G.cap,now);
         A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing,gapSize:G.gap,gapCount:2,showAt:now+T.windup,born:now+T.windup,
-          armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar',art:'pendulumScar'});
+          armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar',art:'clockScar'});
       }});
     e.wound=e.phase==='windup'||e.phase==='active';
     if (e.phase==='hunt') keepRange(e,c,T.keep,60,.9);else stop(e);
@@ -1447,13 +1447,13 @@ const AI={
       // Venting cannot wait for the cooldown: it fires as soon as the gauge is full.
       phase(e,'vent',T.ventWindup+T.ventMs,now);stop(e);
       for (const side of [-1,1]) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing+side*Math.PI/2,length:T.ventLength,spread:T.ventSpread,
-        armAt:now+T.ventWindup,until:now+T.ventWindup+T.ventMs,damage:dmg(A,e,T.ventTick,now),tick:true,fire:true,art:'flameJet',fx:'forgeSteamVent'});
+        armAt:now+T.ventWindup,until:now+T.ventWindup+T.ventMs,damage:dmg(A,e,T.ventTick,now),tick:true,fire:true,art:'flameJet',fx:'valveSteam'});
       return;
     }
     if (now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<T.slamRange)) {
       e.targetId=String(c.p._id);e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
       A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.slamLength,width:T.slamWidth,armAt:now+T.slamWindup,until:now+T.slamWindup+T.slamMs,
-        damage:dmg(A,e,T.slamDamage,now),arrow:true,fx:'crabDebrisSlam'});
+        damage:dmg(A,e,T.slamDamage,now),arrow:true,fx:'valveShieldSlam'});
       e.slamming=true;phase(e,'windup',T.slamWindup+T.slamMs,now);stop(e);return;
     }
     turnToward(e,c,T.turn);
@@ -2061,7 +2061,7 @@ const AI={
         body.forEach((b,i)=>{
           const bf=b.facing??f,arm=now+T.chainWindup+i*T.chainStep;
           A.addHazard(e,{kind:'circle',x:b.x-Math.sin(bf)*side*T.chainSide,y:b.y+Math.cos(bf)*side*T.chainSide,r:T.chainR,armAt:arm,until:arm+T.chainMs,
-            damage:dmg(A,e,T.chainDamage,now),blast:true,fx:'burrowStrikeAnimation'});
+            damage:dmg(A,e,T.chainDamage,now),blast:true,fx:'railCrawlerStrike'});
         });
         phase(e,'windup',T.chainWindup+(body.length-1)*T.chainStep+T.chainMs,now);stop(e);return;
       }

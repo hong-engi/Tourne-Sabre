@@ -18105,7 +18105,7 @@
     "frames_description": [
       "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "재제작 원본으로 교체",
     "reference_subjects": [
       {
         "path": "centipede.png",
@@ -18140,7 +18140,7 @@
       "key": "railCrawler",
       "asset": "frontend/src/assets/pixel/enemies/212-rail-crawler.png",
       "renderer": "frontend/src/mapdraw.js",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -31734,7 +31734,31 @@
     ],
     "prompt": "prompts/378-turret-teleport-streak.txt",
     "reference": "references/378-turret-teleport-streak.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/378-turret-teleport-streak.png",
+      "preview": "previews/378-turret-teleport-streak.gif",
+      "frame_size": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/378-turret-teleport-streak.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/378-turret-teleport-streak.png",
+      "key": "art378",
+      "trigger": "포탑 순간이동 경로",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "379-satellite-throw-impact",
@@ -31794,7 +31818,31 @@
     ],
     "prompt": "prompts/379-satellite-throw-impact.txt",
     "reference": "references/379-satellite-throw-impact.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/379-satellite-throw-impact.png",
+      "preview": "previews/379-satellite-throw-impact.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/379-satellite-throw-impact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/379-satellite-throw-impact.png",
+      "key": "art379",
+      "trigger": "위성 투척 착탄",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "380-crit-shockwave",
@@ -31856,7 +31904,31 @@
     ],
     "prompt": "prompts/380-crit-shockwave.txt",
     "reference": "references/380-crit-shockwave.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/380-crit-shockwave.png",
+      "preview": "previews/380-crit-shockwave.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/380-crit-shockwave.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/380-crit-shockwave.png",
+      "key": "art380",
+      "trigger": "치명타 충격파",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "381-blade-resonance-burst",
@@ -31918,7 +31990,31 @@
     ],
     "prompt": "prompts/381-blade-resonance-burst.txt",
     "reference": "references/381-blade-resonance-burst.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/381-blade-resonance-burst.png",
+      "preview": "previews/381-blade-resonance-burst.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 5,
+      "columns": 5,
+      "rows": 1,
+      "sheet_size": [
+        320,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/381-blade-resonance-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/381-blade-resonance-burst.png",
+      "key": "art381",
+      "trigger": "칼날 공명과 받기 파동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "382-jump-landing-impact",
@@ -31979,7 +32075,31 @@
     ],
     "prompt": "prompts/382-jump-landing-impact.txt",
     "reference": "references/382-jump-landing-impact.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/382-jump-landing-impact.png",
+      "preview": "previews/382-jump-landing-impact.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/382-jump-landing-impact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/382-jump-landing-impact.png",
+      "key": "art382",
+      "trigger": "도약 착지",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "383-reverse-orbit-shockwave",
@@ -32039,7 +32159,31 @@
     ],
     "prompt": "prompts/383-reverse-orbit-shockwave.txt",
     "reference": "references/383-reverse-orbit-shockwave.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/383-reverse-orbit-shockwave.png",
+      "preview": "previews/383-reverse-orbit-shockwave.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/383-reverse-orbit-shockwave.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/383-reverse-orbit-shockwave.png",
+      "key": "art383",
+      "trigger": "역회전 충격파",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "384-combo-master-burst",
@@ -32100,7 +32244,31 @@
     ],
     "prompt": "prompts/384-combo-master-burst.txt",
     "reference": "references/384-combo-master-burst.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/384-combo-master-burst.png",
+      "preview": "previews/384-combo-master-burst.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 5,
+      "columns": 5,
+      "rows": 1,
+      "sheet_size": [
+        320,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/384-combo-master-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/384-combo-master-burst.png",
+      "key": "art384",
+      "trigger": "완벽한 박자 연쇄 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "385-toxic-death-flask",
@@ -32163,7 +32331,31 @@
     ],
     "prompt": "prompts/385-toxic-death-flask.txt",
     "reference": "references/385-toxic-death-flask.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/385-toxic-death-flask.png",
+      "preview": "previews/385-toxic-death-flask.gif",
+      "frame_size": [
+        16,
+        24
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/385-toxic-death-flask.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/385-toxic-death-flask.png",
+      "key": "art385",
+      "trigger": "독성 폭발 변칙의 날아가는 독병",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "386-augment-aftershock-earth-fracture",
@@ -32222,8 +32414,32 @@
     ],
     "prompt": "prompts/386-augment-aftershock-earth-fracture.txt",
     "reference": "references/386-augment-aftershock-earth-fracture.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/386-augment-aftershock-earth-fracture.png",
+      "preview": "previews/386-augment-aftershock-earth-fracture.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/386-augment-aftershock-earth-fracture.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/386-augment-aftershock-earth-fracture.png",
+      "key": "art386",
+      "trigger": "여진과 균열 발생",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "387-augment-corpse-chain-burst",
@@ -32282,8 +32498,32 @@
     ],
     "prompt": "prompts/387-augment-corpse-chain-burst.txt",
     "reference": "references/387-augment-corpse-chain-burst.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/387-augment-corpse-chain-burst.png",
+      "preview": "previews/387-augment-corpse-chain-burst.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/387-augment-corpse-chain-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/387-augment-corpse-chain-burst.png",
+      "key": "art387",
+      "trigger": "연쇄 시체 폭발",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "388-augment-gravity-collapse-burst",
@@ -32342,8 +32582,32 @@
     ],
     "prompt": "prompts/388-augment-gravity-collapse-burst.txt",
     "reference": "references/388-augment-gravity-collapse-burst.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/388-augment-gravity-collapse-burst.png",
+      "preview": "previews/388-augment-gravity-collapse-burst.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/388-augment-gravity-collapse-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/388-augment-gravity-collapse-burst.png",
+      "key": "art388",
+      "trigger": "중력 우물 붕괴",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "389-augment-blink-landing-surge",
@@ -32403,7 +32667,31 @@
     ],
     "prompt": "prompts/389-augment-blink-landing-surge.txt",
     "reference": "references/389-augment-blink-landing-surge.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/389-augment-blink-landing-surge.png",
+      "preview": "previews/389-augment-blink-landing-surge.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/389-augment-blink-landing-surge.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/389-augment-blink-landing-surge.png",
+      "key": "art389",
+      "trigger": "섬광 강타 도착 지점",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "390-augment-shard-mail-rupture",
@@ -32462,8 +32750,32 @@
     ],
     "prompt": "prompts/390-augment-shard-mail-rupture.txt",
     "reference": "references/390-augment-shard-mail-rupture.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/390-augment-shard-mail-rupture.png",
+      "preview": "previews/390-augment-shard-mail-rupture.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/390-augment-shard-mail-rupture.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/390-augment-shard-mail-rupture.png",
+      "key": "art390",
+      "trigger": "파편 갑옷 파열",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "391-augment-chrono-field-loop",
@@ -32522,8 +32834,32 @@
     ],
     "prompt": "prompts/391-augment-chrono-field-loop.txt",
     "reference": "references/391-augment-chrono-field-loop.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/391-augment-chrono-field-loop.png",
+      "preview": "previews/391-augment-chrono-field-loop.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/391-augment-chrono-field-loop.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/391-augment-chrono-field-loop.png",
+      "key": "art391",
+      "trigger": "시간 왜곡이 활성화된 체력 구간",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "392-augment-gravity-field-loop",
@@ -32582,8 +32918,32 @@
     ],
     "prompt": "prompts/392-augment-gravity-field-loop.txt",
     "reference": "references/392-augment-gravity-field-loop.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/392-augment-gravity-field-loop.png",
+      "preview": "previews/392-augment-gravity-field-loop.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/392-augment-gravity-field-loop.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/392-augment-gravity-field-loop.png",
+      "key": "art392",
+      "trigger": "플레이어의 지속 중력장",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "393-augment-gravity-reversal-flip",
@@ -32642,7 +33002,31 @@
     ],
     "prompt": "prompts/393-augment-gravity-reversal-flip.txt",
     "reference": "references/393-augment-gravity-reversal-flip.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/393-augment-gravity-reversal-flip.png",
+      "preview": "previews/393-augment-gravity-reversal-flip.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/393-augment-gravity-reversal-flip.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/393-augment-gravity-reversal-flip.png",
+      "key": "art393",
+      "trigger": "중력 반전",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "394-augment-tempest-suction",
@@ -32701,7 +33085,31 @@
     ],
     "prompt": "prompts/394-augment-tempest-suction.txt",
     "reference": "references/394-augment-tempest-suction.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/394-augment-tempest-suction.png",
+      "preview": "previews/394-augment-tempest-suction.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/394-augment-tempest-suction.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/394-augment-tempest-suction.png",
+      "key": "art394",
+      "trigger": "태풍 가속이 적을 끌어당기는 범위",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "395-augment-crit-damage-transfer",
@@ -32760,8 +33168,32 @@
     ],
     "prompt": "prompts/395-augment-crit-damage-transfer.txt",
     "reference": "references/395-augment-crit-damage-transfer.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/395-augment-crit-damage-transfer.png",
+      "preview": "previews/395-augment-crit-damage-transfer.gif",
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/395-augment-crit-damage-transfer.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/395-augment-crit-damage-transfer.png",
+      "key": "art395",
+      "trigger": "치명타 연쇄와 초과 피해 전달",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "396-augment-flex-blade-echo",
@@ -32820,7 +33252,31 @@
     ],
     "prompt": "prompts/396-augment-flex-blade-echo.txt",
     "reference": "references/396-augment-flex-blade-echo.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/396-augment-flex-blade-echo.png",
+      "preview": "previews/396-augment-flex-blade-echo.gif",
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/396-augment-flex-blade-echo.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/396-augment-flex-blade-echo.png",
+      "key": "art396",
+      "trigger": "유연한 칼날 피해 메아리",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "397-augment-soul-flame-flight",
@@ -32879,8 +33335,32 @@
     ],
     "prompt": "prompts/397-augment-soul-flame-flight.txt",
     "reference": "references/397-augment-soul-flame-flight.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/397-augment-soul-flame-flight.png",
+      "preview": "previews/397-augment-soul-flame-flight.gif",
+      "frame_size": [
+        32,
+        24
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/397-augment-soul-flame-flight.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/397-augment-soul-flame-flight.png",
+      "key": "art397",
+      "trigger": "영혼 불꽃 피해 전달 비행",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "398-augment-corpse-frost-field",
@@ -32939,7 +33419,31 @@
     ],
     "prompt": "prompts/398-augment-corpse-frost-field.txt",
     "reference": "references/398-augment-corpse-frost-field.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/398-augment-corpse-frost-field.png",
+      "preview": "previews/398-augment-corpse-frost-field.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/398-augment-corpse-frost-field.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/398-augment-corpse-frost-field.png",
+      "key": "art398",
+      "trigger": "시체 서리 장판",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "399-augment-prey-mark-sigil",
@@ -32995,7 +33499,31 @@
     ],
     "prompt": "prompts/399-augment-prey-mark-sigil.txt",
     "reference": "references/399-augment-prey-mark-sigil.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/399-augment-prey-mark-sigil.png",
+      "preview": "previews/399-augment-prey-mark-sigil.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/399-augment-prey-mark-sigil.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/399-augment-prey-mark-sigil.png",
+      "key": "art399",
+      "trigger": "표식이 활성화된 적 위",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "400-augment-recycled-projectile",
@@ -33051,7 +33579,31 @@
     ],
     "prompt": "prompts/400-augment-recycled-projectile.txt",
     "reference": "references/400-augment-recycled-projectile.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/400-augment-recycled-projectile.png",
+      "preview": "previews/400-augment-recycled-projectile.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/400-augment-recycled-projectile.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/400-augment-recycled-projectile.png",
+      "key": "art400",
+      "trigger": "재활용한 투사체의 비행",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "401-augment-taunt-standard",
@@ -33110,7 +33662,31 @@
     ],
     "prompt": "prompts/401-augment-taunt-standard.txt",
     "reference": "references/401-augment-taunt-standard.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/401-augment-taunt-standard.png",
+      "preview": "previews/401-augment-taunt-standard.gif",
+      "frame_size": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/401-augment-taunt-standard.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/401-augment-taunt-standard.png",
+      "key": "art401",
+      "trigger": "도발 깃발 활성 구간",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "402-augment-resonance-bell-wave",
@@ -33169,8 +33745,32 @@
     ],
     "prompt": "prompts/402-augment-resonance-bell-wave.txt",
     "reference": "references/402-augment-resonance-bell-wave.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/402-augment-resonance-bell-wave.png",
+      "preview": "previews/402-augment-resonance-bell-wave.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/402-augment-resonance-bell-wave.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/402-augment-resonance-bell-wave.png",
+      "key": "art402",
+      "trigger": "공명종 발동 파동",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "403-augment-orbit-blade-wave",
@@ -33229,8 +33829,32 @@
     ],
     "prompt": "prompts/403-augment-orbit-blade-wave.txt",
     "reference": "references/403-augment-orbit-blade-wave.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/403-augment-orbit-blade-wave.png",
+      "preview": "previews/403-augment-orbit-blade-wave.gif",
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/403-augment-orbit-blade-wave.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/403-augment-orbit-blade-wave.png",
+      "key": "art403",
+      "trigger": "공간 검기와 궤도 검파",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "404-augment-bomb-mania-charge",
@@ -33289,7 +33913,31 @@
     ],
     "prompt": "prompts/404-augment-bomb-mania-charge.txt",
     "reference": "references/404-augment-bomb-mania-charge.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/404-augment-bomb-mania-charge.png",
+      "preview": "previews/404-augment-bomb-mania-charge.gif",
+      "frame_size": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/404-augment-bomb-mania-charge.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/404-augment-bomb-mania-charge.png",
+      "key": "art404",
+      "trigger": "폭탄광 설치물의 점화 대기",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "405-augment-projectile-pop",
@@ -33348,7 +33996,31 @@
     ],
     "prompt": "prompts/405-augment-projectile-pop.txt",
     "reference": "references/405-augment-projectile-pop.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/405-augment-projectile-pop.png",
+      "preview": "previews/405-augment-projectile-pop.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/405-augment-projectile-pop.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/405-augment-projectile-pop.png",
+      "key": "art405",
+      "trigger": "투사체 파열 반경",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "406-augment-campfire-healing",
@@ -33407,7 +34079,31 @@
     ],
     "prompt": "prompts/406-augment-campfire-healing.txt",
     "reference": "references/406-augment-campfire-healing.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/406-augment-campfire-healing.png",
+      "preview": "previews/406-augment-campfire-healing.gif",
+      "frame_size": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/406-augment-campfire-healing.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/406-augment-campfire-healing.png",
+      "key": "art406",
+      "trigger": "모닥불 회복장",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "407-augment-ally-stake-pulse",
@@ -33466,7 +34162,31 @@
     ],
     "prompt": "prompts/407-augment-ally-stake-pulse.txt",
     "reference": "references/407-augment-ally-stake-pulse.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/407-augment-ally-stake-pulse.png",
+      "preview": "previews/407-augment-ally-stake-pulse.gif",
+      "frame_size": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/407-augment-ally-stake-pulse.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/407-augment-ally-stake-pulse.png",
+      "key": "art407",
+      "trigger": "아군 말뚝 활성 구간",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "408-augment-shadow-trap-open",
@@ -33525,7 +34245,31 @@
     ],
     "prompt": "prompts/408-augment-shadow-trap-open.txt",
     "reference": "references/408-augment-shadow-trap-open.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/408-augment-shadow-trap-open.png",
+      "preview": "previews/408-augment-shadow-trap-open.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/408-augment-shadow-trap-open.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/408-augment-shadow-trap-open.png",
+      "key": "art408",
+      "trigger": "그림자 함정 열림",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "409-augment-power-zone-glyphs",
@@ -33584,7 +34328,31 @@
     ],
     "prompt": "prompts/409-augment-power-zone-glyphs.txt",
     "reference": "references/409-augment-power-zone-glyphs.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/409-augment-power-zone-glyphs.png",
+      "preview": "previews/409-augment-power-zone-glyphs.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/409-augment-power-zone-glyphs.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/409-augment-power-zone-glyphs.png",
+      "key": "art409",
+      "trigger": "힘의 영역 활성 구간",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "410-augment-doom-rupture",
@@ -33643,7 +34411,31 @@
     ],
     "prompt": "prompts/410-augment-doom-rupture.txt",
     "reference": "references/410-augment-doom-rupture.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/410-augment-doom-rupture.png",
+      "preview": "previews/410-augment-doom-rupture.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/410-augment-doom-rupture.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/410-augment-doom-rupture.png",
+      "key": "art410",
+      "trigger": "파멸과 비축 파멸 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "411-augment-prism-king-nova",
@@ -33702,7 +34494,31 @@
     ],
     "prompt": "prompts/411-augment-prism-king-nova.txt",
     "reference": "references/411-augment-prism-king-nova.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/411-augment-prism-king-nova.png",
+      "preview": "previews/411-augment-prism-king-nova.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/411-augment-prism-king-nova.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/411-augment-prism-king-nova.png",
+      "key": "art411",
+      "trigger": "프리즘 왕 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "412-augment-star-devour-burst",
@@ -33761,7 +34577,31 @@
     ],
     "prompt": "prompts/412-augment-star-devour-burst.txt",
     "reference": "references/412-augment-star-devour-burst.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/412-augment-star-devour-burst.png",
+      "preview": "previews/412-augment-star-devour-burst.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/412-augment-star-devour-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/412-augment-star-devour-burst.png",
+      "key": "art412",
+      "trigger": "포식의 별이 대상에게 피해를 주는 파동",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "413-augment-escape-repulse",
@@ -33820,7 +34660,31 @@
     ],
     "prompt": "prompts/413-augment-escape-repulse.txt",
     "reference": "references/413-augment-escape-repulse.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/413-augment-escape-repulse.png",
+      "preview": "previews/413-augment-escape-repulse.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/413-augment-escape-repulse.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/413-augment-escape-repulse.png",
+      "key": "art413",
+      "trigger": "탈출의 감속·밀치기 파동",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "414-augment-flying-thorn-blade",
@@ -33876,7 +34740,31 @@
     ],
     "prompt": "prompts/414-augment-flying-thorn-blade.txt",
     "reference": "references/414-augment-flying-thorn-blade.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/414-augment-flying-thorn-blade.png",
+      "preview": "previews/414-augment-flying-thorn-blade.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/414-augment-flying-thorn-blade.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/414-augment-flying-thorn-blade.png",
+      "key": "art414",
+      "trigger": "가시 망토에서 날아가는 칼날",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "415-augment-parry-return-rebound",
@@ -33935,7 +34823,31 @@
     ],
     "prompt": "prompts/415-augment-parry-return-rebound.txt",
     "reference": "references/415-augment-parry-return-rebound.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/415-augment-parry-return-rebound.png",
+      "preview": "previews/415-augment-parry-return-rebound.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/415-augment-parry-return-rebound.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/415-augment-parry-return-rebound.png",
+      "key": "art415",
+      "trigger": "받아치기 자세 종료 시 누적 반격",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "416-augment-flash-iaido-followup",
@@ -33994,8 +34906,32 @@
     ],
     "prompt": "prompts/416-augment-flash-iaido-followup.txt",
     "reference": "references/416-augment-flash-iaido-followup.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/416-augment-flash-iaido-followup.png",
+      "preview": "previews/416-augment-flash-iaido-followup.gif",
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/416-augment-flash-iaido-followup.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/416-augment-flash-iaido-followup.png",
+      "key": "art416",
+      "trigger": "섬광 발도 후속 피해",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "417-augment-needle-special-tip",
@@ -34051,7 +34987,31 @@
     ],
     "prompt": "prompts/417-augment-needle-special-tip.txt",
     "reference": "references/417-augment-needle-special-tip.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/417-augment-needle-special-tip.png",
+      "preview": "previews/417-augment-needle-special-tip.gif",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        24,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/417-augment-needle-special-tip.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/417-augment-needle-special-tip.png",
+      "key": "art417",
+      "trigger": "강화 바늘 비행·고정",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "418-augment-wall-impact-debris",
@@ -34110,7 +35070,31 @@
     ],
     "prompt": "prompts/418-augment-wall-impact-debris.txt",
     "reference": "references/418-augment-wall-impact-debris.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/418-augment-wall-impact-debris.png",
+      "preview": "previews/418-augment-wall-impact-debris.gif",
+      "frame_size": [
+        64,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/418-augment-wall-impact-debris.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/418-augment-wall-impact-debris.png",
+      "key": "art418",
+      "trigger": "벽면 충격과 벽 충돌 피해",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "419-augment-mountain-fissure-trail",
@@ -34169,7 +35153,31 @@
     ],
     "prompt": "prompts/419-augment-mountain-fissure-trail.txt",
     "reference": "references/419-augment-mountain-fissure-trail.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/419-augment-mountain-fissure-trail.png",
+      "preview": "previews/419-augment-mountain-fissure-trail.gif",
+      "frame_size": [
+        96,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/419-augment-mountain-fissure-trail.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/419-augment-mountain-fissure-trail.png",
+      "key": "art419",
+      "trigger": "산 가르기 지면 균열",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "420-augment-binding-thread-strip",
@@ -34228,7 +35236,31 @@
     ],
     "prompt": "prompts/420-augment-binding-thread-strip.txt",
     "reference": "references/420-augment-binding-thread-strip.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/420-augment-binding-thread-strip.png",
+      "preview": "previews/420-augment-binding-thread-strip.gif",
+      "frame_size": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/420-augment-binding-thread-strip.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/420-augment-binding-thread-strip.png",
+      "key": "art420",
+      "trigger": "속박이 연결된 선",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "421-augment-mirror-shard-guard",
@@ -34284,7 +35316,31 @@
     ],
     "prompt": "prompts/421-augment-mirror-shard-guard.txt",
     "reference": "references/421-augment-mirror-shard-guard.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/421-augment-mirror-shard-guard.png",
+      "preview": "previews/421-augment-mirror-shard-guard.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/421-augment-mirror-shard-guard.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/421-augment-mirror-shard-guard.png",
+      "key": "art421",
+      "trigger": "거울 방패의 남은 반사 충전",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "422-augment-time-stop-freeze",
@@ -34343,7 +35399,31 @@
     ],
     "prompt": "prompts/422-augment-time-stop-freeze.txt",
     "reference": "references/422-augment-time-stop-freeze.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/422-augment-time-stop-freeze.png",
+      "preview": "previews/422-augment-time-stop-freeze.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/422-augment-time-stop-freeze.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/422-augment-time-stop-freeze.png",
+      "key": "art422",
+      "trigger": "시간 정지 발동 범위",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "423-augment-dragon-breath-cone",
@@ -34402,8 +35482,32 @@
     ],
     "prompt": "prompts/423-augment-dragon-breath-cone.txt",
     "reference": "references/423-augment-dragon-breath-cone-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/423-augment-dragon-breath-cone.png",
+      "preview": "previews/423-augment-dragon-breath-cone.gif",
+      "frame_size": [
+        96,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/423-augment-dragon-breath-cone.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/423-augment-dragon-breath-cone.png",
+      "key": "art423",
+      "trigger": "용의 숨결 활성 부채꼴",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "424-augment-self-destruct-burst",
@@ -34462,8 +35566,32 @@
     ],
     "prompt": "prompts/424-augment-self-destruct-burst.txt",
     "reference": "references/424-augment-self-destruct-burst.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/424-augment-self-destruct-burst.png",
+      "preview": "previews/424-augment-self-destruct-burst.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/424-augment-self-destruct-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/424-augment-self-destruct-burst.png",
+      "key": "art424",
+      "trigger": "자폭 버튼 폭발",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "425-augment-soul-bond-tether",
@@ -34522,7 +35650,31 @@
     ],
     "prompt": "prompts/425-augment-soul-bond-tether.txt",
     "reference": "references/425-augment-soul-bond-tether.png",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/425-augment-soul-bond-tether.png",
+      "preview": "previews/425-augment-soul-bond-tether.gif",
+      "frame_size": [
+        64,
+        20
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        20
+      ],
+      "status": "가공 완료",
+      "source": "sources/425-augment-soul-bond-tether.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/425-augment-soul-bond-tether.png",
+      "key": "art425",
+      "trigger": "영혼 결속 대상과 피해 전달",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "426-augment-pacifist-counter-impact",
@@ -34581,8 +35733,32 @@
     ],
     "prompt": "prompts/426-augment-pacifist-counter-impact.txt",
     "reference": "references/426-augment-pacifist-counter-impact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/426-augment-pacifist-counter-impact.png",
+      "preview": "previews/426-augment-pacifist-counter-impact.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/426-augment-pacifist-counter-impact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/426-augment-pacifist-counter-impact.png",
+      "key": "art426",
+      "trigger": "평화주의 반격이 적중한 순간",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "427-rail-crawler-redraw",
@@ -34621,7 +35797,7 @@
     "frames_description": [
       "위에서 본 정적인 머리 몸체 한 장. 머리·촉각은 화면 위, 마디와 이어지는 뒤쪽은 화면 아래. 이동·회전은 코드가 처리합니다."
     ],
-    "status": "원본 수령",
+    "status": "게임 적용 완료",
     "reference_subjects": [
       {
         "path": "segment.png",
@@ -34635,7 +35811,31 @@
       }
     ],
     "reference_context": "위쪽 비교판은 다시 그릴 기존 212 원본입니다. 색과 재질(검은 철갑, 주황 촉각·다리)만 유지하고, 대각선 자세와 말려 올라간 꼬리는 버립니다. 뒤따르는 마디(segment.png)를 화면 아래쪽에 이어 붙였을 때 폭과 갑주 결이 자연스럽게 이어져야 합니다.",
-    "redraw_of": "212-rail-crawler"
+    "redraw_of": "212-rail-crawler",
+    "processing": {
+      "output": "processed/427-rail-crawler-redraw.png",
+      "preview": "previews/427-rail-crawler-redraw.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/427-rail-crawler-redraw.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/enemies/427-rail-crawler-redraw.png",
+      "key": "railCrawler",
+      "trigger": "레일 크롤러 몸체의 진행 방향 회전",
+      "renderer": "frontend/src/enemySheetArt.js",
+      "connected": true
+    }
   },
   {
     "id": "428-shroom-spore-glob",
@@ -34698,12 +35898,30 @@
       "frontend/src/mapdraw.js (drawProjectile)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/428-shroom-spore-glob.png",
       "key": "poisonShot",
-      "connected": false,
+      "trigger": "버섯 포자의 비행",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "poisonBubble 이펙트를 투사체 크기로 반복 재생(mapdraw.js drawProjectile poison 분기)"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/428-shroom-spore-glob.png",
+      "preview": "previews/428-shroom-spore-glob.gif",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        96,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/428-shroom-spore-glob.png"
+    }
   },
   {
     "id": "429-warden-stake-slam",
@@ -34771,12 +35989,30 @@
       "backend/src/game/bestiary.js (warden)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/429-warden-stake-slam.png",
       "key": "wardenStakeSlam",
-      "connected": false,
+      "trigger": "간수의 말뚝 타격",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "art 'gatekeeperSlam' (bestiary.js warden)"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/429-warden-stake-slam.png",
+      "preview": "previews/429-warden-stake-slam.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/429-warden-stake-slam.png"
+    }
   },
   {
     "id": "430-clockhand-scar",
@@ -34838,12 +36074,30 @@
       "backend/src/game/bestiary.js (clockhand, GROUND.clockScar)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/430-clockhand-scar.png",
       "key": "clockScar",
-      "connected": false,
+      "trigger": "시침병이 남긴 고리 균열",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "art 'pendulumScar' (drawSlashScar 절차형)"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/430-clockhand-scar.png",
+      "preview": "previews/430-clockhand-scar.gif",
+      "frame_size": [
+        96,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/430-clockhand-scar.png"
+    }
   },
   {
     "id": "431-skeleton-shockwave",
@@ -34907,12 +36161,30 @@
       "backend/src/game/bestiary.js (skeleton)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/431-skeleton-shockwave.png",
       "key": "skeletonShockwave",
-      "connected": false,
+      "trigger": "해골의 착지 충격파",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'rootShockwaveAnimation' 재사용 (bestiary.js skeleton). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/431-skeleton-shockwave.png",
+      "preview": "previews/431-skeleton-shockwave.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/431-skeleton-shockwave.png"
+    }
   },
   {
     "id": "432-flea-landing-impact",
@@ -34975,12 +36247,30 @@
       "backend/src/game/bestiary.js (flea, GROUND.fleaGust)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/432-flea-landing-impact.png",
       "key": "fleaLanding",
-      "connected": false,
+      "trigger": "벼룩이 착지하는 순간",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'crabDebrisSlam' 재사용 (bestiary.js flea 착지). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/432-flea-landing-impact.png",
+      "preview": "previews/432-flea-landing-impact.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 5,
+      "columns": 5,
+      "rows": 1,
+      "sheet_size": [
+        320,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/432-flea-landing-impact.png"
+    }
   },
   {
     "id": "433-magnet-pull",
@@ -35048,12 +36338,30 @@
       "backend/src/game/bestiary.js (magnet, gatekeeper)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/433-magnet-pull.png",
       "key": "magnetPull",
-      "connected": false,
+      "trigger": "자석병이 당기는 동안",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "art 'gatekeeperMagnet' → windWisp 강조"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/433-magnet-pull.png",
+      "preview": "previews/433-magnet-pull.gif",
+      "frame_size": [
+        96,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/433-magnet-pull.png"
+    }
   },
   {
     "id": "434-magnet-slam",
@@ -35115,12 +36423,30 @@
       "backend/src/game/bestiary.js (magnet)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/434-magnet-slam.png",
       "key": "magnetSlam",
-      "connected": false,
+      "trigger": "자석병이 내려치는 순간",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'gatekeeperSlam' 재사용 (bestiary.js magnet 내려치기·양팔). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/434-magnet-slam.png",
+      "preview": "previews/434-magnet-slam.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/434-magnet-slam.png"
+    }
   },
   {
     "id": "435-lantern-tentacle-burst",
@@ -35182,12 +36508,30 @@
       "backend/src/game/bestiary.js (lantern)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/435-lantern-tentacle-burst.png",
       "key": "lanternTentacles",
-      "connected": false,
+      "trigger": "해파리의 촉수 타격",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'glassShatter' 재사용 (bestiary.js lantern 열림 촉수). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/435-lantern-tentacle-burst.png",
+      "preview": "previews/435-lantern-tentacle-burst.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/435-lantern-tentacle-burst.png"
+    }
   },
   {
     "id": "436-hound-bite",
@@ -35243,12 +36587,30 @@
       "backend/src/game/bestiary.js (hound)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/436-hound-bite.png",
       "key": "houndBite",
-      "connected": false,
+      "trigger": "사냥개의 물어뜯기",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'gateShieldRush' 재사용 (bestiary.js hound 물어뜯기). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/436-hound-bite.png",
+      "preview": "previews/436-hound-bite.gif",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/436-hound-bite.png"
+    }
   },
   {
     "id": "437-valve-knight-shield-slam",
@@ -35310,12 +36672,30 @@
       "backend/src/game/bestiary.js (valveKnight)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/437-valve-knight-shield-slam.png",
       "key": "valveShieldSlam",
-      "connected": false,
+      "trigger": "밸브 기사의 방패 내려찍기",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'crabDebrisSlam' 재사용 (bestiary.js valveKnight 방패 내려찍기). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/437-valve-knight-shield-slam.png",
+      "preview": "previews/437-valve-knight-shield-slam.gif",
+      "frame_size": [
+        96,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/437-valve-knight-shield-slam.png"
+    }
   },
   {
     "id": "438-valve-knight-steam",
@@ -35377,12 +36757,30 @@
       "backend/src/game/bestiary.js (valveKnight)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/438-valve-knight-steam.png",
       "key": "valveSteam",
-      "connected": false,
+      "trigger": "밸브 기사의 증기 분사",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'forgeSteamVent' 재사용 (bestiary.js valveKnight 좌우 증기). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/438-valve-knight-steam.png",
+      "preview": "previews/438-valve-knight-steam.gif",
+      "frame_size": [
+        96,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/438-valve-knight-steam.png"
+    }
   },
   {
     "id": "439-gatekeeper-shield-charge",
@@ -35450,12 +36848,30 @@
       "backend/src/game/bestiary.js (gatekeeper)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/439-gatekeeper-shield-charge.png",
       "key": "gatekeeperCharge",
-      "connected": false,
+      "trigger": "수문장의 방패 돌진",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'gateShieldRush' 재사용 (bestiary.js gatekeeper 방패 돌진). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/439-gatekeeper-shield-charge.png",
+      "preview": "previews/439-gatekeeper-shield-charge.gif",
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/439-gatekeeper-shield-charge.png"
+    }
   },
   {
     "id": "440-crab-bombard-impact",
@@ -35524,12 +36940,30 @@
       "backend/src/game/lateBossCombat.js (crab bombard)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/440-crab-bombard-impact.png",
       "key": "crabBombard",
-      "connected": false,
+      "trigger": "대포 게의 포탄 착탄",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'bombExplosion' 재사용 (lateBossCombat.js crab 폭격). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/440-crab-bombard-impact.png",
+      "preview": "previews/440-crab-bombard-impact.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 5,
+      "columns": 5,
+      "rows": 1,
+      "sheet_size": [
+        320,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/440-crab-bombard-impact.png"
+    }
   },
   {
     "id": "441-crab-claw-charge",
@@ -35585,12 +37019,30 @@
       "backend/src/game/lateBossCombat.js (crab)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/441-crab-claw-charge.png",
       "key": "crabCharge",
-      "connected": false,
+      "trigger": "대포 게의 집게 돌진",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'railChargeSparks' 재사용 (lateBossCombat.js crab 집게 돌진). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/441-crab-claw-charge.png",
+      "preview": "previews/441-crab-claw-charge.gif",
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/441-crab-claw-charge.png"
+    }
   },
   {
     "id": "442-stormray-glide-trail",
@@ -35652,12 +37104,30 @@
       "backend/src/game/lateBossCombat.js (stormray dive)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/442-stormray-glide-trail.png",
       "key": "stormGlide",
-      "connected": false,
+      "trigger": "폭풍 가오리의 활공 잔상",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "art 'windWisp' 강조"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/442-stormray-glide-trail.png",
+      "preview": "previews/442-stormray-glide-trail.gif",
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/442-stormray-glide-trail.png"
+    }
   },
   {
     "id": "443-centipede-rail-run",
@@ -35719,12 +37189,30 @@
       "backend/src/game/lateBossCombat.js (centipede run)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/443-centipede-rail-run.png",
       "key": "centipedeRail",
-      "connected": false,
+      "trigger": "유리 지네의 레일 주행 잔상",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "art 'windWisp' 강조"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/443-centipede-rail-run.png",
+      "preview": "previews/443-centipede-rail-run.gif",
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/443-centipede-rail-run.png"
+    }
   },
   {
     "id": "444-rail-crawler-leg-strike",
@@ -35786,12 +37274,30 @@
       "backend/src/game/bestiary.js (railCrawler)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/444-rail-crawler-leg-strike.png",
       "key": "railCrawlerStrike",
-      "connected": false,
+      "trigger": "레일 크롤러의 다리 타격",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'burrowStrikeAnimation' 재사용 (bestiary.js railCrawler 연쇄 찍기). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/444-rail-crawler-leg-strike.png",
+      "preview": "previews/444-rail-crawler-leg-strike.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/444-rail-crawler-leg-strike.png"
+    }
   },
   {
     "id": "445-balloon-bomb-impact",
@@ -35853,12 +37359,30 @@
       "backend/src/game/bestiary.js (balloon)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/445-balloon-bomb-impact.png",
       "key": "balloonBomb",
-      "connected": false,
+      "trigger": "폭탄 풍선의 착탄",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'bombExplosion' 재사용 (bestiary.js balloon 폭탄). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/445-balloon-bomb-impact.png",
+      "preview": "previews/445-balloon-bomb-impact.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/445-balloon-bomb-impact.png"
+    }
   },
   {
     "id": "446-shotbug-glass-line",
@@ -35919,12 +37443,30 @@
       "backend/src/game/bestiary.js (shotbug, GROUND.glassLine)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/446-shotbug-glass-line.png",
       "key": "glassLine",
-      "connected": false,
+      "trigger": "산탄충이 만든 유리 장판",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "없음(기본 도형)"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/446-shotbug-glass-line.png",
+      "preview": "previews/446-shotbug-glass-line.gif",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/446-shotbug-glass-line.png"
+    }
   },
   {
     "id": "447-sculptor-mud-puddle",
@@ -35985,12 +37527,30 @@
       "backend/src/game/bestiary.js (sculptor, GROUND.pillarMud)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/447-sculptor-mud-puddle.png",
       "key": "pillarMud",
-      "connected": false,
+      "trigger": "조각가가 만든 진흙 장판",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "없음(기본 도형)"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/447-sculptor-mud-puddle.png",
+      "preview": "previews/447-sculptor-mud-puddle.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/447-sculptor-mud-puddle.png"
+    }
   },
   {
     "id": "448-plate-striker-impact",
@@ -36052,12 +37612,30 @@
       "backend/src/game/bossElites.js (plateStriker)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/448-plate-striker-impact.png",
       "key": "plateStrike",
-      "connected": false,
+      "trigger": "판금 타격병의 타격",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'crabDebrisSlam' 재사용 (bossElites.js plateStriker). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/448-plate-striker-impact.png",
+      "preview": "previews/448-plate-striker-impact.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/448-plate-striker-impact.png"
+    }
   },
   {
     "id": "449-mortar-shell-impact",
@@ -36119,12 +37697,30 @@
       "backend/src/game/bossElites.js (mortarHermit)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/449-mortar-shell-impact.png",
       "key": "mortarImpact",
-      "connected": false,
+      "trigger": "박격포 착탄",
       "renderer": "frontend/src/mapdraw.js",
-      "temporary": "fx 'bombExplosion' 재사용 (bossElites.js mortarHermit). 전용 원본 제작 필요"
+      "connected": true
     },
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/449-mortar-shell-impact.png",
+      "preview": "previews/449-mortar-shell-impact.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/449-mortar-shell-impact.png"
+    }
   },
   {
     "id": "450-augment-blade-ring-annulus",
@@ -36184,15 +37780,33 @@
       "frontend/src/skillZoneFx.js (bladeRing)"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/450-augment-blade-ring-annulus.png",
       "key": "bladeRing",
-      "connected": false,
+      "trigger": "칼날 고리의 활성 띠",
       "renderer": "frontend/src/skillZoneFx.js",
-      "temporary": "캔버스 칼날과 피해 띠"
+      "connected": true
     },
     "prompt": "prompts/450-augment-blade-ring-annulus.txt",
     "reference": "references/450-augment-blade-ring-annulus.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/450-augment-blade-ring-annulus.png",
+      "preview": "previews/450-augment-blade-ring-annulus.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/450-augment-blade-ring-annulus.png"
+    }
   },
   {
     "id": "451-augment-heaven-smite-target",
@@ -36251,15 +37865,33 @@
       "작은 불티가 수직으로 사라짐"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/451-augment-heaven-smite-target.png",
       "key": "heavenSmite",
-      "connected": false,
+      "trigger": "천상 강타의 낙하",
       "renderer": "frontend/src/skillZoneFx.js",
-      "temporary": "황금색 검 실루엣과 주문 강타 소재"
+      "connected": true
     },
     "prompt": "prompts/451-augment-heaven-smite-target.txt",
     "reference": "references/451-augment-heaven-smite-target.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/451-augment-heaven-smite-target.png",
+      "preview": "previews/451-augment-heaven-smite-target.gif",
+      "frame_size": [
+        64,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/451-augment-heaven-smite-target.png"
+    }
   },
   {
     "id": "452-augment-light-trail-cut",
@@ -36313,15 +37945,33 @@
       "불티가 교대하며 가운데 자국 유지"
     ],
     "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/452-augment-light-trail-cut.png",
       "key": "lightTrail",
-      "connected": false,
+      "trigger": "빛의 궤적 활성 경로",
       "renderer": "frontend/src/skillZoneFx.js",
-      "temporary": "폭 46의 세 겹 선"
+      "connected": true
     },
     "prompt": "prompts/452-augment-light-trail-cut.txt",
     "reference": "references/452-augment-light-trail-cut.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/452-augment-light-trail-cut.png",
+      "preview": "previews/452-augment-light-trail-cut.gif",
+      "frame_size": [
+        96,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/452-augment-light-trail-cut.png"
+    }
   },
   {
     "id": "453-augment-mini-king-slash",
@@ -36375,15 +38025,33 @@
       "짧게 남은 호가 사라짐"
     ],
     "runtime": {
-      "renderer": "frontend/src/skillZoneFx.js",
+      "asset": "frontend/src/assets/pixel/effects/453-augment-mini-king-slash.png",
       "key": "miniKingSlash",
-      "connected": false,
-      "temporary": "기본 판정과 같은 범위의 금색 캔버스 효과"
+      "trigger": "작은 검왕의 부채꼴 베기",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
     },
     "prompt": "prompts/453-augment-mini-king-slash.txt",
     "reference": "references/453-augment-mini-king-slash.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/453-augment-mini-king-slash.png",
+      "preview": "previews/453-augment-mini-king-slash.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/453-augment-mini-king-slash.png"
+    }
   },
   {
     "id": "454-augment-mini-king-dash",
@@ -36437,15 +38105,33 @@
       "작은 조각만 남고 사라짐"
     ],
     "runtime": {
-      "renderer": "frontend/src/skillZoneFx.js",
+      "asset": "frontend/src/assets/pixel/effects/454-augment-mini-king-dash.png",
       "key": "miniKingDash",
-      "connected": false,
-      "temporary": "기본 판정과 같은 범위의 금색 캔버스 효과"
+      "trigger": "작은 검왕의 돌진 잔상",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
     },
     "prompt": "prompts/454-augment-mini-king-dash.txt",
     "reference": "references/454-augment-mini-king-dash.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/454-augment-mini-king-dash.png",
+      "preview": "previews/454-augment-mini-king-dash.gif",
+      "frame_size": [
+        96,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/454-augment-mini-king-dash.png"
+    }
   },
   {
     "id": "455-augment-elastic-arm",

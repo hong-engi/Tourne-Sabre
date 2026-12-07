@@ -1004,9 +1004,12 @@ const methods={
       }
     }
     if (own.timeStop) {
-      timed('timeStop',V.timeStop.intervalMs,()=>{sk.stopUntil=now+V.timeStop.durationMs;});
+      const reach=SWORD_LEN*V.timeStop.radiusScale+(p.r||25);
+      timed('timeStop',V.timeStop.intervalMs,()=>{
+        sk.stopUntil=now+V.timeStop.durationMs;
+        this.reward(id).hits.push({id:`ts-${++this.sequence}`,x:p.x,y:p.y,damage:0,burst:'timeStop',r:reach});
+      });
       if (now<(sk.stopUntil||0)) {
-        const reach=SWORD_LEN*V.timeStop.radiusScale+(p.r||25);
         for (const e of this.enemies) if (e.hp>0&&near(e,p)<reach+e.r) {e.frozenUntil=now+200;this.markDom(e,id,e.frozenUntil,mod);}
         for (const s of this.projectiles) if (s.owner==='enemy'&&Math.hypot(s.x-p.x,s.y-p.y)<reach+(s.r||0)) s.frozenUntil=now+200;
       }
@@ -1748,6 +1751,7 @@ const methods={
         const base=this.skillBase(p,mod,sk,now);
         const dm=this.demoMods(id),dScale=dm?dm.dScale:1,reach=V.devourerStar.range*(dm?dm.rScale:1);
         const hit=this.enemies.filter(e=>e.hp>0&&near(e,p)<reach+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.devourerStar.targets);
+        if(hit.length)this.reward(id).hits.push({id:`star-${++this.sequence}`,x:p.x,y:p.y,damage:0,burst:'devourerStar',r:reach});
         if (dm&&hit.length&&dm.tier>=6) this.onDemoExplosion(id,p,mod,dm.sk,{x:p.x,y:p.y},Math.round(reach),V.devourerStar.power*dScale,now,null);
         hit.forEach(e=>{
           this.damageEnemy(e,Math.round(base*V.devourerStar.power*dScale),id,{flags:{aug:'star'}},now);
@@ -2226,11 +2230,13 @@ const methods={
       if (own.lifeAnchor&&hpLoss>0&&(p.hp||0)-hpLoss>0&&(p.hp||0)-hpLoss<V.lifeAnchor.hpBelow*h&&!(sk.anchor&&now<sk.anchor.until)&&this.icd(sk,'lifeAnchor',V.lifeAnchor.intervalMs,now))
         sk.anchor={x:p.x,y:p.y,born:now,until:now+V.lifeAnchor.durationMs};
       if (sk.record&&now<sk.record.until) sk.record.taken+=hpLoss;
-      if (own.escape&&(p.hp||0)-hpLoss<V.escape.hpBelow*h&&(p.hp||0)>=V.escape.hpBelow*h&&this.icd(sk,'escape',V.escape.intervalMs,now))
+      if (own.escape&&(p.hp||0)-hpLoss<V.escape.hpBelow*h&&(p.hp||0)>=V.escape.hpBelow*h&&this.icd(sk,'escape',V.escape.intervalMs,now)){
+        this.reward(id).hits.push({id:`esc-${++this.sequence}`,x:p.x,y:p.y,damage:0,burst:'escape',r:V.escape.radius});
         for (const e of this.enemies) if (e.hp>0&&near(e,p)<V.escape.radius+e.r) {
           this.applyStatus(e,{slow:[V.escape.slow,V.escape.slowMs]},now,id,0);
           if (e.tier!=='boss') {const d=near(e,p)||1,push=V.escape.push*this.domScale(id,mod);e.pushVx=(e.pushVx||0)+(e.x-p.x)/d*push;e.pushVy=(e.pushVy||0)+(e.y-p.y)/d*push;this.markDom(e,id,now+300,mod);}
         }
+      }
       if (amount+oathBlock>0) this.damageTakenAugments(p,id,sk,mod,amount+oathBlock,now);
       if (amount>0) out.push(Object.assign({},ev,{amount,brinkUntil}));
     }
@@ -2581,7 +2587,7 @@ const methods={
   },
   shotBurst(s,id,p,mod,st,now){
     const v=V.shotBurst,base=this.skillBase(p,mod,this.sk(st),now),d=this.demoMods(id),dScale=d?d.dScale:1,reach=v.radius*(d?d.rScale:1);
-    this.reward(id).hits.push({id:`sb-${++this.sequence}`,x:s.x,y:s.y,damage:0,burst:'corpse'});
+    this.reward(id).hits.push({id:`sb-${++this.sequence}`,x:s.x,y:s.y,r:reach,damage:0,burst:'shotBurst'});
     for (const e of [...this.enemies]) {
       if (!(e.hp>0)||e.part||e.invulnUntil>now||near(e,s)>=reach+e.r||now<(e.shotBurstAt||0)) continue;
       e.shotBurstAt=now+v.intervalMs;
@@ -3334,7 +3340,7 @@ const methods={
     if ((player.hp||0)>H(player)*v.hpBelow||!this.icd(sk,'selfDestruct',v.intervalMs,now)) return;
     sk.hpCost=(sk.hpCost||0)+Math.max(0,(player.hp||0)-1-(sk.hpCost||0));
     const base=this.skillBase(player,mod,sk,now);
-    this.reward(id).hits.push({id:`sd-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'corpse'});
+    this.reward(id).hits.push({id:`sd-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'selfDestruct',r:v.range});
     const d=this.demoMods(id),dScale=d?d.dScale:1;
     this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,player)<v.range+e.r).sort((a,b)=>near(a,player)-near(b,player)).slice(0,v.maxTargets).forEach(e=>{
       this.damageEnemy(e,Math.max(1,Math.round(base*v.power*dScale)),id,{flags:{aug:'selfDestruct',shock:true,fromX:player.x,fromY:player.y}},now);

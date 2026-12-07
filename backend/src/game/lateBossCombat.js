@@ -188,7 +188,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         }
         const showAt=now+450,armAt=showAt+850;
         A.addHazard(e,{kind:'circle',x:e.x+Math.cos(e.facing)*90,y:e.y+Math.sin(e.facing)*90,r:130,
-          showAt,born:showAt,armAt,until:armAt+180,damage:dmg(A,e,22,now),blast:true,fx:'crabDebrisSlam'});
+          showAt,born:showAt,armAt,until:armAt+180,damage:dmg(A,e,22,now),blast:true,fx:'crabBombard'});
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:220,showAt,born:showAt,armAt,until:armAt+300,effect:'push',force:520,wind:true});
         e.patternKind='slam';e.patternFireAt=armAt;phase(e,'windup',1480,now);
       }else if(e.patternKind==='slam'){
@@ -212,7 +212,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         const dx=e.chargeEnd.x-e.x,dy=e.chargeEnd.y-e.y,len=Math.hypot(dx,dy);
         e.chargeEndAt=now+Math.max(50,len/680*1000);e.phase='charge';e.passThrough=true;
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:Math.atan2(dy,dx),length:len,width:64,armAt:now,until:e.chargeEndAt,
-          damage:dmg(A,e,18,now),arrow:true,fx:'railChargeSparks'});
+          damage:dmg(A,e,18,now),arrow:true,fx:'crabCharge'});
         return;
       }
       e.phase='hunt';e.nextAttack=now+(enraged&&!cannons.length?750:1000);

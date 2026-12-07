@@ -138,7 +138,167 @@ import musicNoteUrl from './assets/pixel/effects/353-maestro-music-note.png';
 import rpsHammerImpactUrl from './assets/pixel/effects/357-rps-hammer-impact.png';
 import rpsGreatswordUrl from './assets/pixel/weapons/360-rps-greatsword-redesign.png';
 
+
+
+
+// Web UI sheets 378–454
+import art378Url from './assets/pixel/effects/378-turret-teleport-streak.png';
+import art379Url from './assets/pixel/effects/379-satellite-throw-impact.png';
+import art380Url from './assets/pixel/effects/380-crit-shockwave.png';
+import art381Url from './assets/pixel/effects/381-blade-resonance-burst.png';
+import art382Url from './assets/pixel/effects/382-jump-landing-impact.png';
+import art383Url from './assets/pixel/effects/383-reverse-orbit-shockwave.png';
+import art384Url from './assets/pixel/effects/384-combo-master-burst.png';
+import art385Url from './assets/pixel/effects/385-toxic-death-flask.png';
+import art386Url from './assets/pixel/effects/386-augment-aftershock-earth-fracture.png';
+import art387Url from './assets/pixel/effects/387-augment-corpse-chain-burst.png';
+import art388Url from './assets/pixel/effects/388-augment-gravity-collapse-burst.png';
+import art389Url from './assets/pixel/effects/389-augment-blink-landing-surge.png';
+import art390Url from './assets/pixel/effects/390-augment-shard-mail-rupture.png';
+import art391Url from './assets/pixel/effects/391-augment-chrono-field-loop.png';
+import art392Url from './assets/pixel/effects/392-augment-gravity-field-loop.png';
+import art393Url from './assets/pixel/effects/393-augment-gravity-reversal-flip.png';
+import art394Url from './assets/pixel/effects/394-augment-tempest-suction.png';
+import art395Url from './assets/pixel/effects/395-augment-crit-damage-transfer.png';
+import art396Url from './assets/pixel/effects/396-augment-flex-blade-echo.png';
+import art397Url from './assets/pixel/effects/397-augment-soul-flame-flight.png';
+import art398Url from './assets/pixel/effects/398-augment-corpse-frost-field.png';
+import art399Url from './assets/pixel/effects/399-augment-prey-mark-sigil.png';
+import art400Url from './assets/pixel/effects/400-augment-recycled-projectile.png';
+import art401Url from './assets/pixel/effects/401-augment-taunt-standard.png';
+import art402Url from './assets/pixel/effects/402-augment-resonance-bell-wave.png';
+import art403Url from './assets/pixel/effects/403-augment-orbit-blade-wave.png';
+import art404Url from './assets/pixel/effects/404-augment-bomb-mania-charge.png';
+import art405Url from './assets/pixel/effects/405-augment-projectile-pop.png';
+import art406Url from './assets/pixel/effects/406-augment-campfire-healing.png';
+import art407Url from './assets/pixel/effects/407-augment-ally-stake-pulse.png';
+import art408Url from './assets/pixel/effects/408-augment-shadow-trap-open.png';
+import art409Url from './assets/pixel/effects/409-augment-power-zone-glyphs.png';
+import art410Url from './assets/pixel/effects/410-augment-doom-rupture.png';
+import art411Url from './assets/pixel/effects/411-augment-prism-king-nova.png';
+import art412Url from './assets/pixel/effects/412-augment-star-devour-burst.png';
+import art413Url from './assets/pixel/effects/413-augment-escape-repulse.png';
+import art414Url from './assets/pixel/effects/414-augment-flying-thorn-blade.png';
+import art415Url from './assets/pixel/effects/415-augment-parry-return-rebound.png';
+import art416Url from './assets/pixel/effects/416-augment-flash-iaido-followup.png';
+import art417Url from './assets/pixel/effects/417-augment-needle-special-tip.png';
+import art418Url from './assets/pixel/effects/418-augment-wall-impact-debris.png';
+import art419Url from './assets/pixel/effects/419-augment-mountain-fissure-trail.png';
+import art420Url from './assets/pixel/effects/420-augment-binding-thread-strip.png';
+import art421Url from './assets/pixel/effects/421-augment-mirror-shard-guard.png';
+import art422Url from './assets/pixel/effects/422-augment-time-stop-freeze.png';
+import art423Url from './assets/pixel/effects/423-augment-dragon-breath-cone.png';
+import art424Url from './assets/pixel/effects/424-augment-self-destruct-burst.png';
+import art425Url from './assets/pixel/effects/425-augment-soul-bond-tether.png';
+import art426Url from './assets/pixel/effects/426-augment-pacifist-counter-impact.png';
+import poisonShotUrl from './assets/pixel/effects/428-shroom-spore-glob.png';
+import wardenStakeSlamUrl from './assets/pixel/effects/429-warden-stake-slam.png';
+import clockScarUrl from './assets/pixel/effects/430-clockhand-scar.png';
+import skeletonShockwaveUrl from './assets/pixel/effects/431-skeleton-shockwave.png';
+import fleaLandingUrl from './assets/pixel/effects/432-flea-landing-impact.png';
+import magnetPullUrl from './assets/pixel/effects/433-magnet-pull.png';
+import magnetSlamUrl from './assets/pixel/effects/434-magnet-slam.png';
+import lanternTentaclesUrl from './assets/pixel/effects/435-lantern-tentacle-burst.png';
+import houndBiteUrl from './assets/pixel/effects/436-hound-bite.png';
+import valveShieldSlamUrl from './assets/pixel/effects/437-valve-knight-shield-slam.png';
+import valveSteamUrl from './assets/pixel/effects/438-valve-knight-steam.png';
+import gatekeeperChargeUrl from './assets/pixel/effects/439-gatekeeper-shield-charge.png';
+import crabBombardUrl from './assets/pixel/effects/440-crab-bombard-impact.png';
+import crabChargeUrl from './assets/pixel/effects/441-crab-claw-charge.png';
+import stormGlideUrl from './assets/pixel/effects/442-stormray-glide-trail.png';
+import centipedeRailUrl from './assets/pixel/effects/443-centipede-rail-run.png';
+import railCrawlerStrikeUrl from './assets/pixel/effects/444-rail-crawler-leg-strike.png';
+import balloonBombUrl from './assets/pixel/effects/445-balloon-bomb-impact.png';
+import glassLineUrl from './assets/pixel/effects/446-shotbug-glass-line.png';
+import pillarMudUrl from './assets/pixel/effects/447-sculptor-mud-puddle.png';
+import plateStrikeUrl from './assets/pixel/effects/448-plate-striker-impact.png';
+import mortarImpactUrl from './assets/pixel/effects/449-mortar-shell-impact.png';
+import bladeRingUrl from './assets/pixel/effects/450-augment-blade-ring-annulus.png';
+import heavenSmiteUrl from './assets/pixel/effects/451-augment-heaven-smite-target.png';
+import lightTrailUrl from './assets/pixel/effects/452-augment-light-trail-cut.png';
+import miniKingSlashUrl from './assets/pixel/effects/453-augment-mini-king-slash.png';
+import miniKingDashUrl from './assets/pixel/effects/454-augment-mini-king-dash.png';
+// End Web UI imports
+
 export const effectArt={
+  // Web UI sheets 378–454
+  art378: {url:art378Url,frames:4,duration:280,mode:'once'},
+  art379: {url:art379Url,frames:4,duration:280,mode:'once'},
+  art380: {url:art380Url,frames:4,duration:280,mode:'once'},
+  art381: {url:art381Url,frames:5,duration:350,mode:'once'},
+  art382: {url:art382Url,frames:4,duration:300,mode:'once'},
+  art383: {url:art383Url,frames:4,duration:320,mode:'once'},
+  art384: {url:art384Url,frames:5,duration:360,mode:'once'},
+  art385: {url:art385Url,frames:1,duration:0,mode:'static'},
+  art386: {url:art386Url,frames:4,duration:360,mode:'once'},
+  art387: {url:art387Url,frames:4,duration:360,mode:'once'},
+  art388: {url:art388Url,frames:4,duration:360,mode:'once'},
+  art389: {url:art389Url,frames:4,duration:360,mode:'once'},
+  art390: {url:art390Url,frames:4,duration:360,mode:'once'},
+  art391: {url:art391Url,frames:4,duration:720,mode:'loop'},
+  art392: {url:art392Url,frames:4,duration:720,mode:'loop'},
+  art393: {url:art393Url,frames:4,duration:360,mode:'once'},
+  art394: {url:art394Url,frames:4,duration:720,mode:'loop'},
+  art395: {url:art395Url,frames:4,duration:280,mode:'once'},
+  art396: {url:art396Url,frames:4,duration:280,mode:'once'},
+  art397: {url:art397Url,frames:4,duration:360,mode:'loop'},
+  art398: {url:art398Url,frames:4,duration:720,mode:'loop'},
+  art399: {url:art399Url,frames:1,duration:0,mode:'static'},
+  art400: {url:art400Url,frames:1,duration:0,mode:'static'},
+  art401: {url:art401Url,frames:4,duration:560,mode:'loop'},
+  art402: {url:art402Url,frames:4,duration:360,mode:'once'},
+  art403: {url:art403Url,frames:4,duration:320,mode:'once'},
+  art404: {url:art404Url,frames:4,duration:560,mode:'loop'},
+  art405: {url:art405Url,frames:4,duration:280,mode:'once'},
+  art406: {url:art406Url,frames:4,duration:560,mode:'loop'},
+  art407: {url:art407Url,frames:4,duration:560,mode:'loop'},
+  art408: {url:art408Url,frames:4,duration:720,mode:'loop'},
+  art409: {url:art409Url,frames:4,duration:720,mode:'loop'},
+  art410: {url:art410Url,frames:4,duration:360,mode:'once'},
+  art411: {url:art411Url,frames:4,duration:400,mode:'once'},
+  art412: {url:art412Url,frames:4,duration:360,mode:'once'},
+  art413: {url:art413Url,frames:4,duration:360,mode:'once'},
+  art414: {url:art414Url,frames:1,duration:0,mode:'static'},
+  art415: {url:art415Url,frames:4,duration:360,mode:'once'},
+  art416: {url:art416Url,frames:4,duration:280,mode:'once'},
+  art417: {url:art417Url,frames:1,duration:0,mode:'static'},
+  art418: {url:art418Url,frames:4,duration:320,mode:'once'},
+  art419: {url:art419Url,frames:4,duration:400,mode:'once'},
+  art420: {url:art420Url,frames:4,duration:440,mode:'loop'},
+  art421: {url:art421Url,frames:1,duration:0,mode:'static'},
+  art422: {url:art422Url,frames:4,duration:360,mode:'once'},
+  art423: {url:art423Url,frames:4,duration:440,mode:'loop'},
+  art424: {url:art424Url,frames:4,duration:360,mode:'once'},
+  art425: {url:art425Url,frames:4,duration:520,mode:'loop'},
+  art426: {url:art426Url,frames:4,duration:360,mode:'once'},
+  poisonShot: {url:poisonShotUrl,frames:4,duration:320,mode:'loop'},
+  wardenStakeSlam: {url:wardenStakeSlamUrl,frames:4,duration:200,mode:'once'},
+  clockScar: {url:clockScarUrl,frames:4,duration:640,mode:'loop'},
+  skeletonShockwave: {url:skeletonShockwaveUrl,frames:6,duration:300,mode:'once'},
+  fleaLanding: {url:fleaLandingUrl,frames:5,duration:260,mode:'once'},
+  magnetPull: {url:magnetPullUrl,frames:4,duration:480,mode:'loop'},
+  magnetSlam: {url:magnetSlamUrl,frames:4,duration:220,mode:'once'},
+  lanternTentacles: {url:lanternTentaclesUrl,frames:4,duration:240,mode:'once'},
+  houndBite: {url:houndBiteUrl,frames:4,duration:240,mode:'once'},
+  valveShieldSlam: {url:valveShieldSlamUrl,frames:4,duration:240,mode:'once'},
+  valveSteam: {url:valveSteamUrl,frames:4,duration:320,mode:'loop'},
+  gatekeeperCharge: {url:gatekeeperChargeUrl,frames:4,duration:320,mode:'loop'},
+  crabBombard: {url:crabBombardUrl,frames:5,duration:280,mode:'once'},
+  crabCharge: {url:crabChargeUrl,frames:4,duration:320,mode:'loop'},
+  stormGlide: {url:stormGlideUrl,frames:4,duration:280,mode:'loop'},
+  centipedeRail: {url:centipedeRailUrl,frames:4,duration:280,mode:'loop'},
+  railCrawlerStrike: {url:railCrawlerStrikeUrl,frames:4,duration:150,mode:'once'},
+  balloonBomb: {url:balloonBombUrl,frames:4,duration:240,mode:'once'},
+  glassLine: {url:glassLineUrl,frames:3,duration:600,mode:'loop'},
+  pillarMud: {url:pillarMudUrl,frames:3,duration:720,mode:'loop'},
+  plateStrike: {url:plateStrikeUrl,frames:4,duration:220,mode:'once'},
+  mortarImpact: {url:mortarImpactUrl,frames:4,duration:220,mode:'once'},
+  bladeRing: {url:bladeRingUrl,frames:4,duration:400,mode:'loop'},
+  heavenSmite: {url:heavenSmiteUrl,frames:4,duration:320,mode:'once'},
+  lightTrail: {url:lightTrailUrl,frames:4,duration:480,mode:'loop'},
+  miniKingSlash: {url:miniKingSlashUrl,frames:4,duration:250,mode:'once'},
+  miniKingDash: {url:miniKingDashUrl,frames:4,duration:250,mode:'once'},
+  // End Web UI effects
   giantCactusAnimation: {url:giantCactusAnimationUrl,frames:3,duration:540,mode:'loop'},
   turretBaseAnimation: {url:turretBaseAnimationUrl,frames:3,duration:480,mode:'loop'},
   bloodSealAnimation: {url:bloodSealAnimationUrl,frames:3,duration:210,mode:'once'},

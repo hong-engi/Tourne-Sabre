@@ -3760,6 +3760,10 @@ class EnemyArena {
       debuffs.dotDamage=debuffs.dotDamage||{};debuffs.dotDamage.bleed=(debuffs.dotDamage.bleed||0)+e.bleedDamage;
     }
     if (Object.keys(debuffs).length) row.debuffs=debuffs;
+    if(e.embedded?.length){
+      const embedded=e.embedded.filter(t=>t>now).length;
+      if(embedded)row.embedded=embedded;
+    }
     const staggerStarts=[];
     if(e.guardBrokenUntil>now&&Number.isFinite(e.guardBrokenAt))staggerStarts.push(e.guardBrokenAt);
     if(e.bossStaggerUntil>now&&Number.isFinite(e.bossStaggerAt))staggerStarts.push(e.bossStaggerAt);
@@ -3793,7 +3797,7 @@ class EnemyArena {
   });}
   state(now) {
     return {enemies:this.snapshot(now),
-      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,turnStart,turnAim,turnMs,vfx})=>({id,owner,...(vfx?{vfx}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
+      projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,turnStart,turnAim,turnMs,vfx,aug})=>({id,owner,...(vfx?{vfx}:{}),...(aug==='recycleShot'?{art:aug}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
         kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(kind==='sabreWave'&&sourceType?{sourceType}:{}),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
       // Hazard timing is relative (ms from now) so clients need no clock sync.
       hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
@@ -3804,15 +3808,37 @@ class EnemyArena {
       tamedVariants:this.tamedVariantRows(now),
       skillZones:this.zones.filter(z=>!z.hideScarStroke&&(z.power>0||z.fx||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.look==='concaveMirror'&&z.until>now))).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.shape,x:z.x,y:z.y,r:z.r,ring:z.ring,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.look==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
-        mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,corpseType:z.corpseType,
+        mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,corpseType:z.corpseType,specialNeedle:z.specialNeedle||undefined,
         echo:z.echo||null,follow:(z.follow||z.followOwner&&now>=z.armAt)&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.look==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;const speed=z.flight&&!z.landed?z.flight.speed:z.drift;if(speed&&z.dirX!=null&&!row.follow){row.vx=wire(z.dirX*speed/1000);row.vy=wire(z.dirY*speed/1000);if(z.flight&&!z.landed)row.moveLeft=Math.round((z.flight.range-z.flight.traveled)/speed*1000);else if(z.travelLeft!==undefined){row.moveLeft=Math.round(z.travelLeft/speed*1000);if(now<z.armAt){delete row.vx;delete row.vy;}}}else if(!row.follow){const m=wireVelocity(z,z.x,z.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}}return row;})
         .concat((this.boulders||[]).map((b,i)=>{const v=V.giantBoulder;return {id:`boulder-${b.id||i}`,owner:b.owner,skill:'giantBoulder',look:'boulderRoll',kind:'circle',tag:'giantBoulder',renderOnly:1,x:wire(b.x),y:wire(b.y),r:v.radius,moving:1,vx:wire(b.dx*v.speed/1000),vy:wire(b.dy*v.speed/1000),age:Math.max(0,Math.round(now-(b.born||now))),left:Math.max(0,Math.round((v.range-b.traveled)/v.speed*1000))};}))
         .concat((this.renderZones||[]).filter(z=>z.until>now).map(z=>compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.kind||'circle',tag:z.tag,renderOnly:1,x:z.x,y:z.y,r:z.r,age:Math.max(0,Math.round(now-z.born)),armIn:z.armAt==null?undefined:Math.round(z.armAt-now),left:Math.max(0,Math.round(z.until-now)),variant:z.variant,follow:z.follow?1:undefined})))
         .concat([...this.attackState.entries()].flatMap(([owner,state])=>{
-          const anchor=state.sk&&state.sk.anchor;
-          if(!anchor||anchor.until<=now)return [];
-          return [{id:`anchor-${owner}`,owner,skill:'lifeAnchor',look:'lifeAnchor',kind:'circle',x:anchor.x,y:anchor.y,r:24,
-            age:Math.max(0,Math.round(now-(anchor.born??now))),armIn:0,left:Math.round(anchor.until-now)}];
+          const sk=state.sk,anchor=sk&&sk.anchor,rows=[];
+          if(anchor&&anchor.until>now)rows.push({id:`anchor-${owner}`,owner,skill:'lifeAnchor',look:'lifeAnchor',kind:'circle',x:anchor.x,y:anchor.y,r:24,
+            age:Math.max(0,Math.round(now-(anchor.born??now))),armIn:0,left:Math.round(anchor.until-now)});
+          const p=this.playerInfo.get(owner);
+          if(!p||!(p.hp>0))return rows;
+          const mod=modifiers(p.augments),soul=sk&&sk.soul,guard=sk&&sk.mirrorGuard;
+          const bound=mod.own.soulBond&&soul&&soul.until>now&&this.byId(soul.id);
+          if(bound&&bound.hp>0){
+            const dx=bound.x-p.x,dy=bound.y-p.y;
+            rows.push({id:`soul-${owner}`,owner,skill:'soulBond',look:'soulBondTether',kind:'line',renderOnly:1,
+              x:p.x,y:p.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:24,armIn:0,left:soul.until-now});
+          }
+          if(mod.own.threadBind&&sk?.thread?.length>1){
+            const linked=sk.thread.filter(b=>b.until>now).map(b=>({until:b.until,e:this.byId(b.id)})).filter(b=>b.e?.hp>0);
+            const first=linked[0];
+            for(let i=1;i<linked.length;i++){
+              const next=linked[i],dx=next.e.x-first.e.x,dy=next.e.y-first.e.y;
+              rows.push({id:`thread-${owner}-${next.e.id}`,owner,skill:'threadBind',look:'needleBinding',kind:'line',renderOnly:1,
+                x:first.e.x,y:first.e.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:20,armIn:0,left:Math.min(first.until,next.until)-now});
+            }
+          }
+          if(mod.own.mirrorGuard&&guard&&guard.n>0)rows.push({id:`mirror-${owner}`,owner,skill:'mirrorGuard',look:'mirrorGuardShards',
+            kind:'circle',renderOnly:1,follow:1,x:p.x,y:p.y,r:(p.r||25)+V.mirrorGuard.radius,charges:guard.n,armIn:0,left:250});
+          if(mod.tempest&&p.skillState?.fast)rows.push({id:`tempest-${owner}`,owner,skill:'tempest',look:'tempestSuction',
+            kind:'circle',renderOnly:1,follow:1,x:p.x,y:p.y,r:300,ring:190,armIn:0,left:250});
+          return rows;
         })),
       walls:this.walls.map(w=>{const row=compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn});const sp=w.launched?V.wallLaunch.speed:w.chase&&now<w.until?w.chase:0;if(sp){const dx=w.launched?w.nx:w.moveDx??w.nx,dy=w.launched?w.ny:w.moveDy??w.ny;row.vx=wire(dx*sp/1000);row.vy=wire(dy*sp/1000);}return row;}),
       decoys:this.decoys.filter(d=>!d.hidden).map(d=>{const row=compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,r:d.r,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined,scarecrow:d.scarecrow||undefined});const m=wireVelocity(d,d.x,d.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}return row;}),

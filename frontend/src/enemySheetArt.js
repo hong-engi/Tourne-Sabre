@@ -74,7 +74,7 @@ import scrapCaptainUrl from './assets/pixel/enemies/208-elite-scrap-captain.png'
 import knotstumpUrl from './assets/pixel/enemies/209-knotstump.png';
 import rootletUrl from './assets/pixel/enemies/210-rootlet.png';
 import galewingUrl from './assets/pixel/enemies/211-galewing.png';
-import railCrawlerUrl from './assets/pixel/enemies/212-rail-crawler.png';
+import railCrawlerUrl from './assets/pixel/enemies/427-rail-crawler-redraw.png';
 
 export const enemySheetArt={
   rootBinder: {url:rootBinderUrl,frames:1,duration:0,mode:'static'},

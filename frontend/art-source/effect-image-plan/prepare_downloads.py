@@ -24,6 +24,17 @@ DIRECTIONAL_OFFSETS = {
     '347-crab-cannon-muzzle': [-18, -4, 2, 0],
     '351-centipede-glass-volley-flash': [-24, 0, -14, -24],
 }
+LEFT_ORIGIN_SHEETS = {
+    '433-magnet-pull', '437-valve-knight-shield-slam', '438-valve-knight-steam',
+    '453-augment-mini-king-slash',
+}
+CELL_ANCHOR_SHEETS = {
+    '378-turret-teleport-streak', '395-augment-crit-damage-transfer', '396-augment-flex-blade-echo',
+    '416-augment-flash-iaido-followup', '420-augment-binding-thread-strip',
+    '425-augment-soul-bond-tether', '436-hound-bite', '451-augment-heaven-smite-target',
+    '452-augment-light-trail-cut', '454-augment-mini-king-dash',
+}
+FILAMENT_SHEETS = {'420-augment-binding-thread-strip', '425-augment-soul-bond-tether'}
 
 
 def cells_for(entry, source):
@@ -86,6 +97,11 @@ def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=N
         assert fixed.size == (width, height), (entry['id'], index, fixed.size)
         fixed.save(fixer_dir / f'{index:02d}.png')
         fixed.putalpha(fixed.getchannel('A').point(lambda a: 255 if a >= 128 else 0))
+        if entry['id'] in FILAMENT_SHEETS:
+            # Keep source coverage for filaments thinner than the restored grid.
+            filament = crop.resize(fixed.size, Image.Resampling.BOX)
+            filament.putalpha(filament.getchannel('A').point(lambda a: 255 if a >= 24 else 0))
+            fixed = Image.alpha_composite(filament, fixed)
         frames.append(fixed)
         metadata.append({'source_anchor': [x, y], 'source_crop': box, 'fixer': result})
     return frames, {'force_step': pitch, 'detected_step': [probe['step_x'], probe['step_y']],
@@ -346,11 +362,19 @@ def received_cells(entry, source):
         rgb = rgba[:, :, :3]
         # The pale opaque corners are remnants of the generated background.
         alpha &= ~((rgb.min(axis=2) > 200) & (np.ptp(rgb, axis=2) < 12))
-    rows = source_cuts(alpha.sum(axis=1), entry['rows'])
+    if entry['id'] in CELL_ANCHOR_SHEETS:
+        rows = np.linspace(0, source.height, entry['rows'] + 1, dtype=int).tolist()
+    else:
+        rows = source_cuts(alpha.sum(axis=1), entry['rows'])
     cells, boxes = [], []
     for top, bottom in zip(rows, rows[1:]):
-        columns = source_cuts(alpha[top:bottom].sum(axis=0), entry['columns'])
+        if entry['id'] in CELL_ANCHOR_SHEETS or entry['frames'] < entry['rows'] * entry['columns']:
+            columns = np.linspace(0, source.width, entry['columns'] + 1, dtype=int).tolist()
+        else:
+            columns = source_cuts(alpha[top:bottom].sum(axis=0), entry['columns'])
         for left, right in zip(columns, columns[1:]):
+            if len(cells) == entry['frames']:
+                break
             box = (left, top, right, bottom)
             cell = source.crop(box)
             mask = alpha[top:bottom,left:right].astype(np.uint8)
@@ -370,6 +394,10 @@ def received_anchors(entry, cells, boxes):
     centers = [((left+right)/2, (top+bottom)/2) for left, top, right, bottom in bounds]
     width, height = entry['frame_size']
     id = entry['id']
+    if id in CELL_ANCHOR_SHEETS:
+        return [(cell.width / 2, cell.height / 2) for cell in cells], (width / 2, height / 2)
+    if id in LEFT_ORIGIN_SHEETS:
+        return [(bound[0], y) for bound, (_, y) in zip(bounds, centers)], (3, height / 2)
     if id == '306-swordsaint-sprite-animation-redraw':
         return [(x, bound[3]) for (x, _), bound in zip(centers, bounds)], (width/2, height-3)
     if id in {'31-meteor-sword-fall', '42-meteor-rock', '53-anvil-drop'}:
@@ -382,7 +410,7 @@ def received_anchors(entry, cells, boxes):
         columns = entry['columns']
         anchors = []
         for start in range(0, len(cells), columns):
-            stop = start + columns
+            stop = min(start + columns, len(cells))
             strongest = max(range(start, stop), key=lambda i: np.count_nonzero(cells[i].getchannel('A')))
             y = centers[strongest][1]
             anchors.extend((x, y) for x, _ in centers[start:stop])
@@ -447,6 +475,8 @@ def main():
         else:
             metadata['edits'] = cleanup(entry, frames, corrections)
             metadata['edits'].extend(finish_animation(id, frames))
+            if id in FILAMENT_SHEETS:
+                metadata['edits'].append({'reason': '복원 격자보다 가는 연결선을 원본 알파 커버리지로 보존'})
         if id in DIRECTIONAL_OFFSETS:
             for index, offset in enumerate(DIRECTIONAL_OFFSETS[id]):
                 if not offset:

@@ -171,7 +171,7 @@ function createEliteAI(helpers){
         const points=[[e.lockX,e.lockY],[e.lockX+95,e.lockY-65],[e.lockX-95,e.lockY+65]];
         for(let i=0;i<points.length;i++){
           const x=clamp(points[i][0],-edgeOf(A,80),edgeOf(A,80)),y=clamp(points[i][1],-edgeOf(A,80),edgeOf(A,80)),arm=now+1000+i*390;
-          A.addHazard(e,{kind:'circle',x,y,r:68,armAt:arm,until:arm+190,damage:dmg(A,e,16,now),blast:true,fx:'bombExplosion'});
+          A.addHazard(e,{kind:'circle',x,y,r:68,armAt:arm,until:arm+190,damage:dmg(A,e,16,now),blast:true,fx:'mortarImpact'});
         }
       }
       if(e.phase==='hunt')keepRange(e,c,440,100,.35);else stop(e);
@@ -214,7 +214,7 @@ function createEliteAI(helpers){
       const now=c.now;
       const strike=arm=>{
         const a=e.facing+e.strikeSide*Math.PI/2,px=clamp(e.lockX+Math.cos(a)*112,-edgeOf(A,75),edgeOf(A,75)),py=clamp(e.lockY+Math.sin(a)*112,-edgeOf(A,75),edgeOf(A,75));
-        A.addHazard(e,{kind:'circle',x:px,y:py,r:88,armAt:arm,until:arm+210,damage:dmg(A,e,17,now),blast:true,fx:'crabDebrisSlam'});
+        A.addHazard(e,{kind:'circle',x:px,y:py,r:88,armAt:arm,until:arm+210,damage:dmg(A,e,17,now),blast:true,fx:'plateStrike'});
       };
       if(e.phase==='windup'&&now>=e.phaseUntil){
         e.bodyActionAt=now;

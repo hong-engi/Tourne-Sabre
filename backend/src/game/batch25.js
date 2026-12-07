@@ -68,7 +68,7 @@ const methods={
       if (isSpecial) pwr*=V.russianNeedles.specialDamage;
       const fx={look:'needleDownpour',shape:'circle',at:'self',r:v.radius,delay:v.delayMs+i*v.staggerMs,power:Math.round(pwr*1000)/1000,warn:true,tag:'needleDownpour',red:isLast};
       if (isSpecial) fx.status={stun:V.russianNeedles.stunMs};
-      this.addZone(ctx,'needleRain',fx,{aug:true,downpour:true,needleKey:`dp${i}`,x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d,cap});
+      this.addZone(ctx,'needleRain',fx,{aug:true,downpour:true,specialNeedle:isSpecial,needleKey:`dp${i}`,x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d,cap});
     }
   },
   // 실 꿰기: needle hits tie up to a few enemies for a short while.
