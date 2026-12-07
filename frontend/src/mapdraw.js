@@ -807,6 +807,11 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
   ctx.save();ctx.rotate(-angle);paintCurrent(ctx,w,h,radius);ctx.restore();
 }
 const paintSabre=(ctx,w,h,radius)=>sprite(ctx,'sabre',-w/2,-radius-h/2,w,h,0,1,sabreSlices(w,h));
+function paintExtendedSabre(ctx,w,h){
+  if(!sprites.sabre?.naturalWidth)return false;
+  paintSabre(ctx,w,h,h/2);
+  return true;
+}
 const IGNITE_EMBERS=['#ff2a1a','#ff4a22','#ff7a2a','#ffb347'];
 // Ignite embers: square red pixels that leave the current blade and rise
 // straight up on screen. Drawn in device space so the pixels stay axis-aligned.
@@ -1638,7 +1643,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor){z.x=anchor.x;z.y=anchor.y;}
     }
-    const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
+    const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+Math.max(60,z.width||0);
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const own=z.owner===hero.id,tint=z.support?'140,220,150':own?'120,230,220':'190,160,255';
     ctx.save();ctx.translate(x,y);
@@ -1646,7 +1651,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor)paintProcessedEffect(ctx,'umbrellaCanopy',anchor.x-z.x,anchor.y-z.y-18,56,0,{alpha:.86});
     }
-    if(skillZoneFx.draw(ctx,z,{tint,reduced,time,paintSilhouette:spriteSilhouette,paintArt:paintEffectArt,paintFx:paintProcessedEffect,paintAfterSpin:(c,zone)=>paintAfterSpin(c,zone,reduced),paintGhost:(c,opts={})=>{
+    if(skillZoneFx.draw(ctx,z,{tint,reduced,time,paintSilhouette:spriteSilhouette,paintArt:paintEffectArt,paintFx:paintProcessedEffect,paintAfterSpin:(c,zone)=>paintAfterSpin(c,zone,reduced),paintBlade:paintExtendedSabre,paintGhost:(c,opts={})=>{
       const mode=opts.mode||'echo';
       const styles={
         echo:{filter:'hue-rotate(140deg) saturate(2.1) brightness(1.45)',glow:'#6ef7e8',chroma:true},

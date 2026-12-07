@@ -2969,7 +2969,9 @@ class EnemyArena {
       if(bladeContact)flags.bladeContact=bladeContact;
       const swordBonus=sword&&mod.own.heavySwing?V.heavySwing.damage:0;
       const pushX=e.pushVx||0,pushY=e.pushVy||0;
+      const parry=blade==='main'&&mod.own.godParry&&this.godParryReady(hitTarget,now);
       const landed=this.damageEnemy(e,damage,id,{...impact,canDeflectSpin:blade==='main'&&!skill.mainThrow,nx:dx/distance,ny:dy/distance,thrust:caster&&skill.thrust,thrustToken:pose.thrustToken,skillSword:caster&&!!(skill.thrust||skill.dash||skill.whirl||skill.giant||skill.twin),sweep:true,critRolled:true,flags,blade,sword,swordBonus,tip,angle:pose.sw_angle},now);
+      if (landed&&parry&&hitTarget.hp>0) this.godParryHit(hitTarget,player,id,mod,this.sk(ownerState),now);
       if (landed&&hitTarget.hp>0&&blade==='sk-scabbard-0'&&mod.own.endlessScabbard) {
         const v=V.endlessScabbard,scale=this.domScale(id,mod),exhaustEnd=now+Math.round(v.exhaustMs*scale);
         hitTarget.exhaustUntil=Math.max(hitTarget.exhaustUntil||0,exhaustEnd);

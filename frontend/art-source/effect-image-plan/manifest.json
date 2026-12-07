@@ -4430,7 +4430,7 @@
       "stormray.png"
     ],
     "prompt": "prompts/48-ufo-abduct.txt",
-    "reference": "references/48-ufo-abduct.png",
+    "reference": "references/48-ufo-abduct-contact.png",
     "reason": "ufoAbduct의 상공 비행접시 고유 픽셀 아트가 필요합니다.",
     "frames_description": [
       "1. 왼쪽부터 반짝이는 돔 아래 불빛.",
@@ -4454,7 +4454,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "공중에서 나타나 적을 끌어당기는 UFO 비행접시입니다. 광선은 코드로 그리므로 비행접시 본체만 그립니다.",
+    "reference_context": "납치 대상으로 선택한 일반 적을 반경 55 표시가 0.4초 동안 따라갑니다. 빔이 켜질 때 그 표적에게만 처치 피해를 주며 다른 적은 빔 안에서도 피해를 받지 않습니다.",
     "asset_type": "body",
     "processing": {
       "output": "processed/48-ufo-abduct.png",
@@ -4478,7 +4478,8 @@
       "key": "ufoAbduct",
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
-    }
+    },
+    "reference_pinned": true
   },
   {
     "id": "49-worm-march",
@@ -5071,7 +5072,7 @@
       "bomber.png"
     ],
     "prompt": "prompts/56-bomb-courier.txt",
-    "reference": "references/56-bomb-courier.png",
+    "reference": "references/56-bomb-courier-contact.png",
     "reason": "bombCourier는 현재 폭발 원만 그려져 날아가는 폭탄 배달부 스프라이트가 필요합니다.",
     "frames_description": [
       "1. 심지에 불꽃이 튀며 앞으로 기울어진 둥근 폭탄.",
@@ -5095,7 +5096,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "적에게 달려가 자폭하는 작은 폭탄 배달부(태엽 폭탄/폭탄 소포)입니다.",
+    "reference_context": "이동 중 골렘 몸체 반경 32가 적과 닿는 순간 폭발합니다. 그때 중심 기준 반경 140에 공격력 200% 피해를 줍니다. 골렘은 초당 420으로 표적을 추격합니다.",
     "asset_type": "body",
     "processing": {
       "output": "processed/56-bomb-courier.png",
@@ -5119,7 +5120,8 @@
       "key": "bombCourier",
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
-    }
+    },
+    "reference_pinned": true
   },
   {
     "id": "57-synergy-crit",
@@ -11109,7 +11111,7 @@
       "effects/crescent.png"
     ],
     "prompt": "prompts/127-ghost-fleet-pixel-redraw.txt",
-    "reference": "references/127-ghost-fleet-pixel-redraw.png",
+    "reference": "references/127-ghost-fleet-pixel-redraw-contact.png",
     "reason": "반투명 청록 돛과 선체 외곽의 무른 빛띠가 뒤섞여, 작은 크기에서 배의 윤곽이 흐려집니다. 기준 크기의 픽셀 격자에서 다시 그립니다.",
     "frames_description": [
       "두 돛이 오른쪽으로 팽팽하게 펼쳐집니다.",
@@ -11133,7 +11135,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "51-ghost-fleet 원본을 실루엣과 동작의 기준으로 사용합니다. 오른쪽을 향한 배, 찢어진 두 돛, 뾰족한 뱃머리와 짧은 뱃머리 장식을 유지하세요. 어두운 청록 선체, 밝은 민트색 돛, 두 색의 단단한 외곽으로 표현하세요. 돛과 돛 사이는 투명하게 갈라 두고, 배 자체는 불투명 픽셀로 그리세요. 선체와 돛대 기준점은 고정하고 돛자락의 팽창과 접힘으로 움직임을 표현하세요.",
+    "reference_context": "길이 1400·폭 85·간격 110의 세 항로를 0.7초 먼저 예고합니다. 배는 초당 1800씩 움직입니다. 각 뱃머리가 닿을 때 공격력 250% 피해, 세 척이 같은 적을 맞혀도 한 번입니다.",
     "asset_type": "body",
     "redraw_of": "51-ghost-fleet",
     "processing": {
@@ -11158,7 +11160,8 @@
       "key": "ghostFleet",
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
-    }
+    },
+    "reference_pinned": true
   },
   {
     "id": "128-elite-bladedancer-anim-pixel-redraw",
@@ -34388,7 +34391,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "드래곤 브레스 발동에 사용할 브레스 불꽃 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reference_context": "시전자 중심에 고정한 각도 70도, 최대 길이 360의 부채꼴이 160ms 동안 뻗습니다. 실제 불길 앞선이 닿을 때 적마다 공격력 200% 피해를 한 번 줍니다.",
     "reason": "증강 이펙트 보강 · 발동 방향과 불길의 질감이 드러나는 전용 화염층입니다. 넓은 부채꼴 판정은 게임에서 별도로 표시합니다.",
     "frames_description": [
       "왼쪽 한 점에서 오른쪽으로 세 갈래 주황 불길",
@@ -34397,8 +34400,9 @@
       "주 흐름은 유지하고 불씨가 짧아져 처음과 연결됨"
     ],
     "prompt": "prompts/423-augment-dragon-breath-cone.txt",
-    "reference": "references/423-augment-dragon-breath-cone.png",
-    "status": "미제작"
+    "reference": "references/423-augment-dragon-breath-cone-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "424-augment-self-destruct-burst",
@@ -36440,6 +36444,124 @@
     "prompt": "prompts/454-augment-mini-king-dash.txt",
     "reference": "references/454-augment-mini-king-dash.png",
     "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "455-augment-elastic-arm",
+    "name": "고무고무 팔 · 늘어나는 검",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      18,
+      50
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 450,
+    "sheet_size": [
+      18,
+      50
+    ],
+    "source_request_size": [
+      18,
+      50
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "sabre.png",
+      "enemies/134-elite-rail-ravager-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사",
+        "role": "caster"
+      },
+      {
+        "path": "sabre.png",
+        "label": "게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사에 붙은 검이 250ms 동안 폭 52로 최대 길이 850까지 늘어납니다. 뻗는 중 닿은 적마다 공격력 200% 피해를 한 번 주고 200ms 동안 돌아옵니다.",
+    "reason": "현재 플레이에 연결된 게임 소재로 범위와 접촉 시점을 표시합니다.",
+    "frames_description": [
+      "접촉 판정 시점"
+    ],
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/sabre.png",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "key": "elasticArm",
+      "connected": true
+    },
+    "prompt": "prompts/455-augment-elastic-arm.txt",
+    "reference": "references/455-augment-elastic-arm-contact.png",
+    "status": "기존 소재 적용",
+    "reference_pinned": true
+  },
+  {
+    "id": "456-augment-god-parry",
+    "name": "패링의 신 · 반격",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      128,
+      32
+    ],
+    "source_request_size": [
+      128,
+      32
+    ],
+    "sources": [
+      "backend/src/game/batch17.js",
+      "frontend/src/mapdraw.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "effects/119-deflect-impact-animation.png",
+      "enemies/134-elite-rail-ravager-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사",
+        "role": "caster"
+      },
+      {
+        "path": "effects/119-deflect-impact-animation.png",
+        "label": "게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "주검이 공격 준비 중인 적에게 실제로 적중했을 때 그 적 위치에서 반격이 터집니다. 반경 공격 없이 해당 적에게 공격력 250% 피해를 줍니다.",
+    "reason": "현재 플레이에 연결된 게임 소재로 범위와 접촉 시점을 표시합니다.",
+    "frames_description": [
+      "주검 접촉 순간 반격 스파크가 시작해 사라짐"
+    ],
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/119-deflect-impact-animation.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "key": "deflectImpact",
+      "connected": true
+    },
+    "prompt": "prompts/456-augment-god-parry.txt",
+    "reference": "references/456-augment-god-parry-contact.png",
+    "status": "기존 소재 적용",
     "reference_pinned": true
   }
 ]

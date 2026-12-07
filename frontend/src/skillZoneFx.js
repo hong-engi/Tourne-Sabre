@@ -286,11 +286,11 @@
   }
 
   function dragonBreathCone(q,f){
-    const ctx=q.ctx,t=q.t,reduced=q.reduced;const len=f.len,half=f.half;
-        const reach=reduced?len:len*clamp((t.active+60)/220);
+    const ctx=q.ctx,t=q.t;const len=f.len,half=f.half;
+        const reach=len*clamp(t.active/(q.z.every||160));
         ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,reach,-half,half);ctx.closePath();ctx.fillStyle='rgba(255,115,45,.26)';ctx.fill();
         ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,reach*.72,-half*.65,half*.65);ctx.closePath();ctx.fillStyle='rgba(255,215,115,.35)';ctx.fill();
-        arc(ctx,reach*.95,-half,half,'rgba(255,180,95,.85)',2.5);
+        arc(ctx,reach,-half,half,'rgba(255,180,95,.85)',2.5);
   }
 
   function emberFieldCircle(q){
@@ -454,15 +454,25 @@
         for(let i=1;i<=4;i++){const px=len*i/5;line(ctx,px,-w*.22,px,w*.22,ink(.65*fade),1.5);}
   }
 
-  function ghostFleetLine(q,f){
-    const ctx=q.ctx,t=q.t,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;const len=f.len,w=f.w,travel=f.travel,fade=f.fade;
-        ctx.fillStyle=ink(.14*fade);ctx.fillRect(0,-w/2,len,w);
-        if(!paintFx?.(ctx,'ghostFleet',travel,0,Math.min(94,w*1.5),t.active,{reduced})){
-          line(ctx,0,-w*.25,travel,-w*.25,ink(.7*fade),2);
-          line(ctx,0,w*.25,travel,w*.25,ink(.7*fade),2);
-          ctx.beginPath();ctx.moveTo(travel+10,0);ctx.lineTo(travel-14,-w*.3);ctx.lineTo(travel-14,w*.3);ctx.closePath();
-          ctx.fillStyle=ink(.55*fade);ctx.fill();
-        }
+  function ghostFleet(q){
+    if(q.warning)return standard(q);
+    const {ctx,z,t,ink,reduced,paintFx}=q,w=z.width,size=w*4/3;
+    ctx.rotate(z.angle);
+    if(!paintFx?.(ctx,'ghostFleet',-size*7/16,0,size,t.active,{reduced})){
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-w,-w/2);ctx.lineTo(-w,w/2);ctx.closePath();
+      ctx.fillStyle=ink(.55);ctx.fill();
+    }
+    line(ctx,-2,-w/2,-2,w/2,ink(.55),3);
+    return true;
+  }
+
+  function elasticBlade(q){
+    const {ctx,z,t,ink,paintBlade}=q;
+    const length=z.length*clamp(Math.min(t.active/z.every,z.left/(t.duration-z.every)));
+    if(length<=0)return true;
+    ctx.rotate(z.angle+Math.PI/2);
+    if(!paintBlade?.(ctx,z.width,length))sword(ctx,0,0,0,length,ink(.9));
+    return true;
   }
 
   function iaidoLine(q,f){
@@ -965,10 +975,15 @@
 
   function meteorCircle(q,bomber){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
-      if(bomber&&z.moving&&paintFx?.(ctx,'bombCourier',0,0,Math.min(64,r*1.2),t.active,{reduced})){
+      if(bomber&&z.moving){
+        const body=z.width||64;
+        if(!paintFx?.(ctx,'bombCourier',0,0,body*4/3,t.active,{reduced})){
+          ctx.fillStyle=ink(.55);ctx.beginPath();ctx.arc(0,0,body/2,0,TAU);ctx.fill();
+        }
+        arc(ctx,body/2,0,TAU,ink(.35),1.5);
         return;
       }
-      const expand=reduced?1:clamp(t.active/180);
+      const expand=bomber||reduced?1:clamp(t.active/180);
       arc(ctx,r*expand,0,TAU,ink(.75),3);
       if(!paintFx?.(ctx,'bombExplosion',0,0,r*1.85,t.active,{left:z.left,reduced})){
         for(let i=0;i<8;i++){const a=i*TAU/8;line(ctx,Math.cos(a)*r*.25*expand,Math.sin(a)*r*.25*expand,Math.cos(a)*r*.9*expand,Math.sin(a)*r*.9*expand,ink(.8),3);}
@@ -1612,13 +1627,13 @@
     ctx.restore();return true;
   }
   // Returns false only when the zone has no registered look.
-  function draw(ctx,z,{tint='120,230,220',reduced=false,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin}={}) {
+  function draw(ctx,z,{tint='120,230,220',reduced=false,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade}={}) {
     const L=LOOKS[z.look];
     if(!L)return false;
     if(z.left<=0&&!L.always)return true;
     const armIn=L.linger?z.armIn-z.every:z.armIn;
     const color=colorOf(z,L,tint);
-    const q={ctx,z,L,t:timing(z,armIn),warning:armIn>0,r:z.r||0,reduced,tint,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,color,ink:a=>`rgba(${color},${a})`};
+    const q={ctx,z,L,t:timing(z,armIn),warning:armIn>0,r:z.r||0,reduced,tint,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade,color,ink:a=>`rgba(${color},${a})`};
     q.ghost=opts=>{
       if(paintGhost){paintGhost(ctx,opts||{});return;}
       fallbackGhost(ctx,q.ink,opts);
@@ -1782,7 +1797,8 @@
   def('voidSlash',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,false);})});
   def('mirrorGiant',{draw:kinds(function(q,f){spaceLine(q,f,false);})});
   def('clockHands',{tint:GOLD,draw:kinds(clockHandsLine)});
-  def('ghostFleet',{tint:VIOLET,draw:kinds(ghostFleetLine)});
+  def('ghostFleet',{tint:VIOLET,raw:ghostFleet});
+  def('elasticArm',{raw:elasticBlade});
   def('dragonBreath',{tint:ORANGE,draw:kinds(null,function(q){dragonBreathCone(q,coneFrame(q));})});
 
   def('sawThrow',{draw:kinds(function(q,f){

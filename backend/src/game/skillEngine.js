@@ -1362,10 +1362,26 @@ const methods={
       if(z.wallNet)continue;
       const owner=byId.get(z.owner);
       if (z.tag==='miniKing') {this.stepMiniKing(z,owner,now,dt);continue;}
+      if (z.tag==='elastic'||z.tag==='dragonBreath') {
+        if (!owner) {z.until=now;continue;}
+        if (z.follow) {z.x=owner.x;z.y=owner.y;}
+        const length=z.len,age=now-z.born;
+        if (age>0&&age<=z.every+dt*1000) {
+          z.len=length*Math.min(1,age/z.every);
+          this.fireZone(z,owner,now);
+          z.len=length;
+        }
+        continue;
+      }
+      if (z.ufoTarget&&now<z.armAt) {
+        if (z.ufoTarget.hp<=0) {z.until=now;continue;}
+        z.x=z.ufoTarget.x;z.y=z.ufoTarget.y;
+      }
       if (z.travelLeft!==undefined) {
         if (!owner||(z.actor&&now>=z.actor.until)) {z.until=now;continue;}
         if (now<z.armAt) continue;
-        const step=Math.min(z.travelLeft,z.drift*dt);
+        const activeDt=z.tag==='ghostShip'?Math.min(dt,(now-z.armAt)/1000):dt;
+        const step=Math.min(z.travelLeft,z.drift*activeDt);
         if (step>0) {
           z.len=step;
           this.fireZone(z,owner,now);
@@ -1380,6 +1396,10 @@ const methods={
       if(z.bounce&&z.bounce.left>=0&&now>=z.armAt)this.bounceZone(z,now,dt);
       if(z.flight&&!z.landed){
         const flight=z.flight,step=Math.min(flight.range-flight.traveled,flight.speed*dt);
+        if (!z.mirrored&&flight.pursuit?.hp>0) {
+          const dx=flight.pursuit.x-z.x,dy=flight.pursuit.y-z.y,d=Math.hypot(dx,dy);
+          if (d>0) {z.dirX=dx/d;z.dirY=dy/d;}
+        }
         let travel=step,collided=false,hitE=null;
         for(const e of this.enemies){
           if(!(e.hp>0)||(z.skipIds&&z.skipIds.has(e.id)))continue;
@@ -1392,7 +1412,7 @@ const methods={
             else if(proj<0&&flight.traveled>0&&-proj<=Math.min(catchR,flight.traveled)&&dx*dx+dy*dy<=catchR*catchR){travel=0;collided=true;hitE=e;break;}
             continue;
           }
-          const r=(z.r||0)+(e.r||0),b=dx*z.dirX+dy*z.dirY,c=dx*dx+dy*dy-r*r,disc=b*b-c;
+          const r=(flight.contactRadius??z.r??0)+(e.r||0),b=dx*z.dirX+dy*z.dirY,c=dx*dx+dy*dy-r*r,disc=b*b-c;
           if(c<=0){travel=0;collided=true;hitE=e;break;}
           if(disc>=0){const t=-b-Math.sqrt(disc);if(t>=0&&t<=travel){travel=t;collided=true;hitE=e;}}
         }
@@ -1404,7 +1424,10 @@ const methods={
         if(collided&&hitE&&this.batch25SawBounce(z,hitE,owner,now))continue;
         if(collided||flight.traveled>=flight.range){
           z.landed=true;z.landedAt=now;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
-          if(z.skill==='bombCourier')z.impactAt=now;
+          if(z.skill==='bombCourier'){
+            if (!collided) {z.until=now;continue;}
+            z.impactAt=now;
+          }
         }
         else continue;
       }
@@ -1662,6 +1685,7 @@ const methods={
         if (now>=g.until||g.left<=0) continue;
         for (const s of this.projectiles) {
           if (g.left<=0||s.owner!=='enemy'||s.until<=now||Math.hypot(s.x-p.x,s.y-p.y)>g.r+(s.r||8)) continue;
+          if (g.skill==='dimShield'&&s.unblockable) continue;
           g.left--;
           if (g.reflect) {
             this.batch26Reflect(s,id,p,sk,mod,now);
@@ -3368,7 +3392,8 @@ const methods={
       if (!t) {sk.icd.elasticArm=0;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.addZone(ctx,'elasticArm',{look:'thrust',shape:'line',at:'self',len:Math.min(v.range,d+t.r),w:v.width,last:350,power:v.power,once:true,tag:'elastic'});
+      this.addZone(ctx,'elasticArm',{look:'elasticArm',shape:'line',at:'self',follow:true,len:Math.min(v.range,d+t.r),w:v.width,
+        every:v.extendMs,last:v.extendMs+v.retractMs,power:v.power,once:true,tag:'elastic'});
     });
     if (own.laserPointer) timed('laserPointer',V.laserPointer.intervalMs,ctx=>{
       const v=V.laserPointer,a=p.sw_angle;

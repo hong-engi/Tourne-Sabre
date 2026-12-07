@@ -49,10 +49,13 @@ const methods={
       });
     }
     if (own.ghostFleet) timed('ghostFleet',V.ghostFleet.intervalMs,()=>{
-      const v=V.ghostFleet,a=this.random()*Math.PI,cos=Math.cos(a),sin=Math.sin(a),hitIds=new Set(),b=base();
+      const v=V.ghostFleet,a=this.random()*Math.PI,cos=Math.cos(a),sin=Math.sin(a),hitIds=new Set();
       for (let k=0;k<v.lanes;k++) {
         const off=(k-(v.lanes-1)/2)*v.spacing;
-        zone(this,id,'ghostFleet',p.x-cos*v.len/2-sin*off,p.y-sin*v.len/2+cos*off,now,b,Object.assign({look:'ghostFleet',shape:'line',angle:a,len:v.len,w:v.width,power:v.power,once:true,hitIds,warn:true,tag:'ghostShip'},later(v.delayMs,now)));
+        const start={x:p.x-cos*v.len/2-sin*off,y:p.y-sin*v.len/2+cos*off};
+        const ctx=this.ctxAt(p,id,sk,mod,now,start,cos,sin);
+        this.addTravelingLine(ctx,'ghostFleet',{look:'ghostFleet',length:v.len,width:v.width,speed:v.speed,power:v.power,delay:v.delayMs,tag:'ghostShip'},
+          {hitIds,warn:true,aug:true});
       }
     });
     if (own.bombCourier) timed('bombCourier',V.bombCourier.intervalMs,ctx=>{
@@ -60,7 +63,8 @@ const methods={
       if (!t) {sk.icd.bombCourier=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.demoBlast(this.addZone(ctx,'bombCourier',{look:'bombCourier',shape:'circle',at:'self',r:v.radius,flight:{range:Math.max(60,d),speed:v.speed},power:v.power,tag:'courier'},{aug:true,landMs:300}),now);
+      this.demoBlast(this.addZone(ctx,'bombCourier',{look:'bombCourier',shape:'circle',at:'self',r:v.radius,w:v.contactRadius*2,
+        flight:{range:v.range,speed:v.speed,contactRadius:v.contactRadius,pursuit:t},power:v.power,tag:'courier'},{aug:true,landMs:300}),now);
     });
     if (own.giantCactus) timed('giantCactus',V.giantCactus.intervalMs,()=>{
       const v=V.giantCactus;
@@ -82,16 +86,19 @@ const methods={
       const v=V.dragonBreath,m=sk.m18;
       let dx=m?m.dx:0,dy=m?m.dy:-1;
       if (!m||now-m.moveAt>1500) {const t=inRange(v.len).sort((a,b)=>near(a,p)-near(b,p))[0];if (t) {const d=near(t,p)||1;dx=(t.x-p.x)/d;dy=(t.y-p.y)/d;}}
-      zone(this,id,'dragonBreath',p.x,p.y,now,base(),{look:'dragonBreath',shape:'cone',angle:Math.atan2(dy,dx),len:v.len,spread:v.spreadDeg*Math.PI/180,power:v.power,tag:'breath',until:now+400});
+      zone(this,id,'dragonBreath',p.x,p.y,now,base(),{look:'dragonBreath',shape:'cone',angle:Math.atan2(dy,dx),len:v.len,spread:v.spreadDeg*Math.PI/180,
+        every:v.extendMs,power:v.power,once:true,tag:'dragonBreath',until:now+400});
     });
     if (own.ufoAbduct) timed('ufoAbduct',V.ufoAbduct.intervalMs,()=>{
       const v=V.ufoAbduct,list=inRange(v.range,normal).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets);
       if (!list.length) {sk.icd.ufoAbduct=now+500;return;}
       const b=base();
       for (const e of list) {
-        zone(this,id,'ufoAbduct',e.x,e.y,now,b,Object.assign({look:'ufoAbduct',r:v.radius,status:{},warn:true,tag:'ufo'},later(v.delayMs,now)));
+        const beam=zone(this,id,'ufoAbduct',e.x,e.y,now,b,Object.assign({look:'ufoAbduct',r:v.radius,status:{},warn:true,tag:'ufo',ufoTarget:e},later(v.delayMs,now)));
         (sk.later||(sk.later=[])).push({at:now+v.delayMs,run:t=>{
-          if (normal(e)) this.damageEnemy(e,e.hp,id,{critRolled:true,flags:{aug:'ufoAbduct',fromX:e.x,fromY:e.y}},t);
+          if (!normal(e)) return;
+          beam.x=e.x;beam.y=e.y;
+          this.damageEnemy(e,e.hp,id,{critRolled:true,flags:{aug:'ufoAbduct',fromX:e.x,fromY:e.y}},t);
         }});
       }
     });

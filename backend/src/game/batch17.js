@@ -31,7 +31,8 @@ const methods={
       (this.boulders=this.boulders||[]).push({id:`b-${++this.sequence}`,owner:id,x,y,dx:(p.x-x)/d,dy:(p.y-y)/d,traveled:0,hit:new Set(),hitMe:false,base:this.skillBase(p,mod,sk,now),lastFx:0,born:now});
     });
     if (own.elementalist) timed('elementalist',V.elementalist.intervalMs,()=>{
-      const v=V.elementalist,k=(sk.elemIdx=((sk.elemIdx||0)+1)%4),at={x:p.x,y:p.y};
+      const v=V.elementalist,k=sk.elemIdx||0,at={x:p.x,y:p.y};
+      sk.elemIdx=(k+1)%4;
       const extra={look:['elementalistFire','elementalistVine','elementalistBolt','elementalistFrost'][k],tag:'elem'+k};
       if (k===0) extra.status={burn:[v.burn,v.burnMs]};
       else if (k===1) extra.status={root:v.rootMs};
@@ -60,7 +61,7 @@ const methods={
       const id=String(p._id),st=this.attackState.get(id),sk=st&&st.sk;
       if (!sk) continue;
       const own=modifiers(p.augments).own;
-      const m=sk.m17||(sk.m17={x:p.x,y:p.y,moveAt:now,acc:0,dx:0,dy:-1,anchor:null,since:now,hp:p.hp,hist:[],histAt:0,danceAt:0,switchOn:false,born:now});
+      const m=sk.m17||(sk.m17={x:p.x,y:p.y,moveAt:now,acc:0,dx:0,dy:-1,anchor:null,since:now,hp:p.hp,danceAt:0,switchOn:false,born:now});
       const mvx=p.x-m.x,mvy=p.y-m.y,moved=Math.hypot(mvx,mvy),moving=moved/Math.max(.001,dt)>=STILL_SPEED;
       if (moving) {m.dx=(p.x-m.x)/moved;m.dy=(p.y-m.y)/moved;m.moveAt=now;}
       const still=now-m.moveAt;
@@ -129,31 +130,15 @@ const methods={
       }
       if (own.timeLoop) {
         const v=V.timeLoop;
-        if (now>=m.histAt) {m.histAt=now+200;m.hist.push({x:p.x,y:p.y,hp:p.hp,at:now});m.hist=m.hist.filter(h=>now-h.at<=800);}
         if (m.loop&&now>=m.loop.until) {
           const l=m.loop;m.loop=null;
           if (l.hp>p.hp+.5&&now>=(m.loopReadyAt||0)) {m.loopReadyAt=now+v.intervalMs;sk.pendingHeal=(sk.pendingHeal||0)+Math.round(l.hp-p.hp);}
         }
-        if (p.hp<m.hp-.5&&!m.loop&&now>=(m.loopReadyAt||0)&&m.hist.length) {
-          const prev=m.hist.reduce((a,h)=>h.hp>=a.hp?h:a,m.hist[0]);
-          m.loop={x:prev.x,y:prev.y,hp:prev.hp,until:now+v.windowMs};
+        if (p.hp<m.hp-.5&&!m.loop&&now>=(m.loopReadyAt||0)) {
+          m.loop={hp:m.hp,until:now+v.windowMs};
         }
       }
       m.hp=p.hp;
-      if (own.godParry&&sk.parryUntil>now) {
-        const v=V.godParry;
-        for (const e of this.enemies) {
-          if (!(e.hp>0)||e.part||now<(e.parryAt||0)||near(e,p)>=(p.r||25)+e.r+40) continue;
-          const telegraph=e.phase==='windup'||this.hazards.some(h=>h.sourceId===e.id&&h.armAt>now);
-          if (!telegraph) continue;
-          const boss=e.tier==='boss';
-          e.parryAt=now+(boss?v.bossCooldownMs:1000);
-          this.cancelHazards(e.id,()=>true);
-          const ms=boss?v.bossStunMs:Math.round(v.stunMs*this.domScale(id));
-          e.phase='recover';e.phaseUntil=now+ms;e.stunUntil=Math.max(e.stunUntil||0,now+ms);this.markDom(e,id,now+ms);
-          this.reward(id).hits.push({id:`parry-${++this.sequence}`,x:e.x,y:e.y,damage:0,deflect:true});
-        }
-      }
     }
     for (const e of this.enemies) {
       if (!(e.fearUntil>now)||!(e.hp>0)||e.fixed) continue;
@@ -197,10 +182,24 @@ const methods={
       this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:id,skill:'spaceSlash',look:'spaceSlash',tag:'rift',shape:'line',x:e.x-Math.cos(a)*v.len/2,y:e.y-Math.sin(a)*v.len/2,angle:a,len:v.len,w:v.width,born:now,armAt:now+v.delayMs,nextAt:now+v.delayMs,ticksLeft:1,until:now+v.delayMs+300,power:v.power,base:ctx.base,hitIds:new Set(),aug:true,warn:true},now));
     }
   },
+  godParryReady(e,now){
+    return !e.part&&now>=(e.parryAt||0)&&(e.phase==='windup'||this.hazards.some(h=>
+      h.sourceId===e.id&&h.armAt>now&&!h.rest&&(h.damage>0||h.statusOnly||h.telegraph)));
+  },
+  godParryHit(e,player,id,mod,sk,now){
+    const v=V.godParry,boss=e.tier==='boss';
+    e.parryAt=now+(boss?v.bossCooldownMs:v.normalCooldownMs);
+    this.cancelHazards(e.id,h=>h.armAt>now);
+    const ms=boss?v.bossStunMs:Math.round(v.stunMs*this.domScale(id,mod));
+    e.phase='recover';e.phaseUntil=now+ms;e.stunUntil=Math.max(e.stunUntil||0,now+ms);
+    this.markDom(e,id,now+ms,mod);
+    this.reward(id).hits.push({id:`parry-${++this.sequence}`,x:e.x,y:e.y,damage:0,deflect:true});
+    const damage=Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power));
+    this.damageEnemy(e,damage,id,{critRolled:true,flags:{aug:'godParry',fromX:player.x,fromY:player.y}},now);
+  },
   // Skill and spell casts; ctx is the castSkill context.
   batch17Cast(ctx,spellId){
     const {player,id,sk,now,mod}=ctx,own=mod.own,isQ=QWER.has(spellId);
-    if (own.godParry&&rules.MOVERS.includes(spellId)) sk.parryUntil=now+700;
     if (!isQ||ctx.copy) return;
     if (own.sonicBlast&&this.icd(sk,'sonicBlast',V.sonicBlast.icdMs,now)) {
       const v=V.sonicBlast;
