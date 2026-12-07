@@ -51,7 +51,7 @@ const methods={
     if (!ctx.sword) return factor;
     if (own.eraOfIaido&&ctx.main&&this.icd(sk,'eraOfIaido',V.eraOfIaido.intervalMs,now)) {
       const v=V.eraOfIaido,d=near(e,player)||1;
-      this.addZone(this.ctxAt(player,id,sk,mod,now,null,(e.x-player.x)/d,(e.y-player.y)/d),'eraOfIaido',{look:'slashArc',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'eraIaido'},{aug:true});
+      this.addZone(this.ctxAt(player,id,sk,mod,now,null,(e.x-player.x)/d,(e.y-player.y)/d),'eraOfIaido',{look:'eraOfIaido',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'eraIaido'},{aug:true});
     }
     if (own.vortexEye&&e.vortexUntil>now&&e.vortexBy===id&&!(ctx.skill&&ctx.skill.whirl)) {factor*=1+V.vortexEye.damage;e.vortexUntil=0;}
     if (own.perfectFinale&&e.tier==='boss'&&!e.finaleUsed&&e.hp<=e.hpmax*V.perfectFinale.hpBelow) {
@@ -103,7 +103,7 @@ const methods={
     const v=V.eraOfCross,sk=this.sk(state);
     if (!this.icd(sk,'eraOfCross',v.intervalMs,now)) return;
     const c=this.ctxAt(player,id,sk,mod,now,{x:at.x,y:at.y});
-    for (const a of [-1,1]) this.addZone(c,'eraOfCross',{look:'crossScar',shape:'line',at:'self',centered:true,len:v.len,w:v.width,angle:a*Math.PI/4,power:v.power,tag:'cross'},{aug:true});
+    for (const a of [-1,1]) this.addZone(c,'eraOfCross',{look:'eraOfCross',shape:'line',at:'self',centered:true,len:v.len,w:v.width,angle:a*Math.PI/4,power:v.power,tag:'cross'},{aug:true});
   },
   batch30Attack(player,id,mod,state,blades,now){
     if (!mod.own.eyeOfTyphoon) return;

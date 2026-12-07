@@ -1156,13 +1156,15 @@
 
   function turretEra(q){
     const ctx=q.ctx,paintArt=q.paintArt;const spin=q.reduced?0:q.t.active;
+        arc(ctx,q.r,0,TAU,q.ink(.65),2);
         paintArt?.(ctx,'turretBase',0,0,40,0,1);
         paintArt?.(ctx,'sabre',0,0,14,spin/90,1,0,1,40);
   }
 
   function boomerangEra(q){
     const ctx=q.ctx,r=q.r,ink=q.ink,paintArt=q.paintArt;const spin=q.reduced?0:q.t.active;
-        const bladeH=Math.max(30,r*.9);
+        const bladeH=r*2;
+        arc(ctx,r,0,TAU,ink(.45),1.5);
         if(!paintArt?.(ctx,'sabre',0,0,bladeH*.36,spin/45,1,0,1,bladeH))arc(ctx,r*.6,0,TAU,ink(.8),3);
   }
 
@@ -1173,7 +1175,10 @@
 
   function bladeWorksEra(q){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,reduced=q.reduced,paintFx=q.paintFx,paintArt=q.paintArt;
-        if(z.moving)paintArt?.(ctx,'sabre',0,0,17,(z.angle||0)+Math.PI/2,1,0,1,48);
+        if(z.moving){
+          arc(ctx,r,0,TAU,q.ink(.7),1.5);
+          paintArt?.(ctx,'sabre',0,0,r*.5,(z.angle||0)+Math.PI/2,1,0,1,r*2);
+        }
         else paintFx?.(ctx,'giantSwordShards',0,0,r*3,z.impactAge??t.active,{reduced});
   }
 
@@ -1777,7 +1782,8 @@
   def('eyeOfTyphoon cycloneTail',reuse({circle:tempestEra}));
   def('windPath',reuse({line:windLine}));
   def('emergencyBrake',reuse({boom:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'}}));
-  def('overflowingCup',reuse({boom:{key:'bombExplosion',filter:'hue-rotate(-25deg) saturate(1.6) brightness(.9)'}}));
+  def('overflowingCup',{tint:VIOLET,draw:circleOnly(instantDisc)});
+  def('eraOfIaido eraOfCross',{draw:plain});
   def('titanSteps',reuse({boom:{key:'gatekeeperSlam'}}));
   def('cannonCorpse',reuse({boom:{key:'bombExplosion'}}));
   def('turretBlast',reuse({boom:{key:'bombExplosion'}}));
@@ -1925,7 +1931,8 @@
   def('emberField',{tint:ORANGE,draw:circleOnly(emberFieldCircle)});
   def('execCircle',{warnExtra:execCircleWarnExtra,draw:circleOnly(function(q){ringBurstDraw(q,{art:'executionCross',cross:true});})});
 
-  def('xpBomb anvilDrop synFateDice casinoRoyale risingFervor',{tint:GOLD,draw:generic});
+  def('xpBomb anvilDrop synFateDice casinoRoyale',{tint:GOLD,draw:generic});
+  def('risingFervor',{tint:GOLD,draw:circleOnly(instantDisc)});
   def('scratchTicket casinoBustBlast jackpotOverdrive',{tint:GOLD,draw:circleOnly(instantDisc)});
   def('doom',{tint:VIOLET,draw:generic});
   def('synToyBox',{tint:'244,114,182',draw:generic});

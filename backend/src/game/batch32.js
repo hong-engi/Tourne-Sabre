@@ -147,12 +147,15 @@ const methods={
         this.demoBlast(this.addZone(ctx,'gravityWell',{...V.gravityWell.blast,look:'wellEnd'}),now);
       }
     }
-    if (own.overflowingCup&&p.overflowPool>0&&now>=(sk.icd.overflowingCup||0)) {
+    if (own.overflowingCup&&p.overflowPool>0) {
       const v=V.overflowingCup,base=this.skillBase(p,mod,sk,now);
-      sk.icd.overflowingCup=now+every(v.intervalMs);
-      const power=Math.min(v.cap,p.overflowPool*v.share/Math.max(1,base));
-      p.overflowPool=0;
-      this.boom(id,'overflowingCup',{x:p.x,y:p.y},v.radius,power,now,{look:'overflowingCup'});
+      if (!sk.overflowCupAt) sk.overflowCupAt=now+v.intervalMs;
+      if (now>=sk.overflowCupAt) {
+        const power=Math.min(v.cap,p.overflowPool*v.share/Math.max(1,base));
+        p.overflowPool=0;
+        sk.overflowCupAt=0;
+        this.boom(id,'overflowingCup',{x:p.x,y:p.y},v.radius,power,now,{look:'overflowingCup'});
+      }
     }
     if (own.titanSteps) {
       const st=sk.step32;
@@ -175,7 +178,7 @@ const methods={
       if (!(e.hp>0)||now>=wb.until) {e.weightBang=null;continue;}
       if (Math.hypot(e.pushVx||0,e.pushVy||0)<v.minSpeed) continue;
       const hitWall=Math.abs(e.x)>=edge-(e.r||0)-1||Math.abs(e.y)>=edge-(e.r||0)-1;
-      const other=hitWall?null:this.enemies.find(x=>x!==e&&foe(x)&&x.parentId!==e.parentId&&x.id!==e.parentId&&x.parentId!==e.id&&near(x,e)<(x.r||20)+(e.r||20)+6);
+      const other=hitWall?null:this.enemies.find(x=>x!==e&&foe(x)&&(!e.parentId||x.parentId!==e.parentId)&&x.id!==e.parentId&&x.parentId!==e.id&&near(x,e)<=(x.r||20)+(e.r||20));
       if (!hitWall&&!other) continue;
       e.weightBang=null;
       const owner=this.playerInfo.get(wb.by),st=this.attackState.get(wb.by);
