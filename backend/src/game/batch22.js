@@ -110,6 +110,7 @@ const methods={
       if (speed>=20) {m.dx=(p.x-m.x)/moved;m.dy=(p.y-m.y)/moved;m.moveAt=now;}
       m.x=p.x;m.y=p.y;
       const moving=now-m.moveAt<250,base=()=>this.skillBase(p,mod,sk,now);
+      if (sk.blinkLightning) this.blinkLightningTick(p,id,sk,mod,now);
       if (own.staticCharge) {
         const v=V.staticCharge;
         m.dist=Math.min(v.dist,m.dist+Math.min(moved,MAX_STEP));
@@ -321,9 +322,27 @@ const methods={
     zone(this,id,'elementReverse',p.x,p.y,now,0,{look:'elementReverse',r:v.radius,status:{},ticksLeft:0,until:now+400,tag:'reverse'});
   },
   batch22Blink(ctx){
-    const {origin,pos}=ctx,v=V.blinkLightning,len=near(origin,pos);
-    if (len<20) return;
-    this.addZone(ctx,'blinkLightning',{look:'lightningLink',shape:'line',at:'origin',len,w:v.width,power:v.power,once:true,tag:'blinkBolt'},{angle:Math.atan2(pos.y-origin.y,pos.x-origin.x),lightning:true,aug:true});
+    if (ctx.mod.own.dashSquad) return;
+    const {dx,dy,origin,sk,mod,now}=ctx;
+    const dash=rules.SPELLS.find(s=>s.id==='blink'),v=V.highwayDash;
+    const length=mod.own.highwayDash?rules.dashReach(origin.x,origin.y,dx,dy,this.mode,v.maxDistance):dash.distance*mod.momentum;
+    const duration=mod.own.highwayDash?Math.max(dash.duration,Math.round(length/v.speed*1000)):dash.duration;
+    sk.blinkLightning={from:origin,left:length,until:now+duration,base:ctx.base,hitIds:new Set()};
+  },
+  blinkLightningTick(p,id,sk,mod,now){
+    const path=sk.blinkLightning,v=V.blinkLightning,len=near(path.from,p);
+    if (len>path.left+10||now>path.until+100) {sk.blinkLightning=null;return;}
+    if (len>1&&(now<=path.until||p.skillState?.dash)) {
+      const dx=(p.x-path.from.x)/len,dy=(p.y-path.from.y)/len;
+      const ctx=this.ctxAt(p,id,sk,mod,now,path.from,dx,dy);
+      ctx.base=path.base;
+      const z=this.addZone(ctx,'blinkLightning',{look:'lightningLink',shape:'line',at:'self',len,w:v.width,power:v.power,once:true,tag:'blinkBolt'},
+        {ticksLeft:0,hitIds:path.hitIds,lightning:true,aug:true});
+      this.fireZone(z,p,now);
+      path.from={x:p.x,y:p.y};
+      path.left-=len;
+    }
+    if (now>=path.until||path.left<=0) sk.blinkLightning=null;
   },
   // 인형 스왑: the decoy and I trade places once.
   batch22Swap(ctx){

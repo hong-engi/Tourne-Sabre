@@ -372,7 +372,10 @@ const methods={
   },
   applyFx(ctx,skill,f,spec){
     const {player,sk,now,mod}=ctx,h=H(player);
-    if (f.t==='hit') return this.addZone(ctx,skill,f);
+    if (f.t==='hit') {
+      const sweep=f.skate&&!ctx.source&&!ctx.copy;
+      return this.addZone(ctx,skill,f,sweep?{sweepOwner:true,rehitMs:f.every,until:now+f.last}:undefined);
+    }
     if (f.t==='shield') {const ms=skill==='bladeVeil'&&ctx.mod.own.barrierReflector?Math.round(f.ms*V.barrierReflector.durationScale):f.ms;this.giveShield(ctx,f.pct*h,ms,f.src);return;}
     if (f.t==='heal') {this.giveHeal(ctx,f.pct*h);return;}
     if (f.t==='hot') {sk.hot={pct:f.pct,last:f.last||f.pct,left:f.ticks,nextAt:now+1000,skill};return;}
@@ -526,7 +529,7 @@ const methods={
     }
     if (skill==='parryStance') sk.parryCast=now;
     if (skill==='markShot') sk.eyeAt=now;
-    if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};sk.iaidoChargeUntil=now+def('iaido').duration;}
+    if (skill==='iaido') {const cut=specFor('iaido',Object.keys(mod.own)).fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};sk.iaidoChargeUntil=now+(cut.delay||def('iaido').duration);}
     if (skill==='crossScar'&&mod.own.critRhythmCross) sk.crossCritUntil=now+V.critRhythmCross.buffMs;
     if (spec&&spec.blades) {sk.activeUntil=sk.activeUntil||{};sk.activeUntil[skill]=now+spec.blades.ms;}
     if (skill==='giant') {sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giant=now+mod.giantDuration;}
@@ -562,11 +565,8 @@ const methods={
       add({look:'gale',shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length*g.radiusScale),delay:at+turnMs,every:g.tickMs,ticks:g.ticks,power:g.power,tag:'gale'});
     }
     if (own.reverseWindBlade&&V.reverseWindBlade) {
-      const w=V.reverseWindBlade;
-      const o=this.playerInfo.get(ctx.id)||ctx.player;
       for (const b of this.windBladeTimes(ctx,at,v.turns,v.spinMs)) {
-        const z=this.addZone(ctx,'reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:w.len,w:w.width,angle:b.angle,delay:b.delay,power:w.power,once:true,tag:'windBlade'},{hitIds:b.seen});
-        if (z) this.windBladeTip(z,o,z.x,z.y);
+        this.fireWindBlade(ctx,b,false);
       }
     }
     if (own.cycloneTail) {
@@ -609,10 +609,10 @@ const methods={
         for (let i=0;i<v.count;i++) this.addZone(c,'giantShatter',{look:'giantShatter',shape:'circle',at:'self',r:v.radius,angle:i*Math.PI*2/v.count,flight:{range:v.range,speed:v.speed},power:v.power,tag:'shard'},{cap,aug:true,landMs:300});
       });
     }
-    if (skill==='accel'&&own.accelBurst) {
-      const v=V.accelBurst,dur=def('accel').duration-(own.tempest?V.tempest.durationCutMs:0),laps=dur/1000*def('accel').spinScale*.5;
-      const z=this.demoBlast(add({look:'accelOverload',shape:'circle',at:'self',r:v.radius,delay:dur,power:Math.min(v.cap,laps*v.power),tag:'burst'}),now);
-      if (z) z.followOwner=true;
+    if (skill==='accel'&&own.accelBurst&&!ctx.source&&!ctx.copy) {
+      const duration=own.whirlwindSaw?V.whirlwindSaw.durationMs:def('accel').duration-(own.tempest?V.tempest.durationCutMs:0);
+      const remaining=Math.round(duration*(own.timeSplitter?V.timeSplitter.durationScale:1));
+      sk.accelBurst={remaining,at:now,angle:ctx.player.sw_angle,progress:0,turns:0,base:ctx.base};
     }
     if (skill==='blink'&&own.dashFlame) {
       const v=V.dashFlame;
@@ -802,7 +802,7 @@ const methods={
       if (own.dashReflect) sk.reflectUntil=until;
     }
     if (skill==='blink'&&own.blinkPinball&&!ctx.source) this.pinballChain(ctx);
-    if (skill==='blink'&&own.blinkLightning&&!ctx.source) this.batch22Blink(ctx);
+    if (skill==='blink'&&own.blinkLightning&&!ctx.source&&!ctx.copy) this.batch22Blink(ctx);
     if (skill==='giant'&&own.fortress&&!ctx.source) this.giveShield(ctx,V.fortress.shield*h,mod.giantDuration,'fortress');
     if (skill==='turret'&&own.turretWell) {
       const turretPos=own.throwTurret&&ctx.origin?ctx.origin:ctx.pos;
@@ -827,8 +827,32 @@ const methods={
     if (skill==='thrust'&&own.phoenix) for (const k of [-1,0,1])
       add('phoenix',{look:'phoenix',shape:'line',at:'self',len:V.phoenix.length,w:V.phoenix.width,angle:k*V.phoenix.spread*Math.PI/180,power:V.phoenix.power,status:{burn:[V.phoenix.burn,V.phoenix.burnMs]},tag:'phoenix'});
   },
+  accelBurstTick(p,id,sk,mod,now){
+    const spin=sk.accelBurst,v=V.accelBurst,tau=2*Math.PI;
+    const elapsed=now-spin.at;
+    if (elapsed<=0) return;
+    const paused=Math.max(0,Math.min(now,sk.iaidoChargeUntil||0)-spin.at);
+    const active=Math.min(spin.remaining,elapsed-paused);
+    const fixed=mod.own.fixedGiantBlade&&now<(sk.activeUntil?.giant||0)&&!p.skillState?.whirl;
+    if (active>0&&!fixed&&Number.isFinite(spin.angle)&&Number.isFinite(p.sw_angle)) {
+      const angle=p.sw_angle-spin.angle;
+      spin.progress+=Math.atan2(Math.sin(angle),Math.cos(angle))*active/(elapsed-paused);
+      const turns=Math.trunc(spin.progress/tau);
+      spin.turns+=Math.abs(turns);
+      spin.progress-=turns*tau;
+    }
+    spin.at=now;spin.angle=p.sw_angle;spin.remaining-=active;
+    if (spin.remaining>0) return;
+    sk.accelBurst=null;
+    const power=Math.min(v.cap,(spin.turns+Math.abs(spin.progress)/tau)*v.power);
+    if (!(power>0)) return;
+    const ctx=this.ctxAt(p,id,sk,mod,now,p);
+    ctx.base=spin.base;
+    this.demoBlast(this.addZone(ctx,'accel',{look:'accelOverload',shape:'circle',at:'self',r:v.radius,power,tag:'burst'}),now);
+  },
   // 유체화 강타 and 불굴의 반격 pay out when the ghost / the oath runs out.
   endOfEffects(p,id,sk,mod,now){
+    if (sk.accelBurst) this.accelBurstTick(p,id,sk,mod,now);
     if (sk.later&&sk.later.length) {
       const due=sk.later.filter(l=>now>=l.at);
       if (due.length) {sk.later=sk.later.filter(l=>now<l.at);for (const l of due) l.run(now);}
@@ -1430,6 +1454,7 @@ const methods={
         if (now<z.armAt) continue;
         if (z.followOwner) {
           z.x=owner.x;z.y=owner.y;z.followOwner=false;
+          if (z.bladeTip) this.windBladeTip(z,owner,z.x,z.y);
         }
         const activeDt=Math.min(dt,(now-z.armAt)/1000);
         const step=Math.min(z.travelLeft,z.drift*activeDt);
@@ -1454,7 +1479,8 @@ const methods={
         }
         let travel=step,collided=false,hitE=null;
         for(const e of this.enemies){
-          if(!(e.hp>0)||(z.skipIds&&z.skipIds.has(e.id)))continue;
+          if (!(e.hp>0)||z.skipIds?.has(e.id)) continue;
+          if (z.cap&&(z.cap.counts.get(e.id)||0)>=z.cap.max) continue;
           const dx=z.x-e.x,dy=z.y-e.y;
           if(flight.centerStop){
             const catchR=Math.max(e.r||0,(z.r||0)*.4),proj=-(dx*z.dirX+dy*z.dirY);
@@ -1476,7 +1502,7 @@ const methods={
         if(collided&&hitE&&this.batch25SawBounce(z,hitE,owner,now))continue;
         if(collided||flight.traveled>=flight.range){
           z.landed=true;z.landedAt=now;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
-          if ((z.tag==='shard'&&z.skill==='boomerangSplit')||z.tag==='bank') {
+          if (z.tag==='bank'||(z.tag==='shard'&&(z.skill==='boomerangSplit'||z.skill==='giantShatter'))) {
             if (!hitE) {z.until=now;continue;}
             z.target=hitE;
           }
@@ -1826,6 +1852,10 @@ const methods={
   },
   fireZone(z,owner,now){
     if (z.sanctum||z.banner) return;
+    if (z.skill==='iaido'&&z.spiritBomb&&!z.spiritStunned) {
+      z.spiritStunned=true;
+      for (const e of this.enemies) if (e.hp>0) e.stunUntil=Math.max(e.stunUntil||0,now+V.iaidoSpiritBomb.stunMs);
+    }
     const hits=this.enemies.filter(e=>e.hp>0&&touches(z,e)&&!(z.once&&z.hitIds.has(e.id)));
     let list=hits;
     if (z.first&&hits.length) list=[hits.sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]];
@@ -1915,11 +1945,6 @@ const methods={
         if (z.stored>0&&!z.storedSet.has(e.id)) {
           z.storedSet.add(e.id);
           if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(z.stored)),z.owner,{flags:{aug:'shockAbsorb',fromX:z.x,fromY:z.y}},now);
-        }
-        if (z.skill==='iaido'&&z.spiritBomb&&!z.spiritStunned) {
-          z.spiritStunned=true;
-          const stunMs=V.iaidoSpiritBomb.stunMs||3000;
-          for (const e of this.enemies) if (e.hp>0) e.stunUntil=Math.max(e.stunUntil||0,now+stunMs);
         }
         if (sk&&z.skill==='iaido'&&z.tag!=='scorch'&&z.tag!=='iaidoTrail'&&z.tag!=='iaidoChain'&&z.tag!=='iaidoBlink'&&sk.iaido&&!z.copy&&!z.sheath) {
           sk.iaido.hit=true;
@@ -2163,7 +2188,7 @@ const methods={
           const v=V.parryDash,t=this.byId(ev.sourceId);
           if (t&&t.hp>0&&!(t.invulnUntil>now)&&near(t,p)<v.range+t.r) {
             const d=near(t,p)||1,go=Math.max(0,d-t.r-v.stopGap);
-            const landing=clampArenaPoint(this.currentBossArena(now),p.x+(t.x-p.x)/d*go,p.y+(t.y-p.y)/d*go,p.r||25);
+            const landing=this.counterLanding(p.x+(t.x-p.x)/d*go,p.y+(t.y-p.y)/d*go,p,now);
             this.playerCorrections.push({id,dx:landing.x-p.x,dy:landing.y-p.y,dvx:0,dvy:0});
             this.addZone(this.ctxAt(p,id,sk,mod,now,landing),'parryDash',{look:'parryDash',shape:'circle',at:'self',r:34});
             this.damageEnemy(t,Math.max(1,Math.round(pr.base*v.power)),id,{flags:{skill:'parryStance',fromX:landing.x,fromY:landing.y}},now);
@@ -3231,6 +3256,11 @@ const methods={
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
     player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
   },
+  counterLanding(x,y,p,now){
+    const arena=this.currentBossArena(now),radius=p.r||25,limit=rules.worldLimit(this.mode)-radius;
+    if (arena) return clampArenaPoint(arena,x,y,radius);
+    return {x:Math.max(-limit,Math.min(limit,x)),y:Math.max(-limit,Math.min(limit,y))};
+  },
   pinballStrike(z,owner,now){
     z.ticksLeft=0;
     const {chain,target}=z;
@@ -3241,7 +3271,7 @@ const methods={
     const deltaX=chain.at.x-target.x,deltaY=chain.at.y-target.y;
     const distance=Math.hypot(deltaX,deltaY),gap=(target.r||20)+(owner.r||25)+12;
     const x=target.x+(distance?deltaX/distance:1)*gap,y=target.y+(distance?deltaY/distance:0)*gap;
-    const landing=clampArenaPoint(this.currentBossArena(now),x,y,owner.r||25);
+    const landing=this.counterLanding(x,y,owner,now);
     // Multiple strikes due on the same tick submit successive relative corrections.
     const from=chain.correctedAt===now?chain.landing:owner;
     this.playerCorrections.push({id:z.owner,dx:landing.x-from.x,dy:landing.y-from.y,dvx:0,dvy:0});
@@ -3261,6 +3291,7 @@ const methods={
       od.nextAt+=v.intervalMs;
       if (od.stacks>=v.maxStacks) continue;
       const spend=Math.max(0,Math.min(Math.round(H(p)*v.hpBurn),(p.hp||0)-1-(sk.hpCost||0)));
+      if (!(spend>0)) continue;
       sk.hpCost=(sk.hpCost||0)+spend;od.spent+=spend;
       od.stacks=Math.min(v.maxStacks,od.stacks+1);
       od.buff.dmg=od.stacks*v.damage;
@@ -3554,9 +3585,7 @@ const methods={
     this.addZone(this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},-Math.sin(a),-Math.cos(a)),'clockHands',{look:'clockHands',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,once:true,tag:'clock'},{aug:true,rehitMs:v.rehitMs});
   },
   reflectBarrier(p,id,sk,mod,ev,amount,now){
-    const v=V.barrierReflector,type=String(ev.source||'').split(':')[0];
-    const list=this.enemies.filter(e=>e.hp>0&&!e.part).sort((a,b)=>near(a,p)-near(b,p));
-    const t=list.find(e=>e.type===type)||list[0];
+    const v=V.barrierReflector,t=this.byId(ev.sourceId);
     if (t) this.damageEnemy(t,Math.max(1,Math.round(Math.min(this.skillBase(p,mod,sk,now)*v.cap,amount*v.share))),id,{flags:{aug:'barrierReflector',shock:true,fromX:p.x,fromY:p.y}},now);
     this.reward(id).hits.push({id:`bar-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
   },
@@ -3677,10 +3706,13 @@ const methods={
           continue;
         }
       }
-      if (e.exhaustCast&&e.exhaustUntil>now&&!e.part) {
-        for (const o of this.enemies) {
-          if (o===e||!(o.hp>0)||o.part||o.exhaustCast===e.exhaustCast||near(o,e)>=(o.r||20)+(e.r||20)+4) continue;
-          o.exhaustUntil=Math.max(o.exhaustUntil||0,e.exhaustUntil);o.exhaustCast=e.exhaustCast;
+      if (!e.part&&e.exhaustSpreads?.length) {
+        e.exhaustSpreads=e.exhaustSpreads.filter(cast=>cast.until>now);
+        for (const cast of e.exhaustSpreads) for (const o of this.enemies) {
+          if (!(o.hp>0)||o.part||cast.seen.has(o.id)||near(o,e)>=(o.r||20)+(e.r||20)+4) continue;
+          cast.seen.add(o.id);
+          o.exhaustUntil=Math.max(o.exhaustUntil||0,cast.until);
+          (o.exhaustSpreads||(o.exhaustSpreads=[])).push(cast);
         }
       }
       if (e.burnUntil>now&&e.burnBy&&!e.part&&now>=(e.fusionAt||0)) {

@@ -1464,17 +1464,24 @@ class EnemyArena {
   castSpell(player,spellId,now) {
     const id=String(player._id),spell=SPELLS.find(s=>s.id===spellId);
     if (!spell) return;
-    if (spellId==='ignite') this.combatState(id,player.lv).igniteUntil=now+spell.duration;
+    if (spellId==='ignite') {
+      const own=modifiers(player.augments).own,bonus=own.burningWeakness?V.burningWeakness.durationBonus:0;
+      this.combatState(id,player.lv).igniteUntil=now+spell.duration+Math.round(spell.duration*bonus);
+    }
     if (spellId==='exhaust') {
       const mod=modifiers(player.augments),pandemic=mod.own.exhaustPandemic;
       const domTier=mod.synergy?.dominator||0,domCtrl=domTier>=2?(mod.controlScale||1):1;
+      const spread=pandemic?{until:now+Math.round(spell.duration*V.exhaustPandemic.durationScale*domCtrl),seen:new Set()}:null;
       let ringTarget=null,ringDistance=Infinity;
       for (const e of this.enemies) {
         const distance=Math.hypot(e.x-player.x,e.y-player.y);
         if (!(e.hp>0)||distance>=spell.radius+e.r) continue;
-        e.exhaustUntil=now+Math.round(spell.duration*(pandemic?V.exhaustPandemic.durationScale:1)*domCtrl);
+        e.exhaustUntil=Math.max(e.exhaustUntil||0,spread?.until??now+Math.round(spell.duration*domCtrl));
         if (domTier>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,e.exhaustUntil+1500);
-        if (pandemic) e.exhaustCast=`${id}:${now}`;
+        if (spread) {
+          spread.seen.add(e.id);
+          (e.exhaustSpreads||(e.exhaustSpreads=[])).push(spread);
+        }
         if (mod.own.xF03&&distance<ringDistance) {ringTarget=e;ringDistance=distance;}
       }
       if (ringTarget) {

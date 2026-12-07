@@ -46338,5 +46338,359 @@
     "reference": "references/672-ghost-rampage-body-contact.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "673-giant-shatter-contact",
+    "name": "거대 검 해방 · 날아가는 파편과 닿는 순간",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/giant.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/giant.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검이 끝난 위치에서 16방향으로 조각이 나갑니다. 반경 24, 최대 420, 속도 780. 조각 한 개는 실제 처음 접촉한 유효 적 한 명에게 40% 피해, 적마다 최대 세 조각. 폭발 원판 전체에 피해가 들어가는 그림은 피합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/673-giant-shatter-contact.txt",
+    "reference": "references/673-giant-shatter-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "674-iaido-spirit-bomb-release",
+    "name": "발도 원기옥 · 모아잡기와 실제 방출선",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 600,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/iaido.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/iaido.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시전 위치 반경 950 이내의 적이 1.8초 충전 동안 붙잡힙니다. 방출 프레임에 정면 길이 1400·기본 폭 3배의 선 전체에서 발생하는 피해와 전장 기절을 표시합니다. 다른 곳의 기절 표시는 피해 판정이 아닙니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/674-iaido-spirit-bomb-release.txt",
+    "reference": "references/674-iaido-spirit-bomb-release.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "675-exhaust-pandemic-contact",
+    "name": "탈진 대유행 · 탈진이 다른 적에게 닿아 전달",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 280,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/exhaust.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/exhaust.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "탈진에 걸린 적의 몸이 다른 적의 몸과 맞닿으면 남은 시간만 전달합니다. 두 몸이 만나는 위치의 작은 표식입니다. 발사체와 공격 피해가 없고 원 바깥 적에게 전염되지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/675-exhaust-pandemic-contact.txt",
+    "reference": "references/675-exhaust-pandemic-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "676-blade-veil-reflect-source",
+    "name": "검막 반사판 · 실제 공격자에게 돌아가는 반사 표시",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/blade-veil.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/blade-veil.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사가 검막으로 공격을 막은 순간 그 공격의 원래 적 한 명만 피해를 입습니다. 기사에게 막힘, 공격자 중심에 별도 짧은 반짝임을 함께 표시합니다. 두 지점을 지난 선은 공격 판정이 아닙니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/676-blade-veil-reflect-source.txt",
+    "reference": "references/676-blade-veil-reflect-source.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "677-reverse-wind-blade-flight",
+    "name": "사방 검풍 · 실제 검 끝에서 나가는 좁은 검풍",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 135,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch31.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검 끝에서 폭 50의 검풍이 속도 2400으로 최대 320을 이동합니다. 파면이 닿을 때 60% 피해. 한 바퀴의 네 검풍은 적당 1회만 적중합니다. 아직 도달하지 않은 곳에 빛을 미리 채우지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/677-reverse-wind-blade-flight.txt",
+    "reference": "references/677-reverse-wind-blade-flight.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "678-blink-lightning-real-track",
+    "name": "돌격 번개 · 실제로 밟고 지나간 폭 80 궤적",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/blink.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/blink.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사의 직전 좌표부터 현재 좌표까지 폭 80 구간에서 60% 피해, 각 적은 돌진당 한 번. 각 구간 전체에 번개가 동시에 켜지며 꺾은 지름길에 연결선을 긋지 않습니다. 아직 지나지 않은 구간에는 이펙트를 두지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/678-blink-lightning-real-track.txt",
+    "reference": "references/678-blink-lightning-real-track.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

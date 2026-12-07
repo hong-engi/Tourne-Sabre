@@ -142,14 +142,14 @@ const EXCLUSIVE = [
   {id:'ghostRampage',tree:'storm',name:'유체화 영혼폭주',tier:'transcendent',requires:'ghost',exclusive:true,vals:{movement:1.75,power:1,rehitMs:500,radius:50},description:'\'유체화\' 동안 {speed=1.75배} 빨라지고, {text=통과한 적에게} {atk=100%} {text=피해를 줍니다}(같은 적은 0.5초에 한 번).'},
   {id:'judgmentSmite',tree:'storm',name:'심판의 벼락',tier:'transcendent',requires:'smite',exclusive:true,vals:{power:.3,range:900,maxTargets:30},description:'\'벼락\'이 {text=주변 적 최대 30명에게 동시에} {text=떨어집니다}. 각 벼락은 원래 피해의 {atk=30%}를 줍니다.'},
   {id:'endlessFreeze',tree:'storm',name:'무한 동결',tier:'transcendent',requires:'slam',needsAugment:'slamFreeze',exclusive:true,vals:{intervalMs:8000,power:.75,radius:170},description:'8초마다 \'내려찍기\'가 저절로 발동합니다. {text=얼어붙은 적을 때리면 얼음이 부서지며} 주변에 {atk=75%} 피해를 줍니다({text=빙결마다 1회}).'},
-  {id:'bloodFuelOverdrive',tree:'resolve',name:'피의 연료 폭주',tier:'prismatic',requires:'bloodFuel',exclusive:true,vals:{hpBurn:.06,damage:.1,maxStacks:5,intervalMs:1000},description:'\'피의 연료\' 중 매초 최대 체력의 6%를 소모해 주는 피해가 {damage=+10%} 늘어납니다(최대 5회). {text=체력은 1 아래로 줄지 않으며}, {text=끝나면 소모한 만큼 회복합니다}.'},
+  {id:'bloodFuelOverdrive',tree:'resolve',name:'피의 연료 폭주',tier:'prismatic',requires:'bloodFuel',exclusive:true,vals:{hpBurn:.06,damage:.1,maxStacks:5,intervalMs:1000},description:'\'피의 연료\' 중 매초 최대 체력의 6%를 소모해 주는 피해가 {damage=+10%} 늘어납니다(최대 5회). 체력을 소모할 수 없으면 피해가 더 늘어나지 않습니다. {text=체력은 1 아래로 줄지 않으며}, {text=끝나면 소모한 만큼 회복합니다}.'},
   {id:'turretRebellion',tree:'titan',name:'포탑의 반란',tier:'prismatic',requires:'turret',exclusive:true,vals:{wakeMs:3000,durationScale:2,moveSpeed:180,cooldownCut:.1},description:'\'검 포탑\'이 세워진 뒤 {text=3초가 지나면 가장 가까운 적을 쫓아다니며 싸웁니다}. 검 포탑 {text=지속시간 2배}.\n{cd=-10%}'},
   {id:'decoyLegion',tree:'resolve',name:'인형 군단',tier:'prismatic',requires:'decoy',exclusive:true,vals:{count:5,durationMs:8000,hpScale:.5,spreadRadius:220},description:'\'인형 소환\'을 쓰면 {text=주변에 인형 5개가 8초 동안 나타납니다}. {text=각 인형의 체력은} 기본 인형의 {hp=0.5배}입니다.'},
   {id:'boomerangPingPong',tree:'storm',name:'부메랑 핑퐁',tier:'transcendent',requires:'boomerang',exclusive:true,vals:{bounces:10,power:.5,range:420,speed:900,radius:42},description:'\'부메랑\'이 {text=최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 10번 튕기며} {atk=50%} {text=피해를 줍니다}.'},
   {id:'giantShatter',tree:'titan',name:'거대 검 해방',tier:'prismatic',requires:'giant',exclusive:true,vals:{count:16,power:.4,maxHitsPerEnemy:3,range:420,speed:780,radius:24,cooldownCut:.1},description:'\'거대 검\'이 끝나면 검이 부서져 파편 16개가 사방으로 날아가 각각 {atk=40%} 피해를 줍니다. {text=같은 적은 최대 3개에 맞습니다}.\n{cd=-10%}'},
   {id:'iaidoSpiritBomb',tree:'lance',name:'발도 원기옥',tier:'transcendent',requires:'iaido',exclusive:true,vals:{chargeMs:1800,len:1400,widthScale:3,powerScale:6,stunMs:3000,cooldownScale:3.5},description:'\'발도\'가 {text=주변 적을 붙잡고 1.8초간 무적이 된 뒤}, 화면 끝까지 너비 3배의 검기로 {damage=6배} 피해를 줍니다. 발동 시 {text=모든 적을 3초간 기절시킵니다}.\n{cd=3.5배}'},
   {id:'swordWallPrison',tree:'titan',name:'검벽 감옥',tier:'transcendent',requires:'swordWall',exclusive:true,vals:{everyMs:250,power:.4,radius:140,ringWidth:45},description:'\'검벽\'이 {text=나를 감싸고 따라다닙니다}. {text=적 투사체를 막고}, 닿은 적에게 0.25초마다 {atk=40%} 피해를 줍니다.'},
-  {id:'sawSkate',tree:'storm',name:'톱날 스케이트',tier:'gold',requires:'sawThrow',exclusive:true,vals:{durationMs:1200,dist:520,everyMs:150,power:.3,radius:75},description:'톱날을 던지면 바라보는 방향으로 {text=1.2초간 무적 상태로 미끄러집니다}. {text=닿은 적에게} 0.15초마다 {atk=30%} 피해를 줍니다.'},
+  {id:'sawSkate',tree:'storm',name:'톱날 스케이트',tier:'gold',requires:'sawThrow',exclusive:true,vals:{durationMs:1200,dist:520,everyMs:150,power:.3,radius:75},description:'\'톱날 던지기\'를 쓰면 바라보는 방향으로 {text=1.2초간 무적 상태로 미끄러집니다}. {text=닿은 적에게} 0.15초마다 {atk=30%} 피해를 줍니다.'},
   {id:'parryPro',tree:'resolve',name:'받아치기 프로',tier:'prismatic',requires:'parryStance',exclusive:true,vals:{extendMs:500,maxExtendMs:3000,damage:.25,cooldownCut:.1},description:'\'받아치기\' 동안 {text=공격을 막을 때마다 지속시간이 0.5초 늘어납니다}({text=최대 +3초}). 반격 피해가 25% 늘어납니다.\n{cd=-10%}'},
   {id:'igniteFusion',tree:'storm',name:'점화 핵융합',tier:'prismatic',requires:'ignite',exclusive:true,vals:{power:2,radius:170,intervalMs:3000},description:'불타는 두 적이 서로 부딪히면 폭발해 주변 적에게 {atk=200%} 피해를 줍니다(적마다 3초에 한 번).'},
   {id:'burningWeakness',tree:'storm',name:'타오르는 약점',tier:'prismatic',requires:'ignite',exclusive:true,vals:{damage:.25,durationBonus:.5,cooldownCut:.1},description:'\'점화\' {text=지속시간이 50% 늘어납니다}. {text=불타고 있는 적은} 나에게 받는 모든 피해가 {def=+25%} 늘어납니다.\n{cd=-10%}'},
@@ -525,7 +525,7 @@ function tuneSawThrow(spec, owned) {
     const sv = valOf('sawSkate');
     const skateDur = sv.durationMs + (hasLinger ? (lv.extraMs || 1200) : 0);
     const skateSaw = Object.assign({}, clone(baseSaw), {
-      follow: true, r: sv.radius, every: sv.everyMs,
+      follow: true, skate: true, look: 'sawSkate', r: sv.radius, every: sv.everyMs,
       ticks: Math.max(1, Math.round(skateDur / sv.everyMs)),
       power: sv.power, last: skateDur
     });

@@ -42,7 +42,6 @@ const methods={
     }
     if (skill==='sawThrow'&&own.sawSkate) {
       const v=V.sawSkate,until=now+v.durationMs;
-      add('sawSkate',{look:'sawSkate',shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.round(v.durationMs/v.everyMs),power:v.power,last:v.durationMs,follow:true,tag:'skate'});
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));
       ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
     }

@@ -35,6 +35,15 @@ const methods={
     const reach=(o.r||25)+(Number.isFinite(o.sw_r)?o.sw_r:15+55)+(Number.isFinite(o.sw_h)?o.sw_h:110)/2;
     z.x=x+Math.cos(z.angle)*reach;z.y=y+Math.sin(z.angle)*reach;
   },
+  fireWindBlade(ctx,b,followOwner){
+    const v=V.reverseWindBlade,angle=Math.atan2(ctx.dy,ctx.dx)+b.angle;
+    const z=this.addTravelingLine(ctx,'reverseWindBlade',{look:'windBlade',length:v.len,width:v.width,
+      speed:2400,power:v.power,delay:b.delay,tag:'windBlade'},
+    {angle,dirX:Math.cos(angle),dirY:Math.sin(angle),hitIds:b.seen,followOwner,bladeTip:true,aug:true});
+    z.len=0;
+    if (!followOwner) this.windBladeTip(z,this.playerInfo.get(ctx.id)||ctx.player,z.x,z.y);
+    return z;
+  },
   batch31Cast(ctx,skill){
     const {mod,sk,now,id,player}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
@@ -72,14 +81,8 @@ const methods={
       }
     }
     if (skill==='reverse'&&own.reverseWindBlade) {
-      const v=V.reverseWindBlade;
-      const tutorial=player.tutorial&&!player.tutorialFinished;
-      let emitted=0;
-      for (const b of this.windBladeTimes(ctx,0)) {
-        const z=add('reverseWindBlade',{look:'windBlade',shape:'line',at:'self',len:v.len,w:v.width,angle:b.angle,delay:b.delay,power:v.power,once:true,tag:'windBlade'},{hitIds:b.seen});
-        if (z) {emitted++;z.bladeTip=true;if (b.delay) z.followOwner=true;else this.windBladeTip(z,this.playerInfo.get(id)||player,z.x,z.y);}
-      }
-      if(emitted>=4&&tutorial)player.tutorialWindStep=own.merryGoRound?5:4;
+      for (const b of this.windBladeTimes(ctx,0)) this.fireWindBlade(ctx,b,true);
+      if(player.tutorial&&!player.tutorialFinished)player.tutorialWindStep=own.merryGoRound?5:4;
     }
     if (skill==='reverse'&&own.reverseRebound) {
       sk.rebound31=new Set();
@@ -152,13 +155,16 @@ const methods={
     }
     if (own.stakePin&&e.pinBy===id&&e.pinUntil>now) factor*=V.stakePin.damage;
     if (own.accelOverload&&skill.fast&&sk.overload31) sk.overload31.hits++;
-    if (own.reverseRebound&&skill.whirl&&!skill.thrust&&!skill.dash&&sk.rebound31&&!sk.rebound31.has(e.id)) {
-      const v=V.reverseRebound;
-      sk.rebound31.add(e.id);
-      const n=sk.rebound31.size;
-      sk.buffs=sk.buffs.filter(b=>b.tag!=='rebound');
-      sk.buffs.push({dmg:n*v.per,steal:0,until:now+v.durationMs,tag:'rebound'});
-      sk.flags.rebound=n+1;
+    if (own.reverseRebound&&ctx.blade==='main'&&skill.whirl&&!skill.thrust&&!skill.dash&&sk.rebound31) {
+      ctx.after.push(landed=>{
+        if (!(landed>0)||sk.rebound31.has(e.id)) return;
+        const v=V.reverseRebound;
+        sk.rebound31.add(e.id);
+        const n=sk.rebound31.size;
+        sk.buffs=sk.buffs.filter(b=>b.tag!=='rebound');
+        sk.buffs.push({dmg:n*v.per,steal:0,until:now+v.durationMs,tag:'rebound'});
+        sk.flags.rebound=n+1;
+      });
     }
     if (own.eraOfSmite) ctx.after.push(()=>this.batch31Smite(player,id,mod,sk,e,now));
     if (skill.thrust) {

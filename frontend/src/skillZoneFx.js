@@ -1344,6 +1344,7 @@
   function windBladeRaw(q){
     const ctx=q.ctx,z=q.z;
     if(z.armIn>0)return true;
+    if (z.moveLeft!=null) return travelingWave(q);
     const age=-z.armIn,length=z.length||0,width=z.width||50;
     const distance=length*(q.reduced?1:Math.min(1,.25+age/160));
     ctx.save();ctx.rotate(z.angle||0);
