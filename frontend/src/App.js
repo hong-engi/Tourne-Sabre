@@ -147,6 +147,7 @@ export default function App({dpsPractice = false}) {
   const myref = useRef({});
   const [guestNickname, setGuestNickname] = useState(() => dpsPractice ? '' : loadNickname());
   const account = useAccount(!dpsPractice, guestNickname);
+  const openAccountMenu = useRef(null);
   const nickname = account.nickname ?? guestNickname;
   const changeNickname = value => {
     if (account.id) return account.saveNickname(value);
@@ -407,6 +408,8 @@ export default function App({dpsPractice = false}) {
     : null;
   const arenaTutorial = !tutorialInPicker && !controlsPaused && !augmentOpen ? tutorial : null;
   const highlightExperience = !!arenaTutorial && tutorialStep === 'pickup' && hud.tutorialConfirm;
+  const guestScoreDifficulty = !account.id && lastRun?.scoreEligible && lastRun.recordAccountId == null
+    ? lastRun.difficulty : null;
 
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}${highlightExperience ? ' tutorial-experience-active' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
@@ -422,6 +425,11 @@ export default function App({dpsPractice = false}) {
           {Number.isFinite(lastRun.survivalSeconds) && ` / ${formatClock(lastRun.survivalSeconds)}`}
           {lastRun.revives > 0 && ` / 부활 ${lastRun.revives}회`}
         </p>}
+        {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
+          <span>다른 기기에서도 최고 점수를 확인하세요.</span>
+          <button type="button" className="mode-switch-btn" aria-haspopup="dialog"
+            onClick={() => openAccountMenu.current?.()}>Google로 기록 저장</button>
+        </div>}
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
         <DifficultySelector difficulty={difficulty} onChange={setDifficulty}/>
       </>}
@@ -435,7 +443,7 @@ export default function App({dpsPractice = false}) {
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
     </section>
     <nav className="lobby-dock" aria-label="메인 메뉴">
-      <AccountPanel account={account}/>
+      <AccountPanel account={account} openRef={openAccountMenu} guestScoreDifficulty={guestScoreDifficulty}/>
       <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       <SettingsButton expanded={settingsOpen} onClick={() => changeLobbyView(!settingsOpen)}/>
       <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>

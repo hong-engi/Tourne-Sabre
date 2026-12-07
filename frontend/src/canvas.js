@@ -307,6 +307,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     const clearJoystick = () => setJoystickMove(0, 0);
     const endRun = (fallen, time, quit = false) => {
       quitRequested = false;
+      const scoreEligible = !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp';
       const scene = deathScene = {
         quit,
         resultReady: !fallen.dps,
@@ -321,8 +322,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           revives: fallen.revivesUsed || 0,
           difficulty: fallen.difficulty,
           recordAccountId: myref.current.recordAccountId,
-          newPersonalBest: !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp'
-            && myref.current.saveBest?.(fallen.difficulty, fallen.xp, fallen.id),
+          scoreEligible,
+          newPersonalBest: scoreEligible && myref.current.saveBest?.(fallen.difficulty, fallen.xp, fallen.id),
           slowFrames: slowFrames && !lowSpecRef.current,
           dps: fallen.dps,
         },

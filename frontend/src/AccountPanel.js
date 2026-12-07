@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useImperativeHandle, useRef, useState} from 'react';
 import {readPersonalBest, readPersonalBestRun, savePersonalBest} from './personalBest';
 import {bindCoinAccount, flushCoins} from './coins';
 
@@ -95,6 +95,7 @@ export function useAccount(enabled, guestNickname) {
   }, [load]);
 
   const id = config?.account?.id ?? null;
+  const canSignIn = Boolean(!id && !busy && config?.nonce && (!config.origin || config.origin === window.location.origin));
   const nickname = config?.nickname ?? null;
   const loaded = config !== null;
   const coinAccount = config?.account;
@@ -143,12 +144,16 @@ export function useAccount(enabled, guestNickname) {
     }
   };
 
-  const signIn = useCallback(async credential => {
+  const signIn = useCallback(async (credential, guestScoreDifficulty) => {
     setBusy(true);
     setError('');
     try {
       const {account} = await accountRequest('/google', 'POST', {credential});
       applyScores(account);
+      if (DIFFICULTIES.includes(guestScoreDifficulty)) {
+        const guest = readPersonalBestRun(guestScoreDifficulty);
+        if (guest) savePersonalBest(guestScoreDifficulty, guest.xp, account.id, guest.runId);
+      }
       currentId.current = account.id;
       setNicknameErrorId(null);
       setConfig(previous => ({...previous, account, nickname: account.nickname ?? null}));
@@ -182,7 +187,7 @@ export function useAccount(enabled, guestNickname) {
   };
 
   return {
-    config, id, coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest,
+    config, id, canSignIn, coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest,
     nickname, saveNickname, savingNickname, nicknameSaveFailed: !!id && nicknameErrorId === id,
   };
 }
@@ -241,16 +246,18 @@ function GoogleSignIn({clientId, nonce, onSignIn}) {
   </>;
 }
 
-function GoogleAccountMenu({clientId, nonce, connected, busy, onSignIn, onSignOut}) {
+function GoogleAccountMenu({clientId, nonce, connected, busy, onSignIn, onSignOut, openRef}) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
+  const openDialog = useCallback(() => {
+    dialog.current.showModal();
+    setOpen(true);
+  }, []);
+  useImperativeHandle(openRef, () => openDialog, [openDialog]);
   return <>
     <button type="button" className="lobby-dock-button account-sign-in-trigger" aria-haspopup="dialog"
       aria-expanded={open} aria-label={connected ? 'Google 연결됨, 로그아웃 메뉴 열기' : undefined} disabled={busy}
-      onClick={() => {
-        dialog.current.showModal();
-        setOpen(true);
-      }}>
+      onClick={openDialog}>
       <svg viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
         <path fill="#EA4335" d="M2 0h4v1h1v1H3v1H1V1h1z"/>
         <path fill="#FBBC05" d="M1 2h1v4H1V5H0V3h1z"/>
@@ -279,13 +286,14 @@ function GoogleAccountMenu({clientId, nonce, connected, busy, onSignIn, onSignOu
   </>;
 }
 
-export default function AccountPanel({account}) {
-  const {config, id, busy, error, syncError, signIn, signOut, retry} = account;
+export default function AccountPanel({account, openRef, guestScoreDifficulty}) {
+  const {config, id, canSignIn, busy, error, syncError, signIn, signOut, retry} = account;
+  const onSignIn = useCallback(credential => signIn(credential, guestScoreDifficulty), [signIn, guestScoreDifficulty]);
   if (!id && !config?.clientId && !error) return null;
   if (config?.origin && config.origin !== window.location.origin) return null;
   return <div className="lobby-dock-button account-panel">
-    {(id || (!busy && config?.nonce)) && <GoogleAccountMenu clientId={config.clientId} nonce={config.nonce}
-      connected={Boolean(id)} busy={busy} onSignIn={signIn} onSignOut={signOut}/>}
+    {(id || canSignIn) && <GoogleAccountMenu clientId={config.clientId} nonce={config.nonce}
+      connected={Boolean(id)} busy={busy} onSignIn={onSignIn} onSignOut={signOut} openRef={openRef}/>}
     {busy && <span role="status">계정 확인 중…</span>}
     {error && <span role="status">{error}</span>}
     {syncError && <span role="status">기록 동기화 대기 중</span>}
