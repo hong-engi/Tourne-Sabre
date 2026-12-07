@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {playCoinShower} from './CoinShower';
-import {createSecretTracker, SECRET_COINS} from './secretCode';
+import {createSecretCodeTracker} from './secretCode';
+const {addCurrencies} = require('./metaStore');
 
 export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드', hell: '지옥'};
 
@@ -201,12 +202,22 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
   const canSaveNickname = trimmedNickname && (!nicknameSaved || trimmedNickname !== nickname) && !savingNickname;
   const recommended = new Set(recommendations);
   const tracker = useRef(null);
-  if (!tracker.current) tracker.current = createSecretTracker();
+  const [secretNotice, setSecretNotice] = useState('');
+  useEffect(() => {
+    if (!secretNotice) return undefined;
+    const t = window.setTimeout(() => setSecretNotice(''), 2500);
+    return () => window.clearTimeout(t);
+  }, [secretNotice]);
+  if (!tracker.current) tracker.current = createSecretCodeTracker();
   const watchSecret = e => {
     const button = e.target.closest && e.target.closest('button');
     if (!button) return;
-    if (tracker.current(button.dataset.secret || '')) {
-      playCoinShower(SECRET_COINS);
+    const hit = tracker.current(button.dataset.secret || '');
+    if (!hit) return;
+    if (hit.id === 'coins') playCoinShower(hit.reward.coins);
+    else {
+      addCurrencies(hit.reward);
+      setSecretNotice(`비밀 코드: ${hit.label}`);
     }
   };
 
@@ -220,6 +231,7 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
         </svg>
       </button>
     </header>
+    {secretNotice && <p className="personal-best-notice" role="status">{secretNotice}</p>}
     {recommendations.map(kind => <ModeRecommendation key={kind} kind={kind}
       onEnable={() => {
         if (kind === 'lowSpec') onLowSpecChange?.(true);
